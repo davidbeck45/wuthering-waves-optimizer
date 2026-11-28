@@ -17,7 +17,7 @@ import { showNeed } from "../energy/energyNeed";
 import { rerollOptionsFor } from "./rerollPick";
 import { DEFAULT_LOCK_COSTS, LOCK_COST_NOTE, rerollAdvice, type LockPlan, type LockSetPlan, type RerollAdviceResult, type RerollOptions } from "./rerollAdvice";
 import { spareReroll, type SpareRerollResult } from "./spareTransducers";
-import { sameSlotAbove, skippedText, spareCandidates, spareCompareText, spareRows } from "./spareView";
+import { erLossText, sameSlotAbove, skippedText, spareCandidates, spareCompareText, spareErLossRows, spareRows } from "./spareView";
 import { chanceOfAny, critKeepCheck, gainAfter, goodTry, spendPlan, transducerRows, type CritKeepCheck, type SpendPlan, type TransducerFilter, type TransducerRow, type TransducerSort } from "./transducerRank";
 
 export interface TransducerCliOptions {
@@ -119,6 +119,10 @@ export interface TransducerReport {
     ms: number;
     /** the best spare beside the best equipped echo, under the same filter */
     compare: string | null;
+    /** the spares left out because the swap would cost their resonator Energy Regen the app knows no need for (the
+     *  default; `rerollUnknownEr` reads them as rows): how many, and the sentence the page prints */
+    costEr: number;
+    costErNote: string | null;
     failed: Array<{ echo: string | null; why: string }>;
     rows: Array<{
       rank: number;
@@ -316,7 +320,7 @@ export async function transducerReport(exp: ExportFile, options: TransducerCliOp
         failed.push({ echo: echoName(c.echo), why: err instanceof Error ? err.message : String(err) });
       }
     }
-    spare = { candidates: mine.length, read: spareResults.length, notRead: skippedText(pool.skipped), ms: Math.round(performance.now() - spareStarted), compare: null, failed, rows: [] };
+    spare = { candidates: mine.length, read: spareResults.length, notRead: skippedText(pool.skipped), ms: Math.round(performance.now() - spareStarted), compare: null, costEr: 0, costErNote: null, failed, rows: [] };
   }
 
   const dealers = new Set([...advices.map((a) => a.characterId), ...spareResults.map((r) => r.target.characterId)].filter((id) => roleOf(id) === "dealer"));
@@ -326,6 +330,9 @@ export async function transducerReport(exp: ExportFile, options: TransducerCliOp
     const ranked = spareRows(spareResults, filter, sort);
     const same = sameSlotAbove(ranked);
     spare.compare = spareCompareText(ranked, rows, int);
+    const costing = spareErLossRows(spareResults, filter, sort);
+    spare.costEr = costing.length;
+    spare.costErNote = erLossText(costing, characterName);
     spare.rows = ranked.map((row) => ({
       rank: row.rank,
       pays: row.pays,
@@ -538,6 +545,7 @@ export function printTransducers(r: TransducerReport, top = 25): void {
       if (payingSpares.length > shownSpares.length) console.log(`  … ${payingSpares.length - shownSpares.length} more (--top ${payingSpares.length})`);
     }
     console.log(`  ${payingSpares.length} of ${sp.rows.length} spares under this filter have a plan that pays.`);
+    if (sp.costErNote) console.log(`  ${sp.costErNote}`);
     if (sp.compare) console.log(`  ${sp.compare}`);
     for (const f of sp.failed) console.log(`  Could not be read: ${f.echo ?? "an echo"} (${f.why})`);
   }

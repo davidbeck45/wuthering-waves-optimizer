@@ -88,7 +88,7 @@ export function erLossText(rows: readonly SpareRow[], name: (id: string) => stri
   const parts = rows.map((r) => `${name(r.advice.characterId)} ${(Math.round((r.spare.erLoss ?? 0) * 10) / 10).toFixed(1)} points`);
   const shown = parts.length > 4 ? [...parts.slice(0, 4), `${parts.length - 4} more`] : parts;
   const n = rows.length;
-  return `${n} spare${n === 1 ? "" : "s"} would cost ${n === 1 ? "its" : "their"} resonator Energy Regen the app knows no need for, whatever is kept (${shown.join(", ")}): turn off "Keep Energy Regen where the app knows no need" to see ${n === 1 ? "it" : "them"}.`;
+  return `${n} spare${n === 1 ? "" : "s"} would cost ${n === 1 ? "its" : "their"} resonator Energy Regen the app knows no need for, whatever is kept (${shown.join(", ")}): mark the team you play ${n === 1 ? "that resonator" : "them"} in ("Which team do you play them in?" above) and the app will know, or turn off "Keep Energy Regen where the app knows no need" to see ${n === 1 ? "it" : "them"}.`;
 }
 
 function rowsOf(results: readonly SpareRerollResult[], filter: TransducerFilter, sort: TransducerSort): SpareRow[] {

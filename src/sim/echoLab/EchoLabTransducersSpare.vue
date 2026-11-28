@@ -64,7 +64,7 @@
             <p class="mt-1 text-xs opacity-70" data-test-tdx-spare-asis>{{ asIsText(row.spare.asIs, characterName(row.advice.characterId), (n) => `${(n * 100).toFixed(2)} %`) }}</p>
             <p v-if="sameSlot.get(row.key)" class="mt-1 text-xs" data-test-tdx-spare-same-slot>Aims at the same slot as #{{ sameSlot.get(row.key) }} above: only one of them can be worn there.</p>
             <p v-else-if="sameSlotOff.has(row.key)" class="mt-1 text-xs" data-test-tdx-spare-same-slot>Another spare the filters hide aims at the same slot: only one of them can be worn there.</p>
-            <p v-if="row.erUnknown" class="el-er-short mt-1 text-xs">Re-rolls Energy Regen: the app knows no Energy Regen need for {{ characterName(row.advice.characterId) }} (in no saved team).</p>
+            <p v-if="row.erUnknown" class="el-er-short mt-1 text-xs">Re-rolls Energy Regen: the app knows no Energy Regen need for {{ characterName(row.advice.characterId) }} (in no saved team and no team you play).</p>
             <p v-else-if="keptErText(row.advice)" class="mt-1 text-xs opacity-70" data-test-tdx-spare-er-kept>{{ keptErText(row.advice) }}</p>
           </li>
         </ol>

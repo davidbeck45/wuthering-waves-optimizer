@@ -4,7 +4,7 @@
 // needs and the spare and its target, so leaving the tab and coming back shows what was read and reads on from there.
 // Kept apart from useEchoLab.ts on purpose (two other lanes own its functions this batch).
 import { shallowReactive } from "vue";
-import { erNeedsOf } from "../energy/energySubstats";
+import { erFreeOf, erNeedsOf } from "../energy/energySubstats";
 import { useEnergyNeeds } from "../energy/useEnergyNeeds";
 import { CANCELLED } from "./core";
 import { getEchoLabClient } from "./echoLabClient";
@@ -43,8 +43,10 @@ const errorText = (err: unknown): string => (err instanceof Error ? err.message 
 
 /** The re-roll options of a spare's target: the Re-roll tab's (a need of the target counts; with none known the spare's
  *  own Energy Regen lines are kept), with the Transducers tab's two switches. */
-export function spareOptions(needs: Readonly<Record<string, number>>, characterId: string, extra?: RerollExtra): RerollOptions {
-  const options: RerollOptions = { ...rerollOptionsFor(needs, characterId) };
+export function spareOptions(needs: Readonly<Record<string, number>>, characterId: string, extra?: RerollExtra, free: readonly string[] = []): RerollOptions {
+  // `free`: the energy check's answer for the target is "no need" (a saved or played team asks none of them), so the
+  // swap may cost the build Energy Regen: nothing is kept for an unknown need
+  const options: RerollOptions = { ...rerollOptionsFor(needs, characterId, free) };
   if (extra?.canRepeat === false) options.canRepeat = false;
   if (extra?.rerollUnknownEr) delete options.keepUnknownEr;
   return options;
@@ -79,15 +81,18 @@ export function useSpareRun() {
     if (!todo.length) return;
     const { account } = lab.snapshot();
     let needs: Record<string, number> = {};
+    let free: string[] = [];
     try {
       needs = await erNeedsOf(useEnergyNeeds());
+      free = await erFreeOf(useEnergyNeeds());
     } catch {
       needs = {};
+      free = [];
     }
     for (const item of todo) {
       if (signal.aborted) return;
       try {
-        const result = await getEchoLabClient().run({ kind: "spareReroll", echoId: item.echoId, target: item.target, options: spareOptions(needs, item.target.characterId, extra) }, account, { signal });
+        const result = await getEchoLabClient().run({ kind: "spareReroll", echoId: item.echoId, target: item.target, options: spareOptions(needs, item.target.characterId, extra, free) }, account, { signal });
         answers.set(spareKey(fp, extra, epoch, item), result);
       } catch (err) {
         if (isCancel(err) || signal.aborted) return;
