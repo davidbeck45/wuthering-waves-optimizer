@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { goodTry } from "./transducerRank";
-import { rareTopText, noRowsText, bestHeading, critErBoundText, jointErRows, chanceText, DEFAULT_VIEW, NO_GOOD_TRY, goodTryText, costOfKeep, extraOf, notWorthText, oneIn, readCharacters, rerollExtraKey, runQueue, unfinished, viewFromQuery, viewToQuery, withCost, withKeep, keptErNote, critRerollFacts } from "./transducerView";
+import { rareTopText, noRowsText, bestHeading, critErBoundText, jointErRows, chanceText, DEFAULT_VIEW, NO_GOOD_TRY, goodTryText, costOfKeep, extraOf, notWorthText, oneIn, readCharacters, rerollExtraKey, runQueue, unfinished, viewFromQuery, viewToQuery, withCost, withKeep, keptErNote, neededErNote, critRerollFacts } from "./transducerView";
 
 const five = [1, 2, 3, 4, 5];
 
@@ -17,6 +17,16 @@ describe("transducerView", () => {
     expect(extraOf({ repeat: false, keepEr: true })).toEqual({ canRepeat: false });
     expect(extraOf({ repeat: true, keepEr: false })).toEqual({ rerollUnknownEr: true });
     expect(extraOf({ repeat: false, keepEr: false })).toEqual({ canRepeat: false, rerollUnknownEr: true });
+  });
+
+  it("says which Energy Regen line a known need holds up, with the need and what the build has", () => {
+    expect(neededErNote([], "Galbrena", 118.25, 118.4)).toBeNull();
+    expect(neededErNote(["ER 8.4%"], "Galbrena", null, 118.4)).toBeNull();
+    // the need rounds up as the game's screen would have to show it (118.25 asks for 118.3)
+    expect(neededErNote(["ER 8.4%"], "Galbrena", 118.25, 118.4)).toBe(
+      "Keeps ER 8.4%: without it Galbrena falls under the 118.3% Energy Regen the teams you save or play need of them (the build has 118.4%).",
+    );
+    expect(neededErNote(["ER 8.4%", "ER 10%"], "X", 120, null)).toBe("Keeps ER 8.4% and ER 10%: without them X falls under the 120.0% Energy Regen the teams you save or play need of them.");
   });
 
   it("says which Energy Regen lines are kept for a resonator the app knows no need for, and how to read without the rule", () => {

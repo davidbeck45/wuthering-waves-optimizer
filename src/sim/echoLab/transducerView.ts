@@ -1,6 +1,7 @@
 // Wuthering Tools+ Echo Lab — the Transducers tab's pure helpers: the view in the address (no storage key), the order
 // the run asks for echoes in, which resonators are fully read (the ranking re-sorts only when a resonator's five are
 // in, so rows never jump under a finger), and the words for a row that does not pay. No engine imports.
+import { showHave, showNeed } from "../energy/energyNeed";
 import type { RerollOptions } from "./rerollAdvice";
 import type { TransducerRow, TransducerSort } from "./transducerRank";
 import { MAX_BUDGET } from "./transducerRank";
@@ -185,6 +186,15 @@ export function critRerollFacts(lines: readonly WorthLine[], plan: { lockedField
 export function keptErNote(lines: readonly string[], name: string): string | null {
   if (!lines.length) return null;
   return `Keeps ${lines.join(" and ")}: the app knows no Energy Regen need for ${name} (in no saved team and no team you play). Turn "Keep Energy Regen where the app knows no need" off to read this echo without it, or mark the team you play them in under "Which team do you play them in?".`;
+}
+
+/** The note under an echo whose Energy Regen line a known need holds up: which line, the need and what the build has.
+ *  Null when no line is held by a need. (Before batch 8 a need could only come from a saved team and such rows were
+ *  rare; once a player marks the teams they play, the "no need known" note goes and this one says what took its place.) */
+export function neededErNote(lines: readonly string[], name: string, need: number | null, have: number | null): string | null {
+  if (!lines.length || need == null) return null;
+  const has = have == null ? "" : ` (the build has ${showHave(have).toFixed(1)}%)`;
+  return `Keeps ${lines.join(" and ")}: without ${lines.length === 1 ? "it" : "them"} ${name} falls under the ${showNeed(need).toFixed(1)}% Energy Regen the teams you save or play need of them${has}.`;
 }
 
 /** "1 try in N" for the chance of a result; null when it cannot happen. */
