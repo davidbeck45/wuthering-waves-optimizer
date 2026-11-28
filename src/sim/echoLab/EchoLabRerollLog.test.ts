@@ -23,7 +23,16 @@ vi.mock("./useEchoLab", () => ({
     },
   }),
 }));
-vi.mock("./echoLabClient", () => ({ getEchoLabClient: () => ({ run: async () => ({ characterId: "Phrolova", slot: 1, base: 100, score: 103, change: 0.03 }) }) }));
+// the worker answers with the need it counted (rerollOutcome's `erNeed`), as pass.ts does once it passes `job.erNeed` on
+const jobs: any[] = ((globalThis as any).__rlogJobs = []);
+vi.mock("./echoLabClient", () => ({
+  getEchoLabClient: () => ({
+    run: async (job: any) => {
+      (globalThis as any).__rlogJobs.push(job);
+      return { characterId: "Phrolova", slot: 1, base: 100, score: 103, change: 0.03, erNeed: job.erNeed ?? null };
+    },
+  }),
+}));
 vi.mock("vue-router", () => ({ useRoute: () => ({ path: "/echo-lab", query: { tab: "transducers" } }) }));
 
 const BEFORE = [
@@ -161,6 +170,21 @@ describe("the 'I re-rolled this' sheet", () => {
     expect(log.find("[data-test-rlog-entry-result]").text()).toContain("undone");
     expect(log.find("[data-test-rlog-entry-undo]").exists()).toBe(false);
     log.unmount();
+    w.unmount();
+  });
+
+  it("measures with the Energy Regen need the advice was read on, and says the figure counts it", async () => {
+    const w = mount(EchoLabRerollLogButton, { props: { advice: { ...advice, erNeed: 111.22 }, plan }, attachTo: document.body });
+    await w.find("[data-test-rlog-open]").trigger("click");
+    await choose(w, "[data-test-rlog-stat='3']", "EnergyRegen");
+    await choose(w, "[data-test-rlog-value='3']", rollTiers("EnergyRegen")[0]);
+    await choose(w, "[data-test-rlog-stat='4']", "HP");
+    await choose(w, "[data-test-rlog-value='4']", rollTiers("HP")[2]);
+    await w.find("[data-test-rlog-save='discarded']").trigger("click");
+    await flush();
+    expect(jobs.at(-1)).toMatchObject({ kind: "rerollOutcome", erNeed: 111.22 });
+    expect(w.find("[data-test-rlog-measured]").text()).toContain("counting their Energy Regen need of 111.2 %");
+    expect(JSON.parse(localStorage.getItem(REROLL_LOG_KEY)!).entries.at(-1).erNeed).toBe(111.22);
     w.unmount();
   });
 

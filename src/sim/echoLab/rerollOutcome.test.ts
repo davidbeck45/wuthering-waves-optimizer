@@ -66,9 +66,11 @@ describe("rerollOutcome", () => {
     expect(sets.base).toBeGreaterThan(0);
     expect(sets.base).toBeLessThan(lab.base);
     expect(result.base).toBeCloseTo(sets.base, 6);
+    expect(result.erNeed).toBe(erNeed);
     expect(result.change).toBeCloseTo((await sets.scoreLines(next)) / sets.base - 1, 9);
     const damageOnly = await rerollOutcome(session, "Cartethyia", 0, next, quiet);
     expect(result.change - damageOnly.change).toBeGreaterThan(0.01);
+    expect(damageOnly.erNeed).toBeNull();
   }, 120_000);
 
   it("says why a resonator or a slot cannot be read", async () => {

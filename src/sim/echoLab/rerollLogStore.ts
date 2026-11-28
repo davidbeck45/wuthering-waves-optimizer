@@ -91,6 +91,8 @@ export function useRerollLog() {
     const { advice, keptFields, after, result } = input;
     const before: LogLine[] = advice.lines.map((l) => ({ field: l.field, key: l.key, value: l.value })).sort((a, b) => a.field - b.field);
     let measured: number | null;
+    // the need the measure really counted (the label says so only then)
+    let measuredErNeed: number | null = null;
     try {
       // scored on the account as it is now, before anything is written
       const { account } = lab.snapshot();
@@ -98,6 +100,7 @@ export function useRerollLog() {
       const job = { kind: "rerollOutcome" as const, characterId: advice.characterId, slot: advice.slot, lines: after.map((l) => ({ key: l.key, value: l.value })), erNeed: advice.erNeed };
       const out = await getEchoLabClient().run(job, account);
       measured = out.change;
+      measuredErNeed = out.erNeed ?? null;
     } catch {
       measured = null; // logged unmeasured; the entry says so
     }
@@ -117,7 +120,7 @@ export function useRerollLog() {
       cost: costOfTry(keptFields.length),
       advice: adviceFor(advice, keptFields),
       measured,
-      ...(advice.erNeed != null && advice.erNeed > 0 ? { erNeed: advice.erNeed } : {}),
+      ...(measured != null && measuredErNeed != null && measuredErNeed > 0 ? { erNeed: measuredErNeed } : {}),
       written: false,
     };
     const kept = save(withEntry(log.value, entry));

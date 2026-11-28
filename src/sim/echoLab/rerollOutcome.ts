@@ -19,6 +19,8 @@ export interface RerollOutcomeResult {
   score: number;
   /** score / base − 1 */
   change: number;
+  /** the Energy Regen need both scores count; null: plain damage */
+  erNeed: number | null;
 }
 
 export async function rerollOutcome(
@@ -40,5 +42,5 @@ export async function rerollOutcome(
   await pace();
   const raw = await scoreBuild(session, lab, next.characters, next.echoes);
   const score = erFactor ? raw * (await erFactor(next.characters, next.echoes)) : raw;
-  return { characterId, slot, base, score, change: relGain(base, score) };
+  return { characterId, slot, base, score, change: relGain(base, score), erNeed: erFactor ? (options.erNeed as number) : null };
 }
