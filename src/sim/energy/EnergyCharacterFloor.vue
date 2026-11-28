@@ -39,7 +39,7 @@ const check = computed(() => {
 });
 const teamLabel = computed(() => (floor.value?.team.characterIds ?? []).filter((id) => id !== props.characterId).map((id) => nameOf(id).split(":").pop()!.trim()).join(" + "));
 const open = ref(false);
-const tooltip = computed(() => (floor.value ? `Energy Regen against the highest need among your saved teams (${floor.value.setBy === "kit" ? "the kit's own floor" : `with ${teamLabel.value}`})` : ""));
+const tooltip = computed(() => (floor.value ? `Energy Regen against the highest need among your saved teams and the teams you play (${floor.value.setBy === "kit" ? "the kit's own floor" : `with ${teamLabel.value}`})` : ""));
 </script>
 
 <style scoped>

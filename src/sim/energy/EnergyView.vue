@@ -11,7 +11,7 @@
       </div>
       <div class="en-page__actions">
         <RouterLink to="/my-rankings" class="btn btn-sm btn-ghost" data-test-energy-to-my-rankings>My roster rankings</RouterLink>
-        <button type="button" class="btn btn-sm btn-primary" :disabled="energy.busy.value || !teams.length" data-test-energy-recheck @click="energy.recheck()">
+        <button type="button" class="btn btn-sm btn-primary" :disabled="energy.busy.value || (!teams.length && !energy.playedTeams.value.length)" data-test-energy-recheck @click="energy.recheck()">
           <span v-if="energy.busy.value" class="loading loading-spinner loading-xs"></span>
           {{ energy.busy.value ? "Checking…" : "Re-check" }}
         </button>
@@ -56,7 +56,7 @@
     </div>
     <div v-else-if="!teams.length" class="en-empty" data-test-energy-no-teams>
       <h2 class="en-empty__title">No saved team yet</h2>
-      <p class="en-empty__text">Each team asks its own ER: import one from wuwa_calc's rankings (sync my teams) or Teams › List Presets, or scan every team your account can field below.</p>
+      <p class="en-empty__text">Each team asks its own ER: import one from wuwa_calc's rankings (sync my teams) or Teams › List Presets, or scan every team your account can field below and mark the ones you play.</p>
       <div class="en-empty__actions">
         <RouterLink :to="{ path: '/rankings', hash: rankingsMineHash() }" class="btn btn-sm btn-primary" title="wuwa_calc team rankings at your account: import a team from there">wuwa_calc rankings</RouterLink>
         <RouterLink to="/teams" class="btn btn-sm btn-ghost">Team Rotations</RouterLink>
@@ -92,10 +92,13 @@
     </section>
 
     <!-- per character: the floor substat weights respect -->
+    <!-- batch 8: the teams the player marked as played; they count for the needs as a saved team does -->
+    <EnergyPlayTeams v-if="setUpCount" @open="(v) => (sheet = v)" />
+
     <section v-if="floorRows.length" class="en-section" aria-labelledby="en-chars">
       <div class="en-section__head">
         <h2 id="en-chars" class="en-h2">ER floor per character</h2>
-        <span class="en-section__note">The highest need among your saved teams — substat weights count Energy Regen up to it.</span>
+        <span class="en-section__note">The highest need among your saved teams and the teams you play — substat weights count Energy Regen up to it.</span>
       </div>
       <div class="overflow-x-auto">
         <table class="table table-sm table--cards en-floors" data-test-energy-floors>
@@ -131,7 +134,7 @@
                   <span class="truncate">with {{ r.mates.map(shortName).join(" + ") }}</span>
                 </span>
                 <span class="en-floors__why">
-                  {{ r.floor.setBy === "kit" ? "ER turns into buffs" : "that team's wuwa_calc loop" }}<template v-if="r.floor.all.length > 1"> · {{ r.floor.all.length }} teams<template v-if="r.floor.setBy !== 'kit'"> ({{ rangeText(r.floor.all) }})</template></template>
+                  {{ r.floor.setBy === "kit" ? "ER turns into buffs" : r.floor.team.source === "played" ? "a team you play: its wuwa_calc loop" : "that team's wuwa_calc loop" }}<template v-if="r.floor.all.length > 1"> · {{ r.floor.all.length }} teams<template v-if="r.floor.setBy !== 'kit'"> ({{ rangeText(r.floor.all) }})</template></template>
                 </span>
               </td>
             </tr>
@@ -176,7 +179,7 @@
           <button v-if="scan.status !== 'running'" type="button" class="btn btn-xs btn-ghost ml-auto" data-test-energy-rescan @click="energy.scanAll()">Scan for more</button>
         </div>
         <p v-if="scan.status === 'done' && scan.message" class="text-xs text-warning">{{ scan.message }}</p>
-        <p class="en-list__legend" data-test-energy-checked-legend>Each member: the ER their build <b>has</b> / the ER this team's loop <b>needs</b>, then how it stands.</p>
+        <p class="en-list__legend" data-test-energy-checked-legend>Each member: the ER their build <b>has</b> / the ER this team's loop <b>needs</b>, then how it stands. "I play this team" counts its needs as a saved team's.</p>
         <ul class="en-list" data-test-energy-checked>
           <li v-for="t in shownChecked" :key="t.id" class="en-list__row" :data-test-energy-checked-team="t.key">
             <div class="en-list__team">
@@ -190,6 +193,16 @@
             </div>
             <div class="en-list__chips">
               <EnergyChip v-for="c in t.checks ?? []" :key="c.characterId" :check="c" :label="shortName(c.characterId)" :character-id="c.characterId" compact clickable @open="sheet = { view: t, id: c.characterId }" />
+              <button
+                type="button"
+                class="btn btn-sm en-play__toggle"
+                :class="energy.isPlayed(t.characterIds) ? 'btn-primary' : 'btn-outline'"
+                :aria-pressed="energy.isPlayed(t.characterIds)"
+                data-test-energy-play-toggle
+                @click="togglePlayed(t.characterIds)"
+              >
+                {{ energy.isPlayed(t.characterIds) ? "✓ I play this team" : "I play this team" }}
+              </button>
             </div>
           </li>
         </ul>
@@ -237,6 +250,7 @@ import EnergyChip from "./EnergyChip.vue";
 import EnergySheet from "./EnergySheet.vue";
 import EnergyStatusIcon from "./EnergyStatusIcon.vue";
 import EnergyTeamCard from "./EnergyTeamCard.vue";
+import EnergyPlayTeams from "./EnergyPlayTeams.vue";
 import { haveText, intText, kpiReading, needText, pctText, stockSpreadNote } from "./energyFormat";
 import { characterShortName } from "../display/names";
 import { teamTitle } from "../display/teamName";
@@ -342,7 +356,7 @@ const shortName = (id: string): string => characterShortName(id);
 const floorRows = computed(() =>
   [...energy.floors.value.values()]
     .map((floor) => {
-      const view = teams.value.find((t) => t.id === floor.team.id) ?? null;
+      const view = teams.value.find((t) => t.id === floor.team.id) ?? energy.playedTeams.value.find((t) => t.id === floor.team.id) ?? null;
       // the floor's team may run another build than the active one: its own check carries that build's ER
       const check = view?.checks?.find((c) => c.characterId === floor.characterId) ?? checkOf(floor.need, energy.haves[floor.characterId] ?? null);
       return { id: floor.characterId, floor, view, check, mates: floor.team.characterIds.filter((id) => id !== floor.characterId) };
@@ -373,9 +387,16 @@ const matches = (t: TeamView, f: Filter): boolean =>
 const filterCount = (f: Filter): number => checked.value.filter((t) => matches(t, f)).length;
 const filtered = computed(() => checked.value.filter((t) => matches(t, filter.value)));
 const shownChecked = computed(() => (showAll.value ? filtered.value : filtered.value.slice(0, LIMIT)));
+function togglePlayed(ids: string[]): void {
+  if (energy.isPlayed(ids)) energy.unmarkPlayed(ids);
+  else energy.markPlayed(ids);
+}
 </script>
 
 <style scoped>
+.en-play__toggle {
+  min-height: 2.75rem;
+}
 .en-page {
   display: grid;
   gap: 1.5rem;

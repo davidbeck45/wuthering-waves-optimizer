@@ -16,7 +16,7 @@
       <RouterLink to="/energy" class="link link-primary whitespace-nowrap">Energy check ▸</RouterLink>
     </template>
     <template v-else-if="er.reason === 'noTeam'">
-      Energy Regen reads 0 here: {{ who }} is in none of your saved teams, so there is no team to measure an ER need in. Keep the ER your rotation needs.
+      Energy Regen reads 0 here: {{ who }} is in none of your saved teams and none of the teams you play, so there is no team to measure an ER need in. Mark the team you play on the Energy check, or keep the ER your rotation needs.
     </template>
     <template v-else-if="er.reason === 'noGate'">
       Energy Regen reads 0 here: {{ who }}'s Liberation costs no energy in their teams' wuwa_calc loops.
