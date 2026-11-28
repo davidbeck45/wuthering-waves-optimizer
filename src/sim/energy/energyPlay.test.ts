@@ -100,6 +100,17 @@ describe("a played team in the needs", () => {
     expect(loadPlayTeams()).toEqual([]);
   });
 
+  it("follows a mark made in another tab", async () => {
+    const needs = await needsOf();
+    await needs.ready();
+    expect(needs.isPlayed(IDS)).toBe(false);
+    savePlayTeams([{ characterIds: IDS, at: 1 }]);
+    window.dispatchEvent(new StorageEvent("storage", { key: PLAY_TEAMS_KEY }));
+    expect(needs.isPlayed(IDS)).toBe(true);
+    await needs.ready();
+    expect(needs.needsEpoch.value).toContain("Iuno");
+  });
+
   it("is kept across visits", async () => {
     savePlayTeams([{ characterIds: IDS, at: 1 }]);
     const needs = await needsOf();
