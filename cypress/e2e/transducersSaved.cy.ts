@@ -148,4 +148,37 @@ describe("Echo Lab: Transducers tab keeps its read", () => {
       });
     });
   });
+
+  it("logs a re-roll on an advice handed back from the saved copy with the advice of the time (every way to lock is kept)", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/echo-lab", seed());
+    clearSaved();
+    cy.visit("/echo-lab?tab=transducers", seed());
+    waitForRun().then((total) => {
+      savedRerolls(total).should("have.length", total);
+      // a reload: every answer comes from the saved copies
+      cy.visit("/echo-lab?tab=transducers", seed());
+      waitForRun();
+      cy.get("[data-test-tdx-saved]").should("contain.text", "read earlier");
+      // log a try on the first row, keeping one line only (not the crit pair a slimmed copy kept)
+      cy.get("[data-test-tdx-row] [data-test-rlog-open]", RUN).first().click();
+      cy.get("[data-test-rlog-sheet][open]").should("have.length", 1);
+      cy.get("[data-test-rlog-sheet][open] [data-test-rlog-keep]").then(($k) => {
+        $k.each((_, el) => {
+          if (el.getAttribute("aria-pressed") === "true" || (el as HTMLInputElement).checked) el.click();
+        });
+      });
+      cy.get("[data-test-rlog-sheet][open] [data-test-rlog-keep]").first().click();
+      cy.get("[data-test-rlog-sheet][open] [data-test-rlog-cost]").should("contain.text", "1 line kept");
+      cy.get("[data-test-rlog-sheet][open] [data-test-rlog-line]").each(($l) => {
+        const f = $l.attr("data-test-rlog-line");
+        cy.get(`[data-test-rlog-sheet][open] [data-test-rlog-stat='${f}']`).select(1);
+        cy.get(`[data-test-rlog-sheet][open] [data-test-rlog-value='${f}']`).select(2);
+      });
+      cy.get("[data-test-rlog-sheet][open] [data-test-rlog-save='discarded']").should("not.be.disabled").click();
+      cy.get("[data-test-rlog-sheet][open] [data-test-rlog-done]", RUN).should("contain.text", "Logged");
+      cy.get("[data-test-rlog-sheet][open]").trigger("keydown", { key: "Escape" });
+      cy.get("[data-test-rlog-entry]").should("have.length", 1).and("contain.text", "expected gain shown then").and("contain.text", "chance to improve");
+    });
+  });
 });
