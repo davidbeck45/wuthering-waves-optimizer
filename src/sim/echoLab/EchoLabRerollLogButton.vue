@@ -1,7 +1,7 @@
 <template>
   <div v-if="advice.lines.length === 5" class="mt-2">
-    <button ref="opener" type="button" class="btn btn-sm btn-outline min-h-11" data-test-rlog-open @click="open">I re-rolled this</button>
-    <dialog ref="dialog" class="modal modal-bottom sm:modal-middle" data-test-rlog-sheet :aria-labelledby="titleId" @close="onClose">
+    <button ref="opener" type="button" class="btn btn-sm btn-outline min-h-11" data-test-rlog-open :data-test-rlog-echo="advice.echoId ?? ''" @click="open">I re-rolled this</button>
+    <dialog ref="dialog" class="modal modal-bottom sm:modal-middle" data-test-rlog-sheet :aria-labelledby="titleId" @close="onClose" @keydown.esc.prevent="dialog?.close()">
       <div class="modal-box rlog-sheet max-h-[90dvh] max-w-lg p-0">
         <header class="border-b border-base-300 px-4 pb-3 pt-4">
           <div class="text-xs font-semibold uppercase tracking-wider opacity-60">{{ characterName(advice.characterId) }} · {{ slotLabel(advice.slot) }}</div>
