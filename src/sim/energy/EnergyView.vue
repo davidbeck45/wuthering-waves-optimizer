@@ -44,6 +44,11 @@
         <span class="en-kpi__sub">{{ kpiCrit.sub }}</span>
       </div>
     </section>
+    <!-- batch 8 second check: the tiles (and the account's energy tile) count the saved teams only; a played team that is
+         short does not show under "Short on ER", so the page says what the tiles are about -->
+    <p v-if="teams.length && played.length" class="text-xs opacity-80" data-test-energy-kpi-scope>
+      These tiles count your saved teams only. The teams you play are under "Teams I play" below, each with its own check.
+    </p>
 
     <!-- empty states -->
     <div v-if="!setUpCount" class="en-empty" data-test-energy-empty>

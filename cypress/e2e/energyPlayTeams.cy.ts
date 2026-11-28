@@ -69,6 +69,22 @@ function scanOnEnergy(): void {
 }
 
 describe("Energy check: Teams I play", () => {
+  it("says the summary tiles count the saved teams only once a team is marked as played (second check)", () => {
+    cy.viewport(412, 915);
+    const s = seed(1.3);
+    cy.visit("/energy", {
+      ...s,
+      onBeforeLoad(win: Window) {
+        s.onBeforeLoad(win);
+        const saved = { id: "pt-saved", name: "Saved", characterIds: ["Cartethyia", "Ciaccona", "Chisa"], buildIds: [null, null, null], actions: [], duration: null };
+        win.localStorage.setItem("teamRotations", JSON.stringify({ teams: [saved], favoriteTeamIds: [], favoritePresetNames: [] }));
+        win.localStorage.setItem("wtplus:energy:playTeams", JSON.stringify({ v: 1, teams: [{ characterIds: TEAM.split("+"), at: 1 }] }));
+      },
+    });
+    cy.get("[data-test-energy-summary]", RUN).should("be.visible");
+    cy.get("[data-test-energy-kpi-scope]").should("contain.text", "These tiles count your saved teams only");
+  });
+
   it("a team marked as played on /energy gives its member the need on the Transducers tab, and removing it takes it away", () => {
     cy.viewport(1280, 900);
     // before: Galbrena is in no team the app knows, so her Energy Regen is kept and the tab says why
