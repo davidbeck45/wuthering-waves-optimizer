@@ -102,7 +102,9 @@ describe("Tier list: the Board view", () => {
       cy.location("pathname").should("eq", "/tier-list");
       // the team link
       cy.get("@face").click();
-      cy.get("[data-test-tier-board-team-link]").click();
+      // the link waits on the resonator's best team (wuwa_calc, a worker): 4 s was not enough once with five Cypress
+      // processes on the machine (the batch 8 gate, 2026-11-28)
+      cy.get("[data-test-tier-board-team-link]", { timeout: 30000 }).click();
       cy.location("pathname").should("eq", "/rankings");
       cy.location("hash").should("match", /(^|[#&])t=/);
       cy.go("back");
