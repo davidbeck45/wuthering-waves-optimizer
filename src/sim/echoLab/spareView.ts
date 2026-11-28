@@ -1,0 +1,84 @@
+// Wuthering Tools+ Echo Lab — Transducers on spare echoes, the page's pure half (batch 8, lane `spare`): which spares
+// are candidates and why the others are not, their rows under the tab's filters, the sentence that sets the best spare
+// beside the best equipped echo. No engine imports (types only), so the page chunk stays light.
+import type { BestOwnerResult, EchoVerdict } from "./bestOwner";
+import type { RerollAdviceResult } from "./rerollAdvice";
+import type { SpareRerollResult } from "./spareTransducers";
+import { transducerRows, type TransducerFilter, type TransducerRow, type TransducerSort } from "./transducerRank";
+
+/** How many spares one press reads. */
+export const SPARE_BATCH = 30;
+
+export type SpareSkip = "worn" | "held" | "unfinished" | "noSlot" | "upgrade";
+
+export interface SpareCandidates {
+  /** spares worth reading, the closest to an upgrade first */
+  candidates: EchoVerdict[];
+  /** why the other echoes are not, one count each (an echo counts once, under the first reason that holds) */
+  skipped: Record<SpareSkip, number>;
+}
+
+const wornNow = (e: Pick<EchoVerdict, "wornBy">): boolean => e.wornBy.some((w) => !w.stale && !w.build);
+
+/**
+ * The spares a Transducer can go on: not worn now, not held by a saved build (spoken for), a 5-star echo with five
+ * lines (the game re-rolls only a fully tuned 5-star echo), with a best owner and slot under the swap rules, and not
+ * already an upgrade as it is (one that already beats what its best owner wears is equipped, not re-rolled: on that
+ * resonator it then shows in the equipped ranking).
+ */
+export function spareCandidates(result: Pick<BestOwnerResult, "echoes">): SpareCandidates {
+  const skipped: Record<SpareSkip, number> = { worn: 0, held: 0, unfinished: 0, noSlot: 0, upgrade: 0 };
+  const candidates: EchoVerdict[] = [];
+  for (const e of result.echoes) {
+    if (wornNow(e)) skipped.worn += 1;
+    else if (e.wornBy.some((w) => w.build)) skipped.held += 1;
+    else if (e.rank !== 5 || e.lines < 5) skipped.unfinished += 1;
+    else if (!e.best) skipped.noSlot += 1;
+    else if (e.best.gain > 0) skipped.upgrade += 1;
+    else candidates.push(e);
+  }
+  candidates.sort((a, b) => (b.best?.gain ?? -Infinity) - (a.best?.gain ?? -Infinity) || a.echoId.localeCompare(b.echoId));
+  return { candidates, skipped };
+}
+
+/** "Not read: 116 worn, 3 held by a saved build, …": the reasons that apply, in words. */
+export function skippedText(skipped: Record<SpareSkip, number>): string | null {
+  const parts = [
+    skipped.worn ? `${skipped.worn} worn by a resonator` : null,
+    skipped.held ? `${skipped.held} held by a saved build` : null,
+    skipped.unfinished ? `${skipped.unfinished} not fully tuned 5-star (a Transducer re-rolls only those)` : null,
+    skipped.noSlot ? `${skipped.noSlot} with no slot on any set-up resonator` : null,
+    skipped.upgrade ? `${skipped.upgrade} already better than what their best resonator wears (equip ${skipped.upgrade === 1 ? "it" : "them"} instead)` : null,
+  ].filter((p): p is string => Boolean(p));
+  return parts.length ? `Not read: ${parts.join(", ")}.` : null;
+}
+
+export interface SpareRow extends TransducerRow {
+  spare: SpareRerollResult;
+}
+
+/** Spare rows under the tab's filter and sort, ranked as the equipped rows are; a row's key is the spare's own. */
+export function spareRows(results: readonly SpareRerollResult[], filter: TransducerFilter = {}, sort: TransducerSort = "damage"): SpareRow[] {
+  const byAdvice = new Map<RerollAdviceResult, SpareRerollResult>();
+  for (const r of results) byAdvice.set(r.advice, r);
+  return transducerRows(
+    results.map((r) => r.advice),
+    filter,
+    sort,
+  ).map((row) => {
+    const spare = byAdvice.get(row.advice) as SpareRerollResult;
+    return { ...row, key: `spare|${spare.echoId}`, spare };
+  });
+}
+
+/** One sentence: the best spare's damage per Transducer beside the best equipped echo's, under the same filter. */
+export function spareCompareText(spare: readonly SpareRow[], equipped: readonly TransducerRow[], fmt: (n: number) => string): string | null {
+  const s = spare.find((r) => r.pays);
+  const e = equipped.find((r) => r.pays);
+  if (!s && !e) return null;
+  if (!s) return `No spare read so far pays; the best equipped echo adds ${fmt(e!.damagePerTransducer)} damage a rotation per Transducer.`;
+  const sp = `The best spare adds ${fmt(s.damagePerTransducer)} damage a rotation per Transducer (for ${s.advice.name})`;
+  if (!e) return `${sp}; no equipped echo under these filters pays.`;
+  const verdict = s.damagePerTransducer > e.damagePerTransducer ? "the spare is the better place for a Transducer" : "the equipped echo is the better place for a Transducer";
+  return `${sp}, the best equipped echo ${fmt(e.damagePerTransducer)} (for ${e.advice.name}): ${verdict}.`;
+}

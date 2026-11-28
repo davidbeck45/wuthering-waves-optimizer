@@ -1,0 +1,121 @@
+// Wuthering Tools+ Echo Lab — the spare echoes' pure half (spareView.ts): which spares are candidates, their rows, the
+// sentence that sets the best spare beside the best equipped echo.
+import { describe, expect, it } from "vitest";
+import type { EchoVerdict } from "./bestOwner";
+import type { LockPlan, RerollAdviceResult } from "./rerollAdvice";
+import type { SpareRerollResult } from "./spareTransducers";
+import { transducerRows } from "./transducerRank";
+import { skippedText, spareCandidates, spareCompareText, spareRows } from "./spareView";
+
+const verdict = (echoId: string, patch: Partial<EchoVerdict> = {}): EchoVerdict =>
+  ({
+    echoId,
+    echo: "Sacerdos",
+    set: null,
+    cost: 1,
+    main: null,
+    rank: 5,
+    lines: 5,
+    subs: [],
+    wornBy: [],
+    owners: [],
+    best: { characterId: "Zani", name: "Zani", slot: 3, replacedEchoId: "w", replacedEcho: "Hoochief", preScore: 0, gain: -0.02, damageGain: 0, avgDamage: 0, base: 0, erChange: 0 },
+    upgradeFor: [],
+    legalOwners: 1,
+    blocked: { set: 0, er: 0, heal: 0 },
+    potential: null,
+    verdict: "spare",
+    reason: "none",
+    ...patch,
+  }) as unknown as EchoVerdict;
+
+const plan = (gain: number, cost = 1, locks = 2): LockPlan => ({
+  locks,
+  lockedFields: [1, 2].slice(0, locks),
+  rerolledFields: [3, 4, 5],
+  cost,
+  method: "counted",
+  pImprove: 0.2,
+  expectedGain: gain,
+  expectedChange: -0.05,
+  gainPerTransducer: gain / cost,
+  transducersPerSuccess: cost / 0.2,
+  p10: -0.1,
+  p50: -0.05,
+  p90: 0.01,
+  bestOf: [gain],
+  top: { gain: 0.05, lines: [], chance: 0.001 },
+});
+
+const advice = (characterId: string, slot: number, gain: number, base = 100_000): RerollAdviceResult => ({
+  characterId,
+  name: characterId,
+  slot,
+  echoId: `${characterId}${slot}`,
+  echo: "Sacerdos",
+  base,
+  lines: [],
+  plans: [plan(gain)],
+  recommended: plan(gain),
+  allPlans: [plan(gain)],
+  lockCostNote: "",
+  assumptions: [],
+  scorings: 0,
+  erNeed: null,
+  erHave: null,
+});
+
+const spare = (echoId: string, characterId: string, slot: number, gain: number): SpareRerollResult => ({
+  echoId,
+  target: { characterId, slot },
+  advice: advice(characterId, slot, gain),
+  replacedEchoId: "w",
+  replacedEcho: "Hoochief",
+  asIs: -0.02,
+});
+
+describe("Spare candidates", () => {
+  it("leaves out worn, saved-build, unfinished, slotless and already-better echoes, and counts each reason once", () => {
+    const echoes = [
+      verdict("a", { best: { ...verdict("x").best!, gain: -0.05 } }),
+      verdict("b", { best: { ...verdict("x").best!, gain: -0.001 } }),
+      verdict("worn", { wornBy: [{ characterId: "Zani", slot: 0, stale: false }] }),
+      verdict("stale", { wornBy: [{ characterId: "Zani", slot: 0, stale: true }] }),
+      verdict("held", { wornBy: [{ characterId: "Zani", slot: 0, stale: false, build: { id: "1", name: "Plan" } }] }),
+      verdict("four", { lines: 4 }),
+      verdict("four-star", { rank: 4 }),
+      verdict("noslot", { best: null }),
+      verdict("upgrade", { best: { ...verdict("x").best!, gain: 0.01 } }),
+    ];
+    const { candidates, skipped } = spareCandidates({ echoes });
+    // a stale entry is not someone wearing it now
+    expect(candidates.map((c) => c.echoId)).toEqual(["b", "stale", "a"]);
+    expect(skipped).toEqual({ worn: 1, held: 1, unfinished: 2, noSlot: 1, upgrade: 1 });
+    expect(skippedText(skipped)).toBe(
+      "Not read: 1 worn by a resonator, 1 held by a saved build, 2 not fully tuned 5-star (a Transducer re-rolls only those), 1 with no slot on any set-up resonator, 1 already better than what their best resonator wears (equip it instead).",
+    );
+    expect(skippedText({ worn: 0, held: 0, unfinished: 0, noSlot: 0, upgrade: 0 })).toBeNull();
+  });
+});
+
+describe("Spare rows", () => {
+  it("ranks spares as the equipped rows are, with a key of their own (two spares can aim at one slot)", () => {
+    const rows = spareRows([spare("s1", "Zani", 3, 0.001), spare("s2", "Zani", 3, 0.004), spare("s3", "Augusta", 1, 0.0001)]);
+    expect(rows.map((r) => r.key)).toEqual(["spare|s2", "spare|s1", "spare|s3"]);
+    expect(rows.map((r) => r.pays)).toEqual([true, true, false]);
+    expect(rows[0].spare.echoId).toBe("s2");
+    // the tab's filter applies
+    expect(spareRows([spare("s1", "Zani", 3, 0.001), spare("s3", "Augusta", 1, 0.002)], { characterId: "Augusta" }).map((r) => r.key)).toEqual(["spare|s3"]);
+  });
+
+  it("sets the best spare beside the best equipped echo in one sentence", () => {
+    const fmt = (n: number): string => String(Math.round(n));
+    const spares = spareRows([spare("s1", "Zani", 3, 0.004)]);
+    const equipped = transducerRows([advice("Augusta", 1, 0.002)]);
+    expect(spareCompareText(spares, equipped, fmt)).toBe(
+      "The best spare adds 400 damage a rotation per Transducer (for Zani), the best equipped echo 200 (for Augusta): the spare is the better place for a Transducer.",
+    );
+    expect(spareCompareText([], equipped, fmt)).toBe("No spare read so far pays; the best equipped echo adds 200 damage a rotation per Transducer.");
+    expect(spareCompareText(spares, [], fmt)).toBe("The best spare adds 400 damage a rotation per Transducer (for Zani); no equipped echo under these filters pays.");
+  });
+});
