@@ -11,20 +11,20 @@
 
     <template v-else>
       <div v-if="!askedCount" class="mt-2">
-        <button type="button" class="btn btn-primary btn-sm min-h-11 w-full sm:w-auto" data-test-tdx-spare-read @click="read(SPARE_BATCH)">
+        <button type="button" class="btn btn-primary btn-sm min-h-11 w-full sm:w-auto" data-test-tdx-spare-read @click="readAll">
           Read my {{ pool.candidates.length }} spare echo{{ pool.candidates.length === 1 ? "" : "es" }}
         </button>
         <p class="mt-1 text-xs opacity-70" data-test-tdx-spare-why>
-          {{ pool.candidates.length > SPARE_BATCH ? `The ${SPARE_BATCH} closest to an upgrade first. ` : "" }}{{ skipped }}
+          {{ skipped }}
         </p>
       </div>
 
       <template v-else>
         <p class="mt-2 flex flex-wrap items-center gap-x-2" role="status" data-test-tdx-spare-progress :data-running="running ? 'yes' : 'no'">
           <span v-if="running" class="loading loading-spinner loading-xs text-primary" aria-hidden="true"></span>
-          <span>{{ readCount }} of {{ items.length }} spare echoes read</span>
-          <span v-if="!running && runMs !== null" class="text-xs opacity-60">· {{ (runMs / 1000).toFixed(1) }} s</span>
-          <span class="text-xs opacity-60">· {{ pool.candidates.length }} in all</span>
+          <span>Read {{ readCount }} of {{ pool.candidates.length }} spare echo{{ pool.candidates.length === 1 ? "" : "es" }}</span>
+          <span v-if="!running && complete && runMs !== null" class="text-xs opacity-60">· took {{ (runMs / 1000).toFixed(1) }} s</span>
+          <button v-if="running" type="button" class="btn btn-ghost btn-xs min-h-11 min-w-11" data-test-tdx-spare-stop @click="stop">Stop</button>
         </p>
         <p class="mt-1 text-xs opacity-70" data-test-tdx-spare-why>{{ skipped }}</p>
         <p v-if="compare" class="mt-2" data-test-tdx-spare-compare>{{ compare }}</p>
@@ -68,8 +68,8 @@
           {{ offCount }} spare{{ offCount === 1 ? "" : "s" }} read {{ offCount === 1 ? "does" : "do" }} not pay under these filters: left out.
         </p>
         <p v-if="failed.length" class="mt-2 text-xs" data-test-tdx-spare-failed>{{ failed.length }} could not be read ({{ failed[0] }}). Reading again asks for them again.</p>
-        <button v-if="!running && remaining > 0" type="button" class="btn btn-ghost btn-sm mt-2 min-h-11 w-full" data-test-tdx-spare-more @click="read(askedCount + SPARE_BATCH)">
-          Read {{ Math.min(SPARE_BATCH, remaining) }} more
+        <button v-if="!running && remaining > 0" type="button" class="btn btn-ghost btn-sm mt-2 min-h-11 w-full" data-test-tdx-spare-more @click="readAll">
+          Read the other {{ remaining }}
         </button>
         <button v-else-if="!running && failed.length" type="button" class="btn btn-ghost btn-sm mt-2 min-h-11 w-full" data-test-tdx-spare-retry @click="read(askedCount)">Read again</button>
       </template>
@@ -84,7 +84,7 @@ import type { RerollAdviceResult } from "./rerollAdvice";
 import { extraOf, chanceText, keptErNote, rerollExtraKey, type TransducerView } from "./transducerView";
 import { keptUnknownEr, transducerRows, type TransducerFilter, type TransducerRow } from "./transducerRank";
 import { characterName, echoImage, echoName, fmtInt, lineText, portrait, signedPct, slotLabel } from "./echoLabView";
-import { SPARE_BATCH, sameSlotAbove, skippedText, spareCandidates, spareCompareText, spareRows } from "./spareView";
+import { sameSlotAbove, skippedText, spareCandidates, spareCompareText, spareRows } from "./spareView";
 import { useSpareRun, type SpareItem } from "./spareRun";
 import type { SpareRerollResult } from "./spareTransducers";
 import { gearRoleOf } from "../gearMap/gearMap";
@@ -136,7 +136,9 @@ const keptErText = (advice: RerollAdviceResult): string | null =>
     keptUnknownEr(advice).map((l) => lineText(l.key, l.value)),
     characterName(advice.characterId),
   );
-const compare = computed(() => spareCompareText(rows.value, equippedRows.value, fmtInt));
+// every candidate answered (a failed one counts: it says so below); until then no row is the answer
+const complete = computed(() => askedCount.value >= pool.value.candidates.length && answered.value.every((a) => a !== null));
+const compare = computed(() => spareCompareText(rows.value, equippedRows.value, fmtInt, { read: readCount.value, total: pool.value.candidates.length }));
 
 const linesOf = (row: TransducerRow, fields: readonly number[]) => row.advice.lines.filter((l) => fields.includes(l.field)).sort((a, b) => a.field - b.field);
 
@@ -163,11 +165,19 @@ async function runAsked(): Promise<void> {
     }
   }
 }
+/** One press reads every candidate (the best spare is only known once all are read). */
 function read(n: number): void {
   const want = Math.min(n, pool.value.candidates.length);
   // a larger count moves the watch below; the same count (read again after a failure) runs here
   if (want > askedCount.value) spareRun.ask(fp.value, want);
   else void runAsked();
+}
+const readAll = (): void => read(pool.value.candidates.length);
+/** Stop: the job in hand is cancelled, and what was read is what stays asked for ("Read the other N" reads on) */
+function stop(): void {
+  controller?.abort();
+  running.value = false;
+  spareRun.stopAt(fp.value, answered.value.filter((a) => a !== null).length);
 }
 // what was asked for before (this page load) reads on when the tab opens again, a switch changes the job or the
 // Energy Regen needs change

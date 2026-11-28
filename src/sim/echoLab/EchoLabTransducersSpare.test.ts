@@ -119,6 +119,55 @@ beforeEach(() => {
 });
 
 describe("Transducers tab: spare echoes", () => {
+  it("reads every candidate on one press, not the first 30: the best spare is only known once all are read", async () => {
+    const many = {
+      ...result,
+      echoes: Array.from({ length: 35 }, (_, i) => verdict(`m${String(i).padStart(2, "0")}`, "Zani", -0.001 * (i + 1))),
+    } as unknown as BestOwnerResult;
+    // the farthest from an upgrade is the best use of a Transducer
+    h.answer = (job: any) => spareOf(job.echoId, "Zani", 1, job.echoId === "m34" ? 0.009 : 0.001);
+    const view = mount(EchoLabTransducersSpare, { props: { result: many, view: { ...DEFAULT_VIEW, who: "everyone" }, advices: [] } });
+    await view.find("[data-test-tdx-spare-read]").trigger("click");
+    await flushPromises();
+    expect(h.jobs).toHaveLength(35);
+    expect(view.find("[data-test-tdx-spare-progress]").text()).toContain("Read 35 of 35 spare echoes");
+    expect(view.find("[data-test-tdx-spare-more]").exists()).toBe(false);
+    expect(view.findAll("[data-test-tdx-spare-row]")[0].attributes("data-test-tdx-spare-row")).toBe("m34");
+    expect(view.find("[data-test-tdx-spare-compare]").text()).toMatch(/^The best spare adds 9,000 damage/);
+    view.unmount();
+  });
+
+  it("Stop cancels the read, says how far it got and that the best so far is not the answer, and reads the rest on a press", async () => {
+    let open!: () => void;
+    h.gate = new Promise<void>((resolve) => (open = resolve));
+    const equipped = spareOf("e", "Zani", 2, 0.001).advice;
+    const view = mountIt({ ...DEFAULT_VIEW, who: "everyone" }, [equipped]);
+    await view.find("[data-test-tdx-spare-read]").trigger("click");
+    await flushPromises();
+    expect(view.find("[data-test-tdx-spare-progress]").text()).toContain("Read 0 of 3 spare echoes");
+    // the first answer comes in, the second job waits
+    h.gate = new Promise<void>(() => {});
+    open();
+    await flushPromises();
+    expect(view.find("[data-test-tdx-spare-more]").exists()).toBe(false);
+    await view.find("[data-test-tdx-spare-stop]").trigger("click");
+    await flushPromises();
+    expect(view.find("[data-test-tdx-spare-stop]").exists()).toBe(false);
+    expect(h.jobs[h.jobs.length - 1].signal?.aborted).toBe(true);
+    const read = Number(view.find("[data-test-tdx-spare-progress]").text().match(/Read (\d+) of 3/)?.[1]);
+    expect(read).toBeGreaterThan(0);
+    expect(read).toBeLessThan(3);
+    expect(view.find("[data-test-tdx-spare-compare]").text()).toMatch(new RegExp(`^So far \\(${read} of 3 spare echoes read\\), the best spare`));
+    expect(view.find("[data-test-tdx-spare-more]").text()).toBe(`Read the other ${3 - read}`);
+    h.gate = null;
+    await view.find("[data-test-tdx-spare-more]").trigger("click");
+    await flushPromises();
+    expect(view.find("[data-test-tdx-spare-progress]").text()).toContain("Read 3 of 3 spare echoes");
+    expect(view.find("[data-test-tdx-spare-compare]").text()).toMatch(/^The best spare/);
+    expect(view.find("[data-test-tdx-spare-compare]").text()).not.toContain("so far");
+    view.unmount();
+  });
+
   it("runs nothing until asked, then reads every candidate one job at a time and shows the rows that pay", async () => {
     const view = mountIt();
     await flushPromises();
@@ -132,7 +181,7 @@ describe("Transducers tab: spare echoes", () => {
     expect(h.jobs.map((j) => j.job.echoId)).toEqual(["s1", "s2", "s3"]);
     // no need known for the target: its Energy Regen lines are kept
     expect(h.jobs[0].job.options).toEqual({ keepUnknownEr: true });
-    expect(view.find("[data-test-tdx-spare-progress]").text()).toContain("3 of 3 spare echoes read");
+    expect(view.find("[data-test-tdx-spare-progress]").text()).toContain("Read 3 of 3 spare echoes");
     expect(view.findAll("[data-test-tdx-spare-row]").map((r) => r.attributes("data-test-tdx-spare-row"))).toEqual(["s1", "s3"]);
     expect(view.find("[data-test-tdx-spare-off]").text()).toBe("1 spare read does not pay under these filters: left out.");
     const first = view.find("[data-test-tdx-spare-row='s1']");

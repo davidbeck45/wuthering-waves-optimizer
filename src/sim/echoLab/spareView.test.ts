@@ -120,7 +120,13 @@ describe("Spare rows", () => {
     expect(spareCompareText(spares, equipped, fmt)).toBe(
       "The best spare adds 400 damage a rotation per Transducer (for Zani), the best equipped echo 200 (for Augusta): the spare is the better place for a Transducer.",
     );
-    expect(spareCompareText([], equipped, fmt)).toBe("No spare read so far pays; the best equipped echo adds 200 damage a rotation per Transducer.");
+    expect(spareCompareText([], equipped, fmt)).toBe("No spare pays; the best equipped echo adds 200 damage a rotation per Transducer.");
+    // not all read yet: the first row is the best so far, not the answer
+    expect(spareCompareText(spares, equipped, fmt, { read: 41, total: 116 })).toBe(
+      "So far (41 of 116 spare echoes read), the best spare adds 400 damage a rotation per Transducer (for Zani), the best equipped echo 200 (for Augusta): the spare is the better place for a Transducer so far.",
+    );
+    expect(spareCompareText([], equipped, fmt, { read: 41, total: 116 })).toBe("No spare of the 41 read so far pays; the best equipped echo adds 200 damage a rotation per Transducer.");
+    expect(spareCompareText(spares, equipped, fmt, { read: 116, total: 116 })).not.toContain("so far");
     expect(spareCompareText(spares, [], fmt)).toBe("The best spare adds 400 damage a rotation per Transducer (for Zani); no equipped echo under these filters pays.");
   });
 });

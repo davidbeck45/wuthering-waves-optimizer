@@ -63,6 +63,10 @@ export function useSpareRun() {
   const ask = (fp: string, n: number): void => {
     asked.set(askedKey(fp), Math.max(askedOf(fp), n));
   };
+  /** Stop: what is asked for becomes what is read, so the tab does not read on when it opens again */
+  const stopAt = (fp: string, n: number): void => {
+    asked.set(askedKey(fp), Math.max(0, n));
+  };
 
   /** Reads the items not read yet, in order, one job at a time, keyed under `fp` (the pass's fingerprint, which the page
    *  reads its answers with). An answer that failed is asked again. */
@@ -92,7 +96,7 @@ export function useSpareRun() {
     }
   }
 
-  return { answerOf, askedOf, ask, run };
+  return { answerOf, askedOf, ask, stopAt, run };
 }
 
 /** for tests: forget every answer */

@@ -6,9 +6,6 @@ import type { RerollAdviceResult } from "./rerollAdvice";
 import type { SpareRerollResult } from "./spareTransducers";
 import { transducerRows, type TransducerFilter, type TransducerRow, type TransducerSort } from "./transducerRank";
 
-/** How many spares one press reads. */
-export const SPARE_BATCH = 30;
-
 export type SpareSkip = "worn" | "held" | "unfinished" | "noSlot" | "upgrade";
 
 export interface SpareCandidates {
@@ -71,16 +68,25 @@ export function spareRows(results: readonly SpareRerollResult[], filter: Transdu
   });
 }
 
-/** One sentence: the best spare's damage per Transducer beside the best equipped echo's, under the same filter. */
-export function spareCompareText(spare: readonly SpareRow[], equipped: readonly TransducerRow[], fmt: (n: number) => string): string | null {
+/** How far a read has got: while `read` is below `total`, no row is the answer yet. */
+export interface SpareProgress {
+  read: number;
+  total: number;
+}
+
+/** One sentence: the best spare's damage per Transducer beside the best equipped echo's, under the same filter. While
+ *  the spares are not all read it says "so far" and how many are read: a later spare can still beat the first row. */
+export function spareCompareText(spare: readonly SpareRow[], equipped: readonly TransducerRow[], fmt: (n: number) => string, progress?: SpareProgress): string | null {
   const s = spare.find((r) => r.pays);
   const e = equipped.find((r) => r.pays);
   if (!s && !e) return null;
-  if (!s) return `No spare read so far pays; the best equipped echo adds ${fmt(e!.damagePerTransducer)} damage a rotation per Transducer.`;
-  const sp = `The best spare adds ${fmt(s.damagePerTransducer)} damage a rotation per Transducer (for ${s.advice.name})`;
+  const partial = progress != null && progress.read < progress.total;
+  const soFar = partial ? `So far (${progress.read} of ${progress.total} spare echoes read), the` : "The";
+  if (!s) return `${partial ? `No spare of the ${progress.read} read so far` : "No spare"} pays; the best equipped echo adds ${fmt(e!.damagePerTransducer)} damage a rotation per Transducer.`;
+  const sp = `${soFar} best spare adds ${fmt(s.damagePerTransducer)} damage a rotation per Transducer (for ${s.advice.name})`;
   if (!e) return `${sp}; no equipped echo under these filters pays.`;
   const verdict = s.damagePerTransducer > e.damagePerTransducer ? "the spare is the better place for a Transducer" : "the equipped echo is the better place for a Transducer";
-  return `${sp}, the best equipped echo ${fmt(e.damagePerTransducer)} (for ${e.advice.name}): ${verdict}.`;
+  return `${sp}, the best equipped echo ${fmt(e.damagePerTransducer)} (for ${e.advice.name}): ${verdict}${partial ? " so far" : ""}.`;
 }
 
 /** For each paying row, the rank of a paying row above it that aims at the same resonator and slot (only one of the

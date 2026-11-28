@@ -27,10 +27,10 @@ function seed(fontScale?: number) {
   };
 }
 
-/** the spare read is done: "N of N spare echoes read", nothing running */
+/** the spare read is done: "Read N of N spare echoes", nothing running */
 function waitForSpares(): void {
   cy.get("[data-test-tdx-spare-progress]", RUN).should(($p) => {
-    const m = $p.text().match(/(\d+) of (\d+) spare echoes read/);
+    const m = $p.text().match(/Read (\d+) of (\d+) spare echo/);
     expect(m, $p.text()).to.not.equal(null);
     expect(m![1]).to.eq(m![2]);
     expect($p.attr("data-running")).to.eq("no");
