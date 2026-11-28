@@ -145,6 +145,7 @@ export function writeLog(log: RerollLog, storage: Area | null = area()): boolean
 
 export const withEntry = (log: RerollLog, entry: RerollLogEntry): RerollLog => ({ ...log, entries: [...log.entries, entry].slice(-MAX_ENTRIES) });
 export const withoutEntry = (log: RerollLog, id: string): RerollLog => ({ ...log, entries: log.entries.filter((e) => e.id !== id) });
+export const withWritten = (log: RerollLog, id: string): RerollLog => ({ ...log, entries: log.entries.map((e) => (e.id === id ? { ...e, written: true } : e)) });
 export const withUndone = (log: RerollLog, id: string): RerollLog => ({ ...log, entries: log.entries.map((e) => (e.id === id ? { ...e, undone: true } : e)) });
 
 /** Transducers a try with `kept` lines locked (the game's rule since 3.1: 1 up to two, 2 for three, 3 for four). */
