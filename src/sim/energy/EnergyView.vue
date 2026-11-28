@@ -91,10 +91,40 @@
       </button>
     </section>
 
-    <!-- per character: the floor substat weights respect -->
-    <!-- batch 8: the teams the player marked as played; they count for the needs as a saved team does -->
-    <EnergyPlayTeams v-if="setUpCount" @open="(v) => (sheet = v)" />
+    <!-- batch 8: the teams the player marked "I play this team" (energyPlay.ts); they count for the needs as a saved team does -->
+    <section v-if="setUpCount" class="en-section" aria-labelledby="en-play" data-test-energy-play>
+      <div class="en-section__head">
+        <h2 id="en-play" class="en-h2">Teams I play</h2>
+        <span v-if="played.length" class="en-section__note">{{ played.length }} {{ played.length === 1 ? "team" : "teams" }}</span>
+      </div>
+      <p class="text-sm opacity-80" data-test-energy-play-lead>The app reads each member's Energy Regen need from the teams you save and the ones you mark here.</p>
+      <p v-if="!played.length" class="text-xs opacity-70" data-test-energy-play-empty>None marked yet: tap "I play this team" on a team under "Other teams you can field".</p>
+      <p v-if="playRefused" class="text-xs text-warning" role="status" data-test-energy-play-refused>This browser would not keep the list: it holds for this visit only.</p>
+      <ul v-if="played.length" class="en-list" data-test-energy-play-list>
+        <li v-for="t in played" :key="t.key" class="en-list__row" :data-test-energy-play-team="t.key">
+          <div class="en-list__team">
+            <div class="en-trio" aria-hidden="true">
+              <img v-for="id in t.characterIds" :key="id" class="en-trio__face" :src="characterPortraitUrl(id)" alt="" loading="lazy" />
+            </div>
+            <div class="min-w-0">
+              <div class="en-list__name" :title="t.name">{{ teamTitle(t.name, t.characterIds) }}</div>
+              <div class="en-list__meta">
+                <template v-if="t.energy"><span class="tabular-nums">{{ intText(t.energy.total) }}</span> DPS in wuwa_calc on your echoes · team {{ t.energy.teamKey }}</template>
+                <template v-else-if="t.state?.status === 'loading' || !t.state">Measuring…</template>
+                <template v-else-if="t.state?.status === 'error'">Could not be measured: {{ t.state.message }}</template>
+                <template v-else>Not one of wuwa_calc's compositions: no need can be measured for it</template>
+              </div>
+            </div>
+          </div>
+          <div class="en-list__chips">
+            <EnergyChip v-for="c in t.checks ?? []" :key="c.characterId" :check="c" :label="shortName(c.characterId)" :character-id="c.characterId" compact clickable @open="sheet = { view: t, id: c.characterId }" />
+            <button type="button" class="btn btn-sm btn-ghost en-play__toggle" :aria-label="`Remove ${teamTitle(t.name, t.characterIds)} from the teams I play`" data-test-energy-play-remove @click="playRefused = !energy.unmarkPlayed(t.characterIds)">Remove</button>
+          </div>
+        </li>
+      </ul>
+    </section>
 
+    <!-- per character: the floor substat weights respect -->
     <section v-if="floorRows.length" class="en-section" aria-labelledby="en-chars">
       <div class="en-section__head">
         <h2 id="en-chars" class="en-h2">ER floor per character</h2>
@@ -250,7 +280,6 @@ import EnergyChip from "./EnergyChip.vue";
 import EnergySheet from "./EnergySheet.vue";
 import EnergyStatusIcon from "./EnergyStatusIcon.vue";
 import EnergyTeamCard from "./EnergyTeamCard.vue";
-import EnergyPlayTeams from "./EnergyPlayTeams.vue";
 import { haveText, intText, kpiReading, needText, pctText, stockSpreadNote } from "./energyFormat";
 import { characterShortName } from "../display/names";
 import { teamTitle } from "../display/teamName";
@@ -387,9 +416,12 @@ const matches = (t: TeamView, f: Filter): boolean =>
 const filterCount = (f: Filter): number => checked.value.filter((t) => matches(t, f)).length;
 const filtered = computed(() => checked.value.filter((t) => matches(t, filter.value)));
 const shownChecked = computed(() => (showAll.value ? filtered.value : filtered.value.slice(0, LIMIT)));
+// ---- teams I play (batch 8): they count for the needs as a saved team does
+const played = computed(() => energy.playedTeams.value);
+/** the browser would not keep the list (a full or blocked storage): it holds for this visit only, and the page says so */
+const playRefused = ref(false);
 function togglePlayed(ids: string[]): void {
-  if (energy.isPlayed(ids)) energy.unmarkPlayed(ids);
-  else energy.markPlayed(ids);
+  playRefused.value = !(energy.isPlayed(ids) ? energy.unmarkPlayed(ids) : energy.markPlayed(ids));
 }
 </script>
 
