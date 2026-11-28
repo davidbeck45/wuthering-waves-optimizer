@@ -5,7 +5,7 @@ import type { EchoVerdict } from "./bestOwner";
 import type { LockPlan, RerollAdviceResult } from "./rerollAdvice";
 import type { SpareRerollResult } from "./spareTransducers";
 import { transducerRows } from "./transducerRank";
-import { asIsText, sameSlotAbove, skippedText, spareCandidates, spareCompareText, spareRows } from "./spareView";
+import { asIsText, sameSlotAbove, sameSlotHidden, skippedText, spareCandidates, spareCompareText, spareRows } from "./spareView";
 
 const verdict = (echoId: string, patch: Partial<EchoVerdict> = {}): EchoVerdict =>
   ({
@@ -112,6 +112,20 @@ describe("Spare rows", () => {
   it("names the row above that aims at the same slot: only one of the two can be worn there", () => {
     const rows = spareRows([spare("s1", "Zani", 3, 0.004), spare("s2", "Augusta", 3, 0.003), spare("s3", "Zani", 3, 0.002), spare("s4", "Zani", 3, 0.0001)]);
     expect([...sameSlotAbove(rows)]).toEqual([["spare|s3", 1]]);
+  });
+
+  it("still says another spare aims at the slot when the cost or lines-kept filter hides the first one", () => {
+    // s1 pays with a 1-Transducer plan only, s3 with a 2-Transducer plan only: "2 Transducers a try" hides s1
+    const s1 = spare("s1", "Zani", 3, 0.004);
+    const s3 = spare("s3", "Zani", 3, 0.002);
+    s3.advice = { ...s3.advice, plans: [plan(0.002, 2, 3)], recommended: plan(0.002, 2, 3), allPlans: [plan(0.002, 2, 3)] };
+    const all = spareRows([s1, s3]);
+    const shown = spareRows([s1, s3], { cost: 2 });
+    expect(shown.filter((r) => r.pays).map((r) => r.key)).toEqual(["spare|s3"]);
+    expect(sameSlotAbove(shown).size).toBe(0);
+    expect([...sameSlotHidden(shown, all)]).toEqual(["spare|s3"]);
+    // nothing hidden: no note beyond the one sameSlotAbove gives
+    expect(sameSlotHidden(all, all).size).toBe(0);
   });
 
   it("sets the best spare beside the best equipped echo in one sentence", () => {

@@ -63,6 +63,7 @@
             </dl>
             <p class="mt-1 text-xs opacity-70" data-test-tdx-spare-asis>{{ asIsText(row.spare.asIs, characterName(row.advice.characterId), (n) => `${(n * 100).toFixed(2)} %`) }}</p>
             <p v-if="sameSlot.get(row.key)" class="mt-1 text-xs" data-test-tdx-spare-same-slot>Aims at the same slot as #{{ sameSlot.get(row.key) }} above: only one of them can be worn there.</p>
+            <p v-else-if="sameSlotOff.has(row.key)" class="mt-1 text-xs" data-test-tdx-spare-same-slot>Another spare the filters hide aims at the same slot: only one of them can be worn there.</p>
             <p v-if="row.erUnknown" class="el-er-short mt-1 text-xs">Re-rolls Energy Regen: the app knows no Energy Regen need for {{ characterName(row.advice.characterId) }} (in no saved team).</p>
             <p v-else-if="keptErText(row.advice)" class="mt-1 text-xs opacity-70" data-test-tdx-spare-er-kept>{{ keptErText(row.advice) }}</p>
           </li>
@@ -91,7 +92,7 @@ import type { RerollAdviceResult } from "./rerollAdvice";
 import { extraOf, chanceText, keptErNote, rerollExtraKey, type TransducerView } from "./transducerView";
 import { keptUnknownEr, transducerRows, type TransducerFilter, type TransducerRow } from "./transducerRank";
 import { characterName, echoImage, echoName, fmtInt, lineText, portrait, signedPct, slotLabel } from "./echoLabView";
-import { asIsText, erLossText, spareErLossRows, sameSlotAbove, skippedText, spareCandidates, spareCompareText, spareRows } from "./spareView";
+import { asIsText, erLossText, spareErLossRows, sameSlotAbove, sameSlotHidden, skippedText, spareCandidates, spareCompareText, spareRows } from "./spareView";
 import { useSpareRun, type SpareItem } from "./spareRun";
 import type { SpareRerollResult } from "./spareTransducers";
 import { gearRoleOf } from "../gearMap/gearMap";
@@ -141,6 +142,7 @@ const erLoss = computed(() => erLossText(spareErLossRows(results.value, filter.v
 const offCount = computed(() => rows.value.length - paying.value.length);
 const equippedRows = computed<TransducerRow[]>(() => transducerRows(props.advices, filter.value, props.view.sort));
 const sameSlot = computed(() => sameSlotAbove(rows.value));
+const sameSlotOff = computed(() => sameSlotHidden(rows.value, spareRows(results.value, { ...filter.value, cost: null, keep: null }, props.view.sort)));
 const keptErText = (advice: RerollAdviceResult): string | null =>
   keptErNote(
     keptUnknownEr(advice).map((l) => lineText(l.key, l.value)),

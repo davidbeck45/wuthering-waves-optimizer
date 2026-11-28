@@ -139,3 +139,14 @@ export function sameSlotAbove(rows: readonly SpareRow[]): Map<string, number> {
   }
   return out;
 }
+
+/** For each paying row with no paying row above it at the same resonator and slot, true when another spare that pays
+ *  for that slot is hidden by the "Transducers a try" / "lines kept" filters (`all` = the rows without those two): only
+ *  one of them can be worn there all the same. By row key. */
+export function sameSlotHidden(shown: readonly SpareRow[], all: readonly SpareRow[]): Set<string> {
+  const slot = (r: SpareRow): string => `${r.advice.characterId}|${r.advice.slot}`;
+  const shownKeys = new Set(shown.filter((r) => r.pays).map((r) => r.key));
+  const hiddenSlots = new Set(all.filter((r) => r.pays && !shownKeys.has(r.key)).map(slot));
+  const above = sameSlotAbove(shown);
+  return new Set(shown.filter((r) => r.pays && !above.has(r.key) && hiddenSlots.has(slot(r))).map((r) => r.key));
+}
