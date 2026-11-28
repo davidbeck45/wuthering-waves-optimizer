@@ -13,11 +13,15 @@ const runs = vi.hoisted(() => ({ n: 0 }));
 /** when the oldest answer shown was saved (ms), null when every one was read on this visit; Read again clears it */
 const savedAt = vi.hoisted(() => ({ value: null as number | null }));
 const rereads = vi.hoisted(() => ({ count: 0 }));
+/** when set, only this echo ("id|slot") came from a saved copy */
+const savedOnly = vi.hoisted(() => ({ only: null as string | null }));
+/** what one ask does besides counting: a test fills the answers here, as the first ask of a visit restores every saved one */
+const hooks = vi.hoisted(() => ({ onRun: null as null | (() => void) }));
 vi.mock("./useEchoLab", () => ({
   useEchoLab: () => ({
     rerollOf: (id: string, slot: number) => answers.get(`${id}|${slot}`) ?? null,
     // batch 8 (saved-read): nothing here was read on an earlier visit
-    rerollsSavedAt: () => savedAt.value,
+    rerollSavedAtOf: (id: string, slot: number) => (savedOnly.only && savedOnly.only !== `${id}|${slot}` ? null : savedAt.value),
     rereadRerolls: () => {
       // the real one drops every answer shown, so the tab's next run asks the worker for each again
       rereads.count += 1;
@@ -26,6 +30,7 @@ vi.mock("./useEchoLab", () => ({
     },
     runReroll: async () => {
       runs.n += 1;
+      hooks.onRun?.();
     },
   }),
 }));
@@ -127,6 +132,38 @@ describe("Transducers tab: answers kept from an earlier visit", () => {
     await view.find("[data-test-tdx-reread]").trigger("click");
     expect(rereads.count).toBe(1);
     expect(runs.n, "the tab reads again after dropping what it showed").toBeGreaterThanOrEqual(1);
+    view.unmount();
+  });
+
+  it("counts the answers that came from an earlier visit when not all did, and calls none 'earlier' that was read on this one", async () => {
+    // one of the two echoes was read on an earlier visit, the other just now
+    savedAt.value = Date.now() - 2 * 3_600_000;
+    savedOnly.only = "Phrolova|0";
+    let view = await open();
+    expect(view.find("[data-test-tdx-saved]").text()).toMatch(/1 of them read earlier \(.*2 h/);
+    view.unmount();
+    // both handed back from saved copies written on this very visit (a moment ago): not "earlier"
+    savedOnly.only = null;
+    savedAt.value = Date.now() + 1000;
+    view = await open();
+    expect(view.find("[data-test-tdx-saved]").exists()).toBe(false);
+    expect(view.find("[data-test-tdx-reread]").exists()).toBe(false);
+    view.unmount();
+    savedAt.value = null;
+  });
+
+  it("asks once when the first ask brings back every saved answer, not once an echo", async () => {
+    savedAt.value = null;
+    answers.clear();
+    runs.n = 0;
+    hooks.onRun = () => {
+      answers.set("Phrolova|0", advice);
+      answers.set("Phrolova|1", advice);
+    };
+    const view = mount(EchoLabTransducers, { props: { result, view: { ...DEFAULT_VIEW, who: "everyone" } }, global: { stubs: { EchoLabPopover: true } } });
+    for (let i = 0; i < 6; i++) await nextTick();
+    hooks.onRun = null;
+    expect(runs.n).toBe(1);
     view.unmount();
   });
 

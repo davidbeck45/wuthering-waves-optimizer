@@ -25,7 +25,9 @@
         <span>{{ answeredCount }} of {{ queue.length }} echoes read</span>
         <span v-if="!running && runMs !== null && savedAt === null" class="text-xs opacity-60">· {{ (runMs / 1000).toFixed(1) }} s</span>
         <template v-if="!running && savedAt !== null">
-          <span class="text-xs opacity-70" :title="savedTitle(savedAt, 'Read again')" data-test-tdx-saved>· read earlier ({{ savedAgo(savedAt) }})</span>
+          <span class="text-xs opacity-70" :title="savedTitle(savedAt, 'Read again')" data-test-tdx-saved>
+            · {{ earlier.length < queue.length ? `${earlier.length} of them read earlier` : "read earlier" }} ({{ savedAgo(savedAt) }})
+          </span>
           <button type="button" class="tdx__reread btn btn-ghost btn-sm px-2" data-test-tdx-reread @click="readAgain">Read again</button>
         </template>
         <span v-if="running && answeredCount" class="text-xs opacity-60">· the ranking fills in as each resonator's echoes are read</span>
@@ -524,8 +526,12 @@ async function runAll(): Promise<void> {
   }
   running.value = true;
   const started = performance.now();
-  for (const q of items.filter((q) => !done(q))) {
+  for (const q of items) {
     if (mine.signal.aborted) return;
+    // asked one by one, looking again each time: the first ask of a visit hands back every saved answer at once, and
+    // an ask for an echo that already has its answer still costs a copy of the whole account (114 of them took 4.6 s
+    // on a phone throttled 4x, for nothing)
+    if (done(q)) continue;
     await lab.runReroll(q.characterId, q.slot, mine.signal, want);
   }
   if (controller === mine) {
@@ -534,7 +540,14 @@ async function runAll(): Promise<void> {
   }
 }
 /** batch 8 (saved-read): the oldest saved answer the tab shows, null when every one was read on this visit */
-const savedAt = computed(() => lab.rerollsSavedAt(queue.value, extra.value));
+// "Earlier" is before this page was loaded: an answer read on this visit and handed back from its own saved copy a
+// moment later (a team marked as played makes the tab ask again) is not one. And the line counts them: after an echo
+// is edited, 109 of 114 come from an earlier visit and 5 are read now
+const VISIT_STARTED = Date.now() - (typeof performance === "undefined" ? 0 : performance.now());
+const earlier = computed(() =>
+  queue.value.map((q) => lab.rerollSavedAtOf(q.characterId, q.slot, extra.value)).filter((at): at is number => at != null && at < VISIT_STARTED),
+);
+const savedAt = computed(() => (earlier.value.length ? Math.min(...earlier.value) : null));
 function readAgain(): void {
   lab.rereadRerolls();
   void runAll();
