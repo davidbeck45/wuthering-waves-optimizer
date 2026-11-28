@@ -2,7 +2,7 @@
 // `needsEpoch` moves, and the Echo Lab's benchmarks and Set lab follow it: the next time a tab asks for them they are
 // worked out again on the new needs (the re-roll advice is forgotten as well; that part is the seams commit's).
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { nextTick, ref } from "vue";
+import { nextTick, ref, watch } from "vue";
 
 const h = vi.hoisted(() => ({
   floors: new Map<string, { need: number }>(),
@@ -89,5 +89,18 @@ describe("the Echo Lab after a team is marked as played", () => {
     expect(jobs("setLab")).toHaveLength(2);
     expect(jobs("setLab")[1]![0].options.erNeed).toBe(130);
     expect(jobs("reroll")).toHaveLength(2);
+  });
+
+  it("forgets the advice before a page's own watch on the epoch runs: the page then finds the echoes unread and reads them", async () => {
+    const lab = await visit();
+    await lab.refresh();
+    // the Transducers tab watches the epoch from its setup, before the first needs lookup starts Echo Lab's own watch
+    const seen: unknown[] = [];
+    watch(() => h.epoch.value, () => seen.push(lab.rerollOf("Cartethyia", 0)));
+    await lab.runReroll("Cartethyia", 0, new AbortController().signal);
+    expect(lab.rerollOf("Cartethyia", 0)).toEqual({ lines: [] });
+    h.epoch.value = "x=Cartethyia:130";
+    await flush();
+    expect(seen).toEqual([null]);
   });
 });

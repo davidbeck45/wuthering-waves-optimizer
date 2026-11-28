@@ -352,7 +352,9 @@ function watchNeedsEpoch(energy: ReturnType<typeof useEnergyNeeds>): void {
   if (needsWatch) return;
   needsWatch = true;
   // detached: the watch belongs to the app, not to whichever component asked first
-  effectScope(true).run(() => watch(() => energy.needsEpoch?.value, needsChanged));
+  // sync: the advice is forgotten the moment the epoch moves, before any page's own watch on it runs (batch 8: the
+  // Transducers tab's pre-flush watch ran first, found every echo still read, stopped, and was left at "0 of 15 read")
+  effectScope(true).run(() => watch(() => energy.needsEpoch?.value, needsChanged, { flush: "sync" }));
 }
 
 export function useEchoLab() {
