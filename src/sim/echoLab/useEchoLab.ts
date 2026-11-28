@@ -608,7 +608,14 @@ export function useEchoLab() {
         rereadKeys.delete(key);
         if (whole) askedShort.delete(key);
         else askedShort.add(key);
-        if (tabCopyStamp() === stamp && wasOnline && online()) void savedRerolls.write(savedRerollId(saved), { v: REROLL_SAVED_SCHEMA, key: saved, advice: slimAdvice(result) });
+        // the save never touches the answer shown: one it cannot make (a full browser, an advice it cannot copy) is skipped
+        if (tabCopyStamp() === stamp && wasOnline && online()) {
+          try {
+            void savedRerolls.write(savedRerollId(saved), { v: REROLL_SAVED_SCHEMA, key: saved, advice: slimAdvice(result) }).catch(() => undefined);
+          } catch {
+            /* not saved: this visit still shows it */
+          }
+        }
       }
     } catch (err) {
       if (!isCancel(err) && resultFingerprint.value === fingerprint) rerolls.set(key, { error: errorText(err) });

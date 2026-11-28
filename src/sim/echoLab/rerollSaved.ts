@@ -59,7 +59,7 @@ export function rerollSavedKey(account: { characters?: unknown; echoes?: unknown
  *  reads `allPlans` for "the advice of the time", the plan for exactly the lines the player kept, so after a reload a
  *  logged try lost it for 30 of the 31 ways to lock. The 31 plans are scalars (about 8 KB of a record). */
 export function slimAdvice(advice: RerollAdviceResult): RerollAdviceResult {
-  return { ...advice, allPlans: [...advice.allPlans] };
+  return { ...advice, allPlans: Array.isArray(advice.allPlans) ? [...advice.allPlans] : [] };
 }
 
 /** The record kept in the store. */
