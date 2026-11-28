@@ -36,10 +36,12 @@ export interface RaisedNeed {
  * played in asks of them (energyCheck.ts `characterFloors`), so marking a team for one resonator's sake also speaks for
  * its other members: on one account "Use the strongest team for all 15" raised Aemeath's need from 111.3 % (her saved
  * team) to 116.5 % through Verina + Lynae + Aemeath, marked for Verina, and her first Transducer pick went from 30,356 to
- * 106,391 damage a Transducer, with nothing on the block saying why (batch 8 second check). `marks`: each row's
+ * 106,391 damage a Transducer, with nothing on the block saying why (batch 8 second check). Since then a mark on the
+ * Transducers tab counts for its resonator only, and the sentence stands where a whole team is marked (the Energy
+ * check: a mark with no `id`). `marks`: each row's
  * resonator and the team it would mark; `floorOf`: the need they have now (`useEnergyNeeds().floors`). Biggest rise first.
  */
-export function needsRaisedBy(marks: ReadonlyArray<{ id: string; team: TeamView }>, floorOf: (id: string) => number | null, same = 0.05): RaisedNeed[] {
+export function needsRaisedBy(marks: ReadonlyArray<{ id?: string; team: TeamView }>, floorOf: (id: string) => number | null, same = 0.05): RaisedNeed[] {
   const worst = new Map<string, { need: number; team: TeamView }>();
   for (const { team } of marks) {
     for (const m of team.energy?.members ?? []) {
@@ -51,6 +53,8 @@ export function needsRaisedBy(marks: ReadonlyArray<{ id: string; team: TeamView 
   }
   const own = new Map<string, number | null>();
   for (const { id, team } of marks) {
+    // a whole-team mark (no id, the Energy check) has no row that printed a need: each member's floor is the baseline
+    if (!id) continue;
     const need = memberIn(team, id)?.need ?? null;
     const held = own.get(id);
     own.set(id, held == null ? need : need == null ? held : Math.min(held, need));

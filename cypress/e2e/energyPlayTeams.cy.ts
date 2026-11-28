@@ -94,11 +94,21 @@ describe("Energy check: Teams I play", () => {
     cy.get('[data-test-tdx-needs-row="Galbrena"]').should("contain.text", "No team with Galbrena is measured yet");
 
     scanOnEnergy();
+    // a whole-team mark here speaks for every member: the row says whose need it raises, and after it each of them has one
+    const raised: string[] = [];
+    cy.get(`[data-test-energy-checked-team="${TEAM}"] [data-test-energy-play-raises]`)
+      .should("contain.text", "Marking it raises the Energy Regen need of")
+      .and("contain.text", "Galbrena from none to")
+      .invoke("text")
+      .then((text) => raised.push(...[...text.matchAll(/(\w+) from none to/g)].map((m) => m[1]!)));
     cy.get(`[data-test-energy-checked-team="${TEAM}"] [data-test-energy-play-toggle]`).should("have.attr", "aria-pressed", "false").click();
     cy.get(`[data-test-energy-checked-team="${TEAM}"] [data-test-energy-play-toggle]`).should("have.attr", "aria-pressed", "true");
     cy.get(`[data-test-energy-play-team="${TEAM}"]`).should("contain.text", "Galbrena");
     cy.get('[data-test-energy-floor="Galbrena"]', RUN).should("contain.text", "a team you play");
-    cy.window().its("localStorage").invoke("getItem", "wtplus:energy:playTeams").should("contain", "Galbrena");
+    cy.then(() => raised.forEach((id) => cy.get(`[data-test-energy-floor="${id}"]`).should("exist")));
+    cy.get(`[data-test-energy-checked-team="${TEAM}"] [data-test-energy-play-raises]`).should("not.exist");
+    cy.get(`[data-test-energy-play-team="${TEAM}"] [data-test-energy-play-only]`).should("not.exist");
+    cy.window().its("localStorage").invoke("getItem", "wtplus:energy:playTeams").should("contain", "Galbrena").and("not.contain", "only");
     // the measurement is kept on a short timer: the tab reads it back instead of measuring again
     cy.window().its("localStorage").invoke("getItem", "wtplus:energy:v1").should("contain", "Galbrena");
 
@@ -139,5 +149,22 @@ describe("Energy check: Teams I play", () => {
     galbrenaKept(false);
     cy.get('[data-test-tdx-needs-row="Zani"]').should("exist");
     noOverflow("360 px, after a mark");
+    // the mark counts for Galbrena alone: her teammates' needs do not move
+    cy.window().its("localStorage").invoke("getItem", "wtplus:energy:playTeams").should((raw) => {
+      const teams = JSON.parse(raw ?? "{}").teams;
+      expect(teams).to.have.length(1);
+      expect(teams[0].only).to.deep.equal(["Galbrena"]);
+    });
+    cy.visit("/energy", seed(1.3));
+    cy.get(`[data-test-energy-play-team="${TEAM}"] [data-test-energy-play-only]`, RUN).should("contain.text", "Counts for Galbrena only");
+    cy.get(`[data-test-energy-play-team="${TEAM}"] [data-test-energy-play-not-counted]`).should("have.length", 2).and("contain.text", "not counted");
+    cy.get('[data-test-energy-floor="Galbrena"]', RUN).should("exist");
+    cy.get('[data-test-energy-floor="Baizhi"]').should("not.exist");
+    cy.get('[data-test-energy-floor="Mortefi"]').should("not.exist");
+    noOverflow("360 px, /energy with a mark for one");
+    // one control makes it the whole team
+    cy.get(`[data-test-energy-play-team="${TEAM}"] [data-test-energy-play-whole]`).click();
+    cy.get(`[data-test-energy-play-team="${TEAM}"] [data-test-energy-play-only]`).should("not.exist");
+    cy.get(`[data-test-energy-play-team="${TEAM}"] [data-test-energy-play-not-counted]`).should("not.exist");
   });
 });

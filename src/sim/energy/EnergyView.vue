@@ -114,6 +114,7 @@
             <div class="min-w-0">
               <div class="en-list__name" :title="t.name">{{ teamTitle(t.name, t.characterIds) }}</div>
               <div class="en-list__meta">
+                <template v-if="t.only"><span data-test-energy-play-only>Counts for {{ t.only.map(shortName).join(" and ") }} only</span> · </template>
                 <template v-if="t.energy"><span class="tabular-nums">{{ intText(t.energy.total) }}</span> DPS in wuwa_calc on your echoes · team {{ t.energy.teamKey }}</template>
                 <template v-else-if="t.state?.status === 'loading' || !t.state">Measuring…</template>
                 <template v-else-if="t.state?.status === 'error'">Could not be measured: {{ t.state.message }}</template>
@@ -122,7 +123,20 @@
             </div>
           </div>
           <div class="en-list__chips">
-            <EnergyChip v-for="c in t.checks ?? []" :key="c.characterId" :check="c" :label="shortName(c.characterId)" :character-id="c.characterId" compact clickable @open="sheet = { view: t, id: c.characterId }" />
+            <template v-for="c in t.checks ?? []" :key="c.characterId">
+              <EnergyChip v-if="!t.only || t.only.includes(c.characterId)" :check="c" :label="shortName(c.characterId)" :character-id="c.characterId" compact clickable @open="sheet = { view: t, id: c.characterId }" />
+              <span v-else class="text-xs opacity-80" data-test-energy-play-not-counted>{{ shortName(c.characterId) }}: not counted</span>
+            </template>
+            <button
+              v-if="t.only"
+              type="button"
+              class="btn btn-sm btn-outline en-play__toggle"
+              :aria-label="`Count ${teamTitle(t.name, t.characterIds)} for the whole team`"
+              data-test-energy-play-whole
+              @click="playRefused = !energy.markPlayed(t.characterIds)"
+            >
+              Whole team
+            </button>
             <button type="button" class="btn btn-sm btn-ghost en-play__toggle" :aria-label="`Remove ${teamTitle(t.name, t.characterIds)} from the teams I play`" data-test-energy-play-remove @click="playRefused = !energy.unmarkPlayed(t.characterIds)">Remove</button>
           </div>
         </li>
@@ -231,13 +245,14 @@
               <button
                 type="button"
                 class="btn btn-sm en-play__toggle"
-                :class="energy.isPlayed(t.characterIds) ? 'btn-primary' : 'btn-outline'"
-                :aria-pressed="energy.isPlayed(t.characterIds)"
+                :class="energy.isPlayedWhole(t.characterIds) ? 'btn-primary' : 'btn-outline'"
+                :aria-pressed="energy.isPlayedWhole(t.characterIds)"
                 data-test-energy-play-toggle
                 @click="togglePlayed(t.characterIds)"
               >
-                {{ energy.isPlayed(t.characterIds) ? "✓ I play this team" : "I play this team" }}
+                {{ energy.isPlayedWhole(t.characterIds) ? "✓ I play this team" : "I play this team" }}
               </button>
+              <p v-if="!energy.isPlayedWhole(t.characterIds) && raisedBy(t).length" class="w-full text-xs" data-test-energy-play-raises>{{ raisesText(raisedBy(t)) }}</p>
             </div>
           </li>
         </ul>
@@ -286,6 +301,7 @@ import EnergySheet from "./EnergySheet.vue";
 import EnergyStatusIcon from "./EnergyStatusIcon.vue";
 import EnergyTeamCard from "./EnergyTeamCard.vue";
 import { haveText, intText, kpiReading, needText, pctText, stockSpreadNote } from "./energyFormat";
+import { needsRaisedBy, type RaisedNeed } from "../echoLab/EchoLabTransducersNeedsPick";
 import { characterShortName } from "../display/names";
 import { teamTitle } from "../display/teamName";
 import { WHY_ENGINES_DIFFER } from "../display/numberBasis";
@@ -425,9 +441,19 @@ const shownChecked = computed(() => (showAll.value ? filtered.value : filtered.v
 const played = computed(() => energy.playedTeams.value);
 /** the browser would not keep the list (a full or blocked storage): it holds for this visit only, and the page says so */
 const playRefused = ref(false);
+/** "I play this team" here is a whole-team mark: pressed when the team counts for every member. A team marked for some
+ *  members (on the Transducers tab) is widened to the whole team; a second press takes the entry off */
 function togglePlayed(ids: string[]): void {
-  playRefused.value = !(energy.isPlayed(ids) ? energy.unmarkPlayed(ids) : energy.markPlayed(ids));
+  playRefused.value = !(energy.isPlayedWhole(ids) ? energy.unmarkPlayed(ids) : energy.markPlayed(ids));
 }
+/** whose Energy Regen need a whole-team mark of this team would raise, from what to what: a resonator's need is the most
+ *  any saved or played team asks of them, so a whole team speaks for every member */
+const floorOf = (id: string): number | null => energy.floors.value.get(id)?.need ?? null;
+const raisedBy = (t: TeamView): RaisedNeed[] => needsRaisedBy([{ team: t }], floorOf);
+const raisesText = (list: readonly RaisedNeed[]): string =>
+  `Marking it raises the Energy Regen need of ${list
+    .map((x) => `${shortName(x.id)} from ${x.from == null ? "none" : needText(x.from)} to ${needText(x.to)}`)
+    .join(", ")}: a resonator's need is the most that any team you save or play asks of them.`;
 </script>
 
 <style scoped>
