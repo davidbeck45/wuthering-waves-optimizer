@@ -177,6 +177,18 @@ describe("Transducers tab: spare echoes", () => {
     again.unmount();
   });
 
+  it("reads the same spares again, without a press, when one of the tab's switches changes the job", async () => {
+    const view = mountIt();
+    await view.find("[data-test-tdx-spare-read]").trigger("click");
+    await flushPromises();
+    await view.setProps({ view: { ...DEFAULT_VIEW, who: "everyone", repeat: false } });
+    await flushPromises();
+    expect(view.find("[data-test-tdx-spare-read]").exists()).toBe(false);
+    expect(h.jobs).toHaveLength(6);
+    expect(h.jobs[3].job.options).toEqual({ keepUnknownEr: true, canRepeat: false });
+    view.unmount();
+  });
+
   it("says why a spare could not be read, and asks again on Read again", async () => {
     h.answer = (job: any) => {
       if (job.echoId === "s2") throw new Error("the worker stopped");

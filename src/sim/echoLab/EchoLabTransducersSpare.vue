@@ -105,7 +105,7 @@ const pool = computed(() => spareCandidates(props.result));
 const skipped = computed(() => skippedText(pool.value.skipped) ?? "");
 const costOf = (echoId: string): number | null => pool.value.candidates.find((c) => c.echoId === echoId)?.cost ?? null;
 
-const askedCount = computed(() => spareRun.askedOf(fp.value, extra.value));
+const askedCount = computed(() => spareRun.askedOf(fp.value));
 const items = computed<SpareItem[]>(() =>
   pool.value.candidates.slice(0, askedCount.value).map((c) => ({ echoId: c.echoId, target: { characterId: c.best!.characterId, slot: c.best!.slot } })),
 );
@@ -166,7 +166,7 @@ async function runAsked(): Promise<void> {
 function read(n: number): void {
   const want = Math.min(n, pool.value.candidates.length);
   // a larger count moves the watch below; the same count (read again after a failure) runs here
-  if (want > askedCount.value) spareRun.ask(fp.value, extra.value, want);
+  if (want > askedCount.value) spareRun.ask(fp.value, want);
   else void runAsked();
 }
 // what was asked for before (this page load) reads on when the tab opens again, a switch changes the job or the

@@ -23,7 +23,8 @@ export interface SpareItem {
 
 /** answers by `spareKey` */
 const answers = shallowReactive(new Map<string, SpareAnswer>());
-/** how many spares the player asked to read, by `${fingerprint}|${extra}`: the tab reads on to there when it opens again */
+/** how many spares the player asked to read, by account fingerprint: the tab reads on to there when it opens again, and
+ *  reads the same spares again when one of the tab's switches changes the job (as the ranking does) */
 const asked = shallowReactive(new Map<string, number>());
 
 const epochOf = (): string => {
@@ -51,16 +52,16 @@ export function spareOptions(needs: Readonly<Record<string, number>>, characterI
 
 export function useSpareRun() {
   const lab = useEchoLab();
-  const askedKey = (fp: string, extra?: RerollExtra): string => `${fp}|${rerollExtraKey(extra)}`;
+  const askedKey = (fp: string): string => fp;
 
   /** the answer for one spare under the current account and switches, null when not read yet */
   function answerOf(fp: string, extra: RerollExtra | undefined, item: SpareItem): SpareAnswer | null {
     return answers.get(spareKey(fp, extra, epochOf(), item)) ?? null;
   }
 
-  const askedOf = (fp: string, extra?: RerollExtra): number => asked.get(askedKey(fp, extra)) ?? 0;
-  const ask = (fp: string, extra: RerollExtra | undefined, n: number): void => {
-    asked.set(askedKey(fp, extra), Math.max(askedOf(fp, extra), n));
+  const askedOf = (fp: string): number => asked.get(askedKey(fp)) ?? 0;
+  const ask = (fp: string, n: number): void => {
+    asked.set(askedKey(fp), Math.max(askedOf(fp), n));
   };
 
   /** Reads the items not read yet, in order, one job at a time, keyed under `fp` (the pass's fingerprint, which the page
