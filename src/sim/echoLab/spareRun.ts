@@ -1,0 +1,101 @@
+// Wuthering Tools+ Echo Lab — Transducers on spare echoes, running and keeping the jobs (batch 8, lane `spare`). One
+// `spareReroll` worker job at a time through the shared Echo Lab client, cancelled when the tab is left; the answers
+// are kept in this module for the page load, keyed by the account fingerprint, the tab's switches, the Energy Regen
+// needs and the spare and its target, so leaving the tab and coming back shows what was read and reads on from there.
+// Kept apart from useEchoLab.ts on purpose (two other lanes own its functions this batch).
+import { shallowReactive } from "vue";
+import { erNeedsOf } from "../energy/energySubstats";
+import { useEnergyNeeds } from "../energy/useEnergyNeeds";
+import { CANCELLED } from "./core";
+import { getEchoLabClient } from "./echoLabClient";
+import type { RerollOptions } from "./rerollAdvice";
+import { rerollOptionsFor } from "./rerollPick";
+import type { SpareRerollResult, SpareTarget } from "./spareTransducers";
+import { rerollExtraKey, type RerollExtra } from "./transducerView";
+import { useEchoLab } from "./useEchoLab";
+
+export type SpareAnswer = SpareRerollResult | { error: string };
+
+export interface SpareItem {
+  echoId: string;
+  target: SpareTarget;
+}
+
+/** answers by `spareKey` */
+const answers = shallowReactive(new Map<string, SpareAnswer>());
+/** how many spares the player asked to read, by `${fingerprint}|${extra}`: the tab reads on to there when it opens again */
+const asked = shallowReactive(new Map<string, number>());
+
+const epochOf = (): string => {
+  try {
+    return String(useEnergyNeeds().needsEpoch?.value ?? "");
+  } catch {
+    return "";
+  }
+};
+
+export const spareKey = (fingerprint: string, extra: RerollExtra | undefined, epoch: string, item: SpareItem): string =>
+  `${fingerprint}|${rerollExtraKey(extra)}|${epoch}|${item.echoId}|${item.target.characterId}|${item.target.slot}`;
+
+const isCancel = (err: unknown): boolean => err instanceof Error && (err.name === CANCELLED || err.name === "AbortError");
+const errorText = (err: unknown): string => (err instanceof Error ? err.message : String(err));
+
+/** The re-roll options of a spare's target: the Re-roll tab's (a need of the target counts; with none known the spare's
+ *  own Energy Regen lines are kept), with the Transducers tab's two switches. */
+export function spareOptions(needs: Readonly<Record<string, number>>, characterId: string, extra?: RerollExtra): RerollOptions {
+  const options: RerollOptions = { ...rerollOptionsFor(needs, characterId) };
+  if (extra?.canRepeat === false) options.canRepeat = false;
+  if (extra?.rerollUnknownEr) delete options.keepUnknownEr;
+  return options;
+}
+
+export function useSpareRun() {
+  const lab = useEchoLab();
+  const askedKey = (fp: string, extra?: RerollExtra): string => `${fp}|${rerollExtraKey(extra)}`;
+
+  /** the answer for one spare under the current account and switches, null when not read yet */
+  function answerOf(fp: string, extra: RerollExtra | undefined, item: SpareItem): SpareAnswer | null {
+    return answers.get(spareKey(fp, extra, epochOf(), item)) ?? null;
+  }
+
+  const askedOf = (fp: string, extra?: RerollExtra): number => asked.get(askedKey(fp, extra)) ?? 0;
+  const ask = (fp: string, extra: RerollExtra | undefined, n: number): void => {
+    asked.set(askedKey(fp, extra), Math.max(askedOf(fp, extra), n));
+  };
+
+  /** Reads the items not read yet, in order, one job at a time, keyed under `fp` (the pass's fingerprint, which the page
+   *  reads its answers with). An answer that failed is asked again. */
+  async function run(fp: string, items: readonly SpareItem[], signal: AbortSignal, extra?: RerollExtra): Promise<void> {
+    const epoch = epochOf();
+    const todo = items.filter((item) => {
+      const a = answers.get(spareKey(fp, extra, epoch, item));
+      return !a || "error" in a;
+    });
+    if (!todo.length) return;
+    const { account } = lab.snapshot();
+    let needs: Record<string, number> = {};
+    try {
+      needs = await erNeedsOf(useEnergyNeeds());
+    } catch {
+      needs = {};
+    }
+    for (const item of todo) {
+      if (signal.aborted) return;
+      try {
+        const result = await getEchoLabClient().run({ kind: "spareReroll", echoId: item.echoId, target: item.target, options: spareOptions(needs, item.target.characterId, extra) }, account, { signal });
+        answers.set(spareKey(fp, extra, epoch, item), result);
+      } catch (err) {
+        if (isCancel(err) || signal.aborted) return;
+        answers.set(spareKey(fp, extra, epoch, item), { error: errorText(err) });
+      }
+    }
+  }
+
+  return { answerOf, askedOf, ask, run };
+}
+
+/** for tests: forget every answer */
+export function resetSpareRun(): void {
+  answers.clear();
+  asked.clear();
+}

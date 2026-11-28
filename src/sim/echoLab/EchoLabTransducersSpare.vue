@@ -1,17 +1,180 @@
 <template>
-  <!-- batch 8, lane `spare`: spare echoes worth a Transducer. STUB: the lane replaces this file; EchoLabTransducers.vue already mounts it. -->
-  <span v-if="false"></span>
+  <!-- batch 8, lane `spare`: spare echoes worth a Transducer -->
+  <section class="rounded-box border border-base-300 bg-base-100 p-3 text-sm" data-test-tdx-spare>
+    <h3 class="font-semibold">Spare echoes worth a Transducer</h3>
+    <p class="mt-0.5 text-xs opacity-80" data-test-tdx-spare-what>
+      Echoes nobody wears, re-rolled and then equipped. A Transducer on a spare only pays if the result goes on: every gain here is against the echo that resonator wears now in that slot, not against the spare as it is.
+    </p>
+    <p class="mt-1 text-xs opacity-70" data-test-tdx-spare-budget>"I have N Transducers" above plans equipped echoes only.</p>
+
+    <p v-if="!pool.candidates.length" class="mt-2 text-xs opacity-80" data-test-tdx-spare-none>No spare echo can take a Transducer here. {{ skipped }}</p>
+
+    <template v-else>
+      <div v-if="!askedCount" class="mt-2">
+        <button type="button" class="btn btn-primary btn-sm min-h-11 w-full sm:w-auto" data-test-tdx-spare-read @click="read(SPARE_BATCH)">
+          Read my {{ pool.candidates.length }} spare echo{{ pool.candidates.length === 1 ? "" : "es" }}
+        </button>
+        <p class="mt-1 text-xs opacity-70" data-test-tdx-spare-why>
+          {{ pool.candidates.length > SPARE_BATCH ? `The ${SPARE_BATCH} closest to an upgrade first. ` : "" }}{{ skipped }}
+        </p>
+      </div>
+
+      <template v-else>
+        <p class="mt-2 flex flex-wrap items-center gap-x-2" role="status" data-test-tdx-spare-progress :data-running="running ? 'yes' : 'no'">
+          <span v-if="running" class="loading loading-spinner loading-xs text-primary" aria-hidden="true"></span>
+          <span>{{ readCount }} of {{ items.length }} spare echoes read</span>
+          <span v-if="!running && runMs !== null" class="text-xs opacity-60">· {{ (runMs / 1000).toFixed(1) }} s</span>
+          <span class="text-xs opacity-60">· {{ pool.candidates.length }} in all</span>
+        </p>
+        <p class="mt-1 text-xs opacity-70" data-test-tdx-spare-why>{{ skipped }}</p>
+        <p v-if="compare" class="mt-2" data-test-tdx-spare-compare>{{ compare }}</p>
+
+        <ol v-if="paying.length" class="mt-2 space-y-2">
+          <li v-for="row in paying" :key="row.key" class="rounded-box border border-base-300 bg-base-100 p-3 max-sm:p-2.5" :data-test-tdx-spare-row="row.spare.echoId">
+            <div class="flex items-start gap-2">
+              <span class="w-7 shrink-0 pt-1 text-center font-mono text-sm font-bold tabular-nums" :aria-label="`Rank ${row.rank}`">{{ row.rank }}</span>
+              <img v-if="echoImage(row.advice.echo)" :src="echoImage(row.advice.echo) ?? undefined" alt="" class="size-9 shrink-0 rounded" loading="lazy" />
+              <div class="min-w-0 flex-1">
+                <div class="font-semibold leading-tight [overflow-wrap:anywhere]" data-test-tdx-spare-echo>{{ echoName(row.advice.echo) }}</div>
+                <div class="text-xs opacity-70">Spare · echo cost {{ costOf(row.spare.echoId) ?? "?" }}</div>
+              </div>
+            </div>
+            <div class="mt-1.5 flex min-w-0 items-center gap-1.5 text-xs" data-test-tdx-spare-for>
+              <img :src="portrait(row.advice.characterId)" alt="" class="el-portrait size-6 shrink-0" loading="lazy" />
+              <span class="min-w-0 [overflow-wrap:anywhere]">
+                for <span class="font-medium">{{ characterName(row.advice.characterId) }}</span>, in place of {{ row.spare.replacedEcho ? echoName(row.spare.replacedEcho) : "an empty slot" }} ({{ slotLabel(row.advice.slot) }})
+              </span>
+            </div>
+            <div v-if="row.plan" class="mt-2 flex flex-wrap gap-1 text-xs" data-test-tdx-spare-lines>
+              <span v-for="l in linesOf(row, row.plan.lockedFields)" :key="`k${l.field}`" class="el-chip el-chip--lock" :aria-label="`Keep ${lineText(l.key, l.value)}`">Keep {{ lineText(l.key, l.value) }}</span>
+              <span v-for="l in linesOf(row, row.plan.rerolledFields)" :key="`r${l.field}`" class="el-chip el-chip--reroll" :aria-label="`Re-roll ${lineText(l.key, l.value)}`">Re-roll {{ lineText(l.key, l.value) }}</span>
+            </div>
+            <dl v-if="row.plan" class="tdx-spare__nums mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs sm:grid-cols-4">
+              <div><dt>Transducers a try</dt><dd>{{ row.plan.cost }} ({{ row.plan.locks }} line{{ row.plan.locks === 1 ? "" : "s" }} kept)</dd></div>
+              <div><dt>Chance a try beats the echo worn now</dt><dd data-test-tdx-spare-chance>{{ chanceText(row.plan.pImprove) }}</dd></div>
+              <div><dt>Gain of one try, of their rotation damage</dt><dd class="el-up" data-test-tdx-spare-gain>{{ signedPct(row.plan.expectedGain, 2) }}</dd></div>
+              <div><dt>Damage per Transducer</dt><dd data-test-tdx-spare-damage>{{ fmtInt(row.damagePerTransducer) }} a rotation</dd></div>
+            </dl>
+            <p class="mt-1 text-xs opacity-70" data-test-tdx-spare-asis>As it is, this spare would change {{ characterName(row.advice.characterId) }}'s rotation damage by {{ signedPct(row.spare.asIs, 2) }}: why it is spare.</p>
+            <p v-if="row.erUnknown" class="el-er-short mt-1 text-xs">Re-rolls Energy Regen: the app knows no Energy Regen need for {{ characterName(row.advice.characterId) }} (in no saved team).</p>
+          </li>
+        </ol>
+        <p v-else-if="!running" class="mt-2 rounded-box border border-dashed border-base-300 px-3 py-4 text-center text-xs opacity-80" data-test-tdx-spare-no-rows>
+          No spare read so far is expected to gain even 0.05 % from a Transducer under these filters.
+        </p>
+        <p v-if="offCount" class="mt-2 text-xs opacity-70" data-test-tdx-spare-off>
+          {{ offCount }} spare{{ offCount === 1 ? "" : "s" }} read {{ offCount === 1 ? "does" : "do" }} not pay under these filters: left out.
+        </p>
+        <p v-if="failed.length" class="mt-2 text-xs" data-test-tdx-spare-failed>{{ failed.length }} could not be read ({{ failed[0] }}). Reading again asks for them again.</p>
+        <button v-if="!running && remaining > 0" type="button" class="btn btn-ghost btn-sm mt-2 min-h-11 w-full" data-test-tdx-spare-more @click="read(askedCount + SPARE_BATCH)">
+          Read {{ Math.min(SPARE_BATCH, remaining) }} more
+        </button>
+        <button v-else-if="!running && failed.length" type="button" class="btn btn-ghost btn-sm mt-2 min-h-11 w-full" data-test-tdx-spare-retry @click="read(askedCount)">Read again</button>
+      </template>
+    </template>
+  </section>
 </template>
 
 <script setup lang="ts">
+import { computed, onBeforeUnmount, ref, watch } from "vue";
 import type { BestOwnerResult } from "./bestOwner";
 import type { RerollAdviceResult } from "./rerollAdvice";
-import type { TransducerView } from "./transducerView";
+import { extraOf, chanceText, rerollExtraKey, type TransducerView } from "./transducerView";
+import { transducerRows, type TransducerFilter, type TransducerRow } from "./transducerRank";
+import { characterName, echoImage, echoName, fmtInt, lineText, portrait, signedPct, slotLabel } from "./echoLabView";
+import { SPARE_BATCH, skippedText, spareCandidates, spareCompareText, spareRows } from "./spareView";
+import { useSpareRun, type SpareItem } from "./spareRun";
+import type { SpareRerollResult } from "./spareTransducers";
+import { gearRoleOf } from "../gearMap/gearMap";
+import { KIT_INDEX_ENTRIES } from "../kits/load";
+import { useEnergyNeeds } from "../energy/useEnergyNeeds";
 
-defineProps<{
+const props = defineProps<{
   result: BestOwnerResult;
   view: TransducerView;
   /** the equipped echoes' advice read so far, for saying how the best spare compares */
   advices: readonly RerollAdviceResult[];
 }>();
+
+const spareRun = useSpareRun();
+const fp = computed(() => props.result.fingerprint);
+const extra = computed(() => extraOf(props.view));
+const pool = computed(() => spareCandidates(props.result));
+const skipped = computed(() => skippedText(pool.value.skipped) ?? "");
+const costOf = (echoId: string): number | null => pool.value.candidates.find((c) => c.echoId === echoId)?.cost ?? null;
+
+const askedCount = computed(() => spareRun.askedOf(fp.value, extra.value));
+const items = computed<SpareItem[]>(() =>
+  pool.value.candidates.slice(0, askedCount.value).map((c) => ({ echoId: c.echoId, target: { characterId: c.best!.characterId, slot: c.best!.slot } })),
+);
+const remaining = computed(() => Math.max(0, pool.value.candidates.length - askedCount.value));
+const answered = computed(() => items.value.map((item) => spareRun.answerOf(fp.value, extra.value, item)));
+const readCount = computed(() => answered.value.filter((a) => a && !("error" in a)).length);
+const results = computed(() => answered.value.filter((a): a is SpareRerollResult => Boolean(a) && !("error" in (a as object))));
+const failed = computed(() => answered.value.flatMap((a) => (a && "error" in a ? [a.error] : [])));
+
+// the tab's filters: one resonator, the damage dealers or everyone, Transducers a try, lines kept
+const isDealer = (id: string): boolean => gearRoleOf(id, KIT_INDEX_ENTRIES) === "dealer";
+const filter = computed<TransducerFilter>(() => {
+  const ids = new Set([...results.value.map((r) => r.target.characterId), ...props.advices.map((a) => a.characterId)]);
+  return {
+    characterId: props.view.character,
+    characterIds: props.view.character || props.view.who === "everyone" ? null : new Set([...ids].filter(isDealer)),
+    cost: props.view.cost,
+    keep: props.view.keep,
+  };
+});
+const rows = computed(() => spareRows(results.value, filter.value, props.view.sort));
+const paying = computed(() => rows.value.filter((r) => r.pays));
+const offCount = computed(() => rows.value.length - paying.value.length);
+const equippedRows = computed<TransducerRow[]>(() => transducerRows(props.advices, filter.value, props.view.sort));
+const compare = computed(() => spareCompareText(rows.value, equippedRows.value, fmtInt));
+
+const linesOf = (row: TransducerRow, fields: readonly number[]) => row.advice.lines.filter((l) => fields.includes(l.field)).sort((a, b) => a.field - b.field);
+
+// ── the run: nothing until asked; one job at a time; cancelled when the tab is left ──
+const running = ref(false);
+const runMs = ref<number | null>(null);
+let controller: AbortController | null = null;
+async function runAsked(): Promise<void> {
+  controller?.abort();
+  if (!items.value.length) {
+    running.value = false;
+    return;
+  }
+  const mine = new AbortController();
+  controller = mine;
+  running.value = true;
+  const started = performance.now();
+  try {
+    await spareRun.run(fp.value, items.value, mine.signal, extra.value);
+  } finally {
+    if (controller === mine) {
+      running.value = false;
+      if (!mine.signal.aborted) runMs.value = performance.now() - started;
+    }
+  }
+}
+function read(n: number): void {
+  const want = Math.min(n, pool.value.candidates.length);
+  // a larger count moves the watch below; the same count (read again after a failure) runs here
+  if (want > askedCount.value) spareRun.ask(fp.value, extra.value, want);
+  else void runAsked();
+}
+// what was asked for before (this page load) reads on when the tab opens again, a switch changes the job or the
+// Energy Regen needs change
+const energyNeeds = useEnergyNeeds();
+watch([fp, () => rerollExtraKey(extra.value), () => items.value.length, () => energyNeeds.needsEpoch?.value], () => void runAsked(), { immediate: true });
+onBeforeUnmount(() => controller?.abort());
 </script>
+
+<style scoped>
+.tdx-spare__nums dt {
+  font-size: 0.7rem;
+  opacity: 0.7;
+}
+.tdx-spare__nums dd {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+</style>
