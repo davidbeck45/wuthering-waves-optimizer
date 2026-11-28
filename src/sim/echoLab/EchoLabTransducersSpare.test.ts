@@ -1,7 +1,7 @@
 // Wuthering Tools+ Echo Lab: the spare echoes section of the Transducers tab, with a stubbed Echo Lab client. Nothing
 // runs until asked; the first press reads the candidates one job at a time; rows that do not pay are counted, not shown;
 // the tab's filters apply; leaving the tab cancels the run. No engine.
-import { flushPromises, mount } from "@vue/test-utils";
+import { flushPromises, mount, RouterLinkStub } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { BestOwnerResult, EchoVerdict } from "./bestOwner";
 import EchoLabTransducersSpare from "./EchoLabTransducersSpare.vue";
@@ -252,6 +252,25 @@ describe("Transducers tab: spare echoes", () => {
     await flushPromises();
     expect(h.jobs.map((j) => j.job.echoId)).toEqual(["s1", "s2", "s3", "s2"]);
     expect(view.find("[data-test-tdx-spare-failed]").exists()).toBe(false);
+    view.unmount();
+  });
+
+  it("links the spares that are already better as they are to the Verdicts tab, where they are marked as swaps", async () => {
+    const withUpgrade = { ...result, echoes: [...result.echoes, verdict("up", "Zani", 0.012)] } as unknown as BestOwnerResult;
+    const view = mount(EchoLabTransducersSpare, {
+      props: { result: withUpgrade, view: { ...DEFAULT_VIEW, who: "everyone" }, advices: [] },
+      global: { stubs: { RouterLink: RouterLinkStub } },
+    });
+    await flushPromises();
+    expect(view.find("[data-test-tdx-spare-why]").text()).toContain("1 already better than what their best resonator wears (equip it instead)");
+    const link = view.findComponent(RouterLinkStub);
+    expect(link.props("to")).toEqual({ path: "/echo-lab", query: { tab: "verdicts" } });
+    expect(link.text()).toBe("The 1 to equip as they are: the Verdicts tab ›");
+    await view.find("[data-test-tdx-spare-read]").trigger("click");
+    await flushPromises();
+    expect(view.findComponent(RouterLinkStub).exists()).toBe(true);
+    // and a row's "as it is" line says what is true
+    expect(view.find("[data-test-tdx-spare-row='s1'] [data-test-tdx-spare-asis]").text()).toBe("As it is, this spare would lower Phrolova's rotation damage by 3.00 %: that is why nobody wears it.");
     view.unmount();
   });
 });

@@ -17,6 +17,9 @@
         <p class="mt-1 text-xs opacity-70" data-test-tdx-spare-why>
           {{ skipped }}
         </p>
+        <RouterLink v-if="pool.skipped.upgrade" :to="verdictsTo" class="link link-primary inline-block py-2 text-xs" data-test-tdx-spare-upgrades>
+          The {{ pool.skipped.upgrade }} to equip as they are: the Verdicts tab ›
+        </RouterLink>
       </div>
 
       <template v-else>
@@ -27,6 +30,9 @@
           <button v-if="running" type="button" class="btn btn-ghost btn-xs min-h-11 min-w-11" data-test-tdx-spare-stop @click="stop">Stop</button>
         </p>
         <p class="mt-1 text-xs opacity-70" data-test-tdx-spare-why>{{ skipped }}</p>
+        <RouterLink v-if="pool.skipped.upgrade" :to="verdictsTo" class="link link-primary inline-block py-2 text-xs" data-test-tdx-spare-upgrades>
+          The {{ pool.skipped.upgrade }} to equip as they are: the Verdicts tab ›
+        </RouterLink>
         <p v-if="compare" class="mt-2" data-test-tdx-spare-compare>{{ compare }}</p>
 
         <ol v-if="paying.length" class="mt-2 space-y-2">
@@ -55,7 +61,7 @@
               <div><dt>Gain of one try, of their rotation damage</dt><dd class="el-up" data-test-tdx-spare-gain>{{ signedPct(row.plan.expectedGain, 2) }}</dd></div>
               <div><dt>Damage per Transducer</dt><dd data-test-tdx-spare-damage>{{ fmtInt(row.damagePerTransducer) }} a rotation</dd></div>
             </dl>
-            <p class="mt-1 text-xs opacity-70" data-test-tdx-spare-asis>As it is, this spare would change {{ characterName(row.advice.characterId) }}'s rotation damage by {{ signedPct(row.spare.asIs, 2) }}: why it is spare.</p>
+            <p class="mt-1 text-xs opacity-70" data-test-tdx-spare-asis>{{ asIsText(row.spare.asIs, characterName(row.advice.characterId), (n) => `${(n * 100).toFixed(2)} %`) }}</p>
             <p v-if="sameSlot.get(row.key)" class="mt-1 text-xs" data-test-tdx-spare-same-slot>Aims at the same slot as #{{ sameSlot.get(row.key) }} above: only one of them can be worn there.</p>
             <p v-if="row.erUnknown" class="el-er-short mt-1 text-xs">Re-rolls Energy Regen: the app knows no Energy Regen need for {{ characterName(row.advice.characterId) }} (in no saved team).</p>
             <p v-else-if="keptErText(row.advice)" class="mt-1 text-xs opacity-70" data-test-tdx-spare-er-kept>{{ keptErText(row.advice) }}</p>
@@ -84,7 +90,7 @@ import type { RerollAdviceResult } from "./rerollAdvice";
 import { extraOf, chanceText, keptErNote, rerollExtraKey, type TransducerView } from "./transducerView";
 import { keptUnknownEr, transducerRows, type TransducerFilter, type TransducerRow } from "./transducerRank";
 import { characterName, echoImage, echoName, fmtInt, lineText, portrait, signedPct, slotLabel } from "./echoLabView";
-import { sameSlotAbove, skippedText, spareCandidates, spareCompareText, spareRows } from "./spareView";
+import { asIsText, sameSlotAbove, skippedText, spareCandidates, spareCompareText, spareRows } from "./spareView";
 import { useSpareRun, type SpareItem } from "./spareRun";
 import type { SpareRerollResult } from "./spareTransducers";
 import { gearRoleOf } from "../gearMap/gearMap";
@@ -99,6 +105,8 @@ const props = defineProps<{
 }>();
 
 const spareRun = useSpareRun();
+/** the Echo Lab's Verdicts tab, where a spare that already beats what is worn is marked as a swap, with the same gain */
+const verdictsTo = { path: "/echo-lab", query: { tab: "verdicts" } };
 const fp = computed(() => props.result.fingerprint);
 const extra = computed(() => extraOf(props.view));
 const pool = computed(() => spareCandidates(props.result));
