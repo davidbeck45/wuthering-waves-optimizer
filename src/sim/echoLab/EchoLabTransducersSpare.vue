@@ -92,7 +92,7 @@ import type { RerollAdviceResult } from "./rerollAdvice";
 import { extraOf, chanceText, keptErNote, rerollExtraKey, type TransducerView } from "./transducerView";
 import { keptUnknownEr, transducerRows, type TransducerFilter, type TransducerRow } from "./transducerRank";
 import { characterName, echoImage, echoName, fmtInt, lineText, portrait, signedPct, slotLabel } from "./echoLabView";
-import { asIsText, erLossText, spareErLossRows, sameSlotAbove, sameSlotHidden, skippedText, spareCandidates, spareCompareText, spareRows } from "./spareView";
+import { asIsText, erLossText, spareErLossRows, sameSlotAbove, sameSlotHidden, skippedText, spareCandidates, spareCompareText, spareRows, spareBestOf, type SpareBest } from "./spareView";
 import { useSpareRun, type SpareItem } from "./spareRun";
 import type { SpareRerollResult } from "./spareTransducers";
 import { gearRoleOf } from "../gearMap/gearMap";
@@ -151,6 +151,10 @@ const keptErText = (advice: RerollAdviceResult): string | null =>
 // every candidate answered (a failed one counts: it says so below); until then no row is the answer
 const complete = computed(() => askedCount.value >= pool.value.candidates.length && answered.value.every((a) => a !== null));
 const compare = computed(() => spareCompareText(rows.value, equippedRows.value, fmtInt, { read: readCount.value, total: pool.value.candidates.length }));
+// the tab's "Best use of a Transducer" reads equipped echoes: it says when the best spare here does better
+const emit = defineEmits<{ best: [value: SpareBest | null] }>();
+const bestSpare = computed(() => spareBestOf(rows.value, complete.value));
+watch(bestSpare, (value) => emit("best", value), { immediate: true });
 
 const linesOf = (row: TransducerRow, fields: readonly number[]) => row.advice.lines.filter((l) => fields.includes(l.field)).sort((a, b) => a.field - b.field);
 

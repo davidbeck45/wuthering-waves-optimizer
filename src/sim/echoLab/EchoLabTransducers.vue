@@ -77,6 +77,10 @@
             <dd>{{ signedPct(best.plan.top.gain, 2) }} with {{ best.plan.top.lines.map((l) => lineText(l.key, l.value)).join(", ") || "the lines it has" }}<template v-if="oneIn(best.plan.top.chance)"> ({{ oneIn(best.plan.top.chance) }}<template v-if="rareTopText(best.plan.top.chance)">: {{ rareTopText(best.plan.top.chance) }}</template>)</template></dd>
           </div>
         </dl>
+        <p v-if="spareBeats" class="mt-2 text-sm" data-test-tdx-best-spare>
+          A spare echo does better{{ spareBeats.complete ? "" : " so far" }}: {{ echoName(spareBeats.echo) }} for {{ characterName(spareBeats.characterId) }} adds {{ fmtInt(spareBeats.damagePerTransducer) }} damage a rotation per Transducer once it is equipped, against {{ fmtInt(best.damagePerTransducer) }} here.
+          <a href="#tdx-spare" class="link link-primary" @click.prevent="toSpare">See the spare echoes</a>.
+        </p>
         <p v-if="best.erUnknown" class="el-er-short mt-2 text-xs" data-test-tdx-er-caution>Caution: this re-rolls Energy Regen, and the app knows no Energy Regen need for {{ characterName(best.advice.characterId) }} (they are in no saved team and no team you play). Keep it if their rotation needs it.</p>
         <p v-else-if="rerollsFreeEr(best.advice, best.plan)" class="mt-2 text-xs opacity-80" data-test-tdx-er-free>This re-rolls Energy Regen: the teams you save or play ask none of {{ characterName(best.advice.characterId) }}, so the line counts for its damage alone.</p>
         <p v-else-if="keptErText(best.advice)" class="mt-2 text-xs opacity-70" data-test-tdx-er-kept>{{ keptErText(best.advice) }}</p>
@@ -295,7 +299,7 @@
 
       <!-- batch 8, lane `spare`: spare echoes worth a Transducer -->
       <div id="tdx-spare" ref="spareBox" tabindex="-1" class="tdx-anchor">
-        <EchoLabTransducersSpare :result="props.result" :view="view" :advices="advices" />
+        <EchoLabTransducersSpare :result="props.result" :view="view" :advices="advices" @best="spareBest = $event" />
       </div>
 
       <!-- the crit question -->
@@ -342,6 +346,7 @@ import EchoLabTransducersNeeds from "./EchoLabTransducersNeeds.vue";
 import EchoLabTransducersSpare from "./EchoLabTransducersSpare.vue";
 import { useEnergyNeeds } from "../energy/useEnergyNeeds";
 import { savedAgo, savedTitle } from "../persist/savedResults";
+import type { SpareBest } from "./spareView";
 import { characterName, echoImage, echoName, fmtInt, lineText, pct, portrait, signedPct, slotLabel } from "./echoLabView";
 import { useEchoLab } from "./useEchoLab";
 import { gearRoleOf } from "../gearMap/gearMap";
@@ -479,6 +484,10 @@ const keptErText = (advice: RerollAdviceResult): string | null =>
   );
 
 const rerollHref = (id: string): string => `/echo-lab?tab=reroll&character=${encodeURIComponent(id)}`;
+// the spare section's best paying row (it reports it): the best use above reads equipped echoes, and says when a spare
+// does better. Only under the default order, where both are ranked by damage per Transducer
+const spareBest = ref<SpareBest | null>(null);
+const spareBeats = computed(() => (view.value.sort === "damage" && best.value && spareBest.value && spareBest.value.damagePerTransducer > best.value.damagePerTransducer ? spareBest.value : null));
 // the header's link to the spare section: a jump inside the tab (no address change, no smooth scroll), focus with it
 const spareBox = ref<HTMLElement | null>(null);
 function toSpare(): void {

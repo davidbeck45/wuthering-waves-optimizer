@@ -105,6 +105,21 @@ function rowsOf(results: readonly SpareRerollResult[], filter: TransducerFilter,
 }
 
 /** How far a read has got: while `read` is below `total`, no row is the answer yet. */
+/** What the section tells the tab about its best paying row, so the tab's "Best use of a Transducer" (equipped echoes)
+ *  can say when a spare does better. `complete` false: spares are still being read, the best so far is not the answer. */
+export interface SpareBest {
+  key: string;
+  echo: string | null;
+  characterId: string;
+  damagePerTransducer: number;
+  complete: boolean;
+}
+
+export const spareBestOf = (rows: readonly SpareRow[], complete: boolean): SpareBest | null => {
+  const top = rows.find((r) => r.pays);
+  return top ? { key: top.key, echo: top.advice.echo, characterId: top.advice.characterId, damagePerTransducer: top.damagePerTransducer, complete } : null;
+};
+
 export interface SpareProgress {
   read: number;
   total: number;

@@ -193,6 +193,17 @@ describe("Transducers tab: spare echoes", () => {
     view.unmount();
   });
 
+  it("tells the tab its best paying spare, and whether every spare was read, so the best use above can point here", async () => {
+    const view = mountIt();
+    await flushPromises();
+    // nothing read yet: nothing to point at
+    expect(view.emitted("best")?.at(-1)).toEqual([null]);
+    await view.find("[data-test-tdx-spare-read]").trigger("click");
+    await flushPromises();
+    expect(view.emitted("best")?.at(-1)).toEqual([{ key: "spare|s1", echo: expect.anything(), characterId: "Phrolova", damagePerTransducer: 4000, complete: true }]);
+    view.unmount();
+  });
+
   it("applies the tab's resonator filter, and sets the best spare beside the best equipped echo", async () => {
     const equipped = spareOf("e", "Zani", 2, 0.001).advice;
     const view = mountIt({ ...DEFAULT_VIEW, who: "everyone", character: "Zani" }, [equipped]);
