@@ -1,17 +1,21 @@
 // Wuthering Tools+ — `npm run cli -- transducers`: the Transducer ranking headless (the Echo Lab's Transducers tab).
 // Every equipped five-line echo of every set-up character gets the re-roll advice the page asks for (rerollAdvice.ts),
 // with each character's Energy Regen need from the energy check of the saved teams as a floor; the ranking, the
-// "I have N Transducers" plan and the crit check come from transducerRank.ts, the same module the page reads.
-// Node-only (the CLI imports it lazily).
+// "I have N Transducers" plan and the crit check come from transducerRank.ts, the same module the page reads. With
+// `spare`, the echoes nobody wears too: the candidates of spareView.ts, each read by spareTransducers.ts against the
+// echo its best owner wears now (the tab's "Spare echoes worth a Transducer"). Node-only (the CLI imports it lazily).
 import type { ExportFile } from "../cli/exportShape";
 import { resolveCharacterKey } from "../cli/engine";
 import { int, table } from "../cli/format";
 import { characterName, echoName, statLabel } from "../ai/tools/shared";
 import { gearRoleOf, type GearRole } from "../gearMap/gearMap";
 import { KIT_INDEX_ENTRIES } from "../kits/load";
+import { bestOwners } from "./bestOwner";
 import { builtCharacterIds, createLabSession, echoLines, prepareCharacter, type LabAccount } from "./core";
 import { showNeed } from "../energy/energyNeed";
-import { DEFAULT_LOCK_COSTS, LOCK_COST_NOTE, rerollAdvice, type LockPlan, type LockSetPlan, type RerollAdviceResult } from "./rerollAdvice";
+import { DEFAULT_LOCK_COSTS, LOCK_COST_NOTE, rerollAdvice, type LockPlan, type LockSetPlan, type RerollAdviceResult, type RerollOptions } from "./rerollAdvice";
+import { spareReroll, type SpareRerollResult } from "./spareTransducers";
+import { sameSlotAbove, skippedText, spareCandidates, spareCompareText, spareRows } from "./spareView";
 import { chanceOfAny, critKeepCheck, gainAfter, goodTry, spendPlan, transducerRows, type CritKeepCheck, type SpendPlan, type TransducerFilter, type TransducerRow, type TransducerSort } from "./transducerRank";
 
 export interface TransducerCliOptions {
@@ -36,6 +40,9 @@ export interface TransducerCliOptions {
   rerollUnknownEr?: boolean;
   /** a re-rolled line cannot come back as the stat it was (the game does not say; the default lets it) */
   noRepeat?: boolean;
+  /** also the echoes nobody wears: each candidate spare against the echo its best owner wears now (true = every
+   *  candidate, a number = the first so many, the closest to an upgrade first) */
+  spare?: boolean | number;
 }
 
 export interface TransducerEchoReport {
@@ -96,6 +103,34 @@ export interface TransducerReport {
     used: number;
     expectedDamage: number;
     steps: Array<{ resonator: string; slot: number; echo: string | null; keep: string[]; reroll: string[]; tries: number; transducers: number; expectedGainPct: number; expectedDamage: number; chanceOfAnyPct: number }>;
+  };
+  /** the echoes nobody wears (`spare`): each against the echo its best owner wears now; null when not asked for */
+  spare: null | {
+    /** spares a Transducer can go on, and how many of them were read */
+    candidates: number;
+    read: number;
+    /** why the other echoes are not candidates, in words */
+    notRead: string | null;
+    ms: number;
+    /** the best spare beside the best equipped echo, under the same filter */
+    compare: string | null;
+    failed: Array<{ echo: string | null; why: string }>;
+    rows: Array<{
+      rank: number;
+      pays: boolean;
+      echo: string | null;
+      echoId: string;
+      resonator: string;
+      slot: number;
+      /** the echo worn in that slot now */
+      replaces: string | null;
+      /** the spare as it is in that slot, against the build as it is (percent of the resonator's rotation) */
+      asIsPct: number;
+      damagePerTransducer: number;
+      /** the rank of a row above that aims at the same resonator and slot (only one of them can be worn there) */
+      sameSlotAs: number | null;
+      plan: PlanReport | null;
+    }>;
   };
   critCheck: {
     scope: string;
@@ -222,6 +257,12 @@ export async function transducerReport(exp: ExportFile, options: TransducerCliOp
   const { needs, from, note }: ErNeeds = options.noEr
     ? { needs: {}, from: [], note: "Energy Regen needs were not read (--no-er): no Energy Regen line is protected in this run." }
     : await erNeedsOfExport(exp, Boolean(options.erScan));
+  /** the options the page sends for one resonator's echoes (rerollPick.ts `rerollOptionsFor` + the tab's two switches) */
+  const optionsFor = (id: string): RerollOptions => ({
+    ...(needs[id] != null ? { erNeed: needs[id] } : {}),
+    ...(options.noRepeat ? { canRepeat: false } : {}),
+    ...(options.rerollUnknownEr ? {} : { keepUnknownEr: true }),
+  });
   const advices: RerollAdviceResult[] = [];
   const leftOut: TransducerReport["leftOut"] = [];
   let worn = 0;
@@ -244,22 +285,53 @@ export async function transducerReport(exp: ExportFile, options: TransducerCliOp
         leftOut.push({ resonator: characterName(id), slot: s.slot + 1, echo: echoName(s.species), why: "not a 5-star echo: only those can be re-rolled" });
         continue;
       }
-      advices.push(
-        await rerollAdvice(
-          session,
-          id,
-          s.slot,
-          { ...(needs[id] != null ? { erNeed: needs[id] } : {}), ...(options.noRepeat ? { canRepeat: false } : {}), ...(options.rerollUnknownEr ? {} : { keepUnknownEr: true }) },
-          { yieldMs: 0 },
-        ),
-      );
+      advices.push(await rerollAdvice(session, id, s.slot, optionsFor(id), { yieldMs: 0 }));
     }
   }
   const sort = options.sort ?? "damage";
-  const dealers = new Set(advices.map((a) => a.characterId).filter((id) => roleOf(id) === "dealer"));
   const everyone = Boolean(options.everyone || only);
+
+  // the echoes nobody wears: the pass picks each one's best owner and slot, the same job the page sends reads it
+  let spare: TransducerReport["spare"] = null;
+  const spareResults: SpareRerollResult[] = [];
+  if (options.spare) {
+    const spareStarted = performance.now();
+    const pool = spareCandidates(await bestOwners(session, {}, { yieldMs: 0 }));
+    const mine = pool.candidates.filter((c) => !only || c.best?.characterId === only);
+    const wanted = typeof options.spare === "number" ? mine.slice(0, Math.max(0, options.spare)) : mine;
+    const failed: NonNullable<TransducerReport["spare"]>["failed"] = [];
+    for (const c of wanted) {
+      const target = { characterId: c.best!.characterId, slot: c.best!.slot };
+      try {
+        spareResults.push(await spareReroll(session, c.echoId, target, optionsFor(target.characterId), { yieldMs: 0 }));
+      } catch (err) {
+        failed.push({ echo: echoName(c.echo), why: err instanceof Error ? err.message : String(err) });
+      }
+    }
+    spare = { candidates: mine.length, read: spareResults.length, notRead: skippedText(pool.skipped), ms: Math.round(performance.now() - spareStarted), compare: null, failed, rows: [] };
+  }
+
+  const dealers = new Set([...advices.map((a) => a.characterId), ...spareResults.map((r) => r.target.characterId)].filter((id) => roleOf(id) === "dealer"));
   const filter: TransducerFilter = { characterId: only, characterIds: everyone ? null : dealers, cost: options.cost ?? null, keep: options.keep ?? null };
   const rows = transducerRows(advices, filter, sort);
+  if (spare) {
+    const ranked = spareRows(spareResults, filter, sort);
+    const same = sameSlotAbove(ranked);
+    spare.compare = spareCompareText(ranked, rows, int);
+    spare.rows = ranked.map((row) => ({
+      rank: row.rank,
+      pays: row.pays,
+      echo: echoName(row.advice.echo),
+      echoId: row.spare.echoId,
+      resonator: characterName(row.advice.characterId),
+      slot: row.advice.slot + 1,
+      replaces: row.spare.replacedEcho ? echoName(row.spare.replacedEcho) : null,
+      asIsPct: pct2(row.spare.asIs),
+      damagePerTransducer: Math.round(row.damagePerTransducer),
+      sameSlotAs: same.get(row.key) ?? null,
+      plan: row.plan ? planReport(row.advice, row.plan) : null,
+    }));
+  }
   const have = options.have != null && Number.isFinite(options.have) && options.have > 0 ? Math.floor(options.have) : null;
   const spend: SpendPlan | null = have ? spendPlan(advices, have, filter, sort === "percent" ? "percent" : "damage") : null;
   const check: CritKeepCheck = critKeepCheck(advices, { characterId: only, characterIds: everyone ? null : dealers });
@@ -298,6 +370,7 @@ export async function transducerReport(exp: ExportFile, options: TransducerCliOp
       : "A re-rolled line takes any stat the kept lines do not hold, so it may come back as the stat it was: the game says only that locked substats are excluded (--no-repeat reads it the other way).",
     supportsLeftOut: everyone ? [] : [...new Set(advices.filter((a) => !dealers.has(a.characterId)).map((a) => characterName(a.characterId)))].sort(),
     ranking: rows.map(rowOut),
+    spare,
     spend: spend
       ? {
           have: spend.budget,
@@ -422,6 +495,42 @@ export function printTransducers(r: TransducerReport, top = 25): void {
       );
       console.log("  Tries on one echo keep the same locks. After a re-roll you keep, update the echo and read the ranking again.");
     }
+  }
+
+  if (r.spare) {
+    const sp = r.spare;
+    const payingSpares = sp.rows.filter((x) => x.pays);
+    console.log("");
+    console.log(`Spare echoes worth a Transducer — ${sp.read} of ${s(sp.candidates, "candidate")} read · ${(sp.ms / 1000).toFixed(1)} s`);
+    console.log("  Echoes nobody wears, re-rolled and then equipped: chance and gain are against the echo that resonator wears now in that slot.");
+    if (sp.notRead) console.log(`  ${sp.notRead}`);
+    if (payingSpares.length) {
+      const shownSpares = payingSpares.slice(0, top);
+      console.log(
+        table([
+          ["  #", "Spare echo", "For (in place of, slot)", "Keep", "Re-roll", "Cost", "Chance", "One try", "Damage / Transducer", "As it is"],
+          ...shownSpares.map((x) => {
+            const p = x.plan as PlanReport;
+            return [
+              `  ${x.rank}`,
+              x.echo ?? "?",
+              `${x.resonator} (${x.replaces ?? "empty"}, ${x.slot})${x.sameSlotAs ? ` = slot of #${x.sameSlotAs}` : ""}`,
+              p.keep.join(" + ") || "nothing",
+              p.reroll.join(", "),
+              String(p.transducersPerTry),
+              chanceText(p.chanceToImprovePct),
+              signed(p.expectedGainPct),
+              int(x.damagePerTransducer),
+              signed(x.asIsPct),
+            ];
+          }),
+        ]),
+      );
+      if (payingSpares.length > shownSpares.length) console.log(`  … ${payingSpares.length - shownSpares.length} more (--top ${payingSpares.length})`);
+    }
+    console.log(`  ${payingSpares.length} of ${sp.rows.length} spares under this filter have a plan that pays.`);
+    if (sp.compare) console.log(`  ${sp.compare}`);
+    for (const f of sp.failed) console.log(`  Could not be read: ${f.echo ?? "an echo"} (${f.why})`);
   }
 
   const c = r.critCheck;

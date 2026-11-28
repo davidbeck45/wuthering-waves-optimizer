@@ -514,9 +514,10 @@ export function registerPlusCommands(program: Command): void {
       .option("--no-er", "do not read Energy Regen needs from the saved teams (no line is protected)")
       .option("--er-scan", "for a resonator in no saved team, read the Energy Regen need off the strongest team your account can field with them (the energy check over every team: about 40 s)")
       .option("--reroll-unknown-er", "let a plan re-roll Energy Regen on a resonator the app knows no need for (in no saved team); by default such a line is kept")
-      .option("--no-repeat", "a re-rolled line cannot come back as the stat it was (the game says only that locked substats are excluded; the default lets it)"),
+      .option("--no-repeat", "a re-rolled line cannot come back as the stat it was (the game says only that locked substats are excluded; the default lets it)")
+      .option("--spare [n]", "also the echoes nobody wears: each fully tuned 5-star spare re-rolled in its best resonator's slot, against the echo worn there now (every candidate, or the first n, the closest to an upgrade first)"),
   ).action(
-    guarded(async (options: CommonOptions & { resonator?: string; cost?: string; keep?: string; have?: string; everyone?: boolean; sort: string; top: string; er: boolean; repeat: boolean; erScan?: boolean; rerollUnknownEr?: boolean }) => {
+    guarded(async (options: CommonOptions & { resonator?: string; cost?: string; keep?: string; have?: string; everyone?: boolean; sort: string; top: string; er: boolean; repeat: boolean; erScan?: boolean; rerollUnknownEr?: boolean; spare?: boolean | string }) => {
       const exp = load(options);
       const { transducerReport, printTransducers } = await import("../echoLab/transducerCli");
       const num = (text: string | undefined, name: string, lo: number, hi: number): number | undefined => {
@@ -539,6 +540,7 @@ export function registerPlusCommands(program: Command): void {
           noRepeat: !options.repeat,
           erScan: options.erScan,
           rerollUnknownEr: options.rerollUnknownEr,
+          spare: typeof options.spare === "string" ? num(options.spare, "spare", 1, 2000) : Boolean(options.spare),
         }),
       );
       if (!wantsPretty(options)) return printJson(report);

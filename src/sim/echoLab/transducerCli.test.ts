@@ -1,8 +1,14 @@
 // Wuthering Tools+ Echo Lab — the words the Transducer ranking prints (transducerCli.ts): a figure a player reads as a
 // promise must be one.
 import { describe, expect, it } from "vitest";
+import fixture from "./__fixtures__/echoLabAccount.json";
+import type { ExportFile } from "../cli/exportShape";
+import { bestOwners } from "./bestOwner";
+import { createLabSession, type LabAccount } from "./core";
 import type { LockPlan, RerollAdviceResult } from "./rerollAdvice";
-import { chancePct, chanceText, goodTryText, NO_GATE_NEED, planReport, strongestTeamNeeds } from "./transducerCli";
+import { spareReroll, type SpareRerollResult } from "./spareTransducers";
+import { spareCandidates, spareRows } from "./spareView";
+import { chancePct, chanceText, goodTryText, NO_GATE_NEED, planReport, strongestTeamNeeds, transducerReport } from "./transducerCli";
 import { goodTry } from "./transducerRank";
 
 const plan = (pImprove: number, p90: number): LockPlan => ({
@@ -78,4 +84,63 @@ describe("An Energy Regen need for a resonator in no saved team", () => {
     expect(needs.get("Carry")).toEqual({ need: 110, team: "First", dps: 250_000 });
     expect(strongestTeamNeeds([]).size).toBe(0);
   });
+});
+
+describe("The spare echoes of `cli transducers --spare`", () => {
+  const account = fixture as unknown as LabAccount;
+  const exp = { path: "fixture", characters: account.characters, inventory: { echoes: account.echoes, equipped: account.equipped }, teams: [] } as unknown as ExportFile;
+
+  it(
+    "are the page's rows: the same candidates, each read by the job the page sends, ranked by the function the page ranks with",
+    async () => {
+      const report = await transducerReport(exp, { noEr: true, everyone: true, spare: true });
+      const session = createLabSession(JSON.parse(JSON.stringify(account)) as LabAccount);
+      const pass = await bestOwners(session, {}, { yieldMs: 0 });
+      const pool = spareCandidates(pass);
+      expect(pool.candidates.length).toBeGreaterThan(1);
+      const results: SpareRerollResult[] = [];
+      for (const c of pool.candidates) results.push(await spareReroll(session, c.echoId, { characterId: c.best!.characterId, slot: c.best!.slot }, { keepUnknownEr: true }, { yieldMs: 0 }));
+      const rows = spareRows(results, { characterId: null, characterIds: null, cost: null, keep: null }, "damage");
+
+      const spare = report.spare!;
+      expect(spare.candidates).toBe(pool.candidates.length);
+      expect(spare.read).toBe(pool.candidates.length);
+      expect(spare.failed).toEqual([]);
+      expect(spare.rows.map((r) => r.echoId)).toEqual(rows.map((r) => r.spare.echoId));
+      spare.rows.forEach((row, i) => {
+        const page = rows[i];
+        expect(row.pays).toBe(page.pays);
+        expect(row.slot).toBe(page.advice.slot + 1);
+        expect(row.damagePerTransducer).toBe(Math.round(page.damagePerTransducer));
+        expect(row.asIsPct).toBeCloseTo(page.spare.asIs * 100, 2);
+        expect(row.plan?.chanceToImprovePct ?? null).toBe(page.plan ? chancePct(page.plan.pImprove) : null);
+      });
+      // a spare is not worn: none of them is an equipped echo of the ranking above
+      const wornIds = new Set(pass.echoes.filter((e) => e.wornBy.some((w) => !w.stale && !w.build)).map((e) => e.echoId));
+      expect(wornIds.size).toBeGreaterThan(0);
+      for (const row of spare.rows) expect(wornIds.has(row.echoId)).toBe(false);
+      // without the option the report says nothing about spares
+      expect((await transducerReport(exp, { noEr: true, everyone: true })).spare).toBeNull();
+    },
+    120_000,
+  );
+
+  it(
+    "reads only the first so many when given a count, the closest to an upgrade first, and only one resonator's with --resonator",
+    async () => {
+      const session = createLabSession(JSON.parse(JSON.stringify(account)) as LabAccount);
+      const pool = spareCandidates(await bestOwners(session, {}, { yieldMs: 0 }));
+      const two = await transducerReport(exp, { noEr: true, everyone: true, spare: 2 });
+      expect(two.spare!.read).toBe(2);
+      expect(two.spare!.candidates).toBe(pool.candidates.length);
+      expect(new Set(two.spare!.rows.map((r) => r.echoId))).toEqual(new Set(pool.candidates.slice(0, 2).map((c) => c.echoId)));
+
+      const owner = pool.candidates[0].best!;
+      const mine = pool.candidates.filter((c) => c.best!.characterId === owner.characterId);
+      const one = await transducerReport(exp, { noEr: true, resonator: owner.name, spare: true });
+      expect(one.spare!.candidates).toBe(mine.length);
+      expect(new Set(one.spare!.rows.map((r) => r.resonator)).size).toBeLessThanOrEqual(1);
+    },
+    120_000,
+  );
 });
