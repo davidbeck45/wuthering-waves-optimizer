@@ -39,6 +39,11 @@ beforeEach(() => {
     scanAll: vi.fn(),
     cancelScan: vi.fn(),
     isPlayed: (ids: string[]) => playedRef.value.some((p) => key(p) === key(ids)),
+    unmarkPlayed: (ids: string[]) => {
+      playedRef.value = playedRef.value.filter((p) => key(p) !== key(ids));
+      played = playedRef.value;
+      return true;
+    },
     markPlayed: (ids: string[]) => {
       marks.push([...ids]);
       playedRef.value = [...playedRef.value, [...ids]];
@@ -103,6 +108,18 @@ describe("Which team do you play them in?", () => {
     expect(all.text()).toContain("Marking these teams also raises");
     expect(all.text()).toContain("Aemeath from 111.3% to 116.5%");
     expect(all.text()).not.toContain("Lupa from");
+  });
+
+  it("takes the mark off on a second press of the pressed button (second check)", async () => {
+    checked.value = [team(["Galbrena", "Qiuyuan", "Phrolova"], 300_000, { Galbrena: 118.2 })];
+    const view = mountWith([advice("Galbrena", 0, true)]);
+    const button = () => view.find("[data-test-tdx-needs-play]");
+    await button().trigger("click");
+    expect(button().attributes("aria-pressed")).toBe("true");
+    expect(played).toHaveLength(1);
+    await button().trigger("click");
+    expect(button().attributes("aria-pressed")).toBe("false");
+    expect(played).toHaveLength(0);
   });
 
   it("shows the scan's progress with a cancel", async () => {

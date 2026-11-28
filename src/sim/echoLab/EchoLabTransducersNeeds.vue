@@ -149,8 +149,13 @@ const raisesText = (list: readonly RaisedNeed[], lead: string): string =>
 const pick = (id: string, teamId: string): void => {
   picked[id] = teamId;
 };
+/** the button is a toggle (aria-pressed): a second press takes the mark off again, as "I play this team" on the Energy
+ *  check does. It used to ignore that press, so a mark made here could only be undone on another page */
 function play(ids: string[]): void {
-  if (isPlayed(ids)) return;
+  if (isPlayed(ids)) {
+    refused.value = energy.unmarkPlayed ? !energy.unmarkPlayed(ids) : false;
+    return;
+  }
   refused.value = !energy.markPlayed(ids);
 }
 function playAll(): void {
