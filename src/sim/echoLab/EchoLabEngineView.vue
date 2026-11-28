@@ -99,7 +99,7 @@ import { useCharacterStore } from "../../stores/character";
 import { useInventoryStore } from "../../stores/inventory";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
 import { CANCELLED } from "./core";
-import { erNeedsOf } from "../energy/energySubstats";
+import { erFreeOf, erNeedsOf } from "../energy/energySubstats";
 import { useEnergyNeeds } from "../energy/useEnergyNeeds";
 import EchoLabEcho from "./EchoLabEcho.vue";
 import WhyNumberButton from "../anatomy/WhyNumberButton.vue";
@@ -197,6 +197,8 @@ async function run(): Promise<void> {
     const account = labAccountOf({ characters: characterStore.characters, echoes: inventoryStore.echoes, equipped: inventoryStore.equipped, teams: teamStore.teams });
     // Wuthering Tools+ energy check: the same ER floor the Echo Lab tabs respect, so the panel and the tabs agree
     const needs = await erNeedsOf(useEnergyNeeds()).catch(() => ({}) as Record<string, number>);
+    // and the same answer of "no need" (a saved or played team asks no Energy Regen of them): their lines are free here too
+    const free = await erFreeOf(useEnergyNeeds()).catch(() => [] as string[]);
     if (controller !== mine || id !== props.character) return;
     const erNeed = rerollOptionsFor(needs, id).erNeed;
     const engine = await client.run({ kind: "engineView", characterId: id, options: { reroll: false, erNeeds: erNeed != null ? { [id]: erNeed } : undefined } }, account, { signal: mine.signal });
@@ -208,7 +210,7 @@ async function run(): Promise<void> {
     error.value = null;
     loading.value = false;
     for (const e of full) {
-      const advice = await client.run({ kind: "reroll", characterId: id, slot: e.slot, options: rerollOptionsFor(needs, id) }, account, { signal: mine.signal });
+      const advice = await client.run({ kind: "reroll", characterId: id, slot: e.slot, options: rerollOptionsFor(needs, id, free) }, account, { signal: mine.signal });
       if (controller !== mine) return;
       next.advices = [...next.advices, advice];
       reroll.done += 1;

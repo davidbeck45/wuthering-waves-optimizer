@@ -17,6 +17,9 @@ export interface EngineViewOptions {
   /** per character, the ER need (%) of their saved teams (`erNeedsOf(useEnergyNeeds())`): the benchmark and the
    *  re-roll advice respect it exactly as the Echo Lab tabs do, so the panel and the tabs show the same numbers */
   erNeeds?: Record<string, number>;
+  /** the characters the energy check answers "no need" for (`erFreeOf(useEnergyNeeds())`): the re-roll advice lets
+   *  their Energy Regen lines go on their worth, as the Echo Lab's tabs do */
+  erFree?: string[];
 }
 
 export interface EngineSubstat {
@@ -141,7 +144,7 @@ export async function engineView(session: LabSession, characterId: string, optio
   else {
     // the same pick as the Echo Lab's re-roll tab: every full echo's advice, the best plan per Transducer
     const advices: RerollAdviceResult[] = [];
-    for (const e of full) advices.push(await rerollAdvice(session, characterId, e.slot, rerollOptionsFor(options.erNeeds, lab.id), control));
+    for (const e of full) advices.push(await rerollAdvice(session, characterId, e.slot, rerollOptionsFor(options.erNeeds, lab.id, options.erFree), control));
     const pick = pickRerollFirst(advices);
     if (!pick) rerollNote = "No re-roll is expected to gain even 0.05 % on any echo";
     else {
