@@ -37,7 +37,7 @@
           <p class="font-semibold">Equip {{ equipFirst.length === 1 ? "this one as it is" : `these ${equipFirst.length} as they are` }}: no Transducer needed</p>
           <p class="mt-0.5 text-xs opacity-80">
             Counting the Energy Regen their teams need, {{ equipFirst.length === 1 ? "this spare already beats" : "these spares already beat" }} the echo worn in that slot. The Verdicts tab reads plain damage, so it does not mark
-            {{ equipFirst.length === 1 ? "it" : "them" }}.
+            {{ equipFirst.length === 1 ? "it" : "them" }}.{{ equipSlotsShared ? " Where several aim at one slot, only one can be worn there: the first listed adds the most." : "" }}
           </p>
           <ul class="mt-1.5 space-y-1 text-xs">
             <li v-for="u in equipFirst" :key="u.spare.echoId" class="[overflow-wrap:anywhere]" :data-test-tdx-spare-equip-row="u.spare.echoId">
@@ -154,6 +154,7 @@ const rows = computed(() => spareRows(results.value, filter.value, props.view.so
 const paying = computed(() => rows.value.filter((r) => r.pays));
 // spares that already beat the echo worn as they are, on the advice's scale (the Energy Regen need counted): equipped, not re-rolled
 const equipFirst = computed(() => spareEquipFirst(results.value, filter.value));
+const equipSlotsShared = computed(() => new Set(equipFirst.value.map((u) => `${u.spare.advice.characterId}|${u.spare.advice.slot}`)).size < equipFirst.value.length);
 const erLoss = computed(() => erLossText(spareErLossRows(results.value, filter.value, props.view.sort), characterName));
 const offCount = computed(() => rows.value.length - paying.value.length);
 const equippedRows = computed<TransducerRow[]>(() => transducerRows(props.advices, filter.value, props.view.sort));
