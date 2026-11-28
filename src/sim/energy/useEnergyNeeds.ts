@@ -35,6 +35,7 @@ import {
 } from "./energyCheck";
 import { menuEnergyRegen } from "./energyHave";
 import { compositionKey, type TeamEnergy } from "./energyNeed";
+import { isPlayed as isPlayedIn, loadPlayTeams, PLAY_TEAMS_KEY, savePlayTeams, withoutPlayed, withPlayed, type PlayTeam } from "./energyPlay";
 import { getCharacterRosterDisplayName } from "../../characters/characters";
 
 const characterName = (id: string): string => getCharacterRosterDisplayName(id);
@@ -49,8 +50,9 @@ export interface TeamView {
   /** a saved team's id, or the composition key */
   id: string;
   name: string;
-  /** a team the player saved, or a composition measured on demand / by the scan */
-  source: "saved" | "checked";
+  /** a team the player saved, one they marked as played (energyPlay.ts), or a composition measured on demand / by the
+   *  scan */
+  source: "saved" | "played" | "checked";
   characterIds: string[];
   /** null: never asked */
   state: MeasureState | null;
@@ -73,13 +75,21 @@ export interface EnergyNeeds {
   savedTeams: ComputedRef<TeamView[]>;
   /** every other composition measured for this account (on demand, or by the scan), fieldable ones */
   checkedTeams: ComputedRef<TeamView[]>;
-  /** per character, the worst need among the saved teams — the ER floor their weights respect */
+  /** the compositions the player marked as played ("Teams I play", energyPlay.ts) that are not also a saved team, in
+   *  the order they were marked; each counts for `floors` as a saved team does */
+  playedTeams: ComputedRef<TeamView[]>;
+  /** is this composition marked as played */
+  isPlayed(characterIds: ReadonlyArray<string | null>): boolean;
+  /** mark a composition as played (and measure it), or take the mark off. false: the browser refused to keep it */
+  markPlayed(characterIds: ReadonlyArray<string | null>): boolean;
+  unmarkPlayed(characterIds: ReadonlyArray<string | null>): boolean;
+  /** per character, the worst need among the saved and the played teams — the ER floor their weights respect */
   floors: ComputedRef<Map<string, CharacterFloor>>;
   summary: ComputedRef<EnergySummary>;
   /** the character screen's ER of each character's active build (%), null when not set up */
   haves: Readonly<Record<string, number | null>>;
   havesReady: Ref<boolean>;
-  /** saved teams being measured, or the builds' ER being read */
+  /** saved or played teams being measured, or the builds' ER being read */
   busy: ComputedRef<boolean>;
   scan: Readonly<ScanState>;
   /** start measuring (idempotent): every page that shows the check calls it on mount, `release` on unmount */
@@ -214,6 +224,34 @@ function createEnergyNeeds(scope: EffectScope): EnergyNeeds {
     return Promise.all(saved.value.map((t) => measure(t.characterIds, { ...options, account: t.account }))).then(() => undefined);
   }
 
+  // ---- teams I play (energyPlay.ts): measured at the active builds, as any composition the page checks
+  const playTeams = ref<PlayTeam[]>(loadPlayTeams());
+  // another tab marked or removed one: the same list here (the needs follow through `needsEpoch`)
+  if (typeof window !== "undefined") {
+    window.addEventListener("storage", (event) => {
+      if (event.key === PLAY_TEAMS_KEY || event.key === null) playTeams.value = loadPlayTeams();
+    });
+  }
+  const played = computed(() => playTeams.value.filter((t) => !savedKeys.value.has(compositionKey(t.characterIds))));
+  function measurePlayed(options: { force?: boolean } = {}): Promise<void> {
+    return Promise.all(played.value.map((t) => measure(t.characterIds, options))).then(() => undefined);
+  }
+  const isPlayed = (characterIds: ReadonlyArray<string | null>): boolean => isPlayedIn(playTeams.value, characterIds);
+  function markPlayed(characterIds: ReadonlyArray<string | null>): boolean {
+    const next = withPlayed(playTeams.value, characterIds, Date.now());
+    if (next.length === playTeams.value.length) return true;
+    playTeams.value = next;
+    const kept = savePlayTeams(next);
+    void measure(characterIds);
+    return kept;
+  }
+  function unmarkPlayed(characterIds: ReadonlyArray<string | null>): boolean {
+    const next = withoutPlayed(playTeams.value, characterIds);
+    if (next.length === playTeams.value.length) return true;
+    playTeams.value = next;
+    return savePlayTeams(next);
+  }
+
   // ---- the builds' ER
   const haves = reactive<Record<string, number | null>>({});
   const slotHaves = reactive<Record<string, SlotHave[]>>({});
@@ -261,6 +299,7 @@ function createEnergyNeeds(scope: EffectScope): EnergyNeeds {
     hydrate();
     void startHaves();
     void measureSaved();
+    void measurePlayed();
   };
   const onDataChange = (): void => {
     if (debounce) clearTimeout(debounce);
@@ -307,15 +346,31 @@ function createEnergyNeeds(scope: EffectScope): EnergyNeeds {
     }
     return out.sort((a, b) => (b.energy?.total ?? 0) - (a.energy?.total ?? 0));
   });
-  const floors = computed(() =>
-    characterFloors(
-      savedTeams.value.map((t) => ({ id: t.id, name: t.name, characterIds: t.characterIds, energy: t.energy })),
+  const playedTeams = computed(() => played.value.map((t) => viewFrom(t.characterIds, compositionKey(t.characterIds), t.characterIds.map(characterName).join(" + "), "played", null, accounts.ofComposition(t.characterIds))));
+  const floors = computed(() => {
+    const all = [...savedTeams.value, ...playedTeams.value];
+    return characterFloors(
+      // the saved teams first: on a tie of need and build, a saved team names the floor as it always did
+      all.map((t) => ({ id: t.id, name: t.name, characterIds: t.characterIds, energy: t.energy, source: t.source === "played" ? ("played" as const) : ("saved" as const) })),
       // each team's own build of the member (its pin): where two teams tie on the need, the floor's row is the build with less
-      (teamId, characterId) => savedTeams.value.find((t) => t.id === teamId)?.checks?.find((c) => c.characterId === characterId)?.have ?? null,
-    ),
+      (teamId, characterId) => all.find((t) => t.id === teamId)?.checks?.find((c) => c.characterId === characterId)?.have ?? null,
+    );
+  });
+  // what the needs rest on beyond the saved teams: each played team and its members' needs once measured. A team being
+  // measured again (a recheck) or failed reads as its last needs, one never measured as "-": the epoch moves when the
+  // list changes or a measurement with other needs arrives, and never on a render or a recheck that gives the same needs
+  const lastNeeds = new Map<string, string>();
+  const needsEpoch = computed(() =>
+    playedTeams.value
+      .map((t) => {
+        if (t.energy) lastNeeds.set(t.key, t.energy.members.map((m) => `${m.appKey}:${m.need == null ? "-" : Math.round(m.need * 100) / 100}`).join(","));
+        return `${t.key}=${lastNeeds.get(t.key) ?? "-"}`;
+      })
+      .sort()
+      .join(";"),
   );
   const summary = computed(() => energySummary(savedTeams.value.map((t) => ({ checks: t.checks }))));
-  const busy = computed(() => havesRunning.value || savedTeams.value.some((t) => t.state?.status === "loading"));
+  const busy = computed(() => havesRunning.value || savedTeams.value.some((t) => t.state?.status === "loading") || playedTeams.value.some((t) => t.state?.status === "loading"));
 
   function viewOf(characterIds: ReadonlyArray<string | null>, name?: string): TeamView {
     const ids = characterIds.filter((id): id is string => Boolean(id));
@@ -337,13 +392,13 @@ function createEnergyNeeds(scope: EffectScope): EnergyNeeds {
     // a one-shot read when no page keeps the check active (nothing left watching afterwards)
     if (!active) hydrate();
     const haves = active && havesJob ? havesSettled() : startHaves().then(havesSettled);
-    const work = Promise.all([measureSaved(), haves]).then(() => undefined);
+    const work = Promise.all([measureSaved(), measurePlayed(), haves]).then(() => undefined);
     await Promise.race([work, new Promise<void>((resolve) => setTimeout(resolve, timeoutMs))]);
   }
 
   async function recheck(): Promise<void> {
     rileyClient().clear();
-    await Promise.all([measureSaved({ force: true }), startHaves()]);
+    await Promise.all([measureSaved({ force: true }), measurePlayed({ force: true }), startHaves()]);
   }
 
   // ---- the opt-in scan: every composition the account can field, on a small worker pool
@@ -409,6 +464,10 @@ function createEnergyNeeds(scope: EffectScope): EnergyNeeds {
     commit,
     savedTeams,
     checkedTeams,
+    playedTeams,
+    isPlayed,
+    markPlayed,
+    unmarkPlayed,
     floors,
     summary,
     haves,
@@ -425,6 +484,6 @@ function createEnergyNeeds(scope: EffectScope): EnergyNeeds {
     recheck,
     scanAll,
     cancelScan,
-    needsEpoch: computed(() => ""),
+    needsEpoch,
   };
 }

@@ -30,7 +30,7 @@ export async function erFloorScorer(energy: EnergyNeeds, characterId: string, sc
   return { score, floor: null, have, reason: "notMeasured" };
 }
 
-/** Every character's ER floor (%) once the energy check of the saved teams is in — a plain record a worker job or a
+/** Every character's ER floor (%) once the energy check of the saved and played teams is in — a plain record a worker job or a
  *  cache key can carry (batch-1's invest plan and Echo Lab benchmark take it as `erNeeds`). Empty when nothing gates. */
 export async function erNeedsOf(energy: Pick<EnergyNeeds, "ready" | "floors">, options: { timeoutMs?: number } = {}): Promise<Record<string, number>> {
   await energy.ready(options.timeoutMs ?? 20000);
@@ -39,12 +39,12 @@ export async function erNeedsOf(energy: Pick<EnergyNeeds, "ready" | "floors">, o
   return out;
 }
 
-/** True when the needs `erNeedsOf` just read are whole: every saved team has its answer, nothing still running. "Not
+/** True when the needs `erNeedsOf` just read are whole: every saved and played team has its answer, nothing still running. "Not
  *  measured" is an answer (a custom team wuwa_calc has no loop for, a team of two): it comes back the same on every visit
  *  and no floor is missing. False after its timeout or a failed team, when a floor can be missing and a result scored on
  *  the needs reads too high. */
-export const erNeedsSettled = (energy: Pick<EnergyNeeds, "busy" | "savedTeams">): boolean =>
-  !energy.busy.value && energy.savedTeams.value.every((t) => t.state && t.state.status !== "loading" && t.state.status !== "error");
+export const erNeedsSettled = (energy: Pick<EnergyNeeds, "busy" | "savedTeams"> & Partial<Pick<EnergyNeeds, "playedTeams">>): boolean =>
+  !energy.busy.value && [...energy.savedTeams.value, ...(energy.playedTeams?.value ?? [])].every((t) => t.state && t.state.status !== "loading" && t.state.status !== "error");
 
 /** A short stable key of an `erNeeds` record, for a cache that must change when a need does. */
 export const erNeedsKey = (needs: Record<string, number>): string =>

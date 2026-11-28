@@ -84,6 +84,7 @@ export const STORAGE_RULES: readonly StorageRule[] = [
 
   // ---- results worked out on the account
   { key: "wtplus:energy:v1", area: "local", fate: "goes", backup: "cache", why: "the Energy check's measurements of your teams" },
+  { key: "wtplus:energy:playTeams", area: "local", fate: "goes", backup: "account", why: "the teams you marked \"I play this team\": the Energy Regen needs are read from them as from your saved teams" },
   { key: "wtplus:endgame:check", area: "local", fate: "goes", backup: "cache", why: "the last Tower of Adversity check: your teams' kill times" },
   { key: "wtplus:endgame:clears", area: "local", fate: "goes", backup: "account", why: "the clears you logged, each beside what the check gave that team" },
   { key: "wuwa.solves.v1", area: "local", fate: "goes", backup: "cache", why: "the rankings page's solves, the ones at your account among them" },

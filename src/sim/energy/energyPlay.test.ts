@@ -1,0 +1,155 @@
+// Wuthering Tools+ batch 8: "Teams I play". A played team counts for the Energy Regen needs as a saved team does, and
+// `needsEpoch` moves when the played list or one of its measurements changes, and at no other time (each move makes the
+// Echo Lab read every echo again). The page's shared state over the fake client of useEnergyNeeds.test.ts.
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { computed, nextTick } from "vue";
+import { createPinia, setActivePinia } from "pinia";
+import runFixture from "../engine/__fixtures__/runLite.json";
+import type { MineSolve, RileyAccount, RunLite } from "../engine/rileyRun";
+import { useTeamRotationsStore } from "../../stores/teamRotations";
+import { captureAccount } from "../backup/backupFile";
+import { restorePlusKeys } from "../backup/plusRestore";
+import { STORAGE_RULES } from "../storage/deleteAccount";
+import { encodePlayTeams, loadPlayTeams, parsePlayTeams, PLAY_TEAMS_KEY, savePlayTeams, withoutPlayed, withPlayed } from "./energyPlay";
+
+const engine = vi.hoisted(() => ({ asked: 0 }));
+const IDS = ["Shorekeeper", "Lynae", "Iuno"];
+const base: RileyAccount = { key: "k", buildsKey: "active", builds: [], entries: {} };
+
+vi.mock("../engine/rileyClient", () => {
+  const client = {
+    commit: "test",
+    teamKeysFor: async () => ["t404"],
+    solveMine: async (keys: string[]) => {
+      engine.asked += 1;
+      return keys.map((teamKey) => ({ teamKey, names: IDS, appKeys: IDS, status: "ok", fieldable: true, best: { rowKey: `${teamKey}-x`, picks: [], total: 367_567, bySlot: {}, seconds: 25, members: [] } }) as unknown as MineSolve);
+    },
+    tracedRun: async () => runFixture as unknown as RunLite,
+    clear: () => undefined,
+  };
+  return { rileyClient: () => client, createRileyClient: () => client };
+});
+vi.mock("../engine/useRileyAccount", () => ({
+  useRileyTeamAccounts: () => {
+    const b = computed(() => base);
+    return { base: b, ofTeam: () => base, ofComposition: () => base, key: computed(() => "") };
+  },
+}));
+
+async function needsOf() {
+  vi.resetModules();
+  const { useEnergyNeeds } = await import("./useEnergyNeeds");
+  return useEnergyNeeds();
+}
+const settle = async (): Promise<void> => {
+  for (let i = 0; i < 5; i++) await new Promise((r) => setTimeout(r, 0));
+  await nextTick();
+};
+
+describe("the played-teams store", () => {
+  it("reads back what it wrote, and drops what it cannot read", () => {
+    const list = withPlayed([], ["Iuno", "Lynae", "Shorekeeper"], 5);
+    expect(parsePlayTeams(encodePlayTeams(list))).toEqual([{ characterIds: ["Iuno", "Lynae", "Shorekeeper"], at: 5 }]);
+    expect(parsePlayTeams("not json")).toEqual([]);
+    expect(parsePlayTeams(JSON.stringify({ teams: [{ characterIds: ["A"] }, { characterIds: ["A", "A", "B"] }, { characterIds: ["A", "B", 3] }, "x"] }))).toEqual([{ characterIds: ["A", "B"], at: 0 }]);
+    // the same three in another order are one team
+    expect(withPlayed(list, ["Shorekeeper", "Iuno", "Lynae"], 9)).toHaveLength(1);
+    expect(withoutPlayed(list, ["Shorekeeper", "Lynae", "Iuno"])).toEqual([]);
+  });
+
+  it("says so when the browser refuses the write", () => {
+    const full = { getItem: () => null, setItem: () => { throw new Error("QuotaExceededError"); } };
+    expect(savePlayTeams([{ characterIds: ["A", "B", "C"], at: 1 }], full)).toBe(false);
+    expect(loadPlayTeams({ getItem: () => { throw new Error("blocked"); }, setItem: () => undefined })).toEqual([]);
+  });
+});
+
+describe("the played teams in a backup and under Delete your data", () => {
+  it("a backup carries them, a restore puts them back, and Delete takes them with the account", () => {
+    expect(STORAGE_RULES.find((r) => r.key === PLAY_TEAMS_KEY)).toMatchObject({ area: "local", fate: "goes", backup: "account" });
+    const raw = encodePlayTeams([{ characterIds: IDS, at: 1 }]);
+    const capture = captureAccount(() => ({ meta: {}, data: {} }) as never, { getItem: (k) => (k === PLAY_TEAMS_KEY ? raw : null) });
+    expect(capture.keys[PLAY_TEAMS_KEY]).toBe(raw);
+    const area = new Map<string, string>();
+    const storage = { getItem: (k: string) => area.get(k) ?? null, setItem: (k: string, v: string) => void area.set(k, v), removeItem: (k: string) => void area.delete(k) };
+    restorePlusKeys(capture.keys, storage);
+    expect(loadPlayTeams(storage)).toEqual([{ characterIds: IDS, at: 1 }]);
+  });
+});
+
+describe("a played team in the needs", () => {
+  beforeEach(() => {
+    setActivePinia(createPinia());
+    localStorage.clear();
+    engine.asked = 0;
+    useTeamRotationsStore().teams = [] as never;
+  });
+
+  it("raises its members' floors, says a played team set them, and removing it lowers them again", async () => {
+    const needs = await needsOf();
+    await needs.ready();
+    expect(needs.floors.value.size).toBe(0);
+    needs.markPlayed(IDS);
+    expect(JSON.parse(localStorage.getItem(PLAY_TEAMS_KEY)!).teams[0].characterIds).toEqual(IDS);
+    await needs.ready();
+    expect(needs.playedTeams.value.map((t) => t.source)).toEqual(["played"]);
+    expect(needs.floors.value.size).toBeGreaterThan(0);
+    for (const floor of needs.floors.value.values()) expect(floor.team.source).toBe("played");
+    needs.unmarkPlayed(IDS);
+    expect(needs.floors.value.size).toBe(0);
+    expect(loadPlayTeams()).toEqual([]);
+  });
+
+  it("is kept across visits", async () => {
+    savePlayTeams([{ characterIds: IDS, at: 1 }]);
+    const needs = await needsOf();
+    await needs.ready();
+    expect(needs.isPlayed(["Iuno", "Shorekeeper", "Lynae"])).toBe(true);
+    expect(needs.floors.value.size).toBeGreaterThan(0);
+  });
+
+  it("a saved team still counts, and the same three marked as played add no second team", async () => {
+    useTeamRotationsStore().teams = [{ id: "mine", name: "saved", characterIds: IDS, buildIds: [null, null, null] }] as never;
+    const needs = await needsOf();
+    await needs.ready();
+    const before = [...needs.floors.value.values()].map((f) => [f.characterId, f.need, f.team.source]);
+    expect(before.length).toBeGreaterThan(0);
+    expect(before.every((f) => f[2] === "saved")).toBe(true);
+    needs.markPlayed(IDS);
+    await needs.ready();
+    expect(needs.playedTeams.value).toEqual([]);
+    expect([...needs.floors.value.values()].map((f) => [f.characterId, f.need, f.team.source])).toEqual(before);
+    expect(needs.needsEpoch.value).toBe("");
+  });
+
+  it("the epoch moves when a played team is marked and measured or removed, and not on a recheck that gives the same needs", async () => {
+    const needs = await needsOf();
+    await needs.ready();
+    const seen: string[] = [];
+    const { watch } = await import("vue");
+    watch(needs.needsEpoch, (v) => seen.push(v));
+    expect(needs.needsEpoch.value).toBe("");
+    needs.markPlayed(IDS);
+    await needs.ready();
+    await settle();
+    const measured = needs.needsEpoch.value;
+    expect(measured).toContain("Iuno");
+    expect(measured).not.toMatch(/=-$/);
+    expect(seen.length).toBeGreaterThanOrEqual(1);
+    seen.length = 0;
+    // a recheck measures again (through "loading") and gives the same needs: the epoch never moves
+    const rechecked = needs.recheck();
+    await nextTick();
+    await rechecked;
+    await settle();
+    expect(needs.needsEpoch.value).toBe(measured);
+    expect(seen).toEqual([]);
+    // marking it again changes nothing
+    needs.markPlayed(["Iuno", "Lynae", "Shorekeeper"]);
+    await settle();
+    expect(needs.needsEpoch.value).toBe(measured);
+    needs.unmarkPlayed(IDS);
+    await settle();
+    expect(needs.needsEpoch.value).toBe("");
+  });
+});

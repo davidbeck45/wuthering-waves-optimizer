@@ -137,11 +137,14 @@ export interface CharacterFloor {
   characterId: string;
   /** the highest need among the teams given (%), and the team that sets it */
   need: number;
-  team: { id: string; name: string; characterIds: string[] };
+  team: { id: string; name: string; characterIds: string[]; source: FloorSource };
   setBy: MemberEnergy["setBy"];
   /** every team's need for this character, high to low */
   all: Array<{ id: string; name: string; need: number | null }>;
 }
+
+/** Where a floor's team comes from: a team rotation the player saved, or a composition marked as played (energyPlay.ts) */
+export type FloorSource = "saved" | "played";
 
 /** Two needs that print the same (one decimal): the same floor. */
 const SAME_NEED = 0.05;
@@ -154,7 +157,7 @@ const SAME_NEED = 0.05;
  *  need (a kit's own floor is the same in each). The floor then names the team whose build has the least: its row is
  *  that team's check, and read off whichever team came first it said "ok" over a team that was short (2026-11-16). */
 export function characterFloors(
-  teams: Array<{ id: string; name: string; characterIds: Array<string | null>; energy: TeamEnergy | null }>,
+  teams: Array<{ id: string; name: string; characterIds: Array<string | null>; energy: TeamEnergy | null; source?: FloorSource }>,
   // eslint-disable-next-line no-unused-vars -- the parameters of a function type
   haveIn: (teamId: string, characterId: string) => number | null | undefined = () => null,
 ): Map<string, CharacterFloor> {
@@ -177,7 +180,7 @@ export function characterFloors(
         if (mine != null && theirs != null && Math.abs(mine - theirs) > 1e-9) takes = mine < theirs;
       }
       const need = Math.max(m.need, held?.need ?? m.need);
-      if (takes) best.set(id, { characterId: id, need, setBy: m.setBy, team: { id: t.id, name: t.name, characterIds: t.characterIds.filter((id): id is string => Boolean(id)) } });
+      if (takes) best.set(id, { characterId: id, need, setBy: m.setBy, team: { id: t.id, name: t.name, characterIds: t.characterIds.filter((id): id is string => Boolean(id)), source: t.source ?? "saved" } });
       else if (held && need > held.need) best.set(id, { ...held, need });
     }
   }
