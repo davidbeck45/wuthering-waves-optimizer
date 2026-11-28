@@ -7,8 +7,24 @@
       them in: the app reads each member's Energy Regen need from the teams you save and the ones you mark here, and this list reads again by itself.
     </p>
 
-    <ul class="mt-2 grid gap-2" data-test-tdx-needs-list>
-      <li v-for="r in rows" :key="r.id" class="rounded-box border border-base-200 p-2" :data-test-tdx-needs-row="r.id">
+    <div v-if="unmeasured" class="mt-2" data-test-tdx-needs-scan>
+      <div v-if="scan.status === 'running'" class="grid gap-1" data-test-tdx-needs-scan-progress>
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <span>Measuring every team your account can field… <span class="tabular-nums">{{ scan.done }} of {{ scan.total || "…" }}</span></span>
+          <button type="button" class="btn btn-sm btn-ghost tdx-needs__btn" data-test-tdx-needs-scan-cancel @click="energy.cancelScan?.()">Cancel</button>
+        </div>
+        <progress class="progress progress-primary w-full" :value="scan.done" :max="scan.total || 1" aria-label="Teams measured"></progress>
+      </div>
+      <template v-else>
+        <p class="text-xs opacity-80">Measure every team your account can field in wuwa_calc: usually a hundred or more, about a tenth of a second each on background workers, so under a minute. The page stays usable meanwhile.</p>
+        <button type="button" class="btn btn-sm btn-outline mt-1 tdx-needs__btn" data-test-tdx-needs-scan-start @click="energy.scanAll?.()">Measure the teams I can field</button>
+        <p v-if="scan.status === 'error'" class="mt-1 text-xs text-error">The measuring failed: {{ scan.message }}</p>
+        <p v-else-if="scan.status === 'cancelled'" class="mt-1 text-xs opacity-70">Measuring cancelled.</p>
+      </template>
+    </div>
+
+    <ul class="mt-2 grid grid-cols-[minmax(0,1fr)] gap-2" data-test-tdx-needs-list>
+      <li v-for="r in shownRows" :key="r.id" class="rounded-box border border-base-200 p-2" :data-test-tdx-needs-row="r.id">
         <div class="flex items-start gap-2">
           <img class="tdx-needs__face" :src="portrait(r.id)" alt="" loading="lazy" />
           <div class="min-w-0 flex-1">
@@ -37,9 +53,11 @@
                 >
                   {{ isPlayed(r.pick.characterIds) ? "✓ I play this team" : "I play this team" }}
                 </button>
-                <label v-if="r.teams.length > 1" class="flex min-w-0 max-w-full items-center gap-1 text-xs">
-                  <span class="shrink-0">Another team:</span>
-                  <select class="select select-bordered select-sm min-w-0 max-w-full tdx-needs__btn" :value="r.pick.id" data-test-tdx-needs-select @change="pick(r.id, ($event.target as HTMLSelectElement).value)">
+                <label v-if="r.teams.length > 1" class="grid w-full min-w-0 gap-1 text-xs">
+                  <span>Another team:</span>
+                  <!-- the options are long ("A + B + C · 412,345 damage per second · needs 123.4 % Energy Regen"): a select sizes
+                       to its longest option, so it is held to the row's width -->
+                  <select class="select select-bordered select-sm w-full min-w-0 max-w-full tdx-needs__btn" :value="r.pick.id" data-test-tdx-needs-select @change="pick(r.id, ($event.target as HTMLSelectElement).value)">
                     <option v-for="t in r.teams" :key="t.id" :value="t.id">{{ optionText(t, r.id) }}</option>
                   </select>
                 </label>
@@ -50,22 +68,9 @@
         </div>
       </li>
     </ul>
-
-    <div v-if="unmeasured" class="mt-2" data-test-tdx-needs-scan>
-      <div v-if="scan.status === 'running'" class="grid gap-1" data-test-tdx-needs-scan-progress>
-        <div class="flex items-center justify-between gap-2 text-xs">
-          <span>Measuring every team your account can field… <span class="tabular-nums">{{ scan.done }} of {{ scan.total || "…" }}</span></span>
-          <button type="button" class="btn btn-sm btn-ghost tdx-needs__btn" data-test-tdx-needs-scan-cancel @click="energy.cancelScan?.()">Cancel</button>
-        </div>
-        <progress class="progress progress-primary w-full" :value="scan.done" :max="scan.total || 1" aria-label="Teams measured"></progress>
-      </div>
-      <template v-else>
-        <p class="text-xs opacity-80">Measure every team your account can field in wuwa_calc: usually a hundred or more, about a tenth of a second each on background workers, so under a minute. The page stays usable meanwhile.</p>
-        <button type="button" class="btn btn-sm btn-outline mt-1 tdx-needs__btn" data-test-tdx-needs-scan-start @click="energy.scanAll?.()">Measure the teams I can field</button>
-        <p v-if="scan.status === 'error'" class="mt-1 text-xs text-error">The measuring failed: {{ scan.message }}</p>
-        <p v-else-if="scan.status === 'cancelled'" class="mt-1 text-xs opacity-70">Measuring cancelled.</p>
-      </template>
-    </div>
+    <button v-if="rows.length > LIMIT" type="button" class="btn btn-ghost btn-sm mt-1 w-full tdx-needs__btn" :aria-expanded="showAll" data-test-tdx-needs-more @click="showAll = !showAll">
+      {{ showAll ? `Show the first ${LIMIT}` : `Show all ${rows.length} resonators` }}
+    </button>
 
     <div v-if="allable.length > 1" class="mt-2 border-t border-base-200 pt-2" data-test-tdx-needs-all>
       <p class="text-xs opacity-80">This assumes you play each of them in the team that deals the most damage per second at your account among the teams measured. Change any you play differently on the Energy check.</p>
@@ -114,6 +119,10 @@ const rows = computed(() =>
     return { id, echoes, teams, pick };
   }),
 );
+/** a long list (16 on a real account) stays a few rows tall until asked for: the ranking is below it */
+const LIMIT = 3;
+const showAll = ref(false);
+const shownRows = computed(() => (showAll.value ? rows.value : rows.value.slice(0, LIMIT)));
 const unmeasured = computed(() => rows.value.some((r) => !r.pick));
 const allable = computed(() => rows.value.filter((r) => r.teams.length && !isPlayed(r.teams[0]!.characterIds)));
 

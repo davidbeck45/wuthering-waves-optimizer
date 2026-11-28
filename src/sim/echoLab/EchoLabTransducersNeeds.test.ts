@@ -103,4 +103,12 @@ describe("Which team do you play them in?", () => {
     expect(view.find("[data-test-tdx-needs-need]").text()).toContain("asks no Energy Regen of Galbrena");
     expect(view.find("[data-test-tdx-needs-nogate]").text()).toContain("the app still knows no need");
   });
+
+  it("shows the first three resonators until asked for all", async () => {
+    const view = mountWith(["A", "B", "C", "D", "E"].map((id) => advice(id, 0, true)));
+    expect(view.findAll("[data-test-tdx-needs-row]")).toHaveLength(3);
+    await view.find("[data-test-tdx-needs-more]").trigger("click");
+    expect(view.findAll("[data-test-tdx-needs-row]")).toHaveLength(5);
+    expect(view.find("[data-test-tdx-needs-lead]").text()).toContain("these 5 resonators");
+  });
 });
