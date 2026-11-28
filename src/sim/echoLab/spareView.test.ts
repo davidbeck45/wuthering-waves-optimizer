@@ -5,7 +5,7 @@ import type { EchoVerdict } from "./bestOwner";
 import type { LockPlan, RerollAdviceResult } from "./rerollAdvice";
 import type { SpareRerollResult } from "./spareTransducers";
 import { transducerRows } from "./transducerRank";
-import { skippedText, spareCandidates, spareCompareText, spareRows } from "./spareView";
+import { sameSlotAbove, skippedText, spareCandidates, spareCompareText, spareRows } from "./spareView";
 
 const verdict = (echoId: string, patch: Partial<EchoVerdict> = {}): EchoVerdict =>
   ({
@@ -106,6 +106,11 @@ describe("Spare rows", () => {
     expect(rows[0].spare.echoId).toBe("s2");
     // the tab's filter applies
     expect(spareRows([spare("s1", "Zani", 3, 0.001), spare("s3", "Augusta", 1, 0.002)], { characterId: "Augusta" }).map((r) => r.key)).toEqual(["spare|s3"]);
+  });
+
+  it("names the row above that aims at the same slot: only one of the two can be worn there", () => {
+    const rows = spareRows([spare("s1", "Zani", 3, 0.004), spare("s2", "Augusta", 3, 0.003), spare("s3", "Zani", 3, 0.002), spare("s4", "Zani", 3, 0.0001)]);
+    expect([...sameSlotAbove(rows)]).toEqual([["spare|s3", 1]]);
   });
 
   it("sets the best spare beside the best equipped echo in one sentence", () => {

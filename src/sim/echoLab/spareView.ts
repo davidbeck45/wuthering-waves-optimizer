@@ -82,3 +82,18 @@ export function spareCompareText(spare: readonly SpareRow[], equipped: readonly 
   const verdict = s.damagePerTransducer > e.damagePerTransducer ? "the spare is the better place for a Transducer" : "the equipped echo is the better place for a Transducer";
   return `${sp}, the best equipped echo ${fmt(e.damagePerTransducer)} (for ${e.advice.name}): ${verdict}.`;
 }
+
+/** For each paying row, the rank of a paying row above it that aims at the same resonator and slot (only one of the
+ *  two can be worn there), by row key. */
+export function sameSlotAbove(rows: readonly SpareRow[]): Map<string, number> {
+  const first = new Map<string, number>();
+  const out = new Map<string, number>();
+  for (const row of rows) {
+    if (!row.pays) continue;
+    const slot = `${row.advice.characterId}|${row.advice.slot}`;
+    const above = first.get(slot);
+    if (above != null) out.set(row.key, above);
+    else first.set(slot, row.rank);
+  }
+  return out;
+}
