@@ -332,13 +332,18 @@ onSavedResultsCleared(() => {
 });
 
 /** The ER needs changed while the account stayed the same (a team marked as played on the Energy check, batch 8): the
- *  re-roll advice read on the old needs is forgotten, and the next job looks the needs up again. Lane `er-teams` adds
- *  what else rests on the needs (the benchmarks, the Set lab); lane `saved-read` keeps its saved copies keyed by the
- *  job's own options, so a copy read on another need is never handed back. */
+ *  re-roll advice read on the old needs is forgotten, and the next job looks the needs up again; the benchmarks and the
+ *  Set lab answers are asked again the next time a tab shows them. Lane `saved-read` keeps its saved copies keyed by
+ *  the job's own options, so a copy read on another need is never handed back. */
 function needsChanged(): void {
   needsMemo = null;
   rerolls.clear();
   askedShort.clear();
+  // the benchmarks shown stay on the page, but the next time a tab asks for them their needs are looked up again
+  // (`confirmBenchNeeds`): a copy scored on the old needs is dropped and scored again
+  benchConfirmed = false;
+  // a Set lab answer shows until it is asked for again, and then runs on the new needs
+  for (const key of setLabs.keys()) askedShort.add(key);
 }
 let needsWatch = false;
 /** Started with the first needs lookup, never before: a page that only reads the saved verdicts (/inventory) must not
