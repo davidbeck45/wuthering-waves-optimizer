@@ -35,7 +35,7 @@ export interface RaisedNeed {
  * The members whose Energy Regen need the marks would raise. A resonator's need is the most any team they are saved or
  * played in asks of them (energyCheck.ts `characterFloors`), so marking a team for one resonator's sake also speaks for
  * its other members: on one account "Use the strongest team for all 15" raised Aemeath's need from 111.3 % (her saved
- * team) to 116.5 % through Verina + Lynae + Aemeath, marked for Verina, and her first Transducer pick went from 30,356 to
+ * team) to 116.5 % through Verina + Lynae + Aemeath, marked for Verina, and Aemeath's first Transducer pick went from 30,356 to
  * 106,391 damage a Transducer, with nothing on the block saying why (batch 8 second check). Since then a mark on the
  * Transducers tab counts for its resonator only, and the sentence stands where a whole team is marked (the Energy
  * check: a mark with no `id`). `marks`: each row's

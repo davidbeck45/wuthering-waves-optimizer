@@ -20,7 +20,7 @@ describe("transducerView", () => {
   });
 
   it("says when a resonator's build is under its Energy Regen need, how far, and that part of the gain is closing it", () => {
-    // Cartethyia on one account, once her strongest team was marked: 106.8 % against 112.6 %
+    // Cartethyia on one account, once the strongest team that fields Cartethyia was marked: 106.8 % against 112.6 %
     expect(shortErNote("Cartethyia", 112.6, 106.8)).toBe(
       "Cartethyia's build has 106.8% Energy Regen, 5.8 points under the 112.6% the teams you save or play need of them. Part of the gain here is a re-rolled line landing Energy Regen; an echo that holds Energy Regen already can close the gap without a Transducer.",
     );

@@ -200,7 +200,7 @@ export function neededErNote(lines: readonly string[], name: string, need: numbe
 /** The note under an echo of a resonator whose build is under its Energy Regen need: how far, and that part of the
  *  gain shown is a re-rolled line landing Energy Regen. Null when the build is at its need or none is known. (Once a
  *  team is marked as played a resonator can turn out short, and every echo of theirs then tops the ranking: on one
- *  account Cartethyia's four, at 5.8 points under the 112.6 % her strongest team needs. The row has to say why.) */
+ *  account Cartethyia's four, at 5.8 points under the 112.6 % their strongest team needs. The row has to say why.) */
 export function shortErNote(name: string, need: number | null, have: number | null): string | null {
   const short = shortBy(need, have);
   if (need == null || have == null || !(short > 0)) return null;

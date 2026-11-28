@@ -134,7 +134,7 @@ describe("Echo Lab: Transducers tab keeps its read", () => {
           expect(again.map((r) => `${r.key}@${r.savedAt}`).sort()).to.deep.equal(first.map((r) => `${r.key}@${r.savedAt}`).sort());
         });
 
-        // one of Galbrena's echoes changes: her echoes are read again, nobody else's
+        // one of Galbrena's echoes changes: Galbrena's echoes are read again, nobody else's
         const galbrena = first.filter((r) => r.characterId === "Galbrena").length;
         expect(galbrena).to.be.greaterThan(0);
         cy.visit("/echo-lab?tab=transducers", seed(oneEchoChanged()));

@@ -73,11 +73,11 @@ describe("What one resonator's re-roll advice rests on", () => {
       nudgeEcho(own, "5vtv4cky74");
       expect(rerollSavedKey(own, WHO, SLOT, {})).not.toBe(key);
       expect(figures(await adviceOn(own))).not.toEqual(figures(base));
-      // another of her echoes (the set and her stats around the slot)
+      // another of their echoes (the set and their stats around the slot)
       const other = clone();
       nudgeEcho(other, "9819cdpsri");
       expect(rerollSavedKey(other, WHO, SLOT, {})).not.toBe(key);
-      // her own record
+      // their own record
       const talents = clone();
       talents.characters[WHO].talents = { basic: 1, skill: 1, forte: 1, liberation: 1, intro: 1 };
       expect(rerollSavedKey(talents, WHO, SLOT, {})).not.toBe(key);

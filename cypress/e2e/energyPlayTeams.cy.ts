@@ -40,7 +40,7 @@ function waitForRun(): void {
   });
 }
 
-/** Galbrena's rows on the tab: every one says her Energy Regen is kept with no need known (true), or none does (false) */
+/** Galbrena's rows on the tab: every one says Galbrena's Energy Regen is kept with no need known (true), or none does (false) */
 function galbrenaKept(kept: boolean): void {
   cy.get('[data-test-tdx-row^="Galbrena|"]', RUN).should("have.length.at.least", 1);
   cy.get('[data-test-tdx-row^="Galbrena|"] [data-test-tdx-row-er-kept]').should(kept ? "have.length.at.least" : "have.length", kept ? 1 : 0);
@@ -87,7 +87,7 @@ describe("Energy check: Teams I play", () => {
 
   it("a team marked as played on /energy gives its member the need on the Transducers tab, and removing it takes it away", () => {
     cy.viewport(1280, 900);
-    // before: Galbrena is in no team the app knows, so her Energy Regen is kept and the tab says why
+    // before: Galbrena is in no team the app knows, so Galbrena's Energy Regen is kept and the tab says why
     cy.visit("/echo-lab?tab=transducers", seed());
     waitForRun();
     galbrenaKept(true);
@@ -143,13 +143,13 @@ describe("Energy check: Teams I play", () => {
     cy.viewport(360, 800);
     noOverflow("360 px, measured");
     cy.get('[data-test-tdx-needs-row="Galbrena"] [data-test-tdx-needs-play]').scrollIntoView().click();
-    // the tab reads every echo again on the new need: Galbrena leaves the list, her rows lose the note
+    // the tab reads every echo again on the new need: Galbrena leaves the list, Galbrena's rows lose the note
     cy.get('[data-test-tdx-needs-row="Galbrena"]', RUN).should("not.exist");
     waitForRun();
     galbrenaKept(false);
     cy.get('[data-test-tdx-needs-row="Zani"]').should("exist");
     noOverflow("360 px, after a mark");
-    // the mark counts for Galbrena alone: her teammates' needs do not move
+    // the mark counts for Galbrena alone: the teammates' needs do not move
     cy.window().its("localStorage").invoke("getItem", "wtplus:energy:playTeams").should((raw) => {
       const teams = JSON.parse(raw ?? "{}").teams;
       expect(teams).to.have.length(1);
