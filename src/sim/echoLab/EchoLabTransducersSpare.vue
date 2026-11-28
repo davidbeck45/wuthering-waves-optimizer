@@ -69,7 +69,7 @@
           </li>
         </ol>
         <p v-else-if="!running" class="mt-2 rounded-box border border-dashed border-base-300 px-3 py-4 text-center text-xs opacity-80" data-test-tdx-spare-no-rows>
-          No spare read so far is expected to gain even 0.05 % from a Transducer under these filters.
+          {{ complete ? "No spare" : `No spare of the ${readCount} read so far` }} is expected to gain even 0.05 % of its resonator's rotation damage from a Transducer under these filters.
         </p>
         <p v-if="offCount" class="mt-2 text-xs opacity-70" data-test-tdx-spare-off>
           {{ offCount }} spare{{ offCount === 1 ? "" : "s" }} read {{ offCount === 1 ? "does" : "do" }} not pay under these filters: left out.

@@ -287,4 +287,14 @@ describe("Transducers tab: spare echoes", () => {
     );
     view.unmount();
   });
+
+  it("says no spare pays without 'so far' once every spare is read (a resonator picked who has none that pays)", async () => {
+    const view = mountIt({ ...DEFAULT_VIEW, who: "everyone", character: "Nobody" });
+    await view.find("[data-test-tdx-spare-read]").trigger("click");
+    await flushPromises();
+    expect(view.find("[data-test-tdx-spare-no-rows]").text()).toBe(
+      "No spare is expected to gain even 0.05 % of its resonator's rotation damage from a Transducer under these filters.",
+    );
+    view.unmount();
+  });
 });
