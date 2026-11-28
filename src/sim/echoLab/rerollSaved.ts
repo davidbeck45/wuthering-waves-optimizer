@@ -13,17 +13,16 @@
 // saved advice is keyed by that resonator's own fingerprint (`rerollCharacterFingerprint`), and an edit elsewhere on the
 // account keeps it (rerollSaved.test.ts shows each case on the public fixture).
 //
-// A saved copy is slimmed (`slimAdvice`): `allPlans` keeps only the plan that keeps exactly the echo's crit lines, the
-// one plan a page reads from it (transducerRank.ts `critKeepCheck`). Pure: no Vue, no stores, no engine.
+// A saved copy keeps the whole advice (`slimAdvice`; it once kept of `allPlans` only the crit-keeping plan, and the
+// re-roll log's sheet reads the others). Pure: no Vue, no stores, no engine.
 import { scoredCharacters, hashText, stableKey } from "./fingerprint";
 import type { RerollAdviceResult, RerollOptions } from "./rerollAdvice";
 
 /** the saved-results cache name (Settings › Saved results lists it as "Echo Lab re-roll advice") */
 export const REROLL_SAVED_CACHE = "echoLabReroll";
-/** bump when the saved advice's shape or its figures change */
-export const REROLL_SAVED_SCHEMA = 1;
-
-const CRIT_KEYS = new Set(["CritRate", "CritDMG"]);
+/** bump when the saved advice's shape or its figures change. 2 (2026-11-28): `allPlans` is kept whole (a copy saved
+ *  as 1 holds only the crit-keeping plan, and the re-roll log's sheet reads the others) */
+export const REROLL_SAVED_SCHEMA = 2;
 
 /** The part of an account one resonator's re-roll advice reads: their own record as a fingerprint sees it (without the
  *  optimizer panel, `scoredCharacters`), and for each of their five slots the inventory record the slot's pointer names
@@ -55,13 +54,12 @@ export function rerollSavedKey(account: { characters?: unknown; echoes?: unknown
   return `${rerollCharacterFingerprint(account, characterId)}|${characterId}|${slot}|${stableKey(options ?? {})}`;
 }
 
-/** What a saved advice keeps: everything but `allPlans`, of which only the plan that keeps exactly the echo's crit
- *  lines (`critKeepCheck`'s `critPlan`), when the echo has any. */
+/** What a saved advice keeps: all of it, `allPlans` included. Until the 2026-11-28 second check this kept of `allPlans`
+ *  only the plan that keeps exactly the echo's crit lines; but the re-roll log's sheet (rerollLogStore.ts `adviceFor`)
+ *  reads `allPlans` for "the advice of the time", the plan for exactly the lines the player kept, so after a reload a
+ *  logged try lost it for 30 of the 31 ways to lock. The 31 plans are scalars (about 8 KB of a record). */
 export function slimAdvice(advice: RerollAdviceResult): RerollAdviceResult {
-  const critFields = advice.lines.filter((l) => CRIT_KEYS.has(l.key)).map((l) => l.field);
-  const same = (fields: readonly number[]): boolean => fields.length === critFields.length && fields.every((f) => critFields.includes(f));
-  const critPlan = critFields.length ? advice.allPlans.find((p) => same(p.lockedFields)) : undefined;
-  return { ...advice, allPlans: critPlan ? [critPlan] : [] };
+  return { ...advice, allPlans: [...advice.allPlans] };
 }
 
 /** The record kept in the store. */
@@ -84,6 +82,7 @@ export function isSavedReroll(value: unknown): boolean {
   if (!Array.isArray(a.lines) || a.lines.length !== 5 || !a.lines.every((l) => l && typeof l.key === "string" && isNum(l.field) && isNum(l.worth))) return false;
   if (!Array.isArray(a.plans) || !a.plans.every((p) => p && Array.isArray(p.lockedFields) && Array.isArray(p.rerolledFields) && Array.isArray(p.bestOf) && isNum(p.expectedGain))) return false;
   if (!Array.isArray(a.allPlans) || !Array.isArray(a.assumptions)) return false;
+  if (!a.allPlans.every((p) => p && Array.isArray(p.lockedFields) && isNum(p.pImprove) && isNum(p.expectedGain))) return false;
   if (a.recommended !== null && (typeof a.recommended !== "object" || !Array.isArray(a.recommended.lockedFields))) return false;
   return true;
 }

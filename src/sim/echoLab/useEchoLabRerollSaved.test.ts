@@ -130,8 +130,8 @@ describe("Re-roll advice kept across visits", { timeout: 60_000 }, () => {
     const shown = second.lab.rerollOf("Aalto", 0) as ReturnType<typeof adviceFor>;
     expect(shown.plans).toHaveLength(5);
     expect(shown.recommended?.locks).toBe(4);
-    // the slimmed copy: only the plan that keeps exactly the crit lines (fields 1 and 2)
-    expect(shown.allPlans.map((p) => p.lockedFields)).toEqual([[1, 2]]);
+    // every way to lock comes back (the re-roll log's sheet reads the plan for exactly the lines kept)
+    expect(shown.allPlans).toHaveLength(31);
     expect(second.lab.rerollSavedAtOf("Aalto", 0)).toEqual(expect.any(Number));
     expect(second.lab.rerollsSavedAt([{ characterId: "Aalto", slot: 0 }])).toEqual(expect.any(Number));
   });

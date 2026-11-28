@@ -8,6 +8,7 @@ import { rerollAdvice, type RerollAdviceResult } from "./rerollAdvice";
 import { isSavedReroll, REROLL_SAVED_SCHEMA, rerollCharacterFingerprint, rerollSavedKey, savedRerollId, slimAdvice } from "./rerollSaved";
 import { critKeepCheck, spendPlan, transducerRows } from "./transducerRank";
 import { pickRerollFirst, planChips } from "./rerollPick";
+import { adviceFor } from "./rerollLogStore";
 
 const account = fixture as unknown as LabAccount;
 const clone = (): LabAccount => JSON.parse(JSON.stringify(account));
@@ -109,7 +110,7 @@ describe("What one resonator's re-roll advice rests on", () => {
 
 describe("The slimmed saved copy", () => {
   it(
-    "reads the same on the Transducers tab, its spend plan and crit check, the Re-roll tab's chips and pick, and weighs a fraction",
+    "reads the same on the Transducers tab, its spend plan and crit check, the Re-roll tab's chips and pick, and the re-roll log's advice of the time for every way to lock",
     async () => {
       const session = createLabSession(clone());
       const full: RerollAdviceResult[] = [];
@@ -129,7 +130,16 @@ describe("The slimmed saved copy", () => {
       expect(full.length).toBeGreaterThanOrEqual(3);
       // through JSON, as the store hands it back
       const slim = full.map((a) => JSON.parse(JSON.stringify(slimAdvice(a))) as RerollAdviceResult);
-      for (const a of slim) expect(a.allPlans.length).toBeLessThanOrEqual(1);
+      // every way to lock is kept: the re-roll log's sheet reads the plan for exactly the lines the player kept
+      for (const a of slim) expect(a.allPlans.length).toBe(31);
+      for (let i = 0; i < full.length; i++) {
+        for (let mask = 0; mask < 31; mask++) {
+          // 0 to 4 lines kept: the 31 ways to lock (keeping all five is no re-roll)
+          const kept = full[i].lines.map((l) => l.field).filter((_, b) => mask & (1 << b));
+          expect(adviceFor(slim[i], kept)).not.toBeNull();
+          expect(adviceFor(slim[i], kept)).toEqual(adviceFor(full[i], kept));
+        }
+      }
       // every figure a page prints, with each row's advice named by its echo (the advice object itself is the copy)
       const read = (v: unknown): unknown => JSON.parse(JSON.stringify(v, (k, x) => (k === "advice" ? `${x.characterId}|${x.slot}` : x)));
       expect(transducerRows(slim).length).toBeGreaterThan(0);
@@ -141,13 +151,13 @@ describe("The slimmed saved copy", () => {
       expect(pickRerollFirst(slim)?.slot).toBe(pickRerollFirst(full)?.slot);
       for (let i = 0; i < full.length; i++) {
         expect([...planChips(slim[i].lines, slim[i].recommended)]).toEqual([...planChips(full[i].lines, full[i].recommended)]);
-        expect({ ...slim[i], allPlans: null }).toEqual(JSON.parse(JSON.stringify({ ...full[i], allPlans: null })));
+        expect(slim[i]).toEqual(JSON.parse(JSON.stringify(full[i])));
       }
       const bytes = (v: unknown): number => JSON.stringify(v).length;
       const fullBytes = full.reduce((n, a) => n + bytes(a), 0) / full.length;
       const slimBytes = slim.reduce((n, a) => n + bytes({ v: 1, key: "x".repeat(60), advice: a }), 0) / slim.length;
-      // 2026-11-28 on the fixture: about 21.1 KB in full, 12.9 KB saved
-      expect(slimBytes).toBeLessThan(fullBytes);
+      // 2026-11-28 on the fixture: about 21.1 KB an advice; the record adds only its key
+      expect(slimBytes).toBeLessThan(fullBytes + 200);
     },
     240_000,
   );
