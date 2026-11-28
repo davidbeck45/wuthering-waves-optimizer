@@ -17,6 +17,8 @@
       <p class="mt-1 text-xs opacity-70" data-test-tdx-scope>
         This ranking reads the echoes your resonators wear. Echoes nobody wears have their own section under it:
         <a href="#tdx-spare" class="link link-primary" data-test-tdx-scope-spare @click.prevent="toSpare">Spare echoes worth a Transducer</a>.
+        The tries you log are added up at the end of the page:
+        <a href="#tdx-log" class="link link-primary" data-test-tdx-scope-log @click.prevent="toLog">Your re-rolls</a>.
       </p>
       <p v-if="queue.length" class="mt-2 flex flex-wrap items-center gap-x-2 text-sm" role="status" data-test-tdx-progress :data-running="running ? 'yes' : 'no'">
         <span v-if="running" class="loading loading-spinner loading-xs text-primary" aria-hidden="true"></span>
@@ -324,7 +326,9 @@
       </section>
 
       <!-- batch 8, lane `reroll-log`: the re-rolls you logged -->
-      <EchoLabRerollLog :advices="advices" :view="view" />
+      <div id="tdx-log" ref="logBox" tabindex="-1" class="tdx-anchor">
+        <EchoLabRerollLog :advices="advices" :view="view" />
+      </div>
     </template>
   </section>
 </template>
@@ -490,10 +494,13 @@ const spareBest = ref<SpareBest | null>(null);
 const spareBeats = computed(() => (view.value.sort === "damage" && best.value && spareBest.value && spareBest.value.damagePerTransducer > best.value.damagePerTransducer ? spareBest.value : null));
 // the header's link to the spare section: a jump inside the tab (no address change, no smooth scroll), focus with it
 const spareBox = ref<HTMLElement | null>(null);
-function toSpare(): void {
-  spareBox.value?.scrollIntoView({ block: "start" });
-  spareBox.value?.focus({ preventScroll: true });
-}
+const logBox = ref<HTMLElement | null>(null);
+const jumpTo = (box: HTMLElement | null): void => {
+  box?.scrollIntoView({ block: "start" });
+  box?.focus({ preventScroll: true });
+};
+const toSpare = (): void => jumpTo(spareBox.value);
+const toLog = (): void => jumpTo(logBox.value);
 const tuneHref = "/echo-lab?tab=tune";
 
 // ── the run: one job at a time, the queue's order; a switch that changes the job starts it again ──
