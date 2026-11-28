@@ -89,6 +89,7 @@
         <p v-else-if="rerollsFreeEr(best.advice, best.plan)" class="mt-2 text-xs opacity-80" data-test-tdx-er-free>This re-rolls Energy Regen: the teams you save or play ask none of {{ characterName(best.advice.characterId) }}, so the line counts for its damage alone.</p>
         <p v-else-if="keptErText(best.advice)" class="mt-2 text-xs opacity-70" data-test-tdx-er-kept>{{ keptErText(best.advice) }}</p>
         <p v-else-if="neededErText(best.advice)" class="mt-2 text-xs opacity-70" data-test-tdx-er-needed>{{ neededErText(best.advice) }}</p>
+        <p v-if="shortErText(best.advice)" class="el-er-short mt-2 text-xs" data-test-tdx-er-short>{{ shortErText(best.advice) }}</p>
         <EchoLabRerollLogButton :advice="best.advice" :plan="best.plan" />
         <p class="mt-2 text-xs opacity-70">Gains keep the better of the old and the new lines: you may discard a try, the Transducers are spent either way.</p>
       </article>
@@ -266,6 +267,7 @@
               <p v-else-if="rerollsFreeEr(row.advice, row.plan)" class="mt-1 text-xs opacity-80" data-test-tdx-row-er-free>Re-rolls Energy Regen: the teams you save or play ask none of {{ characterName(row.advice.characterId) }}, so the line counts for its damage alone.</p>
               <p v-else-if="keptErText(row.advice)" class="mt-1 text-xs opacity-70" data-test-tdx-row-er-kept>{{ keptErText(row.advice) }}</p>
               <p v-else-if="neededErText(row.advice)" class="mt-1 text-xs opacity-70" data-test-tdx-row-er-needed>{{ neededErText(row.advice) }}</p>
+              <p v-if="shortErText(row.advice)" class="el-er-short mt-1 text-xs" data-test-tdx-row-er-short>{{ shortErText(row.advice) }}</p>
               <p v-if="row.pays && critRerollText(row)" class="mt-1 text-xs opacity-70" data-test-tdx-row-crit>{{ critRerollText(row) }}</p>
               <EchoLabRerollLogButton :advice="row.advice" :plan="row.plan" />
             </div>
@@ -344,7 +346,7 @@ import { computed, onBeforeUnmount, ref, watch } from "vue";
 import type { BestOwnerResult, LabSlotSummary } from "./bestOwner";
 import { REROLL_ASSUMPTIONS, type RerollAdviceResult } from "./rerollAdvice";
 import { MAX_BUDGET, TRANSDUCER_SORTS, critKeepCheck, goodTry, keptUnknownEr, rerollsFreeEr, rerollsUnknownEr, gainAfter, spendPlan, transducerRows, type TransducerFilter, type TransducerRow, type TransducerSort } from "./transducerRank";
-import { bestHeading, chanceText, noRowsText, rareTopText, critErBoundText, extraOf, jointErRows, goodTryText, rerollExtraKey, notWorthText, oneIn, readCharacters, runQueue, unfinished, withCost, withKeep, type TransducerView, keptErNote, neededErNote, critRerollFacts } from "./transducerView";
+import { bestHeading, chanceText, noRowsText, rareTopText, critErBoundText, extraOf, jointErRows, goodTryText, rerollExtraKey, notWorthText, oneIn, readCharacters, runQueue, unfinished, withCost, withKeep, type TransducerView, keptErNote, neededErNote, shortErNote, critRerollFacts } from "./transducerView";
 import EchoLabPopover from "./EchoLabPopover.vue";
 import EchoLabRerollLog from "./EchoLabRerollLog.vue";
 import EchoLabRerollLogButton from "./EchoLabRerollLogButton.vue";
@@ -472,6 +474,8 @@ function critRerollText(row: TransducerRow): string | null {
   const back = view.value.repeat ? ` A re-rolled line can come back as ${statName(facts.crit.key)}, at a higher value.` : "";
   return `Re-rolls ${gone} and ${kept}${why}. The figures are what ${name}'s damage loses without each line.${back}`;
 }
+/** the note under an echo of a resonator whose build is under its Energy Regen need */
+const shortErText = (advice: RerollAdviceResult): string | null => shortErNote(characterName(advice.characterId), advice.erNeed, advice.erHave);
 /** the note under an echo whose Energy Regen line a known need holds up: the need, and what the build has */
 const neededErText = (advice: RerollAdviceResult): string | null =>
   advice.erNeed == null

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { goodTry } from "./transducerRank";
-import { rareTopText, noRowsText, bestHeading, critErBoundText, jointErRows, chanceText, DEFAULT_VIEW, NO_GOOD_TRY, goodTryText, costOfKeep, extraOf, notWorthText, oneIn, readCharacters, rerollExtraKey, runQueue, unfinished, viewFromQuery, viewToQuery, withCost, withKeep, keptErNote, neededErNote, critRerollFacts } from "./transducerView";
+import { rareTopText, noRowsText, bestHeading, critErBoundText, jointErRows, chanceText, DEFAULT_VIEW, NO_GOOD_TRY, goodTryText, costOfKeep, extraOf, notWorthText, oneIn, readCharacters, rerollExtraKey, runQueue, unfinished, viewFromQuery, viewToQuery, withCost, withKeep, keptErNote, neededErNote, shortErNote, critRerollFacts } from "./transducerView";
 
 const five = [1, 2, 3, 4, 5];
 
@@ -17,6 +17,18 @@ describe("transducerView", () => {
     expect(extraOf({ repeat: false, keepEr: true })).toEqual({ canRepeat: false });
     expect(extraOf({ repeat: true, keepEr: false })).toEqual({ rerollUnknownEr: true });
     expect(extraOf({ repeat: false, keepEr: false })).toEqual({ canRepeat: false, rerollUnknownEr: true });
+  });
+
+  it("says when a resonator's build is under its Energy Regen need, how far, and that part of the gain is closing it", () => {
+    // Cartethyia on one account, once her strongest team was marked: 106.8 % against 112.6 %
+    expect(shortErNote("Cartethyia", 112.6, 106.8)).toBe(
+      "Cartethyia's build has 106.8% Energy Regen, 5.8 points under the 112.6% the teams you save or play need of them. Part of the gain here is a re-rolled line landing Energy Regen; an echo that holds Energy Regen already can close the gap without a Transducer.",
+    );
+    // at or above the need, or no need known: nothing to say
+    expect(shortErNote("Aemeath", 111.22, 118.4)).toBeNull();
+    expect(shortErNote("Aemeath", 111.22, 111.3)).toBeNull();
+    expect(shortErNote("Phrolova", null, 110)).toBeNull();
+    expect(shortErNote("Phrolova", 120, null)).toBeNull();
   });
 
   it("says which Energy Regen line a known need holds up, with the need and what the build has", () => {

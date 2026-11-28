@@ -1,7 +1,7 @@
 // Wuthering Tools+ Echo Lab — the Transducers tab's pure helpers: the view in the address (no storage key), the order
 // the run asks for echoes in, which resonators are fully read (the ranking re-sorts only when a resonator's five are
 // in, so rows never jump under a finger), and the words for a row that does not pay. No engine imports.
-import { showHave, showNeed } from "../energy/energyNeed";
+import { shortBy, showHave, showNeed } from "../energy/energyNeed";
 import type { RerollOptions } from "./rerollAdvice";
 import type { TransducerRow, TransducerSort } from "./transducerRank";
 import { MAX_BUDGET } from "./transducerRank";
@@ -195,6 +195,16 @@ export function neededErNote(lines: readonly string[], name: string, need: numbe
   if (!lines.length || need == null) return null;
   const has = have == null ? "" : ` (the build has ${showHave(have).toFixed(1)}%)`;
   return `Keeps ${lines.join(" and ")}: without ${lines.length === 1 ? "it" : "them"} ${name} falls under the ${showNeed(need).toFixed(1)}% Energy Regen the teams you save or play need of them${has}.`;
+}
+
+/** The note under an echo of a resonator whose build is under its Energy Regen need: how far, and that part of the
+ *  gain shown is a re-rolled line landing Energy Regen. Null when the build is at its need or none is known. (Once a
+ *  team is marked as played a resonator can turn out short, and every echo of theirs then tops the ranking: on one
+ *  account Cartethyia's four, at 5.8 points under the 112.6 % her strongest team needs. The row has to say why.) */
+export function shortErNote(name: string, need: number | null, have: number | null): string | null {
+  const short = shortBy(need, have);
+  if (need == null || have == null || !(short > 0)) return null;
+  return `${name}'s build has ${showHave(have).toFixed(1)}% Energy Regen, ${short.toFixed(1)} points under the ${showNeed(need).toFixed(1)}% the teams you save or play need of them. Part of the gain here is a re-rolled line landing Energy Regen; an echo that holds Energy Regen already can close the gap without a Transducer.`;
 }
 
 /** "1 try in N" for the chance of a result; null when it cannot happen. */
