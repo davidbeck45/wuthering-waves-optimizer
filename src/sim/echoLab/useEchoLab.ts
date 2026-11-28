@@ -572,6 +572,10 @@ export function useEchoLab() {
     if (held && !("error" in held) && !askedShort.has(key)) return;
     // a Clear (in any tab) while this runs: what it read is not kept past it
     const stamp = tabCopyStamp();
+    // offline at either end: a lazy chunk (a weapon) the worker could not load reads as no weapon with no error, and a
+    // saved copy would repeat that until the data changes; this page load still shows it
+    const online = (): boolean => typeof navigator === "undefined" || navigator.onLine !== false;
+    const wasOnline = online();
     try {
       // Wuthering Tools+ energy check: an ER line the build needs is locked, and ER counts as a floor
       const { needs, whole } = await lookupErNeeds(fingerprint);
@@ -601,7 +605,7 @@ export function useEchoLab() {
         rereadKeys.delete(key);
         if (whole) askedShort.delete(key);
         else askedShort.add(key);
-        if (tabCopyStamp() === stamp) void savedRerolls.write(savedRerollId(saved), { v: REROLL_SAVED_SCHEMA, key: saved, advice: slimAdvice(result) });
+        if (tabCopyStamp() === stamp && wasOnline && online()) void savedRerolls.write(savedRerollId(saved), { v: REROLL_SAVED_SCHEMA, key: saved, advice: slimAdvice(result) });
       }
     } catch (err) {
       if (!isCancel(err) && resultFingerprint.value === fingerprint) rerolls.set(key, { error: errorText(err) });

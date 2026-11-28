@@ -299,6 +299,19 @@ describe("Re-roll advice kept across visits", { timeout: 60_000 }, () => {
     expect(second.lab.rerollsSavedAt([{ characterId: "Aalto", slot: 0 }, { characterId: "Aalto", slot: 1 }])).toBeNull();
   });
 
+  it("an answer read while the browser is offline is shown and not saved (a lazy chunk it lost reads as no error)", async () => {
+    const offline = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    try {
+      const first = await visit();
+      await first.lab.runReroll("Aalto", 0, signal());
+      expect(first.lab.rerollOf("Aalto", 0)).not.toBeNull();
+      await settled();
+      expect(rerollRecords()).toHaveLength(0);
+    } finally {
+      offline.mockRestore();
+    }
+  });
+
   it("an answer that failed is not saved, and is asked again", async () => {
     h.run.mockImplementationOnce(async (job: Job) => {
       h.jobs.push(job);
