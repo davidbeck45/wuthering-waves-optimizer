@@ -33,7 +33,7 @@ const damage = (lines: ReadonlyArray<{ key: string; value: number }>): number =>
 
 const LIVE: SubstatKey[] = ["CritRate", "CritDMG", "ATK", "ATK_FLAT", "ResonanceSkillDMGBonus", "BasicAttackDMGBonus", "HeavyAttackDMGBonus"];
 
-async function readerFor(lines: HeldLine[], options: { anchored?: boolean; canRepeat?: boolean; exactLimit?: number; samples?: number } = {}): Promise<LockSetReader> {
+async function readerFor(lines: HeldLine[], options: { anchored?: boolean; canRepeat?: boolean; exactLimit?: number; samples?: number; base?: number; baseIsEcho?: boolean } = {}): Promise<LockSetReader> {
   const ctx = damage([]);
   const table = await lineTable(ctx, async (key, value) => damage([{ key, value }]));
   const model = await lineModel(ctx, table, async (ls) => damage(ls), 5);
@@ -43,7 +43,8 @@ async function readerFor(lines: HeldLine[], options: { anchored?: boolean; canRe
   return lockSetReader({
     model,
     lines,
-    base: damage(lines),
+    base: options.base ?? damage(lines),
+    baseIsEcho: options.baseIsEcho,
     anchors: options.anchored === false ? undefined : anchors,
     canRepeat: options.canRepeat,
     exactLimit: options.exactLimit,
@@ -260,6 +261,23 @@ describe("The lock-set reader, on a known formula", () => {
     const reader = await readerFor(lines, { anchored: false });
     // keep the ATK % line, re-roll the rest into nothing: the model's figure for it is the formula's (damage is linear in ATK %)
     expect(reader.changeOf(0b00001, [])).toBeCloseTo(damage([lines[0]]) / damage(lines) - 1, 9);
+  });
+
+  it("measures an echo against another one: the echo as it is then has its own change, and no outcome is 'the same'", async () => {
+    // a spare echo against the echo a resonator wears: the build's score with the worn echo is 5 % above the spare's
+    const worn = damage(ECHO) * 1.05;
+    const reader = await readerFor(ECHO, { base: worn, baseIsEcho: false });
+    const mask = maskOf(ECHO, ["CritRate", "CritDMG"]);
+    // the spare's own lines back: the spare as it is, 1 / 1.05 of the worn echo's score, not "no change"
+    const own = ECHO.filter((l) => !["CritRate", "CritDMG"].includes(l.key)).map((l) => ({ key: l.key, value: l.value }));
+    expect(reader.changeOf(mask, own)).toBeCloseTo(1 / 1.05 - 1, 9);
+    // every outcome counts against the worn echo: fewer beat it than beat the spare itself
+    const againstWorn = reader.stats(mask);
+    const againstItself = (await readerFor(ECHO)).stats(mask);
+    expect(againstWorn.pImprove).toBeLessThan(againstItself.pImprove);
+    expect(againstWorn.pImprove).toBeGreaterThan(0);
+    // with the default the same outcome is exactly no change
+    expect((await readerFor(ECHO)).changeOf(mask, own)).toBe(0);
   });
 
   it("can keep a re-rolled line from coming back as the stat it was", async () => {

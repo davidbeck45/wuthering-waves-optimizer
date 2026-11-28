@@ -5,7 +5,7 @@
 // (persist/savedResults.ts, IndexedDB) under the same fingerprint + the app build, so a new tab or another day paints
 // the last pass, benchmarks and Tuner plan at once instead of running them again. All numbers come from the worker
 // (echoLabClient.ts); this file only moves them. Vue, not engine: keep the engine pure.
-import { computed, reactive, ref, shallowReactive, shallowRef } from "vue";
+import { computed, effectScope, reactive, ref, shallowReactive, shallowRef, watch } from "vue";
 import { useCharacterStore } from "../../stores/character";
 import { useInventoryStore } from "../../stores/inventory";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
@@ -109,6 +109,7 @@ const askedShort = new Set<string>();
 function lookupErNeeds(fingerprint: string): Promise<NeedsLookup> {
   if (needsMemo?.fingerprint === fingerprint) return needsMemo.lookup;
   const energy = useEnergyNeeds();
+  watchNeedsEpoch(energy);
   const memo: NonNullable<typeof needsMemo> = {
     fingerprint,
     lookup: erNeedsOf(energy)
@@ -329,6 +330,25 @@ onSavedResultsCleared(() => {
     /* nothing to do */
   }
 });
+
+/** The ER needs changed while the account stayed the same (a team marked as played on the Energy check, batch 8): the
+ *  re-roll advice read on the old needs is forgotten, and the next job looks the needs up again. Lane `er-teams` adds
+ *  what else rests on the needs (the benchmarks, the Set lab); lane `saved-read` keeps its saved copies keyed by the
+ *  job's own options, so a copy read on another need is never handed back. */
+function needsChanged(): void {
+  needsMemo = null;
+  rerolls.clear();
+  askedShort.clear();
+}
+let needsWatch = false;
+/** Started with the first needs lookup, never before: a page that only reads the saved verdicts (/inventory) must not
+ *  start the energy check. */
+function watchNeedsEpoch(energy: ReturnType<typeof useEnergyNeeds>): void {
+  if (needsWatch) return;
+  needsWatch = true;
+  // detached: the watch belongs to the app, not to whichever component asked first
+  effectScope(true).run(() => watch(() => energy.needsEpoch?.value, needsChanged));
+}
 
 export function useEchoLab() {
   const characterStore = useCharacterStore() as unknown as { characters: Record<string, any> };

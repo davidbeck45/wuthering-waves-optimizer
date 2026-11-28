@@ -8,6 +8,8 @@ import { echoPotential, type EchoPotentialResult, type PotentialOptions, type Po
 import { engineView, type EngineViewOptions, type EngineViewResult } from "./engineView";
 import { farmNext, farmTeam, type FarmNextResult, type FarmOptions, type FarmTeamResult } from "./farmNext";
 import { rerollAdvice, type RerollAdviceResult, type RerollOptions } from "./rerollAdvice";
+import { rerollOutcome, type RerollOutcomeResult } from "./rerollOutcome";
+import { spareReroll, type SpareRerollResult, type SpareTarget } from "./spareTransducers";
 import { rollQuality, type RollQualityOptions, type RollQualityResult, type RollQualityTarget } from "./rollQuality";
 import { rollRatings, type RollRatingItem, type RollRatingOptions, type RollRatingsResult } from "./rollRatings";
 import { setLab, setLabTeam, type SetLabOptions, type SetLabResult, type SetLabTeamResult } from "./setLab";
@@ -41,6 +43,8 @@ export type EchoLabJob =
   | { kind: "benchmark"; characterIds?: string[]; options?: BenchmarkOptions }
   | { kind: "potential"; echoId: string; target: PotentialTarget; options?: PotentialOptions }
   | { kind: "reroll"; characterId: string; slot: number; options?: RerollOptions }
+  | { kind: "spareReroll"; echoId: string; target: SpareTarget; options?: RerollOptions }
+  | { kind: "rerollOutcome"; characterId: string; slot: number; lines: Array<{ key: string; value: number }> }
   | { kind: "engineView"; characterId: string; options?: EngineViewOptions }
   | { kind: "tunerPlan"; options?: TunerPlanOptions }
   | { kind: "rollQuality"; echoId: string; target?: RollQualityTarget | null; options?: RollQualityOptions }
@@ -56,6 +60,8 @@ export interface EchoLabResultMap {
   benchmark: BenchmarkBatchResult;
   potential: EchoPotentialResult;
   reroll: RerollAdviceResult;
+  spareReroll: SpareRerollResult;
+  rerollOutcome: RerollOutcomeResult;
   engineView: EngineViewResult;
   tunerPlan: TunerCandidatesResult;
   rollQuality: RollQualityResult;
@@ -119,6 +125,10 @@ export async function runJob(session: LabSession, job: EchoLabJob, control: RunC
       return echoPotential(session, job.echoId, job.target, job.options, control);
     case "reroll":
       return rerollAdvice(session, job.characterId, job.slot, job.options, control);
+    case "spareReroll":
+      return spareReroll(session, job.echoId, job.target, job.options, control);
+    case "rerollOutcome":
+      return rerollOutcome(session, job.characterId, job.slot, job.lines, control);
     case "engineView":
       return engineView(session, job.characterId, job.options, control);
     case "tunerPlan":

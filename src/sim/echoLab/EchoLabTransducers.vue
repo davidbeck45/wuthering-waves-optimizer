@@ -72,6 +72,7 @@
         </dl>
         <p v-if="best.erUnknown" class="el-er-short mt-2 text-xs" data-test-tdx-er-caution>Caution: this re-rolls Energy Regen, and the app knows no Energy Regen need for {{ characterName(best.advice.characterId) }} (they are in no saved team). Keep it if their rotation needs it.</p>
         <p v-else-if="keptErText(best.advice)" class="mt-2 text-xs opacity-70" data-test-tdx-er-kept>{{ keptErText(best.advice) }}</p>
+        <EchoLabRerollLogButton :advice="best.advice" :plan="best.plan" />
         <p class="mt-2 text-xs opacity-70">Gains keep the better of the old and the new lines: you may discard a try, the Transducers are spent either way.</p>
       </article>
       <p v-else-if="!running && rows.length" class="rounded-box border border-base-300 bg-base-100 p-4 text-sm" data-test-tdx-best-none>No echo under these filters is expected to gain even 0.05 % from a Transducer: keep them as they are.</p>
@@ -153,6 +154,9 @@
           <li v-for="f in failed" :key="f.key">{{ characterName(f.characterId) }}'s {{ echoName(slotOf(f.characterId, f.slot)?.echo) }} could not be read: {{ f.error }}. The rest of the ranking stands.</li>
         </ul>
       </div>
+
+      <!-- batch 8, lane `er-teams`: resonators with no Energy Regen need the app knows -->
+      <EchoLabTransducersNeeds :advices="advices" />
 
       <!-- I have N Transducers -->
       <section class="rounded-box border border-base-300 bg-base-100 p-3 text-sm" data-test-tdx-budget>
@@ -244,6 +248,7 @@
               <p v-if="row.erUnknown" class="el-er-short mt-1 text-xs" data-test-tdx-row-er>Re-rolls Energy Regen: the app knows no Energy Regen need for {{ characterName(row.advice.characterId) }} (in no saved team).</p>
               <p v-else-if="keptErText(row.advice)" class="mt-1 text-xs opacity-70" data-test-tdx-row-er-kept>{{ keptErText(row.advice) }}</p>
               <p v-if="row.pays && critRerollText(row)" class="mt-1 text-xs opacity-70" data-test-tdx-row-crit>{{ critRerollText(row) }}</p>
+              <EchoLabRerollLogButton :advice="row.advice" :plan="row.plan" />
             </div>
             <div v-if="openKey === row.key" class="border-t border-base-200 px-3 pb-3 pt-2 text-xs" data-test-tdx-row-detail>
               <p class="mb-1 opacity-80">The best lines to keep at each count. Gains are of {{ characterName(row.advice.characterId) }}'s rotation damage.</p>
@@ -277,6 +282,9 @@
         <button v-if="rows.length > shownRows.length" type="button" class="btn btn-ghost btn-sm mt-2 w-full" data-test-tdx-more @click="limit = rows.length">Show all {{ rows.length }} echoes</button>
       </section>
 
+      <!-- batch 8, lane `spare`: spare echoes worth a Transducer -->
+      <EchoLabTransducersSpare :result="props.result" :view="view" :advices="advices" />
+
       <!-- the crit question -->
       <section class="rounded-box border border-base-300 bg-base-100 p-3 text-sm" data-test-tdx-crit>
         <h3 class="font-semibold">Is keeping Crit Rate and Crit DMG always right?</h3>
@@ -297,6 +305,9 @@
         </template>
         <p v-if="critErBoundText(crit.erBound)" class="mt-2 text-xs opacity-80" data-test-tdx-crit-erbound>{{ critErBoundText(crit.erBound) }}</p>
       </section>
+
+      <!-- batch 8, lane `reroll-log`: the re-rolls you logged -->
+      <EchoLabRerollLog :advices="advices" :view="view" />
     </template>
   </section>
 </template>
@@ -312,6 +323,11 @@ import { REROLL_ASSUMPTIONS, type RerollAdviceResult } from "./rerollAdvice";
 import { MAX_BUDGET, TRANSDUCER_SORTS, critKeepCheck, goodTry, keptUnknownEr, rerollsUnknownEr, gainAfter, spendPlan, transducerRows, type TransducerFilter, type TransducerRow, type TransducerSort } from "./transducerRank";
 import { bestHeading, chanceText, noRowsText, rareTopText, critErBoundText, extraOf, jointErRows, goodTryText, rerollExtraKey, notWorthText, oneIn, readCharacters, runQueue, unfinished, withCost, withKeep, type TransducerView, keptErNote, critRerollFacts } from "./transducerView";
 import EchoLabPopover from "./EchoLabPopover.vue";
+import EchoLabRerollLog from "./EchoLabRerollLog.vue";
+import EchoLabRerollLogButton from "./EchoLabRerollLogButton.vue";
+import EchoLabTransducersNeeds from "./EchoLabTransducersNeeds.vue";
+import EchoLabTransducersSpare from "./EchoLabTransducersSpare.vue";
+import { useEnergyNeeds } from "../energy/useEnergyNeeds";
 import { characterName, echoImage, echoName, fmtInt, lineText, pct, portrait, signedPct, slotLabel } from "./echoLabView";
 import { useEchoLab } from "./useEchoLab";
 import { gearRoleOf } from "../gearMap/gearMap";
@@ -471,7 +487,9 @@ async function runAll(): Promise<void> {
     runMs.value = performance.now() - started;
   }
 }
-watch([queue, () => rerollExtraKey(extra.value)], () => void runAll(), { immediate: true });
+// batch 8: the needs can change while the account stays the same (a team marked as played): read again then
+const energyNeeds = useEnergyNeeds();
+watch([queue, () => rerollExtraKey(extra.value), () => energyNeeds.needsEpoch?.value], () => void runAll(), { immediate: true });
 onBeforeUnmount(() => controller?.abort());
 </script>
 

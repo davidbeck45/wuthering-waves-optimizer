@@ -61,6 +61,8 @@ const advice: RerollAdviceResult = {
 } as unknown as RerollAdviceResult;
 
 vi.mock("vue-router", () => ({ useRouter: () => ({ replace: () => undefined }), useRoute: () => ({ query: {} }) }));
+// the tab reads again when the Energy Regen needs change (batch 8): no energy check in a mount test
+vi.mock("../energy/useEnergyNeeds", () => ({ useEnergyNeeds: () => ({ needsEpoch: { value: "" } }) }));
 
 describe("Transducers tab: an echo whose advice fails", () => {
   it("names the echo and why, and ranks the resonator's other echo", async () => {

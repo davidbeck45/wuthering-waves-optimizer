@@ -52,6 +52,10 @@ export interface LockSetInput {
   anchors?: ArrayLike<number>;
   /** a re-rolled line may come back as the type it replaced (the game's rule as far as it is published; default true) */
   canRepeat?: boolean;
+  /** `base` is the score with this very echo as it is (default true): the outcome that gives the echo back as it was is
+   *  then exactly no change. False when the echo is measured against another one (a spare against the echo a resonator
+   *  wears): no outcome is "the same" there, and the echo as it is has its own change */
+  baseIsEcho?: boolean;
   exactLimit?: number;
   samples?: number;
   seed?: number | string;
@@ -214,8 +218,8 @@ function prepare(input: LockSetInput, rows: readonly Row[], held: ReadonlyArray<
     typeW.push(w);
     if (w > 0) outcomes += e[j];
   }
-  // the outcome that gives the echo back as it is
-  let same: Array<[number, number]> | null = [];
+  // the outcome that gives the echo back as it is (none when the baseline is another echo)
+  let same: Array<[number, number]> | null = input.baseIsEcho === false ? null : [];
   for (let i = 0; i < lines.length && same; i++) {
     if (mask & (1 << i)) continue;
     const h = held[i];

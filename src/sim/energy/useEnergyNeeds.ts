@@ -96,6 +96,9 @@ export interface EnergyNeeds {
   recheck(): Promise<void>;
   scanAll(options?: { force?: boolean }): Promise<void>;
   cancelScan(): void;
+  /** changes whenever the needs can change while the account stays the same (batch 8, lane `er-teams`: a team marked
+   *  as played). Pages that keep answers worked out on the needs forget them when it changes (useEchoLab.ts) */
+  needsEpoch: ComputedRef<string>;
 }
 /* eslint-enable no-unused-vars */
 
@@ -422,5 +425,6 @@ function createEnergyNeeds(scope: EffectScope): EnergyNeeds {
     recheck,
     scanAll,
     cancelScan,
+    needsEpoch: computed(() => ""),
   };
 }
