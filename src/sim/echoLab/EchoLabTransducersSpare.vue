@@ -33,6 +33,20 @@
         <RouterLink v-if="pool.skipped.upgrade" :to="verdictsTo" class="link link-primary inline-block py-2 text-xs" data-test-tdx-spare-upgrades>
           The {{ pool.skipped.upgrade }} to equip as they are: the Verdicts tab ›
         </RouterLink>
+        <div v-if="equipFirst.length" class="mt-2 rounded-box border border-base-300 bg-base-200/50 p-2.5" data-test-tdx-spare-equip>
+          <p class="font-semibold">Equip {{ equipFirst.length === 1 ? "this one as it is" : `these ${equipFirst.length} as they are` }}: no Transducer needed</p>
+          <p class="mt-0.5 text-xs opacity-80">
+            Counting the Energy Regen their teams need, {{ equipFirst.length === 1 ? "this spare already beats" : "these spares already beat" }} the echo worn in that slot. The Verdicts tab reads plain damage, so it does not mark
+            {{ equipFirst.length === 1 ? "it" : "them" }}.
+          </p>
+          <ul class="mt-1.5 space-y-1 text-xs">
+            <li v-for="u in equipFirst" :key="u.spare.echoId" class="[overflow-wrap:anywhere]" :data-test-tdx-spare-equip-row="u.spare.echoId">
+              <span class="font-medium">{{ echoName(u.spare.advice.echo) }}</span> for {{ characterName(u.spare.advice.characterId) }}, in place of
+              {{ u.spare.replacedEcho ? echoName(u.spare.replacedEcho) : "an empty slot" }} ({{ slotLabel(u.spare.advice.slot) }}):
+              <span class="el-up">{{ signedPct(u.spare.asIs, 2) }}</span> of {{ characterName(u.spare.advice.characterId) }}'s rotation damage, about {{ fmtInt(u.damage) }} damage a rotation.
+            </li>
+          </ul>
+        </div>
         <p v-if="compare" class="mt-2" data-test-tdx-spare-compare>{{ compare }}</p>
 
         <ol v-if="paying.length" class="mt-2 space-y-2">
@@ -92,7 +106,7 @@ import type { RerollAdviceResult } from "./rerollAdvice";
 import { extraOf, chanceText, keptErNote, rerollExtraKey, type TransducerView } from "./transducerView";
 import { keptUnknownEr, transducerRows, type TransducerFilter, type TransducerRow } from "./transducerRank";
 import { characterName, echoImage, echoName, fmtInt, lineText, portrait, signedPct, slotLabel } from "./echoLabView";
-import { asIsText, erLossText, spareErLossRows, sameSlotAbove, sameSlotHidden, skippedText, spareCandidates, spareCompareText, spareRows, spareBestOf, type SpareBest } from "./spareView";
+import { asIsText, erLossText, spareErLossRows, sameSlotAbove, sameSlotHidden, skippedText, spareCandidates, spareCompareText, spareRows, spareBestOf, type SpareBest, spareEquipFirst } from "./spareView";
 import { useSpareRun, type SpareItem } from "./spareRun";
 import type { SpareRerollResult } from "./spareTransducers";
 import { gearRoleOf } from "../gearMap/gearMap";
@@ -138,6 +152,8 @@ const filter = computed<TransducerFilter>(() => {
 });
 const rows = computed(() => spareRows(results.value, filter.value, props.view.sort));
 const paying = computed(() => rows.value.filter((r) => r.pays));
+// spares that already beat the echo worn as they are, on the advice's scale (the Energy Regen need counted): equipped, not re-rolled
+const equipFirst = computed(() => spareEquipFirst(results.value, filter.value));
 const erLoss = computed(() => erLossText(spareErLossRows(results.value, filter.value, props.view.sort), characterName));
 const offCount = computed(() => rows.value.length - paying.value.length);
 const equippedRows = computed<TransducerRow[]>(() => transducerRows(props.advices, filter.value, props.view.sort));

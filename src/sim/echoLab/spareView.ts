@@ -66,20 +66,53 @@ export interface SpareRow extends TransducerRow {
  *  tab's "Keep Energy Regen where the app knows no need", on by default): not advised, counted apart. */
 export const costsUnknownEr = (r: Pick<SpareRerollResult, "erLoss">): boolean => r.erLoss != null && r.erLoss > 0;
 
+/** A gain as it is from which a spare is "better than the echo worn": the 0.05 % a plan must reach to pay. */
+export const BETTER_AS_IS = 0.0005;
+
+/**
+ * True for a spare that already beats the echo worn there as it is, on the scale the advice reads. The candidates are
+ * picked on the pass's swap gain, which is plain damage; the advice counts the resonator's Energy Regen need when one
+ * is known. So a spare whose Energy Regen line closes a deficit can be below the worn echo for the pass and above it
+ * here (on one account, once Cartethyia's team was marked: a Nightmare: Kelpie at +3.10 %). Such a spare is equipped,
+ * not re-rolled: read against the worn echo every try "beats" it (the row said 100 %) and the plan's expected gain
+ * (+2.58 %) was below what equipping it as it is gives. It is no row; the section lists it apart (`spareEquipFirst`).
+ */
+export const betterAsIs = (r: Pick<SpareRerollResult, "asIs">): boolean => r.asIs >= BETTER_AS_IS;
+
 /** Spare rows under the tab's filter and sort, ranked as the equipped rows are; a row's key is the spare's own. A spare
- *  that `costsUnknownEr` is no row (`spareErLossRows` reads those). */
+ *  that `costsUnknownEr` is no row (`spareErLossRows` reads those), nor is one that is `betterAsIs` (`spareEquipFirst`). */
 export function spareRows(results: readonly SpareRerollResult[], filter: TransducerFilter = {}, sort: TransducerSort = "damage"): SpareRow[] {
   return rowsOf(
-    results.filter((r) => !costsUnknownEr(r)),
+    results.filter((r) => !costsUnknownEr(r) && !betterAsIs(r)),
     filter,
     sort,
   );
 }
 
+export interface SpareEquipFirst {
+  spare: SpareRerollResult;
+  /** what equipping it as it is adds, in damage a rotation */
+  damage: number;
+}
+
+/** The spares to equip as they are (`betterAsIs`), under the tab's resonator filter, the most damage first. The
+ *  Transducers-a-try and lines-kept filters do not apply: nothing is re-rolled. */
+export function spareEquipFirst(results: readonly SpareRerollResult[], filter: Pick<TransducerFilter, "characterId" | "characterIds"> = {}): SpareEquipFirst[] {
+  const wanted = (id: string): boolean => (!filter.characterId || id === filter.characterId) && (!filter.characterIds || filter.characterIds.has(id));
+  return results
+    .filter((r) => betterAsIs(r) && wanted(r.advice.characterId))
+    .map((spare) => ({ spare, damage: spare.asIs * spare.advice.base }))
+    .sort((a, b) => b.damage - a.damage || a.spare.echoId.localeCompare(b.spare.echoId));
+}
+
 /** The spares left out because every plan would cost their resonator Energy Regen the app knows no need for, under the
  *  tab's filter. */
 export function spareErLossRows(results: readonly SpareRerollResult[], filter: TransducerFilter = {}, sort: TransducerSort = "damage"): SpareRow[] {
-  return rowsOf(results.filter(costsUnknownEr), filter, sort);
+  return rowsOf(
+    results.filter((r) => costsUnknownEr(r) && !betterAsIs(r)),
+    filter,
+    sort,
+  );
 }
 
 /** "2 would cost their resonator Energy Regen the app knows no need for (Phrolova 10.8 points, …): turn off …" */

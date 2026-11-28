@@ -5,7 +5,7 @@ import type { EchoVerdict } from "./bestOwner";
 import type { LockPlan, RerollAdviceResult } from "./rerollAdvice";
 import type { SpareRerollResult } from "./spareTransducers";
 import { transducerRows } from "./transducerRank";
-import { asIsText, sameSlotAbove, sameSlotHidden, skippedText, spareCandidates, spareCompareText, spareRows } from "./spareView";
+import { asIsText, betterAsIs, sameSlotAbove, sameSlotHidden, skippedText, spareCandidates, spareCompareText, spareEquipFirst, spareRows } from "./spareView";
 
 const verdict = (echoId: string, patch: Partial<EchoVerdict> = {}): EchoVerdict =>
   ({
@@ -107,6 +107,30 @@ describe("Spare rows", () => {
     expect(rows[0].spare.echoId).toBe("s2");
     // the tab's filter applies
     expect(spareRows([spare("s1", "Zani", 3, 0.001), spare("s3", "Augusta", 1, 0.002)], { characterId: "Augusta" }).map((r) => r.key)).toEqual(["spare|s3"]);
+  });
+
+  it("a spare that already beats the echo worn as it is, on the advice's scale, is equipped and not re-rolled: no row, listed apart", () => {
+    // found on one account once a team was marked: the spare's Energy Regen line closes the resonator's deficit, so it
+    // reads +3.10 % as it is (the pass that picked it reads plain damage, where it is below the worn echo). Against the
+    // worn echo every try "beats" it (100 %) and the plan's expected +2.58 % is less than equipping it as it is gives
+    const kelpie: SpareRerollResult = { ...spare("kelpie", "Cartethyia", 2, 0.0258), asIs: 0.031 };
+    const drake: SpareRerollResult = { ...spare("drake", "Cartethyia", 3, 0.0186), asIs: 0.028 };
+    const flesh: SpareRerollResult = { ...spare("flesh", "Cartethyia", 1, 0.017), asIs: -0.0017 };
+    const other: SpareRerollResult = { ...spare("other", "Zani", 1, 0.004), asIs: 0.0004 };
+    const all = [kelpie, drake, flesh, other];
+    expect(betterAsIs(kelpie)).toBe(true);
+    expect(betterAsIs(flesh)).toBe(false);
+    // under the 0.05 % a plan must reach to pay: an ordinary row
+    expect(betterAsIs(other)).toBe(false);
+    expect(spareRows(all).map((r) => r.spare.echoId)).toEqual(["flesh", "other"]);
+    // equip first, the most damage first, each with what it adds as it is
+    const first = spareEquipFirst(all);
+    expect(first.map((u) => u.spare.echoId)).toEqual(["kelpie", "drake"]);
+    expect(first[0].damage).toBeCloseTo(0.031 * kelpie.advice.base, 6);
+    // the tab's resonator filter applies; Transducers a try and lines kept do not (nothing is re-rolled)
+    expect(spareEquipFirst(all, { characterId: "Zani" })).toEqual([]);
+    expect(spareEquipFirst(all, { characterIds: new Set(["Cartethyia"]) })).toHaveLength(2);
+    expect(spareEquipFirst(all, { characterId: "Cartethyia", cost: 3, keep: 4 } as never)).toHaveLength(2);
   });
 
   it("names the row above that aims at the same slot: only one of the two can be worn there", () => {

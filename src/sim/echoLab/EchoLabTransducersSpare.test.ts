@@ -193,6 +193,20 @@ describe("Transducers tab: spare echoes", () => {
     view.unmount();
   });
 
+  it("lists a spare that already beats the echo worn as it is under 'Equip as it is', not as a Transducer row", async () => {
+    h.answer = (job: any) => ({ ...spareOf(job.echoId, job.target.characterId, job.target.slot, GAINS[job.echoId]), ...(job.echoId === "s1" ? { asIs: 0.031 } : {}) });
+    const view = mountIt();
+    await view.find("[data-test-tdx-spare-read]").trigger("click");
+    await flushPromises();
+    const equip = view.find("[data-test-tdx-spare-equip]");
+    expect(equip.text()).toContain("Equip this one as it is: no Transducer needed");
+    expect(equip.find('[data-test-tdx-spare-equip-row="s1"]').text()).toMatch(/for Phrolova, in place of .*\+3\.10%.*about 31,000 damage a rotation/s);
+    // it is no row, and the best spare the section reports is the next one
+    expect(view.findAll("[data-test-tdx-spare-row]").map((r) => r.attributes("data-test-tdx-spare-row"))).not.toContain("s1");
+    expect(view.emitted("best")?.at(-1)?.[0]).toMatchObject({ key: "spare|s3" });
+    view.unmount();
+  });
+
   it("tells the tab its best paying spare, and whether every spare was read, so the best use above can point here", async () => {
     const view = mountIt();
     await flushPromises();

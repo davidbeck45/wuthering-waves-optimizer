@@ -17,7 +17,7 @@ import { showNeed } from "../energy/energyNeed";
 import { rerollOptionsFor } from "./rerollPick";
 import { DEFAULT_LOCK_COSTS, LOCK_COST_NOTE, rerollAdvice, type LockPlan, type LockSetPlan, type RerollAdviceResult, type RerollOptions } from "./rerollAdvice";
 import { spareReroll, type SpareRerollResult } from "./spareTransducers";
-import { erLossText, sameSlotAbove, skippedText, spareCandidates, spareCompareText, spareErLossRows, spareRows } from "./spareView";
+import { erLossText, sameSlotAbove, skippedText, spareCandidates, spareCompareText, spareEquipFirst, spareErLossRows, spareRows } from "./spareView";
 import { chanceOfAny, critKeepCheck, gainAfter, goodTry, spendPlan, transducerRows, type CritKeepCheck, type SpendPlan, type TransducerFilter, type TransducerRow, type TransducerSort } from "./transducerRank";
 
 export interface TransducerCliOptions {
@@ -123,6 +123,9 @@ export interface TransducerReport {
      *  default; `rerollUnknownEr` reads them as rows): how many, and the sentence the page prints */
     costEr: number;
     costErNote: string | null;
+    /** spares that already beat the echo worn as they are once the resonator's Energy Regen need is counted: equipped,
+     *  not re-rolled (the pass that picks the candidates reads plain damage) */
+    equipFirst: Array<{ echo: string | null; echoId: string; resonator: string; slot: number; replaces: string | null; asIsPct: number; damage: number }>;
     failed: Array<{ echo: string | null; why: string }>;
     rows: Array<{
       rank: number;
@@ -320,7 +323,7 @@ export async function transducerReport(exp: ExportFile, options: TransducerCliOp
         failed.push({ echo: echoName(c.echo), why: err instanceof Error ? err.message : String(err) });
       }
     }
-    spare = { candidates: mine.length, read: spareResults.length, notRead: skippedText(pool.skipped), ms: Math.round(performance.now() - spareStarted), compare: null, costEr: 0, costErNote: null, failed, rows: [] };
+    spare = { candidates: mine.length, read: spareResults.length, notRead: skippedText(pool.skipped), ms: Math.round(performance.now() - spareStarted), compare: null, costEr: 0, costErNote: null, equipFirst: [], failed, rows: [] };
   }
 
   const dealers = new Set([...advices.map((a) => a.characterId), ...spareResults.map((r) => r.target.characterId)].filter((id) => roleOf(id) === "dealer"));
@@ -333,6 +336,15 @@ export async function transducerReport(exp: ExportFile, options: TransducerCliOp
     const costing = spareErLossRows(spareResults, filter, sort);
     spare.costEr = costing.length;
     spare.costErNote = erLossText(costing, characterName);
+    spare.equipFirst = spareEquipFirst(spareResults, filter).map((u) => ({
+      echo: echoName(u.spare.advice.echo),
+      echoId: u.spare.echoId,
+      resonator: characterName(u.spare.advice.characterId),
+      slot: u.spare.advice.slot + 1,
+      replaces: u.spare.replacedEcho ? echoName(u.spare.replacedEcho) : null,
+      asIsPct: pct2(u.spare.asIs),
+      damage: Math.round(u.damage),
+    }));
     spare.rows = ranked.map((row) => ({
       rank: row.rank,
       pays: row.pays,
@@ -545,6 +557,10 @@ export function printTransducers(r: TransducerReport, top = 25): void {
       if (payingSpares.length > shownSpares.length) console.log(`  … ${payingSpares.length - shownSpares.length} more (--top ${payingSpares.length})`);
     }
     console.log(`  ${payingSpares.length} of ${sp.rows.length} spares under this filter have a plan that pays.`);
+    if (sp.equipFirst.length) {
+      console.log(`  Equip as ${sp.equipFirst.length === 1 ? "it is" : "they are"}, no Transducer needed (already better than the echo worn once the Energy Regen need is counted):`);
+      for (const u of sp.equipFirst) console.log(`    ${u.echo ?? "?"} for ${u.resonator} in place of ${u.replaces ?? "an empty slot"} (slot ${u.slot}): ${signed(u.asIsPct)} (${int(u.damage)} damage a rotation)`);
+    }
     if (sp.costErNote) console.log(`  ${sp.costErNote}`);
     if (sp.compare) console.log(`  ${sp.compare}`);
     for (const f of sp.failed) console.log(`  Could not be read: ${f.echo ?? "an echo"} (${f.why})`);
