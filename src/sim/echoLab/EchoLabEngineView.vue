@@ -254,6 +254,17 @@ watch(
   () => schedule(900),
   { deep: true },
 );
+// the Energy Regen needs moved while the account did not (a team marked as played, here or in another tab): run again
+watch(
+  () => {
+    try {
+      return useEnergyNeeds().needsEpoch?.value ?? "";
+    } catch {
+      return "";
+    }
+  },
+  () => schedule(0),
+);
 
 // Upstream renders two Echo Insights panels and hides one with CSS per breakpoint, and mounts the calculator's
 // screens hidden (v-show): only the displayed panel runs, from the moment it shows. An IntersectionObserver answers
