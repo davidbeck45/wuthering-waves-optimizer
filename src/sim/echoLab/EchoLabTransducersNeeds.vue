@@ -23,6 +23,9 @@
                 <template v-if="needOf(r.pick, r.id) == null">That team's loop asks no Energy Regen of {{ characterName(r.id) }}.</template>
                 <template v-else>There {{ characterName(r.id) }} needs <b class="tabular-nums">{{ needText(needOf(r.pick, r.id)) }}</b> Energy Regen; the build has <b class="tabular-nums">{{ haveText(haveOf(r.pick, r.id)) }}</b>.</template>
               </p>
+              <p v-if="isPlayed(r.pick.characterIds) && needOf(r.pick, r.id) == null" class="mt-1 text-xs" data-test-tdx-needs-nogate>
+                Marked as played. Its loop asks no Energy Regen of {{ characterName(r.id) }}, so the app still knows no need and keeps their Energy Regen lines; the switch "Keep Energy Regen where the app knows no need" above lets a plan re-roll them.
+              </p>
               <div class="mt-2 flex flex-wrap items-center gap-2">
                 <button
                   type="button"
@@ -32,7 +35,7 @@
                   data-test-tdx-needs-play
                   @click="play(r.pick.characterIds)"
                 >
-                  {{ isPlayed(r.pick.characterIds) ? "✓ Marked: reading again" : "I play this team" }}
+                  {{ isPlayed(r.pick.characterIds) ? "✓ I play this team" : "I play this team" }}
                 </button>
                 <label v-if="r.teams.length > 1" class="flex min-w-0 max-w-full items-center gap-1 text-xs">
                   <span class="shrink-0">Another team:</span>

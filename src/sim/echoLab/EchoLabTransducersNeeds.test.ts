@@ -94,4 +94,13 @@ describe("Which team do you play them in?", () => {
     await view.find("[data-test-tdx-needs-scan-cancel]").trigger("click");
     expect(h.energy.cancelScan).toHaveBeenCalled();
   });
+
+  it("says so when the team marked asks no Energy Regen of them: the need stays unknown", async () => {
+    checked.value = [team(["Galbrena", "Qiuyuan", "Phrolova"], 300_000, { Galbrena: null })];
+    const view = mountWith([advice("Galbrena", 0, true)]);
+    expect(view.find("[data-test-tdx-needs-nogate]").exists()).toBe(false);
+    await view.find("[data-test-tdx-needs-play]").trigger("click");
+    expect(view.find("[data-test-tdx-needs-need]").text()).toContain("asks no Energy Regen of Galbrena");
+    expect(view.find("[data-test-tdx-needs-nogate]").text()).toContain("the app still knows no need");
+  });
 });
