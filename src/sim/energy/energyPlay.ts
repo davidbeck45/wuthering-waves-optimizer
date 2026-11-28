@@ -15,7 +15,25 @@ export interface PlayTeam {
   characterIds: string[];
   /** when it was marked (ms since epoch) */
   at: number;
+  /** the members the mark counts for (batch 8 follow-up). Absent: every member, a whole-team mark (what every list
+   *  stored before it means). A mark made on the Transducers tab is about one resonator ("which team do you play them
+   *  in?"): it counts for them alone, so it never moves a teammate's Energy Regen need. Never empty, never every member */
+  only?: string[];
 }
+
+/** The members a played team counts for. */
+export const countsFor = (t: Pick<PlayTeam, "characterIds" | "only">): string[] => (t.only ? t.only.filter((id) => t.characterIds.includes(id)) : [...t.characterIds]);
+
+/** `only` held to the team's members, without repeats, in team order: null when nothing is left; undefined when it names
+ *  every member (a whole-team mark). */
+function onlyOf(characterIds: readonly string[], only: Iterable<string>): string[] | null | undefined {
+  const want = new Set(only);
+  const kept = characterIds.filter((id) => want.has(id));
+  if (!kept.length) return null;
+  return kept.length === characterIds.length ? undefined : kept;
+}
+
+const entry = (characterIds: string[], at: number, only: string[] | undefined): PlayTeam => (only ? { characterIds, at, only } : { characterIds, at });
 
 type StorageLike = Pick<Storage, "getItem" | "setItem">;
 
@@ -47,9 +65,18 @@ export function parsePlayTeams(raw: string | null | undefined): PlayTeam[] {
     if (clean.length < 2 || clean.length > 3 || new Set(clean).size !== clean.length) continue;
     const key = compositionKey(clean);
     if (seen.has(key)) continue;
-    seen.add(key);
     const at = Number((item as { at?: unknown }).at);
-    out.push({ characterIds: clean, at: Number.isFinite(at) ? at : 0 });
+    // a stored `only` is read narrowly: names outside the team are dropped, and nothing left drops the entry (a mark
+    // the player made for one resonator is never widened into a whole team because the file was odd)
+    const rawOnly = (item as { only?: unknown }).only;
+    let only: string[] | undefined;
+    if (rawOnly !== undefined) {
+      const read = Array.isArray(rawOnly) ? onlyOf(clean, rawOnly.filter((id): id is string => typeof id === "string")) : null;
+      if (read === null) continue;
+      only = read;
+    }
+    seen.add(key);
+    out.push(entry(clean, Number.isFinite(at) ? at : 0, only));
     if (out.length >= PLAY_TEAMS_LIMIT) break;
   }
   return out;
@@ -76,20 +103,55 @@ export function savePlayTeams(teams: readonly PlayTeam[], storage: StorageLike |
   }
 }
 
-export const isPlayed = (teams: readonly PlayTeam[], characterIds: ReadonlyArray<string | null>): boolean => {
+/** Is this composition marked as played: at all, or (with `forId`) for that member. */
+export const isPlayed = (teams: readonly PlayTeam[], characterIds: ReadonlyArray<string | null>, forId?: string): boolean => {
   const key = compositionKey(characterIds);
-  return teams.some((t) => compositionKey(t.characterIds) === key);
+  const t = teams.find((x) => compositionKey(x.characterIds) === key);
+  return Boolean(t) && (forId == null || countsFor(t!).includes(forId));
 };
 
-/** The list with this composition marked as played (unchanged when it already is, or it is not a team). */
-export function withPlayed(teams: readonly PlayTeam[], characterIds: ReadonlyArray<string | null>, at: number): PlayTeam[] {
+/** Is this composition marked for every member (a whole-team mark). */
+export const isPlayedWhole = (teams: readonly PlayTeam[], characterIds: ReadonlyArray<string | null>): boolean => {
+  const key = compositionKey(characterIds);
+  return teams.some((x) => compositionKey(x.characterIds) === key && !x.only);
+};
+
+/** The list with this composition marked as played: for every member, or (`only`) for those members. A mark for some
+ *  members of a composition marked for others widens it, and it becomes a whole-team mark once it names everyone; a
+ *  whole-team mark drops `only`; a mark for some of a composition already marked whole changes nothing. Unchanged when
+ *  it is not a team. */
+export function withPlayed(teams: readonly PlayTeam[], characterIds: ReadonlyArray<string | null>, at: number, only?: readonly string[]): PlayTeam[] {
   const ids = characterIds.filter((id): id is string => Boolean(id));
-  if (ids.length < 2 || ids.length > 3 || new Set(ids).size !== ids.length || isPlayed(teams, ids)) return [...teams];
-  return [...teams, { characterIds: ids, at }].slice(-PLAY_TEAMS_LIMIT);
+  if (ids.length < 2 || ids.length > 3 || new Set(ids).size !== ids.length) return [...teams];
+  const key = compositionKey(ids);
+  const i = teams.findIndex((t) => compositionKey(t.characterIds) === key);
+  if (i < 0) {
+    const want = only ? onlyOf(ids, only) : undefined;
+    if (want === null) return [...teams];
+    return [...teams, entry(ids, at, want)].slice(-PLAY_TEAMS_LIMIT);
+  }
+  const held = teams[i]!;
+  if (!held.only) return [...teams];
+  const next = only ? onlyOf(held.characterIds, [...held.only, ...only]) : undefined;
+  const out = [...teams];
+  out[i] = entry(held.characterIds, held.at, next ?? undefined);
+  return out;
 }
 
-/** The list without this composition. */
-export function withoutPlayed(teams: readonly PlayTeam[], characterIds: ReadonlyArray<string | null>): PlayTeam[] {
+/** The list without this composition, or (`only`) with the mark taken off for those members: the others stay counted
+ *  (a whole-team mark becomes a mark for the rest), and the last one out removes the entry. */
+export function withoutPlayed(teams: readonly PlayTeam[], characterIds: ReadonlyArray<string | null>, only?: readonly string[]): PlayTeam[] {
   const key = compositionKey(characterIds);
-  return teams.filter((t) => compositionKey(t.characterIds) !== key);
+  if (!only) return teams.filter((t) => compositionKey(t.characterIds) !== key);
+  const out: PlayTeam[] = [];
+  for (const t of teams) {
+    if (compositionKey(t.characterIds) !== key) {
+      out.push(t);
+      continue;
+    }
+    const left = onlyOf(t.characterIds, countsFor(t).filter((id) => !only.includes(id)));
+    if (left === null) continue;
+    out.push(entry(t.characterIds, t.at, left));
+  }
+  return out;
 }
