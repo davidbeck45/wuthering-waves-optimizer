@@ -83,6 +83,7 @@ export const PLUS_KEY_NAMES: Record<string, string> = {
   "wtplus:convene:history": "the Convene pull history",
   "wtplus:endgame:clears": "the logged Tower clears",
   "wtplus:echoPlan:v1": "the Echo plan",
+  "wtplus:echoLab:rerollLog": "the logged Transducer re-rolls",
   "wuthering-tools-plus.echoScan.albums": "the list of album photos already imported",
 };
 
