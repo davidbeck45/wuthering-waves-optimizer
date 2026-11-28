@@ -21,3 +21,47 @@ export function strongestTeams(teams: readonly TeamView[], characterId: string):
   }
   return out.sort((a, b) => (b.energy?.total ?? 0) - (a.energy?.total ?? 0));
 }
+
+/** A member whose Energy Regen need a mark would raise: `from` is the need they have now (their floor, or for the
+ *  resonator a row is about the need the row printed for them), null when none; `to` the need after the mark, from `team`. */
+export interface RaisedNeed {
+  id: string;
+  from: number | null;
+  to: number;
+  team: TeamView;
+}
+
+/**
+ * The members whose Energy Regen need the marks would raise. A resonator's need is the most any team they are saved or
+ * played in asks of them (energyCheck.ts `characterFloors`), so marking a team for one resonator's sake also speaks for
+ * its other members: on one account "Use the strongest team for all 15" raised Aemeath's need from 111.3 % (her saved
+ * team) to 116.5 % through Verina + Lynae + Aemeath, marked for Verina, and her first Transducer pick went from 30,356 to
+ * 106,391 damage a Transducer, with nothing on the block saying why (batch 8 second check). `marks`: each row's
+ * resonator and the team it would mark; `floorOf`: the need they have now (`useEnergyNeeds().floors`). Biggest rise first.
+ */
+export function needsRaisedBy(marks: ReadonlyArray<{ id: string; team: TeamView }>, floorOf: (id: string) => number | null, same = 0.05): RaisedNeed[] {
+  const worst = new Map<string, { need: number; team: TeamView }>();
+  for (const { team } of marks) {
+    for (const m of team.energy?.members ?? []) {
+      if (m.need == null) continue;
+      const id = memberIdOf(m, team.characterIds);
+      const held = worst.get(id);
+      if (!held || m.need > held.need) worst.set(id, { need: m.need, team });
+    }
+  }
+  const own = new Map<string, number | null>();
+  for (const { id, team } of marks) {
+    const need = memberIn(team, id)?.need ?? null;
+    const held = own.get(id);
+    own.set(id, held == null ? need : need == null ? held : Math.min(held, need));
+  }
+  const out: RaisedNeed[] = [];
+  for (const [id, w] of worst) {
+    const floor = floorOf(id);
+    const rowNeed = own.has(id) ? own.get(id)! : null;
+    const from = floor == null ? rowNeed : rowNeed == null ? floor : Math.max(floor, rowNeed);
+    if (from != null && w.need <= from + same) continue;
+    out.push({ id, from, to: w.need, team: w.team });
+  }
+  return out.sort((a, b) => b.to - (b.from ?? 0) - (a.to - (a.from ?? 0)) || a.id.localeCompare(b.id));
+}

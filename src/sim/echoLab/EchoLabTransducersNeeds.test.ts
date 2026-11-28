@@ -86,6 +86,25 @@ describe("Which team do you play them in?", () => {
     expect(played).toHaveLength(2);
   });
 
+  it("says whose need a mark also raises: a team marked for one resonator speaks for its other members (second check)", async () => {
+    // Aemeath's saved team asks 111.3 %; the strongest team for Verina fields her at 116.4 %, for Lupa at 106.1 %
+    h.energy.floors = computed(() => new Map([["Aemeath", { need: 111.22 }], ["Lynae", { need: 118.9 }]]));
+    checked.value = [
+      team(["Verina", "Lynae", "Aemeath"], 314_628, { Verina: 194.79, Lynae: 124.85, Aemeath: 116.41 }),
+      team(["Lupa", "Lynae", "Aemeath"], 369_029, { Lupa: 113.03, Lynae: 113.05, Aemeath: 106.08 }),
+    ];
+    const view = mountWith([advice("Verina", 0, true), advice("Lupa", 0, true)]);
+    const verina = view.find('[data-test-tdx-needs-row="Verina"] [data-test-tdx-needs-raises]');
+    expect(verina.text()).toContain("Marking it also raises the Energy Regen need of Lynae from 118.9% to 124.9% (Verina + Lynae + Aemeath), Aemeath from 111.3% to 116.5% (Verina + Lynae + Aemeath)");
+    expect(verina.text()).toContain("the most that any team you save or play asks of them");
+    // Lupa's team asks less of both than they have now: nothing to say there
+    expect(view.find('[data-test-tdx-needs-row="Lupa"] [data-test-tdx-needs-raises]').exists()).toBe(false);
+    const all = view.find("[data-test-tdx-needs-all-raises]");
+    expect(all.text()).toContain("Marking these teams also raises");
+    expect(all.text()).toContain("Aemeath from 111.3% to 116.5%");
+    expect(all.text()).not.toContain("Lupa from");
+  });
+
   it("shows the scan's progress with a cancel", async () => {
     (h.energy.scan as { status: string; done: number; total: number }).status = "running";
     Object.assign(h.energy.scan as object, { done: 12, total: 150 });

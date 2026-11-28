@@ -39,6 +39,7 @@
                 <template v-if="needOf(r.pick, r.id) == null">That team's loop asks no Energy Regen of {{ characterName(r.id) }}: mark it and their Energy Regen lines count for their damage alone, free to re-roll.</template>
                 <template v-else>There {{ characterName(r.id) }} needs <b class="tabular-nums">{{ needText(needOf(r.pick, r.id)) }}</b> Energy Regen; the build has <b class="tabular-nums">{{ haveText(haveOf(r.pick, r.id)) }}</b>.</template>
               </p>
+              <p v-if="!isPlayed(r.pick.characterIds) && raisedOf(r).length" class="mt-1 text-xs" data-test-tdx-needs-raises>{{ raisesText(raisedOf(r), "Marking it") }}</p>
               <p v-if="isPlayed(r.pick.characterIds) && needOf(r.pick, r.id) == null" class="mt-1 text-xs" data-test-tdx-needs-nogate>
                 Marked as played. Its loop asks no Energy Regen of {{ characterName(r.id) }}, so their Energy Regen lines now count for their damage alone: the ranking is reading their echoes again, and they leave this list when it has.
               </p>
@@ -74,6 +75,7 @@
 
     <div v-if="allable.length > 1" class="mt-2 border-t border-base-200 pt-2" data-test-tdx-needs-all>
       <p class="text-xs opacity-80">This assumes you play each of them in the team that deals the most damage per second at your account among the teams measured. Change any you play differently on the Energy check.</p>
+      <p v-if="allRaised.length" class="mt-1 text-xs" data-test-tdx-needs-all-raises>{{ raisesText(allRaised, "Marking these teams") }}</p>
       <button type="button" class="btn btn-sm btn-outline mt-1 tdx-needs__btn" data-test-tdx-needs-all-btn @click="playAll()">Use the strongest team for all {{ allable.length }}</button>
     </div>
     <p v-if="refused" class="mt-2 text-xs text-warning" role="status" data-test-tdx-needs-refused>This browser would not keep the mark: it holds for this visit only.</p>
@@ -88,7 +90,7 @@ import { keptUnknownEr } from "./transducerRank";
 import { characterName, portrait } from "./echoLabView";
 import { haveText, intText, needText } from "../energy/energyFormat";
 import { useEnergyNeeds, type TeamView } from "../energy/useEnergyNeeds";
-import { memberIn, strongestTeams } from "./EchoLabTransducersNeedsPick";
+import { memberIn, needsRaisedBy, strongestTeams, type RaisedNeed } from "./EchoLabTransducersNeedsPick";
 
 const props = defineProps<{
   /** the advice read so far (an advice whose `erNeed` is null was read with no need known) */
@@ -133,6 +135,16 @@ const optionText = (t: TeamView, id: string): string => {
   const need = needOf(t, id);
   return `${teamText(t)} · ${intText(t.energy?.total)} damage per second · ${need == null ? "no Energy Regen need" : `needs ${needText(need)} Energy Regen`}`;
 };
+
+/** a team marked for one resonator speaks for its other members too: their need is the most any saved or played team
+ *  asks of them. Each row and the "all" button say whose need the mark would raise, and to what */
+const floorOf = (id: string): number | null => energy.floors?.value?.get(id)?.need ?? null;
+const raisedOf = (r: { id: string; pick: TeamView | null }): RaisedNeed[] => (r.pick ? needsRaisedBy([{ id: r.id, team: r.pick }], floorOf).filter((x) => x.id !== r.id) : []);
+const allRaised = computed(() => needsRaisedBy(allable.value.map((r) => ({ id: r.id, team: r.teams[0]! })), floorOf));
+const raisesText = (list: readonly RaisedNeed[], lead: string): string =>
+  `${lead} also raises the Energy Regen need of ${list
+    .map((x) => `${characterName(x.id)} from ${x.from == null ? "none" : needText(x.from)} to ${needText(x.to)} (${teamText(x.team)})`)
+    .join(", ")}: a resonator's need is the most that any team you save or play asks of them.`;
 
 const pick = (id: string, teamId: string): void => {
   picked[id] = teamId;
