@@ -207,6 +207,28 @@ export function shortErNote(name: string, need: number | null, have: number | nu
   return `${name}'s build has ${showHave(have).toFixed(1)}% Energy Regen, ${short.toFixed(1)} points under the ${showNeed(need).toFixed(1)}% the teams you save or play need of them. Part of the gain here is a re-rolled line landing Energy Regen; an echo that holds Energy Regen already can close the gap without a Transducer.`;
 }
 
+/**
+ * For "I have N Transducers": when the plan spends on two or more echoes of one resonator whose build is under its
+ * Energy Regen need, the steps' gains do not add up. Each echo is read with the others as they are, so each step's gain
+ * counts a re-rolled line closing the same gap; once one of them has, the others are worth what an ordinary echo is.
+ * (Cartethyia on one account: four steps, about two thirds of each one's gain was the 5.8 points.)
+ */
+export function budgetShortErNotes(steps: ReadonlyArray<{ characterId: string; name: string; erNeed: number | null; erHave: number | null }>): string[] {
+  const seen = new Map<string, { name: string; steps: number; short: number }>();
+  for (const s of steps) {
+    const short = shortBy(s.erNeed, s.erHave);
+    if (s.erNeed == null || s.erHave == null || !(short > 0)) continue;
+    const held = seen.get(s.characterId);
+    seen.set(s.characterId, { name: s.name, steps: (held?.steps ?? 0) + 1, short });
+  }
+  return [...seen.values()]
+    .filter((c) => c.steps >= 2)
+    .map(
+      (c) =>
+        `${c.steps} of these steps are echoes of ${c.name}, whose build is ${c.short.toFixed(1)} points under its Energy Regen need. Each step's gain counts a re-rolled line closing that same gap, so together they add up to less than the sum above. Close the gap first (an echo that already holds Energy Regen, or one of these steps), then look again.`,
+    );
+}
+
 /** "1 try in N" for the chance of a result; null when it cannot happen. */
 export function oneIn(chance: number): string | null {
   if (!(chance > 0)) return null;

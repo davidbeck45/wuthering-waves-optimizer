@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { goodTry } from "./transducerRank";
-import { rareTopText, noRowsText, bestHeading, critErBoundText, jointErRows, chanceText, DEFAULT_VIEW, NO_GOOD_TRY, goodTryText, costOfKeep, extraOf, notWorthText, oneIn, readCharacters, rerollExtraKey, runQueue, unfinished, viewFromQuery, viewToQuery, withCost, withKeep, keptErNote, neededErNote, shortErNote, critRerollFacts } from "./transducerView";
+import { rareTopText, noRowsText, bestHeading, critErBoundText, jointErRows, chanceText, DEFAULT_VIEW, NO_GOOD_TRY, goodTryText, costOfKeep, extraOf, notWorthText, oneIn, readCharacters, rerollExtraKey, runQueue, unfinished, viewFromQuery, viewToQuery, withCost, withKeep, keptErNote, neededErNote, shortErNote, budgetShortErNotes, critRerollFacts } from "./transducerView";
 
 const five = [1, 2, 3, 4, 5];
 
@@ -29,6 +29,18 @@ describe("transducerView", () => {
     expect(shortErNote("Aemeath", 111.22, 111.3)).toBeNull();
     expect(shortErNote("Phrolova", null, 110)).toBeNull();
     expect(shortErNote("Phrolova", 120, null)).toBeNull();
+  });
+
+  it("says a budget's steps do not add up when two or more are echoes of one resonator under its Energy Regen need", () => {
+    const step = (characterId: string, erNeed: number | null, erHave: number | null) => ({ characterId, name: characterId, erNeed, erHave });
+    // four steps on Cartethyia (5.8 points short), one on Aemeath (at their need), one on Phrolova (no need)
+    const notes = budgetShortErNotes([step("Cartethyia", 112.6, 106.8), step("Cartethyia", 112.6, 106.8), step("Aemeath", 111.22, 118.4), step("Cartethyia", 112.6, 106.8), step("Phrolova", null, null), step("Cartethyia", 112.6, 106.8)]);
+    expect(notes).toHaveLength(1);
+    expect(notes[0]).toMatch(/^4 of these steps are echoes of Cartethyia, whose build is 5\.8 points under its Energy Regen need\./);
+    expect(notes[0]).toMatch(/add up to less than the sum above/);
+    // one step on a short resonator: the row's own note covers it
+    expect(budgetShortErNotes([step("Cartethyia", 112.6, 106.8), step("Aemeath", 111.22, 118.4)])).toEqual([]);
+    expect(budgetShortErNotes([])).toEqual([]);
   });
 
   it("says which Energy Regen line a known need holds up, with the need and what the build has", () => {

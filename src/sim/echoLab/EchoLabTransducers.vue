@@ -197,6 +197,7 @@
           <p class="mt-2" data-test-tdx-budget-summary>
             Spend {{ spend.used }} of {{ spend.budget }}: about {{ fmtInt(spend.expectedDamage) }} more damage per rotation expected<template v-if="new Set(spend.steps.map((x) => x.advice.characterId)).size > 1">, the sum of each resonator's own rotation, one after another: not a team's damage</template><template v-else> on {{ characterName(spend.steps[0].advice.characterId) }}'s rotation</template>.
           </p>
+          <p v-for="note in budgetShort" :key="note" class="el-er-short mt-1 text-xs" data-test-tdx-budget-short>{{ note }}</p>
           <ol class="mt-2 space-y-2">
             <li v-for="(s, i) in spend.steps" :key="s.key" class="rounded-lg bg-base-200 px-3 py-2" data-test-tdx-budget-step>
               <div class="font-semibold">{{ i + 1 }}. {{ characterName(s.advice.characterId) }}'s {{ echoName(s.advice.echo) }}: {{ s.tries }} tr{{ s.tries === 1 ? "y" : "ies" }}, {{ s.transducers }} Transducer{{ s.transducers === 1 ? "" : "s" }}</div>
@@ -346,7 +347,7 @@ import { computed, onBeforeUnmount, ref, watch } from "vue";
 import type { BestOwnerResult, LabSlotSummary } from "./bestOwner";
 import { REROLL_ASSUMPTIONS, type RerollAdviceResult } from "./rerollAdvice";
 import { MAX_BUDGET, TRANSDUCER_SORTS, critKeepCheck, goodTry, keptUnknownEr, rerollsFreeEr, rerollsUnknownEr, gainAfter, spendPlan, transducerRows, type TransducerFilter, type TransducerRow, type TransducerSort } from "./transducerRank";
-import { bestHeading, chanceText, noRowsText, rareTopText, critErBoundText, extraOf, jointErRows, goodTryText, rerollExtraKey, notWorthText, oneIn, readCharacters, runQueue, unfinished, withCost, withKeep, type TransducerView, keptErNote, neededErNote, shortErNote, critRerollFacts } from "./transducerView";
+import { bestHeading, chanceText, noRowsText, rareTopText, critErBoundText, extraOf, jointErRows, goodTryText, rerollExtraKey, notWorthText, oneIn, readCharacters, runQueue, unfinished, withCost, withKeep, type TransducerView, keptErNote, neededErNote, shortErNote, budgetShortErNotes, critRerollFacts } from "./transducerView";
 import EchoLabPopover from "./EchoLabPopover.vue";
 import EchoLabRerollLog from "./EchoLabRerollLog.vue";
 import EchoLabRerollLogButton from "./EchoLabRerollLogButton.vue";
@@ -440,6 +441,10 @@ const jointEr = computed(() => jointErRows(rows.value));
 const payingCount = computed(() => rows.value.filter((r) => r.pays).length);
 const best = computed(() => (rows.value[0]?.pays ? rows.value[0] : null));
 const spend = computed(() => spendPlan(advices.value, view.value.have, filter.value, view.value.sort === "percent" ? "percent" : "damage"));
+// steps on several echoes of a resonator under its Energy Regen need each count closing the same gap: say they do not add up
+const budgetShort = computed(() =>
+  budgetShortErNotes(spend.value.steps.map((s) => ({ characterId: s.advice.characterId, name: characterName(s.advice.characterId), erNeed: s.advice.erNeed, erHave: s.advice.erHave }))),
+);
 const crit = computed(() => critKeepCheck(advices.value, scope.value));
 const sortHint = computed(() => TRANSDUCER_SORTS.find((s) => s.id === view.value.sort)?.hint ?? "");
 const assumptions = computed(() => advices.value[0]?.assumptions ?? REROLL_ASSUMPTIONS);
