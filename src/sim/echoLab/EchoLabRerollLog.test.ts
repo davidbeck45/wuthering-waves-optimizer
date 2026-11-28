@@ -164,6 +164,27 @@ describe("the 'I re-rolled this' sheet", () => {
     w.unmount();
   });
 
+  it("Undo leaves an echo edited since alone, and says so", async () => {
+    const w = mountSheet();
+    await w.find("[data-test-rlog-open]").trigger("click");
+    await choose(w, "[data-test-rlog-stat='3']", "EnergyRegen");
+    await choose(w, "[data-test-rlog-value='3']", rollTiers("EnergyRegen")[0]);
+    await choose(w, "[data-test-rlog-stat='4']", "HP");
+    await choose(w, "[data-test-rlog-value='4']", rollTiers("HP")[0]);
+    await w.find("[data-test-rlog-save='kept']").trigger("click");
+    await flush();
+    (w.find("[data-test-rlog-sheet]").element as HTMLDialogElement).close();
+    await flush();
+    // the player edits the echo by hand afterwards
+    inventory.patchEcho("e1", { echoSubStatsType1: "ATK_FLAT", echoSubStatsValue1: 40 });
+    const log = mount(EchoLabRerollLog, { props: { advices: [advice], view: DEFAULT_VIEW } });
+    await log.find("[data-test-rlog-entry-undo]").trigger("click");
+    expect(log.text()).toContain("edited since");
+    expect(inventory.getEchoById("e1")).toMatchObject({ echoSubStatsType1: "ATK_FLAT", echoSubStatsType3: "EnergyRegen" });
+    log.unmount();
+    w.unmount();
+  });
+
   it("a discarded result, or one the player chose not to write, changes nothing but the log", async () => {
     const w = mountSheet();
     for (const result of ["discarded", "kept"] as const) {
@@ -222,7 +243,7 @@ describe("Your re-rolls", () => {
     const w = await mountLog([entry({ id: "a" }), entry({ id: "b", at: Date.UTC(2026, 10, 28), after: [BEFORE[0], BEFORE[1], { field: 3, key: "HP", value: 7.1 }, { field: 4, key: "HP_FLAT", value: 320 }, BEFORE[4]] })]);
     expect(w.find("[data-test-rlog-spent]").text()).toBe("4 over 2 tries");
     expect(w.find("[data-test-rlog-beat]").text()).toContain("0 of 2");
-    expect(w.find("[data-test-rlog-beat]").text()).toContain("gave 0.5");
+    expect(w.find("[data-test-rlog-beat]").text()).toContain("expect about 0.5");
     expect(w.find("[data-test-rlog-rule-seen]").text()).toContain("seen 1 time in your 2 tries");
     // newest first
     expect(w.findAll("[data-test-rlog-entry]").map((e) => e.attributes("data-test-rlog-entry"))).toEqual(["b", "a"]);

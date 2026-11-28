@@ -11,11 +11,11 @@
         <div><dt class="text-xs opacity-70">Transducers spent</dt><dd class="font-semibold" data-test-rlog-spent>{{ totals.transducers }} over {{ totals.tries }} tr{{ totals.tries === 1 ? "y" : "ies" }}</dd></div>
         <div>
           <dt class="text-xs opacity-70">Tries that beat the lines before</dt>
-          <dd class="font-semibold" data-test-rlog-beat>{{ totals.beat }} of {{ totals.compared }}<span class="font-normal opacity-80">; the chances shown gave {{ totals.beatExpected.toFixed(1) }}</span></dd>
+          <dd class="font-semibold" data-test-rlog-beat>{{ totals.beat }} of {{ totals.compared }}<span class="font-normal opacity-80">; the chances shown then expect about {{ totals.beatExpected.toFixed(1) }}</span></dd>
         </div>
         <div>
           <dt class="text-xs opacity-70">Gain you kept, added over the echoes (each a share of that resonator's rotation damage)</dt>
-          <dd class="font-semibold" data-test-rlog-gain>{{ signedPct(totals.gainKept, 2) }}<span class="font-normal opacity-80">; expected {{ signedPct(totals.gainExpected, 2) }}</span></dd>
+          <dd class="font-semibold" data-test-rlog-gain>{{ signedPct(totals.gainKept, 2) }}<span class="font-normal opacity-80">; the expected gains shown then add to {{ signedPct(totals.gainExpected, 2) }}</span></dd>
         </div>
       </dl>
 
