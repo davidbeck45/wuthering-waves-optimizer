@@ -103,7 +103,7 @@ export const echoLabTool = defineTool<{ show: Show; character?: string }>({
             : "keep as is",
         })),
         notSoon: lab.slots.filter((s) => s && s.lines.length < 5).map((s) => `slot ${s!.slot + 1}: not fully tuned yet`),
-        notes: ["Gains are % of the character's rotation damage. A try costs 1 Transducer with up to two lines kept, 2 with three, 3 with four (the game's rule since version 3.1); every way to keep lines was compared. Energy Regen lines are always kept here: this tool reads no Energy Regen needs (the Echo Lab page reads them from the saved teams)."],
+        notes: ["Gains are % of the character's rotation damage. A try costs 1 Transducer with up to two lines kept, 2 with three, 3 with four (the game's rule since version 3.1); every way to keep lines was compared. Energy Regen lines are always kept here: this tool reads no Energy Regen needs (the Echo Lab page reads them from the saved teams and the teams marked as played)."],
         path: `/echo-lab?tab=reroll${characterLink}`,
         label: "Echo Lab re-roll",
       });

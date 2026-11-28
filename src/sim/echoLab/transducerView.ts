@@ -11,7 +11,7 @@ import { MAX_BUDGET } from "./transducerRank";
  *  for a read. */
 export interface RerollExtra {
   canRepeat?: RerollOptions["canRepeat"];
-  /** let a plan re-roll Energy Regen on a resonator the app knows no need for (in no saved team) */
+  /** let a plan re-roll Energy Regen on a resonator the app knows no need for (in no saved team and no team marked as played) */
   rerollUnknownEr?: boolean;
 }
 
@@ -184,7 +184,7 @@ export function critRerollFacts(lines: readonly WorthLine[], plan: { lockedField
  *  lines, why, and how to read the echo without the rule. Null when none is kept for that reason. */
 export function keptErNote(lines: readonly string[], name: string): string | null {
   if (!lines.length) return null;
-  return `Keeps ${lines.join(" and ")}: the app knows no Energy Regen need for ${name} (in no saved team). Turn "Keep Energy Regen where the app knows no need" off to read this echo without it, or save the team you play them in.`;
+  return `Keeps ${lines.join(" and ")}: the app knows no Energy Regen need for ${name} (in no saved team and no team you play). Turn "Keep Energy Regen where the app knows no need" off to read this echo without it, or mark the team you play them in under "Which team do you play them in?".`;
 }
 
 /** "1 try in N" for the chance of a result; null when it cannot happen. */

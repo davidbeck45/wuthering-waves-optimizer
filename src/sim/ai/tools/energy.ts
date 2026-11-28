@@ -124,7 +124,7 @@ export const energyCheckTool = defineTool<{ team?: string }>({
           : { notMeasured: measured(t.measure) }),
       })),
       erFloors: floors.map((f) => ({ character: characterName(f.characterId), erNeedPct: showNeed(f.need), setIn: f.team.name, setBy: f.setBy === "kit" ? "the kit's own floor" : "that team's loop" })),
-      notes: ["erFloors: each character's highest need across the saved teams — substat weights count ER up to it."],
+      notes: ["erFloors: each character's highest need across the saved teams and the teams the player marked as played (Energy check, 'I play this team') — substat weights count ER up to it."],
       path: "/energy",
       label: "Energy check",
     });

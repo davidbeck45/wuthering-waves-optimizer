@@ -417,7 +417,7 @@ export async function rerollPlans(
 
 /** The assumption line the advice adds when it respects an ER need. */
 export const rerollErNote = (need: number): string =>
-  `Energy Regen is a floor: ${showNeed(need).toFixed(1)}% is this character's need in their saved teams. Every line is scored as damage × (1 − ER deficit), and an Energy Regen line the build can't lose without falling under the need is always locked.`;
+  `Energy Regen is a floor: ${showNeed(need).toFixed(1)}% is this character's need in their saved teams and the teams they are marked as played in. Every line is scored as damage × (1 − ER deficit), and an Energy Regen line the build can't lose without falling under the need is always locked.`;
 
 export interface LinesPlanDeps {
   // eslint-disable-next-line no-unused-vars -- the parameters of a function type

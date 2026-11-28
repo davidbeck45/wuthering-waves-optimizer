@@ -10,7 +10,7 @@
           <li><b>200 %, P (perfect):</b> 25 best-tier rolls, each placed where the engine gains most, at most one line of a stat per echo.</li>
         </ul>
         <p>Score = (D − B) / (R − B) below the reference, 1 + (D − R) / (P − R) above it, where D is your build.</p>
-        <p class="opacity-70">Compare builds of one character, not characters with each other. Team buffs are worth nothing to a damage engine, so supports read low. Energy Regen is a floor: up to the need wuwa_calc measures in the character's saved teams (the Energy check) every build scores damage × (1 − ER deficit), and the reference spends its ER rolls there first.</p>
+        <p class="opacity-70">Compare builds of one character, not characters with each other. Team buffs are worth nothing to a damage engine, so supports read low. Energy Regen is a floor: up to the need wuwa_calc measures in the character's saved teams and the teams you marked as played (the Energy check) every build scores damage × (1 − ER deficit), and the reference spends its ER rolls there first.</p>
       </EchoLabPopover>
       <div class="ml-auto flex items-center gap-2">
         <span v-if="status.ms !== null && result && !status.running" class="text-xs opacity-60">{{ status.cached ? "cached" : `${(status.ms / 1000).toFixed(1)} s` }}</span>

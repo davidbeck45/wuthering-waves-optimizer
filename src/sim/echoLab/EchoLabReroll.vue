@@ -246,7 +246,7 @@ interface LineRow {
   order: number | null;
   /** an Energy Regen line the advice keeps: the build needs it to stay at its ER need, or no need is known */
   erFloor: boolean;
-  /** kept because the app knows no Energy Regen need for the character (in no saved team), not because one says so */
+  /** kept because the app knows no Energy Regen need for the character (in no saved team and no team marked as played), not because one says so */
   erUnknown: boolean;
 }
 function linesFor(slot: LabSlotSummary): LineRow[] {
@@ -260,7 +260,7 @@ function linesFor(slot: LabSlotSummary): LineRow[] {
 /** the words on a chip that keeps an Energy Regen line: a need holds it, or the app knows none and takes no chance */
 const erChipLabel = (verb: "Lock" | "Keep", unknown: boolean): string => (unknown ? `${verb}: Energy Regen is kept, the app knows no need for this resonator` : `${verb}: the build needs this Energy Regen`);
 const erChipTitle = (verb: "Lock" | "Keep", unknown: boolean): string =>
-  unknown ? `${verb}: the app knows no Energy Regen need for this resonator (in no saved team), so it never advises re-rolling this line` : `${verb}: without this line the build falls under its Energy Regen need`;
+  unknown ? `${verb}: the app knows no Energy Regen need for this resonator (in no saved team and no team you play), so it never advises re-rolling this line` : `${verb}: without this line the build falls under its Energy Regen need`;
 const ordinal = (n: number): string => (n === 1 ? "first" : n === 2 ? "second" : n === 3 ? "third" : n === 4 ? "fourth" : "fifth");
 
 /** the character's ER against the need the advice respects (every echo's advice carries the same pair) */
@@ -279,7 +279,7 @@ function erFloorNote(slot: LabSlotSummary): string | null {
   const keep = `Keep ${lineText(line.key, line.value)}`;
   // no need the app knows: the line is kept because nothing says the build can lose it
   if (r.erNeed == null)
-    return `${keep}: the app knows no Energy Regen need for ${characterName(r.characterId)} (in no saved team), so it never advises re-rolling this line. Save the team you play them in and the app will know; the Transducers tab can also read the echoes without this rule.`;
+    return `${keep}: the app knows no Energy Regen need for ${characterName(r.characterId)} (in no saved team and no team you play), so it never advises re-rolling this line. Mark the team you play them in on the Transducers tab or the Energy check (or save it) and the app will know; the Transducers tab can also read the echoes without this rule.`;
   const need = `${showNeed(r.erNeed).toFixed(1)}%`;
   if (r.erHave == null) return `${keep}: the build needs ${need} Energy Regen, and re-rolling this line would leave it short.`;
   const have = `${(Math.round(r.erHave * 10) / 10).toFixed(1)}%`;

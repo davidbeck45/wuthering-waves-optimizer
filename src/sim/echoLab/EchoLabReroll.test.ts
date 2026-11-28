@@ -67,10 +67,10 @@ describe("re-roll advisor: a Keep chip on the line an ER need holds up", () => {
     const floor = view.find("[data-test-echo-lab-reroll-er-floor] .el-chip");
     expect(floor.text()).toBe("KeepER");
     expect(floor.attributes("aria-label")).toBe("Keep: Energy Regen is kept, the app knows no need for this resonator");
-    expect(floor.attributes("title")).toMatch(/knows no Energy Regen need for this resonator \(in no saved team\)/);
+    expect(floor.attributes("title")).toMatch(/knows no Energy Regen need for this resonator \(in no saved team and no team you play\)/);
     const note = view.find("[data-test-echo-lab-reroll-er-note]").text();
-    expect(note).toMatch(/^Keep ER 8\.6%: the app knows no Energy Regen need for Mornye \(in no saved team\)/);
-    expect(note).toMatch(/Save the team you play them in/);
+    expect(note).toMatch(/^Keep ER 8\.6%: the app knows no Energy Regen need for Mornye \(in no saved team and no team you play\)/);
+    expect(note).toMatch(/Mark the team you play them in on the Transducers tab or the Energy check/);
     expect(note).not.toMatch(/the build needs/);
     view.unmount();
   });

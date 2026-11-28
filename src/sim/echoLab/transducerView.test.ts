@@ -22,9 +22,9 @@ describe("transducerView", () => {
   it("says which Energy Regen lines are kept for a resonator the app knows no need for, and how to read without the rule", () => {
     expect(keptErNote([], "Galbrena")).toBeNull();
     const note = keptErNote(["ER 8.4%"], "Galbrena") as string;
-    expect(note).toMatch(/^Keeps ER 8\.4%: the app knows no Energy Regen need for Galbrena \(in no saved team\)\./);
+    expect(note).toMatch(/^Keeps ER 8\.4%: the app knows no Energy Regen need for Galbrena \(in no saved team and no team you play\)\./);
     expect(note).toMatch(/Turn "Keep Energy Regen where the app knows no need" off/);
-    expect(note).toMatch(/save the team you play them in/);
+    expect(note).toMatch(/mark the team you play them in under "Which team do you play them in\?"/);
     expect(keptErNote(["ER 8.4%", "ER 10%"], "X")).toMatch(/^Keeps ER 8\.4% and ER 10%:/);
   });
 

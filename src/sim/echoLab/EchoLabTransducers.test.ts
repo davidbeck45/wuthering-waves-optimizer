@@ -10,9 +10,20 @@ import { DEFAULT_VIEW } from "./transducerView";
 
 const answers = vi.hoisted(() => new Map<string, unknown>());
 const runs = vi.hoisted(() => ({ n: 0 }));
+/** when the oldest answer shown was saved (ms), null when every one was read on this visit; Read again clears it */
+const savedAt = vi.hoisted(() => ({ value: null as number | null }));
+const rereads = vi.hoisted(() => ({ count: 0 }));
 vi.mock("./useEchoLab", () => ({
   useEchoLab: () => ({
     rerollOf: (id: string, slot: number) => answers.get(`${id}|${slot}`) ?? null,
+    // batch 8 (saved-read): nothing here was read on an earlier visit
+    rerollsSavedAt: () => savedAt.value,
+    rereadRerolls: () => {
+      // the real one drops every answer shown, so the tab's next run asks the worker for each again
+      rereads.count += 1;
+      savedAt.value = null;
+      answers.clear();
+    },
     runReroll: async () => {
       runs.n += 1;
     },
@@ -93,6 +104,41 @@ describe("Transducers tab: an echo whose advice fails", () => {
   });
 });
 
+describe("Transducers tab: answers kept from an earlier visit", () => {
+  const open = async () => {
+    answers.clear();
+    answers.set("Phrolova|0", advice);
+    answers.set("Phrolova|1", advice);
+    const view = mount(EchoLabTransducers, { props: { result, view: { ...DEFAULT_VIEW, who: "everyone" } }, global: { stubs: { EchoLabPopover: true } } });
+    await nextTick();
+    await nextTick();
+    return view;
+  };
+
+  it("says the ranking was read earlier, not that it just read for two seconds, and Read again reads it fresh", async () => {
+    savedAt.value = Date.now() - 2 * 3_600_000;
+    rereads.count = 0;
+    const view = await open();
+    const line = view.find("[data-test-tdx-progress]");
+    expect(line.find("[data-test-tdx-saved]").text()).toMatch(/read earlier \(.*2 h/);
+    // the seconds of this visit's run would time the restore: not shown beside "read earlier"
+    expect(line.text()).not.toMatch(/\d s$/);
+    runs.n = 0;
+    await view.find("[data-test-tdx-reread]").trigger("click");
+    expect(rereads.count).toBe(1);
+    expect(runs.n, "the tab reads again after dropping what it showed").toBeGreaterThanOrEqual(1);
+    view.unmount();
+  });
+
+  it("shows no such line for a ranking read on this visit", async () => {
+    savedAt.value = null;
+    const view = await open();
+    expect(view.find("[data-test-tdx-saved]").exists()).toBe(false);
+    expect(view.find("[data-test-tdx-reread]").exists()).toBe(false);
+    view.unmount();
+  });
+});
+
 describe("Transducers tab: what a row says beside its plan", () => {
   // a low Crit DMG roll beside a high ATK % roll, and an Energy Regen line on a resonator the app knows no need for
   const lines = [
@@ -122,7 +168,7 @@ describe("Transducers tab: what a row says beside its plan", () => {
     expect(crit).toContain("of every way to keep this many lines, this one is expected to gain most");
     expect(crit).toContain("can come back as Crit DMG");
     const kept = row.find("[data-test-tdx-row-er-kept]").text();
-    expect(kept).toMatch(/^Keeps ER 8\.4%: the app knows no Energy Regen need for Phrolova \(in no saved team\)/);
+    expect(kept).toMatch(/^Keeps ER 8\.4%: the app knows no Energy Regen need for Phrolova \(in no saved team and no team you play\)/);
     expect(row.find("[data-test-tdx-row-er]").exists()).toBe(false);
     // the other echo re-rolls no crit line and holds no Energy Regen: neither note
     const other = view.find('[data-test-tdx-row="Phrolova|1"]');

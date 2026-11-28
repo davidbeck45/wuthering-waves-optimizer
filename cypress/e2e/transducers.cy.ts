@@ -181,7 +181,7 @@ describe("Echo Lab: Transducers tab", () => {
     waitForRun();
     // nobody on this account is in a saved team, so the app knows no Energy Regen need: such a line is kept, and the row says so
     cy.get("[data-test-tdx-row-er-kept]").should("have.length.at.least", 1);
-    cy.get("[data-test-tdx-row-er-kept]").first().should("contain.text", "the app knows no Energy Regen need for").and("contain.text", "save the team you play them in");
+    cy.get("[data-test-tdx-row-er-kept]").first().should("contain.text", "the app knows no Energy Regen need for").and("contain.text", "mark the team you play them in");
     cy.get("[data-test-tdx-row-er]").should("not.exist");
     cy.get("[data-test-tdx-repeat]").should("be.checked").click();
     query().then((q) => expect(q.get("repeat")).to.eq("0"));

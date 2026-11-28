@@ -21,7 +21,11 @@
       <p v-if="queue.length" class="mt-2 flex flex-wrap items-center gap-x-2 text-sm" role="status" data-test-tdx-progress :data-running="running ? 'yes' : 'no'">
         <span v-if="running" class="loading loading-spinner loading-xs text-primary" aria-hidden="true"></span>
         <span>{{ answeredCount }} of {{ queue.length }} echoes read</span>
-        <span v-if="!running && runMs !== null" class="text-xs opacity-60">· {{ (runMs / 1000).toFixed(1) }} s</span>
+        <span v-if="!running && runMs !== null && savedAt === null" class="text-xs opacity-60">· {{ (runMs / 1000).toFixed(1) }} s</span>
+        <template v-if="!running && savedAt !== null">
+          <span class="text-xs opacity-70" :title="savedTitle(savedAt, 'Read again')" data-test-tdx-saved>· read earlier ({{ savedAgo(savedAt) }})</span>
+          <button type="button" class="tdx__reread btn btn-ghost btn-sm px-2" data-test-tdx-reread @click="readAgain">Read again</button>
+        </template>
         <span v-if="running && answeredCount" class="text-xs opacity-60">· the ranking fills in as each resonator's echoes are read</span>
       </p>
     </header>
@@ -73,7 +77,7 @@
             <dd>{{ signedPct(best.plan.top.gain, 2) }} with {{ best.plan.top.lines.map((l) => lineText(l.key, l.value)).join(", ") || "the lines it has" }}<template v-if="oneIn(best.plan.top.chance)"> ({{ oneIn(best.plan.top.chance) }}<template v-if="rareTopText(best.plan.top.chance)">: {{ rareTopText(best.plan.top.chance) }}</template>)</template></dd>
           </div>
         </dl>
-        <p v-if="best.erUnknown" class="el-er-short mt-2 text-xs" data-test-tdx-er-caution>Caution: this re-rolls Energy Regen, and the app knows no Energy Regen need for {{ characterName(best.advice.characterId) }} (they are in no saved team). Keep it if their rotation needs it.</p>
+        <p v-if="best.erUnknown" class="el-er-short mt-2 text-xs" data-test-tdx-er-caution>Caution: this re-rolls Energy Regen, and the app knows no Energy Regen need for {{ characterName(best.advice.characterId) }} (they are in no saved team and no team you play). Keep it if their rotation needs it.</p>
         <p v-else-if="keptErText(best.advice)" class="mt-2 text-xs opacity-70" data-test-tdx-er-kept>{{ keptErText(best.advice) }}</p>
         <EchoLabRerollLogButton :advice="best.advice" :plan="best.plan" />
         <p class="mt-2 text-xs opacity-70">Gains keep the better of the old and the new lines: you may discard a try, the Transducers are spent either way.</p>
@@ -143,7 +147,7 @@
           </label>
           <label class="flex cursor-pointer items-start gap-2 py-1">
             <input type="checkbox" class="toggle toggle-sm toggle-primary mt-0.5" :checked="view.keepEr" data-test-tdx-keep-er @change="set({ keepEr: ($event.target as HTMLInputElement).checked })" />
-            <span>Keep Energy Regen where the app knows no need <span class="block text-xs opacity-70">On, the safe choice: for a resonator in no saved team the app cannot tell how much Energy Regen their rotation needs, so their Energy Regen lines are kept, as on the Re-roll tab. Off: a plan may re-roll such a line, and says so. Saving the team you play them in tells the app their need for good.</span></span>
+            <span>Keep Energy Regen where the app knows no need <span class="block text-xs opacity-70">On, the safe choice: for a resonator in no saved team and no team you play the app cannot tell how much Energy Regen their rotation needs, so their Energy Regen lines are kept, as on the Re-roll tab. Off: a plan may re-roll such a line, and says so. Marking the team you play them in (under "Which team do you play them in?" here, or on the Energy check), or saving it, tells the app their need for good.</span></span>
           </label>
         </div>
       </div>
@@ -187,7 +191,7 @@
               <div class="font-semibold">{{ i + 1 }}. {{ characterName(s.advice.characterId) }}'s {{ echoName(s.advice.echo) }}: {{ s.tries }} tr{{ s.tries === 1 ? "y" : "ies" }}, {{ s.transducers }} Transducer{{ s.transducers === 1 ? "" : "s" }}</div>
               <div class="text-xs">Keep {{ planWords(s.advice, s.plan.lockedFields) || "nothing" }}; re-roll {{ planWords(s.advice, s.plan.rerolledFields) }}.</div>
               <div class="text-xs opacity-80" data-test-tdx-budget-any>{{ chanceText(s.pAny) }} chance at least one try improves it · {{ signedPct(s.expectedGain, 2) }} of {{ characterName(s.advice.characterId) }}'s rotation damage expected</div>
-              <div v-if="rerollsUnknownEr(s.advice, s.plan)" class="el-er-short text-xs" data-test-tdx-budget-er>Re-rolls Energy Regen: the app knows no Energy Regen need for {{ characterName(s.advice.characterId) }} (in no saved team).</div>
+              <div v-if="rerollsUnknownEr(s.advice, s.plan)" class="el-er-short text-xs" data-test-tdx-budget-er>Re-rolls Energy Regen: the app knows no Energy Regen need for {{ characterName(s.advice.characterId) }} (in no saved team and no team you play).</div>
             </li>
           </ol>
         </template>
@@ -248,7 +252,7 @@
               <p v-if="jointEr.get(row.key)" class="el-er-short mt-1 text-xs" data-test-tdx-row-er-joint>
                 Re-rolls Energy Regen, and so do {{ (jointEr.get(row.key) ?? 1) - 1 }} more of {{ characterName(row.advice.characterId) }}'s echoes here: each alone leaves {{ characterName(row.advice.characterId) }} at their Energy Regen need, all of them together would not. "I have N Transducers" above plans them together.
               </p>
-              <p v-if="row.erUnknown" class="el-er-short mt-1 text-xs" data-test-tdx-row-er>Re-rolls Energy Regen: the app knows no Energy Regen need for {{ characterName(row.advice.characterId) }} (in no saved team).</p>
+              <p v-if="row.erUnknown" class="el-er-short mt-1 text-xs" data-test-tdx-row-er>Re-rolls Energy Regen: the app knows no Energy Regen need for {{ characterName(row.advice.characterId) }} (in no saved team and no team you play).</p>
               <p v-else-if="keptErText(row.advice)" class="mt-1 text-xs opacity-70" data-test-tdx-row-er-kept>{{ keptErText(row.advice) }}</p>
               <p v-if="row.pays && critRerollText(row)" class="mt-1 text-xs opacity-70" data-test-tdx-row-crit>{{ critRerollText(row) }}</p>
               <EchoLabRerollLogButton :advice="row.advice" :plan="row.plan" />
@@ -333,6 +337,7 @@ import EchoLabRerollLogButton from "./EchoLabRerollLogButton.vue";
 import EchoLabTransducersNeeds from "./EchoLabTransducersNeeds.vue";
 import EchoLabTransducersSpare from "./EchoLabTransducersSpare.vue";
 import { useEnergyNeeds } from "../energy/useEnergyNeeds";
+import { savedAgo, savedTitle } from "../persist/savedResults";
 import { characterName, echoImage, echoName, fmtInt, lineText, pct, portrait, signedPct, slotLabel } from "./echoLabView";
 import { useEchoLab } from "./useEchoLab";
 import { gearRoleOf } from "../gearMap/gearMap";
@@ -498,6 +503,12 @@ async function runAll(): Promise<void> {
     runMs.value = performance.now() - started;
   }
 }
+/** batch 8 (saved-read): the oldest saved answer the tab shows, null when every one was read on this visit */
+const savedAt = computed(() => lab.rerollsSavedAt(queue.value, extra.value));
+function readAgain(): void {
+  lab.rereadRerolls();
+  void runAll();
+}
 // batch 8: the needs can change while the account stays the same (a team marked as played): read again then
 const energyNeeds = useEnergyNeeds();
 watch([queue, () => rerollExtraKey(extra.value), () => energyNeeds.needsEpoch?.value], () => void runAll(), { immediate: true });
@@ -505,6 +516,11 @@ onBeforeUnmount(() => controller?.abort());
 </script>
 
 <style scoped>
+/* a thumb's 44 px at any text size (DaisyUI's btn-sm is 2rem) */
+.tdx__reread {
+  min-height: 2.75rem;
+  height: auto;
+}
 /* a section the header links to: clear of the app's top bar when jumped to, no ring from a mouse jump */
 .tdx-anchor {
   scroll-margin-top: 5rem;
