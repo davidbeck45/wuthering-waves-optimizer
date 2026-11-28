@@ -44,7 +44,7 @@ export type EchoLabJob =
   | { kind: "potential"; echoId: string; target: PotentialTarget; options?: PotentialOptions }
   | { kind: "reroll"; characterId: string; slot: number; options?: RerollOptions }
   | { kind: "spareReroll"; echoId: string; target: SpareTarget; options?: RerollOptions }
-  | { kind: "rerollOutcome"; characterId: string; slot: number; lines: Array<{ key: string; value: number }> }
+  | { kind: "rerollOutcome"; characterId: string; slot: number; lines: Array<{ key: string; value: number }>; erNeed?: number | null }
   | { kind: "engineView"; characterId: string; options?: EngineViewOptions }
   | { kind: "tunerPlan"; options?: TunerPlanOptions }
   | { kind: "rollQuality"; echoId: string; target?: RollQualityTarget | null; options?: RollQualityOptions }
@@ -128,7 +128,7 @@ export async function runJob(session: LabSession, job: EchoLabJob, control: RunC
     case "spareReroll":
       return spareReroll(session, job.echoId, job.target, job.options, control);
     case "rerollOutcome":
-      return rerollOutcome(session, job.characterId, job.slot, job.lines, control);
+      return rerollOutcome(session, job.characterId, job.slot, job.lines, control, { erNeed: job.erNeed });
     case "engineView":
       return engineView(session, job.characterId, job.options, control);
     case "tunerPlan":

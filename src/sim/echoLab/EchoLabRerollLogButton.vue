@@ -2,7 +2,9 @@
   <div v-if="advice.lines.length === 5" class="mt-2">
     <button ref="opener" type="button" class="btn btn-sm btn-outline min-h-11" data-test-rlog-open :data-test-rlog-echo="advice.echoId ?? ''" @click="open">I re-rolled this</button>
     <dialog ref="dialog" class="modal modal-bottom sm:modal-middle" data-test-rlog-sheet :aria-labelledby="titleId" @close="onClose" @keydown.esc.prevent="dialog?.close()">
-      <div class="modal-box rlog-sheet max-h-[90dvh] max-w-lg p-0">
+      <!-- the sheet's content exists only once it has been opened: a ranking shows 20 rows and a best use, each with this
+           sheet, and their closed sheets were three quarters of the tab's elements (3,045 of 4,072 on a 24-resonator account) -->
+      <div v-if="shown" class="modal-box rlog-sheet max-h-[90dvh] max-w-lg p-0">
         <header class="border-b border-base-300 px-4 pb-3 pt-4">
           <div class="text-xs font-semibold uppercase tracking-wider opacity-60">{{ characterName(advice.characterId) }} · {{ slotLabel(advice.slot) }}</div>
           <h2 :id="titleId" class="text-lg font-bold leading-tight">Log a re-roll of {{ echoName(advice.echo) }}</h2>
@@ -146,8 +148,11 @@ function reset(): void {
   settled = false;
 }
 
+/** the sheet has been opened at least once (its content stays after that, so a close can fade out what it showed) */
+const shown = ref(false);
 async function open(): Promise<void> {
   reset();
+  shown.value = true;
   await nextTick();
   dialog.value?.showModal?.();
 }

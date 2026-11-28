@@ -112,6 +112,18 @@ async function choose(w: ReturnType<typeof mountSheet>, sel: string, value: stri
 }
 
 describe("the 'I re-rolled this' sheet", () => {
+  it("is an empty shell until its button is pressed: a ranking carries one on every row", async () => {
+    const w = mountSheet();
+    const sheet = w.find("[data-test-rlog-sheet]");
+    expect(sheet.exists()).toBe(true);
+    expect(sheet.find("[data-test-rlog-keep]").exists()).toBe(false);
+    expect(sheet.findAll("select")).toHaveLength(0);
+    await w.find("[data-test-rlog-open]").trigger("click");
+    await flush();
+    expect(sheet.findAll("[data-test-rlog-keep]").length).toBe(5);
+    w.unmount();
+  });
+
   it("starts from the plan's lines kept, offers only stats the kept lines do not hold, never one twice, only the game's values", async () => {
     const w = mountSheet();
     await w.find("[data-test-rlog-open]").trigger("click");
