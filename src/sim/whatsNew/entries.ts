@@ -38,6 +38,44 @@ export const TAG_LABELS: Record<WhatsNewTag, string> = {
 export const WHATS_NEW: readonly WhatsNewEntry[] = [
   // ==== ADD NEW ENTRIES HERE, newest first (one block per release day, format in the header above) ====
 
+  // ---- batch 8 (four additions to the Transducers tab; built 2026-11-28). The date is the day it reaches the site: set it at the push
+  {
+    id: "teams-i-play",
+    date: "2026-11-28",
+    title: "Tell the app which team you play each resonator in",
+    text: "The app reads a resonator's Energy Regen need from a team, and until now only from the teams you saved. The Transducers tab now lists the resonators it knows no need for and offers the strongest team your account can field with each: tap I play this team, and the ranking, the Re-roll tab and the benchmarks use what that team needs. If the team asks no Energy Regen of them, their Energy Regen lines become free to re-roll.",
+    where: "Tools+ menu › Echo Lab › Transducers › Which team do you play them in?",
+    link: "/echo-lab?tab=transducers",
+    tag: "tool",
+  },
+  {
+    id: "transducers-spare-echoes",
+    date: "2026-11-28",
+    title: "Spare echoes worth a Transducer",
+    text: "The Transducers tab now reads the echoes nobody wears too: which spare to re-roll, which lines to keep, and whose echo it would replace. Every chance and gain is against the echo that resonator wears now, because a re-rolled spare only pays once it is equipped. One press reads them all, and a line says how the best spare compares with the best echo you already wear.",
+    where: "Tools+ menu › Echo Lab › Transducers › Spare echoes worth a Transducer",
+    link: "/echo-lab?tab=transducers",
+    tag: "tool",
+  },
+  {
+    id: "transducer-reroll-log",
+    date: "2026-11-28",
+    title: "Log your Transducer re-rolls",
+    text: "Tap I re-rolled this on a Transducers row and pick what the game showed. The app updates the echo if you kept the result, measures the try against the chances it showed you, and keeps a log. After a few tries the log says whether the game lets a re-rolled line come back as the stat it was, which is what decides whether keeping Crit Rate and Crit DMG is always right.",
+    where: "Tools+ menu › Echo Lab › Transducers › I re-rolled this (on a row)",
+    link: "/echo-lab?tab=transducers",
+    tag: "tool",
+  },
+  {
+    id: "transducers-open-at-once",
+    date: "2026-11-28",
+    title: "The Transducers tab remembers what it read",
+    text: "Echo Lab keeps what it read about each echo in this browser, so the Transducers and Re-roll tabs show your ranking again without reading every echo a second time. After you change an echo, only that resonator's echoes are read again. The tab says when its answers were read, and Read again reads them all fresh.",
+    where: "Tools+ menu › Echo Lab › Transducers",
+    link: "/echo-lab?tab=transducers",
+    tag: "faster",
+  },
+
   // ---- on the site since 2026-11-28 (batch 7: the Transducer ranking; built 2026-11-26, shipped 2026-11-28 with batch 6)
   {
     id: "transducer-ranking",
