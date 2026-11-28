@@ -209,6 +209,22 @@ describe("the 'I re-rolled this' sheet", () => {
     w.unmount();
   });
 
+  it("a kept result the page never wrote (reloaded, or left with Back, before the sheet closed) can still be put on the echo from the log", async () => {
+    const after = [BEFORE[0], BEFORE[1], { field: 3, key: "EnergyRegen", value: 6.8 }, { field: 4, key: "HP", value: 7.9 }, BEFORE[4]];
+    const entry: RerollLogEntry = { id: "p", at: 1, characterId: "Phrolova", slot: 1, echoId: "e1", echo: "Tambourinist", before: BEFORE, keptFields: [1, 2, 5], after, result: "kept", cost: 2, advice: null, measured: 0.03, written: false };
+    localStorage.setItem(REROLL_LOG_KEY, JSON.stringify({ v: 1, entries: [entry] }));
+    window.dispatchEvent(new StorageEvent("storage", { key: REROLL_LOG_KEY }));
+    const log = mount(EchoLabRerollLog, { props: { advices: [advice], view: DEFAULT_VIEW } });
+    await flush();
+    expect(log.find("[data-test-rlog-entry-pending='p']").text()).toContain("Not on the echo yet");
+    await log.find("[data-test-rlog-entry-write='p']").trigger("click");
+    expect(inventory.getEchoById("e1").echoSubStatsType3).toBe("EnergyRegen");
+    expect(inventory.getEchoById("e1").echoSubStatsValue4).toBe(7.9);
+    expect(log.find("[data-test-rlog-entry-write='p']").exists()).toBe(false);
+    expect(log.find("[data-test-rlog-entry-undo]").exists()).toBe(true);
+    log.unmount();
+  });
+
   it("a discarded result, or one the player chose not to write, changes nothing but the log", async () => {
     const w = mountSheet();
     for (const result of ["discarded", "kept"] as const) {

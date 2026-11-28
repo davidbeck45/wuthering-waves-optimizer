@@ -65,9 +65,11 @@
             <template v-if="e.advice"> · expected gain shown then {{ signedPct(e.advice.expectedGain, 2) }}, chance to improve {{ pct(e.advice.pImprove, 0) }}</template>
           </div>
           <p v-if="choiceNote(e, (x) => signedPct(x, 2))" class="mt-1 text-xs font-semibold" :data-test-rlog-entry-note="e.id">{{ choiceNote(e, (x) => signedPct(x, 2)) }}</p>
+          <p v-if="pendingWrite(e)" class="mt-1 text-xs" :data-test-rlog-entry-pending="e.id">Not on the echo yet: the page was left (or the echo changed) before the sheet closed, so the new lines were not written.</p>
           <p v-if="!e.written && e.result === 'kept' && !e.echoId" class="mt-1 text-xs opacity-70">Inside the build, not the inventory: not written here.</p>
           <p v-if="messages.get(e.id)" class="mt-1 text-xs" role="status">{{ messages.get(e.id) }}</p>
           <div class="mt-2 flex flex-wrap gap-2">
+            <button v-if="pendingWrite(e)" type="button" class="btn btn-sm min-h-11" :data-test-rlog-entry-write="e.id" @click="doWrite(e.id)">Put the new lines on the echo</button>
             <button v-if="e.written && !e.undone" type="button" class="btn btn-sm min-h-11" :data-test-rlog-entry-undo="e.id" @click="doUndo(e.id)">Undo: put the old lines back</button>
             <button type="button" class="btn btn-sm btn-ghost min-h-11" :data-test-rlog-entry-remove="e.id" :aria-label="`Remove this entry: ${characterName(e.characterId)}'s ${echoName(e.echo)}, ${dateText(e.at)}`" @click="rlog.remove(e.id)">Remove</button>
           </div>
@@ -87,7 +89,7 @@ import { computed, reactive, ref } from "vue";
 import { useRoute } from "vue-router";
 import type { RerollAdviceResult } from "./rerollAdvice";
 import { viewToQuery, type TransducerView } from "./transducerView";
-import { cameBack, choiceNote, logTotals, measureScale } from "./rerollLog";
+import { cameBack, choiceNote, logTotals, measureScale, type RerollLogEntry } from "./rerollLog";
 import { useRerollLog } from "./rerollLogStore";
 import { characterName, echoName, lineText, pct, signedPct, slotLabel } from "./echoLabView";
 
@@ -108,6 +110,15 @@ const repeatTo = computed(() => ({ path: route.path, query: { ...route.query, ..
 const messages = reactive(new Map<string, string>());
 
 const dateText = (at: number): string => new Date(at).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+
+/** A kept result on an inventory echo that never reached it: the sheet writes on its close, which a reload, Back out of
+ *  the app or a closed tab skip. The open sheet's own entry is not shown here (the dialog is modal and writes on close). */
+const pendingWrite = (e: RerollLogEntry): boolean => e.result === "kept" && !e.written && !e.undone && Boolean(e.echoId) && rlog.inInventory(e.echoId);
+
+function doWrite(id: string): void {
+  const r = rlog.writeLines(id);
+  messages.set(id, r === "done" ? "The echo has the new lines now." : r === "changed" ? "The echo's lines changed since the try: they are left as they are now." : "The echo is no longer in your inventory.");
+}
 
 function doUndo(id: string): void {
   const r = rlog.undo(id);
