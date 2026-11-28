@@ -287,12 +287,50 @@ async function computeRerollAdvice(
   options: RerollOptions,
   control: RunControl,
 ): Promise<RerollAdviceResult> {
-  const pace = makePacer(control);
-  const lockCosts = options.lockCosts ?? DEFAULT_LOCK_COSTS;
   const startScorings = session.scorings;
   const sets = await echoLockSets(session, characterId, slot, options, control);
+  const { lines, plans, recommended, allPlans } = await rerollPlans(sets, options, control);
+  const { erNeed, erHave } = sets;
+
+  return {
+    characterId: sets.characterId,
+    name: sets.name,
+    slot,
+    echoId: sets.echoId,
+    echo: sets.echo,
+    base: sets.labBase,
+    lines,
+    plans,
+    recommended,
+    allPlans,
+    lockCostNote: LOCK_COST_NOTE,
+    assumptions: rerollAssumptions(options.canRepeat ?? true, erNeed),
+    scorings: session.scorings - startScorings,
+    erNeed,
+    erHave,
+  };
+}
+
+/** What the plans of one echo stand on: its lines, the score every lock set is read against, the anchors, the reader. */
+export type RerollPlanInput = Pick<EchoLockSets, "lines" | "base" | "erNeed" | "erHave" | "anchors" | "reader">;
+
+/**
+ * Steps 3 to 5 of an advice: every lock set through the reader, per line its worth against a fresh line in its place,
+ * the best set at each number of kept lines, the recommended plan and all 31. `rerollAdvice` reads an equipped echo's
+ * plans with it; spareTransducers.ts a spare's, measured against the echo worn in the slot (`reader` with
+ * `baseIsEcho: false`, `base` = the build as it is, `anchors[full]` = the spare as it is).
+ */
+export async function rerollPlans(
+  sets: RerollPlanInput,
+  options: RerollOptions = {},
+  control: RunControl = {},
+): Promise<Pick<RerollAdviceResult, "lines" | "plans" | "recommended" | "allPlans">> {
   const { lines, base, erNeed, erHave, anchors, reader } = sets;
+  const pace = makePacer(control);
+  const lockCosts = options.lockCosts ?? DEFAULT_LOCK_COSTS;
   const full = (1 << lines.length) - 1;
+  // the score with the echo as it is: the build's own score for an equipped echo (anchors[full] = base)
+  const own = Number.isFinite(anchors[full]) ? anchors[full] : base;
 
   // 3. every lock set through the model
   const stats = new Map<number, LockSetStats>();
@@ -305,7 +343,7 @@ async function computeRerollAdvice(
   const perLine: LineAdvice[] = lines.map((line, i) => {
     const others = full & ~(1 << i);
     const without = anchors[others];
-    const worth = relGain(without, base);
+    const worth = relGain(without, own);
     // the one-line re-roll's average result, on the scale of the build without the line
     const fresh = without > 0 ? (base * (1 + (stats.get(others)?.expectedChange ?? 0))) / without - 1 : 0;
     // the hard rule: an ER line the build can't lose without falling under its need is never re-rolled
@@ -374,23 +412,7 @@ async function computeRerollAdvice(
     .map((mask) => planOf(stats.get(mask) as LockSetStats))
     .sort((a, b) => Number(rerollsFloor(a)) - Number(rerollsFloor(b)) || b.gainPerTransducer - a.gainPerTransducer || a.cost - b.cost || b.locks - a.locks);
 
-  return {
-    characterId: sets.characterId,
-    name: sets.name,
-    slot,
-    echoId: sets.echoId,
-    echo: sets.echo,
-    base: sets.labBase,
-    lines: [...perLine].sort((a, b) => a.rank - b.rank),
-    plans,
-    recommended,
-    allPlans,
-    lockCostNote: LOCK_COST_NOTE,
-    assumptions: rerollAssumptions(options.canRepeat ?? true, erNeed),
-    scorings: session.scorings - startScorings,
-    erNeed,
-    erHave,
-  };
+  return { lines: [...perLine].sort((a, b) => a.rank - b.rank), plans, recommended, allPlans };
 }
 
 /** The assumption line the advice adds when it respects an ER need. */
