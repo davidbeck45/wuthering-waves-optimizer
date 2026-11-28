@@ -208,4 +208,56 @@ describe("Spare echoes on the public test account, against the engine", () => {
     },
     T,
   );
+
+  it(
+    "with a need known: the spare's own Energy Regen line that holds the need up is never re-rolled, and a spare without one that leaves the build short reads the shortfall in its figures",
+    async () => {
+      const pass = await bestOwners(createLabSession(clone()), {}, quiet);
+      const c = spareCandidates(pass).candidates[0];
+      const target = { characterId: c.best!.characterId, slot: c.best!.slot };
+      const wornId = String(c.best!.replacedEchoId);
+      const lineAt = (rec: any, key: string): number => [1, 2, 3, 4, 5].find((n) => rec[`echoSubStatsType${n}`] === key) ?? 0;
+      const setEr = (rec: any, value: number | null): void => {
+        const at = lineAt(rec, "EnergyRegen");
+        if (value == null) {
+          if (!at) return;
+          const free = SUBSTAT_KEYS.find((k) => k !== "EnergyRegen" && !lineAt(rec, k))!;
+          rec[`echoSubStatsType${at}`] = free;
+          rec[`echoSubStatsValue${at}`] = tier(free, 3);
+          return;
+        }
+        const n = at || [1, 2, 3, 4, 5].find((i) => !/^Crit/.test(rec[`echoSubStatsType${i}`]))!;
+        rec[`echoSubStatsType${n}`] = "EnergyRegen";
+        rec[`echoSubStatsValue${n}`] = value;
+      };
+      const run = async (wornEr: number | null, spareEr: number | null, erNeed: number) => {
+        const acct = clone();
+        const byId = (id: string) => acct.echoes.find((e: any) => e.echoId === id) as any;
+        setEr(byId(wornId), wornEr);
+        setEr(byId(c.echoId), spareEr);
+        return spareReroll(createLabSession(acct), c.echoId, target, { erNeed }, quiet);
+      };
+
+      // 1. the spare's 12.4 in the slot: the build has `have`; a need 5 points under it needs the line
+      const probe = await run(12.4, 12.4, 1);
+      const have = probe.advice.erHave!;
+      expect(have).toBeGreaterThan(100);
+      const held = await run(12.4, 12.4, have - 5);
+      const er = held.advice.lines.find((l) => l.key === "EnergyRegen")!;
+      expect(er.erFloor).toBe(true);
+      for (const plan of held.advice.plans.filter((p) => p.locks > 0)) expect(plan.lockedFields).toContain(er.field);
+      if (held.advice.recommended) expect(held.advice.recommended.lockedFields).toContain(er.field);
+      expect(held.erLoss).toBeNull();
+
+      // 2. no Energy Regen on the spare in place of the worn 10.8 the build needs: short with the spare in, and the
+      //    figures carry it (the same spare reads lower against the need than with none)
+      const loose = await run(10.8, null, 1);
+      const short = await run(10.8, null, loose.advice.erHave! + 5);
+      expect(short.advice.erHave!).toBeLessThan(short.advice.erNeed!);
+      expect(short.asIs).toBeLessThan(loose.asIs);
+      const best = (r: typeof short) => Math.max(0, ...r.advice.plans.map((p) => p.expectedGain));
+      expect(best(short)).toBeLessThanOrEqual(best(loose) + 1e-12);
+    },
+    T,
+  );
 });
