@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import fixture from "./__fixtures__/echoLabAccount.json";
 import { createLabSession, echoLines, prepareCharacter, scoreBuild, withLines, withSlotRecord, type LabAccount } from "./core";
 import { rerollOutcome } from "./rerollOutcome";
+import { echoLockSets } from "./rerollAdvice";
 
 const account = (): LabAccount => JSON.parse(JSON.stringify(fixture));
 const quiet = { yieldMs: 0 };
@@ -51,6 +52,24 @@ describe("rerollOutcome", () => {
     const clone = withSlotRecord(session, lab, 1, withLines(own.record, next));
     expect(result.score).toBeCloseTo(await scoreBuild(session, lab, clone.characters, clone.echoes), 6);
   }, T);
+
+  it("with an Energy Regen need, reads the new lines on the advice's own scale (damage × the Energy Regen factor)", async () => {
+    // an HP line re-rolled into Energy Regen: the static engine's damage barely moves, the need's deficit shrinks. The
+    // advice (echoLockSets) scores every line set as damage × (1 − deficit); the measure has to be that same figure
+    const session = createLabSession(account());
+    const lab = (await prepareCharacter(session, "Cartethyia"))!;
+    const lines = echoLines(lab.slots[0]!.record).map((l) => ({ key: l.key, value: l.value }));
+    const next = lines.map((l) => (l.key === "HP_FLAT" ? { key: "EnergyRegen", value: 10.8 } : l));
+    const erNeed = 125;
+    const result = await rerollOutcome(session, "Cartethyia", 0, next, quiet, { erNeed });
+    const sets = await echoLockSets(createLabSession(account()), "Cartethyia", 0, { erNeed }, quiet);
+    expect(sets.base).toBeGreaterThan(0);
+    expect(sets.base).toBeLessThan(lab.base);
+    expect(result.base).toBeCloseTo(sets.base, 6);
+    expect(result.change).toBeCloseTo((await sets.scoreLines(next)) / sets.base - 1, 9);
+    const damageOnly = await rerollOutcome(session, "Cartethyia", 0, next, quiet);
+    expect(result.change - damageOnly.change).toBeGreaterThan(0.01);
+  }, 120_000);
 
   it("says why a resonator or a slot cannot be read", async () => {
     const session = createLabSession(account());

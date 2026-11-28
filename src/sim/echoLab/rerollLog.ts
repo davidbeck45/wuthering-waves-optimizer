@@ -45,8 +45,11 @@ export interface RerollLogEntry {
   cost: number;
   /** what the advice said at the time for these lines kept; null when it had nothing for them */
   advice: { pImprove: number; expectedGain: number; canRepeat: boolean } | null;
-  /** the engine's change of the build's rotation damage with the new lines, against the lines before; null: not measured */
+  /** the engine's change of the build's rotation damage with the new lines, against the lines before; null: not measured.
+   *  With `erNeed` both are damage × (1 − Energy Regen deficit), the scale the advice's expected gain is on */
   measured: number | null;
+  /** the Energy Regen need (%) the advice and the measure were read with; absent: none known */
+  erNeed?: number;
   /** the new lines were written to the inventory echo */
   written: boolean;
   /** the player pressed Undo: the old lines went back */
@@ -98,6 +101,7 @@ export function normalizeEntry(v: any): RerollLogEntry | null {
     cost,
     advice,
     measured: num(v.measured),
+    ...((num(v.erNeed) ?? 0) > 0 ? { erNeed: v.erNeed } : {}),
     written: v.written === true,
     ...(v.undone === true ? { undone: true } : {}),
   };
@@ -246,6 +250,10 @@ export function logTotals(entries: readonly RerollLogEntry[]): LogTotals {
   }
   return out;
 }
+
+/** What a measure and an expected gain are a share of, in words: with an Energy Regen need both count it. */
+export const measureScale = (name: string, erNeed: number | null | undefined): string =>
+  erNeed != null && erNeed > 0 ? `of ${name}'s rotation damage, counting their Energy Regen need of ${Math.round(erNeed * 10) / 10} %` : `of ${name}'s rotation damage`;
 
 /** Newest first. */
 export const newestFirst = (entries: readonly RerollLogEntry[]): RerollLogEntry[] => [...entries].sort((a, b) => b.at - a.at);

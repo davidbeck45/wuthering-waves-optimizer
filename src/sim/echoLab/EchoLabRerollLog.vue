@@ -54,7 +54,7 @@
             </template>
           </div>
           <div class="mt-1.5 text-xs" data-test-rlog-entry-gain>
-            <template v-if="e.measured != null">The new lines: {{ signedPct(e.measured, 2) }} of {{ characterName(e.characterId) }}'s rotation damage</template>
+            <template v-if="e.measured != null">The new lines: {{ signedPct(e.measured, 2) }} {{ measureScale(characterName(e.characterId), e.erNeed) }}</template>
             <template v-else>Not measured</template>
             <template v-if="e.advice"> · expected gain shown then {{ signedPct(e.advice.expectedGain, 2) }}, chance to improve {{ pct(e.advice.pImprove, 0) }}</template>
           </div>
@@ -80,7 +80,7 @@ import { computed, reactive, ref } from "vue";
 import { useRoute } from "vue-router";
 import type { RerollAdviceResult } from "./rerollAdvice";
 import { viewToQuery, type TransducerView } from "./transducerView";
-import { cameBack, logTotals } from "./rerollLog";
+import { cameBack, logTotals, measureScale } from "./rerollLog";
 import { useRerollLog } from "./rerollLogStore";
 import { characterName, echoName, lineText, pct, signedPct, slotLabel } from "./echoLabView";
 

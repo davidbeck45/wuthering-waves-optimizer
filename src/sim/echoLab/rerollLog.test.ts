@@ -11,6 +11,7 @@ import {
   cameBackOf,
   costOfTry,
   logTotals,
+  measureScale,
   newestFirst,
   parseLog,
   readLog,
@@ -167,6 +168,14 @@ describe("the stored log", () => {
     const full = { getItem: () => null, setItem: () => { throw new Error("QuotaExceededError"); } };
     expect(writeLog(withEntry(parseLog(null), entry()), full)).toBe(false);
     expect(readLog({ getItem: () => { throw new Error("blocked"); }, setItem: () => {} }).entries).toEqual([]);
+  });
+
+  it("keeps the Energy Regen need a try was measured with, and the label says the figure counts it", () => {
+    const back = parseLog(JSON.stringify({ v: 1, entries: [entry({ id: "er", erNeed: 111.22 }), entry({ id: "no" })] })).entries;
+    expect(back.find((e) => e.id === "er")?.erNeed).toBe(111.22);
+    expect(back.find((e) => e.id === "no")).not.toHaveProperty("erNeed");
+    expect(measureScale("Aemeath", 111.22)).toBe("of Aemeath's rotation damage, counting their Energy Regen need of 111.2 %");
+    expect(measureScale("Zani", undefined)).toBe("of Zani's rotation damage");
   });
 
   it("goes with Delete your data, and is in every backup, which puts it back", () => {

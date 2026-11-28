@@ -64,7 +64,7 @@
 
         <div v-else class="space-y-2 px-4 py-3 text-sm" data-test-rlog-done aria-live="polite">
           <p class="font-semibold">Logged: {{ done.entry.result === "kept" ? "you kept the new lines" : "you discarded them" }}, {{ done.entry.cost }} Transducer{{ done.entry.cost === 1 ? "" : "s" }}.</p>
-          <p v-if="done.entry.measured != null" data-test-rlog-measured>The new lines: {{ signedPct(done.entry.measured, 2) }} of {{ characterName(advice.characterId) }}'s rotation damage, against the lines before (the damage engine's own score).</p>
+          <p v-if="done.entry.measured != null" data-test-rlog-measured>The new lines: {{ signedPct(done.entry.measured, 2) }} {{ measureScale(characterName(advice.characterId), done.entry.erNeed) }}, against the lines before (the damage engine's own score).</p>
           <p v-else class="opacity-80">The damage engine could not score the new lines; the try is logged without a measure.</p>
           <template v-if="done.writable">
             <p v-if="!skipped" data-test-rlog-will-write>When you close this, {{ echoName(advice.echo) }} in your inventory takes the new lines and the Echo Lab reads your account again. "Your re-rolls" below keeps an Undo.</p>
@@ -92,7 +92,7 @@
 // not hold and no other new line already took, the values are the tiers the game rolls for that stat.
 import { computed, nextTick, onBeforeUnmount, ref } from "vue";
 import type { LockPlan, RerollAdviceResult } from "./rerollAdvice";
-import { costOfTry, afterLines, statsOpen, validTry, type LogLine } from "./rerollLog";
+import { costOfTry, afterLines, measureScale, statsOpen, validTry, type LogLine } from "./rerollLog";
 import { useRerollLog, type LogTryOutcome } from "./rerollLogStore";
 import { characterName, echoName, lineText, signedPct, slotLabel } from "./echoLabView";
 import { SUBSTAT_LABELS, rollTiers, type SubstatKey } from "../substats/substatWeights";
