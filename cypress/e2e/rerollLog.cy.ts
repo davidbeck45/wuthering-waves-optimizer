@@ -172,7 +172,8 @@ describe("Echo Lab › Transducers: the re-roll log", () => {
       cy.get("[data-test-rlog-entry]").should("have.length", 1).scrollIntoView();
       inside("[data-test-rlog-section]");
       cy.get("[data-test-rlog-entry-remove]").each(($b) => expect($b[0].getBoundingClientRect().height).to.be.at.least(43.5));
-      cy.get("[data-test-tdx-row] [data-test-rlog-open]").first().scrollIntoView().click();
+      cy.get("[data-test-tdx-row] [data-test-rlog-open]").first().scrollIntoView();
+      cy.get("[data-test-tdx-row] [data-test-rlog-open]").first().click();
       cy.get("[data-test-rlog-sheet][open] [data-test-rlog-line]").first().should("exist");
       inside("[data-test-rlog-sheet][open]");
       cy.get("[data-test-rlog-sheet][open]").find("[data-test-rlog-keep], select, [data-test-rlog-save]").each(($b) => expect($b[0].getBoundingClientRect().height).to.be.at.least(43.5));
