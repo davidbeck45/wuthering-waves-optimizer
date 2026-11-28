@@ -44,6 +44,7 @@ const LABELS: Record<string, string> = {
   ranking: "Roster rankings",
   investPlan: "What to invest in next",
   echoLab: "Echo Lab",
+  echoLabReroll: "Echo Lab re-roll advice",
   weaponValue: "Weapon value",
   weaponSelector: "Weapon picks",
 };

@@ -28,6 +28,7 @@ import { autoTeamBuffs } from "../teamContext/autoTeamBuffs";
 import { erNeedsKey, erNeedsOf, erNeedsSettled } from "../energy/energySubstats";
 import { useEnergyNeeds } from "../energy/useEnergyNeeds";
 import { onSavedResultsCleared, savedSlot, tabCopyStamp } from "../persist/savedResults";
+import { isSavedReroll, REROLL_SAVED_CACHE, REROLL_SAVED_SCHEMA, rerollSavedKey, savedRerollId, slimAdvice, type SavedReroll } from "./rerollSaved";
 
 /** sessionStorage: the last pass and benchmarks of one account fingerprint (derived data, safe to drop) */
 export const ECHO_LAB_CACHE_KEY = "wtplus:echoLab:cache";
@@ -58,6 +59,17 @@ const benchmarks = shallowRef<BenchmarkBatchResult | null>(null);
 const benchStatus = reactive<JobStatus>(idle());
 /** re-roll advice by `${fingerprint}|${characterId}|${slot}` */
 const rerolls = reactive(new Map<string, RerollAdviceResult | { error: string }>());
+/** batch 8: each echo's advice is also saved in this browser (rerollSaved.ts), keyed by the resonator's own
+ *  fingerprint and the job's options; by the same key as `rerolls`, when an answer shown came from there (ms) */
+const rerollSavedAt = reactive(new Map<string, number>());
+const savedRerolls = savedSlot<SavedReroll>(REROLL_SAVED_CACHE, REROLL_SAVED_SCHEMA, isSavedReroll);
+/** the saved copies of every equipped echo, read at once (in parallel) the first time an echo is asked for under these
+ *  needs and options: the tab then fills in one go instead of one store read at a time */
+let rerollRestore: { key: string; done: Promise<void> } | null = null;
+/** answers the player asked to read again (`rereadRerolls`): never handed back from the saved copy */
+const rereadKeys = new Set<string>();
+/** the next re-roll job asks the worker to score again rather than answer from its cache (a read-again press) */
+let rerollFreshNext = false;
 /** the Tuner plan's candidates (the budget is applied on the page, tunerBudget.ts) */
 const tunerPlan = shallowRef<TunerCandidatesResult | null>(null);
 const tunerStatus = reactive<JobStatus>(idle());
@@ -303,6 +315,9 @@ function adopt(fingerprint: string): void {
   setLabs.clear();
   setLabTeams.clear();
   rerolls.clear();
+  rerollSavedAt.clear();
+  rerollRestore = null;
+  rereadKeys.clear();
   qualities.clear();
   ratings.clear();
   passSavedAt.value = null;
@@ -502,7 +517,52 @@ export function useEchoLab() {
 
   const rerollKey = (characterId: string, slot: number, extra?: RerollExtra): string => `${resultFingerprint.value}|${characterId}|${slot}${rerollExtraKey(extra)}`;
 
-  /** Re-roll advice for one equipped echo (cached per account state and per `extra`). */
+  /** The options a re-roll job is sent with: the one shape every page shares (`rerollOptionsFor`), and the tab's switches. */
+  function rerollOptionsOf(needs: Record<string, number>, characterId: string, extra?: RerollExtra): RerollOptions {
+    const options: RerollOptions = { ...rerollOptionsFor(needs, characterId) };
+    if (extra?.canRepeat === false) options.canRepeat = false;
+    // the Transducers tab's switch: let a plan re-roll Energy Regen the app knows no need for (kept otherwise)
+    if (extra?.rerollUnknownEr) delete options.keepUnknownEr;
+    return options;
+  }
+
+  /** A saved advice handed back into the page's map (never over an answer it already has, nor one asked to be read again). */
+  function adoptSaved(key: string, hit: { value: SavedReroll; savedAt: number }, whole: boolean): void {
+    if (rerolls.has(key) || rereadKeys.has(key)) return;
+    rerolls.set(key, hit.value.advice);
+    rerollSavedAt.set(key, hit.savedAt);
+    if (whole) askedShort.delete(key);
+    else askedShort.add(key);
+  }
+
+  /** Every equipped echo's saved advice under these needs and options, read in parallel, once per account state. */
+  function restoreRerolls(account: LabAccount, fingerprint: string, needs: Record<string, number>, whole: boolean, extra?: RerollExtra): Promise<void> {
+    const memo = `${fingerprint}|${erNeedsKey(needs)}|${rerollExtraKey(extra)}`;
+    if (rerollRestore?.key === memo) return rerollRestore.done;
+    const reads: Promise<void>[] = [];
+    // a Clear (in any tab) while these are read: what they bring back is not shown
+    const stamp = tabCopyStamp();
+    for (const [id, data] of Object.entries(account.characters ?? {})) {
+      if (!isSetUp(data)) continue;
+      const options = rerollOptionsOf(needs, id, extra);
+      for (let slot = 0; slot < 5; slot++) {
+        const key = rerollKey(id, slot, extra);
+        if (rerolls.has(key) || rereadKeys.has(key)) continue;
+        const saved = rerollSavedKey(account, id, slot, options);
+        reads.push(
+          savedRerolls.read(savedRerollId(saved)).then((hit) => {
+            if (hit && hit.value.key === saved && resultFingerprint.value === fingerprint && tabCopyStamp() === stamp) adoptSaved(key, hit, whole);
+          }),
+        );
+      }
+    }
+    const done = Promise.all(reads).then(() => undefined);
+    rerollRestore = { key: memo, done };
+    return done;
+  }
+
+  /** Re-roll advice for one equipped echo (cached per account state and per `extra`): this browser's saved copy when
+   *  everything it rests on is the same (rerollSaved.ts), a worker job otherwise, saved for next time. */
   async function runReroll(characterId: string, slot: number, signal: AbortSignal, extra?: RerollExtra): Promise<void> {
     const { account, fingerprint } = snapshot();
     adopt(fingerprint);
@@ -510,19 +570,38 @@ export function useEchoLab() {
     const held = rerolls.get(key);
     // an answer that failed is asked again (a page that asks again is retrying); a result stands
     if (held && !("error" in held) && !askedShort.has(key)) return;
+    // a Clear (in any tab) while this runs: what it read is not kept past it
+    const stamp = tabCopyStamp();
     try {
       // Wuthering Tools+ energy check: an ER line the build needs is locked, and ER counts as a floor
       const { needs, whole } = await lookupErNeeds(fingerprint);
-      const options: RerollOptions = { ...rerollOptionsFor(needs, characterId) };
-      if (extra?.canRepeat === false) options.canRepeat = false;
-      // the Transducers tab's switch: let a plan re-roll Energy Regen the app knows no need for (kept otherwise)
-      if (extra?.rerollUnknownEr) delete options.keepUnknownEr;
+      const options = rerollOptionsOf(needs, characterId, extra);
       if (signal.aborted) return;
-      const result = await getEchoLabClient().run({ kind: "reroll", characterId, slot, options }, account, { signal });
+      const saved = rerollSavedKey(account, characterId, slot, options);
+      if (!rereadKeys.has(key)) {
+        await restoreRerolls(account, fingerprint, needs, whole, extra);
+        if (resultFingerprint.value !== fingerprint || signal.aborted) return;
+        const restored = rerolls.get(key);
+        if (restored && !("error" in restored) && rerollSavedAt.has(key) && restored !== held) return;
+        // asked again after a short lookup (or the restore missed it): this echo's own copy, under today's options
+        const hit = await savedRerolls.read(savedRerollId(saved));
+        if (resultFingerprint.value !== fingerprint || signal.aborted) return;
+        if (hit && hit.value.key === saved && tabCopyStamp() === stamp) {
+          rerolls.delete(key);
+          adoptSaved(key, hit, whole);
+          return;
+        }
+      }
+      const fresh = rerollFreshNext;
+      rerollFreshNext = false;
+      const result = await getEchoLabClient().run({ kind: "reroll", characterId, slot, options }, account, { signal, fresh });
       if (resultFingerprint.value === fingerprint) {
         rerolls.set(key, result);
+        rerollSavedAt.delete(key);
+        rereadKeys.delete(key);
         if (whole) askedShort.delete(key);
         else askedShort.add(key);
+        if (tabCopyStamp() === stamp) void savedRerolls.write(savedRerollId(saved), { v: REROLL_SAVED_SCHEMA, key: saved, advice: slimAdvice(result) });
       }
     } catch (err) {
       if (!isCancel(err) && resultFingerprint.value === fingerprint) rerolls.set(key, { error: errorText(err) });
@@ -530,6 +609,32 @@ export function useEchoLab() {
   }
 
   const rerollOf = (characterId: string, slot: number, extra?: RerollExtra): RerollAdviceResult | { error: string } | null => rerolls.get(rerollKey(characterId, slot, extra)) ?? null;
+
+  /** When the advice shown for this echo was saved (ms), if it came from this browser's saved copy; null when it was
+   *  read on this visit (or is not read yet). */
+  const rerollSavedAtOf = (characterId: string, slot: number, extra?: RerollExtra): number | null => rerollSavedAt.get(rerollKey(characterId, slot, extra)) ?? null;
+
+  /** The oldest saved time among these echoes' advice shown (ms), null when every one of them was read on this visit:
+   *  what the Transducers tab says beside its progress ("read 2 h ago"). */
+  function rerollsSavedAt(items: ReadonlyArray<{ characterId: string; slot: number }>, extra?: RerollExtra): number | null {
+    let oldest: number | null = null;
+    for (const q of items) {
+      const at = rerollSavedAt.get(rerollKey(q.characterId, q.slot, extra));
+      if (at != null && rerolls.has(rerollKey(q.characterId, q.slot, extra)) && (oldest == null || at < oldest)) oldest = at;
+    }
+    return oldest;
+  }
+
+  /** Read every echo's advice again: the answers shown are dropped (saved ones and this visit's), the saved copies are
+   *  not handed back for them, and the next job asks the worker to score afresh. The page then runs its queue again. */
+  function rereadRerolls(): void {
+    for (const key of [...rerolls.keys()]) {
+      rereadKeys.add(key);
+      rerolls.delete(key);
+    }
+    rerollSavedAt.clear();
+    rerollFreshNext = true;
+  }
 
   /** The Tuner plan's candidates: every unfinished echo worth a Tuner, and where a fresh echo pays most. */
   async function runTunerPlan(options: { force?: boolean } = {}): Promise<void> {
@@ -756,6 +861,9 @@ export function useEchoLab() {
     checkBenchmarks,
     runReroll,
     rerollOf,
+    rerollSavedAtOf,
+    rerollsSavedAt,
+    rereadRerolls,
     tunerPlan,
     tunerStatus,
     runTunerPlan,
