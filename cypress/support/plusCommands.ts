@@ -45,8 +45,21 @@ export function deleteSavedResults(): Cypress.Chainable<string> {
     { log: false, timeout: 10000 },
   );
 }
+// A 1 x 1 transparent PNG: what an icon from an outside host is in a test.
+const PIXEL_PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
+const pixel = (): ArrayBuffer => Uint8Array.from(atob(PIXEL_PNG), (c) => c.charCodeAt(0)).buffer;
+
 beforeEach(() => {
   deleteSavedResults();
+  // The calculator's character data hotlinks about 1,100 skill and sequence icons from api.encore.moe. On 2026-11-28
+  // that host answered 522 after 20 s a request: the calculator page's load event took 65 s, and every spec that
+  // visits "/" timed out waiting for it (shell.cy.ts, twice in a row, on code that had passed minutes before). A spec
+  // must not hang on an outside host: e2e.ts stubs the fonts for the same reason. A spec's own intercept still wins.
+  cy.intercept("https://api.encore.moe/**", {
+    statusCode: 200,
+    headers: { "content-type": "image/png", "access-control-allow-origin": "*", "cache-control": "no-store" },
+    body: pixel(),
+  });
 });
 
 // Cypress's own extension point. The base no-unused-vars rule does not read TS type declarations (the namespace and
