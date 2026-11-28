@@ -22,12 +22,16 @@ const team = (ids: string[], total: number, needs: Record<string, number | null>
 let played: string[][];
 let checked: ReturnType<typeof ref<TeamView[]>>;
 const marks: string[][] = [];
+/** the `only` each mark was sent with (undefined: a whole-team mark) */
+const onlys: Array<readonly string[] | undefined> = [];
 
 beforeEach(() => {
   played = [];
   marks.length = 0;
+  onlys.length = 0;
   checked = ref<TeamView[]>([]);
-  const playedRef = ref<string[][]>([]);
+  // each mark with the members it counts for (null: every member)
+  const playedRef = ref<Array<{ ids: string[]; only: string[] | null }>>([]);
   const key = (ids: readonly (string | null)[]) => [...ids].filter(Boolean).sort().join("+");
   h.energy = {
     playedTeams: computed(() => []),
@@ -38,16 +42,22 @@ beforeEach(() => {
     release: vi.fn(),
     scanAll: vi.fn(),
     cancelScan: vi.fn(),
-    isPlayed: (ids: string[]) => playedRef.value.some((p) => key(p) === key(ids)),
-    unmarkPlayed: (ids: string[]) => {
-      playedRef.value = playedRef.value.filter((p) => key(p) !== key(ids));
-      played = playedRef.value;
+    isPlayed: (ids: string[], forId?: string) => playedRef.value.some((p) => key(p.ids) === key(ids) && (forId == null || p.only == null || p.only.includes(forId))),
+    unmarkPlayed: (ids: string[], options: { only?: readonly string[] } = {}) => {
+      playedRef.value = playedRef.value
+        .map((p) => (key(p.ids) !== key(ids) ? p : options.only ? { ...p, only: (p.only ?? p.ids).filter((id) => !options.only!.includes(id)) } : null))
+        .filter((p): p is { ids: string[]; only: string[] | null } => Boolean(p) && (p!.only == null || p!.only.length > 0));
+      played = playedRef.value.map((p) => p.ids);
       return true;
     },
-    markPlayed: (ids: string[]) => {
+    markPlayed: (ids: string[], options: { only?: readonly string[] } = {}) => {
       marks.push([...ids]);
-      playedRef.value = [...playedRef.value, [...ids]];
-      played = playedRef.value;
+      onlys.push(options.only);
+      const held = playedRef.value.find((p) => key(p.ids) === key(ids));
+      if (held) held.only = options.only && held.only ? [...held.only, ...options.only] : null;
+      else playedRef.value = [...playedRef.value, { ids: [...ids], only: options.only ? [...options.only] : null }];
+      playedRef.value = [...playedRef.value];
+      played = playedRef.value.map((p) => p.ids);
       return true;
     },
   };
@@ -91,23 +101,38 @@ describe("Which team do you play them in?", () => {
     expect(played).toHaveLength(2);
   });
 
-  it("says whose need a mark also raises: a team marked for one resonator speaks for its other members (second check)", async () => {
-    // Aemeath's saved team asks 111.3 %; the strongest team for Verina fields her at 116.4 %, for Lupa at 106.1 %
-    h.energy.floors = computed(() => new Map([["Aemeath", { need: 111.22 }], ["Lynae", { need: 118.9 }]]));
+  it("marks for the row's resonator only, and says so: the other members' needs do not change (follow-up)", async () => {
     checked.value = [
       team(["Verina", "Lynae", "Aemeath"], 314_628, { Verina: 194.79, Lynae: 124.85, Aemeath: 116.41 }),
       team(["Lupa", "Lynae", "Aemeath"], 369_029, { Lupa: 113.03, Lynae: 113.05, Aemeath: 106.08 }),
     ];
     const view = mountWith([advice("Verina", 0, true), advice("Lupa", 0, true)]);
-    const verina = view.find('[data-test-tdx-needs-row="Verina"] [data-test-tdx-needs-raises]');
-    expect(verina.text()).toContain("Marking it also raises the Energy Regen need of Lynae from 118.9% to 124.9% (Verina + Lynae + Aemeath), Aemeath from 111.3% to 116.5% (Verina + Lynae + Aemeath)");
-    expect(verina.text()).toContain("the most that any team you save or play asks of them");
-    // Lupa's team asks less of both than they have now: nothing to say there
-    expect(view.find('[data-test-tdx-needs-row="Lupa"] [data-test-tdx-needs-raises]').exists()).toBe(false);
-    const all = view.find("[data-test-tdx-needs-all-raises]");
-    expect(all.text()).toContain("Marking these teams also raises");
-    expect(all.text()).toContain("Aemeath from 111.3% to 116.5%");
-    expect(all.text()).not.toContain("Lupa from");
+    expect(view.find("[data-test-tdx-needs-lead]").text()).toContain("A mark here is about that resonator: the other members' needs do not change. To say you play a whole team, mark it on the Energy check.");
+    expect(view.find("[data-test-tdx-needs-raises]").exists()).toBe(false);
+    await view.find('[data-test-tdx-needs-row="Verina"] [data-test-tdx-needs-play]').trigger("click");
+    expect(onlys).toEqual([["Verina"]]);
+    expect(view.find('[data-test-tdx-needs-row="Verina"] [data-test-tdx-needs-play]').attributes("aria-pressed")).toBe("true");
+  });
+
+  it("\"all\" sends one only each", async () => {
+    checked.value = [team(["Cartethyia", "Ciaccona", "Mornye"], 350_000, { Cartethyia: 130 }), team(["Galbrena", "Qiuyuan", "Phrolova"], 300_000, { Galbrena: 118.2 })];
+    const view = mountWith([advice("Cartethyia", 0, true), advice("Galbrena", 0, true)]);
+    expect(view.find("[data-test-tdx-needs-all]").text()).toContain("Each mark counts for that resonator only.");
+    expect(view.find("[data-test-tdx-needs-all-raises]").exists()).toBe(false);
+    await view.find("[data-test-tdx-needs-all-btn]").trigger("click");
+    expect(onlys).toEqual([["Cartethyia"], ["Galbrena"]]);
+  });
+
+  it("a team marked for another resonator is not pressed on this row, and pressing it marks it for this one too", async () => {
+    // Galbrena and Qiuyuan share their strongest team; it is marked for Qiuyuan already
+    checked.value = [team(["Galbrena", "Qiuyuan", "Phrolova"], 300_000, { Galbrena: 118.2, Qiuyuan: 115.6 })];
+    const view = mountWith([advice("Galbrena", 0, true), advice("Qiuyuan", 0, true)]);
+    await view.find('[data-test-tdx-needs-row="Qiuyuan"] [data-test-tdx-needs-play]').trigger("click");
+    expect(view.find('[data-test-tdx-needs-row="Qiuyuan"] [data-test-tdx-needs-play]').attributes("aria-pressed")).toBe("true");
+    expect(view.find('[data-test-tdx-needs-row="Galbrena"] [data-test-tdx-needs-play]').attributes("aria-pressed")).toBe("false");
+    await view.find('[data-test-tdx-needs-row="Galbrena"] [data-test-tdx-needs-play]').trigger("click");
+    expect(onlys).toEqual([["Qiuyuan"], ["Galbrena"]]);
+    expect(view.find('[data-test-tdx-needs-row="Galbrena"] [data-test-tdx-needs-play]').attributes("aria-pressed")).toBe("true");
   });
 
   it("takes the mark off on a second press of the pressed button (second check)", async () => {
