@@ -1,0 +1,97 @@
+// Wuthering Tools+ batch 8: the Transducers tab's "Which team do you play them in?" block, over a stubbed energy check.
+// It lists the resonators whose echoes keep Energy Regen with no need known, suggests the strongest measured team with
+// the need there, marks a team as played, and offers the scan when nothing is measured. Nothing when nothing is unknown.
+import { mount } from "@vue/test-utils";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { computed, nextTick, reactive, ref } from "vue";
+import type { RerollAdviceResult } from "./rerollAdvice";
+import type { TeamView } from "../energy/useEnergyNeeds";
+
+const h = vi.hoisted(() => ({ energy: null as unknown as Record<string, unknown> }));
+vi.mock("../energy/useEnergyNeeds", () => ({ useEnergyNeeds: () => h.energy }));
+vi.mock("vue-router", () => ({ RouterLink: { template: "<a><slot /></a>" } }));
+
+import EchoLabTransducersNeeds from "./EchoLabTransducersNeeds.vue";
+
+const advice = (characterId: string, slot: number, erLine: boolean, erNeed: number | null = null): RerollAdviceResult =>
+  ({ characterId, slot, erNeed, lines: [{ key: "EnergyRegen", value: 10.8, field: 0, erFloor: erLine }, { key: "CritRate", value: 8.1, field: 1 }] }) as unknown as RerollAdviceResult;
+const member = (appKey: string, need: number | null) => ({ appKey, name: appKey, need });
+const team = (ids: string[], total: number, needs: Record<string, number | null>): TeamView =>
+  ({ key: [...ids].sort().join("+"), id: [...ids].sort().join("+"), name: ids.join(" + "), source: "checked", characterIds: ids, state: { status: "ok" }, energy: { total, teamKey: "t1", members: ids.map((id) => member(id, needs[id] ?? null)) }, checks: ids.map((id) => ({ characterId: id, have: 105 })) }) as unknown as TeamView;
+
+let played: string[][];
+let checked: ReturnType<typeof ref<TeamView[]>>;
+const marks: string[][] = [];
+
+beforeEach(() => {
+  played = [];
+  marks.length = 0;
+  checked = ref<TeamView[]>([]);
+  const playedRef = ref<string[][]>([]);
+  const key = (ids: readonly (string | null)[]) => [...ids].filter(Boolean).sort().join("+");
+  h.energy = {
+    playedTeams: computed(() => []),
+    checkedTeams: checked,
+    haves: reactive({}),
+    scan: reactive({ status: "idle", done: 0, total: 0, message: "" }),
+    activate: vi.fn(),
+    release: vi.fn(),
+    scanAll: vi.fn(),
+    cancelScan: vi.fn(),
+    isPlayed: (ids: string[]) => playedRef.value.some((p) => key(p) === key(ids)),
+    markPlayed: (ids: string[]) => {
+      marks.push([...ids]);
+      playedRef.value = [...playedRef.value, [...ids]];
+      played = playedRef.value;
+      return true;
+    },
+  };
+});
+
+const mountWith = (advices: RerollAdviceResult[]) => mount(EchoLabTransducersNeeds, { props: { advices } });
+
+describe("Which team do you play them in?", () => {
+  it("renders nothing when every resonator has a need, or no kept Energy Regen line", () => {
+    const view = mountWith([advice("Cartethyia", 0, true, 120), advice("Galbrena", 0, false)]);
+    expect(view.find("[data-test-tdx-needs]").exists()).toBe(false);
+  });
+
+  it("suggests the strongest measured team with the need and the build's Energy Regen, and marks it as played", async () => {
+    checked.value = [team(["Galbrena", "Qiuyuan", "Phrolova"], 300_000, { Galbrena: 118.2 }), team(["Galbrena", "Lupa", "Shorekeeper"], 410_000, { Galbrena: 125 })];
+    const view = mountWith([advice("Galbrena", 0, true), advice("Galbrena", 3, true)]);
+    const row = view.find('[data-test-tdx-needs-row="Galbrena"]');
+    expect(row.text()).toContain("Energy Regen kept on 2 echoes");
+    expect(row.find("[data-test-tdx-needs-team]").text()).toContain("Strongest measured team");
+    expect(row.find("[data-test-tdx-needs-team]").text()).toContain("410,000");
+    expect(row.find("[data-test-tdx-needs-need]").text()).toMatch(/needs 125\.0\s?% Energy Regen; the build has 105\.0\s?%/);
+    // another team picked: the button marks that one
+    await row.find("[data-test-tdx-needs-select]").setValue(checked.value[0]!.id);
+    expect(row.find("[data-test-tdx-needs-team]").text()).toContain("Picked team");
+    await row.find("[data-test-tdx-needs-play]").trigger("click");
+    expect(marks).toEqual([["Galbrena", "Qiuyuan", "Phrolova"]]);
+    await nextTick();
+    expect(row.find("[data-test-tdx-needs-play]").attributes("aria-pressed")).toBe("true");
+  });
+
+  it("offers the scan when no team with them is measured, and one button for all with what it assumes", async () => {
+    checked.value = [team(["Cartethyia", "Ciaccona", "Mornye"], 350_000, { Cartethyia: 130 }), team(["Galbrena", "Qiuyuan", "Phrolova"], 300_000, { Galbrena: 118.2 })];
+    const view = mountWith([advice("Cartethyia", 0, true), advice("Galbrena", 0, true), advice("Iuno", 1, true)]);
+    expect(view.find('[data-test-tdx-needs-row="Iuno"] [data-test-tdx-needs-none]').exists()).toBe(true);
+    await view.find("[data-test-tdx-needs-scan-start]").trigger("click");
+    expect(h.energy.scanAll).toHaveBeenCalled();
+    const all = view.find("[data-test-tdx-needs-all]");
+    expect(all.text()).toContain("most damage per second at your account among the teams measured");
+    await all.find("[data-test-tdx-needs-all-btn]").trigger("click");
+    expect(marks.map((m) => [...m].sort().join("+"))).toEqual(["Cartethyia+Ciaccona+Mornye", "Galbrena+Phrolova+Qiuyuan"]);
+    expect(played).toHaveLength(2);
+  });
+
+  it("shows the scan's progress with a cancel", async () => {
+    (h.energy.scan as { status: string; done: number; total: number }).status = "running";
+    Object.assign(h.energy.scan as object, { done: 12, total: 150 });
+    const view = mountWith([advice("Iuno", 1, true)]);
+    expect(view.find("[data-test-tdx-needs-scan-progress]").text()).toContain("12 of 150");
+    await view.find("[data-test-tdx-needs-scan-cancel]").trigger("click");
+    expect(h.energy.cancelScan).toHaveBeenCalled();
+  });
+});
