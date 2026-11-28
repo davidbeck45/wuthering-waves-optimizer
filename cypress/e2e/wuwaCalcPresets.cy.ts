@@ -11,6 +11,10 @@ const namesOnlyAppCharacters = (name: string): boolean => {
   return mates.length === 2 && mates.every((key) => manifest.characters.includes(key));
 };
 
+// the presets modal's code and data load on its first open: 4 s is not always enough under `vite dev` on a 2-core runner
+// (fightPages.cy.ts lost this very assertion to it on GitHub, run 46123042574)
+const OPENS = { timeout: 30000 };
+
 describe("wuwa_calc stock presets", () => {
   beforeEach(() => {
     cy.visit("/");
@@ -24,7 +28,7 @@ describe("wuwa_calc stock presets", () => {
     cy.get('[data-test-rotations-action="presets"]').click();
     // assert on the dialog's open state, not on visibility: DaisyUI's open
     // transition (opacity 0 → 1) never advances in a frame-starved headless run
-    cy.get("[data-test-rotations-presets-modal]").should("have.attr", "open");
+    cy.get("[data-test-rotations-presets-modal]", OPENS).should("have.attr", "open");
     // the sequence-breakpoints table (Track I phase 2): Xuanling's S2 changes her start-of-combat chain, not the loop
     // (S1 until Riley's 9dbffa1, 2026-10-20)
     cy.get("[data-test-rotations-breakpoints]").should("contain.text", "Sequence breakpoints").and("contain.text", "S2 changes only the opener");
@@ -44,7 +48,7 @@ describe("wuwa_calc stock presets", () => {
     cy.get('[data-test-calculator-nav="rotations"]').click();
     cy.get('[data-test="rotations-overflow-menu"]').click();
     cy.get('[data-test-rotations-action="presets"]').click();
-    cy.get("[data-test-rotations-presets-modal]").should("have.attr", "open");
+    cy.get("[data-test-rotations-presets-modal]", OPENS).should("have.attr", "open");
   };
   /** every wuwa_calc card in the open modal names two teammates the app has */
   const everyCardIsFieldable = (): void => {

@@ -78,7 +78,9 @@ describe("fight pages", () => {
     cy.get("[data-test-rotations-empty-state]").should("have.length", 1).and("be.visible").and("contain.text", "No rotations yet");
     cy.get("[data-test-rotations-empty]").should("not.exist");
     cy.get("[data-test-rotations-empty-presets]").should("have.length", 1).and("be.visible").click();
-    cy.get("[data-test-rotations-presets-modal]").should("have.attr", "open");
+    // the modal's code and its presets load on the first press: under `vite dev` on GitHub's 2-core runner that once
+    // took longer than the default 4 s (run 46123042574, 2026-11-28: this line, on a commit that changed nothing here)
+    cy.get("[data-test-rotations-presets-modal]", { timeout: 30000 }).should("have.attr", "open");
     cy.get("[data-test-rotations-presets-cancel]").click();
     cy.get("[data-test-rotations-empty-create]").should("have.length", 1).click();
     cy.get("[data-test-rotations-empty-state]").should("not.exist");
