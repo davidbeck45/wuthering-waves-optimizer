@@ -15,15 +15,21 @@
         </div>
         <div>
           <dt class="text-xs opacity-70">Gain you kept, added over the echoes (each a share of that resonator's rotation damage)</dt>
-          <dd class="font-semibold" data-test-rlog-gain>{{ signedPct(totals.gainKept, 2) }}<span class="font-normal opacity-80">; the expected gains shown then add to {{ signedPct(totals.gainExpected, 2) }}</span></dd>
+          <dd class="font-semibold" data-test-rlog-gain>{{ signedPct(totals.gainKept, 2) }}<span class="font-normal opacity-80">; the expected gains shown then, over the same {{ totals.compared }} measured tr{{ totals.compared === 1 ? "y" : "ies" }} kept or discarded (each counting a better result kept, a worse one discarded), add to {{ signedPct(totals.gainExpected, 2) }}</span></dd>
         </div>
       </dl>
 
       <div class="mt-3 rounded-lg bg-base-200 p-3 text-sm" data-test-rlog-rule>
         <h4 class="text-xs font-semibold uppercase tracking-wider opacity-70">What your log says about the game's rule</h4>
-        <p v-if="rule.verdict === 'seen'" class="mt-1" data-test-rlog-rule-seen>
-          The game lets a re-rolled line come back as the stat it was: seen {{ rule.seen }} time{{ rule.seen === 1 ? "" : "s" }} in your {{ rule.tries }} tr{{ rule.tries === 1 ? "y" : "ies" }}. That is the tab's default.
-        </p>
+        <template v-if="rule.verdict === 'seen'">
+          <p class="mt-1" data-test-rlog-rule-seen>
+            The game lets a re-rolled line come back as the stat it was: seen {{ rule.seen }} time{{ rule.seen === 1 ? "" : "s" }} in your {{ rule.tries }} tr{{ rule.tries === 1 ? "y" : "ies" }}. That is the tab's default.
+          </p>
+          <p v-if="!view.repeat" class="mt-1" data-test-rlog-rule-back>
+            The ranking is reading it the other way now (the switch is off):
+            <RouterLink class="link link-primary" :to="repeatTo" data-test-rlog-rule-back-link>read it with re-rolled lines able to come back</RouterLink>.
+          </p>
+        </template>
         <template v-else-if="rule.tries">
           <p class="mt-1" data-test-rlog-rule-none>
             No re-rolled line came back as a stat re-rolled in that try, in {{ rule.tries }} tr{{ rule.tries === 1 ? "y" : "ies" }}. If the game allowed it, about {{ rule.expected.toFixed(1) }} would be expected, and seeing none would happen by luck {{ pct(rule.pNone, rule.pNone < 0.1 ? 1 : 0) }} of the time.
@@ -58,6 +64,7 @@
             <template v-else>Not measured</template>
             <template v-if="e.advice"> · expected gain shown then {{ signedPct(e.advice.expectedGain, 2) }}, chance to improve {{ pct(e.advice.pImprove, 0) }}</template>
           </div>
+          <p v-if="choiceNote(e, (x) => signedPct(x, 2))" class="mt-1 text-xs font-semibold" :data-test-rlog-entry-note="e.id">{{ choiceNote(e, (x) => signedPct(x, 2)) }}</p>
           <p v-if="!e.written && e.result === 'kept' && !e.echoId" class="mt-1 text-xs opacity-70">Inside the build, not the inventory: not written here.</p>
           <p v-if="messages.get(e.id)" class="mt-1 text-xs" role="status">{{ messages.get(e.id) }}</p>
           <div class="mt-2 flex flex-wrap gap-2">
@@ -80,7 +87,7 @@ import { computed, reactive, ref } from "vue";
 import { useRoute } from "vue-router";
 import type { RerollAdviceResult } from "./rerollAdvice";
 import { viewToQuery, type TransducerView } from "./transducerView";
-import { cameBack, logTotals, measureScale } from "./rerollLog";
+import { cameBack, choiceNote, logTotals, measureScale } from "./rerollLog";
 import { useRerollLog } from "./rerollLogStore";
 import { characterName, echoName, lineText, pct, signedPct, slotLabel } from "./echoLabView";
 
@@ -97,6 +104,7 @@ const shown = computed(() => entries.value.slice(0, limit.value));
 const totals = computed(() => logTotals(entries.value));
 const rule = computed(() => cameBack(entries.value));
 const noRepeatTo = computed(() => ({ path: route.path, query: { ...route.query, ...viewToQuery({ ...props.view, repeat: false }) } }));
+const repeatTo = computed(() => ({ path: route.path, query: { ...route.query, ...viewToQuery({ ...props.view, repeat: true }) } }));
 const messages = reactive(new Map<string, string>());
 
 const dateText = (at: number): string => new Date(at).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });

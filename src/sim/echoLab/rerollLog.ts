@@ -255,6 +255,16 @@ export function logTotals(entries: readonly RerollLogEntry[]): LogTotals {
 export const measureScale = (name: string, erNeed: number | null | undefined): string =>
   erNeed != null && erNeed > 0 ? `of ${name}'s rotation damage, counting their Energy Regen need of ${Math.round(erNeed * 10) / 10} %` : `of ${name}'s rotation damage`;
 
+/** One plain sentence when the player's choice went against the measure: a discarded try that was better than the
+ *  lines before (a gain given up), or a kept one that was worse. Null otherwise (or when not measured). */
+export function choiceNote(e: Pick<RerollLogEntry, "result" | "measured" | "undone" | "written">, signed: (x: number) => string): string | null {
+  if (e.measured == null) return null;
+  if (e.result === "discarded" && e.measured > 0) return `These lines were better than the ones before: discarding them gave up ${signed(e.measured)}.`;
+  if (e.result === "kept" && !e.undone && e.measured < 0)
+    return `These lines are worse than the ones before (${signed(e.measured)})${e.written ? ": Undo puts the old lines back." : "."}`;
+  return null;
+}
+
 /** Newest first. */
 export const newestFirst = (entries: readonly RerollLogEntry[]): RerollLogEntry[] => [...entries].sort((a, b) => b.at - a.at);
 
