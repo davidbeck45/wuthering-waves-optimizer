@@ -39,6 +39,13 @@ export async function erNeedsOf(energy: Pick<EnergyNeeds, "ready" | "floors">, o
   return out;
 }
 
+/** The characters the energy check answers "no need" for, once the check of the saved and played teams is in (see
+ *  `EnergyNeeds.noNeed`): sorted ids. Empty for a stub without the list. */
+export async function erFreeOf(energy: Pick<EnergyNeeds, "ready"> & Partial<Pick<EnergyNeeds, "noNeed">>, options: { timeoutMs?: number } = {}): Promise<string[]> {
+  await energy.ready(options.timeoutMs ?? 20000);
+  return [...(energy.noNeed?.value ?? [])].sort();
+}
+
 /** True when the needs `erNeedsOf` just read are whole: every saved and played team has its answer, nothing still running. "Not
  *  measured" is an answer (a custom team wuwa_calc has no loop for, a team of two): it comes back the same on every visit
  *  and no floor is missing. False after its timeout or a failed team, when a floor can be missing and a result scored on

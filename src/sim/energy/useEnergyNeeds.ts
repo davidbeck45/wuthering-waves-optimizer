@@ -17,7 +17,7 @@ import { useRileyTeamAccounts } from "../engine/useRileyAccount";
 import { autoTeamBuffs } from "../teamContext/autoTeamBuffs";
 import { energyCacheKey, keepable, loadEnergyCache, saveEnergyCache, type CachedMeasure } from "./energyCache";
 import {
-  characterFloors,
+  characterFloors, membersWithoutNeed,
   energySummary,
   isFreeCharacter,
   measureComposition,
@@ -85,6 +85,9 @@ export interface EnergyNeeds {
   unmarkPlayed(characterIds: ReadonlyArray<string | null>): boolean;
   /** per character, the worst need among the saved and the played teams — the ER floor their weights respect */
   floors: ComputedRef<Map<string, CharacterFloor>>;
+  /** the characters a measured saved or played team fields and none of them asks Energy Regen of (energyCheck.ts
+   *  `membersWithoutNeed`): "no need" is the energy check's answer for them, not a gap */
+  noNeed: ComputedRef<string[]>;
   summary: ComputedRef<EnergySummary>;
   /** the character screen's ER of each character's active build (%), null when not set up */
   haves: Readonly<Record<string, number | null>>;
@@ -356,6 +359,7 @@ function createEnergyNeeds(scope: EffectScope): EnergyNeeds {
       (teamId, characterId) => all.find((t) => t.id === teamId)?.checks?.find((c) => c.characterId === characterId)?.have ?? null,
     );
   });
+  const noNeed = computed(() => membersWithoutNeed([...savedTeams.value, ...playedTeams.value]));
   // what the needs rest on beyond the saved teams: each played team and its members' needs once measured. A team being
   // measured again (a recheck) or failed reads as its last needs, one never measured as "-": the epoch moves when the
   // list changes or a measurement with other needs arrives, and never on a render or a recheck that gives the same needs
@@ -469,6 +473,7 @@ function createEnergyNeeds(scope: EffectScope): EnergyNeeds {
     markPlayed,
     unmarkPlayed,
     floors,
+    noNeed,
     summary,
     haves,
     havesReady,

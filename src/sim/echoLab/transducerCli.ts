@@ -12,7 +12,9 @@ import { gearRoleOf, type GearRole } from "../gearMap/gearMap";
 import { KIT_INDEX_ENTRIES } from "../kits/load";
 import { bestOwners } from "./bestOwner";
 import { builtCharacterIds, createLabSession, echoLines, prepareCharacter, type LabAccount } from "./core";
+import { membersWithoutNeed } from "../energy/energyCheck";
 import { showNeed } from "../energy/energyNeed";
+import { rerollOptionsFor } from "./rerollPick";
 import { DEFAULT_LOCK_COSTS, LOCK_COST_NOTE, rerollAdvice, type LockPlan, type LockSetPlan, type RerollAdviceResult, type RerollOptions } from "./rerollAdvice";
 import { spareReroll, type SpareRerollResult } from "./spareTransducers";
 import { sameSlotAbove, skippedText, spareCandidates, spareCompareText, spareRows } from "./spareView";
@@ -89,6 +91,9 @@ export interface TransducerReport {
   erNeedsFrom: Array<{ resonator: string; need: number | null; source: "saved" | "strongest"; team: string }>;
   /** Energy Regen needs the advice respects, by resonator */
   erNeeds: Record<string, number>;
+  /** resonators a measured saved team fields and asks no Energy Regen of: their Energy Regen lines are judged on
+   *  their worth, nothing is kept for an unknown need */
+  erFree: string[];
   erNote: string | null;
   filter: { resonator: string | null; cost: number | null; keep: number | null; everyone: boolean; sort: TransducerSort };
   /** supports and characters without a role, left out of the ranking unless `everyone` */
@@ -219,6 +224,8 @@ export function strongestTeamNeeds(
 
 interface ErNeeds {
   needs: Record<string, number>;
+  /** the characters a measured saved team fields and asks no Energy Regen of: "no need" is the check's answer */
+  free: string[];
   from: TransducerReport["erNeedsFrom"];
   note: string | null;
 }
@@ -243,9 +250,10 @@ async function erNeedsOfExport(exp: ExportFile, scan = false): Promise<ErNeeds> 
         from.push({ resonator: characterName(id), need: s.need == null ? null : needs[id], source: "strongest", team: s.team });
       }
     }
-    return { needs, from, note: null };
+    const free = membersWithoutNeed(report.teams.filter((t) => t.source === "saved" && t.measure.status === "ok").map((t) => ({ characterIds: t.characterIds, energy: t.measure.status === "ok" ? t.measure.energy : null }))).filter((id) => needs[id] == null);
+    return { needs, free, from, note: null };
   } catch (err) {
-    return { needs: {}, from: [], note: `Energy Regen needs could not be read (${err instanceof Error ? err.message : String(err)}): no Energy Regen line is protected in this run.` };
+    return { needs: {}, free: [], from: [], note: `Energy Regen needs could not be read (${err instanceof Error ? err.message : String(err)}): no Energy Regen line is protected in this run.` };
   }
 }
 
@@ -254,15 +262,15 @@ export async function transducerReport(exp: ExportFile, options: TransducerCliOp
   const account = JSON.parse(JSON.stringify({ characters: exp.characters ?? {}, echoes: exp.inventory.echoes ?? [], equipped: exp.inventory.equipped ?? {}, teams: exp.teams ?? [] })) as LabAccount;
   const session = createLabSession(account);
   const only = options.resonator ? resolveCharacterKey(options.resonator, exp.characters) : null;
-  const { needs, from, note }: ErNeeds = options.noEr
-    ? { needs: {}, from: [], note: "Energy Regen needs were not read (--no-er): no Energy Regen line is protected in this run." }
+  const { needs, free, from, note }: ErNeeds = options.noEr
+    ? { needs: {}, free: [], from: [], note: "Energy Regen needs were not read (--no-er): no Energy Regen line is protected in this run." }
     : await erNeedsOfExport(exp, Boolean(options.erScan));
   /** the options the page sends for one resonator's echoes (rerollPick.ts `rerollOptionsFor` + the tab's two switches) */
-  const optionsFor = (id: string): RerollOptions => ({
-    ...(needs[id] != null ? { erNeed: needs[id] } : {}),
-    ...(options.noRepeat ? { canRepeat: false } : {}),
-    ...(options.rerollUnknownEr ? {} : { keepUnknownEr: true }),
-  });
+  const optionsFor = (id: string): RerollOptions => {
+    const er: RerollOptions = { ...rerollOptionsFor(needs, id, free) };
+    if (options.rerollUnknownEr) delete er.keepUnknownEr;
+    return { ...er, ...(options.noRepeat ? { canRepeat: false } : {}) };
+  };
   const advices: RerollAdviceResult[] = [];
   const leftOut: TransducerReport["leftOut"] = [];
   let worn = 0;
@@ -362,6 +370,7 @@ export async function transducerReport(exp: ExportFile, options: TransducerCliOp
     leftOut,
     erNeedsFrom: from,
     erNeeds: Object.fromEntries(Object.entries(needs).map(([id, need]) => [characterName(id), need])),
+    erFree: free.map(characterName).sort(),
     erNote: note,
     filter: { resonator: only ? characterName(only) : null, cost: options.cost ?? null, keep: options.keep ?? null, everyone, sort },
     keptUnknownEr: [...new Set(advices.filter((a) => (everyone || dealers.has(a.characterId)) && a.erNeed == null && a.lines.some((l) => l.erFloor)).map((a) => characterName(a.characterId)))].sort(),
@@ -551,6 +560,7 @@ export function printTransducers(r: TransducerReport, top = 25): void {
   if (c.erBound) console.log(`  ${c.erBound} left out: keeping exactly the crit lines would re-roll an Energy Regen line that stays (the build needs it, or the app knows no need for that resonator and keeps it).`);
   const savedNeeds = r.erNeedsFrom.filter((x) => x.source === "saved" && x.need != null);
   if (savedNeeds.length) console.log(`\nEnergy Regen needs respected (from your saved teams): ${savedNeeds.map((x) => `${x.resonator} ${showNeed(x.need as number).toFixed(1)}%`).join(", ")}.`);
+  if (r.erFree.length) console.log(`No Energy Regen asked in your saved teams of: ${r.erFree.join(", ")}. Their Energy Regen lines count for their damage alone.`);
   const scanned = r.erNeedsFrom.filter((x) => x.source === "strongest");
   if (scanned.length) {
     const gated = scanned.filter((x) => x.need != null);

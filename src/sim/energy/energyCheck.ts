@@ -189,6 +189,25 @@ export function characterFloors(
   return out;
 }
 
+/**
+ * The characters the energy check has the answer "no need" for: a member of at least one measured team in `teams` (the
+ * saved teams and the ones marked as played) of whom no such team asks Energy Regen (nothing they press there waits on
+ * energy). For them the missing floor is an answer, not a gap: the re-roll screens let their Energy Regen lines go on
+ * their worth, where a resonator in no measured team keeps them (rerollPick.ts `rerollOptionsFor`).
+ */
+export function membersWithoutNeed(teams: ReadonlyArray<{ characterIds: Array<string | null>; energy: TeamEnergy | null }>): string[] {
+  const fielded = new Set<string>();
+  const asked = new Set<string>();
+  for (const t of teams) {
+    for (const m of t.energy?.members ?? []) {
+      const id = memberIdOf(m, t.characterIds);
+      fielded.add(id);
+      if (m.need != null) asked.add(id);
+    }
+  }
+  return [...fielded].filter((id) => !asked.has(id)).sort();
+}
+
 export interface EnergySummary {
   teams: number;
   measured: number;

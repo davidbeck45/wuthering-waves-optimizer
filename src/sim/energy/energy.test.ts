@@ -14,7 +14,7 @@ import { appKeyOf } from "../rankings/castMapper";
 import { RANKING_ENEMY, rotationCandidates } from "../myRankings/rankRoster";
 import { medianRoll, rotationScorer, substatWeights, type BuildScorer } from "../substats/substatWeights";
 import { ENERGY_CACHE_KEY, energyCacheKey, keepable, loadEnergyCache, saveEnergyCache, type CachedMeasure } from "./energyCache";
-import { characterFloors, energySummary, measureComposition, memberChecks, memberIdOf, scanCandidates, type EnergyEngine, type TeamMeasure } from "./energyCheck";
+import { characterFloors, energySummary, measureComposition, memberChecks, memberIdOf, membersWithoutNeed, scanCandidates, type EnergyEngine, type TeamMeasure } from "./energyCheck";
 import { engineOfHeadless } from "./energyCli";
 import { kpiReading, needLabel, stockSpreadNote, unmeasuredDetail } from "./energyFormat";
 import { erSignature, KIT_CONSTANT_ER, memoMenuEr, menuEnergyRegen } from "./energyHave";
@@ -167,6 +167,21 @@ describe("the synthetic run (engine fixture)", () => {
     expect(s).toMatchObject({ teams: 2, measured: 1, members: 3, short: 1, tight: 2, shortCharacters: ["Lynae"] });
     expect(s.overcapCharacters).toEqual(overcapWeight(energy.members.find((m) => m.name === "Iuno")!) >= 0.02 ? ["Iuno"] : []);
     expect(s.built).toBe(3);
+  });
+
+  it("tells a member no measured team asks Energy Regen of from one in no measured team at all", () => {
+    // Team A asks Energy Regen of everyone; in Team B nothing Lynae presses waits on energy
+    const gateless: TeamEnergy = { ...energy, members: energy.members.map((m) => (m.name === "Lynae" ? { ...m, need: null } : m)) };
+    const everyone = energy.members.map((m) => memberIdOf(m, ["Shorekeeper", "Lynae", "Iuno"]));
+    expect(energy.members.every((m) => m.need != null)).toBe(true);
+    // only Team B measured: "no need" is the answer for Lynae, and for nobody else
+    expect(membersWithoutNeed([{ characterIds: ["Shorekeeper", "Lynae", "Iuno"], energy: gateless }])).toEqual(["Lynae"]);
+    // a second team that does ask it of Lynae: the need wins, whatever the order
+    expect(membersWithoutNeed([{ characterIds: ["Shorekeeper", "Lynae", "Iuno"], energy: gateless }, { characterIds: ["Shorekeeper", "Lynae", "Iuno"], energy }])).toEqual([]);
+    expect(membersWithoutNeed([{ characterIds: ["Shorekeeper", "Lynae", "Iuno"], energy }, { characterIds: ["Shorekeeper", "Lynae", "Iuno"], energy: gateless }])).toEqual([]);
+    // a team not measured yet answers nothing: its members are not in the list (their lines stay kept)
+    expect(membersWithoutNeed([{ characterIds: ["Galbrena", "Lynae"], energy: null }])).toEqual([]);
+    expect(everyone).toContain("Lynae");
   });
 
   it("two teams with the same need that run different builds: the floor speaks for the build with less, whatever the order", () => {

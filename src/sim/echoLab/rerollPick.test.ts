@@ -1,6 +1,6 @@
 // Wuthering Tools+ Echo Lab — the re-roll card's chips follow the plan it headlines (2026-11-02 audit D8).
 import { describe, expect, it } from "vitest";
-import { planChips, rerolledLines } from "./rerollPick";
+import { planChips, rerolledLines, rerollOptionsFor } from "./rerollPick";
 import { planLinesText } from "./echoLabView";
 
 // Aemeath's Sigillum as the audit saw it: by worth against a fresh roll only Heavy (rank 1) should go, but locking four
@@ -36,5 +36,22 @@ describe("re-roll chips from the plan", () => {
     const all = { locks: 0, rerolledFields: [1, 2, 3, 4, 5] };
     expect([...planChips(lines, all).values()].map((c) => c.order)).toEqual([5, 4, 1, 2, 3]);
     expect(planLinesText(all, lines)).toMatch(/^Re-roll Heavy 8\.6%, ATK% 10\.9%, Lib 9\.4%, CD 17\.4% and CR 8\.7%\.$/);
+  });
+});
+
+describe("the re-roll options of one resonator's Energy Regen", () => {
+  it("are a need, an answer of no need, or an unknown the lines are kept for", () => {
+    const needs = { Aemeath: 111.22 };
+    // a need the energy check measured: a floor
+    expect(rerollOptionsFor(needs, "Aemeath", ["Phrolova"])).toEqual({ erNeed: 111.22 });
+    // a measured team fields them and asks none: an answer, so nothing is kept for an unknown need
+    expect(rerollOptionsFor(needs, "Phrolova", ["Phrolova"])).toEqual({ erFree: true });
+    expect(rerollOptionsFor(needs, "Phrolova", new Set(["Phrolova"]))).toEqual({ erFree: true });
+    // in no measured team: the app cannot tell, and keeps the lines
+    expect(rerollOptionsFor(needs, "Galbrena", ["Phrolova"])).toEqual({ keepUnknownEr: true });
+    expect(rerollOptionsFor(needs, "Galbrena")).toEqual({ keepUnknownEr: true });
+    expect(rerollOptionsFor(null, "Phrolova")).toEqual({ keepUnknownEr: true });
+    // a need wins over the list (a played team asks it, a saved one does not)
+    expect(rerollOptionsFor(needs, "Aemeath", ["Aemeath"])).toEqual({ erNeed: 111.22 });
   });
 });

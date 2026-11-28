@@ -35,8 +35,19 @@ export function pickRerollFirst<T extends { slot: number; recommended: LockPlan 
  *  whether the build can lose it, and a Transducer is not the place to find out. On one account the ranking's second
  *  pick re-rolled an 8.4 % line of a resonator 0.2 points over the need of the strongest team that fields them
  *  (2026-11-26). The Transducers tab's switch lifts it for a read (`useEchoLab` runReroll's `extra`). */
-export const rerollOptionsFor = (needs: Readonly<Record<string, number>> | null | undefined, id: string): { erNeed?: number; keepUnknownEr?: true } =>
-  needs?.[id] != null && Number.isFinite(needs[id]) ? { erNeed: needs[id] } : { keepUnknownEr: true };
+export const rerollOptionsFor = (
+  needs: Readonly<Record<string, number>> | null | undefined,
+  id: string,
+  /** the characters the energy check answers "no need" for (`erFreeOf(useEnergyNeeds())`): a measured saved or played
+   *  team fields them and asks no Energy Regen of them. Their Energy Regen lines are judged on their worth (`erFree`),
+   *  where "in no measured team" keeps them: since batch 8 a player can say which team they play someone in, and for
+   *  two of sixteen resonators on one account the answer was "none asked", which had left their lines kept for good */
+  free?: Iterable<string> | null,
+): { erNeed?: number; keepUnknownEr?: true; erFree?: true } => {
+  if (needs?.[id] != null && Number.isFinite(needs[id])) return { erNeed: needs[id] };
+  if (free && [...free].includes(id)) return { erFree: true };
+  return { keepUnknownEr: true };
+};
 
 export type PlanChip = "lock" | "reroll" | "keep";
 

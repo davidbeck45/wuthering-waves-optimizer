@@ -12,6 +12,8 @@ const h = vi.hoisted(() => ({
   build: "build-a",
   cap: 20 * 1024 * 1024,
   floors: new Map<string, { need: number }>(),
+  /** the characters the energy check answers "no need" for */
+  noNeed: [] as string[],
   characters: {} as Record<string, any>,
   echoes: [] as any[],
   run: vi.fn(),
@@ -32,7 +34,7 @@ vi.mock("../../stores/inventory", () => ({
 vi.mock("../../stores/teamRotations", () => ({ useTeamRotationsStore: () => ({ teams: [] }) }));
 vi.mock("./echoLabClient", () => ({ getEchoLabClient: () => ({ run: h.run }), labAccountOf: (source: unknown) => JSON.parse(JSON.stringify(source)) }));
 vi.mock("../energy/useEnergyNeeds", () => ({
-  useEnergyNeeds: () => ({ ready: async () => undefined, floors: { value: h.floors }, busy: { value: false }, savedTeams: { value: [] }, needsEpoch: { value: "" } }),
+  useEnergyNeeds: () => ({ ready: async () => undefined, floors: { value: h.floors }, noNeed: { value: h.noNeed }, busy: { value: false }, savedTeams: { value: [] }, needsEpoch: { value: "" } }),
 }));
 vi.mock("../persist/savedResults", async (importOriginal) => {
   const real = await importOriginal<typeof import("../persist/savedResults")>();
@@ -100,6 +102,7 @@ beforeEach(async () => {
   h.build = "build-a";
   h.cap = 20 * 1024 * 1024;
   h.floors.clear();
+  h.noNeed = [];
   h.characters = { Aalto: wearing("a0", "a1", "a2", "a3", "a4"), Baizhi: wearing("b0", "b1", "b2", "b3", "b4") };
   h.echoes = ["a0", "a1", "a2", "a3", "a4", "b0", "b1", "b2", "b3", "b4", "spare"].map((id) => echo(id));
   h.jobs = [];
@@ -131,6 +134,33 @@ describe("Re-roll advice kept across visits", { timeout: 60_000 }, () => {
     expect(shown.allPlans.map((p) => p.lockedFields)).toEqual([[1, 2]]);
     expect(second.lab.rerollSavedAtOf("Aalto", 0)).toEqual(expect.any(Number));
     expect(second.lab.rerollsSavedAt([{ characterId: "Aalto", slot: 0 }])).toEqual(expect.any(Number));
+  });
+
+  it("asks with the energy check's answer: a need, no need, or unknown; and a saved answer is not handed back when it changes", async () => {
+    h.floors.set("Aalto", { need: 120 });
+    const first = await visit();
+    await first.lab.runReroll("Aalto", 0, signal());
+    await first.lab.runReroll("Baizhi", 0, signal());
+    expect(jobsFor("Aalto")[0].options).toEqual({ erNeed: 120 });
+    // in no measured team: the lines are kept
+    expect(jobsFor("Baizhi")[0].options).toEqual({ keepUnknownEr: true });
+    await settled();
+
+    // a team Baizhi is marked as played in is measured and asks no Energy Regen of them
+    h.noNeed = ["Baizhi"];
+    const second = await visit();
+    await second.lab.runReroll("Baizhi", 0, signal());
+    expect(jobsFor("Baizhi")).toHaveLength(2);
+    expect(jobsFor("Baizhi")[1].options).toEqual({ erFree: true });
+    // the Transducers tab's switch has nothing to lift for them
+    await second.lab.runReroll("Baizhi", 0, signal(), { rerollUnknownEr: true });
+    expect(jobsFor("Baizhi")[2].options).toEqual({ erFree: true });
+    await settled();
+
+    // and that answer is kept under its own options
+    const third = await visit();
+    await third.lab.runReroll("Baizhi", 0, signal());
+    expect(jobsFor("Baizhi")).toHaveLength(3);
   });
 
   it("fills every saved echo at the first ask, in one go", async () => {

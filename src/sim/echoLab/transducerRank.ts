@@ -67,9 +67,18 @@ export const rowKey = (advice: Pick<RerollAdviceResult, "characterId" | "slot">)
 /** The fields of the lines the ER floor locks on this echo. */
 export const floorFields = (advice: Pick<RerollAdviceResult, "lines">): Set<number> => new Set(advice.lines.filter((l) => l.erFloor).map((l) => l.field));
 
-/** True when the plan re-rolls an Energy Regen line while no Energy Regen need is known for the resonator. */
-export const rerollsUnknownEr = (advice: Pick<RerollAdviceResult, "lines" | "erNeed">, plan: Pick<LockSetPlan, "rerolledFields"> | null): boolean =>
-  Boolean(plan) && advice.erNeed == null && advice.lines.some((l) => l.key === "EnergyRegen" && (plan as Pick<LockSetPlan, "rerolledFields">).rerolledFields.includes(l.field));
+const rerollsEr = (advice: Pick<RerollAdviceResult, "lines">, plan: Pick<LockSetPlan, "rerolledFields"> | null): boolean =>
+  Boolean(plan) && advice.lines.some((l) => l.key === "EnergyRegen" && (plan as Pick<LockSetPlan, "rerolledFields">).rerolledFields.includes(l.field));
+
+/** True when the plan re-rolls an Energy Regen line while no Energy Regen need is known for the resonator (not when
+ *  the energy check answered "no need" for them, `erFree`: that is known). */
+export const rerollsUnknownEr = (advice: Pick<RerollAdviceResult, "lines" | "erNeed" | "erFree">, plan: Pick<LockSetPlan, "rerolledFields"> | null): boolean =>
+  advice.erNeed == null && !advice.erFree && rerollsEr(advice, plan);
+
+/** True when the plan re-rolls an Energy Regen line of a resonator the energy check answered "no need" for: the teams
+ *  they are saved or played in ask none of them, so the line is judged on its worth. A page says so beside the plan. */
+export const rerollsFreeEr = (advice: Pick<RerollAdviceResult, "lines" | "erNeed" | "erFree">, plan: Pick<LockSetPlan, "rerolledFields"> | null): boolean =>
+  advice.erNeed == null && Boolean(advice.erFree) && rerollsEr(advice, plan);
 
 /** The Energy Regen lines an advice keeps because the app knows no need for the resonator (the default the re-roll
  *  screens share, rerollPick.ts `rerollOptionsFor`): none when a need is known, or the read let them go. */

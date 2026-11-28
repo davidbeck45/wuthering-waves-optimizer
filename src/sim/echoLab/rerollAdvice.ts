@@ -44,10 +44,14 @@ export const REROLL_NO_REPEAT_ASSUMPTION =
   "A re-rolled line takes a type the echo did not hold before the re-roll (it never comes back as the stat it replaced), every type as likely as the next, at a value from Kuro's published tier odds. The game does not publish how often each type lands, nor whether a line can come back as the stat it was.";
 
 /** The assumptions an advice stands on, as its options read the game's unpublished rules. */
-export const rerollAssumptions = (canRepeat: boolean, erNeed: number | null): readonly string[] => {
+export const rerollAssumptions = (canRepeat: boolean, erNeed: number | null, erFree = false): readonly string[] => {
   const base: readonly string[] = canRepeat ? REROLL_ASSUMPTIONS : REROLL_ASSUMPTIONS.map((a, i) => (i === 2 ? REROLL_NO_REPEAT_ASSUMPTION : a));
-  return erNeed != null ? [...base, rerollErNote(erNeed)] : base;
+  return erNeed != null ? [...base, rerollErNote(erNeed)] : erFree ? [...base, REROLL_ER_FREE_NOTE] : base;
 };
+
+/** The assumption line of an advice read with `erFree`: the energy check's answer for this character is "no need". */
+export const REROLL_ER_FREE_NOTE =
+  "The teams this character is saved in or marked as played in ask no Energy Regen of them (the Energy check measured it), so an Energy Regen line counts for the damage it adds and nothing more.";
 
 export interface RerollOptions {
   /** Transducers per re-roll by locked-line count (index 0-4) */
@@ -65,6 +69,10 @@ export interface RerollOptions {
    *  Energy Regen line as one the build needs: never re-rolled by a recommended plan. Default false: the plan may
    *  re-roll it, and the pages flag that (transducerRank.ts `rerollsUnknownEr`) */
   keepUnknownEr?: boolean;
+  /** the energy check measured a team this character is saved or played in and nothing there asks Energy Regen of
+   *  them: "no need" is an answer. Nothing changes in the scoring (there is no floor to hold); the advice carries it so
+   *  a page does not flag a plan that re-rolls their Energy Regen as a re-roll of an unknown need */
+  erFree?: boolean;
   /** what each lock set's outcomes stand on: "locked" (default) = the engine's own score of the locked lines alone;
    *  "model" = the line model's figure for them (30 fewer engine runs an echo; kept to measure the two against each other) */
   anchor?: "locked" | "model";
@@ -139,6 +147,9 @@ export interface RerollAdviceResult {
   /** the ER floor the advice respects (%), null without one; the ER the build has (%) */
   erNeed: number | null;
   erHave: number | null;
+  /** no floor because the energy check says so (`RerollOptions.erFree`): the teams the character is saved or played in
+   *  ask no Energy Regen of them. Absent or false: with `erNeed` null the app simply knows no need */
+  erFree?: boolean;
 }
 
 // the threshold and the "re-roll first" pick live in rerollPick.ts (no engine imports, so the page can use them)
@@ -304,10 +315,11 @@ async function computeRerollAdvice(
     recommended,
     allPlans,
     lockCostNote: LOCK_COST_NOTE,
-    assumptions: rerollAssumptions(options.canRepeat ?? true, erNeed),
+    assumptions: rerollAssumptions(options.canRepeat ?? true, erNeed, Boolean(options.erFree)),
     scorings: session.scorings - startScorings,
     erNeed,
     erHave,
+    ...(options.erFree && erNeed == null ? { erFree: true } : {}),
   };
 }
 

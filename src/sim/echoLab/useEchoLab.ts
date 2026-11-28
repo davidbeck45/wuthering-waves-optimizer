@@ -25,7 +25,7 @@ import type { FarmNextResult, FarmTeamResult } from "./farmNext";
 import type { SetLabResult, SetLabTeamFigure } from "./setLab";
 // Wuthering Tools+ team buffs from the team's real members (the app's switch, off under Cypress)
 import { autoTeamBuffs } from "../teamContext/autoTeamBuffs";
-import { erNeedsKey, erNeedsOf, erNeedsSettled } from "../energy/energySubstats";
+import { erFreeOf, erNeedsKey, erNeedsOf, erNeedsSettled } from "../energy/energySubstats";
 import { useEnergyNeeds } from "../energy/useEnergyNeeds";
 import { onSavedResultsCleared, savedSlot, tabCopyStamp } from "../persist/savedResults";
 import { isSavedReroll, REROLL_SAVED_CACHE, REROLL_SAVED_SCHEMA, rerollSavedKey, savedRerollId, slimAdvice, type SavedReroll } from "./rerollSaved";
@@ -103,6 +103,9 @@ let benchAbort: AbortController | null = null;
 let hydrated = false;
 interface NeedsLookup {
   needs: Record<string, number>;
+  /** the characters the energy check answers "no need" for (`erFreeOf`): the re-roll advice lets their Energy Regen
+   *  lines go on their worth, where an unknown need keeps them */
+  free: string[];
   /** every saved team answered (`erNeedsSettled`): when false a floor can be missing and a figure reads too high */
   whole: boolean;
 }
@@ -125,8 +128,8 @@ function lookupErNeeds(fingerprint: string): Promise<NeedsLookup> {
   const memo: NonNullable<typeof needsMemo> = {
     fingerprint,
     lookup: erNeedsOf(energy)
-      .then((needs) => ({ needs, whole: erNeedsSettled(energy) }))
-      .catch(() => ({ needs: {}, whole: false }))
+      .then(async (needs) => ({ needs, free: await erFreeOf(energy), whole: erNeedsSettled(energy) }))
+      .catch(() => ({ needs: {}, free: [] as string[], whole: false }))
       .then((answer) => {
         if (needsMemo === memo) {
           needsShort.value = !answer.whole;
@@ -518,8 +521,8 @@ export function useEchoLab() {
   const rerollKey = (characterId: string, slot: number, extra?: RerollExtra): string => `${resultFingerprint.value}|${characterId}|${slot}${rerollExtraKey(extra)}`;
 
   /** The options a re-roll job is sent with: the one shape every page shares (`rerollOptionsFor`), and the tab's switches. */
-  function rerollOptionsOf(needs: Record<string, number>, characterId: string, extra?: RerollExtra): RerollOptions {
-    const options: RerollOptions = { ...rerollOptionsFor(needs, characterId) };
+  function rerollOptionsOf(needs: Record<string, number>, characterId: string, extra?: RerollExtra, free: readonly string[] = []): RerollOptions {
+    const options: RerollOptions = { ...rerollOptionsFor(needs, characterId, free) };
     if (extra?.canRepeat === false) options.canRepeat = false;
     // the Transducers tab's switch: let a plan re-roll Energy Regen the app knows no need for (kept otherwise)
     if (extra?.rerollUnknownEr) delete options.keepUnknownEr;
@@ -536,15 +539,15 @@ export function useEchoLab() {
   }
 
   /** Every equipped echo's saved advice under these needs and options, read in parallel, once per account state. */
-  function restoreRerolls(account: LabAccount, fingerprint: string, needs: Record<string, number>, whole: boolean, extra?: RerollExtra): Promise<void> {
-    const memo = `${fingerprint}|${erNeedsKey(needs)}|${rerollExtraKey(extra)}`;
+  function restoreRerolls(account: LabAccount, fingerprint: string, needs: Record<string, number>, whole: boolean, extra?: RerollExtra, free: readonly string[] = []): Promise<void> {
+    const memo = `${fingerprint}|${erNeedsKey(needs)}|${free.join(",")}|${rerollExtraKey(extra)}`;
     if (rerollRestore?.key === memo) return rerollRestore.done;
     const reads: Promise<void>[] = [];
     // a Clear (in any tab) while these are read: what they bring back is not shown
     const stamp = tabCopyStamp();
     for (const [id, data] of Object.entries(account.characters ?? {})) {
       if (!isSetUp(data)) continue;
-      const options = rerollOptionsOf(needs, id, extra);
+      const options = rerollOptionsOf(needs, id, extra, free);
       for (let slot = 0; slot < 5; slot++) {
         const key = rerollKey(id, slot, extra);
         if (rerolls.has(key) || rereadKeys.has(key)) continue;
@@ -578,12 +581,12 @@ export function useEchoLab() {
     const wasOnline = online();
     try {
       // Wuthering Tools+ energy check: an ER line the build needs is locked, and ER counts as a floor
-      const { needs, whole } = await lookupErNeeds(fingerprint);
-      const options = rerollOptionsOf(needs, characterId, extra);
+      const { needs, free, whole } = await lookupErNeeds(fingerprint);
+      const options = rerollOptionsOf(needs, characterId, extra, free);
       if (signal.aborted) return;
       const saved = rerollSavedKey(account, characterId, slot, options);
       if (!rereadKeys.has(key)) {
-        await restoreRerolls(account, fingerprint, needs, whole, extra);
+        await restoreRerolls(account, fingerprint, needs, whole, extra, free);
         if (resultFingerprint.value !== fingerprint || signal.aborted) return;
         const restored = rerolls.get(key);
         if (restored && !("error" in restored) && rerollSavedAt.has(key) && restored !== held) return;

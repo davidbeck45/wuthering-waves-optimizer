@@ -36,11 +36,11 @@
                 <span class="tabular-nums">{{ intText(r.pick.energy?.total) }}</span> damage per second in wuwa_calc at your account.
               </p>
               <p class="text-xs" data-test-tdx-needs-need>
-                <template v-if="needOf(r.pick, r.id) == null">That team's loop asks no Energy Regen of {{ characterName(r.id) }}.</template>
+                <template v-if="needOf(r.pick, r.id) == null">That team's loop asks no Energy Regen of {{ characterName(r.id) }}: mark it and their Energy Regen lines count for their damage alone, free to re-roll.</template>
                 <template v-else>There {{ characterName(r.id) }} needs <b class="tabular-nums">{{ needText(needOf(r.pick, r.id)) }}</b> Energy Regen; the build has <b class="tabular-nums">{{ haveText(haveOf(r.pick, r.id)) }}</b>.</template>
               </p>
               <p v-if="isPlayed(r.pick.characterIds) && needOf(r.pick, r.id) == null" class="mt-1 text-xs" data-test-tdx-needs-nogate>
-                Marked as played. Its loop asks no Energy Regen of {{ characterName(r.id) }}, so the app still knows no need and keeps their Energy Regen lines; the switch "Keep Energy Regen where the app knows no need" above lets a plan re-roll them.
+                Marked as played. Its loop asks no Energy Regen of {{ characterName(r.id) }}, so their Energy Regen lines now count for their damage alone: the ranking is reading their echoes again, and they leave this list when it has.
               </p>
               <div class="mt-2 flex flex-wrap items-center gap-2">
                 <button

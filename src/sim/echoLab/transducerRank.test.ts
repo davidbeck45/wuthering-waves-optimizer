@@ -4,7 +4,7 @@
 import { describe, expect, it } from "vitest";
 import type { LineAdvice, LockPlan, LockSetPlan, RerollAdviceResult } from "./rerollAdvice";
 import { MAX_TRIES } from "./lockSets";
-import { chanceOfAny, critKeepCheck, gainAfter, MAX_BUDGET, plansFor, rowPlan, spendPlan, transducerRows, type SpendPlan } from "./transducerRank";
+import { chanceOfAny, critKeepCheck, gainAfter, keptUnknownEr, MAX_BUDGET, plansFor, rerollsFreeEr, rerollsUnknownEr, rowPlan, spendPlan, transducerRows, type SpendPlan } from "./transducerRank";
 
 const COST = [1, 1, 1, 2, 3];
 
@@ -75,6 +75,7 @@ function advice(characterId: string, slot: number, base: number, plans: LockPlan
     scorings: 0,
     erNeed: extra.erNeed ?? null,
     erHave: extra.erHave ?? null,
+    ...(extra.erFree ? { erFree: true } : {}),
   };
 }
 
@@ -151,6 +152,15 @@ describe("Transducer ranking rows", () => {
     const unknown = advice("Loner", 0, 1000, [plan(2, 0.02), plan(3, 0.01)], { keys: ["CritRate", "CritDMG", "EnergyRegen", "DEF_FLAT", "HP"] });
     expect(transducerRows([unknown])[0]).toMatchObject({ pays: true, erUnknown: true });
     expect(transducerRows([unknown], { keep: 3 })[0].erUnknown).toBe(false);
+    // the same echo on a resonator whose saved or played team asks no Energy Regen of them: that is an answer, so the
+    // row is no caution, and a page can say why the line may go
+    const free = advice("Gateless", 0, 1000, [plan(2, 0.02), plan(3, 0.01)], { keys: ["CritRate", "CritDMG", "EnergyRegen", "DEF_FLAT", "HP"], erFree: true });
+    expect(transducerRows([free])[0]).toMatchObject({ pays: true, erUnknown: false });
+    expect(rerollsUnknownEr(free, transducerRows([free])[0].plan)).toBe(false);
+    expect(rerollsFreeEr(free, transducerRows([free])[0].plan)).toBe(true);
+    expect(rerollsFreeEr(free, transducerRows([free], { keep: 3 })[0].plan)).toBe(false);
+    expect(rerollsFreeEr(unknown, transducerRows([unknown])[0].plan)).toBe(false);
+    expect(keptUnknownEr(free)).toEqual([]);
   });
 });
 
