@@ -58,6 +58,7 @@ const spareOf = (echoId: string, characterId: string, slot: number, gain: number
   replacedEchoId: "worn",
   replacedEcho: "Hecate",
   asIs: -0.03,
+  erLoss: null,
   advice: {
     characterId,
     name: characterId,
@@ -271,6 +272,19 @@ describe("Transducers tab: spare echoes", () => {
     expect(view.findComponent(RouterLinkStub).exists()).toBe(true);
     // and a row's "as it is" line says what is true
     expect(view.find("[data-test-tdx-spare-row='s1'] [data-test-tdx-spare-asis]").text()).toBe("As it is, this spare would lower Phrolova's rotation damage by 3.00 %: that is why nobody wears it.");
+    view.unmount();
+  });
+
+  it("counts, in one line that names the switch, the spares every plan of which would cost their resonator Energy Regen the app knows no need for", async () => {
+    h.answer = (job: any) => ({ ...spareOf(job.echoId, OWNER[job.echoId], 1, GAINS[job.echoId]), erLoss: job.echoId === "s1" ? 10.8 : 0 });
+    const view = mountIt();
+    await view.find("[data-test-tdx-spare-read]").trigger("click");
+    await flushPromises();
+    // s1 would have been the first row: it is no row now
+    expect(view.findAll("[data-test-tdx-spare-row]").map((r) => r.attributes("data-test-tdx-spare-row"))).toEqual(["s3"]);
+    expect(view.find("[data-test-tdx-spare-er-loss]").text()).toBe(
+      '1 spare would cost its resonator Energy Regen the app knows no need for, whatever is kept (Phrolova 10.8 points): turn off "Keep Energy Regen where the app knows no need" to see it.',
+    );
     view.unmount();
   });
 });

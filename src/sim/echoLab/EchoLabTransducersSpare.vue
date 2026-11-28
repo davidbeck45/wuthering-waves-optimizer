@@ -73,6 +73,7 @@
         <p v-if="offCount" class="mt-2 text-xs opacity-70" data-test-tdx-spare-off>
           {{ offCount }} spare{{ offCount === 1 ? "" : "s" }} read {{ offCount === 1 ? "does" : "do" }} not pay under these filters: left out.
         </p>
+        <p v-if="erLoss" class="mt-2 text-xs opacity-80" data-test-tdx-spare-er-loss>{{ erLoss }}</p>
         <p v-if="failed.length" class="mt-2 text-xs" data-test-tdx-spare-failed>{{ failed.length }} could not be read ({{ failed[0] }}). Reading again asks for them again.</p>
         <button v-if="!running && remaining > 0" type="button" class="btn btn-ghost btn-sm mt-2 min-h-11 w-full" data-test-tdx-spare-more @click="readAll">
           Read the other {{ remaining }}
@@ -90,7 +91,7 @@ import type { RerollAdviceResult } from "./rerollAdvice";
 import { extraOf, chanceText, keptErNote, rerollExtraKey, type TransducerView } from "./transducerView";
 import { keptUnknownEr, transducerRows, type TransducerFilter, type TransducerRow } from "./transducerRank";
 import { characterName, echoImage, echoName, fmtInt, lineText, portrait, signedPct, slotLabel } from "./echoLabView";
-import { asIsText, sameSlotAbove, skippedText, spareCandidates, spareCompareText, spareRows } from "./spareView";
+import { asIsText, erLossText, spareErLossRows, sameSlotAbove, skippedText, spareCandidates, spareCompareText, spareRows } from "./spareView";
 import { useSpareRun, type SpareItem } from "./spareRun";
 import type { SpareRerollResult } from "./spareTransducers";
 import { gearRoleOf } from "../gearMap/gearMap";
@@ -136,6 +137,7 @@ const filter = computed<TransducerFilter>(() => {
 });
 const rows = computed(() => spareRows(results.value, filter.value, props.view.sort));
 const paying = computed(() => rows.value.filter((r) => r.pays));
+const erLoss = computed(() => erLossText(spareErLossRows(results.value, filter.value, props.view.sort), characterName));
 const offCount = computed(() => rows.value.length - paying.value.length);
 const equippedRows = computed<TransducerRow[]>(() => transducerRows(props.advices, filter.value, props.view.sort));
 const sameSlot = computed(() => sameSlotAbove(rows.value));

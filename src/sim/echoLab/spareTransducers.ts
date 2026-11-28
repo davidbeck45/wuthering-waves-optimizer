@@ -10,7 +10,7 @@
 // only if it does. The plans are read by `rerollPlans`, the very code an equipped echo's advice uses. Pure/async,
 // worker-safe; the job kind `spareReroll` in pass.ts routes here.
 import { SUBSTAT_KEYS, type SubstatKey } from "../substats/substatWeights";
-import { echoLines, makePacer, prepareCharacter, scoreBuild, swapInto, withInventoryRecord, withLines, type EchoLine, type LabSession, type RunControl } from "./core";
+import { echoLines, makePacer, prepareCharacter, scoreBuild, statsOf, swapInto, withInventoryRecord, withLines, type EchoLine, type LabSession, type RunControl } from "./core";
 import { stableKey } from "./fingerprint";
 import { confirmDead, lineModel, lineTable } from "./lineModel";
 import { lockSetReader, type LockSetReader } from "./lockSets";
@@ -34,6 +34,40 @@ export interface SpareRerollResult {
   replacedEcho: string | null;
   /** the spare as it is in that slot, against the build as it is (below 0 for nearly every spare: that is why it is spare) */
   asIs: number;
+  /**
+   * Energy Regen points the swap takes from a build the app knows no need for, with the best plan for it (the spare's
+   * Energy Regen line kept): the worn echo's Energy Regen (main stat and lines) less the spare's main stat and line.
+   * Above 0, no plan keeps the build's Energy Regen: under "Keep Energy Regen where the app knows no need" (on by
+   * default) the spare is not advised. Null when the rule does not apply (a need is known, or the switch is off).
+   */
+  erLoss: number | null;
+}
+
+/** Below this, a difference of Energy Regen points is rounding. */
+const ER_EPS = 1e-6;
+
+export interface SpareErKeep {
+  /** pass `keepUnknownEr` to the plans: the spare's Energy Regen line is a floor (it holds up what the build has now) */
+  keepLine: boolean;
+  /** what the swap takes from the build with the line kept (see `SpareRerollResult.erLoss`) */
+  erLoss: number | null;
+}
+
+/**
+ * "Keep Energy Regen where the app knows no need", for a spare: what is protected is the build's Energy Regen, not the
+ * spare's line. The swap takes the worn echo's Energy Regen (`wornEr`, main stat and lines) and gives the spare's main
+ * stat (`spareMainEr`) plus the Energy Regen line a plan keeps (`spareLineEr`; a re-rolled line may land Energy Regen,
+ * but nobody can count on it). The line is a floor only where keeping it is what keeps the build whole; where the worn
+ * echo holds no more than the spare's main stat it is free to go; where even keeping it loses points, no plan is
+ * advised. Off (`keepUnknownEr` not set) or with a need known (the Energy Regen factor scores it): no rule.
+ */
+export function spareErKeep(options: Pick<RerollOptions, "erNeed" | "keepUnknownEr">, wornEr: number, spareMainEr: number, spareLineEr: number | null): SpareErKeep {
+  const needKnown = options.erNeed != null && Number.isFinite(options.erNeed) && options.erNeed > 0;
+  if (needKnown || !options.keepUnknownEr) return { keepLine: false, erLoss: null };
+  const without = wornEr - spareMainEr;
+  if (without <= ER_EPS) return { keepLine: false, erLoss: 0 };
+  const kept = without - (spareLineEr ?? 0);
+  return { keepLine: spareLineEr != null && kept <= ER_EPS, erLoss: kept > ER_EPS ? kept : 0 };
 }
 
 /** One spare's lock sets ready to read, in the target's slot. */
@@ -53,6 +87,10 @@ export interface SpareLockSets {
   erNeed: number | null;
   /** the ER the build has with the spare in the slot (%) */
   erHave: number | null;
+  /** Energy Regen of the echo worn in the slot now (main stat and lines; 0 for an empty slot) */
+  wornEr: number;
+  /** Energy Regen of the spare's main stat (0 unless its main stat is Energy Regen) */
+  spareMainEr: number;
   /** by lock mask: the engine's score with the spare in the slot holding only those lines; `anchors[full]` = the spare as it is */
   anchors: Float64Array;
   // eslint-disable-next-line no-unused-vars -- the parameters of a function type
@@ -136,6 +174,8 @@ export async function spareLockSets(session: LabSession, echoId: string, target:
     lines,
     erNeed,
     erHave,
+    wornEr: worn?.record ? (statsOf(worn.record).EnergyRegen ?? 0) : 0,
+    spareMainEr: statsOf(withLines(echo, [])).EnergyRegen ?? 0,
     anchors,
     scoreLines,
     reader,
@@ -148,7 +188,13 @@ export async function spareReroll(session: LabSession, echoId: string, target: S
   if (memoised) return { ...memoised, advice: { ...memoised.advice, scorings: 0 } };
   const startScorings = session.scorings;
   const sets = await spareLockSets(session, echoId, target, options, control);
-  const { lines, plans, recommended, allPlans } = await rerollPlans(sets, options, control);
+  const spareEr = sets.lines.find((l) => l.key === "EnergyRegen")?.value ?? null;
+  const erKeep = spareErKeep(options, sets.wornEr, sets.spareMainEr, spareEr);
+  // the switch keeps the spare's own Energy Regen line only where that line keeps the build's Energy Regen whole
+  const planOptions: RerollOptions = { ...options };
+  if (erKeep.keepLine) planOptions.keepUnknownEr = true;
+  else delete planOptions.keepUnknownEr;
+  const { lines, plans, recommended, allPlans } = await rerollPlans(sets, planOptions, control);
   const full = (1 << sets.lines.length) - 1;
   const result: SpareRerollResult = {
     echoId,
@@ -173,6 +219,7 @@ export async function spareReroll(session: LabSession, echoId: string, target: S
     replacedEchoId: sets.replacedEchoId,
     replacedEcho: sets.replacedEcho,
     asIs: sets.base > 0 ? sets.anchors[full] / sets.base - 1 : 0,
+    erLoss: erKeep.erLoss,
   };
   session.memo.set(memoKey, result);
   return result;

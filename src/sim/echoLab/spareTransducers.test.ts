@@ -11,8 +11,8 @@ import { lineModel, lineTable } from "./lineModel";
 import { lockSetReader, type HeldLine } from "./lockSets";
 import { rerollPlans } from "./rerollAdvice";
 import { enumerateOutcomes, sampleOutcome, tierOdds, type NewLine } from "./rolls";
-import { spareLockSets, spareReroll } from "./spareTransducers";
-import { spareCandidates } from "./spareView";
+import { spareErKeep, spareLockSets, spareReroll } from "./spareTransducers";
+import { spareCandidates, spareErLossRows, spareRows } from "./spareView";
 
 const account = fixture as unknown as LabAccount;
 const clone = (): LabAccount => JSON.parse(JSON.stringify(account));
@@ -129,6 +129,82 @@ describe("Spare echoes on the public test account, against the engine", () => {
       delete echo.echoSubStatsType5;
       delete echo.echoSubStatsValue5;
       await expect(spareReroll(createLabSession(short), echo.echoId, { characterId: "Galbrena", slot: 1 }, {}, quiet)).rejects.toThrow(/4 of 5 lines/);
+    },
+    T,
+  );
+
+  it("keeps the build's Energy Regen, not the spare's line, where no need is known and the switch is on", () => {
+    const on = { keepUnknownEr: true };
+    // the worn echo holds 10.8, the spare none: no plan keeps the build whole
+    expect(spareErKeep(on, 10.8, 0, null)).toEqual({ keepLine: false, erLoss: 10.8 });
+    // the spare's line covers it: that line is the floor
+    expect(spareErKeep(on, 10.8, 0, 12.4)).toEqual({ keepLine: true, erLoss: 0 });
+    // a smaller line does not: still a loss with it kept
+    expect(spareErKeep(on, 10.8, 0, 6.8).erLoss).toBeCloseTo(4, 9);
+    // the worn echo holds none: the spare's line is free to go
+    expect(spareErKeep(on, 0, 0, 12.4)).toEqual({ keepLine: false, erLoss: 0 });
+    // an Energy Regen main stat on the spare counts
+    expect(spareErKeep(on, 32, 32, null)).toEqual({ keepLine: false, erLoss: 0 });
+    // switch off, or a need known: no rule
+    expect(spareErKeep({}, 10.8, 0, null)).toEqual({ keepLine: false, erLoss: null });
+    expect(spareErKeep({ erNeed: 120, keepUnknownEr: true }, 10.8, 0, null)).toEqual({ keepLine: false, erLoss: null });
+  });
+
+  it(
+    "on the engine: a spare without Energy Regen in place of one with it is not advised with the switch on; a covering line is kept by every plan; a line the build does not have now may be re-rolled",
+    async () => {
+      const pass = await bestOwners(createLabSession(clone()), {}, quiet);
+      const c = spareCandidates(pass).candidates[0];
+      const target = { characterId: c.best!.characterId, slot: c.best!.slot };
+      const wornId = String(c.best!.replacedEchoId);
+      const lineAt = (rec: any, key: string): number => [1, 2, 3, 4, 5].find((n) => rec[`echoSubStatsType${n}`] === key) ?? 0;
+      const setEr = (rec: any, value: number | null): void => {
+        const at = lineAt(rec, "EnergyRegen");
+        if (value == null) {
+          if (!at) return;
+          const free = SUBSTAT_KEYS.find((k) => k !== "EnergyRegen" && !lineAt(rec, k))!;
+          rec[`echoSubStatsType${at}`] = free;
+          rec[`echoSubStatsValue${at}`] = tier(free, 3);
+          return;
+        }
+        // on a line that is no crit line, so the rest of the echo still reads as a damage echo
+        const n = at || [1, 2, 3, 4, 5].find((i) => !/^Crit/.test(rec[`echoSubStatsType${i}`]))!;
+        rec[`echoSubStatsType${n}`] = "EnergyRegen";
+        rec[`echoSubStatsValue${n}`] = value;
+      };
+      const run = async (wornEr: number | null, spareEr: number | null, options: { keepUnknownEr?: true }) => {
+        const acct = clone();
+        const byId = (id: string) => acct.echoes.find((e: any) => e.echoId === id) as any;
+        setEr(byId(wornId), wornEr);
+        setEr(byId(c.echoId), spareEr);
+        return spareReroll(createLabSession(acct), c.echoId, target, options, quiet);
+      };
+      const erField = (r: Awaited<ReturnType<typeof run>>) => r.advice.lines.find((l) => l.key === "EnergyRegen")?.field;
+
+      // 1. no Energy Regen on the spare, 10.8 on the worn echo, no need known
+      const lost = await run(10.8, null, { keepUnknownEr: true });
+      expect(lost.erLoss).toBeGreaterThan(10);
+      expect(spareRows([lost])).toHaveLength(0);
+      expect(spareErLossRows([lost])).toHaveLength(1);
+      const off = await run(10.8, null, {});
+      expect(off.erLoss).toBeNull();
+      expect(spareRows([off])).toHaveLength(1);
+
+      // 2. the spare's 12.4 covers the worn echo's 10.8: every plan keeps it
+      const covered = await run(10.8, 12.4, { keepUnknownEr: true });
+      expect(covered.erLoss).toBe(0);
+      const field = erField(covered)!;
+      expect(covered.advice.lines.find((l) => l.field === field)?.erFloor).toBe(true);
+      expect(covered.advice.plans.length).toBeGreaterThan(0);
+      // every plan that keeps a line keeps this one (the plan that keeps none is shown, never advised)
+      for (const plan of covered.advice.plans.filter((p) => p.locks > 0)) expect(plan.lockedFields).toContain(field);
+      if (covered.advice.recommended) expect(covered.advice.recommended.lockedFields).toContain(field);
+
+      // 3. the worn echo holds none: the spare's line is no floor, a plan may re-roll it
+      const free = await run(null, 12.4, { keepUnknownEr: true });
+      expect(free.erLoss).toBe(0);
+      expect(free.advice.lines.find((l) => l.key === "EnergyRegen")?.erFloor).toBeFalsy();
+      expect(free.advice.allPlans.some((p) => p.rerolledFields.includes(erField(free)!))).toBe(true);
     },
     T,
   );

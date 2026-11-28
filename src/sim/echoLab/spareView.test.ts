@@ -70,6 +70,7 @@ const spare = (echoId: string, characterId: string, slot: number, gain: number):
   target: { characterId, slot },
   advice: advice(characterId, slot, gain),
   replacedEchoId: "w",
+  erLoss: null,
   replacedEcho: "Hoochief",
   asIs: -0.02,
 });

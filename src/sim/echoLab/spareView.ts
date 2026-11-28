@@ -62,8 +62,36 @@ export interface SpareRow extends TransducerRow {
   spare: SpareRerollResult;
 }
 
-/** Spare rows under the tab's filter and sort, ranked as the equipped rows are; a row's key is the spare's own. */
+/** True for a spare no plan can re-roll without taking Energy Regen from a build the app knows no need for (under the
+ *  tab's "Keep Energy Regen where the app knows no need", on by default): not advised, counted apart. */
+export const costsUnknownEr = (r: Pick<SpareRerollResult, "erLoss">): boolean => r.erLoss != null && r.erLoss > 0;
+
+/** Spare rows under the tab's filter and sort, ranked as the equipped rows are; a row's key is the spare's own. A spare
+ *  that `costsUnknownEr` is no row (`spareErLossRows` reads those). */
 export function spareRows(results: readonly SpareRerollResult[], filter: TransducerFilter = {}, sort: TransducerSort = "damage"): SpareRow[] {
+  return rowsOf(
+    results.filter((r) => !costsUnknownEr(r)),
+    filter,
+    sort,
+  );
+}
+
+/** The spares left out because every plan would cost their resonator Energy Regen the app knows no need for, under the
+ *  tab's filter. */
+export function spareErLossRows(results: readonly SpareRerollResult[], filter: TransducerFilter = {}, sort: TransducerSort = "damage"): SpareRow[] {
+  return rowsOf(results.filter(costsUnknownEr), filter, sort);
+}
+
+/** "2 would cost their resonator Energy Regen the app knows no need for (Phrolova 10.8 points, …): turn off …" */
+export function erLossText(rows: readonly SpareRow[], name: (id: string) => string): string | null {
+  if (!rows.length) return null;
+  const parts = rows.map((r) => `${name(r.advice.characterId)} ${(Math.round((r.spare.erLoss ?? 0) * 10) / 10).toFixed(1)} points`);
+  const shown = parts.length > 4 ? [...parts.slice(0, 4), `${parts.length - 4} more`] : parts;
+  const n = rows.length;
+  return `${n} spare${n === 1 ? "" : "s"} would cost ${n === 1 ? "its" : "their"} resonator Energy Regen the app knows no need for, whatever is kept (${shown.join(", ")}): turn off "Keep Energy Regen where the app knows no need" to see ${n === 1 ? "it" : "them"}.`;
+}
+
+function rowsOf(results: readonly SpareRerollResult[], filter: TransducerFilter, sort: TransducerSort): SpareRow[] {
   const byAdvice = new Map<RerollAdviceResult, SpareRerollResult>();
   for (const r of results) byAdvice.set(r.advice, r);
   return transducerRows(
