@@ -281,6 +281,23 @@ describe("Re-roll advice kept across visits", { timeout: 60_000 }, () => {
     expect(h.jobs).toHaveLength(2);
   });
 
+  it("a full browser (the write refused): the advice is shown, nothing says it was saved, and the next visit reads it again", async () => {
+    h.store.put = async () => {
+      throw new DOMException("full", "QuotaExceededError");
+    };
+    const first = await visit();
+    await first.lab.runReroll("Aalto", 0, signal());
+    await settled();
+    expect(first.lab.rerollOf("Aalto", 0)).toMatchObject({ characterId: "Aalto", slot: 0 });
+    expect(first.lab.rerollSavedAtOf("Aalto", 0)).toBeNull();
+    expect(rerollRecords()).toHaveLength(0);
+    const second = await visit();
+    await second.lab.runReroll("Aalto", 0, signal());
+    expect(jobsFor("Aalto")).toHaveLength(2);
+    expect(second.lab.rerollSavedAtOf("Aalto", 0)).toBeNull();
+    expect(second.lab.rerollsSavedAt([{ characterId: "Aalto", slot: 0 }])).toBeNull();
+  });
+
   it("past the store's cap the least recently used go, and that echo is read again", async () => {
     const sizing = await visit();
     await sizing.lab.runReroll("Aalto", 4, signal());
