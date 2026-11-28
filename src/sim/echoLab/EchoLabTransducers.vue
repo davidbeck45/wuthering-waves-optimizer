@@ -14,7 +14,10 @@
         </EchoLabPopover>
       </div>
       <p class="mt-1 text-xs opacity-80" data-test-tdx-keep-is-lock>"Keep" a line here = lock it in the game's Data Modify screen (Data Bank); the lines you do not lock are re-rolled.</p>
-      <p class="mt-1 text-xs opacity-70" data-test-tdx-scope>Equipped echoes only: spare echoes in your inventory are not ranked.</p>
+      <p class="mt-1 text-xs opacity-70" data-test-tdx-scope>
+        This ranking reads the echoes your resonators wear. Echoes nobody wears have their own section under it:
+        <a href="#tdx-spare" class="link link-primary" data-test-tdx-scope-spare @click.prevent="toSpare">Spare echoes worth a Transducer</a>.
+      </p>
       <p v-if="queue.length" class="mt-2 flex flex-wrap items-center gap-x-2 text-sm" role="status" data-test-tdx-progress :data-running="running ? 'yes' : 'no'">
         <span v-if="running" class="loading loading-spinner loading-xs text-primary" aria-hidden="true"></span>
         <span>{{ answeredCount }} of {{ queue.length }} echoes read</span>
@@ -283,7 +286,9 @@
       </section>
 
       <!-- batch 8, lane `spare`: spare echoes worth a Transducer -->
-      <EchoLabTransducersSpare :result="props.result" :view="view" :advices="advices" />
+      <div id="tdx-spare" ref="spareBox" tabindex="-1" class="tdx-anchor">
+        <EchoLabTransducersSpare :result="props.result" :view="view" :advices="advices" />
+      </div>
 
       <!-- the crit question -->
       <section class="rounded-box border border-base-300 bg-base-100 p-3 text-sm" data-test-tdx-crit>
@@ -455,6 +460,12 @@ const keptErText = (advice: RerollAdviceResult): string | null =>
   );
 
 const rerollHref = (id: string): string => `/echo-lab?tab=reroll&character=${encodeURIComponent(id)}`;
+// the header's link to the spare section: a jump inside the tab (no address change, no smooth scroll), focus with it
+const spareBox = ref<HTMLElement | null>(null);
+function toSpare(): void {
+  spareBox.value?.scrollIntoView({ block: "start" });
+  spareBox.value?.focus({ preventScroll: true });
+}
 const tuneHref = "/echo-lab?tab=tune";
 
 // ── the run: one job at a time, the queue's order; a switch that changes the job starts it again ──
@@ -494,6 +505,13 @@ onBeforeUnmount(() => controller?.abort());
 </script>
 
 <style scoped>
+/* a section the header links to: clear of the app's top bar when jumped to, no ring from a mouse jump */
+.tdx-anchor {
+  scroll-margin-top: 5rem;
+}
+.tdx-anchor:focus:not(:focus-visible) {
+  outline: none;
+}
 .tdx__facts dt,
 .tdx__nums dt {
   font-size: 0.7rem;
