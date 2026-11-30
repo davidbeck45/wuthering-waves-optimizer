@@ -38,6 +38,13 @@ describe("rankings filter chips", () => {
     expect(hashText(withResonatorFilter(p, "Hsin", null, roster))).toBe("x=ElectroRoverS6");
   });
 
+  it("reads an entry carrying a build (his c37c7f4: r=HsinR1, a weapon by name) as its resonator, and keeps it on a write", () => {
+    const p = new URLSearchParams("r=HsinR1,MornyeS2 Cosmic Ripples R3&x=ElectroRoverS6R5");
+    expect(readResonatorFilters(p, roster)).toEqual({ include: ["Hsin", "Mornye"], exclude: ["Electro Rover"] });
+    expect(hashText(withResonatorFilter(p, "Aemeath", "include", roster))).toBe("r=HsinR1,MornyeS2+Cosmic+Ripples+R3,Aemeath&x=ElectroRoverS6R5");
+    expect(hashText(withResonatorFilter(p, "Hsin", null, roster))).toBe("r=MornyeS2+Cosmic+Ripples+R3&x=ElectroRoverS6R5");
+  });
+
   it("splits includes into Main DPS and With by who leads, unless the player said otherwise", () => {
     const p = new URLSearchParams("r=Aemeath,Lynae,Suoming&x=Mornye");
     expect(chipGroups(p, roster)).toEqual({ main: ["Aemeath", "Suoming"], with: ["Lynae"], without: ["Mornye"] });

@@ -1105,12 +1105,32 @@ function settleLevelsNow(): boolean {
   const M = mods!.model;
   if (M.hashTeam()) return false;
   const before = [...(M.resonatorFilters as Map<string, string>)].join();
+  bareNamesToBuilds();
   M.settleLevels();
   if ([...(M.resonatorFilters as Map<string, string>)].join() === before) return false;
   M.syncHash();
   return true;
 }
 
+/** Since his c37c7f4 a bare resonator name in `r=` / `x=` is one build: their standard weapon at the rank the cost
+ *  hands out ("Cartethyia" at S0R1 is Cartethyia S0 on the standard weapon, a build no S0R1 row runs). His own search
+ *  and banners write the cost's build (`costTag`: "Cartethyia R1"); plus's chips, links, saved views and older hashes
+ *  write the bare name and mean "teams with them", so `#r=Cartethyia` listed no team at his default tier. A bare name
+ *  becomes the cost's build tags here (the one his search would add),
+ *  then `settleLevels()` moves a level out of reach. A resonator whose cost build is the bare name stays as it is. */
+function bareNamesToBuilds(): void {
+  const M = mods!.model;
+  const map = M.resonatorFilters as Map<string, "include" | "exclude">;
+  for (const [tag, mode] of [...map]) {
+    if (M.tagOwner(tag) !== tag) continue;
+    const m = M.memberNamed(tag);
+    if (!m) continue;
+    const build: string = M.costTag(m);
+    if (build === tag) continue;
+    map.delete(tag);
+    if (!map.has(build)) map.set(build, mode);
+  }
+}
 /** The location changed under us (browser back/forward, a nav click): re-read the hash. */
 export function onLocationChange(): void {
   if (!mods || !booted || routerSyncing) return;

@@ -84,11 +84,14 @@ export function readResonatorFilters(params: URLSearchParams, roster: RosterEntr
 /** Each entry of `r=` / `x=` as [its resonator's name, the entry as written]. */
 function tokensOf(params: URLSearchParams, roster: RosterEntry[]): (key: string) => [string, string][] {
   const byCompact = new Map(roster.map((r) => [compactName(r.name), r.name]));
+  // since his c37c7f4 an entry is a build tag, the compact name then a level and a weapon part ("CartethyiaR1",
+  // "PhrolovaS2 Cosmic Ripples R3"): the longest compact name it starts with is the resonator
+  const longest = [...byCompact.keys()].sort((a, b) => b.length - a.length);
   const nameOf = (token: string): string => {
     const known = byCompact.get(token);
     if (known) return known;
-    const level = /^(.+?)S\d+$/.exec(token);
-    return (level && byCompact.get(level[1]!)) ?? token;
+    const owner = longest.find((c) => token.startsWith(c) && /^(?:$|[ S]\d|R\d| )/.test(token.slice(c.length)));
+    return (owner && byCompact.get(owner)) ?? token;
   };
   return (key) => (params.get(key) ?? "").split(",").filter(Boolean).map((t) => [nameOf(t), t]);
 }
