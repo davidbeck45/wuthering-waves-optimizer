@@ -105,7 +105,7 @@ describe("wuwa_calc stock presets (generated data)", () => {
       // since c37c7f4's export a press cut before all its hits land is pressed at the share that landed: her Woven
       // Fairytale lands 149.16 of its 497.2 % in Riley's run (it did on 211d7d0 too, which the export could not see
       // then, so the loop pressed it whole). That is the only multiplier her loops may carry
-      const multipliers = /MV multipliers[^:]*: (.*?)\. Rotation time/.exec(preset.description)?.[1];
+      const multipliers = /MV multipliers[^:]*: (.*?)\. Rotation time/.exec(preset.description ?? "")?.[1];
       for (const m of multipliers ? multipliers.split("; ") : []) expect(m, preset.name).toMatch(/\(cut at its cancel frame\)$/);
     }
     const teams = (await loadWuwaCalcTeamPresets()).filter((t) => (t.data.characterIds as string[]).includes("Lily"));

@@ -325,7 +325,6 @@ describe("who the app shows (the registry rule)", () => {
 describe("the model's readings", () => {
   it("a press the engine lets through short of its gauge is said in a player's words (Lily's Outro); none, nothing", () => {
     expect(unmetText({}, "Aemeath")).toBeNull();
-    const lily = file.kits.Lily!;
     // her Woven heavies ran without their 300 Forte gauge on the 3.8 beta's kit (17 teams each); her released kit fills
     // it (Riley's 7b4acd0). His rebuilt engine (c37c7f4) prints no such warning any more: a press that cannot come out
     // stops the run instead, so no kit carries the list; the reading is checked on a made-up one
