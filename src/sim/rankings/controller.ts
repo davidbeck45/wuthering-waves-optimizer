@@ -176,6 +176,10 @@ async function loadModules(): Promise<Mods> {
   // ...and his banner tabs (filterbar.ts), each a resonator's "Calcs": one for a resonator no team fields any more goes
   // too (both of c37c7f4's are Anna's and Lucielle's)
   for (let i = banners.BANNERS.length - 1; i >= 0; i--) if (!banners.memberOfId(banners.BANNERS[i]!.id)) banners.BANNERS.splice(i, 1);
+  // ...and no banner art at all (batch 9 decision): his team page's backdrop goes on `body`, outside the scoped styles,
+  // and never showed in the app, so skittle-sync copies no banners. With his art list empty, `bannerUrl()` names no file:
+  // a pressed team link or a team page starts no fetch of a missing ./images/banners/<id>.webp
+  banners.BANNER_ART.clear();
   const pageModel = joined(model, hash, solvestore);
   pool.bindEngine({ ...solver, picksCache: model.picksCache, storeSolved: solvestore.storeSolved, solveFits: solvestore.solveFits });
   return {
@@ -802,7 +806,7 @@ function route(): void {
   // his topbar (Back) is team.html's alone since c37c7f4: shown on the team page, hidden over the table
   root?.querySelector<HTMLElement>("#topbar")?.toggleAttribute("hidden", !key);
   renderedKey = key;
-  if (key) { openSide(false); mods!.detail.renderDetail(key); mountImportControls(key); return; }
+  if (key) { openSide(false); mods!.detail.renderDetail(key); dropBackdropList(); mountImportControls(key); return; }
   rankingsDetail.value = null;
   if (!tableRequested || tableStale) { void refresh(); return; }
   mods!.table.renderComparison();
@@ -1015,7 +1019,7 @@ async function bootDetail(): Promise<boolean> {
   root?.querySelector<HTMLElement>("#topbar")?.removeAttribute("hidden");
   renderedKey = key;
   mods!.detail.renderDetail(key);
- 
+  dropBackdropList();
   mountImportControls(key);
   overlayHide();
   return true;
@@ -1132,6 +1136,12 @@ function bareNamesToBuilds(): void {
     if (!map.has(build)) map.set(build, mode);
   }
 }
+/** His `previewBackdrop()` keeps each team page's art for his team.html head script (`wuwa.backdrops`, "" here: the app
+ *  ships no banners and has no such script). Nothing reads it in the app, so it is not left behind. */
+function dropBackdropList(): void {
+  try { localStorage.removeItem("wuwa.backdrops"); } catch { /* no storage */ }
+}
+
 /** The location changed under us (browser back/forward, a nav click): re-read the hash. */
 export function onLocationChange(): void {
   if (!mods || !booted || routerSyncing) return;

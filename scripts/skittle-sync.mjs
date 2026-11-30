@@ -3,7 +3,7 @@
 //   public/dist/solves/*.json  his precomputed solves (the page fetches ./dist/solves/… relative to /rankings)
 //   public/sim/loading.gif     the loading overlay sticker
 //   public/images/<kind>/*.webp  his icons before names (page/icons.ts: ./images/<kind>/<id>.webp, ./images/unknown.webp),
-//                              portraits (images/resonators/80|160) and team-page banners (images/banners), released only,
+//                              portraits (images/resonators/80|160), released only (no banners),
 //                              relative to the page: /rankings (comparison and team page alike) reads /images/…
 // Run after `git -C vendor/wuwa_calc pull`:   node scripts/skittle-sync.mjs
 import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, copyFileSync, rmSync } from "node:fs";
@@ -60,10 +60,11 @@ mkdirSync("public/sim", { recursive: true });
 copyFileSync(GIF_PATH, "public/sim/loading.gif");
 // his icons (Nov 2026, e7a10a9): the four kinds icons.ts names and its question mark; not his favicon or other stickers.
 // Since c37c7f4 a resonator's portrait also comes pre-shrunk (images/resonators/80 and /160, icons.ts `portrait`), and
-// a team page's backdrop is a banner (images/banners/<id or name>.webp, banners.ts `bannerUrl`), so those folders come
-// whole. Not his peebs (images/peebs): only his peeb switch shows them, which the app does not host.
+// those folders come whole. Not his banners (images/banners, 1920 px splash art for his banner tabs and team-page backdrop):
+// the app shows neither (the backdrop sits on body, outside the scoped styles; the tabs are unreleased resonators'), and
+// the controller empties his BANNER_ART so nothing asks for one. Not his peebs (images/peebs): only his peeb switch shows them, which the app does not host.
 // Rebuilt whole each time, so a picture he drops goes too.
-const ICON_KINDS = ["resonators", "weapons", "echoes", "sonatas", "banners"];
+const ICON_KINDS = ["resonators", "weapons", "echoes", "sonatas"];
 // Released content only: art of a resonator the game has not released stays out of public/ (by id and by the lowercase
 // name banners.ts falls back to). Drop a line here once the game releases them and the app has the character.
 const UNRELEASED = ["1213", "anna", "1513", "lucielle"];
