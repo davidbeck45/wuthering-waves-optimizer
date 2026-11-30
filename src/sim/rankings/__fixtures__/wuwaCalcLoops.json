@@ -31356,5 +31356,2236 @@
   "ratiosTop3": [
    1.25
   ]
+ },
+ {
+  "resonator": "Phoebe",
+  "appKey": "Phoebe",
+  "casts": [
+   {
+    "name": "Spectro Frazzle - 12 Stacks",
+    "count": 1,
+    "mv": 415.85,
+    "mvFull": null,
+    "avg": 11939,
+    "cast": null,
+    "node": null,
+    "type": "Status",
+    "queued": true,
+    "by": "Spectro Frazzle",
+    "held": {
+     "glacioChafe": 13,
+     "spectroFrazzle": 11
+    }
+   },
+   {
+    "name": "Spectro Frazzle - 11 Stacks",
+    "count": 1,
+    "mv": 332.68,
+    "mvFull": null,
+    "avg": 9551,
+    "cast": null,
+    "node": null,
+    "type": "Status",
+    "queued": true,
+    "by": "Spectro Frazzle",
+    "held": {
+     "glacioChafe": 13,
+     "spectroFrazzle": 10
+    }
+   },
+   {
+    "name": "Spectro Frazzle - 10 Stacks",
+    "count": 1,
+    "mv": 249.51,
+    "mvFull": null,
+    "avg": 6447,
+    "cast": null,
+    "node": null,
+    "type": "Status",
+    "queued": true,
+    "by": "Spectro Frazzle",
+    "held": {
+     "glacioChafe": 13,
+     "spectroFrazzle": 11
+    }
+   },
+   {
+    "name": "Intro - Golden Grace",
+    "count": 1,
+    "mv": 198.81,
+    "mvFull": null,
+    "avg": 24643,
+    "cast": "Intro",
+    "node": "Intro",
+    "type": "Intro",
+    "queued": false,
+    "by": null,
+    "held": {
+     "glacioChafe": 13,
+     "spectroFrazzle": 13
+    }
+   },
+   {
+    "name": "Echo - Capitaneus",
+    "count": 1,
+    "mv": 356.4,
+    "mvFull": null,
+    "avg": 44173,
+    "cast": "Echo",
+    "node": null,
+    "type": "Echo",
+    "queued": false,
+    "by": null,
+    "held": {
+     "glacioChafe": 13,
+     "spectroFrazzle": 13
+    }
+   },
+   {
+    "name": "Liberation - Dawn of Enlightenment (Absolution S1)",
+    "count": 1,
+    "mv": 2329.26,
+    "mvFull": null,
+    "avg": 298858,
+    "cast": "Liberation",
+    "node": "Liberation",
+    "type": "Liberation",
+    "queued": false,
+    "by": null,
+    "held": {
+     "glacioChafe": 13,
+     "spectroFrazzle": 13
+    }
+   },
+   {
+    "name": "Forte Heavy - Absolution Litany",
+    "count": 1,
+    "mv": 638.19,
+    "mvFull": null,
+    "avg": 160072,
+    "cast": "Heavy",
+    "node": "Forte",
+    "type": "Heavy",
+    "queued": false,
+    "by": null,
+    "held": {
+     "glacioChafe": 13,
+     "spectroFrazzle": 13
+    }
+   },
+   {
+    "name": "Dash - Grounded",
+    "count": 1,
+    "mv": 0,
+    "mvFull": null,
+    "avg": 0,
+    "cast": "Dash",
+    "node": null,
+    "type": null,
+    "queued": false,
+    "by": null,
+    "held": {
+     "glacioChafe": 13,
+     "spectroFrazzle": 13
+    }
+   },
+   {
+    "name": "Skill - To Where Light Shines",
+    "count": 1,
+    "mv": 125.26,
+    "mvFull": null,
+    "avg": 22242,
+    "cast": "Skill",
+    "node": "Skill",
+    "type": "Skill",
+    "queued": false,
+    "by": null,
+    "held": {
+     "glacioChafe": 13,
+     "spectroFrazzle": 13
+    }
+   },
+   {
+    "name": "Forte Heavy - Starflash (Ring of Mirrors, Absolution)",
+    "count": 1,
+    "mv": 248.07,
+    "mvFull": null,
+    "avg": 362232,
+    "cast": null,
+    "node": "Forte",
+    "type": "Heavy",
+    "queued": true,
+    "by": "Phoebe S6: Whispering Chirps in Silence",
+    "held": {
+     "glacioChafe": 13,
+     "spectroFrazzle": 13
+    }
+   },
+   {
+    "name": "Dash - Grounded",
+    "count": 1,
+    "mv": 0,
+    "mvFull": null,
+    "avg": 0,
+    "cast": "Dash",
+    "node": null,
+    "type": null,
+    "queued": false,
+    "by": null,
+    "held": {
+     "glacioChafe": 13,
+     "spectroFrazzle": 13
+    }
+   },
+   {
+    "name": "Basic - Chamuel's Star 1",
+    "count": 1,
+    "mv": 59.35,
+    "mvFull": null,
+    "avg": 14030,
+    "cast": "Basic",
+    "node": "Normal",
+    "type": "Basic",
+    "queued": false,
+    "by": null,
+    "held": {
+     "glacioChafe": 13,
+     "spectroFrazzle": 13
+    }
+   },
+   {
+    "name": "Basic - Chamuel's Star 2",
+    "count": 1,
+    "mv": 79.54,
+    "mvFull": null,
+    "avg": 18802,
+    "cast": "Basic",
+    "node": "Normal",
+    "type": "Basic",
+    "queued": false,
+    "by": null,
+    "held": {
+     "glacioChafe": 13,
+     "spectroFrazzle": 13
+    }
+   },
+   {
+    "name": "Basic - Chamuel's Star 3",
+    "count": 1,
+    "mv": 173.58,
+    "mvFull": null,
+    "avg": 41028,
+    "cast": "Basic",
+    "node": "Normal",
+    "type": "Basic",
+    "queued": false,
+    "by": null,
+    "held": {
+     "glacioChafe": 13,
+     "spectroFrazzle": 13
+    }
+   },
+   {
+    "name": "Spectro Frazzle - 13 Stacks",
+    "count": 1,
+    "mv": 499.02,
+    "mvFull": null,
+    "avg": 14327,
+    "cast": null,
+    "node": null,
+    "type": "Status",
+    "queued": true,
+    "by": "Spectro Frazzle",
+    "held": {
+     "glacioChafe": 13,
+     "spectroFrazzle": 13
+    }
+   },
+   {
+    "name": "Forte Heavy - Starflash (Absolution)",
+    "count": 1,
+    "mv": 248.07,
+    "mvFull": null,
+    "avg": 362232,
+    "cast": "Heavy",
+    "node": "Forte",
+    "type": "Heavy",
+    "queued": false,
+    "by": null,
+    "held": {
+     "glacioChafe": 13,
+     "spectroFrazzle": 13
+    }
+   },
+   {
+    "name": "Basic - Chamuel's Star 1",
+    "count": 1,
+    "mv": 59.35,
+    "mvFull": null,
+    "avg": 14030,
+    "cast": "Basic",
+    "node": "Normal",
+    "type": "Basic",
+    "queued": false,
+    "by": null,
+    "held": {
+     "glacioChafe": 13,
+     "spectroFrazzle": 13
+    }
+   },
+   {
+    "name": "Basic - Chamuel's Star 2",
+    "count": 1,
+    "mv": 79.54,
+    "mvFull": null,
+    "avg": 18802,
+    "cast": "Basic",
+    "node": "Normal",
+    "type": "Basic",
+    "queued": false,
+    "by": null,
+    "held": {
+     "glacioChafe": 13,
+     "spectroFrazzle": 13
+    }
+   },
+   {
+    "name": "Basic - Chamuel's Star 3",
+    "count": 1,
+    "mv": 173.58,
+    "mvFull": null,
+    "avg": 41028,
+    "cast": "Basic",
+    "node": "Normal",
+    "type": "Basic",
+    "queued": false,
+    "by": null,
+    "held": {
+     "glacioChafe": 13,
+     "spectroFrazzle": 13
+    }
+   },
+   {
+    "name": "Forte Heavy - Starflash (Absolution)",
+    "count": 1,
+    "mv": 248.07,
+    "mvFull": null,
+    "avg": 362232,
+    "cast": "Heavy",
+    "node": "Forte",
+    "type": "Heavy",
+    "queued": false,
+    "by": null,
+    "held": {
+     "glacioChafe": 13,
+     "spectroFrazzle": 13
+    }
+   },
+   {
+    "name": "Spectro Frazzle - 13 Stacks",
+    "count": 1,
+    "mv": 499.02,
+    "mvFull": null,
+    "avg": 14327,
+    "cast": null,
+    "node": null,
+    "type": "Status",
+    "queued": true,
+    "by": "Spectro Frazzle",
+    "held": {
+     "glacioChafe": 13,
+     "spectroFrazzle": 13
+    }
+   },
+   {
+    "name": "Basic - Chamuel's Star 1",
+    "count": 1,
+    "mv": 59.35,
+    "mvFull": null,
+    "avg": 14030,
+    "cast": "Basic",
+    "node": "Normal",
+    "type": "Basic",
+    "queued": false,
+    "by": null,
+    "held": {
+     "glacioChafe": 13,
+     "spectroFrazzle": 13
+    }
+   },
+   {
+    "name": "Basic - Chamuel's Star 2",
+    "count": 1,
+    "mv": 79.54,
+    "mvFull": null,
+    "avg": 18802,
+    "cast": "Basic",
+    "node": "Normal",
+    "type": "Basic",
+    "queued": false,
+    "by": null,
+    "held": {
+     "glacioChafe": 13,
+     "spectroFrazzle": 13
+    }
+   },
+   {
+    "name": "Basic - Chamuel's Star 3",
+    "count": 1,
+    "mv": 173.58,
+    "mvFull": null,
+    "avg": 41028,
+    "cast": "Basic",
+    "node": "Normal",
+    "type": "Basic",
+    "queued": false,
+    "by": null,
+    "held": {
+     "glacioChafe": 13,
+     "spectroFrazzle": 13
+    }
+   },
+   {
+    "name": "Forte Heavy - Starflash (Absolution)",
+    "count": 1,
+    "mv": 248.07,
+    "mvFull": null,
+    "avg": 362232,
+    "cast": "Heavy",
+    "node": "Forte",
+    "type": "Heavy",
+    "queued": false,
+    "by": null,
+    "held": {
+     "glacioChafe": 13,
+     "spectroFrazzle": 13
+    }
+   },
+   {
+    "name": "Basic - Chamuel's Star 1",
+    "count": 1,
+    "mv": 59.35,
+    "mvFull": null,
+    "avg": 14030,
+    "cast": "Basic",
+    "node": "Normal",
+    "type": "Basic",
+    "queued": false,
+    "by": null,
+    "held": {
+     "glacioChafe": 13,
+     "spectroFrazzle": 13
+    }
+   },
+   {
+    "name": "Basic - Chamuel's Star 2",
+    "count": 1,
+    "mv": 79.54,
+    "mvFull": null,
+    "avg": 18802,
+    "cast": "Basic",
+    "node": "Normal",
+    "type": "Basic",
+    "queued": false,
+    "by": null,
+    "held": {
+     "glacioChafe": 13,
+     "spectroFrazzle": 13
+    }
+   },
+   {
+    "name": "Basic - Chamuel's Star 3",
+    "count": 1,
+    "mv": 173.58,
+    "mvFull": null,
+    "avg": 41028,
+    "cast": "Basic",
+    "node": "Normal",
+    "type": "Basic",
+    "queued": false,
+    "by": null,
+    "held": {
+     "glacioChafe": 13,
+     "spectroFrazzle": 13
+    }
+   },
+   {
+    "name": "Spectro Frazzle - 13 Stacks",
+    "count": 1,
+    "mv": 499.02,
+    "mvFull": null,
+    "avg": 14327,
+    "cast": null,
+    "node": null,
+    "type": "Status",
+    "queued": true,
+    "by": "Spectro Frazzle",
+    "held": {
+     "glacioChafe": 13,
+     "spectroFrazzle": 13
+    }
+   },
+   {
+    "name": "Forte Heavy - Starflash (Absolution)",
+    "count": 1,
+    "mv": 248.07,
+    "mvFull": null,
+    "avg": 362232,
+    "cast": "Heavy",
+    "node": "Forte",
+    "type": "Heavy",
+    "queued": false,
+    "by": null,
+    "held": {
+     "glacioChafe": 13,
+     "spectroFrazzle": 13
+    }
+   },
+   {
+    "name": "Wait 0.50s for Intro - Tinkling Jade (Sky Over Water)'s cooldown",
+    "count": 1,
+    "mv": 0,
+    "mvFull": null,
+    "avg": 0,
+    "cast": null,
+    "node": null,
+    "type": null,
+    "queued": false,
+    "by": null,
+    "held": {
+     "glacioChafe": 13,
+     "spectroFrazzle": 13
+    }
+   },
+   {
+    "name": "Outro - Attentive Heart",
+    "count": 1,
+    "mv": 528.48,
+    "mvFull": null,
+    "avg": 460328,
+    "cast": "Outro",
+    "node": null,
+    "type": "Outro",
+    "queued": false,
+    "by": null,
+    "held": {
+     "glacioChafe": 13,
+     "spectroFrazzle": 13
+    }
+   }
+  ],
+  "expected": [
+   [
+    "ElementalEffectSpectroFrazzle",
+    "negativeStatus",
+    1,
+    null,
+    12,
+    null
+   ],
+   [
+    "ElementalEffectSpectroFrazzle",
+    "negativeStatus",
+    1,
+    null,
+    11,
+    null
+   ],
+   [
+    "ElementalEffectSpectroFrazzle",
+    "negativeStatus",
+    1,
+    null,
+    10,
+    null
+   ],
+   [
+    "GoldenGraceDMG",
+    "intro",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "CapitaneusDMG",
+    "echoAttacks",
+    1,
+    "Capitaneus",
+    null,
+    null
+   ],
+   [
+    "DawnofEnlightenmentDMG",
+    "liberation",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "AbsolutionLitanyDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ToWhereLightShinesDMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "HeavyAttackStarflashDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ChamuelsStarStage1DMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ChamuelsStarStage2DMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ChamuelsStarStage3DMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ElementalEffectSpectroFrazzle",
+    "negativeStatus",
+    1,
+    null,
+    13,
+    null
+   ],
+   [
+    "HeavyAttackStarflashDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ChamuelsStarStage1DMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ChamuelsStarStage2DMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ChamuelsStarStage3DMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "HeavyAttackStarflashDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ElementalEffectSpectroFrazzle",
+    "negativeStatus",
+    1,
+    null,
+    13,
+    null
+   ],
+   [
+    "ChamuelsStarStage1DMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ChamuelsStarStage2DMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ChamuelsStarStage3DMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "HeavyAttackStarflashDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ChamuelsStarStage1DMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ChamuelsStarStage2DMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ChamuelsStarStage3DMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ElementalEffectSpectroFrazzle",
+    "negativeStatus",
+    1,
+    null,
+    13,
+    null
+   ],
+   [
+    "HeavyAttackStarflashDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "AttentiveHeartDMG",
+    "outro",
+    1,
+    null,
+    null,
+    null
+   ]
+  ],
+  "unmatched": [],
+  "status": [
+   "1x Spectro Frazzle - 12 Stacks",
+   "1x Spectro Frazzle - 11 Stacks",
+   "1x Spectro Frazzle - 10 Stacks",
+   "1x Spectro Frazzle - 13 Stacks",
+   "1x Spectro Frazzle - 13 Stacks",
+   "1x Spectro Frazzle - 13 Stacks"
+  ],
+  "enemy": {
+   "spectroFrazzleStacks": 13,
+   "aeroErosionStacks": 0,
+   "havocBaneStacks": 0,
+   "fusionBurstStacks": 0,
+   "electroFlareStacks": 0,
+   "electroRageStacks": 0,
+   "glacioChafeStacks": 0,
+   "strainStacks": 0
+  },
+  "ratiosPooled": [
+   1.9,
+   5.8
+  ],
+  "ratiosTop3": [
+   5.8
+  ]
+ },
+ {
+  "resonator": "Phoebe",
+  "appKey": "Phoebe",
+  "casts": [
+   {
+    "name": "Spectro Frazzle - 9 Stacks",
+    "count": 1,
+    "mv": 225.12,
+    "mvFull": null,
+    "avg": 6463,
+    "cast": null,
+    "node": null,
+    "type": "Status",
+    "queued": true,
+    "by": "Spectro Frazzle",
+    "held": {
+     "spectroFrazzle": 8
+    }
+   },
+   {
+    "name": "Spectro Frazzle - 8 Stacks",
+    "count": 1,
+    "mv": 200.73,
+    "mvFull": null,
+    "avg": 5763,
+    "cast": null,
+    "node": null,
+    "type": "Status",
+    "queued": true,
+    "by": "Spectro Frazzle",
+    "held": {
+     "spectroFrazzle": 7
+    }
+   },
+   {
+    "name": "Spectro Frazzle - 7 Stacks",
+    "count": 1,
+    "mv": 176.34,
+    "mvFull": null,
+    "avg": 4556,
+    "cast": null,
+    "node": null,
+    "type": "Status",
+    "queued": true,
+    "by": "Spectro Frazzle",
+    "held": {
+     "spectroFrazzle": 8
+    }
+   },
+   {
+    "name": "Intro - Golden Grace",
+    "count": 1,
+    "mv": 198.81,
+    "mvFull": null,
+    "avg": 25116,
+    "cast": "Intro",
+    "node": "Intro",
+    "type": "Intro",
+    "queued": false,
+    "by": null,
+    "held": {
+     "spectroFrazzle": 10
+    }
+   },
+   {
+    "name": "Echo - Capitaneus",
+    "count": 1,
+    "mv": 356.4,
+    "mvFull": null,
+    "avg": 45024,
+    "cast": "Echo",
+    "node": null,
+    "type": "Echo",
+    "queued": false,
+    "by": null,
+    "held": {
+     "spectroFrazzle": 10
+    }
+   },
+   {
+    "name": "Liberation - Dawn of Enlightenment (Absolution S1)",
+    "count": 1,
+    "mv": 2329.26,
+    "mvFull": null,
+    "avg": 304677,
+    "cast": "Liberation",
+    "node": "Liberation",
+    "type": "Liberation",
+    "queued": false,
+    "by": null,
+    "held": {
+     "spectroFrazzle": 10
+    }
+   },
+   {
+    "name": "Forte Heavy - Absolution Litany",
+    "count": 1,
+    "mv": 638.19,
+    "mvFull": null,
+    "avg": 142774,
+    "cast": "Heavy",
+    "node": "Forte",
+    "type": "Heavy",
+    "queued": false,
+    "by": null,
+    "held": {
+     "spectroFrazzle": 10
+    }
+   },
+   {
+    "name": "Dash - Grounded",
+    "count": 1,
+    "mv": 0,
+    "mvFull": null,
+    "avg": 0,
+    "cast": "Dash",
+    "node": null,
+    "type": null,
+    "queued": false,
+    "by": null,
+    "held": {
+     "spectroFrazzle": 10
+    }
+   },
+   {
+    "name": "Skill - To Where Light Shines",
+    "count": 1,
+    "mv": 125.26,
+    "mvFull": null,
+    "avg": 19792,
+    "cast": "Skill",
+    "node": "Skill",
+    "type": "Skill",
+    "queued": false,
+    "by": null,
+    "held": {
+     "spectroFrazzle": 10
+    }
+   },
+   {
+    "name": "Forte Heavy - Starflash (Ring of Mirrors, Absolution)",
+    "count": 1,
+    "mv": 248.07,
+    "mvFull": null,
+    "avg": 323088,
+    "cast": null,
+    "node": "Forte",
+    "type": "Heavy",
+    "queued": true,
+    "by": "Phoebe S6: Whispering Chirps in Silence",
+    "held": {
+     "spectroFrazzle": 10
+    }
+   },
+   {
+    "name": "Dash - Grounded",
+    "count": 1,
+    "mv": 0,
+    "mvFull": null,
+    "avg": 0,
+    "cast": "Dash",
+    "node": null,
+    "type": null,
+    "queued": false,
+    "by": null,
+    "held": {
+     "spectroFrazzle": 10
+    }
+   },
+   {
+    "name": "Basic - Chamuel's Star 1",
+    "count": 1,
+    "mv": 59.35,
+    "mvFull": null,
+    "avg": 12830,
+    "cast": "Basic",
+    "node": "Normal",
+    "type": "Basic",
+    "queued": false,
+    "by": null,
+    "held": {
+     "spectroFrazzle": 10
+    }
+   },
+   {
+    "name": "Basic - Chamuel's Star 2",
+    "count": 1,
+    "mv": 79.54,
+    "mvFull": null,
+    "avg": 17194,
+    "cast": "Basic",
+    "node": "Normal",
+    "type": "Basic",
+    "queued": false,
+    "by": null,
+    "held": {
+     "spectroFrazzle": 10
+    }
+   },
+   {
+    "name": "Basic - Chamuel's Star 3",
+    "count": 1,
+    "mv": 173.58,
+    "mvFull": null,
+    "avg": 37524,
+    "cast": "Basic",
+    "node": "Normal",
+    "type": "Basic",
+    "queued": false,
+    "by": null,
+    "held": {
+     "spectroFrazzle": 10
+    }
+   },
+   {
+    "name": "Spectro Frazzle - 10 Stacks",
+    "count": 1,
+    "mv": 249.51,
+    "mvFull": null,
+    "avg": 7163,
+    "cast": null,
+    "node": null,
+    "type": "Status",
+    "queued": true,
+    "by": "Spectro Frazzle",
+    "held": {
+     "spectroFrazzle": 10
+    }
+   },
+   {
+    "name": "Forte Heavy - Starflash (Absolution)",
+    "count": 1,
+    "mv": 248.07,
+    "mvFull": null,
+    "avg": 323088,
+    "cast": "Heavy",
+    "node": "Forte",
+    "type": "Heavy",
+    "queued": false,
+    "by": null,
+    "held": {
+     "spectroFrazzle": 10
+    }
+   },
+   {
+    "name": "Basic - Chamuel's Star 1",
+    "count": 1,
+    "mv": 59.35,
+    "mvFull": null,
+    "avg": 12830,
+    "cast": "Basic",
+    "node": "Normal",
+    "type": "Basic",
+    "queued": false,
+    "by": null,
+    "held": {
+     "spectroFrazzle": 10
+    }
+   },
+   {
+    "name": "Basic - Chamuel's Star 2",
+    "count": 1,
+    "mv": 79.54,
+    "mvFull": null,
+    "avg": 17194,
+    "cast": "Basic",
+    "node": "Normal",
+    "type": "Basic",
+    "queued": false,
+    "by": null,
+    "held": {
+     "spectroFrazzle": 10
+    }
+   },
+   {
+    "name": "Basic - Chamuel's Star 3",
+    "count": 1,
+    "mv": 173.58,
+    "mvFull": null,
+    "avg": 37524,
+    "cast": "Basic",
+    "node": "Normal",
+    "type": "Basic",
+    "queued": false,
+    "by": null,
+    "held": {
+     "spectroFrazzle": 10
+    }
+   },
+   {
+    "name": "Forte Heavy - Starflash (Absolution)",
+    "count": 1,
+    "mv": 248.07,
+    "mvFull": null,
+    "avg": 323088,
+    "cast": "Heavy",
+    "node": "Forte",
+    "type": "Heavy",
+    "queued": false,
+    "by": null,
+    "held": {
+     "spectroFrazzle": 10
+    }
+   },
+   {
+    "name": "Spectro Frazzle - 10 Stacks",
+    "count": 1,
+    "mv": 249.51,
+    "mvFull": null,
+    "avg": 7163,
+    "cast": null,
+    "node": null,
+    "type": "Status",
+    "queued": true,
+    "by": "Spectro Frazzle",
+    "held": {
+     "spectroFrazzle": 10
+    }
+   },
+   {
+    "name": "Basic - Chamuel's Star 1",
+    "count": 1,
+    "mv": 59.35,
+    "mvFull": null,
+    "avg": 12830,
+    "cast": "Basic",
+    "node": "Normal",
+    "type": "Basic",
+    "queued": false,
+    "by": null,
+    "held": {
+     "spectroFrazzle": 10
+    }
+   },
+   {
+    "name": "Basic - Chamuel's Star 2",
+    "count": 1,
+    "mv": 79.54,
+    "mvFull": null,
+    "avg": 17194,
+    "cast": "Basic",
+    "node": "Normal",
+    "type": "Basic",
+    "queued": false,
+    "by": null,
+    "held": {
+     "spectroFrazzle": 10
+    }
+   },
+   {
+    "name": "Basic - Chamuel's Star 3",
+    "count": 1,
+    "mv": 173.58,
+    "mvFull": null,
+    "avg": 37524,
+    "cast": "Basic",
+    "node": "Normal",
+    "type": "Basic",
+    "queued": false,
+    "by": null,
+    "held": {
+     "spectroFrazzle": 10
+    }
+   },
+   {
+    "name": "Forte Heavy - Starflash (Absolution)",
+    "count": 1,
+    "mv": 248.07,
+    "mvFull": null,
+    "avg": 323088,
+    "cast": "Heavy",
+    "node": "Forte",
+    "type": "Heavy",
+    "queued": false,
+    "by": null,
+    "held": {
+     "spectroFrazzle": 10
+    }
+   },
+   {
+    "name": "Basic - Chamuel's Star 1",
+    "count": 1,
+    "mv": 59.35,
+    "mvFull": null,
+    "avg": 12830,
+    "cast": "Basic",
+    "node": "Normal",
+    "type": "Basic",
+    "queued": false,
+    "by": null,
+    "held": {
+     "spectroFrazzle": 10
+    }
+   },
+   {
+    "name": "Basic - Chamuel's Star 2",
+    "count": 1,
+    "mv": 79.54,
+    "mvFull": null,
+    "avg": 17194,
+    "cast": "Basic",
+    "node": "Normal",
+    "type": "Basic",
+    "queued": false,
+    "by": null,
+    "held": {
+     "spectroFrazzle": 10
+    }
+   },
+   {
+    "name": "Basic - Chamuel's Star 3",
+    "count": 1,
+    "mv": 173.58,
+    "mvFull": null,
+    "avg": 37524,
+    "cast": "Basic",
+    "node": "Normal",
+    "type": "Basic",
+    "queued": false,
+    "by": null,
+    "held": {
+     "spectroFrazzle": 10
+    }
+   },
+   {
+    "name": "Spectro Frazzle - 10 Stacks",
+    "count": 1,
+    "mv": 249.51,
+    "mvFull": null,
+    "avg": 7163,
+    "cast": null,
+    "node": null,
+    "type": "Status",
+    "queued": true,
+    "by": "Spectro Frazzle",
+    "held": {
+     "spectroFrazzle": 10
+    }
+   },
+   {
+    "name": "Forte Heavy - Starflash (Absolution)",
+    "count": 1,
+    "mv": 248.07,
+    "mvFull": null,
+    "avg": 323088,
+    "cast": "Heavy",
+    "node": "Forte",
+    "type": "Heavy",
+    "queued": false,
+    "by": null,
+    "held": {
+     "spectroFrazzle": 10
+    }
+   },
+   {
+    "name": "Wait 1.33s for Liberation - Critical Protocol's cooldown",
+    "count": 1,
+    "mv": 0,
+    "mvFull": null,
+    "avg": 0,
+    "cast": null,
+    "node": null,
+    "type": null,
+    "queued": false,
+    "by": null,
+    "held": {
+     "spectroFrazzle": 10
+    }
+   },
+   {
+    "name": "Outro - Attentive Heart",
+    "count": 1,
+    "mv": 528.48,
+    "mvFull": null,
+    "avg": 440616,
+    "cast": "Outro",
+    "node": null,
+    "type": "Outro",
+    "queued": false,
+    "by": null,
+    "held": {
+     "spectroFrazzle": 10
+    }
+   }
+  ],
+  "expected": [
+   [
+    "ElementalEffectSpectroFrazzle",
+    "negativeStatus",
+    1,
+    null,
+    9,
+    null
+   ],
+   [
+    "ElementalEffectSpectroFrazzle",
+    "negativeStatus",
+    1,
+    null,
+    8,
+    null
+   ],
+   [
+    "ElementalEffectSpectroFrazzle",
+    "negativeStatus",
+    1,
+    null,
+    7,
+    null
+   ],
+   [
+    "GoldenGraceDMG",
+    "intro",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "CapitaneusDMG",
+    "echoAttacks",
+    1,
+    "Capitaneus",
+    null,
+    null
+   ],
+   [
+    "DawnofEnlightenmentDMG",
+    "liberation",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "AbsolutionLitanyDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ToWhereLightShinesDMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "HeavyAttackStarflashDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ChamuelsStarStage1DMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ChamuelsStarStage2DMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ChamuelsStarStage3DMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ElementalEffectSpectroFrazzle",
+    "negativeStatus",
+    1,
+    null,
+    10,
+    null
+   ],
+   [
+    "HeavyAttackStarflashDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ChamuelsStarStage1DMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ChamuelsStarStage2DMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ChamuelsStarStage3DMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "HeavyAttackStarflashDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ElementalEffectSpectroFrazzle",
+    "negativeStatus",
+    1,
+    null,
+    10,
+    null
+   ],
+   [
+    "ChamuelsStarStage1DMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ChamuelsStarStage2DMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ChamuelsStarStage3DMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "HeavyAttackStarflashDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ChamuelsStarStage1DMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ChamuelsStarStage2DMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ChamuelsStarStage3DMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ElementalEffectSpectroFrazzle",
+    "negativeStatus",
+    1,
+    null,
+    10,
+    null
+   ],
+   [
+    "HeavyAttackStarflashDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "AttentiveHeartDMG",
+    "outro",
+    1,
+    null,
+    null,
+    null
+   ]
+  ],
+  "unmatched": [],
+  "status": [
+   "1x Spectro Frazzle - 9 Stacks",
+   "1x Spectro Frazzle - 8 Stacks",
+   "1x Spectro Frazzle - 7 Stacks",
+   "1x Spectro Frazzle - 10 Stacks",
+   "1x Spectro Frazzle - 10 Stacks",
+   "1x Spectro Frazzle - 10 Stacks"
+  ],
+  "enemy": {
+   "spectroFrazzleStacks": 10,
+   "aeroErosionStacks": 0,
+   "havocBaneStacks": 0,
+   "fusionBurstStacks": 0,
+   "electroFlareStacks": 0,
+   "electroRageStacks": 0,
+   "glacioChafeStacks": 0,
+   "strainStacks": 0
+  },
+  "ratiosPooled": [
+   1.9,
+   5.8
+  ],
+  "ratiosTop3": [
+   5.8
+  ]
+ },
+ {
+  "resonator": "Phoebe",
+  "appKey": "Phoebe",
+  "casts": [
+   {
+    "name": "Spectro Frazzle - 8 Stacks",
+    "count": 1,
+    "mv": 200.73,
+    "mvFull": null,
+    "avg": 5763,
+    "cast": null,
+    "node": null,
+    "type": "Status",
+    "queued": true,
+    "by": "Spectro Frazzle",
+    "held": {
+     "spectroFrazzle": 7
+    }
+   },
+   {
+    "name": "Spectro Frazzle - 7 Stacks",
+    "count": 1,
+    "mv": 176.34,
+    "mvFull": null,
+    "avg": 5063,
+    "cast": null,
+    "node": null,
+    "type": "Status",
+    "queued": true,
+    "by": "Spectro Frazzle",
+    "held": {
+     "spectroFrazzle": 6
+    }
+   },
+   {
+    "name": "Intro - Golden Grace",
+    "count": 1,
+    "mv": 198.81,
+    "mvFull": null,
+    "avg": 23995,
+    "cast": "Intro",
+    "node": "Intro",
+    "type": "Intro",
+    "queued": false,
+    "by": null,
+    "held": {
+     "spectroFrazzle": 10
+    }
+   },
+   {
+    "name": "Echo - Capitaneus",
+    "count": 1,
+    "mv": 356.4,
+    "mvFull": null,
+    "avg": 43014,
+    "cast": "Echo",
+    "node": null,
+    "type": "Echo",
+    "queued": false,
+    "by": null,
+    "held": {
+     "spectroFrazzle": 10
+    }
+   },
+   {
+    "name": "Liberation - Dawn of Enlightenment (Absolution S1)",
+    "count": 1,
+    "mv": 2329.26,
+    "mvFull": null,
+    "avg": 291503,
+    "cast": "Liberation",
+    "node": "Liberation",
+    "type": "Liberation",
+    "queued": false,
+    "by": null,
+    "held": {
+     "spectroFrazzle": 10
+    }
+   },
+   {
+    "name": "Forte Heavy - Absolution Litany",
+    "count": 1,
+    "mv": 638.19,
+    "mvFull": null,
+    "avg": 121878,
+    "cast": "Heavy",
+    "node": "Forte",
+    "type": "Heavy",
+    "queued": false,
+    "by": null,
+    "held": {
+     "spectroFrazzle": 10
+    }
+   },
+   {
+    "name": "Skill - To Where Light Shines",
+    "count": 1,
+    "mv": 125.26,
+    "mvFull": null,
+    "avg": 17178,
+    "cast": "Skill",
+    "node": "Skill",
+    "type": "Skill",
+    "queued": false,
+    "by": null,
+    "held": {
+     "spectroFrazzle": 10
+    }
+   },
+   {
+    "name": "Forte Heavy - Starflash (Ring of Mirrors, Absolution)",
+    "count": 1,
+    "mv": 248.07,
+    "mvFull": null,
+    "avg": 300393,
+    "cast": null,
+    "node": "Forte",
+    "type": "Heavy",
+    "queued": true,
+    "by": "Phoebe S6: Whispering Chirps in Silence",
+    "held": {
+     "spectroFrazzle": 10
+    }
+   },
+   {
+    "name": "Dash - Grounded",
+    "count": 1,
+    "mv": 0,
+    "mvFull": null,
+    "avg": 0,
+    "cast": "Dash",
+    "node": null,
+    "type": null,
+    "queued": false,
+    "by": null,
+    "held": {
+     "spectroFrazzle": 10
+    }
+   },
+   {
+    "name": "Basic - Chamuel's Star 1",
+    "count": 1,
+    "mv": 59.35,
+    "mvFull": null,
+    "avg": 10969,
+    "cast": "Basic",
+    "node": "Normal",
+    "type": "Basic",
+    "queued": false,
+    "by": null,
+    "held": {
+     "spectroFrazzle": 10
+    }
+   },
+   {
+    "name": "Basic - Chamuel's Star 2",
+    "count": 1,
+    "mv": 79.54,
+    "mvFull": null,
+    "avg": 14700,
+    "cast": "Basic",
+    "node": "Normal",
+    "type": "Basic",
+    "queued": false,
+    "by": null,
+    "held": {
+     "spectroFrazzle": 10
+    }
+   },
+   {
+    "name": "Basic - Chamuel's Star 3",
+    "count": 1,
+    "mv": 173.58,
+    "mvFull": null,
+    "avg": 32082,
+    "cast": "Basic",
+    "node": "Normal",
+    "type": "Basic",
+    "queued": false,
+    "by": null,
+    "held": {
+     "spectroFrazzle": 10
+    }
+   },
+   {
+    "name": "Spectro Frazzle - 10 Stacks",
+    "count": 1,
+    "mv": 249.51,
+    "mvFull": null,
+    "avg": 7163,
+    "cast": null,
+    "node": null,
+    "type": "Status",
+    "queued": true,
+    "by": "Spectro Frazzle",
+    "held": {
+     "spectroFrazzle": 10
+    }
+   },
+   {
+    "name": "Forte Heavy - Starflash (Absolution)",
+    "count": 1,
+    "mv": 248.07,
+    "mvFull": null,
+    "avg": 300393,
+    "cast": "Heavy",
+    "node": "Forte",
+    "type": "Heavy",
+    "queued": false,
+    "by": null,
+    "held": {
+     "spectroFrazzle": 10
+    }
+   },
+   {
+    "name": "Basic - Chamuel's Star 1",
+    "count": 1,
+    "mv": 59.35,
+    "mvFull": null,
+    "avg": 10969,
+    "cast": "Basic",
+    "node": "Normal",
+    "type": "Basic",
+    "queued": false,
+    "by": null,
+    "held": {
+     "spectroFrazzle": 10
+    }
+   },
+   {
+    "name": "Basic - Chamuel's Star 2",
+    "count": 1,
+    "mv": 79.54,
+    "mvFull": null,
+    "avg": 14700,
+    "cast": "Basic",
+    "node": "Normal",
+    "type": "Basic",
+    "queued": false,
+    "by": null,
+    "held": {
+     "spectroFrazzle": 10
+    }
+   },
+   {
+    "name": "Basic - Chamuel's Star 3",
+    "count": 1,
+    "mv": 173.58,
+    "mvFull": null,
+    "avg": 32082,
+    "cast": "Basic",
+    "node": "Normal",
+    "type": "Basic",
+    "queued": false,
+    "by": null,
+    "held": {
+     "spectroFrazzle": 10
+    }
+   },
+   {
+    "name": "Forte Heavy - Starflash (Absolution)",
+    "count": 1,
+    "mv": 248.07,
+    "mvFull": null,
+    "avg": 300393,
+    "cast": "Heavy",
+    "node": "Forte",
+    "type": "Heavy",
+    "queued": false,
+    "by": null,
+    "held": {
+     "spectroFrazzle": 10
+    }
+   },
+   {
+    "name": "Spectro Frazzle - 10 Stacks",
+    "count": 1,
+    "mv": 249.51,
+    "mvFull": null,
+    "avg": 7163,
+    "cast": null,
+    "node": null,
+    "type": "Status",
+    "queued": true,
+    "by": "Spectro Frazzle",
+    "held": {
+     "spectroFrazzle": 10
+    }
+   },
+   {
+    "name": "Basic - Chamuel's Star 1",
+    "count": 1,
+    "mv": 59.35,
+    "mvFull": null,
+    "avg": 10969,
+    "cast": "Basic",
+    "node": "Normal",
+    "type": "Basic",
+    "queued": false,
+    "by": null,
+    "held": {
+     "spectroFrazzle": 10
+    }
+   },
+   {
+    "name": "Basic - Chamuel's Star 2",
+    "count": 1,
+    "mv": 79.54,
+    "mvFull": null,
+    "avg": 14493,
+    "cast": "Basic",
+    "node": "Normal",
+    "type": "Basic",
+    "queued": false,
+    "by": null,
+    "held": {
+     "spectroFrazzle": 10
+    }
+   },
+   {
+    "name": "Basic - Chamuel's Star 3",
+    "count": 1,
+    "mv": 173.58,
+    "mvFull": null,
+    "avg": 31931,
+    "cast": "Basic",
+    "node": "Normal",
+    "type": "Basic",
+    "queued": false,
+    "by": null,
+    "held": {
+     "spectroFrazzle": 10
+    }
+   },
+   {
+    "name": "Forte Heavy - Starflash (Absolution)",
+    "count": 1,
+    "mv": 248.07,
+    "mvFull": null,
+    "avg": 300393,
+    "cast": "Heavy",
+    "node": "Forte",
+    "type": "Heavy",
+    "queued": false,
+    "by": null,
+    "held": {
+     "spectroFrazzle": 10
+    }
+   },
+   {
+    "name": "Basic - Chamuel's Star 1",
+    "count": 1,
+    "mv": 59.35,
+    "mvFull": null,
+    "avg": 10659,
+    "cast": "Basic",
+    "node": "Normal",
+    "type": "Basic",
+    "queued": false,
+    "by": null,
+    "held": {
+     "spectroFrazzle": 10
+    }
+   },
+   {
+    "name": "Basic - Chamuel's Star 2",
+    "count": 1,
+    "mv": 79.54,
+    "mvFull": null,
+    "avg": 14286,
+    "cast": "Basic",
+    "node": "Normal",
+    "type": "Basic",
+    "queued": false,
+    "by": null,
+    "held": {
+     "spectroFrazzle": 9
+    }
+   },
+   {
+    "name": "Basic - Chamuel's Star 3",
+    "count": 1,
+    "mv": 173.58,
+    "mvFull": null,
+    "avg": 31176,
+    "cast": "Basic",
+    "node": "Normal",
+    "type": "Basic",
+    "queued": false,
+    "by": null,
+    "held": {
+     "spectroFrazzle": 9
+    }
+   },
+   {
+    "name": "Spectro Frazzle - 10 Stacks",
+    "count": 1,
+    "mv": 249.51,
+    "mvFull": null,
+    "avg": 7163,
+    "cast": null,
+    "node": null,
+    "type": "Status",
+    "queued": true,
+    "by": "Spectro Frazzle",
+    "held": {
+     "spectroFrazzle": 9
+    }
+   },
+   {
+    "name": "Forte Heavy - Starflash (Absolution)",
+    "count": 1,
+    "mv": 248.07,
+    "mvFull": null,
+    "avg": 291915,
+    "cast": "Heavy",
+    "node": "Forte",
+    "type": "Heavy",
+    "queued": false,
+    "by": null,
+    "held": {
+     "spectroFrazzle": 9
+    }
+   },
+   {
+    "name": "Wait 0.37s for Liberation - End Loop's cooldown",
+    "count": 1,
+    "mv": 0,
+    "mvFull": null,
+    "avg": 0,
+    "cast": null,
+    "node": null,
+    "type": null,
+    "queued": false,
+    "by": null,
+    "held": {
+     "spectroFrazzle": 9
+    }
+   },
+   {
+    "name": "Outro - Attentive Heart",
+    "count": 1,
+    "mv": 528.48,
+    "mvFull": null,
+    "avg": 464940,
+    "cast": "Outro",
+    "node": null,
+    "type": "Outro",
+    "queued": false,
+    "by": null,
+    "held": {
+     "spectroFrazzle": 9
+    }
+   }
+  ],
+  "expected": [
+   [
+    "ElementalEffectSpectroFrazzle",
+    "negativeStatus",
+    1,
+    null,
+    8,
+    null
+   ],
+   [
+    "ElementalEffectSpectroFrazzle",
+    "negativeStatus",
+    1,
+    null,
+    7,
+    null
+   ],
+   [
+    "GoldenGraceDMG",
+    "intro",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "CapitaneusDMG",
+    "echoAttacks",
+    1,
+    "Capitaneus",
+    null,
+    null
+   ],
+   [
+    "DawnofEnlightenmentDMG",
+    "liberation",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "AbsolutionLitanyDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ToWhereLightShinesDMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "HeavyAttackStarflashDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ChamuelsStarStage1DMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ChamuelsStarStage2DMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ChamuelsStarStage3DMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ElementalEffectSpectroFrazzle",
+    "negativeStatus",
+    1,
+    null,
+    10,
+    null
+   ],
+   [
+    "HeavyAttackStarflashDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ChamuelsStarStage1DMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ChamuelsStarStage2DMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ChamuelsStarStage3DMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "HeavyAttackStarflashDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ElementalEffectSpectroFrazzle",
+    "negativeStatus",
+    1,
+    null,
+    10,
+    null
+   ],
+   [
+    "ChamuelsStarStage1DMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ChamuelsStarStage2DMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ChamuelsStarStage3DMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "HeavyAttackStarflashDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ChamuelsStarStage1DMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ChamuelsStarStage2DMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ChamuelsStarStage3DMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ElementalEffectSpectroFrazzle",
+    "negativeStatus",
+    1,
+    null,
+    10,
+    null
+   ],
+   [
+    "HeavyAttackStarflashDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "AttentiveHeartDMG",
+    "outro",
+    1,
+    null,
+    null,
+    null
+   ]
+  ],
+  "unmatched": [],
+  "status": [
+   "1x Spectro Frazzle - 8 Stacks",
+   "1x Spectro Frazzle - 7 Stacks",
+   "1x Spectro Frazzle - 10 Stacks",
+   "1x Spectro Frazzle - 10 Stacks",
+   "1x Spectro Frazzle - 10 Stacks"
+  ],
+  "enemy": {
+   "spectroFrazzleStacks": 10,
+   "aeroErosionStacks": 0,
+   "havocBaneStacks": 0,
+   "fusionBurstStacks": 0,
+   "electroFlareStacks": 0,
+   "electroRageStacks": 0,
+   "glacioChafeStacks": 0,
+   "strainStacks": 0
+  },
+  "ratiosPooled": [
+   1.9,
+   5.8
+  ],
+  "ratiosTop3": [
+   5.8
+  ]
  }
 ]

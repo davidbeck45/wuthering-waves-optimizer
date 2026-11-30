@@ -342,8 +342,12 @@ export function matchCast(cast: Cast, rows: AppRow[], overrides: Overrides): [Ma
   }
   if (!want) return [null, "no-mv", 0];
   const tol = 0.06;
-  // 1. exact
-  let cands = rows.filter((r) => r.mv && Math.abs(r.mv - want) < tol);
+  // 1. exact, within rounding: 0.06 points, or 0.02 % of a large value (map_rotations.match). Phoebe's Outro is 528.48
+  //    in Riley's kit and 528.41 % in the app's row: it fell to a name-only match, which the stock presets' pooled kit
+  //    ratio 5.80 took over as PlungingAttackDMG × 5.80 while this importer, with one team's ratios, pressed
+  //    AttentiveHeartDMG, so six Zani stock teams read two ways (2026-11-30)
+  const exact = Math.max(tol, want * 0.0002);
+  let cands = rows.filter((r) => r.mv && Math.abs(r.mv - want) < exact);
   if (cands.length) {
     const { ordered, score } = rankRows(cast, cands);
     if (cands.length === 1) return [ordered[0], "mv", count];

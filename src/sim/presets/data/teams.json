@@ -31451,8 +31451,8 @@
     {
      "slot": 0,
      "order": 63,
-     "key": "PlungingAttackDMG",
-     "type": "basic",
+     "key": "AttentiveHeartDMG",
+     "type": "outro",
      "count": 1,
      "buffs": [],
      "isDisabled": false
@@ -32205,8 +32205,8 @@
     {
      "slot": 0,
      "order": 77,
-     "key": "PlungingAttackDMG",
-     "type": "basic",
+     "key": "AttentiveHeartDMG",
+     "type": "outro",
      "count": 1,
      "buffs": [],
      "isDisabled": false
@@ -32795,8 +32795,8 @@
     {
      "slot": 0,
      "order": 59,
-     "key": "PlungingAttackDMG",
-     "type": "basic",
+     "key": "AttentiveHeartDMG",
+     "type": "outro",
      "count": 1,
      "buffs": [],
      "isDisabled": false
@@ -43724,8 +43724,8 @@
     {
      "slot": 2,
      "order": 25,
-     "key": "PlungingAttackDMG",
-     "type": "basic",
+     "key": "AttentiveHeartDMG",
+     "type": "outro",
      "count": 1,
      "buffs": [],
      "isDisabled": false
@@ -44161,8 +44161,8 @@
     {
      "slot": 2,
      "order": 24,
-     "key": "PlungingAttackDMG",
-     "type": "basic",
+     "key": "AttentiveHeartDMG",
+     "type": "outro",
      "count": 1,
      "buffs": [],
      "isDisabled": false
@@ -44591,8 +44591,8 @@
     {
      "slot": 2,
      "order": 25,
-     "key": "PlungingAttackDMG",
-     "type": "basic",
+     "key": "AttentiveHeartDMG",
+     "type": "outro",
      "count": 1,
      "buffs": [],
      "isDisabled": false
@@ -71545,8 +71545,8 @@
     {
      "slot": 0,
      "order": 55,
-     "key": "PlungingAttackDMG",
-     "type": "basic",
+     "key": "AttentiveHeartDMG",
+     "type": "outro",
      "count": 1,
      "buffs": [],
      "isDisabled": false
@@ -72138,8 +72138,8 @@
     {
      "slot": 0,
      "order": 59,
-     "key": "PlungingAttackDMG",
-     "type": "basic",
+     "key": "AttentiveHeartDMG",
+     "type": "outro",
      "count": 1,
      "buffs": [],
      "isDisabled": false
@@ -72720,8 +72720,8 @@
     {
      "slot": 0,
      "order": 57,
-     "key": "PlungingAttackDMG",
-     "type": "basic",
+     "key": "AttentiveHeartDMG",
+     "type": "outro",
      "count": 1,
      "buffs": [],
      "isDisabled": false
@@ -83588,8 +83588,8 @@
     {
      "slot": 2,
      "order": 24,
-     "key": "PlungingAttackDMG",
-     "type": "basic",
+     "key": "AttentiveHeartDMG",
+     "type": "outro",
      "count": 1,
      "buffs": [],
      "isDisabled": false
@@ -84025,8 +84025,8 @@
     {
      "slot": 2,
      "order": 24,
-     "key": "PlungingAttackDMG",
-     "type": "basic",
+     "key": "AttentiveHeartDMG",
+     "type": "outro",
      "count": 1,
      "buffs": [],
      "isDisabled": false
@@ -84370,8 +84370,8 @@
     {
      "slot": 1,
      "order": 14,
-     "key": "PlungingAttackDMG",
-     "type": "basic",
+     "key": "AttentiveHeartDMG",
+     "type": "outro",
      "count": 1,
      "buffs": [],
      "isDisabled": false
@@ -86539,8 +86539,8 @@
     {
      "slot": 0,
      "order": 60,
-     "key": "PlungingAttackDMG",
-     "type": "basic",
+     "key": "AttentiveHeartDMG",
+     "type": "outro",
      "count": 1,
      "buffs": [],
      "isDisabled": false
