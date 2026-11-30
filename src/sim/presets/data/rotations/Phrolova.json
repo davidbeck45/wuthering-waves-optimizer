@@ -23,7 +23,7 @@
      "count": 1,
      "buffs": [
       {
-       "modifier": "talentModifierMultiply",
+       "modifier": "TotalDamageEndgame",
        "modifierValue": -66.67
       }
      ],
@@ -876,7 +876,7 @@
      "count": 1,
      "buffs": [
       {
-       "modifier": "talentModifierMultiply",
+       "modifier": "TotalDamageEndgame",
        "modifierValue": -66.67
       }
      ],

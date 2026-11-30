@@ -575,6 +575,12 @@ export function finishTicks(ticks: TickState, report: MapReport): void {
   ticks.clear();
 }
 
+/** The action-level buff a cut press carries (map_rotations.CUT_MODIFIER): the calculator multiplies an action's
+ *  TotalDamageEndgame in as its own factor, (1 + Total DMG) × (1 + Endgame Total DMG), so the landed share holds
+ *  whatever multiplier buffs the kit stacks on the row. A talentModifierMultiply adds to those: Galbrena's Seraphic
+ *  Execution 2 (Hellfire Absolution + S6 on it, +145 %) cut to 0.40 dealt 0.76 of the whole press (2026-11-30). */
+export const CUT_MODIFIER = "TotalDamageEndgame";
+
 /** Executed casts -> app rotation actions (order 1..n). Mirrors map_rotations.to_actions. With `tickState` the tick
  *  rows are left unsettled in it for the caller's `finishTicks`. */
 export function toActions(casts: Cast[], rows: AppRow[], echoRows: Record<string, EchoRows>, overrides: Overrides, report: MapReport, ratios?: Set<number>, tickState?: TickState, fusionBurstCap?: number): MappedAction[] {
@@ -634,7 +640,7 @@ export function toActions(casts: Cast[], rows: AppRow[], echoRows: Record<string
       continue;
     }
     // a press cut at its cancel frame lands only the hits before it: matched as the whole press (`mvFull`), pressed at
-    // the share it landed through an action-level talentModifierMultiply
+    // the share it landed through an action-level CUT_MODIFIER (a factor of its own; see there)
     let cut = c.mvFull && c.mvFull > c.mv ? c.mv / c.mvFull : null;
     const cm: Cast = cut ? { ...c, mv: c.mvFull! } : c;
     let hit: MatchHit = null;
@@ -710,7 +716,7 @@ export function toActions(casts: Cast[], rows: AppRow[], echoRows: Record<string
     const a: MappedAction = { order, key: hit.key, type: hit.group, count, buffs: [], excludeTeamBuffs: false, excludeWeaponBuffs: false, isDisabled: false };
     if (hit.echoKey) { a.mainEcho = hit.echoKey; a.mainEchoRank = 5; }
     if (cut) {
-      a.buffs = [{ modifier: "talentModifierMultiply", modifierValue: Math.round((cut - 1) * 10000) / 100 }];
+      a.buffs = [{ modifier: CUT_MODIFIER, modifierValue: Math.round((cut - 1) * 10000) / 100 }];
       bump("cut");
       report.multipliers.push(`${nm} = ${hit.key} × ${cut.toFixed(2)} (${why})`);
     }

@@ -23,7 +23,7 @@
      "count": 1,
      "buffs": [
       {
-       "modifier": "talentModifierMultiply",
+       "modifier": "TotalDamageEndgame",
        "modifierValue": -70.0
       }
      ],
@@ -38,7 +38,7 @@
      "count": 1,
      "buffs": [
       {
-       "modifier": "talentModifierMultiply",
+       "modifier": "TotalDamageEndgame",
        "modifierValue": -70.0
       }
      ],
@@ -53,7 +53,7 @@
      "count": 1,
      "buffs": [
       {
-       "modifier": "talentModifierMultiply",
+       "modifier": "TotalDamageEndgame",
        "modifierValue": -60.0
       }
      ],
@@ -92,7 +92,7 @@
      "count": 1,
      "buffs": [
       {
-       "modifier": "talentModifierMultiply",
+       "modifier": "TotalDamageEndgame",
        "modifierValue": -70.0
       }
      ],
@@ -137,7 +137,7 @@
      "count": 1,
      "buffs": [
       {
-       "modifier": "talentModifierMultiply",
+       "modifier": "TotalDamageEndgame",
        "modifierValue": -70.0
       }
      ],
@@ -246,7 +246,7 @@
      "count": 1,
      "buffs": [
       {
-       "modifier": "talentModifierMultiply",
+       "modifier": "TotalDamageEndgame",
        "modifierValue": -70.0
       }
      ],
@@ -345,7 +345,7 @@
      "count": 1,
      "buffs": [
       {
-       "modifier": "talentModifierMultiply",
+       "modifier": "TotalDamageEndgame",
        "modifierValue": -70.0
       }
      ],
@@ -390,7 +390,7 @@
      "count": 1,
      "buffs": [
       {
-       "modifier": "talentModifierMultiply",
+       "modifier": "TotalDamageEndgame",
        "modifierValue": -70.0
       }
      ],
@@ -499,7 +499,7 @@
      "count": 1,
      "buffs": [
       {
-       "modifier": "talentModifierMultiply",
+       "modifier": "TotalDamageEndgame",
        "modifierValue": -70.0
       }
      ],
@@ -564,7 +564,7 @@
      "count": 1,
      "buffs": [
       {
-       "modifier": "talentModifierMultiply",
+       "modifier": "TotalDamageEndgame",
        "modifierValue": -70.0
       }
      ],
@@ -579,7 +579,7 @@
      "count": 1,
      "buffs": [
       {
-       "modifier": "talentModifierMultiply",
+       "modifier": "TotalDamageEndgame",
        "modifierValue": -70.0
       }
      ],
@@ -594,7 +594,7 @@
      "count": 1,
      "buffs": [
       {
-       "modifier": "talentModifierMultiply",
+       "modifier": "TotalDamageEndgame",
        "modifierValue": -60.0
       }
      ],
@@ -633,7 +633,7 @@
      "count": 1,
      "buffs": [
       {
-       "modifier": "talentModifierMultiply",
+       "modifier": "TotalDamageEndgame",
        "modifierValue": -70.0
       }
      ],
@@ -678,7 +678,7 @@
      "count": 1,
      "buffs": [
       {
-       "modifier": "talentModifierMultiply",
+       "modifier": "TotalDamageEndgame",
        "modifierValue": -70.0
       }
      ],
@@ -787,7 +787,7 @@
      "count": 1,
      "buffs": [
       {
-       "modifier": "talentModifierMultiply",
+       "modifier": "TotalDamageEndgame",
        "modifierValue": -70.0
       }
      ],

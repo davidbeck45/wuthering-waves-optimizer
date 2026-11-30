@@ -101,7 +101,7 @@ describe("cast mapper: primitives", () => {
     const report = emptyReport();
     const acts = toActions([cast], [], echoRows, {}, report, new Set());
     expect(acts.map((a) => [a.key, a.mainEcho, a.buffs])).toEqual([
-      ["MyriadSnareRustfireChassisSummonDMG", "MyriadSnareRustfireChassis", [{ modifier: "talentModifierMultiply", modifierValue: -30.06 }]],
+      ["MyriadSnareRustfireChassisSummonDMG", "MyriadSnareRustfireChassis", [{ modifier: "TotalDamageEndgame", modifierValue: -30.06 }]],
     ]);
     expect(report.multipliers).toEqual(["Echo - Myriad Snare = MyriadSnareRustfireChassisSummonDMG × 0.70 (5 of its 19 repeat hits landed)"]);
     // the full count, or one the row can't make, is no partial landing
@@ -153,9 +153,9 @@ describe("cast mapper: primitives", () => {
     const report = emptyReport();
     const acts = toActions([st(1, 200.16), st(2, 200.16), st(3, 266.88)], [], echoRows, {}, report, new Set());
     expect(acts.map((a) => [a.key, a.mainEcho, a.buffs])).toEqual([
-      ["LampylumenMyriadAttacks", "LampylumenMyriad", [{ modifier: "talentModifierMultiply", modifierValue: -70 }]],
-      ["LampylumenMyriadAttacks", "LampylumenMyriad", [{ modifier: "talentModifierMultiply", modifierValue: -70 }]],
-      ["LampylumenMyriadAttacks", "LampylumenMyriad", [{ modifier: "talentModifierMultiply", modifierValue: -60 }]],
+      ["LampylumenMyriadAttacks", "LampylumenMyriad", [{ modifier: "TotalDamageEndgame", modifierValue: -70 }]],
+      ["LampylumenMyriadAttacks", "LampylumenMyriad", [{ modifier: "TotalDamageEndgame", modifierValue: -70 }]],
+      ["LampylumenMyriadAttacks", "LampylumenMyriad", [{ modifier: "TotalDamageEndgame", modifierValue: -60 }]],
     ]);
     // the three shares add up to one press of the row, not three
     expect(acts.reduce((t, a) => t + 1 + (a.buffs[0]!.modifierValue as number) / 100, 0)).toBeCloseTo(1, 2);
@@ -239,7 +239,7 @@ describe("cast mapper: Riley's loops replayed", () => {
       // … and the actions are mapped with the pooled set Python used (every loop of the character)
       const report = emptyReport();
       const actions = toActions(loop.casts as Cast[], rows, echoRows, overrides, report, new Set(loop.ratiosPooled));
-      const got = actions.map((a) => [a.key, a.type, a.count, a.mainEcho ?? null, a.negativeStatusStacks ?? null, a.buffs.find((b) => b.modifier === "talentModifierMultiply")?.modifierValue ?? null]);
+      const got = actions.map((a) => [a.key, a.type, a.count, a.mainEcho ?? null, a.negativeStatusStacks ?? null, a.buffs[0] ? [a.buffs[0].modifier, a.buffs[0].modifierValue] : null]);
       expect(got, `${loop.resonator} loop ${checked}`).toEqual(loop.expected);
       expect(report.unmatched, `${loop.resonator} unmatched`).toEqual(loop.unmatched);
       // … and the team enemy settings read off the loop (negative-status ceilings, the debuffs held on most casts)
