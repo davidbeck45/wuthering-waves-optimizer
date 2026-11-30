@@ -44,7 +44,7 @@ export interface RankingsMods {
   teamrun: any;
   solver: any;
   model: any;
-  /** @skittle/engine/stats — CAST_NAME / NODE_NAME turn the engine's enum numbers into names */
+  /** @skittle/engine/def/stats (engine/stats before c37c7f4) — CAST_NAME / NODE_NAME turn the engine's enum numbers into names */
   stats: any;
 }
 

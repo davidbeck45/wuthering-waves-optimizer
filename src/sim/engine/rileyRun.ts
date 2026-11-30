@@ -22,7 +22,7 @@ export interface RileyEngine {
   solver: any;
   /** solve/teamrun.ts */
   teamrun: any;
-  /** engine/stats.ts (Stat, Scaling, CAST_NAME, the units) */
+  /** engine/def/stats.ts (Stat, Scaling, CAST_NAME, Rarity, the units; engine/stats.ts before Riley's c37c7f4) */
   stats: any;
   /** page/model.ts (TEAMS, rowFromKey, detailFor) */
   model: any;
@@ -36,7 +36,10 @@ export interface RileyEngine {
   floor?: RileyFloorModules;
 }
 
-/** engine/gear.ts, engine/context.ts, resonators/status.ts, resonators/unison.ts and the fork's shared/profile.ts */
+/** engine/def/gear.ts (Gear, Buff, Debuff), engine/hooks/context.ts (the kit hooks: currentFrame, casting, onCast,
+ *  onInflict, inflicting from hooks/reads; addStat from hooks/statwrite; isHeld, applyCurrent, applyTeam from
+ *  hooks/stacks), resonators/status.ts, resonators/unison.ts and the fork's shared/profile.ts. Before Riley's c37c7f4
+ *  rebuild the first two were engine/gear.ts and engine/context.ts. */
 export interface RileyFloorModules {
   gear: any;
   context: any;
@@ -380,7 +383,7 @@ function memberOf(E: RileyEngine, members: any[], combos: any[], picks: RileyPic
 
 /** Crit Rate / Crit DMG (%) as damage.ts's `damageFactors` reads them off one snapshot; null where the hit
  *  cannot crit (a marker or a Fixed hit). A dot or tune hit reads only its Negative-Status-scoped crit — the
- *  plain `stats[CritRate]` already holds that scoped part (context.ts `writeSplits`), so the two never add. */
+ *  plain `stats[CritRate]` already holds that scoped part (engine/hooks/statwrite.ts `writeSplits`), so the two never add. */
 function critOf(St: any, snap: any): [number, number] | null {
   const sc = snap.action?.scaling;
   if (sc == null || sc === St.Scaling.Fixed) return null;

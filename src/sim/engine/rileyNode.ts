@@ -47,12 +47,15 @@ export function loadRileyEngine(): Promise<RileyEngine> {
     const [solver, teamrun, stats, model, substats, gear, context, status, unison, profile] = await Promise.all([
       load("solve/solver.ts"),
       load("solve/teamrun.ts"),
-      load("engine/stats.ts"),
+      load("engine/def/stats.ts"),
       load("page/model.ts"),
       load("echoes/substats.ts"),
       // the enemy profile's modules (the ToA clear check, src/sim/endgame/effects.ts)
-      load("engine/gear.ts"),
-      load("engine/context.ts"),
+      // Gear / Buff / Debuff (engine/gear.ts before Riley's c37c7f4 rebuild)
+      load("engine/def/gear.ts"),
+      // his kit-facing hook API: one barrel over hooks/reads, statwrite, stacks and queue (engine/context.ts was
+      // taken apart in c37c7f4; every hook effects.ts calls is re-exported here)
+      load("engine/hooks/context.ts"),
       load("resonators/status.ts"),
       load("resonators/unison.ts"),
       load("shared/profile.ts").catch(() => null),

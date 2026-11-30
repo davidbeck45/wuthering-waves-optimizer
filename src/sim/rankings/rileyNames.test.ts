@@ -6,7 +6,7 @@ import { RARITY } from "./rileyNames";
 
 describe("RARITY", () => {
   it("numbers his Rarity enum's members in the order his source declares them", () => {
-    const src = readFileSync(resolve(__dirname, "../../../vendor/wuwa_calc/src/engine/stats.ts"), "utf8");
+    const src = readFileSync(resolve(__dirname, "../../../vendor/wuwa_calc/src/engine/def/stats.ts"), "utf8");
     const body = /export const enum Rarity \{([\s\S]*?)\}/.exec(src)?.[1] ?? "";
     const names = body.split("\n").map((l) => l.replace(/\/\/.*|\/\*.*?\*\//g, "").trim()).filter(Boolean).map((l) => l.replace(/,$/, ""));
     expect(names).toEqual(Object.keys(RARITY));

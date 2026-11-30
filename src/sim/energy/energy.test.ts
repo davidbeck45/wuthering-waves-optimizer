@@ -365,8 +365,8 @@ describe("hooks for the invest plan and the Echo Lab benchmark", () => {
 describe("kit-constant ER (the one gap between the engines' 'constant')", () => {
   it("matches wuwa_calc: menuStats over the resonator, talents and inherents, beyond the base 100 %", async () => {
     const V = new URL("../../../vendor/wuwa_calc/src/", import.meta.url).href;
-    const ctx = await import(/* @vite-ignore */ V + "engine/context.ts");
-    const St = await import(/* @vite-ignore */ V + "engine/stats.ts");
+    const ctx = await import(/* @vite-ignore */ V + "engine/state/setup.ts"); // menuStats (engine/context.ts before c37c7f4)
+    const St = await import(/* @vite-ignore */ V + "engine/def/stats.ts");
     const model = await import(/* @vite-ignore */ V + "page/model.ts");
     const er = (gear: any[]): number => ctx.menuStats(gear).reduce((n: number, e: any) => n + (e.stat === St.Stat.ER ? e.value : 0), 0);
     const found: Record<string, number> = {};

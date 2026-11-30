@@ -7,12 +7,14 @@
 import "@skittle/solve/solver";
 import * as solver from "@skittle/solve/solver";
 import * as teamrun from "@skittle/solve/teamrun";
-import * as stats from "@skittle/engine/stats";
+import * as stats from "@skittle/engine/def/stats";
 import * as model from "@skittle/page/model";
 import * as substats from "@skittle/echoes/substats";
 // the enemy profile's modules (the ToA clear check — src/sim/endgame/effects.ts)
-import * as gear from "@skittle/engine/gear";
-import * as context from "@skittle/engine/context";
+// engine/gear and engine/context before Riley's c37c7f4 rebuild: def/gear holds Gear / Buff / Debuff, hooks/context is
+// his kit-facing barrel over hooks/reads, statwrite, stacks and queue (the hooks src/sim/endgame/effects.ts calls)
+import * as gear from "@skittle/engine/def/gear";
+import * as context from "@skittle/engine/hooks/context";
 import * as status from "@skittle/resonators/status";
 import * as unison from "@skittle/resonators/unison";
 import * as profile from "@skittle/shared/profile";
