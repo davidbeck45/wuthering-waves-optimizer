@@ -669,5 +669,5 @@ export function dpsText(dps: number): string {
 
 /** The line under every table of figures: whose they are, on what, and in which unit. */
 export function basisText(meta: KitsFile["_meta"]): string {
-  return `Every figure here is wuwa_calc's (Riley31415's engine), in DPS: team damage per second over four rotations, on his standard builds (${meta.basis}). They are not your account's numbers.`;
+  return `Every figure here is wuwa_calc's (Riley31415's engine), in DPS: team damage per second, a 2 minute fight's damage over its 120 seconds (the opener and every rotation that fits, the last cut at 2:00), on his standard builds (${meta.basis}). They are not your account's numbers.`;
 }

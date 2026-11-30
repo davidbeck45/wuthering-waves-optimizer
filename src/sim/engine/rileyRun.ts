@@ -217,7 +217,7 @@ export interface RunLite {
   rowKey: string;
   engine: { commit: string; cost: "mine"; account: string; builds: string; subs: SubsMode };
   units: { energy: number; concerto: number; fps: number };
-  /** team DPS (the four rotations' damage over their time), DPS per report slot */
+  /** team DPS (a 2 minute fight's damage over its 120 seconds, the opener and every rotation that fits, the last cut at 2:00), DPS per report slot */
   total: number;
   bySlot: Record<string, number>;
   /** the fight: opener + 3 loops (~100 s; nothing lands after it — a kill time past it is an extrapolation) */
