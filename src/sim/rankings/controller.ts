@@ -41,7 +41,9 @@ import * as pool from "./rileyPool";
 import { appKeyOf } from "./rileyNames";
 import { soFarScheduler, type SoFarScheduler } from "./soFar";
 import { tabRingStep } from "./tabEscape";
-import { dropUnreleasedTeams } from "./unreleased";
+import { dropUnreleasedTeams, isUnreleasedTeam } from "./unreleased";
+/** The team keys of his list that field a resonator the app lacks (unreleased.ts): no row, no team page. */
+const unreleased = new Set<string>();
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Member = { name: string; mainDps: boolean };
@@ -170,7 +172,7 @@ async function loadModules(): Promise<Mods> {
     import("@skittle/page/banners"), // his banner tabs over the table (c37c7f4)
   ]);
   // released content only (unreleased.ts): before any of his code reads the team list
-  dropUnreleasedTeams(model.TEAMS as any, (names) => notInApp(names.map(appKeyOf)));
+  for (const key of dropUnreleasedTeams(model.TEAMS as any, (names) => notInApp(names.map(appKeyOf)))) unreleased.add(key);
   // ...and his banner tabs (filterbar.ts), each a resonator's "Calcs": one for a resonator no team fields any more goes
   // too (both of c37c7f4's are Anna's and Lucielle's)
   for (let i = banners.BANNERS.length - 1; i >= 0; i--) if (!banners.memberOfId(banners.BANNERS[i]!.id)) banners.BANNERS.splice(i, 1);
@@ -794,7 +796,8 @@ async function syncRouter(): Promise<void> {
 
 function route(): void {
   const { routeTeam } = mods!.model;
-  const key = routeTeam();
+  const routed: string | null = routeTeam();
+  const key = isUnreleasedTeam(unreleased, routed) ? null : routed;
   root?.classList.toggle("wt-detail", !!key);
   // his topbar (Back) is team.html's alone since c37c7f4: shown on the team page, hidden over the table
   root?.querySelector<HTMLElement>("#topbar")?.toggleAttribute("hidden", !key);
@@ -990,6 +993,7 @@ function endSoFar(): void {
 async function bootDetail(): Promise<boolean> {
   const { hashTeam, results, rowFromKey, tagTeam, gearShut, tagFilters } = mods!.model;
   let key: string | null = hashTeam();
+  if (isUnreleasedTeam(unreleased, key) || isUnreleasedTeam(unreleased, key && tagTeam(key))) return false;
   const pending = key && !rowFromKey(key) ? tagTeam(key) : null;
   if (pending) {
     overlayPhase("Solving Team…", true);
