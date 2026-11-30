@@ -280,9 +280,11 @@ function buildNameMentions(buildName: string, characterId: string): boolean {
 /** Ryan's Optimize team names its Save "<team name> optimizer" (", 2", … after it) and pins it to that team's slot
  *  (ADR 0061: saving touches that team only). A generated team is named after its members, so that name mentions both
  *  teammates, and the by-name rule handed the build to every other unpinned team of the same three: one Save moved
- *  another team's figure 573K → 1.5M (teamOptimizerOnPlus.test.ts). Such a build is read through its pin, never by
+ *  another team's figure 573K → 1.5M (teamOptimizerOnPlus.test.ts, retired with it). Such a build is read through its pin, never by
  *  name. Build my team's "Built for …" names are made for this rule and stay in it; Whole account's "Account plan"
- *  never named teammates. A name the player gives it later is theirs and counts. */
+ *  never named teammates. A name the player gives it later is theirs and counts.
+ *  Optimize team was retired 2026-11-30 with Ryan's #749; the rule stays for the builds it saved, which accounts still
+ *  hold (resolveTeam.test.ts "reads a build Optimize team saved only through its pin"). */
 const OPTIMIZE_TEAM_BUILD = /\soptimizer(?: \d+)?$/;
 
 function pickBuild(

@@ -97,6 +97,32 @@ describe("resolveTeamCharacters", { timeout: 30_000 }, () => {
     expect(pinned.characters.Iuno.weapon).toBe("Stringmaster");
   });
 
+  // Optimize team left with Ryan's #749 (2026-11-30), but the builds it saved stay in players' accounts: "<team name>
+  // optimizer", pinned to that team's slot. A generated team's name mentions both teammates, so without the rule every
+  // other unpinned team of the same three would read that build by name.
+  it("reads a build Optimize team saved only through its pin, never by its name", async () => {
+    const characters = roster(true);
+    characters.Iuno = {
+      ...characters.Iuno,
+      activeBuildId: "b-main",
+      builds: [
+        { id: "b-main", name: "Main", weapon: "Stringmaster" },
+        { id: "b-opt", name: "Augusta Iuno Shorekeeper optimizer", weapon: "Cosmicripple" },
+        { id: "b-opt2", name: "Augusta Iuno Shorekeeper optimizer 2", weapon: "Cosmicripple" },
+      ],
+    };
+    const pinned = await resolveTeamCharacters({ ...team, buildIds: [null, "b-opt", null] }, characters, [], { enemyConfig: enemy });
+    expect(pinned.slots[1]).toMatchObject({ buildId: "b-opt", buildSource: "pinned" });
+    expect(pinned.characters.Iuno.weapon).toBe("Cosmicripple");
+    const other = await resolveTeamCharacters(team, characters, [], { enemyConfig: enemy });
+    expect(other.slots[1]).toMatchObject({ buildId: null, buildName: "Main", buildSource: "active" });
+    expect(other.characters.Iuno.weapon).toBe("Stringmaster");
+    // a name the player gives it later is theirs and counts
+    characters.Iuno.builds[1] = { ...characters.Iuno.builds[1], name: "Augusta + Shorekeeper support" };
+    const renamed = await resolveTeamCharacters(team, characters, [], { enemyConfig: enemy });
+    expect(renamed.slots[1]).toMatchObject({ buildId: "b-opt", buildSource: "named" });
+  });
+
   it("counts a teammate with no build: a matching panel is kept, a 4-star is assumed S6, a 5-star S0", async () => {
     const characters: Record<string, any> = {
       Camellya: {
