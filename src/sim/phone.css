@@ -1692,17 +1692,11 @@ html.wt-ai-docked #wt-app .contain {
 
 /* ---------------------------------------------------------------------------------------------
    36. Ryan's Optimize team on a phone (sync of #687, 2026-11-06; TeamOptimizerResults.vue, the teamOptimizer lab).
+       Retired 2026-11-30 with Ryan's #749 (Optimize team left his master): its results table and its small buttons
+       are gone, and so are b) and c), which sized them. a) stays: the tiles are his Optimizer Workspace's (the Spotlight).
        a) The six stat tiles under each pick sit three to a row, so their captions ran out of room: Crit Rate and Crit DMG
-          both read "CRIT…", Energy Regen "ENE…", at 412 px, and "C…", "C…", "E…" at 360. Two to a row, a caption may wrap.
-          The tiles are his Optimizer Workspace's too (the Spotlight), which had the same captions.
-       b) The results table's min-w-[36rem] made every column wider than it needs at 130 %, and the page cut "vs current"
-          and its figure mid-word at 360 px. Sized to its content, the rank, the team's damage and the change all show,
-          and the per-character columns scroll in beside them.
-       c) 40 px targets, as § 33 gives plus pages: its small buttons read 31 to 37 px. */
+          both read "CRIT…", Energy Regen "ENE…", at 412 px, and "C…", "C…", "E…" at 360. Two to a row, a caption may wrap. */
 @media (max-width: 767px) {
-  [data-test-team-optimizer] :is(.btn-sm, .btn-xs) {
-    min-height: 2.5rem;
-  }
   [data-test-optimizer-workspace-result-highlights] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1710,14 +1704,6 @@ html.wt-ai-docked #wt-app .contain {
     overflow: visible;
     text-overflow: clip;
     white-space: normal;
-  }
-  [data-test-team-optimizer-results] .table {
-    min-width: 0;
-    width: max-content;
-  }
-  [data-test-team-optimizer-results] .table :is(th, td) {
-    padding-inline: 0.25rem;
-    white-space: nowrap;
   }
 }
 
@@ -2158,42 +2144,8 @@ html.wt-ai-docked #wt-app .contain {
     grid-column: 2 / -1;
   }
 }
-/* c) Optimize team's per-slot echo cards (#745, TeamOptimizerResults.vue, the teamOptimizer lab). Each member's five
-      echoes are his optimizer loadout card (CalculatorOptimizerResultLoadoutEcho.vue) in a grid two to a row below
-      640 px: 133 px tiles at 360 px for a card whose substat rows need about 310 at 130 %, so every substat and value
-      ran under the next card and the whole Teams page scrolled sideways (523 px wide at 360). One card to a row, as
-      § 37 a does for the same card in the calculator's Spotlight. */
-@media (max-width: 639px) {
-  [data-test-team-optimizer-slots].grid.grid-cols-2 {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  [data-test-team-optimizer-slots] > * {
-    min-width: 0;
-  }
-  /* and the card's substat list was as wide as its longest row: his card column is `align-items: start`, so the list
-     took "Resonance Liberation DMG Bonus 8.6%" whole (310 px) in a card 239 px wide at 360 px, and every value sat
-     past the card's right edge. The list takes the card's width, and a long name wraps rather than losing its end
-     ("Resonance Liberation D…" says nothing about which bonus it is). */
-  [data-test-team-optimizer-slots] .echo__content > div:has(> [data-test-echo-card-substat]) {
-    align-self: stretch;
-    min-width: 0;
-  }
-  [data-test-team-optimizer-slots] .truncate {
-    min-width: 0;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-}
-/* d) Optimize team's Top 5 (#745's "how this plan differs" line under a row's change, TeamOptimizerResults.vue). The line
-      is up to 16rem wide, 333 px at 130 %, in a table § 36 b sizes to its content inside a sideways scroller: at 360 px
-      "Different buff sets: Lynae wears Pact of Neonlight Leap instead of …" ran on past the screen's edge, and it can
-      only be read by scrolling the table. It wraps within what the screen leaves beside the rank, less a desktop
-      browser's scrollbar where there is one. */
-@media (max-width: 767px) {
-  [data-test-team-optimizer-results] .table [data-test-team-optimizer-plan-name] {
-    max-width: min(16rem, calc(100vw - 160px));
-  }
-}
+/* c) and d), Optimize team's per-slot echo cards and its Top 5 (#745, TeamOptimizerResults.vue): retired 2026-11-30 with
+      Ryan's #749, which took Optimize team out of his master. */
 /* e) The optimizer's stat change in the classic Basic Stats table (#747, OptimizerTargetStatDelta.vue, on the stat the run
       optimized for). The total's change and each part ("· ATK% +10.9%", "· Flat 0") are one run of inline text in a
       right-aligned cell: at 130 % it broke wherever it ran out of room, with a "·" left at the end of each line, and the
