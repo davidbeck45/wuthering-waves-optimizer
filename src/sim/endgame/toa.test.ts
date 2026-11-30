@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { MineSolve, RileyAccount, RileyEngine, RileyTeamInfo } from "../engine/rileyRun";
 import { clearSecondsUsed, clockText, crestBoundaries, crestsFor, defaultPace, nextCrest, paceOf, parseClock, readClearLog, teamSignature, type ClearLog } from "./crests";
 import { engineProfileOf, fidelityOf, hasGear, profileSignature, rampAt, resTable, type FloorEffect } from "./effects";
-import { crossing, damageAt, killTime, type CurveLike } from "./killTime";
+import { crossing, damageAt, killTime, loopsEnd, steadyRate, type CurveLike } from "./killTime";
 import {
   countdown,
   floorChips,
@@ -320,6 +320,17 @@ describe("kill time", () => {
     const flat = crossing(base, 0, 13_000_000)!.at;
     const up = crossing(ramped, 0, 13_000_000, factor)!.at;
     expect(up).toBeLessThan(flat);
+  });
+
+  it("takes the last loop's own frames out where it ended, not at the fight's 2-minute cut (Riley's c37c7f4)", () => {
+    // his rebuilt engine plays the full 120 s and lists only the loops that finished: three loops end at 70 s, and
+    // the 50 s after them (a loop it cut) belong to none. A ramp from 75 s never touched the last loop (45–70 s).
+    const factor = (t: number) => 1 + rampAt({ kind: "ramp", label: "", start: 75, first: 50, step: 0, every: 5, cap: 50 }, t) / 100;
+    const cut: CurveLike = { seconds: 120, sectionSeconds: [20, 25, 25], sectionTotals: [2_000_000, 2_500_000, 2_500_000], points: [[7200, 12_000_000]] };
+    expect(loopsEnd(cut)).toBe(70);
+    expect(steadyRate(cut, factor)).toBeCloseTo(100_000, 6);
+    // a curve whose loops run to its last frame (the engine before c37c7f4) reads as before
+    expect(loopsEnd({ seconds: 70, sectionSeconds: [20, 25, 25] })).toBe(70);
   });
 
   it("fights two segments in order on one clock, each on its own curve", () => {

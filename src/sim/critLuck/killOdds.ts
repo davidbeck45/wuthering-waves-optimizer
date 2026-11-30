@@ -22,7 +22,7 @@
 // verdict shows). Not modelled: anything but crits — enemy actions, dodges, phases, timing.
 import type { FightCurve } from "../engine/rileyRun";
 import { seededRandom } from "../echoLab/fingerprint";
-import { steadyRate, type CurveLike, type TimeFactor } from "../endgame/killTime";
+import { loopsEnd, steadyRate, type CurveLike, type TimeFactor } from "../endgame/killTime";
 import { critHit, hitThird, hitVariance, isFixed, normalCdfSkewed, NORMAL_MAX_SKEW, NORMAL_MIN_HITS, type CritHit } from "./spread";
 
 /** A damage curve that carries each hit's crit (`fightCurve(…, spread)`). */
@@ -105,9 +105,10 @@ function buildTrack(curve: SpreadCurve, factor: TimeFactor, limit: number): Trac
   // the last loop's rates with the floor's time factor divided out (killTime.ts `steadyRate` for the mean)
   const n = curve.sectionSeconds.length;
   const secs = curve.sectionSeconds[n - 1] ?? 0;
-  const from = curve.seconds - secs;
+  const end = loopsEnd(curve);
+  const from = end - secs;
   let f1 = 0, f2 = 0, f3 = 0, f4 = 0, k = 0;
-  for (let t = from; t < curve.seconds; t += 1 / FPS, k++) {
+  for (let t = from; t < end; t += 1 / FPS, k++) {
     const f = factor(t);
     f1 += f;
     f2 += f * f;

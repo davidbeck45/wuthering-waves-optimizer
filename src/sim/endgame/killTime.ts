@@ -17,16 +17,25 @@ const FPS = 60;
 /** Integration step past the fight, s (one frame). */
 const STEP = 1 / FPS;
 
+/** Where the last complete loop ends, s. Riley's c37c7f4 plays the whole 2 minutes and lists only the rotations
+ *  that finished inside them (`sectionSeconds`), so the fight's end (`seconds`) is past it; before, a fight ended on
+ *  its last loop's last frame and the two were the same. */
+export function loopsEnd(curve: Pick<CurveLike, "seconds" | "sectionSeconds">): number {
+  const end = curve.sectionSeconds.reduce((a, b) => a + b, 0);
+  return end > 0 && end <= curve.seconds + 1e-6 ? end : curve.seconds;
+}
+
 /** The last loop's own DPS with the floor's time factor taken out — what the extrapolation scales back up. */
 export function steadyRate(curve: CurveLike, factor: TimeFactor): number {
   const n = curve.sectionSeconds.length;
   const secs = curve.sectionSeconds[n - 1] ?? 0;
   const dmg = curve.sectionTotals[n - 1] ?? 0;
   if (!(secs > 0)) return curve.seconds > 0 ? (curve.points[curve.points.length - 1]?.[1] ?? 0) / curve.seconds : 0;
-  // the loop's mean factor, frame by frame
-  const from = curve.seconds - secs;
+  // the loop's mean factor, frame by frame, over the loop's own frames
+  const end = loopsEnd(curve);
+  const from = end - secs;
   let sum = 0, k = 0;
-  for (let t = from; t < curve.seconds; t += STEP, k++) sum += factor(t);
+  for (let t = from; t < end; t += STEP, k++) sum += factor(t);
   const mean = k ? sum / k : 1;
   return dmg / secs / (mean || 1);
 }
