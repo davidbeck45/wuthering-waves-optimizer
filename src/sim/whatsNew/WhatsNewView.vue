@@ -48,7 +48,7 @@
             <p class="wn-entry__text">{{ e.text }}</p>
             <div class="wn-entry__foot">
               <p class="wn-entry__where" data-test-whats-new-where><span class="wn-label">Where</span>{{ e.where }}</p>
-              <RouterLink :to="linkOf(e)" class="btn btn-primary btn-sm wn-entry__open" :aria-label="`Open: ${e.title}`" data-test-whats-new-open>Open</RouterLink>
+              <RouterLink v-if="e.link" :to="linkOf(e.link)" class="btn btn-primary btn-sm wn-entry__open" :aria-label="`Open: ${e.title}`" data-test-whats-new-open>Open</RouterLink>
             </div>
           </li>
         </ul>
@@ -68,7 +68,7 @@ import { useRoute } from "vue-router";
 import Nav from "../../components/navigation/Nav.vue";
 import { useDocumentTitle } from "../../composables/useDocumentTitle";
 import { useCharacterStore } from "../../stores/character";
-import { TAG_LABELS, WHATS_NEW, type WhatsNewEntry } from "./entries";
+import { TAG_LABELS, WHATS_NEW } from "./entries";
 import { WHATS_NEW_PATH, entryLink, groupByDate, linkCharacter, unseenText } from "./whatsNew";
 import { useWhatsNew } from "./useWhatsNew";
 import NumbersMoved from "../numbersLog/NumbersMoved.vue";
@@ -88,7 +88,7 @@ const freshText = unseenText(fresh.size, whatsNew.hasMarker.value);
 const groups = groupByDate(WHATS_NEW);
 
 const character = computed(() => linkCharacter(characterStore.characters as Record<string, { weapon?: unknown }>, characterStore.activeCharacter as string | null));
-const linkOf = (e: WhatsNewEntry): string => entryLink(e.link, character.value);
+const linkOf = (link: string): string => entryLink(link, character.value);
 
 // the list was shown: that is "opened". Landing on Your numbers (the account card's See all) leaves the dot alone
 watch(

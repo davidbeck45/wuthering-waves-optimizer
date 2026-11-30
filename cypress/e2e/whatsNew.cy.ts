@@ -55,7 +55,9 @@ describe("what's new on Tools+", () => {
     cy.get("[data-test-whats-new-entry]").should("have.length.at.least", 20).each(($li) => {
       expect($li.find("h3").text().trim(), "a title").to.have.length.greaterThan(3);
       expect($li.find("[data-test-whats-new-where]").text(), "where it is").to.contain("Where");
-      expect($li.find("[data-test-whats-new-open]").attr("href"), "an Open link").to.match(/^\//);
+      // an entry about a thing no longer on the site (Optimize team, gone with Ryan's #749) is history: no Open link
+      if (/^WhereNo longer on the site/.test($li.find("[data-test-whats-new-where]").text().trim())) expect($li.find("[data-test-whats-new-open]"), "no Open link").to.have.length(0);
+      else expect($li.find("[data-test-whats-new-open]").attr("href"), "an Open link").to.match(/^\//);
     });
     // Ryan's own page is linked, not copied
     cy.get("[data-test-whats-new-updates]").should("have.attr", "href", "/updates");
@@ -72,6 +74,7 @@ describe("what's new on Tools+", () => {
       // {character} was filled in from the account
       expect(hrefs.some((h) => h.includes("focus=Chisa")), "a link that names a character of the account").to.eq(true);
       expect(hrefs.filter((h) => h.includes("{")), "no placeholder left in a link").to.have.length(0);
+      cy.get('[data-test-whats-new-entry="optimize-team-keeps-result"]').find("[data-test-whats-new-open]").should("not.exist");
       for (const href of hrefs) {
         cy.get(`[data-test-whats-new-open][href="${href}"]`).first().click();
         // a page's chunk loads on its first visit, and the dev server builds it on demand: Teams alone can take seconds

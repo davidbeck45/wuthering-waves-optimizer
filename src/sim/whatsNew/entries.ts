@@ -8,7 +8,8 @@
 //   where  the taps that reach it on a phone, as he would tap them, joined with " › "
 //   link   an in-app address the Open button goes to. It must be a route of this app (whatsNew.test.ts reads main.ts
 //          and fails on one that is not). `{character}` stands for a character of the account (the one the calculator
-//          shows, else the first set up); with no account the link falls back to its path alone
+//          shows, else the first set up); with no account the link falls back to its path alone. Left out on an entry
+//          about a thing that is no longer on the site (history, not a place to go): the page shows no Open button
 //   tag    optional: page (a new page), tool (a new tool on a page), better, faster, fix, data (game data)
 //
 // The calculator's own changes are Ryan's and live on his /updates page (src/content/updates.ts): they are linked from
@@ -22,7 +23,7 @@ export interface WhatsNewEntry {
   title: string;
   text: string;
   where: string;
-  link: string;
+  link?: string;
   tag?: WhatsNewTag;
 }
 
@@ -338,8 +339,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
     date: "2026-11-23",
     title: "Optimize team keeps its last result",
     text: "Leave Teams while Optimize team has a result and it is still there when you come back, for the team it was searched for. If leaving stopped a search, the page says so.",
-    where: "Teams › open a team › Optimize team",
-    link: "/teams",
+    where: "No longer on the site: Optimize team left with Ryan's #749 (2026-11-30) and comes back when his rework lands",
     tag: "fix",
   },
 

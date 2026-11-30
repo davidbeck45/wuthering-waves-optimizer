@@ -117,10 +117,21 @@ describe("the entries as shipped", () => {
     expect(routes.has("/kit/lily"), "a route with a parameter").toBe(true);
     expect(routes.has("/kit/lily/extra"), "a parameter is one segment").toBe(false);
     for (const e of WHATS_NEW) {
+      if (e.link === undefined) continue; // history: a thing no longer on the site (next test)
       expect(e.link.startsWith("/"), e.id).toBe(true);
       const path = entryLink(e.link, "Someone").split(/[?#]/)[0];
       expect(routes.has(path), `${e.id} → ${path} is not a route in main.ts`).toBe(true);
       expect(routes.has(entryLink(e.link, null).split(/[?#]/)[0]), `${e.id} with no account`).toBe(true);
+    }
+    expect(WHATS_NEW.filter((e) => e.link).length, "nearly every entry opens something").toBeGreaterThan(20);
+  });
+
+  it("sends nobody to Optimize team, which left with Ryan's #749 (2026-11-30): its entries stay as history, unlinked", () => {
+    const about = WHATS_NEW.filter((e) => /optimi[sz]e team|team optimi[sz]er/i.test(`${e.title} ${e.text} ${e.where}`));
+    expect(about.map((e) => e.id)).toContain("optimize-team-keeps-result");
+    for (const e of about) {
+      expect(e.link, `${e.id} has no Open link`).toBeUndefined();
+      expect(e.where, `${e.id} says it is gone, not where to tap`).toMatch(/^No longer on the site/);
     }
   });
 
