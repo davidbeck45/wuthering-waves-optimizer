@@ -199,13 +199,17 @@ describe("wuwa_calc rankings: My account tier (Wuthering Tools+)", () => {
     cy.location("hash", { timeout: 60000 }).should("include", "tc=mine").and("include", "r=Cartethyia");
     cy.get("[data-test-rankings-account-summary]").should("contain.text", "1 of 1 set up");
     cy.get(".skittle-root #cost", { timeout: 60000 }).should("have.value", "mine");
-    // only Cartethyia is set up; 4-stars and Rover forms count as owned, so exactly one of her ten
-    // primary teams (one per interchangeable-support group, Riley's roster of 2026-09-17) is
-    // fieldable (Aero Rover + Sanhua + Cartethyia), at her S2 R1. Lifting "Teams I can field"
-    // lists the other nine with their unowned limited members at S0R1.
+    // only Cartethyia is set up; 4-stars and Rover forms count as owned. Since Riley's c37c7f4 his list
+    // names every team outright (no support groups) and "Teams I can field" shows each named team the
+    // account fields (the fork's fieldablePrimaries), so six of her ten teams stand, every one at her
+    // S2 R1 and none with a limited 5-star the account lacks. Lifting "Teams I can field" lists all ten
+    // (it was one of ten under his support groups of 2026-09-17).
     cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
     cy.get(".skittle-root .tgrid", { timeout: 180000 }).should("contain.text", "Cartethyia S2R1").and("contain.text", "Sanhua");
-    cy.get(".skittle-root .tgrid .trow:not(.thead):not(.tghost)").should("have.length", 1);
+    cy.get(".skittle-root .tgrid .trow:not(.thead):not(.tghost)").should(($rows) => {
+      expect($rows, "fieldable Cartethyia teams").to.have.length(6);
+      for (const r of [...$rows]) expect(r.textContent ?? "").not.to.match(/Ciaccona|Chisa|Suisui/);
+    });
     cy.get("[data-test-rankings-owned-only]").uncheck();
     cy.location("hash", { timeout: 60000 }).should("include", "own=0");
     cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
@@ -501,7 +505,8 @@ describe("wuwa_calc rankings: the account bar's tier, chips and Compare column (
       expect($rows.length).to.be.greaterThan(0);
       expect([...$rows].some((r) => (r.textContent ?? "").includes("Ciaccona")), "no row fields Ciaccona").to.eq(false);
     });
-    cy.get(".skittle-root .tcchips .rchip[data-resonator='Ciaccona']").should("not.be.visible");
+    // his bubble names the build since c37c7f4 ("Ciaccona R1")
+    cy.get(".skittle-root .tcchips .rchip[data-resonator^='Ciaccona']").should("not.be.visible");
     // a chip comes off on a click; Clear takes the rest
     cy.get("[data-test-rankings-chip='Ciaccona']").click();
     cy.location("hash", { timeout: 60000 }).should("not.include", "x=").and("include", "r=Cartethyia");
@@ -509,7 +514,8 @@ describe("wuwa_calc rankings: the account bar's tier, chips and Compare column (
     cy.get("[data-test-rankings-chip-search]").type("Sanhua");
     cy.get("[data-test-rankings-chip-option='Sanhua']").click();
     cy.get("[data-test-rankings-chip-group='with'] [data-test-rankings-chip='Sanhua']").should("exist");
-    cy.location("hash", { timeout: 60000 }).should("include", "r=Cartethyia,Sanhua");
+    // the page writes the cost's build of each name since c37c7f4 ("CartethyiaR1")
+    cy.location("hash", { timeout: 60000 }).should("match", /r=Cartethyia[^,&]*,Sanhua/);
     cy.get("[data-test-rankings-chips-clear]").click();
     cy.location("hash", { timeout: 60000 }).should("not.include", "r=");
     cy.get("[data-test-rankings-chip]").should("not.exist");
