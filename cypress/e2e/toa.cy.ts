@@ -120,7 +120,9 @@ describe("ToA clear check (/endgame)", () => {
     });
     cy.get('[data-test-toa-floor="hazard-1"] [data-test-toa-team]', { timeout: 120000 }).should("have.length.at.least", 1);
     cy.get("[data-test-toa-no-team]").should("not.exist");
-    cy.get('[data-test-toa-floor="hazard-1"]').should("contain.text", "Rover").and("not.contain.text", "Aemeath");
+    // free 4★s and Rovers field teams. On his 211d7d0 none of them held Aemeath; his c37c7f4 lists Aemeath · Buling +
+    // Rover Electro, which this account fields (its one 5★ with two free members), so Aemeath may now be on the floor
+    cy.get('[data-test-toa-floor="hazard-1"]').should("contain.text", "Rover").and("contain.text", "Buling");
     cy.get('[data-test-toa-tab="plan"]').invoke("text").should("match", /Plan\s*\d+★/);
   });
 
