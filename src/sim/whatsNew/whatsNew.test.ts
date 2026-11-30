@@ -89,6 +89,11 @@ describe("the entries as shipped", () => {
   );
   const routes = { has: (path: string) => literal.has(path) || withParams.some((re) => re.test(path)) };
 
+  it("says nothing a player cannot read: no pull-request numbers in an entry's words", () => {
+    const withNumbers = WHATS_NEW.filter((e) => /#\d+/.test(`${e.title} ${e.text} ${e.where}`)).map((e) => e.id);
+    expect(withNumbers).toEqual([]);
+  });
+
   it("has ids that are unique and plain, and dates that are real days, newest block first", () => {
     const ids = WHATS_NEW.map((e) => e.id);
     expect(new Set(ids).size).toBe(ids.length);

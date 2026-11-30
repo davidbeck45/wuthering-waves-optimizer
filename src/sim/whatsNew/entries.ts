@@ -339,7 +339,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
     date: "2026-11-23",
     title: "Optimize team keeps its last result",
     text: "Leave Teams while Optimize team has a result and it is still there when you come back, for the team it was searched for. If leaving stopped a search, the page says so.",
-    where: "No longer on the site: Optimize team left with Ryan's #749 (2026-11-30) and comes back when his rework lands",
+    where: "No longer on the site: the site's author took Optimize team out on 2026-11-30 to rework it",
     tag: "fix",
   },
 
