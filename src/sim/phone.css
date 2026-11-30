@@ -2195,3 +2195,28 @@ html.wt-ai-docked #wt-app .contain {
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+
+
+/* ---------------------------------------------------------------------------------------------
+   43. Ryan's AppModal dialogs, second check (batch 9, 2026-11-30; every one of the 34 opened at 412 and 360 px, 130 %
+       text).
+       a) DaisyUI's radio tabs are a grid, and each `tab-content` spans every column, so the widest thing in a panel
+          sets the width of the whole tab block: Forte Details' panels ran to 893 px in a 412 px sheet (four tabs
+          side by side), and the classic Echo presets' cards to 580 px (a row of five echo icons), both cut at the
+          right edge of his scrolling body. Below 640 px the tabs wrap as a flex row and the open panel takes the
+          next full line, as wide as the dialog. */
+@media (max-width: 639px) {
+  .app-modal__body .tabs:has(> .tab-content) {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .app-modal__body .tabs > .tab-content {
+    order: 1;
+    flex: 0 0 100%;
+    min-width: 0;
+  }
+  /* the five echo icons of a saved preset (EchoCustomPreset.vue, classic card) wrap inside the card */
+  .app-modal__body .presetEchoes .card-body > .flex.gap-2.mt-2 {
+    flex-wrap: wrap;
+  }
+}

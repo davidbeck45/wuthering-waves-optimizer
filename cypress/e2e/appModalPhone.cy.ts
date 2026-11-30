@@ -1,6 +1,12 @@
 // Wuthering Tools+: Ryan's dialogs on a phone since his #648 put every one of them on AppModal.vue (phone.css § 6 and
 // § 42). Plus used to style them by their old markup (ids, a `.modal-box` with its own ✕); these check that plus's
 // rules reach the new markup and no longer fight it. 412 and 360 px at 130 % text, as on David's phone.
+import * as echoLabModule from "../../src/sim/echoLab/__fixtures__/echoLabAccount.json";
+
+type LabAccount = { characters: Record<string, unknown>; echoes: Array<{ echoId: string }>; equipped: Record<string, unknown> };
+// Cypress's webpack hands JSON over as the module itself (no default export)
+const lab = ((echoLabModule as unknown as { default?: LabAccount }).default ?? echoLabModule) as unknown as LabAccount;
+
 const SIZES = [
   [412, 915],
   [360, 780],
@@ -120,5 +126,56 @@ describe("Ryan's AppModal dialogs on a phone", () => {
       expect(block.getBoundingClientRect().height, "the breakpoints block's height").to.be.at.most(780 * 0.45);
       expect(card.getBoundingClientRect().top, "the first preset card inside the dialog's first screen").to.be.lessThan(body.getBoundingClientRect().bottom);
     });
+  });
+  // § 43 a: DaisyUI's radio tabs are a grid whose every panel spans all columns, so the widest thing in a panel set the
+  // width of the tab block, cut at the right edge of his scrolling body
+  const fitsTheBody = (label: string) => ($body: JQuery<HTMLElement>) => {
+    const body = $body[0]!;
+    const right = body.getBoundingClientRect().right;
+    const past = [...body.querySelectorAll<HTMLElement>(".tab-content *")]
+      .filter((el) => el.getBoundingClientRect().width > 0 && el.getBoundingClientRect().right > right + 1)
+      .map((el) => `${el.className}`.slice(0, 40));
+    expect(past, `${label}: what runs past the dialog's right edge`).to.deep.equal([]);
+    expect(body.scrollWidth, `${label}: the body does not scroll sideways`).to.be.at.most(body.clientWidth + 1);
+  };
+
+  it("fits Forte Details' tabs and panel on a phone", () => {
+    for (const [width, height] of SIZES) {
+      cy.viewport(width, height);
+      cy.visit("/", {
+        onBeforeLoad(win: Window) {
+          win.localStorage.setItem("character", JSON.stringify({ characters: lab.characters, activeCharacter: "Cartethyia" }));
+          phone(1.3, false).onBeforeLoad(win);
+        },
+        onLoad: phone(1.3, false).onLoad,
+      });
+      cy.get("[data-test-workspace-forte-details]", { timeout: 30000 }).filter(":visible").first().click();
+      cy.get("dialog.app-modal[open] .app-modal__body .tab-content", { timeout: 30000 }).should("have.length.at.least", 2);
+      cy.get("dialog.app-modal[open] .app-modal__body").should(fitsTheBody(`Forte Details at ${width}`));
+      cy.get("dialog.app-modal[open] .app-modal__body input.tab").last().should(($tab) => {
+        expect($tab[0]!.getBoundingClientRect().right, `the last tab at ${width}`).to.be.at.most(width + 1);
+      });
+    }
+  });
+
+  it("fits a saved preset's card and its five echoes in the classic Echo presets dialog on a phone", () => {
+    const preset = { presetId: "p1", name: "Five echoes", echo1Id: lab.echoes[0]!.echoId, echo2Id: lab.echoes[1]!.echoId, echo3Id: lab.echoes[2]!.echoId, echo4Id: lab.echoes[3]!.echoId, echo5Id: lab.echoes[4]!.echoId };
+    cy.viewport(1440, 900);
+    cy.visit("/", {
+      onBeforeLoad(win: Window) {
+        win.localStorage.setItem("character", JSON.stringify({ characters: lab.characters, activeCharacter: "Cartethyia" }));
+        win.localStorage.setItem("inventory", JSON.stringify({ echoes: lab.echoes, equipped: lab.equipped, echoPresets: [preset], equippedPresets: {} }));
+        phone(1.3, true).onBeforeLoad(win);
+      },
+      onLoad: phone(1.3, true).onLoad,
+    });
+    cy.get('[data-test-calculator-nav="echoes"]', { timeout: 30000 }).filter(":visible").click();
+    cy.contains("button", "Use Presets").click();
+    cy.get('[data-test-echo-presets-tab="mine"]').check({ force: true });
+    cy.get("dialog.app-modal[open] .presetEchoes .presetEcho", { timeout: 30000 }).should("have.length", 5);
+    for (const [width, height] of SIZES) {
+      cy.viewport(width, height);
+      cy.get("dialog.app-modal[open] .app-modal__body").should(fitsTheBody(`Echo presets at ${width}`));
+    }
   });
 });
