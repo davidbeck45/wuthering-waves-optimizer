@@ -23,10 +23,12 @@
  */
 import type { Router } from "vue-router";
 import * as pool from "../rankings/rileyPool";
-import { patchFetch, updateAccountState, type AccountRegistration } from "../rankings/controller";
+import { joined, patchFetch, updateAccountState, type AccountRegistration } from "../rankings/controller";
 import { accountOwnedSet, decideOwned, ownedLine, rosterOf, type OwnedSource } from "./ownedSet";
 import { rankingsTargetOf } from "./links";
-import { RARITY } from "../rankings/rileyNames";
+import { RARITY, appKeyOf } from "../rankings/rileyNames";
+import { notInApp } from "../rankings/importFromRankings";
+import { dropUnreleasedTeams } from "../rankings/unreleased";
 import { parseTierTable, type TierBoardModel } from "./tierBoard";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -57,8 +59,10 @@ let current: RileyPageKind | null = null;
 function buildRoot(kind: RileyPageKind): Page {
   const root = document.createElement("div");
   root.className = `skittle-root wt-riley-pages wt-riley-${kind}`;
-  // his pages' body class is `valuepage` (both of them); the scoped sheet reads it as `.skittle-root .valuepage`
-  root.innerHTML = `<div class="valuepage wt-riley-body"><div id="app"></div></div>`;
+  // his pages' body class: `valuepage` on both, `tierpage` too on the tier list since c37c7f4 (its card grid's rules);
+  // the scoped sheet reads them as `.skittle-root .valuepage` / `.skittle-root .tierpage`
+  const body = kind === "tierlist" ? "valuepage tierpage" : "valuepage";
+  root.innerHTML = `<div class="${body} wt-riley-body"><div id="app"></div></div>`;
   // his handlers sit on `#app` and ours on the root; a `change` going further reaches his table.ts, which listens on the
   // whole document for `#cost` and `#matrixToggle` once /rankings has loaded it and would run a /rankings pass off-screen
   root.addEventListener("change", (e) => e.stopPropagation());
@@ -135,14 +139,22 @@ async function loadShared(page: Page): Promise<void> {
   holder.innerHTML = OVERLAY;
   ownOverlay = holder.firstElementChild as HTMLElement;
   page.root.firstElementChild!.appendChild(ownOverlay);
-  const [solver, model, loading] = await Promise.all([
-    import("@skittle/solve/solver"), import("@skittle/page/model"), import("@skittle/page/loading"),
+  // page/hash and page/solvestore hold what moved out of page/model in his c37c7f4 (applyHash, tagTeam; storeSolved,
+  // solveFits): `model` here is the joined view /rankings reads too (rankings/controller.ts `joined`)
+  const [solver, pageModel, hash, solvestore, loading] = await Promise.all([
+    import("@skittle/solve/solver"), import("@skittle/page/model"), import("@skittle/page/hash"),
+    import("@skittle/page/solvestore"), import("@skittle/page/loading"),
   ]);
+  const model = joined(pageModel, hash, solvestore);
+  // released content only, the rule /rankings applies (unreleased.ts), here too: either page may be the first one
+  // opened, and his tierlist.ts / value.ts / roster.ts list the teams (`Object.entries(TEAMS)`) the moment they load.
+  // Run once more after /rankings ran it is harmless (a hidden team is no longer listed)
+  dropUnreleasedTeams(pageModel.TEAMS as any, (names) => notInApp(names.map(appKeyOf)));
   shared = { solver, model, loading };
   if (loading.overlay !== ownOverlay) ownOverlay.remove();
   else watchRankingsOverlay();
   // the same binding /rankings makes; harmless twice
-  pool.bindEngine({ ...solver, picksCache: model.picksCache, storeSolved: model.storeSolved, solveFits: model.solveFits });
+  pool.bindEngine({ ...solver, picksCache: pageModel.picksCache, storeSolved: solvestore.storeSolved, solveFits: solvestore.solveFits });
 }
 
 /** The account on the page and in every worker (what `mine` runs on), as /rankings registers it. */

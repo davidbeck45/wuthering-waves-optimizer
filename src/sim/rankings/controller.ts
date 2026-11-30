@@ -149,7 +149,7 @@ function buildDom(): HTMLElement {
  *  exports a name wins, read at the moment it is asked, so his `let`s such as `filters` or `teamMode` stay current), so
  *  the port keeps calling `mods.model.hashTeam()` and the like where he moved them. Note: model.ts has a `costTag` of
  *  its own (a member's build tag); the solver's (a Team Cost's tag) is `mods.solver.costTag`. */
-function joined(...parts: any[]): any {
+export function joined(...parts: any[]): any {
   return new Proxy({}, {
     get: (_t, name) => parts.find((p) => name in p)?.[name as any],
     has: (_t, name) => parts.some((p) => name in p),
