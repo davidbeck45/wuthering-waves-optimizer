@@ -6181,3 +6181,27 @@ has the character. Spec: `cypress/e2e/rankingsUnreleased.cy.ts`.
 `skittle-sync.mjs` also copies his pre-shrunk portraits (`images/resonators/80`, `/160`) and his banners
 (`images/banners`, a team page's backdrop art); not his peebs (only his peeb switch shows them, which the app does not
 host). The backdrop itself does not show in the app yet: his code puts it on `body`, outside `.skittle-root`.
+
+## Tier list and Roster value on Riley's c37c7f4 page code (batch 9, 2026-11-30, lane `riley-pages`)
+
+Both pages load on his rewritten modules the way `/rankings` does (its section above): `controller.ts` reads his
+`page/model` through the same joined view (`joined(model, hash, solvestore)`, exported from `rankings/controller.ts`), so
+`applyHash` / `tagTeam` (now in page/hash) and `storeSolved` / `solveFits` (page/solvestore, which the pool needs for
+every worker answer) are found where he moved them.
+
+**Released content only, whichever page opens first.** His roster holds Anna and Lucielle (unreleased; no character in
+the app). `loadShared()` runs `rankings/unreleased.ts` `dropUnreleasedTeams` on his `TEAMS` right after his model loads
+and before tierlist.ts / value.ts are imported, the rule /rankings applies: their teams are non-enumerable, so neither
+page lists them (1,021 teams at S6R5, 945 at S0R1) and neither name gets a card, a tick, a board face or a picture.
+Spec: `cypress/e2e/rileyPagesUnreleased.cy.ts` (each page opened first, at S0R1, S6R5, an mdps cost, Matrix on, My
+account; red with the line taken out).
+
+**His new tier list.** A row per tier, each block a cell of cards (portrait, a cost tag such as "S6R5" or "S2R1", Team
+Avg DPR, a ▲ under Matrix Buffs); the lines between tiers are cut anew per Team Cost so each tier holds about as many
+main DPS as sub DPS; an empty tier is left out once ranked; no DPR/DPS heading any more. The board (`tierBoard.ts`
+`parseTierTable`) reads the cards, draws the tiers his table draws and no others, and shows each cost tag (the face,
+the sheet, the saved picture). The root carries his new `tierpage` body class. On a phone the table shows the tier name
+(at the top of its band) beside one block's cards.
+
+The page's address keeps its query when his code rewrites the hash (`syncRouter`): `?view=table#tc=s0r1` came back on
+the board, because his `syncHash` drops his default `tc=s0r1` and the router's copy of a hash-only location has no query.
