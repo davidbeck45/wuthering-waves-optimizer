@@ -6,6 +6,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { SYNTHETIC_ACCOUNT, SYNTHETIC_TEAM } from "../engine/__fixtures__/syntheticAccount";
 import { rileyHeadless, type HeadlessRiley } from "../engine/rileyNode";
 import { echoKeysOf, parseMainStats, planFromRiley, setKeyOf } from "./rileyPlan";
+import { appKeyOf } from "../rankings/rileyNames";
 import { plansForTeam, type RileySource } from "./plans";
 import { constraintsOf, DEFAULT_OPTIONS } from "./constraints";
 
@@ -30,6 +31,9 @@ describe("Riley's whole loadout list maps onto the app", () => {
     const seen = new Set<unknown>();
     for (const members of Object.values(h.engine.model.TEAMS as Record<string, any[]>)) {
       for (const m of members) {
+        // a resonator the app has not released brings sets it has not released either (Anna's Thorns of Ambition,
+        // Lucielle's Vow for Tomorrow, both 4.0): the seam never plans for them (engine/unreleased.test.ts)
+        if (h.blocked.includes(appKeyOf(m.name))) continue;
         if (seen.has(m.loadout)) continue;
         seen.add(m.loadout);
         for (const el of m.loadout.echoLoadouts) {
