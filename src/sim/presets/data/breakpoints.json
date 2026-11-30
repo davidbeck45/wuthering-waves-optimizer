@@ -1,12 +1,12 @@
 {
- "generated": "2026-11-24T01:15:56.152Z",
- "wuwaCalcCommit": "821f8db",
+ "generated": "2026-11-30T22:40:28.983Z",
+ "wuwaCalcCommit": "8dab999",
  "resonators": {
   "Aemeath": {
    "appKey": "Aemeath",
    "loadouts": [
     {
-     "label": "Everbright Polestar R1 / Emerald of Genesis R1 / Lumingloss R1 / Feather Edge R1 · Trailblazing Star 5pc · Resonance Mode - Fusion Burst",
+     "label": "Everbright Polestar R1 / Emerald of Genesis R1 / Feather Edge R1 · Trailblazing Star 5pc · Resonance Mode - Fusion Burst",
      "minSequence": 0,
      "loopChangesAt": [
       1
@@ -16,13 +16,13 @@
        "kind": "chain",
        "added": [],
        "removed": [],
-       "note": "start of combat (position 3): adds Basic - Aemeath 1 ×1, Heavy - Aemeath: Charged II ×1"
+       "note": "start of combat (position 3): adds Basic - Aemeath 1 ×1, Heavy - Aemeath: Charged II ×1, Swap ×1"
       }
      },
-     "intendedTeams": 17
+     "intendedTeams": 10
     },
     {
-     "label": "Everbright Polestar R1 / Emerald of Genesis R1 / Lumingloss R1 / Feather Edge R1 · Trailblazing Star 5pc · Resonance Mode - Tune Rupture",
+     "label": "Everbright Polestar R1 / Emerald of Genesis R1 / Feather Edge R1 · Trailblazing Star 5pc · Resonance Mode - Tune Rupture",
      "minSequence": 0,
      "loopChangesAt": [
       1
@@ -32,10 +32,10 @@
        "kind": "chain",
        "added": [],
        "removed": [],
-       "note": "start of combat (position 3): adds Basic - Aemeath 1 ×1, Heavy - Aemeath: Charged II ×1"
+       "note": "start of combat (position 3): adds Basic - Aemeath 1 ×1, Heavy - Aemeath: Charged II ×1, Swap ×1"
       }
      },
-     "intendedTeams": 8
+     "intendedTeams": 3
     }
    ],
    "sequences": [
@@ -75,11 +75,11 @@
    "appKey": "RoverAeroFemale",
    "loadouts": [
     {
-     "label": "Bloodpact's Pledge R5 / Lumingloss R1 / Feather Edge R1 · Rejuvenating Glow 5pc + Fallacy of No Return",
+     "label": "Bloodpact's Pledge R5 / Feather Edge R1 · Rejuvenating Glow 5pc + Fallacy of No Return",
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 6
+     "intendedTeams": 5
     }
    ],
    "sequences": [
@@ -207,11 +207,11 @@
    "appKey": "Brant",
    "loadouts": [
     {
-     "label": "Unflickering Valor R1 / Emerald of Genesis R1 / Laser Shearer R1 / Bloodpact's Pledge R5 / Lumingloss R1 / Feather Edge R1 · Tidebreaking Courage 5pc",
+     "label": "Unflickering Valor R1 / Emerald of Genesis R1 / Laser Shearer R1 / Bloodpact's Pledge R5 / Lumingloss R1 · Tidebreaking Courage 5pc",
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 12
+     "intendedTeams": 10
     }
    ],
    "sequences": [
@@ -255,7 +255,7 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 7
+     "intendedTeams": 6
     }
    ],
    "sequences": [
@@ -291,11 +291,55 @@
     }
    ]
   },
+  "Calcharo": {
+   "appKey": "Calcharo",
+   "loadouts": [
+    {
+     "label": "Lustrous Razor R1 / Old Fang R5 / Ages of Harvest R1 / Wildfire Mark R1 / Radiance Cleaver R1 / Kumokiri R1 · Void Thunder 5pc",
+     "minSequence": 0,
+     "loopChangesAt": [],
+     "changes": {},
+     "intendedTeams": 3
+    }
+   ],
+   "sequences": [
+    {
+     "level": 1,
+     "name": "Calcharo S1: Covert Negotiation",
+     "note": ""
+    },
+    {
+     "level": 2,
+     "name": "Calcharo S2: Zero-Sum Game",
+     "note": ""
+    },
+    {
+     "level": 3,
+     "name": "Calcharo S3: Iron Fist Diplomacy",
+     "note": "S3 Iron Fist Diplomacy: +25% Electro DMG Bonus in Deathblade Gear."
+    },
+    {
+     "level": 4,
+     "name": "Calcharo S4: Dark Alliance",
+     "note": ""
+    },
+    {
+     "level": 5,
+     "name": "Calcharo S5: Unconventional Compact",
+     "note": "S5 Unconventional Compact: both Intros deal 50% more DMG."
+    },
+    {
+     "level": 6,
+     "name": "Calcharo S6: The Ultimatum",
+     "note": "S6 The Ultimatum: Death Messenger summons two Phantoms (`UltimatumPhantom`)."
+    }
+   ]
+  },
   "Camellya": {
    "appKey": "Camellya",
    "loadouts": [
     {
-     "label": "Red Spring R1 / Emerald of Genesis R1 / Lumingloss R1 / Feather Edge R1 · Havoc Eclipse 5pc",
+     "label": "Red Spring R1 / Emerald of Genesis R1 / Lumingloss R1 · Havoc Eclipse 5pc",
      "minSequence": 0,
      "loopChangesAt": [
       6
@@ -307,11 +351,11 @@
         "Forte Skill - Perennial (S6) ×1"
        ],
        "removed": [
-        "Dodge Placeholder ×1"
+        "Dash Marker ×1"
        ]
       }
      },
-     "intendedTeams": 5
+     "intendedTeams": 3
     }
    ],
    "sequences": [
@@ -356,13 +400,6 @@
      "loopChangesAt": [],
      "changes": {},
      "intendedTeams": 13
-    },
-    {
-     "label": "Whispers of Sirens R1 / Cosmic Ripples R1 / Boson Astrolabe R1 / Stringmaster R1 / Lethean Elegy R1 / Rime-Draped Sprouts R1 / Augment R1 / Radiant Dawn R1 · Havoc Eclipse 5pc",
-     "minSequence": 1,
-     "loopChangesAt": [],
-     "changes": {},
-     "intendedTeams": 6
     }
    ],
    "sequences": [
@@ -402,11 +439,11 @@
    "appKey": "Carlotta",
    "loadouts": [
     {
-     "label": "The Last Dance R1 / Phasic Homogenizer R1 / Static Mist R1 / Thunderbolt R1 / Solar Flame R1 · Frosty Resolve 5pc",
+     "label": "The Last Dance R1 / Phasic Homogenizer R1 / Static Mist R1 / Thunderbolt R1 · Frosty Resolve 5pc",
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 8
+     "intendedTeams": 9
     }
    ],
    "sequences": [
@@ -490,7 +527,7 @@
    "appKey": "Changli",
    "loadouts": [
     {
-     "label": "Blazing Brilliance R1 / Emerald of Genesis R1 / Lumingloss R1 / Feather Edge R1 · Molten Rift 5pc",
+     "label": "Blazing Brilliance R1 / Emerald of Genesis R1 · Molten Rift 5pc",
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
@@ -534,7 +571,7 @@
    "appKey": "Chisa",
    "loadouts": [
     {
-     "label": "Kumokiri R1 / Lustrous Razor R1 / Radiance Cleaver R1 / Discord R1 / Wildfire Mark R1 / Autumntrace R1 / Aureate Zenith R1 · Thread of Severed Fate 3pc + Havoc Eclipse 2pc + Reminiscence: Threnodian - Leviathan",
+     "label": "Kumokiri R1 / Lustrous Razor R1 / Radiance Cleaver R1 / Discord R1 / Wildfire Mark R1 / Autumntrace R1 / Starfield Calibrator R1 · Thread of Severed Fate 3pc + Havoc Eclipse 2pc + Reminiscence: Threnodian - Leviathan",
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
@@ -578,11 +615,11 @@
    "appKey": "Ciaccona",
    "loadouts": [
     {
-     "label": "Woodland Aria R1 / Phasic Homogenizer R1 / Static Mist R1 / Thunderbolt R1 / Solar Flame R1 · Gusts of Welkin 5pc",
+     "label": "Woodland Aria R1 / Phasic Homogenizer R1 / Static Mist R1 / Solar Flame R1 · Gusts of Welkin 5pc",
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 43
+     "intendedTeams": 41
     }
    ],
    "sequences": [
@@ -626,7 +663,7 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 13
+     "intendedTeams": 9
     }
    ],
    "sequences": [
@@ -666,7 +703,7 @@
    "appKey": "Denia",
    "loadouts": [
     {
-     "label": "Forged Dwarf Star R1 / Cosmic Ripples R1 / Boson Astrolabe R1 / Stringmaster R1 / Augment R1 / Radiant Dawn R1 · Chromatic Foam 5pc · Resonance Mode - Fusion Burst",
+     "label": "Forged Dwarf Star R1 / Cosmic Ripples R1 / Boson Astrolabe R1 / Stringmaster R1 / Augment R1 · Chromatic Foam 5pc · Resonance Mode - Fusion Burst",
      "minSequence": 0,
      "loopChangesAt": [
       3
@@ -679,13 +716,13 @@
         "Basic - Stagecraft Form 4 ×1",
         "Skill - Phantom Bubble ×1"
        ],
-       "note": "opener: adds Basic - Breakdown Form 3 ×1, Basic - Breakdown Form 4 ×1, drops Skill - Phantom Bubble ×1, Jump Placeholder ×1, Mid-air - Breakdown Form 1 ×1, Mid-air - Breakdown Form 2 ×1, Mid-air - Breakdown Form 3 ×1, Mid-air - Breakdown Form 4 ×1"
+       "note": "opener: adds Basic - Stagecraft Form 2 ×1, Basic - Breakdown Form 3 ×1, Basic - Breakdown Form 4 ×1, drops Skill - Phantom Bubble ×1, Jump Marker ×1, Mid-air - Breakdown Form 1 ×1, Mid-air - Breakdown Form 2 ×1, Mid-air - Breakdown Form 3 ×1, Mid-air - Breakdown Form 4 ×1"
       }
      },
-     "intendedTeams": 18
+     "intendedTeams": 11
     },
     {
-     "label": "Forged Dwarf Star R1 / Cosmic Ripples R1 / Boson Astrolabe R1 / Stringmaster R1 / Augment R1 / Radiant Dawn R1 · Reel of Spliced Memories 5pc · Resonance Mode - Tune Strain",
+     "label": "Forged Dwarf Star R1 / Cosmic Ripples R1 / Boson Astrolabe R1 / Stringmaster R1 / Augment R1 · Reel of Spliced Memories 5pc · Resonance Mode - Tune Strain",
      "minSequence": 0,
      "loopChangesAt": [
       3
@@ -698,7 +735,7 @@
         "Basic - Stagecraft Form 4 ×1",
         "Skill - Phantom Bubble ×1"
        ],
-       "note": "opener: drops Skill - Phantom Bubble ×1, Basic - Breakdown Form 1 ×1, Basic - Breakdown Form 2 ×1, Dodge Placeholder ×1"
+       "note": "opener: drops Skill - Phantom Bubble ×1, Basic - Breakdown Form 1 ×1, Basic - Breakdown Form 2 ×1, Dash Marker ×1"
       }
      },
      "intendedTeams": 3
@@ -741,18 +778,18 @@
    "appKey": "Roverelectrofemale",
    "loadouts": [
     {
-     "label": "Emerald of Genesis R1 / Blazing Brilliance R1 / Red Spring R1 / Unspoken Rue R1 / Lumingloss R1 / Feather Edge R1 · Moonlit Clouds 5pc",
+     "label": "Emerald of Genesis R1 / Blazing Brilliance R1 / Red Spring R1 / Unspoken Rue R1 / Feather Edge R1 · Moonlit Clouds 5pc",
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
      "intendedTeams": 9
     },
     {
-     "label": "Blazing Brilliance R1 / Emerald of Genesis R1 / Red Spring R1 / Unspoken Rue R1 / Lumingloss R1 / Feather Edge R1 · Heart of Sworn Vigil 5pc",
+     "label": "Blazing Brilliance R1 / Emerald of Genesis R1 / Red Spring R1 / Unspoken Rue R1 / Feather Edge R1 · Heart of Sworn Vigil 5pc",
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 3
+     "intendedTeams": 4
     }
    ],
    "sequences": [
@@ -796,7 +833,7 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 9
+     "intendedTeams": 4
     }
    ],
    "sequences": [
@@ -836,11 +873,11 @@
    "appKey": "Galbrena",
    "loadouts": [
     {
-     "label": "Lux & Umbra R1 / Phasic Homogenizer R1 / Static Mist R1 / Thunderbolt R1 / Solar Flame R1 · Flamewing's Shadow 3pc + Flaming Clawprint 2pc",
+     "label": "Lux & Umbra R1 / Phasic Homogenizer R1 / Static Mist R1 · Flamewing's Shadow 3pc + Flaming Clawprint 2pc",
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 24
+     "intendedTeams": 25
     }
    ],
    "sequences": [
@@ -880,11 +917,18 @@
    "appKey": "RoverHavocFemale",
    "loadouts": [
     {
-     "label": "Red Spring R1 / Emerald of Genesis R1 / Blazing Brilliance R1 / Lumingloss R1 / Feather Edge R1 · Havoc Eclipse 5pc",
+     "label": "Red Spring R1 / Emerald of Genesis R1 / Blazing Brilliance R1 / Lumingloss R1 · Havoc Eclipse 5pc",
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 8
+     "intendedTeams": 6
+    },
+    {
+     "label": "Emerald of Genesis R1 / Red Spring R1 / Blazing Brilliance R1 / Lumingloss R1 · Havoc Eclipse 5pc",
+     "minSequence": 0,
+     "loopChangesAt": [],
+     "changes": {},
+     "intendedTeams": 1
     }
    ],
    "sequences": [
@@ -924,7 +968,7 @@
    "appKey": "Hiyuki",
    "loadouts": [
     {
-     "label": "Frostburn R1 / Emerald of Genesis R1 / Lumingloss R1 / Feather Edge R1 · Wishes of Quiet Snowfall 5pc",
+     "label": "Frostburn R1 / Emerald of Genesis R1 / Feather Edge R1 · Wishes of Quiet Snowfall 5pc",
      "minSequence": 0,
      "loopChangesAt": [
       2
@@ -937,7 +981,7 @@
        "note": "first visit: adds Forte Basic - Iai ×1; first opener: adds Forte Basic - Iai ×1"
       }
      },
-     "intendedTeams": 13
+     "intendedTeams": 14
     }
    ],
    "sequences": [
@@ -977,7 +1021,7 @@
    "appKey": "Hsin",
    "loadouts": [
     {
-     "label": "Blooming Jadehaven R1 / Cosmic Ripples R1 / Stringmaster R1 / Lethean Elegy R1 / Freeze Frame R1 / Augment R1 / Radiant Dawn R1 · Heart of Sworn Vigil 5pc · Resonance Mode - Electro Flare",
+     "label": "Blooming Jadehaven R1 / Cosmic Ripples R1 / Stringmaster R1 / Lethean Elegy R1 / Freeze Frame R1 / Augment R1 · Heart of Sworn Vigil 5pc · Resonance Mode - Electro Flare",
      "minSequence": 0,
      "loopChangesAt": [
       2
@@ -987,13 +1031,13 @@
        "kind": "chain",
        "added": [],
        "removed": [],
-       "note": "first visit: adds Intro ×1, Forte Heavy - Answering Form: Realm Protector ×1, Echo - Reminiscence: Suhsin (Hsin) ×1, Liberation - Formshift ×1, Basic - Illumining Form 1 ×1, Skill - Illumining Form ×1, Forte Skill - Illumining Form: Pillars Aligned ×1, Basic - Illumining Form: Pillars Aligned 1 ×2, Basic - Illumining Form: Pillars Aligned 2 ×2, Dodge Placeholder ×1, Basic - Illumining Form: Pillars Aligned 3 ×1, Forte Heavy - Illumining Form: Stilling All Horizons ×1, Liberation - Pillars Across Heaven ×1, Basic - Answering Form 1 ×1"
+       "note": "first visit: adds Intro ×1, Forte Heavy - Answering Form: Realm Protector ×1, Echo - Reminiscence: Suhsin (Hsin) ×1, Liberation - Formshift ×1, Basic - Illumining Form 1 ×1, Skill - Illumining Form ×1, Forte Skill - Illumining Form: Pillars Aligned ×1, Basic - Illumining Form: Pillars Aligned 1 ×2, Basic - Illumining Form: Pillars Aligned 2 ×2, Dash Marker ×1, Basic - Illumining Form: Pillars Aligned 3 ×1, Forte Heavy - Illumining Form: Stilling All Horizons ×1, Liberation - Pillars Across Heaven ×1, Basic - Answering Form 1 ×1"
       }
      },
      "intendedTeams": 10
     },
     {
-     "label": "Blooming Jadehaven R1 / Cosmic Ripples R1 / Stringmaster R1 / Lethean Elegy R1 / Freeze Frame R1 / Augment R1 / Radiant Dawn R1 · Heart of Sworn Vigil 5pc · Resonance Mode - Unison",
+     "label": "Blooming Jadehaven R1 / Cosmic Ripples R1 / Stringmaster R1 / Lethean Elegy R1 / Freeze Frame R1 / Augment R1 · Heart of Sworn Vigil 5pc · Resonance Mode - Unison",
      "minSequence": 0,
      "loopChangesAt": [
       2
@@ -1013,12 +1057,12 @@
     {
      "level": 1,
      "name": "Hsin S1: A Boat to Cross the Rising Tide",
-     "note": "S1. In Unison mode only: both Manifold Unison Intros hit for +15% DMG Multiplier, and +10% more a Unison Boon stack the team holds, four at most — a fourth only ever exists at S6, which is what raises the Boon's own cap that far. In…"
+     "note": "S1. Unison: both Manifold Unison Intros +15% DMG Multiplier, +10% a Unison Boon stack (four at most). Flare: Heart of Thunder starts at 50 (MODE_FLARE), 42% a stack on the Illumining Skill. Radiance Ward: not modelled."
     },
     {
      "level": 2,
      "name": "Hsin S2: To Wake Is to Wonder What I Am",
-     "note": "S2: +60% DMG Multiplier on both Realm forms and both Horizons forms, and entering combat hands her 100 more Answering Heart. Its other half resets the two once-per-24s upgrades' cooldowns, which changes nothing here: the rotation…"
+     "note": "S2: +60% DMG Multiplier on both Realm and both Horizons forms, and 100 Answering Heart entering combat. Its cooldown resets change nothing: the rotation spends both once-per-24s upgrades every visit anyway."
     },
     {
      "level": 3,
@@ -1038,7 +1082,7 @@
     {
      "level": 6,
      "name": "Hsin S6: The Moon Owes Its Light to the Living",
-     "note": "S6: the target takes 40% more Resonance Skill DMG from her and 20% less of its DEF counts against it; in Unison mode the team's Unison Boon reaches a fourth stack (the cap unison.ts declares) and any member's response hands everyone…"
+     "note": "S6: the target takes 40% more Resonance Skill DMG from her, 20% DEF ignored on it; Unison: any member's response hands everyone a Boon (up to the fourth stack); Flare: every Electro Flare hit crits at a fixed 80% for 230%."
     }
    ]
   },
@@ -1072,7 +1116,7 @@
        ]
       }
      },
-     "intendedTeams": 8
+     "intendedTeams": 5
     }
    ],
    "sequences": [
@@ -1116,7 +1160,7 @@
      "minSequence": 2,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 15
+     "intendedTeams": 7
     }
    ],
    "sequences": [
@@ -1174,7 +1218,7 @@
         "Basic - Drink Soul 3 ×1",
         "Basic - Drink Soul 4 ×1"
        ],
-       "note": "start of combat (position 3): adds Basic - Devil's Bane 1 ×1, Forte Heavy - Stardome Meander ×1"
+       "note": "start of combat (position 3): adds Basic - Devil's Bane 1 ×1, Forte Heavy - Stardome Meander ×1, Swap ×1"
       }
      },
      "intendedTeams": 9
@@ -1217,11 +1261,11 @@
    "appKey": "Jinhsi",
    "loadouts": [
     {
-     "label": "Ages of Harvest R1 / Radiance Cleaver R1 / Lustrous Razor R1 / Autumntrace R1 / Aureate Zenith R1 · Celestial Light 5pc",
+     "label": "Ages of Harvest R1 / Radiance Cleaver R1 / Lustrous Razor R1 · Celestial Light 5pc",
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 19
+     "intendedTeams": 18
     }
    ],
    "sequences": [
@@ -1265,7 +1309,7 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 12
+     "intendedTeams": 10
     }
    ],
    "sequences": [
@@ -1305,11 +1349,11 @@
    "appKey": "Lily",
    "loadouts": [
     {
-     "label": "Lullaby R1 / Cadenza R1 / Static Mist R1 · Rejuvenating Glow 5pc",
+     "label": "Lullaby R1 / Cadenza R1 · Rejuvenating Glow 5pc",
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 50
+     "intendedTeams": 37
     }
    ],
    "sequences": [
@@ -1397,7 +1441,7 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 23
+     "intendedTeams": 20
     },
     {
      "label": "Freeze Frame R1 / Cosmic Ripples R1 / Boson Astrolabe R1 / Stringmaster R1 / Augment R1 / Radiant Dawn R1 · Dream of the Lost 3pc + Wishes of Quiet Snowfall 2pc · Resonance Mode - Glacio Chafe",
@@ -1444,7 +1488,7 @@
    "appKey": "Lucy",
    "loadouts": [
     {
-     "label": "Spectral Trigger R1 / Phasic Homogenizer R1 / Static Mist R1 / Thunderbolt R1 / Solar Flame R1 · Shadow of Shattered Dreams 1pc + Celestial Light 2pc + Pact of Neonlight Leap 2pc",
+     "label": "Spectral Trigger R1 / Phasic Homogenizer R1 / Static Mist R1 / Solar Flame R1 · Shadow of Shattered Dreams 1pc + Celestial Light 2pc + Pact of Neonlight Leap 2pc",
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
@@ -1488,11 +1532,11 @@
    "appKey": "Lupa",
    "loadouts": [
     {
-     "label": "Wildfire Mark R1 / Radiance Cleaver R1 / Lustrous Razor R1 / Autumntrace R1 / Aureate Zenith R1 · Flaming Clawprint 5pc",
+     "label": "Wildfire Mark R1 / Radiance Cleaver R1 / Lustrous Razor R1 / Autumntrace R1 · Flaming Clawprint 5pc",
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 34
+     "intendedTeams": 27
     }
    ],
    "sequences": [
@@ -1532,7 +1576,7 @@
    "appKey": "LuukHerssen",
    "loadouts": [
     {
-     "label": "Daybreaker's Spine R1 / Pulsation Bracer R1 / Abyss Surges R1 / Stonard R1 / Aether Strike R1 · Rite of Gilded Revelation 5pc",
+     "label": "Daybreaker's Spine R1 / Pulsation Bracer R1 / Abyss Surges R1 · Rite of Gilded Revelation 5pc",
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
@@ -1576,17 +1620,51 @@
    "appKey": "Lynae",
    "loadouts": [
     {
-     "label": "Spectrum Blaster R1 / Phasic Homogenizer R1 / Static Mist R1 / Thunderbolt R1 / Solar Flame R1 · Reel of Spliced Memories 5pc · Resonance Mode - Tune Rupture",
+     "label": "Spectrum Blaster R1 / Phasic Homogenizer R1 / Static Mist R1 · Reel of Spliced Memories 5pc · Resonance Mode - Tune Rupture",
      "minSequence": 0,
-     "loopChangesAt": [],
-     "changes": {},
-     "intendedTeams": 46
+     "loopChangesAt": [
+      6
+     ],
+     "changes": {
+      "6": {
+       "kind": "loop",
+       "added": [
+        "Basic - Kaleidoscopic Parade 1 ×1",
+        "Basic - Kaleidoscopic Parade 2 ×1",
+        "Heavy - Kaleidoscopic Parade (Ground) ×1",
+        "Skill - Additive Color ×1"
+       ],
+       "removed": [
+        "Skill - Lynae-Style Palettes ×1",
+        "Basic - Spark Collision Lv. 3 ×1"
+       ],
+       "note": "first visit: adds Intro ×1, Skill - Lynae-Style Palettes ×1, Echo - Voidwing Moth ×1, Dash Marker ×3, Echo - Hyvatia ×1, Echo - Impermanence Heron ×1, Echo - Stonewall Bracer 1 ×1, Liberation - Prismatic Overblast ×1, Basic - Spark Collision Lv. 3 ×1, Forte Basic - Polychrome Leap 1 ×1, Forte Basic - Polychrome Leap 2 ×1, Forte Basic - Polychrome Leap 3 ×1, Forte Basic - Visual Impact ×1"
+      }
+     },
+     "intendedTeams": 42
     },
     {
-     "label": "Spectrum Blaster R1 / Phasic Homogenizer R1 / Static Mist R1 / Thunderbolt R1 / Solar Flame R1 · Reel of Spliced Memories 5pc · Resonance Mode - Tune Strain",
+     "label": "Spectrum Blaster R1 / Phasic Homogenizer R1 / Static Mist R1 · Reel of Spliced Memories 5pc · Resonance Mode - Tune Strain",
      "minSequence": 0,
-     "loopChangesAt": [],
-     "changes": {},
+     "loopChangesAt": [
+      6
+     ],
+     "changes": {
+      "6": {
+       "kind": "loop",
+       "added": [
+        "Basic - Kaleidoscopic Parade 1 ×1",
+        "Basic - Kaleidoscopic Parade 2 ×1",
+        "Heavy - Kaleidoscopic Parade (Ground) ×1",
+        "Skill - Additive Color ×1"
+       ],
+       "removed": [
+        "Skill - Lynae-Style Palettes ×1",
+        "Basic - Spark Collision Lv. 3 ×1"
+       ],
+       "note": "first visit: adds Intro ×1, Skill - Lynae-Style Palettes ×1, Echo - Voidwing Moth ×1, Dash Marker ×3, Echo - Hyvatia ×1, Echo - Impermanence Heron ×1, Echo - Stonewall Bracer 1 ×1, Liberation - Prismatic Overblast ×1, Basic - Spark Collision Lv. 3 ×1, Forte Basic - Polychrome Leap 1 ×1, Forte Basic - Polychrome Leap 2 ×1, Forte Basic - Polychrome Leap 3 ×1, Forte Basic - Visual Impact ×1"
+      }
+     },
      "intendedTeams": 3
     }
    ],
@@ -1619,7 +1697,7 @@
     {
      "level": 6,
      "name": "Lynae S6: Painted in My True Color",
-     "note": "S6: Color of Soul above. Its other lines are shape rather than damage — the mid-air Heavy's charges, her damage reduction, staying in the Parade through her outro, and a Lumiflow ceiling nothing in this line spends."
+     "note": "S6: Color of Soul above. Its other lines are shape rather than damage — the mid-air Heavy's charges, her damage reduction, staying in the Parade through her outro (its Intro refill above), and a Lumiflow ceiling nothing in this line spends."
     }
    ]
   },
@@ -1631,7 +1709,7 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 54
+     "intendedTeams": 49
     }
    ],
    "sequences": [
@@ -1671,7 +1749,7 @@
    "appKey": "Mortefi",
    "loadouts": [
     {
-     "label": "Static Mist R1 / Cadenza R1 / Phasic Homogenizer R1 / The Last Dance R1 / Thunderbolt R1 / Solar Flame R1 · Moonlit Clouds 5pc + Impermanence Heron",
+     "label": "Static Mist R1 / Cadenza R1 / Phasic Homogenizer R1 / The Last Dance R1 / Thunderbolt R1 · Moonlit Clouds 5pc + Impermanence Heron",
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
@@ -1715,14 +1793,14 @@
    "appKey": "Phoebe",
    "loadouts": [
     {
-     "label": "Luminous Hymn R1 / Cosmic Ripples R1 / Boson Astrolabe R1 / Stringmaster R1 / Augment R1 / Radiant Dawn R1 · Eternal Radiance 5pc",
+     "label": "Luminous Hymn R1 / Cosmic Ripples R1 / Boson Astrolabe R1 / Stringmaster R1 / Augment R1 / Radiant Dawn R1 / Ocean's Gift R5 · Eternal Radiance 5pc",
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
      "intendedTeams": 11
     },
     {
-     "label": "Luminous Hymn R1 / Cosmic Ripples R1 / Boson Astrolabe R1 / Stringmaster R1 / Augment R1 / Radiant Dawn R1 · Moonlit Clouds 5pc",
+     "label": "Luminous Hymn R1 / Cosmic Ripples R1 / Boson Astrolabe R1 / Stringmaster R1 / Augment R1 / Radiant Dawn R1 / Ocean's Gift R5 · Moonlit Clouds 5pc",
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
@@ -1766,11 +1844,11 @@
    "appKey": "Phrolova",
    "loadouts": [
     {
-     "label": "Lethean Elegy R1 / Cosmic Ripples R1 / Stringmaster R1 / Augment R1 / Radiant Dawn R1 · Dream of the Lost 3pc + Havoc Eclipse 2pc",
+     "label": "Lethean Elegy R1 / Cosmic Ripples R1 / Stringmaster R1 · Dream of the Lost 3pc + Havoc Eclipse 2pc",
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 54
+     "intendedTeams": 48
     }
    ],
    "sequences": [
@@ -1854,14 +1932,14 @@
    "appKey": "Qiuyuan",
    "loadouts": [
     {
-     "label": "Emerald Sentence R1 / Emerald of Genesis R1 / Lumingloss R1 / Feather Edge R1 · Law of Harmony 3pc + Sierra Gale 2pc + Reminiscence: Fenrico",
+     "label": "Emerald Sentence R1 / Emerald of Genesis R1 / Lumingloss R1 · Law of Harmony 3pc + Sierra Gale 2pc + Reminiscence: Fenrico",
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 22
+     "intendedTeams": 21
     },
     {
-     "label": "Emerald Sentence R1 / Emerald of Genesis R1 / Lumingloss R1 / Feather Edge R1 · Law of Harmony 3pc + Sierra Gale 2pc",
+     "label": "Emerald Sentence R1 / Emerald of Genesis R1 / Lumingloss R1 · Law of Harmony 3pc + Sierra Gale 2pc",
      "minSequence": 3,
      "loopChangesAt": [],
      "changes": {},
@@ -1905,11 +1983,11 @@
    "appKey": "Rebecca",
    "loadouts": [
     {
-     "label": "Skull Thrasher R1 / Phasic Homogenizer R1 / Static Mist R1 / Thunderbolt R1 / Solar Flame R1 · Shadow of Shattered Dreams 1pc + Lingering Tunes 2pc + Void Thunder 2pc",
+     "label": "Skull Thrasher R1 / Phasic Homogenizer R1 / Static Mist R1 · Shadow of Shattered Dreams 1pc + Lingering Tunes 2pc + Void Thunder 2pc",
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 34
+     "intendedTeams": 35
     }
    ],
    "sequences": [
@@ -1949,7 +2027,7 @@
    "appKey": "Roccia",
    "loadouts": [
     {
-     "label": "Tragicomedy R1 / Pulsation Bracer R1 / Abyss Surges R1 / Stonard R1 / Aether Strike R1 · Midnight Veil 5pc",
+     "label": "Tragicomedy R1 / Pulsation Bracer R1 / Abyss Surges R1 · Midnight Veil 5pc",
      "minSequence": 0,
      "loopChangesAt": [
       1
@@ -1964,10 +2042,10 @@
        "note": "opener: drops Basic - Pero, Easy 4 ×1"
       }
      },
-     "intendedTeams": 11
+     "intendedTeams": 8
     },
     {
-     "label": "Tragicomedy R1 / Pulsation Bracer R1 / Abyss Surges R1 / Stonard R1 / Aether Strike R1 · Havoc Eclipse 5pc",
+     "label": "Tragicomedy R1 / Pulsation Bracer R1 / Abyss Surges R1 · Havoc Eclipse 5pc",
      "minSequence": 6,
      "loopChangesAt": [],
      "changes": {},
@@ -2026,7 +2104,7 @@
        "note": "opener: drops Basic - Frigid Light 4 ×1"
       }
      },
-     "intendedTeams": 20
+     "intendedTeams": 14
     }
    ],
    "sequences": [
@@ -2070,7 +2148,7 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 74
+     "intendedTeams": 68
     }
    ],
    "sequences": [
@@ -2110,11 +2188,11 @@
    "appKey": "Sigrika",
    "loadouts": [
     {
-     "label": "Solsworn Ciphers R1 / Pulsation Bracer R1 / Abyss Surges R1 / Stonard R1 / Aether Strike R1 · Sound of True Name 5pc",
+     "label": "Solsworn Ciphers R1 / Pulsation Bracer R1 / Abyss Surges R1 · Sound of True Name 5pc",
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 19
+     "intendedTeams": 18
     }
    ],
    "sequences": [
@@ -2217,7 +2295,7 @@
        "note": "opener: adds Basic - Drizzle Stance 4 ×1, Basic - Drizzle Stance 3 ×1, drops Heavy - Drizzle Stance ×2"
       }
      },
-     "intendedTeams": 25
+     "intendedTeams": 23
     }
    ],
    "sequences": [
@@ -2257,18 +2335,18 @@
    "appKey": "Suoming",
    "loadouts": [
     {
-     "label": "Unspoken Rue R1 / Emerald of Genesis R1 / Red Spring R1 / Lumingloss R1 / Feather Edge R1 · Heart of Sworn Vigil 5pc",
-     "minSequence": 0,
-     "loopChangesAt": [],
-     "changes": {},
-     "intendedTeams": 8
-    },
-    {
-     "label": "Unspoken Rue R1 / Emerald of Genesis R1 / Red Spring R1 / Lumingloss R1 / Feather Edge R1 · Moonlit Clouds 5pc",
+     "label": "Unspoken Rue R1 / Emerald of Genesis R1 / Red Spring R1 / Feather Edge R1 · Moonlit Clouds 5pc",
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
      "intendedTeams": 6
+    },
+    {
+     "label": "Unspoken Rue R1 / Emerald of Genesis R1 / Red Spring R1 / Lumingloss R1 · Heart of Sworn Vigil 5pc",
+     "minSequence": 0,
+     "loopChangesAt": [],
+     "changes": {},
+     "intendedTeams": 4
     }
    ],
    "sequences": [
@@ -2304,6 +2382,50 @@
     }
    ]
   },
+  "Taoqi": {
+   "appKey": "Taoqi",
+   "loadouts": [
+    {
+     "label": "Discord R1 / Lustrous Razor R1 · Moonlit Clouds 5pc",
+     "minSequence": 0,
+     "loopChangesAt": [],
+     "changes": {},
+     "intendedTeams": 1
+    }
+   ],
+   "sequences": [
+    {
+     "level": 1,
+     "name": "Taoqi S1: Essense of Tranquility",
+     "note": "S1 Essense of Tranquility: Power Shift's shields +40% — no damage."
+    },
+    {
+     "level": 2,
+     "name": "Taoqi S2: Silent Strength",
+     "note": "S2 Silent Strength: Unmovable's Crit Rate and Crit DMG +20%."
+    },
+    {
+     "level": 3,
+     "name": "Taoqi S3: Keen-eyed Observer",
+     "note": "S3 Keen-eyed Observer: Rocksteady Shield lasts 30s (`shieldLife`)."
+    },
+    {
+     "level": 4,
+     "name": "Taoqi S4: Heavylifting Duty",
+     "note": "S4 Heavylifting Duty: Strategic Parry — +50% DEF for 5s, once every 15s (`heavylifting`)."
+    },
+    {
+     "level": 5,
+     "name": "Taoqi S5: Benevolent Guardian",
+     "note": "S5 Benevolent Guardian: Power Shift's DMG +50%, and +20 Energy a hit (`counterHit`)."
+    },
+    {
+     "level": 6,
+     "name": "Taoqi S6: Defender of Peace",
+     "note": "S6 Defender of Peace: Basic and Heavy Attack DMG +40% while Rocksteady Shield holds."
+    }
+   ]
+  },
   "Verina": {
    "appKey": "Verina",
    "loadouts": [
@@ -2312,7 +2434,7 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 2
+     "intendedTeams": 0
     }
    ],
    "sequences": [
@@ -2356,7 +2478,7 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 5
+     "intendedTeams": 4
     }
    ],
    "sequences": [
@@ -2396,7 +2518,7 @@
    "appKey": "YangyangXuanling",
    "loadouts": [
     {
-     "label": "Azure Oath R1 / Emerald of Genesis R1 / Emerald Sentence R1 / Lumingloss R1 / Feather Edge R1 · Song of Feathered Trace 5pc",
+     "label": "Azure Oath R1 / Emerald of Genesis R1 / Emerald Sentence R1 / Lumingloss R1 · Song of Feathered Trace 5pc",
      "minSequence": 0,
      "loopChangesAt": [
       2
@@ -2406,7 +2528,7 @@
        "kind": "chain",
        "added": [],
        "removed": [],
-       "note": "start of combat (position 2): adds Basic - Azure Sword Stance 1 ×1, Forte Heavy - Azure Sword Stance ×1"
+       "note": "start of combat (position 3): adds Basic - Azure Sword Stance 1 ×1, Forte Heavy - Azure Sword Stance ×1"
       }
      },
      "intendedTeams": 9
@@ -2453,7 +2575,7 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 7
+     "intendedTeams": 1
     }
    ],
    "sequences": [
@@ -2493,11 +2615,11 @@
    "appKey": "Yinlin",
    "loadouts": [
     {
-     "label": "Stringmaster R1 / Cosmic Ripples R1 / Lethean Elegy R1 / Boson Astrolabe R1 / Augment R1 / Radiant Dawn R1 · Empyrean Anthem 5pc",
+     "label": "Stringmaster R1 / Cosmic Ripples R1 / Lethean Elegy R1 / Boson Astrolabe R1 / Augment R1 · Empyrean Anthem 5pc",
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 4
+     "intendedTeams": 5
     }
    ],
    "sequences": [
@@ -2537,7 +2659,7 @@
    "appKey": "Zani",
    "loadouts": [
     {
-     "label": "Blazing Justice R1 / Pulsation Bracer R1 / Abyss Surges R1 / Tragicomedy R1 / Stonard R1 / Aether Strike R1 · Eternal Radiance 5pc + Capitaneus",
+     "label": "Blazing Justice R1 / Pulsation Bracer R1 / Abyss Surges R1 / Tragicomedy R1 · Eternal Radiance 5pc + Capitaneus",
      "minSequence": 0,
      "loopChangesAt": [
       6
