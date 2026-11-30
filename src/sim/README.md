@@ -6205,3 +6205,19 @@ the sheet, the saved picture). The root carries his new `tierpage` body class. O
 
 The page's address keeps its query when his code rewrites the hash (`syncRouter`): `?view=table#tc=s0r1` came back on
 the board, because his `syncHash` drops his default `tc=s0r1` and the router's copy of a hash-only location has no query.
+
+## Stock data on Riley's c37c7f4: the second check (batch 9, lane `check-data`, 2026-11-30)
+
+- **A cut press is a final-damage factor.** A press Riley's run cuts before all its hits land ("× 0.30 (cut at its cancel
+  frame)") carries an action-level `TotalDamageEndgame` (`castMapper.ts` `CUT_MODIFIER`, `map_rotations.CUT_MODIFIER`),
+  not a `talentModifierMultiply`: the calculator adds the latter to the kit's own multiplier buffs on the row, and
+  Galbrena's Seraphic Execution (Hellfire Absolution + S6, +145 %) cut to 0.40 dealt 0.76 of the whole press. The
+  action's buff editor shows it as "Total DMG (Endgame buff)"; a player's own Endgame Total DMG buff adds to it.
+  `src/sim/presets/cutPress.test.ts` replays every cut press of Galbrena's loops on a synthetic S6 build.
+- **Riley's DPS in a preset's words** is "team DPS over a 2 minute fight (… not this loop alone)": since c37c7f4 his
+  figure counts the opener and the rotation cut at 2:00, 7–11 % below the loop's own pace.
+- **Exact motion values allow rounding**: 0.06 points, or 0.02 % of a large value, in both mappers (Phoebe's Outro,
+  528.48 against the app's 528.41 %, had fallen to a kit-ratio match on her Plunging Attack).
+- **Briefs**: a ladder rung his engine cannot play is named under the ladder and on the Builds card (`ladder.failed`,
+  Taoqi on Lustrous Razor); an Energy Regen need under the base 100 % says no Energy Regen is needed past the base; the
+  On your account card reads the Team Cost nearest to a main DPS's sequence through a team they lead.
