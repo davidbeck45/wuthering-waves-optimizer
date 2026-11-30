@@ -21,7 +21,8 @@
   .wt-riley-host[data-wt-view="1"] > .skittle-root.wt-riley-tierlist .trow > .c:not(:first-child):not(:nth-child(5)),
   .wt-riley-host[data-wt-view="2"] > .skittle-root.wt-riley-tierlist .trow > .c:not(:first-child):not(:nth-child(7)) { display: none; }
   .wt-riley-host > .skittle-root.wt-riley-tierlist .trow .c.tiercards { padding: 8px 6px; }
-  .wt-riley-host > .skittle-root.wt-riley-tierlist .trow .c.tier { padding: 6px 8px; }
+  /* a tier's name at the top of its band: centred, as his sheet sets it, a band of many cards put it a screen down */
+  .wt-riley-host > .skittle-root.wt-riley-tierlist .trow .c.tier { padding: 12px 8px; align-items: flex-start; }
 
   /* Roster value: tick · resonator · figure, one side at a time; a row with nothing on the side shown goes */
   .wt-riley-host > .skittle-root.wt-riley-value .tgrid { grid-template-columns: max-content minmax(0, 1fr) max-content !important; }
