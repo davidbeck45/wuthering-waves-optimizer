@@ -1015,6 +1015,7 @@ async function bootDetail(): Promise<boolean> {
   root?.querySelector<HTMLElement>("#topbar")?.removeAttribute("hidden");
   renderedKey = key;
   mods!.detail.renderDetail(key);
+ 
   mountImportControls(key);
   overlayHide();
   return true;
@@ -1197,17 +1198,19 @@ function showBootError(err: unknown): void {
 /** Mount into `host`. The skittle DOM is created once and re-attached on later visits, because
  *  Riley's page modules cache `#app`/`#topbar` when they are first imported. */
 let fetchPatched = false;
-/** Riley's `loadSolves()` probes `/__livereload` (his dev server's hot-reload stamp) and, on a 200,
- *  skips the shipped solves. Vite dev and Vercel's SPA rewrite both answer every path with
- *  index.html, so the probe must be answered with a 404 here or the page would re-solve all
- *  625 teams in the browser on first load. Scoped to that one URL. */
+const DEV_PROBES = ["/__livereload", "/__solvestamp"];
+/** Riley's `loadSolves()` probes his dev server (`/__livereload` before c37c7f4, `/__solvestamp` since: the build's
+ *  stamp as JSON) and, on a 200, skips the shipped solves. Vite dev and Vercel's SPA rewrite both answer every path
+ *  with index.html, so the probe must be answered with a 404 here: on `/__solvestamp` his `live.json()` threw on the
+ *  HTML, his store never got a build stamp, the shipped index was not read at boot and `saveSolves()` saved nothing
+ *  (a My account solve was solved again on every visit). Scoped to those two URLs. */
 export function patchFetch(): void {
   if (fetchPatched) return;
   fetchPatched = true;
   const real = globalThis.fetch.bind(globalThis);
   globalThis.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
     const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
-    if (url === "/__livereload" || url.endsWith("/__livereload")) return Promise.resolve(new Response(null, { status: 404 }));
+    if (DEV_PROBES.some((probe) => url === probe || url.endsWith(probe))) return Promise.resolve(new Response(null, { status: 404 }));
     return real(input, init);
   }) as typeof fetch;
 }
