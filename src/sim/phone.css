@@ -371,9 +371,11 @@
 /* ---------------------------------------------------------------------------------------------
    6. Modals: DaisyUI's `.modal-box` keeps 5 % side margins and a `max-w`; on a phone let the box
       take the screen and keep its own scroll, so the inventory importer, the echo browser and the
-      character browser read like pages. */
+      character browser read like pages. Not Ryan's AppModal (#648, every dialog of his since 2026-11-30): it lays out
+      its own title bar, body and footer with no padding on the box, and below 640 px its `sheet` is the whole screen;
+      this rule's 1 rem padding, rounded top and 2 rem gap made it a padded card 41 px down (§ 42). */
 @media (max-width: 767px) {
-  .modal .modal-box.modal-box {
+  .modal:not(.app-modal) .modal-box.modal-box {
     width: 100%;
     max-width: 100%;
     max-height: calc(100dvh - 2rem);
@@ -381,7 +383,7 @@
     border-radius: 1rem 1rem 0 0;
     overflow-x: hidden;
   }
-  .modal.modal {
+  .modal.modal:not(.app-modal) {
     align-items: flex-end;
   }
 }

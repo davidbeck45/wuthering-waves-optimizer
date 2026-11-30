@@ -1,0 +1,49 @@
+// Wuthering Tools+: Ryan's dialogs on a phone since his #648 put every one of them on AppModal.vue (phone.css § 6 and
+// § 42). Plus used to style them by their old markup (ids, a `.modal-box` with its own ✕); these check that plus's
+// rules reach the new markup and no longer fight it. 412 and 360 px at 130 % text, as on David's phone.
+const SIZES = [
+  [412, 915],
+  [360, 780],
+] as const;
+
+function phone(fontScale: number, classic: boolean) {
+  return {
+    onBeforeLoad(win: Window) {
+      const settings = JSON.parse(win.localStorage.getItem("settings") ?? "{}");
+      settings.config = { ...settings.config, useClassicUi: classic };
+      win.localStorage.setItem("settings", JSON.stringify(settings));
+    },
+    onLoad(win: Window) {
+      const style = win.document.createElement("style");
+      style.textContent = `html { font-size: ${fontScale * 100}%; }`;
+      win.document.head.appendChild(style);
+    },
+  };
+}
+
+const openImporter = (): void => {
+  cy.visit("/inventory", phone(1.3, false));
+  cy.contains("button", "Import echoes").click({ force: true });
+  cy.get("dialog.app-modal[open] [data-test-phone-echo-batch]", { timeout: 30000 }).should("exist");
+};
+
+describe("Ryan's AppModal dialogs on a phone", () => {
+  // phone.css § 6 made every phone modal a padded bottom sheet 2 rem short of the top; on his sheet it added 1 rem of
+  // padding around his own title bar and body and pushed the ✕ 41 px down
+  it("leaves his full-screen sheet full-screen", () => {
+    for (const [width, height] of SIZES) {
+      cy.viewport(width, height);
+      openImporter();
+      cy.get("dialog.app-modal[open] .app-modal__box").should(($box) => {
+        const box = $box[0]!;
+        const rect = box.getBoundingClientRect();
+        expect(rect.top, `the sheet's top at ${width}`).to.be.closeTo(0, 1);
+        // Cypress's Electron keeps a 15 px scrollbar: the screen is the root's client box
+        const screen = box.ownerDocument.documentElement;
+        expect(rect.height, `the sheet's height at ${width}`).to.be.closeTo(screen.clientHeight, 1);
+        expect(rect.width, `the sheet's width at ${width}`).to.be.closeTo(screen.clientWidth, 1);
+        expect(getComputedStyle(box).paddingTop, `the sheet's padding at ${width}`).to.equal("0px");
+      });
+    }
+  });
+});
