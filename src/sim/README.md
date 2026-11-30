@@ -6161,3 +6161,23 @@ Riley's c37c7f4 rebuilt his engine (`src/engine/{def,hooks,play,score,state}/`),
 - **Counted hits.** His `runTeam` still drops an Outro landing on the fight's last frame and clears `h.res`, so the run cannot say which: `countedHits` stays. Checked against his own `runTeam` on 25 teams at `mine` and at S6R5: 0 mismatches in 48 runs, and no Outro lands on the 2-minute cut, so nothing is dropped today.
 - **Unreleased resonators, by rule.** Every resonator of his list is an app character or blocked (`notInApp` → `blockedKeysOf`): today Anna and Lucielle, 229 of his 1,250 teams, 1,021 left. `engine/unreleased.test.ts` fails the day his list names someone new the app lacks. Their 4.0 sets (Thorns of Ambition, Vow for Tomorrow) never reach Build my team.
 - **The enemy profile** is still a no-op unset: `endgame/profile.test.ts` pins three teams to the cent against the fork's bd1874c (no profile patch) and Riley's own c37c7f4. The seam never solves under a profile (`fightCurve` takes fixed picks; only it runs inside `withFloorProfile`): the solver's caches do not key on the profile. No floor effect gives the team Energy Regen (`BuffStat`), so the fork's 1451031 ER-cache fix moves no figure of ours.
+
+## /rankings on Riley's c37c7f4 page code (batch 9, 2026-11-30)
+
+Riley split his page modules (page/hash.ts holds the address, page/solvestore.ts the solves kept between visits, the
+table is table + tableview + tableactions, popovers left panels). `controller.ts` `loadModules()` reads each set through
+one live view (`joined()`: the first module that exports a name wins, read when asked), so the port's
+`mods.model.hashTeam()` and the like reach the module he moved them to; the header's map of his functions holds as it
+was. His team.html no longer has a topbar: the app keeps `#topbar` (Back, the member strip, Import), framed and hidden
+over the table by `skittle-theme.css`.
+
+**Released content only.** His list fields resonators the game has not released (Anna, Lucielle in c37c7f4).
+`unreleased.ts` makes every team with a member `notInApp()` names non-enumerable in his `TEAMS` right after his modules
+load: every listing of his (rows, search, banners) skips it, a lookup by key (his `fieldablePrimaries`, a team code's
+address) still works, and the controller refuses those keys a team page. Banner tabs whose resonator fields no listed
+team go too. `scripts/skittle-sync.mjs` copies no art named after them (`UNRELEASED`); drop a line there once the app
+has the character. Spec: `cypress/e2e/rankingsUnreleased.cy.ts`.
+
+`skittle-sync.mjs` also copies his pre-shrunk portraits (`images/resonators/80`, `/160`) and his banners
+(`images/banners`, a team page's backdrop art); not his peebs (only his peeb switch shows them, which the app does not
+host). The backdrop itself does not show in the app yet: his code puts it on `body`, outside `.skittle-root`.
