@@ -125,6 +125,9 @@ describe("tools on Riley's engine", () => {
     expect(r.blocks.length).toBeGreaterThan(1);
     for (const b of r.blocks) for (const line of b.swaps) expect(line).toMatch(/^(Aemeath|Mornye|Lynae): .+ · \d+\.\d s/);
     expect(r.fightSeconds).toBeGreaterThan(60);
+    // the members' shares and the Tune Break slot's add up to the team's DPS (98 % without it on this team)
+    const shares = [...r.members, ...(r.notMembers ?? [])].reduce((n: number, m: any) => n + m.dpsSharePct, 0);
+    expect(shares).toBeCloseTo(100, 0);
     expect(r.path).toMatch(/^\/rotation#team=t\d+-/);
     // who the loop starts over with, also where the fight closes on the last Outro (Riley's 211d7d0)
     expect(r.then).toMatch(/^(Aemeath|Mornye|Lynae) again: the loop starts over$/);

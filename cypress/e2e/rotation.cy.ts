@@ -61,6 +61,8 @@ describe("rotation view", () => {
     // the footnote names who the loop starts over with (with the cut-off swap-in's seconds where the fight ends on one)
     cy.get("[data-test-rotation-wrap]").invoke("text").should("match", /again( for the fight's last \d+\.\d s.*)?: the loop starts over/);
     cy.get("[data-test-rotation-member]").should("have.length", 3);
+    // Riley scores the team's Tune Break as a fourth slot: the card names its share, so the shares add up (Lynae's team)
+    cy.get("[data-test-rotation-share-rest]").should("have.length", 1).and("contain.text", "Tune Break").and("contain.text", "% of team DPS");
     // the substat spread switch re-runs the team
     cy.get('[data-test-rotation-subs-option="standard"]').click();
     cy.location("hash").should("contain", "subs=standard");

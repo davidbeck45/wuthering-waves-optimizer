@@ -10,6 +10,7 @@ import { plansForTeam, type RileySource } from "../../buildTeam/plans";
 import { constraintsOf, DEFAULT_OPTIONS, filterPool, shortfallOf } from "../../buildTeam/constraints";
 import { LAYOUT_COSTS, type MemberPlan } from "../../buildTeam/rileyPlan";
 import { showNeed } from "../../energy/energyNeed";
+import { shareRest } from "../../rotation/shares";
 import { characterName, compactJson, defineTool, echoName, int, round, setName, statLabel, type ToolContext } from "./shared";
 import { memberKeysOf, pinnedBuildsOf, rileyForTeam, rileyOf, rileyTeamTarget, type RileyToolEngine, type TeamTarget } from "./riley";
 
@@ -75,6 +76,8 @@ export const teamRotationTool = defineTool<{ team: string }>({
         dpsSharePct: round(m.share * 100, 1),
         ...(m.owned ? {} : { notOnAccount: true }),
       })),
+      // Riley scores a Tune Break slot beside the members: its share, so the members' shares and it add up to 100
+      ...(shareRest(run).length ? { notMembers: shareRest(run).map((r) => ({ source: r.name, dpsSharePct: round(r.share * 100, 1) })) } : {}),
       blocks: plan.blocks.map((b) => ({
         block: b.title,
         ...(b.repeat > 1 ? { repeats: b.repeat } : {}),

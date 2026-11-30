@@ -29,6 +29,10 @@
         </div>
       </div>
     </div>
+    <!-- Riley scores a Tune Break slot beside the members: its part of the DPS, so the shares above add up -->
+    <div v-for="r in rest" :key="r.name" class="-mt-1 text-xs opacity-70" data-test-rotation-share-rest>
+      + {{ r.name }}: {{ Math.round(r.share * 100) }} % of team DPS ({{ int(r.dps) }} DPS, dealt by the team's {{ r.name }}, not by one member)
+    </div>
 
     <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
       <div class="flex flex-col min-w-0 max-sm:basis-full">
@@ -77,6 +81,7 @@ import type { RunLite, RunMember, SubsMode } from "../engine/rileyRun";
 import { runRange } from "../critLuck/runRange";
 import { rangeSentence } from "../critLuck/format";
 import { sonataText } from "../echoPlan/catalog";
+import { shareRest } from "./shares";
 import MemberAvatar from "./MemberAvatar.vue";
 import type { Variant } from "./useRotationRun";
 
@@ -90,6 +95,8 @@ const SPREADS: Array<{ value: SubsMode; label: string; title: string }> = [
 ];
 
 const hueOf = (name: string): string => props.hues.get(name) ?? "";
+/** report slots beyond the members ("Tune Break") and their share of the team DPS */
+const rest = computed(() => shareRest(props.run));
 // a phone's three member cards share one row: a smaller portrait there
 const avatarSize = typeof window !== "undefined" && window.matchMedia?.("(max-width: 639px)").matches ? 26 : 40;
 const int = (n: number): string => Math.round(n).toLocaleString("en-US");
