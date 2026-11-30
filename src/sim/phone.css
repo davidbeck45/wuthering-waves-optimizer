@@ -1336,7 +1336,8 @@ body:has(.nav-phone-header)
        (CalculatorEchoSetBonusPanel.vue) put its title and the "Auto | Manual override" join on one
        row that ran to 450 px at 412 (the join was clipped); the rating guide's worked-example table
        (CalculatorEchoRatingGuide.vue, "Points for this character") was 400 px wide at 360. The
-       header wraps with the join under the title, and the guide's table lays out fixed and wraps. */
+       header wraps with the join under the title, and the guide's table lays out fixed and wraps (that rule keyed on
+       `#modal-echo-rating-guide`, an id the guide lost with Ryan's #648: it is § 42 b now). */
 @media (max-width: 639px) {
   [data-test-echo-set-bonus-panel] > .flex.items-end.justify-between {
     flex-wrap: wrap;
@@ -1344,16 +1345,6 @@ body:has(.nav-phone-header)
   }
   [data-test-echo-set-bonus-panel] [data-test-set-override-toggle] .btn {
     min-height: 2.25rem;
-  }
-  #modal-echo-rating-guide table.table {
-    table-layout: fixed;
-    width: 100%;
-  }
-  #modal-echo-rating-guide table.table th,
-  #modal-echo-rating-guide table.table td {
-    white-space: normal;
-    overflow-wrap: anywhere;
-    padding-inline: 0.4rem;
   }
 }
 
@@ -2163,5 +2154,39 @@ html.wt-ai-docked #wt-app .contain {
     padding: 0 0 1.25rem;
     border-top: 0;
     border-bottom: 1px solid oklch(var(--b3));
+  }
+}
+
+
+/* ---------------------------------------------------------------------------------------------
+   42. Ryan's #648 on a phone (sync of 2026-11-30): every dialog of his is one component now, AppModal.vue (classes
+       `app-modal`, `app-modal__box`, `app-modal__box--sheet`, `app-modal__body`; a title bar with the ✕, a scrolling
+       body, a footer; a full-screen sheet below 640 px). Plus's rules that named his old ids are re-written here.
+       a) § 31 b's Import echoes order: the plus phone-screenshot batch first, a rule under it, then his Discord-bot
+          importer (both sit straight in the body now; the batch is there on Inventory only).
+       b) § 26's rating guide table ("Points for this character", the guide's only `table-sm max-w-lg`): fixed layout
+          and wrapping cells, 400 px wide at 360 otherwise. */
+@media (max-width: 767px) {
+  .app-modal__body:has(> [data-test-phone-echo-batch]) {
+    display: flex;
+    flex-direction: column;
+  }
+  .app-modal__body > [data-test-phone-echo-batch][data-test-phone-echo-batch] {
+    order: -1;
+    margin: 0 0 1.5rem;
+    padding: 0 0 1.25rem;
+    border-top: 0;
+    border-bottom: 1px solid oklch(var(--b3));
+  }
+}
+@media (max-width: 639px) {
+  .app-modal__body > table.table.table-sm.max-w-lg {
+    table-layout: fixed;
+    width: 100%;
+  }
+  .app-modal__body > table.table.table-sm.max-w-lg :is(th, td) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    padding-inline: 0.4rem;
   }
 }

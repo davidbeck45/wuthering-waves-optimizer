@@ -63,4 +63,22 @@ describe("Ryan's AppModal dialogs on a phone", () => {
       });
     }
   });
+
+  // § 42 b (was § 26, keyed on an id the guide lost): the classic rating guide's "Points for this character" table
+  it("fits the rating guide's table on a 360 px screen", () => {
+    // the classic Echoes screen's menu is reached on a computer; the dialog is then looked at on a phone's width
+    cy.viewport(1440, 900);
+    cy.visit("/", phone(1.3, true));
+    cy.get('[data-test-calculator-nav="echoes"]', { timeout: 30000 }).filter(":visible").click();
+    // a real click focuses the trigger and the focus scroll closes the menu (guideDrawer.cy.ts does the same)
+    cy.get('[data-test="calculator-echoes-overflow-menu"]:visible').trigger("click");
+    cy.contains("button", "Rating Guide").then(($button) => $button[0]!.click());
+    cy.get("dialog.app-modal[open] .app-modal__body table.table").should("exist");
+    cy.viewport(360, 780);
+    cy.get("dialog.app-modal[open] .app-modal__body table.table").should(($t) => {
+      const body = $t[0]!.closest(".app-modal__body")!;
+      expect($t[0]!.getBoundingClientRect().right, "the table inside the guide").to.be.at.most(body.getBoundingClientRect().right + 1);
+      expect(body.scrollWidth, "the guide does not scroll sideways").to.be.at.most(body.clientWidth + 1);
+    });
+  });
 });
