@@ -22,6 +22,8 @@ export const SYNC_NOTICE_KEY = "wtplus:syncNotice:handled";
 export const ENGINE_UPDATES: Readonly<Record<string, string>> = {
   // Riley's master 211d7d0 "update precompute" (2026-11-22) plus the fork's five patches
   "821f8db": "2026-11-22",
+  // Riley's master c37c7f4 "fix s6 bug" (2026-11-30: the engine rebuilt, 1,250 teams, Calcharo and Taoqi) plus the five patches
+  "8dab999": "2026-11-30",
 };
 
 /** importFromRankings.ts `isGeneratedTeamName`, which Sync my teams goes by. Its own copy here: that module pulls the
