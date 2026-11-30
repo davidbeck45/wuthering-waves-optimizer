@@ -2220,3 +2220,19 @@ html.wt-ai-docked #wt-app .contain {
     flex-wrap: wrap;
   }
 }
+
+/*     b) Ryan's echo odds dialog (EchoOddsDialog.vue › EchoResourceCostTable.vue): the EXP / Tuners / Shell Credits
+          table is `w-full text-sm` with no scroller; at 360 px and 130 % text its figures ("929.4M  674,828  227.9M")
+          made it 396 px wide in a 339 px body, the Shell Credits column cut at the screen's edge. Below 400 px the
+          table's text is 0.8 rem and its cells' side padding 0.3 rem. */
+@media (max-width: 399px) {
+  .app-modal__body table[data-test-echo-resource-cost] {
+    font-size: 0.8rem;
+  }
+  .app-modal__body table[data-test-echo-resource-cost] :is(th, td).pl-2 {
+    padding-left: 0.3rem;
+  }
+  .app-modal__body table[data-test-echo-resource-cost] td.pr-2 {
+    padding-right: 0.3rem;
+  }
+}

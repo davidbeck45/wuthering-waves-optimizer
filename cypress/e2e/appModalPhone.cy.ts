@@ -140,17 +140,18 @@ describe("Ryan's AppModal dialogs on a phone", () => {
   };
 
   it("fits Forte Details' tabs and panel on a phone", () => {
+    cy.viewport(412, 915);
+    cy.visit("/", {
+      onBeforeLoad(win: Window) {
+        win.localStorage.setItem("character", JSON.stringify({ characters: lab.characters, activeCharacter: "Cartethyia" }));
+        phone(1.3, false).onBeforeLoad(win);
+      },
+      onLoad: phone(1.3, false).onLoad,
+    });
+    cy.get("[data-test-workspace-forte-details]", { timeout: 30000 }).filter(":visible").first().click();
+    cy.get("dialog.app-modal[open] .app-modal__body .tab-content", { timeout: 30000 }).should("have.length.at.least", 2);
     for (const [width, height] of SIZES) {
       cy.viewport(width, height);
-      cy.visit("/", {
-        onBeforeLoad(win: Window) {
-          win.localStorage.setItem("character", JSON.stringify({ characters: lab.characters, activeCharacter: "Cartethyia" }));
-          phone(1.3, false).onBeforeLoad(win);
-        },
-        onLoad: phone(1.3, false).onLoad,
-      });
-      cy.get("[data-test-workspace-forte-details]", { timeout: 30000 }).filter(":visible").first().click();
-      cy.get("dialog.app-modal[open] .app-modal__body .tab-content", { timeout: 30000 }).should("have.length.at.least", 2);
       cy.get("dialog.app-modal[open] .app-modal__body").should(fitsTheBody(`Forte Details at ${width}`));
       cy.get("dialog.app-modal[open] .app-modal__body input.tab").last().should(($tab) => {
         expect($tab[0]!.getBoundingClientRect().right, `the last tab at ${width}`).to.be.at.most(width + 1);
@@ -177,5 +178,33 @@ describe("Ryan's AppModal dialogs on a phone", () => {
       cy.viewport(width, height);
       cy.get("dialog.app-modal[open] .app-modal__body").should(fitsTheBody(`Echo presets at ${width}`));
     }
+  });
+  // § 43 b: the EXP / Tuners / Shell Credits table of the echo odds dialog at 360 px
+  it("fits the echo odds' resource table on a 360 px screen", () => {
+    const echo: Record<string, unknown> = { echo: "BellBorneGeochelone", echoSet: "VoidThunder", type: 4, rank: "5", stat: "CritRate" };
+    ([["CritRate", 8.1], ["CritDMG", 21], ["ATK", 10.1], ["BasicAttack", 10.9], ["ATK_FLAT", 50]] as const).forEach(([type, value], i) => {
+      echo[`echoSubStatsType${i + 1}`] = type;
+      echo[`echoSubStatsValue${i + 1}`] = value;
+    });
+    // the calculator's Echoes screen is reached on a computer; the dialog is then looked at on a phone's width
+    cy.viewport(1440, 900);
+    cy.visit("/", {
+      onBeforeLoad(win: Window) {
+        win.localStorage.setItem("character", JSON.stringify({ activeCharacter: "Brant", favoriteCharacters: [], characters: { Brant: { echoes: { 0: echo } } } }));
+        phone(1.3, false).onBeforeLoad(win);
+      },
+      onLoad: phone(1.3, false).onLoad,
+    });
+    cy.selectWorkspaceCharacter("Brant");
+    cy.get('[data-test-calculator-nav="echoes"]').click();
+    cy.get('[data-test-echo-item-odds="0"]').click();
+    cy.get('[data-test-echo-score-target="higher"]').click();
+    cy.viewport(360, 780);
+    cy.get("dialog.app-modal[open] table[data-test-echo-resource-cost]", { timeout: 30000 }).should(($table) => {
+      const body = $table[0]!.closest(".app-modal__body")!;
+      const inner = body.getBoundingClientRect().right - parseFloat(getComputedStyle(body).paddingRight);
+      expect($table[0]!.getBoundingClientRect().right, "the table's right edge inside the dialog's body").to.be.at.most(inner + 1);
+      expect(body.scrollWidth, "the dialog does not scroll sideways").to.be.at.most(body.clientWidth + 1);
+    });
   });
 });
