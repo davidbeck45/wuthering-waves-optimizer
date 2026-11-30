@@ -27,9 +27,10 @@ function seed(opts: { v3?: boolean; big?: boolean; extra?: (win: Window) => void
 }
 
 const loaded = () => cy.get(".wt-riley-pages #loading", { timeout: 180000 }).should("have.attr", "hidden");
-const tierRows = () => cy.get(".wt-riley-tierlist .trow:not(.thead) .c.name");
+const tierRows = () => cy.get(".wt-riley-tierlist .trow:not(.thead) .tcard");
 const scoreLine = () => cy.get(".wt-riley-value .summary-label .hint");
-const box = (name: string) => cy.get(`.wt-riley-value input[data-name="${name}"]`);
+// his ticks are drawn once the roster is solved; the shared overlay can read hidden for a moment before his boot shows it
+const box = (name: string) => cy.get(`.wt-riley-value input[data-name="${name}"]`, { timeout: 60000 });
 
 function expectNoSidewaysScroll(what: string): void {
   cy.document().then((doc) => {
@@ -57,7 +58,7 @@ describe("Riley's Tier List and Value pages inside the app", () => {
     cy.get("[data-test-riley-about]").should("contain.text", "damage per rotation").and("contain.text", "20 % resistance").and("not.contain.text", "wuwalab");
     // the app is not reloaded by his hash handling: a marker on the window survives
     cy.window().then((win) => { (win as unknown as { wtMarker: number }).wtMarker = 7; });
-    cy.get(".wt-riley-tierlist .trow .c.total a").first().click();
+    cy.get(".wt-riley-tierlist .trow a.tcard").first().click();
     cy.location("pathname").should("eq", "/rankings");
     cy.location("hash").should("match", /(^|[#&])t=/);
     cy.get(".skittle-root.wt-detail", { timeout: 120000 }).should("exist");
@@ -72,11 +73,11 @@ describe("Riley's Tier List and Value pages inside the app", () => {
     cy.viewport(1280, 900);
     cy.visit("/tier-list", seed());
     loaded();
-    cy.get(".wt-riley-tierlist .trow:not(.thead) .c.total").first().invoke("text").then((s0r1) => {
+    cy.get(".wt-riley-tierlist .trow:not(.thead) .tcard-dpr").first().invoke("text").then((s0r1) => {
       cy.get(".wt-riley-tierlist #cost").select("s6r5");
       loaded();
       cy.location("hash").should("include", "tc=s6r5");
-      cy.get(".wt-riley-tierlist .trow:not(.thead) .c.total").first().invoke("text").should("not.eq", s0r1);
+      cy.get(".wt-riley-tierlist .trow:not(.thead) .tcard-dpr").first().invoke("text").should("not.eq", s0r1);
     });
     cy.window().then((win) => { (win as unknown as { wtMarker: number }).wtMarker = 3; });
     // a hash typed over the page (or a link) is read without reloading the app

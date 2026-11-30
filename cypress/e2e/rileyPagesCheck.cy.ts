@@ -116,14 +116,14 @@ describe("Tier list and Roster value on a 360 x 800 phone at 130 % text (second 
       cy.window().should((win) => {
         const bar = parseFloat(win.getComputedStyle(win.document.documentElement).getPropertyValue("--nav-bottom-h")) || 0;
         expect(bar, "bottom bar measured").to.be.greaterThan(0);
-        const first = [...win.document.querySelectorAll(".wt-riley-pages .trow:not(.thead) .c.name")].find((c) => c.getBoundingClientRect().height > 0)!;
+        const first = [...win.document.querySelectorAll(".wt-riley-pages .trow:not(.thead) :is(.c.name, .tcard)")].find((c) => c.getBoundingClientRect().height > 0)!;
         expect(first, "a row shown").to.exist;
         expect(first.getBoundingClientRect().bottom, "first row's bottom edge").to.be.at.most(win.innerHeight - bar);
       });
       // the page ends where his table ends: his own page keeps 420 px of room under the table for his pop-ups, which
       // inside the app was a blank band between the last row and the links under it (batch 6)
       cy.window().should((win) => {
-        const rows = [...win.document.querySelectorAll(".wt-riley-pages .trow:not(.thead) .c.name")].filter((c) => c.getBoundingClientRect().height > 0);
+        const rows = [...win.document.querySelectorAll(".wt-riley-pages .trow:not(.thead) :is(.c.name, .tcard)")].filter((c) => c.getBoundingClientRect().height > 0);
         const last = rows[rows.length - 1]!;
         const links = win.document.querySelector(".wt-riley-credit")!;
         const room = links.getBoundingClientRect().top - last.getBoundingClientRect().bottom;
@@ -136,18 +136,16 @@ describe("Tier list and Roster value on a 360 x 800 phone at 130 % text (second 
 });
 
 describe("His mode headings from the keyboard (second check)", () => {
-  it("Tier list's 'Best Team DPR' and Roster value's 'Neutral Score Gain' switch with Enter or Space and keep the focus", () => {
+  // his tier list has no mode heading since c37c7f4 (one figure, Team Avg DPR); its cards are links, reached by Tab
+  it("Roster value's 'Neutral Score Gain' switches with Enter or Space and keeps the focus; the tier list's cards are links", () => {
     cy.viewport(1280, 900);
     cy.visit("/");
     cy.importCharacterData(configOptimizer);
     cy.visit("/tier-list?view=table");
     rileyLoaded();
-    cy.get(".wt-riley-tierlist .modehead").first().should("have.attr", "tabindex", "0").and("have.attr", "role", "button").and("contain.text", "DPR");
-    cy.get(".wt-riley-tierlist .modehead").first().focus().trigger("keydown", { key: "Enter" });
-    cy.get(".wt-riley-tierlist .modehead").first().should("contain.text", "DPS").and("have.attr", "tabindex", "0");
-    cy.focused().should("have.class", "modehead");
-    cy.focused().trigger("keydown", { key: " " });
-    cy.get(".wt-riley-tierlist .modehead").first().should("contain.text", "DPR");
+    cy.get(".wt-riley-tierlist .modehead").should("not.exist");
+    cy.get(".wt-riley-tierlist a.tcard[href]").first().focus();
+    cy.focused().should("have.class", "tcard").and("have.attr", "href");
     cy.visit("/roster-value");
     rileyLoaded();
     cy.get(".wt-riley-value .modehead").first().should("have.attr", "role", "button").and("contain.text", "Neutral Score");

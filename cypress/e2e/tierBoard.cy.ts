@@ -13,17 +13,19 @@ function seed() {
 
 const loaded = () => cy.get(".wt-riley-pages #loading", { timeout: 180000 }).should("have.attr", "hidden");
 
-/** Where each resonator sits in his table, "Main DPS/T1/Name", read from his drawn rows the way a reader reads them. */
+/** Where each resonator sits in his table, "Main DPS/T1/Name", read from his drawn cards the way a reader reads them
+ *  (his c37c7f4 grid: a row per tier, each block a cell of `.tcard`s whose title is the name and the cost tag). */
 function tablePlacements(doc: Document): string[] {
   const blocks = ["Main DPS", "Sub DPS", "Support"];
   const out: string[] = [];
-  let tier = "";
   for (const row of doc.querySelectorAll(".wt-riley-tierlist .trow:not(.thead)")) {
-    const t = row.querySelector(":scope > .c.tier")?.textContent?.trim();
-    if (t) tier = t;
-    row.querySelectorAll(":scope > .sec").forEach((sec, b) => {
-      const name = sec.querySelector(".res-label")?.textContent?.trim();
-      if (name) out.push(`${blocks[b]}/${tier}/${name}`);
+    const tier = row.querySelector(":scope > .c.tier")?.textContent?.trim() ?? "";
+    row.querySelectorAll(":scope > .c.tiercards").forEach((cell, b) => {
+      for (const card of cell.querySelectorAll(".tcard")) {
+        const cost = card.querySelector(".tcard-cost")?.textContent?.trim() ?? "";
+        const title = card.getAttribute("title") ?? "";
+        out.push(`${blocks[b]}/${tier}/${cost ? title.slice(0, -cost.length - 1) : title}`);
+      }
     });
   }
   return out.sort();
