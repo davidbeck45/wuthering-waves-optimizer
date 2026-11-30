@@ -1019,11 +1019,11 @@ describe("phone layout", () => {
         expect(open(), "the echo browser is open with its list").to.equal(true);
       });
       // nobody has closed the filter panel: it is open, and the list still has room
-      cy.get(".app-chooser-modal[open] [data-test-filter-panel-toggle]").should("have.attr", "aria-expanded", "true");
-      cy.get(".app-chooser-modal[open] .app-chooser-modal__body").should(($body) => {
+      cy.get("dialog.app-modal[open] [data-test-filter-panel-toggle]").should("have.attr", "aria-expanded", "true");
+      cy.get("dialog.app-modal[open] .app-modal__body").should(($body) => {
         expect($body[0]!.clientHeight, `the echo list's height at ${width}`).to.be.greaterThan(200);
       });
-      cy.get(".app-chooser-modal[open] .app-chooser-modal__body").then(($body) => {
+      cy.get("dialog.app-modal[open] .app-modal__body").then(($body) => {
         const body = $body[0]!;
         const edge = body.getBoundingClientRect().right;
         const cards = [...body.querySelectorAll<HTMLElement>("[data-test-workspace-echoes-browser-list] > .echo__item")];
@@ -1039,9 +1039,9 @@ describe("phone layout", () => {
       });
       // the same remount can replace the dialog's Close under a tap: tap it until no chooser is open
       cy.get("body").should(() => {
-        const close = Cypress.$(".app-chooser-modal[open] [data-test-workspace-echoes-browser-close]");
+        const close = Cypress.$("dialog.app-modal[open] [data-test-workspace-echoes-browser-close]");
         if (close.length) close[0]!.click();
-        expect(Cypress.$(".app-chooser-modal[open]").length, "the echo browser is closed").to.equal(0);
+        expect(Cypress.$("dialog.app-modal[open]").length, "the echo browser is closed").to.equal(0);
       });
 
       cy.get('[data-test-calculator-mobile-nav="weapon"]').click({ force: true });
@@ -1052,7 +1052,7 @@ describe("phone layout", () => {
         if (!rows()) button.click();
         expect(rows(), "the weapon browser is open with its rows").to.be.greaterThan(2);
       });
-      cy.get(".app-chooser-modal[open] .app-chooser-modal__box").then(($box) => {
+      cy.get("dialog.app-modal[open] .app-modal__box").then(($box) => {
         const box = $box[0]!;
         const edge = box.getBoundingClientRect().right;
         for (const rarity of box.querySelectorAll("[data-test-workspace-weapon-browser-filter-rarity]")) {

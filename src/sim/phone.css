@@ -1911,13 +1911,13 @@ html.wt-ai-docked #wt-app .contain {
     max-width: 100%;
   }
 }
-/* c) His chooser dialogs (AppChooserModal.vue: the echo, weapon and character browsers, whose filters #709 now remembers
+/* c) His chooser dialogs (AppModal.vue since #648, AppChooserModal.vue before: the echo, weapon and character browsers, whose filters #709 now remembers
       per character). The search, sort and filter panel sit in a toolbar that does not scroll, and the panel is open
       until someone closes it. On a phone at 130 % the echo browser's open panel is 1,400 px tall, the dialog 915: the
       toolbar took all of it and the list under it was a strip 21 px tall, so the browser showed no echo at all. The
       toolbar now takes 45 % of the screen at most and scrolls inside that, and the list keeps the rest. */
 @media (max-width: 767px) {
-  .app-chooser-modal__box > div:has(.app-filter-panel__collapse--open) {
+  .app-modal__box > div:has(.app-filter-panel__collapse--open) {
     max-height: 45vh;
     max-height: 45dvh;
     overflow-y: auto;
@@ -1950,7 +1950,7 @@ html.wt-ai-docked #wt-app .contain {
     min-width: 0;
     margin-left: auto;
   }
-  .app-chooser-modal__box [data-test-workspace-echoes-browser-impact] {
+  .app-modal__box [data-test-workspace-echoes-browser-impact] {
     height: auto;
     padding-block: 0.1rem;
     text-align: center;
@@ -2026,14 +2026,14 @@ html.wt-ai-docked #wt-app .contain {
           the card 39 px wider than the dialog, and "Resonance Liberation DMG Bonus" did the same from a substat row.
           Both wrap, as in § 37 a, and the card is held to the list's width. */
 @media (max-width: 1023px) {
-  .app-chooser-modal__box .echo__item .card-body .echo__content.echo__content.flex-col.gap-2:not(.echo__content--compact) {
+  .app-modal__box .echo__item .card-body .echo__content.echo__content.flex-col.gap-2:not(.echo__content--compact) {
     display: flex;
     align-items: stretch;
   }
-  .app-chooser-modal__body .grid > .echo__item {
+  .app-modal__body .grid > .echo__item {
     min-width: 0;
   }
-  .app-chooser-modal__box .echo__item .echo__content.flex-col.gap-2:not(.echo__content--compact) .truncate {
+  .app-modal__box .echo__item .echo__content.flex-col.gap-2:not(.echo__content--compact) .truncate {
     min-width: 0;
     white-space: normal;
     overflow-wrap: anywhere;
