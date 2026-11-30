@@ -116,8 +116,10 @@ export const OVERRIDES: Record<string, Overrides> = {
   Jingran: { "Skill - Afterlife's Guide": "AfterlifeSGuideDMG", "Skill - Netherworld Traverse": "NetherworldTraverseDMG" },
   // 64.42 % × 2 in wuwa_calc vs 64.12 % × 2 in the app: a typo on one side, the same-named row rather than Sanguine Pulse 2
   Danjin: { "Skill - Crimson Erosion 1": "CrimsonErosion1" },
-  // a fixed 666-point hit, flat in the app's table (no MV to match on)
-  Galbrena: { "Dodge - Hellstride": "HellstrideDMG" },
+  // a fixed 666-point hit, flat in the app's table (no MV to match on); Riley's c37c7f4 names the dodge a Dash
+  Galbrena: { "Dodge - Hellstride": "HellstrideDMG", "Dash - Hellstride": "HellstrideDMG" },
+  // S6 The Ultimatum: two Phantoms off each Death Messenger, 100 % each, which the app holds as one row (100 % × 2)
+  Calcharo: { "Forte Heavy - Death Messenger (S6 Phantom)": "SequenceNode6TheUltimatum" },
   // × 3.49: her S3 Confession Starflash, which the app applies through the chain (+249%); the Ring's extra Starflash
   // is too far from the row's name for the ratio rule
   Phoebe: { "Forte Heavy - Starflash (Ring of Mirrors, S3 Confession)": "HeavyAttackStarflashDMG" },
@@ -333,6 +335,9 @@ export function matchCast(cast: Cast, rows: AppRow[], overrides: Overrides): [Ma
     const key = overrides[name];
     if (key === null) return [null, "override-drop", 0];
     const hit = rows.find((r) => r.key === key) ?? null;
+    // the row already holds every hit the cast's count makes (Calcharo's two S6 Phantoms, 100 % each, are the app's
+    // one "S6 The Ultimatum" row, 100 % × 2): pressed once
+    if (hit && count > 1 && hit.mv && want && Math.abs(hit.mv - want * count) < 0.06 * count) return [hit, "override-aggregate", 1];
     return hit ? [hit, "override", count] : [null, `override key ${key} missing`, 0];
   }
   if (!want) return [null, "no-mv", 0];
