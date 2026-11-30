@@ -41,6 +41,7 @@ import * as pool from "./rileyPool";
 import { appKeyOf } from "./rileyNames";
 import { soFarScheduler, type SoFarScheduler } from "./soFar";
 import { tabRingStep } from "./tabEscape";
+import { dropUnreleasedTeams } from "./unreleased";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Member = { name: string; mainDps: boolean };
@@ -140,17 +141,45 @@ function buildDom(): HTMLElement {
   return el;
 }
 
+/** Riley split his page modules (c37c7f4): what the port reads as `model` lives in model.ts, hash.ts (the address) and
+ *  solvestore.ts (solves kept between visits); `table` in table.ts, tableview.ts and tableactions.ts; `detail` in
+ *  detail.ts and its four parts; `panels` in panels.ts and popovers.ts. One live view over each set (first module that
+ *  exports a name wins, read at the moment it is asked, so his `let`s such as `filters` or `teamMode` stay current), so
+ *  the port keeps calling `mods.model.hashTeam()` and the like where he moved them. Note: model.ts has a `costTag` of
+ *  its own (a member's build tag); the solver's (a Team Cost's tag) is `mods.solver.costTag`. */
+function joined(...parts: any[]): any {
+  return new Proxy({}, {
+    get: (_t, name) => parts.find((p) => name in p)?.[name as any],
+    has: (_t, name) => parts.some((p) => name in p),
+  });
+}
+
 async function loadModules(): Promise<Mods> {
-  // Riley moved the solver and team run into solve/, display.ts into page/, teams.ts into resonators/ (Oct 2026)
-  const [display, solver, teamrun, model, panels, table, detail, pickmenu, stats, substats, filterbar, loading] = await Promise.all([
+  // Riley moved the solver and team run into solve/, display.ts into page/, teams.ts into resonators/ (Oct 2026), and
+  // split the page modules and the engine (c37c7f4, Nov 2026: engine/stats → engine/def/stats)
+  const [display, solver, teamrun, model, hash, solvestore, panels, popovers, table, tableview, tableactions, detail,
+    pickmenu, stats, substats, filterbar, loading, banners] = await Promise.all([
     import("@skittle/page/display"), import("@skittle/solve/solver"), import("@skittle/solve/teamrun"),
-    import("@skittle/page/model"), import("@skittle/page/panels"), import("@skittle/page/table"), import("@skittle/page/detail"),
-    import("@skittle/page/pickmenu"), import("@skittle/engine/stats"), import("@skittle/echoes/substats"),
+    import("@skittle/page/model"), import("@skittle/page/hash"), import("@skittle/page/solvestore"),
+    import("@skittle/page/panels"), import("@skittle/page/popovers"),
+    import("@skittle/page/table"), import("@skittle/page/tableview"), import("@skittle/page/tableactions"),
+    import("@skittle/page/detail"),
+    import("@skittle/page/pickmenu"), import("@skittle/engine/def/stats"), import("@skittle/echoes/substats"),
     import("@skittle/page/filterbar"), // table.ts imports it already; read here for searchHits() (onTabEscape)
     import("@skittle/page/loading"), // his overlay, ensureBestPicks and solveQuiet, on rileyPool.ts (vitePlugin.ts)
+    import("@skittle/page/banners"), // his banner tabs over the table (c37c7f4)
   ]);
-  pool.bindEngine({ ...solver, picksCache: model.picksCache, storeSolved: model.storeSolved, solveFits: model.solveFits });
-  return { display, solver, teamrun, model, panels, table, detail, pickmenu, stats, substats, filterbar, loading };
+  // released content only (unreleased.ts): before any of his code reads the team list
+  dropUnreleasedTeams(model.TEAMS as any, (names) => notInApp(names.map(appKeyOf)));
+  // ...and his banner tabs (filterbar.ts), each a resonator's "Calcs": one for a resonator no team fields any more goes
+  // too (both of c37c7f4's are Anna's and Lucielle's)
+  for (let i = banners.BANNERS.length - 1; i >= 0; i--) if (!banners.memberOfId(banners.BANNERS[i]!.id)) banners.BANNERS.splice(i, 1);
+  const pageModel = joined(model, hash, solvestore);
+  pool.bindEngine({ ...solver, picksCache: model.picksCache, storeSolved: solvestore.storeSolved, solveFits: solvestore.solveFits });
+  return {
+    display, solver, teamrun, model: pageModel, panels: joined(panels, popovers),
+    table: joined(table, tableview, tableactions), detail, pickmenu, stats, substats, filterbar, loading,
+  };
 }
 
 /* ---------------------------------------------------------------------------------- overlay */
@@ -767,6 +796,8 @@ function route(): void {
   const { routeTeam } = mods!.model;
   const key = routeTeam();
   root?.classList.toggle("wt-detail", !!key);
+  // his topbar (Back) is team.html's alone since c37c7f4: shown on the team page, hidden over the table
+  root?.querySelector<HTMLElement>("#topbar")?.toggleAttribute("hidden", !key);
   renderedKey = key;
   if (key) { openSide(false); mods!.detail.renderDetail(key); mountImportControls(key); return; }
   rankingsDetail.value = null;
@@ -973,9 +1004,11 @@ async function bootDetail(): Promise<boolean> {
   if (!row) return false;
   overlayPhase("Running Rotation…", true);
   await paint();
-  results.set(key, mods!.teamrun.runTeam(row.teamKey, row.members, row.combo, true));
+  // his team.ts since c37c7f4: a fight that throws still opens, on its log as far as it got
+  results.set(key, mods!.teamrun.runTeamTraced(row.teamKey, row.members, row.combo));
   // a detail page opened straight from a link is a detail page too (no phone toolbar, no cards)
   root?.classList.add("wt-detail");
+  root?.querySelector<HTMLElement>("#topbar")?.removeAttribute("hidden");
   renderedKey = key;
   mods!.detail.renderDetail(key);
   mountImportControls(key);
@@ -1098,7 +1131,8 @@ export function onLocationChange(): void {
 
 async function boot(): Promise<void> {
   const M = mods!.model;
-  mods!.table.onRefresh(refresh);
+  // his tableactions.ts takes a redraw beside the refresh since c37c7f4 (a menu that changes no solve redraws only)
+  mods!.table.onRefresh(refresh, () => route());
   mods!.pickmenu.onSwitch(switchTo);
   mods!.pickmenu.onSolve(solveQuiet);
   applyHashSettled();
