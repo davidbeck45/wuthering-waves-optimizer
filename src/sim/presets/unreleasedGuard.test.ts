@@ -53,7 +53,13 @@ describe("generated wuwa_calc data names only resonators the app has", () => {
   it("no generated file names a resonator the app has no character for", () => {
     const hits: string[] = [];
     for (const file of GENERATED) {
-      const text = readFileSync(file, "utf8");
+      let text = readFileSync(file, "utf8");
+      // the one place the names stand on purpose: the manifest's release tripwire (`notInApp`, wuwaCalcPresets.test.ts),
+      // which no page reads and which fails once the app registers one of them, saying "regenerate the presets"
+      if (file.endsWith("presets/data/manifest.json")) {
+        const { notInApp: _tripwire, ...rest } = JSON.parse(text) as Record<string, unknown>;
+        text = JSON.stringify(rest);
+      }
       for (const name of missing) {
         if (new RegExp(`\\b${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(text)) hits.push(`${file.slice(ROOT.length)}: ${name}`);
       }

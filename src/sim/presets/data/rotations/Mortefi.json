@@ -1,11 +1,11 @@
 [
  {
-  "name": "Mortefi S6 Static Mist R5 · Shorekeeper + Jiyan · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Static Mist R5, Empyrean Anthem 5pc, main stats 43311 CD Fusion Fusion atk atk. Team: Shorekeeper + Jiyan: 13,372 DPS for Mortefi of 113,503 team DPS. Sequence procs in the loop: 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet). Rotation time 25.00 s (the team's loop).",
+  "name": "Mortefi S6 Static Mist R5 · Shorekeeper + Lucy · S6R5 (wuwa_calc)",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Static Mist R5, Empyrean Anthem 5pc, main stats 43311 CD Fusion Fusion atk atk. Team: Shorekeeper + Lucy: 14,870 DPS for Mortefi of 189,277 team DPS. Sequence procs in the loop: 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet). Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
-   "name": "Mortefi S6 Static Mist R5 · Shorekeeper + Jiyan · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Static Mist R5, Empyrean Anthem 5pc, main stats 43311 CD Fusion Fusion atk atk. Team: Shorekeeper + Jiyan: 13,372 DPS for Mortefi of 113,503 team DPS. Sequence procs in the loop: 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet). Rotation time 25.00 s (the team's loop).",
+   "name": "Mortefi S6 Static Mist R5 · Shorekeeper + Lucy · S6R5 (wuwa_calc)",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Static Mist R5, Empyrean Anthem 5pc, main stats 43311 CD Fusion Fusion atk atk. Team: Shorekeeper + Lucy: 14,870 DPS for Mortefi of 189,277 team DPS. Sequence procs in the loop: 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet). Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {
@@ -116,7 +116,149 @@
      "order": 14,
      "key": "MarcatoDamage",
      "type": "liberation",
-     "count": 46,
+     "count": 54,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 15,
+     "key": "CrescentServantsDMG",
+     "type": "echoAttacks",
+     "count": 9,
+     "buffs": [],
+     "isDisabled": false,
+     "mainEcho": "Hecate",
+     "mainEchoRank": 5
+    },
+    {
+     "order": 16,
+     "key": "MarcatoDamage",
+     "type": "liberation",
+     "count": 48,
+     "buffs": [],
+     "isDisabled": false
+    }
+   ]
+  }
+ },
+ {
+  "name": "Mortefi S6 Static Mist R5 · Mornye + Jiyan · S6R5 (wuwa_calc)",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Static Mist R5, Empyrean Anthem 5pc, main stats 43311 CR ATK Fusion atk atk. Team: Mornye + Jiyan: 13,932 DPS for Mortefi of 124,646 team DPS. Sequence procs in the loop: 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet). Rotation time 25.00 s (the team's loop).",
+  "author": "Riley31415 (wuwa_calc)",
+  "data": {
+   "name": "Mortefi S6 Static Mist R5 · Mornye + Jiyan · S6R5 (wuwa_calc)",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Static Mist R5, Empyrean Anthem 5pc, main stats 43311 CR ATK Fusion atk atk. Team: Mornye + Jiyan: 13,932 DPS for Mortefi of 124,646 team DPS. Sequence procs in the loop: 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet). Rotation time 25.00 s (the team's loop).",
+   "duration": 25,
+   "actions": [
+    {
+     "order": 1,
+     "key": "MarcatoDamage",
+     "type": "liberation",
+     "count": 9,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 2,
+     "key": "DissonanceSkillDMG",
+     "type": "intro",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 3,
+     "key": "PassionateVariation",
+     "type": "skill",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 4,
+     "key": "MarcatoDamage",
+     "type": "liberation",
+     "count": 4,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 5,
+     "key": "FuryFugueDamage",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 6,
+     "key": "MarcatoDamage",
+     "type": "liberation",
+     "count": 4,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 7,
+     "key": "ImpromptuShowStage1DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 8,
+     "key": "ImpromptuShowStage2DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 9,
+     "key": "ImpromptuShowStage3DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 10,
+     "key": "ImpromptuShowStage4DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 11,
+     "key": "FuryFugueDamage",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 12,
+     "key": "MarcatoDamage",
+     "type": "liberation",
+     "count": 4,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 13,
+     "key": "ViolentFinaleDamage",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 14,
+     "key": "MarcatoDamage",
+     "type": "liberation",
+     "count": 57,
      "buffs": [],
      "isDisabled": false
     },
@@ -142,13 +284,155 @@
   }
  },
  {
-  "name": "Mortefi S6 Static Mist R5 · Mornye + Roccia · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Static Mist R5, Empyrean Anthem 5pc, main stats 43311 CR Fusion Fusion atk atk. Team: Mornye + Roccia: 13,299 DPS for Mortefi of 108,234 team DPS. Sequence procs in the loop: 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet). Rotation time 25.57 s (the team's loop).",
+  "name": "Mortefi S6 Static Mist R5 · Lupa + Galbrena · S6R5 (wuwa_calc)",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Static Mist R5, Moonlit Clouds 5pc + Impermanence Heron, main stats 43311 CR ATK ATK atk atk. Team: Lupa + Galbrena: 13,428 DPS for Mortefi of 180,287 team DPS. Sequence procs in the loop: 17x Liberation - Marcato, 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet). Rotation time 25.77 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
-   "name": "Mortefi S6 Static Mist R5 · Mornye + Roccia · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Static Mist R5, Empyrean Anthem 5pc, main stats 43311 CR Fusion Fusion atk atk. Team: Mornye + Roccia: 13,299 DPS for Mortefi of 108,234 team DPS. Sequence procs in the loop: 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet). Rotation time 25.57 s (the team's loop).",
-   "duration": 25.57,
+   "name": "Mortefi S6 Static Mist R5 · Lupa + Galbrena · S6R5 (wuwa_calc)",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Static Mist R5, Moonlit Clouds 5pc + Impermanence Heron, main stats 43311 CR ATK ATK atk atk. Team: Lupa + Galbrena: 13,428 DPS for Mortefi of 180,287 team DPS. Sequence procs in the loop: 17x Liberation - Marcato, 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet). Rotation time 25.77 s (the team's loop).",
+   "duration": 25.77,
+   "actions": [
+    {
+     "order": 1,
+     "key": "MarcatoDamage",
+     "type": "liberation",
+     "count": 17,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 2,
+     "key": "DissonanceSkillDMG",
+     "type": "intro",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 3,
+     "key": "PassionateVariation",
+     "type": "skill",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 4,
+     "key": "MarcatoDamage",
+     "type": "liberation",
+     "count": 4,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 5,
+     "key": "FuryFugueDamage",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 6,
+     "key": "MarcatoDamage",
+     "type": "liberation",
+     "count": 4,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 7,
+     "key": "ImpromptuShowStage1DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 8,
+     "key": "ImpromptuShowStage2DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 9,
+     "key": "ImpromptuShowStage3DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 10,
+     "key": "ImpromptuShowStage4DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 11,
+     "key": "FuryFugueDamage",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 12,
+     "key": "MarcatoDamage",
+     "type": "liberation",
+     "count": 4,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 13,
+     "key": "ViolentFinaleDamage",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 14,
+     "key": "MarcatoDamage",
+     "type": "liberation",
+     "count": 63,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 15,
+     "key": "ImpermanenceHeronFlySmack",
+     "type": "echoAttacks",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "mainEcho": "ImpermanenceHeron",
+     "mainEchoRank": 5
+    },
+    {
+     "order": 16,
+     "key": "MarcatoDamage",
+     "type": "liberation",
+     "count": 46,
+     "buffs": [],
+     "isDisabled": false
+    }
+   ]
+  }
+ },
+ {
+  "name": "Mortefi S6 Static Mist R1 · Suisui + Xuanling · S6R5 DPS · S0R1 team (wuwa_calc)",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Static Mist R1, Empyrean Anthem 5pc, main stats 43311 CR Fusion Fusion atk atk. Team: Suisui + Xuanling: 11,744 DPS for Mortefi of 227,151 team DPS. Sequence procs in the loop: 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet). Rotation time 25.00 s (the team's loop).",
+  "author": "Riley31415 (wuwa_calc)",
+  "data": {
+   "name": "Mortefi S6 Static Mist R1 · Suisui + Xuanling · S6R5 DPS · S0R1 team (wuwa_calc)",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Static Mist R1, Empyrean Anthem 5pc, main stats 43311 CR Fusion Fusion atk atk. Team: Suisui + Xuanling: 11,744 DPS for Mortefi of 227,151 team DPS. Sequence procs in the loop: 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet). Rotation time 25.00 s (the team's loop).",
+   "duration": 25,
    "actions": [
     {
      "order": 1,
@@ -258,7 +542,7 @@
      "order": 14,
      "key": "MarcatoDamage",
      "type": "liberation",
-     "count": 35,
+     "count": 51,
      "buffs": [],
      "isDisabled": false
     },
@@ -276,7 +560,7 @@
      "order": 16,
      "key": "MarcatoDamage",
      "type": "liberation",
-     "count": 35,
+     "count": 40,
      "buffs": [],
      "isDisabled": false
     }
@@ -284,19 +568,19 @@
   }
  },
  {
-  "name": "Mortefi S6 Static Mist R5 · Shorekeeper + Roccia · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Static Mist R5, Empyrean Anthem 5pc, main stats 43311 CD Fusion Fusion atk atk. Team: Shorekeeper + Roccia: 12,323 DPS for Mortefi of 89,991 team DPS. Sequence procs in the loop: 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet). Rotation time 25.00 s (the team's loop).",
+  "name": "Mortefi S6 Static Mist R1 · Buling + Qiuyuan · S6R5 DPS · S0R1 team (wuwa_calc)",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Static Mist R1, Empyrean Anthem 5pc, main stats 43311 CR ATK Fusion atk atk. Team: Buling + Qiuyuan: 11,685 DPS for Mortefi of 86,247 team DPS. Sequence procs in the loop: 20x Liberation - Marcato, 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet). Rotation time 24.57 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
-   "name": "Mortefi S6 Static Mist R5 · Shorekeeper + Roccia · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Static Mist R5, Empyrean Anthem 5pc, main stats 43311 CD Fusion Fusion atk atk. Team: Shorekeeper + Roccia: 12,323 DPS for Mortefi of 89,991 team DPS. Sequence procs in the loop: 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet). Rotation time 25.00 s (the team's loop).",
-   "duration": 25,
+   "name": "Mortefi S6 Static Mist R1 · Buling + Qiuyuan · S6R5 DPS · S0R1 team (wuwa_calc)",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Static Mist R1, Empyrean Anthem 5pc, main stats 43311 CR ATK Fusion atk atk. Team: Buling + Qiuyuan: 11,685 DPS for Mortefi of 86,247 team DPS. Sequence procs in the loop: 20x Liberation - Marcato, 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet). Rotation time 24.57 s (the team's loop).",
+   "duration": 24.57,
    "actions": [
     {
      "order": 1,
      "key": "MarcatoDamage",
      "type": "liberation",
-     "count": 6,
+     "count": 20,
      "buffs": [],
      "isDisabled": false
     },
@@ -400,7 +684,7 @@
      "order": 14,
      "key": "MarcatoDamage",
      "type": "liberation",
-     "count": 35,
+     "count": 72,
      "buffs": [],
      "isDisabled": false
     },
@@ -418,7 +702,7 @@
      "order": 16,
      "key": "MarcatoDamage",
      "type": "liberation",
-     "count": 35,
+     "count": 52,
      "buffs": [],
      "isDisabled": false
     }
@@ -426,19 +710,19 @@
   }
  },
  {
-  "name": "Mortefi S6 Static Mist R1 · Suisui + Jiyan · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Static Mist R1, Empyrean Anthem 5pc, main stats 43311 CR Fusion Fusion atk atk. Team: Suisui + Jiyan: 11,017 DPS for Mortefi of 92,629 team DPS. Sequence procs in the loop: 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet). Rotation time 25.00 s (the team's loop).",
+  "name": "Mortefi S6 Static Mist R1 · Shorekeeper + Jiyan · S6R5 DPS · S0R1 team (wuwa_calc)",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Static Mist R1, Empyrean Anthem 5pc, main stats 43311 CD Fusion Fusion atk atk. Team: Shorekeeper + Jiyan: 11,192 DPS for Mortefi of 93,512 team DPS. Sequence procs in the loop: 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet). Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
-   "name": "Mortefi S6 Static Mist R1 · Suisui + Jiyan · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Static Mist R1, Empyrean Anthem 5pc, main stats 43311 CR Fusion Fusion atk atk. Team: Suisui + Jiyan: 11,017 DPS for Mortefi of 92,629 team DPS. Sequence procs in the loop: 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet). Rotation time 25.00 s (the team's loop).",
+   "name": "Mortefi S6 Static Mist R1 · Shorekeeper + Jiyan · S6R5 DPS · S0R1 team (wuwa_calc)",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Static Mist R1, Empyrean Anthem 5pc, main stats 43311 CD Fusion Fusion atk atk. Team: Shorekeeper + Jiyan: 11,192 DPS for Mortefi of 93,512 team DPS. Sequence procs in the loop: 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet). Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {
      "order": 1,
      "key": "MarcatoDamage",
      "type": "liberation",
-     "count": 14,
+     "count": 8,
      "buffs": [],
      "isDisabled": false
     },
@@ -542,7 +826,7 @@
      "order": 14,
      "key": "MarcatoDamage",
      "type": "liberation",
-     "count": 46,
+     "count": 54,
      "buffs": [],
      "isDisabled": false
     },
@@ -569,18 +853,18 @@
  },
  {
   "name": "Mortefi S6 Static Mist R1 · Shorekeeper + Qiuyuan · S6R1 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Static Mist R1, Empyrean Anthem 5pc, main stats 43311 CR Fusion Fusion atk atk. Team: Shorekeeper + Qiuyuan: 12,707 DPS for Mortefi of 86,236 team DPS. Sequence procs in the loop: 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet). Rotation time 25.00 s (the team's loop).",
+  "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Static Mist R1, Empyrean Anthem 5pc, main stats 43311 CR Fusion Fusion atk atk. Team: Shorekeeper + Qiuyuan: 12,945 DPS for Mortefi of 83,761 team DPS. Sequence procs in the loop: 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet). Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Mortefi S6 Static Mist R1 · Shorekeeper + Qiuyuan · S6R1 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Static Mist R1, Empyrean Anthem 5pc, main stats 43311 CR Fusion Fusion atk atk. Team: Shorekeeper + Qiuyuan: 12,707 DPS for Mortefi of 86,236 team DPS. Sequence procs in the loop: 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet). Rotation time 25.00 s (the team's loop).",
+   "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Static Mist R1, Empyrean Anthem 5pc, main stats 43311 CR Fusion Fusion atk atk. Team: Shorekeeper + Qiuyuan: 12,945 DPS for Mortefi of 83,761 team DPS. Sequence procs in the loop: 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet). Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {
      "order": 1,
      "key": "MarcatoDamage",
      "type": "liberation",
-     "count": 6,
+     "count": 8,
      "buffs": [],
      "isDisabled": false
     },
@@ -684,7 +968,7 @@
      "order": 14,
      "key": "MarcatoDamage",
      "type": "liberation",
-     "count": 49,
+     "count": 60,
      "buffs": [],
      "isDisabled": false
     },
@@ -702,7 +986,7 @@
      "order": 16,
      "key": "MarcatoDamage",
      "type": "liberation",
-     "count": 49,
+     "count": 52,
      "buffs": [],
      "isDisabled": false
     }
@@ -711,18 +995,18 @@
  },
  {
   "name": "Mortefi S6 Static Mist R1 · Suisui + Qiuyuan · S6R1 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Static Mist R1, Empyrean Anthem 5pc, main stats 43311 CR Fusion Fusion atk atk. Team: Suisui + Qiuyuan: 12,362 DPS for Mortefi of 87,333 team DPS. Sequence procs in the loop: 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet). Rotation time 25.00 s (the team's loop).",
+  "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Static Mist R1, Empyrean Anthem 5pc, main stats 43311 CR Fusion Fusion atk atk. Team: Suisui + Qiuyuan: 12,809 DPS for Mortefi of 86,019 team DPS. Sequence procs in the loop: 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet). Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Mortefi S6 Static Mist R1 · Suisui + Qiuyuan · S6R1 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Static Mist R1, Empyrean Anthem 5pc, main stats 43311 CR Fusion Fusion atk atk. Team: Suisui + Qiuyuan: 12,362 DPS for Mortefi of 87,333 team DPS. Sequence procs in the loop: 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet). Rotation time 25.00 s (the team's loop).",
+   "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Static Mist R1, Empyrean Anthem 5pc, main stats 43311 CR Fusion Fusion atk atk. Team: Suisui + Qiuyuan: 12,809 DPS for Mortefi of 86,019 team DPS. Sequence procs in the loop: 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet). Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {
      "order": 1,
      "key": "MarcatoDamage",
      "type": "liberation",
-     "count": 14,
+     "count": 11,
      "buffs": [],
      "isDisabled": false
     },
@@ -826,7 +1110,7 @@
      "order": 14,
      "key": "MarcatoDamage",
      "type": "liberation",
-     "count": 49,
+     "count": 63,
      "buffs": [],
      "isDisabled": false
     },
@@ -844,7 +1128,149 @@
      "order": 16,
      "key": "MarcatoDamage",
      "type": "liberation",
-     "count": 49,
+     "count": 52,
+     "buffs": [],
+     "isDisabled": false
+    }
+   ]
+  }
+ },
+ {
+  "name": "Mortefi S6 Static Mist R1 · Shorekeeper + Lucy · S6R1 DPS · S0R1 team (wuwa_calc)",
+  "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Static Mist R1, Empyrean Anthem 5pc, main stats 43311 CD Fusion Fusion atk atk. Team: Shorekeeper + Lucy: 12,347 DPS for Mortefi of 119,105 team DPS. Sequence procs in the loop: 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet). Rotation time 25.00 s (the team's loop).",
+  "author": "Riley31415 (wuwa_calc)",
+  "data": {
+   "name": "Mortefi S6 Static Mist R1 · Shorekeeper + Lucy · S6R1 DPS · S0R1 team (wuwa_calc)",
+   "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Static Mist R1, Empyrean Anthem 5pc, main stats 43311 CD Fusion Fusion atk atk. Team: Shorekeeper + Lucy: 12,347 DPS for Mortefi of 119,105 team DPS. Sequence procs in the loop: 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet), 4x Liberation - Marcato (S5 Funerary Quartet). Rotation time 25.00 s (the team's loop).",
+   "duration": 25,
+   "actions": [
+    {
+     "order": 1,
+     "key": "MarcatoDamage",
+     "type": "liberation",
+     "count": 8,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 2,
+     "key": "DissonanceSkillDMG",
+     "type": "intro",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 3,
+     "key": "PassionateVariation",
+     "type": "skill",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 4,
+     "key": "MarcatoDamage",
+     "type": "liberation",
+     "count": 4,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 5,
+     "key": "FuryFugueDamage",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 6,
+     "key": "MarcatoDamage",
+     "type": "liberation",
+     "count": 4,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 7,
+     "key": "ImpromptuShowStage1DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 8,
+     "key": "ImpromptuShowStage2DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 9,
+     "key": "ImpromptuShowStage3DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 10,
+     "key": "ImpromptuShowStage4DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 11,
+     "key": "FuryFugueDamage",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 12,
+     "key": "MarcatoDamage",
+     "type": "liberation",
+     "count": 4,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 13,
+     "key": "ViolentFinaleDamage",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 14,
+     "key": "MarcatoDamage",
+     "type": "liberation",
+     "count": 56,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 15,
+     "key": "CrescentServantsDMG",
+     "type": "echoAttacks",
+     "count": 9,
+     "buffs": [],
+     "isDisabled": false,
+     "mainEcho": "Hecate",
+     "mainEchoRank": 5
+    },
+    {
+     "order": 16,
+     "key": "MarcatoDamage",
+     "type": "liberation",
+     "count": 48,
      "buffs": [],
      "isDisabled": false
     }

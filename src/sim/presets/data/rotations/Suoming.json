@@ -1,16 +1,16 @@
 [
  {
-  "name": "Suoming S6 Unspoken Rue R5 · Lily + Lynae · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Unspoken Rue R5, Heart of Sworn Vigil 5pc, main stats 43311 CD ATK ATK atk atk. Team: Lily + Lynae (main DPS): 283,630 DPS for Suoming of 333,071 team DPS. Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+  "name": "Suoming S6 Unspoken Rue R5 · Shorekeeper + Lynae · S6R5 (wuwa_calc)",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Unspoken Rue R5, Heart of Sworn Vigil 5pc, main stats 43311 CD ATK ATK atk atk. Team: Shorekeeper + Lynae (main DPS): 250,636 DPS for Suoming of 301,523 team DPS. Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Unfurled Canopy 2 = BasicAttackUnfurledCanopyStage2DMG × 0.50 (cut at its cancel frame); Heavy - Unfurled Canopy: Whirling Thunder 1 = BasicAttackUnfurledCanopyWhirlingThunderStage1DMG × 0.75 (cut at its cancel frame). Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
-   "name": "Suoming S6 Unspoken Rue R5 · Lily + Lynae · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Unspoken Rue R5, Heart of Sworn Vigil 5pc, main stats 43311 CD ATK ATK atk atk. Team: Lily + Lynae (main DPS): 283,630 DPS for Suoming of 333,071 team DPS. Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+   "name": "Suoming S6 Unspoken Rue R5 · Shorekeeper + Lynae · S6R5 (wuwa_calc)",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Unspoken Rue R5, Heart of Sworn Vigil 5pc, main stats 43311 CD ATK ATK atk atk. Team: Shorekeeper + Lynae (main DPS): 250,636 DPS for Suoming of 301,523 team DPS. Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Unfurled Canopy 2 = BasicAttackUnfurledCanopyStage2DMG × 0.50 (cut at its cancel frame); Heavy - Unfurled Canopy: Whirling Thunder 1 = BasicAttackUnfurledCanopyWhirlingThunderStage1DMG × 0.75 (cut at its cancel frame). Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {
      "order": 1,
-     "key": "IntroSkillFurledCanopyFlashRiftDMG",
+     "key": "IntroSkillFurledCanopySealedDelusionUnisonDMG",
      "type": "intro",
      "count": 1,
      "buffs": [],
@@ -85,12 +85,17 @@
      "key": "BasicAttackUnfurledCanopyWhirlingThunderStage1DMG",
      "type": "basic",
      "count": 1,
-     "buffs": [],
+     "buffs": [
+      {
+       "modifier": "talentModifierMultiply",
+       "modifierValue": -25.0
+      }
+     ],
      "isDisabled": false
     },
     {
      "order": 11,
-     "key": "BasicAttackUnfurledCanopyWhirlingThunderStage2DMG",
+     "key": "BasicAttackUnfurledCanopyStage1DMG",
      "type": "basic",
      "count": 1,
      "buffs": [],
@@ -98,6 +103,19 @@
     },
     {
      "order": 12,
+     "key": "BasicAttackUnfurledCanopyStage2DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [
+      {
+       "modifier": "talentModifierMultiply",
+       "modifierValue": -50.0
+      }
+     ],
+     "isDisabled": false
+    },
+    {
+     "order": 13,
      "key": "ResonanceSkillUnfurledCanopyUnforsakenMindDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -105,7 +123,7 @@
      "isDisabled": false
     },
     {
-     "order": 13,
+     "order": 14,
      "key": "BasicAttackUmbralCanopyEngravedHeartDMGHold",
      "type": "forteCircuit",
      "count": 5,
@@ -113,7 +131,7 @@
      "isDisabled": false
     },
     {
-     "order": 14,
+     "order": 15,
      "key": "CastDMG",
      "type": "echoAttacks",
      "count": 1,
@@ -126,17 +144,17 @@
   }
  },
  {
-  "name": "Suoming S6 Unspoken Rue R5 · Mornye + Lynae · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Unspoken Rue R5, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK ATK atk atk. Team: Mornye + Lynae (main DPS): 263,790 DPS for Suoming of 329,517 team DPS. Sequence procs in the loop: none. Rotation time 25.38 s (the team's loop).",
+  "name": "Suoming S6 Unspoken Rue R5 · Lily + Sanhua · S6R5 (wuwa_calc)",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Unspoken Rue R5, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK Electro atk atk. Team: Lily + Sanhua (main DPS): 228,812 DPS for Suoming of 248,404 team DPS. Sequence procs in the loop: none. Rotation time 25.62 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
-   "name": "Suoming S6 Unspoken Rue R5 · Mornye + Lynae · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Unspoken Rue R5, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK ATK atk atk. Team: Mornye + Lynae (main DPS): 263,790 DPS for Suoming of 329,517 team DPS. Sequence procs in the loop: none. Rotation time 25.38 s (the team's loop).",
-   "duration": 25.38,
+   "name": "Suoming S6 Unspoken Rue R5 · Lily + Sanhua · S6R5 (wuwa_calc)",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Unspoken Rue R5, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK Electro atk atk. Team: Lily + Sanhua (main DPS): 228,812 DPS for Suoming of 248,404 team DPS. Sequence procs in the loop: none. Rotation time 25.62 s (the team's loop).",
+   "duration": 25.62,
    "actions": [
     {
      "order": 1,
-     "key": "IntroSkillFurledCanopyFlashRiftDMG",
+     "key": "IntroSkillFurledCanopySealedDelusionUnisonDMG",
      "type": "intro",
      "count": 1,
      "buffs": [],
@@ -144,6 +162,30 @@
     },
     {
      "order": 2,
+     "key": "BasicAttackUnfurledCanopyStage1DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 3,
+     "key": "BasicAttackUnfurledCanopyStage2DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 4,
+     "key": "IntroSkillUnfurledCanopyWhirlingThunderUnisonDMG",
+     "type": "intro",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 5,
      "key": "ResonanceLiberationUmbralCanopyMiasmaLockDMG",
      "type": "liberation",
      "count": 1,
@@ -151,7 +193,7 @@
      "isDisabled": false
     },
     {
-     "order": 3,
+     "order": 6,
      "key": "ResonanceSkillFurledCanopyRiftCleaverDMG",
      "type": "skill",
      "count": 1,
@@ -159,32 +201,8 @@
      "isDisabled": false
     },
     {
-     "order": 4,
-     "key": "BasicAttackUnfurledCanopyStage1DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 5,
-     "key": "BasicAttackUnfurledCanopyStage2DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 6,
-     "key": "BasicAttackUnfurledCanopyWhirlingThunderStage1DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
      "order": 7,
-     "key": "BasicAttackUnfurledCanopyWhirlingThunderStage2DMG",
+     "key": "BasicAttackUnfurledCanopyStage1DMG",
      "type": "basic",
      "count": 1,
      "buffs": [],
@@ -192,14 +210,6 @@
     },
     {
      "order": 8,
-     "key": "BasicAttackUnfurledCanopyStage1DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 9,
      "key": "BasicAttackUnfurledCanopyStage2DMG",
      "type": "basic",
      "count": 1,
@@ -207,7 +217,7 @@
      "isDisabled": false
     },
     {
-     "order": 10,
+     "order": 9,
      "key": "BasicAttackUnfurledCanopyWhirlingThunderStage1DMG",
      "type": "basic",
      "count": 1,
@@ -215,7 +225,7 @@
      "isDisabled": false
     },
     {
-     "order": 11,
+     "order": 10,
      "key": "BasicAttackUnfurledCanopyWhirlingThunderStage2DMG",
      "type": "basic",
      "count": 1,
@@ -223,7 +233,39 @@
      "isDisabled": false
     },
     {
+     "order": 11,
+     "key": "BasicAttackUnfurledCanopyStage1DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
      "order": 12,
+     "key": "BasicAttackUnfurledCanopyStage2DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 13,
+     "key": "BasicAttackUnfurledCanopyWhirlingThunderStage1DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 14,
+     "key": "BasicAttackUnfurledCanopyWhirlingThunderStage2DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 15,
      "key": "ResonanceSkillUnfurledCanopyUnforsakenMindDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -231,7 +273,7 @@
      "isDisabled": false
     },
     {
-     "order": 13,
+     "order": 16,
      "key": "BasicAttackUmbralCanopyEngravedHeartDMGHold",
      "type": "forteCircuit",
      "count": 5,
@@ -239,30 +281,28 @@
      "isDisabled": false
     },
     {
-     "order": 14,
-     "key": "CastDMG",
-     "type": "echoAttacks",
+     "order": 17,
+     "key": "BasicAttackStage1DMG",
+     "type": "basic",
      "count": 1,
      "buffs": [],
-     "isDisabled": false,
-     "mainEcho": "ReminiscenceSuhsintheInevitable",
-     "mainEchoRank": 5
+     "isDisabled": false
     }
    ]
   }
  },
  {
-  "name": "Suoming S6 Unspoken Rue R5 · Shorekeeper + Sanhua · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Unspoken Rue R5, Heart of Sworn Vigil 5pc, main stats 43311 CD ATK Electro atk atk. Team: Shorekeeper + Sanhua (main DPS): 217,125 DPS for Suoming of 225,665 team DPS. Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+  "name": "Suoming S6 Unspoken Rue R5 · Shorekeeper + Sanhua · S6R5 (wuwa_calc)",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Unspoken Rue R5, Heart of Sworn Vigil 5pc, main stats 43311 CD ATK Electro atk atk. Team: Shorekeeper + Sanhua (main DPS): 227,742 DPS for Suoming of 241,937 team DPS. Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
-   "name": "Suoming S6 Unspoken Rue R5 · Shorekeeper + Sanhua · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Unspoken Rue R5, Heart of Sworn Vigil 5pc, main stats 43311 CD ATK Electro atk atk. Team: Shorekeeper + Sanhua (main DPS): 217,125 DPS for Suoming of 225,665 team DPS. Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+   "name": "Suoming S6 Unspoken Rue R5 · Shorekeeper + Sanhua · S6R5 (wuwa_calc)",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Unspoken Rue R5, Heart of Sworn Vigil 5pc, main stats 43311 CD ATK Electro atk atk. Team: Shorekeeper + Sanhua (main DPS): 227,742 DPS for Suoming of 241,937 team DPS. Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {
      "order": 1,
-     "key": "IntroSkillFurledCanopyFlashRiftDMG",
+     "key": "IntroSkillFurledCanopySealedDelusionUnisonDMG",
      "type": "intro",
      "count": 1,
      "buffs": [],
@@ -278,16 +318,16 @@
     },
     {
      "order": 3,
-     "key": "IntroSkillUnfurledCanopyThunderRendingDMG",
-     "type": "intro",
+     "key": "BasicAttackUnfurledCanopyStage2DMG",
+     "type": "basic",
      "count": 1,
      "buffs": [],
      "isDisabled": false
     },
     {
      "order": 4,
-     "key": "BasicAttackUnfurledCanopyWhirlingThunderStage2DMG",
-     "type": "basic",
+     "key": "IntroSkillUnfurledCanopyWhirlingThunderUnisonDMG",
+     "type": "intro",
      "count": 1,
      "buffs": [],
      "isDisabled": false
@@ -390,29 +430,27 @@
     },
     {
      "order": 17,
-     "key": "CastDMG",
-     "type": "echoAttacks",
+     "key": "BasicAttackStage1DMG",
+     "type": "basic",
      "count": 1,
      "buffs": [],
-     "isDisabled": false,
-     "mainEcho": "ReminiscenceSuhsintheInevitable",
-     "mainEchoRank": 5
+     "isDisabled": false
     }
    ]
   }
  },
  {
-  "name": "Suoming S6 Unspoken Rue R5 · Lily + Sanhua · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Unspoken Rue R5, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK Electro atk atk. Team: Lily + Sanhua (main DPS): 206,155 DPS for Suoming of 215,943 team DPS. Sequence procs in the loop: none. Rotation time 25.65 s (the team's loop).",
+  "name": "Suoming S6 Unspoken Rue R1 · Shorekeeper + Lynae · S6R1 DPS · S0R1 team (wuwa_calc)",
+  "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Unspoken Rue R1, Heart of Sworn Vigil 5pc, main stats 43311 CD ATK Electro atk atk. Team: Shorekeeper + Lynae (main DPS): 143,322 DPS for Suoming of 164,661 team DPS. Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Unfurled Canopy 2 = BasicAttackUnfurledCanopyStage2DMG × 0.50 (cut at its cancel frame); Heavy - Unfurled Canopy: Whirling Thunder 1 = BasicAttackUnfurledCanopyWhirlingThunderStage1DMG × 0.75 (cut at its cancel frame). Rotation time 25.15 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
-   "name": "Suoming S6 Unspoken Rue R5 · Lily + Sanhua · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Unspoken Rue R5, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK Electro atk atk. Team: Lily + Sanhua (main DPS): 206,155 DPS for Suoming of 215,943 team DPS. Sequence procs in the loop: none. Rotation time 25.65 s (the team's loop).",
-   "duration": 25.65,
+   "name": "Suoming S6 Unspoken Rue R1 · Shorekeeper + Lynae · S6R1 DPS · S0R1 team (wuwa_calc)",
+   "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Unspoken Rue R1, Heart of Sworn Vigil 5pc, main stats 43311 CD ATK Electro atk atk. Team: Shorekeeper + Lynae (main DPS): 143,322 DPS for Suoming of 164,661 team DPS. Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Unfurled Canopy 2 = BasicAttackUnfurledCanopyStage2DMG × 0.50 (cut at its cancel frame); Heavy - Unfurled Canopy: Whirling Thunder 1 = BasicAttackUnfurledCanopyWhirlingThunderStage1DMG × 0.75 (cut at its cancel frame). Rotation time 25.15 s (the team's loop).",
+   "duration": 25.15,
    "actions": [
     {
      "order": 1,
-     "key": "IntroSkillFurledCanopyFlashRiftDMG",
+     "key": "IntroSkillFurledCanopySealedDelusionUnisonDMG",
      "type": "intro",
      "count": 1,
      "buffs": [],
@@ -420,30 +458,6 @@
     },
     {
      "order": 2,
-     "key": "BasicAttackUnfurledCanopyStage1DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 3,
-     "key": "IntroSkillUnfurledCanopyThunderRendingDMG",
-     "type": "intro",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 4,
-     "key": "BasicAttackUnfurledCanopyWhirlingThunderStage2DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 5,
      "key": "ResonanceLiberationUmbralCanopyMiasmaLockDMG",
      "type": "liberation",
      "count": 1,
@@ -451,7 +465,7 @@
      "isDisabled": false
     },
     {
-     "order": 6,
+     "order": 3,
      "key": "ResonanceSkillFurledCanopyRiftCleaverDMG",
      "type": "skill",
      "count": 1,
@@ -459,7 +473,7 @@
      "isDisabled": false
     },
     {
-     "order": 7,
+     "order": 4,
      "key": "BasicAttackUnfurledCanopyStage1DMG",
      "type": "basic",
      "count": 1,
@@ -467,7 +481,7 @@
      "isDisabled": false
     },
     {
-     "order": 8,
+     "order": 5,
      "key": "BasicAttackUnfurledCanopyStage2DMG",
      "type": "basic",
      "count": 1,
@@ -475,7 +489,7 @@
      "isDisabled": false
     },
     {
-     "order": 9,
+     "order": 6,
      "key": "BasicAttackUnfurledCanopyWhirlingThunderStage1DMG",
      "type": "basic",
      "count": 1,
@@ -483,11 +497,40 @@
      "isDisabled": false
     },
     {
-     "order": 10,
+     "order": 7,
      "key": "BasicAttackUnfurledCanopyWhirlingThunderStage2DMG",
      "type": "basic",
      "count": 1,
      "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 8,
+     "key": "BasicAttackUnfurledCanopyStage1DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 9,
+     "key": "BasicAttackUnfurledCanopyStage2DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 10,
+     "key": "BasicAttackUnfurledCanopyWhirlingThunderStage1DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [
+      {
+       "modifier": "talentModifierMultiply",
+       "modifierValue": -25.0
+      }
+     ],
      "isDisabled": false
     },
     {
@@ -503,27 +546,16 @@
      "key": "BasicAttackUnfurledCanopyStage2DMG",
      "type": "basic",
      "count": 1,
-     "buffs": [],
+     "buffs": [
+      {
+       "modifier": "talentModifierMultiply",
+       "modifierValue": -50.0
+      }
+     ],
      "isDisabled": false
     },
     {
      "order": 13,
-     "key": "BasicAttackUnfurledCanopyWhirlingThunderStage1DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 14,
-     "key": "BasicAttackUnfurledCanopyWhirlingThunderStage2DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 15,
      "key": "ResonanceSkillUnfurledCanopyUnforsakenMindDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -531,165 +563,15 @@
      "isDisabled": false
     },
     {
-     "order": 16,
+     "order": 14,
      "key": "BasicAttackUmbralCanopyEngravedHeartDMGHold",
      "type": "forteCircuit",
      "count": 5,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 17,
-     "key": "CastDMG",
-     "type": "echoAttacks",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false,
-     "mainEcho": "ReminiscenceSuhsintheInevitable",
-     "mainEchoRank": 5
-    }
-   ]
-  }
- },
- {
-  "name": "Suoming S6 Unspoken Rue R1 · Lily + Sanhua · S6R1 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Unspoken Rue R1, Heart of Sworn Vigil 5pc, main stats 43311 CR Electro Electro atk atk. Team: Lily + Sanhua (main DPS): 166,730 DPS for Suoming of 176,518 team DPS. Sequence procs in the loop: none. Rotation time 25.65 s (the team's loop).",
-  "author": "Riley31415 (wuwa_calc)",
-  "data": {
-   "name": "Suoming S6 Unspoken Rue R1 · Lily + Sanhua · S6R1 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Unspoken Rue R1, Heart of Sworn Vigil 5pc, main stats 43311 CR Electro Electro atk atk. Team: Lily + Sanhua (main DPS): 166,730 DPS for Suoming of 176,518 team DPS. Sequence procs in the loop: none. Rotation time 25.65 s (the team's loop).",
-   "duration": 25.65,
-   "actions": [
-    {
-     "order": 1,
-     "key": "IntroSkillFurledCanopyFlashRiftDMG",
-     "type": "intro",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 2,
-     "key": "BasicAttackUnfurledCanopyStage1DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 3,
-     "key": "IntroSkillUnfurledCanopyThunderRendingDMG",
-     "type": "intro",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 4,
-     "key": "BasicAttackUnfurledCanopyWhirlingThunderStage2DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 5,
-     "key": "ResonanceLiberationUmbralCanopyMiasmaLockDMG",
-     "type": "liberation",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 6,
-     "key": "ResonanceSkillFurledCanopyRiftCleaverDMG",
-     "type": "skill",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 7,
-     "key": "BasicAttackUnfurledCanopyStage1DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 8,
-     "key": "BasicAttackUnfurledCanopyStage2DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 9,
-     "key": "BasicAttackUnfurledCanopyWhirlingThunderStage1DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 10,
-     "key": "BasicAttackUnfurledCanopyWhirlingThunderStage2DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 11,
-     "key": "BasicAttackUnfurledCanopyStage1DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 12,
-     "key": "BasicAttackUnfurledCanopyStage2DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 13,
-     "key": "BasicAttackUnfurledCanopyWhirlingThunderStage1DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 14,
-     "key": "BasicAttackUnfurledCanopyWhirlingThunderStage2DMG",
-     "type": "basic",
-     "count": 1,
      "buffs": [],
      "isDisabled": false
     },
     {
      "order": 15,
-     "key": "ResonanceSkillUnfurledCanopyUnforsakenMindDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 16,
-     "key": "BasicAttackUmbralCanopyEngravedHeartDMGHold",
-     "type": "forteCircuit",
-     "count": 5,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 17,
      "key": "CastDMG",
      "type": "echoAttacks",
      "count": 1,

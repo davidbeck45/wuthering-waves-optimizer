@@ -1,18 +1,18 @@
 [
  {
   "name": "Yinlin S6 Stringmaster R5 · Mornye + Jinhsi · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Stringmaster R5, Empyrean Anthem 5pc, main stats 43311 CD Electro Electro atk atk. Team: Mornye + Jinhsi: 34,151 DPS for Yinlin of 143,811 team DPS. Sequence procs in the loop: 1x Skill - Furious Thunder (S6), 2x Skill - Furious Thunder (S6), 1x Skill - Furious Thunder (S6). Rotation time 25.50 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Stringmaster R5, Empyrean Anthem 5pc, main stats 43311 CD Electro Electro atk atk. Team: Mornye + Jinhsi: 36,278 DPS for Yinlin of 141,376 team DPS. Sequence procs in the loop: 1x Skill - Furious Thunder (S6), 2x Skill - Furious Thunder (S6), 1x Skill - Furious Thunder (S6). Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Yinlin S6 Stringmaster R5 · Mornye + Jinhsi · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Stringmaster R5, Empyrean Anthem 5pc, main stats 43311 CD Electro Electro atk atk. Team: Mornye + Jinhsi: 34,151 DPS for Yinlin of 143,811 team DPS. Sequence procs in the loop: 1x Skill - Furious Thunder (S6), 2x Skill - Furious Thunder (S6), 1x Skill - Furious Thunder (S6). Rotation time 25.50 s (the team's loop).",
-   "duration": 25.5,
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Stringmaster R5, Empyrean Anthem 5pc, main stats 43311 CD Electro Electro atk atk. Team: Mornye + Jinhsi: 36,278 DPS for Yinlin of 141,376 team DPS. Sequence procs in the loop: 1x Skill - Furious Thunder (S6), 2x Skill - Furious Thunder (S6), 1x Skill - Furious Thunder (S6). Rotation time 25.00 s (the team's loop).",
+   "duration": 25,
    "actions": [
     {
      "order": 1,
      "key": "JudgmentStrikeDMG",
      "type": "forteCircuit",
-     "count": 8,
+     "count": 7,
      "buffs": [],
      "isDisabled": false
     },
@@ -28,7 +28,7 @@
      "order": 3,
      "key": "JudgmentStrikeDMG",
      "type": "forteCircuit",
-     "count": 1,
+     "count": 2,
      "buffs": [],
      "isDisabled": false
     },
@@ -42,14 +42,6 @@
     },
     {
      "order": 5,
-     "key": "JudgmentStrikeDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 6,
      "key": "ThunderingWrath",
      "type": "liberation",
      "count": 1,
@@ -57,7 +49,7 @@
      "isDisabled": false
     },
     {
-     "order": 7,
+     "order": 6,
      "key": "Part1DMG",
      "type": "basic",
      "count": 1,
@@ -65,7 +57,7 @@
      "isDisabled": false
     },
     {
-     "order": 8,
+     "order": 7,
      "key": "Part2DMG",
      "type": "basic",
      "count": 1,
@@ -73,7 +65,7 @@
      "isDisabled": false
     },
     {
-     "order": 9,
+     "order": 8,
      "key": "Part3DMG",
      "type": "basic",
      "count": 1,
@@ -81,7 +73,7 @@
      "isDisabled": false
     },
     {
-     "order": 10,
+     "order": 9,
      "key": "Part4DMG",
      "type": "basic",
      "count": 1,
@@ -89,9 +81,17 @@
      "isDisabled": false
     },
     {
-     "order": 11,
+     "order": 10,
      "key": "ElectromagneticBlastDamage",
      "type": "skill",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 11,
+     "key": "JudgmentStrikeDMG",
+     "type": "forteCircuit",
      "count": 1,
      "buffs": [],
      "isDisabled": false
@@ -114,14 +114,6 @@
     },
     {
      "order": 14,
-     "key": "JudgmentStrikeDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 15,
      "key": "SequenceNode6PursuitofJustice",
      "type": "liberation",
      "count": 2,
@@ -129,7 +121,7 @@
      "isDisabled": false
     },
     {
-     "order": 16,
+     "order": 15,
      "key": "ElectromagneticBlastDamage",
      "type": "skill",
      "count": 1,
@@ -137,15 +129,15 @@
      "isDisabled": false
     },
     {
-     "order": 17,
+     "order": 16,
      "key": "JudgmentStrikeDMG",
      "type": "forteCircuit",
-     "count": 1,
+     "count": 2,
      "buffs": [],
      "isDisabled": false
     },
     {
-     "order": 18,
+     "order": 17,
      "key": "SequenceNode6PursuitofJustice",
      "type": "liberation",
      "count": 1,
@@ -153,7 +145,7 @@
      "isDisabled": false
     },
     {
-     "order": 19,
+     "order": 18,
      "key": "ElectromagneticBlastDamage",
      "type": "skill",
      "count": 1,
@@ -161,15 +153,7 @@
      "isDisabled": false
     },
     {
-     "order": 20,
-     "key": "JudgmentStrikeDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 21,
+     "order": 19,
      "key": "LightningExecutionDamage",
      "type": "skill",
      "count": 1,
@@ -177,7 +161,7 @@
      "isDisabled": false
     },
     {
-     "order": 22,
+     "order": 20,
      "key": "ChameleonCipherDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -185,15 +169,15 @@
      "isDisabled": false
     },
     {
-     "order": 23,
+     "order": 21,
      "key": "JudgmentStrikeDMG",
      "type": "forteCircuit",
-     "count": 5,
+     "count": 18,
      "buffs": [],
      "isDisabled": false
     },
     {
-     "order": 24,
+     "order": 22,
      "key": "NightmareTempestMephisDMG",
      "type": "echoAttacks",
      "count": 1,
@@ -203,7 +187,7 @@
      "mainEchoRank": 5
     },
     {
-     "order": 25,
+     "order": 23,
      "key": "JudgmentStrikeDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -211,10 +195,10 @@
      "isDisabled": false
     },
     {
-     "order": 26,
+     "order": 24,
      "key": "JudgmentStrikeDMG",
      "type": "forteCircuit",
-     "count": 4,
+     "count": 5,
      "buffs": [],
      "isDisabled": false
     }
@@ -223,12 +207,12 @@
  },
  {
   "name": "Yinlin S6 Stringmaster R5 · Mornye + Xiangli Yao · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Stringmaster R5, Empyrean Anthem 5pc, main stats 43311 CD Electro Electro atk atk. Team: Mornye + Xiangli Yao: 30,997 DPS for Yinlin of 152,061 team DPS. Sequence procs in the loop: 1x Skill - Furious Thunder (S6), 2x Skill - Furious Thunder (S6), 1x Skill - Furious Thunder (S6). Rotation time 26.93 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Stringmaster R5, Empyrean Anthem 5pc, main stats 43311 CD Electro Electro atk atk. Team: Mornye + Xiangli Yao: 34,358 DPS for Yinlin of 159,745 team DPS. Sequence procs in the loop: 1x Skill - Furious Thunder (S6), 2x Skill - Furious Thunder (S6), 1x Skill - Furious Thunder (S6). Rotation time 26.33 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Yinlin S6 Stringmaster R5 · Mornye + Xiangli Yao · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Stringmaster R5, Empyrean Anthem 5pc, main stats 43311 CD Electro Electro atk atk. Team: Mornye + Xiangli Yao: 30,997 DPS for Yinlin of 152,061 team DPS. Sequence procs in the loop: 1x Skill - Furious Thunder (S6), 2x Skill - Furious Thunder (S6), 1x Skill - Furious Thunder (S6). Rotation time 26.93 s (the team's loop).",
-   "duration": 26.93,
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Stringmaster R5, Empyrean Anthem 5pc, main stats 43311 CD Electro Electro atk atk. Team: Mornye + Xiangli Yao: 34,358 DPS for Yinlin of 159,745 team DPS. Sequence procs in the loop: 1x Skill - Furious Thunder (S6), 2x Skill - Furious Thunder (S6), 1x Skill - Furious Thunder (S6). Rotation time 26.33 s (the team's loop).",
+   "duration": 26.33,
    "actions": [
     {
      "order": 1,
@@ -250,7 +234,7 @@
      "order": 3,
      "key": "JudgmentStrikeDMG",
      "type": "forteCircuit",
-     "count": 1,
+     "count": 2,
      "buffs": [],
      "isDisabled": false
     },
@@ -378,7 +362,7 @@
      "order": 19,
      "key": "JudgmentStrikeDMG",
      "type": "forteCircuit",
-     "count": 14,
+     "count": 18,
      "buffs": [],
      "isDisabled": false
     },
@@ -412,19 +396,19 @@
   }
  },
  {
-  "name": "Yinlin S6 Stringmaster R5 · Lily + Jinhsi · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Stringmaster R5, Empyrean Anthem 5pc, main stats 43311 CD Electro Electro atk atk. Team: Lily + Jinhsi: 29,457 DPS for Yinlin of 127,663 team DPS. Sequence procs in the loop: 1x Skill - Furious Thunder (S6), 2x Skill - Furious Thunder (S6), 1x Skill - Furious Thunder (S6). Rotation time 25.00 s (the team's loop).",
+  "name": "Yinlin S6 Stringmaster R5 · Shorekeeper + Jinhsi · S6R5 (wuwa_calc)",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Stringmaster R5, Empyrean Anthem 5pc, main stats 43311 CD Electro Electro atk atk. Team: Shorekeeper + Jinhsi: 31,711 DPS for Yinlin of 117,957 team DPS. Sequence procs in the loop: 1x Skill - Furious Thunder (S6), 2x Skill - Furious Thunder (S6), 1x Skill - Furious Thunder (S6). Rotation time 25.17 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
-   "name": "Yinlin S6 Stringmaster R5 · Lily + Jinhsi · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Stringmaster R5, Empyrean Anthem 5pc, main stats 43311 CD Electro Electro atk atk. Team: Lily + Jinhsi: 29,457 DPS for Yinlin of 127,663 team DPS. Sequence procs in the loop: 1x Skill - Furious Thunder (S6), 2x Skill - Furious Thunder (S6), 1x Skill - Furious Thunder (S6). Rotation time 25.00 s (the team's loop).",
-   "duration": 25,
+   "name": "Yinlin S6 Stringmaster R5 · Shorekeeper + Jinhsi · S6R5 (wuwa_calc)",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Stringmaster R5, Empyrean Anthem 5pc, main stats 43311 CD Electro Electro atk atk. Team: Shorekeeper + Jinhsi: 31,711 DPS for Yinlin of 117,957 team DPS. Sequence procs in the loop: 1x Skill - Furious Thunder (S6), 2x Skill - Furious Thunder (S6), 1x Skill - Furious Thunder (S6). Rotation time 25.17 s (the team's loop).",
+   "duration": 25.17,
    "actions": [
     {
      "order": 1,
      "key": "JudgmentStrikeDMG",
      "type": "forteCircuit",
-     "count": 9,
+     "count": 11,
      "buffs": [],
      "isDisabled": false
     },
@@ -518,14 +502,6 @@
     },
     {
      "order": 13,
-     "key": "JudgmentStrikeDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 14,
      "key": "SequenceNode6PursuitofJustice",
      "type": "liberation",
      "count": 2,
@@ -533,7 +509,7 @@
      "isDisabled": false
     },
     {
-     "order": 15,
+     "order": 14,
      "key": "ElectromagneticBlastDamage",
      "type": "skill",
      "count": 1,
@@ -541,15 +517,7 @@
      "isDisabled": false
     },
     {
-     "order": 16,
-     "key": "JudgmentStrikeDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 17,
+     "order": 15,
      "key": "SequenceNode6PursuitofJustice",
      "type": "liberation",
      "count": 1,
@@ -557,7 +525,7 @@
      "isDisabled": false
     },
     {
-     "order": 18,
+     "order": 16,
      "key": "ElectromagneticBlastDamage",
      "type": "skill",
      "count": 1,
@@ -565,7 +533,7 @@
      "isDisabled": false
     },
     {
-     "order": 19,
+     "order": 17,
      "key": "LightningExecutionDamage",
      "type": "skill",
      "count": 1,
@@ -573,7 +541,7 @@
      "isDisabled": false
     },
     {
-     "order": 20,
+     "order": 18,
      "key": "ChameleonCipherDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -581,15 +549,15 @@
      "isDisabled": false
     },
     {
-     "order": 21,
+     "order": 19,
      "key": "JudgmentStrikeDMG",
      "type": "forteCircuit",
-     "count": 5,
+     "count": 18,
      "buffs": [],
      "isDisabled": false
     },
     {
-     "order": 22,
+     "order": 20,
      "key": "NightmareTempestMephisDMG",
      "type": "echoAttacks",
      "count": 1,
@@ -599,7 +567,7 @@
      "mainEchoRank": 5
     },
     {
-     "order": 23,
+     "order": 21,
      "key": "JudgmentStrikeDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -607,7 +575,7 @@
      "isDisabled": false
     },
     {
-     "order": 24,
+     "order": 22,
      "key": "JudgmentStrikeDMG",
      "type": "forteCircuit",
      "count": 4,
@@ -619,12 +587,178 @@
  },
  {
   "name": "Yinlin S0 Stringmaster R1 · Suisui + Jinhsi · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Stringmaster R1, Empyrean Anthem 5pc, main stats 43311 CD Electro Electro atk atk. Team: Suisui + Jinhsi: 12,518 DPS for Yinlin of 87,482 team DPS. Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Stringmaster R1, Empyrean Anthem 5pc, main stats 43311 CD Electro Electro atk atk. Team: Suisui + Jinhsi: 13,116 DPS for Yinlin of 84,262 team DPS. Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Yinlin S0 Stringmaster R1 · Suisui + Jinhsi · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Stringmaster R1, Empyrean Anthem 5pc, main stats 43311 CD Electro Electro atk atk. Team: Suisui + Jinhsi: 12,518 DPS for Yinlin of 87,482 team DPS. Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Stringmaster R1, Empyrean Anthem 5pc, main stats 43311 CD Electro Electro atk atk. Team: Suisui + Jinhsi: 13,116 DPS for Yinlin of 84,262 team DPS. Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
    "duration": 25,
+   "actions": [
+    {
+     "order": 1,
+     "key": "JudgmentStrikeDMG",
+     "type": "forteCircuit",
+     "count": 9,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 2,
+     "key": "RagingStorm",
+     "type": "intro",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 3,
+     "key": "JudgmentStrikeDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 4,
+     "key": "MagneticRoarDamage",
+     "type": "skill",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 5,
+     "key": "JudgmentStrikeDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 6,
+     "key": "ThunderingWrath",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 7,
+     "key": "Part1DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 8,
+     "key": "Part2DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 9,
+     "key": "Part3DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 10,
+     "key": "Part4DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 11,
+     "key": "ElectromagneticBlastDamage",
+     "type": "skill",
+     "count": 2,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 12,
+     "key": "JudgmentStrikeDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 13,
+     "key": "ElectromagneticBlastDamage",
+     "type": "skill",
+     "count": 2,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 14,
+     "key": "LightningExecutionDamage",
+     "type": "skill",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 15,
+     "key": "ChameleonCipherDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 16,
+     "key": "JudgmentStrikeDMG",
+     "type": "forteCircuit",
+     "count": 18,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 17,
+     "key": "NightmareTempestMephisDMG",
+     "type": "echoAttacks",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "mainEcho": "NightmareTempestMephis",
+     "mainEchoRank": 5
+    },
+    {
+     "order": 18,
+     "key": "JudgmentStrikeDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 19,
+     "key": "JudgmentStrikeDMG",
+     "type": "forteCircuit",
+     "count": 5,
+     "buffs": [],
+     "isDisabled": false
+    }
+   ]
+  }
+ },
+ {
+  "name": "Yinlin S0 Stringmaster R1 · Lily + Jinhsi · S6R5 DPS · S0R1 team (wuwa_calc)",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Stringmaster R1, Empyrean Anthem 5pc, main stats 43311 CD Electro Electro atk atk. Team: Lily + Jinhsi: 12,373 DPS for Yinlin of 82,993 team DPS. Sequence procs in the loop: none. Rotation time 25.15 s (the team's loop).",
+  "author": "Riley31415 (wuwa_calc)",
+  "data": {
+   "name": "Yinlin S0 Stringmaster R1 · Lily + Jinhsi · S6R5 DPS · S0R1 team (wuwa_calc)",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Stringmaster R1, Empyrean Anthem 5pc, main stats 43311 CD Electro Electro atk atk. Team: Lily + Jinhsi: 12,373 DPS for Yinlin of 82,993 team DPS. Sequence procs in the loop: none. Rotation time 25.15 s (the team's loop).",
+   "duration": 25.15,
    "actions": [
     {
      "order": 1,
@@ -750,7 +884,7 @@
      "order": 16,
      "key": "JudgmentStrikeDMG",
      "type": "forteCircuit",
-     "count": 5,
+     "count": 18,
      "buffs": [],
      "isDisabled": false
     },
@@ -776,7 +910,7 @@
      "order": 19,
      "key": "JudgmentStrikeDMG",
      "type": "forteCircuit",
-     "count": 4,
+     "count": 5,
      "buffs": [],
      "isDisabled": false
     }
@@ -784,13 +918,13 @@
   }
  },
  {
-  "name": "Yinlin S0 Stringmaster R1 · Lily + Jinhsi · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Stringmaster R1, Empyrean Anthem 5pc, main stats 43311 CD Electro Electro atk atk. Team: Lily + Jinhsi: 11,890 DPS for Yinlin of 87,092 team DPS. Sequence procs in the loop: none. Rotation time 25.50 s (the team's loop).",
+  "name": "Yinlin S0 Stringmaster R1 · Mornye + Jinhsi · S6R5 DPS · S0R1 team (wuwa_calc)",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Stringmaster R1, Empyrean Anthem 5pc, main stats 43311 CD Electro Electro atk atk. Team: Mornye + Jinhsi: 12,282 DPS for Yinlin of 81,729 team DPS. Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
-   "name": "Yinlin S0 Stringmaster R1 · Lily + Jinhsi · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Stringmaster R1, Empyrean Anthem 5pc, main stats 43311 CD Electro Electro atk atk. Team: Lily + Jinhsi: 11,890 DPS for Yinlin of 87,092 team DPS. Sequence procs in the loop: none. Rotation time 25.50 s (the team's loop).",
-   "duration": 25.5,
+   "name": "Yinlin S0 Stringmaster R1 · Mornye + Jinhsi · S6R5 DPS · S0R1 team (wuwa_calc)",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Stringmaster R1, Empyrean Anthem 5pc, main stats 43311 CD Electro Electro atk atk. Team: Mornye + Jinhsi: 12,282 DPS for Yinlin of 81,729 team DPS. Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+   "duration": 25,
    "actions": [
     {
      "order": 1,
@@ -812,180 +946,6 @@
      "order": 3,
      "key": "JudgmentStrikeDMG",
      "type": "forteCircuit",
-     "count": 2,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 4,
-     "key": "MagneticRoarDamage",
-     "type": "skill",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 5,
-     "key": "ThunderingWrath",
-     "type": "liberation",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 6,
-     "key": "Part1DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 7,
-     "key": "Part2DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 8,
-     "key": "Part3DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 9,
-     "key": "Part4DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 10,
-     "key": "ElectromagneticBlastDamage",
-     "type": "skill",
-     "count": 2,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 11,
-     "key": "JudgmentStrikeDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 12,
-     "key": "ElectromagneticBlastDamage",
-     "type": "skill",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 13,
-     "key": "JudgmentStrikeDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 14,
-     "key": "ElectromagneticBlastDamage",
-     "type": "skill",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 15,
-     "key": "LightningExecutionDamage",
-     "type": "skill",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 16,
-     "key": "ChameleonCipherDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 17,
-     "key": "JudgmentStrikeDMG",
-     "type": "forteCircuit",
-     "count": 5,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 18,
-     "key": "NightmareTempestMephisDMG",
-     "type": "echoAttacks",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false,
-     "mainEcho": "NightmareTempestMephis",
-     "mainEchoRank": 5
-    },
-    {
-     "order": 19,
-     "key": "JudgmentStrikeDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 20,
-     "key": "JudgmentStrikeDMG",
-     "type": "forteCircuit",
-     "count": 4,
-     "buffs": [],
-     "isDisabled": false
-    }
-   ]
-  }
- },
- {
-  "name": "Yinlin S0 Stringmaster R1 · Mornye + Jinhsi · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Stringmaster R1, Empyrean Anthem 5pc, main stats 43311 CD Electro Electro atk atk. Team: Mornye + Jinhsi: 11,883 DPS for Yinlin of 85,597 team DPS. Sequence procs in the loop: none. Rotation time 25.50 s (the team's loop).",
-  "author": "Riley31415 (wuwa_calc)",
-  "data": {
-   "name": "Yinlin S0 Stringmaster R1 · Mornye + Jinhsi · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Stringmaster R1, Empyrean Anthem 5pc, main stats 43311 CD Electro Electro atk atk. Team: Mornye + Jinhsi: 11,883 DPS for Yinlin of 85,597 team DPS. Sequence procs in the loop: none. Rotation time 25.50 s (the team's loop).",
-   "duration": 25.5,
-   "actions": [
-    {
-     "order": 1,
-     "key": "JudgmentStrikeDMG",
-     "type": "forteCircuit",
-     "count": 8,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 2,
-     "key": "RagingStorm",
-     "type": "intro",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 3,
-     "key": "JudgmentStrikeDMG",
-     "type": "forteCircuit",
      "count": 1,
      "buffs": [],
      "isDisabled": false
@@ -1088,14 +1048,6 @@
     },
     {
      "order": 16,
-     "key": "JudgmentStrikeDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 17,
      "key": "LightningExecutionDamage",
      "type": "skill",
      "count": 1,
@@ -1103,7 +1055,7 @@
      "isDisabled": false
     },
     {
-     "order": 18,
+     "order": 17,
      "key": "ChameleonCipherDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -1111,15 +1063,15 @@
      "isDisabled": false
     },
     {
-     "order": 19,
+     "order": 18,
      "key": "JudgmentStrikeDMG",
      "type": "forteCircuit",
-     "count": 5,
+     "count": 18,
      "buffs": [],
      "isDisabled": false
     },
     {
-     "order": 20,
+     "order": 19,
      "key": "NightmareTempestMephisDMG",
      "type": "echoAttacks",
      "count": 1,
@@ -1127,17 +1079,17 @@
      "isDisabled": false,
      "mainEcho": "NightmareTempestMephis",
      "mainEchoRank": 5
+    },
+    {
+     "order": 20,
+     "key": "JudgmentStrikeDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
     },
     {
      "order": 21,
-     "key": "JudgmentStrikeDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 22,
      "key": "JudgmentStrikeDMG",
      "type": "forteCircuit",
      "count": 4,

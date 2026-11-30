@@ -96,10 +96,17 @@ describe("wuwa_calc stock presets (generated data)", () => {
       // motion value, so the loop names no value that differs between the two (the beta's four Basic Attack stages
       // did) and no multiplier; and her Woven heavy attack is pressed, which needs the 300 of her Forte gauge
       const keys = (preset.data.actions as Action[]).map((a) => String(a.key));
-      expect(keys, preset.name).toContain("HeavyAttackWovenFairytaleDMG");
-      expect(keys.filter((k) => /^ResonanceSkill/.test(k)), preset.name).toEqual(["ResonanceSkillReverieBlendDMG"]);
+      // since c37c7f4 her Nightmare Blend branch plays too (beside Phrolova): Woven Phantasm in place of Woven Fairytale
+      const blend = keys.filter((k) => /^ResonanceSkill/.test(k));
+      expect(blend, preset.name).toHaveLength(1);
+      expect(["ResonanceSkillReverieBlendDMG", "ResonanceSkillNightmareBlendDMG"], preset.name).toContain(blend[0]);
+      expect(keys, preset.name).toContain(blend[0] === "ResonanceSkillNightmareBlendDMG" ? "HeavyAttackWovenPhantasmDMG" : "HeavyAttackWovenFairytaleDMG");
       expect(preset.description).not.toContain("differ");
-      expect(preset.description).not.toContain("MV multipliers");
+      // since c37c7f4's export a press cut before all its hits land is pressed at the share that landed: her Woven
+      // Fairytale lands 149.16 of its 497.2 % in Riley's run (it did on 211d7d0 too, which the export could not see
+      // then, so the loop pressed it whole). That is the only multiplier her loops may carry
+      const multipliers = /MV multipliers[^:]*: (.*?)\. Rotation time/.exec(preset.description)?.[1];
+      for (const m of multipliers ? multipliers.split("; ") : []) expect(m, preset.name).toMatch(/\(cut at its cancel frame\)$/);
     }
     const teams = (await loadWuwaCalcTeamPresets()).filter((t) => (t.data.characterIds as string[]).includes("Lily"));
     expect(teams.length).toBeGreaterThan(0);

@@ -1,12 +1,12 @@
 [
  {
-  "name": "Cantarella S6 Whispers of Sirens R5 · Shorekeeper + Roccia · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Whispers of Sirens R5, Havoc Eclipse 5pc, main stats 43311 CR ER Havoc atk atk. Team: Shorekeeper + Roccia (main DPS): 110,083 DPS for Cantarella of 132,669 team DPS. Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Illusion Collapse 3 = Stage3DMG × 0.50 (cut at its cancel frame). Rotation time 25.00 s (the team's loop).",
+  "name": "Cantarella S6 Whispers of Sirens R5 · Mornye + Havoc Rover · S6R5 (wuwa_calc)",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Whispers of Sirens R5, Empyrean Anthem 5pc, main stats 43311 CR Havoc Havoc atk atk. Team: Mornye + Havoc Rover: 46,891 DPS for Cantarella of 102,150 team DPS. Sequence procs in the loop: none. Rotation time 22.52 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
-   "name": "Cantarella S6 Whispers of Sirens R5 · Shorekeeper + Roccia · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Whispers of Sirens R5, Havoc Eclipse 5pc, main stats 43311 CR ER Havoc atk atk. Team: Shorekeeper + Roccia (main DPS): 110,083 DPS for Cantarella of 132,669 team DPS. Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Illusion Collapse 3 = Stage3DMG × 0.50 (cut at its cancel frame). Rotation time 25.00 s (the team's loop).",
-   "duration": 25,
+   "name": "Cantarella S6 Whispers of Sirens R5 · Mornye + Havoc Rover · S6R5 (wuwa_calc)",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Whispers of Sirens R5, Empyrean Anthem 5pc, main stats 43311 CR Havoc Havoc atk atk. Team: Mornye + Havoc Rover: 46,891 DPS for Cantarella of 102,150 team DPS. Sequence procs in the loop: none. Rotation time 22.52 s (the team's loop).",
+   "duration": 22.52,
    "actions": [
     {
      "order": 1,
@@ -29,22 +29,17 @@
      "key": "Stage3DMG",
      "type": "basic",
      "count": 1,
-     "buffs": [
-      {
-       "modifier": "talentModifierMultiply",
-       "modifierValue": -50.0
-      }
-     ],
+     "buffs": [],
      "isDisabled": false
     },
     {
      "order": 4,
-     "key": "NightmareCrownlessAttackDMG",
+     "key": "CrescentServantsDMG",
      "type": "echoAttacks",
-     "count": 1,
+     "count": 9,
      "buffs": [],
      "isDisabled": false,
-     "mainEcho": "NightmareCrownless",
+     "mainEcho": "Hecate",
      "mainEchoRank": 5
     },
     {
@@ -81,48 +76,6 @@
     },
     {
      "order": 9,
-     "key": "PhantomStingStage2DMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 10,
-     "key": "PhantomStingStage3DMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 11,
-     "key": "PerceptionDrainDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 12,
-     "key": "NightmareCrownlessAttackDMG",
-     "type": "echoAttacks",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false,
-     "mainEcho": "NightmareCrownless",
-     "mainEchoRank": 5
-    },
-    {
-     "order": 13,
-     "key": "JoltDMG",
-     "type": "skill",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 14,
      "key": "FlickeringReverieDMG",
      "type": "skill",
      "count": 1,
@@ -130,7 +83,7 @@
      "isDisabled": false
     },
     {
-     "order": 15,
+     "order": 10,
      "key": "PhantomStingStage1DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -138,7 +91,7 @@
      "isDisabled": false
     },
     {
-     "order": 16,
+     "order": 11,
      "key": "JoltDMG",
      "type": "skill",
      "count": 1,
@@ -146,7 +99,7 @@
      "isDisabled": false
     },
     {
-     "order": 17,
+     "order": 12,
      "key": "PhantomStingStage2DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -154,23 +107,43 @@
      "isDisabled": false
     },
     {
-     "order": 18,
-     "key": "Stage1DMG",
-     "type": "basic",
+     "order": 13,
+     "key": "PerceptionDrainDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    }
+   ]
+  }
+ },
+ {
+  "name": "Cantarella S6 Whispers of Sirens R5 · Phrolova + Shorekeeper · S6R5 (wuwa_calc)",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Whispers of Sirens R5, Midnight Veil 5pc, main stats 43311 CR ER Havoc atk atk. Team: Phrolova + Shorekeeper: 46,537 DPS for Cantarella of 263,349 team DPS. Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+  "author": "Riley31415 (wuwa_calc)",
+  "data": {
+   "name": "Cantarella S6 Whispers of Sirens R5 · Phrolova + Shorekeeper · S6R5 (wuwa_calc)",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Whispers of Sirens R5, Midnight Veil 5pc, main stats 43311 CR ER Havoc atk atk. Team: Phrolova + Shorekeeper: 46,537 DPS for Cantarella of 263,349 team DPS. Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+   "duration": 25,
+   "actions": [
+    {
+     "order": 1,
+     "key": "DiffusionDMG",
+     "type": "liberation",
      "count": 1,
      "buffs": [],
      "isDisabled": false
     },
     {
-     "order": 19,
-     "key": "Stage2DMG",
-     "type": "basic",
+     "order": 2,
+     "key": "RippleDMG",
+     "type": "intro",
      "count": 1,
      "buffs": [],
      "isDisabled": false
     },
     {
-     "order": 20,
+     "order": 3,
      "key": "Stage3DMG",
      "type": "basic",
      "count": 1,
@@ -178,8 +151,98 @@
      "isDisabled": false
     },
     {
-     "order": 21,
-     "key": "GracefulStepDMG",
+     "order": 4,
+     "key": "LoreleiDMG",
+     "type": "echoAttacks",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "mainEcho": "Lorelei",
+     "mainEchoRank": 5
+    },
+    {
+     "order": 5,
+     "key": "FlowingSuffocationDMG",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 6,
+     "key": "DelusiveDiveDMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 7,
+     "key": "JoltDMG",
+     "type": "skill",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 8,
+     "key": "PhantomStingStage1DMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 9,
+     "key": "FlickeringReverieDMG",
+     "type": "skill",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 10,
+     "key": "PhantomStingStage1DMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 11,
+     "key": "JoltDMG",
+     "type": "skill",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 12,
+     "key": "PhantomStingStage2DMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 13,
+     "key": "PerceptionDrainDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 14,
+     "key": "MidnightVeilDMG",
+     "type": "echoSetAttacks",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 15,
+     "key": "JoltDMG",
      "type": "skill",
      "count": 1,
      "buffs": [],
@@ -189,19 +252,19 @@
   }
  },
  {
-  "name": "Cantarella S6 Whispers of Sirens R5 · Mornye + Roccia · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Whispers of Sirens R5, Havoc Eclipse 5pc, main stats 44111 CR CR atk atk atk. Team: Mornye + Roccia (main DPS): 109,574 DPS for Cantarella of 146,015 team DPS. Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Illusion Collapse 3 = Stage3DMG × 0.50 (cut at its cancel frame). Rotation time 25.00 s (the team's loop).",
+  "name": "Cantarella S6 Whispers of Sirens R5 · Phrolova + Roccia · S6R5 (wuwa_calc)",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Whispers of Sirens R5, Rejuvenating Glow 5pc, main stats 43311 CR ER Havoc atk atk. Team: Phrolova + Roccia: 46,314 DPS for Cantarella of 250,712 team DPS. Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
-   "name": "Cantarella S6 Whispers of Sirens R5 · Mornye + Roccia · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Whispers of Sirens R5, Havoc Eclipse 5pc, main stats 44111 CR CR atk atk atk. Team: Mornye + Roccia (main DPS): 109,574 DPS for Cantarella of 146,015 team DPS. Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Illusion Collapse 3 = Stage3DMG × 0.50 (cut at its cancel frame). Rotation time 25.00 s (the team's loop).",
+   "name": "Cantarella S6 Whispers of Sirens R5 · Phrolova + Roccia · S6R5 (wuwa_calc)",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Whispers of Sirens R5, Rejuvenating Glow 5pc, main stats 43311 CR ER Havoc atk atk. Team: Phrolova + Roccia: 46,314 DPS for Cantarella of 250,712 team DPS. Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {
      "order": 1,
      "key": "DiffusionDMG",
      "type": "liberation",
-     "count": 2,
+     "count": 1,
      "buffs": [],
      "isDisabled": false
     },
@@ -218,22 +281,17 @@
      "key": "Stage3DMG",
      "type": "basic",
      "count": 1,
-     "buffs": [
-      {
-       "modifier": "talentModifierMultiply",
-       "modifierValue": -50.0
-      }
-     ],
+     "buffs": [],
      "isDisabled": false
     },
     {
      "order": 4,
-     "key": "NightmareCrownlessAttackDMG",
+     "key": "FallacyOfNoReturnDiffraction",
      "type": "echoAttacks",
      "count": 1,
      "buffs": [],
      "isDisabled": false,
-     "mainEcho": "NightmareCrownless",
+     "mainEcho": "FallacyOfNoReturn",
      "mainEchoRank": 5
     },
     {
@@ -270,48 +328,6 @@
     },
     {
      "order": 9,
-     "key": "PhantomStingStage2DMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 10,
-     "key": "PhantomStingStage3DMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 11,
-     "key": "PerceptionDrainDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 12,
-     "key": "NightmareCrownlessAttackDMG",
-     "type": "echoAttacks",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false,
-     "mainEcho": "NightmareCrownless",
-     "mainEchoRank": 5
-    },
-    {
-     "order": 13,
-     "key": "JoltDMG",
-     "type": "skill",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 14,
      "key": "FlickeringReverieDMG",
      "type": "skill",
      "count": 1,
@@ -319,7 +335,7 @@
      "isDisabled": false
     },
     {
-     "order": 15,
+     "order": 10,
      "key": "PhantomStingStage1DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -327,7 +343,7 @@
      "isDisabled": false
     },
     {
-     "order": 16,
+     "order": 11,
      "key": "JoltDMG",
      "type": "skill",
      "count": 1,
@@ -335,7 +351,7 @@
      "isDisabled": false
     },
     {
-     "order": 17,
+     "order": 12,
      "key": "PhantomStingStage2DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -343,33 +359,9 @@
      "isDisabled": false
     },
     {
-     "order": 18,
-     "key": "Stage1DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 19,
-     "key": "Stage2DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 20,
-     "key": "Stage3DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 21,
-     "key": "GracefulStepDMG",
-     "type": "skill",
+     "order": 13,
+     "key": "PerceptionDrainDMG",
+     "type": "forteCircuit",
      "count": 1,
      "buffs": [],
      "isDisabled": false
@@ -378,19 +370,19 @@
   }
  },
  {
-  "name": "Cantarella S6 Whispers of Sirens R5 · Mornye + Lynae · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Whispers of Sirens R5, Havoc Eclipse 5pc, main stats 44111 CR CR atk atk atk. Team: Mornye + Lynae (main DPS): 108,031 DPS for Cantarella of 172,714 team DPS. Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Illusion Collapse 3 = Stage3DMG × 0.50 (cut at its cancel frame). Rotation time 25.00 s (the team's loop).",
+  "name": "Cantarella S0 Whispers of Sirens R1 · Suisui + Havoc Rover · S6R5 DPS · S0R1 team (wuwa_calc)",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Whispers of Sirens R1, Midnight Veil 5pc, main stats 43311 CR ER Havoc atk atk. Team: Suisui + Havoc Rover: 12,678 DPS for Cantarella of 45,733 team DPS. Sequence procs in the loop: none. Rotation time 23.02 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
-   "name": "Cantarella S6 Whispers of Sirens R5 · Mornye + Lynae · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Whispers of Sirens R5, Havoc Eclipse 5pc, main stats 44111 CR CR atk atk atk. Team: Mornye + Lynae (main DPS): 108,031 DPS for Cantarella of 172,714 team DPS. Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Illusion Collapse 3 = Stage3DMG × 0.50 (cut at its cancel frame). Rotation time 25.00 s (the team's loop).",
-   "duration": 25,
+   "name": "Cantarella S0 Whispers of Sirens R1 · Suisui + Havoc Rover · S6R5 DPS · S0R1 team (wuwa_calc)",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Whispers of Sirens R1, Midnight Veil 5pc, main stats 43311 CR ER Havoc atk atk. Team: Suisui + Havoc Rover: 12,678 DPS for Cantarella of 45,733 team DPS. Sequence procs in the loop: none. Rotation time 23.02 s (the team's loop).",
+   "duration": 23.02,
    "actions": [
     {
      "order": 1,
      "key": "DiffusionDMG",
      "type": "liberation",
-     "count": 2,
+     "count": 1,
      "buffs": [],
      "isDisabled": false
     },
@@ -407,22 +399,17 @@
      "key": "Stage3DMG",
      "type": "basic",
      "count": 1,
-     "buffs": [
-      {
-       "modifier": "talentModifierMultiply",
-       "modifierValue": -50.0
-      }
-     ],
+     "buffs": [],
      "isDisabled": false
     },
     {
      "order": 4,
-     "key": "NightmareCrownlessAttackDMG",
+     "key": "LoreleiDMG",
      "type": "echoAttacks",
      "count": 1,
      "buffs": [],
      "isDisabled": false,
-     "mainEcho": "NightmareCrownless",
+     "mainEcho": "Lorelei",
      "mainEchoRank": 5
     },
     {
@@ -435,6 +422,14 @@
     },
     {
      "order": 6,
+     "key": "DiffusionDMG",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 7,
      "key": "DelusiveDiveDMG",
      "type": "basic",
      "count": 1,
@@ -442,16 +437,8 @@
      "isDisabled": false
     },
     {
-     "order": 7,
-     "key": "PhantomStingStage1DMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
      "order": 8,
-     "key": "PhantomStingStage2DMG",
+     "key": "PhantomStingStage1DMG",
      "type": "forteCircuit",
      "count": 1,
      "buffs": [],
@@ -459,40 +446,6 @@
     },
     {
      "order": 9,
-     "key": "PhantomStingStage3DMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 10,
-     "key": "PerceptionDrainDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 11,
-     "key": "NightmareCrownlessAttackDMG",
-     "type": "echoAttacks",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false,
-     "mainEcho": "NightmareCrownless",
-     "mainEchoRank": 5
-    },
-    {
-     "order": 12,
-     "key": "JoltDMG",
-     "type": "skill",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 13,
      "key": "FlickeringReverieDMG",
      "type": "skill",
      "count": 1,
@@ -500,7 +453,7 @@
      "isDisabled": false
     },
     {
-     "order": 14,
+     "order": 10,
      "key": "PhantomStingStage1DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -508,7 +461,7 @@
      "isDisabled": false
     },
     {
-     "order": 15,
+     "order": 11,
      "key": "JoltDMG",
      "type": "skill",
      "count": 1,
@@ -516,7 +469,7 @@
      "isDisabled": false
     },
     {
-     "order": 16,
+     "order": 12,
      "key": "PhantomStingStage2DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -524,33 +477,17 @@
      "isDisabled": false
     },
     {
-     "order": 17,
-     "key": "Stage1DMG",
-     "type": "basic",
+     "order": 13,
+     "key": "PerceptionDrainDMG",
+     "type": "forteCircuit",
      "count": 1,
      "buffs": [],
      "isDisabled": false
     },
     {
-     "order": 18,
-     "key": "Stage2DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 19,
-     "key": "Stage3DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 20,
-     "key": "GracefulStepDMG",
-     "type": "skill",
+     "order": 14,
+     "key": "MidnightVeilDMG",
+     "type": "echoSetAttacks",
      "count": 1,
      "buffs": [],
      "isDisabled": false
@@ -559,12 +496,12 @@
   }
  },
  {
-  "name": "Cantarella S6 Whispers of Sirens R5 · Shorekeeper + Sanhua · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Whispers of Sirens R5, Havoc Eclipse 5pc, main stats 43311 CR Havoc Havoc atk atk. Team: Shorekeeper + Sanhua (main DPS): 82,526 DPS for Cantarella of 91,349 team DPS. Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Illusion Collapse 3 = Stage3DMG × 0.50 (cut at its cancel frame). Rotation time 25.00 s (the team's loop).",
+  "name": "Cantarella S0 Whispers of Sirens R1 · Shorekeeper + Havoc Rover · S6R5 DPS · S0R1 team (wuwa_calc)",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Whispers of Sirens R1, Midnight Veil 5pc, main stats 43311 CR ER Havoc atk atk. Team: Shorekeeper + Havoc Rover: 12,110 DPS for Cantarella of 43,883 team DPS. Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
-   "name": "Cantarella S6 Whispers of Sirens R5 · Shorekeeper + Sanhua · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Whispers of Sirens R5, Havoc Eclipse 5pc, main stats 43311 CR Havoc Havoc atk atk. Team: Shorekeeper + Sanhua (main DPS): 82,526 DPS for Cantarella of 91,349 team DPS. Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Illusion Collapse 3 = Stage3DMG × 0.50 (cut at its cancel frame). Rotation time 25.00 s (the team's loop).",
+   "name": "Cantarella S0 Whispers of Sirens R1 · Shorekeeper + Havoc Rover · S6R5 DPS · S0R1 team (wuwa_calc)",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Whispers of Sirens R1, Midnight Veil 5pc, main stats 43311 CR ER Havoc atk atk. Team: Shorekeeper + Havoc Rover: 12,110 DPS for Cantarella of 43,883 team DPS. Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {
@@ -588,22 +525,17 @@
      "key": "Stage3DMG",
      "type": "basic",
      "count": 1,
-     "buffs": [
-      {
-       "modifier": "talentModifierMultiply",
-       "modifierValue": -50.0
-      }
-     ],
+     "buffs": [],
      "isDisabled": false
     },
     {
      "order": 4,
-     "key": "NightmareCrownlessAttackDMG",
+     "key": "LoreleiDMG",
      "type": "echoAttacks",
      "count": 1,
      "buffs": [],
      "isDisabled": false,
-     "mainEcho": "NightmareCrownless",
+     "mainEcho": "Lorelei",
      "mainEchoRank": 5
     },
     {
@@ -624,14 +556,6 @@
     },
     {
      "order": 7,
-     "key": "JoltDMG",
-     "type": "skill",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 8,
      "key": "PhantomStingStage1DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -639,49 +563,7 @@
      "isDisabled": false
     },
     {
-     "order": 9,
-     "key": "PhantomStingStage2DMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 10,
-     "key": "PhantomStingStage3DMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 11,
-     "key": "PerceptionDrainDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 12,
-     "key": "JoltDMG",
-     "type": "skill",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 13,
-     "key": "NightmareCrownlessAttackDMG",
-     "type": "echoAttacks",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false,
-     "mainEcho": "NightmareCrownless",
-     "mainEchoRank": 5
-    },
-    {
-     "order": 14,
+     "order": 8,
      "key": "FlickeringReverieDMG",
      "type": "skill",
      "count": 1,
@@ -689,7 +571,7 @@
      "isDisabled": false
     },
     {
-     "order": 15,
+     "order": 9,
      "key": "PhantomStingStage1DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -697,7 +579,7 @@
      "isDisabled": false
     },
     {
-     "order": 16,
+     "order": 10,
      "key": "JoltDMG",
      "type": "skill",
      "count": 1,
@@ -705,7 +587,7 @@
      "isDisabled": false
     },
     {
-     "order": 17,
+     "order": 11,
      "key": "PhantomStingStage2DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -713,33 +595,17 @@
      "isDisabled": false
     },
     {
-     "order": 18,
-     "key": "Stage1DMG",
-     "type": "basic",
+     "order": 12,
+     "key": "PerceptionDrainDMG",
+     "type": "forteCircuit",
      "count": 1,
      "buffs": [],
      "isDisabled": false
     },
     {
-     "order": 19,
-     "key": "Stage2DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 20,
-     "key": "Stage3DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 21,
-     "key": "GracefulStepDMG",
-     "type": "skill",
+     "order": 13,
+     "key": "MidnightVeilDMG",
+     "type": "echoSetAttacks",
      "count": 1,
      "buffs": [],
      "isDisabled": false
@@ -748,19 +614,19 @@
   }
  },
  {
-  "name": "Cantarella S6 Whispers of Sirens R5 · Suisui + Roccia · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Whispers of Sirens R5, Havoc Eclipse 5pc, main stats 44111 CR CR atk atk atk. Team: Suisui + Roccia (main DPS): 80,602 DPS for Cantarella of 92,867 team DPS. Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Illusion Collapse 3 = Stage3DMG × 0.50 (cut at its cancel frame). Rotation time 25.00 s (the team's loop).",
+  "name": "Cantarella S0 Whispers of Sirens R1 · Suisui + Jinhsi · S6R5 DPS · S0R1 team (wuwa_calc)",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Whispers of Sirens R1, Empyrean Anthem 5pc, main stats 43311 CR Havoc Havoc atk atk. Team: Suisui + Jinhsi: 11,936 DPS for Cantarella of 90,524 team DPS. Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
-   "name": "Cantarella S6 Whispers of Sirens R5 · Suisui + Roccia · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Whispers of Sirens R5, Havoc Eclipse 5pc, main stats 44111 CR CR atk atk atk. Team: Suisui + Roccia (main DPS): 80,602 DPS for Cantarella of 92,867 team DPS. Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Illusion Collapse 3 = Stage3DMG × 0.50 (cut at its cancel frame). Rotation time 25.00 s (the team's loop).",
+   "name": "Cantarella S0 Whispers of Sirens R1 · Suisui + Jinhsi · S6R5 DPS · S0R1 team (wuwa_calc)",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Whispers of Sirens R1, Empyrean Anthem 5pc, main stats 43311 CR Havoc Havoc atk atk. Team: Suisui + Jinhsi: 11,936 DPS for Cantarella of 90,524 team DPS. Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {
      "order": 1,
      "key": "DiffusionDMG",
      "type": "liberation",
-     "count": 2,
+     "count": 1,
      "buffs": [],
      "isDisabled": false
     },
@@ -777,22 +643,17 @@
      "key": "Stage3DMG",
      "type": "basic",
      "count": 1,
-     "buffs": [
-      {
-       "modifier": "talentModifierMultiply",
-       "modifierValue": -50.0
-      }
-     ],
+     "buffs": [],
      "isDisabled": false
     },
     {
      "order": 4,
-     "key": "NightmareCrownlessAttackDMG",
+     "key": "CrescentServantsDMG",
      "type": "echoAttacks",
-     "count": 1,
+     "count": 9,
      "buffs": [],
      "isDisabled": false,
-     "mainEcho": "NightmareCrownless",
+     "mainEcho": "Hecate",
      "mainEchoRank": 5
     },
     {
@@ -805,16 +666,16 @@
     },
     {
      "order": 6,
-     "key": "DelusiveDiveDMG",
-     "type": "basic",
+     "key": "DiffusionDMG",
+     "type": "liberation",
      "count": 1,
      "buffs": [],
      "isDisabled": false
     },
     {
      "order": 7,
-     "key": "JoltDMG",
-     "type": "skill",
+     "key": "DelusiveDiveDMG",
+     "type": "basic",
      "count": 1,
      "buffs": [],
      "isDisabled": false
@@ -829,48 +690,6 @@
     },
     {
      "order": 9,
-     "key": "PhantomStingStage2DMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 10,
-     "key": "PhantomStingStage3DMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 11,
-     "key": "PerceptionDrainDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 12,
-     "key": "JoltDMG",
-     "type": "skill",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 13,
-     "key": "NightmareCrownlessAttackDMG",
-     "type": "echoAttacks",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false,
-     "mainEcho": "NightmareCrownless",
-     "mainEchoRank": 5
-    },
-    {
-     "order": 14,
      "key": "FlickeringReverieDMG",
      "type": "skill",
      "count": 1,
@@ -878,7 +697,7 @@
      "isDisabled": false
     },
     {
-     "order": 15,
+     "order": 10,
      "key": "PhantomStingStage1DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -886,7 +705,7 @@
      "isDisabled": false
     },
     {
-     "order": 16,
+     "order": 11,
      "key": "JoltDMG",
      "type": "skill",
      "count": 1,
@@ -894,7 +713,7 @@
      "isDisabled": false
     },
     {
-     "order": 17,
+     "order": 12,
      "key": "PhantomStingStage2DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -902,33 +721,9 @@
      "isDisabled": false
     },
     {
-     "order": 18,
-     "key": "Stage1DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 19,
-     "key": "Stage2DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 20,
-     "key": "Stage3DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 21,
-     "key": "GracefulStepDMG",
-     "type": "skill",
+     "order": 13,
+     "key": "PerceptionDrainDMG",
+     "type": "forteCircuit",
      "count": 1,
      "buffs": [],
      "isDisabled": false

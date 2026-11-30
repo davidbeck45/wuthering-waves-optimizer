@@ -1,11 +1,11 @@
 [
  {
   "name": "Galbrena S6 Lux & Umbra R5 · Lily + Qiuyuan · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Lux & Umbra R5, Flamewing's Shadow 3pc + Flaming Clawprint 2pc, main stats 43311 CR Fusion Fusion atk atk. Team: Lily + Qiuyuan (main DPS): 288,750 DPS for Galbrena of 328,345 team DPS. Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Forte Basic - Seraphic Execution 2 = BasicAttackSeraphicExecutionStage2DMG × 0.40 (cut at its cancel frame); Forte Basic - Seraphic Execution 3 = BasicAttackSeraphicExecutionStage3DMG × 0.30 (cut at its cancel frame). Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Lux & Umbra R5, Flamewing's Shadow 3pc + Flaming Clawprint 2pc, main stats 43311 CR Fusion Fusion atk atk. Team: Lily + Qiuyuan (main DPS): 279,558 DPS for Galbrena of 322,952 team DPS. Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Forte Basic - Seraphic Execution 2 = BasicAttackSeraphicExecutionStage2DMG × 0.40 (cut at its cancel frame); Forte Basic - Seraphic Execution 3 = BasicAttackSeraphicExecutionStage3DMG × 0.30 (cut at its cancel frame). Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Galbrena S6 Lux & Umbra R5 · Lily + Qiuyuan · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Lux & Umbra R5, Flamewing's Shadow 3pc + Flaming Clawprint 2pc, main stats 43311 CR Fusion Fusion atk atk. Team: Lily + Qiuyuan (main DPS): 288,750 DPS for Galbrena of 328,345 team DPS. Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Forte Basic - Seraphic Execution 2 = BasicAttackSeraphicExecutionStage2DMG × 0.40 (cut at its cancel frame); Forte Basic - Seraphic Execution 3 = BasicAttackSeraphicExecutionStage3DMG × 0.30 (cut at its cancel frame). Rotation time 25.00 s (the team's loop).",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Lux & Umbra R5, Flamewing's Shadow 3pc + Flaming Clawprint 2pc, main stats 43311 CR Fusion Fusion atk atk. Team: Lily + Qiuyuan (main DPS): 279,558 DPS for Galbrena of 322,952 team DPS. Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Forte Basic - Seraphic Execution 2 = BasicAttackSeraphicExecutionStage2DMG × 0.40 (cut at its cancel frame); Forte Basic - Seraphic Execution 3 = BasicAttackSeraphicExecutionStage3DMG × 0.30 (cut at its cancel frame). Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {
@@ -34,6 +34,14 @@
     },
     {
      "order": 4,
+     "key": "HellstrideDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 5,
      "key": "BasicAttackStage3DMG",
      "type": "basic",
      "count": 1,
@@ -41,7 +49,7 @@
      "isDisabled": false
     },
     {
-     "order": 5,
+     "order": 6,
      "key": "ResonanceSkillEncroachDMG",
      "type": "skill",
      "count": 1,
@@ -49,7 +57,7 @@
      "isDisabled": false
     },
     {
-     "order": 6,
+     "order": 7,
      "key": "MidairAttackAshfallBarragePlungingAttackDMG",
      "type": "basic",
      "count": 1,
@@ -57,7 +65,7 @@
      "isDisabled": false
     },
     {
-     "order": 7,
+     "order": 8,
      "key": "BasicAttackStage3DMG",
      "type": "basic",
      "count": 1,
@@ -65,7 +73,7 @@
      "isDisabled": false
     },
     {
-     "order": 8,
+     "order": 9,
      "key": "ResonanceSkillAscentofMaliceDMG",
      "type": "skill",
      "count": 1,
@@ -73,7 +81,7 @@
      "isDisabled": false
     },
     {
-     "order": 9,
+     "order": 10,
      "key": "CorrosaurusAttack",
      "type": "echoAttacks",
      "count": 1,
@@ -83,7 +91,7 @@
      "mainEchoRank": 5
     },
     {
-     "order": 10,
+     "order": 11,
      "key": "HellfireAbsolutionDMG",
      "type": "liberation",
      "count": 1,
@@ -91,7 +99,7 @@
      "isDisabled": false
     },
     {
-     "order": 11,
+     "order": 12,
      "key": "BasicAttackSeraphicExecutionStage2DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -104,14 +112,6 @@
      "isDisabled": false
     },
     {
-     "order": 12,
-     "key": "HellstrideDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
      "order": 13,
      "key": "HellstrideDMG",
      "type": "forteCircuit",
@@ -121,22 +121,6 @@
     },
     {
      "order": 14,
-     "key": "BasicAttackSeraphicExecutionStage4DMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 15,
-     "key": "BasicAttackSeraphicExecutionStage5DMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 16,
      "key": "HellstrideDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -144,7 +128,31 @@
      "isDisabled": false
     },
     {
+     "order": 15,
+     "key": "BasicAttackSeraphicExecutionStage4DMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 16,
+     "key": "BasicAttackSeraphicExecutionStage5DMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
      "order": 17,
+     "key": "HellstrideDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 18,
      "key": "BasicAttackSeraphicExecutionStage3DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -157,16 +165,8 @@
      "isDisabled": false
     },
     {
-     "order": 18,
-     "key": "HellstrideDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
      "order": 19,
-     "key": "BasicAttackSeraphicExecutionStage4DMG",
+     "key": "HellstrideDMG",
      "type": "forteCircuit",
      "count": 1,
      "buffs": [],
@@ -174,7 +174,7 @@
     },
     {
      "order": 20,
-     "key": "BasicAttackSeraphicExecutionStage5DMG",
+     "key": "BasicAttackSeraphicExecutionStage4DMG",
      "type": "forteCircuit",
      "count": 1,
      "buffs": [],
@@ -182,7 +182,7 @@
     },
     {
      "order": 21,
-     "key": "HellstrideDMG",
+     "key": "BasicAttackSeraphicExecutionStage5DMG",
      "type": "forteCircuit",
      "count": 1,
      "buffs": [],
@@ -198,7 +198,7 @@
     },
     {
      "order": 23,
-     "key": "BasicAttackSeraphicExecutionStage4DMG",
+     "key": "HellstrideDMG",
      "type": "forteCircuit",
      "count": 1,
      "buffs": [],
@@ -206,7 +206,7 @@
     },
     {
      "order": 24,
-     "key": "BasicAttackSeraphicExecutionStage5DMG",
+     "key": "BasicAttackSeraphicExecutionStage4DMG",
      "type": "forteCircuit",
      "count": 1,
      "buffs": [],
@@ -214,6 +214,14 @@
     },
     {
      "order": 25,
+     "key": "BasicAttackSeraphicExecutionStage5DMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 26,
      "key": "AshenPursuitDMG",
      "type": "outro",
      "count": 1,
@@ -224,13 +232,13 @@
   }
  },
  {
-  "name": "Galbrena S6 Lux & Umbra R5 · Qiuyuan + Lucilla · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Lux & Umbra R5, Flamewing's Shadow 3pc + Flaming Clawprint 2pc, main stats 43311 CR Fusion Fusion atk atk. Team: Qiuyuan + Lucilla (main DPS): 218,813 DPS for Galbrena of 314,668 team DPS. Sequence procs in the loop: none. Rotation time 25.67 s (the team's loop).",
+  "name": "Galbrena S6 Lux & Umbra R5 · Lily + Lupa · S6R5 (wuwa_calc)",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Lux & Umbra R5, Flamewing's Shadow 3pc + Flaming Clawprint 2pc, main stats 43311 CR Fusion Fusion atk atk. Team: Lily + Lupa (main DPS): 210,229 DPS for Galbrena of 269,171 team DPS. Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
-   "name": "Galbrena S6 Lux & Umbra R5 · Qiuyuan + Lucilla · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Lux & Umbra R5, Flamewing's Shadow 3pc + Flaming Clawprint 2pc, main stats 43311 CR Fusion Fusion atk atk. Team: Qiuyuan + Lucilla (main DPS): 218,813 DPS for Galbrena of 314,668 team DPS. Sequence procs in the loop: none. Rotation time 25.67 s (the team's loop).",
-   "duration": 25.67,
+   "name": "Galbrena S6 Lux & Umbra R5 · Lily + Lupa · S6R5 (wuwa_calc)",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Lux & Umbra R5, Flamewing's Shadow 3pc + Flaming Clawprint 2pc, main stats 43311 CR Fusion Fusion atk atk. Team: Lily + Lupa (main DPS): 210,229 DPS for Galbrena of 269,171 team DPS. Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+   "duration": 25,
    "actions": [
     {
      "order": 1,
@@ -258,6 +266,14 @@
     },
     {
      "order": 4,
+     "key": "HellstrideDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 5,
      "key": "BasicAttackStage3DMG",
      "type": "basic",
      "count": 1,
@@ -265,7 +281,7 @@
      "isDisabled": false
     },
     {
-     "order": 5,
+     "order": 6,
      "key": "ResonanceSkillEncroachDMG",
      "type": "skill",
      "count": 1,
@@ -273,7 +289,7 @@
      "isDisabled": false
     },
     {
-     "order": 6,
+     "order": 7,
      "key": "MidairAttackAshfallBarragePlungingAttackDMG",
      "type": "basic",
      "count": 1,
@@ -281,7 +297,7 @@
      "isDisabled": false
     },
     {
-     "order": 7,
+     "order": 8,
      "key": "BasicAttackStage3DMG",
      "type": "basic",
      "count": 1,
@@ -289,7 +305,7 @@
      "isDisabled": false
     },
     {
-     "order": 8,
+     "order": 9,
      "key": "ResonanceSkillAscentofMaliceDMG",
      "type": "skill",
      "count": 1,
@@ -297,7 +313,7 @@
      "isDisabled": false
     },
     {
-     "order": 9,
+     "order": 10,
      "key": "CorrosaurusAttack",
      "type": "echoAttacks",
      "count": 1,
@@ -307,7 +323,7 @@
      "mainEchoRank": 5
     },
     {
-     "order": 10,
+     "order": 11,
      "key": "HellfireAbsolutionDMG",
      "type": "liberation",
      "count": 1,
@@ -315,7 +331,7 @@
      "isDisabled": false
     },
     {
-     "order": 11,
+     "order": 12,
      "key": "BasicAttackSeraphicExecutionStage2DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -323,16 +339,8 @@
      "isDisabled": false
     },
     {
-     "order": 12,
-     "key": "BasicAttackSeraphicExecutionStage3DMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
      "order": 13,
-     "key": "BasicAttackSeraphicExecutionStage4DMG",
+     "key": "BasicAttackSeraphicExecutionStage3DMG",
      "type": "forteCircuit",
      "count": 1,
      "buffs": [],
@@ -340,30 +348,6 @@
     },
     {
      "order": 14,
-     "key": "BasicAttackSeraphicExecutionStage5DMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 15,
-     "key": "HellstrideDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 16,
-     "key": "BasicAttackSeraphicExecutionStage3DMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 17,
      "key": "BasicAttackSeraphicExecutionStage4DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -371,7 +355,7 @@
      "isDisabled": false
     },
     {
-     "order": 18,
+     "order": 15,
      "key": "BasicAttackSeraphicExecutionStage5DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -379,7 +363,39 @@
      "isDisabled": false
     },
     {
+     "order": 16,
+     "key": "HellstrideDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 17,
+     "key": "BasicAttackSeraphicExecutionStage3DMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 18,
+     "key": "BasicAttackSeraphicExecutionStage4DMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
      "order": 19,
+     "key": "BasicAttackSeraphicExecutionStage5DMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 20,
      "key": "AshenPursuitDMG",
      "type": "outro",
      "count": 1,
