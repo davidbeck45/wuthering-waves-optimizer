@@ -252,27 +252,36 @@ export async function prepareTeamImport(mods: EngineMods, traced: any): Promise<
     rowsByKey.set(k, appRowsOf(data));
   }
   const echoRows: Record<string, EchoRows> = echoRowsOf(mainEchoesData as never);
-  const CAST: Record<number, string> = mods.stats.CAST_NAME;
+  // CAST_NAME holds his display names ("Tune Break", "Dodge Counter"); the mappers read the enum's own spelling, as
+  // rotation-port/export_rotations.mjs does ("TuneBreak", "DodgeCounter"): without the spaces they are the same words.
+  // Since c37c7f4 a Tune Rupture / Hack / Concord response is cast TuneBreak, and read as "Tune Break" no mapper skipped it
+  const CAST: Record<number, string> = Object.fromEntries(Object.entries(mods.stats.CAST_NAME as Record<number, string>).map(([k, v]) => [k, v.replace(/ /g, "")]));
   const NODE: Record<number, string> = mods.stats.NODE_NAME;
   // since Riley's frame-accurate engine (2026-10-02) a motion value is stored in hundredths of a percent (3178 = 31.78%)
   const MV_UNIT: number = mods.stats.MV_UNIT ?? 1;
-  const toCast = (h: any): Cast => ({
+  const INPUT: Record<number, string> = mods.stats.INPUT_NAME ?? {};
+  const toCast = (h: any): Cast => {
+    const cut = cutOfHit(h, CAST, INPUT);
+    return {
     name: h.action.name,
-    // the kit's own motion value, not the run's (see castMapper.ts `Cast.mv`)
-    mv: h.action.mv / MV_UNIT,
+    // the kit's own motion value, not the run's (see castMapper.ts `Cast.mv`); for a press cut before all its hits
+    // land, the share that landed, with the whole press in `mvFull` (rotation-port/export_rotations.mjs `cutOf()`)
+    mv: (cut ? cut.landed : h.action.mv) / MV_UNIT,
     mvRun: h.mv / MV_UNIT,
-    // a press cut at its cancel frame: the whole press's MV (frame-accurate engine)
-    mvFull: h.action.cancelOf && h.action.cancelOf.mv !== h.action.mv ? h.action.cancelOf.mv / MV_UNIT : null,
+    mvFull: cut ? h.action.mv / MV_UNIT : h.action.cancelOf && h.action.cancelOf.mv !== h.action.mv ? h.action.cancelOf.mv / MV_UNIT : null,
     count: 1,
-    cast: CAST[h.action.cast] ?? null,
+    // c37c7f4 added Cast.None (a field's hit, a queued follow-up, a tick) where the cast was unset: null, as before
+    cast: CAST[h.action.cast] === "None" ? null : CAST[h.action.cast] ?? null,
     node: NODE[h.action.node] ?? null,
     queued: !!h.queued,
     triggered: !!h.triggered,
     // what queued the cast: `source` (a HeldBuff) since the frame-accurate engine, `triggeredBy` before
     by: (h.triggeredBy ?? h.source)?.name ?? null,
     held: enemyStacksOf(h.heldEnemy),
-  });
-  const sections: Hit[][] = (traced.rotationLines as any[][]).map((lines) =>
+    };
+  };
+  // since c37c7f4 a run is one 2 minute fight ending on the rotation cut at 2:00: the loop is the last COMPLETE one
+  const sections: Hit[][] = completeRotations<any[]>(traced).map((lines) =>
     lines.flatMap((line) => mods.teamrun.hitsOf(line) as any[]).map((h) => ({ member: h.member, enemy: h.slot !== h.member, cast: toCast(h) })),
   );
   const lastSection = sections[sections.length - 1] ?? [];
@@ -456,6 +465,30 @@ export const toImportedActions = (actions: TeamAction[]): ImportedAction[] =>
 export function notInApp(keys: string[]): string[] {
   const listed = new Set(allCharactersList.map((c) => c.key));
   return [...new Set(keys.filter((k) => !listed.has(k)))];
+}
+
+/** A traced run's complete rotations: since Riley's c37c7f4 `rotationLines` ends on the rotation cut at 2:00, and
+ *  `sectionSeconds` counts only the complete ones (the opener first). The steady loop is the last of these, never the
+ *  cut tail. A run without section times (an engine before the frame-accurate one) keeps every section. */
+export function completeRotations<L>(run: { rotationLines?: L[] | null; sectionSeconds?: number[] | null }): L[] {
+  const lines = run.rotationLines ?? [];
+  const n = run.sectionSeconds?.length ?? 0;
+  return n > 0 && n <= lines.length ? lines.slice(0, n) : lines;
+}
+
+/** A press Riley's run cut before all its hits landed (since c37c7f4 there is no cancelled form, `cancelOf`: the cut
+ *  drops the bullets not committed by its frame as the fight plays): the motion value that landed, in the engine's
+ *  units, or null when nothing was cut. Read off the press's own record: `cutAt` (frames from its cast to the next
+ *  press), `nextInput` (a swap cuts nothing), each bullet's `commitFrame`; an Outro and a triggered row are never cut.
+ *  The same reading as wuwa-tools' rotation-port/export_rotations.mjs `cutOf()`. */
+export function cutOfHit(h: any, castName: Record<number, string>, inputName: Record<number, string>): { landed: number } | null {
+  const a = h?.action;
+  if (!a || a.cancelOf || h.triggered || castName[a.cast] === "Outro" || !a.bullets?.length || a.half) return null;
+  if (!(h.cutAt >= 0) || h.cutAt >= a.cutFrame) return null;
+  const next = inputName[h.nextInput];
+  if (next === "Outro" || next === "Swap In") return null; // INPUT_NAME of SwapOut and SwapIn
+  const landed = (a.bullets as any[]).reduce((n, b) => n + (b.commitFrame <= h.cutAt ? b.mv : 0), 0);
+  return landed < a.mv ? { landed } : null;
 }
 
 /** A traced run's loop length in seconds, rounded to the hundredth: its last section, the loop Riley's table times
