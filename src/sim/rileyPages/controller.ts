@@ -300,7 +300,8 @@ function onCostChange(e: Event): void {
 async function syncRouter(): Promise<void> {
   if (!router || router.currentRoute.value.hash === location.hash) return;
   try {
-    await router.replace({ hash: location.hash });
+    // the query kept (`?view=table`): a location of a hash alone resolves with none
+    await router.replace({ query: router.currentRoute.value.query, hash: location.hash });
   } catch { /* a cancelled navigation leaves the url as it is */ }
 }
 /** "At my own sequences and weapons": his select set to `mine` and his own change handler run. */

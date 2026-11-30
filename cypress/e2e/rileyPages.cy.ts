@@ -156,6 +156,17 @@ describe("Riley's Tier List and Value pages inside the app", () => {
     cy.window().its("wtMarker").should("eq", 5);
   });
 
+  it("a link to the table at his default Team Cost stays on the table when his page rewrites the address", () => {
+    cy.viewport(1280, 900);
+    // his syncHash drops `tc=s0r1` (his default) from the hash; the router's copy of that address once lost `?view=table`
+    cy.visit("/tier-list?view=table#tc=s0r1", seed());
+    loaded();
+    tierRows().should("have.length.greaterThan", 30);
+    cy.location("search").should("eq", "?view=table");
+    cy.get(".wt-riley-tierlist .tgrid").should("be.visible");
+    cy.get("[data-test-tier-board]").should("not.exist");
+  });
+
   it("My account is one tap away, never started unasked", () => {
     cy.viewport(1280, 900);
     cy.visit("/tier-list", seed());
