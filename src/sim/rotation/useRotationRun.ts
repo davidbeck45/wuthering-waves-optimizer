@@ -5,7 +5,7 @@
 // to the team's best row at the account, with a notice.
 import { computed, onBeforeUnmount, ref, shallowRef, watch, type Ref } from "vue";
 import { rileyClient, type RileyClient } from "../engine/rileyClient";
-import { bestOf, type MineSolve, type RileyAccount, type RileyPick, type RileyTeamInfo, type RunError, type RunLite, type SubsMode } from "../engine/rileyRun";
+import { UNRELEASED_MESSAGE, bestOf, type MineSolve, type RileyAccount, type RileyPick, type RileyTeamInfo, type RunError, type RunLite, type SubsMode } from "../engine/rileyRun";
 import { cuePlan, type CuePlan } from "./cueModel";
 import { extractRotation, type RotationModel } from "./extract";
 import type { RotationTarget } from "./hash";
@@ -94,7 +94,7 @@ export function useRotationRun(target: Ref<RotationTarget | null>, subs: Ref<Sub
   /** A skipped solve as the page's problem. */
   const skipped = (s: MineSolve | undefined): RunProblem =>
     s?.reason === "notInApp"
-      ? { kind: "notInApp", message: s.message ?? "A member is not released in this app yet.", notInApp: s.notInApp }
+      ? { kind: "notInApp", message: s.message ?? UNRELEASED_MESSAGE, notInApp: s.notInApp }
       : s?.reason === "noBuild"
         ? { kind: "noBuild", message: s.message ?? "No build at your account's state." }
         : s?.reason === "unknownTeam"
@@ -167,7 +167,7 @@ export function useRotationRun(target: Ref<RotationTarget | null>, subs: Ref<Sub
       const hidden = chars.filter((c) => blocked.includes(c));
       if (hidden.length) {
         run.value = null;
-        return fail({ kind: "notInApp", message: `${hidden.join(" and ")} ${hidden.length > 1 ? "are" : "is"} not released in this app yet.`, notInApp: hidden });
+        return fail({ kind: "notInApp", message: UNRELEASED_MESSAGE, notInApp: hidden });
       }
       const keys = await client.teamKeysFor(chars, signal);
       if (!keys.length && !key) {

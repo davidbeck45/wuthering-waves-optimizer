@@ -70,7 +70,7 @@ export async function plansForTeam(
           const skipped = solves[0];
           rileyNote =
             skipped?.reason === "notInApp"
-              ? `wuwa_calc's team has ${skipped.notInApp?.join(" and ")}, not released in this app: using Ryan's echo presets.`
+              ? "wuwa_calc's team has a resonator the game has not released yet: using Ryan's echo presets."
               : `wuwa_calc could not solve this team at your account (${skipped?.message ?? skipped?.reason ?? "no build"}): using Ryan's echo presets.`;
         } else {
           run = await riley.tracedRun(best.teamKey, best.best!.picks);

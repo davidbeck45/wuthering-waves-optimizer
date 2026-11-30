@@ -22,7 +22,7 @@ async function bestRow(riley: RileyToolEngine, target: TeamTarget): Promise<{ so
   const best = bestOf(solves);
   if (best?.best) return { solve: best, why: null };
   const hidden = solves.find((s) => s.reason === "notInApp");
-  if (hidden) return { solve: null, why: `has ${(hidden.notInApp ?? []).map(characterName).join(" and ") || "a character"}, not released in this app yet` };
+  if (hidden) return { solve: null, why: "has a resonator the game has not released yet" };
   if (solves.length && solves.every((s) => s.reason === "noBuild")) return { solve: null, why: "wuwa_calc's loop for it needs a higher sequence than your account has" };
   return { solve: null, why: `wuwa_calc could not run it${solves.find((s) => s.message)?.message ? `: ${solves.find((s) => s.message)!.message}` : ""}` };
 }

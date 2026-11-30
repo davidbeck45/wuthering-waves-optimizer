@@ -244,6 +244,10 @@ export interface RunLite {
 
 /** Why `tracedRun` refused: same vocabulary as `MineSolve.reason`. */
 export type RunError = Error & { reason: NonNullable<MineSolve["reason"]> | "stalePicks"; notInApp?: string[] };
+/** Why a team with an unreleased member is skipped, with no name in it: his list names resonators the game has not
+ *  released (Anna and Lucielle since his c37c7f4), and no page or tool may name them. `notInApp` keeps the keys. */
+export const UNRELEASED_MESSAGE = "This team has a resonator the game has not released yet";
+
 const runError = (reason: RunError["reason"], message: string, extra: Partial<RunError> = {}): RunError =>
   Object.assign(new Error(message), { reason }, extra) as RunError;
 
@@ -745,7 +749,7 @@ export function solveOne(E: RileyEngine, teamKey: string, opts: RunOptions = {})
   const base = { teamKey, names, appKeys, fieldable };
   const hidden = hiddenOf(appKeys, opts.blocked);
   if (hidden.length) {
-    return { ...base, status: "skipped", reason: "notInApp", notInApp: hidden, message: `${hidden.join(" and ")} ${hidden.length > 1 ? "are" : "is"} not released in this app yet`, best: null };
+    return { ...base, status: "skipped", reason: "notInApp", notInApp: hidden, message: UNRELEASED_MESSAGE, best: null };
   }
   const subs = opts.subs ?? DEFAULT_SUBS;
   const filters = mineFilters(E, subs);
@@ -797,7 +801,7 @@ export function traceLive(E: RileyEngine, teamKey: string, picks: RileyPick[] | 
   const members = teamOf(E, teamKey);
   if (!members) throw runError("unknownTeam", `wuwa_calc ${E.commit} has no team ${teamKey}`);
   const hidden = hiddenOf(members.map((m) => appKeyOf(m.name)), opts.blocked);
-  if (hidden.length) throw runError("notInApp", `${hidden.join(" and ")} ${hidden.length > 1 ? "are" : "is"} not released in this app yet`, { notInApp: hidden });
+  if (hidden.length) throw runError("notInApp", UNRELEASED_MESSAGE, { notInApp: hidden });
   let chosen = picks?.map(normPick) ?? null;
   if (!chosen) {
     const solved = solveOne(E, teamKey, opts);
@@ -816,7 +820,7 @@ export function fightCurve(E: RileyEngine, teamKey: string, picks: RileyPick[], 
   const members = teamOf(E, teamKey);
   if (!members) throw runError("unknownTeam", `wuwa_calc ${E.commit} has no team ${teamKey}`);
   const hidden = hiddenOf(members.map((m) => appKeyOf(m.name)), opts.blocked);
-  if (hidden.length) throw runError("notInApp", `${hidden.join(" and ")} ${hidden.length > 1 ? "are" : "is"} not released in this app yet`, { notInApp: hidden });
+  if (hidden.length) throw runError("notInApp", UNRELEASED_MESSAGE, { notInApp: hidden });
   const combos = combosOf(E, teamKey, members, picks.map(normPick));
   if (!spread) return toFightCurve(E, E.teamrun.runTeam(teamKey, members, combos, false));
   if (spread !== "trace") {

@@ -40,6 +40,20 @@ describe("resonators the app has not released", () => {
     const key = shut[0]!.key;
     const picks = shut[0]!.members.map(() => ZERO);
     expect(() => h.tracedRun(key, picks)).toThrow(expect.objectContaining({ reason: "notInApp" }) as unknown as RunError);
-    expect(() => fightCurve(h.engine, key, picks, { blocked: h.blocked })).toThrow(/not released in this app/);
+    expect(() => fightCurve(h.engine, key, picks, { blocked: h.blocked })).toThrow(/not released yet/);
+  }, LOAD);
+
+  it("are never named in the words a skipped team carries (a page, the energy check and the assistant repeat them)", () => {
+    const shut = h.teams.filter((t) => t.members.some((m) => h.blocked.includes(m.appKey))).slice(0, 5);
+    const words: string[] = h.solveMine(shut.map((t) => t.key)).map((s) => s.message ?? "");
+    const picks = shut[0]!.members.map(() => ZERO);
+    for (const run of [() => h.tracedRun(shut[0]!.key, picks), () => fightCurve(h.engine, shut[0]!.key, picks, { blocked: h.blocked })]) {
+      try { run(); } catch (e) { words.push((e as Error).message); }
+    }
+    expect(words.length).toBe(7);
+    for (const w of words) {
+      expect(w).toMatch(/resonator the game has not released yet/);
+      for (const name of [...h.blocked, ...shut.flatMap((t) => t.members.map((m) => m.name))]) expect(w).not.toContain(name);
+    }
   }, LOAD);
 });

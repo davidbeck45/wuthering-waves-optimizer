@@ -260,12 +260,13 @@ describe("refusals, on a fake engine", () => {
     expect(rot.why).toMatch(/not one of wuwa_calc's current compositions/);
   });
 
-  it("an unreleased member is named", async () => {
+  it("an unreleased member is not named", async () => {
     const hidden = fake({
       teamKeysFor: async () => ["t1"],
       solveMine: async (keys) => keys.map((teamKey) => ({ teamKey, names: [], appKeys: [], status: "skipped" as const, reason: "notInApp" as const, notInApp: ["Lily"], fieldable: false, best: null })),
     });
     const rot = await call("team_rotation", { team: "1" }, hidden);
-    expect(rot.why).toMatch(/Lily, not released in this app/);
+    expect(rot.why).toBe("has a resonator the game has not released yet");
+    expect(rot.why).not.toContain("Lily");
   });
 });
