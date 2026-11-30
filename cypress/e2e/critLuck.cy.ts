@@ -140,7 +140,7 @@ describe("Crit luck on the fight pages", () => {
 
   it("puts a DPS range under the rotation view's headline", () => {
     cy.viewport(412, 915);
-    cy.visit("/rotation#team=t404", seed()); // Shorekeeper · Lynae · Iuno, a stock wuwa_calc team
+    cy.visit("/rotation#chars=Shorekeeper,Lynae,Iuno", seed()); // a stock wuwa_calc team, by its members (t404 named another team on his 211d7d0)
     cy.get("[data-test-rotation-dps]", { timeout: 90000 }).should("be.visible");
     cy.get("[data-test-rotation-dps-range]")
       .should("be.visible")

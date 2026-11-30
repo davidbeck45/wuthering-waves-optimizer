@@ -686,7 +686,7 @@ describe("phone layout", () => {
     };
     for (const [width, height] of [[412, 915], [360, 800]] as const) {
       cy.viewport(width, height);
-      cy.visit("/rotation#team=t404", seed);
+      cy.visit("/rotation#chars=Shorekeeper,Lynae,Iuno", seed);
       cy.get('[data-test-rotation-block="loop1"]', { timeout: 90000 }).should("be.visible");
       expectNoHorizontalScroll(`/rotation cue card at ${width}`);
       cy.get("[data-test-rotation-play-open]").click();
@@ -695,7 +695,7 @@ describe("phone layout", () => {
         expect($el[0].scrollWidth, `play mode width at ${width}`).to.be.at.most($el[0].clientWidth);
       });
       cy.get("[data-test-rotation-play-exit]").click();
-      cy.visit("/rotation#team=t404&tab=timeline", seed);
+      cy.visit("/rotation#chars=Shorekeeper,Lynae,Iuno&tab=timeline", seed);
       cy.get("[data-test-rotation-timeline-phone]", { timeout: 90000 }).should("be.visible");
       cy.get("[data-test-rotation-phone-lane]").should("have.length", 3);
       cy.get("[data-test-rotation-kill]").should("have.length.greaterThan", 0);

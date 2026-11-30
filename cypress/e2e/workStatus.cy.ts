@@ -85,7 +85,7 @@ describe("long computes, said to a screen reader", () => {
 
   it("/rotation says when the rotation is ready", () => {
     cy.viewport(412, 915);
-    cy.visit("/rotation#team=t404", seed());
+    cy.visit("/rotation#chars=Shorekeeper,Lynae,Iuno", seed());
     expectStartAndEnd("Working out this rotation", "Rotation ready");
   });
 });
