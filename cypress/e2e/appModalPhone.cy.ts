@@ -101,4 +101,24 @@ describe("Ryan's AppModal dialogs on a phone", () => {
       expect(body.scrollWidth, "the guide does not scroll sideways").to.be.at.most(body.clientWidth + 1);
     });
   });
+
+  // § 42 d: plus's Sequence breakpoints block above his preset cards in the Rotation presets dialog
+  it("keeps the rotation presets' cards on the first screen under the Sequence breakpoints block", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/", phone(1.3, true));
+    cy.richSelect("[data-test-character-select]", "Aemeath", { search: "Aemeath" });
+    cy.get('[data-test-calculator-nav="rotations"]').click();
+    cy.get('[data-test="rotations-overflow-menu"]').click();
+    cy.get('[data-test-rotations-action="presets"]').click();
+    cy.get("[data-test-rotations-presets-modal]", { timeout: 30000 }).should("have.attr", "open");
+    cy.get("[data-test-rotations-breakpoints]", { timeout: 30000 }).should("contain.text", "Sequence breakpoints");
+    cy.viewport(360, 780);
+    cy.get("[data-test-rotations-presets-modal] .app-modal__body").should(($body) => {
+      const body = $body[0]!;
+      const block = body.querySelector<HTMLElement>("[data-test-rotations-breakpoints]")!;
+      const card = body.querySelector<HTMLElement>("[data-test-rotations-presets] .card")!;
+      expect(block.getBoundingClientRect().height, "the breakpoints block's height").to.be.at.most(780 * 0.45);
+      expect(card.getBoundingClientRect().top, "the first preset card inside the dialog's first screen").to.be.lessThan(body.getBoundingClientRect().bottom);
+    });
+  });
 });

@@ -2201,7 +2201,12 @@ html.wt-ai-docked #wt-app .contain {
        b) § 26's rating guide table ("Points for this character", the guide's only `table-sm max-w-lg`): fixed layout
           and wrapping cells, 400 px wide at 360 otherwise.
        c) His title bar at 130 % text: the title is `truncate`, so "Import echoes from a screenshot" read "Import
-          echoes from a sc…" at 412 px; it wraps instead. His ✕ and Back are `btn-sm`, 42 px at 130 %: 44 px. */
+          echoes from a sc…" at 412 px; it wraps instead. His ✕ and Back are `btn-sm`, 42 px at 130 %: 44 px.
+       d) The Rotation presets dialog (CalculatorRotationsPresetsModal.vue): plus's "Sequence breakpoints" block sits
+          above his preset cards in one scrolling body (#648 dropped his own 60vh list, the block was inside it
+          before too). One paragraph per loadout: at 360 px and 130 % text Aemeath's block is 751 px tall in a
+          dialog 676 px tall, so no preset card was on the first screen. The block keeps 40 % of the screen and scrolls inside it; the cards
+          follow on the first screen. Every width (the dialog is his small centered box there too). */
 @media (max-width: 767px) {
   .app-modal__body:has(> [data-test-phone-echo-batch]) {
     display: flex;
@@ -2238,4 +2243,10 @@ html.wt-ai-docked #wt-app .contain {
     width: 44px;
     height: 44px;
   }
+}
+[data-test-rotations-presets-modal] [data-test-rotations-breakpoints] {
+  max-height: 40vh;
+  max-height: 40dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
