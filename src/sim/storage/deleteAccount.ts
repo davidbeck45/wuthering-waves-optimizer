@@ -89,6 +89,7 @@ export const STORAGE_RULES: readonly StorageRule[] = [
   { key: "wtplus:endgame:clears", area: "local", fate: "goes", backup: "account", why: "the clears you logged, each beside what the check gave that team" },
   { key: "wuwa.solves.v1", area: "local", fate: "goes", backup: "cache", why: "the rankings page's solves, the ones at your account among them" },
   { key: "wuwa.owned.v1", area: "local", fate: "goes", backup: "account", why: "the rankings' Value page: the resonators you said you own" },
+  { key: "wuwa.backdrops", area: "local", fate: "goes", backup: "cache", why: "the rankings' team pages: each team you opened and its banner art, kept to draw it first" },
   { key: "wtplus:rosterValue.applied", area: "local", fate: "goes", backup: "marker", why: "Roster value: the resonators Tools+ last ticked from your account, so ticks you changed by hand are told apart and kept" },
   { key: "wtplus-results", area: "indexedDB", fate: "goes", by: "savedResults", backup: "cache", why: "saved results (stores meta and data): rankings, the investment plan, echo checks, Echo Lab, weapon value" },
   { key: "wtplus:myRankings:last", area: "session", fate: "goes", by: "savedResults", backup: "cache", why: "this tab's copy of My rankings" },
@@ -140,6 +141,8 @@ export const STORAGE_RULES: readonly StorageRule[] = [
   { key: "wuwa.logColumns", area: "local", fate: "stays", backup: "preference", why: "its log's column order" },
   { key: "wuwa.copyMode", area: "local", fate: "stays", backup: "preference", why: "its copy format" },
   { key: "wuwa.teamViews", area: "local", fate: "stays", backup: "preference", why: "the tabs its team page last showed" },
+  { key: "wuwa.banners", area: "local", fate: "stays", backup: "preference", why: "its team pages' banner switch (on or off)" },
+  { key: "wuwa.peebs", area: "local", fate: "stays", backup: "preference", why: "its picture switch (on or off)" },
 
   // ---- records about the game, not about builds
   { key: "wtplus:convene:history", area: "local", fate: "stays", backup: "account", why: "your Convene pull history: the game drops pulls after six months, so it cannot be fetched again; My pulls has its own Forget" },
