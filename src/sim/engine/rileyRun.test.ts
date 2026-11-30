@@ -136,7 +136,12 @@ describe("tracedRun → RunLite", () => {
     expect(run.hits.every((x, i) => i === 0 || x[0] >= run.hits[i - 1]![0])).toBe(true);
     expect(run.hits.every((x) => x[0] <= frames)).toBe(true);
     expect(Object.values(run.bySlot).reduce((a, b) => a + b, 0)).toBeCloseTo(run.total, 1);
-    expect(run.sectionSeconds.reduce((a, b) => a + b, 0)).toBeCloseTo(run.seconds, 3);
+    // the rotations that finished inside the fight, one time and one total each: since Riley's c37c7f4 the fight plays
+    // the full 2 minutes and the one the cut stopped part-way has neither (the fixture's loops end at 106.4 s of 120)
+    expect(run.sectionSeconds).toHaveLength(run.sectionTotals.length);
+    expect(run.seconds).toBe(120);
+    expect(run.sectionSeconds.reduce((a, b) => a + b, 0)).toBeCloseTo(106.3834, 3);
+    expect(run.rows.some((r) => r.section === run.sectionSeconds.length)).toBe(true);
     expect(run.slots.slice(0, 3)).toEqual(SYNTHETIC_TEAM);
     expect(run.slots).toContain("Tune Break");
     expect(run.rows.length).toBeGreaterThan(50);
@@ -152,8 +157,10 @@ describe("tracedRun → RunLite", () => {
     expect(share).toBeLessThanOrEqual(1);
     const withBuffs = run.rows.find((r) => r.held.global.length)!;
     expect(heldOf(run, withBuffs, "global")[0]).toEqual({ name: expect.any(String), source: expect.any(String), left: expect.any(Number) });
-    expect(run.rows.some((r) => r.endsLoop)).toBe(true);
-    expect(new Set(run.rows.map((r) => r.section))).toEqual(new Set([0, 1, 2, 3]));
+    // Riley's c37c7f4 no longer marks the Outro that ends a loop (his snapshot's endsLoop is gone; nothing in plus read it)
+    expect(run.rows.some((r) => r.endsLoop)).toBe(false);
+    // the opener, three loops, and the one the 2-minute cut stopped
+    expect(new Set(run.rows.map((r) => r.section))).toEqual(new Set([0, 1, 2, 3, 4]));
   });
 
   it("gives every hit its crit, the way each row reads it (crit luck)", () => {
@@ -242,12 +249,15 @@ describe("countedHits", () => {
     expect(countedHits(runOf(hits, 115))).toEqual(hits);
   });
 
-  it("on the real engine: the counted hits are the run's fightTotal to the point, and the fixture team's last Outro is out", () => {
+  it("on the real engine: the counted hits are the run's fightTotal to the point, and the 2-minute cut drops no hit of the fixture team", () => {
     const { run: live } = traceLive(E, best.teamKey, best.best!.picks, { account: SYNTHETIC_ACCOUNT });
     const kept = countedHits(live);
     expect(kept.reduce((s, x) => s + x.avg, 0)).toBe(live.fightTotal);
     const frames = Math.round(live.seconds * 60);
-    expect((live.state.hits as any[]).filter((x) => x.at <= frames).length - kept.length).toBe(1);
+    // since Riley's c37c7f4 the fight ends on the 2-minute cut, not on the last loop's Outro (821f8db dropped 1 hit
+    // there): no Outro lands on frame 7200 of this run, so every hit up to it counts
+    expect(frames).toBe(7200);
+    expect((live.state.hits as any[]).filter((x) => x.at <= frames).length - kept.length).toBe(0);
   }, 60_000);
 });
 

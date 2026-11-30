@@ -182,7 +182,7 @@ export interface RunRow {
   /** queued by something else / a follow-up that fired during a group / the Outro that closes a loop */
   triggered?: true;
   spill?: true;
-  endsLoop?: true;
+  endsLoop?: true; // never set since Riley's c37c7f4 (his snapshot no longer carries it)
   /** the owner's energy and concerto once the press is in, as his Energy column shows them (×100) */
   energy: number;
   concerto: number;
@@ -410,6 +410,23 @@ function loggedCrit(e: { avg: number; crit: number; noCrit: number }, crit: [num
  *  drops each hit's `res` once it is filed, so which hits on the last frame were an Outro's is read back from the run's
  *  own `fightTotal` (the whole numbers of every counted hit): the last frame's hits that make it up are the ones kept.
  *  An engine without `fightTotal`, or a last frame whose hits no subset of adds up, keeps them all (the rule before). */
+/** A press's cancel tag. Riley's c37c7f4 dropped the written tag (`snap.tag`, "jump cancel", "instant swap" …): his page
+ *  now reads it off where the press was cut and the next press's input (page/display.ts `tagOf`), as "<word> @ <n>f"
+ *  with the word dash / jump / swap / break / cancel — the same reading here, so the seam needs no page module. The
+ *  written tag is kept where an engine still has one. */
+export function pressTag(St: any, s: any): string | null {
+  if (s.tag != null && typeof s.tag === "string") return s.tag;
+  const press = s.action;
+  const cut = Number(s.cutAt);
+  if (!press || !Number.isFinite(cut)) return null;
+  const I = St.Input ?? {};
+  const pressed = cut - (Number(s.inputDelay) || 0);
+  if (cut < 0 || press.input === I.Background || cut === press.animFrames || pressed >= press.animFrames) return null;
+  const next = s.nextInput;
+  const word = next === I.Dash || next === I.SuccessfulDodge ? "dash" : next === I.Jump ? "jump" : next === I.SwapOut ? "swap" : next === I.TuneBreak ? "break" : "cancel";
+  return `${word} @ ${cut}f`;
+}
+
 export function countedHits(run: any): any[] {
   const frames = Math.round(Number(run.seconds) * FPS);
   const all = (run.state.hits as any[]).filter((h) => !(h.at > frames));
@@ -573,7 +590,8 @@ export function toRunLite(E: RileyEngine, run: any, meta: { picks: RileyPick[]; 
     const slot = slotOf(String(s.slot ?? s.member));
     if (slot !== row.member) row.slot = slot;
     if (line.id !== s.action.name) row.label = String(line.id);
-    if (s.tag) row.tag = String(s.tag);
+    const tag = pressTag(St, s);
+    if (tag) row.tag = tag;
     if (s.triggered) row.triggered = true;
     if (line.spill) row.spill = true;
     if (s.endsLoop) row.endsLoop = true;

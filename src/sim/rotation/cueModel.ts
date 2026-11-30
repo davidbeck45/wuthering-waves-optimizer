@@ -124,7 +124,9 @@ export function cuePlan(model: RotationModel): CuePlan {
     loopTarget: loopBlock && loopBlock.key !== "opener" ? loopBlock.seconds : model.run.sectionSeconds[1] ?? model.run.seconds,
     passSeconds,
     sectionSeconds: model.run.sectionSeconds,
-    fightSeconds: model.run.seconds,
+    // the fight the plan plays: to where the loops end (Riley's c37c7f4 runs on to the 2-minute cut part-way into
+    // another loop, which the plan's last block already teaches)
+    fightSeconds: model.frames / model.fps,
     steps,
     loopStart,
     wrap: model.visits.find((v) => v.wrap) ?? null,

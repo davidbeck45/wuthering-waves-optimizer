@@ -16,6 +16,7 @@
 // the next visit's start, and the visits of a section add up to its seconds exactly.
 import type { RunLite, RunRow } from "../engine/rileyRun";
 import { sameToken, tokenOf, type CueToken } from "./tokens";
+import { loopsEnd } from "../endgame/killTime";
 
 export interface CueChip extends CueToken {
   /** indices into `run.rows` this chip stands for */
@@ -247,8 +248,13 @@ function mergeChips(chips: CueChip[]): CueChip[] {
 
 export function extractRotation(run: RunLite): RotationModel {
   const fps = run.units.fps || 60;
-  const frames = Math.round(run.seconds * fps);
-  const rows = run.rows;
+  // Riley's c37c7f4 plays the whole 2 minutes: the rotations that finished inside them are the sections, and the one
+  // the cut stopped part-way plays on to the fight's end. The visits, passes and lanes end where the loops end (that
+  // rotation's presses are no pass to learn, and its rows are the list's tail); its hits stay in the damage curve.
+  const fightFrames = Math.round(run.seconds * fps);
+  const frames = Math.min(fightFrames, Math.round(loopsEnd(run) * fps));
+  const cutAt = frames < fightFrames ? run.rows.findIndex((r) => r.section >= run.sectionSeconds.length) : -1;
+  const rows = cutAt >= 0 ? run.rows.slice(0, cutAt) : run.rows;
   const sections = sectionsOf(run, frames);
 
   /* ---- visits: the presses, split where the pressing member changes */
@@ -312,7 +318,7 @@ export function extractRotation(run: RunLite): RotationModel {
     cumFrames.push(at);
     cumDamage.push(running);
     while (vi < visits.length - 1 && at >= visits[vi]!.end) vi++;
-    if (visits[vi]) visits[vi]!.damage += avg;
+    if (visits[vi] && (frames === fightFrames || at < frames)) visits[vi]!.damage += avg;
   }
   const fightTotal = running;
 
@@ -455,7 +461,7 @@ export function extractRotation(run: RunLite): RotationModel {
       return { hp, seconds: cumFrames[lo]! / fps, extrapolated: false };
     }
     if (!(loopDps > 0)) return null;
-    return { hp, seconds: frames / fps + (hp - fightTotal) / loopDps, extrapolated: true };
+    return { hp, seconds: fightFrames / fps + (hp - fightTotal) / loopDps, extrapolated: true };
   };
 
   return { run, fps, frames, sections, visits, lanes, buffs, gauges, cumulative: { frames: cumFrames, damage: cumDamage }, fightTotal, loopDps, killAt };

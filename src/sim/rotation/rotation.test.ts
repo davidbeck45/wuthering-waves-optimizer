@@ -16,6 +16,7 @@ import { variantLabels } from "./useRotationRun";
 import { setLabel } from "../echoLab/echoLabView";
 import { sonataText } from "../echoPlan/catalog";
 import { shortName, stagesOf, tokenOf, tokenText } from "./tokens";
+import { loopsEnd } from "../endgame/killTime";
 
 const RUN = fixture as unknown as RunLite;
 const model = extractRotation(RUN);
@@ -56,6 +57,12 @@ describe("tokens", () => {
     expect(tokenOf({ action: "Echo - Hyvatia", cast: "Echo", tag: "instant swap" })).toMatchObject({ text: "Echo", cancel: "swap", tag: "instant swap" });
     expect(tokenOf({ action: "Basic - X 3", cast: "Basic", tag: "dodge cancel" }).cancel).toBe("dodge");
     expect(tokenOf({ action: "Basic - X 3", cast: "Basic", tag: "mash cancel" }).cancel).toBeUndefined();
+    // Riley's c37c7f4 reads a press's tag off its cut and the next input: "<word> @ <n>f" (rileyRun.ts pressTag)
+    expect(tokenOf({ action: "Basic - X 3", cast: "Basic", tag: "dash @ 14f" }).cancel).toBe("dodge");
+    expect(tokenOf({ action: "Basic - X 3", cast: "Basic", tag: "jump @ 9f" }).cancel).toBe("jump");
+    expect(tokenOf({ action: "Echo - Hyvatia", cast: "Echo", tag: "swap @ 2f" })).toMatchObject({ cancel: "swap", tag: "swap @ 2f" });
+    expect(tokenOf({ action: "Basic - X 3", cast: "Basic", tag: "cancel @ 20f" }).cancel).toBeUndefined();
+    expect(tokenOf({ action: "Basic - X 3", cast: "Basic", tag: "break @ 20f" }).cancel).toBeUndefined();
   });
 
   it("writes waits, named groups, repeats and odd chains", () => {
@@ -88,7 +95,9 @@ describe("extract on the fixture", () => {
     expect(model.visits[0]!.start).toBe(0);
     expect(model.visits[model.visits.length - 1]!.end).toBe(model.frames);
     // every press is on exactly one chip
-    const pressed = RUN.rows.flatMap((r, i) => (isPress(r) && r.member >= 0 ? [i] : []));
+    // the rows of the rotations that finished: since Riley's c37c7f4 the fight runs on to the 2-minute cut part-way
+    // into another one, whose rows are the list's tail and no visit (extract.ts)
+    const pressed = RUN.rows.flatMap((r, i) => (isPress(r) && r.member >= 0 && r.section < RUN.sectionSeconds.length ? [i] : []));
     expect(model.visits.flatMap((v) => v.chips.flatMap((c) => c.rows)).sort((a, b) => a - b)).toEqual(pressed);
   });
 
@@ -97,7 +106,7 @@ describe("extract on the fixture", () => {
     // the loops open on the first member's swap-in, played at the end of the section before: each pass still lasts a section
     for (const s of [1, 2, 3]) expect(Math.abs(plan.passSeconds[s]! - RUN.sectionSeconds[s]!) * 60).toBeLessThanOrEqual(1);
     const wrap = plan.wrap ? plan.wrap.seconds : 0;
-    expect(Math.abs(plan.passSeconds.reduce((a, b) => a + b, 0) + wrap - RUN.seconds) * 60).toBeLessThanOrEqual(1);
+    expect(Math.abs(plan.passSeconds.reduce((a, b) => a + b, 0) + wrap - loopsEnd(RUN)) * 60).toBeLessThanOrEqual(1);
     // Σ frames really does fall short on this run (the folded "Basic - Origin Calculus 123" carries its last stage only)
     const sumFrames = RUN.rows.filter((r) => isPress(r) && r.section === 0).reduce((n, r) => n + r.frames, 0);
     expect(sumFrames).toBeLessThan(RUN.sectionSeconds[0]! * 60 - 60);
@@ -126,7 +135,10 @@ describe("extract on the fixture", () => {
 
   it("files Tune Breaks and Outro-ready under the visit on field", () => {
     const iuno = model.visits.find((v) => v.section === 1 && RUN.members[v.member]!.name === "Iuno")!;
-    expect(iuno.checkpoints.map((c) => c.kind)).toEqual(expect.arrayContaining(["energy", "concerto", "tune"]));
+    expect(iuno.checkpoints.map((c) => c.kind)).toEqual(expect.arrayContaining(["energy", "concerto"]));
+    // on 8dab999 the loop's Tune Break fires at frame 1816, on Shorekeeper's swap-in visit (Iuno's on 821f8db)
+    const tune = model.visits.filter((v) => v.section === 1 && v.checkpoints.some((c) => c.kind === "tune"));
+    expect(tune.map((v) => RUN.members[v.member]!.name)).toEqual(["Shorekeeper"]);
     for (const v of model.visits) for (const c of v.checkpoints) expect(c.after).toBeLessThan(v.chips.length);
   });
 
@@ -135,7 +147,7 @@ describe("extract on the fixture", () => {
     for (let i = 1; i < all.length; i++) expect(all[i]![0]).toBeGreaterThanOrEqual(all[i - 1]![1]);
     expect(model.lanes.reduce((n, l) => n + l.share, 0)).toBeCloseTo(1, 6);
     const ticks = model.lanes.reduce((n, l) => n + l.ticks.length, 0);
-    expect(ticks).toBe(RUN.rows.filter((r) => r.member >= 0).length);
+    expect(ticks).toBe(RUN.rows.filter((r) => r.member >= 0 && r.section < RUN.sectionSeconds.length).length);
   });
 
   it("keeps every uptime in [0, 1] and the stack counts out of the names", () => {
@@ -195,7 +207,8 @@ describe("extract on the fixture", () => {
     const twice = model.killAt(2 * model.fightTotal)!;
     expect(twice.extrapolated).toBe(true);
     const loopDps = RUN.sectionTotals[3]! / RUN.sectionSeconds[3]!;
-    expect(twice.seconds).toBeCloseTo(model.frames / model.fps + model.fightTotal / loopDps, 6);
+    // past the fight's own end (120 s on 8dab999, after the loops' 106.4 s), at the last loop's DPS
+    expect(twice.seconds).toBeCloseTo(RUN.seconds + model.fightTotal / loopDps, 6);
     expect(model.killAt(0)).toBeNull();
   });
 
@@ -243,7 +256,7 @@ describe("the cue plan", () => {
     const loop = plan.blocks[1]!;
     expect(RUN.members[loop.visits[0]!.member]!.name).toBe("Shorekeeper");
     expect(loop.visits[0]!.chips[0]!.text).toBe("Intro");
-    expect(loop.seconds).toBeCloseTo(25.1333, 3); // 26.55 on wuwa_calc e95d4e6
+    expect(loop.seconds).toBeCloseTo(26.1167, 3); // 25.1333 on 821f8db, 26.55 on wuwa_calc e95d4e6
     expect(plan.loopTarget).toBe(loop.seconds);
     // since his 211d7d0 the fight closes on the last loop's Outro (Iuno's, frame 6145): no cut-off swap-in follows it,
     // so nothing is dropped as a wrap (on e95d4e6 Shorekeeper's Intro at 6430 was, cut off by the end at 6511)
@@ -325,8 +338,9 @@ describe("the Discord export", () => {
     const text = discordText(pinned, cuePlan(pinned), { url: "https://example.test/rotation#team=t404", spreadLabel: "my echoes" });
     expect(text).toMatchSnapshot();
     expect(text.split("\n").filter((l) => l.startsWith("> "))).toHaveLength(6);
-    expect(text).toContain("__Loop ×3__ (25.1 s)");
-    expect(text).toContain("> **Lynae** Intro › E › Echo › R › BA › BA×3 › BA › Outro · 6.7 s"); // 7.1 s on e95d4e6
+    expect(text).toContain("__Loop ×3__ (26.1 s)");
+    // a cancel the 8dab999 run reads off the cut (dash / jump / swap), none on 821f8db's written tags here; 6.7 s on 821f8db, 7.1 s on e95d4e6
+    expect(text).toContain("> **Lynae** Intro › E › Echo › R › BA [jump] › BA×3 › BA [swap] › Outro · 6.8 s");
     expect(text.length).toBeLessThan(DISCORD_LIMIT);
     expect(text).toContain("…then Shorekeeper again: the loop starts over.");
   });
@@ -406,12 +420,12 @@ describe("the play-mode clock", () => {
     s = advancePlayer(s, plan, 13000);
     expect(s.laps).toHaveLength(0);
     // the opener's last swap → loop 1: one lap, its gap against the engine's pass
-    s = advancePlayer(s, plan, 29000);
+    s = advancePlayer(s, plan, 30000);
     expect(s.step).toBe(plan.loopStart);
-    expect(s.laps).toEqual([{ section: 0, seconds: 28, target: plan.passSeconds[0] }]);
-    expect(gapText(28, plan.passSeconds[0]!)).toMatch(/^\+1\.0 s$/); // the opener is 27.0 s on 821f8db (27.5 on e95d4e6)
+    expect(s.laps).toEqual([{ section: 0, seconds: 29, target: plan.passSeconds[0] }]);
+    expect(gapText(29, plan.passSeconds[0]!)).toMatch(/^\+1\.0 s$/); // the opener is 28.0 s on 8dab999 (27.0 on 821f8db, 27.5 on e95d4e6)
     // to the last swap of loop 3, then round to loop 1 again
-    let t = 29000;
+    let t = 30000;
     while (s.step < plan.steps.length - 1) s = advancePlayer(s, plan, (t += 9000));
     s = advancePlayer(s, plan, (t += 9000));
     expect(s.step).toBe(plan.loopStart);
@@ -511,7 +525,9 @@ describe("on the real engine", () => {
     const live = traceLive(riley.engine, best.teamKey, best.best!.picks, { account: riley.account, blocked: riley.blocked }).run;
     const lines = (live.rotationLines as Array<Array<{ aggregate?: boolean }>>).flat().filter((l) => !l.aggregate).length;
     expect(run.rows.length).toBe(lines);
-    expect(m.lanes.reduce((n, l) => n + l.ticks.length, 0) + run.rows.filter((r) => r.member < 0).length).toBe(lines);
+    // the lanes stop where the loops end: the cut-off rotation's rows (8dab999 plays on to 120 s) are no tick
+    const looped = run.rows.filter((r) => r.section < run.sectionSeconds.length);
+    expect(m.lanes.reduce((n, l) => n + l.ticks.length, 0) + looped.filter((r) => r.member < 0).length).toBe(looped.length);
     expect(m.visits.reduce((n, v) => n + (v.end - v.start), 0)).toBe(m.frames);
     expect(m.fightTotal / (run.total * run.seconds)).toBeCloseTo(1, 4);
     expect(p.blocks[0]!.title).toBe("Opener");
@@ -523,7 +539,8 @@ describe("on the real engine", () => {
   it("reads every team's /rankings team code to the team his tagTeam() names", async () => {
     const { rileyHeadless } = await import("../engine/rileyNode");
     const riley = await rileyHeadless(null);
-    const M = riley.engine.model;
+    // teamTag / tagTeam moved from page/model to page/hash in his c37c7f4
+    const M = await import(/* @vite-ignore */ new URL("../../../vendor/wuwa_calc/src/page/hash.ts", import.meta.url).href);
     let read = 0;
     for (const t of riley.teams) {
       const rowKey = `${t.key}-${t.members.map(() => "0.0.0.s0.r1").join("-")}`;

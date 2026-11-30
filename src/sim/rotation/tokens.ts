@@ -41,7 +41,12 @@ const CANCEL_OF: Record<string, CancelKind> = {
   "swap cancel": "swap",
   "instant swap": "swap",
   "hold cancel": "hold",
+  // since Riley's c37c7f4 a tag is read off the press's cut: "<word> @ <n>f" (rileyRun.ts `pressTag`)
+  dash: "dodge",
+  jump: "jump",
+  swap: "swap",
 };
+const CUT_WORD = /^(dash|jump|swap) @ \d+f$/;
 
 const BY_PREFIX: Record<string, { kind: TokenKind; text: string; forte?: boolean }> = {
   Basic: { kind: "basic", text: "BA" },
@@ -98,7 +103,7 @@ export function shortName(name: string): string {
 export function tokenOf(row: Pick<RunRow, "action" | "label" | "cast" | "tag">): CueToken {
   const name = row.label ?? row.action;
   const tag = row.tag;
-  const cancel = tag ? CANCEL_OF[tag] : undefined;
+  const cancel = tag ? CANCEL_OF[tag] ?? CANCEL_OF[CUT_WORD.exec(tag)?.[1] ?? ""] : undefined;
   const base = { name, ...(tag ? { tag } : {}), ...(cancel ? { cancel } : {}) };
 
   const wait = WAIT_RE.exec(row.action);
