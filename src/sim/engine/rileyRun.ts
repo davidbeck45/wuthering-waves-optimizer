@@ -741,6 +741,14 @@ export function solveOne(E: RileyEngine, teamKey: string, opts: RunOptions = {})
     // optimizeTeam refuses a team a member can't fill their bar / reach their crit floor in
     return { ...base, status: "skipped", reason: "error", message: e instanceof Error ? e.message : String(e), best: null };
   }
+  // since Riley's c37c7f4 solveTeam no longer throws: a team optimizeTeam finds no build for comes back with no picks
+  // and no rows, and one whose solve threw keeps one row on an error score (`RowScore.error`, every figure 0)
+  if (!solved.picks?.length && !solved.rows?.length) {
+    return { ...base, status: "skipped", reason: "noBuild", message: "no build at this account's state (his optimizer found none)", best: null };
+  }
+  if (solved.scores?.[0]?.error) {
+    return { ...base, status: "skipped", reason: "error", message: String(solved.scores[0].error), best: null };
+  }
   // the table's row, not the bare best picks: the spread mode settles its main stats (syncTeamsHeadless does the same)
   const fromRows = !!solved.rows?.[0];
   const raw: any[] = fromRows ? solved.rows[0] : solved.picks;
