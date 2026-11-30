@@ -46,4 +46,21 @@ describe("Ryan's AppModal dialogs on a phone", () => {
       });
     }
   });
+
+  // § 42 a (was § 31 b, keyed on an id the importer lost): on a phone the screenshot batch comes before his
+  // Discord-bot importer
+  it("puts the phone-screenshot batch first in Import echoes", () => {
+    for (const [width, height] of SIZES) {
+      cy.viewport(width, height);
+      openImporter();
+      cy.get("dialog.app-modal[open] .app-modal__body").should(($body) => {
+        const batch = $body[0]!.querySelector<HTMLElement>("[data-test-phone-echo-batch]")!;
+        const others = [...$body[0]!.children].filter((el) => el !== batch && el.getClientRects().length);
+        expect(others.length, "his importer is in the body too").to.be.greaterThan(0);
+        for (const other of others) {
+          expect(batch.getBoundingClientRect().top, `the batch above his importer at ${width}`).to.be.lessThan(other.getBoundingClientRect().top);
+        }
+      });
+    }
+  });
 });

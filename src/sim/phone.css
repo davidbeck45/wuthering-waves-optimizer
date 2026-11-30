@@ -1361,23 +1361,9 @@ body:has(.nav-phone-header)
    27. The echo importer sheet on a phone (CalculatorEchoImporter.vue + the plus phone-screenshot
        batch; 2026-10-31 audit M7): with the review cards scrolling inside the sheet, the sheet's ✕
        (absolute, top right) scrolled away. It sticks to the top of the sheet instead; the form
-       holding it takes no height, so the content does not move. */
-@media (max-width: 767px) {
-  .modal[id^="modal-echoes-importer"] .modal-box > form[method="dialog"]:first-child {
-    position: sticky;
-    top: 0;
-    z-index: 6;
-    height: 0;
-  }
-  .modal[id^="modal-echoes-importer"] .modal-box > form[method="dialog"]:first-child > .btn-circle {
-    top: -0.25rem;
-    right: -0.25rem;
-    width: 2.5rem;
-    height: 2.5rem;
-    background: oklch(var(--b2));
-    box-shadow: 0 1px 4px oklch(0 0 0 / 0.25);
-  }
-}
+       holding it takes no height, so the content does not move.
+       Retired 2026-11-30: Ryan's #648 put the importer on AppModal, whose ✕ sits in a title bar above the scrolling
+       body, so it never scrolls away; the old rules keyed on `#modal-echoes-importer…`, an id the dialog no longer has. */
 
 /* ---------------------------------------------------------------------------------------------
    28. The v3 build vs buffs split on a phone (Ryan #686, ADR 0051; 2026-11-02 sync).
@@ -1536,24 +1522,14 @@ html[data-theme-style="light"] .stats-breakdown-v3 .text-accent {
           is inside them, so Ask steps aside for that long, as it does for the plus menu and sheets.
        b) L2: the inventory's Import echoes sheet opened on Ryan's Discord-bot importer (1920×1080
           build cards) and the phone-screenshot batch, the way in on a phone, started ~520 px down.
-          Below 768 px the batch comes first, with a rule under it instead of above it.
+          Below 768 px the batch comes first, with a rule under it instead of above it (keyed on
+          `#modal-echoes-importer…`, an id the importer lost with Ryan's #648: it is § 42 a now).
        c) L5: light themes, the Teams editor's member cards: the HP / DEF / ATK / Crit / Energy
           Regen icons are white game art on a white card. Inverted like § 21's Forte icons. Every
           viewport. */
 @media (max-width: 767px) {
   html:has(.nav-bottom-bar .dropdown:focus-within, .nav-phone-header .dropdown:focus-within) .wt-ask-button {
     display: none;
-  }
-  .modal[id^="modal-echoes-importer"] .modal-box > div:has(> [data-test-phone-echo-batch]) {
-    display: flex;
-    flex-direction: column;
-  }
-  .modal[id^="modal-echoes-importer"] .modal-box [data-test-phone-echo-batch][data-test-phone-echo-batch] {
-    order: -1;
-    margin: 0 0 1.5rem;
-    padding: 0 0 1.25rem;
-    border-top: 0;
-    border-bottom: 1px solid oklch(var(--b3));
   }
 }
 html[data-theme-style="light"] [data-test-team-rotation-slot-stat] > img {
@@ -2166,5 +2142,26 @@ html.wt-ai-docked #wt-app .contain {
   [data-test-optimizer-result-stats] [data-test-optimizer-result-target-delta] > span {
     margin-left: 0;
     white-space: nowrap;
+  }
+}
+
+
+/* ---------------------------------------------------------------------------------------------
+   42. Ryan's #648 on a phone (sync of 2026-11-30): every dialog of his is one component now, AppModal.vue (classes
+       `app-modal`, `app-modal__box`, `app-modal__box--sheet`, `app-modal__body`; a title bar with the ✕, a scrolling
+       body, a footer; a full-screen sheet below 640 px). Plus's rules that named his old ids are re-written here.
+       a) § 31 b's Import echoes order: the plus phone-screenshot batch first, a rule under it, then his Discord-bot
+          importer (both sit straight in the body now; the batch is there on Inventory only). */
+@media (max-width: 767px) {
+  .app-modal__body:has(> [data-test-phone-echo-batch]) {
+    display: flex;
+    flex-direction: column;
+  }
+  .app-modal__body > [data-test-phone-echo-batch][data-test-phone-echo-batch] {
+    order: -1;
+    margin: 0 0 1.5rem;
+    padding: 0 0 1.25rem;
+    border-top: 0;
+    border-bottom: 1px solid oklch(var(--b3));
   }
 }
