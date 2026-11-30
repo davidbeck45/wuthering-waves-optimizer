@@ -86,8 +86,13 @@ describe("plans from his `mine` row", () => {
   }, 60_000);
 
   it("a team that is not his composition falls back to Ryan's presets and says why", async () => {
-    const out = await plansForTeam(["Shorekeeper", "Lynae", "Sanhua"], source());
-    if (out.riley) return; // he may list it one day; the fallback is what this checks
+    // a composition his list does not hold (it grows: 911 teams on 211d7d0, 1,250 on c37c7f4), found rather than
+    // assumed, so the check never passes by skipping itself
+    const trio = [["Shorekeeper", "Lynae", "Sanhua"], ["Shorekeeper", "Sanhua", "Baizhi"], ["Verina", "Baizhi", "Sanhua"], ["Yangyang", "Baizhi", "Chixia"]]
+      .find((ids) => !h.teamKeysFor(ids).length);
+    expect(trio).toBeTruthy();
+    const out = await plansForTeam(trio!, source());
+    expect(out.riley).toBeFalsy();
     expect(out.rileyNote).toMatch(/presets/);
     expect(out.plans.every((p) => p.source !== "riley")).toBe(true);
   }, 60_000);
