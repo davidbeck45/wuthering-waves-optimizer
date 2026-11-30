@@ -18,9 +18,10 @@ import { runToaCheck, seasonProfiles } from "./toaRun";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const LOAD = 60_000;
 
-/** Totals the engine WITHOUT the profile hooks gave these picks on the synthetic account: the fork's 5227416 (Riley's
- *  211d7d0 and the four `mine` / "My build" patches, not the profile one) from a pristine `git archive`, and Riley's own
- *  211d7d0 for the two teams without a "My build" pick — all three to the cent. The profile must leave them untouched.
+/** Totals the engine WITHOUT the profile hooks gave these picks on the synthetic account: the fork's bd1874c (Riley's
+ *  c37c7f4 and the four `mine` / "My build" patches, not the profile one) from a pristine `git archive`, and Riley's own
+ *  c37c7f4 for the two teams without a "My build" pick — all three to the cent. The profile must leave them untouched.
+ *  (On 211d7d0 / the fork's 5227416 they were 91,720.01, 68,546.11 and 80,638.77.)
  *  A team is found by its members (`keyOf`): his keys are positions in his list and move with his commits (t404 and
  *  t157 of his 7bcbb24 are t425 and t140 of his 211d7d0). */
 const PINNED: Array<{ names: string[]; picks: RileyPick[]; total: number; sectionTotals: number[] }> = [
@@ -31,8 +32,8 @@ const PINNED: Array<{ names: string[]; picks: RileyPick[]; total: number; sectio
       { weapon: 0, echo: 1, mainstat: 11, sequence: 0, refine: 0, matrix: false, highSubs: false, mySubs: false },
       { weapon: 0, echo: 0, mainstat: 5, sequence: 0, refine: 0, matrix: false, highSubs: false, mySubs: true },
     ],
-    total: 91720.01,
-    sectionTotals: [2217781, 2391959, 2391959, 2391959],
+    total: 81608.68,
+    sectionTotals: [2015235, 2374622, 2374622, 2374622],
   },
   {
     // Suoming's Electro team
@@ -42,8 +43,8 @@ const PINNED: Array<{ names: string[]; picks: RileyPick[]; total: number; sectio
       { weapon: 0, echo: 0, mainstat: 5, sequence: 0, refine: 0, matrix: false, highSubs: false, mySubs: false },
       { weapon: 0, echo: 0, mainstat: 4, sequence: 0, refine: 0, matrix: false, highSubs: false, mySubs: false },
     ],
-    total: 68546.11,
-    sectionTotals: [1654651, 1672996, 1803369, 1668758],
+    total: 65029.04,
+    sectionTotals: [1599878, 1616823, 1751434, 1612585],
   },
   {
     // Xuanling's Havoc team
@@ -53,8 +54,8 @@ const PINNED: Array<{ names: string[]; picks: RileyPick[]; total: number; sectio
       { weapon: 0, echo: 0, mainstat: 2, sequence: 6, refine: 0, matrix: false, highSubs: false, mySubs: false },
       { weapon: 0, echo: 0, mainstat: 5, sequence: 0, refine: 0, matrix: false, highSubs: false, mySubs: false },
     ],
-    total: 80638.77,
-    sectionTotals: [1969272, 2074717, 2089940, 2099289],
+    total: 71362.84,
+    sectionTotals: [1738178, 1835933, 1849642, 1858970],
   },
 ];
 
@@ -261,7 +262,12 @@ describe("the floors through the worker protocol", () => {
     const [plain, low] = await client.curves(keyOf(1), PINNED[1]!.picks, specs, { account: SYNTHETIC_ACCOUNT });
     expect(plain!.total).toBe(PINNED[1]!.total);
     expect(low!.total).toBeGreaterThan(plain!.total);
-    expect(plain!.points[plain!.points.length - 1]![1]).toBe(plain!.sectionTotals.reduce((a, b) => a + b, 0));
+    // the curve runs to the fight's 2-minute end, the team DPS over it; the finished rotations (sectionTotals) end
+    // earlier since Riley's c37c7f4 plays on into one the cut stops (before, the two ended on the same frame)
+    const last = plain!.points[plain!.points.length - 1]!;
+    expect(plain!.seconds).toBe(120);
+    expect(last[1] / plain!.seconds).toBeCloseTo(plain!.total, 1);
+    expect(last[1]).toBeGreaterThan(plain!.sectionTotals.reduce((a, b) => a + b, 0));
     const again = await client.curves(keyOf(1), PINNED[1]!.picks, specs, { account: SYNTHETIC_ACCOUNT });
     expect(again[1]).toBe(low);
     const heldTeam = h.teams.find((t) => t.members.some((m) => m.appKey === HELD_BACK))!;
