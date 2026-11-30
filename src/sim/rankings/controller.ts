@@ -262,6 +262,7 @@ export function updateAccountState(next: AccountRegistration | null): void {
   if ((next?.key ?? "") === (account?.key ?? "")) return;
   account = next;
   applyAccountState();
+  pruneOtherAccounts();
   if (mods && booted && tableRequested) void refresh();
 }
 
@@ -1142,6 +1143,26 @@ function dropBackdropList(): void {
   try { localStorage.removeItem("wuwa.backdrops"); } catch { /* no storage */ }
 }
 
+/** His solve store (`wuwa.solves.v1`) saves every solve in memory and restores what fits, and nothing ever leaves it: a
+ *  My account solve is keyed `<team>|mine.<account key>|…`, so each change of the account (a weapon, a sequence) added
+ *  another ~170 KB on David's account (99 teams) and kept the old ones, until the save went over quota and silently
+ *  saved nothing more. Solves and picks under another account's key are dropped from memory here (after his
+ *  `loadSolves()` and on an account change), so his next `saveSolves()` writes only the current account's. Riley's own
+ *  tiers (`s0r1`, `s6r5`, …) are never touched. */
+export function pruneOtherAccounts(): number {
+  if (!mods) return 0;
+  const M = mods.model;
+  const mine = `mine.${account?.key ?? ""}`;
+  let dropped = 0;
+  for (const map of [M.bestPicks, M.picksCache] as Map<string, unknown>[]) {
+    for (const key of [...map.keys()]) {
+      const cost = key.split("|")[1] ?? "";
+      if (cost.startsWith("mine.") && cost !== mine) { map.delete(key); dropped++; }
+    }
+  }
+  return dropped;
+}
+
 /** The location changed under us (browser back/forward, a nav click): re-read the hash. */
 export function onLocationChange(): void {
   if (!mods || !booted || routerSyncing) return;
@@ -1172,6 +1193,7 @@ async function boot(): Promise<void> {
   mods!.pickmenu.onSolve(solveQuiet);
   applyHashSettled();
   await M.loadSolves();
+  pruneOtherAccounts();
   // wired before the first pass, not after it as in his index.ts: the rows solved so far are on screen while that
   // pass solves (paintSoFar), so "view rotation" must open a team and the detail's Back link must go back — unwired,
   // the link's "#" emptied the hash and Back landed on his S0R1 tier mid-solve
