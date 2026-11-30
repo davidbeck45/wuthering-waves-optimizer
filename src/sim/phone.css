@@ -2190,3 +2190,52 @@ html.wt-ai-docked #wt-app .contain {
     padding-inline: 0.4rem;
   }
 }
+
+
+/* ---------------------------------------------------------------------------------------------
+   42. Ryan's #648 on a phone (sync of 2026-11-30): every dialog of his is one component now, AppModal.vue (classes
+       `app-modal`, `app-modal__box`, `app-modal__box--sheet`, `app-modal__body`; a title bar with the ✕, a scrolling
+       body, a footer; a full-screen sheet below 640 px). Plus's rules that named his old ids are re-written here.
+       a) § 31 b's Import echoes order: the plus phone-screenshot batch first, a rule under it, then his Discord-bot
+          importer (both sit straight in the body now; the batch is there on Inventory only).
+       b) § 26's rating guide table ("Points for this character", the guide's only `table-sm max-w-lg`): fixed layout
+          and wrapping cells, 400 px wide at 360 otherwise.
+       c) His title bar at 130 % text: the title is `truncate`, so "Import echoes from a screenshot" read "Import
+          echoes from a sc…" at 412 px; it wraps instead. His ✕ and Back are `btn-sm`, 42 px at 130 %: 44 px. */
+@media (max-width: 767px) {
+  .app-modal__body:has(> [data-test-phone-echo-batch]) {
+    display: flex;
+    flex-direction: column;
+  }
+  .app-modal__body > [data-test-phone-echo-batch][data-test-phone-echo-batch] {
+    order: -1;
+    margin: 0 0 1.5rem;
+    padding: 0 0 1.25rem;
+    border-top: 0;
+    border-bottom: 1px solid oklch(var(--b3));
+  }
+}
+@media (max-width: 639px) {
+  .app-modal__body > table.table.table-sm.max-w-lg {
+    table-layout: fixed;
+    width: 100%;
+  }
+  .app-modal__body > table.table.table-sm.max-w-lg :is(th, td) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    padding-inline: 0.4rem;
+  }
+  .app-modal__box > div:first-child > h3.truncate {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .app-modal__box > div:first-child > .btn-circle[aria-label="Close"],
+  .app-modal__box > div:first-child > [data-test-chooser-modal-back] {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .app-modal__box > div:first-child > .btn-circle[aria-label="Close"] {
+    width: 44px;
+    height: 44px;
+  }
+}

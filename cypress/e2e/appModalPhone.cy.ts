@@ -64,6 +64,26 @@ describe("Ryan's AppModal dialogs on a phone", () => {
     }
   });
 
+  // § 42 c: his title is `truncate`, and his ✕ is `btn-sm` (42 px at 130 %)
+  it("shows the whole title and a 44 px close button", () => {
+    for (const [width, height] of SIZES) {
+      cy.viewport(width, height);
+      openImporter();
+      cy.get("dialog.app-modal[open] .app-modal__box h3").should(($h) => {
+        expect($h[0]!.scrollWidth, `the title fits its line at ${width}`).to.be.at.most($h[0]!.clientWidth + 1);
+        expect($h[0]!.scrollHeight, `the title is not cut at ${width}`).to.be.at.most($h[0]!.clientHeight + 1);
+      });
+      cy.get('dialog.app-modal[open] .app-modal__box button[aria-label="Close"]').should(($b) => {
+        const rect = $b[0]!.getBoundingClientRect();
+        expect(rect.width, `the ✕'s width at ${width}`).to.be.at.least(44);
+        expect(rect.height, `the ✕'s height at ${width}`).to.be.at.least(44);
+        expect(rect.right, `the ✕ on the screen at ${width}`).to.be.at.most(width);
+      });
+      cy.get('dialog.app-modal[open] .app-modal__box button[aria-label="Close"]').click();
+      cy.get("dialog.app-modal[open]").should("not.exist");
+    }
+  });
+
   // § 42 b (was § 26, keyed on an id the guide lost): the classic rating guide's "Points for this character" table
   it("fits the rating guide's table on a 360 px screen", () => {
     // the classic Echoes screen's menu is reached on a computer; the dialog is then looked at on a phone's width
