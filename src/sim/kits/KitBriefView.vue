@@ -296,7 +296,7 @@
           <div class="kit-list">
             <details v-for="c in costs" :key="c.cost" class="kit-card kit-cost" :open="c.cost === openCost" :data-test-kit-cost="c.cost">
               <summary class="kit-cost__head">
-                <h3 class="kit-cost__label">{{ c.label }}<span v-if="c.cost === openCost && account.owned" class="kit-chip kit-chip--own ml-2">nearest to yours</span></h3>
+                <h3 class="kit-cost__label">{{ c.label }}<span v-if="c.cost === account.nearest && account.owned" class="kit-chip kit-chip--own ml-2">nearest to yours</span></h3>
                 <span v-if="c.teams[0]" class="kit-cost__best" :data-test-kit-cost-best="c.cost">{{ labelOfTeam(c.teams[0]) }} · <b>{{ dpsText(c.teams[0].dps) }}</b> team DPS</span>
                 <span v-else class="kit-cost__best">No team this app can field</span>
                 <svg v-if="c.teams[0]" class="kit-cost__bar" aria-hidden="true" focusable="false" width="100%" height="100%" :data-test-kit-cost-bar="c.cost">

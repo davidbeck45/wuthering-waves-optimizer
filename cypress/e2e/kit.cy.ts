@@ -161,13 +161,17 @@ describe("resonator briefs", () => {
     // on your account: owned at S2 with her weapon; alone, so Riley's best team and who is missing; no roster ranking saved
     cy.get("[data-test-kit-owned]").should("have.text", "You have Cartethyia at S2 with Defier's Thorn at R1.");
     cy.get("[data-test-kit-next]").invoke("text").should("match", /^You are at S2\. No sequence changes how Cartethyia is played/);
-    cy.get("[data-test-kit-missing-members]").should("contain.text", "You cannot field one of Cartethyia's top teams yet").and("contain.text", "you are missing");
+    // since Riley's c37c7f4 one of Cartethyia's top teams is Buling · Aero Rover, which every account can field (4★ and
+    // Rover), so an account with Cartethyia alone is missing nobody (onAccount.test.ts reads the missing-members line)
+    cy.get("[data-test-kit-missing-members]").should("not.exist");
+    cy.get("[data-test-kit-account] [data-test-kit-team]").first().should("contain.text", "Buling").and("contain.text", "Rover Aero");
     cy.get("[data-test-kit-ranked]").should("not.exist");
     cy.get("[data-test-kit-rank]").should("have.attr", "href", "/my-rankings");
     cy.get('[data-test-kit-link="cost"]').should("have.attr", "href", "/account?focus=Cartethyia&section=cost");
     cy.get('[data-test-kit-link="weapons"]').should("have.attr", "href", "/weapons?focus=Cartethyia");
     cy.get('[data-test-kit-link="echo-plan"]').should("have.attr", "href", "/echo-plan");
-    cy.get('[data-test-kit-link="build"]').should("not.exist"); // no team of hers she can field yet
+    // the team every account can field (Buling · Aero Rover) gets the build link
+    cy.get('[data-test-kit-link="build"]').should("have.attr", "href", "/build-team?members=Buling,RoverAeroFemale,Cartethyia&only=Cartethyia");
 
     // the sections of the brief
     cy.get("[data-test-kit-role-section]").should("contain.text", "Cartethyia is a main DPS");
@@ -179,9 +183,13 @@ describe("resonator briefs", () => {
     cy.get("[data-test-kit-build]").first().should("have.attr", "open");
     cy.get("[data-test-kit-build]").first().should("contain.text", "Main stats").and("contain.text", "-cost").and("contain.text", "Substats, in order");
     cy.get("[data-test-kit-cost]").should("have.length", 9);
-    // the Team Cost nearest to her S2 (one main DPS at S2) is the one that stands open; the rest are one line each
-    cy.get('[data-test-kit-cost="s2r1mdps"]').should("have.attr", "open");
+    // the card that stands open is the Team Cost the account's team is read at: since Riley's c37c7f4 the first where one
+    // of the top teams is one it can field (Buling · Aero Rover at S6R1 DPS); the Team Cost nearest to S2 (one main DPS
+    // at S2) is the one marked "nearest to yours", and only that one; the rest are one line each
+    cy.get('[data-test-kit-cost="s6r1mdps"]').should("have.attr", "open");
+    cy.get('[data-test-kit-cost="s2r1mdps"]').should("not.have.attr", "open");
     cy.get('[data-test-kit-cost="s2r1mdps"] > summary').should("contain.text", "nearest to yours");
+    cy.get('[data-test-kit-cost="s6r1mdps"] > summary').should("not.contain.text", "nearest to yours");
     cy.get('[data-test-kit-cost="s2r1mdps"] [data-test-kit-team]').its("length").should("be.gte", 1);
     cy.get('[data-test-kit-cost="s2r1mdps"] [data-test-kit-team-dps]').first().invoke("text").should("match", /^[\d.,]+[KM]? team DPS, wuwa_calc$/);
     cy.get('[data-test-kit-cost="s2r1mdps"] [data-test-kit-team]').first().should("contain.text", "S2");
@@ -256,7 +264,8 @@ describe("resonator briefs", () => {
     cy.get("[data-test-kit-title]").should("have.text", "Cartethyia");
 
     // the team's link into Team rankings lands on his table with the team's three resonators picked
-    cy.get('[data-test-kit-cost="s2r1mdps"] [data-test-kit-team-rankings]', { timeout: 20000 }).first().click();
+    cy.get('[data-test-kit-cost="s2r1mdps"] > summary', { timeout: 20000 }).click();
+    cy.get('[data-test-kit-cost="s2r1mdps"] [data-test-kit-team-rankings]').first().click();
     cy.location("pathname").should("eq", "/rankings");
     cy.location("hash").should("match", /^#tc=s2m&r=.*Cartethyia/);
   });
@@ -296,7 +305,8 @@ describe("resonator briefs", () => {
     cy.get("[data-test-kit-missing-members]").should("not.exist");
     // Cartethyia · Ciaccona + Chisa, her at S2: Riley's figure at the cost that runs one main DPS at S2
     cy.get("[data-test-kit-account] [data-test-kit-team]").first().should("contain.text", "Cartethyia · Ciaccona + Chisa").and("contain.text", "S2 · Defier's Thorn R1");
-    cy.get("[data-test-kit-account] [data-test-kit-team-dps]").first().invoke("text").should("match", /^\d+K team DPS, wuwa_calc$/);
+    // below 100K the figure carries one decimal (85.7K on Riley's c37c7f4)
+    cy.get("[data-test-kit-account] [data-test-kit-team-dps]").first().invoke("text").should("match", /^\d+(\.\d)?K team DPS, wuwa_calc$/);
     cy.get("[data-test-kit-team-basis]").should("contain.text", "is his figure on his standard builds at S2R1 DPS · R1 supports, the Team Cost nearest to your sequence, not on yours.");
     cy.get("[data-test-kit-rank]").should("have.attr", "href", "/my-rankings");
     cy.get('[data-test-kit-link="build"]').invoke("attr", "href").should("match", /^\/build-team\?members=(Ciaccona|Chisa|Cartethyia),(Ciaccona|Chisa|Cartethyia),(Ciaccona|Chisa|Cartethyia)&only=Cartethyia$/);
@@ -369,13 +379,14 @@ describe("resonator briefs", () => {
     cy.get("[data-test-kit-ladder-from]").should("not.exist");
   });
 
-  it("Lily: her released kit with no 3.8 beta note, the one press short of its gauge, where her figures are on his table, and one main echo per loop", () => {
+  it("Lily: her released kit with no 3.8 beta note, no press listed short of its gauge, where her figures are on his table, and one main echo per loop", () => {
     cy.visit("/kit/lily", seed());
     cy.get("[data-test-kit-account]", { timeout: 20000 }).should("be.visible");
     // Riley's engine had her 3.8 beta kit until his 2026-11-21 update, and the brief opened with a note saying so
     cy.get("[data-test-kit-differs]").should("not.exist");
     // her Woven heavies get their 300 Forte gauge on the released kit; her Outro short of Concerto in one team is left
-    cy.get("[data-test-kit-unmet]").should("contain.text", "Outro - Blooming Fragrance: needs 100 Concerto Energy").and("not.contain.text", "Woven");
+    // Riley's rebuilt engine (c37c7f4) no longer reports a press short of its gauge: no brief carries the list
+    cy.get("[data-test-kit-unmet]").should("not.exist");
     // where her figures can be found on his table, and in which column
     cy.get("[data-test-kit-table-hint]").should("contain.text", "“Avg damage / rotation” heading there for team DPS");
     // a support's Team Costs raise the main DPS, not her: said, since her own S2 reads another figure in the ladder
