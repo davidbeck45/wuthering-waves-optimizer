@@ -4214,7 +4214,7 @@ Nothing here merges it with Build my team or Whole account: that is David's call
 | a worker that cannot load | `optimizerRun.ts` catches it and tears the run down; `onWorkerFailed` is the calculator's message and reload. A caller without the callback gets `onAborted`, so his team run rejects where it would have waited for good |
 | `optimizerPress`, `endOptimizerRunWith`, `stopOptimizerRun`, the character-change stop (`optimizerRunBasis` retired in batch 5) | stay in `Calculator.vue`, around his call |
 
-`optimizerRunHooks.test.ts` pins each of these: a sync that drops one fails there by name (nine mutants, all red).
+`tests/calculator/plusOptimizerRunHooks.test.ts` pins each of these: a sync that drops one fails there by name (nine mutants, all red).
 
 **One fix for stat-scaled buffs.** Ryan's `loadoutBuffData` does the same job as plus's 39af3d7c, at the same call sites,
 so his form stays and `rotationScore.ts` and `loadoutBound.ts` read it. Plus's two neighbours cover what his does not and
@@ -4229,11 +4229,11 @@ loadout goes through the same `calculateFinalStatsFromBuffs` and scores with the
 is read at a stat at or above any real loadout's. `specificTalentBuffs` are the one place a value replaces instead of
 adds (`Object.assign`), but a character's per-talent AdditionalBase writes its key at every stat, even 0, so the source
 of a key depends on the buff settings, never the loadout. A set's could break that, since it comes and goes with a label:
-none has one, and `statScaledBound.test.ts` pins it. Pruning stays on, and it costs nothing: `optimizer-bench` scores
+none has one, and `tests/calculator/plusStatScaledBound.test.ts` pins it. Pruning stays on, and it costs nothing: `optimizer-bench` scores
 exactly the same loadouts as before the merge.
 
 Proof, none of it on the kits the first admissibility tests used (none of those scales on a stat):
-`statScaledBound.test.ts` scores every loadout through upstream's own path on Mornye, Jingran, Brant, Sigrika,
+`tests/calculator/plusStatScaledBound.test.ts` scores every loadout through upstream's own path on Mornye, Jingran, Brant, Sigrika,
 Shorekeeper, Roccia, Qiuyuan, Augusta and a set's ER-scaled ATK, against every prefix's bound (run wider by hand:
 `STAT_SCALED_SEEDS=1,2,… STAT_SCALED_POOL=big`). Six mutants of the bound go red, and the one that drops a set's ER-scaled
 ATK is caught only there. Figures: `wto-wt/b3/reports/sync-687.md`.

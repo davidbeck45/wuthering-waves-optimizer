@@ -6,15 +6,17 @@
 // whose 5-piece reads Energy Regen. The score is upstream's own (`computeLoadoutFinalStats` + `scoreOptimizerRotation`),
 // every generated loadout, nothing skipped: loadout by loadout, no bound above it may undercut it.
 import { describe, expect, it } from "vitest";
-import { buildTeamOptimizerSlotPlan } from "../../calculator/teamOptimizer";
-import { computeLoadoutFinalStats, normalizeOptimizerLoadout, scoreOptimizerRotation, type OptimizerContext, type OptimizerLoadoutFormat } from "../../calculator/optimizer";
-import { meetsMinStatThreshold } from "../../calculator/meetsMinStatThreshold";
-import { computeResonanceChainsBuffs, computeSelfBuffs } from "../../calculator/stats";
-import { setBonusEffectsOne, setBonusEffectsOnePiece, setBonusEffectsTwo } from "../../echoes/sets";
-import { getCombinedEchoStats } from "../../echoes/stats";
-import { createLoadoutPruner, virtualLoadoutStats, type PrunerScoring } from "./loadoutBound";
-import { optimizerLoadoutStream, planOptimizerGeneration, pruneSetupOf } from "./optimizerPool";
-import { scalingPool, statScaledKit } from "./testFixture";
+// the search built from stored data: Ryan's test support, which took this over when he parked Optimize team (#749).
+// That is why this file lives under tests/: his guard (frameDataGuardrails) lets nothing under src/ import from tests/.
+import { buildOptimizerSlotPlan } from "./support/optimizerFromStoredData";
+import { computeLoadoutFinalStats, normalizeOptimizerLoadout, scoreOptimizerRotation, type OptimizerContext, type OptimizerLoadoutFormat } from "../../src/calculator/optimizer";
+import { meetsMinStatThreshold } from "../../src/calculator/meetsMinStatThreshold";
+import { computeResonanceChainsBuffs, computeSelfBuffs } from "../../src/calculator/stats";
+import { setBonusEffectsOne, setBonusEffectsOnePiece, setBonusEffectsTwo } from "../../src/echoes/sets";
+import { getCombinedEchoStats } from "../../src/echoes/stats";
+import { createLoadoutPruner, virtualLoadoutStats, type PrunerScoring } from "../../src/sim/optimizer/loadoutBound";
+import { optimizerLoadoutStream, planOptimizerGeneration, pruneSetupOf } from "../../src/sim/optimizer/optimizerPool";
+import { scalingPool, statScaledKit } from "../../src/sim/optimizer/testFixture";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -56,7 +58,7 @@ async function prepare(kit: Kit, seed = SEEDS[0]!) {
   const { data, actions } = await statScaledKit(kit.characterId, kit.setPassives, { chains: !kit.lowCrit });
   const team: any = { name: "Bound", characterIds: [kit.characterId, null, null], buildIds: [null, null, null], actions, duration: null };
   const pool = scalingPool(seed, MAIN, kit.sets, { ...BIG, ...(kit.lowCrit ? { critRate: 7 } : {}) });
-  const plan = await buildTeamOptimizerSlotPlan({ team, slot: 0, characterId: kit.characterId, characterData: data, enemyConfig, inventoryEchoes: pool, mainEchoKeys: [MAIN] });
+  const plan = await buildOptimizerSlotPlan({ team, slot: 0, characterId: kit.characterId, characterData: data, enemyConfig, inventoryEchoes: pool, mainEchoKeys: [MAIN] });
   const context = JSON.parse(JSON.stringify(plan.context)) as OptimizerContext;
   const selfBuffsData = computeSelfBuffs(context.activeCharacterBuffs ?? {}, context.chosenChar?.buffs ?? [], context.activeCharacterResonanceChains ?? {}, context.talentData ?? {}, context.character ?? null, context.activeStance ?? null, { havocBaneStacks: context.havocBaneStacks ?? 0 });
   const resonanceChainsBuffsData = computeResonanceChainsBuffs(context.activeCharacterResonanceChains ?? {}, context.chosenChar?.resonanceChains ?? [], context.talentData ?? {}, context.activeStance ?? null);

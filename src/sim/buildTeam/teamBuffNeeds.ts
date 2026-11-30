@@ -11,13 +11,14 @@
 //   1. the provider's search keeps the stat (`target`, a floor beside the loop's own need: prepareMember);
 //   2. no team total counts more of that stat than a build the plan changed gives (`deliveredRecords`), so a floor the
 //      echoes can't hold still reads true.
-// What a buff needs is Ryan's rule (`teamBuffStatFloor`, the same one behind Optimize team's "team buffs assume 260%
-// Energy Regen from this character" line): the panel's value, no higher than where the buff tops out.
+// What a buff needs is Ryan's rule (`teamBuffStatFloor`, the one that was behind Optimize team's "team buffs assume
+// 260% Energy Regen from this character" line): the panel's value, no higher than where the buff tops out. He parked
+// Optimize team on his `labs/team-optimizer` branch (#749, 2026-11-23) and the rule left his master with it, so it
+// lives here now, word for word.
 import { allEchoBuffs, buffsByCharacter } from "../../buffs/index";
 import type { TeamBuffDef } from "../../buffs/teamBuffs";
 import { buildCharacterCalculationContext, resolveCharacterEchoes, type TeamEnemyConfig } from "../../calculator/buildCharacterContext";
 import { resolveCharactersForBuild } from "../../calculator/buildOverride";
-import { teamBuffStatFloor } from "../../calculator/teamOptimizer";
 import type { TeamResolution } from "../teamContext/resolveTeam";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -27,6 +28,30 @@ const FED_STATS: Record<string, { stat: string; label: string }> = {
   "Energy Regen": { stat: "energyRegen", label: "Energy Regen" },
   "Crit Rate": { stat: "totalCritRate", label: "Crit Rate" },
 };
+
+/**
+ * The stat value a buff actually needs: what the teammate entered, capped at the value that already reaches the
+ * buff's maximum. Null when the entered value doesn't clear the buff's threshold, because then nothing depends on it.
+ * (Ryan's `teamBuffStatFloor`, from `src/calculator/teamOptimizer.ts` as of his af622fe2.)
+ */
+export function teamBuffStatFloor(def: TeamBuffDef, enteredValue: number): number | null {
+  let needed: number | null = null;
+  for (const modifier of def.modifiers ?? []) {
+    const { modifierStep, modifierValue, maximumValue } = modifier;
+    if (typeof modifierStep !== "number") continue;
+    // No threshold means it scales from zero, as resolveTeamBuffInstance assumes.
+    const minStatValue = modifier.minStatValue ?? 0;
+    if (enteredValue <= minStatValue) continue;
+    let floor = enteredValue;
+    if (typeof modifierValue === "number" && modifierValue > 0 && typeof maximumValue === "number") {
+      const atCap = minStatValue + (maximumValue / modifierValue) * modifierStep * 100;
+      // Rounded because 0.125 / 0.001 * 0.01 style steps pick up float noise.
+      floor = Math.min(floor, Math.round(atCap * 1e6) / 1e6);
+    }
+    needed = Math.max(needed ?? 0, floor);
+  }
+  return needed;
+}
 
 export interface TeamBuffNeed {
   /** whose build feeds the buff */

@@ -38,16 +38,8 @@
         <TeamRotationDamageBar :per-character="result.perCharacter" compact />
       </div>
       <button
-        v-if="showOptimize"
         type="button"
-        class="btn btn-xs btn-outline btn-primary shrink-0"
-        data-test-team-rotation-summary-optimize
-        @click="emit('optimize')">
-        Optimize team
-      </button>
-      <button
-        type="button"
-        class="btn btn-xs btn-primary shrink-0"
+        class="btn btn-xs btn-primary shrink-0 ml-auto"
         data-test-team-rotation-summary-view-damages
         @click="emit('view-damages')">
         View Damages
@@ -64,14 +56,6 @@
       <div class="flex items-center justify-between gap-2">
         <h2 class="font-semibold truncate">{{ teamName }}</h2>
         <div class="flex gap-2 shrink-0">
-          <button
-            v-if="showOptimize"
-            type="button"
-            class="btn btn-sm btn-outline btn-primary"
-            data-test-team-rotation-summary-optimize
-            @click="emit('optimize')">
-            Optimize team
-          </button>
           <button
             type="button"
             class="btn btn-sm btn-primary"
@@ -132,8 +116,6 @@ const props = defineProps<{
   };
   /** Length from frame data, or null without any. */
   frameLength?: RotationLength | null;
-  /** The teamOptimizer lab's button (ADR 0052). */
-  showOptimize?: boolean;
 }>();
 
 // The typed duration's DPS, else frame data's (ADR 0048).
@@ -144,7 +126,6 @@ const headline = computed(() =>
 const emit = defineEmits<{
   "view-damages": [];
   "view-summary": [];
-  optimize: [];
 }>();
 
 function characterImage(characterId: string) {

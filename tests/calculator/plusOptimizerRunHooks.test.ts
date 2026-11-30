@@ -1,28 +1,33 @@
 // @vitest-environment node
 // Wuthering Tools+ — `runOptimizerWorkers` (Ryan's src/workers/optimizerRun.ts, moved out of Calculator.vue by #687)
-// with plus's hooks in it. Every caller goes through it now: the calculator's optimizer and his team optimizer, which
-// asks for the best 2,000 loadouts, not 5, on top of stat floors and required set bonuses.
+// with plus's hooks in it. The calculator's optimizer is its one caller on his master since #749 (2026-11-23: Optimize
+// team, which asked for the best 2,000 loadouts and for required set bonuses, is parked on his `labs/team-optimizer`
+// branch). The deep list is still checked here: `topN` is the caller's, and the bound must stay exact at any depth.
 //
 // `new Worker` is faked, the workers are not: the real generator and processor modules run in this thread, one module
 // instance each, every message structured-cloned and delivered on a later task, as the browser does. What comes back is
 // checked against a brute force of upstream's own generator, normaliser, stats and scorer with nothing skipped. A sync
 // that drops a hook fails here by name, not months later as a slower or quietly different optimizer.
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { buildTeamOptimizerSlotPlan, TEAM_OPTIMIZER_LIST_DEPTH } from "../../calculator/teamOptimizer";
-import { computeLoadoutFinalStats, computeOverrideBuffVariants, filterEchoesForOptimizer, generateLoadouts, getOptimizerLoadoutHash, hasRequiredSetBonuses, normalizeLoadoutFormat, normalizeOptimizerLoadout, scoreOptimizerRotation } from "../../calculator/optimizer";
-import { meetsMinStatThreshold } from "../../calculator/meetsMinStatThreshold";
-import { computeResonanceChainsBuffs, computeSelfBuffs } from "../../calculator/stats";
-import { installFakeWorkers, type FakeWorker } from "./fakeWorkers";
-import { scalingPool, statScaledKit } from "./testFixture";
+// the search built from stored data: Ryan's test support, which took this over when he parked Optimize team (#749).
+// That is why this file lives under tests/: his guard (frameDataGuardrails) lets nothing under src/ import from tests/.
+import { buildOptimizerSlotPlan } from "./support/optimizerFromStoredData";
+import { computeLoadoutFinalStats, computeOverrideBuffVariants, filterEchoesForOptimizer, generateLoadouts, getOptimizerLoadoutHash, normalizeLoadoutFormat, normalizeOptimizerLoadout, scoreOptimizerRotation } from "../../src/calculator/optimizer";
+import { meetsMinStatThreshold } from "../../src/calculator/meetsMinStatThreshold";
+import { computeResonanceChainsBuffs, computeSelfBuffs } from "../../src/calculator/stats";
+import { installFakeWorkers, type FakeWorker } from "../../src/sim/optimizer/fakeWorkers";
+import { scalingPool, statScaledKit } from "../../src/sim/optimizer/testFixture";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 const enemyConfig = { enemyLevel: 90, enemyResist: 0.1, enemyType: "Calamity" };
 const MAIN = "FallacyOfNoReturn";
+/** deeper than any list this pool can fill: what Optimize team asked of a run */
+const DEEP_LIST = 2000;
 
 // the pruners the processors build, so a run can tell the bound did skip work (an exact run that skipped nothing proves little)
 const pruners: any[] = [];
-vi.mock("./loadoutBound", async (importOriginal) => {
+vi.mock("../../src/sim/optimizer/loadoutBound", async (importOriginal) => {
   const mod: any = await importOriginal();
   return {
     ...mod,
@@ -34,12 +39,12 @@ vi.mock("./loadoutBound", async (importOriginal) => {
   };
 });
 
-let runOptimizerWorkers: typeof import("../../workers/optimizerRun").runOptimizerWorkers;
+let runOptimizerWorkers: typeof import("../../src/workers/optimizerRun").runOptimizerWorkers;
 let made: FakeWorker[];
 
 beforeAll(async () => {
   made = await installFakeWorkers(2);
-  ({ runOptimizerWorkers } = await import("../../workers/optimizerRun"));
+  ({ runOptimizerWorkers } = await import("../../src/workers/optimizerRun"));
 }, 60_000);
 
 afterAll(() => {
@@ -53,12 +58,12 @@ async function planFor(characterId: string, sets: string[], extra: { overrideFir
   // a stat-identical copy of an echo, so the pool dedup has something to drop
   const base = scalingPool(extra.seed ?? 11, MAIN, sets, { main: 2, four: 2, three: 4, one: 5 });
   const pool = [...base, { ...base[5], echoId: `${base[5].echoId}-copy` }];
-  const plan = await buildTeamOptimizerSlotPlan({ team, slot: 0, characterId, characterData: data, enemyConfig, inventoryEchoes: pool, mainEchoKeys: [MAIN] });
+  const plan = await buildOptimizerSlotPlan({ team, slot: 0, characterId, characterData: data, enemyConfig, inventoryEchoes: pool, mainEchoKeys: [MAIN] });
   return { plan, pool };
 }
 
 /** Upstream's generator, normaliser, hash and scorer on every loadout: the rows nothing skipped would keep. */
-function bruteForce(plan: Awaited<ReturnType<typeof planFor>>["plan"], pool: any[], format: string, minStats: any[], labels: string[]): Array<{ score: number; ids: string }> {
+function bruteForce(plan: Awaited<ReturnType<typeof planFor>>["plan"], pool: any[], format: string, minStats: any[]): Array<{ score: number; ids: string }> {
   const context: any = JSON.parse(JSON.stringify(plan.context));
   const self = computeSelfBuffs(context.activeCharacterBuffs ?? {}, context.chosenChar?.buffs ?? [], context.activeCharacterResonanceChains ?? {}, context.talentData ?? {}, context.character ?? null, context.activeStance ?? null, { havocBaneStacks: context.havocBaneStacks ?? 0 });
   const chains = computeResonanceChainsBuffs(context.activeCharacterResonanceChains ?? {}, context.chosenChar?.resonanceChains ?? [], context.talentData ?? {}, context.activeStance ?? null);
@@ -71,7 +76,6 @@ function bruteForce(plan: Awaited<ReturnType<typeof planFor>>["plan"], pool: any
     if (seen.has(hash)) continue;
     seen.add(hash);
     const stats = computeLoadoutFinalStats(loadout, context, self, chains, plan.echoBuffs.echoSetPassiveBuffs, plan.echoBuffs.mainEchoStats);
-    if (!hasRequiredSetBonuses(stats, labels)) continue;
     if (!minStats.every((m) => meetsMinStatThreshold(stats.finalStats[m.stat], m.minValue, m.stat))) continue;
     const { damageAggregation } = scoreOptimizerRotation(plan.rotationData, loadout, stats, context, variants);
     rows.push({ score: Number(damageAggregation.avgDamage), ids: loadout.map((e: any) => e.echoId).join(",") });
@@ -104,10 +108,10 @@ function run(plan: Awaited<ReturnType<typeof planFor>>["plan"], pool: any[], ove
 
 const sentBy = (kind: string, type: string): any[] => made.filter((w) => w.kind === kind).flatMap((w) => w.posted.filter((m) => m.type === type));
 
-async function expectExact(plan: any, pool: any[], format: string, topN: number, minStats: any[] = [], labels: string[] = []): Promise<void> {
+async function expectExact(plan: any, pool: any[], format: string, topN: number, minStats: any[] = []): Promise<void> {
   made.length = 0;
-  const { results } = await run(plan, pool, { topN, minStats, requiredSetBonusLabels: labels, loadoutFormat: format, slimResults: topN > 5 });
-  const oracle = bruteForce(plan, pool, format, minStats, labels);
+  const { results } = await run(plan, pool, { topN, minStats, loadoutFormat: format });
+  const oracle = bruteForce(plan, pool, format, minStats);
   const want = oracle.slice(0, topN);
   expect(oracle.length).toBeGreaterThan(0);
   expect(results.map((r) => r.targetValue)).toEqual(want.map((r) => r.score));
@@ -144,18 +148,17 @@ describe("runOptimizerWorkers with plus's hooks", () => {
     await expectExact(jingran.plan, jingran.pool, "Any", 5);
   }, 120_000);
 
-  it("gives the team optimizer's deep list exactly: a full list, a truncated one, a stat floor and a required set bonus", async () => {
+  it("gives a deep list exactly: a full list, a truncated one and a stat floor", async () => {
     const { plan, pool } = await planFor("Mornye", ["RejuvenatingGlow", "MoonlitClouds"]);
-    const all = bruteForce(plan, pool, "Any", [], []).length;
+    const all = bruteForce(plan, pool, "Any", []).length;
     expect(all).toBeGreaterThan(200);
-    expect(all).toBeLessThan(TEAM_OPTIMIZER_LIST_DEPTH);
-    await expectExact(plan, pool, "Any", TEAM_OPTIMIZER_LIST_DEPTH); // the whole run fits: no bar ever forms
+    expect(all).toBeLessThan(DEEP_LIST);
+    await expectExact(plan, pool, "Any", DEEP_LIST); // the whole run fits: no bar ever forms
     pruners.length = 0;
     await expectExact(plan, pool, "Any", 200); // truncated: the bar forms and the bound works
     expect(pruners.reduce((n, p) => n + p.stats.skipped, 0)).toBeGreaterThan(0);
     await expectExact(plan, pool, "Any", 200, [{ stat: "energyRegen", minValue: 240 }]);
-    await expectExact(plan, pool, "Any", 50, [], ["Moonlit Clouds 2 Set"]);
-    await expectExact(plan, pool, "Any", 50, [{ stat: "totalCritRate", minValue: 60 }], ["Moonlit Clouds 2 Set"]);
+    await expectExact(plan, pool, "Any", 50, [{ stat: "totalCritRate", minValue: 60 }]);
   }, 180_000);
 
   it("a stat floor row with no stat picked is not applied: the run gives what it gives with no floors, and a real floor beside it holds", async () => {
@@ -171,10 +174,10 @@ describe("runOptimizerWorkers with plus's hooks", () => {
     for (const init of sentBy("processor", "init")) expect(init.data.minStats).toEqual([]);
     // a floor that does name a stat is still checked on every loadout, with the blank row beside it
     const floor = { stat: "energyRegen", minValue: 240 };
-    expect(bruteForce(plan, pool, "Any", [floor], []).length).toBeLessThan(bruteForce(plan, pool, "Any", [], []).length);
+    expect(bruteForce(plan, pool, "Any", [floor]).length).toBeLessThan(bruteForce(plan, pool, "Any", []).length);
     made.length = 0;
     const both = await run(plan, pool, { minStats: [blank, floor] });
-    expect(both.results.map((r) => r.targetValue)).toEqual(bruteForce(plan, pool, "Any", [floor], []).slice(0, 5).map((r) => r.score));
+    expect(both.results.map((r) => r.targetValue)).toEqual(bruteForce(plan, pool, "Any", [floor]).slice(0, 5).map((r) => r.score));
   }, 120_000);
 
   it("turns the bound off for a rotation with per-action overrides, and the run stays exact", async () => {
@@ -202,7 +205,7 @@ describe("runOptimizerWorkers with plus's hooks", () => {
       return calls;
     };
     vi.spyOn(console, "error").mockImplementation(() => {});
-    // the team optimizer passes no handler: its onAborted rejects the search, where it used to wait for good
+    // a caller that passes no handler: its onAborted ends the search, where it used to wait for good
     expect(await failure({})).toEqual(["cleaned", "aborted"]);
     const failed = vi.fn();
     expect(await failure({ onWorkerFailed: failed })).toEqual(["cleaned"]);
