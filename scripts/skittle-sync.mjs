@@ -3,6 +3,7 @@
 //   public/dist/solves/*.json  his precomputed solves (the page fetches ./dist/solves/… relative to /rankings)
 //   public/sim/loading.gif     the loading overlay sticker
 //   public/images/<kind>/*.webp  his icons before names (page/icons.ts: ./images/<kind>/<id>.webp, ./images/unknown.webp),
+//                              portraits (images/resonators/80|160) and team-page banners (images/banners), released only,
 //                              relative to the page: /rankings (comparison and team page alike) reads /images/…
 // Run after `git -C vendor/wuwa_calc pull`:   node scripts/skittle-sync.mjs
 import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, copyFileSync, rmSync } from "node:fs";
@@ -58,17 +59,26 @@ for (const f of readdirSync(SOLVES)) {
 mkdirSync("public/sim", { recursive: true });
 copyFileSync(GIF_PATH, "public/sim/loading.gif");
 // his icons (Nov 2026, e7a10a9): the four kinds icons.ts names and its question mark; not his favicon or other stickers.
+// Since c37c7f4 a resonator's portrait also comes pre-shrunk (images/resonators/80 and /160, icons.ts `portrait`), and
+// a team page's backdrop is a banner (images/banners/<id or name>.webp, banners.ts `bannerUrl`), so those folders come
+// whole. Not his peebs (images/peebs): only his peeb switch shows them, which the app does not host.
 // Rebuilt whole each time, so a picture he drops goes too.
-const ICON_KINDS = ["resonators", "weapons", "echoes", "sonatas"];
+const ICON_KINDS = ["resonators", "weapons", "echoes", "sonatas", "banners"];
+// Released content only: art of a resonator the game has not released stays out of public/ (by id and by the lowercase
+// name banners.ts falls back to). Drop a line here once the game releases them and the app has the character.
+const UNRELEASED = ["1213", "anna", "1513", "lucielle"];
+const released = (f) => !UNRELEASED.includes(f.replace(/\.[a-z]+$/, ""));
 let icons = 0;
+function copyIcons(from, to) {
+  mkdirSync(to, { recursive: true });
+  for (const e of readdirSync(from, { withFileTypes: true })) {
+    if (e.isDirectory()) copyIcons(`${from}/${e.name}`, `${to}/${e.name}`);
+    else if (e.name.endsWith(".webp") && released(e.name)) { copyFileSync(`${from}/${e.name}`, `${to}/${e.name}`); icons++; }
+  }
+}
 if (existsSync(`${SUB}/images/resonators`)) {
   rmSync("public/images", { recursive: true, force: true });
-  for (const kind of ICON_KINDS) {
-    mkdirSync(`public/images/${kind}`, { recursive: true });
-    for (const f of readdirSync(`${SUB}/images/${kind}`)) {
-      if (f.endsWith(".webp")) { copyFileSync(`${SUB}/images/${kind}/${f}`, `public/images/${kind}/${f}`); icons++; }
-    }
-  }
+  for (const kind of ICON_KINDS) if (existsSync(`${SUB}/images/${kind}`)) copyIcons(`${SUB}/images/${kind}`, `public/images/${kind}`);
   copyFileSync(`${SUB}/images/unknown.webp`, "public/images/unknown.webp");
   icons++;
 }
