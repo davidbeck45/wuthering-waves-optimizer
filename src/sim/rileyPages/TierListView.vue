@@ -7,10 +7,13 @@
     </template>
     <template #about>
       A figure is the damage per rotation (DPR) of the best team that resonator stands in, at the Team Cost you pick, with
-      ChemX32 substats against an enemy at level 100 with 20 % resistance; tap a "Best Team DPR" heading for damage per
-      second instead. Main DPS is a team's main damage dealer; Sub DPS and Support are everyone else, Support being the
-      resonators that may stand in two teams in the Endstate Matrix (2 vigor). Tiers are cut on the figures without Matrix
-      Buffs, so turning them on shows who they lift. Damage only: no healing, shields or ease of play.
+      ChemX32 substats against an enemy at level 100 with 20 % resistance. The small tag on a portrait is what they cost in
+      that team: their sequence and their signature weapon's rank ("S2R1"; "S0" for S0 on another weapon). Main DPS is a
+      team's main damage dealer; Sub DPS and Support are everyone else, Support being the resonators that may stand in two
+      teams in the Endstate Matrix (2 vigor). The tier lines are drawn anew for each Team Cost, on round 100,000 figures,
+      so that each tier holds about as many main DPS and sub DPS; supports fall wherever their figure lands. They are drawn
+      on the figures without Matrix Buffs, so turning them on shows who they lift (▲). Damage only: no healing, shields
+      or ease of play.
     </template>
     <template #board="{ view }">
       <TierBoard :view="view" />

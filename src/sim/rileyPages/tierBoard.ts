@@ -16,49 +16,61 @@ export const TIER_COLORS: Record<string, string> = { T0: "#e5484d", T1: "#f0883e
 export interface BoardEntry {
   /** his resonator name ("Havoc Rover") */
   name: string;
-  /** his icon's address as he drew it (`./images/resonators/<id>.webp`), or "" */
+  /** his portrait's address as he drew it (`./images/resonators/80/<id>.webp`), or "" */
   icon: string;
-  /** the figure as he printed it ("1.23M") */
+  /** the figure as he printed it ("1.23M"), his Matrix arrow left off */
   figure: string;
+  /** what they cost in that team as he prints it over the portrait ("S0", "R1", "S2R1"), or "" */
+  cost: string;
+  /** his arrow: Matrix Buffs are on and their kit has one */
+  matrixUp: boolean;
   /** his link to the best team (`./team#…`), or "" where he drew none */
   href: string;
 }
 export interface BoardBand { tier: string; entries: BoardEntry[] }
 export interface BoardBlock { title: string; bands: BoardBand[] }
 export interface TierBoardModel {
-  /** what the figures are: his "Best Team DPR" heading, or "DPS" after a tap on it */
+  /** what the figures are: Team Avg DPR, his only figure since c37c7f4 (he dropped the DPS switch) */
   mode: "DPR" | "DPS";
   blocks: BoardBlock[];
 }
 
-const emptyBlocks = (): BoardBlock[] => BLOCKS.map((title) => ({ title, bands: TIER_NAMES.map((tier) => ({ tier, entries: [] })) }));
-
 /**
- * His drawn table → the board. His grid: one `.trow` per line, the first line of each tier band carrying `.c.tier`
- * (its name), then one `.sec` per block in order (Main DPS, Sub DPS, Support), each holding a `.c.name` (icon and
- * `.res-label`) and a `.c.total` (the figure, a link to the team) or two empty cells.
+ * His drawn table → the board (his tierlist.ts render(), c37c7f4). His grid: one `.trow` per tier he draws, a
+ * `.c.tier` with its name, then per block (Main DPS, Sub DPS, Support, in order) a `.c.tiergap` and a `.c.tiercards`
+ * holding that block's `.tcard`s: an `a` to the best team (a `div` where none), `title` the name and cost, the portrait
+ * in `.tcard-art`, the cost in `.tcard-cost`, the figure in `.tcard-dpr` (with a `.tcard-up` arrow under Matrix).
+ * Band for band: once ranked he leaves an empty tier out, and so does the board; a tier he draws with no card in a
+ * block is an empty band of that block, as his cell is empty.
  */
 export function parseTierTable(root: ParentNode): TierBoardModel {
-  const blocks = emptyBlocks();
-  const head = root.querySelector(".trow.thead .modehead")?.textContent ?? "";
-  let tier = -1;
-  for (const row of root.querySelectorAll(".trow:not(.thead)")) {
-    const label = row.querySelector(":scope > .c.tier")?.textContent?.trim();
-    if (label) tier = TIER_NAMES.indexOf(label as (typeof TIER_NAMES)[number]);
-    if (tier < 0) continue;
-    [...row.querySelectorAll(":scope > .sec")].forEach((sec, b) => {
-      const name = sec.querySelector(".c.name .res-label")?.textContent?.trim();
-      if (!name || !blocks[b]) return;
-      const total = sec.querySelector(".c.total");
-      blocks[b]!.bands[tier]!.entries.push({
-        name,
-        icon: sec.querySelector(".c.name img")?.getAttribute("src") ?? "",
-        figure: total?.textContent?.trim() ?? "",
-        href: total?.querySelector("a")?.getAttribute("href") ?? "",
-      });
+  const rows = [...root.querySelectorAll(".trow:not(.thead)")].flatMap((row) => {
+    const tier = row.querySelector(":scope > .c.tier")?.textContent?.trim() ?? "";
+    return TIER_NAMES.includes(tier as (typeof TIER_NAMES)[number]) ? [{ tier, row }] : [];
+  });
+  const blocks: BoardBlock[] = BLOCKS.map((title) => ({ title, bands: rows.map(({ tier }) => ({ tier, entries: [] })) }));
+  rows.forEach(({ row }, t) => {
+    [...row.querySelectorAll(":scope > .c.tiercards")].forEach((cell, b) => {
+      if (!blocks[b]) return;
+      for (const card of cell.querySelectorAll(":scope > .tcard")) {
+        const cost = card.querySelector(".tcard-cost")?.textContent?.trim() ?? "";
+        const title = card.getAttribute("title")?.trim() ?? "";
+        const name = cost && title.endsWith(` ${cost}`) ? title.slice(0, -cost.length - 1) : title;
+        if (!name) continue;
+        const dpr = card.querySelector(".tcard-dpr");
+        const up = dpr?.querySelector(".tcard-up");
+        blocks[b]!.bands[t]!.entries.push({
+          name,
+          icon: card.querySelector(".tcard-art img")?.getAttribute("src") ?? "",
+          figure: [...(dpr?.childNodes ?? [])].filter((n) => n !== up).map((n) => n.textContent ?? "").join("").trim(),
+          cost,
+          matrixUp: !!up,
+          href: card.tagName === "A" ? card.getAttribute("href") ?? "" : "",
+        });
+      }
     });
-  }
-  return { mode: /DPS/.test(head) ? "DPS" : "DPR", blocks };
+  });
+  return { mode: "DPR", blocks };
 }
 
 /** Where each resonator sits: "Main DPS/T1/Camellya" lines, the test's way to hold the board against the table. */
@@ -75,7 +87,7 @@ export const figureLabel = (mode: TierBoardModel["mode"]): string =>
 /** The block's owned line: "You own 4 of the 6 main DPS in T0 and T1." Null without an account. */
 export function ownedLine(block: BoardBlock, owned: ReadonlySet<string> | null): string | null {
   if (!owned) return null;
-  const top = block.bands.slice(0, 2).flatMap((b) => b.entries);
+  const top = block.bands.filter((b) => b.tier === "T0" || b.tier === "T1").flatMap((b) => b.entries);
   if (!top.length) return null;
   const mine = top.filter((e) => owned.has(e.name)).length;
   const what = block.title === "Support" ? "supports" : block.title.replace(/^(\w+) DPS$/, (_m, w: string) => `${w.toLowerCase()} DPS`);

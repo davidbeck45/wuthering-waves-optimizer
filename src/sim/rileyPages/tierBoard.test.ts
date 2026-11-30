@@ -2,20 +2,26 @@
 import { describe, expect, it } from "vitest";
 import { costWords, imageFooter, kitPathFor, ownedLine, parseTierTable, placements } from "./tierBoard";
 
-/** A table in the shape his tierlist.ts render() draws: a tier name on the first row of each band, one `.sec` per block. */
+/** A table in the shape his tierlist.ts render() draws since c37c7f4: a row per tier he draws (an empty one left out once
+ *  ranked), each block a gap and a cell of cards; a card's title is the name and cost, its figure under the portrait. */
 function table(): HTMLElement {
-  const cell = (name: string | null, fig = "1.00M") => name
-    ? `<div class="sec"><div class="c name res"><img class="icon" src="./images/resonators/${name.length}.webp" alt=""><span class="res-label">${name}</span></div><div class="c num total"><a href="./team#t=abc">${fig}</a></div></div>`
-    : `<div class="sec"><div class="c"></div><div class="c"></div></div>`;
-  const gap = `<div class="c tiergap"></div>`;
-  const row = (tier: string | null, a: string | null, b: string | null, c: string | null) =>
-    `<div class="trow">${tier ? `<div class="c tier" style="--tier:#e5484d">${tier}</div>${gap}` : ""}${cell(a)}${gap}${cell(b)}${gap}${cell(c)}</div>`;
+  const card = (name: string, cost = "", up = false, link = true) => {
+    const tag = link ? "a" : "div";
+    return `<${tag} class="tcard"${link ? ` href="./team#t=abc"` : ""} style="--mem:#888" title="${name}${cost ? ` ${cost}` : ""}">`
+      + `<span class="tcard-art"><img class="tcard-img" data-res="${name.length}" data-portrait src="./images/resonators/80/${name.length}.webp" alt="">`
+      + `${cost ? `<span class="tcard-cost">${cost}</span>` : ""}</span>`
+      + `<span class="tcard-dpr">1.00M${up ? `<span class="tcard-up" title="Matrix Buff">▲</span>` : ""}</span></${tag}>`;
+  };
+  const row = (tier: string, ...cells: string[][]) =>
+    `<div class="trow"><div class="c tier" style="--tier:#e5484d">${tier}</div>`
+    + cells.map((cs) => `<div class="c tiergap"></div><div class="c tiercards">${cs.join("")}</div>`).join("") + `</div>`;
   const el = document.createElement("div");
-  el.innerHTML = `<div class="tgrid"><div class="trow thead"><div class="c"></div><div class="c num modehead">Best Team DPR</div></div>`
-    + row("T0", "Camellya", "Shorekeeper", "Verina")
-    + row(null, "Carlotta", null, null)
-    + row("T1", "Jinhsi", "Zhezhi", null)
-    + row("T3", null, "Havoc Rover", "Aero Rover")
+  el.innerHTML = `<div class="tgrid"><div class="trow thead"><div class="c"></div>`
+    + `<div class="c tiergap"></div><div class="c tierhead">Main DPS</div><div class="c tiergap"></div><div class="c tierhead">Sub DPS</div>`
+    + `<div class="c tiergap"></div><div class="c tierhead">Support</div></div>`
+    + row("T0", [card("Camellya", "S0", true), card("Carlotta", "S2R1")], [card("Shorekeeper", "R1")], [card("Verina", "S6")])
+    + row("T1", [card("Jinhsi")], [card("Zhezhi", "S0")], [])
+    + row("T3", [], [card("Havoc Rover", "S6", false, false)], [card("Aero Rover", "S6")])
     + `</div>`;
   return el;
 }
@@ -29,15 +35,18 @@ describe("parseTierTable: the board is his drawn table, read back", () => {
       "Sub DPS/T0/Shorekeeper", "Sub DPS/T1/Zhezhi", "Sub DPS/T3/Havoc Rover",
       "Support/T0/Verina", "Support/T3/Aero Rover",
     ]);
-    // empty tiers stay as empty bands, five per block
-    expect(m.blocks.every((b) => b.bands.map((x) => x.tier).join() === "T0,T1,T2,T3,T4")).toBe(true);
     const cam = m.blocks[0]!.bands[0]!.entries[0]!;
-    expect(cam).toEqual({ name: "Camellya", icon: "./images/resonators/8.webp", figure: "1.00M", href: "./team#t=abc" });
+    expect(cam).toEqual({ name: "Camellya", icon: "./images/resonators/80/8.webp", figure: "1.00M", cost: "S0", matrixUp: true, href: "./team#t=abc" });
+    expect(m.blocks[0]!.bands[0]!.entries[1]).toMatchObject({ name: "Carlotta", cost: "S2R1", matrixUp: false });
+    // a card he draws as a div (no team page) has no link; a card with no cost keeps its whole title as the name
+    expect(m.blocks[1]!.bands[2]!.entries[0]).toMatchObject({ name: "Havoc Rover", href: "" });
+    expect(m.blocks[0]!.bands[1]!.entries[0]).toMatchObject({ name: "Jinhsi", cost: "" });
   });
-  it("reads the DPS mode off his heading", () => {
-    const el = table();
-    el.querySelector(".modehead")!.textContent = "Best Team DPS";
-    expect(parseTierTable(el).mode).toBe("DPS");
+  it("draws band for band what his table draws: a tier he leaves out is not on the board", () => {
+    const m = parseTierTable(table());
+    // T2 and T4 drawn by none of his rows: no band; T1 drawn with an empty Support cell: an empty band, as his cell is
+    expect(m.blocks.map((b) => b.bands.map((x) => x.tier).join())).toEqual(["T0,T1,T3", "T0,T1,T3", "T0,T1,T3"]);
+    expect(m.blocks[2]!.bands[1]!.entries).toEqual([]);
   });
 });
 

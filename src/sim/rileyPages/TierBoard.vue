@@ -28,7 +28,7 @@
                 type="button"
                 class="wt-tboard__face"
                 :class="{ 'is-owned': owned?.has(e.name), 'is-other': owned && !owned.has(e.name) }"
-                :aria-label="`${e.name}, ${block.title} ${band.tier}${owned?.has(e.name) ? ', owned' : ''}`"
+                :aria-label="`${e.name}${e.cost ? ` at ${e.cost}` : ''}, ${block.title} ${band.tier}${owned?.has(e.name) ? ', owned' : ''}`"
                 :data-test-tier-board-face="e.name"
                 :data-tier="band.tier"
                 @click="openSheet(e.name, b, $event)">
@@ -38,6 +38,7 @@
                   <span v-if="owned?.has(e.name)" class="wt-tboard__tick" aria-hidden="true">✓</span>
                 </span>
                 <span class="wt-tboard__name">{{ e.name }}</span>
+                <span v-if="e.cost" class="wt-tboard__cost" data-test-tier-board-cost>{{ e.cost }}<span v-if="e.matrixUp" title="Matrix Buff"> ▲</span></span>
               </button>
             </li>
           </ul>
@@ -65,7 +66,8 @@
           <h3 id="wt-tboard-sheet-title" class="font-semibold text-base">{{ picked.entry.name }}</h3>
           <button type="button" class="btn btn-sm btn-ghost wt-tboard__close" aria-label="Close" data-test-tier-board-close @click="closeSheet()">✕</button>
         </div>
-        <p class="text-sm">{{ picked.block }}, tier {{ picked.tier }}</p>
+        <p class="text-sm">{{ picked.block }}, tier {{ picked.tier }}<template v-if="picked.entry.cost">, at {{ picked.entry.cost }} in this team (sequence and signature weapon rank)</template></p>
+        <p v-if="picked.entry.matrixUp" class="text-sm">▲ Their Matrix Buff is on in this figure.</p>
         <p class="text-sm font-semibold mt-2">Best team</p>
         <ul class="wt-tboard__team" data-test-tier-board-team>
           <li v-for="m in picked.members" :key="m">
@@ -98,6 +100,7 @@
                 <img v-if="e.icon" :src="e.icon" alt="" width="40" height="40">
                 <span v-else class="wt-tcard__initials">{{ initials(e.name) }}</span>
                 <span class="wt-tcard__name">{{ e.name }}</span>
+                <span v-if="e.cost" class="wt-tcard__cost">{{ e.cost }}</span>
               </div>
             </div>
           </div>
@@ -445,6 +448,11 @@ async function save(share: boolean): Promise<void> {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+.wt-tboard__cost {
+  font-size: 0.65rem;
+  line-height: 1.1;
+  opacity: 0.85;
+}
 @media (max-width: 400px) {
   .wt-tboard__face {
     width: 4rem;
@@ -605,6 +613,10 @@ async function save(share: boolean): Promise<void> {
   font-size: 13px;
   text-align: center;
   line-height: 1.15;
+}
+.wt-tcard__cost {
+  font-size: 11px;
+  color: #c3c7cf;
 }
 .wt-tcard__foot {
   padding-top: 18px;

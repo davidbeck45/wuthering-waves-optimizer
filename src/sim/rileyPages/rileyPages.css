@@ -13,16 +13,15 @@
    `data-wt-view` on the host). His rows are `display: contents` and each block of a row is one `.sec`, so a block
    is `.sec:nth-child(n of .sec)` in every row. */
 @media (max-width: 767px) {
-  /* Tier list: tier · resonator · figure */
-  .wt-riley-host > .skittle-root.wt-riley-tierlist .tgrid { grid-template-columns: max-content minmax(0, 1fr) max-content !important; }
-  .wt-riley-host > .skittle-root.wt-riley-tierlist .trow > .c.tiergap { display: none; }
-  .wt-riley-host[data-wt-view="0"] > .skittle-root.wt-riley-tierlist .thead > .c:is(:nth-child(6), :nth-child(7), :nth-child(9), :nth-child(10)),
-  .wt-riley-host[data-wt-view="1"] > .skittle-root.wt-riley-tierlist .thead > .c:is(:nth-child(3), :nth-child(4), :nth-child(9), :nth-child(10)),
-  .wt-riley-host[data-wt-view="2"] > .skittle-root.wt-riley-tierlist .thead > .c:is(:nth-child(3), :nth-child(4), :nth-child(6), :nth-child(7)),
-  .wt-riley-host[data-wt-view="0"] > .skittle-root.wt-riley-tierlist .trow:not(.thead) > .sec:not(:nth-child(1 of .sec)),
-  .wt-riley-host[data-wt-view="1"] > .skittle-root.wt-riley-tierlist .trow:not(.thead) > .sec:not(:nth-child(2 of .sec)),
-  .wt-riley-host[data-wt-view="2"] > .skittle-root.wt-riley-tierlist .trow:not(.thead) > .sec:not(:nth-child(3 of .sec)) { display: none; }
-  .wt-riley-host > .skittle-root.wt-riley-tierlist .trow .c.name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  /* Tier list (his c37c7f4 card grid: a tier's name, then per block a gap and a cell of cards, 7 tracks): the tier and
+     the shown block's cards, which wrap in the rest of the width */
+  .wt-riley-host > .skittle-root.wt-riley-tierlist .tgrid { grid-template-columns: max-content minmax(0, 1fr) !important; justify-content: stretch; }
+  .wt-riley-host > .skittle-root.wt-riley-tierlist .tcwrap { margin-left: 0; }
+  .wt-riley-host[data-wt-view="0"] > .skittle-root.wt-riley-tierlist .trow > .c:not(:first-child):not(:nth-child(3)),
+  .wt-riley-host[data-wt-view="1"] > .skittle-root.wt-riley-tierlist .trow > .c:not(:first-child):not(:nth-child(5)),
+  .wt-riley-host[data-wt-view="2"] > .skittle-root.wt-riley-tierlist .trow > .c:not(:first-child):not(:nth-child(7)) { display: none; }
+  .wt-riley-host > .skittle-root.wt-riley-tierlist .trow .c.tiercards { padding: 8px 6px; }
+  .wt-riley-host > .skittle-root.wt-riley-tierlist .trow .c.tier { padding: 6px 8px; }
 
   /* Roster value: tick · resonator · figure, one side at a time; a row with nothing on the side shown goes */
   .wt-riley-host > .skittle-root.wt-riley-value .tgrid { grid-template-columns: max-content minmax(0, 1fr) max-content !important; }
@@ -40,7 +39,6 @@
   .wt-riley-host > .skittle-root.wt-riley-pages .tcwrap { width: 100%; }
   .wt-riley-host > .skittle-root.wt-riley-pages .tgrid { width: 100%; }
   .wt-riley-host > .skittle-root.wt-riley-pages .trow.thead .c { white-space: normal; overflow-wrap: anywhere; }
-  .wt-riley-host > .skittle-root.wt-riley-pages .trow.thead .c.modehead { max-width: 9em; }
   .wt-riley-host > .skittle-root.wt-riley-pages .trow .c.name .res-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   /* his summary line (Reset Account, the score) wraps instead of pushing the page wide */
   .wt-riley-host > .skittle-root.wt-riley-pages .tcbody > .summary-label { flex-wrap: wrap; white-space: normal; }
@@ -65,6 +63,8 @@
 /* his mode headings, buttons for the keyboard (controller.ts): a visible focus */
 .skittle-root.wt-riley-pages .modehead { cursor: pointer; }
 .skittle-root.wt-riley-pages .modehead:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+/* his tier cards are links to the best team: a visible focus */
+.skittle-root.wt-riley-tierlist a.tcard:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 
 /* his tier names (T0 red … T4 blue) are the tier's colour on a 16 % tint of it: 1.5:1 to 2.9:1 on the light themes.
    Mixed toward the theme's text colour they keep their hue and read at 4.5:1 or more on every theme */
