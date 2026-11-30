@@ -47,7 +47,8 @@ export interface HeadlessSyncResult {
 const VENDOR = new URL("../../../vendor/wuwa_calc/src/", import.meta.url).href;
 async function loadEngine(): Promise<{ S: any; T: any; R: any; St: any; SUB: any }> {
   const load = (file: string): Promise<any> => import(/* @vite-ignore */ VENDOR + file);
-  const [S, T, R, St, SUB] = await Promise.all([load("solve/solver.ts"), load("resonators/teams.ts"), load("solve/teamrun.ts"), load("engine/stats.ts"), load("echoes/substats.ts")]);
+  // stats.ts lives in engine/def/ since Riley's c37c7f4 (engine/stats.ts before)
+  const [S, T, R, St, SUB] = await Promise.all([load("solve/solver.ts"), load("resonators/teams.ts"), load("solve/teamrun.ts"), load("engine/def/stats.ts"), load("echoes/substats.ts")]);
   return { S, T, R, St, SUB };
 }
 
