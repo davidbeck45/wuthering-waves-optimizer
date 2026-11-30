@@ -8,6 +8,10 @@ describe("rankings compare column", () => {
     expect(teamFigureOf(run, "dpr")).toBe(Math.floor(10_821_279 / 4));
     expect(teamFigureOf(run, "dps")).toBe(Math.floor(10_821_279 / 102.4));
     expect(teamFigureOf({ sectionTotals: [], seconds: 1 }, "dpr")).toBe(0);
+    // his c37c7f4 fight: DPS is every hit of the 2 minutes over 120 s, the cut rotation's hits included
+    const fight = { sectionTotals: [2_000_000, 8_000_000, 8_200_000], seconds: 120, fightTotal: 21_000_000 };
+    expect(teamFigureOf(fight, "dps")).toBe(175_000);
+    expect(teamFigureOf(fight, "dpr")).toBe(Math.floor(18_200_000 / 3));
   });
 
   it("measures every row against the top one, or against the pinned row", () => {

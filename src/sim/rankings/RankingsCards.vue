@@ -139,8 +139,8 @@ const spreadLabel = computed(() => {
 const hiding = computed(() => readResonatorFilters(new URLSearchParams((route.hash ?? "").replace(/^#/, "")), rankingsRoster.value).exclude);
 const PAGE = 50;
 const MODES: ReadonlyArray<{ id: TeamMode; label: string; title: string }> = [
-  { id: "dpr", label: "DPR", title: "Team Avg DPR: the damage of one rotation, averaged over four" },
-  { id: "dps", label: "DPS", title: "Team DPS: the four rotations' damage over the time they took" },
+  { id: "dpr", label: "DPR", title: "Team Avg DPR: the damage of one rotation, averaged over the rotations a 2 minute fight completes" },
+  { id: "dps", label: "DPS", title: "Team DPS: team damage per second, a 2 minute fight's damage over its 120 seconds" },
 ];
 
 // ---- 50 at a time: the table can hold 500+ rows, and a phone only ever reads the top of it
