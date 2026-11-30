@@ -515,6 +515,12 @@ export function energyText(loadout: Pick<KitLoadout, "pick" | "erRolls" | "minEr
   if (!loadout.erRolls.length) return "The Liberation costs no energy, so no Energy Regen is needed.";
   const floor = loadout.minEr ? ` The kit itself wants at least ${loadout.minEr}% on the character screen.` : "";
   if (pick?.erNeed == null) return `Riley's spread carries ${loadout.erRolls.join(" to ")} Energy Regen substat rolls as the loop needs.${floor}`;
+  // his need can sit under the base (Taoqi 55 %, Jinhsi 66 %): the bar fills with no Energy Regen past the base, and the
+  // spread's one roll is its floor, not something the loop asks for
+  if (pick.erNeed <= 100) {
+    const rolls = pick.erRolls ?? 0;
+    return `No Energy Regen past the base 100% in that team: Riley's run fills the Liberation at about ${pick.erNeed}%.${rolls ? ` His spread still wears ${plural(rolls, "ER substat roll")} of ${erRoll}%, the fewest it carries.` : ""}${floor}`;
+  }
   return `About ${pick.erNeed}% Energy Regen in that team (100% is the base), met with ${plural(pick.erRolls ?? 0, "ER substat roll")} of ${erRoll}% each.${floor}`;
 }
 

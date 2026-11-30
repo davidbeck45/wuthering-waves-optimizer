@@ -14,6 +14,7 @@ import { appKeyOf, rileyNameOf } from "../rankings/rileyNames";
 import { loadSequenceBreakpoints } from "../presets";
 import {
   differsText,
+  energyText,
   ladderFailedText,
   unplayableWeapons,
   weaponKindLabel,
@@ -485,4 +486,18 @@ describe("buildTeamsText", () => {
     // a kit whose ladder plays every rung says nothing
     expect(ladderFailedText(file.kits.Aemeath!, "Aemeath")).toBeNull();
   });
+
+  // his need can sit under the base 100 % (Taoqi 55 %, Jinhsi 66 %: the bar fills without any Energy Regen past the base);
+  // "about 55% Energy Regen (100% is the base), met with 1 ER substat roll" read as a contradiction (2026-11-30)
+  it("says a need under the base 100% needs no Energy Regen past the base", () => {
+    const taoqi = file.kits.Taoqi!.loadouts[0]!;
+    expect(taoqi.pick?.erNeed).toBeLessThan(100);
+    expect(energyText(taoqi, 9.2)).toBe(
+      "No Energy Regen past the base 100% in that team: Riley's run fills the Liberation at about 55%. His spread still wears 1 ER substat roll of 9.2%, the fewest it carries.",
+    );
+    const calcharo = file.kits.Calcharo!.loadouts[0]!;
+    expect(calcharo.pick?.erNeed).toBeGreaterThan(100);
+    expect(energyText(calcharo, 9.2)).toMatch(/^About \d+% Energy Regen in that team \(100% is the base\), met with \d ER substat rolls? of 9\.2% each\.$/);
+  });
 });
+
