@@ -403,6 +403,7 @@
             </div>
             </details>
           </template>
+          <p v-if="ladderFailed" class="kit-text mt-3" data-test-kit-ladder-failed>{{ ladderFailed }}</p>
           <p class="kit-muted mt-3">
             His solver would pick weapon, echoes and main stats again at every row; these rows hold them, so each reads as the worth of that step alone. For your own
             builds: <RouterLink to="/my-rankings" class="kit-link">What if</RouterLink> on My roster rankings, and <RouterLink to="/weapons" class="kit-link">Weapon value</RouterLink>.
@@ -458,6 +459,8 @@ import {
   dpsText,
   echoText,
   energyText,
+  ladderFailedText,
+  unplayableWeapons,
   findKit,
   kitPath,
   kitSlug,
@@ -655,8 +658,10 @@ const stripRow = computed(() => sequenceRows.value.find((r) => r.level === strip
 watch(wanted, () => (stripPick.value = null));
 
 // ---- builds
+const ladderFailed = computed(() => (kit.value ? ladderFailedText(kit.value, name.value) : null));
 const builds = computed(() =>
   (kit.value?.loadouts ?? []).map((l, n) => {
+    const noPlay = kit.value ? unplayableWeapons(kit.value) : new Set<string>();
     const pick = l.pick;
     const pickTeam = pick && file.value ? teamOf(file.value, pick.team) : null;
     const pickedEcho = pick ? { main: pick.mainEcho, sets: pick.sets } : l.echoes[0];
@@ -671,7 +676,7 @@ const builds = computed(() =>
       pick,
       otherWeapons: l.weapons
         .filter((w) => w.name !== pick?.weapon)
-        .map((w) => `${w.name} (${weaponKindLabel(w.kind)})`)
+        .map((w) => `${w.name} (${weaponKindLabel(w.kind)}${noPlay.has(w.name) ? `; Riley's engine cannot play ${name.value}'s loop on it in the ladder's team` : ""})`)
         .join(", "),
       echo: pickedEcho ? echoText(pickedEcho) : "",
       otherEchoes: l.echoes

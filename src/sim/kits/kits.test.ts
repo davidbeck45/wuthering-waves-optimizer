@@ -14,6 +14,8 @@ import { appKeyOf, rileyNameOf } from "../rankings/rileyNames";
 import { loadSequenceBreakpoints } from "../presets";
 import {
   differsText,
+  ladderFailedText,
+  unplayableWeapons,
   weaponKindLabel,
   unmetText,
   COST_CODE,
@@ -465,5 +467,22 @@ describe("buildTeamsText", () => {
     expect(buildTeamsText(12, 12, 0)).toBe("12 teams on Riley's table, the main DPS in all of them");
     expect(buildTeamsText(1, 0, 1)).toBe("1 team on Riley's table, a support in it");
     expect(buildTeamsText(30, 10, 20)).toBe("30 teams on Riley's table: main DPS in 10, support in 20");
+  });
+
+  // since Riley's c37c7f4 his engine throws where a written press never comes out: Taoqi's loop on Lustrous Razor never
+  // reaches the Concerto its Outro needs. The Markdown brief said so; the page listed the weapon as "Also modelled" and
+  // said nothing (2026-11-30)
+  it("names a ladder rung Riley's engine cannot play, and the Builds card marks the weapon", () => {
+    const taoqi = file.kits.Taoqi!;
+    expect(taoqi.ladder?.failed?.map((f) => f.label)).toEqual(["Lustrous Razor"]);
+    expect(taoqi.ladder!.failed![0]!.why).toMatch(/^Outro - Iron Will never comes out: Concerto reaches \d+ of the 100 it needs$/);
+    expect(ladderFailedText(taoqi, "Taoqi")).toMatch(/^Riley's engine cannot play Taoqi's loop in this team on Lustrous Razor \(Outro - Iron Will never comes out: Concerto reaches \d+ of the 100 it needs\), so it has no figure above\./);
+    expect([...unplayableWeapons(taoqi)]).toEqual(["Lustrous Razor"]);
+    // a sequence or rank rung reads "at S2" and is no weapon
+    const rung = { ladder: { ...taoqi.ladder!, failed: [{ label: "S2", why: "x" }] } };
+    expect(ladderFailedText(rung, "Taoqi")).toContain("this team at S2 (x)");
+    expect(unplayableWeapons(rung).size).toBe(0);
+    // a kit whose ladder plays every rung says nothing
+    expect(ladderFailedText(file.kits.Aemeath!, "Aemeath")).toBeNull();
   });
 });

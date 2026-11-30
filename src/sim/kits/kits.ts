@@ -112,6 +112,22 @@ export interface KitLadder {
   seq: Array<{ level: number; dps: number; own: number; erRolls?: number; erNeed?: number; short?: boolean }>;
   ranks: Array<{ rank: number; dps: number; own: number }>;
   weapons: Array<{ weapon: string; kind: string; rank: number; dps: number }>;
+  /** rungs Riley's engine cannot play in this team (it throws: a press that never comes out), left out of the rows
+   *  above: `label` is the sequence ("S2"), the rank ("R3") or the weapon's name, `why` the engine's reason in words */
+  failed?: Array<{ label: string; why: string }>;
+}
+
+/** The ladder's rungs Riley's engine cannot play, in a player's words, or null when it plays them all. */
+export function ladderFailedText(kit: Pick<Kit, "ladder">, name: string): string | null {
+  const failed = kit.ladder?.failed ?? [];
+  if (!failed.length) return null;
+  const on = (label: string) => (/^[SR]\d$/.test(label) ? `at ${label}` : `on ${label}`);
+  return `Riley's engine cannot play ${name}'s loop in this team ${failed.map((f) => `${on(f.label)} (${f.why})`).join("; ")}, so it has no figure above. Read it as "this team does not work that way", not as a weak option.`;
+}
+
+/** The weapons of a loadout Riley's engine cannot play in the ladder's team (by name), for the Builds card. */
+export function unplayableWeapons(kit: Pick<Kit, "ladder">): Set<string> {
+  return new Set((kit.ladder?.failed ?? []).map((f) => f.label).filter((l) => !/^[SR]\d$/.test(l)));
 }
 
 export interface Kit extends Omit<KitIndexEntry, "main" | "support"> {
