@@ -4,7 +4,11 @@
 // own, and its two Stellarealm buffs scale on a stored Shorekeeper Energy Regen.
 import { describe, expect, it } from "vitest";
 import account from "../myRankings/__fixtures__/cartethyiaAccount.json";
-import teamPresets from "../presets/data/teams.json";
+// three stock teams as the app shipped them on Riley's 211d7d0 (src/sim/presets/data/teams.json at plus 22f75fff), kept
+// here so these tests read a team that does not change: the stock list is regenerated with every Riley update, and on
+// his c37c7f4 Cartethyia · Shorekeeper + Ciaccona left it (the generator keeps each main DPS's best three teams per
+// state), which stopped this file loading. Build my team is tested on a team spec, not on what he ships this week.
+import teamPresets from "./__fixtures__/stockTeams.json";
 import { applyBuildFields } from "../../characters/buildFields";
 import { buildEchoLoadoutFromIds } from "../../echoes/echoLoadout";
 import { buildMyTeam, teamBuffNeedsOfTeam, teamFigureOf, teamTotalOf, type TeamSpec } from "./buildTeam";
