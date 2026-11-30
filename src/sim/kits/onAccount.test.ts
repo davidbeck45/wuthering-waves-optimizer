@@ -127,7 +127,10 @@ describe("On your account", () => {
     expect(b.team!.keys.slice().sort()).toEqual(["Aemeath", "Lynae", "Mornye"]);
     const aemeathRow = file.kits.Aemeath!.best.s0r1!.find((r) => r.m.map((i) => file.builds[i]![1]).sort().join() === "Aemeath,Lynae,Mornye")!;
     expect(b.team!.team.dps).toBe(aemeathRow.dps);
-    expect(b.team!.team.share).toBeNull(); // the row is Aemeath's: Mornye's part of it is not in the table
+    // on Riley's c37c7f4, with the teams the app cannot field left out, the team is one of Mornye's own top rows too,
+    // so Mornye's part of it is known (it was null on 211d7d0, where the row was only Aemeath's)
+    const own = file.kits.Mornye!.best.s0r1!.find((r) => r.m.map((i) => file.builds[i]![1]).sort().join() === "Aemeath,Lynae,Mornye");
+    expect(b.team!.team.share).toBe(own ? own.share : null);
     expect(teamBasisText(b, "89.3K")).toBe("89.3K is his figure on his standard builds at S0R1 all, not on yours.");
     // nobody else on the account: only a team whose other two every account has (4★ and Rovers; Riley's 2026-11-22
     // table has Mornye with Yangyang and Havoc Rover)

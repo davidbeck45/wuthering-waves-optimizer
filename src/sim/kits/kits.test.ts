@@ -88,14 +88,14 @@ describe("kit briefs (generated data)", () => {
   it("names a weapon's kind by its rarity: signature, standard 5★ or 4★", () => {
     // Riley's table tags every non-signature weapon alike since his e7a10a9 (2026-11-22), the craftable 4★ too; the
     // export reads the star rarity off the weapon's Lv90 base ATK, so Cadenza reads 4★ and Static Mist standard 5★
+    // (Riley's c37c7f4 lists Lullaby and Cadenza for Lily: Static Mist went, and is read off another kit below)
     expect(file.kits.Lily!.loadouts[0]!.weapons.map((w) => [w.name, w.kind, weaponKindLabel(w.kind)])).toEqual([
       ["Lullaby", "Limited", "signature"],
       ["Cadenza", "Free", "4★"],
-      ["Static Mist", "Standard", "standard 5★"],
     ]);
     const kinds = new Map(kits.flatMap((k) => k.loadouts.flatMap((l) => l.weapons.map((w) => [w.name, w.kind] as const))));
     for (const name of ["Variation", "Lumingloss", "Augment", "Marcato", "Overture", "Discord"]) expect(kinds.get(name), name).toBe("Free");
-    for (const name of ["Emerald of Genesis", "Cosmic Ripples", "Abyss Surges"]) expect(kinds.get(name), name).toBe("Standard");
+    for (const name of ["Emerald of Genesis", "Cosmic Ripples", "Abyss Surges", "Static Mist"]) expect(kinds.get(name), name).toBe("Standard");
   });
 
   it("the index and the briefs name the same resonators, with the same facts", () => {
@@ -327,22 +327,18 @@ describe("the model's readings", () => {
     expect(unmetText({}, "Aemeath")).toBeNull();
     const lily = file.kits.Lily!;
     // her Woven heavies ran without their 300 Forte gauge on the 3.8 beta's kit (17 teams each); her released kit fills
-    // it (Riley's 7b4acd0), so what is left is her Outro short of Concerto in one team
-    expect(lily.unmet?.map((u) => u.cast)).toEqual(["Outro - Blooming Fragrance"]);
-    for (const u of lily.unmet!) {
-      expect(u.gauge, u.cast).toMatch(/^(concerto|forte\d)$/);
-      expect(u.need, u.cast).toBeGreaterThan(0);
-      expect(u.teams, u.cast).toBeGreaterThan(0);
-    }
-    const t = unmetText(lily, "Lily")!;
+    // it (Riley's 7b4acd0). His rebuilt engine (c37c7f4) prints no such warning any more: a press that cannot come out
+    // stops the run instead, so no kit carries the list; the reading is checked on a made-up one
+    for (const kit of kits) expect(kit.unmet, kit.name).toBeUndefined();
+    const t = unmetText({ unmet: [{ cast: "Outro - Blooming Fragrance", gauge: "concerto", need: 100, teams: 1 }] }, "Lily")!;
     expect(t.head).toBe("Riley's engine lets Lily press some attacks without the gauge they need, and counts their damage.");
     expect(t.rows[0]).toMatch(/^Outro - Blooming Fragrance: needs 100 Concerto Energy, pressed short of it in \d+ teams? run for this page$/);
     expect(unmetText({ unmet: [{ cast: "Forte Heavy - Woven Fairytale", gauge: "forte1", need: 300, teams: 17 }] }, "Lily")!.rows).toEqual([
       "Forte Heavy - Woven Fairytale: needs 300 Forte gauge, pressed short of it in 17 teams run for this page",
     ]);
     expect(t.tail).toContain("can be higher than the game allows");
-    // the only resonator the engine warns about tonight; a new one shows up here and gets its note by itself
-    expect(kits.filter((k) => k.unmet?.length).map((k) => k.name)).toEqual(["Lily"]);
+    // none since c37c7f4 (Lily's Outro was the last, on 211d7d0); a warning his engine prints again shows up here
+    expect(kits.filter((k) => k.unmet?.length).map((k) => k.name)).toEqual([]);
   });
 
   it("a brief whose engine kit is not the released game's opens with a plain warning; one that is says nothing", () => {
@@ -453,7 +449,8 @@ describe("the model's readings", () => {
     // every loadout of every kit has a title of its own
     for (const kit of kits) expect(new Set(loadoutTitles(kit.loadouts)).size, kit.name).toBe(kit.loadouts.length);
     expect(loadoutTitles(file.kits.Aemeath!.loadouts)).toEqual(["Aemeath (Burst)", "Aemeath (Rupture)"]);
-    expect(loadoutTitles(file.kits.Brant!.loadouts).slice().sort()).toEqual(["Brant, either role", "Brant, main DPS build"]);
+    // Riley's c37c7f4 gives Brant a second main-DPS loadout on the same gear (BRANT_MDPS_DOUBLE): told apart by rotation
+    expect(loadoutTitles(file.kits.Brant!.loadouts).slice().sort()).toEqual(["Brant, main DPS build, rotation 1", "Brant, main DPS build, rotation 2", "Brant, support build"]);
     expect(lateLoadouts(file.kits.Roccia!)).toEqual([{ title: "Roccia, main DPS build", minSequence: 6 }]);
     // a loop at a level the table has no entry for is the one below it
     const camellya = file.kits.Camellya!.loadouts.find((l) => l.changes.some((c) => c.level === 6))!;
