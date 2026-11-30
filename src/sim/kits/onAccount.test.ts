@@ -209,4 +209,23 @@ describe("On your account", () => {
     expect(none.links.map((l) => l.id)).not.toContain("rank");
     expect(block("Aemeath", { Aemeath: record("EverbrightPolestar") }, []).hasRanking).toBe(true); // an empty ranking is still one
   });
+
+  // a Team Cost picked for one main DPS at the account's sequence ("S6R1 DPS · R1 supports" for a Phrolova at S6R1) is
+  // read through a team where that resonator IS the main DPS: on Riley's c37c7f4 the first fieldable row there is a
+  // Xuanling team with Phrolova at S0 (185.1K), 0.7 % ahead of Phrolova's own S6 team, and the card showed it as
+  // "the Team Cost nearest to your sequence" with Phrolova at S0 for an account at S6 (2026-11-30)
+  it("at the Team Cost nearest to a main DPS's sequence, shows a team they lead at that sequence", () => {
+    const first = teamsWith(file, "s6r1mdps", "Phrolova", isRosterCharacter)[0]!;
+    expect(first.members.find((m) => m.name === "Phrolova")?.sequence, "the premise: his first row has Phrolova at S0").toBe(0);
+    const b = block("Phrolova", {
+      Phrolova: record("LetheanElegy", 6, 1), YangyangXuanling: record("AzureOath", 6, 1), Suisui: record("FirstlightsHerald"),
+      Qiuyuan: record("EmeraldSentence"), Lucilla: record("FreezeFrame"), Cantarella: record("WhispersofSirens"),
+    });
+    expect(b.nearest).toBe("s6r1mdps");
+    expect(b.team?.cost).toBe("s6r1mdps");
+    const phrolova = b.team!.team.members.find((m) => m.name === "Phrolova")!;
+    expect(phrolova.sequence).toBe(6);
+    expect(b.team!.main).toBe("Phrolova");
+  });
 });
+

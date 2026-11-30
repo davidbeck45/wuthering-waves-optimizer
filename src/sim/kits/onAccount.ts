@@ -103,7 +103,12 @@ export function onAccountOf(input: OnAccountInput): OnAccount {
   let team: OnAccount["team"] = null;
   const fieldableWith = (): OnAccount["team"] => {
     for (const cost of costs) {
-      const hit = teamsWith(file, cost, kit.name, inApp).find((t) => t.members.every((m) => m.name === kit.name || has(m)));
+      const fits = teamsWith(file, cost, kit.name, inApp).filter((t) => t.members.every((m) => m.name === kit.name || has(m)));
+      // the Team Cost picked for one main DPS at the account's sequence is read through a team the resonator leads at
+      // it: on Riley's c37c7f4 the first S6R1 DPS row a Phrolova at S6R1 can field is a Xuanling team with Phrolova at
+      // S0, which the card called the Team Cost nearest to an S6 account (2026-11-30)
+      const leads = owned && cost === near && cost !== COST_ORDER_FIRST ? fits.find((t) => mainOf(t, kit.name)?.name === kit.name) : undefined;
+      const hit = leads ?? fits[0];
       if (hit) return shape(cost, hit);
     }
     return null;
