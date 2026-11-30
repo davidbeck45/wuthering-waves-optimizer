@@ -125,6 +125,11 @@ describe("Ryan's AppModal dialogs on a phone", () => {
       const card = body.querySelector<HTMLElement>("[data-test-rotations-presets] .card")!;
       expect(block.getBoundingClientRect().height, "the breakpoints block's height").to.be.at.most(780 * 0.45);
       expect(card.getBoundingClientRect().top, "the first preset card inside the dialog's first screen").to.be.lessThan(body.getBoundingClientRect().bottom);
+      // § 42 d after the second check: the card's Import button too, a scroll cue on the block, no finger trap
+      const importButton = [...card.querySelectorAll<HTMLElement>("button")].find((b) => /import/i.test(b.textContent ?? ""))!;
+      expect(importButton.getBoundingClientRect().bottom, "the first card's Import button on the dialog's first screen").to.be.at.most(body.getBoundingClientRect().bottom);
+      expect(getComputedStyle(block).backgroundImage, "a shadow at the block's bottom edge while more is below").to.contain("gradient");
+      expect(getComputedStyle(block).overscrollBehaviorY, "a scroll that reaches the block's end carries on into the dialog").not.to.equal("contain");
     });
   });
   // § 43 a: DaisyUI's radio tabs are a grid whose every panel spans all columns, so the widest thing in a panel set the

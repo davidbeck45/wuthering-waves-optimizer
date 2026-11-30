@@ -2193,7 +2193,26 @@ html.wt-ai-docked #wt-app .contain {
   max-height: 40vh;
   max-height: 40dvh;
   overflow-y: auto;
-  overscroll-behavior: contain;
+  /* a shadow at the bottom edge while more of the block is below, covered when it is scrolled to its end (the two
+     `local` layers move with the text and match the block's own colour: base-200 at 60 % over the dialog's base-100) */
+  background-image:
+    linear-gradient(oklch(var(--b2) / 0.6), oklch(var(--b2) / 0.6)),
+    linear-gradient(oklch(var(--b1)), oklch(var(--b1))),
+    linear-gradient(to top, oklch(var(--bc) / 0.28), transparent);
+  background-position: bottom, bottom, bottom;
+  background-size: 100% 1.5rem, 100% 1.5rem, 100% 1.5rem;
+  background-repeat: no-repeat;
+  background-attachment: local, local, scroll;
+}
+/* second check (§ 43 c): at 360 px and 130 % text Aemeath's first preset card started on the first screen but its
+   Import button did not (794 px in a body that ends at 728), and the block's `overscroll-behavior: contain` kept a
+   finger that started on it from scrolling the dialog on to the cards. On a phone the block keeps a quarter of the
+   screen, and a scroll that reaches its end carries on into the dialog. */
+@media (max-width: 639px) {
+  [data-test-rotations-presets-modal] [data-test-rotations-breakpoints] {
+    max-height: 25vh;
+    max-height: 25dvh;
+  }
 }
 
 
