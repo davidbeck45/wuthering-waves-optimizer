@@ -139,5 +139,9 @@ describe("who counts as owned without being set up: the app's copies of his acco
     }
     for (const appKey of ["Encore", "Lingyang", "Verina", "Jianxin"]) expect(members.get(appKey), appKey).toBe(false);
     expect(members.get("Baizhi")).toBe(true);
+    // new to his roster in c37c7f4: Taoqi, a 4★ (FreeS6, owned at S6 by everyone), and Calcharo, a standard 5★
+    // (FreeS0: costed from S0, owned by nobody until the account says so, like Encore and Lingyang)
+    expect([members.get("Taoqi"), isFreeCharacter("Taoqi")]).toEqual([true, true]);
+    expect([members.get("Calcharo"), isFreeCharacter("Calcharo")]).toEqual([false, false]);
   }, 60_000);
 });
