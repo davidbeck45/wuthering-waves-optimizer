@@ -8,7 +8,7 @@ import { countdown, floorChips, floorLabel, guessRegion, hpPending, loadSeason, 
 import { checkKey, pinnedAccounts, planInputOf, rankFloor, runToaCheck, type SavedToaTeam, type ToaCheck, type ToaRunner } from "../../endgame/toaRun";
 import { planVigor } from "../../endgame/vigorPlan";
 import { floorOdds } from "../../critLuck/floorOdds";
-import { characterName, compactJson, defineTool, int, nullableString, type ToolContext, type ToolStorage } from "./shared";
+import { characterName, compactJson, defineTool, MAX_RESULT_CHARS, int, nullableString, type ToolContext, type ToolStorage } from "./shared";
 import { rileyForTeam, rileyOf, type RileyToolEngine } from "./riley";
 
 /** The page's own keys and breadth (useToa.ts), so a check either side computed serves the other. */
@@ -197,9 +197,9 @@ export const toaCheckTool = defineTool<{ floor?: string }>({
         path: "/endgame",
         label: "ToA clear check",
       });
-    return compactJson({
+    const planned = (top: number) => ({
       ...header,
-      floors: timedFloors(season).map((f) => floorView(result, f, 3)),
+      floors: timedFloors(season).map((f) => floorView(result, f, top)),
       plan: {
         crests: `${plan.crests} of ${plan.maxCrests}`,
         ...(plan.exhausted ? { note: "the search hit its budget: the best plan found" } : {}),
@@ -214,5 +214,9 @@ export const toaCheckTool = defineTool<{ floor?: string }>({
       path: "/endgame",
       label: "ToA clear check",
     });
+    // the plan's 12 stages are the longest list, so compactJson would cut the plan first: when the answer is over
+    // budget (a saved team outside a floor's top 3 adds a row of its own), each floor keeps its top 2 instead
+    const full = planned(3);
+    return compactJson(JSON.stringify(full).length > MAX_RESULT_CHARS ? planned(2) : full);
   },
 });
