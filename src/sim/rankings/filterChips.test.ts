@@ -83,9 +83,9 @@ describe("rankings filter chips", () => {
     expect(RILEY_TIERS.map((t) => t.code)).toEqual(["r0", "r1m", "", "s2m", "s3m", "s6m", "s6ms2", "s6r5m", "s6r5"]);
   });
 
-  it("keeps up with the tiers Riley's page writes (his model.ts COST_CODE): his own Team Cost box is hidden behind the bar", () => {
+  it("keeps up with the tiers Riley's page writes (his hash.ts COST_CODE): his own Team Cost box is hidden behind the bar", () => {
     // read off his source, not imported: a tier he adds would otherwise be unreachable from the page
-    const model = readFileSync(resolve(__dirname, "../../../vendor/wuwa_calc/src/page/model.ts"), "utf8");
+    const model = readFileSync(resolve(__dirname, "../../../vendor/wuwa_calc/src/page/hash.ts"), "utf8");
     const block = /const COST_CODE[^{]*\{([^}]*)\}/.exec(model)?.[1] ?? "";
     const codes = [...block.matchAll(/(\w+):\s*"([^"]*)"/g)].map((m) => ({ cost: m[1]!, code: m[2]! }));
     expect(codes.length).toBeGreaterThan(5);
