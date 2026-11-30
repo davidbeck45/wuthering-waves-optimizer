@@ -164,6 +164,26 @@ describe("wuwa_calc stock presets (generated data)", () => {
       expect(slotsSeen.size, `${preset.name}: every slot acts`).toBe(3);
     }
   });
+
+  // since Riley's c37c7f4 his team DPS is a whole 2 minute fight (opener and the rotation cut at 2:00 included), 7–11 %
+  // below a steady loop's own pace: a stock loop is that steady loop, and the calculator's DPS for it is the loop's own,
+  // so every description that prints his DPS says which figure it is (2026-11-30: they said "team DPS" and nothing more)
+  it("every stock preset that prints Riley's DPS says it is a 2 minute fight's, not the loop's own", async () => {
+    const fight = /team DPS over a 2 minute fight \(Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone\)/;
+    let checked = 0;
+    for (const key of manifest.characters) {
+      for (const preset of await loadWuwaCalcRotationPresets(key)) {
+        if (!/team DPS/.test(preset.description ?? "")) continue;
+        expect(preset.description, preset.name).toMatch(fight);
+        checked += 1;
+      }
+    }
+    for (const preset of await loadWuwaCalcTeamPresets()) {
+      expect(preset.description, preset.name).toMatch(fight);
+      checked += 1;
+    }
+    expect(checked).toBeGreaterThan(manifest.rotationPresets);
+  });
 });
 
 describe("wuwa_calc sequence breakpoints (generated data)", () => {

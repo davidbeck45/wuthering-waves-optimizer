@@ -1,11 +1,11 @@
 [
  {
   "name": "Rebecca S6 Skull Thrasher R5 · Shorekeeper + Lucy · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Skull Thrasher R5, Shadow of Shattered Dreams 1pc + Heart of Sworn Vigil 2pc + Void Thunder 2pc, main stats 43311 CR Electro Electro atk atk. Team: Shorekeeper + Lucy: 83,262 DPS for Rebecca of 291,902 team DPS. Sequence procs in the loop: 1x Forte Heavy - Bang-bang-bang!: Guts (S6 Strike). Rotation time 25.43 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Skull Thrasher R5, Shadow of Shattered Dreams 1pc + Heart of Sworn Vigil 2pc + Void Thunder 2pc, main stats 43311 CR Electro Electro atk atk. Team: Shorekeeper + Lucy: 83,262 DPS for Rebecca of 291,902 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Forte Heavy - Bang-bang-bang!: Guts (S6 Strike). Rotation time 25.43 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Rebecca S6 Skull Thrasher R5 · Shorekeeper + Lucy · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Skull Thrasher R5, Shadow of Shattered Dreams 1pc + Heart of Sworn Vigil 2pc + Void Thunder 2pc, main stats 43311 CR Electro Electro atk atk. Team: Shorekeeper + Lucy: 83,262 DPS for Rebecca of 291,902 team DPS. Sequence procs in the loop: 1x Forte Heavy - Bang-bang-bang!: Guts (S6 Strike). Rotation time 25.43 s (the team's loop).",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Skull Thrasher R5, Shadow of Shattered Dreams 1pc + Heart of Sworn Vigil 2pc + Void Thunder 2pc, main stats 43311 CR Electro Electro atk atk. Team: Shorekeeper + Lucy: 83,262 DPS for Rebecca of 291,902 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Forte Heavy - Bang-bang-bang!: Guts (S6 Strike). Rotation time 25.43 s (the team's loop).",
    "duration": 25.43,
    "actions": [
     {
@@ -127,11 +127,11 @@
  },
  {
   "name": "Rebecca S6 Skull Thrasher R5 · Mornye + Qiuyuan · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Skull Thrasher R5, Shadow of Shattered Dreams 1pc + Heart of Sworn Vigil 2pc + Void Thunder 2pc, main stats 43311 CR ATK Electro atk atk. Team: Mornye + Qiuyuan: 80,106 DPS for Rebecca of 204,389 team DPS. Sequence procs in the loop: 1x Forte Heavy - Bang-bang-bang!: Guts (S6 Strike). Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Skull Thrasher R5, Shadow of Shattered Dreams 1pc + Heart of Sworn Vigil 2pc + Void Thunder 2pc, main stats 43311 CR ATK Electro atk atk. Team: Mornye + Qiuyuan: 80,106 DPS for Rebecca of 204,389 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Forte Heavy - Bang-bang-bang!: Guts (S6 Strike). Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Rebecca S6 Skull Thrasher R5 · Mornye + Qiuyuan · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Skull Thrasher R5, Shadow of Shattered Dreams 1pc + Heart of Sworn Vigil 2pc + Void Thunder 2pc, main stats 43311 CR ATK Electro atk atk. Team: Mornye + Qiuyuan: 80,106 DPS for Rebecca of 204,389 team DPS. Sequence procs in the loop: 1x Forte Heavy - Bang-bang-bang!: Guts (S6 Strike). Rotation time 25.00 s (the team's loop).",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Skull Thrasher R5, Shadow of Shattered Dreams 1pc + Heart of Sworn Vigil 2pc + Void Thunder 2pc, main stats 43311 CR ATK Electro atk atk. Team: Mornye + Qiuyuan: 80,106 DPS for Rebecca of 204,389 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Forte Heavy - Bang-bang-bang!: Guts (S6 Strike). Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {
@@ -269,11 +269,11 @@
  },
  {
   "name": "Rebecca S6 Skull Thrasher R5 · Mornye + Galbrena · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Skull Thrasher R5, Shadow of Shattered Dreams 1pc + Heart of Sworn Vigil 2pc + Void Thunder 2pc, main stats 43311 CR ATK Electro atk atk. Team: Mornye + Galbrena: 78,782 DPS for Rebecca of 228,633 team DPS. Sequence procs in the loop: 1x Forte Heavy - Bang-bang-bang!: Guts (S6 Strike). Rotation time 25.17 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Skull Thrasher R5, Shadow of Shattered Dreams 1pc + Heart of Sworn Vigil 2pc + Void Thunder 2pc, main stats 43311 CR ATK Electro atk atk. Team: Mornye + Galbrena: 78,782 DPS for Rebecca of 228,633 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Forte Heavy - Bang-bang-bang!: Guts (S6 Strike). Rotation time 25.17 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Rebecca S6 Skull Thrasher R5 · Mornye + Galbrena · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Skull Thrasher R5, Shadow of Shattered Dreams 1pc + Heart of Sworn Vigil 2pc + Void Thunder 2pc, main stats 43311 CR ATK Electro atk atk. Team: Mornye + Galbrena: 78,782 DPS for Rebecca of 228,633 team DPS. Sequence procs in the loop: 1x Forte Heavy - Bang-bang-bang!: Guts (S6 Strike). Rotation time 25.17 s (the team's loop).",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Skull Thrasher R5, Shadow of Shattered Dreams 1pc + Heart of Sworn Vigil 2pc + Void Thunder 2pc, main stats 43311 CR ATK Electro atk atk. Team: Mornye + Galbrena: 78,782 DPS for Rebecca of 228,633 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Forte Heavy - Bang-bang-bang!: Guts (S6 Strike). Rotation time 25.17 s (the team's loop).",
    "duration": 25.17,
    "actions": [
     {
@@ -403,11 +403,11 @@
  },
  {
   "name": "Rebecca S0 Skull Thrasher R1 · Mornye + Havoc Rover · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Skull Thrasher R1, Shadow of Shattered Dreams 1pc + Heart of Sworn Vigil 2pc + Void Thunder 2pc, main stats 43311 CR Electro Electro atk atk. Team: Mornye + Havoc Rover: 24,139 DPS for Rebecca of 58,996 team DPS. Sequence procs in the loop: none. Rotation time 24.70 s (the team's loop).",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Skull Thrasher R1, Shadow of Shattered Dreams 1pc + Heart of Sworn Vigil 2pc + Void Thunder 2pc, main stats 43311 CR Electro Electro atk atk. Team: Mornye + Havoc Rover: 24,139 DPS for Rebecca of 58,996 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 24.70 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Rebecca S0 Skull Thrasher R1 · Mornye + Havoc Rover · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Skull Thrasher R1, Shadow of Shattered Dreams 1pc + Heart of Sworn Vigil 2pc + Void Thunder 2pc, main stats 43311 CR Electro Electro atk atk. Team: Mornye + Havoc Rover: 24,139 DPS for Rebecca of 58,996 team DPS. Sequence procs in the loop: none. Rotation time 24.70 s (the team's loop).",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Skull Thrasher R1, Shadow of Shattered Dreams 1pc + Heart of Sworn Vigil 2pc + Void Thunder 2pc, main stats 43311 CR Electro Electro atk atk. Team: Mornye + Havoc Rover: 24,139 DPS for Rebecca of 58,996 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 24.70 s (the team's loop).",
    "duration": 24.7,
    "actions": [
     {
@@ -537,11 +537,11 @@
  },
  {
   "name": "Rebecca S0 Skull Thrasher R1 · Suisui + Havoc Rover · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Skull Thrasher R1, Shadow of Shattered Dreams 1pc + Moonlit Clouds 2pc + Void Thunder 2pc, main stats 43311 CR Electro Electro atk atk. Team: Suisui + Havoc Rover: 22,220 DPS for Rebecca of 57,249 team DPS. Sequence procs in the loop: none. Rotation time 23.07 s (the team's loop).",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Skull Thrasher R1, Shadow of Shattered Dreams 1pc + Moonlit Clouds 2pc + Void Thunder 2pc, main stats 43311 CR Electro Electro atk atk. Team: Suisui + Havoc Rover: 22,220 DPS for Rebecca of 57,249 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 23.07 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Rebecca S0 Skull Thrasher R1 · Suisui + Havoc Rover · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Skull Thrasher R1, Shadow of Shattered Dreams 1pc + Moonlit Clouds 2pc + Void Thunder 2pc, main stats 43311 CR Electro Electro atk atk. Team: Suisui + Havoc Rover: 22,220 DPS for Rebecca of 57,249 team DPS. Sequence procs in the loop: none. Rotation time 23.07 s (the team's loop).",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Skull Thrasher R1, Shadow of Shattered Dreams 1pc + Moonlit Clouds 2pc + Void Thunder 2pc, main stats 43311 CR Electro Electro atk atk. Team: Suisui + Havoc Rover: 22,220 DPS for Rebecca of 57,249 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 23.07 s (the team's loop).",
    "duration": 23.07,
    "actions": [
     {
@@ -671,11 +671,11 @@
  },
  {
   "name": "Rebecca S0 Skull Thrasher R1 · Mornye + Jinhsi · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Skull Thrasher R1, Shadow of Shattered Dreams 1pc + Heart of Sworn Vigil 2pc + Void Thunder 2pc, main stats 43311 CR Electro Electro atk atk. Team: Mornye + Jinhsi: 21,952 DPS for Rebecca of 84,225 team DPS. Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Skull Thrasher R1, Shadow of Shattered Dreams 1pc + Heart of Sworn Vigil 2pc + Void Thunder 2pc, main stats 43311 CR Electro Electro atk atk. Team: Mornye + Jinhsi: 21,952 DPS for Rebecca of 84,225 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Rebecca S0 Skull Thrasher R1 · Mornye + Jinhsi · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Skull Thrasher R1, Shadow of Shattered Dreams 1pc + Heart of Sworn Vigil 2pc + Void Thunder 2pc, main stats 43311 CR Electro Electro atk atk. Team: Mornye + Jinhsi: 21,952 DPS for Rebecca of 84,225 team DPS. Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Skull Thrasher R1, Shadow of Shattered Dreams 1pc + Heart of Sworn Vigil 2pc + Void Thunder 2pc, main stats 43311 CR Electro Electro atk atk. Team: Mornye + Jinhsi: 21,952 DPS for Rebecca of 84,225 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {

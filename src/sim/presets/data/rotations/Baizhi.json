@@ -1,11 +1,11 @@
 [
  {
   "name": "Baizhi S6 Variation R5 · Lynae + Hiyuki · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Variation R5, Rejuvenating Glow 5pc, main stats 43311 ATK ER ER atk atk. Team: Lynae + Hiyuki: 921 DPS for Baizhi of 221,077 team DPS. Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Variation R5, Rejuvenating Glow 5pc, main stats 43311 ATK ER ER atk atk. Team: Lynae + Hiyuki: 921 DPS for Baizhi of 221,077 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Baizhi S6 Variation R5 · Lynae + Hiyuki · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Variation R5, Rejuvenating Glow 5pc, main stats 43311 ATK ER ER atk atk. Team: Lynae + Hiyuki: 921 DPS for Baizhi of 221,077 team DPS. Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Variation R5, Rejuvenating Glow 5pc, main stats 43311 ATK ER ER atk atk. Team: Lynae + Hiyuki: 921 DPS for Baizhi of 221,077 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {
@@ -93,11 +93,11 @@
  },
  {
   "name": "Baizhi S6 Variation R5 · Lynae + Aemeath · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Variation R5, Flower of Tinged Yearning 5pc, main stats 43311 ATK ER ER atk atk. Team: Lynae + Aemeath: 881 DPS for Baizhi of 247,585 team DPS. Sequence procs in the loop: none. Rotation time 25.05 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Variation R5, Flower of Tinged Yearning 5pc, main stats 43311 ATK ER ER atk atk. Team: Lynae + Aemeath: 881 DPS for Baizhi of 247,585 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.05 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Baizhi S6 Variation R5 · Lynae + Aemeath · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Variation R5, Flower of Tinged Yearning 5pc, main stats 43311 ATK ER ER atk atk. Team: Lynae + Aemeath: 881 DPS for Baizhi of 247,585 team DPS. Sequence procs in the loop: none. Rotation time 25.05 s (the team's loop).",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Variation R5, Flower of Tinged Yearning 5pc, main stats 43311 ATK ER ER atk atk. Team: Lynae + Aemeath: 881 DPS for Baizhi of 247,585 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.05 s (the team's loop).",
    "duration": 25.05,
    "actions": [
     {
@@ -177,11 +177,11 @@
  },
  {
   "name": "Baizhi S6 Variation R5 · Lynae + Jinhsi · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Variation R5, Flower of Tinged Yearning 5pc, main stats 43311 ATK ER ER atk atk. Team: Lynae + Jinhsi: 823 DPS for Baizhi of 90,699 team DPS. Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Variation R5, Flower of Tinged Yearning 5pc, main stats 43311 ATK ER ER atk atk. Team: Lynae + Jinhsi: 823 DPS for Baizhi of 90,699 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Baizhi S6 Variation R5 · Lynae + Jinhsi · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Variation R5, Flower of Tinged Yearning 5pc, main stats 43311 ATK ER ER atk atk. Team: Lynae + Jinhsi: 823 DPS for Baizhi of 90,699 team DPS. Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Variation R5, Flower of Tinged Yearning 5pc, main stats 43311 ATK ER ER atk atk. Team: Lynae + Jinhsi: 823 DPS for Baizhi of 90,699 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {

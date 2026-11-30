@@ -1,11 +1,11 @@
 [
  {
   "name": "Changli S6 Blazing Brilliance R5 · Denia + Lupa · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blazing Brilliance R5, Molten Rift 5pc, main stats 44111 CR CD atk atk atk. Team: Denia + Lupa (main DPS): 71,515 DPS for Changli of 212,343 team DPS. Sequence procs in the loop: none. Rotation time 25.10 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blazing Brilliance R5, Molten Rift 5pc, main stats 44111 CR CD atk atk atk. Team: Denia + Lupa (main DPS): 71,515 DPS for Changli of 212,343 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.10 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Changli S6 Blazing Brilliance R5 · Denia + Lupa · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blazing Brilliance R5, Molten Rift 5pc, main stats 44111 CR CD atk atk atk. Team: Denia + Lupa (main DPS): 71,515 DPS for Changli of 212,343 team DPS. Sequence procs in the loop: none. Rotation time 25.10 s (the team's loop).",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blazing Brilliance R5, Molten Rift 5pc, main stats 44111 CR CD atk atk atk. Team: Denia + Lupa (main DPS): 71,515 DPS for Changli of 212,343 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.10 s (the team's loop).",
    "duration": 25.1,
    "actions": [
     {

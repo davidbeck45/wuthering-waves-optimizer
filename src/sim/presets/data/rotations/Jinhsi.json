@@ -1,11 +1,11 @@
 [
  {
   "name": "Jinhsi S6 Ages of Harvest R5 · Mornye + Zhezhi · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Ages of Harvest R5, Celestial Light 5pc, main stats 44111 CR CD atk atk atk. Team: Mornye + Zhezhi (main DPS): 94,269 DPS for Jinhsi of 145,864 team DPS. Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Ages of Harvest R5, Celestial Light 5pc, main stats 44111 CR CD atk atk atk. Team: Mornye + Zhezhi (main DPS): 94,269 DPS for Jinhsi of 145,864 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Jinhsi S6 Ages of Harvest R5 · Mornye + Zhezhi · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Ages of Harvest R5, Celestial Light 5pc, main stats 44111 CR CD atk atk atk. Team: Mornye + Zhezhi (main DPS): 94,269 DPS for Jinhsi of 145,864 team DPS. Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Ages of Harvest R5, Celestial Light 5pc, main stats 44111 CR CD atk atk atk. Team: Mornye + Zhezhi (main DPS): 94,269 DPS for Jinhsi of 145,864 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {
@@ -169,11 +169,11 @@
  },
  {
   "name": "Jinhsi S6 Ages of Harvest R5 · Mornye + Cantarella · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Ages of Harvest R5, Celestial Light 5pc, main stats 43311 CR ATK ATK atk atk. Team: Mornye + Cantarella (main DPS): 92,696 DPS for Jinhsi of 153,810 team DPS. Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Ages of Harvest R5, Celestial Light 5pc, main stats 43311 CR ATK ATK atk atk. Team: Mornye + Cantarella (main DPS): 92,696 DPS for Jinhsi of 153,810 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Jinhsi S6 Ages of Harvest R5 · Mornye + Cantarella · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Ages of Harvest R5, Celestial Light 5pc, main stats 43311 CR ATK ATK atk atk. Team: Mornye + Cantarella (main DPS): 92,696 DPS for Jinhsi of 153,810 team DPS. Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Ages of Harvest R5, Celestial Light 5pc, main stats 43311 CR ATK ATK atk atk. Team: Mornye + Cantarella (main DPS): 92,696 DPS for Jinhsi of 153,810 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {
@@ -337,11 +337,11 @@
  },
  {
   "name": "Jinhsi S6 Ages of Harvest R1 · Shorekeeper + Cantarella · S6R1 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Ages of Harvest R1, Celestial Light 5pc, main stats 43311 CD ATK Spectro atk atk. Team: Shorekeeper + Cantarella (main DPS): 63,109 DPS for Jinhsi of 78,243 team DPS. Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+  "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Ages of Harvest R1, Celestial Light 5pc, main stats 43311 CD ATK Spectro atk atk. Team: Shorekeeper + Cantarella (main DPS): 63,109 DPS for Jinhsi of 78,243 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Jinhsi S6 Ages of Harvest R1 · Shorekeeper + Cantarella · S6R1 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Ages of Harvest R1, Celestial Light 5pc, main stats 43311 CD ATK Spectro atk atk. Team: Shorekeeper + Cantarella (main DPS): 63,109 DPS for Jinhsi of 78,243 team DPS. Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+   "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Ages of Harvest R1, Celestial Light 5pc, main stats 43311 CD ATK Spectro atk atk. Team: Shorekeeper + Cantarella (main DPS): 63,109 DPS for Jinhsi of 78,243 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {

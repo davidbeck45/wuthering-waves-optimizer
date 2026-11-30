@@ -1,11 +1,11 @@
 [
  {
   "name": "Chisa S6 Kumokiri R5 · Shorekeeper + Cartethyia · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Kumokiri R5, Thread of Severed Fate 3pc + Havoc Eclipse 2pc + Reminiscence: Threnodian - Leviathan, main stats 43311 CD ATK ATK atk atk. Team: Shorekeeper + Cartethyia: 66,318 DPS for Chisa of 227,326 team DPS. Sequence procs in the loop: none. Rotation time 26.05 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Kumokiri R5, Thread of Severed Fate 3pc + Havoc Eclipse 2pc + Reminiscence: Threnodian - Leviathan, main stats 43311 CD ATK ATK atk atk. Team: Shorekeeper + Cartethyia: 66,318 DPS for Chisa of 227,326 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 26.05 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Chisa S6 Kumokiri R5 · Shorekeeper + Cartethyia · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Kumokiri R5, Thread of Severed Fate 3pc + Havoc Eclipse 2pc + Reminiscence: Threnodian - Leviathan, main stats 43311 CD ATK ATK atk atk. Team: Shorekeeper + Cartethyia: 66,318 DPS for Chisa of 227,326 team DPS. Sequence procs in the loop: none. Rotation time 26.05 s (the team's loop).",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Kumokiri R5, Thread of Severed Fate 3pc + Havoc Eclipse 2pc + Reminiscence: Threnodian - Leviathan, main stats 43311 CD ATK ATK atk atk. Team: Shorekeeper + Cartethyia: 66,318 DPS for Chisa of 227,326 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 26.05 s (the team's loop).",
    "duration": 26.05,
    "actions": [
     {
@@ -121,11 +121,11 @@
  },
  {
   "name": "Chisa S6 Kumokiri R5 · Shorekeeper + Xuanling · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Kumokiri R5, Moonlit Clouds 5pc, main stats 44111 CD CD atk atk atk. Team: Shorekeeper + Xuanling: 61,274 DPS for Chisa of 351,162 team DPS. Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Kumokiri R5, Moonlit Clouds 5pc, main stats 44111 CD CD atk atk atk. Team: Shorekeeper + Xuanling: 61,274 DPS for Chisa of 351,162 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Chisa S6 Kumokiri R5 · Shorekeeper + Xuanling · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Kumokiri R5, Moonlit Clouds 5pc, main stats 44111 CD CD atk atk atk. Team: Shorekeeper + Xuanling: 61,274 DPS for Chisa of 351,162 team DPS. Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Kumokiri R5, Moonlit Clouds 5pc, main stats 44111 CD CD atk atk atk. Team: Shorekeeper + Xuanling: 61,274 DPS for Chisa of 351,162 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {
@@ -221,11 +221,11 @@
  },
  {
   "name": "Chisa S0 Kumokiri R1 · Verina + Cartethyia · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Kumokiri R1, Thread of Severed Fate 3pc + Havoc Eclipse 2pc + Reminiscence: Threnodian - Leviathan, main stats 43311 CD ATK Havoc atk atk. Team: Verina + Cartethyia: 17,435 DPS for Chisa of 121,729 team DPS. Sequence procs in the loop: none. Rotation time 25.48 s (the team's loop).",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Kumokiri R1, Thread of Severed Fate 3pc + Havoc Eclipse 2pc + Reminiscence: Threnodian - Leviathan, main stats 43311 CD ATK Havoc atk atk. Team: Verina + Cartethyia: 17,435 DPS for Chisa of 121,729 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.48 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Chisa S0 Kumokiri R1 · Verina + Cartethyia · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Kumokiri R1, Thread of Severed Fate 3pc + Havoc Eclipse 2pc + Reminiscence: Threnodian - Leviathan, main stats 43311 CD ATK Havoc atk atk. Team: Verina + Cartethyia: 17,435 DPS for Chisa of 121,729 team DPS. Sequence procs in the loop: none. Rotation time 25.48 s (the team's loop).",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Kumokiri R1, Thread of Severed Fate 3pc + Havoc Eclipse 2pc + Reminiscence: Threnodian - Leviathan, main stats 43311 CD ATK Havoc atk atk. Team: Verina + Cartethyia: 17,435 DPS for Chisa of 121,729 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.48 s (the team's loop).",
    "duration": 25.48,
    "actions": [
     {
@@ -341,11 +341,11 @@
  },
  {
   "name": "Chisa S0 Kumokiri R1 · Suisui + Xuanling · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Kumokiri R1, Moonlit Clouds 5pc, main stats 43311 CD Havoc Havoc atk atk. Team: Suisui + Xuanling: 14,494 DPS for Chisa of 281,786 team DPS. Sequence procs in the loop: none. Rotation time 25.87 s (the team's loop).",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Kumokiri R1, Moonlit Clouds 5pc, main stats 43311 CD Havoc Havoc atk atk. Team: Suisui + Xuanling: 14,494 DPS for Chisa of 281,786 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.87 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Chisa S0 Kumokiri R1 · Suisui + Xuanling · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Kumokiri R1, Moonlit Clouds 5pc, main stats 43311 CD Havoc Havoc atk atk. Team: Suisui + Xuanling: 14,494 DPS for Chisa of 281,786 team DPS. Sequence procs in the loop: none. Rotation time 25.87 s (the team's loop).",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Kumokiri R1, Moonlit Clouds 5pc, main stats 43311 CD Havoc Havoc atk atk. Team: Suisui + Xuanling: 14,494 DPS for Chisa of 281,786 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.87 s (the team's loop).",
    "duration": 25.87,
    "actions": [
     {
@@ -441,11 +441,11 @@
  },
  {
   "name": "Chisa S0 Kumokiri R1 · Mortefi + Xuanling · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Kumokiri R1, Rejuvenating Glow 5pc + Fallacy of No Return, main stats 43311 CD Havoc Havoc atk atk. Team: Mortefi + Xuanling: 12,234 DPS for Chisa of 213,997 team DPS. Sequence procs in the loop: none. Rotation time 26.40 s (the team's loop).",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Kumokiri R1, Rejuvenating Glow 5pc + Fallacy of No Return, main stats 43311 CD Havoc Havoc atk atk. Team: Mortefi + Xuanling: 12,234 DPS for Chisa of 213,997 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 26.40 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Chisa S0 Kumokiri R1 · Mortefi + Xuanling · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Kumokiri R1, Rejuvenating Glow 5pc + Fallacy of No Return, main stats 43311 CD Havoc Havoc atk atk. Team: Mortefi + Xuanling: 12,234 DPS for Chisa of 213,997 team DPS. Sequence procs in the loop: none. Rotation time 26.40 s (the team's loop).",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Kumokiri R1, Rejuvenating Glow 5pc + Fallacy of No Return, main stats 43311 CD Havoc Havoc atk atk. Team: Mortefi + Xuanling: 12,234 DPS for Chisa of 213,997 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 26.40 s (the team's loop).",
    "duration": 26.4,
    "actions": [
     {

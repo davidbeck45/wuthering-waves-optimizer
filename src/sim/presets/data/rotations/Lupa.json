@@ -1,11 +1,11 @@
 [
  {
   "name": "Lupa S6 Wildfire Mark R5 · Mornye + Galbrena · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Wildfire Mark R5, Flaming Clawprint 5pc, main stats 43311 CR ATK ATK atk atk. Team: Mornye + Galbrena: 55,821 DPS for Lupa of 260,281 team DPS. Sequence procs in the loop: none. Rotation time 25.40 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Wildfire Mark R5, Flaming Clawprint 5pc, main stats 43311 CR ATK ATK atk atk. Team: Mornye + Galbrena: 55,821 DPS for Lupa of 260,281 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.40 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Lupa S6 Wildfire Mark R5 · Mornye + Galbrena · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Wildfire Mark R5, Flaming Clawprint 5pc, main stats 43311 CR ATK ATK atk atk. Team: Mornye + Galbrena: 55,821 DPS for Lupa of 260,281 team DPS. Sequence procs in the loop: none. Rotation time 25.40 s (the team's loop).",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Wildfire Mark R5, Flaming Clawprint 5pc, main stats 43311 CR ATK ATK atk atk. Team: Mornye + Galbrena: 55,821 DPS for Lupa of 260,281 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.40 s (the team's loop).",
    "duration": 25.4,
    "actions": [
     {
@@ -105,11 +105,11 @@
  },
  {
   "name": "Lupa S6 Wildfire Mark R5 · Mornye + Aemeath · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Wildfire Mark R5, Moonlit Clouds 5pc + Impermanence Heron, main stats 43311 CR ATK ATK atk atk. Team: Mornye + Aemeath: 47,312 DPS for Lupa of 342,368 team DPS. Sequence procs in the loop: none. Rotation time 26.30 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Wildfire Mark R5, Moonlit Clouds 5pc + Impermanence Heron, main stats 43311 CR ATK ATK atk atk. Team: Mornye + Aemeath: 47,312 DPS for Lupa of 342,368 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 26.30 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Lupa S6 Wildfire Mark R5 · Mornye + Aemeath · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Wildfire Mark R5, Moonlit Clouds 5pc + Impermanence Heron, main stats 43311 CR ATK ATK atk atk. Team: Mornye + Aemeath: 47,312 DPS for Lupa of 342,368 team DPS. Sequence procs in the loop: none. Rotation time 26.30 s (the team's loop).",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Wildfire Mark R5, Moonlit Clouds 5pc + Impermanence Heron, main stats 43311 CR ATK ATK atk atk. Team: Mornye + Aemeath: 47,312 DPS for Lupa of 342,368 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 26.30 s (the team's loop).",
    "duration": 26.3,
    "actions": [
     {
@@ -189,11 +189,11 @@
  },
  {
   "name": "Lupa S6 Wildfire Mark R5 · Shorekeeper + Galbrena · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Wildfire Mark R5, Flaming Clawprint 5pc, main stats 43311 CD ATK Fusion atk atk. Team: Shorekeeper + Galbrena: 47,069 DPS for Lupa of 246,477 team DPS. Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Wildfire Mark R5, Flaming Clawprint 5pc, main stats 43311 CD ATK Fusion atk atk. Team: Shorekeeper + Galbrena: 47,069 DPS for Lupa of 246,477 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Lupa S6 Wildfire Mark R5 · Shorekeeper + Galbrena · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Wildfire Mark R5, Flaming Clawprint 5pc, main stats 43311 CD ATK Fusion atk atk. Team: Shorekeeper + Galbrena: 47,069 DPS for Lupa of 246,477 team DPS. Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Wildfire Mark R5, Flaming Clawprint 5pc, main stats 43311 CD ATK Fusion atk atk. Team: Shorekeeper + Galbrena: 47,069 DPS for Lupa of 246,477 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {
@@ -285,11 +285,11 @@
  },
  {
   "name": "Lupa S0 Wildfire Mark R1 · Mornye + Galbrena · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Wildfire Mark R1, Flaming Clawprint 5pc, main stats 43311 CR ATK Fusion atk atk. Team: Mornye + Galbrena: 15,013 DPS for Lupa of 136,510 team DPS. Sequence procs in the loop: none. Rotation time 25.45 s (the team's loop).",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Wildfire Mark R1, Flaming Clawprint 5pc, main stats 43311 CR ATK Fusion atk atk. Team: Mornye + Galbrena: 15,013 DPS for Lupa of 136,510 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.45 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Lupa S0 Wildfire Mark R1 · Mornye + Galbrena · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Wildfire Mark R1, Flaming Clawprint 5pc, main stats 43311 CR ATK Fusion atk atk. Team: Mornye + Galbrena: 15,013 DPS for Lupa of 136,510 team DPS. Sequence procs in the loop: none. Rotation time 25.45 s (the team's loop).",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Wildfire Mark R1, Flaming Clawprint 5pc, main stats 43311 CR ATK Fusion atk atk. Team: Mornye + Galbrena: 15,013 DPS for Lupa of 136,510 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.45 s (the team's loop).",
    "duration": 25.45,
    "actions": [
     {
@@ -389,11 +389,11 @@
  },
  {
   "name": "Lupa S0 Wildfire Mark R1 · Verina + Aemeath · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Wildfire Mark R1, Flaming Clawprint 5pc, main stats 43311 CR Fusion Fusion atk atk. Team: Verina + Aemeath: 13,415 DPS for Lupa of 176,234 team DPS. Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Wildfire Mark R1, Flaming Clawprint 5pc, main stats 43311 CR Fusion Fusion atk atk. Team: Verina + Aemeath: 13,415 DPS for Lupa of 176,234 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Lupa S0 Wildfire Mark R1 · Verina + Aemeath · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Wildfire Mark R1, Flaming Clawprint 5pc, main stats 43311 CR Fusion Fusion atk atk. Team: Verina + Aemeath: 13,415 DPS for Lupa of 176,234 team DPS. Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Wildfire Mark R1, Flaming Clawprint 5pc, main stats 43311 CR Fusion Fusion atk atk. Team: Verina + Aemeath: 13,415 DPS for Lupa of 176,234 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {

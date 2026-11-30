@@ -1,11 +1,11 @@
 [
  {
   "name": "Luuk Herssen S6 Daybreaker's Spine R5 · Mornye + Denia · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Daybreaker's Spine R5, Rite of Gilded Revelation 5pc, main stats 43311 CR ATK Spectro atk atk. Team: Mornye + Denia (main DPS): 317,126 DPS for Luuk Herssen of 416,354 team DPS. Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Daybreaker's Spine R5, Rite of Gilded Revelation 5pc, main stats 43311 CR ATK Spectro atk atk. Team: Mornye + Denia (main DPS): 317,126 DPS for Luuk Herssen of 416,354 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Luuk Herssen S6 Daybreaker's Spine R5 · Mornye + Denia · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Daybreaker's Spine R5, Rite of Gilded Revelation 5pc, main stats 43311 CR ATK Spectro atk atk. Team: Mornye + Denia (main DPS): 317,126 DPS for Luuk Herssen of 416,354 team DPS. Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Daybreaker's Spine R5, Rite of Gilded Revelation 5pc, main stats 43311 CR ATK Spectro atk atk. Team: Mornye + Denia (main DPS): 317,126 DPS for Luuk Herssen of 416,354 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {
@@ -189,11 +189,11 @@
  },
  {
   "name": "Luuk Herssen S6 Daybreaker's Spine R5 · Mornye + Lynae · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Daybreaker's Spine R5, Rite of Gilded Revelation 5pc, main stats 43311 CR ATK ATK atk atk. Team: Mornye + Lynae (main DPS): 256,345 DPS for Luuk Herssen of 345,073 team DPS. Sequence procs in the loop: none. Rotation time 25.43 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Daybreaker's Spine R5, Rite of Gilded Revelation 5pc, main stats 43311 CR ATK ATK atk atk. Team: Mornye + Lynae (main DPS): 256,345 DPS for Luuk Herssen of 345,073 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.43 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Luuk Herssen S6 Daybreaker's Spine R5 · Mornye + Lynae · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Daybreaker's Spine R5, Rite of Gilded Revelation 5pc, main stats 43311 CR ATK ATK atk atk. Team: Mornye + Lynae (main DPS): 256,345 DPS for Luuk Herssen of 345,073 team DPS. Sequence procs in the loop: none. Rotation time 25.43 s (the team's loop).",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Daybreaker's Spine R5, Rite of Gilded Revelation 5pc, main stats 43311 CR ATK ATK atk atk. Team: Mornye + Lynae (main DPS): 256,345 DPS for Luuk Herssen of 345,073 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.43 s (the team's loop).",
    "duration": 25.43,
    "actions": [
     {
@@ -353,11 +353,11 @@
  },
  {
   "name": "Luuk Herssen S6 Daybreaker's Spine R5 · Shorekeeper + Denia · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Daybreaker's Spine R5, Rite of Gilded Revelation 5pc, main stats 43311 CD Spectro Spectro atk atk. Team: Shorekeeper + Denia (main DPS): 238,419 DPS for Luuk Herssen of 298,302 team DPS. Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Daybreaker's Spine R5, Rite of Gilded Revelation 5pc, main stats 43311 CD Spectro Spectro atk atk. Team: Shorekeeper + Denia (main DPS): 238,419 DPS for Luuk Herssen of 298,302 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Luuk Herssen S6 Daybreaker's Spine R5 · Shorekeeper + Denia · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Daybreaker's Spine R5, Rite of Gilded Revelation 5pc, main stats 43311 CD Spectro Spectro atk atk. Team: Shorekeeper + Denia (main DPS): 238,419 DPS for Luuk Herssen of 298,302 team DPS. Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Daybreaker's Spine R5, Rite of Gilded Revelation 5pc, main stats 43311 CD Spectro Spectro atk atk. Team: Shorekeeper + Denia (main DPS): 238,419 DPS for Luuk Herssen of 298,302 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {
@@ -541,11 +541,11 @@
  },
  {
   "name": "Luuk Herssen S6 Daybreaker's Spine R5 · Mornye + Denia · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Daybreaker's Spine R5, Rite of Gilded Revelation 5pc, main stats 43311 CD ATK Spectro atk atk. Team: Mornye + Denia (main DPS): 205,467 DPS for Luuk Herssen of 236,119 team DPS. Sequence procs in the loop: none. Rotation time 25.43 s (the team's loop).",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Daybreaker's Spine R5, Rite of Gilded Revelation 5pc, main stats 43311 CD ATK Spectro atk atk. Team: Mornye + Denia (main DPS): 205,467 DPS for Luuk Herssen of 236,119 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.43 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Luuk Herssen S6 Daybreaker's Spine R5 · Mornye + Denia · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Daybreaker's Spine R5, Rite of Gilded Revelation 5pc, main stats 43311 CD ATK Spectro atk atk. Team: Mornye + Denia (main DPS): 205,467 DPS for Luuk Herssen of 236,119 team DPS. Sequence procs in the loop: none. Rotation time 25.43 s (the team's loop).",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Daybreaker's Spine R5, Rite of Gilded Revelation 5pc, main stats 43311 CD ATK Spectro atk atk. Team: Mornye + Denia (main DPS): 205,467 DPS for Luuk Herssen of 236,119 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.43 s (the team's loop).",
    "duration": 25.43,
    "actions": [
     {
@@ -729,11 +729,11 @@
  },
  {
   "name": "Luuk Herssen S6 Daybreaker's Spine R5 · Mornye + Lynae · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Daybreaker's Spine R5, Rite of Gilded Revelation 5pc, main stats 43311 CD ATK ATK atk atk. Team: Mornye + Lynae (main DPS): 177,372 DPS for Luuk Herssen of 206,612 team DPS. Sequence procs in the loop: none. Rotation time 25.55 s (the team's loop).",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Daybreaker's Spine R5, Rite of Gilded Revelation 5pc, main stats 43311 CD ATK ATK atk atk. Team: Mornye + Lynae (main DPS): 177,372 DPS for Luuk Herssen of 206,612 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.55 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Luuk Herssen S6 Daybreaker's Spine R5 · Mornye + Lynae · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Daybreaker's Spine R5, Rite of Gilded Revelation 5pc, main stats 43311 CD ATK ATK atk atk. Team: Mornye + Lynae (main DPS): 177,372 DPS for Luuk Herssen of 206,612 team DPS. Sequence procs in the loop: none. Rotation time 25.55 s (the team's loop).",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Daybreaker's Spine R5, Rite of Gilded Revelation 5pc, main stats 43311 CD ATK ATK atk atk. Team: Mornye + Lynae (main DPS): 177,372 DPS for Luuk Herssen of 206,612 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.55 s (the team's loop).",
    "duration": 25.55,
    "actions": [
     {
