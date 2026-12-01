@@ -6221,3 +6221,14 @@ the board, because his `syncHash` drops his default `tc=s0r1` and the router's c
 - **Briefs**: a ladder rung his engine cannot play is named under the ladder and on the Builds card (`ladder.failed`,
   Taoqi on Lustrous Razor); an Energy Regen need under the base 100 % says no Energy Regen is needed past the base; the
   On your account card reads the Team Cost nearest to a main DPS's sequence through a team they lead.
+
+## plus's features on Riley's rewritten /rankings (batch 9, lane `rankings-plus`, 2026-11-30)
+
+What his c37c7f4 page changed under plus, and where plus meets it now (`src/sim/rankings/controller.ts` unless named):
+
+- **A resonator filter is a build.** A bare `r=Cartethyia` is one build in his model (the standard weapon at the cost's rank); his search adds `costTag()` ("Cartethyia R1"). `bareNamesToBuilds()` turns a bare name from a plus chip, link, saved view or older hash into that tag before `settleLevels()`; `filterChips.ts` reads any build tag as its resonator; `savedViews.ts` matches a bare saved name to its settled build. A tier picked in the account bar runs his `carryTags()`, as his own Team Cost select does.
+- **His solve store** (`page/solvestore.ts`, `wuwa.solves.v1`) probes `/__solvestamp`; `patchFetch` answers it (and the older `/__livereload`) with a 404, or no solve is ever saved. `pruneOtherAccounts()` drops My account solves under another account's key after his `loadSolves()` and on an account change. The account is registered before `boot()`, so a reload under My account solves nothing it already has.
+- **His `#loading`** lives in the table's search row; `parkOverlay()` puts it back in the root before a team page rewrites `#app`.
+- **No banners**: `BANNER_ART` is emptied, skittle-sync copies no `images/banners`, and the `wuwa.backdrops` list is removed after a team page draws (his backdrop sits on `body`, outside the scoped styles).
+- **His figures**: DPS is a 2 minute fight's damage over its 120 seconds (`fightTotal`), DPR the average of the rotations that fight completes, the loop figure the first rotation after the opener; `compareColumn.ts` and every plus help text say so. His headings are "Team Avg DPR" (plus shows "Avg damage / rotation") and "Team DPS".
+- **The unreleased rule** (`unreleased.ts`) walks every own key of his team list, so it records the same teams after the Tier list or Roster value page hid them first.
