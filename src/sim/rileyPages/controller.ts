@@ -347,6 +347,12 @@ export async function mountRileyPage(kind: RileyPageKind, host: HTMLElement, r: 
   if (kind === "tierlist") watchBoardRoot();
   registerAccount(lastAccount);
   if (kind === "value") applyOwned();
+  // the other page's solve, left mid-way, finishes first: a new pass drops every team still in his pool's line
+  // (pool.ts cancelQueued), and the page that queued them, not knowing, went on with half its teams solved
+  if ([...pages].some(([k, p]) => k !== kind && p.booted)) {
+    await solveSettled();
+    if (current !== kind) return;
+  }
   if (!page.booted) {
     page.booted = true;
     if (kind === "value") await withoutHashReload(() => import("@skittle/page/value"));
@@ -361,6 +367,21 @@ export async function mountRileyPage(kind: RileyPageKind, host: HTMLElement, r: 
   await setBuildFiltersFor(kind);
   rerun(kind);
   void syncRouter();
+}
+
+/**
+ * Resolves once his overlay is down, i.e. no pass of the other page is solving (waited on only once the other page
+ * has booted: before that the overlay is up for this page's own first load). His pool shares one line of teams across
+ * every page of his loaded in the app, and a new pass empties it (`cancelQueued`): on his site only the page that
+ * queued them starts one and throws its old pass away, but here the Tier list's pass dropped Roster value's teams (or
+ * the reverse), the page left behind packed half a roster and threw (value.ts, a resonator with no solved team), and
+ * its error box covered the page in front. An error box up counts as settled (it stays up until the next pass); a
+ * solve that never ends is waited on for at most three minutes.
+ */
+async function solveSettled(): Promise<void> {
+  const overlay: HTMLElement | undefined = shared?.loading.overlay;
+  const settled = (): boolean => !overlay || overlay.hidden || overlay.querySelector<HTMLElement>(".loading-error")?.hidden === false;
+  for (const until = Date.now() + 180_000; !settled() && Date.now() < until;) await new Promise((r) => setTimeout(r, 100));
 }
 
 /** The account changed while the page is open. */

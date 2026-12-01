@@ -252,3 +252,32 @@ describe("Back returns to the Team Cost and Matrix the reader picked (second che
     cy.window().its("wtMarker").should("eq", 21);
   });
 });
+
+describe("Leaving a page mid-solve (second check, batch 9)", () => {
+  // Riley's worker pool drops the teams still in line when a new pass starts (pool.ts cancelQueued): on his site only
+  // the same page starts one, and it throws its old pass away. Here the other page's pass dropped them and the page
+  // left behind went on with half its teams solved: Roster value then threw in value.ts (a resonator with no solved
+  // team, labelIn(undefined)) and his error box covered the Tier list, whose board stayed on "Solving" for good.
+  it("Tier list at My account, Roster value two steps in, Back: no error box, both pages finish their solve", () => {
+    cy.viewport(1280, 900);
+    cy.visit("/");
+    cy.importCharacterData(configOptimizer);
+    cy.visit("/tier-list#tc=s6r5");
+    rileyLoaded();
+    cy.window().then((win) => { (win as unknown as { wtMarker: number }).wtMarker = 31; });
+    cy.get("[data-test-riley-mine-button]").click();
+    cy.get(".wt-riley-tierlist #loading .progress-count", { timeout: 30000 }).should(($c) => expect($c.text()).to.match(/^[1-9][\d,]* \/ [\d,]+$/));
+    cy.get("[data-test-riley-to-value]").click();
+    cy.location("pathname").should("eq", "/roster-value");
+    cy.get(".wt-riley-value #loading", { timeout: 30000 }).should("not.have.attr", "hidden");
+    cy.go("back");
+    cy.location("pathname").should("eq", "/tier-list");
+    cy.get("[data-test-tier-board-solving]", { timeout: 180000 }).should("not.exist");
+    cy.get(".loading-error:visible").should("not.exist");
+    cy.get("[data-test-tier-board-face]").should("have.length.greaterThan", 30);
+    cy.get("[data-test-riley-to-value]").click();
+    cy.get(".wt-riley-value .trow:not(.thead)", { timeout: 180000 }).should("have.length.greaterThan", 30);
+    cy.get(".loading-error:visible").should("not.exist");
+    cy.window().its("wtMarker").should("eq", 31);
+  });
+});
