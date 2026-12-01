@@ -229,6 +229,27 @@ onBeforeUnmount(() => {
     display: inline;
   }
 }
+/* the Table's key (TierListView #table-key): the long one on a wide screen; on a phone the short one stands in for the
+   page's lead, so the table view is no taller than before it had a key */
+.wt-tkey-short {
+  display: none;
+}
+@media (max-width: 767px) {
+  .wt-tkey-long,
+  .wt-riley-page:not(.wt-riley-page--board):has(.wt-tkey-short) .wt-tlead-long {
+    display: none;
+  }
+  .wt-tkey-short {
+    display: inline;
+  }
+  .wt-riley-table-key {
+    font-size: 0.75rem;
+    line-height: 1.3;
+  }
+  .wt-riley-page:not(.wt-riley-page--board):has(.wt-tkey-short) [data-test-riley-lead] {
+    display: none;
+  }
+}
 .wt-riley-views .btn {
   min-height: 44px;
   flex: 1 1 0;

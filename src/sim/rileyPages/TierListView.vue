@@ -16,9 +16,13 @@
       or ease of play.
     </template>
     <template #table-key>
-      Under each portrait: the damage per rotation of the best team that resonator stands in, at this Team Cost. The tag
-      on a portrait: what they cost in that team ("S2R1": sequence 2 with their signature weapon at rank 1; "R1": S0 with
-      it; "S0": S0 on another weapon). Tap a portrait for the team; the Board shows the names.
+      <span class="wt-tkey-long">Under each portrait: the damage per rotation of the best team that resonator stands in,
+        at this Team Cost. The tag on a portrait: what they cost in that team ("S2R1": sequence 2 with their signature
+        weapon at rank 1; "R1": S0 with it; "S0": S0 on another weapon). Tap a portrait for the team; the Board shows the
+        names.</span>
+      <!-- a phone's Table: this stands in for the lead (RileyPageHost.vue), so the first row stays on the first screen -->
+      <span class="wt-tkey-short">Under a portrait: their best team's damage per rotation. On it: their sequence and
+        weapon rank there (S2R1; R1 is S0).</span>
     </template>
     <template #board="{ view }">
       <TierBoard :view="view" />
