@@ -4,7 +4,10 @@
 // and synthetic 1-cost echoes that hold no ER and differ in crit, so many loadouts tie on the most ER and each deals its
 // own damage (the case a top five can't hold).
 import { configOptimizer } from "./calculator/data/Cartethyia/data";
-import * as teamPresetsModule from "../../src/sim/presets/data/teams.json";
+// the stock teams this spec saves, from a fixture that holds still (src/sim/buildTeam/__fixtures__/stockTeams.json: three
+// teams as shipped on Riley's 211d7d0). The live list is regenerated with every Riley update and may drop a team: on his
+// c37c7f4 Cartethyia · Shorekeeper + Ciaccona left it, and a spec that looked it up by members died before its first test.
+import * as teamPresetsModule from "../../src/sim/buildTeam/__fixtures__/stockTeams.json";
 
 type Preset = { name: string; data: { characterIds: string[]; actions: Array<Record<string, unknown>>; duration: number | null; enemyConfig?: Record<string, unknown>; handoffs?: Record<string, string[]> } };
 const teamPresets = ((teamPresetsModule as unknown as { default?: Preset[] }).default ?? teamPresetsModule) as unknown as Preset[];
