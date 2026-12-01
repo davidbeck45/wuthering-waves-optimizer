@@ -23,6 +23,21 @@ describe("dropUnreleasedTeams", () => {
     expect(isUnreleasedTeam(hidden, "t20-0.0.1.s6.r5")).toBe(false);
     expect(isUnreleasedTeam(hidden, null)).toBe(false);
   });
+  it("records the same hidden teams whether it runs first, after another page hid them, or twice", () => {
+    const list = () => ({
+      t0: [m("Lucielle"), m("Sanhua"), m("Chisa")],
+      t1: [m("Lupa"), m("Sanhua"), m("Chisa")],
+      t2: [m("Chisa"), m("Anna", "Anna (Rupture)"), m("Denia", "Denia (Burst)")],
+    });
+    const first = list();
+    expect(dropUnreleasedTeams(first, missing)).toEqual(["t0", "t2"]);
+    // the Tier list / Roster value pages hid them on the shared list before /rankings loaded
+    const second = list();
+    for (const key of ["t0", "t2"]) Object.defineProperty(second, key, { enumerable: false });
+    expect(dropUnreleasedTeams(second, missing)).toEqual(["t0", "t2"]);
+    expect(dropUnreleasedTeams(first, missing)).toEqual(["t0", "t2"]);
+    expect(Object.keys(first)).toEqual(["t1"]);
+  });
   it("leaves a list with nothing unreleased as it was", () => {
     const teams = { t1: [m("Lupa"), m("Sanhua"), m("Chisa")] };
     expect(dropUnreleasedTeams(teams, missing)).toEqual([]);

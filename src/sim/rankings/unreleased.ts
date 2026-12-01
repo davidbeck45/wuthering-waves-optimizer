@@ -18,7 +18,10 @@ const nameOf = (m: MemberLike): string => m.loadout?.resonator?.name ?? m.name;
  *  `missing` names. @returns the team keys hidden. */
 export function dropUnreleasedTeams(teams: Record<string, MemberLike[]>, missing: (names: string[]) => string[]): string[] {
   const dropped: string[] = [];
-  for (const [key, members] of Object.entries(teams)) {
+  // every own key, hidden or not: the Tier list / Roster value pages hide the same teams on his shared list, and a
+  // walk of the enumerable ones only (`Object.entries`) found nothing left to record when one of them ran first
+  for (const key of Object.getOwnPropertyNames(teams)) {
+    const members = teams[key]!;
     if (missing(members.map(nameOf)).length) {
       Object.defineProperty(teams, key, { value: members, enumerable: false, writable: true, configurable: true });
       dropped.push(key);
