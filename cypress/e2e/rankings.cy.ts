@@ -221,6 +221,36 @@ describe("wuwa_calc rankings: My account tier (Wuthering Tools+)", () => {
     cy.get(".skittle-root #cost", { timeout: 60000 }).should("have.value", "s0r1");
   });
 
+  it("keeps the account's solves between visits: a reload solves no team again", () => {
+    cy.visit("/");
+    cy.importCharacterData(configOptimizer);
+    cy.visit("/rankings#tc=mine&own=0&r=Cartethyia");
+    cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
+    cy.get(".skittle-root .tgrid .trow:not(.thead):not(.tghost)", { timeout: 180000 }).should("have.length.at.least", 2);
+    // his solve store (page/solvestore.ts) holds them under the account's key once the pass is done
+    cy.window({ timeout: 60000 }).should((win) => {
+      expect(win.localStorage.getItem("wuwa.solves.v1") ?? "", "saved My account solves").to.match(/\|mine\./);
+    });
+    // a solve job is a worker message without a `type` (the account and spreads go out typed). The listener is added
+    // inside cy.then, once the first visit is done: a bare cy.on() registers when the test body runs, before any command,
+    // and counted the first visit's 10 solves as the reload's (why this check was taken out in ddc9eb10)
+    let jobs = 0;
+    cy.then(() => {
+      cy.on("window:before:load", (win) => {
+        const post = win.Worker.prototype.postMessage;
+        win.Worker.prototype.postMessage = function (this: Worker, msg: unknown, ...rest: unknown[]) {
+          if (!(msg && typeof msg === "object" && "type" in msg)) jobs++;
+          return (post as (...a: unknown[]) => void).call(this, msg, ...rest);
+        } as typeof post;
+      });
+    });
+    cy.reload();
+    cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
+    cy.get(".skittle-root .tgrid .trow:not(.thead):not(.tghost)", { timeout: 60000 }).should("have.length.at.least", 2);
+    cy.get(".skittle-root.wt-sofar", { timeout: 60000 }).should("not.exist");
+    cy.then(() => expect(jobs, "teams solved again after the reload").to.eq(0));
+  });
+
   it("saves the current filters as a named view and applies it again", () => {
     cy.visit("/rankings#tc=mine&own=0&r=Cartethyia");
     cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
