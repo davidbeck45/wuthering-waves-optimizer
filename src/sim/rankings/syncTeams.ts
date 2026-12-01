@@ -55,9 +55,9 @@ export interface SyncTeamReport {
   reason: string | null;
   /** Riley's team key the row came from */
   rileyKey: string | null;
-  /** his team DPS for that row (DPS × 26 before his 7bcbb24) */
+  /** his team DPS for that row (DPS × 26 before his 7bcbb24; since his c37c7f4 a 2 minute fight's damage over its 120 seconds) */
   total: number | null;
-  /** his team Avg DPR for that row (the four rotations' average damage, the table's default figure); null when unknown */
+  /** his team Avg DPR for that row (the average damage of the rotations that fight completes, the table's default figure); null when unknown */
   dpr?: number | null;
   deltas: ActionDelta[];
   /** the enemy settings that moved (negative-status stacks read off the run) */
