@@ -807,7 +807,7 @@ function route(): void {
   // his topbar (Back) is team.html's alone since c37c7f4: shown on the team page, hidden over the table
   root?.querySelector<HTMLElement>("#topbar")?.toggleAttribute("hidden", !key);
   renderedKey = key;
-  if (key) { openSide(false); mods!.detail.renderDetail(key); dropBackdropList(); mountImportControls(key); return; }
+  if (key) { openSide(false); parkOverlay(); mods!.detail.renderDetail(key); dropBackdropList(); mountImportControls(key); return; }
   rankingsDetail.value = null;
   if (!tableRequested || tableStale) { void refresh(); return; }
   mods!.table.renderComparison();
@@ -1019,6 +1019,7 @@ async function bootDetail(): Promise<boolean> {
   root?.classList.add("wt-detail");
   root?.querySelector<HTMLElement>("#topbar")?.removeAttribute("hidden");
   renderedKey = key;
+  parkOverlay();
   mods!.detail.renderDetail(key);
   dropBackdropList();
   mountImportControls(key);
@@ -1137,6 +1138,15 @@ function bareNamesToBuilds(): void {
     if (!map.has(build)) map.set(build, mode);
   }
 }
+/** Since c37c7f4 his `renderComparison()` moves `#loading` into the table's search row, inside `#app`; his team page
+ *  then rewrites `#app` and the overlay went with it: Back to a table still solving had no progress box, and every later
+ *  pass drew its progress nowhere. Put back in the root (where buildDom() made it) before a team page draws; his next
+ *  table draw moves it to the search row again. An error on screen stays where his showError() put it. */
+function parkOverlay(): void {
+  if (!root || overlay.parentElement === root || overlay.parentElement === document.body) return;
+  root.appendChild(overlay);
+}
+
 /** His `previewBackdrop()` keeps each team page's art for his team.html head script (`wuwa.backdrops`, "" here: the app
  *  ships no banners and has no such script). Nothing reads it in the app, so it is not left behind. */
 function dropBackdropList(): void {
