@@ -201,13 +201,13 @@ describe("wuwa_calc rankings: My account tier (Wuthering Tools+)", () => {
     cy.get(".skittle-root #cost", { timeout: 60000 }).should("have.value", "mine");
     // only Cartethyia is set up; 4-stars and Rover forms count as owned. Since Riley's c37c7f4 his list
     // names every team outright (no support groups) and "Teams I can field" shows each named team the
-    // account fields (the fork's fieldablePrimaries), so six of her ten teams stand, every one at her
-    // S2 R1 and none with a limited 5-star the account lacks. Lifting "Teams I can field" lists all ten
-    // (it was one of ten under his support groups of 2026-09-17).
+    // account fields (the fork's fieldablePrimaries): her three with two 4-stars (Buling + Aero Rover,
+    // Aero Rover + Sanhua, Buling + Sanhua), each once at her S2 R1. Lifting "Teams I can field" lists
+    // all ten (it was one of ten under his support groups of 2026-09-17).
     cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
     cy.get(".skittle-root .tgrid", { timeout: 180000 }).should("contain.text", "Cartethyia S2R1").and("contain.text", "Sanhua");
     cy.get(".skittle-root .tgrid .trow:not(.thead):not(.tghost)").should(($rows) => {
-      expect($rows, "fieldable Cartethyia teams").to.have.length(6);
+      expect($rows, "fieldable Cartethyia teams").to.have.length(3);
       for (const r of [...$rows]) expect(r.textContent ?? "").not.to.match(/Ciaccona|Chisa|Suisui/);
     });
     cy.get("[data-test-rankings-owned-only]").uncheck();
