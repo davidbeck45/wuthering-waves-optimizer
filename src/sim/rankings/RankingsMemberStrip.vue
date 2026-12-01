@@ -22,7 +22,7 @@
           <span v-if="m.mainDps" class="wt-strip__dps">DPS</span>
         </span>
         <div class="wt-strip__body">
-          <span class="wt-strip__name" :title="m.label">{{ m.label }}</span>
+          <span class="wt-strip__name" :title="m.label" data-test-rankings-strip-name>{{ m.name }}<span v-if="m.mode" class="wt-strip__mode" data-test-rankings-strip-mode> · {{ m.mode }}</span></span>
           <div class="wt-strip__line" :title="weaponTitle(m)">
             <img v-if="m.icon && !brokenIcons.has(m.weapon)" :src="m.icon" :alt="m.weapon" class="wt-strip__weapon" loading="lazy" data-test-rankings-strip-weapon @error="brokenIcons.add(m.weapon)" />
             <span v-else class="wt-strip__weapon wt-strip__weapon--none" aria-hidden="true">
@@ -168,13 +168,16 @@ function buildTitle(m: (typeof members.value)[number]): string {
   font-size: 0.75rem;
   line-height: 1.3;
 }
+/* the whole name, wrapping rather than cut; a Resonance Mode follows in a lighter weight */
 .wt-strip__name {
-  overflow: hidden;
   font-size: 0.8125rem;
   font-weight: 600;
   line-height: 1.25;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+}
+.wt-strip__mode {
+  font-weight: 400;
+  color: oklch(var(--bc) / 0.75);
 }
 /* the main DPS's tag sits on its portrait, as on the cards, so the three members' lines stay level */
 .wt-strip__dps {

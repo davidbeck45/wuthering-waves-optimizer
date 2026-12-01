@@ -60,10 +60,10 @@ describe("members", () => {
     const r = run("t0", 1000, 100);
     const m = r.members.map((x, j) => cardMemberOf(x, r.combo[j]!, j, r.members.length));
     expect(m.map((x) => x.slot)).toEqual([3, 2, 1]);
-    expect(m[2]).toMatchObject({ name: "Hsin", label: "Hsin (Unison)", appKey: "Hsin", mainDps: true, token: "S0R1", weapon: "Blooming Jadehaven", limitedWeapon: true });
+    expect(m[2]).toMatchObject({ name: "Hsin", label: "Hsin (Unison)", mode: "Unison", appKey: "Hsin", mainDps: true, token: "S0R1", weapon: "Blooming Jadehaven", limitedWeapon: true });
     expect(m[0]).toMatchObject({ token: "S0R0", limitedWeapon: false, free: false, subs: "" });
     const rover = cardMemberOf(member("Aero Rover", false, FREE), combo(6, "Bloodpact's Pledge", 1, LIMITED, { highSubs: true }), 0, 3);
-    expect(rover).toMatchObject({ appKey: "RoverAeroFemale", free: true, subs: "h", token: "S6R1" });
+    expect(rover).toMatchObject({ appKey: "RoverAeroFemale", free: true, subs: "h", token: "S6R1", mode: "", label: "Aero Rover" });
     expect(cardMemberOf(member("Lupa"), combo(3, "Wildfire Mark", 1, LIMITED, { mySubs: true, highSubs: true }), 0, 3).subs).toBe("u");
   });
 

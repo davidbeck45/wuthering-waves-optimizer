@@ -113,8 +113,11 @@ export function tableOrder<R extends RunRowLike>(
 export interface CardMember {
   /** his resonator name ("Aero Rover") */
   name: string;
-  /** the name plus a Resonance Mode's last word ("Aemeath (Rupture)") — his `loadoutName()` */
+  /** the name plus a Resonance Mode's last word ("Aemeath (Rupture)") — his `loadoutName()`, for titles */
   label: string;
+  /** the Resonance Mode's last word alone ("Rupture"), "" for a resonator with one mode: the cards and the
+   *  member strip print it on its own line under the whole name, so neither is cut at 360 px / 130 % text */
+  mode: string;
   /** this app's character key, for the portrait */
   appKey: string;
   /** his kit colour */
@@ -149,9 +152,10 @@ export const investmentToken = (sequence: number, refinement: number, limited: b
   `S${sequence}${rankToken(refinement, limited, refinesCompared)}`;
 
 /** His `loadoutName()`, display only. */
+const modeOf = (m: MemberLike): string => m.loadout?.mode?.name?.split(" ").pop() ?? "";
 const labelOf = (m: MemberLike): string => {
-  const mode = m.loadout?.mode?.name;
-  return mode ? `${m.name} (${mode.split(" ").pop()})` : m.name;
+  const mode = modeOf(m);
+  return mode ? `${m.name} (${mode})` : m.name;
 };
 
 const weaponBase = (name: string): string => name.replace(/ R\d$/, "");
@@ -164,6 +168,7 @@ export function cardMemberOf(m: MemberLike, combo: ComboLike, index: number, cou
   return {
     name: m.name,
     label: labelOf(m),
+    mode: modeOf(m),
     appKey: appKeyOf(m.name),
     color: m.color,
     mainDps: m.mainDps,

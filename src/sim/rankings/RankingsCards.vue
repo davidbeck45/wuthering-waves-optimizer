@@ -83,7 +83,8 @@
                   <RankingsPortrait :app-key="m.appKey" :name="m.name" :color="m.color" :main="m.mainDps" size="2.6rem" />
                   <span v-if="m.mainDps" class="wt-card__dps">DPS</span>
                 </span>
-                <span class="wt-card__name" :title="m.label">{{ m.label }}</span>
+                <span class="wt-card__name" :title="m.label" data-test-rankings-card-name>{{ m.name }}</span>
+                <span v-if="m.mode" class="wt-card__mode" data-test-rankings-card-mode>{{ m.mode }}</span>
                 <span class="wt-card__inv">
                   <span class="wt-card__token tabular-nums" :title="tokenTitle(m)">{{ m.token }}</span>
                   <span v-if="m.status" class="wt-card__own" :class="`wt-own--${m.status.kind}`" :title="m.status.title" data-test-rankings-card-own :data-kind="m.status.kind">{{ m.status.text }}</span>
@@ -366,15 +367,23 @@ onBeforeUnmount(() => {
   line-height: 1.35;
   letter-spacing: 0.04em;
 }
+/* the whole name, wrapping onto a second line rather than cut ("Xiangli Yao", "Spectro Rover" at 360 px /
+   130 % text); a Resonance Mode is its own short line under it, never a bracket the ellipsis eats */
 .wt-card__name {
   max-width: 100%;
   margin-top: 0.1rem;
-  overflow: hidden;
   font-size: 0.8125rem;
   font-weight: 600;
   line-height: 1.2;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.wt-card__mode {
+  max-width: 100%;
+  font-size: 0.7rem;
+  line-height: 1.2;
+  color: oklch(var(--bc) / 0.75);
+  overflow-wrap: anywhere;
 }
 .wt-card__inv {
   display: inline-flex;
