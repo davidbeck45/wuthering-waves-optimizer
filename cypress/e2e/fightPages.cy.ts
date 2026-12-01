@@ -77,7 +77,9 @@ describe("fight pages", () => {
     cy.get('[data-test-calculator-nav="rotations"]').click();
     cy.get("[data-test-rotations-empty-state]").should("have.length", 1).and("be.visible").and("contain.text", "No rotations yet");
     cy.get("[data-test-rotations-empty]").should("not.exist");
-    cy.get("[data-test-rotations-empty-presets]").should("have.length", 1).and("be.visible").click();
+    // the empty state re-renders while the calculator finishes loading: on GitHub's runner the button was replaced
+    // under the click for the default 4 s (run 46559821399, 2026-11-30); the click re-finds it for up to 30 s
+    cy.get("[data-test-rotations-empty-presets]", { timeout: 30000 }).should("have.length", 1).and("be.visible").click({ timeout: 30000 });
     // the modal's code and its presets load on the first press: under `vite dev` on GitHub's 2-core runner that once
     // took longer than the default 4 s (run 46123042574, 2026-11-28: this line, on a commit that changed nothing here)
     cy.get("[data-test-rotations-presets-modal]", { timeout: 30000 }).should("have.attr", "open");
