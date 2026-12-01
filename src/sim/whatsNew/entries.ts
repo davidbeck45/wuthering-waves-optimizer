@@ -39,7 +39,7 @@ export const TAG_LABELS: Record<WhatsNewTag, string> = {
 export const WHATS_NEW: readonly WhatsNewEntry[] = [
   // ==== ADD NEW ENTRIES HERE, newest first (one block per release day, format in the header above) ====
 
-  // ---- batch 9 (caught up with Ryan and with Riley's rebuilt engine; built 2026-11-30). The date is the day it reaches the site: set it at the push
+  // ---- on the site since 2026-11-30 (batch 9: caught up with Ryan and with Riley's rebuilt engine; built and shipped 2026-11-30)
   {
     id: "team-rankings-rebuilt-engine",
     date: "2026-11-30",
@@ -103,10 +103,10 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
     tag: "fix",
   },
 
-  // ---- batch 8 (four additions to the Transducers tab; built 2026-11-28). The date is the day it reaches the site: set it at the push
+  // ---- on the site since 2026-11-30 (batch 8: four additions to the Transducers tab; built 2026-11-28, shipped 2026-11-30 with batch 9)
   {
     id: "teams-i-play",
-    date: "2026-11-28",
+    date: "2026-11-30",
     title: "Tell the app which team you play each resonator in",
     text: "The app reads a resonator's Energy Regen need from a team, and until now only from the teams you saved. The Transducers tab now lists the resonators it knows no need for and offers the strongest team your account can field with each: tap I play this team, and the ranking, the Re-roll tab and the benchmarks use what that team needs of them. If it asks no Energy Regen of them, their Energy Regen lines become free to re-roll; if their build is short, the row says by how much. A mark there is about that one resonator; to say you play a whole team, mark it on the Energy check.",
     where: "Tools+ menu › Echo Lab › Transducers › Which team do you play them in?",
@@ -115,7 +115,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "transducers-spare-echoes",
-    date: "2026-11-28",
+    date: "2026-11-30",
     title: "Spare echoes worth a Transducer",
     text: "The Transducers tab now reads the echoes nobody wears too: which spare to re-roll, which lines to keep, and whose echo it would replace. Every chance and gain is against the echo that resonator wears now, because a re-rolled spare only pays once it is equipped. One press reads them all; a spare that is already better as it is is listed to equip instead, and a line says how the best spare compares with the best echo you already wear.",
     where: "Tools+ menu › Echo Lab › Transducers › Spare echoes worth a Transducer",
@@ -124,7 +124,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "transducer-reroll-log",
-    date: "2026-11-28",
+    date: "2026-11-30",
     title: "Log your Transducer re-rolls",
     text: "Tap I re-rolled this on a Transducers row and pick what the game showed. The app updates the echo if you kept the result, measures the try against the chances it showed you, and keeps a log. After a few tries the log says whether the game lets a re-rolled line come back as the stat it was, which is what decides whether keeping Crit Rate and Crit DMG is always right.",
     where: "Tools+ menu › Echo Lab › Transducers › I re-rolled this (on a row)",
@@ -133,7 +133,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "transducers-open-at-once",
-    date: "2026-11-28",
+    date: "2026-11-30",
     title: "The Transducers tab remembers what it read",
     text: "Echo Lab keeps what it read about each echo in this browser, so the Transducers and Re-roll tabs show your ranking again without reading every echo a second time. After you change an echo, only that resonator's echoes are read again. The tab says when its answers were read, and Read again reads them all fresh.",
     where: "Tools+ menu › Echo Lab › Transducers",
