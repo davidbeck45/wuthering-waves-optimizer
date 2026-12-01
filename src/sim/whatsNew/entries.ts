@@ -39,6 +39,70 @@ export const TAG_LABELS: Record<WhatsNewTag, string> = {
 export const WHATS_NEW: readonly WhatsNewEntry[] = [
   // ==== ADD NEW ENTRIES HERE, newest first (one block per release day, format in the header above) ====
 
+  // ---- batch 9 (caught up with Ryan and with Riley's rebuilt engine; built 2026-11-30). The date is the day it reaches the site: set it at the push
+  {
+    id: "team-rankings-rebuilt-engine",
+    date: "2026-11-30",
+    title: "Team rankings on Riley's rebuilt engine: figures read lower",
+    text: "Riley rebuilt his wuwa_calc engine and re-made many loops. A team's DPS is now a 2 minute fight's damage over its 120 seconds, the opener and the last rotation cut at 2:00 included, so most teams read lower than before (6 to 11 % on the teams checked) and keep nearly the same order. His list holds 1,021 teams now. Press Sync my teams on My account to bring your saved teams' loops up to date.",
+    where: "Tools+ menu › Team rankings",
+    link: "/rankings",
+    tag: "data",
+  },
+  {
+    id: "calcharo-taoqi-briefs",
+    date: "2026-11-30",
+    title: "Calcharo and Taoqi have a brief and ready-made loops",
+    text: "Both now have a resonator brief: how they are played, their builds, their best teams at every Team Cost and what each sequence is worth. The calculator's Rotation presets list Riley's loops for both, and Calcharo's best teams are under Teams › List Presets.",
+    where: "More › Resonator briefs › Calcharo or Taoqi",
+    link: "/kit/calcharo",
+    tag: "data",
+  },
+  {
+    id: "stock-loops-cut-presses",
+    date: "2026-11-30",
+    title: "Stock loops count a cut attack at the share that lands",
+    text: "Riley's loops cut some attacks short before all their hits land. A stock rotation preset now presses such an attack at the share that landed, and its description says so (× 0.40, cut at its cancel frame), so the loop reads what his engine deals. Galbrena's stock loops read about 5 % lower for it.",
+    where: "Calculator › Rotations › List Presets",
+    link: "/?screen=rotations",
+    tag: "data",
+  },
+  {
+    id: "tier-list-new-tiers",
+    date: "2026-11-30",
+    title: "Tier list: Riley's new tiers",
+    text: "Riley redrew his tier list: the tier lines are now set for each Team Cost, so every tier holds about as many main DPS as sub DPS, and each portrait shows what that resonator costs in their best team (S6R5, S2R1 and so on). The board follows it, and his table now says who each card is and what its figure means.",
+    where: "Tools+ menu › Tier list",
+    link: "/tier-list",
+    tag: "data",
+  },
+  {
+    id: "rotation-tune-break-share",
+    date: "2026-11-30",
+    title: "Rotation cue cards show the team's Tune Break as its own share",
+    text: "Riley's engine now scores a team's Tune Break beside its three members. The cue card lists that share under them, so the shares of team DPS add up to 100 %.",
+    where: "Teams › a team › Rotation",
+    link: "/rotation",
+    tag: "better",
+  },
+  {
+    id: "ryans-dialogs-on-a-phone",
+    date: "2026-11-30",
+    title: "The calculator's dialogs at large text on a phone",
+    text: "Every dialog of the calculator now has a title bar, and the large ones open as full-screen sheets on a phone. Tools+ keeps them fitting at large text: Forte Details no longer runs off the edge, the echo odds table fits a narrow screen, Rotation presets keeps its first Import button on the first screen, and Import echoes puts the phone-screenshot batch first.",
+    where: "Inventory › Import echoes",
+    link: "/inventory",
+    tag: "better",
+  },
+  {
+    id: "optimize-team-away",
+    date: "2026-11-30",
+    title: "Optimize team is away while it is reworked",
+    text: "The site's author has taken Optimize team off the site to rework it, so Teams no longer has the button. Builds it saved before stay on your teams and keep their numbers. To gear a team from your own echoes, use Build my team.",
+    where: "No longer on the site: Build my team (Tools+ menu) gears a team from your echoes meanwhile",
+    tag: "fix",
+  },
+
   // ---- batch 8 (four additions to the Transducers tab; built 2026-11-28). The date is the day it reaches the site: set it at the push
   {
     id: "teams-i-play",
