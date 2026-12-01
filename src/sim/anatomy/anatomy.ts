@@ -251,10 +251,20 @@ function attackFactors(ctx: any, line: DamageLine): Factor[] {
     amplifyFactor(ctx, "DMG Amplify from buffs, multiplied with everything else."),
     specialFactor(ctx),
     totalDamageFactor(num(ctx.totalDamage)),
-    { id: "endgame", label: "Endgame Total DMG", what: "A Total DMG multiplier of its own, from an endgame mode.", times: 1 + endgame, value: timesText(1 + endgame), detail: `${pct1(endgame)} in all` },
+    endgameFactor(endgame),
     defFactor(ctx, true),
     resFactor(num(ctx.resistValue), ctx),
   ];
+}
+
+/** Endgame Total DMG is a factor of its own in the formula. A stock loop from Team rankings also uses it, below 1, for
+ *  a press Riley's loop cuts short (rankings/castMapper.ts `CUT_MODIFIER`): only the hits that landed count. No endgame
+ *  mode lowers damage, so a factor under 1 can only be that, and the line says so instead of naming an endgame mode. */
+function endgameFactor(endgame: number): Factor {
+  if (endgame < 0) {
+    return { id: "endgame", label: "Cut press", what: "This press is cut short in the loop it comes from: only the hits that land before the cut count.", times: 1 + endgame, value: timesText(1 + endgame), detail: `${pct1(1 + endgame)} of the whole press` };
+  }
+  return { id: "endgame", label: "Endgame Total DMG", what: "A Total DMG multiplier of its own, from an endgame mode.", times: 1 + endgame, value: timesText(1 + endgame), detail: `${pct1(endgame)} in all` };
 }
 
 const STATUS_NAMES: Record<string, string> = { spectroFrazzle: "Spectro Frazzle", aeroErosion: "Aero Erosion", fusionBurst: "Fusion Burst", glacioChafe: "Glacio Chafe", electroFlare: "Electro Flare" };

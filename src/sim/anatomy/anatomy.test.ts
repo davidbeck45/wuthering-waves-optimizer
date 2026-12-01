@@ -189,6 +189,21 @@ describe("the factors of a hit multiply back to the engine's own figure", () => 
     expect(factor(a, "def")!.detail).toContain("10.0 % of it ignored");
   }, 60_000);
 
+  it("a press a stock loop cuts short reads as a cut press, not as an endgame mode", async () => {
+    // castMapper.ts CUT_MODIFIER: a cut press carries its landed share as an action-level TotalDamageEndgame below 0
+    const attack = await firstAttack("Aemeath", "liberation");
+    const whole = expectReconciled((await open("Aemeath", [attack])).model.lines[0]!);
+    const run = await open("Aemeath", [attack], { customBuffs: { TotalDamageEndgame: -60 } });
+    const cut = expectReconciled(run.model.lines[0]!);
+    const line = factor(cut, "endgame")!;
+    expect(line.label).toBe("Cut press");
+    expect(line.times).toBeCloseTo(0.4, 9);
+    expect(line.detail).toContain("40");
+    expect(`${line.label} ${line.what} ${line.detail}`).not.toMatch(/endgame/i);
+    // and a real endgame buff keeps its name
+    expect(factor(whole, "endgame")!.label).toBe("Endgame Total DMG");
+  }, 60_000);
+
   it("every attack of every kit in the roster, in one sweep", async () => {
     const groups = ["basic", "skill", "forteCircuit", "liberation", "intro", "outro", "tuneBreak"];
     const kinds = new Map<string, number>();
