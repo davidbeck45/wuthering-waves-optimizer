@@ -334,11 +334,26 @@ describe("benchmark score", () => {
 
     // wear the perfect spread for real → 200 %; wear no substats → 0 %
     const lab = (await prepareCharacter(session, "Galbrena"))!;
-    const perfectCounts = new Map(bench.perfect.map((l) => [l.key as SubstatKey, l.rolls]));
     const asAccount = (perEcho: Array<Array<{ key: string; value: number }>>): LabAccount => ({ ...account, ...withEchoLines(session, lab, perEcho) });
-    const atP = await benchmarkScore(createLabSession(asAccount(placeSpread(perfectCounts, maxRoll))), "Galbrena", {}, quiet);
-    expect(atP.rotationName).toBe(bench.rotationName);
-    expect(atP.D).toBeCloseTo(bench.P, 4);
+    // The benchmark scores a character on the best rotation ON THE BUILD (prepareCharacter), and 200 % is the perfect
+    // spread of that rotation. A build that wears one rotation's perfect spread can make another rotation the best
+    // one: since the stock loops of Riley's c37c7f4 (2026-11-30: a cut press counts at the share that lands, Galbrena's
+    // Lily + Qiuyuan loop reads 5 % lower) the fixture's own saved "Galbrena" rotation wins on that build, and the
+    // page then measures against ITS perfect spread. So: wear the perfect spread of the rotation the page picks, until
+    // the pick holds. There the page must say 200 %, and its figure must be the P it promised.
+    let ref = bench;
+    let atP = bench;
+    let steps = 0;
+    do {
+      ref = atP;
+      const counts = new Map(ref.perfect.map((l) => [l.key as SubstatKey, l.rolls]));
+      atP = await benchmarkScore(createLabSession(asAccount(placeSpread(counts, maxRoll))), "Galbrena", {}, quiet);
+      // the best rotation on a build can never read lower than the rotation that build was made perfect for
+      expect(atP.D, `step ${steps}`).toBeGreaterThan(ref.P - 1e-4);
+      steps += 1;
+    } while (atP.rotationName !== ref.rotationName && steps < 4);
+    expect(atP.rotationName, "the pick holds within four steps").toBe(ref.rotationName);
+    expect(atP.D).toBeCloseTo(ref.P, 4);
     expect(atP.score).toBeCloseTo(2, 9);
     const atB = await benchmarkScore(createLabSession(asAccount([[], [], [], [], []])), "Galbrena", {}, quiet);
     expect(atB.score).toBe(0);
