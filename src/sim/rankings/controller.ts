@@ -1100,14 +1100,32 @@ function goBack(): void {
  *  `syncHash()` writes the settled name. True where the filters changed. */
 function applyHashSettled(): boolean {
   const M = mods!.model;
-  const wasCost: string = M.filters.cost, wasTags = [...(M.resonatorFilters as Map<string, string>)].join();
+  // the account bar changes the tier through the hash and keeps the filters as written. A tag that was the old tier's
+  // build of its resonator (his `costTag`: My account's "Cartethyia S2R1") becomes the new tier's ("Cartethyia R1"),
+  // one for one; without it the old build stayed beside the new one as a second, compared build of hers. (His own
+  // Team Cost select runs `carryTags`, which also carries the grant-holding build and so doubles the rows here.) Only
+  // when nothing but the tier moved: a link that names its own tags under its own tier is read as written.
+  const wasCost: string = M.filters.cost;
+  const tagsBefore = [...(M.resonatorFilters as Map<string, string>)];
+  const costBuilt = new Map(tagsBefore.flatMap(([tag]) => {
+    const m = M.memberNamed(M.tagOwner(tag));
+    return m && M.costTag(m) === tag ? [[tag, m] as const] : [];
+  }));
   const changed: boolean = M.applyHash();
-  // the account bar changes the tier through the hash and keeps the filters as written: his own Team Cost select then
-  // carries each tag to the build the new cost runs (table.ts, `carryTags`), so do the same here — without it
-  // My account's "Cartethyia S2R1" stayed under S0R1 as a second, compared build of hers. Only when nothing but the
-  // tier moved: a link that names its own tags under its own tier is read as written.
-  if (M.filters.cost !== wasCost && [...(M.resonatorFilters as Map<string, string>)].join() === wasTags) {
-    M.carryTags(wasCost, M.filters.cost);
+  const map = M.resonatorFilters as Map<string, string>;
+  if (M.filters.cost !== wasCost && [...map].join() === tagsBefore.join() && costBuilt.size) {
+    const next = new Map<string, string>();
+    for (const [tag, mode] of map) {
+      const m = costBuilt.get(tag);
+      const to: string = m ? M.costTag(m) : tag;
+      if (!next.has(to)) next.set(to, mode);
+    }
+    map.clear();
+    for (const [tag, mode] of next) map.set(tag, mode);
+    // his applyHash() read the old build under the new tier as a pick of hers and put a "Show" of it beside her rows
+    M.syncTagShows();
+    // the hash still names the old build: written back now, or the next read of it would undo this
+    if (!M.hashTeam()) M.syncHash();
   }
   // a team page reads its team off `t=`, whatever the filters say; settling under it rewrote its address (an account
   // changed on another page took the team away). The table settles once it is back on screen.
