@@ -108,6 +108,24 @@ function returnOverlay(): void {
   overlayHome.parent.insertBefore(el, overlayHome.next?.parentNode === overlayHome.parent ? overlayHome.next : null);
   overlayHome = null;
 }
+/**
+ * The box stays on the page in front. His `drawPage` (roster.ts) docks it into the `.tcfilter-row` of the page that
+ * redraws, and a pass left running on the other page (mountRileyPage lets it finish first) redraws that page, out of
+ * the document, on every step: the box went with it, and the page in front stood blank until that pass ended (Roster
+ * value opened mid-way through a Tier list solve at My account: 20 to 40 s on two cores; GitHub's E2E on c5f47acd,
+ * rileyPagesCheck "Leaving a page mid-solve"). Put back before the browser draws: a MutationObserver runs as a
+ * microtask, right after his redraw.
+ */
+let overlayGuard: MutationObserver | null = null;
+function guardOverlay(page: Page): void {
+  overlayGuard ??= new MutationObserver(() => {
+    const el: HTMLElement | undefined = shared?.loading.overlay;
+    const front = current ? pages.get(current) : undefined;
+    if (!el || !front || front.root.contains(el)) return;
+    if ([...pages.values()].some((p) => p !== front && p.root.contains(el))) front.root.firstElementChild!.appendChild(el);
+  });
+  overlayGuard.observe(page.root, { childList: true, subtree: true });
+}
 /** /rankings built its own `#loading` after his loading.ts took ours: put his loading.ts's box in its place. */
 let rankingsWatch: MutationObserver | null = null;
 function watchRankingsOverlay(): void {
@@ -344,6 +362,7 @@ export async function mountRileyPage(kind: RileyPageKind, host: HTMLElement, r: 
   await loadShared(page);
   if (current !== kind) return;
   adoptOverlay(page);
+  guardOverlay(page);
   if (kind === "tierlist") watchBoardRoot();
   registerAccount(lastAccount);
   if (kind === "value") applyOwned();
