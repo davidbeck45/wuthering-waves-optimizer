@@ -238,7 +238,8 @@ export async function prepareTeamImport(mods: EngineMods, traced: any): Promise<
   // commented out; Lily, whose kit Riley added in 7bcbb24, until Ryan's 3.8) would land in a team the app cannot pick her for
   const hidden = notInApp(keys);
   if (hidden.length) {
-    throw new Error(`${hidden.map((k) => names[keys.indexOf(k)]).join(" and ")} ${hidden.length > 1 ? "are" : "is"} not released in this app yet, so this team can't be imported.`);
+    // names nobody: an unreleased resonator is not said on any page (the seam's skip reads the same, rileyRun.ts UNRELEASED_MESSAGE)
+    throw new Error("This team has a resonator the game has not released yet, so it can't be imported.");
   }
   const rowsByKey = new Map<string, AppRow[]>();
   for (const k of new Set(keys)) {

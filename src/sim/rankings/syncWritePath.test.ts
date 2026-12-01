@@ -306,7 +306,9 @@ describe("prepareTeamImport on a traced run", () => {
     // a name no registry will ever list, so this keeps testing the guard after Ryan releases whoever is hidden today
     const run = traced(final);
     run.members[2] = { name: "Hidden Resonator", mainDps: false, loadout: loadout([]) };
-    await expect(prepareTeamImport(mods, run)).rejects.toThrow("Hidden Resonator is not released in this app yet");
+    await expect(prepareTeamImport(mods, run)).rejects.toThrow("This team has a resonator the game has not released yet, so it can't be imported.");
+    // and it names nobody
+    await expect(prepareTeamImport(mods, run)).rejects.not.toThrow(/Hidden Resonator/);
   });
 
   it("re-points the actions at the slots an existing team holds the three in, and refuses other characters", async () => {
@@ -412,7 +414,7 @@ describe("Sync my teams in the browser: the saved teams, the report and Undo", (
     const { ids, report, before, now } = await setUp();
     expect(report.teams.find((t) => t.id === ids.lacks)).toMatchObject({
       status: "failed",
-      reason: "Hidden Resonator is not released in this app yet, so this team can't be imported.",
+      reason: "This team has a resonator the game has not released yet, so it can't be imported.",
       rileyKey: "t9",
     });
     expect(JSON.stringify(now[ids.lacks])).toBe(JSON.stringify(before[ids.lacks]));
