@@ -1100,7 +1100,15 @@ function goBack(): void {
  *  `syncHash()` writes the settled name. True where the filters changed. */
 function applyHashSettled(): boolean {
   const M = mods!.model;
+  const wasCost: string = M.filters.cost, wasTags = [...(M.resonatorFilters as Map<string, string>)].join();
   const changed: boolean = M.applyHash();
+  // the account bar changes the tier through the hash and keeps the filters as written: his own Team Cost select then
+  // carries each tag to the build the new cost runs (table.ts, `carryTags`), so do the same here — without it
+  // My account's "Cartethyia S2R1" stayed under S0R1 as a second, compared build of hers. Only when nothing but the
+  // tier moved: a link that names its own tags under its own tier is read as written.
+  if (M.filters.cost !== wasCost && [...(M.resonatorFilters as Map<string, string>)].join() === wasTags) {
+    M.carryTags(wasCost, M.filters.cost);
+  }
   // a team page reads its team off `t=`, whatever the filters say; settling under it rewrote its address (an account
   // changed on another page took the team away). The table settles once it is back on screen.
   if (M.hashTeam()) return changed;
