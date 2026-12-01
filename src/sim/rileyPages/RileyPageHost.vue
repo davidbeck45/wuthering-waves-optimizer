@@ -43,6 +43,8 @@
           :data-test-riley-view="i"
           @click="view = i">{{ v }}</button>
       </div>
+      <!-- his table's cards carry a figure and a tag and no word: what they are, read where the table is -->
+      <p v-if="$slots['table-key'] && !boardOn" class="wt-riley-table-key text-sm" data-test-riley-table-key><slot name="table-key" /></p>
     </header>
     <div ref="host" class="wt-riley-host" :data-wt-view="view"></div>
     <slot v-if="boardOn" name="board" :view="view" />

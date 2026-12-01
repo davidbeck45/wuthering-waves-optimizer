@@ -118,3 +118,19 @@ export function kitPathFor(name: string, briefs: ReadonlySet<string>): string | 
   if (!briefs.has(name)) return null;
   return `/kit/${name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")}`;
 }
+
+/**
+ * A card of his table in words, for a screen reader: his card is a link whose only text is the cost tag and the
+ * figure ("R1 2,911,308"; the portrait has an empty alt and the name sits in `title`, which is read after, if at all).
+ * "Hsin, R1: 2,911,308 damage per rotation of the best team". Null where the card has no name.
+ */
+export function cardLabel(card: Element): string | null {
+  const cost = card.querySelector(".tcard-cost")?.textContent?.trim() ?? "";
+  const title = card.getAttribute("title")?.trim() ?? "";
+  const name = cost && title.endsWith(` ${cost}`) ? title.slice(0, -cost.length - 1) : title;
+  if (!name) return null;
+  const dpr = card.querySelector(".tcard-dpr");
+  const up = dpr?.querySelector(".tcard-up");
+  const figure = [...(dpr?.childNodes ?? [])].filter((n) => n !== up).map((n) => n.textContent ?? "").join("").trim();
+  return `${name}${cost ? `, ${cost}` : ""}${figure ? `: ${figure} ${figureLabel("DPR")}` : ""}${up ? ", lifted by Matrix Buffs" : ""}`;
+}

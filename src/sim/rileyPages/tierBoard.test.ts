@@ -1,6 +1,6 @@
 // Wuthering Tools+ — the Tier list's Board view model (tierBoard.ts): his drawn table → bands, owned counts, footer.
 import { describe, expect, it } from "vitest";
-import { costWords, imageFooter, kitPathFor, ownedLine, parseTierTable, placements } from "./tierBoard";
+import { cardLabel, costWords, imageFooter, kitPathFor, ownedLine, parseTierTable, placements } from "./tierBoard";
 
 /** A table in the shape his tierlist.ts render() draws since c37c7f4: a row per tier he draws (an empty one left out once
  *  ranked), each block a gap and a cell of cards; a card's title is the name and cost, its figure under the portrait. */
@@ -77,5 +77,16 @@ describe("the picture's footer", () => {
   it("links a brief only where one exists", () => {
     expect(kitPathFor("Havoc Rover", new Set(["Havoc Rover"]))).toBe("/kit/havoc-rover");
     expect(kitPathFor("Nobody", new Set())).toBeNull();
+  });
+});
+
+describe("cardLabel: a card of his table in words for a screen reader", () => {
+  it("names the resonator, the cost tag and what the figure is; the Matrix arrow in words", () => {
+    const cards = [...table().querySelectorAll(".tcard")];
+    expect(cardLabel(cards[0]!)).toBe("Camellya, S0: 1.00M damage per rotation of the best team, lifted by Matrix Buffs");
+    expect(cardLabel(cards[1]!)).toBe("Carlotta, S2R1: 1.00M damage per rotation of the best team");
+    expect(cardLabel(cards.find((c) => c.getAttribute("title") === "Jinhsi")!)).toBe("Jinhsi: 1.00M damage per rotation of the best team");
+    const blank = document.createElement("a");
+    expect(cardLabel(blank)).toBeNull();
   });
 });

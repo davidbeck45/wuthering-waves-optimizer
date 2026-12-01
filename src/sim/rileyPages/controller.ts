@@ -29,7 +29,7 @@ import { rankingsTargetOf } from "./links";
 import { RARITY, appKeyOf } from "../rankings/rileyNames";
 import { notInApp } from "../rankings/importFromRankings";
 import { dropUnreleasedTeams } from "../rankings/unreleased";
-import { parseTierTable, type TierBoardModel } from "./tierBoard";
+import { cardLabel, parseTierTable, type TierBoardModel } from "./tierBoard";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export type RileyPageKind = "tierlist" | "value";
@@ -73,6 +73,11 @@ function buildRoot(kind: RileyPageKind): Page {
     for (const h of app.querySelectorAll<HTMLElement>(".modehead:not([tabindex])")) {
       h.tabIndex = 0;
       h.setAttribute("role", "button");
+    }
+    // his tier cards read "R1 2,911,308" to a screen reader (the name is only in `title`): each gets its name in words
+    for (const c of app.querySelectorAll<HTMLElement>(".tcard:not([aria-label])")) {
+      const label = cardLabel(c);
+      if (label) c.setAttribute("aria-label", label);
     }
   };
   new MutationObserver(asButtons).observe(app, { childList: true, subtree: true });

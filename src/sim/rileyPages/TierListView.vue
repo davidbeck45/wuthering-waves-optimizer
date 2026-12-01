@@ -15,6 +15,11 @@
       on the figures without Matrix Buffs, so turning them on shows who they lift (▲). Damage only: no healing, shields
       or ease of play.
     </template>
+    <template #table-key>
+      Under each portrait: the damage per rotation of the best team that resonator stands in, at this Team Cost. The tag
+      on a portrait: what they cost in that team ("S2R1": sequence 2 with their signature weapon at rank 1; "R1": S0 with
+      it; "S0": S0 on another weapon). Tap a portrait for the team; the Board shows the names.
+    </template>
     <template #board="{ view }">
       <TierBoard :view="view" />
     </template>
