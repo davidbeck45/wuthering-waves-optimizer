@@ -92,7 +92,7 @@ describe("contrast, focus and keyboard", () => {
   it("lets Tab leave Riley's search box with a resonator filter set (its bubble is hidden: the account bar shows the chip)", () => {
     // the link /account and /my-rankings write: his ring held the hidden bubble, so Tab "moved" to it and stayed put
     cy.viewport(1440, 900);
-    cy.visit("/rankings#tc=s6r5&r=CartethyiaS6", seed());
+    cy.visit("/rankings#tc=s6r5&r=Cartethyia", seed());
     cy.get(".skittle-root .tcchips .rchip[data-resonator]", ENGINE).should("exist").and("not.be.visible");
     cy.get(".skittle-root .tcside #optionSearch", ENGINE).should("be.visible").focus();
     cy.press(Cypress.Keyboard.Keys.TAB);
@@ -103,7 +103,9 @@ describe("contrast, focus and keyboard", () => {
   it("reads Riley's team page at AA on light themes: weapon names in their hue, LOOP marks, action tags, the Energy Regen needed", () => {
     // his colours are tuned for his dark page: Lynae's Spectrum Blaster read 1.18 : 1 on white, LOOP n 1.36, MASH CANCEL 1.42
     cy.viewport(1440, 900);
-    cy.visit("/rankings#tc=s6r5&r=LynaeS6", seed());
+    // a bare name: the page turns it into the build tag Riley's page uses at this Team Cost ("LynaeS6R5" since his
+    // c37c7f4; "LynaeS6", which this test wrote until then, names no build any more and listed 0 teams)
+    cy.visit("/rankings#tc=s6r5&r=Lynae", seed());
     cy.get(".skittle-root #app .gotodetail[data-team]", ENGINE).first().click();
     cy.get(".skittle-root .rtable .c[style*='--mem']", ENGINE).should("have.length.greaterThan", 2);
     cy.get(".skittle-root .loopbar .c.action", ENGINE).should("exist");
