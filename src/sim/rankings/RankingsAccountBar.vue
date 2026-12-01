@@ -256,6 +256,11 @@
       </template>
     </div>
   </div>
+  <!-- a typed-in or old link to a team with an unreleased member: the table opens instead, said in words (controller.ts route) -->
+  <div v-if="refusedLink" role="status" class="flex items-start gap-2 border-b border-base-300 bg-base-200 px-2 py-1.5 text-xs leading-snug" data-test-rankings-refused-link>
+    <span class="min-w-0 flex-1">{{ refusedLink }}</span>
+    <button type="button" class="btn btn-ghost btn-xs min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0" aria-label="Close this note" data-test-rankings-refused-link-close @click="closeRefusedLink">Close</button>
+  </div>
   <!-- the report never takes the list's place: capped at 45 % of the screen and scrolling inside, Close and Undo in a
        header that stays put, the per-team lines behind Show details -->
   <div v-if="report" class="wt-sync-report border-b border-base-300 bg-base-200/60 text-sm" data-test-rankings-sync-report>
@@ -332,7 +337,7 @@ import PresetNameLabel from "../display/PresetNameLabel.vue";
 import { characterShortName } from "../display/names";
 import { parsePresetName } from "../presets/presetName";
 import { rankingsMineNote, spreadLabel, spreadOf, spreadSentence } from "../display/numberBasis";
-import { rankingsRoster, syncMyTeams, toggleRankingsSearch } from "./controller";
+import { rankingsRefusedLink, rankingsRoster, syncMyTeams, toggleRankingsSearch } from "./controller";
 import { markHandled, takeSyncRequest } from "../syncNotice/syncNotice";
 import { notInApp } from "./importFromRankings";
 import { appKeyOf } from "./rileyNames";
@@ -358,6 +363,11 @@ import {
 
 const props = defineProps<{ account: AccountState; builtCount?: number }>();
 const route = useRoute();
+/** the line a refused team link reads (controller.ts `UNRELEASED_LINK_TEXT`) */
+const refusedLink = rankingsRefusedLink;
+const closeRefusedLink = (): void => {
+  rankingsRefusedLink.value = null;
+};
 const router = useRouter();
 
 const VIEWS_KEY = "wtplus:rankings:views";

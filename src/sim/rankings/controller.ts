@@ -44,6 +44,11 @@ import { tabRingStep } from "./tabEscape";
 import { dropUnreleasedTeams, isUnreleasedTeam } from "./unreleased";
 /** The team keys of his list that field a resonator the app lacks (unreleased.ts): no row, no team page. */
 const unreleased = new Set<string>();
+/** The line a refused team link reads (a typed-in or old link to a team with a member the game has not released):
+ *  the table opens instead, and without a word that reads as a broken link. Names nobody. */
+export const UNRELEASED_LINK_TEXT = "This team has a resonator the game has not released yet, so it is not listed here. Showing the table instead.";
+/** Set when a team link was refused (route / bootDetail); cleared by a team page opening or the line's close button. */
+export const rankingsRefusedLink = shallowRef<string | null>(null);
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Member = { name: string; mainDps: boolean };
@@ -800,9 +805,13 @@ async function syncRouter(): Promise<void> {
 }
 
 function route(): void {
-  const { routeTeam } = mods!.model;
+  const { routeTeam, hashTeam } = mods!.model;
   const routed: string | null = routeTeam();
   const key = isUnreleasedTeam(unreleased, routed) ? null : routed;
+  // his routeTeam() reads only a team already solved, and a hidden team never is: ask the hash itself too
+  const asked = routed ?? hashTeam();
+  if (asked && isUnreleasedTeam(unreleased, asked)) rankingsRefusedLink.value = UNRELEASED_LINK_TEXT;
+  else if (key && rankingsRefusedLink.value) rankingsRefusedLink.value = null;
   root?.classList.toggle("wt-detail", !!key);
   // his topbar (Back) is team.html's alone since c37c7f4: shown on the team page, hidden over the table
   root?.querySelector<HTMLElement>("#topbar")?.toggleAttribute("hidden", !key);
@@ -998,7 +1007,10 @@ function endSoFar(): void {
 async function bootDetail(): Promise<boolean> {
   const { hashTeam, results, rowFromKey, tagTeam, gearShut, tagFilters } = mods!.model;
   let key: string | null = hashTeam();
-  if (isUnreleasedTeam(unreleased, key) || isUnreleasedTeam(unreleased, key && tagTeam(key))) return false;
+  if (isUnreleasedTeam(unreleased, key) || isUnreleasedTeam(unreleased, key && tagTeam(key))) {
+    rankingsRefusedLink.value = UNRELEASED_LINK_TEXT;
+    return false;
+  }
   const pending = key && !rowFromKey(key) ? tagTeam(key) : null;
   if (pending) {
     overlayPhase("Solving Team…", true);
