@@ -12,6 +12,11 @@ describe("viewMatches: which saved /rankings view is on screen", () => {
     expect(viewMatches("#tc=s6r5&r=Cartethyia", "#r=CartethyiaS6&tc=s6r5")).toBe(true);
     expect(viewMatches("#r=Cartethyia,Ciaccona", "#r=CartethyiaS0,CiacconaS0")).toBe(true);
     expect(viewMatches("#x=Lupa&tc=s6r5", "#tc=s6r5&x=LupaS6")).toBe(true);
+    // his c37c7f4 settles to the tier's build
+    expect(viewMatches("#tc=s6r5&r=Cartethyia", "#r=CartethyiaS6R5&tc=s6r5")).toBe(true);
+    expect(viewMatches("#r=Cartethyia", "#r=CartethyiaR1")).toBe(true);
+    expect(viewMatches("#r=Cartethyia", "#r=CartethyiaS2+Cosmic+Ripples+R3")).toBe(true);
+    expect(viewMatches("#r=Lupa", "#r=LupaS6R5,Mornye")).toBe(false);
   });
 
   it("keeps different views apart", () => {

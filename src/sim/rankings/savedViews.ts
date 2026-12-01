@@ -1,6 +1,7 @@
 // Wuthering Tools+: which saved /rankings view (RankingsAccountBar.vue, `wtplus:rankings:views`) the page is showing.
 
-/** The hash parameters that name resonators, which Riley's e7a10a9 suffixed with a chain level (`r=CartethyiaS6`). */
+/** The hash parameters that name resonators, which Riley's e7a10a9 suffixed with a chain level (`r=CartethyiaS6`) and
+ *  his c37c7f4 with a build (`r=CartethyiaS6R5`). */
 const RESONATOR_PARAMS = new Set(["r", "x"]);
 
 /** A hash's parameters in a fixed order, without a team page's own (`team=`, `t=`): his `syncHash()` writes them in
@@ -25,6 +26,7 @@ export function viewMatches(saved: string, now: string): boolean {
     const [ka, va = ""] = kv.split("="), [kb, vb = ""] = pb[i]!.split("=");
     if (ka !== kb || !RESONATOR_PARAMS.has(ka!)) return false;
     const names = va.split(","), levels = vb.split(",");
-    return names.length === levels.length && names.every((n, j) => n === levels[j] || (!/S\d$/.test(n) && new RegExp(`^${n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}S\\d$`).test(levels[j]!)));
+    // since his c37c7f4 the page settles a bare name to the tier's build ("CartethyiaS6R5", "CartethyiaR1")
+    return names.length === levels.length && names.every((n, j) => n === levels[j] || (!/(?:S\d|R\d)$/.test(n) && new RegExp(`^${n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:S\\d(?:R\\d)?|R\\d|S\\d [^,]+ R\\d| [^,]+ R\\d)$`).test(levels[j]!)));
   });
 }
