@@ -149,22 +149,30 @@ describe("Energy check: Teams I play", () => {
     galbrenaKept(false);
     cy.get('[data-test-tdx-needs-row="Zani"]').should("exist");
     noOverflow("360 px, after a mark");
-    // the mark counts for Galbrena alone: the teammates' needs do not move
+    // the mark counts for Galbrena alone: the teammates' needs do not move.
+    // WHICH team is Galbrena's strongest is the engine's answer and moves with Riley's updates (Baizhi + Galbrena +
+    // Mortefi until his c37c7f4, 2026-11-30), so the team is read from the mark the page wrote, never named here.
+    let marked: string[] = [];
     cy.window().its("localStorage").invoke("getItem", "wtplus:energy:playTeams").should((raw) => {
       const teams = JSON.parse(raw ?? "{}").teams;
       expect(teams).to.have.length(1);
       expect(teams[0].only).to.deep.equal(["Galbrena"]);
+      expect(teams[0].characterIds, "the team Galbrena is played in").to.have.length(3).and.include("Galbrena");
+      marked = teams[0].characterIds;
     });
     cy.visit("/energy", seed(1.3));
-    cy.get(`[data-test-energy-play-team="${TEAM}"] [data-test-energy-play-only]`, RUN).should("contain.text", "Counts for Galbrena only");
-    cy.get(`[data-test-energy-play-team="${TEAM}"] [data-test-energy-play-not-counted]`).should("have.length", 2).and("contain.text", "not counted");
-    cy.get('[data-test-energy-floor="Galbrena"]', RUN).should("exist");
-    cy.get('[data-test-energy-floor="Baizhi"]').should("not.exist");
-    cy.get('[data-test-energy-floor="Mortefi"]').should("not.exist");
-    noOverflow("360 px, /energy with a mark for one");
-    // one control makes it the whole team
-    cy.get(`[data-test-energy-play-team="${TEAM}"] [data-test-energy-play-whole]`).click();
-    cy.get(`[data-test-energy-play-team="${TEAM}"] [data-test-energy-play-only]`).should("not.exist");
-    cy.get(`[data-test-energy-play-team="${TEAM}"] [data-test-energy-play-not-counted]`).should("not.exist");
+    cy.then(() => {
+      const key = [...marked].sort().join("+"); // energyNeed.ts: a team's key is its members' keys, sorted
+      const mates = marked.filter((id) => id !== "Galbrena");
+      cy.get(`[data-test-energy-play-team="${key}"] [data-test-energy-play-only]`, RUN).should("contain.text", "Counts for Galbrena only");
+      cy.get(`[data-test-energy-play-team="${key}"] [data-test-energy-play-not-counted]`).should("have.length", 2).and("contain.text", "not counted");
+      cy.get('[data-test-energy-floor="Galbrena"]', RUN).should("exist");
+      for (const mate of mates) cy.get(`[data-test-energy-floor="${mate}"]`).should("not.exist");
+      noOverflow("360 px, /energy with a mark for one");
+      // one control makes it the whole team
+      cy.get(`[data-test-energy-play-team="${key}"] [data-test-energy-play-whole]`).click();
+      cy.get(`[data-test-energy-play-team="${key}"] [data-test-energy-play-only]`).should("not.exist");
+      cy.get(`[data-test-energy-play-team="${key}"] [data-test-energy-play-not-counted]`).should("not.exist");
+    });
   });
 });
