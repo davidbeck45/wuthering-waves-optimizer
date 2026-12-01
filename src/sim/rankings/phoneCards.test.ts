@@ -119,7 +119,10 @@ describe("cards", () => {
     const cards = teamCards(ordered, compareScale(ordered.map((o) => o.figure)), "dpr");
     expect(cards.map((c) => [c.rank, c.key, c.share])).toEqual([[1, "a", "100.0%"], [2, "b", "75.0%"]]);
     expect(cards[0]!.members.map((m) => m.name)).toEqual(["Hsin", "Suoming", "Shorekeeper"]);
-    expect(cards[0]!.loop).toBe(26.2);
+    // his table's subscript: Loop 1 (sectionSeconds[1]), not the last loop — the cards read 25.0 s where his table read
+    // 25.9 s for the top S6R5 row (Lily + Suoming + Hsin)
+    expect(cards[0]!.loop).toBe(25.4);
+    expect(teamCards(tableOrder([{ key: "a" }], () => run("a", 1000, 100, undefined, [24.5]), "dpr"), compareScale([1000]), "dpr")[0]!.loop).toBe(24.5);
     expect(cards[0]!.strength).toBe(1);
     expect(cards[1]!.strength).toBe(0);
     const dps = teamCards(tableOrder([{ key: "a" }], (k) => runs[k], "dps"), compareScale([80]), "dps");

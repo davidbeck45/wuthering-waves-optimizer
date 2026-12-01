@@ -200,7 +200,8 @@ export interface TeamCard {
   /** pinned by the player (his `pinnedRows`), so it stands above the rest */
   pinned: boolean;
   figure: number;
-  /** the last rotation's length in seconds (his DPR column's grey subscript), null in DPS mode */
+  /** Loop 1's length in seconds, the opener's where there is no Loop 1 — his DPR column's grey subscript
+   *  (tableview.ts `loopTime`), so a card and the table read the same seconds for one row; null in DPS mode */
   loop: number | null;
   /** "97.3%" of the top row (or of the pinned one) */
   share: string;
@@ -221,7 +222,7 @@ export function teamCards<R extends RunRowLike>(
 ): TeamCard[] {
   return ordered.map(({ key, run, figure, pinned }, i) => {
     const members = run.members.map((m, j) => cardMemberOf(m, run.combo[j]!, j, run.members.length, refinesCompared(run, j)));
-    const lastLoop = run.sectionSeconds?.[run.sectionSeconds.length - 1];
+    const lastLoop = run.sectionSeconds?.[1] ?? run.sectionSeconds?.[0];
     return {
       key,
       teamKey: run.teamKey,
