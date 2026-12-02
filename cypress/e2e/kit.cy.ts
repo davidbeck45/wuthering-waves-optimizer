@@ -396,6 +396,9 @@ describe("resonator briefs", () => {
     cy.get("[data-test-kit-unmet]").should("not.exist");
     // where her figures can be found on his table, and in which column
     cy.get("[data-test-kit-table-hint]").should("contain.text", "“Avg damage / rotation” heading there for team DPS");
+    // since Riley's f63d70a his table's figure (his solver's) and this page's (the fight his engine plays) differ for
+    // some teams, up to about 6 %: the hint says so instead of calling the two one figure
+    cy.get("[data-test-kit-table-hint]").should("contain.text", "his solver's estimate").and("not.contain.text", "the figure on this page");
     // a support's Team Costs raise the main DPS, not her: said, since her own S2 reads another figure in the ladder
     cy.get("[data-test-kit-support-costs]").should("contain.text", "raise the main DPS of each team, not Lily");
     // a brief whose engine kit is the released game's says nothing of the kind

@@ -65,7 +65,8 @@
             Each team has a link to the same team at your account.
           </p>
           <p class="kit-muted mt-1" data-test-kit-table-hint>
-            Riley's table (Team rankings) opens on each team's average damage per rotation: tap the “Avg damage / rotation” heading there for team DPS, the figure on this page.
+            Riley's table (Team rankings) opens on each team's average damage per rotation: tap the “Avg damage / rotation” heading there for team DPS.
+            For some teams the two differ, by up to about 6 %: the table shows his solver's estimate, this page the fight his engine plays with the same picks.
           </p>
           <details class="kit-more">
             <summary>What Riley's standard builds are, and why other pages show other numbers</summary>
