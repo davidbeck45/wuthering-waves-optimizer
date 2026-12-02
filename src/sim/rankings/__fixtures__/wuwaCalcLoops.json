@@ -16483,14 +16483,6 @@
   ],
   "expected": [
    [
-    "HackResponseMeltdownDMG",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
     "HeyLeadheadComenGetMeDMG",
     "intro",
     1,
@@ -16598,6 +16590,14 @@
     "PreemChoomDMG",
     "outro",
     40,
+    null,
+    null,
+    null
+   ],
+   [
+    "HackResponseMeltdownDMG",
+    "forteCircuit",
+    1,
     null,
     null,
     null
@@ -16893,16 +16893,16 @@
     null
    ],
    [
-    "MidairAttackHuntressDMG",
-    "basic",
+    "HackResponseMeltdownDMG",
+    "forteCircuit",
     1,
     null,
     null,
     null
    ],
    [
-    "HackResponseMeltdownDMG",
-    "forteCircuit",
+    "MidairAttackHuntressDMG",
+    "basic",
     1,
     null,
     null,
@@ -17317,16 +17317,16 @@
     null
    ],
    [
-    "MidairAttackHuntressDMG",
-    "basic",
+    "HackResponseMeltdownDMG",
+    "forteCircuit",
     1,
     null,
     null,
     null
    ],
    [
-    "HackResponseMeltdownDMG",
-    "forteCircuit",
+    "MidairAttackHuntressDMG",
+    "basic",
     1,
     null,
     null,
