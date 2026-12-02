@@ -39,6 +39,17 @@ export const TAG_LABELS: Record<WhatsNewTag, string> = {
 export const WHATS_NEW: readonly WhatsNewEntry[] = [
   // ==== ADD NEW ENTRIES HERE, newest first (one block per release day, format in the header above) ====
 
+  // ---- batch 12 (the afternoon watch caught up with Riley's update of 2 December, f63d70a); built 2026-12-02, dated when it ships
+  {
+    id: "engine-2026-12-02",
+    date: "2026-12-02",
+    title: "Team rankings follow Riley's update of 2 December",
+    text: "Electro Rover, Zani, Chisa and Spectro Rover play retimed rotations, Chisa and Zani each have a second build, and Riley's list grew from 1,245 to 1,297 teams. Stock rotations (241 loops, 192 teams) and every resonator brief are redone on it. If you saved teams with Sync my teams, the notice on My account offers the update; a loop can gain or lose a press where Riley changed the kit.",
+    where: "Tools+ menu › Team rankings · Calculator › Rotation presets",
+    link: "/rankings",
+    tag: "data",
+  },
+
   // ---- on the site since 2026-12-02 (David: "add a toggle for the resonators that aren't currently in the game to be added to the team rankings"), built and shipped the same day
   {
     id: "rankings-unreleased-switch",
