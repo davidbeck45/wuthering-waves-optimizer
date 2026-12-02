@@ -39,7 +39,7 @@ export const TAG_LABELS: Record<WhatsNewTag, string> = {
 export const WHATS_NEW: readonly WhatsNewEntry[] = [
   // ==== ADD NEW ENTRIES HERE, newest first (one block per release day, format in the header above) ====
 
-  // ---- built 2026-12-02, not on the site yet (David: "add a toggle for the resonators that aren't currently in the game to be added to the team rankings"); set the date to the ship day at the push
+  // ---- on the site since 2026-12-02 (David: "add a toggle for the resonators that aren't currently in the game to be added to the team rankings"), built and shipped the same day
   {
     id: "rankings-unreleased-switch",
     date: "2026-12-02",
