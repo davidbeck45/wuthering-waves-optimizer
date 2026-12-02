@@ -1,12 +1,12 @@
 [
  {
   "name": "Zani S6 Blazing Justice R5 · Suisui + Phoebe · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blazing Justice R5, Eternal Radiance 5pc + Capitaneus, main stats 43311 CD Spectro Spectro atk atk. Team: Suisui + Phoebe (main DPS): 258,404 DPS for Zani of 293,220 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 30.38 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blazing Justice R5, Eternal Radiance 5pc, main stats 43311 CD Spectro Spectro atk atk. Team: Suisui + Phoebe (main DPS): 254,431 DPS for Zani of 289,208 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 30.47 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Zani S6 Blazing Justice R5 · Suisui + Phoebe · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blazing Justice R5, Eternal Radiance 5pc + Capitaneus, main stats 43311 CD Spectro Spectro atk atk. Team: Suisui + Phoebe (main DPS): 258,404 DPS for Zani of 293,220 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 30.38 s (the team's loop).",
-   "duration": 30.38,
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blazing Justice R5, Eternal Radiance 5pc, main stats 43311 CD Spectro Spectro atk atk. Team: Suisui + Phoebe (main DPS): 254,431 DPS for Zani of 289,208 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 30.47 s (the team's loop).",
+   "duration": 30.47,
    "actions": [
     {
      "order": 1,
@@ -145,6 +145,148 @@
      "count": 1,
      "buffs": [],
      "isDisabled": false
+    }
+   ]
+  }
+ },
+ {
+  "name": "Zani S6 Blazing Justice R5 · Phoebe + Spectro Rover · S6R5 (wuwa_calc)",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blazing Justice R5, Eternal Radiance 5pc, main stats 43311 CD Spectro Spectro atk atk. Team: Phoebe + Spectro Rover (main DPS): 188,817 DPS for Zani of 217,023 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.88 s (the team's loop).",
+  "author": "Riley31415 (wuwa_calc)",
+  "data": {
+   "name": "Zani S6 Blazing Justice R5 · Phoebe + Spectro Rover · S6R5 (wuwa_calc)",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blazing Justice R5, Eternal Radiance 5pc, main stats 43311 CD Spectro Spectro atk atk. Team: Phoebe + Spectro Rover (main DPS): 188,817 DPS for Zani of 217,023 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.88 s (the team's loop).",
+   "duration": 25.88,
+   "actions": [
+    {
+     "order": 1,
+     "key": "ImmediateExecutionDMG",
+     "type": "intro",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 2,
+     "key": "TargetedActionDMG",
+     "type": "skill",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 3,
+     "key": "RekindleDMG",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 4,
+     "key": "HeavySlashDaybreakDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 5,
+     "key": "HeavySlashDawningDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 6,
+     "key": "HeavySlashNightfallDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 7,
+     "key": "HeavySlashDaybreakDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 8,
+     "key": "HeavySlashDawningDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 9,
+     "key": "HeavySlashNightfallDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 10,
+     "key": "OutroSkillBeaconFortheFutureDMG",
+     "type": "outro",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 11,
+     "key": "ImmediateExecutionDMG",
+     "type": "intro",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 12,
+     "key": "HeavySlashDaybreakDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 13,
+     "key": "HeavySlashDawningDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 14,
+     "key": "HeavySlashNightfallDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 15,
+     "key": "TheLastStandDMG",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 16,
+     "key": "CapitaneusDMG",
+     "type": "echoAttacks",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "mainEcho": "Capitaneus",
+     "mainEchoRank": 5
     }
    ]
   }

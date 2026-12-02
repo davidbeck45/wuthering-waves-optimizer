@@ -1,11 +1,11 @@
 [
  {
   "name": "Yinlin S6 Stringmaster R5 · Mornye + Jinhsi · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Stringmaster R5, Empyrean Anthem 5pc, main stats 43311 CD Electro Electro atk atk. Team: Mornye + Jinhsi: 35,790 DPS for Yinlin of 141,650 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Skill - Furious Thunder (S6), 2x Skill - Furious Thunder (S6), 1x Skill - Furious Thunder (S6). Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Stringmaster R5, Empyrean Anthem 5pc, main stats 43311 CD Electro Electro atk atk. Team: Mornye + Jinhsi: 35,807 DPS for Yinlin of 141,259 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Skill - Furious Thunder (S6), 2x Skill - Furious Thunder (S6), 1x Skill - Furious Thunder (S6). Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Yinlin S6 Stringmaster R5 · Mornye + Jinhsi · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Stringmaster R5, Empyrean Anthem 5pc, main stats 43311 CD Electro Electro atk atk. Team: Mornye + Jinhsi: 35,790 DPS for Yinlin of 141,650 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Skill - Furious Thunder (S6), 2x Skill - Furious Thunder (S6), 1x Skill - Furious Thunder (S6). Rotation time 25.00 s (the team's loop).",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Stringmaster R5, Empyrean Anthem 5pc, main stats 43311 CD Electro Electro atk atk. Team: Mornye + Jinhsi: 35,807 DPS for Yinlin of 141,259 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Skill - Furious Thunder (S6), 2x Skill - Furious Thunder (S6), 1x Skill - Furious Thunder (S6). Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {
@@ -198,7 +198,7 @@
      "order": 24,
      "key": "JudgmentStrikeDMG",
      "type": "forteCircuit",
-     "count": 6,
+     "count": 5,
      "buffs": [],
      "isDisabled": false
     }
@@ -207,12 +207,12 @@
  },
  {
   "name": "Yinlin S6 Stringmaster R5 · Mornye + Xiangli Yao · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Stringmaster R5, Empyrean Anthem 5pc, main stats 43311 CD Electro Electro atk atk. Team: Mornye + Xiangli Yao: 34,499 DPS for Yinlin of 159,467 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Skill - Furious Thunder (S6), 2x Skill - Furious Thunder (S6), 1x Skill - Furious Thunder (S6). Rotation time 25.97 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Stringmaster R5, Empyrean Anthem 5pc, main stats 43311 CD Electro Electro atk atk. Team: Mornye + Xiangli Yao: 33,868 DPS for Yinlin of 150,882 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Skill - Furious Thunder (S6), 2x Skill - Furious Thunder (S6), 1x Skill - Furious Thunder (S6). Rotation time 26.33 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Yinlin S6 Stringmaster R5 · Mornye + Xiangli Yao · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Stringmaster R5, Empyrean Anthem 5pc, main stats 43311 CD Electro Electro atk atk. Team: Mornye + Xiangli Yao: 34,499 DPS for Yinlin of 159,467 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Skill - Furious Thunder (S6), 2x Skill - Furious Thunder (S6), 1x Skill - Furious Thunder (S6). Rotation time 25.97 s (the team's loop).",
-   "duration": 25.97,
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Stringmaster R5, Empyrean Anthem 5pc, main stats 43311 CD Electro Electro atk atk. Team: Mornye + Xiangli Yao: 33,868 DPS for Yinlin of 150,882 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Skill - Furious Thunder (S6), 2x Skill - Furious Thunder (S6), 1x Skill - Furious Thunder (S6). Rotation time 26.33 s (the team's loop).",
+   "duration": 26.33,
    "actions": [
     {
      "order": 1,
@@ -397,11 +397,11 @@
  },
  {
   "name": "Yinlin S6 Stringmaster R5 · Shorekeeper + Jinhsi · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Stringmaster R5, Empyrean Anthem 5pc, main stats 43311 CD Electro Electro atk atk. Team: Shorekeeper + Jinhsi: 31,703 DPS for Yinlin of 117,840 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Skill - Furious Thunder (S6), 2x Skill - Furious Thunder (S6), 1x Skill - Furious Thunder (S6). Rotation time 25.63 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Stringmaster R5, Empyrean Anthem 5pc, main stats 43311 CD Electro Electro atk atk. Team: Shorekeeper + Jinhsi: 31,726 DPS for Yinlin of 117,864 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Skill - Furious Thunder (S6), 2x Skill - Furious Thunder (S6), 1x Skill - Furious Thunder (S6). Rotation time 25.63 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Yinlin S6 Stringmaster R5 · Shorekeeper + Jinhsi · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Stringmaster R5, Empyrean Anthem 5pc, main stats 43311 CD Electro Electro atk atk. Team: Shorekeeper + Jinhsi: 31,703 DPS for Yinlin of 117,840 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Skill - Furious Thunder (S6), 2x Skill - Furious Thunder (S6), 1x Skill - Furious Thunder (S6). Rotation time 25.63 s (the team's loop).",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Stringmaster R5, Empyrean Anthem 5pc, main stats 43311 CD Electro Electro atk atk. Team: Shorekeeper + Jinhsi: 31,726 DPS for Yinlin of 117,864 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Skill - Furious Thunder (S6), 2x Skill - Furious Thunder (S6), 1x Skill - Furious Thunder (S6). Rotation time 25.63 s (the team's loop).",
    "duration": 25.63,
    "actions": [
     {
@@ -587,11 +587,11 @@
  },
  {
   "name": "Yinlin S0 Stringmaster R1 · Suisui + Jinhsi · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Stringmaster R1, Empyrean Anthem 5pc, main stats 43311 CD Electro Electro atk atk. Team: Suisui + Jinhsi: 13,116 DPS for Yinlin of 84,276 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Stringmaster R1, Empyrean Anthem 5pc, main stats 43311 CD Electro Electro atk atk. Team: Suisui + Jinhsi: 13,116 DPS for Yinlin of 84,260 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Yinlin S0 Stringmaster R1 · Suisui + Jinhsi · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Stringmaster R1, Empyrean Anthem 5pc, main stats 43311 CD Electro Electro atk atk. Team: Suisui + Jinhsi: 13,116 DPS for Yinlin of 84,276 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Stringmaster R1, Empyrean Anthem 5pc, main stats 43311 CD Electro Electro atk atk. Team: Suisui + Jinhsi: 13,116 DPS for Yinlin of 84,260 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {
@@ -753,11 +753,11 @@
  },
  {
   "name": "Yinlin S0 Stringmaster R1 · Lily + Jinhsi · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Stringmaster R1, Empyrean Anthem 5pc, main stats 43311 CD Electro Electro atk atk. Team: Lily + Jinhsi: 12,425 DPS for Yinlin of 82,866 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.15 s (the team's loop).",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Stringmaster R1, Empyrean Anthem 5pc, main stats 43311 CD Electro Electro atk atk. Team: Lily + Jinhsi: 12,368 DPS for Yinlin of 82,987 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.15 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Yinlin S0 Stringmaster R1 · Lily + Jinhsi · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Stringmaster R1, Empyrean Anthem 5pc, main stats 43311 CD Electro Electro atk atk. Team: Lily + Jinhsi: 12,425 DPS for Yinlin of 82,866 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.15 s (the team's loop).",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Stringmaster R1, Empyrean Anthem 5pc, main stats 43311 CD Electro Electro atk atk. Team: Lily + Jinhsi: 12,368 DPS for Yinlin of 82,987 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.15 s (the team's loop).",
    "duration": 25.15,
    "actions": [
     {
@@ -919,11 +919,11 @@
  },
  {
   "name": "Yinlin S0 Stringmaster R1 · Mornye + Jinhsi · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Stringmaster R1, Empyrean Anthem 5pc, main stats 43311 CD Electro Electro atk atk. Team: Mornye + Jinhsi: 12,264 DPS for Yinlin of 78,365 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Stringmaster R1, Empyrean Anthem 5pc, main stats 43311 CD Electro Electro atk atk. Team: Mornye + Jinhsi: 12,276 DPS for Yinlin of 81,752 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Yinlin S0 Stringmaster R1 · Mornye + Jinhsi · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Stringmaster R1, Empyrean Anthem 5pc, main stats 43311 CD Electro Electro atk atk. Team: Mornye + Jinhsi: 12,264 DPS for Yinlin of 78,365 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Stringmaster R1, Empyrean Anthem 5pc, main stats 43311 CD Electro Electro atk atk. Team: Mornye + Jinhsi: 12,276 DPS for Yinlin of 81,752 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {
@@ -960,6 +960,14 @@
     },
     {
      "order": 5,
+     "key": "JudgmentStrikeDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 6,
      "key": "ThunderingWrath",
      "type": "liberation",
      "count": 1,
@@ -967,7 +975,7 @@
      "isDisabled": false
     },
     {
-     "order": 6,
+     "order": 7,
      "key": "Part1DMG",
      "type": "basic",
      "count": 1,
@@ -975,7 +983,7 @@
      "isDisabled": false
     },
     {
-     "order": 7,
+     "order": 8,
      "key": "Part2DMG",
      "type": "basic",
      "count": 1,
@@ -983,7 +991,7 @@
      "isDisabled": false
     },
     {
-     "order": 8,
+     "order": 9,
      "key": "Part3DMG",
      "type": "basic",
      "count": 1,
@@ -991,7 +999,7 @@
      "isDisabled": false
     },
     {
-     "order": 9,
+     "order": 10,
      "key": "Part4DMG",
      "type": "basic",
      "count": 1,
@@ -999,23 +1007,7 @@
      "isDisabled": false
     },
     {
-     "order": 10,
-     "key": "ElectromagneticBlastDamage",
-     "type": "skill",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
      "order": 11,
-     "key": "JudgmentStrikeDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 12,
      "key": "ElectromagneticBlastDamage",
      "type": "skill",
      "count": 2,
@@ -1023,7 +1015,7 @@
      "isDisabled": false
     },
     {
-     "order": 13,
+     "order": 12,
      "key": "JudgmentStrikeDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -1031,7 +1023,7 @@
      "isDisabled": false
     },
     {
-     "order": 14,
+     "order": 13,
      "key": "ElectromagneticBlastDamage",
      "type": "skill",
      "count": 1,
@@ -1039,9 +1031,17 @@
      "isDisabled": false
     },
     {
-     "order": 15,
+     "order": 14,
      "key": "JudgmentStrikeDMG",
      "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 15,
+     "key": "ElectromagneticBlastDamage",
+     "type": "skill",
      "count": 1,
      "buffs": [],
      "isDisabled": false
@@ -1082,14 +1082,6 @@
     },
     {
      "order": 20,
-     "key": "JudgmentStrikeDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 21,
      "key": "JudgmentStrikeDMG",
      "type": "forteCircuit",
      "count": 5,

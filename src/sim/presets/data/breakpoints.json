@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-02T01:55:15.005Z",
- "wuwaCalcCommit": "7636f6c",
+ "generated": "2026-12-02T21:16:22.543Z",
+ "wuwaCalcCommit": "641cbb7",
  "resonators": {
   "Aemeath": {
    "appKey": "Aemeath",
@@ -399,7 +399,7 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 13
+     "intendedTeams": 14
     }
    ],
    "sequences": [
@@ -663,7 +663,7 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 9
+     "intendedTeams": 10
     }
    ],
    "sequences": [
@@ -719,7 +719,7 @@
        "note": "opener: adds Basic - Stagecraft Form 2 ×1, Basic - Breakdown Form 3 ×1, Basic - Breakdown Form 4 ×1, drops Skill - Phantom Bubble ×1, Jump Marker ×1, Mid-air - Breakdown Form 1 ×1, Mid-air - Breakdown Form 2 ×1, Mid-air - Breakdown Form 3 ×1, Mid-air - Breakdown Form 4 ×1"
       }
      },
-     "intendedTeams": 11
+     "intendedTeams": 10
     },
     {
      "label": "Forged Dwarf Star R1 / Cosmic Ripples R1 / Boson Astrolabe R1 / Stringmaster R1 / Augment R1 · Reel of Spliced Memories 5pc · Resonance Mode - Tune Strain",
@@ -984,7 +984,7 @@
        "note": "opener: drops Jump Marker ×1, Mid-air - Foreclaimed Self 3 ×1; first visit: adds Forte Basic - Iai ×1; first opener: adds Forte Basic - Iai ×1"
       }
      },
-     "intendedTeams": 12
+     "intendedTeams": 11
     }
    ],
    "sequences": [
@@ -1356,7 +1356,7 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 36
+     "intendedTeams": 37
     }
    ],
    "sequences": [
@@ -1400,7 +1400,7 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 5
+     "intendedTeams": 4
     }
    ],
    "sequences": [
@@ -1444,7 +1444,7 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 20
+     "intendedTeams": 23
     },
     {
      "label": "Freeze Frame R1 / Cosmic Ripples R1 / Boson Astrolabe R1 / Stringmaster R1 / Augment R1 / Radiant Dawn R1 · Dream of the Lost 3pc + Wishes of Quiet Snowfall 2pc · Resonance Mode - Glacio Chafe",
@@ -1644,7 +1644,7 @@
        "note": "first visit: adds Intro ×1, Skill - Lynae-Style Palettes ×1, Basic - Spark Collision Lv. 3 ×1, Forte Basic - Polychrome Leap 1 ×1, Forte Basic - Polychrome Leap 2 ×1, Forte Basic - Polychrome Leap 3 ×1, Forte Basic - Visual Impact ×1, Liberation - Prismatic Overblast ×1, Echo - Voidwing Moth ×1, Echo - Hyvatia ×1, Echo - Impermanence Heron ×1, Echo - Stonewall Bracer 1 ×1"
       }
      },
-     "intendedTeams": 46
+     "intendedTeams": 47
     },
     {
      "label": "Spectrum Blaster R1 / Phasic Homogenizer R1 / Static Mist R1 · Reel of Spliced Memories 5pc · Resonance Mode - Tune Strain",
@@ -1720,7 +1720,7 @@
        "removed": []
       }
      },
-     "intendedTeams": 50
+     "intendedTeams": 51
     }
    ],
    "sequences": [
@@ -1859,7 +1859,7 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 46
+     "intendedTeams": 54
     }
    ],
    "sequences": [
@@ -1998,7 +1998,7 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 35
+     "intendedTeams": 41
     }
    ],
    "sequences": [
@@ -2053,7 +2053,7 @@
        "note": "opener: drops Basic - Pero, Easy 4 ×1"
       }
      },
-     "intendedTeams": 6
+     "intendedTeams": 9
     },
     {
      "label": "Tragicomedy R1 / Pulsation Bracer R1 / Abyss Surges R1 · Havoc Eclipse 5pc",
@@ -2159,7 +2159,7 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 67
+     "intendedTeams": 71
     }
    ],
    "sequences": [
@@ -2306,7 +2306,7 @@
        "note": "opener: adds Basic - Drizzle Stance 4 ×1, Basic - Drizzle Stance 3 ×1, drops Heavy - Drizzle Stance ×2"
       }
      },
-     "intendedTeams": 22
+     "intendedTeams": 21
     }
    ],
    "sequences": [
@@ -2357,7 +2357,7 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 4
+     "intendedTeams": 6
     }
    ],
    "sequences": [
@@ -2670,7 +2670,7 @@
    "appKey": "Zani",
    "loadouts": [
     {
-     "label": "Blazing Justice R1 / Pulsation Bracer R1 / Abyss Surges R1 / Tragicomedy R1 · Eternal Radiance 5pc + Capitaneus",
+     "label": "Blazing Justice R1 / Pulsation Bracer R1 / Abyss Surges R1 / Tragicomedy R1 · Eternal Radiance 5pc · variant 1",
      "minSequence": 0,
      "loopChangesAt": [
       6
@@ -2686,7 +2686,14 @@
        "removed": []
       }
      },
-     "intendedTeams": 16
+     "intendedTeams": 14
+    },
+    {
+     "label": "Blazing Justice R1 / Pulsation Bracer R1 / Abyss Surges R1 / Tragicomedy R1 · Eternal Radiance 5pc · variant 2",
+     "minSequence": 0,
+     "loopChangesAt": [],
+     "changes": {},
+     "intendedTeams": 2
     }
    ],
    "sequences": [

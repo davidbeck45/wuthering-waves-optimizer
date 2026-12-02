@@ -1,12 +1,12 @@
 [
  {
   "name": "Danjin S6 Emerald of Genesis R5 · Mornye + Havoc Rover · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R5, Midnight Veil 5pc, main stats 43311 CD Havoc Havoc atk atk. Team: Mornye + Havoc Rover: 17,320 DPS for Danjin of 73,139 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 24.05 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R5, Midnight Veil 5pc, main stats 43311 CD Havoc Havoc atk atk. Team: Mornye + Havoc Rover: 17,320 DPS for Danjin of 73,783 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 23.93 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Danjin S6 Emerald of Genesis R5 · Mornye + Havoc Rover · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R5, Midnight Veil 5pc, main stats 43311 CD Havoc Havoc atk atk. Team: Mornye + Havoc Rover: 17,320 DPS for Danjin of 73,139 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 24.05 s (the team's loop).",
-   "duration": 24.05,
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R5, Midnight Veil 5pc, main stats 43311 CD Havoc Havoc atk atk. Team: Mornye + Havoc Rover: 17,320 DPS for Danjin of 73,783 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 23.93 s (the team's loop).",
+   "duration": 23.93,
    "actions": [
     {
      "order": 1,
@@ -135,12 +135,12 @@
  },
  {
   "name": "Danjin S6 Emerald of Genesis R5 · Phrolova + Mornye · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R5, Rejuvenating Glow 5pc, main stats 43311 CD ATK Havoc atk atk. Team: Phrolova + Mornye: 13,575 DPS for Danjin of 179,904 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 26.13 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R5, Rejuvenating Glow 5pc, main stats 43311 CD Havoc Havoc atk atk. Team: Phrolova + Mornye: 13,191 DPS for Danjin of 179,964 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 26.30 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Danjin S6 Emerald of Genesis R5 · Phrolova + Mornye · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R5, Rejuvenating Glow 5pc, main stats 43311 CD ATK Havoc atk atk. Team: Phrolova + Mornye: 13,575 DPS for Danjin of 179,904 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 26.13 s (the team's loop).",
-   "duration": 26.13,
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R5, Rejuvenating Glow 5pc, main stats 43311 CD Havoc Havoc atk atk. Team: Phrolova + Mornye: 13,191 DPS for Danjin of 179,964 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 26.30 s (the team's loop).",
+   "duration": 26.3,
    "actions": [
     {
      "order": 1,
@@ -255,140 +255,6 @@
      "isDisabled": false,
      "mainEcho": "FallacyOfNoReturn",
      "mainEchoRank": 5
-    }
-   ]
-  }
- },
- {
-  "name": "Danjin S6 Emerald of Genesis R1 · Suisui + Havoc Rover · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R1, Midnight Veil 5pc, main stats 43311 CD ATK Havoc atk atk. Team: Suisui + Havoc Rover: 12,977 DPS for Danjin of 47,747 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 23.95 s (the team's loop).",
-  "author": "Riley31415 (wuwa_calc)",
-  "data": {
-   "name": "Danjin S6 Emerald of Genesis R1 · Suisui + Havoc Rover · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R1, Midnight Veil 5pc, main stats 43311 CD ATK Havoc atk atk. Team: Suisui + Havoc Rover: 12,977 DPS for Danjin of 47,747 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 23.95 s (the team's loop).",
-   "duration": 23.95,
-   "actions": [
-    {
-     "order": 1,
-     "key": "SkillDMG",
-     "type": "intro",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 2,
-     "key": "CrimsonErosion1",
-     "type": "skill",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 3,
-     "key": "CrimsonErosion2",
-     "type": "skill",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 4,
-     "key": "CrimsonBloomScarletBurstDMG",
-     "type": "liberation",
-     "count": 2,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 5,
-     "key": "CarmineGleam",
-     "type": "skill",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 6,
-     "key": "Part1DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 7,
-     "key": "Part2DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 8,
-     "key": "Part3DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 9,
-     "key": "SanguinePulse1",
-     "type": "skill",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 10,
-     "key": "SanguinePulse2",
-     "type": "skill",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 11,
-     "key": "SanguinePulse3",
-     "type": "skill",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 12,
-     "key": "ChaoscleaveDamage",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 13,
-     "key": "ScatterbloomDamage",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 14,
-     "key": "ImperStrikeDMG",
-     "type": "echoAttacks",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false,
-     "mainEcho": "NightmareImpermanenceHeron",
-     "mainEchoRank": 5
-    },
-    {
-     "order": 15,
-     "key": "MidnightVeilDMG",
-     "type": "echoSetAttacks",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
     }
    ]
   }

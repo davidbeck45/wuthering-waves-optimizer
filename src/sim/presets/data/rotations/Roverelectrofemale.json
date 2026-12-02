@@ -1,15 +1,23 @@
 [
  {
   "name": "Electro Rover S6 Blazing Brilliance R5 · Suisui + Lynae · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blazing Brilliance R5, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK ATK atk atk. Team: Suisui + Lynae (main DPS): 66,872 DPS for Electro Rover of 112,386 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Electro Flare - 6 Stacks, 1x Electro Flare - 3 Stacks, 1x Electro Flare - 13 Stacks, 1x Electro Rage - 2 Stacks. Rotation time 27.22 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blazing Brilliance R5, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK ATK atk atk. Team: Suisui + Lynae (main DPS): 74,686 DPS for Electro Rover of 119,954 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Skill - Thrum of All Sounds: Silencing Blade = ThrumOfAllSoundsSilencingBladeDMG × 0.50 (cut at its cancel frame). Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Electro Flare - 6 Stacks, 1x Electro Flare - 3 Stacks, 1x Electro Flare - 13 Stacks, 1x Electro Rage - 2 Stacks. Rotation time 27.47 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Electro Rover S6 Blazing Brilliance R5 · Suisui + Lynae · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blazing Brilliance R5, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK ATK atk atk. Team: Suisui + Lynae (main DPS): 66,872 DPS for Electro Rover of 112,386 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Electro Flare - 6 Stacks, 1x Electro Flare - 3 Stacks, 1x Electro Flare - 13 Stacks, 1x Electro Rage - 2 Stacks. Rotation time 27.22 s (the team's loop).",
-   "duration": 27.22,
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blazing Brilliance R5, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK ATK atk atk. Team: Suisui + Lynae (main DPS): 74,686 DPS for Electro Rover of 119,954 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Skill - Thrum of All Sounds: Silencing Blade = ThrumOfAllSoundsSilencingBladeDMG × 0.50 (cut at its cancel frame). Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Electro Flare - 6 Stacks, 1x Electro Flare - 3 Stacks, 1x Electro Flare - 13 Stacks, 1x Electro Rage - 2 Stacks. Rotation time 27.47 s (the team's loop).",
+   "duration": 27.47,
    "actions": [
     {
      "order": 1,
+     "key": "ThunderBaneDMG",
+     "type": "forteCircuit",
+     "count": 3,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 2,
      "key": "ElementalEffectElectroFlare",
      "type": "negativeStatus",
      "count": 1,
@@ -19,7 +27,7 @@
      "electroRageStacks": 0
     },
     {
-     "order": 2,
+     "order": 3,
      "key": "ElementalEffectElectroFlare",
      "type": "negativeStatus",
      "count": 1,
@@ -29,7 +37,7 @@
      "electroRageStacks": 0
     },
     {
-     "order": 3,
+     "order": 4,
      "key": "ThunderousFuryDMG",
      "type": "intro",
      "count": 1,
@@ -37,7 +45,7 @@
      "isDisabled": false
     },
     {
-     "order": 4,
+     "order": 5,
      "key": "BasicAttackStage1DMG",
      "type": "basic",
      "count": 1,
@@ -45,7 +53,7 @@
      "isDisabled": false
     },
     {
-     "order": 5,
+     "order": 6,
      "key": "BasicAttackStage2DMG",
      "type": "basic",
      "count": 1,
@@ -53,7 +61,7 @@
      "isDisabled": false
     },
     {
-     "order": 6,
+     "order": 7,
      "key": "BasicAttackStage3DMG",
      "type": "basic",
      "count": 1,
@@ -61,7 +69,7 @@
      "isDisabled": false
     },
     {
-     "order": 7,
+     "order": 8,
      "key": "BasicAttackStage4DMG",
      "type": "basic",
      "count": 1,
@@ -69,7 +77,7 @@
      "isDisabled": false
     },
     {
-     "order": 8,
+     "order": 9,
      "key": "ThunderclapDMG",
      "type": "skill",
      "count": 1,
@@ -77,7 +85,7 @@
      "isDisabled": false
     },
     {
-     "order": 9,
+     "order": 10,
      "key": "BasicAttackRepelDMG",
      "type": "skill",
      "count": 1,
@@ -85,7 +93,7 @@
      "isDisabled": false
     },
     {
-     "order": 10,
+     "order": 11,
      "key": "OvershockDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -93,7 +101,7 @@
      "isDisabled": false
     },
     {
-     "order": 11,
+     "order": 12,
      "key": "UltimateTacticsDMG",
      "type": "liberation",
      "count": 1,
@@ -101,16 +109,8 @@
      "isDisabled": false
     },
     {
-     "order": 12,
-     "key": "ThrumOfAllSoundsSpectroStage1DMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
      "order": 13,
-     "key": "ThrumOfAllSoundsSpectroStage2DMG",
+     "key": "ThrumOfAllSoundsAeroPlungingAttackDMG",
      "type": "forteCircuit",
      "count": 1,
      "buffs": [],
@@ -118,10 +118,15 @@
     },
     {
      "order": 14,
-     "key": "ThrumOfAllSoundsSpectroStage3DMG",
+     "key": "ThrumOfAllSoundsSilencingBladeDMG",
      "type": "forteCircuit",
      "count": 1,
-     "buffs": [],
+     "buffs": [
+      {
+       "modifier": "TotalDamageEndgame",
+       "modifierValue": -50.0
+      }
+     ],
      "isDisabled": false
     },
     {
@@ -134,7 +139,7 @@
     },
     {
      "order": 16,
-     "key": "ThrumOfAllSoundsHavocStage1DMG",
+     "key": "ThrumOfAllSoundsAeroPlungingAttackDMG",
      "type": "forteCircuit",
      "count": 1,
      "buffs": [],
@@ -142,25 +147,30 @@
     },
     {
      "order": 17,
-     "key": "ThrumOfAllSoundsHavocStage2DMG",
+     "key": "ThrumOfAllSoundsSilencingBladeDMG",
      "type": "forteCircuit",
      "count": 1,
-     "buffs": [],
+     "buffs": [
+      {
+       "modifier": "TotalDamageEndgame",
+       "modifierValue": -50.0
+      }
+     ],
      "isDisabled": false
     },
     {
      "order": 18,
-     "key": "ThrumOfAllSoundsHavocStage3DMG",
+     "key": "ThunderBaneDMG",
      "type": "forteCircuit",
-     "count": 1,
+     "count": 6,
      "buffs": [],
      "isDisabled": false
     },
     {
      "order": 19,
-     "key": "ThunderBaneDMG",
+     "key": "ThrumOfAllSoundsAeroPlungingAttackDMG",
      "type": "forteCircuit",
-     "count": 12,
+     "count": 1,
      "buffs": [],
      "isDisabled": false
     },
@@ -169,14 +179,19 @@
      "key": "ThrumOfAllSoundsSilencingBladeDMG",
      "type": "forteCircuit",
      "count": 1,
-     "buffs": [],
+     "buffs": [
+      {
+       "modifier": "TotalDamageEndgame",
+       "modifierValue": -50.0
+      }
+     ],
      "isDisabled": false
     },
     {
      "order": 21,
      "key": "ThunderBaneDMG",
      "type": "forteCircuit",
-     "count": 5,
+     "count": 6,
      "buffs": [],
      "isDisabled": false
     },
@@ -192,14 +207,30 @@
     },
     {
      "order": 23,
-     "key": "ThunderBaneDMG",
+     "key": "ThrumOfAllSoundsAeroPlungingAttackDMG",
      "type": "forteCircuit",
-     "count": 4,
+     "count": 1,
      "buffs": [],
      "isDisabled": false
     },
     {
      "order": 24,
+     "key": "ThrumOfAllSoundsSilencingBladeDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 25,
+     "key": "ThunderBaneDMG",
+     "type": "forteCircuit",
+     "count": 2,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 26,
      "key": "CastDMG",
      "type": "echoAttacks",
      "count": 1,
@@ -207,21 +238,37 @@
      "isDisabled": false,
      "mainEcho": "ReminiscenceSuhsintheInevitable",
      "mainEchoRank": 5
+    },
+    {
+     "order": 27,
+     "key": "ThunderBaneDMG",
+     "type": "forteCircuit",
+     "count": 2,
+     "buffs": [],
+     "isDisabled": false
     }
    ]
   }
  },
  {
   "name": "Electro Rover S6 Blazing Brilliance R5 · Mornye + Lynae · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blazing Brilliance R5, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK ATK atk atk. Team: Mornye + Lynae (main DPS): 65,798 DPS for Electro Rover of 135,712 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Electro Flare - 5 Stacks, 1x Electro Flare - 2 Stacks, 1x Electro Flare - 10 Stacks, 1x Electro Rage - 5 Stacks. Rotation time 26.00 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blazing Brilliance R5, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK ATK atk atk. Team: Mornye + Lynae (main DPS): 71,548 DPS for Electro Rover of 135,041 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Skill - Thrum of All Sounds: Silencing Blade = ThrumOfAllSoundsSilencingBladeDMG × 0.50 (cut at its cancel frame). Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Electro Flare - 5 Stacks, 1x Electro Flare - 2 Stacks, 1x Electro Flare - 10 Stacks, 1x Electro Rage - 5 Stacks. Rotation time 26.42 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Electro Rover S6 Blazing Brilliance R5 · Mornye + Lynae · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blazing Brilliance R5, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK ATK atk atk. Team: Mornye + Lynae (main DPS): 65,798 DPS for Electro Rover of 135,712 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Electro Flare - 5 Stacks, 1x Electro Flare - 2 Stacks, 1x Electro Flare - 10 Stacks, 1x Electro Rage - 5 Stacks. Rotation time 26.00 s (the team's loop).",
-   "duration": 26,
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blazing Brilliance R5, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK ATK atk atk. Team: Mornye + Lynae (main DPS): 71,548 DPS for Electro Rover of 135,041 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Skill - Thrum of All Sounds: Silencing Blade = ThrumOfAllSoundsSilencingBladeDMG × 0.50 (cut at its cancel frame). Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Electro Flare - 5 Stacks, 1x Electro Flare - 2 Stacks, 1x Electro Flare - 10 Stacks, 1x Electro Rage - 5 Stacks. Rotation time 26.42 s (the team's loop).",
+   "duration": 26.42,
    "actions": [
     {
      "order": 1,
+     "key": "ThunderBaneDMG",
+     "type": "forteCircuit",
+     "count": 3,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 2,
      "key": "ElementalEffectElectroFlare",
      "type": "negativeStatus",
      "count": 1,
@@ -231,7 +278,7 @@
      "electroRageStacks": 0
     },
     {
-     "order": 2,
+     "order": 3,
      "key": "ElementalEffectElectroFlare",
      "type": "negativeStatus",
      "count": 1,
@@ -241,7 +288,7 @@
      "electroRageStacks": 0
     },
     {
-     "order": 3,
+     "order": 4,
      "key": "ThunderousFuryDMG",
      "type": "intro",
      "count": 1,
@@ -249,7 +296,7 @@
      "isDisabled": false
     },
     {
-     "order": 4,
+     "order": 5,
      "key": "BasicAttackStage1DMG",
      "type": "basic",
      "count": 1,
@@ -257,7 +304,7 @@
      "isDisabled": false
     },
     {
-     "order": 5,
+     "order": 6,
      "key": "BasicAttackStage2DMG",
      "type": "basic",
      "count": 1,
@@ -265,7 +312,7 @@
      "isDisabled": false
     },
     {
-     "order": 6,
+     "order": 7,
      "key": "BasicAttackStage3DMG",
      "type": "basic",
      "count": 1,
@@ -273,7 +320,7 @@
      "isDisabled": false
     },
     {
-     "order": 7,
+     "order": 8,
      "key": "BasicAttackStage4DMG",
      "type": "basic",
      "count": 1,
@@ -281,7 +328,7 @@
      "isDisabled": false
     },
     {
-     "order": 8,
+     "order": 9,
      "key": "ThunderclapDMG",
      "type": "skill",
      "count": 1,
@@ -289,7 +336,7 @@
      "isDisabled": false
     },
     {
-     "order": 9,
+     "order": 10,
      "key": "BasicAttackRepelDMG",
      "type": "skill",
      "count": 1,
@@ -297,7 +344,7 @@
      "isDisabled": false
     },
     {
-     "order": 10,
+     "order": 11,
      "key": "OvershockDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -305,7 +352,7 @@
      "isDisabled": false
     },
     {
-     "order": 11,
+     "order": 12,
      "key": "UltimateTacticsDMG",
      "type": "liberation",
      "count": 1,
@@ -313,16 +360,8 @@
      "isDisabled": false
     },
     {
-     "order": 12,
-     "key": "ThrumOfAllSoundsSpectroStage1DMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
      "order": 13,
-     "key": "ThrumOfAllSoundsSpectroStage2DMG",
+     "key": "ThrumOfAllSoundsAeroPlungingAttackDMG",
      "type": "forteCircuit",
      "count": 1,
      "buffs": [],
@@ -330,10 +369,15 @@
     },
     {
      "order": 14,
-     "key": "ThrumOfAllSoundsSpectroStage3DMG",
+     "key": "ThrumOfAllSoundsSilencingBladeDMG",
      "type": "forteCircuit",
      "count": 1,
-     "buffs": [],
+     "buffs": [
+      {
+       "modifier": "TotalDamageEndgame",
+       "modifierValue": -50.0
+      }
+     ],
      "isDisabled": false
     },
     {
@@ -346,7 +390,7 @@
     },
     {
      "order": 16,
-     "key": "ThrumOfAllSoundsHavocStage1DMG",
+     "key": "ThrumOfAllSoundsAeroPlungingAttackDMG",
      "type": "forteCircuit",
      "count": 1,
      "buffs": [],
@@ -354,25 +398,30 @@
     },
     {
      "order": 17,
-     "key": "ThrumOfAllSoundsHavocStage2DMG",
+     "key": "ThrumOfAllSoundsSilencingBladeDMG",
      "type": "forteCircuit",
      "count": 1,
-     "buffs": [],
+     "buffs": [
+      {
+       "modifier": "TotalDamageEndgame",
+       "modifierValue": -50.0
+      }
+     ],
      "isDisabled": false
     },
     {
      "order": 18,
-     "key": "ThrumOfAllSoundsHavocStage3DMG",
+     "key": "ThunderBaneDMG",
      "type": "forteCircuit",
-     "count": 1,
+     "count": 6,
      "buffs": [],
      "isDisabled": false
     },
     {
      "order": 19,
-     "key": "ThunderBaneDMG",
+     "key": "ThrumOfAllSoundsAeroPlungingAttackDMG",
      "type": "forteCircuit",
-     "count": 12,
+     "count": 1,
      "buffs": [],
      "isDisabled": false
     },
@@ -381,14 +430,19 @@
      "key": "ThrumOfAllSoundsSilencingBladeDMG",
      "type": "forteCircuit",
      "count": 1,
-     "buffs": [],
+     "buffs": [
+      {
+       "modifier": "TotalDamageEndgame",
+       "modifierValue": -50.0
+      }
+     ],
      "isDisabled": false
     },
     {
      "order": 21,
      "key": "ThunderBaneDMG",
      "type": "forteCircuit",
-     "count": 5,
+     "count": 6,
      "buffs": [],
      "isDisabled": false
     },
@@ -404,14 +458,30 @@
     },
     {
      "order": 23,
-     "key": "ThunderBaneDMG",
+     "key": "ThrumOfAllSoundsAeroPlungingAttackDMG",
      "type": "forteCircuit",
-     "count": 4,
+     "count": 1,
      "buffs": [],
      "isDisabled": false
     },
     {
      "order": 24,
+     "key": "ThrumOfAllSoundsSilencingBladeDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 25,
+     "key": "ThunderBaneDMG",
+     "type": "forteCircuit",
+     "count": 2,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 26,
      "key": "CastDMG",
      "type": "echoAttacks",
      "count": 1,
@@ -419,6 +489,1034 @@
      "isDisabled": false,
      "mainEcho": "ReminiscenceSuhsintheInevitable",
      "mainEchoRank": 5
+    },
+    {
+     "order": 27,
+     "key": "ThunderBaneDMG",
+     "type": "forteCircuit",
+     "count": 2,
+     "buffs": [],
+     "isDisabled": false
+    }
+   ]
+  }
+ },
+ {
+  "name": "Electro Rover S6 Blazing Brilliance R5 · Verina + Lynae · S6R5 (wuwa_calc)",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blazing Brilliance R5, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK Electro atk atk. Team: Verina + Lynae (main DPS): 53,602 DPS for Electro Rover of 91,178 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Skill - Thrum of All Sounds: Silencing Blade = ThrumOfAllSoundsSilencingBladeDMG × 0.50 (cut at its cancel frame). Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Electro Flare - 5 Stacks, 1x Electro Flare - 2 Stacks, 1x Electro Flare - 10 Stacks, 1x Electro Rage - 5 Stacks. Rotation time 25.00 s (the team's loop).",
+  "author": "Riley31415 (wuwa_calc)",
+  "data": {
+   "name": "Electro Rover S6 Blazing Brilliance R5 · Verina + Lynae · S6R5 (wuwa_calc)",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blazing Brilliance R5, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK Electro atk atk. Team: Verina + Lynae (main DPS): 53,602 DPS for Electro Rover of 91,178 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Skill - Thrum of All Sounds: Silencing Blade = ThrumOfAllSoundsSilencingBladeDMG × 0.50 (cut at its cancel frame). Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Electro Flare - 5 Stacks, 1x Electro Flare - 2 Stacks, 1x Electro Flare - 10 Stacks, 1x Electro Rage - 5 Stacks. Rotation time 25.00 s (the team's loop).",
+   "duration": 25,
+   "actions": [
+    {
+     "order": 1,
+     "key": "ThunderBaneDMG",
+     "type": "forteCircuit",
+     "count": 2,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 2,
+     "key": "ElementalEffectElectroFlare",
+     "type": "negativeStatus",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "negativeStatusStacks": 5,
+     "electroRageStacks": 0
+    },
+    {
+     "order": 3,
+     "key": "ElementalEffectElectroFlare",
+     "type": "negativeStatus",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "negativeStatusStacks": 2,
+     "electroRageStacks": 0
+    },
+    {
+     "order": 4,
+     "key": "ThunderousFuryDMG",
+     "type": "intro",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 5,
+     "key": "BasicAttackStage1DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 6,
+     "key": "BasicAttackStage2DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 7,
+     "key": "BasicAttackStage3DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 8,
+     "key": "BasicAttackStage4DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 9,
+     "key": "ThunderclapDMG",
+     "type": "skill",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 10,
+     "key": "BasicAttackRepelDMG",
+     "type": "skill",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 11,
+     "key": "OvershockDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 12,
+     "key": "UltimateTacticsDMG",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 13,
+     "key": "ThrumOfAllSoundsAeroPlungingAttackDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 14,
+     "key": "ThrumOfAllSoundsSilencingBladeDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [
+      {
+       "modifier": "TotalDamageEndgame",
+       "modifierValue": -50.0
+      }
+     ],
+     "isDisabled": false
+    },
+    {
+     "order": 15,
+     "key": "ThunderBaneDMG",
+     "type": "forteCircuit",
+     "count": 6,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 16,
+     "key": "ThrumOfAllSoundsAeroPlungingAttackDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 17,
+     "key": "ThrumOfAllSoundsSilencingBladeDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [
+      {
+       "modifier": "TotalDamageEndgame",
+       "modifierValue": -50.0
+      }
+     ],
+     "isDisabled": false
+    },
+    {
+     "order": 18,
+     "key": "ThunderBaneDMG",
+     "type": "forteCircuit",
+     "count": 6,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 19,
+     "key": "ThrumOfAllSoundsAeroPlungingAttackDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 20,
+     "key": "ThrumOfAllSoundsSilencingBladeDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [
+      {
+       "modifier": "TotalDamageEndgame",
+       "modifierValue": -50.0
+      }
+     ],
+     "isDisabled": false
+    },
+    {
+     "order": 21,
+     "key": "ThunderBaneDMG",
+     "type": "forteCircuit",
+     "count": 6,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 22,
+     "key": "ElementalEffectElectroFlare",
+     "type": "negativeStatus",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "negativeStatusStacks": 10,
+     "electroRageStacks": 5
+    },
+    {
+     "order": 23,
+     "key": "ThrumOfAllSoundsAeroPlungingAttackDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 24,
+     "key": "ThrumOfAllSoundsSilencingBladeDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 25,
+     "key": "ThunderBaneDMG",
+     "type": "forteCircuit",
+     "count": 2,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 26,
+     "key": "CastDMG",
+     "type": "echoAttacks",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "mainEcho": "ReminiscenceSuhsintheInevitable",
+     "mainEchoRank": 5
+    },
+    {
+     "order": 27,
+     "key": "ThunderBaneDMG",
+     "type": "forteCircuit",
+     "count": 2,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 28,
+     "key": "ThunderBaneDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    }
+   ]
+  }
+ },
+ {
+  "name": "Electro Rover S6 Blazing Brilliance R5 · Verina + Lynae · S6R5 DPS · S0R1 team (wuwa_calc)",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Blazing Brilliance R5, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK Electro atk atk. Team: Verina + Lynae (main DPS): 44,800 DPS for Electro Rover of 62,670 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Skill - Thrum of All Sounds: Silencing Blade = ThrumOfAllSoundsSilencingBladeDMG × 0.50 (cut at its cancel frame). Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Electro Flare - 5 Stacks, 1x Electro Flare - 2 Stacks, 1x Electro Flare - 10 Stacks, 1x Electro Rage - 5 Stacks. Rotation time 25.00 s (the team's loop).",
+  "author": "Riley31415 (wuwa_calc)",
+  "data": {
+   "name": "Electro Rover S6 Blazing Brilliance R5 · Verina + Lynae · S6R5 DPS · S0R1 team (wuwa_calc)",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Blazing Brilliance R5, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK Electro atk atk. Team: Verina + Lynae (main DPS): 44,800 DPS for Electro Rover of 62,670 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Skill - Thrum of All Sounds: Silencing Blade = ThrumOfAllSoundsSilencingBladeDMG × 0.50 (cut at its cancel frame). Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Electro Flare - 5 Stacks, 1x Electro Flare - 2 Stacks, 1x Electro Flare - 10 Stacks, 1x Electro Rage - 5 Stacks. Rotation time 25.00 s (the team's loop).",
+   "duration": 25,
+   "actions": [
+    {
+     "order": 1,
+     "key": "ThunderBaneDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 2,
+     "key": "ElementalEffectElectroFlare",
+     "type": "negativeStatus",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "negativeStatusStacks": 5,
+     "electroRageStacks": 0
+    },
+    {
+     "order": 3,
+     "key": "ElementalEffectElectroFlare",
+     "type": "negativeStatus",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "negativeStatusStacks": 2,
+     "electroRageStacks": 0
+    },
+    {
+     "order": 4,
+     "key": "ThunderousFuryDMG",
+     "type": "intro",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 5,
+     "key": "BasicAttackStage1DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 6,
+     "key": "BasicAttackStage2DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 7,
+     "key": "BasicAttackStage3DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 8,
+     "key": "BasicAttackStage4DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 9,
+     "key": "ThunderclapDMG",
+     "type": "skill",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 10,
+     "key": "BasicAttackRepelDMG",
+     "type": "skill",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 11,
+     "key": "OvershockDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 12,
+     "key": "UltimateTacticsDMG",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 13,
+     "key": "ThrumOfAllSoundsAeroPlungingAttackDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 14,
+     "key": "ThrumOfAllSoundsSilencingBladeDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [
+      {
+       "modifier": "TotalDamageEndgame",
+       "modifierValue": -50.0
+      }
+     ],
+     "isDisabled": false
+    },
+    {
+     "order": 15,
+     "key": "ThunderBaneDMG",
+     "type": "forteCircuit",
+     "count": 6,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 16,
+     "key": "ThrumOfAllSoundsAeroPlungingAttackDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 17,
+     "key": "ThrumOfAllSoundsSilencingBladeDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [
+      {
+       "modifier": "TotalDamageEndgame",
+       "modifierValue": -50.0
+      }
+     ],
+     "isDisabled": false
+    },
+    {
+     "order": 18,
+     "key": "ThunderBaneDMG",
+     "type": "forteCircuit",
+     "count": 6,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 19,
+     "key": "ThrumOfAllSoundsAeroPlungingAttackDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 20,
+     "key": "ThrumOfAllSoundsSilencingBladeDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [
+      {
+       "modifier": "TotalDamageEndgame",
+       "modifierValue": -50.0
+      }
+     ],
+     "isDisabled": false
+    },
+    {
+     "order": 21,
+     "key": "ThunderBaneDMG",
+     "type": "forteCircuit",
+     "count": 6,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 22,
+     "key": "ElementalEffectElectroFlare",
+     "type": "negativeStatus",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "negativeStatusStacks": 10,
+     "electroRageStacks": 5
+    },
+    {
+     "order": 23,
+     "key": "ThrumOfAllSoundsAeroPlungingAttackDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 24,
+     "key": "ThrumOfAllSoundsSilencingBladeDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 25,
+     "key": "ThunderBaneDMG",
+     "type": "forteCircuit",
+     "count": 2,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 26,
+     "key": "CastDMG",
+     "type": "echoAttacks",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "mainEcho": "ReminiscenceSuhsintheInevitable",
+     "mainEchoRank": 5
+    },
+    {
+     "order": 27,
+     "key": "ThunderBaneDMG",
+     "type": "forteCircuit",
+     "count": 2,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 28,
+     "key": "ThunderBaneDMG",
+     "type": "forteCircuit",
+     "count": 2,
+     "buffs": [],
+     "isDisabled": false
+    }
+   ]
+  }
+ },
+ {
+  "name": "Electro Rover S6 Blazing Brilliance R1 · Shorekeeper + Lynae · S6R1 DPS · S0R1 team (wuwa_calc)",
+  "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Blazing Brilliance R1, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK Electro atk atk. Team: Shorekeeper + Lynae (main DPS): 39,109 DPS for Electro Rover of 59,081 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Skill - Thrum of All Sounds: Silencing Blade = ThrumOfAllSoundsSilencingBladeDMG × 0.50 (cut at its cancel frame). Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Electro Flare - 5 Stacks, 1x Electro Flare - 2 Stacks, 1x Electro Flare - 10 Stacks, 1x Electro Rage - 5 Stacks. Rotation time 25.77 s (the team's loop).",
+  "author": "Riley31415 (wuwa_calc)",
+  "data": {
+   "name": "Electro Rover S6 Blazing Brilliance R1 · Shorekeeper + Lynae · S6R1 DPS · S0R1 team (wuwa_calc)",
+   "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Blazing Brilliance R1, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK Electro atk atk. Team: Shorekeeper + Lynae (main DPS): 39,109 DPS for Electro Rover of 59,081 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Skill - Thrum of All Sounds: Silencing Blade = ThrumOfAllSoundsSilencingBladeDMG × 0.50 (cut at its cancel frame). Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Electro Flare - 5 Stacks, 1x Electro Flare - 2 Stacks, 1x Electro Flare - 10 Stacks, 1x Electro Rage - 5 Stacks. Rotation time 25.77 s (the team's loop).",
+   "duration": 25.77,
+   "actions": [
+    {
+     "order": 1,
+     "key": "ThunderBaneDMG",
+     "type": "forteCircuit",
+     "count": 3,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 2,
+     "key": "ElementalEffectElectroFlare",
+     "type": "negativeStatus",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "negativeStatusStacks": 5,
+     "electroRageStacks": 0
+    },
+    {
+     "order": 3,
+     "key": "ElementalEffectElectroFlare",
+     "type": "negativeStatus",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "negativeStatusStacks": 2,
+     "electroRageStacks": 0
+    },
+    {
+     "order": 4,
+     "key": "ThunderousFuryDMG",
+     "type": "intro",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 5,
+     "key": "BasicAttackStage1DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 6,
+     "key": "BasicAttackStage2DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 7,
+     "key": "BasicAttackStage3DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 8,
+     "key": "BasicAttackStage4DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 9,
+     "key": "ThunderclapDMG",
+     "type": "skill",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 10,
+     "key": "BasicAttackRepelDMG",
+     "type": "skill",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 11,
+     "key": "OvershockDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 12,
+     "key": "UltimateTacticsDMG",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 13,
+     "key": "ThrumOfAllSoundsAeroPlungingAttackDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 14,
+     "key": "ThrumOfAllSoundsSilencingBladeDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [
+      {
+       "modifier": "TotalDamageEndgame",
+       "modifierValue": -50.0
+      }
+     ],
+     "isDisabled": false
+    },
+    {
+     "order": 15,
+     "key": "ThunderBaneDMG",
+     "type": "forteCircuit",
+     "count": 6,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 16,
+     "key": "ThrumOfAllSoundsAeroPlungingAttackDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 17,
+     "key": "ThrumOfAllSoundsSilencingBladeDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [
+      {
+       "modifier": "TotalDamageEndgame",
+       "modifierValue": -50.0
+      }
+     ],
+     "isDisabled": false
+    },
+    {
+     "order": 18,
+     "key": "ThunderBaneDMG",
+     "type": "forteCircuit",
+     "count": 6,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 19,
+     "key": "ThrumOfAllSoundsAeroPlungingAttackDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 20,
+     "key": "ThrumOfAllSoundsSilencingBladeDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [
+      {
+       "modifier": "TotalDamageEndgame",
+       "modifierValue": -50.0
+      }
+     ],
+     "isDisabled": false
+    },
+    {
+     "order": 21,
+     "key": "ThunderBaneDMG",
+     "type": "forteCircuit",
+     "count": 6,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 22,
+     "key": "ElementalEffectElectroFlare",
+     "type": "negativeStatus",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "negativeStatusStacks": 10,
+     "electroRageStacks": 5
+    },
+    {
+     "order": 23,
+     "key": "ThrumOfAllSoundsAeroPlungingAttackDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 24,
+     "key": "ThrumOfAllSoundsSilencingBladeDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 25,
+     "key": "ThunderBaneDMG",
+     "type": "forteCircuit",
+     "count": 2,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 26,
+     "key": "CastDMG",
+     "type": "echoAttacks",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "mainEcho": "ReminiscenceSuhsintheInevitable",
+     "mainEchoRank": 5
+    },
+    {
+     "order": 27,
+     "key": "ThunderBaneDMG",
+     "type": "forteCircuit",
+     "count": 2,
+     "buffs": [],
+     "isDisabled": false
+    }
+   ]
+  }
+ },
+ {
+  "name": "Electro Rover S6 Blazing Brilliance R1 · Suisui + Lynae · S6R1 DPS · S0R1 team (wuwa_calc)",
+  "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Blazing Brilliance R1, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK Electro atk atk. Team: Suisui + Lynae (main DPS): 38,063 DPS for Electro Rover of 60,048 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Skill - Thrum of All Sounds: Silencing Blade = ThrumOfAllSoundsSilencingBladeDMG × 0.50 (cut at its cancel frame). Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Electro Flare - 6 Stacks, 1x Electro Flare - 3 Stacks, 1x Electro Flare - 13 Stacks, 1x Electro Rage - 2 Stacks. Rotation time 26.35 s (the team's loop).",
+  "author": "Riley31415 (wuwa_calc)",
+  "data": {
+   "name": "Electro Rover S6 Blazing Brilliance R1 · Suisui + Lynae · S6R1 DPS · S0R1 team (wuwa_calc)",
+   "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Blazing Brilliance R1, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK Electro atk atk. Team: Suisui + Lynae (main DPS): 38,063 DPS for Electro Rover of 60,048 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Skill - Thrum of All Sounds: Silencing Blade = ThrumOfAllSoundsSilencingBladeDMG × 0.50 (cut at its cancel frame). Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Electro Flare - 6 Stacks, 1x Electro Flare - 3 Stacks, 1x Electro Flare - 13 Stacks, 1x Electro Rage - 2 Stacks. Rotation time 26.35 s (the team's loop).",
+   "duration": 26.35,
+   "actions": [
+    {
+     "order": 1,
+     "key": "ThunderBaneDMG",
+     "type": "forteCircuit",
+     "count": 3,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 2,
+     "key": "ElementalEffectElectroFlare",
+     "type": "negativeStatus",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "negativeStatusStacks": 6,
+     "electroRageStacks": 0
+    },
+    {
+     "order": 3,
+     "key": "ElementalEffectElectroFlare",
+     "type": "negativeStatus",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "negativeStatusStacks": 3,
+     "electroRageStacks": 0
+    },
+    {
+     "order": 4,
+     "key": "ThunderousFuryDMG",
+     "type": "intro",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 5,
+     "key": "BasicAttackStage1DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 6,
+     "key": "BasicAttackStage2DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 7,
+     "key": "BasicAttackStage3DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 8,
+     "key": "BasicAttackStage4DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 9,
+     "key": "ThunderclapDMG",
+     "type": "skill",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 10,
+     "key": "BasicAttackRepelDMG",
+     "type": "skill",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 11,
+     "key": "OvershockDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 12,
+     "key": "UltimateTacticsDMG",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 13,
+     "key": "ThrumOfAllSoundsAeroPlungingAttackDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 14,
+     "key": "ThrumOfAllSoundsSilencingBladeDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [
+      {
+       "modifier": "TotalDamageEndgame",
+       "modifierValue": -50.0
+      }
+     ],
+     "isDisabled": false
+    },
+    {
+     "order": 15,
+     "key": "ThunderBaneDMG",
+     "type": "forteCircuit",
+     "count": 6,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 16,
+     "key": "ThrumOfAllSoundsAeroPlungingAttackDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 17,
+     "key": "ThrumOfAllSoundsSilencingBladeDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [
+      {
+       "modifier": "TotalDamageEndgame",
+       "modifierValue": -50.0
+      }
+     ],
+     "isDisabled": false
+    },
+    {
+     "order": 18,
+     "key": "ThunderBaneDMG",
+     "type": "forteCircuit",
+     "count": 6,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 19,
+     "key": "ThrumOfAllSoundsAeroPlungingAttackDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 20,
+     "key": "ThrumOfAllSoundsSilencingBladeDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [
+      {
+       "modifier": "TotalDamageEndgame",
+       "modifierValue": -50.0
+      }
+     ],
+     "isDisabled": false
+    },
+    {
+     "order": 21,
+     "key": "ThunderBaneDMG",
+     "type": "forteCircuit",
+     "count": 6,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 22,
+     "key": "ElementalEffectElectroFlare",
+     "type": "negativeStatus",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "negativeStatusStacks": 13,
+     "electroRageStacks": 2
+    },
+    {
+     "order": 23,
+     "key": "ThrumOfAllSoundsAeroPlungingAttackDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 24,
+     "key": "ThrumOfAllSoundsSilencingBladeDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 25,
+     "key": "ThunderBaneDMG",
+     "type": "forteCircuit",
+     "count": 2,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 26,
+     "key": "CastDMG",
+     "type": "echoAttacks",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "mainEcho": "ReminiscenceSuhsintheInevitable",
+     "mainEchoRank": 5
+    },
+    {
+     "order": 27,
+     "key": "ThunderBaneDMG",
+     "type": "forteCircuit",
+     "count": 2,
+     "buffs": [],
+     "isDisabled": false
     }
    ]
   }

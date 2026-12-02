@@ -1,12 +1,12 @@
 [
  {
   "name": "Suoming S6 Unspoken Rue R5 · Shorekeeper + Lynae · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Unspoken Rue R5, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK ATK atk atk. Team: Shorekeeper + Lynae (main DPS): 248,656 DPS for Suoming of 301,396 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.47 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Unspoken Rue R5, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK ATK atk atk. Team: Shorekeeper + Lynae (main DPS): 239,483 DPS for Suoming of 290,351 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Unfurled Canopy: Whirling Thunder 1 = BasicAttackUnfurledCanopyWhirlingThunderStage1DMG × 0.75 (cut at its cancel frame). Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Suoming S6 Unspoken Rue R5 · Shorekeeper + Lynae · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Unspoken Rue R5, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK ATK atk atk. Team: Shorekeeper + Lynae (main DPS): 248,656 DPS for Suoming of 301,396 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.47 s (the team's loop).",
-   "duration": 25.47,
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Unspoken Rue R5, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK ATK atk atk. Team: Shorekeeper + Lynae (main DPS): 239,483 DPS for Suoming of 290,351 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Unfurled Canopy: Whirling Thunder 1 = BasicAttackUnfurledCanopyWhirlingThunderStage1DMG × 0.75 (cut at its cancel frame). Rotation time 25.00 s (the team's loop).",
+   "duration": 25,
    "actions": [
     {
      "order": 1,
@@ -85,12 +85,148 @@
      "key": "BasicAttackUnfurledCanopyWhirlingThunderStage1DMG",
      "type": "basic",
      "count": 1,
-     "buffs": [],
+     "buffs": [
+      {
+       "modifier": "TotalDamageEndgame",
+       "modifierValue": -25.0
+      }
+     ],
      "isDisabled": false
     },
     {
      "order": 11,
+     "key": "BasicAttackUnfurledCanopyStage1DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 12,
+     "key": "ResonanceSkillUnfurledCanopyUnforsakenMindDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 13,
+     "key": "BasicAttackUmbralCanopyEngravedHeartDMGHold",
+     "type": "forteCircuit",
+     "count": 5,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 14,
+     "key": "CastDMG",
+     "type": "echoAttacks",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "mainEcho": "ReminiscenceSuhsintheInevitable",
+     "mainEchoRank": 5
+    }
+   ]
+  }
+ },
+ {
+  "name": "Suoming S6 Unspoken Rue R5 · Lily + Lynae · S6R5 (wuwa_calc)",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Unspoken Rue R5, Heart of Sworn Vigil 5pc, main stats 43311 CD ATK ATK atk atk. Team: Lily + Lynae (main DPS): 237,404 DPS for Suoming of 288,169 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Unfurled Canopy: Whirling Thunder 1 = BasicAttackUnfurledCanopyWhirlingThunderStage1DMG × 0.75 (cut at its cancel frame). Rotation time 25.80 s (the team's loop).",
+  "author": "Riley31415 (wuwa_calc)",
+  "data": {
+   "name": "Suoming S6 Unspoken Rue R5 · Lily + Lynae · S6R5 (wuwa_calc)",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Unspoken Rue R5, Heart of Sworn Vigil 5pc, main stats 43311 CD ATK ATK atk atk. Team: Lily + Lynae (main DPS): 237,404 DPS for Suoming of 288,169 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Unfurled Canopy: Whirling Thunder 1 = BasicAttackUnfurledCanopyWhirlingThunderStage1DMG × 0.75 (cut at its cancel frame). Rotation time 25.80 s (the team's loop).",
+   "duration": 25.8,
+   "actions": [
+    {
+     "order": 1,
+     "key": "IntroSkillFurledCanopySealedDelusionUnisonDMG",
+     "type": "intro",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 2,
+     "key": "ResonanceLiberationUmbralCanopyMiasmaLockDMG",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 3,
+     "key": "ResonanceSkillFurledCanopyRiftCleaverDMG",
+     "type": "skill",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 4,
+     "key": "BasicAttackUnfurledCanopyStage1DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 5,
+     "key": "BasicAttackUnfurledCanopyStage2DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 6,
+     "key": "BasicAttackUnfurledCanopyWhirlingThunderStage1DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 7,
      "key": "BasicAttackUnfurledCanopyWhirlingThunderStage2DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 8,
+     "key": "BasicAttackUnfurledCanopyStage1DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 9,
+     "key": "BasicAttackUnfurledCanopyStage2DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 10,
+     "key": "BasicAttackUnfurledCanopyWhirlingThunderStage1DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [
+      {
+       "modifier": "TotalDamageEndgame",
+       "modifierValue": -25.0
+      }
+     ],
+     "isDisabled": false
+    },
+    {
+     "order": 11,
+     "key": "BasicAttackUnfurledCanopyStage1DMG",
      "type": "basic",
      "count": 1,
      "buffs": [],
@@ -127,11 +263,11 @@
  },
  {
   "name": "Suoming S6 Unspoken Rue R5 · Shorekeeper + Sanhua · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Unspoken Rue R5, Heart of Sworn Vigil 5pc, main stats 43311 CD ATK Electro atk atk. Team: Shorekeeper + Sanhua (main DPS): 227,742 DPS for Suoming of 241,937 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Unspoken Rue R5, Heart of Sworn Vigil 5pc, main stats 43311 CD ATK Electro atk atk. Team: Shorekeeper + Sanhua (main DPS): 226,130 DPS for Suoming of 240,325 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Suoming S6 Unspoken Rue R5 · Shorekeeper + Sanhua · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Unspoken Rue R5, Heart of Sworn Vigil 5pc, main stats 43311 CD ATK Electro atk atk. Team: Shorekeeper + Sanhua (main DPS): 227,742 DPS for Suoming of 241,937 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Unspoken Rue R5, Heart of Sworn Vigil 5pc, main stats 43311 CD ATK Electro atk atk. Team: Shorekeeper + Sanhua (main DPS): 226,130 DPS for Suoming of 240,325 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {
@@ -274,13 +410,13 @@
   }
  },
  {
-  "name": "Suoming S6 Unspoken Rue R5 · Lily + Sanhua · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Unspoken Rue R5, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK Electro atk atk. Team: Lily + Sanhua (main DPS): 227,554 DPS for Suoming of 247,147 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.68 s (the team's loop).",
+  "name": "Suoming S6 Unspoken Rue R5 · Shorekeeper + Sanhua · S6R5 DPS · S0R1 team (wuwa_calc)",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Unspoken Rue R5, Heart of Sworn Vigil 5pc, main stats 43311 CD ATK ATK atk atk. Team: Shorekeeper + Sanhua (main DPS): 190,235 DPS for Suoming of 198,712 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.32 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
-   "name": "Suoming S6 Unspoken Rue R5 · Lily + Sanhua · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Unspoken Rue R5, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK Electro atk atk. Team: Lily + Sanhua (main DPS): 227,554 DPS for Suoming of 247,147 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.68 s (the team's loop).",
-   "duration": 25.68,
+   "name": "Suoming S6 Unspoken Rue R5 · Shorekeeper + Sanhua · S6R5 DPS · S0R1 team (wuwa_calc)",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Unspoken Rue R5, Heart of Sworn Vigil 5pc, main stats 43311 CD ATK ATK atk atk. Team: Shorekeeper + Sanhua (main DPS): 190,235 DPS for Suoming of 198,712 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.32 s (the team's loop).",
+   "duration": 25.32,
    "actions": [
     {
      "order": 1,
@@ -423,12 +559,160 @@
  },
  {
   "name": "Suoming S6 Unspoken Rue R5 · Suisui + Sanhua · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Unspoken Rue R5, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK ATK atk atk. Team: Suisui + Sanhua (main DPS): 182,217 DPS for Suoming of 193,247 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 26.08 s (the team's loop).",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Unspoken Rue R5, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK ATK atk atk. Team: Suisui + Sanhua (main DPS): 181,212 DPS for Suoming of 192,288 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 26.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Suoming S6 Unspoken Rue R5 · Suisui + Sanhua · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Unspoken Rue R5, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK ATK atk atk. Team: Suisui + Sanhua (main DPS): 182,217 DPS for Suoming of 193,247 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 26.08 s (the team's loop).",
-   "duration": 26.08,
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Unspoken Rue R5, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK ATK atk atk. Team: Suisui + Sanhua (main DPS): 181,212 DPS for Suoming of 192,288 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 26.00 s (the team's loop).",
+   "duration": 26,
+   "actions": [
+    {
+     "order": 1,
+     "key": "IntroSkillFurledCanopySealedDelusionUnisonDMG",
+     "type": "intro",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 2,
+     "key": "BasicAttackUnfurledCanopyStage1DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 3,
+     "key": "BasicAttackUnfurledCanopyStage2DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 4,
+     "key": "IntroSkillUnfurledCanopyWhirlingThunderUnisonDMG",
+     "type": "intro",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 5,
+     "key": "ResonanceLiberationUmbralCanopyMiasmaLockDMG",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 6,
+     "key": "ResonanceSkillFurledCanopyRiftCleaverDMG",
+     "type": "skill",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 7,
+     "key": "BasicAttackUnfurledCanopyStage1DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 8,
+     "key": "BasicAttackUnfurledCanopyStage2DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 9,
+     "key": "BasicAttackUnfurledCanopyWhirlingThunderStage1DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 10,
+     "key": "BasicAttackUnfurledCanopyWhirlingThunderStage2DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 11,
+     "key": "BasicAttackUnfurledCanopyStage1DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 12,
+     "key": "BasicAttackUnfurledCanopyStage2DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 13,
+     "key": "BasicAttackUnfurledCanopyWhirlingThunderStage1DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 14,
+     "key": "BasicAttackUnfurledCanopyWhirlingThunderStage2DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 15,
+     "key": "ResonanceSkillUnfurledCanopyUnforsakenMindDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 16,
+     "key": "BasicAttackUmbralCanopyEngravedHeartDMGHold",
+     "type": "forteCircuit",
+     "count": 5,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 17,
+     "key": "BasicAttackStage1DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    }
+   ]
+  }
+ },
+ {
+  "name": "Suoming S6 Unspoken Rue R5 · Verina + Sanhua · S6R5 DPS · S0R1 team (wuwa_calc)",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Unspoken Rue R5, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK Electro atk atk. Team: Verina + Sanhua (main DPS): 180,590 DPS for Suoming of 188,104 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+  "author": "Riley31415 (wuwa_calc)",
+  "data": {
+   "name": "Suoming S6 Unspoken Rue R5 · Verina + Sanhua · S6R5 DPS · S0R1 team (wuwa_calc)",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Unspoken Rue R5, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK Electro atk atk. Team: Verina + Sanhua (main DPS): 180,590 DPS for Suoming of 188,104 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+   "duration": 25,
    "actions": [
     {
      "order": 1,
