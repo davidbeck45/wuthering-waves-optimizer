@@ -39,6 +39,53 @@ export const TAG_LABELS: Record<WhatsNewTag, string> = {
 export const WHATS_NEW: readonly WhatsNewEntry[] = [
   // ==== ADD NEW ENTRIES HERE, newest first (one block per release day, format in the header above) ====
 
+  // ---- built 2026-12-01 (batch 10: the afternoon watch caught up with Riley's update of 1 December and Ryan's #752); the ship commit sets the day they reach the site
+  {
+    id: "sync-keeps-tune-responses",
+    date: "2026-12-01",
+    title: "Sync my teams keeps your Tune responses",
+    text: "Since 30 November, Sync my teams dropped the Tune Rupture and Tune Hack responses (Aemeath's Starburst, Lynae's Spectral Analysis, Mornye's Particle Jet, Rebecca's Meltdown, Lucy's Data Crash) from a team's loop, so the team read 2 to 7 % lower than Riley's run. They are pressed again. If you pressed Sync since then, press it once more.",
+    where: "My account › Sync my teams",
+    link: "/account",
+    tag: "fix",
+  },
+  {
+    id: "team-rankings-december-update",
+    date: "2026-12-01",
+    title: "Team rankings follow Riley's update of 1 December",
+    text: "Riley changed when a Tune Break comes out, retimed about 30 resonators' loops and re-solved every team. Most figures move a little (the teams checked: within 3 %), and his list holds 1,016 teams the app can field. Ready-made loops and teams now count Tune responses too, so Lynae's, Mornye's, Aemeath's, Rebecca's and Lucy's read higher.",
+    where: "Tools+ menu › Team rankings",
+    link: "/rankings",
+    tag: "data",
+  },
+  {
+    id: "riley-panels-on-a-phone",
+    date: "2026-12-01",
+    title: "Team rankings' pop-up panels fit a phone",
+    text: "Riley's hover panels and menus now open above everything else on the page. On a phone they stay on the screen and scroll inside, a resonator's panel is a table again, and a panel, a menu or an error box no longer follows you to the next page.",
+    where: "Tools+ menu › Team rankings › a team",
+    link: "/rankings",
+    tag: "better",
+  },
+  {
+    id: "cue-card-break-moves",
+    date: "2026-12-01",
+    title: "Cue cards say when the Tune Break moves, and show a wait as a wait",
+    text: "In some teams the Tune Break comes out in a different place from one loop to the next: a cue card's Loop block now says so. A short wait for a cooldown reads \"Wait 0.3s\" instead of looking like a press.",
+    where: "Teams › a team › Rotation",
+    link: "/rotation",
+    tag: "better",
+  },
+  {
+    id: "brief-sequence-loop-caveat",
+    date: "2026-12-01",
+    title: "Briefs explain a sequence that changes the loop and reads lower",
+    text: "Where a sequence switches or reorders a resonator's loop and the step shows a small loss (Mornye's S3, Lynae's S6, Suisui's S3), the card now says the figure counts the new loop, not a weaker resonator.",
+    where: "More › Resonator briefs › Mornye › S3",
+    link: "/kit/mornye",
+    tag: "better",
+  },
+
   // ---- on the site since 2026-11-30 (batch 9: caught up with Ryan and with Riley's rebuilt engine; built and shipped 2026-11-30)
   {
     id: "team-rankings-rebuilt-engine",
