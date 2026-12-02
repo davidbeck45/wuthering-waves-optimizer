@@ -17,6 +17,7 @@ import {
   type ImportResult,
   type PreparedTeam,
 } from "./importFromRankings";
+import { runTeamOrRefuse } from "../engine/rileyRun";
 import { buildRollsOf } from "./myBuilds";
 import { accountKeyOf as rileyAccountKeyOf } from "./rileyNames";
 import { runSync, type SolvedBest, type SyncReport, type TeamLike } from "./syncTeams";
@@ -84,17 +85,32 @@ export async function syncTeamsHeadless(exp: ExportFile, options: HeadlessSyncOp
       const row = solved.rows?.[0] ?? solved.picks;
       if (!row) { out.set(key, null); continue; }
       const combos = row.map((p: any, j: number) => S.comboOf(members[j].loadout, p));
-      const run = R.runTeam(key, members, combos, true);
-      out.set(key, { total: Number(run.total), ref: run });
+      out.set(key, runBestRow(R, key, members, combos));
     }
     return out;
   };
 
-  const importInto = async (team: TeamLike, best: SolvedBest): Promise<ImportResult> =>
-    writePreparedTeam(teams, characters, team.id, await prepareTeamImport(engine, best.ref), { rotations: options.rotations });
+  const importInto = async (team: TeamLike, best: SolvedBest): Promise<ImportResult> => {
+    // a composition his engine stopped: that saved team fails with the words, the others still sync
+    if (best.ref instanceof Error) throw best.ref;
+    return writePreparedTeam(teams, characters, team.id, await prepareTeamImport(engine, best.ref), { rotations: options.rotations });
+  };
 
   const report = await runSync({ teams: exp.teams as TeamLike[], rileyTeams, solveBest, importInto });
   return { report, teams, characters, account, subs, seconds: (Date.now() - t0) / 1000 };
+}
+
+/** The traced run of one solved row, as Sync's `solveBest` hands it on. A run his engine stops (since his f63d70a: a
+ *  press not valid at this state) is that composition at 0 DPS with the seam's words as its `ref` (an Error): another
+ *  loadout variant that runs wins over it, and `importInto` throws the words, so `runSync` files that one saved team as
+ *  failed with them and the other saved teams still sync. */
+export function runBestRow(R: { runTeam: (...a: any[]) => any }, key: string, members: any[], combos: any[]): SolvedBest {
+  try {
+    const run = runTeamOrRefuse(R, key, members, combos, true);
+    return { total: Number(run.total), ref: run };
+  } catch (e) {
+    return { total: 0, ref: e };
+  }
 }
 
 /** One prepared import written into the CLI's copy of the export, in place — what `importTeamFromRankings` does to the

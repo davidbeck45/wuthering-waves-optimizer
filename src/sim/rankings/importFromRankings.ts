@@ -16,6 +16,7 @@ import { wuwaCalcTeamName } from "../presets/presetName";
 import { spreadLabel } from "../display/numberBasis";
 import { accountKeyOf, sameKit } from "./rileyNames";
 import { WUWA_CALC_COMMIT } from "../engine/engineCommit";
+import { runTeamOrRefuse } from "../engine/rileyRun";
 import {
   OVERRIDES,
   appKeyOf,
@@ -526,10 +527,11 @@ export async function importTeamFromRankings(mods: RankingsMods, key: string, op
     // a row the table solved but never ran (Sync my teams): run it traced here, as the detail page would
     const row = mods.model.rowFromKey(key);
     if (!row) throw new Error("This team has not been run yet — open its detail page first.");
-    run = mods.teamrun.runTeam(row.teamKey, row.members, row.combo, true);
+    // a run his engine stops (since his f63d70a: a press not valid at this state) names the team and why
+    run = runTeamOrRefuse(mods.teamrun, row.teamKey, row.members, row.combo, true);
     mods.model.results.set(key, run);
   }
-  const traced = run.rotationLines ? run : mods.teamrun.runTeam(run.teamKey, run.members, run.combo, true);
+  const traced = run.rotationLines ? run : runTeamOrRefuse(mods.teamrun, run.teamKey, run.members, run.combo, true);
   let prepared = await prepareTeamImport(mods, traced);
 
   // the stores load here, not at the top: they pull lodash through a CJS named import that tsx cannot resolve,
