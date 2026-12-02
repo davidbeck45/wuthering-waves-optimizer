@@ -1,6 +1,7 @@
 // Wuthering Tools+ — the Tier list's Board view model (tierBoard.ts): his drawn table → bands, owned counts, footer.
 import { describe, expect, it } from "vitest";
-import { cardLabel, costWords, imageFooter, kitPathFor, ownedLine, parseTierTable, placements } from "./tierBoard";
+import { readFileSync } from "node:fs";
+import { cardLabel, costWords, imageFooter, kitPathFor, ownedLine, parseTierTable, placements, TIER_COLORS } from "./tierBoard";
 
 /** A table in the shape his tierlist.ts render() draws since c37c7f4: a row per tier he draws (an empty one left out once
  *  ranked), each block a gap and a cell of cards; a card's title is the name and cost, its figure under the portrait. */
@@ -88,5 +89,20 @@ describe("cardLabel: a card of his table in words for a screen reader", () => {
     expect(cardLabel(cards.find((c) => c.getAttribute("title") === "Jinhsi")!)).toBe("Jinhsi: 1.00M damage per rotation of the best team");
     const blank = document.createElement("a");
     expect(cardLabel(blank)).toBeNull();
+  });
+});
+
+describe("TIER_COLORS: his tier colours, as his tier list draws them", () => {
+  it("matches tierlist.ts TIERS, each variable read from his index.css :root", () => {
+    const tiers = readFileSync("vendor/wuwa_calc/src/page/tierlist.ts", "utf8");
+    const css = readFileSync("vendor/wuwa_calc/index.css", "utf8");
+    const root = css.slice(css.indexOf(":root"), css.indexOf("}", css.indexOf(":root")));
+    const his: Record<string, string> = {};
+    for (const [, name, color] of tiers.matchAll(/\{ name: "(T\d)", color: "([^"]+)" \}/g)) {
+      const v = /^var\((--[\w-]+)\)$/.exec(color!)?.[1];
+      his[name!] = (v ? new RegExp(`${v}:\\s*(#[0-9a-f]{6})`, "i").exec(root)?.[1] ?? `unresolved ${v}` : color!).toLowerCase();
+    }
+    expect(Object.keys(his)).toEqual(["T0", "T1", "T2", "T3", "T4"]);
+    expect(TIER_COLORS).toEqual(his);
   });
 });

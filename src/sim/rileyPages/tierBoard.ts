@@ -10,8 +10,9 @@ import { costLabel } from "../kits/kits";
 
 export const BLOCKS = ["Main DPS", "Sub DPS", "Support"] as const;
 export const TIER_NAMES = ["T0", "T1", "T2", "T3", "T4"] as const;
-/** His tier colours (tierlist.ts TIERS), the accents of the bands; the image uses them as they are. */
-export const TIER_COLORS: Record<string, string> = { T0: "#e5484d", T1: "#f0883e", T2: "#f0b444", T3: "#45d6a4", T4: "#5b9cff" };
+/** His tier colours (tierlist.ts TIERS, read through his index.css :root since 97e3b9d: T0 --red, T2 --amber, T3 --mint,
+ *  T4 --accent), the accents of the bands; the image uses them as they are. tierBoard.test.ts reads his two files. */
+export const TIER_COLORS: Record<string, string> = { T0: "#e5484d", T1: "#f0883e", T2: "#f0b444", T3: "#3ddc7a", T4: "#5b9cff" };
 
 export interface BoardEntry {
   /** his resonator name ("Havoc Rover") */
