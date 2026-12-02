@@ -1367,6 +1367,17 @@ export function unmountRankings(): void {
   openSide(false);
   setOverlayAside();
   root?.remove();
-  mods?.panels?.clearPops?.();
-  document.body.querySelectorAll(":scope > .ctxmenu, :scope > .pickbox").forEach((el) => el.remove());
+  dropFloating();
+}
+
+/** What his page floats on <body> (page/layer.ts lifts each into the browser's top layer) outlives the route: a hover
+ *  panel, the copy menu under a block of the log and the chart's bar label stayed open over the next page of the app,
+ *  above everything, after the nav, Back or a link inside a panel. His `clearPops()` lives in dom.ts, which the port
+ *  never loaded (`mods.panels.clearPops` was undefined since the first port). Removed here as his own code removes them
+ *  (a closed panel is rebuilt from its cell, `showMenu` and `showCopyMenu` make a new one each time); the bar label he
+ *  makes once and keeps, so it is hidden his way (`hideBarPop`: `hidden`), never removed or taken out of the layer. */
+function dropFloating(): void {
+  mods?.panels?.dropPanel?.();
+  document.body.querySelectorAll(":scope > :is(.pop, .ctxmenu, .pickbox, .copymenu)").forEach((el) => el.remove());
+  document.body.querySelectorAll<HTMLElement>(":scope > .barpop").forEach((el) => { el.hidden = true; });
 }
