@@ -394,3 +394,17 @@ html[data-theme-style="light"] .skittle-root .rtext:not(.negative),
 html[data-theme-style="light"] .pop .rtext:not(.negative) {
   color: color-mix(in srgb, var(--bar, var(--ink)) 45%, #000);
 }
+
+/* (batch 10 second check, 2026-12-01) His showError() lifts the loading box onto <body> (layer.ts), where the
+   `.skittle-root` rules above no longer reach it: the plus line "The list shows the teams solved so far." showed beside
+   the error over a blurred list nobody could read, and nothing said what to do. With an error up the line is gone and
+   plus's own hint says what his site's way out is (a reload); without one the hint stays hidden. */
+#loading .wt-error-hint { display: none; }
+body > #loading .wt-sofar-note,
+#loading:has(> .loading-error:not([hidden])) .wt-sofar-note { display: none; }
+#loading:has(> .loading-error:not([hidden])) .wt-error-hint {
+  display: block;
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink);
+}

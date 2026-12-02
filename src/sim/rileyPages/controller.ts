@@ -48,6 +48,7 @@ const OVERLAY = `
     <p class="wt-sofar-note">The list shows the teams solved so far.</p>
     <img class="loading-gif" src="/sim/loading.gif" alt="" width="110" height="79">
     <pre class="loading-error" hidden></pre>
+    <p class="wt-error-hint">Solving stopped on an error. Reload the page to try again.</p>
   </div>`;
 
 interface Page { root: HTMLElement; app: HTMLElement; booted: boolean }

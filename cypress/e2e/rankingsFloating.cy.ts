@@ -84,6 +84,10 @@ describe("Riley's floating panels and menus on /rankings (top layer)", () => {
       expect($o[0].matches(":popover-open")).to.equal(true);
       expect($o.find(".loading-error").text()).to.contain("probe: a solve that failed");
     });
+    // what plus adds around his box is true there: no "solved so far" line over a list the veil blurs, and the way out
+    // (display, not Cypress's visibility: Electron reads a top-layer box as opacity 0 while it fades in)
+    cy.get("body > #loading .wt-sofar-note").should("have.css", "display", "none");
+    cy.get("body > #loading .wt-error-hint").should("have.css", "display", "block").and("contain", "Reload the page");
     cy.get('a[href="/"]:visible').first().click({ force: true });
     cy.location("pathname").should("eq", "/");
     cy.get("#loading").should("not.exist");
