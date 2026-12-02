@@ -25,6 +25,7 @@
  *   pool.ts   (all of it)        → rileyPool.ts
  * The engine, kits and page modules themselves come straight from the submodule via `@skittle/*`.
  */
+import { guardRadioTabs } from "./radioTabs";
 import { shallowRef } from "vue";
 import type { Router } from "vue-router";
 import { mountRotationLink } from "../rotation/rankingsLink";
@@ -1312,6 +1313,8 @@ function solvesAhead(): boolean {
 
 export async function mountRankings(host: HTMLElement, r: Router, builds: BuildRolls[] = [], acct: AccountRegistration | null = null): Promise<void> {
   router = r;
+  // before his detail.ts (and its tabs.ts window listener) is first imported
+  guardRadioTabs();
   // the view's watchers (updateMyBuilds, updateAccountState) stop with the page, so a change made on another page lands
   // here: the table on the root is the old account's, and a pass still out would have every answer refused by `file()`
   const movedAway = (acct?.key ?? "") !== (account?.key ?? "") || buildsStamp(builds) !== buildsStamp(myBuilds);
