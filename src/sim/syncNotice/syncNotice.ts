@@ -25,9 +25,9 @@ export const ENGINE_UPDATES: Readonly<Record<string, string>> = {
   // Riley's master c37c7f4 "fix s6 bug" (2026-11-30: the engine rebuilt, 1,250 teams, Calcharo and Taoqi) plus the five patches
   "1451031": "2026-11-30",
   // Riley's master 4745416 "fix dpr timer" (his evening of 2026-11-30, 05:16 UTC on 1 December: new Tune Break rules,
-  // a break between a group's presses, about 30 kits retimed, 1,245 teams) plus the eight patches. Dated by UTC, so the
+  // a break between a group's presses, about 30 kits retimed, 1,245 teams) plus the fork's ten commits. Dated by UTC, so the
   // notice does not name "30 November" a second time to a player who synced after the update above
-  "2df5c5c": "2026-12-01",
+  "7636f6c": "2026-12-01",
 };
 
 /** importFromRankings.ts `isGeneratedTeamName`, which Sync my teams goes by. Its own copy here: that module pulls the
