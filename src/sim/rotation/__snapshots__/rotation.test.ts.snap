@@ -1,17 +1,17 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`the Discord export > writes one line per swap with the loop target 1`] = `
-"**Shorekeeper · Lynae · Iuno** — 81,874 DPS · wuwa_calc abc1234 · my echoes
-Opener 28.5 s · Loop 25.5 s ×3 · fight 1:45.1
+"**Shorekeeper · Lynae · Iuno** — 81,773 DPS · wuwa_calc abc1234 · my echoes
+Opener 28.7 s · Loop 25.7 s ×3 · fight 1:45.8
 
-__Opener__ (28.5 s)
+__Opener__ (28.7 s)
 > **Shorekeeper** BA×3 › R › E › BA2–3 › HA [dodge] › Grounded › Echo › BA×3 › HA [jump] › Jump › Plunge [swap] › Outro · 6.1 s
-> **Lynae** Intro › E › BA [jump] › BA×3 › BA › R › Echo › Outro · 7.3 s
+> **Lynae** Intro › E › BA [jump] › BA×3 › BA › R › Echo › Outro · 7.4 s
 > **Iuno** Intro › E › HA › E [dodge] › Mid-air › BA×3 › Echo › R › BA×3 › E › BA×3 › HA [swap] › Outro · 15.1 s
 
-__Loop ×3__ (25.5 s)
+__Loop ×3__ (25.7 s)
 > **Shorekeeper** Intro › BA×2 › E › Echo › R › BA×2 › HA [jump] › Jump › Plunge [swap] › Outro · 3.2 s
-> **Lynae** Intro › E › BA [jump] › BA×3 › BA › R › Echo › Outro · 7.3 s
+> **Lynae** Intro › E › BA [jump] › BA×3 › BA › R › Echo › Outro · 7.4 s
 > **Iuno** Intro › E › HA › E [dodge] › Mid-air › BA×3 › Echo › R › BA×3 › E › BA×3 › HA [swap] › Outro · 15.1 s
 …then Shorekeeper again: the loop starts over.
 
