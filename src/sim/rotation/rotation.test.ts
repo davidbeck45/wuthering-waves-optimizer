@@ -266,6 +266,22 @@ describe("the cue plan", () => {
     // the footnote still names who the loop starts over with: the loop's first swap-in
     expect(RUN.members[plan.startsOver!]!.name).toBe("Shorekeeper");
     expect(loop.varies).toBe(false);
+    // the fixture's break comes out in Shorekeeper's Intro in every loop
+    expect(loop.breaksVary).toBe(false);
+  });
+
+  it("says so when a folded loop's Tune Break comes out in a different swap from one loop to the next", () => {
+    // Riley's engine lets a break out wherever the bar is full and a press is watched: move the second loop's into
+    // Lynae's visit, as Aemeath · Mornye + Lynae's breaks move on his 4745416
+    const rows = RUN.rows.map((r) => ({ ...r }));
+    const brk = rows.findIndex((r) => r.section === 2 && r.cast === "Tune Break" && RUN.slots[r.slot ?? r.member] === "Tune Break");
+    const lynae = rows.find((r) => r.section === 2 && RUN.members[r.member]?.name === "Lynae" && r.cast === "Skill")!;
+    rows[brk] = { ...rows[brk]!, frame: lynae.frame + 1 };
+    const moved = cuePlan(extractRotation({ ...RUN, rows }));
+    const loop = moved.blocks[1]!;
+    expect([loop.title, loop.repeat]).toEqual(["Loop", 3]);
+    expect(loop.breaksVary).toBe(true);
+    expect(moved.blocks[0]!.breaksVary).toBe(false);
   });
 
   it("adds the blocks up to the fight: every folded pass's damage, then the cut-off swap-in", () => {

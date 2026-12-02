@@ -36,6 +36,7 @@
         <h3 class="font-bold">{{ block.title }}<span v-if="block.repeat > 1" class="opacity-60"> ×{{ block.repeat }}</span></h3>
         <span class="text-sm opacity-70 tabular-nums">{{ block.seconds.toFixed(1) }} s{{ block.repeat > 1 ? " each" : "" }}</span>
         <span v-if="block.varies" class="text-xs opacity-60" title="The folded loops press the same buttons; a cancel or a wait differs between them. This is the last of them.">· cancels and waits vary a little between these loops</span>
+        <span v-if="block.breaksVary" class="text-xs opacity-60" data-test-rotation-breaks-vary>· the Tune Break comes out in a different swap from loop to loop: the marks below are the last loop's</span>
         <!-- a folded block shows its passes' total, so the blocks add up to the fight's damage (2026-11-02 desktop audit, D15) -->
         <span
           class="ml-auto text-xs opacity-60 tabular-nums"

@@ -25,6 +25,11 @@ export interface CueBlock {
   totalDamage: number;
   /** the folded passes press the same buttons but differ in a cancel or a wait */
   varies: boolean;
+  /** the folded passes' Tune Breaks come out in different swaps or after different presses: the marks shown are the
+   *  last pass's. Riley's engine lets a break out wherever the bar is full and a press is watched, so in a team whose
+   *  loop is not a whole number of bars it moves from loop to loop (Aemeath · Mornye + Lynae: Lynae and Aemeath in
+   *  one loop, Lynae in the next, Mornye and Aemeath in the third) */
+  breaksVary: boolean;
 }
 
 export interface PlayStep {
@@ -75,6 +80,9 @@ export function cuePlan(model: RotationModel): CuePlan {
   }
   const sectionsPlayed = [...bySection.keys()].sort((a, b) => a - b);
   const passSeconds = model.sections.map((s) => (bySection.get(s.index) ?? []).reduce((n, v) => n + (v.end - v.start), 0) / model.fps);
+  // where each pass's Tune Breaks came out: the visit (by its place in the pass) and the press they follow
+  const breaks = (sec: number): string =>
+    (bySection.get(sec) ?? []).map((v, k) => v.checkpoints.filter((c) => c.kind === "tune").map((c) => `${k}@${c.after}`).join(",")).join("|");
   const make = (key: string, title: string, sections: number[], varies: boolean): CueBlock => {
     const shown = sections[sections.length - 1]!;
     const visits = bySection.get(shown) ?? [];
@@ -88,6 +96,7 @@ export function cuePlan(model: RotationModel): CuePlan {
       damage: visits.reduce((n, v) => n + v.damage, 0),
       totalDamage: sections.reduce((n, sec) => n + (bySection.get(sec) ?? []).reduce((m, v) => m + v.damage, 0), 0),
       varies,
+      breaksVary: new Set(sections.map(breaks)).size > 1,
     };
   };
 
