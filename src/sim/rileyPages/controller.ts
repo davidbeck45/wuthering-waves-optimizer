@@ -100,7 +100,11 @@ let ownOverlay: HTMLElement | null = null;
 function adoptOverlay(page: Page): void {
   const el: HTMLElement = shared!.loading.overlay;
   if (el.parentNode === page.root.firstElementChild) return;
-  overlayHome = el.parentNode && !(el.parentNode as Element).closest?.(".wt-riley-pages") ? { parent: el.parentNode, next: el.nextSibling } : overlayHome;
+  const fromRankings = !!el.parentNode && !(el.parentNode as Element).closest?.(".wt-riley-pages");
+  overlayHome = fromRankings ? { parent: el.parentNode!, next: el.nextSibling } : overlayHome;
+  // An error /rankings left on the box is that page's: adopted as it was, it stood here as a blurred veil over a board
+  // or table that had drawn fine (second check, batch 10). This page's own solve shows the box again when it runs.
+  if (fromRankings && el.querySelector(".loading-error:not([hidden])")) el.hidden = true;
   page.root.firstElementChild!.appendChild(el);
 }
 function returnOverlay(): void {

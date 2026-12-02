@@ -93,6 +93,10 @@ describe("Riley's floating panels and menus on /rankings (top layer)", () => {
     cy.get("#loading").should("not.exist");
     cy.go("back");
     cy.get("body > #loading", { timeout: 60000 }).should(($o) => expect($o[0].matches(":popover-open")).to.equal(true));
+    // the Tier list takes the shared box: the error was /rankings', and the board behind it drew fine
+    cy.get('a[href="/tier-list"]').first().click({ force: true });
+    cy.location("pathname").should("eq", "/tier-list");
+    cy.get(".wt-riley-pages #loading", { timeout: 60000 }).should("have.css", "display", "none");
   });
 });
 
