@@ -6315,3 +6315,30 @@ Seen in a browser on the three hosted pages, at 1440 px and on a 412 px phone at
   `tierBoard.test.ts` reads his two files.
 - Not changed: a panel lifted after a toast sits above it until the next dialog change (ToastLayer re-raises on dialogs
   only); `--sbw` keeps the first page's `<main>` (nothing hosted reads it).
+
+## Riley's f63d70a: a run can stop, a solve and its run can differ (batch 12, 2026-12-02)
+
+His one commit of 2 December changed rules under plus, not files. What plus does about each:
+
+- **A press cast where its own condition reads false throws** (`checkPress`; it read red and warned before). No team of his
+  1,297 throws at any account tried (David's, everyone at S0, everyone at S6 R5, the synthetic one, a profile), so this
+  guards his next kit edit. One team that cannot run costs one team and the page names it: the seam words it
+  ("wuwa_calc could not run this team at this account's state (A · B · C): …") for traced runs, fight curves, solves
+  (also a solve his `solveTeam` kept as an errored row), Sync my teams and the Rankings import (the other saved teams still
+  sync), the Energy check ("not measured", with the reason), the Tower check (no retry, no "phone memory"), and a phone
+  card at My account reads "Could not run".
+- **His shipped solve and a run of the same picks differ** on f63d70a (69 of 1,277 teams at s6r5 by more than 0.1 %, up to
+  about 6 %; the same on his unpatched build; none on 4745416). Team rankings shows his table's figure, as his site does.
+  A team's page fights the run. A brief reads the run for every DPS (`export_kits.mjs`, the solve's kept as `solveTotal`),
+  and /kit no longer calls the ranking's figure "the figure on this page".
+- **Animated backdrops** (`page/backdropanim.ts`, 150 MB under `images/animated`): not hosted. `noBackdropArt()` empties
+  `ANIMATED_ART` and `BANNER_ART` on whichever of /rankings, /tier-list, /roster-value loads first;
+  `rankingsNoArt.cy.ts` fails on any request for animated, banner or peeb art or Spine's script.
+- **A written SWAP is a row** with its waits ahead of it: it carries no hits, so no exporter or mapper presses it; loop
+  seconds moved by tenths. **`.hit(n)` / `.commit(n)` count 0 as the last**: nothing in `src/sim` reads the number.
+  **Tune Concord reads RES**: only unreleased kits deal Concord.
+- **Two builds of one resonator** (Chisa fast, Zani swap, Spectro Rover fast): a second loop of the same character. The
+  breakpoints table keeps two builds with the same gear apart when their loops differ (`export_breakpoints.mjs`). Loop
+  names still tell builds apart by teammates only (a decision left to David).
+- Not changed: his `body.teampage main` padding (the app's root never carries `teampage`; the log ends above the bottom
+  bar); on a phone his pinned log tabs never pin (the app scrolls another element than his listener's), as before.
