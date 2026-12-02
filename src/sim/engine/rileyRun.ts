@@ -260,12 +260,23 @@ export const ENGINE_REFUSED = "wuwa_calc could not run this team at this account
  *  runs his rotations at the player's own sequences, builds and enemy profiles: such a run costs that one team, worded,
  *  never a bare engine error or the caller's whole list. A `RunError` of the seam's own passes through untouched. */
 function runOrRefuse(E: RileyEngine, teamKey: string, members: any[], combos: any[], traced: boolean): any {
+  return runTeamOrRefuse(E.teamrun, teamKey, members, combos, traced);
+}
+
+/** A throw of his, worded for a player: a `RunError` (reason "error") naming the team's three. A `RunError` of the
+ *  seam's own passes through untouched. */
+export function refusedRun(e: unknown, members: Array<{ name: unknown }>): RunError {
+  if ((e as RunError)?.reason) return e as RunError;
+  const names = members.map((m) => String(m.name)).join(" · ");
+  return runError("error", `${ENGINE_REFUSED} (${names}): ${e instanceof Error ? e.message : String(e)}`);
+}
+
+/** `runOrRefuse` for a caller that holds his `teamrun` module itself (the Rankings importer, the headless Sync). */
+export function runTeamOrRefuse(R: { runTeam: (...a: any[]) => any }, teamKey: string, members: any[], combos: any[], traced: boolean): any {
   try {
-    return E.teamrun.runTeam(teamKey, members, combos, traced);
+    return R.runTeam(teamKey, members, combos, traced);
   } catch (e) {
-    if ((e as RunError)?.reason) throw e;
-    const names = members.map((m) => String(m.name)).join(" · ");
-    throw runError("error", `${ENGINE_REFUSED} (${names}): ${e instanceof Error ? e.message : String(e)}`);
+    throw refusedRun(e, members);
   }
 }
 
@@ -822,7 +833,9 @@ export function solveOne(E: RileyEngine, teamKey: string, opts: RunOptions = {})
     return { ...base, status: "skipped", reason: "noBuild", message: "no build at this account's state (his optimizer found none)", best: null };
   }
   if (solved.scores?.[0]?.error) {
-    return { ...base, status: "skipped", reason: "error", message: String(solved.scores[0].error), best: null };
+    // his solveTeam caught the throw of its own run (since his f63d70a: a press not valid at this state): worded as
+    // every other run of his that stops, with the team's names
+    return { ...base, status: "skipped", reason: "error", message: refusedRun(new Error(String(solved.scores[0].error)), members).message, best: null };
   }
   // the table's row, not the bare best picks: the spread mode settles its main stats (syncTeamsHeadless does the same)
   const fromRows = !!solved.rows?.[0];
@@ -836,7 +849,7 @@ export function solveOne(E: RileyEngine, teamKey: string, opts: RunOptions = {})
     erRolls = R.erRollsFor(teamKey, members, combos);
   } catch (e) {
     // a run of his that stops (a press not valid at this state, `runOrRefuse`) costs this team only
-    const message = (e as RunError)?.reason ? (e as Error).message : `${ENGINE_REFUSED}: ${e instanceof Error ? e.message : String(e)}`;
+    const message = refusedRun(e, members).message;
     return { ...base, status: "skipped", reason: "error", message, best: null };
   }
   const bySlot = new Map<string, number>(score.bySlot);

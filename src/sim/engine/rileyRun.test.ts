@@ -425,6 +425,12 @@ describe("a run his engine stops (since his f63d70a a press not valid at its sta
     expect(out[0]).toMatchObject({ status: "skipped", reason: "error", best: null, message: `${ENGINE_REFUSED} (Shorekeeper · Lynae · Iuno): ${HIS}` });
   });
 
+  it("a solve his solveTeam kept as one errored row (it caught its own run's throw) reads in the same words", () => {
+    const S: RileyEngine = { ...E, solver: { ...E.solver, solveTeam: (...a: any[]) => ({ ...E.solver.solveTeam(...a), scores: [{ error: HIS }] }) } };
+    const out = solveMine(S, [best.teamKey], { account: SYNTHETIC_ACCOUNT, blocked: h.blocked });
+    expect(out[0]).toMatchObject({ status: "skipped", reason: "error", best: null, message: `${ENGINE_REFUSED} (Shorekeeper · Lynae · Iuno): ${HIS}` });
+  });
+
   it("reaches the browser client as a RunError with its reason, and the energy check as one team not measured", async () => {
     const client = createRileyClient({ createWorker: () => inProcessWorker(stopping()), notInApp: holdBack });
     const refused = await client.tracedRun(best.teamKey, best.best!.picks, { account: SYNTHETIC_ACCOUNT }).then(() => null, (e) => e as RunError);
