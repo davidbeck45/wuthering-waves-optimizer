@@ -211,6 +211,18 @@ describe("kit briefs (generated data)", () => {
     expect(changes).toBeGreaterThan(8);
   });
 
+  // CHISA and CHISA_FAST (Riley's f63d70a) share their weapons and echoes and change nothing at any sequence; only
+  // their Intro chain differs (Sawring Blitz 2 / 3 held, or tapped). The breakpoints table merged two such builds into
+  // one entry until 2026-12-02, so /kit/chisa said "All 2 builds press this same loop" over the FAST build's loop
+  it("two builds with the same gear and different loops keep their own loops (Chisa, 2026-12-02)", async () => {
+    const chisa = kits.find((k) => k.name === "Chisa")!;
+    const cast = (id: string) => loopAt(chisa.loadouts.find((l) => l.id === id)!, 0)!.casts.map((c) => c.replace(/ ×\d+$/, ""));
+    expect(cast("CHISA")).toContain("Forte Basic - Sawring Blitz 2 (Hold)");
+    expect(cast("CHISA_FAST")).toContain("Forte Basic - Sawring Blitz 2");
+    expect(cast("CHISA_FAST")).not.toContain("Forte Basic - Sawring Blitz 2 (Hold)");
+    expect((await loadSequenceBreakpoints("Chisa"))!.loadouts.length).toBe(2);
+  });
+
   it("no text on the pages names a datamine site", () => {
     const text = JSON.stringify(file);
     expect(/nanoka|hakush|encore\.moe/i.test(text)).toBe(false);

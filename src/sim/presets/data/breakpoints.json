@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-02T21:16:22.543Z",
+ "generated": "2026-12-02T22:47:49.758Z",
  "wuwaCalcCommit": "641cbb7",
  "resonators": {
   "Aemeath": {
@@ -207,11 +207,25 @@
    "appKey": "Brant",
    "loadouts": [
     {
-     "label": "Unflickering Valor R1 / Emerald of Genesis R1 / Laser Shearer R1 / Bloodpact's Pledge R5 / Lumingloss R1 · Tidebreaking Courage 5pc",
+     "label": "Unflickering Valor R1 / Emerald of Genesis R1 / Laser Shearer R1 / Bloodpact's Pledge R5 / Lumingloss R1 · Tidebreaking Courage 5pc · variant 1",
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 10
+     "intendedTeams": 6
+    },
+    {
+     "label": "Unflickering Valor R1 / Emerald of Genesis R1 / Laser Shearer R1 / Bloodpact's Pledge R5 / Lumingloss R1 · Tidebreaking Courage 5pc · variant 2",
+     "minSequence": 0,
+     "loopChangesAt": [],
+     "changes": {},
+     "intendedTeams": 2
+    },
+    {
+     "label": "Unflickering Valor R1 / Emerald of Genesis R1 / Laser Shearer R1 / Bloodpact's Pledge R5 / Lumingloss R1 · Tidebreaking Courage 5pc · variant 3",
+     "minSequence": 0,
+     "loopChangesAt": [],
+     "changes": {},
+     "intendedTeams": 2
     }
    ],
    "sequences": [
@@ -571,11 +585,18 @@
    "appKey": "Chisa",
    "loadouts": [
     {
-     "label": "Kumokiri R1 / Lustrous Razor R1 / Radiance Cleaver R1 / Discord R1 / Wildfire Mark R1 / Autumntrace R1 / Starfield Calibrator R1 · Thread of Severed Fate 3pc + Havoc Eclipse 2pc + Reminiscence: Threnodian - Leviathan",
+     "label": "Kumokiri R1 / Lustrous Razor R1 / Radiance Cleaver R1 / Discord R1 / Wildfire Mark R1 / Autumntrace R1 / Starfield Calibrator R1 · Thread of Severed Fate 3pc + Havoc Eclipse 2pc + Reminiscence: Threnodian - Leviathan · variant 1",
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 28
+     "intendedTeams": 21
+    },
+    {
+     "label": "Kumokiri R1 / Lustrous Razor R1 / Radiance Cleaver R1 / Discord R1 / Wildfire Mark R1 / Autumntrace R1 / Starfield Calibrator R1 · Thread of Severed Fate 3pc + Havoc Eclipse 2pc + Reminiscence: Threnodian - Leviathan · variant 2",
+     "minSequence": 0,
+     "loopChangesAt": [],
+     "changes": {},
+     "intendedTeams": 7
     }
    ],
    "sequences": [
@@ -615,11 +636,18 @@
    "appKey": "Ciaccona",
    "loadouts": [
     {
-     "label": "Woodland Aria R1 / Phasic Homogenizer R1 / Static Mist R1 / Solar Flame R1 · Gusts of Welkin 5pc",
+     "label": "Woodland Aria R1 / Phasic Homogenizer R1 / Static Mist R1 / Solar Flame R1 · Gusts of Welkin 5pc · variant 1",
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 42
+     "intendedTeams": 31
+    },
+    {
+     "label": "Woodland Aria R1 / Phasic Homogenizer R1 / Static Mist R1 / Solar Flame R1 · Gusts of Welkin 5pc · variant 2",
+     "minSequence": 0,
+     "loopChangesAt": [],
+     "changes": {},
+     "intendedTeams": 11
     }
    ],
    "sequences": [
@@ -873,11 +901,18 @@
    "appKey": "Galbrena",
    "loadouts": [
     {
-     "label": "Lux & Umbra R1 / Phasic Homogenizer R1 / Static Mist R1 · Flamewing's Shadow 3pc + Flaming Clawprint 2pc",
+     "label": "Lux & Umbra R1 / Phasic Homogenizer R1 / Static Mist R1 · Flamewing's Shadow 3pc + Flaming Clawprint 2pc · variant 1",
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 25
+     "intendedTeams": 19
+    },
+    {
+     "label": "Lux & Umbra R1 / Phasic Homogenizer R1 / Static Mist R1 · Flamewing's Shadow 3pc + Flaming Clawprint 2pc · variant 2",
+     "minSequence": 0,
+     "loopChangesAt": [],
+     "changes": {},
+     "intendedTeams": 6
     }
    ],
    "sequences": [
@@ -1264,11 +1299,18 @@
    "appKey": "Jinhsi",
    "loadouts": [
     {
-     "label": "Ages of Harvest R1 / Radiance Cleaver R1 / Lustrous Razor R1 · Celestial Light 5pc",
+     "label": "Ages of Harvest R1 / Radiance Cleaver R1 / Lustrous Razor R1 · Celestial Light 5pc · variant 1",
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 18
+     "intendedTeams": 15
+    },
+    {
+     "label": "Ages of Harvest R1 / Radiance Cleaver R1 / Lustrous Razor R1 · Celestial Light 5pc · variant 2",
+     "minSequence": 0,
+     "loopChangesAt": [],
+     "changes": {},
+     "intendedTeams": 3
     }
    ],
    "sequences": [
@@ -1579,11 +1621,18 @@
    "appKey": "LuukHerssen",
    "loadouts": [
     {
-     "label": "Daybreaker's Spine R1 / Pulsation Bracer R1 / Abyss Surges R1 · Rite of Gilded Revelation 5pc",
+     "label": "Daybreaker's Spine R1 / Pulsation Bracer R1 / Abyss Surges R1 · Rite of Gilded Revelation 5pc · variant 1",
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 3
+     "intendedTeams": 2
+    },
+    {
+     "label": "Daybreaker's Spine R1 / Pulsation Bracer R1 / Abyss Surges R1 · Rite of Gilded Revelation 5pc · variant 2",
+     "minSequence": 0,
+     "loopChangesAt": [],
+     "changes": {},
+     "intendedTeams": 1
     }
    ],
    "sequences": [
@@ -1855,11 +1904,25 @@
    "appKey": "Phrolova",
    "loadouts": [
     {
-     "label": "Lethean Elegy R1 / Cosmic Ripples R1 / Stringmaster R1 · Dream of the Lost 3pc + Havoc Eclipse 2pc",
+     "label": "Lethean Elegy R1 / Cosmic Ripples R1 / Stringmaster R1 · Dream of the Lost 3pc + Havoc Eclipse 2pc · variant 1",
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 54
+     "intendedTeams": 21
+    },
+    {
+     "label": "Lethean Elegy R1 / Cosmic Ripples R1 / Stringmaster R1 · Dream of the Lost 3pc + Havoc Eclipse 2pc · variant 2",
+     "minSequence": 0,
+     "loopChangesAt": [],
+     "changes": {},
+     "intendedTeams": 19
+    },
+    {
+     "label": "Lethean Elegy R1 / Cosmic Ripples R1 / Stringmaster R1 · Dream of the Lost 3pc + Havoc Eclipse 2pc · variant 3",
+     "minSequence": 0,
+     "loopChangesAt": [],
+     "changes": {},
+     "intendedTeams": 14
     }
    ],
    "sequences": [
@@ -1899,11 +1962,18 @@
    "appKey": "Qingxiao",
    "loadouts": [
     {
-     "label": "Glint of Clouds R1 / Emerald of Genesis R1 / Laser Shearer R1 / Red Spring R1 / Lumingloss R1 / Feather Edge R1 · Heart of Evil's Purge 5pc",
+     "label": "Glint of Clouds R1 / Emerald of Genesis R1 / Laser Shearer R1 / Red Spring R1 / Lumingloss R1 / Feather Edge R1 · Heart of Evil's Purge 5pc · variant 1",
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 13
+     "intendedTeams": 9
+    },
+    {
+     "label": "Glint of Clouds R1 / Emerald of Genesis R1 / Laser Shearer R1 / Red Spring R1 / Lumingloss R1 / Feather Edge R1 · Heart of Evil's Purge 5pc · variant 2",
+     "minSequence": 0,
+     "loopChangesAt": [],
+     "changes": {},
+     "intendedTeams": 4
     }
    ],
    "sequences": [
@@ -2199,11 +2269,18 @@
    "appKey": "Sigrika",
    "loadouts": [
     {
-     "label": "Solsworn Ciphers R1 / Pulsation Bracer R1 / Abyss Surges R1 · Sound of True Name 5pc",
+     "label": "Solsworn Ciphers R1 / Pulsation Bracer R1 / Abyss Surges R1 · Sound of True Name 5pc · variant 1",
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 18
+     "intendedTeams": 12
+    },
+    {
+     "label": "Solsworn Ciphers R1 / Pulsation Bracer R1 / Abyss Surges R1 · Sound of True Name 5pc · variant 2",
+     "minSequence": 0,
+     "loopChangesAt": [],
+     "changes": {},
+     "intendedTeams": 6
     }
    ],
    "sequences": [
@@ -2243,11 +2320,18 @@
    "appKey": "RoverSpectroFemale",
    "loadouts": [
     {
-     "label": "Emerald of Genesis R1 / Blazing Brilliance R1 / Red Spring R1 / Lumingloss R1 / Feather Edge R1 · Rejuvenating Glow 5pc",
+     "label": "Emerald of Genesis R1 / Blazing Brilliance R1 / Red Spring R1 / Lumingloss R1 / Feather Edge R1 · Rejuvenating Glow 5pc · variant 1",
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 13
+     "intendedTeams": 11
+    },
+    {
+     "label": "Emerald of Genesis R1 / Blazing Brilliance R1 / Red Spring R1 / Lumingloss R1 / Feather Edge R1 · Rejuvenating Glow 5pc · variant 2",
+     "minSequence": 0,
+     "loopChangesAt": [],
+     "changes": {},
+     "intendedTeams": 2
     }
    ],
    "sequences": [
@@ -2353,11 +2437,18 @@
      "intendedTeams": 6
     },
     {
-     "label": "Unspoken Rue R1 / Emerald of Genesis R1 / Red Spring R1 / Lumingloss R1 · Heart of Sworn Vigil 5pc",
+     "label": "Unspoken Rue R1 / Emerald of Genesis R1 / Red Spring R1 / Lumingloss R1 · Heart of Sworn Vigil 5pc · variant 1",
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 6
+     "intendedTeams": 5
+    },
+    {
+     "label": "Unspoken Rue R1 / Emerald of Genesis R1 / Red Spring R1 / Lumingloss R1 · Heart of Sworn Vigil 5pc · variant 2",
+     "minSequence": 0,
+     "loopChangesAt": [],
+     "changes": {},
+     "intendedTeams": 1
     }
    ],
    "sequences": [
