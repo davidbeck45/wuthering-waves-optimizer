@@ -28,12 +28,14 @@ describe("resonators the app has not released", () => {
     expect(app.has("Calcharo") && app.has("Taoqi")).toBe(true);
   });
 
-  it("leave 1,016 of his 1,245 teams fieldable in the app", () => {
-    // 1,021 of 1,250 on his c37c7f4. His 4745416: two Carlotta + Hiyuki lines commented out (−2), Roccia dropped from
+  it("leave 1,040 of his 1,297 teams fieldable in the app", () => {
+    // 1,016 of 1,245 on his 4745416. His f63d70a rewrites Phrolova's block (three loadouts, PHRO_5fba / _4fba / _3fba),
+    // regroups Galbrena's and Zani's lines, adds the CHISA_FAST, ROVER_SPECTRO_FAST and ZANI_SWAP loadouts and comments
+    // out one Hiyuki + Lingyang line: +52 teams, +24 fieldable, +28 with Anna or Lucielle. 1,021 of 1,250 on his c37c7f4. His 4745416: two Carlotta + Hiyuki lines commented out (−2), Roccia dropped from
     // Phrolova's two Qiuyuan lines (−7 fieldable, −1 with Lucielle), a new Cartethyia line with Lynae (+4 fieldable,
     // +1 with Lucielle); Luuk's Sanhua / Denia line became two lines with the same two teams
     const open = h.teams.filter((t) => !t.members.some((m) => h.blocked.includes(m.appKey)));
-    expect([h.teams.length, open.length]).toEqual([1245, 1016]);
+    expect([h.teams.length, open.length]).toEqual([1297, 1040]);
   });
 
   it("are never solved, traced or timed", () => {
