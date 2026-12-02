@@ -67,6 +67,9 @@ describe("tokens", () => {
 
   it("writes waits, named groups, repeats and odd chains", () => {
     expect(tokenText(tokenOf({ action: "Wait 1.52s for Liberation - End Loop's cooldown", cast: null }))).toBe("Wait 1.5s");
+    // his wait row is a press of nobody's: the seam names its cast "None" (CAST_NAME[Cast.None]), as on David's
+    // Sigrika · Mornye + Lucilla, where it read as a press "Where Trust Leads…" in Lucilla's visit
+    expect(tokenOf({ action: "Wait 0.27s for Liberation - Where Trust Leads Me!'s cooldown", cast: "None" })).toMatchObject({ kind: "wait", text: "Wait", suffix: "0.3s" });
     expect(tokenText(tokenOf({ action: "Skill - Afterlife's Guide", label: "Skill - Scorching Yang + Afterlife's Guide", cast: "Skill" }))).toBe("E +1");
     expect(tokenText(tokenOf({ action: "Basic - Vining Waltz 4", label: "Basic - Vining Waltz 123H4", cast: "Basic" }))).toBe("BA123H4");
     expect(tokenOf({ action: "Some Hit", label: "Some Hit x4", cast: "Basic" })).toMatchObject({ suffix: "×4", count: 4 });

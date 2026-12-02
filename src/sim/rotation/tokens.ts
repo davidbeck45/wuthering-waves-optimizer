@@ -107,7 +107,8 @@ export function tokenOf(row: Pick<RunRow, "action" | "label" | "cast" | "tag">):
   const base = { name, ...(tag ? { tag } : {}), ...(cancel ? { cancel } : {}) };
 
   const wait = WAIT_RE.exec(row.action);
-  if (wait && row.cast == null) return { ...base, kind: "wait", text: "Wait", suffix: `${Number(wait[1]).toFixed(1)}s`, count: 1 };
+  // a wait is nobody's press: the seam writes its cast as his CAST_NAME[Cast.None], "None" (null in older runs)
+  if (wait && (row.cast == null || row.cast === "None")) return { ...base, kind: "wait", text: "Wait", suffix: `${Number(wait[1]).toFixed(1)}s`, count: 1 };
 
   // the press: its label's prefix where the line is a folded group ("Forte - Polychrome Leap 123" reads off the
   // action "Forte Basic - …"), the action's own prefix, then his cast kind
