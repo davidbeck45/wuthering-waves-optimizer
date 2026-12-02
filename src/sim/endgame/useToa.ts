@@ -24,7 +24,7 @@ import {
   type ServerRegionId,
   type ToaSeason,
 } from "./toaData";
-import { checkKey, failedTeams, pinnedAccounts, planInputOf, rankFloor, runToaCheck, type CandidateTeam, type FloorResult, type Progress, type ToaCheck } from "./toaRun";
+import { checkKey, failedTeams, stoppedTeams, pinnedAccounts, planInputOf, rankFloor, runToaCheck, type CandidateTeam, type FloorResult, type Progress, type ToaCheck } from "./toaRun";
 import { nearMisses, planAlternatives, planVigor, type Plan, type PlanAlternative } from "./vigorPlan";
 
 export const PREFS_KEY = "wtplus:endgame:prefs";
@@ -229,6 +229,8 @@ export function useToa() {
 
   /** teams the check on screen could not time */
   const failedCount = computed(() => (check.value ? failedTeams(check.value).length : 0));
+  /** teams the engine stopped at the account's state, with its words */
+  const stopped = computed(() => (check.value ? stoppedTeams(check.value) : []));
 
   const ranked = computed(() => {
     const out = new Map<string, Array<{ result: FloorResult; team: CandidateTeam }>>();
@@ -270,6 +272,7 @@ export function useToa() {
     canTime,
     check,
     failedCount,
+    stopped,
     running,
     progress,
     error,

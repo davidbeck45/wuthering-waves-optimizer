@@ -5,7 +5,7 @@
 // Pure orchestration: no Vue, no stores. The release guard rides on the runner (`solveMine` skips a team with a
 // member the app hasn't released (Lily until 3.8, nobody today) and `curves` refuses one), and `fieldableKeys` only offers teams whose
 // every member the account owns.
-import type { FightCurve, MineSolve, RileyAccount, RileyPick, RileyTeamInfo, RunMember } from "../engine/rileyRun";
+import { ENGINE_REFUSED, type FightCurve, type MineSolve, type RileyAccount, type RileyPick, type RileyTeamInfo, type RunMember } from "../engine/rileyRun";
 import { rampAt, type FloorProfileSpec } from "./effects";
 import { crestsFor, teamSignature } from "./crests";
 import { killTime, type TimeFactor } from "./killTime";
@@ -234,7 +234,20 @@ const failed = (season: ToaSeason, team: CandidateTeam, error: string): FloorRes
  *  a worker that ran out of memory left David's first saved team out of every visit's plan). */
 export function failedTeams(check: Pick<ToaCheck, "results" | "candidates">): string[] {
   const ids = new Set(check.candidates.map((c) => c.id));
-  return [...new Set(check.results.filter((r) => r.error && ids.has(r.teamId)).map((r) => r.teamId))];
+  return [...new Set(check.results.filter((r) => r.error && !isStopped(r.error) && ids.has(r.teamId)).map((r) => r.teamId))];
+}
+
+/** A run Riley's engine stopped (since his f63d70a a press not valid at the account's state throws; the seam words it
+ *  `ENGINE_REFUSED`, naming the team): the same on every try, so it is neither retried nor a reason to drop the check. */
+const isStopped = (error: string): boolean => error.startsWith(ENGINE_REFUSED);
+
+/** The candidates the engine stopped, each once, with the seam's words (which team, which press, what it needs). They
+ *  drop out of the floors and the plan like a failed team, but the check is kept: another try gives the same. */
+export function stoppedTeams(check: Pick<ToaCheck, "results" | "candidates">): Array<{ teamId: string; message: string }> {
+  const ids = new Set(check.candidates.map((c) => c.id));
+  const out = new Map<string, string>();
+  for (const r of check.results) if (r.error && isStopped(r.error) && ids.has(r.teamId) && !out.has(r.teamId)) out.set(r.teamId, r.error);
+  return [...out].map(([teamId, message]) => ({ teamId, message }));
 }
 
 /** Tries per team: a worker that crashed starts afresh on the next ask (rileyClient), so a second try usually works. */
@@ -298,6 +311,7 @@ export async function runToaCheck(
         } catch (e) {
           if (signal?.aborted) throw e;
           mine = failed(season, team, e instanceof Error ? e.message : String(e));
+          if (isStopped(mine[0]?.error ?? "")) break;
         }
       }
       timed.set(`${team.id}|${team.rowKey}`, mine);

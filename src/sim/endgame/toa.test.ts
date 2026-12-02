@@ -22,7 +22,8 @@ import {
   type ToaIndex,
   type ToaSeason,
 } from "./toaData";
-import { checkKey, failedTeams, fieldableKeys, floorFactor, pickCandidates, pinnedAccounts, planInputOf, rankFloor, runToaCheck, seasonProfiles, type ToaCheck, type ToaRunner } from "./toaRun";
+import { ENGINE_REFUSED } from "../engine/rileyRun";
+import { checkKey, failedTeams, stoppedTeams, fieldableKeys, floorFactor, pickCandidates, pinnedAccounts, planInputOf, rankFloor, runToaCheck, seasonProfiles, type ToaCheck, type ToaRunner } from "./toaRun";
 import { nearMisses, planAlternatives, planVigor, vigorPool, type PlanInput, type PlanStage } from "./vigorPlan";
 
 const DAY = 86_400_000;
@@ -688,6 +689,21 @@ describe("candidates", () => {
       expect(failedTeams(partials[0]!)).toHaveLength(1);
       expect(failedTeams(check)).toEqual([]);
       expect(r.tries()).toBe(3);
+    });
+
+    it("a team Riley's engine stops at the account's state is named with the seam's words, not retried, and does not drop the check", async () => {
+      const words = `${ENGINE_REFUSED} (A · B · C): C: Skill - X is cast where it isn't valid — it needs Sequence 2`;
+      let tries = 0;
+      const r: ToaRunner = { ...runner(0), curves: async (k, _p, specs) => {
+        if (k === "t1") { tries++; throw Object.assign(new Error(words), { reason: "error" }); }
+        return specs.map(() => ({ teamKey: k, rowKey: k, commit: "test", total: dps[k]!, ...curve(dps[k]!) }));
+      } };
+      const check = await runToaCheck(r, await S41(), { account, limit: 5 });
+      const id = check.candidates.find((c) => c.teamKey === "t1")!.id;
+      expect(stoppedTeams(check)).toEqual([{ teamId: id, message: words }]);
+      // not a crash: the check is kept (useToa keeps a check only when failedTeams is empty), and one try is enough
+      expect(failedTeams(check)).toEqual([]);
+      expect(tries).toBe(1);
     });
   });
 });

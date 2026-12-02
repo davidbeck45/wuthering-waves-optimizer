@@ -73,6 +73,15 @@
       </span>
       <button type="button" class="btn btn-sm" data-test-toa-failed-retry @click="compute()">Try again</button>
     </div>
+    <div v-if="check && !running && !check.partial && stopped.length" role="status" class="alert max-sm:text-left max-sm:justify-items-start mb-4 text-sm grid" data-test-toa-stopped>
+      <span>
+        <b>{{ stopped.length }} {{ stopped.length === 1 ? "team" : "teams" }} wuwa_calc could not run at your account's state</b>, so the floors and
+        the plan leave {{ stopped.length === 1 ? "it" : "them" }} out:
+      </span>
+      <ul class="list-disc pl-5 text-xs">
+        <li v-for="s in stopped" :key="s.teamId">{{ s.message }}</li>
+      </ul>
+    </div>
 
     <WorkStatus :busy="running" busy-text="Working out your Tower of Adversity plan" :done-text="error ? '' : failedCount ? `Tower of Adversity plan finished without ${failedCount} ${failedCount === 1 ? 'team' : 'teams'} it could not time` : 'Tower of Adversity plan finished'" />
     <div v-if="running" class="card bg-base-100 border border-base-300 shadow-sm mb-4" data-test-toa-progress>
@@ -97,7 +106,7 @@
           </button>
         </div>
         <div class="flex items-center gap-2 ml-auto max-sm:w-full max-sm:justify-between">
-          <span v-if="check && (!running || check.partial)" class="text-xs opacity-60" data-test-toa-summary>{{ check.candidates.length - failedCount }} teams timed<template v-if="failedCount"> · {{ failedCount }} could not be timed</template> · {{ check.scanned }} solved<template v-if="check.partial"> · {{ running ? "your saved teams so far, the rest still solving" : "your saved teams only" }}</template></span>
+          <span v-if="check && (!running || check.partial)" class="text-xs opacity-60" data-test-toa-summary>{{ check.candidates.length - failedCount - stopped.length }} teams timed<template v-if="failedCount + stopped.length"> · {{ failedCount + stopped.length }} could not be timed</template> · {{ check.scanned }} solved<template v-if="check.partial"> · {{ running ? "your saved teams so far, the rest still solving" : "your saved teams only" }}</template></span>
           <button v-if="hasAccount" type="button" class="btn btn-sm" :disabled="running || !status.current || !canTime" data-test-toa-recompute @click="compute()">
             {{ check ? "Recompute" : "Check my teams" }}
           </button>
@@ -250,6 +259,7 @@ const {
   canTime,
   check,
   failedCount,
+  stopped,
   running,
   progress,
   error,
