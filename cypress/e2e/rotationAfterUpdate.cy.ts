@@ -28,9 +28,12 @@ describe("rotation after a wuwa_calc update", () => {
 
   it("stores a team key with its members, and reads it as them once the key names another team", () => {
     cy.viewport(1280, 900);
-    cy.visit("/rotation#team=t622", seed(null)); // Shorekeeper · Lynae · Iuno on wuwa_calc c37c7f4 (t425 on 821f8db, a team with an unreleased resonator now): this test is about a stored key, so it names one
+    // This test is about a stored key, so it names one; which team that key is moves with every update of his list
+    // (t622 was Shorekeeper · Lynae · Iuno on c37c7f4 and is Buling · Lynae · Iuno on 4745416, where the test still said
+    // "Shorekeeper" and went red). So it asserts that three members are stored beside the key, whoever they are.
+    cy.visit("/rotation#team=t622", seed(null));
     cy.get("[data-test-rotation-cue]", { timeout: 90000 }).should("be.visible");
-    cy.window().its("localStorage").invoke("getItem", "wtplus:rotation:v1").should("match", /"last":"#team=t622&chars=[^"]*Shorekeeper/);
+    cy.window().its("localStorage").invoke("getItem", "wtplus:rotation:v1").should("match", /"last":"#team=t622&chars=[^",]+,[^",]+,[^",]+"/);
     cy.visit("/rotation");
     cy.get("[data-test-rotation-continue]", { timeout: 90000 }).should("have.attr", "href").and("match", /team=t622&chars=/);
     // the same members under a key that is another team now: the members win, and the page says why
