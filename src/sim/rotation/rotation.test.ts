@@ -126,10 +126,12 @@ describe("extract on the fixture", () => {
       }
     }
     expect(checked).toBeGreaterThan(6);
-    // Lynae's loop visit fills her bar on the Echo, before her Liberation
+    // Lynae's loop visit fills the bar on Forte Basic - Visual Impact, before the Liberation (since Riley's 4745416
+    // the Liberation and the three insta echoes come after Visual Impact; on c37c7f4 the bar filled on the Echo)
     const lynae = model.visits.find((v) => v.section === 1 && RUN.members[v.member]!.name === "Lynae")!;
     const cp = lynae.checkpoints.find((c) => c.kind === "energy")!;
-    expect(tokenText(lynae.chips[cp.after]!)).toBe("Echo");
+    expect(tokenText(lynae.chips[cp.after]!)).toBe("BA");
+    expect(RUN.rows[cp.row]!.action).toBe("Forte Basic - Visual Impact");
     expect(lynae.chips.findIndex((c) => c.text === "R")).toBeGreaterThan(cp.after);
   });
 
@@ -256,7 +258,7 @@ describe("the cue plan", () => {
     const loop = plan.blocks[1]!;
     expect(RUN.members[loop.visits[0]!.member]!.name).toBe("Shorekeeper");
     expect(loop.visits[0]!.chips[0]!.text).toBe("Intro");
-    expect(loop.seconds).toBeCloseTo(26.1167, 3); // 25.1333 on 821f8db, 26.55 on wuwa_calc e95d4e6
+    expect(loop.seconds).toBeCloseTo(25.5333, 3); // 26.1167 on c37c7f4, 25.1333 on 821f8db, 26.55 on wuwa_calc e95d4e6
     expect(plan.loopTarget).toBe(loop.seconds);
     // since his 211d7d0 the fight closes on the last loop's Outro (Iuno's, frame 6145): no cut-off swap-in follows it,
     // so nothing is dropped as a wrap (on e95d4e6 Shorekeeper's Intro at 6430 was, cut off by the end at 6511)
@@ -338,9 +340,11 @@ describe("the Discord export", () => {
     const text = discordText(pinned, cuePlan(pinned), { url: "https://example.test/rotation#team=t404", spreadLabel: "my echoes" });
     expect(text).toMatchSnapshot();
     expect(text.split("\n").filter((l) => l.startsWith("> "))).toHaveLength(6);
-    expect(text).toContain("__Loop ×3__ (26.1 s)");
-    // a cancel the 8dab999 run reads off the cut (dash / jump / swap), none on 821f8db's written tags here; 6.7 s on 821f8db, 7.1 s on e95d4e6
-    expect(text).toContain("> **Lynae** Intro › E › Echo › R › BA [jump] › BA×3 › BA [swap] › Outro · 6.8 s");
+    expect(text).toContain("__Loop ×3__ (25.5 s)");
+    // a cancel the 8dab999 run reads off the cut (dash / jump / swap), none on 821f8db's written tags here; 6.7 s on 821f8db, 7.1 s on e95d4e6;
+    // "Intro › E › Echo › R › BA [jump] › BA×3 › BA [swap] › Outro · 6.8 s" on c37c7f4: since 4745416 the Liberation and
+    // echoes close the visit and Visual Impact is cut by the animated Outro, which his report words "cancel", not "swap"
+    expect(text).toContain("> **Lynae** Intro › E › BA [jump] › BA×3 › BA › R › Echo › Outro · 7.3 s");
     expect(text.length).toBeLessThan(DISCORD_LIMIT);
     expect(text).toContain("…then Shorekeeper again: the loop starts over.");
   });
@@ -423,7 +427,7 @@ describe("the play-mode clock", () => {
     s = advancePlayer(s, plan, 30000);
     expect(s.step).toBe(plan.loopStart);
     expect(s.laps).toEqual([{ section: 0, seconds: 29, target: plan.passSeconds[0] }]);
-    expect(gapText(29, plan.passSeconds[0]!)).toMatch(/^\+1\.0 s$/); // the opener is 28.0 s on 8dab999 (27.0 on 821f8db, 27.5 on e95d4e6)
+    expect(gapText(29, plan.passSeconds[0]!)).toMatch(/^\+0\.5 s$/); // the opener is 28.5 s on 4745416 (28.0 s on c37c7f4 and 8dab999, 27.0 on 821f8db, 27.5 on e95d4e6)
     // to the last swap of loop 3, then round to loop 1 again
     let t = 30000;
     while (s.step < plan.steps.length - 1) s = advancePlayer(s, plan, (t += 9000));

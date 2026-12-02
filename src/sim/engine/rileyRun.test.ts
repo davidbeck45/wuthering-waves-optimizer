@@ -137,10 +137,10 @@ describe("tracedRun → RunLite", () => {
     expect(run.hits.every((x) => x[0] <= frames)).toBe(true);
     expect(Object.values(run.bySlot).reduce((a, b) => a + b, 0)).toBeCloseTo(run.total, 1);
     // the rotations that finished inside the fight, one time and one total each: since Riley's c37c7f4 the fight plays
-    // the full 2 minutes and the one the cut stopped part-way has neither (the fixture's loops end at 106.4 s of 120)
+    // the full 2 minutes and the one the cut stopped part-way has neither (the fixture's loops end at 105.1 s of 120; 106.4 s on his c37c7f4)
     expect(run.sectionSeconds).toHaveLength(run.sectionTotals.length);
     expect(run.seconds).toBe(120);
-    expect(run.sectionSeconds.reduce((a, b) => a + b, 0)).toBeCloseTo(106.3834, 3);
+    expect(run.sectionSeconds.reduce((a, b) => a + b, 0)).toBeCloseTo(105.0832, 3);
     expect(run.rows.some((r) => r.section === run.sectionSeconds.length)).toBe(true);
     expect(run.slots.slice(0, 3)).toEqual(SYNTHETIC_TEAM);
     expect(run.slots).toContain("Tune Break");

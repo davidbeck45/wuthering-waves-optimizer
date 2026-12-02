@@ -21,7 +21,8 @@ const LOAD = 60_000;
 /** Totals the engine WITHOUT the profile hooks gave these picks on the synthetic account: the fork's bd1874c (Riley's
  *  c37c7f4 and the four `mine` / "My build" patches, not the profile one) from a pristine `git archive`, and Riley's own
  *  c37c7f4 for the two teams without a "My build" pick — all three to the cent. The profile must leave them untouched.
- *  (On 211d7d0 / the fork's 5227416 they were 91,720.01, 68,546.11 and 80,638.77.)
+ *  (On 211d7d0 / the fork's 5227416 they were 91,720.01, 68,546.11 and 80,638.77; on c37c7f4 / the fork's 1451031
+ *  81,608.68, 65,029.04 and 71,362.84. These are the fork's 2df5c5c = his 4745416 + the patches, read off the test itself.)
  *  A team is found by its members (`keyOf`): his keys are positions in his list and move with his commits (t404 and
  *  t157 of his 7bcbb24 are t425 and t140 of his 211d7d0). */
 const PINNED: Array<{ names: string[]; picks: RileyPick[]; total: number; sectionTotals: number[] }> = [
@@ -32,8 +33,8 @@ const PINNED: Array<{ names: string[]; picks: RileyPick[]; total: number; sectio
       { weapon: 0, echo: 1, mainstat: 11, sequence: 0, refine: 0, matrix: false, highSubs: false, mySubs: false },
       { weapon: 0, echo: 0, mainstat: 5, sequence: 0, refine: 0, matrix: false, highSubs: false, mySubs: true },
     ],
-    total: 81608.68,
-    sectionTotals: [2015235, 2374622, 2374622, 2374622],
+    total: 81874.48,
+    sectionTotals: [2005532, 2373994, 2373994, 2373994],
   },
   {
     // Suoming's Electro team
@@ -43,8 +44,8 @@ const PINNED: Array<{ names: string[]; picks: RileyPick[]; total: number; sectio
       { weapon: 0, echo: 0, mainstat: 5, sequence: 0, refine: 0, matrix: false, highSubs: false, mySubs: false },
       { weapon: 0, echo: 0, mainstat: 4, sequence: 0, refine: 0, matrix: false, highSubs: false, mySubs: false },
     ],
-    total: 65029.04,
-    sectionTotals: [1599878, 1616823, 1751434, 1612585],
+    total: 66814.72,
+    sectionTotals: [1654210, 1676732, 1807106, 1672495],
   },
   {
     // Xuanling's Havoc team
@@ -54,8 +55,8 @@ const PINNED: Array<{ names: string[]; picks: RileyPick[]; total: number; sectio
       { weapon: 0, echo: 0, mainstat: 2, sequence: 6, refine: 0, matrix: false, highSubs: false, mySubs: false },
       { weapon: 0, echo: 0, mainstat: 5, sequence: 0, refine: 0, matrix: false, highSubs: false, mySubs: false },
     ],
-    total: 71362.84,
-    sectionTotals: [1738178, 1835933, 1849642, 1858970],
+    total: 79720.13,
+    sectionTotals: [1969272, 2066613, 2089038, 2098387],
   },
 ];
 
