@@ -2255,3 +2255,19 @@ html.wt-ai-docked #wt-app .contain {
     padding-right: 0.3rem;
   }
 }
+
+/* ---------------------------------------------------------------------------------------------
+   44. Riley's hover panels on a phone (batch 10, 2026-12-01). Since his 97e3b9d a panel (`.pop`, on <body>) is a
+       `position: fixed` popover in the browser's top layer, placed at its cell and clamped 6 px off the left edge; his
+       panels have no width limit of their own (nowrap tables), so the team page's resonator panel (445 px at 130 %
+       text) and a Total DPR breakdown (511 px) ran off a 412 px screen, and a fixed box's cut part cannot be scrolled
+       to. Held to the screen here, and scrolled inside; `:popover-open` outweighs his `.pop.dpr { overflow: hidden }`.
+       His placing measures the box after it is shown, so it already sees the capped size. */
+@media (max-width: 767px) {
+  body > .pop:popover-open {
+    max-width: calc(100vw - 12px);
+    max-height: calc(100dvh - 12px);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+}
