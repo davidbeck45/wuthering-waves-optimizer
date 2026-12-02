@@ -126,6 +126,18 @@ function guardOverlay(page: Page): void {
   });
   overlayGuard.observe(page.root, { childList: true, subtree: true });
 }
+/** His showError() lifts the box onto <body>, a manual popover in the browser's top layer (page/layer.ts), and keeps it
+ *  up. `returnOverlay` only moves it when this page adopted it from elsewhere: a first visit here makes the box, so it
+ *  stayed on <body> and stood over every page of the app after the nav, a blurred veil with the error and no close.
+ *  Out of the layer into the page on leave; the next mount here lifts it again with his lift(). */
+let overlayAside = false;
+function setOverlayAside(page: Page | undefined): void {
+  const el: HTMLElement | undefined = shared?.loading.overlay;
+  if (!page || el?.parentElement !== document.body) return;
+  if (el.matches(":popover-open")) el.hidePopover();
+  page.root.firstElementChild!.appendChild(el);
+  overlayAside = true;
+}
 /** /rankings built its own `#loading` after his loading.ts took ours: put his loading.ts's box in its place. */
 let rankingsWatch: MutationObserver | null = null;
 function watchRankingsOverlay(): void {
@@ -363,6 +375,10 @@ export async function mountRileyPage(kind: RileyPageKind, host: HTMLElement, r: 
   if (current !== kind) return;
   adoptOverlay(page);
   guardOverlay(page);
+  if (overlayAside) {
+    overlayAside = false;
+    (await import("@skittle/page/layer")).lift(shared!.loading.overlay);
+  }
   if (kind === "tierlist") watchBoardRoot();
   registerAccount(lastAccount);
   if (kind === "value") applyOwned();
@@ -427,6 +443,7 @@ export function unmountRileyPage(kind: RileyPageKind): void {
   page?.root.removeEventListener("change", onValueChange);
   page?.root.removeEventListener("change", onCostChange);
   page?.root.removeEventListener("click", onValueClick);
+  setOverlayAside(page);
   returnOverlay();
   page?.root.remove();
   if (current === kind) current = null;
