@@ -1,18 +1,18 @@
 [
  {
   "name": "Zhezhi S6 Rime-Draped Sprouts R5 · Mornye + Lingyang · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Rime-Draped Sprouts R5, Empyrean Anthem 5pc, main stats 43311 CR Glacio Glacio atk atk. Team: Mornye + Lingyang: 35,212 DPS for Zhezhi of 95,057 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Rime-Draped Sprouts R5, Empyrean Anthem 5pc, main stats 43311 CR Glacio Glacio atk atk. Team: Mornye + Lingyang: 34,869 DPS for Zhezhi of 93,975 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Zhezhi S6 Rime-Draped Sprouts R5 · Mornye + Lingyang · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Rime-Draped Sprouts R5, Empyrean Anthem 5pc, main stats 43311 CR Glacio Glacio atk atk. Team: Mornye + Lingyang: 35,212 DPS for Zhezhi of 95,057 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Rime-Draped Sprouts R5, Empyrean Anthem 5pc, main stats 43311 CR Glacio Glacio atk atk. Team: Mornye + Lingyang: 34,869 DPS for Zhezhi of 93,975 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {
      "order": 1,
      "key": "InklitSpiritDMG",
      "type": "liberation",
-     "count": 3,
+     "count": 2,
      "buffs": [],
      "isDisabled": false
     },
@@ -268,7 +268,7 @@
     },
     {
      "order": 33,
-     "key": "StrokeOfGeniusDMG",
+     "key": "CreationsZenithDMG",
      "type": "forteCircuit",
      "count": 1,
      "buffs": [],
@@ -276,7 +276,7 @@
     },
     {
      "order": 34,
-     "key": "CreationsZenithDMG",
+     "key": "StrokeOfGeniusDMG",
      "type": "forteCircuit",
      "count": 1,
      "buffs": [],
@@ -391,18 +391,18 @@
  },
  {
   "name": "Zhezhi S6 Rime-Draped Sprouts R5 · Shorekeeper + Lingyang · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Rime-Draped Sprouts R5, Empyrean Anthem 5pc, main stats 43311 CR Glacio Glacio atk atk. Team: Shorekeeper + Lingyang: 34,965 DPS for Zhezhi of 86,337 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Rime-Draped Sprouts R5, Empyrean Anthem 5pc, main stats 43311 CR Glacio Glacio atk atk. Team: Shorekeeper + Lingyang: 34,486 DPS for Zhezhi of 85,196 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Zhezhi S6 Rime-Draped Sprouts R5 · Shorekeeper + Lingyang · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Rime-Draped Sprouts R5, Empyrean Anthem 5pc, main stats 43311 CR Glacio Glacio atk atk. Team: Shorekeeper + Lingyang: 34,965 DPS for Zhezhi of 86,337 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Rime-Draped Sprouts R5, Empyrean Anthem 5pc, main stats 43311 CR Glacio Glacio atk atk. Team: Shorekeeper + Lingyang: 34,486 DPS for Zhezhi of 85,196 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {
      "order": 1,
      "key": "InklitSpiritDMG",
      "type": "liberation",
-     "count": 3,
+     "count": 2,
      "buffs": [],
      "isDisabled": false
     },
@@ -666,14 +666,6 @@
     },
     {
      "order": 34,
-     "key": "StrokeOfGeniusDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 35,
      "key": "InklitSpiritDMG",
      "type": "liberation",
      "count": 1,
@@ -681,8 +673,16 @@
      "isDisabled": false
     },
     {
-     "order": 36,
+     "order": 35,
      "key": "CreationsZenithDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 36,
+     "key": "StrokeOfGeniusDMG",
      "type": "forteCircuit",
      "count": 1,
      "buffs": [],
@@ -690,16 +690,16 @@
     },
     {
      "order": 37,
-     "key": "CreationsZenithDMG",
-     "type": "forteCircuit",
+     "key": "InklitSpiritDMG",
+     "type": "liberation",
      "count": 1,
      "buffs": [],
      "isDisabled": false
     },
     {
      "order": 38,
-     "key": "CreationsZenithDMG",
-     "type": "forteCircuit",
+     "key": "SequenceNode5CompositionsClue",
+     "type": "liberation",
      "count": 1,
      "buffs": [],
      "isDisabled": false
@@ -714,16 +714,16 @@
     },
     {
      "order": 40,
-     "key": "InklitSpiritDMG",
-     "type": "liberation",
+     "key": "CreationsZenithDMG",
+     "type": "forteCircuit",
      "count": 1,
      "buffs": [],
      "isDisabled": false
     },
     {
      "order": 41,
-     "key": "SequenceNode5CompositionsClue",
-     "type": "liberation",
+     "key": "CreationsZenithDMG",
+     "type": "forteCircuit",
      "count": 1,
      "buffs": [],
      "isDisabled": false
@@ -787,6 +787,14 @@
     {
      "order": 49,
      "key": "SequenceNode5CompositionsClue",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 50,
+     "key": "InklitSpiritDMG",
      "type": "liberation",
      "count": 1,
      "buffs": [],
@@ -797,18 +805,18 @@
  },
  {
   "name": "Zhezhi S6 Rime-Draped Sprouts R5 · Shorekeeper + Jinhsi · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Rime-Draped Sprouts R5, Empyrean Anthem 5pc, main stats 43311 CR Glacio Glacio atk atk. Team: Shorekeeper + Jinhsi: 34,657 DPS for Zhezhi of 129,102 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Rime-Draped Sprouts R5, Empyrean Anthem 5pc, main stats 43311 CR Glacio Glacio atk atk. Team: Shorekeeper + Jinhsi: 32,951 DPS for Zhezhi of 129,595 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.83 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Zhezhi S6 Rime-Draped Sprouts R5 · Shorekeeper + Jinhsi · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Rime-Draped Sprouts R5, Empyrean Anthem 5pc, main stats 43311 CR Glacio Glacio atk atk. Team: Shorekeeper + Jinhsi: 34,657 DPS for Zhezhi of 129,102 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
-   "duration": 25,
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Rime-Draped Sprouts R5, Empyrean Anthem 5pc, main stats 43311 CR Glacio Glacio atk atk. Team: Shorekeeper + Jinhsi: 32,951 DPS for Zhezhi of 129,595 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.83 s (the team's loop).",
+   "duration": 25.83,
    "actions": [
     {
      "order": 1,
      "key": "InklitSpiritDMG",
      "type": "liberation",
-     "count": 2,
+     "count": 1,
      "buffs": [],
      "isDisabled": false
     },
@@ -872,7 +880,7 @@
      "order": 9,
      "key": "InklitSpiritDMG",
      "type": "liberation",
-     "count": 1,
+     "count": 2,
      "buffs": [],
      "isDisabled": false
     },
@@ -888,7 +896,7 @@
      "order": 11,
      "key": "InklitSpiritDMG",
      "type": "liberation",
-     "count": 2,
+     "count": 1,
      "buffs": [],
      "isDisabled": false
     },
@@ -902,6 +910,14 @@
     },
     {
      "order": 13,
+     "key": "InklitSpiritDMG",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 14,
      "key": "NormalAttackStage1DMG",
      "type": "basic",
      "count": 1,
@@ -909,7 +925,7 @@
      "isDisabled": false
     },
     {
-     "order": 14,
+     "order": 15,
      "key": "NormalAttackStage2DMG",
      "type": "basic",
      "count": 1,
@@ -917,7 +933,7 @@
      "isDisabled": false
     },
     {
-     "order": 15,
+     "order": 16,
      "key": "NormalAttackStage3DMG",
      "type": "basic",
      "count": 1,
@@ -925,7 +941,7 @@
      "isDisabled": false
     },
     {
-     "order": 16,
+     "order": 17,
      "key": "InklitSpiritDMG",
      "type": "liberation",
      "count": 2,
@@ -933,18 +949,8 @@
      "isDisabled": false
     },
     {
-     "order": 17,
-     "key": "NightmareLampylumenMyriadDMG",
-     "type": "echoAttacks",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false,
-     "mainEcho": "NightmareLampylumenMyriad",
-     "mainEchoRank": 5
-    },
-    {
      "order": 18,
-     "key": "InklitSpiritDMG",
+     "key": "SequenceNode5CompositionsClue",
      "type": "liberation",
      "count": 1,
      "buffs": [],
@@ -952,11 +958,13 @@
     },
     {
      "order": 19,
-     "key": "SequenceNode5CompositionsClue",
-     "type": "liberation",
+     "key": "NightmareLampylumenMyriadDMG",
+     "type": "echoAttacks",
      "count": 1,
      "buffs": [],
-     "isDisabled": false
+     "isDisabled": false,
+     "mainEcho": "NightmareLampylumenMyriad",
+     "mainEchoRank": 5
     },
     {
      "order": 20,
@@ -1074,7 +1082,7 @@
      "order": 34,
      "key": "InklitSpiritDMG",
      "type": "liberation",
-     "count": 1,
+     "count": 2,
      "buffs": [],
      "isDisabled": false
     },
@@ -1096,14 +1104,6 @@
     },
     {
      "order": 37,
-     "key": "SequenceNode5CompositionsClue",
-     "type": "liberation",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 38,
      "key": "CompositionDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -1111,7 +1111,7 @@
      "isDisabled": false
     },
     {
-     "order": 39,
+     "order": 38,
      "key": "StrokeOfGeniusDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -1119,9 +1119,17 @@
      "isDisabled": false
     },
     {
-     "order": 40,
+     "order": 39,
      "key": "InklitSpiritDMG",
      "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 40,
+     "key": "CreationsZenithDMG",
+     "type": "forteCircuit",
      "count": 1,
      "buffs": [],
      "isDisabled": false
@@ -1136,15 +1144,15 @@
     },
     {
      "order": 42,
-     "key": "CreationsZenithDMG",
-     "type": "forteCircuit",
+     "key": "InklitSpiritDMG",
+     "type": "liberation",
      "count": 1,
      "buffs": [],
      "isDisabled": false
     },
     {
      "order": 43,
-     "key": "InklitSpiritDMG",
+     "key": "SequenceNode5CompositionsClue",
      "type": "liberation",
      "count": 1,
      "buffs": [],
@@ -1178,7 +1186,7 @@
      "order": 47,
      "key": "InklitSpiritDMG",
      "type": "liberation",
-     "count": 1,
+     "count": 3,
      "buffs": [],
      "isDisabled": false
     },
@@ -1194,15 +1202,7 @@
      "order": 49,
      "key": "InklitSpiritDMG",
      "type": "liberation",
-     "count": 3,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 50,
-     "key": "SequenceNode5CompositionsClue",
-     "type": "liberation",
-     "count": 1,
+     "count": 2,
      "buffs": [],
      "isDisabled": false
     }
@@ -1211,12 +1211,12 @@
  },
  {
   "name": "Zhezhi S0 Rime-Draped Sprouts R1 · Suisui + Lingyang · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Rime-Draped Sprouts R1, Empyrean Anthem 5pc, main stats 43311 CR Glacio Glacio atk atk. Team: Suisui + Lingyang: 12,871 DPS for Zhezhi of 50,087 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.25 s (the team's loop).",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Rime-Draped Sprouts R1, Empyrean Anthem 5pc, main stats 43311 CR Glacio Glacio atk atk. Team: Suisui + Lingyang: 12,733 DPS for Zhezhi of 48,304 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.80 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Zhezhi S0 Rime-Draped Sprouts R1 · Suisui + Lingyang · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Rime-Draped Sprouts R1, Empyrean Anthem 5pc, main stats 43311 CR Glacio Glacio atk atk. Team: Suisui + Lingyang: 12,871 DPS for Zhezhi of 50,087 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.25 s (the team's loop).",
-   "duration": 25.25,
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Rime-Draped Sprouts R1, Empyrean Anthem 5pc, main stats 43311 CR Glacio Glacio atk atk. Team: Suisui + Lingyang: 12,733 DPS for Zhezhi of 48,304 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.80 s (the team's loop).",
+   "duration": 25.8,
    "actions": [
     {
      "order": 1,
@@ -1238,148 +1238,6 @@
      "order": 3,
      "key": "InklitSpiritDMG",
      "type": "liberation",
-     "count": 2,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 4,
-     "key": "NormalAttackStage1DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 5,
-     "key": "NormalAttackStage2DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 6,
-     "key": "NormalAttackStage3DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 7,
-     "key": "NightmareLampylumenMyriadDMG",
-     "type": "echoAttacks",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false,
-     "mainEcho": "NightmareLampylumenMyriad",
-     "mainEchoRank": 5
-    },
-    {
-     "order": 8,
-     "key": "InklitSpiritDMG",
-     "type": "liberation",
-     "count": 21,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 9,
-     "key": "ManifestationHoldDMG",
-     "type": "skill",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 10,
-     "key": "CompositionDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 11,
-     "key": "InklitSpiritDMG",
-     "type": "liberation",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 12,
-     "key": "StrokeOfGeniusDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 13,
-     "key": "StrokeOfGeniusDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 14,
-     "key": "InklitSpiritDMG",
-     "type": "liberation",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 15,
-     "key": "CreationsZenithDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 16,
-     "key": "InklitSpiritDMG",
-     "type": "liberation",
-     "count": 13,
-     "buffs": [],
-     "isDisabled": false
-    }
-   ]
-  }
- },
- {
-  "name": "Zhezhi S0 Rime-Draped Sprouts R1 · Shorekeeper + Lingyang · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Rime-Draped Sprouts R1, Empyrean Anthem 5pc, main stats 43311 CR Glacio Glacio atk atk. Team: Shorekeeper + Lingyang: 12,762 DPS for Zhezhi of 49,926 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.08 s (the team's loop).",
-  "author": "Riley31415 (wuwa_calc)",
-  "data": {
-   "name": "Zhezhi S0 Rime-Draped Sprouts R1 · Shorekeeper + Lingyang · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Rime-Draped Sprouts R1, Empyrean Anthem 5pc, main stats 43311 CR Glacio Glacio atk atk. Team: Shorekeeper + Lingyang: 12,762 DPS for Zhezhi of 49,926 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.08 s (the team's loop).",
-   "duration": 25.08,
-   "actions": [
-    {
-     "order": 1,
-     "key": "InklitSpiritDMG",
-     "type": "liberation",
-     "count": 5,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 2,
-     "key": "BrillianceInABrushDMG",
-     "type": "intro",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 3,
-     "key": "InklitSpiritDMG",
-     "type": "liberation",
      "count": 1,
      "buffs": [],
      "isDisabled": false
@@ -1460,16 +1318,16 @@
     },
     {
      "order": 13,
-     "key": "StrokeOfGeniusDMG",
-     "type": "forteCircuit",
+     "key": "InklitSpiritDMG",
+     "type": "liberation",
      "count": 1,
      "buffs": [],
      "isDisabled": false
     },
     {
      "order": 14,
-     "key": "InklitSpiritDMG",
-     "type": "liberation",
+     "key": "StrokeOfGeniusDMG",
+     "type": "forteCircuit",
      "count": 1,
      "buffs": [],
      "isDisabled": false
@@ -1484,6 +1342,14 @@
     },
     {
      "order": 16,
+     "key": "InklitSpiritDMG",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 17,
      "key": "InklitSpiritDMG",
      "type": "liberation",
      "count": 13,
@@ -1495,11 +1361,11 @@
  },
  {
   "name": "Zhezhi S0 Rime-Draped Sprouts R1 · Suisui + Jinhsi · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Rime-Draped Sprouts R1, Empyrean Anthem 5pc, main stats 43311 CR Glacio Glacio atk atk. Team: Suisui + Jinhsi: 12,333 DPS for Zhezhi of 85,165 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Rime-Draped Sprouts R1, Empyrean Anthem 5pc, main stats 43311 CR Glacio Glacio atk atk. Team: Suisui + Jinhsi: 12,262 DPS for Zhezhi of 84,728 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Zhezhi S0 Rime-Draped Sprouts R1 · Suisui + Jinhsi · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Rime-Draped Sprouts R1, Empyrean Anthem 5pc, main stats 43311 CR Glacio Glacio atk atk. Team: Suisui + Jinhsi: 12,333 DPS for Zhezhi of 85,165 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Rime-Draped Sprouts R1, Empyrean Anthem 5pc, main stats 43311 CR Glacio Glacio atk atk. Team: Suisui + Jinhsi: 12,262 DPS for Zhezhi of 84,728 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {
@@ -1610,16 +1476,16 @@
     },
     {
      "order": 14,
-     "key": "StrokeOfGeniusDMG",
-     "type": "forteCircuit",
+     "key": "InklitSpiritDMG",
+     "type": "liberation",
      "count": 1,
      "buffs": [],
      "isDisabled": false
     },
     {
      "order": 15,
-     "key": "InklitSpiritDMG",
-     "type": "liberation",
+     "key": "StrokeOfGeniusDMG",
+     "type": "forteCircuit",
      "count": 1,
      "buffs": [],
      "isDisabled": false
@@ -1636,7 +1502,173 @@
      "order": 17,
      "key": "InklitSpiritDMG",
      "type": "liberation",
-     "count": 7,
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 18,
+     "key": "InklitSpiritDMG",
+     "type": "liberation",
+     "count": 6,
+     "buffs": [],
+     "isDisabled": false
+    }
+   ]
+  }
+ },
+ {
+  "name": "Zhezhi S0 Rime-Draped Sprouts R1 · Shorekeeper + Jinhsi · S6R5 DPS · S0R1 team (wuwa_calc)",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Rime-Draped Sprouts R1, Empyrean Anthem 5pc, main stats 43311 CR Glacio Glacio atk atk. Team: Shorekeeper + Jinhsi: 11,875 DPS for Zhezhi of 86,118 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.83 s (the team's loop).",
+  "author": "Riley31415 (wuwa_calc)",
+  "data": {
+   "name": "Zhezhi S0 Rime-Draped Sprouts R1 · Shorekeeper + Jinhsi · S6R5 DPS · S0R1 team (wuwa_calc)",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Rime-Draped Sprouts R1, Empyrean Anthem 5pc, main stats 43311 CR Glacio Glacio atk atk. Team: Shorekeeper + Jinhsi: 11,875 DPS for Zhezhi of 86,118 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.83 s (the team's loop).",
+   "duration": 25.83,
+   "actions": [
+    {
+     "order": 1,
+     "key": "InklitSpiritDMG",
+     "type": "liberation",
+     "count": 12,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 2,
+     "key": "BrillianceInABrushDMG",
+     "type": "intro",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 3,
+     "key": "InklitSpiritDMG",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 4,
+     "key": "NormalAttackStage1DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 5,
+     "key": "NormalAttackStage2DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 6,
+     "key": "NormalAttackStage3DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 7,
+     "key": "InklitSpiritDMG",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 8,
+     "key": "NightmareLampylumenMyriadDMG",
+     "type": "echoAttacks",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "mainEcho": "NightmareLampylumenMyriad",
+     "mainEchoRank": 5
+    },
+    {
+     "order": 9,
+     "key": "InklitSpiritDMG",
+     "type": "liberation",
+     "count": 21,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 10,
+     "key": "ManifestationHoldDMG",
+     "type": "skill",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 11,
+     "key": "CompositionDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 12,
+     "key": "InklitSpiritDMG",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 13,
+     "key": "StrokeOfGeniusDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 14,
+     "key": "InklitSpiritDMG",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 15,
+     "key": "StrokeOfGeniusDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 16,
+     "key": "CreationsZenithDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 17,
+     "key": "InklitSpiritDMG",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 18,
+     "key": "InklitSpiritDMG",
+     "type": "liberation",
+     "count": 5,
      "buffs": [],
      "isDisabled": false
     }

@@ -1,11 +1,11 @@
 [
  {
   "name": "Carlotta S6 The Last Dance R5 · Shorekeeper + Lynae · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, The Last Dance R5, Frosty Resolve 5pc, main stats 43311 CR Glacio Glacio atk atk. Team: Shorekeeper + Lynae (main DPS): 161,143 DPS for Carlotta of 211,149 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Liberation - Death Knell (S6) = DeathKnellDMG × 2.87; Liberation - Fatal Finale (S2) = FatalFinaleDMG × 2.26. Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, The Last Dance R5, Frosty Resolve 5pc, main stats 43311 CR Glacio Glacio atk atk. Team: Shorekeeper + Lynae (main DPS): 158,330 DPS for Carlotta of 210,482 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Liberation - Death Knell (S6) = DeathKnellDMG × 2.87; Liberation - Fatal Finale (S2) = FatalFinaleDMG × 2.26. Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Carlotta S6 The Last Dance R5 · Shorekeeper + Lynae · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, The Last Dance R5, Frosty Resolve 5pc, main stats 43311 CR Glacio Glacio atk atk. Team: Shorekeeper + Lynae (main DPS): 161,143 DPS for Carlotta of 211,149 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Liberation - Death Knell (S6) = DeathKnellDMG × 2.87; Liberation - Fatal Finale (S2) = FatalFinaleDMG × 2.26. Rotation time 25.00 s (the team's loop).",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, The Last Dance R5, Frosty Resolve 5pc, main stats 43311 CR Glacio Glacio atk atk. Team: Shorekeeper + Lynae (main DPS): 158,330 DPS for Carlotta of 210,482 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Liberation - Death Knell (S6) = DeathKnellDMG × 2.87; Liberation - Fatal Finale (S2) = FatalFinaleDMG × 2.26. Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {
@@ -68,20 +68,12 @@
      "order": 8,
      "key": "DeathKnellDMG",
      "type": "liberation",
-     "count": 4,
+     "count": 3,
      "buffs": [],
      "isDisabled": false
     },
     {
      "order": 9,
-     "key": "FatalFinaleDMG",
-     "type": "liberation",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 10,
      "key": "ArtofViolenceDMG",
      "type": "skill",
      "count": 1,
@@ -89,7 +81,23 @@
      "isDisabled": false
     },
     {
+     "order": 10,
+     "key": "DeathKnellDMG",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
      "order": 11,
+     "key": "FatalFinaleDMG",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 12,
      "key": "ChromaticSplendorDMG",
      "type": "skill",
      "count": 1,
@@ -97,7 +105,7 @@
      "isDisabled": false
     },
     {
-     "order": 12,
+     "order": 13,
      "key": "SentryConstructAttack",
      "type": "echoAttacks",
      "count": 1,
@@ -107,7 +115,7 @@
      "mainEchoRank": 5
     },
     {
-     "order": 13,
+     "order": 14,
      "key": "ClosingRemarkDMG",
      "type": "outro",
      "count": 1,
@@ -118,12 +126,12 @@
   }
  },
  {
-  "name": "Carlotta S6 The Last Dance R5 · Mornye + Zhezhi · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, The Last Dance R5, Frosty Resolve 5pc, main stats 43311 CR ATK ATK atk atk. Team: Mornye + Zhezhi (main DPS): 141,296 DPS for Carlotta of 192,181 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Liberation - Death Knell (S6) = DeathKnellDMG × 2.87; Liberation - Fatal Finale (S2) = FatalFinaleDMG × 2.26. Rotation time 25.00 s (the team's loop).",
+  "name": "Carlotta S6 The Last Dance R5 · Verina + Lynae · S6R5 (wuwa_calc)",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, The Last Dance R5, Frosty Resolve 5pc, main stats 43311 CR ATK ATK atk atk. Team: Verina + Lynae (main DPS): 123,113 DPS for Carlotta of 161,073 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Liberation - Death Knell (S6) = DeathKnellDMG × 2.87; Liberation - Fatal Finale (S2) = FatalFinaleDMG × 2.26. Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
-   "name": "Carlotta S6 The Last Dance R5 · Mornye + Zhezhi · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, The Last Dance R5, Frosty Resolve 5pc, main stats 43311 CR ATK ATK atk atk. Team: Mornye + Zhezhi (main DPS): 141,296 DPS for Carlotta of 192,181 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Liberation - Death Knell (S6) = DeathKnellDMG × 2.87; Liberation - Fatal Finale (S2) = FatalFinaleDMG × 2.26. Rotation time 25.00 s (the team's loop).",
+   "name": "Carlotta S6 The Last Dance R5 · Verina + Lynae · S6R5 (wuwa_calc)",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, The Last Dance R5, Frosty Resolve 5pc, main stats 43311 CR ATK ATK atk atk. Team: Verina + Lynae (main DPS): 123,113 DPS for Carlotta of 161,073 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Liberation - Death Knell (S6) = DeathKnellDMG × 2.87; Liberation - Fatal Finale (S2) = FatalFinaleDMG × 2.26. Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {
@@ -186,20 +194,12 @@
      "order": 8,
      "key": "DeathKnellDMG",
      "type": "liberation",
-     "count": 4,
+     "count": 3,
      "buffs": [],
      "isDisabled": false
     },
     {
      "order": 9,
-     "key": "FatalFinaleDMG",
-     "type": "liberation",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 10,
      "key": "ArtofViolenceDMG",
      "type": "skill",
      "count": 1,
@@ -207,7 +207,23 @@
      "isDisabled": false
     },
     {
+     "order": 10,
+     "key": "DeathKnellDMG",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
      "order": 11,
+     "key": "FatalFinaleDMG",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 12,
      "key": "ChromaticSplendorDMG",
      "type": "skill",
      "count": 1,
@@ -215,7 +231,7 @@
      "isDisabled": false
     },
     {
-     "order": 12,
+     "order": 13,
      "key": "SentryConstructAttack",
      "type": "echoAttacks",
      "count": 1,
@@ -225,7 +241,7 @@
      "mainEchoRank": 5
     },
     {
-     "order": 13,
+     "order": 14,
      "key": "ClosingRemarkDMG",
      "type": "outro",
      "count": 1,
@@ -236,13 +252,13 @@
   }
  },
  {
-  "name": "Carlotta S6 The Last Dance R5 · Lily + Zhezhi · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, The Last Dance R5, Frosty Resolve 5pc, main stats 43311 CR ATK Glacio atk atk. Team: Lily + Zhezhi (main DPS): 130,908 DPS for Carlotta of 174,590 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Liberation - Death Knell (S6) = DeathKnellDMG × 2.87; Liberation - Fatal Finale (S2) = FatalFinaleDMG × 2.26. Rotation time 25.00 s (the team's loop).",
+  "name": "Carlotta S6 The Last Dance R5 · Shorekeeper + Zhezhi · S6R5 DPS · S0R1 team (wuwa_calc)",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, The Last Dance R5, Frosty Resolve 5pc, main stats 43311 CR ATK Glacio atk atk. Team: Shorekeeper + Zhezhi (main DPS): 114,425 DPS for Carlotta of 126,420 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Liberation - Death Knell (S6) = DeathKnellDMG × 2.87; Liberation - Fatal Finale (S2) = FatalFinaleDMG × 2.26. Rotation time 25.12 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
-   "name": "Carlotta S6 The Last Dance R5 · Lily + Zhezhi · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, The Last Dance R5, Frosty Resolve 5pc, main stats 43311 CR ATK Glacio atk atk. Team: Lily + Zhezhi (main DPS): 130,908 DPS for Carlotta of 174,590 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Liberation - Death Knell (S6) = DeathKnellDMG × 2.87; Liberation - Fatal Finale (S2) = FatalFinaleDMG × 2.26. Rotation time 25.00 s (the team's loop).",
-   "duration": 25,
+   "name": "Carlotta S6 The Last Dance R5 · Shorekeeper + Zhezhi · S6R5 DPS · S0R1 team (wuwa_calc)",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, The Last Dance R5, Frosty Resolve 5pc, main stats 43311 CR ATK Glacio atk atk. Team: Shorekeeper + Zhezhi (main DPS): 114,425 DPS for Carlotta of 126,420 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Liberation - Death Knell (S6) = DeathKnellDMG × 2.87; Liberation - Fatal Finale (S2) = FatalFinaleDMG × 2.26. Rotation time 25.12 s (the team's loop).",
+   "duration": 25.12,
    "actions": [
     {
      "order": 1,
@@ -304,20 +320,12 @@
      "order": 8,
      "key": "DeathKnellDMG",
      "type": "liberation",
-     "count": 4,
+     "count": 3,
      "buffs": [],
      "isDisabled": false
     },
     {
      "order": 9,
-     "key": "FatalFinaleDMG",
-     "type": "liberation",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 10,
      "key": "ArtofViolenceDMG",
      "type": "skill",
      "count": 1,
@@ -325,7 +333,23 @@
      "isDisabled": false
     },
     {
+     "order": 10,
+     "key": "DeathKnellDMG",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
      "order": 11,
+     "key": "FatalFinaleDMG",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 12,
      "key": "ChromaticSplendorDMG",
      "type": "skill",
      "count": 1,
@@ -333,7 +357,7 @@
      "isDisabled": false
     },
     {
-     "order": 12,
+     "order": 13,
      "key": "SentryConstructAttack",
      "type": "echoAttacks",
      "count": 1,
@@ -343,7 +367,7 @@
      "mainEchoRank": 5
     },
     {
-     "order": 13,
+     "order": 14,
      "key": "ClosingRemarkDMG",
      "type": "outro",
      "count": 1,

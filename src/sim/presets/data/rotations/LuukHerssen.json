@@ -1,12 +1,12 @@
 [
  {
   "name": "Luuk Herssen S6 Daybreaker's Spine R5 · Mornye + Denia · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Daybreaker's Spine R5, Rite of Gilded Revelation 5pc, main stats 43311 CR ATK Spectro atk atk. Team: Mornye + Denia (main DPS): 317,126 DPS for Luuk Herssen of 416,354 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Daybreaker's Spine R5, Rite of Gilded Revelation 5pc, main stats 43311 CR ATK Spectro atk atk. Team: Mornye + Denia (main DPS): 283,604 DPS for Luuk Herssen of 382,565 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Mid-air - Scythe: Dissection 3 = MidairAttackStage3ScytheDissectionDMG × 0.60 (cut at its cancel frame). Rotation time 25.25 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Luuk Herssen S6 Daybreaker's Spine R5 · Mornye + Denia · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Daybreaker's Spine R5, Rite of Gilded Revelation 5pc, main stats 43311 CR ATK Spectro atk atk. Team: Mornye + Denia (main DPS): 317,126 DPS for Luuk Herssen of 416,354 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
-   "duration": 25,
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Daybreaker's Spine R5, Rite of Gilded Revelation 5pc, main stats 43311 CR ATK Spectro atk atk. Team: Mornye + Denia (main DPS): 283,604 DPS for Luuk Herssen of 382,565 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Mid-air - Scythe: Dissection 3 = MidairAttackStage3ScytheDissectionDMG × 0.60 (cut at its cancel frame). Rotation time 25.25 s (the team's loop).",
+   "duration": 25.25,
    "actions": [
     {
      "order": 1,
@@ -18,7 +18,7 @@
     },
     {
      "order": 2,
-     "key": "MidairAttackStage2ScytheResctionDMG",
+     "key": "MidairAttackStage2ScytheDissectionDMG",
      "type": "basic",
      "count": 1,
      "buffs": [],
@@ -26,10 +26,15 @@
     },
     {
      "order": 3,
-     "key": "MidairAttackStage3ScytheResctionDMG",
+     "key": "MidairAttackStage3ScytheDissectionDMG",
      "type": "basic",
      "count": 1,
-     "buffs": [],
+     "buffs": [
+      {
+       "modifier": "TotalDamageEndgame",
+       "modifierValue": -40.0
+      }
+     ],
      "isDisabled": false
     },
     {
@@ -58,7 +63,7 @@
     },
     {
      "order": 7,
-     "key": "MidairAttackStage2ScytheResctionDMG",
+     "key": "MidairAttackStage2ScytheDissectionDMG",
      "type": "basic",
      "count": 1,
      "buffs": [],
@@ -66,10 +71,15 @@
     },
     {
      "order": 8,
-     "key": "MidairAttackStage3ScytheResctionDMG",
+     "key": "MidairAttackStage3ScytheDissectionDMG",
      "type": "basic",
      "count": 1,
-     "buffs": [],
+     "buffs": [
+      {
+       "modifier": "TotalDamageEndgame",
+       "modifierValue": -40.0
+      }
+     ],
      "isDisabled": false
     },
     {
@@ -98,7 +108,7 @@
     },
     {
      "order": 12,
-     "key": "MidairAttackStage2ScytheResctionDMG",
+     "key": "MidairAttackStage2ScytheDissectionDMG",
      "type": "basic",
      "count": 1,
      "buffs": [],
@@ -106,10 +116,15 @@
     },
     {
      "order": 13,
-     "key": "MidairAttackStage3ScytheResctionDMG",
+     "key": "MidairAttackStage3ScytheDissectionDMG",
      "type": "basic",
      "count": 1,
-     "buffs": [],
+     "buffs": [
+      {
+       "modifier": "TotalDamageEndgame",
+       "modifierValue": -40.0
+      }
+     ],
      "isDisabled": false
     },
     {
@@ -154,7 +169,7 @@
     },
     {
      "order": 19,
-     "key": "MidairAttackStage2ScytheResctionDMG",
+     "key": "MidairAttackStage2ScytheDissectionDMG",
      "type": "basic",
      "count": 1,
      "buffs": [],
@@ -162,10 +177,15 @@
     },
     {
      "order": 20,
-     "key": "MidairAttackStage3ScytheResctionDMG",
+     "key": "MidairAttackStage3ScytheDissectionDMG",
      "type": "basic",
      "count": 1,
-     "buffs": [],
+     "buffs": [
+      {
+       "modifier": "TotalDamageEndgame",
+       "modifierValue": -40.0
+      }
+     ],
      "isDisabled": false
     },
     {
@@ -189,12 +209,12 @@
  },
  {
   "name": "Luuk Herssen S6 Daybreaker's Spine R5 · Mornye + Lynae · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Daybreaker's Spine R5, Rite of Gilded Revelation 5pc, main stats 43311 CR ATK ATK atk atk. Team: Mornye + Lynae (main DPS): 256,345 DPS for Luuk Herssen of 345,073 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.43 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Daybreaker's Spine R5, Rite of Gilded Revelation 5pc, main stats 43311 CR ATK ATK atk atk. Team: Mornye + Lynae (main DPS): 249,400 DPS for Luuk Herssen of 340,909 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Mid-air - Scythe: Dissection 3 = MidairAttackStage3ScytheDissectionDMG × 0.60 (cut at its cancel frame). Rotation time 25.12 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Luuk Herssen S6 Daybreaker's Spine R5 · Mornye + Lynae · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Daybreaker's Spine R5, Rite of Gilded Revelation 5pc, main stats 43311 CR ATK ATK atk atk. Team: Mornye + Lynae (main DPS): 256,345 DPS for Luuk Herssen of 345,073 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.43 s (the team's loop).",
-   "duration": 25.43,
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Daybreaker's Spine R5, Rite of Gilded Revelation 5pc, main stats 43311 CR ATK ATK atk atk. Team: Mornye + Lynae (main DPS): 249,400 DPS for Luuk Herssen of 340,909 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Mid-air - Scythe: Dissection 3 = MidairAttackStage3ScytheDissectionDMG × 0.60 (cut at its cancel frame). Rotation time 25.12 s (the team's loop).",
+   "duration": 25.12,
    "actions": [
     {
      "order": 1,
@@ -206,7 +226,7 @@
     },
     {
      "order": 2,
-     "key": "MidairAttackStage2ScytheResctionDMG",
+     "key": "MidairAttackStage2ScytheDissectionDMG",
      "type": "basic",
      "count": 1,
      "buffs": [],
@@ -214,10 +234,15 @@
     },
     {
      "order": 3,
-     "key": "MidairAttackStage3ScytheResctionDMG",
+     "key": "MidairAttackStage3ScytheDissectionDMG",
      "type": "basic",
      "count": 1,
-     "buffs": [],
+     "buffs": [
+      {
+       "modifier": "TotalDamageEndgame",
+       "modifierValue": -40.0
+      }
+     ],
      "isDisabled": false
     },
     {
@@ -246,7 +271,7 @@
     },
     {
      "order": 7,
-     "key": "MidairAttackStage2ScytheResctionDMG",
+     "key": "MidairAttackStage2ScytheDissectionDMG",
      "type": "basic",
      "count": 1,
      "buffs": [],
@@ -254,10 +279,15 @@
     },
     {
      "order": 8,
-     "key": "MidairAttackStage3ScytheResctionDMG",
+     "key": "MidairAttackStage3ScytheDissectionDMG",
      "type": "basic",
      "count": 1,
-     "buffs": [],
+     "buffs": [
+      {
+       "modifier": "TotalDamageEndgame",
+       "modifierValue": -40.0
+      }
+     ],
      "isDisabled": false
     },
     {
@@ -286,7 +316,7 @@
     },
     {
      "order": 12,
-     "key": "MidairAttackStage2ScytheResctionDMG",
+     "key": "MidairAttackStage2ScytheDissectionDMG",
      "type": "basic",
      "count": 1,
      "buffs": [],
@@ -294,10 +324,15 @@
     },
     {
      "order": 13,
-     "key": "MidairAttackStage3ScytheResctionDMG",
+     "key": "MidairAttackStage3ScytheDissectionDMG",
      "type": "basic",
      "count": 1,
-     "buffs": [],
+     "buffs": [
+      {
+       "modifier": "TotalDamageEndgame",
+       "modifierValue": -40.0
+      }
+     ],
      "isDisabled": false
     },
     {
@@ -353,11 +388,11 @@
  },
  {
   "name": "Luuk Herssen S6 Daybreaker's Spine R5 · Shorekeeper + Denia · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Daybreaker's Spine R5, Rite of Gilded Revelation 5pc, main stats 43311 CD Spectro Spectro atk atk. Team: Shorekeeper + Denia (main DPS): 238,419 DPS for Luuk Herssen of 298,302 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Daybreaker's Spine R5, Rite of Gilded Revelation 5pc, main stats 43311 CD Spectro Spectro atk atk. Team: Shorekeeper + Denia (main DPS): 212,590 DPS for Luuk Herssen of 268,263 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Mid-air - Scythe: Dissection 3 = MidairAttackStage3ScytheDissectionDMG × 0.60 (cut at its cancel frame). Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Luuk Herssen S6 Daybreaker's Spine R5 · Shorekeeper + Denia · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Daybreaker's Spine R5, Rite of Gilded Revelation 5pc, main stats 43311 CD Spectro Spectro atk atk. Team: Shorekeeper + Denia (main DPS): 238,419 DPS for Luuk Herssen of 298,302 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Daybreaker's Spine R5, Rite of Gilded Revelation 5pc, main stats 43311 CD Spectro Spectro atk atk. Team: Shorekeeper + Denia (main DPS): 212,590 DPS for Luuk Herssen of 268,263 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Mid-air - Scythe: Dissection 3 = MidairAttackStage3ScytheDissectionDMG × 0.60 (cut at its cancel frame). Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {
@@ -370,7 +405,7 @@
     },
     {
      "order": 2,
-     "key": "MidairAttackStage2ScytheResctionDMG",
+     "key": "MidairAttackStage2ScytheDissectionDMG",
      "type": "basic",
      "count": 1,
      "buffs": [],
@@ -378,10 +413,15 @@
     },
     {
      "order": 3,
-     "key": "MidairAttackStage3ScytheResctionDMG",
+     "key": "MidairAttackStage3ScytheDissectionDMG",
      "type": "basic",
      "count": 1,
-     "buffs": [],
+     "buffs": [
+      {
+       "modifier": "TotalDamageEndgame",
+       "modifierValue": -40.0
+      }
+     ],
      "isDisabled": false
     },
     {
@@ -410,7 +450,7 @@
     },
     {
      "order": 7,
-     "key": "MidairAttackStage2ScytheResctionDMG",
+     "key": "MidairAttackStage2ScytheDissectionDMG",
      "type": "basic",
      "count": 1,
      "buffs": [],
@@ -418,10 +458,15 @@
     },
     {
      "order": 8,
-     "key": "MidairAttackStage3ScytheResctionDMG",
+     "key": "MidairAttackStage3ScytheDissectionDMG",
      "type": "basic",
      "count": 1,
-     "buffs": [],
+     "buffs": [
+      {
+       "modifier": "TotalDamageEndgame",
+       "modifierValue": -40.0
+      }
+     ],
      "isDisabled": false
     },
     {
@@ -450,7 +495,7 @@
     },
     {
      "order": 12,
-     "key": "MidairAttackStage2ScytheResctionDMG",
+     "key": "MidairAttackStage2ScytheDissectionDMG",
      "type": "basic",
      "count": 1,
      "buffs": [],
@@ -458,10 +503,15 @@
     },
     {
      "order": 13,
-     "key": "MidairAttackStage3ScytheResctionDMG",
+     "key": "MidairAttackStage3ScytheDissectionDMG",
      "type": "basic",
      "count": 1,
-     "buffs": [],
+     "buffs": [
+      {
+       "modifier": "TotalDamageEndgame",
+       "modifierValue": -40.0
+      }
+     ],
      "isDisabled": false
     },
     {
@@ -506,7 +556,7 @@
     },
     {
      "order": 19,
-     "key": "MidairAttackStage2ScytheResctionDMG",
+     "key": "MidairAttackStage2ScytheDissectionDMG",
      "type": "basic",
      "count": 1,
      "buffs": [],
@@ -514,10 +564,15 @@
     },
     {
      "order": 20,
-     "key": "MidairAttackStage3ScytheResctionDMG",
+     "key": "MidairAttackStage3ScytheDissectionDMG",
      "type": "basic",
      "count": 1,
-     "buffs": [],
+     "buffs": [
+      {
+       "modifier": "TotalDamageEndgame",
+       "modifierValue": -40.0
+      }
+     ],
      "isDisabled": false
     },
     {
@@ -540,13 +595,13 @@
   }
  },
  {
-  "name": "Luuk Herssen S6 Daybreaker's Spine R5 · Mornye + Denia · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Daybreaker's Spine R5, Rite of Gilded Revelation 5pc, main stats 43311 CD ATK Spectro atk atk. Team: Mornye + Denia (main DPS): 205,467 DPS for Luuk Herssen of 236,119 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.43 s (the team's loop).",
+  "name": "Luuk Herssen S6 Daybreaker's Spine R5 · Suisui + Lynae · S6R5 DPS · S0R1 team (wuwa_calc)",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Daybreaker's Spine R5, Rite of Gilded Revelation 5pc, main stats 43311 CD ATK ATK atk atk. Team: Suisui + Lynae (main DPS): 149,985 DPS for Luuk Herssen of 174,504 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Mid-air - Scythe: Dissection 3 = MidairAttackStage3ScytheDissectionDMG × 0.60 (cut at its cancel frame). Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
-   "name": "Luuk Herssen S6 Daybreaker's Spine R5 · Mornye + Denia · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Daybreaker's Spine R5, Rite of Gilded Revelation 5pc, main stats 43311 CD ATK Spectro atk atk. Team: Mornye + Denia (main DPS): 205,467 DPS for Luuk Herssen of 236,119 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.43 s (the team's loop).",
-   "duration": 25.43,
+   "name": "Luuk Herssen S6 Daybreaker's Spine R5 · Suisui + Lynae · S6R5 DPS · S0R1 team (wuwa_calc)",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Daybreaker's Spine R5, Rite of Gilded Revelation 5pc, main stats 43311 CD ATK ATK atk atk. Team: Suisui + Lynae (main DPS): 149,985 DPS for Luuk Herssen of 174,504 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Mid-air - Scythe: Dissection 3 = MidairAttackStage3ScytheDissectionDMG × 0.60 (cut at its cancel frame). Rotation time 25.00 s (the team's loop).",
+   "duration": 25,
    "actions": [
     {
      "order": 1,
@@ -558,7 +613,7 @@
     },
     {
      "order": 2,
-     "key": "MidairAttackStage2ScytheResctionDMG",
+     "key": "MidairAttackStage2ScytheDissectionDMG",
      "type": "basic",
      "count": 1,
      "buffs": [],
@@ -566,10 +621,15 @@
     },
     {
      "order": 3,
-     "key": "MidairAttackStage3ScytheResctionDMG",
+     "key": "MidairAttackStage3ScytheDissectionDMG",
      "type": "basic",
      "count": 1,
-     "buffs": [],
+     "buffs": [
+      {
+       "modifier": "TotalDamageEndgame",
+       "modifierValue": -40.0
+      }
+     ],
      "isDisabled": false
     },
     {
@@ -598,7 +658,7 @@
     },
     {
      "order": 7,
-     "key": "MidairAttackStage2ScytheResctionDMG",
+     "key": "MidairAttackStage2ScytheDissectionDMG",
      "type": "basic",
      "count": 1,
      "buffs": [],
@@ -606,10 +666,15 @@
     },
     {
      "order": 8,
-     "key": "MidairAttackStage3ScytheResctionDMG",
+     "key": "MidairAttackStage3ScytheDissectionDMG",
      "type": "basic",
      "count": 1,
-     "buffs": [],
+     "buffs": [
+      {
+       "modifier": "TotalDamageEndgame",
+       "modifierValue": -40.0
+      }
+     ],
      "isDisabled": false
     },
     {
@@ -638,7 +703,7 @@
     },
     {
      "order": 12,
-     "key": "MidairAttackStage2ScytheResctionDMG",
+     "key": "MidairAttackStage2ScytheDissectionDMG",
      "type": "basic",
      "count": 1,
      "buffs": [],
@@ -646,198 +711,15 @@
     },
     {
      "order": 13,
-     "key": "MidairAttackStage3ScytheResctionDMG",
+     "key": "MidairAttackStage3ScytheDissectionDMG",
      "type": "basic",
      "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 14,
-     "key": "AureoleofExecutionGlareDMG",
-     "type": "skill",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 15,
-     "key": "GavelofEarthshakerDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 16,
-     "key": "IchorDepositDMG",
-     "type": "skill",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 17,
-     "key": "RewritteninWintersMargins",
-     "type": "liberation",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 18,
-     "key": "MidairAttackStage1DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 19,
-     "key": "MidairAttackStage2ScytheResctionDMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 20,
-     "key": "MidairAttackStage3ScytheResctionDMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 21,
-     "key": "AureoleofExecutionRingDMG",
-     "type": "skill",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 22,
-     "key": "BowtotheLastLightDMG",
-     "type": "outro",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    }
-   ]
-  }
- },
- {
-  "name": "Luuk Herssen S6 Daybreaker's Spine R5 · Mornye + Lynae · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Daybreaker's Spine R5, Rite of Gilded Revelation 5pc, main stats 43311 CD ATK ATK atk atk. Team: Mornye + Lynae (main DPS): 177,372 DPS for Luuk Herssen of 206,612 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.55 s (the team's loop).",
-  "author": "Riley31415 (wuwa_calc)",
-  "data": {
-   "name": "Luuk Herssen S6 Daybreaker's Spine R5 · Mornye + Lynae · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Daybreaker's Spine R5, Rite of Gilded Revelation 5pc, main stats 43311 CD ATK ATK atk atk. Team: Mornye + Lynae (main DPS): 177,372 DPS for Luuk Herssen of 206,612 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.55 s (the team's loop).",
-   "duration": 25.55,
-   "actions": [
-    {
-     "order": 1,
-     "key": "BeforeInjectionofDawnDMG",
-     "type": "intro",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 2,
-     "key": "MidairAttackStage2ScytheResctionDMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 3,
-     "key": "MidairAttackStage3ScytheResctionDMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 4,
-     "key": "AureoleofExecutionRingDMG",
-     "type": "skill",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 5,
-     "key": "BasicAttackGoldenImpaleDMG",
-     "type": "skill",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 6,
-     "key": "MidairAttackStage1DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 7,
-     "key": "MidairAttackStage2ScytheResctionDMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 8,
-     "key": "MidairAttackStage3ScytheResctionDMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 9,
-     "key": "AureoleofExecutionBreachDMG",
-     "type": "skill",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 10,
-     "key": "BasicAttackGoldenImpaleDMG",
-     "type": "skill",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 11,
-     "key": "MidairAttackStage1DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 12,
-     "key": "MidairAttackStage2ScytheResctionDMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 13,
-     "key": "MidairAttackStage3ScytheResctionDMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
+     "buffs": [
+      {
+       "modifier": "TotalDamageEndgame",
+       "modifierValue": -40.0
+      }
+     ],
      "isDisabled": false
     },
     {

@@ -1,12 +1,12 @@
 [
  {
   "name": "Danjin S6 Emerald of Genesis R5 · Mornye + Havoc Rover · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R5, Midnight Veil 5pc, main stats 43311 CD Havoc Havoc atk atk. Team: Mornye + Havoc Rover: 17,320 DPS for Danjin of 74,404 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 24.57 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R5, Midnight Veil 5pc, main stats 43311 CD Havoc Havoc atk atk. Team: Mornye + Havoc Rover: 17,320 DPS for Danjin of 73,139 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 24.05 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Danjin S6 Emerald of Genesis R5 · Mornye + Havoc Rover · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R5, Midnight Veil 5pc, main stats 43311 CD Havoc Havoc atk atk. Team: Mornye + Havoc Rover: 17,320 DPS for Danjin of 74,404 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 24.57 s (the team's loop).",
-   "duration": 24.57,
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R5, Midnight Veil 5pc, main stats 43311 CD Havoc Havoc atk atk. Team: Mornye + Havoc Rover: 17,320 DPS for Danjin of 73,139 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 24.05 s (the team's loop).",
+   "duration": 24.05,
    "actions": [
     {
      "order": 1,
@@ -135,12 +135,12 @@
  },
  {
   "name": "Danjin S6 Emerald of Genesis R5 · Phrolova + Mornye · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R5, Rejuvenating Glow 5pc, main stats 43311 CD ATK Havoc atk atk. Team: Phrolova + Mornye: 13,303 DPS for Danjin of 179,816 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 26.07 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R5, Rejuvenating Glow 5pc, main stats 43311 CD ATK Havoc atk atk. Team: Phrolova + Mornye: 13,575 DPS for Danjin of 179,904 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 26.13 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Danjin S6 Emerald of Genesis R5 · Phrolova + Mornye · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R5, Rejuvenating Glow 5pc, main stats 43311 CD ATK Havoc atk atk. Team: Phrolova + Mornye: 13,303 DPS for Danjin of 179,816 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 26.07 s (the team's loop).",
-   "duration": 26.07,
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R5, Rejuvenating Glow 5pc, main stats 43311 CD ATK Havoc atk atk. Team: Phrolova + Mornye: 13,575 DPS for Danjin of 179,904 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 26.13 s (the team's loop).",
+   "duration": 26.13,
    "actions": [
     {
      "order": 1,
@@ -261,12 +261,12 @@
  },
  {
   "name": "Danjin S6 Emerald of Genesis R1 · Suisui + Havoc Rover · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R1, Midnight Veil 5pc, main stats 43311 CD ATK Havoc atk atk. Team: Suisui + Havoc Rover: 12,974 DPS for Danjin of 47,674 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 24.28 s (the team's loop).",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R1, Midnight Veil 5pc, main stats 43311 CD ATK Havoc atk atk. Team: Suisui + Havoc Rover: 12,977 DPS for Danjin of 47,747 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 23.95 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Danjin S6 Emerald of Genesis R1 · Suisui + Havoc Rover · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R1, Midnight Veil 5pc, main stats 43311 CD ATK Havoc atk atk. Team: Suisui + Havoc Rover: 12,974 DPS for Danjin of 47,674 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 24.28 s (the team's loop).",
-   "duration": 24.28,
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R1, Midnight Veil 5pc, main stats 43311 CD ATK Havoc atk atk. Team: Suisui + Havoc Rover: 12,977 DPS for Danjin of 47,747 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 23.95 s (the team's loop).",
+   "duration": 23.95,
    "actions": [
     {
      "order": 1,

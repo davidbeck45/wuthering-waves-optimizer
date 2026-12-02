@@ -1,11 +1,11 @@
 [
  {
   "name": "Verina S6 Variation R5 · Lynae + Qiuyuan · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Variation R5, Rejuvenating Glow 5pc, main stats 43311 ATK ER ER atk atk. Team: Lynae + Qiuyuan: 974 DPS for Verina of 139,601 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Liberation - Photosynthesis Mark (S6), 1x Liberation - Photosynthesis Mark (S6). Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Variation R5, Rejuvenating Glow 5pc, main stats 43311 ATK ER ER atk atk. Team: Lynae + Qiuyuan: 973 DPS for Verina of 139,174 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Liberation - Photosynthesis Mark (S6), 1x Liberation - Photosynthesis Mark (S6). Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Verina S6 Variation R5 · Lynae + Qiuyuan · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Variation R5, Rejuvenating Glow 5pc, main stats 43311 ATK ER ER atk atk. Team: Lynae + Qiuyuan: 974 DPS for Verina of 139,601 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Liberation - Photosynthesis Mark (S6), 1x Liberation - Photosynthesis Mark (S6). Rotation time 25.00 s (the team's loop).",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Variation R5, Rejuvenating Glow 5pc, main stats 43311 ATK ER ER atk atk. Team: Lynae + Qiuyuan: 973 DPS for Verina of 139,174 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Liberation - Photosynthesis Mark (S6), 1x Liberation - Photosynthesis Mark (S6). Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {
@@ -111,11 +111,11 @@
  },
  {
   "name": "Verina S6 Variation R5 · Rebecca + Qiuyuan · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Variation R5, Rejuvenating Glow 5pc, main stats 43311 ATK ER ER atk atk. Team: Rebecca + Qiuyuan: 965 DPS for Verina of 146,455 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Liberation - Photosynthesis Mark (S6), 1x Liberation - Photosynthesis Mark (S6). Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Variation R5, Rejuvenating Glow 5pc, main stats 43311 ATK ER ER atk atk. Team: Rebecca + Qiuyuan: 966 DPS for Verina of 144,017 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Liberation - Photosynthesis Mark (S6), 1x Liberation - Photosynthesis Mark (S6). Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Verina S6 Variation R5 · Rebecca + Qiuyuan · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Variation R5, Rejuvenating Glow 5pc, main stats 43311 ATK ER ER atk atk. Team: Rebecca + Qiuyuan: 965 DPS for Verina of 146,455 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Liberation - Photosynthesis Mark (S6), 1x Liberation - Photosynthesis Mark (S6). Rotation time 25.00 s (the team's loop).",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Variation R5, Rejuvenating Glow 5pc, main stats 43311 ATK ER ER atk atk. Team: Rebecca + Qiuyuan: 966 DPS for Verina of 144,017 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Liberation - Photosynthesis Mark (S6), 1x Liberation - Photosynthesis Mark (S6). Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {
@@ -229,11 +229,11 @@
  },
  {
   "name": "Verina S6 Variation R5 · Phrolova + Qiuyuan · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Variation R5, Rejuvenating Glow 5pc, main stats 43311 ATK ER ER atk atk. Team: Phrolova + Qiuyuan: 946 DPS for Verina of 220,915 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Liberation - Photosynthesis Mark (S6), 1x Liberation - Photosynthesis Mark (S6). Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Variation R5, Rejuvenating Glow 5pc, main stats 43311 ATK ER ER atk atk. Team: Phrolova + Qiuyuan: 945 DPS for Verina of 221,258 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Liberation - Photosynthesis Mark (S6), 1x Liberation - Photosynthesis Mark (S6). Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Verina S6 Variation R5 · Phrolova + Qiuyuan · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Variation R5, Rejuvenating Glow 5pc, main stats 43311 ATK ER ER atk atk. Team: Phrolova + Qiuyuan: 946 DPS for Verina of 220,915 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Liberation - Photosynthesis Mark (S6), 1x Liberation - Photosynthesis Mark (S6). Rotation time 25.00 s (the team's loop).",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Variation R5, Rejuvenating Glow 5pc, main stats 43311 ATK ER ER atk atk. Team: Phrolova + Qiuyuan: 945 DPS for Verina of 221,258 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Liberation - Photosynthesis Mark (S6), 1x Liberation - Photosynthesis Mark (S6). Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {
@@ -346,106 +346,12 @@
   }
  },
  {
-  "name": "Verina S0 Variation R1 · Lynae + Jinhsi · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Variation R1, Flower of Tinged Yearning 5pc, main stats 43311 ATK ER ER atk atk. Team: Lynae + Jinhsi: 797 DPS for Verina of 75,587 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
-  "author": "Riley31415 (wuwa_calc)",
-  "data": {
-   "name": "Verina S0 Variation R1 · Lynae + Jinhsi · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Variation R1, Flower of Tinged Yearning 5pc, main stats 43311 ATK ER ER atk atk. Team: Lynae + Jinhsi: 797 DPS for Verina of 75,587 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
-   "duration": 25,
-   "actions": [
-    {
-     "order": 1,
-     "key": "VerdantGrowthDMG",
-     "type": "intro",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 2,
-     "key": "ArborealFlourishDMG",
-     "type": "liberation",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 3,
-     "key": "ArborealFlourishCoordinatedAttackDMG",
-     "type": "liberation",
-     "count": 12,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 4,
-     "key": "BotanyExperimentDMG",
-     "type": "skill",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 5,
-     "key": "ArborealFlourishCoordinatedAttackDMG",
-     "type": "liberation",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 6,
-     "key": "MidAirAttackStarflowerBloomsStage1DMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 7,
-     "key": "MidAirAttackStarflowerBloomsStage2DMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 8,
-     "key": "ArborealFlourishCoordinatedAttackDMG",
-     "type": "liberation",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 9,
-     "key": "FormrenderDMG",
-     "type": "echoAttacks",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false,
-     "mainEcho": "Formrender",
-     "mainEchoRank": 5
-    },
-    {
-     "order": 10,
-     "key": "ArborealFlourishCoordinatedAttackDMG",
-     "type": "liberation",
-     "count": 10,
-     "buffs": [],
-     "isDisabled": false
-    }
-   ]
-  }
- },
- {
   "name": "Verina S0 Variation R1 · Lynae + Qiuyuan · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Variation R1, Rejuvenating Glow 5pc, main stats 43311 ATK ER ER atk atk. Team: Lynae + Qiuyuan: 776 DPS for Verina of 99,482 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Variation R1, Rejuvenating Glow 5pc, main stats 43311 ATK ER ER atk atk. Team: Lynae + Qiuyuan: 775 DPS for Verina of 97,687 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Verina S0 Variation R1 · Lynae + Qiuyuan · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Variation R1, Rejuvenating Glow 5pc, main stats 43311 ATK ER ER atk atk. Team: Lynae + Qiuyuan: 776 DPS for Verina of 99,482 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Variation R1, Rejuvenating Glow 5pc, main stats 43311 ATK ER ER atk atk. Team: Lynae + Qiuyuan: 775 DPS for Verina of 97,687 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {
@@ -535,11 +441,11 @@
  },
  {
   "name": "Verina S0 Variation R1 · Phrolova + Qiuyuan · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Variation R1, Rejuvenating Glow 5pc, main stats 43311 ATK ER ER atk atk. Team: Phrolova + Qiuyuan: 764 DPS for Verina of 186,244 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Variation R1, Rejuvenating Glow 5pc, main stats 43311 ATK ER ER atk atk. Team: Phrolova + Qiuyuan: 763 DPS for Verina of 186,538 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Verina S0 Variation R1 · Phrolova + Qiuyuan · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Variation R1, Rejuvenating Glow 5pc, main stats 43311 ATK ER ER atk atk. Team: Phrolova + Qiuyuan: 764 DPS for Verina of 186,244 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Variation R1, Rejuvenating Glow 5pc, main stats 43311 ATK ER ER atk atk. Team: Phrolova + Qiuyuan: 763 DPS for Verina of 186,538 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {
@@ -629,6 +535,100 @@
      "key": "ArborealFlourishCoordinatedAttackDMG",
      "type": "liberation",
      "count": 3,
+     "buffs": [],
+     "isDisabled": false
+    }
+   ]
+  }
+ },
+ {
+  "name": "Verina S0 Variation R1 · Lynae + Suoming · S6R5 DPS · S0R1 team (wuwa_calc)",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Variation R1, Flower of Tinged Yearning 5pc, main stats 43311 ATK ER ER atk atk. Team: Lynae + Suoming: 714 DPS for Verina of 184,650 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+  "author": "Riley31415 (wuwa_calc)",
+  "data": {
+   "name": "Verina S0 Variation R1 · Lynae + Suoming · S6R5 DPS · S0R1 team (wuwa_calc)",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Variation R1, Flower of Tinged Yearning 5pc, main stats 43311 ATK ER ER atk atk. Team: Lynae + Suoming: 714 DPS for Verina of 184,650 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+   "duration": 25,
+   "actions": [
+    {
+     "order": 1,
+     "key": "VerdantGrowthDMG",
+     "type": "intro",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 2,
+     "key": "ArborealFlourishDMG",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 3,
+     "key": "ArborealFlourishCoordinatedAttackDMG",
+     "type": "liberation",
+     "count": 12,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 4,
+     "key": "BotanyExperimentDMG",
+     "type": "skill",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 5,
+     "key": "ArborealFlourishCoordinatedAttackDMG",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 6,
+     "key": "MidAirAttackStarflowerBloomsStage1DMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 7,
+     "key": "MidAirAttackStarflowerBloomsStage2DMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 8,
+     "key": "ArborealFlourishCoordinatedAttackDMG",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 9,
+     "key": "FormrenderDMG",
+     "type": "echoAttacks",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "mainEcho": "Formrender",
+     "mainEchoRank": 5
+    },
+    {
+     "order": 10,
+     "key": "ArborealFlourishCoordinatedAttackDMG",
+     "type": "liberation",
+     "count": 10,
      "buffs": [],
      "isDisabled": false
     }

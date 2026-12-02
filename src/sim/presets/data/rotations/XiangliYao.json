@@ -1,12 +1,12 @@
 [
  {
-  "name": "Xiangli Yao S6 Moongazer's Sigil R5 · Shorekeeper + Lynae · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Moongazer's Sigil R5, Void Thunder 5pc, main stats 43311 CD Electro Electro atk atk. Team: Shorekeeper + Lynae (main DPS): 140,598 DPS for Xiangli Yao of 191,866 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1). Rotation time 25.02 s (the team's loop).",
+  "name": "Xiangli Yao S6 Moongazer's Sigil R5 · Mornye + Lynae · S6R5 (wuwa_calc)",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Moongazer's Sigil R5, Void Thunder 5pc, main stats 43311 CD Electro Electro atk atk. Team: Mornye + Lynae (main DPS): 143,941 DPS for Xiangli Yao of 215,359 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1). Rotation time 25.63 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
-   "name": "Xiangli Yao S6 Moongazer's Sigil R5 · Shorekeeper + Lynae · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Moongazer's Sigil R5, Void Thunder 5pc, main stats 43311 CD Electro Electro atk atk. Team: Shorekeeper + Lynae (main DPS): 140,598 DPS for Xiangli Yao of 191,866 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1). Rotation time 25.02 s (the team's loop).",
-   "duration": 25.02,
+   "name": "Xiangli Yao S6 Moongazer's Sigil R5 · Mornye + Lynae · S6R5 (wuwa_calc)",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Moongazer's Sigil R5, Void Thunder 5pc, main stats 43311 CD Electro Electro atk atk. Team: Mornye + Lynae (main DPS): 143,941 DPS for Xiangli Yao of 215,359 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1). Rotation time 25.63 s (the team's loop).",
+   "duration": 25.63,
    "actions": [
     {
      "order": 1,
@@ -151,12 +151,12 @@
  },
  {
   "name": "Xiangli Yao S6 Moongazer's Sigil R5 · Lily + Lynae · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Moongazer's Sigil R5, Void Thunder 5pc, main stats 43311 CR Electro Electro atk atk. Team: Lily + Lynae (main DPS): 121,058 DPS for Xiangli Yao of 173,428 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1). Rotation time 25.88 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Moongazer's Sigil R5, Void Thunder 5pc, main stats 43311 CR Electro Electro atk atk. Team: Lily + Lynae (main DPS): 120,195 DPS for Xiangli Yao of 174,035 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1). Rotation time 25.75 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Xiangli Yao S6 Moongazer's Sigil R5 · Lily + Lynae · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Moongazer's Sigil R5, Void Thunder 5pc, main stats 43311 CR Electro Electro atk atk. Team: Lily + Lynae (main DPS): 121,058 DPS for Xiangli Yao of 173,428 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1). Rotation time 25.88 s (the team's loop).",
-   "duration": 25.88,
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Moongazer's Sigil R5, Void Thunder 5pc, main stats 43311 CR Electro Electro atk atk. Team: Lily + Lynae (main DPS): 120,195 DPS for Xiangli Yao of 174,035 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1). Rotation time 25.75 s (the team's loop).",
+   "duration": 25.75,
    "actions": [
     {
      "order": 1,
@@ -301,162 +301,12 @@
  },
  {
   "name": "Xiangli Yao S6 Moongazer's Sigil R5 · Suisui + Lynae · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Moongazer's Sigil R5, Void Thunder 5pc, main stats 43311 CR Electro Electro atk atk. Team: Suisui + Lynae (main DPS): 106,626 DPS for Xiangli Yao of 151,998 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1). Rotation time 27.00 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Moongazer's Sigil R5, Void Thunder 5pc, main stats 43311 CR Electro Electro atk atk. Team: Suisui + Lynae (main DPS): 111,167 DPS for Xiangli Yao of 156,025 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1). Rotation time 26.85 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Xiangli Yao S6 Moongazer's Sigil R5 · Suisui + Lynae · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Moongazer's Sigil R5, Void Thunder 5pc, main stats 43311 CR Electro Electro atk atk. Team: Suisui + Lynae (main DPS): 106,626 DPS for Xiangli Yao of 151,998 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1). Rotation time 27.00 s (the team's loop).",
-   "duration": 27,
-   "actions": [
-    {
-     "order": 1,
-     "key": "OutroSkillDMG",
-     "type": "outro",
-     "count": 6,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 2,
-     "key": "PrincipleSkillDMG",
-     "type": "intro",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 3,
-     "key": "CogitationModelDMG",
-     "type": "liberation",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 4,
-     "key": "DivergenceDMG",
-     "type": "liberation",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 5,
-     "key": "RevampDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 6,
-     "key": "LawofReignsDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 7,
-     "key": "SequenceNode1ProdigyofProteges",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 8,
-     "key": "PivotImpaleStage1DMG",
-     "type": "liberation",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 9,
-     "key": "PivotImpaleStage2DMG",
-     "type": "liberation",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 10,
-     "key": "PivotImpaleStage3DMG",
-     "type": "liberation",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 11,
-     "key": "LawofReignsDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 12,
-     "key": "SequenceNode1ProdigyofProteges",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 13,
-     "key": "DivergenceDMG",
-     "type": "liberation",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 14,
-     "key": "RevampDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 15,
-     "key": "LawofReignsDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 16,
-     "key": "SequenceNode1ProdigyofProteges",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 17,
-     "key": "NightmareThunderingMephisAttackDMG",
-     "type": "echoAttacks",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false,
-     "mainEcho": "NightmareThunderingMephis",
-     "mainEchoRank": 5
-    }
-   ]
-  }
- },
- {
-  "name": "Xiangli Yao S6 Moongazer's Sigil R5 · Suisui + Lynae · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Moongazer's Sigil R5, Void Thunder 5pc, main stats 43311 CR ATK Electro atk atk. Team: Suisui + Lynae (main DPS): 97,460 DPS for Xiangli Yao of 120,969 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1). Rotation time 25.47 s (the team's loop).",
-  "author": "Riley31415 (wuwa_calc)",
-  "data": {
-   "name": "Xiangli Yao S6 Moongazer's Sigil R5 · Suisui + Lynae · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Moongazer's Sigil R5, Void Thunder 5pc, main stats 43311 CR ATK Electro atk atk. Team: Suisui + Lynae (main DPS): 97,460 DPS for Xiangli Yao of 120,969 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1). Rotation time 25.47 s (the team's loop).",
-   "duration": 25.47,
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Moongazer's Sigil R5, Void Thunder 5pc, main stats 43311 CR Electro Electro atk atk. Team: Suisui + Lynae (main DPS): 111,167 DPS for Xiangli Yao of 156,025 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1). Rotation time 26.85 s (the team's loop).",
+   "duration": 26.85,
    "actions": [
     {
      "order": 1,
@@ -601,12 +451,12 @@
  },
  {
   "name": "Xiangli Yao S6 Moongazer's Sigil R5 · Shorekeeper + Lynae · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Moongazer's Sigil R5, Void Thunder 5pc, main stats 43311 CD ATK Electro atk atk. Team: Shorekeeper + Lynae (main DPS): 96,868 DPS for Xiangli Yao of 117,123 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1). Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Moongazer's Sigil R5, Void Thunder 5pc, main stats 43311 CD ATK Electro atk atk. Team: Shorekeeper + Lynae (main DPS): 101,725 DPS for Xiangli Yao of 122,138 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1). Rotation time 25.15 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Xiangli Yao S6 Moongazer's Sigil R5 · Shorekeeper + Lynae · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Moongazer's Sigil R5, Void Thunder 5pc, main stats 43311 CD ATK Electro atk atk. Team: Shorekeeper + Lynae (main DPS): 96,868 DPS for Xiangli Yao of 117,123 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1). Rotation time 25.00 s (the team's loop).",
-   "duration": 25,
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Moongazer's Sigil R5, Void Thunder 5pc, main stats 43311 CD ATK Electro atk atk. Team: Shorekeeper + Lynae (main DPS): 101,725 DPS for Xiangli Yao of 122,138 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1). Rotation time 25.15 s (the team's loop).",
+   "duration": 25.15,
    "actions": [
     {
      "order": 1,
@@ -750,12 +600,162 @@
   }
  },
  {
+  "name": "Xiangli Yao S6 Moongazer's Sigil R5 · Suisui + Lynae · S6R5 DPS · S0R1 team (wuwa_calc)",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Moongazer's Sigil R5, Void Thunder 5pc, main stats 43311 CR ATK Electro atk atk. Team: Suisui + Lynae (main DPS): 94,250 DPS for Xiangli Yao of 117,756 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1). Rotation time 25.87 s (the team's loop).",
+  "author": "Riley31415 (wuwa_calc)",
+  "data": {
+   "name": "Xiangli Yao S6 Moongazer's Sigil R5 · Suisui + Lynae · S6R5 DPS · S0R1 team (wuwa_calc)",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Moongazer's Sigil R5, Void Thunder 5pc, main stats 43311 CR ATK Electro atk atk. Team: Suisui + Lynae (main DPS): 94,250 DPS for Xiangli Yao of 117,756 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1). Rotation time 25.87 s (the team's loop).",
+   "duration": 25.87,
+   "actions": [
+    {
+     "order": 1,
+     "key": "OutroSkillDMG",
+     "type": "outro",
+     "count": 6,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 2,
+     "key": "PrincipleSkillDMG",
+     "type": "intro",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 3,
+     "key": "CogitationModelDMG",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 4,
+     "key": "DivergenceDMG",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 5,
+     "key": "RevampDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 6,
+     "key": "LawofReignsDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 7,
+     "key": "SequenceNode1ProdigyofProteges",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 8,
+     "key": "PivotImpaleStage1DMG",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 9,
+     "key": "PivotImpaleStage2DMG",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 10,
+     "key": "PivotImpaleStage3DMG",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 11,
+     "key": "LawofReignsDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 12,
+     "key": "SequenceNode1ProdigyofProteges",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 13,
+     "key": "DivergenceDMG",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 14,
+     "key": "RevampDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 15,
+     "key": "LawofReignsDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 16,
+     "key": "SequenceNode1ProdigyofProteges",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 17,
+     "key": "NightmareThunderingMephisAttackDMG",
+     "type": "echoAttacks",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "mainEcho": "NightmareThunderingMephis",
+     "mainEchoRank": 5
+    }
+   ]
+  }
+ },
+ {
   "name": "Xiangli Yao S6 Moongazer's Sigil R5 · Verina + Lynae · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Moongazer's Sigil R5, Void Thunder 5pc, main stats 44111 CR CD atk atk atk. Team: Verina + Lynae (main DPS): 87,261 DPS for Xiangli Yao of 106,864 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1). Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Moongazer's Sigil R5, Void Thunder 5pc, main stats 44111 CR CD atk atk atk. Team: Verina + Lynae (main DPS): 88,421 DPS for Xiangli Yao of 108,175 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1). Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Xiangli Yao S6 Moongazer's Sigil R5 · Verina + Lynae · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Moongazer's Sigil R5, Void Thunder 5pc, main stats 44111 CR CD atk atk atk. Team: Verina + Lynae (main DPS): 87,261 DPS for Xiangli Yao of 106,864 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1). Rotation time 25.00 s (the team's loop).",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Moongazer's Sigil R5, Void Thunder 5pc, main stats 44111 CR CD atk atk atk. Team: Verina + Lynae (main DPS): 88,421 DPS for Xiangli Yao of 108,175 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1). Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {
@@ -901,11 +901,11 @@
  },
  {
   "name": "Xiangli Yao S6 Moongazer's Sigil R1 · Verina + Lynae · S6R1 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Moongazer's Sigil R1, Void Thunder 5pc, main stats 43311 CR ATK Electro atk atk. Team: Verina + Lynae (main DPS): 73,359 DPS for Xiangli Yao of 92,961 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1). Rotation time 25.00 s (the team's loop).",
+  "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Moongazer's Sigil R1, Void Thunder 5pc, main stats 43311 CR ATK Electro atk atk. Team: Verina + Lynae (main DPS): 73,915 DPS for Xiangli Yao of 93,669 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1). Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Xiangli Yao S6 Moongazer's Sigil R1 · Verina + Lynae · S6R1 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Moongazer's Sigil R1, Void Thunder 5pc, main stats 43311 CR ATK Electro atk atk. Team: Verina + Lynae (main DPS): 73,359 DPS for Xiangli Yao of 92,961 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1). Rotation time 25.00 s (the team's loop).",
+   "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Moongazer's Sigil R1, Void Thunder 5pc, main stats 43311 CR ATK Electro atk atk. Team: Verina + Lynae (main DPS): 73,915 DPS for Xiangli Yao of 93,669 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1), 1x Forte Skill - Convolution Matrices (S1). Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {

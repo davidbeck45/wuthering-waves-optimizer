@@ -1,11 +1,11 @@
 [
  {
   "name": "Augusta S6 Thunderflare Dominion R5 · Shorekeeper + Iuno · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Thunderflare Dominion R5, Crown of Valor 3pc + Void Thunder 2pc, main stats 43311 CD Electro Electro atk atk. Team: Shorekeeper + Iuno (main DPS): 240,609 DPS for Augusta of 305,441 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Heavy - Thunder Rage (S6), 1x Heavy - Thunder Rage (S6), 1x Heavy - Thunder Rage (S6). Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Thunderflare Dominion R5, Crown of Valor 3pc + Void Thunder 2pc, main stats 43311 CD Electro Electro atk atk. Team: Shorekeeper + Iuno (main DPS): 241,723 DPS for Augusta of 306,555 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Heavy - Thunder Rage (S6), 1x Heavy - Thunder Rage (S6), 1x Heavy - Thunder Rage (S6). Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Augusta S6 Thunderflare Dominion R5 · Shorekeeper + Iuno · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Thunderflare Dominion R5, Crown of Valor 3pc + Void Thunder 2pc, main stats 43311 CD Electro Electro atk atk. Team: Shorekeeper + Iuno (main DPS): 240,609 DPS for Augusta of 305,441 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Heavy - Thunder Rage (S6), 1x Heavy - Thunder Rage (S6), 1x Heavy - Thunder Rage (S6). Rotation time 25.00 s (the team's loop).",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Thunderflare Dominion R5, Crown of Valor 3pc + Void Thunder 2pc, main stats 43311 CD Electro Electro atk atk. Team: Shorekeeper + Iuno (main DPS): 241,723 DPS for Augusta of 306,555 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Heavy - Thunder Rage (S6), 1x Heavy - Thunder Rage (S6), 1x Heavy - Thunder Rage (S6). Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {
@@ -169,11 +169,11 @@
  },
  {
   "name": "Augusta S6 Thunderflare Dominion R5 · Mornye + Mortefi · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Thunderflare Dominion R5, Crown of Valor 3pc + Void Thunder 2pc, main stats 43311 CR Electro Electro atk atk. Team: Mornye + Mortefi (main DPS): 199,466 DPS for Augusta of 230,507 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Heavy - Thunder Rage (S6), 1x Heavy - Thunder Rage (S6), 1x Heavy - Thunder Rage (S6). Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Thunderflare Dominion R5, Crown of Valor 3pc + Void Thunder 2pc, main stats 43311 CR Electro Electro atk atk. Team: Mornye + Mortefi (main DPS): 197,941 DPS for Augusta of 229,055 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Heavy - Thunder Rage (S6), 1x Heavy - Thunder Rage (S6), 1x Heavy - Thunder Rage (S6). Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Augusta S6 Thunderflare Dominion R5 · Mornye + Mortefi · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Thunderflare Dominion R5, Crown of Valor 3pc + Void Thunder 2pc, main stats 43311 CR Electro Electro atk atk. Team: Mornye + Mortefi (main DPS): 199,466 DPS for Augusta of 230,507 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Heavy - Thunder Rage (S6), 1x Heavy - Thunder Rage (S6), 1x Heavy - Thunder Rage (S6). Rotation time 25.00 s (the team's loop).",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Thunderflare Dominion R5, Crown of Valor 3pc + Void Thunder 2pc, main stats 43311 CR Electro Electro atk atk. Team: Mornye + Mortefi (main DPS): 197,941 DPS for Augusta of 229,055 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Heavy - Thunder Rage (S6), 1x Heavy - Thunder Rage (S6), 1x Heavy - Thunder Rage (S6). Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {
