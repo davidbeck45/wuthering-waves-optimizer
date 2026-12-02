@@ -6237,10 +6237,14 @@ What his c37c7f4 page changed under plus, and where plus meets it now (`src/sim/
 
 - **Regenerated, no exporter change.** His press timings (`.commit(n)` / `.hit(n)` / `.instaSwap()`), the reworked Tune
   Break and the real-timer frames in his report reach nothing the exporters read (`cutAt`, `nextInput`, `cutFrame`,
-  `commitFrame`, `sectionSeconds`). Stock presets: 224 loops on 56 characters, 191 teams; mapper fixture 65 loops of 22
+  `commitFrame`, `sectionSeconds`). Stock presets: 232 loops on 56 characters (224 before the Tune responses were pressed), 191 teams; mapper fixture 65 loops of 22
   resonators; 0 unmatched casts on all three states; breakpoints 56 resonators, briefs 56 kits.
-- **A Tune Break and every Tune response** still come out as cast `TuneBreak`, once each where his run has them, and
-  neither mapper presses them: no stock loop or team carries a Tune response press.
+- **A Tune Break and a Tune response** both come out as cast `TuneBreak`. The break itself ("Tune Break (Auto Generated)") is
+  the enemy's row and is skipped by its name; a member's response is pressed on the app's own row, in both mappers
+  (`castMapper.ts` `isBreakItself`, `map_rotations.py`). Until this batch both skipped every cast `TuneBreak`, so no
+  stock loop or team pressed a response: 75 of the 191 stock teams gained presses and the stock loops went 224 → 232.
+  The count pressed is the last complete rotation's, which is not always the fight's average (it varies between loops on 78
+  of 267 teams; worst about 3 points of team damage either way).
 - **A stock loop's rotation time** is his last finished rotation (`sectionSeconds.at(-1)`). His own page's DPS column
   now shows the first four rotations' average, so the two can differ by a few tenths of a second.
 - **"New order"**: Mornye's S3 rotation is the first in his kits that presses the same casts in another order (the
