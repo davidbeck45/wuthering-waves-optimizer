@@ -200,8 +200,9 @@ export interface TeamCard {
   /** pinned by the player (his `pinnedRows`), so it stands above the rest */
   pinned: boolean;
   figure: number;
-  /** Loop 1's length in seconds, the opener's where there is no Loop 1 — his DPR column's grey subscript
-   *  (tableview.ts `loopTime`), so a card and the table read the same seconds for one row; null in DPS mode */
+  /** The first four rotations' average length in seconds (the opener among them), cut to one decimal: his DPR column's
+   *  grey subscript (tableview.ts `loopTime`, since his 4745416), so a card and the table read the same seconds for one
+   *  row; null in DPS mode */
   loop: number | null;
   /** "97.3%" of the top row (or of the pinned one) */
   share: string;
@@ -210,6 +211,16 @@ export interface TeamCard {
   /** 0 neutral (weakest row) → 1 accent (top row), his Compare column's heat (compareColumn.ts) */
   strength: number;
   members: CardMember[];
+}
+
+/** His DPR subscript's seconds (tableview.ts `loopTime`, 4745416): the first four rotations' average, truncated to
+ *  one decimal as his `fmt(…, 1, true)` does, never rounded up. Up to 4745416 it was the second rotation's alone. */
+export function loopSeconds(sectionSeconds: number[] | null | undefined): number | null {
+  const s = sectionSeconds ?? [];
+  if (!s.length) return null;
+  const first = s.slice(0, 4);
+  const avg = first.reduce((a, b) => a + b, 0) / first.length;
+  return Math.floor(avg * 10 + 1e-9) / 10;
 }
 
 /** Every listed row as a card, in table order. `refinesCompared(memberIndex, run)` asks his solver whether
@@ -222,7 +233,7 @@ export function teamCards<R extends RunRowLike>(
 ): TeamCard[] {
   return ordered.map(({ key, run, figure, pinned }, i) => {
     const members = run.members.map((m, j) => cardMemberOf(m, run.combo[j]!, j, run.members.length, refinesCompared(run, j)));
-    const lastLoop = run.sectionSeconds?.[1] ?? run.sectionSeconds?.[0];
+    const lastLoop = loopSeconds(run.sectionSeconds);
     return {
       key,
       teamKey: run.teamKey,
