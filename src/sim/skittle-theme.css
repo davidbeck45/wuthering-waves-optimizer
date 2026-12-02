@@ -109,9 +109,12 @@ html[data-theme-style="light"] .skittle-root .rtrow .erreq.er-under {
   color: color-mix(in srgb, #e5484d 70%, #000);
   color: oklch(from #e5484d min(l, 0.5) c h);
 }
-html[data-theme-style="light"] .skittle-root .ctag {
-  color: color-mix(in srgb, var(--tag) 50%, #000);
-  color: oklch(from var(--tag) min(l, 0.45) c h);
+/* (0.45 → 0.41, batch 10 second check) since his 97e3b9d a swap or timed cut's tag reads --violet, which the bridge maps to
+   the theme's secondary colour: "SWAP @ 170F" on the light theme read 4.39 : 1 on its own wash at 0.45 */
+html[data-theme-style="light"] .skittle-root .ctag,
+html[data-theme-style="light"] .pop .ctag {
+  color: color-mix(in srgb, var(--tag) 45%, #000);
+  color: oklch(from var(--tag) min(l, 0.41) c h);
 }
 /* ...and on dark themes his red INSTANT tags read 3.4 : 1 on their own wash: lifted the way the dark kits are */
 html:not([data-theme-style="light"]) .skittle-root .ctag {
