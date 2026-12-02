@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-01T00:33:46.409Z",
- "wuwaCalcCommit": "1451031",
+ "generated": "2026-12-02T00:27:00.579Z",
+ "wuwaCalcCommit": "2df5c5c",
  "resonators": {
   "Aemeath": {
    "appKey": "Aemeath",
@@ -79,7 +79,7 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 5
+     "intendedTeams": 6
     }
    ],
    "sequences": [
@@ -443,7 +443,7 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 9
+     "intendedTeams": 7
     }
    ],
    "sequences": [
@@ -487,7 +487,7 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 10
+     "intendedTeams": 14
     }
    ],
    "sequences": [
@@ -575,7 +575,7 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 27
+     "intendedTeams": 28
     }
    ],
    "sequences": [
@@ -619,7 +619,7 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 41
+     "intendedTeams": 42
     }
    ],
    "sequences": [
@@ -975,13 +975,16 @@
      ],
      "changes": {
       "2": {
-       "kind": "chain",
+       "kind": "loop",
        "added": [],
-       "removed": [],
-       "note": "first visit: adds Forte Basic - Iai ×1; first opener: adds Forte Basic - Iai ×1"
+       "removed": [
+        "Jump Marker ×1",
+        "Mid-air - Foreclaimed Self 3 ×1"
+       ],
+       "note": "opener: drops Jump Marker ×1, Mid-air - Foreclaimed Self 3 ×1; first visit: adds Forte Basic - Iai ×1; first opener: adds Forte Basic - Iai ×1"
       }
      },
-     "intendedTeams": 14
+     "intendedTeams": 12
     }
    ],
    "sequences": [
@@ -1353,7 +1356,7 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 37
+     "intendedTeams": 36
     }
    ],
    "sequences": [
@@ -1448,7 +1451,7 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 4
+     "intendedTeams": 3
     }
    ],
    "sequences": [
@@ -1638,10 +1641,10 @@
         "Skill - Lynae-Style Palettes ×1",
         "Basic - Spark Collision Lv. 3 ×1"
        ],
-       "note": "first visit: adds Intro ×1, Skill - Lynae-Style Palettes ×1, Echo - Voidwing Moth ×1, Dash Marker ×3, Echo - Hyvatia ×1, Echo - Impermanence Heron ×1, Echo - Stonewall Bracer 1 ×1, Liberation - Prismatic Overblast ×1, Basic - Spark Collision Lv. 3 ×1, Forte Basic - Polychrome Leap 1 ×1, Forte Basic - Polychrome Leap 2 ×1, Forte Basic - Polychrome Leap 3 ×1, Forte Basic - Visual Impact ×1"
+       "note": "first visit: adds Intro ×1, Skill - Lynae-Style Palettes ×1, Basic - Spark Collision Lv. 3 ×1, Forte Basic - Polychrome Leap 1 ×1, Forte Basic - Polychrome Leap 2 ×1, Forte Basic - Polychrome Leap 3 ×1, Forte Basic - Visual Impact ×1, Liberation - Prismatic Overblast ×1, Echo - Voidwing Moth ×1, Echo - Hyvatia ×1, Echo - Impermanence Heron ×1, Echo - Stonewall Bracer 1 ×1"
       }
      },
-     "intendedTeams": 42
+     "intendedTeams": 46
     },
     {
      "label": "Spectrum Blaster R1 / Phasic Homogenizer R1 / Static Mist R1 · Reel of Spliced Memories 5pc · Resonance Mode - Tune Strain",
@@ -1662,7 +1665,7 @@
         "Skill - Lynae-Style Palettes ×1",
         "Basic - Spark Collision Lv. 3 ×1"
        ],
-       "note": "first visit: adds Intro ×1, Skill - Lynae-Style Palettes ×1, Echo - Voidwing Moth ×1, Dash Marker ×3, Echo - Hyvatia ×1, Echo - Impermanence Heron ×1, Echo - Stonewall Bracer 1 ×1, Liberation - Prismatic Overblast ×1, Basic - Spark Collision Lv. 3 ×1, Forte Basic - Polychrome Leap 1 ×1, Forte Basic - Polychrome Leap 2 ×1, Forte Basic - Polychrome Leap 3 ×1, Forte Basic - Visual Impact ×1"
+       "note": "first visit: adds Intro ×1, Skill - Lynae-Style Palettes ×1, Basic - Spark Collision Lv. 3 ×1, Forte Basic - Polychrome Leap 1 ×1, Forte Basic - Polychrome Leap 2 ×1, Forte Basic - Polychrome Leap 3 ×1, Forte Basic - Visual Impact ×1, Liberation - Prismatic Overblast ×1, Echo - Voidwing Moth ×1, Echo - Hyvatia ×1, Echo - Impermanence Heron ×1, Echo - Stonewall Bracer 1 ×1"
       }
      },
      "intendedTeams": 3
@@ -1707,9 +1710,17 @@
     {
      "label": "Starfield Calibrator R1 / Discord R1 · Halo of Starry Radiance 5pc + Reactor Husk",
      "minSequence": 0,
-     "loopChangesAt": [],
-     "changes": {},
-     "intendedTeams": 49
+     "loopChangesAt": [
+      3
+     ],
+     "changes": {
+      "3": {
+       "kind": "order",
+       "added": [],
+       "removed": []
+      }
+     },
+     "intendedTeams": 50
     }
    ],
    "sequences": [
@@ -1848,7 +1859,7 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 48
+     "intendedTeams": 46
     }
    ],
    "sequences": [
@@ -2042,7 +2053,7 @@
        "note": "opener: drops Basic - Pero, Easy 4 ×1"
       }
      },
-     "intendedTeams": 8
+     "intendedTeams": 6
     },
     {
      "label": "Tragicomedy R1 / Pulsation Bracer R1 / Abyss Surges R1 · Havoc Eclipse 5pc",
@@ -2148,7 +2159,7 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 68
+     "intendedTeams": 67
     }
    ],
    "sequences": [
@@ -2295,7 +2306,7 @@
        "note": "opener: adds Basic - Drizzle Stance 4 ×1, Basic - Drizzle Stance 3 ×1, drops Heavy - Drizzle Stance ×2"
       }
      },
-     "intendedTeams": 23
+     "intendedTeams": 22
     }
    ],
    "sequences": [
