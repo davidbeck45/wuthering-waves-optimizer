@@ -138,7 +138,8 @@ import type { AccountState } from "../account/accountState";
 import { cardsHost, claimCards, openRankingsTeam, rankingsCards, rankingsPhoneFace, rankingsRoster, rankingsSolving, setRankingsPhoneFace, setRankingsTeamMode, type PhoneFace } from "./controller";
 import { readResonatorFilters } from "./filterChips";
 import RankingsSolving from "./RankingsSolving.vue";
-import { buildStatus, memberFigure, memberShareText, ownByRileyName, ownStatus, type CardMember, type OwnLike, type OwnStatus } from "./phoneCards";
+import { isRosterCharacter } from "../display/names";
+import { buildStatus, memberFigure, memberShareText, ownByRileyName, ownStatus, unreleasedStatus, type CardMember, type OwnLike, type OwnStatus } from "./phoneCards";
 import type { TeamMode } from "./compareColumn";
 import RankingsPortrait from "./RankingsPortrait.vue";
 
@@ -222,6 +223,8 @@ type CardBadge = { kind: OwnStatus["kind"] | "build"; text: string; title: strin
 const ownedCount = computed(() => props.account.summary.owned);
 function own(m: CardMember, mine: boolean): CardBadge | null {
   const o = ownMap.value.get(m.name);
+  // a resonator the app has no character for: listed only while "Unreleased resonators" is on
+  if (!o && !isRosterCharacter(m.appKey)) return unreleasedStatus(m, mine);
   const status = ownStatus(m, o, mine);
   if (!mine || status.kind !== "same") return status;
   const build = buildStatus(o);
@@ -482,6 +485,12 @@ html[data-theme-style="light"] .wt-own--build {
 .wt-own--missing {
   color: oklch(var(--bc) / 0.5);
   font-weight: 500;
+}
+.wt-own--unreleased {
+  color: oklch(var(--in));
+}
+html[data-theme-style="light"] .wt-own--unreleased {
+  color: color-mix(in oklch, oklch(var(--in)) 55%, black);
 }
 .wt-own--assumed {
   color: oklch(var(--bc) / 0.55);

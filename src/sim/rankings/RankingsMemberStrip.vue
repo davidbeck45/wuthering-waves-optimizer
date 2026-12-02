@@ -56,7 +56,8 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import type { AccountState } from "../account/accountState";
 import { rankingsDetail, stripHost } from "./controller";
-import { buildStatus, memberShareText, ownByRileyName, ownStatus, type CardMember, type OwnLike, type OwnStatus } from "./phoneCards";
+import { isRosterCharacter } from "../display/names";
+import { buildStatus, memberShareText, ownByRileyName, ownStatus, unreleasedStatus, type CardMember, type OwnLike, type OwnStatus } from "./phoneCards";
 import { loadWeaponIcon } from "./weaponIcon";
 import RankingsPortrait from "./RankingsPortrait.vue";
 
@@ -90,7 +91,7 @@ const members = computed(() =>
   (view.value?.members ?? []).map((m: CardMember) => {
     const own = ownMap.value.get(m.name);
     // a Rover's portrait follows the gender the account set up
-    return { ...m, appKey: own?.key ?? m.appKey, own, status: ownStatus(m, own, view.value!.mine), build: buildStatus(own), icon: icons.value[m.weapon] ?? "" };
+    return { ...m, appKey: own?.key ?? m.appKey, own, status: !own && !isRosterCharacter(m.appKey) ? unreleasedStatus(m, view.value!.mine) : ownStatus(m, own, view.value!.mine), build: buildStatus(own), icon: icons.value[m.weapon] ?? "" };
   }),
 );
 
@@ -137,6 +138,7 @@ function dmgTitle(m: CardMember): string {
 }
 function ownText(s: OwnStatus): string {
   if (s.kind === "missing") return "not owned";
+  if (s.kind === "unreleased") return "unreleased";
   if (s.kind === "assumed") return "4★ · S6";
   return `Own ${s.own}${s.weaponGap === "other" ? " · no sig" : ""}`;
 }
@@ -285,6 +287,13 @@ function buildTitle(m: (typeof members.value)[number]): string {
 .wt-own--assumed {
   background: oklch(var(--bc) / 0.07);
   color: oklch(var(--bc) / 0.6);
+}
+.wt-own--unreleased {
+  background: oklch(var(--in) / 0.14);
+  color: oklch(var(--in));
+}
+html[data-theme-style="light"] .wt-own--unreleased {
+  color: color-mix(in oklch, oklch(var(--in)) 55%, black);
 }
 .wt-build--full {
   background: oklch(var(--su) / 0.14);

@@ -150,6 +150,11 @@ html[data-theme-style="light"] .skittle-root .tgrid.hued .trow .c.baseline:not(.
 /* Wuthering Tools+ build-my-team: the link beside Import (src/sim/buildTeam/) */
 .skittle-root .wt-import__build { gap: 0.3rem; font-weight: 600; text-decoration: none; }
 .skittle-root .wt-import__build[hidden] { display: none; }
+/* a team with an unreleased member ("Unreleased resonators" on, unreleased.ts): nothing to import, build or play,
+   so the controls give way to one line */
+.skittle-root .wt-import.wt-import--locked { display: none; }
+.skittle-root .wt-import-locked { margin: 0 0 0 auto; font: 12px var(--sans); color: var(--ink-2); text-align: right; }
+.skittle-root .wt-import-locked[hidden] { display: none; }
 
 /* Wuthering Tools+: Riley's stacked layout (`main.stack`, `.tclayout.stack`) collides with DaisyUI's
    global `.stack` (stacked cards) component, which turns the container into an inline grid and

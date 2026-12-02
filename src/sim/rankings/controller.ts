@@ -42,12 +42,23 @@ import * as pool from "./rileyPool";
 import { appKeyOf } from "./rileyNames";
 import { soFarScheduler, type SoFarScheduler } from "./soFar";
 import { tabRingStep } from "./tabEscape";
-import { dropUnreleasedTeams, isUnreleasedTeam } from "./unreleased";
-/** The team keys of his list that field a resonator the app lacks (unreleased.ts): no row, no team page. */
+import { dropUnreleasedTeams, isUnreleasedTeam, listTeams, readShowUnreleased, registerAccount, unreleasedNames, withUnreleasedOwned, writeShowUnreleased } from "./unreleased";
+/** The team keys of his list that field a resonator the app lacks (unreleased.ts): no row, no team page, unless the
+ *  player turned "Unreleased resonators" on. */
 const unreleased = new Set<string>();
+/** "Unreleased resonators" (unreleased.ts, 2026-12-02): this browser's choice, and the kit names it is about (filled
+ *  once his modules load; empty while his list fields nobody the app lacks, and the switch is not offered). */
+export const rankingsShowUnreleased = shallowRef<boolean>(readShowUnreleased());
+export const rankingsUnreleasedNames = shallowRef<string[]>([]);
+/** /rankings is on screen: the switch acts only then (his Tier list and Roster value pages share his team list and
+ *  the registered account, and keep the released-only rule) */
+let onScreen = false;
+const unreleasedLive = (): boolean => onScreen && rankingsShowUnreleased.value && rankingsUnreleasedNames.value.length > 0;
+/** a team the page does not open: one with an unreleased member, while the switch is off */
+const refused = (key: string | null | undefined): boolean => !unreleasedLive() && isUnreleasedTeam(unreleased, key);
 /** The line a refused team link reads (a typed-in or old link to a team with a member the game has not released):
  *  the table opens instead, and without a word that reads as a broken link. Names nobody. */
-export const UNRELEASED_LINK_TEXT = "This team has a resonator the game has not released yet, so it is not listed here. Showing the table instead.";
+export const UNRELEASED_LINK_TEXT = "This team has a resonator the game has not released yet, so it is not listed here. Showing the table instead. To list such teams, turn on \"Unreleased resonators\" (on a phone: in the ⋯ menu).";
 /** Set when a team link was refused (route / bootDetail); cleared by a team page opening or the line's close button. */
 export const rankingsRefusedLink = shallowRef<string | null>(null);
 
@@ -256,12 +267,17 @@ export function updateMyBuilds(builds: BuildRolls[]): void {
 // worker, keyed so a changed account never reads a stale solve.
 export interface AccountRegistration { entries: Record<string, RileyAccountEntry>; key: string }
 let account: AccountRegistration | null = null;
+/** the entries his engine hears: the account's, plus the unreleased resonators as owned while the switch is on */
+const liveEntries = (): Record<string, RileyAccountEntry> | null =>
+  unreleasedLive() ? (withUnreleasedOwned(account?.entries ?? null, rankingsUnreleasedNames.value) as Record<string, RileyAccountEntry> | null) : account?.entries ?? null;
 function applyAccountState(): void {
   if (!mods) return;
-  mods.solver.setAccountState(account?.entries ?? null, account?.key ?? "");
+  // the unreleased resonators are guests of the account while the switch is on: his "teams I can field" list adds
+  // their teams beside the ones the account fields without them, and answers afresh under the same account key
+  registerAccount(mods.solver, mods.model, account?.entries ?? null, account?.key ?? "", unreleasedLive() ? rankingsUnreleasedNames.value : []);
   pool.broadcast(accountMessage());
 }
-const accountMessage = (): unknown => ({ type: "accountState", entries: account?.entries ?? null, key: account?.key ?? "" });
+const accountMessage = (): unknown => ({ type: "accountState", entries: liveEntries(), key: account?.key ?? "" });
 // every worker hears the spreads and the account before its first team
 pool.onWorkerStart(() => [{ type: "mySubstats", builds: myBuilds, clear: [] }, accountMessage()]);
 /** The account changed in the app (a weapon equipped, a chain toggled): re-register and redraw. */
@@ -329,6 +345,7 @@ async function ensureBestPicks(
  * next to Back and are re-pointed at the current team on each detail render.
  */
 let importBusy = false;
+export const UNRELEASED_IMPORT_TEXT = "Not released yet: this team can be read here, not imported.";
 /** the Import button's label: in full on a desktop, "Import team" on a phone (skittle-theme.css), so it shares Back's line */
 const IMPORT_LABEL = `<span class="wt-import__long">Import team into Wuthering Tools+</span><span class="wt-import__short">Import team</span>`;
 function mountImportControls(key: string): void {
@@ -352,6 +369,17 @@ function mountImportControls(key: string): void {
     });
   }
   box.dataset.team = key;
+  // a team with an unreleased member (the switch is on, or it would not be open): the app has no character to import
+  // them as, to build, or to play on /rotation, so the controls give way to one line that says so
+  const locked = isUnreleasedTeam(unreleased, key);
+  box.classList.toggle("wt-import--locked", locked);
+  let note = topbar.querySelector<HTMLElement>(".wt-import-locked");
+  if (locked && !note) {
+    note = Object.assign(document.createElement("p"), { className: "wt-import-locked", textContent: UNRELEASED_IMPORT_TEXT });
+    note.setAttribute("data-test-rankings-import-unreleased", "");
+    box.after(note);
+  }
+  if (note) note.hidden = !locked;
   pointBuildTeamLink(box, key);
   mountMemberStrip(topbar, key);
   // Wuthering Tools+: the rotation view (src/sim/rotation/). The link names the row's three members beside its key
@@ -850,10 +878,10 @@ async function syncRouter(): Promise<void> {
 function route(): void {
   const { routeTeam, hashTeam } = mods!.model;
   const routed: string | null = routeTeam();
-  const key = isUnreleasedTeam(unreleased, routed) ? null : routed;
+  const key = refused(routed) ? null : routed;
   // his routeTeam() reads only a team already solved, and a hidden team never is: ask the hash itself too
   const asked = routed ?? hashTeam();
-  if (asked && isUnreleasedTeam(unreleased, asked)) rankingsRefusedLink.value = UNRELEASED_LINK_TEXT;
+  if (asked && refused(asked)) rankingsRefusedLink.value = UNRELEASED_LINK_TEXT;
   else if (key && rankingsRefusedLink.value) rankingsRefusedLink.value = null;
   root?.classList.toggle("wt-detail", !!key);
   // his topbar (Back) is team.html's alone since c37c7f4: shown on the team page, hidden over the table
@@ -883,6 +911,8 @@ async function refresh(): Promise<void> {
 
 /** Which refresh / pick pass is the live one: an older pass checks it after every wait and stops (Riley's index.ts). */
 let generation = 0;
+/** Left with the Unreleased resonators switch on: the pass that was the live one, and whether it was still running */
+let awayPass: { gen: number; mid: boolean } | null = null;
 
 async function refreshRows(): Promise<void> {
   const M = mods!.model;
@@ -1053,7 +1083,7 @@ function endSoFar(): void {
 async function bootDetail(): Promise<boolean> {
   const { hashTeam, results, rowFromKey, tagTeam, gearShut, tagFilters } = mods!.model;
   let key: string | null = hashTeam();
-  if (isUnreleasedTeam(unreleased, key) || isUnreleasedTeam(unreleased, key && tagTeam(key))) {
+  if (refused(key) || refused(key && tagTeam(key))) {
     rankingsRefusedLink.value = UNRELEASED_LINK_TEXT;
     return false;
   }
@@ -1064,6 +1094,12 @@ async function bootDetail(): Promise<boolean> {
     // a code carrying its own Matrix flag is solved with every Matrix on (his team.ts)
     await solveQuiet(pending, gearShut(tagFilters(key!)));
     key = hashTeam();
+    // the switch turned off (or the page left) while it solved
+    if (refused(key)) {
+      overlayHide();
+      rankingsRefusedLink.value = UNRELEASED_LINK_TEXT;
+      return false;
+    }
     if (key && !rowFromKey(key)) overlayHide();
   }
   if (!key || results.has(key)) return false;
@@ -1199,9 +1235,32 @@ function settleLevelsNow(): boolean {
   const before = [...(M.resonatorFilters as Map<string, string>)].join();
   bareNamesToBuilds();
   M.settleLevels();
-  if ([...(M.resonatorFilters as Map<string, string>)].join() === before) return false;
+  const dropped = dropUnreleasedAsks();
+  if ([...(M.resonatorFilters as Map<string, string>)].join() === before && !dropped) return false;
   M.syncHash();
   return true;
+}
+
+/** While the switch is off nothing on the table may ask for an unreleased resonator. His `settleLevels()` drops the
+ *  `r=` / `x=` tags of anyone his list does not field, and two things are left: a pinned row (listed "whatever every
+ *  other filter says", and built straight off its key, which a hidden team still answers to) and a compare opened for
+ *  such a resonator ("Anna Sequences": a chip in his bar, and a filter state no shipped solve file carries). Both
+ *  arrive with the switch turned off, and with a typed or shared link. True where something went. */
+function dropUnreleasedAsks(): boolean {
+  if (unreleasedLive() || !unreleased.size) return false;
+  const M = mods!.model;
+  let dropped = false;
+  for (const key of [...(M.pinnedRows as Set<string>)]) {
+    if (isUnreleasedTeam(unreleased, key)) { M.pinnedRows.delete(key); dropped = true; }
+  }
+  const names = new Set(rankingsUnreleasedNames.value);
+  for (const axis of mods!.solver.AXES as string[]) {
+    const open = M.filters[axis] as string[];
+    if (open.some((name) => names.has(name))) { M.filters[axis] = open.filter((name) => !names.has(name)); dropped = true; }
+  }
+  const scoped = M.filters.scoped as Array<{ resonator: string }>;
+  if (scoped.some((s) => names.has(s.resonator))) { M.filters.scoped = scoped.filter((s) => !names.has(s.resonator)); dropped = true; }
+  return dropped;
 }
 
 /** Since his c37c7f4 a bare resonator name in `r=` / `x=` is one build: their standard weapon at the rank the cost
@@ -1357,8 +1416,37 @@ function solvesAhead(): boolean {
   }
 }
 
+/** Lists or hides the teams with an unreleased member on his shared team list, as the switch and the screen say, and
+ *  tells his engine who counts as owned. The account bar's roster follows (its chips name whoever the list fields). */
+function applyUnreleased(): void {
+  if (!mods) return;
+  listTeams(mods.model.TEAMS as any, unreleased, unreleasedLive());
+  rankingsRoster.value = rosterOf(mods.model.TEAMS);
+  applyAccountState();
+  // his gear offers are kept per filter state, and the roster under them just changed: asked once for a state the
+  // table is not in, the next ask for the table's own state reads the roster again
+  const f = mods.model.filters;
+  mods.model.offeredGear("echo", { ...f, cost: f.cost === "s0r1" ? "s6r5" : "s0r1" });
+}
+/** The account bar's "Unreleased resonators" switch. */
+export function setRankingsShowUnreleased(on: boolean): void {
+  if (on === rankingsShowUnreleased.value) return;
+  writeShowUnreleased(on);
+  rankingsShowUnreleased.value = on;
+  // the line a refused link left says "turn on Unreleased resonators": done
+  if (on) rankingsRefusedLink.value = null;
+  if (!mods || !onScreen) return;
+  applyUnreleased();
+  if (!booted || !tableRequested && !renderedKey) return;
+  // turned off on such a team's page: back to the table, which then lists without it
+  if (!on && renderedKey && isUnreleasedTeam(unreleased, renderedKey)) { tableStale = true; goBack(); return; }
+  if (renderedKey) tableStale = true;
+  else void refresh();
+}
+
 export async function mountRankings(host: HTMLElement, r: Router, builds: BuildRolls[] = [], acct: AccountRegistration | null = null): Promise<void> {
   router = r;
+  onScreen = true;
   // before his detail.ts (and its tabs.ts window listener) is first imported
   guardRadioTabs();
   // the view's watchers (updateMyBuilds, updateAccountState) stop with the page, so a change made on another page lands
@@ -1378,16 +1466,21 @@ export async function mountRankings(host: HTMLElement, r: Router, builds: BuildR
   if (solvesAhead()) workerPool();
   try {
     if (!mods) mods = await loadModules();
-    if (!rankingsRoster.value.length) rankingsRoster.value = rosterOf(mods.model.TEAMS);
+    rankingsUnreleasedNames.value = unreleasedNames(mods.model.TEAMS as any, unreleased, (names) => notInApp(names.map(appKeyOf)));
     applyMyBuilds();
-    applyAccountState();
+    // the switch's teams are listed only while this page is up (unmountRankings hides them): list them again, with the
+    // roster and the account his engine hears
+    applyUnreleased();
     if (overlayAside) {
       overlayAside = false;
       (await import("@skittle/page/layer")).lift(overlay);
     }
     if (!booted) { booted = boot(); await booted; }
     else {
-      if (movedAway) tableStale = true;
+      // with the switch on, a pass that ran or ended while the page was away listed the teams without the unreleased
+      // ones (their teams are hidden for his other pages); a table nobody drew over comes back as it was
+      if (movedAway || (unreleasedLive() && awayPass !== null && (awayPass.mid || awayPass.gen !== generation))) tableStale = true;
+      awayPass = null;
       onLocationChange();
     }
   } catch (err) {
@@ -1409,6 +1502,11 @@ function setOverlayAside(): void {
 }
 
 export function unmountRankings(): void {
+  // the switch's effect ends with the page: his Tier list and Roster value read the same team list and account
+  const wasLive = unreleasedLive();
+  onScreen = false;
+  awayPass = wasLive ? { gen: generation, mid: refreshing > 0 } : null;
+  if (wasLive) applyUnreleased();
   document.removeEventListener("keydown", onKeydown);
   window.removeEventListener("keydown", onTabEscape, true);
   document.removeEventListener("click", onBaselineClick, true);

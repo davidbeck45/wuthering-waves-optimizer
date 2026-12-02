@@ -85,7 +85,11 @@
             </button>
           </div>
           <button v-if="chipCount > 1" type="button" class="btn btn-ghost btn-xs shrink-0 px-1.5 opacity-70" title="remove every Main DPS / With / Without filter" data-test-rankings-chips-clear @click="clearChips">Clear</button>
-          <label v-if="!compact && missingNames.length" class="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs" :class="importableLocked ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'" :title="importableTitle">
+          <label v-if="!compact && unreleasedNames.length" class="flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap text-xs" :title="`${unreleasedTitle}. ${unreleasedNote}`">
+            <input type="checkbox" class="checkbox checkbox-primary checkbox-xs" :checked="showUnreleased" data-test-rankings-unreleased @change="setRankingsShowUnreleased(($event.target as HTMLInputElement).checked)" />
+            <span>Unreleased resonators</span>
+          </label>
+          <label v-if="!compact && missingNames.length && !unreleasedNames.length" class="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs" :class="importableLocked ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'" :title="importableTitle">
             <input type="checkbox" class="checkbox checkbox-primary checkbox-xs" :checked="importable" :disabled="importableLocked" data-test-rankings-importable @change="setImportable(($event.target as HTMLInputElement).checked)" />
             <span>Only teams I can import</span>
           </label>
@@ -150,7 +154,7 @@
               <span class="wt-dot" :style="{ background: o.color }"></span>
               <span class="min-w-0 flex-1 truncate">{{ o.name }}</span>
               <span v-if="o.owned" class="badge badge-sm whitespace-nowrap tabular-nums" :class="o.section === 0 ? 'badge-primary badge-outline' : 'badge-ghost'" :title="o.assumed ? '4★ / Rover form you have not set up: everyone owns it, so it counts at S6' : `your ${o.name}: S${o.sequence}`" :data-test-rankings-chip-free="o.assumed ? '' : undefined">{{ o.assumed ? "free · S6" : `S${o.sequence}` }}</span>
-              <span v-else class="text-[11px] opacity-50">not owned</span>
+              <span v-else class="text-[11px] opacity-50">{{ unreleasedNames.includes(o.name) ? "unreleased" : "not owned" }}</span>
               <svg v-if="inGroup(pickGroup, o.name)" viewBox="0 0 24 24" class="size-4 shrink-0 text-primary" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12l5 5L20 7" stroke-linecap="round" stroke-linejoin="round" /></svg>
             </button>
           </template>
@@ -180,7 +184,16 @@
           <span v-if="subsMode === 'm'" class="opacity-60" data-test-rankings-subs-hint>{{ builtCount }} character{{ builtCount === 1 ? "" : "s" }} with echoes in the app; the rest run ChemX32</span>
           <span v-if="isMine" class="leading-snug opacity-75" data-test-rankings-basis>{{ rankingsMineNote(subsMode, true) }}</span>
         </label>
-        <label v-if="missingNames.length" class="wt-opt mt-2" :class="importableLocked ? 'cursor-not-allowed' : 'cursor-pointer'" :title="importableTitle">
+        <label v-if="unreleasedNames.length" class="wt-opt mt-2 cursor-pointer" :title="unreleasedTitle">
+          <input type="checkbox" class="checkbox checkbox-primary checkbox-sm" :checked="showUnreleased" data-test-rankings-unreleased @change="setRankingsShowUnreleased(($event.target as HTMLInputElement).checked)" />
+          <span class="flex-1">
+            Unreleased resonators
+            <span class="block text-xs opacity-70" data-test-rankings-unreleased-note>{{ unreleasedNote }}</span>
+          </span>
+        </label>
+        <!-- "Only teams I can import" put the resonators the app lacks on his Without list. The only ones his list ever
+             fields are the unreleased ones, and with the switch on that box would undo it: not offered beside the switch -->
+        <label v-if="missingNames.length && !unreleasedNames.length" class="wt-opt mt-2" :class="importableLocked ? 'cursor-not-allowed' : 'cursor-pointer'" :title="importableTitle">
           <input type="checkbox" class="checkbox checkbox-primary checkbox-sm" :checked="importable" :disabled="importableLocked" data-test-rankings-importable @change="setImportable(($event.target as HTMLInputElement).checked)" />
           <span class="flex-1">
             Only teams I can import
@@ -337,7 +350,7 @@ import PresetNameLabel from "../display/PresetNameLabel.vue";
 import { characterShortName } from "../display/names";
 import { parsePresetName } from "../presets/presetName";
 import { rankingsMineNote, spreadLabel, spreadOf, spreadSentence } from "../display/numberBasis";
-import { rankingsRefusedLink, rankingsRoster, syncMyTeams, toggleRankingsSearch } from "./controller";
+import { rankingsRefusedLink, rankingsRoster, rankingsShowUnreleased, rankingsUnreleasedNames, setRankingsShowUnreleased, syncMyTeams, toggleRankingsSearch } from "./controller";
 import { markHandled, takeSyncRequest } from "../syncNotice/syncNotice";
 import { notInApp } from "./importFromRankings";
 import { appKeyOf } from "./rileyNames";
@@ -369,6 +382,22 @@ const closeRefusedLink = (): void => {
   rankingsRefusedLink.value = null;
 };
 const router = useRouter();
+
+// ---- "Unreleased resonators" (unreleased.ts, 2026-12-02): the resonators his list fields ahead of their release.
+// Off, their teams are on no list; on, they are listed, and at My account those resonators count as owned
+const showUnreleased = rankingsShowUnreleased;
+const unreleasedNames = rankingsUnreleasedNames;
+const listOf = (names: readonly string[]): string => (names.length > 2 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names.join(" and "));
+const unreleasedNote = computed(() => {
+  const who = listOf(unreleasedNames.value);
+  const many = unreleasedNames.value.length > 1;
+  if (!showUnreleased.value) return `list the teams with ${who}, who ${many ? "are" : "is"} in Riley's list ahead of ${many ? "their" : "the"} release`;
+  const teams = `${many ? "Their" : "Such"} teams can be read, not imported`;
+  return isMine.value
+    ? `${who}: counted as owned at your account, at S0 with ${many ? "their" : "the"} signature weapon at R1, so "Teams I can field" lists ${many ? "their" : "such"} teams beside yours. ${teams}`
+    : `${who}. ${teams}`;
+});
+const unreleasedTitle = computed(() => `list teams with a resonator the game has not released yet (${listOf(unreleasedNames.value)}), from Riley's own kits for them: figures can change before release`);
 
 const VIEWS_KEY = "wtplus:rankings:views";
 interface SavedView { name: string; hash: string }

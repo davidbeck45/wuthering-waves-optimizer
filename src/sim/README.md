@@ -6178,6 +6178,35 @@ address) still works, and the controller refuses those keys a team page. Banner 
 team go too. `scripts/skittle-sync.mjs` copies no art named after them (`UNRELEASED`); drop a line there once the app
 has the character. Spec: `cypress/e2e/rankingsUnreleased.cy.ts`.
 
+**"Unreleased resonators", the opt-in (2026-12-02, David's ask).** A switch in the account bar (inline on a desktop, in
+the ⋯ menu on a phone; `localStorage` `wt.rankings.unreleased`, off by default, offered only while his list fields
+somebody `notInApp()`). On, and only while /rankings is on screen (`onScreen`, `unreleasedLive()`):
+
+- `listTeams` makes the hidden keys enumerable again, in place and in his order; `unmountRankings` hides them and
+  `mountRankings` lists them, because his Tier list and Roster value pages read the same `TEAMS` and account and keep
+  the released-only rule. A table a pass drew over while the page was away is drawn again on the return (`awayPass`).
+- At My account the unreleased resonators are registered as owned at `UNRELEASED_ENTRY` (S0, no weapon of their own:
+  what `mine` runs a resonator the account lacks at, so the figures and the account key, which every kept solve
+  carries, are the same). `registerAccount` (unreleased.ts) then makes the fork's "teams I can field" list
+  (`fieldablePrimaries()`, kept per account key) answer afresh, and adds the list without the guests back into the
+  list with them: a guest's team stands beside the team the account fields without them, never in its place.
+  Counting them as plainly owned took released teams away (one team stands per support group: an account without
+  Mornye lost Shorekeeper / Lynae / Aemeath to Lucielle's team). `unreleased.engine.test.ts` runs every such pair on
+  his engine. App-side on purpose: a fork commit moves the engine pin, which marks every saved team as behind
+  (syncNotice) and restamps the kit and preset data, for a rule about listing.
+- A team of theirs opens with Import, Build team and the rotation link hidden and one line in their place
+  (`.wt-import--locked`, `[data-test-rankings-import-unreleased]`): the app has no character to import. Cards and the
+  member strip tag them "unreleased" (`phoneCards.ts` `unreleasedStatus`).
+- Off again, `dropUnreleasedAsks()` (run with his `settleLevels`) takes away what would still ask for them: pinned rows
+  of their teams (his pins are listed whatever the filters say, built off the key) and compares opened for them
+  (`cq=Anna`, a scoped compare). The same on a link that carries them into a browser with the switch off.
+- A link to a team of theirs with the switch off is refused as before, and the line names the switch; turning it on
+  opens the team the link asked for. Turned off on such a team's page, the table comes back.
+- Known gap: a Tier list solve left mid-way for /rankings with the switch on can draw their teams into the Tier list's
+  detached page; the Tier list redraws released-only as it comes back on screen.
+
+Spec: `cypress/e2e/rankingsUnreleasedSwitch.cy.ts` (the pin and compare case is red with `dropUnreleasedAsks` off).
+
 `skittle-sync.mjs` also copies his pre-shrunk portraits (`images/resonators/80`, `/160`) and his banners
 (`images/banners`, a team page's backdrop art); not his peebs (only his peeb switch shows them, which the app does not
 host). The backdrop itself does not show in the app yet: his code puts it on `body`, outside `.skittle-root`.

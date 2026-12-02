@@ -326,7 +326,7 @@ export interface OwnLike {
   echoes?: Array<string | null>;
 }
 
-export type OwnKind = "same" | "above" | "below" | "missing" | "assumed";
+export type OwnKind = "same" | "above" | "below" | "missing" | "assumed" | "unreleased";
 
 export interface OwnStatus {
   kind: OwnKind;
@@ -342,6 +342,17 @@ export interface OwnStatus {
 
 /** Riley's weapon names and this app's keys compared the way his `normWeapon()` does. */
 export const normWeapon = (name: string): string => name.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+/** A member the game has not released (listed while "Unreleased resonators" is on, unreleased.ts): nobody has them,
+ *  the account included, so the line says that and nothing about owning. */
+export function unreleasedStatus(member: Pick<CardMember, "name">, mine: boolean): OwnStatus {
+  return {
+    kind: "unreleased",
+    text: "unreleased",
+    own: null,
+    title: `${member.name} is not released yet: Riley's kit for them, which can change before release${mine ? ". Your account counts them as owned at S0 with their signature weapon at R1" : ""}`,
+  };
+}
 
 /** The member against the account. Under My account the row already runs the account's own state, so
  *  only an unowned member (listed with "Teams I can field" off) says anything; under one of Riley's tiers

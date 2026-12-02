@@ -39,6 +39,17 @@ export const TAG_LABELS: Record<WhatsNewTag, string> = {
 export const WHATS_NEW: readonly WhatsNewEntry[] = [
   // ==== ADD NEW ENTRIES HERE, newest first (one block per release day, format in the header above) ====
 
+  // ---- built 2026-12-02, not on the site yet (David: "add a toggle for the resonators that aren't currently in the game to be added to the team rankings"); set the date to the ship day at the push
+  {
+    id: "rankings-unreleased-switch",
+    date: "2026-12-02",
+    title: "Unreleased resonators on Team rankings, if you ask",
+    text: "Riley's list already fields a few resonators ahead of their release. A new switch, off until you turn it on, lists their teams too, to read and compare, with nothing to import. At My account they count as owned at S0 with their signature weapon, and their teams are listed beside the ones you can field.",
+    where: "Tools+ menu › Team rankings › ⋯ › Unreleased resonators",
+    link: "/rankings",
+    tag: "tool",
+  },
+
   // ---- on the site since 2026-12-02 (batch 10: the afternoon watch caught up with Riley's update of 1 December and Ryan's #752, then David's three asks; built 2026-12-01, shipped 2026-12-02)
   {
     id: "rankings-member-dpr",
