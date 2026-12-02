@@ -1,6 +1,6 @@
 <template>
   <Teleport :to="host">
-    <section v-if="view" class="wt-cards" :class="{ 'wt-cards--mine': view.mine, 'wt-cards--desktop': !view.phone }" data-test-rankings-cards>
+    <section v-if="view" class="wt-cards" :class="{ 'wt-cards--mine': view.mine, 'wt-cards--desktop': !view.phone, 'wt-cards--table': view.phone && face === 'table' }" data-test-rankings-cards>
       <!-- a phone's list heads itself (it used to sit in a toolbar row of its own): how many teams, what the figure is,
            which substats every row wears, and the DPR / DPS switch; it scrolls away with the cards -->
       <div v-if="view.phone" class="wt-cards-head" data-test-rankings-cards-head>
@@ -21,6 +21,23 @@
               :data-test-rankings-cards-mode="m.id"
               @click="setRankingsTeamMode(m.id)">
               {{ m.label }}
+            </button>
+          </div>
+          <!-- the cards, or his own grid as a phone drew it before them (a Slot heading opens that member's Personal DPR) -->
+          <div class="join shrink-0" role="group" aria-label="Show the teams as">
+            <button
+              v-for="f in FACES"
+              :key="f.id"
+              type="button"
+              class="btn join-item btn-xs wt-cards-face"
+              :class="face === f.id ? 'btn-primary' : 'btn-ghost border-base-300'"
+              :aria-pressed="face === f.id"
+              :aria-label="f.label"
+              :title="f.title"
+              :data-test-rankings-cards-face="f.id"
+              @click="setRankingsPhoneFace(f.id)">
+              <svg v-if="f.id === 'cards'" viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="1.5" /><rect x="4" y="13" width="16" height="7" rx="1.5" /></svg>
+              <svg v-else viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1.5" /><path d="M3 9.5h18M3 14.5h18M9.5 4v16" /></svg>
             </button>
           </div>
         </div>
@@ -57,13 +74,13 @@
         </template>
       </div>
 
-      <ol v-else-if="view.phone && view.cards.length" class="wt-cards__list">
+      <ol v-else-if="view.phone && face === 'cards' && view.cards.length" class="wt-cards__list">
         <li v-for="c in shown" :key="c.key">
           <a
             :href="hrefOf(c.key)"
             class="wt-card"
             :style="{ '--wt-k': c.strength.toFixed(3), '--wt-share': c.width.toFixed(4) }"
-            :aria-label="`#${c.rank}${c.pinned ? ' (pinned)' : ''}: ${c.members.map((m) => m.label).join(', ')} — ${count(c.figure)} ${view.mode === 'dps' ? 'DPS' : 'DPR'}, ${c.share}`"
+            :aria-label="`#${c.rank}${c.pinned ? ' (pinned)' : ''}: ${c.members.map((m) => (m.fig ? `${m.label} ${count(m.fig.figure)}` : m.label)).join(', ')} — ${count(c.figure)} ${view.mode === 'dps' ? 'DPS' : 'DPR'}, ${c.share}`"
             data-test-rankings-card
             :data-team="c.key"
             @click.prevent="openRankingsTeam(c.key)">
@@ -85,6 +102,10 @@
                 </span>
                 <span class="wt-card__name" :title="m.label" data-test-rankings-card-name>{{ m.name }}</span>
                 <span v-if="m.mode" class="wt-card__mode" data-test-rankings-card-mode>{{ m.mode }}</span>
+                <!-- the member's own figure, his table's Personal column: what they deal of the team's number, and its share -->
+                <span v-if="m.fig" class="wt-card__dmg tabular-nums" :title="dmgTitle(m, c.figure)" data-test-rankings-card-member-dmg :data-figure="m.fig.figure"
+                  >{{ count(m.fig.figure) }}<span class="wt-card__dmgshare">{{ memberShareText(m.fig.share) }} of team</span></span
+                >
                 <span class="wt-card__inv">
                   <span class="wt-card__token tabular-nums" :title="tokenTitle(m)">{{ m.token }}</span>
                   <span v-if="m.status" class="wt-card__own" :class="`wt-own--${m.status.kind}`" :title="m.status.title" data-test-rankings-card-own :data-kind="m.status.kind">{{ m.status.text }}</span>
@@ -96,7 +117,7 @@
         </li>
       </ol>
 
-      <div v-if="view.phone && view.cards.length > limit" ref="sentinel" class="wt-cards__more">
+      <div v-if="view.phone && face === 'cards' && view.cards.length > limit" ref="sentinel" class="wt-cards__more">
         <button type="button" class="btn btn-ghost btn-sm w-full border-base-300" data-test-rankings-cards-more @click="showMore">
           Show {{ Math.min(PAGE, view.cards.length - limit) }} more
           <span class="font-normal opacity-60 tabular-nums">· {{ count(limit) }} of {{ count(view.cards.length) }}</span>
@@ -114,10 +135,10 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import type { AccountState } from "../account/accountState";
-import { cardsHost, claimCards, openRankingsTeam, rankingsCards, rankingsRoster, rankingsSolving, setRankingsTeamMode } from "./controller";
+import { cardsHost, claimCards, openRankingsTeam, rankingsCards, rankingsPhoneFace, rankingsRoster, rankingsSolving, setRankingsPhoneFace, setRankingsTeamMode, type PhoneFace } from "./controller";
 import { readResonatorFilters } from "./filterChips";
 import RankingsSolving from "./RankingsSolving.vue";
-import { buildStatus, ownByRileyName, ownStatus, type CardMember, type OwnLike, type OwnStatus } from "./phoneCards";
+import { buildStatus, memberFigure, memberShareText, ownByRileyName, ownStatus, type CardMember, type OwnLike, type OwnStatus } from "./phoneCards";
 import type { TeamMode } from "./compareColumn";
 import RankingsPortrait from "./RankingsPortrait.vue";
 
@@ -125,6 +146,11 @@ const props = defineProps<{ account: AccountState }>();
 
 const host = cardsHost();
 const view = rankingsCards;
+const face = rankingsPhoneFace;
+const FACES: ReadonlyArray<{ id: PhoneFace; label: string; title: string }> = [
+  { id: "cards", label: "Cards", title: "Cards: one team a card, each member's own damage under their portrait" },
+  { id: "table", label: "Table", title: "Table: Riley's grid, as before the cards — scroll it sideways; tap a Slot heading for that member's Personal DPR" },
+];
 /** a pass is still solving: the cards are its rows so far. A computed flag, so the list re-renders when it turns on or
  *  off, not on every team that lands (RankingsSolving.vue shows the count) */
 const solving = computed(() => !!rankingsSolving.value);
@@ -159,7 +185,7 @@ const shown = computed(() => {
   // a Rover's portrait follows the gender the account set up (his one "Aero Rover" is either of the app's two)
   return v.cards.slice(0, limit.value).map((c) => ({
     ...c,
-    members: c.members.map((m) => ({ ...m, appKey: ownMap.value.get(m.name)?.key ?? m.appKey, status: own(m, v.mine) })),
+    members: c.members.map((m) => ({ ...m, appKey: ownMap.value.get(m.name)?.key ?? m.appKey, status: own(m, v.mine), fig: memberFigure(m.damage, v.mode) })),
   }));
 });
 function showMore(): void {
@@ -206,6 +232,11 @@ function own(m: CardMember, mine: boolean): CardBadge | null {
     title: build.kind === "none" ? `${m.name} has no echoes equipped in the calculator yet` : `${m.name} has ${build.echoes} of five echoes on the build the calculator runs`,
   };
 }
+function dmgTitle(m: CardMember & { fig: { figure: number; share: number } | null }, team: number): string {
+  if (!m.fig) return "";
+  const unit = view.value?.mode === "dps" ? "DPS" : "DPR";
+  return `${m.label}'s own ${unit}: ${count(m.fig.figure)}, ${memberShareText(m.fig.share)} of the team's ${count(team)} (the rest is the other two and the Tune Break)`;
+}
 const tokenTitle = (m: CardMember): string =>
   `${m.label}: sequence ${m.sequence}, ${m.weapon} at R${m.refinement}${m.token.endsWith("R0") ? " (R0 = no signature weapon)" : ""}${m.subs === "h" ? " · High Invest substats" : m.subs === "u" ? " · your own build's substats" : ""}`;
 
@@ -246,9 +277,18 @@ onBeforeUnmount(() => {
     padding-left: 0.7rem;
     padding-right: 0.7rem;
   }
+  .wt-cards-head .wt-cards-face {
+    width: 40px;
+    padding-left: 0;
+    padding-right: 0;
+  }
   /* the last card clears the Ask button */
   .wt-cards {
     padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+  }
+  /* the Table face: only the heading, with his grid right under it */
+  .wt-cards--table {
+    padding-bottom: 0;
   }
 }
 .wt-cards__list {
@@ -384,6 +424,22 @@ onBeforeUnmount(() => {
   line-height: 1.2;
   color: oklch(var(--bc) / 0.75);
   overflow-wrap: anywhere;
+}
+.wt-card__dmg {
+  display: inline-flex;
+  max-width: 100%;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 0.05rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: oklch(var(--bc) / 0.92);
+}
+.wt-card__dmgshare {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: oklch(var(--bc) / 0.6);
 }
 .wt-card__inv {
   display: inline-flex;

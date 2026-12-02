@@ -41,6 +41,24 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
 
   // ---- built 2026-12-01 (batch 10: the afternoon watch caught up with Riley's update of 1 December and Ryan's #752); the ship commit sets the day they reach the site
   {
+    id: "rankings-member-dpr",
+    date: "2026-12-01",
+    title: "Each member's own DPR on Team rankings",
+    text: "On a phone every team card shows what each member deals of the team's number, with their share, and a team's page shows it under each portrait. The new switch beside DPR / DPS brings Riley's table back, where a Slot heading opens that member's Personal DPR column.",
+    where: "Tools+ menu › Team rankings",
+    link: "/rankings",
+    tag: "better",
+  },
+  {
+    id: "rankings-team-page-phone",
+    date: "2026-12-01",
+    title: "A team's page fits a phone",
+    text: "Tapping a team on a phone now opens a page that scrolls as one: Back, Import and the members scroll away instead of holding half the screen, the team's DPS, DPR and damage split sit at the top where they were off the edge, and the list's filter chips step aside.",
+    where: "Tools+ menu › Team rankings › a team",
+    link: "/rankings",
+    tag: "fix",
+  },
+  {
     id: "sync-keeps-tune-responses",
     date: "2026-12-01",
     title: "Sync my teams keeps your Tune responses",

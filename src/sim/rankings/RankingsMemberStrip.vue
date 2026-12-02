@@ -23,6 +23,10 @@
         </span>
         <div class="wt-strip__body">
           <span class="wt-strip__name" :title="m.label" data-test-rankings-strip-name>{{ m.name }}<span v-if="m.mode" class="wt-strip__mode" data-test-rankings-strip-mode> · {{ m.mode }}</span></span>
+          <!-- the member's own damage, his Personal DPR: each rotation's share of the team, averaged as the Summary's DPR -->
+          <span v-if="m.damage" class="wt-strip__dmg tabular-nums" :title="dmgTitle(m)" data-test-rankings-strip-dmg :data-figure="m.damage.dpr"
+            ><b>{{ count(m.damage.dpr) }}</b> DPR<span class="wt-strip__dmgshare">{{ memberShareText(m.damage.dprShare) }} of team</span></span
+          >
           <div class="wt-strip__line" :title="weaponTitle(m)">
             <img v-if="m.icon && !brokenIcons.has(m.weapon)" :src="m.icon" :alt="m.weapon" class="wt-strip__weapon" loading="lazy" data-test-rankings-strip-weapon @error="brokenIcons.add(m.weapon)" />
             <span v-else class="wt-strip__weapon wt-strip__weapon--none" aria-hidden="true">
@@ -52,7 +56,7 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import type { AccountState } from "../account/accountState";
 import { rankingsDetail, stripHost } from "./controller";
-import { buildStatus, ownByRileyName, ownStatus, type CardMember, type OwnLike, type OwnStatus } from "./phoneCards";
+import { buildStatus, memberShareText, ownByRileyName, ownStatus, type CardMember, type OwnLike, type OwnStatus } from "./phoneCards";
 import { loadWeaponIcon } from "./weaponIcon";
 import RankingsPortrait from "./RankingsPortrait.vue";
 
@@ -123,6 +127,14 @@ onMounted(() => {
 });
 onBeforeUnmount(() => media?.removeEventListener("change", onMedia));
 
+const fmt = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+const count = (n: number): string => fmt.format(Math.trunc(n));
+function dmgTitle(m: CardMember): string {
+  const d = m.damage;
+  if (!d) return "";
+  const dps = d.dps != null ? ` · ${count(d.dps)} DPS over the 2 minute fight` : "";
+  return `${m.label}'s own damage: ${count(d.dpr)} a rotation (Riley's Personal DPR), ${memberShareText(d.dprShare)} of the team's${dps}`;
+}
 function ownText(s: OwnStatus): string {
   if (s.kind === "missing") return "not owned";
   if (s.kind === "assumed") return "4★ · S6";
@@ -178,6 +190,24 @@ function buildTitle(m: (typeof members.value)[number]): string {
 .wt-strip__mode {
   font-weight: 400;
   color: oklch(var(--bc) / 0.75);
+}
+.wt-strip__dmg {
+  display: inline-flex;
+  max-width: 100%;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.3rem;
+  font-size: 0.6875rem;
+  line-height: 1.3;
+  color: oklch(var(--bc) / 0.65);
+}
+.wt-strip__dmg b {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: oklch(var(--bc) / 0.95);
+}
+.wt-strip__dmgshare {
+  font-weight: 600;
 }
 /* the main DPS's tag sits on its portrait, as on the cards, so the three members' lines stay level */
 .wt-strip__dps {
@@ -307,6 +337,13 @@ html[data-theme-style="light"] .wt-build--partial {
   }
   .wt-strip__name {
     max-width: 100%;
+  }
+  .wt-strip__dmg {
+    justify-content: center;
+  }
+  /* the share on a line of its own under the figure, so the three members read alike whatever their figure's width */
+  .wt-strip__dmgshare {
+    flex-basis: 100%;
   }
   .wt-strip__line {
     max-width: 100%;

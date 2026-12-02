@@ -404,7 +404,7 @@ function mountMemberStrip(topbar: HTMLElement, key: string): void {
   const run = mods?.model.results.get(key) as RunRowLike | undefined;
   if (!run || !mods) { rankingsDetail.value = null; return; }
   const M = mods.model;
-  const members = run.members.map((m, j) => cardMemberOf(m, run.combo[j]!, j, run.members.length, rankShown(run, j)));
+  const members = run.members.map((m, j) => cardMemberOf(m, run.combo[j]!, j, run.members.length, rankShown(run, j), run));
   rankingsDetail.value = { key, members: mainFirst(members), mine: M.filters.cost === "mine" };
 }
 /** The two solver questions behind his table's `rankToken` beyond the weapon itself: the member's rank is a
@@ -655,6 +655,37 @@ export interface CardsView {
   loading: boolean;
 }
 export const rankingsCards = shallowRef<CardsView | null>(null);
+
+/** A phone's list face (2026-12-01, David: "a toggle to see the old view as well"): the cards, or his own grid as a phone
+ *  drew it before the cards came (it scrolls sideways; a Slot heading opens that member's Personal DPR column). The
+ *  cards' heading carries the switch in both faces; the choice is this browser's alone. */
+export type PhoneFace = "cards" | "table";
+const FACE_KEY = "wt.rankings.phoneFace";
+function readFace(): PhoneFace {
+  try {
+    return localStorage.getItem(FACE_KEY) === "table" ? "table" : "cards";
+  } catch {
+    return "cards";
+  }
+}
+export const rankingsPhoneFace = shallowRef<PhoneFace>(readFace());
+export function setRankingsPhoneFace(face: PhoneFace): void {
+  if (rankingsPhoneFace.value === face) return;
+  rankingsPhoneFace.value = face;
+  try {
+    localStorage.setItem(FACE_KEY, face);
+  } catch {
+    /* no storage: the face lasts this visit */
+  }
+  if (!root || !mods || !booted) return;
+  runPasses();
+  if (renderedKey) return;
+  // the other face starts at its top: a scroll down the cards means nothing in his grid (and the switch is in the heading)
+  const main = app.querySelector<HTMLElement>("main");
+  if (main) main.scrollTop = 0;
+  // his grid was clipped to nothing under the cards: once it shows, draw its scroll window again (as `onPhoneChange`)
+  if (face === "table") mods.table.drawWindow?.(true, 0);
+}
 const PHONE_QUERY = "(max-width: 767px)";
 let phoneMedia: MediaQueryList | null = null;
 let cardsClaims = 0;
@@ -688,11 +719,14 @@ function cardsPass(): void {
   const M = mods.model;
   const rows = M.visibleRows as TeamRow[];
   const phone = !!phoneMedia?.matches;
-  // a phone trades his grid for the cards; a desktop keeps the grid and only borrows the host for the
-  // empty state his grid lacks (no team matches, or nothing set up at My account)
+  // a phone trades his grid for the cards, or (the Table face) keeps his grid with the cards' heading above it; a
+  // desktop keeps the grid and only borrows the host for the empty state his grid lacks (no team matches, or nothing
+  // set up at My account)
+  const table = phone && rankingsPhoneFace.value === "table";
   const wanted = cardsClaims > 0 && (phone || !rows.length);
   const body = wanted && !renderedKey ? app.querySelector<HTMLElement>(".tcbody") : null;
-  root.classList.toggle("wt-cards", phone && !!body);
+  root.classList.toggle("wt-cards", phone && !table && !!body);
+  root.classList.toggle("wt-cards-table", table && !!body);
   root.classList.toggle("wt-cards-empty", !phone && !!body);
   if (!wanted) {
     if (rankingsCards.value) rankingsCards.value = null;
@@ -702,8 +736,15 @@ function cardsPass(): void {
   }
   if (!body) return; // a detail page, or his table not drawn yet: the list keeps its state for the way back
   const host = cardsHost();
-  if (host.parentElement !== body) {
-    body.appendChild(host);
+  // the Table face reads the heading above his grid (his own "N teams" line is hidden: the heading counts); over the
+  // cards his grid is clipped to nothing, so the host's place there does not matter
+  const grid = table ? body.querySelector<HTMLElement>(":scope > .tcwrap") : null;
+  const fresh = host.parentElement !== body;
+  if (fresh || (grid && host.nextElementSibling !== grid)) {
+    if (grid) body.insertBefore(host, grid);
+    else body.appendChild(host);
+  }
+  if (fresh) {
     if (cardScroll && cardScroll.listId === listId) {
       const main = app.querySelector<HTMLElement>("main");
       if (main) main.scrollTop = cardScroll.top;
@@ -817,6 +858,9 @@ function route(): void {
   root?.classList.toggle("wt-detail", !!key);
   // his topbar (Back) is team.html's alone since c37c7f4: shown on the team page, hidden over the table
   root?.querySelector<HTMLElement>("#topbar")?.toggleAttribute("hidden", !key);
+  // on a phone a team's page scrolls as one page, its root the scroller (skittle-theme.css, 2026-12-01): each team opens
+  // at its top, and the list (whose root never scrolls) is not left shifted by where the team page was
+  if (root && key !== renderedKey) root.scrollTop = 0;
   renderedKey = key;
   if (key) { openSide(false); parkOverlay(); mods!.detail.renderDetail(key); dropBackdropList(); mountImportControls(key); return; }
   rankingsDetail.value = null;
@@ -1032,6 +1076,7 @@ async function bootDetail(): Promise<boolean> {
   // a detail page opened straight from a link is a detail page too (no phone toolbar, no cards)
   root?.classList.add("wt-detail");
   root?.querySelector<HTMLElement>("#topbar")?.removeAttribute("hidden");
+  if (root && key !== renderedKey) root.scrollTop = 0;
   renderedKey = key;
   parkOverlay();
   mods!.detail.renderDetail(key);

@@ -312,6 +312,62 @@ html[data-theme-style="light"] .skittle-root .tgrid.hued .trow .c.baseline:not(.
   .skittle-root.wt-cards:not(.wt-detail) .tclayout > .tcbody { width: 100%; min-width: 0; }
 }
 
+/* (2026-12-01) The Table face (RankingsCards.vue's Cards / Table switch, controller.ts `rankingsPhoneFace`): his grid as a
+   phone drew it before the cards, scrolling sideways, where a Slot heading opens that member's Personal DPR. The cards'
+   heading stands above it in place of his "N teams" line (it counts, and carries the DPR / DPS and face switches), held
+   to the screen's width while the grid slides under it; the toolbar stays folded into the account bar as over the cards. */
+@media (max-width: 767px) {
+  .skittle-root.wt-cards-table:not(.wt-detail) .wt-cards-host {
+    display: block;
+    position: sticky;
+    left: 0; /* <main>'s content edge: its 12 px padding is already outside the sticky box */
+    z-index: 6;
+    width: calc(100vw - 24px);
+    max-width: calc(100vw - 24px);
+    padding-bottom: 0.5rem;
+  }
+  .skittle-root.wt-cards-table:not(.wt-detail) .tcbody > .summary-label { display: none; }
+  .skittle-root.wt-cards-table:not(.wt-detail):not(.wt-side-open) .wt-toolbar { display: none; }
+}
+
+/* (2026-12-01) A team's page on a phone scrolls as one page. His layout pins the topbar (Back, the Import row and the
+   member strip: 327 px at 412 px / 130 % text) and scrolls <main> under it, inside an #app that scrolled as well: the
+   log read through a 315 px window on a 915 px phone. Here the root is the one scroller, the topbar scrolls away with
+   the rest, and <main> keeps only its sideways scroll for the wide log (`.rtables` stays at its left edge, his sticky
+   left: 0). His log tabs' pinned copy follows <main>'s own scroll, so it simply never pins here. controller.ts `route`
+   puts the root back at its top whenever the team changes. */
+@media (max-width: 767px) {
+  .skittle-root.wt-detail { overflow-x: hidden !important; overflow-y: auto !important; overscroll-behavior: contain; }
+  .skittle-root.wt-detail > #topbar { flex: none; }
+  .skittle-root.wt-detail #app { flex: none; height: auto !important; min-height: 0; overflow: visible !important; }
+  .skittle-root.wt-detail main {
+    flex: none;
+    min-height: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+  }
+  /* his team Summary (DPS, DPR and the members' donut) stands right of the tabbed tables, off a phone's screen: here it
+     heads them, the screen's width, the two figures over each other beside the donut. `sizeSummary` writes its width and
+     rows inline for the desktop's side-by-side; both are taken back. */
+  .skittle-root.wt-detail .rtables { grid-template-columns: minmax(0, 1fr); margin-top: 12px; }
+  .skittle-root.wt-detail .rtables > .rtable.tsum {
+    grid-column: 1;
+    grid-row: auto;
+    order: -1;
+    width: auto !important;
+    margin-bottom: 14px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 8.5rem);
+    grid-template-rows: auto auto auto !important;
+  }
+  .skittle-root.wt-detail .tsum > .rthead,
+  .skittle-root.wt-detail .tsum > .rthead > .c { grid-column: 1 / -1; grid-row: 1; }
+  .skittle-root.wt-detail .tsum > .tdps { grid-column: 1; grid-row: 2; padding: 12px 6px 6px; }
+  .skittle-root.wt-detail .tsum > .tdpr { grid-column: 1; grid-row: 3; padding: 6px 6px 12px; }
+  .skittle-root.wt-detail .tsum > .tpie { grid-column: 2; grid-row: 2 / span 2; min-height: 8.5rem; }
+  .skittle-root.wt-detail .tsum .fig { font-size: 24px; }
+}
+
 /* The detail page's member strip (RankingsMemberStrip.vue) sits between Back and the Import controls;
    on a phone Back and Import share the first line and the strip takes a line of its own under them. */
 .skittle-root .topbar .wt-strip-host { flex: 1 1 32rem; min-width: 0; }

@@ -107,7 +107,8 @@ describe("wuwa_calc rankings: rows so far at My account (Wuthering Tools+)", () 
     });
     cy.get(".skittle-root.wt-sofar [data-test-rankings-card]", { timeout: 90000 }).first().click();
     cy.get(".skittle-root.wt-detail", { timeout: 30000 }).should("exist");
-    const scroller = (win: Cypress.AUTWindow): Element => [win.document.querySelector(".skittle-root main"), win.document.scrollingElement].find((el) => el && el.scrollHeight > el.clientHeight + 200)!;
+    // a phone's team page scrolls its root since 2026-12-01 (skittle-theme.css); his <main> elsewhere
+    const scroller = (win: Cypress.AUTWindow): Element => [win.document.querySelector(".skittle-root.wt-detail"), win.document.querySelector(".skittle-root main"), win.document.scrollingElement].find((el) => el && el.scrollHeight > el.clientHeight + 200)!;
     cy.window().then((win) => {
       scroller(win).scrollTop = 300;
       expect(scroller(win).scrollTop, "scrolled down the team").to.be.greaterThan(100);

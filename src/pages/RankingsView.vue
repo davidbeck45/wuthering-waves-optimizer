@@ -102,6 +102,13 @@ watch(() => route.fullPath, () => onLocationChange());
 .rankings-page:has(.skittle-root.wt-detail) [data-test-rankings-search] {
   display: none;
 }
+/* (2026-12-01) on a phone a team's page drops the chip row too: Main DPS / With / Without filter the list, not this team,
+   and the row took 50 px of a page that had a 315 px window for its log */
+@media (max-width: 767px) {
+  .rankings-page:has(.skittle-root.wt-detail) .wt-chiprow {
+    display: none;
+  }
+}
 .skittle-host {
   flex: 1;
   min-height: 0;

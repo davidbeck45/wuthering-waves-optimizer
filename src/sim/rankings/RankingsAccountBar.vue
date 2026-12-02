@@ -44,7 +44,7 @@
 
         <!-- Main DPS / With / Without: Riley's own resonator filter (hash r= / x=) as chips; on a phone the row starts with
              Search (Riley's aside, docked under its header), which used to take a toolbar row of its own -->
-        <div :class="compact ? 'order-last flex w-full min-w-0 items-center gap-1.5' : 'contents'">
+        <div :class="compact ? 'wt-chiprow order-last flex w-full min-w-0 items-center gap-1.5' : 'contents'">
         <button
           v-if="compact"
           type="button"

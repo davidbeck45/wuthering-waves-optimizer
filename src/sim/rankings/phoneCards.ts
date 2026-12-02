@@ -36,12 +36,20 @@ export interface ComboLike {
   mySubs?: boolean;
 }
 
+/** One of his per-member damage maps (teamrun.ts `sectionBySlot[i]`, `fightBySlot`), keyed by his resonator name. A
+ *  run in memory carries a `Map`; a shipped solve as it is unpacked carries `[name, damage]` pairs (shipped.ts). */
+export type SlotDamage = ReadonlyMap<string, number> | ReadonlyArray<readonly [string, number]>;
+
 /** The part of his `TeamRun` (teamrun.ts). */
 export interface RunRowLike extends RunLike {
   teamKey: string;
   members: MemberLike[];
   combo: ComboLike[];
   sectionSeconds?: number[];
+  /** each complete rotation's damage by member (and Tune Break), what his Personal column averages */
+  sectionBySlot?: SlotDamage[];
+  /** the whole 2 minute fight's damage by member */
+  fightBySlot?: SlotDamage;
 }
 
 /* ------------------------------------------------------------------------------ table order */
@@ -109,6 +117,59 @@ export function tableOrder<R extends RunRowLike>(
 
 /* ---------------------------------------------------------------------------------- members */
 
+const damageOf = (slots: SlotDamage | undefined, name: string): number => {
+  if (!slots) return 0;
+  if (typeof (slots as ReadonlyMap<string, number>).get === "function") return (slots as ReadonlyMap<string, number>).get(name) ?? 0;
+  let sum = 0;
+  for (const [n, v] of slots as ReadonlyArray<readonly [string, number]>) if (n === name) sum += v;
+  return sum;
+};
+
+/** One member's own damage on a row, the way his table's Personal column reads it.
+ *  - `dpr`: his `personalFigure()` (tableview.ts): the member's damage in each complete rotation, summed and averaged over
+ *    the rotations the 2 minute fight completes (the opener included), floored. Always per rotation in his table.
+ *  - `dps`: the member's damage over the whole 2 minute fight (`fightBySlot`) over its seconds, floored: the member's
+ *    part of the Team DPS figure. null on an older solve without `fightTotal` (its DPS was the rotations' pace).
+ *  - the shares are of the team's own figure in that mode (his `teamFigure()`): what is left over is the Tune Break.
+ *  null when the run carries no per-member damage. */
+export interface MemberDamage {
+  dpr: number;
+  dps: number | null;
+  /** 0-1 of the team's DPR */
+  dprShare: number;
+  /** 0-1 of the team's DPS */
+  dpsShare: number | null;
+}
+export function memberDamageOf(run: Pick<RunRowLike, "sectionTotals" | "seconds" | "fightTotal" | "sectionBySlot" | "fightBySlot">, name: string): MemberDamage | null {
+  const sections = run.sectionBySlot;
+  if (!sections?.length) return null;
+  const dpr = Math.floor(sections.reduce((a, by) => a + damageOf(by, name), 0) / Math.max(1, run.sectionTotals.length));
+  const teamDpr = teamFigureOf(run, "dpr");
+  const fight = run.fightBySlot && run.fightTotal != null && run.seconds > 0 ? damageOf(run.fightBySlot, name) : null;
+  const dps = fight == null ? null : Math.floor(fight / run.seconds);
+  const teamDps = teamFigureOf(run, "dps");
+  return {
+    dpr,
+    dps,
+    dprShare: teamDpr > 0 ? dpr / teamDpr : 0,
+    dpsShare: dps == null ? null : teamDps > 0 ? dps / teamDps : 0,
+  };
+}
+
+/** The figure and share a member shows in a mode: DPS falls back to nothing on a run without the fight's split. */
+export function memberFigure(d: MemberDamage | null | undefined, mode: TeamMode): { figure: number; share: number } | null {
+  if (!d) return null;
+  if (mode === "dps") return d.dps == null || d.dpsShare == null ? null : { figure: d.dps, share: d.dpsShare };
+  return { figure: d.dpr, share: d.dprShare };
+}
+
+/** "85%" — a share of the team, whole percents; under 1 % reads "<1%" rather than a 0 that looks like nothing. */
+export function memberShareText(share: number): string {
+  if (!(share > 0)) return "0%";
+  const pct = Math.round(share * 100);
+  return pct < 1 ? "<1%" : `${pct}%`;
+}
+
 /** One member as a card or the strip draws them. */
 export interface CardMember {
   /** his resonator name ("Aero Rover") */
@@ -137,6 +198,8 @@ export interface CardMember {
   matrix: boolean;
   /** the substat spread worn: "" ChemX32, "h" High Invest, "u" the player's own build */
   subs: "" | "h" | "u";
+  /** the member's own damage on this row (his Personal column), null when the run carries no split */
+  damage: MemberDamage | null;
 }
 
 /** His rank token (table.ts `rankToken`): a signature, a rank above R1, or any rank while the refines are
@@ -162,7 +225,7 @@ const weaponBase = (name: string): string => name.replace(/ R\d$/, "");
 
 /** One member of a run as the plus UI draws them. `refinesCompared` is his `compares(m, filters, "refines",
  *  combo)` (the controller asks his solver); without it a standard weapon at R1 reads R0, as in his table. */
-export function cardMemberOf(m: MemberLike, combo: ComboLike, index: number, count: number, refinesCompared = false): CardMember {
+export function cardMemberOf(m: MemberLike, combo: ComboLike, index: number, count: number, refinesCompared = false, run?: Parameters<typeof memberDamageOf>[0]): CardMember {
   const limited = combo.weapon.tier === TIER_LIMITED;
   const subs = combo.mySubs ? "u" : combo.highSubs ? "h" : "";
   return {
@@ -181,6 +244,7 @@ export function cardMemberOf(m: MemberLike, combo: ComboLike, index: number, cou
     free: m.loadout?.resonator?.tier === TIER_FREE,
     matrix: !!combo.matrix,
     subs,
+    damage: run ? memberDamageOf(run, m.name) : null,
   };
 }
 
@@ -232,7 +296,7 @@ export function teamCards<R extends RunRowLike>(
   refinesCompared: (run: R, index: number) => boolean = () => false,
 ): TeamCard[] {
   return ordered.map(({ key, run, figure, pinned }, i) => {
-    const members = run.members.map((m, j) => cardMemberOf(m, run.combo[j]!, j, run.members.length, refinesCompared(run, j)));
+    const members = run.members.map((m, j) => cardMemberOf(m, run.combo[j]!, j, run.members.length, refinesCompared(run, j), run));
     const lastLoop = loopSeconds(run.sectionSeconds);
     return {
       key,

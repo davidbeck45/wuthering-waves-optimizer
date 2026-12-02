@@ -14,7 +14,10 @@ import {
   teamCards,
   type ComboLike,
   type MemberLike,
-  type RunRowLike, loopSeconds
+  type RunRowLike, loopSeconds,
+  memberDamageOf,
+  memberFigure,
+  memberShareText,
 } from "./phoneCards";
 import { RARITY } from "./rileyNames";
 
@@ -200,5 +203,69 @@ describe("initials for a portrait that did not load", () => {
   it("takes two words' initials, or a single name's first two letters", () => {
     expect(initialsOf("Aero Rover")).toBe("AR");
     expect(initialsOf("Lupa")).toBe("Lu");
+  });
+});
+
+describe("each member's own damage (his Personal column)", () => {
+  // three complete rotations; "Tune Break" is his non-member slot (TUNE_BREAK_ENEMY), never a member
+  const sections = [
+    { Hsin: 700, Suoming: 200, Shorekeeper: 60, "Tune Break": 40 },
+    { Hsin: 800, Suoming: 250, Shorekeeper: 70, "Tune Break": 80 },
+    { Hsin: 751, Suoming: 199, Shorekeeper: 50, "Tune Break": 0 },
+  ];
+  const totals = sections.map((o) => Object.values(o).reduce((a, b) => a + b, 0)); // 1000, 1200, 1000
+  const withMaps = (): RunRowLike => ({
+    ...run("t0", 0, 120),
+    sectionTotals: totals,
+    sectionBySlot: sections.map((o) => new Map(Object.entries(o))),
+    fightTotal: 4000,
+    fightBySlot: new Map([["Hsin", 2900], ["Suoming", 800], ["Shorekeeper", 200], ["Tune Break", 100]]),
+  });
+
+  it("reads a member's DPR as his personalFigure does: their damage over every rotation, averaged and floored", () => {
+    const d = memberDamageOf(withMaps(), "Hsin")!;
+    // (700 + 800 + 751) / 3 = 750.33 → 750 of the team's floor(3200 / 3) = 1066
+    expect(d.dpr).toBe(750);
+    expect(d.dprShare).toBeCloseTo(750 / 1066, 10);
+    // the fight's split over its 120 seconds: 2900 / 120 = 24.17 → 24 of floor(4000 / 120) = 33
+    expect(d.dps).toBe(24);
+    expect(d.dpsShare).toBeCloseTo(24 / 33, 10);
+    expect(memberDamageOf(withMaps(), "Shorekeeper")!.dpr).toBe(60);
+  });
+
+  it("reads a shipped solve's [name, damage] pairs the same as the Maps of a run in memory", () => {
+    const pairs: RunRowLike = { ...withMaps(), sectionBySlot: sections.map((o) => Object.entries(o)), fightBySlot: [["Hsin", 2900], ["Suoming", 800]] };
+    expect(memberDamageOf(pairs, "Hsin")).toEqual(memberDamageOf(withMaps(), "Hsin"));
+    expect(memberDamageOf(pairs, "Suoming")!.dpr).toBe(216);
+  });
+
+  it("has no DPS split on an older solve without the fight's total, and nothing at all without the sections", () => {
+    const old = { ...withMaps(), fightTotal: undefined, fightBySlot: undefined };
+    expect(memberDamageOf(old, "Hsin")!.dps).toBeNull();
+    expect(memberFigure(memberDamageOf(old, "Hsin"), "dps")).toBeNull();
+    expect(memberFigure(memberDamageOf(old, "Hsin"), "dpr")).toEqual({ figure: 750, share: 750 / 1066 });
+    expect(memberDamageOf(run("t0", 1000, 100), "Hsin")).toBeNull();
+    // a member the run never names deals nothing
+    expect(memberDamageOf(withMaps(), "Lupa")!.dpr).toBe(0);
+  });
+
+  it("puts the figure on every card's members, in the mode the list reads", () => {
+    const runs: Record<string, RunRowLike> = { a: withMaps() };
+    const ordered = tableOrder([{ key: "a" }], (k) => runs[k], "dpr");
+    const cards = teamCards(ordered, compareScale(ordered.map((o) => o.figure)), "dpr");
+    const hsin = cards[0]!.members[0]!;
+    expect(hsin.name).toBe("Hsin");
+    expect(memberFigure(hsin.damage, "dpr")!.figure).toBe(750);
+    expect(memberFigure(hsin.damage, "dps")!.figure).toBe(24);
+    // members alone (the detail strip's call) carry it when handed the run
+    expect(cardMemberOf(member("Hsin", true), combo(0, "Blooming Jadehaven"), 2, 3, false, withMaps()).damage!.dpr).toBe(750);
+    expect(cardMemberOf(member("Hsin", true), combo(0, "Blooming Jadehaven"), 2, 3).damage).toBeNull();
+  });
+
+  it("words a share in whole percents, a sliver as <1%", () => {
+    expect(memberShareText(0.8512)).toBe("85%");
+    expect(memberShareText(0.004)).toBe("<1%");
+    expect(memberShareText(0)).toBe("0%");
+    expect(memberShareText(1)).toBe("100%");
   });
 });
