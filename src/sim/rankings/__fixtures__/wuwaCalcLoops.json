@@ -594,7 +594,7 @@
     "count": 1,
     "mv": 92.95,
     "mvFull": null,
-    "avg": 41259,
+    "avg": 40865,
     "cast": "Basic",
     "node": "Normal",
     "type": "Basic",
@@ -1481,22 +1481,10 @@
     "count": 1,
     "mv": 1262.45,
     "mvFull": null,
-    "avg": 791694,
+    "avg": 598559,
     "cast": "Skill",
     "node": "Forte",
     "type": "Basic",
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Wait 0.17s for Swap",
-    "count": 1,
-    "mv": 0,
-    "mvFull": null,
-    "avg": 0,
-    "cast": null,
-    "node": null,
-    "type": null,
     "queued": false,
     "by": null
    },
@@ -1919,22 +1907,10 @@
     "count": 1,
     "mv": 1262.45,
     "mvFull": null,
-    "avg": 728610,
+    "avg": 623093,
     "cast": "Skill",
     "node": "Forte",
     "type": "Basic",
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Wait 0.17s for Swap",
-    "count": 1,
-    "mv": 0,
-    "mvFull": null,
-    "avg": 0,
-    "cast": null,
-    "node": null,
-    "type": null,
     "queued": false,
     "by": null
    },
@@ -2129,7 +2105,7 @@
     "count": 1,
     "mv": 198.81,
     "mvFull": null,
-    "avg": 85670,
+    "avg": 99947,
     "cast": "Intro",
     "node": "Intro",
     "type": "Intro",
@@ -2141,7 +2117,7 @@
     "count": 1,
     "mv": 227.24,
     "mvFull": null,
-    "avg": 55660,
+    "avg": 58772,
     "cast": "Skill",
     "node": "Skill",
     "type": "Basic",
@@ -2153,7 +2129,7 @@
     "count": 1,
     "mv": 264.6,
     "mvFull": null,
-    "avg": 28292,
+    "avg": 33008,
     "cast": "Echo",
     "node": null,
     "type": "Echo",
@@ -2165,7 +2141,7 @@
     "count": 1,
     "mv": 96.33,
     "mvFull": null,
-    "avg": 23595,
+    "avg": 24914,
     "cast": "Basic",
     "node": "Skill",
     "type": "Basic",
@@ -2177,7 +2153,7 @@
     "count": 1,
     "mv": 91.26,
     "mvFull": null,
-    "avg": 22352,
+    "avg": 23602,
     "cast": "Basic",
     "node": "Skill",
     "type": "Basic",
@@ -2189,7 +2165,7 @@
     "count": 1,
     "mv": 131.7,
     "mvFull": null,
-    "avg": 32256,
+    "avg": 34062,
     "cast": "Basic",
     "node": "Skill",
     "type": "Basic",
@@ -2201,7 +2177,7 @@
     "count": 1,
     "mv": 417.05,
     "mvFull": null,
-    "avg": 102144,
+    "avg": 107863,
     "cast": "Basic",
     "node": "Skill",
     "type": "Basic",
@@ -2213,7 +2189,7 @@
     "count": 1,
     "mv": 202.77,
     "mvFull": null,
-    "avg": 49665,
+    "avg": 52443,
     "cast": "Basic",
     "node": "Skill",
     "type": "Basic",
@@ -2225,7 +2201,7 @@
     "count": 1,
     "mv": 1202.81,
     "mvFull": null,
-    "avg": 202187,
+    "avg": 233909,
     "cast": "Liberation",
     "node": "Liberation",
     "type": "Liberation",
@@ -2237,7 +2213,7 @@
     "count": 1,
     "mv": 96.33,
     "mvFull": null,
-    "avg": 23595,
+    "avg": 24914,
     "cast": "Basic",
     "node": "Skill",
     "type": "Basic",
@@ -2249,7 +2225,7 @@
     "count": 1,
     "mv": 1262.45,
     "mvFull": null,
-    "avg": 988033,
+    "avg": 1026329,
     "cast": "Skill",
     "node": "Forte",
     "type": "Basic",
@@ -2261,7 +2237,7 @@
     "count": 1,
     "mv": 96.33,
     "mvFull": null,
-    "avg": 119940,
+    "avg": 124588,
     "cast": "Basic",
     "node": "Skill",
     "type": "Basic",
@@ -2273,7 +2249,7 @@
     "count": 1,
     "mv": 91.26,
     "mvFull": null,
-    "avg": 113626,
+    "avg": 118030,
     "cast": "Basic",
     "node": "Skill",
     "type": "Basic",
@@ -2285,7 +2261,7 @@
     "count": 1,
     "mv": 131.7,
     "mvFull": null,
-    "avg": 163974,
+    "avg": 170334,
     "cast": "Basic",
     "node": "Skill",
     "type": "Basic",
@@ -2297,7 +2273,7 @@
     "count": 1,
     "mv": 417.05,
     "mvFull": null,
-    "avg": 519251,
+    "avg": 539391,
     "cast": "Basic",
     "node": "Skill",
     "type": "Basic",
@@ -2309,22 +2285,10 @@
     "count": 1,
     "mv": 202.77,
     "mvFull": null,
-    "avg": 205546,
+    "avg": 221493,
     "cast": "Basic",
     "node": "Skill",
     "type": "Basic",
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Dash - Grounded",
-    "count": 1,
-    "mv": 0,
-    "mvFull": null,
-    "avg": 0,
-    "cast": "Dash",
-    "node": null,
-    "type": null,
     "queued": false,
     "by": null
    },
@@ -2333,7 +2297,7 @@
     "count": 1,
     "mv": 96.33,
     "mvFull": null,
-    "avg": 82856,
+    "avg": 87851,
     "cast": "Basic",
     "node": "Skill",
     "type": "Basic",
@@ -2345,7 +2309,7 @@
     "count": 1,
     "mv": 263.05,
     "mvFull": null,
-    "avg": 221919,
+    "avg": 239895,
     "cast": "Skill",
     "node": "Skill",
     "type": "Basic",
@@ -2357,22 +2321,10 @@
     "count": 1,
     "mv": 1262.45,
     "mvFull": null,
-    "avg": 666203,
+    "avg": 547178,
     "cast": "Skill",
     "node": "Forte",
     "type": "Basic",
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Wait 0.17s for Swap",
-    "count": 1,
-    "mv": 0,
-    "mvFull": null,
-    "avg": 0,
-    "cast": null,
-    "node": null,
-    "type": null,
     "queued": false,
     "by": null
    },
@@ -2564,10 +2516,10 @@
   "casts": [
    {
     "name": "Liberation - Diffusion",
-    "count": 8,
+    "count": 18,
     "mv": 14.54,
     "mvFull": null,
-    "avg": 13041,
+    "avg": 21103,
     "cast": null,
     "node": "Liberation",
     "type": "Basic",
@@ -2579,7 +2531,7 @@
     "count": 1,
     "mv": 169,
     "mvFull": null,
-    "avg": 12204,
+    "avg": 15592,
     "cast": "Intro",
     "node": "Intro",
     "type": "Intro",
@@ -2591,7 +2543,7 @@
     "count": 1,
     "mv": 14.54,
     "mvFull": null,
-    "avg": 1950,
+    "avg": 2624,
     "cast": null,
     "node": "Liberation",
     "type": "Basic",
@@ -2603,24 +2555,12 @@
     "count": 1,
     "mv": 145.14,
     "mvFull": null,
-    "avg": 11608,
+    "avg": 17090,
     "cast": "Basic",
     "node": "Normal",
     "type": "Basic",
     "queued": false,
     "by": null
-   },
-   {
-    "name": "Liberation - Diffusion",
-    "count": 1,
-    "mv": 14.54,
-    "mvFull": null,
-    "avg": 1950,
-    "cast": null,
-    "node": "Liberation",
-    "type": "Basic",
-    "queued": true,
-    "by": "Cantarella: Diffusion"
    },
    {
     "name": "Skill - Graceful Step",
@@ -2639,7 +2579,7 @@
     "count": 1,
     "mv": 410.31,
     "mvFull": null,
-    "avg": 42231,
+    "avg": 53196,
     "cast": "Echo",
     "node": null,
     "type": "Echo",
@@ -2647,11 +2587,23 @@
     "by": null
    },
    {
+    "name": "Liberation - Diffusion",
+    "count": 1,
+    "mv": 14.54,
+    "mvFull": null,
+    "avg": 3278,
+    "cast": null,
+    "node": "Liberation",
+    "type": "Basic",
+    "queued": true,
+    "by": "Cantarella: Diffusion"
+   },
+   {
     "name": "Liberation - Beneath the Sea",
     "count": 1,
     "mv": 376,
     "mvFull": null,
-    "avg": 323465,
+    "avg": 441516,
     "cast": "Liberation",
     "node": "Liberation",
     "type": "Basic",
@@ -2660,10 +2612,10 @@
    },
    {
     "name": "Liberation - Diffusion",
-    "count": 21,
+    "count": 24,
     "mv": 14.54,
     "mvFull": null,
-    "avg": 48043,
+    "avg": 47029,
     "cast": null,
     "node": "Liberation",
     "type": "Basic",
@@ -2675,7 +2627,7 @@
     "count": 1,
     "mv": 106.1,
     "mvFull": null,
-    "avg": 13028,
+    "avg": 16208,
     "cast": "Heavy",
     "node": "Normal",
     "type": "Heavy",
@@ -2687,7 +2639,7 @@
     "count": 1,
     "mv": 198.81,
     "mvFull": null,
-    "avg": 125544,
+    "avg": 171363,
     "cast": null,
     "node": "Skill",
     "type": "Basic",
@@ -2695,23 +2647,11 @@
     "by": "Cantarella: Hazy Dream"
    },
    {
-    "name": "Liberation - Diffusion",
-    "count": 1,
-    "mv": 14.54,
-    "mvFull": null,
-    "avg": 3847,
-    "cast": null,
-    "node": "Liberation",
-    "type": "Basic",
-    "queued": true,
-    "by": "Cantarella: Diffusion"
-   },
-   {
     "name": "Forte Basic - Phantom Sting 1",
     "count": 1,
     "mv": 105.99,
     "mvFull": null,
-    "avg": 34920,
+    "avg": 47664,
     "cast": "Basic",
     "node": "Forte",
     "type": "Basic",
@@ -2723,7 +2663,7 @@
     "count": 1,
     "mv": 14.54,
     "mvFull": null,
-    "avg": 3847,
+    "avg": 5006,
     "cast": null,
     "node": "Liberation",
     "type": "Basic",
@@ -2735,7 +2675,7 @@
     "count": 1,
     "mv": 196.23,
     "mvFull": null,
-    "avg": 36144,
+    "avg": 44968,
     "cast": "Skill",
     "node": "Skill",
     "type": "Skill",
@@ -2743,11 +2683,23 @@
     "by": null
    },
    {
+    "name": "Liberation - Diffusion",
+    "count": 1,
+    "mv": 14.54,
+    "mvFull": null,
+    "avg": 5006,
+    "cast": null,
+    "node": "Liberation",
+    "type": "Basic",
+    "queued": true,
+    "by": "Cantarella: Diffusion"
+   },
+   {
     "name": "Forte Basic - Phantom Sting 1",
     "count": 1,
     "mv": 105.99,
     "mvFull": null,
-    "avg": 34920,
+    "avg": 47664,
     "cast": "Basic",
     "node": "Forte",
     "type": "Basic",
@@ -2759,7 +2711,7 @@
     "count": 1,
     "mv": 198.81,
     "mvFull": null,
-    "avg": 125544,
+    "avg": 171363,
     "cast": null,
     "node": "Skill",
     "type": "Basic",
@@ -2767,23 +2719,11 @@
     "by": "Cantarella: Hazy Dream"
    },
    {
-    "name": "Liberation - Diffusion",
-    "count": 1,
-    "mv": 14.54,
-    "mvFull": null,
-    "avg": 3847,
-    "cast": null,
-    "node": "Liberation",
-    "type": "Basic",
-    "queued": true,
-    "by": "Cantarella: Diffusion"
-   },
-   {
     "name": "Forte Basic - Phantom Sting 2",
     "count": 1,
     "mv": 125.86,
     "mvFull": null,
-    "avg": 41466,
+    "avg": 56600,
     "cast": "Basic",
     "node": "Forte",
     "type": "Basic",
@@ -2791,11 +2731,23 @@
     "by": null
    },
    {
+    "name": "Liberation - Diffusion",
+    "count": 1,
+    "mv": 14.54,
+    "mvFull": null,
+    "avg": 5006,
+    "cast": null,
+    "node": "Liberation",
+    "type": "Basic",
+    "queued": true,
+    "by": "Cantarella: Diffusion"
+   },
+   {
     "name": "Forte Skill - Perception Drain",
     "count": 1,
     "mv": 1335.98,
     "mvFull": null,
-    "avg": 366802,
+    "avg": 500670,
     "cast": "Skill",
     "node": "Forte",
     "type": "Basic",
@@ -2804,15 +2756,27 @@
    },
    {
     "name": "Liberation - Diffusion",
-    "count": 2,
+    "count": 1,
     "mv": 14.54,
     "mvFull": null,
-    "avg": 7694,
+    "avg": 5006,
     "cast": null,
     "node": "Liberation",
     "type": "Basic",
     "queued": true,
     "by": "Cantarella: Diffusion"
+   },
+   {
+    "name": "Wait 0.13s for Enhanced - Hecate Cadenza to hit",
+    "count": 1,
+    "mv": 0,
+    "mvFull": null,
+    "avg": 0,
+    "cast": null,
+    "node": null,
+    "type": null,
+    "queued": false,
+    "by": null
    },
    {
     "name": "Outro - Gentle Tentacles",
@@ -2825,25 +2789,13 @@
     "type": null,
     "queued": false,
     "by": null
-   },
-   {
-    "name": "Liberation - Diffusion",
-    "count": 5,
-    "mv": 14.54,
-    "mvFull": null,
-    "avg": 9353,
-    "cast": null,
-    "node": "Liberation",
-    "type": "Basic",
-    "queued": true,
-    "by": "Cantarella: Diffusion"
    }
   ],
   "expected": [
    [
     "DiffusionDMG",
     "liberation",
-    1,
+    2,
     null,
     null,
     null
@@ -2874,14 +2826,6 @@
    ],
    [
     "FlowingSuffocationDMG",
-    "liberation",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "DiffusionDMG",
     "liberation",
     1,
     null,
@@ -2974,10 +2918,10 @@
   "casts": [
    {
     "name": "Liberation - Diffusion",
-    "count": 4,
+    "count": 5,
     "mv": 14.54,
     "mvFull": null,
-    "avg": 6368,
+    "avg": 7960,
     "cast": null,
     "node": "Liberation",
     "type": "Basic",
@@ -3073,7 +3017,7 @@
     "count": 24,
     "mv": 14.54,
     "mvFull": null,
-    "avg": 49331,
+    "avg": 49364,
     "cast": null,
     "node": "Liberation",
     "type": "Basic",
@@ -3250,10 +3194,10 @@
    },
    {
     "name": "Liberation - Diffusion",
-    "count": 7,
+    "count": 8,
     "mv": 14.54,
     "mvFull": null,
-    "avg": 12390,
+    "avg": 14072,
     "cast": null,
     "node": "Liberation",
     "type": "Basic",
@@ -3651,7 +3595,7 @@
     "by": "Cantarella: Diffusion"
    },
    {
-    "name": "Wait 0.62s for Echo - Nightmare: Hecate's cooldown",
+    "name": "Wait 0.60s for Echo - Nightmare: Hecate's cooldown",
     "count": 1,
     "mv": 0,
     "mvFull": null,
@@ -4975,7 +4919,7 @@
     }
    },
    {
-    "name": "Wait 1.25s for Liberation - Critical Protocol's cooldown",
+    "name": "Wait 1.08s for Liberation - Critical Protocol's cooldown",
     "count": 1,
     "mv": 0,
     "mvFull": null,
@@ -5978,6 +5922,22 @@
   "appKey": "Roverelectrofemale",
   "casts": [
    {
+    "name": "Forte Skill - Thunder Bane",
+    "count": 3,
+    "mv": 39.77,
+    "mvFull": null,
+    "avg": 24577,
+    "cast": null,
+    "node": "Forte",
+    "type": "Skill",
+    "queued": true,
+    "by": "Skill - Thrum of All Sounds: Silencing Blade",
+    "held": {
+     "havocBane": 6,
+     "electroFlare": 6
+    }
+   },
+   {
     "name": "Electro Flare - 6 Stacks",
     "count": 1,
     "mv": 253.25,
@@ -6014,7 +5974,7 @@
     "count": 1,
     "mv": 167.03,
     "mvFull": null,
-    "avg": 13150,
+    "avg": 18849,
     "cast": "Intro",
     "node": "Intro",
     "type": "Intro",
@@ -6029,7 +5989,7 @@
     "count": 1,
     "mv": 51.08,
     "mvFull": null,
-    "avg": 5835,
+    "avg": 8312,
     "cast": "Basic",
     "node": "Normal",
     "type": "Basic",
@@ -6044,7 +6004,7 @@
     "count": 1,
     "mv": 65,
     "mvFull": null,
-    "avg": 7425,
+    "avg": 10577,
     "cast": "Basic",
     "node": "Normal",
     "type": "Basic",
@@ -6059,7 +6019,7 @@
     "count": 1,
     "mv": 92.89,
     "mvFull": null,
-    "avg": 10612,
+    "avg": 15113,
     "cast": "Basic",
     "node": "Normal",
     "type": "Basic",
@@ -6074,7 +6034,7 @@
     "count": 1,
     "mv": 182.04,
     "mvFull": null,
-    "avg": 20797,
+    "avg": 29624,
     "cast": "Basic",
     "node": "Normal",
     "type": "Basic",
@@ -6089,7 +6049,7 @@
     "count": 1,
     "mv": 200.4,
     "mvFull": null,
-    "avg": 33787,
+    "avg": 45498,
     "cast": "Skill",
     "node": "Skill",
     "type": "Skill",
@@ -6104,7 +6064,7 @@
     "count": 1,
     "mv": 140.29,
     "mvFull": null,
-    "avg": 16027,
+    "avg": 22829,
     "cast": "Basic",
     "node": "Skill",
     "type": "Basic",
@@ -6119,7 +6079,7 @@
     "count": 1,
     "mv": 1412.58,
     "mvFull": null,
-    "avg": 362350,
+    "avg": 449983,
     "cast": "Skill",
     "node": "Forte",
     "type": "Skill",
@@ -6135,7 +6095,7 @@
     "count": 1,
     "mv": 1192.86,
     "mvFull": null,
-    "avg": 315811,
+    "avg": 341382,
     "cast": "Liberation",
     "node": "Liberation",
     "type": "Liberation",
@@ -6148,11 +6108,28 @@
     }
    },
    {
-    "name": "Skill - Thrum: Spectro 1",
+    "name": "Jump",
     "count": 1,
-    "mv": 99.12,
+    "mv": 0,
     "mvFull": null,
-    "avg": 27983,
+    "avg": 0,
+    "cast": "Jump",
+    "node": null,
+    "type": null,
+    "queued": false,
+    "by": null,
+    "held": {
+     "havocBane": 6,
+     "electroFlare": 13,
+     "electroRage": 2
+    }
+   },
+   {
+    "name": "Skill - Thrum of All Sounds: Aero (Plunge)",
+    "count": 1,
+    "mv": 282.48,
+    "mvFull": null,
+    "avg": 86206,
     "cast": "Skill",
     "node": "Forte",
     "type": "Skill",
@@ -6165,28 +6142,11 @@
     }
    },
    {
-    "name": "Skill - Thrum: Spectro 2",
+    "name": "Skill - Thrum of All Sounds: Silencing Blade",
     "count": 1,
-    "mv": 163.53,
-    "mvFull": null,
-    "avg": 46166,
-    "cast": "Skill",
-    "node": "Forte",
-    "type": "Skill",
-    "queued": false,
-    "by": null,
-    "held": {
-     "havocBane": 6,
-     "electroFlare": 13,
-     "electroRage": 2
-    }
-   },
-   {
-    "name": "Skill - Thrum: Spectro 3",
-    "count": 1,
-    "mv": 255.14,
-    "mvFull": null,
-    "avg": 72030,
+    "mv": 235.35,
+    "mvFull": 470.68,
+    "avg": 70958,
     "cast": "Skill",
     "node": "Forte",
     "type": "Skill",
@@ -6203,12 +6163,12 @@
     "count": 6,
     "mv": 39.77,
     "mvFull": null,
-    "avg": 75564,
+    "avg": 80457,
     "cast": null,
     "node": "Forte",
     "type": "Skill",
     "queued": true,
-    "by": "Skill - Thrum: Spectro 1",
+    "by": "Skill - Thrum of All Sounds: Aero (Plunge)",
     "held": {
      "havocBane": 6,
      "electroFlare": 13,
@@ -6216,11 +6176,28 @@
     }
    },
    {
-    "name": "Skill - Thrum: Havoc 1",
+    "name": "Jump",
     "count": 1,
-    "mv": 149.76,
+    "mv": 0,
     "mvFull": null,
-    "avg": 42279,
+    "avg": 0,
+    "cast": "Jump",
+    "node": null,
+    "type": null,
+    "queued": false,
+    "by": null,
+    "held": {
+     "havocBane": 6,
+     "electroFlare": 13,
+     "electroRage": 2
+    }
+   },
+   {
+    "name": "Skill - Thrum of All Sounds: Aero (Plunge)",
+    "count": 1,
+    "mv": 282.48,
+    "mvFull": null,
+    "avg": 83618,
     "cast": "Skill",
     "node": "Forte",
     "type": "Skill",
@@ -6233,28 +6210,11 @@
     }
    },
    {
-    "name": "Skill - Thrum: Havoc 2",
+    "name": "Skill - Thrum of All Sounds: Silencing Blade",
     "count": 1,
-    "mv": 138.3,
-    "mvFull": null,
-    "avg": 39042,
-    "cast": "Skill",
-    "node": "Forte",
-    "type": "Skill",
-    "queued": false,
-    "by": null,
-    "held": {
-     "havocBane": 6,
-     "electroFlare": 13,
-     "electroRage": 2
-    }
-   },
-   {
-    "name": "Skill - Thrum: Havoc 3",
-    "count": 1,
-    "mv": 208.38,
-    "mvFull": null,
-    "avg": 58826,
+    "mv": 235.35,
+    "mvFull": 470.68,
+    "avg": 69665,
     "cast": "Skill",
     "node": "Forte",
     "type": "Skill",
@@ -6268,15 +6228,15 @@
    },
    {
     "name": "Forte Skill - Thunder Bane",
-    "count": 12,
+    "count": 6,
     "mv": 39.77,
     "mvFull": null,
-    "avg": 151128,
+    "avg": 79230,
     "cast": null,
     "node": "Forte",
     "type": "Skill",
     "queued": true,
-    "by": "Skill - Thrum: Havoc 1",
+    "by": "Skill - Thrum of All Sounds: Aero (Plunge)",
     "held": {
      "havocBane": 6,
      "electroFlare": 13,
@@ -6284,11 +6244,45 @@
     }
    },
    {
-    "name": "Skill - Thrum: Silencing Blade",
+    "name": "Jump",
     "count": 1,
-    "mv": 470.68,
+    "mv": 0,
     "mvFull": null,
-    "avg": 132878,
+    "avg": 0,
+    "cast": "Jump",
+    "node": null,
+    "type": null,
+    "queued": false,
+    "by": null,
+    "held": {
+     "havocBane": 6,
+     "electroFlare": 13,
+     "electroRage": 2
+    }
+   },
+   {
+    "name": "Skill - Thrum of All Sounds: Aero (Plunge)",
+    "count": 1,
+    "mv": 282.48,
+    "mvFull": null,
+    "avg": 83618,
+    "cast": "Skill",
+    "node": "Forte",
+    "type": "Skill",
+    "queued": false,
+    "by": null,
+    "held": {
+     "havocBane": 6,
+     "electroFlare": 13,
+     "electroRage": 2
+    }
+   },
+   {
+    "name": "Skill - Thrum of All Sounds: Silencing Blade",
+    "count": 1,
+    "mv": 235.35,
+    "mvFull": 470.68,
+    "avg": 69665,
     "cast": "Skill",
     "node": "Forte",
     "type": "Skill",
@@ -6301,15 +6295,15 @@
    },
    {
     "name": "Forte Skill - Thunder Bane",
-    "count": 5,
+    "count": 6,
     "mv": 39.77,
     "mvFull": null,
-    "avg": 62970,
+    "avg": 79230,
     "cast": null,
     "node": "Forte",
     "type": "Skill",
     "queued": true,
-    "by": "Skill - Thrum: Havoc 3",
+    "by": "Skill - Thrum of All Sounds: Aero (Plunge)",
     "held": {
      "havocBane": 6,
      "electroFlare": 13,
@@ -6349,16 +6343,64 @@
     }
    },
    {
+    "name": "Jump",
+    "count": 1,
+    "mv": 0,
+    "mvFull": null,
+    "avg": 0,
+    "cast": "Jump",
+    "node": null,
+    "type": null,
+    "queued": false,
+    "by": null,
+    "held": {
+     "havocBane": 6,
+     "electroFlare": 6
+    }
+   },
+   {
+    "name": "Skill - Thrum of All Sounds: Aero (Plunge)",
+    "count": 1,
+    "mv": 282.48,
+    "mvFull": null,
+    "avg": 83618,
+    "cast": "Skill",
+    "node": "Forte",
+    "type": "Skill",
+    "queued": false,
+    "by": null,
+    "held": {
+     "havocBane": 6,
+     "electroFlare": 6
+    }
+   },
+   {
+    "name": "Skill - Thrum of All Sounds: Silencing Blade",
+    "count": 1,
+    "mv": 470.68,
+    "mvFull": null,
+    "avg": 99643,
+    "cast": "Skill",
+    "node": "Forte",
+    "type": "Skill",
+    "queued": false,
+    "by": null,
+    "held": {
+     "havocBane": 6,
+     "electroFlare": 6
+    }
+   },
+   {
     "name": "Forte Skill - Thunder Bane",
-    "count": 4,
+    "count": 2,
     "mv": 39.77,
     "mvFull": null,
-    "avg": 50376,
+    "avg": 26410,
     "cast": null,
     "node": "Forte",
     "type": "Skill",
     "queued": true,
-    "by": "Skill - Thrum: Silencing Blade",
+    "by": "Skill - Thrum of All Sounds: Aero (Plunge)",
     "held": {
      "havocBane": 6,
      "electroFlare": 6
@@ -6369,12 +6411,28 @@
     "count": 1,
     "mv": 273.6,
     "mvFull": null,
-    "avg": 0,
+    "avg": 32814,
     "cast": "Echo",
     "node": null,
     "type": "Echo",
     "queued": false,
     "by": null,
+    "held": {
+     "havocBane": 6,
+     "electroFlare": 6
+    }
+   },
+   {
+    "name": "Forte Skill - Thunder Bane",
+    "count": 2,
+    "mv": 39.77,
+    "mvFull": null,
+    "avg": 21660,
+    "cast": null,
+    "node": "Forte",
+    "type": "Skill",
+    "queued": true,
+    "by": "Skill - Thrum of All Sounds: Silencing Blade",
     "held": {
      "havocBane": 6,
      "electroFlare": 6
@@ -6398,6 +6456,14 @@
    }
   ],
   "expected": [
+   [
+    "ThunderBaneDMG",
+    "forteCircuit",
+    3,
+    null,
+    null,
+    null
+   ],
    [
     "ElementalEffectElectroFlare",
     "negativeStatus",
@@ -6487,7 +6553,7 @@
     null
    ],
    [
-    "ThrumOfAllSoundsSpectroStage1DMG",
+    "ThrumOfAllSoundsAeroPlungingAttackDMG",
     "forteCircuit",
     1,
     null,
@@ -6495,20 +6561,15 @@
     null
    ],
    [
-    "ThrumOfAllSoundsSpectroStage2DMG",
+    "ThrumOfAllSoundsSilencingBladeDMG",
     "forteCircuit",
     1,
     null,
     null,
-    null
-   ],
-   [
-    "ThrumOfAllSoundsSpectroStage3DMG",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
+    [
+     "TotalDamageEndgame",
+     -50.0
+    ]
    ],
    [
     "ThunderBaneDMG",
@@ -6519,7 +6580,7 @@
     null
    ],
    [
-    "ThrumOfAllSoundsHavocStage1DMG",
+    "ThrumOfAllSoundsAeroPlungingAttackDMG",
     "forteCircuit",
     1,
     null,
@@ -6527,25 +6588,63 @@
     null
    ],
    [
-    "ThrumOfAllSoundsHavocStage2DMG",
+    "ThrumOfAllSoundsSilencingBladeDMG",
     "forteCircuit",
     1,
     null,
     null,
-    null
-   ],
-   [
-    "ThrumOfAllSoundsHavocStage3DMG",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
+    [
+     "TotalDamageEndgame",
+     -50.0
+    ]
    ],
    [
     "ThunderBaneDMG",
     "forteCircuit",
-    12,
+    6,
+    null,
+    null,
+    null
+   ],
+   [
+    "ThrumOfAllSoundsAeroPlungingAttackDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ThrumOfAllSoundsSilencingBladeDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    [
+     "TotalDamageEndgame",
+     -50.0
+    ]
+   ],
+   [
+    "ThunderBaneDMG",
+    "forteCircuit",
+    6,
+    null,
+    null,
+    null
+   ],
+   [
+    "ElementalEffectElectroFlare",
+    "negativeStatus",
+    1,
+    null,
+    13,
+    null
+   ],
+   [
+    "ThrumOfAllSoundsAeroPlungingAttackDMG",
+    "forteCircuit",
+    1,
     null,
     null,
     null
@@ -6561,23 +6660,7 @@
    [
     "ThunderBaneDMG",
     "forteCircuit",
-    5,
-    null,
-    null,
-    null
-   ],
-   [
-    "ElementalEffectElectroFlare",
-    "negativeStatus",
-    1,
-    null,
-    13,
-    null
-   ],
-   [
-    "ThunderBaneDMG",
-    "forteCircuit",
-    4,
+    2,
     null,
     null,
     null
@@ -6587,6 +6670,14 @@
     "echoAttacks",
     1,
     "ReminiscenceSuhsintheInevitable",
+    null,
+    null
+   ],
+   [
+    "ThunderBaneDMG",
+    "forteCircuit",
+    2,
+    null,
     null,
     null
    ]
@@ -6615,6 +6706,21 @@
   "resonator": "Electro Rover",
   "appKey": "Roverelectrofemale",
   "casts": [
+   {
+    "name": "Forte Skill - Thunder Bane",
+    "count": 3,
+    "mv": 39.77,
+    "mvFull": null,
+    "avg": 25519,
+    "cast": null,
+    "node": "Forte",
+    "type": "Skill",
+    "queued": true,
+    "by": "Skill - Thrum of All Sounds: Silencing Blade",
+    "held": {
+     "electroFlare": 5
+    }
+   },
    {
     "name": "Electro Flare - 5 Stacks",
     "count": 1,
@@ -6761,11 +6867,27 @@
     }
    },
    {
-    "name": "Skill - Thrum: Spectro 1",
+    "name": "Jump",
     "count": 1,
-    "mv": 99.12,
+    "mv": 0,
     "mvFull": null,
-    "avg": 32639,
+    "avg": 0,
+    "cast": "Jump",
+    "node": null,
+    "type": null,
+    "queued": false,
+    "by": null,
+    "held": {
+     "electroFlare": 10,
+     "electroRage": 5
+    }
+   },
+   {
+    "name": "Skill - Thrum of All Sounds: Aero (Plunge)",
+    "count": 1,
+    "mv": 282.48,
+    "mvFull": null,
+    "avg": 93018,
     "cast": "Skill",
     "node": "Forte",
     "type": "Skill",
@@ -6777,27 +6899,11 @@
     }
    },
    {
-    "name": "Skill - Thrum: Spectro 2",
+    "name": "Skill - Thrum of All Sounds: Silencing Blade",
     "count": 1,
-    "mv": 163.53,
-    "mvFull": null,
-    "avg": 53849,
-    "cast": "Skill",
-    "node": "Forte",
-    "type": "Skill",
-    "queued": false,
-    "by": null,
-    "held": {
-     "electroFlare": 10,
-     "electroRage": 5
-    }
-   },
-   {
-    "name": "Skill - Thrum: Spectro 3",
-    "count": 1,
-    "mv": 255.14,
-    "mvFull": null,
-    "avg": 84015,
+    "mv": 235.35,
+    "mvFull": 470.68,
+    "avg": 77495,
     "cast": "Skill",
     "node": "Forte",
     "type": "Skill",
@@ -6818,18 +6924,34 @@
     "node": "Forte",
     "type": "Skill",
     "queued": true,
-    "by": "Skill - Thrum: Spectro 1",
+    "by": "Skill - Thrum of All Sounds: Aero (Plunge)",
     "held": {
      "electroFlare": 10,
      "electroRage": 5
     }
    },
    {
-    "name": "Skill - Thrum: Havoc 1",
+    "name": "Jump",
     "count": 1,
-    "mv": 149.76,
+    "mv": 0,
     "mvFull": null,
-    "avg": 49312,
+    "avg": 0,
+    "cast": "Jump",
+    "node": null,
+    "type": null,
+    "queued": false,
+    "by": null,
+    "held": {
+     "electroFlare": 10,
+     "electroRage": 5
+    }
+   },
+   {
+    "name": "Skill - Thrum of All Sounds: Aero (Plunge)",
+    "count": 1,
+    "mv": 282.48,
+    "mvFull": null,
+    "avg": 93018,
     "cast": "Skill",
     "node": "Forte",
     "type": "Skill",
@@ -6841,27 +6963,11 @@
     }
    },
    {
-    "name": "Skill - Thrum: Havoc 2",
+    "name": "Skill - Thrum of All Sounds: Silencing Blade",
     "count": 1,
-    "mv": 138.3,
-    "mvFull": null,
-    "avg": 45540,
-    "cast": "Skill",
-    "node": "Forte",
-    "type": "Skill",
-    "queued": false,
-    "by": null,
-    "held": {
-     "electroFlare": 10,
-     "electroRage": 5
-    }
-   },
-   {
-    "name": "Skill - Thrum: Havoc 3",
-    "count": 1,
-    "mv": 208.38,
-    "mvFull": null,
-    "avg": 68616,
+    "mv": 235.35,
+    "mvFull": 470.68,
+    "avg": 77495,
     "cast": "Skill",
     "node": "Forte",
     "type": "Skill",
@@ -6874,26 +6980,58 @@
    },
    {
     "name": "Forte Skill - Thunder Bane",
-    "count": 12,
+    "count": 6,
     "mv": 39.77,
     "mvFull": null,
-    "avg": 179256,
+    "avg": 89628,
     "cast": null,
     "node": "Forte",
     "type": "Skill",
     "queued": true,
-    "by": "Skill - Thrum: Havoc 1",
+    "by": "Skill - Thrum of All Sounds: Aero (Plunge)",
     "held": {
      "electroFlare": 10,
      "electroRage": 5
     }
    },
    {
-    "name": "Skill - Thrum: Silencing Blade",
+    "name": "Jump",
     "count": 1,
-    "mv": 470.68,
+    "mv": 0,
     "mvFull": null,
-    "avg": 154987,
+    "avg": 0,
+    "cast": "Jump",
+    "node": null,
+    "type": null,
+    "queued": false,
+    "by": null,
+    "held": {
+     "electroFlare": 10,
+     "electroRage": 5
+    }
+   },
+   {
+    "name": "Skill - Thrum of All Sounds: Aero (Plunge)",
+    "count": 1,
+    "mv": 282.48,
+    "mvFull": null,
+    "avg": 93018,
+    "cast": "Skill",
+    "node": "Forte",
+    "type": "Skill",
+    "queued": false,
+    "by": null,
+    "held": {
+     "electroFlare": 10,
+     "electroRage": 5
+    }
+   },
+   {
+    "name": "Skill - Thrum of All Sounds: Silencing Blade",
+    "count": 1,
+    "mv": 235.35,
+    "mvFull": 470.68,
+    "avg": 77495,
     "cast": "Skill",
     "node": "Forte",
     "type": "Skill",
@@ -6905,15 +7043,15 @@
    },
    {
     "name": "Forte Skill - Thunder Bane",
-    "count": 5,
+    "count": 6,
     "mv": 39.77,
     "mvFull": null,
-    "avg": 74690,
+    "avg": 89628,
     "cast": null,
     "node": "Forte",
     "type": "Skill",
     "queued": true,
-    "by": "Skill - Thrum: Havoc 3",
+    "by": "Skill - Thrum of All Sounds: Aero (Plunge)",
     "held": {
      "electroFlare": 10,
      "electroRage": 5
@@ -6950,16 +7088,61 @@
     }
    },
    {
+    "name": "Jump",
+    "count": 1,
+    "mv": 0,
+    "mvFull": null,
+    "avg": 0,
+    "cast": "Jump",
+    "node": null,
+    "type": null,
+    "queued": false,
+    "by": null,
+    "held": {
+     "electroFlare": 5
+    }
+   },
+   {
+    "name": "Skill - Thrum of All Sounds: Aero (Plunge)",
+    "count": 1,
+    "mv": 282.48,
+    "mvFull": null,
+    "avg": 93018,
+    "cast": "Skill",
+    "node": "Forte",
+    "type": "Skill",
+    "queued": false,
+    "by": null,
+    "held": {
+     "electroFlare": 5
+    }
+   },
+   {
+    "name": "Skill - Thrum of All Sounds: Silencing Blade",
+    "count": 1,
+    "mv": 470.68,
+    "mvFull": null,
+    "avg": 106437,
+    "cast": "Skill",
+    "node": "Forte",
+    "type": "Skill",
+    "queued": false,
+    "by": null,
+    "held": {
+     "electroFlare": 5
+    }
+   },
+   {
     "name": "Forte Skill - Thunder Bane",
-    "count": 4,
+    "count": 2,
     "mv": 39.77,
     "mvFull": null,
-    "avg": 59752,
+    "avg": 29876,
     "cast": null,
     "node": "Forte",
     "type": "Skill",
     "queued": true,
-    "by": "Skill - Thrum: Silencing Blade",
+    "by": "Skill - Thrum of All Sounds: Aero (Plunge)",
     "held": {
      "electroFlare": 5
     }
@@ -6975,6 +7158,21 @@
     "type": "Echo",
     "queued": false,
     "by": null,
+    "held": {
+     "electroFlare": 5
+    }
+   },
+   {
+    "name": "Forte Skill - Thunder Bane",
+    "count": 2,
+    "mv": 39.77,
+    "mvFull": null,
+    "avg": 24019,
+    "cast": null,
+    "node": "Forte",
+    "type": "Skill",
+    "queued": true,
+    "by": "Skill - Thrum of All Sounds: Silencing Blade",
     "held": {
      "electroFlare": 5
     }
@@ -6996,6 +7194,14 @@
    }
   ],
   "expected": [
+   [
+    "ThunderBaneDMG",
+    "forteCircuit",
+    3,
+    null,
+    null,
+    null
+   ],
    [
     "ElementalEffectElectroFlare",
     "negativeStatus",
@@ -7085,7 +7291,7 @@
     null
    ],
    [
-    "ThrumOfAllSoundsSpectroStage1DMG",
+    "ThrumOfAllSoundsAeroPlungingAttackDMG",
     "forteCircuit",
     1,
     null,
@@ -7093,20 +7299,15 @@
     null
    ],
    [
-    "ThrumOfAllSoundsSpectroStage2DMG",
+    "ThrumOfAllSoundsSilencingBladeDMG",
     "forteCircuit",
     1,
     null,
     null,
-    null
-   ],
-   [
-    "ThrumOfAllSoundsSpectroStage3DMG",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
+    [
+     "TotalDamageEndgame",
+     -50.0
+    ]
    ],
    [
     "ThunderBaneDMG",
@@ -7117,7 +7318,7 @@
     null
    ],
    [
-    "ThrumOfAllSoundsHavocStage1DMG",
+    "ThrumOfAllSoundsAeroPlungingAttackDMG",
     "forteCircuit",
     1,
     null,
@@ -7125,25 +7326,63 @@
     null
    ],
    [
-    "ThrumOfAllSoundsHavocStage2DMG",
+    "ThrumOfAllSoundsSilencingBladeDMG",
     "forteCircuit",
     1,
     null,
     null,
-    null
-   ],
-   [
-    "ThrumOfAllSoundsHavocStage3DMG",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
+    [
+     "TotalDamageEndgame",
+     -50.0
+    ]
    ],
    [
     "ThunderBaneDMG",
     "forteCircuit",
-    12,
+    6,
+    null,
+    null,
+    null
+   ],
+   [
+    "ThrumOfAllSoundsAeroPlungingAttackDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ThrumOfAllSoundsSilencingBladeDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    [
+     "TotalDamageEndgame",
+     -50.0
+    ]
+   ],
+   [
+    "ThunderBaneDMG",
+    "forteCircuit",
+    6,
+    null,
+    null,
+    null
+   ],
+   [
+    "ElementalEffectElectroFlare",
+    "negativeStatus",
+    1,
+    null,
+    10,
+    null
+   ],
+   [
+    "ThrumOfAllSoundsAeroPlungingAttackDMG",
+    "forteCircuit",
+    1,
     null,
     null,
     null
@@ -7159,23 +7398,7 @@
    [
     "ThunderBaneDMG",
     "forteCircuit",
-    5,
-    null,
-    null,
-    null
-   ],
-   [
-    "ElementalEffectElectroFlare",
-    "negativeStatus",
-    1,
-    null,
-    10,
-    null
-   ],
-   [
-    "ThunderBaneDMG",
-    "forteCircuit",
-    4,
+    2,
     null,
     null,
     null
@@ -7185,6 +7408,14 @@
     "echoAttacks",
     1,
     "ReminiscenceSuhsintheInevitable",
+    null,
+    null
+   ],
+   [
+    "ThunderBaneDMG",
+    "forteCircuit",
+    2,
+    null,
     null,
     null
    ]
@@ -7214,33 +7445,18 @@
   "appKey": "Roverelectrofemale",
   "casts": [
    {
-    "name": "Electro Flare - 5 Stacks",
-    "count": 1,
-    "mv": 212.6,
+    "name": "Forte Skill - Thunder Bane",
+    "count": 3,
+    "mv": 39.77,
     "mvFull": null,
-    "avg": 3052,
+    "avg": 16874,
     "cast": null,
-    "node": null,
-    "type": "Status",
+    "node": "Forte",
+    "type": "Skill",
     "queued": true,
-    "by": "Electro Flare",
+    "by": "Skill - Thrum of All Sounds: Silencing Blade",
     "held": {
-     "electroFlare": 2
-    }
-   },
-   {
-    "name": "Electro Flare - 2 Stacks",
-    "count": 1,
-    "mv": 90.65,
-    "mvFull": null,
-    "avg": 1301,
-    "cast": null,
-    "node": null,
-    "type": "Status",
-    "queued": true,
-    "by": "Electro Flare",
-    "held": {
-     "electroFlare": 1
+     "electroFlare": 9
     }
    },
    {
@@ -7248,253 +7464,55 @@
     "count": 1,
     "mv": 167.03,
     "mvFull": null,
-    "avg": 15409,
+    "avg": 13065,
     "cast": "Intro",
     "node": "Intro",
     "type": "Intro",
     "queued": false,
-    "by": null
+    "by": null,
+    "held": {
+     "electroFlare": 8
+    }
    },
    {
     "name": "Basic - Deterrence 1",
     "count": 1,
     "mv": 51.08,
     "mvFull": null,
-    "avg": 6583,
+    "avg": 7631,
     "cast": "Basic",
     "node": "Normal",
     "type": "Basic",
     "queued": false,
-    "by": null
+    "by": null,
+    "held": {
+     "electroFlare": 8
+    }
    },
    {
     "name": "Basic - Deterrence 2",
     "count": 1,
     "mv": 65,
     "mvFull": null,
-    "avg": 8376,
+    "avg": 9710,
     "cast": "Basic",
     "node": "Normal",
     "type": "Basic",
     "queued": false,
-    "by": null
+    "by": null,
+    "held": {
+     "electroFlare": 8
+    }
    },
    {
     "name": "Basic - Deterrence 3",
     "count": 1,
     "mv": 92.89,
     "mvFull": null,
-    "avg": 11970,
+    "avg": 13874,
     "cast": "Basic",
     "node": "Normal",
     "type": "Basic",
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Basic - Deterrence 4",
-    "count": 1,
-    "mv": 182.04,
-    "mvFull": null,
-    "avg": 23460,
-    "cast": "Basic",
-    "node": "Normal",
-    "type": "Basic",
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Skill - Thunderclap",
-    "count": 1,
-    "mv": 200.4,
-    "mvFull": null,
-    "avg": 38113,
-    "cast": "Skill",
-    "node": "Skill",
-    "type": "Skill",
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Basic - Repel",
-    "count": 1,
-    "mv": 140.29,
-    "mvFull": null,
-    "avg": 18079,
-    "cast": "Basic",
-    "node": "Skill",
-    "type": "Basic",
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Forte Skill - Overshock (Hold)",
-    "count": 1,
-    "mv": 1412.58,
-    "mvFull": null,
-    "avg": 368972,
-    "cast": "Skill",
-    "node": "Forte",
-    "type": "Skill",
-    "queued": false,
-    "by": null,
-    "held": {
-     "electroFlare": 10
-    }
-   },
-   {
-    "name": "Liberation - Ultimate Tactics",
-    "count": 1,
-    "mv": 1192.86,
-    "mvFull": null,
-    "avg": 229937,
-    "cast": "Liberation",
-    "node": "Liberation",
-    "type": "Liberation",
-    "queued": false,
-    "by": null,
-    "held": {
-     "electroFlare": 10,
-     "electroRage": 5
-    }
-   },
-   {
-    "name": "Skill - Thrum: Spectro 1",
-    "count": 1,
-    "mv": 99.12,
-    "mvFull": null,
-    "avg": 23373,
-    "cast": "Skill",
-    "node": "Forte",
-    "type": "Skill",
-    "queued": false,
-    "by": null,
-    "held": {
-     "electroFlare": 10,
-     "electroRage": 5
-    }
-   },
-   {
-    "name": "Skill - Thrum: Spectro 2",
-    "count": 1,
-    "mv": 163.53,
-    "mvFull": null,
-    "avg": 38560,
-    "cast": "Skill",
-    "node": "Forte",
-    "type": "Skill",
-    "queued": false,
-    "by": null,
-    "held": {
-     "electroFlare": 10,
-     "electroRage": 5
-    }
-   },
-   {
-    "name": "Skill - Thrum: Spectro 3",
-    "count": 1,
-    "mv": 255.14,
-    "mvFull": null,
-    "avg": 60164,
-    "cast": "Skill",
-    "node": "Forte",
-    "type": "Skill",
-    "queued": false,
-    "by": null,
-    "held": {
-     "electroFlare": 10,
-     "electroRage": 5
-    }
-   },
-   {
-    "name": "Forte Skill - Thunder Bane",
-    "count": 6,
-    "mv": 39.77,
-    "mvFull": null,
-    "avg": 62328,
-    "cast": null,
-    "node": "Forte",
-    "type": "Skill",
-    "queued": true,
-    "by": "Skill - Thrum: Spectro 1",
-    "held": {
-     "electroFlare": 10,
-     "electroRage": 5
-    }
-   },
-   {
-    "name": "Skill - Thrum: Havoc 1",
-    "count": 1,
-    "mv": 149.76,
-    "mvFull": null,
-    "avg": 33792,
-    "cast": "Skill",
-    "node": "Forte",
-    "type": "Skill",
-    "queued": false,
-    "by": null,
-    "held": {
-     "electroFlare": 10,
-     "electroRage": 5
-    }
-   },
-   {
-    "name": "Skill - Thrum: Havoc 2",
-    "count": 1,
-    "mv": 138.3,
-    "mvFull": null,
-    "avg": 31204,
-    "cast": "Skill",
-    "node": "Forte",
-    "type": "Skill",
-    "queued": false,
-    "by": null,
-    "held": {
-     "electroFlare": 10,
-     "electroRage": 5
-    }
-   },
-   {
-    "name": "Skill - Thrum: Havoc 3",
-    "count": 1,
-    "mv": 208.38,
-    "mvFull": null,
-    "avg": 47018,
-    "cast": "Skill",
-    "node": "Forte",
-    "type": "Skill",
-    "queued": false,
-    "by": null,
-    "held": {
-     "electroFlare": 10,
-     "electroRage": 5
-    }
-   },
-   {
-    "name": "Forte Skill - Thunder Bane",
-    "count": 12,
-    "mv": 39.77,
-    "mvFull": null,
-    "avg": 124656,
-    "cast": null,
-    "node": "Forte",
-    "type": "Skill",
-    "queued": true,
-    "by": "Skill - Thrum: Havoc 1",
-    "held": {
-     "electroFlare": 10,
-     "electroRage": 5
-    }
-   },
-   {
-    "name": "Skill - Thrum: Silencing Blade",
-    "count": 1,
-    "mv": 470.68,
-    "mvFull": null,
-    "avg": 101107,
-    "cast": "Skill",
-    "node": "Forte",
-    "type": "Skill",
     "queued": false,
     "by": null,
     "held": {
@@ -7502,19 +7520,95 @@
     }
    },
    {
-    "name": "Forte Skill - Thunder Bane",
-    "count": 5,
-    "mv": 39.77,
+    "name": "Basic - Deterrence 4",
+    "count": 1,
+    "mv": 182.04,
     "mvFull": null,
-    "avg": 51940,
-    "cast": null,
+    "avg": 27196,
+    "cast": "Basic",
+    "node": "Normal",
+    "type": "Basic",
+    "queued": false,
+    "by": null,
+    "held": {
+     "electroFlare": 5
+    }
+   },
+   {
+    "name": "Skill - Thunderclap",
+    "count": 1,
+    "mv": 200.4,
+    "mvFull": null,
+    "avg": 44913,
+    "cast": "Skill",
+    "node": "Skill",
+    "type": "Skill",
+    "queued": false,
+    "by": null,
+    "held": {
+     "electroFlare": 7
+    }
+   },
+   {
+    "name": "Basic - Repel",
+    "count": 1,
+    "mv": 140.29,
+    "mvFull": null,
+    "avg": 20958,
+    "cast": "Basic",
+    "node": "Skill",
+    "type": "Basic",
+    "queued": false,
+    "by": null,
+    "held": {
+     "electroFlare": 7
+    }
+   },
+   {
+    "name": "Forte Skill - Overshock (Hold)",
+    "count": 1,
+    "mv": 1412.58,
+    "mvFull": null,
+    "avg": 443855,
+    "cast": "Skill",
     "node": "Forte",
     "type": "Skill",
-    "queued": true,
-    "by": "Skill - Thrum: Havoc 3",
+    "queued": false,
+    "by": null,
     "held": {
      "electroFlare": 10,
-     "electroRage": 5
+     "electroRage": 7
+    }
+   },
+   {
+    "name": "Liberation - Ultimate Tactics",
+    "count": 1,
+    "mv": 1192.86,
+    "mvFull": null,
+    "avg": 229527,
+    "cast": "Liberation",
+    "node": "Liberation",
+    "type": "Liberation",
+    "queued": false,
+    "by": null,
+    "held": {
+     "electroFlare": 10,
+     "electroRage": 10
+    }
+   },
+   {
+    "name": "Jump",
+    "count": 1,
+    "mv": 0,
+    "mvFull": null,
+    "avg": 0,
+    "cast": "Jump",
+    "node": null,
+    "type": null,
+    "queued": false,
+    "by": null,
+    "held": {
+     "electroFlare": 5
     }
    },
    {
@@ -7533,11 +7627,11 @@
     }
    },
    {
-    "name": "Electro Rage - 5 Stacks",
+    "name": "Electro Rage - 10 Stacks",
     "count": 1,
-    "mv": 212.6,
+    "mv": 415.85,
     "mvFull": null,
-    "avg": 3052,
+    "avg": 5969,
     "cast": null,
     "node": null,
     "type": "Status",
@@ -7548,16 +7642,228 @@
     }
    },
    {
+    "name": "Skill - Thrum of All Sounds: Aero (Plunge)",
+    "count": 1,
+    "mv": 282.48,
+    "mvFull": null,
+    "avg": 79283,
+    "cast": "Skill",
+    "node": "Forte",
+    "type": "Skill",
+    "queued": false,
+    "by": null,
+    "held": {
+     "electroFlare": 7
+    }
+   },
+   {
+    "name": "Skill - Thrum of All Sounds: Silencing Blade",
+    "count": 1,
+    "mv": 235.35,
+    "mvFull": 470.68,
+    "avg": 66055,
+    "cast": "Skill",
+    "node": "Forte",
+    "type": "Skill",
+    "queued": false,
+    "by": null,
+    "held": {
+     "electroFlare": 7
+    }
+   },
+   {
     "name": "Forte Skill - Thunder Bane",
-    "count": 4,
+    "count": 6,
     "mv": 39.77,
     "mvFull": null,
-    "avg": 40082,
+    "avg": 74976,
     "cast": null,
     "node": "Forte",
     "type": "Skill",
     "queued": true,
-    "by": "Skill - Thrum: Silencing Blade",
+    "by": "Skill - Thrum of All Sounds: Aero (Plunge)",
+    "held": {
+     "electroFlare": 7
+    }
+   },
+   {
+    "name": "Jump",
+    "count": 1,
+    "mv": 0,
+    "mvFull": null,
+    "avg": 0,
+    "cast": "Jump",
+    "node": null,
+    "type": null,
+    "queued": false,
+    "by": null,
+    "held": {
+     "electroFlare": 7
+    }
+   },
+   {
+    "name": "Skill - Thrum of All Sounds: Aero (Plunge)",
+    "count": 1,
+    "mv": 282.48,
+    "mvFull": null,
+    "avg": 79283,
+    "cast": "Skill",
+    "node": "Forte",
+    "type": "Skill",
+    "queued": false,
+    "by": null,
+    "held": {
+     "electroFlare": 9
+    }
+   },
+   {
+    "name": "Skill - Thrum of All Sounds: Silencing Blade",
+    "count": 1,
+    "mv": 235.35,
+    "mvFull": 470.68,
+    "avg": 66055,
+    "cast": "Skill",
+    "node": "Forte",
+    "type": "Skill",
+    "queued": false,
+    "by": null,
+    "held": {
+     "electroFlare": 9
+    }
+   },
+   {
+    "name": "Forte Skill - Thunder Bane",
+    "count": 6,
+    "mv": 39.77,
+    "mvFull": null,
+    "avg": 74976,
+    "cast": null,
+    "node": "Forte",
+    "type": "Skill",
+    "queued": true,
+    "by": "Skill - Thrum of All Sounds: Aero (Plunge)",
+    "held": {
+     "electroFlare": 9
+    }
+   },
+   {
+    "name": "Jump",
+    "count": 1,
+    "mv": 0,
+    "mvFull": null,
+    "avg": 0,
+    "cast": "Jump",
+    "node": null,
+    "type": null,
+    "queued": false,
+    "by": null,
+    "held": {
+     "electroFlare": 9
+    }
+   },
+   {
+    "name": "Skill - Thrum of All Sounds: Aero (Plunge)",
+    "count": 1,
+    "mv": 282.48,
+    "mvFull": null,
+    "avg": 79283,
+    "cast": "Skill",
+    "node": "Forte",
+    "type": "Skill",
+    "queued": false,
+    "by": null,
+    "held": {
+     "electroFlare": 10,
+     "electroRage": 1
+    }
+   },
+   {
+    "name": "Skill - Thrum of All Sounds: Silencing Blade",
+    "count": 1,
+    "mv": 235.35,
+    "mvFull": 470.68,
+    "avg": 64467,
+    "cast": "Skill",
+    "node": "Forte",
+    "type": "Skill",
+    "queued": false,
+    "by": null,
+    "held": {
+     "electroFlare": 10,
+     "electroRage": 1
+    }
+   },
+   {
+    "name": "Forte Skill - Thunder Bane",
+    "count": 6,
+    "mv": 39.77,
+    "mvFull": null,
+    "avg": 73476,
+    "cast": null,
+    "node": "Forte",
+    "type": "Skill",
+    "queued": true,
+    "by": "Skill - Thrum of All Sounds: Aero (Plunge)",
+    "held": {
+     "electroFlare": 9
+    }
+   },
+   {
+    "name": "Jump",
+    "count": 1,
+    "mv": 0,
+    "mvFull": null,
+    "avg": 0,
+    "cast": "Jump",
+    "node": null,
+    "type": null,
+    "queued": false,
+    "by": null,
+    "held": {
+     "electroFlare": 5
+    }
+   },
+   {
+    "name": "Skill - Thrum of All Sounds: Aero (Plunge)",
+    "count": 1,
+    "mv": 282.48,
+    "mvFull": null,
+    "avg": 76903,
+    "cast": "Skill",
+    "node": "Forte",
+    "type": "Skill",
+    "queued": false,
+    "by": null,
+    "held": {
+     "electroFlare": 5
+    }
+   },
+   {
+    "name": "Skill - Thrum of All Sounds: Silencing Blade",
+    "count": 1,
+    "mv": 470.68,
+    "mvFull": null,
+    "avg": 76126,
+    "cast": "Skill",
+    "node": "Forte",
+    "type": "Skill",
+    "queued": false,
+    "by": null,
+    "held": {
+     "electroFlare": 5
+    }
+   },
+   {
+    "name": "Forte Skill - Thunder Bane",
+    "count": 2,
+    "mv": 39.77,
+    "mvFull": null,
+    "avg": 24242,
+    "cast": null,
+    "node": "Forte",
+    "type": "Skill",
+    "queued": true,
+    "by": "Skill - Thrum of All Sounds: Aero (Plunge)",
     "held": {
      "electroFlare": 5
     }
@@ -7567,27 +7873,27 @@
     "count": 1,
     "mv": 273.6,
     "mvFull": null,
-    "avg": 25396,
+    "avg": 19244,
     "cast": "Echo",
     "node": null,
     "type": "Echo",
     "queued": false,
     "by": null,
     "held": {
-     "electroFlare": 5
+     "electroFlare": 7
     }
    },
    {
-    "name": "Wait 0.28s for Liberation - Arboreal Flourish's cooldown",
-    "count": 1,
-    "mv": 0,
+    "name": "Forte Skill - Thunder Bane",
+    "count": 2,
+    "mv": 39.77,
     "mvFull": null,
-    "avg": 0,
+    "avg": 17943,
     "cast": null,
-    "node": null,
-    "type": null,
-    "queued": false,
-    "by": null,
+    "node": "Forte",
+    "type": "Skill",
+    "queued": true,
+    "by": "Skill - Thrum of All Sounds: Silencing Blade",
     "held": {
      "electroFlare": 5
     }
@@ -7604,25 +7910,17 @@
     "queued": false,
     "by": null,
     "held": {
-     "electroFlare": 5
+     "electroFlare": 7
     }
    }
   ],
   "expected": [
    [
-    "ElementalEffectElectroFlare",
-    "negativeStatus",
-    1,
+    "ThunderBaneDMG",
+    "forteCircuit",
+    3,
     null,
-    5,
-    null
-   ],
-   [
-    "ElementalEffectElectroFlare",
-    "negativeStatus",
-    1,
     null,
-    2,
     null
    ],
    [
@@ -7698,7 +7996,15 @@
     null
    ],
    [
-    "ThrumOfAllSoundsSpectroStage1DMG",
+    "ElementalEffectElectroFlare",
+    "negativeStatus",
+    1,
+    null,
+    10,
+    null
+   ],
+   [
+    "ThrumOfAllSoundsAeroPlungingAttackDMG",
     "forteCircuit",
     1,
     null,
@@ -7706,20 +8012,15 @@
     null
    ],
    [
-    "ThrumOfAllSoundsSpectroStage2DMG",
+    "ThrumOfAllSoundsSilencingBladeDMG",
     "forteCircuit",
     1,
     null,
     null,
-    null
-   ],
-   [
-    "ThrumOfAllSoundsSpectroStage3DMG",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
+    [
+     "TotalDamageEndgame",
+     -50.0
+    ]
    ],
    [
     "ThunderBaneDMG",
@@ -7730,7 +8031,7 @@
     null
    ],
    [
-    "ThrumOfAllSoundsHavocStage1DMG",
+    "ThrumOfAllSoundsAeroPlungingAttackDMG",
     "forteCircuit",
     1,
     null,
@@ -7738,25 +8039,55 @@
     null
    ],
    [
-    "ThrumOfAllSoundsHavocStage2DMG",
+    "ThrumOfAllSoundsSilencingBladeDMG",
     "forteCircuit",
     1,
     null,
     null,
-    null
-   ],
-   [
-    "ThrumOfAllSoundsHavocStage3DMG",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
+    [
+     "TotalDamageEndgame",
+     -50.0
+    ]
    ],
    [
     "ThunderBaneDMG",
     "forteCircuit",
-    12,
+    6,
+    null,
+    null,
+    null
+   ],
+   [
+    "ThrumOfAllSoundsAeroPlungingAttackDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ThrumOfAllSoundsSilencingBladeDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    [
+     "TotalDamageEndgame",
+     -50.0
+    ]
+   ],
+   [
+    "ThunderBaneDMG",
+    "forteCircuit",
+    6,
+    null,
+    null,
+    null
+   ],
+   [
+    "ThrumOfAllSoundsAeroPlungingAttackDMG",
+    "forteCircuit",
+    1,
     null,
     null,
     null
@@ -7772,23 +8103,7 @@
    [
     "ThunderBaneDMG",
     "forteCircuit",
-    5,
-    null,
-    null,
-    null
-   ],
-   [
-    "ElementalEffectElectroFlare",
-    "negativeStatus",
-    1,
-    null,
-    10,
-    null
-   ],
-   [
-    "ThunderBaneDMG",
-    "forteCircuit",
-    4,
+    2,
     null,
     null,
     null
@@ -7800,14 +8115,20 @@
     "ReminiscenceSuhsintheInevitable",
     null,
     null
+   ],
+   [
+    "ThunderBaneDMG",
+    "forteCircuit",
+    2,
+    null,
+    null,
+    null
    ]
   ],
   "unmatched": [],
   "status": [
-   "1x Electro Flare - 5 Stacks",
-   "1x Electro Flare - 2 Stacks",
    "1x Electro Flare - 10 Stacks",
-   "1x Electro Rage - 5 Stacks"
+   "1x Electro Rage - 10 Stacks"
   ],
   "enemy": {
    "spectroFrazzleStacks": 0,
@@ -7815,7 +8136,7 @@
    "havocBaneStacks": 0,
    "fusionBurstStacks": 0,
    "electroFlareStacks": 10,
-   "electroRageStacks": 5,
+   "electroRageStacks": 10,
    "glacioChafeStacks": 0,
    "strainStacks": 0
   },
@@ -9460,1120 +9781,6 @@
     "count": 1,
     "mv": 156.15,
     "mvFull": null,
-    "avg": 46823,
-    "cast": "Intro",
-    "node": "Intro",
-    "type": "Liberation",
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioBite": 10
-    }
-   },
-   {
-    "name": "Glacio Chafe - 13 Stacks",
-    "count": 20,
-    "mv": 407.53,
-    "mvFull": null,
-    "avg": 292520,
-    "cast": null,
-    "node": null,
-    "type": "Status",
-    "queued": true,
-    "by": "Hiyuki",
-    "held": {
-     "glacioBite": 10
-    }
-   },
-   {
-    "name": "Glacio Bite - Fine Snow",
-    "count": 20,
-    "mv": 102,
-    "mvFull": null,
-    "avg": 430500,
-    "cast": null,
-    "node": null,
-    "type": "Status",
-    "queued": true,
-    "by": "Hiyuki: Snow Rust",
-    "held": {
-     "glacioBite": 10
-    }
-   },
-   {
-    "name": "Glacio Chafe - 13 Stacks",
-    "count": 1,
-    "mv": 407.53,
-    "mvFull": null,
-    "avg": 14626,
-    "cast": null,
-    "node": null,
-    "type": "Status",
-    "queued": true,
-    "by": "Hiyuki",
-    "held": {
-     "glacioBite": 10
-    }
-   },
-   {
-    "name": "Glacio Bite - Fine Snow",
-    "count": 1,
-    "mv": 102,
-    "mvFull": null,
-    "avg": 21525,
-    "cast": null,
-    "node": null,
-    "type": "Status",
-    "queued": true,
-    "by": "Hiyuki: Snow Rust",
-    "held": {
-     "glacioBite": 10
-    }
-   },
-   {
-    "name": "Basic - Present Self 3",
-    "count": 1,
-    "mv": 122.97,
-    "mvFull": null,
-    "avg": 30603,
-    "cast": "Basic",
-    "node": "Normal",
-    "type": "Basic",
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioBite": 10
-    }
-   },
-   {
-    "name": "Glacio Chafe - 13 Stacks",
-    "count": 1,
-    "mv": 407.53,
-    "mvFull": null,
-    "avg": 14626,
-    "cast": null,
-    "node": null,
-    "type": "Status",
-    "queued": true,
-    "by": "Hiyuki",
-    "held": {
-     "glacioBite": 10
-    }
-   },
-   {
-    "name": "Glacio Bite - Fine Snow",
-    "count": 1,
-    "mv": 102,
-    "mvFull": null,
-    "avg": 21525,
-    "cast": null,
-    "node": null,
-    "type": "Status",
-    "queued": true,
-    "by": "Hiyuki: Snow Rust",
-    "held": {
-     "glacioBite": 10
-    }
-   },
-   {
-    "name": "Heavy - Frost Splinter: Present Self",
-    "count": 1,
-    "mv": 317.23,
-    "mvFull": null,
-    "avg": 247325,
-    "cast": "Heavy",
-    "node": "Normal",
-    "type": "Liberation",
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioBite": 10
-    }
-   },
-   {
-    "name": "Glacio Chafe - 13 Stacks",
-    "count": 1,
-    "mv": 407.53,
-    "mvFull": null,
-    "avg": 14626,
-    "cast": null,
-    "node": null,
-    "type": "Status",
-    "queued": true,
-    "by": "Hiyuki",
-    "held": {
-     "glacioBite": 10
-    }
-   },
-   {
-    "name": "Glacio Bite - Fine Snow",
-    "count": 1,
-    "mv": 102,
-    "mvFull": null,
-    "avg": 21525,
-    "cast": null,
-    "node": null,
-    "type": "Status",
-    "queued": true,
-    "by": "Hiyuki: Snow Rust",
-    "held": {
-     "glacioBite": 10
-    }
-   },
-   {
-    "name": "Liberation - Foreclaiming: Inward Vision",
-    "count": 1,
-    "mv": 397.62,
-    "mvFull": null,
-    "avg": 287070,
-    "cast": "Liberation",
-    "node": "Liberation",
-    "type": "Liberation",
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioBite": 4
-    }
-   },
-   {
-    "name": "Glacio Chafe - 13 Stacks",
-    "count": 4,
-    "mv": 407.53,
-    "mvFull": null,
-    "avg": 58504,
-    "cast": null,
-    "node": null,
-    "type": "Status",
-    "queued": true,
-    "by": "Hiyuki",
-    "held": {
-     "glacioBite": 4
-    }
-   },
-   {
-    "name": "Glacio Bite - Fine Snow",
-    "count": 4,
-    "mv": 102,
-    "mvFull": null,
-    "avg": 86100,
-    "cast": null,
-    "node": null,
-    "type": "Status",
-    "queued": true,
-    "by": "Hiyuki: Snow Rust",
-    "held": {
-     "glacioBite": 4
-    }
-   },
-   {
-    "name": "Heavy - Foreclaimed Self",
-    "count": 1,
-    "mv": 107.16,
-    "mvFull": null,
-    "avg": 70693,
-    "cast": "Heavy",
-    "node": "Normal",
-    "type": "Liberation",
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioBite": 4
-    }
-   },
-   {
-    "name": "Basic - Foreclaimed Self 2",
-    "count": 1,
-    "mv": 80.04,
-    "mvFull": null,
-    "avg": 52802,
-    "cast": "Basic",
-    "node": "Normal",
-    "type": "Liberation",
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioBite": 5
-    }
-   },
-   {
-    "name": "Basic - Foreclaimed Self 3",
-    "count": 1,
-    "mv": 167.72,
-    "mvFull": null,
-    "avg": 110644,
-    "cast": "Basic",
-    "node": "Normal",
-    "type": "Liberation",
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioBite": 5
-    }
-   },
-   {
-    "name": "Glacio Chafe - 13 Stacks",
-    "count": 1,
-    "mv": 407.53,
-    "mvFull": null,
-    "avg": 14626,
-    "cast": null,
-    "node": null,
-    "type": "Status",
-    "queued": true,
-    "by": "Hiyuki",
-    "held": {
-     "glacioBite": 5
-    }
-   },
-   {
-    "name": "Glacio Bite - Fine Snow",
-    "count": 1,
-    "mv": 102,
-    "mvFull": null,
-    "avg": 21525,
-    "cast": null,
-    "node": null,
-    "type": "Status",
-    "queued": true,
-    "by": "Hiyuki: Snow Rust",
-    "held": {
-     "glacioBite": 5
-    }
-   },
-   {
-    "name": "Heavy - Foreclaimed Self",
-    "count": 1,
-    "mv": 107.16,
-    "mvFull": null,
-    "avg": 70693,
-    "cast": "Heavy",
-    "node": "Normal",
-    "type": "Liberation",
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioBite": 6
-    }
-   },
-   {
-    "name": "Basic - Foreclaimed Self 2",
-    "count": 1,
-    "mv": 80.04,
-    "mvFull": null,
-    "avg": 52802,
-    "cast": "Basic",
-    "node": "Normal",
-    "type": "Liberation",
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioBite": 6
-    }
-   },
-   {
-    "name": "Basic - Foreclaimed Self 3",
-    "count": 1,
-    "mv": 167.72,
-    "mvFull": null,
-    "avg": 110644,
-    "cast": "Basic",
-    "node": "Normal",
-    "type": "Liberation",
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioBite": 6
-    }
-   },
-   {
-    "name": "Glacio Chafe - 13 Stacks",
-    "count": 1,
-    "mv": 407.53,
-    "mvFull": null,
-    "avg": 14626,
-    "cast": null,
-    "node": null,
-    "type": "Status",
-    "queued": true,
-    "by": "Hiyuki",
-    "held": {
-     "glacioBite": 6
-    }
-   },
-   {
-    "name": "Glacio Bite - Fine Snow",
-    "count": 1,
-    "mv": 102,
-    "mvFull": null,
-    "avg": 21525,
-    "cast": null,
-    "node": null,
-    "type": "Status",
-    "queued": true,
-    "by": "Hiyuki: Snow Rust",
-    "held": {
-     "glacioBite": 6
-    }
-   },
-   {
-    "name": "Dash - Iai Stance",
-    "count": 1,
-    "mv": 0,
-    "mvFull": null,
-    "avg": 0,
-    "cast": "Dash",
-    "node": null,
-    "type": null,
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioBite": 6
-    }
-   },
-   {
-    "name": "Forte Basic - Iai",
-    "count": 1,
-    "mv": 473.06,
-    "mvFull": null,
-    "avg": 319168,
-    "cast": "Basic",
-    "node": "Forte",
-    "type": "Liberation",
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioBite": 10
-    }
-   },
-   {
-    "name": "Glacio Chafe - 13 Stacks",
-    "count": 3,
-    "mv": 407.53,
-    "mvFull": null,
-    "avg": 43878,
-    "cast": null,
-    "node": null,
-    "type": "Status",
-    "queued": true,
-    "by": "Hiyuki",
-    "held": {
-     "glacioBite": 9
-    }
-   },
-   {
-    "name": "Glacio Bite - Fine Snow",
-    "count": 3,
-    "mv": 102,
-    "mvFull": null,
-    "avg": 64575,
-    "cast": null,
-    "node": null,
-    "type": "Status",
-    "queued": true,
-    "by": "Hiyuki: Snow Rust",
-    "held": {
-     "glacioBite": 9
-    }
-   },
-   {
-    "name": "Glacio Chafe - 13 Stacks",
-    "count": 1,
-    "mv": 407.53,
-    "mvFull": null,
-    "avg": 14626,
-    "cast": null,
-    "node": null,
-    "type": "Status",
-    "queued": true,
-    "by": "Hiyuki",
-    "held": {
-     "glacioBite": 10
-    }
-   },
-   {
-    "name": "Glacio Bite - Fine Snow",
-    "count": 1,
-    "mv": 102,
-    "mvFull": null,
-    "avg": 21525,
-    "cast": null,
-    "node": null,
-    "type": "Status",
-    "queued": true,
-    "by": "Hiyuki: Snow Rust",
-    "held": {
-     "glacioBite": 10
-    }
-   },
-   {
-    "name": "Jump",
-    "count": 1,
-    "mv": 0,
-    "mvFull": null,
-    "avg": 0,
-    "cast": "Jump",
-    "node": null,
-    "type": null,
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioBite": 10
-    }
-   },
-   {
-    "name": "Skill - Frostblight: Petalfall",
-    "count": 1,
-    "mv": 320.1,
-    "mvFull": null,
-    "avg": 143400,
-    "cast": "Skill",
-    "node": "Skill",
-    "type": "Skill",
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioBite": 10
-    }
-   },
-   {
-    "name": "Dash - Iai Stance",
-    "count": 1,
-    "mv": 0,
-    "mvFull": null,
-    "avg": 0,
-    "cast": "Dash",
-    "node": null,
-    "type": null,
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioBite": 10
-    }
-   },
-   {
-    "name": "Forte Basic - Iai",
-    "count": 1,
-    "mv": 473.06,
-    "mvFull": null,
-    "avg": 319168,
-    "cast": "Basic",
-    "node": "Forte",
-    "type": "Liberation",
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioBite": 3
-    }
-   },
-   {
-    "name": "Glacio Chafe - 13 Stacks",
-    "count": 3,
-    "mv": 407.53,
-    "mvFull": null,
-    "avg": 43878,
-    "cast": null,
-    "node": null,
-    "type": "Status",
-    "queued": true,
-    "by": "Hiyuki",
-    "held": {
-     "glacioBite": 3
-    }
-   },
-   {
-    "name": "Glacio Bite - Fine Snow",
-    "count": 3,
-    "mv": 102,
-    "mvFull": null,
-    "avg": 64575,
-    "cast": null,
-    "node": null,
-    "type": "Status",
-    "queued": true,
-    "by": "Hiyuki: Snow Rust",
-    "held": {
-     "glacioBite": 3
-    }
-   },
-   {
-    "name": "Jump",
-    "count": 1,
-    "mv": 0,
-    "mvFull": null,
-    "avg": 0,
-    "cast": "Jump",
-    "node": null,
-    "type": null,
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioBite": 3
-    }
-   },
-   {
-    "name": "Skill - Frostblight: Petalfall",
-    "count": 1,
-    "mv": 320.1,
-    "mvFull": null,
-    "avg": 143400,
-    "cast": "Skill",
-    "node": "Skill",
-    "type": "Skill",
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioBite": 3
-    }
-   },
-   {
-    "name": "Dash - Iai Stance",
-    "count": 1,
-    "mv": 0,
-    "mvFull": null,
-    "avg": 0,
-    "cast": "Dash",
-    "node": null,
-    "type": null,
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioBite": 3
-    }
-   },
-   {
-    "name": "Forte Basic - Iai",
-    "count": 1,
-    "mv": 473.06,
-    "mvFull": null,
-    "avg": 319168,
-    "cast": "Basic",
-    "node": "Forte",
-    "type": "Liberation",
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioBite": 6
-    }
-   },
-   {
-    "name": "Glacio Chafe - 13 Stacks",
-    "count": 3,
-    "mv": 407.53,
-    "mvFull": null,
-    "avg": 43878,
-    "cast": null,
-    "node": null,
-    "type": "Status",
-    "queued": true,
-    "by": "Hiyuki",
-    "held": {
-     "glacioBite": 6
-    }
-   },
-   {
-    "name": "Glacio Bite - Fine Snow",
-    "count": 3,
-    "mv": 102,
-    "mvFull": null,
-    "avg": 64575,
-    "cast": null,
-    "node": null,
-    "type": "Status",
-    "queued": true,
-    "by": "Hiyuki: Snow Rust",
-    "held": {
-     "glacioBite": 6
-    }
-   },
-   {
-    "name": "Heavy - Bitterfrost: Foreclaimed Self",
-    "count": 1,
-    "mv": 616.33,
-    "mvFull": null,
-    "avg": 480517,
-    "cast": "Heavy",
-    "node": "Normal",
-    "type": "Liberation",
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioBite": 7
-    }
-   },
-   {
-    "name": "Glacio Chafe - 13 Stacks",
-    "count": 1,
-    "mv": 407.53,
-    "mvFull": null,
-    "avg": 14626,
-    "cast": null,
-    "node": null,
-    "type": "Status",
-    "queued": true,
-    "by": "Hiyuki",
-    "held": {
-     "glacioBite": 7
-    }
-   },
-   {
-    "name": "Glacio Bite - Fine Snow",
-    "count": 1,
-    "mv": 102,
-    "mvFull": null,
-    "avg": 21525,
-    "cast": null,
-    "node": null,
-    "type": "Status",
-    "queued": true,
-    "by": "Hiyuki: Snow Rust",
-    "held": {
-     "glacioBite": 7
-    }
-   },
-   {
-    "name": "Echo - Reminiscence: Voidborne Construct",
-    "count": 1,
-    "mv": 273.56,
-    "mvFull": null,
-    "avg": 65766,
-    "cast": "Echo",
-    "node": null,
-    "type": "Echo",
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioBite": 7
-    }
-   },
-   {
-    "name": "Liberation - Foreclaiming: Blade Liberation",
-    "count": 1,
-    "mv": 994.05,
-    "mvFull": null,
-    "avg": 1291815,
-    "cast": "Liberation",
-    "node": "Liberation",
-    "type": "Liberation",
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioBite": 7
-    }
-   },
-   {
-    "name": "Skill - Frostblight: Present Self",
-    "count": 1,
-    "mv": 195.98,
-    "mvFull": null,
-    "avg": 56133,
-    "cast": "Skill",
-    "node": "Skill",
-    "type": "Skill",
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioBite": 7
-    }
-   },
-   {
-    "name": "Outro - Snowlight Blessing",
-    "count": 1,
-    "mv": 0,
-    "mvFull": null,
-    "avg": 0,
-    "cast": "Outro",
-    "node": null,
-    "type": null,
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioBite": 7
-    }
-   }
-  ],
-  "expected": [
-   [
-    "FrostedgeDMG",
-    "intro",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "ElementalEffectGlacioBite",
-    "forteCircuit",
-    20,
-    null,
-    13,
-    null
-   ],
-   [
-    "GlacioBiteDMG",
-    "forteCircuit",
-    20,
-    null,
-    null,
-    null
-   ],
-   [
-    "ElementalEffectGlacioBite",
-    "forteCircuit",
-    1,
-    null,
-    13,
-    null
-   ],
-   [
-    "GlacioBiteDMG",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "BasicAttackPresentSelfStage3DMG",
-    "basic",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "ElementalEffectGlacioBite",
-    "forteCircuit",
-    1,
-    null,
-    13,
-    null
-   ],
-   [
-    "GlacioBiteDMG",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "HeavyAttackFrostSplinterPresentSelfDMG",
-    "basic",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "ElementalEffectGlacioBite",
-    "forteCircuit",
-    1,
-    null,
-    13,
-    null
-   ],
-   [
-    "GlacioBiteDMG",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "ForeclaimingInwardVisionDMG",
-    "liberation",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "ElementalEffectGlacioBite",
-    "forteCircuit",
-    4,
-    null,
-    13,
-    null
-   ],
-   [
-    "GlacioBiteDMG",
-    "forteCircuit",
-    4,
-    null,
-    null,
-    null
-   ],
-   [
-    "HeavyAttackForeclaimedSelfDMG",
-    "basic",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "BasicAttackForeclaimedSelfStage2DMG",
-    "basic",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "BasicAttackForeclaimedSelfStage3DMG",
-    "basic",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "ElementalEffectGlacioBite",
-    "forteCircuit",
-    1,
-    null,
-    13,
-    null
-   ],
-   [
-    "GlacioBiteDMG",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "HeavyAttackForeclaimedSelfDMG",
-    "basic",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "BasicAttackForeclaimedSelfStage2DMG",
-    "basic",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "BasicAttackForeclaimedSelfStage3DMG",
-    "basic",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "ElementalEffectGlacioBite",
-    "forteCircuit",
-    1,
-    null,
-    13,
-    null
-   ],
-   [
-    "GlacioBiteDMG",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "BasicAttackIaiDMG",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "ElementalEffectGlacioBite",
-    "forteCircuit",
-    3,
-    null,
-    13,
-    null
-   ],
-   [
-    "GlacioBiteDMG",
-    "forteCircuit",
-    3,
-    null,
-    null,
-    null
-   ],
-   [
-    "ElementalEffectGlacioBite",
-    "forteCircuit",
-    1,
-    null,
-    13,
-    null
-   ],
-   [
-    "GlacioBiteDMG",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "FrostblightPetalfallDMG",
-    "skill",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "BasicAttackIaiDMG",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "ElementalEffectGlacioBite",
-    "forteCircuit",
-    3,
-    null,
-    13,
-    null
-   ],
-   [
-    "GlacioBiteDMG",
-    "forteCircuit",
-    3,
-    null,
-    null,
-    null
-   ],
-   [
-    "FrostblightPetalfallDMG",
-    "skill",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "BasicAttackIaiDMG",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "ElementalEffectGlacioBite",
-    "forteCircuit",
-    3,
-    null,
-    13,
-    null
-   ],
-   [
-    "GlacioBiteDMG",
-    "forteCircuit",
-    3,
-    null,
-    null,
-    null
-   ],
-   [
-    "HeavyAttackBitterfrostForeclaimedSelfDMG",
-    "basic",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "ElementalEffectGlacioBite",
-    "forteCircuit",
-    1,
-    null,
-    13,
-    null
-   ],
-   [
-    "GlacioBiteDMG",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "Aleph1sCreationDMG",
-    "echoAttacks",
-    1,
-    "ReminiscenceThrenodianVoidborneConstruct",
-    null,
-    null
-   ],
-   [
-    "ForeclaimingBladeLiberationBaseDMG",
-    "liberation",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "ResonanceSkillPresentSelfDMG",
-    "skill",
-    1,
-    null,
-    null,
-    null
-   ]
-  ],
-  "unmatched": [],
-  "status": [
-   "20x Glacio Chafe - 13 Stacks",
-   "1x Glacio Chafe - 13 Stacks",
-   "1x Glacio Chafe - 13 Stacks",
-   "1x Glacio Chafe - 13 Stacks",
-   "4x Glacio Chafe - 13 Stacks",
-   "1x Glacio Chafe - 13 Stacks",
-   "1x Glacio Chafe - 13 Stacks",
-   "3x Glacio Chafe - 13 Stacks",
-   "1x Glacio Chafe - 13 Stacks",
-   "3x Glacio Chafe - 13 Stacks",
-   "3x Glacio Chafe - 13 Stacks",
-   "1x Glacio Chafe - 13 Stacks"
-  ],
-  "enemy": {
-   "spectroFrazzleStacks": 0,
-   "aeroErosionStacks": 0,
-   "havocBaneStacks": 0,
-   "fusionBurstStacks": 0,
-   "electroFlareStacks": 0,
-   "electroRageStacks": 0,
-   "glacioChafeStacks": 13,
-   "strainStacks": 0
-  },
-  "ratiosPooled": [],
-  "ratiosTop3": []
- },
- {
-  "resonator": "Hiyuki",
-  "appKey": "Hiyuki",
-  "casts": [
-   {
-    "name": "Intro - Frostedge: Present Self",
-    "count": 1,
-    "mv": 156.15,
-    "mvFull": null,
     "avg": 64586,
     "cast": "Intro",
     "node": "Intro",
@@ -11200,7 +10407,7 @@
     }
    },
    {
-    "name": "Heavy - Bitterfrost: Foreclaimed Self",
+    "name": "Forte Heavy - Bitterfrost: Foreclaimed Self",
     "count": 1,
     "mv": 616.33,
     "mvFull": null,
@@ -11664,6 +10871,1120 @@
    "3x Glacio Chafe - 13 Stacks",
    "5x Glacio Chafe - 13 Stacks",
    "5x Glacio Chafe - 13 Stacks",
+   "1x Glacio Chafe - 13 Stacks"
+  ],
+  "enemy": {
+   "spectroFrazzleStacks": 0,
+   "aeroErosionStacks": 0,
+   "havocBaneStacks": 0,
+   "fusionBurstStacks": 0,
+   "electroFlareStacks": 0,
+   "electroRageStacks": 0,
+   "glacioChafeStacks": 13,
+   "strainStacks": 0
+  },
+  "ratiosPooled": [],
+  "ratiosTop3": []
+ },
+ {
+  "resonator": "Hiyuki",
+  "appKey": "Hiyuki",
+  "casts": [
+   {
+    "name": "Intro - Frostedge: Present Self",
+    "count": 1,
+    "mv": 156.15,
+    "mvFull": null,
+    "avg": 46823,
+    "cast": "Intro",
+    "node": "Intro",
+    "type": "Liberation",
+    "queued": false,
+    "by": null,
+    "held": {
+     "glacioBite": 10
+    }
+   },
+   {
+    "name": "Glacio Chafe - 13 Stacks",
+    "count": 20,
+    "mv": 407.53,
+    "mvFull": null,
+    "avg": 292520,
+    "cast": null,
+    "node": null,
+    "type": "Status",
+    "queued": true,
+    "by": "Hiyuki",
+    "held": {
+     "glacioBite": 10
+    }
+   },
+   {
+    "name": "Glacio Bite - Fine Snow",
+    "count": 20,
+    "mv": 102,
+    "mvFull": null,
+    "avg": 430500,
+    "cast": null,
+    "node": null,
+    "type": "Status",
+    "queued": true,
+    "by": "Hiyuki: Snow Rust",
+    "held": {
+     "glacioBite": 10
+    }
+   },
+   {
+    "name": "Glacio Chafe - 13 Stacks",
+    "count": 1,
+    "mv": 407.53,
+    "mvFull": null,
+    "avg": 14626,
+    "cast": null,
+    "node": null,
+    "type": "Status",
+    "queued": true,
+    "by": "Hiyuki",
+    "held": {
+     "glacioBite": 10
+    }
+   },
+   {
+    "name": "Glacio Bite - Fine Snow",
+    "count": 1,
+    "mv": 102,
+    "mvFull": null,
+    "avg": 21525,
+    "cast": null,
+    "node": null,
+    "type": "Status",
+    "queued": true,
+    "by": "Hiyuki: Snow Rust",
+    "held": {
+     "glacioBite": 10
+    }
+   },
+   {
+    "name": "Basic - Present Self 3",
+    "count": 1,
+    "mv": 122.97,
+    "mvFull": null,
+    "avg": 30603,
+    "cast": "Basic",
+    "node": "Normal",
+    "type": "Basic",
+    "queued": false,
+    "by": null,
+    "held": {
+     "glacioBite": 10
+    }
+   },
+   {
+    "name": "Glacio Chafe - 13 Stacks",
+    "count": 1,
+    "mv": 407.53,
+    "mvFull": null,
+    "avg": 14626,
+    "cast": null,
+    "node": null,
+    "type": "Status",
+    "queued": true,
+    "by": "Hiyuki",
+    "held": {
+     "glacioBite": 10
+    }
+   },
+   {
+    "name": "Glacio Bite - Fine Snow",
+    "count": 1,
+    "mv": 102,
+    "mvFull": null,
+    "avg": 21525,
+    "cast": null,
+    "node": null,
+    "type": "Status",
+    "queued": true,
+    "by": "Hiyuki: Snow Rust",
+    "held": {
+     "glacioBite": 10
+    }
+   },
+   {
+    "name": "Heavy - Frost Splinter: Present Self",
+    "count": 1,
+    "mv": 317.23,
+    "mvFull": null,
+    "avg": 247325,
+    "cast": "Heavy",
+    "node": "Normal",
+    "type": "Liberation",
+    "queued": false,
+    "by": null,
+    "held": {
+     "glacioBite": 10
+    }
+   },
+   {
+    "name": "Glacio Chafe - 13 Stacks",
+    "count": 1,
+    "mv": 407.53,
+    "mvFull": null,
+    "avg": 14626,
+    "cast": null,
+    "node": null,
+    "type": "Status",
+    "queued": true,
+    "by": "Hiyuki",
+    "held": {
+     "glacioBite": 10
+    }
+   },
+   {
+    "name": "Glacio Bite - Fine Snow",
+    "count": 1,
+    "mv": 102,
+    "mvFull": null,
+    "avg": 21525,
+    "cast": null,
+    "node": null,
+    "type": "Status",
+    "queued": true,
+    "by": "Hiyuki: Snow Rust",
+    "held": {
+     "glacioBite": 10
+    }
+   },
+   {
+    "name": "Liberation - Foreclaiming: Inward Vision",
+    "count": 1,
+    "mv": 397.62,
+    "mvFull": null,
+    "avg": 287070,
+    "cast": "Liberation",
+    "node": "Liberation",
+    "type": "Liberation",
+    "queued": false,
+    "by": null,
+    "held": {
+     "glacioBite": 4
+    }
+   },
+   {
+    "name": "Glacio Chafe - 13 Stacks",
+    "count": 4,
+    "mv": 407.53,
+    "mvFull": null,
+    "avg": 58504,
+    "cast": null,
+    "node": null,
+    "type": "Status",
+    "queued": true,
+    "by": "Hiyuki",
+    "held": {
+     "glacioBite": 4
+    }
+   },
+   {
+    "name": "Glacio Bite - Fine Snow",
+    "count": 4,
+    "mv": 102,
+    "mvFull": null,
+    "avg": 86100,
+    "cast": null,
+    "node": null,
+    "type": "Status",
+    "queued": true,
+    "by": "Hiyuki: Snow Rust",
+    "held": {
+     "glacioBite": 4
+    }
+   },
+   {
+    "name": "Heavy - Foreclaimed Self",
+    "count": 1,
+    "mv": 107.16,
+    "mvFull": null,
+    "avg": 70693,
+    "cast": "Heavy",
+    "node": "Normal",
+    "type": "Liberation",
+    "queued": false,
+    "by": null,
+    "held": {
+     "glacioBite": 4
+    }
+   },
+   {
+    "name": "Basic - Foreclaimed Self 2",
+    "count": 1,
+    "mv": 80.04,
+    "mvFull": null,
+    "avg": 52802,
+    "cast": "Basic",
+    "node": "Normal",
+    "type": "Liberation",
+    "queued": false,
+    "by": null,
+    "held": {
+     "glacioBite": 5
+    }
+   },
+   {
+    "name": "Basic - Foreclaimed Self 3",
+    "count": 1,
+    "mv": 167.72,
+    "mvFull": null,
+    "avg": 110644,
+    "cast": "Basic",
+    "node": "Normal",
+    "type": "Liberation",
+    "queued": false,
+    "by": null,
+    "held": {
+     "glacioBite": 5
+    }
+   },
+   {
+    "name": "Glacio Chafe - 13 Stacks",
+    "count": 1,
+    "mv": 407.53,
+    "mvFull": null,
+    "avg": 14626,
+    "cast": null,
+    "node": null,
+    "type": "Status",
+    "queued": true,
+    "by": "Hiyuki",
+    "held": {
+     "glacioBite": 5
+    }
+   },
+   {
+    "name": "Glacio Bite - Fine Snow",
+    "count": 1,
+    "mv": 102,
+    "mvFull": null,
+    "avg": 21525,
+    "cast": null,
+    "node": null,
+    "type": "Status",
+    "queued": true,
+    "by": "Hiyuki: Snow Rust",
+    "held": {
+     "glacioBite": 5
+    }
+   },
+   {
+    "name": "Heavy - Foreclaimed Self",
+    "count": 1,
+    "mv": 107.16,
+    "mvFull": null,
+    "avg": 70693,
+    "cast": "Heavy",
+    "node": "Normal",
+    "type": "Liberation",
+    "queued": false,
+    "by": null,
+    "held": {
+     "glacioBite": 6
+    }
+   },
+   {
+    "name": "Basic - Foreclaimed Self 2",
+    "count": 1,
+    "mv": 80.04,
+    "mvFull": null,
+    "avg": 52802,
+    "cast": "Basic",
+    "node": "Normal",
+    "type": "Liberation",
+    "queued": false,
+    "by": null,
+    "held": {
+     "glacioBite": 6
+    }
+   },
+   {
+    "name": "Basic - Foreclaimed Self 3",
+    "count": 1,
+    "mv": 167.72,
+    "mvFull": null,
+    "avg": 110644,
+    "cast": "Basic",
+    "node": "Normal",
+    "type": "Liberation",
+    "queued": false,
+    "by": null,
+    "held": {
+     "glacioBite": 6
+    }
+   },
+   {
+    "name": "Glacio Chafe - 13 Stacks",
+    "count": 1,
+    "mv": 407.53,
+    "mvFull": null,
+    "avg": 14626,
+    "cast": null,
+    "node": null,
+    "type": "Status",
+    "queued": true,
+    "by": "Hiyuki",
+    "held": {
+     "glacioBite": 6
+    }
+   },
+   {
+    "name": "Glacio Bite - Fine Snow",
+    "count": 1,
+    "mv": 102,
+    "mvFull": null,
+    "avg": 21525,
+    "cast": null,
+    "node": null,
+    "type": "Status",
+    "queued": true,
+    "by": "Hiyuki: Snow Rust",
+    "held": {
+     "glacioBite": 6
+    }
+   },
+   {
+    "name": "Dash - Iai Stance",
+    "count": 1,
+    "mv": 0,
+    "mvFull": null,
+    "avg": 0,
+    "cast": "Dash",
+    "node": null,
+    "type": null,
+    "queued": false,
+    "by": null,
+    "held": {
+     "glacioBite": 6
+    }
+   },
+   {
+    "name": "Forte Basic - Iai",
+    "count": 1,
+    "mv": 473.06,
+    "mvFull": null,
+    "avg": 319168,
+    "cast": "Basic",
+    "node": "Forte",
+    "type": "Liberation",
+    "queued": false,
+    "by": null,
+    "held": {
+     "glacioBite": 10
+    }
+   },
+   {
+    "name": "Glacio Chafe - 13 Stacks",
+    "count": 3,
+    "mv": 407.53,
+    "mvFull": null,
+    "avg": 43878,
+    "cast": null,
+    "node": null,
+    "type": "Status",
+    "queued": true,
+    "by": "Hiyuki",
+    "held": {
+     "glacioBite": 9
+    }
+   },
+   {
+    "name": "Glacio Bite - Fine Snow",
+    "count": 3,
+    "mv": 102,
+    "mvFull": null,
+    "avg": 64575,
+    "cast": null,
+    "node": null,
+    "type": "Status",
+    "queued": true,
+    "by": "Hiyuki: Snow Rust",
+    "held": {
+     "glacioBite": 9
+    }
+   },
+   {
+    "name": "Glacio Chafe - 13 Stacks",
+    "count": 1,
+    "mv": 407.53,
+    "mvFull": null,
+    "avg": 14626,
+    "cast": null,
+    "node": null,
+    "type": "Status",
+    "queued": true,
+    "by": "Hiyuki",
+    "held": {
+     "glacioBite": 10
+    }
+   },
+   {
+    "name": "Glacio Bite - Fine Snow",
+    "count": 1,
+    "mv": 102,
+    "mvFull": null,
+    "avg": 21525,
+    "cast": null,
+    "node": null,
+    "type": "Status",
+    "queued": true,
+    "by": "Hiyuki: Snow Rust",
+    "held": {
+     "glacioBite": 10
+    }
+   },
+   {
+    "name": "Jump",
+    "count": 1,
+    "mv": 0,
+    "mvFull": null,
+    "avg": 0,
+    "cast": "Jump",
+    "node": null,
+    "type": null,
+    "queued": false,
+    "by": null,
+    "held": {
+     "glacioBite": 10
+    }
+   },
+   {
+    "name": "Skill - Frostblight: Petalfall",
+    "count": 1,
+    "mv": 320.1,
+    "mvFull": null,
+    "avg": 143400,
+    "cast": "Skill",
+    "node": "Skill",
+    "type": "Skill",
+    "queued": false,
+    "by": null,
+    "held": {
+     "glacioBite": 10
+    }
+   },
+   {
+    "name": "Dash - Iai Stance",
+    "count": 1,
+    "mv": 0,
+    "mvFull": null,
+    "avg": 0,
+    "cast": "Dash",
+    "node": null,
+    "type": null,
+    "queued": false,
+    "by": null,
+    "held": {
+     "glacioBite": 10
+    }
+   },
+   {
+    "name": "Forte Basic - Iai",
+    "count": 1,
+    "mv": 473.06,
+    "mvFull": null,
+    "avg": 319168,
+    "cast": "Basic",
+    "node": "Forte",
+    "type": "Liberation",
+    "queued": false,
+    "by": null,
+    "held": {
+     "glacioBite": 3
+    }
+   },
+   {
+    "name": "Glacio Chafe - 13 Stacks",
+    "count": 3,
+    "mv": 407.53,
+    "mvFull": null,
+    "avg": 43878,
+    "cast": null,
+    "node": null,
+    "type": "Status",
+    "queued": true,
+    "by": "Hiyuki",
+    "held": {
+     "glacioBite": 3
+    }
+   },
+   {
+    "name": "Glacio Bite - Fine Snow",
+    "count": 3,
+    "mv": 102,
+    "mvFull": null,
+    "avg": 64575,
+    "cast": null,
+    "node": null,
+    "type": "Status",
+    "queued": true,
+    "by": "Hiyuki: Snow Rust",
+    "held": {
+     "glacioBite": 3
+    }
+   },
+   {
+    "name": "Jump",
+    "count": 1,
+    "mv": 0,
+    "mvFull": null,
+    "avg": 0,
+    "cast": "Jump",
+    "node": null,
+    "type": null,
+    "queued": false,
+    "by": null,
+    "held": {
+     "glacioBite": 3
+    }
+   },
+   {
+    "name": "Skill - Frostblight: Petalfall",
+    "count": 1,
+    "mv": 320.1,
+    "mvFull": null,
+    "avg": 143400,
+    "cast": "Skill",
+    "node": "Skill",
+    "type": "Skill",
+    "queued": false,
+    "by": null,
+    "held": {
+     "glacioBite": 3
+    }
+   },
+   {
+    "name": "Dash - Iai Stance",
+    "count": 1,
+    "mv": 0,
+    "mvFull": null,
+    "avg": 0,
+    "cast": "Dash",
+    "node": null,
+    "type": null,
+    "queued": false,
+    "by": null,
+    "held": {
+     "glacioBite": 3
+    }
+   },
+   {
+    "name": "Forte Basic - Iai",
+    "count": 1,
+    "mv": 473.06,
+    "mvFull": null,
+    "avg": 319168,
+    "cast": "Basic",
+    "node": "Forte",
+    "type": "Liberation",
+    "queued": false,
+    "by": null,
+    "held": {
+     "glacioBite": 6
+    }
+   },
+   {
+    "name": "Glacio Chafe - 13 Stacks",
+    "count": 3,
+    "mv": 407.53,
+    "mvFull": null,
+    "avg": 43878,
+    "cast": null,
+    "node": null,
+    "type": "Status",
+    "queued": true,
+    "by": "Hiyuki",
+    "held": {
+     "glacioBite": 6
+    }
+   },
+   {
+    "name": "Glacio Bite - Fine Snow",
+    "count": 3,
+    "mv": 102,
+    "mvFull": null,
+    "avg": 64575,
+    "cast": null,
+    "node": null,
+    "type": "Status",
+    "queued": true,
+    "by": "Hiyuki: Snow Rust",
+    "held": {
+     "glacioBite": 6
+    }
+   },
+   {
+    "name": "Forte Heavy - Bitterfrost: Foreclaimed Self",
+    "count": 1,
+    "mv": 616.33,
+    "mvFull": null,
+    "avg": 480517,
+    "cast": "Heavy",
+    "node": "Normal",
+    "type": "Liberation",
+    "queued": false,
+    "by": null,
+    "held": {
+     "glacioBite": 7
+    }
+   },
+   {
+    "name": "Glacio Chafe - 13 Stacks",
+    "count": 1,
+    "mv": 407.53,
+    "mvFull": null,
+    "avg": 14626,
+    "cast": null,
+    "node": null,
+    "type": "Status",
+    "queued": true,
+    "by": "Hiyuki",
+    "held": {
+     "glacioBite": 7
+    }
+   },
+   {
+    "name": "Glacio Bite - Fine Snow",
+    "count": 1,
+    "mv": 102,
+    "mvFull": null,
+    "avg": 21525,
+    "cast": null,
+    "node": null,
+    "type": "Status",
+    "queued": true,
+    "by": "Hiyuki: Snow Rust",
+    "held": {
+     "glacioBite": 7
+    }
+   },
+   {
+    "name": "Echo - Reminiscence: Voidborne Construct",
+    "count": 1,
+    "mv": 273.56,
+    "mvFull": null,
+    "avg": 65766,
+    "cast": "Echo",
+    "node": null,
+    "type": "Echo",
+    "queued": false,
+    "by": null,
+    "held": {
+     "glacioBite": 7
+    }
+   },
+   {
+    "name": "Liberation - Foreclaiming: Blade Liberation",
+    "count": 1,
+    "mv": 994.05,
+    "mvFull": null,
+    "avg": 1291815,
+    "cast": "Liberation",
+    "node": "Liberation",
+    "type": "Liberation",
+    "queued": false,
+    "by": null,
+    "held": {
+     "glacioBite": 7
+    }
+   },
+   {
+    "name": "Skill - Frostblight: Present Self",
+    "count": 1,
+    "mv": 195.98,
+    "mvFull": null,
+    "avg": 56133,
+    "cast": "Skill",
+    "node": "Skill",
+    "type": "Skill",
+    "queued": false,
+    "by": null,
+    "held": {
+     "glacioBite": 7
+    }
+   },
+   {
+    "name": "Outro - Snowlight Blessing",
+    "count": 1,
+    "mv": 0,
+    "mvFull": null,
+    "avg": 0,
+    "cast": "Outro",
+    "node": null,
+    "type": null,
+    "queued": false,
+    "by": null,
+    "held": {
+     "glacioBite": 7
+    }
+   }
+  ],
+  "expected": [
+   [
+    "FrostedgeDMG",
+    "intro",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ElementalEffectGlacioBite",
+    "forteCircuit",
+    20,
+    null,
+    13,
+    null
+   ],
+   [
+    "GlacioBiteDMG",
+    "forteCircuit",
+    20,
+    null,
+    null,
+    null
+   ],
+   [
+    "ElementalEffectGlacioBite",
+    "forteCircuit",
+    1,
+    null,
+    13,
+    null
+   ],
+   [
+    "GlacioBiteDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "BasicAttackPresentSelfStage3DMG",
+    "basic",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ElementalEffectGlacioBite",
+    "forteCircuit",
+    1,
+    null,
+    13,
+    null
+   ],
+   [
+    "GlacioBiteDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "HeavyAttackFrostSplinterPresentSelfDMG",
+    "basic",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ElementalEffectGlacioBite",
+    "forteCircuit",
+    1,
+    null,
+    13,
+    null
+   ],
+   [
+    "GlacioBiteDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ForeclaimingInwardVisionDMG",
+    "liberation",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ElementalEffectGlacioBite",
+    "forteCircuit",
+    4,
+    null,
+    13,
+    null
+   ],
+   [
+    "GlacioBiteDMG",
+    "forteCircuit",
+    4,
+    null,
+    null,
+    null
+   ],
+   [
+    "HeavyAttackForeclaimedSelfDMG",
+    "basic",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "BasicAttackForeclaimedSelfStage2DMG",
+    "basic",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "BasicAttackForeclaimedSelfStage3DMG",
+    "basic",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ElementalEffectGlacioBite",
+    "forteCircuit",
+    1,
+    null,
+    13,
+    null
+   ],
+   [
+    "GlacioBiteDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "HeavyAttackForeclaimedSelfDMG",
+    "basic",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "BasicAttackForeclaimedSelfStage2DMG",
+    "basic",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "BasicAttackForeclaimedSelfStage3DMG",
+    "basic",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ElementalEffectGlacioBite",
+    "forteCircuit",
+    1,
+    null,
+    13,
+    null
+   ],
+   [
+    "GlacioBiteDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "BasicAttackIaiDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ElementalEffectGlacioBite",
+    "forteCircuit",
+    3,
+    null,
+    13,
+    null
+   ],
+   [
+    "GlacioBiteDMG",
+    "forteCircuit",
+    3,
+    null,
+    null,
+    null
+   ],
+   [
+    "ElementalEffectGlacioBite",
+    "forteCircuit",
+    1,
+    null,
+    13,
+    null
+   ],
+   [
+    "GlacioBiteDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "FrostblightPetalfallDMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "BasicAttackIaiDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ElementalEffectGlacioBite",
+    "forteCircuit",
+    3,
+    null,
+    13,
+    null
+   ],
+   [
+    "GlacioBiteDMG",
+    "forteCircuit",
+    3,
+    null,
+    null,
+    null
+   ],
+   [
+    "FrostblightPetalfallDMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "BasicAttackIaiDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ElementalEffectGlacioBite",
+    "forteCircuit",
+    3,
+    null,
+    13,
+    null
+   ],
+   [
+    "GlacioBiteDMG",
+    "forteCircuit",
+    3,
+    null,
+    null,
+    null
+   ],
+   [
+    "HeavyAttackBitterfrostForeclaimedSelfDMG",
+    "basic",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ElementalEffectGlacioBite",
+    "forteCircuit",
+    1,
+    null,
+    13,
+    null
+   ],
+   [
+    "GlacioBiteDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "Aleph1sCreationDMG",
+    "echoAttacks",
+    1,
+    "ReminiscenceThrenodianVoidborneConstruct",
+    null,
+    null
+   ],
+   [
+    "ForeclaimingBladeLiberationBaseDMG",
+    "liberation",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ResonanceSkillPresentSelfDMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ]
+  ],
+  "unmatched": [],
+  "status": [
+   "20x Glacio Chafe - 13 Stacks",
+   "1x Glacio Chafe - 13 Stacks",
+   "1x Glacio Chafe - 13 Stacks",
+   "1x Glacio Chafe - 13 Stacks",
+   "4x Glacio Chafe - 13 Stacks",
+   "1x Glacio Chafe - 13 Stacks",
+   "1x Glacio Chafe - 13 Stacks",
+   "3x Glacio Chafe - 13 Stacks",
+   "1x Glacio Chafe - 13 Stacks",
+   "3x Glacio Chafe - 13 Stacks",
+   "3x Glacio Chafe - 13 Stacks",
    "1x Glacio Chafe - 13 Stacks"
   ],
   "enemy": {
@@ -12356,7 +12677,7 @@
     }
    },
    {
-    "name": "Heavy - Bitterfrost: Foreclaimed Self",
+    "name": "Forte Heavy - Bitterfrost: Foreclaimed Self",
     "count": 1,
     "mv": 616.33,
     "mvFull": null,
@@ -12851,7 +13172,7 @@
     "count": 1,
     "mv": 159.05,
     "mvFull": null,
-    "avg": 31849,
+    "avg": 36726,
     "cast": "Intro",
     "node": "Intro",
     "type": "Intro",
@@ -12887,7 +13208,7 @@
     "count": 1,
     "mv": 88.62,
     "mvFull": null,
-    "avg": 17319,
+    "avg": 18529,
     "cast": "Basic",
     "node": "Forte",
     "type": "Skill",
@@ -12899,7 +13220,7 @@
     "count": 1,
     "mv": 129.95,
     "mvFull": null,
-    "avg": 25396,
+    "avg": 27170,
     "cast": "Basic",
     "node": "Forte",
     "type": "Skill",
@@ -12911,7 +13232,7 @@
     "count": 1,
     "mv": 503.8,
     "mvFull": null,
-    "avg": 98460,
+    "avg": 105335,
     "cast": "Skill",
     "node": "Forte",
     "type": "Skill",
@@ -12923,7 +13244,7 @@
     "count": 1,
     "mv": 165.74,
     "mvFull": null,
-    "avg": 32391,
+    "avg": 34653,
     "cast": "Basic",
     "node": "Forte",
     "type": "Skill",
@@ -12935,7 +13256,7 @@
     "count": 1,
     "mv": 186.69,
     "mvFull": null,
-    "avg": 37790,
+    "avg": 40196,
     "cast": "Basic",
     "node": "Forte",
     "type": "Skill",
@@ -12947,7 +13268,7 @@
     "count": 1,
     "mv": 243.22,
     "mvFull": null,
-    "avg": 32464,
+    "avg": 37436,
     "cast": "Echo",
     "node": null,
     "type": "Echo",
@@ -12959,7 +13280,7 @@
     "count": 1,
     "mv": 240,
     "mvFull": null,
-    "avg": 48204,
+    "avg": 49703,
     "cast": null,
     "node": null,
     "type": "Skill",
@@ -12971,7 +13292,7 @@
     "count": 1,
     "mv": 467.26,
     "mvFull": null,
-    "avg": 696460,
+    "avg": 322054,
     "cast": "Skill",
     "node": "Forte",
     "type": "Skill",
@@ -12983,7 +13304,7 @@
     "count": 1,
     "mv": 1666.03,
     "mvFull": null,
-    "avg": 506559,
+    "avg": 579585,
     "cast": "Liberation",
     "node": "Liberation",
     "type": "Liberation",
@@ -13007,7 +13328,7 @@
     "count": 1,
     "mv": 159.05,
     "mvFull": null,
-    "avg": 31849,
+    "avg": 53619,
     "cast": "Intro",
     "node": "Intro",
     "type": "Intro",
@@ -13043,7 +13364,7 @@
     "count": 1,
     "mv": 88.62,
     "mvFull": null,
-    "avg": 21714,
+    "avg": 27762,
     "cast": "Basic",
     "node": "Forte",
     "type": "Skill",
@@ -13055,7 +13376,7 @@
     "count": 1,
     "mv": 129.95,
     "mvFull": null,
-    "avg": 31840,
+    "avg": 40710,
     "cast": "Basic",
     "node": "Forte",
     "type": "Skill",
@@ -13067,7 +13388,7 @@
     "count": 1,
     "mv": 503.8,
     "mvFull": null,
-    "avg": 123442,
+    "avg": 157827,
     "cast": "Skill",
     "node": "Forte",
     "type": "Skill",
@@ -13079,7 +13400,7 @@
     "count": 1,
     "mv": 165.74,
     "mvFull": null,
-    "avg": 40610,
+    "avg": 51922,
     "cast": "Basic",
     "node": "Forte",
     "type": "Skill",
@@ -13091,7 +13412,7 @@
     "count": 1,
     "mv": 186.69,
     "mvFull": null,
-    "avg": 45740,
+    "avg": 58480,
     "cast": "Basic",
     "node": "Forte",
     "type": "Skill",
@@ -13103,7 +13424,7 @@
     "count": 1,
     "mv": 467.26,
     "mvFull": null,
-    "avg": 951052,
+    "avg": 534665,
     "cast": "Skill",
     "node": "Forte",
     "type": "Skill",
@@ -13111,7 +13432,7 @@
     "by": null
    },
    {
-    "name": "Wait 1.72s for Liberation - Critical Protocol's cooldown",
+    "name": "Wait 1.55s for Liberation - Critical Protocol's cooldown",
     "count": 1,
     "mv": 0,
     "mvFull": null,
@@ -13561,7 +13882,7 @@
     "by": null
    },
    {
-    "name": "Wait 2.30s for Liberation - Critical Protocol's cooldown",
+    "name": "Wait 2.12s for Liberation - Critical Protocol's cooldown",
     "count": 1,
     "mv": 0,
     "mvFull": null,
@@ -16265,364 +16586,6 @@
   "appKey": "Rebecca",
   "casts": [
    {
-    "name": "Intro - Hey, Leadhead, Come 'n' Get Me!",
-    "count": 1,
-    "mv": 202.8,
-    "mvFull": null,
-    "avg": 40100,
-    "cast": "Intro",
-    "node": "Intro",
-    "type": "Intro",
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Jump",
-    "count": 1,
-    "mv": 0,
-    "mvFull": null,
-    "avg": 0,
-    "cast": "Jump",
-    "node": null,
-    "type": null,
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Mid-air - Huntress Plunge",
-    "count": 1,
-    "mv": 136.04,
-    "mvFull": null,
-    "avg": 51587,
-    "cast": "Basic",
-    "node": "Normal",
-    "type": "Basic",
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Skill - It's Big Boomin' Time!",
-    "count": 1,
-    "mv": 236.6,
-    "mvFull": null,
-    "avg": 48612,
-    "cast": "Skill",
-    "node": "Skill",
-    "type": "Skill",
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Dash - Tactical Dodge: Guts",
-    "count": 1,
-    "mv": 101.4,
-    "mvFull": null,
-    "avg": 57677,
-    "cast": "Dash",
-    "node": "Normal",
-    "type": "Basic",
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Basic - Guts 1",
-    "count": 1,
-    "mv": 123.38,
-    "mvFull": null,
-    "avg": 70180,
-    "cast": "Basic",
-    "node": "Normal",
-    "type": "Basic",
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Forte Heavy - Bang-bang-bang!: Guts",
-    "count": 1,
-    "mv": 278.34,
-    "mvFull": null,
-    "avg": 108165,
-    "cast": "Heavy",
-    "node": "Forte",
-    "type": "Basic",
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Forte Heavy - Bang-bang-bang!: Guts (S6 Strike)",
-    "count": 1,
-    "mv": 900,
-    "mvFull": null,
-    "avg": 349748,
-    "cast": null,
-    "node": "Forte",
-    "type": "Basic",
-    "queued": true,
-    "by": "Rebecca S6: Maybe, Just Maybe..."
-   },
-   {
-    "name": "Heavy - Guts",
-    "count": 1,
-    "mv": 202.79,
-    "mvFull": null,
-    "avg": 49239,
-    "cast": "Heavy",
-    "node": "Normal",
-    "type": "Heavy",
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Echo - Adam Smasher",
-    "count": 1,
-    "mv": 273.6,
-    "mvFull": null,
-    "avg": 55440,
-    "cast": "Echo",
-    "node": null,
-    "type": "Echo",
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Liberation - Party 'til Dawn!",
-    "count": 1,
-    "mv": 0,
-    "mvFull": null,
-    "avg": 0,
-    "cast": "Liberation",
-    "node": "Liberation",
-    "type": null,
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Liberation - Mk. 31 HMG x5",
-    "count": 1,
-    "mv": 121.5,
-    "mvFull": null,
-    "avg": 75545,
-    "cast": "Liberation",
-    "node": "Liberation",
-    "type": "Basic",
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Liberation - Mk. 31 HMG 1st Enhancement x5",
-    "count": 1,
-    "mv": 243,
-    "mvFull": null,
-    "avg": 151090,
-    "cast": "Liberation",
-    "node": "Liberation",
-    "type": "Basic",
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Liberation - Mk. 31 HMG 2nd Enhancement x10",
-    "count": 1,
-    "mv": 729,
-    "mvFull": null,
-    "avg": 453270,
-    "cast": "Liberation",
-    "node": "Liberation",
-    "type": "Basic",
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Liberation - BOOM! Fireworks!",
-    "count": 1,
-    "mv": 636.2,
-    "mvFull": null,
-    "avg": 367672,
-    "cast": "Liberation",
-    "node": "Liberation",
-    "type": "Basic",
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Outro - Preem Choom",
-    "count": 1,
-    "mv": 0,
-    "mvFull": null,
-    "avg": 0,
-    "cast": "Outro",
-    "node": null,
-    "type": null,
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Outro - Preem Choom: Turret (Enhanced)",
-    "count": 40,
-    "mv": 2.5,
-    "mvFull": null,
-    "avg": 63080,
-    "cast": null,
-    "node": null,
-    "type": "Outro",
-    "queued": true,
-    "by": "Rebecca: Outro Turret (Lucy)"
-   },
-   {
-    "name": "Tune Hack Response - Meltdown",
-    "count": 1,
-    "mv": 2358.89,
-    "mvFull": null,
-    "avg": 150718,
-    "cast": "TuneBreak",
-    "node": "Forte",
-    "type": "Hack",
-    "queued": true,
-    "by": "Rebecca"
-   }
-  ],
-  "expected": [
-   [
-    "HeyLeadheadComenGetMeDMG",
-    "intro",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "MidairAttackHuntressDMG",
-    "basic",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "ItsBigBoominTimeDMG",
-    "skill",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "TacticalDodgeGutsDMG",
-    "basic",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "BasicAttackGutsStage1DMG",
-    "basic",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "BangbangbangGutsDMG",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "SequenceNode6MaybeJustMaybe",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "HeavyAttackGutsDMG",
-    "basic",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "ReminiscenceNightmareAdamSmasherHoldDMG",
-    "echoAttacks",
-    1,
-    "ReminiscenceNightmareAdamSmasher",
-    null,
-    null
-   ],
-   [
-    "Mk31HMGDMG",
-    "liberation",
-    5,
-    null,
-    null,
-    null
-   ],
-   [
-    "Mk31HMG1stEnhancementDMG",
-    "liberation",
-    5,
-    null,
-    null,
-    null
-   ],
-   [
-    "Mk31HMG2ndEnhancementDMG",
-    "liberation",
-    10,
-    null,
-    null,
-    null
-   ],
-   [
-    "BOOMFireworksDMG",
-    "liberation",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "PreemChoomDMG",
-    "outro",
-    40,
-    null,
-    null,
-    null
-   ],
-   [
-    "HackResponseMeltdownDMG",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
-   ]
-  ],
-  "unmatched": [],
-  "status": [],
-  "enemy": {
-   "spectroFrazzleStacks": 0,
-   "aeroErosionStacks": 0,
-   "havocBaneStacks": 0,
-   "fusionBurstStacks": 0,
-   "electroFlareStacks": 0,
-   "electroRageStacks": 0,
-   "glacioChafeStacks": 0,
-   "strainStacks": 0
-  },
-  "ratiosPooled": [],
-  "ratiosTop3": []
- },
- {
-  "resonator": "Rebecca",
-  "appKey": "Rebecca",
-  "casts": [
-   {
     "name": "Outro - Preem Choom: Turret",
     "count": 20,
     "mv": 2.5,
@@ -17041,49 +17004,16 @@
   "appKey": "Rebecca",
   "casts": [
    {
-    "name": "Outro - Preem Choom: Turret",
-    "count": 15,
-    "mv": 2.5,
-    "mvFull": null,
-    "avg": 4470,
-    "cast": null,
-    "node": null,
-    "type": "Outro",
-    "queued": true,
-    "by": "Rebecca: Outro Turret",
-    "held": {
-     "electroFlare": 5
-    }
-   },
-   {
     "name": "Intro - Hey, Leadhead, Come 'n' Get Me!",
     "count": 1,
     "mv": 202.8,
     "mvFull": null,
-    "avg": 32960,
+    "avg": 40100,
     "cast": "Intro",
     "node": "Intro",
     "type": "Intro",
     "queued": false,
-    "by": null,
-    "held": {
-     "electroFlare": 2
-    }
-   },
-   {
-    "name": "Tune Hack Response - Meltdown",
-    "count": 1,
-    "mv": 2358.89,
-    "mvFull": null,
-    "avg": 147499,
-    "cast": "TuneBreak",
-    "node": "Forte",
-    "type": "Hack",
-    "queued": true,
-    "by": "Rebecca",
-    "held": {
-     "electroFlare": 2
-    }
+    "by": null
    },
    {
     "name": "Jump",
@@ -17095,32 +17025,26 @@
     "node": null,
     "type": null,
     "queued": false,
-    "by": null,
-    "held": {
-     "electroFlare": 2
-    }
+    "by": null
    },
    {
     "name": "Mid-air - Huntress Plunge",
     "count": 1,
     "mv": 136.04,
     "mvFull": null,
-    "avg": 43369,
+    "avg": 51587,
     "cast": "Basic",
     "node": "Normal",
     "type": "Basic",
     "queued": false,
-    "by": null,
-    "held": {
-     "electroFlare": 2
-    }
+    "by": null
    },
    {
     "name": "Skill - It's Big Boomin' Time!",
     "count": 1,
     "mv": 236.6,
     "mvFull": null,
-    "avg": 40028,
+    "avg": 48612,
     "cast": "Skill",
     "node": "Skill",
     "type": "Skill",
@@ -17132,7 +17056,7 @@
     "count": 1,
     "mv": 101.4,
     "mvFull": null,
-    "avg": 48489,
+    "avg": 57677,
     "cast": "Dash",
     "node": "Normal",
     "type": "Basic",
@@ -17144,7 +17068,7 @@
     "count": 1,
     "mv": 123.38,
     "mvFull": null,
-    "avg": 59000,
+    "avg": 70180,
     "cast": "Basic",
     "node": "Normal",
     "type": "Basic",
@@ -17156,7 +17080,7 @@
     "count": 1,
     "mv": 278.34,
     "mvFull": null,
-    "avg": 91163,
+    "avg": 108165,
     "cast": "Heavy",
     "node": "Forte",
     "type": "Basic",
@@ -17168,7 +17092,7 @@
     "count": 1,
     "mv": 900,
     "mvFull": null,
-    "avg": 294771,
+    "avg": 349748,
     "cast": null,
     "node": "Forte",
     "type": "Basic",
@@ -17180,7 +17104,7 @@
     "count": 1,
     "mv": 202.79,
     "mvFull": null,
-    "avg": 40894,
+    "avg": 49239,
     "cast": "Heavy",
     "node": "Normal",
     "type": "Heavy",
@@ -17192,7 +17116,7 @@
     "count": 1,
     "mv": 273.6,
     "mvFull": null,
-    "avg": 45680,
+    "avg": 55440,
     "cast": "Echo",
     "node": null,
     "type": "Echo",
@@ -17216,7 +17140,7 @@
     "count": 1,
     "mv": 121.5,
     "mvFull": null,
-    "avg": 63670,
+    "avg": 75545,
     "cast": "Liberation",
     "node": "Liberation",
     "type": "Basic",
@@ -17228,7 +17152,7 @@
     "count": 1,
     "mv": 243,
     "mvFull": null,
-    "avg": 127340,
+    "avg": 151090,
     "cast": "Liberation",
     "node": "Liberation",
     "type": "Basic",
@@ -17240,7 +17164,7 @@
     "count": 1,
     "mv": 729,
     "mvFull": null,
-    "avg": 382020,
+    "avg": 453270,
     "cast": "Liberation",
     "node": "Liberation",
     "type": "Basic",
@@ -17252,7 +17176,389 @@
     "count": 1,
     "mv": 636.2,
     "mvFull": null,
-    "avg": 302472,
+    "avg": 367672,
+    "cast": "Liberation",
+    "node": "Liberation",
+    "type": "Basic",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Outro - Preem Choom",
+    "count": 1,
+    "mv": 0,
+    "mvFull": null,
+    "avg": 0,
+    "cast": "Outro",
+    "node": null,
+    "type": null,
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Outro - Preem Choom: Turret (Enhanced)",
+    "count": 40,
+    "mv": 2.5,
+    "mvFull": null,
+    "avg": 63080,
+    "cast": null,
+    "node": null,
+    "type": "Outro",
+    "queued": true,
+    "by": "Rebecca: Outro Turret (Lucy)"
+   },
+   {
+    "name": "Tune Hack Response - Meltdown",
+    "count": 1,
+    "mv": 2358.89,
+    "mvFull": null,
+    "avg": 150718,
+    "cast": "TuneBreak",
+    "node": "Forte",
+    "type": "Hack",
+    "queued": true,
+    "by": "Rebecca"
+   }
+  ],
+  "expected": [
+   [
+    "HeyLeadheadComenGetMeDMG",
+    "intro",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "MidairAttackHuntressDMG",
+    "basic",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ItsBigBoominTimeDMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "TacticalDodgeGutsDMG",
+    "basic",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "BasicAttackGutsStage1DMG",
+    "basic",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "BangbangbangGutsDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "SequenceNode6MaybeJustMaybe",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "HeavyAttackGutsDMG",
+    "basic",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ReminiscenceNightmareAdamSmasherHoldDMG",
+    "echoAttacks",
+    1,
+    "ReminiscenceNightmareAdamSmasher",
+    null,
+    null
+   ],
+   [
+    "Mk31HMGDMG",
+    "liberation",
+    5,
+    null,
+    null,
+    null
+   ],
+   [
+    "Mk31HMG1stEnhancementDMG",
+    "liberation",
+    5,
+    null,
+    null,
+    null
+   ],
+   [
+    "Mk31HMG2ndEnhancementDMG",
+    "liberation",
+    10,
+    null,
+    null,
+    null
+   ],
+   [
+    "BOOMFireworksDMG",
+    "liberation",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "PreemChoomDMG",
+    "outro",
+    40,
+    null,
+    null,
+    null
+   ],
+   [
+    "HackResponseMeltdownDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ]
+  ],
+  "unmatched": [],
+  "status": [],
+  "enemy": {
+   "spectroFrazzleStacks": 0,
+   "aeroErosionStacks": 0,
+   "havocBaneStacks": 0,
+   "fusionBurstStacks": 0,
+   "electroFlareStacks": 0,
+   "electroRageStacks": 0,
+   "glacioChafeStacks": 0,
+   "strainStacks": 0
+  },
+  "ratiosPooled": [],
+  "ratiosTop3": []
+ },
+ {
+  "resonator": "Rebecca",
+  "appKey": "Rebecca",
+  "casts": [
+   {
+    "name": "Outro - Preem Choom: Turret",
+    "count": 15,
+    "mv": 2.5,
+    "mvFull": null,
+    "avg": 4815,
+    "cast": null,
+    "node": null,
+    "type": "Outro",
+    "queued": true,
+    "by": "Rebecca: Outro Turret"
+   },
+   {
+    "name": "Intro - Hey, Leadhead, Come 'n' Get Me!",
+    "count": 1,
+    "mv": 202.8,
+    "mvFull": null,
+    "avg": 35474,
+    "cast": "Intro",
+    "node": "Intro",
+    "type": "Intro",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Tune Hack Response - Meltdown",
+    "count": 1,
+    "mv": 2358.89,
+    "mvFull": null,
+    "avg": 147499,
+    "cast": "TuneBreak",
+    "node": "Forte",
+    "type": "Hack",
+    "queued": true,
+    "by": "Rebecca"
+   },
+   {
+    "name": "Jump",
+    "count": 1,
+    "mv": 0,
+    "mvFull": null,
+    "avg": 0,
+    "cast": "Jump",
+    "node": null,
+    "type": null,
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Mid-air - Huntress Plunge",
+    "count": 1,
+    "mv": 136.04,
+    "mvFull": null,
+    "avg": 45638,
+    "cast": "Basic",
+    "node": "Normal",
+    "type": "Basic",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Skill - It's Big Boomin' Time!",
+    "count": 1,
+    "mv": 236.6,
+    "mvFull": null,
+    "avg": 43004,
+    "cast": "Skill",
+    "node": "Skill",
+    "type": "Skill",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Dash - Tactical Dodge: Guts",
+    "count": 1,
+    "mv": 101.4,
+    "mvFull": null,
+    "avg": 51025,
+    "cast": "Dash",
+    "node": "Normal",
+    "type": "Basic",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Basic - Guts 1",
+    "count": 1,
+    "mv": 123.38,
+    "mvFull": null,
+    "avg": 62086,
+    "cast": "Basic",
+    "node": "Normal",
+    "type": "Basic",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Forte Heavy - Bang-bang-bang!: Guts",
+    "count": 1,
+    "mv": 278.34,
+    "mvFull": null,
+    "avg": 95863,
+    "cast": "Heavy",
+    "node": "Forte",
+    "type": "Basic",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Forte Heavy - Bang-bang-bang!: Guts (S6 Strike)",
+    "count": 1,
+    "mv": 900,
+    "mvFull": null,
+    "avg": 309970,
+    "cast": null,
+    "node": "Forte",
+    "type": "Basic",
+    "queued": true,
+    "by": "Rebecca S6: Maybe, Just Maybe..."
+   },
+   {
+    "name": "Heavy - Guts",
+    "count": 1,
+    "mv": 202.79,
+    "mvFull": null,
+    "avg": 43639,
+    "cast": "Heavy",
+    "node": "Normal",
+    "type": "Heavy",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Echo - Adam Smasher",
+    "count": 1,
+    "mv": 273.6,
+    "mvFull": null,
+    "avg": 49136,
+    "cast": "Echo",
+    "node": null,
+    "type": "Echo",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Liberation - Party 'til Dawn!",
+    "count": 1,
+    "mv": 0,
+    "mvFull": null,
+    "avg": 0,
+    "cast": "Liberation",
+    "node": "Liberation",
+    "type": null,
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Liberation - Mk. 31 HMG x5",
+    "count": 1,
+    "mv": 121.5,
+    "mvFull": null,
+    "avg": 66950,
+    "cast": "Liberation",
+    "node": "Liberation",
+    "type": "Basic",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Liberation - Mk. 31 HMG 1st Enhancement x5",
+    "count": 1,
+    "mv": 243,
+    "mvFull": null,
+    "avg": 133905,
+    "cast": "Liberation",
+    "node": "Liberation",
+    "type": "Basic",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Liberation - Mk. 31 HMG 2nd Enhancement x10",
+    "count": 1,
+    "mv": 729,
+    "mvFull": null,
+    "avg": 401720,
+    "cast": "Liberation",
+    "node": "Liberation",
+    "type": "Basic",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Liberation - BOOM! Fireworks!",
+    "count": 1,
+    "mv": 636.2,
+    "mvFull": null,
+    "avg": 318067,
     "cast": "Liberation",
     "node": "Liberation",
     "type": "Basic",
@@ -17276,7 +17582,7 @@
     "count": 125,
     "mv": 2.5,
     "mvFull": null,
-    "avg": 40160,
+    "avg": 43605,
     "cast": null,
     "node": null,
     "type": "Outro",
@@ -17293,10 +17599,7 @@
     "node": "Forte",
     "type": "Hack",
     "queued": true,
-    "by": "Rebecca",
-    "held": {
-     "electroFlare": 5
-    }
+    "by": "Rebecca"
    }
   ],
   "expected": [
@@ -17649,7 +17952,7 @@
     "by": null
    },
    {
-    "name": "Wait 0.55s for Forte Basic - Visual Impact's cooldown",
+    "name": "Wait 0.38s for Forte Basic - Visual Impact's cooldown",
     "count": 1,
     "mv": 0,
     "mvFull": null,
@@ -17834,12 +18137,15 @@
     "count": 1,
     "mv": 58.92,
     "mvFull": null,
-    "avg": 264108,
+    "avg": 233283,
     "cast": "Intro",
     "node": "Intro",
     "type": "Liberation",
     "queued": false,
-    "by": null
+    "by": null,
+    "held": {
+     "electroFlare": 5
+    }
    },
    {
     "name": "Basic - Origin Calculus 1",
@@ -17851,7 +18157,10 @@
     "node": "Normal",
     "type": "Basic",
     "queued": false,
-    "by": null
+    "by": null,
+    "held": {
+     "electroFlare": 5
+    }
    },
    {
     "name": "Basic - Origin Calculus 2",
@@ -17863,7 +18172,10 @@
     "node": "Normal",
     "type": "Basic",
     "queued": false,
-    "by": null
+    "by": null,
+    "held": {
+     "electroFlare": 5
+    }
    },
    {
     "name": "Skill - Chaos Theory",
@@ -17875,7 +18187,10 @@
     "node": "Skill",
     "type": "Skill",
     "queued": false,
-    "by": null
+    "by": null,
+    "held": {
+     "electroFlare": 5
+    }
    },
    {
     "name": "Echo - Fallacy of No Return",
@@ -17887,7 +18202,10 @@
     "node": null,
     "type": "Echo",
     "queued": false,
-    "by": null
+    "by": null,
+    "held": {
+     "electroFlare": 5
+    }
    },
    {
     "name": "Liberation - End Loop",
@@ -17899,7 +18217,10 @@
     "node": "Liberation",
     "type": null,
     "queued": false,
-    "by": null
+    "by": null,
+    "held": {
+     "electroFlare": 5
+    }
    },
    {
     "name": "Basic - Origin Calculus 1",
@@ -17911,7 +18232,10 @@
     "node": "Normal",
     "type": "Basic",
     "queued": false,
-    "by": null
+    "by": null,
+    "held": {
+     "electroFlare": 5
+    }
    },
    {
     "name": "Basic - Origin Calculus 2",
@@ -17923,19 +18247,25 @@
     "node": "Normal",
     "type": "Basic",
     "queued": false,
-    "by": null
+    "by": null,
+    "held": {
+     "electroFlare": 5
+    }
    },
    {
     "name": "Forte Heavy - Illation",
     "count": 1,
     "mv": 94.85,
     "mvFull": null,
-    "avg": 1816,
+    "avg": 1859,
     "cast": "Heavy",
     "node": "Forte",
     "type": "Heavy",
     "queued": false,
-    "by": null
+    "by": null,
+    "held": {
+     "electroFlare": 2
+    }
    },
    {
     "name": "Forte - Flare Star Butterfly 1",
@@ -17947,31 +18277,40 @@
     "node": "Forte",
     "type": "Basic",
     "queued": true,
-    "by": "Forte Heavy - Illation"
+    "by": "Forte Heavy - Illation",
+    "held": {
+     "electroFlare": 2
+    }
    },
    {
     "name": "Forte - Flare Star Butterfly 2",
     "count": 1,
     "mv": 37.29,
     "mvFull": null,
-    "avg": 681,
+    "avg": 766,
     "cast": null,
     "node": "Forte",
     "type": "Basic",
     "queued": true,
-    "by": "Forte Heavy - Illation"
+    "by": "Forte Heavy - Illation",
+    "held": {
+     "electroFlare": 2
+    }
    },
    {
     "name": "Forte - Flare Star Butterfly 3",
     "count": 1,
     "mv": 37.29,
     "mvFull": null,
-    "avg": 681,
+    "avg": 766,
     "cast": null,
     "node": "Forte",
     "type": "Basic",
     "queued": true,
-    "by": "Forte Heavy - Illation"
+    "by": "Forte Heavy - Illation",
+    "held": {
+     "electroFlare": 2
+    }
    },
    {
     "name": "Forte - Flare Star Butterfly 4",
@@ -17983,7 +18322,10 @@
     "node": "Forte",
     "type": "Basic",
     "queued": true,
-    "by": "Forte Heavy - Illation"
+    "by": "Forte Heavy - Illation",
+    "held": {
+     "electroFlare": 2
+    }
    },
    {
     "name": "Forte - Flare Star Butterfly 5",
@@ -17995,7 +18337,10 @@
     "node": "Forte",
     "type": "Basic",
     "queued": true,
-    "by": "Forte Heavy - Illation"
+    "by": "Forte Heavy - Illation",
+    "held": {
+     "electroFlare": 2
+    }
    },
    {
     "name": "Jump",
@@ -18007,7 +18352,10 @@
     "node": null,
     "type": null,
     "queued": false,
-    "by": null
+    "by": null,
+    "held": {
+     "electroFlare": 2
+    }
    },
    {
     "name": "Mid-air - Origin Calculus Plunge",
@@ -18019,19 +18367,10 @@
     "node": "Normal",
     "type": "Basic",
     "queued": false,
-    "by": null
-   },
-   {
-    "name": "Wait 0.13s for Forte Basic - Visual Impact's cooldown",
-    "count": 1,
-    "mv": 0,
-    "mvFull": null,
-    "avg": 0,
-    "cast": null,
-    "node": null,
-    "type": null,
-    "queued": false,
-    "by": null
+    "by": null,
+    "held": {
+     "electroFlare": 2
+    }
    },
    {
     "name": "Outro - Binary Butterfly",
@@ -18043,7 +18382,10 @@
     "node": null,
     "type": null,
     "queued": false,
-    "by": null
+    "by": null,
+    "held": {
+     "electroFlare": 2
+    }
    },
    {
     "name": "Forte - Flare Star Butterfly",
@@ -18577,10 +18919,10 @@
   "casts": [
    {
     "name": "Liberation - Shadow of Xuanling: Still as Withered Wood (S6)",
-    "count": 1,
+    "count": 2,
     "mv": 337.98,
     "mvFull": null,
-    "avg": 341113,
+    "avg": 648714,
     "cast": null,
     "node": null,
     "type": "Heavy",
@@ -18676,7 +19018,7 @@
     "count": 1,
     "mv": 116.6,
     "mvFull": null,
-    "avg": 129831,
+    "avg": 134500,
     "cast": "Skill",
     "node": "Forte",
     "type": "Heavy",
@@ -18756,14 +19098,14 @@
     "count": 1,
     "mv": 100.68,
     "mvFull": null,
-    "avg": 110637,
+    "avg": 114303,
     "cast": "Skill",
     "node": "Forte",
     "type": "Heavy",
     "queued": false,
     "by": null,
     "held": {
-     "havocBane": 8,
+     "havocBane": 9,
      "glacioChafe": 16
     }
    },
@@ -18800,6 +19142,22 @@
     }
    },
    {
+    "name": "Liberation - Shadow of Xuanling: Still as Withered Wood (S6)",
+    "count": 1,
+    "mv": 337.98,
+    "mvFull": null,
+    "avg": 404302,
+    "cast": null,
+    "node": null,
+    "type": "Heavy",
+    "queued": true,
+    "by": "Xuanling S6: Still as Withered Wood",
+    "held": {
+     "havocBane": 9,
+     "glacioChafe": 16
+    }
+   },
+   {
     "name": "Echo - Thousand-Puppet Pavilion",
     "count": 1,
     "mv": 109.44,
@@ -18811,7 +19169,7 @@
     "queued": false,
     "by": null,
     "held": {
-     "havocBane": 8,
+     "havocBane": 9,
      "glacioChafe": 16
     }
    },
@@ -18848,22 +19206,6 @@
     }
    },
    {
-    "name": "Liberation - Shadow of Xuanling: Still as Withered Wood (S6)",
-    "count": 1,
-    "mv": 337.98,
-    "mvFull": null,
-    "avg": 404302,
-    "cast": null,
-    "node": null,
-    "type": "Heavy",
-    "queued": true,
-    "by": "Xuanling S6: Still as Withered Wood",
-    "held": {
-     "havocBane": 9,
-     "glacioChafe": 16
-    }
-   },
-   {
     "name": "Forte Mid-air - Feather Fall",
     "count": 1,
     "mv": 110.97,
@@ -18874,22 +19216,6 @@
     "type": "Heavy",
     "queued": false,
     "by": null,
-    "held": {
-     "havocBane": 9,
-     "glacioChafe": 16
-    }
-   },
-   {
-    "name": "Liberation - Shadow of Xuanling: Still as Withered Wood (S6)",
-    "count": 1,
-    "mv": 337.98,
-    "mvFull": null,
-    "avg": 404302,
-    "cast": null,
-    "node": null,
-    "type": "Heavy",
-    "queued": true,
-    "by": "Xuanling S6: Still as Withered Wood",
     "held": {
      "havocBane": 9,
      "glacioChafe": 16
@@ -18980,7 +19306,7 @@
    [
     "SequenceNode6LetTheAzureKeepItsLight",
     "forteCircuit",
-    1,
+    2,
     null,
     null,
     null
@@ -19090,6 +19416,14 @@
     null
    ],
    [
+    "SequenceNode6LetTheAzureKeepItsLight",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
     "ThousandPuppetPavilionEchoSkillDMG",
     "echoAttacks",
     1,
@@ -19114,23 +19448,7 @@
     null
    ],
    [
-    "SequenceNode6LetTheAzureKeepItsLight",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
     "MidAirAttackFeatherSwordStanceFeatherFallDMG",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "SequenceNode6LetTheAzureKeepItsLight",
     "forteCircuit",
     1,
     null,
@@ -19506,7 +19824,7 @@
     "count": 1,
     "mv": 110.97,
     "mvFull": null,
-    "avg": 253213,
+    "avg": 253582,
     "cast": "Basic",
     "node": "Forte",
     "type": "Heavy",
@@ -19522,7 +19840,7 @@
     "count": 1,
     "mv": 119.37,
     "mvFull": null,
-    "avg": 274215,
+    "avg": 274674,
     "cast": "Basic",
     "node": "Forte",
     "type": "Heavy",
@@ -19538,7 +19856,7 @@
     "count": 1,
     "mv": 223.13,
     "mvFull": null,
-    "avg": 517060,
+    "avg": 517918,
     "cast": "Basic",
     "node": "Forte",
     "type": "Heavy",
@@ -19554,7 +19872,7 @@
     "count": 1,
     "mv": 399.59,
     "mvFull": null,
-    "avg": 824282,
+    "avg": 816016,
     "cast": "Basic",
     "node": "Forte",
     "type": "Heavy",
@@ -19796,11 +20114,26 @@
   "appKey": "YangyangXuanling",
   "casts": [
    {
+    "name": "Liberation - Shadow of Xuanling: Still as Withered Wood (S6)",
+    "count": 3,
+    "mv": 337.98,
+    "mvFull": null,
+    "avg": 619232,
+    "cast": null,
+    "node": null,
+    "type": "Heavy",
+    "queued": true,
+    "by": "Xuanling S6: Still as Withered Wood",
+    "held": {
+     "havocBane": 9
+    }
+   },
+   {
     "name": "Intro - Skybound Feather (Feather)",
     "count": 1,
     "mv": 116.59,
     "mvFull": null,
-    "avg": 39593,
+    "avg": 34545,
     "cast": "Intro",
     "node": "Intro",
     "type": "Intro",
@@ -19815,7 +20148,7 @@
     "count": 1,
     "mv": 79.54,
     "mvFull": null,
-    "avg": 27822,
+    "avg": 24252,
     "cast": "Basic",
     "node": "Normal",
     "type": "Basic",
@@ -19830,7 +20163,7 @@
     "count": 1,
     "mv": 100.68,
     "mvFull": null,
-    "avg": 35217,
+    "avg": 30696,
     "cast": "Basic",
     "node": "Normal",
     "type": "Basic",
@@ -19845,7 +20178,7 @@
     "count": 1,
     "mv": 74.29,
     "mvFull": null,
-    "avg": 25986,
+    "avg": 22649,
     "cast": "Basic",
     "node": "Normal",
     "type": "Basic",
@@ -19860,7 +20193,7 @@
     "count": 1,
     "mv": 238.59,
     "mvFull": null,
-    "avg": 83457,
+    "avg": 72747,
     "cast": "Basic",
     "node": "Normal",
     "type": "Basic",
@@ -19875,7 +20208,7 @@
     "count": 1,
     "mv": 116.6,
     "mvFull": null,
-    "avg": 98133,
+    "avg": 91934,
     "cast": "Skill",
     "node": "Forte",
     "type": "Heavy",
@@ -19890,7 +20223,7 @@
     "count": 1,
     "mv": 337.98,
     "mvFull": null,
-    "avg": 294811,
+    "avg": 265177,
     "cast": null,
     "node": null,
     "type": "Heavy",
@@ -19905,7 +20238,7 @@
     "count": 1,
     "mv": 450.53,
     "mvFull": null,
-    "avg": 957209,
+    "avg": 976914,
     "cast": "Heavy",
     "node": "Forte",
     "type": "Heavy",
@@ -19920,7 +20253,7 @@
     "count": 1,
     "mv": 337.98,
     "mvFull": null,
-    "avg": 306059,
+    "avg": 278293,
     "cast": null,
     "node": null,
     "type": "Heavy",
@@ -19935,7 +20268,7 @@
     "count": 1,
     "mv": 1988.1,
     "mvFull": null,
-    "avg": 2749155,
+    "avg": 2509442,
     "cast": "Liberation",
     "node": "Liberation",
     "type": "Heavy",
@@ -19950,14 +20283,14 @@
     "count": 1,
     "mv": 100.68,
     "mvFull": null,
-    "avg": 85015,
+    "avg": 79582,
     "cast": "Skill",
     "node": "Forte",
     "type": "Heavy",
     "queued": false,
     "by": null,
     "held": {
-     "havocBane": 8
+     "havocBane": 9
     }
    },
    {
@@ -19965,7 +20298,7 @@
     "count": 1,
     "mv": 337.98,
     "mvFull": null,
-    "avg": 294811,
+    "avg": 270543,
     "cast": null,
     "node": "Liberation",
     "type": "Heavy",
@@ -19980,7 +20313,7 @@
     "count": 1,
     "mv": 337.98,
     "mvFull": null,
-    "avg": 294811,
+    "avg": 270096,
     "cast": null,
     "node": null,
     "type": "Heavy",
@@ -19991,11 +20324,26 @@
     }
    },
    {
+    "name": "Liberation - Shadow of Xuanling: Still as Withered Wood (S6)",
+    "count": 1,
+    "mv": 337.98,
+    "mvFull": null,
+    "avg": 280604,
+    "cast": null,
+    "node": null,
+    "type": "Heavy",
+    "queued": true,
+    "by": "Xuanling S6: Still as Withered Wood",
+    "held": {
+     "havocBane": 9
+    }
+   },
+   {
     "name": "Echo - Thousand-Puppet Pavilion",
     "count": 1,
     "mv": 109.44,
     "mvFull": null,
-    "avg": 37164,
+    "avg": 32426,
     "cast": "Echo",
     "node": null,
     "type": "Echo",
@@ -20010,7 +20358,7 @@
     "count": 1,
     "mv": 164.16,
     "mvFull": null,
-    "avg": 55744,
+    "avg": 47988,
     "cast": null,
     "node": null,
     "type": "Echo",
@@ -20021,26 +20369,11 @@
     }
    },
    {
-    "name": "Liberation - Shadow of Xuanling: Still as Withered Wood (S6)",
-    "count": 1,
-    "mv": 337.98,
-    "mvFull": null,
-    "avg": 306059,
-    "cast": null,
-    "node": null,
-    "type": "Heavy",
-    "queued": true,
-    "by": "Xuanling S6: Still as Withered Wood",
-    "held": {
-     "havocBane": 9
-    }
-   },
-   {
     "name": "Forte Heavy - Feather Sword Stance",
     "count": 1,
     "mv": 217.05,
     "mvFull": null,
-    "avg": 461150,
+    "avg": 478066,
     "cast": "Heavy",
     "node": "Forte",
     "type": "Heavy",
@@ -20055,7 +20388,7 @@
     "count": 1,
     "mv": 110.97,
     "mvFull": null,
-    "avg": 235768,
+    "avg": 242306,
     "cast": "Basic",
     "node": "Forte",
     "type": "Heavy",
@@ -20066,26 +20399,11 @@
     }
    },
    {
-    "name": "Liberation - Shadow of Xuanling: Still as Withered Wood (S6)",
-    "count": 1,
-    "mv": 337.98,
-    "mvFull": null,
-    "avg": 306059,
-    "cast": null,
-    "node": null,
-    "type": "Heavy",
-    "queued": true,
-    "by": "Xuanling S6: Still as Withered Wood",
-    "held": {
-     "havocBane": 9
-    }
-   },
-   {
     "name": "Basic - Havoc in Bloom 1",
     "count": 1,
     "mv": 119.37,
     "mvFull": null,
-    "avg": 253617,
+    "avg": 259552,
     "cast": "Basic",
     "node": "Forte",
     "type": "Heavy",
@@ -20100,7 +20418,7 @@
     "count": 1,
     "mv": 223.13,
     "mvFull": null,
-    "avg": 474067,
+    "avg": 489255,
     "cast": "Basic",
     "node": "Forte",
     "type": "Heavy",
@@ -20115,7 +20433,7 @@
     "count": 1,
     "mv": 399.59,
     "mvFull": null,
-    "avg": 848977,
+    "avg": 885920,
     "cast": "Basic",
     "node": "Forte",
     "type": "Heavy",
@@ -20126,26 +20444,11 @@
     }
    },
    {
-    "name": "Liberation - Shadow of Xuanling: Still as Withered Wood (S6)",
-    "count": 2,
-    "mv": 337.98,
-    "mvFull": null,
-    "avg": 612118,
-    "cast": null,
-    "node": null,
-    "type": "Heavy",
-    "queued": true,
-    "by": "Xuanling S6: Still as Withered Wood",
-    "held": {
-     "havocBane": 9
-    }
-   },
-   {
     "name": "Outro - As the Wind Wills",
     "count": 1,
     "mv": 300,
     "mvFull": null,
-    "avg": 90116,
+    "avg": 80531,
     "cast": "Outro",
     "node": null,
     "type": "Outro",
@@ -20157,6 +20460,14 @@
    }
   ],
   "expected": [
+   [
+    "SequenceNode6LetTheAzureKeepItsLight",
+    "forteCircuit",
+    3,
+    null,
+    null,
+    null
+   ],
    [
     "SkyboundFeatherDMG",
     "intro",
@@ -20262,6 +20573,14 @@
     null
    ],
    [
+    "SequenceNode6LetTheAzureKeepItsLight",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
     "ThousandPuppetPavilionEchoSkillDMG",
     "echoAttacks",
     1,
@@ -20278,14 +20597,6 @@
     null
    ],
    [
-    "SequenceNode6LetTheAzureKeepItsLight",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
     "HeavyAttackFeatherSwordStanceDMG",
     "forteCircuit",
     1,
@@ -20295,14 +20606,6 @@
    ],
    [
     "MidAirAttackFeatherSwordStanceFeatherFallDMG",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "SequenceNode6LetTheAzureKeepItsLight",
     "forteCircuit",
     1,
     null,
@@ -20329,14 +20632,6 @@
     "BasicAttackHavocInBloomStage3DMG",
     "forteCircuit",
     1,
-    null,
-    null,
-    null
-   ],
-   [
-    "SequenceNode6LetTheAzureKeepItsLight",
-    "forteCircuit",
-    2,
     null,
     null,
     null
@@ -20374,7 +20669,7 @@
     "count": 1,
     "mv": 95.43,
     "mvFull": null,
-    "avg": 15591,
+    "avg": 19914,
     "cast": "Intro",
     "node": "Intro",
     "type": "Intro",
@@ -20390,7 +20685,7 @@
     "count": 1,
     "mv": 35.79,
     "mvFull": null,
-    "avg": 6591,
+    "avg": 8352,
     "cast": "Skill",
     "node": "Skill",
     "type": "Skill",
@@ -20406,7 +20701,7 @@
     "count": 1,
     "mv": 151.1,
     "mvFull": null,
-    "avg": 27825,
+    "avg": 35263,
     "cast": "Basic",
     "node": "Normal",
     "type": "Basic",
@@ -20422,23 +20717,7 @@
     "count": 1,
     "mv": 149.06,
     "mvFull": null,
-    "avg": 37530,
-    "cast": "Basic",
-    "node": "Normal",
-    "type": "Liberation",
-    "queued": false,
-    "by": null,
-    "held": {
-     "havocBane": 6,
-     "electroFlare": 13
-    }
-   },
-   {
-    "name": "Basic - Death Snip: Spread",
-    "count": 1,
-    "mv": 47.78,
-    "mvFull": null,
-    "avg": 12030,
+    "avg": 46274,
     "cast": "Basic",
     "node": "Normal",
     "type": "Liberation",
@@ -20454,7 +20733,7 @@
     "count": 1,
     "mv": 262.08,
     "mvFull": null,
-    "avg": 46724,
+    "avg": 59404,
     "cast": "Echo",
     "node": null,
     "type": "Echo",
@@ -20470,7 +20749,7 @@
     "count": 1,
     "mv": 954.29,
     "mvFull": null,
-    "avg": 305714,
+    "avg": 370852,
     "cast": "Liberation",
     "node": "Liberation",
     "type": "Liberation",
@@ -20486,7 +20765,7 @@
     "count": 1,
     "mv": 196.56,
     "mvFull": null,
-    "avg": 60072,
+    "avg": 76376,
     "cast": null,
     "node": null,
     "type": "Echo",
@@ -20502,7 +20781,7 @@
     "count": 1,
     "mv": 139.6,
     "mvFull": null,
-    "avg": 25704,
+    "avg": 32576,
     "cast": "Skill",
     "node": "Skill",
     "type": "Skill",
@@ -20518,7 +20797,7 @@
     "count": 1,
     "mv": 191.52,
     "mvFull": null,
-    "avg": 163944,
+    "avg": 202158,
     "cast": "Basic",
     "node": "Forte",
     "type": "Liberation",
@@ -20534,7 +20813,7 @@
     "count": 1,
     "mv": 223.72,
     "mvFull": null,
-    "avg": 191520,
+    "avg": 236138,
     "cast": "Basic",
     "node": "Forte",
     "type": "Liberation",
@@ -20550,7 +20829,7 @@
     "count": 1,
     "mv": 257.67,
     "mvFull": null,
-    "avg": 442310,
+    "avg": 595865,
     "cast": "Basic",
     "node": "Forte",
     "type": "Liberation",
@@ -20605,14 +20884,6 @@
    ],
    [
     "DeathSnipDMG",
-    "basic",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "DeathSnipAdditionalDMG",
     "basic",
     1,
     null,
@@ -20708,7 +20979,7 @@
     "count": 1,
     "mv": 95.43,
     "mvFull": null,
-    "avg": 17585,
+    "avg": 16642,
     "cast": "Intro",
     "node": "Intro",
     "type": "Intro",
@@ -20725,7 +20996,7 @@
     "count": 1,
     "mv": 35.79,
     "mvFull": null,
-    "avg": 7485,
+    "avg": 7083,
     "cast": "Skill",
     "node": "Skill",
     "type": "Skill",
@@ -20742,7 +21013,7 @@
     "count": 1,
     "mv": 151.1,
     "mvFull": null,
-    "avg": 31601,
+    "avg": 29904,
     "cast": "Basic",
     "node": "Normal",
     "type": "Basic",
@@ -20759,24 +21030,7 @@
     "count": 1,
     "mv": 149.06,
     "mvFull": null,
-    "avg": 37997,
-    "cast": "Basic",
-    "node": "Normal",
-    "type": "Liberation",
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioChafe": 16,
-     "havocBane": 6,
-     "electroFlare": 16
-    }
-   },
-   {
-    "name": "Basic - Death Snip: Spread",
-    "count": 1,
-    "mv": 47.78,
-    "mvFull": null,
-    "avg": 12180,
+    "avg": 35960,
     "cast": "Basic",
     "node": "Normal",
     "type": "Liberation",
@@ -20827,7 +21081,7 @@
     "count": 1,
     "mv": 954.29,
     "mvFull": null,
-    "avg": 320453,
+    "avg": 303266,
     "cast": "Liberation",
     "node": "Liberation",
     "type": "Liberation",
@@ -20844,7 +21098,7 @@
     "count": 1,
     "mv": 139.6,
     "mvFull": null,
-    "avg": 29192,
+    "avg": 27624,
     "cast": "Skill",
     "node": "Skill",
     "type": "Skill",
@@ -20861,7 +21115,7 @@
     "count": 1,
     "mv": 191.52,
     "mvFull": null,
-    "avg": 165996,
+    "avg": 157086,
     "cast": "Basic",
     "node": "Forte",
     "type": "Liberation",
@@ -20878,7 +21132,7 @@
     "count": 1,
     "mv": 223.72,
     "mvFull": null,
-    "avg": 193900,
+    "avg": 183498,
     "cast": "Basic",
     "node": "Forte",
     "type": "Liberation",
@@ -20894,7 +21148,7 @@
     "count": 1,
     "mv": 257.67,
     "mvFull": null,
-    "avg": 430772,
+    "avg": 407668,
     "cast": "Basic",
     "node": "Forte",
     "type": "Liberation",
@@ -20949,14 +21203,6 @@
    ],
    [
     "DeathSnipDMG",
-    "basic",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "DeathSnipAdditionalDMG",
     "basic",
     1,
     null,
@@ -21036,7 +21282,7 @@
     "count": 1,
     "mv": 95.43,
     "mvFull": null,
-    "avg": 12103,
+    "avg": 22925,
     "cast": "Intro",
     "node": "Intro",
     "type": "Intro",
@@ -21044,7 +21290,7 @@
     "by": null,
     "held": {
      "havocBane": 6,
-     "electroFlare": 13
+     "glacioBite": 7
     }
    },
    {
@@ -21052,7 +21298,7 @@
     "count": 1,
     "mv": 35.79,
     "mvFull": null,
-    "avg": 5176,
+    "avg": 9719,
     "cast": "Skill",
     "node": "Skill",
     "type": "Skill",
@@ -21060,7 +21306,7 @@
     "by": null,
     "held": {
      "havocBane": 6,
-     "electroFlare": 13
+     "glacioBite": 7
     }
    },
    {
@@ -21068,7 +21314,7 @@
     "count": 1,
     "mv": 151.1,
     "mvFull": null,
-    "avg": 21853,
+    "avg": 41032,
     "cast": "Basic",
     "node": "Normal",
     "type": "Basic",
@@ -21076,7 +21322,7 @@
     "by": null,
     "held": {
      "havocBane": 6,
-     "electroFlare": 13
+     "glacioBite": 7
     }
    },
    {
@@ -21084,7 +21330,7 @@
     "count": 1,
     "mv": 149.06,
     "mvFull": null,
-    "avg": 25969,
+    "avg": 47714,
     "cast": "Basic",
     "node": "Normal",
     "type": "Liberation",
@@ -21092,23 +21338,7 @@
     "by": null,
     "held": {
      "havocBane": 6,
-     "electroFlare": 13
-    }
-   },
-   {
-    "name": "Basic - Death Snip: Spread",
-    "count": 1,
-    "mv": 47.78,
-    "mvFull": null,
-    "avg": 8325,
-    "cast": "Basic",
-    "node": "Normal",
-    "type": "Liberation",
-    "queued": false,
-    "by": null,
-    "held": {
-     "havocBane": 6,
-     "electroFlare": 13
+     "glacioBite": 7
     }
    },
    {
@@ -21116,7 +21346,7 @@
     "count": 1,
     "mv": 15.85,
     "mvFull": null,
-    "avg": 9059,
+    "avg": 16792,
     "cast": "Echo",
     "node": null,
     "type": "Echo",
@@ -21124,7 +21354,7 @@
     "by": null,
     "held": {
      "havocBane": 6,
-     "electroFlare": 13
+     "glacioBite": 7
     }
    },
    {
@@ -21132,7 +21362,7 @@
     "count": 1,
     "mv": 954.29,
     "mvFull": null,
-    "avg": 222968,
+    "avg": 399087,
     "cast": "Liberation",
     "node": "Liberation",
     "type": "Liberation",
@@ -21140,7 +21370,7 @@
     "by": null,
     "held": {
      "havocBane": 6,
-     "electroFlare": 13
+     "glacioBite": 7
     }
    },
    {
@@ -21148,7 +21378,7 @@
     "count": 1,
     "mv": 139.6,
     "mvFull": null,
-    "avg": 20824,
+    "avg": 39056,
     "cast": "Skill",
     "node": "Skill",
     "type": "Skill",
@@ -21156,7 +21386,7 @@
     "by": null,
     "held": {
      "havocBane": 6,
-     "electroFlare": 13
+     "glacioBite": 7
     }
    },
    {
@@ -21164,7 +21394,7 @@
     "count": 1,
     "mv": 191.52,
     "mvFull": null,
-    "avg": 115632,
+    "avg": 214758,
     "cast": "Basic",
     "node": "Forte",
     "type": "Liberation",
@@ -21172,7 +21402,7 @@
     "by": null,
     "held": {
      "havocBane": 6,
-     "electroFlare": 13
+     "glacioBite": 7
     }
    },
    {
@@ -21180,7 +21410,7 @@
     "count": 1,
     "mv": 223.72,
     "mvFull": null,
-    "avg": 132524,
+    "avg": 250880,
     "cast": "Basic",
     "node": "Forte",
     "type": "Liberation",
@@ -21188,7 +21418,7 @@
     "by": null,
     "held": {
      "havocBane": 6,
-     "electroFlare": 13
+     "glacioBite": 7
     }
    },
    {
@@ -21196,7 +21426,7 @@
     "count": 1,
     "mv": 257.67,
     "mvFull": null,
-    "avg": 306077,
+    "avg": 514407,
     "cast": "Basic",
     "node": "Forte",
     "type": "Liberation",
@@ -21204,7 +21434,7 @@
     "by": null,
     "held": {
      "havocBane": 6,
-     "electroFlare": 13
+     "glacioBite": 7
     }
    },
    {
@@ -21220,7 +21450,7 @@
     "by": null,
     "held": {
      "havocBane": 6,
-     "electroFlare": 13
+     "glacioBite": 7
     }
    }
   ],
@@ -21251,14 +21481,6 @@
    ],
    [
     "DeathSnipDMG",
-    "basic",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "DeathSnipAdditionalDMG",
     "basic",
     1,
     null,
@@ -22177,6 +22399,384 @@
   "casts": [
    {
     "name": "Liberation - Marcato",
+    "count": 6,
+    "mv": 31.81,
+    "mvFull": null,
+    "avg": 22962,
+    "cast": null,
+    "node": "Liberation",
+    "type": "Liberation",
+    "queued": true,
+    "by": "Mortefi: Burning Rhapsody"
+   },
+   {
+    "name": "Intro - Dissonance",
+    "count": 1,
+    "mv": 168.99,
+    "mvFull": null,
+    "avg": 9741,
+    "cast": "Intro",
+    "node": "Intro",
+    "type": "Intro",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Skill - Passionate Variation",
+    "count": 1,
+    "mv": 208.76,
+    "mvFull": null,
+    "avg": 11914,
+    "cast": "Skill",
+    "node": "Skill",
+    "type": "Skill",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Liberation - Marcato (S5 Funerary Quartet)",
+    "count": 4,
+    "mv": 31.81,
+    "mvFull": null,
+    "avg": 13990,
+    "cast": null,
+    "node": "Liberation",
+    "type": "Liberation",
+    "queued": true,
+    "by": "Mortefi S5: Funerary Quartet"
+   },
+   {
+    "name": "Forte Skill - Fury Fugue",
+    "count": 1,
+    "mv": 326.05,
+    "mvFull": null,
+    "avg": 21185,
+    "cast": "Skill",
+    "node": "Forte",
+    "type": "Skill",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Liberation - Marcato (S5 Funerary Quartet)",
+    "count": 4,
+    "mv": 31.81,
+    "mvFull": null,
+    "avg": 14261,
+    "cast": null,
+    "node": "Liberation",
+    "type": "Liberation",
+    "queued": true,
+    "by": "Mortefi S5: Funerary Quartet"
+   },
+   {
+    "name": "Dash - Grounded",
+    "count": 1,
+    "mv": 0,
+    "mvFull": null,
+    "avg": 0,
+    "cast": "Dash",
+    "node": null,
+    "type": null,
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Basic - Impromptu Show 1",
+    "count": 1,
+    "mv": 48.3,
+    "mvFull": null,
+    "avg": 2887,
+    "cast": "Basic",
+    "node": "Normal",
+    "type": "Basic",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Basic - Impromptu Show 2",
+    "count": 1,
+    "mv": 81.56,
+    "mvFull": null,
+    "avg": 4876,
+    "cast": "Basic",
+    "node": "Normal",
+    "type": "Basic",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Basic - Impromptu Show 3",
+    "count": 1,
+    "mv": 107.3,
+    "mvFull": null,
+    "avg": 6415,
+    "cast": "Basic",
+    "node": "Normal",
+    "type": "Basic",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Basic - Impromptu Show 4",
+    "count": 1,
+    "mv": 211.01,
+    "mvFull": null,
+    "avg": 12613,
+    "cast": "Basic",
+    "node": "Normal",
+    "type": "Basic",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Forte Skill - Fury Fugue",
+    "count": 1,
+    "mv": 326.05,
+    "mvFull": null,
+    "avg": 21185,
+    "cast": "Skill",
+    "node": "Forte",
+    "type": "Skill",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Liberation - Marcato (S5 Funerary Quartet)",
+    "count": 4,
+    "mv": 31.81,
+    "mvFull": null,
+    "avg": 14530,
+    "cast": null,
+    "node": "Liberation",
+    "type": "Liberation",
+    "queued": true,
+    "by": "Mortefi S5: Funerary Quartet"
+   },
+   {
+    "name": "Liberation - Violent Finale",
+    "count": 1,
+    "mv": 159.05,
+    "mvFull": null,
+    "avg": 9627,
+    "cast": "Liberation",
+    "node": "Liberation",
+    "type": "Liberation",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Liberation - Marcato",
+    "count": 58,
+    "mv": 31.81,
+    "mvFull": null,
+    "avg": 210274,
+    "cast": null,
+    "node": "Liberation",
+    "type": "Liberation",
+    "queued": true,
+    "by": "Mortefi: Burning Rhapsody"
+   },
+   {
+    "name": "Echo - Hecate",
+    "count": 1,
+    "mv": 410.31,
+    "mvFull": null,
+    "avg": 32247,
+    "cast": "Echo",
+    "node": null,
+    "type": "Echo",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Wait 3.32s for Liberation - Sundering Strike's cooldown",
+    "count": 1,
+    "mv": 0,
+    "mvFull": null,
+    "avg": 0,
+    "cast": null,
+    "node": null,
+    "type": null,
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Outro - Rage Transposition",
+    "count": 1,
+    "mv": 0,
+    "mvFull": null,
+    "avg": 0,
+    "cast": "Outro",
+    "node": null,
+    "type": null,
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Liberation - Marcato",
+    "count": 52,
+    "mv": 31.81,
+    "mvFull": null,
+    "avg": 187312,
+    "cast": null,
+    "node": "Liberation",
+    "type": "Liberation",
+    "queued": true,
+    "by": "Mortefi: Burning Rhapsody"
+   }
+  ],
+  "expected": [
+   [
+    "MarcatoDamage",
+    "liberation",
+    6,
+    null,
+    null,
+    null
+   ],
+   [
+    "DissonanceSkillDMG",
+    "intro",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "PassionateVariation",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "MarcatoDamage",
+    "liberation",
+    4,
+    null,
+    null,
+    null
+   ],
+   [
+    "FuryFugueDamage",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "MarcatoDamage",
+    "liberation",
+    4,
+    null,
+    null,
+    null
+   ],
+   [
+    "ImpromptuShowStage1DMG",
+    "basic",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ImpromptuShowStage2DMG",
+    "basic",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ImpromptuShowStage3DMG",
+    "basic",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ImpromptuShowStage4DMG",
+    "basic",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "FuryFugueDamage",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "MarcatoDamage",
+    "liberation",
+    4,
+    null,
+    null,
+    null
+   ],
+   [
+    "ViolentFinaleDamage",
+    "liberation",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "MarcatoDamage",
+    "liberation",
+    58,
+    null,
+    null,
+    null
+   ],
+   [
+    "CrescentServantsDMG",
+    "echoAttacks",
+    9,
+    "Hecate",
+    null,
+    null
+   ],
+   [
+    "MarcatoDamage",
+    "liberation",
+    52,
+    null,
+    null,
+    null
+   ]
+  ],
+  "unmatched": [],
+  "status": [],
+  "enemy": {
+   "spectroFrazzleStacks": 0,
+   "aeroErosionStacks": 0,
+   "havocBaneStacks": 0,
+   "fusionBurstStacks": 0,
+   "electroFlareStacks": 0,
+   "electroRageStacks": 0,
+   "glacioChafeStacks": 0,
+   "strainStacks": 0
+  },
+  "ratiosPooled": [],
+  "ratiosTop3": []
+ },
+ {
+  "resonator": "Mortefi",
+  "appKey": "Mortefi",
+  "casts": [
+   {
+    "name": "Liberation - Marcato",
     "count": 11,
     "mv": 31.81,
     "mvFull": null,
@@ -22904,372 +23504,6 @@
   "ratiosTop3": []
  },
  {
-  "resonator": "Mortefi",
-  "appKey": "Mortefi",
-  "casts": [
-   {
-    "name": "Liberation - Marcato",
-    "count": 8,
-    "mv": 31.81,
-    "mvFull": null,
-    "avg": 28684,
-    "cast": null,
-    "node": "Liberation",
-    "type": "Liberation",
-    "queued": true,
-    "by": "Mortefi S1: Solitary Etude"
-   },
-   {
-    "name": "Intro - Dissonance",
-    "count": 1,
-    "mv": 168.99,
-    "mvFull": null,
-    "avg": 9088,
-    "cast": "Intro",
-    "node": "Intro",
-    "type": "Intro",
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Skill - Passionate Variation",
-    "count": 1,
-    "mv": 208.76,
-    "mvFull": null,
-    "avg": 11717,
-    "cast": "Skill",
-    "node": "Skill",
-    "type": "Skill",
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Liberation - Marcato (S5 Funerary Quartet)",
-    "count": 4,
-    "mv": 31.81,
-    "mvFull": null,
-    "avg": 12688,
-    "cast": null,
-    "node": "Liberation",
-    "type": "Liberation",
-    "queued": true,
-    "by": "Mortefi S5: Funerary Quartet"
-   },
-   {
-    "name": "Forte Skill - Fury Fugue",
-    "count": 1,
-    "mv": 326.05,
-    "mvFull": null,
-    "avg": 20526,
-    "cast": "Skill",
-    "node": "Forte",
-    "type": "Skill",
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Liberation - Marcato (S5 Funerary Quartet)",
-    "count": 4,
-    "mv": 31.81,
-    "mvFull": null,
-    "avg": 12923,
-    "cast": null,
-    "node": "Liberation",
-    "type": "Liberation",
-    "queued": true,
-    "by": "Mortefi S5: Funerary Quartet"
-   },
-   {
-    "name": "Dash - Grounded",
-    "count": 1,
-    "mv": 0,
-    "mvFull": null,
-    "avg": 0,
-    "cast": "Dash",
-    "node": null,
-    "type": null,
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Basic - Impromptu Show 1",
-    "count": 1,
-    "mv": 48.3,
-    "mvFull": null,
-    "avg": 2824,
-    "cast": "Basic",
-    "node": "Normal",
-    "type": "Basic",
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Basic - Impromptu Show 2",
-    "count": 1,
-    "mv": 81.56,
-    "mvFull": null,
-    "avg": 4768,
-    "cast": "Basic",
-    "node": "Normal",
-    "type": "Basic",
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Basic - Impromptu Show 3",
-    "count": 1,
-    "mv": 107.3,
-    "mvFull": null,
-    "avg": 6274,
-    "cast": "Basic",
-    "node": "Normal",
-    "type": "Basic",
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Basic - Impromptu Show 4",
-    "count": 1,
-    "mv": 211.01,
-    "mvFull": null,
-    "avg": 12338,
-    "cast": "Basic",
-    "node": "Normal",
-    "type": "Basic",
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Forte Skill - Fury Fugue",
-    "count": 1,
-    "mv": 326.05,
-    "mvFull": null,
-    "avg": 20526,
-    "cast": "Skill",
-    "node": "Forte",
-    "type": "Skill",
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Liberation - Marcato (S5 Funerary Quartet)",
-    "count": 4,
-    "mv": 31.81,
-    "mvFull": null,
-    "avg": 13157,
-    "cast": null,
-    "node": "Liberation",
-    "type": "Liberation",
-    "queued": true,
-    "by": "Mortefi S5: Funerary Quartet"
-   },
-   {
-    "name": "Liberation - Violent Finale",
-    "count": 1,
-    "mv": 159.05,
-    "mvFull": null,
-    "avg": 9493,
-    "cast": "Liberation",
-    "node": "Liberation",
-    "type": "Liberation",
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Liberation - Marcato",
-    "count": 54,
-    "mv": 31.81,
-    "mvFull": null,
-    "avg": 183874,
-    "cast": null,
-    "node": "Liberation",
-    "type": "Liberation",
-    "queued": true,
-    "by": "Mortefi: Burning Rhapsody"
-   },
-   {
-    "name": "Echo - Hecate",
-    "count": 1,
-    "mv": 410.31,
-    "mvFull": null,
-    "avg": 14292,
-    "cast": "Echo",
-    "node": null,
-    "type": "Echo",
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Outro - Rage Transposition",
-    "count": 1,
-    "mv": 0,
-    "mvFull": null,
-    "avg": 0,
-    "cast": "Outro",
-    "node": null,
-    "type": null,
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Liberation - Marcato",
-    "count": 46,
-    "mv": 31.81,
-    "mvFull": null,
-    "avg": 155190,
-    "cast": null,
-    "node": "Liberation",
-    "type": "Liberation",
-    "queued": true,
-    "by": "Mortefi: Burning Rhapsody"
-   }
-  ],
-  "expected": [
-   [
-    "MarcatoDamage",
-    "liberation",
-    8,
-    null,
-    null,
-    null
-   ],
-   [
-    "DissonanceSkillDMG",
-    "intro",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "PassionateVariation",
-    "skill",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "MarcatoDamage",
-    "liberation",
-    4,
-    null,
-    null,
-    null
-   ],
-   [
-    "FuryFugueDamage",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "MarcatoDamage",
-    "liberation",
-    4,
-    null,
-    null,
-    null
-   ],
-   [
-    "ImpromptuShowStage1DMG",
-    "basic",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "ImpromptuShowStage2DMG",
-    "basic",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "ImpromptuShowStage3DMG",
-    "basic",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "ImpromptuShowStage4DMG",
-    "basic",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "FuryFugueDamage",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "MarcatoDamage",
-    "liberation",
-    4,
-    null,
-    null,
-    null
-   ],
-   [
-    "ViolentFinaleDamage",
-    "liberation",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "MarcatoDamage",
-    "liberation",
-    54,
-    null,
-    null,
-    null
-   ],
-   [
-    "CrescentServantsDMG",
-    "echoAttacks",
-    9,
-    "Hecate",
-    null,
-    null
-   ],
-   [
-    "MarcatoDamage",
-    "liberation",
-    46,
-    null,
-    null,
-    null
-   ]
-  ],
-  "unmatched": [],
-  "status": [],
-  "enemy": {
-   "spectroFrazzleStacks": 0,
-   "aeroErosionStacks": 0,
-   "havocBaneStacks": 0,
-   "fusionBurstStacks": 0,
-   "electroFlareStacks": 0,
-   "electroRageStacks": 0,
-   "glacioChafeStacks": 0,
-   "strainStacks": 0
-  },
-  "ratiosPooled": [],
-  "ratiosTop3": []
- },
- {
   "resonator": "Qingxiao",
   "appKey": "Qingxiao",
   "casts": [
@@ -23559,7 +23793,7 @@
     }
    },
    {
-    "name": "Wait 0.85s for Liberation - Critical Protocol's cooldown",
+    "name": "Wait 0.68s for Liberation - Critical Protocol's cooldown",
     "count": 1,
     "mv": 0,
     "mvFull": null,
@@ -23778,14 +24012,14 @@
     "count": 1,
     "mv": 132.63,
     "mvFull": null,
-    "avg": 62666,
+    "avg": 30671,
     "cast": "Intro",
     "node": "Intro",
     "type": "Intro",
     "queued": false,
     "by": null,
     "held": {
-     "strain": 4
+     "strain": 3
     }
    },
    {
@@ -23793,14 +24027,14 @@
     "count": 1,
     "mv": 90.48,
     "mvFull": null,
-    "avg": 43706,
+    "avg": 21475,
     "cast": "Basic",
     "node": "Normal",
     "type": "Basic",
     "queued": false,
     "by": null,
     "held": {
-     "strain": 4
+     "strain": 3
     }
    },
    {
@@ -23808,14 +24042,14 @@
     "count": 1,
     "mv": 139.21,
     "mvFull": null,
-    "avg": 67247,
+    "avg": 33045,
     "cast": "Basic",
     "node": "Normal",
     "type": "Basic",
     "queued": false,
     "by": null,
     "held": {
-     "strain": 4
+     "strain": 3
     }
    },
    {
@@ -23823,14 +24057,14 @@
     "count": 1,
     "mv": 139.18,
     "mvFull": null,
-    "avg": 134470,
+    "avg": 66080,
     "cast": "Skill",
     "node": "Skill",
     "type": "Skill",
     "queued": false,
     "by": null,
     "held": {
-     "strain": 4
+     "strain": 3
     }
    },
    {
@@ -23838,14 +24072,14 @@
     "count": 1,
     "mv": 438.41,
     "mvFull": null,
-    "avg": 765119,
+    "avg": 430282,
     "cast": "Heavy",
     "node": "Normal",
     "type": "Heavy",
     "queued": false,
     "by": null,
     "held": {
-     "strain": 4
+     "strain": 3
     }
    },
    {
@@ -23853,14 +24087,14 @@
     "count": 1,
     "mv": 89.79,
     "mvFull": null,
-    "avg": 159899,
+    "avg": 89923,
     "cast": "Basic",
     "node": "Forte",
     "type": "Basic",
     "queued": false,
     "by": null,
     "held": {
-     "strain": 4
+     "strain": 3
     }
    },
    {
@@ -23868,14 +24102,14 @@
     "count": 1,
     "mv": 115.55,
     "mvFull": null,
-    "avg": 205775,
+    "avg": 115720,
     "cast": "Basic",
     "node": "Forte",
     "type": "Basic",
     "queued": false,
     "by": null,
     "held": {
-     "strain": 4
+     "strain": 3
     }
    },
    {
@@ -23883,14 +24117,14 @@
     "count": 1,
     "mv": 125.28,
     "mvFull": null,
-    "avg": 223099,
+    "avg": 125467,
     "cast": "Basic",
     "node": "Forte",
     "type": "Basic",
     "queued": false,
     "by": null,
     "held": {
-     "strain": 4
+     "strain": 3
     }
    },
    {
@@ -23898,14 +24132,14 @@
     "count": 1,
     "mv": 180.96,
     "mvFull": null,
-    "avg": 322259,
+    "avg": 181231,
     "cast": "Basic",
     "node": "Forte",
     "type": "Basic",
     "queued": false,
     "by": null,
     "held": {
-     "strain": 4
+     "strain": 3
     }
    },
    {
@@ -23913,14 +24147,14 @@
     "count": 1,
     "mv": 400,
     "mvFull": null,
-    "avg": 854800,
+    "avg": 480722,
     "cast": null,
     "node": "Normal",
     "type": "Basic",
     "queued": true,
     "by": "Qingxiao S1: Like Clouds That Meet and Drift Apart",
     "held": {
-     "strain": 4
+     "strain": 3
     }
    },
    {
@@ -23928,14 +24162,14 @@
     "count": 1,
     "mv": 695.9,
     "mvFull": null,
-    "avg": 2385614,
+    "avg": 1341617,
     "cast": "Heavy",
     "node": "Forte",
     "type": "Heavy",
     "queued": false,
     "by": null,
     "held": {
-     "strain": 4
+     "strain": 3
     }
    },
    {
@@ -23943,14 +24177,14 @@
     "count": 1,
     "mv": 1670.11,
     "mvFull": null,
-    "avg": 2888345,
+    "avg": 1743880,
     "cast": "Liberation",
     "node": "Liberation",
     "type": "Liberation",
     "queued": false,
     "by": null,
     "held": {
-     "strain": 4
+     "strain": 3
     }
    },
    {
@@ -23958,14 +24192,14 @@
     "count": 1,
     "mv": 60.26,
     "mvFull": null,
-    "avg": 29110,
+    "avg": 14304,
     "cast": "Basic",
     "node": "Normal",
     "type": "Basic",
     "queued": false,
     "by": null,
     "held": {
-     "strain": 4
+     "strain": 3
     }
    },
    {
@@ -23973,14 +24207,14 @@
     "count": 1,
     "mv": 74.18,
     "mvFull": null,
-    "avg": 35834,
+    "avg": 17610,
     "cast": "Basic",
     "node": "Normal",
     "type": "Basic",
     "queued": false,
     "by": null,
     "held": {
-     "strain": 4
+     "strain": 3
     }
    },
    {
@@ -23988,14 +24222,14 @@
     "count": 1,
     "mv": 97.44,
     "mvFull": null,
-    "avg": 47068,
+    "avg": 23128,
     "cast": "Basic",
     "node": "Normal",
     "type": "Basic",
     "queued": false,
     "by": null,
     "held": {
-     "strain": 4
+     "strain": 3
     }
    },
    {
@@ -24003,14 +24237,14 @@
     "count": 1,
     "mv": 86.73,
     "mvFull": 108.45,
-    "avg": 41897,
+    "avg": 20589,
     "cast": "Basic",
     "node": "Normal",
     "type": "Basic",
     "queued": false,
     "by": null,
     "held": {
-     "strain": 4
+     "strain": 3
     }
    },
    {
@@ -24018,29 +24252,14 @@
     "count": 1,
     "mv": 405,
     "mvFull": null,
-    "avg": 125400,
+    "avg": 75748,
     "cast": "Echo",
     "node": null,
     "type": "Echo",
     "queued": false,
     "by": null,
     "held": {
-     "strain": 4
-    }
-   },
-   {
-    "name": "Wait 0.18s for Liberation - Critical Protocol's cooldown",
-    "count": 1,
-    "mv": 0,
-    "mvFull": null,
-    "avg": 0,
-    "cast": null,
-    "node": null,
-    "type": null,
-    "queued": false,
-    "by": null,
-    "held": {
-     "strain": 4
+     "strain": 3
     }
    },
    {
@@ -24048,14 +24267,14 @@
     "count": 1,
     "mv": 800,
     "mvFull": null,
-    "avg": 256443,
+    "avg": 165676,
     "cast": "Outro",
     "node": null,
     "type": "Outro",
     "queued": false,
     "by": null,
     "held": {
-     "strain": 4
+     "strain": 3
     }
    }
   ],
@@ -24218,7 +24437,7 @@
    "electroFlareStacks": 0,
    "electroRageStacks": 0,
    "glacioChafeStacks": 0,
-   "strainStacks": 4
+   "strainStacks": 3
   },
   "ratiosPooled": [],
   "ratiosTop3": []
@@ -26685,7 +26904,623 @@
     "count": 1,
     "mv": 132.54,
     "mvFull": null,
-    "avg": 31536,
+    "avg": 21035,
+    "cast": "Intro",
+    "node": "Intro",
+    "type": "Intro",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Echo - Lampylumen Myriad 1",
+    "count": 1,
+    "mv": 200.16,
+    "mvFull": null,
+    "avg": 23268,
+    "cast": "Echo",
+    "node": null,
+    "type": "Echo",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Echo - Lampylumen Myriad 2",
+    "count": 1,
+    "mv": 200.16,
+    "mvFull": null,
+    "avg": 23662,
+    "cast": "Echo",
+    "node": null,
+    "type": "Echo",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Echo - Lampylumen Myriad 3",
+    "count": 1,
+    "mv": 266.88,
+    "mvFull": null,
+    "avg": 32076,
+    "cast": "Echo",
+    "node": null,
+    "type": "Echo",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Dash - Grounded",
+    "count": 1,
+    "mv": 0,
+    "mvFull": null,
+    "avg": 0,
+    "cast": "Dash",
+    "node": null,
+    "type": null,
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Liberation - Strive: Lion's Vigor",
+    "count": 1,
+    "mv": 397.62,
+    "mvFull": null,
+    "avg": 59267,
+    "cast": "Liberation",
+    "node": "Liberation",
+    "type": "Liberation",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Liberation - Strive: Lion's Vigor (S5)",
+    "count": 1,
+    "mv": 200,
+    "mvFull": null,
+    "avg": 29810,
+    "cast": null,
+    "node": "Liberation",
+    "type": "Liberation",
+    "queued": true,
+    "by": "Liberation - Strive: Lion's Vigor"
+   },
+   {
+    "name": "Basic - Striding Lion",
+    "count": 1,
+    "mv": 172.37,
+    "mvFull": null,
+    "avg": 27985,
+    "cast": "Basic",
+    "node": "Forte",
+    "type": "Heavy",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Mid-air - Feral Gyrate 1",
+    "count": 1,
+    "mv": 87.08,
+    "mvFull": 290.27,
+    "avg": 15474,
+    "cast": "Basic",
+    "node": "Forte",
+    "type": "Basic",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Skill - Mountain Roamer (Diligent Practice)",
+    "count": 1,
+    "mv": 414.4,
+    "mvFull": null,
+    "avg": 87802,
+    "cast": "Skill",
+    "node": "Forte",
+    "type": "Skill",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Mid-air - Feral Gyrate 2",
+    "count": 1,
+    "mv": 0,
+    "mvFull": 190.62,
+    "avg": 0,
+    "cast": "Basic",
+    "node": "Forte",
+    "type": "Basic",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Skill - Mountain Roamer (Diligent Practice)",
+    "count": 1,
+    "mv": 414.4,
+    "mvFull": null,
+    "avg": 87802,
+    "cast": "Skill",
+    "node": "Forte",
+    "type": "Skill",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Mid-air - Feral Gyrate 1",
+    "count": 1,
+    "mv": 87.08,
+    "mvFull": 290.27,
+    "avg": 20146,
+    "cast": "Basic",
+    "node": "Forte",
+    "type": "Basic",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Skill - Mountain Roamer (Diligent Practice)",
+    "count": 1,
+    "mv": 414.4,
+    "mvFull": null,
+    "avg": 87802,
+    "cast": "Skill",
+    "node": "Forte",
+    "type": "Skill",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Mid-air - Feral Gyrate 2",
+    "count": 1,
+    "mv": 0,
+    "mvFull": 190.62,
+    "avg": 0,
+    "cast": "Basic",
+    "node": "Forte",
+    "type": "Basic",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Skill - Mountain Roamer (Diligent Practice)",
+    "count": 1,
+    "mv": 414.4,
+    "mvFull": null,
+    "avg": 87802,
+    "cast": "Skill",
+    "node": "Forte",
+    "type": "Skill",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Mid-air - Feral Gyrate 1",
+    "count": 1,
+    "mv": 0,
+    "mvFull": 290.27,
+    "avg": 0,
+    "cast": "Basic",
+    "node": "Forte",
+    "type": "Basic",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Skill - Mountain Roamer (Diligent Practice)",
+    "count": 1,
+    "mv": 414.4,
+    "mvFull": null,
+    "avg": 87802,
+    "cast": "Skill",
+    "node": "Forte",
+    "type": "Skill",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Mid-air - Feral Gyrate 2",
+    "count": 1,
+    "mv": 0,
+    "mvFull": 190.62,
+    "avg": 0,
+    "cast": "Basic",
+    "node": "Forte",
+    "type": "Basic",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Skill - Mountain Roamer (Diligent Practice)",
+    "count": 1,
+    "mv": 414.4,
+    "mvFull": null,
+    "avg": 87802,
+    "cast": "Skill",
+    "node": "Forte",
+    "type": "Skill",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Mid-air - Feral Gyrate 1",
+    "count": 1,
+    "mv": 0,
+    "mvFull": 290.27,
+    "avg": 0,
+    "cast": "Basic",
+    "node": "Forte",
+    "type": "Basic",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Skill - Mountain Roamer (Diligent Practice)",
+    "count": 1,
+    "mv": 414.4,
+    "mvFull": null,
+    "avg": 85377,
+    "cast": "Skill",
+    "node": "Forte",
+    "type": "Skill",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Mid-air - Feral Gyrate 2",
+    "count": 1,
+    "mv": 0,
+    "mvFull": 190.62,
+    "avg": 0,
+    "cast": "Basic",
+    "node": "Forte",
+    "type": "Basic",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Skill - Mountain Roamer (Diligent Practice)",
+    "count": 1,
+    "mv": 414.4,
+    "mvFull": null,
+    "avg": 85377,
+    "cast": "Skill",
+    "node": "Forte",
+    "type": "Skill",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Mid-air - Feral Gyrate 1",
+    "count": 1,
+    "mv": 87.08,
+    "mvFull": 290.27,
+    "avg": 19590,
+    "cast": "Basic",
+    "node": "Forte",
+    "type": "Basic",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Skill - Mountain Roamer (Diligent Practice)",
+    "count": 1,
+    "mv": 414.4,
+    "mvFull": null,
+    "avg": 85377,
+    "cast": "Skill",
+    "node": "Forte",
+    "type": "Skill",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Mid-air - Stormy Kicks",
+    "count": 1,
+    "mv": 480.39,
+    "mvFull": null,
+    "avg": 86800,
+    "cast": "Basic",
+    "node": "Forte",
+    "type": "Basic",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Outro - Frosty Marks",
+    "count": 1,
+    "mv": 587.94,
+    "mvFull": null,
+    "avg": 72434,
+    "cast": "Outro",
+    "node": null,
+    "type": "Outro",
+    "queued": false,
+    "by": null
+   }
+  ],
+  "expected": [
+   [
+    "LionAwakensDMG",
+    "intro",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "LampylumenMyriadAttacks",
+    "echoAttacks",
+    1,
+    "LampylumenMyriad",
+    null,
+    [
+     "TotalDamageEndgame",
+     -70.0
+    ]
+   ],
+   [
+    "LampylumenMyriadAttacks",
+    "echoAttacks",
+    1,
+    "LampylumenMyriad",
+    null,
+    [
+     "TotalDamageEndgame",
+     -70.0
+    ]
+   ],
+   [
+    "LampylumenMyriadAttacks",
+    "echoAttacks",
+    1,
+    "LampylumenMyriad",
+    null,
+    [
+     "TotalDamageEndgame",
+     -60.0
+    ]
+   ],
+   [
+    "LionsVigorDMG",
+    "liberation",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "SequenceNode5SevenStarsShineSteppeduponHigh",
+    "liberation",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "GloriousPlungeDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "FeralGyrateStage1DMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    [
+     "TotalDamageEndgame",
+     -70.0
+    ]
+   ],
+   [
+    "MountainRoamerDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "InherentSkillDiligentPractice",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "MountainRoamerDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "InherentSkillDiligentPractice",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "FeralGyrateStage1DMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    [
+     "TotalDamageEndgame",
+     -70.0
+    ]
+   ],
+   [
+    "MountainRoamerDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "InherentSkillDiligentPractice",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "MountainRoamerDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "InherentSkillDiligentPractice",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "MountainRoamerDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "InherentSkillDiligentPractice",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "MountainRoamerDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "InherentSkillDiligentPractice",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "MountainRoamerDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "InherentSkillDiligentPractice",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "MountainRoamerDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "InherentSkillDiligentPractice",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "FeralGyrateStage1DMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    [
+     "TotalDamageEndgame",
+     -70.0
+    ]
+   ],
+   [
+    "MountainRoamerDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "InherentSkillDiligentPractice",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "StormyKicksDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "OutroSkillDMG",
+    "outro",
+    1,
+    null,
+    null,
+    null
+   ]
+  ],
+  "unmatched": [],
+  "status": [],
+  "enemy": {
+   "spectroFrazzleStacks": 0,
+   "aeroErosionStacks": 0,
+   "havocBaneStacks": 0,
+   "fusionBurstStacks": 0,
+   "electroFlareStacks": 0,
+   "electroRageStacks": 0,
+   "glacioChafeStacks": 0,
+   "strainStacks": 0
+  },
+  "ratiosPooled": [],
+  "ratiosTop3": []
+ },
+ {
+  "resonator": "Lingyang",
+  "appKey": "Lingyang",
+  "casts": [
+   {
+    "name": "Intro - Lion Awakens",
+    "count": 1,
+    "mv": 132.54,
+    "mvFull": null,
+    "avg": 30080,
     "cast": "Intro",
     "node": "Intro",
     "type": "Intro",
@@ -27009,706 +27844,6 @@
     "SentryConstruct",
     null,
     null
-   ],
-   [
-    "LionsVigorDMG",
-    "liberation",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "SequenceNode5SevenStarsShineSteppeduponHigh",
-    "liberation",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "GloriousPlungeDMG",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "FeralGyrateStage1DMG",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    [
-     "TotalDamageEndgame",
-     -70.0
-    ]
-   ],
-   [
-    "MountainRoamerDMG",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "InherentSkillDiligentPractice",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "MountainRoamerDMG",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "InherentSkillDiligentPractice",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "FeralGyrateStage1DMG",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    [
-     "TotalDamageEndgame",
-     -70.0
-    ]
-   ],
-   [
-    "MountainRoamerDMG",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "InherentSkillDiligentPractice",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "MountainRoamerDMG",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "InherentSkillDiligentPractice",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "MountainRoamerDMG",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "InherentSkillDiligentPractice",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "MountainRoamerDMG",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "InherentSkillDiligentPractice",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "MountainRoamerDMG",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "InherentSkillDiligentPractice",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "MountainRoamerDMG",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "InherentSkillDiligentPractice",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "FeralGyrateStage1DMG",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    [
-     "TotalDamageEndgame",
-     -70.0
-    ]
-   ],
-   [
-    "MountainRoamerDMG",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "InherentSkillDiligentPractice",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "StormyKicksDMG",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "OutroSkillDMG",
-    "outro",
-    1,
-    null,
-    null,
-    null
-   ]
-  ],
-  "unmatched": [],
-  "status": [],
-  "enemy": {
-   "spectroFrazzleStacks": 0,
-   "aeroErosionStacks": 0,
-   "havocBaneStacks": 0,
-   "fusionBurstStacks": 0,
-   "electroFlareStacks": 0,
-   "electroRageStacks": 0,
-   "glacioChafeStacks": 0,
-   "strainStacks": 0
-  },
-  "ratiosPooled": [],
-  "ratiosTop3": []
- },
- {
-  "resonator": "Lingyang",
-  "appKey": "Lingyang",
-  "casts": [
-   {
-    "name": "Intro - Lion Awakens",
-    "count": 1,
-    "mv": 132.54,
-    "mvFull": null,
-    "avg": 16088,
-    "cast": "Intro",
-    "node": "Intro",
-    "type": "Intro",
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioBite": 10
-    }
-   },
-   {
-    "name": "Echo - Lampylumen Myriad 1",
-    "count": 1,
-    "mv": 200.16,
-    "mvFull": null,
-    "avg": 16515,
-    "cast": "Echo",
-    "node": null,
-    "type": "Echo",
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioBite": 10
-    }
-   },
-   {
-    "name": "Echo - Lampylumen Myriad 2",
-    "count": 1,
-    "mv": 200.16,
-    "mvFull": null,
-    "avg": 16833,
-    "cast": "Echo",
-    "node": null,
-    "type": "Echo",
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioBite": 10
-    }
-   },
-   {
-    "name": "Echo - Lampylumen Myriad 3",
-    "count": 1,
-    "mv": 266.88,
-    "mvFull": null,
-    "avg": 22867,
-    "cast": "Echo",
-    "node": null,
-    "type": "Echo",
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioBite": 10
-    }
-   },
-   {
-    "name": "Dash - Grounded",
-    "count": 1,
-    "mv": 0,
-    "mvFull": null,
-    "avg": 0,
-    "cast": "Dash",
-    "node": null,
-    "type": null,
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioBite": 10
-    }
-   },
-   {
-    "name": "Liberation - Strive: Lion's Vigor",
-    "count": 1,
-    "mv": 397.62,
-    "mvFull": null,
-    "avg": 43312,
-    "cast": "Liberation",
-    "node": "Liberation",
-    "type": "Liberation",
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioBite": 10
-    }
-   },
-   {
-    "name": "Liberation - Strive: Lion's Vigor (S5)",
-    "count": 1,
-    "mv": 200,
-    "mvFull": null,
-    "avg": 21786,
-    "cast": null,
-    "node": "Liberation",
-    "type": "Liberation",
-    "queued": true,
-    "by": "Liberation - Strive: Lion's Vigor",
-    "held": {
-     "glacioBite": 10
-    }
-   },
-   {
-    "name": "Basic - Striding Lion",
-    "count": 1,
-    "mv": 172.37,
-    "mvFull": null,
-    "avg": 20452,
-    "cast": "Basic",
-    "node": "Forte",
-    "type": "Heavy",
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioBite": 10
-    }
-   },
-   {
-    "name": "Mid-air - Feral Gyrate 1",
-    "count": 1,
-    "mv": 87.08,
-    "mvFull": 290.27,
-    "avg": 11784,
-    "cast": "Basic",
-    "node": "Forte",
-    "type": "Basic",
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioBite": 10
-    }
-   },
-   {
-    "name": "Skill - Mountain Roamer (Diligent Practice)",
-    "count": 1,
-    "mv": 414.4,
-    "mvFull": null,
-    "avg": 58230,
-    "cast": "Skill",
-    "node": "Forte",
-    "type": "Skill",
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioBite": 10
-    }
-   },
-   {
-    "name": "Mid-air - Feral Gyrate 2",
-    "count": 1,
-    "mv": 0,
-    "mvFull": 190.62,
-    "avg": 0,
-    "cast": "Basic",
-    "node": "Forte",
-    "type": "Basic",
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioBite": 10
-    }
-   },
-   {
-    "name": "Skill - Mountain Roamer (Diligent Practice)",
-    "count": 1,
-    "mv": 414.4,
-    "mvFull": null,
-    "avg": 58230,
-    "cast": "Skill",
-    "node": "Forte",
-    "type": "Skill",
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioBite": 10
-    }
-   },
-   {
-    "name": "Mid-air - Feral Gyrate 1",
-    "count": 1,
-    "mv": 87.08,
-    "mvFull": 290.27,
-    "avg": 15923,
-    "cast": "Basic",
-    "node": "Forte",
-    "type": "Basic",
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioBite": 10
-    }
-   },
-   {
-    "name": "Skill - Mountain Roamer (Diligent Practice)",
-    "count": 1,
-    "mv": 414.4,
-    "mvFull": null,
-    "avg": 60020,
-    "cast": "Skill",
-    "node": "Forte",
-    "type": "Skill",
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioBite": 10
-    }
-   },
-   {
-    "name": "Mid-air - Feral Gyrate 2",
-    "count": 1,
-    "mv": 0,
-    "mvFull": 190.62,
-    "avg": 0,
-    "cast": "Basic",
-    "node": "Forte",
-    "type": "Basic",
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioBite": 10
-    }
-   },
-   {
-    "name": "Skill - Mountain Roamer (Diligent Practice)",
-    "count": 1,
-    "mv": 414.4,
-    "mvFull": null,
-    "avg": 60020,
-    "cast": "Skill",
-    "node": "Forte",
-    "type": "Skill",
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioBite": 10
-    }
-   },
-   {
-    "name": "Mid-air - Feral Gyrate 1",
-    "count": 1,
-    "mv": 0,
-    "mvFull": 290.27,
-    "avg": 0,
-    "cast": "Basic",
-    "node": "Forte",
-    "type": "Basic",
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioBite": 10
-    }
-   },
-   {
-    "name": "Skill - Mountain Roamer (Diligent Practice)",
-    "count": 1,
-    "mv": 414.4,
-    "mvFull": null,
-    "avg": 60020,
-    "cast": "Skill",
-    "node": "Forte",
-    "type": "Skill",
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioBite": 10
-    }
-   },
-   {
-    "name": "Mid-air - Feral Gyrate 2",
-    "count": 1,
-    "mv": 0,
-    "mvFull": 190.62,
-    "avg": 0,
-    "cast": "Basic",
-    "node": "Forte",
-    "type": "Basic",
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioBite": 10
-    }
-   },
-   {
-    "name": "Skill - Mountain Roamer (Diligent Practice)",
-    "count": 1,
-    "mv": 414.4,
-    "mvFull": null,
-    "avg": 60020,
-    "cast": "Skill",
-    "node": "Forte",
-    "type": "Skill",
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioBite": 10
-    }
-   },
-   {
-    "name": "Mid-air - Feral Gyrate 1",
-    "count": 1,
-    "mv": 0,
-    "mvFull": 290.27,
-    "avg": 0,
-    "cast": "Basic",
-    "node": "Forte",
-    "type": "Basic",
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioBite": 10
-    }
-   },
-   {
-    "name": "Skill - Mountain Roamer (Diligent Practice)",
-    "count": 1,
-    "mv": 414.4,
-    "mvFull": null,
-    "avg": 60020,
-    "cast": "Skill",
-    "node": "Forte",
-    "type": "Skill",
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioBite": 10
-    }
-   },
-   {
-    "name": "Mid-air - Feral Gyrate 2",
-    "count": 1,
-    "mv": 0,
-    "mvFull": 190.62,
-    "avg": 0,
-    "cast": "Basic",
-    "node": "Forte",
-    "type": "Basic",
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioBite": 10
-    }
-   },
-   {
-    "name": "Skill - Mountain Roamer (Diligent Practice)",
-    "count": 1,
-    "mv": 414.4,
-    "mvFull": null,
-    "avg": 56437,
-    "cast": "Skill",
-    "node": "Forte",
-    "type": "Skill",
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioBite": 10
-    }
-   },
-   {
-    "name": "Mid-air - Feral Gyrate 1",
-    "count": 1,
-    "mv": 87.08,
-    "mvFull": 290.27,
-    "avg": 15547,
-    "cast": "Basic",
-    "node": "Forte",
-    "type": "Basic",
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioBite": 10
-    }
-   },
-   {
-    "name": "Skill - Mountain Roamer (Diligent Practice)",
-    "count": 1,
-    "mv": 414.4,
-    "mvFull": null,
-    "avg": 56437,
-    "cast": "Skill",
-    "node": "Forte",
-    "type": "Skill",
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioBite": 10
-    }
-   },
-   {
-    "name": "Mid-air - Stormy Kicks",
-    "count": 1,
-    "mv": 480.39,
-    "mvFull": null,
-    "avg": 75363,
-    "cast": "Basic",
-    "node": "Forte",
-    "type": "Basic",
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioBite": 10
-    }
-   },
-   {
-    "name": "Outro - Frosty Marks",
-    "count": 1,
-    "mv": 587.94,
-    "mvFull": null,
-    "avg": 62197,
-    "cast": "Outro",
-    "node": null,
-    "type": "Outro",
-    "queued": false,
-    "by": null,
-    "held": {
-     "glacioBite": 10
-    }
-   }
-  ],
-  "expected": [
-   [
-    "LionAwakensDMG",
-    "intro",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "LampylumenMyriadAttacks",
-    "echoAttacks",
-    1,
-    "LampylumenMyriad",
-    null,
-    [
-     "TotalDamageEndgame",
-     -70.0
-    ]
-   ],
-   [
-    "LampylumenMyriadAttacks",
-    "echoAttacks",
-    1,
-    "LampylumenMyriad",
-    null,
-    [
-     "TotalDamageEndgame",
-     -70.0
-    ]
-   ],
-   [
-    "LampylumenMyriadAttacks",
-    "echoAttacks",
-    1,
-    "LampylumenMyriad",
-    null,
-    [
-     "TotalDamageEndgame",
-     -60.0
-    ]
    ],
    [
     "LionsVigorDMG",
@@ -28769,7 +28904,7 @@
     "count": 1,
     "mv": 65.48,
     "mvFull": null,
-    "avg": 1161,
+    "avg": 1010,
     "cast": "Basic",
     "node": "Normal",
     "type": "Basic",
@@ -28861,7 +28996,7 @@
     "by": null
    },
    {
-    "name": "Wait 0.93s for Skill - Overflowing Radiance's cooldown",
+    "name": "Wait 1.10s for Skill - Overflowing Radiance's cooldown",
     "count": 1,
     "mv": 0,
     "mvFull": null,
@@ -29552,7 +29687,7 @@
     "count": 1,
     "mv": 88.07,
     "mvFull": 176.14,
-    "avg": 10850,
+    "avg": 10560,
     "cast": "Basic",
     "node": "Liberation",
     "type": "Basic",
@@ -31662,7 +31797,7 @@
     }
    },
    {
-    "name": "Wait 1.27s for Liberation - Critical Protocol's cooldown",
+    "name": "Wait 1.10s for Liberation - Critical Protocol's cooldown",
     "count": 1,
     "mv": 0,
     "mvFull": null,
@@ -31673,22 +31808,7 @@
     "queued": false,
     "by": null,
     "held": {
-     "spectroFrazzle": 9
-    }
-   },
-   {
-    "name": "Spectro Frazzle - 10 Stacks",
-    "count": 1,
-    "mv": 249.51,
-    "mvFull": null,
-    "avg": 7163,
-    "cast": null,
-    "node": null,
-    "type": "Status",
-    "queued": true,
-    "by": "Spectro Frazzle",
-    "held": {
-     "spectroFrazzle": 9
+     "spectroFrazzle": 10
     }
    },
    {
@@ -31696,14 +31816,14 @@
     "count": 1,
     "mv": 528.48,
     "mvFull": null,
-    "avg": 437755,
+    "avg": 440616,
     "cast": "Outro",
     "node": null,
     "type": "Outro",
     "queued": false,
     "by": null,
     "held": {
-     "spectroFrazzle": 9
+     "spectroFrazzle": 10
     }
    }
   ],
@@ -31933,14 +32053,6 @@
     null
    ],
    [
-    "ElementalEffectSpectroFrazzle",
-    "negativeStatus",
-    1,
-    null,
-    10,
-    null
-   ],
-   [
     "AttentiveHeartDMG",
     "outro",
     1,
@@ -31954,7 +32066,6 @@
    "1x Spectro Frazzle - 9 Stacks",
    "1x Spectro Frazzle - 8 Stacks",
    "1x Spectro Frazzle - 7 Stacks",
-   "1x Spectro Frazzle - 10 Stacks",
    "1x Spectro Frazzle - 10 Stacks",
    "1x Spectro Frazzle - 10 Stacks",
    "1x Spectro Frazzle - 10 Stacks"
