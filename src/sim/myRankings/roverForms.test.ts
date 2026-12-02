@@ -11,8 +11,9 @@ import { rankRoster, rotationCandidates, teamCandidatesOf } from "./rankRoster";
 
 /** element, the key the generated presets carry, the male key, wuwa_calc loops and stock teams at the time of writing */
 const FORMS = [
-  // Aero: no stock team until Riley's c37c7f4 (2026-11-30), whose table fields Aero Rover in one
-  { element: "Aero", female: "RoverAeroFemale", male: "RoverAeroMale", loops: true, teams: true },
+  // Aero: stock loops, no stock team. Riley's c37c7f4 (2026-11-30) fielded Aero Rover in one (Cartethyia · Ciaccona +
+  // Aero Rover at S6R5 DPS); his 4745416 (2026-12-01) adds a Cartethyia + Lynae line that takes that place
+  { element: "Aero", female: "RoverAeroFemale", male: "RoverAeroMale", loops: true, teams: false },
   { element: "Electro", female: "Roverelectrofemale", male: "Roverelectromale", loops: true, teams: true },
   { element: "Spectro", female: "RoverSpectroFemale", male: "RoverSpectroMale", loops: true, teams: true },
   // Havoc: none until Riley's 2026-11-22 table, which fields her (Red Spring, Mornye + Lynae; six stock teams)
