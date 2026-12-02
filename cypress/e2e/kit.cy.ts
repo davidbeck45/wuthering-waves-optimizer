@@ -279,7 +279,7 @@ describe("resonator briefs", () => {
 
   it("a resonator who is not on the account, an address under another name, and a name nobody has", () => {
     cy.visit("/kit/aemeath", seed());
-    cy.get("[data-test-kit-owned]", { timeout: 20000 }).should("have.text", "Aemeath is not on your account in this app: no weapon is equipped on them.");
+    cy.get("[data-test-kit-owned]", { timeout: 20000 }).should("have.text", "Aemeath is not on your account in this app: their weapon slot is empty.");
     cy.get("[data-test-kit-head-own]").should("not.exist");
     // the S1–S6 strip: S1 changes her opener, it opens selected with its note; a tap shows another step's
     cy.get("[data-test-kit-strip-step]").should("have.length", 6);

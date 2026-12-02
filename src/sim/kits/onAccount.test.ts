@@ -43,7 +43,7 @@ describe("On your account", () => {
     expect(b.wanted!.missing.map((m) => m.name)).toContain("Aemeath");
     expect(b.wanted!.missing.map((m) => m.name)).not.toContain("Mornye"); // owned, so not missing
     expect(b.links.map((l) => l.id)).toEqual(["echo-plan", "rank"]);
-    expect(ownedText(b, "Aemeath", "")).toBe("Aemeath is not on your account in this app: no weapon is equipped on them.");
+    expect(ownedText(b, "Aemeath", "")).toBe("Aemeath is not on your account in this app: their weapon slot is empty.");
     expect(b.nearest).toBe("s0r1");
     // with both teammates set up, only she is missing: the line says the team is one pull away
     const first = file.kits.Aemeath!.best.s0r1![0]!;
