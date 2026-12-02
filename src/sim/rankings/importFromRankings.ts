@@ -255,7 +255,8 @@ export async function prepareTeamImport(mods: EngineMods, traced: any): Promise<
   const echoRows: Record<string, EchoRows> = echoRowsOf(mainEchoesData as never);
   // CAST_NAME holds his display names ("Tune Break", "Dodge Counter"); the mappers read the enum's own spelling, as
   // rotation-port/export_rotations.mjs does ("TuneBreak", "DodgeCounter"): without the spaces they are the same words.
-  // Since c37c7f4 a Tune Rupture / Hack / Concord response is cast TuneBreak, and read as "Tune Break" no mapper skipped it
+  // Since c37c7f4 a Tune Rupture / Hack / Concord response is cast TuneBreak too: castMapper.ts skips the break by its name
+  // ("Tune Break (Auto Generated)", `isBreakItself`) and maps a response like any cast
   const CAST: Record<number, string> = Object.fromEntries(Object.entries(mods.stats.CAST_NAME as Record<number, string>).map(([k, v]) => [k, v.replace(/ /g, "")]));
   const NODE: Record<number, string> = mods.stats.NODE_NAME;
   // since Riley's frame-accurate engine (2026-10-02) a motion value is stored in hundredths of a percent (3178 = 31.78%)

@@ -238,6 +238,10 @@ export function enemyConfigOf(casts: Cast[]): EnemyStacks {
 }
 const KEY_PREFIX_RE = /^(ResonanceSkill|ResonanceLiberation|ForteCircuit|BasicAttack|HeavyAttack|MidAirAttack|MidairAttack|DodgeCounter|IntroSkill|OutroSkill)/i;
 
+/** The enemy's Tune Break row of his run (`TUNE_BREAK`, "Tune Break (Auto Generated)", and every kit's form of it, which
+ *  keeps its name), as against a member's response to it (cast TuneBreak as well since his c37c7f4). */
+export const isBreakItself = (name: string): boolean => /^Tune Break\b/.test(name);
+
 export const norm = (s: string | null | undefined): string =>
   (s ?? "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
 
@@ -602,7 +606,11 @@ export function toActions(casts: Cast[], rows: AppRow[], echoRows: Record<string
   };
   for (const c of casts) {
     const nm = c.name;
-    if (nm === "Tune Break" || c.cast === "TuneBreak") { report.skipped.push("Tune Break (enemy row)"); continue; }
+    // the break itself is the enemy's ("Tune Break (Auto Generated)", every kit's form of it keeps the name): no app
+    // row. A Tune Rupture / Hack / Concord response is cast TuneBreak too since Riley's c37c7f4, but it is a member's
+    // own attack the app has a row for (Aemeath's Starburst, Lynae's Spectral Analysis, Mornye's Particle Jet): mapped
+    // like any cast, as before c37c7f4
+    if (isBreakItself(nm)) { report.skipped.push("Tune Break (enemy row)"); continue; }
     if (nm === DUET_BURST && aemeath) {
       const d = duetBurstOf(c, fbCap);
       if (!d) { report.skipped.push(`${nm} (no run MV)`); continue; }

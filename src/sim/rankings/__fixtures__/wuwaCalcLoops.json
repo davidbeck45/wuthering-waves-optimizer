@@ -16483,6 +16483,14 @@
   ],
   "expected": [
    [
+    "HackResponseMeltdownDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
     "HeyLeadheadComenGetMeDMG",
     "intro",
     1,
@@ -16893,6 +16901,14 @@
     null
    ],
    [
+    "HackResponseMeltdownDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
     "ItsBigBoominTimeDMG",
     "skill",
     1,
@@ -16984,6 +17000,14 @@
     "PreemChoomDMG",
     "outro",
     100,
+    null,
+    null,
+    null
+   ],
+   [
+    "HackResponseMeltdownDMG",
+    "forteCircuit",
+    1,
     null,
     null,
     null
@@ -17301,6 +17325,14 @@
     null
    ],
    [
+    "HackResponseMeltdownDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
     "ItsBigBoominTimeDMG",
     "skill",
     1,
@@ -17392,6 +17424,14 @@
     "PreemChoomDMG",
     "outro",
     125,
+    null,
+    null,
+    null
+   ],
+   [
+    "HackResponseMeltdownDMG",
+    "forteCircuit",
+    1,
     null,
     null,
     null

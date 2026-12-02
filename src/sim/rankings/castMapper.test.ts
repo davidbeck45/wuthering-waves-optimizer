@@ -223,6 +223,29 @@ describe("cast mapper: primitives", () => {
 });
 
 describe("cast mapper: Riley's loops replayed", () => {
+  it("skips the break itself but presses a member's Tune Rupture response, cast TuneBreak too since Riley's c37c7f4", async () => {
+    // David's Aemeath · Mornye + Lynae presses each response once; a Sync dropped all three (castMapper skipped every
+    // cast TuneBreak as the enemy's row), 212,182 of the loop's 9,540,769 damage in Riley's run at the account
+    const responses: Array<[string, string, string, number]> = [
+      ["Aemeath", "Tune Rupture Response - Starburst", "TuneRuptureResponseStarburstDMG", 596.43],
+      ["Lynae", "Tune Rupture Response - Spectral Analysis", "TuneRuptureResponseSpectralAnalysisDMG", 1880.75],
+      ["Mornye", "Tune Rupture Response - Particle Jet", "TuneRuptureResponseParticleJetDMG", 298.22],
+    ];
+    for (const [who, name, key, mv] of responses) {
+      const rows = appRowsOf((await getCharByName(who)) as Record<string, unknown>);
+      expect(rows.some((r) => r.key === key), `${who} has a row ${key}`).toBe(true);
+      const loop: Cast[] = [
+        { name: "Tune Break (Auto Generated)", mv: 1600, count: 1, cast: "TuneBreak", node: null, triggered: true },
+        { name, mv, count: 1, cast: "TuneBreak", node: "Forte", triggered: true },
+      ];
+      const report = emptyReport();
+      const acts = toActions(loop, rows, {}, OVERRIDES[who] ?? {}, report, new Set());
+      expect(acts.map((a) => [a.key, a.count]), who).toEqual([[key, 1]]);
+      expect(report.skipped, who).toEqual(["Tune Break (enemy row)"]);
+      expect(report.unmatched, who).toEqual([]);
+    }
+  });
+
   it("reproduces the Python mapper's actions for every fixture loop", async () => {
     const echoRows = echoRowsOf(mainEchoesData as never);
     const rowsByKey = new Map<string, ReturnType<typeof appRowsOf>>();
