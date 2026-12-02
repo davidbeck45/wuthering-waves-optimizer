@@ -40,6 +40,8 @@ export function measureNote(state: MeasureState | null): string {
   if (!state) return "Not checked yet";
   if (state.status === "loading") return "Measuring with wuwa_calc…";
   if (state.status === "error") return `The engine failed: ${state.message}`;
+  // a team the engine stopped carries the seam's words (which team, which press, what it needs): shown, not the stock text
+  if (state.status === "notMeasured" && state.reason === "error" && state.message) return `Not measured: ${state.message.replace(/\.$/, "")}`;
   if (state.status === "notMeasured") return `Not measured: ${state.reason === "notInApp" ? state.message : NOT_MEASURED_TEXT[state.reason]}`;
   return "";
 }

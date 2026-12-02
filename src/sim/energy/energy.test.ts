@@ -16,7 +16,7 @@ import { medianRoll, rotationScorer, substatWeights, type BuildScorer } from "..
 import { ENERGY_CACHE_KEY, energyCacheKey, keepable, loadEnergyCache, saveEnergyCache, type CachedMeasure } from "./energyCache";
 import { characterFloors, energySummary, measureComposition, memberChecks, memberIdOf, membersWithoutNeed, scanCandidates, type EnergyEngine, type TeamMeasure } from "./energyCheck";
 import { engineOfHeadless } from "./energyCli";
-import { kpiReading, needLabel, stockSpreadNote, unmeasuredDetail } from "./energyFormat";
+import { kpiReading, measureNote, needLabel, stockSpreadNote, unmeasuredDetail } from "./energyFormat";
 import { erSignature, KIT_CONSTANT_ER, memoMenuEr, menuEnergyRegen } from "./energyHave";
 import {
   bandOf,
@@ -269,6 +269,14 @@ describe("words", () => {
     expect(needLabel({ setBy: "kit" })).toBe("kit floor");
     expect(needLabel({ setBy: "loop" })).toBe("need");
     expect(needLabel(null)).toBe("need");
+  });
+
+  it("a team the engine stopped says which team and why (the seam's words), not the stock text", () => {
+    const message = "wuwa_calc could not run this team at this account's state (Mornye · Lynae · Aemeath): Aemeath: Resonance Skill - X is cast where it isn't valid — it needs Sequence 2.";
+    expect(measureNote({ status: "notMeasured", reason: "error", message })).toBe(`Not measured: ${message.slice(0, -1)}`);
+    // the other reasons keep their words
+    expect(measureNote({ status: "notMeasured", reason: "noBuild", message: "x" })).toBe("Not measured: wuwa_calc's loop for it needs a higher sequence than your account has");
+    expect(measureNote({ status: "notMeasured", reason: "error", message: "" })).toBe("Not measured: wuwa_calc could not run it");
   });
 });
 

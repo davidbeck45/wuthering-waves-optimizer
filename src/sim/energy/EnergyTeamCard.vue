@@ -37,7 +37,7 @@
     <!-- not one of his compositions, unreleased member, no build at this state -->
     <div v-else-if="stateKind === 'notMeasured'" class="en-card__body en-card__empty" data-test-energy-team-not-measured>
       <p><b>Not measured:</b> {{ measureNote(view.state).replace(/^Not measured: /, "") }}.</p>
-      <p class="en-card__note">
+      <p v-if="(view.state as { reason?: string } | null)?.reason !== 'error'" class="en-card__note">
         The need comes from Riley31415's loop for a composition; a hand-built team, or one his list has since dropped, gets no guess.
         <RouterLink :to="{ path: '/rankings', hash: rankingsMineHash(view.characterIds) }" class="link link-primary">Find a wuwa_calc team with these three</RouterLink>,
         or import one and <RouterLink to="/rankings" class="link link-primary">sync my teams</RouterLink>.
