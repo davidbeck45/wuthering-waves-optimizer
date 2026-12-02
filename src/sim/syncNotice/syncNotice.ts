@@ -28,6 +28,10 @@ export const ENGINE_UPDATES: Readonly<Record<string, string>> = {
   // a break between a group's presses, about 30 kits retimed, 1,245 teams) plus the fork's ten commits. Dated by UTC, so the
   // notice does not name "30 November" a second time to a player who synced after the update above
   "7636f6c": "2026-12-01",
+  // Riley's master f63d70a "fixes + animated banners" (2026-12-02: a press cast where it is not valid stops the run
+  // instead of reading red, Tune Concord damage reads the enemy's RES, a written swap is a row of the run, Electro Rover,
+  // Zani, Chisa and Spectro Rover retimed, 1,297 teams) plus the fork's ten commits
+  "641cbb7": "2026-12-02",
 };
 
 /** importFromRankings.ts `isGeneratedTeamName`, which Sync my teams goes by. Its own copy here: that module pulls the

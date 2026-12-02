@@ -198,6 +198,10 @@ async function loadModules(): Promise<Mods> {
   // and never showed in the app, so skittle-sync copies no banners. With his art list empty, `bannerUrl()` names no file:
   // a pressed team link or a team page starts no fetch of a missing ./images/banners/<id>.webp
   banners.BANNER_ART.clear();
+  // ...nor an animated one (his f63d70a): a team page whose first member has an animated set would fetch
+  // ./images/animated/<id>/still.webp and then ./vendor/spine-webgl.min.js with 150 MB of skeletons and textures behind
+  // it, none of which the app copies. With the set list empty `backdropArt()` is null and `animateBackdrop()` never starts
+  (banners as { ANIMATED_ART?: Set<number> }).ANIMATED_ART?.clear();
   const pageModel = joined(model, hash, solvestore);
   pool.bindEngine({ ...solver, picksCache: model.picksCache, storeSolved: solvestore.storeSolved, solveFits: solvestore.solveFits });
   return {
