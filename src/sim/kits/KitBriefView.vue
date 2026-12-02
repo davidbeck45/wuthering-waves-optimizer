@@ -203,6 +203,7 @@
               </p>
               <p v-if="stripRow.kind" class="kit-text">This sequence {{ CHANGE_WORDS[stripRow.kind].long }}.</p>
               <p v-if="stripRow.stepText" class="kit-muted">{{ stripRow.stepText }} over S{{ stripRow.level - 1 }}, in the ladder's team.</p>
+              <p v-for="(c, n) in stripRow.caveats" :key="`c${n}`" class="kit-muted" data-test-kit-order-caveat>{{ c }}</p>
               <p v-if="stripRow.note" class="kit-note">{{ stripRow.note }}</p>
             </div>
           </div>
@@ -229,6 +230,7 @@
                 <span v-if="s.kind" class="kit-chip kit-chip--change">{{ CHANGE_WORDS[s.kind].short }}</span>
                 <span v-if="s.stepText" class="kit-chip" :class="s.step && s.step > 0.0005 ? 'kit-up' : ''">{{ s.stepText }}</span>
               </div>
+              <p v-for="(c, n) in s.caveats" :key="`c${n}`" class="kit-muted">{{ c }}</p>
               <p v-if="s.note" class="kit-note">{{ s.note }}</p>
               <p v-else-if="!s.name" class="kit-note">Likely not modelled yet: it changes no figure here.</p>
             </div>
@@ -466,6 +468,7 @@ import {
   kitSlug,
   kitsInApp,
   ladderSteps,
+  orderCaveats,
   lateLoadouts,
   loadoutTitles,
   loopAt,
@@ -646,7 +649,7 @@ const ladderCost = computed(() => costLabel(kit.value?.ladder?.cost ?? "s0r1"));
 const sequenceRows = computed(() =>
   (kit.value?.sequences ?? []).map((s) => {
     const step = steps.value.find((x) => x.level === s.level)?.step ?? null;
-    return { ...s, step, stepText: step == null ? "" : Math.abs(step) < 0.0005 ? "no DPS change" : `${signedPercent(step)} team DPS` };
+    return { ...s, step, stepText: step == null ? "" : Math.abs(step) < 0.0005 ? "no DPS change" : `${signedPercent(step)} team DPS`, caveats: orderCaveats({ ...s, step }) };
   }),
 );
 

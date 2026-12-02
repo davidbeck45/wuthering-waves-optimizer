@@ -31,6 +31,7 @@ import {
   kitSlug,
   kitsInApp,
   ladderSteps,
+  orderCaveats,
   lateLoadouts,
   loadoutTitles,
   loopAt,
@@ -499,5 +500,23 @@ describe("buildTeamsText", () => {
     expect(calcharo.pick?.erNeed).toBeGreaterThan(100);
     expect(energyText(calcharo, 9.2)).toMatch(/^About \d+% Energy Regen in that team \(100% is the base\), met with \d ER substat rolls? of 9\.2% each\.$/);
   });
-});
 
+  // Mornye's S3 on Riley's 4745416 reorders the loop (Liberation later, the same casts): the card read "S3 reorders
+  // the loop", "-0.3% team DPS over S2" and his note "the S3 rotation drops the Wide Field chain entirely", which
+  // both of his loops press. A player at S1 or S2 read it as "S3 makes Mornye worse" (2026-12-01)
+  it("says an order change's ladder step counts the reorder, and that a note's dropped cast is not dropped", () => {
+    const mornye = file.kits.Mornye!;
+    const s3 = mornye.sequences.find((s) => s.level === 3)!;
+    expect(s3.kind).toBe("order");
+    const step = ladderSteps(mornye.ladder).find((x) => x.level === 3)!.step;
+    expect(orderCaveats({ ...s3, step })).toEqual([
+      "Riley's kit plays this order from S3 on, so the team DPS change counts the new order as well as what S3 itself adds.",
+      "His note below says the S3 loop drops a cast; the loop his kit plays from S3 has the same casts as before, only in another order.",
+    ]);
+    // a loop switch, or a level with no change, says nothing
+    expect(orderCaveats({ level: 6, kind: "loop", note: "drops the Echo", step: 0.1 })).toEqual([]);
+    expect(orderCaveats({ level: 2, kind: null, note: "drops", step: -0.01 })).toEqual([]);
+    // no step and a note that drops nothing: nothing to add
+    expect(orderCaveats({ level: 3, kind: "order", note: "adds Concerto", step: null })).toEqual([]);
+  });
+});

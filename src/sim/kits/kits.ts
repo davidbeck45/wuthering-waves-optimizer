@@ -562,6 +562,22 @@ export const CHANGE_WORDS: Record<LoopChangeKind, { short: string; long: string 
 };
 
 /**
+ * What the S1–S6 strip adds under a sequence that reorders the loop (Mornye's S3 on Riley's 4745416: his kit plays the
+ * Liberation later from S3, the same casts). The ladder's step at that level counts the new order as well as the
+ * piece, so a small loss reads as "S3 makes them worse" unless it says so; and his own note may still describe a
+ * rotation that drops a cast, where the loop he plays has the same casts: said once, in plain words, his note kept.
+ */
+export function orderCaveats(row: { level: number; kind: LoopChangeKind | null; note?: string | null; step?: number | null }): string[] {
+  if (row.kind !== "order") return [];
+  const out: string[] = [];
+  if (row.step != null && Math.abs(row.step) >= 0.0005)
+    out.push(`Riley's kit plays this order from S${row.level} on, so the team DPS change counts the new order as well as what S${row.level} itself adds.`);
+  if (row.note && /\bdrops?\b/i.test(row.note))
+    out.push(`His note below says the S${row.level} loop drops a cast; the loop his kit plays from S${row.level} has the same casts as before, only in another order.`);
+  return out;
+}
+
+/**
  * A name for each loadout of a kit that tells it from the others. His labels name the Resonance Mode where there is
  * one ("Aemeath (Burst)"); builds that share a label are told apart by the role they are fielded in, then by their
  * echo set, then numbered, the build with the most teams first (the order the table lists them in).
