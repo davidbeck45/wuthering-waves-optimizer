@@ -251,6 +251,24 @@ export const UNRELEASED_MESSAGE = "This team has a resonator the game has not re
 const runError = (reason: RunError["reason"], message: string, extra: Partial<RunError> = {}): RunError =>
   Object.assign(new Error(message), { reason }, extra) as RunError;
 
+/** What a player reads when his engine stops a team's run. */
+export const ENGINE_REFUSED = "wuwa_calc could not run this team at this account's state";
+
+/** His `runTeam`, with a throw of his turned into a `RunError` (reason "error") that names the team. Since his f63d70a
+ *  a press cast where its own condition reads false stops the run (`checkPress`: "<member>: <press> is cast where it
+ *  isn't valid — it needs …"; until then it read red and warned). His solves never hit one at his states, but the app
+ *  runs his rotations at the player's own sequences, builds and enemy profiles: such a run costs that one team, worded,
+ *  never a bare engine error or the caller's whole list. A `RunError` of the seam's own passes through untouched. */
+function runOrRefuse(E: RileyEngine, teamKey: string, members: any[], combos: any[], traced: boolean): any {
+  try {
+    return E.teamrun.runTeam(teamKey, members, combos, traced);
+  } catch (e) {
+    if ((e as RunError)?.reason) throw e;
+    const names = members.map((m) => String(m.name)).join(" · ");
+    throw runError("error", `${ENGINE_REFUSED} (${names}): ${e instanceof Error ? e.message : String(e)}`);
+  }
+}
+
 /** One team of his list as plain data — what the client keeps to map a saved team onto his keys. */
 export interface RileyTeamInfo {
   key: string;
@@ -811,10 +829,18 @@ export function solveOne(E: RileyEngine, teamKey: string, opts: RunOptions = {})
   const raw: any[] = fromRows ? solved.rows[0] : solved.picks;
   const picks = raw.map(normPick);
   const combos = raw.map((p, j) => S.comboOf(members[j].loadout, p));
-  const score = fromRows && solved.scores?.[0] ? solved.scores[0] : R.scoreOf(R.runTeam(teamKey, members, combos));
+  let score: any;
+  let erRolls: number[];
+  try {
+    score = fromRows && solved.scores?.[0] ? solved.scores[0] : R.scoreOf(runOrRefuse(E, teamKey, members, combos, false));
+    erRolls = R.erRollsFor(teamKey, members, combos);
+  } catch (e) {
+    // a run of his that stops (a press not valid at this state, `runOrRefuse`) costs this team only
+    const message = (e as RunError)?.reason ? (e as Error).message : `${ENGINE_REFUSED}: ${e instanceof Error ? e.message : String(e)}`;
+    return { ...base, status: "skipped", reason: "error", message, best: null };
+  }
   const bySlot = new Map<string, number>(score.bySlot);
   const total = Number(score.total);
-  const erRolls: number[] = R.erRollsFor(teamKey, members, combos);
   return {
     ...base,
     status: "ok",
@@ -844,7 +870,7 @@ export function traceLive(E: RileyEngine, teamKey: string, picks: RileyPick[] | 
     chosen = solved.best.picks;
   }
   const combos = combosOf(E, teamKey, members, chosen);
-  return { run: E.teamrun.runTeam(teamKey, members, combos, true), picks: chosen };
+  return { run: runOrRefuse(E, teamKey, members, combos, true), picks: chosen };
 }
 
 /** An untraced `runTeam` on fixed picks as its damage curve — under whatever enemy profile the caller set around
@@ -857,10 +883,10 @@ export function fightCurve(E: RileyEngine, teamKey: string, picks: RileyPick[], 
   const hidden = hiddenOf(members.map((m) => appKeyOf(m.name)), opts.blocked);
   if (hidden.length) throw runError("notInApp", UNRELEASED_MESSAGE, { notInApp: hidden });
   const combos = combosOf(E, teamKey, members, picks.map(normPick));
-  if (!spread) return toFightCurve(E, E.teamrun.runTeam(teamKey, members, combos, false));
+  if (!spread) return toFightCurve(E, runOrRefuse(E, teamKey, members, combos, false));
   if (spread !== "trace") {
     // borrow the crits of a traced run of the same picks: the same hits, frame for frame and member for member
-    const run = E.teamrun.runTeam(teamKey, members, combos, false);
+    const run = runOrRefuse(E, teamKey, members, combos, false);
     const kept = countedHits(run);
     const ref = spread.critHits ?? [];
     const names: string[] = run.members.map((m: any) => String(m.name));
@@ -869,7 +895,7 @@ export function fightCurve(E: RileyEngine, teamKey: string, picks: RileyPick[], 
     }
     // the hits moved (they never have on David's account): trace this one too
   }
-  const run = E.teamrun.runTeam(teamKey, members, combos, true);
+  const run = runOrRefuse(E, teamKey, members, combos, true);
   const names: string[] = run.members.map((m: any) => String(m.name));
   const crits = hitCritsOf(E, run);
   return {

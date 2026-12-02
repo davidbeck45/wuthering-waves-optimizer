@@ -7,7 +7,8 @@ import { SYNTHETIC_ACCOUNT, SYNTHETIC_TEAM } from "./__fixtures__/syntheticAccou
 import { WUWA_CALC_COMMIT } from "./engineCommit";
 import { createRileyClient, type WorkerLike } from "./rileyClient";
 import { engineCommitFromGit, rileyHeadless, type HeadlessRiley } from "./rileyNode";
-import { countedHits, heldOf, memoKey, nextInputs, pressTag, registerAccount, toRunLite, traceLive, type MineSolve, type RileyEngine, type RunError, type RunLite } from "./rileyRun";
+import { countedHits, ENGINE_REFUSED, fightCurve, heldOf, memoKey, nextInputs, pressTag, registerAccount, solveMine, toRunLite, traceLive, type MineSolve, type RileyEngine, type RunError, type RunLite } from "./rileyRun";
+import { measureKeys, type EnergyEngine } from "../energy/energyCheck";
 import { createRileyHandler, RILEY_CANCEL, RILEY_MESSAGE, RILEY_PROGRESS, type RileyResponse } from "./rileyWorker";
 import { critHit, damageRange } from "../critLuck/spread";
 
@@ -393,4 +394,50 @@ describe("a press's tag reads as his report words it (page/report.ts buildReport
     expect(rows.filter((r) => r.his !== r.seam)).toEqual([]);
     expect(rows.some((r) => r.cast === "Basic" && r.seam?.startsWith("cancel @ "))).toBe(true);
   }, LOAD);
+});
+
+describe("a run his engine stops (since his f63d70a a press not valid at its state throws)", () => {
+  // his checkPress's own wording; no team of his list throws today at David's account, everyone S0 R1, everyone S6 R5 or
+  // the synthetic account, so the throw is stubbed: his next kit edit can make a real one
+  const HIS = "Shorekeeper: Skill - Chaos Theory is cast where it isn't valid — it needs Sequence 2";
+  const stopping = (): RileyEngine => ({ ...E, teamrun: { ...E.teamrun, runTeam: () => { throw new Error(HIS); } } });
+
+  it("costs that one team, worded: traceLive / tracedRun and the fight curve refuse with reason \"error\" and the team's names", () => {
+    const S = stopping();
+    const opts = { account: SYNTHETIC_ACCOUNT, blocked: h.blocked };
+    let err: RunError | null = null;
+    try {
+      traceLive(S, best.teamKey, best.best!.picks, opts);
+    } catch (e) {
+      err = e as RunError;
+    }
+    expect(err?.reason).toBe("error");
+    expect(err?.message).toBe(`${ENGINE_REFUSED} (Shorekeeper · Lynae · Iuno): ${HIS}`);
+    expect(() => fightCurve(S, best.teamKey, best.best!.picks, opts)).toThrow(expect.objectContaining({ reason: "error", message: err!.message }));
+    expect(() => fightCurve(S, best.teamKey, best.best!.picks, opts, "trace")).toThrow(expect.objectContaining({ reason: "error" }));
+    // the real engine still runs the same team on the same picks
+    expect(traceLive(E, best.teamKey, best.best!.picks, opts).run.rotationLines.length).toBeGreaterThan(0);
+  });
+
+  it("a solve whose own run stops is one skipped row with the words, the rest of the list solved", () => {
+    const S: RileyEngine = { ...stopping(), solver: { ...E.solver, solveTeam: (...a: any[]) => ({ ...E.solver.solveTeam(...a), scores: undefined }) } };
+    const out = solveMine(S, [best.teamKey], { account: SYNTHETIC_ACCOUNT, blocked: h.blocked });
+    expect(out[0]).toMatchObject({ status: "skipped", reason: "error", best: null, message: `${ENGINE_REFUSED} (Shorekeeper · Lynae · Iuno): ${HIS}` });
+  });
+
+  it("reaches the browser client as a RunError with its reason, and the energy check as one team not measured", async () => {
+    const client = createRileyClient({ createWorker: () => inProcessWorker(stopping()), notInApp: holdBack });
+    const refused = await client.tracedRun(best.teamKey, best.best!.picks, { account: SYNTHETIC_ACCOUNT }).then(() => null, (e) => e as RunError);
+    expect(refused).toMatchObject({ reason: "error", message: `${ENGINE_REFUSED} (Shorekeeper · Lynae · Iuno): ${HIS}` });
+    const engine: EnergyEngine = {
+      commit: E.commit,
+      teamKeysFor: async () => [best.teamKey],
+      solveMine: async () => [best],
+      tracedRun: (key, picks) => client.tracedRun(key, picks, { account: SYNTHETIC_ACCOUNT }),
+    };
+    expect(await measureKeys(engine, [best.teamKey])).toEqual({ status: "notMeasured", reason: "error", message: refused!.message });
+    // a worker that died still rejects: that is not one team's fault
+    const dead: EnergyEngine = { ...engine, tracedRun: () => Promise.reject(new Error("worker died")) };
+    await expect(measureKeys(dead, [best.teamKey])).rejects.toThrow("worker died");
+  });
 });

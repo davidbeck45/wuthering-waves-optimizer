@@ -5,7 +5,7 @@
 // have, teams with an unreleased member and teams with no build at the account's state come back as `notMeasured`
 // with a reason — never a fallback formula (the community outro rule is licence-encumbered; a guess is worse than
 // "not measured"). Also: the "have" per team slot (the build the team really runs) and the account-wide summaries.
-import type { MineSolve, RileyAccount, RileyPick, RileyTeamInfo, RunLite } from "../engine/rileyRun";
+import type { MineSolve, RileyAccount, RileyPick, RileyTeamInfo, RunError, RunLite } from "../engine/rileyRun";
 import { bestOf } from "../engine/rileyRun";
 import { allCharactersList } from "../../characters/characters";
 import { rileyNameOf } from "../rankings/castMapper";
@@ -60,7 +60,15 @@ export async function measureKeys(engine: EnergyEngine, keys: string[]): Promise
     const why = solves.find((s) => s.message)?.message;
     return { status: "notMeasured", reason: "error", message: why ? `${NOT_MEASURED_TEXT.error}: ${why}` : NOT_MEASURED_TEXT.error };
   }
-  const run = await engine.tracedRun(best.teamKey, best.best.picks);
+  let run: RunLite;
+  try {
+    run = await engine.tracedRun(best.teamKey, best.best.picks);
+  } catch (e) {
+    // the engine stopped this team's run (since Riley's f63d70a a press not valid at the account's state throws):
+    // this composition is not measured, worded; a worker that died or an abort still rejects
+    if ((e as RunError)?.reason !== "error") throw e;
+    return { status: "notMeasured", reason: "error", message: (e as Error).message };
+  }
   return { status: "ok", energy: teamEnergyOf(run, keys.length) };
 }
 
