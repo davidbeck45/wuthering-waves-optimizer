@@ -513,7 +513,14 @@ describe("buildTeamsText", () => {
       "Riley's kit plays this order from S3 on, so the team DPS change counts the new order as well as what S3 itself adds.",
       "His note below says the S3 loop drops a cast; the loop his kit plays from S3 has the same casts as before, only in another order.",
     ]);
-    // a loop switch, or a level with no change, says nothing
+    // a loop switch that loses team DPS says the same of its loop (Lynae's S6: -1.2 % in the ladder's team)
+    const lynae = file.kits.Lynae!;
+    const s6 = lynae.sequences.find((s) => s.level === 6)!;
+    expect(s6.kind).toBe("loop");
+    expect(orderCaveats({ ...s6, step: ladderSteps(lynae.ladder).find((x) => x.level === 6)!.step })).toEqual([
+      "Riley's kit plays another loop from S6 on, so the team DPS change counts the new loop as well as what S6 itself adds.",
+    ]);
+    // a loop switch that gains, or a level with no change, says nothing
     expect(orderCaveats({ level: 6, kind: "loop", note: "drops the Echo", step: 0.1 })).toEqual([]);
     expect(orderCaveats({ level: 2, kind: null, note: "drops", step: -0.01 })).toEqual([]);
     // no step and a note that drops nothing: nothing to add

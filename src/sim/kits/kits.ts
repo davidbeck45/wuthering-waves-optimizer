@@ -564,10 +564,13 @@ export const CHANGE_WORDS: Record<LoopChangeKind, { short: string; long: string 
 /**
  * What the S1–S6 strip adds under a sequence that reorders the loop (Mornye's S3 on Riley's 4745416: his kit plays the
  * Liberation later from S3, the same casts). The ladder's step at that level counts the new order as well as the
- * piece, so a small loss reads as "S3 makes them worse" unless it says so; and his own note may still describe a
+ * piece, so a small loss reads as "S3 makes Mornye worse" unless it says so; and his own note may still describe a
  * rotation that drops a cast, where the loop he plays has the same casts: said once, in plain words, his note kept.
  */
 export function orderCaveats(row: { level: number; kind: LoopChangeKind | null; note?: string | null; step?: number | null }): string[] {
+  // a loop switch that loses team DPS reads the same way (Lynae's S6 on 4745416: -1.2 %, the S6 loop in the ladder's team)
+  if (row.kind === "loop" && row.step != null && row.step <= -0.0005)
+    return [`Riley's kit plays another loop from S${row.level} on, so the team DPS change counts the new loop as well as what S${row.level} itself adds.`];
   if (row.kind !== "order") return [];
   const out: string[] = [];
   if (row.step != null && Math.abs(row.step) >= 0.0005)
