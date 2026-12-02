@@ -15,6 +15,20 @@ function dropHerSequence2(win: Cypress.AUTWindow): void {
   store.characters.Cartethyia!.resonanceChains.SequenceNode2BladeBrokenbyTempest!.isEnabled = false;
 }
 
+/** The whole table, not a pinned count: the solve over (the box hidden), his heading counting every row and no longer
+ *  "so far", and more rows than the three she fields with her owned team. His list gains and loses teams with every
+ *  update (Cartethyia's here were 10 before his 4745416 and are 14 since, the same 14 his own S6R5 tier lists for her). */
+function wholeTable(timeout = 180000): void {
+  cy.get(".skittle-root #loading", { timeout }).should("have.attr", "hidden");
+  cy.get(".skittle-root #teamCount", { timeout }).should(($h) => {
+    const n = Number(/^(\d+) teams/.exec($h.text())?.[1]);
+    expect($h.text(), "his heading").not.to.contain("so far");
+    expect(n, "teams in his heading").to.be.greaterThan(3);
+    const rows = $h[0].ownerDocument.querySelectorAll(".skittle-root .tgrid .trow:not(.thead):not(.tghost)");
+    expect(rows.length, "rows drawn").to.equal(n);
+  });
+}
+
 describe("wuwa_calc rankings: rows so far at My account (Wuthering Tools+)", () => {
   it("a solver worker that will not load: the tab reloads once, then the table is solved here instead of sitting at 0 for good", () => {
     cy.intercept("**/src/sim/rankings/solver.worker.ts*", { forceNetworkError: true });
@@ -26,7 +40,7 @@ describe("wuwa_calc rankings: rows so far at My account (Wuthering Tools+)", () 
     });
     cy.window({ timeout: 60000 }).should((win) => expect((win as unknown as { __sameTab?: boolean }).__sameTab, "the page was reloaded").to.eq(undefined));
     cy.get(".skittle-root #loading", { timeout: 240000 }).should("have.attr", "hidden");
-    cy.get(".skittle-root .tgrid .trow:not(.thead):not(.tghost)").should("have.length", 10);
+    wholeTable();
     cy.get(".skittle-root .tgrid .trow[data-total]").first().invoke("attr", "data-total").then(Number).should("be.greaterThan", 0);
   });
 
@@ -44,16 +58,16 @@ describe("wuwa_calc rankings: rows so far at My account (Wuthering Tools+)", () 
       // the overlay is up, docked: it names the solve and what the list is
       expect($root.find("#loading").attr("hidden"), "docked box shown").to.eq(undefined);
       expect($root.find("#loading .status-text").text()).to.eq("Solving teams at your account");
-      expect($root.find("#loading .progress-count").text()).to.match(/^\d+ of 10$/);
+      expect($root.find("#loading .progress-count").text()).to.match(/^\d+ of \d+$/);
       expect($root.find("#loading .wt-sofar-note").text()).to.contain("so far");
     });
     // the table under it stays usable: a row's figure is a real number
     cy.get(".skittle-root .tgrid .trow[data-total]").first().invoke("attr", "data-total").then(Number).should("be.greaterThan", 0);
-    // then the whole table: ten rows, the box gone, the heading plain again
+    // then the whole table: every team counted, the box gone, the heading plain again
     cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
     cy.get(".skittle-root").should("not.have.class", "wt-sofar");
-    cy.get(".skittle-root .tgrid .trow:not(.thead):not(.tghost)").should("have.length", 10);
-    cy.get(".skittle-root #teamCount").should("contain.text", "10 teams").and("not.contain.text", "so far");
+    wholeTable();
+    cy.get(".skittle-root #teamCount").should("not.contain.text", "so far");
   });
 
   it("opens a team from the rows so far and Back returns to My account while the rest still solve", () => {
@@ -71,8 +85,7 @@ describe("wuwa_calc rankings: rows so far at My account (Wuthering Tools+)", () 
     cy.location("hash").should("include", "tc=mine").and("not.match", TEAM_HASH);
     cy.get(".skittle-root").should("not.have.class", "wt-detail");
     cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
-    cy.get(".skittle-root .tgrid .trow:not(.thead):not(.tghost)").should("have.length", 10);
-    cy.get(".skittle-root #teamCount").should("contain.text", "10 teams");
+    wholeTable();
   });
 
   it("a team opened from the rows so far keeps its place when the solve ends, and Back shows the whole table", () => {
@@ -108,7 +121,7 @@ describe("wuwa_calc rankings: rows so far at My account (Wuthering Tools+)", () 
     });
     cy.get(".skittle-root #backLink").click();
     cy.get(".skittle-root").should("not.have.class", "wt-detail");
-    cy.get(".skittle-root #teamCount").should("contain.text", "10 teams").and("not.contain.text", "so far");
+    wholeTable();
   });
 
   it("an account changed on another page mid-solve comes back solved at the new account, not as an empty list", () => {
@@ -123,7 +136,7 @@ describe("wuwa_calc rankings: rows so far at My account (Wuthering Tools+)", () 
     // pass still had out is refused by `file()`, and this used to end on "0 teams" and the empty state
     cy.go("back");
     cy.location("pathname", { timeout: 30000 }).should("eq", "/rankings");
-    cy.get(".skittle-root .tgrid .trow:not(.thead):not(.tghost)", { timeout: 180000 }).should("have.length", 10);
+    wholeTable();
     cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
     cy.get(".skittle-root .tgrid").should("contain.text", "Cartethyia S1R1").and("not.contain.text", "Cartethyia S2R1");
   });
@@ -132,7 +145,7 @@ describe("wuwa_calc rankings: rows so far at My account (Wuthering Tools+)", () 
     cy.visit("/");
     cy.importCharacterData(configOptimizer);
     cy.visit("/rankings#tc=mine&own=0&r=Cartethyia");
-    cy.get(".skittle-root .tgrid .trow:not(.thead):not(.tghost)", { timeout: 180000 }).should("have.length", 10);
+    wholeTable();
     cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
     cy.get(".skittle-root .tgrid").should("contain.text", "Cartethyia S2R1");
     cy.get("[data-test-nav-convene]").click();

@@ -24,7 +24,8 @@ describe("Tier list and Roster value beside /rankings (second check)", () => {
     cy.get(".skittle-root:not(.wt-riley-pages)", { timeout: 90000 }).should(($root) => {
       expect($root.hasClass("wt-sofar"), "rows so far on screen").to.eq(true);
       expect($root.find("#loading .status-text").text()).to.eq("Solving teams at your account");
-      expect($root.find("#loading .progress-count").text()).to.match(/^\d+ of 10$/);
+      // teams solved of the teams in play, his list's count and not a pinned one (10 before his 4745416, 14 since)
+      expect($root.find("#loading .progress-count").text()).to.match(/^\d+ of \d+$/);
       expect($root.find("#loading .wt-sofar-note").text()).to.contain("so far");
     });
     cy.get(".skittle-root:not(.wt-riley-pages) #loading", { timeout: 180000 }).should("have.attr", "hidden");

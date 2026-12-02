@@ -12,7 +12,11 @@ describe("wuwa_calc rankings: a view saved before level filters", () => {
     cy.get("[data-test-rankings-views]").click();
     cy.get('[data-test-rankings-view="Carte before"]').click();
     cy.location("hash", { timeout: 60000 }).should("include", "tc=s6r5").and("include", "r=CartethyiaS6");
-    cy.get(".skittle-root .tgrid .trow:not(.thead):not(.tghost)", { timeout: 180000 }).should("have.length", 10);
+    // her S6 teams on his S6R5 tier (read as S0 the view would list none): rows, each with her at S6, not a pinned count
+    cy.get(".skittle-root .tgrid .trow:not(.thead):not(.tghost)", { timeout: 180000 }).should(($rows) => {
+      expect($rows.length, "her teams at S6R5").to.be.greaterThan(0);
+      for (const r of [...$rows]) expect(r.textContent ?? "").to.contain("Cartethyia S6");
+    });
     cy.get("[data-test-rankings-views-current]").should("have.text", "Carte before");
     cy.get("[data-test-rankings-views]").click();
     cy.get("[data-test-rankings-view-forget]").click();
