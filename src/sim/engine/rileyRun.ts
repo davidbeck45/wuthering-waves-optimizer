@@ -409,28 +409,59 @@ function loggedCrit(e: { avg: number; crit: number; noCrit: number }, crit: [num
   return [rate, dmg];
 }
 
-/** The hits runTeam counted, in landing order: none past the fight's last frame, and since his 211d7d0 no Outro hit ON
- *  that frame either (its handoff would open a rotation the fight doesn't have; teamrun.ts `runTeamInner`). His run
- *  drops each hit's `res` once it is filed, so which hits on the last frame were an Outro's is read back from the run's
- *  own `fightTotal` (the whole numbers of every counted hit): the last frame's hits that make it up are the ones kept.
- *  An engine without `fightTotal`, or a last frame whose hits no subset of adds up, keeps them all (the rule before). */
 /** A press's cancel tag. Riley's c37c7f4 dropped the written tag (`snap.tag`, "jump cancel", "instant swap" …): his page
  *  now reads it off where the press was cut and the next press's input (page/display.ts `tagOf`), as "<word> @ <n>f"
  *  with the word dash / jump / swap / break / cancel — the same reading here, so the seam needs no page module. The
- *  written tag is kept where an engine still has one. */
-export function pressTag(St: any, s: any): string | null {
+ *  written tag is kept where an engine still has one. Since his 4745416 an Outro carries no tag ("an Outro is never
+ *  cut: it hands the field on as cast"). `next` is the input his report words the cut by (`nextInputs`), where it
+ *  differs from the press's own `nextInput`. */
+export function pressTag(St: any, s: any, next: unknown = s.nextInput): string | null {
   if (s.tag != null && typeof s.tag === "string") return s.tag;
   const press = s.action;
   const cut = Number(s.cutAt);
   if (!press || !Number.isFinite(cut)) return null;
   const I = St.Input ?? {};
   const pressed = cut - (Number(s.inputDelay) || 0);
-  if (cut < 0 || press.input === I.Background || cut === press.animFrames || pressed >= press.animFrames) return null;
-  const next = s.nextInput;
+  if (cut < 0 || press.input === I.Background || castName(St, press) === "Outro" || cut === press.animFrames || pressed >= press.animFrames) return null;
   const word = next === I.Dash || next === I.SuccessfulDodge ? "dash" : next === I.Jump ? "jump" : next === I.SwapOut ? "swap" : next === I.TuneBreak ? "break" : "cancel";
   return `${word} @ ${cut}f`;
 }
+/** his `Cast` is a const enum: the name is what the seam can read at run time */
+const castName = (St: any, action: any): string | undefined => St.CAST_NAME?.[action?.cast];
 
+/** The inputs his report (page/report.ts `buildReport`) words some presses' cuts by, in place of their `nextInput`,
+ *  over one run's lines in his order: a press whose next press shown is a Tune Break reads BREAK (`cutIntoBreak`: the
+ *  break can come out between two presses of a group since his 4745416, and no rotation writes one), and a press whose
+ *  own next press is an Outro with an animation (Lynae's, Sigrika's) reads CANCEL, not SWAP (`cutIntoAnimatedOutro`:
+ *  that Outro cuts it as any press does). Every other press keeps its own `nextInput`. */
+export function nextInputs(St: any, lines: any[]): Map<any, unknown> {
+  const I = St.Input ?? {};
+  const snaps: any[] = lines.filter((line) => !line.aggregate).flatMap((line) => (line.isChain ? line.parts.map((p: any) => p.snap) : [line.snap]));
+  const out = new Map<any, unknown>();
+  // into an animated Outro: past other members' rows, triggered hits and waits (no input, no cast) to the next own press
+  for (let i = 0; i < snaps.length; i++) {
+    const s = snaps[i];
+    if (s.triggered || castName(St, s.action) === "Outro") continue;
+    const passed = (n: any): boolean =>
+      n.member !== s.member || (castName(St, n.action) !== "Outro" && (n.triggered || (n.action.input === I.Background && castName(St, n.action) === "None")));
+    let k = i + 1;
+    while (k < snaps.length && passed(snaps[k])) k++;
+    let outro = snaps[k]?.action;
+    if (!outro || castName(St, outro) !== "Outro") continue;
+    while (outro.formOf) outro = outro.formOf;
+    if (outro.animFrames > 0) out.set(s, I.Intro);
+  }
+  // into a break (his order: BREAK ahead of CANCEL); a triggered hit between them aside, the break itself triggered
+  const pressed = snaps.filter((s) => !s.triggered || castName(St, s.action) === "Tune Break");
+  for (let i = 0; i + 1 < pressed.length; i++) if (castName(St, pressed[i + 1].action) === "Tune Break") out.set(pressed[i], I.TuneBreak);
+  return out;
+}
+
+/** The hits runTeam counted, in landing order: none past the fight's last frame, and since his 211d7d0 no Outro hit ON
+ *  that frame either (its handoff would open a rotation the fight doesn't have; teamrun.ts `runTeamInner`). His run
+ *  drops each hit's `res` once it is filed, so which hits on the last frame were an Outro's is read back from the run's
+ *  own `fightTotal` (the whole numbers of every counted hit): the last frame's hits that make it up are the ones kept.
+ *  An engine without `fightTotal`, or a last frame whose hits no subset of adds up, keeps them all (the rule before). */
 export function countedHits(run: any): any[] {
   const frames = Math.round(Number(run.seconds) * FPS);
   const all = (run.state.hits as any[]).filter((h) => !(h.at > frames));
@@ -562,7 +593,11 @@ export function toRunLite(E: RileyEngine, run: any, meta: { picks: RileyPick[]; 
     });
 
   const rows: RunRow[] = [];
-  for (const line of (run.rotationLines as any[][]).flat()) {
+  const allLines = (run.rotationLines as any[][]).flat();
+  // his report's words for the cuts it reads off the press after (a break, an animated Outro): model.ts reports the
+  // whole run's lines at once
+  const nextOf = nextInputs(St, allLines);
+  for (const line of allLines) {
     // a field window's summary line stands for hits that are lines of their own: display-only, never counted
     if (line.aggregate) continue;
     const s = line.snap;
@@ -594,7 +629,7 @@ export function toRunLite(E: RileyEngine, run: any, meta: { picks: RileyPick[]; 
     const slot = slotOf(String(s.slot ?? s.member));
     if (slot !== row.member) row.slot = slot;
     if (line.id !== s.action.name) row.label = String(line.id);
-    const tag = pressTag(St, s);
+    const tag = pressTag(St, s, nextOf.has(s) ? nextOf.get(s) : s.nextInput);
     if (tag) row.tag = tag;
     if (s.triggered) row.triggered = true;
     if (line.spill) row.spill = true;

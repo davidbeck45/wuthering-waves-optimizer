@@ -7,7 +7,7 @@ import { SYNTHETIC_ACCOUNT, SYNTHETIC_TEAM } from "./__fixtures__/syntheticAccou
 import { WUWA_CALC_COMMIT } from "./engineCommit";
 import { createRileyClient, type WorkerLike } from "./rileyClient";
 import { engineCommitFromGit, rileyHeadless, type HeadlessRiley } from "./rileyNode";
-import { countedHits, heldOf, memoKey, registerAccount, toRunLite, traceLive, type MineSolve, type RileyEngine, type RunError, type RunLite } from "./rileyRun";
+import { countedHits, heldOf, memoKey, nextInputs, pressTag, registerAccount, toRunLite, traceLive, type MineSolve, type RileyEngine, type RunError, type RunLite } from "./rileyRun";
 import { createRileyHandler, RILEY_CANCEL, RILEY_MESSAGE, RILEY_PROGRESS, type RileyResponse } from "./rileyWorker";
 import { critHit, damageRange } from "../critLuck/spread";
 
@@ -359,5 +359,38 @@ describe("rileyClient", () => {
     // the memo kept nothing for it: the next ask runs again
     await expect(client.tracedRun(best.teamKey, null, { account: { ...account, key: "fresh" } })).resolves.toMatchObject({ teamKey: best.teamKey });
     client.dispose();
+  }, LOAD);
+});
+
+describe("a press's tag reads as his report words it (page/report.ts buildReport, his 4745416)", () => {
+  /** every report row's tag beside the seam's, over one live traced run's lines (his model.ts reports them flat) */
+  const compare = async (teamKey: string, picks: any) => {
+    const report: any = await import(/* @vite-ignore */ new URL("../../../vendor/wuwa_calc/src/page/report.ts", import.meta.url).href);
+    const { run } = traceLive(E, teamKey, picks, { account: SYNTHETIC_ACCOUNT, blocked: h.blocked });
+    const lines = (run.rotationLines as any[][]).flat();
+    const next = nextInputs(E.stats, lines);
+    return (report.buildReport(lines).rows as any[]).map((r) => {
+      const s = r.line.snap;
+      return { cast: E.stats.CAST_NAME[s.action.cast] as string, his: (r.raw["tag:action"] ?? null) as string | null, seam: pressTag(E.stats, s, next.has(s) ? next.get(s) : s.nextInput) };
+    });
+  };
+
+  it("on the fixture team: an Outro carries none, a press into the break reads BREAK", async () => {
+    const rows = await compare(best.teamKey, best.best!.picks);
+    expect(rows.filter((r) => r.his !== r.seam)).toEqual([]);
+    // Lynae's Outro read "cancel @ 0f" on the seam until it took his rule up ("an Outro is never cut")
+    expect(rows.filter((r) => r.cast === "Outro").every((r) => r.seam === null)).toBe(true);
+    expect(rows.some((r) => r.seam?.startsWith("break @ "))).toBe(true);
+    // the Wave 0 fixture (= toRunLite of this run, checked above) carries it: five Outros of Lynae's, untagged
+    expect((fixture as unknown as RunLite).rows.filter((r) => r.cast === "Outro" && r.tag)).toEqual([]);
+  }, LOAD);
+
+  it("on Lily + Cantarella + Sigrika: a press cut by Sigrika's animated Outro reads CANCEL, not SWAP", async () => {
+    const key = h.teams.find((t) => t.members.map((m) => m.name).join("+") === "Lily+Cantarella+Sigrika")?.key;
+    expect(key, "his list has Lily + Cantarella + Sigrika").toBeTruthy();
+    const zero = { weapon: 0, echo: 0, mainstat: 0, sequence: 0, refine: 0, matrix: false, highSubs: false, mySubs: false };
+    const rows = await compare(key!, [zero, zero, zero]);
+    expect(rows.filter((r) => r.his !== r.seam)).toEqual([]);
+    expect(rows.some((r) => r.cast === "Basic" && r.seam?.startsWith("cancel @ "))).toBe(true);
   }, LOAD);
 });
