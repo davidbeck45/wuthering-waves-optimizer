@@ -2271,3 +2271,26 @@ html.wt-ai-docked #wt-app .contain {
     overscroll-behavior: contain;
   }
 }
+
+/* ---------------------------------------------------------------------------------------------
+   45. Riley's hover panels on a phone, their figures in view (batch 10 second check, 2026-12-01). § 44 holds a panel
+       to the screen, but his panels are `white-space: nowrap` tables and the resonator panel (`.pop.gear`) and the
+       buff panel (`.pop.buffs`) set their scopes side by side (`.cols`, a flex row): at 412 px with 130 % text they
+       stayed 565 and 584 px wide inside a 398 px box, so every figure column sat past the right edge behind a
+       sideways scroll nothing on screen suggests. Here the scopes stack, and a panel's name cells (the source of a
+       stat, a buff's name: `td.s`, anywhere; the stat's name: `td.k`, between words only) wrap; his three columns stay, and the
+       figure (`td.v`) and roll-count (`td.n`) cells keep one line. A long panel still scrolls up and down (§ 44). */
+@media (max-width: 767px) {
+  body > .pop:popover-open .cols {
+    flex-direction: column;
+    gap: 8px;
+  }
+  body > .pop:popover-open td.s,
+  body > .pop:popover-open td.k {
+    white-space: normal;
+  }
+  body > .pop:popover-open td.s {
+    min-width: 7em;
+    overflow-wrap: anywhere;
+  }
+}

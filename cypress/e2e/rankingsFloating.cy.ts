@@ -116,6 +116,13 @@ describe("Riley's floating panels on a phone (v3, 412 px, 130 % text)", () => {
       const p = $p[0];
       expect(p.getBoundingClientRect().left).to.be.at.least(0);
       expect(getComputedStyle(p).overflowX).to.equal("auto");
+      // every figure in view without a sideways scroll: the scopes stack and the names wrap (phone.css § 45)
+      const box = p.getBoundingClientRect();
+      expect(box.right, "panel inside the screen").to.be.at.most(p.ownerDocument.documentElement.clientWidth);
+      expect(p.scrollWidth, "no sideways scroll inside the panel").to.be.at.most(p.clientWidth + 1);
+      const figures = [...p.querySelectorAll("td.v")];
+      expect(figures.length).to.be.greaterThan(5);
+      for (const v of figures) expect(v.getBoundingClientRect().right, v.textContent ?? "").to.be.at.most(box.right);
     });
   });
 });
