@@ -102,10 +102,14 @@ describe("investment plan", () => {
       expect(item.team!.base).toBeCloseTo(team.avgDamage, 6);
       expect(item.team!.gain).toBeCloseTo(item.team!.avgDamage / item.team!.base - 1, 12);
     }
-    // her own damage is part of the team's, so a pure self-upgrade lifts the team by less
+    // The own gain is read on Cartethyia's best own loop (the Suisui + Ciaccona stock loop), the team gain on this
+    // team's loop (Ciaccona + Chisa), where the two unbuilt teammates add under 1 % of the damage: two loops that answer
+    // an upgrade within about 1 % of each other, in either order. Until Riley's 4745416 the team's read lower on every
+    // item (R5: 11.288 % against 11.405 %) and the test said "by less", as if it were a rule; on his regenerated loops
+    // it reads higher (11.359 % against 11.267 %). What holds is that the two agree closely.
     const r5 = byKind("refine").find((r) => r.label === "R5")!;
     expect(r5.team!.gain).toBeGreaterThan(0);
-    expect(r5.team!.gain).toBeLessThan(r5.gain);
+    expect(Math.abs(r5.team!.gain / r5.gain - 1)).toBeLessThan(0.03);
   });
 
   it("skips the team figure when the team runs another saved build of hers", async () => {

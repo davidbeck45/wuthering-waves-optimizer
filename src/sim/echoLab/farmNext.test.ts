@@ -298,8 +298,10 @@ describe("Farm next: team figures", () => {
       expect(team.expectedDamage).toBeCloseTo(team.expectedGain * team.base, 6);
       expect(team.pGain).toBeGreaterThanOrEqual(0);
       expect(team.pGain).toBeLessThanOrEqual(1);
-      // her own damage is part of the team's: a fresh echo of hers lifts the team by less than it lifts her
-      expect(team.expectedGain).toBeLessThan(row.expectedGain);
+      // the own figure is read on Cartethyia's best own loop, the team's on this team's loop, where the two unbuilt
+      // teammates add under 1 % of the damage: the two agree within about 1 %, in either order (the team's read lower
+      // until Riley's 4745416; 0.5855 % against 0.5805 % on his regenerated loops; see investPlan.test.ts)
+      expect(Math.abs(team.expectedGain / row.expectedGain - 1)).toBeLessThan(0.03);
       expect(team.expectedGain).toBeGreaterThan(0);
 
       // the team figure with no substats is one exact team re-score
