@@ -1332,6 +1332,10 @@ export async function mountRankings(host: HTMLElement, r: Router, builds: BuildR
     if (!rankingsRoster.value.length) rankingsRoster.value = rosterOf(mods.model.TEAMS);
     applyMyBuilds();
     applyAccountState();
+    if (overlayAside) {
+      overlayAside = false;
+      (await import("@skittle/page/layer")).lift(overlay);
+    }
     if (!booted) { booted = boot(); await booted; }
     else {
       if (movedAway) tableStale = true;
@@ -1342,12 +1346,26 @@ export async function mountRankings(host: HTMLElement, r: Router, builds: BuildR
   }
 }
 
+/** His showError() lifts the loading box onto <body>, a manual popover in the browser's top layer (layer.ts), and
+ *  nothing of his takes it down: the box stays up with an error on it, by design, the page usable behind. Left there, it
+ *  went with the player to every other page of the app, a 55 % veil with a blur over all of it and no way to close it.
+ *  Out of the top layer and back in the page's root while the player is away (hiding it first: a popover moved to a new
+ *  parent is closed anyway, this says so); `mountRankings` lifts it again, with his own lift(), when they come back. */
+let overlayAside = false;
+function setOverlayAside(): void {
+  if (!root || overlay?.parentElement !== document.body) return;
+  if (overlay.matches(":popover-open")) overlay.hidePopover();
+  root.appendChild(overlay);
+  overlayAside = true;
+}
+
 export function unmountRankings(): void {
   document.removeEventListener("keydown", onKeydown);
   window.removeEventListener("keydown", onTabEscape, true);
   document.removeEventListener("click", onBaselineClick, true);
   phoneMedia?.removeEventListener("change", onPhoneChange);
   openSide(false);
+  setOverlayAside();
   root?.remove();
   mods?.panels?.clearPops?.();
   document.body.querySelectorAll(":scope > .ctxmenu, :scope > .pickbox").forEach((el) => el.remove());
