@@ -2,12 +2,15 @@
    His stylesheet draws everything from the custom properties below; here they are re-derived from
    DaisyUI's theme tokens, so the page follows whichever app theme is active (light or dark).
    .pop / .ctxmenu (and the chart's .barpop, the pick menu's .pickbox) are appended to <body> by his
-   code, so they get the same variables. */
+   code, so they get the same variables. Since his 97e3b9d (page/layer.ts lifts what floats into the
+   browser's top layer) the team page's copy menu and, on an error, the loading box sit on <body> too. */
 .skittle-root,
 .pop,
 .ctxmenu,
 .barpop,
-.pickbox {
+.pickbox,
+.copymenu.teamcopy,
+body > #loading {
   --bg: oklch(var(--b1));
   --surface: oklch(var(--b2));
   --surface-2: oklch(var(--b3));
@@ -31,9 +34,27 @@
   --r-s: var(--rounded-btn, 0.375rem);
   --sh-1: 0 1px 2px oklch(var(--bc) / 0.15);
   --sh-2: 0 18px 40px -22px oklch(var(--bc) / 0.35), 0 0 0 1px var(--line);
+  /* his own values (index.css :root), named here because what sits on <body> is outside .skittle-root, where his
+     sheet defines them: since 97e3b9d his rules read these three from variables (a missed need in a hover panel, the
+     row-cap warning, a hit-cancel tag, a loop's bar) */
+  --red: #e5484d;
+  --warning-yellow: #e3e32b;
+  --neon: #39ff14;
+}
+.skittle-root,
+.pop,
+.ctxmenu,
+.barpop,
+.pickbox {
   font-family: var(--sans);
   color: var(--ink);
   background: var(--bg);
+}
+/* the two lifted since 97e3b9d keep his own backgrounds (the copy menu's card, the loading box's veil) */
+.copymenu.teamcopy,
+body > #loading {
+  font-family: var(--sans);
+  color: var(--ink);
 }
 
 /* Light themes: the few colours his rules hard-code assume a dark page. */
