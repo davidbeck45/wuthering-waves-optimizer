@@ -9,43 +9,15 @@
 import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, copyFileSync, rmSync } from "node:fs";
 import { execSync } from "node:child_process";
 import postcss from "postcss";
+import { ROOT, liftedFrom, makeScope } from "./skittle-scope.mjs";
 
 const SUB = "vendor/wuwa_calc";
 const commit = execSync("git rev-parse --short HEAD", { cwd: SUB }).toString().trim();
-const ROOT = ".skittle-root";
-// selectors for elements Riley appends to document.body — they must stay global (the damage chart's
-// `.barpop` hover and the pick menu's `.pickbox` outline included). Since his 97e3b9d the team page's copy menu
-// (`.copymenu.teamcopy`) and the loading box (`#loading`, on an error: loading.ts showError) are lifted there too.
-const GLOBAL = [/^\.pop\b/, /^\.ctxmenu\b/, /^\.barpop\b/, /^\.pickbox\b/, /^\.copymenu\b/, /^#loading\b/, /^body\.coldrag/];
-// ...and what he renders INSIDE those (the DPR breakdown's `.rtable` grid, `.gear`/`.stat` tables, `.cols`, the copy
-// menu's `.ctxitem` buttons, the loading box's status, bar and error text) is styled by the same generic rules as the
-// page, so every scoped rule also applies under them. `:where()` keeps the id out of the specificity: a scoped rule
-// weighs what it always did (one class), so the plus sheets that override his rules still win.
-const HOSTS = [ROOT, ".pop", ".ctxmenu", ".copymenu", ":where(body > #loading)"];
-// What his page/layer.ts lifts into the browser's top layer (`lift()`: popover="manual", appended to document.body),
-// read from its ORDER list (a class each, the loading box by id), so a kind he adds is covered by the next sync.
+// What his page/layer.ts lifts into the browser's top layer, read from its ORDER list (scripts/skittle-scope.mjs).
 const LAYER_PATH = `${SUB}/src/page/layer.ts`;
-const LIFTED = existsSync(LAYER_PATH)
-  ? [...(readFileSync(LAYER_PATH, "utf8").match(/const ORDER = \[([^\]]*)\]/)?.[1] ?? "").matchAll(/"([\w-]+)"/g)].map((m) => m[1])
-  : [];
+const LIFTED = existsSync(LAYER_PATH) ? liftedFrom(readFileSync(LAYER_PATH, "utf8")) : [];
 if (existsSync(LAYER_PATH) && !LIFTED.length) throw new Error(`skittle-sync: no ORDER list read from ${LAYER_PATH}: his top-layer code moved, look at lift()`);
-// His `[popover]` rule undoes the browser's own popover look (centred, bordered, canvas-coloured) on what he lifts.
-// Those elements sit on <body>, outside ${ROOT}, so the rule names them instead: zero weight in `:where()`, so it
-// keeps his rule's own weight (one attribute) and his later `.pop { padding … }` still overrides it, as on his page.
-const POPOVER_RESET = `:where(${LIFTED.flatMap((k) => [`.${k}`, `#${k}`]).join(", ")})[popover]`;
-
-function scope(sel) {
-  const s = sel.trim();
-  if (s === "[popover]") {
-    if (!LIFTED.length) throw new Error("skittle-sync: a [popover] rule and no layer.ts ORDER to name its elements");
-    return POPOVER_RESET;
-  }
-  if (GLOBAL.some((re) => re.test(s))) return s;
-  if (s.startsWith(":root")) return s.replace(":root", ROOT);
-  if (/^html\b/.test(s)) return s.replace(/^html/, ROOT);
-  if (/^body\b/.test(s)) return s.replace(/^body/, ROOT);
-  return HOSTS.map((host) => `${host} ${s}`).join(", ");
-}
+const scope = makeScope(LIFTED);
 
 // Riley moved his stylesheet and loading sticker from resources/ to the repo root in Sept 2026
 const pick = (...paths) => paths.find((f) => existsSync(f)) ?? paths[0];
