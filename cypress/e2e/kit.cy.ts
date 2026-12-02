@@ -161,17 +161,19 @@ describe("resonator briefs", () => {
     // on your account: owned at S2 with her weapon; alone, so Riley's best team and who is missing; no roster ranking saved
     cy.get("[data-test-kit-owned]").should("have.text", "You have Cartethyia at S2 with Defier's Thorn at R1.");
     cy.get("[data-test-kit-next]").invoke("text").should("match", /^You are at S2\. No sequence changes how Cartethyia is played/);
-    // since Riley's c37c7f4 one of Cartethyia's top teams is Buling · Aero Rover, which every account can field (4★ and
-    // Rover), so an account with Cartethyia alone is missing nobody (onAccount.test.ts reads the missing-members line)
-    cy.get("[data-test-kit-missing-members]").should("not.exist");
-    cy.get("[data-test-kit-account] [data-test-kit-team]").first().should("contain.text", "Buling").and("contain.text", "Rover Aero");
+    // Riley's c37c7f4 had Buling · Aero Rover among Cartethyia's top teams, which every account can field (4★ and Rover);
+    // his 4745416 (2026-12-01) put a Cartethyia + Lynae line in its place, so an account with Cartethyia alone is told
+    // Riley's best team and who of it is missing (onAccount.test.ts reads the line itself)
+    cy.get("[data-test-kit-missing-members]").invoke("text").invoke("trim")
+      .should("match", /^You cannot field one of Cartethyia's top teams yet\. For this one you are missing .+\./);
+    cy.get("[data-test-kit-account] [data-test-kit-team]").first().should("contain.text", "Cartethyia");
     cy.get("[data-test-kit-ranked]").should("not.exist");
     cy.get("[data-test-kit-rank]").should("have.attr", "href", "/my-rankings");
     cy.get('[data-test-kit-link="cost"]').should("have.attr", "href", "/account?focus=Cartethyia&section=cost");
     cy.get('[data-test-kit-link="weapons"]').should("have.attr", "href", "/weapons?focus=Cartethyia");
     cy.get('[data-test-kit-link="echo-plan"]').should("have.attr", "href", "/echo-plan");
-    // the team every account can field (Buling · Aero Rover) gets the build link
-    cy.get('[data-test-kit-link="build"]').should("have.attr", "href", "/build-team?members=Buling,RoverAeroFemale,Cartethyia&only=Cartethyia");
+    // no team the account can field, so no build link (a fieldable team gets one: the test further down, with teammates)
+    cy.get('[data-test-kit-link="build"]').should("not.exist");
 
     // the sections of the brief
     cy.get("[data-test-kit-role-section]").should("contain.text", "Cartethyia is a main DPS");
@@ -183,11 +185,11 @@ describe("resonator briefs", () => {
     cy.get("[data-test-kit-build]").first().should("have.attr", "open");
     cy.get("[data-test-kit-build]").first().should("contain.text", "Main stats").and("contain.text", "-cost").and("contain.text", "Substats, in order");
     cy.get("[data-test-kit-cost]").should("have.length", 9);
-    // the card that stands open is the Team Cost the account's team is read at: since Riley's c37c7f4 the first where one
-    // of the top teams is one it can field (Buling · Aero Rover at S6R1 DPS); the Team Cost nearest to S2 (one main DPS
-    // at S2) is the one marked "nearest to yours", and only that one; the rest are one line each
-    cy.get('[data-test-kit-cost="s6r1mdps"]').should("have.attr", "open");
-    cy.get('[data-test-kit-cost="s2r1mdps"]').should("not.have.attr", "open");
+    // the card that stands open is the Team Cost the account's team is read at. With no top team it can field (Riley's
+    // 4745416), that is Riley's best team at the Team Cost nearest to S2 (one main DPS at S2), the one marked "nearest to
+    // yours", and only that one; the rest are one line each (on c37c7f4 it was S6R1 DPS, where Buling · Aero Rover stood)
+    cy.get('[data-test-kit-cost="s2r1mdps"]').should("have.attr", "open");
+    cy.get('[data-test-kit-cost="s6r1mdps"]').should("not.have.attr", "open");
     cy.get('[data-test-kit-cost="s2r1mdps"] > summary').should("contain.text", "nearest to yours");
     cy.get('[data-test-kit-cost="s6r1mdps"] > summary').should("not.contain.text", "nearest to yours");
     cy.get('[data-test-kit-cost="s2r1mdps"] [data-test-kit-team]').its("length").should("be.gte", 1);
@@ -264,7 +266,12 @@ describe("resonator briefs", () => {
     cy.get("[data-test-kit-title]").should("have.text", "Cartethyia");
 
     // the team's link into Team rankings lands on his table with the team's three resonators picked
-    cy.get('[data-test-kit-cost="s2r1mdps"] > summary', { timeout: 20000 }).click();
+    // the Team Cost nearest to the account's S2 stands open while no top team is one it can field (the test above); a
+    // card that stands closed is opened first (a tap on an open one would close it)
+    cy.get('[data-test-kit-cost="s2r1mdps"]', { timeout: 20000 }).then(($d) => {
+      if (!$d.attr("open")) cy.wrap($d).find("> summary").click();
+    });
+    cy.get('[data-test-kit-cost="s2r1mdps"]').should("have.attr", "open");
     cy.get('[data-test-kit-cost="s2r1mdps"] [data-test-kit-team-rankings]').first().click();
     cy.location("pathname").should("eq", "/rankings");
     cy.location("hash").should("match", /^#tc=s2m&r=.*Cartethyia/);
