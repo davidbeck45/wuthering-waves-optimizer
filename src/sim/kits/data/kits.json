@@ -3,7 +3,7 @@
  "generatedBy": "wuwa-tools/rotation-port/export_kits.mjs — regenerate, do not edit",
  "generated": "2026-12-02",
  "wuwaCalcCommit": "641cbb7",
- "appCommit": "b9eeefed",
+ "appCommit": "d43ecc86",
  "basis": "enemy Lv100 at 20% RES, resonators Lv90, skills Lv10, ChemX32 substats (5/5/2/2/2 rolls at the median)",
  "unit": "DPS: team damage per second, a 2 minute fight's damage over its 120 seconds",
  "costs": [
