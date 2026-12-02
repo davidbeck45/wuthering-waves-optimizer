@@ -138,7 +138,7 @@
               <ToaTimeBar :goals="floor.goals" :seconds="r.result.seconds" :crests="r.result.crests" :fight-seconds="r.result.fightSeconds" :you="youOf(r.team.id)" />
               <div v-if="r.result.extrapolated || youOf(r.team.id) !== null || r.result.error" class="flex flex-wrap gap-x-2 text-[0.7rem] mt-0.5">
                 <span v-if="r.result.error" class="text-error">engine: {{ r.result.error }}</span>
-                <span v-if="r.result.extrapolated" class="opacity-60" title="Past the end of Riley's run (opener + 3 loops, ~100 s): extrapolated at the last loop's DPS" data-test-toa-extrapolated>extrapolated</span>
+                <span v-if="r.result.extrapolated" class="opacity-60" title="Past the end of Riley's 2 minute run: extrapolated at the last full loop's DPS" data-test-toa-extrapolated>extrapolated</span>
                 <span v-if="youOf(r.team.id) !== null" class="opacity-80">you: <b class="tabular-nums">{{ clockText(youOf(r.team.id)) }}</b> <span class="opacity-60">({{ paceText(r.team.id) }})</span></span>
               </div>
               <!-- crit luck: each hit crits or not, so a run lands a little either side of the sim's average kill -->

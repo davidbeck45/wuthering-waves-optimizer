@@ -192,7 +192,7 @@ export function explainToaFloor(input: {
     question: `Explain the clear check for ${towerName} floor ${floor.floor}: how many crests my best teams get, what decides the kill time, and what would get me more crests?`,
     data: {
       page: "/endgame (Tower of Adversity clear check)",
-      measured: `${RILEY_ENGINE_NOTE} Simulated with perfect execution on one target: no dodging, phases or invulnerable windows; waves are summed as one HP pool. A kill time past the ~100 s run is extrapolated at the last loop's DPS. The game's countdown is 300 s; crest goals are seconds LEFT on it.`,
+      measured: `${RILEY_ENGINE_NOTE} Simulated with perfect execution on one target: no dodging, phases or invulnerable windows; waves are summed as one HP pool. A kill time past the run's 2 minutes is extrapolated at the last loop's DPS. The game's countdown is 300 s; crest goals are seconds LEFT on it.`,
       floor: `${towerName} ${floor.floor}`,
       "enemy level": floor.level,
       "Vigor per resonator": floor.cost,

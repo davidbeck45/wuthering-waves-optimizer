@@ -220,7 +220,7 @@ export interface RunLite {
   /** team DPS (a 2 minute fight's damage over its 120 seconds, the opener and every rotation that fits, the last cut at 2:00), DPS per report slot */
   total: number;
   bySlot: Record<string, number>;
-  /** the fight: opener + 3 loops (~100 s; nothing lands after it — a kill time past it is an extrapolation) */
+  /** the fight: 2 minutes since his c37c7f4 (nothing lands after it — a kill time past it is an extrapolation) */
   seconds: number;
   sectionSeconds: number[];
   /** damage per rotation */

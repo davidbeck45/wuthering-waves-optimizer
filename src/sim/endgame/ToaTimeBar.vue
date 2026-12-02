@@ -12,7 +12,7 @@
 
 <script setup lang="ts">
 // Wuthering Tools+ (/endgame): the 300 s clock as a bar — crest zones (boundaries at 300 − each goal), the kill time
-// filled in its crest's colour, the part past Riley's ~100 s run hatched (extrapolated), the player's own clear as a tick.
+// filled in its crest's colour, the part past Riley's 2 minute run hatched (extrapolated), the player's own clear as a tick.
 import { computed } from "vue";
 import { crestBoundaries } from "./crests";
 

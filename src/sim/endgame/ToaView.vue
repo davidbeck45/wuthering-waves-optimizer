@@ -200,7 +200,7 @@
         </span>
         <span>
           Sim, perfect execution: one target, no dodging, boss phases or invulnerable windows; waves summed as one HP pool. Kill times past
-          Riley's ~100 s run are extrapolated at the last loop's DPS. Vigor rules: check in game.
+          Riley's 2 minute run are extrapolated at the last full loop's DPS. Vigor rules: check in game.
         </span>
         <span>
           Crit luck: each hit of wuwa_calc's run crits on its own at that moment's Crit Rate; the chances come from how the damage dealt by

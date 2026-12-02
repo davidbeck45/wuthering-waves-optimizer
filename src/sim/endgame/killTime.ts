@@ -1,6 +1,7 @@
 // Wuthering Tools+ — kill time off Riley's damage curve (the ToA clear check). Pure.
 //
-// His fight is the opener plus three loops (~100 s) and nothing lands after it. A floor whose HP outlasts it is
+// His fight is 2 minutes since his c37c7f4 (the opener, the loops that finish and the one the 2:00 cut stops) and
+// nothing lands after it. A floor whose HP outlasts it is
 // extrapolated at the last loop's DPS — the steady state — scaled by any time-dependent floor effect (a DMG-taken
 // ramp) relative to what that loop already held, so a ramp still climbing at the end of the run keeps climbing.
 // A floor with several HP segments (two bosses with different RES) is fought in order on one clock: segment k
