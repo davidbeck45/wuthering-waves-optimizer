@@ -50,6 +50,8 @@ export interface RunRowLike extends RunLike {
   sectionBySlot?: SlotDamage[];
   /** the whole 2 minute fight's damage by member */
   fightBySlot?: SlotDamage;
+  /** what a fight that threw said (teamrun.ts `error`, his errored row since f63d70a): its figures are 0 */
+  error?: string;
 }
 
 /* ------------------------------------------------------------------------------ table order */
@@ -275,6 +277,8 @@ export interface TeamCard {
   /** 0 neutral (weakest row) → 1 accent (top row), his Compare column's heat (compareColumn.ts) */
   strength: number;
   members: CardMember[];
+  /** his words when this team's fight stopped (an errored row): the card reads "Could not run" instead of a 0 */
+  error: string | null;
 }
 
 /** His DPR subscript's seconds (tableview.ts `loopTime`, 4745416): the first four rotations' average, truncated to
@@ -309,6 +313,7 @@ export function teamCards<R extends RunRowLike>(
       width: shareWidth(figure, scale.ref),
       strength: strengthOf(figure, scale),
       members: mainFirst(members),
+      error: run.error ?? null,
     };
   });
 }

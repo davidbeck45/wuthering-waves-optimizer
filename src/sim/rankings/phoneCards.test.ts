@@ -116,6 +116,15 @@ describe("table order", () => {
 });
 
 describe("cards", () => {
+  it("carries a fight that threw (his errored row: figures 0, his words in `error`) so the card can say so instead of a bare 0", () => {
+    const words = "Hsin: Basic 1 is cast where it isn't valid — it needs a stack";
+    const thrown: RunRowLike = { ...run("t1", 0, 0, undefined, []), sectionTotals: [], error: words };
+    const ordered = tableOrder([{ key: "a" }, { key: "b" }], (k) => (k === "a" ? run("t0", 2000, 100) : thrown), "dpr");
+    const cards = teamCards(ordered, compareScale(ordered.map((o) => o.figure)), "dpr");
+    expect(cards.map((c) => [c.key, c.error])).toEqual([["a", null], ["b", words]]);
+    expect(cards[1]!.loop).toBeNull();
+  });
+
   it("numbers the cards, reads each as a share of the top row with the main DPS first, and keeps the loop time for DPR only", () => {
     const runs: Record<string, RunRowLike> = { a: run("t0", 2000, 100), b: run("t1", 1500, 100) };
     const ordered = tableOrder([{ key: "a" }, { key: "b" }], (k) => runs[k], "dpr");

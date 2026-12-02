@@ -80,7 +80,7 @@
             :href="hrefOf(c.key)"
             class="wt-card"
             :style="{ '--wt-k': c.strength.toFixed(3), '--wt-share': c.width.toFixed(4) }"
-            :aria-label="`#${c.rank}${c.pinned ? ' (pinned)' : ''}: ${c.members.map((m) => (m.fig ? `${m.label} ${count(m.fig.figure)}` : m.label)).join(', ')} — ${count(c.figure)} ${view.mode === 'dps' ? 'DPS' : 'DPR'}, ${c.share}`"
+            :aria-label="`#${c.rank}${c.pinned ? ' (pinned)' : ''}: ${c.members.map((m) => (m.fig ? `${m.label} ${count(m.fig.figure)}` : m.label)).join(', ')} — ${c.error ? `could not run: ${c.error}` : `${count(c.figure)} ${view.mode === 'dps' ? 'DPS' : 'DPR'}, ${c.share}`}`"
             data-test-rankings-card
             :data-team="c.key"
             @click.prevent="openRankingsTeam(c.key)">
@@ -89,7 +89,8 @@
                 <svg v-if="c.pinned" viewBox="0 0 24 24" class="wt-card__pin" fill="currentColor" aria-label="pinned" data-test-rankings-card-pinned><path d="M16 9V4h1a1 1 0 0 0 0-2H7a1 1 0 0 0 0 2h1v5a3 3 0 0 1-3 3v2h5.97v7l1 1 1-1v-7H19v-2a3 3 0 0 1-3-3z" /></svg>{{ c.rank }}
               </span>
               <span class="wt-card__share tabular-nums" data-test-rankings-card-share>{{ c.share }}</span>
-              <span class="wt-card__figure tabular-nums" data-test-rankings-card-figure>
+              <span v-if="c.error" class="wt-card__figure text-error" data-test-rankings-card-figure data-error>Could not run</span>
+              <span v-else class="wt-card__figure tabular-nums" data-test-rankings-card-figure>
                 {{ count(c.figure) }}<span v-if="c.loop != null" class="wt-card__loop" data-test-rankings-card-loop>{{ c.loop.toFixed(1) }} s loop</span>
               </span>
               <svg viewBox="0 0 24 24" class="size-4 shrink-0 opacity-40" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" /></svg>
@@ -112,6 +113,8 @@
                 </span>
               </div>
             </div>
+            <!-- his engine stopped this team's fight (an errored row): his words, so the player knows which team and why -->
+            <p v-if="c.error" class="wt-card__error" data-test-rankings-card-error>wuwa_calc stopped this team's fight at this state: {{ c.error }}</p>
             <span class="wt-card__bar" aria-hidden="true"></span>
           </a>
         </li>
@@ -373,6 +376,13 @@ onBeforeUnmount(() => {
   font-weight: 700;
   letter-spacing: -0.01em;
   text-align: right;
+}
+.wt-card__error {
+  margin: 0.4rem 0 0;
+  font-size: 0.75rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  color: oklch(var(--bc) / 0.85);
 }
 .wt-card__loop {
   display: inline-block;
