@@ -39,10 +39,10 @@ export const TAG_LABELS: Record<WhatsNewTag, string> = {
 export const WHATS_NEW: readonly WhatsNewEntry[] = [
   // ==== ADD NEW ENTRIES HERE, newest first (one block per release day, format in the header above) ====
 
-  // ---- built 2026-12-01 (batch 10: the afternoon watch caught up with Riley's update of 1 December and Ryan's #752); the ship commit sets the day they reach the site
+  // ---- on the site since 2026-12-02 (batch 10: the afternoon watch caught up with Riley's update of 1 December and Ryan's #752, then David's three asks; built 2026-12-01, shipped 2026-12-02)
   {
     id: "rankings-member-dpr",
-    date: "2026-12-01",
+    date: "2026-12-02",
     title: "Each member's own DPR on Team rankings",
     text: "On a phone every team card shows what each member deals of the team's number, with their share, and a team's page shows it under each portrait. The new switch beside DPR / DPS brings Riley's table back, where a Slot heading opens that member's Personal DPR column.",
     where: "Tools+ menu › Team rankings",
@@ -51,7 +51,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "rankings-team-page-phone",
-    date: "2026-12-01",
+    date: "2026-12-02",
     title: "A team's page fits a phone",
     text: "Tapping a team on a phone now opens a page that scrolls as one: Back, Import and the members scroll away instead of holding half the screen, the team's DPS, DPR and damage split sit at the top where they were off the edge, and the list's filter chips step aside.",
     where: "Tools+ menu › Team rankings › a team",
@@ -60,7 +60,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "reroll-spare-echoes",
-    date: "2026-12-01",
+    date: "2026-12-02",
     title: "The Re-roll advisor reads your spare echoes",
     text: "Under a resonator's five worn echoes, the Re-roll advisor now lists the echoes nobody wears, filtered by sonata set (it opens on the set they wear). Press Read and each spare goes into the slot where it does the most for that resonator: equip it as it is, the lines to lock and re-roll to beat the echo worn there, or no re-roll worth a Transducer.",
     where: "Tools+ menu › Echo Lab › Re-roll advisor",
@@ -69,7 +69,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "sync-keeps-tune-responses",
-    date: "2026-12-01",
+    date: "2026-12-02",
     title: "Sync my teams keeps your Tune responses",
     text: "Since 30 November, Sync my teams dropped the Tune Rupture and Tune Hack responses (Aemeath's Starburst, Lynae's Spectral Analysis, Mornye's Particle Jet, Rebecca's Meltdown, Lucy's Data Crash) from a team's loop, so the team read 2 to 7 % lower than Riley's run. They are pressed again. If you pressed Sync since then, press it once more.",
     where: "My account › Sync my teams",
@@ -78,7 +78,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "team-rankings-december-update",
-    date: "2026-12-01",
+    date: "2026-12-02",
     title: "Team rankings follow Riley's update of 1 December",
     text: "Riley changed when a Tune Break comes out, retimed about 30 resonators' loops and re-solved every team. Most figures move a little (the teams checked: within 3 %), and his list holds 1,016 teams the app can field. Ready-made loops and teams now count Tune responses too, so Lynae's, Mornye's, Aemeath's, Rebecca's and Lucy's read higher.",
     where: "Tools+ menu › Team rankings",
@@ -87,7 +87,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "riley-panels-on-a-phone",
-    date: "2026-12-01",
+    date: "2026-12-02",
     title: "Team rankings' pop-up panels fit a phone",
     text: "Riley's hover panels and menus now open above everything else on the page. On a phone they stay on the screen and scroll inside, a resonator's panel is a table again, and a panel, a menu or an error box no longer follows you to the next page.",
     where: "Tools+ menu › Team rankings › a team",
@@ -96,7 +96,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "cue-card-break-moves",
-    date: "2026-12-01",
+    date: "2026-12-02",
     title: "Cue cards say when the Tune Break moves, and show a wait as a wait",
     text: "In some teams the Tune Break comes out in a different place from one loop to the next: a cue card's Loop block now says so. A short wait for a cooldown reads \"Wait 0.3s\" instead of looking like a press.",
     where: "Teams › a team › Rotation",
@@ -105,7 +105,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "brief-sequence-loop-caveat",
-    date: "2026-12-01",
+    date: "2026-12-02",
     title: "Briefs explain a sequence that changes the loop and reads lower",
     text: "Where a sequence switches or reorders a resonator's loop and the step shows a small loss (Mornye's S3, Lynae's S6, Suisui's S3), the card now says the figure counts the new loop, not a weaker resonator.",
     where: "More › Resonator briefs › Mornye › S3",
