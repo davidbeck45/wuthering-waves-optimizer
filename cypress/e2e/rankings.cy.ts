@@ -1,5 +1,19 @@
 import { configOptimizer } from "./calculator/data/Cartethyia/data";
 
+/** The whole table, not a pinned count: the solve over (the box hidden), his heading counting every row and no longer
+ *  "so far", and more rows than the three she fields with her owned team. His list gains and loses teams with every
+ *  update (Cartethyia's here were 10 before his 4745416 and are 14 since, the same 14 his own S6R5 tier lists for her). */
+function wholeTable(timeout = 180000): void {
+  cy.get(".skittle-root #loading", { timeout }).should("have.attr", "hidden");
+  cy.get(".skittle-root #teamCount", { timeout }).should(($h) => {
+    const n = Number(/^(\d+) teams/.exec($h.text())?.[1]);
+    expect($h.text(), "his heading").not.to.contain("so far");
+    expect(n, "teams in his heading").to.be.greaterThan(3);
+    const rows = $h[0].ownerDocument.querySelectorAll(".skittle-root .tgrid .trow:not(.thead):not(.tghost)");
+    expect(rows.length, "rows drawn").to.equal(n);
+  });
+}
+
 /** The team page's name in the /rankings hash: his `t=` (a team code, or a row key written plain), or a plus link's older
  *  `team=` (Riley's e7a10a9 moved the detail view to its own address and renamed it; the app keeps it on /rankings). */
 const TEAM_HASH = /(^#|&)(t|team)=/;
@@ -213,7 +227,7 @@ describe("wuwa_calc rankings: My account tier (Wuthering Tools+)", () => {
     cy.get("[data-test-rankings-owned-only]").uncheck();
     cy.location("hash", { timeout: 60000 }).should("include", "own=0");
     cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
-    cy.get(".skittle-root .tgrid .trow:not(.thead):not(.tghost)", { timeout: 180000 }).should("have.length", 10);
+    wholeTable();
     cy.get(".skittle-root .tgrid").should("contain.text", "Ciaccona");
     // back to Riley's tiers: the cost falls back to his default and the owned filter is dropped
     cy.get("[data-test-rankings-riley]").click();
@@ -466,7 +480,11 @@ describe("wuwa_calc rankings: the account bar's tier, chips and Compare column (
     cy.get(`${rows} .c.baseline`).last().click({ scrollBehavior: false });
     cy.get(".skittle-root .trow.thead .c.huehead").should("have.text", "% of pinned");
     cy.get(`${rows} .c.baseline`).first().invoke("text").then((t) => expect(parseFloat(t.replace(/,/g, ""))).to.be.greaterThan(100));
+    // since his 4745416 a second quick click on the one cell already picked shuts the pick (tableblock.ts `again`) and
+    // swallows the click: on his own page too it takes one more click to unpin
     cy.get(`${rows}.isbaseline .c.baseline`).should("have.text", "100.0%").click({ scrollBehavior: false });
+    cy.get(".skittle-root .trow.thead .c.huehead").should("have.text", "% of pinned");
+    cy.get(`${rows}.isbaseline .c.baseline`).click({ scrollBehavior: false });
     cy.get(".skittle-root .trow.thead .c.huehead").should("have.text", "% of top");
   });
 
