@@ -6232,3 +6232,20 @@ What his c37c7f4 page changed under plus, and where plus meets it now (`src/sim/
 - **No banners**: `BANNER_ART` is emptied, skittle-sync copies no `images/banners`, and the `wuwa.backdrops` list is removed after a team page draws (his backdrop sits on `body`, outside the scoped styles).
 - **His figures**: DPS is a 2 minute fight's damage over its 120 seconds (`fightTotal`), DPR the average of the rotations that fight completes, the loop figure the first rotation after the opener; `compareColumn.ts` and every plus help text say so. His headings are "Team Avg DPR" (plus shows "Avg damage / rotation") and "Team DPS".
 - **The unreleased rule** (`unreleased.ts`) walks every own key of his team list, so it records the same teams after the Tier list or Roster value page hid them first.
+
+## Stock data on Riley's 4745416 (batch 10, lane `regen`, 2026-12-01)
+
+- **Regenerated, no exporter change.** His press timings (`.commit(n)` / `.hit(n)` / `.instaSwap()`), the reworked Tune
+  Break and the real-timer frames in his report reach nothing the exporters read (`cutAt`, `nextInput`, `cutFrame`,
+  `commitFrame`, `sectionSeconds`). Stock presets: 224 loops on 56 characters, 191 teams; mapper fixture 65 loops of 22
+  resonators; 0 unmatched casts on all three states; breakpoints 56 resonators, briefs 56 kits.
+- **A Tune Break and every Tune response** still come out as cast `TuneBreak`, once each where his run has them, and
+  neither mapper presses them: no stock loop or team carries a Tune response press.
+- **A stock loop's rotation time** is his last finished rotation (`sectionSeconds.at(-1)`). His own page's DPS column
+  now shows the first four rotations' average, so the two can differ by a few tenths of a second.
+- **"New order"**: Mornye's S3 rotation is the first in his kits that presses the same casts in another order (the
+  Liberation later); the brief shows it with the "new order" chip, which `kits.ts` already had.
+- **Aero Rover is in no stock team** (the one there was, Cartethyia · Ciaccona + Aero Rover, gave way to his new Cartethyia +
+  Lynae line); `roverForms.test.ts` expects stock loops and no team for Aero. An account with Cartethyia alone now
+  fields none of Cartethyia's top teams, so `/kit/cartethyia` names Riley's best team at the Team Cost nearest to the account's sequence
+  and who is missing, and opens that card.
