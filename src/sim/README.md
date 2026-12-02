@@ -6249,3 +6249,36 @@ What his c37c7f4 page changed under plus, and where plus meets it now (`src/sim/
   Lynae line); `roverForms.test.ts` expects stock loops and no team for Aero. An account with Cartethyia alone now
   fields none of Cartethyia's top teams, so `/kit/cartethyia` names Riley's best team at the Team Cost nearest to the account's sequence
   and who is missing, and opens that card.
+
+## Riley's floating things in the top layer (batch 10, lane `page`, 2026-12-01)
+
+His 97e3b9d moved everything that floats over his pages into the browser's top layer (`page/layer.ts`: `lift()`
+appends the element to `<body>`, makes it `popover="manual"` and shows it, re-showing what ranks above it in `ORDER`).
+Seen in a browser on the three hosted pages, at 1440 px and on a 412 px phone at 130 % text, light and dark:
+
+- **His look is kept** by `scripts/skittle-sync.mjs`, whose scoping lives in `scripts/skittle-scope.mjs`
+  (`scripts/skittle-scope.test.mjs`): his `[popover]` reset is written for exactly the kinds `ORDER` names, inside
+  `:where()`; `.copymenu` and `#loading` are global and hosts of his other rules. `cypress/e2e/rankingsFloating.cy.ts`
+  holds the place (his inline left/top) and the look (fixed, no 3 px popover border) of the Total DPR panel, the
+  right-click menu and a resonator's panel, desktop classic and v3 at 412 px.
+- **DaisyUI's `.stat`** (a stats card, in the app's sheet through Ryan's calculator) caught his panels' `<tr class="stat">`
+  rows: a resonator's panel on the team page came out 2,500 px wide. `skittle-theme.css` gives the rows their table-row
+  back, next to the `.stack` fix of the same kind.
+- **On a phone** a panel is a fixed box: one wider than the screen could not be scrolled to. `phone.css` § 44 holds
+  `body > .pop:popover-open` to the screen and scrolls it inside.
+- **Leaving a page** (`unmountRankings` → `dropFloating()`): a hovered panel, the copy menu and the chart's bar label
+  stayed open over the next page. Removed as his code removes them; the bar label, made once and kept, is hidden his
+  way (`hidden`). The port's old `mods.panels.clearPops()` was undefined (his `clearPops` is in dom.ts).
+- **The error box.** His `showError()` lifts `#loading` onto `<body>` and keeps it up (the page usable behind). Leaving
+  /rankings (`setOverlayAside`) or the Tier list / Roster value (`rileyPages/controller.ts`, same name) takes it out of
+  the layer into the page; the next mount lifts it again with his `lift()`. Before, it stood over the Calculator.
+- **His tab keys** (`page/tabs.ts`) are a window `keydown` listener that cancels ArrowLeft/Right on any `[role="tab"]`,
+  and stay for the session once his team page has loaded: DaisyUI's radio tabs (Ryan's Echo presets, Forte details)
+  stopped switching on the arrows. `rankings/radioTabs.ts` registers a window listener before his module that stops his
+  for an arrow on an app radio tab; his own tabs and button tabs are his.
+- **Loop seconds**: his DPR subscript is the first four rotations' average, cut to 0.1 s (`tableview.ts loopTime`,
+  4745416); the phone cards read the same through `phoneCards.ts loopSeconds()`.
+- **Tier colours**: the Board's `TIER_COLORS` follow his `TIERS` through his `:root` (T3 is his new `--mint`, #3ddc7a);
+  `tierBoard.test.ts` reads his two files.
+- Not changed: a panel lifted after a toast sits above it until the next dialog change (ToastLayer re-raises on dialogs
+  only); `--sbw` keeps the first page's `<main>` (nothing hosted reads it).
