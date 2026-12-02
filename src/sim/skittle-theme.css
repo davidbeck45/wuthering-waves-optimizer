@@ -164,6 +164,19 @@ html[data-theme-style="light"] .skittle-root .tgrid.hued .trow .c.baseline:not(.
 }
 .skittle-root .tclayout.stack > .tcside { z-index: 41; align-self: flex-start; }
 .skittle-root .tclayout.stack > .tcbody { width: auto; }
+/* Wuthering Tools+: the same collision with DaisyUI's global `.stat` (a stats card: inline grid, width 100 %, 1.5rem
+   paddings), which Ryan's calculator uses and so is always in the app's sheet. His hover panels' stat rows are
+   `<tr class="stat">` (popovers.ts statRow): each row became a grid card the panel's full width and every cell a line
+   of its own, so a resonator's panel on the team page came out 2,500 px wide, off the right of the screen. */
+.skittle-root tr.stat,
+.pop tr.stat {
+  display: table-row;
+  width: auto;
+  grid-template-columns: none;
+  column-gap: normal;
+  padding: 0;
+  border: 0;
+}
 
 /* Wuthering Tools+: phones. Riley's aside (README, standards, team cost, resonator search) stacks
    above the table below ~770 px and eats the first screen; on narrow viewports it becomes a bottom
