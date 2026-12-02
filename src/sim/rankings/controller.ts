@@ -197,11 +197,10 @@ async function loadModules(): Promise<Mods> {
   // ...and no banner art at all (batch 9 decision): his team page's backdrop goes on `body`, outside the scoped styles,
   // and never showed in the app, so skittle-sync copies no banners. With his art list empty, `bannerUrl()` names no file:
   // a pressed team link or a team page starts no fetch of a missing ./images/banners/<id>.webp
-  banners.BANNER_ART.clear();
   // ...nor an animated one (his f63d70a): a team page whose first member has an animated set would fetch
   // ./images/animated/<id>/still.webp and then ./vendor/spine-webgl.min.js with 150 MB of skeletons and textures behind
   // it, none of which the app copies. With the set list empty `backdropArt()` is null and `animateBackdrop()` never starts
-  (banners as { ANIMATED_ART?: Set<number> }).ANIMATED_ART?.clear();
+  noBackdropArt(banners);
   const pageModel = joined(model, hash, solvestore);
   pool.bindEngine({ ...solver, picksCache: model.picksCache, storeSolved: solvestore.storeSolved, solveFits: solvestore.solveFits });
   return {
@@ -1388,6 +1387,16 @@ function showBootError(err: unknown): void {
 /** Mount into `host`. The skittle DOM is created once and re-attached on later visits, because
  *  Riley's page modules cache `#app`/`#topbar` when they are first imported. */
 let fetchPatched = false;
+/** His banner and animated-art lists emptied (batch 9's decision, his f63d70a's animated sets): with both empty his
+ *  `bannerUrl()` and `backdropArt()` name no file, so neither a team page nor a pressed team link (his `watchTeamLinks`,
+ *  which roster.ts registers for the Tier list and Roster value too: `stashBackdrop` starts `new Image().src = art`)
+ *  fetches art the app does not copy. Run by every page that loads his modules, before the first press: whichever page
+ *  is opened first. */
+export function noBackdropArt(banners: { BANNER_ART: Set<unknown>; ANIMATED_ART?: Set<unknown> }): void {
+  banners.BANNER_ART.clear();
+  banners.ANIMATED_ART?.clear();
+}
+
 const DEV_PROBES = ["/__livereload", "/__solvestamp"];
 /** Riley's `loadSolves()` probes his dev server (`/__livereload` before c37c7f4, `/__solvestamp` since: the build's
  *  stamp as JSON) and, on a 200, skips the shipped solves. Vite dev and Vercel's SPA rewrite both answer every path

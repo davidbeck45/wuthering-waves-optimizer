@@ -23,7 +23,7 @@
  */
 import type { Router } from "vue-router";
 import * as pool from "../rankings/rileyPool";
-import { joined, patchFetch, updateAccountState, type AccountRegistration } from "../rankings/controller";
+import { joined, noBackdropArt, patchFetch, updateAccountState, type AccountRegistration } from "../rankings/controller";
 import { accountOwnedSet, decideOwned, ownedLine, rosterOf, type OwnedSource } from "./ownedSet";
 import { rankingsTargetOf } from "./links";
 import { RARITY, appKeyOf } from "../rankings/rileyNames";
@@ -181,10 +181,13 @@ async function loadShared(page: Page): Promise<void> {
   page.root.firstElementChild!.appendChild(ownOverlay);
   // page/hash and page/solvestore hold what moved out of page/model in his c37c7f4 (applyHash, tagTeam; storeSolved,
   // solveFits): `model` here is the joined view /rankings reads too (rankings/controller.ts `joined`)
-  const [solver, pageModel, hash, solvestore, loading] = await Promise.all([
+  const [solver, pageModel, hash, solvestore, loading, banners] = await Promise.all([
     import("@skittle/solve/solver"), import("@skittle/page/model"), import("@skittle/page/hash"),
-    import("@skittle/page/solvestore"), import("@skittle/page/loading"),
+    import("@skittle/page/solvestore"), import("@skittle/page/loading"), import("@skittle/page/banners"),
   ]);
+  // no banner or animated art, as on /rankings: his roster.ts (both pages) registers `watchTeamLinks`, and a pressed
+  // team card would otherwise fetch ./images/animated/<id>/still.webp when this page is the first one opened
+  noBackdropArt(banners);
   const model = joined(pageModel, hash, solvestore);
   // released content only, the rule /rankings applies (unreleased.ts), here too: either page may be the first one
   // opened, and his tierlist.ts / value.ts / roster.ts list the teams (`Object.entries(TEAMS)`) the moment they load.
