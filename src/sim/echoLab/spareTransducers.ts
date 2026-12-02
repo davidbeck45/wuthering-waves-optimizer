@@ -14,6 +14,7 @@ import { echoLines, makePacer, prepareCharacter, scoreBuild, statsOf, swapInto, 
 import { stableKey } from "./fingerprint";
 import { confirmDead, lineModel, lineTable } from "./lineModel";
 import { lockSetReader, type LockSetReader } from "./lockSets";
+import { rankSlots } from "./prescore";
 import { LOCK_COST_NOTE, rerollAssumptions, rerollPlans, type RerollAdviceResult, type RerollOptions } from "./rerollAdvice";
 import { outcomeKey, type NewLine } from "./rolls";
 import { menuEnergyRegen } from "../energy/energyHave";
@@ -224,4 +225,47 @@ export async function spareReroll(session: LabSession, echoId: string, target: S
   };
   session.memo.set(memoKey, result);
   return result;
+}
+
+/** A spare that cannot go on this resonator: every slot that takes it is closed by the swap rules (it would break a set
+ *  bonus, cost more Energy Regen than one roll, or cost Healing Bonus), or no slot takes it by the game's rules (none of
+ *  its cost, the main-echo slot for another species, a species the resonator wears in another slot). */
+export interface SpareNoSlot {
+  echoId: string;
+  characterId: string;
+  noSlot: true;
+}
+export type SpareForResult = SpareRerollResult | SpareNoSlot;
+export const isNoSlot = (r: SpareForResult | { error: string } | null | undefined): r is SpareNoSlot => !!r && "noSlot" in r;
+
+/**
+ * A spare judged on one resonator (the Re-roll advisor's spare echoes, 2026-12-01): it goes into the slot where it does
+ * the most among those the swap rules leave it, picked as `bestOwners` picks an owner's slot (`rankSlots`, then the
+ * exact score of each: with two slots of its cost the linear pre-score can pick the other one, and the Transducers tab
+ * reads the spare in `bestOwners`' slot), and `spareReroll` reads it there against the echo worn in that slot now.
+ */
+export async function spareRerollFor(session: LabSession, echoId: string, characterId: string, options: RerollOptions = {}, control: RunControl = {}): Promise<SpareForResult> {
+  const echo = session.echoById.get(echoId);
+  if (!echo) throw new Error(`No echo ${echoId} in the inventory`);
+  const pace = makePacer(control);
+  const lab = await prepareCharacter(session, characterId, pace);
+  if (!lab) throw new Error(`${characterId} can't be scored: ${session.skipped.get(characterId) ?? "unknown"}`);
+  const ranked = await rankSlots(session, lab, echo);
+  if (!ranked.length) return { echoId, characterId: lab.id, noSlot: true };
+  let slot = ranked[0]!.slot;
+  if (ranked.length > 1) {
+    let best = -Infinity;
+    for (const r of ranked) {
+      await pace();
+      let avg: number;
+      try {
+        avg = await scoreBuild(session, lab, swapInto(session, lab, session.account.echoes, echoId, r.slot), session.account.echoes);
+      } catch {
+        continue;
+      }
+      // a tie keeps the pre-score's order, as bestOwners' stable sort does
+      if (avg > best) [best, slot] = [avg, r.slot];
+    }
+  }
+  return spareReroll(session, echoId, { characterId: lab.id, slot }, options, control);
 }

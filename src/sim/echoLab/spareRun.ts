@@ -10,11 +10,13 @@ import { CANCELLED } from "./core";
 import { getEchoLabClient } from "./echoLabClient";
 import type { RerollOptions } from "./rerollAdvice";
 import { rerollOptionsFor } from "./rerollPick";
-import type { SpareRerollResult, SpareTarget } from "./spareTransducers";
+import type { SpareForResult, SpareRerollResult, SpareTarget } from "./spareTransducers";
 import { rerollExtraKey, type RerollExtra } from "./transducerView";
 import { useEchoLab } from "./useEchoLab";
 
 export type SpareAnswer = SpareRerollResult | { error: string };
+/** A spare judged on one resonator (the Re-roll advisor's spare echoes): its slot is the engine's pick, or none. */
+export type SpareForAnswer = SpareForResult | { error: string };
 
 export interface SpareItem {
   echoId: string;
@@ -23,6 +25,8 @@ export interface SpareItem {
 
 /** answers by `spareKey` */
 const answers = shallowReactive(new Map<string, SpareAnswer>());
+/** the Re-roll advisor's answers by `spareForKey` */
+const forAnswers = shallowReactive(new Map<string, SpareForAnswer>());
 /** how many spares the player asked to read, by account fingerprint: the tab reads on to there when it opens again, and
  *  reads the same spares again when one of the tab's switches changes the job (as the ranking does) */
 const asked = shallowReactive(new Map<string, number>());
@@ -37,6 +41,8 @@ const epochOf = (): string => {
 
 export const spareKey = (fingerprint: string, extra: RerollExtra | undefined, epoch: string, item: SpareItem): string =>
   `${fingerprint}|${rerollExtraKey(extra)}|${epoch}|${item.echoId}|${item.target.characterId}|${item.target.slot}`;
+
+export const spareForKey = (fingerprint: string, epoch: string, characterId: string, echoId: string): string => `${fingerprint}|for|${epoch}|${characterId}|${echoId}`;
 
 const isCancel = (err: unknown): boolean => err instanceof Error && (err.name === CANCELLED || err.name === "AbortError");
 const errorText = (err: unknown): string => (err instanceof Error ? err.message : String(err));
@@ -101,11 +107,49 @@ export function useSpareRun() {
     }
   }
 
-  return { answerOf, askedOf, ask, stopAt, run };
+  /** the Re-roll advisor's answer for one spare on one resonator, null when not read yet */
+  function answerFor(fp: string, characterId: string, echoId: string): SpareForAnswer | null {
+    return forAnswers.get(spareForKey(fp, epochOf(), characterId, echoId)) ?? null;
+  }
+
+  /** Reads the spares not read yet on one resonator, in order, one job at a time (the Re-roll tab's options: a need of
+   *  theirs counts, with none known their Energy Regen lines are kept). An answer that failed is asked again. */
+  async function runFor(fp: string, characterId: string, echoIds: readonly string[], signal: AbortSignal): Promise<void> {
+    const epoch = epochOf();
+    const todo = echoIds.filter((id) => {
+      const a = forAnswers.get(spareForKey(fp, epoch, characterId, id));
+      return !a || "error" in a;
+    });
+    if (!todo.length) return;
+    const { account } = lab.snapshot();
+    let needs: Record<string, number> = {};
+    let free: string[] = [];
+    try {
+      needs = await erNeedsOf(useEnergyNeeds());
+      free = await erFreeOf(useEnergyNeeds());
+    } catch {
+      needs = {};
+      free = [];
+    }
+    const options = spareOptions(needs, characterId, undefined, free);
+    for (const echoId of todo) {
+      if (signal.aborted) return;
+      try {
+        const result = await getEchoLabClient().run({ kind: "spareRerollFor", echoId, characterId, options }, account, { signal });
+        forAnswers.set(spareForKey(fp, epoch, characterId, echoId), result);
+      } catch (err) {
+        if (isCancel(err) || signal.aborted) return;
+        forAnswers.set(spareForKey(fp, epoch, characterId, echoId), { error: errorText(err) });
+      }
+    }
+  }
+
+  return { answerOf, askedOf, ask, stopAt, run, answerFor, runFor };
 }
 
 /** for tests: forget every answer */
 export function resetSpareRun(): void {
   answers.clear();
+  forAnswers.clear();
   asked.clear();
 }

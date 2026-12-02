@@ -9,7 +9,7 @@ import { engineView, type EngineViewOptions, type EngineViewResult } from "./eng
 import { farmNext, farmTeam, type FarmNextResult, type FarmOptions, type FarmTeamResult } from "./farmNext";
 import { rerollAdvice, type RerollAdviceResult, type RerollOptions } from "./rerollAdvice";
 import { rerollOutcome, type RerollOutcomeResult } from "./rerollOutcome";
-import { spareReroll, type SpareRerollResult, type SpareTarget } from "./spareTransducers";
+import { spareReroll, spareRerollFor, type SpareForResult, type SpareRerollResult, type SpareTarget } from "./spareTransducers";
 import { rollQuality, type RollQualityOptions, type RollQualityResult, type RollQualityTarget } from "./rollQuality";
 import { rollRatings, type RollRatingItem, type RollRatingOptions, type RollRatingsResult } from "./rollRatings";
 import { setLab, setLabTeam, type SetLabOptions, type SetLabResult, type SetLabTeamResult } from "./setLab";
@@ -44,6 +44,7 @@ export type EchoLabJob =
   | { kind: "potential"; echoId: string; target: PotentialTarget; options?: PotentialOptions }
   | { kind: "reroll"; characterId: string; slot: number; options?: RerollOptions }
   | { kind: "spareReroll"; echoId: string; target: SpareTarget; options?: RerollOptions }
+  | { kind: "spareRerollFor"; echoId: string; characterId: string; options?: RerollOptions }
   | { kind: "rerollOutcome"; characterId: string; slot: number; lines: Array<{ key: string; value: number }>; erNeed?: number | null }
   | { kind: "engineView"; characterId: string; options?: EngineViewOptions }
   | { kind: "tunerPlan"; options?: TunerPlanOptions }
@@ -61,6 +62,7 @@ export interface EchoLabResultMap {
   potential: EchoPotentialResult;
   reroll: RerollAdviceResult;
   spareReroll: SpareRerollResult;
+  spareRerollFor: SpareForResult;
   rerollOutcome: RerollOutcomeResult;
   engineView: EngineViewResult;
   tunerPlan: TunerCandidatesResult;
@@ -127,6 +129,8 @@ export async function runJob(session: LabSession, job: EchoLabJob, control: RunC
       return rerollAdvice(session, job.characterId, job.slot, job.options, control);
     case "spareReroll":
       return spareReroll(session, job.echoId, job.target, job.options, control);
+    case "spareRerollFor":
+      return spareRerollFor(session, job.echoId, job.characterId, job.options, control);
     case "rerollOutcome":
       return rerollOutcome(session, job.characterId, job.slot, job.lines, control, { erNeed: job.erNeed });
     case "engineView":

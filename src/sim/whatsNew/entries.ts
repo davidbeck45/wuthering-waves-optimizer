@@ -59,6 +59,15 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
     tag: "fix",
   },
   {
+    id: "reroll-spare-echoes",
+    date: "2026-12-01",
+    title: "The Re-roll advisor reads your spare echoes",
+    text: "Under a resonator's five worn echoes, the Re-roll advisor now lists the echoes nobody wears, filtered by sonata set (it opens on the set they wear). Press Read and each spare goes into the slot where it does the most for that resonator: equip it as it is, the lines to lock and re-roll to beat the echo worn there, or no re-roll worth a Transducer.",
+    where: "Tools+ menu › Echo Lab › Re-roll advisor",
+    link: "/echo-lab?tab=reroll",
+    tag: "better",
+  },
+  {
     id: "sync-keeps-tune-responses",
     date: "2026-12-01",
     title: "Sync my teams keeps your Tune responses",
