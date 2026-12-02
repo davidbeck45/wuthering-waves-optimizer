@@ -74,25 +74,26 @@ describe("wuwa_calc stock presets", () => {
 
   it("lists Lily's own loop on her released kit: no motion value differs from the game's", () => {
     openPresetsOf("Lily", "Lily");
-    cy.contains("[data-test-rotations-presets] .card", "Lily S6 Lullaby R5 · Phrolova + Qiuyuan · S6R5 (wuwa_calc)")
+    cy.contains("[data-test-rotations-presets] .card", "Lily S6 Lullaby R5 · Lynae + Iuno · S6R5 (wuwa_calc)")
       .invoke("text")
-      .should("match", /Team: Phrolova \+ Qiuyuan: [\d,]+ DPS for Lily of [\d,]+ team DPS/)
+      .should("match", /Team: Lynae \+ Iuno: [\d,]+ DPS for Lily of [\d,]+ team DPS/)
       // her kit was the 3.8 beta's until Riley's 2026-11-21 update, and the card listed the values that differed
       .and("not.match", /differ/);
     everyCardIsFieldable();
-    cy.contains("[data-test-rotations-presets] .card", "Lily S6 Lullaby R5 · Phrolova + Qiuyuan · S6R5 (wuwa_calc)").within(() => {
+    cy.contains("[data-test-rotations-presets] .card", "Lily S6 Lullaby R5 · Lynae + Iuno · S6R5 (wuwa_calc)").within(() => {
       cy.contains("button", "Import").click({ force: true });
     });
     cy.get("[data-test-rotations-presets-modal]").should("not.have.attr", "open");
-    cy.get('[data-test-rotation-item-by-name*="Phrolova + Qiuyuan"]').should("exist");
+    cy.get('[data-test-rotation-item-by-name*="Lynae + Iuno"]').should("exist");
   });
 
   // 2026-11-04: each state keeps three loops the app can play, whatever its best ran beside. Hiyuki's only stock build
   // on a 4-cost ATK% was her S6R1 loop beside Lily and Lucilla; on Riley's 2026-11-22 table it is Chisa + Lucilla, a loop
-  // that presses what one of her 4-cost Crit DMG loops presses, kept since the emitter dedupes by echo build too
-  it("keeps Hiyuki's stock build on 43311 ATK: her loop beside Chisa and Lucilla", () => {
+  // that presses what one of her 4-cost Crit DMG loops presses, kept since the emitter dedupes by echo build too. On
+  // Riley's 4745416 (2026-12-01) the S6R5 loop beside Suisui and Lynae is the one on a 4-cost ATK%
+  it("keeps Hiyuki's stock build on 43311 ATK: her loop beside Suisui and Lynae", () => {
     openPresetsOf("Hiyuki", "Hiyuki");
-    cy.contains("[data-test-rotations-presets] .card", "Chisa + Lucilla · S6R5 DPS · S0R1 team (wuwa_calc)").should("contain.text", "main stats 43311 ATK");
+    cy.contains("[data-test-rotations-presets] .card", "Hiyuki S6 Frostburn R5 · Suisui + Lynae · S6R5 (wuwa_calc)").should("contain.text", "main stats 43311 ATK");
     everyCardIsFieldable();
   });
 
