@@ -2,8 +2,8 @@
   <div class="rv-tl-row mt-3" data-test-rotation-cumulative>
     <div class="rv-tl-gutter text-xs self-start pt-1">
       <div class="text-[11px] uppercase tracking-wider opacity-60">Damage dealt</div>
-      <div class="text-lg font-bold tabular-nums">{{ compact(inRange) }}</div>
-      <div class="opacity-60">in {{ ((scale.to - scale.from) / scale.fps).toFixed(1) }} s · {{ compact(inRange / Math.max(0.001, (scale.to - scale.from) / scale.fps)) }} DPS</div>
+      <div class="text-lg font-bold tabular-nums" data-test-rotation-cumulative-damage>{{ compact(measured.damage) }}</div>
+      <div class="opacity-60">in {{ measured.seconds.toFixed(1) }} s · {{ compact(measured.dps) }} DPS</div>
     </div>
     <svg :width="scale.width" :height="H" class="block overflow-visible text-base-content" aria-hidden="true">
       <rect x="0" y="0" :width="scale.width" :height="H" fill="currentColor" fill-opacity="0.025" rx="3" />
@@ -34,6 +34,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import type { KillTime, RotationModel } from "./extract";
+import { spanOf } from "./span";
 import { curvePoints, damageAt, hpText, xOf, type Scale } from "./timelineScale";
 
 const props = defineProps<{ model: RotationModel; scale: Scale; hp: number[] }>();
@@ -44,7 +45,10 @@ const compact = (n: number): string => (n >= 1e6 ? `${(n / 1e6).toFixed(2)}M` : 
 const kills = computed<KillTime[]>(() => props.hp.map((hp) => props.model.killAt(hp)).filter((k): k is KillTime => !!k));
 const start = computed(() => damageAt(props.model, props.scale.from));
 const end = computed(() => damageAt(props.model, props.scale.to));
-const inRange = computed(() => end.value - start.value);
+/** the lanes on screen, measured by the span strip's own rule (a hit belongs to the span that starts where it lands):
+ *  the figure here and the strip's above it are one number for the opener, a loop and a dragged span. On "Whole
+ *  fight" the strip runs on to the fight's end where the lanes stop at the last full loop, and says so itself. */
+const measured = computed(() => spanOf(props.model, props.scale.from, props.scale.to));
 /** y: absolute damage on the fight, from the range's own start to its end (and up to an HP line it kills) */
 const yMax = computed(() => {
   const inView = props.hp.filter((hp) => hp > start.value && hp <= end.value);

@@ -18,9 +18,9 @@
     </summary>
     <div class="mt-2 max-w-prose rounded-box border border-base-300 bg-base-100 px-3 py-2 text-xs leading-relaxed" data-test-rotation-effort-about>
       <p>
-        Counted over {{ effort.basis === "loop" ? "the loops" : "the whole fight" }} ({{ effort.seconds.toFixed(1) }} s): <b>{{ effort.presses }}</b> button presses (a chain counts each stage),
-        <b>{{ effort.swaps }}</b> {{ effort.swaps === 1 ? "swap" : "swaps" }} and <b>{{ effort.cancels }}</b> {{ effort.cancels === 1 ? "press" : "presses" }} cut short by a dodge or a jump, which is one more button each.
-        That is {{ effort.inputs }} inputs, {{ Math.round(effort.perMinute) }} a minute.
+        Counted over {{ effort.basis === "loop" ? "the loops" : "the whole fight" }} ({{ effort.seconds.toFixed(1) }} s): <b>{{ effort.presses }}</b> button presses (a chain counts each stage, a dodge and a jump are presses too)
+        and <b>{{ effort.swaps }}</b> {{ effort.swaps === 1 ? "swap" : "swaps" }}. That is {{ effort.inputs }} inputs, {{ Math.round(effort.perMinute) }} a minute.
+        <template v-if="effort.cancels"> Of the presses, <b>{{ effort.cancels }}</b> {{ effort.cancels === 1 ? "is" : "are" }} cut short by the dodge or the jump that follows.</template>
       </p>
       <p class="mt-1.5">
         <b>{{ label }}</b> means {{ means }}: this loop asks for more inputs a minute than {{ percent }} % of them

@@ -4,10 +4,12 @@
 // the member on field changes, how many presses end on a dodge or a jump. Counted off the cue card's own chips
 // (extract.ts), over the loops only: the opener is played once and is no measure of the minute after it.
 //
-//   presses   attacks, skills, echoes, Liberations, jumps, Tune Breaks; a folded chain counts its stages
+//   presses   attacks, skills, echoes, Liberations, dodges, jumps, Tune Breaks; a folded chain counts its stages
 //   swaps     times the member on field changes (the Intro and the Outro a swap plays are that one press)
-//   cancels   presses cut short by a dodge or a jump: one more button each
-//   inputs    presses + swaps + cancels, and `perMinute` the same over a minute
+//   inputs    presses + swaps, and `perMinute` the same over a minute
+//   cancels   how many of the presses are cut short by a dodge or a jump. Not one more button: the dodge or the jump
+//             that cuts a press is the next press on the card (his `nextInput`; on all 946 teams every cut press is
+//             followed by its own Dash, Jump or jump-started chip), so it is counted there, once
 //
 // What it is not: a rating of timing windows. wuwa_calc times every press on its earliest frame and carries no
 // window widths, so a loop with one frame-tight cancel and a loop with forty easy presses can read alike. The page
@@ -48,7 +50,7 @@ export const QUICK_SWAP_SECONDS = 1.5;
  *  all 946 released teams with no account (everyone S0 on their signature at R1, ChemX32 substats), traced on the fork's
  *  641cbb7 on 2026-12-03. Fixed numbers on purpose: a level that moved with every update of his list would change under
  *  a team nobody touched. Measure again after a large change of his rotations (src/sim/README.md, "Rotation effort"). */
-export const EFFORT_PERCENTILES = [58.1, 71.9, 75.7, 78.9, 81.0, 83.7, 85.6, 87.1, 88.8, 91.2, 93.6, 96.0, 97.9, 100.8, 103.6, 105.9, 108.8, 112.8, 117.0, 121.5, 136.8];
+export const EFFORT_PERCENTILES = [56.5, 69.6, 72.8, 75.5, 77.6, 79.2, 81.5, 82.4, 84.0, 85.2, 86.4, 88.1, 89.6, 91.2, 93.2, 95.2, 97.9, 100.2, 104.0, 109.3, 120.6];
 export const EFFORT_BASIS = "946 released wuwa_calc teams at S0 on signature weapons, engine 641cbb7";
 
 /** Where a level starts, in inputs a minute: the quartiles of that list. */
@@ -115,9 +117,10 @@ export function effortOf(model: Pick<RotationModel, "visits">): Effort {
       else if (c.cancel === "hold") holds++;
     }
   }
-  // every visit begins with the swap that brought its member on field, the fight's first included: the loop comes round
-  const swaps = visits.length > 1 ? visits.length : 0;
-  const inputs = presses + swaps + cancels;
+  // a loop comes round, so each of its visits begins with the swap that brought its member on field; a fight measured
+  // whole begins with its first member already there
+  const swaps = visits.length > 1 ? (basis === "loop" ? visits.length : visits.length - 1) : 0;
+  const inputs = presses + swaps;
   const perMinute = seconds > 0 ? (inputs * 60) / seconds : 0;
   return {
     basis,

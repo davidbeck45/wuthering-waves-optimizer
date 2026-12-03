@@ -6,7 +6,7 @@
       <span class="text-xs tabular-nums rv-span-dim whitespace-nowrap" data-test-rotation-span-time>{{ clockOf(span.from) }} to {{ clockOf(span.to) }} · {{ span.seconds.toFixed(1) }} s</span>
       <span class="text-sm tabular-nums ml-auto max-sm:ml-0 max-sm:basis-full" data-test-rotation-span-figures>
         <b data-test-rotation-span-damage>{{ compact(span.damage) }}</b> damage ·
-        <b data-test-rotation-span-dps>{{ int(span.dps) }}</b> DPS<template v-if="versus && kind !== 'fight'"> <span class="rv-span-dim">({{ versus }})</span></template>
+        <b data-test-rotation-span-dps>{{ int(span.dps) }}</b> DPS<span v-if="versus && kind !== 'fight'" class="rv-span-dim" data-test-rotation-span-versus>{{ " " }}({{ versus }})</span>
       </span>
     </div>
     <template v-if="span.damage > 0">
@@ -16,7 +16,8 @@
       <ul class="mt-1.5 flex flex-wrap gap-x-4 gap-y-0.5 text-xs" data-test-rotation-span-parts>
         <li v-for="p in span.parts" :key="p.name" class="inline-flex items-baseline gap-1.5 whitespace-nowrap">
           <span class="inline-block size-2 rounded-full self-center" :class="p.member >= 0 ? 'rv-hue-dot' : 'rv-span-other'" :style="{ '--hue': hueOf(p) }" aria-hidden="true"></span>
-          <span :class="p.member >= 0 ? 'rv-hue-text font-semibold' : 'font-semibold'" :style="{ '--hue': hueOf(p) }">{{ p.name }}</span>
+          <!-- the dot carries the member's colour; the name stays the text colour (a hue as ink fell to 4.39 : 1 in Gruvbox dark) -->
+          <span class="font-semibold">{{ p.name }}</span>
           <span class="tabular-nums">{{ shareText(p.share) }}</span>
           <span class="tabular-nums rv-span-dim">{{ compact(p.damage) }}</span>
         </li>

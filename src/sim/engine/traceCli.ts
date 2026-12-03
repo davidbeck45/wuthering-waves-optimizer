@@ -95,7 +95,7 @@ export function printTrace(s: TraceSummary): void {
       }),
     ]),
   );
-  console.log(`\nTo play: ${effortLine(s.effort)} (busier than ${Math.round(s.effort.percentile * 100)} % of wuwa_calc's teams; counts presses, swaps and cancels over the loops, not timing windows)`);
+  console.log(`\nTo play: ${effortLine(s.effort)} (busier than ${Math.round(s.effort.percentile * 100)} % of wuwa_calc's teams; counts presses and swaps over the loops, not timing windows)`);
   if (s.members.some((m) => !m.owned)) console.log("\n* not on this account: runs at S0 with the signature at R1");
   if (s.candidates.length > 1) console.log(`\nVariants: ${s.candidates.map((c) => `${c.teamKey} ${c.total == null ? c.reason : int(c.total)}`).join(" · ")}`);
   console.log("\nER need = what this team's wuwa_calc loop asks each Liberation to be paid at (or the kit's own floor, if higher); gear ER = the constant ER the run's gear wears.");

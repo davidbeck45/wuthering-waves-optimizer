@@ -179,8 +179,20 @@ describe("rotation view", () => {
     // a loop: its own seconds and DPS, held against the fight's
     cy.get('[data-test-rotation-range-option="loop1"]').click();
     cy.get('[data-test-rotation-span][data-span-kind="loop"]').should("be.visible");
-    cy.get("[data-test-rotation-span-figures]").invoke("text").should("match", /the fight's (own )?DPS/);
+    // "79,774 DPS (6 % above the fight's DPS)": the bracket stands off the figure (it ran into it once)
+    cy.get("[data-test-rotation-span-figures]")
+      .invoke("text")
+      .should("match", / DPS \((\d+\u00a0% (above|below) the fight's DPS|the fight's own DPS)\)\s*$/);
     cy.get("[data-test-rotation-span-tail]").should("not.exist");
+    // the chart under the lanes and the strip above them measure one range by one rule: one figure
+    const chartIsTheStrip = (): void => {
+      cy.get("[data-test-rotation-span-damage]")
+        .invoke("text")
+        .then((damage) => {
+          cy.get("[data-test-rotation-cumulative-damage]").should("have.text", damage);
+        });
+    };
+    chartIsTheStrip();
     // a span dragged across the lanes is measured too, and Reset zoom goes back to the loop
     cy.get(".rv-tl").then(($tl) => {
       const box = $tl[0]!.getBoundingClientRect();
@@ -192,6 +204,7 @@ describe("rotation view", () => {
     });
     cy.get('[data-test-rotation-span][data-span-kind="zoom"]').should("be.visible").and("contain.text", "Your span").and("contain.text", "A hit counts where it lands");
     cy.get("[data-test-rotation-span-time]").invoke("text").should("match", /\d:\d\d\.\d\d to \d:\d\d\.\d\d · \d+\.\d s/);
+    chartIsTheStrip();
     cy.get("[data-test-rotation-zoom-reset]").click();
     cy.get('[data-test-rotation-span][data-span-kind="loop"]').should("be.visible");
   });

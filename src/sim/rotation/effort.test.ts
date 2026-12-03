@@ -33,28 +33,38 @@ const visit = (index: number, member: number, section: number, seconds: number, 
 });
 
 describe("effort: the count", () => {
-  it("counts presses, swaps and dodge or jump cancels over the loops, and leaves the opener out", () => {
+  it("counts presses and swaps over the loops, and leaves the opener out", () => {
     const visits = [
       // the opener: 100 presses that must not count
       visit(0, 0, 0, 10, [chip("basic", 100)]),
-      // loop 1: Intro (the swap's), BA×3 ending on a jump, E, Outro (the swap's)
-      visit(1, 0, 1, 6, [chip("intro"), chip("basic", 3, "jump"), chip("skill"), chip("outro")]),
+      // loop 1: Intro (the swap's), BA×3 cut by a jump, that Jump, E, Outro (the swap's)
+      visit(1, 0, 1, 6, [chip("intro"), chip("basic", 3, "jump"), chip("jump"), chip("skill"), chip("outro")]),
       // loop 1: a wait is no press, a hold is no extra button, a swap cancel is the swap already counted
       visit(2, 1, 1, 4, [chip("intro"), chip("wait"), chip("heavy", 1, "hold"), chip("liberation", 1, "swap")]),
     ];
     const e = effortOf({ visits });
     expect(e.basis).toBe("loop");
     expect(e.seconds).toBe(10);
-    expect(e.presses).toBe(3 + 1 + 1 + 1);
+    expect(e.presses).toBe(3 + 1 + 1 + 1 + 1);
     expect(e.swaps).toBe(2);
     expect(e.cancels).toBe(1);
     expect(e.holds).toBe(1);
-    expect(e.inputs).toBe(6 + 2 + 1);
+    expect(e.inputs).toBe(7 + 2);
     expect(e.perMinute).toBeCloseTo((9 * 60) / 10, 9);
     expect(e.cancelsPerMinute).toBeCloseTo(6, 9);
     expect(e.swapEvery).toBe(5);
     expect(e.shortestVisit).toBe(4);
     expect(e.quickSwaps).toBe(0);
+  });
+
+  it("a press cut by a dodge or a jump adds no button of its own: the dodge or the jump is the next press, counted there", () => {
+    const plain = effortOf({ visits: [visit(0, 0, 1, 6, [chip("heavy"), chip("jump"), chip("plunge")]), visit(1, 1, 1, 6, [chip("skill"), chip("other")])] });
+    const cut = effortOf({ visits: [visit(0, 0, 1, 6, [chip("heavy", 1, "jump"), chip("jump"), chip("plunge")]), visit(1, 1, 1, 6, [chip("skill", 1, "dodge"), chip("other")])] });
+    expect(cut.cancels).toBe(2);
+    expect(plain.cancels).toBe(0);
+    expect(cut.inputs).toBe(plain.inputs);
+    expect(cut.inputs).toBe(5 + 2);
+    expect(cut.perMinute).toBe(plain.perMinute);
   });
 
   it("a chip never counts for less than one press, and a Tune Break and a jump are presses", () => {
@@ -74,6 +84,16 @@ describe("effort: the count", () => {
     expect(e.swaps).toBe(0);
     expect(e.swapEvery).toBeNull();
     expect(e.perMinute).toBe(30);
+  });
+
+  it("a fight measured whole starts with its first member on field: two stays are one swap, where a loop's two are two", () => {
+    const fight = effortOf({ visits: [visit(0, 0, 0, 10, [chip("basic", 4)]), visit(1, 1, 0, 10, [chip("skill")])] });
+    expect(fight.basis).toBe("fight");
+    expect(fight.swaps).toBe(1);
+    expect(fight.inputs).toBe(5 + 1);
+    expect(fight.swapEvery).toBe(20);
+    const loop = effortOf({ visits: [visit(0, 0, 1, 10, [chip("basic", 4)]), visit(1, 1, 1, 10, [chip("skill")])] });
+    expect(loop.swaps).toBe(2);
   });
 
   it("a stay under the quick-swap length is counted as one", () => {
@@ -150,7 +170,8 @@ describe("effort: on a real run (the fixture)", () => {
     const loops = model.visits.filter((v) => v.section >= 1 && !v.wrap);
     expect(e.seconds).toBeCloseTo(loops.reduce((a, v) => a + v.seconds, 0), 9);
     expect(e.swaps).toBe(loops.length);
-    expect(e.inputs).toBe(e.presses + e.swaps + e.cancels);
+    expect(e.inputs).toBe(e.presses + e.swaps);
+    expect(e.cancels).toBeLessThan(e.presses);
     expect(e.presses).toBeGreaterThan(e.swaps);
     expect(e.perMinute).toBeGreaterThan(30);
     expect(e.perMinute).toBeLessThan(300);
@@ -163,6 +184,25 @@ describe("effort: on a real run (the fixture)", () => {
     const loops = model.visits.filter((v) => v.section >= 1 && !v.wrap);
     const shown = loops.flatMap((v) => v.chips).filter((c) => c.kind !== "intro" && c.kind !== "outro" && c.kind !== "wait").length;
     expect(e.presses).toBeGreaterThanOrEqual(shown);
+  });
+
+  it("every press a dodge or a jump cuts is followed by the press that cut it, so the cut is no button of its own", () => {
+    const loops = model.visits.filter((v) => v.section >= 1 && !v.wrap);
+    let cuts = 0;
+    for (const v of loops) {
+      v.chips.forEach((c, i) => {
+        if (c.cancel !== "dodge" && c.cancel !== "jump") return;
+        cuts++;
+        const next = v.chips[i + 1];
+        expect(next, `${c.name} is cut by a ${c.cancel} and nothing follows it`).toBeTruthy();
+        const row = RUN.rows[next!.rows[0]!]!;
+        // the Dash or the Jump as a press of its own, or a press the jump button starts (a leap attack)
+        if (c.cancel === "dodge") expect(row.cast).toBe("Dash");
+        else expect(row.cast === "Jump" || next!.kind === "basic" || next!.kind === "air" || next!.kind === "plunge", `${c.name} → ${row.action}`).toBe(true);
+      });
+    }
+    expect(cuts).toBe(e.cancels);
+    expect(cuts).toBeGreaterThan(0);
   });
 
   it("the one-line text names the level, the count and the swaps", () => {
@@ -250,8 +290,8 @@ describe("span: a stretch of the fight, measured", () => {
   });
 
   it("says above or below the fight's DPS in whole percents", () => {
-    expect(vsFightText({ vsFight: 1.124 })).toBe("12 % above the fight's DPS");
-    expect(vsFightText({ vsFight: 0.92 })).toBe("8 % below the fight's DPS");
+    expect(vsFightText({ vsFight: 1.124 })).toBe("12\u00a0% above the fight's DPS");
+    expect(vsFightText({ vsFight: 0.92 })).toBe("8\u00a0% below the fight's DPS");
     expect(vsFightText({ vsFight: 1.004 })).toBe("the fight's own DPS");
     expect(vsFightText({ vsFight: null })).toBeNull();
   });
