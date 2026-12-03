@@ -39,6 +39,53 @@ export const TAG_LABELS: Record<WhatsNewTag, string> = {
 export const WHATS_NEW: readonly WhatsNewEntry[] = [
   // ==== ADD NEW ENTRIES HERE, newest first (one block per release day, format in the header above) ====
 
+  // ---- batch 14 (David: "Look into wuwalab.com, check for any features we can add. Add them"); built 2026-12-03, dated when it ships
+  {
+    id: "team-buffs",
+    date: "2026-12-03",
+    title: "Buff finder: every buff a teammate can bring",
+    text: "One list of every team buff in the game, from resonator kits, weapons, Sonata Effects and echoes, sorted by what it raises. Pick a resonator and the list keeps the buffs that reach their damage, with how much of it each one reaches, and what your account already has comes first.",
+    where: "Tools+ menu › Buff finder",
+    link: "/buffs",
+    tag: "page",
+  },
+  {
+    id: "rotation-effort",
+    date: "2026-12-03",
+    title: "Rotation cue cards say how busy a loop is to play",
+    text: "Under a team's DPS, a level from Light to Intense: the button presses, swaps and dodge or jump cancels its loop asks for each minute, held against every team on Riley's list. It counts what your hands do, not how exact the timing is, and says so.",
+    where: "Tools+ menu › Rotation cue cards › open a team",
+    link: "/rotation",
+    tag: "tool",
+  },
+  {
+    id: "rotation-span",
+    date: "2026-12-03",
+    title: "The fight timeline measures the stretch you are looking at",
+    text: "Above the lanes, the damage and DPS of the range on screen and who dealt it: the whole fight, the opener, one loop, or, on a computer, any span you drag across the lanes. A burst window now has a number.",
+    where: "Tools+ menu › Rotation cue cards › open a team › Fight timeline",
+    link: "/rotation",
+    tag: "tool",
+  },
+  {
+    id: "verina-outro-team",
+    date: "2026-12-03",
+    title: "Verina's Outro amplifies the whole team",
+    text: "Her Outro heals the next character and gives every teammate 15 % DMG Amplify. A saved team's damage, and the team buffs taken from your own builds, gave the amplify only to whoever came on after her, so a team with Verina can read a little higher now for its third member.",
+    where: "Teams › a team with Verina",
+    link: "/teams",
+    tag: "fix",
+  },
+  {
+    id: "link-previews",
+    date: "2026-12-03",
+    title: "A pasted link shows what it leads to",
+    text: "A link to a Tools+ page or a resonator brief, pasted into Discord or a chat, now shows the page's name, a line about it and a picture, where it used to show the bare site title.",
+    where: "Paste any Tools+ link into a chat",
+    link: "/kit",
+    tag: "better",
+  },
+
   // ---- batch 13 (David: "Do we have an endstate matrix team planner? If not can you build that"); built 2026-12-02, dated when it ships
   {
     id: "matrix-plan",

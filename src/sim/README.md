@@ -418,9 +418,10 @@ nothing is ever written back. Output is JSON when piped, a table on a terminal (
 | `sync-teams [-o file] [--dry-run] [--subs mode] [--rotations]` | "Sync my teams" headless (§ C4): every wuwa_calc team re-imported at the account's own state — actions, per-tick negative-status stacks, enemy settings and handoffs from the run — written to a new export (`<source>_synced.json` by default; a plain export is never overwritten), with the per-team report; `--rotations` also saves each member's loop to that character's rotations (replacing one of the same name) |
 | `team <one> --json` | also lists `actionRows`: every action's own normal / average / crit damage in execution order (what the audit compared against Riley's per-cast averages) |
 | `snapshot [-o file]` | every character's stats + saved rotations and every team, as JSON (stamps the app commit) |
-| `trace <team> [--subs mine\|standard\|high] [--full]` | Riley's traced team run at the account (the Riley run seam): members, DPS, seconds, energy needs. `<team>` is a wuwa_calc key (t404), a saved team or three names; `--full` prints the whole RunLite as JSON |
+| `trace <team> [--subs mine\|standard\|high] [--full]` | Riley's traced team run at the account (the Riley run seam): members, DPS, seconds, energy needs, and how busy the loop is to play (§ Batch 14, effort). `<team>` is a wuwa_calc key (t404), a saved team or three names; `--full` prints the whole RunLite as JSON |
 | `toa [--limit n]` | the `/endgame` clear check: this season's timed Tower of Adversity floors with the best teams' kill times and crests, then a Vigor-legal plan for all 12 stages |
 | `matrix [--emergency name] [--exclude names] [--pin A+B+C] [--ban A+B+C] [--max-teams n] [--teams]` | the `/matrix` plan (§ Matrix plan): every team the account can field solved with Matrix Buffs on, packed within Vigor; the same options as the page, `--teams` lists every candidate |
+| `buffs [--for name] [--group id] [--from resonator\|weapon\|set\|echo] [--element name] [--mine] [--q text]` | the Buff finder (`/buffs`, § Batch 14) from an export: every team buff by what it raises, `--for` keeps the ones that reach that resonator's damage with the share each reaches, `--mine` the ones the account has |
 | `er [--team t] [--all]` | the `/energy` check: each member's ER need in the saved teams beside what their build has, the ER floor per character, crit overcap; `--all` adds every other composition the account can field |
 | `build-team <team> [--only name] [--er floors] [--order names] …` | "Build my team" headless: re-gears a team from the export's inventory, no echo used twice, and prints the plan; nothing is written. `--only` re-gears one member while the teammates keep their echoes (/account's "Check my echoes" run). `--any-set`, `--any-main-stat`, `--keep-main-echo`, `--take-from-others`, `--one-order` as on the page |
 | `build-account [--teams list] [--weights list] [--budget s] [--list]` | "Whole account" headless: several teams from one inventory, no echo worn twice across them, greedy in priority order and then the improvement pass; nothing is written. `--list` only lists the teams the account can field; `--budget` refuses anything but a number of seconds, 0 or more |
@@ -6490,3 +6491,156 @@ inside the warning box it took the box's dark text onto it (1.05 : 1 in dark the
 colour; the test now holds a pin that is not fielded and one that is. Measured on David's account too, with both: 417
 texts, none under AA in any of the nine themes (wait out DaisyUI's 200 ms colour transition before measuring: nord's
 primary buttons read 4.42 : 1 half-way).
+
+## Batch 14: three additions after a look at wuwalab.com (2026-12-03)
+
+David: "Look into https://wuwalab.com/ check for any features etc that we can add. Add them and then push it all."
+wuwalab is a frame-timed rotation simulator with a leaderboard. Most of what its rotation page shows, plus already
+shows from Riley's engine (cue cards, the fight timeline, the Energy check, the briefs, the tier board). Three things
+it has and plus did not: a list of team buffs per resonator, weapon, echo and sonata; a difficulty word on every
+rotation ("Basic" to "Godly") and a "Selection" tab that measures a stretch of the timeline; and a preview when a
+link is pasted somewhere. Each is built here on plus's own data, in plus's own words. Left alone: its substat-scaling
+board (Echo Lab's Farm next and the Substat Investment switch cover the question on the account's own echoes), its
+profiles and its in-browser rotation editor.
+
+### Buff finder — `/buffs`, `src/sim/buffFinder/`
+
+**The name.** "Buff finder", not "Team buffs": the calculator has a section called Team Buffs (the buffs switched on
+for the active character), and the command palette opens that section for those two words (`paletteItems.test.ts`).
+The bare word "buffs" opens the finder, with the calculator's two buff sections next in the list.
+
+**The question it answers.** "Who or what buffs X?" Until now the answer was spread over the calculator's Team Buffs
+panel (one teammate at a time) and each brief's teams. The page is one list of every team buff the app's data holds,
+198 of them on this build: 157 from resonator kits, 17 from weapons, 16 from 5-piece Sonata Effects and 8 from main
+echoes.
+
+**Where the buffs come from.** Nothing is typed in: `buffIndex.ts` reads the calculator's own definitions
+(`src/buffs/index.ts`: `buffsByCharacter`, `allWeaponTeamBuffs`, `allEchoBuffs`), so a kit Ryan adds appears by
+itself, and a figure on the page is the figure the calculator uses. Released resonators only (`isRosterCharacter`),
+a Rover's two genders once.
+
+| Piece | Role |
+|---|---|
+| `buffIndex.ts` | pure: `buildBuffIndex` (the flat list), `placeOf` / `effectOf` (one modifier as an effect: its group, element, attack type, least and most), `mergeElements`, `profileOf` / `coverageOf` / `fitOf` (does it reach a resonator's damage), `ownedOf` (does the account have it), `matches`, `worthOf` + `sortBuffs` (the order), `effectText` / `rangeNote` / `fitText` (the wording) |
+| `buffAccount.ts` | `accountHasOf(characters, echoes, twinOf)`: what the account holds, read once for the page and for the CLI (a Rover's other gender shares its record, so a weapon is counted once) |
+| `BuffFinderView.vue`, `buffFinder.css` | the page, on the briefs' `.kit` classes |
+| `buffCli.ts` + `cli/index.ts` | `npm run cli -- buffs [--for xuanling] [--group amplify] [--from weapon] [--element Aero] [--mine] [--q text] [--pretty]`: the same index, fit and ownership as the page, as JSON (`rows`, `faint`, `for.mix`) or a table per group |
+| `KitBriefView.vue` (one line) | "Team buffs that fit <name>" under a brief's damage mix → `/buffs?for=<slug>` |
+
+**Rules.**
+- *Groups.* An effect lands in one of eight groups by its modifier key (`placeOf`): DMG Amplify, All DMG, Element
+  DMG, Skill type DMG, Crit, ATK / HP / DEF, Enemy RES and DEF, Other. A key the table does not know is listed under
+  Other with the calculator's label, never dropped. A buff is listed once, under the first group (in the page's
+  order) one of its effects belongs to; with a resonator chosen, under the group of the effect that reaches them.
+- *A Negative Status amplify is that status's damage.* The calculator labels `DMGDeepen:SpectroFrazzle` "Spectro DMG
+  Amplify"; the game amplifies Spectro Frazzle only. The index words it "Spectro Frazzle DMG Amplify" and holds it
+  against the Frazzle share of a resonator's damage, so Phoebe's +100 % is not offered to every Spectro hitter.
+- *Least and most.* A figure is a range when it stacks (one stack to all), grows with the weapon's refinement
+  (rank 1 to rank 5), or grows with a stat of whoever brings it ("up to", with the stat and where it starts). Past
+  five stacks it is a meter that fills, worded "up to +35 %" with "builds over 70 stacks", not "+0.5 to 35 %".
+- *Six element bonuses of one size are one All-Attribute bonus* (`mergeElements`): seven kits list them one by one.
+- *Does it fit a resonator* (`coverageOf`): the share of their damage an effect reaches, from their brief's `mix`
+  (their own hits by Riley's hit type, at S6 with R5 weapons in their best team; the page says so). An untyped
+  amplify, their element's bonus or shred and an All DMG effect reach all of it; a typed one that type's share; a
+  stat buff the share that scales on that stat; another element's none; one for named characters only them; an
+  Energy Regen or Tune Break Boost effect none (they are found by the Other filter). Under 5 % is folded apart
+  ("17 more reach under 5 %"). Their own kit's buffs are left out: the page is about what a teammate adds.
+- *The brief is fetched only when a resonator is picked* (`loadKits`, the same file and the same retry as the brief
+  page). If it fails the list is still shown, matched on the element alone, a typed buff's reach said to be not
+  known, with Try again.
+- *Does the account have it* (`ownedOf`): a resonator's buff when they are on the account, "Not yet" when the buff
+  needs a sequence theirs has not reached; a weapon when somebody holds it (who, and at which rank); a Sonata Effect
+  with five pieces in the inventory ("3 of the 5 pieces" otherwise); a main echo with one. Said in words beside a
+  mark, never by colour alone.
+- *The order* inside a section: what the account has, then `worthOf` (each share weighed by how much of the chosen
+  resonator's damage it reaches; with nobody chosen, the buff's biggest share), then names. It is an order, not a
+  damage estimate: shares of different kinds are not one multiplier, and the page claims no ranking.
+- *The filters live in the address* (`/buffs?for=xuanling&group=amplify&from=weapon&mine=1&q=…`, replaced, not
+  pushed). No stored state: no `wtplus:` key.
+- A section shows six rows until opened (198 cards in one column are 35,000 px on a phone); the one section a group
+  filter leaves is shown whole.
+
+What it does not say: whether a buff is up when the damage lands. That is the rotation's business, and the footer
+points at Rotation cue cards, whose timeline shows every buff's uptime in a real loop.
+
+Tests: `buffIndex.test.ts` (37: each rule on hand-made definitions, then the real lists held to rules, never to a
+count: every provider is named by the app's own key, no label is a raw modifier key, no buff is six chips of one
+bonus, a Rover's kit is listed once). Cypress `buffFinder.cy.ts` (7: the list and its folds, the filters and the
+address, a resonator with the three ownership states, the way in from a brief, a failed brief, a phone at 412 and
+360 px with 130 % text, contrast in light, dark and Gruvbox dark).
+
+### How busy a loop is, and a measured span — `src/sim/rotation/effort.ts`, `span.ts`
+
+**Effort** (`effortOf(model)`, `EffortNote.vue` under the DPS on `/rotation`). Counted over the loops (the opener is
+played once; the whole fight where a team has no loop): button presses (a chain counts each stage; Intro, Outro and
+waits are no press), swaps (one per stay on field), and presses cut short by a dodge or a jump (one more button
+each). The sum per minute is held against the same count for every released team on Riley's list
+(`EFFORT_PERCENTILES`: 946 teams at S0 on signature weapons, engine 641cbb7, from 58 to 137 inputs a minute; the
+probe is `~/Projects/wto-wt/b14/tmp/probe/effort_probe.mts`), and the quartile gives the word: Light, Moderate (from
+84), Busy (from 94), Intense (from 106). Swaps hardly tell teams apart (his rotations swap once per member per
+loop), so presses and cancels carry the level; the note still prints "a swap every N s".
+
+*What it is not*: a rating of difficulty. Riley's engine times every press on its earliest frame and knows no timing
+windows, so one hard cancel and one easy press count the same. The note says so in its own words, and the word is
+"to play", not "difficulty". Regenerate the percentiles when his list changes a lot: the levels are cut from them.
+`npm run cli -- trace <team>` prints the same line.
+
+**A span** (`spanOf(model, from, to)`, `SpanStrip.vue` above the timeline's lanes). The damage that landed in the
+range on screen, its DPS and who dealt it: the whole fight, the opener, a loop, or the span dragged across the lanes
+(a computer only; a phone has no drag). A hit counts where it lands. Two things the tests hold:
+- "Whole fight" is his 2 minutes, not the lanes' length. `RotationModel.frames` ends with the last full loop, and the
+  rotation the fight's end cuts short still lands hits (1.00M of 10.57M on Iuno · Shorekeeper + Lynae), so the strip
+  measures to `fightFramesOf(model)`, its DPS is the header's to the unit, and a line under it says what the lanes
+  leave out.
+- Spans that tile the fight add up to it: a hit on a boundary belongs to the span that starts there.
+
+Tests: `effort.test.ts` (21). Cypress: two tests in `rotation.cy.ts`, and the note and the strip in
+`phoneLayout.cy.ts`'s rotation test.
+
+### Link previews — `src/sim/linkPreview/`
+
+A crawler that draws a preview (Discord, a chat app, a search result) runs no script: it reads the one `index.html`
+every address is answered with, so every link previewed as the bare site title with no picture.
+
+| Piece | Role |
+|---|---|
+| `preview.ts` | pure: the Open Graph and Twitter Card tags (`previewTags`), `withSitePreview(html)` (the site's own tags, from index.html's title and description), `withPagePreview(html, page)` (a page's copy), `pageFile`, `planPages` |
+| `routes.ts` | the pages with a copy: every page of `PLUS_PAGES` and every brief `kitsInApp` shows (released resonators only) |
+| `vitePlugin.ts` | dev and build: the site's tags into index.html. Build only: after the bundle, one copy of `dist/index.html` per page at `dist/<path>/index.html` (76 on this build) |
+| `card.html` → `public/og/wuthering-tools-plus.png` | the picture, 1200 × 630, plus's own drawing (the app icon's bars, words; no game art). The command that redraws it is in the file's first comment |
+
+**Rules.**
+- *A copy differs from index.html in the block of tags and nowhere else* (between `<!-- wt-preview -->` marks). The
+  `<title>` and the description stay the site's on purpose: `useDocumentTitle.ts` reads those two when the app starts
+  as "the site-wide ones" and puts them back on a page without its own, so a copy titled "Team buffs" would leave
+  that in the calculator's tab for anyone who arrived through `/buffs`.
+- *index.html names no address* (no `og:url`, no canonical link): it answers every address without a copy (Ryan's
+  pages, deep links), and naming the root there would tell a search engine they are all the home page. A copy names
+  its own.
+- *Vercel serves a file before a rewrite*, so `/buffs` gets `buffs/index.html` and an address with no copy still
+  falls through to `/` (vercel.json's last rewrite). Checked on a preview deploy before the push.
+- The list is loaded through Vite's module runner (the roster comes from the app's data), as the scanner data is.
+  An empty list or an index.html without a `</head>` fails the build.
+- A copy is never written over a file that is not one of its own.
+
+Tests: `preview.test.ts` (18, on the real index.html and the real list: the picture exists at the size the tags
+say, a copy keeps the site's title, no page names a resonator the app holds back, every page is an address the
+router answers).
+
+### Wiring
+
+`/buffs` is the 20th Tools+ page (`PLUS_PAGES`, under Echoes and weapons: the only section with room, and a buff is
+what a teammate is geared for), with its route in `main.ts`; `plusPages.test.ts` and `plusMenu.cy.ts` count 20. Four
+What's new entries (`team-buffs`, `rotation-effort`, `rotation-span`, `link-previews`), and a fifth for the fix below.
+
+### A buff worded "all characters … gain" reaches the whole team — `teamContext/resolveTeam.ts` `isHandoff`
+
+Found by the finder's first screenshot: Verina's Outro carried the "Next resonator only" mark. Its text is "Verina
+heals the next character by 19% of her ATK per second for 6s. All characters on nearby teams gain 15% All-Type DMG
+Deepen for 30s." `isHandoff` reads a buff's own description for the incoming-resonator wording, and "the next
+character" (the heal) answered for the amplify, so the team derivation gave her 15 % to the member who follows her
+and to nobody else: the third member of a saved team with Verina was 15 % Amplify short.
+`ALL_GAIN_RE` (`/\ball (?:characters|resonators)\b[^.]*\bgain/i`) now settles it before the
+incoming test. Of the 206 team-buff definitions exactly one changes side (a probe over all of them, before and after:
+47 handoffs now), and `resolveTeam.test.ts` holds a team of Augusta, Verina and Sanhua to both members getting it.
+Saved teams with Verina read higher after this; nothing else moves (`cli -- snapshot` / `diff` on the account).
