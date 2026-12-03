@@ -47,6 +47,7 @@ const LABELS: Record<string, string> = {
   echoLabReroll: "Echo Lab re-roll advice",
   weaponValue: "Weapon value",
   weaponSelector: "Weapon picks",
+  matrixPlan: "Matrix plan",
 };
 
 const cap = SAVED_RESULTS_CAP;

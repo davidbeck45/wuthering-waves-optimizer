@@ -36,7 +36,7 @@ describe("the Tools+ menu in sections", () => {
       });
       // Tab follows the page order in the document: a column's rows top to bottom, then the next column to the right
       cy.get("[data-test-nav-plus-page]").should(($rows) => {
-        expect($rows).to.have.length(18);
+        expect($rows).to.have.length(19);
         const boxes = $rows.toArray().map((r) => r.getBoundingClientRect());
         for (let i = 1; i < boxes.length; i++) {
           const [a, b] = [boxes[i - 1], boxes[i]];

@@ -86,6 +86,10 @@ export interface RunOptions {
   /** app keys the app has not released (`blockedKeysOf`): a team with one is skipped / refused. Both front doors
    *  (`rileyClient`, `rileyHeadless`) always pass it; a caller of these functions directly must too. */
   blocked?: readonly string[];
+  /** every Matrix Buff on: each member whose kit carries one wears it (his `filters.matrix` = `MATRIX_RESONATORS`, what
+   *  his Value page solves under) — the Endstate Matrix's own state (src/sim/matrix/). A solve only: a traced run or a
+   *  curve reads the flag off its picks. Off by default, and a team with no such kit solves the same either way. */
+  matrix?: boolean;
 }
 
 /** One member as a solve or a run wore them. Energy in his units (×100: 12500 = a 125-energy bar). */
@@ -150,6 +154,10 @@ export interface MineSolve {
     /** DPS per report slot: each member, plus "Tune Break" */
     bySlot: Record<string, number>;
     seconds: number;
+    /** his Team Avg DPR, the figure his table ranks by and his Value page packs (page/roster.ts `dprOf`): the fight's
+     *  rotations' damage, averaged and floored. 0 where the score carries no rotation; absent on a solve made before
+     *  the seam kept it (2026-12-02) */
+    dpr?: number;
     members: RunMember[];
   } | null;
 }
@@ -285,8 +293,10 @@ export interface RileyTeamInfo {
   key: string;
   /** `free`: a 4-star or Rover form (his `Tier.Free`) — owned by every account under `mine` (solver.ts `accountOf`);
    *  added for the rotation view (src/sim/rotation/): `hue` the kit's own colour (his `resonator.color`, what
-   *  `RESONATOR_HUE` maps), `loadout` his `LoadoutDef.id` (what a /rankings team code names — rotation/teamCode.ts) */
-  members: Array<{ name: string; appKey: string; mainDps: boolean; free?: boolean; hue?: string; loadout?: number }>;
+   *  `RESONATOR_HUE` maps), `loadout` his `LoadoutDef.id` (what a /rankings team code names — rotation/teamCode.ts);
+   *  added for the Matrix plan (src/sim/matrix/): `matrix` their kit carries a Matrix Buff, `vigor` 2 for the
+   *  resonators his roster pages give two Vigor (absent: one) */
+  members: Array<{ name: string; appKey: string; mainDps: boolean; free?: boolean; hue?: string; loadout?: number; matrix?: true; vigor?: 2 }>;
 }
 
 /* -------------------------------------------------------------------------------------------- helpers */
@@ -312,14 +322,27 @@ const pickId = (p: RileyPick): string =>
 /** The memo key of a solve (`op: "solve"`, one team's best row) or a traced run (`op: "trace"`, `picks` null =
  *  on the best row): engine commit + account (+ its builds) + spread + team key + picks. Team keys are slots in
  *  his list, so a new commit must never read an old entry. Also what a consumer's own persisted cache keys on. */
-export function memoKey(parts: { op: "solve" | "trace"; commit: string; account?: RileyAccount | null; subs?: SubsMode; teamKey: string; picks?: RileyPick[] | null }): string {
+export function memoKey(parts: { op: "solve" | "trace"; commit: string; account?: RileyAccount | null; subs?: SubsMode; teamKey: string; picks?: RileyPick[] | null; matrix?: boolean }): string {
   const a = parts.account;
-  const picks = parts.op === "solve" ? "" : parts.picks ? parts.picks.map(pickId).join(",") : "best";
+  // a solve under every Matrix Buff is another solve ("mx"); a run's picks carry the flag themselves
+  const picks = parts.op === "solve" ? (parts.matrix ? "mx" : "") : parts.picks ? parts.picks.map(pickId).join(",") : "best";
   return [parts.op, parts.commit, a?.key ?? "-", a?.buildsKey ?? "-", parts.subs ?? DEFAULT_SUBS, parts.teamKey, picks].join("|");
 }
 
 /** The solver's filters for `mine` in one spread: his defaults, nothing compared. */
-export const mineFilters = (E: RileyEngine, subs: SubsMode): any => ({ ...E.solver.defaultFilters(), cost: "mine", subs });
+export const mineFilters = (E: RileyEngine, subs: SubsMode, matrix = false): any => ({
+  ...E.solver.defaultFilters(),
+  cost: "mine",
+  subs,
+  // every Matrix Buff on, as his Value page asks for it (page/value.ts `valueFilters`)
+  ...(matrix ? { matrix: [...((E.model.MATRIX_RESONATORS as Iterable<string> | undefined) ?? [])] } : {}),
+});
+
+/** His Team Avg DPR off a score's rotations (page/roster.ts `dprOf`): their damage averaged, floored. */
+export const teamDprOf = (sectionTotals: readonly number[] | undefined): number => {
+  const sections = sectionTotals ?? [];
+  return Math.floor(sections.reduce((a, b) => a + Number(b), 0) / Math.max(1, sections.length));
+};
 
 /* ------------------------------------------------------------------------------------------- account */
 
@@ -356,6 +379,10 @@ export function listTeams(E: RileyEngine): RileyTeamInfo[] {
       appKey: appKeyOf(m.name),
       mainDps: !!m.mainDps,
       ...(m.loadout?.resonator?.tier === FREE ? { free: true } : {}),
+      // their kit carries a Matrix Buff (the Endstate Matrix's "Enhanced Resonators"): a solve with `matrix` differs
+      ...(m.loadout?.resonator?.matrix ? { matrix: true as const } : {}),
+      // the Endstate Matrix's 2-Vigor resonators as his roster pages count them (page/model.ts `TWO_VIGOR`)
+      ...(E.model.TWO_VIGOR?.has?.(m.name) ? { vigor: 2 as const } : {}),
       hue: String(m.loadout?.resonator?.color ?? ""),
       loadout: Number(m.loadout?.id ?? 0),
     })),
@@ -816,7 +843,7 @@ export function solveOne(E: RileyEngine, teamKey: string, opts: RunOptions = {})
     return { ...base, status: "skipped", reason: "notInApp", notInApp: hidden, message: UNRELEASED_MESSAGE, best: null };
   }
   const subs = opts.subs ?? DEFAULT_SUBS;
-  const filters = mineFilters(E, subs);
+  const filters = mineFilters(E, subs, !!opts.matrix);
   if (!members.every((m) => S.hasBuild(m, filters))) {
     return { ...base, status: "skipped", reason: "noBuild", message: "no build at this account's state (a member's rotation needs a higher sequence)", best: null };
   }
@@ -863,6 +890,7 @@ export function solveOne(E: RileyEngine, teamKey: string, opts: RunOptions = {})
       total: r2(total),
       bySlot: Object.fromEntries([...bySlot].map(([k, v]) => [k, r2(v)])),
       seconds: r4(Number(score.seconds)),
+      dpr: teamDprOf(score.sectionTotals),
       members: members.map((_, i) => memberOf(E, members, combos, picks, erRolls, i, bySlot, total)),
     },
   };

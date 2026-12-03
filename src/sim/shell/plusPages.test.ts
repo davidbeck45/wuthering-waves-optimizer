@@ -20,10 +20,10 @@ describe("PLUS_GROUPS", () => {
     for (const g of PLUS_GROUPS) expect(plusPagesIn(g.id).length, g.title).toBeLessThanOrEqual(4);
   });
 
-  it("puts the 18 pages where the menu shows them", () => {
+  it("puts the 19 pages where the menu shows them", () => {
     expect(Object.fromEntries(PLUS_GROUPS.map((g) => [g.title, plusPagesIn(g.id).map((p) => p.title)]))).toEqual({
       "My account": ["My account", "My roster rankings", "Build history", "Backups"],
-      Rankings: ["Team rankings", "Tier list", "Roster value"],
+      Rankings: ["Team rankings", "Tier list", "Roster value", "Matrix plan"],
       Teams: ["Build my team", "Rotation cue cards", "Energy check", "Tower of Adversity"],
       "Echoes and weapons": ["Echo Lab", "Echo plan", "Weapon value"],
       More: ["Resonator briefs", "Today", "Share & import builds", "What's new"],

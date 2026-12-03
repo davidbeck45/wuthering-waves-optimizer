@@ -39,6 +39,17 @@ export const TAG_LABELS: Record<WhatsNewTag, string> = {
 export const WHATS_NEW: readonly WhatsNewEntry[] = [
   // ==== ADD NEW ENTRIES HERE, newest first (one block per release day, format in the header above) ====
 
+  // ---- batch 13 (David: "Do we have an endstate matrix team planner? If not can you build that"); built 2026-12-02, dated when it ships
+  {
+    id: "matrix-plan",
+    date: "2026-12-02",
+    title: "Matrix plan: which teams to field in the Endstate Matrix",
+    text: "Every team on Riley's list that you can field is solved on your own sequences, weapons and echoes with Matrix Buffs on, then the set that deals the most damage within each resonator's Vigor is picked. Set the phase's Emergency Agent, switch between Singularity Expansion and Stability Accords, pin a team you want to play, rule one out or leave a resonator out, and see what each choice costs.",
+    where: "Tools+ menu › Matrix plan",
+    link: "/matrix",
+    tag: "page",
+  },
+
   // ---- batch 12 (the afternoon watch caught up with Riley's update of 2 December, f63d70a); built 2026-12-02, dated when it ships
   {
     id: "engine-2026-12-02",

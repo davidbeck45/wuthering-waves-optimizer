@@ -87,6 +87,7 @@ export const STORAGE_RULES: readonly StorageRule[] = [
   { key: "wtplus:energy:playTeams", area: "local", fate: "goes", backup: "account", why: "the teams you marked \"I play this team\": the Energy Regen needs are read from them as from your saved teams" },
   { key: "wtplus:endgame:check", area: "local", fate: "goes", backup: "cache", why: "the last Tower of Adversity check: your teams' kill times" },
   { key: "wtplus:endgame:clears", area: "local", fate: "goes", backup: "account", why: "the clears you logged, each beside what the check gave that team" },
+  { key: "wtplus:matrix:prefs", area: "local", fate: "goes", backup: "preference", why: "the Matrix plan's choices: the Emergency Agent, the team limit, the teams pinned or ruled out and the resonators left out, by name" },
   { key: "wuwa.solves.v1", area: "local", fate: "goes", backup: "cache", why: "the rankings page's solves, the ones at your account among them" },
   { key: "wuwa.owned.v1", area: "local", fate: "goes", backup: "account", why: "the rankings' Value page: the resonators you said you own" },
   { key: "wuwa.backdrops", area: "local", fate: "goes", backup: "cache", why: "the rankings' team pages: each team you opened and its banner art, kept to draw it first" },

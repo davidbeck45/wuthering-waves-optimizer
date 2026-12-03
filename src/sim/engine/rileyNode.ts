@@ -74,7 +74,7 @@ export interface HeadlessRiley {
    *  request carries them */
   blocked: string[];
   teams: RileyTeamInfo[];
-  solveMine(teamKeys: string[], opts?: { subs?: SubsMode; onProgress?: (done: number, total: number) => void }): MineSolve[];
+  solveMine(teamKeys: string[], opts?: { subs?: SubsMode; onProgress?: (done: number, total: number) => void; matrix?: boolean }): MineSolve[];
   tracedRun(teamKey: string, picks?: RileyPick[] | null, opts?: { subs?: SubsMode }): RunLite;
   /** his keys for a composition (app character keys, any order): every loadout variant of those three */
   teamKeysFor(characterIds: Array<string | null>): string[];
@@ -92,7 +92,7 @@ export async function rileyHeadless(source: ExportFile | RileyAccount | null = n
   const blocked = blockedKeysOf(teams, guard);
   const byKey = Object.fromEntries(teams.map((t) => [t.key, t.members]));
   const teamKeysFor = (ids: Array<string | null>): string[] => rileyTeamKeysFor(ids, byKey);
-  const solveMine: HeadlessRiley["solveMine"] = (keys, opts = {}) => solveMineOn(E, keys, { account, blocked, subs: opts.subs, onProgress: opts.onProgress });
+  const solveMine: HeadlessRiley["solveMine"] = (keys, opts = {}) => solveMineOn(E, keys, { account, blocked, subs: opts.subs, onProgress: opts.onProgress, matrix: opts.matrix });
   return {
     engine: E,
     account,

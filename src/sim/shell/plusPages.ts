@@ -99,6 +99,15 @@ export const PLUS_PAGES: PlusPage[] = [
     icon: "M12 3v18M7 8h7.5a2.5 2.5 0 010 5H9.5a2.5 2.5 0 000 5H17",
     group: "rankings",
   },
+  // beside Roster value, the other page that reads the Endstate Matrix: the Teams section holds its four already
+  {
+    path: "/matrix",
+    title: "Matrix plan",
+    description: "Endstate Matrix team planner: the teams to field for the most damage within each resonator's Vigor, at your account with Matrix Buffs on",
+    keywords: ["matrix", "endstate matrix", "team planner", "plan", "vigor", "singularity expansion", "stability accords", "emergency agent", "matrix buff", "which teams", "endgame", "score"],
+    icon: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
+    group: "rankings",
+  },
   {
     path: "/build-team",
     title: "Build my team",

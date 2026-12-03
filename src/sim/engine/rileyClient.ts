@@ -39,8 +39,10 @@ export interface RileyClient {
   blocked(signal?: AbortSignal): Promise<string[]>;
   /** his keys for a composition (app character keys, any order): every loadout variant of those three */
   teamKeysFor(characterIds: Array<string | null>, signal?: AbortSignal): Promise<string[]>;
-  /** the best `mine` row per key, in the order asked; skipped teams come back with a reason, never a rejection */
-  solveMine(teamKeys: string[], opts?: ClientRunOptions & { onProgress?: (done: number, total: number) => void }): Promise<MineSolve[]>;
+  /** the best `mine` row per key, in the order asked; skipped teams come back with a reason, never a rejection.
+   *  `matrix`: every Matrix Buff on (the Endstate Matrix plan, src/sim/matrix/) — a team none of whose kits carries one
+   *  is the plain solve, asked and remembered as such */
+  solveMine(teamKeys: string[], opts?: ClientRunOptions & { onProgress?: (done: number, total: number) => void; matrix?: boolean }): Promise<MineSolve[]>;
   /** the best row across a composition's variants, null when none solves */
   bestFor(characterIds: Array<string | null>, opts?: ClientRunOptions): Promise<MineSolve | null>;
   /** the traced run on these picks (null: the best `mine` row); rejects with a `RunError` (reason "notInApp",
@@ -198,10 +200,13 @@ export function createRileyClient(options: RileyClientOptions = {}): RileyClient
 
     solveMine: (teamKeys, opts = {}) =>
       askAgainIfCancelledElsewhere(opts.signal, async () => {
-        const { blocked } = await teamData(opts.signal);
+        const { blocked, byKey } = await teamData(opts.signal);
         const account = opts.account ?? null;
         const subs = opts.subs ?? DEFAULT_SUBS;
-        const keyOf = (teamKey: string): string => memoKey({ op: "solve", commit: WUWA_CALC_COMMIT, account, subs, teamKey });
+        // Matrix Buffs change a solve only where a member's kit carries one: every other team is the plain solve,
+        // under the plain key, so the Tower check's solves and the Matrix plan's are shared
+        const wears = (teamKey: string): boolean => !!opts.matrix && !!byKey[teamKey]?.some((m) => (m as { matrix?: true }).matrix);
+        const keyOf = (teamKey: string): string => memoKey({ op: "solve", commit: WUWA_CALC_COMMIT, account, subs, teamKey, matrix: wears(teamKey) });
         const found = new Map<string, Promise<MineSolve>>();
         const missing: string[] = [];
         for (const k of new Set(teamKeys)) {
@@ -211,7 +216,7 @@ export function createRileyClient(options: RileyClientOptions = {}): RileyClient
         }
         const known = teamKeys.length - missing.length;
         if (missing.length) {
-          const batch = request<MineSolve[]>({ op: "solveMine", teamKeys: missing, opts: { account, subs, blocked } }, opts.signal, (done) =>
+          const batch = request<MineSolve[]>({ op: "solveMine", teamKeys: missing, opts: { account, subs, blocked, ...(opts.matrix ? { matrix: true } : {}) } }, opts.signal, (done) =>
             opts.onProgress?.(known + done, teamKeys.length),
           );
           missing.forEach((k, i) => found.set(k, remember(keyOf(k), batch.then((r) => r[i]!))));

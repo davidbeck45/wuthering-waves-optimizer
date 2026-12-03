@@ -311,6 +311,38 @@ export function registerPlusCommands(program: Command): void {
 
   withCommon(
     program
+      .command("matrix")
+      .description("The Endstate Matrix plan (the /matrix page) at your account: the teams to field so their damage adds up to the most with nobody's Vigor overspent, on Riley's wuwa_calc with every Matrix Buff on, and the Neutral Matrix Score they reach (Wuthering Tools+)")
+      .option("--emergency <resonator>", "this phase's Emergency Agent: one more point of Vigor")
+      .option("--exclude <names>", "resonators to leave out, comma-separated")
+      .option("--pin <team>", "a team that must be fielded, as A+B+C (repeatable)", (v: string, all: string[]) => [...all, v], [] as string[])
+      .option("--ban <team>", "a team never fielded, as A+B+C (repeatable)", (v: string, all: string[]) => [...all, v], [] as string[])
+      .option("--max-teams <n>", "at most this many teams (Stability Accords allows 3; default: no limit, as Singularity Expansion)")
+      .option("--teams", "list every trio the account can field with its Avg DPR, strongest first"),
+  ).action(
+    guarded(async (options: CommonOptions & { emergency?: string; exclude?: string; pin: string[]; ban: string[]; maxTeams?: string; teams?: boolean }) => {
+      const exp = load(options);
+      const limit = options.maxTeams === undefined ? null : Number(options.maxTeams);
+      if (limit !== null && !(Number.isInteger(limit) && limit > 0)) throw new Error("--max-teams must be a whole number above 0");
+      const { matrixPlanOf, printMatrix } = await import("../matrix/matrixCli");
+      const result = await matrixPlanOf(exp, {
+        emergency: options.emergency,
+        exclude: (options.exclude ?? "").split(",").map((x) => x.trim()).filter(Boolean),
+        pin: options.pin,
+        ban: options.ban,
+        maxTeams: limit,
+      });
+      if (!wantsPretty(options)) return printJson({ export: exp.path, ...result, check: options.teams ? result.check : { ...result.check, teams: result.check.teams.length } });
+      printMatrix(result);
+      if (options.teams) {
+        console.log("\nEvery trio you can field:");
+        for (const t of result.check.teams) console.log(`  ${Math.round(t.dpr).toLocaleString("en-US").padStart(11)}  ${t.names.join(" · ")}`);
+      }
+    }),
+  );
+
+  withCommon(
+    program
       .command("er")
       .description("Energy check: each member's ER need in your saved teams (Riley's wuwa_calc loop at your account) beside the ER their build has, the ER floor per character, crit overcap (Wuthering Tools+)")
       .option("--team <team>", "one saved team (name, id or 1-based index)")
