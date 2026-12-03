@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildCharacterCalculationContext, resolveTeamEnemyConfig } from "../../calculator/buildCharacterContext";
-import { outroRecipients, resolveTeamCharacters } from "./resolveTeam";
+import { isHandoff, outroRecipients, resolveTeamCharacters } from "./resolveTeam";
 
 const enemy = resolveTeamEnemyConfig({});
 const echo = (set: string, i: number) => ({
@@ -229,6 +229,30 @@ describe("resolveTeamCharacters: the 2026-09-15 audit rules", () => {
     expect(xl.OutroSkillRipplingWaters400FloralEpistle?.isEnabled).toBe(true);
     expect(xl.OutroSkillRipplingWaters600FloralEpistle?.isEnabled).toBe(true);
     expect(xl.OutroSkillRipplingWaters?.isEnabled).toBe(true);
+  });
+
+  it("gives the whole team a buff worded for all, though the same Outro heals the next character (Verina's Blossom)", async () => {
+    // "Verina heals the next character … All characters on nearby teams gain 15% All-Type DMG Deepen": the heal is the
+    // handoff, the amplify is everyone's. Read as a handoff, Sanhua (who does not follow Verina here) lost it.
+    expect(isHandoff("Verina heals the next character by 19% of her ATK per second for 6s. All characters on nearby teams gain 15% All-Type DMG Deepen for 30s.")).toBe(false);
+    // a real handoff that names other teams in passing stays one
+    expect(isHandoff("The next character (or other characters on a nearby team that activates an Outro Skill) gains 38% Heavy Attack DMG Deepen for 14 seconds.")).toBe(true);
+    expect(isHandoff("The incoming Resonator has their Basic Attack DMG Amplified by 38% for 14s or until they are switched out.")).toBe(true);
+    const characters = {
+      Augusta: { weapon: "ThunderflareDominion", teamBuffs: { selectedCharacter1: null, selectedCharacter2: null, buffs: {} } },
+      Verina: { weapon: "Variation", resonanceChains: {}, teamBuffs: { selectedCharacter1: null, selectedCharacter2: null, buffs: {} } },
+      Sanhua: { weapon: "EmeraldofGenesis", resonanceChains: {}, teamBuffs: { selectedCharacter1: null, selectedCharacter2: null, buffs: {} } },
+    } as Record<string, any>;
+    const res = await resolveTeamCharacters(
+      { characterIds: ["Augusta", "Verina", "Sanhua"], enemyConfig: {}, handoffs: { Verina: ["Augusta"], Augusta: ["Sanhua"], Sanhua: ["Verina"] } },
+      characters, [], { enemyConfig: enemy },
+    );
+    for (const receiver of ["Augusta", "Sanhua"]) {
+      const buffs = res.characters[receiver].teamBuffs.buffs as Record<string, { isEnabled: boolean }>;
+      expect(buffs.OutroSkillBlossom?.isEnabled, receiver).toBe(true);
+    }
+    // Sanhua's own Outro is a handoff to Verina: Augusta does not hold it
+    expect((res.characters.Augusta.teamBuffs.buffs as Record<string, unknown>).Silversnow).toBeUndefined();
   });
 
   it("brings only the Resonance Mode a provider is in, and reads an S2-named sequence buff as a sequence buff", async () => {

@@ -126,10 +126,14 @@ const WINDOW_RE = /incoming resonators/i;
 /** When a buff ends is not who gets it: Dream Aroma is "Removed when Lily is the incoming Resonator" and is the whole
  *  team's until then. Read as a handoff it reached only the member who follows Lily, in every imported team. */
 const REMOVAL_RE = /\bremoved when [^.]*\./gi;
+/** Who is healed is not who is buffed: Verina's Blossom "heals the next character … All characters on nearby teams gain
+ *  15% All-Type DMG Deepen". Read as a handoff, her amplify reached only the member who follows her (found 2026-12-03,
+ *  when the Team buffs page listed it as "next resonator only"). A buff granted to all in so many words is the team's. */
+const ALL_GAIN_RE = /\ball (?:characters|resonators)\b[^.]*\bgain/i;
 export const isHandoff = (details: string | undefined): boolean => {
   if (!details) return false;
   const text = details.replace(REMOVAL_RE, "");
-  return !WINDOW_RE.test(text) && INCOMING_RE.test(text);
+  return !WINDOW_RE.test(text) && !ALL_GAIN_RE.test(text) && INCOMING_RE.test(text);
 };
 const SEQUENCE_RE = /^(?:Sequence Node|S)\s?(\d+):/;
 
