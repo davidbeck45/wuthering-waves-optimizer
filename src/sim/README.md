@@ -6664,8 +6664,11 @@ every address is answered with, so every link previewed as the bare site title w
   falls through to `/` (vercel.json's last rewrite). Seen before the push: production serves `/favicon.ico`,
   `/manifest.webmanifest` and `/icons/apple-touch-icon.png` as files although that rewrite's pattern matches them,
   and Vercel's builder ran the plugin on a preview deploy ("link previews: 76 pages"). A preview deploy's pages sit
-  behind Vercel's sign-in, so that `/buffs` answers with its own copy is read on production right after the push.
-  Were a copy not served, the page would load as before through the rewrite, with the site's preview.
+  behind Vercel's sign-in, so that `/buffs` answers with its own copy was read on production right after the push
+  (2026-12-03): `/buffs`, `/buffs/`, `/kit`, `/kit/verina`, `/rotation` and `/matrix` each answer with their own
+  title, description, address and canonical link; an address with no copy (`/nobody-here`, `/?screen=party`) answers
+  with the site's tags and no address; the picture is served as a PNG. Were a copy not served, the page would load
+  as before through the rewrite, with the site's preview.
 - The list is loaded through Vite's module runner (the roster comes from the app's data), as the scanner data is.
   An empty list or an index.html without a `</head>` fails the build.
 - A copy is never written over a file that is not one of its own.
@@ -6734,6 +6737,7 @@ Two fresh checkers, one per half of the batch, each briefed to find what is wron
 
 Found by the coordinator while fixing: the chart's figure and the strip's disagreed (above), and Suoming's Unison
 Boon riders (above). Looked at and left: whether Crit Rate reaches Negative Status damage (the probe did not settle
-it; the finder still counts a crit buff as reaching all of a resonator's damage); member names on the span strip in
-Gruvbox dark, which use the lanes' own colour class and read as the lanes do.
+it; the finder still counts a crit buff as reaching all of a resonator's damage). The second check's doubt about
+member names on the span strip in Gruvbox dark was real once the theme was set by its own key (`gruvbox`): one name
+measured 4.39 : 1 in its lane's hue, so the names there are the text colour.
 
