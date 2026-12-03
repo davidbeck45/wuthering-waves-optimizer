@@ -9,6 +9,7 @@ import { SIGNING_KEY_ENV, signerFromPrivateKey } from "./scripts/scannerDataKey"
 import { handleAlbumRequest, handleImageRequest } from "./api/_lib/googlePhotos";
 import { wtPlusContrast } from "./src/sim/a11y/vitePlugin"; // Wuthering Tools+: muted / status text that reads in every theme
 import { skittlePoolShim } from "./src/sim/rankings/vitePlugin"; // Wuthering Tools+: Riley's page pool on the app's worker
+import { wtPlusLinkPreviews } from "./src/sim/linkPreview/vitePlugin"; // Wuthering Tools+: a preview for a pasted link, per page
 
 /**
  * Publishes /scanner-data.json (game data for the Wavescan desktop scanner, ADR 0035) and
@@ -29,6 +30,16 @@ async function loadScannerData() {
     { configFile: false, logLevel: "warn", resolve: { alias: { "@": path.resolve(__dirname, "src") } } },
   );
   return module;
+}
+
+/** Wuthering Tools+: the pages with a link preview of their own. The list reads the app's roster (released resonators
+ *  only), so it is loaded the way the scanner data is. */
+async function loadPreviewPages() {
+  const { module } = await runnerImport<typeof import("./src/sim/linkPreview/routes")>(
+    path.resolve(__dirname, "src/sim/linkPreview/routes.ts"),
+    { configFile: false, logLevel: "warn", resolve: { alias: { "@": path.resolve(__dirname, "src") } } },
+  );
+  return module.previewPages();
 }
 
 function scannerDataPlugin(): Plugin {
@@ -88,7 +99,8 @@ const wtPlusApi: Plugin = {
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [vue(), scannerDataPlugin(), wtPlusApi, wtPlusContrast(path.resolve(__dirname, "src/sim") + path.sep),
-    skittlePoolShim(path.resolve(__dirname, "vendor/wuwa_calc/src/page"), path.resolve(__dirname, "src/sim/rankings/rileyPool.ts"))],
+    skittlePoolShim(path.resolve(__dirname, "vendor/wuwa_calc/src/page"), path.resolve(__dirname, "src/sim/rankings/rileyPool.ts")),
+    wtPlusLinkPreviews(loadPreviewPages)],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "src"),

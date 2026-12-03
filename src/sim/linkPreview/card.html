@@ -1,0 +1,131 @@
+<!doctype html>
+<!-- Wuthering Tools+ — the source of the link-preview picture (public/og/wuthering-tools-plus.png, 1200 × 630).
+     Not part of the app: redraw the picture from it after a change (src/sim/README.md, "Link previews"):
+       node ~/Projects/wuwa-tools/scripts/shot.mjs "file://$PWD/src/sim/linkPreview/card.html" --width 1200 --height 630 --wait 1500 --out public/og/wuthering-tools-plus.png
+     Its own drawing only: the app icon's bars and plus, words, no game art. Text is sized to read when the picture is
+     shown 400 px wide, as chat apps show it. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Wuthering Tools+ preview card</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+      }
+      body {
+        background: #1d232a;
+        color: #e8ecf3;
+        font-family: Figtree, "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+        position: relative;
+      }
+      /* the icon's bars again, large and faint, as the backdrop */
+      .bars {
+        position: absolute;
+        right: -40px;
+        bottom: -30px;
+        width: 620px;
+        height: 620px;
+        opacity: 0.13;
+      }
+      .frame {
+        position: absolute;
+        inset: 0;
+        padding: 72px 80px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 28px;
+      }
+      .brand svg {
+        width: 112px;
+        height: 112px;
+        flex: none;
+        border-radius: 24px;
+        box-shadow: 0 0 0 2px #3a4350;
+      }
+      h1 {
+        margin: 0;
+        font-size: 92px;
+        line-height: 1;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+      h1 span {
+        color: #8f99ff;
+      }
+      .line {
+        margin: 0;
+        max-width: 940px;
+        font-size: 46px;
+        line-height: 1.22;
+        font-weight: 600;
+        color: #d3d9e4;
+      }
+      .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .tags li {
+        padding: 12px 26px;
+        border-radius: 999px;
+        font-size: 32px;
+        font-weight: 650;
+        color: #e8ecf3;
+        background: #2a323c;
+        box-shadow: inset 0 0 0 2px #46505f;
+      }
+    </style>
+  </head>
+  <body>
+    <svg class="bars" viewBox="0 0 512 512" aria-hidden="true">
+      <g stroke="#a6adbb" stroke-width="30" stroke-linecap="round" fill="none">
+        <path d="M118 400h276" />
+        <path d="M166 400V236" />
+        <path d="M256 400V128" />
+        <path d="M346 400V284" />
+      </g>
+      <g stroke="#7480ff" stroke-width="30" stroke-linecap="round" fill="none">
+        <path d="M394 112v92" />
+        <path d="M348 158h92" />
+      </g>
+    </svg>
+    <div class="frame">
+      <div class="brand">
+        <svg viewBox="0 0 512 512" aria-hidden="true">
+          <rect width="512" height="512" fill="#161b21" />
+          <g stroke="#a6adbb" stroke-width="30" stroke-linecap="round" fill="none">
+            <path d="M118 400h276" />
+            <path d="M166 400V236" />
+            <path d="M256 400V128" />
+            <path d="M346 400V284" />
+          </g>
+          <g stroke="#7480ff" stroke-width="30" stroke-linecap="round" fill="none">
+            <path d="M394 112v92" />
+            <path d="M348 158h92" />
+          </g>
+        </svg>
+        <h1>Wuthering Tools<span>+</span></h1>
+      </div>
+      <p class="line">A Wuthering Waves calculator and optimizer for your own account.</p>
+      <ul class="tags">
+        <li>Team rankings</li>
+        <li>Rotation cue cards</li>
+        <li>Echo Lab</li>
+        <li>Buff finder</li>
+        <li>Resonator briefs</li>
+      </ul>
+    </div>
+  </body>
+</html>
