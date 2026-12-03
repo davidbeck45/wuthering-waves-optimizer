@@ -129,7 +129,7 @@ describe("phone layout", () => {
     cy.visit("/");
     cy.importCharacterData(configOptimizer);
     interceptKuroNews();
-    for (const route of ["/", "/inventory", "/convene", "/teams", "/settings", "/info", "/updates", "/my-rankings", "/account", "/energy", "/today", "/build-team", "/build-team?mode=account", "/build-history", "/backups", "/kit", "/whats-new"]) {
+    for (const route of ["/", "/inventory", "/convene", "/teams", "/settings", "/info", "/updates", "/my-rankings", "/account", "/energy", "/today", "/build-team", "/build-team?mode=account", "/build-history", "/backups", "/kit", "/buffs", "/whats-new"]) {
       cy.visit(route);
       cy.get(".navbar").should("be.visible");
       expectNavFits(route);
@@ -689,6 +689,18 @@ describe("phone layout", () => {
       cy.visit("/rotation#chars=Shorekeeper,Lynae,Iuno", seed);
       cy.get('[data-test-rotation-block="loop1"]', { timeout: 90000 }).should("be.visible");
       expectNoHorizontalScroll(`/rotation cue card at ${width}`);
+      // the effort note under the DPS (batch 14): its line and, opened, its explanation stay inside the screen
+      cy.get("[data-test-rotation-effort] summary").click();
+      cy.get("[data-test-rotation-effort-about]").should("be.visible");
+      for (const part of ["[data-test-rotation-effort-line]", "[data-test-rotation-effort-about]"]) {
+        cy.get(part).then(($el) => {
+          const box = $el[0].getBoundingClientRect();
+          expect(box.left, `${part} left at ${width}`).to.be.at.least(0);
+          expect(box.right, `${part} right at ${width}`).to.be.at.most(width);
+        });
+      }
+      expectNoHorizontalScroll(`/rotation effort note open at ${width}`);
+      cy.get("[data-test-rotation-effort] summary").click();
       cy.get("[data-test-rotation-play-open]").click();
       cy.get("[data-test-rotation-next-button]").should("be.visible").click();
       cy.get("[data-test-rotation-play]").then(($el) => {
@@ -699,6 +711,16 @@ describe("phone layout", () => {
       cy.get("[data-test-rotation-timeline-phone]", { timeout: 90000 }).should("be.visible");
       cy.get("[data-test-rotation-phone-lane]").should("have.length", 3);
       cy.get("[data-test-rotation-kill]").should("have.length.greaterThan", 0);
+      // the measured span above the lanes (batch 14): a phone opens on the loop, and every figure is inside the screen
+      cy.get('[data-test-rotation-span][data-span-kind="loop"]').should("be.visible");
+      cy.get("[data-test-rotation-span] *").then(($all) => {
+        for (const el of $all.toArray()) {
+          const box = el.getBoundingClientRect();
+          if (box.width) expect(box.right, `${el.tagName} "${(el.textContent ?? "").trim().slice(0, 20)}" in the span strip at ${width}`).to.be.at.most(width);
+        }
+      });
+      cy.get('[data-test-rotation-range-option="fight"]').click();
+      cy.get('[data-test-rotation-span][data-span-kind="fight"]').should("be.visible");
       expectNoHorizontalScroll(`/rotation timeline at ${width}`);
     }
   });

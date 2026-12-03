@@ -5,6 +5,8 @@
 import type { ExportFile } from "../cli/exportFile";
 import { findTeam, resolveCharacterKey } from "../cli/engine";
 import { int, pct, table } from "../cli/format";
+import { effortLine, effortOf, type Effort } from "../rotation/effort";
+import { extractRotation } from "../rotation/extract";
 import { rileyHeadless } from "./rileyNode";
 import { bestOf, type RunLite, type SubsMode } from "./rileyRun";
 
@@ -21,6 +23,8 @@ export interface TraceSummary {
   members: Array<Pick<RunLite["members"][number], "name" | "appKey" | "owned" | "sequence" | "weapon" | "refinement" | "echo" | "mainStats" | "spread" | "erRolls" | "dps" | "share">>;
   /** per member: need = max(bar, kit floor) in %, null where nothing asks for energy */
   needs: Record<string, { need: number | null; bar: number | null; minEr: number; constant: number }>;
+  /** what the loop asks of the hands: inputs a minute and the level among wuwa_calc's teams (rotation/effort.ts) */
+  effort: Effort;
   /** every variant solved for the composition */
   candidates: Array<{ teamKey: string; status: string; reason?: string; total: number | null }>;
   ms: { solve: number; trace: number };
@@ -68,6 +72,7 @@ export async function traceTeam(exp: ExportFile, team: string, subs: SubsMode): 
         return [name, { need, bar: n.bar, minEr: n.minEr, constant: n.constant }];
       }),
     ),
+    effort: effortOf(extractRotation(run)),
     candidates: solves.map((s) => ({ teamKey: s.teamKey, status: s.status, ...(s.reason ? { reason: s.reason } : {}), total: s.best?.total ?? null })),
     ms: { solve: Math.round(t1 - t0), trace: Math.round(t2 - t1) },
   };
@@ -90,6 +95,7 @@ export function printTrace(s: TraceSummary): void {
       }),
     ]),
   );
+  console.log(`\nTo play: ${effortLine(s.effort)} (busier than ${Math.round(s.effort.percentile * 100)} % of wuwa_calc's teams; counts presses, swaps and cancels over the loops, not timing windows)`);
   if (s.members.some((m) => !m.owned)) console.log("\n* not on this account: runs at S0 with the signature at R1");
   if (s.candidates.length > 1) console.log(`\nVariants: ${s.candidates.map((c) => `${c.teamKey} ${c.total == null ? c.reason : int(c.total)}`).join(" · ")}`);
   console.log("\nER need = what this team's wuwa_calc loop asks each Liberation to be paid at (or the kit's own floor, if higher); gear ER = the constant ER the run's gear wears.");

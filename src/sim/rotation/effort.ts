@@ -1,0 +1,150 @@
+// Wuthering Tools+ — how much a rotation asks of the player's hands (batch 14, 2026-12-03).
+//
+// A team's DPS says what the loop is worth; this says what it costs to play: how many buttons a minute, how often
+// the member on field changes, how many presses end on a dodge or a jump. Counted off the cue card's own chips
+// (extract.ts), over the loops only: the opener is played once and is no measure of the minute after it.
+//
+//   presses   attacks, skills, echoes, Liberations, jumps, Tune Breaks; a folded chain counts its stages
+//   swaps     times the member on field changes (the Intro and the Outro a swap plays are that one press)
+//   cancels   presses cut short by a dodge or a jump: one more button each
+//   inputs    presses + swaps + cancels, and `perMinute` the same over a minute
+//
+// What it is not: a rating of timing windows. wuwa_calc times every press on its earliest frame and carries no
+// window widths, so a loop with one frame-tight cancel and a loop with forty easy presses can read alike. The page
+// says so beside the figure.
+import type { RotationModel, Visit } from "./extract";
+
+export type EffortLevel = "light" | "moderate" | "busy" | "intense";
+
+export interface Effort {
+  /** what was measured: the loops, or the whole fight where the run has no loop visit */
+  basis: "loop" | "fight";
+  seconds: number;
+  presses: number;
+  swaps: number;
+  cancels: number;
+  /** presses the player holds down (no extra button, said beside the count) */
+  holds: number;
+  inputs: number;
+  /** inputs a minute */
+  perMinute: number;
+  /** dodge and jump cancels a minute */
+  cancelsPerMinute: number;
+  /** the share of wuwa_calc's teams this loop is busier than, 0 to 1 */
+  percentile: number;
+  /** seconds between swaps, on average; null with no swap */
+  swapEvery: number | null;
+  /** the shortest stay on field, seconds; null with no visit */
+  shortestVisit: number | null;
+  /** stays on field under `QUICK_SWAP_SECONDS` */
+  quickSwaps: number;
+  level: EffortLevel;
+}
+
+/** A stay on field shorter than this is a quick swap: in, one or two presses, out. */
+export const QUICK_SWAP_SECONDS = 1.5;
+
+/** Inputs a minute across wuwa_calc's own list, every 5th percentile from the lowest team to the highest: the loops of
+ *  all 946 released teams with no account (everyone S0 on their signature at R1, ChemX32 substats), traced on the fork's
+ *  641cbb7 on 2026-12-03. Fixed numbers on purpose: a level that moved with every update of his list would change under
+ *  a team nobody touched. Measure again after a large change of his rotations (src/sim/README.md, "Rotation effort"). */
+export const EFFORT_PERCENTILES = [58.1, 71.9, 75.7, 78.9, 81.0, 83.7, 85.6, 87.1, 88.8, 91.2, 93.6, 96.0, 97.9, 100.8, 103.6, 105.9, 108.8, 112.8, 117.0, 121.5, 136.8];
+export const EFFORT_BASIS = "946 released wuwa_calc teams at S0 on signature weapons, engine 641cbb7";
+
+/** Where a level starts, in inputs a minute: the quartiles of that list. */
+export const EFFORT_CUTS: Record<Exclude<EffortLevel, "light">, number> = {
+  moderate: EFFORT_PERCENTILES[5]!,
+  busy: EFFORT_PERCENTILES[10]!,
+  intense: EFFORT_PERCENTILES[15]!,
+};
+
+/** The share of wuwa_calc's teams a loop is busier than, 0 to 1 (straight lines between the listed percentiles). */
+export function effortPercentile(perMinute: number): number {
+  const t = EFFORT_PERCENTILES;
+  if (!(perMinute > t[0]!)) return 0;
+  if (perMinute >= t[t.length - 1]!) return 1;
+  for (let i = 1; i < t.length; i++) {
+    if (perMinute < t[i]!) {
+      const span = t[i]! - t[i - 1]!;
+      return (i - 1 + (span > 0 ? (perMinute - t[i - 1]!) / span : 0)) / (t.length - 1);
+    }
+  }
+  return 1;
+}
+
+export const EFFORT_LEVELS: Array<{ level: EffortLevel; label: string; means: string }> = [
+  { level: "light", label: "Light", means: "among the quarter of wuwa_calc's teams with the fewest inputs a minute" },
+  { level: "moderate", label: "Moderate", means: "below the middle of wuwa_calc's teams" },
+  { level: "busy", label: "Busy", means: "above the middle of wuwa_calc's teams" },
+  { level: "intense", label: "Intense", means: "among the quarter of wuwa_calc's teams with the most inputs a minute" },
+];
+
+export const effortLabel = (level: EffortLevel): string => EFFORT_LEVELS.find((l) => l.level === level)!.label;
+
+export function levelOf(perMinute: number): EffortLevel {
+  if (perMinute >= EFFORT_CUTS.intense) return "intense";
+  if (perMinute >= EFFORT_CUTS.busy) return "busy";
+  if (perMinute >= EFFORT_CUTS.moderate) return "moderate";
+  return "light";
+}
+
+/** Presses a chip stands for: nothing for what a swap plays by itself (Intro, Outro) and for a wait. */
+const pressesOf = (kind: string, count: number): number => (kind === "intro" || kind === "outro" || kind === "wait" ? 0 : Math.max(1, count));
+
+/** The visits a measure runs over: every loop visit (not the fight's cut last swap-in), else the whole fight. */
+export function effortVisits(model: Pick<RotationModel, "visits">): { visits: Visit[]; basis: Effort["basis"] } {
+  const loops = model.visits.filter((v) => v.section >= 1 && !v.wrap);
+  return loops.length ? { visits: loops, basis: "loop" } : { visits: model.visits.filter((v) => !v.wrap), basis: "fight" };
+}
+
+export function effortOf(model: Pick<RotationModel, "visits">): Effort {
+  const { visits, basis } = effortVisits(model);
+  let presses = 0;
+  let cancels = 0;
+  let holds = 0;
+  let seconds = 0;
+  let quickSwaps = 0;
+  let shortest: number | null = null;
+  for (const v of visits) {
+    seconds += v.seconds;
+    if (v.seconds < QUICK_SWAP_SECONDS) quickSwaps++;
+    if (shortest == null || v.seconds < shortest) shortest = v.seconds;
+    for (const c of v.chips) {
+      presses += pressesOf(c.kind, c.count);
+      if (c.cancel === "dodge" || c.cancel === "jump") cancels++;
+      else if (c.cancel === "hold") holds++;
+    }
+  }
+  // every visit begins with the swap that brought its member on field, the fight's first included: the loop comes round
+  const swaps = visits.length > 1 ? visits.length : 0;
+  const inputs = presses + swaps + cancels;
+  const perMinute = seconds > 0 ? (inputs * 60) / seconds : 0;
+  return {
+    basis,
+    seconds,
+    presses,
+    swaps,
+    cancels,
+    holds,
+    inputs,
+    perMinute,
+    cancelsPerMinute: seconds > 0 ? (cancels * 60) / seconds : 0,
+    percentile: effortPercentile(perMinute),
+    swapEvery: swaps > 0 && seconds > 0 ? seconds / swaps : null,
+    shortestVisit: shortest,
+    quickSwaps,
+    level: levelOf(perMinute),
+  };
+}
+
+/** "148 inputs a minute" — whole numbers; the figure is a count, not a measurement to a decimal. */
+export const perMinuteText = (e: Pick<Effort, "perMinute">): string => `${Math.round(e.perMinute)} inputs a minute`;
+
+/** One line for the header, the CLI and the Discord export. */
+export function effortLine(e: Effort): string {
+  const parts = [`${effortLabel(e.level)}: ${perMinuteText(e)}`];
+  const cuts = Math.round(e.cancelsPerMinute);
+  if (cuts > 0) parts.push(`${cuts} of them dodge or jump cancels`);
+  if (e.swapEvery != null) parts.push(`a swap every ${e.swapEvery.toFixed(1)} s`);
+  return parts.join(" · ");
+}

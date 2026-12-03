@@ -87,6 +87,7 @@
           :team-key="teamKey"
           :subs="exactRow ? rowSubs : parsed.subs"
           :exact-row="exactRow"
+          :effort="effort"
           class="mb-4"
           @subs="setSubs"
           @variant="setVariant"
@@ -115,6 +116,7 @@ import { rileyClient } from "../engine/rileyClient";
 import type { RileyTeamInfo, SubsMode } from "../engine/rileyRun";
 import { useRileyTeamAccounts } from "../engine/useRileyAccount";
 import CueCard from "./CueCard.vue";
+import { effortOf } from "./effort";
 import { buildRotationHash, guardedTarget, parseRotationHash, unguardedKey, type RotationTab, type RotationTarget } from "./hash";
 import { readPrefs, writePrefs } from "./prefs";
 import RotationHeader from "./RotationHeader.vue";
@@ -146,6 +148,8 @@ const { phase, run, model, plan, problem, notice, variants, hues, progress, team
 );
 
 const exactRow = computed(() => parsed.value.target?.kind === "team" && !!parsed.value.target.rowKey);
+// what the loop asks of the hands: inputs a minute off the cue card's own chips (effort.ts)
+const effort = computed(() => (model.value ? effortOf(model.value) : null));
 const rowSubs = computed<SubsMode>(() => {
   const s = new Set(run.value?.members.map((m) => m.subs));
   return s.size === 1 ? [...s][0]! : ("" as SubsMode);

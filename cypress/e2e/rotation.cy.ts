@@ -132,6 +132,70 @@ describe("rotation view", () => {
     cy.get("[data-test-rotation-kill]").should("contain.text", "20M");
   });
 
+  it("rates what the loop asks of the hands: a level, the count behind it, and what the count is", () => {
+    cy.viewport(1280, 900);
+    cy.visit(STOCK, seed());
+    cy.get("[data-test-rotation-cue]", { timeout: 90000 }).should("be.visible");
+    cy.get("[data-test-rotation-effort]").should("be.visible").invoke("attr", "data-effort-level").should("match", /^(light|moderate|busy|intense)$/);
+    cy.get("[data-test-rotation-effort-level]").invoke("text").should("match", /^(Light|Moderate|Busy|Intense)$/);
+    cy.get("[data-test-rotation-effort-line]")
+      .invoke("text")
+      .should("match", /^\d+ inputs a minute( · \d+ of them dodge or jump cancels)? · a swap every \d+\.\d s$/);
+    // folded until asked; opened, it says what was counted and what was not, with the line's own figure
+    // (a closed <details> is read off its `open`: Cypress calls its hidden content visible)
+    cy.get("[data-test-rotation-effort]").should("not.have.attr", "open");
+    cy.get("[data-test-rotation-effort] summary").click();
+    cy.get("[data-test-rotation-effort]").should("have.attr", "open");
+    cy.get("[data-test-rotation-effort-about]").should("be.visible").and("contain.text", "button presses").and("contain.text", "not how exact they must be");
+    cy.get("[data-test-rotation-effort-line]")
+      .invoke("text")
+      .then((line) => {
+        cy.get("[data-test-rotation-effort-about]").should("contain.text", `${/^(\d+) inputs a minute/.exec(line)![1]} a minute`);
+      });
+    // the level word and the level the page marks are one
+    cy.get("[data-test-rotation-effort]").then(($note) => {
+      expect($note.find("[data-test-rotation-effort-level]").text().toLowerCase()).to.eq($note.attr("data-effort-level"));
+    });
+  });
+
+  it("measures the range on screen: the whole fight is the header's DPS, a loop and a dragged span have their own", () => {
+    cy.viewport(1280, 900);
+    cy.visit(STOCK, seed());
+    cy.get('[data-test-rotation-tab="timeline"]', { timeout: 90000 }).click();
+    cy.get('[data-test-rotation-span][data-span-kind="fight"]', { timeout: 90000 }).should("be.visible");
+    // the whole fight is the fight: the header's number, to the unit
+    cy.get("[data-test-rotation-dps]")
+      .invoke("text")
+      .then((dps) => {
+        cy.get("[data-test-rotation-span-dps]").should("have.text", dps.trim());
+      });
+    cy.get("[data-test-rotation-span-time]").should("contain.text", "0:00.00 to 2:00.00").and("contain.text", "120.0 s");
+    // who dealt it, as shares that add up (each rounded to a whole percent)
+    cy.get("[data-test-rotation-span-parts] li").should(($rows) => {
+      expect($rows.length).to.be.greaterThan(1);
+      const shares = $rows.toArray().map((r) => Number(/(\d+) %/.exec(r.textContent ?? "")?.[1] ?? 0));
+      expect(shares.reduce((a, b) => a + b, 0)).to.be.within(100 - $rows.length, 100 + $rows.length);
+    });
+    // a loop: its own seconds and DPS, held against the fight's
+    cy.get('[data-test-rotation-range-option="loop1"]').click();
+    cy.get('[data-test-rotation-span][data-span-kind="loop"]').should("be.visible");
+    cy.get("[data-test-rotation-span-figures]").invoke("text").should("match", /the fight's (own )?DPS/);
+    cy.get("[data-test-rotation-span-tail]").should("not.exist");
+    // a span dragged across the lanes is measured too, and Reset zoom goes back to the loop
+    cy.get(".rv-tl").then(($tl) => {
+      const box = $tl[0]!.getBoundingClientRect();
+      const y = box.top + 60;
+      const [x0, x1] = [box.left + 280 + 120, box.left + 280 + 420];
+      cy.wrap($tl).trigger("pointerdown", { clientX: x0, clientY: y, button: 0, pointerId: 1 });
+      cy.wrap($tl).trigger("pointermove", { clientX: x1, clientY: y, pointerId: 1 });
+      cy.wrap($tl).trigger("pointerup", { clientX: x1, clientY: y, pointerId: 1 });
+    });
+    cy.get('[data-test-rotation-span][data-span-kind="zoom"]').should("be.visible").and("contain.text", "Your span").and("contain.text", "A hit counts where it lands");
+    cy.get("[data-test-rotation-span-time]").invoke("text").should("match", /\d:\d\d\.\d\d to \d:\d\d\.\d\d · \d+\.\d s/);
+    cy.get("[data-test-rotation-zoom-reset]").click();
+    cy.get('[data-test-rotation-span][data-span-kind="loop"]').should("be.visible");
+  });
+
   it("opens a Team rankings row from its detail page's Rotation button", () => {
     cy.viewport(1280, 900);
     // Riley's default tier: an account that is set up opens /rankings on My account (tierMemory.ts), solved in workers

@@ -17,7 +17,7 @@
         </button>
       </div>
       <button v-if="rangeKey === 'zoom'" type="button" class="btn btn-sm btn-ghost" data-test-rotation-zoom-reset @click="pickRange(lastPicked)">Reset zoom</button>
-      <span v-if="!phone" class="text-xs opacity-60">Drag across the lanes to zoom.</span>
+      <span v-if="!phone" class="text-xs opacity-60">Drag across the lanes to zoom in and measure a span.</span>
       <label class="flex items-center gap-2 text-sm ml-auto max-sm:ml-0">
         <span class="opacity-70">Boss HP</span>
         <input
@@ -32,6 +32,8 @@
         />
       </label>
     </div>
+
+    <SpanStrip :model="model" :range="range" :hues="hues" :kind="spanKind" :label="spanLabel" />
 
     <TimelinePhone v-if="phone" :model="model" :plan="plan" :hues="hues" :range="range" :hp="hp" />
 
@@ -91,6 +93,7 @@ import type { CuePlan } from "./cueModel";
 import CumulativeStrip from "./CumulativeStrip.vue";
 import { clockOf, type RotationModel } from "./extract";
 import GanttSvg from "./GanttSvg.vue";
+import SpanStrip from "./SpanStrip.vue";
 import type { RotationPrefs } from "./prefs";
 import { damageAt, frameAt, hpLines, hpText, onFieldAt, parseHp, rangesOf, valueAt, type Scale } from "./timelineScale";
 import TimelinePhone from "./TimelinePhone.vue";
@@ -122,6 +125,12 @@ const range = computed(() => {
   if (rangeKey.value === "zoom" && zoom.value) return zoom.value;
   const r = ranges.value.find((x) => x.key === rangeKey.value) ?? ranges.value[0]!;
   return { from: r.from, to: r.to };
+});
+/* the range, measured (SpanStrip.vue): what kind it is and what its button says */
+const spanKind = computed<"fight" | "opener" | "loop" | "zoom">(() => (rangeKey.value === "zoom" ? "zoom" : rangeKey.value === "fight" ? "fight" : rangeKey.value === "opener" ? "opener" : "loop"));
+const spanLabel = computed(() => {
+  if (rangeKey.value === "fight") return "Whole fight";
+  return visibleRanges.value.find((r) => r.key === rangeKey.value)?.label ?? ranges.value.find((r) => r.key === rangeKey.value)?.label ?? "This range";
 });
 function pickRange(key: string): void {
   rangeKey.value = key;

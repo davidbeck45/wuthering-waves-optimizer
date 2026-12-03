@@ -42,6 +42,8 @@
         </div>
         <!-- crit luck: the DPS is an average; each hit of a real run crits or doesn't -->
         <div v-if="rangeLine" class="text-xs leading-snug rv-luck" :title="rangeTitle" data-test-rotation-dps-range><b>Crit luck:</b> {{ rangeLine }} (crits only, not enemy actions or your timing)</div>
+        <!-- how busy the loop is on the hands: under the DPS it comes with (batch 14) -->
+        <EffortNote v-if="effort" :effort="effort" class="mt-1.5" />
       </div>
       <div class="text-sm opacity-70">
         {{ origin }} · wuwa_calc <span class="font-mono">{{ run.engine.commit }}</span>
@@ -82,10 +84,12 @@ import { runRange } from "../critLuck/runRange";
 import { rangeSentence } from "../critLuck/format";
 import { sonataText } from "../echoPlan/catalog";
 import { shareRest } from "./shares";
+import type { Effort } from "./effort";
+import EffortNote from "./EffortNote.vue";
 import MemberAvatar from "./MemberAvatar.vue";
 import type { Variant } from "./useRotationRun";
 
-const props = defineProps<{ run: RunLite; hues: Map<string, string>; variants: Variant[]; teamKey: string | null; subs: SubsMode; exactRow: boolean }>();
+const props = defineProps<{ run: RunLite; hues: Map<string, string>; variants: Variant[]; teamKey: string | null; subs: SubsMode; exactRow: boolean; effort?: Effort | null }>();
 const emit = defineEmits<{ subs: [SubsMode]; variant: [string] }>();
 
 const SPREADS: Array<{ value: SubsMode; label: string; title: string }> = [
