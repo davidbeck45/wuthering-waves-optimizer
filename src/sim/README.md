@@ -6521,8 +6521,10 @@ a Rover's two genders once.
 
 | Piece | Role |
 |---|---|
-| `buffIndex.ts` | pure: `buildBuffIndex` (the flat list), `placeOf` / `effectOf` (one modifier as an effect: its group, element, attack type, least and most), `mergeElements`, `profileOf` / `coverageOf` / `fitOf` (does it reach a resonator's damage), `ownedOf` (does the account have it), `matches`, `worthOf` + `sortBuffs` (the order), `effectText` / `rangeNote` / `fitText` (the wording) |
-| `buffAccount.ts` | `accountHasOf(characters, echoes, twinOf)`: what the account holds, read once for the page and for the CLI (a Rover's other gender shares its record, so a weapon is counted once) |
+| `buffIndex.ts` | pure: `buildBuffIndex` (the flat list), `placeOf` / `effectOf` (one modifier as an effect: its group, element, attack type, least and most), `mergeElements`, `inflictOf` (a buff that is the inflictor's own), `profileOf` / `coverageOf` / `canHold` / `fitOf` (can a resonator hold it, does it reach their damage), `ownedOf` (does the account have it), `matches`, `worthOf` + `sortBuffs` (the order), `conditionsOf` / `effectText` / `rangeNote` / `fitText` (the wording) |
+| `kitTraits.ts` | two facts about a kit as tables: its Resonance Modes and what it can do with Unison. They live in the calculator's character modules, which load one by one; `kitTraits.test.ts` recomputes both tables from the modules, so a kit Ryan adds fails that test until its line is here |
+| `buffAccount.ts` | `accountHasOf(characters, echoes, twinOf)`: what the account holds, read once for the page and for the CLI (a Rover's other gender shares its record, so a weapon is counted once; `rover` and `empty` say whether there is a Rover and whether there is an account at all). `indexOptions`, `traitsOf`, `sameResonator`, `findKitByAnyName`: how the page and the CLI build the index, read a kit's traits, tell "their own kit" and resolve a name |
+| `teamContext/calculatorBase.ts` | what the calculator adds to a buff outside its definition (`CALCULATOR_BASE`), read by the finder and by the team derivation |
 | `BuffFinderView.vue`, `buffFinder.css` | the page, on the briefs' `.kit` classes |
 | `buffCli.ts` + `cli/index.ts` | `npm run cli -- buffs [--for xuanling] [--group amplify] [--from weapon] [--element Aero] [--mine] [--q text] [--pretty]`: the same index, fit and ownership as the page, as JSON (`rows`, `faint`, `for.mix`) or a table per group |
 | `KitBriefView.vue` (one line) | "Team buffs that fit <name>" under a brief's damage mix → `/buffs?for=<slug>` |
@@ -6545,9 +6547,35 @@ a Rover's two genders once.
   stat buff the share that scales on that stat; another element's none; one for named characters only them; an
   Energy Regen or Tune Break Boost effect none (they are found by the Other filter). Under 5 % is folded apart
   ("17 more reach under 5 %"). Their own kit's buffs are left out: the page is about what a teammate adds.
+- *What a buff asks of whoever receives it* (`canHold`, the team derivation's own rules from `resolveTeam.ts`, so
+  `/buffs` and `/teams` agree). A buff worded for a Unison holder ("while having Unison Boon", "when they gain
+  Unison") goes to a kit that can hold it (`unisonNeed`, `kitTraits.ts`). A buff whose key ends in one of its
+  provider's Resonance Modes is bound to that mode (`modeOfKey`), and its add-on tier is for a member who inflicts
+  that mode's status (`addOnStatusOfKey`, `inflictOf` for the wordings "for Resonators who inflict X" and "after a
+  Resonator in the team inflicts X, they gain"): a status is laid by the kits whose mode carries its name. A status
+  no mode carries (Negative Statuses, Hack) rules nobody out: the row stays and says its condition. A buff counted
+  in the receiver's Unison Boon stacks with nothing beside them is for a Unison Boon holder. Each condition is said
+  on the row in the order a player checks it (`conditionsOf`): "Needs S2 · Next resonator only · Tune Strain mode ·
+  Only for a member who inflicts Tune Strain - Shifting".
+- *The calculator's base.* `src/buffs/teamBuffs.ts` adds a fixed figure to two buffs by their key, outside their
+  definition (Pact of Neonlight Leap's 15 % ATK, the 10 % Crit DMG of Suoming's S2). `CALCULATOR_BASE` holds them,
+  so the rows read "+15 to 30 % ATK" and "+10 to 34 % Crit DMG"; a test reads teamBuffs.ts and fails when it
+  hardcodes a figure the table lacks.
+- *With a group chosen, a buff fits only through an effect of that group* (`fitOf(…, group)`): "Element DMG buffs
+  that fit Xuanling" does not list Lupa's Pack Hunt for its ATK.
+- *A Rover is one resonator* (`sameResonator`): no Rover form is offered another form's buffs, since a team holds
+  one Rover. A form the account's data does not hold is still its Rover's to take ("your Rover can take this
+  form"); a sequence of that form is not known, and the row says so.
+- *A name* (`findKitByAnyName`, for `?for=` and `--for`): a brief's slug, Riley's name, an app key in any case, a
+  Rover's other gender, or the name the app shows. The address is rewritten to the slug. A name nobody answers to is
+  said ("No brief for “x”") and filters nothing out; the CLI exits with an error.
+- *No account, no marks.* With no resonator and no echo in the browser the rows carry no ownership mark, the count
+  says nothing of an account and "Only what my account has" is switched off: "Not yours" on 198 rows told a visitor
+  nothing.
 - *The brief is fetched only when a resonator is picked* (`loadKits`, the same file and the same retry as the brief
   page). If it fails the list is still shown, matched on the element alone, a typed buff's reach said to be not
-  known, with Try again.
+  known, with Try again. A file from a build the tab no longer matches reloads the page once (`chunkReload.ts`), as
+  the brief page does.
 - *Does the account have it* (`ownedOf`): a resonator's buff when they are on the account, "Not yet" when the buff
   needs a sequence theirs has not reached; a weapon when somebody holds it (who, and at which rank); a Sonata Effect
   with five pieces in the inventory ("3 of the 5 pieces" otherwise); a main echo with one. Said in words beside a
@@ -6563,22 +6591,32 @@ a Rover's two genders once.
 What it does not say: whether a buff is up when the damage lands. That is the rotation's business, and the footer
 points at Rotation cue cards, whose timeline shows every buff's uptime in a real loop.
 
-Tests: `buffIndex.test.ts` (37: each rule on hand-made definitions, then the real lists held to rules, never to a
-count: every provider is named by the app's own key, no label is a raw modifier key, no buff is six chips of one
-bonus, a Rover's kit is listed once). Cypress `buffFinder.cy.ts` (7: the list and its folds, the filters and the
-address, a resonator with the three ownership states, the way in from a brief, a failed brief, a phone at 412 and
-360 px with 130 % text, contrast in light, dark and Gruvbox dark).
+Tests: `buffIndex.test.ts` (52: each rule on hand-made definitions, then the real lists held to rules, never to
+a count: every provider is named by the app's own key, no label is a raw modifier key, no buff is six chips of one
+bonus, a Rover's kit is listed once, every mode-bound and Unison-bound buff is offered to a kit that can hold it and
+to no kit that cannot, `inflictOf` on the game's own sentences). `kitTraits.test.ts` (3), `buffAccount.test.ts`
+(8). Cypress `buffFinder.cy.ts` (9: the list and its folds, the filters and the address, a resonator with the three
+ownership states, a name written four ways and a name nobody has, who can hold a buff, a browser with no account,
+the way in from a brief, a failed brief, a phone at 412 and 360 px with 130 % text, contrast in light, dark and
+Gruvbox dark).
 
 ### How busy a loop is, and a measured span — `src/sim/rotation/effort.ts`, `span.ts`
 
 **Effort** (`effortOf(model)`, `EffortNote.vue` under the DPS on `/rotation`). Counted over the loops (the opener is
-played once; the whole fight where a team has no loop): button presses (a chain counts each stage; Intro, Outro and
-waits are no press), swaps (one per stay on field), and presses cut short by a dodge or a jump (one more button
-each). The sum per minute is held against the same count for every released team on Riley's list
-(`EFFORT_PERCENTILES`: 946 teams at S0 on signature weapons, engine 641cbb7, from 58 to 137 inputs a minute; the
-probe is `~/Projects/wto-wt/b14/tmp/probe/effort_probe.mts`), and the quartile gives the word: Light, Moderate (from
-84), Busy (from 94), Intense (from 106). Swaps hardly tell teams apart (his rotations swap once per member per
-loop), so presses and cancels carry the level; the note still prints "a swap every N s".
+played once; the whole fight where a team has no loop): button presses (a chain counts each stage; a dodge and a
+jump are presses; Intro, Outro and waits are none) and swaps (one per stay on field; a fight measured whole starts
+with its first member already there). The sum per minute is held against the same count for the 946 released teams
+on Riley's list that the engine runs (`EFFORT_PERCENTILES`: S0 on signature weapons, engine 641cbb7, from 57 to 121
+inputs a minute; the probe is `~/Projects/wto-wt/b14/tmp/probe/effort_probe.mts`), and the quartile gives the word:
+Light, Moderate (from 79), Busy (from 86), Intense (from 95). Swaps hardly tell teams apart (his rotations swap once
+per member per loop), so presses carry the level; the note still prints "a swap every N s".
+
+*A cancel is no button of its own.* The note also says how many presses are cut short by a dodge or a jump ("5 of
+them dodge or jump cancels"). That is a count among the inputs, not on top of them: his tag on a press ("dash @ 14f")
+names the input that cuts it, and that input is the next press on the card. On all 946 teams every press cut by a
+dodge is followed by its own Dash chip (8,088 of 8,088), every press cut by a jump by a Jump chip or by an attack the
+jump button starts (2,936 and 509). The first build added one more input per cancel and read 844 teams too high
+(batch 14's second check); the percentiles above are measured on the corrected count.
 
 *What it is not*: a rating of difficulty. Riley's engine times every press on its earliest frame and knows no timing
 windows, so one hard cancel and one easy press count the same. The note says so in its own words, and the word is
@@ -6593,9 +6631,14 @@ range on screen, its DPS and who dealt it: the whole fight, the opener, a loop, 
   measures to `fightFramesOf(model)`, its DPS is the header's to the unit, and a line under it says what the lanes
   leave out.
 - Spans that tile the fight add up to it: a hit on a boundary belongs to the span that starts there.
+- The chart under the lanes ("Damage dealt") measures the lanes on screen by the same rule (`CumulativeStrip.vue`
+  calls `spanOf`), so its figure is the strip's for the opener, a loop and a dragged span. It used to count a hit on
+  the range's last frame and not one on its first, and the two figures differed on 186 of 312 teams. On "Whole
+  fight" the strip runs on to the fight's end where the lanes stop at the last full loop, and its own line says so.
+  A phone's damage card says the fight's length, not the lanes'.
 
-Tests: `effort.test.ts` (21). Cypress: two tests in `rotation.cy.ts`, and the note and the strip in
-`phoneLayout.cy.ts`'s rotation test.
+Tests: `effort.test.ts` (24). Cypress: two tests in `rotation.cy.ts` (the strip's and the chart's figure are one), and
+the note and the strip in `phoneLayout.cy.ts`'s rotation test.
 
 ### Link previews — `src/sim/linkPreview/`
 
@@ -6618,7 +6661,11 @@ every address is answered with, so every link previewed as the bare site title w
   pages, deep links), and naming the root there would tell a search engine they are all the home page. A copy names
   its own.
 - *Vercel serves a file before a rewrite*, so `/buffs` gets `buffs/index.html` and an address with no copy still
-  falls through to `/` (vercel.json's last rewrite). Checked on a preview deploy before the push.
+  falls through to `/` (vercel.json's last rewrite). Seen before the push: production serves `/favicon.ico`,
+  `/manifest.webmanifest` and `/icons/apple-touch-icon.png` as files although that rewrite's pattern matches them,
+  and Vercel's builder ran the plugin on a preview deploy ("link previews: 76 pages"). A preview deploy's pages sit
+  behind Vercel's sign-in, so that `/buffs` answers with its own copy is read on production right after the push.
+  Were a copy not served, the page would load as before through the rewrite, with the site's preview.
 - The list is loaded through Vite's module runner (the roster comes from the app's data), as the scanner data is.
   An empty list or an index.html without a `</head>` fails the build.
 - A copy is never written over a file that is not one of its own.
@@ -6631,7 +6678,8 @@ router answers).
 
 `/buffs` is the 20th Tools+ page (`PLUS_PAGES`, under Echoes and weapons: the only section with room, and a buff is
 what a teammate is geared for), with its route in `main.ts`; `plusPages.test.ts` and `plusMenu.cy.ts` count 20. Four
-What's new entries (`team-buffs`, `rotation-effort`, `rotation-span`, `link-previews`), and a fifth for the fix below.
+What's new entries (`team-buffs`, `rotation-effort`, `rotation-span`, `link-previews`), and two for the fixes below
+(`verina-outro-team`, `team-buff-receivers`).
 
 ### A buff worded "all characters … gain" reaches the whole team — `teamContext/resolveTeam.ts` `isHandoff`
 
@@ -6643,4 +6691,49 @@ and to nobody else: the third member of a saved team with Verina was 15 % Amplif
 `ALL_GAIN_RE` (`/\ball (?:characters|resonators)\b[^.]*\bgain/i`) now settles it before the
 incoming test. Of the 206 team-buff definitions exactly one changes side (a probe over all of them, before and after:
 47 handoffs now), and `resolveTeam.test.ts` holds a team of Augusta, Verina and Sanhua to both members getting it.
-Saved teams with Verina read higher after this; nothing else moves (`cli -- snapshot` / `diff` on the account).
+A saved team with Verina reads higher after this (its third member gains the 15 %). On David's export nothing
+moves: `cli -- snapshot` at 969c0853 and at this head give `"changes": []`, since none of his saved teams has her.
+
+### Two more buffs that went to the wrong member — `resolveTeam.ts` `INCOMING_RE`, `countsUnisonBoon`
+
+Both found while the finder's rows were held against the game's texts, and both moved real numbers on `/teams`.
+
+- **Static Mist is a handoff.** "When Outro Skill is released, increases the switched-in Resonator's ATK by
+  10%/…/20%": `INCOMING_RE` knew "incoming Resonator", "next character" and "Resonator switched onto", not
+  "switched-in Resonator", so the weapon's ATK went to all three members. Now it goes to whoever follows the
+  wielder, and the finder marks it "Next resonator only".
+- **A buff counted per stack of Unison Boon counts the receiver's stacks.** Suoming's Sunken Seal rider ("an
+  additional 20% for each stack of Unison Boon they have, up to 40%"), her S2 and her S6. The cap by the receiver's
+  own stacks existed for Lily's Silvered Dream only (a buff that also asks for a Unison Response); these three went
+  out at full stacks to anyone, so Calcharo beside Suoming got 40 % Electro DMG Bonus he cannot have. Now every such
+  buff is capped by what its receiver holds, which is nothing for a kit that answers no Unison Response: the rider
+  and the S6 are left out with the reason ("counts the Unison Boon stacks its receiver holds; Calcharo holds none"),
+  and the S2 stays at zero stacks for the 10 % Crit DMG the calculator gives beside them (`CALCULATOR_BASE`).
+
+A saved team with a Static Mist wielder, or with Suoming and a teammate who holds no Unison Boon, reads lower after
+this. On David's export nothing moves: `cli -- snapshot` at 969c0853 and with both fixes in gives `"changes": []` (none of his saved teams has Suoming or a Static Mist wielder ahead of a member who does not follow them).
+
+### The two second checks (2026-12-03)
+
+Two fresh checkers, one per half of the batch, each briefed to find what is wrong
+(`~/Projects/wto-wt/b14/check-a/findings.md`, `check-b/findings.md`). What they found and what was done:
+
+| Found | Fix |
+|---|---|
+| A buff for a Unison holder was offered to anyone (Hsin's Outro to Xuanling) | `canHold`, `kitTraits.ts` |
+| Mode-bound buffs had lost their mode, and their add-on tiers were offered to kits that cannot inflict the status | the mode by key, `inflictOf`, `inflictModes` |
+| Two figures lacked what the calculator adds outside the definition | `CALCULATOR_BASE` |
+| Static Mist's ATK was not a handoff | `INCOMING_RE` |
+| A Rover was offered another Rover form's buffs | `sameResonator` |
+| A group filter with a resonator listed a buff for another group's effect | `fitOf(…, group)` |
+| `?for=` took a slug only; a wrong name was dropped without a word | `findKitByAnyName`, the "No brief for" note |
+| Wording: "her damage", a meter that did not name its stat | `fitText`, `METER_STAT_RE` |
+| The effort count added every dodge or jump cancel twice (844 of 946 teams) | `effortOf`, percentiles measured again |
+| "79,774 DPS(6 % above…)": a space lost to the template compiler | `SpanStrip.vue`, a no-break space before "%" |
+| "every team on Riley's list": the basis is 946 of his 1,040 all-released teams | the What's new text, this section |
+
+Found by the coordinator while fixing: the chart's figure and the strip's disagreed (above), and Suoming's Unison
+Boon riders (above). Looked at and left: whether Crit Rate reaches Negative Status damage (the probe did not settle
+it; the finder still counts a crit buff as reaching all of a resonator's damage); member names on the span strip in
+Gruvbox dark, which use the lanes' own colour class and read as the lanes do.
+

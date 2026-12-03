@@ -39,12 +39,12 @@ export const TAG_LABELS: Record<WhatsNewTag, string> = {
 export const WHATS_NEW: readonly WhatsNewEntry[] = [
   // ==== ADD NEW ENTRIES HERE, newest first (one block per release day, format in the header above) ====
 
-  // ---- batch 14 (David: "Look into wuwalab.com, check for any features we can add. Add them"); built 2026-12-03, dated when it ships
+  // ---- batch 14 (David: "Look into wuwalab.com, check for any features we can add. Add them"); built and shipped 2026-12-03
   {
     id: "team-buffs",
     date: "2026-12-03",
     title: "Buff finder: every buff a teammate can bring",
-    text: "One list of every team buff in the game, from resonator kits, weapons, Sonata Effects and echoes, sorted by what it raises. Pick a resonator and the list keeps the buffs that reach their damage, with how much of it each one reaches, and what your account already has comes first.",
+    text: "One list of every team buff the calculator knows, from resonator kits, weapons, Sonata Effects and echoes, sorted by what it raises. Pick a resonator and the list keeps the buffs they can hold and that reach their damage, with how much of it each one reaches, and what your account already has comes first.",
     where: "Tools+ menu › Buff finder",
     link: "/buffs",
     tag: "page",
@@ -53,7 +53,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
     id: "rotation-effort",
     date: "2026-12-03",
     title: "Rotation cue cards say how busy a loop is to play",
-    text: "Under a team's DPS, a level from Light to Intense: the button presses, swaps and dodge or jump cancels its loop asks for each minute, held against every team on Riley's list. It counts what your hands do, not how exact the timing is, and says so.",
+    text: "Under a team's DPS, a level from Light to Intense: the button presses and swaps its loop asks for each minute, dodges and jumps included, held against 946 released teams on Riley's list. It counts what your hands do, not how exact the timing is, and says so.",
     where: "Tools+ menu › Rotation cue cards › open a team",
     link: "/rotation",
     tag: "tool",
@@ -62,7 +62,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
     id: "rotation-span",
     date: "2026-12-03",
     title: "The fight timeline measures the stretch you are looking at",
-    text: "Above the lanes, the damage and DPS of the range on screen and who dealt it: the whole fight, the opener, one loop, or, on a computer, any span you drag across the lanes. A burst window now has a number.",
+    text: "Above the lanes, the damage and DPS of the range on screen and who dealt it: the whole fight, the opener, one loop, or, on a computer, any span you drag across the lanes. The chart under the lanes shows the same figure.",
     where: "Tools+ menu › Rotation cue cards › open a team › Fight timeline",
     link: "/rotation",
     tag: "tool",
@@ -77,6 +77,15 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
     tag: "fix",
   },
   {
+    id: "team-buff-receivers",
+    date: "2026-12-03",
+    title: "Two more team buffs go only to who really gets them",
+    text: "Static Mist's ATK goes to the resonator who comes on next, as its text says: a saved team gave it to all three. Suoming's Outro bonuses that count Unison Boon stacks count the stacks their receiver holds: a teammate with no Unison Boon got the whole 40 % Electro DMG Bonus. A team with a Static Mist wielder or with Suoming can read a little lower now.",
+    where: "Teams › a team with Suoming or a Static Mist wielder",
+    link: "/teams",
+    tag: "fix",
+  },
+  {
     id: "link-previews",
     date: "2026-12-03",
     title: "A pasted link shows what it leads to",
@@ -86,10 +95,10 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
     tag: "better",
   },
 
-  // ---- batch 13 (David: "Do we have an endstate matrix team planner? If not can you build that"); built 2026-12-02, dated when it ships
+  // ---- batch 13 (David: "Do we have an endstate matrix team planner? If not can you build that"); built 2026-12-02, shipped 2026-12-03
   {
     id: "matrix-plan",
-    date: "2026-12-02",
+    date: "2026-12-03",
     title: "Matrix plan: which teams to field in the Endstate Matrix",
     text: "Every team on Riley's list that you can field is solved on your own sequences, weapons and echoes with Matrix Buffs on, then the set that deals the most damage within each resonator's Vigor is picked. Set the phase's Emergency Agent, switch between Singularity Expansion and Stability Accords, pin a team you want to play, rule one out or leave a resonator out, and see what each choice costs.",
     where: "Tools+ menu › Matrix plan",
@@ -97,10 +106,10 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
     tag: "page",
   },
 
-  // ---- batch 12 (the afternoon watch caught up with Riley's update of 2 December, f63d70a); built 2026-12-02, dated when it ships
+  // ---- batch 12 (the afternoon watch caught up with Riley's update of 2 December, f63d70a); built 2026-12-02, shipped 2026-12-03
   {
     id: "engine-2026-12-02",
-    date: "2026-12-02",
+    date: "2026-12-03",
     title: "Team rankings follow Riley's update of 2 December",
     text: "Electro Rover, Zani, Chisa and Spectro Rover play retimed rotations, Chisa and Zani each have a second build, and Riley's list grew from 1,245 to 1,297 teams. Stock rotations (241 loops, 192 teams) and every resonator brief are redone on it. If you saved teams with Sync my teams, the notice on My account offers the update; a loop can gain or lose a press where Riley changed the kit.",
     where: "Tools+ menu › Team rankings · Calculator › Rotation presets",
