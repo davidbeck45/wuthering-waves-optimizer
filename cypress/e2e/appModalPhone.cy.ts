@@ -153,7 +153,20 @@ describe("Ryan's AppModal dialogs on a phone", () => {
       },
       onLoad: phone(1.3, false).onLoad,
     });
+    // Calculator.vue mounts the workspace a second time once the active build's id resolves (`:key="characterBuildKey"`):
+    // a tap before that opens the dialog in the instance that is thrown away, and nothing opens (GitHub's runner,
+    // 2026-12-03: the tap landed, no dialog for 30 s). So the tap is repeated while no dialog is open.
     cy.get("[data-test-workspace-forte-details]", { timeout: 30000 }).filter(":visible").first().click();
+    let tappedAt = 0;
+    cy.get("body", { timeout: 60000 }).should(($body) => {
+      tappedAt ||= Date.now();
+      const open = $body.find("dialog.app-modal[open]").length;
+      if (!open && Date.now() - tappedAt > 3000) {
+        tappedAt = Date.now();
+        $body.find("[data-test-workspace-forte-details]").filter(":visible")[0]?.click();
+      }
+      expect(open, "Forte Details is open").to.be.greaterThan(0);
+    });
     cy.get("dialog.app-modal[open] .app-modal__body .tab-content", { timeout: 30000 }).should("have.length.at.least", 2);
     for (const [width, height] of SIZES) {
       cy.viewport(width, height);

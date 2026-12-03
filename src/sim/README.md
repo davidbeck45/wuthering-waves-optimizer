@@ -6741,3 +6741,25 @@ it; the finder still counts a crit buff as reaching all of a resonator's damage)
 member names on the span strip in Gruvbox dark was real once the theme was set by its own key (`gruvbox`): one name
 measured 4.39 : 1 in its lane's hue, so the names there are the text colour.
 
+
+### After the push: GitHub's run, and two clicks that raced the workspace's second mount
+
+GitHub's Tools+ shard on d300afcd passed 601 of 604 (one skipped by design) and failed two tests, neither on
+anything this batch built. `Calculator.vue` mounts the workspace a second time once the active build's id resolves
+(`:key="characterBuildKey"`, Ryan's own note in `cypress/support/commands.ts`): about three quarters of a second
+after the first paint on two cores, later on a busy runner. Two things follow for a test that presses a button there
+right after a visit, and each was one of the two reds:
+
+- **A press chained after an assertion cannot find a replaced button again** (`fightPages.cy.ts`, the empty
+  Rotations panel; red on 2026-11-30, 12-02 and 12-03, and once in the local gate). In Cypress `.should()` is a
+  command, not a query: `cy.get(x).should(…).click()` holds the click to the one element the assertion saw, and when
+  that element is replaced the click spends its whole timeout on the old one. The 30 s given to that click on
+  2026-11-30 could not help. Assert first, then press with a fresh `cy.get(x).click()`.
+- **A press before the second mount opens its dialog in the instance that is thrown away**
+  (`appModalPhone.cy.ts`, Forte Details: the tap landed and no dialog came for 30 s). Press again while nothing has
+  opened (`pressUntilOpen` in `fightPages.cy.ts`).
+
+Seen before the fix: with the two cores also kept busy, the old `fightPages.cy.ts` failed and the new one passed.
+About a hundred `.should(…).click()` chains remain in 46 specs; they are safe where nothing re-renders between the
+assertion and the press, and the first thing to look at when one goes red with "the page updated while this command
+was executing".

@@ -40,6 +40,29 @@ function seed(options: { rotations?: boolean; fontScale?: number } = {}) {
 
 const ENGINE = { timeout: 90000 };
 
+/** Press a calculator button until what it opens is on screen. Calculator.vue mounts the workspace a second time once
+ *  the active build's id resolves (`:key="characterBuildKey"`, Ryan's own note in cypress/support/commands.ts; under a
+ *  second locally, later on GitHub's runner), and that broke this test two ways (2026-11-30, 12-02, 12-03):
+ *  - a press chained after an assertion (`get().should().click()`) is held to the one element the assertion saw: in
+ *    Cypress an assertion is a command, so the click cannot look the button up again once it is replaced, and spends
+ *    its whole timeout on the old one, however long that is;
+ *  - a press that lands before the second mount opens the dialog in the instance that is then thrown away.
+ *  So: look the button up fresh and press it as a player would, then press again while nothing has opened. */
+function pressUntilOpen(button: string, opened: string): void {
+  cy.get(button, { timeout: 30000 }).filter(":visible").first().click();
+  let pressedAt = 0;
+  cy.get("body", { timeout: 60000 }).should(($body) => {
+    pressedAt ||= Date.now();
+    const open = $body.find(opened).length;
+    // 3 s between presses: what a press opens may still be loading its code
+    if (!open && Date.now() - pressedAt > 3000) {
+      pressedAt = Date.now();
+      $body.find(button).filter(":visible")[0]?.click();
+    }
+    expect(open, `${opened} after pressing ${button}`).to.be.greaterThan(0);
+  });
+}
+
 function openTeam(name: string): void {
   cy.get(`[data-test-team-rotations-item="${name}"]`, { timeout: 20000 }).find(".card-body h3").click();
   cy.get("[data-test-team-rotation-editor]").should("be.visible");
@@ -77,14 +100,13 @@ describe("fight pages", () => {
     cy.get('[data-test-calculator-nav="rotations"]').click();
     cy.get("[data-test-rotations-empty-state]").should("have.length", 1).and("be.visible").and("contain.text", "No rotations yet");
     cy.get("[data-test-rotations-empty]").should("not.exist");
-    // the empty state re-renders while the calculator finishes loading: on GitHub's runner the button was replaced
-    // under the click for the default 4 s (run 46559821399, 2026-11-30); the click re-finds it for up to 30 s
-    cy.get("[data-test-rotations-empty-presets]", { timeout: 30000 }).should("have.length", 1).and("be.visible").click({ timeout: 30000 });
+    cy.get("[data-test-rotations-empty-presets]", { timeout: 30000 }).should("have.length", 1).and("be.visible");
     // the modal's code and its presets load on the first press: under `vite dev` on GitHub's 2-core runner that once
     // took longer than the default 4 s (run 46123042574, 2026-11-28: this line, on a commit that changed nothing here)
-    cy.get("[data-test-rotations-presets-modal]", { timeout: 30000 }).should("have.attr", "open");
+    pressUntilOpen("[data-test-rotations-empty-presets]", "[data-test-rotations-presets-modal][open]");
     cy.get("[data-test-rotations-presets-cancel]").click();
-    cy.get("[data-test-rotations-empty-create]").should("have.length", 1).click();
+    cy.get("[data-test-rotations-empty-create]").should("have.length", 1);
+    cy.get("[data-test-rotations-empty-create]").click();
     cy.get("[data-test-rotations-empty-state]").should("not.exist");
   });
 
