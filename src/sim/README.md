@@ -6377,10 +6377,16 @@ model for the rest: 2 Vigor for his `TWO_VIGOR` (Shorekeeper, Mornye, Suisui, Li
 1 for everyone else, the Rover's forms one resonator (`vigorPool`). The phase's Emergency Agent (+1 Vigor) is a
 picker: no source names it reliably ahead of the phase, and the game shows it on the Matrix screen.
 
+*One reading of the rules is the plan's own, and the footer states it*: each team's run is taken as one challenge, so
+a Resonator with 2 Vigor may stand in two teams, also among Stability Accords' three. The wiki's wording allows it
+(Vigor is spent per challenge a Resonator takes part in, and a Power Circuit is chosen before each one); nobody has
+tried it in game for this page. A team with two members of one Vigor pool (two Rover forms, which the Emergency
+Agent's extra Vigor would otherwise let through) is no team: `matrixTeamsOf` drops it.
+
 | Piece | Role |
 |---|---|
 | `matrixScore.ts` | his Neutral Matrix Score, ported from `page/value.ts` (that module draws on import): `MATRIX_ROUNDS`, 4 rotations × the default Power Circuit's 1.2, `matrixScore`, plus `matrixReach` (the round and boss the damage stops on) and `roundEnds`. `matrixScore.test.ts` reads the constants back out of his source |
-| `matrixPlan.ts` | pure: `matrixTeamsOf(solves)`, `vigorOf`, `planMatrix(teams, roster, pack, options)` → teams, total, score, reach, Vigor used, the bench with a reason per row, `worth` (what the plan loses without a fielded resonator), `excludedCost`, `droppedPins`; `costOfChoices`; `brutePack` (an exact search for tests) |
+| `matrixPlan.ts` | pure: `matrixTeamsOf(solves)`, `vigorOf`, `planMatrix(teams, roster, pack, options)` → teams, total, score, reach, Vigor used, the bench with a reason per row, `worth` and `worthPending` (below), `excludedCost` (signed), `droppedPins` with `droppedWhy`; `worthOf` (the whole "What each resonator adds" list, re-planning for the members of pinned teams); `costOfChoices`; `brutePack` (an exact search for tests) |
 | `matrixRun.ts` | the check over a `MatrixRunner` (the browser client fits it as is): `fieldableKeys`, `rosterOf`, `runMatrixCheck`, `matrixKey` (engine commit, account key, builds key, content version), `isMatrixCheck` |
 | `matrixPacker.ts` | `packerOf(module)` wraps his `accountGains`: the one place that reads his function's shape |
 | `loadPacker.ts` | the browser's loader: his module through `@skittle`, lazily, on the page's own chunk (a file of its own: vitest has no such alias, so a test of the page's state mocks it) |
@@ -6390,9 +6396,10 @@ picker: no source names it reliably ahead of the phase, and the game shows it on
 
 **The player's say.** Mode (the team limit is one more pool every team draws on), Emergency Agent, **Pin** (a team is
 fielded whatever else changes; pins are honoured in the order made while they are allowed and there is Vigor for
-them, and one that cannot be is named), **Rule out** (a team is never fielded), **Leave out** (a resonator is in no
-team; the chip says what having them back would add). With any of the three set the page also plans without them and
-says "Your choices cost N DPR". Pins and bans are by trio (`teamIdOf`: the app keys sorted), never by his team key,
+them, and one that cannot be is named with its own reason, `droppedWhy`: no longer a team, ruled out too, a member
+left out, the team limit full with earlier pins, or an earlier pin holding a member's Vigor), **Rule out** (a team is
+never fielded), **Leave out** (a resonator is in no team; the chip says what the plan changes by with them back).
+With any of the three set the page also plans without them and says "Your choices cost N DPR". Pins and bans are by trio (`teamIdOf`: the app keys sorted), never by his team key,
 which moves with his updates. Leaving out is per form: a Rover with echoes stays when another element without any
 goes.
 
@@ -6407,8 +6414,24 @@ goes.
 - **Own echoes.** Roster value solves on ChemX32 substats; this page on the account's own, so the two totals differ
   (the footer says so). A resonator with nothing in the imported echoes runs his standard build and is marked "no
   echoes yet" (`MatrixMember.ownEchoes`), with one button to leave all of those out.
-- **No shared gear to check**: everyone is read on the weapon and echoes they wear, so the game's rule that no two
-  Resonators use the same weapon or echo cannot be broken by a plan.
+- **Shared gear**: the game lets no two Resonators use the same weapon or echo, and blocks a start with gear "already
+  used by a Resonator with a challenge record". Everyone with echoes is read on what they wear, so those members
+  clash with nobody. Two kinds are not: a member marked "no echoes yet" (his standard build) and one marked "≈" (a
+  stand-in for a weapon his list does not carry) run gear the account still has to find. The footer says so.
+
+**Two figures that need a second plan** (the second check's finding, 2026-12-02). His `accountGains` returns, with
+the packing, what each resonator is worth to it. That is exact for the freely chosen teams and wrong beside a pin:
+the pins are held fixed while it is worked out, so a pinned team's members got no figure at all, and a left-out
+resonator who is in a pinned team was promised a gain the returning pin then took away (pin a+b+c at 10, leave c
+out, the plan fields a+b+d at 100 and the chip read "+50 if back"; back, the pin returns and the total is 10).
+- `excludedCost[k]` is signed and, for a resonator in any pin, comes from a plan with them back (`bare: true` plans
+  ask for a total only and replan nothing themselves). The chip reads "+N" or "−N DPR if back".
+- `worth` keeps his figure for members of freely chosen teams who sit in no kept pin; `worthPending` names the
+  members of kept pins, and `worthOf` fills them in with one plan each (20 to 35 ms). The page asks for that list
+  only while the fold is open (`useMatrix().worth`, a computed nobody reads until then), marks those rows "pinned
+  team", and a negative row means the plan would do better without the pin.
+A property test holds both to their definition on 150 random rosters: `worthOf[k]` = total − the plan without k, and
+`excludedCost[k]` = the plan with k back − total.
 
 **Kept.** The check: saved results, cache `matrixPlan` (schema 1), keyed `matrixKey`, read back while the account,
 its builds and the app build are the same (a new deploy solves again, as every saved result does), and this page
@@ -6439,19 +6462,31 @@ section, so the menu fits beside the rail and on a phone).
 
 **Not in it** (said in the footer): the phase's bosses, their elements and resistances, the Power Circuits (the
 score assumes the default one), trial resonators, which team meets which boss, a team's order. A dated phase file
-could add the bosses later, as `/endgame` has seasons.
+could add the bosses later, as `/endgame` has seasons. The Ask panel has no Matrix tool either (`/endgame` has
+`toaCheckTool` in `src/sim/ai/tools/endgame.ts`, which reuses its stored check): "which teams do I field in the
+Matrix?" asked there cannot use this page yet.
 
 **Checked against his own page** (2026-12-02, David's account, engine 641cbb7): solved on his standard spread
 instead of the account's echoes, the plan's score is 242,800, and Roster value at My account reads "Account Neutral
 Matrix Score: 242,800": the fieldable teams, the buffs, the DPR, the Vigor pools and the packing are his to the
 point. On the account's own echoes the same plan reads 54,290,184 DPR and 263,077.
 
-**Tests.** `matrixScore.test.ts` (12: his constants and loop read out of his source), `matrixPlan.test.ts` (24: the
+**Tests.** `matrixScore.test.ts` (12: his constants and loop read out of his source), `matrixPlan.test.ts` (30: the
 rules on hand-made teams, then his packing against `brutePack` on 600 random rosters with two-Vigor resonators, a
-Rover pair, pins, bans, a limit and an Emergency Agent), `matrixRun.test.ts` (9, a table-driven runner),
+Rover pair, pins, bans, a limit and an Emergency Agent; a pin's reason, someone in a pinned team, the two-Rover
+guard, the bench's reasons, and the property test above), `matrixRun.test.ts` (9, a table-driven runner),
 `matrixSeam.test.ts` (9, the real engine: the flags are exactly his two sets, the buff changes a Matrix kit's team
 and no other, `dpr` against the traced run, the client's shared memo, the whole pass), `useMatrix.test.ts` (15: the
 page's state mounted on a fake runner and his packing: what each kind of unfinished run leaves, the choices, the
-stored choices read back). `cypress/e2e/matrixPlan.cy.ts` (6: the plan's sums and Vigor in the real worker, each
-control, the saved plan after a reload, no account, the menu and What's new, 360 px and 412 px at 130 % text with
-every control a 40 px target: `phone.css` § 46).
+stored choices read back). `cypress/e2e/matrixPlan.cy.ts` (8: the plan's sums and Vigor in the real worker, each
+control, a pinned team's members in the worth list and a pin's reason, the saved plan after a reload, no account, the
+menu and What's new, every text on the page at AA in dark,
+light, nord and pastel with choices made and the folds open, 360 px and 412 px at 130 % text with every control a
+40 px target: `phone.css` § 46). The contrast test is there because twice-dimmed text was this page's miss: a dimmed
+stamp inside the dimmed footer read 3 : 1 and a dimmed row took the Recompute button's label to 3.7 : 1. A dim goes
+on the text it is for, never on a row that holds a control, and a ruled-out team is grey portraits and a struck
+name, not a dimmed row. A second miss of the same kind came with the per-pin chips: a chip has its own ground, and
+inside the warning box it took the box's dark text onto it (1.05 : 1 in dark themes) until `.mx-chip` named its own
+colour; the test now holds a pin that is not fielded and one that is. Measured on David's account too, with both: 417
+texts, none under AA in any of the nine themes (wait out DaisyUI's 200 ms colour transition before measuring: nord's
+primary buttons read 4.42 : 1 half-way).

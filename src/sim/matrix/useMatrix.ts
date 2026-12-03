@@ -12,7 +12,7 @@ import { rileyClient } from "../engine/rileyClient";
 import { useRileyAccount } from "../engine/useRileyAccount";
 import { onSavedResultsCleared, savedSlot } from "../persist/savedResults";
 import { loadPacker } from "./loadPacker";
-import { costOfChoices, hasChoices, planMatrix, vigorPool, type MatrixPlan, type MatrixTeam, type Packer, type PlanOptions, type RosterEntry } from "./matrixPlan";
+import { costOfChoices, hasChoices, planMatrix, vigorPool, worthOf, type MatrixPlan, type MatrixTeam, type Packer, type PlanOptions, type RosterEntry } from "./matrixPlan";
 import { isMatrixCheck, matrixKey, poolsOf, runMatrixCheck, type MatrixCheck, type MatrixProgress, type MatrixRunner } from "./matrixRun";
 
 export const PREFS_KEY = "wtplus:matrix:prefs";
@@ -210,10 +210,13 @@ export function useMatrix(options: UseMatrixOptions = {}) {
   /** the plan with no pin, nobody left out, no team ruled out — only where the player made such a choice */
   const best = computed<MatrixPlan | null>(() =>
     check.value && packer.value && hasChoices(planOptions.value)
-      ? planMatrix(check.value.teams, check.value.roster, packer.value, { emergency: planOptions.value.emergency, maxTeams: planOptions.value.maxTeams })
+      ? planMatrix(check.value.teams, check.value.roster, packer.value, { emergency: planOptions.value.emergency, maxTeams: planOptions.value.maxTeams, bare: true })
       : null,
   );
   const cost = computed(() => (best.value && plan.value ? costOfChoices(best.value, plan.value) : null));
+  /** what each fielded resonator adds (app key → DPR). Read only while its list is open: a pinned team's members
+   *  cost a plan each */
+  const worth = computed<Record<string, number>>(() => (check.value && packer.value && plan.value ? worthOf(check.value.teams, check.value.roster, packer.value, planOptions.value, plan.value) : {}));
 
   /** resonators the check dressed in Riley's standard spread: the account has no echoes of theirs (app keys) */
   const unbuilt = computed(() => {
@@ -307,6 +310,7 @@ export function useMatrix(options: UseMatrixOptions = {}) {
     plan,
     best,
     cost,
+    worth,
     unbuilt,
     others,
     togglePin,

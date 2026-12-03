@@ -86,16 +86,17 @@
 
           <div v-if="cost" class="mx-cost text-sm" :class="{ 'mx-cost--free': !cost.dpr }" data-test-matrix-cost>
             <span v-if="cost.dpr" class="flex-1 min-w-48">
-              <b>Your choices cost {{ whole(cost.dpr) }} DPR ({{ (cost.share * 100).toFixed(1) }} %).</b>
+              <b>Your choices cost {{ whole(cost.dpr) }} DPR ({{ cost.share < 0.001 ? "under 0.1" : (cost.share * 100).toFixed(1) }} %).</b>
               The best plan reaches {{ whole(best!.total) }} DPR, score {{ whole(best!.score) }}.
             </span>
             <span v-else class="flex-1 min-w-48"><b>Your choices cost nothing:</b> this is also the best plan.</span>
             <button type="button" class="btn btn-xs" data-test-matrix-reset @click="resetChoices">Reset choices</button>
           </div>
 
-          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs opacity-70">
-            <span data-test-matrix-checked>{{ check.scanned }} team builds solved · {{ check.teams.length }} teams you can field</span>
-            <span v-if="savedAt" :title="savedTitle(savedAt)" data-test-matrix-saved>{{ savedAgo(savedAt, now) }}</span>
+          <!-- the dim is on the two notes, not the row: it would take the Recompute button's label under 4.5 : 1 -->
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+            <span class="opacity-70" data-test-matrix-checked>{{ check.scanned }} team builds solved · {{ check.teams.length }} teams you can field</span>
+            <span v-if="savedAt" class="opacity-70" :title="savedTitle(savedAt)" data-test-matrix-saved>{{ savedAgo(savedAt, now) }}</span>
             <b v-if="stale && !running" data-test-matrix-stale>Made before your account last changed: Recompute brings it up to date.</b>
             <button v-if="!running" type="button" class="btn btn-xs ml-auto" data-test-matrix-recompute @click="compute({ force: true })">Recompute</button>
           </div>
@@ -122,7 +123,7 @@
               <span class="mx-legend">Emergency Agent</span>
               <select v-model="emergencyModel" class="select select-bordered select-sm w-full" data-test-matrix-emergency>
                 <option value="">None</option>
-                <option v-for="r in pools" :key="r.appKey" :value="r.appKey">{{ nameOf(r.appKey) }}</option>
+                <option v-for="r in pools" :key="r.appKey" :value="r.appKey">{{ poolName(r.appKey) }}</option>
               </select>
               <span class="mx-help">One resonator a phase gets +1 Vigor. The game names them on the Matrix screen.</span>
             </label>
@@ -144,7 +145,7 @@
             <ul v-if="leftOut.length" class="flex flex-wrap gap-1.5 mt-2" data-test-matrix-excluded>
               <li v-for="r in leftOut" :key="r.appKey">
                 <button type="button" class="mx-chip" :title="`Bring ${r.name} back`" :data-test-matrix-excluded-chip="r.appKey" @click="toggleExclude(r.appKey)">
-                  {{ r.name }}<span v-if="r.cost" class="opacity-70 tabular-nums"> · +{{ compact(r.cost) }} DPR if back</span><span aria-hidden="true"> ×</span>
+                  {{ r.name }}<span v-if="r.cost" class="opacity-70 tabular-nums" :title="r.cost < 0 ? 'A team you pinned comes back with them and takes the place of stronger ones' : undefined"> · {{ r.cost < 0 ? "−" : "+" }}{{ compact(Math.abs(r.cost)) }} DPR if back</span><span aria-hidden="true"> ×</span>
                 </button>
               </li>
             </ul>
@@ -156,9 +157,11 @@
           </div>
 
           <div v-if="droppedPins.length" role="status" class="alert alert-warning py-2 text-sm grid" data-test-matrix-dropped-pins>
-            <span><b>{{ droppedPins.length === 1 ? "A pinned team is not fielded" : `${droppedPins.length} pinned teams are not fielded` }}</b>: ruled out, a member left out, or no Vigor beside an earlier pin.</span>
+            <span><b>{{ droppedPins.length === 1 ? "A pinned team is not fielded." : `${droppedPins.length} pinned teams are not fielded.` }}</b> Tap one to unpin it.</span>
             <ul class="flex flex-wrap gap-1.5">
-              <li v-for="t in droppedPins" :key="t.id"><button type="button" class="mx-chip" :title="`Unpin ${t.label}`" @click="togglePin(t.id)">{{ t.label }}<span aria-hidden="true"> ×</span></button></li>
+              <li v-for="t in droppedPins" :key="t.id">
+                <button type="button" class="mx-chip" :title="`Unpin ${t.label}`" :data-test-matrix-dropped-pin="t.id" @click="togglePin(t.id)">{{ t.label }}: {{ t.why }}<span aria-hidden="true"> ×</span></button>
+              </li>
             </ul>
           </div>
         </div>
@@ -184,26 +187,32 @@
           <li v-for="b in plan.bench" :key="b.appKey" :data-test-matrix-bench-row="b.appKey">
             <CharacterAvatar :id="keyOf(b.appKey)" :size="28" />
             <span class="min-w-0 flex-1 leading-tight">
-              <span class="font-semibold text-sm">{{ nameOf(b.appKey) }}</span>
+              <span class="font-semibold text-sm">{{ poolName(b.appKey) }}</span>
               <span class="block text-[0.7rem] opacity-70">{{ BENCH_WHY[b.reason] }}</span>
             </span>
-            <span class="tabular-nums text-sm shrink-0">{{ b.vigor - b.used }} of {{ b.vigor }}</span>
+            <span class="tabular-nums text-sm shrink-0">{{ b.vigor - b.used }} of {{ b.vigor }} left</span>
           </li>
         </ul>
       </section>
 
       <!-- what each fielded resonator carries -->
-      <details v-if="worthRows.length" class="mx-fold mb-3" data-test-matrix-worth>
+      <details v-if="plan.teams.length" class="mx-fold mb-3" data-test-matrix-worth @toggle="worthOpen = ($event.target as HTMLDetailsElement).open">
         <summary>What each resonator adds to this plan</summary>
-        <p class="text-xs opacity-75 leading-snug mb-2">The Account DPR the plan would lose without them, replanned around the gap. At your own echoes: Roster value shows the same question on a standard build.</p>
-        <ul class="mx-rows">
-          <li v-for="w in worthRows" :key="w.appKey">
-            <CharacterAvatar :id="keyOf(w.appKey)" :size="24" />
-            <span class="min-w-0 flex-1 text-sm break-words">{{ nameOf(w.appKey) }}</span>
-            <span class="tabular-nums text-[0.8rem] shrink-0">{{ whole(w.dpr) }}</span>
-            <span class="tabular-nums text-[0.7rem] opacity-65 w-11 shrink-0 text-right">{{ plan.total ? ((w.dpr / plan.total) * 100).toFixed(1) : "0.0" }} %</span>
-          </li>
-        </ul>
+        <!-- worked out while it is open: a pinned team's members cost a plan each -->
+        <template v-if="worthOpen">
+          <p class="text-xs opacity-75 leading-snug mb-2">
+            The Account DPR the plan would lose without them, replanned around the gap. At your own echoes: Roster value shows the same question on a standard build.
+            <template v-if="worthRows.some((w) => w.pinned)"> Without someone of a pinned team that pin goes too, so a pin that costs more than they add reads below zero.</template>
+          </p>
+          <ul class="mx-rows">
+            <li v-for="w in worthRows" :key="w.appKey" :data-test-matrix-worth-row="w.appKey">
+              <CharacterAvatar :id="keyOf(w.appKey)" :size="24" />
+              <span class="min-w-0 flex-1 text-sm break-words">{{ nameOf(w.appKey) }}<span v-if="w.pinned" class="badge badge-ghost badge-sm ml-1.5 align-middle">pinned team</span></span>
+              <span class="tabular-nums text-[0.8rem] shrink-0">{{ w.dpr < 0 ? "−" : "" }}{{ whole(Math.abs(w.dpr)) }}</span>
+              <span class="tabular-nums text-[0.7rem] opacity-65 w-12 shrink-0 text-right">{{ plan.total ? `${w.dpr < 0 ? "−" : ""}${((Math.abs(w.dpr) / plan.total) * 100).toFixed(1)}` : "0.0" }} %</span>
+            </li>
+          </ul>
+        </template>
       </details>
 
       <!-- every other team -->
@@ -214,16 +223,17 @@
             <span class="whitespace-nowrap">With</span>
             <select v-model="otherFilter" class="select select-bordered select-xs min-w-0" aria-label="Show only the teams with this resonator" data-test-matrix-others-filter>
               <option value="">anyone</option>
-              <option v-for="r in pools" :key="r.appKey" :value="r.appKey">{{ nameOf(r.appKey) }}</option>
+              <option v-for="r in pools" :key="r.appKey" :value="r.appKey">{{ poolName(r.appKey) }}</option>
             </select>
             <span class="text-xs opacity-65 ml-auto tabular-nums">{{ otherRows.length }} of {{ otherMatches.length }}</span>
           </label>
           <ul class="mx-rows">
             <!-- phones: the team on one line, its two buttons under it on the right -->
-            <li v-for="t in otherRows" :key="t.id" class="flex-wrap" :class="{ 'opacity-55': isBanned(t.id) }" :data-test-matrix-other="t.id">
-              <ToaPortraits :keys="t.appKeys.map(keyOf)" :main="mainKey(t)" size="1.6rem" />
+            <!-- a team ruled out: grey portraits and a struck name, not a dim of the row (its small print is dimmed already) -->
+            <li v-for="t in otherRows" :key="t.id" class="flex-wrap" :data-test-matrix-other="t.id">
+              <ToaPortraits :keys="t.appKeys.map(keyOf)" :main="mainKey(t)" size="1.6rem" :class="{ grayscale: isBanned(t.id) }" />
               <span class="min-w-0 flex-1 basis-40 leading-tight">
-                <span class="block text-[0.8rem] break-words">{{ labelOf(t) }}</span>
+                <span class="block text-[0.8rem] break-words" :class="{ 'line-through': isBanned(t.id) }">{{ labelOf(t) }}</span>
                 <span class="block text-[0.7rem] opacity-65 tabular-nums">{{ whole(t.dpr) }} Avg DPR<template v-if="isBanned(t.id)"> · ruled out</template></span>
               </span>
               <span class="flex items-center gap-1 ml-auto">
@@ -249,18 +259,19 @@
 
     <!-- the rules and the credits -->
     <footer class="mt-6 text-xs opacity-70 leading-relaxed flex flex-col gap-1" data-test-matrix-rules>
-      <span><b>The game's rules this plan follows.</b> A team is 3 Resonators. Each time a Resonator takes part in a challenge, 1 Vigor is spent, and a Resonator with 0 Vigor cannot be deployed. Stability Accords takes at most 3 teams, Singularity Expansion any number, and Vigor is counted separately for the two.</span>
+      <span><b>The game's rules this plan follows.</b> A team is 3 Resonators. Each time a Resonator takes part in a challenge, 1 Vigor is spent, and a Resonator with 0 Vigor cannot be deployed. Stability Accords takes at most 3 teams, Singularity Expansion any number, and Vigor is counted separately for the two. The plan reads each team's run as one challenge, so a Resonator with 2 Vigor may stand in two teams, also among Stability Accords' three.</span>
       <span>
         <b>Vigor per resonator</b> as Riley's roster pages count it: 2 for {{ twoVigorText }}, 1 for everyone else, and Rover is one resonator whatever the element.
         The Emergency Agent's extra point is yours to set above. Check in game.
       </span>
-      <span><b>Weapons and echoes.</b> The game lets no two Resonators use the same weapon or echo. Nothing clashes here: everyone is read on the weapon and echoes they wear in your import.</span>
+      <span><b>Weapons and echoes.</b> The game lets no two Resonators use the same weapon or echo, and gear a Resonator has already fought with in the phase stays theirs. Everyone is read on the weapon and echoes they wear in your import, which cannot clash. The exceptions are marked on the cards: "no echoes yet" and "≈" (a stand-in weapon) are gear they still need, and nobody else's.</span>
       <span>
         <b>Not in the plan:</b> this phase's bosses, their elements and resistances, the Power Circuits, trial resonators, and which team meets which boss.
         Engine, kits, rotations, the Vigor packing and the Neutral Matrix Score are Riley31415's wuwa_calc.
         <RouterLink to="/roster-value" class="link">Roster value</RouterLink> packs the same way on a standard build, so its total differs from this one.
       </span>
-      <span v-if="check" class="opacity-70">Planned {{ new Date(check.computedAt).toLocaleString() }}.</span>
+      <!-- no dim of its own: the footer is dimmed once already (a second one read 3 : 1) -->
+      <span v-if="check" data-test-matrix-planned>Planned {{ new Date(check.computedAt).toLocaleString() }}.</span>
     </footer>
   </div>
 </template>
@@ -282,7 +293,7 @@ import ToaPortraits from "../endgame/ToaPortraits.vue";
 import { savedAgo, savedTitle } from "../persist/savedResults";
 import { accountKeyOf } from "../rankings/rileyNames";
 import MatrixTeamCard from "./MatrixTeamCard.vue";
-import { vigorPool, type BenchEntry, type MatrixTeam } from "./matrixPlan";
+import { vigorPool, type BenchEntry, type MatrixTeam, type PinDrop } from "./matrixPlan";
 import { BOSSES_PER_ROUND, MATRIX_CIRCUIT, MATRIX_ROTATIONS, MATRIX_ROUNDS } from "./matrixScore";
 import { STABILITY_TEAMS, useMatrix } from "./useMatrix";
 
@@ -291,12 +302,14 @@ useDocumentTitle(
   "Endstate Matrix team planner: the teams to field for the most damage within each resonator's Vigor, solved on your own sequences, weapons and echoes with Matrix Buffs on.",
 );
 
-const { prefs, hasAccount, check, savedAt, stale, running, progress, eta, error, compute, retry, cancel, roster, pools, plan, best, cost, unbuilt, others, togglePin, toggleBan, toggleExclude, excludeUnbuilt, resetChoices } = useMatrix();
+const { prefs, hasAccount, check, savedAt, stale, running, progress, eta, error, compute, retry, cancel, roster, pools, plan, best, cost, worth, unbuilt, others, togglePin, toggleBan, toggleExclude, excludeUnbuilt, resetChoices } = useMatrix();
 
 const { characters } = storeToRefs(useCharacterStore()) as unknown as { characters: { value: Record<string, Record<string, unknown>> } };
 /** a Rover as the form the account holds */
 const keyOf = (appKey: string): string => accountKeyOf(appKey, characters.value);
 const nameOf = (appKey: string): string => characterShortName(keyOf(appKey));
+/** a Vigor pool by name: the Rover's forms are one resonator, whichever element the roster lists first */
+const poolName = (appKey: string): string => (vigorPool(appKey) === "Rover" ? "Rover" : nameOf(appKey));
 const mainKey = (t: MatrixTeam): string | null => {
   const main = t.members.find((m) => m.mainDps);
   return main ? keyOf(main.appKey) : null;
@@ -348,7 +361,14 @@ const unbuiltFielded = computed(() => {
 });
 const ruledOut = computed(() => prefs.banned.filter((id) => byId.value.has(id)).map((id) => ({ id, label: labelOfId(id) })));
 const isBanned = (id: string): boolean => prefs.banned.includes(id);
-const droppedPins = computed(() => (plan.value?.droppedPins ?? []).map((id) => ({ id, label: labelOfId(id) })));
+const PIN_WHY: Record<PinDrop, string> = {
+  gone: "no longer a team you can field",
+  banned: "you also ruled it out",
+  excluded: "a member is left out",
+  limit: "the team limit was full with earlier pins",
+  vigor: "an earlier pin uses a member's Vigor",
+};
+const droppedPins = computed(() => (plan.value?.droppedPins ?? []).map((id) => ({ id, label: labelOfId(id), why: PIN_WHY[plan.value!.droppedWhy[id] ?? "gone"] })));
 
 /* how far the damage goes: one pip a boss, the rounds it reaches (at most MAX_ROUNDS drawn) */
 const MAX_ROUNDS = 6;
@@ -365,6 +385,7 @@ const reachRounds = computed(() => {
 const BENCH_WHY: Record<BenchEntry["reason"], string> = {
   excluded: "left out by you",
   noTeam: "no team you can field",
+  partnerOut: "every team of theirs needs someone you left out",
   limit: "the team limit is reached",
   spent: "no team of theirs fits the Vigor left",
 };
@@ -372,12 +393,14 @@ const BENCH_WHY: Record<BenchEntry["reason"], string> = {
 // at the limit everyone not fielded is left over, whatever else is true of them
 const benchAtLimit = computed(() => !!plan.value && plan.value.maxTeams !== null && plan.value.teams.length >= plan.value.maxTeams);
 
-const worthRows = computed(() =>
-  Object.entries(plan.value?.worth ?? {})
-    .map(([appKey, dpr]) => ({ appKey, dpr }))
-    .filter((w) => w.dpr > 0)
-    .sort((a, b) => b.dpr - a.dpr),
-);
+const worthOpen = ref(false);
+const worthRows = computed(() => {
+  const pinned = new Set(plan.value?.worthPending ?? []);
+  return Object.entries(worth.value)
+    .map(([appKey, dpr]) => ({ appKey, dpr, pinned: pinned.has(appKey) }))
+    .filter((w) => w.dpr > 0 || w.pinned)
+    .sort((a, b) => b.dpr - a.dpr);
+});
 
 /* every other team */
 const OTHERS_STEP = 20;
@@ -499,6 +522,8 @@ const skippedText = computed(() => {
   border-radius: 9999px;
   border: 1px solid oklch(var(--bc) / 0.25);
   background: oklch(var(--b2));
+  /* its own ground, so its own text colour: inside the warning box it took the box's dark text onto this ground */
+  color: oklch(var(--bc));
   font-size: 0.75rem;
   line-height: 1.3;
   text-align: left;

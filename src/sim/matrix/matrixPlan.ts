@@ -73,6 +73,8 @@ export interface PlanOptions {
   banned?: readonly string[];
   /** Stability Accords: 3. Null or absent: no limit (Singularity Expansion) */
   maxTeams?: number | null;
+  /** a plan asked for its total only (the re-plans behind `excludedCost` and `worthOf`): it replans nothing itself */
+  bare?: boolean;
 }
 
 /** Riley's packing (solve/packing.ts): `teams` by member index with whole-number weights, `groupOf` the Vigor group
@@ -102,9 +104,14 @@ export interface BenchEntry {
   vigor: number;
   used: number;
   /** why Vigor is left: the player left them out, wuwa_calc lists no team of theirs the account can field (or every
-   *  one is ruled out), the team limit is reached, or no team of theirs fits the Vigor the plan leaves */
-  reason: "excluded" | "noTeam" | "limit" | "spent";
+   *  one is ruled out), every team of theirs needs someone the player left out, the team limit is reached, or no
+   *  team of theirs fits the Vigor the plan leaves */
+  reason: "excluded" | "noTeam" | "partnerOut" | "limit" | "spent";
 }
+
+/** Why a pin is not fielded: the check has no such team (any more), the player also ruled it out, a member is left
+ *  out, the team limit was reached by earlier pins, or an earlier pin spent a member's Vigor. */
+export type PinDrop = "gone" | "banned" | "excluded" | "limit" | "vigor";
 
 export interface MatrixPlan {
   /** strongest first */
@@ -116,12 +123,17 @@ export interface MatrixPlan {
   vigor: { used: number; of: number };
   /** owned resonators with Vigor left, most Vigor left first */
   bench: BenchEntry[];
-  /** per app key in the plan: what the total loses without them (what the player's other choices allow) */
+  /** per app key in a team the plan chose freely: what the total loses without them, the rest replanned around the
+   *  gap. Riley's own figure, exact where nobody of a pinned team is concerned; a pinned team's members are in
+   *  `worthPending` (leaving one of them out also lets the pin go: `worthOf` replans for it) */
   worth: Record<string, number>;
-  /** per app key left out: what the total would gain with them back */
+  worthPending: string[];
+  /** per app key left out: what the total changes by with them back. Negative where a pinned team of theirs comes
+   *  back with them and takes the place of stronger ones. Absent: no change */
   excludedCost: Record<string, number>;
-  /** pins the plan could not honour (ruled out, a member left out, or no Vigor beside an earlier pin), in the order given */
+  /** pins the plan could not honour, in the order given, and why each */
   droppedPins: string[];
+  droppedWhy: Record<string, PinDrop>;
   /** the team limit in force, null for none */
   maxTeams: number | null;
 }
@@ -139,6 +151,9 @@ export function matrixTeamsOf(solves: readonly MineSolve[]): MatrixTeam[] {
   const dprOf = (s: MineSolve): number => Math.floor(Number(s.best?.dpr ?? 0));
   for (const s of solves) {
     if (s.status !== "ok" || !s.best || !s.fieldable || s.appKeys.length !== 3 || !(dprOf(s) > 0)) continue;
+    // two forms of the Rover are one resonator: no team of the game holds both (none of his does today; with the
+    // Emergency Agent's extra point on the Rover the Vigor alone would let one through)
+    if (new Set(s.appKeys.map(vigorPool)).size !== 3) continue;
     const id = teamIdOf(s.appKeys);
     const was = best.get(id);
     if (!was || dprOf(s) > dprOf(was) || (dprOf(s) === dprOf(was) && (s.best.total > was.best!.total || (s.best.total === was.best!.total && keyOrder(s.teamKey, was.teamKey) < 0)))) best.set(id, s);
@@ -208,10 +223,13 @@ export function planMatrix(teams: readonly MatrixTeam[], roster: readonly Roster
   const fits = (t: MatrixTeam): boolean => [...spendOf(t)].every(([pool, n]) => leftOf(pool) >= n);
   const pinned: MatrixTeam[] = [];
   const droppedPins: string[] = [];
+  const droppedWhy: Record<string, PinDrop> = {};
   for (const id of [...new Set(options.pinned ?? [])]) {
     const t = byId.get(id);
-    if (!t || banned.has(id) || t.appKeys.some((k) => excluded.has(k)) || !fits(t) || (limit !== null && pinned.length >= limit)) {
+    const why: PinDrop | null = !t ? "gone" : banned.has(id) ? "banned" : t.appKeys.some((k) => excluded.has(k)) ? "excluded" : limit !== null && pinned.length >= limit ? "limit" : !fits(t) ? "vigor" : null;
+    if (why || !t) {
       droppedPins.push(id);
+      droppedWhy[id] = why ?? "gone";
       continue;
     }
     for (const [pool, n] of spendOf(t)) left.set(pool, leftOf(pool) - n);
@@ -250,17 +268,32 @@ export function planMatrix(teams: readonly MatrixTeam[], roster: readonly Roster
   const used = new Map<string, number>();
   for (const t of planned) for (const [pool, n] of spendOf(t)) used.set(pool, (used.get(pool) ?? 0) + n);
 
+  // What each resonator is worth. His gains hold the pins as they are, which is the whole truth for everyone no pin
+  // concerns. Someone in a pinned team is not that simple: without them the pin goes too, and with a left-out member
+  // back a pin of theirs returns (and may take the place of stronger teams), so those are replanned, one plan each:
+  // the left-out ones here (few, and their chips are always on screen), the fielded ones on demand (`worthOf`).
+  const inKeptPin = new Set(pinned.flatMap((t) => t.appKeys));
+  const inAnyPin = new Set((options.pinned ?? []).flatMap((id) => byId.get(id)?.appKeys ?? []));
   const worth: Record<string, number> = {};
   const excludedCost: Record<string, number> = {};
   keys.forEach((k, i) => {
     const gain = Math.max(0, Math.round(packed.gains[i] ?? 0));
     if (excluded.has(k)) {
-      if (gain > 0) excludedCost[k] = gain;
-    } else if (chosen.some((t) => t.appKeys.includes(k))) worth[k] = gain;
+      if (gain > 0 && !inAnyPin.has(k)) excludedCost[k] = gain;
+    } else if (!inKeptPin.has(k) && chosen.some((t) => t.appKeys.includes(k))) worth[k] = gain;
   });
+  const worthPending = [...inKeptPin].sort();
+  if (!options.bare) {
+    for (const k of excluded) {
+      if (!inAnyPin.has(k)) continue;
+      const back = planMatrix(teams, roster, pack, { ...options, exclude: [...excluded].filter((x) => x !== k), bare: true }).total - total;
+      if (back !== 0) excludedCost[k] = back;
+    }
+  }
 
   // 4. the bench: every owned resonator with Vigor left, one row per pool (the Rover as the form the roster lists first)
   const inAnyTeam = new Set(teams.filter((t) => !banned.has(t.id)).flatMap((t) => t.appKeys.map(vigorPool)));
+  const inOpenTeam = new Set(teams.filter((t) => !banned.has(t.id) && !t.appKeys.some((k) => excluded.has(k))).flatMap((t) => t.appKeys.map(vigorPool)));
   const atLimit = limit !== null && planned.length >= limit;
   const seen = new Set<string>();
   const bench: BenchEntry[] = [];
@@ -281,7 +314,7 @@ export function planMatrix(teams: readonly MatrixTeam[], roster: readonly Roster
       appKey: fielded?.appKey ?? r.appKey,
       vigor: has,
       used: spent,
-      reason: isOut ? "excluded" : !inAnyTeam.has(pool) ? "noTeam" : atLimit ? "limit" : "spent",
+      reason: isOut ? "excluded" : !inAnyTeam.has(pool) ? "noTeam" : !inOpenTeam.has(pool) ? "partnerOut" : atLimit ? "limit" : "spent",
     });
   }
   bench.sort((a, b) => b.vigor - b.used - (a.vigor - a.used) || a.name.localeCompare(b.name));
@@ -294,10 +327,22 @@ export function planMatrix(teams: readonly MatrixTeam[], roster: readonly Roster
     vigor: { used: [...used.values()].reduce((a, b) => a + b, 0), of: vigorTotal },
     bench,
     worth,
+    worthPending,
     excludedCost,
     droppedPins,
+    droppedWhy,
     maxTeams: limit,
   };
+}
+
+/** What every fielded resonator is worth to `plan` (made with these very arguments): `plan.worth`, and for each
+ *  member of a pinned team the plan without them — their pin goes, the rest is replanned — so the figure is negative
+ *  where the pin costs more than they add. One plan per such member (some tens of milliseconds each on a full
+ *  account), which is why the page asks only when the list is open. */
+export function worthOf(teams: readonly MatrixTeam[], roster: readonly RosterEntry[], pack: Packer, options: PlanOptions, plan: Pick<MatrixPlan, "total" | "worth" | "worthPending">): Record<string, number> {
+  const out: Record<string, number> = { ...plan.worth };
+  for (const k of plan.worthPending) out[k] = plan.total - planMatrix(teams, roster, pack, { ...options, exclude: [...(options.exclude ?? []), k], bare: true }).total;
+  return out;
 }
 
 /** How far the player's choices put the plan under the best one (the same Emergency Agent and team limit, nothing

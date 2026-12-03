@@ -4,7 +4,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import type { MineSolve } from "../engine/rileyRun";
 import { nodePacker } from "./matrixCli";
-import { brutePack, costOfChoices, hasChoices, matrixTeamsOf, planMatrix, teamIdOf, vigorOf, vigorPool, type MatrixTeam, type Packer, type PlanOptions, type RosterEntry } from "./matrixPlan";
+import { brutePack, costOfChoices, hasChoices, matrixTeamsOf, planMatrix, teamIdOf, vigorOf, vigorPool, worthOf, type MatrixTeam, type Packer, type PlanOptions, type RosterEntry } from "./matrixPlan";
 import { scoreOfDpr } from "./matrixScore";
 
 const team = (names: string[], dpr: number, extra: Partial<MatrixTeam> = {}): MatrixTeam => ({
@@ -169,6 +169,7 @@ describe("the plan (brute-force packing)", () => {
     expect(ids(plan)).toContain("A+D+E");
     expect(ids(plan)).not.toContain("A+B+C");
     expect(plan.droppedPins).toEqual(["A+B+C", "nobody"]);
+    expect(plan.droppedWhy).toEqual({ "A+B+C": "vigor", nobody: "gone" });
   });
 
   it("a pin is dropped when its team is ruled out, a member is left out, or the limit is full", () => {
@@ -177,6 +178,10 @@ describe("the plan (brute-force packing)", () => {
     const limited = planMatrix(teams, people, brutePack, { pinned: ["B+C+F", "A+D+E"], maxTeams: 1 });
     expect(ids(limited)).toEqual(["B+C+F"]);
     expect(limited.droppedPins).toEqual(["A+D+E"]);
+    // and each says why: the page read "ruled out, a member left out, or no Vigor" for a pin the limit had dropped
+    expect(planMatrix(teams, people, brutePack, { pinned: ["A+D+E"], banned: ["A+D+E"] }).droppedWhy).toEqual({ "A+D+E": "banned" });
+    expect(planMatrix(teams, people, brutePack, { pinned: ["A+D+E"], exclude: ["D"] }).droppedWhy).toEqual({ "A+D+E": "excluded" });
+    expect(limited.droppedWhy).toEqual({ "A+D+E": "limit" });
   });
 
   it("pins fill the limit: nothing is packed beside them", () => {
@@ -238,6 +243,65 @@ describe("the plan (brute-force packing)", () => {
   });
 });
 
+// The second check's findings (2026-12-02): both side figures were his gains with the pins held as they are, which
+// is not what happens when the resonator asked about is in a pinned team.
+describe("someone in a pinned team", () => {
+  it("left out, with their pinned team waiting: the chip says what the plan really changes by with them back", () => {
+    const people = roster(["a", "b", "c", "d", "e", "f"]);
+    const teams = [team(["a", "b", "d"], 100), team(["c", "e", "f"], 50), team(["a", "b", "c"], 10)];
+    // no pin: c back fields c+e+f beside a+b+d
+    expect(planMatrix(teams, people, brutePack, { exclude: ["c"] })).toMatchObject({ total: 100, excludedCost: { c: 50 } });
+    // a+b+c pinned: c back brings the pin back, which takes a and b from the 100 and c from the 50 (it read "+50")
+    const plan = planMatrix(teams, people, brutePack, { exclude: ["c"], pinned: ["a+b+c"] });
+    expect(plan).toMatchObject({ total: 100, droppedPins: ["a+b+c"], droppedWhy: { "a+b+c": "excluded" }, excludedCost: { c: -90 } });
+    expect(planMatrix(teams, people, brutePack, { pinned: ["a+b+c"] }).total).toBe(10);
+  });
+
+  it("fielded: what the plan loses without them counts the pin going too, and is asked for on demand", () => {
+    const people = roster(["a", "b", "c", "d", "e", "f", "g"]);
+    const teams = [team(["a", "b", "c"], 100), team(["d", "e", "f"], 50), team(["a", "d", "g"], 120)];
+    const free = planMatrix(teams, people, brutePack);
+    expect(ids(free)).toEqual(["a+b+c", "d+e+f"]);
+    expect(free.worthPending).toEqual([]);
+    expect(worthOf(teams, people, brutePack, {}, free)).toEqual(free.worth);
+    // pinned, a+d+g stands alone (it holds a from the 100 and d from the 50)
+    const options: PlanOptions = { pinned: ["a+d+g"] };
+    const plan = planMatrix(teams, people, brutePack, options);
+    expect(ids(plan)).toEqual(["a+d+g"]);
+    expect(plan.worth).toEqual({}); // its three used to be missing from the list without a word
+    expect(plan.worthPending).toEqual(["a", "d", "g"]);
+    // without a: the pin goes, d+e+f 50 is left → 70. Without d: a+b+c 100 → 20. Without g: both, 150 → the pin costs 30
+    expect(worthOf(teams, people, brutePack, options, plan)).toEqual({ a: 70, d: 20, g: -30 });
+  });
+
+  it("someone with two Vigor in a pinned team and a free one is replanned too", () => {
+    const people = roster(["Heal", "a", "b", "c", "d", "e"], ["Heal"]);
+    const teams = [team(["Heal", "a", "b"], 60), team(["Heal", "c", "d"], 50), team(["a", "c", "e"], 90)];
+    const options: PlanOptions = { pinned: ["Heal+a+b"] };
+    const plan = planMatrix(teams, people, brutePack, options);
+    expect(ids(plan)).toEqual(["Heal+a+b", "Heal+c+d"]);
+    expect(plan.worth).toEqual({ c: 50, d: 50 });
+    // without Heal both teams go and a+c+e 90 stands: 110 − 90 = 20, where the pin held fixed said 50
+    expect(worthOf(teams, people, brutePack, options, plan).Heal).toBe(20);
+  });
+});
+
+describe("guards", () => {
+  it("a solve of two Rover forms is no team, whatever its figure", () => {
+    const solve = (names: string[]): MineSolve => ({ teamKey: "t1", names, appKeys: names, status: "ok", fieldable: true, best: { rowKey: "t1-row", picks: [], total: 1, bySlot: {}, seconds: 120, dpr: 30, members: names.map((name, i) => ({ name, appKey: name, mainDps: i === 2, owned: true, sequence: 0, weapon: "W", refinement: 1, weaponApproximated: false, matrix: false, subs: "mine", share: 1 / 3 })) as never } });
+    expect(matrixTeamsOf([solve(["RoverAeroFemale", "RoverHavocFemale", "A"])])).toEqual([]);
+    expect(matrixTeamsOf([solve(["RoverAeroFemale", "B", "A"])])).toHaveLength(1);
+  });
+
+  it("the bench tells a resonator whose every team needs someone left out from one whose teams do not fit", () => {
+    const people = roster(["a", "b", "c", "d", "e", "f", "g"]);
+    const teams = [team(["a", "b", "c"], 100), team(["d", "e", "f"], 50), team(["d", "e", "g"], 40)];
+    const plan = planMatrix(teams, people, brutePack, { exclude: ["c"] });
+    const why = Object.fromEntries(plan.bench.map((b) => [b.appKey, b.reason]));
+    expect(why).toEqual({ a: "partnerOut", b: "partnerOut", c: "excluded", g: "spent" });
+  });
+});
+
 describe("Riley's packing is exact (against the brute force)", () => {
   let riley: Packer;
   beforeAll(async () => {
@@ -296,6 +360,33 @@ describe("Riley's packing is exact (against the brute force)", () => {
       expect(a.excludedCost, `left out, seed ${seed + 1000}`).toEqual(b.excludedCost);
       expectLegal(a, people, options);
     }
+  });
+
+  it("both side figures are the plan's own difference: without a fielded resonator, with a left-out one back", () => {
+    let pinnedCases = 0;
+    for (let seed = 1; seed <= 150; seed++) {
+      const { teams, people } = world(seed + 9000);
+      const r = rng(seed * 17);
+      const any = (): string => teams[Math.floor(r() * teams.length)]!.id;
+      const who = (): string => people[Math.floor(r() * people.length)]!.appKey;
+      const options: PlanOptions = {
+        emergency: r() < 0.3 ? who() : null,
+        maxTeams: r() < 0.3 ? 1 + Math.floor(r() * 3) : null,
+        pinned: r() < 0.8 ? (r() < 0.5 ? [any()] : [any(), any()]) : [],
+        banned: r() < 0.3 ? [any()] : [],
+        exclude: r() < 0.7 ? (r() < 0.5 ? [who()] : [who(), who()]) : [],
+      };
+      const plan = planMatrix(teams, people, riley, options);
+      const exclude = [...new Set(options.exclude)];
+      const note = `seed ${seed + 9000} ${JSON.stringify(options)}`;
+      const worth = worthOf(teams, people, riley, options, plan);
+      const fielded = [...new Set(plan.teams.flatMap((t) => t.appKeys))];
+      expect(Object.keys(worth).sort(), note).toEqual(fielded.sort());
+      for (const k of fielded) expect(worth[k], `${k} gone, ${note}`).toBe(plan.total - planMatrix(teams, people, riley, { ...options, exclude: [...exclude, k] }).total);
+      for (const k of exclude) expect(plan.excludedCost[k] ?? 0, `${k} back, ${note}`).toBe(planMatrix(teams, people, riley, { ...options, exclude: exclude.filter((x) => x !== k) }).total - plan.total);
+      if (plan.worthPending.length) pinnedCases++;
+    }
+    expect(pinnedCases).toBeGreaterThan(60);
   });
 
   it("a choice never makes the plan better than the best one", () => {

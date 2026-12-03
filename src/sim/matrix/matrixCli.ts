@@ -120,16 +120,26 @@ export function printMatrix(r: MatrixCliResult): void {
   if (unbuilt.length) console.log(`° no echoes of their own in this export, read on Riley's standard build (ChemX32): ${unbuilt.join(", ")}. Leave them out with --exclude to plan on built resonators only.`);
   if (best) {
     const cost = costOfChoices(best, plan);
-    console.log(cost.dpr > 0 ? `Your choices cost ${n(cost.dpr)} DPR (${(cost.share * 100).toFixed(1)} %): the best plan reaches ${n(best.total)} DPR, score ${n(best.score)}.` : "Your choices cost nothing: this is also the best plan.");
+    console.log(cost.dpr > 0 ? `Your choices cost ${n(cost.dpr)} DPR (${cost.share < 0.001 ? "under 0.1" : (cost.share * 100).toFixed(1)} %): the best plan reaches ${n(best.total)} DPR, score ${n(best.score)}.` : "Your choices cost nothing: this is also the best plan.");
   }
-  if (plan.droppedPins.length) console.log(`Pins not honoured (ruled out, a member left out, or no Vigor beside an earlier pin): ${plan.droppedPins.join(", ")}`);
+  const PIN_WHY: Record<string, string> = { gone: "not a team this account can field", banned: "also ruled out", excluded: "a member is left out", limit: "the team limit was full with earlier pins", vigor: "an earlier pin uses a member's Vigor" };
+  for (const id of plan.droppedPins) console.log(`Pin not honoured: ${id} (${PIN_WHY[plan.droppedWhy[id] ?? "gone"]})`);
+  const back = Object.entries(plan.excludedCost);
+  if (back.length) console.log(`Left out, and what the plan changes by with them back: ${back.map(([k, v]) => `${k} ${v < 0 ? "−" : "+"}${n(Math.abs(v))}`).join(", ")}${back.some(([, v]) => v < 0) ? " (below zero: a pinned team of theirs returns and takes the place of stronger ones)" : ""}`);
   if (plan.bench.length) {
-    const why: Record<string, string> = { excluded: "left out", noTeam: "no team you can field", limit: "team limit reached", spent: "no team of theirs fits the Vigor left" };
+    const why: Record<string, string> = { excluded: "left out", noTeam: "no team you can field", partnerOut: "every team of theirs needs someone left out", limit: "team limit reached", spent: "no team of theirs fits the Vigor left" };
     console.log("");
     console.log("Vigor left:");
-    console.log(table(plan.bench.map((b) => [`  ${b.name}`, `${b.vigor - b.used} of ${b.vigor}`, why[b.reason] ?? b.reason])));
+    console.log(table(plan.bench.map((b) => [`  ${b.name}`, `${b.vigor - b.used} of ${b.vigor} left`, why[b.reason] ?? b.reason])));
   }
+  // in the page's words (MatrixView `skippedText`)
+  const SKIPPED: Record<string, string> = {
+    noBuild: "need a higher sequence than you have",
+    notInApp: "field a resonator this app has not released",
+    unknownTeam: "are no longer on his team list",
+    error: "wuwa_calc could not run at your account's state",
+  };
   const skipped = Object.entries(check.skipped);
-  if (skipped.length) console.log(`\nNot solved: ${skipped.map(([why, count]) => `${count} ${why}`).join(", ")}`);
+  if (skipped.length) console.log(`\nNot solved, of his team builds: ${skipped.map(([why, count]) => `${count} ${SKIPPED[why] ?? why}`).join("; ")}`);
   for (const s of check.stopped) console.log(`  ${s.names.join(" · ")}: ${s.message}`);
 }

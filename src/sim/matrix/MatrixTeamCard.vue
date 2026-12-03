@@ -31,14 +31,15 @@
       </ul>
 
       <div class="flex flex-wrap items-center gap-1.5 pt-1">
-        <button type="button" class="btn btn-xs" :class="team.pinned ? 'btn-primary' : 'btn-outline'" :aria-pressed="team.pinned" :title="team.pinned ? 'Let the plan decide about this team again' : 'Field this team whatever else changes: the rest is planned around it'" data-test-matrix-pin @click="$emit('pin', team.id)">
+        <!-- named with their team: ten cards each have a "Pin"; the label says the state, so no aria-pressed beside it -->
+        <button type="button" class="btn btn-xs" :class="team.pinned ? 'btn-primary' : 'btn-outline'" :aria-label="`${team.pinned ? 'Unpin' : 'Pin'} ${label}`" :title="team.pinned ? 'Let the plan decide about this team again' : 'Field this team whatever else changes: the rest is planned around it'" data-test-matrix-pin @click="$emit('pin', team.id)">
           {{ team.pinned ? "Unpin" : "Pin" }}
         </button>
-        <button type="button" class="btn btn-xs btn-outline" title="Never field this team: the plan finds the next best use of its resonators" data-test-matrix-ban @click="$emit('ban', team.id)">Rule out</button>
+        <button type="button" class="btn btn-xs btn-outline" :aria-label="`Rule out ${label}`" title="Never field this team: the plan finds the next best use of its resonators" data-test-matrix-ban @click="$emit('ban', team.id)">Rule out</button>
         <!-- phones: the two links start their own row -->
         <span class="flex-1 max-sm:basis-full max-sm:h-0"></span>
-        <RouterLink :to="rotationTo" class="btn btn-xs btn-ghost max-sm:-ml-2" title="This exact build as a cue card and fight timeline, Matrix Buffs on" data-test-matrix-rotation>Rotation</RouterLink>
-        <RouterLink :to="rankingsTo" class="btn btn-xs btn-ghost" title="This team's page on Riley's table: each member's build, stats and part of the damage, and Import into the calculator" data-test-matrix-rankings>Team rankings</RouterLink>
+        <RouterLink :to="rotationTo" class="btn btn-xs btn-ghost max-sm:-ml-2" :aria-label="`Rotation of ${label}`" title="This exact build as a cue card and fight timeline, Matrix Buffs on" data-test-matrix-rotation>Rotation</RouterLink>
+        <RouterLink :to="rankingsTo" class="btn btn-xs btn-ghost" :aria-label="`${label} on Team rankings`" title="This team's page on Riley's table: each member's build, stats and part of the damage, and Import into the calculator" data-test-matrix-rankings>Team rankings</RouterLink>
       </div>
     </div>
   </li>

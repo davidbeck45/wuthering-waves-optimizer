@@ -2,7 +2,8 @@
 // armed resonators (a two-Vigor Shorekeeper and three Matrix kits among them) is solved by Riley's engine in the real
 // worker with Matrix Buffs on and packed with his own packing. The plan's sums and Vigor, the mode's team limit, the
 // Emergency Agent, a pin, a team ruled out, a resonator left out and what the choices cost; the saved result on the
-// next visit; the empty state; a phone at 360 px and at 412 px with 130 % text. No figure of the engine is pinned.
+// next visit; the empty state; every text at AA in four themes; a phone at 360 px and at 412 px with 130 % text. No
+// figure of the engine is pinned.
 import { configOptimizer } from "./calculator/data/Cartethyia/data";
 
 const PREFS = "wtplus:matrix:prefs";
@@ -41,6 +42,41 @@ function seed(options: { empty?: boolean; fontScale?: number; prefs?: Record<str
 }
 
 const num = (text: string): number => Number(text.replace(/[^\d.]/g, ""));
+
+type Rgba = [number, number, number, number];
+/** The WCAG ratio of an element's text against what is painted behind it (as a11yThemes.cy.ts measures it): colours
+ *  resolved through a canvas, the element's and its ancestors' opacity applied, backgrounds blended up to the page. */
+function contrastOf(el: Element): number {
+  const win = el.ownerDocument.defaultView!;
+  const canvas = el.ownerDocument.createElement("canvas");
+  canvas.width = canvas.height = 1;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
+  const rgba = (css: string): Rgba => {
+    ctx.clearRect(0, 0, 1, 1);
+    ctx.fillStyle = "#000";
+    ctx.fillStyle = css;
+    ctx.fillRect(0, 0, 1, 1);
+    const d = ctx.getImageData(0, 0, 1, 1).data;
+    return [d[0]! / 255, d[1]! / 255, d[2]! / 255, d[3]! / 255];
+  };
+  const over = (fg: Rgba, bg: Rgba): Rgba => [fg[0] * fg[3] + bg[0] * (1 - fg[3]), fg[1] * fg[3] + bg[1] * (1 - fg[3]), fg[2] * fg[3] + bg[2] * (1 - fg[3]), 1];
+  const linear = (x: number): number => (x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4));
+  const lum = (c: Rgba): number => 0.2126 * linear(c[0]) + 0.7152 * linear(c[1]) + 0.0722 * linear(c[2]);
+  let opacity = 1;
+  const layers: Rgba[] = [];
+  for (let node: Element | null = el; node; node = node.parentElement) {
+    const cs = win.getComputedStyle(node);
+    opacity *= parseFloat(cs.opacity || "1");
+    const bg = rgba(cs.backgroundColor);
+    if (bg[3] > 0) layers.push(bg);
+  }
+  let bg: Rgba = [1, 1, 1, 1];
+  for (const layer of layers.reverse()) bg = over(layer, bg);
+  const fg = rgba(win.getComputedStyle(el).color);
+  const text = over([fg[0], fg[1], fg[2], fg[3] * opacity], bg);
+  const [hi, lo] = [lum(text), lum(bg)].sort((x, y) => y - x) as [number, number];
+  return (hi + 0.05) / (lo + 0.05);
+}
 
 interface Shown {
   ids: string[];
@@ -176,6 +212,38 @@ describe("Matrix plan (/matrix)", () => {
     shown().then((s) => expect(s.ids).to.deep.equal(first.ids));
   });
 
+  // The second check's page-side findings (2026-12-02): a pinned team's three vanished from "What each resonator
+  // adds", and every pin that was not fielded got one sentence of three reasons, none of them the real one
+  it("keeps a pinned team's members in What each resonator adds, and says why a pin is not fielded", () => {
+    cy.visit("/matrix", seed({ prefs: { v: 1, emergency: null, maxTeams: 0, exclude: [], pinned: ["Nobody+Noone+Nothing"], banned: [] } }));
+    cy.get("[data-test-matrix-teams] [data-test-matrix-team]", SOLVE).should("have.length.at.least", 2);
+    cy.get("[data-test-matrix-progress]").should("not.exist");
+    cy.get('[data-test-matrix-dropped-pin="Nobody+Noone+Nothing"]').should("contain.text", "no longer a team you can field");
+    cy.get("[data-test-matrix-team]").first().then(($card) => {
+      const id = $card.attr("data-test-matrix-team")!;
+      const members = Array.from($card[0]!.querySelectorAll("[data-test-matrix-member]")).map((el) => el.getAttribute("data-test-matrix-member")!);
+      expect(members).to.have.length(3);
+      // each card's buttons carry their team's name: ten cards each have a "Pin"
+      cy.get(`[data-test-matrix-team="${id}"] [data-test-matrix-pin]`).should("have.attr", "aria-label").and("match", /^Pin \S/);
+      cy.get(`[data-test-matrix-team="${id}"] [data-test-matrix-pin]`).click();
+      cy.get(`[data-test-matrix-team="${id}"] [data-test-matrix-pin]`).should("have.attr", "aria-label").and("match", /^Unpin \S/);
+      cy.get(`[data-test-matrix-team="${id}"] [data-test-matrix-pin]`).should("not.have.attr", "aria-pressed");
+      cy.get("[data-test-matrix-worth] > summary").click();
+      for (const member of members) cy.get(`[data-test-matrix-worth-row="${member}"]`).should("contain.text", "pinned team");
+      cy.get("[data-test-matrix-worth-row]").its("length").should("be.at.least", 4);
+      // a member of the pinned team left out: the pin is named with that reason, and the bench says how much is left
+      cy.get("[data-test-matrix-exclude]").select(members[0]!);
+      cy.get(`[data-test-matrix-dropped-pin="${id}"]`).should("contain.text", "a member is left out");
+      cy.get(`[data-test-matrix-excluded-chip="${members[0]}"]`).should("be.visible");
+      cy.get(`[data-test-matrix-bench-row="${members[0]}"]`).invoke("text").should("match", /\d of \d left/);
+      cy.get(`[data-test-matrix-worth-row="${members[1]}"]`).should("not.contain.text", "pinned team");
+      // bringing them back brings the pin back
+      cy.get(`[data-test-matrix-excluded-chip="${members[0]}"]`).click();
+      cy.get(`[data-test-matrix-team="${id}"] [data-test-matrix-team-pinned]`).should("be.visible");
+      cy.get(`[data-test-matrix-dropped-pin="${id}"]`).should("not.exist");
+    });
+  });
+
   it("opens the saved plan on the next visit without solving again, and keeps the choices", () => {
     cy.visit("/matrix", seed({ prefs: { v: 1, emergency: null, maxTeams: 3, exclude: [], pinned: [], banned: [] } }));
     cy.get("[data-test-matrix-teams] [data-test-matrix-team]", SOLVE).should("have.length", 3);
@@ -210,6 +278,59 @@ describe("Matrix plan (/matrix)", () => {
     cy.get(".plus-nav--rail > summary").should("be.visible").click();
     cy.get("[data-test-nav-plus-menu]:visible").contains("[data-test-nav-plus-page]", "Matrix plan").click();
     cy.location("pathname").should("eq", "/matrix");
+    cy.title().should("eq", "Matrix plan — Wuthering Waves Calculator & Optimizer");
+  });
+
+  // Twice-dimmed text was the miss here (2026-12-02: a dimmed stamp in the dimmed footer read 3 : 1, and a dimmed row
+  // took the Recompute button's label with it), so every text on the page is measured, with choices made and the folds open
+  it("reads every text on the page at AA in dark, light, nord and pastel", () => {
+    cy.viewport(412, 915);
+    // a pin that is no team: its chip sits in the warning box, whose text colour is not the page's. That chip read
+    // 1.05 : 1 in dark themes (the box's dark text on the chip's own dark ground) until the chip named its colour
+    cy.visit("/matrix", seed({ fontScale: 1.3, prefs: { v: 1, emergency: null, maxTeams: 0, exclude: [], pinned: ["Nobody+Noone+Nothing"], banned: [] } }));
+    cy.get("[data-test-matrix-teams] [data-test-matrix-team]", SOLVE).should("have.length.at.least", 2);
+    cy.get("[data-test-matrix-progress]").should("not.exist");
+    cy.get("[data-test-matrix-dropped-pin]").should("be.visible");
+    // and a pin that is kept: its members' rows carry the "pinned team" badge
+    cy.get("[data-test-matrix-team] [data-test-matrix-pin]").first().click();
+    cy.get("[data-test-matrix-team-pinned]").should("be.visible");
+    cy.get("[data-test-matrix-worth] > summary").click();
+    cy.get("[data-test-matrix-worth-row]").filter(':contains("pinned team")').should("have.length", 3);
+    cy.get("[data-test-matrix-others] > summary").click();
+    cy.get("[data-test-matrix-other]").should("have.length.at.least", 1);
+    cy.get("[data-test-matrix-other-ban]").first().click();
+    cy.get("[data-test-matrix-banned-chip]").should("exist");
+    cy.get("[data-test-matrix-exclude]").select("Shorekeeper");
+    cy.get('[data-test-matrix-excluded-chip="Shorekeeper"]').should("be.visible");
+    cy.get("[data-test-matrix-cost]").should("be.visible");
+    for (const [theme, style] of [["dark", "dark"], ["light", "light"], ["nord", "light"], ["pastel", "light"]] as const) {
+      cy.document().then((doc) => {
+        doc.documentElement.setAttribute("data-theme", theme);
+        doc.documentElement.setAttribute("data-theme-style", style);
+      });
+      cy.get("html").should("have.attr", "data-theme", theme);
+      // retried: a button's colours take 200 ms to cross over to the new theme (DaisyUI's transition), and read
+      // 2.25 : 1 half-way
+      cy.get("[data-test-matrix]").should(($root) => {
+        const doc = $root[0]!.ownerDocument;
+        const win = doc.defaultView!;
+        const low: string[] = [];
+        let measured = 0;
+        for (const el of Array.from(doc.querySelectorAll<HTMLElement>("[data-test-matrix] *"))) {
+          const ownText = Array.from(el.childNodes).some((n) => n.nodeType === 3 && (n.textContent ?? "").trim());
+          if (!ownText || !el.getClientRects().length || el.closest('[aria-hidden="true"]')) continue;
+          const cs = win.getComputedStyle(el);
+          if (cs.visibility === "hidden") continue;
+          measured++;
+          const size = parseFloat(cs.fontSize);
+          const need = size >= 24 || (Number(cs.fontWeight) >= 700 && size >= 18.66) ? 3 : 4.5;
+          const ratio = contrastOf(el);
+          if (ratio < need) low.push(`${ratio.toFixed(2)} ${el.tagName.toLowerCase()}.${String(el.className).split(/\s+/).slice(0, 3).join(".")} "${(el.textContent ?? "").trim().slice(0, 28)}"`);
+        }
+        expect(measured, `${theme}: texts measured`).to.be.at.least(80);
+        expect(low.join("\n"), `${theme}: text under AA`).to.equal("");
+      });
+    }
   });
 
   for (const [width, height, fontScale] of [
