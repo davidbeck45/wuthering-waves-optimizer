@@ -296,6 +296,26 @@ export function registerPlusCommands(program: Command): void {
 
   withCommon(
     program
+      .command("buffs")
+      .description("Every team buff a teammate can bring (the /buffs page): from kits, weapons, 5-piece Sonata Effects and echoes, with what your account has; --for holds the list against one resonator's damage (Wuthering Tools+)")
+      .option("--for <resonator>", "only the buffs that reach this resonator's damage, with how much of it")
+      .option("--group <group>", "what it raises: amplify, all, element, type, crit, stat, enemy, other")
+      .option("--from <kind>", "where it comes from: resonator, weapon, set, echo")
+      .option("--element <element>", "an element's buffs (without --for)")
+      .option("--mine", "only what the account has")
+      .option("--q <words>", "words in the buff, its text or who brings it"),
+  ).action(
+    guarded(async (options: CommonOptions & { for?: string; group?: string; from?: string; element?: string; mine?: boolean; q?: string }) => {
+      const exp = load(options);
+      const { buffsOf, printBuffs } = await import("../buffFinder/buffCli");
+      const result = buffsOf(exp, { for: options.for, group: options.group, from: options.from, element: options.element, mine: options.mine, query: options.q });
+      if (!wantsPretty(options)) return printJson({ export: exp.path, ...result });
+      printBuffs(result, table);
+    }),
+  );
+
+  withCommon(
+    program
       .command("toa")
       .description("The ToA clear check (the /endgame page) at your account: this season's timed Tower of Adversity floors with the best teams' kill times and crests, then a Vigor-legal plan for all 12 stages (Wuthering Tools+)")
       .option("--limit <n>", "teams to time on every floor (the saved ones always, then by DPS)", "30"),

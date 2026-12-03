@@ -164,6 +164,18 @@ export const PLUS_PAGES: PlusPage[] = [
     icon: "M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2",
     group: "gear",
   },
+  // with the gear, the other thing a teammate is picked for: this section had the room (the others hold their four)
+  {
+    path: "/buffs",
+    title: "Buff finder",
+    description: "Every buff a teammate can bring, from kits, weapons, Sonata Effects and echoes: search by what it raises, match it to a resonator's damage, see what your account has",
+    // "Buff finder", not "Team buffs": the calculator has a section of that name (the buffs switched on for the active
+    // character), and the palette opens it for those two words. None of the bare words another page answers to
+    // ("team", "weapon", "sonata", "echo"): the palette lists few pages per word
+    keywords: ["team buffs", "buff", "buffs", "buff finder", "who buffs", "amplify", "deepen", "outro", "support for", "res shred", "def ignore", "teammate"],
+    icon: "M6 11l6-6 6 6M6 19l6-6 6 6",
+    group: "gear",
+  },
   {
     path: "/kit",
     title: "Resonator briefs",

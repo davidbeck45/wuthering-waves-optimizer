@@ -1,0 +1,247 @@
+/* Wuthering Tools+ Team buffs finder (/buffs) — every rule under .bf, on top of the briefs' .kit classes; DaisyUI tokens
+   only, so it follows every app theme. One column on a phone (360–412 px at a 130 % font size): rows wrap, nothing
+   has a fixed width, and every control is at least 40 px tall there. */
+
+.bf-for {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: end;
+}
+.bf-for__field {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+  flex: 1 1 14rem;
+  max-width: 22rem;
+}
+.bf-for__search {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+.bf-select {
+  width: 100%;
+  min-width: 0;
+}
+.bf-mine {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2rem;
+  font-size: 0.875rem;
+  cursor: pointer;
+  width: fit-content;
+}
+.bf-count {
+  font-weight: 500;
+  margin-left: 0.25rem;
+}
+.bf-means {
+  margin-bottom: 0.5rem;
+}
+
+.bf-who__head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.4rem;
+}
+
+.bf-list {
+  display: grid;
+  gap: 0.6rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+}
+.bf-fold {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+}
+.bf-row {
+  display: grid;
+  gap: 0.45rem;
+  align-content: start;
+}
+.bf-row__top {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+.bf-row__who {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.bf-row__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.5rem;
+}
+.bf-provider {
+  font-weight: 700;
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+/* the name in the text's own colour, underlined: the app's link violet reads 3.85 : 1 on a card in the light theme */
+a.bf-provider {
+  color: oklch(var(--bc));
+  text-decoration: underline;
+  text-decoration-color: oklch(var(--bc) / 0.35);
+  text-underline-offset: 2px;
+}
+a.bf-provider:hover,
+a.bf-provider:focus-visible {
+  text-decoration-color: currentColor;
+}
+.bf-row__buff {
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: oklch(var(--bc) / 0.78);
+  overflow-wrap: anywhere;
+}
+.bf-icon {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 0.6rem;
+  object-fit: contain;
+  background: oklch(var(--bc) / 0.08);
+}
+.bf-icon--none {
+  display: inline-block;
+}
+
+/* what the account has: a mark and words carry the state; the tint only repeats it. Full-strength text on every
+   state: on the badge's own ground a dimmed "Not yours" read 4.49 : 1 in the dark theme */
+.bf-own {
+  flex: none;
+  margin-left: auto;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 650;
+  line-height: 1.5;
+  white-space: nowrap;
+  color: oklch(var(--bc));
+  background: oklch(var(--bc) / 0.09);
+}
+.bf-own--have {
+  background: oklch(var(--su) / 0.22);
+  box-shadow: inset 0 0 0 1px oklch(var(--su) / 0.55);
+}
+.bf-own--short {
+  background: oklch(var(--wa) / 0.2);
+  box-shadow: inset 0 0 0 1px oklch(var(--wa) / 0.55);
+}
+
+.bf-effects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.4rem;
+}
+.bf-effect {
+  padding: 0.15rem 0.55rem;
+  border-radius: 0.5rem;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: oklch(var(--bc));
+  background: oklch(var(--p) / 0.13);
+  box-shadow: inset 0 0 0 1px oklch(var(--p) / 0.3);
+  overflow-wrap: anywhere;
+}
+/* on the chip's tint, not on the card: dimmed text measured 4.43 : 1 there in the dark theme, so it is told apart
+   by weight alone */
+.bf-effect__note {
+  font-weight: 400;
+}
+/* an effect of the buff that does not reach the chosen resonator: still listed, said in words below */
+.bf-effect--off {
+  background: oklch(var(--bc) / 0.06);
+  box-shadow: inset 0 0 0 1px oklch(var(--bc) / 0.14);
+  color: oklch(var(--bc) / 0.85);
+}
+.bf-effect--off b {
+  font-weight: 500;
+}
+.bf-cond {
+  overflow-wrap: anywhere;
+}
+
+.bf-fit {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+.bf-fit__bar {
+  flex: none;
+  width: 3.5rem;
+  height: 0.4rem;
+  border-radius: 999px;
+  background: oklch(var(--bc) / 0.14);
+  overflow: hidden;
+}
+.bf-fit__bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: oklch(var(--bc) / 0.7);
+}
+
+.bf-more > summary,
+.bf-faint > summary {
+  cursor: pointer;
+  width: fit-content;
+  min-height: 1.75rem;
+  font-size: 0.8rem;
+  color: oklch(var(--bc) / 0.78);
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+}
+.bf-more > summary:focus-visible,
+.bf-faint > summary:focus-visible {
+  outline: 2px solid oklch(var(--p));
+  outline-offset: 2px;
+  border-radius: 0.25rem;
+}
+.bf-more[open] > summary {
+  margin-bottom: 0.25rem;
+}
+.bf-faint > summary {
+  font-size: 0.875rem;
+  color: oklch(var(--bc));
+}
+.bf-faint__list {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+}
+
+@media (max-width: 639px) {
+  .bf-for__field,
+  .bf-for__search {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  .bf .kit-pill,
+  .bf-mine,
+  .bf-fold,
+  .bf-more > summary,
+  .bf-faint > summary {
+    min-height: 2.5rem;
+  }
+  .bf-more > summary,
+  .bf-faint > summary {
+    display: flex;
+    align-items: center;
+  }
+  .bf .select-sm,
+  .bf .input-sm {
+    height: 2.5rem;
+    min-height: 2.5rem;
+  }
+}

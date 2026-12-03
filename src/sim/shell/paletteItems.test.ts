@@ -107,8 +107,12 @@ describe("rankPalette", () => {
     expect(pages("team")).toContain("/?screen=party");
     expect(pages("build")[0]).not.toBe("/?screen=build-card");
     expect(pages("build")).toContain("/?screen=build-card");
-    // a keyword counts in full: "buffs" must not go to Rotation cue cards, whose uptime table merely mentions them
-    expect(pages("buffs")[0]).toBe("/?screen=custom-buffs");
+    // "buffs" is the Buff finder's own word (batch 14); the calculator's two buff sections stay in the list. A keyword
+    // counts in full: the word must not open Rotation cue cards, whose uptime table merely mentions them
+    expect(pages("buffs")[0]).toBe("/buffs");
+    expect(pages("buffs")).toContain("/?screen=custom-buffs");
+    expect(pages("buffs")).toContain("/?screen=party");
+    expect(pages("buff finder")[0]).toBe("/buffs");
     // nothing else answers to these, so the section stays first
     expect(pages("custom buffs")[0]).toBe("/?screen=custom-buffs");
     expect(pages("equipped")[0]).toBe("/?screen=echoes");

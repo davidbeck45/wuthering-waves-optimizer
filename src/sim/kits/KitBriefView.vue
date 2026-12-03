@@ -141,6 +141,11 @@
           <h2 id="kit-role-h" class="kit-h2">What {{ name }} does in a team</h2>
           <p v-for="(line, n) in roleLines" :key="`r${n}`" class="kit-text">{{ line }}</p>
           <p v-for="(line, n) in mixLines" :key="`m${n}`" class="kit-text">{{ line }}</p>
+          <!-- Wuthering Tools+ batch 14: the Team buffs finder, held against this resonator's mix -->
+          <p v-if="mixLines.length" class="kit-text">
+            <RouterLink :to="buffsPath" class="kit-link font-semibold" data-test-kit-buffs>Team buffs that fit {{ name }}</RouterLink>
+            <span class="kit-sub">every teammate's, weapon's, Sonata Effect's and echo's buff that reaches this damage, and which your account has.</span>
+          </p>
           <template v-if="kit.notes.length">
             <p class="kit-label mt-3">Riley's own note on these teams</p>
             <p v-for="(note, n) in kit.notes" :key="`n${n}`" class="kit-note">“{{ note }}”</p>
@@ -609,6 +614,7 @@ function jump(id: string): void {
 // ---- role
 const roleLines = computed(() => (kit.value && file.value ? roleText(kit.value, name.value, file.value._meta.sustain.filter((n) => shownIndex.value.some((k) => k.name === n))) : []));
 const mixLines = computed(() => (kit.value ? mixText(kit.value, name.value) : []));
+const buffsPath = computed(() => ({ path: "/buffs", query: { for: kit.value ? kitSlug(kit.value.name) : "" } }));
 const differs = computed(() => (kit.value ? differsText(kit.value, name.value) : null));
 const unmet = computed(() => (kit.value ? unmetText(kit.value, name.value) : null));
 
