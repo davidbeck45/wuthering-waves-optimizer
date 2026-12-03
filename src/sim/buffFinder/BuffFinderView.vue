@@ -5,7 +5,7 @@
       <h1 class="kit-h1">Buff finder</h1>
       <p class="kit-intro">
         Every buff a teammate can bring: from a resonator's kit, a weapon, a 5-piece Sonata Effect or a main echo. Search by what it raises, or pick a
-        resonator to see which ones reach their damage. What your account already has comes first.
+        resonator to see which ones reach their damage.<template v-if="!has.empty"> What your account already has comes first.</template>
       </p>
     </header>
 
@@ -13,7 +13,7 @@
       <div class="bf-for">
         <label class="bf-for__field">
           <span class="kit-label">Buffs that fit</span>
-          <select v-model="forKey" class="select select-bordered select-sm bf-select" data-test-buffs-for>
+          <select v-model="forKey" class="select select-bordered select-sm bf-select" data-test-buffs-for @change="forMissing = ''">
             <option value="">Any resonator</option>
             <optgroup v-if="mineOptions.length" label="On your account">
               <option v-for="o in mineOptions" :key="o.key" :value="o.slug">{{ o.label }}</option>
@@ -28,6 +28,9 @@
           <input v-model="query" type="search" class="min-w-0 grow" placeholder="Search a buff or who brings it" data-test-buffs-search />
         </label>
       </div>
+
+      <!-- an address naming nobody the app has a brief for: said, as /kit says it, instead of a silent full list -->
+      <p v-if="forMissing" class="kit-text" role="status" data-test-buffs-for-missing>No brief for “{{ forMissing }}”, so the list is not held against anybody. Pick a resonator above.</p>
 
       <div class="kit-pills" role="group" aria-label="What it raises">
         <span class="kit-label kit-pills__name">Raises</span>
@@ -47,8 +50,8 @@
         <button v-for="k in KINDS" :key="k.id" type="button" class="kit-pill" :aria-pressed="kind === k.id" :data-test-buffs-kind="k.id" @click="kind = kind === k.id ? null : k.id">{{ k.label }}</button>
       </div>
       <label class="bf-mine">
-        <input v-model="mineOnly" type="checkbox" class="checkbox checkbox-sm" data-test-buffs-mine />
-        <span>Only what my account has</span>
+        <input v-model="mineOnly" type="checkbox" class="checkbox checkbox-sm" :disabled="has.empty && !mineOnly" data-test-buffs-mine />
+        <span>Only what my account has<template v-if="has.empty"> (no account in this browser yet)</template></span>
       </label>
       <p class="kit-muted" role="status" aria-live="polite" data-test-buffs-count>{{ countText }}</p>
     </section>
@@ -97,7 +100,8 @@
                 <span v-else class="bf-provider">{{ r.provider }}</span>
                 <!-- a resonator's portrait says what it is; the other three look alike without the word -->
                 <span v-if="r.buff.kind !== 'resonator'" class="kit-chip">{{ KIND_LABEL[r.buff.kind] }}</span>
-                <span class="bf-own" :class="`bf-own--${r.owned.state}`" :title="r.owned.note" data-test-buffs-owned>
+                <!-- with no account in the browser there is nothing to hold a buff against: no mark, not "Not yours" -->
+                <span v-if="!has.empty" class="bf-own" :class="`bf-own--${r.owned.state}`" :title="r.owned.note" data-test-buffs-owned>
                   <span aria-hidden="true">{{ OWN_MARK[r.owned.state] }}</span> {{ OWN_LABEL[r.owned.state] }}
                 </span>
               </div>
@@ -158,18 +162,20 @@ import { useDocumentTitle } from "../../composables/useDocumentTitle";
 import { useCharacterStore } from "../../stores/character";
 import { useInventoryStore } from "../../stores/inventory";
 import { accountCharacterOf } from "../account/accountState";
-import { accountHasOf } from "./buffAccount";
+import { accountHasOf, findKitByAnyName, indexOptions, sameResonator, traitsOf } from "./buffAccount";
 import CharacterAvatar from "../display/CharacterAvatar.vue";
 import { characterShortName, isRosterCharacter, weaponDisplayName } from "../display/names";
 import WeaponIcon from "../display/WeaponIcon.vue";
 import { sonataName } from "../echoPlan/catalog";
 import briefsUrl from "../kits/data/kits.json?url"; // the file's address, not its contents: fetched when a resonator is picked
-import { findKit, kitPath, kitSlug, kitsInApp, type KitsFile } from "../kits/kits";
-import { KIT_INDEX_ENTRIES, loadKits } from "../kits/load";
+import { kitPath, kitSlug, kitsInApp, type KitsFile } from "../kits/kits";
+import { BriefsError, KIT_INDEX_ENTRIES, loadKits } from "../kits/load";
+import { reloadOnce } from "../perf/chunkReload";
 import { accountKeyOf, roverTwinOf, sameKit } from "../rankings/rileyNames";
 import {
   EFFECT_GROUPS,
   buildBuffIndex,
+  conditionsOf,
   effectText,
   fitOf,
   fitText,
@@ -215,7 +221,7 @@ const FOLD = 6;
 const { characters } = storeToRefs(useCharacterStore()) as unknown as { characters: { value: Record<string, Record<string, any>> } };
 const inventory = useInventoryStore() as unknown as { echoes: Array<Record<string, any>> };
 
-const index = buildBuffIndex({ inRoster: isRosterCharacter, twinOf: roverTwinOf });
+const index = buildBuffIndex(indexOptions(isRosterCharacter));
 const providerCount = new Set(index.map((b) => `${b.kind}:${b.providerKey}`)).size;
 const broken = reactive(new Set<string>());
 
@@ -229,7 +235,9 @@ const group = ref<EffectGroup | null>(EFFECT_GROUPS.some((g) => g.id === one(rou
 const element = ref<string | null>(ELEMENTS.includes(one(route.query.element)) ? one(route.query.element) : null);
 const kind = ref<FinderKind | null>(KINDS.some((k) => k.id === one(route.query.from)) ? (one(route.query.from) as FinderKind) : null);
 const mineOnly = ref(one(route.query.mine) === "1");
-const forKey = ref(one(route.query.for).toLowerCase());
+const forKey = ref(one(route.query.for).trim());
+/** a `for=` that names nobody: said on the page (the address is then cleaned) */
+const forMissing = ref("");
 function clear(): void {
   query.value = "";
   group.value = null;
@@ -271,12 +279,21 @@ const options = computed<Option[]>(() =>
 const mineOptions = computed(() => options.value.filter((o) => o.owned));
 const otherOptions = computed(() => options.value.filter((o) => !o.owned));
 
-const kitEntry = computed(() => (forKey.value ? findKit(kitsInApp(KIT_INDEX_ENTRIES, isRosterCharacter), forKey.value) : null));
-// an address naming nobody the app has a brief for (a typo, an old link) filters nothing out
+// the name as /kit and the CLI take it: a slug, Riley's name, an app key in any case, the name the app shows
+const kitEntry = computed(() => (forKey.value ? findKitByAnyName(kitsInApp(KIT_INDEX_ENTRIES, isRosterCharacter), forKey.value, (k) => characterShortName(accountKey(k))) : null));
+// the address keeps the brief's own slug (what the picker's options are); a name nobody answers to (a typo, an old
+// link, a resonator the app holds back) is said and filters nothing out
 watch(
   kitEntry,
   (k) => {
-    if (forKey.value && !k) forKey.value = "";
+    if (!forKey.value) return;
+    if (!k) {
+      forMissing.value = forKey.value;
+      forKey.value = "";
+    } else {
+      forMissing.value = "";
+      if (forKey.value !== kitSlug(k.name)) forKey.value = kitSlug(k.name);
+    }
   },
   { immediate: true },
 );
@@ -288,7 +305,10 @@ async function loadBriefs(): Promise<void> {
   try {
     file.value = await loadKits(briefsUrl);
     briefs.value = "ready";
-  } catch {
+  } catch (err) {
+    // a tab older than the site asks for a briefs file the new build no longer has: one guarded reload fetches the
+    // new page, as the brief page does (KitBriefView.vue); a dropped connection stays here, where Try again works
+    if (err instanceof BriefsError && err.kind === "stale" && reloadOnce()) return;
     briefs.value = "failed";
   }
 }
@@ -305,7 +325,7 @@ const who = computed(() => {
   if (!k) return null;
   const key = accountKey(k.appKey);
   const mix = file.value?.kits[k.name]?.mix ?? null;
-  return { name: k.name, appKey: k.appKey, accountKey: key, label: characterShortName(key), element: k.element, briefPath: kitPath(k.name), mix, profile: profileOf(k.appKey, k.element, mix) };
+  return { name: k.name, appKey: k.appKey, accountKey: key, label: characterShortName(key), element: k.element, briefPath: kitPath(k.name), mix, profile: profileOf(k.appKey, k.element, mix, traitsOf(k.appKey)) };
 });
 const mixText = computed(() => (who.value?.mix?.types.length ? who.value.mix.types.map(([t, p]) => `${t} ${p} %`).join(", ") : ""));
 const basis = computed(() => (file.value ? `wuwa_calc ${file.value._meta.wuwaCalcCommit}` : ""));
@@ -336,12 +356,9 @@ const sentence = (s: string): string => (s ? `${s[0]!.toUpperCase()}${s.slice(1)
 
 const allRows = computed<Row[]>(() =>
   index.map((buff) => {
-    const fit = who.value ? fitOf(buff, who.value.profile, sameKit) : null;
-    const conditions: string[] = [];
-    if (buff.sequence) conditions.push(`Needs S${buff.sequence}`);
-    if (buff.handoff) conditions.push("Next resonator only");
-    if (buff.mode) conditions.push(`${buff.mode} mode`);
-    if (buff.weaponType) conditions.push(`A ${buff.weaponType.toLowerCase()} wielder holds it`);
+    // with a group chosen the fit is that group's: "Element DMG that fits X" lists no buff for its ATK
+    const fit = who.value ? fitOf(buff, who.value.profile, sameResonator, group.value) : null;
+    const conditions = conditionsOf(buff);
     return {
       buff,
       provider: providerName(buff),
@@ -359,7 +376,7 @@ const allRows = computed<Row[]>(() =>
         note: rangeNote(buff, e),
         only: e.only ? [...new Set(e.only.map((k) => characterShortName(accountKey(k)) || k))].join(", ") : null,
         // with a resonator chosen, an effect that does not reach them is shown dimmed, not hidden: the buff still has it
-        off: Boolean(who.value && fit && fit.effect !== e && !fitOf({ ...buff, effects: [e] }, who.value.profile, sameKit)),
+        off: Boolean(who.value && fit && fit.effect !== e && !fitOf({ ...buff, effects: [e] }, who.value.profile, sameResonator)),
       })),
       conditions,
     };
@@ -401,6 +418,6 @@ const countText = computed(() => {
   const n = rows.value.length;
   const mine = rows.value.filter((r) => r.owned.state === "have").length;
   const head = who.value ? `${n} ${n === 1 ? "buff fits" : "buffs fit"} ${who.value.label}` : n === index.length ? `${n} buffs` : `${n} of ${index.length} buffs`;
-  return mineOnly.value || !n ? head : `${head} · ${mine} on your account`;
+  return mineOnly.value || !n || has.value.empty ? head : `${head} · ${mine} on your account`;
 });
 </script>

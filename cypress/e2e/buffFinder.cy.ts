@@ -205,11 +205,88 @@ describe("team buffs finder", () => {
     cy.get("[data-test-buffs-for]").should("have.value", "cartethyia");
     cy.get("[data-test-buffs-mine]").should("be.checked");
     cy.get("[data-test-buffs-who]").should("contain.text", "Buffs that fit Cartethyia");
-    // a name nobody has a brief for filters nothing out
+    // a name nobody has a brief for filters nothing out, and the page says whose brief it did not find
     cy.visit("/buffs?for=nobody-at-all", seed());
     cy.get("[data-test-buffs-for]").should("have.value", "");
+    cy.get("[data-test-buffs-for-missing]").should("contain.text", "No brief for “nobody-at-all”").and("contain.text", "Pick a resonator above");
     cy.get("[data-test-buffs-who]").should("not.exist");
     cy.get("[data-test-buffs-row]").should("have.length.greaterThan", 20);
+    // picking somebody takes the note away
+    cy.get("[data-test-buffs-for]").select("Cartethyia");
+    cy.get("[data-test-buffs-for-missing]").should("not.exist");
+    // a name written another way is the same resonator: an app key, either Rover gender, the name the app shows
+    for (const name of ["Cartethyia", "CARTETHYIA"]) {
+      cy.visit(`/buffs?for=${name}`, seed());
+      cy.get("[data-test-buffs-for]").should("have.value", "cartethyia");
+      cy.location("search").should("eq", "?for=cartethyia");
+      cy.get("[data-test-buffs-who]").should("contain.text", "Buffs that fit Cartethyia");
+    }
+  });
+
+  it("offers a buff only to who can hold it: its mode, the status its receiver must inflict, Unison, and no Rover another Rover's", () => {
+    cy.viewport(1280, 900);
+    const open = (): void => {
+      cy.get("[data-test-buffs-row]").should("have.length.greaterThan", 5);
+      cy.get("body").then(($b) => $b.find("[data-test-buffs-more]").each((_i, el) => el.click()));
+    };
+    // every condition is said on the row, in the order a player checks it
+    cy.visit("/buffs?q=denia", seed());
+    cy.get('[data-test-buffs-row="resonator:Denia:OutroSkillUnfinishedLiesTuneStrain2"] .bf-cond')
+      .invoke("text")
+      .should("match", /Next resonator only · Tune Strain mode · Only for a member who inflicts Tune Strain - Shifting/);
+    cy.get('[data-test-buffs-row="resonator:Denia:OutroSkillUnfinishedLiesTuneStrain"] .bf-cond').should("contain.text", "Tune Strain mode");
+    cy.visit("/buffs?q=suoming", seed());
+    cy.get('[data-test-buffs-row="resonator:Suoming:OutroSkillCanopyRumbleUnison"] .bf-cond').should("contain.text", "Only for a member who holds Unison Boon");
+    // her S2 gives 10 % to anyone and more for each stack of Unison Boon its receiver holds
+    cy.get('[data-test-buffs-row="resonator:Suoming:S2BreakingThunderSlayingEvil"] [data-test-buffs-effects]').should("contain.text", "+10 to 34 % Crit DMG").and("contain.text", "Unison Boon stacks its receiver holds");
+
+    // Xuanling has no Resonance Mode and no Unison: the tiers for whoever inflicts Tune Strain, and the buffs for a
+    // Unison Boon holder, are not hers; what anybody gets from the same kits is
+    cy.visit("/buffs?for=xuanling", seed());
+    cy.get("[data-test-buffs-who]", { timeout: 20000 }).invoke("text").should("match", /their own damage/);
+    open();
+    cy.get('[data-test-buffs-row="resonator:Denia:OutroSkillUnfinishedLiesTuneStrain"]').should("exist");
+    cy.get('[data-test-buffs-row="resonator:Denia:OutroSkillUnfinishedLiesTuneStrain2"]').should("not.exist");
+    cy.get('[data-test-buffs-row="resonator:Suoming:S2BreakingThunderSlayingEvil"]').should("exist");
+    cy.get('[data-test-buffs-row="resonator:Suoming:OutroSkillCanopyRumbleUnison"]').should("not.exist");
+    cy.get('[data-test-buffs-row="resonator:Suoming:SequenceNode6NineShadowsAtHerSide"]').should("not.exist");
+    // Lupa's Pack Hunt is ATK and a Fusion DMG Bonus: it fits a Havoc resonator for its ATK …
+    cy.get('[data-test-buffs-row="resonator:Lupa:PackHunt"]').should("exist");
+    // … and is no Element DMG buff for her
+    cy.get('[data-test-buffs-group="element"]').click();
+    cy.get("[data-test-buffs-row]").should("have.length.greaterThan", 2);
+    cy.get('[data-test-buffs-row="resonator:Lupa:PackHunt"]').should("not.exist");
+
+    // a Rover under the other gender's key is that Rover, and no Rover form is offered another form's buffs
+    cy.visit("/buffs?for=RoverAeroMale", seed());
+    cy.get("[data-test-buffs-for]").should("have.value", "aero-rover");
+    cy.get("[data-test-buffs-who]", { timeout: 20000 }).invoke("text").should("match", /their own damage/);
+    open();
+    cy.get('[data-test-buffs-row^="resonator:Rover"]').should("not.exist");
+    cy.get('[data-test-buffs-row^="resonator:Shorekeeper:"]').should("exist");
+  });
+
+  it("with no account in the browser, says nothing of whose a buff is", () => {
+    cy.viewport(1280, 900);
+    cy.visit("/buffs", {
+      onBeforeLoad(win: Window) {
+        win.sessionStorage.clear();
+        win.localStorage.clear();
+        win.localStorage.setItem("settings", JSON.stringify({ config: { useClassicUi: false } }));
+      },
+    });
+    cy.get("[data-test-buffs-row]").should("have.length.greaterThan", 20);
+    cy.get("[data-test-buffs-count]").invoke("text").should("match", /^\d+ buffs$/);
+    // no mark at all: "Not yours" on every row told a visitor nothing
+    cy.get("[data-test-buffs-owned]").should("not.exist");
+    cy.get("[data-test-buffs]").should("not.contain.text", "Not yours").and("not.contain.text", "What your account already has comes first");
+    cy.get("[data-test-buffs-mine]").should("be.disabled");
+    cy.get("[data-test-buffs-mine]").closest("label").should("contain.text", "no account in this browser yet");
+    // a resonator can still be chosen, and the count still says nothing of an account
+    cy.get("[data-test-buffs-for]").select("Cartethyia");
+    cy.get("[data-test-buffs-who]", { timeout: 20000 }).should("contain.text", "Buffs that fit Cartethyia");
+    cy.get("[data-test-buffs-count]").invoke("text").should("match", /^\d+ buffs fit Cartethyia$/);
+    cy.get("[data-test-buffs-owned]").should("not.exist");
   });
 
   it("opens from a brief, on that resonator", () => {

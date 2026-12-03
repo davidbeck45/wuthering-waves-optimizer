@@ -1,4 +1,4 @@
-// Wuthering Tools+ — the Team buffs finder's index (batch 14, 2026-12-03): every team buff the app's data holds, as
+// Wuthering Tools+ — the Buff finder's index (batch 14, 2026-12-03): every team buff the app's data holds, as
 // one flat list a page can filter: who or what brings it (a resonator's kit, a weapon, a 5-piece Sonata Effect, a main
 // echo), what it raises and by how much, and what it asks for (a sequence, the next resonator only, a Resonance Mode).
 //
@@ -10,7 +10,8 @@ import { stripBuffDetailsHtml } from "../../buffs/buffFilters";
 import { allEchoBuffs, allWeaponTeamBuffs, buffsByCharacter } from "../../buffs/index";
 import { buffMinSequence } from "../../buffs/recommendedTeamBuffs";
 import { getModifierLabel } from "../../buffs/teamBuffs";
-import { isHandoff } from "../teamContext/resolveTeam";
+import { CALCULATOR_BASE } from "../teamContext/calculatorBase";
+import { addOnStatusOfKey, countsUnisonBoon, isHandoff, modeOfKey, unisonNeed } from "../teamContext/resolveTeam";
 
 export type FinderKind = "resonator" | "weapon" | "set" | "echo";
 
@@ -56,6 +57,8 @@ export interface FinderEffect {
   unlock: boolean;
   /** how many stacks `max` counts; 1 = it does not stack */
   stacks: number;
+  /** its stacks are the Unison Boon stacks its receiver holds (resolveTeam.ts `countsUnisonBoon`), none included */
+  perBoon: boolean;
 }
 
 export interface FinderBuff {
@@ -72,8 +75,18 @@ export interface FinderBuff {
   sequence: number;
   /** worded for the one resonator who comes in after the provider's Outro */
   handoff: boolean;
-  /** the Resonance Mode it belongs to ("Unison"); null = any */
+  /** the Resonance Mode of its provider it belongs to ("Unison", "Tune Rupture"): the definition's own, or the one its
+   *  key ends in, as the team derivation binds it; null = any */
   mode: string | null;
+  /** only a member who inflicts this status themselves gets it ("Tune Rupture - Shifting"); null = no such condition */
+  inflict: string | null;
+  /** the Resonance Modes whose kits lay that status, when every status named is one the app can place; null = who
+   *  can inflict it is not known (the condition is shown, nobody is ruled out) */
+  inflictModes: string[] | null;
+  /** only a member who gains Unison ("unison") or holds Unison Boon ("boon") gets it; null = anybody */
+  unison: "boon" | "unison" | null;
+  /** a Rover's kit: a form every account's Rover can take */
+  rover: boolean;
   /** how many times it stacks; 0 or 1 = it does not */
   stacks: number;
   /** its value grows with the weapon's refinement rank */
@@ -138,6 +151,14 @@ export function placeOf(modifier: string): Place {
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
+export { CALCULATOR_BASE };
+
+/** Past this many stacks a buff is a meter that fills, not a count a player keeps: "up to +35 %", not "+0.5 to 35 %". */
+const METER_STACKS = 5;
+/** "every 1% of Off-Tune Buildup Rate grants a 0.2% ATK increase", "each point of Tune Break Boost additionally
+ *  increasing ATK by 0.3%": a meter whose stacks are points of a stat. */
+const METER_STAT_RE = /(?:every 1% of|each point of) (?:the Resonator's |the wielder's |their )?([A-Z][A-Za-z-]*(?: [A-Z][A-Za-z-]*)*)/;
+
 /** One modifier of a definition as an effect; null for one that carries nothing a player can read. */
 export function effectOf(def: Record<string, any>, mod: Record<string, any>): FinderEffect | null {
   const modifier = typeof mod?.modifier === "string" ? mod.modifier : "";
@@ -145,6 +166,7 @@ export function effectOf(def: Record<string, any>, mod: Record<string, any>): Fi
   const place = placeOf(modifier);
   const only = Array.isArray(mod.specificCharacters) && mod.specificCharacters.length ? (mod.specificCharacters as string[]) : null;
   const stacks = def.hasStacks ? Math.max(1, Number(def.maxStacks) || 1) : 1;
+  const perBoon = Boolean(def.hasStacks) && !place.unlock && countsUnisonBoon({ details: typeof def.details === "string" ? def.details : undefined });
   let min = 0;
   let max = 0;
   let scalesWith: string | null = null;
@@ -168,10 +190,16 @@ export function effectOf(def: Record<string, any>, mod: Record<string, any>): Fi
   } else {
     const value = Number(mod.modifierValue);
     if (!Number.isFinite(value) || value === 0) return null;
-    min = value;
+    // a meter fills from nothing: its one-stack figure is no "least" a player would read. Neither is one stack of
+    // Unison Boon, for a buff counted in the stacks its receiver holds: they may hold none
+    min = stacks > METER_STACKS || perBoon ? 0 : value;
     max = value * stacks;
+    // a meter counted in points of a stat grows with that stat, and says so
+    const stat = stacks > METER_STACKS ? METER_STAT_RE.exec(String(def.details ?? "").replace(/<[^>]+>/g, ""))?.[1] : null;
+    if (stat) scalesWith = stat;
   }
-  return { modifier, ...place, min, max, scalesWith, scalesFrom, only, stacks: place.unlock ? 1 : stacks };
+  const base = place.unlock ? 0 : CALCULATOR_BASE[String(def.key)]?.[modifier] ?? 0;
+  return { modifier, ...place, min: min + base, max: max + base, scalesWith, scalesFrom, only, stacks: place.unlock ? 1 : stacks, perBoon };
 }
 
 /** Six effects that are the six elements' DMG Bonus by the same amount are one: an All-Attribute DMG Bonus. Several
@@ -201,12 +229,34 @@ const basename = (url: string | undefined): string | null => {
 const SEQUENCE_RE = /^(?:Sequence Node|S)\s?(\d+):/;
 const plain = (html: unknown): string => stripBuffDetailsHtml(String(html ?? "")).replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
 
-function buffOf(kind: FinderKind, providerKey: string, def: Record<string, any>): FinderBuff | null {
+/** A buff that is the inflictor's own: "after a Resonator in the team inflicts X on the target, they gain …", "…
+ *  inflicts X, that Resonator gains …", "for Resonators who inflict X". The subject is a member of the team, never "the
+ *  wielder" or a set's "the Resonator" (those are the provider), and never "when Resonators in the team inflict X, all
+ *  Resonators in the team gain": there anyone's status feeds everyone. */
+const INFLICT_WHO_RE = /\bfor resonators who inflict ([A-Z][^.,]*?)\s*[.,]/i;
+const INFLICT_THEY_RE =
+  /\b(?:a |an active |this )?resonators? (?:in the team(?: other than \w+)? |under this effect |with [A-Z][a-z]+ [A-Z][a-z]+ )inflicts? ([A-Z][^.,]*?)(?: on the target)?\s*,\s*(?:they gain|their |that resonator gains)/i;
+export const inflictOf = (text: string): string | null => (INFLICT_WHO_RE.exec(text)?.[1] ?? INFLICT_THEY_RE.exec(text)?.[1] ?? "").trim() || null;
+
+interface KitContext {
+  /** the provider's Resonance Modes */
+  modes: readonly string[];
+  /** every mode name any kit has */
+  allModes: ReadonlySet<string>;
+  rover: boolean;
+}
+const NO_KIT: KitContext = { modes: [], allModes: new Set(), rover: false };
+
+function buffOf(kind: FinderKind, providerKey: string, def: Record<string, any>, kit: KitContext = NO_KIT): FinderBuff | null {
   const effects = mergeElements(((def.modifiers ?? []) as Array<Record<string, any>>).map((m) => effectOf(def, m)).filter((e): e is FinderEffect => e !== null));
   // a definition with no readable effect (a marker the calculator keeps for another buff's rule) is no buff to find
   if (!effects.length) return null;
   const name = String(def.name ?? def.key);
   const text = plain(def.details);
+  // a mode of the provider's the key ends in binds the buff as the definition's own `stance` does (resolveTeam.ts)
+  const keyMode = kit.modes.length ? modeOfKey(String(def.key), kit.modes) : null;
+  const inflict = (keyMode ? addOnStatusOfKey(String(def.key), keyMode) : null) ?? inflictOf(text);
+  const bases = inflict ? inflict.split(/ or /i).map((st) => st.replace(/ - Shifting$/i, "").trim()) : [];
   return {
     id: `${kind}:${providerKey}:${def.key}`,
     kind,
@@ -216,7 +266,12 @@ function buffOf(kind: FinderKind, providerKey: string, def: Record<string, any>)
     text,
     sequence: kind === "resonator" ? Number(SEQUENCE_RE.exec(name)?.[1] ?? 0) || buffMinSequence(String(def.key)) : 0,
     handoff: isHandoff(typeof def.details === "string" ? def.details : undefined),
-    mode: typeof def.stance === "string" && def.stance ? def.stance : null,
+    mode: typeof def.stance === "string" && def.stance ? def.stance : keyMode,
+    inflict,
+    inflictModes: bases.length && bases.every((b) => kit.allModes.has(b)) ? bases : null,
+    // worded for a Unison holder, or counted in the receiver's Unison Boon with nothing beside the stacks
+    unison: unisonNeed({ details: typeof def.details === "string" ? def.details : undefined }) ?? (effects.some((e) => e.perBoon) && effects.every((e) => !e.perBoon || e.min <= 0) ? "boon" : null),
+    rover: kind === "resonator" && kit.rover,
     stacks: def.hasStacks ? Math.max(0, Number(def.maxStacks) || 0) : 0,
     refinements: effects.length > 0 && ((def.modifiers ?? []) as Array<Record<string, any>>).some((m) => m?.modifierByRefinement),
     weaponType: typeof def.weaponType === "string" ? def.weaponType : null,
@@ -230,6 +285,10 @@ export interface IndexOptions {
   inRoster?: (key: string) => boolean;
   /** a Rover's other gender, for keeping one of the two (rileyNames.ts `roverTwinOf`) */
   twinOf?: (key: string) => string | null;
+  /** a kit's Resonance Modes (kitTraits.ts `modesOf`), and every mode name any kit has: what binds a buff to a mode
+   *  by its key and says who can inflict a mode's status. Left out, no buff is bound by its key. */
+  modesOf?: (key: string) => readonly string[];
+  allModes?: ReadonlySet<string>;
 }
 
 /**
@@ -241,6 +300,7 @@ export function buildBuffIndex(opts: IndexOptions = {}): FinderBuff[] {
   const kits = buffsByCharacter as Record<string, Array<Record<string, any>>>;
   const keys = Object.keys(kits);
   const dropped = new Set<string>();
+  const allModes = opts.allModes ?? new Set<string>();
   if (opts.twinOf)
     for (const k of keys) {
       const twin = opts.twinOf(k);
@@ -250,13 +310,15 @@ export function buildBuffIndex(opts: IndexOptions = {}): FinderBuff[] {
   for (const key of keys) {
     if (dropped.has(key)) continue;
     if (opts.inRoster && !opts.inRoster(key)) continue;
+    const kit: KitContext = { modes: opts.modesOf?.(key) ?? [], allModes, rover: Boolean(opts.twinOf?.(key)) };
     for (const def of kits[key] ?? []) {
-      const b = buffOf("resonator", key, def);
+      const b = buffOf("resonator", key, def, kit);
       if (b) out.push(b);
     }
   }
+  const gear: KitContext = { ...NO_KIT, allModes };
   for (const def of allWeaponTeamBuffs as Array<Record<string, any>>) {
-    const b = buffOf("weapon", basename(def.imageUrl) ?? String(def.key), def);
+    const b = buffOf("weapon", basename(def.imageUrl) ?? String(def.key), def, gear);
     if (b) out.push(b);
   }
   for (const def of allEchoBuffs as Array<Record<string, any>>) {
@@ -264,7 +326,7 @@ export function buildBuffIndex(opts: IndexOptions = {}): FinderBuff[] {
     // a Sonata Effect's picture is named by its set key, and one set can hold two buffs (two definition keys); a main
     // echo's definition key is the echo's own key, whatever host or spelling its picture has
     const isSet = url.includes("/echoes/sets/");
-    const b = buffOf(isSet ? "set" : "echo", isSet ? basename(url) ?? String(def.key) : String(def.key), def);
+    const b = buffOf(isSet ? "set" : "echo", isSet ? basename(url) ?? String(def.key) : String(def.key), def, gear);
     if (b) out.push(b);
   }
   return out;
@@ -281,11 +343,26 @@ export interface DamageProfile {
   types: Map<string, number> | null;
   /** share of their damage by the stat it scales on ("ATK" → 1); null = not known */
   scaling: Map<string, number> | null;
+  /** their own Resonance Modes: the statuses they can inflict are their modes'; null = not known */
+  modes?: readonly string[] | null;
+  /** what their kit can do with Unison; null = not known */
+  unison?: { gains: boolean; boon: boolean } | null;
 }
 
-export function profileOf(key: string, element: string | null, mix: { types: Array<[string, number]>; scaling: Array<[string, number]> } | null | undefined): DamageProfile {
+/** What a kit can do that a buff may ask of its receiver (kitTraits.ts). */
+export interface KitTraits {
+  modes: readonly string[];
+  unison: { gains: boolean; boon: boolean };
+}
+
+export function profileOf(
+  key: string,
+  element: string | null,
+  mix: { types: Array<[string, number]>; scaling: Array<[string, number]> } | null | undefined,
+  traits: KitTraits | null = null,
+): DamageProfile {
   const shares = (rows: Array<[string, number]> | undefined): Map<string, number> | null => (rows?.length ? new Map(rows.map(([k, pct]) => [k, pct / 100])) : null);
-  return { key, element, types: shares(mix?.types), scaling: shares(mix?.scaling) };
+  return { key, element, types: shares(mix?.types), scaling: shares(mix?.scaling), modes: traits?.modes ?? null, unison: traits?.unison ?? null };
 }
 
 /** The share of a resonator's damage one effect reaches, 0 to 1; null = it reaches some, how much is not known. */
@@ -326,12 +403,25 @@ export interface Fit {
   effect: FinderEffect;
 }
 
-/** How a buff fits a resonator: null when no effect of it reaches their damage. Their own kit's buffs never fit
- *  them: a team buff is listed for what it gives a teammate. */
-export function fitOf(buff: FinderBuff, who: DamageProfile, sameKit: (a: string, b: string) => boolean = (a, b) => a === b): Fit | null {
+/** Whether a resonator can hold a buff at all, by what it asks of its receiver: Unison or Unison Boon, or a status they
+ *  must inflict themselves. The team derivation's two rules (resolveTeam.ts `withoutUnison`, `addOnStatus`): a status
+ *  is laid by the kits whose Resonance Mode carries its name. A trait that is not known rules nobody out. */
+export function canHold(buff: FinderBuff, who: Pick<DamageProfile, "modes" | "unison">): boolean {
+  if (buff.unison && who.unison && !(buff.unison === "boon" ? who.unison.boon : who.unison.gains || who.unison.boon)) return false;
+  if (buff.inflictModes && who.modes && !buff.inflictModes.some((m) => who.modes!.includes(m))) return false;
+  return true;
+}
+
+/** How a buff fits a resonator: null when no effect of it reaches their damage, or when they cannot hold it
+ *  (`canHold`). Their own kit's buffs never fit them: a team buff is listed for what it gives a teammate (`sameKit`
+ *  says what "their own" is: the page counts every Rover form as one resonator). With `group`, only the effects of that
+ *  group count: "Element DMG buffs that fit X" must not list a buff for its ATK. */
+export function fitOf(buff: FinderBuff, who: DamageProfile, sameKit: (a: string, b: string) => boolean = (a, b) => a === b, group: EffectGroup | null = null): Fit | null {
   if (buff.kind === "resonator" && sameKit(buff.providerKey, who.key)) return null;
+  if (!canHold(buff, who)) return null;
   let best: Fit | null = null;
   for (const effect of buff.effects) {
+    if (group && effect.group !== group) continue;
     const c = coverageOf(effect, who);
     if (c === 0) continue;
     // a known share beats an unknown one only when it is the whole; otherwise unknown stays "at least some"
@@ -349,6 +439,10 @@ export interface AccountHas {
   /** echoes in the inventory per set key, and per echo key */
   sets: Map<string, number>;
   echoes: Map<string, number>;
+  /** the account plays a Rover: every Rover form is theirs to take (the story hands them out) */
+  rover?: boolean;
+  /** no resonator and no echo: there is no account to hold a buff against */
+  empty?: boolean;
 }
 
 export type OwnedState = "have" | "short" | "none";
@@ -364,6 +458,11 @@ const compact = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]/g, "")
 export function ownedOf(buff: FinderBuff, has: AccountHas, names: { character: (key: string) => string } = { character: (k) => k }): Owned {
   if (buff.kind === "resonator") {
     const mine = has.characters.get(buff.providerKey);
+    // a Rover form the account's data does not hold is still its Rover's to take; its own sequence is not known
+    if (!mine && buff.rover && has.rover)
+      return buff.sequence
+        ? { state: "short", note: `your Rover can take this form; this needs the form's S${buff.sequence}, which your account's data does not show` }
+        : { state: "have", note: "your Rover can take this form" };
     if (!mine) return { state: "none", note: "not on your account" };
     if (buff.sequence > mine.sequence) return { state: "short", note: `yours is S${mine.sequence}, this needs S${buff.sequence}` };
     return { state: "have", note: buff.sequence ? `yours is S${mine.sequence}` : "on your account" };
@@ -412,15 +511,26 @@ const pct = (x: number): string => {
   return `${Number.isInteger(r) ? r : r.toFixed(1)} %`;
 };
 
-/** Past this many stacks a buff is a meter that fills, not a count a player keeps: "up to +35 %", not "+0.5 to 35 %". */
-const METER_STACKS = 5;
+/** What a buff asks for, in the order a player checks it: the provider's sequence, who receives it, the provider's
+ *  mode, what the receiver must do, who can hold the weapon. One wording for the page and the CLI. */
+export function conditionsOf(buff: FinderBuff): string[] {
+  const out: string[] = [];
+  if (buff.sequence) out.push(`Needs S${buff.sequence}`);
+  if (buff.handoff) out.push("Next resonator only");
+  if (buff.mode) out.push(`${buff.mode} mode`);
+  if (buff.inflict) out.push(`Only for a member who inflicts ${buff.inflict}`);
+  if (buff.unison) out.push(buff.unison === "boon" ? "Only for a member who holds Unison Boon" : "Only for a member who gains Unison");
+  if (buff.weaponType) out.push(`A ${buff.weaponType.toLowerCase()} wielder holds it`);
+  return out;
+}
 
 /** "+38 % Basic Attack DMG Amplify" · "+10 to 20 % ATK" · "up to +12.5 % Crit Rate" · "+200 ATK" · "Unlocks an attack". */
 export function effectText(e: FinderEffect): string {
   if (e.unlock) return e.label;
   const amount = (x: number): string => (e.flat ? String(Math.round(x)) : pct(x));
   const label = e.flat ? e.label.replace(/ \(Flat\)$/, "") : e.label;
-  if (e.scalesWith || e.stacks > METER_STACKS) return `up to +${amount(e.max)} ${label}`;
+  // a meter or a buff that grows with a stat starts from nothing ("up to"), unless the calculator gives it a base
+  if ((e.scalesWith || e.stacks > METER_STACKS || e.perBoon) && e.min <= 0) return `up to +${amount(e.max)} ${label}`;
   if (e.max > e.min) return `+${e.flat ? Math.round(e.min) : pct(e.min).replace(" %", "")} to ${amount(e.max)} ${label}`;
   return `+${amount(e.max)} ${label}`;
 }
@@ -428,6 +538,7 @@ export function effectText(e: FinderEffect): string {
 /** What the spread in a figure is: stacks, refinement rank, or the stat it grows with. Null for a fixed value. */
 export function rangeNote(buff: FinderBuff, e: FinderEffect): string | null {
   if (e.scalesWith) return `grows with their ${e.scalesWith}${e.scalesFrom ? ` past ${e.scalesFrom}${e.scalesWith === "Energy Regen" || /crit/i.test(e.scalesWith) ? " %" : ""}` : ""}`;
+  if (e.perBoon) return "grows with the Unison Boon stacks its receiver holds";
   const parts: string[] = [];
   if (buff.refinements) parts.push("refinement rank 1 to 5");
   if (e.stacks > METER_STACKS) parts.push(`builds over ${e.stacks} stacks`);

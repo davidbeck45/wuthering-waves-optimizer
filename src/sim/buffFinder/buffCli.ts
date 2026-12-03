@@ -6,11 +6,28 @@ import { fileURLToPath } from "node:url";
 import type { ExportFile } from "../cli/exportShape";
 import { characterShortName, isRosterCharacter, weaponDisplayName } from "../display/names";
 import { sonataName } from "../echoPlan/catalog";
-import { findKit, kitsInApp, type KitsFile } from "../kits/kits";
+import { kitsInApp, type KitsFile } from "../kits/kits";
 import { KIT_INDEX_ENTRIES } from "../kits/load";
-import { accountKeyOf, roverTwinOf, sameKit } from "../rankings/rileyNames";
-import { accountHasOf } from "./buffAccount";
-import { EFFECT_GROUPS, buildBuffIndex, effectText, fitOf, fitText, matches, ownedOf, profileOf, rangeNote, sortBuffs, worthOf, type EffectGroup, type FinderBuff, type FinderKind, type OwnedState } from "./buffIndex";
+import { accountKeyOf, roverTwinOf } from "../rankings/rileyNames";
+import { accountHasOf, findKitByAnyName, indexOptions, sameResonator, traitsOf } from "./buffAccount";
+import {
+  EFFECT_GROUPS,
+  buildBuffIndex,
+  conditionsOf,
+  effectText,
+  fitOf,
+  fitText,
+  matches,
+  ownedOf,
+  profileOf,
+  rangeNote,
+  sortBuffs,
+  worthOf,
+  type EffectGroup,
+  type FinderBuff,
+  type FinderKind,
+  type OwnedState,
+} from "./buffIndex";
 
 export interface BuffsOptions {
   /** a resonator to hold the list against: a name or a brief's slug */
@@ -63,21 +80,21 @@ export function buffsOf(exp: ExportFile, options: BuffsOptions = {}): BuffsResul
 
   const characters = exp.characters ?? {};
   const accountKey = (key: string): string => accountKeyOf(key, characters);
-  const index = buildBuffIndex({ inRoster: isRosterCharacter, twinOf: roverTwinOf });
+  const index = buildBuffIndex(indexOptions(isRosterCharacter));
   const has = accountHasOf(characters, exp.inventory?.echoes, roverTwinOf);
 
   let who: null | { label: string; profile: ReturnType<typeof profileOf>; out: NonNullable<BuffsResult["for"]> } = null;
   if (options.for) {
     const kits = kitsInApp(KIT_INDEX_ENTRIES, isRosterCharacter);
-    const wanted = options.for.trim().toLowerCase();
-    const entry = findKit(kits, wanted) ?? kits.find((k) => characterShortName(accountKey(k.appKey)).toLowerCase() === wanted || k.appKey.toLowerCase() === wanted) ?? null;
+    // the name as the page's address takes it: a slug, Riley's name, an app key in any case, the name the app shows
+    const entry = findKitByAnyName(kits, options.for, (k) => characterShortName(accountKey(k)));
     if (!entry) throw new Error(`no brief for "${options.for}": --for takes a resonator's name as /kit lists it (xuanling, "xiangli yao")`);
     const file = readKits();
     const mix = file.kits[entry.name]?.mix ?? null;
     const label = characterShortName(accountKey(entry.appKey));
     who = {
       label,
-      profile: profileOf(entry.appKey, entry.element, mix),
+      profile: profileOf(entry.appKey, entry.element, mix, traitsOf(entry.appKey)),
       out: { name: label, element: entry.element, mix: mix?.types ?? [], basis: `their own hits in their best wuwa_calc team at S6 with R5 weapons, wuwa_calc ${file._meta.wuwaCalcCommit}` },
     };
   }
@@ -91,7 +108,8 @@ export function buffsOf(exp: ExportFile, options: BuffsOptions = {}): BuffsResul
     if (!matches(buff, { group: group ?? null, element: who ? null : options.element ?? null, kind: kind ?? null, query: options.query ?? "" }, provider)) return [];
     const owned = ownedOf(buff, has, { character: (k) => characterShortName(k) });
     if (options.mine && owned.state !== "have") return [];
-    const fit = who ? fitOf(buff, who.profile, sameKit) : null;
+    // with a group chosen the fit is that group's, as on the page
+    const fit = who ? fitOf(buff, who.profile, sameResonator, group ?? null) : null;
     if (who && !fit) return [];
     if (fit && fit.coverage != null && fit.coverage < minFit) {
       faint++;
@@ -111,7 +129,7 @@ export function buffsOf(exp: ExportFile, options: BuffsOptions = {}): BuffsResul
       const only = e.only ? ` · only for ${[...new Set(e.only.map((k) => characterShortName(accountKey(k)) || k))].join(", ")}` : "";
       return `${effectText(e)}${note ? ` (${note})` : ""}${only}`;
     }),
-    needs: [buff.sequence ? `S${buff.sequence}` : "", buff.handoff ? "next resonator only" : "", buff.mode ? `${buff.mode} mode` : "", buff.weaponType ? `${buff.weaponType.toLowerCase()} wielder` : ""].filter(Boolean),
+    needs: conditionsOf(buff),
     owned: owned.state,
     ownedNote: owned.note,
     coverage: fit ? fit.coverage : null,
@@ -147,6 +165,6 @@ export function printBuffs(result: BuffsResult, table: (rows: string[][]) => str
       ),
     );
   }
-  if (result.faint) console.log(`\n${result.faint} more reach under 5 % of ${result.for?.name ?? "their"} damage (not listed).`);
+  if (result.faint) console.log(`\n${result.faint} more reach under 5 % of ${result.for ? `${result.for.name}'s` : "their"} damage (not listed).`);
   console.log("\nhave = on your account (a kit at the sequence it needs, a weapon somebody holds, 5 pieces of a set, an echo). Ordered within a group by what your account has, then by size; an order, not a damage estimate.");
 }

@@ -1,19 +1,25 @@
-// Wuthering Tools+ — the Team buffs finder's index. Hand-made definitions hold each rule; the real lists are held to
+// Wuthering Tools+ — the Buff finder's index. Hand-made definitions hold each rule; the real lists are held to
 // rules too (never to a count of them: Ryan adds kits, and the index must take them as they come).
 import { describe, expect, it } from "vitest";
+import teamBuffsSource from "../../buffs/teamBuffs.ts?raw";
 import { allEchoBuffs, allWeaponTeamBuffs, buffsByCharacter } from "../../buffs/index";
 import { mainEchoesData } from "../../echoes/index";
 import { echoSetLabelMap } from "../../echoes/stats";
 import { isRosterCharacter, weaponMeta } from "../display/names";
 import { roverTwinOf, sameKit } from "../rankings/rileyNames";
+import { indexOptions, sameResonator, traitsOf } from "./buffAccount";
 import {
+  CALCULATOR_BASE,
   EFFECT_GROUPS,
   buildBuffIndex,
+  canHold,
+  conditionsOf,
   coverageOf,
   effectOf,
   effectText,
   fitOf,
   fitText,
+  inflictOf,
   matches,
   mergeElements,
   ownedOf,
@@ -38,6 +44,10 @@ const buff = (more: Partial<FinderBuff> = {}): FinderBuff => ({
   sequence: 0,
   handoff: false,
   mode: null,
+  inflict: null,
+  inflictModes: null,
+  unison: null,
+  rover: false,
   stacks: 0,
   refinements: false,
   weaponType: null,
@@ -201,6 +211,94 @@ describe("coverageOf / fitOf: does a buff reach a resonator's damage", () => {
   });
 });
 
+describe("canHold / fitOf: what a buff asks of whoever receives it", () => {
+  const mix = { types: [["Heavy", 100]] as Array<[string, number]>, scaling: [["ATK", 100]] as Array<[string, number]> };
+  const who = (modes: string[], unison = { gains: false, boon: false }) => profileOf("Hitter", "Havoc", mix, { modes, unison });
+
+  it("a buff for a Unison Boon holder goes to a kit that answers a Unison Response; one for Unison, to a kit that gains or answers it", () => {
+    const boon = buff({ unison: "boon" });
+    const unison = buff({ unison: "unison" });
+    expect(canHold(boon, who([]))).toBe(false);
+    expect(canHold(boon, who([], { gains: true, boon: false }))).toBe(false);
+    expect(canHold(boon, who([], { gains: true, boon: true }))).toBe(true);
+    expect(canHold(unison, who([]))).toBe(false);
+    expect(canHold(unison, who([], { gains: true, boon: false }))).toBe(true);
+    expect(canHold(unison, who([], { gains: false, boon: true }))).toBe(true);
+    // it reaches all their damage and still does not fit: they cannot hold it
+    expect(coverageOf(boon.effects[0]!, who([]))).toBe(1);
+    expect(fitOf(boon, who([]))).toBeNull();
+    expect(fitOf(boon, who([], { gains: true, boon: true }))?.coverage).toBe(1);
+  });
+
+  it("a buff for whoever inflicts a mode's status goes to a kit with that mode", () => {
+    const strain = buff({ inflict: "Tune Strain", inflictModes: ["Tune Strain"] });
+    const either = buff({ inflict: "Tune Rupture - Shifting or Tune Strain - Shifting", inflictModes: ["Tune Rupture", "Tune Strain"] });
+    expect(canHold(strain, who(["Tune Rupture", "Tune Strain"]))).toBe(true);
+    expect(canHold(strain, who(["Fusion Burst", "Tune Rupture"]))).toBe(false);
+    expect(canHold(strain, who([]))).toBe(false);
+    expect(canHold(either, who(["Fusion Burst", "Tune Rupture"]))).toBe(true);
+    expect(fitOf(strain, who([]))).toBeNull();
+  });
+
+  it("a status no Resonance Mode carries rules nobody out, and neither does a kit whose traits are not known", () => {
+    // "Negative Statuses", "Hack": who lays them is not in the mode table, so the row is kept and says its condition
+    const negative = buff({ inflict: "Negative Statuses", inflictModes: null });
+    expect(canHold(negative, who([]))).toBe(true);
+    expect(conditionsOf(negative)).toEqual(["Only for a member who inflicts Negative Statuses"]);
+    // the briefs did not load: no traits, so nothing is ruled out on a guess
+    expect(canHold(buff({ unison: "boon", inflict: "Tune Strain", inflictModes: ["Tune Strain"] }), unknown)).toBe(true);
+  });
+
+  it("with a group chosen, a buff fits only through an effect of that group", () => {
+    // Fusion DMG Bonus and ATK on one buff, held against a Havoc hitter: the ATK reaches them, the Fusion bonus does not
+    const two = buff({ effects: [effect("ATK"), effect("DMGBonus:Fusion")] });
+    expect(fitOf(two, heavy)?.effect.modifier).toBe("ATK");
+    expect(fitOf(two, heavy, undefined, "stat")?.effect.modifier).toBe("ATK");
+    expect(fitOf(two, heavy, undefined, "element")).toBeNull();
+  });
+
+  it("no Rover form is offered another Rover form's buffs: a team holds one Rover", () => {
+    const aero = buff({ providerKey: "RoverAeroFemale", rover: true });
+    expect(fitOf(aero, profileOf("RoverHavocMale", "Havoc", mix), sameResonator)).toBeNull();
+    expect(fitOf(aero, profileOf("RoverAeroMale", "Aero", mix), sameResonator)).toBeNull();
+    expect(fitOf(aero, profileOf("Jinhsi", "Spectro", mix), sameResonator)?.coverage).toBe(1);
+    expect(sameResonator("Jinhsi", "Verina")).toBe(false);
+  });
+
+  it("says each condition in the order a player checks it", () => {
+    const b = buff({ sequence: 2, handoff: true, mode: "Tune Strain", inflict: "Tune Strain", inflictModes: ["Tune Strain"], unison: "boon", weaponType: "Pistol" });
+    expect(conditionsOf(b)).toEqual(["Needs S2", "Next resonator only", "Tune Strain mode", "Only for a member who inflicts Tune Strain", "Only for a member who holds Unison Boon", "A pistol wielder holds it"]);
+    expect(conditionsOf(buff({ unison: "unison" }))).toEqual(["Only for a member who gains Unison"]);
+    expect(conditionsOf(buff())).toEqual([]);
+  });
+});
+
+describe("inflictOf: a buff that is the inflictor's own", () => {
+  // the calculator's own texts, tags stripped as the index strips them
+  it("reads who must inflict what, in the game's wordings", () => {
+    // Aemeath's add-on tier
+    expect(inflictOf("The All DMG Amplification effect is increased to 20% for Resonators who inflict Tune Rupture - Shifting .")).toBe("Tune Rupture - Shifting");
+    // Denia's S2 and her Outro's second tier
+    expect(inflictOf("When Denia is in Resonance Mode - Fusion Burst , after a Resonator in the team inflicts Fusion Burst on the target, they gain 50% Fusion DMG Bonus for 15s.")).toBe("Fusion Burst");
+    expect(inflictOf("the incoming Resonator has their All DMG Amplified by 15% for 16s. After this Resonator under this effect inflicts Tune Strain - Shifting , they gain 40% DMG Amplification instead.")).toBe("Tune Strain - Shifting");
+    // Lucy's Outro, Rover: Electro's Outro, Rebecca's S2
+    expect(inflictOf("While the effect is active, when an active Resonator in the team other than Lucy inflicts Hack - Shifting , that Resonator gains 20% All DMG Amplification.")).toBe("Hack - Shifting");
+    expect(inflictOf("When Resonators with Electro Core inflict Negative Statuses, their Electro Core is consumed and they gain 25% All DMG Amplification for 14s.")).toBe("Negative Statuses");
+    expect(inflictOf("When Resonators in the team inflict Hack - Shifting , they gain 15% All DMG Amplification for 30s.")).toBe("Hack - Shifting");
+  });
+
+  it("leaves the provider's own inflicting, and a status that feeds everyone, alone", () => {
+    // a set's wearer and a weapon's wielder are the provider, not a member who must do something
+    expect(inflictOf("Upon inflicting Glacio Chafe, gain Chongming's Feather, which grants a 0.1% increase in ATK to Resonators in the team for every 1% of the Resonator's Energy Regen, up to 25%, lasting 10s.")).toBeNull();
+    expect(inflictOf("When the Resonator inflicts Fusion Burst on the enemies, they gain the following effects: Gain 10% Fusion DMG Bonus for 15 s.")).toBeNull();
+    expect(inflictOf("Each time the wielder inflicts Tune Rupture - Shifting or Tune Strain - Shifting during Basic Attacks, all DMG dealt by Resonators in the team is increased by 8%/10%/12%/14%/16% for 30s, up to 3 stacks.")).toBeNull();
+    // anyone's status, everyone's buff (Cartethyia's S4, Lucy's S4)
+    expect(inflictOf("When Resonators in the team inflict Havoc Bane, Fusion Burst, Spectro Frazzle, Electro Flare, Glacio Chafe and Aero Erosion, all Resonators in the team gain 20% DMG Bonus for all Attributes for 20s.")).toBeNull();
+    expect(inflictOf("When Resonators in the team inflict Hack - Shifting , Resonators in the team gain 20% All-Attribute DMG Bonus for 20s.")).toBeNull();
+    expect(inflictOf("")).toBeNull();
+  });
+});
+
 describe("ownedOf: does the account have it", () => {
   const has: AccountHas = {
     characters: new Map([
@@ -237,6 +335,19 @@ describe("ownedOf: does the account have it", () => {
     expect(ownedOf(buff({ kind: "echo", providerKey: "ImpermanenceHeron" }), has)).toEqual({ state: "have", note: "2 in your inventory" });
     expect(ownedOf(buff({ kind: "echo", providerKey: "Impermanence Heron" }), has).state).toBe("have");
     expect(ownedOf(buff({ kind: "echo", providerKey: "FallacyOfNoReturn" }), has).state).toBe("none");
+  });
+
+  it("a Rover form the account's data does not hold is still its Rover's to take; a sequence of that form is not known", () => {
+    const rover: AccountHas = { characters: new Map([["RoverAeroFemale", { sequence: 6, weapon: null, refinement: 1 }]]), sets: new Map(), echoes: new Map(), rover: true };
+    const havoc = buff({ providerKey: "RoverHavocFemale", rover: true });
+    expect(ownedOf(havoc, rover)).toEqual({ state: "have", note: "your Rover can take this form" });
+    // the Aero form's S6 says nothing of the Havoc form's
+    expect(ownedOf(buff({ providerKey: "RoverHavocFemale", rover: true, sequence: 3 }), rover).state).toBe("short");
+    // the form the data holds is read as any kit is
+    expect(ownedOf(buff({ providerKey: "RoverAeroFemale", rover: true, sequence: 3 }), rover)).toEqual({ state: "have", note: "yours is S6" });
+    // an account with no Rover has none of the forms, and a kit that is no Rover is never "a form"
+    expect(ownedOf(havoc, { ...rover, rover: false }).state).toBe("none");
+    expect(ownedOf(buff({ providerKey: "Nobody" }), rover).state).toBe("none");
   });
 });
 
@@ -373,6 +484,106 @@ describe("the real lists", () => {
     for (const b of index.filter((x) => x.kind === "set")) expect(b.providerKey in (echoSetLabelMap as Record<string, unknown>), b.id).toBe(true);
     for (const b of index.filter((x) => x.kind === "weapon")) expect(weaponMeta(b.providerKey), b.id).not.toBeNull();
     for (const b of index.filter((x) => x.kind === "resonator")) expect(isRosterCharacter(b.providerKey), b.id).toBe(true);
+  });
+
+  /* the page's and the CLI's own index: buffs bound to their provider's modes (kitTraits.ts) */
+  const bound = buildBuffIndex(indexOptions(isRosterCharacter));
+  const named = (provider: string, key: string): FinderBuff => {
+    const b = bound.find((x) => x.providerKey === provider && x.key === key);
+    if (!b) throw new Error(`no ${provider}:${key} in the index`);
+    return b;
+  };
+  const one = (m: { types: Array<[string, number]>; scaling: Array<[string, number]> }, key: string) => profileOf(key, "Aero", m, traitsOf(key));
+  const anyMix = { types: [["Heavy", 100]] as Array<[string, number]>, scaling: [["ATK", 100]] as Array<[string, number]> };
+
+  it("binds a buff to the mode its key ends in, and says so", () => {
+    const withModes = bound.filter((b) => b.kind === "resonator" && traitsOf(b.providerKey).modes.length);
+    expect(withModes.length).toBeGreaterThan(0);
+    for (const b of bound) {
+      if (!b.mode) continue;
+      expect(traitsOf(b.providerKey).modes, b.id).toContain(b.mode);
+      expect(conditionsOf(b), b.id).toContain(`${b.mode} mode`);
+    }
+    // Aemeath's and Denia's Outros are one buff per mode in the calculator: each row names its mode
+    for (const provider of ["Aemeath", "Denia"]) expect(new Set(bound.filter((b) => b.providerKey === provider && b.mode).map((b) => b.mode)).size, provider).toBeGreaterThan(1);
+  });
+
+  it("a mode's add-on tier is only for a member who inflicts that mode's status: no kit without the mode is offered it", () => {
+    const tiers = bound.filter((b) => b.inflictModes);
+    expect(tiers.length).toBeGreaterThan(0);
+    for (const b of tiers) {
+      expect(b.inflict, b.id).toBeTruthy();
+      expect(conditionsOf(b).join(" · "), b.id).toContain(`Only for a member who inflicts ${b.inflict}`);
+      // Verina has no Resonance Mode
+      expect(canHold(b, one(anyMix, "Verina")), b.id).toBe(false);
+      // someone in the game can hold it
+      expect(Object.keys(buffsByCharacter).some((k) => canHold(b, one(anyMix, k))), b.id).toBe(true);
+    }
+  });
+
+  it("a buff worded for a Unison holder is offered to the kits that can hold Unison, and to nobody else", () => {
+    const unison = bound.filter((b) => b.unison);
+    expect(unison.length).toBeGreaterThan(0);
+    for (const b of unison) {
+      expect(canHold(b, one(anyMix, "Verina")), b.id).toBe(false);
+      expect(canHold(b, one(anyMix, "Suoming")) || canHold(b, one(anyMix, "Hsin")), b.id).toBe(true);
+    }
+    // Suoming's Outro: "The incoming Resonator, while having Unison Boon, …"
+    const canopy = named("Suoming", "OutroSkillCanopyRumbleUnison");
+    expect(canopy.unison).toBe("boon");
+    expect(canHold(canopy, one(anyMix, "Jinhsi"))).toBe(false);
+    // Lily's Silvered Dream asks "can trigger Unison Response"; her Dream Aroma is the whole team's
+    expect(named("Lily", "SilveredDreamATK").unison).toBe("boon");
+    expect(named("Lily", "DreamAroma").unison).toBeNull();
+  });
+
+  it("adds what the calculator adds outside a definition, for exactly the keys its teamBuffs.ts hardcodes", () => {
+    // teamBuffs.ts: `if (uniqueKey === "X") { data["Stat"] = 0.15; }` — a fixed base beside the definition's own figure
+    const source: string = teamBuffsSource;
+    expect(source).toContain("uniqueKey ===");
+    const hardcoded: Record<string, Record<string, number>> = {};
+    for (const m of source.matchAll(/if \(uniqueKey === "(\w+)"\) \{([^}]*)\}/g)) {
+      for (const set of m[2]!.matchAll(/data\["(\w+)"\] = (\d+(?:\.\d+)?);/g)) (hardcoded[m[1]!] ??= {})[set[1]!] = Number(set[2]);
+    }
+    expect(hardcoded).toEqual(CALCULATOR_BASE);
+    // and the rows read as the calculator gives them: 15 % and up to 15 % more, 10 % and 6 % a stack
+    const pact = bound.find((b) => b.key === "PactofNeonlightLeap")!;
+    expect(effectText(pact.effects[0]!)).toBe("+15 to 30 % ATK");
+    expect(rangeNote(pact, pact.effects[0]!)).toBe("grows with their Tune Break Boost");
+    // Suoming's S2: 10 % with the Outro, and 6 % for each stack of Unison Boon the receiver holds (none, for most)
+    const s2 = named("Suoming", "S2BreakingThunderSlayingEvil");
+    const crit = s2.effects.find((e) => e.modifier === "CritDMG")!;
+    expect(effectText(crit)).toBe("+10 to 34 % Crit DMG");
+    expect(rangeNote(s2, crit)).toBe("grows with the Unison Boon stacks its receiver holds");
+    // the 10 % is anyone's
+    expect(s2.unison).toBeNull();
+  });
+
+  it("a buff counted in the receiver's Unison Boon, with nothing beside the stacks, is for a Unison Boon holder", () => {
+    for (const key of ["SunkenSealForgedLockUnison", "SequenceNode6NineShadowsAtHerSide"]) {
+      const b = named("Suoming", key);
+      expect(b.unison, key).toBe("boon");
+      expect(canHold(b, one(anyMix, "Calcharo")), key).toBe(false);
+      expect(canHold(b, one(anyMix, "Hsin")), key).toBe(true);
+      for (const e of b.effects) expect(effectText(e), key).toMatch(/^up to \+/);
+    }
+    // every such buff in the lists says so, whoever brings it
+    for (const b of bound) {
+      if (!b.effects.some((e) => e.perBoon)) continue;
+      if (b.effects.every((e) => !e.perBoon || e.min <= 0)) expect(b.unison, b.id).toBe("boon");
+    }
+  });
+
+  it("a meter counted in points of a stat starts from nothing and names the stat", () => {
+    const halo = bound.find((b) => b.kind === "set" && /Halo of Starry Radiance/.test(b.name))!;
+    expect(effectText(halo.effects[0]!)).toBe("up to +25 % ATK");
+    expect(rangeNote(halo, halo.effects[0]!)).toBe("grows with their Off-Tune Buildup Rate");
+    for (const b of bound) for (const e of b.effects) if (e.stacks > 5 && e.min <= 0 && !e.unlock) expect(effectText(e), b.id).toMatch(/^up to \+/);
+  });
+
+  it("marks a Rover's kit, so an account's Rover is read as holding every form", () => {
+    for (const b of bound.filter((x) => x.kind === "resonator")) expect(b.rover, b.id).toBe(roverTwinOf(b.providerKey) != null);
+    for (const b of bound.filter((x) => x.kind !== "resonator")) expect(b.rover, b.id).toBe(false);
   });
 
   it("reads a sequence buff's node, and tells a Sonata Effect from a main echo", () => {
