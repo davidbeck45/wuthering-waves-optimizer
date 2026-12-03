@@ -238,6 +238,10 @@ describe("resolveTeamCharacters: the 2026-09-15 audit rules", () => {
     // a real handoff that names other teams in passing stays one
     expect(isHandoff("The next character (or other characters on a nearby team that activates an Outro Skill) gains 38% Heavy Attack DMG Deepen for 14 seconds.")).toBe(true);
     expect(isHandoff("The incoming Resonator has their Basic Attack DMG Amplified by 38% for 14s or until they are switched out.")).toBe(true);
+    // Static Mist's wording for the same one member: its ATK had gone to all three (batch 14's second check)
+    expect(isHandoff("When Outro Skill is released, increases the switched-in Resonator's ATK by 10%/12.5%/15%/17.5%/20%, stacking up to 1 time(s). This effect lasts for 14s.")).toBe(true);
+    // "incoming Resonators", plural, is a window every member passes through, not one receiver
+    expect(isHandoff("If there is Ceaseless Landscape left on the field, incoming Resonators gain the following effect.")).toBe(false);
     const characters = {
       Augusta: { weapon: "ThunderflareDominion", teamBuffs: { selectedCharacter1: null, selectedCharacter2: null, buffs: {} } },
       Verina: { weapon: "Variation", resonanceChains: {}, teamBuffs: { selectedCharacter1: null, selectedCharacter2: null, buffs: {} } },
@@ -441,6 +445,38 @@ describe("resolveTeamCharacters: a team with Lily (3.8)", { timeout: 30_000 }, (
     );
     expect(buffsOf(flare, "Hsin").SilveredDreamATK).toBeUndefined();
     expect(buffsOf(flare, "Hsin").LullabyATK).toBeUndefined();
+  });
+
+  it("counts a buff worded per stack of Unison Boon by the stacks its receiver holds: none for a kit with no Unison Boon", async () => {
+    // Suoming's Sunken Seal rider ("an additional 20% for each stack of Unison Boon they have, up to 40%"), her S2
+    // ("10%, plus an additional 6% for each stack …") and her S6 (each stack's effect raised). Calcharo holds no Unison
+    // Boon: until batch 14 he got the rider's whole 40 % Electro DMG Bonus.
+    const nodes = (n: number) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`node${i + 1}`, { isEnabled: true }]));
+    const characters = {
+      Suoming: { weapon: "Variation", resonanceChains: nodes(6), teamBuffs: blank },
+      Calcharo: { teamBuffs: blank },
+      Hsin: { teamBuffs: blank },
+    } as Record<string, any>;
+    const res = await resolveTeamCharacters({ characterIds: ["Calcharo", "Suoming", "Hsin"], enemyConfig: {} }, characters, [], { enemyConfig: enemy });
+    const calcharo = buffsOf(res, "Calcharo");
+    // what her Outro gives anyone stays
+    expect(calcharo.SunkenSealForgedLock?.isEnabled).toBe(true);
+    // the rider and the S6 are nothing at no stack: left out, with the reason
+    expect(calcharo.SunkenSealForgedLockUnison).toBeUndefined();
+    expect(calcharo.SequenceNode6NineShadowsAtHerSide).toBeUndefined();
+    expect(skippedOf(res, "Calcharo", "SunkenSealForgedLockUnison")).toBe("counts the Unison Boon stacks its receiver holds; Calcharo holds none");
+    expect(skippedOf(res, "Calcharo", "SequenceNode6NineShadowsAtHerSide")).toBe("counts the Unison Boon stacks its receiver holds; Calcharo holds none");
+    // the S2 keeps its 10 % Crit DMG, which the calculator gives beside the stacks
+    expect(calcharo.S2BreakingThunderSlayingEvil).toMatchObject({ isEnabled: true, stacks: 0 });
+    const ctx = await buildCharacterCalculationContext("Calcharo", res.characters, enemy, []);
+    expect(ctx.teamBuffsData.CritDMG).toBeCloseTo(0.1, 6);
+    expect(ctx.teamBuffsData.Electro ?? 0).toBeCloseTo(0.3, 6);
+    // Hsin answers a Unison Response: she holds the stacks, so the rider and both nodes count them
+    const hsin = buffsOf(res, "Hsin");
+    expect(hsin.SunkenSealForgedLockUnison?.stacks).toBeGreaterThan(0);
+    expect(hsin.S2BreakingThunderSlayingEvil?.stacks).toBeGreaterThan(0);
+    expect(hsin.SequenceNode6NineShadowsAtHerSide?.stacks).toBeGreaterThan(0);
+    expect(skippedOf(res, "Hsin", "SunkenSealForgedLockUnison")).toBeUndefined();
   });
 
   it("counts Dream Aroma by the Intros her teammates cast between her visits: one each, two each from S1", async () => {

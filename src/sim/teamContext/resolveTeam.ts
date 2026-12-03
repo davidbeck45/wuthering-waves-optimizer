@@ -38,6 +38,7 @@
 //     counts the Unison Boon the receiver can hold. Dream Aroma's "Removed when Lily is the incoming Resonator" says
 //     when it ends, so it is no Outro handoff: it reaches both teammates.
 // Pure/async; no Vue. Consumers: Team Rotations pages, /my-rankings, the CLI.
+import { CALCULATOR_BASE } from "./calculatorBase";
 import { isTypicalPanel } from "./typicalPanel";
 import { allEchoBuffs, allWeaponTeamBuffs, buffsByCharacter } from "../../buffs/index";
 import {
@@ -120,8 +121,10 @@ export interface TeamLike {
 
 /** A buff worded for the one Resonator who comes in after the provider's Outro. The plural ("incoming Resonators gain…",
  *  Suisui's Floral Epistle tiers) is a window anyone can enter — even when it goes on to hand something to "the incoming
- *  Resonator" of whoever entered (a two-hop pass the whole team ends up holding) — so it stays team-wide. */
-const INCOMING_RE = /incoming resonator(?!s)|next character|next resonator(?!s)|resonator switched onto/i;
+ *  Resonator" of whoever entered (a two-hop pass the whole team ends up holding) — so it stays team-wide.
+ *  "The switched-in Resonator's ATK" is Static Mist's wording for the same one member (batch 14's second check: the
+ *  weapon's ATK had gone to all three). */
+const INCOMING_RE = /incoming resonator(?!s)|next character|next resonator(?!s)|resonator switched onto|switched-in resonator(?!s)/i;
 const WINDOW_RE = /incoming resonators/i;
 /** When a buff ends is not who gets it: Dream Aroma is "Removed when Lily is the incoming Resonator" and is the whole
  *  team's until then. Read as a handoff it reached only the member who follows Lily, in every imported team. */
@@ -141,7 +144,7 @@ const SEQUENCE_RE = /^(?:Sequence Node|S)\s?(\d+):/;
  *  Suoming's Liberation, Hsin's Formshift). `boon`: they answer one (Unison Response) and so hold Unison Boon, which the
  *  app marks with a `UnisonBoon` buff on the kit (the marker `effectiveBuffStacks.ts` reads too). Riley's engine draws
  *  the same line: "Only a Unison Boon reactor can gain Unison Boon at all, so a Jinhsi beside Suoming never holds it". */
-interface UnisonKit {
+export interface UnisonKit {
   gains: boolean;
   boon: boolean;
   /** the Unison Boon stacks the kit holds before anything raises the cap */
@@ -152,7 +155,7 @@ const plain = (html: string | undefined): string => (html ?? "").replace(/<[^>]+
 /** "Jinhsi gains Unison", "grants Hsin Unison", "When Suoming has Unison": the effect itself, not Unison Boon / Response. */
 const GAINS_UNISON_RE = /\b(?:gains?|grants? \S+|has) Unison\b(?! Boon| Response)/i;
 const KIT_TEXT_GROUPS = ["basicAttacks", "skillAttacks", "liberationAttacks", "forteCircuitAttacks", "introAttacks", "outroAttacks"] as const;
-function unisonKitOf(chosen: any, active: string | null): UnisonKit {
+export function unisonKitOf(chosen: any, active: string | null): UnisonKit {
   if (!chosen) return NO_UNISON;
   // a kit with a Resonance Mode named Unison (Hsin) has all of it in that mode only
   const stances: string[] = chosen.basic?.stances ?? [];
@@ -168,13 +171,18 @@ function unisonKitOf(chosen: any, active: string | null): UnisonKit {
  *  whose subject is the receiver: Unspoken Rue's "Upon obtaining Unison … Resonators in the team gain" is the wielder's. */
 const NEEDS_BOON_RE = /can trigger Unison Response|while having Unison Boon/i;
 const NEEDS_UNISON_RE = /gains Unison or triggers Unison Response|when they gain Unison/i;
-function unisonNeed(def: BuffDef): "boon" | "unison" | null {
+export function unisonNeed(def: Pick<BuffDef, "details">): "boon" | "unison" | null {
   const text = plain(def.details);
   if (NEEDS_BOON_RE.test(text)) return "boon";
   return NEEDS_UNISON_RE.test(text) ? "unison" : null;
 }
-/** A buff that counts "each stack of Unison Boon": its stacks are the receiver's, whatever its own cap says. */
+/** A buff that counts "each stack of Unison Boon": its stacks are the receiver's, whatever its own cap says. Lily's
+ *  Silvered Dream ("each stack of Unison Boon on the team"), and three of Suoming's: Sunken Seal's rider ("an additional
+ *  20% for each stack of Unison Boon they have"), her S2 and her S6. A receiver who holds no Unison Boon has no stack to
+ *  count: until batch 14 only a buff that also asked for a Unison Response was capped, and Calcharo beside Suoming got
+ *  the rider's whole 40 % Electro DMG Bonus. */
 const COUNTS_BOON_RE = /each stack of Unison Boon/i;
+export const countsUnisonBoon = (def: Pick<BuffDef, "details">): boolean => COUNTS_BOON_RE.test(plain(def.details));
 
 /** Team buffs that stack once per Intro a teammate of the provider casts, and are cleared when the provider comes back
  *  in. Lily's Dream Aroma (game text: "1 stack per Intro Skill cast by a Resonator in the team other than Lily … Removed
@@ -232,6 +240,20 @@ interface ProviderMode {
   others: string[];
 }
 const modeRe = (stance: string): RegExp => new RegExp(`${compact(stance)}(\\d+|appliers?|shifting)?$`, "i");
+/** The Resonance Mode a buff's key binds it to, of the modes its provider has; null for a buff of every mode. The
+ *  Buff finder names a row's mode by this, the rule `boundToAnotherMode` drops a buff by. */
+export function modeOfKey(key: string, stances: readonly string[]): string | null {
+  const k = key.toLowerCase();
+  return stances.find((st) => modeRe(st).test(k)) ?? null;
+}
+/** The status a mode's add-on tier asks its receiver to inflict, read off the key alone ("…Appliers" → the mode's own
+ *  status, "…Shifting" → its Shifting); null for a buff that is no add-on tier. `addOnStatus` below is this for the
+ *  mode the provider is in. */
+export function addOnStatusOfKey(key: string, stance: string): string | null {
+  const m = addOnRe(stance).exec(key.toLowerCase());
+  if (!m) return null;
+  return m[1]!.startsWith("shifting") ? `${stance} - Shifting` : stance;
+}
 /** A mode's add-on tier: the mode's name plus "Appliers" / "Shifting" at the end of the key. Game text: "The All DMG
  *  Amplification effect is increased to 20% for Resonators who inflict Tune Rupture - Shifting / Fusion Burst" — Riley's
  *  kit upgrades a member's Silent Protection only once that member applies the status themselves
@@ -362,7 +384,7 @@ function providedBy(
   /** the provider's teammates, the receiver among them: each one's Intro is a stack of an Intro-stacked buff */
   teammateCount: number,
   /** out: the keys handed over whose stacks count the receiver's Unison Boon (settled once every provider is in) */
-  boonCounted: Set<string>,
+  boonCounted: Map<string, string>,
 ): Record<string, TeamBuffEntry> {
   const entries: Record<string, TeamBuffEntry> = {};
   const isSetUp = providerData !== undefined;
@@ -422,7 +444,7 @@ function providedBy(
     }
     const entry = entryFor(provider, def, providerData, providerStats);
     if (entry.stacks != null && introStacked?.keys.includes(def.key)) entry.stacks = Math.min(entry.stacks, introStacks());
-    if (entry.stacks != null && COUNTS_BOON_RE.test(plain(def.details)) && unisonNeed(def) === "boon") boonCounted.add(def.key);
+    if (entry.stacks != null && countsUnisonBoon(def)) boonCounted.set(def.key, provider);
     entries[def.key] = entry;
   }
 
@@ -594,7 +616,7 @@ export async function resolveTeamCharacters(
     }
     const buffs: Record<string, TeamBuffEntry> = {};
     const unison = (await kitOf(slotInfo.characterId)).unison;
-    const boonCounted = new Set<string>();
+    const boonCounted = new Map<string, string>();
     for (const teammate of slotInfo.teammates) {
       Object.assign(
         buffs,
@@ -608,8 +630,18 @@ export async function resolveTeamCharacters(
     // "each stack of Unison Boon on the team": the stacks this member can hold, with what the team just handed them
     // raising the cap (Hsin's Gleaning Simple Joys, her S6) the way the calculator's own panel counts it
     if (boonCounted.size) {
-      const held = getEffectiveMaxStacks(slotInfo.characterId, "UnisonBoon", unison.boonStacks, data.resonanceChains, data.buffs, buffs);
-      for (const key of boonCounted) if (buffs[key]?.stacks != null) buffs[key].stacks = Math.min(buffs[key].stacks!, held);
+      // only a kit that answers a Unison Response holds Unison Boon at all: nobody else has a stack to count
+      const held = unison.boon ? getEffectiveMaxStacks(slotInfo.characterId, "UnisonBoon", unison.boonStacks, data.resonanceChains, data.buffs, buffs) : 0;
+      for (const [key, provider] of boonCounted) {
+        const entry = buffs[key];
+        if (entry?.stacks == null) continue;
+        entry.stacks = Math.min(entry.stacks, held);
+        // at no stack the buff is nothing, unless the calculator gives it a base beside its stacks (Suoming's S2)
+        if (entry.stacks === 0 && !CALCULATOR_BASE[key]) {
+          delete buffs[key];
+          slotInfo.skipped.push({ key, from: provider, reason: `counts the Unison Boon stacks its receiver holds; ${slotInfo.characterId} holds none` });
+        }
+      }
     }
     slotInfo.enabled = Object.keys(buffs);
     out[slotInfo.characterId] = {
