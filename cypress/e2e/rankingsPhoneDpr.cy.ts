@@ -3,6 +3,7 @@
 // /rankings on his phone — v3 UI, 412 × 915 at 130 % text. The cards name each member's own DPR (Riley's Personal
 // column), a Cards / Table switch brings his grid back, and a team's page scrolls as one page with its Summary in view.
 import { configOptimizer } from "./calculator/data/Cartethyia/data";
+import { fingerSwipe } from "../support/plusFinger";
 
 const S26 = { width: 412, height: 915 };
 
@@ -114,5 +115,41 @@ describe("/rankings on a phone: each member's DPR, the Table face, a team's page
     cy.get(".skittle-root #backLink").click({ force: true });
     cy.get(".skittle-root").should("not.have.class", "wt-detail").and(($root) => expect($root[0]!.scrollTop).to.eq(0));
     cy.get("[data-test-rankings-card]").first().should("be.visible");
+  });
+
+  // (2026-12-04, David: "after a scroll or 2 on my phone it won't let me scroll anymore") The test above sets scrollTop,
+  // which no box can refuse. His <main> contains its overscroll, and on a phone's team page it scrolls sideways only: a
+  // finger that came down on it scrolled nothing, so the page moved while the topbar was under the thumb and stood still
+  // once the tables had the screen. Here the swipes are a finger's (cypress/support/plusFinger.ts). A test of its own:
+  // his page swallows the click that follows a held finger for 0.6 s, which would be the test above's Back.
+  it("a finger that comes down on a team's tables scrolls the page, and sideways the log alone", () => {
+    cy.visit("/rankings", v3Seed());
+    cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
+    cy.get("[data-test-rankings-card]", { timeout: 90000 }).first().click();
+    cy.get(".skittle-root.wt-detail main .rtables", { timeout: 30000 }).should("exist");
+    // the topbar scrolled away: the whole screen is <main>, as it is after a swipe or two
+    cy.get(".skittle-root").then(($root) => {
+      const root = $root[0]!;
+      root.scrollTop = 700;
+      const main = root.querySelector<HTMLElement>("main")!;
+      expect(main.contains(root.ownerDocument.elementFromPoint(200, 600)), "the finger comes down on <main>").to.eq(true);
+      expect(root.scrollHeight - root.clientHeight, "the page goes on below").to.be.greaterThan(1200);
+    });
+    fingerSwipe({ x: 200, y: 600 }, { y: -300 });
+    cy.get(".skittle-root").should(($root) => expect($root[0]!.scrollTop, "the page under a finger on <main>").to.be.greaterThan(900));
+    // and back up
+    fingerSwipe({ x: 200, y: 300 }, { y: 300 });
+    cy.get(".skittle-root").should(($root) => expect($root[0]!.scrollTop, "the page under a finger moving down").to.be.lessThan(800));
+    // sideways the swipe is the wide log's own, and the page holds still under it
+    cy.get(".skittle-root").then(($root) => {
+      const main = $root[0]!.querySelector<HTMLElement>("main")!;
+      expect(main.scrollWidth - main.clientWidth, "the log is wider than the screen").to.be.greaterThan(200);
+      cy.wrap($root[0]!.scrollTop).as("held");
+    });
+    fingerSwipe({ x: 330, y: 600 }, { x: -260 });
+    cy.get(".skittle-root main").should(($main) => expect($main[0]!.scrollLeft, "the log under a sideways finger").to.be.greaterThan(150));
+    cy.get<number>("@held").then((held) => {
+      cy.get(".skittle-root").should(($root) => expect(Math.abs($root[0]!.scrollTop - held), "the page under a sideways finger").to.be.at.most(2));
+    });
   });
 });

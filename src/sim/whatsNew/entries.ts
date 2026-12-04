@@ -39,6 +39,17 @@ export const TAG_LABELS: Record<WhatsNewTag, string> = {
 export const WHATS_NEW: readonly WhatsNewEntry[] = [
   // ==== ADD NEW ENTRIES HERE, newest first (one block per release day, format in the header above) ====
 
+  // ---- 2026-12-04 (David, from his phone: "after a scroll or 2 on my phone it won't let me scroll anymore"); built 2026-12-04, dated to the day it ships
+  {
+    id: "rankings-team-page-finger",
+    date: "2026-12-04",
+    title: "A team's page scrolls all the way down on a phone",
+    text: "A team's page on a phone stopped after a swipe or two: once Back and the three members had scrolled away, a finger on the tables moved nothing. It now scrolls to the end of the rotation from wherever you touch it, and the wide rotation log still slides sideways.",
+    where: "Tools+ menu › Team rankings › a team",
+    link: "/rankings",
+    tag: "fix",
+  },
+
   // ---- batch 14 (David: "Look into wuwalab.com, check for any features we can add. Add them"); built and shipped 2026-12-03
   {
     id: "team-buffs",

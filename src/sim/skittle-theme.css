@@ -350,6 +350,11 @@ html[data-theme-style="light"] .skittle-root .tgrid.hued .trow .c.baseline:not(.
     min-height: 0;
     overflow-x: auto;
     overflow-y: hidden;
+    /* (2026-12-04) his `main` is `overscroll-behavior: contain`, right where it was the page's scroller. Here it scrolls
+       sideways only, and a box that contains its overscroll keeps a swipe it cannot use itself: a finger that came down
+       on <main> scrolled nothing, so the page moved while the topbar was under the thumb (a swipe or two) and then
+       stood still. Downwards the swipe goes on to the root; sideways it still ends at the log's edge. */
+    overscroll-behavior-y: auto;
     padding-bottom: calc(5rem + env(safe-area-inset-bottom));
   }
   /* his team Summary (DPS, DPR and the members' donut) stands right of the tabbed tables, off a phone's screen: here it

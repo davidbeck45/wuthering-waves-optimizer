@@ -6763,3 +6763,50 @@ Seen before the fix: with the two cores also kept busy, the old `fightPages.cy.t
 About a hundred `.should(…).click()` chains remain in 46 specs; they are safe where nothing re-renders between the
 assertion and the press, and the first thing to look at when one goes red with "the page updated while this command
 was executing".
+
+
+## A team's page under a finger (2026-12-04) — `skittle-theme.css`, `cypress/support/plusFinger.ts`
+
+David, from his phone: "when I am on the team rankings page and I click on one of the teams and scroll, after a
+scroll or 2 on my phone it won't let me scroll anymore."
+
+**Cause.** In Riley's layout `main` is the page's one scroller and carries `overscroll-behavior: contain` (his
+`index.css`). The phone layout of 2026-12-01 made the root the scroller downwards and left `<main>` only its
+sideways scroll for the wide log (`overflow-x: auto; overflow-y: hidden`), with his `contain` still on it. A box that
+contains its overscroll keeps a swipe it cannot use itself, so a finger that came down on `<main>` scrolled nothing.
+The page moved while the topbar (Back, Import, the member strip: outside `<main>`) was under the thumb, and stood
+still once it had scrolled away and the tables had the screen.
+
+**Fix.** One rule: `.skittle-root.wt-detail main { overscroll-behavior-y: auto }` under 768 px. Sideways it still
+contains, so a swipe along the log ends at the log's edge.
+
+**Measured** with real touches (the DevTools protocol's `Input.dispatchTouchEvent`, 412 × 915, 130 % text, David's
+account, a 400 px swipe each time):
+
+| | before | after |
+|---|---|---|
+| finger on the topbar | 185 px a swipe, twice (370 of 4,838), then the finger is on `<main>` | the same |
+| finger on `<main>` | 0 px, every swipe | 14 swipes to the page's end (5,464 of 5,464), on each of the four tabs |
+| finger moving down | — | back to the top |
+| sideways on the log | 291 px a swipe, the page held | the same |
+
+**Why the test of 2026-12-01 passed.** It read "scrolls as one page" off `root.scrollTop = 700`. Setting a scroll
+position asks no box whether it takes the swipe or hands it on. `rankingsPhoneDpr.cy.ts` has a test of its own now
+that swipes with a finger (`fingerSwipe`, `cypress/support/plusFinger.ts`: touches sent through the protocol, with
+the frame's place and scale in Cypress's window taken into account). On the code before the fix it fails with "the
+page under a finger on `<main>`: expected 700 to be above 900"; with the fix it passed four runs, two of them on two
+cores.
+
+**The rule.** A phone spec that says a page scrolls swipes it with `fingerSwipe`. And the thing to look for when a
+layout moves the scroll from one box to another: a scroll container whose overscroll is contained, with nothing to
+scroll downwards, inside a box that does scroll. A probe for exactly that (and for a `touch-action` that bars a
+vertical pan), counting only boxes a finger can land on, found `<main>` here and nothing else on 31 routes at this
+size; Tier list, Roster value and the list's Table face were swiped to their ends as well. The probe and the swipe
+script are `~/Projects/wto-wt/b16/tools/` (`touch.mjs`, `sweep.mjs`). In headless Chromium
+`Input.synthesizeScrollGesture` moved nothing, on any page: use the touch events.
+
+**Seen and left, Riley's own:** a finger still down after half a second that has moved less than its cell's width
+picks the cell and raises the copy buttons, also while the log slides sideways under it (the timer in his
+`cellpick.ts` `watchTouch` does not read `scrolled`; seen once, with a slow scripted swipe along an Action cell). And
+his page swallows the click that follows a held finger for 0.6 s, which is why the finger test does not share a test
+with a Back press.
