@@ -39,13 +39,13 @@ export const TAG_LABELS: Record<WhatsNewTag, string> = {
 export const WHATS_NEW: readonly WhatsNewEntry[] = [
   // ==== ADD NEW ENTRIES HERE, newest first (one block per release day, format in the header above) ====
 
-  // ---- 2026-12-04: three asks of David's, built that day and dated to the day they ship. From his phone: "fix the ui in
+  // ---- 2026-12-05: three asks of David's, built on 2026-12-04 and shipped 2026-12-05. From his phone: "fix the ui in
   //      the echo adding portion … it is weirdly cut off and such. Streamline and improve the UI"; "add in the
   //      teamrankings s6r5 dps and s2r1 supports"; from his phone: "after a scroll or 2 on my phone it won't let me
   //      scroll anymore"
   {
     id: "echo-add-phone",
-    date: "2026-12-04",
+    date: "2026-12-05",
     title: "Adding an echo on a phone: the picker lists its echoes, and the menus fit",
     text: "Choose echo showed its filters over an empty half screen; now every echo is a short row you tap, the search stays at the top as you scroll, and a filter you set is marked. In the echo's sheet and the calculator's echo editor, Main stat and the substats open as a list at the foot of the screen instead of a menu cut off over the other fields, a tap beside the list only closes it, and Rank, Find and the set icons are a finger's size.",
     where: "Inventory › Add echo › Find",
@@ -54,7 +54,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "rankings-s6r5-dps-s2r1-supports",
-    date: "2026-12-04",
+    date: "2026-12-05",
     title: "Team rankings: S6R5 DPS · S2R1 supports",
     text: "A Team Cost between S6R5 DPS · S0R1 supports and S6R5 all: one main DPS per team at S6 with their signature at R5, everyone else at S2 on their signature at R1. Every team is ranked at it already, with and without Matrix Buffs, so it opens as fast as the others; the Tier list and Roster value offer it too.",
     where: "Tools+ menu › Team rankings › the Team Cost menu",
@@ -63,7 +63,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "rankings-team-page-finger",
-    date: "2026-12-04",
+    date: "2026-12-05",
     title: "A team's page scrolls all the way down on a phone",
     text: "A team's page on a phone stopped after a swipe or two: once Back and the three members had scrolled away, a finger on the tables moved nothing. It now scrolls to the end of the rotation from wherever you touch it, and the wide rotation log still slides sideways.",
     where: "Tools+ menu › Team rankings › a team",
