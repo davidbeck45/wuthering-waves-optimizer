@@ -78,7 +78,8 @@ describe("what's new on Tools+", () => {
       for (const href of hrefs) {
         cy.get(`[data-test-whats-new-open][href="${href}"]`).first().click();
         // a page's chunk loads on its first visit, and the dev server builds it on demand: Teams alone can take seconds
-        cy.location({ timeout: 30000 }).should((loc) => expect(loc.pathname + loc.search, `Open → ${href}`).to.contain(href.split("?")[0]));
+        // the hash too: a link may open a page at a state (Team rankings at one Team Cost, `/rankings#tc=…`)
+        cy.location({ timeout: 30000 }).should((loc) => expect(loc.pathname + loc.search + loc.hash, `Open → ${href}`).to.contain(href.split("?")[0]));
         cy.get("[data-test-not-found]").should("not.exist");
         // an entry about this page itself (or its Your numbers tab) stays on it; every other link leaves it
         if (href.split("?")[0] !== "/whats-new") cy.get("[data-test-whats-new]").should("not.exist");

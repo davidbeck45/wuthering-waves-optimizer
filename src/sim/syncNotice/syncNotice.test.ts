@@ -6,6 +6,8 @@ import {
   SYNC_HASH,
   takeSyncRequest,
   ENGINE_UPDATES,
+  SAME_RUNS,
+  runsOf,
   SYNC_NOTICE_KEY,
   behindTeams,
   isWuwaCalcTeam,
@@ -58,6 +60,19 @@ describe("behindTeams", () => {
   it("a starred stock team is not a saved team: starring writes only its name to favoritePresetNames, so the teams list has nothing to count", () => {
     const store = { teams: [{ id: "own", name: "Team 1" }], favoritePresetNames: ["Aemeath · Chisa + Denia · S6R5 (wuwa_calc)"] };
     expect(showSyncNotice(behindTeams(store.teams, "821f8db"), null)).toBe(false);
+  });
+
+  it("reads a fork commit that changes no run as the commit it repeats: nothing is behind, a handled notice stays handled", () => {
+    for (const [commit, repeats] of Object.entries(SAME_RUNS)) {
+      expect(ENGINE_UPDATES[commit], commit).toBe(ENGINE_UPDATES[repeats]);
+      expect(behindTeams([gen("a", repeats)], commit).teams).toEqual([]);
+      expect(behindTeams([gen("a", commit)], repeats).teams).toEqual([]);
+      expect(showSyncNotice(behindTeams([gen("a", "e95d4e6")], commit), repeats)).toBe(false);
+      expect(showSyncNotice(behindTeams([gen("a", "e95d4e6")], commit), "e95d4e6")).toBe(true);
+    }
+    // a commit with runs of its own is still an update
+    expect(behindTeams([gen("a", "7636f6c")], "641cbb7").teams).toHaveLength(1);
+    expect(runsOf(null)).toBeNull();
   });
 
   it("knows the date of today's engine", () => {

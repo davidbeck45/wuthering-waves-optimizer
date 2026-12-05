@@ -167,6 +167,8 @@ export const RILEY_TIERS: ReadonlyArray<{ code: string; label: string; title: st
   { code: "s6m", label: "S6R1 DPS · R1 supports", title: "One main DPS per team at S6 on their signature; everyone else S0 on their signature at R1" },
   { code: "s6ms2", label: "S6R1 DPS · S2R1 supports", title: "One main DPS per team at S6 on their signature; everyone else S2 on their signature at R1" },
   { code: "s6r5m", label: "S6R5 DPS · S0R1 supports", title: "One main DPS per team at S6 with their signature at R5; everyone else S0 on their signature at R1" },
+  // the fork's own (Wuthering Tools+, vendor/wuwa_calc `s6r5mdps_s2r1`): his S6R5 DPS tier with his S2R1 supports
+  { code: "s6r5ms2", label: "S6R5 DPS · S2R1 supports", title: "One main DPS per team at S6 with their signature at R5; everyone else S2 on their signature at R1" },
   { code: "s6r5", label: "S6R5 all", title: "Every resonator at S6 with their best weapon at R5" },
 ];
 

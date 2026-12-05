@@ -6810,3 +6810,33 @@ picks the cell and raises the copy buttons, also while the log slides sideways u
 `cellpick.ts` `watchTouch` does not read `scrolled`; seen once, with a slow scripted swipe along an Action cell). And
 his page swallows the click that follows a held finger for 0.6 s, which is why the finger test does not share a test
 with a Back press.
+
+## S6R5 DPS · S2R1 supports, a Team Cost of the fork's own (2026-12-04) — `vendor/wuwa_calc` `s6r5mdps_s2r1`
+
+David: "add in the teamrankings s6r5 dps and s2r1 supports". Riley's list has the two halves (`s6r5mdps`: S6R5 main
+DPS, S0R1 supports; `s6r1mdps_s2r1`: S6R1 main DPS, S2R1 supports), not the pair. His solver reads a cost's grant off
+its name (`costGrant`: `s<N>r<N>mdps_s<N>r<N>`), so the fork adds the name and nothing else: `TEAM_COSTS`, the hash
+code `tc=s6r5ms2` (`page/hash.ts`), its label and line in the Team Cost box (`page/options.ts`), here `RILEY_TIERS`
+(`filterChips.ts`, the bar's menu) and `COST_CODE` (`kits.ts`). Tier list and Roster value read the same box.
+
+**Shipped solves.** `precompute.js only s6r5mdps_s2r1` (a fork patch to his `precompute.ts`) solves that cost alone,
+with and without the Matrix, writes `s6r5mdps_s2r1.json` / `_mx.json` beside his files and adds their two signatures
+to his `index.json`, his stamp kept; his own files stay byte for byte. 1,297 teams in 15 s. They are generated in the
+fork's second commit: **after a Riley sync** drop that commit, take his `index.json`, `npx tsc` and run the command
+again in the fork, then `node scripts/skittle-sync.mjs` here. Dropped and not solved again, the page still works: a
+signature missing from his index solves in the browser. Kept without solving again (old files and their index
+entries carried past an engine change of his), it shows the old figures for every team still in its slot:
+`solveFits` checks picks, row shapes and names, not which engine made them.
+
+**Checked:** every one of the 1,278 teams with a row stands at or above its figure at both halves (median +14.6 % over
+S6R5 DPS · S0R1, at most +69.2 %); re-solving his `s6r5mdps` the same way gives 1,282 of his 1,297 solves exactly and
+all 679 Matrix ones, the other 15 within 0.1 %. That much drift is his solver's own: two runs of the same code differ
+on a few teams by the same amount (a second check re-ran this tier: 7 of 1,297 moved, up to 0.11 %), because a team's
+solve depends on which teams the same worker solved before it (most likely the Energy Regen state `teamrun.ts` keeps
+between teams). Seen and left, his.
+
+**The engine pin moves (641cbb7 → 4090f3a) with no run changed** (the run fixture moved its stamp only), so
+`syncNotice.ts` `SAME_RUNS` reads 4090f3a as 641cbb7: no saved team turns "behind", a notice handled at one stays
+handled. Caches keyed on the commit (saved results, the engine memo) are filled again once. The kit pages list the
+Team Costs their `kits.json` was generated with; the new one appears there at the next `export_kits.mjs` run.
+

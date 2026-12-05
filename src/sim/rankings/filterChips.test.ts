@@ -87,7 +87,7 @@ describe("rankings filter chips", () => {
   });
 
   it("offers every Riley tier except My account, his default as the empty code", () => {
-    expect(RILEY_TIERS.map((t) => t.code)).toEqual(["r0", "r1m", "", "s2m", "s3m", "s6m", "s6ms2", "s6r5m", "s6r5"]);
+    expect(RILEY_TIERS.map((t) => t.code)).toEqual(["r0", "r1m", "", "s2m", "s3m", "s6m", "s6ms2", "s6r5m", "s6r5ms2", "s6r5"]);
   });
 
   it("keeps up with the tiers Riley's page writes (his hash.ts COST_CODE): his own Team Cost box is hidden behind the bar", () => {

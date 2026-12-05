@@ -465,6 +465,21 @@ describe("wuwa_calc rankings: the account bar's tier, chips and Compare column (
     cy.get("[data-test-rankings-howto]").should("be.visible").and("contain.text", "% of top").and("contain.text", "Riley31415");
   });
 
+  // the fork's own Team Cost (vendor/wuwa_calc s6r5mdps_s2r1, 2026-12-04): his two halves read together, shipped solved
+  it("offers S6R5 DPS · S2R1 supports, read from its shipped solves like his tiers", () => {
+    cy.intercept("GET", "**/dist/solves/s6r5mdps_s2r1.json").as("shipped");
+    cy.visit("/rankings");
+    cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
+    cy.get("[data-test-rankings-tier] option[value='s6r5ms2']").should("have.text", "S6R5 DPS · S2R1 supports");
+    cy.get("[data-test-rankings-tier]").select("s6r5ms2");
+    cy.location("hash", { timeout: 60000 }).should("include", "tc=s6r5ms2");
+    cy.get(".skittle-root #cost", { timeout: 60000 }).should("have.value", "s6r5mdps_s2r1");
+    cy.wait("@shipped", { timeout: 60000 }).its("response.statusCode").should("eq", 200);
+    cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
+    // the main DPS at S6R5, a limited teammate at S2R1
+    cy.get(rows, { timeout: 60000 }).first().should("contain.text", "S6R5").and("contain.text", "S2R1");
+  });
+
   it("reads the Compare column as each team's share of the top row, or of a pinned row", () => {
     cy.visit("/rankings#r=Cartethyia");
     cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");

@@ -32,7 +32,20 @@ export const ENGINE_UPDATES: Readonly<Record<string, string>> = {
   // instead of reading red, Tune Concord damage reads the enemy's RES, a written swap is a row of the run, Electro Rover,
   // Zani, Chisa and Spectro Rover retimed, 1,297 teams) plus the fork's ten commits
   "641cbb7": "2026-12-02",
+  // 641cbb7 plus the fork's "s6r5 mdps +s2r1 supports" Team Cost and its shipped solves: the same runs (SAME_RUNS)
+  "4090f3a": "2026-12-02",
 };
+
+/** Fork commits that change no run, each to the commit whose runs it repeats. A team read off either is current, and a
+ *  notice handled at one is handled at the other: the update brought nothing to Sync. Add a line only for a commit that
+ *  leaves every existing run as it was (the run fixture, `capture-runlite.mts`, moves its stamp and nothing else). */
+export const SAME_RUNS: Readonly<Record<string, string>> = {
+  // a Team Cost added (s6r5mdps_s2r1) and its solves shipped: no solver or run code touched
+  "4090f3a": "641cbb7",
+};
+
+/** The commit whose runs `commit` gives; null for none. */
+export const runsOf = (commit: string | null | undefined): string | null => (commit ? (SAME_RUNS[commit] ?? commit) : null);
 
 /** importFromRankings.ts `isGeneratedTeamName`, which Sync my teams goes by. Its own copy here: that module pulls the
  *  character data and the cast mapper, too much for /account and /teams to load for one notice
@@ -62,7 +75,7 @@ export interface BehindTeams {
 
 /** Is this saved team a generated one read from another engine than `current`? */
 export const isBehind = (team: TeamOrigin, current: string = WUWA_CALC_COMMIT): boolean =>
-  isWuwaCalcTeam(team) && (team.wuwaCalcCommit ?? null) !== current;
+  isWuwaCalcTeam(team) && runsOf(team.wuwaCalcCommit) !== runsOf(current);
 
 /** The saved teams behind today's engine. Pure: no store, no solve. */
 export function behindTeams(teams: readonly TeamOrigin[] | null | undefined, current: string = WUWA_CALC_COMMIT): BehindTeams {
@@ -72,7 +85,7 @@ export function behindTeams(teams: readonly TeamOrigin[] | null | undefined, cur
 }
 
 /** Should the notice show: some team is behind and it was not closed (or synced) at this engine. */
-export const showSyncNotice = (behind: BehindTeams, handled: string | null): boolean => behind.teams.length > 0 && handled !== behind.current;
+export const showSyncNotice = (behind: BehindTeams, handled: string | null): boolean => behind.teams.length > 0 && runsOf(handled) !== runsOf(behind.current);
 
 /** "22 November" (the year only when it is not `now`'s). */
 export function updateDayText(iso: string, now = Date.now()): string {

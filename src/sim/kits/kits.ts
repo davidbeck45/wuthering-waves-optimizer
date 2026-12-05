@@ -433,6 +433,7 @@ export const COST_CODE: Record<string, string> = {
   s6r1mdps: "s6m",
   s6r1mdps_s2r1: "s6ms2",
   s6r5mdps: "s6r5m",
+  s6r5mdps_s2r1: "s6r5ms2",
   s6r5: "s6r5",
 };
 

@@ -39,6 +39,17 @@ export const TAG_LABELS: Record<WhatsNewTag, string> = {
 export const WHATS_NEW: readonly WhatsNewEntry[] = [
   // ==== ADD NEW ENTRIES HERE, newest first (one block per release day, format in the header above) ====
 
+  // ---- 2026-12-04 (David: "add in the teamrankings s6r5 dps and s2r1 supports"); built 2026-12-04, dated to the day it ships
+  {
+    id: "rankings-s6r5-dps-s2r1-supports",
+    date: "2026-12-04",
+    title: "Team rankings: S6R5 DPS · S2R1 supports",
+    text: "A Team Cost between S6R5 DPS · S0R1 supports and S6R5 all: one main DPS per team at S6 with their signature at R5, everyone else at S2 on their signature at R1. Every team is ranked at it already, with and without Matrix Buffs, so it opens as fast as the others; the Tier list and Roster value offer it too.",
+    where: "Tools+ menu › Team rankings › the Team Cost menu",
+    link: "/rankings#tc=s6r5ms2",
+    tag: "better",
+  },
+
   // ---- 2026-12-04 (David, from his phone: "after a scroll or 2 on my phone it won't let me scroll anymore"); built 2026-12-04, dated to the day it ships
   {
     id: "rankings-team-page-finger",
