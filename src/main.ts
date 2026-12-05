@@ -14,6 +14,7 @@ import { injectAnalytics } from "./utils/analytics";
 import { installChunkReload, watchPendingRoute } from "./sim/perf/chunkReload"; // Wuthering Tools+: a stale tab reloads once after a deploy
 import { persistStorage } from "./sim/storage/persistGuard"; // Wuthering Tools+
 import { migrateStarredPresets } from "./sim/presets/starredPresets"; // Wuthering Tools+: stars on stock teams follow the 2026-11-04 rename
+import { installMenuTapGuard } from "./sim/shell/menuTapGuard"; // Wuthering Tools+: a tap that closes an echo editor's menu on a phone does nothing else
 
 import HomeView from "./pages/HomeView.vue";
 // Wuthering Tools+: every page but the calculator home loads on first visit, so the entry chunk only carries the
@@ -126,6 +127,7 @@ const router = createRouter({
 
 injectAnalytics();
 installChunkReload(window, Date.now, watchPendingRoute(router));
+installMenuTapGuard(); // Wuthering Tools+ (phone.css § 47 b)
 
 console.time("runMigrations");
 // Upgrade persisted localStorage before Pinia hydrates stores from it

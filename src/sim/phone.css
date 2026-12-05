@@ -1885,9 +1885,12 @@ html.wt-ai-docked #wt-app .contain {
       per character). The search, sort and filter panel sit in a toolbar that does not scroll, and the panel is open
       until someone closes it. On a phone at 130 % the echo browser's open panel is 1,400 px tall, the dialog 915: the
       toolbar took all of it and the list under it was a strip 21 px tall, so the browser showed no echo at all. The
-      toolbar now takes 45 % of the screen at most and scrolls inside that, and the list keeps the rest. */
+      toolbar now takes 45 % of the screen at most and scrolls inside that, and the list keeps the rest. The toolbar
+      only: five of his dialogs hold the panel in the scrolling body instead (the echo picker, the classic character,
+      enemy, echo and weapon browsers), and there the cap held the whole body, list and all,
+      to 45 % of the screen, so the echo picker showed its filters over an empty half screen (§ 47 a). */
 @media (max-width: 767px) {
-  .app-modal__box > div:has(.app-filter-panel__collapse--open) {
+  .app-modal__box > div:not(.app-modal__body):has(.app-filter-panel__collapse--open) {
     max-height: 45vh;
     max-height: 45dvh;
     overflow-y: auto;
@@ -2312,5 +2315,288 @@ html.wt-ai-docked #wt-app .contain {
   }
   html[data-wt-plus] [data-test-matrix] .mx-chip {
     min-height: max(40px, 2rem);
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------
+   47. Adding an echo on a phone (2026-12-04; David, from his S26: "it is weirdly cut off and such. Streamline and
+       improve the UI"). Echoes › Add echo opens Ryan's edit sheet (CalculatorEchoEditPanel.vue, a bottom sheet up to
+       768 px), and its Find opens the echo picker (EchoPickerDialog.vue, an AppModal), also the calculator's Find.
+       a) The picker showed no echo: § 39 c's cap fell on its scrolling body (fixed there). In the picker, the search
+          bar stays at the top of the list as it scrolls (the panel's box is dropped so the bar's sticky edge is the
+          body, not the panel); a remembered filter can be seen (Cost in the primary colour, the chosen set ringed and
+          the rest grey: "Filters 2" had nothing on screen to point at); the sets are one even grid; and an echo is
+          a row (picture; name; class, cost and sets) that is the tap target, his "Use echo" button stretched unseen
+          over it. The 230 echoes were 44,600 px of cards at 412 px and 130 % text, 194 px a card; rows are 94 px (114
+          where a name or the sets take a second line), 24,700 px in all. */
+@media (max-width: 767px) {
+  .app-modal__box:has([data-test-echo-picker-search]) .app-modal__body > .app-filter-panel {
+    display: contents;
+  }
+  .app-modal__box:has([data-test-echo-picker-search]) .app-modal__body .app-filter-panel__bar {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    /* the dialog's own colour over the body's side gutters (px-4) and above, so rows scroll under a clean edge */
+    box-shadow: 0 -1rem 0 1rem oklch(var(--b1));
+  }
+  /* Clear all shows when there is something to clear: with nothing set, his bar put the disabled button on a line
+     of its own (a 125 px bar); with a filter set it still wraps, to the right under Filters. His min-w-40 (10 rem,
+     208 px at 130 %) put Filters under the search; 7 rem of search and Filters fit one line at 360 px, with 19 px
+     to spare where a classic scrollbar takes 15 */
+  .app-modal__box:has([data-test-echo-picker-search]) .app-modal__body [data-test-echo-picker-search] {
+    min-width: 7rem;
+    min-height: 2.5rem;
+  }
+  .app-modal__box:has([data-test-echo-picker-search]) .app-modal__body .btn[data-test-filter-panel-clear] {
+    margin-left: auto;
+  }
+  .app-modal__box:has([data-test-echo-picker-search]) .app-modal__body .btn[data-test-filter-panel-clear]:disabled {
+    display: none;
+  }
+  /* "230 echoes" over the list: his opacity-60 read 3.45 : 1 in dark, 3.5 in nord, 4.06 in light; 0.6 here is floored
+     to the theme's muted level by the a11y build step */
+  .app-modal__box:has([data-test-echo-picker-search]) .app-modal__body [data-test-echo-picker-count] {
+    margin-top: 0.75rem;
+    opacity: 0.6;
+  }
+  .app-modal__box:has([data-test-echo-picker-search]) .app-modal__body .btn[data-test-echo-picker-cost] {
+    min-width: 2.75rem;
+    height: 2.5rem;
+    min-height: 2.5rem;
+    border-color: oklch(var(--bc) / 0.2);
+  }
+  .app-modal__box:has([data-test-echo-picker-search]) .app-modal__body .btn.btn-active[data-test-echo-picker-cost] {
+    border-color: oklch(var(--p));
+    background: oklch(var(--p));
+    color: oklch(var(--pc));
+  }
+  .app-modal__box:has([data-test-echo-picker-search]) .app-modal__body .echo-filters__sets {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(1.9rem, 1fr));
+    gap: 0.15rem;
+    justify-items: center;
+  }
+  .app-modal__box:has([data-test-echo-picker-search]) .app-modal__body .echo-filters__sets > span {
+    justify-self: start;
+    margin: 0;
+  }
+  .app-modal__box:has([data-test-echo-picker-search]) .app-modal__body .echo-filters__sets > button {
+    border-radius: 9999px;
+    padding: 0.2rem;
+  }
+  /* 1.5 rem a set and 40 px a target (his size-7 is 1.75 rem): seven sets a row at 360 px, eight at 412 */
+  .app-modal__box:has([data-test-echo-picker-search]) .app-modal__body .echo-filters__sets > button > img {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+  /* grey as well as dim: the a11y build step (src/sim/a11y/vitePlugin.ts) floors a plus opacity at the theme's muted
+     level (0.67 to 0.8), and the sets not chosen have to read as not chosen */
+  .app-modal__box:has([data-test-echo-picker-search]) .app-modal__body .echo-filters__sets--active > button:not(.btn-active) {
+    opacity: 0.35;
+    filter: grayscale(1);
+  }
+  .app-modal__box:has([data-test-echo-picker-search]) .app-modal__body .echo-filters__sets > button.btn-active {
+    opacity: 1;
+    background: oklch(var(--p) / 0.2);
+    box-shadow: 0 0 0 2px oklch(var(--p));
+  }
+  .app-modal__box:has([data-test-echo-picker-search]) .app-modal__body .echoes__list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+  .app-modal__body .echoes__list > .card[data-test-echo-picker-option] {
+    margin: 0;
+    box-shadow: none;
+  }
+  /* a flowing row: the picture held at the left, the name a line of its own, then class and cost with the sets at
+     the right when they fit beside them, under them when not (a grid squeezed "Calamity · Cost 4" into three lines
+     beside Hecate's six sets) */
+  .app-modal__body .echoes__list > [data-test-echo-picker-option] > .card-body {
+    position: relative;
+    flex-flow: row wrap;
+    align-items: center;
+    align-content: center;
+    gap: 0.3rem 0.5rem;
+    min-height: 4.4rem;
+    padding: 0.55rem 0.75rem 0.55rem 4.75rem;
+  }
+  .app-modal__body .echoes__list > [data-test-echo-picker-option] .echo__item__image {
+    position: absolute;
+    top: 50%;
+    left: 0.75rem;
+    width: 3.25rem;
+    height: 3.25rem;
+    margin: 0;
+    transform: translateY(-50%);
+  }
+  .app-modal__body .echoes__list > [data-test-echo-picker-option] .card-title {
+    flex: 1 1 100%;
+    justify-content: flex-start;
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.3;
+    text-align: left;
+  }
+  /* class and cost as one muted line ("Calamity · Cost 4"); as two pills they took a line each beside two sets */
+  .app-modal__body .echoes__list > [data-test-echo-picker-option] .card-body > h3 {
+    flex-wrap: wrap;
+    gap: 0 0.35rem;
+    min-width: 0;
+  }
+  .app-modal__body .echoes__list > [data-test-echo-picker-option] .card-body > h3 > .badge {
+    height: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-family: inherit;
+    font-size: 0.8rem;
+    opacity: 0.75;
+    white-space: nowrap;
+  }
+  .app-modal__body .echoes__list > [data-test-echo-picker-option] .card-body > h3 > .badge + .badge::before {
+    content: "·";
+    margin-right: 0.35rem;
+  }
+  .app-modal__body .echoes__list > [data-test-echo-picker-option] .echo__item__set-selection {
+    margin-left: auto;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.25rem;
+  }
+  /* 1.4 rem: three sets fit beside "Calamity · Cost 4" at 412 px */
+  .app-modal__body .echoes__list > [data-test-echo-picker-option] .echo__item__set-selection--icon {
+    width: 1.4rem;
+    height: 1.4rem;
+  }
+  /* his "Use echo" button stays, unseen, over the whole row: a finger's tap lands on it, and it keeps the row in
+     the Tab order (hidden outright, no echo could be chosen from a keyboard); the row shows its focus */
+  .app-modal__body .echoes__list > [data-test-echo-picker-option] .card-body > .btn {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: auto;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    border-radius: inherit;
+    opacity: 0;
+  }
+  .app-modal__body .echoes__list > [data-test-echo-picker-option]:has(> .card-body > .btn:focus-visible) {
+    outline: 2px solid oklch(var(--p));
+    outline-offset: 2px;
+  }
+}
+
+/*     b) The echo editor's menus (AppRichSelect: Main stat and the five substats), in the sheet and in an expanded echo
+          tile of the calculator (CalculatorEchoTile.vue, the same EchoEditFields). In the sheet they open inside its
+          scroller, so one that opened upward was cut at the scroller's top edge and lay over Rank, Cost and Main stat
+          (Substat 1's showed 5 of its 14 lines); in the tile one opened upward over the substats above it. Here a menu
+          is a list at the foot of the screen (a fixed box under no transform is out of a scroller's clip), 44 px a
+          line, its text wrapping ("Resonance Liberation DMG Bonus" was cut at 360 px), and the rest of the screen is
+          dimmed by the editor's own ::after while it is open. A press on the dim lands on the editor, outside the
+          select, so his outside-press handler closes the menu; the click a finger makes at the lift is eaten by
+          src/sim/shell/menuTapGuard.ts, as it would otherwise reach whatever lies under it once the dim is gone: Find
+          (the picker opened), Rank, a slider, the page's scrim that closes the sheet. (A first version kept the dim
+          0.45 s after closing instead: the second check found it ate a quick next tap, and let a press held longer
+          through.) The tile's open select and its dim sit over the calculator's header (z-index 50).
+       c) The editor's controls are a finger's size: Rank is four equal 40 px segments (the chosen one still tinted on a
+          locked echo, whose disabled buttons all looked alike), Find, Browse and Odds are 36 px (Find in the primary
+          colour while no echo is chosen: the first thing to do), the echo's name wraps instead of "Reminiscence:
+          Threno…", the set choice under it is 32 px a set, the others grey once one is chosen (20 px before, the
+          choice a thin ring). A select keeps inside its substat card (his 12 rem minimum ran 12 px past it in a
+          tile at 412 px, 21 px at 360), the locked notice inside the editor (21 px past its right edge), and the
+          sheet may take 90 % of the screen (80 % before). */
+@media (max-width: 768px) {
+  :is(.echo-edit-panel[data-test-echo-edit-panel], .echo__tile[data-test-echo-item]):has(.app-rich-select.dropdown-open)::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgb(0 0 0 / 0.5);
+  }
+  .echo__tile[data-test-echo-item]:has(.app-rich-select.dropdown-open)::after {
+    z-index: 51;
+  }
+  .echo__tile[data-test-echo-item] .app-rich-select.app-rich-select.dropdown-open {
+    z-index: 52;
+  }
+  :is([data-test-echo-edit-panel], .echo__tile[data-test-echo-item]) .app-rich-select.dropdown-open > .app-rich-select__menu.dropdown-content {
+    position: fixed;
+    inset: auto 0.75rem max(0.75rem, env(safe-area-inset-bottom)) 0.75rem;
+    width: auto;
+    margin: 0;
+    padding: 0.5rem;
+    border-radius: 1rem;
+    box-shadow: 0 -0.5rem 2rem rgb(0 0 0 / 0.35);
+    transform: none;
+  }
+  :is([data-test-echo-edit-panel], .echo__tile[data-test-echo-item]) .app-rich-select.dropdown-open > .app-rich-select__menu > ul.menu {
+    max-height: min(60dvh, 34rem);
+    overscroll-behavior: contain;
+  }
+  :is([data-test-echo-edit-panel], .echo__tile[data-test-echo-item]) .app-rich-select__menu .app-rich-select__option {
+    min-height: 2.75rem;
+    padding-inline: 0.75rem;
+    font-size: 0.95rem;
+    text-align: left;
+  }
+  :is([data-test-echo-edit-panel], .echo__tile[data-test-echo-item]) .app-rich-select__option > span.truncate {
+    white-space: normal;
+  }
+  :is([data-test-echo-edit-panel], .echo__tile[data-test-echo-item]) .echo-edit-panel__slot .app-rich-select.app-rich-select--bordered {
+    min-width: 0;
+  }
+  :is([data-test-echo-edit-panel], .echo__tile[data-test-echo-item]) .alert[data-test-echo-edit-locked-notice] {
+    width: auto;
+  }
+  .echo-edit-panel.echo-edit-panel--inventory[data-test-echo-edit-panel] {
+    max-height: 90vh;
+    max-height: 90dvh;
+  }
+  :is([data-test-echo-edit-panel], .echo__tile[data-test-echo-item]) div:has(> [data-test-echo-edit-rank]) {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border-radius: 0.75rem;
+    background: oklch(var(--b2));
+  }
+  :is([data-test-echo-edit-panel], .echo__tile[data-test-echo-item]) .btn.btn-xs[data-test-echo-edit-rank] {
+    height: 2.5rem;
+    min-height: 2.5rem;
+    font-size: 0.95rem;
+  }
+  :is([data-test-echo-edit-panel], .echo__tile[data-test-echo-item]) .btn.btn-xs[data-test-echo-edit-rank][aria-pressed="true"]:disabled {
+    background: oklch(var(--p) / 0.3);
+    color: oklch(var(--bc));
+  }
+  :is([data-test-echo-edit-panel], .echo__tile[data-test-echo-item]) .btn.btn-xs:is([data-test-echo-edit-find], [data-test-echo-edit-browse], [data-test-echo-edit-odds], [data-test-echo-item-odds]) {
+    height: 2.25rem;
+    min-height: 2.25rem;
+    padding-inline: 1rem;
+    font-size: 0.875rem;
+  }
+  :is([data-test-echo-edit-panel], .echo__tile[data-test-echo-item]):not(:has(button.size-5[aria-pressed])) .btn[data-test-echo-edit-find]:not(:disabled) {
+    border-color: oklch(var(--p));
+    background: oklch(var(--p));
+    color: oklch(var(--pc));
+  }
+  :is([data-test-echo-edit-panel], .echo__tile[data-test-echo-item]):has([data-test-echo-edit-find]) .font-bold.text-sm.truncate {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  :is([data-test-echo-edit-panel], .echo__tile[data-test-echo-item]):has([data-test-echo-edit-find]) div:has(> button.size-5[aria-pressed]) {
+    gap: 0.6rem;
+    margin-top: 0.6rem;
+  }
+  :is([data-test-echo-edit-panel], .echo__tile[data-test-echo-item]):has([data-test-echo-edit-find]) button.size-5.rounded-full[aria-pressed] {
+    width: 2rem;
+    height: 2rem;
+  }
+  :is([data-test-echo-edit-panel], .echo__tile[data-test-echo-item]):has([data-test-echo-edit-find]) div:has(> button[aria-pressed="true"]) > button.size-5[aria-pressed="false"] {
+    opacity: 0.45;
+    filter: grayscale(1);
   }
 }

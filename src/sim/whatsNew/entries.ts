@@ -39,7 +39,19 @@ export const TAG_LABELS: Record<WhatsNewTag, string> = {
 export const WHATS_NEW: readonly WhatsNewEntry[] = [
   // ==== ADD NEW ENTRIES HERE, newest first (one block per release day, format in the header above) ====
 
-  // ---- 2026-12-04 (David: "add in the teamrankings s6r5 dps and s2r1 supports"); built 2026-12-04, dated to the day it ships
+  // ---- 2026-12-04: three asks of David's, built that day and dated to the day they ship. From his phone: "fix the ui in
+  //      the echo adding portion … it is weirdly cut off and such. Streamline and improve the UI"; "add in the
+  //      teamrankings s6r5 dps and s2r1 supports"; from his phone: "after a scroll or 2 on my phone it won't let me
+  //      scroll anymore"
+  {
+    id: "echo-add-phone",
+    date: "2026-12-04",
+    title: "Adding an echo on a phone: the picker lists its echoes, and the menus fit",
+    text: "Choose echo showed its filters over an empty half screen; now every echo is a short row you tap, the search stays at the top as you scroll, and a filter you set is marked. In the echo's sheet and the calculator's echo editor, Main stat and the substats open as a list at the foot of the screen instead of a menu cut off over the other fields, a tap beside the list only closes it, and Rank, Find and the set icons are a finger's size.",
+    where: "Inventory › Add echo › Find",
+    link: "/inventory",
+    tag: "fix",
+  },
   {
     id: "rankings-s6r5-dps-s2r1-supports",
     date: "2026-12-04",
@@ -49,8 +61,6 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
     link: "/rankings#tc=s6r5ms2",
     tag: "better",
   },
-
-  // ---- 2026-12-04 (David, from his phone: "after a scroll or 2 on my phone it won't let me scroll anymore"); built 2026-12-04, dated to the day it ships
   {
     id: "rankings-team-page-finger",
     date: "2026-12-04",

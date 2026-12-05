@@ -15,9 +15,10 @@ const protocol = (command: string, params: Record<string, unknown>): Promise<unk
   Promise.resolve(Cypress.automation("remote:debugger:protocol", { command, params }));
 const pause = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** One swipe: a finger down at `from` (the page's own coordinates), moved `by`, held a moment (no fling), and lifted.
- *  `by.y` below zero is a finger moving up the screen, which scrolls the page down. */
-export function fingerSwipe(from: Point, by: Partial<Point>): Cypress.Chainable<unknown> {
+/** One swipe: a finger down at `from` (the page's own coordinates), moved `by`, held `hold` ms (no fling), and lifted.
+ *  `by.y` below zero is a finger moving up the screen, which scrolls the page down; a `by` of nothing is a tap, and a
+ *  long `hold` a press held (echoAddPhone.cy.ts). */
+export function fingerSwipe(from: Point, by: Partial<Point>, hold = 120): Cypress.Chainable<unknown> {
   const dx = by.x ?? 0;
   const dy = by.y ?? 0;
   const steps = 12;
@@ -27,7 +28,7 @@ export function fingerSwipe(from: Point, by: Partial<Point>): Cypress.Chainable<
     const frame = window.top!.document.querySelector<HTMLIFrameElement>("iframe.aut-iframe")!.getBoundingClientRect();
     const scale = frame.width / win.innerWidth;
     const at = (x: number, y: number) => ({ x: Math.round(frame.left + x * scale), y: Math.round(frame.top + y * scale), id: 1 });
-    Cypress.log({ name: "finger", message: `down at ${from.x}, ${from.y}, moved by ${dx}, ${dy}` });
+    Cypress.log({ name: "finger", message: `down at ${from.x}, ${from.y}, moved by ${dx}, ${dy}, held ${hold} ms` });
     await protocol("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 1 });
     try {
       await protocol("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [at(from.x, from.y)] });
@@ -35,7 +36,7 @@ export function fingerSwipe(from: Point, by: Partial<Point>): Cypress.Chainable<
         await pause(16);
         await protocol("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [at(from.x + (dx * k) / steps, from.y + (dy * k) / steps)] });
       }
-      await pause(120);
+      await pause(hold);
       await protocol("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
     } finally {
       // the next test's mouse is a mouse again

@@ -6840,3 +6840,66 @@ between teams). Seen and left, his.
 handled. Caches keyed on the commit (saved results, the engine memo) are filled again once. The kit pages list the
 Team Costs their `kits.json` was generated with; the new one appears there at the next `export_kits.mjs` run.
 
+
+## Adding an echo on a phone (2026-12-04) — `phone.css` § 47 (and § 39 c), `shell/menuTapGuard.ts`, `cypress/e2e/echoAddPhone.cy.ts`
+
+David, from his S26 with two screenshots: "it is weirdly cut off and such. Streamline and improve the UI". Inventory ›
+Add echo opens Ryan's edit sheet (`CalculatorEchoEditPanel.vue`, a bottom sheet up to 768 px) and its Find opens his
+echo picker (`EchoPickerDialog.vue`, an AppModal; the calculator's Find opens the same picker). An expanded echo tile of
+the calculator (`CalculatorEchoTile.vue`) edits with the same fields. CSS in `phone.css` and one plus module; his
+`.vue` files are untouched and the desktop is his layout (769 and 1280 px checked).
+
+**The picker showed no echo: a plus rule.** § 39 c (batch 4) holds the box's child that holds an open filter panel to
+45 % of the screen, for the Workspace browsers, whose panel is in AppModal's toolbar slot. Five of his dialogs hold the
+panel in the scrolling body instead (the echo picker, the classic character, enemy, echo and weapon browsers): there
+the cap fell on the whole body, so the picker showed its filters over an empty half screen and its list sat below the
+body's end. The rule now leaves `.app-modal__body` alone.
+
+**The picker** (§ 47 a): the filter panel's box is dropped (`display: contents`) so the search bar is sticky against
+the body and stays at the top of the list as it scrolls, the search 7 rem at least (his `min-w-40`, 208 px at 130 %,
+put Filters on a line of its own); Clear all shows only when there is something to clear; Cost in the primary colour
+and the chosen set ringed, the others grey (a remembered filter showed "Filters 2" with nothing on screen to point at:
+DaisyUI's `btn-active` does nothing on his set buttons); the sets an even grid of 40 px targets. An echo is a row
+(picture, name, "Calamity · Cost 4", its sets) and the row is the tap target: his "Use echo" button lies unseen over
+all of it, so it keeps its place in the Tab order, and the row shows the focus ring. 230 echoes: 44,600 px of 194 px
+cards before, about 24,700 px of 94 / 114 px rows now (412 px, 130 % text).
+
+**The sheet and the tile** (§ 47 b, c): his menus (`AppRichSelect`) are absolute boxes inside a scroller. In the sheet
+one that opened upward was cut at the scroller's top and lay over Rank, Cost and Main stat (Substat 1's showed 5 of
+its 14 lines); in the tile they opened upward over the substats above, and the tile's selects ran 12 px (412) / 21 px
+(360) past their cards. In both a menu is now a fixed list at the foot of the screen (a fixed box under no transform is
+out of the scroller's clip), 44 px a line, long names wrapping, the rest dimmed by the editor's own `::after` (the
+tile's over the calculator's header too, z 51 under the select's 52). Rank is four 40 px segments (the pressed one
+tinted: his disabled style greyed the rank you have), Find and Odds 36 px (Find primary while no echo is chosen), the
+set choice under the name 32 px a set, the others grey once one is chosen, the locked notice inside the sheet; the
+sheet may take 90 % of the screen (80 % before).
+
+**A tap on the dim closes the menu and nothing else: `shell/menuTapGuard.ts`.** His select closes on the press (a
+pointerdown outside it) and the dim goes with it, but a finger's click comes at the lift, on whatever lies under it by
+then: a tap meant to close the menu set Rank to 2★, pressed Find (the picker opened over the sheet), or, in the
+calculator, reached the header's character name and opened his command sheet. A press on the dim (its target is the
+editor itself, a pseudo-element hit-testing as its element) while a menu is open, up to 768 px, arms the guard, which
+eats the one click that follows; the next press, a key, a cancelled touch (the press became a scroll) or 1.5 s disarm
+it. The first version kept the dim 0.45 s after closing instead (CSS alone); the second check found it ate a quick next
+tap (choose a substat, tap the next one) and let through a press held longer.
+
+**The a11y build step floors a plus opacity** (`src/sim/a11y/vitePlugin.ts`: `opacity: 0.35` in `src/sim` CSS becomes
+`max(0.35, var(--wt-muted))`, 0.67 to 0.8 by theme), so a dim that must read as "not chosen" also needs `filter:
+grayscale(1)`; the spec checks the filter, not the opacity. Measured in all nine themes (the spec's `contrastOf` from
+`a11yThemes.cy.ts`): the primary Find, the active Cost and the pressed Rank 4.65 : 1 at the least (black, the theme's own
+primary pair), the rows' muted meta 5.02 at the least; his "230 echoes" line over the list read 3.45 (dark) to 4.25
+(black) at his `opacity-60`, and § 47 a floors it like plus muted text (5.02 at the least).
+
+**Checked:** `echoAddPhone.cy.ts`, 412 and 360 px at 130 % text with a real finger (`plusFinger.ts`, which now takes how
+long the finger is held). The picker: its body is the screen under its title and the first echo starts on it with the
+filters open, the first 12 rows are under 125 / 160 px on average, the search and Filters one line, the unseen "Use
+echo" covers its row and is in reach, a swipe scrolls the list with the search still at its top, a tap on a row picks
+that echo; a remembered cost and set show. The sheet: Rank and Find a finger's size; a substat's menu inside the screen
+with all 14 lines 40 px or more and the first two in reach; a tap and a 0.9 s press on the dim over Find close it
+without opening the picker, Rank and the substat unchanged; a swipe scrolls the menu's list, a tap on Crit Rate sets it
+and the next tap at once opens Substat 2. The tile (a test per size): selects inside their cards, Rank 40 px, the menu
+at the foot of the screen, a tap on a dimmed Rank closes it with Rank unchanged, a tap on the dimmed header opens no
+command sheet. With the guard switched off the sheet's test and both tile tests fail (the sheet closes; Rank 5★ → 2★);
+the picker's tests fail on the old `phone.css`. `menuTapGuard.test.ts` covers the guard's arming and disarming. The
+tile test waits for the character's active build: his echoes screen is keyed on it, and the app creates it about 2 s
+after the load, a remount that closed the editor when the score showed first.
