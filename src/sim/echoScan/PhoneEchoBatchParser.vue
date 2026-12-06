@@ -1,5 +1,5 @@
 <template>
-  <section class="mt-6 border-t border-base-300 pt-4" data-test-phone-echo-batch>
+  <section class="mt-6 border-t border-base-300 pt-4" data-test-phone-echo-batch :data-discord-open="discordOpen || undefined">
     <h2 class="text-xl font-bold">Phone screenshots (batch)</h2>
     <!-- two lines, then the details on request: on a phone this is the first thing in the sheet (phone.css § 31 b) -->
     <p class="text-sm opacity-80 mb-1">
@@ -34,7 +34,10 @@
           data-test-phone-echo-batch-input
           @change="onFilesChosen" />
       </label>
+      <!-- batch 21 (inventory-15): Scan and Clear show once there is something to scan or clear, not as two greyed
+           buttons ("Scan 0 screenshots") before anything is picked -->
       <button
+        v-if="items.length || isScanning"
         type="button"
         class="btn btn-primary btn-sm"
         :class="{ 'max-sm:btn-md max-sm:flex-1': queuedCount }"
@@ -44,7 +47,7 @@
         <span v-if="isScanning" class="loading loading-spinner loading-xs"></span>
         {{ isScanning ? `Scanning ${progress.done} / ${progress.total}…` : `Scan ${queuedCount} screenshot${queuedCount === 1 ? "" : "s"}` }}
       </button>
-      <button type="button" class="btn btn-ghost btn-sm" :disabled="!items.length || isScanning || claude.running" @click="clearAll">
+      <button v-if="items.length || isScanning" type="button" class="btn btn-ghost btn-sm" :disabled="!items.length || isScanning || claude.running" @click="clearAll">
         Clear
       </button>
       <span v-if="isScanning" class="text-xs opacity-70" data-test-phone-echo-batch-step>{{ currentStep }}</span>
@@ -312,6 +315,15 @@
         Checked rows are added as they are shown — fix flagged ones here, or later in the inventory.
       </span>
     </div>
+    <!-- batch 21 (inventory-15): on a phone the batch comes first in the dialog (phone.css § 42 a) and Ryan's Discord-bot
+         importer follows it with no heading of its own. Below 768 px it gets one here, folded until asked
+         (ui/screens/inventory.css hides it while folded, and hides this heading from 768 px up, where his part is on top) -->
+    <h2 class="phone-batch__discord" data-test-phone-echo-discord-fold>
+      <button type="button" class="btn btn-ghost btn-sm justify-between w-full" :aria-expanded="discordOpen" @click="discordOpen = !discordOpen">
+        Discord bot build card
+        <svg viewBox="0 0 24 24" class="size-4 transition-transform motion-reduce:transition-none" :class="{ 'rotate-180': discordOpen }" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+      </button>
+    </h2>
   </section>
 </template>
 
@@ -359,6 +371,8 @@ const emit = defineEmits<{
 
 const items = ref<ScanItem[]>([]);
 const isScanning = ref(false);
+// batch 21 (inventory-15): Ryan's Discord-bot importer, folded on a phone until asked
+const discordOpen = ref(false);
 const progress = ref({ done: 0, total: 0 });
 const currentStep = ref("");
 

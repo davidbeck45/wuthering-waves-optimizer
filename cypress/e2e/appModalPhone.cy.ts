@@ -59,6 +59,8 @@ describe("Ryan's AppModal dialogs on a phone", () => {
     for (const [width, height] of SIZES) {
       cy.viewport(width, height);
       openImporter();
+      // batch 21: his part is folded under its heading on a phone until asked
+      cy.get("dialog.app-modal[open] [data-test-phone-echo-discord-fold] button").click();
       cy.get("dialog.app-modal[open] .app-modal__body").should(($body) => {
         const batch = $body[0]!.querySelector<HTMLElement>("[data-test-phone-echo-batch]")!;
         const others = [...$body[0]!.children].filter((el) => el !== batch && el.getClientRects().length);
@@ -66,6 +68,51 @@ describe("Ryan's AppModal dialogs on a phone", () => {
         for (const other of others) {
           expect(batch.getBoundingClientRect().top, `the batch above his importer at ${width}`).to.be.lessThan(other.getBoundingClientRect().top);
         }
+      });
+    }
+  });
+
+  // batch 21 (inventory-15): his Discord-bot importer gets a heading and stays folded on a phone; Scan and Clear wait
+  // for a picked screenshot instead of showing "Scan 0 screenshots" greyed out
+  it("folds the Discord-bot importer under its heading and hides Scan until screenshots are picked", () => {
+    for (const [width, height] of SIZES) {
+      cy.viewport(width, height);
+      openImporter();
+      cy.get("dialog.app-modal[open] [data-test-phone-echo-batch-scan]").should("not.exist");
+      cy.get("dialog.app-modal[open] [data-test-phone-echo-discord-fold] button").scrollIntoView();
+      cy.get("dialog.app-modal[open] [data-test-phone-echo-discord-fold] button")
+        .should("be.visible")
+        .and("have.attr", "aria-expanded", "false")
+        .and("contain.text", "Discord bot build card");
+      cy.get("dialog.app-modal[open] .app-modal__body").should(($body) => {
+        const batch = $body[0]!.querySelector<HTMLElement>("[data-test-phone-echo-batch]")!;
+        const shown = [...$body[0]!.children].filter((el) => el !== batch && el.getClientRects().length);
+        expect(shown.length, `his part folded at ${width}`).to.equal(0);
+      });
+      cy.get("dialog.app-modal[open] [data-test-phone-echo-discord-fold] button").click();
+      cy.get("dialog.app-modal[open] [data-test-phone-echo-discord-fold] button").should("have.attr", "aria-expanded", "true");
+      cy.get("dialog.app-modal[open] .app-modal__body").should(($body) => {
+        const batch = $body[0]!.querySelector<HTMLElement>("[data-test-phone-echo-batch]")!;
+        const shown = [...$body[0]!.children].filter((el) => el !== batch && el.getClientRects().length);
+        expect(shown.length, `his part open at ${width}`).to.be.greaterThan(0);
+      });
+    }
+  });
+
+  // batch 21 (inventory-01): on a phone Import echoes (the phone's own path) is the coloured button and comes before
+  // Scan echoes, a PC screen-share
+  it("puts Import echoes before Scan echoes in the toolbar", () => {
+    for (const [width, height] of SIZES) {
+      cy.viewport(width, height);
+      cy.visit("/inventory", phone(1.3, false));
+      cy.get("[data-test-inventory-scan-echoes]").should(($scan) => {
+        const scan = $scan[0]!;
+        const imp = [...scan.parentElement!.querySelectorAll("button")].find((b) => b.textContent!.trim() === "Import echoes")!;
+        const a = imp.getBoundingClientRect();
+        const b = scan.getBoundingClientRect();
+        const before = a.top < b.top - 1 || (Math.abs(a.top - b.top) <= 1 && a.left < b.left);
+        expect(before, `Import before Scan at ${width}`).to.equal(true);
+        expect(getComputedStyle(imp).backgroundColor, "Import is filled").to.not.equal(getComputedStyle(scan).backgroundColor);
       });
     }
   });

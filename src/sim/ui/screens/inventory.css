@@ -62,3 +62,45 @@
 .inventory__content .badge:is(.bg-purple-600, .bg-blue-600).text-black {
   color: theme("colors.white");
 }
+
+/* inventory-01 (batch 21): on a phone the magenta "Scan echoes" was the loud button, and it opens a PC screen-share
+   ("use desktop Chrome or Edge"). The phone's own path is Import echoes (screenshots, an album, Read with Claude).
+   Below 640 px Import takes Scan's colour and comes before it, Scan steps back to a plain outline. Import has no hook
+   of its own: it is the button right after Scan in Ryan's toolbar. */
+@media (max-width: 639px) {
+  .inventory__content .echoes__header [data-test-inventory-scan-echoes] {
+    order: 1;
+    background-color: transparent;
+    border-color: oklch(var(--bc) / var(--wt-edge));
+    color: oklch(var(--bc));
+  }
+  .inventory__content .echoes__header [data-test-inventory-scan-echoes] + .btn {
+    background-color: oklch(var(--s));
+    border-color: oklch(var(--s));
+    color: oklch(var(--sc));
+  }
+  .inventory__content .echoes__header [data-test-inventory-scan-echoes] ~ :not(.btn) {
+    order: 2;
+  }
+}
+
+/* inventory-15 (batch 21): the Discord-bot importer's heading and fold live at the foot of the phone batch
+   (PhoneEchoBatchParser.vue). Below 768 px the batch is ordered first, so the heading sits right above Ryan's part,
+   which stays hidden until the heading's button opens it. From 768 px his part is on top of the dialog, unfolded, and
+   the heading is not needed. AppModal teleports the dialog to <body>, outside the inventory's root, so these rules are
+   keyed on the batch itself, which only the inventory's importer holds. */
+.app-modal__body > [data-test-phone-echo-batch] .phone-batch__discord {
+  margin: 1rem 0 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+@media (max-width: 767px) {
+  .app-modal__body:has(> [data-test-phone-echo-batch]:not([data-discord-open])) > :not([data-test-phone-echo-batch]) {
+    display: none;
+  }
+}
+@media (min-width: 768px) {
+  .app-modal__body > [data-test-phone-echo-batch] .phone-batch__discord {
+    display: none;
+  }
+}
