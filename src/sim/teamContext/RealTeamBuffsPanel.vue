@@ -40,7 +40,7 @@
         </template>
         <div class="wtp-real-panel__actions">
           <button v-if="differences.length" type="button" class="btn btn-sm btn-primary" :disabled="busy" data-test-real-panel-use @click="useReal">
-            {{ source === "builds" ? "Refresh" : "Use their real buffs" }}
+            {{ source === "builds" ? READ_AGAIN : "Use their real buffs" }}
           </button>
           <button
             type="button"
@@ -103,6 +103,7 @@
 <script setup lang="ts">
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { computed, onBeforeUnmount, ref, watch } from "vue";
+import { READ_AGAIN } from "../display/terms";
 import { useCharacterStore } from "../../stores/character";
 import { useInventoryStore } from "../../stores/inventory";
 import { useTeamRotationsStore } from "../../stores/teamRotations";

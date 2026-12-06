@@ -3,6 +3,7 @@
 // Node 2 is a team buff) at S0 and then S2, Shorekeeper with her weapon, main echo and five pieces of her set, and a
 // saved team of Carlotta with the two.
 import { configOptimizer } from "./calculator/data/Augusta/data";
+import { READ_AGAIN } from "../../src/sim/display/terms";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -73,7 +74,8 @@ describe("Team buffs from your own builds", () => {
     seedTeammates(true);
     cy.get('[data-test-real-panel-status="drift"]').should("contain.text", "Your Iuno changed since these buffs were filled");
     cy.get(`[data-test-team-buffs-buff-enabled="${S2_BUFF}"]`).should("not.be.checked");
-    cy.get("[data-test-real-panel-use]").should("contain.text", "Refresh").click();
+    cy.get("[data-test-real-panel-use]").should("contain.text", READ_AGAIN);
+    cy.get("[data-test-real-panel-use]").click();
     cy.get(`[data-test-team-buffs-buff-enabled="${S2_BUFF}"]`).should("be.checked");
     cy.get('[data-test-real-panel-status="match"]').should("exist");
     cy.window().its("localStorage").invoke("getItem", "character").should("contain", '"plusTypicalSource":"builds"');
