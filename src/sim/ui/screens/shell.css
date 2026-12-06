@@ -43,3 +43,13 @@
   visibility: hidden;
   opacity: 0;
 }
+
+/* The bottom bar on a tablet (768 to 1023 px, responsive-12 / shell-13): five items spread over 900 px sat 180 px apart,
+   a long reach between Calculator and More. The bar keeps its full-width background; its items keep to a 36rem
+   column in the middle, the width they have on a large phone. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .nav-bottom-bar[data-test-nav-bottom-bar] {
+    padding-left: max(0.25rem, calc((100% - 36rem) / 2));
+    padding-right: max(0.25rem, calc((100% - 36rem) / 2));
+  }
+}

@@ -49,3 +49,27 @@ describe("the phone's bars", () => {
     cy.get(".plus-nav--header > summary").should("not.have.class", "plus-nav__sum--on");
   });
 });
+
+describe("the bottom bar on a tablet", () => {
+  it("keeps its items to a 36rem column in the middle at 900 px", () => {
+    cy.viewport(900, 800);
+    cy.visit("/today", {
+      onBeforeLoad(win: Window) {
+        const settings = JSON.parse(win.localStorage.getItem("settings") ?? "{}");
+        settings.config = { ...settings.config, useClassicUi: false };
+        win.localStorage.setItem("settings", JSON.stringify(settings));
+      },
+    });
+    cy.get("[data-test-nav-bottom-bar]", { timeout: 60000 }).should("be.visible");
+    cy.window().then((win) => {
+      const rem = parseFloat(win.getComputedStyle(win.document.documentElement).fontSize);
+      cy.get("[data-test-nav-bottom-bar] .nav-bottom-bar__item").then((items) => {
+        const first = items[0].getBoundingClientRect();
+        const last = items[items.length - 1].getBoundingClientRect();
+        expect(last.right - first.left, "the items' span").to.be.lte(36 * rem + 1);
+        const mid = (first.left + last.right) / 2;
+        expect(Math.abs(mid - win.innerWidth / 2), "centred").to.be.lte(20);
+      });
+    });
+  });
+});
