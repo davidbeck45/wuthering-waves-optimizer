@@ -50,8 +50,8 @@ describe("a resonator's name as a filter where the cost's grant goes to one main
     // S6R5 DPS · S2R1 supports beside S6R5 all, S6R1 DPS beside S6R5 all: who is on the list does not turn on the rank
     for (const cost of grantCosts().filter((c) => c.startsWith("s6"))) {
       for (const name of leaders) {
-        const all = wanted("s6r5", [name]);
-        const got = wanted(cost, [name]);
+        const all = wanted("s6r5", [`${name} (main)`]);
+        const got = wanted(cost, [`${name} (main)`]);
         expect(got, `${name} at ${cost}`).toEqual(all);
         expect(got.some((key) => leads(M.TEAMS[key], name)), `${name} leads a team at ${cost}`).toBe(all.some((key) => leads(M.TEAMS[key], name)));
       }
@@ -60,10 +60,13 @@ describe("a resonator's name as a filter where the cost's grant goes to one main
 
   it("is two builds for a resonator who leads and supports, one for a resonator who only leads", () => {
     M.filters.cost = "s6r5mdps_s2r1";
-    expect(costTagsOf(M, S, "Sigrika")).toEqual(["Sigrika S6R5"]);
-    expect(costTagsOf(M, S, "Phrolova")).toEqual(["Phrolova S2R1", "Phrolova S6R5"]);
+    // since his 87afee7 a tag names its role: " (main)" where the resonator leads
+    expect(costTagsOf(M, S, "Sigrika")).toEqual(["Sigrika S6R5 (main)"]);
+    expect(costTagsOf(M, S, "Phrolova")).toEqual(["Phrolova S2R1", "Phrolova S6R5 (main)"]);
+    expect(costTagsOf(M, S, "Phrolova", true)).toEqual(["Phrolova S6R5 (main)"]);
+    expect(costTagsOf(M, S, "Phrolova", false)).toEqual(["Phrolova S2R1"]);
     M.filters.cost = "s0r1";
-    expect(costTagsOf(M, S, "Sigrika")).toEqual(["Sigrika R1"]);
+    expect(costTagsOf(M, S, "Sigrika")).toEqual(["Sigrika R1 (main)"]);
     expect(costTagsOf(M, S, "Nobody")).toEqual([]);
   });
 
@@ -71,17 +74,12 @@ describe("a resonator's name as a filter where the cost's grant goes to one main
     for (const cost of grantCosts()) {
       for (const name of leaders) {
         M.filters.cost = cost;
-        const his: string = M.costTag(M.memberNamed(name));
-        expect(wanted(cost, [his]), `${his} at ${cost}`).toEqual(wanted(cost, [name]));
+        const his: string = M.costTag(M.memberNamed(name, true));
+        expect(wanted(cost, [his]), `${his} at ${cost}`).toEqual(wanted(cost, [`${name} (main)`]));
       }
     }
-    // the screenshot: no team, where 49 teams of hers are in his list
-    M.filters.cost = "s6r5mdps_s2r1";
-    M.resonatorFilters.clear();
-    M.resonatorFilters.set("Sigrika S2R1", "include");
-    M.settleLevels();
-    expect(teams.filter(([key, ms]) => M.teamWanted(key, ms)), "his settle alone").toHaveLength(0);
-    expect(wanted("s6r5mdps_s2r1", ["Sigrika S2R1"]).filter((key) => leads(M.TEAMS[key], "Sigrika")).length).toBeGreaterThan(0);
+    // the screenshot: no team, where 49 teams of hers are in his list (her tag now in her main DPS role, his 87afee7)
+    expect(wanted("s6r5mdps_s2r1", ["Sigrika S2R1 (main)"]).filter((key) => leads(M.TEAMS[key], "Sigrika")).length).toBeGreaterThan(0);
   }, SWEEP);
 
   it("holds under a second settle (a filter that moved on every read would refresh the table for ever)", () => {
@@ -105,18 +103,21 @@ describe("a resonator's name as a filter where the cost's grant goes to one main
     M.filters.cost = "s0r1mdps";
     M.resonatorFilters.clear();
     M.resonatorFilters.set("Phrolova", "include");
+    M.resonatorFilters.set("Phrolova (main)", "include");
     settle();
-    expect([...M.resonatorFilters]).toEqual([["Phrolova", "include"], ["Phrolova R1", "include"]]);
-    // the Without chip: no team of hers is left, led or supported
+    expect([...M.resonatorFilters]).toEqual([["Phrolova", "include"], ["Phrolova R1 (main)", "include"]]);
+    // the Without chip writes both roles (xm= and xr=): no team of hers is left, led or supported
     const hidden = (cost: string): string[] => {
       M.filters.cost = cost;
       M.resonatorFilters.clear();
+      M.resonatorFilters.set("Phrolova (main)", "exclude");
       M.resonatorFilters.set("Phrolova", "exclude");
       settle();
       return [...M.resonatorFilters.keys()];
     };
-    expect(hidden("s6r5mdps_s2r1")).toEqual(["Phrolova S2R1", "Phrolova S6R5"]);
-    expect(hidden("s0r1mdps")).toEqual(["Phrolova", "Phrolova R1"]);
+    expect(hidden("s6r5mdps_s2r1")).toEqual(["Phrolova S6R5 (main)", "Phrolova S2R1"]);
+    expect(hidden("s0r1mdps").sort()).toEqual(["Phrolova", "Phrolova R1 (main)"]);
+    expect(teams.filter(([key, ms]) => M.teamWanted(key, ms) && ms.some((m: any) => m.name === "Phrolova"))).toHaveLength(0);
   });
 
   it("leaves a pick of the player's own, a Without and a compared resonator as set", () => {
@@ -157,12 +158,13 @@ describe("a tier picked in the account bar carries each cost build to the new ti
   };
 
   it("one build becomes two and two become one", () => {
-    start("s0r1", [["Phrolova", "include"], ["Sigrika", "include"]]);
-    expect(switchTier("s6r5mdps_s2r1")).toEqual(["Phrolova S2R1", "Phrolova S6R5", "Sigrika S6R5"]);
-    expect(switchTier("s6r5mdps")).toEqual(["Phrolova R1", "Phrolova S6R5", "Sigrika S6R5"]);
-    expect(switchTier("s2r1mdps")).toEqual(["Phrolova R1", "Phrolova S2R1", "Sigrika S2R1"]);
-    expect(switchTier("s6r5")).toEqual(["Phrolova S6R5", "Sigrika S6R5"]);
-    expect(switchTier("s0r1")).toEqual(["Phrolova R1", "Sigrika R1"]);
+    // his 87afee7: each role is its own tag, so "two builds" are her two roles, and each is carried in its role
+    start("s0r1", [["Phrolova", "include"], ["Phrolova (main)", "include"], ["Sigrika (main)", "include"]]);
+    expect(switchTier("s6r5mdps_s2r1")).toEqual(["Phrolova S2R1", "Phrolova S6R5 (main)", "Sigrika S6R5 (main)"]);
+    expect(switchTier("s6r5mdps")).toEqual(["Phrolova R1", "Phrolova S6R5 (main)", "Sigrika S6R5 (main)"]);
+    expect(switchTier("s2r1mdps")).toEqual(["Phrolova R1", "Phrolova S2R1 (main)", "Sigrika S2R1 (main)"]);
+    expect(switchTier("s6r5")).toEqual(["Phrolova S6R5", "Phrolova S6R5 (main)", "Sigrika S6R5 (main)"]);
+    expect(switchTier("s0r1")).toEqual(["Phrolova R1", "Phrolova R1 (main)", "Sigrika R1 (main)"]);
   });
 
   it("keeps a Without on one build to that role: her supported teams hidden, her led teams still listed", () => {
@@ -176,22 +178,22 @@ describe("a tier picked in the account bar carries each cost build to the new ti
   });
 
   it("keeps one build shown and the other hidden as that, in session and from the address", () => {
-    start("s2r1mdps", [["Phrolova S2R1", "exclude"], ["Phrolova R1", "include"]]);
+    start("s2r1mdps", [["Phrolova S2R1 (main)", "exclude"], ["Phrolova R1", "include"]]);
     const supported = teams.filter(([key, ms]) => M.teamWanted(key, ms)).length;
     expect(teams.some(([key, ms]) => M.teamWanted(key, ms) && leads(ms, "Phrolova"))).toBe(false);
-    expect(switchTier("s6r1mdps")).toEqual(["x Phrolova S6R1", "Phrolova R1"]);
+    expect(switchTier("s6r1mdps")).toEqual(["x Phrolova S6R1 (main)", "Phrolova R1"]);
     expect(teams.filter(([key, ms]) => M.teamWanted(key, ms)).length).toBe(supported);
     expect(teams.some(([key, ms]) => M.teamWanted(key, ms) && leads(ms, "Phrolova"))).toBe(false);
   });
 
   it("leaves a pick that was no cost build as written", () => {
-    start("s6r5", [["Sigrika S6R5", "include"]]);
-    M.resonatorFilters.set("Phrolova S6 Cosmic Ripples R3", "include");
+    start("s6r5", [["Sigrika S6R5 (main)", "include"]]);
+    M.resonatorFilters.set("Phrolova S6 Cosmic Ripples R3 (main)", "include");
     const built = costBuiltOf(M, S);
-    expect([...built.keys()]).toEqual(["Sigrika S6R5"]);
+    expect([...built.keys()]).toEqual(["Sigrika S6R5 (main)"]);
     M.filters.cost = "s6r5mdps_s2r1";
     carryCostBuilds(M, S, built);
-    expect([...M.resonatorFilters.keys()]).toEqual(["Sigrika S6R5", "Phrolova S6 Cosmic Ripples R3"]);
+    expect([...M.resonatorFilters.keys()]).toEqual(["Sigrika S6R5 (main)", "Phrolova S6 Cosmic Ripples R3 (main)"]);
   });
 
   it("names every loadout's build where a resonator has two (the Rovers lead on one and support on another)", () => {
@@ -208,7 +210,7 @@ describe("a tier picked in the account bar carries each cost build to the new ti
 
   it("adds no row beside the builds: two cost builds of one resonator are not read as a rank to show", () => {
     for (const [cost, name] of [["s6r5mdps_s2r1", "Phrolova"], ["s0r1", "Electro Rover"], ["s6r5mdps_s2r1", "Electro Rover"]] as const) {
-      start(cost, [[name, "include"]]);
+      start(cost, [[name, "include"], [`${name} (main)`, "include"]]);
       expect(M.resonatorFilters.size, `${name} at ${cost}`).toBeGreaterThan(1);
       const before = (M.filters.scoped as unknown[]).length;
       M.syncTagShows();

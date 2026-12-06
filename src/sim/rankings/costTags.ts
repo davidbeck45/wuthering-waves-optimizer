@@ -21,18 +21,18 @@ type MemberLike = { name: string; mainDps: boolean; loadout: any };
 function buildTag(M: any, S: any, m: MemberLike, holds: boolean): string | null {
   const cost = M.filters.cost;
   const b = S.costBuild(m, cost, holds);
-  return b ? M.joinTag(m.name, b.sequence, M.weaponPart(m, m.loadout.refinements[b.weapon][b.refine], cost)) : null;
+  return b ? M.joinTag(m.name, b.sequence, M.weaponPart(m, m.loadout.refinements[b.weapon][b.refine], cost), m.mainDps) : null;
 }
 
 /** A resonator's cost builds under the cost on screen, by role: `hold` the builds they run where a team hands them
  *  the cost's grant, `rest` where a team leaves it to somebody else (his `carryTags()` rule). Where the cost lifts
  *  everyone the two are the same builds. Walked over every team, since a resonator may have more than one loadout and
  *  each names its own build (Electro Rover leads on "Electro Rover S6R1" and supports on "Electro Rover S6"). */
-export function costRolesOf(M: any, S: any, name: string): { hold: string[]; rest: string[] } {
+export function costRolesOf(M: any, S: any, name: string, mdps?: boolean): { hold: string[]; rest: string[] } {
   const rest = new Set<string>();
   const hold = new Set<string>();
   for (const ms of Object.values(M.TEAMS) as MemberLike[][]) {
-    const i = ms.findIndex((m) => m.name === name);
+    const i = ms.findIndex((m) => m.name === name && (mdps === undefined || m.mainDps === mdps));
     if (i < 0 || !ms.every((m) => S.hasBuild(m, M.filters))) continue;
     const holders: number[] = S.grantHolders(ms, M.filters);
     const h = holders.includes(i) ? buildTag(M, S, ms[i]!, true) : null;
@@ -45,10 +45,10 @@ export function costRolesOf(M: any, S: any, name: string): { hold: string[]; res
 
 /** Every tag `name` runs as a cost build on some team under the cost on screen: the builds without the grant first,
  *  then the builds holding it. Empty for a name no team fields. */
-export function costTagsOf(M: any, S: any, name: string): string[] {
-  const first: MemberLike | undefined = M.memberNamed(name);
+export function costTagsOf(M: any, S: any, name: string, mdps?: boolean): string[] {
+  const first: MemberLike | undefined = M.memberNamed(name, mdps);
   if (!first) return [];
-  const { hold, rest } = costRolesOf(M, S, name);
+  const { hold, rest } = costRolesOf(M, S, name, mdps);
   const tags = [...new Set([...rest, ...hold])];
   return tags.length ? tags : [M.costTag(first)];
 }
@@ -59,8 +59,9 @@ export function costTagsOf(M: any, S: any, name: string): string[] {
 export function bareNamesToBuilds(M: any, S: any): void {
   const map = M.resonatorFilters as Map<string, "include" | "exclude">;
   for (const [tag, mode] of [...map]) {
-    if (M.tagOwner(tag) !== tag) continue;
-    const builds = costTagsOf(M, S, tag);
+    // since his 87afee7 a tag names one role: "Phrolova (main)" or "Phrolova", and becomes that role's builds alone
+    if (M.bareTag(tag) !== tag) continue;
+    const builds = costTagsOf(M, S, M.tagOwner(tag), M.parseTag(tag).mdps);
     if (!builds.length) continue;
     if (!builds.includes(tag)) map.delete(tag);
     for (const build of builds) if (!map.has(build)) map.set(build, mode);
@@ -99,7 +100,9 @@ export function carryCostBuilds(M: any, S: any, built: CostBuilt): void {
       if (!roles.has(was.owner)) roles.set(was.owner, costRolesOf(M, S, was.owner));
       const now = roles.get(was.owner)!;
       const out = [...(was.rest ? now.rest : []), ...(was.hold ? now.hold : [])];
-      to = out.length ? out : [...now.rest, ...now.hold];
+      // never into the other role (his 87afee7: a tag's " (main)" is its role)
+      const same = (t: string): boolean => M.parseTag(t).mdps === M.parseTag(tag).mdps;
+      to = out.filter(same).length ? out.filter(same) : [...now.rest, ...now.hold].filter(same);
       if (!to.length) to = [tag];
     }
     for (const t of to) if (!next.has(t)) next.set(t, mode);
@@ -125,14 +128,16 @@ export function bothCostBuilds(M: any, S: any): boolean {
     for (const n of M.memberLevels(m) as number[]) reach.get(m.name)!.add(n);
   }
   let moved = false;
-  for (const name of new Set([...map.keys()].map((tag) => M.tagOwner(tag) as string))) {
+  // one slot at a time: a resonator in one role (his 87afee7 `bareTag`: "Phrolova (main)", "Phrolova")
+  for (const slot of new Set([...map.keys()].map((tag) => M.bareTag(tag) as string))) {
+    const name: string = M.tagOwner(slot), mdps: boolean = M.parseTag(slot).mdps;
     const levels = reach.get(name);
-    const m: MemberLike | undefined = M.memberNamed(name);
+    const m: MemberLike | undefined = M.memberNamed(name, mdps);
     if (!m || !levels?.size || (M.filters.sequences as string[]).includes(name)) continue;
-    const includes = [...map].filter(([tag, mode]) => mode === "include" && M.tagOwner(tag) === name).map(([tag]) => tag);
+    const includes = [...map].filter(([tag, mode]) => mode === "include" && M.bareTag(tag) === slot).map(([tag]) => tag);
     const tiers = [buildTag(M, S, m, true), buildTag(M, S, m, false)];
     if (!includes.length || !includes.every((tag) => tiers.includes(tag))) continue;
-    const builds = costTagsOf(M, S, name).filter((tag) => levels.has(M.parseTag(tag).sequence) && map.get(tag) !== "exclude");
+    const builds = costTagsOf(M, S, name, mdps).filter((tag) => levels.has(M.parseTag(tag).sequence) && map.get(tag) !== "exclude");
     if (!builds.length || (builds.length === includes.length && builds.every((tag) => includes.includes(tag)))) continue;
     for (const tag of includes) map.delete(tag);
     for (const tag of builds) map.set(tag, "include");
