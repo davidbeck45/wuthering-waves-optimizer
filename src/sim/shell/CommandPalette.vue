@@ -69,8 +69,9 @@
           <span class="ml-auto"><kbd class="wt-kbd">{{ modKey }}</kbd><kbd class="wt-kbd">J</kbd> Claude</span>
         </div>
       </div>
+      <!-- the backdrop closes on a press; out of the Tab cycle and the reading order (a11y-17): Esc and Cancel close it -->
       <form method="dialog" class="modal-backdrop">
-        <button>close</button>
+        <button tabindex="-1" aria-hidden="true" data-test-palette-backdrop>close</button>
       </form>
     </dialog>
   </Teleport>

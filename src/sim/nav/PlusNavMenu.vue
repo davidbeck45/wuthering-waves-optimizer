@@ -256,6 +256,12 @@ onBeforeUnmount(() => {
   outline: none;
   box-shadow: inset 0 0 0 1px oklch(var(--p) / 0.7);
 }
+/* the keyboard's ring, apart from the hover's tint (a11y-14): the two looked the same */
+.plus-nav__news:focus-visible,
+.plus-nav__search:focus-visible {
+  outline: 2px solid oklch(var(--p));
+  outline-offset: 2px;
+}
 .plus-nav__news-dot {
   flex-shrink: 0;
   width: 0.5rem;

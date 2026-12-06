@@ -63,3 +63,14 @@ describe("Back closes the chrome's overlays on a phone", () => {
     cy.location("pathname").should("eq", "/account");
   });
 });
+
+describe("the palette's keyboard cycle", () => {
+  it("leaves the backdrop out of Tab (a11y-17)", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/today", v3());
+    cy.get("#wt-announce-polite", { timeout: 60000 }).should("exist");
+    cy.window().then((win) => win.dispatchEvent(new win.KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true })));
+    cy.get("[data-test-palette]", { timeout: 30000 }).should("have.attr", "open");
+    cy.get("[data-test-palette-backdrop]").should("have.attr", "tabindex", "-1").and("have.attr", "aria-hidden", "true");
+  });
+});
