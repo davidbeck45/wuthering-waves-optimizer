@@ -490,3 +490,16 @@ body > #loading .wt-sofar-note,
   outline: 2px solid oklch(var(--p));
   outline-offset: -2px;
 }
+
+/* rankings-03: the team page's member names (the rotation log's member column) were set in the member's own colour on
+   that colour's wash, 2.2 to 2.7:1 on every theme; the name is the page's ink now, the member keeps their colour in the
+   bar at the cell's left edge and the wash behind it. The donut's figures were drawn in the slice colours (1.1:1 on
+   light themes): the page's ink, a touch heavier. */
+html[data-theme] .skittle-root .c.member,
+html[data-theme] .pop .c.member {
+  color: var(--ink) !important;
+}
+.skittle-root svg.donut text.pc {
+  fill: var(--ink);
+  font-weight: 600;
+}

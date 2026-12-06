@@ -99,3 +99,20 @@ describe("The share of the top team reads at 4.5:1 on all nine themes (rankings-
     }
   });
 });
+
+describe("A team's page reads on all nine themes (rankings-03)", () => {
+  it("the rotation log's member names read at 4.5:1, and the donut has a name", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/rankings#tc=r1m", seed("dark"));
+    cy.get(".skittle-root #app .gotodetail[data-team]", { timeout: 180000 }).first().click();
+    cy.get(".skittle-root .c.member", { timeout: 120000 }).should("have.length.greaterThan", 3);
+    for (const t of THEMES) {
+      theme(t);
+      cy.window().then((win) => {
+        const names = [...win.document.querySelectorAll(".skittle-root .c.member")].filter((el) => el.textContent?.trim()).slice(0, 20);
+        for (const el of names) expect(contrastOf(win, el), `${el.textContent} on ${t}`).to.be.at.least(4.5);
+      });
+    }
+    cy.get(".skittle-root svg.donut").should("have.attr", "aria-label").and("match", /^Share of the team's damage by slice: \d/);
+  });
+});

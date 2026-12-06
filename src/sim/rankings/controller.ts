@@ -857,6 +857,15 @@ function keyboardPass(): void {
   const search = app.querySelector<HTMLInputElement>("#optionSearch");
   if (search && !search.hasAttribute("aria-label")) search.setAttribute("aria-label", "Add resonator or comparison");
 }
+/** His team Summary's donut is `role="img"` with no name, and its slices carry no member names in the DOM (only their
+ *  colour): the name says what the figures are, and the member strip above names each member's share (rankings-03). */
+function donutPass(): void {
+  const donut = app.querySelector<SVGElement>("svg.donut");
+  if (!donut) return;
+  const shares = [...donut.querySelectorAll("text.pc")].map((t) => t.textContent?.trim()).filter(Boolean);
+  const want = `Share of the team's damage by slice: ${shares.join(", ")}. Each member's share is named under their portrait at the top of the page.`;
+  if (donut.getAttribute("aria-label") !== want) donut.setAttribute("aria-label", want);
+}
 function onTableKey(e: KeyboardEvent): void {
   if (e.key !== "Enter" && e.key !== " ") return;
   const el = (e.target as Element | null)?.closest?.<HTMLElement>(".skittle-root [data-wt-key]");
@@ -873,6 +882,7 @@ function runPasses(): void {
     cardsPass();
     soFarPass();
     keyboardPass();
+    donutPass();
   } catch (err) {
     console.warn("Wuthering Tools+ rankings pass failed:", err);
   } finally {
