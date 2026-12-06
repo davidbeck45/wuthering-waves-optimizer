@@ -1411,11 +1411,19 @@ function ledWithAt(token: string, others: string[], cost: string, mainDps = true
 /** An old link's `r=` / `x=` in his roles (roleLinks.ts), written over the current entry before his `applyHash()`
  *  reads it: a pasted address, a bookmark, a saved view, a plus link that offers a resonator with no role. */
 function translateLegacyLink(): void {
+  // an entry this page has read once is in his roles from then on: every later write to it is his `syncHash()`'s, which
+  // drops plus's `rl=1` and, where a sub's build is the bare name (S0R0 all: `r=Phrolova`), leaves a sub that the rule
+  // would read as the main DPS on a reload or Back. The mark lives in the entry's history state, which a reload and Back
+  // keep and a pasted, bookmarked or newly pushed address never has, so a genuinely old link is still translated
+  const state = history.state as Record<string, unknown> | null;
+  if (state?.[ROLES_READ]) return;
   const next = legacyRoleHash(location.hash, leadsAt, ledWithAt);
-  if (next === location.hash) return;
-  history.replaceState(history.state, "", `${location.pathname}${location.search}${next}`);
-  void syncRouter();
+  const moved = next !== location.hash;
+  history.replaceState({ ...(state ?? {}), [ROLES_READ]: 1 }, "", `${location.pathname}${location.search}${next}`);
+  if (moved) void syncRouter();
 }
+/** The history-state key marking an entry whose address this page has already read in Riley's roles. */
+const ROLES_READ = "wtRolesRead";
 
 /** The same translation for a stored hash (a saved view), once the engine is loaded; the hash as given before. */
 export function legacyRoleHashNow(hash: string): string {

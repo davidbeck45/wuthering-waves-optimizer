@@ -144,4 +144,32 @@ describe("wuwa_calc rankings: a Main DPS chip where the tier's upgrade goes to o
       expect(text.some((t) => /Electro Rover S6(?!R)/.test(t)), "a team on her other loadout").to.eq(true);
     });
   });
+
+  // at S0R0 all a sub's build is the bare name, so Riley's syncHash() writes the With (sub) chip's r=Phrolova&rl=1 back as
+  // r=Phrolova, the address an old "teams with Phrolova" link has; read again on a reload, the old-link rule made it
+  // Phrolova's led teams. The entry this page has read keeps a mark in its history state
+  it("a With (sub) chip at S0R0 all stays the teams Phrolova joins through a reload and Back", () => {
+    cy.visit("/rankings#tc=r0", v3Seed());
+    settled();
+    cy.get("[data-test-rankings-chip-add='with']").click();
+    cy.get("[data-test-rankings-chip-search]").type("Phrolova");
+    cy.get("[data-test-rankings-chip-option='Phrolova']").click();
+    cy.get("body").type("{esc}");
+    cy.location("hash", { timeout: 60000 }).should("match", /(^#|&)r=Phrolova(&|$)/).and("not.include", "m=Phrolova");
+    settled();
+    const subRows = (): void => {
+      cy.location("hash", { timeout: 60000 }).should("match", /(^#|&)r=Phrolova/).and("not.include", "m=Phrolova");
+      cy.get("[data-test-rankings-chip-group='with'] [data-test-rankings-chip='Phrolova']").should("exist");
+      cy.get("[data-test-rankings-chip-group='main'] [data-test-rankings-chip='Phrolova']").should("not.exist");
+    };
+    subRows();
+    cy.reload();
+    settled();
+    subRows();
+    cy.visit("/rankings#tc=r0");
+    settled();
+    cy.go("back");
+    settled();
+    subRows();
+  });
 });
