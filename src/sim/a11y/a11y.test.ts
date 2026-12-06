@@ -179,3 +179,15 @@ describe("the calculator's text floors (calc-02, batch 21)", () => {
     expect(css.indexOf("/* calc-02 (batch 21)")).toBeLessThan(css.indexOf("/* calc-01 (batch 21)"));
   });
 });
+
+describe("the rail's inactive labels (a11y-08, batch 21)", () => {
+  it("floors Ryan's 0.7 opacity at the theme's muted alpha, not while hovered or on the active page", () => {
+    expect(css).toMatch(/\.nav-rail \.nav-rail__item:not\(\.nav-rail__item--active\):not\(:hover\) \{\s*opacity: max\(0\.7, var\(--wt-muted\)\);/);
+  });
+  it.each(THEME_OPTIONS)("%s: an inactive label reads at 4.5 : 1 on the rail (base-300)", (theme) => {
+    const v = varsOf(theme);
+    const alpha = Math.max(0.7, parseFloat(tokensOf(theme)["--wt-muted"]!));
+    const bg = oklchToRgb(v["--b3"]!);
+    expect(contrast(over(oklchToRgb(v["--bc"]!), alpha, bg), bg)).toBeGreaterThanOrEqual(4.5);
+  });
+});
