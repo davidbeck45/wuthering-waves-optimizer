@@ -1208,21 +1208,13 @@ html[data-theme-style="light"] [data-test-workspace-forte-details] > img {
    history, Energy check, Share & import, the Rotation cue cards team list, Echo Lab and Echo plan (the icon and the
    one-line intro stay), and /endgame's "Endgame · Tower of Adversity" line over its H1 (the H1 itself, "Hazard Zone
    clear check", says something the header doesn't). Selected by each page's own hooks, no markup change. */
+/* Batch 21: the pages that took the shared header (src/sim/ui/PlusPageHeader.vue) left this list, because the header
+   hides its own H1 under the phone header (ui.css, `.plus-h1`). What is left are the two pages that still draw their
+   own header: Build history and Echo plan. */
 body:has(.nav-phone-header)
   :is(
-    .acc-h1,
-    .mr-h1,
-    .wv-h1,
-    .bt-h1,
-    .td-h1,
     .bh-h1,
-    [data-test-energy-page] > header h1,
-    [data-test-share-page] > header > h1,
-    [data-test-rotation-picker] h1,
-    [data-test-echo-lab] > header h1,
-    [data-test-echo-plan] > header h1,
-    [data-test-matrix] > header h1,
-    [data-test-toa] > header > div:first-child > div:first-child:not(:only-child)
+    [data-test-echo-plan] > header h1
   ) {
   position: absolute;
   width: 1px;
@@ -1547,8 +1539,6 @@ html[data-theme-style="light"] [data-test-team-rotation-slot-stat] > img {
   html[data-wt-plus] .content .tabs > .tab.tab,
   html[data-wt-plus] .wv-tabs .wv-tabs__item,
   html[data-wt-plus] .td-seg .td-seg__btn,
-  html[data-wt-plus] .acc-pages .acc-pages__item,
-  html[data-wt-plus] .mr-pages .mr-pages__item,
   html[data-wt-plus] .acc-refresh.acc-refresh,
   html[data-wt-plus] .wv-refresh.wv-refresh,
   html[data-wt-plus] .en-chip.en-chip,
