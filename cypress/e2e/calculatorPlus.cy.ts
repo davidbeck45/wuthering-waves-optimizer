@@ -33,13 +33,14 @@ function v3(fontScale = 1, extra: Record<string, unknown> = {}, account = false)
   };
 }
 
-/** The calculator mounts its workspace twice after a visit: press again until what the press opens is there. */
+/** The calculator mounts its workspace twice after a visit: a press may land in the instance that is thrown away, or
+ *  while the button still animates. Press (natively, no actionability wait) until what the press opens is there. */
 function pressUntilOpen(button: string, opened: string): void {
-  cy.get(button, { timeout: 30000 }).filter(":visible").first().click();
+  cy.get(button, { timeout: 30000 }).should("exist");
   let pressedAt = 0;
   cy.get("body", { timeout: 60000 }).should(($body) => {
-    pressedAt ||= Date.now();
     const open = $body.find(opened).length;
+    // 3 s between presses: what a press opens may still be loading its code
     if (!open && Date.now() - pressedAt > 3000) {
       pressedAt = Date.now();
       ($body.find(button).filter(":visible")[0] as HTMLElement | undefined)?.click();
@@ -83,11 +84,26 @@ describe("plus on Ryan's calculator", () => {
   it("opens the echo picker on a phone with the first echo on screen, sorted by damage impact", () => {
     cy.viewport(412, 915);
     cy.visit("/?screen=echoes", v3(1.3, {}, true));
-    pressUntilOpen("[data-test-echo-item-browse]", "dialog.app-modal[open] [data-test-workspace-echoes-browser-use]");
-    cy.get("dialog.app-modal[open] [data-test-workspace-echoes-browser-sort]").should("have.value", "impact");
-    cy.get("dialog.app-modal[open] [data-test-workspace-echoes-browser-use]", { timeout: 30000 }).should(($use) => {
-      const first = $use[0]!.getBoundingClientRect();
-      expect(first.bottom, "the first Use echo button is on screen").to.be.at.most(915);
+    const BROWSE = "[data-test-echo-item-browse]";
+    const OPEN = "dialog.app-modal[open]";
+    pressUntilOpen(BROWSE, `${OPEN} [data-test-workspace-echoes-browser-impact]`);
+    // every check in one retried block that presses again if the dialog went away with the thrown-away mount
+    let pressedAt = Date.now();
+    cy.get("body", { timeout: 60000 }).should(($body) => {
+      if (!$body.find(`${OPEN} [data-test-workspace-echoes-browser-list]`).length && Date.now() - pressedAt > 3000) {
+        pressedAt = Date.now();
+        ($body.find(BROWSE).filter(":visible")[0] as HTMLElement | undefined)?.click();
+      }
+      const sort = $body.find(`${OPEN} [data-test-workspace-echoes-browser-sort]`)[0] as HTMLSelectElement | undefined;
+      expect(sort?.value, "the echo picker's sort").to.equal("impact");
+      const first = $body.find(`${OPEN} [data-test-workspace-echoes-browser-use]`)[0];
+      expect(first, "an echo listed").to.exist;
+      expect(first!.getBoundingClientRect().bottom, "the first Use echo button is on screen").to.be.at.most(915);
+      // calc-04: once the badges are in, the list says what they are
+      const list = $body.find(`${OPEN} [data-test-workspace-echoes-browser-list]`)[0]!;
+      expect(getComputedStyle(list, "::before").content, "the badges' caption").to.contain(
+        "how the damage at the top of the page changes",
+      );
     });
     cy.window().then((win) => {
       const settings = JSON.parse(win.localStorage.getItem("settings") ?? "{}");
@@ -102,8 +118,8 @@ describe("plus on Ryan's calculator", () => {
       characterFilters: { Cartethyia: { echoBrowser: { sortBy: "default" } } },
     };
     cy.visit("/?screen=echoes", v3(1.3, saved, true));
-    pressUntilOpen("[data-test-echo-item-browse]", "dialog.app-modal[open] [data-test-workspace-echoes-browser-use]");
-    cy.get("dialog.app-modal[open] [data-test-workspace-echoes-browser-sort]").should("have.value", "default");
+    pressUntilOpen("[data-test-echo-item-browse]", "dialog.app-modal[open] [data-test-workspace-echoes-browser-sort]");
+    cy.get("dialog.app-modal[open] [data-test-workspace-echoes-browser-sort]", { timeout: 30000 }).should("have.value", "default");
     cy.get("dialog.app-modal[open] [data-test-workspace-echoes-browser-sort]").should("be.visible");
   });
 });

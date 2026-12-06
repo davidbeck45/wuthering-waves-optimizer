@@ -54,3 +54,27 @@
     text-align: center;
   }
 }
+
+/* 4. The red / green "-2,001,714 · -23.0%" badges in the echo picker, the weapon tab's recommended list and the echo
+      presets carry no label: nothing says they are the change to the damage figure at the top of the page if this
+      one is equipped (audit calc-04, every width). One caption above each list, shown only while the list has a badge
+      (the echo picker and presets) or more than one weapon (so one is not the equipped one). No :has() inside a
+      :has(): the selector is invalid and the browser drops the whole rule.
+      Matches on `/`: 1 echo picker list while it is open, 1 recommended weapon list on the Weapon tab, 1-2 preset
+      lists on the Echoes tab's presets; 0 on every other route (the hooks are Ryan's calculator's own). */
+[data-test-workspace-echoes-browser-list]:has([data-test-workspace-echoes-browser-impact])::before,
+.echoes-presets-list:has([data-test-echo-preset-impact])::before,
+.flex.flex-col.gap-2:has(> [data-test-workspace-weapon-recommended] + [data-test-workspace-weapon-recommended])::before {
+  grid-column: 1 / -1;
+  display: block;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: oklch(var(--bc) / 0.7);
+}
+[data-test-workspace-echoes-browser-list]:has([data-test-workspace-echoes-browser-impact])::before,
+.flex.flex-col.gap-2:has(> [data-test-workspace-weapon-recommended] + [data-test-workspace-weapon-recommended])::before {
+  content: "Red and green badges: how the damage at the top of the page changes if you equip it.";
+}
+.echoes-presets-list:has([data-test-echo-preset-impact])::before {
+  content: "Red and green badges: how the damage at the top of the page changes if you apply the preset.";
+}
