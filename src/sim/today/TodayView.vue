@@ -165,7 +165,9 @@ const CARDS: Record<CardId, Component> = {
   checklist: TodayChecklistCard,
 };
 const LAYOUTS: Record<1 | 2 | 3, CardId[][]> = {
-  1: [["now", "waveplates", "ending", "live", "endgame", "banners", "checklist"]],
+  // a phone: what is used every day right under the clock (the checklist sat 3.8 screens down: batch 21 audit,
+  // gear-more-06), then Waveplates and what ends; the long lists last
+  1: [["now", "checklist", "waveplates", "ending", "endgame", "live", "banners"]],
   2: [
     ["now", "waveplates", "endgame", "banners"],
     ["ending", "live", "checklist"],

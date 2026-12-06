@@ -280,6 +280,12 @@ describe("Today", () => {
     cy.get("[data-test-today-live-list]").should("contain.text", "Waking Moon Fishing");
     cy.get("[data-test-today-timeline]").should("not.exist");
     expectNoHorizontalScroll("/today (412, 130 %)");
+    // the checklist (used every day) comes right after the clock on a phone, before Waveplates (gear-more-06)
+    cy.get("[data-test-today-checklist]").then(($check) => {
+      cy.get("[data-test-today-ending]").then(($ending) => {
+        expect($check[0].getBoundingClientRect().top, "checklist above Ending soon").to.be.below($ending[0].getBoundingClientRect().top);
+      });
+    });
     // an event's notice and calendar buttons are finger-sized (they were 31 px squares, 6 px apart)
     cy.get('[data-test-today-event="Waking Moon Fishing"] .td-ev__src').then(($a) => {
       const r = $a[0].getBoundingClientRect();
