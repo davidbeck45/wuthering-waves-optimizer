@@ -60,6 +60,11 @@
 .skittle-root.wt-riley-value .trow .c.check input { width: 20px; height: 20px; }
 .skittle-root.wt-riley-value .trow .c.check input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .skittle-root.wt-riley-pages .resetlink { min-height: 44px; display: inline-flex; align-items: center; }
+/* a resonator's score opens their team: on a phone the link was its figure only (36 × 15 px at 130 % text); it takes
+   the row's 44 px height (over the cell's 6 px padding, so the row keeps its height) and at least 44 px of width, the figure where it was */
+@media (max-width: 767px) {
+  .skittle-root.wt-riley-value .trow:not(.thead) .c.num.total > a { display: inline-flex; align-items: center; justify-content: flex-end; min-width: 44px; min-height: 44px; margin-block: -6px; }
+}
 
 /* his mode headings, buttons for the keyboard (controller.ts): a visible focus */
 .skittle-root.wt-riley-pages .modehead { cursor: pointer; }

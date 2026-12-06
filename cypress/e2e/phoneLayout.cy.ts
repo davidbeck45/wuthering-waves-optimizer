@@ -1395,4 +1395,17 @@ describe("phone layout", () => {
     });
     expectNoHorizontalScroll("/share");
   });
+  it("gives Roster value's score links a finger-sized target at 360 px and 130 % text, rows the height they had", () => {
+    cy.viewport(PHONE.width, PHONE.height);
+    cy.visit("/roster-value", v3Phone(1.3));
+    cy.get(".skittle-root.wt-riley-value .trow:not(.thead) .c.num.total > a", { timeout: 30000 }).should(($a) => {
+      const a = $a[0]!.getBoundingClientRect();
+      const cell = $a[0]!.parentElement!.getBoundingClientRect();
+      expect(a.height, "the score link's height").to.be.at.least(40);
+      expect(a.width, "the score link's width").to.be.at.least(40);
+      expect(cell.height, "the row keeps its 44 px").to.be.at.most(46);
+      expect(a.right, "inside its cell").to.be.at.most(cell.right + 1);
+    });
+    expectNoHorizontalScroll("/roster-value");
+  });
 });
