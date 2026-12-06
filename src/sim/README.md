@@ -7528,3 +7528,30 @@ Since his 87afee7 a run is 4 rotations, the opener and loops 1 to 3, ending on l
   his controls (44 px, padding) must be checked against his own fixed heights and knobs; his error and contact markup
   lives in his HTML and moves without a module diff; the Tier list's cards name the resonator in `aria-label`, the team
   in `data-team`.
+## Resonator filters in Riley's roles (batch 22, lane "links", 2026-12-06) — `rankings/roleLinks.ts`, `filterChips.ts`, `costTags.ts`
+
+Riley's 87afee7 made every resonator filter on his table name one role (his `page/hash.ts` `TAG_PARAMS`): `m=` a
+team's main DPS, `r=` anyone else (his word: "sub"), `xm=` / `xr=` hidden in that role; a tag ends " (main)" in the
+main DPS role, and a team must answer every role that has an include. "Teams with X in any role" is gone from his page
+and is not rebuilt.
+
+- **Chips** (`filterChips.ts`): Main DPS writes `m=`, **With (sub)** writes `r=` (its picker offers only resonators his
+  list fields as a sub), Without writes both `xm=` and `xr=`. The groups are read off the link, so a name stands where
+  the link puts it.
+- **Old links** (`roleLinks.ts`, run by `controller.ts` `applyHashSettled()` before his `applyHash()`): `x=` becomes
+  `xm=` + `xr=`; a bare `r=Name` becomes `m=` where the resonator leads a team of his list at the link's Team Cost,
+  else stays `r=`; a team's three names with two who lead keep the one who leads the most teams fielding the others
+  as the main DPS. A build (`r=PhrolovaR1`) is his own sub filter and is never moved; a link with any role param of
+  his is read as written. A lone With chip marks its link `rl=1` so it stays a sub; his `syncHash()` drops the mark.
+  Known gap: at S0R0 all and for the supports of S0R1 DPS · R0 supports a sub's build is the bare name, and a reload
+  of his rewritten `r=Name` reads it as Main DPS.
+- **Writers with no role** (the account drawer, My roster, Account teams and hero, Energy's team card, the brief's team
+  row, Weapon value, the assistant's `rankings` tool) still write a plain `r=`; the load-time rule names the role, with
+  his team list to hand.
+- **Saved views** (`wtplus:rankings:views`) stored before 87afee7 are rewritten in his roles once, when his team list
+  loads (`RankingsAccountBar.vue`); `savedViews.ts` matches on `m=` / `r=` / `xm=` / `xr=`.
+- **costTags.ts** names each cost build in its role (his `joinTag(…, mdps)`), turns a bare tag into that role's builds,
+  and carries a tier change inside the role.
+- **Shows after a settle**: his `applyHash()` gives the tag as read a "Show" of its own; once the controller turns a
+  bare name into the cost's build, `syncTagShows()` runs again, or every team was listed twice (her S0 build beside the
+  tier's).
