@@ -226,6 +226,12 @@ describe("Today", () => {
     cy.get('[data-test-today-ending-cycle="toa"]').should("contain.text", "Tower of Adversity").and("contain.text", "16h 0m").and("contain.text", "to reset");
     cy.get('[data-test-today-ending-cycle="ww"]').should("not.exist");
     cy.get('[data-test-today-cycle="toa"]').should("contain.text", "16h 0m");
+    // the Today strip on /account counts the same list: the soonest one, then "+n" for the rest (it left the Tower
+    // out, one fewer than /today's Ending soon, batch 21 check)
+    cy.get("[data-test-today-ending] .td-count").invoke("text").then((count) => {
+      cy.visit("/account", seed({ today: { timeMode: "server" }, account: true }));
+      cy.get("[data-test-today-card] .td-strip__more").should("have.text", `+${Number(count.trim()) - 1}`);
+    });
   });
 
   // Version 3.8, five days in (2026-11-17 11:00 UTC+8). Its patch notes write the 7-day login event's dates on the

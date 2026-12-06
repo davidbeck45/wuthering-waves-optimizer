@@ -42,8 +42,16 @@ import "./today.css";
 
 const t = useToday({ network: false });
 const wp = computed(() => t.waveplates.value);
-const soon = computed(() => t.buckets.value.endingSoon[0] ?? null);
-const moreSoon = computed(() => Math.max(0, t.buckets.value.endingSoon.length - 1));
+/** what /today's Ending soon card lists, soonest first: the events ending within 3 days and the endgame cycles whose
+ *  rewards reset within 3 days (the strip read "nothing in 3 days" while /today listed the Tower, batch 21 check) */
+const ending = computed(() =>
+  [
+    ...t.buckets.value.endingSoon.map((e) => ({ name: e.name, endMs: e.endMs })),
+    ...t.endingCycles.value.map((c) => ({ name: c.rule.name, endMs: c.window.nextMs })),
+  ].sort((a, b) => a.endMs - b.endMs),
+);
+const soon = computed(() => ending.value[0] ?? null);
+const moreSoon = computed(() => Math.max(0, ending.value.length - 1));
 </script>
 
 <style scoped>
