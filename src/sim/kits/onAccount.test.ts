@@ -165,6 +165,18 @@ describe("On your account", () => {
     expect(nextText(jiyan, "Jiyan")).toBe("You are at S2. No sequence changes how Jiyan is played: one loop at every level.");
   });
 
+  it("a kit Riley plays only from some sequence up says there is no loop below it, never one loop at every level", () => {
+    // since his 87afee7: Aalto's kit declares `rotation: { 1: … }`, Havoc Rover's `rotation: { 6: … }`
+    const aalto = block("Aalto", {});
+    expect(aalto.firstLoop).toBe(1);
+    expect(nextText(aalto, "Aalto")).toBe("Riley's engine has no loop for Aalto below S1: one loop from S1 up.");
+    const havoc3 = block("Havoc Rover", { RoverHavocFemale: record("RedSpring", 3, 1) });
+    expect(havoc3).toMatchObject({ owned: true, sequence: 3, firstLoop: 6, next: null, passed: [] });
+    expect(nextText(havoc3, "Havoc Rover")).toBe("You are at S3. Riley's engine has no loop for Havoc Rover below S6: one loop from S6 up.");
+    expect(nextText(block("Havoc Rover", { RoverHavocFemale: record("RedSpring", 6, 1) }), "Havoc Rover")).toBe("You are at S6. No sequence changes how Havoc Rover is played: one loop from S6 up.");
+    expect(block("Jiyan", {}).firstLoop).toBe(0);
+  });
+
   it("a male Rover reads his own record, and his teams carry the key the account holds", () => {
     const first = file.kits["Aero Rover"]!.best.s0r1![0]!;
     const mates = first.m.map((i) => file.builds[i]![1]).filter((n) => n !== "Aero Rover");

@@ -64,6 +64,9 @@ export interface OnAccount {
   next: LoopChange | null;
   /** changes at or below the account's sequence: already in play */
   passed: LoopChange[];
+  /** the lowest sequence at which any build of theirs has a loop in Riley's engine: 0 for most, Aalto 1 and Havoc Rover
+   *  6 since his 87afee7 (a kit's `rotation: { 6: … }`) */
+  firstLoop: number;
   links: KitLink[];
 }
 
@@ -146,7 +149,7 @@ export function onAccountOf(input: OnAccountInput): OnAccount {
   // theirs, scoring again would change nothing, so the link is not offered as the way to get a figure
   if (rankedTeams === null) links.push({ id: "rank", label: "Rank my teams", why: "scores every team you can field on your own builds", to: "/my-rankings" });
 
-  return { key, owned, free, sequence, weapon: owned ? mine!.weapon : null, refinement: owned ? mine!.refinement : 1, nearest: near, team, wanted, ifPulled, ranked, hasRanking: rankedTeams !== null, play, next, passed, links };
+  return { key, owned, free, sequence, weapon: owned ? mine!.weapon : null, refinement: owned ? mine!.refinement : 1, nearest: near, team, wanted, ifPulled, ranked, hasRanking: rankedTeams !== null, play, next, passed, firstLoop: kit.loadouts.length ? Math.min(...kit.loadouts.map((l) => l.minSequence)) : 0, links };
 }
 
 /** "You have Aemeath at S2 with Everbright Polestar at R1." */
@@ -157,10 +160,14 @@ export function ownedText(a: Pick<OnAccount, "owned" | "free" | "sequence" | "re
 }
 
 /** The line on the next sequence that changes how they are played. */
-export function nextText(a: Pick<OnAccount, "owned" | "sequence" | "next" | "passed">, name: string): string {
+export function nextText(a: Pick<OnAccount, "owned" | "sequence" | "next" | "passed" | "firstLoop">, name: string): string {
   const at = a.owned ? `You are at S${a.sequence}. ` : "";
   if (a.next) return `${at}The next sequence that changes how ${name} is played: ${a.next.text}${changeScope(a.next) ? ` (${changeScope(a.next)})` : ""}.`;
   if (a.passed.length) return `${at}No later sequence changes how ${name} is played: you already have ${[...new Set(a.passed.map((c) => `S${c.level}`))].join(" and ")}, the last that does.`;
+  // a kit Riley plays only from some sequence up (Aalto from S1, Havoc Rover from S6) has no loop below it: "one loop at
+  // every level" was false there, and the presets modal's breakpoints said "no loop below S6" beside it
+  if (a.firstLoop > 0 && (!a.owned || a.sequence < a.firstLoop)) return `${at}Riley's engine has no loop for ${name} below S${a.firstLoop}: one loop from S${a.firstLoop} up.`;
+  if (a.firstLoop > 0) return `${at}No sequence changes how ${name} is played: one loop from S${a.firstLoop} up.`;
   return `${at}No sequence changes how ${name} is played: one loop at every level.`;
 }
 
