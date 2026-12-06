@@ -503,3 +503,26 @@ html[data-theme] .pop .c.member {
   fill: var(--ink);
   font-weight: 600;
 }
+
+/* rankings-05 / a11y-10 (Riley's part): on a phone his controls were 13 to 23 px tall in fixed 12 px text (130 % text did
+   nothing to them): Matrix Buffs' box 13 px, the Team Cost select 22 px, an option's name 18 px, the team page's tabs
+   23 px, the "+ rotations" box 13 px. A finger gets 44 px rows, the boxes 24 px, the text follows the phone's size. */
+@media (max-width: 640px) {
+  .skittle-root .tcopt-name,
+  .skittle-root .tcselect {
+    min-height: 44px;
+    font-size: 0.875rem;
+  }
+  .skittle-root .tcopt-name { display: inline-flex; align-items: center; }
+  .skittle-root #matrixToggle,
+  .skittle-root .wt-import__opt input[type="checkbox"] {
+    width: 24px;
+    height: 24px;
+  }
+  .skittle-root .wt-import__opt { min-height: 44px; font-size: 0.875rem; }
+  /* the tabs keep his text size: at the phone's 130 % four of them no longer fit the row, which does not scroll */
+  .skittle-root .rtab {
+    min-height: 44px;
+    white-space: nowrap;
+  }
+}
