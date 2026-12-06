@@ -17,6 +17,7 @@
 // A tab copy (sessionStorage, read before all of this) answers to `tabCopyStamp`: the same build, and no Clear in any tab
 // since it was written. What did not fully score is no tab copy at all: it stays in this page load's memory, and the page
 // says so, because a reload is how a phone gets its signal back.
+import { fmtAgo, fmtDateTime } from "../display/format";
 import { version as APP_VERSION } from "../../../package.json";
 import { WUWA_CALC_COMMIT } from "../engine/engineCommit";
 import { idbResultStore, type ResultStore, type SavedMeta } from "./resultStore";
@@ -399,16 +400,13 @@ export function savedSlot<T>(cache: string, schema: number, isValid: Validator, 
   };
 }
 
-/** "saved just now", "saved 4 min ago", "saved 2 h ago", or "saved <date>" */
+/** "saved just now", "saved 4 min ago", "saved 2 h ago", "saved yesterday", "saved 3 days ago", then "saved Dec 3":
+ *  the site's one way to say how long ago (display/format.ts). */
 export function savedAgo(savedAt: number, at = Date.now()): string {
-  const s = Math.max(0, Math.round((at - savedAt) / 1000));
-  if (s < 45) return "saved just now";
-  if (s < 3600) return `saved ${Math.round(s / 60)} min ago`;
-  if (s < 86400) return `saved ${Math.round(s / 3600)} h ago`;
-  return `saved ${new Date(savedAt).toLocaleDateString()}`;
+  return `saved ${fmtAgo(savedAt, at)}`;
 }
 
 /** The tooltip that goes with `savedAgo`: why the page did not score again. `button` is what the page's own button says. */
 export function savedTitle(savedAt: number, button = "Recompute"): string {
-  return `Saved in this browser on ${new Date(savedAt).toLocaleString()}. Shown without scoring again because nothing it reads has changed since; ${button} scores it fresh.`;
+  return `Saved in this browser on ${fmtDateTime(savedAt)}. Shown without scoring again because nothing it reads has changed since; ${button} scores it fresh.`;
 }

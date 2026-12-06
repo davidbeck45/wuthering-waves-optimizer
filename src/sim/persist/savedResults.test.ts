@@ -362,6 +362,6 @@ describe("savedAgo", () => {
     expect(savedAgo(t, t + 10_000)).toBe("saved just now");
     expect(savedAgo(t, t + 4 * 60_000)).toBe("saved 4 min ago");
     expect(savedAgo(t, t + 2 * 3600_000)).toBe("saved 2 h ago");
-    expect(savedAgo(t, t + 3 * 86400_000)).toBe(`saved ${new Date(t).toLocaleDateString()}`);
+    expect(savedAgo(t, t + 3 * 86400_000)).toBe("saved 3 days ago");
   });
 });
