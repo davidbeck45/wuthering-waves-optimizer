@@ -302,15 +302,6 @@ onAccountAdopted(() => void refresh());
      the tables size their columns by this page's width (MyRankingsCharacters.vue), which the docked assistant narrows */
   container: mr / inline-size;
 }
-/* the intro on a line of its own: ui.css gives .plus-head__sub flex-basis 100% and max-width 75ch, so with a short
-   actions slot (the empty page: the (i) alone) the 75ch intro fitted beside the title on a wide screen
-   (for the coordinator: the same fix belongs in ui.css) */
-.mr-head :deep(.plus-head__sub) {
-  max-width: none;
-}
-.mr-head :deep(.plus-head__text) {
-  max-width: 75ch;
-}
 .mr-sortby {
   display: inline-flex;
   align-items: center;
