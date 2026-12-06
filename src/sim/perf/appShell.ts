@@ -22,9 +22,11 @@
 //     the first page's own chunk has arrived: every route is lazy and each page draws the nav itself, so without it
 //     the mount swapped the skeleton for a bare page with no chrome (2.3 s to 6.3 s on that phone). The layer sits
 //     over the page column only (z 45): what the shell has ready stays above it and usable, as it was over the bare
-//     page (the Ask button z 55, the palette, dialogs, toasts). The calculator's welcome card is not one of those: it
-//     has the layer's z and comes before it in PlusShell's template, so it would sit UNDER the frame, links in the
-//     Tab order and all. PlusShell does not mount it before the first route exists (`route.matched.length`).
+//     page (the palette, dialogs, toasts, and in the classic screens the Ask button, z 55; in the v3 screens the
+//     floating Ask is not drawn before the first page, PlusShell.vue's firstPageIn). The calculator's welcome card
+//     is not one of those: it has the layer's z and comes before it in PlusShell's template, so it would sit UNDER
+//     the frame, links in the Tab order and all. PlusShell does not mount it before the first route exists
+//     (`route.matched.length`).
 //   - the layout's offsets start where the v3 chrome will be. Ryan's style.css starts --nav-h at the classic bar's
 //     80 px until the first Nav has measured itself; the page column sat 80 px down and then moved to 0 (rail) or
 //     3.5rem (phone header) on every page. Nav.vue's measured values are inline styles, so they still win, and they
