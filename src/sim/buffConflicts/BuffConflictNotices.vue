@@ -17,6 +17,7 @@
       {{ shown.length }} build{{ shown.length === 1 ? "" : "s" }} with two buffs on that cannot both be active (hidden until that changes).
       <button type="button" class="link" data-test-buff-conflicts-show @click="setHidden(false)">Show</button>
     </p>
+    <div v-if="cards.length" class="bcn-cards" data-test-buff-conflicts-box>
     <article v-for="v in cards" :key="v.id" class="bcn-card" :data-test-buff-conflict="v.conflict.characterId" :data-conflict-build="v.conflict.active ? 'in-use' : 'saved'">
       <div class="bcn-card__head">
         <CharacterAvatar :id="v.conflict.characterId" :size="36" title="" />
@@ -73,9 +74,11 @@
       </div>
       </component>
     </article>
-    <p v-if="compact && cards.length" class="bcn-hide">
+    <!-- compact: the box's own action row, inside the box (it floated under it as a lone link) -->
+    <p v-if="compact" class="bcn-hide">
       <button type="button" class="link" data-test-buff-conflicts-hide @click="setHidden(true)">Hide until it changes</button>
     </p>
+    </div>
 
     <details v-if="quietShown.length" class="bcn-quiet" data-test-buff-conflicts-quiet>
       <summary>{{ quietShown.length }} more pair{{ quietShown.length === 1 ? "" : "s" }} of buffs on together that move no figure</summary>
@@ -321,8 +324,41 @@ details.bcn-body > :not(summary) {
   min-height: 44px;
   font-weight: 600;
 }
+.bcn-cards {
+  display: contents;
+}
+/* /account's compact notice: one box (the warning's own tint and edge), one row per build, the Hide row at its foot */
+.bcn--compact .bcn-cards {
+  display: grid;
+  min-width: 0;
+  padding: 0.2rem 0.9rem;
+  border-radius: 0.8rem;
+  color: oklch(var(--bc));
+  background: color-mix(in oklab, oklch(var(--wa)) 9%, oklch(var(--b1)));
+  box-shadow:
+    inset 0 0 0 1px oklch(var(--wa) / 0.45),
+    inset 4px 0 0 0 oklch(var(--wa));
+}
 .bcn--compact .bcn-card {
-  gap: 0.2rem;
+  gap: 0;
+  padding: 0.6rem 0 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.bcn--compact .bcn-card + .bcn-card,
+.bcn--compact .bcn-hide {
+  border-top: 1px solid oklch(var(--bc) / 0.12);
+}
+.bcn--compact .bcn-hide {
+  margin: 0;
+}
+/* a mouse needs no 44 px row: the band under "Review" read as empty space at 1440 px */
+@media (min-width: 768px) and (not (pointer: coarse)) {
+  .bcn--compact .bcn-review,
+  .bcn--compact .bcn-hide .link {
+    min-height: 2rem;
+  }
 }
 .bcn-quiet {
   font-size: 0.78rem;

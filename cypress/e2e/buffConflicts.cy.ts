@@ -156,6 +156,23 @@ describe("buffs that cannot be on together", () => {
     cy.window().then((win) => expect(win.localStorage.getItem("wtplus:buffConflicts:hidden")).to.equal(null));
   });
 
+  it("draws /account's compact notice as one box on a desktop, with Hide in the box's own row and no empty band", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/account", seed());
+    cy.get(`${NOTICE} [data-test-buff-conflict-headline]`, { timeout: 120000 }).should("be.visible");
+    cy.get("[data-test-buff-conflicts-box]").then(($box) => {
+      const box = $box[0].getBoundingClientRect();
+      cy.get("[data-test-buff-conflicts-hide]").then(($hide) => {
+        const r = $hide[0].getBoundingClientRect();
+        // it floated under the box as a lone link
+        expect(r.top, "Hide's top").to.be.at.least(box.top);
+        expect(r.bottom, "Hide's bottom").to.be.at.most(box.bottom);
+      });
+      // one row per build: the "Review" row is a mouse's row, not 44 px of nothing under the line
+      cy.get(".bcn-review").each(($s) => expect($s[0].getBoundingClientRect().height, "Review row").to.be.at.most(36));
+    });
+  });
+
   for (const width of [412, 360]) {
     it(`fits the character drawer on a phone ${width} px wide at 130 % text`, () => {
       cy.viewport(width, 915);
