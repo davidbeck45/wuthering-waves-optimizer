@@ -70,8 +70,16 @@ describe("shell", () => {
     const fresh = v3((win) => win.localStorage.setItem("wtplus:welcome:e2e", "1"));
     cy.visit("/", fresh);
     cy.get("[data-test-welcome]").should("be.visible").and("contain.text", "New here?");
-    cy.get("[data-test-welcome-start]").should("have.attr", "href", "/account");
-    cy.get("[data-test-welcome-restore]").should("have.attr", "href", "/settings?section=backup-restore");
+    // the three first steps of every empty page, in their order: echoes, a character, a backup last (ACCOUNT_WAYS)
+    cy.get("[data-test-welcome-way]").then((ways) => expect([...ways].map((w) => w.getAttribute("data-test-welcome-way"))).to.deep.eq(["echoes", "build", "restore"]));
+    cy.get("[data-test-welcome-start]").should("have.attr", "href", "/inventory");
+    cy.get("[data-test-welcome-restore]").should("have.attr", "href", "/backups#restore-file");
+    // every step is a finger's height, and the card stays above the bottom bar
+    cy.get("[data-test-welcome-way]").each((w) => expect(w[0].getBoundingClientRect().height).to.be.gte(44));
+    cy.get("[data-test-welcome]").then((card) => {
+      const bar = Cypress.$("[data-test-nav-bottom-bar]:visible")[0];
+      if (bar) expect(card[0].getBoundingClientRect().bottom).to.be.lte(bar.getBoundingClientRect().top);
+    });
     // only on the calculator
     cy.visit("/today", fresh);
     cy.get("[data-test-today]").should("be.visible");
