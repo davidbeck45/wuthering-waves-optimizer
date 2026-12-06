@@ -72,15 +72,15 @@
               <span v-if="plan.reach.round > reachRounds.length" class="text-xs opacity-70">and on to round {{ plan.reach.round }}</span>
             </div>
             <p class="text-xs opacity-75 leading-snug mt-1.5">
-              In Riley's neutral model this damage stops in <b>round {{ plan.reach.round }} at boss {{ plan.reach.boss }}</b> ({{ Math.round(plan.reach.into * 100) }} % in).
+              In Riley's neutral model this damage stops in <b>round {{ plan.reach.round }} at boss {{ plan.reach.boss }}</b> ({{ Math.round(plan.reach.into * 100) }}% in).
               It is a yardstick for comparing plans, not a forecast: every team plays {{ MATRIX_ROTATIONS }} rotations with the default Power Circuit's
-              +{{ Math.round((MATRIX_CIRCUIT - 1) * 100) }} %, with no elements, resistances or phase effects, played perfectly. Your score in game will be lower.
+              +{{ Math.round((MATRIX_CIRCUIT - 1) * 100) }}%, with no elements, resistances or phase effects, played perfectly. Your score in game will be lower.
             </p>
           </div>
 
           <div v-if="cost" class="mx-cost text-sm" :class="{ 'mx-cost--free': !cost.dpr }" data-test-matrix-cost>
             <span v-if="cost.dpr" class="flex-1 min-w-48">
-              <b>Your choices cost {{ whole(cost.dpr) }} DPR ({{ cost.share < 0.001 ? "under 0.1" : (cost.share * 100).toFixed(1) }} %).</b>
+              <b>Your choices cost {{ whole(cost.dpr) }} DPR ({{ cost.share < 0.001 ? "under 0.1" : (cost.share * 100).toFixed(1) }}%).</b>
               The best plan reaches {{ whole(best!.total) }} DPR, score {{ whole(best!.score) }}.
             </span>
             <span v-else class="flex-1 min-w-48"><b>Your choices cost nothing:</b> this is also the best plan.</span>
@@ -203,7 +203,7 @@
               <CharacterAvatar :id="keyOf(w.appKey)" :size="24" />
               <span class="min-w-0 flex-1 text-sm break-words">{{ nameOf(w.appKey) }}<span v-if="w.pinned" class="badge badge-ghost badge-sm ml-1.5 align-middle">pinned team</span></span>
               <span class="tabular-nums text-[0.8rem] shrink-0">{{ w.dpr < 0 ? "−" : "" }}{{ whole(Math.abs(w.dpr)) }}</span>
-              <span class="tabular-nums text-[0.7rem] opacity-65 w-12 shrink-0 text-right">{{ plan.total ? `${w.dpr < 0 ? "−" : ""}${((Math.abs(w.dpr) / plan.total) * 100).toFixed(1)}` : "0.0" }} %</span>
+              <span class="tabular-nums text-[0.7rem] opacity-65 w-12 shrink-0 text-right">{{ plan.total ? `${w.dpr < 0 ? "−" : ""}${((Math.abs(w.dpr) / plan.total) * 100).toFixed(1)}` : "0.0" }}%</span>
             </li>
           </ul>
         </template>

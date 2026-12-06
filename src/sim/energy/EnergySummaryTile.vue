@@ -74,7 +74,7 @@ const detail = computed(() => {
   if (state.value === "unbuilt") return "give your characters a weapon and echoes: the check compares their Energy Regen with what the team needs";
   const bits: string[] = [];
   if (v.shortCharacters.length) bits.push(`short: ${v.shortCharacters.map(nameOf).join(", ")}`);
-  if (v.overcapCharacters.length) bits.push(`Crit Rate past 100 %: ${v.overcapCharacters.map(nameOf).join(", ")}`);
+  if (v.overcapCharacters.length) bits.push(`Crit Rate past 100%: ${v.overcapCharacters.map(nameOf).join(", ")}`);
   if (!bits.length) bits.push(`${plural(v.measured, "team", "teams")} measured${v.tight ? `, ${v.tight} tight` : ""}`);
   return bits.join(" · ");
 });

@@ -1,13 +1,15 @@
 // Wuthering Tools+ — the energy check's words and numbers for the UI (chips, breakdown, page). Pure.
+import { fmtInt, fmtPctPoints } from "../display/format";
 import { characterShortName } from "../display/names";
 import { showHave, showNeed, type EnergyStatus } from "./energyNeed";
 import type { MeasureState } from "./useEnergyNeeds";
 import { NOT_MEASURED_TEXT } from "./energyCheck";
 
-export const pctText = (n: number | null | undefined, digits = 1): string => (n == null || !Number.isFinite(n) ? "—" : `${n.toFixed(digits)}%`);
+/** a value already in percent: display/format.ts (one way to write a percentage across the app) */
+export const pctText = (n: number | null | undefined, digits = 1): string => fmtPctPoints(n, digits);
 export const haveText = (n: number | null | undefined): string => (n == null ? "—" : pctText(showHave(n)));
 export const needText = (n: number | null | undefined): string => (n == null ? "—" : pctText(showNeed(n)));
-export const intText = (n: number | null | undefined): string => (n == null || !Number.isFinite(n) ? "—" : Math.round(n).toLocaleString());
+export const intText = (n: number | null | undefined): string => fmtInt(n);
 export const energyText = (n: number): string => (Math.abs(n - Math.round(n)) < 0.05 ? String(Math.round(n)) : n.toFixed(1));
 /** one name per character on every energy surface ("Xuanling", not "Yangyang: Xuanling" beside it): display/names.ts */
 export const nameOf = (id: string): string => characterShortName(id);

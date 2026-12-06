@@ -66,9 +66,9 @@
 
     <!-- crit overcap from the same run -->
     <section v-if="m.overcap && m.overcap.share > 0.0005" class="en-bd__section" aria-labelledby="en-bd-crit" data-test-energy-overcap>
-      <h3 id="en-bd-crit" class="en-bd__h">Crit Rate past 100 %</h3>
+      <h3 id="en-bd-crit" class="en-bd__h">Crit Rate past 100%</h3>
       <p class="en-bd__text">
-        <b>{{ Math.round(m.overcap.share * 100) }}%</b> of {{ who }}'s damage lands at 100 % Crit Rate or more — more Crit Rate does
+        <b>{{ Math.round(m.overcap.share * 100) }}%</b> of {{ who }}'s damage lands at 100% Crit Rate or more — more Crit Rate does
         nothing there<template v-if="m.overcap.top[0]">, mostly <i>{{ actionText(m.overcap.top[0].action) }}</i> ({{ pctText(m.overcap.top[0].critRate) }})</template>.
         <template v-if="m.overcap.rest != null"> The rest reads {{ pctText(m.overcap.rest) }}.</template>
       </p>

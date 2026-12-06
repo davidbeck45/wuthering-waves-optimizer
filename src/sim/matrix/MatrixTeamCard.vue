@@ -54,6 +54,7 @@ import CharacterAvatar from "../display/CharacterAvatar.vue";
 import { characterShortName, teamLabel } from "../display/names";
 import { accountKeyOf } from "../rankings/rileyNames";
 import { rankingsLinkOf, rotationLinkOf } from "../teamLinks/teamLinks";
+import { fmtPct } from "../display/format";
 import type { PlannedTeam } from "./matrixPlan";
 
 const props = defineProps<{
@@ -78,7 +79,7 @@ const rotationTo = computed(() => rotationLinkOf(props.team));
 const rankingsTo = computed(() => rankingsLinkOf(props.team.rowKey));
 
 const whole = (x: number): string => Math.round(x).toLocaleString("en-US");
-const percent = (x: number): string => `${(x * 100).toFixed(x < 0.1 ? 1 : 0)} %`;
+const percent = (x: number): string => fmtPct(x, x < 0.1 ? 1 : 0);
 </script>
 
 <style scoped>
