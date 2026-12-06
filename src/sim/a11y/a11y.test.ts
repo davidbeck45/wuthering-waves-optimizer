@@ -279,3 +279,10 @@ describe("a plus field's placeholder (sweep-themes, batch 21)", () => {
     expect(css).toMatch(/\) :is\(input, textarea\)::placeholder \{ color: oklch\(var\(--bc\) \/ var\(--wt-muted\)\); \}/);
   });
 });
+
+describe("/account's character drawer (sweep-themes, batch 21)", () => {
+  it("is a tinted surface: its counts, meta line and notes read 3.64–4.45 : 1 in dark and night under the element wash", () => {
+    const list = css.match(/:is\(([^)]*)\) \{\s*--wt-muted: var\(--wt-muted-tint, 0\.9\);/)?.[1] ?? "";
+    expect(list.split(",").map((s) => s.trim())).toContain(".dr__inner");
+  });
+});

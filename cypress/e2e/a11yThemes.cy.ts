@@ -580,6 +580,21 @@ describe("Small marks added tonight read on all nine themes", () => {
     }
   });
 
+  it("/account's character drawer: its counts, meta line and notes under the element wash", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/account", seed({ theme: "dark" }));
+    // Electron reports an animating top-layer <dialog> at opacity 0: no animations, and the drawer settled before measuring
+    cy.document().then((doc) => {
+      const s = doc.createElement("style");
+      s.textContent = "* { animation: none !important; transition: none !important; }";
+      doc.head.appendChild(s);
+    });
+    cy.get("[data-test-account-card]", LAZY).first().click();
+    cy.get("[data-test-account-drawer][open] .dr__inner", LAZY).should("exist");
+    cy.get("[data-test-account-drawer][open]").should(($d) => expect(getComputedStyle($d[0]!).opacity).to.equal("1"));
+    measure("[data-test-account-drawer][open] :is(.dr__count, .dr__meta, .dr__note)");
+  });
+
   it("the Tools+ badge on the Backups card in Settings", () => {
     cy.viewport(1440, 900);
     cy.visit("/settings", seed({ theme: "nord" }));

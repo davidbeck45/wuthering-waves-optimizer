@@ -126,9 +126,9 @@
 /* Muted text on a tinted surface (the /account hero's element gradient, character cards, chips and pills, a
    segment's count, /kit's element-tinted tiles, the count chip beside a section title on /account, /my-rankings and
    /build-team: 4.16–4.45 : 1 in dark and gruvbox at the page's floor; /kit/<name>'s element-tinted head, 4.32–4.38 : 1
-   in dark, black and gruvbox) has a lighter background than the page, so those surfaces raise the floor for what is inside:
+   in dark, black and gruvbox; /account's character drawer under its element wash, 3.64–4.45 : 1 in dark and night) has a lighter background than the page, so those surfaces raise the floor for what is inside:
    --wt-muted is inherited, and every rewritten declaration and utility reads it. */
-:is(.acc-hero, .cc, .wt-chip, .cc-pill, .mr-pill, .mr-up__tag, .en-chip, .en-row, .ep-chip, .el-chip, .el-line, .wv-kpi, .wv-who, .rv-chip, .acc-seg, .mr-seg, .kit-tile, .acc-count, .mr-count, .bt-count, .kit-head--hero) {
+:is(.acc-hero, .cc, .wt-chip, .cc-pill, .mr-pill, .mr-up__tag, .en-chip, .en-row, .ep-chip, .el-chip, .el-line, .wv-kpi, .wv-who, .rv-chip, .acc-seg, .mr-seg, .kit-tile, .acc-count, .mr-count, .bt-count, .kit-head--hero, .dr__inner) {
   --wt-muted: var(--wt-muted-tint, 0.9);
 }
 
