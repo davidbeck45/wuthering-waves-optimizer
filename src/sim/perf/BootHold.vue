@@ -7,15 +7,18 @@
      again, fixed over the empty layout (.wt-boot-hold, in appShell.ts's inline CSS: over the page column, under the
      Ask button and everything else the shell has ready), until the router's first navigation has ended: resolved,
      redirected or failed (a failed one must not leave a frame over the error).
-     The page and this frame's removal land in the same flush, so no frame shows both or neither. -->
+     The page and this frame's removal land in the same flush, so no frame shows both or neither.
+     Its "taking longer" line counts on from the page's start (--wtb-slow-at), not again from this copy's. -->
 <template>
-  <div v-if="holding" class="wt-boot-hold" data-test-boot-hold v-html="SKELETON"></div>
+  <div v-if="holding" class="wt-boot-hold" data-test-boot-hold :style="{ '--wtb-slow-at': slowAt }" v-html="SKELETON"></div>
 </template>
 
 <script setup lang="ts">
 import { ref } from "vue";
 import { useRouter } from "vue-router";
-import { SKELETON } from "./appShell";
+import { SKELETON, slowDelay } from "./appShell";
+
+const slowAt = slowDelay(performance.now());
 
 const holding = ref(true);
 const release = () => {

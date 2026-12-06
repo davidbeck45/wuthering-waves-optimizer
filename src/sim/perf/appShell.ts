@@ -22,10 +22,17 @@
 //     the first page's own chunk has arrived: every route is lazy and each page draws the nav itself, so without it
 //     the mount swapped the skeleton for a bare page with no chrome (2.3 s to 6.3 s on that phone). The layer sits
 //     over the page column only (z 45): what the shell has ready stays above it and usable, as it was over the bare
-//     page (the Ask button z 55, the welcome card, the palette, dialogs, toasts).
+//     page (the Ask button z 55, the palette, dialogs, toasts). The calculator's welcome card is not one of those: it
+//     has the layer's z and comes before it in PlusShell's template, so it would sit UNDER the frame, links in the
+//     Tab order and all. PlusShell does not mount it before the first route exists (`route.matched.length`).
 //   - the layout's offsets start where the v3 chrome will be. Ryan's style.css starts --nav-h at the classic bar's
 //     80 px until the first Nav has measured itself; the page column sat 80 px down and then moved to 0 (rail) or
-//     3.5rem (phone header) on every page. Nav.vue's measured values are inline styles, so they still win.
+//     3.5rem (phone header) on every page. Nav.vue's measured values are inline styles, so they still win, and they
+//     are what a page is drawn with: the frame is opaque until the flush that mounts the first page, whose Nav has
+//     measured itself before that paint. So the guess is never seen, right or wrong: on a desktop it says 0 while the
+//     calculator, Inventory, Settings and Info measure 64 px (their section row sits in Nav's box). It is in rem:
+//     a reader that parses --nav-h as a number of pixels (Ryan's TeamRotationSummaryHeader, plus's Echo Lab) must not
+//     run before the first Nav has mounted. None does today.
 //
 // Pure: strings in, strings out. linkPreview/vitePlugin.ts calls withAppShell from its transformIndexHtml.
 
@@ -38,6 +45,10 @@ export const THEME_SCRIPT = `<script>(function(){var d=document.documentElement,
 /** After this long without the app, the skeleton says so and offers a reload (CSS only: it shows with scripts blocked
  *  too). A slow phone's first visit takes 5 to 15 s; past 20 s something is wrong (a chunk that never came). */
 export const SLOW_SECONDS = 20;
+/** What is left of SLOW_SECONDS `sinceStartMs` after the page began, as a CSS time. index.html's copy of the line
+ *  counts from the page's start; BootHold's copy is drawn at Vue's mount and would start its own 20 s there (the line
+ *  at 35 s on a phone that took 15 s to get the scripts), so it is given what the first copy had left. */
+export const slowDelay = (sinceStartMs: number): string => `${Math.max(0, SLOW_SECONDS - Math.max(0, sinceStartMs) / 1000).toFixed(2)}s`;
 export const SLOW_TEXT = "This is taking longer than it should. Check your connection, then";
 
 // Sizes are the real chrome's (src/components/navigation): NavPhoneHeader h-14, NavBottomBar 1px border + pt-1.5 +
@@ -64,7 +75,7 @@ html[data-wt-boot="classic"] #wt-boot>*:not(.wtb-slow){display:none}
 .wt-boot-hold{position:fixed;inset:0;z-index:45;overflow:hidden;background:oklch(var(--b1))}
 html:not([data-wt-boot="classic"]){--nav-h:3.5rem}
 @media (min-width:1024px){html:not([data-wt-boot="classic"]){--nav-h:0px;--nav-rail-w:4rem}}
-#wt-boot .wtb-slow{position:fixed;z-index:41;top:4.75rem;left:1rem;right:1rem;max-width:28rem;margin:0 auto;padding:1rem;border-radius:1rem;font-size:1rem;line-height:1.5;color:oklch(var(--bc));background:oklch(var(--b2));border:1px solid oklch(var(--bc)/.2);visibility:hidden;animation:wtb-slow 0s ${SLOW_SECONDS}s forwards}
+#wt-boot .wtb-slow{position:fixed;z-index:41;top:4.75rem;left:1rem;right:1rem;max-width:28rem;margin:0 auto;padding:1rem;border-radius:1rem;font-size:1rem;line-height:1.5;color:oklch(var(--bc));background:oklch(var(--b2));border:1px solid oklch(var(--bc)/.2);visibility:hidden;animation:wtb-slow 0s var(--wtb-slow-at,${SLOW_SECONDS}s) forwards}
 #wt-boot .wtb-slow a{color:inherit;font-weight:600;text-decoration:underline;display:inline-block;padding:.5rem 0}
 @keyframes wtb-slow{to{visibility:visible}}
 @media (min-width:1024px){#wt-boot .wtb-slow{left:5rem;top:1.5rem}}

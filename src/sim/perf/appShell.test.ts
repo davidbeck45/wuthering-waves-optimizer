@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { withSitePreview } from "../linkPreview/preview";
-import { APP_DIV, SKELETON, SLOW_SECONDS, SLOW_TEXT, THEME_SCRIPT, withAppShell } from "./appShell";
+import { APP_DIV, SKELETON, SLOW_SECONDS, SLOW_TEXT, THEME_SCRIPT, slowDelay, withAppShell } from "./appShell";
 
 const root = resolve(__dirname, "../../..");
 const indexHtml = readFileSync(resolve(root, "index.html"), "utf8");
@@ -110,9 +110,17 @@ describe("index.html with the shell", () => {
   it("an app that never arrives is not a skeleton forever: after SLOW_SECONDS a line offers a reload, CSS only (scripts may be what failed), in the classic UI too", () => {
     expect(SKELETON).toContain(`<p class="wtb-slow" data-wt-boot-slow>${SLOW_TEXT} <a href="">reload the page</a>.</p>`);
     expect(SLOW_SECONDS).toBeGreaterThanOrEqual(15);
-    expect(html).toMatch(new RegExp(`\\.wtb-slow\\{[^}]*visibility:hidden;animation:wtb-slow 0s ${SLOW_SECONDS}s forwards`));
+    expect(html).toMatch(new RegExp(`\\.wtb-slow\\{[^}]*visibility:hidden;animation:wtb-slow 0s var\\(--wtb-slow-at,${SLOW_SECONDS}s\\) forwards`));
     expect(html).toContain("@keyframes wtb-slow{to{visibility:visible}}");
     expect(html).toContain('html[data-wt-boot="classic"] #wt-boot>*:not(.wtb-slow){display:none}');
+  });
+
+  it("the copy Vue draws at its mount waits only what is left of SLOW_SECONDS since the page began", () => {
+    expect(slowDelay(0)).toBe(`${SLOW_SECONDS}.00s`);
+    expect(slowDelay(15000)).toBe(`${SLOW_SECONDS - 15}.00s`);
+    expect(slowDelay(2345.6)).toBe(`${(SLOW_SECONDS - 2.3456).toFixed(2)}s`);
+    expect(slowDelay(60000), "already late: at once").toBe("0.00s");
+    expect(slowDelay(-5), "a clock that reads before the start").toBe(`${SLOW_SECONDS}.00s`);
   });
 
   it("gives a screen reader one line while it loads, and hides the drawing", () => {

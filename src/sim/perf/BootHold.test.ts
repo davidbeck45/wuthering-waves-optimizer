@@ -35,6 +35,10 @@ describe("BootHold", () => {
     parsed.innerHTML = SKELETON;
     expect(hold.element.innerHTML).toBe(parsed.innerHTML);
     expect(hold.find("#wt-boot [data-wt-boot-slow]").exists(), "with its way out after 20 s").toBe(true);
+    // counted from the page's start: this copy is given what index.html's copy had left, never a fresh 20 s
+    const left = parseFloat((hold.element as HTMLElement).style.getPropertyValue("--wtb-slow-at"));
+    expect(left).toBeGreaterThanOrEqual(0);
+    expect(left).toBeLessThan(20);
 
     arrive();
     await flushPromises();
