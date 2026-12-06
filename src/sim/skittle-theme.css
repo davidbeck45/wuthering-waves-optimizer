@@ -514,7 +514,7 @@ html[data-theme] .pop .c.member {
     width: 24px;
     height: 24px;
   }
-  .skittle-root .wt-import__opt { min-height: 44px; font-size: 0.875rem; }
+  .skittle-root .wt-import__opt { min-height: 44px; } /* his text size: at 0.875rem "+ rotations" pushed Import team to a second line at 412 px */
   /* the tabs keep his text size: at the phone's 130 % four of them no longer fit the row, which does not scroll */
   .skittle-root .rtab {
     min-height: 44px;
