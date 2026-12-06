@@ -59,6 +59,15 @@ describe("rankPalette", () => {
     expect(groups[groups.length - 1]).toBe("team");
   });
 
+  it("finds every plus page by the short name its phone header shows, ahead of the Ask row", () => {
+    // "Tower check" (/endgame) found only "Ask Claude: Tower check", and Enter sent a paid question (journeys J7)
+    for (const p of PLUS_PAGES.filter((pg) => "short" in pg && pg.short)) {
+      const short = (p as { short: string }).short;
+      const top = rankPalette(short, items)[0];
+      expect(top?.run, short).toEqual({ kind: "route", path: p.path });
+    }
+  });
+
   it("puts the best match first, grouped, without scattered-letter noise", () => {
     const ranked = rankPalette("aem", items);
     expect(ranked[0]).toMatchObject({ group: "character", title: "Aemeath" });

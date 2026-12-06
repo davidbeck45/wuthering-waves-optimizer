@@ -142,9 +142,10 @@ const SCREEN_HANDICAP = 0.12;
 
 export function paletteItems(s: PaletteSources): PaletteItem[] {
   const items: PaletteItem[] = [];
+  // a plus page's phone-header name (plusPages.ts `short`) finds it too: "Tower check" is /endgame
   for (const p of [...CORE_PAGES, ...PLUS_PAGES]) {
     if (!s.hasRoute(p.path) || items.some((i) => i.run.kind === "route" && i.run.path === p.path)) continue;
-    items.push({ key: `page:${p.path}`, group: "page", title: p.title, subtitle: p.description, keywords: [...p.keywords, p.path], icon: p.icon, run: { kind: "route", path: p.path } });
+    items.push({ key: `page:${p.path}`, group: "page", title: p.title, subtitle: p.description, keywords: [...p.keywords, ...("short" in p && typeof p.short === "string" ? [p.short] : []), p.path], icon: p.icon, run: { kind: "route", path: p.path } });
   }
   for (const p of SECTION_PAGES) {
     if (!s.hasRoute(p.path)) continue;
