@@ -14,6 +14,12 @@ const seed = {
     win.localStorage.setItem("settings", JSON.stringify(settings));
     win.localStorage.setItem("character", configOptimizer.data.character);
     win.localStorage.setItem("inventory", configOptimizer.data.inventory);
+    // The America server, said out loud. A banner ends on its server's clock, and with no saved choice the server is
+    // guessed from the browser's time zone (convene/prefs.ts, guessServerRegion). This machine's zone reads as America;
+    // GitHub's runner is on UTC, which reads as Europe, six hours ahead: there this banner has 13 days and 23 hours
+    // left, "13 d left", and the "14 d left" below was red on the first run after batch 21's push (2026-12-06).
+    const prefs = JSON.parse(win.localStorage.getItem("wtplus:convene:prefs") ?? '{"v":1}');
+    win.localStorage.setItem("wtplus:convene:prefs", JSON.stringify({ ...prefs, server: "america" }));
   },
 };
 
