@@ -1,6 +1,6 @@
 <template>
   <Nav cur-page="kit" :disable-mobile-nav="true"></Nav>
-  <div class="kit" data-test-kit-brief :data-test-kit-name="entry?.name ?? ''">
+  <div class="kit plus-page plus-page--narrow" data-test-kit-brief :data-test-kit-name="entry?.name ?? ''">
     <RouterLink to="/kit" class="kit-link kit-back" data-test-kit-back>← All resonator briefs</RouterLink>
 
     <!-- an address no brief answers to: a name the engine does not have, or a resonator this app has no character for -->

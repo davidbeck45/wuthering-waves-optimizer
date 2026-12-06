@@ -2,19 +2,15 @@
    every app theme. One column on a phone (the budget: 360–412 px at a 130 % font size): nothing here has a fixed
    width, every row wraps, and a table is a grid of at most four narrow columns that shrink (min-width: 0). */
 
+/* the column is .plus-page--narrow (src/sim/ui/ui.css): this only lays the page out as one grid */
 .kit {
-  width: 100%;
-  max-width: 60rem;
-  margin: 0 auto;
-  padding: 1.25rem 1.5rem 4rem;
   display: grid;
   gap: 1rem;
   grid-template-columns: minmax(0, 1fr);
 }
-@media (max-width: 639px) {
-  .kit {
-    padding: 0.9rem 0.75rem 4rem;
-  }
+/* the grid's gap already spaces the header from what follows */
+.kit > .plus-head {
+  margin-bottom: 0;
 }
 .kit-h1 {
   font-size: 1.5rem;
@@ -33,13 +29,6 @@
   font-weight: 700;
   margin-bottom: 0.3rem;
   overflow-wrap: anywhere;
-}
-.kit-intro {
-  max-width: 46rem;
-  margin-top: 0.3rem;
-  font-size: 0.875rem;
-  line-height: 1.45;
-  color: oklch(var(--bc) / 0.72);
 }
 .kit-muted {
   font-size: 0.8rem;

@@ -1,13 +1,12 @@
 <template>
   <Nav cur-page="kit" :disable-mobile-nav="true"></Nav>
-  <div class="kit" data-test-kit-list>
-    <header>
-      <h1 class="kit-h1">Resonator briefs</h1>
-      <p class="kit-intro">
+  <div class="kit plus-page plus-page--narrow" data-test-kit-list>
+    <PlusPageHeader title="Resonator briefs">
+      <span class="kit-intro">
         One page per resonator: how they are played, their builds, which sequences change the rotation, their best teams and what each sequence
         and weapon is worth. Built from Riley31415's wuwa_calc engine and read against your account. Yours come first.
-      </p>
-    </header>
+      </span>
+    </PlusPageHeader>
 
     <section class="kit-filters" aria-label="Filter the briefs">
       <label class="input input-bordered input-sm flex items-center gap-2 kit-search">
@@ -96,6 +95,7 @@ import { characterShortName, elementColor, isRosterCharacter, weaponDisplayName 
 import { accountKeyOf } from "../rankings/rileyNames";
 import { ROLE_LABEL, filterKits, kitPath, kitSlug, kitsInApp, rolesOf, type KitIndexEntry, type KitRole } from "./kits";
 import { KIT_INDEX, KIT_INDEX_ENTRIES } from "./load";
+import PlusPageHeader from "../ui/PlusPageHeader.vue";
 import "./kits.css";
 
 useDocumentTitle(
