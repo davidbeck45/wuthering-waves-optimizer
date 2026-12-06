@@ -19,6 +19,8 @@
     <kbd class="wt-ask-button__kbd ml-1 hidden rounded border border-primary-content/30 px-1.5 font-mono text-[11px] font-medium leading-5 opacity-80 lg:inline">{{ modKey }} J</kbd>
   </button>
 
+  <!-- a page's code is loading (routeProgress.ts): a thin bar at the top, not over a dialog -->
+  <div v-if="routeBusy && !modalOpen" class="wt-route-progress" role="progressbar" aria-label="Loading the page" data-test-route-progress><span></span></div>
   <AssistantPanel v-if="panelMounted" />
   <AiSettingsDialog v-if="assistant.state.settingsOpen" @close="assistant.closeSettings()" />
   <CommandPalette v-if="assistant.state.paletteOpen" @close="assistant.setPaletteOpen(false)" />
@@ -47,6 +49,7 @@ import { installAskBackGuard, installSheetBackGuard } from "./askBackGuard";
 import { installToastAnnouncer } from "./toastAnnouncer";
 import { installRouteFocus } from "./routeFocus";
 import { installDropdownEscape } from "./dropdownEscape";
+import { installRouteProgress } from "./routeProgress";
 import { closeChromeDropdown, closePlusMenus, openChromeDropdown, openPlusMenu } from "./overlayBack";
 import { installConfirmRouteGuard } from "./confirmRouteGuard";
 import { anyModalOpen, modKeyLabel } from "./shellDom";
@@ -90,6 +93,7 @@ noticeRefusedWrites((text) => useToast().showToast(text, "error", 12000));
 installConfirmRouteGuard(useRouter());
 // the sheet's width rule is AssistantPanel.vue's `phoneQuery`
 installAskBackGuard(useRouter(), { sheetOpen: () => assistant.state.open && window.matchMedia("(max-width: 767px)").matches, close: () => assistant.close() });
+const routeBusy = ref(false);
 // Back closes the palette, the Tools+ menu and Ryan's dropdowns in the chrome, and any route change closes them too:
 // none of them stays open over the next page (overlayBack.ts)
 {
@@ -120,6 +124,8 @@ installAskBackGuard(useRouter(), { sheetOpen: () => assistant.state.open && wind
   });
   // a move to another page focuses its heading and says its name (routeFocus.ts)
   installRouteFocus(router, { title: pageTitleOf });
+  // a thin bar while a page's code loads (routeProgress.ts)
+  installRouteProgress(router, (on) => (routeBusy.value = on));
 }
 const modKey = modKeyLabel();
 
@@ -339,6 +345,41 @@ onBeforeUnmount(() => {
 @media (prefers-reduced-motion: reduce) {
   .wt-ask-button {
     animation: none;
+  }
+}
+/* the page-load bar: the top edge of the screen, beside the v3 rail; a band that runs across, or a still bar under
+   reduced motion */
+.wt-route-progress {
+  position: fixed;
+  z-index: 70;
+  top: 0;
+  left: var(--nav-rail-w, 0px);
+  right: 0;
+  height: 3px;
+  overflow: hidden;
+  pointer-events: none;
+  background: oklch(var(--p) / 0.25);
+}
+.wt-route-progress > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  background: oklch(var(--p));
+  animation: wt-route-progress 1.1s ease-in-out infinite;
+}
+@keyframes wt-route-progress {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wt-route-progress > span {
+    width: 100%;
+    animation: none;
+    opacity: 0.6;
   }
 }
 </style>
