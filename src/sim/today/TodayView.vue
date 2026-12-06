@@ -12,19 +12,8 @@
       </template>
       <template #actions>
         <div class="td-head__tools">
-          <div class="td-seg" role="group" aria-label="Show times in">
-            <button
-              v-for="m in TIME_MODES"
-              :key="m.id"
-              type="button"
-              class="td-seg__btn"
-              :class="{ 'td-seg__btn--on': today.timeMode.value === m.id }"
-              :aria-pressed="today.timeMode.value === m.id"
-              :data-test-today-time-mode="m.id"
-              @click="today.timeMode.value = m.id">
-              {{ m.label }}
-            </button>
-          </div>
+          <!-- the shared radio group (batch 21): the chosen clock is marked, arrow keys move, 44 px on a touch screen -->
+          <SegControl v-model="today.timeMode.value" label="Show times in" :options="TIME_MODES" data-test-today-time-mode />
           <span class="td-feed" :data-state="feedState" data-test-today-feed>
             <span class="td-feed__dot" aria-hidden="true"></span>
             <template v-if="today.newsLoading.value">Checking Kuro's news…</template>
@@ -112,6 +101,7 @@
 import { computed, onBeforeUnmount, onMounted, provide, ref, type Component } from "vue";
 import Nav from "../../components/navigation/Nav.vue";
 import PlusPageHeader from "../ui/PlusPageHeader.vue";
+import SegControl, { type SegOption } from "../ui/SegControl.vue";
 import { useDocumentTitle } from "../../composables/useDocumentTitle";
 import { SERVER_REGIONS } from "../convene/banners";
 import type { ServerRegionId } from "../convene/prefs";
@@ -138,10 +128,10 @@ useDocumentTitle(
 );
 
 const NEWS_URL = "https://wutheringwaves.kurogames.com/en/main/news/";
-const TIME_MODES = [
-  { id: "local", label: "Your time" },
-  { id: "server", label: "Server time" },
-] as const;
+const TIME_MODES: ReadonlyArray<SegOption<"local" | "server">> = [
+  { value: "local", label: "Your time" },
+  { value: "server", label: "Server time" },
+];
 
 const today = useToday({ network: true });
 provide(TODAY_KEY, today);
@@ -324,6 +314,10 @@ const columns = computed(() => LAYOUTS[layout.value]);
 @media (max-width: 767px) {
   .td-head__tools {
     width: 100%;
+  }
+  /* the time switch a finger's height on any phone, touch or not (phone.css gave the old .td-seg buttons 40 px) */
+  .td-head__tools :deep(.plus-seg__item) {
+    min-height: max(40px, 2rem);
   }
   .td-feed {
     flex: 1 1 auto;
