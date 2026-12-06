@@ -7,9 +7,9 @@
 // 10 ms from the document's start: what the test reads is the whole sequence, whenever cy.visit's load event came.
 // A timer, not requestAnimationFrame (it does not fire in every headless run) and not a MutationObserver (it would
 // see the moment between the page's flush and the frame's removal, which no frame shows).
-type Frame = { hold: boolean; nav: boolean; top: number; left: number };
+type Frame = { hold: boolean; nav: boolean; top: number; left: number; welcome: boolean; barLift: string };
 
-function visitHeld(path: string) {
+function visitHeld(path: string, seed: (win: Window) => void = () => {}) {
   cy.intercept({ pathname: "/src/sim/whatsNew/WhatsNewView.vue" }, (req) => {
     req.continue((res) => {
       res.setDelay(3000);
@@ -20,6 +20,7 @@ function visitHeld(path: string) {
       const settings = JSON.parse(win.localStorage.getItem("settings") ?? "{}");
       settings.config = { ...settings.config, useClassicUi: false };
       win.localStorage.setItem("settings", JSON.stringify(settings));
+      seed(win);
       const frames: Frame[] = [];
       (win as unknown as { __frames: Frame[] }).__frames = frames;
       const tick = () => {
@@ -31,6 +32,8 @@ function visitHeld(path: string) {
             nav: !!win.document.querySelector("#navbar-container > *"),
             top: Math.round(r.top),
             left: Math.round(r.left),
+            welcome: !!win.document.querySelector("[data-test-welcome]"),
+            barLift: win.document.documentElement.style.getPropertyValue("--plus-bar-h"),
           });
         }
       };
@@ -84,5 +87,24 @@ describe("the loading frame", () => {
       expect([last.top, last.left], "no top bar, a 64 px rail").to.deep.eq([0, 64]);
       expect([first.top, first.left], "the page column starts where it ends").to.deep.eq([last.top, last.left]);
     });
+  });
+
+  // Found by the second read of this fix (review-join #1). Until the first navigation ends the router's route is its
+  // start location, whose path is "/": the welcome card (the calculator's, for a browser with nothing of its own)
+  // mounted on every first address, under the frame: its links in the Tab order, and the Ask button lifted over it.
+  it("a new visitor on another page's address: the calculator's welcome card is never mounted under the frame", () => {
+    cy.viewport(412, 915);
+    visitHeld("/whats-new", (win) => {
+      win.localStorage.removeItem("character");
+      win.localStorage.removeItem("inventory");
+      win.localStorage.removeItem("wtplus:welcome:dismissed");
+      win.localStorage.setItem("wtplus:welcome:e2e", "1");
+    });
+    readFrames((frames) => {
+      expect(frames.filter((f) => f.hold).length, "frames with the loading frame up while the page's code was held").to.be.greaterThan(5);
+      expect(frames.filter((f) => f.welcome).length, "frames with the welcome card in the page on /whats-new").to.eq(0);
+      expect(frames.filter((f) => f.barLift && f.barLift !== "0px").map((f) => f.barLift), "the Ask button is never lifted over a card").to.deep.eq([]);
+    });
+    cy.get("[data-test-welcome]").should("not.exist");
   });
 });

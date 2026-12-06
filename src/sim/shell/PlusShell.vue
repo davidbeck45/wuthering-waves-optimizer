@@ -135,11 +135,16 @@ const routeBusy = ref(false);
 }
 const modKey = modKeyLabel();
 
-// "New here?" on the calculator for a browser with nothing of its own yet (welcome.ts); gone for good once dismissed
+// "New here?" on the calculator for a browser with nothing of its own yet (welcome.ts); gone for good once dismissed.
+// Not before the first navigation has ended: until then the route is the router's start location, whose path is "/"
+// whatever address was opened, so the card mounted for a new visitor on every first address, under the loading frame
+// (same layer, earlier in the template): unseen, its three links in the Tab order and read out, and the Ask button
+// lifted over a card nobody saw until the page landed. A real route has at least one matched record.
 const welcomeHidden = ref(welcomeDismissed() || !welcomeAllowed());
 const showWelcome = computed(
   () =>
     !welcomeHidden.value &&
+    route.matched.length > 0 &&
     route.path === "/" &&
     !assistant.state.open &&
     isNewVisitor(characterStore.characters as Record<string, { weapon?: unknown }>, inventoryStore.echoes as unknown[]),
