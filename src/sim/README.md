@@ -7174,3 +7174,27 @@ Checked: `teamLinks.test.ts` (11), `rotationContrast.test.ts` (2), `buildTeamVie
 `cypress/e2e/teamTools.cy.ts` (the strip on a 412 px phone at 130 % carrying the team to Build my team, the dots'
 targets, the range wording, the empty account), with `fightPages`, `rotation`, `buildTeam`, `buildAccount` and
 `accountOwnUpgrades` green.
+## Echo Lab refinements (batch 21, lane `echolab`, 2026-12-06)
+
+- **A worn echo still being tuned is judged where it sits.** `bestOwner.ts` step 4 asks `echoPotential` for the
+  wearer's own slot first (a built character whose slot really points at it, `wearsNow`), the way the Tuner plan's
+  `inPlaceSpread` tunes it; only an echo nobody wears (or whose wearer's slot fails the swap rules) is judged in its
+  most promising owner's slot. Before, `slotChecks` never offered the slot an echo already sits in, so a worn 4/5
+  echo was judged against another owner's echo (Tune said Gamble −1.4 % where the Tuner plan said #1, +0.49 %) or,
+  when nobody else could slot it, got no potential at all and sat under "Feed: no built character can slot".
+  `echoPotential` accepts the wearer's slot (in place: no swap rule, the Tuner plan's seed `echoId|slot|in-place`).
+  In place a new line can only add, so a positive expected gain reads Tune whatever its chance. The Tune card reads
+  "Worn by <name> · slot n". `useEchoLab` cache version 5.
+- **"Best where it is".** A row with no better owner that someone wears reads "Best where it is" with the wearer,
+  not "No slot"; the detail says "Worn by <name> (main echo). No other built character can slot it."
+  (`echoLabView.ts` `wearerOf`, `noOwnerText`, `slotSentence`).
+- **Transducers on a phone** (below 640 px): the filters and switches fold into "Filters · n on" (`filterCount`, the
+  budget is not counted), the "Which team do you play them in?" list folds to one line with its count
+  (`EchoLabTransducersNeeds` `folded`), and a row of jump links (Best use · Plan · Ranking · Spare echoes · Your
+  re-rolls) replaces the header's long pointer sentence. Both folds start open on a wider screen.
+- **The tab strip on a phone** is one row that scrolls sideways; the open tab carries `aria-current="true"` and is
+  scrolled into the strip on a change. No `role="tab"` (Riley's page code moves focus along every `[role=tab]` once
+  `/rankings` has loaded). The KPI tiles show on the Verdicts tab only on a phone, as Keep / Spare / Feed with the
+  other three counts as one line.
+- **The page header** is `PlusPageHeader` on a `.plus-page` column; the icon and the Tools+ badge go with the H1
+  below 1024 px.
