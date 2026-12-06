@@ -1382,6 +1382,11 @@ function settleLevelsNow(): boolean {
   bothCostBuilds(M, mods!.solver);
   const dropped = dropUnreleasedAsks();
   if ([...(M.resonatorFilters as Map<string, string>)].join() === before && !dropped) return false;
+  // a tag his applyHash() read put its "Show" beside the rows (syncTagShows); settled to another build, that show is
+  // dropped with it. Without this `#m=CartethyiaS2R1` at S0R1 read "m=CartethyiaR1" and listed every team twice, at
+  // S2R1 and at R1, so the link the address held opened another table (his own settle runs inside withRowCap, which
+  // syncs the shows; this one does not)
+  M.syncTagShows();
   M.syncHash();
   return true;
 }
