@@ -76,7 +76,8 @@ html[data-theme-style="light"] .skittle-root .loopline { background: oklch(var(-
 html[data-theme-style="light"] .skittle-root .error { border-color: oklch(var(--er) / 0.6); border-left-color: oklch(var(--er)); }
 html[data-theme-style="light"] .skittle-root .error h2 { color: oklch(var(--er)); }
 
-/* Resonator cells carry their kit colour in --mem (tuned for dark surfaces); darken it on light themes. */
+/* Resonator cells carry their kit colour in --mem (tuned for dark surfaces); darken it on light themes. The team damage
+   pop-up (.pop, on <body>) has the same name cells: Lynae and Tune Break read about 1.2 : 1 there on light themes. */
 html[data-theme-style="light"] .skittle-root .trow .c.name,
 html[data-theme-style="light"] .skittle-root .rtrow .c.name,
 html[data-theme-style="light"] .skittle-root .res-label,
@@ -84,6 +85,7 @@ html[data-theme-style="light"] .skittle-root .c.member,
 html[data-theme-style="light"] .skittle-root .trow .c.slotdpr,
 html[data-theme-style="light"] .skittle-root .trow .c.slotcompare,
 html[data-theme-style="light"] .pop .mem,
+html[data-theme-style="light"] .pop .rtrow .c.name,
 html[data-theme-style="light"] .skittle-root .mem {
   color: color-mix(in srgb, var(--mem, var(--ink)) 55%, #000) !important;
   /* where relative colour syntax is supported: a lightness ceiling instead, so a pale kit (Mornye's lilac,
@@ -135,7 +137,8 @@ html:not([data-theme-style="light"]) .skittle-root .c.member,
 html:not([data-theme-style="light"]) .skittle-root .trow .c.slotdpr,
 html:not([data-theme-style="light"]) .skittle-root .trow .c.slotcompare,
 html:not([data-theme-style="light"]) .skittle-root .rtrow.rthead .c.mem,
-html:not([data-theme-style="light"]) .pop .mem {
+html:not([data-theme-style="light"]) .pop .mem,
+html:not([data-theme-style="light"]) .pop .rtrow .c.name {
   color: oklch(from var(--mem, var(--ink)) max(l, 0.78) min(c, 0.15) h) !important;
 }
 html[data-theme-style="light"] .skittle-root .tgrid.hued .trow .c.baseline:not(.wt-pct) {

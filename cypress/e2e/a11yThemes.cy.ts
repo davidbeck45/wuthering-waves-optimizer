@@ -405,3 +405,39 @@ describe("contrast, focus and keyboard", () => {
     measureCard();
   });
 });
+
+// Batch 21, round 3 (sweep-themes): the team damage pop-up on /rankings (`.pop.dpr`, opened from a row's Avg damage, drawn
+// on <body> by Riley's page) printed each member's name in the member's own colour on a light ground: Lynae (#eae477)
+// and Tune Break (#c9d2de) read about 1.2 : 1 on the light theme. src/sim/skittle-theme.css now darkens those cells on light
+// themes and lifts them on dark ones, as it does the same cells on the page.
+describe("The team damage pop-up on Team rankings reads on all nine themes", () => {
+  it("every member's name in the pop-up reads at 4.5:1", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/rankings#tc=r1m", seed({ theme: "light" }));
+    cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
+    cy.get(".skittle-root .trow:not(.thead) .c.teamdpr", { timeout: 180000 }).should("have.length.greaterThan", 3);
+    // his table can redraw while the last solves land, which drops a pop-up pinned a moment before: press until it stays
+    const openPop = (tries: number): void => {
+      cy.document().then((doc) => {
+        if (doc.querySelector(".pop.dpr .rtrow:not(.rthead) .c.name")) return;
+        expect(tries, "presses left to open the pop-up").to.be.greaterThan(0);
+        cy.get(".skittle-root .trow:not(.thead) .c.teamdpr").first().click();
+        cy.wait(1500); // a pause between presses, not proof: the check above reads the DOM
+        openPop(tries - 1);
+      });
+    };
+    openPop(8);
+    cy.get(".pop.dpr .rtrow:not(.rthead) .c.name", LAZY).should("have.length.at.least", 3);
+    cy.document().then((doc) => {
+      const still = doc.createElement("style");
+      still.textContent = "* { transition: none !important; }";
+      doc.head.appendChild(still);
+    });
+    for (const [theme, style] of THEMES) {
+      setTheme(theme, style);
+      cy.get(".pop.dpr .rtrow:not(.rthead):not(.total) .c.name").then(($names) => {
+        for (const el of [...$names]) expect(contrastOf(el), `${theme}: "${(el.textContent ?? "").trim()}"`).to.be.at.least(4.5);
+      });
+    }
+  });
+});
