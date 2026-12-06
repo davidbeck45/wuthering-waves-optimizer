@@ -115,6 +115,22 @@ watch(() => route.fullPath, () => onLocationChange());
   position: relative;
   overflow: hidden;
 }
+/* (batch 21, responsive-01) a phone on its side, or any window under about 520 px tall: the fixed-height column left
+   Riley's table 96 px under the bar and his filter rows, not one team on screen. Here the page scrolls instead, the
+   table keeps one full screen of its own (his scroller inside it), and the credit line steps aside */
+@media (max-height: 520px) {
+  .rankings-page {
+    height: auto;
+  }
+  .rankings-page .skittle-host {
+    flex: none;
+    height: calc(100vh - var(--nav-h) - var(--nav-bottom-h));
+    height: calc(100dvh - var(--nav-h) - var(--nav-bottom-h));
+  }
+  .rankings-credit {
+    display: none;
+  }
+}
 /* his `html`/`body` rules become `.skittle-root { height: 100vh; … }` after scoping; the host sizes it instead */
 .skittle-root {
   position: absolute !important;
