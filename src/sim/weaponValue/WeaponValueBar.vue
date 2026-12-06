@@ -457,7 +457,14 @@ const rowTitle = computed(() => {
   .wv-value__main {
     font-size: 1.3rem;
   }
+  /* a note wraps to two or three lines here: it gives the track its height instead of sitting over it, or the
+     last line ran past the card's border (batch 21 audit, gear-more-01) */
+  .wv-track:has(> .wv-track__note) {
+    height: auto;
+    min-height: 1.4rem;
+  }
   .wv-track__note {
+    position: static;
     white-space: normal;
     line-height: 1.2;
     font-size: 0.72rem;

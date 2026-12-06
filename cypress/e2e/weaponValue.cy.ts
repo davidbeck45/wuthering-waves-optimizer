@@ -6,8 +6,10 @@
 // Kumokiri — so a wuwa_calc team preset (Cartethyia + Ciaccona + Chisa) is fieldable.
 import { configOptimizer } from "./calculator/data/Cartethyia/data";
 
-function seed(options: { empty?: boolean; fontScale?: number } = {}) {
+function seed(options: { empty?: boolean; fontScale?: number; verina?: boolean } = {}) {
   const character = JSON.parse(configOptimizer.data.character);
+  // Verina on Variation: in no team rotation the app has, so the row says "No team figure — …" in place of a bar
+  if (options.verina) character.characters.Verina = { weapon: "Variation" };
   if (!options.empty) {
     character.characters.Ciaccona = { weapon: "Cadenza" };
     character.characters.Chisa = { weapon: "Kumokiri" };
@@ -193,12 +195,20 @@ describe("weapon value", () => {
       [360, 800, 1],
     ]) {
       cy.viewport(width, height);
-      cy.visit("/weapons", seed({ fontScale }));
+      cy.visit("/weapons", seed({ fontScale, verina: true }));
       cy.get('[data-test-weapons-row="Ciaccona"]', { timeout: 120000 }).scrollIntoView();
       cy.get('[data-test-weapons-row="Ciaccona"]').should("be.visible");
       cy.get("[data-test-weapons-progress]", { timeout: 120000 }).should("not.exist");
       expectNoHorizontalScroll(`/weapons ${width} px`);
       cy.get('[data-test-weapons-row="Ciaccona"]').then(($row) => expect($row[0].getBoundingClientRect().right, "card inside the viewport").to.be.at.most(width));
+      // a note in place of the bar ("No team figure — …") wraps on a phone: it stays inside its card (gear-more-01)
+      cy.get(".wv-track__note").should("have.length.at.least", 1);
+      cy.get(".wv-track__note").each(($note) => {
+        const note = $note[0];
+        expect(note.scrollHeight, `"${note.textContent}" not cut`).to.be.at.most(note.clientHeight + 1);
+        const btn = note.closest(".wv-row__btn")!.getBoundingClientRect();
+        expect(note.getBoundingClientRect().bottom, `"${note.textContent}" inside its card`).to.be.at.most(btn.bottom);
+      });
       cy.get('[data-test-weapons-toggle="Ciaccona"]').click();
       cy.get('[data-test-weapons-detail="Ciaccona"] thead').should("have.css", "display", "none");
       expectNoHorizontalScroll(`/weapons ${width} px (row open)`);
