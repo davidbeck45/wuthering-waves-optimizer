@@ -95,7 +95,8 @@ installAskBackGuard(useRouter(), { sheetOpen: () => assistant.state.open && wind
   installSheetBackGuard(router, { sheetOpen: () => typeof document !== "undefined" && openPlusMenu(document) !== null, close: () => closePlusMenus(document) });
   installSheetBackGuard(router, { sheetOpen: () => typeof document !== "undefined" && openChromeDropdown(document) !== null, close: () => closeChromeDropdown(document) });
   router.afterEach((to, from) => {
-    if (to.path === from.path || typeof document === "undefined") return;
+    // not the visit's first page (no `from`): Ctrl+K pressed while that page's code loads must not be undone by its arrival
+    if (!from.matched.length || to.path === from.path || typeof document === "undefined") return;
     if (assistant.state.paletteOpen) assistant.setPaletteOpen(false);
     closePlusMenus(document);
   });
