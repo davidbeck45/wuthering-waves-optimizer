@@ -14,12 +14,13 @@ const VENDOR = new URL("../../../vendor/wuwa_calc/src/", import.meta.url).href;
 let E: RileyEngine;
 let run: any;
 let cancelRun: any;
+let traced: (names: string[]) => any; // eslint-disable-line no-unused-vars -- the parameter of a function type
 
 beforeAll(async () => {
   E = await loadRileyEngine();
   const T = await import(/* @vite-ignore */ VENDOR + "resonators/teams.ts");
   // a team by its three members, never by key (his keys move with every list update)
-  const traced = (names: string[]): any => {
+  traced = (names: string[]): any => {
     const i = (T.ALL_TEAMS as any[]).findIndex((t) => t.loadouts.map((l: any) => l.resonator.name).join() === names.join());
     expect(i, names.join(" · ")).toBeGreaterThanOrEqual(0);
     const team = T.ALL_TEAMS[i];
@@ -80,4 +81,25 @@ describe("importing a traced run of Riley's 4-rotation fight", () => {
     expect(cutOfHit({ ...h0, nextInput: swapIn }, CAST, INPUT)).toBeNull();
     expect(cutOfHit({ ...h0, cutAt: h0.action.cutFrame }, CAST, INPUT)).toBeNull();
   });
+
+  it("presses loop 3 itself where the loops differ: never loop 1 or 2, every Tune response kept, never the break", async () => {
+    // a Tune Hack team, read off a real run: Buling · Rebecca · Lucy's Tune Breaks do not fall once per loop (one in
+    // loops 1 and 2, two in loop 3, on his 87afee7), so each loop is its own list of presses, and since 87afee7 each
+    // response is a cast of its own (Cast.HackResponse) that the mapper must still press
+    const hack = traced(["Buling", "Rebecca", "Lucy"]);
+    const only = (k: number) => prepareTeamImport(engineOf(), { ...hack, rotationLines: [hack.rotationLines[k]], sectionSeconds: [hack.sectionSeconds[k]] });
+    const [l1, l2, l3, prepared] = await Promise.all([only(1), only(2), only(3), prepareTeamImport(engineOf(), hack)]);
+    expect(pressesOf(l1), "loop 1 and loop 3 must differ for this case to mean anything").not.toEqual(pressesOf(l3));
+    expect(pressesOf(prepared)).toEqual(pressesOf(l3));
+    expect(pressesOf(prepared)).not.toEqual(pressesOf(l1));
+    expect(pressesOf(prepared)).not.toEqual(pressesOf(l2));
+    // his Tune Hack responses are casts of their own since 87afee7: each one loop 3 plays is pressed, the break never
+    const CAST = E.stats.CAST_NAME as Record<number, string>;
+    const played = hack.rotationLines[3].flatMap((l: any) => E.teamrun.hitsOf(l)).filter((h: any) => /Response/.test(CAST[h.action.cast]!));
+    const pressed = prepared.actions.filter((a: any) => /Response/.test(a.key));
+    expect(played.length).toBeGreaterThan(0);
+    expect(pressed.reduce((n: number, a: any) => n + a.count, 0)).toBe(played.length);
+    expect(prepared.actions.filter((a: any) => /TuneBreak/.test(a.key))).toEqual([]);
+    expect(prepared.notPorted ?? []).toEqual([]);
+  }, 60_000);
 });
