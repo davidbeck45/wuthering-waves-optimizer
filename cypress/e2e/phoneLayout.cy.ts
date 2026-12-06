@@ -1219,7 +1219,14 @@ describe("phone layout", () => {
       const batch = $picker[0].closest("[data-test-phone-echo-batch]")!;
       const discordBot = batch.parentElement!.firstElementChild!;
       expect(discordBot, "Ryan's importer is in the same column").to.not.equal(batch);
-      expect(batch.getBoundingClientRect().top, "the phone import comes first").to.be.lessThan(discordBot.getBoundingClientRect().top);
+      // batch 21 (inventory-15): Ryan's Discord-bot importer is folded under its heading on a phone until asked
+      expect(getComputedStyle(discordBot).display, "Ryan's importer folded").to.equal("none");
+    });
+    cy.get("[data-test-phone-echo-discord-fold] button").click();
+    cy.get("[data-test-phone-echo-batch]").should(($batch) => {
+      const discordBot = $batch[0].parentElement!.firstElementChild!;
+      expect(getComputedStyle(discordBot).display, "Ryan's importer opened").to.not.equal("none");
+      expect($batch[0].getBoundingClientRect().top, "the phone import comes first").to.be.lessThan(discordBot.getBoundingClientRect().top);
     });
     cy.get("[data-test-phone-echo-batch-how]").should("not.have.attr", "open");
     cy.get("[data-test-phone-echo-batch-how] summary").should("contain.text", "How to take them").click();
