@@ -78,7 +78,7 @@ describe("a resonator's name as a filter where the cost's grant goes to one main
         expect(wanted(cost, [his]), `${his} at ${cost}`).toEqual(wanted(cost, [`${name} (main)`]));
       }
     }
-    // the screenshot: no team, where 49 teams of hers are in his list (their tag now in their main DPS role, his 87afee7)
+    // the screenshot: no team, where 49 teams of Sigrika's are in his list (their tag now in their main DPS role, his 87afee7)
     expect(wanted("s6r5mdps_s2r1", ["Sigrika S2R1 (main)"]).filter((key) => leads(M.TEAMS[key], "Sigrika")).length).toBeGreaterThan(0);
   }, SWEEP);
 
@@ -106,7 +106,7 @@ describe("a resonator's name as a filter where the cost's grant goes to one main
     M.resonatorFilters.set("Phrolova (main)", "include");
     settle();
     expect([...M.resonatorFilters]).toEqual([["Phrolova", "include"], ["Phrolova R1 (main)", "include"]]);
-    // the Without chip writes both roles (xm= and xr=): no team of hers is left, led or supported
+    // the Without chip writes both roles (xm= and xr=): no team of Phrolova's is left, led or supported
     const hidden = (cost: string): string[] => {
       M.filters.cost = cost;
       M.resonatorFilters.clear();

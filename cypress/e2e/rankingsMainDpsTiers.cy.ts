@@ -53,7 +53,7 @@ describe("wuwa_calc rankings: a Main DPS chip where the tier's upgrade goes to o
     cy.get("[data-test-rankings-chip-add='main']").click();
     cy.get("[data-test-rankings-chip-search]").type("Sigrika");
     cy.get("[data-test-rankings-chip-option='Sigrika']").click();
-    // the build a team she leads runs, not the S2R1 no team of hers does
+    // the build a team Sigrika leads runs, not the S2R1 no team of Sigrika's does
     cy.location("hash", { timeout: 60000 }).should("include", "m=SigrikaS6R5").and("include", "tc=s6r5ms2");
     // a phone's chip row names the pick on the group's own button
     cy.get("[data-test-rankings-chip-summary='main']").should("have.text", "Sigrika");
@@ -142,7 +142,7 @@ describe("wuwa_calc rankings: a Main DPS chip where the tier's upgrade goes to o
     cy.get(rows, { timeout: 60000 }).should(($rows) => {
       const text = [...$rows].map((r) => r.textContent ?? "");
       expect(text.length).to.be.greaterThan(2);
-      expect(text.every((t) => t.includes("Electro Rover")), "every row fields her").to.eq(true);
+      expect(text.every((t) => t.includes("Electro Rover")), "every row fields Electro Rover").to.eq(true);
       expect(text.some((t) => /Electro Rover S6(?!R)/.test(t)), "a team on her other loadout").to.eq(true);
     });
   });
