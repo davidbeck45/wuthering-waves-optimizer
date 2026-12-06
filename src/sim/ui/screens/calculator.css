@@ -8,3 +8,49 @@
    - Above each rule: what was wrong, at which size, and the audit finding it answers.
    - Theme colours and a11y.css's --wt-* tokens only. Tap targets in px (44), not rem.
    - Never `display: none` something a keyboard or a screen reader still needs: hide it for them too, or not at all. */
+
+/* 1. The v3 character picker (WorkspaceCharacterBrowser, an AppModal) is one card per row below 640 px: 65 cards, a
+      26,564 px list in a 423 px window, one character per screen (audit calc-03, 412 and 360 px at 130 % text).
+      phone.css § 5 gives classic's browsers two per row, keyed on classes the v3 grid does not carry. Same treatment
+      here, keyed on the picker's own button hook so no other dialog's grid is reached.
+      Matches: 1 grid while the picker is open in grid view, 0 on every other route and dialog. */
+@media (max-width: 639px) {
+  .app-modal__body > .grid.grid-cols-1:has([data-test-character-browse-select]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+  .app-modal__body > .grid.grid-cols-1:has([data-test-character-browse-select]) > .character__item {
+    margin-bottom: 0;
+  }
+  .app-modal__body > .grid.grid-cols-1:has([data-test-character-browse-select]) .card-body {
+    padding: 0.75rem 0.5rem;
+  }
+  .app-modal__body > .grid.grid-cols-1:has([data-test-character-browse-select]) .character__content {
+    gap: 0.5rem;
+  }
+  .app-modal__body > .grid.grid-cols-1:has([data-test-character-browse-select]) .card-title {
+    font-size: 0.95rem;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+  .app-modal__body > .grid.grid-cols-1:has([data-test-character-browse-select]) .btn {
+    width: 100%;
+    min-height: 44px;
+  }
+  /* In a 150 px card the build status ("In progress") ran under its chevron and the "Build Score: A 55%" badge
+     stuck out of the card at 360 px: both may take a second line instead. */
+  .app-modal__body > .grid.grid-cols-1:has([data-test-character-browse-select]) .app-rich-select__trigger {
+    gap: 0.25rem;
+    padding-inline: 0.25rem;
+  }
+  .app-modal__body > .grid.grid-cols-1:has([data-test-character-browse-select]) .app-rich-select__selected .whitespace-nowrap {
+    white-space: normal;
+  }
+  .app-modal__body > .grid.grid-cols-1:has([data-test-character-browse-select]) .badge {
+    height: auto;
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+  }
+}
