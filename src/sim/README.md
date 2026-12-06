@@ -7308,3 +7308,16 @@ The batch 21 audit's rankings rows, on Riley's DOM from the outside (never his f
 - **Keyboard:** `keyboardPass` (one of the post-render passes) makes the slot, ranking and share headings, each row's view rotation, share and pin buttons and links with names; `onTableKey` turns Enter and Space into his own click. No `role="tab"` (radioTabs.ts). `donutPass` names his donut and points to the member strip for who is who: his slices carry no member names in the DOM.
 - **Phone:** Riley's controls get 44 px rows and 24 px boxes under 640 px (his tabs keep his text size: at 130 % four no longer fit a row that does not scroll); the list head keeps the count whole and the unit line says what the % chip is; a phone on its side (`max-height: 520px`) scrolls the page and gives his table one screen.
 - **The page group switch** (`PageGroupTabs`) heads the account bar on a desktop and a tablet; a phone keeps its one-row bar.
+- **Second stretch (after 02:47).** The phone header's Tools+ trigger says "Tools+" under its icon and wears the bottom
+  bar's current-place pill on a plus page; the bottom bar's labels are capped at `min(.75rem, 3.1vw)` and its items keep
+  to a 36rem column at 768–1023 px (`ui/screens/shell.css`). Phone toasts: the newest two, a size smaller, above the
+  bottom bar. The Ask sheet on a phone is modal through `useModalSheet` (the backdrop and the sheet share one
+  `display: contents` root, so a tap on the backdrop still closes it). Escape closes Ryan's chrome dropdowns and leaves
+  focus on the trigger (`shell/dropdownEscape.ts`, the `wt-dd-shut` mark). A page may carry `short` in `plusPages.ts`:
+  the phone header's name only, for the eight that were cut at 360 px / 130 % (`cypress/e2e/shellHeaderLabels.cy.ts`
+  measures every registered page). The 404 page is on `.plus-page--narrow` and `PlusPageHeader`. The Tools+ menu and
+  More are also covered by Back on a visit's first page (a tick on every toggle and focus move makes their DOM state
+  reactive, so the opening tap pads the history). A thin bar shows while a page's code loads past 150 ms
+  (`shell/routeProgress.ts`). Route focus yields to any focus the player moved while the page loaded.
+- Not done: the palette's Recent group (row 9); tab titles were left as each view sets them ("<page> — Wuthering Waves
+  Calculator & Optimizer", one scheme already).
