@@ -44,7 +44,7 @@ describe("Team Rankings (wuwa_calc)", () => {
   it("imports the shown team as a Team Rotation (Wuthering Tools+)", () => {
     // a resonator filter keeps the first row importable: the unfiltered table can lead with a team the
     // app has no kit for yet (Riley's a54ec44 opens with Suoming), which the import rightly refuses
-    cy.visit("/rankings#r=Cartethyia");
+    cy.visit("/rankings#m=Cartethyia");
     cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
     cy.get(".skittle-root #app .gotodetail[data-team]", { timeout: 60000 }).first().click();
     cy.get(".skittle-root #topbar [data-test-rankings-import-team]").should("exist").click({ force: true });
@@ -206,11 +206,11 @@ describe("wuwa_calc rankings: My account tier (Wuthering Tools+)", () => {
     cy.importCharacterData(configOptimizer);
     // the account-first bar switches the cost through the hash (her own teams only, so the in-page
     // solve stays small); his aside then lists the new tier
-    cy.visit("/rankings#r=Cartethyia");
+    cy.visit("/rankings#m=Cartethyia");
     cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
     cy.get("[data-test-rankings-account-summary]").should("not.exist");
     cy.get("[data-test-rankings-mine]").click();
-    cy.location("hash", { timeout: 60000 }).should("include", "tc=mine").and("include", "r=Cartethyia");
+    cy.location("hash", { timeout: 60000 }).should("include", "tc=mine").and("include", "m=Cartethyia");
     cy.get("[data-test-rankings-account-summary]").should("contain.text", "1 of 1 set up");
     cy.get(".skittle-root #cost", { timeout: 60000 }).should("have.value", "mine");
     // only Cartethyia is set up; 4-stars and Rover forms count as owned. Since Riley's c37c7f4 his list
@@ -238,7 +238,7 @@ describe("wuwa_calc rankings: My account tier (Wuthering Tools+)", () => {
   it("keeps the account's solves between visits: a reload solves no team again", () => {
     cy.visit("/");
     cy.importCharacterData(configOptimizer);
-    cy.visit("/rankings#tc=mine&own=0&r=Cartethyia");
+    cy.visit("/rankings#tc=mine&own=0&m=Cartethyia");
     cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
     cy.get(".skittle-root .tgrid .trow:not(.thead):not(.tghost)", { timeout: 180000 }).should("have.length.at.least", 2);
     // his solve store (page/solvestore.ts) holds them under the account's key once the pass is done
@@ -266,7 +266,7 @@ describe("wuwa_calc rankings: My account tier (Wuthering Tools+)", () => {
   });
 
   it("saves the current filters as a named view and applies it again", () => {
-    cy.visit("/rankings#tc=mine&own=0&r=Cartethyia");
+    cy.visit("/rankings#tc=mine&own=0&m=Cartethyia");
     cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
     // Save and Forget live in one Views menu
     cy.get("[data-test-rankings-views]").click();
@@ -282,7 +282,7 @@ describe("wuwa_calc rankings: My account tier (Wuthering Tools+)", () => {
     cy.get("[data-test-rankings-views-current]").should("have.text", "Views");
     cy.get("[data-test-rankings-views]").click();
     cy.get('[data-test-rankings-view="Cartethyia at mine"]').click();
-    cy.location("hash", { timeout: 60000 }).should("include", "tc=mine").and("include", "own=0").and("include", "r=Cartethyia");
+    cy.location("hash", { timeout: 60000 }).should("include", "tc=mine").and("include", "own=0").and("include", "m=Cartethyia");
     cy.get("[data-test-rankings-views-current]").should("have.text", "Cartethyia at mine");
     cy.get("[data-test-rankings-views]").click();
     cy.get("[data-test-rankings-view-forget]").click();
@@ -295,7 +295,7 @@ describe("wuwa_calc rankings: one substat spread for every row (Wuthering Tools+
   it("runs every row at High Invest, then at the account's own builds, from the bar", () => {
     cy.visit("/");
     cy.importCharacterData(configOptimizer);
-    cy.visit("/rankings#r=Cartethyia");
+    cy.visit("/rankings#m=Cartethyia");
     cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
     cy.get("[data-test-rankings-subs]").should("have.value", "");
     cy.get("[data-test-rankings-subs]").select("h");
@@ -444,13 +444,15 @@ describe("wuwa_calc rankings: the account bar's tier, chips and Compare column (
   const rows = ".skittle-root .tgrid .trow:not(.thead):not(.tghost)";
 
   it("sets Riley's tier from the bar, with his own Team Cost box hidden", () => {
-    cy.visit("/rankings#r=Cartethyia");
+    cy.visit("/rankings#m=Cartethyia");
     cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
     cy.get(rows, { timeout: 60000 }).should("have.length.greaterThan", 0);
-    cy.get(".skittle-root .tcopt:has(#cost)").should("not.be.visible");
+    // since his 87afee7 the Team Cost select is a row of his Settings box: the box stays (DPR / DPS, Matrix), its Cost row goes
+    cy.get(".skittle-root .tcopt.settings").should("be.visible");
+    cy.get(".skittle-root .tcopt.settings .setrow:has(#cost)").should("not.be.visible");
     cy.get(".skittle-root .tcopt.note[data-note='readme']").should("not.be.visible");
     cy.get("[data-test-rankings-tier]").should("have.value", "").select("s6r5");
-    cy.location("hash", { timeout: 60000 }).should("include", "tc=s6r5").and("include", "r=Cartethyia");
+    cy.location("hash", { timeout: 60000 }).should("include", "tc=s6r5").and("include", "m=Cartethyia");
     cy.get(".skittle-root #cost", { timeout: 60000 }).should("have.value", "s6r5");
     cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
     cy.get(".skittle-root .tgrid", { timeout: 180000 }).should("contain.text", "Cartethyia S6R5");
@@ -481,7 +483,7 @@ describe("wuwa_calc rankings: the account bar's tier, chips and Compare column (
   });
 
   it("reads the Compare column as each team's share of the top row, or of a pinned row", () => {
-    cy.visit("/rankings#r=Cartethyia");
+    cy.visit("/rankings#m=Cartethyia");
     cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
     cy.get(".skittle-root .trow.thead .c.huehead", { timeout: 60000 }).should("have.text", "% of top");
     cy.get(`${rows} .c.baseline`).first().should("have.text", "100.0%").and("have.class", "wt-pct");
@@ -740,7 +742,7 @@ describe("wuwa_calc rankings: phone cards and the detail's member strip (Wutheri
   it("keeps Riley's grid on a desktop, and reads the account in the detail's member strip", () => {
     cy.visit("/");
     cy.importCharacterData(configOptimizer);
-    cy.visit("/rankings#tc=mine&r=Cartethyia");
+    cy.visit("/rankings#tc=mine&m=Cartethyia");
     cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
     cy.get(".skittle-root .tcwrap").should("be.visible");
     cy.get(cards).should("not.exist");
