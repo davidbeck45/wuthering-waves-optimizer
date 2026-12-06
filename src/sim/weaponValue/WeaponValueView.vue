@@ -651,9 +651,10 @@ onMounted(() => {
   background: oklch(var(--p));
   box-shadow: none;
 }
+/* the count in the chip's own colour: an extra 0.7 opacity read under AA on all nine themes (batch 21 audit, gear-more-08) */
 .wv-chipbtn__n {
   font-size: 0.68rem;
-  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
 }
 .wv-select,
 .wv-switch {

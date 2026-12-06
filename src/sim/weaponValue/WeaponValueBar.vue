@@ -342,7 +342,12 @@ const rowTitle = computed(() => {
   transform: translateX(-50%);
   font-size: 0.6875rem; /* 11 px: 0.58rem (9 px) was too small to read (a11y audit L8) */
   font-weight: 700;
-  color: oklch(var(--bc) / 0.55);
+  line-height: 1.2;
+  /* its own ground: it sits over the bar, where a dimmed label read at 1.8:1 on every theme (batch 21 audit, a11y-05) */
+  padding: 0 0.2em;
+  border-radius: 0.25rem;
+  color: oklch(var(--bc));
+  background: oklch(var(--b1));
 }
 .wv-track__note {
   position: absolute;

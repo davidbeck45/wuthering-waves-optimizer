@@ -64,6 +64,10 @@ describe("weapon value", () => {
     cy.get('[data-test-weapons-row="Ciaccona"]', { timeout: 120000 }).should("have.attr", "data-kind", "swap");
     cy.get("[data-test-weapons-progress]", { timeout: 120000 }).should("not.exist");
     cy.get("[data-test-weapons-row]").should("have.length", 3);
+    // the "R5" tick label sits over the bar on its own ground, and the filter counts are not dimmed again (AA on every
+    // theme: they read at 1.8:1 and 3:1, batch 21 audit a11y-05 / gear-more-08)
+    cy.get(".wv-tick__label").first().should("have.css", "background-color").and("not.match", /rgba\(0, 0, 0, 0\)|transparent/);
+    cy.get(".wv-chipbtn__n").first().should("have.css", "opacity", "1");
     cy.get('[data-test-weapons-row="Cartethyia"]').should("have.attr", "data-kind", "held").and("contain.text", "Defier's Thorn");
     cy.get('[data-test-weapons-row="Chisa"]').should("have.attr", "data-kind", "held").and("contain.text", "Kumokiri");
     // Ciaccona does not hold Woodland Aria: her bar is its R1, with the further refinements behind it
