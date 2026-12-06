@@ -133,3 +133,17 @@ html[data-theme-style="light"] .rv-svg-fill { fill: color-mix(in oklab, var(--hu
     white-space: nowrap;
   }
 }
+
+/* the play mode's section dots: the dot is the look, the button around it the target (28 px, WCAG's 24 and more) */
+.rv-dot-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 9999px;
+}
+.rv-dot-btn:focus-visible {
+  outline: 2px solid oklch(var(--p));
+  outline-offset: -2px;
+}

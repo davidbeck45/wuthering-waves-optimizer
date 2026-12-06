@@ -37,19 +37,26 @@
 
     <!-- progress + lap -->
     <div class="shrink-0 flex flex-col gap-2">
-      <div v-if="!compact" class="flex flex-wrap items-center gap-1" data-test-rotation-dots>
+      <!-- a 12 px dot in a 28 px button: a thumb aimed at the stage beside them jumped instead of advancing (batch 21 teamtools-05) -->
+      <div v-if="!compact" class="flex flex-wrap items-center -mx-2" data-test-rotation-dots>
         <template v-for="(s, i) in steps" :key="i">
-          <span v-if="i > 0 && s.section !== steps[i - 1]!.section" class="w-2"></span>
+          <span v-if="i > 0 && s.section !== steps[i - 1]!.section" class="w-1.5"></span>
           <button
             type="button"
-            class="size-3 rounded-full border border-base-content/30 transition-transform"
-            :class="[i === player.state.value.step ? 'scale-125 rv-hue-dot border-transparent' : i < player.state.value.step ? 'bg-base-content/40' : 'bg-transparent']"
-            :style="{ '--hue': hueOf(s.visit.member) }"
+            class="rv-dot-btn"
             :title="`${s.label}: ${member(s.visit.member).name}`"
             :aria-label="`Go to ${s.label}, ${member(s.visit.member).name}`"
+            :aria-current="i === player.state.value.step ? 'step' : undefined"
             :data-test-rotation-dot="i"
             @click.stop="player.jump(i)"
-          ></button>
+          >
+            <span
+              class="size-3 rounded-full border border-base-content/30 transition-transform"
+              :class="[i === player.state.value.step ? 'scale-125 rv-hue-dot border-transparent' : i < player.state.value.step ? 'bg-base-content/40' : 'bg-transparent']"
+              :style="{ '--hue': hueOf(s.visit.member) }"
+              aria-hidden="true"
+            ></span>
+          </button>
         </template>
       </div>
       <div class="flex items-center gap-2 tabular-nums" :class="compact ? 'text-xs' : 'text-sm'" data-test-rotation-lap>

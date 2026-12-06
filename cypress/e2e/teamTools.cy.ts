@@ -51,4 +51,32 @@ describe("team tools strip", () => {
     cy.location("search").should("eq", "?team=tt-t1");
     cy.get("[data-test-build-team-team]", { timeout: 30000 }).should("contain.text", "Cartethyia");
   });
+
+  it("gives each play-along section dot a target a thumb can press, the dots not overlapping (teamtools-05)", () => {
+    cy.viewport(412, 915);
+    cy.visit("/rotation#chars=Cartethyia,Ciaccona,Chisa", seed());
+    cy.get("[data-test-rotation-play-open]", ENGINE).click();
+    cy.get("[data-test-rotation-play]").should("be.visible");
+    cy.get("[data-test-rotation-dot]").should("have.length.at.least", 3).then(($dots) => {
+      const boxes = [...$dots].map((d) => d.getBoundingClientRect());
+      boxes.forEach((b, i) => {
+        expect(b.width, `dot ${i} width`).to.be.at.least(24);
+        expect(b.height, `dot ${i} height`).to.be.at.least(24);
+        expect(b.right, `dot ${i} inside the screen`).to.be.at.most(412);
+      });
+      for (let i = 1; i < boxes.length; i++) {
+        const a = boxes[i - 1]!, b = boxes[i]!;
+        const overlap = a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
+        expect(overlap, `dots ${i - 1} and ${i} overlap`).to.equal(false);
+      }
+    });
+    cy.get('[data-test-rotation-dot="2"]').click();
+    cy.get('[data-test-rotation-dot="2"]').should("have.attr", "aria-current", "step");
+  });
+
+  it("says the timeline's damage strip measures the shown range in wuwa_calc, not the whole fight (teamtools-03)", () => {
+    cy.viewport(1280, 900);
+    cy.visit("/rotation#chars=Cartethyia,Ciaccona,Chisa&tab=timeline", seed());
+    cy.get("[data-test-rotation-cumulative-range]", ENGINE).should("contain.text", "in the shown range").and("contain.text", "DPS in wuwa_calc");
+  });
 });
