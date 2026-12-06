@@ -199,4 +199,15 @@ describe("build history", () => {
     cy.location("search").should("contain", "char=Cartethyia");
     cy.get("[data-test-build-history-character]").should("have.value", "Cartethyia");
   });
+
+  it("opens like the other plus pages: the shared header and column, and the three first steps on an empty account", () => {
+    cy.viewport(1920, 1080);
+    cy.visit("/build-history");
+    cy.get("[data-test-build-history] [data-test-plus-head]").should("contain.text", "Build history");
+    cy.get("[data-test-build-history]").should(($page) => {
+      expect($page[0]!.getBoundingClientRect().width, "the page column").to.be.closeTo(88 * 16, 1);
+    });
+    cy.get("[data-test-build-history-empty] [data-test-empty-way]").should("have.length", 3);
+    cy.get('[data-test-build-history-empty] [data-test-empty-way="restore"]').should("have.attr", "href", "/backups#restore-file");
+  });
 });

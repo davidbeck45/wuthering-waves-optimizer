@@ -1,21 +1,18 @@
 <template>
   <Nav cur-page="build-history" :disable-mobile-nav="true"></Nav>
-  <div class="bh" data-test-build-history>
-    <header class="bh-head">
-      <h1 class="bh-h1">Build history</h1>
-      <p class="bh-intro bh-intro--long">
-        Earlier versions of a character's build, kept in this browser: what it was, what changed, and a way back. A version is
-        saved when you tap <b>Save this version</b>, and on its own just before Build my team, a restore or a Settings import
-        changes a build.
-      </p>
-      <p class="bh-intro bh-intro--short">Earlier versions of each build, kept in this browser: what changed, and a way back. Saved when you tap Save, and on its own before Build my team, a restore or an import.</p>
-    </header>
+  <div class="bh plus-page" data-test-build-history>
+    <PlusPageHeader title="Build history" class="bh-head">
+      Earlier versions of each build, kept in this browser: what changed, and a way back. A version is saved when you tap
+      <b>Save this version</b>, and on its own just before Build my team, a restore or an import changes a build.
+    </PlusPageHeader>
 
-    <div v-if="!options.length" class="bh-card bh-empty" data-test-build-history-empty>
-      <p class="font-semibold">No builds yet</p>
-      <p class="bh-muted">Set a character up in the calculator (a weapon or an echo), or import your data in Settings, and their builds show here.</p>
-      <RouterLink to="/" class="btn btn-primary btn-sm mt-3">Open the calculator</RouterLink>
-    </div>
+    <EmptyState
+      v-if="!options.length"
+      class="bh-empty"
+      title="No builds yet"
+      text="Set a character up (a weapon or an echo), or bring your account back, and the versions of their builds show here."
+      account
+      data-test-build-history-empty />
 
     <template v-else>
       <label class="bh-pick">
@@ -162,6 +159,8 @@ import { NOW_ID, useBuildHistory } from "./useBuildHistory";
 import { RestoreRefused } from "./restore";
 import { characterOptions, gearSummary, labelText, labelTone, pickCharacter, restoreItems, whenText } from "./view";
 import BuildHistoryDiff from "./BuildHistoryDiff.vue";
+import PlusPageHeader from "../ui/PlusPageHeader.vue";
+import EmptyState from "../ui/EmptyState.vue";
 import "./buildHistory.css";
 import { scrollBehavior } from "../a11y/shellA11y"; // smooth unless the system asks for less motion
 
