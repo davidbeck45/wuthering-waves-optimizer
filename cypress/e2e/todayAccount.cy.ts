@@ -150,6 +150,14 @@ describe("/today: the Tower check's last answer on the Endgame card (ideas-08)",
           .and("contain.text", "checked 3 h ago")
           .and("have.attr", "href", "/endgame");
         cy.get("[data-test-today-toa-check]").then(($a) => expect($a[0].getBoundingClientRect().height).to.be.at.least(44));
+        // the line is read from storage at the first paint: the endgame page's code never loads on /today (it was an
+        // import() after mount that came 8 to 12 s late on a busy machine and pushed the cards under it, batch 21 check)
+        cy.intercept("GET", "**/src/sim/endgame/useToa.ts*", (req) => {
+          req.reply({ delay: 20_000, statusCode: 503, body: "" });
+        }).as("toaModule");
+        cy.reload();
+        cy.get("[data-test-today-toa-check]", { timeout: 4000 }).should("contain.text", "Your teams: 1 of 2 floors cleared");
+        cy.get("@toaModule.all").should("have.length", 0);
         cy.window().then((win) => store(win, season - 1));
         cy.reload();
         cy.get("[data-test-today-toa-check]", { timeout: 15000 }).should("contain.text", `Check your teams again for Season ${season}`);

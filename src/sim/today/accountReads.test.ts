@@ -2,7 +2,8 @@
 import { describe, expect, it } from "vitest";
 import type { InvestItem } from "../account/investPlan";
 import { isSetUp } from "../myRankings/rankRoster";
-import { changeText, investByOf, investLineOf, toaLineOf, topItems } from "./accountReads";
+import { CHECK_KEY } from "../endgame/useToa";
+import { changeText, investByOf, investLineOf, readToaCheck, TOA_CHECK_KEY, toaLineOf, topItems } from "./accountReads";
 import { isSetUpCharacter } from "./accountFingerprint";
 
 const item = (id: string, gain: number, team: number | null, over: Partial<InvestItem> = {}): InvestItem =>
@@ -112,5 +113,28 @@ describe("toaLineOf: the Tower check's last answer on Today's Endgame card", () 
     expect(toaLineOf({ season: 42, computedAt: AT, results: "x" }, 42)).toEqual({ state: "none" });
     expect(toaLineOf({ season: 42, computedAt: Number.NaN, results: [r("f1", 100)] }, 42)).toEqual({ state: "none" });
     expect(toaLineOf({ season: 42, computedAt: AT, results: [] }, 42)).toEqual({ state: "none" });
+  });
+});
+
+describe("readToaCheck: the kept Tower check, read without the endgame page's code", () => {
+  const store = (v: string | null) => ({ getItem: (k: string) => (k === CHECK_KEY ? v : null) });
+  it("reads the key /endgame writes", () => {
+    expect(TOA_CHECK_KEY).toBe(CHECK_KEY);
+  });
+  it("reads a kept check, and nothing from junk, an older shape or a storage that throws", () => {
+    const check = { key: "k", season: 41, computedAt: 1, results: [] };
+    expect(readToaCheck(store(JSON.stringify({ v: 1, check })))).toEqual(check);
+    expect(readToaCheck(store("{not json"))).toBeNull();
+    expect(readToaCheck(store(JSON.stringify({ v: 0, check })))).toBeNull();
+    expect(readToaCheck(store(JSON.stringify({ v: 1, check: { season: 41 } })))).toBeNull();
+    expect(readToaCheck(store(null))).toBeNull();
+    expect(readToaCheck(null)).toBeNull();
+    expect(
+      readToaCheck({
+        getItem: () => {
+          throw new Error("SecurityError");
+        },
+      }),
+    ).toBeNull();
   });
 });

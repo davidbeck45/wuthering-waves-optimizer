@@ -290,9 +290,3 @@ export function useToa() {
     forgetClear,
   };
 }
-
-/** The last Tower check this browser kept (read only, for /today's Endgame card: batch 21, ideas-08); null when none
- *  or unreadable. Its `season` says whether it is still this season's. */
-export function readLastToaCheck(): ToaCheck | null {
-  return readStoredCheck();
-}

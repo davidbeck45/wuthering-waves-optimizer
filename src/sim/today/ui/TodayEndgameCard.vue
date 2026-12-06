@@ -75,7 +75,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, inject, onMounted, shallowRef } from "vue";
+import { computed, inject } from "vue";
 import { RouterLink, useRouter } from "vue-router";
 import { fmtDate, fmtDuration, fmtWhen } from "../format";
 import { DAY_MS as DAY } from "../resets";
@@ -83,8 +83,7 @@ import { sourceUrl } from "../rules";
 import { TODAY_KEY, type TodayModel } from "../useToday";
 import { isAppRoute } from "../../shell/navigation";
 import { fmtAgo } from "../../display/format";
-import { toaLineOf } from "../accountReads";
-import type { ToaCheck } from "../../endgame/toaRun";
+import { readToaCheck, toaLineOf } from "../accountReads";
 
 const t = inject(TODAY_KEY) as TodayModel;
 const router = useRouter();
@@ -92,15 +91,16 @@ const mode = computed(() => t.timeMode.value);
 const offset = computed(() => t.offsetHours.value);
 const m = computed(() => t.matrix.value);
 
-// the last Tower check /endgame kept: read after the first paint (useToa.ts carries the endgame page's code, so it is
-// loaded on its own, never on the way to the clock)
-const toaCheck = shallowRef<ToaCheck | null>(null);
-onMounted(() => {
-  import("../../endgame/useToa")
-    .then((mod) => (toaCheck.value = mod.readLastToaCheck()))
-    .catch(() => (toaCheck.value = null));
-});
-const toaLine = computed(() => toaLineOf(toaCheck.value, t.cycles.value.find((c) => c.rule.id === "toa")?.window?.season ?? null));
+// the last Tower check /endgame kept, read from storage at the first paint: no endgame code loads on /today, and the
+// line is there from the start (an import() after mount brought it 8 to 12 s late and pushed the cards under it)
+const toaCheck = (() => {
+  try {
+    return readToaCheck(localStorage);
+  } catch {
+    return null;
+  }
+})();
+const toaLine = computed(() => toaLineOf(toaCheck, t.cycles.value.find((c) => c.rule.id === "toa")?.window?.season ?? null));
 /** The version after the live one, where the app can name it: inside a Matrix cycle the versions count up by 0.1 (Kuro:
  *  the cycle "lasts from Version 3.5 to Version 3.8"). After the cycle's last version nothing says what the next one is
  *  called (2.8 was followed by 3.0), so none is named: null. */

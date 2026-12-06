@@ -91,7 +91,22 @@ export function investByOf(raw: string | null): "team" | "own" {
   }
 }
 
-// ── the Tower check's last answer (ideas-08): endgame/useToa.ts readLastToaCheck ──
+// ── the Tower check's last answer (ideas-08): what /endgame kept (endgame/useToa.ts CHECK_KEY) ──
+
+/** endgame/useToa.ts CHECK_KEY, written here so /today reads it without loading the endgame page's code; a test holds
+ *  the two together */
+export const TOA_CHECK_KEY = "wtplus:endgame:check";
+
+/** The kept Tower check, read the way /endgame reads it (useToa.ts readStoredCheck), synchronously at the first paint
+ *  (the line then never arrives late and pushes the cards under it); null for none, junk, or a storage that throws. */
+export function readToaCheck(storage: Pick<Storage, "getItem"> | null): { season?: unknown; computedAt?: unknown; results?: unknown } | null {
+  try {
+    const p = JSON.parse(storage?.getItem(TOA_CHECK_KEY) ?? "null");
+    return p?.v === 1 && p.check?.key && Array.isArray(p.check.results) ? p.check : null;
+  } catch {
+    return null;
+  }
+}
 
 export type ToaLine =
   | { state: "none" }
