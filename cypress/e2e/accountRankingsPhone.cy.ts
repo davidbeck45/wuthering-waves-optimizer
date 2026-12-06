@@ -158,7 +158,7 @@ describe("account and rankings pages on a phone (v3, 130 % text)", () => {
     cy.get('[data-test-account-kpi="r5"] .kpi__sub').should("be.visible").and("contain.text", "R5");
     // the v3 header names the page; the H1 stays for screen readers only (it repeated the title, ~50 px)
     cy.get(".nav-phone-header").should("contain.text", "My account");
-    cy.get(".acc-h1").should(($h) => expect($h[0]!.getBoundingClientRect().height).to.be.at.most(2));
+    cy.get("[data-test-account] .plus-h1").should(($h) => expect($h[0]!.getBoundingClientRect().height).to.be.at.most(2));
     expectNoHorizontalScroll("/account");
 
     cy.viewport(360, 800);

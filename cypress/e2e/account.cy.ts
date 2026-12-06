@@ -42,12 +42,11 @@ describe("my account", () => {
   it("shows three ways in when nothing is set up, and the hub marks the page", () => {
     cy.visit("/account", seed({ empty: true }));
     cy.get("[data-test-account-empty]").should("exist");
-    cy.get("[data-test-account-empty] [data-test-my-rankings-cta]").should("have.length", 3);
+    // the site's one empty state (src/sim/ui/EmptyState.vue): echoes, a character, a backup, in that order
+    cy.get("[data-test-account-empty] [data-test-empty-way]").then(($w) => expect([...$w].map((el) => el.getAttribute("data-test-empty-way"))).to.deep.equal(["echoes", "build", "restore"]));
     cy.get("[data-test-account-hero]").should("not.exist");
-    // Import opens the section the card names: it landed on Preferences, with the section list behind a phone's menu
-    cy.contains("[data-test-my-rankings-cta]", "Import your export").should("have.attr", "href", "/settings?section=backup-restore").click();
-    cy.location("pathname").should("eq", "/settings");
-    cy.get("[data-test-settings-export-copy]").should("be.visible");
+    cy.get("[data-test-account-empty] [data-test-empty-way=restore]").should("have.attr", "href", "/backups#restore-file").click();
+    cy.location("pathname").should("eq", "/backups");
     cy.visit("/account", seed({ empty: true }));
     cy.title().should("contain", "My account");
     // classic bar / v3 phone header: `btn-active`; v3 desktop rail: the rail item's own active class
