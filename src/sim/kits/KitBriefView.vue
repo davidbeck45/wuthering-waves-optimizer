@@ -15,6 +15,7 @@
         <CharacterAvatar :id="key" :size="76" dot :ring="elementColor(entry.element)" title="" />
         <div class="kit-head__body">
           <h1 class="kit-h1" data-test-kit-title>{{ name }}</h1>
+          <KitBannerLine :keys="[key, entry.appKey]" :owned="headSide?.owned === true" />
           <p class="kit-muted"><span class="kit-head__el" aria-hidden="true"></span>{{ entry.element }} · {{ entry.weapon }} · {{ tierLabel(entry.tier) }}</p>
           <div class="kit-row__meta">
             <span v-if="headSide?.owned" class="kit-chip kit-chip--own" data-test-kit-head-own :title="`On your account: sequence ${headSide.sequence}, ${weaponDisplayName(headSide.weapon)} at refinement rank ${headSide.refinement}`">
@@ -446,6 +447,7 @@
 // so; the one figure of this app's engine (the cached roster ranking's) is labelled as that. The briefs are a file of
 // their own, fetched here (load.ts): the page shows who it is about from the small index while they load, and Try again
 // fetches them again after a dropped connection.
+import KitBannerLine from "./KitBannerLine.vue"; // batch 21 (lane f-pull): the resonator on a running banner
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, toRaw, watch } from "vue";
 import { storeToRefs } from "pinia";
 import { useRoute, useRouter } from "vue-router";
