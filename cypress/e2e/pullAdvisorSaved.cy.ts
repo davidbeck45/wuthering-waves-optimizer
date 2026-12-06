@@ -46,4 +46,36 @@ describe("the Pull advisor keeps its answer", () => {
     cy.get("[data-test-convene-advisor-rescore]").click();
     cy.get("[data-test-convene-advisor-scored]", { timeout: 90000 }).should("have.text", "Scored just now");
   });
+
+  it("Today's Banners card says what each pull adds, from the saved answer, and each row opens the advisor at it", () => {
+    cy.clock(CARTETHYIA_RUN, ["Date"]);
+    cy.intercept("GET", `${NEWS}/ArticleMenu.json`, { body: [] });
+    // no answer yet: one line that points at the advisor
+    cy.visit("/today", seed);
+    cy.get("[data-test-today-banners-advisor]", { timeout: 30000 }).should("contain.text", "Worth pulling?");
+    cy.get("[data-test-today-banners-advisor] a").should("have.attr", "href", "/convene?tab=advisor");
+    cy.get("[data-test-today-banner-pull]").should("not.exist");
+
+    cy.visit("/convene?tab=advisor", seed);
+    cy.get('[data-test-convene-advisor-row="Cartethyia"]', { timeout: 90000 }).should("have.attr", "data-status", "ok");
+    cy.visit("/today", seed);
+    cy.get('[data-test-today-banner="Cartethyia"] [data-test-today-banner-pull]', { timeout: 30000 })
+      .invoke("text")
+      .should("match", /^\+\d+\.\d% to Cartethyia's damage · \d+\.\d\d% per 1,000 Astrite$/);
+    cy.get('[data-test-today-banner="Lucilla"] [data-test-today-banner-pull]').should("have.text", "Lucilla isn't on your account");
+    cy.get("[data-test-today-banners-scored]").should("contain.text", "From the Pull advisor, scored just now");
+    cy.get("[data-test-today-banners-advisor]").should("not.exist");
+    // a row is a link of a finger's height, and opens the advisor at that row
+    cy.get('[data-test-today-banner="Lucilla"] [data-test-today-banner-link]').then(($a) => {
+      expect($a[0].getBoundingClientRect().height, "row height").to.be.at.least(44);
+    });
+    cy.get('[data-test-today-banner="Lucilla"] [data-test-today-banner-link]').click();
+    cy.location("search").should("contain", "tab=advisor").and("contain", "focus=");
+    cy.get('[data-test-convene-advisor-row="Lucilla"]', { timeout: 30000 }).should("have.attr", "aria-current", "true");
+    cy.get('[data-test-convene-advisor-row="Lucilla"]').should(($r) => {
+      const r = $r[0].getBoundingClientRect();
+      expect(r.top, "focused row on screen").to.be.within(0, Cypress.config("viewportHeight") - 40);
+    });
+    cy.get("[data-test-convene-advisor-progress]").should("not.exist");
+  });
 });

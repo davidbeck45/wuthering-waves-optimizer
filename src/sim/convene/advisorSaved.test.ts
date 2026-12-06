@@ -79,6 +79,10 @@ describe("the line another page shows", () => {
     expect(adviceLineText(line({ kind: "weapon", itemName: "Azure Oath", gain: 0.0712, perThousand: 1.2 }))).toBe("+7.1% to Xuanling's damage · 1.20% per 1,000 Astrite");
   });
 
+  it("says in words when the next copy adds no damage to the resonator's own rotation", () => {
+    expect(adviceLineText(line({ characterName: "Suisui", gain: 0.0001, perThousand: 0.001 }))).toBe("adds no damage to Suisui's own rotation");
+  });
+
   it("says why there is no figure", () => {
     expect(adviceLineText(line({ status: "maxed", gain: null, perThousand: null }))).toBe("adds nothing: you have S6");
     expect(adviceLineText(line({ status: "maxed", kind: "weapon", gain: null, perThousand: null }))).toBe("adds nothing: Xuanling has it at R5");

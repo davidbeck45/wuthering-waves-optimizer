@@ -438,10 +438,13 @@ watch(
     if (!focus || !ready || focused === focus) return;
     focused = focus;
     await nextTick();
-    const el = document.querySelector(`[data-target-id="${CSS.escape(focus)}"]`);
-    if (!el) return;
-    const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 96, behavior: reduce ? "auto" : "smooth" });
+    // after the router's own scroll to the top of a new page (the pattern of /weapons?focus=)
+    setTimeout(() => {
+      const el = document.querySelector(`[data-target-id="${CSS.escape(focus)}"]`);
+      if (!el) return;
+      const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 96, behavior: reduce ? "auto" : "smooth" });
+    }, 120);
   },
   { immediate: true },
 );
