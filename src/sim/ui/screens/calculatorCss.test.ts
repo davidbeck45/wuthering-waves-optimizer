@@ -48,4 +48,12 @@ describe("calculator.css", () => {
     expect(captions.length).toBe(2);
     for (const rule of captions) expect(inMedia(rule)).toBe(false);
   });
+
+  it("hides the optimizer's repeated target name on rows 2-5 only, and with visibility (calc-05)", () => {
+    const rule = rules.find((r) => r.selector.includes("data-test-optimizer-workspace-leaderboard-row"));
+    expect(rule).toBeDefined();
+    expect(rule!.selector).toContain(':not([data-test-optimizer-workspace-leaderboard-row="0"])');
+    expect(rule!.toString()).toContain("visibility: hidden");
+    expect(rule!.toString()).not.toContain("display: none");
+  });
 });

@@ -105,3 +105,12 @@
   font-size: 0.7rem;
   color: oklch(var(--bc) / 0.75);
 }
+
+/* 6. Optimizer, "Top 5 loadouts": every row repeated the same long target name ("Aemeath S6R5 Everbright Polestar
+      R5 · Mornye + Lynae · S6R5 DPS · …"), on a phone cut to "Aemeath S6R…" five times (audit calc-05, the CSS half).
+      Row 1 keeps it, saying what the number column measures; rows 2-5 keep the empty space (the numbers stay in one
+      column) without the repeat. Hidden with visibility, so a screen reader also hears it once.
+      Matches on `/?screen=optimizer` after a run: up to 4 labels; 0 elsewhere. */
+[data-test-optimizer-workspace-results] [data-test-optimizer-workspace-leaderboard-row]:not([data-test-optimizer-workspace-leaderboard-row="0"]) > .flex-1.truncate {
+  visibility: hidden;
+}
