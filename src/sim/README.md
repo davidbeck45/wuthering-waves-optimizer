@@ -6976,3 +6976,14 @@ Checked at the seam: 38 unit tests (`ui/ui.test.ts`, `display/format.test.ts`); 
 themes (106 text nodes each, 0 under 4.5 : 1); no sideways scroll at 360 and 412 px with 130 % text; the info
 button by keyboard in a real browser (Enter opens with the keyboard in the panel, Escape closes and gives it back,
 a second one closes the first, scrolling closes it).
+
+## My account after batch 21 (2026-12-06) — `account/AccountView.vue`, `AccountHero.vue`, `buffConflicts/`, `gearMap/`, `materials/`, `levels/`
+
+The page David opens first on his phone had the best team 2,034 px down, under five notices (batch 21 audit, account-01).
+
+- **Order.** The shared header (`PlusPageHeader`: the source chip as its badge, `PageGroupTabs current="account"` as its nav, Score again as its action, one sentence of intro; the method is in the foot line), then the hero, then one `.plus-notices` stack (`data-test-account-notices`): saved-teams sync, buff conflicts, backup status, What's new. The Today strip comes after the stack. The page is on `.plus-page`. An empty account shows `EmptyState account` (echoes → a character → restore a backup) and nothing else: no Today, no What's new.
+- **Buff conflicts, compact** (`BuffConflictNotices compact`, /account only): each build is its headline line; the figures, "What each one does", the choice and the Keep only buttons wait in a `<details>` ("Review the figures and fix it", `data-test-buff-conflict-review`). "Hide until it changes" stores the sorted conflict ids (`buffConflicts/hidden.ts`, `wtplus:buffConflicts:hidden`, a preference that Delete keeps): a new pair, or one fixed, changes the signature and the notice is back. While hidden, one line says how many and offers Show. The drawer and /my-rankings keep the full notice.
+- **Tiles.** Beside the best team (1024 px and up) the six tiles are stretched to the hero card's height: the label at the top, the figure and its bar in the middle, the line under it at the foot (auto margins on `.kpi__value` / `.kpi__sub`). The team tile is "Teams you can field" ("Fieldable" on a phone) with `teamsSubLine()`: "3 saved · 43 stock" (/my-rankings counts the saved ones as "Saved teams").
+- **Hero tint** 12 % (was 26 %: the links and chips read 3.97 : 1 on dark).
+- **Gear map marks** are `++ + = − −−` (were E G A B P, which contradicted the build-score grade letters on the same page); a cell with no roll is `?`, not a dash, which would read as Below average.
+- **Levels not saved.** When nothing is saved below the top, Cost to max and What each level is worth open on From level 1 and now say so (`levelOneNote()` in `materials/costToMax.ts`), with Open in the calculator.
