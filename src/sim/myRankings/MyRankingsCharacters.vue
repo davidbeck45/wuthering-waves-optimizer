@@ -217,6 +217,7 @@
 // a row opens into tabs (What if · Substats · Rotations · Rankings ▸), skeleton rows while scoring.
 import EnergyCharacterFloor from "../energy/EnergyCharacterFloor.vue";
 import { computed, nextTick, ref, watch } from "vue";
+import { useRoute, useRouter } from "vue-router";
 import CharacterAvatar from "../display/CharacterAvatar.vue";
 import WeaponIcon from "../display/WeaponIcon.vue";
 import PresetNameLabel from "../display/PresetNameLabel.vue";
@@ -289,9 +290,34 @@ function upgradeTitle(c: CharacterRank, u: UpgradeView): string {
 const open = ref<Record<string, Tab | undefined>>({});
 function toggle(c: CharacterRank): void {
   open.value = { ...open.value, [c.id]: open.value[c.id] ? undefined : c.bestRotation ? "whatif" : "rotations" };
+  showInAddress(c.id, open.value[c.id]);
 }
 function select(c: CharacterRank, tab: Tab): void {
+  openRow(c, tab);
+  showInAddress(c.id, tab);
+}
+function openRow(c: CharacterRank, tab: Tab): void {
   open.value = { ...open.value, [c.id]: tab };
+}
+// the row the player last opened goes in the address (?focus=&tab=, the deep link below reads; a replace, so Back is
+// not one more step) and comes out when it is closed: Back from one of its links returns to it open (journeys J10)
+const route = useRoute();
+const router = useRouter();
+function showInAddress(id: string, tab: Tab | undefined): void {
+  if (!route || !router) return;
+  const query = { ...route.query };
+  if (tab) {
+    if (query.focus === id && query.tab === tab) return;
+    query.focus = id;
+    query.tab = tab;
+    // the deep-link watch below sees its own address: the row is open and on screen already, no select, no scroll
+    focused = scrolled = `${id}:${tab}`;
+  } else {
+    if (query.focus !== id) return;
+    delete query.focus;
+    delete query.tab;
+  }
+  void router.replace({ query });
 }
 // a deep link opens its row once, the first time that character's rank is on the page, and scrolls to it once every
 // character is in: during a progressive run rows scored later sort in above it (ids are scored A–Z, shown by damage)
@@ -307,7 +333,7 @@ watch(
     if (!c) return;
     if (focused !== key) {
       focused = key;
-      select(c, f.tab === "substats" && !c.bestRotation ? "rotations" : f.tab);
+      openRow(c, f.tab === "substats" && !c.bestRotation ? "rotations" : f.tab);
     }
     if (props.pending > 0 || scrolled === key) return;
     scrolled = key;
