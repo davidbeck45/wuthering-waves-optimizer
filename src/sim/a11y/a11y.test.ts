@@ -191,3 +191,16 @@ describe("the rail's inactive labels (a11y-08, batch 21)", () => {
     expect(contrast(over(oklchToRgb(v["--bc"]!), alpha, bg), bg)).toBeGreaterThanOrEqual(4.5);
   });
 });
+
+describe("a dimmed line with a coloured word in it (a11y-06, batch 21)", () => {
+  it.each(["50", "60", "70"])("opacity-%s: a line holding a link or a status-coloured word is dimmed by colour, not opacity", (a) => {
+    expect(css).toContain(`.opacity-${a}:has(a[href], .text-primary, .link-primary, .text-secondary, .text-accent, .text-info, .text-success, .text-warning, .text-error):not(`);
+  });
+  it.each(THEME_OPTIONS)("%s: primary text through opacity-60 failed, at full strength it reads", (theme) => {
+    const v = varsOf(theme);
+    const t = tokensOf(theme);
+    const bg = oklchToRgb(v["--b1"]!);
+    const p = statusText(v, t, "p");
+    expect(contrast(p, bg)).toBeGreaterThanOrEqual(4.5);
+  });
+});
