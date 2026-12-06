@@ -301,11 +301,6 @@ const progressValue = computed(() => {
 <style scoped>
 /* the season card sits in the header's actions: on a phone it takes the row, so its region picker keeps one line */
 @media (max-width: 639.98px) {
-  /* the page's old phone gutter: the plan's stage rows need the room (the kill time beside the stars was cut at 360 px
-     with the shared 1rem, critLuck.cy.ts) */
-  .toa.plus-page {
-    --plus-gutter: 0.75rem;
-  }
   .toa :deep(.plus-head__actions) {
     flex: 1 1 100%;
     min-width: 0;

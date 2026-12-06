@@ -43,7 +43,8 @@
           </h3>
           <ol class="flex flex-col divide-y divide-base-300">
             <!-- phones: floor, portraits, time and crests on one line, the names on their own full-width line below -->
-            <li v-for="f in t.floors" :key="f.id" class="py-2 flex flex-wrap sm:flex-nowrap items-center gap-x-2 gap-y-0.5 min-w-0" :data-test-toa-stage="f.id">
+            <!-- phones: gaps of 0.375rem, so the kill time keeps its room inside the shared 1rem page gutter at 360 px / 130 % -->
+            <li v-for="f in t.floors" :key="f.id" class="py-2 flex flex-wrap sm:flex-nowrap items-center gap-x-1.5 sm:gap-x-2 gap-y-0.5 min-w-0" :data-test-toa-stage="f.id">
               <div class="w-10 sm:w-12 shrink-0 leading-tight">
                 <div class="text-sm font-semibold">F{{ f.floor }}</div>
                 <div class="text-[0.65rem] opacity-60 tabular-nums">{{ f.cost }} Vigor</div>

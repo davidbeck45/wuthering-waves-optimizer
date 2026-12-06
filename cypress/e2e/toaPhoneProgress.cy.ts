@@ -29,7 +29,7 @@ describe("ToA clear check on a phone (/endgame)", () => {
     });
   });
 
-  it("keeps the season badge and the countdown each on one line at 360 px, 130 % text", () => {
+  it("keeps the season badge and the countdown each on one line, inside the shared page gutter, at 360 px, 130 % text", () => {
     cy.viewport(360, 800);
     // a countdown in hours and minutes ("23 h 49 m"), the longest it reads: season 42 ends 2026-12-06 20:00 UTC
     cy.clock(Date.UTC(2026, 11, 5, 20, 11), ["Date"]);
@@ -48,6 +48,11 @@ describe("ToA clear check on a phone (/endgame)", () => {
       // one line: the text fits the pill's box (it broke to "Season / 42" with "42" hanging under the pill)
       expect(b.scrollHeight, "the badge's text height against its box").to.be.at.most(b.clientHeight + 1);
       expect(b.scrollWidth, "the badge's text width against its box").to.be.at.most(b.clientWidth + 1);
+    });
+    cy.get("[data-test-toa]").then(($p) => {
+      // the shared page gutter (1rem), so the page's left edge sits where every other page's does on a phone
+      const rem = parseFloat(getComputedStyle($p[0]!.ownerDocument.documentElement).fontSize);
+      expect(parseFloat(getComputedStyle($p[0]!).paddingLeft), "the Tower page's gutter").to.be.closeTo(rem, 0.5);
     });
     cy.get("[data-test-toa-countdown]").then(($c) => {
       // "23 h 49 m" on one line: one client rect for the countdown's text
