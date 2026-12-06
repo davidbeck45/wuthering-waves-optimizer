@@ -316,8 +316,12 @@ describe("my account: with what you own", () => {
       // tap targets: layout px (Cypress's Electron leaves classic's page-enter scale at 95 %)
       cy.get('[data-test-account-own-go="Cartethyia:echoes"]').should(($a) => expect($a[0]!.offsetHeight).to.be.at.least(40));
       cy.get("[data-test-account-own-check]").should(($b) => expect($b[0]!.offsetHeight).to.be.at.least(36));
-      // the row's words use the width under the figure: the to-do line is wider than half the screen
-      cy.get(`${CART} .own-row__todo`).should(($t) => expect($t[0]!.getBoundingClientRect().width).to.be.greaterThan(width * 0.6));
+      // the row's words use the width under the figure: the to-do line runs on under the gain figure, to its right edge
+      // (it was "wider than 60 % of the screen": the shared page column's gutter, batch 21, made that a measure of the gutter)
+      cy.get(`${CART} .own-row__gain`).then(($g) => {
+        const gain = $g[0]!.getBoundingClientRect();
+        cy.get(`${CART} .own-row__todo`).should(($t) => expect($t[0]!.getBoundingClientRect().right).to.be.at.least(gain.right - 2));
+      });
       cy.get(`${CART} .own-row__main`).click();
       cy.get('[data-test-account-drawer-own-row="Cartethyia:echoes"]').should("exist");
       cy.get('[data-test-account-drawer-own-go="Cartethyia:echoes"]').should(($a) => expect($a[0]!.offsetHeight).to.be.at.least(36));
