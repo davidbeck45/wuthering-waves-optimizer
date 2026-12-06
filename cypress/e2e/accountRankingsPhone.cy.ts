@@ -112,7 +112,10 @@ describe("account and rankings pages on a phone (v3, 130 % text)", () => {
     expectNoHorizontalScroll("/rankings detail");
   });
 
-  it("keeps the Ask button off /build-team's Build bar", () => {
+  // In the classic screens, the one test of this file that is: a v3 phone has had Ask in its header since 2026-11-23,
+  // at the top of the screen, and from then on this check compared the Build bar with a button that could never meet it.
+  // The floating button it was written for is the classic screens' now.
+  it("keeps the floating Ask button off /build-team's Build bar (the classic screens)", () => {
     const character = JSON.parse(configOptimizer.data.character);
     character.characters.Ciaccona = { weapon: "WoodlandAria" };
     character.characters.Chisa = { weapon: "Kumokiri" };
@@ -123,13 +126,17 @@ describe("account and rankings pages on a phone (v3, 130 % text)", () => {
       v3Seed((win) => {
         win.localStorage.setItem("character", JSON.stringify(character));
         win.localStorage.setItem("teamRotations", JSON.stringify({ teams: [team], favoriteTeamIds: [], favoritePresetNames: [] }));
+        const settings = JSON.parse(win.localStorage.getItem("settings") ?? "{}");
+        settings.config = { ...settings.config, useClassicUi: true };
+        win.localStorage.setItem("settings", JSON.stringify(settings));
       }),
     );
+    cy.get("#navbar-container .navbar", { timeout: 30000 }).should("exist");
     cy.get('[data-test-build-team][data-phase="plan"]', { timeout: 90000 }).should("exist");
-    cy.get("[data-test-ai-open]").should("be.visible");
+    cy.get(".wt-ask-button").should("be.visible");
     cy.get("[data-test-build-team-run]").should(($run) => {
       const run = $run[0]!.getBoundingClientRect();
-      const ask = Cypress.$("[data-test-ai-open]")[0]!.getBoundingClientRect();
+      const ask = Cypress.$(".wt-ask-button")[0]!.getBoundingClientRect();
       expect(ask.bottom, "Ask above the Build bar").to.be.at.most(run.top);
       // a tap on the button's right end builds; it used to open the assistant
       const hit = $run[0]!.ownerDocument.elementFromPoint(run.right - 6, run.top + run.height / 2);

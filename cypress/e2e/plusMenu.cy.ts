@@ -6,6 +6,17 @@ import { configOptimizer } from "./calculator/data/Cartethyia/data";
 
 const GROUPS = ["My account", "Rankings", "Teams", "Echoes and weapons", "More"];
 
+/** the classic screens, said out loud: the support file's classic default only reaches a browser with no settings */
+function classic() {
+  return {
+    onBeforeLoad(win: Window) {
+      const settings = JSON.parse(win.localStorage.getItem("settings") ?? "{}");
+      settings.config = { ...settings.config, useClassicUi: true };
+      win.localStorage.setItem("settings", JSON.stringify(settings));
+    },
+  };
+}
+
 function v3(options: { fontScale?: number } = {}) {
   return {
     onBeforeLoad(win: Window) {
@@ -158,7 +169,12 @@ describe("the Tools+ menu in sections", () => {
     cy.get("#wt-app .contain > .content").should(($c) => {
       expect(room($c), "room left at the end for a floating Ask").to.be.at.most(24);
     });
-    cy.visit("/backups");
+    // really classic: the support file's default applies only to a browser without settings, and the v3 visit above
+    // left its own. Without this the page was v3 again, and the two checks passed on its first moments, before the
+    // header had arrived (the floating button stood there until then; PlusShell.vue, after the push of batch 21)
+    cy.visit("/backups", classic());
+    cy.get("#navbar-container .navbar").should("exist"); // the classic bar is in
+    cy.get("[data-test-ai-open-header]").should("not.exist");
     cy.get(".wt-ask-button").should("be.visible");
     cy.get("#wt-app .contain > .content").should(($c) => {
       expect(room($c), "the classic UI still clears its floating Ask (48 px)").to.be.at.least(48);
@@ -174,8 +190,9 @@ describe("the Tools+ menu in sections", () => {
     cy.get("[data-test-ai-close]:visible").click();
     cy.get("[data-test-ai-panel]").should("not.be.visible");
     cy.get("[data-test-ai-open-header]").should("have.focus");
-    // the classic UI (the support file's default) has no v3 header: the floating button is still there
-    cy.visit("/account");
+    // the classic UI has no v3 header: the floating button is still there (really classic, see classic() above)
+    cy.visit("/account", classic());
+    cy.get("#navbar-container .navbar").should("exist"); // the classic bar is in
     cy.get(".wt-ask-button").should("be.visible");
     cy.get("[data-test-ai-open-header]").should("not.exist");
   });
