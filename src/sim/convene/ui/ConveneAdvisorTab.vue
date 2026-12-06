@@ -489,6 +489,15 @@ function openInCalculator(key: string | null): void {
 </script>
 
 <style scoped>
+/* the simulator button names the step ("Odds for Firstlight's Herald R1 in the simulator"): on a phone at 130 % text
+   it wraps inside the row instead of widening the page (as ConveneNewResonator's "Check <name> on my account") */
+[data-test-convene-advisor-simulate] {
+  max-width: 100%;
+  height: auto;
+  padding-block: 0.25rem;
+  white-space: normal;
+  text-align: left;
+}
 .summary {
   display: flex;
   gap: 0.75rem;

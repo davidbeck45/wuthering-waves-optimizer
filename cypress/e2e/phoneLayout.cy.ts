@@ -1479,4 +1479,34 @@ describe("phone layout", () => {
     });
     expectNoHorizontalScroll("/convene's Pull advisor");
   });
+
+  it("keeps the Pull advisor's \"Odds for <name> in the simulator\" buttons inside 360 and 412 px at 130 % text", () => {
+    // inside 3.4 Phase II, the fixture's Cartethyia on the banner (pullAdvisorSaved.cy.ts' clock); Date only
+    cy.clock(Date.UTC(2026, 5, 25, 12, 0, 0), ["Date"]);
+    for (const width of [375, 427]) {
+      // +15 px: Electron's scrollbar leaves the page the phone's 360 / 412 px
+      cy.viewport(width, 780);
+      cy.intercept("GET", "https://hw-media-cdn-mingchao.kurogame.com/akiwebsite/website2.0/json/G152/en/ArticleMenu.json", { body: [] });
+      cy.visit("/convene?tab=advisor", {
+        onBeforeLoad(win: Window) {
+          win.localStorage.setItem("settings", JSON.stringify({ config: { useClassicUi: false }, labs: {} }));
+          win.localStorage.setItem("character", configOptimizer.data.character);
+          win.localStorage.setItem("inventory", configOptimizer.data.inventory);
+        },
+        onLoad(win: Window) {
+          const style = win.document.createElement("style");
+          style.textContent = "html { font-size: 130%; }";
+          win.document.head.appendChild(style);
+        },
+      });
+      cy.get("[data-test-convene-advisor-simulate]", { timeout: 90000 }).should("have.length.at.least", 1);
+      // the fixture's label may be short: give the first button the longest one seen on David's account
+      cy.get("[data-test-convene-advisor-simulate]").first().then(($b) => $b.text("Odds for Firstlight's Herald R1 in the simulator"));
+      cy.get("[data-test-convene-advisor-simulate]").should(($buttons) => {
+        const page = $buttons[0]!.ownerDocument.documentElement.clientWidth;
+        for (const b of $buttons) expect(b.getBoundingClientRect().right, `"${b.textContent!.trim()}" inside the screen`).to.be.at.most(page + 1);
+      });
+      expectNoHorizontalScroll(`/convene's Pull advisor at ${width - 15} px`);
+    }
+  });
 });
