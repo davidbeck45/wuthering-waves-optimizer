@@ -525,11 +525,6 @@ function echoChipText(e: EchoMatch): string {
 </script>
 
 <style scoped>
-/* the header's intro is held to 75ch, and at 88rem that fits beside the title: keep it under the title like every
-   other page (the shared fix is in the batch 21 report for ui.css, .plus-head__sub) */
-.share-page :deep(.plus-head__title) {
-  flex-basis: 100%;
-}
 .share-page__skeleton {
   aspect-ratio: 1200 / 630;
 }
