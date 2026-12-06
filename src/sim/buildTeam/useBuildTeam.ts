@@ -80,6 +80,31 @@ export const TEAM_CHANGED_TEXT = "Your builds or teams changed after this team w
 
 const requestKey = (r: TeamRequest & { only?: string | null }): string => JSON.stringify([r.teamId ?? null, r.members ?? [], r.key ?? null, r.only ?? null, r.rankedTeam ?? null]);
 
+/** sessionStorage: the saved team this tab last opened a plan for, marked "Last opened" first in the pick list (batch 21,
+ *  ideas-12). Per tab: another tab keeps its own. A refused storage keeps nothing and marks nothing. */
+export const LAST_TEAM_KEY = "wtplus:buildTeam:lastTeam";
+export function rememberLastTeam(teamId: string, session: Pick<Storage, "setItem"> | null = sessionArea()): void {
+  try {
+    session?.setItem(LAST_TEAM_KEY, teamId);
+  } catch {
+    /* storage refused: nothing kept */
+  }
+}
+export function lastOpenedTeam(session: Pick<Storage, "getItem"> | null = sessionArea()): string | null {
+  try {
+    return session?.getItem(LAST_TEAM_KEY) || null;
+  } catch {
+    return null;
+  }
+}
+function sessionArea(): Storage | null {
+  try {
+    return typeof window === "undefined" ? null : window.sessionStorage;
+  } catch {
+    return null;
+  }
+}
+
 export function useBuildTeam() {
   const characterStore = useCharacterStore();
   const inventoryStore = useInventoryStore();
@@ -235,6 +260,7 @@ export function useBuildTeam() {
       return;
     }
     team.value = spec;
+    if (request.teamId) rememberLastTeam(request.teamId);
     loadedOn = accountFingerprint(stores());
     only.value = request.only && spec.characterIds.includes(request.only) ? request.only : null;
     phase.value = "loading";

@@ -21,7 +21,7 @@
           <span class="bt-picker__text">
             <PresetNameLabel :name="t.name" source="yours" :owned="owned" :max-chips="2" />
             <span class="bt-picker__meta">
-              {{ t.actions ? `${t.actions} actions` : "no rotation yet" }}
+              <template v-if="t.id === last"><b data-test-build-team-last>Last opened</b> · </template>{{ t.actions ? `${t.actions} actions` : "no rotation yet" }}
               <template v-if="t.unready.length"> · <span class="text-warning">not set up: {{ t.unready.map(characterDisplayName).join(", ") }}</span></template>
             </span>
           </span>
@@ -40,11 +40,14 @@ import { computed } from "vue";
 import CharacterAvatar from "../display/CharacterAvatar.vue";
 import PresetNameLabel from "../display/PresetNameLabel.vue";
 import { characterDisplayName } from "../display/names";
+import { lastOpenedTeam } from "./useBuildTeam";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const props = defineProps<{ teams: any[]; characters: Record<string, any> }>();
 
 const owned = computed(() => Object.keys(props.characters ?? {}));
+/** the team this tab last opened a plan for (useBuildTeam.ts): first in the list, marked */
+const last = lastOpenedTeam();
 const rows = computed(() =>
   (props.teams ?? [])
     .map((t) => {
@@ -52,6 +55,6 @@ const rows = computed(() =>
       return { id: t.id as string, name: String(t.name ?? "Team"), ids, actions: (t.actions ?? []).length, unready: ids.filter((id) => !props.characters?.[id]?.weapon) };
     })
     .filter((t) => t.ids.length)
-    .sort((a, b) => a.unready.length - b.unready.length || b.actions - a.actions || a.name.localeCompare(b.name)),
+    .sort((a, b) => Number(b.id === last) - Number(a.id === last) || a.unready.length - b.unready.length || b.actions - a.actions || a.name.localeCompare(b.name)),
 );
 </script>
