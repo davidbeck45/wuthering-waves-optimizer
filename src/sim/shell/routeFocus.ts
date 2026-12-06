@@ -70,8 +70,9 @@ export function installRouteFocus(router: Pick<Router, "afterEach">, opts: Route
       if (name) say(name);
       if (!heading || focusIsHeld(doc)) return;
       const active = doc.activeElement;
-      // the page chose a place of its own while it loaded
-      if (active && active !== before && active !== doc.body && mainOf(doc)?.contains(active)) return;
+      // focus moved since the move began: the page chose a place of its own while it loaded (/rankings' search), or the
+      // player already pressed on into something (the bottom bar's More, a focus dropdown a steal would close)
+      if (active && active !== before && active !== doc.body) return;
       focusHeading(heading);
     };
     // the new page renders after this hook: look once it has

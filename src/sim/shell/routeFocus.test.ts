@@ -92,4 +92,16 @@ describe("routeFocus: a move to another page focuses its heading and says its na
     expect(say).toHaveBeenCalledWith("Weapons");
     expect(document.activeElement).toBe(document.body);
   });
+
+  it("keeps focus the player moved into the chrome while the page loaded (a focus dropdown would close)", () => {
+    const router = fakeRouter();
+    const say = vi.fn();
+    installRouteFocus(router as never, { title: () => "Today", say });
+    document.body.innerHTML = `<nav><div class="dropdown"><div tabindex="0" id="more">More</div></div></nav><div data-wt-main></div>`;
+    router.move("/today", "/account");
+    document.getElementById("more")!.focus();
+    document.querySelector("[data-wt-main]")!.innerHTML = `<h1 data-visible>Today</h1>`;
+    vi.advanceTimersByTime(300);
+    expect(document.activeElement?.id).toBe("more");
+  });
 });
