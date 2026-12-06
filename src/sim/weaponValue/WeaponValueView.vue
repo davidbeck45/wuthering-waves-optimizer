@@ -44,8 +44,8 @@
 
     <section v-if="!setUpCount" data-test-weapons-empty>
       <MyRankingsEmpty
-        title="Import your account first"
-        text="No character has a weapon equipped yet. Bring your account in (Settings › Backup & Restore) or build someone, and this page scores every signature and alternative on your real builds and teams." />
+        title="Every weapon, scored on your real builds"
+        text="No character has a weapon equipped yet. Bring your account in or build someone, and this page scores every signature and alternative on your real builds and teams." />
     </section>
 
     <template v-else>
