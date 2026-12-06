@@ -27,6 +27,8 @@
   <ShareSheetHost v-if="shareRequest" />
   <AnatomySheetHost v-if="anatomyRequest" />
   <WelcomeCard v-if="showWelcome" @dismiss="hideWelcome" />
+  <!-- the loading frame, kept up until the first page's own code has arrived (perf/BootHold.vue) -->
+  <BootHold />
 </template>
 
 <script setup lang="ts">
@@ -65,6 +67,7 @@ import { PLUS_PAGES } from "./plusPages";
 import { focusReturn, installSkipLink, isPlusPath, markMain, setPlusScope } from "../a11y/shellA11y";
 import { installAnnouncer } from "../a11y/announcer";
 import { installCalculatorPlus } from "../calculator/install";
+import BootHold from "../perf/BootHold.vue";
 
 const AssistantPanel = defineAsyncComponent(() => import("../ai/ui/AssistantPanel.vue"));
 const AiSettingsDialog = defineAsyncComponent(() => import("../ai/ui/AiSettingsDialog.vue"));

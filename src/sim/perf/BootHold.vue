@@ -4,8 +4,9 @@
      chunk (every route is lazy, the calculator too), and each page draws the nav itself: between the mount and that
      chunk's arrival the screen was the bare page colour with only the Ask button on it. Measured on the production
      build, slow 4G and a 4x slower CPU: frame at 1.3 s, gone at 2.3 s, page at 6.3 s. This draws the same skeleton
-     again, fixed over the empty layout (.wt-boot-hold, in appShell.ts's inline CSS), until the router's first
-     navigation has ended: resolved, redirected or failed (a failed one must not leave a frame over the error).
+     again, fixed over the empty layout (.wt-boot-hold, in appShell.ts's inline CSS: over the page column, under the
+     Ask button and everything else the shell has ready), until the router's first navigation has ended: resolved,
+     redirected or failed (a failed one must not leave a frame over the error).
      The page and this frame's removal land in the same flush, so no frame shows both or neither. -->
 <template>
   <div v-if="holding" class="wt-boot-hold" data-test-boot-hold v-html="SKELETON"></div>

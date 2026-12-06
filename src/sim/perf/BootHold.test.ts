@@ -70,8 +70,9 @@ describe("BootHold", () => {
 
   it("index.html carries the frame's layer and starts the layout where the v3 chrome will be", () => {
     const html = withAppShell('<html><head><meta charset="UTF-8"></head><body><div id="wt-app"></div></body></html>');
-    // over the Ask button (z 55), under toasts (z 9999): a message during a slow start is still read
-    expect(html).toContain(".wt-boot-hold{position:fixed;inset:0;z-index:56;overflow:hidden;background:oklch(var(--b1))}");
+    // over the page column, under everything the shell has ready (the nav's own layer is z 50, the Ask button z 55):
+    // a control that shows during a slow start can be pressed, and none is hidden behind the frame and still pressable
+    expect(html).toContain(".wt-boot-hold{position:fixed;inset:0;z-index:45;overflow:hidden;background:oklch(var(--b1))}");
     // the phone header is 3.5rem (NavPhoneHeader h-14); from 1024 px there is no top bar and a 4rem rail (NavRail w-16).
     // The classic UI keeps Ryan's 80 px start.
     expect(html).toContain('html:not([data-wt-boot="classic"]){--nav-h:3.5rem}');
