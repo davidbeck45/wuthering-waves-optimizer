@@ -12,7 +12,8 @@
 /* inventory-04 (batch 21): Ryan's substat colours pair a 600 shade with a `dark:` 400 shade, and tailwind's `dark:` follows
    the phone's OS setting, not the site theme. A dark site theme on a light phone drew purple-600 on #29263c (2.3 to 3.4:1 on
    all six dark themes); a light theme on a dark phone drew the 400 shades on a light tint. Key the shade on the site theme
-   instead: 400 on the six dark themes, 700 (yellow 800, it sits on a yellow tint) on the three light ones. The selector
+   instead: 400 on the six dark themes (purple and blue 300: 400 read 3.8 to 4.1:1 on the tinted rows of dracula and gruvbox), 700 on the three light
+   ones (emerald and yellow 800: they sit on a tint, and a picked card's row is darker still). The selector
    outranks the `dark:` variant, so the OS setting no longer matters. The roll-tier 500 shades follow the same rule.
    The calculator's "Browse inventory" dialog (Ryan's WorkspaceEchoesBrowser.vue, teleported to <body>) lists the same
    cards and gets the same shades. */
@@ -22,18 +23,18 @@
 }
 :is([data-theme="dark"], [data-theme="synthwave"], [data-theme="night"], [data-theme="dracula"], [data-theme="black"], [data-theme="gruvbox"])
   :is(.inventory__content, .app-modal:has([data-test-workspace-echoes-browser-search])) :is(.text-blue-600, .text-blue-500) {
-  color: theme("colors.blue.400");
+  color: theme("colors.blue.300");
 }
 :is([data-theme="dark"], [data-theme="synthwave"], [data-theme="night"], [data-theme="dracula"], [data-theme="black"], [data-theme="gruvbox"])
   :is(.inventory__content, .app-modal:has([data-test-workspace-echoes-browser-search])) :is(.text-purple-600, .text-purple-500) {
-  color: theme("colors.purple.400");
+  color: theme("colors.purple.300");
 }
 :is([data-theme="dark"], [data-theme="synthwave"], [data-theme="night"], [data-theme="dracula"], [data-theme="black"], [data-theme="gruvbox"])
   :is(.inventory__content, .app-modal:has([data-test-workspace-echoes-browser-search])) :is(.text-yellow-600, .text-yellow-500) {
   color: theme("colors.yellow.400");
 }
 :is([data-theme="light"], [data-theme="pastel"], [data-theme="nord"]) :is(.inventory__content, .app-modal:has([data-test-workspace-echoes-browser-search])) :is(.text-emerald-600, .text-emerald-500) {
-  color: theme("colors.emerald.700");
+  color: theme("colors.emerald.800");
 }
 :is([data-theme="light"], [data-theme="pastel"], [data-theme="nord"]) :is(.inventory__content, .app-modal:has([data-test-workspace-echoes-browser-search])) :is(.text-blue-600, .text-blue-500) {
   color: theme("colors.blue.700");
@@ -48,7 +49,7 @@
 /* inventory-03 (batch 21): on the three light themes the 5-star echo name was amber-300 on white (1.44:1, 1.25:1 on nord,
    every 5-star card) and the outlined Delete button's red read 3.08:1. Amber 800 keeps the gold family at 6:1 or better;
    Delete takes the theme's error colour as text (a11y.css corrects its lightness). The gold stays on the dark themes. */
-:is([data-theme="light"], [data-theme="pastel"], [data-theme="nord"]) .inventory__content .echo__tile .text-amber-300 {
+:is([data-theme="light"], [data-theme="pastel"], [data-theme="nord"]) :is(.inventory__content, .app-modal:has([data-test-workspace-echoes-browser-search])) .echo__item .text-amber-300 {
   color: theme("colors.amber.800");
 }
 :is([data-theme="light"], [data-theme="pastel"], [data-theme="nord"]) .inventory__content .btn-error.btn-outline:not(:hover) {
@@ -58,10 +59,10 @@
 /* inventory-03 (batch 21): Ryan's CV and Echo Rating badges have fixed colours on every theme: white on green-500
    (2.28:1), black on purple-600 (3.9:1) and black on blue-600 (4.06:1). Swap the text to the side that reads: dark text on
    green (8:1 or better), white on purple and blue (5:1 or better). */
-.inventory__content .badge.bg-green-500.text-white {
+:is(.inventory__content, .app-modal:has([data-test-workspace-echoes-browser-search])) .badge.bg-green-500.text-white {
   color: theme("colors.green.950");
 }
-.inventory__content .badge:is(.bg-purple-600, .bg-blue-600).text-black {
+:is(.inventory__content, .app-modal:has([data-test-workspace-echoes-browser-search])) .badge:is(.bg-purple-600, .bg-blue-600).text-black {
   color: theme("colors.white");
 }
 
