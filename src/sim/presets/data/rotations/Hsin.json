@@ -1,11 +1,11 @@
 [
  {
   "name": "Hsin S6 Blooming Jadehaven R5 · Lily + Suoming · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blooming Jadehaven R5, Heart of Sworn Vigil 5pc, main stats 43311 CD Electro Electro atk atk. Team: Lily + Suoming (main DPS): 450,542 DPS for Hsin of 543,646 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Illumining Form: Pillars Aligned 3 = BasicAttackIlluminingFormPillarsAlignedStage3DMG × 0.40 (cut at its cancel frame). Rotation time 25.45 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blooming Jadehaven R5, Heart of Sworn Vigil 5pc, main stats 43311 CD ATK ATK atk atk. Team: Lily + Suoming (main DPS): 498,170 DPS for Hsin of 586,135 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Illumining Form: Pillars Aligned 3 = BasicAttackIlluminingFormPillarsAlignedStage3DMG × 0.40 (cut at its cancel frame). Rotation time 25.45 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Hsin S6 Blooming Jadehaven R5 · Lily + Suoming · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blooming Jadehaven R5, Heart of Sworn Vigil 5pc, main stats 43311 CD Electro Electro atk atk. Team: Lily + Suoming (main DPS): 450,542 DPS for Hsin of 543,646 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Illumining Form: Pillars Aligned 3 = BasicAttackIlluminingFormPillarsAlignedStage3DMG × 0.40 (cut at its cancel frame). Rotation time 25.45 s (the team's loop).",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blooming Jadehaven R5, Heart of Sworn Vigil 5pc, main stats 43311 CD ATK ATK atk atk. Team: Lily + Suoming (main DPS): 498,170 DPS for Hsin of 586,135 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Illumining Form: Pillars Aligned 3 = BasicAttackIlluminingFormPillarsAlignedStage3DMG × 0.40 (cut at its cancel frame). Rotation time 25.45 s (the team's loop).",
    "duration": 25.45,
    "actions": [
     {
@@ -68,258 +68,7 @@
      "order": 8,
      "key": "SoaringPillarDMG",
      "type": "liberation",
-     "count": 21,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 9,
-     "key": "BasicAttackIlluminingFormStage1DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 10,
-     "key": "ResonanceSkillIlluminingFormDMG",
-     "type": "skill",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 11,
-     "key": "HerselfAThousandLanternsDMG",
-     "type": "outro",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 12,
-     "key": "BasicAttackIlluminingFormModularHeartlockDMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 13,
-     "key": "SoaringPillarDMG",
-     "type": "liberation",
-     "count": 6,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 14,
-     "key": "IntroSkillIlluminingFormManifoldUnisonDMG",
-     "type": "intro",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 15,
-     "key": "SoaringPillarDMG",
-     "type": "liberation",
-     "count": 2,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 16,
-     "key": "BasicAttackIlluminingFormPillarsAlignedStage1DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 17,
-     "key": "BasicAttackIlluminingFormPillarsAlignedStage2DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 18,
-     "key": "SoaringPillarDMG",
-     "type": "liberation",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 19,
-     "key": "SoaringPillarDMG",
-     "type": "liberation",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 20,
-     "key": "BasicAttackIlluminingFormPillarsAlignedStage1DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 21,
-     "key": "BasicAttackIlluminingFormPillarsAlignedStage2DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 22,
-     "key": "BasicAttackIlluminingFormPillarsAlignedStage3DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [
-      {
-       "modifier": "TotalDamageEndgame",
-       "modifierValue": -60.0
-      }
-     ],
-     "isDisabled": false
-    },
-    {
-     "order": 23,
-     "key": "SoaringPillarDMG",
-     "type": "liberation",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 24,
-     "key": "HsinCastDMG",
-     "type": "echoAttacks",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false,
-     "mainEcho": "ReminiscenceSuhsintheInevitable",
-     "mainEchoRank": 5
-    },
-    {
-     "order": 25,
-     "key": "HeavyAttackIlluminingFormStillingAllHorizonsDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 26,
-     "key": "PillarsAcrossHeavenDMG",
-     "type": "liberation",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 27,
-     "key": "ResonanceSkillAnsweringFormDMG",
-     "type": "skill",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 28,
-     "key": "SoaringPillarDMG",
-     "type": "liberation",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 29,
-     "key": "HerselfAThousandLanternsDMG",
-     "type": "outro",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    }
-   ]
-  }
- },
- {
-  "name": "Hsin S6 Blooming Jadehaven R5 · Mornye + Suoming · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blooming Jadehaven R5, Heart of Sworn Vigil 5pc, main stats 43311 CD ATK ATK atk atk. Team: Mornye + Suoming (main DPS): 423,013 DPS for Hsin of 513,593 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Illumining Form: Pillars Aligned 3 = BasicAttackIlluminingFormPillarsAlignedStage3DMG × 0.40 (cut at its cancel frame). Rotation time 25.87 s (the team's loop).",
-  "author": "Riley31415 (wuwa_calc)",
-  "data": {
-   "name": "Hsin S6 Blooming Jadehaven R5 · Mornye + Suoming · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blooming Jadehaven R5, Heart of Sworn Vigil 5pc, main stats 43311 CD ATK ATK atk atk. Team: Mornye + Suoming (main DPS): 423,013 DPS for Hsin of 513,593 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Illumining Form: Pillars Aligned 3 = BasicAttackIlluminingFormPillarsAlignedStage3DMG × 0.40 (cut at its cancel frame). Rotation time 25.87 s (the team's loop).",
-   "duration": 25.87,
-   "actions": [
-    {
-     "order": 1,
-     "key": "SoaringPillarDMG",
-     "type": "liberation",
-     "count": 4,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 2,
-     "key": "IntroSkillAnsweringFormManifoldUnisonDMG",
-     "type": "intro",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 3,
-     "key": "BasicAttackAnsweringFormStage3DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 4,
-     "key": "BasicAttackAnsweringFormStage4DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 5,
-     "key": "SoaringPillarDMG",
-     "type": "liberation",
-     "count": 3,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 6,
-     "key": "HeavyAttackAnsweringFormRealmProtectorDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 7,
-     "key": "SoaringPillarDMG",
-     "type": "liberation",
-     "count": 2,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 8,
-     "key": "SoaringPillarDMG",
-     "type": "liberation",
-     "count": 20,
+     "count": 12,
      "buffs": [],
      "isDisabled": false
     },
@@ -503,11 +252,11 @@
  },
  {
   "name": "Hsin S6 Blooming Jadehaven R5 · Shorekeeper + Suoming · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blooming Jadehaven R5, Heart of Sworn Vigil 5pc, main stats 43311 CD Electro Electro atk atk. Team: Shorekeeper + Suoming (main DPS): 416,842 DPS for Hsin of 494,251 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Illumining Form: Pillars Aligned 3 = BasicAttackIlluminingFormPillarsAlignedStage3DMG × 0.40 (cut at its cancel frame). Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blooming Jadehaven R5, Heart of Sworn Vigil 5pc, main stats 43311 CD Electro Electro atk atk. Team: Shorekeeper + Suoming (main DPS): 458,181 DPS for Hsin of 536,032 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Illumining Form: Pillars Aligned 3 = BasicAttackIlluminingFormPillarsAlignedStage3DMG × 0.40 (cut at its cancel frame). Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Hsin S6 Blooming Jadehaven R5 · Shorekeeper + Suoming · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blooming Jadehaven R5, Heart of Sworn Vigil 5pc, main stats 43311 CD Electro Electro atk atk. Team: Shorekeeper + Suoming (main DPS): 416,842 DPS for Hsin of 494,251 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Illumining Form: Pillars Aligned 3 = BasicAttackIlluminingFormPillarsAlignedStage3DMG × 0.40 (cut at its cancel frame). Rotation time 25.00 s (the team's loop).",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blooming Jadehaven R5, Heart of Sworn Vigil 5pc, main stats 43311 CD Electro Electro atk atk. Team: Shorekeeper + Suoming (main DPS): 458,181 DPS for Hsin of 536,032 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Illumining Form: Pillars Aligned 3 = BasicAttackIlluminingFormPillarsAlignedStage3DMG × 0.40 (cut at its cancel frame). Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {
@@ -570,7 +319,7 @@
      "order": 8,
      "key": "SoaringPillarDMG",
      "type": "liberation",
-     "count": 21,
+     "count": 12,
      "buffs": [],
      "isDisabled": false
     },
@@ -753,12 +502,271 @@
   }
  },
  {
+  "name": "Hsin S6 Blooming Jadehaven R5 · Suisui + Suoming · S6R5 (wuwa_calc)",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blooming Jadehaven R5, Heart of Sworn Vigil 5pc, main stats 43311 CD ATK Electro atk atk. Team: Suisui + Suoming (main DPS): 378,657 DPS for Hsin of 448,009 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Illumining Form: Pillars Aligned 3 = BasicAttackIlluminingFormPillarsAlignedStage3DMG × 0.40 (cut at its cancel frame). Rotation time 26.53 s (the team's loop).",
+  "author": "Riley31415 (wuwa_calc)",
+  "data": {
+   "name": "Hsin S6 Blooming Jadehaven R5 · Suisui + Suoming · S6R5 (wuwa_calc)",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blooming Jadehaven R5, Heart of Sworn Vigil 5pc, main stats 43311 CD ATK Electro atk atk. Team: Suisui + Suoming (main DPS): 378,657 DPS for Hsin of 448,009 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Illumining Form: Pillars Aligned 3 = BasicAttackIlluminingFormPillarsAlignedStage3DMG × 0.40 (cut at its cancel frame). Rotation time 26.53 s (the team's loop).",
+   "duration": 26.53,
+   "actions": [
+    {
+     "order": 1,
+     "key": "SoaringPillarDMG",
+     "type": "liberation",
+     "count": 5,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 2,
+     "key": "IntroSkillAnsweringFormManifoldUnisonDMG",
+     "type": "intro",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 3,
+     "key": "SoaringPillarDMG",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 4,
+     "key": "BasicAttackAnsweringFormStage3DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 5,
+     "key": "BasicAttackAnsweringFormStage4DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 6,
+     "key": "SoaringPillarDMG",
+     "type": "liberation",
+     "count": 2,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 7,
+     "key": "HeavyAttackAnsweringFormRealmProtectorDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 8,
+     "key": "SoaringPillarDMG",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 9,
+     "key": "SoaringPillarDMG",
+     "type": "liberation",
+     "count": 12,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 10,
+     "key": "BasicAttackIlluminingFormStage1DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 11,
+     "key": "ResonanceSkillIlluminingFormDMG",
+     "type": "skill",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 12,
+     "key": "HerselfAThousandLanternsDMG",
+     "type": "outro",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 13,
+     "key": "BasicAttackIlluminingFormModularHeartlockDMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 14,
+     "key": "SoaringPillarDMG",
+     "type": "liberation",
+     "count": 6,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 15,
+     "key": "IntroSkillIlluminingFormManifoldUnisonDMG",
+     "type": "intro",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 16,
+     "key": "SoaringPillarDMG",
+     "type": "liberation",
+     "count": 2,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 17,
+     "key": "BasicAttackIlluminingFormPillarsAlignedStage1DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 18,
+     "key": "BasicAttackIlluminingFormPillarsAlignedStage2DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 19,
+     "key": "SoaringPillarDMG",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 20,
+     "key": "SoaringPillarDMG",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 21,
+     "key": "BasicAttackIlluminingFormPillarsAlignedStage1DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 22,
+     "key": "BasicAttackIlluminingFormPillarsAlignedStage2DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 23,
+     "key": "BasicAttackIlluminingFormPillarsAlignedStage3DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [
+      {
+       "modifier": "TotalDamageEndgame",
+       "modifierValue": -60.0
+      }
+     ],
+     "isDisabled": false
+    },
+    {
+     "order": 24,
+     "key": "SoaringPillarDMG",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 25,
+     "key": "HsinCastDMG",
+     "type": "echoAttacks",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "mainEcho": "ReminiscenceSuhsintheInevitable",
+     "mainEchoRank": 5
+    },
+    {
+     "order": 26,
+     "key": "HeavyAttackIlluminingFormStillingAllHorizonsDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 27,
+     "key": "PillarsAcrossHeavenDMG",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 28,
+     "key": "ResonanceSkillAnsweringFormDMG",
+     "type": "skill",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 29,
+     "key": "SoaringPillarDMG",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 30,
+     "key": "HerselfAThousandLanternsDMG",
+     "type": "outro",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    }
+   ]
+  }
+ },
+ {
   "name": "Hsin S6 Blooming Jadehaven R5 · Lily + Suoming · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Blooming Jadehaven R5, Heart of Sworn Vigil 5pc, main stats 43311 CD ATK Electro atk atk. Team: Lily + Suoming (main DPS): 299,801 DPS for Hsin of 328,252 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Illumining Form: Pillars Aligned 3 = BasicAttackIlluminingFormPillarsAlignedStage3DMG × 0.40 (cut at its cancel frame). Rotation time 26.45 s (the team's loop).",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Blooming Jadehaven R5, Heart of Sworn Vigil 5pc, main stats 43311 CD ATK Electro atk atk. Team: Lily + Suoming (main DPS): 320,913 DPS for Hsin of 349,798 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Illumining Form: Pillars Aligned 3 = BasicAttackIlluminingFormPillarsAlignedStage3DMG × 0.40 (cut at its cancel frame). Rotation time 26.45 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Hsin S6 Blooming Jadehaven R5 · Lily + Suoming · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Blooming Jadehaven R5, Heart of Sworn Vigil 5pc, main stats 43311 CD ATK Electro atk atk. Team: Lily + Suoming (main DPS): 299,801 DPS for Hsin of 328,252 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Illumining Form: Pillars Aligned 3 = BasicAttackIlluminingFormPillarsAlignedStage3DMG × 0.40 (cut at its cancel frame). Rotation time 26.45 s (the team's loop).",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Blooming Jadehaven R5, Heart of Sworn Vigil 5pc, main stats 43311 CD ATK Electro atk atk. Team: Lily + Suoming (main DPS): 320,913 DPS for Hsin of 349,798 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Illumining Form: Pillars Aligned 3 = BasicAttackIlluminingFormPillarsAlignedStage3DMG × 0.40 (cut at its cancel frame). Rotation time 26.45 s (the team's loop).",
    "duration": 26.45,
    "actions": [
     {
@@ -821,7 +829,7 @@
      "order": 8,
      "key": "SoaringPillarDMG",
      "type": "liberation",
-     "count": 21,
+     "count": 12,
      "buffs": [],
      "isDisabled": false
     },
@@ -1005,11 +1013,11 @@
  },
  {
   "name": "Hsin S6 Blooming Jadehaven R5 · Suisui + Suoming · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Blooming Jadehaven R5, Heart of Sworn Vigil 5pc, main stats 43311 CD ATK Electro atk atk. Team: Suisui + Suoming (main DPS): 273,262 DPS for Hsin of 301,043 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Illumining Form: Pillars Aligned 3 = BasicAttackIlluminingFormPillarsAlignedStage3DMG × 0.40 (cut at its cancel frame). Rotation time 25.48 s (the team's loop).",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Blooming Jadehaven R5, Heart of Sworn Vigil 5pc, main stats 43311 CD ATK Electro atk atk. Team: Suisui + Suoming (main DPS): 295,330 DPS for Hsin of 323,250 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Illumining Form: Pillars Aligned 3 = BasicAttackIlluminingFormPillarsAlignedStage3DMG × 0.40 (cut at its cancel frame). Rotation time 25.48 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Hsin S6 Blooming Jadehaven R5 · Suisui + Suoming · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Blooming Jadehaven R5, Heart of Sworn Vigil 5pc, main stats 43311 CD ATK Electro atk atk. Team: Suisui + Suoming (main DPS): 273,262 DPS for Hsin of 301,043 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Illumining Form: Pillars Aligned 3 = BasicAttackIlluminingFormPillarsAlignedStage3DMG × 0.40 (cut at its cancel frame). Rotation time 25.48 s (the team's loop).",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Blooming Jadehaven R5, Heart of Sworn Vigil 5pc, main stats 43311 CD ATK Electro atk atk. Team: Suisui + Suoming (main DPS): 295,330 DPS for Hsin of 323,250 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Illumining Form: Pillars Aligned 3 = BasicAttackIlluminingFormPillarsAlignedStage3DMG × 0.40 (cut at its cancel frame). Rotation time 25.48 s (the team's loop).",
    "duration": 25.48,
    "actions": [
     {
@@ -1080,7 +1088,7 @@
      "order": 9,
      "key": "SoaringPillarDMG",
      "type": "liberation",
-     "count": 21,
+     "count": 12,
      "buffs": [],
      "isDisabled": false
     },
@@ -1264,11 +1272,11 @@
  },
  {
   "name": "Hsin S6 Blooming Jadehaven R5 · Buling + Suoming · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Blooming Jadehaven R5, Heart of Sworn Vigil 5pc, main stats 43311 CD ATK ATK atk atk. Team: Buling + Suoming (main DPS): 272,457 DPS for Hsin of 294,867 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Illumining Form: Pillars Aligned 3 = BasicAttackIlluminingFormPillarsAlignedStage3DMG × 0.40 (cut at its cancel frame). Rotation time 26.98 s (the team's loop).",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Blooming Jadehaven R5, Heart of Sworn Vigil 5pc, main stats 43311 CD ATK ATK atk atk. Team: Buling + Suoming (main DPS): 292,094 DPS for Hsin of 315,427 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Illumining Form: Pillars Aligned 3 = BasicAttackIlluminingFormPillarsAlignedStage3DMG × 0.40 (cut at its cancel frame). Rotation time 26.98 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Hsin S6 Blooming Jadehaven R5 · Buling + Suoming · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Blooming Jadehaven R5, Heart of Sworn Vigil 5pc, main stats 43311 CD ATK ATK atk atk. Team: Buling + Suoming (main DPS): 272,457 DPS for Hsin of 294,867 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Illumining Form: Pillars Aligned 3 = BasicAttackIlluminingFormPillarsAlignedStage3DMG × 0.40 (cut at its cancel frame). Rotation time 26.98 s (the team's loop).",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Blooming Jadehaven R5, Heart of Sworn Vigil 5pc, main stats 43311 CD ATK ATK atk atk. Team: Buling + Suoming (main DPS): 292,094 DPS for Hsin of 315,427 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Illumining Form: Pillars Aligned 3 = BasicAttackIlluminingFormPillarsAlignedStage3DMG × 0.40 (cut at its cancel frame). Rotation time 26.98 s (the team's loop).",
    "duration": 26.98,
    "actions": [
     {
@@ -1331,7 +1339,7 @@
      "order": 8,
      "key": "SoaringPillarDMG",
      "type": "liberation",
-     "count": 21,
+     "count": 12,
      "buffs": [],
      "isDisabled": false
     },

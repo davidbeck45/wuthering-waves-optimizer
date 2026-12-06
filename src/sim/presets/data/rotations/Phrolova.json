@@ -1,12 +1,12 @@
 [
  {
   "name": "Phrolova S6 Lethean Elegy R5 · Qiuyuan + Lucilla · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Lethean Elegy R5, Dream of the Lost 3pc + Havoc Eclipse 2pc, main stats 43311 CD Havoc Havoc atk atk. Team: Qiuyuan + Lucilla (main DPS): 245,906 DPS for Phrolova of 348,257 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Movement of Life and Death 3 = Stage3DMG × 0.33 (cut at its cancel frame). Rotation time 25.30 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Lethean Elegy R5, Dream of the Lost 3pc + Havoc Eclipse 2pc, main stats 43311 CD Havoc Havoc atk atk. Team: Qiuyuan + Lucilla (main DPS): 246,730 DPS for Phrolova of 356,996 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Movement of Life and Death 3 = Stage3DMG × 0.33 (cut at its cancel frame). Rotation time 25.50 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Phrolova S6 Lethean Elegy R5 · Qiuyuan + Lucilla · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Lethean Elegy R5, Dream of the Lost 3pc + Havoc Eclipse 2pc, main stats 43311 CD Havoc Havoc atk atk. Team: Qiuyuan + Lucilla (main DPS): 245,906 DPS for Phrolova of 348,257 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Movement of Life and Death 3 = Stage3DMG × 0.33 (cut at its cancel frame). Rotation time 25.30 s (the team's loop).",
-   "duration": 25.3,
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Lethean Elegy R5, Dream of the Lost 3pc + Havoc Eclipse 2pc, main stats 43311 CD Havoc Havoc atk atk. Team: Qiuyuan + Lucilla (main DPS): 246,730 DPS for Phrolova of 356,996 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Movement of Life and Death 3 = Stage3DMG × 0.33 (cut at its cancel frame). Rotation time 25.50 s (the team's loop).",
+   "duration": 25.5,
    "actions": [
     {
      "order": 1,
@@ -172,11 +172,11 @@
  },
  {
   "name": "Phrolova S6 Lethean Elegy R5 · Shorekeeper + Qiuyuan · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Lethean Elegy R5, Dream of the Lost 3pc + Havoc Eclipse 2pc, main stats 43311 CD Havoc Havoc atk atk. Team: Shorekeeper + Qiuyuan (main DPS): 239,228 DPS for Phrolova of 276,824 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond. Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Lethean Elegy R5, Dream of the Lost 3pc + Havoc Eclipse 2pc, main stats 43311 CD Havoc Havoc atk atk. Team: Shorekeeper + Qiuyuan (main DPS): 236,729 DPS for Phrolova of 274,572 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond. Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Phrolova S6 Lethean Elegy R5 · Shorekeeper + Qiuyuan · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Lethean Elegy R5, Dream of the Lost 3pc + Havoc Eclipse 2pc, main stats 43311 CD Havoc Havoc atk atk. Team: Shorekeeper + Qiuyuan (main DPS): 239,228 DPS for Phrolova of 276,824 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond. Rotation time 25.00 s (the team's loop).",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Lethean Elegy R5, Dream of the Lost 3pc + Havoc Eclipse 2pc, main stats 43311 CD Havoc Havoc atk atk. Team: Shorekeeper + Qiuyuan (main DPS): 236,729 DPS for Phrolova of 274,572 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond. Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {
@@ -345,7 +345,7 @@
      "order": 21,
      "key": "EnhancedAttackHecateCadenzaDMG",
      "type": "liberation",
-     "count": 2,
+     "count": 3,
      "buffs": [],
      "isDisabled": false
     },
@@ -359,7 +359,7 @@
     },
     {
      "order": 23,
-     "key": "EnhancedAttackHecateCadenzaDMG",
+     "key": "BasicAttackHecateStage2DMG",
      "type": "liberation",
      "count": 1,
      "buffs": [],
@@ -375,9 +375,9 @@
     },
     {
      "order": 25,
-     "key": "BasicAttackHecateStage2DMG",
+     "key": "EnhancedAttackHecateCadenzaDMG",
      "type": "liberation",
-     "count": 1,
+     "count": 2,
      "buffs": [],
      "isDisabled": false
     },
@@ -396,41 +396,17 @@
      "count": 2,
      "buffs": [],
      "isDisabled": false
-    },
-    {
-     "order": 28,
-     "key": "BasicAttackHecateStage1DMG",
-     "type": "liberation",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 29,
-     "key": "EnhancedAttackHecateCadenzaDMG",
-     "type": "liberation",
-     "count": 2,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 30,
-     "key": "BasicAttackHecateStage1DMG",
-     "type": "liberation",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
     }
    ]
   }
  },
  {
   "name": "Phrolova S6 Lethean Elegy R5 · Mornye + Qiuyuan · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Lethean Elegy R5, Dream of the Lost 3pc + Havoc Eclipse 2pc, main stats 43311 CD ATK Havoc atk atk. Team: Mornye + Qiuyuan (main DPS): 235,323 DPS for Phrolova of 286,457 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond. Rotation time 25.42 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Lethean Elegy R5, Dream of the Lost 3pc + Havoc Eclipse 2pc, main stats 43311 CD ATK Havoc atk atk. Team: Mornye + Qiuyuan (main DPS): 234,106 DPS for Phrolova of 286,857 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond. Rotation time 25.42 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Phrolova S6 Lethean Elegy R5 · Mornye + Qiuyuan · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Lethean Elegy R5, Dream of the Lost 3pc + Havoc Eclipse 2pc, main stats 43311 CD ATK Havoc atk atk. Team: Mornye + Qiuyuan (main DPS): 235,323 DPS for Phrolova of 286,457 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond. Rotation time 25.42 s (the team's loop).",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Lethean Elegy R5, Dream of the Lost 3pc + Havoc Eclipse 2pc, main stats 43311 CD ATK Havoc atk atk. Team: Mornye + Qiuyuan (main DPS): 234,106 DPS for Phrolova of 286,857 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond. Rotation time 25.42 s (the team's loop).",
    "duration": 25.42,
    "actions": [
     {
@@ -640,11 +616,11 @@
  },
  {
   "name": "Phrolova S6 Lethean Elegy R5 · Qiuyuan + Cantarella · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Lethean Elegy R5, Dream of the Lost 3pc + Havoc Eclipse 2pc, main stats 43311 CD Havoc Havoc atk atk. Team: Qiuyuan + Cantarella (main DPS): 199,987 DPS for Phrolova of 218,383 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond. Rotation time 25.42 s (the team's loop).",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Lethean Elegy R5, Dream of the Lost 3pc + Havoc Eclipse 2pc, main stats 43311 CD Havoc Havoc atk atk. Team: Qiuyuan + Cantarella (main DPS): 200,063 DPS for Phrolova of 218,997 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond. Rotation time 25.42 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Phrolova S6 Lethean Elegy R5 · Qiuyuan + Cantarella · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Lethean Elegy R5, Dream of the Lost 3pc + Havoc Eclipse 2pc, main stats 43311 CD Havoc Havoc atk atk. Team: Qiuyuan + Cantarella (main DPS): 199,987 DPS for Phrolova of 218,383 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond. Rotation time 25.42 s (the team's loop).",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Lethean Elegy R5, Dream of the Lost 3pc + Havoc Eclipse 2pc, main stats 43311 CD Havoc Havoc atk atk. Team: Qiuyuan + Cantarella (main DPS): 200,063 DPS for Phrolova of 218,997 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond. Rotation time 25.42 s (the team's loop).",
    "duration": 25.42,
    "actions": [
     {
@@ -838,11 +814,11 @@
  },
  {
   "name": "Phrolova S6 Lethean Elegy R5 · Suisui + Qiuyuan · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Lethean Elegy R5, Dream of the Lost 3pc + Havoc Eclipse 2pc, main stats 43311 CD Havoc Havoc atk atk. Team: Suisui + Qiuyuan (main DPS): 189,234 DPS for Phrolova of 205,624 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond. Rotation time 25.22 s (the team's loop).",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Lethean Elegy R5, Dream of the Lost 3pc + Havoc Eclipse 2pc, main stats 43311 CD Havoc Havoc atk atk. Team: Suisui + Qiuyuan (main DPS): 188,201 DPS for Phrolova of 204,500 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond. Rotation time 25.22 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Phrolova S6 Lethean Elegy R5 · Suisui + Qiuyuan · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Lethean Elegy R5, Dream of the Lost 3pc + Havoc Eclipse 2pc, main stats 43311 CD Havoc Havoc atk atk. Team: Suisui + Qiuyuan (main DPS): 189,234 DPS for Phrolova of 205,624 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond. Rotation time 25.22 s (the team's loop).",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Lethean Elegy R5, Dream of the Lost 3pc + Havoc Eclipse 2pc, main stats 43311 CD Havoc Havoc atk atk. Team: Suisui + Qiuyuan (main DPS): 188,201 DPS for Phrolova of 204,500 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond, 1x Hecate - Apparition of Beyond. Rotation time 25.22 s (the team's loop).",
    "duration": 25.22,
    "actions": [
     {

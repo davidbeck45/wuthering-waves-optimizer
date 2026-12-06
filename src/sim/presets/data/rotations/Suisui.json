@@ -1,11 +1,11 @@
 [
  {
   "name": "Suisui S6 Firstlight's Herald R5 · Chisa + Hiyuki · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Firstlight's Herald R5, Song of Feathered Trace 5pc, main stats 43311 HP ER ER hp hp. Team: Chisa + Hiyuki: 15,290 DPS for Suisui of 346,060 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Glacio Chafe - 16 Stacks, 1x Glacio Chafe - 16 Stacks, 3x Glacio Chafe - 16 Stacks, 1x Glacio Chafe - 16 Stacks, 1x Glacio Chafe - 16 Stacks. Rotation time 27.15 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Firstlight's Herald R5, Song of Feathered Trace 5pc, main stats 43311 HP ER ER hp hp. Team: Chisa + Hiyuki: 12,914 DPS for Suisui of 366,038 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Glacio Chafe - 16 Stacks, 1x Glacio Chafe - 16 Stacks, 3x Glacio Chafe - 16 Stacks, 1x Glacio Chafe - 16 Stacks, 1x Glacio Chafe - 16 Stacks. Rotation time 27.15 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Suisui S6 Firstlight's Herald R5 · Chisa + Hiyuki · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Firstlight's Herald R5, Song of Feathered Trace 5pc, main stats 43311 HP ER ER hp hp. Team: Chisa + Hiyuki: 15,290 DPS for Suisui of 346,060 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Glacio Chafe - 16 Stacks, 1x Glacio Chafe - 16 Stacks, 3x Glacio Chafe - 16 Stacks, 1x Glacio Chafe - 16 Stacks, 1x Glacio Chafe - 16 Stacks. Rotation time 27.15 s (the team's loop).",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Firstlight's Herald R5, Song of Feathered Trace 5pc, main stats 43311 HP ER ER hp hp. Team: Chisa + Hiyuki: 12,914 DPS for Suisui of 366,038 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Glacio Chafe - 16 Stacks, 1x Glacio Chafe - 16 Stacks, 3x Glacio Chafe - 16 Stacks, 1x Glacio Chafe - 16 Stacks, 1x Glacio Chafe - 16 Stacks. Rotation time 27.15 s (the team's loop).",
    "duration": 27.15,
    "actions": [
     {
@@ -115,13 +115,13 @@
   }
  },
  {
-  "name": "Suisui S6 Firstlight's Herald R5 · Chisa + Cartethyia · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Firstlight's Herald R5, Song of Feathered Trace 5pc, main stats 43311 HP ER ER hp hp. Team: Chisa + Cartethyia: 12,804 DPS for Suisui of 224,025 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Glacio Chafe - 16 Stacks, 1x Glacio Chafe - 16 Stacks, 1x Glacio Chafe - 16 Stacks, 1x Glacio Chafe - 16 Stacks, 1x Glacio Chafe - 16 Stacks. Rotation time 28.08 s (the team's loop).",
+  "name": "Suisui S6 Firstlight's Herald R5 · Chisa + Hsin · S6R5 (wuwa_calc)",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Firstlight's Herald R5, Song of Feathered Trace 5pc, main stats 43311 HP ER ER hp hp. Team: Chisa + Hsin: 11,108 DPS for Suisui of 420,042 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Glacio Chafe - 16 Stacks, 1x Glacio Chafe - 16 Stacks, 1x Glacio Chafe - 16 Stacks, 1x Glacio Chafe - 16 Stacks, 1x Glacio Chafe - 16 Stacks. Rotation time 26.92 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
-   "name": "Suisui S6 Firstlight's Herald R5 · Chisa + Cartethyia · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Firstlight's Herald R5, Song of Feathered Trace 5pc, main stats 43311 HP ER ER hp hp. Team: Chisa + Cartethyia: 12,804 DPS for Suisui of 224,025 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Glacio Chafe - 16 Stacks, 1x Glacio Chafe - 16 Stacks, 1x Glacio Chafe - 16 Stacks, 1x Glacio Chafe - 16 Stacks, 1x Glacio Chafe - 16 Stacks. Rotation time 28.08 s (the team's loop).",
-   "duration": 28.08,
+   "name": "Suisui S6 Firstlight's Herald R5 · Chisa + Hsin · S6R5 (wuwa_calc)",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Firstlight's Herald R5, Song of Feathered Trace 5pc, main stats 43311 HP ER ER hp hp. Team: Chisa + Hsin: 11,108 DPS for Suisui of 420,042 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Glacio Chafe - 16 Stacks, 1x Glacio Chafe - 16 Stacks, 1x Glacio Chafe - 16 Stacks, 1x Glacio Chafe - 16 Stacks, 1x Glacio Chafe - 16 Stacks. Rotation time 26.92 s (the team's loop).",
+   "duration": 26.92,
    "actions": [
     {
      "order": 1,
@@ -230,13 +230,13 @@
   }
  },
  {
-  "name": "Suisui S0 Firstlight's Herald R1 · Chisa + Hiyuki · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Firstlight's Herald R1, Song of Feathered Trace 5pc, main stats 43311 HP ER ER hp hp. Team: Chisa + Hiyuki: 4,646 DPS for Suisui of 218,070 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Drizzle Stance = HeavyAttackDrizzleStance × 0.50 (cut at its cancel frame). Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Glacio Chafe - 16 Stacks, 3x Glacio Chafe - 16 Stacks, 1x Glacio Chafe - 16 Stacks, 1x Glacio Chafe - 16 Stacks. Rotation time 26.10 s (the team's loop).",
+  "name": "Suisui S0 Firstlight's Herald R1 · Lucilla + Hiyuki · S6R5 DPS · S0R1 team (wuwa_calc)",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Firstlight's Herald R1, Song of Feathered Trace 5pc, main stats 43311 HP ER ER hp hp. Team: Lucilla + Hiyuki: 4,226 DPS for Suisui of 290,552 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Drizzle Stance = HeavyAttackDrizzleStance × 0.50 (cut at its cancel frame). Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Glacio Chafe - 13 Stacks, 3x Glacio Chafe - 13 Stacks, 1x Glacio Chafe - 13 Stacks, 1x Glacio Chafe - 13 Stacks. Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
-   "name": "Suisui S0 Firstlight's Herald R1 · Chisa + Hiyuki · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Firstlight's Herald R1, Song of Feathered Trace 5pc, main stats 43311 HP ER ER hp hp. Team: Chisa + Hiyuki: 4,646 DPS for Suisui of 218,070 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Drizzle Stance = HeavyAttackDrizzleStance × 0.50 (cut at its cancel frame). Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Glacio Chafe - 16 Stacks, 3x Glacio Chafe - 16 Stacks, 1x Glacio Chafe - 16 Stacks, 1x Glacio Chafe - 16 Stacks. Rotation time 26.10 s (the team's loop).",
-   "duration": 26.1,
+   "name": "Suisui S0 Firstlight's Herald R1 · Lucilla + Hiyuki · S6R5 DPS · S0R1 team (wuwa_calc)",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Firstlight's Herald R1, Song of Feathered Trace 5pc, main stats 43311 HP ER ER hp hp. Team: Lucilla + Hiyuki: 4,226 DPS for Suisui of 290,552 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Drizzle Stance = HeavyAttackDrizzleStance × 0.50 (cut at its cancel frame). Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Glacio Chafe - 13 Stacks, 3x Glacio Chafe - 13 Stacks, 1x Glacio Chafe - 13 Stacks, 1x Glacio Chafe - 13 Stacks. Rotation time 25.00 s (the team's loop).",
+   "duration": 25,
    "actions": [
     {
      "order": 1,
@@ -354,21 +354,22 @@
   }
  },
  {
-  "name": "Suisui S0 Firstlight's Herald R1 · Chisa + Hsin · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Firstlight's Herald R1, Song of Feathered Trace 5pc, main stats 43311 HP ER ER hp hp. Team: Chisa + Hsin: 3,580 DPS for Suisui of 257,297 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Drizzle Stance = HeavyAttackDrizzleStance × 0.50 (cut at its cancel frame). Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Glacio Chafe - 13 Stacks, 1x Glacio Chafe - 14 Stacks, 1x Glacio Chafe - 15 Stacks, 1x Glacio Chafe - 16 Stacks. Rotation time 25.87 s (the team's loop).",
+  "name": "Suisui S0 Firstlight's Herald R1 · Phrolova + Qiuyuan · S6R5 DPS · S0R1 team (wuwa_calc)",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Firstlight's Herald R1, Song of Feathered Trace 5pc, main stats 43311 HP ER ER hp hp. Team: Phrolova + Qiuyuan: 3,228 DPS for Suisui of 197,465 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Drizzle Stance = HeavyAttackDrizzleStance × 0.50 (cut at its cancel frame). Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Glacio Chafe - 10 Stacks, 1x Glacio Chafe - 11 Stacks, 1x Glacio Chafe - 12 Stacks, 1x Glacio Chafe - 13 Stacks. Rotation time 25.25 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
-   "name": "Suisui S0 Firstlight's Herald R1 · Chisa + Hsin · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Firstlight's Herald R1, Song of Feathered Trace 5pc, main stats 43311 HP ER ER hp hp. Team: Chisa + Hsin: 3,580 DPS for Suisui of 257,297 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Drizzle Stance = HeavyAttackDrizzleStance × 0.50 (cut at its cancel frame). Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Glacio Chafe - 13 Stacks, 1x Glacio Chafe - 14 Stacks, 1x Glacio Chafe - 15 Stacks, 1x Glacio Chafe - 16 Stacks. Rotation time 25.87 s (the team's loop).",
-   "duration": 25.87,
+   "name": "Suisui S0 Firstlight's Herald R1 · Phrolova + Qiuyuan · S6R5 DPS · S0R1 team (wuwa_calc)",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Firstlight's Herald R1, Song of Feathered Trace 5pc, main stats 43311 HP ER ER hp hp. Team: Phrolova + Qiuyuan: 3,228 DPS for Suisui of 197,465 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Drizzle Stance = HeavyAttackDrizzleStance × 0.50 (cut at its cancel frame). Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Glacio Chafe - 10 Stacks, 1x Glacio Chafe - 11 Stacks, 1x Glacio Chafe - 12 Stacks, 1x Glacio Chafe - 13 Stacks. Rotation time 25.25 s (the team's loop).",
+   "duration": 25.25,
    "actions": [
     {
      "order": 1,
-     "key": "TinklingJadeDMG",
-     "type": "intro",
+     "key": "ElementalEffectGlacioChafe",
+     "type": "negativeStatus",
      "count": 1,
      "buffs": [],
-     "isDisabled": false
+     "isDisabled": false,
+     "negativeStatusStacks": 10
     },
     {
      "order": 2,
@@ -377,10 +378,36 @@
      "count": 1,
      "buffs": [],
      "isDisabled": false,
-     "negativeStatusStacks": 13
+     "negativeStatusStacks": 11
     },
     {
      "order": 3,
+     "key": "ElementalEffectGlacioChafe",
+     "type": "negativeStatus",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "negativeStatusStacks": 12
+    },
+    {
+     "order": 4,
+     "key": "TinklingJadeDMG",
+     "type": "intro",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 5,
+     "key": "ElementalEffectGlacioChafe",
+     "type": "negativeStatus",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "negativeStatusStacks": 13
+    },
+    {
+     "order": 6,
      "key": "HeavyAttackDrizzleStance",
      "type": "forteCircuit",
      "count": 1,
@@ -393,7 +420,7 @@
      "isDisabled": false
     },
     {
-     "order": 4,
+     "order": 7,
      "key": "ResonanceSkillDrizzleStanceDMG",
      "type": "skill",
      "count": 1,
@@ -401,7 +428,7 @@
      "isDisabled": false
     },
     {
-     "order": 5,
+     "order": 8,
      "key": "BasicAttackDrizzleStanceStage1DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -409,7 +436,7 @@
      "isDisabled": false
     },
     {
-     "order": 6,
+     "order": 9,
      "key": "BasicAttackDrizzleStanceStage2DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -417,7 +444,7 @@
      "isDisabled": false
     },
     {
-     "order": 7,
+     "order": 10,
      "key": "HeavyAttackDrizzleStance",
      "type": "forteCircuit",
      "count": 1,
@@ -430,7 +457,7 @@
      "isDisabled": false
     },
     {
-     "order": 8,
+     "order": 11,
      "key": "SwallowSCutDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -438,7 +465,7 @@
      "isDisabled": false
     },
     {
-     "order": 9,
+     "order": 12,
      "key": "ForbiddenBastionBashDMG",
      "type": "echoAttacks",
      "count": 1,
@@ -446,33 +473,6 @@
      "isDisabled": false,
      "mainEcho": "ForbiddenBastion",
      "mainEchoRank": 5
-    },
-    {
-     "order": 10,
-     "key": "ElementalEffectGlacioChafe",
-     "type": "negativeStatus",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false,
-     "negativeStatusStacks": 13
-    },
-    {
-     "order": 11,
-     "key": "ElementalEffectGlacioChafe",
-     "type": "negativeStatus",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false,
-     "negativeStatusStacks": 13
-    },
-    {
-     "order": 12,
-     "key": "ElementalEffectGlacioChafe",
-     "type": "negativeStatus",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false,
-     "negativeStatusStacks": 13
     }
    ]
   }

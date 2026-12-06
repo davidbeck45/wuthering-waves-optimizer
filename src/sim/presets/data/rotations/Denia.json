@@ -1,12 +1,12 @@
 [
  {
   "name": "Denia S6 Forged Dwarf Star R5 · Chisa + Aemeath · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Forged Dwarf Star R5, Chromatic Foam 5pc, main stats 44111 CR CD atk atk atk. Team: Chisa + Aemeath: 210,415 DPS for Denia of 523,667 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 4x Fusion Burst - 13 Stacks, 2x Fusion Burst - 13 Stacks, 4x Fusion Burst - 13 Stacks. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 4x Fusion Burst - 13 Stacks, 2x Fusion Burst - 13 Stacks, 2x Fusion Burst - 13 Stacks, 2x Fusion Burst - 13 Stacks, 4x Fusion Burst - 13 Stacks. Rotation time 25.10 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Forged Dwarf Star R5, Chromatic Foam 5pc, main stats 44111 CR CD atk atk atk. Team: Chisa + Aemeath: 198,854 DPS for Denia of 549,727 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 4x Fusion Burst - 13 Stacks, 2x Fusion Burst - 13 Stacks, 4x Fusion Burst - 13 Stacks. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 4x Fusion Burst - 13 Stacks, 2x Fusion Burst - 13 Stacks, 2x Fusion Burst - 13 Stacks, 2x Fusion Burst - 13 Stacks, 4x Fusion Burst - 13 Stacks. Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Denia S6 Forged Dwarf Star R5 · Chisa + Aemeath · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Forged Dwarf Star R5, Chromatic Foam 5pc, main stats 44111 CR CD atk atk atk. Team: Chisa + Aemeath: 210,415 DPS for Denia of 523,667 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 4x Fusion Burst - 13 Stacks, 2x Fusion Burst - 13 Stacks, 4x Fusion Burst - 13 Stacks. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 4x Fusion Burst - 13 Stacks, 2x Fusion Burst - 13 Stacks, 2x Fusion Burst - 13 Stacks, 2x Fusion Burst - 13 Stacks, 4x Fusion Burst - 13 Stacks. Rotation time 25.10 s (the team's loop).",
-   "duration": 25.1,
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Forged Dwarf Star R5, Chromatic Foam 5pc, main stats 44111 CR CD atk atk atk. Team: Chisa + Aemeath: 198,854 DPS for Denia of 549,727 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 4x Fusion Burst - 13 Stacks, 2x Fusion Burst - 13 Stacks, 4x Fusion Burst - 13 Stacks. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 4x Fusion Burst - 13 Stacks, 2x Fusion Burst - 13 Stacks, 2x Fusion Burst - 13 Stacks, 2x Fusion Burst - 13 Stacks, 4x Fusion Burst - 13 Stacks. Rotation time 25.00 s (the team's loop).",
+   "duration": 25,
    "actions": [
     {
      "order": 1,
@@ -148,18 +148,18 @@
  },
  {
   "name": "Denia S6 Forged Dwarf Star R5 · Suisui + Aemeath · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Forged Dwarf Star R5, Chromatic Foam 5pc, main stats 44111 CR CD atk atk atk. Team: Suisui + Aemeath: 179,913 DPS for Denia of 464,461 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 2x Fusion Burst - 13 Stacks, 2x Fusion Burst - 13 Stacks, 1x Fusion Burst - 13 Stacks, 5x Fusion Burst - 13 Stacks. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 2x Fusion Burst - 13 Stacks, 1x Fusion Burst - 13 Stacks, 2x Fusion Burst - 13 Stacks, 2x Fusion Burst - 13 Stacks, 1x Fusion Burst - 13 Stacks, 2x Fusion Burst - 13 Stacks, 5x Fusion Burst - 13 Stacks. Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Forged Dwarf Star R5, Chromatic Foam 5pc, main stats 44111 CR CD atk atk atk. Team: Suisui + Aemeath: 172,166 DPS for Denia of 489,192 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 3x Fusion Burst - 13 Stacks, 2x Fusion Burst - 13 Stacks, 1x Fusion Burst - 13 Stacks, 5x Fusion Burst - 13 Stacks. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 3x Fusion Burst - 13 Stacks, 2x Fusion Burst - 13 Stacks, 2x Fusion Burst - 13 Stacks, 1x Fusion Burst - 13 Stacks, 2x Fusion Burst - 13 Stacks, 5x Fusion Burst - 13 Stacks. Rotation time 25.17 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Denia S6 Forged Dwarf Star R5 · Suisui + Aemeath · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Forged Dwarf Star R5, Chromatic Foam 5pc, main stats 44111 CR CD atk atk atk. Team: Suisui + Aemeath: 179,913 DPS for Denia of 464,461 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 2x Fusion Burst - 13 Stacks, 2x Fusion Burst - 13 Stacks, 1x Fusion Burst - 13 Stacks, 5x Fusion Burst - 13 Stacks. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 2x Fusion Burst - 13 Stacks, 1x Fusion Burst - 13 Stacks, 2x Fusion Burst - 13 Stacks, 2x Fusion Burst - 13 Stacks, 1x Fusion Burst - 13 Stacks, 2x Fusion Burst - 13 Stacks, 5x Fusion Burst - 13 Stacks. Rotation time 25.00 s (the team's loop).",
-   "duration": 25,
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Forged Dwarf Star R5, Chromatic Foam 5pc, main stats 44111 CR CD atk atk atk. Team: Suisui + Aemeath: 172,166 DPS for Denia of 489,192 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 3x Fusion Burst - 13 Stacks, 2x Fusion Burst - 13 Stacks, 1x Fusion Burst - 13 Stacks, 5x Fusion Burst - 13 Stacks. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 3x Fusion Burst - 13 Stacks, 2x Fusion Burst - 13 Stacks, 2x Fusion Burst - 13 Stacks, 1x Fusion Burst - 13 Stacks, 2x Fusion Burst - 13 Stacks, 5x Fusion Burst - 13 Stacks. Rotation time 25.17 s (the team's loop).",
+   "duration": 25.17,
    "actions": [
     {
      "order": 1,
      "key": "ElementalEffectFusionBurst",
      "type": "negativeStatus",
-     "count": 2,
+     "count": 3,
      "buffs": [],
      "isDisabled": false,
      "negativeStatusStacks": 13
@@ -174,15 +174,6 @@
     },
     {
      "order": 3,
-     "key": "ElementalEffectFusionBurst",
-     "type": "negativeStatus",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false,
-     "negativeStatusStacks": 13
-    },
-    {
-     "order": 4,
      "key": "FinalActStagecraftFormDMG",
      "type": "liberation",
      "count": 1,
@@ -190,7 +181,7 @@
      "isDisabled": false
     },
     {
-     "order": 5,
+     "order": 4,
      "key": "ElementalEffectFusionBurst",
      "type": "negativeStatus",
      "count": 2,
@@ -199,7 +190,7 @@
      "negativeStatusStacks": 13
     },
     {
-     "order": 6,
+     "order": 5,
      "key": "BasicAttackBreakdownFormStage1DMG",
      "type": "basic",
      "count": 1,
@@ -207,7 +198,7 @@
      "isDisabled": false
     },
     {
-     "order": 7,
+     "order": 6,
      "key": "BasicAttackBreakdownFormStage2DMG",
      "type": "basic",
      "count": 1,
@@ -215,7 +206,7 @@
      "isDisabled": false
     },
     {
-     "order": 8,
+     "order": 7,
      "key": "BasicAttackBreakdownFormStage3DMG",
      "type": "basic",
      "count": 1,
@@ -223,7 +214,7 @@
      "isDisabled": false
     },
     {
-     "order": 9,
+     "order": 8,
      "key": "BasicAttackBreakdownFormStage4DMG",
      "type": "basic",
      "count": 1,
@@ -231,7 +222,7 @@
      "isDisabled": false
     },
     {
-     "order": 10,
+     "order": 9,
      "key": "ElementalEffectFusionBurst",
      "type": "negativeStatus",
      "count": 2,
@@ -240,7 +231,7 @@
      "negativeStatusStacks": 13
     },
     {
-     "order": 11,
+     "order": 10,
      "key": "BanishBreakdownFormStage1DMG",
      "type": "skill",
      "count": 1,
@@ -248,7 +239,7 @@
      "isDisabled": false
     },
     {
-     "order": 12,
+     "order": 11,
      "key": "BanishBreakdownFormStage2DMG",
      "type": "skill",
      "count": 1,
@@ -256,7 +247,7 @@
      "isDisabled": false
     },
     {
-     "order": 13,
+     "order": 12,
      "key": "ElementalEffectFusionBurst",
      "type": "negativeStatus",
      "count": 1,
@@ -265,7 +256,7 @@
      "negativeStatusStacks": 13
     },
     {
-     "order": 14,
+     "order": 13,
      "key": "FinalActBreakdownFormDMG",
      "type": "liberation",
      "count": 1,
@@ -273,7 +264,7 @@
      "isDisabled": false
     },
     {
-     "order": 15,
+     "order": 14,
      "key": "ErosionFieldDMGPerTick",
      "type": "forteCircuit",
      "count": 11,
@@ -281,7 +272,7 @@
      "isDisabled": false
     },
     {
-     "order": 16,
+     "order": 15,
      "key": "ElementalEffectFusionBurst",
      "type": "negativeStatus",
      "count": 2,
@@ -290,7 +281,7 @@
      "negativeStatusStacks": 13
     },
     {
-     "order": 17,
+     "order": 16,
      "key": "TricksterDMG",
      "type": "echoAttacks",
      "count": 1,
@@ -300,7 +291,7 @@
      "mainEchoRank": 5
     },
     {
-     "order": 18,
+     "order": 17,
      "key": "ElementalEffectFusionBurst",
      "type": "negativeStatus",
      "count": 5,
@@ -313,18 +304,18 @@
  },
  {
   "name": "Denia S6 Forged Dwarf Star R5 · Mornye + Aemeath · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Forged Dwarf Star R5, Chromatic Foam 5pc, main stats 44111 CR CD atk atk atk. Team: Mornye + Aemeath: 124,190 DPS for Denia of 383,718 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Fusion Burst - 10 Stacks, 1x Fusion Burst - 10 Stacks, 2x Fusion Burst - 10 Stacks, 2x Fusion Burst - 10 Stacks, 6x Fusion Burst - 10 Stacks. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Fusion Burst - 10 Stacks, 2x Fusion Burst - 10 Stacks, 1x Fusion Burst - 10 Stacks, 2x Fusion Burst - 10 Stacks, 2x Fusion Burst - 10 Stacks, 6x Fusion Burst - 10 Stacks. Rotation time 25.25 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Forged Dwarf Star R5, Chromatic Foam 5pc, main stats 44111 CR CD atk atk atk. Team: Mornye + Aemeath: 118,138 DPS for Denia of 412,093 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 3x Fusion Burst - 10 Stacks, 1x Fusion Burst - 10 Stacks, 2x Fusion Burst - 10 Stacks, 1x Fusion Burst - 10 Stacks, 4x Fusion Burst - 10 Stacks. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 3x Fusion Burst - 10 Stacks, 1x Fusion Burst - 10 Stacks, 2x Fusion Burst - 10 Stacks, 1x Fusion Burst - 10 Stacks, 2x Fusion Burst - 10 Stacks, 4x Fusion Burst - 10 Stacks. Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Denia S6 Forged Dwarf Star R5 · Mornye + Aemeath · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Forged Dwarf Star R5, Chromatic Foam 5pc, main stats 44111 CR CD atk atk atk. Team: Mornye + Aemeath: 124,190 DPS for Denia of 383,718 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Fusion Burst - 10 Stacks, 1x Fusion Burst - 10 Stacks, 2x Fusion Burst - 10 Stacks, 2x Fusion Burst - 10 Stacks, 6x Fusion Burst - 10 Stacks. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Fusion Burst - 10 Stacks, 2x Fusion Burst - 10 Stacks, 1x Fusion Burst - 10 Stacks, 2x Fusion Burst - 10 Stacks, 2x Fusion Burst - 10 Stacks, 6x Fusion Burst - 10 Stacks. Rotation time 25.25 s (the team's loop).",
-   "duration": 25.25,
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Forged Dwarf Star R5, Chromatic Foam 5pc, main stats 44111 CR CD atk atk atk. Team: Mornye + Aemeath: 118,138 DPS for Denia of 412,093 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 3x Fusion Burst - 10 Stacks, 1x Fusion Burst - 10 Stacks, 2x Fusion Burst - 10 Stacks, 1x Fusion Burst - 10 Stacks, 4x Fusion Burst - 10 Stacks. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 3x Fusion Burst - 10 Stacks, 1x Fusion Burst - 10 Stacks, 2x Fusion Burst - 10 Stacks, 1x Fusion Burst - 10 Stacks, 2x Fusion Burst - 10 Stacks, 4x Fusion Burst - 10 Stacks. Rotation time 25.00 s (the team's loop).",
+   "duration": 25,
    "actions": [
     {
      "order": 1,
      "key": "ElementalEffectFusionBurst",
      "type": "negativeStatus",
-     "count": 1,
+     "count": 3,
      "buffs": [],
      "isDisabled": false,
      "negativeStatusStacks": 10
@@ -341,7 +332,7 @@
      "order": 3,
      "key": "ElementalEffectFusionBurst",
      "type": "negativeStatus",
-     "count": 2,
+     "count": 1,
      "buffs": [],
      "isDisabled": false,
      "negativeStatusStacks": 10
@@ -358,7 +349,7 @@
      "order": 5,
      "key": "ElementalEffectFusionBurst",
      "type": "negativeStatus",
-     "count": 1,
+     "count": 2,
      "buffs": [],
      "isDisabled": false,
      "negativeStatusStacks": 10
@@ -399,7 +390,7 @@
      "order": 10,
      "key": "ElementalEffectFusionBurst",
      "type": "negativeStatus",
-     "count": 2,
+     "count": 1,
      "buffs": [],
      "isDisabled": false,
      "negativeStatusStacks": 10
@@ -459,7 +450,7 @@
      "order": 17,
      "key": "ElementalEffectFusionBurst",
      "type": "negativeStatus",
-     "count": 6,
+     "count": 4,
      "buffs": [],
      "isDisabled": false,
      "negativeStatusStacks": 10
@@ -469,11 +460,11 @@
  },
  {
   "name": "Denia S0 Forged Dwarf Star R1 · Chisa + Aemeath · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Forged Dwarf Star R1, Chromatic Foam 5pc, main stats 43311 CD ATK Fusion atk atk. Team: Chisa + Aemeath: 29,066 DPS for Denia of 244,240 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Fusion Burst - 13 Stacks, 1x Fusion Burst - 13 Stacks, 1x Fusion Burst - 13 Stacks, 1x Fusion Burst - 13 Stacks, 1x Fusion Burst - 13 Stacks. Rotation time 25.23 s (the team's loop).",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Forged Dwarf Star R1, Chromatic Foam 5pc, main stats 43311 CD ATK Fusion atk atk. Team: Chisa + Aemeath: 27,061 DPS for Denia of 270,071 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Fusion Burst - 13 Stacks, 1x Fusion Burst - 13 Stacks, 1x Fusion Burst - 13 Stacks, 1x Fusion Burst - 13 Stacks, 1x Fusion Burst - 13 Stacks. Rotation time 25.23 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Denia S0 Forged Dwarf Star R1 · Chisa + Aemeath · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Forged Dwarf Star R1, Chromatic Foam 5pc, main stats 43311 CD ATK Fusion atk atk. Team: Chisa + Aemeath: 29,066 DPS for Denia of 244,240 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Fusion Burst - 13 Stacks, 1x Fusion Burst - 13 Stacks, 1x Fusion Burst - 13 Stacks, 1x Fusion Burst - 13 Stacks, 1x Fusion Burst - 13 Stacks. Rotation time 25.23 s (the team's loop).",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Forged Dwarf Star R1, Chromatic Foam 5pc, main stats 43311 CD ATK Fusion atk atk. Team: Chisa + Aemeath: 27,061 DPS for Denia of 270,071 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Fusion Burst - 13 Stacks, 1x Fusion Burst - 13 Stacks, 1x Fusion Burst - 13 Stacks, 1x Fusion Burst - 13 Stacks, 1x Fusion Burst - 13 Stacks. Rotation time 25.23 s (the team's loop).",
    "duration": 25.23,
    "actions": [
     {
@@ -632,12 +623,12 @@
  },
  {
   "name": "Denia S0 Forged Dwarf Star R1 · Suisui + Aemeath · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Forged Dwarf Star R1, Chromatic Foam 5pc, main stats 43311 CD Fusion Fusion atk atk. Team: Suisui + Aemeath: 27,970 DPS for Denia of 241,070 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Fusion Burst - 13 Stacks, 1x Fusion Burst - 13 Stacks, 1x Fusion Burst - 13 Stacks, 1x Fusion Burst - 13 Stacks. Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Forged Dwarf Star R1, Chromatic Foam 5pc, main stats 43311 CD Fusion Fusion atk atk. Team: Suisui + Aemeath: 25,750 DPS for Denia of 264,727 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Fusion Burst - 13 Stacks, 1x Fusion Burst - 13 Stacks, 1x Fusion Burst - 13 Stacks, 1x Fusion Burst - 13 Stacks. Rotation time 25.17 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Denia S0 Forged Dwarf Star R1 · Suisui + Aemeath · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Forged Dwarf Star R1, Chromatic Foam 5pc, main stats 43311 CD Fusion Fusion atk atk. Team: Suisui + Aemeath: 27,970 DPS for Denia of 241,070 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Fusion Burst - 13 Stacks, 1x Fusion Burst - 13 Stacks, 1x Fusion Burst - 13 Stacks, 1x Fusion Burst - 13 Stacks. Rotation time 25.00 s (the team's loop).",
-   "duration": 25,
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Forged Dwarf Star R1, Chromatic Foam 5pc, main stats 43311 CD Fusion Fusion atk atk. Team: Suisui + Aemeath: 25,750 DPS for Denia of 264,727 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Fusion Burst - 13 Stacks, 1x Fusion Burst - 13 Stacks, 1x Fusion Burst - 13 Stacks, 1x Fusion Burst - 13 Stacks. Rotation time 25.17 s (the team's loop).",
+   "duration": 25.17,
    "actions": [
     {
      "order": 1,
@@ -682,6 +673,15 @@
     },
     {
      "order": 6,
+     "key": "ElementalEffectFusionBurst",
+     "type": "negativeStatus",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "negativeStatusStacks": 13
+    },
+    {
+     "order": 7,
      "key": "BasicAttackBreakdownFormStage1DMG",
      "type": "basic",
      "count": 1,
@@ -689,7 +689,7 @@
      "isDisabled": false
     },
     {
-     "order": 7,
+     "order": 8,
      "key": "BasicAttackBreakdownFormStage2DMG",
      "type": "basic",
      "count": 1,
@@ -697,7 +697,7 @@
      "isDisabled": false
     },
     {
-     "order": 8,
+     "order": 9,
      "key": "BasicAttackBreakdownFormStage3DMG",
      "type": "basic",
      "count": 1,
@@ -705,21 +705,12 @@
      "isDisabled": false
     },
     {
-     "order": 9,
+     "order": 10,
      "key": "BasicAttackBreakdownFormStage4DMG",
      "type": "basic",
      "count": 1,
      "buffs": [],
      "isDisabled": false
-    },
-    {
-     "order": 10,
-     "key": "ElementalEffectFusionBurst",
-     "type": "negativeStatus",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false,
-     "negativeStatusStacks": 13
     },
     {
      "order": 11,
@@ -786,11 +777,11 @@
  },
  {
   "name": "Denia S0 Forged Dwarf Star R1 · Lupa + Aemeath · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Forged Dwarf Star R1, Flaming Clawprint 5pc, main stats 43311 CD ATK Fusion atk atk. Team: Lupa + Aemeath: 24,246 DPS for Denia of 210,929 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Fusion Burst - 10 Stacks, 1x Fusion Burst - 10 Stacks, 2x Fusion Burst - 10 Stacks. Rotation time 26.10 s (the team's loop).",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Forged Dwarf Star R1, Flaming Clawprint 5pc, main stats 43311 CD ATK Fusion atk atk. Team: Lupa + Aemeath: 22,309 DPS for Denia of 233,804 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Fusion Burst - 10 Stacks, 1x Fusion Burst - 10 Stacks, 2x Fusion Burst - 10 Stacks. Rotation time 26.10 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Denia S0 Forged Dwarf Star R1 · Lupa + Aemeath · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Forged Dwarf Star R1, Flaming Clawprint 5pc, main stats 43311 CD ATK Fusion atk atk. Team: Lupa + Aemeath: 24,246 DPS for Denia of 210,929 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Fusion Burst - 10 Stacks, 1x Fusion Burst - 10 Stacks, 2x Fusion Burst - 10 Stacks. Rotation time 26.10 s (the team's loop).",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Forged Dwarf Star R1, Flaming Clawprint 5pc, main stats 43311 CD ATK Fusion atk atk. Team: Lupa + Aemeath: 22,309 DPS for Denia of 233,804 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Fusion Burst - 10 Stacks, 1x Fusion Burst - 10 Stacks, 2x Fusion Burst - 10 Stacks. Rotation time 26.10 s (the team's loop).",
    "duration": 26.1,
    "actions": [
     {

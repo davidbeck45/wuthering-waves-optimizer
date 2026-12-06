@@ -1,12 +1,12 @@
 [
  {
-  "name": "Lily S6 Lullaby R5 · Lynae + Iuno · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Lullaby R5, Rejuvenating Glow 5pc, main stats 43311 HP ER ER hp hp. Team: Lynae + Iuno: 14,055 DPS for Lily of 222,638 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Forte Heavy - Woven Fairytale = HeavyAttackWovenFairytaleDMG × 0.30 (cut at its cancel frame). Rotation time 26.80 s (the team's loop).",
+  "name": "Lily S6 Lullaby R5 · Lynae + Qiuyuan · S6R5 (wuwa_calc)",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Lullaby R5, Rejuvenating Glow 5pc, main stats 43311 HP ER ER hp hp. Team: Lynae + Qiuyuan: 12,946 DPS for Lily of 188,916 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Forte Heavy - Woven Fairytale = HeavyAttackWovenFairytaleDMG × 0.30 (cut at its cancel frame). Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
-   "name": "Lily S6 Lullaby R5 · Lynae + Iuno · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Lullaby R5, Rejuvenating Glow 5pc, main stats 43311 HP ER ER hp hp. Team: Lynae + Iuno: 14,055 DPS for Lily of 222,638 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Forte Heavy - Woven Fairytale = HeavyAttackWovenFairytaleDMG × 0.30 (cut at its cancel frame). Rotation time 26.80 s (the team's loop).",
-   "duration": 26.8,
+   "name": "Lily S6 Lullaby R5 · Lynae + Qiuyuan · S6R5 (wuwa_calc)",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Lullaby R5, Rejuvenating Glow 5pc, main stats 43311 HP ER ER hp hp. Team: Lynae + Qiuyuan: 12,946 DPS for Lily of 188,916 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Forte Heavy - Woven Fairytale = HeavyAttackWovenFairytaleDMG × 0.30 (cut at its cancel frame). Rotation time 25.00 s (the team's loop).",
+   "duration": 25,
    "actions": [
     {
      "order": 1,
@@ -67,13 +67,13 @@
   }
  },
  {
-  "name": "Lily S0 Lullaby R1 · Lynae + Aemeath · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Lullaby R1, Rejuvenating Glow 5pc, main stats 43311 HP ER ER hp hp. Team: Lynae + Aemeath: 4,475 DPS for Lily of 209,528 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Forte Heavy - Woven Fairytale = HeavyAttackWovenFairytaleDMG × 0.55 (cut at its cancel frame). Rotation time 26.33 s (the team's loop).",
+  "name": "Lily S0 Lullaby R1 · Phrolova + Lynae · S6R5 DPS · S0R1 team (wuwa_calc)",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Lullaby R1, Rejuvenating Glow 5pc, main stats 43311 HP ER ER hp hp. Team: Phrolova + Lynae: 4,070 DPS for Lily of 164,089 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Forte Heavy - Woven Fairytale = HeavyAttackWovenFairytaleDMG × 0.55 (cut at its cancel frame). Rotation time 27.83 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
-   "name": "Lily S0 Lullaby R1 · Lynae + Aemeath · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Lullaby R1, Rejuvenating Glow 5pc, main stats 43311 HP ER ER hp hp. Team: Lynae + Aemeath: 4,475 DPS for Lily of 209,528 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Forte Heavy - Woven Fairytale = HeavyAttackWovenFairytaleDMG × 0.55 (cut at its cancel frame). Rotation time 26.33 s (the team's loop).",
-   "duration": 26.33,
+   "name": "Lily S0 Lullaby R1 · Phrolova + Lynae · S6R5 DPS · S0R1 team (wuwa_calc)",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Lullaby R1, Rejuvenating Glow 5pc, main stats 43311 HP ER ER hp hp. Team: Phrolova + Lynae: 4,070 DPS for Lily of 164,089 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Forte Heavy - Woven Fairytale = HeavyAttackWovenFairytaleDMG × 0.55 (cut at its cancel frame). Rotation time 27.83 s (the team's loop).",
+   "duration": 27.83,
    "actions": [
     {
      "order": 1,
@@ -128,73 +128,6 @@
      "buffs": [],
      "isDisabled": false,
      "mainEcho": "FallacyOfNoReturn",
-     "mainEchoRank": 5
-    }
-   ]
-  }
- },
- {
-  "name": "Lily S0 Lullaby R1 · Lynae + Suoming · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Lullaby R1, Flower of Tinged Yearning 5pc, main stats 43311 HP ER ER hp hp. Team: Lynae + Suoming: 3,659 DPS for Lily of 171,925 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Forte Heavy - Woven Fairytale = HeavyAttackWovenFairytaleDMG × 0.55 (cut at its cancel frame). Rotation time 27.08 s (the team's loop).",
-  "author": "Riley31415 (wuwa_calc)",
-  "data": {
-   "name": "Lily S0 Lullaby R1 · Lynae + Suoming · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Lullaby R1, Flower of Tinged Yearning 5pc, main stats 43311 HP ER ER hp hp. Team: Lynae + Suoming: 3,659 DPS for Lily of 171,925 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Forte Heavy - Woven Fairytale = HeavyAttackWovenFairytaleDMG × 0.55 (cut at its cancel frame). Rotation time 27.08 s (the team's loop).",
-   "duration": 27.08,
-   "actions": [
-    {
-     "order": 1,
-     "key": "IntroSkillEternalBloomDMG",
-     "type": "intro",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 2,
-     "key": "BasicAttackStage3DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 3,
-     "key": "ResonanceSkillReverieBlendDMG",
-     "type": "skill",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 4,
-     "key": "HeavyAttackWovenFairytaleDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [
-      {
-       "modifier": "TotalDamageEndgame",
-       "modifierValue": -45.0
-      }
-     ],
-     "isDisabled": false
-    },
-    {
-     "order": 5,
-     "key": "HeavyAttackFairytaleSFinaleDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 6,
-     "key": "FormrenderDMG",
-     "type": "echoAttacks",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false,
-     "mainEcho": "Formrender",
      "mainEchoRank": 5
     }
    ]

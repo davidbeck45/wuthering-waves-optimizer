@@ -1,18 +1,18 @@
 [
  {
-  "name": "Cantarella S6 Whispers of Sirens R5 · Mornye + Havoc Rover · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Whispers of Sirens R5, Empyrean Anthem 5pc, main stats 43311 CR Havoc Havoc atk atk. Team: Mornye + Havoc Rover: 46,892 DPS for Cantarella of 102,725 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 22.57 s (the team's loop).",
+  "name": "Cantarella S6 Whispers of Sirens R5 · Phrolova + Lynae · S6R5 (wuwa_calc)",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Whispers of Sirens R5, Midnight Veil 5pc, main stats 43311 CR ATK ATK atk atk. Team: Phrolova + Lynae: 49,950 DPS for Cantarella of 236,007 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Rotation time 26.15 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
-   "name": "Cantarella S6 Whispers of Sirens R5 · Mornye + Havoc Rover · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Whispers of Sirens R5, Empyrean Anthem 5pc, main stats 43311 CR Havoc Havoc atk atk. Team: Mornye + Havoc Rover: 46,892 DPS for Cantarella of 102,725 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 22.57 s (the team's loop).",
-   "duration": 22.57,
+   "name": "Cantarella S6 Whispers of Sirens R5 · Phrolova + Lynae · S6R5 (wuwa_calc)",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Whispers of Sirens R5, Midnight Veil 5pc, main stats 43311 CR ATK ATK atk atk. Team: Phrolova + Lynae: 49,950 DPS for Cantarella of 236,007 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Rotation time 26.15 s (the team's loop).",
+   "duration": 26.15,
    "actions": [
     {
      "order": 1,
      "key": "DiffusionDMG",
      "type": "liberation",
-     "count": 2,
+     "count": 1,
      "buffs": [],
      "isDisabled": false
     },
@@ -34,12 +34,12 @@
     },
     {
      "order": 4,
-     "key": "CrescentServantsDMG",
+     "key": "LoreleiDMG",
      "type": "echoAttacks",
-     "count": 9,
+     "count": 1,
      "buffs": [],
      "isDisabled": false,
-     "mainEcho": "Hecate",
+     "mainEcho": "Lorelei",
      "mainEchoRank": 5
     },
     {
@@ -119,12 +119,12 @@
  },
  {
   "name": "Cantarella S6 Whispers of Sirens R5 · Phrolova + Roccia · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Whispers of Sirens R5, Rejuvenating Glow 5pc, main stats 43311 CR ER Havoc atk atk. Team: Phrolova + Roccia: 46,302 DPS for Cantarella of 250,648 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Whispers of Sirens R5, Rejuvenating Glow 5pc, main stats 43311 CR ER Havoc atk atk. Team: Phrolova + Roccia: 46,835 DPS for Cantarella of 248,993 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Rotation time 25.17 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Cantarella S6 Whispers of Sirens R5 · Phrolova + Roccia · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Whispers of Sirens R5, Rejuvenating Glow 5pc, main stats 43311 CR ER Havoc atk atk. Team: Phrolova + Roccia: 46,302 DPS for Cantarella of 250,648 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
-   "duration": 25,
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Whispers of Sirens R5, Rejuvenating Glow 5pc, main stats 43311 CR ER Havoc atk atk. Team: Phrolova + Roccia: 46,835 DPS for Cantarella of 248,993 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Rotation time 25.17 s (the team's loop).",
+   "duration": 25.17,
    "actions": [
     {
      "order": 1,
@@ -236,139 +236,13 @@
   }
  },
  {
-  "name": "Cantarella S6 Whispers of Sirens R5 · Mornye + Jinhsi · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Whispers of Sirens R5, Empyrean Anthem 5pc, main stats 44111 CR CR atk atk atk. Team: Mornye + Jinhsi: 45,973 DPS for Cantarella of 157,594 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+  "name": "Cantarella S6 Whispers of Sirens R5 · Phrolova + Shorekeeper · S6R5 (wuwa_calc)",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Whispers of Sirens R5, Midnight Veil 5pc, main stats 43311 CR ER Havoc atk atk. Team: Phrolova + Shorekeeper: 44,827 DPS for Cantarella of 257,446 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
-   "name": "Cantarella S6 Whispers of Sirens R5 · Mornye + Jinhsi · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Whispers of Sirens R5, Empyrean Anthem 5pc, main stats 44111 CR CR atk atk atk. Team: Mornye + Jinhsi: 45,973 DPS for Cantarella of 157,594 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+   "name": "Cantarella S6 Whispers of Sirens R5 · Phrolova + Shorekeeper · S6R5 (wuwa_calc)",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Whispers of Sirens R5, Midnight Veil 5pc, main stats 43311 CR ER Havoc atk atk. Team: Phrolova + Shorekeeper: 44,827 DPS for Cantarella of 257,446 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
    "duration": 25,
-   "actions": [
-    {
-     "order": 1,
-     "key": "DiffusionDMG",
-     "type": "liberation",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 2,
-     "key": "RippleDMG",
-     "type": "intro",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 3,
-     "key": "Stage3DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 4,
-     "key": "CrescentServantsDMG",
-     "type": "echoAttacks",
-     "count": 9,
-     "buffs": [],
-     "isDisabled": false,
-     "mainEcho": "Hecate",
-     "mainEchoRank": 5
-    },
-    {
-     "order": 5,
-     "key": "FlowingSuffocationDMG",
-     "type": "liberation",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 6,
-     "key": "DiffusionDMG",
-     "type": "liberation",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 7,
-     "key": "DelusiveDiveDMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 8,
-     "key": "JoltDMG",
-     "type": "skill",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 9,
-     "key": "PhantomStingStage1DMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 10,
-     "key": "FlickeringReverieDMG",
-     "type": "skill",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 11,
-     "key": "PhantomStingStage1DMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 12,
-     "key": "JoltDMG",
-     "type": "skill",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 13,
-     "key": "PhantomStingStage2DMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 14,
-     "key": "PerceptionDrainDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    }
-   ]
-  }
- },
- {
-  "name": "Cantarella S0 Whispers of Sirens R1 · Suisui + Havoc Rover · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Whispers of Sirens R1, Midnight Veil 5pc, main stats 43311 CR ER Havoc atk atk. Team: Suisui + Havoc Rover: 12,680 DPS for Cantarella of 45,735 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 23.12 s (the team's loop).",
-  "author": "Riley31415 (wuwa_calc)",
-  "data": {
-   "name": "Cantarella S0 Whispers of Sirens R1 · Suisui + Havoc Rover · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Whispers of Sirens R1, Midnight Veil 5pc, main stats 43311 CR ER Havoc atk atk. Team: Suisui + Havoc Rover: 12,680 DPS for Cantarella of 45,735 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 23.12 s (the team's loop).",
-   "duration": 23.12,
    "actions": [
     {
      "order": 1,
@@ -414,16 +288,16 @@
     },
     {
      "order": 6,
-     "key": "DiffusionDMG",
-     "type": "liberation",
+     "key": "DelusiveDiveDMG",
+     "type": "basic",
      "count": 1,
      "buffs": [],
      "isDisabled": false
     },
     {
      "order": 7,
-     "key": "DelusiveDiveDMG",
-     "type": "basic",
+     "key": "JoltDMG",
+     "type": "skill",
      "count": 1,
      "buffs": [],
      "isDisabled": false
@@ -475,25 +349,17 @@
      "count": 1,
      "buffs": [],
      "isDisabled": false
-    },
-    {
-     "order": 14,
-     "key": "MidnightVeilDMG",
-     "type": "echoSetAttacks",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
     }
    ]
   }
  },
  {
   "name": "Cantarella S0 Whispers of Sirens R1 · Shorekeeper + Havoc Rover · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Whispers of Sirens R1, Midnight Veil 5pc, main stats 43311 CR ER Havoc atk atk. Team: Shorekeeper + Havoc Rover: 12,113 DPS for Cantarella of 43,886 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Whispers of Sirens R1, Midnight Veil 5pc, main stats 43311 CR ER Havoc atk atk. Team: Shorekeeper + Havoc Rover: 11,531 DPS for Cantarella of 48,098 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Cantarella S0 Whispers of Sirens R1 · Shorekeeper + Havoc Rover · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Whispers of Sirens R1, Midnight Veil 5pc, main stats 43311 CR ER Havoc atk atk. Team: Shorekeeper + Havoc Rover: 12,113 DPS for Cantarella of 43,886 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Whispers of Sirens R1, Midnight Veil 5pc, main stats 43311 CR ER Havoc atk atk. Team: Shorekeeper + Havoc Rover: 11,531 DPS for Cantarella of 48,098 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {
@@ -606,19 +472,19 @@
   }
  },
  {
-  "name": "Cantarella S0 Whispers of Sirens R1 · Suisui + Jinhsi · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Whispers of Sirens R1, Empyrean Anthem 5pc, main stats 43311 CR Havoc Havoc atk atk. Team: Suisui + Jinhsi: 11,937 DPS for Cantarella of 90,219 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+  "name": "Cantarella S0 Whispers of Sirens R1 · Suisui + Havoc Rover · S6R5 DPS · S0R1 team (wuwa_calc)",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Whispers of Sirens R1, Empyrean Anthem 5pc, main stats 43311 CR Havoc Havoc atk atk. Team: Suisui + Havoc Rover: 11,371 DPS for Cantarella of 49,022 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Rotation time 25.17 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
-   "name": "Cantarella S0 Whispers of Sirens R1 · Suisui + Jinhsi · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Whispers of Sirens R1, Empyrean Anthem 5pc, main stats 43311 CR Havoc Havoc atk atk. Team: Suisui + Jinhsi: 11,937 DPS for Cantarella of 90,219 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
-   "duration": 25,
+   "name": "Cantarella S0 Whispers of Sirens R1 · Suisui + Havoc Rover · S6R5 DPS · S0R1 team (wuwa_calc)",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Whispers of Sirens R1, Empyrean Anthem 5pc, main stats 43311 CR Havoc Havoc atk atk. Team: Suisui + Havoc Rover: 11,371 DPS for Cantarella of 49,022 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Rotation time 25.17 s (the team's loop).",
+   "duration": 25.17,
    "actions": [
     {
      "order": 1,
      "key": "DiffusionDMG",
      "type": "liberation",
-     "count": 1,
+     "count": 2,
      "buffs": [],
      "isDisabled": false
     },
@@ -658,14 +524,6 @@
     },
     {
      "order": 6,
-     "key": "DiffusionDMG",
-     "type": "liberation",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 7,
      "key": "DelusiveDiveDMG",
      "type": "basic",
      "count": 1,
@@ -673,7 +531,7 @@
      "isDisabled": false
     },
     {
-     "order": 8,
+     "order": 7,
      "key": "PhantomStingStage1DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -681,7 +539,7 @@
      "isDisabled": false
     },
     {
-     "order": 9,
+     "order": 8,
      "key": "FlickeringReverieDMG",
      "type": "skill",
      "count": 1,
@@ -689,7 +547,7 @@
      "isDisabled": false
     },
     {
-     "order": 10,
+     "order": 9,
      "key": "PhantomStingStage1DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -697,7 +555,7 @@
      "isDisabled": false
     },
     {
-     "order": 11,
+     "order": 10,
      "key": "JoltDMG",
      "type": "skill",
      "count": 1,
@@ -705,7 +563,7 @@
      "isDisabled": false
     },
     {
-     "order": 12,
+     "order": 11,
      "key": "PhantomStingStage2DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -713,7 +571,117 @@
      "isDisabled": false
     },
     {
-     "order": 13,
+     "order": 12,
+     "key": "PerceptionDrainDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    }
+   ]
+  }
+ },
+ {
+  "name": "Cantarella S0 Whispers of Sirens R1 · Phrolova + Roccia · S6R5 DPS · S0R1 team (wuwa_calc)",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Whispers of Sirens R1, Rejuvenating Glow 5pc, main stats 43311 CR ER Havoc atk atk. Team: Phrolova + Roccia: 11,244 DPS for Cantarella of 182,071 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Rotation time 25.42 s (the team's loop).",
+  "author": "Riley31415 (wuwa_calc)",
+  "data": {
+   "name": "Cantarella S0 Whispers of Sirens R1 · Phrolova + Roccia · S6R5 DPS · S0R1 team (wuwa_calc)",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Whispers of Sirens R1, Rejuvenating Glow 5pc, main stats 43311 CR ER Havoc atk atk. Team: Phrolova + Roccia: 11,244 DPS for Cantarella of 182,071 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Rotation time 25.42 s (the team's loop).",
+   "duration": 25.42,
+   "actions": [
+    {
+     "order": 1,
+     "key": "DiffusionDMG",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 2,
+     "key": "RippleDMG",
+     "type": "intro",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 3,
+     "key": "Stage3DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 4,
+     "key": "FallacyOfNoReturnDiffraction",
+     "type": "echoAttacks",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "mainEcho": "FallacyOfNoReturn",
+     "mainEchoRank": 5
+    },
+    {
+     "order": 5,
+     "key": "FlowingSuffocationDMG",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 6,
+     "key": "DelusiveDiveDMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 7,
+     "key": "PhantomStingStage1DMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 8,
+     "key": "FlickeringReverieDMG",
+     "type": "skill",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 9,
+     "key": "PhantomStingStage1DMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 10,
+     "key": "JoltDMG",
+     "type": "skill",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 11,
+     "key": "PhantomStingStage2DMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 12,
      "key": "PerceptionDrainDMG",
      "type": "forteCircuit",
      "count": 1,

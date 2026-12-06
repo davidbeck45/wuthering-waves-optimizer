@@ -165,11 +165,12 @@ describe("wuwa_calc stock presets (generated data)", () => {
     }
   });
 
-  // since Riley's c37c7f4 his team DPS is a whole 2 minute fight (opener and the rotation cut at 2:00 included), 7–11 %
-  // below a steady loop's own pace: a stock loop is that steady loop, and the calculator's DPS for it is the loop's own,
-  // so every description that prints his DPS says which figure it is (2026-11-30: they said "team DPS" and nothing more)
-  it("every stock preset that prints Riley's DPS says it is a 2 minute fight's, not the loop's own", async () => {
-    const fight = /team DPS over a 2 minute fight \(Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone\)/;
+  // Riley's team DPS is a whole fight's, the opener included (since his 87afee7 a fight is 4 rotations, the opener and
+  // loops 1 to 3; from c37c7f4 to f63d70a 2 minutes with the last rotation cut at 2:00): a stock loop is loop 3, and the
+  // calculator's DPS for it is the loop's own, so every description that prints his DPS says which figure it is
+  // (2026-11-30: they said "team DPS" and nothing more)
+  it("every stock preset that prints Riley's DPS says it is the 4-rotation fight's, not the loop's own", async () => {
+    const fight = /team DPS over a 4-rotation fight \(Riley's figure: the opener and loops 1 to 3, not this loop alone\)/;
     let checked = 0;
     for (const key of manifest.characters) {
       for (const preset of await loadWuwaCalcRotationPresets(key)) {

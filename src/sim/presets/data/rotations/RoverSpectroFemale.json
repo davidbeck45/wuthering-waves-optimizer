@@ -1,12 +1,12 @@
 [
  {
   "name": "Spectro Rover S6 Emerald of Genesis R5 · Suisui + Phoebe · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R5, Moonlit Clouds 5pc, main stats 43311 CD Spectro Spectro atk atk. Team: Suisui + Phoebe: 12,989 DPS for Spectro Rover of 135,068 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Spectro Frazzle - 13 Stacks, 1x Spectro Frazzle - 13 Stacks. Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R5, Moonlit Clouds 5pc, main stats 43311 CD Spectro Spectro atk atk. Team: Suisui + Phoebe: 12,111 DPS for Spectro Rover of 138,113 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Spectro Frazzle - 13 Stacks, 1x Spectro Frazzle - 13 Stacks, 1x Spectro Frazzle - 13 Stacks. Rotation time 25.17 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Spectro Rover S6 Emerald of Genesis R5 · Suisui + Phoebe · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R5, Moonlit Clouds 5pc, main stats 43311 CD Spectro Spectro atk atk. Team: Suisui + Phoebe: 12,989 DPS for Spectro Rover of 135,068 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Spectro Frazzle - 13 Stacks, 1x Spectro Frazzle - 13 Stacks. Rotation time 25.00 s (the team's loop).",
-   "duration": 25,
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R5, Moonlit Clouds 5pc, main stats 43311 CD Spectro Spectro atk atk. Team: Suisui + Phoebe: 12,111 DPS for Spectro Rover of 138,113 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Spectro Frazzle - 13 Stacks, 1x Spectro Frazzle - 13 Stacks, 1x Spectro Frazzle - 13 Stacks. Rotation time 25.17 s (the team's loop).",
+   "duration": 25.17,
    "actions": [
     {
      "order": 1,
@@ -74,6 +74,15 @@
     },
     {
      "order": 9,
+     "key": "ElementalEffectSpectroFrazzle",
+     "type": "negativeStatus",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "negativeStatusStacks": 13
+    },
+    {
+     "order": 10,
      "key": "VibrationManifestationHeavyAttackDMG",
      "type": "basic",
      "count": 1,
@@ -81,7 +90,7 @@
      "isDisabled": false
     },
     {
-     "order": 10,
+     "order": 11,
      "key": "VibrationManifestationHeavyAttackResonanceDMG",
      "type": "basic",
      "count": 1,
@@ -89,7 +98,7 @@
      "isDisabled": false
     },
     {
-     "order": 11,
+     "order": 12,
      "key": "VibrationManifestationHeavyAttackAftertuneDMG",
      "type": "basic",
      "count": 1,
@@ -97,7 +106,7 @@
      "isDisabled": false
     },
     {
-     "order": 12,
+     "order": 13,
      "key": "ElementalEffectSpectroFrazzle",
      "type": "negativeStatus",
      "count": 1,
@@ -106,7 +115,7 @@
      "negativeStatusStacks": 13
     },
     {
-     "order": 13,
+     "order": 14,
      "key": "ResonatingSpinDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -114,21 +123,12 @@
      "isDisabled": false
     },
     {
-     "order": 14,
+     "order": 15,
      "key": "ResonatingWhirlDMG",
      "type": "forteCircuit",
      "count": 1,
      "buffs": [],
      "isDisabled": false
-    },
-    {
-     "order": 15,
-     "key": "ElementalEffectSpectroFrazzle",
-     "type": "negativeStatus",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false,
-     "negativeStatusStacks": 13
     },
     {
      "order": 16,
@@ -139,17 +139,26 @@
      "isDisabled": false,
      "mainEcho": "ImpermanenceHeron",
      "mainEchoRank": 5
+    },
+    {
+     "order": 17,
+     "key": "ElementalEffectSpectroFrazzle",
+     "type": "negativeStatus",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "negativeStatusStacks": 13
     }
    ]
   }
  },
  {
   "name": "Spectro Rover S6 Emerald of Genesis R5 · Mornye + Phoebe · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R5, Moonlit Clouds 5pc, main stats 43311 CR Spectro Spectro atk atk. Team: Mornye + Phoebe: 12,770 DPS for Spectro Rover of 136,175 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Spectro Frazzle - 10 Stacks, 1x Spectro Frazzle - 10 Stacks. Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R5, Moonlit Clouds 5pc, main stats 43311 CR Spectro Spectro atk atk. Team: Mornye + Phoebe: 12,098 DPS for Spectro Rover of 138,095 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Spectro Frazzle - 10 Stacks, 1x Spectro Frazzle - 10 Stacks. Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Spectro Rover S6 Emerald of Genesis R5 · Mornye + Phoebe · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R5, Moonlit Clouds 5pc, main stats 43311 CR Spectro Spectro atk atk. Team: Mornye + Phoebe: 12,770 DPS for Spectro Rover of 136,175 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Spectro Frazzle - 10 Stacks, 1x Spectro Frazzle - 10 Stacks. Rotation time 25.00 s (the team's loop).",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R5, Moonlit Clouds 5pc, main stats 43311 CR Spectro Spectro atk atk. Team: Mornye + Phoebe: 12,098 DPS for Spectro Rover of 138,095 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Spectro Frazzle - 10 Stacks, 1x Spectro Frazzle - 10 Stacks. Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {
@@ -289,11 +298,11 @@
  },
  {
   "name": "Spectro Rover S6 Emerald of Genesis R5 · Chisa + Phoebe · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R5, Rejuvenating Glow 5pc, main stats 43311 CD ATK Spectro atk atk. Team: Chisa + Phoebe: 11,642 DPS for Spectro Rover of 137,457 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Spectro Frazzle - 12 Stacks, 1x Spectro Frazzle - 13 Stacks, 1x Spectro Frazzle - 13 Stacks. Rotation time 25.80 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R5, Rejuvenating Glow 5pc, main stats 43311 CD ATK Spectro atk atk. Team: Chisa + Phoebe: 10,915 DPS for Spectro Rover of 139,490 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Spectro Frazzle - 12 Stacks, 1x Spectro Frazzle - 13 Stacks, 1x Spectro Frazzle - 13 Stacks. Rotation time 25.80 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Spectro Rover S6 Emerald of Genesis R5 · Chisa + Phoebe · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R5, Rejuvenating Glow 5pc, main stats 43311 CD ATK Spectro atk atk. Team: Chisa + Phoebe: 11,642 DPS for Spectro Rover of 137,457 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Spectro Frazzle - 12 Stacks, 1x Spectro Frazzle - 13 Stacks, 1x Spectro Frazzle - 13 Stacks. Rotation time 25.80 s (the team's loop).",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R5, Rejuvenating Glow 5pc, main stats 43311 CD ATK Spectro atk atk. Team: Chisa + Phoebe: 10,915 DPS for Spectro Rover of 139,490 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Spectro Frazzle - 12 Stacks, 1x Spectro Frazzle - 13 Stacks, 1x Spectro Frazzle - 13 Stacks. Rotation time 25.80 s (the team's loop).",
    "duration": 25.8,
    "actions": [
     {
@@ -441,13 +450,13 @@
   }
  },
  {
-  "name": "Spectro Rover S6 Emerald of Genesis R1 · Suisui + Phoebe · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R1, Moonlit Clouds 5pc, main stats 43311 CD Spectro Spectro atk atk. Team: Suisui + Phoebe: 10,440 DPS for Spectro Rover of 99,423 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Spectro Frazzle - 13 Stacks, 1x Spectro Frazzle - 13 Stacks, 1x Spectro Frazzle - 13 Stacks. Rotation time 25.00 s (the team's loop).",
+  "name": "Spectro Rover S6 Emerald of Genesis R1 · Shorekeeper + Phoebe · S6R5 DPS · S0R1 team (wuwa_calc)",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R1, Moonlit Clouds 5pc, main stats 43311 CD Spectro Spectro atk atk. Team: Shorekeeper + Phoebe: 8,933 DPS for Spectro Rover of 96,891 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Spectro Frazzle - 10 Stacks, 1x Spectro Frazzle - 10 Stacks, 1x Spectro Frazzle - 10 Stacks. Rotation time 24.97 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
-   "name": "Spectro Rover S6 Emerald of Genesis R1 · Suisui + Phoebe · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R1, Moonlit Clouds 5pc, main stats 43311 CD Spectro Spectro atk atk. Team: Suisui + Phoebe: 10,440 DPS for Spectro Rover of 99,423 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Spectro Frazzle - 13 Stacks, 1x Spectro Frazzle - 13 Stacks, 1x Spectro Frazzle - 13 Stacks. Rotation time 25.00 s (the team's loop).",
-   "duration": 25,
+   "name": "Spectro Rover S6 Emerald of Genesis R1 · Shorekeeper + Phoebe · S6R5 DPS · S0R1 team (wuwa_calc)",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R1, Moonlit Clouds 5pc, main stats 43311 CD Spectro Spectro atk atk. Team: Shorekeeper + Phoebe: 8,933 DPS for Spectro Rover of 96,891 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Spectro Frazzle - 10 Stacks, 1x Spectro Frazzle - 10 Stacks, 1x Spectro Frazzle - 10 Stacks. Rotation time 24.97 s (the team's loop).",
+   "duration": 24.97,
    "actions": [
     {
      "order": 1,
@@ -520,7 +529,7 @@
      "count": 1,
      "buffs": [],
      "isDisabled": false,
-     "negativeStatusStacks": 13
+     "negativeStatusStacks": 10
     },
     {
      "order": 10,
@@ -553,7 +562,7 @@
      "count": 1,
      "buffs": [],
      "isDisabled": false,
-     "negativeStatusStacks": 13
+     "negativeStatusStacks": 10
     },
     {
      "order": 14,
@@ -588,18 +597,18 @@
      "count": 1,
      "buffs": [],
      "isDisabled": false,
-     "negativeStatusStacks": 13
+     "negativeStatusStacks": 10
     }
    ]
   }
  },
  {
   "name": "Spectro Rover S6 Emerald of Genesis R1 · Chisa + Phoebe · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R1, Moonlit Clouds 5pc, main stats 43311 CD Spectro Spectro atk atk. Team: Chisa + Phoebe: 9,491 DPS for Spectro Rover of 95,147 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Spectro Frazzle - 12 Stacks, 1x Spectro Frazzle - 13 Stacks, 1x Spectro Frazzle - 13 Stacks. Rotation time 25.80 s (the team's loop).",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R1, Moonlit Clouds 5pc, main stats 43311 CD Spectro Spectro atk atk. Team: Chisa + Phoebe: 8,767 DPS for Spectro Rover of 99,724 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Spectro Frazzle - 12 Stacks, 1x Spectro Frazzle - 13 Stacks, 1x Spectro Frazzle - 13 Stacks. Rotation time 25.80 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Spectro Rover S6 Emerald of Genesis R1 · Chisa + Phoebe · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R1, Moonlit Clouds 5pc, main stats 43311 CD Spectro Spectro atk atk. Team: Chisa + Phoebe: 9,491 DPS for Spectro Rover of 95,147 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Spectro Frazzle - 12 Stacks, 1x Spectro Frazzle - 13 Stacks, 1x Spectro Frazzle - 13 Stacks. Rotation time 25.80 s (the team's loop).",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R1, Moonlit Clouds 5pc, main stats 43311 CD Spectro Spectro atk atk. Team: Chisa + Phoebe: 8,767 DPS for Spectro Rover of 99,724 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Spectro Frazzle - 12 Stacks, 1x Spectro Frazzle - 13 Stacks, 1x Spectro Frazzle - 13 Stacks. Rotation time 25.80 s (the team's loop).",
    "duration": 25.8,
    "actions": [
     {
@@ -747,13 +756,13 @@
   }
  },
  {
-  "name": "Spectro Rover S6 Emerald of Genesis R1 · Shorekeeper + Phoebe · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R1, Moonlit Clouds 5pc, main stats 43311 CD Spectro Spectro atk atk. Team: Shorekeeper + Phoebe: 9,352 DPS for Spectro Rover of 95,625 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Spectro Frazzle - 10 Stacks, 1x Spectro Frazzle - 10 Stacks, 1x Spectro Frazzle - 10 Stacks. Rotation time 25.00 s (the team's loop).",
+  "name": "Spectro Rover S6 Emerald of Genesis R1 · Mornye + Phoebe · S6R1 DPS · S0R1 team (wuwa_calc)",
+  "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R1, Moonlit Clouds 5pc, main stats 43311 CD Spectro Spectro atk atk. Team: Mornye + Phoebe: 8,568 DPS for Spectro Rover of 84,367 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Spectro Frazzle - 10 Stacks, 1x Spectro Frazzle - 10 Stacks. Rotation time 24.93 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
-   "name": "Spectro Rover S6 Emerald of Genesis R1 · Shorekeeper + Phoebe · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R1, Moonlit Clouds 5pc, main stats 43311 CD Spectro Spectro atk atk. Team: Shorekeeper + Phoebe: 9,352 DPS for Spectro Rover of 95,625 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Spectro Frazzle - 10 Stacks, 1x Spectro Frazzle - 10 Stacks, 1x Spectro Frazzle - 10 Stacks. Rotation time 25.00 s (the team's loop).",
-   "duration": 25,
+   "name": "Spectro Rover S6 Emerald of Genesis R1 · Mornye + Phoebe · S6R1 DPS · S0R1 team (wuwa_calc)",
+   "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R1, Moonlit Clouds 5pc, main stats 43311 CD Spectro Spectro atk atk. Team: Mornye + Phoebe: 8,568 DPS for Spectro Rover of 84,367 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Spectro Frazzle - 10 Stacks, 1x Spectro Frazzle - 10 Stacks. Rotation time 24.93 s (the team's loop).",
+   "duration": 24.93,
    "actions": [
     {
      "order": 1,
@@ -821,15 +830,6 @@
     },
     {
      "order": 9,
-     "key": "ElementalEffectSpectroFrazzle",
-     "type": "negativeStatus",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false,
-     "negativeStatusStacks": 10
-    },
-    {
-     "order": 10,
      "key": "VibrationManifestationHeavyAttackDMG",
      "type": "basic",
      "count": 1,
@@ -837,7 +837,7 @@
      "isDisabled": false
     },
     {
-     "order": 11,
+     "order": 10,
      "key": "VibrationManifestationHeavyAttackResonanceDMG",
      "type": "basic",
      "count": 1,
@@ -845,7 +845,7 @@
      "isDisabled": false
     },
     {
-     "order": 12,
+     "order": 11,
      "key": "VibrationManifestationHeavyAttackAftertuneDMG",
      "type": "basic",
      "count": 1,
@@ -853,7 +853,7 @@
      "isDisabled": false
     },
     {
-     "order": 13,
+     "order": 12,
      "key": "ElementalEffectSpectroFrazzle",
      "type": "negativeStatus",
      "count": 1,
@@ -862,7 +862,7 @@
      "negativeStatusStacks": 10
     },
     {
-     "order": 14,
+     "order": 13,
      "key": "ResonatingSpinDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -870,12 +870,21 @@
      "isDisabled": false
     },
     {
-     "order": 15,
+     "order": 14,
      "key": "ResonatingWhirlDMG",
      "type": "forteCircuit",
      "count": 1,
      "buffs": [],
      "isDisabled": false
+    },
+    {
+     "order": 15,
+     "key": "ElementalEffectSpectroFrazzle",
+     "type": "negativeStatus",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "negativeStatusStacks": 10
     },
     {
      "order": 16,
@@ -886,15 +895,6 @@
      "isDisabled": false,
      "mainEcho": "ImpermanenceHeron",
      "mainEchoRank": 5
-    },
-    {
-     "order": 17,
-     "key": "ElementalEffectSpectroFrazzle",
-     "type": "negativeStatus",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false,
-     "negativeStatusStacks": 10
     }
    ]
   }

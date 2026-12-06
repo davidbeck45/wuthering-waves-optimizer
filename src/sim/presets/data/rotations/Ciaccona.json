@@ -1,21 +1,21 @@
 [
  {
-  "name": "Ciaccona S6 Woodland Aria R5 · Mornye + Cartethyia · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Woodland Aria R5, Gusts of Welkin 5pc, main stats 43311 CR ATK ATK atk atk. Team: Mornye + Cartethyia: 43,913 DPS for Ciaccona of 274,684 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 1x Aero Erosion - 5 Stacks, 2x Aero Erosion - 6 Stacks. Rotation time 25.00 s (the team's loop).",
+  "name": "Ciaccona S6 Woodland Aria R5 · Suisui + Cartethyia · S6R5 (wuwa_calc)",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Woodland Aria R5, Gusts of Welkin 5pc, main stats 43311 CR ATK Aero atk atk. Team: Suisui + Cartethyia: 43,806 DPS for Ciaccona of 290,899 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 2x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks, 6x Aero Erosion - 9 Stacks. Rotation time 25.42 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
-   "name": "Ciaccona S6 Woodland Aria R5 · Mornye + Cartethyia · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Woodland Aria R5, Gusts of Welkin 5pc, main stats 43311 CR ATK ATK atk atk. Team: Mornye + Cartethyia: 43,913 DPS for Ciaccona of 274,684 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 1x Aero Erosion - 5 Stacks, 2x Aero Erosion - 6 Stacks. Rotation time 25.00 s (the team's loop).",
-   "duration": 25,
+   "name": "Ciaccona S6 Woodland Aria R5 · Suisui + Cartethyia · S6R5 (wuwa_calc)",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Woodland Aria R5, Gusts of Welkin 5pc, main stats 43311 CR ATK Aero atk atk. Team: Suisui + Cartethyia: 43,806 DPS for Ciaccona of 290,899 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 2x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks, 6x Aero Erosion - 9 Stacks. Rotation time 25.42 s (the team's loop).",
+   "duration": 25.42,
    "actions": [
     {
      "order": 1,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
-     "count": 1,
+     "count": 2,
      "buffs": [],
      "isDisabled": false,
-     "negativeStatusStacks": 6
+     "negativeStatusStacks": 9
     },
     {
      "order": 2,
@@ -64,7 +64,7 @@
      "count": 1,
      "buffs": [],
      "isDisabled": false,
-     "negativeStatusStacks": 6
+     "negativeStatusStacks": 9
     },
     {
      "order": 8,
@@ -113,7 +113,7 @@
      "count": 1,
      "buffs": [],
      "isDisabled": false,
-     "negativeStatusStacks": 6
+     "negativeStatusStacks": 9
     },
     {
      "order": 14,
@@ -145,49 +145,31 @@
      "order": 17,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
-     "count": 3,
+     "count": 6,
      "buffs": [],
      "isDisabled": false,
-     "negativeStatusStacks": 6
-    },
+     "negativeStatusStacks": 9
+    }
+   ]
+  }
+ },
+ {
+  "name": "Ciaccona S6 Woodland Aria R5 · Mornye + Cartethyia · S6R5 (wuwa_calc)",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Woodland Aria R5, Gusts of Welkin 5pc, main stats 43311 CR ATK ATK atk atk. Team: Mornye + Cartethyia: 41,490 DPS for Ciaccona of 311,869 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 2x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks, 6x Aero Erosion - 6 Stacks. Rotation time 25.00 s (the team's loop).",
+  "author": "Riley31415 (wuwa_calc)",
+  "data": {
+   "name": "Ciaccona S6 Woodland Aria R5 · Mornye + Cartethyia · S6R5 (wuwa_calc)",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Woodland Aria R5, Gusts of Welkin 5pc, main stats 43311 CR ATK ATK atk atk. Team: Mornye + Cartethyia: 41,490 DPS for Ciaccona of 311,869 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 2x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks, 6x Aero Erosion - 6 Stacks. Rotation time 25.00 s (the team's loop).",
+   "duration": 25,
+   "actions": [
     {
-     "order": 18,
-     "key": "ElementalEffectAeroErosion",
-     "type": "negativeStatus",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false,
-     "negativeStatusStacks": 5
-    },
-    {
-     "order": 19,
+     "order": 1,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
      "count": 2,
      "buffs": [],
      "isDisabled": false,
      "negativeStatusStacks": 6
-    }
-   ]
-  }
- },
- {
-  "name": "Ciaccona S6 Woodland Aria R5 · Suisui + Cartethyia · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Woodland Aria R5, Gusts of Welkin 5pc, main stats 43311 CR ATK Aero atk atk. Team: Suisui + Cartethyia: 43,180 DPS for Ciaccona of 250,496 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks. Rotation time 25.00 s (the team's loop).",
-  "author": "Riley31415 (wuwa_calc)",
-  "data": {
-   "name": "Ciaccona S6 Woodland Aria R5 · Suisui + Cartethyia · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Woodland Aria R5, Gusts of Welkin 5pc, main stats 43311 CR ATK Aero atk atk. Team: Suisui + Cartethyia: 43,180 DPS for Ciaccona of 250,496 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks. Rotation time 25.00 s (the team's loop).",
-   "duration": 25,
-   "actions": [
-    {
-     "order": 1,
-     "key": "ElementalEffectAeroErosion",
-     "type": "negativeStatus",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false,
-     "negativeStatusStacks": 9
     },
     {
      "order": 2,
@@ -199,15 +181,6 @@
     },
     {
      "order": 3,
-     "key": "ElementalEffectAeroErosion",
-     "type": "negativeStatus",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false,
-     "negativeStatusStacks": 9
-    },
-    {
-     "order": 4,
      "key": "Stage3DMG",
      "type": "basic",
      "count": 1,
@@ -215,7 +188,7 @@
      "isDisabled": false
     },
     {
-     "order": 5,
+     "order": 4,
      "key": "Stage4DMG",
      "type": "basic",
      "count": 1,
@@ -223,7 +196,7 @@
      "isDisabled": false
     },
     {
-     "order": 6,
+     "order": 5,
      "key": "MidairAttackStage1DMG",
      "type": "basic",
      "count": 1,
@@ -231,12 +204,21 @@
      "isDisabled": false
     },
     {
-     "order": 7,
+     "order": 6,
      "key": "MidairAttackStage2DMG",
      "type": "basic",
      "count": 1,
      "buffs": [],
      "isDisabled": false
+    },
+    {
+     "order": 7,
+     "key": "ElementalEffectAeroErosion",
+     "type": "negativeStatus",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "negativeStatusStacks": 6
     },
     {
      "order": 8,
@@ -264,15 +246,6 @@
     },
     {
      "order": 11,
-     "key": "ElementalEffectAeroErosion",
-     "type": "negativeStatus",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false,
-     "negativeStatusStacks": 9
-    },
-    {
-     "order": 12,
      "key": "QuadrupleDownbeatDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -280,12 +253,21 @@
      "isDisabled": false
     },
     {
-     "order": 13,
+     "order": 12,
      "key": "SequenceNode6UnendingCadence",
      "type": "liberation",
      "count": 1,
      "buffs": [],
      "isDisabled": false
+    },
+    {
+     "order": 13,
+     "key": "ElementalEffectAeroErosion",
+     "type": "negativeStatus",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "negativeStatusStacks": 6
     },
     {
      "order": 14,
@@ -317,22 +299,22 @@
      "order": 17,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
-     "count": 1,
+     "count": 6,
      "buffs": [],
      "isDisabled": false,
-     "negativeStatusStacks": 9
+     "negativeStatusStacks": 6
     }
    ]
   }
  },
  {
   "name": "Ciaccona S6 Woodland Aria R5 · Suisui + Qiuyuan · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Woodland Aria R5, Gusts of Welkin 5pc, main stats 43311 CR Aero Aero atk atk. Team: Suisui + Qiuyuan: 42,431 DPS for Ciaccona of 148,095 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 2x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks, 5x Aero Erosion - 6 Stacks. Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Woodland Aria R5, Gusts of Welkin 5pc, main stats 43311 CR Aero Aero atk atk. Team: Suisui + Qiuyuan: 39,673 DPS for Ciaccona of 149,303 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 2x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks, 5x Aero Erosion - 6 Stacks. Rotation time 25.17 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Ciaccona S6 Woodland Aria R5 · Suisui + Qiuyuan · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Woodland Aria R5, Gusts of Welkin 5pc, main stats 43311 CR Aero Aero atk atk. Team: Suisui + Qiuyuan: 42,431 DPS for Ciaccona of 148,095 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 2x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks, 5x Aero Erosion - 6 Stacks. Rotation time 25.00 s (the team's loop).",
-   "duration": 25,
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Woodland Aria R5, Gusts of Welkin 5pc, main stats 43311 CR Aero Aero atk atk. Team: Suisui + Qiuyuan: 39,673 DPS for Ciaccona of 149,303 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 2x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks, 5x Aero Erosion - 6 Stacks. Rotation time 25.17 s (the team's loop).",
+   "duration": 25.17,
    "actions": [
     {
      "order": 1,
@@ -402,6 +384,15 @@
     },
     {
      "order": 9,
+     "key": "ElementalEffectAeroErosion",
+     "type": "negativeStatus",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "negativeStatusStacks": 6
+    },
+    {
+     "order": 10,
      "key": "Stage4DMG",
      "type": "basic",
      "count": 1,
@@ -409,21 +400,12 @@
      "isDisabled": false
     },
     {
-     "order": 10,
+     "order": 11,
      "key": "HarmonicAllegroDMG",
      "type": "skill",
      "count": 1,
      "buffs": [],
      "isDisabled": false
-    },
-    {
-     "order": 11,
-     "key": "ElementalEffectAeroErosion",
-     "type": "negativeStatus",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false,
-     "negativeStatusStacks": 6
     },
     {
      "order": 12,
@@ -481,12 +463,12 @@
  },
  {
   "name": "Ciaccona S0 Woodland Aria R1 · Suisui + Cartethyia · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Woodland Aria R1, Gusts of Welkin 5pc, main stats 43311 CD ATK Aero atk atk. Team: Suisui + Cartethyia: 20,921 DPS for Ciaccona of 172,590 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 2x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks, 5x Aero Erosion - 9 Stacks. Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Woodland Aria R1, Gusts of Welkin 5pc, main stats 43311 CD ATK Aero atk atk. Team: Suisui + Cartethyia: 22,431 DPS for Ciaccona of 208,070 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 2x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks, 6x Aero Erosion - 9 Stacks. Rotation time 25.17 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Ciaccona S0 Woodland Aria R1 · Suisui + Cartethyia · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Woodland Aria R1, Gusts of Welkin 5pc, main stats 43311 CD ATK Aero atk atk. Team: Suisui + Cartethyia: 20,921 DPS for Ciaccona of 172,590 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 2x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks, 5x Aero Erosion - 9 Stacks. Rotation time 25.00 s (the team's loop).",
-   "duration": 25,
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Woodland Aria R1, Gusts of Welkin 5pc, main stats 43311 CD ATK Aero atk atk. Team: Suisui + Cartethyia: 22,431 DPS for Ciaccona of 208,070 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 2x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks, 6x Aero Erosion - 9 Stacks. Rotation time 25.17 s (the team's loop).",
+   "duration": 25.17,
    "actions": [
     {
      "order": 1,
@@ -588,6 +570,15 @@
     },
     {
      "order": 13,
+     "key": "ElementalEffectAeroErosion",
+     "type": "negativeStatus",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "negativeStatusStacks": 9
+    },
+    {
+     "order": 14,
      "key": "NightmareKelpieOutroDMG",
      "type": "echoAttacks",
      "count": 1,
@@ -597,10 +588,10 @@
      "mainEchoRank": 5
     },
     {
-     "order": 14,
+     "order": 15,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
-     "count": 5,
+     "count": 6,
      "buffs": [],
      "isDisabled": false,
      "negativeStatusStacks": 9
@@ -610,12 +601,12 @@
  },
  {
   "name": "Ciaccona S0 Woodland Aria R1 · Chisa + Cartethyia · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Woodland Aria R1, Gusts of Welkin 5pc, main stats 43311 CD ATK ATK atk atk. Team: Chisa + Cartethyia: 19,981 DPS for Ciaccona of 187,405 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Aero Erosion - 9 Stacks, 8x Aero Erosion - 9 Stacks. Rotation time 27.55 s (the team's loop).",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Woodland Aria R1, Gusts of Welkin 5pc, main stats 43311 CD ATK ATK atk atk. Team: Chisa + Cartethyia: 20,780 DPS for Ciaccona of 216,854 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks, 6x Aero Erosion - 9 Stacks, 1x Aero Erosion - 8 Stacks, 1x Aero Erosion - 9 Stacks. Rotation time 28.23 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Ciaccona S0 Woodland Aria R1 · Chisa + Cartethyia · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Woodland Aria R1, Gusts of Welkin 5pc, main stats 43311 CD ATK ATK atk atk. Team: Chisa + Cartethyia: 19,981 DPS for Ciaccona of 187,405 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Aero Erosion - 9 Stacks, 8x Aero Erosion - 9 Stacks. Rotation time 27.55 s (the team's loop).",
-   "duration": 27.55,
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Woodland Aria R1, Gusts of Welkin 5pc, main stats 43311 CD ATK ATK atk atk. Team: Chisa + Cartethyia: 20,780 DPS for Ciaccona of 216,854 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks, 6x Aero Erosion - 9 Stacks, 1x Aero Erosion - 8 Stacks, 1x Aero Erosion - 9 Stacks. Rotation time 28.23 s (the team's loop).",
+   "duration": 28.23,
    "actions": [
     {
      "order": 1,
@@ -692,132 +683,12 @@
     },
     {
      "order": 10,
-     "key": "ImprovisedSymphonicPoemSkillDMG",
-     "type": "liberation",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 11,
-     "key": "SymphonicPoemTonicDMG",
-     "type": "liberation",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 12,
-     "key": "NightmareKelpieOutroDMG",
-     "type": "echoAttacks",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false,
-     "mainEcho": "NightmareKelpie",
-     "mainEchoRank": 5
-    },
-    {
-     "order": 13,
-     "key": "ElementalEffectAeroErosion",
-     "type": "negativeStatus",
-     "count": 8,
-     "buffs": [],
-     "isDisabled": false,
-     "negativeStatusStacks": 9
-    }
-   ]
-  }
- },
- {
-  "name": "Ciaccona S0 Woodland Aria R1 · Aero Rover + Cartethyia · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Woodland Aria R1, Gusts of Welkin 5pc, main stats 43311 CD ATK Aero atk atk. Team: Aero Rover + Cartethyia: 18,103 DPS for Ciaccona of 166,111 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks, 5x Aero Erosion - 9 Stacks. Rotation time 28.10 s (the team's loop).",
-  "author": "Riley31415 (wuwa_calc)",
-  "data": {
-   "name": "Ciaccona S0 Woodland Aria R1 · Aero Rover + Cartethyia · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Woodland Aria R1, Gusts of Welkin 5pc, main stats 43311 CD ATK Aero atk atk. Team: Aero Rover + Cartethyia: 18,103 DPS for Ciaccona of 166,111 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks, 5x Aero Erosion - 9 Stacks. Rotation time 28.10 s (the team's loop).",
-   "duration": 28.1,
-   "actions": [
-    {
-     "order": 1,
-     "key": "RoamingwiththeWindDMG",
-     "type": "intro",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 2,
-     "key": "Stage3DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 3,
-     "key": "Stage4DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 4,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
      "count": 1,
      "buffs": [],
      "isDisabled": false,
      "negativeStatusStacks": 9
-    },
-    {
-     "order": 5,
-     "key": "MidairAttackStage1DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 6,
-     "key": "MidairAttackStage2DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 7,
-     "key": "Stage4DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 8,
-     "key": "HarmonicAllegroDMG",
-     "type": "skill",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 9,
-     "key": "ElementalEffectAeroErosion",
-     "type": "negativeStatus",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false,
-     "negativeStatusStacks": 9
-    },
-    {
-     "order": 10,
-     "key": "QuadrupleDownbeatDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
     },
     {
      "order": 11,
@@ -849,7 +720,154 @@
      "order": 14,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
-     "count": 5,
+     "count": 6,
+     "buffs": [],
+     "isDisabled": false,
+     "negativeStatusStacks": 9
+    },
+    {
+     "order": 15,
+     "key": "ElementalEffectAeroErosion",
+     "type": "negativeStatus",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "negativeStatusStacks": 8
+    },
+    {
+     "order": 16,
+     "key": "ElementalEffectAeroErosion",
+     "type": "negativeStatus",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "negativeStatusStacks": 9
+    }
+   ]
+  }
+ },
+ {
+  "name": "Ciaccona S0 Woodland Aria R1 · Aero Rover + Cartethyia · S6R5 DPS · S0R1 team (wuwa_calc)",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Woodland Aria R1, Gusts of Welkin 5pc, main stats 43311 CD ATK Aero atk atk. Team: Aero Rover + Cartethyia: 18,895 DPS for Ciaccona of 188,447 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks, 9x Aero Erosion - 9 Stacks. Rotation time 28.78 s (the team's loop).",
+  "author": "Riley31415 (wuwa_calc)",
+  "data": {
+   "name": "Ciaccona S0 Woodland Aria R1 · Aero Rover + Cartethyia · S6R5 DPS · S0R1 team (wuwa_calc)",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Woodland Aria R1, Gusts of Welkin 5pc, main stats 43311 CD ATK Aero atk atk. Team: Aero Rover + Cartethyia: 18,895 DPS for Ciaccona of 188,447 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks, 9x Aero Erosion - 9 Stacks. Rotation time 28.78 s (the team's loop).",
+   "duration": 28.78,
+   "actions": [
+    {
+     "order": 1,
+     "key": "RoamingwiththeWindDMG",
+     "type": "intro",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 2,
+     "key": "Stage3DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 3,
+     "key": "Stage4DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 4,
+     "key": "ElementalEffectAeroErosion",
+     "type": "negativeStatus",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "negativeStatusStacks": 9
+    },
+    {
+     "order": 5,
+     "key": "MidairAttackStage1DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 6,
+     "key": "MidairAttackStage2DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 7,
+     "key": "Stage4DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 8,
+     "key": "HarmonicAllegroDMG",
+     "type": "skill",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 9,
+     "key": "QuadrupleDownbeatDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 10,
+     "key": "ElementalEffectAeroErosion",
+     "type": "negativeStatus",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "negativeStatusStacks": 9
+    },
+    {
+     "order": 11,
+     "key": "ImprovisedSymphonicPoemSkillDMG",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 12,
+     "key": "SymphonicPoemTonicDMG",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 13,
+     "key": "NightmareKelpieOutroDMG",
+     "type": "echoAttacks",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "mainEcho": "NightmareKelpie",
+     "mainEchoRank": 5
+    },
+    {
+     "order": 14,
+     "key": "ElementalEffectAeroErosion",
+     "type": "negativeStatus",
+     "count": 9,
      "buffs": [],
      "isDisabled": false,
      "negativeStatusStacks": 9

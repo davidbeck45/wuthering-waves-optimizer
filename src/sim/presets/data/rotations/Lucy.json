@@ -1,11 +1,11 @@
 [
  {
   "name": "Lucy S6 Spectral Trigger R5 · Mornye + Rebecca · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Spectral Trigger R5, Shadow of Shattered Dreams 1pc + Celestial Light 2pc + Lingering Tunes 2pc, main stats 43311 CR ATK Spectro atk atk. Team: Mornye + Rebecca (main DPS): 223,263 DPS for Lucy of 304,994 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Skill - Pulse Interference (S2 Additional). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Multi-threading (SQL S2) = HeavyAttackMultithreadingDMG × 6.60. Rotation time 27.08 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Spectral Trigger R5, Shadow of Shattered Dreams 1pc + Celestial Light 2pc + Lingering Tunes 2pc, main stats 43311 CR ATK Spectro atk atk. Team: Mornye + Rebecca (main DPS): 238,574 DPS for Lucy of 321,696 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Skill - Pulse Interference (S2 Additional). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Multi-threading (SQL S2) = HeavyAttackMultithreadingDMG × 6.60. Rotation time 27.08 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Lucy S6 Spectral Trigger R5 · Mornye + Rebecca · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Spectral Trigger R5, Shadow of Shattered Dreams 1pc + Celestial Light 2pc + Lingering Tunes 2pc, main stats 43311 CR ATK Spectro atk atk. Team: Mornye + Rebecca (main DPS): 223,263 DPS for Lucy of 304,994 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Skill - Pulse Interference (S2 Additional). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Multi-threading (SQL S2) = HeavyAttackMultithreadingDMG × 6.60. Rotation time 27.08 s (the team's loop).",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Spectral Trigger R5, Shadow of Shattered Dreams 1pc + Celestial Light 2pc + Lingering Tunes 2pc, main stats 43311 CR ATK Spectro atk atk. Team: Mornye + Rebecca (main DPS): 238,574 DPS for Lucy of 321,696 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Skill - Pulse Interference (S2 Additional). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Multi-threading (SQL S2) = HeavyAttackMultithreadingDMG × 6.60. Rotation time 27.08 s (the team's loop).",
    "duration": 27.08,
    "actions": [
     {
@@ -199,11 +199,11 @@
  },
  {
   "name": "Lucy S6 Spectral Trigger R5 · Shorekeeper + Rebecca · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Spectral Trigger R5, Shadow of Shattered Dreams 1pc + Celestial Light 2pc + Pact of Neonlight Leap 2pc, main stats 43311 CR Spectro Spectro atk atk. Team: Shorekeeper + Rebecca (main DPS): 195,904 DPS for Lucy of 286,931 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Skill - Pulse Interference (S2 Additional). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Locked Thread 2 = HeavyAttack2DMG × 0.40 (cut at its cancel frame); Heavy - Multi-threading (SQL S2) = HeavyAttackMultithreadingDMG × 6.60. Rotation time 25.77 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Spectral Trigger R5, Shadow of Shattered Dreams 1pc + Celestial Light 2pc + Pact of Neonlight Leap 2pc, main stats 43311 CR Spectro Spectro atk atk. Team: Shorekeeper + Rebecca (main DPS): 219,845 DPS for Lucy of 305,818 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Skill - Pulse Interference (S2 Additional). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Locked Thread 2 = HeavyAttack2DMG × 0.40 (cut at its cancel frame); Heavy - Multi-threading (SQL S2) = HeavyAttackMultithreadingDMG × 6.60. Rotation time 25.77 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Lucy S6 Spectral Trigger R5 · Shorekeeper + Rebecca · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Spectral Trigger R5, Shadow of Shattered Dreams 1pc + Celestial Light 2pc + Pact of Neonlight Leap 2pc, main stats 43311 CR Spectro Spectro atk atk. Team: Shorekeeper + Rebecca (main DPS): 195,904 DPS for Lucy of 286,931 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Skill - Pulse Interference (S2 Additional). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Locked Thread 2 = HeavyAttack2DMG × 0.40 (cut at its cancel frame); Heavy - Multi-threading (SQL S2) = HeavyAttackMultithreadingDMG × 6.60. Rotation time 25.77 s (the team's loop).",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Spectral Trigger R5, Shadow of Shattered Dreams 1pc + Celestial Light 2pc + Pact of Neonlight Leap 2pc, main stats 43311 CR Spectro Spectro atk atk. Team: Shorekeeper + Rebecca (main DPS): 219,845 DPS for Lucy of 305,818 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Skill - Pulse Interference (S2 Additional). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Locked Thread 2 = HeavyAttack2DMG × 0.40 (cut at its cancel frame); Heavy - Multi-threading (SQL S2) = HeavyAttackMultithreadingDMG × 6.60. Rotation time 25.77 s (the team's loop).",
    "duration": 25.77,
    "actions": [
     {
@@ -393,13 +393,13 @@
   }
  },
  {
-  "name": "Lucy S6 Spectral Trigger R5 · Suisui + Rebecca · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Spectral Trigger R5, Shadow of Shattered Dreams 1pc + Celestial Light 2pc + Pact of Neonlight Leap 2pc, main stats 44111 CR CD atk atk atk. Team: Suisui + Rebecca (main DPS): 189,235 DPS for Lucy of 251,792 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Skill - Pulse Interference (S2 Additional). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Locked Thread 2 = HeavyAttack2DMG × 0.40 (cut at its cancel frame); Heavy - Multi-threading (SQL S2) = HeavyAttackMultithreadingDMG × 6.60. Rotation time 27.75 s (the team's loop).",
+  "name": "Lucy S6 Spectral Trigger R5 · Mornye + Mortefi · S6R5 (wuwa_calc)",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Spectral Trigger R5, Shadow of Shattered Dreams 1pc + Celestial Light 2pc + Pact of Neonlight Leap 2pc, main stats 44111 CR CD atk atk atk. Team: Mornye + Mortefi (main DPS): 198,168 DPS for Lucy of 228,073 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Skill - Pulse Interference (S2 Additional). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Multi-threading (SQL S2) = HeavyAttackMultithreadingDMG × 6.60. Rotation time 25.62 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
-   "name": "Lucy S6 Spectral Trigger R5 · Suisui + Rebecca · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Spectral Trigger R5, Shadow of Shattered Dreams 1pc + Celestial Light 2pc + Pact of Neonlight Leap 2pc, main stats 44111 CR CD atk atk atk. Team: Suisui + Rebecca (main DPS): 189,235 DPS for Lucy of 251,792 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Skill - Pulse Interference (S2 Additional). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Locked Thread 2 = HeavyAttack2DMG × 0.40 (cut at its cancel frame); Heavy - Multi-threading (SQL S2) = HeavyAttackMultithreadingDMG × 6.60. Rotation time 27.75 s (the team's loop).",
-   "duration": 27.75,
+   "name": "Lucy S6 Spectral Trigger R5 · Mornye + Mortefi · S6R5 (wuwa_calc)",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Spectral Trigger R5, Shadow of Shattered Dreams 1pc + Celestial Light 2pc + Pact of Neonlight Leap 2pc, main stats 44111 CR CD atk atk atk. Team: Mornye + Mortefi (main DPS): 198,168 DPS for Lucy of 228,073 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Skill - Pulse Interference (S2 Additional). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Multi-threading (SQL S2) = HeavyAttackMultithreadingDMG × 6.60. Rotation time 25.62 s (the team's loop).",
+   "duration": 25.62,
    "actions": [
     {
      "order": 1,
@@ -523,6 +523,14 @@
     },
     {
      "order": 16,
+     "key": "HackResponseDataCrashDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 17,
      "key": "ReminiscenceNightmareAdamSmasherHoldDMG",
      "type": "echoAttacks",
      "count": 1,
@@ -532,7 +540,7 @@
      "mainEchoRank": 5
     },
     {
-     "order": 17,
+     "order": 18,
      "key": "ResonanceLiberationOldNetDeepDiveOverrideDMG",
      "type": "liberation",
      "count": 1,
@@ -540,7 +548,7 @@
      "isDisabled": false
     },
     {
-     "order": 18,
+     "order": 19,
      "key": "SpoofingProgramPingDMG",
      "type": "liberation",
      "count": 1,
@@ -548,7 +556,7 @@
      "isDisabled": false
     },
     {
-     "order": 19,
+     "order": 20,
      "key": "SpoofingProgramSynapseBurnoutDMG",
      "type": "liberation",
      "count": 1,
@@ -556,7 +564,7 @@
      "isDisabled": false
     },
     {
-     "order": 20,
+     "order": 21,
      "key": "SpoofingProgramCrippleMovementDMG",
      "type": "liberation",
      "count": 1,
@@ -564,7 +572,7 @@
      "isDisabled": false
     },
     {
-     "order": 21,
+     "order": 22,
      "key": "HeavyAttack1DMG",
      "type": "basic",
      "count": 1,
@@ -572,22 +580,9 @@
      "isDisabled": false
     },
     {
-     "order": 22,
+     "order": 23,
      "key": "HeavyAttack2DMG",
      "type": "basic",
-     "count": 1,
-     "buffs": [
-      {
-       "modifier": "TotalDamageEndgame",
-       "modifierValue": -60.0
-      }
-     ],
-     "isDisabled": false
-    },
-    {
-     "order": 23,
-     "key": "HackResponseDataCrashDMG",
-     "type": "forteCircuit",
      "count": 1,
      "buffs": [],
      "isDisabled": false
@@ -597,11 +592,11 @@
  },
  {
   "name": "Lucy S6 Spectral Trigger R5 · Shorekeeper + Rebecca · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Spectral Trigger R5, Shadow of Shattered Dreams 1pc + Lingering Tunes 2pc + Reel of Spliced Memories 2pc, main stats 43311 CR Spectro Spectro atk atk. Team: Shorekeeper + Rebecca (main DPS): 158,795 DPS for Lucy of 181,594 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Skill - Pulse Interference (S2 Additional). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Locked Thread 2 = HeavyAttack2DMG × 0.40 (cut at its cancel frame); Heavy - Multi-threading (SQL S2) = HeavyAttackMultithreadingDMG × 6.60. Rotation time 26.12 s (the team's loop).",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Spectral Trigger R5, Shadow of Shattered Dreams 1pc + Lingering Tunes 2pc + Reel of Spliced Memories 2pc, main stats 43311 CR Spectro Spectro atk atk. Team: Shorekeeper + Rebecca (main DPS): 176,330 DPS for Lucy of 199,951 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Skill - Pulse Interference (S2 Additional). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Locked Thread 2 = HeavyAttack2DMG × 0.40 (cut at its cancel frame); Heavy - Multi-threading (SQL S2) = HeavyAttackMultithreadingDMG × 6.60. Rotation time 26.12 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Lucy S6 Spectral Trigger R5 · Shorekeeper + Rebecca · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Spectral Trigger R5, Shadow of Shattered Dreams 1pc + Lingering Tunes 2pc + Reel of Spliced Memories 2pc, main stats 43311 CR Spectro Spectro atk atk. Team: Shorekeeper + Rebecca (main DPS): 158,795 DPS for Lucy of 181,594 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Skill - Pulse Interference (S2 Additional). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Locked Thread 2 = HeavyAttack2DMG × 0.40 (cut at its cancel frame); Heavy - Multi-threading (SQL S2) = HeavyAttackMultithreadingDMG × 6.60. Rotation time 26.12 s (the team's loop).",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Spectral Trigger R5, Shadow of Shattered Dreams 1pc + Lingering Tunes 2pc + Reel of Spliced Memories 2pc, main stats 43311 CR Spectro Spectro atk atk. Team: Shorekeeper + Rebecca (main DPS): 176,330 DPS for Lucy of 199,951 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Skill - Pulse Interference (S2 Additional). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Locked Thread 2 = HeavyAttack2DMG × 0.40 (cut at its cancel frame); Heavy - Multi-threading (SQL S2) = HeavyAttackMultithreadingDMG × 6.60. Rotation time 26.12 s (the team's loop).",
    "duration": 26.12,
    "actions": [
     {
@@ -792,11 +787,11 @@
  },
  {
   "name": "Lucy S6 Spectral Trigger R5 · Suisui + Rebecca · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Spectral Trigger R5, Shadow of Shattered Dreams 1pc + Lingering Tunes 2pc + Reel of Spliced Memories 2pc, main stats 43311 CR Spectro Spectro atk atk. Team: Suisui + Rebecca (main DPS): 153,887 DPS for Lucy of 180,067 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Skill - Pulse Interference (S2 Additional). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Locked Thread 2 = HeavyAttack2DMG × 0.40 (cut at its cancel frame); Heavy - Multi-threading (SQL S2) = HeavyAttackMultithreadingDMG × 6.60. Rotation time 26.70 s (the team's loop).",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Spectral Trigger R5, Shadow of Shattered Dreams 1pc + Lingering Tunes 2pc + Reel of Spliced Memories 2pc, main stats 43311 CR Spectro Spectro atk atk. Team: Suisui + Rebecca (main DPS): 168,310 DPS for Lucy of 195,459 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Skill - Pulse Interference (S2 Additional). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Locked Thread 2 = HeavyAttack2DMG × 0.40 (cut at its cancel frame); Heavy - Multi-threading (SQL S2) = HeavyAttackMultithreadingDMG × 6.60. Rotation time 26.70 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Lucy S6 Spectral Trigger R5 · Suisui + Rebecca · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Spectral Trigger R5, Shadow of Shattered Dreams 1pc + Lingering Tunes 2pc + Reel of Spliced Memories 2pc, main stats 43311 CR Spectro Spectro atk atk. Team: Suisui + Rebecca (main DPS): 153,887 DPS for Lucy of 180,067 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Skill - Pulse Interference (S2 Additional). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Locked Thread 2 = HeavyAttack2DMG × 0.40 (cut at its cancel frame); Heavy - Multi-threading (SQL S2) = HeavyAttackMultithreadingDMG × 6.60. Rotation time 26.70 s (the team's loop).",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Spectral Trigger R5, Shadow of Shattered Dreams 1pc + Lingering Tunes 2pc + Reel of Spliced Memories 2pc, main stats 43311 CR Spectro Spectro atk atk. Team: Suisui + Rebecca (main DPS): 168,310 DPS for Lucy of 195,459 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Skill - Pulse Interference (S2 Additional). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Locked Thread 2 = HeavyAttack2DMG × 0.40 (cut at its cancel frame); Heavy - Multi-threading (SQL S2) = HeavyAttackMultithreadingDMG × 6.60. Rotation time 26.70 s (the team's loop).",
    "duration": 26.7,
    "actions": [
     {
@@ -995,11 +990,11 @@
  },
  {
   "name": "Lucy S6 Spectral Trigger R5 · Mornye + Rebecca · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Spectral Trigger R5, Shadow of Shattered Dreams 1pc + Lingering Tunes 2pc + Reel of Spliced Memories 2pc, main stats 43311 CR Spectro Spectro atk atk. Team: Mornye + Rebecca (main DPS): 152,065 DPS for Lucy of 178,547 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Skill - Pulse Interference (S2 Additional). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Multi-threading (SQL S2) = HeavyAttackMultithreadingDMG × 6.60. Rotation time 26.77 s (the team's loop).",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Spectral Trigger R5, Shadow of Shattered Dreams 1pc + Lingering Tunes 2pc + Reel of Spliced Memories 2pc, main stats 43311 CR Spectro Spectro atk atk. Team: Mornye + Rebecca (main DPS): 162,660 DPS for Lucy of 190,109 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Skill - Pulse Interference (S2 Additional). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Multi-threading (SQL S2) = HeavyAttackMultithreadingDMG × 6.60. Rotation time 26.77 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Lucy S6 Spectral Trigger R5 · Mornye + Rebecca · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Spectral Trigger R5, Shadow of Shattered Dreams 1pc + Lingering Tunes 2pc + Reel of Spliced Memories 2pc, main stats 43311 CR Spectro Spectro atk atk. Team: Mornye + Rebecca (main DPS): 152,065 DPS for Lucy of 178,547 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Skill - Pulse Interference (S2 Additional). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Multi-threading (SQL S2) = HeavyAttackMultithreadingDMG × 6.60. Rotation time 26.77 s (the team's loop).",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Spectral Trigger R5, Shadow of Shattered Dreams 1pc + Lingering Tunes 2pc + Reel of Spliced Memories 2pc, main stats 43311 CR Spectro Spectro atk atk. Team: Mornye + Rebecca (main DPS): 162,660 DPS for Lucy of 190,109 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Skill - Pulse Interference (S2 Additional). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Multi-threading (SQL S2) = HeavyAttackMultithreadingDMG × 6.60. Rotation time 26.77 s (the team's loop).",
    "duration": 26.77,
    "actions": [
     {
@@ -1193,11 +1188,11 @@
  },
  {
   "name": "Lucy S6 Spectral Trigger R1 · Shorekeeper + Rebecca · S6R1 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Spectral Trigger R1, Shadow of Shattered Dreams 1pc + Celestial Light 2pc + Lingering Tunes 2pc, main stats 43311 CR Spectro Spectro atk atk. Team: Shorekeeper + Rebecca (main DPS): 117,837 DPS for Lucy of 140,636 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Skill - Pulse Interference (S2 Additional). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Locked Thread 2 = HeavyAttack2DMG × 0.40 (cut at its cancel frame); Heavy - Multi-threading (SQL S2) = HeavyAttackMultithreadingDMG × 6.60. Rotation time 26.12 s (the team's loop).",
+  "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Spectral Trigger R1, Shadow of Shattered Dreams 1pc + Celestial Light 2pc + Lingering Tunes 2pc, main stats 43311 CR Spectro Spectro atk atk. Team: Shorekeeper + Rebecca (main DPS): 130,849 DPS for Lucy of 154,470 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Skill - Pulse Interference (S2 Additional). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Locked Thread 2 = HeavyAttack2DMG × 0.40 (cut at its cancel frame); Heavy - Multi-threading (SQL S2) = HeavyAttackMultithreadingDMG × 6.60. Rotation time 26.12 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Lucy S6 Spectral Trigger R1 · Shorekeeper + Rebecca · S6R1 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Spectral Trigger R1, Shadow of Shattered Dreams 1pc + Celestial Light 2pc + Lingering Tunes 2pc, main stats 43311 CR Spectro Spectro atk atk. Team: Shorekeeper + Rebecca (main DPS): 117,837 DPS for Lucy of 140,636 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Skill - Pulse Interference (S2 Additional). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Locked Thread 2 = HeavyAttack2DMG × 0.40 (cut at its cancel frame); Heavy - Multi-threading (SQL S2) = HeavyAttackMultithreadingDMG × 6.60. Rotation time 26.12 s (the team's loop).",
+   "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Spectral Trigger R1, Shadow of Shattered Dreams 1pc + Celestial Light 2pc + Lingering Tunes 2pc, main stats 43311 CR Spectro Spectro atk atk. Team: Shorekeeper + Rebecca (main DPS): 130,849 DPS for Lucy of 154,470 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Skill - Pulse Interference (S2 Additional). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Locked Thread 2 = HeavyAttack2DMG × 0.40 (cut at its cancel frame); Heavy - Multi-threading (SQL S2) = HeavyAttackMultithreadingDMG × 6.60. Rotation time 26.12 s (the team's loop).",
    "duration": 26.12,
    "actions": [
     {
@@ -1388,11 +1383,11 @@
  },
  {
   "name": "Lucy S6 Spectral Trigger R1 · Suisui + Rebecca · S6R1 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Spectral Trigger R1, Shadow of Shattered Dreams 1pc + Celestial Light 2pc + Lingering Tunes 2pc, main stats 43311 CR Spectro Spectro atk atk. Team: Suisui + Rebecca (main DPS): 115,776 DPS for Lucy of 141,956 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Skill - Pulse Interference (S2 Additional). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Locked Thread 2 = HeavyAttack2DMG × 0.40 (cut at its cancel frame); Heavy - Multi-threading (SQL S2) = HeavyAttackMultithreadingDMG × 6.60. Rotation time 26.70 s (the team's loop).",
+  "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Spectral Trigger R1, Shadow of Shattered Dreams 1pc + Celestial Light 2pc + Lingering Tunes 2pc, main stats 43311 CR Spectro Spectro atk atk. Team: Suisui + Rebecca (main DPS): 126,628 DPS for Lucy of 153,777 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Skill - Pulse Interference (S2 Additional). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Locked Thread 2 = HeavyAttack2DMG × 0.40 (cut at its cancel frame); Heavy - Multi-threading (SQL S2) = HeavyAttackMultithreadingDMG × 6.60. Rotation time 26.70 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Lucy S6 Spectral Trigger R1 · Suisui + Rebecca · S6R1 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Spectral Trigger R1, Shadow of Shattered Dreams 1pc + Celestial Light 2pc + Lingering Tunes 2pc, main stats 43311 CR Spectro Spectro atk atk. Team: Suisui + Rebecca (main DPS): 115,776 DPS for Lucy of 141,956 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Skill - Pulse Interference (S2 Additional). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Locked Thread 2 = HeavyAttack2DMG × 0.40 (cut at its cancel frame); Heavy - Multi-threading (SQL S2) = HeavyAttackMultithreadingDMG × 6.60. Rotation time 26.70 s (the team's loop).",
+   "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Spectral Trigger R1, Shadow of Shattered Dreams 1pc + Celestial Light 2pc + Lingering Tunes 2pc, main stats 43311 CR Spectro Spectro atk atk. Team: Suisui + Rebecca (main DPS): 126,628 DPS for Lucy of 153,777 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Skill - Pulse Interference (S2 Additional). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Locked Thread 2 = HeavyAttack2DMG × 0.40 (cut at its cancel frame); Heavy - Multi-threading (SQL S2) = HeavyAttackMultithreadingDMG × 6.60. Rotation time 26.70 s (the team's loop).",
    "duration": 26.7,
    "actions": [
     {
@@ -1591,11 +1586,11 @@
  },
  {
   "name": "Lucy S6 Spectral Trigger R1 · Mornye + Rebecca · S6R1 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Spectral Trigger R1, Shadow of Shattered Dreams 1pc + Celestial Light 2pc + Lingering Tunes 2pc, main stats 43311 CR Spectro Spectro atk atk. Team: Mornye + Rebecca (main DPS): 114,308 DPS for Lucy of 140,790 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Skill - Pulse Interference (S2 Additional). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Multi-threading (SQL S2) = HeavyAttackMultithreadingDMG × 6.60. Rotation time 26.77 s (the team's loop).",
+  "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Spectral Trigger R1, Shadow of Shattered Dreams 1pc + Celestial Light 2pc + Lingering Tunes 2pc, main stats 43311 CR Spectro Spectro atk atk. Team: Mornye + Rebecca (main DPS): 122,311 DPS for Lucy of 149,759 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Skill - Pulse Interference (S2 Additional). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Multi-threading (SQL S2) = HeavyAttackMultithreadingDMG × 6.60. Rotation time 26.77 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Lucy S6 Spectral Trigger R1 · Mornye + Rebecca · S6R1 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Spectral Trigger R1, Shadow of Shattered Dreams 1pc + Celestial Light 2pc + Lingering Tunes 2pc, main stats 43311 CR Spectro Spectro atk atk. Team: Mornye + Rebecca (main DPS): 114,308 DPS for Lucy of 140,790 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Skill - Pulse Interference (S2 Additional). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Multi-threading (SQL S2) = HeavyAttackMultithreadingDMG × 6.60. Rotation time 26.77 s (the team's loop).",
+   "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Spectral Trigger R1, Shadow of Shattered Dreams 1pc + Celestial Light 2pc + Lingering Tunes 2pc, main stats 43311 CR Spectro Spectro atk atk. Team: Mornye + Rebecca (main DPS): 122,311 DPS for Lucy of 149,759 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Skill - Pulse Interference (S2 Additional). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Multi-threading (SQL S2) = HeavyAttackMultithreadingDMG × 6.60. Rotation time 26.77 s (the team's loop).",
    "duration": 26.77,
    "actions": [
     {

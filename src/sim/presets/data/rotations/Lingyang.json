@@ -1,12 +1,12 @@
 [
  {
   "name": "Lingyang S6 Blazing Justice R5 · Shorekeeper + Lynae · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blazing Justice R5, Freezing Frost 5pc, main stats 43311 CR Glacio Glacio atk atk. Team: Shorekeeper + Lynae (main DPS): 53,924 DPS for Lingyang of 105,677 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Echo - Lampylumen Myriad 1 = LampylumenMyriadAttacks × 0.30 (one stage of its 3-hit transform); Echo - Lampylumen Myriad 2 = LampylumenMyriadAttacks × 0.30 (one stage of its 3-hit transform); Echo - Lampylumen Myriad 3 = LampylumenMyriadAttacks × 0.40 (one stage of its 3-hit transform); Mid-air - Feral Gyrate 1 = FeralGyrateStage1DMG × 0.30 (cut at its cancel frame). Motion values that differ between the two (the game's level-10 skill table holds Lion Awakens at 99.41 % per hit before Lion's Pride, his kit 66.27 % with Lion's Pride's +50 % on top, so his engine counts this hit at two thirds of the game's; in the app keep Lion's Pride on, it adds the 50 %; each press is scored at the app's): Intro - Lion Awakens 132.54% → LionAwakensDMG 198.82%. Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blazing Justice R5, Freezing Frost 5pc, main stats 43311 CR Glacio Glacio atk atk. Team: Shorekeeper + Lynae (main DPS): 55,621 DPS for Lingyang of 102,829 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Echo - Lampylumen Myriad 1 = LampylumenMyriadAttacks × 0.30 (one stage of its 3-hit transform); Echo - Lampylumen Myriad 2 = LampylumenMyriadAttacks × 0.30 (one stage of its 3-hit transform); Echo - Lampylumen Myriad 3 = LampylumenMyriadAttacks × 0.40 (one stage of its 3-hit transform); Mid-air - Feral Gyrate 1 = FeralGyrateStage1DMG × 0.30 (cut at its cancel frame). Motion values that differ between the two (the game's level-10 skill table holds Lion Awakens at 99.41 % per hit before Lion's Pride, his kit 66.27 % with Lion's Pride's +50 % on top, so his engine counts this hit at two thirds of the game's; in the app keep Lion's Pride on, it adds the 50 %; each press is scored at the app's): Intro - Lion Awakens 132.54% → LionAwakensDMG 198.82%. Rotation time 25.17 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Lingyang S6 Blazing Justice R5 · Shorekeeper + Lynae · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blazing Justice R5, Freezing Frost 5pc, main stats 43311 CR Glacio Glacio atk atk. Team: Shorekeeper + Lynae (main DPS): 53,924 DPS for Lingyang of 105,677 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Echo - Lampylumen Myriad 1 = LampylumenMyriadAttacks × 0.30 (one stage of its 3-hit transform); Echo - Lampylumen Myriad 2 = LampylumenMyriadAttacks × 0.30 (one stage of its 3-hit transform); Echo - Lampylumen Myriad 3 = LampylumenMyriadAttacks × 0.40 (one stage of its 3-hit transform); Mid-air - Feral Gyrate 1 = FeralGyrateStage1DMG × 0.30 (cut at its cancel frame). Motion values that differ between the two (the game's level-10 skill table holds Lion Awakens at 99.41 % per hit before Lion's Pride, his kit 66.27 % with Lion's Pride's +50 % on top, so his engine counts this hit at two thirds of the game's; in the app keep Lion's Pride on, it adds the 50 %; each press is scored at the app's): Intro - Lion Awakens 132.54% → LionAwakensDMG 198.82%. Rotation time 25.00 s (the team's loop).",
-   "duration": 25,
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blazing Justice R5, Freezing Frost 5pc, main stats 43311 CR Glacio Glacio atk atk. Team: Shorekeeper + Lynae (main DPS): 55,621 DPS for Lingyang of 102,829 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Echo - Lampylumen Myriad 1 = LampylumenMyriadAttacks × 0.30 (one stage of its 3-hit transform); Echo - Lampylumen Myriad 2 = LampylumenMyriadAttacks × 0.30 (one stage of its 3-hit transform); Echo - Lampylumen Myriad 3 = LampylumenMyriadAttacks × 0.40 (one stage of its 3-hit transform); Mid-air - Feral Gyrate 1 = FeralGyrateStage1DMG × 0.30 (cut at its cancel frame). Motion values that differ between the two (the game's level-10 skill table holds Lion Awakens at 99.41 % per hit before Lion's Pride, his kit 66.27 % with Lion's Pride's +50 % on top, so his engine counts this hit at two thirds of the game's; in the app keep Lion's Pride on, it adds the 50 %; each press is scored at the app's): Intro - Lion Awakens 132.54% → LionAwakensDMG 198.82%. Rotation time 25.17 s (the team's loop).",
+   "duration": 25.17,
    "actions": [
     {
      "order": 1,
@@ -289,11 +289,11 @@
  },
  {
   "name": "Lingyang S6 Blazing Justice R5 · Mornye + Zhezhi · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blazing Justice R5, Frosty Resolve 5pc, main stats 44111 CR CR atk atk atk. Team: Mornye + Zhezhi (main DPS): 42,378 DPS for Lingyang of 93,701 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Mid-air - Feral Gyrate 1 = FeralGyrateStage1DMG × 0.30 (cut at its cancel frame). Motion values that differ between the two (the game's level-10 skill table holds Lion Awakens at 99.41 % per hit before Lion's Pride, his kit 66.27 % with Lion's Pride's +50 % on top, so his engine counts this hit at two thirds of the game's; in the app keep Lion's Pride on, it adds the 50 %; each press is scored at the app's): Intro - Lion Awakens 132.54% → LionAwakensDMG 198.82%. Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blazing Justice R5, Frosty Resolve 5pc, main stats 44111 CR CR atk atk atk. Team: Mornye + Zhezhi (main DPS): 44,975 DPS for Lingyang of 93,671 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Mid-air - Feral Gyrate 1 = FeralGyrateStage1DMG × 0.30 (cut at its cancel frame). Motion values that differ between the two (the game's level-10 skill table holds Lion Awakens at 99.41 % per hit before Lion's Pride, his kit 66.27 % with Lion's Pride's +50 % on top, so his engine counts this hit at two thirds of the game's; in the app keep Lion's Pride on, it adds the 50 %; each press is scored at the app's): Intro - Lion Awakens 132.54% → LionAwakensDMG 198.82%. Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Lingyang S6 Blazing Justice R5 · Mornye + Zhezhi · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blazing Justice R5, Frosty Resolve 5pc, main stats 44111 CR CR atk atk atk. Team: Mornye + Zhezhi (main DPS): 42,378 DPS for Lingyang of 93,701 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Mid-air - Feral Gyrate 1 = FeralGyrateStage1DMG × 0.30 (cut at its cancel frame). Motion values that differ between the two (the game's level-10 skill table holds Lion Awakens at 99.41 % per hit before Lion's Pride, his kit 66.27 % with Lion's Pride's +50 % on top, so his engine counts this hit at two thirds of the game's; in the app keep Lion's Pride on, it adds the 50 %; each press is scored at the app's): Intro - Lion Awakens 132.54% → LionAwakensDMG 198.82%. Rotation time 25.00 s (the team's loop).",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blazing Justice R5, Frosty Resolve 5pc, main stats 44111 CR CR atk atk atk. Team: Mornye + Zhezhi (main DPS): 44,975 DPS for Lingyang of 93,671 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Mid-air - Feral Gyrate 1 = FeralGyrateStage1DMG × 0.30 (cut at its cancel frame). Motion values that differ between the two (the game's level-10 skill table holds Lion Awakens at 99.41 % per hit before Lion's Pride, his kit 66.27 % with Lion's Pride's +50 % on top, so his engine counts this hit at two thirds of the game's; in the app keep Lion's Pride on, it adds the 50 %; each press is scored at the app's): Intro - Lion Awakens 132.54% → LionAwakensDMG 198.82%. Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {
@@ -541,13 +541,276 @@
   }
  },
  {
-  "name": "Lingyang S6 Blazing Justice R5 · Shorekeeper + Lynae · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Blazing Justice R5, Freezing Frost 5pc, main stats 43311 CR Glacio ATK atk atk. Team: Shorekeeper + Lynae (main DPS): 35,755 DPS for Lingyang of 56,122 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Echo - Lampylumen Myriad 1 = LampylumenMyriadAttacks × 0.30 (one stage of its 3-hit transform); Echo - Lampylumen Myriad 2 = LampylumenMyriadAttacks × 0.30 (one stage of its 3-hit transform); Echo - Lampylumen Myriad 3 = LampylumenMyriadAttacks × 0.40 (one stage of its 3-hit transform); Mid-air - Feral Gyrate 1 = FeralGyrateStage1DMG × 0.30 (cut at its cancel frame). Motion values that differ between the two (the game's level-10 skill table holds Lion Awakens at 99.41 % per hit before Lion's Pride, his kit 66.27 % with Lion's Pride's +50 % on top, so his engine counts this hit at two thirds of the game's; in the app keep Lion's Pride on, it adds the 50 %; each press is scored at the app's): Intro - Lion Awakens 132.54% → LionAwakensDMG 198.82%. Rotation time 25.00 s (the team's loop).",
+  "name": "Lingyang S6 Blazing Justice R5 · Mornye + Rebecca · S6R5 (wuwa_calc)",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blazing Justice R5, Lingering Tunes 5pc, main stats 43311 CR Glacio Glacio atk atk. Team: Mornye + Rebecca (main DPS): 42,170 DPS for Lingyang of 128,846 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Mid-air - Feral Gyrate 1 = FeralGyrateStage1DMG × 0.30 (cut at its cancel frame). Motion values that differ between the two (the game's level-10 skill table holds Lion Awakens at 99.41 % per hit before Lion's Pride, his kit 66.27 % with Lion's Pride's +50 % on top, so his engine counts this hit at two thirds of the game's; in the app keep Lion's Pride on, it adds the 50 %; each press is scored at the app's): Intro - Lion Awakens 132.54% → LionAwakensDMG 198.82%. Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
-   "name": "Lingyang S6 Blazing Justice R5 · Shorekeeper + Lynae · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Blazing Justice R5, Freezing Frost 5pc, main stats 43311 CR Glacio ATK atk atk. Team: Shorekeeper + Lynae (main DPS): 35,755 DPS for Lingyang of 56,122 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Echo - Lampylumen Myriad 1 = LampylumenMyriadAttacks × 0.30 (one stage of its 3-hit transform); Echo - Lampylumen Myriad 2 = LampylumenMyriadAttacks × 0.30 (one stage of its 3-hit transform); Echo - Lampylumen Myriad 3 = LampylumenMyriadAttacks × 0.40 (one stage of its 3-hit transform); Mid-air - Feral Gyrate 1 = FeralGyrateStage1DMG × 0.30 (cut at its cancel frame). Motion values that differ between the two (the game's level-10 skill table holds Lion Awakens at 99.41 % per hit before Lion's Pride, his kit 66.27 % with Lion's Pride's +50 % on top, so his engine counts this hit at two thirds of the game's; in the app keep Lion's Pride on, it adds the 50 %; each press is scored at the app's): Intro - Lion Awakens 132.54% → LionAwakensDMG 198.82%. Rotation time 25.00 s (the team's loop).",
+   "name": "Lingyang S6 Blazing Justice R5 · Mornye + Rebecca · S6R5 (wuwa_calc)",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blazing Justice R5, Lingering Tunes 5pc, main stats 43311 CR Glacio Glacio atk atk. Team: Mornye + Rebecca (main DPS): 42,170 DPS for Lingyang of 128,846 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Mid-air - Feral Gyrate 1 = FeralGyrateStage1DMG × 0.30 (cut at its cancel frame). Motion values that differ between the two (the game's level-10 skill table holds Lion Awakens at 99.41 % per hit before Lion's Pride, his kit 66.27 % with Lion's Pride's +50 % on top, so his engine counts this hit at two thirds of the game's; in the app keep Lion's Pride on, it adds the 50 %; each press is scored at the app's): Intro - Lion Awakens 132.54% → LionAwakensDMG 198.82%. Rotation time 25.00 s (the team's loop).",
    "duration": 25,
+   "actions": [
+    {
+     "order": 1,
+     "key": "LionAwakensDMG",
+     "type": "intro",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 2,
+     "key": "MechAbominationStrike",
+     "type": "echoAttacks",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "mainEcho": "MechAbomination",
+     "mainEchoRank": 5
+    },
+    {
+     "order": 3,
+     "key": "MechAbominationMechWasteExplosion",
+     "type": "echoAttacks",
+     "count": 3,
+     "buffs": [],
+     "isDisabled": false,
+     "mainEcho": "MechAbomination",
+     "mainEchoRank": 5
+    },
+    {
+     "order": 4,
+     "key": "LionsVigorDMG",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 5,
+     "key": "SequenceNode5SevenStarsShineSteppeduponHigh",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 6,
+     "key": "GloriousPlungeDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 7,
+     "key": "FeralGyrateStage1DMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [
+      {
+       "modifier": "TotalDamageEndgame",
+       "modifierValue": -70.0
+      }
+     ],
+     "isDisabled": false
+    },
+    {
+     "order": 8,
+     "key": "MountainRoamerDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 9,
+     "key": "InherentSkillDiligentPractice",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 10,
+     "key": "MountainRoamerDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 11,
+     "key": "InherentSkillDiligentPractice",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 12,
+     "key": "FeralGyrateStage1DMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [
+      {
+       "modifier": "TotalDamageEndgame",
+       "modifierValue": -70.0
+      }
+     ],
+     "isDisabled": false
+    },
+    {
+     "order": 13,
+     "key": "MountainRoamerDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 14,
+     "key": "InherentSkillDiligentPractice",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 15,
+     "key": "MountainRoamerDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 16,
+     "key": "InherentSkillDiligentPractice",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 17,
+     "key": "MountainRoamerDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 18,
+     "key": "InherentSkillDiligentPractice",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 19,
+     "key": "MountainRoamerDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 20,
+     "key": "InherentSkillDiligentPractice",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 21,
+     "key": "MountainRoamerDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 22,
+     "key": "InherentSkillDiligentPractice",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 23,
+     "key": "MountainRoamerDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 24,
+     "key": "InherentSkillDiligentPractice",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 25,
+     "key": "FeralGyrateStage1DMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [
+      {
+       "modifier": "TotalDamageEndgame",
+       "modifierValue": -70.0
+      }
+     ],
+     "isDisabled": false
+    },
+    {
+     "order": 26,
+     "key": "MountainRoamerDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 27,
+     "key": "InherentSkillDiligentPractice",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 28,
+     "key": "StormyKicksDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 29,
+     "key": "OutroSkillDMG",
+     "type": "outro",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    }
+   ]
+  }
+ },
+ {
+  "name": "Lingyang S6 Blazing Justice R1 · Shorekeeper + Lynae · S6R1 DPS · S0R1 team (wuwa_calc)",
+  "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Blazing Justice R1, Freezing Frost 5pc, main stats 43311 CR Glacio ATK atk atk. Team: Shorekeeper + Lynae (main DPS): 34,785 DPS for Lingyang of 53,224 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Echo - Lampylumen Myriad 1 = LampylumenMyriadAttacks × 0.30 (one stage of its 3-hit transform); Echo - Lampylumen Myriad 2 = LampylumenMyriadAttacks × 0.30 (one stage of its 3-hit transform); Echo - Lampylumen Myriad 3 = LampylumenMyriadAttacks × 0.40 (one stage of its 3-hit transform); Mid-air - Feral Gyrate 1 = FeralGyrateStage1DMG × 0.30 (cut at its cancel frame). Motion values that differ between the two (the game's level-10 skill table holds Lion Awakens at 99.41 % per hit before Lion's Pride, his kit 66.27 % with Lion's Pride's +50 % on top, so his engine counts this hit at two thirds of the game's; in the app keep Lion's Pride on, it adds the 50 %; each press is scored at the app's): Intro - Lion Awakens 132.54% → LionAwakensDMG 198.82%. Rotation time 25.17 s (the team's loop).",
+  "author": "Riley31415 (wuwa_calc)",
+  "data": {
+   "name": "Lingyang S6 Blazing Justice R1 · Shorekeeper + Lynae · S6R1 DPS · S0R1 team (wuwa_calc)",
+   "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Blazing Justice R1, Freezing Frost 5pc, main stats 43311 CR Glacio ATK atk atk. Team: Shorekeeper + Lynae (main DPS): 34,785 DPS for Lingyang of 53,224 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Echo - Lampylumen Myriad 1 = LampylumenMyriadAttacks × 0.30 (one stage of its 3-hit transform); Echo - Lampylumen Myriad 2 = LampylumenMyriadAttacks × 0.30 (one stage of its 3-hit transform); Echo - Lampylumen Myriad 3 = LampylumenMyriadAttacks × 0.40 (one stage of its 3-hit transform); Mid-air - Feral Gyrate 1 = FeralGyrateStage1DMG × 0.30 (cut at its cancel frame). Motion values that differ between the two (the game's level-10 skill table holds Lion Awakens at 99.41 % per hit before Lion's Pride, his kit 66.27 % with Lion's Pride's +50 % on top, so his engine counts this hit at two thirds of the game's; in the app keep Lion's Pride on, it adds the 50 %; each press is scored at the app's): Intro - Lion Awakens 132.54% → LionAwakensDMG 198.82%. Rotation time 25.17 s (the team's loop).",
+   "duration": 25.17,
    "actions": [
     {
      "order": 1,

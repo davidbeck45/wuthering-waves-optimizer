@@ -1,12 +1,12 @@
 [
  {
-  "name": "Sanhua S6 Emerald of Genesis R5 · Mornye + Luuk Herssen · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R5, Moonlit Clouds 5pc + Impermanence Heron, main stats 43311 CR ATK Glacio atk atk. Team: Mornye + Luuk Herssen: 8,689 DPS for Sanhua of 165,820 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.03 s (the team's loop).",
+  "name": "Sanhua S6 Emerald of Genesis R5 · Mornye + Cartethyia · S6R5 (wuwa_calc)",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R5, Moonlit Clouds 5pc + Impermanence Heron, main stats 43311 CR Glacio Glacio atk atk. Team: Mornye + Cartethyia: 8,261 DPS for Sanhua of 186,978 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
-   "name": "Sanhua S6 Emerald of Genesis R5 · Mornye + Luuk Herssen · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R5, Moonlit Clouds 5pc + Impermanence Heron, main stats 43311 CR ATK Glacio atk atk. Team: Mornye + Luuk Herssen: 8,689 DPS for Sanhua of 165,820 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.03 s (the team's loop).",
-   "duration": 25.03,
+   "name": "Sanhua S6 Emerald of Genesis R5 · Mornye + Cartethyia · S6R5 (wuwa_calc)",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R5, Moonlit Clouds 5pc + Impermanence Heron, main stats 43311 CR Glacio Glacio atk atk. Team: Mornye + Cartethyia: 8,261 DPS for Sanhua of 186,978 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+   "duration": 25,
    "actions": [
     {
      "order": 1,
@@ -78,24 +78,32 @@
   }
  },
  {
-  "name": "Sanhua S6 Emerald of Genesis R5 · Mornye + Cartethyia · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R5, Moonlit Clouds 5pc + Impermanence Heron, main stats 43311 CR Glacio Glacio atk atk. Team: Mornye + Cartethyia: 8,628 DPS for Sanhua of 156,190 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.25 s (the team's loop).",
+  "name": "Sanhua S6 Emerald of Genesis R5 · Mornye + Suoming · S6R5 (wuwa_calc)",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R5, Moonlit Clouds 5pc + Impermanence Heron, main stats 43311 CD Glacio Glacio atk atk. Team: Mornye + Suoming: 6,808 DPS for Sanhua of 248,679 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Rotation time 26.50 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
-   "name": "Sanhua S6 Emerald of Genesis R5 · Mornye + Cartethyia · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R5, Moonlit Clouds 5pc + Impermanence Heron, main stats 43311 CR Glacio Glacio atk atk. Team: Mornye + Cartethyia: 8,628 DPS for Sanhua of 156,190 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: none. Rotation time 25.25 s (the team's loop).",
-   "duration": 25.25,
+   "name": "Sanhua S6 Emerald of Genesis R5 · Mornye + Suoming · S6R5 (wuwa_calc)",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R5, Moonlit Clouds 5pc + Impermanence Heron, main stats 43311 CD Glacio Glacio atk atk. Team: Mornye + Suoming: 6,808 DPS for Sanhua of 248,679 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Rotation time 26.50 s (the team's loop).",
+   "duration": 26.5,
    "actions": [
     {
      "order": 1,
-     "key": "FreezingThornsSkillDMG",
-     "type": "intro",
+     "key": "FrigidLightStage2DMG",
+     "type": "basic",
      "count": 1,
      "buffs": [],
      "isDisabled": false
     },
     {
      "order": 2,
+     "key": "FrigidLightStage3DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 3,
      "key": "EternalFrostSkillDMG",
      "type": "skill",
      "count": 1,
@@ -103,7 +111,7 @@
      "isDisabled": false
     },
     {
-     "order": 3,
+     "order": 4,
      "key": "GlacialGazeSkillDMG",
      "type": "liberation",
      "count": 1,
@@ -111,16 +119,8 @@
      "isDisabled": false
     },
     {
-     "order": 4,
-     "key": "DetonateDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
      "order": 5,
-     "key": "IceThornBurstDMG",
+     "key": "DetonateDMG",
      "type": "forteCircuit",
      "count": 1,
      "buffs": [],
@@ -150,6 +150,84 @@
      "buffs": [],
      "isDisabled": false,
      "mainEcho": "ImpermanenceHeron",
+     "mainEchoRank": 5
+    }
+   ]
+  }
+ },
+ {
+  "name": "Sanhua S6 Emerald of Genesis R5 · Mornye + Brant · S6R5 (wuwa_calc)",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R5, Moonlit Clouds 5pc + Bell-Borne Geochelone, main stats 43311 CR Glacio Glacio atk atk. Team: Mornye + Brant: 6,198 DPS for Sanhua of 131,126 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Rotation time 28.07 s (the team's loop).",
+  "author": "Riley31415 (wuwa_calc)",
+  "data": {
+   "name": "Sanhua S6 Emerald of Genesis R5 · Mornye + Brant · S6R5 (wuwa_calc)",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Emerald of Genesis R5, Moonlit Clouds 5pc + Bell-Borne Geochelone, main stats 43311 CR Glacio Glacio atk atk. Team: Mornye + Brant: 6,198 DPS for Sanhua of 131,126 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Rotation time 28.07 s (the team's loop).",
+   "duration": 28.07,
+   "actions": [
+    {
+     "order": 1,
+     "key": "FrigidLightStage2DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 2,
+     "key": "FrigidLightStage3DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 3,
+     "key": "EternalFrostSkillDMG",
+     "type": "skill",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 4,
+     "key": "GlacialGazeSkillDMG",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 5,
+     "key": "DetonateDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 6,
+     "key": "IcePrismBurstDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 7,
+     "key": "GlacierBurstDMG",
+     "type": "forteCircuit",
+     "count": 2,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 8,
+     "key": "BellBorneGeocheloneActivation",
+     "type": "echoAttacks",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "mainEcho": "BellBorneGeochelone",
      "mainEchoRank": 5
     }
    ]

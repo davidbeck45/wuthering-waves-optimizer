@@ -1,18 +1,18 @@
 [
  {
   "name": "Xuanling S6 Azure Oath R5 · Suisui + Chisa · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Azure Oath R5, Song of Feathered Trace 5pc, main stats 43311 CD ATK Havoc atk atk. Team: Suisui + Chisa (main DPS): 391,606 DPS for Xuanling of 452,546 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 2x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Unfaltering (S1), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Unfaltering (S1), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6). Rotation time 27.08 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Azure Oath R5, Song of Feathered Trace 5pc, main stats 43311 CD ATK Havoc atk atk. Team: Suisui + Chisa (main DPS): 415,340 DPS for Xuanling of 476,783 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Unfaltering (S1), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Unfaltering (S1), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6). Rotation time 27.25 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Xuanling S6 Azure Oath R5 · Suisui + Chisa · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Azure Oath R5, Song of Feathered Trace 5pc, main stats 43311 CD ATK Havoc atk atk. Team: Suisui + Chisa (main DPS): 391,606 DPS for Xuanling of 452,546 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 2x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Unfaltering (S1), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Unfaltering (S1), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6). Rotation time 27.08 s (the team's loop).",
-   "duration": 27.08,
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Azure Oath R5, Song of Feathered Trace 5pc, main stats 43311 CD ATK Havoc atk atk. Team: Suisui + Chisa (main DPS): 415,340 DPS for Xuanling of 476,783 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Unfaltering (S1), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Unfaltering (S1), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6). Rotation time 27.25 s (the team's loop).",
+   "duration": 27.25,
    "actions": [
     {
      "order": 1,
      "key": "SequenceNode6LetTheAzureKeepItsLight",
      "type": "forteCircuit",
-     "count": 2,
+     "count": 1,
      "buffs": [],
      "isDisabled": false
     },
@@ -158,38 +158,6 @@
     },
     {
      "order": 19,
-     "key": "MidAirAttackFeatherSwordStanceFeatherFallDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 20,
-     "key": "BasicAttackHavocInBloomStage1DMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 21,
-     "key": "BasicAttackHavocInBloomStage2DMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 22,
-     "key": "BasicAttackHavocInBloomStage3DMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 23,
      "key": "SequenceNode6LetTheAzureKeepItsLight",
      "type": "forteCircuit",
      "count": 1,
@@ -197,7 +165,47 @@
      "isDisabled": false
     },
     {
+     "order": 20,
+     "key": "MidAirAttackFeatherSwordStanceFeatherFallDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 21,
+     "key": "BasicAttackHavocInBloomStage1DMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 22,
+     "key": "BasicAttackHavocInBloomStage2DMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 23,
+     "key": "BasicAttackHavocInBloomStage3DMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
      "order": 24,
+     "key": "SequenceNode6LetTheAzureKeepItsLight",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 25,
      "key": "AsTheWindWillsDMG",
      "type": "outro",
      "count": 1,
@@ -209,12 +217,12 @@
  },
  {
   "name": "Xuanling S6 Azure Oath R5 · Suisui + Rebecca · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Azure Oath R5, Song of Feathered Trace 5pc, main stats 43311 CD Havoc Havoc atk atk. Team: Suisui + Rebecca (main DPS): 303,684 DPS for Xuanling of 360,174 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 2x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Unfaltering (S1), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Unfaltering (S1), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6). Rotation time 26.03 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Azure Oath R5, Song of Feathered Trace 5pc, main stats 43311 CD Havoc Havoc atk atk. Team: Suisui + Rebecca (main DPS): 328,527 DPS for Xuanling of 384,895 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 2x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Unfaltering (S1), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Unfaltering (S1), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6). Rotation time 26.20 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Xuanling S6 Azure Oath R5 · Suisui + Rebecca · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Azure Oath R5, Song of Feathered Trace 5pc, main stats 43311 CD Havoc Havoc atk atk. Team: Suisui + Rebecca (main DPS): 303,684 DPS for Xuanling of 360,174 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 2x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Unfaltering (S1), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Unfaltering (S1), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6). Rotation time 26.03 s (the team's loop).",
-   "duration": 26.03,
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Azure Oath R5, Song of Feathered Trace 5pc, main stats 43311 CD Havoc Havoc atk atk. Team: Suisui + Rebecca (main DPS): 328,527 DPS for Xuanling of 384,895 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 2x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Unfaltering (S1), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Unfaltering (S1), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6). Rotation time 26.20 s (the team's loop).",
+   "duration": 26.2,
    "actions": [
     {
      "order": 1,
@@ -416,219 +424,19 @@
   }
  },
  {
-  "name": "Xuanling S6 Azure Oath R5 · Chisa + Rebecca · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Azure Oath R5, Song of Feathered Trace 5pc, main stats 43311 CD ATK Havoc atk atk. Team: Chisa + Rebecca (main DPS): 277,598 DPS for Xuanling of 350,623 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 3x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Unfaltering (S1), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Unfaltering (S1), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6). Rotation time 27.37 s (the team's loop).",
-  "author": "Riley31415 (wuwa_calc)",
-  "data": {
-   "name": "Xuanling S6 Azure Oath R5 · Chisa + Rebecca · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Azure Oath R5, Song of Feathered Trace 5pc, main stats 43311 CD ATK Havoc atk atk. Team: Chisa + Rebecca (main DPS): 277,598 DPS for Xuanling of 350,623 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 3x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Unfaltering (S1), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Unfaltering (S1), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6). Rotation time 27.37 s (the team's loop).",
-   "duration": 27.37,
-   "actions": [
-    {
-     "order": 1,
-     "key": "SequenceNode6LetTheAzureKeepItsLight",
-     "type": "forteCircuit",
-     "count": 3,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 2,
-     "key": "SkyboundFeatherDMG",
-     "type": "intro",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 3,
-     "key": "BasicAttackFeatherSwordStanceStage1DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 4,
-     "key": "BasicAttackFeatherSwordStanceStage2DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 5,
-     "key": "BasicAttackFeatherSwordStanceStage3DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 6,
-     "key": "BasicAttackFeatherSwordStanceStage4DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 7,
-     "key": "ResonanceSkillSwordStanceFlowAzureDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 8,
-     "key": "SequenceNode1AtTheWindSBreathTheBlossomsWake",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 9,
-     "key": "HeavyAttackAzureSwordStanceDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 10,
-     "key": "SequenceNode6LetTheAzureKeepItsLight",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 11,
-     "key": "HushOfAThousandVoicesDMG",
-     "type": "liberation",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 12,
-     "key": "ResonanceSkillSwordStanceFlowFeatherDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 13,
-     "key": "ShadowOfXuanlingDMG",
-     "type": "liberation",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 14,
-     "key": "SequenceNode1AtTheWindSBreathTheBlossomsWake",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 15,
-     "key": "SequenceNode6LetTheAzureKeepItsLight",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 16,
-     "key": "ThousandPuppetPavilionEchoSkillDMG",
-     "type": "echoAttacks",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false,
-     "mainEcho": "ThousandPuppetPavilion",
-     "mainEchoRank": 5
-    },
-    {
-     "order": 17,
-     "key": "BladeofThousandMemoriesDMG",
-     "type": "echoAttacks",
-     "count": 4,
-     "buffs": [],
-     "isDisabled": false,
-     "mainEcho": "ThousandPuppetPavilion",
-     "mainEchoRank": 5
-    },
-    {
-     "order": 18,
-     "key": "HeavyAttackFeatherSwordStanceDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 19,
-     "key": "MidAirAttackFeatherSwordStanceFeatherFallDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 20,
-     "key": "BasicAttackHavocInBloomStage1DMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 21,
-     "key": "BasicAttackHavocInBloomStage2DMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 22,
-     "key": "BasicAttackHavocInBloomStage3DMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 23,
-     "key": "AsTheWindWillsDMG",
-     "type": "outro",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    }
-   ]
-  }
- },
- {
   "name": "Xuanling S6 Azure Oath R5 · Suisui + Chisa · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Azure Oath R5, Song of Feathered Trace 5pc, main stats 43311 CD Havoc Havoc atk atk. Team: Suisui + Chisa (main DPS): 260,705 DPS for Xuanling of 280,861 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 2x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Unfaltering (S1), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Unfaltering (S1), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6). Rotation time 26.03 s (the team's loop).",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Azure Oath R5, Song of Feathered Trace 5pc, main stats 43311 CD Havoc Havoc atk atk. Team: Suisui + Chisa (main DPS): 290,673 DPS for Xuanling of 310,266 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Unfaltering (S1), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Unfaltering (S1), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 2x Liberation - Shadow of Xuanling: Still as Withered Wood (S6). Rotation time 26.20 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Xuanling S6 Azure Oath R5 · Suisui + Chisa · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Azure Oath R5, Song of Feathered Trace 5pc, main stats 43311 CD Havoc Havoc atk atk. Team: Suisui + Chisa (main DPS): 260,705 DPS for Xuanling of 280,861 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 2x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Unfaltering (S1), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Unfaltering (S1), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6). Rotation time 26.03 s (the team's loop).",
-   "duration": 26.03,
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Azure Oath R5, Song of Feathered Trace 5pc, main stats 43311 CD Havoc Havoc atk atk. Team: Suisui + Chisa (main DPS): 290,673 DPS for Xuanling of 310,266 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Unfaltering (S1), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Unfaltering (S1), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 2x Liberation - Shadow of Xuanling: Still as Withered Wood (S6). Rotation time 26.20 s (the team's loop).",
+   "duration": 26.2,
    "actions": [
     {
      "order": 1,
      "key": "SequenceNode6LetTheAzureKeepItsLight",
      "type": "forteCircuit",
-     "count": 2,
+     "count": 1,
      "buffs": [],
      "isDisabled": false
     },
@@ -808,7 +616,7 @@
      "order": 23,
      "key": "SequenceNode6LetTheAzureKeepItsLight",
      "type": "forteCircuit",
-     "count": 1,
+     "count": 2,
      "buffs": [],
      "isDisabled": false
     },
@@ -825,12 +633,12 @@
  },
  {
   "name": "Xuanling S6 Azure Oath R5 · Suisui + Rebecca · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Azure Oath R5, Song of Feathered Trace 5pc, main stats 43311 CD Havoc Havoc atk atk. Team: Suisui + Rebecca (main DPS): 220,906 DPS for Xuanling of 243,886 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Unfaltering (S1), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Unfaltering (S1), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6). Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Azure Oath R5, Song of Feathered Trace 5pc, main stats 43311 CD Havoc Havoc atk atk. Team: Suisui + Rebecca (main DPS): 251,212 DPS for Xuanling of 273,932 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Unfaltering (S1), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Unfaltering (S1), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6). Rotation time 25.15 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Xuanling S6 Azure Oath R5 · Suisui + Rebecca · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Azure Oath R5, Song of Feathered Trace 5pc, main stats 43311 CD Havoc Havoc atk atk. Team: Suisui + Rebecca (main DPS): 220,906 DPS for Xuanling of 243,886 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Unfaltering (S1), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Unfaltering (S1), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6). Rotation time 25.00 s (the team's loop).",
-   "duration": 25,
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Azure Oath R5, Song of Feathered Trace 5pc, main stats 43311 CD Havoc Havoc atk atk. Team: Suisui + Rebecca (main DPS): 251,212 DPS for Xuanling of 273,932 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Unfaltering (S1), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6), 1x Liberation - Shadow of Xuanling: Unfaltering (S1), 1x Liberation - Shadow of Xuanling: Still as Withered Wood (S6). Rotation time 25.15 s (the team's loop).",
+   "duration": 25.15,
    "actions": [
     {
      "order": 1,

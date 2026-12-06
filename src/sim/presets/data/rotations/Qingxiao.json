@@ -1,11 +1,11 @@
 [
  {
   "name": "Qingxiao S6 Glint of Clouds R5 · Mornye + Denia · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Glint of Clouds R5, Heart of Evil's Purge 5pc, main stats 43311 CD ATK ATK atk atk. Team: Mornye + Denia (main DPS): 300,702 DPS for Qingxiao of 390,864 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Basic - Juque Perdition (S1). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Stringblade 4 = BasicAttackStringbladeStage4DMG × 0.80 (cut at its cancel frame). Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Glint of Clouds R5, Heart of Evil's Purge 5pc, main stats 43311 CD ATK ATK atk atk. Team: Mornye + Denia (main DPS): 338,595 DPS for Qingxiao of 422,912 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Basic - Juque Perdition (S1). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Stringblade 4 = BasicAttackStringbladeStage4DMG × 0.80 (cut at its cancel frame). Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Qingxiao S6 Glint of Clouds R5 · Mornye + Denia · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Glint of Clouds R5, Heart of Evil's Purge 5pc, main stats 43311 CD ATK ATK atk atk. Team: Mornye + Denia (main DPS): 300,702 DPS for Qingxiao of 390,864 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Basic - Juque Perdition (S1). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Stringblade 4 = BasicAttackStringbladeStage4DMG × 0.80 (cut at its cancel frame). Rotation time 25.00 s (the team's loop).",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Glint of Clouds R5, Heart of Evil's Purge 5pc, main stats 43311 CD ATK ATK atk atk. Team: Mornye + Denia (main DPS): 338,595 DPS for Qingxiao of 422,912 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Basic - Juque Perdition (S1). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Stringblade 4 = BasicAttackStringbladeStage4DMG × 0.80 (cut at its cancel frame). Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {
@@ -180,11 +180,11 @@
  },
  {
   "name": "Qingxiao S6 Glint of Clouds R5 · Mornye + Lynae · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Glint of Clouds R5, Heart of Evil's Purge 5pc, main stats 43311 CD ATK ATK atk atk. Team: Mornye + Lynae (main DPS): 285,040 DPS for Qingxiao of 372,764 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Basic - Juque Perdition (S1). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Stringblade 4 = BasicAttackStringbladeStage4DMG × 0.80 (cut at its cancel frame). Rotation time 25.10 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Glint of Clouds R5, Heart of Evil's Purge 5pc, main stats 43311 CD ATK ATK atk atk. Team: Mornye + Lynae (main DPS): 321,144 DPS for Qingxiao of 399,801 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Basic - Juque Perdition (S1). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Stringblade 4 = BasicAttackStringbladeStage4DMG × 0.80 (cut at its cancel frame). Rotation time 25.10 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Qingxiao S6 Glint of Clouds R5 · Mornye + Lynae · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Glint of Clouds R5, Heart of Evil's Purge 5pc, main stats 43311 CD ATK ATK atk atk. Team: Mornye + Lynae (main DPS): 285,040 DPS for Qingxiao of 372,764 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Basic - Juque Perdition (S1). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Stringblade 4 = BasicAttackStringbladeStage4DMG × 0.80 (cut at its cancel frame). Rotation time 25.10 s (the team's loop).",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Glint of Clouds R5, Heart of Evil's Purge 5pc, main stats 43311 CD ATK ATK atk atk. Team: Mornye + Lynae (main DPS): 321,144 DPS for Qingxiao of 399,801 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Basic - Juque Perdition (S1). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Stringblade 4 = BasicAttackStringbladeStage4DMG × 0.80 (cut at its cancel frame). Rotation time 25.10 s (the team's loop).",
    "duration": 25.1,
    "actions": [
     {
@@ -343,11 +343,11 @@
  },
  {
   "name": "Qingxiao S6 Glint of Clouds R5 · Shorekeeper + Denia · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Glint of Clouds R5, Heart of Evil's Purge 5pc, main stats 43311 CD Aero Aero atk atk. Team: Shorekeeper + Denia (main DPS): 237,824 DPS for Qingxiao of 284,374 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Basic - Juque Perdition (S1). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Stringblade 4 = BasicAttackStringbladeStage4DMG × 0.80 (cut at its cancel frame). Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Glint of Clouds R5, Heart of Evil's Purge 5pc, main stats 43311 CD Aero Aero atk atk. Team: Shorekeeper + Denia (main DPS): 265,819 DPS for Qingxiao of 308,954 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Basic - Juque Perdition (S1). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Stringblade 4 = BasicAttackStringbladeStage4DMG × 0.80 (cut at its cancel frame). Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Qingxiao S6 Glint of Clouds R5 · Shorekeeper + Denia · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Glint of Clouds R5, Heart of Evil's Purge 5pc, main stats 43311 CD Aero Aero atk atk. Team: Shorekeeper + Denia (main DPS): 237,824 DPS for Qingxiao of 284,374 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Basic - Juque Perdition (S1). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Stringblade 4 = BasicAttackStringbladeStage4DMG × 0.80 (cut at its cancel frame). Rotation time 25.00 s (the team's loop).",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Glint of Clouds R5, Heart of Evil's Purge 5pc, main stats 43311 CD Aero Aero atk atk. Team: Shorekeeper + Denia (main DPS): 265,819 DPS for Qingxiao of 308,954 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Basic - Juque Perdition (S1). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Stringblade 4 = BasicAttackStringbladeStage4DMG × 0.80 (cut at its cancel frame). Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {
@@ -522,11 +522,11 @@
  },
  {
   "name": "Qingxiao S6 Glint of Clouds R5 · Shorekeeper + Denia · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Glint of Clouds R5, Heart of Evil's Purge 5pc, main stats 43311 CD ATK Aero atk atk. Team: Shorekeeper + Denia (main DPS): 175,462 DPS for Qingxiao of 193,734 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Basic - Juque Perdition (S1). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Stringblade 4 = BasicAttackStringbladeStage4DMG × 0.80 (cut at its cancel frame). Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Glint of Clouds R5, Heart of Evil's Purge 5pc, main stats 43311 CD ATK Aero atk atk. Team: Shorekeeper + Denia (main DPS): 195,947 DPS for Qingxiao of 212,948 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Basic - Juque Perdition (S1). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Stringblade 4 = BasicAttackStringbladeStage4DMG × 0.80 (cut at its cancel frame). Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Qingxiao S6 Glint of Clouds R5 · Shorekeeper + Denia · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Glint of Clouds R5, Heart of Evil's Purge 5pc, main stats 43311 CD ATK Aero atk atk. Team: Shorekeeper + Denia (main DPS): 175,462 DPS for Qingxiao of 193,734 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Basic - Juque Perdition (S1). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Stringblade 4 = BasicAttackStringbladeStage4DMG × 0.80 (cut at its cancel frame). Rotation time 25.00 s (the team's loop).",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Glint of Clouds R5, Heart of Evil's Purge 5pc, main stats 43311 CD ATK Aero atk atk. Team: Shorekeeper + Denia (main DPS): 195,947 DPS for Qingxiao of 212,948 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Basic - Juque Perdition (S1). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Stringblade 4 = BasicAttackStringbladeStage4DMG × 0.80 (cut at its cancel frame). Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {
@@ -690,169 +690,6 @@
     },
     {
      "order": 20,
-     "key": "LingeringSongDMG",
-     "type": "outro",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    }
-   ]
-  }
- },
- {
-  "name": "Qingxiao S6 Glint of Clouds R1 · Mornye + Lynae · S6R1 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Glint of Clouds R1, Heart of Evil's Purge 5pc, main stats 43311 CD ATK Aero atk atk. Team: Mornye + Lynae (main DPS): 163,910 DPS for Qingxiao of 190,535 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Basic - Juque Perdition (S1). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Stringblade 4 = BasicAttackStringbladeStage4DMG × 0.80 (cut at its cancel frame). Rotation time 25.40 s (the team's loop).",
-  "author": "Riley31415 (wuwa_calc)",
-  "data": {
-   "name": "Qingxiao S6 Glint of Clouds R1 · Mornye + Lynae · S6R1 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Glint of Clouds R1, Heart of Evil's Purge 5pc, main stats 43311 CD ATK Aero atk atk. Team: Mornye + Lynae (main DPS): 163,910 DPS for Qingxiao of 190,535 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Basic - Juque Perdition (S1). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Basic - Stringblade 4 = BasicAttackStringbladeStage4DMG × 0.80 (cut at its cancel frame). Rotation time 25.40 s (the team's loop).",
-   "duration": 25.4,
-   "actions": [
-    {
-     "order": 1,
-     "key": "TonalityShiftDMG",
-     "type": "intro",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 2,
-     "key": "MidAirAttackStringbladeStage1DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 3,
-     "key": "MidAirAttackStringbladeStage3DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 4,
-     "key": "SeveringNoteJudgementDMG",
-     "type": "skill",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 5,
-     "key": "HeavyAttackStringbladeDMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 6,
-     "key": "BasicAttackEphemeralTranscendenceStage1DMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 7,
-     "key": "BasicAttackEphemeralTranscendenceStage2DMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 8,
-     "key": "BasicAttackEphemeralTranscendenceStage3DMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 9,
-     "key": "BasicAttackEphemeralTranscendenceStage4DMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 10,
-     "key": "SequenceNode1LikeCloudsThatMeetAndDriftApart",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 11,
-     "key": "HeavenSReckoningEphemeralTranscendenceDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 12,
-     "key": "BillowsBeneathHeavenDMG",
-     "type": "liberation",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 13,
-     "key": "BasicAttackStringbladeStage1DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 14,
-     "key": "BasicAttackStringbladeStage2DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 15,
-     "key": "BasicAttackStringbladeStage3DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 16,
-     "key": "BasicAttackStringbladeStage4DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [
-      {
-       "modifier": "TotalDamageEndgame",
-       "modifierValue": -20.03
-      }
-     ],
-     "isDisabled": false
-    },
-    {
-     "order": 17,
-     "key": "TransformDMG",
-     "type": "echoAttacks",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false,
-     "mainEcho": "CalamityEffigy",
-     "mainEchoRank": 5
-    },
-    {
-     "order": 18,
      "key": "LingeringSongDMG",
      "type": "outro",
      "count": 1,

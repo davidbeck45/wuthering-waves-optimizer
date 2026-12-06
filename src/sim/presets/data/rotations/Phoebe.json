@@ -1,12 +1,12 @@
 [
  {
   "name": "Phoebe S6 Luminous Hymn R5 · Suisui + Spectro Rover · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Luminous Hymn R5, Eternal Radiance 5pc, main stats 43311 CD Spectro Spectro atk atk. Team: Suisui + Spectro Rover (main DPS): 111,226 DPS for Phoebe of 135,068 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Forte Heavy - Starflash (Ring of Mirrors, Absolution). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Liberation - Dawn of Enlightenment (Absolution S1) = DawnofEnlightenmentDMG × 5.80. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Spectro Frazzle - 12 Stacks, 1x Spectro Frazzle - 11 Stacks, 1x Spectro Frazzle - 10 Stacks, 1x Spectro Frazzle - 13 Stacks, 1x Spectro Frazzle - 13 Stacks, 1x Spectro Frazzle - 13 Stacks. Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Luminous Hymn R5, Eternal Radiance 5pc, main stats 43311 CD Spectro Spectro atk atk. Team: Suisui + Spectro Rover (main DPS): 115,951 DPS for Phoebe of 138,113 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Forte Heavy - Starflash (Ring of Mirrors, Absolution). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Liberation - Dawn of Enlightenment (Absolution S1) = DawnofEnlightenmentDMG × 5.80. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Spectro Frazzle - 12 Stacks, 1x Spectro Frazzle - 11 Stacks, 1x Spectro Frazzle - 10 Stacks, 1x Spectro Frazzle - 13 Stacks, 1x Spectro Frazzle - 13 Stacks. Rotation time 25.17 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Phoebe S6 Luminous Hymn R5 · Suisui + Spectro Rover · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Luminous Hymn R5, Eternal Radiance 5pc, main stats 43311 CD Spectro Spectro atk atk. Team: Suisui + Spectro Rover (main DPS): 111,226 DPS for Phoebe of 135,068 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Forte Heavy - Starflash (Ring of Mirrors, Absolution). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Liberation - Dawn of Enlightenment (Absolution S1) = DawnofEnlightenmentDMG × 5.80. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Spectro Frazzle - 12 Stacks, 1x Spectro Frazzle - 11 Stacks, 1x Spectro Frazzle - 10 Stacks, 1x Spectro Frazzle - 13 Stacks, 1x Spectro Frazzle - 13 Stacks, 1x Spectro Frazzle - 13 Stacks. Rotation time 25.00 s (the team's loop).",
-   "duration": 25,
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Luminous Hymn R5, Eternal Radiance 5pc, main stats 43311 CD Spectro Spectro atk atk. Team: Suisui + Spectro Rover (main DPS): 115,951 DPS for Phoebe of 138,113 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Forte Heavy - Starflash (Ring of Mirrors, Absolution). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Liberation - Dawn of Enlightenment (Absolution S1) = DawnofEnlightenmentDMG × 5.80. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Spectro Frazzle - 12 Stacks, 1x Spectro Frazzle - 11 Stacks, 1x Spectro Frazzle - 10 Stacks, 1x Spectro Frazzle - 13 Stacks, 1x Spectro Frazzle - 13 Stacks. Rotation time 25.17 s (the team's loop).",
+   "duration": 25.17,
    "actions": [
     {
      "order": 1,
@@ -111,15 +111,6 @@
     },
     {
      "order": 13,
-     "key": "ElementalEffectSpectroFrazzle",
-     "type": "negativeStatus",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false,
-     "negativeStatusStacks": 13
-    },
-    {
-     "order": 14,
      "key": "HeavyAttackStarflashDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -127,8 +118,16 @@
      "isDisabled": false
     },
     {
-     "order": 15,
+     "order": 14,
      "key": "ChamuelsStarStage1DMG",
+     "type": "skill",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 15,
+     "key": "ChamuelsStarStage2DMG",
      "type": "skill",
      "count": 1,
      "buffs": [],
@@ -136,7 +135,7 @@
     },
     {
      "order": 16,
-     "key": "ChamuelsStarStage2DMG",
+     "key": "ChamuelsStarStage3DMG",
      "type": "skill",
      "count": 1,
      "buffs": [],
@@ -144,14 +143,6 @@
     },
     {
      "order": 17,
-     "key": "ChamuelsStarStage3DMG",
-     "type": "skill",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 18,
      "key": "ElementalEffectSpectroFrazzle",
      "type": "negativeStatus",
      "count": 1,
@@ -160,7 +151,7 @@
      "negativeStatusStacks": 13
     },
     {
-     "order": 19,
+     "order": 18,
      "key": "HeavyAttackStarflashDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -168,8 +159,16 @@
      "isDisabled": false
     },
     {
-     "order": 20,
+     "order": 19,
      "key": "ChamuelsStarStage1DMG",
+     "type": "skill",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 20,
+     "key": "ChamuelsStarStage2DMG",
      "type": "skill",
      "count": 1,
      "buffs": [],
@@ -177,14 +176,6 @@
     },
     {
      "order": 21,
-     "key": "ChamuelsStarStage2DMG",
-     "type": "skill",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 22,
      "key": "ChamuelsStarStage3DMG",
      "type": "skill",
      "count": 1,
@@ -192,7 +183,7 @@
      "isDisabled": false
     },
     {
-     "order": 23,
+     "order": 22,
      "key": "HeavyAttackStarflashDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -200,7 +191,7 @@
      "isDisabled": false
     },
     {
-     "order": 24,
+     "order": 23,
      "key": "ElementalEffectSpectroFrazzle",
      "type": "negativeStatus",
      "count": 1,
@@ -209,7 +200,7 @@
      "negativeStatusStacks": 13
     },
     {
-     "order": 25,
+     "order": 24,
      "key": "ChamuelsStarStage1DMG",
      "type": "skill",
      "count": 1,
@@ -217,7 +208,7 @@
      "isDisabled": false
     },
     {
-     "order": 26,
+     "order": 25,
      "key": "ChamuelsStarStage2DMG",
      "type": "skill",
      "count": 1,
@@ -225,7 +216,7 @@
      "isDisabled": false
     },
     {
-     "order": 27,
+     "order": 26,
      "key": "ChamuelsStarStage3DMG",
      "type": "skill",
      "count": 1,
@@ -233,7 +224,7 @@
      "isDisabled": false
     },
     {
-     "order": 28,
+     "order": 27,
      "key": "HeavyAttackStarflashDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -241,7 +232,7 @@
      "isDisabled": false
     },
     {
-     "order": 29,
+     "order": 28,
      "key": "AttentiveHeartDMG",
      "type": "outro",
      "count": 1,
@@ -253,11 +244,11 @@
  },
  {
   "name": "Phoebe S6 Luminous Hymn R5 · Mornye + Spectro Rover · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Luminous Hymn R5, Eternal Radiance 5pc, main stats 43311 CD ATK Spectro atk atk. Team: Mornye + Spectro Rover (main DPS): 104,625 DPS for Phoebe of 136,175 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Forte Heavy - Starflash (Ring of Mirrors, Absolution). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Liberation - Dawn of Enlightenment (Absolution S1) = DawnofEnlightenmentDMG × 5.80. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Spectro Frazzle - 9 Stacks, 1x Spectro Frazzle - 8 Stacks, 1x Spectro Frazzle - 7 Stacks, 1x Spectro Frazzle - 10 Stacks, 1x Spectro Frazzle - 10 Stacks, 1x Spectro Frazzle - 10 Stacks. Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Luminous Hymn R5, Eternal Radiance 5pc, main stats 43311 CD ATK Spectro atk atk. Team: Mornye + Spectro Rover (main DPS): 107,729 DPS for Phoebe of 138,095 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Forte Heavy - Starflash (Ring of Mirrors, Absolution). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Liberation - Dawn of Enlightenment (Absolution S1) = DawnofEnlightenmentDMG × 5.80. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Spectro Frazzle - 9 Stacks, 1x Spectro Frazzle - 8 Stacks, 1x Spectro Frazzle - 7 Stacks, 1x Spectro Frazzle - 10 Stacks, 1x Spectro Frazzle - 10 Stacks, 1x Spectro Frazzle - 10 Stacks. Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Phoebe S6 Luminous Hymn R5 · Mornye + Spectro Rover · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Luminous Hymn R5, Eternal Radiance 5pc, main stats 43311 CD ATK Spectro atk atk. Team: Mornye + Spectro Rover (main DPS): 104,625 DPS for Phoebe of 136,175 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Forte Heavy - Starflash (Ring of Mirrors, Absolution). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Liberation - Dawn of Enlightenment (Absolution S1) = DawnofEnlightenmentDMG × 5.80. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Spectro Frazzle - 9 Stacks, 1x Spectro Frazzle - 8 Stacks, 1x Spectro Frazzle - 7 Stacks, 1x Spectro Frazzle - 10 Stacks, 1x Spectro Frazzle - 10 Stacks, 1x Spectro Frazzle - 10 Stacks. Rotation time 25.00 s (the team's loop).",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Luminous Hymn R5, Eternal Radiance 5pc, main stats 43311 CD ATK Spectro atk atk. Team: Mornye + Spectro Rover (main DPS): 107,729 DPS for Phoebe of 138,095 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Forte Heavy - Starflash (Ring of Mirrors, Absolution). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Liberation - Dawn of Enlightenment (Absolution S1) = DawnofEnlightenmentDMG × 5.80. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Spectro Frazzle - 9 Stacks, 1x Spectro Frazzle - 8 Stacks, 1x Spectro Frazzle - 7 Stacks, 1x Spectro Frazzle - 10 Stacks, 1x Spectro Frazzle - 10 Stacks, 1x Spectro Frazzle - 10 Stacks. Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {
@@ -453,6 +444,15 @@
     },
     {
      "order": 24,
+     "key": "ElementalEffectSpectroFrazzle",
+     "type": "negativeStatus",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "negativeStatusStacks": 10
+    },
+    {
+     "order": 25,
      "key": "ChamuelsStarStage1DMG",
      "type": "skill",
      "count": 1,
@@ -460,7 +460,7 @@
      "isDisabled": false
     },
     {
-     "order": 25,
+     "order": 26,
      "key": "ChamuelsStarStage2DMG",
      "type": "skill",
      "count": 1,
@@ -468,21 +468,12 @@
      "isDisabled": false
     },
     {
-     "order": 26,
+     "order": 27,
      "key": "ChamuelsStarStage3DMG",
      "type": "skill",
      "count": 1,
      "buffs": [],
      "isDisabled": false
-    },
-    {
-     "order": 27,
-     "key": "ElementalEffectSpectroFrazzle",
-     "type": "negativeStatus",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false,
-     "negativeStatusStacks": 10
     },
     {
      "order": 28,
@@ -505,12 +496,12 @@
  },
  {
   "name": "Phoebe S6 Luminous Hymn R5 · Shorekeeper + Spectro Rover · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Luminous Hymn R5, Eternal Radiance 5pc, main stats 43311 CD Spectro Spectro atk atk. Team: Shorekeeper + Spectro Rover (main DPS): 99,757 DPS for Phoebe of 120,394 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Forte Heavy - Starflash (Ring of Mirrors, Absolution). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Liberation - Dawn of Enlightenment (Absolution S1) = DawnofEnlightenmentDMG × 5.80. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Spectro Frazzle - 8 Stacks, 1x Spectro Frazzle - 7 Stacks, 1x Spectro Frazzle - 10 Stacks, 1x Spectro Frazzle - 10 Stacks, 1x Spectro Frazzle - 10 Stacks. Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Luminous Hymn R5, Eternal Radiance 5pc, main stats 43311 CD Spectro Spectro atk atk. Team: Shorekeeper + Spectro Rover (main DPS): 100,334 DPS for Phoebe of 119,827 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Forte Heavy - Starflash (Ring of Mirrors, Absolution). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Liberation - Dawn of Enlightenment (Absolution S1) = DawnofEnlightenmentDMG × 5.80. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Spectro Frazzle - 8 Stacks, 1x Spectro Frazzle - 7 Stacks, 1x Spectro Frazzle - 10 Stacks, 1x Spectro Frazzle - 10 Stacks, 1x Spectro Frazzle - 10 Stacks. Rotation time 24.97 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Phoebe S6 Luminous Hymn R5 · Shorekeeper + Spectro Rover · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Luminous Hymn R5, Eternal Radiance 5pc, main stats 43311 CD Spectro Spectro atk atk. Team: Shorekeeper + Spectro Rover (main DPS): 99,757 DPS for Phoebe of 120,394 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Forte Heavy - Starflash (Ring of Mirrors, Absolution). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Liberation - Dawn of Enlightenment (Absolution S1) = DawnofEnlightenmentDMG × 5.80. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Spectro Frazzle - 8 Stacks, 1x Spectro Frazzle - 7 Stacks, 1x Spectro Frazzle - 10 Stacks, 1x Spectro Frazzle - 10 Stacks, 1x Spectro Frazzle - 10 Stacks. Rotation time 25.00 s (the team's loop).",
-   "duration": 25,
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Luminous Hymn R5, Eternal Radiance 5pc, main stats 43311 CD Spectro Spectro atk atk. Team: Shorekeeper + Spectro Rover (main DPS): 100,334 DPS for Phoebe of 119,827 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Forte Heavy - Starflash (Ring of Mirrors, Absolution). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Liberation - Dawn of Enlightenment (Absolution S1) = DawnofEnlightenmentDMG × 5.80. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Spectro Frazzle - 8 Stacks, 1x Spectro Frazzle - 7 Stacks, 1x Spectro Frazzle - 10 Stacks, 1x Spectro Frazzle - 10 Stacks, 1x Spectro Frazzle - 10 Stacks. Rotation time 24.97 s (the team's loop).",
+   "duration": 24.97,
    "actions": [
     {
      "order": 1,
@@ -748,12 +739,12 @@
  },
  {
   "name": "Phoebe S6 Luminous Hymn R5 · Suisui + Spectro Rover · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Luminous Hymn R5, Eternal Radiance 5pc, main stats 43311 CD Spectro Spectro atk atk. Team: Suisui + Spectro Rover (main DPS): 83,563 DPS for Phoebe of 99,423 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Forte Heavy - Starflash (Ring of Mirrors, Absolution). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Liberation - Dawn of Enlightenment (Absolution S1) = DawnofEnlightenmentDMG × 5.80. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Spectro Frazzle - 11 Stacks, 1x Spectro Frazzle - 10 Stacks, 1x Spectro Frazzle - 13 Stacks, 1x Spectro Frazzle - 13 Stacks, 1x Spectro Frazzle - 13 Stacks. Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Luminous Hymn R5, Eternal Radiance 5pc, main stats 43311 CD Spectro Spectro atk atk. Team: Suisui + Spectro Rover (main DPS): 84,227 DPS for Phoebe of 98,766 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Forte Heavy - Starflash (Ring of Mirrors, Absolution). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Liberation - Dawn of Enlightenment (Absolution S1) = DawnofEnlightenmentDMG × 5.80. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Spectro Frazzle - 12 Stacks, 1x Spectro Frazzle - 11 Stacks, 1x Spectro Frazzle - 13 Stacks, 1x Spectro Frazzle - 13 Stacks, 1x Spectro Frazzle - 13 Stacks. Rotation time 25.17 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Phoebe S6 Luminous Hymn R5 · Suisui + Spectro Rover · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Luminous Hymn R5, Eternal Radiance 5pc, main stats 43311 CD Spectro Spectro atk atk. Team: Suisui + Spectro Rover (main DPS): 83,563 DPS for Phoebe of 99,423 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Forte Heavy - Starflash (Ring of Mirrors, Absolution). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Liberation - Dawn of Enlightenment (Absolution S1) = DawnofEnlightenmentDMG × 5.80. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Spectro Frazzle - 11 Stacks, 1x Spectro Frazzle - 10 Stacks, 1x Spectro Frazzle - 13 Stacks, 1x Spectro Frazzle - 13 Stacks, 1x Spectro Frazzle - 13 Stacks. Rotation time 25.00 s (the team's loop).",
-   "duration": 25,
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Luminous Hymn R5, Eternal Radiance 5pc, main stats 43311 CD Spectro Spectro atk atk. Team: Suisui + Spectro Rover (main DPS): 84,227 DPS for Phoebe of 98,766 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Forte Heavy - Starflash (Ring of Mirrors, Absolution). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Liberation - Dawn of Enlightenment (Absolution S1) = DawnofEnlightenmentDMG × 5.80. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Spectro Frazzle - 12 Stacks, 1x Spectro Frazzle - 11 Stacks, 1x Spectro Frazzle - 13 Stacks, 1x Spectro Frazzle - 13 Stacks, 1x Spectro Frazzle - 13 Stacks. Rotation time 25.17 s (the team's loop).",
+   "duration": 25.17,
    "actions": [
     {
      "order": 1,
@@ -762,7 +753,7 @@
      "count": 1,
      "buffs": [],
      "isDisabled": false,
-     "negativeStatusStacks": 11
+     "negativeStatusStacks": 12
     },
     {
      "order": 2,
@@ -771,7 +762,7 @@
      "count": 1,
      "buffs": [],
      "isDisabled": false,
-     "negativeStatusStacks": 10
+     "negativeStatusStacks": 11
     },
     {
      "order": 3,
@@ -857,6 +848,15 @@
     },
     {
      "order": 13,
+     "key": "ElementalEffectSpectroFrazzle",
+     "type": "negativeStatus",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "negativeStatusStacks": 13
+    },
+    {
+     "order": 14,
      "key": "ChamuelsStarStage1DMG",
      "type": "skill",
      "count": 1,
@@ -864,7 +864,7 @@
      "isDisabled": false
     },
     {
-     "order": 14,
+     "order": 15,
      "key": "ChamuelsStarStage2DMG",
      "type": "skill",
      "count": 1,
@@ -872,21 +872,12 @@
      "isDisabled": false
     },
     {
-     "order": 15,
+     "order": 16,
      "key": "ChamuelsStarStage3DMG",
      "type": "skill",
      "count": 1,
      "buffs": [],
      "isDisabled": false
-    },
-    {
-     "order": 16,
-     "key": "ElementalEffectSpectroFrazzle",
-     "type": "negativeStatus",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false,
-     "negativeStatusStacks": 13
     },
     {
      "order": 17,
@@ -922,20 +913,20 @@
     },
     {
      "order": 21,
-     "key": "HeavyAttackStarflashDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 22,
      "key": "ElementalEffectSpectroFrazzle",
      "type": "negativeStatus",
      "count": 1,
      "buffs": [],
      "isDisabled": false,
      "negativeStatusStacks": 13
+    },
+    {
+     "order": 22,
+     "key": "HeavyAttackStarflashDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
     },
     {
      "order": 23,
@@ -991,12 +982,12 @@
  },
  {
   "name": "Phoebe S6 Luminous Hymn R5 · Shorekeeper + Spectro Rover · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Luminous Hymn R5, Eternal Radiance 5pc, main stats 43311 CD Spectro Spectro atk atk. Team: Shorekeeper + Spectro Rover (main DPS): 81,933 DPS for Phoebe of 95,625 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Forte Heavy - Starflash (Ring of Mirrors, Absolution). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Liberation - Dawn of Enlightenment (Absolution S1) = DawnofEnlightenmentDMG × 5.80. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Spectro Frazzle - 9 Stacks, 1x Spectro Frazzle - 8 Stacks, 1x Spectro Frazzle - 10 Stacks, 1x Spectro Frazzle - 10 Stacks, 1x Spectro Frazzle - 10 Stacks. Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Luminous Hymn R5, Eternal Radiance 5pc, main stats 43311 CD Spectro Spectro atk atk. Team: Shorekeeper + Spectro Rover (main DPS): 83,847 DPS for Phoebe of 96,891 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Forte Heavy - Starflash (Ring of Mirrors, Absolution). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Liberation - Dawn of Enlightenment (Absolution S1) = DawnofEnlightenmentDMG × 5.80. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Spectro Frazzle - 9 Stacks, 1x Spectro Frazzle - 8 Stacks, 1x Spectro Frazzle - 10 Stacks, 1x Spectro Frazzle - 10 Stacks, 1x Spectro Frazzle - 10 Stacks. Rotation time 24.97 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Phoebe S6 Luminous Hymn R5 · Shorekeeper + Spectro Rover · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Luminous Hymn R5, Eternal Radiance 5pc, main stats 43311 CD Spectro Spectro atk atk. Team: Shorekeeper + Spectro Rover (main DPS): 81,933 DPS for Phoebe of 95,625 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Forte Heavy - Starflash (Ring of Mirrors, Absolution). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Liberation - Dawn of Enlightenment (Absolution S1) = DawnofEnlightenmentDMG × 5.80. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Spectro Frazzle - 9 Stacks, 1x Spectro Frazzle - 8 Stacks, 1x Spectro Frazzle - 10 Stacks, 1x Spectro Frazzle - 10 Stacks, 1x Spectro Frazzle - 10 Stacks. Rotation time 25.00 s (the team's loop).",
-   "duration": 25,
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Luminous Hymn R5, Eternal Radiance 5pc, main stats 43311 CD Spectro Spectro atk atk. Team: Shorekeeper + Spectro Rover (main DPS): 83,847 DPS for Phoebe of 96,891 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Forte Heavy - Starflash (Ring of Mirrors, Absolution). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Liberation - Dawn of Enlightenment (Absolution S1) = DawnofEnlightenmentDMG × 5.80. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Spectro Frazzle - 9 Stacks, 1x Spectro Frazzle - 8 Stacks, 1x Spectro Frazzle - 10 Stacks, 1x Spectro Frazzle - 10 Stacks, 1x Spectro Frazzle - 10 Stacks. Rotation time 24.97 s (the team's loop).",
+   "duration": 24.97,
    "actions": [
     {
      "order": 1,
@@ -1233,34 +1224,16 @@
   }
  },
  {
-  "name": "Phoebe S6 Luminous Hymn R5 · Verina + Spectro Rover · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Luminous Hymn R5, Eternal Radiance 5pc, main stats 43311 CD Spectro Spectro atk atk. Team: Verina + Spectro Rover (main DPS): 78,525 DPS for Phoebe of 90,346 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Forte Heavy - Starflash (Ring of Mirrors, Absolution). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Liberation - Dawn of Enlightenment (Absolution S1) = DawnofEnlightenmentDMG × 5.80. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Spectro Frazzle - 8 Stacks, 1x Spectro Frazzle - 7 Stacks, 1x Spectro Frazzle - 10 Stacks, 1x Spectro Frazzle - 10 Stacks, 1x Spectro Frazzle - 10 Stacks, 1x Spectro Frazzle - 10 Stacks. Rotation time 25.00 s (the team's loop).",
+  "name": "Phoebe S6 Luminous Hymn R5 · Spectro Rover + Lynae · S6R5 DPS · S0R1 team (wuwa_calc)",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Luminous Hymn R5, Eternal Radiance 5pc, main stats 43311 CD ATK Spectro atk atk. Team: Spectro Rover + Lynae (main DPS): 82,906 DPS for Phoebe of 109,580 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Forte Heavy - Starflash (Ring of Mirrors, Absolution). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Liberation - Dawn of Enlightenment (Absolution S1) = DawnofEnlightenmentDMG × 5.80. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Spectro Frazzle - 10 Stacks, 1x Spectro Frazzle - 9 Stacks. Rotation time 25.68 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
-   "name": "Phoebe S6 Luminous Hymn R5 · Verina + Spectro Rover · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Luminous Hymn R5, Eternal Radiance 5pc, main stats 43311 CD Spectro Spectro atk atk. Team: Verina + Spectro Rover (main DPS): 78,525 DPS for Phoebe of 90,346 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Forte Heavy - Starflash (Ring of Mirrors, Absolution). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Liberation - Dawn of Enlightenment (Absolution S1) = DawnofEnlightenmentDMG × 5.80. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Spectro Frazzle - 8 Stacks, 1x Spectro Frazzle - 7 Stacks, 1x Spectro Frazzle - 10 Stacks, 1x Spectro Frazzle - 10 Stacks, 1x Spectro Frazzle - 10 Stacks, 1x Spectro Frazzle - 10 Stacks. Rotation time 25.00 s (the team's loop).",
-   "duration": 25,
+   "name": "Phoebe S6 Luminous Hymn R5 · Spectro Rover + Lynae · S6R5 DPS · S0R1 team (wuwa_calc)",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Luminous Hymn R5, Eternal Radiance 5pc, main stats 43311 CD ATK Spectro atk atk. Team: Spectro Rover + Lynae (main DPS): 82,906 DPS for Phoebe of 109,580 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Forte Heavy - Starflash (Ring of Mirrors, Absolution). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Liberation - Dawn of Enlightenment (Absolution S1) = DawnofEnlightenmentDMG × 5.80. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Spectro Frazzle - 10 Stacks, 1x Spectro Frazzle - 9 Stacks. Rotation time 25.68 s (the team's loop).",
+   "duration": 25.68,
    "actions": [
     {
      "order": 1,
-     "key": "ElementalEffectSpectroFrazzle",
-     "type": "negativeStatus",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false,
-     "negativeStatusStacks": 8
-    },
-    {
-     "order": 2,
-     "key": "ElementalEffectSpectroFrazzle",
-     "type": "negativeStatus",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false,
-     "negativeStatusStacks": 7
-    },
-    {
-     "order": 3,
      "key": "GoldenGraceDMG",
      "type": "intro",
      "count": 1,
@@ -1268,7 +1241,7 @@
      "isDisabled": false
     },
     {
-     "order": 4,
+     "order": 2,
      "key": "CapitaneusDMG",
      "type": "echoAttacks",
      "count": 1,
@@ -1278,7 +1251,7 @@
      "mainEchoRank": 5
     },
     {
-     "order": 5,
+     "order": 3,
      "key": "DawnofEnlightenmentDMG",
      "type": "liberation",
      "count": 1,
@@ -1286,7 +1259,7 @@
      "isDisabled": false
     },
     {
-     "order": 6,
+     "order": 4,
      "key": "AbsolutionLitanyDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -1294,7 +1267,7 @@
      "isDisabled": false
     },
     {
-     "order": 7,
+     "order": 5,
      "key": "ToWhereLightShinesDMG",
      "type": "skill",
      "count": 1,
@@ -1302,7 +1275,7 @@
      "isDisabled": false
     },
     {
-     "order": 8,
+     "order": 6,
      "key": "HeavyAttackStarflashDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -1310,8 +1283,24 @@
      "isDisabled": false
     },
     {
-     "order": 9,
+     "order": 7,
      "key": "ChamuelsStarStage1DMG",
+     "type": "skill",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 8,
+     "key": "ChamuelsStarStage2DMG",
+     "type": "skill",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 9,
+     "key": "ChamuelsStarStage3DMG",
      "type": "skill",
      "count": 1,
      "buffs": [],
@@ -1319,15 +1308,15 @@
     },
     {
      "order": 10,
-     "key": "ChamuelsStarStage2DMG",
-     "type": "skill",
+     "key": "HeavyAttackStarflashDMG",
+     "type": "forteCircuit",
      "count": 1,
      "buffs": [],
      "isDisabled": false
     },
     {
      "order": 11,
-     "key": "ChamuelsStarStage3DMG",
+     "key": "ChamuelsStarStage1DMG",
      "type": "skill",
      "count": 1,
      "buffs": [],
@@ -1335,6 +1324,22 @@
     },
     {
      "order": 12,
+     "key": "ChamuelsStarStage2DMG",
+     "type": "skill",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 13,
+     "key": "ChamuelsStarStage3DMG",
+     "type": "skill",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 14,
      "key": "ElementalEffectSpectroFrazzle",
      "type": "negativeStatus",
      "count": 1,
@@ -1343,7 +1348,7 @@
      "negativeStatusStacks": 10
     },
     {
-     "order": 13,
+     "order": 15,
      "key": "HeavyAttackStarflashDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -1351,24 +1356,8 @@
      "isDisabled": false
     },
     {
-     "order": 14,
-     "key": "ChamuelsStarStage1DMG",
-     "type": "skill",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 15,
-     "key": "ChamuelsStarStage2DMG",
-     "type": "skill",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
      "order": 16,
-     "key": "ChamuelsStarStage3DMG",
+     "key": "ChamuelsStarStage1DMG",
      "type": "skill",
      "count": 1,
      "buffs": [],
@@ -1376,31 +1365,6 @@
     },
     {
      "order": 17,
-     "key": "ElementalEffectSpectroFrazzle",
-     "type": "negativeStatus",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false,
-     "negativeStatusStacks": 10
-    },
-    {
-     "order": 18,
-     "key": "HeavyAttackStarflashDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 19,
-     "key": "ChamuelsStarStage1DMG",
-     "type": "skill",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 20,
      "key": "ChamuelsStarStage2DMG",
      "type": "skill",
      "count": 1,
@@ -1408,8 +1372,33 @@
      "isDisabled": false
     },
     {
-     "order": 21,
+     "order": 18,
      "key": "ChamuelsStarStage3DMG",
+     "type": "skill",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 19,
+     "key": "HeavyAttackStarflashDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 20,
+     "key": "ElementalEffectSpectroFrazzle",
+     "type": "negativeStatus",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "negativeStatusStacks": 9
+    },
+    {
+     "order": 21,
+     "key": "ChamuelsStarStage1DMG",
      "type": "skill",
      "count": 1,
      "buffs": [],
@@ -1417,31 +1406,6 @@
     },
     {
      "order": 22,
-     "key": "HeavyAttackStarflashDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 23,
-     "key": "ElementalEffectSpectroFrazzle",
-     "type": "negativeStatus",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false,
-     "negativeStatusStacks": 10
-    },
-    {
-     "order": 24,
-     "key": "ChamuelsStarStage1DMG",
-     "type": "skill",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 25,
      "key": "ChamuelsStarStage2DMG",
      "type": "skill",
      "count": 1,
@@ -1449,7 +1413,7 @@
      "isDisabled": false
     },
     {
-     "order": 26,
+     "order": 23,
      "key": "ChamuelsStarStage3DMG",
      "type": "skill",
      "count": 1,
@@ -1457,7 +1421,7 @@
      "isDisabled": false
     },
     {
-     "order": 27,
+     "order": 24,
      "key": "HeavyAttackStarflashDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -1465,16 +1429,7 @@
      "isDisabled": false
     },
     {
-     "order": 28,
-     "key": "ElementalEffectSpectroFrazzle",
-     "type": "negativeStatus",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false,
-     "negativeStatusStacks": 10
-    },
-    {
-     "order": 29,
+     "order": 25,
      "key": "AttentiveHeartDMG",
      "type": "outro",
      "count": 1,

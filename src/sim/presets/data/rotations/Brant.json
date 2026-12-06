@@ -1,11 +1,11 @@
 [
  {
   "name": "Brant S6 Unflickering Valor R5 · Mornye + Lupa · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Unflickering Valor R5, Tidebreaking Courage 5pc, main stats 43311 CD ER ER atk atk. Team: Mornye + Lupa (main DPS): 104,780 DPS for Brant of 176,684 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Outro - The Course is Set! (S2 Blast). Rotation time 26.92 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Unflickering Valor R5, Tidebreaking Courage 5pc, main stats 43311 CD ER ER atk atk. Team: Mornye + Lupa (main DPS): 112,529 DPS for Brant of 177,929 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Outro - The Course is Set! (S2 Blast). Rotation time 26.92 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Brant S6 Unflickering Valor R5 · Mornye + Lupa · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Unflickering Valor R5, Tidebreaking Courage 5pc, main stats 43311 CD ER ER atk atk. Team: Mornye + Lupa (main DPS): 104,780 DPS for Brant of 176,684 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Outro - The Course is Set! (S2 Blast). Rotation time 26.92 s (the team's loop).",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Unflickering Valor R5, Tidebreaking Courage 5pc, main stats 43311 CD ER ER atk atk. Team: Mornye + Lupa (main DPS): 112,529 DPS for Brant of 177,929 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Outro - The Course is Set! (S2 Blast). Rotation time 26.92 s (the team's loop).",
    "duration": 26.92,
    "actions": [
     {
@@ -133,11 +133,11 @@
  },
  {
   "name": "Brant S6 Unflickering Valor R5 · Mornye + Sanhua · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Unflickering Valor R5, Tidebreaking Courage 5pc, main stats 43311 CD ER ER atk atk. Team: Mornye + Sanhua (main DPS): 104,149 DPS for Brant of 130,449 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Outro - The Course is Set! (S2 Blast). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Mid-air - Captain's Rhapsody 3 = MidairAttackStage3DMG × 0.33 (cut at its cancel frame). Rotation time 28.07 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Unflickering Valor R5, Tidebreaking Courage 5pc, main stats 43311 CD ER ER atk atk. Team: Mornye + Sanhua (main DPS): 107,679 DPS for Brant of 131,126 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Outro - The Course is Set! (S2 Blast). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Mid-air - Captain's Rhapsody 3 = MidairAttackStage3DMG × 0.33 (cut at its cancel frame). Rotation time 28.07 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Brant S6 Unflickering Valor R5 · Mornye + Sanhua · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Unflickering Valor R5, Tidebreaking Courage 5pc, main stats 43311 CD ER ER atk atk. Team: Mornye + Sanhua (main DPS): 104,149 DPS for Brant of 130,449 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Outro - The Course is Set! (S2 Blast). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Mid-air - Captain's Rhapsody 3 = MidairAttackStage3DMG × 0.33 (cut at its cancel frame). Rotation time 28.07 s (the team's loop).",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Unflickering Valor R5, Tidebreaking Courage 5pc, main stats 43311 CD ER ER atk atk. Team: Mornye + Sanhua (main DPS): 107,679 DPS for Brant of 131,126 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Outro - The Course is Set! (S2 Blast). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Mid-air - Captain's Rhapsody 3 = MidairAttackStage3DMG × 0.33 (cut at its cancel frame). Rotation time 28.07 s (the team's loop).",
    "duration": 28.07,
    "actions": [
     {
@@ -333,144 +333,12 @@
   }
  },
  {
-  "name": "Brant S6 Unflickering Valor R5 · Lily + Lupa · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Unflickering Valor R5, Tidebreaking Courage 5pc, main stats 43311 CD ER ER atk atk. Team: Lily + Lupa (main DPS): 91,232 DPS for Brant of 145,298 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Outro - The Course is Set! (S2 Blast). Rotation time 26.50 s (the team's loop).",
-  "author": "Riley31415 (wuwa_calc)",
-  "data": {
-   "name": "Brant S6 Unflickering Valor R5 · Lily + Lupa · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Unflickering Valor R5, Tidebreaking Courage 5pc, main stats 43311 CD ER ER atk atk. Team: Lily + Lupa (main DPS): 91,232 DPS for Brant of 145,298 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Outro - The Course is Set! (S2 Blast). Rotation time 26.50 s (the team's loop).",
-   "duration": 26.5,
-   "actions": [
-    {
-     "order": 1,
-     "key": "SequenceNode2ForSmilesandCheersBlastDMG",
-     "type": "outro",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 2,
-     "key": "S6AlltheWorldsaCaptainsCarnevaleBlastDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 3,
-     "key": "ApplaudforMeDMG",
-     "type": "intro",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 4,
-     "key": "TotheHorizonDMG",
-     "type": "liberation",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 5,
-     "key": "MidairAttackStage1DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 6,
-     "key": "MidAirAttackStage1ChargedAttackDMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 7,
-     "key": "MidAirAttackStage1FlipDMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 8,
-     "key": "MidAirAttackStage2DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 9,
-     "key": "MidairAttackStage2ChargedAttackDMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 10,
-     "key": "MidairAttackStage2FlipDMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 11,
-     "key": "MidairAttackStage3DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 12,
-     "key": "MidairAttackStage3DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 13,
-     "key": "MidairAttackStage3FlipDMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 14,
-     "key": "MidairAttackStage4DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 15,
-     "key": "ReturnedfromAshesDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    }
-   ]
-  }
- },
- {
   "name": "Brant S6 Unflickering Valor R5 · Mornye + Sanhua · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Unflickering Valor R5, Tidebreaking Courage 5pc, main stats 43311 CD ER ER atk atk. Team: Mornye + Sanhua (main DPS): 79,141 DPS for Brant of 88,974 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Outro - The Course is Set! (S2 Blast). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Mid-air - Captain's Rhapsody 3 = MidairAttackStage3DMG × 0.33 (cut at its cancel frame). Rotation time 28.65 s (the team's loop).",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Unflickering Valor R5, Tidebreaking Courage 5pc, main stats 43311 CD ER ER atk atk. Team: Mornye + Sanhua (main DPS): 80,480 DPS for Brant of 89,578 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Outro - The Course is Set! (S2 Blast). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Mid-air - Captain's Rhapsody 3 = MidairAttackStage3DMG × 0.33 (cut at its cancel frame). Rotation time 28.65 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Brant S6 Unflickering Valor R5 · Mornye + Sanhua · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Unflickering Valor R5, Tidebreaking Courage 5pc, main stats 43311 CD ER ER atk atk. Team: Mornye + Sanhua (main DPS): 79,141 DPS for Brant of 88,974 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Outro - The Course is Set! (S2 Blast). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Mid-air - Captain's Rhapsody 3 = MidairAttackStage3DMG × 0.33 (cut at its cancel frame). Rotation time 28.65 s (the team's loop).",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Unflickering Valor R5, Tidebreaking Courage 5pc, main stats 43311 CD ER ER atk atk. Team: Mornye + Sanhua (main DPS): 80,480 DPS for Brant of 89,578 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Outro - The Course is Set! (S2 Blast). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Mid-air - Captain's Rhapsody 3 = MidairAttackStage3DMG × 0.33 (cut at its cancel frame). Rotation time 28.65 s (the team's loop).",
    "duration": 28.65,
    "actions": [
     {
@@ -666,13 +534,13 @@
   }
  },
  {
-  "name": "Brant S6 Unflickering Valor R5 · Denia + Sanhua · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Unflickering Valor R5, Tidebreaking Courage 5pc, main stats 43311 CD ER ER atk atk. Team: Denia + Sanhua (main DPS): 72,756 DPS for Brant of 90,782 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Outro - The Course is Set! (S2 Blast), 1x Outro - The Course is Set! (S2 Blast). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Mid-air - Captain's Rhapsody 3 = MidairAttackStage3DMG × 0.33 (cut at its cancel frame). Rotation time 28.85 s (the team's loop).",
+  "name": "Brant S6 Unflickering Valor R5 · Mornye + Lupa · S6R5 DPS · S0R1 team (wuwa_calc)",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Unflickering Valor R5, Tidebreaking Courage 5pc, main stats 43311 CD ER ER atk atk. Team: Mornye + Lupa (main DPS): 77,071 DPS for Brant of 95,700 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Outro - The Course is Set! (S2 Blast). Rotation time 27.03 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
-   "name": "Brant S6 Unflickering Valor R5 · Denia + Sanhua · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Unflickering Valor R5, Tidebreaking Courage 5pc, main stats 43311 CD ER ER atk atk. Team: Denia + Sanhua (main DPS): 72,756 DPS for Brant of 90,782 team DPS over a 2 minute fight (Riley's figure: the opener and the rotation cut at 2:00 included, not this loop alone). Sequence procs in the loop: 1x Outro - The Course is Set! (S2 Blast), 1x Outro - The Course is Set! (S2 Blast). MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Mid-air - Captain's Rhapsody 3 = MidairAttackStage3DMG × 0.33 (cut at its cancel frame). Rotation time 28.85 s (the team's loop).",
-   "duration": 28.85,
+   "name": "Brant S6 Unflickering Valor R5 · Mornye + Lupa · S6R5 DPS · S0R1 team (wuwa_calc)",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Unflickering Valor R5, Tidebreaking Courage 5pc, main stats 43311 CD ER ER atk atk. Team: Mornye + Lupa (main DPS): 77,071 DPS for Brant of 95,700 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Outro - The Course is Set! (S2 Blast). Rotation time 27.03 s (the team's loop).",
+   "duration": 27.03,
    "actions": [
     {
      "order": 1,
@@ -692,99 +560,14 @@
     },
     {
      "order": 3,
-     "key": "SequenceNode2ForSmilesandCheersBlastDMG",
-     "type": "outro",
+     "key": "ApplaudforMeDMG",
+     "type": "intro",
      "count": 1,
      "buffs": [],
      "isDisabled": false
     },
     {
      "order": 4,
-     "key": "ApplaudforMeDMG",
-     "type": "intro",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 5,
-     "key": "MidAirAttackStage2DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 6,
-     "key": "MidairAttackStage2ChargedAttackDMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 7,
-     "key": "MidairAttackStage2FlipDMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 8,
-     "key": "MidairAttackStage3DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [
-      {
-       "modifier": "TotalDamageEndgame",
-       "modifierValue": -66.67
-      }
-     ],
-     "isDisabled": false
-    },
-    {
-     "order": 9,
-     "key": "MidairAttackStage3DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 10,
-     "key": "MidairAttackStage3FlipDMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 11,
-     "key": "MidairAttackStage4DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 12,
-     "key": "ApplaudforMeDMG",
-     "type": "intro",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 13,
-     "key": "ReturnedfromAshesDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 14,
      "key": "TotheHorizonDMG",
      "type": "liberation",
      "count": 1,
@@ -792,15 +575,7 @@
      "isDisabled": false
     },
     {
-     "order": 15,
-     "key": "S6AlltheWorldsaCaptainsCarnevaleBlastDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 16,
+     "order": 5,
      "key": "MidairAttackStage1DMG",
      "type": "basic",
      "count": 1,
@@ -808,7 +583,15 @@
      "isDisabled": false
     },
     {
-     "order": 17,
+     "order": 6,
+     "key": "MidAirAttackStage1ChargedAttackDMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 7,
      "key": "MidAirAttackStage1FlipDMG",
      "type": "basic",
      "count": 1,
@@ -816,7 +599,7 @@
      "isDisabled": false
     },
     {
-     "order": 18,
+     "order": 8,
      "key": "MidAirAttackStage2DMG",
      "type": "basic",
      "count": 1,
@@ -824,7 +607,7 @@
      "isDisabled": false
     },
     {
-     "order": 19,
+     "order": 9,
      "key": "MidairAttackStage2ChargedAttackDMG",
      "type": "basic",
      "count": 1,
@@ -832,7 +615,7 @@
      "isDisabled": false
     },
     {
-     "order": 20,
+     "order": 10,
      "key": "MidairAttackStage2FlipDMG",
      "type": "basic",
      "count": 1,
@@ -840,7 +623,7 @@
      "isDisabled": false
     },
     {
-     "order": 21,
+     "order": 11,
      "key": "MidairAttackStage3DMG",
      "type": "basic",
      "count": 1,
@@ -848,7 +631,15 @@
      "isDisabled": false
     },
     {
-     "order": 22,
+     "order": 12,
+     "key": "MidairAttackStage3DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 13,
      "key": "MidairAttackStage3FlipDMG",
      "type": "basic",
      "count": 1,
@@ -856,7 +647,7 @@
      "isDisabled": false
     },
     {
-     "order": 23,
+     "order": 14,
      "key": "MidairAttackStage4DMG",
      "type": "basic",
      "count": 1,
@@ -864,7 +655,7 @@
      "isDisabled": false
     },
     {
-     "order": 24,
+     "order": 15,
      "key": "ReturnedfromAshesDMG",
      "type": "forteCircuit",
      "count": 1,
