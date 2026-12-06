@@ -142,7 +142,7 @@ describe("buffs that cannot be on together", () => {
       cy.get("[data-test-account-notices]").then(($n) => expect($n[0].getBoundingClientRect().top).to.be.greaterThan(top));
     });
     cy.document().then((doc) => expect(doc.documentElement.scrollWidth).to.be.at.most(412));
-    cy.get("[data-test-buff-conflicts-hide]").should("have.text", "Hide until it changes");
+    cy.get("[data-test-buff-conflicts-hide]", { timeout: 120000 }).should("have.text", "Hide until it changes"); // once every build is measured
     cy.get("[data-test-buff-conflicts-hide]").click();
     cy.get(NOTICE).should("not.exist");
     cy.get("[data-test-buff-conflicts-hidden]").should("contain.text", "hidden until that changes").and("contain.text", "figures read too high");
@@ -160,16 +160,16 @@ describe("buffs that cannot be on together", () => {
     cy.viewport(1440, 900);
     cy.visit("/account", seed());
     cy.get(`${NOTICE} [data-test-buff-conflict-headline]`, { timeout: 120000 }).should("be.visible");
-    cy.get("[data-test-buff-conflicts-box]").then(($box) => {
+    // Hide shows once every build is measured; box and Hide are measured together (the box grows as builds arrive)
+    cy.get("[data-test-buff-conflicts-hide]", { timeout: 120000 }).should("be.visible");
+    cy.get("[data-test-buff-conflicts-box]").should(($box) => {
       const box = $box[0].getBoundingClientRect();
-      cy.get("[data-test-buff-conflicts-hide]").then(($hide) => {
-        const r = $hide[0].getBoundingClientRect();
-        // it floated under the box as a lone link
-        expect(r.top, "Hide's top").to.be.at.least(box.top);
-        expect(r.bottom, "Hide's bottom").to.be.at.most(box.bottom);
-      });
+      const r = $box[0].querySelector("[data-test-buff-conflicts-hide]")!.getBoundingClientRect();
+      // it floated under the box as a lone link
+      expect(r.top, "Hide's top").to.be.at.least(box.top);
+      expect(r.bottom, "Hide's bottom").to.be.at.most(box.bottom);
       // one row per build: the "Review" row is a mouse's row, not 44 px of nothing under the line
-      cy.get(".bcn-review").each(($s) => expect($s[0].getBoundingClientRect().height, "Review row").to.be.at.most(36));
+      $box[0].querySelectorAll(".bcn-review").forEach((s) => expect(s.getBoundingClientRect().height, "Review row").to.be.at.most(36));
     });
     // a second tab that hides it: this one follows on the storage event (it read the key once, at mount)
     cy.get("[data-test-buff-conflicts-hide]").click();
