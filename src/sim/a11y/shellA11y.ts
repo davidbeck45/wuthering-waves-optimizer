@@ -16,6 +16,13 @@ export function setPlusScope(doc: Document, on: boolean): void {
 
 export const MAIN_ID = "wt-main";
 
+/** Riley's pages: his markup is a <main> (a11y-12, batch 21: /tier-list and /roster-value had two main landmarks).
+ *  By path, because his page may render after this runs. */
+const RILEY_PATHS = ["/rankings", "/tier-list", "/roster-value"];
+export function hostsOwnMain(path: string): boolean {
+  return RILEY_PATHS.some((p) => path === p || path.startsWith(`${p}/`));
+}
+
 /** AppLayout's `.content` (the RouterView's box) becomes the page's main landmark and the skip link's target.
  *  /rankings already has one: Riley's markup is a <main>, and a second one around it would nest two. No standing
  *  tabindex: a click on the page's text would focus the box instead of <body>, and the shell's Esc closes the Ask
@@ -25,7 +32,7 @@ export function markMain(doc: Document, path: string): HTMLElement | null {
   if (content) {
     content.setAttribute("data-wt-main", "");
     content.id ||= MAIN_ID;
-    if (path === "/rankings") content.removeAttribute("role");
+    if (hostsOwnMain(path) || content.querySelector("main")) content.removeAttribute("role");
     else content.setAttribute("role", "main");
   }
   // names for Ryan's unnamed controls and a hidden h1 where his page has none, on his pages only (ryanNames.ts):

@@ -45,6 +45,21 @@ describe("main landmark and the skip link", () => {
     expect(content.hasAttribute("role")).toBe(false);
   });
 
+  it("leaves one main landmark on every page of Riley's (a11y-12: /tier-list and /roster-value had two), and on any page whose content is a <main>", () => {
+    const content = layout();
+    for (const path of ["/tier-list", "/roster-value", "/rankings/team"]) {
+      markMain(document, "/account");
+      expect(content.getAttribute("role")).toBe("main");
+      markMain(document, path);
+      expect(content.hasAttribute("role"), path).toBe(false);
+    }
+    markMain(document, "/tier-listing");
+    expect(content.getAttribute("role")).toBe("main");
+    content.innerHTML = "<main>x</main>";
+    markMain(document, "/somewhere");
+    expect(content.hasAttribute("role")).toBe(false);
+  });
+
   it("skips to Riley's <main> when there is one, else the RouterView box", () => {
     const content = layout("<main id='riley'>table</main>");
     markMain(document, "/rankings");
