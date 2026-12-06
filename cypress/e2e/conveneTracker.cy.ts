@@ -354,6 +354,28 @@ describe("released content only", () => {
     });
   }
 
+  // ryan-rest-02: the odds tab's empty-budget warning was text-warning at 1.28 : 1 on nord, the chart placeholder 2.68 : 1,
+  // the helper lines under each input 4.34 : 1 on dark (src/sim/ui/screens/convene.css)
+  for (const theme of ["light", "dark", "nord", "pastel"]) {
+    it(`reads the odds tab's warning, placeholder and helper lines at AA on the ${theme} theme`, () => {
+      const themed = v3((win) => {
+        win.localStorage.setItem("wtplus:convene:prefs", JSON.stringify({ v: 1, tab: "simulator", server: "asia", budgetAstrite: null, manualPity: {} }));
+        const settings = JSON.parse(win.localStorage.getItem("settings") ?? "{}");
+        settings.config = { ...settings.config, theme };
+        win.localStorage.setItem("settings", JSON.stringify(settings));
+      });
+      cy.visit("/convene", themed);
+      cy.get("html").should("have.attr", "data-theme", theme);
+      cy.contains(".page-convene p.text-warning", "Add Astrite, Lunite, or wishes").should("be.visible");
+      for (const sel of [".page-convene p.text-warning", ".page-convene p.opacity-50", ".page-convene p.text-xs.opacity-70"]) {
+        cy.get(sel).should(($els) => {
+          expect($els.length, sel).to.be.greaterThan(0);
+          $els.each((_, el) => void expect(contrastOf(el), `${sel} "${el.textContent?.trim().slice(0, 30)}" on ${theme}`).to.be.at.least(4.5));
+        });
+      }
+    });
+  }
+
   it("shows nothing running between 3.7's last banner and the 3.8 update, and no 3.8 banner before its patch notes", () => {
     cy.clock(Date.UTC(2026, 10, 11, 12, 0), ["Date"]); // 2026-11-11 20:00 CST: 3.7 Phase II ended at 11:59, 3.8's notice is up
     interceptNews([]);

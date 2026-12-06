@@ -8,3 +8,17 @@
    - Above each rule: what was wrong, at which size, and the audit finding it answers.
    - Theme colours and a11y.css's --wt-* tokens only. Tap targets in px (44), not rem.
    - Never `display: none` something a keyboard or a screen reader still needs: hide it for them too, or not at all. */
+
+/* ryan-rest-02 (all widths): Ryan's "Add Astrite, Lunite, or wishes to simulate." is `text-warning` on base-200, 1.28 to 1.59 : 1 on
+   the light themes (nord, light, pastel). The warning hue mixed toward the text colour keeps it a warning and reads at AA on all nine. */
+.page-convene p.text-warning {
+  color: color-mix(in oklab, var(--wt-text-wa) 45%, oklch(var(--bc)));
+}
+
+/* ryan-rest-02: the chart's placeholder (opacity 0.5, 2.68 : 1 on nord), the result's footnotes (0.6) and the helper lines
+   under each input (0.7, 4.34 : 1 on dark) dim base-content below AA. Plus's floor for muted text is --wt-muted (a11y.css). */
+.page-convene .opacity-50,
+.page-convene .opacity-60,
+.page-convene .opacity-70 {
+  opacity: max(0.7, var(--wt-muted));
+}
