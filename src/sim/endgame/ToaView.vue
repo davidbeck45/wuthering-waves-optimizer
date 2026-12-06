@@ -210,7 +210,7 @@
           Crit luck: each hit of wuwa_calc's run crits on its own at that moment's Crit Rate; the chances come from how the damage dealt by
           each second spreads around the average. Nothing else varies in them.
         </span>
-        <span v-if="check" class="opacity-70">Checked {{ new Date(check.computedAt).toLocaleString() }}.</span>
+        <span v-if="check">Checked {{ new Date(check.computedAt).toLocaleString() }}.</span>
       </footer>
     </template>
   </div>

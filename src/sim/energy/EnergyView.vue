@@ -454,6 +454,10 @@ const raisesText = (list: readonly RaisedNeed[]): string =>
 </script>
 
 <style scoped>
+/* the floor table's headers one step darker than daisyUI's (3.5 : 1 on dark) */
+.en-floors th {
+  color: oklch(var(--bc) / 0.75);
+}
 .en-play__toggle {
   min-height: 2.75rem;
 }

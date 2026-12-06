@@ -84,7 +84,8 @@ button.en-chip:focus-visible {
   font-weight: 600;
 }
 .en-chip__sep {
-  color: var(--en-ink-3);
+  /* on the short and tight chips' tinted fill the --en-ink-2 step read 4.3 : 1 on dark */
+  color: oklch(var(--bc) / 0.8);
 }
 .en-chip__word {
   color: var(--en-ink-2);

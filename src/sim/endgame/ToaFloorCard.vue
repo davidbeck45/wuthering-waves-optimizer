@@ -119,8 +119,8 @@
               <div class="min-w-0 flex-1 leading-tight">
                 <!-- whole on a phone: the row opens nothing, so a name or a figure cut here can't be read anywhere ("Aemeath · Mornye +…", "your team · 36…" at 360 px / 130 %) -->
                 <div class="text-[0.8rem] sm:text-sm font-medium sm:line-clamp-2 break-words" :title="gearText(r.team)">{{ shortNames(r.team) }}</div>
-                <div class="text-[0.7rem] opacity-60 sm:truncate">
-                  <span v-if="r.team.saved" class="text-primary font-semibold">your team · </span>{{ compact(r.team.dps) }} DPS<span v-if="r.result.dps" class="max-sm:hidden"> · {{ compact(r.result.dps) }} on this floor</span>
+                <div class="toa-sub text-[0.7rem] sm:truncate">
+                  <span v-if="r.team.saved" class="badge badge-primary badge-sm font-semibold" data-test-toa-your-team>your team</span>{{ r.team.saved ? " " : "" }}{{ compact(r.team.dps) }} DPS<span v-if="r.result.dps" class="max-sm:hidden"> · {{ compact(r.result.dps) }} on this floor</span>
                 </div>
               </div>
               <div class="text-right shrink-0 leading-tight">
@@ -268,6 +268,10 @@ const rangeText = ([lo, hi]: [number, number]): string => {
 </script>
 
 <style scoped>
+/* a team row's second line: secondary text by colour, not opacity, so the "your team" badge in it keeps its own contrast */
+.toa-sub {
+  color: oklch(var(--bc) / 0.72);
+}
 .toa-enemy {
   display: inline-flex;
   width: 2.25rem;
@@ -319,6 +323,8 @@ const rangeText = ([lo, hi]: [number, number]): string => {
 }
 .toa-res--high {
   background: oklch(var(--er) / 0.12);
+  /* the chip's 0.8 ink read 4.4 : 1 on this red fill (dark) */
+  color: oklch(var(--bc) / 0.9);
 }
 .toa-crests {
   display: inline-flex;

@@ -290,7 +290,8 @@ button.en-row:focus-visible {
   padding: 0 0.3rem;
   border-radius: 0.25rem;
   background: oklch(var(--bc) / 0.1);
-  color: var(--en-ink-2);
+  /* --en-ink-2 read 4.4 : 1 on the tag's own fill (dark) */
+  color: oklch(var(--bc) / 0.85);
 }
 .en-row__gear {
   font-size: 0.72rem;

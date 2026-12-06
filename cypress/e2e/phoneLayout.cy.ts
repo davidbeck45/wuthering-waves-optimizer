@@ -644,7 +644,8 @@ describe("phone layout", () => {
       cy.get('[data-test-toa-floor="hazard-1"] [data-test-toa-team]').first().find(".leading-tight").first().then(($col) => {
         const [name, line] = [...$col.children()] as HTMLElement[];
         name!.textContent = "Galbrena · Phrolova + Qiuyuan";
-        line!.textContent = "your team · 368k DPS";
+        // "your team" is a badge (batch 21, matrix-endgame-07): the line is handed the badge and the figure
+        line!.innerHTML = '<span class="badge badge-primary badge-sm font-semibold">your team</span> 368k DPS';
         expect(name!.scrollHeight, "the team's whole name").to.be.at.most(name!.clientHeight + 1);
         expect(line!.scrollWidth, "the whole DPS line").to.be.at.most(line!.clientWidth + 1);
       });

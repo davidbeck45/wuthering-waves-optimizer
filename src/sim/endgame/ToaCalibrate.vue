@@ -38,7 +38,7 @@
               <ToaPortraits :keys="t.appKeys" :main="t.mainDps" size="2rem" />
               <div class="min-w-0 leading-tight">
                 <div class="text-[0.8rem] sm:text-sm font-medium line-clamp-2 break-words" :title="labelOf(t)">{{ labelOf(t) }}</div>
-                <div class="text-[0.7rem] opacity-60 truncate"><span v-if="t.saved" class="text-primary font-semibold">your team · </span>{{ planned.get(t.id) ? `planned: ${planned.get(t.id)}` : "not in the plan" }}</div>
+                <div class="toa-sub text-[0.7rem] truncate"><span v-if="t.saved" class="badge badge-primary badge-sm font-semibold">your team</span>{{ t.saved ? " " : "" }}{{ planned.get(t.id) ? `planned: ${planned.get(t.id)}` : "not in the plan" }}</div>
               </div>
             </div>
             <template v-if="clears[t.id]">
@@ -152,3 +152,10 @@ function save(t: CandidateTeam): void {
   timeOf[t.id] = "";
 }
 </script>
+
+<style scoped>
+/* a team row's second line: secondary text by colour, not opacity, so the "your team" badge in it keeps its own contrast */
+.toa-sub {
+  color: oklch(var(--bc) / 0.72);
+}
+</style>
