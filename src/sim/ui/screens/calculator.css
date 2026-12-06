@@ -94,3 +94,14 @@
     inset: -12px -6px;
   }
 }
+
+/* 8. Rotation detail, desktop: each action's stat-bonus counter read as a bare "▮▮ 0" (audit calc-10, 1440 px).
+      phone.css § 22 captions it "stat bonuses" below 768 px only, and that rule also serves the Teams editor, so it
+      stays; this gives the calculator's rotation cards the same words at every width.
+      Matches on `/?screen=rotations` (one rotation open): one per action; 0 on every other route. */
+.calculations__screens .rotation__action .rotation__action__end > .buffsCount.badge::after {
+  content: "stat bonuses";
+  margin-left: 0.25rem;
+  font-size: 0.7rem;
+  color: oklch(var(--bc) / 0.75);
+}
