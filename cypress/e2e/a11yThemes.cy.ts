@@ -639,3 +639,55 @@ describe("A team page's resource figures on Team rankings read on all nine theme
     }
   });
 });
+
+// Batch 21, mop-colour: what the theme sweep measured in other agents' files. Where the test account does not reach the
+// real element, a copy goes into the component that styles it, carrying that component's scoped-style attribute.
+describe("The sweep's last colour misses read on all nine themes", () => {
+  const measureAll = (selector: string): void => {
+    for (const [theme, style] of THEMES) {
+      setTheme(theme, style);
+      cy.get(selector).then(($els) => {
+        for (const el of [...$els]) expect(contrastOf(el), `${theme}: ${selector} "${(el.textContent ?? "").trim()}"`).to.be.at.least(4.5);
+      });
+    }
+  };
+  const noMotion = (): void => {
+    cy.document().then((doc) => {
+      const s = doc.createElement("style");
+      s.textContent = "* { animation: none !important; transition: none !important; }";
+      doc.head.appendChild(s);
+    });
+  };
+  /** Puts `html` inside the element `host` finds, with the scoped-style attribute(s) the host carries on every new element. */
+  const copyInto = (host: string, html: string): void => {
+    cy.get(host).first().then(($host) => {
+      const el = $host[0]!;
+      const scope = [...el.attributes].filter((a) => a.name.startsWith("data-v-")).map((a) => a.name);
+      const box = el.ownerDocument.createElement("div");
+      box.innerHTML = html;
+      for (const node of box.querySelectorAll("*")) for (const name of scope) node.setAttribute(name, "");
+      el.prepend(...box.childNodes);
+    });
+  };
+
+  it("a warning note inside /account's character drawer (cost to max, what each level is worth), over the element wash", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/account", seed({ theme: "dark" }));
+    noMotion();
+    cy.get("[data-test-account-card]", LAZY).first().click();
+    cy.get("[data-test-account-drawer][open] [data-test-cost-to-max]", LAZY).should("exist");
+    cy.get("[data-test-account-drawer][open] [data-test-levels-worth]", LAZY).should("exist");
+    cy.get("[data-test-account-drawer][open]").should(($d) => expect(getComputedStyle($d[0]!).opacity).to.equal("1"));
+    copyInto("[data-test-account-drawer][open] [data-test-cost-to-max]", '<p data-test-sweep class="mat__note mat__note--warn">Assumed level 1: set the level first.</p>');
+    copyInto("[data-test-account-drawer][open] [data-test-levels-worth]", '<p data-test-sweep class="lw__note lw__note--warn">Assumed level 1: set the level first.</p>');
+    // the measure reads background colours, not gradients: the wash's top (16 % of the element colour) as a flat colour
+    // on .dr__inner, for each element (names.ts ELEMENT_COLORS). Before: Fusion 4.23 : 1 in dark (David's card, as the
+    // sweep measured it), Glacio 4.16, Aero 3.92, Electro 4.37, Spectro 3.73, Havoc 4.49
+    for (const hex of ["#f0744e", "#41aefb", "#2fd99a", "#b46bff", "#e9cf3f", "#e649a6"]) {
+      cy.get("[data-test-account-drawer][open] .dr__inner").then(($inner) => {
+        $inner[0]!.style.background = `color-mix(in oklab, ${hex} 16%, transparent)`;
+      });
+      measureAll("[data-test-account-drawer][open] [data-test-sweep]");
+    }
+  });
+});

@@ -200,7 +200,7 @@ function notes(p: CostPart): string[] {
   padding: 0.4rem 0.55rem;
   border-radius: 0.5rem;
   color: oklch(var(--bc));
-  background: color-mix(in oklab, oklch(var(--wa)) 12%, transparent);
+  background: color-mix(in oklab, oklch(var(--wa)) 8%, oklch(var(--b1)));
 }
 .mat__source {
   font-size: 0.65rem;

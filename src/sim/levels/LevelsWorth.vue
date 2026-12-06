@@ -386,7 +386,7 @@ const smallTeam = computed(() => (plan.value ? smallTeamLine(plan.value, props.n
   padding: 0.4rem 0.55rem;
   border-radius: 0.5rem;
   color: oklch(var(--bc));
-  background: color-mix(in oklab, oklch(var(--wa)) 12%, transparent);
+  background: color-mix(in oklab, oklch(var(--wa)) 8%, oklch(var(--b1)));
 }
 .lw__source {
   font-size: 0.65rem;
