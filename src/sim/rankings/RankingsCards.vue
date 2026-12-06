@@ -4,10 +4,11 @@
       <!-- a phone's list heads itself (it used to sit in a toolbar row of its own): how many teams, what the figure is,
            which substats every row wears, and the DPR / DPS switch; it scrolls away with the cards -->
       <div v-if="view.phone" class="wt-cards-head" data-test-rankings-cards-head>
-        <div class="flex min-w-0 items-center gap-2">
-          <p class="min-w-0 flex-1 truncate text-xs">
+        <div class="flex min-w-0 flex-wrap items-center gap-2">
+          <!-- rankings-06: only the count here, never cut ("102 team…" at 360 px): with no room the switches wrap under it;
+               what the % chip means is in the unit line -->
+          <p class="shrink-0 grow whitespace-nowrap text-xs">
             <span class="text-sm font-semibold tabular-nums" data-test-rankings-cards-count>{{ count(view.cards.length) }} team{{ view.cards.length === 1 ? "" : "s" }}<template v-if="solving"> so far</template></span>
-            <span v-if="view.cards.length" class="opacity-70"> · {{ view.pinned ? "% of pinned" : "% of top" }}</span>
           </p>
           <div class="join shrink-0" role="group" aria-label="Rank by">
             <button
@@ -43,7 +44,8 @@
         </div>
         <RankingsSolving />
         <p v-if="view.cards.length" class="mt-0.5 text-xs leading-snug opacity-70" data-test-rankings-cards-unit>
-          {{ view.mode === "dps" ? "Team damage per second" : "Team avg DMG per rotation" }} · wuwa_calc at
+          {{ view.mode === "dps" ? "Team damage per second" : "Team avg DMG per rotation" }} ·
+          <span data-test-rankings-cards-share-key>{{ view.pinned ? "% of the pinned team" : "% of the top team" }}</span> · wuwa_calc at
           {{ view.mine ? "your account" : "this tier" }} · <span data-test-rankings-cards-spread>{{ spreadLabel }}</span
           ><template v-if="hiding.length">
             · <span data-test-rankings-cards-hiding>hiding teams with {{ hiding.join(", ") }}</span></template

@@ -32,3 +32,24 @@ describe("Riley's controls on a phone (rankings-05)", () => {
     cy.document().should((doc) => expect(doc.documentElement.scrollWidth).to.be.at.most(412));
   });
 });
+
+describe("The phone list's head (rankings-06)", () => {
+  it("at 360 px and 130 % text the count is whole, and the unit line says what the % chip is", () => {
+    cy.viewport(360, 780);
+    cy.visit("/rankings#tc=r1m", {
+      ...seed,
+      onLoad(win: Window) {
+        const style = win.document.createElement("style");
+        style.textContent = "html { font-size: 130% !important; }";
+        win.document.head.appendChild(style);
+      },
+    });
+    cy.get("[data-test-rankings-card]", { timeout: 180000 }).should("have.length.greaterThan", 3);
+    cy.get("[data-test-rankings-cards-count]").should(($c) => {
+      const p = $c[0]!.parentElement!;
+      expect(p.scrollWidth, "the count's row is not cut").to.be.at.most(p.clientWidth);
+      expect($c[0]!.getBoundingClientRect().right).to.be.at.most(p.getBoundingClientRect().right + 0.5);
+    });
+    cy.get("[data-test-rankings-cards-unit]").should("contain.text", "% of the top team");
+  });
+});
