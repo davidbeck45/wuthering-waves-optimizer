@@ -1,10 +1,7 @@
 /* Wuthering Tools+ — /today and its /account card. DaisyUI tokens only, so every theme (dark and light) follows. */
 
+/* the column is the shared .plus-page (ui.css) */
 .today {
-  width: 100%;
-  max-width: 88rem;
-  margin: 0 auto;
-  padding: 1.25rem 1.5rem 3rem;
   color: oklch(var(--bc));
 }
 

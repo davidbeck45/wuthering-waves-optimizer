@@ -1,53 +1,51 @@
 <template>
   <Nav cur-page="today" :disable-mobile-nav="true"></Nav>
-  <div class="today" data-test-today>
-    <header class="td-head">
-      <div class="td-head__title">
+  <div class="plus-page today" data-test-today>
+    <PlusPageHeader title="Today" intro="What to do before the reset — from Kuro's own notices, on your server's clock.">
+      <template #icon>
         <span class="td-head__icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="13" r="8" />
             <path d="M12 9v4l2.5 2.5M9 2h6" />
           </svg>
         </span>
-        <div class="min-w-0">
-          <h1 class="td-h1">Today</h1>
-          <p class="td-head__sub">What to do before the reset — from Kuro's own notices, on your server's clock.</p>
-        </div>
-      </div>
-      <div class="td-head__tools">
-        <div class="td-seg" role="group" aria-label="Show times in">
+      </template>
+      <template #actions>
+        <div class="td-head__tools">
+          <div class="td-seg" role="group" aria-label="Show times in">
+            <button
+              v-for="m in TIME_MODES"
+              :key="m.id"
+              type="button"
+              class="td-seg__btn"
+              :class="{ 'td-seg__btn--on': today.timeMode.value === m.id }"
+              :aria-pressed="today.timeMode.value === m.id"
+              :data-test-today-time-mode="m.id"
+              @click="today.timeMode.value = m.id">
+              {{ m.label }}
+            </button>
+          </div>
+          <span class="td-feed" :data-state="feedState" data-test-today-feed>
+            <span class="td-feed__dot" aria-hidden="true"></span>
+            <template v-if="today.newsLoading.value">Checking Kuro's news…</template>
+            <template v-else-if="today.fetchedAt.value">Kuro's news · {{ fmtAgo(today.fetchedAt.value, today.now.value) }}</template>
+            <template v-else>No news read yet</template>
+          </span>
           <button
-            v-for="m in TIME_MODES"
-            :key="m.id"
             type="button"
-            class="td-seg__btn"
-            :class="{ 'td-seg__btn--on': today.timeMode.value === m.id }"
-            :aria-pressed="today.timeMode.value === m.id"
-            :data-test-today-time-mode="m.id"
-            @click="today.timeMode.value = m.id">
-            {{ m.label }}
+            class="td-icon-btn"
+            :disabled="today.newsLoading.value"
+            title="Check Kuro's news now"
+            aria-label="Check Kuro's news now"
+            data-test-today-refresh
+            @click="today.refresh(true)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" :class="{ 'td-spin': today.newsLoading.value }">
+              <path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7" />
+            </svg>
           </button>
         </div>
-        <span class="td-feed" :data-state="feedState" data-test-today-feed>
-          <span class="td-feed__dot" aria-hidden="true"></span>
-          <template v-if="today.newsLoading.value">Checking Kuro's news…</template>
-          <template v-else-if="today.fetchedAt.value">Kuro's news · {{ fmtAgo(today.fetchedAt.value, today.now.value) }}</template>
-          <template v-else>No news read yet</template>
-        </span>
-        <button
-          type="button"
-          class="td-icon-btn"
-          :disabled="today.newsLoading.value"
-          title="Check Kuro's news now"
-          aria-label="Check Kuro's news now"
-          data-test-today-refresh
-          @click="today.refresh(true)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" :class="{ 'td-spin': today.newsLoading.value }">
-            <path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7" />
-          </svg>
-        </button>
-      </div>
-    </header>
+      </template>
+    </PlusPageHeader>
 
     <!-- the region, when it was only guessed -->
     <div v-if="today.regionGuessed.value" class="td-alert td-alert--info" role="status" data-test-today-region-guess>
@@ -113,6 +111,7 @@
 // timeline), three from 1280 px. State and data: useToday.ts; the cards read it through provide/inject.
 import { computed, onBeforeUnmount, onMounted, provide, ref, type Component } from "vue";
 import Nav from "../../components/navigation/Nav.vue";
+import PlusPageHeader from "../ui/PlusPageHeader.vue";
 import { useDocumentTitle } from "../../composables/useDocumentTitle";
 import { SERVER_REGIONS } from "../convene/banners";
 import type { ServerRegionId } from "../convene/prefs";
@@ -196,20 +195,6 @@ const columns = computed(() => LAYOUTS[layout.value]);
 </script>
 
 <style scoped>
-.td-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem 1rem;
-  margin-bottom: 1rem;
-}
-.td-head__title {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-width: 0;
-  flex: 1 1 18rem;
-}
 .td-head__icon {
   display: grid;
   place-items: center;
@@ -224,15 +209,11 @@ const columns = computed(() => LAYOUTS[layout.value]);
   width: 1.5rem;
   height: 1.5rem;
 }
-.td-h1 {
-  font-size: 1.5rem;
-  font-weight: 750;
-  letter-spacing: -0.01em;
-  line-height: 1.15;
-}
-.td-head__sub {
-  font-size: 0.8rem;
-  color: oklch(var(--bc) / 0.55);
+/* below 1024 px the app's header names the page and the H1 is for a screen reader: the icon would sit alone */
+@media (max-width: 1023px) {
+  .td-head__icon {
+    display: none;
+  }
 }
 .td-head__tools {
   display: flex;
@@ -338,20 +319,6 @@ const columns = computed(() => LAYOUTS[layout.value]);
   color: oklch(var(--bc) / 0.5);
 }
 @media (max-width: 767px) {
-  .td-head {
-    gap: 0.6rem;
-    margin-bottom: 0.8rem;
-  }
-  .td-head__icon {
-    width: 2.2rem;
-    height: 2.2rem;
-  }
-  .td-h1 {
-    font-size: 1.3rem;
-  }
-  .td-head__sub {
-    display: none;
-  }
   .td-head__tools {
     width: 100%;
   }

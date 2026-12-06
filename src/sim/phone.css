@@ -1231,16 +1231,6 @@ body:has(.nav-phone-header)
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
-/* /today on a phone: its one-line intro is already hidden there, so with the H1 gone its clock icon sat alone on a row
-   of its own; the icon goes too (the H1 stays for screen readers) */
-@media (max-width: 767px) {
-  body:has(.nav-phone-header) .td-head__title {
-    display: contents;
-  }
-  body:has(.nav-phone-header) .td-head__icon {
-    display: none;
-  }
-}
 
 /* ---------------------------------------------------------------------------------------------
    25. The inventory on a phone (Inventory.vue, InventoryEchoesBrowser.vue, the v3 tiles
