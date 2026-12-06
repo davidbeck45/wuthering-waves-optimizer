@@ -8,20 +8,20 @@
       </p>
     </header>
 
-    <ul class="gm-legend" aria-label="What the colours and letters mean">
+    <ul class="gm-legend" aria-label="What the colours and marks mean">
       <li v-for="b in GEAR_BANDS" :key="b.step" class="gm-legend__item">
         <span class="gm-swatch" :class="`gm-step--${b.step}`" aria-hidden="true">{{ b.letter }}</span>
         <span>{{ b.words }}</span>
       </li>
       <li class="gm-legend__item">
-        <span class="gm-swatch gm-step--none" aria-hidden="true">–</span>
+        <span class="gm-swatch gm-step--none" aria-hidden="true">?</span>
         <span>No roll to rate</span>
       </li>
     </ul>
     <p class="gm-muted gm-small">
       A roll is compared with every roll an echo of its kind (set, cost, main stat) could have had, by damage on its
       character's best rotation: Excellent beats 90 in 100 of them, Good 70, Average 40, Below average 15, Poor fewer.
-      – means no substat lines yet, or no build to rate it on.
+      A cell marked ? has no substat lines yet, or no build to rate it on.
     </p>
 
     <WorkStatus :busy="state === 'working'" busy-text="Echo Lab is rating your equipped echoes for the gear map." :done-text="state === 'ready' ? 'Gear map ready.' : ''" />
@@ -40,7 +40,7 @@
 
     <template v-if="state === 'ready' || state === 'partial'">
       <div v-if="state === 'partial'" role="alert" class="gm-status" data-test-gear-map-partial>
-        Echo Lab could not rate every roll ({{ progress.rated }} of {{ progress.rateable }}): the cells marked – have no rating, so the counts below leave them out.
+        Echo Lab could not rate every roll ({{ progress.rated }} of {{ progress.rateable }}): the cells marked ? have no rating, so the counts below leave them out.
         <button type="button" class="btn btn-xs" @click="q.retryRatings()">Try again</button>
       </div>
 
@@ -84,7 +84,7 @@
             <th scope="row" class="gm-who">
               <CharacterAvatar :id="row.id" :size="28" title="" />
               <span class="gm-who__name">{{ row.name }}</span>
-              <span v-if="row.role === 'support'" class="gm-who__note" data-test-gear-map-support-note>Support: rated on own damage, low letters expected</span>
+              <span v-if="row.role === 'support'" class="gm-who__note" data-test-gear-map-support-note>Support: rated on own damage, low marks expected</span>
             </th>
             <td v-for="c in row.cells" :key="c.slot" class="gm-td">
               <span v-if="c.step === 'empty'" class="gm-cell gm-step--empty" :aria-label="cellLabel(row.name, c)" role="img" data-test-gear-map-cell="empty"></span>
@@ -142,7 +142,7 @@
         </p>
         <p v-if="open.cell.chip.title" class="gm-muted gm-small">{{ open.cell.chip.title.replace(/ Tap for the details in Echo Lab\.$/, "") }}</p>
         <p v-if="open.role === 'support'" class="gm-small" data-test-gear-map-sheet-support>
-          {{ open.name }} is a support: Echo Lab rates this roll on {{ open.name }}'s own damage, and a support's echoes are built for the team, so a low letter here is not a fault. The summary above does not count it.
+          {{ open.name }} is a support: Echo Lab rates this roll on {{ open.name }}'s own damage, and a support's echoes are built for the team, so a low mark here is not a fault. The summary above does not count it.
         </p>
         <p v-if="open.cell.ratedOn && open.cell.ratedOn.characterId !== open.id" class="gm-muted gm-small" data-test-gear-map-sheet-elsewhere>
           {{ open.name }} is not a five-echo build Echo Lab can score, so it rates this echo in {{ characterName(open.cell.ratedOn.characterId) }}'s slot {{ open.cell.ratedOn.slot + 1 }}, as the inventory does.

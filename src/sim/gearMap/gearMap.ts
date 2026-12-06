@@ -27,13 +27,14 @@ export function gearRoleOf(appKey: string, index: readonly KitIndexEntry[]): Gea
 /** a cell's step: Echo Lab's five rating bands, then the cells with no roll to rate */
 export type GearStep = RollTone | "unrated" | "none" | "empty";
 
-/** the five bands, best first, with Echo Lab's words (ratingOf) and the letter a cell carries beside its colour */
+/** the five bands, best first, with Echo Lab's words (ratingOf) and the mark a cell carries beside its colour: signs, not
+ *  letters, because the same page grades builds with Ryan's letters, where A is good and E the worst (batch 21, account-02) */
 export const GEAR_BANDS: ReadonlyArray<{ step: RollTone; letter: string; words: string; short: string; beats: number }> = [
-  { step: "great", letter: "E", words: "Excellent roll", short: "excellent", beats: 90 },
-  { step: "good", letter: "G", words: "Good roll", short: "good", beats: 70 },
-  { step: "average", letter: "A", words: "Average roll", short: "average", beats: 40 },
-  { step: "below", letter: "B", words: "Below average", short: "below average", beats: 15 },
-  { step: "poor", letter: "P", words: "Poor roll", short: "poor", beats: 0 },
+  { step: "great", letter: "++", words: "Excellent roll", short: "excellent", beats: 90 },
+  { step: "good", letter: "+", words: "Good roll", short: "good", beats: 70 },
+  { step: "average", letter: "=", words: "Average roll", short: "average", beats: 40 },
+  { step: "below", letter: "−", words: "Below average", short: "below average", beats: 15 },
+  { step: "poor", letter: "−−", words: "Poor roll", short: "poor", beats: 0 },
 ];
 
 /** the steps the summary counts as "the lowest bands" */
@@ -55,7 +56,7 @@ export interface GearCell {
   /** where Echo Lab rated it (the chip's own target): another character when this one is not a five-echo build */
   ratedOn: { characterId: string; slot: number; worn: boolean } | null;
   step: GearStep;
-  /** the short text in the cell: the band's letter, "–" for no roll, "" for an empty slot */
+  /** the short text in the cell: the band's letter, "?" for no roll (not a dash: "−" is Below average), "" for an empty slot */
   letter: string;
   /** Echo Lab's band words ("Good roll") or what stands in for them ("No roll yet") */
   words: string;
@@ -95,10 +96,10 @@ function stepOf(chip: QualityChip, percentile: number | null, lines: number): Pi
     const band = GEAR_BANDS.find((b) => b.step === chip.roll!.tone)!;
     return { step: band.step, letter: band.letter, words: ratingOf(percentile).band };
   }
-  if (chip.state === "none") return { step: "none", letter: "–", words: "Not judged" };
-  if (!lines) return { step: "none", letter: "–", words: "No roll yet (no substat lines)" };
+  if (chip.state === "none") return { step: "none", letter: "?", words: "Not judged" };
+  if (!lines) return { step: "none", letter: "?", words: "No roll yet (no substat lines)" };
   if (chip.rollPending) return { step: "unrated", letter: "…", words: "Rating…" };
-  return { step: "unrated", letter: "–", words: "No roll rating" };
+  return { step: "unrated", letter: "?", words: "No roll rating" };
 }
 
 function cellOf(slot: number, echoId: string | null, input: GearInput, fallback?: Partial<GearCell>): GearCell {
@@ -249,7 +250,7 @@ export function leftOutLine(s: GearSummary): string {
     names("support").length ? `${names("support").join(", ")} (support${names("support").length === 1 ? "" : "s"})` : "",
     names("unknown").length ? `${names("unknown").join(", ")} (no role on file)` : "",
   ].filter(Boolean);
-  return `Not counted: ${parts.join(" and ")}. Echo Lab rates a roll by its wearer's own damage, and a support's echoes are built for the team, so a low letter there is not a fault.`;
+  return `Not counted: ${parts.join(" and ")}. Echo Lab rates a roll by its wearer's own damage, and a support's echoes are built for the team, so a low mark there is not a fault.`;
 }
 
 /**

@@ -159,7 +159,7 @@ describe("Gear map summary, sort and the half-computed guard", () => {
     expect(s.dealers).toBe(whole.dealers - 1);
     expect(s.equipped).toBe(whole.equipped - row.cells.filter((c) => c.step !== "empty").length);
     expect(s.leftOut).toEqual([{ id: row.id, name: row.name, role: "support" }]);
-    expect(leftOutLine(s)).toBe(`Not counted: ${row.name} (support). Echo Lab rates a roll by its wearer's own damage, and a support's echoes are built for the team, so a low letter there is not a fault.`);
+    expect(leftOutLine(s)).toBe(`Not counted: ${row.name} (support). Echo Lab rates a roll by its wearer's own damage, and a support's echoes are built for the team, so a low mark there is not a fault.`);
     expect(leftOutLine(whole)).toBe("");
     // weakest gear first puts no support on top
     expect(sortGearRows(asSupport, "weakest")[0].role).toBe("dealer");
@@ -201,5 +201,16 @@ describe("Gear map summary, sort and the half-computed guard", () => {
     const c = rows.flatMap((r) => r.cells).find((x) => x.chip.roll)!;
     expect(cellLabel("Aemeath", c)).toMatch(new RegExp(`^Aemeath, slot ${c.slot + 1}, .*${c.words}, ${c.chip.roll!.text}, Echo Lab: ${c.chip.verdictLabel}$`));
     expect(cellLabel("Aemeath", { ...c, step: "empty" })).toBe(`Aemeath, slot ${c.slot + 1}, empty`);
+  });
+});
+
+describe("Gear map marks", () => {
+  // batch 21, account-02: the cells said E / G / A / B / P, and the same page grades builds with Ryan's letters, where
+  // A is good and E the worst. The marks are not letters, so "E" means one thing on the page.
+  it("marks each band with a sign, never a grade letter, best first", () => {
+    expect(GEAR_BANDS.map((b) => b.letter)).toEqual(["++", "+", "=", "−", "−−"]);
+    expect(GEAR_BANDS.some((b) => /[A-Z]/.test(b.letter))).toBe(false);
+    // and no band's mark is the no-roll mark
+    expect(GEAR_BANDS.some((b) => b.letter === "?")).toBe(false);
   });
 });
