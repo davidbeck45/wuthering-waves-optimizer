@@ -122,4 +122,25 @@ describe("plus on Ryan's calculator", () => {
     cy.get("dialog.app-modal[open] [data-test-workspace-echoes-browser-sort]", { timeout: 30000 }).should("have.value", "default");
     cy.get("dialog.app-modal[open] [data-test-workspace-echoes-browser-sort]").should("be.visible");
   });
+
+  // calc-06: the phone header's "Change target and damage type" was a 13 px tall tap target
+  it("gives the phone header's target trigger a finger-sized press area that leaves its neighbours alone", () => {
+    for (const [width, height] of PHONES) {
+      cy.viewport(width, height);
+      cy.visit("/", v3(1.3));
+      cy.get(".command-bar [data-test-live-result-bar-target-trigger]", { timeout: 30000 }).should(($t) => {
+        const trigger = $t.filter(":visible")[0]!;
+        const doc = trigger.ownerDocument;
+        const r = trigger.getBoundingClientRect();
+        const hits = (x: number, y: number) => trigger.contains(doc.elementFromPoint(x, y));
+        expect(hits(r.left + r.width / 2, r.top - 10), `10 px above it at ${width}`).to.equal(true);
+        expect(hits(r.left + r.width / 2, r.bottom + 10), `10 px below it at ${width}`).to.equal(true);
+        const sheet = doc.querySelector<HTMLElement>('.command-bar [aria-label="Damage settings and stats"]');
+        if (sheet && sheet.offsetParent) {
+          const b = sheet.getBoundingClientRect();
+          expect(sheet.contains(doc.elementFromPoint(b.left + 2, b.top + b.height / 2)), `the sheet button's edge at ${width}`).to.equal(true);
+        }
+      });
+    }
+  });
 });

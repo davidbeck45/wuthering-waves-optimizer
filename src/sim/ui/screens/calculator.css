@@ -78,3 +78,19 @@
 .echoes-presets-list:has([data-test-echo-preset-impact])::before {
   content: "Red and green badges: how the damage at the top of the page changes if you apply the preset.";
 }
+
+/* 5. Phone header: "change target and damage type" (the small caps rotation name above the headline damage) was a
+      125 x 13 px tap target, under the 24 px floor, and on a phone it is the only way to change what the headline
+      measures besides the stats sheet (audit calc-06, 412 and 360 px). A transparent ::before grows the press area to
+      about 37 px tall without moving anything; it stops short of the 42 px "Damage settings and stats" button beside
+      it (checked with elementFromPoint). Matches: 1 on `/` below 768 px, 0 elsewhere. */
+@media (max-width: 767px) {
+  .command-bar [data-test-live-result-bar-target-trigger] {
+    position: relative;
+  }
+  .command-bar [data-test-live-result-bar-target-trigger]::before {
+    content: "";
+    position: absolute;
+    inset: -12px -6px;
+  }
+}
