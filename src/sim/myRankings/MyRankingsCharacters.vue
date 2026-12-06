@@ -85,6 +85,8 @@
                 <span class="mr-up__tag">{{ upgrades.get(c.id)!.best!.label }}</span>
                 <span class="mr-up__gain" :class="gainClass(upgrades.get(c.id)!.best!.gain)">{{ pct(upgrades.get(c.id)!.best!.gain) }}</span>
               </div>
+              <!-- a phone has no column header: the gain says what it is (the character's own damage, on the best rotation) -->
+              <div class="mr-up__unit md:hidden" data-test-my-rankings-upgrade-unit>own damage</div>
               <div v-if="upgrades.get(c.id)?.other" class="mr-up__other">{{ upgrades.get(c.id)!.other!.label }} {{ pct(upgrades.get(c.id)!.other!.gain) }}</div>
             </div>
             <span v-else-if="upgrades.get(c.id)?.maxed" class="mr-maxed" title="Maxed: S6 with the weapon at R5 — nothing left to unlock" data-test-my-rankings-maxed>
@@ -591,6 +593,11 @@ function onRowClick(event: MouseEvent, c: CharacterRank): void {
   font-weight: 700;
   font-size: 0.85rem;
 }
+.mr-up__unit {
+  font-size: 0.68rem;
+  line-height: 1.2;
+  color: oklch(var(--bc) / 0.6);
+}
 .mr-up__other {
   margin-top: 0.15rem;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -767,6 +774,16 @@ function onRowClick(event: MouseEvent, c: CharacterRank): void {
   }
   .mr-up__main {
     gap: 0.25rem;
+  }
+  /* the ER chip keeps its verdict word on a phone ("ER short 2.1%", "ER ok", "ER tight"): energy.css hides it in a
+     mini chip, and the icon's shape alone was the only place the verdict lived (batch 21 audit, account-07) */
+  .mr-who__pills :deep(.en-chip--mini .en-chip__word) {
+    display: inline;
+  }
+  /* whole, on a line of its own when the name cell is narrow: squeezed, "ER" ran into the word ("ERshort") */
+  .mr-who__pills :deep(.en-chip--mini),
+  .mr-who__pills :deep(.en-chip--mini .en-chip__who) {
+    flex: none;
   }
   .mr-row > td.cell--best {
     order: 2;

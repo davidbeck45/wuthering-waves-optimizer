@@ -164,6 +164,8 @@ describe("account and rankings pages on a phone (v3, 130 % text)", () => {
     cy.viewport(360, 800);
     cy.visit("/my-rankings", v3Seed());
     cy.get("[data-test-my-rankings-damage-unit]", { timeout: 90000 }).first().should("be.visible").and("have.text", "avg DMG / rotation");
+    // the upgrade's gain says whose damage it is (batch 21, account-07)
+    cy.get('[data-test-my-rankings-upgrade="Cartethyia"] [data-test-my-rankings-upgrade-unit]').should("be.visible").and("have.text", "own damage");
     cy.get(".mr-row .cell--weapon").first().should(($w) => {
       expect($w[0]!.getBoundingClientRect().width, "weapon cell width at 360 px").to.be.at.least(150);
     });
