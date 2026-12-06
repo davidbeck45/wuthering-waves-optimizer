@@ -232,6 +232,16 @@
 .bh-ver__delete {
   color: oklch(var(--bc) / 0.6);
 }
+/* a finger's target: it measured 31 × 42 px at the card's corner on a phone (batch 21 audit, account-16) */
+@media (max-width: 767px) {
+  html[data-wt-plus] .bh .bh-ver__delete.bh-ver__delete {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    flex: none;
+  }
+}
 .bh-chip {
   padding: 0.05rem 0.5rem;
   border-radius: 9999px;

@@ -119,7 +119,12 @@ describe("build history", () => {
     cy.get("[data-test-build-history-from] option:selected").should("contain.text", "Before a restore");
     cy.get("[data-test-build-history-diff-gear]").should("contain.text", "Weapon: Defier's Thorn R5 → Defier's Thorn R1");
 
-    // delete a version
+    // delete a version: a finger's target on the phone (batch 21, account-16)
+    cy.get("[data-test-build-history-delete]").each(($b) => {
+      // the layout box, not the drawn one: DaisyUI's button-pop draws a new button at 95 % for a moment
+      expect($b[0]!.offsetWidth, "delete button width").to.be.at.least(44);
+      expect($b[0]!.offsetHeight, "delete button height").to.be.at.least(44);
+    });
     cy.get("[data-test-build-history-delete]").last().click();
     cy.get(".confirm-dialog .modal-action .btn-error").click();
     cy.get("[data-test-build-history-version]").should("have.length", 1);
