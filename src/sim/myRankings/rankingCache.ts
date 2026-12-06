@@ -13,6 +13,7 @@
 import { scoredCharacters } from "../echoLab/fingerprint";
 import { lostChunk, onOtherBuildRecord, onSavedResultsCleared, savedSlot, tabCopyStamp } from "../persist/savedResults";
 import type { RankProgressItem, RosterRanking } from "./rankRoster";
+import { cyrb53, stableStringify } from "../persist/hash";
 
 /** bump when RosterRanking's shape or the scoring changes in a way an old cached entry must not survive */
 export const RANKING_CACHE_VERSION = 6; // 2: wuwa_calc loops beside a teammate the app lacks (Lily) are no longer scored; 3: the regenerated stock loops (named after a team the app can field, 2026-11-02); 4: each best rotation keeps its crit-luck range; 5: three playable stock loops per state, and stock teams renamed, so a cached team's `wuwa_calc:<name>` id is gone (2026-11-04); 6: a saved team is scored on its pinned builds (2026-11-05)
@@ -26,36 +27,9 @@ export interface RankingInputs {
   autoTeamBuffs: boolean;
 }
 
-/** JSON with every object's keys sorted, so two equal states hash alike whatever order their keys were written in. */
-export function stableStringify(value: unknown): string {
-  return (
-    JSON.stringify(value, (_key, v: unknown) => {
-      if (v && typeof v === "object" && !Array.isArray(v)) {
-        const src = v as Record<string, unknown>;
-        const out: Record<string, unknown> = {};
-        for (const k of Object.keys(src).sort()) out[k] = src[k];
-        return out;
-      }
-      return v;
-    }) ?? ""
-  );
-}
-
-/** cyrb53 (bryc, public domain): a fast 53-bit string hash, as base-36. */
-export function cyrb53(text: string, seed = 0): string {
-  let h1 = 0xdeadbeef ^ seed;
-  let h2 = 0x41c6ce57 ^ seed;
-  for (let i = 0; i < text.length; i++) {
-    const ch = text.charCodeAt(i);
-    h1 = Math.imul(h1 ^ ch, 2654435761);
-    h2 = Math.imul(h2 ^ ch, 1597334677);
-  }
-  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507);
-  h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507);
-  h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
-}
+// stableStringify and cyrb53 live in persist/hash.ts (batch 21): build history, the build-team undo and others hash
+// with them, and importing them from here pulled the ranking cache (and what it imports) into their chunks.
+export { cyrb53, stableStringify };
 
 /** One string that changes whenever anything the ranking reads changes. */
 export function rankingFingerprint(inputs: RankingInputs): string {

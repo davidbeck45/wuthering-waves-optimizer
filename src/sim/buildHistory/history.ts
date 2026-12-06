@@ -8,7 +8,7 @@
 // of JSON (the oldest version of the character with the most versions drops off first). A new version identical to
 // the newest one is not stored again. When the browser refuses to store (quota, private mode) the history lives in
 // this page's memory and the caller is told.
-import { cyrb53, stableStringify } from "../myRankings/rankingCache";
+import { cyrb53, stableStringify } from "../persist/hash";
 import { buildPayload, parseSharePayload, type ShareMember, type SharePayload } from "../share/buildCodec";
 import { randomString } from "../../utils/strings";
 
