@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { hasName, patchNames, resetRyanNames, setNameMaps, syncRyanNames } from "./ryanNames";
+import { hasName, patchNames, resetRyanNames, setNameMaps, syncRouteHeading, syncRyanNames } from "./ryanNames";
 
 // Ryan's markup, trimmed to what the patcher reads (WorkspaceForteRail, WorkspaceResonanceChain, InventoryEchoesBrowser,
 // WorkspaceCharacterBrowser, UpdatesWorkspace)
@@ -126,5 +126,35 @@ describe("syncRyanNames", () => {
     document.body.appendChild(document.createElement("div"));
     await vi.advanceTimersByTimeAsync(600);
     expect(name("[data-test-updates-search]")).toBeNull();
+  });
+});
+
+describe("syncRouteHeading (a11y-13, shell-14)", () => {
+  const page = (inner: string): HTMLElement => {
+    document.body.innerHTML = `<div class="contain"><div class="content" data-wt-main>${inner}</div></div>`;
+    return document.querySelector(".content") as HTMLElement;
+  };
+  it("gives a page with no h1 a hidden one with the page's name, first in the main box", () => {
+    const content = page(`<h3>Forte</h3><dialog><h1>Managing presets</h1></dialog>`);
+    const h1 = syncRouteHeading(document, "Calculator");
+    expect(content.firstElementChild).toBe(h1);
+    expect(h1!.textContent).toBe("Calculator");
+    expect(h1!.getAttribute("style")).toContain("clip");
+    expect(syncRouteHeading(document, "Calculator")).toBe(h1); // a second pass keeps it
+    expect(document.querySelectorAll("h1[data-wt-route-h1]").length).toBe(1);
+  });
+  it("takes it away when the page shows its own h1, on the next route, and on a plus page", () => {
+    const content = page(`<p>loading</p>`);
+    syncRouteHeading(document, "Teams");
+    expect(content.querySelector("[data-wt-route-h1]")).not.toBeNull();
+    content.insertAdjacentHTML("beforeend", "<h1>Teams</h1>");
+    expect(syncRouteHeading(document, "Teams")).toBeNull();
+    expect(content.querySelector("[data-wt-route-h1]")).toBeNull();
+    content.querySelector("h1")!.remove();
+    syncRouteHeading(document, "Echo inventory");
+    expect(syncRouteHeading(document, "Settings")!.textContent).toBe("Settings");
+    expect(document.querySelectorAll("[data-wt-route-h1]").length).toBe(1);
+    syncRyanNames(document, false, "Account");
+    expect(document.querySelectorAll("[data-wt-route-h1]").length).toBe(0);
   });
 });

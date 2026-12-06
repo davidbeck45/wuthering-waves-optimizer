@@ -1,5 +1,6 @@
 // Wuthering Tools+ — the shell's landmarks and focus helpers (src/sim/README.md, "Contrast, focus and keyboard").
 // Browser-only, no Vue; PlusShell calls these on every route change.
+import { pageTitleOf } from "../shell/paletteItems";
 import { syncRyanNames } from "./ryanNames";
 
 /** The page is a plus page (or the 404): a11y.css's muted-text floor and status-text tokens apply to the whole
@@ -20,14 +21,16 @@ export const MAIN_ID = "wt-main";
  *  tabindex: a click on the page's text would focus the box instead of <body>, and the shell's Esc closes the Ask
  *  panel only from the panel or from <body> (the skip link adds one while it holds focus). */
 export function markMain(doc: Document, path: string): HTMLElement | null {
-  // names for Ryan's unnamed controls, on his pages only (ryanNames.ts): this is the shell's per-route hook
-  syncRyanNames(doc, !doc.documentElement.hasAttribute("data-wt-plus"));
   const content = doc.querySelector<HTMLElement>(".contain > .content");
-  if (!content) return null;
-  content.setAttribute("data-wt-main", "");
-  content.id ||= MAIN_ID;
-  if (path === "/rankings") content.removeAttribute("role");
-  else content.setAttribute("role", "main");
+  if (content) {
+    content.setAttribute("data-wt-main", "");
+    content.id ||= MAIN_ID;
+    if (path === "/rankings") content.removeAttribute("role");
+    else content.setAttribute("role", "main");
+  }
+  // names for Ryan's unnamed controls and a hidden h1 where his page has none, on his pages only (ryanNames.ts):
+  // this is the shell's per-route hook
+  syncRyanNames(doc, !doc.documentElement.hasAttribute("data-wt-plus"), pageTitleOf(path));
   return content;
 }
 

@@ -153,13 +153,51 @@ function run(doc: Document): void {
   if (doc.documentElement.hasAttribute("data-wt-plus")) return;
   if (!maps && doc.querySelector(".echoes__filters__sets > button, .characters__filters__sets > button")) loadMaps(() => schedule(doc));
   patchNames(doc);
+  syncRouteHeading(doc, routeTitle);
+}
+
+/* a11y-13 / shell-14 (batch 21): the calculator, /inventory and /settings had no h1 (the calculator's six were in
+   closed guide dialogs), so a screen reader's "next heading" started at "Forte". A page of Ryan's with no h1 of its own
+   gets a visually hidden one with the page's name; it goes when the route changes or when the page shows its own. */
+const HIDDEN = "position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0";
+let routeTitle: string | null = null;
+
+/** The page's own h1s: not ours, not in a closed dialog, not hidden. */
+function ownH1(content: Element): Element | null {
+  return (
+    Array.from(content.querySelectorAll("h1:not([data-wt-route-h1])")).find(
+      (h) => !h.closest("dialog:not([open]), [hidden], [aria-hidden=true]") && !(h instanceof HTMLElement && h.style.display === "none"),
+    ) ?? null
+  );
+}
+
+/** Put (or keep, or take away) the hidden h1 in the page's main box. `title` null: only take it away. */
+export function syncRouteHeading(doc: Document, title: string | null): HTMLElement | null {
+  const content = doc.querySelector<HTMLElement>("[data-wt-main]");
+  const existing = doc.querySelectorAll<HTMLElement>("[data-wt-route-h1]");
+  const keep = existing.length === 1 && content?.contains(existing[0]!) && existing[0]!.textContent === title ? existing[0]! : null;
+  existing.forEach((h) => h !== keep && h.remove());
+  if (!content || !title || ownH1(content)) {
+    keep?.remove();
+    return null;
+  }
+  if (keep) return keep;
+  const h1 = doc.createElement("h1");
+  h1.setAttribute("data-wt-route-h1", "");
+  h1.setAttribute("style", HIDDEN);
+  h1.tabIndex = -1;
+  h1.textContent = title;
+  content.prepend(h1);
+  return h1;
 }
 
 /**
  * Keep Ryan's controls named on his pages. PlusShell's route hook (markMain) calls it on every route change with
  * `active` = not a plus page: on a plus page the observer is disconnected and nothing runs.
  */
-export function syncRyanNames(doc: Document, active: boolean): void {
+export function syncRyanNames(doc: Document, active: boolean, title: string | null = null): void {
+  routeTitle = active ? title : null;
+  syncRouteHeading(doc, routeTitle);
   const Observer = doc.defaultView?.MutationObserver;
   if (!installed) {
     const onClick = (): void => schedule(doc);
@@ -185,4 +223,5 @@ export function resetRyanNames(): void {
   timer = null;
   maps = null;
   loading = null;
+  routeTitle = null;
 }

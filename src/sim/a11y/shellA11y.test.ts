@@ -111,3 +111,15 @@ describe("scrollBehavior", () => {
     expect(scrollBehavior(undefined)).toBe("smooth");
   });
 });
+
+describe("a hidden h1 on Ryan's pages that have none (a11y-13, batch 21)", () => {
+  it("markMain puts the route's name in a hidden h1 on the calculator, and none on a plus page", () => {
+    const content = layout("<h3>Forte</h3>");
+    markMain(document, "/");
+    expect(content.querySelector("h1[data-wt-route-h1]")?.textContent).toBe("Calculator");
+    setPlusScope(document, true);
+    markMain(document, "/account");
+    expect(document.querySelector("h1[data-wt-route-h1]")).toBeNull();
+    setPlusScope(document, false);
+  });
+});
