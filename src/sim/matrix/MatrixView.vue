@@ -92,8 +92,8 @@
           <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
             <span class="opacity-70" data-test-matrix-checked>{{ check.scanned }} team builds solved · {{ check.teams.length }} teams you can field</span>
             <span v-if="savedAt" class="opacity-70" :title="savedTitle(savedAt, SOLVE_AGAIN)" data-test-matrix-saved>{{ savedAgo(savedAt, now) }}</span>
-            <b v-if="stale && !running" data-test-matrix-stale>Made before your account last changed: Recompute brings it up to date.</b>
-            <button v-if="!running" type="button" class="btn btn-xs ml-auto" data-test-matrix-recompute @click="compute({ force: true })">Recompute</button>
+            <b v-if="stale && !running" data-test-matrix-stale>Made before your account last changed: {{ SOLVE_AGAIN }} brings it up to date.</b>
+            <button v-if="!running" type="button" class="btn btn-xs ml-auto" data-test-matrix-recompute @click="compute({ force: true })">{{ SOLVE_AGAIN }}</button>
           </div>
         </div>
       </section>
