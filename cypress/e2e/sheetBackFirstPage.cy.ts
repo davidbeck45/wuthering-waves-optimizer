@@ -76,3 +76,27 @@ describe("Back with a sheet open on the first page of a visit", () => {
     cy.get("[data-test-my-rankings-options]").should("be.visible");
   });
 });
+
+describe("Back with the chrome's menus open on the first page of a visit (batch 21)", () => {
+  beforeEach(() => cy.viewport(412, 915));
+
+  it("closes the Tools+ menu and stays", () => {
+    cy.visit("/today", firstPage());
+    cy.get("[data-test-nav-rankings]:visible", { timeout: 60000 }).click();
+    cy.get("details.plus-nav[open]").should("exist");
+    cy.go("back");
+    cy.get("details.plus-nav[open]").should("not.exist");
+    cy.location("pathname").should("eq", "/today");
+    stillThisPage();
+  });
+
+  it("closes the bottom bar's More and stays", () => {
+    cy.visit("/today", firstPage());
+    cy.get("[data-test-nav-bottom-more]:visible", { timeout: 60000 }).click();
+    cy.get("[data-test-nav-bottom-bar] .dropdown-content").should("be.visible");
+    cy.go("back");
+    cy.get("[data-test-nav-bottom-bar] .dropdown-content").should("not.be.visible");
+    cy.location("pathname").should("eq", "/today");
+    stillThisPage();
+  });
+});

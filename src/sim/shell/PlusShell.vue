@@ -95,8 +95,23 @@ installAskBackGuard(useRouter(), { sheetOpen: () => assistant.state.open && wind
 {
   const router = useRouter();
   installSheetBackGuard(router, { sheetOpen: () => assistant.state.paletteOpen, close: () => assistant.setPaletteOpen(false) });
-  installSheetBackGuard(router, { sheetOpen: () => typeof document !== "undefined" && openPlusMenu(document) !== null, close: () => closePlusMenus(document) });
-  installSheetBackGuard(router, { sheetOpen: () => typeof document !== "undefined" && openChromeDropdown(document) !== null, close: () => closeChromeDropdown(document) });
+  // The menu and the dropdowns are DOM state: a tick on every <details> toggle and focus move lets the guard's watch see
+  // them open, so the tap that opens one pads the history on the visit's first page too (sheetHistory.ts), and Back
+  // there closes it instead of leaving the site.
+  const domTick = ref(0);
+  if (typeof document !== "undefined") {
+    const bump = (): void => {
+      domTick.value++;
+    };
+    document.addEventListener("toggle", bump, true);
+    document.addEventListener("focusin", bump);
+    document.addEventListener("focusout", bump);
+  }
+  installSheetBackGuard(router, { sheetOpen: () => domTick.value >= 0 && typeof document !== "undefined" && openPlusMenu(document) !== null, close: () => closePlusMenus(document) });
+  installSheetBackGuard(router, {
+    sheetOpen: () => domTick.value >= 0 && typeof document !== "undefined" && openChromeDropdown(document) !== null,
+    close: () => closeChromeDropdown(document),
+  });
   router.afterEach((to, from) => {
     // not the visit's first page (no `from`): Ctrl+K pressed while that page's code loads must not be undone by its arrival
     if (!from.matched.length || to.path === from.path || typeof document === "undefined") return;
