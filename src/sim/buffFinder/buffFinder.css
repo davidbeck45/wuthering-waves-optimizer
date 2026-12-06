@@ -47,10 +47,22 @@
   margin-bottom: 0.4rem;
 }
 
+/* the page: the shared column at its full 88rem (it kept the briefs' 60rem, two cards a row on a wide screen:
+   batch 21 audit, responsive-09), its sections stacked as the briefs' .kit did */
+.bf {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr);
+}
 .bf-list {
   display: grid;
   gap: 0.6rem;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+}
+@media (min-width: 1280px) {
+  .bf-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 .bf-fold {
   display: inline-flex;

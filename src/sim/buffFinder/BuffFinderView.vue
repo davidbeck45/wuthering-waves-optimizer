@@ -1,13 +1,10 @@
 <template>
   <Nav cur-page="buffs" :disable-mobile-nav="true"></Nav>
-  <div class="kit bf" data-test-buffs>
-    <header>
-      <h1 class="kit-h1">Buff finder</h1>
-      <p class="kit-intro">
-        Every buff a teammate can bring: from a resonator's kit, a weapon, a 5-piece Sonata Effect or a main echo. Search by what it raises, or pick a
-        resonator to see which ones reach their damage.<template v-if="!has.empty"> What your account already has comes first.</template>
-      </p>
-    </header>
+  <div class="plus-page bf" data-test-buffs>
+    <PlusPageHeader title="Buff finder">
+      Every buff a teammate can bring: from a resonator's kit, a weapon, a 5-piece Sonata Effect or a main echo. Search by what it raises, or pick a
+      resonator to see which ones reach their damage.<template v-if="!has.empty"> What your account already has comes first.</template>
+    </PlusPageHeader>
 
     <section class="kit-filters" aria-label="Filter the buffs">
       <div class="bf-for">
@@ -158,6 +155,7 @@ import { computed, reactive, ref, watch } from "vue";
 import { storeToRefs } from "pinia";
 import { useRoute, useRouter } from "vue-router";
 import Nav from "../../components/navigation/Nav.vue";
+import PlusPageHeader from "../ui/PlusPageHeader.vue";
 import { useDocumentTitle } from "../../composables/useDocumentTitle";
 import { useCharacterStore } from "../../stores/character";
 import { useInventoryStore } from "../../stores/inventory";
