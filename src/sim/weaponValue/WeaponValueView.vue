@@ -4,7 +4,8 @@
     <header class="wv-head">
       <div class="wv-head__title">
         <h1 class="wv-h1">Weapon value</h1>
-        <span class="wv-source" :data-state="sourceState" data-test-weapons-source title="Read from this browser's saved data. Nothing leaves the device.">
+        <!-- nothing to score, nothing to call "Saved" (gear-more-18) -->
+        <span v-if="setUpCount" class="wv-source" :data-state="sourceState" data-test-weapons-source title="Read from this browser's saved data. Nothing leaves the device.">
           <span class="wv-source__dot" aria-hidden="true"></span>
           <span>{{ sourceLabel.split(" · ")[0] }}<span class="max-sm:hidden"> · this browser</span></span>
         </span>
@@ -72,7 +73,7 @@
             </span>
             <!-- the shape of the figure it waits for (an avatar's room, the figure, a line under it): the tile kept one
                  line until the first row was in, then grew and pushed the page down (batch 21 audit, perf-04) -->
-            <span v-else-if="running || (status.state === 'idle' && setUpCount > 0)" class="wv-kpi__body">
+            <span v-else-if="waiting" class="wv-kpi__body">
               <span class="wv-kpi__avatar-room" aria-hidden="true"></span>
               <span class="wv-kpi__text">
                 <span class="wv-kpi__value wv-kpi__value--muted">…</span>
@@ -92,7 +93,7 @@
             </span>
             <!-- the shape of the figure it waits for (an avatar's room, the figure, a line under it): the tile kept one
                  line until the first row was in, then grew and pushed the page down (batch 21 audit, perf-04) -->
-            <span v-else-if="running || (status.state === 'idle' && setUpCount > 0)" class="wv-kpi__body">
+            <span v-else-if="waiting" class="wv-kpi__body">
               <span class="wv-kpi__avatar-room" aria-hidden="true"></span>
               <span class="wv-kpi__text">
                 <span class="wv-kpi__value wv-kpi__value--muted">…</span>
@@ -103,8 +104,8 @@
           </div>
           <!-- while scoring: "…" until a row is in (it read "0 held · 0 at R5 · 0 not held" for seconds), then "so far" -->
           <div class="wv-kpi" data-test-weapons-kpi-signatures>
-            <span class="wv-kpi__label">Signatures<template v-if="running && rows.length"> · so far</template></span>
-            <template v-if="running && !rows.length">
+            <span class="wv-kpi__label">Signatures<template v-if="waiting && rows.length"> · so far</template></span>
+            <template v-if="waiting && !rows.length">
               <span class="wv-kpi__value wv-kpi__value--muted">…</span>
               <span class="wv-kpi__sub">counted as each character is scored</span>
             </template>
@@ -115,7 +116,7 @@
           </div>
           <div class="wv-kpi">
             <span class="wv-kpi__label">Characters scored</span>
-            <span v-if="running && !rows.length" class="wv-kpi__value wv-kpi__value--muted" data-test-weapons-kpi-scored>…<span class="wv-kpi__of"> / {{ setUpCount }}</span></span>
+            <span v-if="waiting && !rows.length" class="wv-kpi__value wv-kpi__value--muted" data-test-weapons-kpi-scored>…<span class="wv-kpi__of"> / {{ setUpCount }}</span></span>
             <span v-else class="wv-kpi__value" data-test-weapons-kpi-scored>{{ rows.length }}<span v-if="rows.length < setUpCount" class="wv-kpi__of"> / {{ setUpCount }}</span></span>
             <span class="wv-kpi__sub">{{ status.state === "ranking" ? "ranking your roster first" : notSetUp.length ? `${notSetUp.length} more ${notSetUp.length === 1 ? "has" : "have"} no weapon yet` : "every character with a weapon" }}</span>
           </div>
@@ -130,7 +131,7 @@
             </div>
             <div class="wv-filters" role="group" aria-label="Show">
               <button v-for="f in FILTERS" :key="f.key" type="button" class="wv-chipbtn" :class="{ 'wv-chipbtn--on': prefs.filter === f.key }" :aria-pressed="prefs.filter === f.key" :data-test-weapons-filter="f.key" @click="prefs.filter = f.key">
-                {{ f.label }}<span v-if="!running || rows.length" class="wv-chipbtn__n">{{ counts[f.key] }}</span>
+                {{ f.label }}<span v-if="!waiting || rows.length" class="wv-chipbtn__n">{{ counts[f.key] }}</span>
               </button>
             </div>
             <label class="wv-select">
@@ -368,6 +369,9 @@ const unscoredCount = computed(() => unscored(result.value));
 
 const running = computed(() => status.value.state === "ranking" || status.value.state === "scoring");
 const busy = running;
+/** scoring, or about to: set-up characters and no result yet (the first second, before a run or a saved result is
+ *  found). The tiles wait with "…" instead of reading "0 held · 0 at R5" */
+const waiting = computed(() => running.value || (status.value.state === "idle" && setUpCount.value > 0 && !result.value));
 const partial = computed(() => !busy.value && (!!ranking.value?.incomplete || !!status.value.partial));
 const progressPct = computed(() => {
   const s = status.value;
@@ -379,8 +383,8 @@ const progressText = computed(() => {
   const s = status.value;
   return s.state === "ranking" ? `Ranking your roster · ${s.done} / ${s.total || "…"}` : `Scoring ${s.label} · ${s.done} / ${s.total}`;
 });
-const sourceState = computed(() => (running.value ? "scoring" : result.value ? "live" : "idle"));
-const sourceLabel = computed(() => (running.value ? "Scoring · this browser" : result.value ? "Live · this browser" : "Saved · this browser"));
+const sourceState = computed(() => (waiting.value ? "scoring" : result.value ? "live" : "idle"));
+const sourceLabel = computed(() => (waiting.value ? "Scoring · this browser" : result.value ? "Live · this browser" : "Saved · this browser"));
 
 // ---- rows
 const openId = ref<string | null>(null);

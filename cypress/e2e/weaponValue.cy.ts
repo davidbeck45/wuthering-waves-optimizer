@@ -66,6 +66,7 @@ describe("weapon value", () => {
     cy.get("[data-test-weapons-empty] [data-test-my-rankings-cta]").should("have.length", 3);
     cy.get('[data-test-weapons-empty] [data-test-my-rankings-cta="import"]').should("have.attr", "href", "/settings?section=backup-restore"); // since 3c0dff04
     cy.get("[data-test-weapons-chart]").should("not.exist");
+    cy.get("[data-test-weapons-source]").should("not.exist"); // no "Saved" chip with nothing scored (gear-more-18)
     cy.title().should("contain", "Weapon value");
     cy.get("[data-test-nav-rankings]").click();
     cy.get('[data-test-nav-plus-page="/weapons"]').should("have.attr", "aria-current", "page").and("contain.text", "Weapon value");
