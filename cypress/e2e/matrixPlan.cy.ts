@@ -260,6 +260,8 @@ describe("Matrix plan (/matrix)", () => {
     // Recompute solves it fresh
     cy.get("[data-test-matrix-recompute]").click();
     cy.get("[data-test-matrix-progress]").should("exist");
+    // the card says what leaving does: the solve lives with the page (matrix-endgame-01)
+    cy.get("[data-test-matrix-progress-note]").should("contain.text", "leaving it stops the solve").and("not.contain.text", "in the background");
     cy.get("[data-test-matrix-progress]", SOLVE).should("not.exist");
     cy.get("[data-test-matrix-saved]").should("not.exist");
   });

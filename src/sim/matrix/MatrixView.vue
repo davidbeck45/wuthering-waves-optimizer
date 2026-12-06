@@ -38,7 +38,7 @@
           <button type="button" class="btn btn-ghost btn-xs" data-test-matrix-cancel @click="cancel">Cancel</button>
         </div>
         <progress class="progress progress-primary w-full" :value="progressValue" max="100"></progress>
-        <p class="text-xs opacity-65 leading-snug">One solve per team you can field, in the background. It is kept in this browser, so the next visit opens at once until your account or the engine changes.</p>
+        <p class="text-xs opacity-65 leading-snug" data-test-matrix-progress-note>One solve per team you can field. Stay on this page until it ends: leaving it stops the solve. The finished plan is kept in this browser, so the next visit opens at once until your account or the engine changes.</p>
       </div>
     </div>
     <div v-else-if="hasAccount && !check && !error" class="alert mb-4 text-sm flex flex-wrap" data-test-matrix-idle>
