@@ -134,3 +134,24 @@
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 28rem), 1fr));
   }
 }
+
+/* a11y-10, inventory part (batch 21): on a phone a card's lock, trash, temporary and ignore buttons were 31 px squares
+   and the favourite heart 42 px, measured at 412 px and 130 % text: 44 px each, with no gap between them; where the row
+   does not fit beside the icon (360 px) the four wrap under the heart. The select box's hit area (the label round the checkbox) goes from 36 to 44 px. */
+@media (max-width: 767px) {
+  .inventory__content .echo__item-wrap .echo-lock-trash-actions > .flex {
+    gap: 0;
+  }
+  .inventory__content .echo__item-wrap :is(.echo-lock-trash-actions button, .favorite-heart-button) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  /* at 360 px the heart and the four buttons (230 px) are wider than the room beside the icon: the four go under it */
+  .inventory__content .echo__item-wrap .flex:has(> .echo-lock-trash-actions) {
+    flex-wrap: wrap;
+  }
+  .inventory__content .echo__item-wrap .echo__item__select {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
