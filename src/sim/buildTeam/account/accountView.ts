@@ -134,7 +134,7 @@ export function confirmItems(r: BuildAccountResult, saving: ReadonlyArray<{ char
   const teamName = (id: string): string => teamTitle(r.teams.find((t) => t.spec.id === id)?.spec.name) || "a saved team";
   return saving.map((m) => {
     const pins = m.pins.length ? `, pinned in ${m.pins.map((p) => `“${teamName(p.teamId)}” slot ${p.slot + 1}`).join(" and ")}` : "";
-    return `${characterDisplayName(m.characterId)}: new build “${names[m.characterId] ?? "Account plan"}”${pins}${makeActive ? ", made active" : ""}`;
+    return `${characterShortName(m.characterId)}: new build “${names[m.characterId] ?? "Account plan"}”${pins}${makeActive ? ", made active" : ""}`;
   });
 }
 

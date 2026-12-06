@@ -409,7 +409,7 @@ async function onSave(): Promise<void> {
   const items = toSave.value.map((m) => {
     const existing = (characterStore.characters?.[m.characterId]?.builds ?? []).map((b: { name?: string }) => String(b.name ?? ""));
     const name = buildNameFor(m.characterId, team.value!.characterIds, existing);
-    return `${characterDisplayName(m.characterId)}: new build “${name}”${team.value!.id ? `, pinned in slot ${m.slot + 1}` : ""}${makeActive.value ? ", made active" : ""}`;
+    return `${shortName(m.characterId)}: new build “${name}”${team.value!.id ? `, pinned in slot ${m.slot + 1}` : ""}${makeActive.value ? ", made active" : ""}`;
   });
   // echoes a new build takes from a teammate whose build here stays: named, so the save is a choice, not a surprise
   for (const c of conflicts.value) items.push(`${c.echo}: also stays in ${characterDisplayName(c.teammate)}'s build in this team (${characterDisplayName(c.characterId)}'s new build wears it)`);

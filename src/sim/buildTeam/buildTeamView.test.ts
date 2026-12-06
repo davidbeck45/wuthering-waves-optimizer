@@ -159,6 +159,10 @@ describe("Undo's words", () => {
     expect(out.items).toEqual(["Aemeath: “Account plan”", "Chisa: “Account plan”"]);
   });
 
+  it("names a member by the short name the page uses, not \"Yangyang: Xuanling: …\" (check-teamtools)", () => {
+    expect(undoConfirm([f("YangyangXuanling", "restore")], builds, "put every pin back").items).toEqual(["Xuanling: “Account plan”"]);
+  });
+
   it("says before the tap which builds stay", () => {
     const out = undoConfirm([f("Aemeath", "restore"), f("Chisa", "keep", "it is the active build now"), f("Lucilla", "gone")], builds, "put every pin back");
     expect(out.message).toBe("Remove 1 of the 2 Account plan builds and put their pins back? The ones marked below changed after the save, so they stay.");
