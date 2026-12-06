@@ -189,6 +189,12 @@ onBeforeUnmount(() => {
 .wt-riley-page--board .wt-riley-host > .skittle-root .tcbody {
   display: none !important;
 }
+/* his sidefit.ts (87afee7) stands the aside beside the table with its own height taken back as a negative bottom margin
+   and a max-height off <main>'s, both inline: with the table hidden, the boxes covered the board under them */
+.wt-riley-page--board .wt-riley-host > .skittle-root .tcside {
+  margin-bottom: 0 !important;
+  max-height: none !important;
+}
 .wt-riley-page--board {
   height: auto;
   min-height: calc(100dvh - var(--nav-h) - var(--nav-bottom-h) - var(--announce-banner-h, 0px));

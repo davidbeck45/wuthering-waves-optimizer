@@ -114,7 +114,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { onTierBoard, teamMembersOf, type TierBoardState } from "./controller";
+import { boardTeamOf, onTierBoard, teamMembersOf, type TierBoardState } from "./controller";
 import { rankingsTargetOf } from "./links";
 import { KIT_INDEX_ENTRIES } from "../kits/load";
 import { captureCard, downloadBlob, shareFile } from "../share/capture";
@@ -155,10 +155,12 @@ const picked = computed(() => {
   for (const band of block.bands) {
     const entry: BoardEntry | undefined = band.entries.find((e) => e.name === who);
     if (!entry) continue;
-    const members = entry.href ? teamMembersOf(entry.href) : [];
+    // 87afee7: his card links to the resonator's teams in that role and names the team that placed them in data-team
+    const team = entry.team ? boardTeamOf(entry.team) : null;
+    const members = team ? team.members : entry.href ? teamMembersOf(entry.href) : [];
     return {
       entry, block: block.title, tier: band.tier, members,
-      teamLink: entry.href ? rankingsTargetOf(entry.href) : null,
+      teamLink: team ? team.link : entry.href ? rankingsTargetOf(entry.href) : null,
       kit: kitPathFor(entry.name, briefs),
     };
   }

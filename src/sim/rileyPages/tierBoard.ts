@@ -25,15 +25,31 @@ export interface BoardEntry {
   cost: string;
   /** his arrow: Matrix Buffs are on and their kit has one */
   matrixUp: boolean;
-  /** his link to the best team (`./team#…`), or "" where he drew none */
+  /** his card's link (`./#m=…`, the resonator's teams in that role since 87afee7; `./team#…` before), or "" where he drew none */
   href: string;
+  /** the team that placed them, his key (`data-team`, 87afee7), or "" where the card has none */
+  team: string;
 }
 export interface BoardBand { tier: string; entries: BoardEntry[] }
 export interface BoardBlock { title: string; bands: BoardBand[] }
 export interface TierBoardModel {
-  /** what the figures are: Team Avg DPR, his only figure since c37c7f4 (he dropped the DPS switch) */
+  /** what the figures are: the best team's DPR or DPS, his switch (options.ts `teamMode`, back in 87afee7) */
   mode: "DPR" | "DPS";
   blocks: BoardBlock[];
+}
+
+/**
+ * A card's resonator. Since 87afee7 his card carries the name as its `aria-label` (no `title`); before it the `title` was
+ * the name and the cost ("Carlotta S2R1"). The controller replaces his aria-label with a sentence for a screen reader
+ * (cardLabel) and keeps the bare name in `data-wt-name`, which is read first.
+ */
+export function cardName(card: Element, cost: string): string {
+  const kept = card.getAttribute("data-wt-name")?.trim();
+  if (kept) return kept;
+  const label = card.getAttribute("aria-label")?.trim();
+  if (label) return label;
+  const title = card.getAttribute("title")?.trim() ?? "";
+  return cost && title.endsWith(` ${cost}`) ? title.slice(0, -cost.length - 1) : title;
 }
 
 /**
@@ -44,7 +60,7 @@ export interface TierBoardModel {
  * Band for band: once ranked he leaves an empty tier out, and so does the board; a tier he draws with no card in a
  * block is an empty band of that block, as his cell is empty.
  */
-export function parseTierTable(root: ParentNode): TierBoardModel {
+export function parseTierTable(root: ParentNode, mode: TierBoardModel["mode"] = "DPR"): TierBoardModel {
   const rows = [...root.querySelectorAll(".trow:not(.thead)")].flatMap((row) => {
     const tier = row.querySelector(":scope > .c.tier")?.textContent?.trim() ?? "";
     return TIER_NAMES.includes(tier as (typeof TIER_NAMES)[number]) ? [{ tier, row }] : [];
@@ -55,8 +71,7 @@ export function parseTierTable(root: ParentNode): TierBoardModel {
       if (!blocks[b]) return;
       for (const card of cell.querySelectorAll(":scope > .tcard")) {
         const cost = card.querySelector(".tcard-cost")?.textContent?.trim() ?? "";
-        const title = card.getAttribute("title")?.trim() ?? "";
-        const name = cost && title.endsWith(` ${cost}`) ? title.slice(0, -cost.length - 1) : title;
+        const name = cardName(card, cost);
         if (!name) continue;
         const dpr = card.querySelector(".tcard-dpr");
         const up = dpr?.querySelector(".tcard-up");
@@ -67,11 +82,12 @@ export function parseTierTable(root: ParentNode): TierBoardModel {
           cost,
           matrixUp: !!up,
           href: card.tagName === "A" ? card.getAttribute("href") ?? "" : "",
+          team: card.getAttribute("data-team") ?? "",
         });
       }
     });
   });
-  return { mode: "DPR", blocks };
+  return { mode, blocks };
 }
 
 /** Where each resonator sits: "Main DPS/T1/Camellya" lines, the test's way to hold the board against the table. */
@@ -125,13 +141,12 @@ export function kitPathFor(name: string, briefs: ReadonlySet<string>): string | 
  * figure ("R1 2,911,308"; the portrait has an empty alt and the name sits in `title`, which is read after, if at all).
  * "Hsin, R1: 2,911,308 damage per rotation of the best team". Null where the card has no name.
  */
-export function cardLabel(card: Element): string | null {
+export function cardLabel(card: Element, mode: TierBoardModel["mode"] = "DPR"): string | null {
   const cost = card.querySelector(".tcard-cost")?.textContent?.trim() ?? "";
-  const title = card.getAttribute("title")?.trim() ?? "";
-  const name = cost && title.endsWith(` ${cost}`) ? title.slice(0, -cost.length - 1) : title;
+  const name = cardName(card, cost);
   if (!name) return null;
   const dpr = card.querySelector(".tcard-dpr");
   const up = dpr?.querySelector(".tcard-up");
   const figure = [...(dpr?.childNodes ?? [])].filter((n) => n !== up).map((n) => n.textContent ?? "").join("").trim();
-  return `${name}${cost ? `, ${cost}` : ""}${figure ? `: ${figure} ${figureLabel("DPR")}` : ""}${up ? ", lifted by Matrix Buffs" : ""}`;
+  return `${name}${cost ? `, ${cost}` : ""}${figure ? `: ${figure} ${figureLabel(mode)}` : ""}${up ? ", lifted by Matrix Buffs" : ""}`;
 }

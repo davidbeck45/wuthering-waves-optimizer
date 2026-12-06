@@ -37,7 +37,7 @@ describe("parseTierTable: the board is his drawn table, read back", () => {
       "Support/T0/Verina", "Support/T3/Aero Rover",
     ]);
     const cam = m.blocks[0]!.bands[0]!.entries[0]!;
-    expect(cam).toEqual({ name: "Camellya", icon: "./images/resonators/80/8.webp", figure: "1.00M", cost: "S0", matrixUp: true, href: "./team#t=abc" });
+    expect(cam).toEqual({ name: "Camellya", icon: "./images/resonators/80/8.webp", figure: "1.00M", cost: "S0", matrixUp: true, href: "./team#t=abc", team: "" });
     expect(m.blocks[0]!.bands[0]!.entries[1]).toMatchObject({ name: "Carlotta", cost: "S2R1", matrixUp: false });
     // a card he draws as a div (no team page) has no link; a card with no cost keeps its whole title as the name
     expect(m.blocks[1]!.bands[2]!.entries[0]).toMatchObject({ name: "Havoc Rover", href: "" });
@@ -48,6 +48,41 @@ describe("parseTierTable: the board is his drawn table, read back", () => {
     // T2 and T4 drawn by none of his rows: no band; T1 drawn with an empty Support cell: an empty band, as his cell is
     expect(m.blocks.map((b) => b.bands.map((x) => x.tier).join())).toEqual(["T0,T1,T3", "T0,T1,T3", "T0,T1,T3"]);
     expect(m.blocks[2]!.bands[1]!.entries).toEqual([]);
+  });
+});
+
+describe("parseTierTable on his 87afee7 cards", () => {
+  // his render() since 87afee7: the name is the card's aria-label (no title), the card links to the resonator's teams in
+  // that role (`./#m=…`) and names the team that placed them in data-team; the figure is the full number
+  function table87(): HTMLElement {
+    const card = (name: string, team: string, cost: string, fig: string) =>
+      `<a class="tcard" href="./#m=${name}${cost}" data-team="${team}" aria-label="${name}"><span class="tcard-art" style="--mem:#888">`
+      + `<img class="tcard-img" src="./images/resonators/80/1.webp" alt=""><span class="tcard-cost">${cost}</span></span>`
+      + `<span class="tcard-dpr">${fig}</span></a>`;
+    const el = document.createElement("div");
+    el.innerHTML = `<div class="tgrid"><div class="trow thead"><div class="c"></div></div>`
+      + `<div class="trow"><div class="c tier" style="--tier:var(--red)">T0</div>`
+      + `<div class="c tiergap"></div><div class="c tiercards">${card("Hsin", "t54", "R1", "2,907,606")}</div>`
+      + `<div class="c tiergap"></div><div class="c tiercards">${card("Chisa", "t12", "S2R1", "1,000,000")}</div>`
+      + `<div class="c tiergap"></div><div class="c tiercards"></div></div></div>`;
+    return el;
+  }
+  it("reads the name off the aria-label, the team off data-team, and the mode it is given", () => {
+    const m = parseTierTable(table87(), "DPS");
+    expect(m.mode).toBe("DPS");
+    expect(placements(m)).toEqual(["Main DPS/T0/Hsin", "Sub DPS/T0/Chisa"]);
+    expect(m.blocks[0]!.bands[0]!.entries[0]).toEqual({
+      name: "Hsin", icon: "./images/resonators/80/1.webp", figure: "2,907,606", cost: "R1", matrixUp: false, href: "./#m=HsinR1", team: "t54",
+    });
+  });
+  it("keeps the bare name once the controller has put a sentence in the aria-label", () => {
+    const el = table87();
+    const c = el.querySelector(".tcard")!;
+    const label = cardLabel(c, "DPS");
+    expect(label).toBe("Hsin, R1: 2,907,606 damage per second of the best team");
+    c.setAttribute("data-wt-name", "Hsin");
+    c.setAttribute("aria-label", label!);
+    expect(placements(parseTierTable(el))[0]).toBe("Main DPS/T0/Hsin");
   });
 });
 

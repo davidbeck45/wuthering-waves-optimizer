@@ -29,7 +29,7 @@ import { rankingsTargetOf } from "./links";
 import { RARITY, appKeyOf } from "../rankings/rileyNames";
 import { notInApp } from "../rankings/importFromRankings";
 import { dropUnreleasedTeams } from "../rankings/unreleased";
-import { cardLabel, parseTierTable, type TierBoardModel } from "./tierBoard";
+import { cardLabel, cardName, parseTierTable, type TierBoardModel } from "./tierBoard";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export type RileyPageKind = "tierlist" | "value";
@@ -75,10 +75,15 @@ function buildRoot(kind: RileyPageKind): Page {
       h.tabIndex = 0;
       h.setAttribute("role", "button");
     }
-    // his tier cards read "R1 2,911,308" to a screen reader (the name is only in `title`): each gets its name in words
-    for (const c of app.querySelectorAll<HTMLElement>(".tcard:not([aria-label])")) {
-      const label = cardLabel(c);
-      if (label) c.setAttribute("aria-label", label);
+    // his tier cards read their bare name ("Hsin", his aria-label since 87afee7; before it "R1 2,911,308", the name only
+    // in `title`): each gets name, cost and figure in words; the bare name stays in data-wt-name for the board
+    const mode = boardMods?.options.teamMode === "dps" ? "DPS" : "DPR";
+    for (const c of app.querySelectorAll<HTMLElement>(".tcard:not([data-wt-name])")) {
+      const name = cardName(c, c.querySelector(".tcard-cost")?.textContent?.trim() ?? "");
+      const label = cardLabel(c, mode);
+      if (!name || !label) continue;
+      c.setAttribute("data-wt-name", name);
+      c.setAttribute("aria-label", label);
     }
   };
   new MutationObserver(asButtons).observe(app, { childList: true, subtree: true });
@@ -304,7 +309,8 @@ function rerun(kind: RileyPageKind): void {
 
 /** The filters his team links are built under: his roster.ts keeps one for both pages, so each sets its own. */
 async function setBuildFiltersFor(kind: RileyPageKind): Promise<void> {
-  const roster = await import("@skittle/page/roster");
+  const [roster, options] = await Promise.all([import("@skittle/page/roster"), import("@skittle/page/options")]);
+  boardMods = { roster, options };
   const { solver, model } = shared!;
   roster.setBuildFilters(kind === "value"
     ? () => ({ ...solver.defaultFilters(), cost: model.filters.cost, matrix: [...model.MATRIX_RESONATORS] })
@@ -469,6 +475,9 @@ export interface TierBoardState {
   owned: string[] | null;
 }
 let boardListener: ((s: TierBoardState) => void) | null = null;
+/** His roster.ts (`pageOf`: a team's own page at the build his tiers placed it with) and options.ts (`teamMode`: DPR or
+ *  DPS, his 87afee7 switch), held once setBuildFiltersFor loaded them. */
+let boardMods: { roster: any; options: any } | null = null;
 let boardWatch: MutationObserver | null = null;
 let boardQueued = false;
 function publishBoard(): void {
@@ -479,7 +488,7 @@ function publishBoard(): void {
   const solving = !!overlay && !overlay.hidden && overlay.isConnected;
   const grid = page.app.querySelector(".tgrid");
   boardListener({
-    model: grid ? parseTierTable(grid) : null,
+    model: grid ? parseTierTable(grid, boardMods?.options.teamMode === "dps" ? "DPS" : "DPR") : null,
     solving,
     cost: shared.model.filters.cost,
     matrix: shared.model.filters.matrix.length > 0,
@@ -505,6 +514,17 @@ export function onTierBoard(fn: ((s: TierBoardState) => void) | null): void {
 /** Called by mountRileyPage once the tier list's root exists (the board may subscribe before it does). */
 function watchBoardRoot(): void {
   if (boardListener) onTierBoard(boardListener);
+}
+
+/** A tier card's team (his `data-team`, 87afee7): its members, his names, and the /rankings link to its own page at the
+ *  build his tiers placed it with (his roster.ts `pageOf`); null where his list or the build reads as none. */
+export function boardTeamOf(teamKey: string): { members: string[]; link: string | null } {
+  const members: Array<{ name: string }> | undefined = shared?.model.TEAMS[teamKey];
+  let page: string | null = null;
+  try {
+    page = boardMods?.roster.pageOf(teamKey) ?? null;
+  } catch { /* a team his list no longer has */ }
+  return { members: members ? members.map((m) => m.name) : [], link: page ? rankingsTargetOf(page) : null };
 }
 
 /** The three members of the team his link names (`./team#…&t=<tag>`), his names; [] where it reads as none. */
