@@ -79,6 +79,25 @@ describe("patchNames", () => {
     expect(name("#stacks")).toBe("Seraphic Duet stacks"); // a caption beside the slider still joins its card's heading
   });
 
+  it("names the inventory card's equipped-on portrait after the character instead of marking it decorative (check-a11y)", () => {
+    // InventoryEchoesBrowser's foot: the portrait is the only place the card says who holds the echo
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      `<div class="echoes__items__foot__equipped"><div class="avatar-group"><div class="avatar"><div class="w-12">
+        <img id="eq" src="https://x/images/RoverHavoc.png"></div></div></div></div>
+       <div data-test-inventory-echo-tile><div class="avatar-group"><div class="avatar"><div><img id="v3" src="https://x/images/Changli.png"></div></div></div></div>
+       <div class="avatar"><div><img id="other" src="https://x/images/Cartethyia.png"></div></div>`,
+    );
+    patchNames(document);
+    expect(document.querySelector("#eq")!.getAttribute("alt")).toBe("Equipped on Rover Havoc");
+    expect(document.querySelector("#v3")!.getAttribute("alt")).toBe("Equipped on Changli"); // the v3 tile
+    expect(document.querySelector("#other")!.getAttribute("alt")).toBe(""); // a portrait elsewhere stays decorative
+    // Ryan re-uses the node for another character: the next pass follows
+    document.querySelector("#eq")!.setAttribute("src", "https://x/images/Phoebe.png");
+    patchNames(document);
+    expect(document.querySelector("#eq")!.getAttribute("alt")).toBe("Equipped on Phoebe");
+  });
+
   it("names the sonata set filters from the label map (words from the key until it loads) and says which are on", () => {
     patchNames(document);
     const [frost, law] = Array.from(document.querySelectorAll(".echoes__filters__sets > button"));

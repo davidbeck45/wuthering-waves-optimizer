@@ -148,6 +148,18 @@ export function patchNames(doc: Document): number {
   }
   // Updates' search box
   for (const box of all("[data-test-updates-search]")) if (label(box, "Search updates")) n++;
+  // the inventory card's equipped-on portraits: the only place the card says who holds the echo (check-a11y, batch 21:
+  // the decorative rule below read them as nothing). Refreshed every pass, so a node Ryan re-uses follows its src.
+  // (classic: the card's foot; v3: InventoryEchoTile, whose slot holds the same avatar group)
+  for (const img of all(":is(.echoes__items__foot__equipped, [data-test-inventory-echo-tile]) .avatar img")) {
+    if (img.hasAttribute("alt") && !img.hasAttribute(OURS)) continue;
+    const who = basename(img.getAttribute("src") ?? "");
+    const alt = who ? `Equipped on ${words(who)}` : "";
+    if (img.getAttribute("alt") === alt) continue;
+    img.setAttribute("alt", alt);
+    img.setAttribute(OURS, "");
+    n++;
+  }
   // an image with no alt: decorative (alt=""), unless it is the only thing that could name its button or link
   for (const img of all("img:not([alt])")) {
     const control = img.closest("button, a[href], [role=button]");
