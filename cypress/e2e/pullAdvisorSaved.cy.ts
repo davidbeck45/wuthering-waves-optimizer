@@ -14,6 +14,12 @@ const seed = {
     win.localStorage.setItem("settings", JSON.stringify(settings));
     win.localStorage.setItem("character", configOptimizer.data.character);
     win.localStorage.setItem("inventory", configOptimizer.data.inventory);
+    // The America server, said out loud. A banner ends on its server's clock, and with no saved choice the server is
+    // guessed from the browser's time zone (convene/prefs.ts, guessServerRegion). This machine's zone reads as America;
+    // GitHub's runner is on UTC, which reads as Europe, six hours ahead: there the chip below says "13 d left", and
+    // "14 d left" was red on the first run after batch 21's push (2026-12-06). What the page itself saved is kept.
+    const prefs = JSON.parse(win.localStorage.getItem("wtplus:convene:prefs") ?? '{"v":1}');
+    win.localStorage.setItem("wtplus:convene:prefs", JSON.stringify({ ...prefs, server: "america" }));
   },
 };
 
@@ -83,7 +89,7 @@ describe("the Pull advisor keeps its answer", () => {
     cy.visit("/today", {
       onBeforeLoad(win: Window) {
         seed.onBeforeLoad(win);
-        win.localStorage.setItem("wtplus:convene:prefs", JSON.stringify({ v: 1, tab: "advisor", server: null, budgetAstrite: null, manualPity: { "1": { pity: 61, guaranteed: true } } }));
+        win.localStorage.setItem("wtplus:convene:prefs", JSON.stringify({ v: 1, tab: "advisor", server: "america", budgetAstrite: null, manualPity: { "1": { pity: 61, guaranteed: true } } }));
       },
     });
     cy.get('[data-test-today-banner="Cartethyia"] [data-test-today-banner-pull]', { timeout: 30000 })
