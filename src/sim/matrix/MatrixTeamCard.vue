@@ -53,7 +53,7 @@ import { computed } from "vue";
 import CharacterAvatar from "../display/CharacterAvatar.vue";
 import { characterShortName, teamLabel } from "../display/names";
 import { accountKeyOf } from "../rankings/rileyNames";
-import { rotationPath } from "../rotation/hash";
+import { rankingsLinkOf, rotationLinkOf } from "../teamLinks/teamLinks";
 import type { PlannedTeam } from "./matrixPlan";
 
 const props = defineProps<{
@@ -73,12 +73,9 @@ const members = computed(() =>
 const main = computed(() => members.value.find((m) => m.mainDps)?.key ?? null);
 const label = computed(() => teamLabel(members.value.map((m) => m.key), main.value));
 const buffed = computed(() => members.value.filter((m) => m.matrix).map((m) => m.short));
-// the row itself (its key spells the picks, the Matrix Buff among them), with the three members beside it as the guard
-const rotationTo = computed(() => rotationPath({ kind: "team", teamKey: props.team.teamKey, rowKey: props.team.rowKey.includes("-") ? props.team.rowKey : null, picks: null, members: [...props.team.appKeys] }));
-// the same row's own page on Riley's table (his `t=` address, at My account on the player's builds, every Matrix on):
-// a filter by three names would not do, since a name in his `r=` filter is one build of that resonator and a team
-// that fields another build of theirs is not listed (2026-12-02: Xuanling · Suisui + Chisa read "0 teams")
-const rankingsTo = computed(() => ({ path: "/rankings", hash: `#mx=true&tc=mine&sb=m&t=${props.team.rowKey}` }));
+// the row itself on Rotation, and its own page on Riley's table: the one copy of both addresses (teamLinks.ts)
+const rotationTo = computed(() => rotationLinkOf(props.team));
+const rankingsTo = computed(() => rankingsLinkOf(props.team.rowKey));
 
 const whole = (x: number): string => Math.round(x).toLocaleString("en-US");
 const percent = (x: number): string => `${(x * 100).toFixed(x < 0.1 ? 1 : 0)} %`;
