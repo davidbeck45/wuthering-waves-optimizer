@@ -11,10 +11,11 @@ import MyRankingsView from "./MyRankingsView.vue";
 import type { RosterRanking } from "./rankRoster";
 
 // eslint-disable-next-line no-unused-vars -- the parameters of a function type
-const h = vi.hoisted(() => ({ runs: [] as Array<{ auto: boolean; finish: (r: unknown) => void }> }));
+const h = vi.hoisted(() => ({ runs: [] as Array<{ auto: boolean; finish: (r: unknown) => void; progress?: (done: number, total: number, label: string, finished?: unknown) => void }> }));
 vi.mock("./rankRoster", async (real) => ({
   ...(await real<typeof import("./rankRoster")>()),
-  rankRoster: (_c: unknown, _e: unknown, _t: unknown, options: { autoTeamBuffs: boolean }) => new Promise((finish) => h.runs.push({ auto: options.autoTeamBuffs, finish })),
+  rankRoster: (_c: unknown, _e: unknown, _t: unknown, options: { autoTeamBuffs: boolean; onProgress?: (done: number, total: number, label: string, finished?: unknown) => void }) =>
+    new Promise((finish) => h.runs.push({ auto: options.autoTeamBuffs, finish, progress: options.onProgress })),
 }));
 vi.mock("vue-router", () => ({ useRoute: () => ({ query: {} }) }));
 vi.mock("../../composables/useDocumentTitle", () => ({ useDocumentTitle: () => undefined }));
@@ -23,14 +24,14 @@ vi.mock("../energy/EnergySummaryTile.vue", () => ({ default: { template: "<i></i
 const ranking = (tag: string, over: Partial<RosterRanking> = {}): RosterRanking =>
   ({ enemy: { enemyLevel: 100, enemyResist: 0.2 }, characters: [{ id: tag, errors: [], rotationsEvaluated: 1 }], teams: [], teamsSkipped: 0, computedAt: "2026-11-05T00:00:00.000Z", ...over }) as unknown as RosterRanking;
 
-async function openPage() {
+async function openPage(count = 1) {
   const pinia = createPinia();
   setActivePinia(pinia);
   const { useCharacterStore } = await import("../../stores/character");
   const store = useCharacterStore();
-  store.characters = { Aemeath: { weapon: "EverbrightPolestar" } } as never;
+  store.characters = (count === 1 ? { Aemeath: { weapon: "EverbrightPolestar" } } : Object.fromEntries(Array.from({ length: count }, (_, i) => [`C${i}`, { weapon: "EverbrightPolestar" }]))) as never;
   const view = mount(MyRankingsView, {
-    global: { plugins: [pinia], stubs: { Nav: true, RouterLink: true, MyRankingsInfo: true, MyRankingsToolbar: true, MyRankingsCharacters: { props: ["ranks"], template: `<ul><li v-for="r in ranks" data-row>{{ r.id }}</li></ul>` }, MyRankingsTeams: true, MyRankingsEmpty: true } },
+    global: { plugins: [pinia], stubs: { Nav: true, RouterLink: true, MyRankingsInfo: true, MyRankingsToolbar: true, MyRankingsCharacters: { props: ["ranks", "pending"], template: `<ul :data-pending="pending"><li v-for="r in ranks" data-row>{{ r.id }}</li></ul>` }, MyRankingsTeams: true, MyRankingsEmpty: true } },
   });
   await flushPromises();
   return { view, rows: () => view.findAll("[data-row]").map((r) => r.text()) };
@@ -91,6 +92,20 @@ describe("/my-rankings", () => {
     await flushPromises();
     expect(page.view.find("[data-test-my-rankings-partial]").exists()).toBe(false);
     expect(page.view.find("[data-test-my-rankings-status]").text()).toContain("Live");
+    page.view.unmount();
+  }, 30_000);
+
+  // 2026-12-06 (batch 21, perf-04): the placeholders were capped at eight, so on a roster of 24 every scored row was
+  // added above eight that stayed, and pushed them down a phone row's height each time (CLS 0.14). One scored row
+  // takes one placeholder's place.
+  it("replaces one placeholder row with each scored character while it scores", async () => {
+    const page = await openPage(12);
+    const pending = () => Number(page.view.find("[data-pending]").attributes("data-pending"));
+    expect(pending()).toBe(12);
+    h.runs[0]!.progress!(1, 12, "C0", { kind: "character", rank: { id: "C0", errors: [], rotationsEvaluated: 1 } });
+    await flushPromises();
+    expect(page.rows()).toEqual(["C0"]);
+    expect(pending()).toBe(11);
     page.view.unmount();
   }, 30_000);
 });

@@ -262,9 +262,14 @@ const statusSub = computed(() => {
     min-height: 0;
     flex-shrink: 0;
   }
+  /* one line in every state: "12 / 24 · <the character being scored>" wrapped to two and the tile lost a line when
+     scoring ended, which moved the whole table up (batch 21 audit, perf-04) */
   .mr-kpi--status .mr-kpi__sub {
     display: block;
     min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }
 </style>

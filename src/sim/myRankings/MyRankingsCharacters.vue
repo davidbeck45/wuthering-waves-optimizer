@@ -186,7 +186,8 @@
           </td>
         </tr>
       </template>
-      <tr v-for="n in pending" :key="`skeleton-${n}`" class="mr-row mr-row--skeleton" aria-hidden="true" data-test-my-rankings-skeleton>
+      <!-- keyed past the scored rows: a row that lands takes the first placeholder's place, the rest stay where they are -->
+      <tr v-for="n in pending" :key="`skeleton-${ranks.length + n}`" class="mr-row mr-row--skeleton" aria-hidden="true" data-test-my-rankings-skeleton>
         <td class="cell--rank"><span class="skeleton mr-sk mr-sk--rank"></span></td>
         <td class="cell--who">
           <div class="mr-who">
@@ -774,6 +775,12 @@ function onRowClick(event: MouseEvent, c: CharacterRank): void {
   }
   .mr-up__main {
     gap: 0.25rem;
+  }
+  /* a placeholder holds a scored row's height (the shortest measured 191 px at 412 px and 130 % text), so a row that
+     takes its place does not push the ones below down the screen (batch 21 audit, perf-04) */
+  .mr-row--skeleton {
+    min-height: 9.2rem;
+    align-content: flex-start;
   }
   /* the ER chip on the badges' line (S6 R5 ER): on the page column's 1rem gutter it wrapped to a line of its own at
      412 px and 130 % text, a line taller per row; 5 px off the avatar's gap and 4 px off the badges' give it the room again. Its verdict word

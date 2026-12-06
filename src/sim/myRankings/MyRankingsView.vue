@@ -172,7 +172,9 @@ const error = ref<string | null>(null);
 
 const shown = computed(() => live.value ?? ranking.value);
 const shownInvestment = computed(() => (live.value ? live.value.investment : rankedInvestment.value));
-const pendingCharacters = computed(() => (isRunning.value ? Math.max(0, Math.min(8, characterCount.value - (live.value?.characters.length ?? 0))) : 0));
+// one placeholder per character still to score, so each scored row takes one's place: capped at eight, every row of a
+// larger roster landed above eight that stayed and pushed them down (CLS 0.14 on a phone, batch 21 audit perf-04)
+const pendingCharacters = computed(() => (isRunning.value ? Math.max(0, characterCount.value - (live.value?.characters.length ?? 0)) : 0));
 const pendingTeams = computed(() => (isRunning.value && !(live.value?.teams.length ?? 0) ? 3 : 0));
 const errorCount = computed(() => shown.value?.characters.reduce((n, c) => n + c.errors.length, 0) ?? 0);
 const rotationsScored = computed(() => ranking.value?.characters.reduce((n, c) => n + c.rotationsEvaluated, 0) ?? 0);
@@ -321,6 +323,13 @@ onAccountAdopted(() => void refresh());
 @media (max-width: 767px) {
   .mr-section {
     margin-top: 1.1rem;
+  }
+  /* the energy line is one line while the ranking scores and two once it has its verdict ("1 character short on ER ·
+     1 overcapping crit"): its two lines are kept from the start, so the table does not move down when scoring ends
+     (batch 21 audit, perf-04) */
+  .my-rankings .mr-energy-link {
+    min-height: 2.4rem;
+    align-items: flex-start;
   }
 }
 </style>
