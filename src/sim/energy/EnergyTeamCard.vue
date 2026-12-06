@@ -65,6 +65,14 @@
           <svg class="en-row__caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round" /></svg>
         </button>
         <!-- a kit whose own team buffs grow with Energy Regen past the need: "ok" on the Liberation is not the whole story -->
+        <!-- short or tight: the way to fix it, one member re-geared for this team, the teammates keeping theirs -->
+        <RouterLink
+          v-if="c.status === 'short' || c.status === 'tight'"
+          :to="buildTeamLinkOf(view.characterIds, { savedTeamId, only: c.characterId })"
+          class="en-member__regear link link-primary"
+          :data-test-energy-regear="c.characterId"
+          >Re-gear {{ nameOf(c.characterId) }} for this team</RouterLink
+        >
         <p v-if="ceilings.get(c.characterId)?.below" class="en-member__ceiling" :data-test-energy-buff-ceiling="c.characterId">{{ ceilings.get(c.characterId)!.text }}</p>
         <div v-if="open === c.characterId" :id="`en-bd-${uid}-${c.characterId}`" class="en-member__detail">
           <EnergyBreakdown :view="view" :character-id="c.characterId" inline />
@@ -91,6 +99,7 @@ import EnergyMeter from "./EnergyMeter.vue";
 import ExplainButton from "../ai/explain/ExplainButton.vue";
 import { explainEnergyTeam } from "../ai/explain/explainPayloads";
 import { teamTitle } from "../display/teamName";
+import { buildTeamLinkOf } from "../teamLinks/teamLinks";
 import { buffCeilingNote, erBuffCeiling, type BuffCeilingNote } from "./buffCeiling";
 import { gearText, intText, measureNote, nameOf, needLabel, stockSpreadNote } from "./energyFormat";
 import type { TeamView } from "./useEnergyNeeds";
@@ -106,6 +115,8 @@ const stateKind = computed(() => {
   if (!s || s.status === "loading" || (s.status === "ok" && !props.view.checks)) return "loading";
   return s.status;
 });
+/** a team the player saved opens Build my team on itself; any other on its three */
+const savedTeamId = computed(() => (props.view.source === "saved" ? props.view.id : null));
 const shortCount = computed(() => props.view.checks?.filter((c) => c.status === "short").length ?? 0);
 /** per member: what their own team buffs still gain from Energy Regen above the need (Lily, Suisui, Shorekeeper) */
 const ceilings = computed(
@@ -194,6 +205,14 @@ const ceilings = computed(
 }
 .en-card__empty .en-card__note {
   padding: 0;
+}
+.en-member__regear {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 1rem 0 4rem;
+  font-size: 0.8rem;
+  font-weight: 600;
 }
 .en-card__foot {
   display: flex;
@@ -331,6 +350,9 @@ button.en-row:focus-visible {
   }
   .en-member__ceiling {
     padding: 0 1rem 0.7rem;
+  }
+  .en-member__regear {
+    padding: 0 1rem;
   }
 }
 </style>

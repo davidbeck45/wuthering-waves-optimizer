@@ -91,6 +91,18 @@ describe("energy check", () => {
     // only Cartethyia has echoes here: the line that says "on your echoes" names who ran ChemX32 instead
     cy.get(`[data-test-energy-team="${MEASURED}"]`).should("contain.text", "DPS in wuwa_calc on your echoes (").and("contain.text", "have none: ChemX32 stands in)").and("not.contain.text", "· team t");
 
+    // a member short or tight on ER gets the way to fix it: Build my team on this saved team, that member alone (ideas-02)
+    cy.get(`[data-test-energy-team="${MEASURED}"] [data-test-energy-member]`).each(($row) => {
+      const who = $row.attr("data-test-energy-member")!;
+      const status = $row.find("[data-test-energy-status]").attr("data-test-energy-status");
+      const link = $row[0].closest(".en-member")!.querySelector<HTMLAnchorElement>(`[data-test-energy-regear="${who}"]`);
+      if (status === "short" || status === "tight") {
+        expect(link, `${who} (${status}): a Re-gear link`).to.exist;
+        expect(link!.getAttribute("href")).to.match(/^\/build-team\?team=[^&]+&only=/).and.to.contain(`only=${encodeURIComponent(who)}`);
+        expect(link!.textContent).to.contain("Re-gear");
+      } else expect(link, `${who} (${status}): no Re-gear link`).to.equal(null);
+    });
+
     // the breakdown opens inline: the spend's sources add up, each named in the legend
     cy.get(`[data-test-energy-team="${MEASURED}"] [data-test-energy-member="Chisa"]`).click();
     cy.get(`[data-test-energy-team="${MEASURED}"] [data-test-energy-member="Chisa"]`).should("have.attr", "aria-expanded", "true");
