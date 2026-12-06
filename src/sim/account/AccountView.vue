@@ -241,6 +241,13 @@ const drawerRank = computed(() => shownRanking.value?.characters.find((c) => c.i
 const drawerOwn = computed(() => (drawerId.value ? drawerOwnOf(drawerId.value, own.rows.value, own.check.value, own.status.value.state, prefs.investBy) : null));
 function openCharacter(id: string): void {
   drawerId.value = id;
+  // a drawer opened by a press goes in the address too (replace: Back is not one more step), so Back from one of its
+  // tools returns to it (journeys J3); one opened from the address already carries it, with its &section
+  if (route.query.focus === id) return;
+  const query = { ...route.query };
+  query.focus = id;
+  delete query.section;
+  void router.replace({ query });
 }
 /** `?focus=<character>` (the palette's "Cost to max: <name>"): that drawer, once their card is in. `&section=cost` (or
  *  `levels`, "What each level is worth") opens it at that section. Closing takes both off the address, so the same link opens it again and a reload doesn't. */
