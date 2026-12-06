@@ -554,6 +554,32 @@ describe("Small marks added tonight read on all nine themes", () => {
     measure("[data-test-kit-head] .kit-muted");
   });
 
+  it("a plus search box's placeholder (Search what's new)", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/whats-new", seed({ theme: "light" }));
+    cy.get("main input[placeholder]", LAZY).should("be.visible");
+    still();
+    // the placeholder's colour on the field's own ground, copied onto a probe the measure can read
+    cy.get("main input[placeholder]").first().then(($input) => {
+      const input = $input[0]!;
+      const probe = input.ownerDocument.createElement("span");
+      probe.setAttribute("data-test-sweep", "");
+      probe.textContent = input.getAttribute("placeholder");
+      input.parentElement!.appendChild(probe);
+    });
+    for (const [theme, style] of THEMES) {
+      setTheme(theme, style);
+      cy.get("main input[placeholder]").first().then(($input) => {
+        const input = $input[0]!;
+        const win = input.ownerDocument.defaultView!;
+        const probe = input.ownerDocument.querySelector<HTMLElement>("[data-test-sweep]")!;
+        probe.style.color = win.getComputedStyle(input, "::placeholder").color;
+        probe.style.backgroundColor = win.getComputedStyle(input).backgroundColor;
+        expect(contrastOf(probe), `${theme}: "${input.getAttribute("placeholder")}"`).to.be.at.least(4.5);
+      });
+    }
+  });
+
   it("the Tools+ badge on the Backups card in Settings", () => {
     cy.viewport(1440, 900);
     cy.visit("/settings", seed({ theme: "nord" }));

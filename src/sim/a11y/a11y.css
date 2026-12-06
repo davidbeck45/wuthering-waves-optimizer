@@ -161,6 +161,9 @@
 :where(html[data-wt-plus], .wt-palette, .ai-settings, [data-test-ai-panel], .plus-nav, .wt-welcome, .share-sheet, [data-test-wavescan-new-only]) .text-base-content\/70 { color: oklch(var(--bc) / max(0.7, var(--wt-muted))); }
 :where(html[data-wt-plus], .wt-palette, .ai-settings, [data-test-ai-panel], .plus-nav, .wt-welcome, .share-sheet, [data-test-wavescan-new-only]) .text-base-content\/75 { color: oklch(var(--bc) / max(0.75, var(--wt-muted))); }
 :where(html[data-wt-plus], .wt-palette, .ai-settings, [data-test-ai-panel], .plus-nav, .wt-welcome, .share-sheet, [data-test-wavescan-new-only]) .placeholder\:text-base-content\/40::placeholder { color: oklch(var(--bc) / max(0.4, var(--wt-muted))); }
+/* ...and a field with no placeholder colour of its own takes Tailwind's grey-400 (#9ca3af): 2.27 to 2.54 : 1 on the light
+   themes in every plus search box (Search what's new, Search a buff, Echo, set or stat, Riley's Add resonator box…) */
+:where(html[data-wt-plus], .wt-palette, .ai-settings, [data-test-ai-panel], .plus-nav, .wt-welcome, .share-sheet, [data-test-wavescan-new-only]) :is(input, textarea)::placeholder { color: oklch(var(--bc) / var(--wt-muted)); }
 /* status colours as text */
 :where(html[data-wt-plus], .wt-palette, .ai-settings, [data-test-ai-panel], .plus-nav, .wt-welcome, .share-sheet, [data-test-wavescan-new-only]) :is(.text-primary, .link-primary) { color: var(--wt-text-p); }
 :where(html[data-wt-plus], .wt-palette, .ai-settings, [data-test-ai-panel], .plus-nav, .wt-welcome, .share-sheet, [data-test-wavescan-new-only]) .text-secondary { color: var(--wt-text-s); }

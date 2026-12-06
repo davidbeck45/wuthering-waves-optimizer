@@ -273,3 +273,9 @@ describe("/kit/<name>'s element-tinted head (sweep-themes, batch 21)", () => {
     expect(list.split(",").map((s) => s.trim())).toContain(".kit-head--hero");
   });
 });
+
+describe("a plus field's placeholder (sweep-themes, batch 21)", () => {
+  it("is not Tailwind's grey-400: 2.27 to 2.54 : 1 on the light themes in every plus search box", () => {
+    expect(css).toMatch(/\) :is\(input, textarea\)::placeholder \{ color: oklch\(var\(--bc\) \/ var\(--wt-muted\)\); \}/);
+  });
+});
