@@ -113,7 +113,9 @@ const tooltip = computed(() => [props.name, props.note].filter(Boolean).join("\n
   box-shadow: inset 0 0 0 1px oklch(var(--s) / 0.25);
 }
 .wt-chip--wuwa_calc {
-  color: oklch(var(--a));
+  /* the accent alone was 4.0 : 1 on light and 4.27 on gruvbox where the account hero's element tint sits behind
+     the chip; a third of the text colour mixed in keeps the hue and clears 4.5 : 1 on that tint too */
+  color: color-mix(in oklab, var(--wt-text-a) 65%, oklch(var(--bc)));
   background: oklch(var(--a) / 0.1);
   box-shadow: inset 0 0 0 1px oklch(var(--a) / 0.22);
 }
