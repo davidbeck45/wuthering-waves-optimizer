@@ -7058,3 +7058,17 @@ Ryan's `/inventory` from outside, and the calculator's "Browse inventory" dialog
 | 44 px row actions and select box on a phone; at 360 px the four actions wrap under the heart | `inventory.css` | a11y-10 |
 
 Tests: `useInventoryQueryState.test.ts`, `dropBlankNewEcho.test.ts`, `inventoryQuality.test.ts` (`sortByEcho`); Cypress `inventoryQueryState.cy.ts`, `inventoryAddEchoClose.cy.ts`, `inventoryPager.cy.ts`, two tests in `appModalPhone.cy.ts`, one in `inventoryQuality.cy.ts`.
+## Batch 21, lane gear: /weapons and /today
+
+- **/weapons** keeps a skeleton per set-up character from the first paint (`pending` in `useWeaponValueData.ts` counts
+  them while the state is still `idle` with no result, and while scoring has no total yet), and the two top tiles hold
+  the shape of the figure they wait for. Before, the list sat empty for about a second and then pushed the help block off
+  a phone screen (layout shift 0.37). The chip says "Scoring" from that first paint, and an account with nothing to
+  score shows no "Saved" chip. What still moves: the rows re-sort when scoring finishes (a data change, about 0.05).
+- **/weapons** on a phone: a "No team figure — …" note gives its row the height it needs; the "R5" tick label has its
+  own `base-100` ground over the bar; the filter counts are not dimmed a second time (AA on all nine themes). The
+  Options sheet is modal through `useModalSheet` (focus in, page inert, Escape, focus back to Options).
+- **/today**: "Ending soon" also lists an endgame cycle (the Tower of Adversity, Whimpering Wastes) whose rewards reset
+  within 3 days, from the Endgame card's own windows (`cyclesEndingSoon` in `durations.ts`); its empty line says "No
+  event ends …". On a phone the caps checklist comes right after the clock. The Today strip on /account goes two by two
+  below 420 px.
