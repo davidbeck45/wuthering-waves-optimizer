@@ -45,6 +45,7 @@ import { setAssistantPageProvider, useAssistant } from "../ai/useAssistant";
 import { pageTitleOf } from "./paletteItems";
 import { installAskBackGuard, installSheetBackGuard } from "./askBackGuard";
 import { installToastAnnouncer } from "./toastAnnouncer";
+import { installRouteFocus } from "./routeFocus";
 import { closeChromeDropdown, closePlusMenus, openChromeDropdown, openPlusMenu } from "./overlayBack";
 import { installConfirmRouteGuard } from "./confirmRouteGuard";
 import { anyModalOpen, modKeyLabel } from "./shellDom";
@@ -101,6 +102,8 @@ installAskBackGuard(useRouter(), { sheetOpen: () => assistant.state.open && wind
     if (assistant.state.paletteOpen) assistant.setPaletteOpen(false);
     closePlusMenus(document);
   });
+  // a move to another page focuses its heading and says its name (routeFocus.ts)
+  installRouteFocus(router, { title: pageTitleOf });
 }
 const modKey = modKeyLabel();
 
