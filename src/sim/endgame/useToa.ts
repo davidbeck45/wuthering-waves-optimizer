@@ -5,9 +5,12 @@
 // localStorage: `wtplus:endgame:prefs` (server region, plan with my pace, time left / used on Calibrate), `wtplus:endgame:check` (the last check,
 // reused while its key — engine commit, account, builds, season data — still matches; a check with a team it could not
 // time is shown, never kept), `wtplus:endgame:clears`.
-import { computed, onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, reactive, ref, shallowRef, toRaw, watch } from "vue";
 import { storeToRefs } from "pinia";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
+import { useCharacterStore } from "../../stores/character";
+import { useInventoryStore } from "../../stores/inventory";
+import { rankingFingerprintNow } from "../today/accountFingerprint";
 import { rileyClient } from "../engine/rileyClient";
 import { useRileyTeamAccounts } from "../engine/useRileyAccount";
 import { appKeyOf } from "../rankings/castMapper";
@@ -60,9 +63,19 @@ function readStoredCheck(): ToaCheck | null {
   }
 }
 
+/** The account the check was made on, as /today reads it (the roster ranking's fingerprint of the three stores): /today
+ *  shows the check's count only while the account is still that one (batch 21, journeys J1). null when unreadable. */
+function accountFingerprintNow(): string | null {
+  try {
+    return rankingFingerprintNow(toRaw(useCharacterStore().characters ?? {}), toRaw(useInventoryStore().echoes ?? []), toRaw(useTeamRotationsStore().teams ?? []));
+  } catch {
+    return null;
+  }
+}
+
 function storeCheck(check: ToaCheck): void {
   try {
-    localStorage.setItem(CHECK_KEY, JSON.stringify({ v: 1, check }));
+    localStorage.setItem(CHECK_KEY, JSON.stringify({ v: 1, check, fp: accountFingerprintNow() }));
   } catch {
     /* over quota: the check lives for this visit only */
   }

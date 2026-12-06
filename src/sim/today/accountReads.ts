@@ -93,16 +93,20 @@ export function investByOf(raw: string | null): "team" | "own" {
 
 // ── the Tower check's last answer (ideas-08): what /endgame kept (endgame/useToa.ts CHECK_KEY) ──
 
+/** A kept Tower check and `fp`, the account fingerprint it was made on (accountFingerprint.ts; null for a check kept
+ *  before batch 21, or when it could not be read) */
+export type KeptToaCheck = { season?: unknown; computedAt?: unknown; results?: unknown; fp?: string | null };
+
 /** endgame/useToa.ts CHECK_KEY, written here so /today reads it without loading the endgame page's code; a test holds
  *  the two together */
 export const TOA_CHECK_KEY = "wtplus:endgame:check";
 
 /** The kept Tower check, read the way /endgame reads it (useToa.ts readStoredCheck), synchronously at the first paint
  *  (the line then never arrives late and pushes the cards under it); null for none, junk, or a storage that throws. */
-export function readToaCheck(storage: Pick<Storage, "getItem"> | null): { season?: unknown; computedAt?: unknown; results?: unknown } | null {
+export function readToaCheck(storage: Pick<Storage, "getItem"> | null): KeptToaCheck | null {
   try {
     const p = JSON.parse(storage?.getItem(TOA_CHECK_KEY) ?? "null");
-    return p?.v === 1 && p.check?.key && Array.isArray(p.check.results) ? p.check : null;
+    return p?.v === 1 && p.check?.key && Array.isArray(p.check.results) ? { ...p.check, fp: typeof p.fp === "string" ? p.fp : null } : null;
   } catch {
     return null;
   }
@@ -113,12 +117,16 @@ export type ToaLine =
   /** this season's check: floors where at least one of the teams it timed beats the 300 s clock */
   | { state: "current"; cleared: number; floors: number; computedAt: number }
   /** a check from an older season */
-  | { state: "old"; season: number };
+  | { state: "old"; season: number }
+  /** this season's check, made on another state of the account (or before checks named their account): no count */
+  | { state: "changed" };
 
 /** What the Endgame card says under the Tower row, from the kept check and the season running now. */
 export function toaLineOf(
-  check: { season?: unknown; computedAt?: unknown; results?: unknown } | null | undefined,
+  check: KeptToaCheck | null | undefined,
   season: number | null | undefined,
+  /** the account's fingerprint now, read only for a check of this season (it hashes the account) */
+  fpNow: () => string | null = () => null,
 ): ToaLine {
   if (!check || !Array.isArray(check.results) || typeof check.season !== "number" || season == null) return { state: "none" };
   if (check.season !== season) return check.season < season ? { state: "old", season } : { state: "none" };
@@ -130,5 +138,7 @@ export function toaLineOf(
     if (!r.error && typeof r.seconds === "number" && Number.isFinite(r.seconds)) cleared.add(r.floorId);
   }
   if (!floors.size || !finite(check.computedAt)) return { state: "none" };
+  // a count is only vouched for on the account it was made on (journeys J1: /endgame refuses such a check too)
+  if (!check.fp || check.fp !== fpNow()) return { state: "changed" };
   return { state: "current", cleared: cleared.size, floors: floors.size, computedAt: check.computedAt };
 }

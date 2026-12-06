@@ -125,11 +125,27 @@ describe("/today: For your account (the saved invest plan)", () => {
 });
 
 describe("/today: the Tower check's last answer on the Endgame card (ideas-08)", () => {
-  const store = (win: Window, season: number) =>
+  /** the account fingerprint /endgame files a check under (useToa.ts storeCheck), through the app's own modules */
+  const fingerprintNow = () =>
+    cy.window().then({ timeout: 30000 }, (win) => {
+      const load = (path: string) => (win as unknown as { eval: (s: string) => Promise<Record<string, any>> }).eval(`import(${JSON.stringify(path)})`);
+      return Cypress.Promise.all([
+        load("/src/sim/today/accountFingerprint.ts"),
+        load("/src/stores/character.js"),
+        load("/src/stores/inventory.js"),
+        load("/src/stores/teamRotations.js"),
+      ]).then(([fp, cs, is, ts]) => {
+        const raw = (v: unknown) => JSON.parse(JSON.stringify(v));
+        return fp.rankingFingerprintNow(raw(cs.useCharacterStore().characters), raw(is.useInventoryStore().echoes), raw(ts.useTeamRotationsStore().teams)) as string;
+      });
+    });
+  let fp = "";
+  const store = (win: Window, season: number, at: string = fp) =>
     win.localStorage.setItem(
       "wtplus:endgame:check",
       JSON.stringify({
         v: 1,
+        fp: at,
         check: {
           key: "k",
           season,
@@ -153,6 +169,11 @@ describe("/today: the Tower check's last answer on the Endgame card (ideas-08)",
         const season = Number(/Season (\d+)/.exec(text)?.[1]);
         expect(season, "the season on the page").to.be.greaterThan(0);
         cy.get("[data-test-today-toa-check]").should("not.exist");
+        fingerprintNow().then((now) => (fp = now));
+        // a check made on another state of the account: no count, the way back to /endgame (journeys J1)
+        cy.window().then((win) => store(win, season, "another account"));
+        cy.reload();
+        cy.get("[data-test-today-toa-check]", { timeout: 15000 }).should("contain.text", "Your account changed since the last check").and("not.contain.text", "floors cleared");
         cy.window().then((win) => store(win, season));
         cy.reload();
         cy.get("[data-test-today-toa-check]", { timeout: 15000 })

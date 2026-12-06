@@ -101,7 +101,14 @@ describe("toaLineOf: the Tower check's last answer on Today's Endgame card", () 
   const r = (floorId: string, seconds: number | null, error?: string) => ({ floorId, teamId: "t", seconds, error });
   it("this season's check: floors a team beats the clock on, of the floors timed, and when", () => {
     const check = { season: 42, computedAt: AT, results: [r("f1", 120), r("f1", null), r("f2", null), r("f3", 290), r("f4", 10, "engine failed")] };
-    expect(toaLineOf(check, 42)).toEqual({ state: "current", cleared: 2, floors: 4, computedAt: AT });
+    expect(toaLineOf({ ...check, fp: "A" }, 42, () => "A")).toEqual({ state: "current", cleared: 2, floors: 4, computedAt: AT });
+  });
+  it("no count for a check made on another state of the account, or kept before checks named their account (journeys J1)", () => {
+    const check = { season: 42, computedAt: AT, results: [r("f1", 120)] };
+    expect(toaLineOf({ ...check, fp: "A" }, 42, () => "B")).toEqual({ state: "changed" });
+    expect(toaLineOf({ ...check, fp: null }, 42, () => "A")).toEqual({ state: "changed" });
+    expect(toaLineOf(check, 42, () => "A")).toEqual({ state: "changed" });
+    expect(toaLineOf({ ...check, fp: "A" }, 42, () => null)).toEqual({ state: "changed" });
   });
   it("an older season's check asks for a new one", () => {
     expect(toaLineOf({ season: 41, computedAt: AT, results: [r("f1", 100)] }, 42)).toEqual({ state: "old", season: 42 });
@@ -123,7 +130,8 @@ describe("readToaCheck: the kept Tower check, read without the endgame page's co
   });
   it("reads a kept check, and nothing from junk, an older shape or a storage that throws", () => {
     const check = { key: "k", season: 41, computedAt: 1, results: [] };
-    expect(readToaCheck(store(JSON.stringify({ v: 1, check })))).toEqual(check);
+    expect(readToaCheck(store(JSON.stringify({ v: 1, check })))).toEqual({ ...check, fp: null });
+    expect(readToaCheck(store(JSON.stringify({ v: 1, check, fp: "A" })))).toEqual({ ...check, fp: "A" });
     expect(readToaCheck(store("{not json"))).toBeNull();
     expect(readToaCheck(store(JSON.stringify({ v: 0, check })))).toBeNull();
     expect(readToaCheck(store(JSON.stringify({ v: 1, check: { season: 41 } })))).toBeNull();

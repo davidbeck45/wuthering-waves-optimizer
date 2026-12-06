@@ -34,6 +34,7 @@
         <!-- the Tower check's last answer, read from what /endgame kept (batch 21, ideas-08) -->
         <RouterLink v-if="c.rule.id === 'toa' && toaLine.state !== 'none'" to="/endgame" class="td-eg__toa plus-link" data-test-today-toa-check>
           <template v-if="toaLine.state === 'current'">Your teams: {{ toaLine.cleared }} of {{ toaLine.floors }} floors cleared · checked {{ fmtAgo(toaLine.computedAt, t.now.value) }} ›</template>
+          <template v-else-if="toaLine.state === 'changed'">Your account changed since the last check · {{ CHECK_AGAIN }} ›</template>
           <template v-else>Check your teams again for Season {{ toaLine.season }} ›</template>
         </RouterLink>
       </li>
@@ -75,7 +76,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, inject } from "vue";
+import { computed, inject, toRaw } from "vue";
 import { RouterLink, useRouter } from "vue-router";
 import { fmtDate, fmtDuration, fmtWhen } from "../format";
 import { DAY_MS as DAY } from "../resets";
@@ -84,6 +85,11 @@ import { TODAY_KEY, type TodayModel } from "../useToday";
 import { isAppRoute } from "../../shell/navigation";
 import { fmtAgo } from "../../display/format";
 import { readToaCheck, toaLineOf } from "../accountReads";
+import { rankingFingerprintNow } from "../accountFingerprint";
+import { CHECK_AGAIN } from "../../display/terms";
+import { useCharacterStore } from "../../../stores/character";
+import { useInventoryStore } from "../../../stores/inventory";
+import { useTeamRotationsStore } from "../../../stores/teamRotations";
 
 const t = inject(TODAY_KEY) as TodayModel;
 const router = useRouter();
@@ -100,7 +106,17 @@ const toaCheck = (() => {
     return null;
   }
 })();
-const toaLine = computed(() => toaLineOf(toaCheck, t.cycles.value.find((c) => c.rule.id === "toa")?.window?.season ?? null));
+// the account as it is now (another tab's change reaches the stores through crossTabSync.ts): a count shows only for
+// the account the check was made on
+const characterStore = useCharacterStore();
+const inventoryStore = useInventoryStore();
+const teamStore = useTeamRotationsStore();
+const fpNow = computed(() =>
+  rankingFingerprintNow(toRaw(characterStore.characters ?? {}), toRaw(inventoryStore.echoes ?? []), toRaw(teamStore.teams ?? [])),
+);
+const toaLine = computed(() =>
+  toaLineOf(toaCheck, t.cycles.value.find((c) => c.rule.id === "toa")?.window?.season ?? null, () => fpNow.value),
+);
 /** The version after the live one, where the app can name it: inside a Matrix cycle the versions count up by 0.1 (Kuro:
  *  the cycle "lasts from Version 3.5 to Version 3.8"). After the cycle's last version nothing says what the next one is
  *  called (2.8 was followed by 3.0), so none is named: null. */
