@@ -104,7 +104,7 @@
         <div class="flex items-center gap-2 ml-auto max-sm:w-full max-sm:justify-between">
           <span v-if="check && (!running || check.partial)" class="text-xs opacity-60" data-test-toa-summary>{{ check.candidates.length - failedCount - stopped.length }} teams timed<template v-if="failedCount + stopped.length"> · {{ failedCount + stopped.length }} could not be timed</template> · {{ check.scanned }} solved<template v-if="check.partial"> · {{ running ? "your saved teams so far, the rest still solving" : "your saved teams only" }}</template></span>
           <button v-if="hasAccount" type="button" class="btn btn-sm" :disabled="running || !status.current || !canTime" data-test-toa-recompute @click="compute()">
-            {{ check ? "Recompute" : "Check my teams" }}
+            {{ check ? CHECK_AGAIN : "Check my teams" }}
           </button>
         </div>
       </div>
@@ -221,6 +221,7 @@
 // Wuthering Tools+ — /endgame: the ToA clear check (src/sim/endgame/README in src/sim/README.md). Floors tab (one card per
 // timed floor, the low side floors folded), Plan tab (all 12 stages within Vigor), Calibrate tab (sim vs your clears).
 import { computed, ref, watch } from "vue";
+import { CHECK_AGAIN } from "../display/terms";
 import Nav from "../../components/navigation/Nav.vue";
 import { useDocumentTitle } from "../../composables/useDocumentTitle";
 import WorkStatus from "../display/WorkStatus.vue";
