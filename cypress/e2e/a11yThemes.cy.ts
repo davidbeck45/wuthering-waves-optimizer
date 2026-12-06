@@ -441,3 +441,25 @@ describe("The team damage pop-up on Team rankings reads on all nine themes", () 
     }
   });
 });
+
+// Batch 21, round 3 (sweep-themes): Riley writes a 4-star weapon's name in a fixed purple, inline (`color:#a45ee8`):
+// 3.4 to 3.8 : 1 on his tinted rows, 2.9 in nord. src/sim/skittle-theme.css darkens it on light themes and lifts it on dark.
+describe("A 4-star weapon's name on Team rankings reads on all nine themes", () => {
+  it("every purple weapon name in the table reads at 4.5:1", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/rankings", seed({ theme: "dark" }));
+    cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
+    cy.get('.skittle-root .trow .c.option[style*="#a45ee8" i]', { timeout: 180000 }).should("have.length.at.least", 1);
+    cy.document().then((doc) => {
+      const still = doc.createElement("style");
+      still.textContent = "* { transition: none !important; }";
+      doc.head.appendChild(still);
+    });
+    for (const [theme, style] of THEMES) {
+      setTheme(theme, style);
+      cy.get('.skittle-root .trow .c.option[style*="#a45ee8" i]').then(($names) => {
+        for (const el of [...$names].slice(0, 20)) expect(contrastOf(el), `${theme}: "${(el.textContent ?? "").trim()}"`).to.be.at.least(4.5);
+      });
+    }
+  });
+});

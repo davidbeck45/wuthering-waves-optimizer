@@ -141,6 +141,16 @@ html:not([data-theme-style="light"]) .pop .mem,
 html:not([data-theme-style="light"]) .pop .rtrow .c.name {
   color: oklch(from var(--mem, var(--ink)) max(l, 0.78) min(c, 0.15) h) !important;
 }
+/* A 4-star weapon's name in the table is written in his fixed rarity purple, inline (`style="…;color:#a45ee8"`): 3.4 to
+   3.8 : 1 on every theme's tinted row, 2.9 in nord. Light themes darken it the way the names above are darkened, dark
+   themes lift it; the hue stays, so a 4-star still reads as purple beside a 5-star's gold. */
+html[data-theme-style="light"] .skittle-root .c.option[style*="#a45ee8" i] {
+  color: color-mix(in srgb, #a45ee8 55%, #000) !important;
+  color: oklch(from #a45ee8 min(l, 0.47) c h) !important;
+}
+html:not([data-theme-style="light"]) .skittle-root .c.option[style*="#a45ee8" i] {
+  color: oklch(from #a45ee8 max(l, 0.78) min(c, 0.15) h) !important;
+}
 html[data-theme-style="light"] .skittle-root .tgrid.hued .trow .c.baseline:not(.wt-pct) {
   color: hsl(var(--hue, 120) 60% 32%);
 }
