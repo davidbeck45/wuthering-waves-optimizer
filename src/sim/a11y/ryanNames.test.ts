@@ -169,6 +169,19 @@ describe("syncRyanNames", () => {
     expect(name("#late")).toBe("Search updates");
   });
 
+  it("follows a filter's pressed state right after the press, not a throttled pass later (check-a11y)", async () => {
+    vi.useFakeTimers();
+    syncRyanNames(document, true);
+    await vi.advanceTimersByTimeAsync(300);
+    const btn = document.querySelector<HTMLElement>(".echoes__filters__sets > button.LawOfHarmony")!;
+    expect(btn.getAttribute("aria-pressed")).toBe("false");
+    await vi.advanceTimersByTimeAsync(300); // the throttle window is clear: a press now must not wait 250 ms
+    btn.addEventListener("click", () => btn.classList.add("btn-active")); // Ryan's handler (Vue re-renders the class)
+    btn.click();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(btn.getAttribute("aria-pressed")).toBe("true");
+  });
+
   it("does nothing on a plus page: the observer is off", async () => {
     vi.useFakeTimers();
     document.documentElement.setAttribute("data-wt-plus", "");

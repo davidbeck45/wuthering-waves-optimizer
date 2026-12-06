@@ -232,7 +232,14 @@ export function syncRyanNames(doc: Document, active: boolean, title: string | nu
   syncRouteHeading(doc, routeTitle);
   const Observer = doc.defaultView?.MutationObserver;
   if (!installed) {
-    const onClick = (): void => schedule(doc);
+    // a press: one pass as soon as Ryan's handler and Vue's re-render are done (a 0 ms timer runs after both), so a
+    // filter's aria-pressed is right when a screen reader reads the pressed button, not up to 250 ms later
+    const onClick = (): void => {
+      setTimeout(() => {
+        if (installed?.doc === doc && !doc.documentElement.hasAttribute("data-wt-plus")) patchNames(doc);
+      }, 0);
+      schedule(doc);
+    };
     installed = { doc, observer: Observer ? new Observer(() => schedule(doc)) : null, onClick };
   }
   const { observer, onClick } = installed;
