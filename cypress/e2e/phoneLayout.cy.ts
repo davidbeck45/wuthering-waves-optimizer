@@ -1509,4 +1509,37 @@ describe("phone layout", () => {
       expectNoHorizontalScroll(`/convene's Pull advisor at ${width - 15} px`);
     }
   });
+
+  it("gives /account's character drawer a finger-sized Close and Kit brief at 360 px and 130 % text, inside the screen", () => {
+    // 375 px: Electron's 15 px scrollbar leaves the page the 360 px of the phone
+    cy.viewport(375, 780);
+    cy.visit("/account", {
+      onBeforeLoad(win: Window) {
+        win.localStorage.setItem("settings", JSON.stringify({ config: { useClassicUi: false }, labs: {} }));
+        win.localStorage.setItem("character", configOptimizer.data.character);
+        win.localStorage.setItem("inventory", configOptimizer.data.inventory);
+      },
+      onLoad(win: Window) {
+        const style = win.document.createElement("style");
+        style.textContent = "html { font-size: 130%; } * { animation: none !important; transition: none !important; }";
+        win.document.head.appendChild(style);
+      },
+    });
+    cy.get('[data-test-account-card="Cartethyia"]', { timeout: 120000 }).should("exist");
+    cy.get('[data-test-account-card="Cartethyia"]').click();
+    // (Electron reports an animating top-layer dialog at opacity 0: assert it is open and measure its content)
+    cy.get("[data-test-account-drawer]").should("have.attr", "open");
+    cy.get("[data-test-account-drawer-close]").should(($b) => {
+      const r = $b[0]!.getBoundingClientRect();
+      expect(r.width, "Close's width").to.be.at.least(44);
+      expect(r.height, "Close's height").to.be.at.least(44);
+    });
+    cy.get("[data-test-account-open-kit]").should(($a) => expect($a[0]!.getBoundingClientRect().height, "Kit brief's height").to.be.at.least(44));
+    cy.get("[data-test-account-drawer] .dr__inner").should(($d) => {
+      const page = $d[0]!.ownerDocument.documentElement.clientWidth;
+      expect($d[0]!.scrollWidth, "the drawer's content inside it").to.be.at.most($d[0]!.clientWidth);
+      expect($d[0]!.getBoundingClientRect().right, "the drawer inside the screen").to.be.at.most(page + 1);
+    });
+    expectNoHorizontalScroll("/account with the drawer open");
+  });
 });

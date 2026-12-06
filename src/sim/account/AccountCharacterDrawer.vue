@@ -595,6 +595,20 @@ html[data-theme-style="light"] .dr-own__figure {
   .dr__tool {
     min-height: 44px;
   }
+  /* a finger's target: Close was 38 × 38 px and Kit brief 60 × 37 px at 360 px and 130 % text */
+  .dr__close {
+    min-width: 44px;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    /* the 6 px it gained come out of the drawer's side padding, not the name column (the weapon's name wrapped) */
+    margin-inline-end: -6px;
+  }
+  .dr__kit {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
 }
 .dr__actions {
   position: sticky;
