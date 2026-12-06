@@ -89,7 +89,9 @@
     </section>
 
     <div v-if="!targets.length && banners.length && !feedLoading" class="alert" data-test-convene-advisor-none>
-      <span>No banner is running right now, so there's nothing to price. The Banners tab lists what ran before.</span>
+      <!-- with Kuro's feed down only the copy saved with the app is known: "no banner is running" would be a guess -->
+      <span v-if="feed?.error">Kuro's news feed didn't answer, so the banners running now aren't known yet. The advisor prices them once it does.</span>
+      <span v-else>No banner is running right now, so there's nothing to price. The Banners tab lists what ran before.</span>
     </div>
 
     <div v-if="running" class="mb-4 rounded-box bg-base-200 p-3" role="status" data-test-convene-advisor-progress>
@@ -282,7 +284,7 @@ const inventoryStore = useInventoryStore();
 const teamStore = useTeamRotationsStore();
 const prefs = useConvenePrefs();
 const now = useNow();
-const { banners, feedLoading, load } = useBannerFeed();
+const { feed, banners, feedLoading, load } = useBannerFeed();
 const { pity: historyPity, hasPulls } = useConveneHistory();
 
 const targets = computed(() => advisorTargets(banners.value, now.value));
