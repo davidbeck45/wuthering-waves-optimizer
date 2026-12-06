@@ -146,6 +146,7 @@ export const STORAGE_RULES: readonly StorageRule[] = [
   { key: "wuwa.teamViews", area: "local", fate: "stays", backup: "preference", why: "the tabs its team page last showed" },
   { key: "wuwa.banners", area: "local", fate: "stays", backup: "preference", why: "its team pages' banner switch (on or off)" },
   { key: "wuwa.peebs", area: "local", fate: "stays", backup: "preference", why: "its picture switch (on or off)" },
+  { key: "wuwa.closedBoxes", area: "local", fate: "stays", backup: "preference", why: "which of its side boxes (Settings, the notes) you closed" },
 
   // ---- records about the game, not about builds
   { key: "wtplus:convene:history", area: "local", fate: "stays", backup: "account", why: "your Convene pull history: the game drops pulls after six months, so it cannot be fetched again; My pulls has its own Forget" },
