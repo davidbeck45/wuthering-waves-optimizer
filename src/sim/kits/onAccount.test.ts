@@ -107,13 +107,15 @@ describe("On your account", () => {
     expect(block("Aemeath", { ...mateRecords, Aemeath: record("EverbrightPolestar", 6, 5) }).team!.cost).toBe("s6r5mdps");
   });
 
+  // Lupa, not Aemeath since Riley's 87afee7: the fork's own Team Cost (S6R5 DPS · S2R1 team) lists Aemeath beside Buling
+  // and Electro Rover, a 4★ and a Rover form every account counts as owned, so an Aemeath alone can field that team
   it("owned alone: no team the account can field, so the best team and its missing members are named", () => {
-    const b = block("Aemeath", { Aemeath: record("EverbrightPolestar") });
+    const b = block("Lupa", { Lupa: record("WildfireMark") });
     expect(b.team).toBeNull();
-    expect(b.wanted!.missing.map((m) => m.name)).not.toContain("Aemeath");
+    expect(b.wanted!.missing.map((m) => m.name)).not.toContain("Lupa");
     expect(b.wanted!.missing.length).toBe(2);
     expect(b.links.map((l) => l.id)).toEqual(["cost", "weapons", "echo-lab", "echo-plan", "rank"]);
-    expect(missingText(b, "Aemeath", "Aemeath", (m) => m.name)).toMatch(/^You cannot field one of Aemeath's top teams yet\. For this one you are missing \w[\w ]* and \w[\w ]*\.$/);
+    expect(missingText(b, "Lupa", "Lupa", (m) => m.name)).toMatch(/^You cannot field one of Lupa's top teams yet\. For this one you are missing \w[\w ]* and \w[\w ]*\.$/);
     expect(teamBasisText(b, "1K")).toBe("");
   });
 
@@ -189,25 +191,25 @@ describe("On your account", () => {
 
   it("a cached ranking: the best team with them by this app's figure, and no Rank my teams link", () => {
     const ranked: RankedTeam[] = [
-      { id: "t1", name: "low", source: "yours", characterIds: ["Aemeath", "Mornye", "Lynae"], avgDamage: 100, dps: 4 },
-      { id: "t2", name: "high", source: "wuwa_calc", characterIds: ["Chisa", "Denia", "Aemeath"], avgDamage: 300, dps: 12 },
-      { id: "t3", name: "not hers", source: "yours", characterIds: ["Chisa", "Denia", "Jiyan"], avgDamage: 900, dps: 40 },
+      { id: "t1", name: "low", source: "yours", characterIds: ["Lupa", "Mornye", "Lynae"], avgDamage: 100, dps: 4 },
+      { id: "t2", name: "high", source: "wuwa_calc", characterIds: ["Chisa", "Denia", "Lupa"], avgDamage: 300, dps: 12 },
+      { id: "t3", name: "not theirs", source: "yours", characterIds: ["Chisa", "Denia", "Jiyan"], avgDamage: 900, dps: 40 },
     ];
-    const b = block("Aemeath", { Aemeath: record("EverbrightPolestar") }, ranked);
+    const b = block("Lupa", { Lupa: record("WildfireMark") }, ranked);
     expect(b.hasRanking).toBe(true);
     expect(b.ranked).toMatchObject({ id: "t2", avgDamage: 300 });
     expect(b.links.map((l) => l.id)).not.toContain("rank");
-    // the links act on the team the account really plays: the ranking's, though Riley's table gives her none she can field
+    // the links act on the team the account really plays: the ranking's, though Riley's table gives Lupa alone none to field
     expect(b.team).toBeNull();
-    expect(b.play).toEqual({ keys: ["Chisa", "Denia", "Aemeath"], main: null, source: "ranking" });
-    expect(b.links.find((l) => l.id === "build")!.to).toBe("/build-team?members=Chisa,Denia,Aemeath&only=Aemeath");
-    expect(b.links.find((l) => l.id === "rotation")!.to).toBe("/rotation#chars=Chisa,Denia,Aemeath");
-    // a ranking with no team of hers: nothing to show, and scoring again would not change that, so no "Rank my teams"
-    const none = block("Aemeath", { Aemeath: record("EverbrightPolestar") }, [ranked[2]!]);
+    expect(b.play).toEqual({ keys: ["Chisa", "Denia", "Lupa"], main: null, source: "ranking" });
+    expect(b.links.find((l) => l.id === "build")!.to).toBe("/build-team?members=Chisa,Denia,Lupa&only=Lupa");
+    expect(b.links.find((l) => l.id === "rotation")!.to).toBe("/rotation#chars=Chisa,Denia,Lupa");
+    // a ranking with no team of Lupa's: nothing to show, and scoring again would not change that, so no "Rank my teams"
+    const none = block("Lupa", { Lupa: record("WildfireMark") }, [ranked[2]!]);
     expect(none.ranked).toBeNull();
     expect(none.hasRanking).toBe(true);
     expect(none.links.map((l) => l.id)).not.toContain("rank");
-    expect(block("Aemeath", { Aemeath: record("EverbrightPolestar") }, []).hasRanking).toBe(true); // an empty ranking is still one
+    expect(block("Lupa", { Lupa: record("WildfireMark") }, []).hasRanking).toBe(true); // an empty ranking is still one
   });
 
   // a Team Cost picked for one main DPS at the account's sequence ("S6R1 DPS · R1 supports" for a Phrolova at S6R1) is
