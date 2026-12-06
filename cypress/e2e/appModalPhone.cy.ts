@@ -203,7 +203,28 @@ describe("Ryan's AppModal dialogs on a phone", () => {
     // Calculator.vue mounts the workspace a second time once the active build's id resolves (`:key="characterBuildKey"`):
     // a tap before that opens the dialog in the instance that is thrown away, and nothing opens (GitHub's runner,
     // 2026-12-03: the tap landed, no dialog for 30 s). So the tap is repeated while no dialog is open.
-    cy.get("[data-test-workspace-forte-details]", { timeout: 30000 }).filter(":visible").first().click();
+    // The tap itself (GitHub's runner, red on 2026-12-05 and 12-06: "this element is currently animating"). cy.click()
+    // scrolls its target to the top of the window, where it sits under the sticky bars, then scrolls back to uncover
+    // it; each of those scrolls flips Ryan's scroll collapse (useScrollCollapse: the command bar shrinks going down
+    // and grows going up, 26 px here), which moves the button, and on a slow machine the 4 s of the click run out
+    // while it still moves, or while the page is too busy to draw the change at all (reproduced here with the CPU
+    // throttled 8 times: the bar shrank 5 s after the scroll). So the button is brought to the middle
+    // of the screen once, the test waits until it holds still, and the click does no scrolling of its own.
+    cy.get("[data-test-workspace-forte-details]", { timeout: 30000 }).filter(":visible").first().scrollIntoView({ offset: { top: -300, left: 0 } });
+    let heldAt = NaN;
+    let heldSince = 0;
+    cy.get("[data-test-workspace-forte-details]", { timeout: 30000 })
+      .filter(":visible")
+      .first({ timeout: 30000 }) // the wait below takes its time from here: a busy page can hold the button for seconds
+      .should(($button) => {
+        const top = Math.round($button[0]!.getBoundingClientRect().top);
+        if (top !== heldAt) {
+          heldAt = top;
+          heldSince = Date.now();
+        }
+        expect(Date.now() - heldSince, `the Forte Details button holds still (top ${top})`).to.be.greaterThan(500);
+      })
+      .click({ scrollBehavior: false, timeout: 30000 });
     let tappedAt = 0;
     cy.get("body", { timeout: 60000 }).should(($body) => {
       tappedAt ||= Date.now();
