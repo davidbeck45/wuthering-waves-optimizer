@@ -23,7 +23,10 @@ const LOAD = 60_000;
  *  c37c7f4 for the two teams without a "My build" pick — all three to the cent. The profile must leave them untouched.
  *  (On 211d7d0 / the fork's 5227416 they were 91,720.01, 68,546.11 and 80,638.77; on c37c7f4 / the fork's 1451031
  *  81,608.68, 65,029.04 and 71,362.84; on the fork's 2df5c5c / 7636f6c = his 4745416 + the patches 81,874.48, 66,814.72 and
- *  79,720.13. These are the fork's 641cbb7 = his f63d70a + the patches, read off the engine itself.)
+ *  79,720.13; on the fork's 641cbb7 = his f63d70a + the patches 81,773.3, 63,466.77 and 79,633.7, over a 2 minute fight.
+ *  These are the fork's 5ba30cd = his 87afee7 + the patches, read off the engine itself: a fight of 4 rotations now, so
+ *  DPS is the 4 rotations' damage over their own 105.75 / 100.52 / 103.02 s, with no cut tail; the Shorekeeper · Lynae
+ *  · Iuno rotations are unchanged to the point, the other two moved by his retimed kits (Jinhsi, Suisui).)
  *  A team is found by its members (`keyOf`): his keys are positions in his list and move with his commits (t404 and
  *  t157 of his 7bcbb24 are t425 and t140 of his 211d7d0). */
 const PINNED: Array<{ names: string[]; picks: RileyPick[]; total: number; sectionTotals: number[] }> = [
@@ -34,7 +37,7 @@ const PINNED: Array<{ names: string[]; picks: RileyPick[]; total: number; sectio
       { weapon: 0, echo: 1, mainstat: 11, sequence: 0, refine: 0, matrix: false, highSubs: false, mySubs: false },
       { weapon: 0, echo: 0, mainstat: 5, sequence: 0, refine: 0, matrix: false, highSubs: false, mySubs: true },
     ],
-    total: 81773.3,
+    total: 86309.39,
     sectionTotals: [2005458, 2373920, 2373920, 2373920],
   },
   {
@@ -45,8 +48,8 @@ const PINNED: Array<{ names: string[]; picks: RileyPick[]; total: number; sectio
       { weapon: 0, echo: 0, mainstat: 5, sequence: 0, refine: 0, matrix: false, highSubs: false, mySubs: false },
       { weapon: 0, echo: 0, mainstat: 4, sequence: 0, refine: 0, matrix: false, highSubs: false, mySubs: false },
     ],
-    total: 63466.77,
-    sectionTotals: [1556051, 1578233, 1708607, 1573996],
+    total: 63838.88,
+    sectionTotals: [1556051, 1582397, 1708612, 1569811],
   },
   {
     // Xuanling's Havoc team
@@ -56,8 +59,8 @@ const PINNED: Array<{ names: string[]; picks: RileyPick[]; total: number; sectio
       { weapon: 0, echo: 0, mainstat: 2, sequence: 6, refine: 0, matrix: false, highSubs: false, mySubs: false },
       { weapon: 0, echo: 0, mainstat: 5, sequence: 0, refine: 0, matrix: false, highSubs: false, mySubs: false },
     ],
-    total: 79633.7,
-    sectionTotals: [1966679, 2064020, 2086445, 2095794],
+    total: 79496.99,
+    sectionTotals: [1965512, 2061276, 2076689, 2086038],
   },
 ];
 
@@ -264,12 +267,14 @@ describe("the floors through the worker protocol", () => {
     const [plain, low] = await client.curves(keyOf(1), PINNED[1]!.picks, specs, { account: SYNTHETIC_ACCOUNT });
     expect(plain!.total).toBe(PINNED[1]!.total);
     expect(low!.total).toBeGreaterThan(plain!.total);
-    // the curve runs to the fight's 2-minute end, the team DPS over it; the finished rotations (sectionTotals) end
-    // earlier since Riley's c37c7f4 plays on into one the cut stops (before, the two ended on the same frame)
+    // the curve runs to the fight's end, the team DPS over it: since Riley's 87afee7 that is loop 3's handoff, where
+    // the 4 rotations end (100.52 s for this team), and the curve's damage is theirs to the point (from his c37c7f4
+    // to his f63d70a it ran to a 2-minute end, past the finished rotations, into one the cut stopped)
     const last = plain!.points[plain!.points.length - 1]!;
-    expect(plain!.seconds).toBe(120);
+    expect(plain!.seconds).toBe(100.5167);
+    expect(plain!.seconds).toBeCloseTo(plain!.sectionSeconds.reduce((a, b) => a + b, 0), 3);
     expect(last[1] / plain!.seconds).toBeCloseTo(plain!.total, 1);
-    expect(last[1]).toBeGreaterThan(plain!.sectionTotals.reduce((a, b) => a + b, 0));
+    expect(last[1]).toBe(plain!.sectionTotals.reduce((a, b) => a + b, 0));
     const again = await client.curves(keyOf(1), PINNED[1]!.picks, specs, { account: SYNTHETIC_ACCOUNT });
     expect(again[1]).toBe(low);
     const heldTeam = h.teams.find((t) => t.members.some((m) => m.appKey === HELD_BACK))!;

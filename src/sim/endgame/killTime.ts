@@ -1,7 +1,8 @@
 // Wuthering Tools+ — kill time off Riley's damage curve (the ToA clear check). Pure.
 //
-// His fight is 2 minutes since his c37c7f4 (the opener, the loops that finish and the one the 2:00 cut stops) and
-// nothing lands after it. A floor whose HP outlasts it is
+// His fight is 4 rotations since his 87afee7 (the opener and loops 1 to 3, ending on loop 3's handoff, about 70 to
+// 110 s; a 2 minute fight with a cut tail from his c37c7f4 to his f63d70a) and nothing lands after it. A floor whose
+// HP outlasts it is
 // extrapolated at the last loop's DPS — the steady state — scaled by any time-dependent floor effect (a DMG-taken
 // ramp) relative to what that loop already held, so a ramp still climbing at the end of the run keeps climbing.
 // A floor with several HP segments (two bosses with different RES) is fought in order on one clock: segment k
@@ -18,9 +19,8 @@ const FPS = 60;
 /** Integration step past the fight, s (one frame). */
 const STEP = 1 / FPS;
 
-/** Where the last complete loop ends, s. Riley's c37c7f4 plays the whole 2 minutes and lists only the rotations
- *  that finished inside them (`sectionSeconds`), so the fight's end (`seconds`) is past it; before, a fight ended on
- *  its last loop's last frame and the two were the same. */
+/** Where the last complete loop ends, s. Since Riley's 87afee7 the fight ends there (loop 3's handoff), so this is
+ *  the fight's `seconds`; from his c37c7f4 to his f63d70a the fight played the whole 2 minutes and the end was past it. */
 export function loopsEnd(curve: Pick<CurveLike, "seconds" | "sectionSeconds">): number {
   const end = curve.sectionSeconds.reduce((a, b) => a + b, 0);
   return end > 0 && end <= curve.seconds + 1e-6 ? end : curve.seconds;
