@@ -7,7 +7,7 @@
           <h3 class="font-bold leading-tight break-words" data-test-matrix-team-name><span class="sr-only">Team {{ rank }}: </span>{{ label }}</h3>
           <div class="flex flex-wrap items-center gap-1 mt-0.5">
             <span v-if="team.pinned" class="badge badge-primary badge-sm" data-test-matrix-team-pinned>pinned</span>
-            <span v-if="buffed.length" class="badge badge-ghost badge-sm" :title="`Matrix Buff on: ${buffed.join(', ')}`">▲ Matrix Buff: {{ buffed.join(", ") }}</span>
+            <span v-if="buffed.length" class="badge badge-ghost badge-sm h-auto min-h-5 py-0.5 whitespace-normal text-left leading-snug" data-test-matrix-team-buff>▲ Matrix Buff: {{ buffed.join(", ") }}</span>
           </div>
         </div>
         <div class="text-right leading-tight max-sm:basis-full max-sm:text-left max-sm:pl-9">

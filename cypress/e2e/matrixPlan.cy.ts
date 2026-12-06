@@ -358,6 +358,18 @@ describe("Matrix plan (/matrix)", () => {
         for (const el of Array.from(doc.querySelectorAll<HTMLElement>(".mx-stats dd, [data-test-matrix-team-dpr]"))) {
           expect(el.getBoundingClientRect().height, `${el.textContent} on one line`).to.be.lessThan(parseFloat(getComputedStyle(el).fontSize) * 2);
         }
+        // the Matrix Buff pill grows with its names: no line of text hangs out of it (matrix-endgame-02)
+        const buffs = Array.from(doc.querySelectorAll<HTMLElement>("[data-test-matrix-team-buff]"));
+        expect(buffs.length, "Matrix Buff pills measured").to.be.at.least(1);
+        for (const pill of buffs) {
+          const box = pill.getBoundingClientRect();
+          const range = doc.createRange();
+          range.selectNodeContents(pill);
+          for (const line of Array.from(range.getClientRects())) {
+            expect(line.top, `${pill.textContent}: text top inside the pill`).to.be.at.least(box.top - 0.5);
+            expect(line.bottom, `${pill.textContent}: text bottom inside the pill`).to.be.at.most(box.bottom + 0.5);
+          }
+        }
         // every control a 40 px target (phone.css § 33 and § 46)
         const controls = "[data-test-matrix-mode], [data-test-matrix-emergency], [data-test-matrix-exclude], [data-test-matrix-pin], [data-test-matrix-ban], [data-test-matrix-rotation], [data-test-matrix-rankings], [data-test-matrix-excluded-chip], [data-test-matrix-other-pin], [data-test-matrix-other-ban], [data-test-matrix-recompute], [data-test-matrix-reset], [data-test-matrix-others-filter], [data-test-matrix-worth] > summary, [data-test-matrix-others] > summary";
         const targets = Array.from(doc.querySelectorAll<HTMLElement>(controls)).filter((el) => el.getClientRects().length);
