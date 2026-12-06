@@ -64,4 +64,15 @@ describe("calculator.css", () => {
     expect(inMedia(rule!)).toBe(true);
     expect(rule!.toString()).toContain("min-height: 40px");
   });
+
+  it("lets substat names (phone) and weapon names (every width) take two lines inside the calculator only (calc-11, calc-14)", () => {
+    const sub = rules.find((r) => r.selector.includes("[data-test-echo-item-substat]"));
+    const weapon = rules.find((r) => r.selector.includes("[data-test-workspace-weapon-equipped]"));
+    expect(sub && inMedia(sub)).toBe(true);
+    expect(weapon && inMedia(weapon)).toBe(false);
+    for (const rule of [sub!, weapon!]) {
+      for (const selector of rule.selectors) expect(selector.startsWith(".calculations__screens ")).toBe(true);
+      expect(rule.toString()).toContain("-webkit-line-clamp: 2");
+    }
+  });
 });

@@ -125,3 +125,31 @@
     height: auto;
   }
 }
+
+/* 9. Names cut mid-word where the word that says which one it is gets lost (audit calc-11, calc-14):
+      - echo substat names on a phone ("Resonance Liberati…", "Heavy Attack DM…" at 360 px; the echoes tab, the
+        optimizer's loadout cards and the echo picker share the row, [data-test-echo-item-substat]);
+      - weapon names on the Weapon tab, phone and desktop ("Everbright Poles…", "Emerald Of Gene…").
+      They may take a second line, and stop there. Scoped to the calculator's screens, so /inventory's echo rows (another
+      lane's page) keep theirs. Matches on `/`: one per substat row shown, the equipped weapon's name and one per
+      recommended weapon; 0 elsewhere. */
+@media (max-width: 767px) {
+  .calculations__screens [data-test-echo-item-substat] > span > .truncate {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.15;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+}
+.calculations__screens [data-test-workspace-weapon-equipped] h4.truncate,
+.calculations__screens [data-test-workspace-weapon-recommended] .card-body span.truncate {
+  white-space: normal;
+  line-height: 1.2;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
