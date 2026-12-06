@@ -1,7 +1,7 @@
 import { mount, RouterLinkStub } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import { nextTick } from "vue";
-import { IMPORT_ACCOUNT, IMPORT_ACCOUNT_TO } from "../display/terms";
+import { RESTORE_BACKUP, RESTORE_BACKUP_TO } from "../display/terms";
 import EmptyState, { ACCOUNT_WAYS } from "./EmptyState.vue";
 import InfoPop from "./InfoPop.vue";
 import Notice from "./Notice.vue";
@@ -126,21 +126,21 @@ describe("PlusPageHeader", () => {
 });
 
 describe("EmptyState", () => {
-  it("says what is missing and offers the three ways an account gets in, one wording and one destination", () => {
+  it("says what is missing and offers a new player's three first steps, one wording and one destination", () => {
     const w = mount(EmptyState, { props: { title: "Rank your characters", text: "Nothing to rank yet.", account: true }, global: { stubs } });
     expect(w.get("h2").text()).toBe("Rank your characters");
     const ways = w.findAllComponents(RouterLinkStub);
-    expect(ways.map((l) => l.attributes("data-test-empty-way"))).toEqual(["import", "scan", "build"]);
-    expect(ways[0]!.text()).toContain(IMPORT_ACCOUNT);
-    expect(ways[0]!.props("to")).toBe(IMPORT_ACCOUNT_TO);
-    expect(ACCOUNT_WAYS.map((x) => x.to)).toEqual([IMPORT_ACCOUNT_TO, "/inventory", "/"]);
+    expect(ways.map((l) => l.attributes("data-test-empty-way"))).toEqual(["echoes", "build", "restore"]);
+    expect(ways[2]!.text()).toContain(RESTORE_BACKUP);
+    expect(ways[2]!.props("to")).toBe(RESTORE_BACKUP_TO);
+    expect(ACCOUNT_WAYS.map((x) => x.to)).toEqual(["/inventory", "/", RESTORE_BACKUP_TO]);
   });
 
   it("puts a page's own ways first, and none at all when it gives none", () => {
     const own = [{ id: "teams", title: "Save a team", action: "Open Teams", to: "/teams" }];
     const both = mount(EmptyState, { props: { title: "No team yet", ways: own, account: true, level: 3 }, global: { stubs } });
     expect(both.get("h3").text()).toBe("No team yet");
-    expect(both.findAllComponents(RouterLinkStub).map((l) => l.attributes("data-test-empty-way"))).toEqual(["teams", "import", "scan", "build"]);
+    expect(both.findAllComponents(RouterLinkStub).map((l) => l.attributes("data-test-empty-way"))).toEqual(["teams", "echoes", "build", "restore"]);
     const none = mount(EmptyState, { props: { title: "No echo matches", compact: true }, slots: { actions: "<button>Clear filters</button>" }, global: { stubs } });
     expect(none.find(".plus-empty__ways").exists()).toBe(false);
     expect(none.get(".plus-empty__actions button").text()).toBe("Clear filters");

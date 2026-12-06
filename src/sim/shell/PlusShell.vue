@@ -55,6 +55,8 @@ import { foldInventoryFiltersOnPhone, installInventoryPagerJump } from "./invent
 import { useSettingsStore } from "../../stores/settings";
 import { PLUS_PAGES } from "./plusPages";
 import { focusReturn, installSkipLink, isPlusPath, markMain, setPlusScope } from "../a11y/shellA11y";
+import { installAnnouncer } from "../a11y/announcer";
+import { installCalculatorPlus } from "../calculator/install";
 
 const AssistantPanel = defineAsyncComponent(() => import("../ai/ui/AssistantPanel.vue"));
 const AiSettingsDialog = defineAsyncComponent(() => import("../ai/ui/AiSettingsDialog.vue"));
@@ -234,7 +236,10 @@ watch(
   { immediate: true },
 );
 
+let stopCalculatorPlus: (() => void) | null = null;
 onMounted(() => {
+  installAnnouncer(); // the two screen-reader regions every page speaks through (a11y/announcer.ts)
+  stopCalculatorPlus = installCalculatorPlus();
   wideQuery?.addEventListener?.("change", onWideChange);
   installInventoryPagerJump();
   removeSkipLink = installSkipLink(document);
@@ -255,6 +260,7 @@ onBeforeUnmount(() => {
   observer?.disconnect();
   stopBodyObserver?.();
   removeSkipLink?.();
+  stopCalculatorPlus?.();
   stopAutoBackup();
   if (pendingSync) clearTimeout(pendingSync);
 });

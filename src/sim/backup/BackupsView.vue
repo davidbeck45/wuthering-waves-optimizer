@@ -59,7 +59,7 @@
       <p v-if="state === 'ready'" class="bk-muted mt-3" data-test-backups-kept>{{ HOW_KEPT_TEXT }}</p>
     </section>
 
-    <section class="bk-card bk-file" aria-labelledby="bk-file-title" data-test-backups-file>
+    <section id="restore-file" class="bk-card bk-file" aria-labelledby="bk-file-title" data-test-backups-file>
       <h2 id="bk-file-title" class="bk-h2">Restore from a file</h2>
       <p class="bk-muted">
         A copy you downloaded or shared from here (.json or .txt), or an export from Settings. You are asked before anything

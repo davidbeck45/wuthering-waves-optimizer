@@ -23,7 +23,7 @@
 
 <script lang="ts">
 import type { RouteLocationRaw } from "vue-router";
-import { IMPORT_ACCOUNT, IMPORT_ACCOUNT_TO } from "../display/terms";
+import { RESTORE_BACKUP, RESTORE_BACKUP_TO } from "../display/terms";
 
 export type EmptyIcon = "import" | "scan" | "build" | "search" | "team" | "go";
 
@@ -37,31 +37,34 @@ export interface EmptyWay {
   icon?: EmptyIcon;
 }
 
-/** The three ways an account gets into the app. One wording and one destination on every page that needs one. */
+/** A new player's first steps, in the order that works for someone who has nothing here yet: their echoes (a phone
+ *  reads screenshots, a PC can scan the game), then a character, and last a backup for the player who had an account
+ *  before. One wording and one destination on every page that needs them (batch 21 audit: shell-03, account-15,
+ *  consistency-02, copy-10). */
 export const ACCOUNT_WAYS: readonly EmptyWay[] = [
   {
-    id: "import",
-    title: IMPORT_ACCOUNT,
-    text: "Restore a Wuthering Tools export: characters, echoes and teams.",
-    action: "Open Backup & Restore",
-    to: IMPORT_ACCOUNT_TO,
-    icon: "import",
-  },
-  {
-    id: "scan",
-    title: "Scan echoes from phone screenshots",
-    text: "Read a batch of in-game Echo screenshots into your inventory.",
+    id: "echoes",
+    title: "Add your echoes",
+    text: "Read in-game Echo screenshots from your phone, or scan the game on a PC.",
     action: "Open Inventory",
     to: "/inventory",
     icon: "scan",
   },
   {
     id: "build",
-    title: "Build a character",
+    title: "Build your first character",
     text: "Pick a character in the calculator and give them a weapon and echoes.",
     action: "Open the calculator",
     to: "/",
     icon: "build",
+  },
+  {
+    id: "restore",
+    title: RESTORE_BACKUP,
+    text: "Used Wuthering Tools before? Bring back a backup or an export: characters, echoes and teams.",
+    action: "Open Backups",
+    to: RESTORE_BACKUP_TO,
+    icon: "import",
   },
 ];
 </script>
@@ -70,7 +73,7 @@ export const ACCOUNT_WAYS: readonly EmptyWay[] = [
 // Wuthering Tools+ — what a page shows when it has nothing to show yet (src/sim/README.md, "The shared page
 // pieces"). Six plus pages each wrote their own, with five wordings for the same import and two destinations
 // (batch 21 audit, consistency-02, copy-10). A page says in `title` what it would show and in `text` what is
-// missing; `account` adds the three ways an account gets in, the same on every page; `ways` is for a page whose way
+// missing; `account` adds a new player's three first steps, the same on every page; `ways` is for a page whose way
 // out is its own (a filter to clear is a button in the `actions` slot, not a way).
 //
 //   <EmptyState title="Rank the characters you have built" text="No character has a weapon equipped yet." account />
@@ -80,7 +83,7 @@ const props = withDefaults(
   defineProps<{
     title: string;
     text?: string;
-    /** add the three standard ways in (import, scan, build) */
+    /** add the three standard first steps (echoes, a character, restore a backup) */
     account?: boolean;
     /** the page's own ways out, before the standard ones */
     ways?: readonly EmptyWay[];

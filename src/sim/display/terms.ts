@@ -24,9 +24,11 @@ export const OWN_ENGINE = "this app's calculator";
 export const RILEY_ENGINE = "wuwa_calc";
 export const RILEY_ENGINE_FIRST = "Riley31415's wuwa_calc";
 
-/** The action that brings an account in, and where it lives. One name on every empty page. */
-export const IMPORT_ACCOUNT = "Import your account";
-export const IMPORT_ACCOUNT_TO = "/settings?section=backup-restore";
+/** Bringing back an account that was saved before, and where that is done: the Backups page's "Restore from a file",
+ *  which takes a backup from here as well as an export from Settings and asks before it replaces anything. One name
+ *  and one destination on every empty page. (A new player has no export: it is the LAST of the first steps.) */
+export const RESTORE_BACKUP = "Restore your backup";
+export const RESTORE_BACKUP_TO = "/backups#restore-file";
 
 /** The action that runs a page's scoring again. */
 export const SCORE_AGAIN = "Score again";

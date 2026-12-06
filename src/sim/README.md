@@ -6945,7 +6945,7 @@ needs is set smaller), `--plus-tap` (44px, in px on purpose: a phone that draws 
 | `InfoPop.vue` | an (i) that opens an explanation: `id`, `label`, `align`, slot `trigger` for a word instead of the (i). In the browser's top layer, a bottom sheet on a phone. It replaces a `title=` that was the only place a meaning lived |
 | `Notice.vue` | `tone` (info ok warn error neutral), `title`, `summary`, `collapsible` (+ `v-model:open`), `actions-always`, `dismissible`. One line until the reader asks for more. No live-region role of its own |
 | `StatTile.vue` | `label`, `value`, `unit`, `sub`, `to`, `tone`, slot `info`. Inside `.plus-stats` |
-| `EmptyState.vue` | `title`, `text`, `account` (the three ways an account gets in, one wording and one destination), `ways`, `compact`, `level`, slot `actions` |
+| `EmptyState.vue` | `title`, `text`, `account` (a new player's three first steps, one wording and one destination: add your echoes → `/inventory`, build your first character → `/`, restore your backup → `/backups#restore-file`), `ways`, `compact`, `level`, slot `actions` |
 
 The four with a small mark (the "More", an (i), a notice's line and its ✕) take a 44 px tap through a `::after`
 around the mark, so their own box measures 27 to 36 px: a probe that reads boxes lists them as small, and
@@ -6955,8 +6955,13 @@ around the mark, so their own box measures 27 to 36 px: a probe that reads boxes
 85.2K · `fmtPct` and `fmtSignedPct` from a fraction, `fmtPctPoints` and `fmtSignedPctPoints` from a value already in
 percent: 5.6%, +5.6%, −5.6% with U+2212 and no space · `fmtSeconds` 25.3s · `fmtAgo`, `fmtDate`, `fmtDateTime`), and
 "—" for a figure that is missing. `display/terms.ts` holds the wording of the figures and actions every page names
-(`DMG_ROT` "damage per rotation", `DPS_LONG`, `OWN_ENGINE`, `RILEY_ENGINE`, `IMPORT_ACCOUNT` and where it leads,
+(`DMG_ROT` "damage per rotation", `DPS_LONG`, `OWN_ENGINE`, `RILEY_ENGINE`, `RESTORE_BACKUP` and where it leads,
 `SCORE_AGAIN`).
+
+**Saying something to a screen reader:** `a11y/announcer.ts` `announce(text, urgent?)`, through two live regions
+that PlusShell puts on the page when the app mounts (a region must exist before its words arrive). A long compute
+keeps `display/WorkStatus.vue`. **The calculator from outside:** `calculator/install.ts` `installCalculatorPlus()`
+runs once per app mount, the one place a guard or a default for Ryan's calculator is installed.
 
 **CSS for a screen that is not ours** goes in `ui/screens/<screen>.css` (`calculator`, `inventory`, `teams`,
 `convene`, `settings`, `info`, `shell`, `dialogs`, `riley`), one file per screen so two pieces of work never join a
