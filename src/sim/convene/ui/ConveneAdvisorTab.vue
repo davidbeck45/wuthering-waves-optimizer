@@ -3,7 +3,7 @@
        scored by the app's engine on your own builds. Engine and simulator numbers only. -->
   <div class="convene-advisor" data-test-convene-advisor>
     <header class="mb-5 flex flex-wrap items-end gap-x-4 gap-y-3">
-      <!-- phones: the intro takes the whole row and Re-score sits under it (a 0 basis squeezed the text beside it) -->
+      <!-- phones: the intro takes the whole row and Score again sits under it (a 0 basis squeezed the text beside it) -->
       <div class="min-w-0 flex-1 max-sm:basis-full">
         <h1 class="text-2xl font-semibold md:text-3xl">Pull advisor <span class="block text-base font-normal text-base-content/50 sm:inline sm:text-[length:inherit]"><span class="max-sm:hidden">· </span>damage per Astrite</span></h1>
         <p class="mt-1 max-w-3xl text-sm text-base-content/70">
@@ -20,7 +20,7 @@
         <span v-if="scoredAt != null && !running" class="text-xs text-base-content/60" data-test-convene-advisor-scored :title="scoredTitle">Scored {{ fmtAgo(scoredAt, now) }}</span>
         <button type="button" class="btn btn-sm" :disabled="running || !targets.length" data-test-convene-advisor-rescore @click="score(true)">
           <span v-if="running" class="loading loading-spinner loading-xs"></span>
-          {{ running ? "Scoring…" : "Score again" }}
+          {{ running ? "Scoring…" : SCORE_AGAIN }}
         </button>
       </div>
     </header>
@@ -260,6 +260,7 @@ import { useCharacterStore } from "../../../stores/character";
 import { useInventoryStore } from "../../../stores/inventory";
 import { useTeamRotationsStore } from "../../../stores/teamRotations";
 import { fmtAgo, fmtDateTime } from "../../display/format";
+import { SCORE_AGAIN } from "../../display/terms";
 import { adviceKey, adviceLines, poolPityNow, readSavedAdvice, writeSavedAdvice } from "../advisorSaved";
 import { refinementOf, sequenceOf } from "../../myRankings/rankRoster";
 import { scoreAdvisorTargets } from "../advisorEngine";
