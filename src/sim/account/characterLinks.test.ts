@@ -19,7 +19,7 @@ describe("characterLinks: every plus tool that takes one character", () => {
     expect(characterLinks("Aemeath", true, { team: ["Aemeath", null, "Chisa"] }).map((x) => x.id)).toEqual(["cost", "weapons", "echo-lab", "buffs"]);
   });
 
-  it("not set up (no weapon): only Team buffs, which lists what anyone can receive", () => {
+  it("not set up (no weapon): only the Buff finder, which lists what anyone can receive", () => {
     expect(characterLinks("Aemeath", false, { team: ["Aemeath", "Chisa", "Denia"] }).map((x) => x.id)).toEqual(["buffs"]);
   });
 

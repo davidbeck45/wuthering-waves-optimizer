@@ -21,7 +21,7 @@ function seed() {
 }
 
 describe("Back from a drawer's tool returns to the drawer", () => {
-  it("a drawer opened by a press is in the address, Back from Team buffs reopens it, and closing takes it off", () => {
+  it("a drawer opened by a press is in the address, Back from the Buff finder reopens it, and closing takes it off", () => {
     cy.viewport(412, 915);
     cy.visit("/account", seed());
     cy.get('[data-test-account-card="Cartethyia"]', { timeout: 60000 }).should("be.visible");

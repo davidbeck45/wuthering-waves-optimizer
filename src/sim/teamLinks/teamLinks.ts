@@ -1,6 +1,6 @@
 // Wuthering Tools+ — the plus team tools one team can open, as one link set every team page shares (batch 21, seam S5):
 // its wuwa_calc cue card and fight timeline (/rotation, the composition at the account), the energy check, Build my
-// team, the buffs its first member can receive (/buffs?for=) and the ToA check. A saved team carries its id, so Energy
+// team, the buffs its first member can receive (/buffs?for=) and the Tower check. A saved team carries its id, so Energy
 // and Build my team open on that team; an unsaved one is named by its three members. The page a strip sits on leaves
 // its own link out (`omit`). Pure: the links and the words, so TeamPlusLinks.vue and the pages that show a strip stay
 // thin views.
@@ -29,7 +29,7 @@ export interface TeamLinkOptions {
   omit?: TeamLinkId | ReadonlyArray<TeamLinkId> | null;
   /** the exact /rotation target when the page has one (one of Riley's rows); else the composition */
   rotationTarget?: RotationTarget | null;
-  /** whose received buffs the Team buffs link lists; default the first member */
+  /** whose received buffs the Buff finder link lists; default the first member */
   buffsFor?: string | null;
 }
 
@@ -84,9 +84,9 @@ export function teamPlusLinks(chars: ReadonlyArray<string>, opts: TeamLinkOption
         : "Echoes for all three from your inventory, planned for this team together",
     },
     ...(buffsFor
-      ? [{ id: "buffs" as const, label: "Team buffs", to: buffsLinkOf(buffsFor), title: `Every buff ${characterShortName(buffsFor)} can receive, and who in the game gives it` }]
+      ? [{ id: "buffs" as const, label: "Buff finder", to: buffsLinkOf(buffsFor), title: `Every buff ${characterShortName(buffsFor)} can receive, and who in the game gives it` }]
       : []),
-    { id: "endgame", label: "ToA check", to: "/endgame", title: "This season's Tower of Adversity floors against the teams you can field" },
+    { id: "endgame", label: "Tower check", to: "/endgame", title: "This season's Tower of Adversity floors against the teams you can field" },
   ];
   return all.filter((l) => !omit.has(l.id));
 }

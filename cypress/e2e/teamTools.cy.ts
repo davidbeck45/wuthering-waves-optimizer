@@ -52,7 +52,7 @@ describe("team tools strip", () => {
     cy.get("[data-test-build-team-team]", { timeout: 30000 }).should("contain.text", "Cartethyia");
   });
 
-  it("opens Team buffs on the team's main DPS, not on the member wuwa_calc lists first (check-teamtools)", () => {
+  it("opens the Buff finder on the team's main DPS, not on the member wuwa_calc lists first (check-teamtools)", () => {
     // Riley's run lists Mornye first in Aemeath · Mornye + Lynae; the buffs a support receives are not the question
     cy.viewport(412, 915);
     cy.visit("/rotation#chars=Aemeath,Mornye,Lynae", seed());

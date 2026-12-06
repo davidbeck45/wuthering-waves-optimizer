@@ -76,7 +76,7 @@ const props = withDefaults(
     rotationTarget?: RotationTarget | null;
     /** the strip alone: no measurement, no DPS line */
     linksOnly?: boolean;
-    /** whose received buffs Team buffs lists (the main DPS when the page knows it); default the first member */
+    /** whose received buffs the Buff finder link lists (the main DPS when the page knows it); default the first member */
     buffsFor?: string | null;
   }>(),
   { teamId: null, omit: null, only: null, rotationTarget: null, linksOnly: false, buffsFor: null },
