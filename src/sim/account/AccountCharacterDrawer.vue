@@ -112,6 +112,7 @@
             <span v-if="v.row.note" class="dr-inv__note">{{ v.row.note }}</span>
             <span v-if="!v.row.team && v.row.teamNote" class="dr-inv__note">no team figure: {{ v.row.teamNote }}</span>
             <RouterLink :to="v.row.link.to" class="btn btn-outline btn-xs dr-own__go" :data-test-account-drawer-own-go="v.row.id" @click="close">{{ v.row.link.label }}</RouterLink>
+            <RouterLink v-if="v.row.alsoLink" :to="v.row.alsoLink.to" class="btn btn-outline btn-xs dr-own__go" :data-test-account-drawer-own-also="v.row.id" @click="close">{{ v.row.alsoLink.label }}</RouterLink>
           </li>
         </ul>
         <p v-if="own.echoLine" class="dr__note" data-test-account-drawer-own-echo>{{ own.echoLine }}</p>

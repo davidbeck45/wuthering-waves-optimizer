@@ -83,6 +83,9 @@
             {{ v.row.link.label }}
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-3.5" aria-hidden="true"><path d="M5 12h14m-5-5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round" /></svg>
           </RouterLink>
+          <RouterLink v-if="v.row.alsoLink" :to="v.row.alsoLink.to" class="btn btn-outline btn-xs own-row__go" :data-test-account-own-also="v.row.id">
+            {{ v.row.alsoLink.label }}
+          </RouterLink>
         </li>
       </template>
     </ol>

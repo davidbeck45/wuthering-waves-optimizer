@@ -17,6 +17,7 @@ import type { EchoCheck, EchoUpgrade } from "./echoCheck";
 import type { TeamRequest } from "../buildTeam/buildTeam";
 import { characterDisplayName, characterShortName } from "../display/names";
 import { isSetUp } from "../myRankings/rankRoster";
+import { buildTeamLinkOf } from "../teamLinks/teamLinks";
 import { compact as compactNum, pct } from "../myRankings/format";
 import { parsePresetName } from "../presets/presetName";
 import { echoName, slotLabel } from "../echoLab/echoLabView";
@@ -61,6 +62,9 @@ export interface OwnRow {
   /** a second line: the ER floor a re-gear meets, buffs it switches on, the chance a spare echo is kept */
   note: string | null;
   link: OwnLink;
+  /** a second way to act on it, beside `link`: an Energy Regen row's "Re-gear <name> for this team" (Build my team on
+   *  that team, that member alone; batch 21, ideas-02) */
+  alsoLink?: { label: string; to: string };
 }
 
 export interface TunerState {
@@ -281,6 +285,10 @@ export function energyRows(views: readonly TeamView[], characters: Record<string
         figure: { text: pct1(c.short), caption: "ER short" },
         note: reach,
         link: { label: "Open Energy check", to: view.source === "saved" ? { path: "/energy", query: { team: view.id } } : { path: "/energy" } },
+        alsoLink: {
+          label: `Re-gear ${characterShortName(c.characterId)} for this team`,
+          to: buildTeamLinkOf(view.characterIds, { savedTeamId: view.source === "saved" ? view.id : null, only: c.characterId }),
+        },
       });
     }
   }
