@@ -7476,3 +7476,18 @@ Since his 87afee7 a run is 4 rotations, the opener and loops 1 to 3, ending on l
   and `name`); without that it found no resonator and checked nothing.
 - Riley commented out the Matrix pieces of Cartethyia, Ciaccona, Lupa, Phrolova and Zani: their briefs say "None
   modelled".
+
+## The second check of the 87afee7 regeneration (batch 22, lane "check-data", 2026-12-06)
+
+- **The Matrix plan says whose Matrix Buff it carries.** `matrixBuffsOf()` (`matrix/matrixPlan.ts`) reads the solve's
+  own `matrix` flag per member over every team the account can field; the rules fold on `/matrix` names who has one
+  ("▲ on a card") and says the simulator models none for the rest, "also where the game gives them one". No list: when
+  Riley puts a piece back (or comments one out), the sentence follows his kits. On his 87afee7 the five whose pieces he
+  commented out stay in the plan without their ▲.
+- **A kit played only from some sequence up.** `OnAccount.firstLoop` (`kits/onAccount.ts`) is the lowest `minSequence`
+  of the kit's builds; below it the brief's "On your account" says "Riley's engine has no loop for Aalto below S1: one
+  loop from S1 up." instead of "one loop at every level" (Aalto from S1, Havoc Rover from S6 since 87afee7), so the
+  brief and the Rotation presets modal's breakpoints agree.
+- **The investment plan and Farm next on one loop.** When a character's best own loop is the team's own loop (Cartethyia
+  on the stock Ciaccona + Chisa loop since this regeneration), an upgrade adds the same damage to both: the tests hold
+  the team figure to that identity (1e-9) instead of a closeness bound between two loops.
