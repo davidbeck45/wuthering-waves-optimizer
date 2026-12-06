@@ -72,19 +72,20 @@ describe("wuwa_calc stock presets", () => {
     everyCardIsFieldable();
   });
 
+  // the S6R5 loop sits beside Lynae + Qiuyuan since Riley's 87afee7 (beside Lynae + Iuno until his f63d70a)
   it("lists Lily's own loop on her released kit: no motion value differs from the game's", () => {
     openPresetsOf("Lily", "Lily");
-    cy.contains("[data-test-rotations-presets] .card", "Lily S6 Lullaby R5 · Lynae + Iuno · S6R5 (wuwa_calc)")
+    cy.contains("[data-test-rotations-presets] .card", "Lily S6 Lullaby R5 · Lynae + Qiuyuan · S6R5 (wuwa_calc)")
       .invoke("text")
-      .should("match", /Team: Lynae \+ Iuno: [\d,]+ DPS for Lily of [\d,]+ team DPS/)
+      .should("match", /Team: Lynae \+ Qiuyuan: [\d,]+ DPS for Lily of [\d,]+ team DPS/)
       // her kit was the 3.8 beta's until Riley's 2026-11-21 update, and the card listed the values that differed
       .and("not.match", /differ/);
     everyCardIsFieldable();
-    cy.contains("[data-test-rotations-presets] .card", "Lily S6 Lullaby R5 · Lynae + Iuno · S6R5 (wuwa_calc)").within(() => {
+    cy.contains("[data-test-rotations-presets] .card", "Lily S6 Lullaby R5 · Lynae + Qiuyuan · S6R5 (wuwa_calc)").within(() => {
       cy.contains("button", "Import").click({ force: true });
     });
     cy.get("[data-test-rotations-presets-modal]").should("not.have.attr", "open");
-    cy.get('[data-test-rotation-item-by-name*="Lynae + Iuno"]').should("exist");
+    cy.get('[data-test-rotation-item-by-name*="Lynae + Qiuyuan"]').should("exist");
   });
 
   // 2026-11-04: each state keeps three loops the app can play, whatever its best ran beside. Hiyuki's only stock build
