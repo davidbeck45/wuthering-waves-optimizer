@@ -234,7 +234,7 @@
     <Teleport to="body">
       <div v-if="sheet" class="wv-sheet" data-test-weapons-sheet>
         <div class="wv-sheet__backdrop" @click="sheet = false"></div>
-        <div class="wv-sheet__panel" role="dialog" aria-modal="true" aria-label="Weapon value options">
+        <div ref="sheetPanel" class="wv-sheet__panel" role="dialog" aria-modal="true" aria-label="Weapon value options">
           <div class="wv-sheet__grip" aria-hidden="true"></div>
           <div class="wv-sheet__head">
             <span>Options</span>
@@ -276,7 +276,7 @@
 // fieldable team (weaponValue.ts, this app's engine), as one sortable bar chart; and the selector chooser
 // (SelectorChooser.vue: which standard 5★ / Moonlit Path pick helps this account most). Data: useWeaponValueData.ts;
 // view model: weaponValueView.ts. `?focus=<id>` opens that character's row once scored (the /my-rankings link).
-import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
+import { computed, defineAsyncComponent, onMounted, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import Nav from "../../components/navigation/Nav.vue";
 import { useDocumentTitle } from "../../composables/useDocumentTitle";
@@ -291,6 +291,7 @@ import { useSavedNote } from "../persist/useSavedNote";
 import { onAccountAdopted } from "../storage/crossTabSync";
 import { PREFS_KEY, at, axisOf, axisTicks, barModel, filterBars, filterCounts, kpisOf, pctFine, readPrefs, sortBars, unscored, type FilterKey, type Scope, type SortKey, type WeaponPrefs } from "./weaponValueView";
 import { scrollBehavior } from "../a11y/shellA11y"; // smooth unless the system asks for less motion
+import { useModalSheet } from "../a11y/modalSheet";
 
 // the selector tab carries the wuwa_calc client (a worker on first use): its own chunk, loaded when the tab opens
 const SelectorChooser = defineAsyncComponent(() => import("./SelectorChooser.vue"));
@@ -414,16 +415,11 @@ watch(
   { immediate: true },
 );
 
-// ---- the phone options sheet
+// ---- the phone options sheet: modal for the keyboard too — focus moves in, Tab stays inside, Escape closes, focus goes
+// back to the Options button (it was aria-modal with focus left behind it: batch 21 audit, gear-more-07)
 const sheet = ref(false);
-function onKey(event: KeyboardEvent): void {
-  if (event.key === "Escape") sheet.value = false;
-}
-watch(sheet, (open) => {
-  if (open) document.addEventListener("keydown", onKey);
-  else document.removeEventListener("keydown", onKey);
-});
-onBeforeUnmount(() => document.removeEventListener("keydown", onKey));
+const sheetPanel = ref<HTMLElement | null>(null);
+useModalSheet(sheetPanel, sheet, () => (sheet.value = false));
 
 onAccountAdopted(() => void refresh());
 onMounted(() => {

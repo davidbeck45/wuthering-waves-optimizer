@@ -236,9 +236,19 @@ describe("weapon value", () => {
       expectNoHorizontalScroll(`/weapons ${width} px (row open)`);
       cy.get("[data-test-weapons-options]").should("be.visible").click();
       cy.get("[data-test-weapons-sheet]").should("be.visible");
+      // modal for the keyboard (gear-more-07): focus is inside the sheet and the page behind it is inert
+      cy.focused().should(($el) => expect($el[0].closest("[data-test-weapons-sheet]"), "focus inside the sheet").to.exist);
+      cy.get("[data-test-weapons]").should(($page) => expect($page[0].closest("[inert]"), "the page behind is inert").to.exist);
       cy.get('[data-test-weapons-sheet-scope="own"]').click();
       cy.get("[data-test-weapons-sheet-close]").click();
       cy.get("[data-test-weapons-sheet]").should("not.exist");
+      cy.focused().should("have.attr", "data-test-weapons-options");
+      // Escape closes it from anywhere, focus back on the button
+      cy.get("[data-test-weapons-options]").click();
+      cy.get("[data-test-weapons-sheet]").should("be.visible");
+      cy.focused().type("{esc}");
+      cy.get("[data-test-weapons-sheet]").should("not.exist");
+      cy.focused().should("have.attr", "data-test-weapons-options");
       cy.get('[data-test-weapons-tab="selector"]').click();
       cy.get('[data-test-weapons-pool="standard-weapon"]').click();
       cy.get("[data-test-weapons-pick]", { timeout: 60000 }).should("have.length", 10);
