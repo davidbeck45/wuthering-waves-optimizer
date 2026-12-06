@@ -92,7 +92,7 @@ describe("investment plan", () => {
     expect(byKind("weapon").length).toBeLessThanOrEqual(1);
   });
 
-  it("re-scores her strongest fieldable team with the upgrade, exactly as the rankings score it", () => {
+  it("re-scores Cartethyia's strongest fieldable team with the upgrade, exactly as the rankings score it", () => {
     const team = bestFieldableTeam(ranking.teams, "Cartethyia")!;
     expect(team).toBeTruthy();
     expect(team.unarmed).toEqual([]);
@@ -102,14 +102,18 @@ describe("investment plan", () => {
       expect(item.team!.base).toBeCloseTo(team.avgDamage, 6);
       expect(item.team!.gain).toBeCloseTo(item.team!.avgDamage / item.team!.base - 1, 12);
     }
-    // The own gain is read on Cartethyia's best own loop (the Suisui + Ciaccona stock loop), the team gain on this
-    // team's loop (Ciaccona + Chisa), where the two unbuilt teammates add under 1 % of the damage: two loops that answer
-    // an upgrade within about 1 % of each other, in either order. Until Riley's 4745416 the team's read lower on every
-    // item (R5: 11.288 % against 11.405 %) and the test said "by less", as if it were a rule; on his regenerated loops
-    // it reads higher (11.359 % against 11.267 %). What holds is that the two agree closely.
-    const r5 = byKind("refine").find((r) => r.label === "R5")!;
-    expect(r5.team!.gain).toBeGreaterThan(0);
-    expect(Math.abs(r5.team!.gain / r5.gain - 1)).toBeLessThan(0.03);
+    // Since Riley's 87afee7 regeneration Cartethyia's best own loop is the stock Ciaccona + Chisa loop, the same loop the
+    // team figure reads: the own base is Cartethyia's slot of that team, and the teammates' damage does not move with
+    // Cartethyia's upgrade, so every item adds the same damage to the team as to Cartethyia (team gain = own gain x
+    // Cartethyia's share of the team, 95.26 % here). The 3 % closeness bound this replaces stood on two different loops
+    // (own: Suisui + Ciaccona, team: Ciaccona + Chisa) that happened to answer an upgrade within about 1 %.
+    const slot = team.characterIds.indexOf("Cartethyia");
+    for (const item of plan.items) {
+      expect(item.base, item.id).toBeCloseTo(team.perSlot[slot], 3);
+      const added = item.avgDamage - item.base;
+      expect(added, item.id).toBeGreaterThan(0);
+      expect(Math.abs((item.team!.avgDamage - item.team!.base) / added - 1), item.id).toBeLessThan(1e-9);
+    }
   });
 
   it("skips the team figure when the team runs another saved build of hers", async () => {

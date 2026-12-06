@@ -298,11 +298,14 @@ describe("Farm next: team figures", () => {
       expect(team.expectedDamage).toBeCloseTo(team.expectedGain * team.base, 6);
       expect(team.pGain).toBeGreaterThanOrEqual(0);
       expect(team.pGain).toBeLessThanOrEqual(1);
-      // the own figure is read on Cartethyia's best own loop, the team's on this team's loop, where the two unbuilt
-      // teammates add under 1 % of the damage: the two agree within about 1 %, in either order (the team's read lower
-      // until Riley's 4745416; 0.5855 % against 0.5805 % on his regenerated loops; see investPlan.test.ts)
-      expect(Math.abs(team.expectedGain / row.expectedGain - 1)).toBeLessThan(0.03);
+      // Cartethyia's best own loop is the team's loop (the stock Ciaccona + Chisa loop, since Riley's 87afee7
+      // regeneration), and an echo of Cartethyia's moves no teammate's damage: a try adds the same expected damage to the
+      // team as to Cartethyia, exactly (enumerated). The 3 % closeness bound this replaces stood on two different loops
+      // that happened to answer within about 1 % (see investPlan.test.ts).
+      expect(row.method).toBe("exact");
       expect(team.expectedGain).toBeGreaterThan(0);
+      expect(team.base).toBeGreaterThan(row.base);
+      expect(Math.abs((team.expectedGain * team.base) / (row.expectedGain * row.base) - 1)).toBeLessThan(1e-9);
 
       // the team figure with no substats is one exact team re-score
       const lab = (await prepareCharacter(session, "Cartethyia"))!;
