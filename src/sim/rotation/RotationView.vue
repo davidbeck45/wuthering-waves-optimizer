@@ -92,6 +92,8 @@
           @subs="setSubs"
           @variant="setVariant"
         />
+        <!-- the same team on the other team pages (batch 21 S5): Energy, Build my team, its buffs, ToA; this page's two tabs left out -->
+        <TeamPlusLinks :character-ids="memberKeys" :team-id="savedId" :rotation-target="toolsTarget" :omit="['cue', 'timeline']" links-only class="mb-4" />
         <CueCard v-if="parsed.tab === 'cue'" :model="model" :plan="plan" :hues="hues" :prefs="prefs" :title="heading" :spread-label="spreadLabel" />
         <RotationTimeline v-else :model="model" :plan="plan" :hues="hues" :prefs="prefs" />
       </template>
@@ -124,6 +126,9 @@ import RotationPicker from "./RotationPicker.vue";
 import RotationTimeline from "./RotationTimeline.vue";
 import { membersOfCode } from "./teamCode";
 import { useRotationRun } from "./useRotationRun";
+import TeamPlusLinks from "../teamLinks/TeamPlusLinks.vue";
+import { savedTeamOf } from "../teamLinks/teamLinks";
+import { useTeamRotationsStore } from "../../stores/teamRotations";
 import "./rotation.css";
 
 const TABS: Array<{ value: RotationTab; label: string }> = [
@@ -147,6 +152,11 @@ const { phase, run, model, plan, problem, notice, variants, hues, progress, team
   accounts,
 );
 
+// the team's three as the other team pages name them, and the saved team they are (when exactly one is)
+const memberKeys = computed(() => run.value?.members.map((m) => m.appKey) ?? []);
+const teamsStore = useTeamRotationsStore();
+const savedId = computed(() => (memberKeys.value.length === 3 ? savedTeamOf(memberKeys.value, (teamsStore.teams ?? []) as Array<{ id: string; characterIds: Array<string | null> }>) : null));
+const toolsTarget = computed(() => guardedTarget(parsed.value.target, memberKeys.value));
 const exactRow = computed(() => parsed.value.target?.kind === "team" && !!parsed.value.target.rowKey);
 // what the loop asks of the hands: inputs a minute off the cue card's own chips (effort.ts)
 const effort = computed(() => (model.value ? effortOf(model.value) : null));

@@ -201,6 +201,8 @@
           </span>
           <RouterLink to="/teams" class="btn btn-sm">Open Teams</RouterLink>
         </div>
+        <!-- the same team on the other team pages (batch 21 S5): practise it on the cue card, check its Energy, its buffs -->
+        <TeamPlusLinks :character-ids="memberIds" :team-id="team.id || null" omit="build" links-only class="mt-4" />
       </template>
 
       <!-- the save bar: sticky on a phone -->
@@ -251,6 +253,7 @@ import BuildTeamPicker from "./BuildTeamPicker.vue";
 import BuildTeamPlanCard from "./BuildTeamPlanCard.vue";
 import BuildTeamResultCard from "./BuildTeamResultCard.vue";
 import BuildTeamSwitch from "./BuildTeamSwitch.vue";
+import TeamPlusLinks from "../teamLinks/TeamPlusLinks.vue";
 import { memberAfter, menuErPercent, teamSlotRotation } from "./buildTeam";
 import { buildNameFor, saveFailedText, UNDO_CHANGED_TEXT, UndoRefused } from "./apply";
 import { compactNum, conflictText, deltaText, deltaTone, fmtInt, runSummary, teamChangeNote, teamTickNote, undoConfirm, undoDoneText } from "./buildTeamView";

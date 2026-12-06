@@ -1,0 +1,54 @@
+// Wuthering Tools+ (batch 21, teamtools-06 / ideas-01): one team-tools strip carries a team between its pages —
+// /rotation's cue card links to Energy, Build my team, its buffs and ToA for the same three (the saved team's id when
+// one saved team is these three), with the page's own tabs left out. Phone, v3 UI, 130 % text: the strip's links are
+// finger-sized and the strip fits. Seeded like fightPages.cy.ts: the Cartethyia optimizer fixture and one saved team
+// that is one of wuwa_calc's compositions (Cartethyia + Ciaccona + Chisa).
+import { configOptimizer } from "./calculator/data/Cartethyia/data";
+
+const team = (id: string, name: string, characterIds: string[]) => ({ id, name, characterIds, buildIds: [null, null, null], actions: [], duration: null, enemyConfig: {} });
+
+function seed() {
+  const character = JSON.parse(configOptimizer.data.character);
+  return {
+    onBeforeLoad(win: Window) {
+      win.localStorage.setItem("character", JSON.stringify(character));
+      win.localStorage.setItem("inventory", configOptimizer.data.inventory);
+      win.localStorage.setItem("teamRotations", JSON.stringify({ teams: [team("tt-t1", "Cartethyia · Ciaccona · Chisa", ["Cartethyia", "Ciaccona", "Chisa"])], favoriteTeamIds: [], favoritePresetNames: [] }));
+      const settings = JSON.parse(win.localStorage.getItem("settings") ?? "{}");
+      settings.config = { ...settings.config, useClassicUi: false };
+      win.localStorage.setItem("settings", JSON.stringify(settings));
+    },
+    onLoad(win: Window) {
+      const style = win.document.createElement("style");
+      style.textContent = "html { font-size: 130%; }";
+      win.document.head.appendChild(style);
+    },
+  };
+}
+
+const ENGINE = { timeout: 90000 };
+
+describe("team tools strip", () => {
+  it("takes /rotation's team to Build my team and Energy as the same saved team, on a 412 px phone at 130 % text", () => {
+    cy.viewport(412, 915);
+    cy.visit("/rotation#chars=Cartethyia,Ciaccona,Chisa", seed());
+    cy.get('[data-test-rotation-block="loop1"]', ENGINE).should("exist");
+    cy.get("[data-test-team-tools]").should("be.visible");
+    // the page's own two tabs are not repeated
+    cy.get('[data-test-team-tools] [data-test-team-plus-link="cue"]').should("not.exist");
+    cy.get('[data-test-team-tools] [data-test-team-plus-link="timeline"]').should("not.exist");
+    cy.get('[data-test-team-tools] [data-test-team-plus-link="energy"]').should("have.attr", "href", "/energy?team=tt-t1");
+    cy.get('[data-test-team-tools] [data-test-team-plus-link="buffs"]').should("have.attr", "href").and("match", /^\/buffs\?for=/);
+    // finger-sized, and the strip does not run past the screen
+    cy.get("[data-test-team-tools] a").each(($a) => {
+      expect($a[0]!.getBoundingClientRect().height, $a.text()).to.be.at.least(44);
+    });
+    cy.get("[data-test-team-tools]").then(($nav) => {
+      expect($nav[0]!.getBoundingClientRect().right).to.be.at.most(412);
+    });
+    cy.get('[data-test-team-tools] [data-test-team-plus-link="build"]').click();
+    cy.location("pathname").should("eq", "/build-team");
+    cy.location("search").should("eq", "?team=tt-t1");
+    cy.get("[data-test-build-team-team]", { timeout: 30000 }).should("contain.text", "Cartethyia");
+  });
+});

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseRotationHash } from "../rotation/hash";
-import { buildTeamLinkOf, notSetUpText, rankingsLinkOf, rotationLinkOf, savedTeamIdFor, teamCharsOf, teamPlusLinks } from "./teamLinks";
+import { buildTeamLinkOf, notSetUpText, rankingsLinkOf, rotationLinkOf, savedTeamIdFor, savedTeamOf, teamCharsOf, teamPlusLinks } from "./teamLinks";
 
 const TEAM = ["Aemeath", "Mornye", "Lynae"];
 const at = (to: string) => new URL(to, "https://x.test");
@@ -85,6 +85,13 @@ describe("Teams page → plus team tools", () => {
     expect(savedTeamIdFor(TEAM, "b", teams)).toBeNull();
     expect(savedTeamIdFor(TEAM, "gone", teams)).toBeNull();
     expect(savedTeamIdFor(TEAM, null, teams)).toBeNull();
+  });
+
+  it("finds the one saved team that is these three, and none when two are", () => {
+    const one = [{ id: "a", characterIds: ["Lynae", "Aemeath", "Mornye"] }, { id: "b", characterIds: ["Jinhsi", "Verina", "Shorekeeper"] }];
+    expect(savedTeamOf(TEAM, one)).toBe("a");
+    expect(savedTeamOf(TEAM, [...one, { id: "c", characterIds: ["Mornye", "Lynae", "Aemeath"] }])).toBeNull();
+    expect(savedTeamOf(["Jinhsi", "Verina", "Lynae"], one)).toBeNull();
   });
 
   it("says which members wuwa_calc ran without the account's build", () => {

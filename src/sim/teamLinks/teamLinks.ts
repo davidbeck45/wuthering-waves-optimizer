@@ -118,6 +118,17 @@ export function savedTeamIdFor(
   return a === b ? id : null;
 }
 
+/** The one saved team that is these three (any order), for a page that names a team by its members (/rotation): null
+ *  when none is, or when two saved teams are (nothing tells which). */
+export function savedTeamOf(chars: ReadonlyArray<string>, teams: ReadonlyArray<{ id: string; characterIds: ReadonlyArray<string | null> }>): string | null {
+  const want = [...chars].sort().join("+");
+  const hits = teams.filter((t) => {
+    const ids = teamCharsOf(t.characterIds);
+    return ids != null && [...ids].sort().join("+") === want;
+  });
+  return hits.length === 1 ? hits[0]!.id : null;
+}
+
 /** The members wuwa_calc ran without the account's build (not set up in the calculator), said the way /rotation says
  *  it — "Mornye and Lynae are not set up in the calculator, so wuwa_calc runs them at S0 R1." — or "" when every
  *  member is the player's own. Without it the panel's "at your account" DPS reads as the player's. */
