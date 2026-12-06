@@ -28,4 +28,30 @@ describe("ToA clear check on a phone (/endgame)", () => {
       cy.get("[data-test-toa-cancel]").should("be.visible");
     });
   });
+
+  it("keeps the season badge and the countdown each on one line at 360 px, 130 % text", () => {
+    cy.viewport(360, 800);
+    // a countdown in hours and minutes ("23 h 49 m"), the longest it reads: season 42 ends 2026-12-06 20:00 UTC
+    cy.clock(Date.UTC(2026, 11, 5, 20, 11), ["Date"]);
+    cy.visit("/endgame", {
+      onBeforeLoad(win: Window) {
+        win.localStorage.setItem("wtplus:endgame:prefs", JSON.stringify({ v: 1, region: "asia", usePace: false }));
+        const settings = JSON.parse(win.localStorage.getItem("settings") ?? "{}");
+        settings.config = { ...settings.config, useClassicUi: false, theme: "light" };
+        win.localStorage.setItem("settings", JSON.stringify(settings));
+        win.document.documentElement.style.fontSize = "130%";
+      },
+    });
+    cy.get("[data-test-toa-season-badge]", { timeout: 30000 }).should("be.visible");
+    cy.get("[data-test-toa-season-badge]").then(($b) => {
+      const b = $b[0]!;
+      // one line: the text fits the pill's box (it broke to "Season / 42" with "42" hanging under the pill)
+      expect(b.scrollHeight, "the badge's text height against its box").to.be.at.most(b.clientHeight + 1);
+      expect(b.scrollWidth, "the badge's text width against its box").to.be.at.most(b.clientWidth + 1);
+    });
+    cy.get("[data-test-toa-countdown]").then(($c) => {
+      // "23 h 49 m" on one line: one client rect for the countdown's text
+      expect($c[0]!.getClientRects().length, "the countdown's lines").to.eq(1);
+    });
+  });
 });

@@ -7,9 +7,10 @@
     >
       <template #actions>
       <div v-if="status.entry" class="toa-season rounded-box border border-base-300 bg-base-100 px-3 py-2 shadow-sm w-full sm:w-auto" data-test-toa-season>
-        <div class="flex items-center gap-2">
-          <span class="badge badge-primary badge-sm font-semibold" data-test-toa-season-badge>Season {{ status.entry.season }}</span>
-          <span v-if="status.current" class="text-sm"
+        <!-- wraps between its two parts, never inside one: at 360 px / 130 % "Season 42" broke out of its pill -->
+        <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span class="badge badge-primary badge-sm font-semibold shrink-0 whitespace-nowrap" data-test-toa-season-badge>Season {{ status.entry.season }}</span>
+          <span v-if="status.current" class="text-sm whitespace-nowrap"
             >resets in <b class="tabular-nums" data-test-toa-countdown>{{ countdown(status.endsAt!, now) }}</b></span
           >
           <span v-else class="text-sm text-warning font-semibold">ended</span>
