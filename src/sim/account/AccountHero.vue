@@ -102,14 +102,16 @@
         <div class="kpi__sub"><span class="max-md:hidden">of the echoes in your inventory</span><span class="md:hidden">equipped</span></div>
       </div>
       <div class="kpi" data-test-account-kpi="teams">
-        <div class="kpi__label"><span class="max-md:hidden">Teams you can field</span><span class="md:hidden">Teams</span></div>
+        <!-- the phone tile is too narrow for the whole label at 130 % text ("Teams you c…"); "Teams" alone read as the
+             saved teams, which /my-rankings counts (batch 21, account-06) -->
+        <div class="kpi__label"><span class="max-md:hidden">Teams you can field</span><span class="md:hidden">Fieldable</span></div>
         <div class="kpi__value">
           <!-- teams are scored after the characters: "…" until the first one lands, then "N so far" until the end -->
           <template v-if="kpis.fieldable !== null && !(status.state === 'running' && !kpis.fieldable)">{{ kpis.fieldable }}<span v-if="status.state === 'running'" class="kpi__of" data-test-account-kpi-sofar> so far</span></template>
           <span v-else class="kpi__dash">…</span>
         </div>
         <div class="kpi__meter kpi__meter--none"></div>
-        <div class="kpi__sub"><span class="max-md:hidden">{{ kpis.teamsFieldable }} of your {{ kpis.teams }} saved · the rest stock</span><span class="md:hidden">saved + stock</span></div>
+        <div class="kpi__sub" data-test-account-kpi-teams-sub>{{ teamsSubLine(kpis.fieldable, kpis.teamsFieldable) }}</div>
       </div>
       <div class="kpi" data-test-account-kpi="score">
         <div class="kpi__label"><span class="max-md:hidden">Avg Build Score</span><span class="md:hidden">Build Score</span></div>
@@ -142,7 +144,7 @@ import { getGradeForSubstatScorePercent } from "../../echoes/rating";
 import ExplainButton from "../ai/explain/ExplainButton.vue";
 import RosterShareButton from "../share/RosterShareButton.vue";
 import { explainTeamRank } from "../ai/explain/explainPayloads";
-import type { AccountKpis } from "./accountView";
+import { teamsSubLine, type AccountKpis } from "./accountView";
 import type { RunStatus } from "./useAccountData";
 
 const props = defineProps<{ kpis: AccountKpis; status: RunStatus; owned: string[] }>();

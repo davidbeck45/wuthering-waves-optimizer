@@ -236,3 +236,10 @@ export function readAccountPrefs(raw: string | null): AccountPrefs {
     return DEFAULT_PREFS;
   }
 }
+
+/** The line under "Teams you can field": how many of them are the player's own saved teams and how many are stock teams
+ *  (batch 21, account-06 / copy-06: "Teams" meant 46 here and 3 on /my-rankings). `fieldable` is null until scored. */
+export function teamsSubLine(fieldable: number | null, savedFieldable: number): string {
+  if (fieldable === null) return `${savedFieldable} saved`;
+  return `${savedFieldable} saved · ${Math.max(0, fieldable - savedFieldable)} stock`;
+}

@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import account from "../myRankings/__fixtures__/cartethyiaAccount.json";
 import { accountStateOf } from "./accountState";
 import { buildScoreOf, characterSubstatWeights, equippedEchoCount } from "./buildScore";
-import { accountKpis, buildStatusOf, filterCards, headlineUpgrade, readAccountPrefs, rosterCards, sortCards, DEFAULT_PREFS, type RosterCard } from "./accountView";
+import { accountKpis, buildStatusOf, filterCards, headlineUpgrade, readAccountPrefs, rosterCards, sortCards, teamsSubLine, DEFAULT_PREFS, type RosterCard } from "./accountView";
 import { getGradeForSubstatScorePercent, getSubstatScoreGrade } from "../../echoes/rating";
 import type { RosterRanking, TeamRank } from "../myRankings/rankRoster";
 import type { InvestItem } from "./investPlan";
@@ -135,5 +135,14 @@ describe("roster cards", () => {
       investBy: "own",
     });
     expect(readAccountPrefs(JSON.stringify({ sort: "nope", filter: { build: "x" } }))).toEqual(DEFAULT_PREFS);
+  });
+});
+
+describe("teamsSubLine (the line under Teams you can field)", () => {
+  it("splits the fieldable teams into the player's saved ones and stock ones", () => {
+    expect(teamsSubLine(46, 3)).toBe("3 saved · 43 stock");
+    expect(teamsSubLine(3, 3)).toBe("3 saved · 0 stock");
+    expect(teamsSubLine(null, 2)).toBe("2 saved");
+    expect(teamsSubLine(1, 3)).toBe("3 saved · 0 stock"); // still scoring: never a negative count
   });
 });
