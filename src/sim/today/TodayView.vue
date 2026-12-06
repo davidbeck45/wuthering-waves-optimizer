@@ -129,6 +129,7 @@ import TodayBannersCard from "./ui/TodayBannersCard.vue";
 import TodayChecklistCard from "./ui/TodayChecklistCard.vue";
 import TodayDoubleDrop from "./ui/TodayDoubleDrop.vue";
 import TodayTimeline from "./ui/TodayTimeline.vue";
+import TodayAccountCard from "./ui/TodayAccountCard.vue";
 import "./today.css";
 
 useDocumentTitle(
@@ -153,10 +154,12 @@ const guessedLabel = computed(() => {
 const feedState = computed(() => (today.newsLoading.value ? "loading" : today.newsError.value ? "error" : today.fetchedAt.value ? "ok" : "idle"));
 
 // ── layout: one column on a phone, two from 768 px, three from 1280 px ──
-type CardId = "now" | "waveplates" | "ending" | "live" | "endgame" | "banners" | "checklist";
+type CardId = "now" | "waveplates" | "account" | "ending" | "live" | "endgame" | "banners" | "checklist";
 const CARDS: Record<CardId, Component> = {
   now: TodayNowCard,
   waveplates: TodayWaveplatesCard,
+  // what /account saved for this account (batch 21, ideas-05): under Waveplates, below the first screen on a phone
+  account: TodayAccountCard,
   ending: TodayEndingCard,
   live: TodayLiveCard,
   endgame: TodayEndgameCard,
@@ -166,13 +169,13 @@ const CARDS: Record<CardId, Component> = {
 const LAYOUTS: Record<1 | 2 | 3, CardId[][]> = {
   // a phone: what is used every day right under the clock (the checklist sat 3.8 screens down: batch 21 audit,
   // gear-more-06), then Waveplates and what ends; the long lists last
-  1: [["now", "checklist", "waveplates", "ending", "endgame", "live", "banners"]],
+  1: [["now", "checklist", "waveplates", "account", "ending", "endgame", "live", "banners"]],
   2: [
-    ["now", "waveplates", "endgame", "banners"],
+    ["now", "waveplates", "account", "endgame", "banners"],
     ["ending", "live", "checklist"],
   ],
   3: [
-    ["now", "waveplates", "banners"],
+    ["now", "waveplates", "account", "banners"],
     ["ending", "live"],
     ["endgame", "checklist"],
   ],
