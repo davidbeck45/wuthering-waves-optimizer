@@ -184,7 +184,8 @@ describe("resonator briefs", () => {
     cy.get("[data-test-kit-build]").its("length").should("be.gte", 1);
     cy.get("[data-test-kit-build]").first().should("have.attr", "open");
     cy.get("[data-test-kit-build]").first().should("contain.text", "Main stats").and("contain.text", "-cost").and("contain.text", "Substats, in order");
-    cy.get("[data-test-kit-cost]").should("have.length", 9);
+    // ten Team Costs: Riley's nine and the fork's own S6R5 DPS · S2R1 team (in the briefs since the 87afee7 regeneration)
+    cy.get("[data-test-kit-cost]").should("have.length", 10);
     // the card that stands open is the Team Cost the account's team is read at. With no top team it can field (Riley's
     // 4745416), that is Riley's best team at the Team Cost nearest to S2 (one main DPS at S2), the one marked "nearest to
     // yours", and only that one; the rest are one line each (on c37c7f4 it was S6R1 DPS, where Buling · Aero Rover stood)
@@ -215,7 +216,7 @@ describe("resonator briefs", () => {
     });
     cy.get('[data-test-kit-chart="weapons"] [data-test-kit-chart-marks~="held"]').should("have.length", 1).and("contain.text", "Defier's Thorn");
     cy.get('[data-test-kit-chart="weapons"] [data-test-kit-chart-bar="Defier\'s Thorn"]').should("have.attr", "data-test-kit-chart-marks", "held you");
-    cy.get("[data-test-kit-cost-bar]").should("have.length", 9);
+    cy.get("[data-test-kit-cost-bar]").should("have.length", 10);
     // the strip reads her S2: S1 and S2 had, S2 hers
     cy.get('[data-test-kit-strip-step="2"]').should("have.attr", "data-test-kit-strip-marks", "have current");
     cy.get('[data-test-kit-strip-step="1"]').should("have.attr", "data-test-kit-strip-marks", "have");
