@@ -38,7 +38,7 @@
     </div>
     <div v-if="status.error" class="alert alert-error text-sm" data-test-echo-lab-sets-error>
       <span>The Set lab stopped: {{ status.error }}</span>
-      <button type="button" class="btn btn-sm" @click="run(true)">Try again</button>
+      <button type="button" class="btn btn-sm" @click="run(true)">{{ TRY_AGAIN }}</button>
     </div>
 
     <template v-if="result">
@@ -146,7 +146,7 @@
                     <span class="block text-xs opacity-60">{{ signedDamage(row.team.avgDamage - row.team.base) }} team damage per rotation</span>
                   </template>
                   <template v-else-if="row.teamPending">
-                    <button type="button" class="btn btn-xs" :data-test-echo-lab-sets-team-run="row.key" @click="emitTeams([row.key])">{{ teamError(row) ? "Try again" : "Work it out" }}</button>
+                    <button type="button" class="btn btn-xs" :data-test-echo-lab-sets-team-run="row.key" @click="emitTeams([row.key])">{{ teamError(row) ? TRY_AGAIN : "Work it out" }}</button>
                     <span class="block text-xs opacity-60" data-test-echo-lab-sets-team-note>{{ teamError(row) ?? "on their strongest team" }}</span>
                   </template>
                   <template v-else>
@@ -261,6 +261,7 @@
 // layout worn today, the Energy Regen change and how each conditional bonus was counted. One job per character, cached.
 // The page only sorts and words the numbers. The one thing it writes is the optimizer's set filter, behind a confirm.
 import { computed, ref, watch } from "vue";
+import { TRY_AGAIN } from "../display/terms";
 import { useRouter } from "vue-router";
 import { useConfirm } from "../../composables/useConfirm";
 import { useCharacterStore } from "../../stores/character";

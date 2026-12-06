@@ -59,14 +59,14 @@
     </div>
     <div v-if="error" role="alert" class="alert max-sm:text-left max-sm:justify-items-start alert-error mb-4 text-sm flex flex-wrap" data-test-toa-error>
       <span class="flex-1 min-w-48">The engine failed: {{ error }}</span>
-      <button type="button" class="btn btn-sm" @click="compute()">Try again</button>
+      <button type="button" class="btn btn-sm" @click="compute()">{{ TRY_AGAIN }}</button>
     </div>
     <div v-if="check && !running && !check.partial && failedCount" role="status" class="alert alert-warning max-sm:text-left max-sm:justify-items-start mb-4 text-sm flex flex-wrap" data-test-toa-failed>
       <span class="flex-1 min-w-48">
         <b>{{ failedCount }} {{ failedCount === 1 ? "team" : "teams" }} could not be timed</b>: wuwa_calc's engine failed on {{ failedCount === 1 ? "it" : "them" }} (on a
         phone, usually memory), so the floors and the plan leave {{ failedCount === 1 ? "it" : "them" }} out. This check is not kept: try again now, or on your next visit.
       </span>
-      <button type="button" class="btn btn-sm" data-test-toa-failed-retry @click="compute()">Try again</button>
+      <button type="button" class="btn btn-sm" data-test-toa-failed-retry @click="compute()">{{ TRY_AGAIN }}</button>
     </div>
     <div v-if="check && !running && !check.partial && stopped.length" role="status" class="alert max-sm:text-left max-sm:justify-items-start mb-4 text-sm grid" data-test-toa-stopped>
       <span>
@@ -221,7 +221,7 @@
 // Wuthering Tools+ — /endgame: the ToA clear check (src/sim/endgame/README in src/sim/README.md). Floors tab (one card per
 // timed floor, the low side floors folded), Plan tab (all 12 stages within Vigor), Calibrate tab (sim vs your clears).
 import { computed, ref, watch } from "vue";
-import { CHECK_AGAIN } from "../display/terms";
+import { CHECK_AGAIN, TRY_AGAIN } from "../display/terms";
 import Nav from "../../components/navigation/Nav.vue";
 import { useDocumentTitle } from "../../composables/useDocumentTitle";
 import WorkStatus from "../display/WorkStatus.vue";

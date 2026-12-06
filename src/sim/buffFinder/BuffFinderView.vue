@@ -67,7 +67,7 @@
       <p v-if="briefs === 'loading'" class="kit-muted" data-test-buffs-mix-loading>Reading {{ who.label }}'s brief for where their damage comes from…</p>
       <p v-else-if="briefs === 'failed'" class="kit-text" role="alert" data-test-buffs-mix-failed>
         {{ who.label }}'s brief did not load, so the list is matched on their element only.
-        <button type="button" class="kit-link" data-test-buffs-mix-retry @click="loadBriefs">Try again</button>
+        <button type="button" class="kit-link" data-test-buffs-mix-retry @click="loadBriefs">{{ TRY_AGAIN }}</button>
       </p>
       <p v-else-if="mixText" class="kit-muted">
         The shares are {{ who.label }}'s own hits in their best wuwa_calc team at S6 with R5 weapons ({{ basis }}); at another sequence the mix can shift. A
@@ -152,6 +152,7 @@
 // the calculator's own team-buff definitions; the page adds three reads of them: a search by what a buff raises, a
 // match against one resonator's damage (their brief's mix, fetched when one is picked), and what the account has.
 import { computed, reactive, ref, watch } from "vue";
+import { TRY_AGAIN } from "../display/terms";
 import { storeToRefs } from "pinia";
 import { useRoute, useRouter } from "vue-router";
 import Nav from "../../components/navigation/Nav.vue";

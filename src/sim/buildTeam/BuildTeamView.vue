@@ -74,7 +74,7 @@
         <p class="text-sm opacity-80">{{ error }}</p>
         <div class="mt-3 flex flex-wrap gap-2">
           <button v-if="error === STALE_TAB_ERROR" type="button" class="btn btn-primary btn-sm" data-test-build-team-reload @click="reloadPage">Reload page</button>
-          <button v-else type="button" class="btn btn-primary btn-sm" data-test-build-team-retry @click="retry">Try again</button>
+          <button v-else type="button" class="btn btn-primary btn-sm" data-test-build-team-retry @click="retry">{{ TRY_AGAIN }}</button>
           <RouterLink to="/build-team" class="btn btn-ghost btn-sm">Pick another team</RouterLink>
         </div>
       </section>
@@ -251,7 +251,7 @@ import BuildTeamResultCard from "./BuildTeamResultCard.vue";
 import BuildTeamSwitch from "./BuildTeamSwitch.vue";
 import PlusPageHeader from "../ui/PlusPageHeader.vue";
 import EmptyState from "../ui/EmptyState.vue";
-import { OWN_ENGINE } from "../display/terms";
+import { OWN_ENGINE, TRY_AGAIN } from "../display/terms";
 import TeamPlusLinks from "../teamLinks/TeamPlusLinks.vue";
 import { memberAfter, menuErPercent, teamSlotRotation } from "./buildTeam";
 import { buildNameFor, saveFailedText, UNDO_CHANGED_TEXT, UndoRefused } from "./apply";

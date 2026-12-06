@@ -35,7 +35,7 @@
     <p class="iq-bar__status" :data-state="status.kind" data-test-inventory-quality-status>
       <span v-if="status.kind === 'judging' || status.kind === 'rating'" class="loading loading-spinner loading-xs shrink-0" aria-hidden="true"></span>
       <span>{{ status.text }}</span>
-      <button v-if="status.kind === 'error'" type="button" class="link link-primary" data-test-inventory-quality-retry @click="retry">Try again</button>
+      <button v-if="status.kind === 'error'" type="button" class="link link-primary" data-test-inventory-quality-retry @click="retry">{{ TRY_AGAIN }}</button>
     </p>
   </section>
 </template>
@@ -45,6 +45,7 @@
 // panel): what the chips mean, the plus sort ("Best rolls first", "Feed first"), the "Feed candidates" filter and the
 // progress of the run that fills the chips. Mounting it starts the run (useInventoryQuality); leaving stops it.
 import { computed, onBeforeUnmount, onMounted } from "vue";
+import { TRY_AGAIN } from "../display/terms";
 import EchoLabPopover from "../echoLab/EchoLabPopover.vue";
 import { INVENTORY_SORTS, VERDICT_SORTS, barStatus, isInventorySort } from "./inventoryQuality";
 import { setFeedOnly, setInventorySort, useInventoryQuality } from "./useInventoryQuality";

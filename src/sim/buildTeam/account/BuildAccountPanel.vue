@@ -18,7 +18,7 @@
       <p class="font-semibold">Something went wrong</p>
       <p class="text-sm opacity-80">{{ error }}</p>
       <button v-if="error === STALE_TAB_ERROR" type="button" class="btn btn-primary btn-sm mt-3" data-test-build-account-reload @click="reloadPage">Reload page</button>
-      <button v-else type="button" class="btn btn-primary btn-sm mt-3" @click="retry">Try again</button>
+      <button v-else type="button" class="btn btn-primary btn-sm mt-3" @click="retry">{{ TRY_AGAIN }}</button>
     </section>
 
     <!-- step 1: teams, priority, weights -->
@@ -255,6 +255,7 @@
 // teams, then presets, strongest first), their priority and how much each matters, plan them together (greedy in
 // priority order, then the improvement pass), review per team and member, save as "Account plan" builds with undo.
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { TRY_AGAIN } from "../../display/terms";
 import { useConfirm } from "../../../composables/useConfirm";
 import { useToast } from "../../../composables/useToast";
 import { STALE_TAB_ERROR } from "../../perf/chunkReload";

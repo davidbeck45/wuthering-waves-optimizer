@@ -40,7 +40,7 @@
     </div>
     <div v-if="status.error" class="alert alert-error text-sm" data-test-echo-lab-farm-error>
       <span>Farm next stopped: {{ status.error }}</span>
-      <button type="button" class="btn btn-sm" @click="emit('run', true)">Try again</button>
+      <button type="button" class="btn btn-sm" @click="emit('run', true)">{{ TRY_AGAIN }}</button>
     </div>
 
     <template v-if="result">
@@ -127,7 +127,7 @@
                     <span class="block text-xs opacity-60">on their strongest team</span>
                   </template>
                   <template v-else-if="row.teamPending && teamError(row)">
-                    <button type="button" class="btn btn-xs" :data-test-echo-lab-farm-team-run="row.key" @click="emit('team', row.characterId, row.slot)">Try again</button>
+                    <button type="button" class="btn btn-xs" :data-test-echo-lab-farm-team-run="row.key" @click="emit('team', row.characterId, row.slot)">{{ TRY_AGAIN }}</button>
                     <span class="block text-xs opacity-60" data-test-echo-lab-farm-team-note>{{ teamError(row) }}</span>
                   </template>
                   <template v-else-if="row.teamPending">
@@ -221,6 +221,7 @@
 // slot of every five-echo build (farmNext.ts in the worker), by expected team gain where it is exact and own gain after,
 // with a character filter; a pending team figure is worked out on request. The page only sorts and words the numbers.
 import { computed, ref, watch } from "vue";
+import { TRY_AGAIN } from "../display/terms";
 import type { JobStatus } from "./useEchoLab";
 import { rotationTitle } from "../anatomy/anatomyView";
 import { teamTitle } from "../display/teamName";

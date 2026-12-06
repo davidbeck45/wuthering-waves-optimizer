@@ -16,7 +16,7 @@
     />
     <div v-if="error" role="alert" class="alert max-sm:text-left max-sm:justify-items-start alert-error mb-4 text-sm flex flex-wrap" data-test-matrix-error>
       <span class="flex-1 min-w-48">The engine failed: {{ error }}</span>
-      <button type="button" class="btn btn-sm" data-test-matrix-retry @click="retry">Try again</button>
+      <button type="button" class="btn btn-sm" data-test-matrix-retry @click="retry">{{ TRY_AGAIN }}</button>
     </div>
     <div v-if="hasAccount && check && !running && !check.teams.length" role="alert" class="alert max-sm:text-left max-sm:justify-items-start mb-4 text-sm flex flex-wrap" data-test-matrix-no-team>
       <span class="flex-1 min-w-48"><b>No team to field</b>: wuwa_calc lists no team of three resonators your account owns ({{ check.scanned }} checked).</span>
@@ -290,7 +290,7 @@ import WorkStatus from "../display/WorkStatus.vue";
 import PlusPageHeader from "../ui/PlusPageHeader.vue";
 import EmptyState from "../ui/EmptyState.vue";
 import ToaPortraits from "../endgame/ToaPortraits.vue";
-import { SOLVE_AGAIN } from "../display/terms";
+import { SOLVE_AGAIN, TRY_AGAIN } from "../display/terms";
 import { savedAgo, savedTitle } from "../persist/savedResults";
 import { accountKeyOf } from "../rankings/rileyNames";
 import MatrixTeamCard from "./MatrixTeamCard.vue";

@@ -51,7 +51,7 @@
     <template v-else>
       <div v-if="status.state === 'error'" role="alert" class="alert alert-error text-sm mb-3" data-test-weapons-error>
         <span>The roster could not be scored: {{ status.error }}</span>
-        <button type="button" class="btn btn-sm" @click="refresh(true)">Try again</button>
+        <button type="button" class="btn btn-sm" @click="refresh(true)">{{ TRY_AGAIN }}</button>
       </div>
       <div v-if="partial" role="status" class="alert alert-warning text-left text-sm mb-3" data-test-weapons-partial>{{ PARTIAL_RANKING_TEXT }}</div>
 
@@ -284,7 +284,7 @@ import MyRankingsEmpty from "../myRankings/MyRankingsEmpty.vue";
 import { PARTIAL_RANKING_TEXT } from "../myRankings/rankingCache";
 import WeaponValueBar from "./WeaponValueBar.vue";
 import { useWeaponValueData } from "./useWeaponValueData";
-import { SCORE_AGAIN } from "../display/terms";
+import { SCORE_AGAIN, TRY_AGAIN } from "../display/terms";
 import { useSavedNote } from "../persist/useSavedNote";
 import { onAccountAdopted } from "../storage/crossTabSync";
 import { PREFS_KEY, at, axisOf, axisTicks, barModel, filterBars, filterCounts, kpisOf, pctFine, readPrefs, sortBars, unscored, type FilterKey, type Scope, type SortKey, type WeaponPrefs } from "./weaponValueView";

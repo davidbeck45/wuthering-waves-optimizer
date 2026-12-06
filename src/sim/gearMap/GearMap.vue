@@ -41,7 +41,7 @@
     <template v-if="state === 'ready' || state === 'partial'">
       <div v-if="state === 'partial'" role="alert" class="gm-status" data-test-gear-map-partial>
         Echo Lab could not rate every roll ({{ progress.rated }} of {{ progress.rateable }}): the cells marked ? have no rating, so the counts below leave them out.
-        <button type="button" class="btn btn-xs" @click="q.retryRatings()">Try again</button>
+        <button type="button" class="btn btn-xs" @click="q.retryRatings()">{{ TRY_AGAIN }}</button>
       </div>
 
       <div class="gm-summary" data-test-gear-map-summary>
@@ -161,6 +161,7 @@
 // inventory's Echo Lab layer (useInventoryQuality: the same pass, ratings and cache the inventory's chips and
 // /echo-lab read), started when the section scrolls into view, never before: the page opens as fast as it did.
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from "vue";
+import { TRY_AGAIN } from "../display/terms";
 import { useRouter } from "vue-router";
 import CharacterAvatar from "../display/CharacterAvatar.vue";
 import WorkStatus from "../display/WorkStatus.vue";
