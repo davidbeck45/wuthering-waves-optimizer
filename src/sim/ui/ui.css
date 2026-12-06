@@ -89,6 +89,9 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
+  /* a page may put something wide here (the Tower's season card): it shrinks with the row, it does not push past it */
+  min-width: 0;
+  max-width: 100%;
   margin-inline-start: auto;
 }
 .plus-head__sub {
