@@ -528,4 +528,14 @@ function echoChipText(e: EchoMatch): string {
 .share-page__skeleton {
   aspect-ratio: 1200 / 630;
 }
+/* the paste box's placeholder ("…or paste a share link") whole at 360 px and 130 % text: the box and its Open button
+   give up some of their side padding below 640 px */
+@media (max-width: 639px) {
+  form.join > input.join-item {
+    padding-inline: 0.5rem;
+  }
+  form.join > .btn.join-item {
+    padding-inline: 0.5rem;
+  }
+}
 </style>

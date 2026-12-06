@@ -1380,4 +1380,19 @@ describe("phone layout", () => {
     });
     expectNoHorizontalScroll("the brief on its side");
   });
+  it("shows /share's paste box placeholder whole at 360 px and 130 % text", () => {
+    // 375 px: Electron's 15 px scrollbar leaves the page the 360 px of the phone
+    cy.viewport(375, 780);
+    cy.visit("/share", v3Phone(1.3));
+    cy.get("[data-test-share-link-input]").should(($i) => {
+      const input = $i[0] as HTMLInputElement;
+      const cs = input.ownerDocument.defaultView!.getComputedStyle(input);
+      const ctx = input.ownerDocument.createElement("canvas").getContext("2d")!;
+      ctx.font = cs.font;
+      const room = input.getBoundingClientRect().width - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      expect(input.ownerDocument.documentElement.clientWidth, "a 360 px page").to.be.at.most(360);
+      expect(room, `room for "${input.placeholder}"`).to.be.at.least(ctx.measureText(input.placeholder).width);
+    });
+    expectNoHorizontalScroll("/share");
+  });
 });
