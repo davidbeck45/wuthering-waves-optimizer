@@ -57,6 +57,9 @@ describe("buffs that cannot be on together", () => {
     cy.visit("/account", seed());
     cy.get(`${NOTICE} [data-test-buff-conflict-headline]`, { timeout: 120000 }).should("have.text", "Sigrika has two buffs on that cannot be active together in the game: Schemata of Runes and Soliskin Vitality.");
     cy.get(`${NOTICE} [data-test-buff-conflict-consequence]`).should("have.text", "Sigrika's figures count both, so they read too high.");
+    // /account keeps each build to its line: the figures and the fix wait behind "Review" (batch 21, account-01)
+    cy.get(`${NOTICE} [data-test-buff-conflict-review]`).should("not.have.attr", "open"); // (Cypress counts a closed <details>' content as visible)
+    cy.get(`${NOTICE} [data-test-buff-conflict-review] > summary`).click();
     // the best rotation and the team: as saved above either one alone
     for (const block of ["rotation", "team"]) {
       figures(block).then(([saved, first, second]) => {
@@ -68,8 +71,8 @@ describe("buffs that cannot be on together", () => {
     cy.get(`${NOTICE} [data-test-buff-conflict-team]`).should("contain.text", "Team Sigrika · Qiuyuan + Lucilla");
     cy.get(`${NOTICE}`).should("contain.text", "Average damage per rotation").and("contain.text", "enemy level 100 at 20 % RES");
     // his own description of each, for choosing
-    cy.get(`${NOTICE} details summary`).click();
-    cy.get(`${NOTICE} details`).should("contain.text", "at least 30 points of Soliskin Vitality").and("contain.text", "(saved at 60)");
+    cy.get(`${NOTICE} details.bcn-what > summary`).click();
+    cy.get(`${NOTICE} details.bcn-what`).should("contain.text", "at least 30 points of Soliskin Vitality").and("contain.text", "(saved at 60)");
     // the other saved build has the pair too: named, and with no one-tap change (it is not the build shown)
     cy.get('[data-test-buff-conflict="Sigrika"][data-conflict-build="saved"]').should("contain.text", 'Sigrika\'s saved build "Old save" has two buffs on').find("[data-test-buff-conflict-keep]").should("not.exist");
     // Brant's pair moves no figure: one quiet line, folded, no warning card
@@ -126,6 +129,31 @@ describe("buffs that cannot be on together", () => {
     cy.get('[data-test-workspace-buff-card="SchemataofRunes"]', { timeout: 60000 }).should("be.visible");
     cy.get('[data-test-workspace-buff-card="SoliskinVitality"]').should("exist");
     cy.window().then((win) => expect(JSON.parse(win.localStorage.getItem("character") ?? "{}").activeCharacter).to.equal("Sigrika"));
+  });
+
+  it("puts /account's hero above the notices on a phone, and hides the conflicts until they change", () => {
+    cy.viewport(412, 915);
+    cy.visit("/account", seed({ fontScale: 1.3 }));
+    cy.get(`${NOTICE} [data-test-buff-conflict-headline]`, { timeout: 120000 }).should("be.visible");
+    // the best team is on the first screen, and every notice sits under it (it was 2,034 px down, under five)
+    cy.get("[data-test-account-hero]").then(($hero) => {
+      const top = $hero[0].getBoundingClientRect().top;
+      expect(top, "hero top").to.be.lessThan(915 - 200);
+      cy.get("[data-test-account-notices]").then(($n) => expect($n[0].getBoundingClientRect().top).to.be.greaterThan(top));
+    });
+    cy.document().then((doc) => expect(doc.documentElement.scrollWidth).to.be.at.most(412));
+    cy.get("[data-test-buff-conflicts-hide]").should("have.text", "Hide until it changes");
+    cy.get("[data-test-buff-conflicts-hide]").click();
+    cy.get(NOTICE).should("not.exist");
+    cy.get("[data-test-buff-conflicts-hidden]").should("contain.text", "hidden until that changes");
+    cy.window().then((win) => expect(win.localStorage.getItem("wtplus:buffConflicts:hidden")).to.contain("Sigrika"));
+    // a reload keeps it hidden; "Show" brings it back
+    cy.reload();
+    cy.get("[data-test-buff-conflicts-hidden]", { timeout: 120000 }).should("be.visible");
+    cy.get(NOTICE).should("not.exist");
+    cy.get("[data-test-buff-conflicts-show]").click();
+    cy.get(`${NOTICE} [data-test-buff-conflict-headline]`).should("be.visible");
+    cy.window().then((win) => expect(win.localStorage.getItem("wtplus:buffConflicts:hidden")).to.equal(null));
   });
 
   for (const width of [412, 360]) {

@@ -1,5 +1,5 @@
 <template>
-  <section v-if="shown.length || keptNote || failed || quietShown.length" class="bcn" :aria-label="HEADING" data-test-buff-conflicts>
+  <section v-if="cards.length || keptNote || failed || quietShown.length || hiddenNow" class="bcn" :class="{ 'bcn--compact': compact }" :aria-label="HEADING" data-test-buff-conflicts>
     <p v-if="keptNote" ref="keptEl" class="bcn-status" role="status" tabindex="-1" data-test-buff-conflict-kept>
       Kept only {{ keptNote.kept }} on {{ nameOf(keptNote.characterId) }}; {{ keptNote.off }} is now off.
       <template v-if="keptNote.versionSaved">
@@ -13,7 +13,11 @@
     </p>
     <p v-if="failed" class="bcn-status" role="status" data-test-buff-conflict-stale>That build has changed since it was checked, so nothing was switched off. Checking it again.</p>
 
-    <article v-for="v in shown" :key="v.id" class="bcn-card" :data-test-buff-conflict="v.conflict.characterId" :data-conflict-build="v.conflict.active ? 'in-use' : 'saved'">
+    <p v-if="hiddenNow" class="bcn-hidden" data-test-buff-conflicts-hidden>
+      {{ shown.length }} build{{ shown.length === 1 ? "" : "s" }} with two buffs on that cannot both be active (hidden until that changes).
+      <button type="button" class="link" data-test-buff-conflicts-show @click="setHidden(false)">Show</button>
+    </p>
+    <article v-for="v in cards" :key="v.id" class="bcn-card" :data-test-buff-conflict="v.conflict.characterId" :data-conflict-build="v.conflict.active ? 'in-use' : 'saved'">
       <div class="bcn-card__head">
         <CharacterAvatar :id="v.conflict.characterId" :size="36" title="" />
         <div class="bcn-card__text">
@@ -23,6 +27,8 @@
         </div>
       </div>
 
+      <component :is="compact ? 'details' : 'div'" class="bcn-body" data-test-buff-conflict-review>
+      <summary v-if="compact" class="bcn-review">Review the figures and fix it</summary>
       <div v-if="v.figures" class="bcn-figs">
         <dl v-if="rowsOf(v).rotation" class="bcn-fig" data-test-buff-conflict-rotation>
           <div class="bcn-fig__title">{{ shortOf(v.conflict) }}'s best rotation</div>
@@ -65,7 +71,11 @@
           <button v-for="i in SIDES" :key="i" type="button" class="btn btn-sm btn-outline" :disabled="busy" :data-test-buff-conflict-keep="i" @click="keep(v.conflict, i)">Keep only {{ sideLabels(v.conflict)[i] }}</button>
         </template>
       </div>
+      </component>
     </article>
+    <p v-if="compact && cards.length" class="bcn-hide">
+      <button type="button" class="link" data-test-buff-conflicts-hide @click="setHidden(true)">Hide until it changes</button>
+    </p>
 
     <details v-if="quietShown.length" class="bcn-quiet" data-test-buff-conflicts-quiet>
       <summary>{{ quietShown.length }} more pair{{ quietShown.length === 1 ? "" : "s" }} of buffs on together that move no figure</summary>
@@ -94,6 +104,7 @@ import { teamTitle } from "../display/teamName";
 import { conflictScreen, sideLabels, type BuffConflict } from "./buffConflicts";
 import { FIGURE_BASIS, conflictConsequence, conflictHeadline, figureRows, type FigureRow } from "./conflictText";
 import { useBuffConflicts, type ConflictView } from "./useBuffConflicts";
+import { conflictSignature, isHidden, readHidden, writeHidden } from "./hidden";
 
 const HEADING = "Buffs that cannot be on together";
 const SIDES = [0, 1] as const;
@@ -106,8 +117,10 @@ const props = withDefaults(
     quiet?: boolean;
     /** heading level of each notice's sentence */
     level?: 2 | 3 | 4;
+    /** /account's top: one line per build, the figures and the fix behind "Review", and "Hide until it changes" */
+    compact?: boolean;
   }>(),
-  { characterId: null, quiet: false, level: 3 },
+  { characterId: null, quiet: false, level: 3, compact: false },
 );
 const emit = defineEmits<{
   /** a build was changed by Keep only: the page scores again */
@@ -121,6 +134,15 @@ const router = useRouter();
 const characterStore = useCharacterStore();
 const mine = (v: ConflictView): boolean => !props.characterId || v.conflict.characterId === props.characterId;
 const shown = computed(() => state.counted.value.filter(mine));
+// "Hide until it changes" (compact only): the ids on screen when hidden; a new or a fixed pair brings it back (hidden.ts)
+const storedHidden = ref<string | null>(readHidden());
+const signature = computed(() => conflictSignature(shown.value.map((v) => v.id)));
+const hiddenNow = computed(() => props.compact && isHidden(signature.value, storedHidden.value));
+const cards = computed(() => (hiddenNow.value ? [] : shown.value));
+function setHidden(on: boolean): void {
+  storedHidden.value = on ? signature.value : null;
+  writeHidden(storedHidden.value);
+}
 const quietShown = computed(() => (props.quiet ? state.quiet.value.filter(mine) : []));
 const keptNote = computed(() => (state.kept.value && (!props.characterId || state.kept.value.characterId === props.characterId) ? state.kept.value : null));
 
@@ -265,6 +287,43 @@ async function keep(c: BuffConflict, side: 0 | 1): Promise<void> {
   box-shadow: inset 0 0 0 1px oklch(var(--bc) / 0.1);
 }
 .bcn-what,
+/* the figures, the note, the choice and the buttons: one block, so /account's compact mode can fold it behind "Review" */
+.bcn-body {
+  display: grid;
+  gap: 0.6rem;
+  min-width: 0;
+}
+details.bcn-body {
+  display: block;
+}
+details.bcn-body > :not(summary) {
+  margin-top: 0.6rem;
+}
+.bcn-review {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.bcn-hide,
+.bcn-hidden {
+  font-size: 0.78rem;
+  color: oklch(var(--bc));
+}
+.bcn-hide .link,
+.bcn-hidden .link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+}
+.bcn--compact .bcn-card {
+  gap: 0.2rem;
+}
 .bcn-quiet {
   font-size: 0.78rem;
   line-height: 1.45;
