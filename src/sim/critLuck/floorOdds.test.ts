@@ -29,7 +29,7 @@ describe("a floor's crit luck", () => {
     const sure = floorOdds(goals, odds)!;
     expect(sure.crests.map((c) => c.crest)).toEqual([1, 2, 3]);
     expect(sure.sure).toBe(true);
-    expect(sure.clearText).toBe("> 99 %");
+    expect(sure.clearText).toBe("> 99%");
     // at 1.5× pace the kill is at ~135 s: crest 3 (by 120 s) gone, crest 2 (by 150 s) sure
     const paced = floorOdds(goals, odds, 1.5)!;
     expect(paced.crests[2]!.chance).toBeLessThan(0.01);

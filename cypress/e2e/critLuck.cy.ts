@@ -23,7 +23,7 @@ const seed = (opts: { keepCheck?: boolean; usePace?: boolean; fontScale?: number
 
 const TIMED = ["hazard-1", "hazard-2", "hazard-3", "hazard-4", "resonant-4", "echoing-4"];
 /** a chance as the page writes it */
-const CHANCE = /(< 1 %|> 99 %|\b\d{1,2} %)/;
+const CHANCE = /(< 1%|> 99%|\b\d{1,2}%)/;
 
 function expectInside(selector: string, what: string): void {
   cy.get(selector).each(($el) => {

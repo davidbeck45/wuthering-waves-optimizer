@@ -112,7 +112,7 @@
       <div v-show="tab === 'floors'" data-test-toa-floors>
         <p v-if="check && check.results.some((r) => r.odds)" class="text-xs opacity-75 leading-snug mb-3 max-w-3xl" data-test-toa-odds-intro>
           <b>Crit luck:</b> each hit crits or not, so a real run kills a little either side of the average time shown.
-          “N %” is how many runs in 100 clear the floor or earn that crest (crits only, not enemy actions or your timing).
+          “N%” is how many runs in 100 clear the floor or earn that crest (crits only, not enemy actions or your timing).
         </p>
         <h2 class="toa-h2">Hazard Tower</h2>
         <div class="grid grid-cols-1 gap-3 md:grid-cols-2 mb-5">
