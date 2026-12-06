@@ -102,6 +102,8 @@ describe("wuwa_calc rankings: a Main DPS chip where the tier's upgrade goes to o
     cy.get("[data-test-rankings-chip='Phrolova']").click();
     cy.location("hash", { timeout: 60000 }).should("not.include", "Phrolova");
     cy.get("[data-test-rankings-chip-add='with']").click();
+    // "sub" is Riley's word: the picker says once what it means
+    cy.get("[data-test-rankings-pick-hint]").should("contain.text", "join as a sub").and("contain.text", "beside another main DPS");
     cy.get("[data-test-rankings-chip-search]").type("Phrolova");
     cy.get("[data-test-rankings-chip-option='Phrolova']").click();
     cy.location("hash", { timeout: 60000 }).should("match", /(^#|&)r=PhrolovaS2R1(&|$)/).and("not.include", "m=Phrolova");

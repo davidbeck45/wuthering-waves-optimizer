@@ -139,7 +139,7 @@
           autocomplete="off"
           data-test-rankings-chip-search
           @keydown.enter.prevent="pickFirst" />
-        <p class="mt-1.5 px-1 text-xs opacity-60">{{ pickHint }}</p>
+        <p class="mt-1.5 px-1 text-xs opacity-60" data-test-rankings-pick-hint>{{ pickHint }}</p>
         <div class="mt-1 max-h-72 overflow-y-auto overscroll-contain">
           <p v-if="!roster.length" class="px-2 py-3 text-xs opacity-60">Loading Riley's roster…</p>
           <p v-else-if="!sections.length" class="px-2 py-3 text-xs opacity-60">No resonator matches “{{ query }}”.</p>
@@ -621,7 +621,7 @@ const pickHint = computed(() =>
   pickGroup.value === "main"
     ? "Teams led by the resonators you pick. Your S6 resonators first."
     : pickGroup.value === "with"
-      ? "Teams fielding every resonator you pick. Your S6 resonators first."
+      ? "Teams the resonators you pick join as a sub: a teammate beside another main DPS, not the one leading. Your S6 resonators first."
       : "Teams fielding any resonator you pick are hidden.",
 );
 const sections = computed((): Array<{ label: string; options: PickerOption[] }> => {
