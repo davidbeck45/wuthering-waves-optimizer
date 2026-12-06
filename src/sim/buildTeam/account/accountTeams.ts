@@ -113,10 +113,11 @@ export function defaultSelection(choices: readonly AccountTeamChoice[], max = 4)
 /** "How much this team matters" by priority position: 1, 0.8, 0.6, 0.4, then 0.2. */
 export const defaultWeight = (position: number): number => Math.max(0.2, Math.round((1 - 0.2 * position) * 10) / 10);
 
+/** In words first, the factor after it (batch 21 teamtools-16: "1 · the most / 0.8 / 0.6" read as bare numbers). */
 export const WEIGHT_CHOICES: ReadonlyArray<{ value: number; label: string }> = [
-  { value: 1, label: "1 · the most" },
-  { value: 0.8, label: "0.8" },
-  { value: 0.6, label: "0.6" },
-  { value: 0.4, label: "0.4" },
-  { value: 0.2, label: "0.2 · the least" },
+  { value: 1, label: "Top priority (×1)" },
+  { value: 0.8, label: "High (×0.8)" },
+  { value: 0.6, label: "Medium (×0.6)" },
+  { value: 0.4, label: "Low (×0.4)" },
+  { value: 0.2, label: "Lowest (×0.2)" },
 ];

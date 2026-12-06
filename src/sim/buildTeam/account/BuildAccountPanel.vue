@@ -313,7 +313,7 @@ const sourceWord = (s: string): string => SOURCE_WORD[s] ?? s;
 const ownedKeys = computed(() => Object.keys(characterStore.characters ?? {}));
 /** a button's name: the title the row shows and its tier, which is what tells two tiers of the same three apart */
 const spokenName = (c: AccountTeamChoice): string => [teamTitle(c.name, c.characterIds, null, { owned: ownedKeys.value }), teamTierLine(c.name)].filter(Boolean).join(", ");
-const weightChoices = (current: number | undefined) => (current == null || WEIGHT_CHOICES.some((w) => w.value === current) ? WEIGHT_CHOICES : [...WEIGHT_CHOICES, { value: current, label: String(current) }]);
+const weightChoices = (current: number | undefined) => (current == null || WEIGHT_CHOICES.some((w) => w.value === current) ? WEIGHT_CHOICES : [...WEIGHT_CHOICES, { value: current, label: `Your own (×${current})` }]);
 const memberOf = (s: { member: number }) => result.value!.members[s.member]!;
 const movedIn = (characterId: string): number => result.value?.moves.filter((m) => m.to === characterId).length ?? 0;
 
