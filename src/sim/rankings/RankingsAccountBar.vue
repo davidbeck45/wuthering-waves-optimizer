@@ -1,5 +1,8 @@
 <template>
   <div ref="barEl" class="wt-account-bar relative z-30 border-b border-base-300 bg-base-100 px-3 py-1.5 text-sm" :class="{ 'wt-account-bar--compact': compact }" data-test-rankings-account-bar>
+    <!-- consistency-01: the switch Account and My roster carry, so the third page of the three has it too. Not on a phone:
+         there the bar is one row and the first screen belongs to the teams (the bottom bar and Tools+ reach the other two) -->
+    <PageGroupTabs v-if="!compact" current="rankings" class="mb-1.5" />
     <div class="flex items-start gap-2">
       <div class="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1.5">
         <!-- the one state control: My account, or one of Riley's investment tiers (his Team Cost box, hidden) -->
@@ -347,6 +350,7 @@ import { useCharacterStore } from "../../stores/character";
 import { useToast } from "../../composables/useToast";
 import { useConfirm } from "../../composables/useConfirm";
 import PresetNameLabel from "../display/PresetNameLabel.vue";
+import PageGroupTabs from "../ui/PageGroupTabs.vue";
 import { characterShortName } from "../display/names";
 import { parsePresetName } from "../presets/presetName";
 import { rankingsMineNote, spreadLabel, spreadOf, spreadSentence } from "../display/numberBasis";
