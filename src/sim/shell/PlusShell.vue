@@ -44,6 +44,7 @@ import { getCharacterRosterDisplayName } from "../../characters/characters";
 import { setAssistantPageProvider, useAssistant } from "../ai/useAssistant";
 import { pageTitleOf } from "./paletteItems";
 import { installAskBackGuard, installSheetBackGuard } from "./askBackGuard";
+import { installToastAnnouncer } from "./toastAnnouncer";
 import { closeChromeDropdown, closePlusMenus, openChromeDropdown, openPlusMenu } from "./overlayBack";
 import { installConfirmRouteGuard } from "./confirmRouteGuard";
 import { anyModalOpen, modKeyLabel } from "./shellDom";
@@ -252,8 +253,10 @@ watch(
 );
 
 let stopCalculatorPlus: (() => void) | null = null;
+let stopToastAnnouncer: (() => void) | null = null;
 onMounted(() => {
   installAnnouncer(); // the two screen-reader regions every page speaks through (a11y/announcer.ts)
+  stopToastAnnouncer = installToastAnnouncer(useToast().toasts); // every toast is read out (toastAnnouncer.ts)
   stopCalculatorPlus = installCalculatorPlus();
   wideQuery?.addEventListener?.("change", onWideChange);
   installInventoryPagerJump();
@@ -276,6 +279,7 @@ onBeforeUnmount(() => {
   stopBodyObserver?.();
   removeSkipLink?.();
   stopCalculatorPlus?.();
+  stopToastAnnouncer?.();
   stopAutoBackup();
   if (pendingSync) clearTimeout(pendingSync);
 });
