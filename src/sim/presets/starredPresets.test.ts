@@ -4,7 +4,7 @@ import { useTeamRotationsStore } from "../../stores/teamRotations";
 import teams from "./data/teams.json";
 import { wuwaCalcTeamName } from "./presetName";
 import { isGeneratedTeamName } from "../rankings/importFromRankings";
-import { installStarTwins, migrateStarredPresets, oldStarredPresetName, starTwin, upgradeStarredPresetName, withStarTwins, type StarStore } from "./starredPresets";
+import { installStarTwins, migrateStarredPresets, oldStarredPresetName, starTwin, upgradeStarredPresetName, upgradeTeamNames, withStarTwins, type StarStore } from "./starredPresets";
 
 const stockNames = new Set((teams as { name: string }[]).map((t) => t.name));
 /* eslint-disable no-unused-vars -- the parameters of method types */
@@ -111,6 +111,42 @@ describe("migrateStarredPresets", () => {
     expect(isGeneratedTeamName(savedNew), "Sync my teams still sees it as generated").toBe(true);
   });
 
+  const AML = ["Aemeath", "Mornye", "Lynae"];
+
+  // second check: the old form's last part is ".+ + .+", so a note typed after the names matched it too and was moved
+  // into the middle of the new name ("Aemeath · Mornye + Lynae v2 · S6R5 … (wuwa_calc)")
+  it("leaves twenty names a player could have typed over the old form, on a team of those three members", () => {
+    const typed = [
+      "Team 1", "My Aemeath team", "wuwa_calc Aemeath S6R5 DPS · S1R1/S6R1 team · Mornye + Lynae (copy)",
+      "wuwa_calc Aemeath S6R5 DPS · S1R1/S6R1 team · Mornye + Lynae - my edit", "WUWA_CALC Aemeath S6R5 DPS · S1R1/S6R1 team · Mornye + Lynae",
+      "wuwa_calc aemeath s6r5 · mornye + lynae", "wuwa_calc Aemeath S6R5 · Mornye + Lynae [mine]", "wuwa_calc Aemeath S6R5 · Mornye + Lynae  ",
+      " wuwa_calc Aemeath S6R5 · Mornye + Lynae", "wuwa_calc Aemeath S6R5 · Mornye + Lynae · note", "wuwa_calc Aemeath S6R5 · Mornye",
+      "wuwa_calc Aemeath · Mornye + Lynae", "wuwa_calc Aemeath S6R5 · Mornye + Lynae + Chisa", "wuwa_calc Aemeath S6R5 DPS · S1R1/S6R1 team · Mornye + Lynae v2",
+      "Aemeath S6R5 · Mornye + Lynae", "wuwa_calc Aemeath  S6R5 · Mornye + Lynae", "wuwa_calc Aemeath S6R5 · Mornye + Lynae!",
+      "wuwa_calc best Aemeath S6R5 · Mornye + Lynae", "wuwa_calc Aemeath S6R5 · Mornye + Lynae\nnote", "wuwa_calc Aemeath S6R5 · Mornye + Lynae 2",
+    ];
+    expect(typed).toHaveLength(20);
+    expect(upgradeTeamNames(typed.map((name, i) => ({ id: `t${i}`, name, characterIds: AML })))).toBeNull();
+  });
+
+  it("moves an old generated name only onto a team that holds the members it names", () => {
+    expect(upgradeTeamNames([{ id: "t1", name: savedOld, characterIds: AML }])).toEqual([{ id: "t1", name: savedNew, characterIds: AML }]);
+    expect(upgradeTeamNames([{ id: "t1", name: savedOld, characterIds: ["Lynae", "Aemeath", "Mornye"] }]), "slot order does not matter").not.toBeNull();
+    for (const characterIds of [undefined, [], ["Aemeath", "Mornye"], ["Aemeath", "Mornye", "Chisa"], ["Aemeath", "Mornye", "Lynae", "Chisa"]]) {
+      expect(upgradeTeamNames([{ id: "t1", name: savedOld, characterIds }]), JSON.stringify(characterIds)).toBeNull();
+    }
+  });
+
+  it("still moves every stock team's old name onto its own members (Rover's shown name is two words, Xuanling's key is longer)", () => {
+    const stock = teams as Array<{ name: string; data: { characterIds: string[] } }>;
+    expect(stock.length).toBeGreaterThan(100);
+    for (const t of stock) {
+      const old = oldStarredPresetName(t.name);
+      expect(old, t.name).not.toBe(t.name);
+      expect(upgradeTeamNames([{ name: old, characterIds: t.data.characterIds }]), old).toEqual([{ name: t.name, characterIds: t.data.characterIds }]);
+    }
+  });
+
   it("leaves a name the player typed, even one that starts with wuwa_calc", () => {
     const typed = ["wuwa_calc Aemeath mine", "Aemeath · Mornye + Lynae", "wuwa_calc Aemeath S6R5 · Mornye + Lynae (copy)", "Team 4"];
     const storage = storageWith({ teams: typed.map((name, i) => ({ id: `t${i}`, name })), favoriteTeamIds: [], favoritePresetNames: [] });
@@ -120,12 +156,12 @@ describe("migrateStarredPresets", () => {
   });
 
   it("renames once: a second run writes nothing, and a second tab writing the old name back is renamed on its next load", () => {
-    const storage = storageWith({ teams: [{ id: "t1", name: savedOld }], favoriteTeamIds: [], favoritePresetNames: [] });
+    const storage = storageWith({ teams: [{ id: "t1", name: savedOld, characterIds: AML }], favoriteTeamIds: [], favoritePresetNames: [] });
     migrateStarredPresets(storage);
     migrateStarredPresets(storage);
     expect(storage.writes()).toBe(1);
     // the other tab still holds the old name in memory and saves its whole state
-    storage.setItem("teamRotations", JSON.stringify({ teams: [{ id: "t1", name: savedOld }], favoriteTeamIds: [], favoritePresetNames: [] }));
+    storage.setItem("teamRotations", JSON.stringify({ teams: [{ id: "t1", name: savedOld, characterIds: AML }], favoriteTeamIds: [], favoritePresetNames: [] }));
     migrateStarredPresets(storage);
     expect(storage.read().teams[0].name).toBe(savedNew);
     migrateStarredPresets(storage);
@@ -184,9 +220,10 @@ describe("migrateStarredPresets", () => {
     expect(() => migrateStarredPresets({ getItem: () => null, setItem: () => undefined })).not.toThrow();
     const garbled = storageWith("wuwa_calc {not json");
     expect(() => migrateStarredPresets(garbled)).not.toThrow();
-    const noStars = storageWith({ teams: [{ name: oldA }] });
+    const ACD = ["Aemeath", "Chisa", "Denia"];
+    const noStars = storageWith({ teams: [{ name: oldA, characterIds: ACD }] });
     migrateStarredPresets(noStars);
-    expect(noStars.read(), "a record from before stars: its team is renamed, no star list is added").toEqual({ teams: [{ name: newA }] });
+    expect(noStars.read(), "a record from before stars: its team is renamed, no star list is added").toEqual({ teams: [{ name: newA, characterIds: ACD }] });
     const refusing = { getItem: () => JSON.stringify({ favoritePresetNames: [oldA] }), setItem: () => { throw new Error("quota"); } };
     expect(() => migrateStarredPresets(refusing)).not.toThrow();
     expect(() => migrateStarredPresets({ getItem: () => { throw new Error("blocked"); }, setItem: () => undefined })).not.toThrow();

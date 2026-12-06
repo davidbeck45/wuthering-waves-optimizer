@@ -72,6 +72,26 @@ type StarStorage = Pick<Storage, "getItem" | "setItem">;
  *  second run, or a second tab writing the old name back before its reload, ends in the same place. Both forms are
  *  generated names to Sync my teams (`isGeneratedTeamName`), which writes the new form anyway. Returns the teams, or
  *  null when none moved. */
+const squash = (text: string): string => text.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+/** Does an old generated team name list exactly the team's own members, one name each? The old form's last part is ".+ + .+", so the pattern alone also takes a note typed after it ("… + Lynae v2", "… + Lynae ·
+ *  mine") and would move the note into the middle of the new name. A generated name was written from the team's
+ *  characters, so every word of each of its names is in one member's app key ("YangyangXuanling" for Xuanling,
+ *  "Roverelectrofemale" for Electro Rover); a name that does not read that way is left as it is (second check, batch 21). */
+function namesItsMembers(name: string, characterIds: unknown): boolean {
+  const old = OLD_STOCK_TEAM.exec(name);
+  if (!old || !Array.isArray(characterIds)) return false;
+  const ids = characterIds.filter((id): id is string => typeof id === "string" && id.length > 0);
+  const names = [old[1]!, ...old[3]!.split(" + ")];
+  if (names.length !== ids.length) return false;
+  const left = ids.map(squash);
+  return names.every((n) => {
+    const words = n.split(" ");
+    const at = words.every((w) => /^[A-Za-z0-9]+$/.test(w)) ? left.findIndex((id) => words.every((w) => id.includes(w.toLowerCase()))) : -1;
+    return at >= 0 && left.splice(at, 1).length === 1;
+  });
+}
+
 export function upgradeTeamNames(teams: unknown): unknown[] | null {
   if (!Array.isArray(teams)) return null;
   let moved = false;
@@ -80,7 +100,7 @@ export function upgradeTeamNames(teams: unknown): unknown[] | null {
     // no generated name ever held a bracket: "… · Mornye + Lynae (copy)" is the player's
     if (typeof name !== "string" || /[()]/.test(name)) return team;
     const up = upgradeStarredPresetName(name);
-    if (up === name) return team;
+    if (up === name || !namesItsMembers(name, (team as { characterIds?: unknown }).characterIds)) return team;
     moved = true;
     return { ...(team as object), name: up };
   });
