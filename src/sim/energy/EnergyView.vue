@@ -1,22 +1,18 @@
 <template>
   <Nav cur-page="energy" :disable-mobile-nav="true"></Nav>
-  <div class="en-ui en-page px-4 py-4 mx-auto w-full max-w-6xl" data-test-energy-page>
-    <header class="en-page__head">
-      <div class="min-w-0">
-        <h1 class="text-2xl font-bold">Energy check</h1>
-        <p class="en-page__lead">
-          How much Energy Regen each member of your teams needs — measured frame by frame in Riley31415's wuwa_calc loop for
-          that team, at your own sequences, weapons and echoes — and how much their build has.
-        </p>
-      </div>
-      <div class="en-page__actions">
+  <div class="en-ui en-page plus-page" data-test-energy-page>
+    <PlusPageHeader
+      title="Energy check"
+      intro="How much Energy Regen each member of your teams needs, measured frame by frame in Riley31415's wuwa_calc loop for that team at your own sequences, weapons and echoes, and how much their build has."
+    >
+      <template #actions>
         <RouterLink to="/my-rankings" class="btn btn-sm btn-ghost" data-test-energy-to-my-rankings>My roster rankings</RouterLink>
         <button type="button" class="btn btn-sm btn-primary" :disabled="energy.busy.value || (!teams.length && !energy.playedTeams.value.length)" data-test-energy-recheck @click="energy.recheck()">
           <span v-if="energy.busy.value" class="loading loading-spinner loading-xs"></span>
           {{ energy.busy.value ? "Checking…" : "Re-check" }}
         </button>
-      </div>
-    </header>
+      </template>
+    </PlusPageHeader>
 
     <WorkStatus :busy="energy.busy.value" busy-text="Checking your teams' Energy Regen" done-text="Energy Regen check finished" />
     <WorkStatus :busy="scan.status === 'running'" busy-text="Measuring every composition your account can field" :done-text="scanDoneText" />
@@ -292,6 +288,7 @@ import { useRoute } from "vue-router";
 import { scrollToWhenPresent } from "../shell/shellDom";
 import { storeToRefs } from "pinia";
 import Nav from "../../components/navigation/Nav.vue";
+import PlusPageHeader from "../ui/PlusPageHeader.vue";
 import { useDocumentTitle } from "../../composables/useDocumentTitle";
 import { characterPortraitUrl } from "../../characters/characters";
 import { rankingsMineHash } from "../account/accountState";
@@ -465,24 +462,9 @@ const raisesText = (list: readonly RaisedNeed[]): string =>
   gap: 1.5rem;
   align-content: start;
 }
-.en-page__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.75rem 1.5rem;
-}
-.en-page__lead {
-  margin-top: 0.35rem;
-  max-width: 46rem;
-  font-size: 0.9rem;
-  line-height: 1.5;
-  color: var(--en-ink-2);
-}
-.en-page__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+/* the page's grid gap spaces the header already */
+.en-page > .plus-head {
+  margin-bottom: 0;
 }
 .en-empty {
   display: grid;

@@ -1,18 +1,11 @@
 <template>
   <Nav cur-page="endgame" :disable-mobile-nav="true"></Nav>
-  <div class="toa px-3 sm:px-4 py-4 mx-auto w-full max-w-6xl" data-test-toa>
-    <!-- header -->
-    <header class="flex flex-wrap items-start gap-x-6 gap-y-3 mb-4">
-      <div class="min-w-0 flex-1 basis-72">
-        <div class="text-[0.7rem] font-semibold uppercase tracking-wider opacity-60">Endgame · Tower of Adversity</div>
-        <h1 class="text-2xl font-bold leading-tight">Hazard Zone clear check</h1>
-        <p class="text-sm opacity-75 mt-1 leading-snug max-w-2xl max-sm:hidden">
-          Each floor's real HP, level and effects against the teams your account can field — Riley's wuwa_calc fights every floor at
-          your sequences, weapons and echoes, then the kill time gives the crests and a Vigor-legal plan for all 12 stages.
-          <span class="whitespace-nowrap">Sim, perfect execution.</span>
-        </p>
-        <p class="text-sm opacity-75 mt-1 leading-snug sm:hidden">Every floor against your own teams: kill time, crests and a plan for all 12 stages. Sim, perfect execution.</p>
-      </div>
+  <div class="toa plus-page plus-page--wide" data-test-toa>
+    <PlusPageHeader
+      title="Tower of Adversity"
+      intro="Hazard Zone clear check: every floor's real HP, level and effects against the teams your account can field, fought by Riley's wuwa_calc at your sequences, weapons and echoes. The kill time gives the crests and a Vigor-legal plan for all 12 stages; sim, perfect execution."
+    >
+      <template #actions>
       <div v-if="status.entry" class="toa-season rounded-box border border-base-300 bg-base-100 px-3 py-2 shadow-sm w-full sm:w-auto" data-test-toa-season>
         <div class="flex items-center gap-2">
           <span class="badge badge-primary badge-sm font-semibold" data-test-toa-season-badge>Season {{ status.entry.season }}</span>
@@ -22,14 +15,15 @@
           <span v-else class="text-sm text-warning font-semibold">ended</span>
         </div>
         <label class="flex items-center gap-1.5 mt-1 text-xs opacity-80">
-          <span>server time,</span>
+          <span class="whitespace-nowrap">server time,</span>
           <select v-model="prefs.region" class="select select-ghost select-xs h-6 min-h-6 px-1 font-semibold" aria-label="your server region" data-test-toa-region>
             <option v-for="r in SERVER_REGIONS" :key="r.id" :value="r.id">{{ r.label }} (UTC{{ r.offsetHours >= 0 ? "+" : "−" }}{{ Math.abs(r.offsetHours) }})</option>
           </select>
         </label>
         <div class="text-[0.7rem] opacity-60 tabular-nums">{{ dateRange }}</div>
       </div>
-    </header>
+      </template>
+    </PlusPageHeader>
 
     <!-- season data older than the game -->
     <div v-if="status.entry && !status.current" role="alert" class="alert max-sm:text-left max-sm:justify-items-start alert-warning mb-4 py-2 text-sm" data-test-toa-stale>
@@ -229,6 +223,7 @@ import { computed, ref } from "vue";
 import Nav from "../../components/navigation/Nav.vue";
 import { useDocumentTitle } from "../../composables/useDocumentTitle";
 import WorkStatus from "../display/WorkStatus.vue";
+import PlusPageHeader from "../ui/PlusPageHeader.vue";
 import { countdown, hpExpected, SERVER_REGIONS, timedFloors, VIGOR_PER_RESONATOR, type ToaFloor } from "./toaData";
 import { planEmptyText } from "./planEmpty";
 import { useToa } from "./useToa";
@@ -302,6 +297,25 @@ const progressValue = computed(() => {
 </script>
 
 <style scoped>
+/* the season card sits in the header's actions: on a phone it takes the row, so its region picker keeps one line */
+@media (max-width: 639.98px) {
+  /* the page's old phone gutter: the plan's stage rows need the room (the kill time beside the stars was cut at 360 px
+     with the shared 1rem, critLuck.cy.ts) */
+  .toa.plus-page {
+    --plus-gutter: 0.75rem;
+  }
+  .toa :deep(.plus-head__actions) {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .toa-season {
+    min-width: 0;
+  }
+  .toa-season select {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
 .toa-h2 {
   font-size: 0.78rem;
   font-weight: 700;
@@ -325,14 +339,11 @@ const progressValue = computed(() => {
 .toa-low[open] summary::after {
   transform: rotate(90deg);
 }
-/* wide screens (from 1536 px): two floors a row in 72 rem left half of a 1920 px screen empty (2026-11-02 desktop
-   audit, D14). The page widens and the floors go four a row: the whole Hazard Tower side by side.
+/* wide screens (from 1536 px): two floors a row left half of a 1920 px screen empty (2026-11-02 desktop
+   audit, D14). The page is the wide column (.plus-page--wide) and the floors go four a row: the whole Hazard Tower side by side.
    Beside the docked assistant (shell/askDock.ts) the page is 420 px narrower: four floors at 1536 px were about 250 px
    each and the team names broke mid-word ("Galbre / na"), so there they go four a row only from 1920 px (~340 px each). */
 @media (min-width: 1536px) {
-  .toa.toa {
-    max-width: 112rem;
-  }
   html:not(.wt-ai-docked) [data-test-toa-floors] > .grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }

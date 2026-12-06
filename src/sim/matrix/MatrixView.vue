@@ -1,16 +1,10 @@
 <template>
   <Nav cur-page="matrix" :disable-mobile-nav="true"></Nav>
-  <div class="mx px-3 sm:px-4 py-4 mx-auto w-full max-w-5xl" data-test-matrix>
-    <header class="mb-4">
-      <div class="text-[0.7rem] font-semibold uppercase tracking-wider opacity-60">Endgame · Endstate Matrix</div>
-      <h1 class="text-2xl font-bold leading-tight">Matrix plan</h1>
-      <p class="text-sm opacity-75 mt-1 leading-snug max-w-3xl max-sm:hidden">
-        Which teams to field so your account deals the most damage in the Endstate Matrix. Every team on Riley's wuwa_calc list that you can
-        field is solved at your sequences, weapons and echoes with Matrix Buffs on, then the strongest set that fits each resonator's Vigor
-        is picked. <span class="whitespace-nowrap">Sim, perfect execution.</span>
-      </p>
-      <p class="text-sm opacity-75 mt-1 leading-snug sm:hidden">The teams to field for the most Matrix damage, within each resonator's Vigor. Sim, perfect execution.</p>
-    </header>
+  <div class="mx plus-page" data-test-matrix>
+    <PlusPageHeader
+      title="Matrix plan"
+      intro="The teams to field for the most Endstate Matrix damage within each resonator's Vigor, solved by Riley's wuwa_calc at your own sequences, weapons and echoes with Matrix Buffs on. Sim, perfect execution; the game's rules it follows are at the foot of the page."
+    />
 
     <!-- account / engine state -->
     <div v-if="!hasAccount" role="alert" class="alert max-sm:text-left max-sm:justify-items-start mb-4 text-sm flex flex-wrap" data-test-matrix-empty>
@@ -258,7 +252,9 @@
     </template>
 
     <!-- the rules and the credits -->
-    <footer class="mt-6 text-xs opacity-70 leading-relaxed flex flex-col gap-1" data-test-matrix-rules>
+    <details class="mx-fold mt-6" data-test-matrix-rules>
+      <summary>How this plan is worked out: the game's rules it follows</summary>
+      <div class="text-xs opacity-70 leading-relaxed flex flex-col gap-1 pt-2">
       <span><b>The game's rules this plan follows.</b> A team is 3 Resonators. Each time a Resonator takes part in a challenge, 1 Vigor is spent, and a Resonator with 0 Vigor cannot be deployed. Stability Accords takes at most 3 teams, Singularity Expansion any number, and Vigor is counted separately for the two. The plan reads each team's run as one challenge, so a Resonator with 2 Vigor may stand in two teams, also among Stability Accords' three.</span>
       <span>
         <b>Vigor per resonator</b> as Riley's roster pages count it: 2 for {{ twoVigorText }}, 1 for everyone else, and Rover is one resonator whatever the element.
@@ -271,8 +267,9 @@
         <RouterLink to="/roster-value" class="link">Roster value</RouterLink> packs the same way on a standard build, so its total differs from this one.
       </span>
       <!-- no dim of its own: the footer is dimmed once already (a second one read 3 : 1) -->
-      <span v-if="check" data-test-matrix-planned>Planned {{ new Date(check.computedAt).toLocaleString() }}.</span>
-    </footer>
+      </div>
+    </details>
+    <p v-if="check" class="text-xs opacity-70 mt-2" data-test-matrix-planned>Planned {{ new Date(check.computedAt).toLocaleString() }}.</p>
   </div>
 </template>
 
@@ -289,6 +286,7 @@ import { useCharacterStore } from "../../stores/character";
 import CharacterAvatar from "../display/CharacterAvatar.vue";
 import { characterShortName, teamLabel } from "../display/names";
 import WorkStatus from "../display/WorkStatus.vue";
+import PlusPageHeader from "../ui/PlusPageHeader.vue";
 import ToaPortraits from "../endgame/ToaPortraits.vue";
 import { savedAgo, savedTitle } from "../persist/savedResults";
 import { accountKeyOf } from "../rankings/rileyNames";
