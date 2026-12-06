@@ -7355,3 +7355,14 @@ spec is `cypress/e2e/todayAccount.cy.ts`.
 
 Not built tonight: the merge and absorption rows' "You have N echoes to feed" (ideas-10) and the Waveplates card's
 "where to spend them" line (ideas-11).
+
+## The pull decision, kept and pointed at (batch 21, lane f-pull, 2026-12-06) — `convene/advisorSaved.ts`, `convene/onBanner.ts`, `today/ui/TodayBannersCard.vue`, `weaponValue/WeaponBannerChip.vue`, `kits/KitBannerLine.vue`
+
+"Should I pull?" was asked on four pages and answered on one, and the answer was scored again on every visit.
+
+- **The answer is kept** (`advisorSaved.ts`): a `savedSlot("pullAdvisor", …)` (IndexedDB, stamped with the app build and so with the wuwa_calc pin) plus module memory, filed under `adviceKey`: the roster ranking's fingerprint (`rankingFingerprint` with fixed options: the advisor reads neither) and the sorted ids of the featured items on the running banners. A changed build, echo, team or banner is another key, so an answer is never shown for other inputs. The saved value carries the damage (`AdviceDamage[]`), when it was scored (`scoredAt`, kept across re-pricing), and the headline of every row as last priced (`AdviceLine[]`, with the pity and budget it was priced at). The Advisor tab paints a hit at once with "Scored 12 min ago" and "Score again" (was "Re-score"); pity and budget are priced again on screen, never scored again. An answer with a target that failed to score is not saved. Settings › Clear saved results and Delete your data empty it (the database rule `wtplus-results` and the clear hook). `?focus=<target id>` scrolls to and outlines that row.
+- **Today's Banners card** reads the saved answer for the account and banners as they are now (it hashes the account; it scores nothing): one line per banner ("+7.0% to Xuanling's damage · 0.81% per 1,000 Astrite", "adds nothing: you have S6", "not set up in your calculator", "adds no damage to Suisui's own rotation" under 0.05 %), "From the Pull advisor, scored …", or without an answer "Worth pulling? Pull advisor". Each row is a link to the advisor at its item. The per-1,000 figure is as the advisor last priced it (its pity then); Today does not re-price.
+- **Weapon value ↔ advisor**: a `/weapons` row whose signature is on a running banner gets "On banner · 15 d left" (`WeaponBannerChip.vue`, one feed load per page), opening the advisor at that weapon; an advisor weapon row links "<name> in Weapon value" to `/weapons?focus=<character key>`.
+- **A brief** (`KitBannerLine.vue`, under the title): "On banner · 15 d left" with Pull advisor (owned) or Roster value (not owned).
+- "On a running banner" is `onBanner.ts` `runningTargetOf`: Kuro's feed only (`banners.ts`), `isLive` on the given clock (running to the minute it ends, not after).
+- Tests: `convene/advisorSaved.test.ts`, `convene/onBanner.test.ts`, `cypress/e2e/pullAdvisorSaved.cy.ts`, `cypress/e2e/kitBannerLine.cy.ts`.
