@@ -35,7 +35,7 @@ const put = (p: URLSearchParams, key: string, list: string[]): void => {
  * bare resonator name ("Phrolova", never a build such as "PhrolovaS2R1") that leads some team at that Team Cost code
  * (`tc=`, "" for his default).
  */
-export function legacyRoleParams(params: URLSearchParams, leads: (token: string, cost: string) => boolean): URLSearchParams | null {
+export function legacyRoleParams(params: URLSearchParams, leads: (token: string, cost: string) => boolean, ledWith?: LedWith): URLSearchParams | null {
   const p = new URLSearchParams(params);
   let changed = false;
   // the mark stays in the link (his next `syncHash()` drops it): a reload or Back must read a marked link the same way
@@ -52,7 +52,14 @@ export function legacyRoleParams(params: URLSearchParams, leads: (token: string,
   if (!roled) {
     const cost = p.get("tc") ?? "";
     const named = tokens(p, "r");
-    const main = named.filter((t) => leads(t, cost));
+    let main = named.filter((t) => leads(t, cost));
+    // a team's names (plus's "find a team with these three"): a team has one main DPS, so where two of them lead, the
+    // one who leads the most teams fielding the others is the main DPS and the rest are subs; none at all keeps all
+    if (main.length > 1 && ledWith) {
+      const score = main.map((t) => ledWith(t, named.filter((o) => o !== t), cost));
+      const best = Math.max(...score);
+      if (best > 0) main = [main[score.indexOf(best)]!];
+    }
     if (main.length) {
       put(p, "m", [...tokens(p, "m"), ...main]);
       put(p, "r", named.filter((t) => !main.includes(t)));
@@ -66,9 +73,12 @@ export function legacyRoleParams(params: URLSearchParams, leads: (token: string,
   return new URLSearchParams([...first, ...rest]);
 }
 
+/** How many teams at Team Cost code `cost` the resonator `main` names leads with every one of `others` on the team. */
+export type LedWith = (main: string, others: string[], cost: string) => number;
+
 /** `legacyRoleParams` over a hash string ("#tc=s6r5&r=Cartethyia"); the hash as given where nothing changes. */
-export function legacyRoleHash(hash: string, leads: (token: string, cost: string) => boolean): string {
-  const p = legacyRoleParams(new URLSearchParams(hash.replace(/^#/, "")), leads);
+export function legacyRoleHash(hash: string, leads: (token: string, cost: string) => boolean, ledWith?: LedWith): string {
+  const p = legacyRoleParams(new URLSearchParams(hash.replace(/^#/, "")), leads, ledWith);
   if (!p) return hash;
   const text = p.toString().replace(/%2C/gi, ",");
   return text ? `#${text}` : "";

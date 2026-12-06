@@ -35,6 +35,14 @@ describe("a /rankings link written before Riley's roles (87afee7)", () => {
     expect(read("#r=Cartethyia,Mornye")).toBe("#m=Cartethyia&r=Mornye");
     expect(read("#r=Cartethyia,Phrolova")).toBe("#m=Cartethyia,Phrolova");
   });
+  it("a team's names with two who lead: the one who leads the others is the main DPS, the rest subs", () => {
+    // Phrolova leads teams with Cantarella beside; Cantarella leads none with Phrolova
+    const ledWith = (main: string, others: string[]): number => (main === "Phrolova" && others.includes("Cantarella") ? 3 : 0);
+    const both = (token: string, cost: string): boolean => token === "Cantarella" || leads(token, cost);
+    expect(legacyRoleHash("#tc=mine&r=Cantarella,Phrolova,Mornye", both, ledWith)).toBe("#m=Phrolova&r=Cantarella,Mornye&tc=mine");
+    // no team of either with the others: both stay main DPS (either's teams), as one name each would
+    expect(legacyRoleHash("#r=Cartethyia,Phrolova", leads, () => 0)).toBe("#m=Cartethyia,Phrolova");
+  });
   it("a name with a build is his own teammate filter (his syncHash writes it) and reads as written", () => {
     expect(read("#tc=s2m&r=PhrolovaS2R1")).toBe("#tc=s2m&r=PhrolovaS2R1");
     expect(read("#r=PhrolovaR1,Cartethyia")).toBe("#m=Cartethyia&r=PhrolovaR1");

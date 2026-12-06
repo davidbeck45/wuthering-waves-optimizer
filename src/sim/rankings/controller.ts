@@ -1376,19 +1376,27 @@ function applyHashSettled(): boolean {
 /** Whether `token` is a bare resonator name (his compact form, "ElectroRover") that leads some team of his list at the
  *  Team Cost code `cost` (`tc=`). A build ("PhrolovaR1") is never bare: his own `r=` writes those for a teammate. */
 function leadsAt(token: string, cost: string): boolean {
+  return ledWithAt(token, [], cost) > 0;
+}
+/** How many teams of his list at Team Cost code `cost` the bare name `token` leads with every one of `others` (bare
+ *  names too) fielded beside them; 0 for a build or an unknown name. */
+function ledWithAt(token: string, others: string[], cost: string): number {
   const M = mods!.model, S = mods!.solver;
-  const name = (M.RESONATOR_NAME_BY_COMPACT as Map<string, string>).get(token);
-  if (!name) return false;
+  const byCompact = M.RESONATOR_NAME_BY_COMPACT as Map<string, string>;
+  const name = byCompact.get(token);
+  if (!name) return 0;
+  const beside = others.map((o) => byCompact.get(o) ?? o);
   const full = Object.keys(COST_CODE).find((c) => COST_CODE[c] === cost) ?? (cost === "mine" ? "mine" : "s0r1");
   const f = { ...M.filters, cost: full };
-  return (Object.values(M.TEAMS) as Array<Array<{ name: string; mainDps: boolean }>>).some((ms) =>
-    ms.some((m) => m.name === name && m.mainDps) && (full === "mine" || ms.every((m) => S.hasBuild(m, f))));
+  return (Object.values(M.TEAMS) as Array<Array<{ name: string; mainDps: boolean }>>).filter((ms) =>
+    ms.some((m) => m.name === name && m.mainDps) && beside.every((b) => ms.some((m) => m.name === b))
+    && (full === "mine" || ms.every((m) => S.hasBuild(m, f)))).length;
 }
 
 /** An old link's `r=` / `x=` in his roles (roleLinks.ts), written over the current entry before his `applyHash()`
  *  reads it: a pasted address, a bookmark, a saved view, a plus link that offers a resonator with no role. */
 function translateLegacyLink(): void {
-  const next = legacyRoleHash(location.hash, leadsAt);
+  const next = legacyRoleHash(location.hash, leadsAt, ledWithAt);
   if (next === location.hash) return;
   history.replaceState(history.state, "", `${location.pathname}${location.search}${next}`);
   void syncRouter();
@@ -1396,7 +1404,7 @@ function translateLegacyLink(): void {
 
 /** The same translation for a stored hash (a saved view), once the engine is loaded; the hash as given before. */
 export function legacyRoleHashNow(hash: string): string {
-  return mods ? legacyRoleHash(hash, leadsAt) : hash;
+  return mods ? legacyRoleHash(hash, leadsAt, ledWithAt) : hash;
 }
 
 /** His `settleLevels()`, the hash written back at once where it moved a filter (a hash still reading the old level would
