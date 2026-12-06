@@ -100,10 +100,22 @@ export function patchNames(doc: Document): number {
   // caption just before a slider ("Stacks")
   for (const input of all(".calculations__screens input:is([type=checkbox], [type=range]):not([data-test-workspace-forte-slider], [data-test-workspace-rc-toggle])")) {
     if (hasName(input)) continue;
-    let heading = "";
-    for (let a = input.parentElement, i = 0; a && i < 5 && !heading; a = a.parentElement, i++) heading = text(a.querySelector("h2, h3, h4, h5"));
     const caption = input.previousElementSibling?.tagName === "SPAN" ? text(input.previousElementSibling) : "";
-    const name = [heading, caption.toLowerCase()].filter(Boolean).join(" ");
+    // Climb to the nearest box with exactly one heading; stop at a box with several (the heading is another card's).
+    // A box that holds only this control and a caption of its own ("Enemy Level", "Tune Strain Interfered Stacks")
+    // names it when that box is below the heading: the enemy panel's sliders were all read as "Enemy" (check-a11y).
+    let heading = "";
+    let boxCaption = "";
+    for (let a = input.parentElement, i = 0; a && i < 5; a = a.parentElement, i++) {
+      const headings = a.querySelectorAll("h2, h3, h4, h5");
+      if (headings.length === 1) heading = text(headings[0]);
+      if (headings.length) break;
+      if (!boxCaption && a.querySelectorAll("input, select, textarea, button").length === 1) {
+        const own = text(a.querySelector("span:not(.range-tick__label, .range-tick *)"));
+        if (own && own !== caption) boxCaption = own;
+      }
+    }
+    const name = boxCaption || [heading, caption.toLowerCase()].filter(Boolean).join(" ");
     if (label(input, name)) n++;
   }
   // the inventory's sonata set filters: the set's name from the key in the button's class

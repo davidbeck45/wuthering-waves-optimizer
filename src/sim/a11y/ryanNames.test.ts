@@ -56,6 +56,29 @@ describe("patchNames", () => {
     expect(name("#labelled")).toBeNull(); // has a <label>
   });
 
+  it("names the enemy panel's sliders by their own caption, not by another box's heading (check-a11y)", () => {
+    // WorkspaceEnemy (trimmed): the panel's h3 "Enemy" and the identity card's h4 sit in other boxes than the sliders
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      `<div class="calculations__screens"><div class="enemy"><div class="enemy__header"><h3>Enemy</h3></div>
+        <div data-test-enemy-workspace-identity><h4>No enemy selected</h4>
+          <div class="border-t"><span class="caps">Enemy Resistance</span><input type="range" id="resist"><span>10%</span></div></div>
+        <div class="grid"><div class="box"><div class="flex"><span class="caps">Enemy Level</span><span>90</span></div>
+          <input type="range" id="level"><div class="range-ticks"><span class="range-tick__label">1</span></div></div></div>
+        <div data-test-enemy-workspace-status><span>Status Effects</span><div class="grid">
+          <div class="row"><div class="flex"><span>Tune Strain <small>Interfered Stacks</small></span><span>0</span></div><input type="range" id="strain"></div>
+          <div class="row"><div class="flex"><span>Havoc Bane <small>Stacks</small></span><span>0</span></div><input type="range" id="havoc"></div>
+        </div></div></div></div>`,
+    );
+    patchNames(document);
+    expect(name("#level")).toBe("Enemy Level");
+    expect(name("#strain")).toBe("Tune Strain Interfered Stacks");
+    expect(name("#havoc")).toBe("Havoc Bane Stacks");
+    // the resistance caption sits beside its slider, so it joins the identity card's heading (the enemy's name)
+    expect(name("#resist")).toBe("No enemy selected enemy resistance");
+    expect(name("#stacks")).toBe("Seraphic Duet stacks"); // a caption beside the slider still joins its card's heading
+  });
+
   it("names the sonata set filters from the label map (words from the key until it loads) and says which are on", () => {
     patchNames(document);
     const [frost, law] = Array.from(document.querySelectorAll(".echoes__filters__sets > button"));
