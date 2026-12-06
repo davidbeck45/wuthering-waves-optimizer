@@ -223,7 +223,7 @@ const runError = computed(() =>
 const sourceState = computed(() => (busy.value ? "scoring" : ranking.value ? "live" : "idle"));
 // Wuthering Tools+ saved results: a ranking or plan read back from this browser says when it was saved
 const savedAt = computed(() => (busy.value ? null : (rankingStatus.value.savedAt ?? planStatus.value.savedAt)));
-const savedNote = useSavedNote(() => savedAt.value);
+const savedNote = useSavedNote(() => savedAt.value, SCORE_AGAIN);
 const sourceTitle = computed(() => {
   const device = "Read from this browser's saved data — characters, inventory and teams. Nothing leaves the device.";
   return savedNote.value.text ? `${savedNote.value.title} ${device}` : device;

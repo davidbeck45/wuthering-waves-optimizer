@@ -284,6 +284,7 @@ import MyRankingsEmpty from "../myRankings/MyRankingsEmpty.vue";
 import { PARTIAL_RANKING_TEXT } from "../myRankings/rankingCache";
 import WeaponValueBar from "./WeaponValueBar.vue";
 import { useWeaponValueData } from "./useWeaponValueData";
+import { SCORE_AGAIN } from "../display/terms";
 import { useSavedNote } from "../persist/useSavedNote";
 import { onAccountAdopted } from "../storage/crossTabSync";
 import { PREFS_KEY, at, axisOf, axisTicks, barModel, filterBars, filterCounts, kpisOf, pctFine, readPrefs, sortBars, unscored, type FilterKey, type Scope, type SortKey, type WeaponPrefs } from "./weaponValueView";
@@ -325,7 +326,7 @@ const router = useRouter();
 const data = useWeaponValueData();
 const { characters, setUpCount, ownedKeys, ranking, result, rows, pending, status, fingerprint, refresh } = data;
 // Wuthering Tools+ saved results: weapon values read back from this browser say when they were saved
-const savedNote = useSavedNote(() => status.value.savedAt);
+const savedNote = useSavedNote(() => status.value.savedAt, SCORE_AGAIN);
 
 // ---- preferences (per browser)
 const prefs = reactive<WeaponPrefs>(readStored());

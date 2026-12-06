@@ -36,7 +36,7 @@
         <span>{{ answeredCount }} of {{ queue.length }} echoes read</span>
         <span v-if="!running && runMs !== null && savedAt === null" class="text-xs opacity-60">· {{ (runMs / 1000).toFixed(1) }} s</span>
         <template v-if="!running && savedAt !== null">
-          <span class="text-xs opacity-70" :title="savedTitle(savedAt, 'Read again')" data-test-tdx-saved>
+          <span class="text-xs opacity-70" :title="savedTitle(savedAt, READ_AGAIN)" data-test-tdx-saved>
             · {{ earlier.length < queue.length ? `${earlier.length} of them read earlier` : "read earlier" }} ({{ savedAgo(savedAt) }})
           </span>
           <button type="button" class="tdx__reread btn btn-ghost btn-sm px-2" data-test-tdx-reread @click="readAgain">Read again</button>
@@ -369,6 +369,7 @@ import EchoLabRerollLogButton from "./EchoLabRerollLogButton.vue";
 import EchoLabTransducersNeeds from "./EchoLabTransducersNeeds.vue";
 import EchoLabTransducersSpare from "./EchoLabTransducersSpare.vue";
 import { useEnergyNeeds } from "../energy/useEnergyNeeds";
+import { READ_AGAIN } from "../display/terms";
 import { savedAgo, savedTitle } from "../persist/savedResults";
 import type { SpareBest } from "./spareView";
 import { characterName, echoImage, echoName, fmtInt, lineText, pct, portrait, signedPct, slotLabel } from "./echoLabView";

@@ -406,7 +406,8 @@ export function savedAgo(savedAt: number, at = Date.now()): string {
   return `saved ${fmtAgo(savedAt, at)}`;
 }
 
-/** The tooltip that goes with `savedAgo`: why the page did not score again. `button` is what the page's own button says. */
-export function savedTitle(savedAt: number, button = "Recompute"): string {
-  return `Saved in this browser on ${fmtDateTime(savedAt)}. Shown without scoring again because nothing it reads has changed since; ${button} scores it fresh.`;
+/** The tooltip that goes with `savedAgo`: why the page did not score again. `button` is what the page's own run-again
+ *  button says (a name from display/terms.ts), so the sentence reads right for every verb. */
+export function savedTitle(savedAt: number, button: string): string {
+  return `Saved in this browser on ${fmtDateTime(savedAt)}. Shown without scoring again because nothing it reads has changed since; press ${button} for a fresh one.`;
 }

@@ -56,6 +56,7 @@
 // state of the numbers below (live, scoring, restored from this tab's cache or from this browser's saved results).
 import { computed, onBeforeUnmount, ref } from "vue";
 import { rankingsMineHash, type AccountState } from "../account/accountState";
+import { RANK_AGAIN } from "../display/terms";
 import { useSavedNote } from "../persist/useSavedNote";
 import { ago } from "./format";
 
@@ -84,7 +85,7 @@ const timer = setInterval(() => (now.value = Date.now()), 30000);
 onBeforeUnmount(() => clearInterval(timer));
 
 const statusLabel = computed(() => (props.status.state === "scoring" ? "Scoring" : props.status.partial ? "Partial" : props.status.state === "live" ? "Live" : "Not scored"));
-const savedNote = useSavedNote(() => props.status.savedAt);
+const savedNote = useSavedNote(() => props.status.savedAt, RANK_AGAIN);
 const statusSub = computed(() => {
   const s = props.status;
   if (s.partial) return "this visit only";

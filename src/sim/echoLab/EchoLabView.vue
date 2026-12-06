@@ -185,6 +185,7 @@ import { useEchoLab } from "./useEchoLab";
 import { viewFromQuery, viewToQuery, type TransducerView } from "./transducerView";
 import { onAccountAdopted } from "../storage/crossTabSync";
 import { autoTeamBuffs } from "../teamContext/autoTeamBuffs";
+import { RUN_AGAIN } from "../display/terms";
 import { useSavedNote } from "../persist/useSavedNote";
 import "./echoLab.css";
 
@@ -203,7 +204,7 @@ const router = useRouter();
 const lab = useEchoLab();
 const { pass, passStatus, passSavedAt, benchmarks, benchStatus, tunerPlan, tunerStatus, farm, farmStatus } = lab;
 // Wuthering Tools+ saved results: a pass read back from this browser says when it was saved
-const savedNote = useSavedNote(() => passSavedAt.value, "Re-run");
+const savedNote = useSavedNote(() => passSavedAt.value, RUN_AGAIN);
 const activeCharacter = computed(() => (useCharacterStore() as unknown as { activeCharacter: string | null }).activeCharacter ?? null);
 
 const canRun = computed(() => lab.echoCount.value > 0 && lab.builtCount.value > 0);

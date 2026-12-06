@@ -12,6 +12,7 @@ import { INVEST_CACHE_KEY } from "../account/investCache";
 import { RANKING_CACHE_KEY } from "../myRankings/rankingCache";
 import { SELECTOR_CACHE_KEY, WEAPON_VALUE_CACHE_KEY } from "../weaponValue/valueCache";
 import { TAB_COPY_KEYS, appBuildId, createSavedResults, onSavedResultsCleared, savedAgo, savedResults, savedSlot, savedTitle, watchLostChunks } from "./savedResults";
+import { CHECK_AGAIN, RANK_AGAIN } from "../display/terms";
 
 const isRows = (v: unknown): boolean => Array.isArray((v as { rows?: unknown })?.rows);
 const flush = () => new Promise((r) => setTimeout(r, 0));
@@ -351,8 +352,10 @@ describe("saved results: Clear", () => {
 
 describe("savedTitle", () => {
   it("names the button the page has", () => {
-    expect(savedTitle(1)).toContain("Recompute scores it fresh");
-    expect(savedTitle(1, "Re-run")).toContain("Re-run scores it fresh");
+    expect(savedTitle(1, RANK_AGAIN)).toContain("press Rank again for a fresh one.");
+    // the sentence reads right whatever the verb (it used to say "<button> scores it fresh")
+    expect(savedTitle(1, CHECK_AGAIN)).toContain("press Check again for a fresh one.");
+    expect(savedTitle(1, CHECK_AGAIN)).not.toContain("scores it fresh");
   });
 });
 

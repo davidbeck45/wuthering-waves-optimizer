@@ -10,8 +10,8 @@ export interface SavedNote {
   title: string;
 }
 
-/** `button`: what the page's own button that scores again says, for the tooltip */
-export function useSavedNote(savedAt: () => number | null | undefined, button?: string): ComputedRef<SavedNote> {
+/** `button`: what the page's own button that scores again says (a name from display/terms.ts), for the tooltip */
+export function useSavedNote(savedAt: () => number | null | undefined, button: string): ComputedRef<SavedNote> {
   const now = ref(Date.now());
   const timer = setInterval(() => (now.value = Date.now()), 60_000);
   if (getCurrentInstance()) onBeforeUnmount(() => clearInterval(timer));
