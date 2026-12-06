@@ -122,6 +122,15 @@ onBeforeUnmount(() => controller?.abort());
   gap: 0.5rem;
   margin-top: 0.5rem;
 }
+/* "Check Yangyang: Xuanling on my account" is wider than a 360 px phone at 130 % text: the button wraps its words
+   instead of pushing the page sideways */
+.cnr__actions > .btn {
+  max-width: 100%;
+  height: auto;
+  padding-block: 0.25rem;
+  white-space: normal;
+  text-align: left;
+}
 .cnr__busy {
   display: inline-flex;
   align-items: center;

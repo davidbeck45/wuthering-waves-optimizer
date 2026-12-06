@@ -1457,4 +1457,26 @@ describe("phone layout", () => {
     });
     expectNoHorizontalScroll("/my-rankings at 160 %");
   });
+  it("keeps the Pull advisor's \"Check <name> on my account\" buttons inside 360 px at 130 % text", () => {
+    // 375 px: Electron's 15 px scrollbar leaves the page the 360 px of the phone
+    cy.viewport(375, 780);
+    cy.visit("/convene?tab=advisor", {
+      onBeforeLoad(win: Window) {
+        win.localStorage.setItem("settings", JSON.stringify({ config: { useClassicUi: false }, labs: {} }));
+      },
+      onLoad(win: Window) {
+        const style = win.document.createElement("style");
+        style.textContent = "html { font-size: 130%; }";
+        win.document.head.appendChild(style);
+      },
+    });
+    cy.get("[data-test-convene-new-resonator-run]", { timeout: 60000 }).should("have.length.at.least", 1);
+    // the longest name the advisor has shown here ("Yangyang: Xuanling"), whatever the banner of the day
+    cy.get("[data-test-convene-new-resonator-run]").first().then(($b) => $b.text("Check Yangyang: Xuanling on my account"));
+    cy.get("[data-test-convene-new-resonator-run]").should(($buttons) => {
+      const width = $buttons[0]!.ownerDocument.documentElement.clientWidth;
+      for (const b of $buttons) expect(b.getBoundingClientRect().right, `"${b.textContent!.trim()}" inside the screen`).to.be.at.most(width + 1);
+    });
+    expectNoHorizontalScroll("/convene's Pull advisor");
+  });
 });
