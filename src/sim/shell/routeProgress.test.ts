@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { installRouteProgress, PROGRESS_DELAY_MS } from "./routeProgress";
 
 function fakeRouter() {
-  const before: Array<() => unknown> = [];
-  const after: Array<() => void> = [];
+  const before: Array<(to?: unknown) => unknown> = [];
+  const after: Array<(to?: unknown) => void> = [];
   const errors: Array<() => void> = [];
   const add = <T>(list: T[]) => (h: T) => {
     list.push(h);
@@ -13,8 +13,8 @@ function fakeRouter() {
     beforeEach: add(before),
     afterEach: add(after),
     onError: add(errors),
-    start: () => before.forEach((h) => h()),
-    settle: () => after.forEach((h) => h()),
+    start: (to?: unknown) => before.forEach((h) => h(to)),
+    settle: (to?: unknown) => after.forEach((h) => h(to)),
     fail: () => errors.forEach((h) => h()),
   };
 }
@@ -56,6 +56,22 @@ describe("routeProgress: the bar shows only for a move that waits", () => {
     r.start();
     stop();
     vi.advanceTimersByTime(500);
+    expect(show).toHaveBeenLastCalledWith(false);
+  });
+
+  it("a move cancelled by a second press does not hide the bar while the second page still loads", () => {
+    const r = fakeRouter();
+    const show = vi.fn();
+    installRouteProgress(r as never, show);
+    const first = { path: "/matrix" };
+    const second = { path: "/energy" };
+    r.start(first);
+    vi.advanceTimersByTime(PROGRESS_DELAY_MS + 1);
+    r.start(second); // the second press while /matrix's code loads
+    vi.advanceTimersByTime(PROGRESS_DELAY_MS + 1);
+    r.settle(first); // /matrix's code arrives: the router ends that move as cancelled
+    expect(show).toHaveBeenLastCalledWith(true);
+    r.settle(second);
     expect(show).toHaveBeenLastCalledWith(false);
   });
 });
