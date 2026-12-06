@@ -75,7 +75,8 @@ describe("Today", () => {
     cy.get("[data-test-today-live-list]").should("contain.text", "Waking Moon Fishing").and("not.contain.text", "Artisan's Search");
     cy.get('[data-test-today-event="Waking Moon Fishing"]').should("contain.text", "Sun 09:59 (UTC+8)");
     cy.get("[data-test-today-upcoming-list]").should("contain.text", "Beyond the Waves: Land of Xuanfang").and("contain.text", "Chord Cleansing");
-    cy.get("[data-test-today-ending-none]").should("contain.text", "Nothing ends in the next 3 days");
+    cy.get("[data-test-today-ending-none]").should("contain.text", "No event ends in the next 3 days");
+    cy.get("[data-test-today-ending-cycle]").should("not.exist");
     cy.get("[data-test-today-double-drop-soon]").should("contain.text", "Chord Cleansing").and("contain.text", "180 Waveplates");
     // the endgame cycles: Whimpering Wastes turned this morning, ToA resets Nov 9
     cy.get('[data-test-today-cycle="toa"]').should("contain.text", "Season 41").and("contain.text", "13d 16h");
@@ -208,6 +209,18 @@ describe("Today", () => {
     cy.get('[data-test-today-cycle="matrix"]').should("contain.text", "3.8 update was due").and("not.contain.text", "to reset");
   });
 
+  // Sunday 2026-11-08 12:00 UTC+8: the Tower of Adversity's season 41 resets Monday 04:00, in 16 hours. "Ending soon" said
+  // nothing ends while the Endgame card beside it counted the Tower down in red (batch 21 audit, gear-more-02)
+  it("lists an endgame reset within 3 days under Ending soon", () => {
+    cy.clock(Date.UTC(2026, 10, 8, 4, 0), ["Date"]);
+    interceptNews();
+    cy.visit("/today", seed({ today: { timeMode: "server" } }));
+    cy.wait("@menu");
+    cy.get('[data-test-today-ending-cycle="toa"]').should("contain.text", "Tower of Adversity").and("contain.text", "16h 0m").and("contain.text", "to reset");
+    cy.get('[data-test-today-ending-cycle="ww"]').should("not.exist");
+    cy.get('[data-test-today-cycle="toa"]').should("contain.text", "16h 0m");
+  });
+
   // Version 3.8, five days in (2026-11-17 11:00 UTC+8). Its patch notes write the 7-day login event's dates on the
   // "✦Duration✦" line itself, which the page skipped; the material double drop of Nov 26 is in Kuro's image post only
   // (5736, a hand-entered row); 3.8 is the Endstate Matrix cycle's last version, and nothing names the one after it.
@@ -219,7 +232,7 @@ describe("Today", () => {
     cy.get("[data-test-today-live-list]").should("contain.text", "Gifts of Bygone Dreams").and("contain.text", "Second Coming of Solaris: Unwritten Dreams");
     cy.get('[data-test-today-event="Gifts of Bygone Dreams"]').should("contain.text", "7-Day Login Event").and("contain.text", "Dec 21, 03:59");
     cy.get('[data-test-today-event="Second Coming of Solaris: Unwritten Dreams"]').should("contain.text", "Dec 21, 11:59");
-    cy.get("[data-test-today-ending]").should("contain.text", "Nothing ends in the next 3 days").and("contain.text", "Gifts of Bygone Dreams");
+    cy.get("[data-test-today-ending]").should("contain.text", "No event ends in the next 3 days").and("contain.text", "Gifts of Bygone Dreams");
     cy.get("[data-test-today-upcoming-list]").should("contain.text", "Lahai-Roi Blocks: Turnabout").and("contain.text", "Bountiful Crescendo");
     cy.get('[data-test-today-event="Bountiful Crescendo"]').should("contain.text", "Limited-Time Material Double Drop Event").and("contain.text", "Nov 26, 04:00");
     // more than 14 days off: December's events and the echo double drop of Dec 14 are not listed yet

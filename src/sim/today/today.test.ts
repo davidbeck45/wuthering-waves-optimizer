@@ -13,6 +13,7 @@ import { NEWS_BASE, versionReleases, type KeyValueStorage } from "../convene/ban
 import {
   bucketEvents,
   buildEventList,
+  cyclesEndingSoon,
   doubleDropMath,
   doubleDropsAt,
   kindOf,
@@ -597,5 +598,52 @@ describe("format", () => {
   it("keeps rules typed", () => {
     const r: TodayRules = RULES;
     expect(r.waveplates).toMatchObject({ max: 240, regenMinutes: 6, crystalMax: 480, crystalRegenMinutes: 12 });
+  });
+});
+
+describe("cyclesEndingSoon (gear-more-02: Ending soon names a Tower resetting in a day)", () => {
+  const toa = RULES.cycles.find((c) => c.id === "toa")!;
+  const ww = RULES.cycles.find((c) => c.id === "ww")!;
+  const rows = (now: number) => [toa, ww].map((rule) => ({ rule, window: cycleWindow(rule, now, 8) }));
+
+  it("lists the Tower of Adversity a day before its reset, and nothing a week before", () => {
+    // the Tower's season 41 resets Monday 2026-11-09 04:00 on the Asia clock; Whimpering Wastes on 11-23
+    const dayBefore = at(2026, 11, 8, 3, 0, 8);
+    expect(cyclesEndingSoon(rows(dayBefore), dayBefore).map((c) => c.rule.id)).toEqual(["toa"]);
+    const weekBefore = at(2026, 11, 2, 3, 0, 8);
+    expect(cyclesEndingSoon(rows(weekBefore), weekBefore)).toEqual([]);
+  });
+
+  it("holds the 3-day edge, and starts the next season at the reset", () => {
+    const reset = at(2026, 11, 9, 4, 0, 8);
+    expect(cyclesEndingSoon(rows(reset - 72 * H), reset - 72 * H).map((c) => c.rule.id)).toEqual(["toa"]);
+    expect(cyclesEndingSoon(rows(reset - 72 * H - MIN), reset - 72 * H - MIN)).toEqual([]);
+    expect(cyclesEndingSoon(rows(reset), reset)).toEqual([]);
+  });
+
+  it("puts the sooner reset first when both cycles end within 3 days", () => {
+    // Whimpering Wastes 11-23 04:00, the Tower 11-23 is not a Tower Monday (11-09 + 28 = 12-07): shift the Tower's anchor
+    const shifted = { ...toa, anchor: "2026-10-27 04:00" };
+    const now = at(2026, 11, 22, 12, 0, 8);
+    const list = cyclesEndingSoon(
+      [shifted, ww].map((rule) => ({ rule, window: cycleWindow(rule, now, 8) })),
+      now,
+    );
+    expect(list.map((c) => c.rule.id)).toEqual(["ww", "toa"]);
+  });
+
+  it("reads the same on a UTC clock (a runner in UTC, a player at UTC-5)", () => {
+    const dayBefore = at(2026, 11, 8, 3, 0, 8);
+    for (const offset of [0, -5]) {
+      const list = cyclesEndingSoon(
+        [toa, ww].map((rule) => ({ rule, window: cycleWindow(rule, dayBefore, offset) })),
+        dayBefore,
+      );
+      expect(list.map((c) => c.rule.id)).toEqual(["toa"]);
+    }
+  });
+
+  it("skips a cycle with no window", () => {
+    expect(cyclesEndingSoon([{ rule: toa, window: null }], 0)).toEqual([]);
   });
 });

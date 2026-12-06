@@ -8,7 +8,7 @@ import { loadBanners, wallClockMs, type BannerCache } from "../convene/banners";
 import { guessServerRegion, type ServerRegionId } from "../convene/prefs";
 import { useBannerFeed, useConvenePrefs, useLiveBanners } from "../convene/ui/useConvene";
 import { checklistSummary, itemState, setCount, visibleItems, type ChecklistContext } from "./checklist";
-import { bucketEvents, buildEventList, compareVersions, doubleDropMath, doubleDropsAt, newestVersion, versionEndMs, type TimedEvent } from "./durations";
+import { bucketEvents, buildEventList, cyclesEndingSoon, compareVersions, doubleDropMath, doubleDropsAt, newestVersion, versionEndMs, type TimedEvent } from "./durations";
 import { fmtClock, fmtDate } from "./format";
 import { buildIcs, type IcsEvent } from "./ics";
 import { loadNews, shareMenuFetch, type NewsFeed } from "./news";
@@ -188,6 +188,8 @@ export function useToday(opts: UseTodayOptions = {}) {
       return { rule, window: w, progress: w ? progressOf(w.startMs, w.nextMs, now.value) : 0 };
     }),
   );
+  /** the cycles whose rewards reset within 3 days: "Ending soon" lists them under the events */
+  const endingCycles = computed(() => cyclesEndingSoon(cycles.value, now.value));
   /** the live version's start and (estimated) end — the Endstate Matrix phase */
   const phase = computed<VersionPhase | null>(() => {
     const v = newest.value;
@@ -368,6 +370,7 @@ export function useToday(opts: UseTodayOptions = {}) {
     upcomingDoubleDrops,
     doubleDropMath,
     cycles,
+    endingCycles,
     matrix,
     liveBanners,
     bannerFeed,

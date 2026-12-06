@@ -13,8 +13,8 @@
 // made as images) gives way to a parsed row of the same event.
 // Pure: no fetch, no storage, no clock.
 import { articleLines, releasedVersionOf, wallClockMs } from "../convene/banners";
-import { DAY_MS, MINUTE_MS } from "./resets";
-import { RULES, doubleDropRuleFor, type DoubleDropRule, type ManualEventRule, type TodayRules } from "./rules";
+import { DAY_MS, MINUTE_MS, type CycleWindow } from "./resets";
+import { RULES, doubleDropRuleFor, type CycleRule, type DoubleDropRule, type ManualEventRule, type TodayRules } from "./rules";
 
 export type EventTz = "server" | "utc+8";
 export type EventKind = "combat" | "exploration" | "login" | "web" | "leisure" | "double-drop" | "other";
@@ -321,4 +321,19 @@ export function doubleDropMath(rule: DoubleDropRule, days: number) {
     extraRuns: rule.claimsPerDay * Math.max(0, days),
     waveplatesPerDay: rule.claimsPerDay * rule.costPerClaim,
   };
+}
+
+/**
+ * The endgame cycles whose rewards reset within 3 days (the Tower of Adversity, Whimpering Wastes), soonest first: the
+ * "Ending soon" card lists them with the events, or it said "nothing ends" beside a Tower resetting in a day (batch 21
+ * audit, gear-more-02). The dates are the Endgame card's own (`cycleWindow` on the rules' anchors), nothing new.
+ */
+export function cyclesEndingSoon<T extends { rule: Pick<CycleRule, "id" | "name">; window: CycleWindow | null }>(
+  cycles: readonly T[],
+  now: number,
+  soonMs = ENDING_SOON_MS,
+): (T & { window: CycleWindow })[] {
+  return cycles
+    .filter((c): c is T & { window: CycleWindow } => !!c.window && c.window.nextMs > now && c.window.nextMs - now <= soonMs)
+    .sort((a, b) => a.window.nextMs - b.window.nextMs);
 }
