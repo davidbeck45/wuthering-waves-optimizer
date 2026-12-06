@@ -84,6 +84,14 @@
   min-width: 0;
   max-width: 100%;
 }
+/* The switch between the pages of a group (Account · My roster · Team rankings) is the header's first row at every
+   width: beside the title its place followed the title's length (x 388 on /account, 308 on /my-rankings at 1440 px),
+   so it jumped under the pointer from one page of the group to the next. A page's own tabs (Weapon value's
+   Signatures · Selector, What's new's two parts) stay beside its title: they belong to the page, not above it. */
+.plus-head__nav:has([data-test-page-group]) {
+  order: -1;
+  flex: 0 0 100%;
+}
 .plus-head__actions {
   display: flex;
   flex-wrap: wrap;
@@ -150,13 +158,14 @@ body:has(.nav-phone-header) .plus-h1:not(.plus-h1--keep) {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
-/* with the H1 gone, a title row that held nothing else takes no line */
-body:has(.nav-phone-header) .plus-head__title:not(:has(> :not(.plus-h1:not(.plus-h1--keep)))) {
+/* With the H1 gone the title row is not a row any more: what else it holds (an icon, a badge) joins the header's own
+   line, so a badge shares its row with the page's actions (/account opened with a status pill, the switch and a lone
+   refresh button on three rows), and a row whose icon and badge are hidden below 1024 px takes no line and no gap
+   (/echo-lab kept an empty line above its actions). */
+body:has(.nav-phone-header) .plus-head__title:not(:has(> .plus-h1--keep)) {
   display: contents;
 }
-/* Under that header the page switch comes first, where a sub-navigation is looked for, and a badge shares its row
-   with the page's actions: /account opened with three rows (a status pill, the switch, a lone refresh button) before
-   its first line of text. Only the badge changes place; the Tab order is still the switch, then the actions. */
+/* Under that header every switch comes first, where a sub-navigation is looked for; the Tab order is unchanged. */
 body:has(.nav-phone-header) .plus-head__nav {
   order: -1;
 }
