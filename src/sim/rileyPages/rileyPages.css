@@ -34,6 +34,10 @@
   .wt-riley-host[data-wt-view="1"] > .skittle-root.wt-riley-value .trow:not(.thead):not(:has(> .sec:nth-child(2 of .sec) .name)) { display: none; }
   .wt-riley-host > .skittle-root.wt-riley-value .trow .c.blockstart { border-left: 0; padding-left: 4px; }
   .wt-riley-host > .skittle-root.wt-riley-value .trow .c.name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  /* his 87afee7 stacks the aside over the table on a narrow window (sidefit.ts `.tclayout.stack`), and a stacked layout
+     is the table's own width (`width: max-content`; the Tier list's alone is `auto`): the Value page ran 30 px past a
+     360 px screen. The screen's width here, as the Tier list's */
+  .wt-riley-host > .skittle-root.wt-riley-pages .tclayout.stack { width: auto; min-width: 0; max-width: 100%; }
   /* the table is the screen's width at most: the name column gives, the headings wrap */
   .wt-riley-host > .skittle-root.wt-riley-pages .tcbody,
   .wt-riley-host > .skittle-root.wt-riley-pages .tcwrap { max-width: 100%; }

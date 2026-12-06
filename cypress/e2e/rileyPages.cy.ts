@@ -39,7 +39,7 @@ function expectNoSidewaysScroll(what: string): void {
 }
 
 describe("Riley's Tier List and Value pages inside the app", () => {
-  it("opens the Tier list from the Tools+ menu, and a team figure opens his team page on /rankings and Back returns", () => {
+  it("opens the Tier list from the Tools+ menu, and a card opens that resonator's teams on /rankings and Back returns", () => {
     cy.viewport(1280, 900);
     cy.visit("/whats-new", seed());
     cy.get("[data-test-nav-rankings]").filter(":visible").first().click();
@@ -58,10 +58,17 @@ describe("Riley's Tier List and Value pages inside the app", () => {
     cy.get("[data-test-riley-about]").should("contain.text", "damage per rotation").and("contain.text", "20% resistance").and("not.contain.text", "wuwalab");
     // the app is not reloaded by his hash handling: a marker on the window survives
     cy.window().then((win) => { (win as unknown as { wtMarker: number }).wtMarker = 7; });
-    cy.get(".wt-riley-tierlist .trow a.tcard").first().click();
-    cy.location("pathname").should("eq", "/rankings");
-    cy.location("hash").should("match", /(^|[#&])t=/);
-    cy.get(".skittle-root.wt-detail", { timeout: 120000 }).should("exist");
+    // since his 87afee7 a card opens the table on that resonator in that role (`m=` main DPS, `r=` other), not a team page
+    cy.get(".wt-riley-tierlist .trow a.tcard").first().then(($a) => {
+      const name = $a.attr("data-wt-name")!;
+      $a[0]!.click();
+      cy.location("pathname").should("eq", "/rankings");
+      cy.location("hash").should("match", /(^|[#&])(m|r)=/);
+      cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
+      cy.get(".skittle-root:not(.wt-detail) .tgrid .trow:not(.thead):not(.tghost)", { timeout: 120000 })
+        .should("have.length.greaterThan", 0)
+        .each(($r) => expect($r.text(), "every row fields the resonator").to.contain(name));
+    });
     cy.window().its("wtMarker").should("eq", 7);
     cy.go("back");
     cy.location("pathname").should("eq", "/tier-list");
