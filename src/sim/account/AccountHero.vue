@@ -183,7 +183,7 @@ const leadStyle = computed(() => {
   border-radius: 0.9rem;
   overflow: hidden;
   background:
-    radial-gradient(28rem 14rem at 0% 0%, color-mix(in oklab, var(--acc-hero-tint) 26%, transparent), transparent 70%),
+    radial-gradient(28rem 14rem at 0% 0%, color-mix(in oklab, var(--acc-hero-tint) 12%, transparent), transparent 70%), /* 26 % put the links and chips under AA on six dark themes (3.97 : 1; batch 21, account-04) */
     radial-gradient(22rem 12rem at 100% 120%, oklch(var(--p) / 0.12), transparent 70%),
     oklch(var(--b2));
   box-shadow: inset 0 0 0 1px oklch(var(--bc) / 0.08);
