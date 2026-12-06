@@ -292,7 +292,7 @@ describe("automatic backups", () => {
     cy.window().then((win) => expect(weaponRank(win)).to.eq("5"));
   });
 
-  it("a Settings import keeps the account it replaces as a 'Before an import' backup, and one of our files brings its plus records", () => {
+  it("a Settings import keeps the account it replaces ('Before an import', or the day's backup when that came first), and one of our files brings its plus records", () => {
     cy.visit("/settings?section=backup-restore", seed());
     cy.get('[data-test-backup-status][data-variant="settings"]').should("contain.text", "Last copy saved outside this browser: never");
     const file = {
@@ -310,12 +310,20 @@ describe("automatic backups", () => {
       expect(JSON.parse(ls.getItem(PULLS)!).players["800000001"].pools["1"]).to.have.length(3); // the file had none: nothing merged, nothing removed
     });
     cy.visit("/backups", { onLoad: large });
-    cy.get('[data-test-backup-row][data-reason="before-import"]', { timeout: 20000 })
-      .should("have.length", 1)
-      .find("[data-test-backup-inside]")
-      .invoke("text")
-      .should("match", new RegExp(`${JSON.parse(configOptimizer.data.inventory).echoes.length}\u00a0echoes`))
-      .and("match", /1\u00a0team/);
+    // The account the import replaced is kept: as "Before an import" when the import came before the day's own backup,
+    // which is taken 4 s after the page opens (install.ts). On a slow runner the day's backup comes first and holds this
+    // very account already, so the import makes no second copy of it (autoBackup.ts, "unchanged"): this test asked for
+    // the "Before an import" row alone and went red there (2026-12-06). Either way a backup says the replaced account's
+    // echoes and its one team.
+    const echoes = JSON.parse(configOptimizer.data.inventory).echoes.length;
+    cy.get("[data-test-backup-row]", { timeout: 20000 }).should(($rows) => {
+      const kept = [...$rows].filter((row) => {
+        const inside = row.querySelector("[data-test-backup-inside]")?.textContent ?? "";
+        return new RegExp(`${echoes}\u00a0echoes`).test(inside) && /1\u00a0team/.test(inside);
+      });
+      expect(kept.length, "backups that hold the replaced account").to.be.at.least(1);
+      for (const row of kept) expect(["before-import", "daily"], "why it was taken").to.include(row.getAttribute("data-reason"));
+    });
   });
 
   it("a damaged backup is refused in words, and the account is untouched", () => {
