@@ -18,13 +18,16 @@ import { useBannerFeed, useNow } from "../convene/ui/useConvene";
 const props = defineProps<{ weaponKey: string | null }>();
 
 const now = useNow();
-const { feed, banners, load } = useBannerFeed();
+const { banners, load } = useBannerFeed();
 // the feed as the Convene page and /today read it (the shipped seed, the cache, then Kuro's news when older than a few
-// minutes); one load for every row on the page
+// minutes); one load for every row on the page, on every visit (a feed another page loaded without asking Kuro's news
+// still gets asked; the feed itself goes to the network at most every few minutes). A failed load leaves no chip.
 onMounted(() => {
-  if (!feed.value && !loading) {
+  if (!loading) {
     loading = true;
-    void load({ revalidate: true }).finally(() => (loading = false));
+    void load({ revalidate: true })
+      .catch(() => undefined)
+      .finally(() => (loading = false));
   }
 });
 const target = computed(() => runningTargetOf(banners.value, now.value, "weapon", props.weaponKey));

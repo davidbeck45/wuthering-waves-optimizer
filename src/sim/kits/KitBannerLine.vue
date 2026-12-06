@@ -20,7 +20,7 @@ const props = defineProps<{ keys: readonly (string | null | undefined)[]; owned:
 const now = useNow();
 const { banners, load } = useBannerFeed();
 // the feed as the Convene page and /today read it (seed, cache, then Kuro's news when older than a few minutes)
-onMounted(() => void load({ revalidate: true }));
+onMounted(() => void load({ revalidate: true }).catch(() => undefined)); // a failed load leaves no line, and no error
 const target = computed(() => {
   for (const k of props.keys) {
     const hit = runningTargetOf(banners.value, now.value, "resonator", k);
