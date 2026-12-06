@@ -13,33 +13,35 @@
    the phone's OS setting, not the site theme. A dark site theme on a light phone drew purple-600 on #29263c (2.3 to 3.4:1 on
    all six dark themes); a light theme on a dark phone drew the 400 shades on a light tint. Key the shade on the site theme
    instead: 400 on the six dark themes, 700 (yellow 800, it sits on a yellow tint) on the three light ones. The selector
-   outranks the `dark:` variant, so the OS setting no longer matters. The roll-tier 500 shades follow the same rule. */
+   outranks the `dark:` variant, so the OS setting no longer matters. The roll-tier 500 shades follow the same rule.
+   The calculator's "Browse inventory" dialog (Ryan's WorkspaceEchoesBrowser.vue, teleported to <body>) lists the same
+   cards and gets the same shades. */
 :is([data-theme="dark"], [data-theme="synthwave"], [data-theme="night"], [data-theme="dracula"], [data-theme="black"], [data-theme="gruvbox"])
-  .inventory__content :is(.text-emerald-600, .text-emerald-500) {
+  :is(.inventory__content, .app-modal:has([data-test-workspace-echoes-browser-search])) :is(.text-emerald-600, .text-emerald-500) {
   color: theme("colors.emerald.400");
 }
 :is([data-theme="dark"], [data-theme="synthwave"], [data-theme="night"], [data-theme="dracula"], [data-theme="black"], [data-theme="gruvbox"])
-  .inventory__content :is(.text-blue-600, .text-blue-500) {
+  :is(.inventory__content, .app-modal:has([data-test-workspace-echoes-browser-search])) :is(.text-blue-600, .text-blue-500) {
   color: theme("colors.blue.400");
 }
 :is([data-theme="dark"], [data-theme="synthwave"], [data-theme="night"], [data-theme="dracula"], [data-theme="black"], [data-theme="gruvbox"])
-  .inventory__content :is(.text-purple-600, .text-purple-500) {
+  :is(.inventory__content, .app-modal:has([data-test-workspace-echoes-browser-search])) :is(.text-purple-600, .text-purple-500) {
   color: theme("colors.purple.400");
 }
 :is([data-theme="dark"], [data-theme="synthwave"], [data-theme="night"], [data-theme="dracula"], [data-theme="black"], [data-theme="gruvbox"])
-  .inventory__content :is(.text-yellow-600, .text-yellow-500) {
+  :is(.inventory__content, .app-modal:has([data-test-workspace-echoes-browser-search])) :is(.text-yellow-600, .text-yellow-500) {
   color: theme("colors.yellow.400");
 }
-:is([data-theme="light"], [data-theme="pastel"], [data-theme="nord"]) .inventory__content :is(.text-emerald-600, .text-emerald-500) {
+:is([data-theme="light"], [data-theme="pastel"], [data-theme="nord"]) :is(.inventory__content, .app-modal:has([data-test-workspace-echoes-browser-search])) :is(.text-emerald-600, .text-emerald-500) {
   color: theme("colors.emerald.700");
 }
-:is([data-theme="light"], [data-theme="pastel"], [data-theme="nord"]) .inventory__content :is(.text-blue-600, .text-blue-500) {
+:is([data-theme="light"], [data-theme="pastel"], [data-theme="nord"]) :is(.inventory__content, .app-modal:has([data-test-workspace-echoes-browser-search])) :is(.text-blue-600, .text-blue-500) {
   color: theme("colors.blue.700");
 }
-:is([data-theme="light"], [data-theme="pastel"], [data-theme="nord"]) .inventory__content :is(.text-purple-600, .text-purple-500) {
+:is([data-theme="light"], [data-theme="pastel"], [data-theme="nord"]) :is(.inventory__content, .app-modal:has([data-test-workspace-echoes-browser-search])) :is(.text-purple-600, .text-purple-500) {
   color: theme("colors.purple.700");
 }
-:is([data-theme="light"], [data-theme="pastel"], [data-theme="nord"]) .inventory__content :is(.text-yellow-600, .text-yellow-500) {
+:is([data-theme="light"], [data-theme="pastel"], [data-theme="nord"]) :is(.inventory__content, .app-modal:has([data-test-workspace-echoes-browser-search])) :is(.text-yellow-600, .text-yellow-500) {
   color: theme("colors.yellow.800");
 }
 
@@ -101,6 +103,23 @@
 }
 @media (min-width: 768px) {
   .app-modal__body > [data-test-phone-echo-batch] .phone-batch__discord {
+    display: none;
+  }
+}
+
+/* responsive-03 + the coordinator's note (batch 21): Ryan's pager (PaginationControls.vue: First, Previous, five pages,
+   Next, Last) wrapped on a phone, "»»" alone on a second row, at 412 px and 130 % text, and overflowed the page at
+   160 % on desktop. Where its row has under 30rem, First and Last step out (Previous, Next and the pages around this
+   one stay) and the row stays one row. Keyed on the two echo lists that use it: the inventory and the calculator's
+   "Browse inventory" dialog (Ryan's WorkspaceEchoesBrowser.vue, teleported to <body>, found by its search field). */
+:is(.inventory__content, .app-modal:has([data-test-workspace-echoes-browser-search])) :has(> .join > [aria-label="First page"]) {
+  container-type: inline-size;
+}
+@container (max-width: 30rem) {
+  :is(.inventory__content, .app-modal:has([data-test-workspace-echoes-browser-search])) .join:has(> [aria-label="First page"]) {
+    flex-wrap: nowrap;
+  }
+  :is(.inventory__content, .app-modal:has([data-test-workspace-echoes-browser-search])) .join > :is([aria-label="First page"], [aria-label="Last page"]) {
     display: none;
   }
 }
