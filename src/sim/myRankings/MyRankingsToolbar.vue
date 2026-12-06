@@ -26,9 +26,9 @@
       <span v-if="running" class="loading loading-spinner loading-xs"></span>
     </button>
     <Teleport to="body">
-      <div v-if="sheet" class="mr-sheet" data-test-my-rankings-sheet @keydown.esc="sheet = false">
+      <div v-if="sheet" class="mr-sheet" data-test-my-rankings-sheet>
         <div class="mr-sheet__backdrop" @click="sheet = false"></div>
-        <div class="mr-sheet__panel" role="dialog" aria-modal="true" aria-label="Ranking options">
+        <div ref="panel" class="mr-sheet__panel" role="dialog" aria-modal="true" aria-label="Ranking options">
           <div class="mr-sheet__grip" aria-hidden="true"></div>
           <div class="mr-sheet__head">
             <span>Options</span>
@@ -80,9 +80,10 @@
 <script setup lang="ts">
 // Wuthering Tools+ — the /my-rankings controls: inline on desktop, one "Options" bottom sheet on a phone
 // (like /rankings' "Filters & options").
-import { onBeforeUnmount, ref, watch } from "vue";
+import { onBeforeUnmount, ref } from "vue";
 import { useRouter } from "vue-router";
 import { installSheetBackGuard } from "../shell/askBackGuard";
+import { useModalSheet } from "../a11y/modalSheet";
 import { autoTeamBuffs } from "../teamContext/autoTeamBuffs";
 import { rankingsMineHash } from "../account/accountState";
 import { DEFAULT_DIR, type SortDir, type SortKey } from "./rows";
@@ -112,14 +113,10 @@ function computeFromSheet(): void {
   sheet.value = false;
   emit("compute");
 }
-function onKey(event: KeyboardEvent): void {
-  if (event.key === "Escape") sheet.value = false;
-}
-watch(sheet, (open) => {
-  if (open) document.addEventListener("keydown", onKey);
-  else document.removeEventListener("keydown", onKey);
-});
-onBeforeUnmount(() => document.removeEventListener("keydown", onKey));
+// modal for the keyboard and a screen reader too: focus moves into the sheet, Tab stays in it, the page behind is inert,
+// Escape closes it and focus goes back to Options (it went to the page's top: batch 21 audit, a11y-01)
+const panel = ref<HTMLElement | null>(null);
+useModalSheet(panel, sheet, () => (sheet.value = false));
 // Back closes the sheet and stays on the page, as it does for the Ask sheet (it is no <dialog>: Back left for the page before)
 const router = useRouter();
 if (router) onBeforeUnmount(installSheetBackGuard(router, { sheetOpen: () => sheet.value, close: () => (sheet.value = false) }));

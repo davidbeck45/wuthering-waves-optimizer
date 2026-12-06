@@ -152,6 +152,20 @@ describe("account and rankings pages on a phone (v3, 130 % text)", () => {
     cy.location("pathname").should("eq", "/account");
   });
 
+  // batch 21 audit, a11y-01: the sheet was open with focus left on Options, and Tab walked the page behind it
+  it("/my-rankings' Options sheet takes focus, keeps it, and gives it back to Options on Escape", () => {
+    cy.visit("/my-rankings", v3Seed());
+    cy.get("[data-test-my-rankings-options]").should("be.visible");
+    cy.get("[data-test-my-rankings-options]").click();
+    cy.get("[data-test-my-rankings-sheet]").should("be.visible");
+    cy.focused().should(($el) => expect($el.closest("[data-test-my-rankings-sheet]").length, "focus inside the sheet").to.eq(1));
+    // the page behind is out of reach while it is open
+    cy.get("[data-test-my-rankings]").should(($page) => expect($page[0]!.closest("[inert]"), "the page is inert").to.not.equal(null));
+    cy.document().trigger("keydown", { key: "Escape" });
+    cy.get("[data-test-my-rankings-sheet]").should("not.exist");
+    cy.focused().should("have.attr", "data-test-my-rankings-options");
+  });
+
   it("says what each number is on /account and /my-rankings, and gives the 360 px weapon its own line", () => {
     cy.visit("/account", v3Seed());
     cy.get('[data-test-account-kpi="s6"] .kpi__sub', { timeout: 60000 }).should("be.visible").and("contain.text", "set up");
