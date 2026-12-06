@@ -14,7 +14,9 @@ const lab = ((labModule as unknown as { default?: LabAccount }).default ?? labMo
 
 const TEAM_ID = "ay50jixqddo";
 const ONE_NAME = "Aemeath · Mornye + Lynae";
-const RAW_NAME = "wuwa_calc Aemeath S6R5 DPS · S1R1/S6R1 team · Mornye + Lynae";
+// The fixture stores the team under the old stock name ("wuwa_calc Aemeath S6R5 DPS · S1R1/S6R1 team · Mornye + Lynae");
+// the app renames it once on load (presets/starredPresets.ts, batch 21), so RAW_NAME is what Teams lists it under.
+const RAW_NAME = "Aemeath · Mornye + Lynae · S6R5 DPS · S1R1/S6R1 team (wuwa_calc)";
 const ENGINE = { timeout: 120000 };
 const LAZY = { timeout: 30000 };
 
@@ -98,10 +100,10 @@ describe("one team, one number", () => {
     cy.visit("/rotation#chars=Aemeath,Mornye,Lynae", seed({ fontScale: 1.3 }));
     cy.get("body").type("{ctrl}k");
     cy.get("[data-test-palette-input]", LAZY).type("aemeath mornye");
-    cy.get(`[data-test-palette-item="team:${TEAM_ID}"]`).should("contain.text", ONE_NAME).and("contain.text", "main DPS S6R5").and("not.contain.text", "wuwa_calc Aemeath");
+    cy.get(`[data-test-palette-item="team:${TEAM_ID}"]`).should("contain.text", ONE_NAME).and("contain.text", "main DPS S6R5").and("not.contain.text", "wuwa_calc Aemeath").and("not.contain.text", "(wuwa_calc)");
     cy.get("[data-test-palette-input]").clear().type("share this team");
     cy.get(`[data-test-palette-item="context:team:${TEAM_ID}:share"]`).click();
-    cy.get("dialog[open]", LAZY).should("contain.text", `Share team · ${ONE_NAME}`).and("not.contain.text", "wuwa_calc Aemeath");
+    cy.get("dialog[open]", LAZY).should("contain.text", `Share team · ${ONE_NAME}`).and("not.contain.text", "wuwa_calc Aemeath").and("not.contain.text", "(wuwa_calc)");
     // the card carries this app's number; /rotation shows wuwa_calc's: the sheet says so once the engine has scored it
     cy.get("[data-test-share-engine-note]", ENGINE).should("be.visible").and("contain.text", "this app's engine");
     cy.get("[data-test-share-team-card]").should("contain.text", ONE_NAME).and("contain.text", "main DPS S6R5 · supports S1R1 / S6R1");
@@ -126,10 +128,10 @@ describe("one team, one number", () => {
     cy.get("[data-test-energy-why]").should("be.visible").and("contain.text", "two different simulations");
 
     cy.visit("/share", seed({ fontScale: 1.3 }));
-    cy.get("[data-test-share-pick-team] option", LAZY).first().should("contain.text", ONE_NAME).and("contain.text", "main DPS S6R5").and("not.contain.text", "wuwa_calc Aemeath");
+    cy.get("[data-test-share-pick-team] option", LAZY).first().should("contain.text", ONE_NAME).and("contain.text", "main DPS S6R5").and("not.contain.text", "wuwa_calc Aemeath").and("not.contain.text", "(wuwa_calc)");
 
     cy.visit("/rotation", seed({ fontScale: 1.3 }));
-    cy.get("[data-test-rotation-picker-team]", ENGINE).first().should("contain.text", ONE_NAME).and("contain.text", "main DPS S6R5").and("not.contain.text", "wuwa_calc Aemeath");
+    cy.get("[data-test-rotation-picker-team]", ENGINE).first().should("contain.text", ONE_NAME).and("contain.text", "main DPS S6R5").and("not.contain.text", "wuwa_calc Aemeath").and("not.contain.text", "(wuwa_calc)");
     // the tier tells two tiers of the same three apart, and a phone has no hover to read a line cut short
     cy.get("[data-test-rotation-picker-team] [data-test-rotation-picker-sub]").first().then(($s) => {
       expect($s[0]!.scrollWidth, "the tier line fits across").to.be.at.most($s[0]!.clientWidth);
