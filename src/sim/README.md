@@ -7553,5 +7553,5 @@ and is not rebuilt.
 - **costTags.ts** names each cost build in its role (his `joinTag(…, mdps)`), turns a bare tag into that role's builds,
   and carries a tier change inside the role.
 - **Shows after a settle**: his `applyHash()` gives the tag as read a "Show" of its own; once the controller turns a
-  bare name into the cost's build, `syncTagShows()` runs again, or every team was listed twice (her S0 build beside the
+  bare name into the cost's build, `syncTagShows()` runs again, or every team was listed twice (their S0 build beside the
   tier's).

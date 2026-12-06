@@ -11,7 +11,7 @@ describe("wuwa_calc rankings: a view saved before level filters", () => {
     cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
     cy.get("[data-test-rankings-views]").click();
     cy.get('[data-test-rankings-view="Carte before"]').click();
-    // since Riley's 87afee7 roles the view is rewritten once in storage (roleLinks.ts): her main DPS role, m=
+    // since Riley's 87afee7 roles the view is rewritten once in storage (roleLinks.ts): their main DPS role, m=
     cy.window().then((win) => expect(JSON.parse(win.localStorage.getItem("wtplus:rankings:views") ?? "[]")[0].hash).to.eq("#m=Cartethyia&tc=s6r5"));
     cy.location("hash", { timeout: 60000 }).should("include", "tc=s6r5").and("include", "m=CartethyiaS6");
     // her S6 teams on his S6R5 tier (read as S0 the view would list none): rows, each with her at S6, not a pinned count

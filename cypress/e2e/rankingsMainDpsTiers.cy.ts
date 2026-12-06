@@ -62,7 +62,7 @@ describe("wuwa_calc rankings: a Main DPS chip where the tier's upgrade goes to o
     sigrikaLeads();
 
     // the address the page wrote before the fix (and Riley's own banner click still writes): mended as it is read
-    // since Riley's 87afee7 his banner writes her main DPS role (m=)
+    // since Riley's 87afee7 his banner writes their main DPS role (m=)
     cy.visit("/rankings#tc=s6r5ms2&m=SigrikaS2R1", v3Seed());
     cy.location("hash", { timeout: 60000 }).should("include", "m=SigrikaS6R5");
     cy.get("[data-test-rankings-chip-summary='main']").should("have.text", "Sigrika");
@@ -71,7 +71,7 @@ describe("wuwa_calc rankings: a Main DPS chip where the tier's upgrade goes to o
   });
 
   it("keeps the chip through a change of tier, as one build or two", () => {
-    // an old link (r=Sigrika, before Riley's 87afee7 roles) opens her led teams: m= (roleLinks.ts)
+    // an old link (r=Sigrika, before Riley's 87afee7 roles) opens their led teams: m= (roleLinks.ts)
     cy.visit("/rankings#r=Sigrika");
     settled();
     cy.get(rows, { timeout: 60000 }).should("have.length.greaterThan", 5);
@@ -89,7 +89,7 @@ describe("wuwa_calc rankings: a Main DPS chip where the tier's upgrade goes to o
 
   it("a resonator who leads and supports: Main DPS lists the led teams, With (sub) the others, Without hides both", () => {
     // Riley's 87afee7 reads every filter in one role ("in any role" is gone from his page). An old link's bare name is
-    // her main DPS role (roleLinks.ts); the With (sub) chip is her other role; Without hides her in both
+    // their main DPS role (roleLinks.ts); the With (sub) chip is their other role; Without hides them in both
     cy.visit("/rankings#tc=s6r5ms2&r=Phrolova", v3Seed());
     cy.location("hash", { timeout: 60000 }).should("match", /m=PhrolovaS6R5(&|$)/).and("not.match", /(^#|&)r=/);
     settled();
@@ -97,7 +97,7 @@ describe("wuwa_calc rankings: a Main DPS chip where the tier's upgrade goes to o
     cy.get(rows, { timeout: 60000 }).should(($rows) => {
       const text = [...$rows].map((r) => r.textContent ?? "");
       expect(text.length).to.be.greaterThan(5);
-      expect(text.every((t) => t.includes("Phrolova S6R5")), "every row: a team she leads").to.eq(true);
+      expect(text.every((t) => t.includes("Phrolova S6R5")), "every row: a team they lead").to.eq(true);
     });
     cy.get("[data-test-rankings-chip='Phrolova']").click();
     cy.location("hash", { timeout: 60000 }).should("not.include", "Phrolova");
@@ -110,7 +110,7 @@ describe("wuwa_calc rankings: a Main DPS chip where the tier's upgrade goes to o
     cy.get(rows, { timeout: 60000 }).should(($rows) => {
       const text = [...$rows].map((r) => r.textContent ?? "");
       expect(text.length).to.be.greaterThan(2);
-      expect(text.every((t) => t.includes("Phrolova S2R1")), "every row: a team she supports").to.eq(true);
+      expect(text.every((t) => t.includes("Phrolova S2R1")), "every row: a team they support").to.eq(true);
     });
     cy.get("[data-test-rankings-chip='Phrolova']").click();
     cy.get("[data-test-rankings-chip-add='without']").click();
@@ -125,15 +125,15 @@ describe("wuwa_calc rankings: a Main DPS chip where the tier's upgrade goes to o
     });
   });
 
-  it("lists a resonator with two loadouts on each of their roles: Electro Rover's led teams, then the teams she supports", () => {
-    // an old link names her main DPS role (roleLinks.ts): her signature loadout's led teams
+  it("lists a resonator with two loadouts on each of their roles: Electro Rover's led teams, then the teams they support", () => {
+    // an old link names their main DPS role (roleLinks.ts): their signature loadout's led teams
     cy.visit("/rankings#r=ElectroRover");
     cy.location("hash", { timeout: 60000 }).should("match", /m=ElectroRoverS6R1(&|$)/);
     settled();
     cy.get(rows, { timeout: 60000 }).should(($rows) => {
       const text = [...$rows].map((r) => r.textContent ?? "");
       expect(text.length).to.be.greaterThan(2);
-      expect(text.every((t) => t.includes("Electro Rover S6R1")), "every row: a team she leads").to.eq(true);
+      expect(text.every((t) => t.includes("Electro Rover S6R1")), "every row: a team they lead").to.eq(true);
     });
     cy.visit("/rankings#r=ElectroRover&rl=1");
     settled();

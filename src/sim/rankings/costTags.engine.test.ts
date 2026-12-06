@@ -78,7 +78,7 @@ describe("a resonator's name as a filter where the cost's grant goes to one main
         expect(wanted(cost, [his]), `${his} at ${cost}`).toEqual(wanted(cost, [`${name} (main)`]));
       }
     }
-    // the screenshot: no team, where 49 teams of hers are in his list (her tag now in her main DPS role, his 87afee7)
+    // the screenshot: no team, where 49 teams of hers are in his list (their tag now in their main DPS role, his 87afee7)
     expect(wanted("s6r5mdps_s2r1", ["Sigrika S2R1 (main)"]).filter((key) => leads(M.TEAMS[key], "Sigrika")).length).toBeGreaterThan(0);
   }, SWEEP);
 
@@ -158,7 +158,7 @@ describe("a tier picked in the account bar carries each cost build to the new ti
   };
 
   it("one build becomes two and two become one", () => {
-    // his 87afee7: each role is its own tag, so "two builds" are her two roles, and each is carried in its role
+    // his 87afee7: each role is its own tag, so "two builds" are their two roles, and each is carried in its role
     start("s0r1", [["Phrolova", "include"], ["Phrolova (main)", "include"], ["Sigrika (main)", "include"]]);
     expect(switchTier("s6r5mdps_s2r1")).toEqual(["Phrolova S2R1", "Phrolova S6R5 (main)", "Sigrika S6R5 (main)"]);
     expect(switchTier("s6r5mdps")).toEqual(["Phrolova R1", "Phrolova S6R5 (main)", "Sigrika S6R5 (main)"]);

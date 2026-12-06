@@ -39,10 +39,10 @@ describe("rankings filter chips", () => {
   });
 
   it("keeps a resonator with one role shown and the other hidden as it is when another chip changes", () => {
-    // his row menu: Suoming's teams as a sub shown, the teams she leads hidden
+    // his row menu: Suoming's teams as a sub shown, the teams they lead hidden
     const p = new URLSearchParams("tc=s6r5ms2&r=SuomingS2R1&xm=SuomingS6R5");
     expect(hashText(withResonatorFilter(p, "Aemeath", "main", roster))).toBe("tc=s6r5ms2&r=SuomingS2R1&xm=SuomingS6R5&m=Aemeath");
-    // her own chip takes every entry of hers, in every list
+    // their own chip takes every entry of hers, in every list
     expect(hashText(withResonatorFilter(p, "Suoming", null, roster))).toBe("tc=s6r5ms2");
     expect(hashText(withResonatorFilter(p, "Suoming", "without", roster))).toBe("tc=s6r5ms2&xm=Suoming&xr=Suoming");
   });
