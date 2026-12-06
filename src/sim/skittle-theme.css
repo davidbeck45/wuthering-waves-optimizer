@@ -555,6 +555,16 @@ html[data-theme] .pop .c.member {
     min-height: 44px;
     white-space: nowrap;
   }
+  /* batch 22: since his 87afee7 the tabs are a 25 px pill (`height: 25px`) with a sliding knob laid over it at the
+     pill's height: the 44 px tabs hung out of the pill and the knob sat above and left of the chosen tab, and his
+     equal columns at the widest name ("Contribution") ran the four past a 412 px screen. The pill grows with its tabs
+     and fits the row; each column may be narrower than its name's padding */
+  .skittle-root .rtabs {
+    height: auto;
+    max-width: 100%;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+  .skittle-root .rtabs > .rtab { padding: 0 6px; }
 }
 
 /* rankings-09 / a11y-07: his table headings ("Slot 3", "Weapon", "Personal", "% of top", Roster value's "Unowned", a team
