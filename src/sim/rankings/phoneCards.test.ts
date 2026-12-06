@@ -236,7 +236,7 @@ describe("each member's own damage (his Personal column)", () => {
     // (700 + 800 + 751) / 3 = 750.33 → 750 of the team's floor(3200 / 3) = 1066
     expect(d.dpr).toBe(750);
     expect(d.dprShare).toBeCloseTo(750 / 1066, 10);
-    // the fight's split over its 120 seconds: 2900 / 120 = 24.17 → 24 of floor(4000 / 120) = 33
+    // the fight's split over its seconds (120 in this fixture): 2900 / 120 = 24.17 → 24 of floor(4000 / 120) = 33
     expect(d.dps).toBe(24);
     expect(d.dpsShare).toBeCloseTo(24 / 33, 10);
     expect(memberDamageOf(withMaps(), "Shorekeeper")!.dpr).toBe(60);

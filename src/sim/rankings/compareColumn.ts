@@ -8,16 +8,16 @@
 export interface RunLike {
   sectionTotals: number[];
   seconds: number;
-  /** every hit inside the 2 minute fight (his c37c7f4 `TeamRun.fightTotal`); absent on an older solve */
+  /** every hit of the fight (his `TeamRun.fightTotal`: since 87afee7 the 4 rotations, before it 2 minutes); absent on an older solve */
   fightTotal?: number;
 }
 
 export type TeamMode = "dpr" | "dps";
 
 /** His table's `teamFigure()` (vendor/wuwa_calc/src/page/tableview.ts): DPR is the average damage of the rotations
- *  his 2 minute fight completes (the opener included); DPS is the whole fight's damage over its seconds (120). Before
- *  c37c7f4 DPS was those rotations' damage over the time they took, which is what a run without `fightTotal` still
- *  reads. Every drawn row carries this figure as `data-total`; this is for the rows his scroll window has not drawn. */
+ *  of his fight, 4 since his 87afee7 (the opener and loops 1 to 3); DPS is the whole fight's damage over its seconds (first
+ *  cast to the last rotation's handoff; 120 from c37c7f4 to 87afee7). Before c37c7f4 DPS was those rotations' damage
+ *  over the time they took, which is what a run without `fightTotal` still reads. Every drawn row carries this figure as `data-total`; this is for the rows his scroll window has not drawn. */
 export function teamFigureOf(run: RunLike, mode: TeamMode): number {
   const whole = run.sectionTotals.reduce((a, b) => a + b, 0);
   if (mode === "dpr") return Math.floor(whole / Math.max(1, run.sectionTotals.length));

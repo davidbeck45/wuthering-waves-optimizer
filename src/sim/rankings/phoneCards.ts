@@ -48,7 +48,7 @@ export interface RunRowLike extends RunLike {
   sectionSeconds?: number[];
   /** each complete rotation's damage by member (and Tune Break), what his Personal column averages */
   sectionBySlot?: SlotDamage[];
-  /** the whole 2 minute fight's damage by member */
+  /** the whole fight's damage by member (its 4 rotations since his 87afee7) */
   fightBySlot?: SlotDamage;
   /** what a fight that threw said (teamrun.ts `error`, his errored row since f63d70a): its figures are 0 */
   error?: string;
@@ -129,8 +129,8 @@ const damageOf = (slots: SlotDamage | undefined, name: string): number => {
 
 /** One member's own damage on a row, the way his table's Personal column reads it.
  *  - `dpr`: his `personalFigure()` (tableview.ts): the member's damage in each complete rotation, summed and averaged over
- *    the rotations the 2 minute fight completes (the opener included), floored. Always per rotation in his table.
- *  - `dps`: the member's damage over the whole 2 minute fight (`fightBySlot`) over its seconds, floored: the member's
+ *    the fight's 4 rotations (the opener included), floored. Always per rotation in his table.
+ *  - `dps`: the member's damage over the whole fight (`fightBySlot`) over its seconds, floored: the member's
  *    part of the Team DPS figure. null on an older solve without `fightTotal` (its DPS was the rotations' pace).
  *  - the shares are of the team's own figure in that mode (his `teamFigure()`): what is left over is the Tune Break.
  *  null when the run carries no per-member damage. */
