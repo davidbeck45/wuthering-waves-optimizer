@@ -23,14 +23,14 @@
       <RouterLink to="/account" class="btn btn-sm">My account</RouterLink>
     </div>
 
-    <WorkStatus :busy="running" busy-text="Working out your Matrix plan" :done-text="error ? '' : 'Matrix plan finished'" />
+    <WorkStatus :busy="running" busy-text="Working out your Matrix plan" :done-text="cancelled ? 'Matrix plan stopped' : error ? '' : 'Matrix plan finished'" />
     <div v-if="running" class="card bg-base-100 border border-base-300 shadow-sm mb-4" data-test-matrix-progress>
       <div class="card-body p-3 gap-1.5">
         <div class="flex max-sm:flex-wrap items-center gap-x-2 gap-y-1 text-sm">
           <span class="loading loading-spinner loading-xs text-primary"></span>
           <span class="min-w-0 flex-1 max-sm:basis-[calc(100%-1.5rem)] max-sm:break-words sm:truncate" data-test-matrix-progress-label>{{ progress?.label ?? "Working" }}</span>
           <span class="tabular-nums opacity-70 shrink-0 max-sm:ml-auto">{{ progress?.done ?? 0 }} / {{ progress?.total ?? 0 }}<template v-if="eta"> · about {{ etaText(eta) }} left</template></span>
-          <button type="button" class="btn btn-ghost btn-xs" data-test-matrix-cancel @click="cancel">Cancel</button>
+          <button type="button" class="btn btn-ghost btn-xs" data-test-matrix-cancel @click="stop">Cancel</button>
         </div>
         <progress class="progress progress-primary w-full" :value="progressValue" max="100"></progress>
         <p class="text-xs opacity-65 leading-snug" data-test-matrix-progress-note>One solve per team you can field. Stay on this page until it ends: leaving it stops the solve. The finished plan is kept in this browser, so the next visit opens at once until your account or the engine changes.</p>
@@ -303,6 +303,15 @@ useDocumentTitle(
 );
 
 const { prefs, hasAccount, check, savedAt, stale, running, progress, eta, error, compute, retry, cancel, roster, pools, plan, best, cost, worth, unbuilt, others, togglePin, toggleBan, toggleExclude, excludeUnbuilt, resetChoices } = useMatrix();
+/** Cancel was pressed: the status line says the solve stopped, not that the plan finished (it said "finished") */
+const cancelled = ref(false);
+function stop(): void {
+  cancelled.value = true;
+  cancel();
+}
+watch(running, (r) => {
+  if (r) cancelled.value = false;
+});
 
 const { characters } = storeToRefs(useCharacterStore()) as unknown as { characters: { value: Record<string, Record<string, unknown>> } };
 /** a Rover as the form the account holds */

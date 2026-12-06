@@ -27,6 +27,10 @@ describe("ToA clear check on a phone (/endgame)", () => {
       });
       cy.get("[data-test-toa-cancel]").should("be.visible");
     });
+    // Cancel: the status line a screen reader reads says the check stopped, not "plan finished"
+    cy.get("[data-test-toa-cancel]").click();
+    cy.get("[data-test-toa-progress]").should("not.exist");
+    cy.get("[data-test-work-status]").should("have.text", "Tower of Adversity check stopped");
   });
 
   it("keeps the season badge and the countdown each on one line, inside the shared page gutter, at 360 px, 130 % text", () => {

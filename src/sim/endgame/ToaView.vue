@@ -78,7 +78,7 @@
       </ul>
     </div>
 
-    <WorkStatus :busy="running" busy-text="Working out your Tower of Adversity plan" :done-text="error ? '' : failedCount ? `Tower of Adversity plan finished without ${failedCount} ${failedCount === 1 ? 'team' : 'teams'} it could not time` : 'Tower of Adversity plan finished'" />
+    <WorkStatus :busy="running" busy-text="Working out your Tower of Adversity plan" :done-text="cancelled ? 'Tower of Adversity check stopped' : error ? '' : failedCount ? `Tower of Adversity plan finished without ${failedCount} ${failedCount === 1 ? 'team' : 'teams'} it could not time` : 'Tower of Adversity plan finished'" />
     <div v-if="running" class="card bg-base-100 border border-base-300 shadow-sm mb-4" data-test-toa-progress>
       <div class="card-body p-3 gap-1.5">
         <!-- on a phone the step's label takes the line and the count and Cancel wrap under it, right-aligned -->
@@ -86,7 +86,7 @@
           <span class="loading loading-spinner loading-xs text-primary"></span>
           <span class="min-w-0 flex-1 max-sm:basis-[calc(100%-1.5rem)] max-sm:break-words sm:truncate" data-test-toa-progress-label>{{ progress?.label ?? "Working" }}</span>
           <span class="tabular-nums opacity-70 shrink-0 max-sm:ml-auto">{{ progress?.done ?? 0 }} / {{ progress?.total ?? 0 }}</span>
-          <button type="button" class="btn btn-ghost btn-xs" data-test-toa-cancel @click="cancel">Cancel</button>
+          <button type="button" class="btn btn-ghost btn-xs" data-test-toa-cancel @click="stop">Cancel</button>
         </div>
         <progress class="progress progress-primary w-full" :value="progressValue" max="100"></progress>
         <p class="text-xs opacity-65 leading-snug" data-test-toa-progress-note>Stay on this page until it ends: leaving it stops the check.</p>
@@ -220,7 +220,7 @@
 <script setup lang="ts">
 // Wuthering Tools+ — /endgame: the ToA clear check (src/sim/endgame/README in src/sim/README.md). Floors tab (one card per
 // timed floor, the low side floors folded), Plan tab (all 12 stages within Vigor), Calibrate tab (sim vs your clears).
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import Nav from "../../components/navigation/Nav.vue";
 import { useDocumentTitle } from "../../composables/useDocumentTitle";
 import WorkStatus from "../display/WorkStatus.vue";
@@ -274,6 +274,15 @@ const {
   logClear,
   forgetClear,
 } = useToa();
+/** Cancel was pressed: the status line says the check stopped, not that the plan finished (it said "finished") */
+const cancelled = ref(false);
+function stop(): void {
+  cancelled.value = true;
+  cancel();
+}
+watch(running, (r) => {
+  if (r) cancelled.value = false;
+});
 
 const floorsOf = (towerId: string): ToaFloor[] => season.value?.towers.find((t) => t.id === towerId)?.floors ?? [];
 const hazardFloors = computed(() => floorsOf("hazard"));
