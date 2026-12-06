@@ -15,7 +15,7 @@
         v-bind="running ? { 'data-test-account-own-cancel': '' } : { 'data-test-account-own-check': '' }"
         @click="running ? emit('cancel') : emit('check')">
         <svg v-if="!running" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-4" aria-hidden="true"><path d="M21 21l-4.3-4.3M11 18a7 7 0 100-14 7 7 0 000 14z" stroke-linecap="round" /></svg>
-        {{ running ? "Cancel" : status.state === "done" && !status.cancelled ? "Check again" : "Check my echoes" }}
+        {{ running ? "Cancel" : status.state === "done" && !status.cancelled ? CHECK_AGAIN : "Check my echoes" }}
       </button>
     </div>
     <p class="own__sub">
@@ -102,6 +102,7 @@
 // in next". "Check my echoes" runs the echo check (useOwnUpgrades.ts); every row says what to do in plain words and
 // has a button to the page that does it; the character's part opens the drawer.
 import { computed, ref } from "vue";
+import { CHECK_AGAIN } from "../display/terms";
 import CharacterAvatar from "../display/CharacterAvatar.vue";
 import { characterShortName } from "../display/names";
 import { pct } from "../myRankings/format";

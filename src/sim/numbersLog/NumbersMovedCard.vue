@@ -13,7 +13,7 @@
     </p>
 
     <p v-if="state.kind === 'empty' && !scoring" class="nmc__line" data-test-numbers-card-empty>
-      No record of your figures yet. One is taken each time your roster is scored: Recompute, at the top of this page, does it now.
+      No record of your figures yet. One is taken each time your roster is scored: {{ SCORE_AGAIN }}, at the top of this page, does it now.
     </p>
     <p v-else-if="state.kind === 'first'" class="nmc__line" data-test-numbers-card-first>{{ firstRecordText(state.entry, now) }}</p>
     <template v-else-if="state.kind === 'compared'">
@@ -46,6 +46,7 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
+import { SCORE_AGAIN } from "../display/terms";
 import { RouterLink } from "vue-router";
 import { characterShortName } from "../display/names";
 import { compact as compactNumber, fmt } from "../myRankings/format";

@@ -9,6 +9,7 @@ import { configOptimizer } from "./calculator/data/Cartethyia/data";
 // teams as shipped on Riley's 211d7d0). The live list is regenerated with every Riley update and may drop a team: on his
 // c37c7f4 Cartethyia · Shorekeeper + Ciaccona left it, and a spec that looked it up by members died before its first test.
 import * as teamPresetsModule from "../../src/sim/buildTeam/__fixtures__/stockTeams.json";
+import { CHECK_AGAIN } from "../../src/sim/display/terms";
 
 type Preset = { name: string; data: { characterIds: string[]; actions: Array<Record<string, unknown>>; duration: number | null; enemyConfig?: Record<string, unknown>; handoffs?: Record<string, string[]> } };
 const teamPresets = ((teamPresetsModule as unknown as { default?: Preset[] }).default ?? teamPresetsModule) as unknown as Preset[];
@@ -118,7 +119,7 @@ describe("my account: with what you own", () => {
     cy.get('[data-test-account-own][data-state="done"]', RUN).should("exist");
     cy.get("[data-test-account-own-summary]").should("contain.text", "kept for this tab");
     cy.get(CART).should("exist");
-    cy.get("[data-test-account-own-check]").should("contain.text", "Check again");
+    cy.get("[data-test-account-own-check]").should("contain.text", CHECK_AGAIN);
   });
 
   it("opens /build-team on that team with only her re-geared, and that run prints the row's own figure", () => {
