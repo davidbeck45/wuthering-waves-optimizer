@@ -1,33 +1,34 @@
 <template>
   <Nav cur-page="whats-new" :disable-mobile-nav="true"></Nav>
-  <div class="wn" data-test-whats-new>
-    <header class="wn-head">
-      <h1 class="wn-h1">What's new on Tools+</h1>
-      <!-- two parts of one page: what was added to the site, and what moved in the account's own figures -->
-      <nav class="wn-tabs" aria-label="Parts of this page">
-        <RouterLink replace :to="{ path: WHATS_NEW_PATH }" class="wn-tab" :class="{ 'wn-tab--on': tab === 'features' }" :aria-current="tab === 'features' ? 'page' : undefined" data-test-whats-new-tab="features">
-          New on Tools+
-        </RouterLink>
-        <RouterLink
-          replace
-          :to="{ path: WHATS_NEW_PATH, query: { tab: 'numbers' } }"
-          class="wn-tab"
-          :class="{ 'wn-tab--on': tab === 'numbers' }"
-          :aria-current="tab === 'numbers' ? 'page' : undefined"
-          data-test-whats-new-tab="numbers">
-          Your numbers
-        </RouterLink>
-      </nav>
-    </header>
+  <div class="wn plus-page plus-page--narrow" data-test-whats-new>
+    <PlusPageHeader title="What's new on Tools+">
+      <template #nav>
+        <!-- two parts of one page: what was added to the site, and what moved in the account's own figures -->
+        <nav class="wn-tabs plus-seg" aria-label="Parts of this page">
+          <RouterLink replace :to="{ path: WHATS_NEW_PATH }" class="wn-tab plus-seg__item" :class="{ 'wn-tab--on': tab === 'features' }" :aria-current="tab === 'features' ? 'page' : undefined" data-test-whats-new-tab="features">
+            New on Tools+
+          </RouterLink>
+          <RouterLink
+            replace
+            :to="{ path: WHATS_NEW_PATH, query: { tab: 'numbers' } }"
+            class="wn-tab plus-seg__item"
+            :class="{ 'wn-tab--on': tab === 'numbers' }"
+            :aria-current="tab === 'numbers' ? 'page' : undefined"
+            data-test-whats-new-tab="numbers">
+            Your numbers
+          </RouterLink>
+        </nav>
+      </template>
+      <template v-if="tab === 'features'" #default>
+        What was added to Wuthering Tools+, newest first, with where each thing is and a button that opens it. The
+        calculator's own changes are on
+        <RouterLink to="/updates" class="plus-link" data-test-whats-new-updates>Ryan's Updates page</RouterLink>.
+      </template>
+    </PlusPageHeader>
 
     <NumbersMoved v-if="tab === 'numbers'" />
 
     <template v-else>
-      <p class="wn-intro">
-        What was added to Wuthering Tools+, newest first: what each thing does, where it is, and a button that opens it. The
-        calculator's own changes are on
-        <RouterLink to="/updates" class="wn-link" data-test-whats-new-updates>Ryan's Updates page</RouterLink>.
-      </p>
       <p v-if="fresh.size" class="wn-fresh" role="status" data-test-whats-new-fresh-note>
         <span class="wn-dot" aria-hidden="true"></span>
         {{ freshText }}. They are marked New below.
@@ -72,6 +73,7 @@ import { TAG_LABELS, WHATS_NEW } from "./entries";
 import { WHATS_NEW_PATH, entryLink, groupByDate, linkCharacter, unseenText } from "./whatsNew";
 import { useWhatsNew } from "./useWhatsNew";
 import NumbersMoved from "../numbersLog/NumbersMoved.vue";
+import PlusPageHeader from "../ui/PlusPageHeader.vue";
 
 useDocumentTitle(
   "What's new on Tools+ — Wuthering Waves Calculator & Optimizer",
@@ -101,57 +103,6 @@ watch(
 </script>
 
 <style scoped>
-.wn {
-  width: 100%;
-  max-width: 56rem;
-  margin: 0 auto;
-  padding: 1.25rem 1.5rem 2.5rem;
-}
-.wn-head {
-  margin-bottom: 1.25rem;
-}
-.wn-h1 {
-  font-size: 1.5rem;
-  font-weight: 750;
-  letter-spacing: -0.01em;
-}
-.wn-tabs {
-  display: inline-flex;
-  max-width: 100%;
-  margin-top: 0.7rem;
-  padding: 0.2rem;
-  border-radius: 0.6rem;
-  background: oklch(var(--b2));
-  box-shadow: inset 0 0 0 1px oklch(var(--bc) / 0.07);
-}
-.wn-tab {
-  padding: 0.35rem 0.85rem;
-  border-radius: 0.45rem;
-  font-size: 0.85rem;
-  font-weight: 650;
-  white-space: nowrap;
-  color: oklch(var(--bc) / 0.65);
-}
-a.wn-tab:hover {
-  color: oklch(var(--bc));
-}
-.wn-tab--on,
-a.wn-tab--on:hover {
-  color: oklch(var(--pc));
-  background: oklch(var(--p));
-}
-.wn-intro {
-  margin-top: 0.35rem;
-  font-size: 0.85rem;
-  line-height: 1.5;
-  color: oklch(var(--bc) / 0.6);
-}
-.wn-link {
-  color: oklch(var(--p));
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
 .wn-fresh {
   display: flex;
   align-items: baseline;
@@ -260,13 +211,6 @@ a.wn-tab--on:hover {
   min-width: 4.25rem;
 }
 @media (max-width: 767px) {
-  .wn {
-    /* the page end clears the Ask button through phone.css § 16 (every page's .content) */
-    padding: 0.9rem 0.75rem 2rem;
-  }
-  .wn-h1 {
-    font-size: 1.25rem;
-  }
   /* the button under the text, on the left: the Ask button floats over the right edge of a phone */
   .wn-entry__foot {
     flex-direction: column;
@@ -279,14 +223,11 @@ a.wn-tab--on:hover {
   }
   .wn-tabs {
     display: flex;
+    width: 100%;
   }
   .wn-tab {
-    display: inline-flex;
     flex: 1 1 0;
-    align-items: center;
     justify-content: center;
-    min-height: 40px;
-    padding: 0.35rem 0.5rem;
   }
 }
 </style>
