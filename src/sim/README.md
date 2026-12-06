@@ -132,7 +132,6 @@ grid); the rotation log on Riley's detail page still scrolls sideways (Member / 
 the account bar is two rows of 40 px controls, and the detail's Equipment table shows one member at a time (the
 section "Account and rankings refinements" at the end).
 
-
 ## Stock presets from wuwa_calc (phase C) — `src/sim/presets/`
 
 | File | Role |
@@ -197,7 +196,6 @@ it is until Sync my teams renames it. Whole account's rows read either form thro
 (`favoritePresetNames`, Ryan's store, keyed by name) is left behind: David's export has none.
 E2E: `cypress/e2e/wuwaCalcPresets.cy.ts`. Credit: author field `Riley31415 (wuwa_calc)` on every preset.
 
-
 ## Endstate Matrix planner (track F) — pulled out 2026-09-14, rebuilt 2026-12-02
 
 The first `/matrix` (2026-09-12: phase data, roster + ticked extras, Riley's engine scoring every composition in a
@@ -233,7 +231,6 @@ matches the portrait (cost-filtered) → for an echo with more than one set, the
 among the echo's allowed sets). A Sonata filter is optional since 2026-10-31: with one on, the chip names the set and the
 icon cross-checks it.
 
-
 ## Import any rotation from the Rankings page (C4) — `src/sim/rankings/`
 
 Every team the `/rankings` detail page can show — any composition, solver state and pick, including the
@@ -250,8 +247,6 @@ checkbox to also save each member's steady-state loop to that character's rotati
 
 The generated stock presets (`src/sim/presets/`) remain the zero-click path for the best teams; this is the
 everything-else path.
-
-
 
 **Mapping fix 2026-09-14 (David: "the big attack is counted twice"):** `castMapper.ts` and the Python mapper
 matched casts on Riley's *run* motion value (`h.mv`, after MulMv effects such as Aemeath's S3 "Finale multiplier
@@ -345,7 +340,6 @@ assistant's `list_team_presets` and Teams › List Presets use it. On the 9-16 e
 tried, "Standard" 101,653 becomes 7 tried, 170,451; no other row or team moves. Gate: `roverForms.test.ts` (each
 element, both forms). Not done here: `/rotation`'s picker (`RotationPicker.vue`) still lists stock teams by the
 female key.
-
 
 ## Account State and the "My account" tier — `src/sim/account/` + `/rankings` (Track I, 2026-09-14)
 
@@ -442,7 +436,6 @@ so `rank` works under plain tsx. Regression routine: `~/Projects/wuwa-tools/scri
 before the upstream merge and diffs after the gates (`snapshots/<sha>.json` in wuwa-tools); moved numbers
 withhold `--push`. Not built: `optimize` (the workers expose nothing but `onmessage`) — only if a need appears.
 
-
 ## Substat weights — `src/sim/substats/` (2026-09-15)
 
 "Which substat should I be looking for as I roll echoes, and how much is it worth?" — answered by the
@@ -485,7 +478,6 @@ the provider — read off the team's recorded `handoffs` (a wuwa_calc import wri
 stands in for a hand-built team, and a team with no actions keeps the old everyone-gets-it rule); a sequence-node buff
 is recognised by "Sequence Node N:" or "SN:" in its name (Suisui's "S2: Clouds Pour…" +50 % Crit DMG leaked at S0).
 `slots[].skipped` says which rule dropped what. On David's 31 synced teams the median app/Riley ratio went to 0.96.
-
 
 Upstream computes each team slot from that character's stored build **including the Team Buffs panel
 saved on the Calculator page** — two teammates picked there, which need not be the team's real members
@@ -1254,7 +1246,6 @@ Things learned:
 Stage 2 (UI) hooks: `/convene` gets an import panel (paste link / drop Client.log / manual ids / WuWa Tracker file),
 per-pool pity cards, the 5★ timeline and the banner calendar; "use in simulator" needs a one-line hook in upstream's
 `ConveneView.vue` that reads `simulatorPrefill(...)` into its `startingPity` / `guaranteedNextFeatured` refs.
-
 
 ## Convene UI and the pull advisor (track "convene", stage 2) — `src/sim/convene/ui/`, `advisor*.ts`
 
@@ -2398,7 +2389,6 @@ Hooks into batch 1's pages (written and tested against `plus-next` at merge time
 - Their test, `src/sim/energy/energyHooks.batch1.test.ts`, lands with them (Galbrena's benchmark 12 points short:
   D × 0.88, ≥ 2 reference ER rolls, ER third; Cartethyia 8 short: an Energy Regen roll tops the invest plan at
   1/0.92 − 1; a met need leaves both unchanged).
-
 
 ## Today — `/today`, resets, Waveplates and events from Kuro's own text (batch 2, track "today", 2026-10-26)
 
@@ -3902,7 +3892,7 @@ pass fixes them at the source: theme tokens, one build step, the shell, and phon
 | `a11y.css` § 2, the plus scope | on a plus page (`html[data-wt-plus]`, set by PlusShell for `PLUS_PAGES` and the 404) in the shell's own surfaces (Ask panel, AI settings, palette, Tools+ menu, share sheet, welcome card) and in WaveScan's "Add only new echoes" card, which sits on Ryan's Settings page (`[data-test-wavescan-new-only]`): Tailwind's `opacity-25…75` and `text-base-content/30…75` get the same floor (`:where()` keeps their weight, so `hover:opacity-100` still wins); `text-primary` / `link-primary` / `text-success`… and the outlined primary and secondary badges (the "Tools+" badge beside a title, WaveScan's "Phantom skin") use `--wt-text-*`; a plain `.link` (style.css's `#646cff`, 3.9 : 1 on dark) takes the primary; a line dimmed with `opacity-50/60/70` that holds a link is dimmed by its colour instead, so the link keeps full strength (the credit lines); `text-[9/10/11px]` become the same size in rem so the phone's text size applies; form fields get `--wt-edge` borders. Ryan's pages keep his look |
 | `a11y.css` § 3, everywhere | closed `<dialog class="modal">` is `visibility: hidden` (DaisyUI's `display: grid` kept them laid out at opacity 0: the image lightbox's and ConfirmDialog's "close" buttons were Tab stops on every page, and screen readers listed every closed dialog); a focus ring on dropdown and menu items (the rail's theme and More menus showed focus only as a faint fill); the skip link's look; `scroll-padding` so a focused control scrolls clear of the nav and the Ask button; `prefers-reduced-motion` stops the "Scoring" pulses, the refresh spins and the skeleton shimmer |
 | `a11y/shellA11y.ts` + `PlusShell.vue` | `setPlusScope`, `markMain` (AppLayout's `.content` is `role="main"`, `#wt-main`; not on /rankings, where Riley's `<main>` is one; no standing `tabindex`, which would make a click on page text focus the box instead of `<body>` and stop Esc closing the Ask panel; the skip link adds one while it holds focus), `installSkipLink` ("Skip to content", first in `<body>`, to Riley's `<main>` or `.content`), `focusReturn` (the Ask panel gives focus back to what opened it, else the re-rendered Ask button; only when focus was left in the panel or on body), `scrollBehavior()` ("auto" under reduced motion; the eight JS smooth scrolls use it) |
-| `rankings/tabEscape.ts` + `controller.ts` | Riley's filter bar walks Tab round `[#optionSearch, …bubbles]` with `preventDefault`, so with no filter set Tab never left the search box (WCAG 2.1.2). A window capture-phase listener, while /rankings is mounted, hides the press from his listeners at the ring's two ends (`stopImmediatePropagation`, no `preventDefault`): the browser moves focus on. His ring still works between bubbles and through the search hits. Vendor untouched |
+| `rankings/tabEscape.ts` + `controller.ts` | Riley's filter bar walks Tab round `[#optionSearch, …bubbles]` with `preventDefault`, so with no filter set Tab never left the search box (WCAG 2.1.2). A `document` capture-phase listener (on `window` until batch 21: see "Batch 21, round 3 and the join" at the end), while /rankings is mounted, hides the press from his listeners at the ring's two ends (`stopImmediatePropagation`, no `preventDefault`): the browser moves focus on. His ring still works between bubbles and through the search hits. Vendor untouched |
 | `ai/ui/AssistantPanel.vue`, `ai/useAssistant.ts` | the panel takes focus when it opens or an Explain button sends a question (the composer; the key field while there is no key); on a phone the sheet is `role="dialog" aria-modal="true"` and its heading takes focus (no keyboard popping up), unless focus is in the sheet already (Send keeps the composer and its keyboard). The composer is "Your question for Claude" (it shared "Ask Claude" with the button). `shellDom.anyModalOpen` ignores the panel's own sheet |
 | `rotation/CuePlay.vue` | play-along takes focus (its box: Space / Enter play the next swap), `#wt-app` is `inert` while it is up (Tab stays in the overlay), focus returns to "Play along" on close; Enter / Space on a focused button inside it now press that button |
 | `nav/PlusNavMenu.vue`, `shell/CommandPalette.vue` | the Tools+ menu is a list of links (its `role="menu"` promised arrow keys it never had); the menu's search row hands focus to the menu button before the palette opens, so closing the palette lands there, not on `<body>`; the palette has a "Cancel" button below `sm` (a phone has no Esc) and its listbox is named "Results" |
@@ -6061,7 +6051,6 @@ The engine and the tab above were each used by a fresh lane told to assume they 
 - **On the 9-16 account with the rule on** (`cli transducers --have 5`): best use Aemeath's Reminiscence: Kronaclaw (keep Crit DMG 19.8, Crit Rate 8.1 and ATK % 10.9 for 2 Transducers a try: 67 %, +0.75 %, 30,356 damage per rotation per Transducer), then Sigrika's Nameless Explorer (keep Crit Rate 7.5, Energy Regen 10.8 and Crit DMG 21: 2 Transducers, 67 %, +0.76 %), Galbrena's Corrosaurus (keep both crit lines: 1 Transducer, 32 %, +0.36 %), Phrolova's Nightmare: Glacio Predator with its Energy Regen kept (29 %, +0.38 %; 61 % and +1.07 % with the switch off), Galbrena's Nightmare: Baby Roseshroom with its Energy Regen kept (2 Transducers, 51 %, +0.57 %). The best plan per Transducer keeps two lines on 22 echoes, three on 19, four on 12; on 6 nothing pays. The crit rule: of the 23 double-crit echoes where it can be followed, exactly the two is the best one-Transducer plan on 7 (91 % of the best plans' gain; 11 more are left out because keeping only the crit lines would re-roll Energy Regen that stays). With Energy Regen free to go it is 14 of 38 (89 %), and with a re-rolled line unable to come back as its own stat 15 of 15.
 - **Still open.** Re-roll advice is not kept across a reload: the tab reads all the account's echoes again on every visit (about 10 s on this box for 114 echoes, more on a phone); a saved copy needs a storage decision (the advice is 21 KB an echo). Spare echoes are not ranked. Energy Regen needs for resonators in no saved team are not read on the page (the CLI's `--er-scan` shows what they would be). Not driven in a browser by the second check: leaving or reloading mid-run, a second tab, Back, a changed account (read in the code only); keyboard use of the controls; the dimmed rows' contrast (none on the account).
 
-
 ## Transducers on spare echoes, on `/echo-lab?tab=transducers` (batch 8, lane `spare`, 2026-11-28) — `src/sim/echoLab/spareTransducers.ts`, `spareView.ts`, `spareRun.ts`, `EchoLabTransducersSpare.vue`
 
 The ranking above reads equipped echoes. Most of an account's echoes are not worn, and a spare with two good lines can be the best place for a Transducer: keep the two, re-roll the rest, and equip the result if it beats what is worn. A Transducer on a spare only pays **if the result is then worn**, so every figure here is against the echo worn now in that slot, never against the spare itself.
@@ -6749,7 +6738,6 @@ it; the finder still counts a crit buff as reaching all of a resonator's damage)
 member names on the span strip in Gruvbox dark was real once the theme was set by its own key (`gruvbox`): one name
 measured 4.39 : 1 in its lane's hue, so the names there are the text colour.
 
-
 ### After the push: GitHub's run, and two clicks that raced the workspace's second mount
 
 GitHub's Tools+ shard on d300afcd passed 601 of 604 (one skipped by design) and failed two tests, neither on
@@ -6771,7 +6759,6 @@ Seen before the fix: with the two cores also kept busy, the old `fightPages.cy.t
 About a hundred `.should(…).click()` chains remain in 46 specs; they are safe where nothing re-renders between the
 assertion and the press, and the first thing to look at when one goes red with "the page updated while this command
 was executing".
-
 
 ## A team's page under a finger (2026-12-04) — `skittle-theme.css`, `cypress/support/plusFinger.ts`
 
@@ -6847,7 +6834,6 @@ between teams). Seen and left, his.
 `syncNotice.ts` `SAME_RUNS` reads 4090f3a as 641cbb7: no saved team turns "behind", a notice handled at one stays
 handled. Caches keyed on the commit (saved results, the engine memo) are filled again once. The kit pages list the
 Team Costs their `kits.json` was generated with; the new one appears there at the next `export_kits.mjs` run.
-
 
 ## Adding an echo on a phone (2026-12-04) — `phone.css` § 47 (and § 39 c), `shell/menuTapGuard.ts`, `cypress/e2e/echoAddPhone.cy.ts`
 
@@ -7388,3 +7374,37 @@ Not built tonight: the merge and absorption rows' "You have N echoes to feed" (i
   when a `team=` request resolves; a `members=` request has no row in the list to mark). It goes with Delete your data
   (its STORAGE_RULES row). The saved plan itself (a `savedSlot("buildTeamPlan")` painted on return) is not built yet.
   Tests: `buildTeam/lastTeam.test.ts`, `cypress/e2e/buildTeamLast.cy.ts`.
+
+## Batch 21, round 3 and the join (2026-12-06): the paths between pages, two measured sweeps, the coordinator's fixes
+
+Round 3 looked at the joined site instead of one page: a lane walked the paths between pages (`journeys`), one measured
+every route on all nine themes (`sweep-themes`), one measured every route on a phone (`sweep-phone`), one made the words
+for "do it again" one set (`words`), one measured layout shift (`cls`), and the second checks of the three small features
+and the chrome finished. What they left in the code, by where a later change will meet it:
+
+| Where | What it does, and the trap it closes |
+|---|---|
+| `shell/hashLanding.ts` (mounted by `PlusShell.vue`) | after a move with a `#hash`, the target is scrolled to just under the fixed header (`scrollIntoView`, keeping `scroll-padding-top: var(--nav-h)`), for up to 5 s while the page's content arrives; Back / Forward and any input leave it alone. The router's own `scrollBehavior` (Ryan's `main.ts`) uses `window.scrollTo`, which ignores scroll margins, and runs before a lazy page has its content: `/backups#restore-file` sat behind the phone header or off screen. Tests: `hashLanding.test.ts`, `cypress/e2e/shellHashLanding.cy.ts` |
+| `perf/BootHold.vue` + three rules in `perf/appShell.ts`'s inline CSS | `app.mount()` runs before the first route's chunk has arrived, and Vue empties `#wt-app` (the static frame from index.html) as it mounts: until the chunk came the screen was an empty page with only the Ask button, for seconds on a slow phone. `BootHold` draws the same `SKELETON` again, fixed over the page column, until `router.isReady()` settles (resolved or rejected). Layer 45 on purpose: over the page column, under `#navbar-container` (50), the Ask button (55) and dialogs / toasts, so a spec that presses `[data-test-ai-open]` right after `cy.visit` behaves as before. The two `html:not([data-wt-boot="classic"])` rules give `--nav-h` / `--nav-rail-w` the v3 chrome's sizes before `Nav.vue` measures them, so `.contain` no longer moves 80 px when the nav arrives (classic keeps Ryan's 80 px default). Tests: `perf/BootHold.test.ts`, `cypress/e2e/bootHold.cy.ts` (holds the first page's chunk 3 s and samples with `setInterval`: rAF does not fire in every headless run) |
+| `rankings/controller.ts` `keyPlace`, `onAnyKey`, `onTableFocusIn`, `restoreKeyFocus` | Team rankings keeps the keyboard where Tab put it. Two causes, both invisible to a test that asserts before the table's load has ended: (1) Riley's `openingFocus` (`page/table.ts`) puts the caret in `#optionSearch` on every draw until the reader's first `pointerdown` / `keydown` / `wheel`, heard by `window` capture listeners with `once`; plus's Tab-ring listener sat on `window` capture too, earlier, and its `stopImmediatePropagation` hid the first Tab from them, so each later draw took the focus back. The ring listener now sits on `document` capture (his ring handlers are `document` bubble listeners, so it still comes first). (2) A draw re-creates the focused heading or row control; `keyPlace` holds its locator while the focus came there by keyboard, and `restoreKeyFocus` puts it back after a draw unless the reader has moved on. Tests: `cypress/e2e/rankingsKeyboard.cy.ts` (wait for `#loading[hidden]` and a second draw before asserting: without that the two cases pass with the bug in) |
+| `account/AccountView.vue` (`?focus=` on a card press, a replace), `myRankings/MyRankingsCharacters.vue` (`?focus=&tab=`), `account/AccountCharacterDrawer.vue` | a drawer or an open row is in the address, so Back from one of its tools returns to it, and its links no longer close it on the press (the close replaced the address and cancelled the link's own navigation). Tests: `journeyDrawerBack.cy.ts`, `journeyRankingsBack.cy.ts`, `characterTools.cy.ts` |
+| `echoLab/EchoLabView.vue` | watches `route.query.character` (it was read once as the page opened, so a second link moved the tab and kept the character), and with `energy/EnergyView.vue` shows the shared `EmptyState account` (the same three first steps as every other page). Tests: `journeyEchoLabCharacter.cy.ts`, `journeyFirstSteps.cy.ts` |
+| `endgame/useToa.ts` + `today/accountReads.ts` + `today/ui/TodayEndgameCard.vue` | the Tower check is kept with the account's fingerprint; /today counts floors cleared only for the account the check was made on, reads the line from storage at first paint (no late card), and no longer loads the endgame page's code. `TodayAccountCard.vue` reads the saved plan again on `visibilitychange`; `TodayEndingCard.vue` lists the endgame resets while the news loads. Tests: `today/accountReads.test.ts`, `todayAccount.cy.ts`, `today.cy.ts` |
+| `convene/advisorSaved.ts`, `convene/ui/ConveneAdvisorTab.vue`, `ConveneBannersTab.vue`, `today/ui/TodayBannersCard.vue`, `weaponValue/WeaponBannerChip.vue`, `kits/KitBannerLine.vue` | a saved pull line drops its "per 1,000 Astrite" figure when the pity it was priced at is no longer the pity now; with Kuro's feed down neither tab says "no banner is running" from the copy shipped with the app; the Banners card watches the account as well as the banners; the chip asks for the feed on every visit. Tests: `advisorSaved.test.ts`, `TodayBannersCard.test.ts`, `WeaponBannerChip.test.ts`, `pullAdvisorSaved.cy.ts`, `pullAdvisorOffline.cy.ts`, `journeyBannersOffline.cy.ts` |
+| `display/terms.ts` (`SCORE_AGAIN`, `RANK_AGAIN`, `CHECK_AGAIN`, `SOLVE_AGAIN`, `RUN_AGAIN`, `BENCHMARK_AGAIN`, `READ_AGAIN`, `TRY_AGAIN`) + `persist/savedResults.ts` `savedTitle` | one name per page for the button that does the page's work again, and every saved-result tooltip names its own page's button (`savedTitle` requires the name: no "Recompute" default). A new page takes its verb from here |
+| `account/AccountHero.vue` | the best-team card has its finished shape while the first team is scored (skeleton faces, figure and share bar, the two links as invisible copies): /account's layout shift 0.159 to 0.007 at 412 px. Test: `layoutShift.cy.ts` |
+| `shell/routeProgress.ts`, `shell/paletteItems.ts` | the page-load bar stays while the second of two quick presses still loads; the palette finds a page by the short name its phone header shows |
+| colour, both sweeps and the mop-up | 16 contrast fixes, each with a case in `cypress/e2e/a11yThemes.cy.ts` (route, theme, selector, ratio). The pattern that kept failing: muted or 80 % ink on a tint (an element wash, a warning mix, a filled primary button). A tinted surface takes the tinted-surface floor, not the page's muted floor; a wash that failed under text was brought down (22 to 30 % became 15 %) with its edge left to carry the hue |
+| phone layout, the sweep and the mop-up | 9 fixes with assertions in `cypress/e2e/phoneLayout.cy.ts` (360 and 412 px at 130 % text): long button labels wrap, a DaisyUI tab keeps its children on one line, 44 px targets through padding or an `::after` hit area. `.plus-head__more` measures 45 × 31 px by its box and 72 × 44 px by `elementFromPoint`: a probe that reads `getBoundingClientRect` flags it wrongly |
+
+**One percent rule (the coordinator's, on the joined head):** plus text writes a percentage without a space, "5.6%", in
+strings, templates and the tests that read them (330 strings and 23 test patterns in 131 files). A stat's name keeps its
+own form ("ATK %" as the game writes it). Left alone on purpose: comments, `<style>`, test titles, and everything under
+`ai/` outside `ai/ui/` (the assistant's prompt is pinned byte for byte). Code that appended or stripped the unit by hand
+was changed with it (`buffFinder/buffIndex.ts` twice, `echoScan/claudeVision.ts` once). Write new text the same way.
+
+Lines in Ryan's files from the whole batch (for the next sync): `components/TeamRotations.vue` (2 marked lines),
+`components/navigation/navSections.ts` (1), `optimizerWorkspace/optimizerTargetDisplay.ts` (1),
+`InventoryEchoesBrowser.vue` (3), `main.ts` (the lazy HomeView, `calculatorGlobals.css`, `sim/ui/styles`, the dev-only
+`/plus-ui` route), `pages/RankingsView.vue` (a max-height rule), `vite.config.ts` (`wtPlusLazyHome`), `vercel.json`
+(cache headers), `public/fonts/*`. Round 3 and the join touched plus files only.
