@@ -526,3 +526,12 @@ html[data-theme] .pop .c.member {
     white-space: nowrap;
   }
 }
+
+/* rankings-09 / a11y-07: his table headings ("Slot 3", "Weapon", "Personal", "% of top", Roster value's "Unowned", a team
+   page's "Resonator") were in --dim, 4.2 to 4.5:1 on gruvbox, nord and pastel: --ink-2 reads at AA on every theme.
+   A heading that names a member keeps the member's colour. */
+.skittle-root .trow.thead > .c:not(.mem):not([style*="--mem"]),
+.skittle-root .rtrow.rthead > .c:not(.mem):not([style*="--mem"]),
+.skittle-root .c.lbl {
+  color: var(--ink-2);
+}

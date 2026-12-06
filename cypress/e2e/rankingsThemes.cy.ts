@@ -116,3 +116,19 @@ describe("A team's page reads on all nine themes (rankings-03)", () => {
     cy.get(".skittle-root svg.donut").should("have.attr", "aria-label").and("match", /^Share of the team's damage by slice: \d/);
   });
 });
+
+describe("Riley's table headings read at 4.5:1 on all nine themes (rankings-09)", () => {
+  it("desktop /rankings: every heading of the team table", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/rankings#tc=r1m", seed("dark"));
+    cy.get(".skittle-root .tgrid .trow.thead > .c", { timeout: 180000 }).should("have.length.greaterThan", 4);
+    cy.get(".skittle-root .tgrid .trow:not(.thead):not(.tghost)", { timeout: 180000 }).should("have.length.greaterThan", 3);
+    for (const t of THEMES) {
+      theme(t);
+      cy.window().then((win) => {
+        const heads = [...win.document.querySelectorAll(".skittle-root .tgrid .trow.thead > .c")].filter((el) => el.textContent?.trim());
+        for (const el of heads) expect(contrastOf(win, el), `${el.textContent} on ${t}`).to.be.at.least(4.5);
+      });
+    }
+  });
+});
