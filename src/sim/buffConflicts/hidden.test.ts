@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { conflictSignature, isHidden } from "./hidden";
+import { conflictSignature, hiddenSoFar, isHidden } from "./hidden";
 
 describe("buff-conflict notice: hide until it changes", () => {
   it("gives the same signature for the same conflicts in any order", () => {
@@ -12,5 +12,13 @@ describe("buff-conflict notice: hide until it changes", () => {
     expect(isHidden(conflictSignature(["Sigrika:x", "Brant:y", "Lynae:z"]), sig)).toBe(false); // a new pair
     expect(isHidden(sig, null)).toBe(false);
     expect(isHidden("", "")).toBe(false);
+  });
+  it("holds while the builds are still being measured: every pair so far is one that was hidden", () => {
+    const sig = conflictSignature(["Sigrika:x", "Sigrika:y"]);
+    expect(hiddenSoFar(["Sigrika:x"], sig)).toBe(true); // the second build is not measured yet: no flash on reload
+    expect(hiddenSoFar(["Sigrika:x", "Sigrika:y"], sig)).toBe(true);
+    expect(hiddenSoFar(["Sigrika:x", "Brant:y"], sig)).toBe(false); // a new pair shows at once
+    expect(hiddenSoFar([], sig)).toBe(false);
+    expect(hiddenSoFar(["Sigrika:x"], null)).toBe(false);
   });
 });

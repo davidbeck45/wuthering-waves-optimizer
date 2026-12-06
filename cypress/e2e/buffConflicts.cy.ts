@@ -171,6 +171,20 @@ describe("buffs that cannot be on together", () => {
       // one row per build: the "Review" row is a mouse's row, not 44 px of nothing under the line
       cy.get(".bcn-review").each(($s) => expect($s[0].getBoundingClientRect().height, "Review row").to.be.at.most(36));
     });
+    // a second tab that hides it: this one follows on the storage event (it read the key once, at mount)
+    cy.get("[data-test-buff-conflicts-hide]").click();
+    cy.window().then((win) => {
+      const signature = win.localStorage.getItem("wtplus:buffConflicts:hidden");
+      expect(signature).to.contain("Sigrika");
+      cy.get("[data-test-buff-conflicts-show]").click();
+      cy.get("[data-test-buff-conflicts-box]").should("exist");
+      cy.window().then((w) => {
+        w.localStorage.setItem("wtplus:buffConflicts:hidden", signature!);
+        w.dispatchEvent(new w.StorageEvent("storage", { key: "wtplus:buffConflicts:hidden" }));
+      });
+      cy.get("[data-test-buff-conflicts-hidden]").should("be.visible");
+      cy.get("[data-test-buff-conflicts-box]").should("not.exist");
+    });
   });
 
   for (const width of [412, 360]) {

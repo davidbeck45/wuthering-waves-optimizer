@@ -14,6 +14,13 @@ export function isHidden(signature: string, stored: string | null): boolean {
   return signature !== "" && stored === signature;
 }
 
+/** while the list is still being measured (it only grows): hidden when every pair so far is one of the stored ones */
+export function hiddenSoFar(ids: readonly string[], stored: string | null): boolean {
+  if (!stored || !ids.length) return false;
+  const hid = new Set(stored.split("\n"));
+  return ids.every((id) => hid.has(id));
+}
+
 function storage(): Storage | null {
   try {
     return typeof localStorage === "undefined" ? null : localStorage;

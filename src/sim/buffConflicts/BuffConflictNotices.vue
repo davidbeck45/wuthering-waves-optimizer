@@ -75,7 +75,7 @@
       </component>
     </article>
     <!-- compact: the box's own action row, inside the box (it floated under it as a lone link) -->
-    <p v-if="compact" class="bcn-hide">
+    <p v-if="compact && !state.checking.value" class="bcn-hide">
       <button type="button" class="link" data-test-buff-conflicts-hide @click="setHidden(true)">Hide until it changes</button>
     </p>
     </div>
@@ -98,7 +98,7 @@
 // the way to fix it. On /account's top it lists every such build; with `characterId` (the drawer, a /my-rankings row)
 // only that character's. It shows the pairs the engine really counts twice; the pairs that are on together and move no
 // figure fold under one quiet line (`quiet`). Nothing is written unless the player taps Keep only.
-import { computed, nextTick, ref } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { useCharacterStore } from "../../stores/character";
 import CharacterAvatar from "../display/CharacterAvatar.vue";
@@ -107,7 +107,7 @@ import { teamTitle } from "../display/teamName";
 import { conflictScreen, sideLabels, type BuffConflict } from "./buffConflicts";
 import { FIGURE_BASIS, conflictConsequence, conflictHeadline, figureRows, type FigureRow } from "./conflictText";
 import { useBuffConflicts, type ConflictView } from "./useBuffConflicts";
-import { conflictSignature, isHidden, readHidden, writeHidden } from "./hidden";
+import { CONFLICTS_HIDDEN_KEY, conflictSignature, hiddenSoFar, isHidden, readHidden, writeHidden } from "./hidden";
 
 const HEADING = "Buffs that cannot be on together";
 const SIDES = [0, 1] as const;
@@ -140,12 +140,21 @@ const shown = computed(() => state.counted.value.filter(mine));
 // "Hide until it changes" (compact only): the ids on screen when hidden; a new or a fixed pair brings it back (hidden.ts)
 const storedHidden = ref<string | null>(readHidden());
 const signature = computed(() => conflictSignature(shown.value.map((v) => v.id)));
-const hiddenNow = computed(() => props.compact && isHidden(signature.value, storedHidden.value));
+// while the builds are still being measured the list only grows: hidden as long as every pair so far is one the player
+// hid (it flashed back on each reload until the last build was measured), and no Hide until the list is complete (a
+// pair measured after the press brought it back at once)
+const hiddenNow = computed(() => props.compact && (state.checking.value ? hiddenSoFar(shown.value.map((v) => v.id), storedHidden.value) : isHidden(signature.value, storedHidden.value)));
 const cards = computed(() => (hiddenNow.value ? [] : shown.value));
 function setHidden(on: boolean): void {
   storedHidden.value = on ? signature.value : null;
   writeHidden(storedHidden.value);
 }
+// another tab hid or showed it: follow (the key is read once at mount otherwise; null = that tab cleared storage)
+function onStorage(e: StorageEvent): void {
+  if (e.key === CONFLICTS_HIDDEN_KEY || e.key === null) storedHidden.value = readHidden();
+}
+onMounted(() => window.addEventListener("storage", onStorage));
+onBeforeUnmount(() => window.removeEventListener("storage", onStorage));
 const quietShown = computed(() => (props.quiet ? state.quiet.value.filter(mine) : []));
 const keptNote = computed(() => (state.kept.value && (!props.characterId || state.kept.value.characterId === props.characterId) ? state.kept.value : null));
 
