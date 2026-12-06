@@ -204,3 +204,17 @@ describe("a dimmed line with a coloured word in it (a11y-06, batch 21)", () => {
     expect(contrast(p, bg)).toBeGreaterThanOrEqual(4.5);
   });
 });
+
+describe("an off toggle switch (a11y-15, batch 21)", () => {
+  it("takes the form-field border's alpha in the plus scope, off and enabled only", () => {
+    expect(css).toMatch(/\.toggle:not\(:checked\):not\(:indeterminate\):not\(:disabled\) \{ color: oklch\(var\(--bc\) \/ max\(0\.5, var\(--wt-edge\)\)\); \}/);
+  });
+  it.each(THEME_OPTIONS)("%s: the off track reaches 3 : 1 on base-100 and base-200", (theme) => {
+    const v = varsOf(theme);
+    const alpha = Math.max(0.5, parseFloat(tokensOf(theme)["--wt-edge"]!));
+    for (const k of ["--b1", "--b2"]) {
+      const bg = oklchToRgb(v[k]!);
+      expect(contrast(over(oklchToRgb(v["--bc"]!), alpha, bg), bg)).toBeGreaterThanOrEqual(3);
+    }
+  });
+});
