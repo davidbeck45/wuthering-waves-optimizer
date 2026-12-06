@@ -10,6 +10,7 @@ import { handleAlbumRequest, handleImageRequest } from "./api/_lib/googlePhotos"
 import { wtPlusContrast } from "./src/sim/a11y/vitePlugin"; // Wuthering Tools+: muted / status text that reads in every theme
 import { skittlePoolShim } from "./src/sim/rankings/vitePlugin"; // Wuthering Tools+: Riley's page pool on the app's worker
 import { wtPlusLinkPreviews } from "./src/sim/linkPreview/vitePlugin"; // Wuthering Tools+: a preview for a pasted link, per page
+import { wtPlusLazyHome } from "./src/sim/perf/lazyHome"; // Wuthering Tools+ (perf-03): the lazy calculator route's two guards
 
 /**
  * Publishes /scanner-data.json (game data for the Wavescan desktop scanner, ADR 0035) and
@@ -100,7 +101,7 @@ const wtPlusApi: Plugin = {
 export default defineConfig({
   plugins: [vue(), scannerDataPlugin(), wtPlusApi, wtPlusContrast(path.resolve(__dirname, "src/sim") + path.sep),
     skittlePoolShim(path.resolve(__dirname, "vendor/wuwa_calc/src/page"), path.resolve(__dirname, "src/sim/rankings/rileyPool.ts")),
-    wtPlusLinkPreviews(loadPreviewPages)],
+    wtPlusLinkPreviews(loadPreviewPages), ...wtPlusLazyHome()],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "src"),

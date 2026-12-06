@@ -1,0 +1,9 @@
+/* Wuthering Tools+ (batch 21, perf-03): global rules of the calculator's components that other pages rely on.
+   With the calculator a lazy route, its components' CSS loads only when `/` is visited; these rules styled other
+   pages too, so the app's main stylesheet keeps a copy (the same rule twice on `/` is harmless).
+   - CalculatorDamages.vue's unscoped `.calculator__damages td`: the Teams page's damage table (TeamRotationDamages.vue)
+     wears the same class. perf/calculatorGlobals.test.ts checks the copy against Ryan's rule. */
+.calculator__damages td {
+  padding: 0.5rem;
+  font-size: 16px;
+}

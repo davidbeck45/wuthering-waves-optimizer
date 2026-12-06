@@ -17,9 +17,9 @@ import { persistStorage } from "./sim/storage/persistGuard"; // Wuthering Tools+
 import { migrateStarredPresets } from "./sim/presets/starredPresets"; // Wuthering Tools+: stars on stock teams follow the 2026-11-04 rename
 import { installMenuTapGuard } from "./sim/shell/menuTapGuard"; // Wuthering Tools+: a tap that closes an echo editor's menu on a phone does nothing else
 
-import HomeView from "./pages/HomeView.vue";
-// Wuthering Tools+: every page but the calculator home loads on first visit, so the entry chunk only carries the
-// calculator (src/sim/README.md, "Bundle diet").
+import "./sim/perf/calculatorGlobals.css"; const HomeView = () => import("./pages/HomeView.vue"); // Wuthering Tools+ (perf-03): the calculator loads with its own route, so the other pages stop downloading it first
+// Wuthering Tools+: every page loads on first visit (src/sim/README.md, "Bundle diet"); on `/` the calculator's chunks
+// are preloaded beside the entry, and the dev server loads it before `load` (src/sim/perf/lazyHome.ts).
 const UpdatesView = () => import("./pages/UpdatesView.vue");
 const InfoView = () => import("./pages/InfoView.vue");
 const InfoOverview = () => import("./components/info/InfoOverview.vue");
