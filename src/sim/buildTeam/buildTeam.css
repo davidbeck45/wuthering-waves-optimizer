@@ -2,30 +2,6 @@
    app theme. Phones (< 768 px): one member card at a time behind the portrait switcher, echo tiles two a row, the save
    bar sticky at the bottom. Budget: 360–412 px at a 130 % font size. */
 
-.bt {
-  width: 100%;
-  max-width: 88rem;
-  margin: 0 auto;
-  padding: 1.25rem 1.5rem 3rem;
-}
-.bt-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.6rem 1.25rem;
-  margin-bottom: 1rem;
-}
-.bt-head__title {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  min-width: 0;
-}
-.bt-h1 {
-  font-size: 1.5rem;
-  font-weight: 750;
-  letter-spacing: -0.01em;
-}
 .bt-tag {
   padding: 0.1rem 0.55rem;
   border-radius: 9999px;
@@ -35,13 +11,6 @@
   color: oklch(var(--bc) / 0.72);
   background: oklch(var(--bc) / 0.06);
   box-shadow: inset 0 0 0 1px oklch(var(--bc) / 0.08);
-}
-.bt-head__sub {
-  flex: 1 1 100%;
-  max-width: 60rem;
-  font-size: 0.85rem;
-  line-height: 1.45;
-  color: oklch(var(--bc) / 0.7);
 }
 .bt-steps {
   display: flex;
@@ -865,21 +834,15 @@ html[data-theme-style="light"] .bt-savebar__warn {
   display: none;
 }
 @media (min-width: 768px) {
-  .bt-head__sub--short,
   .bt-steps__short {
     display: none;
   }
 }
 
 @media (max-width: 767px) {
+  /* room under the sticky save bar */
   .bt {
-    padding: 0.9rem 0.75rem 6rem;
-  }
-  .bt-h1 {
-    font-size: 1.25rem;
-  }
-  .bt-head {
-    gap: 0.45rem 0.75rem;
+    padding-bottom: 6rem;
   }
   .bt-steps {
     order: 3;
@@ -895,10 +858,6 @@ html[data-theme-style="light"] .bt-savebar__warn {
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
-  }
-  .bt-head__sub {
-    order: 4;
-    font-size: 0.78rem;
   }
   .bt-team {
     display: grid;
@@ -921,9 +880,6 @@ html[data-theme-style="light"] .bt-savebar__warn {
   .bt-team__change {
     grid-area: change;
     align-self: center;
-  }
-  .bt-head__sub--long {
-    display: none;
   }
   .bt-steps__long {
     display: none;

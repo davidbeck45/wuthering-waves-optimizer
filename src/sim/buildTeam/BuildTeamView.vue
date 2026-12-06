@@ -1,36 +1,22 @@
 <template>
   <Nav cur-page="build-team" :disable-mobile-nav="true"></Nav>
-  <div class="bt" data-test-build-team :data-phase="phase">
-    <header class="bt-head">
-      <div class="bt-head__title">
-        <h1 class="bt-h1">Build my team</h1>
-        <span class="bt-tag">from your echoes</span>
-      </div>
-      <nav class="bt-mode" aria-label="What to build" data-test-build-team-mode>
-        <RouterLink to="/build-team" class="bt-mode__btn" :class="{ 'bt-mode__btn--on': mode === 'team' }" :aria-current="mode === 'team' ? 'page' : undefined" data-test-build-team-mode-team>One team</RouterLink>
-        <RouterLink :to="{ path: '/build-team', query: { mode: 'account' } }" class="bt-mode__btn" :class="{ 'bt-mode__btn--on': mode === 'account' }" :aria-current="mode === 'account' ? 'page' : undefined" data-test-build-team-mode-account>Whole account</RouterLink>
-      </nav>
-      <ol v-if="team && mode === 'team'" class="bt-steps" aria-label="Steps">
-        <li v-for="(s, i) in STEPS" :key="s" :class="{ 'bt-steps__on': stepIndex === i, 'bt-steps__done': stepIndex > i }" :aria-current="stepIndex === i ? 'step' : undefined">
-          <span class="bt-steps__n">{{ i + 1 }}</span><span class="bt-steps__t"><span class="bt-steps__long">{{ s }}</span><span class="bt-steps__short">{{ STEPS_SHORT[i] }}</span></span>
-        </li>
-      </ol>
-      <template v-if="mode === 'account'">
-        <p class="bt-head__sub bt-head__sub--long">
-          Gear several teams at once from one echo inventory, so no echo is worn by two characters: each member gets the
-          optimizer's best build from what higher teams left, then an improvement pass hands a contested echo to whoever
-          gains more weighted team damage.
-        </p>
-        <p class="bt-head__sub bt-head__sub--short">Several teams from one inventory, no echo worn twice across them.</p>
+  <div class="bt plus-page" data-test-build-team :data-phase="phase">
+    <PlusPageHeader title="Build my team" :intro="mode === 'account' ? ACCOUNT_INTRO : TEAM_INTRO" class="bt-head">
+      <template #badge><span class="bt-tag">from your echoes</span></template>
+      <template #nav>
+        <nav class="bt-mode" aria-label="What to build" data-test-build-team-mode>
+          <RouterLink to="/build-team" class="bt-mode__btn" :class="{ 'bt-mode__btn--on': mode === 'team' }" :aria-current="mode === 'team' ? 'page' : undefined" data-test-build-team-mode-team>One team</RouterLink>
+          <RouterLink :to="{ path: '/build-team', query: { mode: 'account' } }" class="bt-mode__btn" :class="{ 'bt-mode__btn--on': mode === 'account' }" :aria-current="mode === 'account' ? 'page' : undefined" data-test-build-team-mode-account>Whole account</RouterLink>
+        </nav>
       </template>
-      <template v-else>
-        <p class="bt-head__sub bt-head__sub--long">
-          Re-gear a whole team from the echoes you own: wuwa_calc's pick at your account for each member (sets, main echo,
-          main stats, the Energy Regen their loop needs), this app's optimizer on your inventory, never one echo twice.
-        </p>
-        <p class="bt-head__sub bt-head__sub--short">wuwa_calc's pick per member, your own echoes, never one echo twice.</p>
+      <template v-if="team && mode === 'team'" #below>
+        <ol class="bt-steps" aria-label="Steps">
+          <li v-for="(s, i) in STEPS" :key="s" :class="{ 'bt-steps__on': stepIndex === i, 'bt-steps__done': stepIndex > i }" :aria-current="stepIndex === i ? 'step' : undefined">
+            <span class="bt-steps__n">{{ i + 1 }}</span><span class="bt-steps__t"><span class="bt-steps__long">{{ s }}</span><span class="bt-steps__short">{{ STEPS_SHORT[i] }}</span></span>
+          </li>
+        </ol>
       </template>
-    </header>
+    </PlusPageHeader>
 
     <BuildAccountPanel v-if="mode === 'account'" />
 
@@ -253,6 +239,7 @@ import BuildTeamPicker from "./BuildTeamPicker.vue";
 import BuildTeamPlanCard from "./BuildTeamPlanCard.vue";
 import BuildTeamResultCard from "./BuildTeamResultCard.vue";
 import BuildTeamSwitch from "./BuildTeamSwitch.vue";
+import PlusPageHeader from "../ui/PlusPageHeader.vue";
 import TeamPlusLinks from "../teamLinks/TeamPlusLinks.vue";
 import { memberAfter, menuErPercent, teamSlotRotation } from "./buildTeam";
 import { buildNameFor, saveFailedText, UNDO_CHANGED_TEXT, UndoRefused } from "./apply";
@@ -261,6 +248,11 @@ import { TEAM_CHANGED_TEXT, useBuildTeam, type MemberProgress } from "./useBuild
 import { onAccountAdopted } from "../storage/crossTabSync";
 import { usePlusBar } from "../shell/plusBar";
 import "./buildTeam.css";
+
+const TEAM_INTRO =
+  "Re-gear a whole team from the echoes you own: wuwa_calc's pick at your account for each member (sets, main echo, main stats, the Energy Regen their loop needs), this app's optimizer on your inventory, never one echo twice.";
+const ACCOUNT_INTRO =
+  "Gear several teams at once from one echo inventory, so no echo is worn by two characters: each member gets the optimizer's best build from what higher teams left, then a contested echo goes to whoever gains more weighted team damage.";
 
 // "Whole account" (?mode=account): its own panel, loaded when asked for
 const BuildAccountPanel = defineAsyncComponent(() => import("./account/BuildAccountPanel.vue"));
