@@ -134,6 +134,10 @@ describe("Energy check: Teams I play", () => {
     cy.visit("/echo-lab?tab=transducers", seed(1.3));
     waitForRun();
     cy.get("[data-test-tdx-needs]").should("contain.text", "Which team do you play them in?");
+    // folded to one line on a phone: open it
+    cy.get("[data-test-tdx-needs-fold]").should("not.have.attr", "open");
+    cy.get("[data-test-tdx-needs-count]").should("contain.text", "with no Energy Regen need known");
+    cy.get("[data-test-tdx-needs-toggle]").click();
     noOverflow("412 px, nothing measured");
     cy.get("[data-test-tdx-needs-scan-start]").scrollIntoView().click();
     cy.get('[data-test-tdx-needs-row="Galbrena"] [data-test-tdx-needs-team]', RUN).should("contain.text", "Strongest measured team").and("contain.text", "damage per second");

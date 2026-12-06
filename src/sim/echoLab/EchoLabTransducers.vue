@@ -15,11 +15,22 @@
       </div>
       <p class="mt-1 text-xs opacity-80" data-test-tdx-keep-is-lock>"Keep" a line here = lock it in the game's Data Modify screen (Data Bank); the lines you do not lock are re-rolled.</p>
       <p class="mt-1 text-xs opacity-70" data-test-tdx-scope>
-        This ranking reads the echoes your resonators wear. Echoes nobody wears have their own section under it:
-        <a href="#tdx-spare" class="link link-primary" data-test-tdx-scope-spare @click.prevent="toSpare">Spare echoes worth a Transducer</a>.
-        The tries you log are added up at the end of the page:
-        <a href="#tdx-log" class="link link-primary" data-test-tdx-scope-log @click.prevent="toLog">Your re-rolls</a>.
+        This ranking reads the echoes your resonators wear.
+        <template v-if="!phone">
+          Echoes nobody wears have their own section under it:
+          <a href="#tdx-spare" class="link link-primary" data-test-tdx-scope-spare @click.prevent="toSpare">Spare echoes worth a Transducer</a>.
+          The tries you log are added up at the end of the page:
+          <a href="#tdx-log" class="link link-primary" data-test-tdx-scope-log @click.prevent="toLog">Your re-rolls</a>.
+        </template>
       </p>
+      <!-- a phone: the tab is long (the ranking sat 6,000 px down), so its parts are one tap away -->
+      <nav v-if="phone && queue.length" class="tdx__jumps mt-2 flex flex-wrap gap-x-1 text-sm" aria-label="Parts of this tab" data-test-tdx-jumps>
+        <a v-if="best && best.plan" href="#tdx-best" class="tdx__jump link link-primary" @click.prevent="jumpTo(bestBox)">Best use</a>
+        <a href="#tdx-plan" class="tdx__jump link link-primary" @click.prevent="jumpTo(planBox)">Plan</a>
+        <a href="#tdx-ranking" class="tdx__jump link link-primary" data-test-tdx-jump-ranking @click.prevent="jumpTo(rankingBox)">Ranking</a>
+        <a href="#tdx-spare" class="tdx__jump link link-primary" @click.prevent="toSpare">Spare echoes</a>
+        <a href="#tdx-log" class="tdx__jump link link-primary" @click.prevent="toLog">Your re-rolls</a>
+      </nav>
       <p v-if="queue.length" class="mt-2 flex flex-wrap items-center gap-x-2 text-sm" role="status" data-test-tdx-progress :data-running="running ? 'yes' : 'no'">
         <span v-if="running" class="loading loading-spinner loading-xs text-primary" aria-hidden="true"></span>
         <span>{{ answeredCount }} of {{ queue.length }} echoes read</span>
@@ -51,7 +62,7 @@
 
     <template v-else>
       <!-- best use -->
-      <article v-if="best && best.plan" class="tdx__best rounded-box border-2 border-primary/60 bg-base-100 p-4 max-sm:p-3" data-test-tdx-best :data-key="best.key">
+      <article v-if="best && best.plan" id="tdx-best" ref="bestBox" tabindex="-1" class="tdx-anchor tdx__best rounded-box border-2 border-primary/60 bg-base-100 p-4 max-sm:p-3" data-test-tdx-best :data-key="best.key">
         <div class="text-xs font-semibold uppercase tracking-wide text-primary" data-test-tdx-best-heading>{{ bestHeading(running, answeredCount, queue.length) }}</div>
         <div class="mt-2 flex items-center gap-3">
           <img :src="portrait(best.advice.characterId)" alt="" class="el-portrait size-11 shrink-0" />
@@ -97,7 +108,10 @@
 
       <!-- filters -->
       <div class="rounded-box border border-base-300 bg-base-100 p-3 text-sm" data-test-tdx-filters>
-        <div class="mb-1 text-xs font-semibold uppercase tracking-wide opacity-60">Resonator <span class="font-normal normal-case tracking-normal">· {{ pickable.length }}, swipe for more</span></div>
+        <!-- folded on a phone (open on a wider screen): the ranking is the point of the tab, the filters are second -->
+        <details class="tdx__fold" :open="!phone" data-test-tdx-filters-fold>
+        <summary class="tdx__fold-summary" data-test-tdx-filters-toggle>Filters<span class="font-normal opacity-70"> · {{ filtersOn }} on</span></summary>
+        <div class="mb-1 mt-2 text-xs font-semibold uppercase tracking-wide opacity-60">Resonator <span class="font-normal normal-case tracking-normal">· {{ pickable.length }}, swipe for more</span></div>
         <ul class="tdx__rail -mx-1 flex gap-1.5 overflow-x-auto px-1 py-1" aria-label="Resonator">
           <li class="shrink-0">
             <button type="button" class="tdx__pick" :class="!view.character && 'tdx__pick--on'" :aria-pressed="!view.character" data-test-tdx-character="" @click="set({ character: null })">All</button>
@@ -161,6 +175,7 @@
             <span>Keep Energy Regen where the app knows no need <span class="block text-xs opacity-70">On, the safe choice: for a resonator in no saved team and no team you play the app cannot tell how much Energy Regen their rotation needs, so their Energy Regen lines are kept, as on the Re-roll tab. Off: a plan may re-roll such a line, and says so. Marking the team you play them in (under "Which team do you play them in?" here, or on the Energy check), or saving it, tells the app their need for good.</span></span>
           </label>
         </div>
+        </details>
       </div>
 
       <p v-if="missingCharacter" class="rounded-box border border-base-300 bg-base-100 px-3 py-2 text-sm" role="status" data-test-tdx-missing-character>
@@ -174,10 +189,10 @@
       </div>
 
       <!-- batch 8, lane `er-teams`: resonators with no Energy Regen need the app knows -->
-      <EchoLabTransducersNeeds :advices="advices" />
+      <EchoLabTransducersNeeds :advices="advices" :folded="phone" />
 
       <!-- I have N Transducers -->
-      <section class="rounded-box border border-base-300 bg-base-100 p-3 text-sm" data-test-tdx-budget>
+      <section id="tdx-plan" ref="planBox" tabindex="-1" class="tdx-anchor rounded-box border border-base-300 bg-base-100 p-3 text-sm" data-test-tdx-budget>
         <div class="flex flex-wrap items-center gap-2">
           <label for="tdx-have" class="font-semibold">I have</label>
           <input
@@ -211,7 +226,7 @@
       </section>
 
       <!-- the ranking -->
-      <section aria-label="Transducer ranking" data-test-tdx-ranking>
+      <section id="tdx-ranking" ref="rankingBox" tabindex="-1" class="tdx-anchor" aria-label="Transducer ranking" data-test-tdx-ranking>
         <div class="mb-2 flex flex-wrap items-baseline gap-x-2 text-sm">
           <h3 class="font-semibold">Ranking</h3>
           <span class="text-xs opacity-70">{{ payingCount }} of {{ rows.length }} echoes worth a Transducer under these filters</span>
@@ -347,7 +362,7 @@ import { computed, onBeforeUnmount, ref, watch } from "vue";
 import type { BestOwnerResult, LabSlotSummary } from "./bestOwner";
 import { REROLL_ASSUMPTIONS, type RerollAdviceResult } from "./rerollAdvice";
 import { MAX_BUDGET, TRANSDUCER_SORTS, critKeepCheck, goodTry, keptUnknownEr, rerollsFreeEr, rerollsUnknownEr, gainAfter, spendPlan, transducerRows, type TransducerFilter, type TransducerRow, type TransducerSort } from "./transducerRank";
-import { bestHeading, chanceText, noRowsText, rareTopText, critErBoundText, extraOf, jointErRows, goodTryText, rerollExtraKey, notWorthText, oneIn, readCharacters, runQueue, unfinished, withCost, withKeep, type TransducerView, keptErNote, neededErNote, shortErNote, budgetShortErNotes, critRerollFacts } from "./transducerView";
+import { bestHeading, filterCount, chanceText, noRowsText, rareTopText, critErBoundText, extraOf, jointErRows, goodTryText, rerollExtraKey, notWorthText, oneIn, readCharacters, runQueue, unfinished, withCost, withKeep, type TransducerView, keptErNote, neededErNote, shortErNote, budgetShortErNotes, critRerollFacts } from "./transducerView";
 import EchoLabPopover from "./EchoLabPopover.vue";
 import EchoLabRerollLog from "./EchoLabRerollLog.vue";
 import EchoLabRerollLogButton from "./EchoLabRerollLogButton.vue";
@@ -510,6 +525,12 @@ const jumpTo = (box: HTMLElement | null): void => {
   box?.scrollIntoView({ block: "start" });
   box?.focus({ preventScroll: true });
 };
+const bestBox = ref<HTMLElement | null>(null);
+const planBox = ref<HTMLElement | null>(null);
+const rankingBox = ref<HTMLElement | null>(null);
+/** a phone (the layout's own break, 640 px): the filters and the needs list start folded, the jump links show */
+const phone = typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(max-width: 639px)").matches;
+const filtersOn = computed(() => filterCount(view.value));
 const toSpare = (): void => jumpTo(spareBox.value);
 const toLog = (): void => jumpTo(logBox.value);
 const tuneHref = "/echo-lab?tab=tune";
@@ -572,6 +593,20 @@ onBeforeUnmount(() => controller?.abort());
 .tdx__reread {
   min-height: 2.75rem;
   height: auto;
+}
+/* the filters' fold: its summary is a full-width 44 px row */
+.tdx__fold-summary {
+  display: list-item;
+  min-height: 2.75rem;
+  padding-block: 0.625rem;
+  cursor: pointer;
+  font-weight: 600;
+}
+.tdx__jump {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: 0.375rem;
 }
 /* a section the header links to: clear of the app's top bar when jumped to, no ring from a mouse jump */
 .tdx-anchor {

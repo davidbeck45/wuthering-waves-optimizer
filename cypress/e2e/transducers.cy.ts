@@ -225,6 +225,21 @@ describe("Echo Lab: Transducers tab", () => {
       cy.viewport(width, height);
       cy.visit("/echo-lab?tab=transducers", seed(1.3));
       waitForRun();
+      // the ranking is the point of the tab: its heading within the first two screens (it sat 6,000 px down), the
+      // filters and the needs list folded to a line each, a jump link straight to it
+      cy.get("[data-test-tdx-filters-fold]").should("not.have.attr", "open");
+      // between the best use and the ranking: the filters' line, the needs' line and the plan, not screens of switches and
+      // resonator cards (the filters ran about 1,200 px at 412, the needs list 15 cards on David's account)
+      cy.get("[data-test-tdx-filters]").should(($f) => expect($f[0].getBoundingClientRect().height, "filters, folded").to.be.lessThan(120));
+      cy.get("[data-test-tdx-needs]").should(($n) => expect($n[0].getBoundingClientRect().height, "needs, folded").to.be.lessThan(220));
+      cy.get("[data-test-tdx-best]").then(($b) => {
+        cy.get("[data-test-tdx-ranking] h3").should(($h) => expect($h[0].getBoundingClientRect().top - $b[0].getBoundingClientRect().bottom, "best use → ranking").to.be.lessThan(2 * height));
+      });
+      cy.get("[data-test-tdx-jump-ranking]").click();
+      cy.get("[data-test-tdx-ranking] h3").should(($h) => expect($h[0].getBoundingClientRect().top).to.be.within(0, height / 2));
+      cy.get("[data-test-tdx-filters-toggle]").click();
+      cy.get("[data-test-tdx-filters-fold]").should("have.attr", "open");
+      cy.get("[data-test-tdx-filters-toggle]").should(($s) => expect($s[0].getBoundingClientRect().height).to.be.at.least(43.5));
       cy.get("[data-test-tdx-row-toggle]").first().click();
       cy.get("[data-test-tdx-row-detail]").should("be.visible");
       cy.document().then((doc) => {

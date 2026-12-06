@@ -1,7 +1,12 @@
 <template>
   <!-- batch 8, lane `er-teams`: the resonators the read knows no Energy Regen need for, with the team to mark as played -->
   <section v-if="rows.length" class="rounded-box border border-base-300 bg-base-100 p-3 text-sm" aria-labelledby="tdx-needs-title" data-test-tdx-needs>
-    <h3 id="tdx-needs-title" class="font-semibold">Which team do you play them in?</h3>
+    <!-- folded on a phone (the tab's `folded`): one line, the list a tap away -->
+    <details class="tdx-needs__fold" :open="!folded" data-test-tdx-needs-fold>
+    <summary class="tdx-needs__summary" data-test-tdx-needs-toggle>
+      <h3 id="tdx-needs-title" class="font-semibold">Which team do you play them in?</h3>
+      <span class="block text-xs font-normal opacity-80" data-test-tdx-needs-count>{{ rows.length }} {{ rows.length === 1 ? "resonator" : "resonators" }} with no Energy Regen need known · mark teams</span>
+    </summary>
     <p class="mt-1 text-xs opacity-80" data-test-tdx-needs-lead>
       The app knows no Energy Regen need for {{ rows.length === 1 ? "this resonator" : `these ${rows.length} resonators` }}, so their Energy Regen lines are kept. Mark the team you play
       them in: the app reads their Energy Regen need from it, and this list reads again by itself. A mark here is about that resonator: the other members'
@@ -79,6 +84,7 @@
     </div>
     <p v-if="refused" class="mt-2 text-xs text-warning" role="status" data-test-tdx-needs-refused>This browser would not keep the mark: it holds for this visit only.</p>
     <RouterLink to="/energy" class="link mt-2 inline-block text-xs" data-test-tdx-needs-energy>Teams I play, on the Energy check</RouterLink>
+    </details>
   </section>
 </template>
 
@@ -94,6 +100,8 @@ import { memberIn, strongestTeams } from "./EchoLabTransducersNeedsPick";
 const props = defineProps<{
   /** the advice read so far (an advice whose `erNeed` is null was read with no need known) */
   advices: readonly RerollAdviceResult[];
+  /** start folded to its one-line summary (the tab passes true on a phone) */
+  folded?: boolean;
 }>();
 
 const energy = useEnergyNeeds();
@@ -159,6 +167,15 @@ function playAll(): void {
 </script>
 
 <style scoped>
+/* the fold's summary: a 44 px row a thumb opens, with the browser's own marker */
+.tdx-needs__summary {
+  display: list-item;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+.tdx-needs__summary > h3 {
+  display: inline;
+}
 .tdx-needs__face {
   width: 2.5rem;
   height: 2.5rem;

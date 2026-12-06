@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { goodTry } from "./transducerRank";
-import { rareTopText, noRowsText, bestHeading, critErBoundText, jointErRows, chanceText, DEFAULT_VIEW, NO_GOOD_TRY, goodTryText, costOfKeep, extraOf, notWorthText, oneIn, readCharacters, rerollExtraKey, runQueue, unfinished, viewFromQuery, viewToQuery, withCost, withKeep, keptErNote, neededErNote, shortErNote, budgetShortErNotes, critRerollFacts } from "./transducerView";
+import { filterCount, rareTopText, noRowsText, bestHeading, critErBoundText, jointErRows, chanceText, DEFAULT_VIEW, NO_GOOD_TRY, goodTryText, costOfKeep, extraOf, notWorthText, oneIn, readCharacters, rerollExtraKey, runQueue, unfinished, viewFromQuery, viewToQuery, withCost, withKeep, keptErNote, neededErNote, shortErNote, budgetShortErNotes, critRerollFacts } from "./transducerView";
 
 const five = [1, 2, 3, 4, 5];
 
@@ -198,5 +198,14 @@ describe("transducerView", () => {
     expect(rareTopText(1 / 6_483_278)).toBe("a ceiling, not something to plan on");
     expect(rareTopText(0.01)).toBeNull();
     expect(rareTopText(0)).toBeNull();
+  });
+});
+
+describe("the filters' fold on a phone (filterCount)", () => {
+  it("counts the filters and switches that differ from the defaults, never the budget", () => {
+    expect(filterCount(DEFAULT_VIEW)).toBe(0);
+    expect(filterCount({ ...DEFAULT_VIEW, have: 9 })).toBe(0);
+    expect(filterCount({ ...DEFAULT_VIEW, character: "Galbrena", cost: 2 })).toBe(2);
+    expect(filterCount({ ...DEFAULT_VIEW, who: "everyone", sort: "chance", repeat: false, keepEr: false, keep: 1 })).toBe(5);
   });
 });

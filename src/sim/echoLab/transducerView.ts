@@ -44,6 +44,10 @@ export interface TransducerView {
 
 export const DEFAULT_HAVE = 3;
 export const DEFAULT_VIEW: TransducerView = { character: null, cost: null, keep: null, who: "dealers", sort: "damage", have: DEFAULT_HAVE, repeat: true, keepEr: true };
+
+/** How many filters and switches differ from the defaults ("Filters · n on"); the budget is not a filter. */
+export const filterCount = (view: TransducerView): number =>
+  (["character", "cost", "keep", "who", "sort", "repeat", "keepEr"] as const).filter((k) => view[k] !== DEFAULT_VIEW[k]).length;
 const SORTS: readonly TransducerSort[] = ["damage", "percent", "chance", "gain"];
 
 /** Transducers a try for a number of kept lines: the game's rule (1 with up to two kept, 2 with three, 3 with four). */
