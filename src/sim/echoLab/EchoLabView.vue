@@ -1,24 +1,19 @@
 <template>
   <Nav cur-page="echo-lab" :disable-mobile-nav="true"></Nav>
-  <div class="echo-lab mx-auto w-full max-w-7xl px-3 py-4 sm:px-6" data-test-echo-lab>
-    <!-- header -->
-    <header class="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-box border border-base-300 bg-base-200 px-4 py-3 max-sm:px-3 max-sm:py-2.5">
-      <div class="flex min-w-0 flex-1 items-center gap-3">
-        <div class="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/15 text-primary max-sm:size-9" aria-hidden="true">
-          <svg viewBox="0 0 24 24" class="size-6 max-sm:size-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <div class="echo-lab plus-page" data-test-echo-lab>
+    <!-- header: the shared page header (src/sim/ui/PlusPageHeader.vue) -->
+    <PlusPageHeader title="Echo Lab" intro="Keep, tune, re-roll or feed: every number is this app's damage engine on each character's best rotation.">
+      <template #icon>
+        <!-- below 1024 px the app's header names the page and the H1 is for a screen reader: the icon and badge go with it -->
+        <div class="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/15 text-primary max-lg:hidden" aria-hidden="true">
+          <svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <path d="M9 3h6M10 3v6.5L4.6 18.2A2 2 0 0 0 6.3 21h11.4a2 2 0 0 0 1.7-2.8L14 9.5V3" />
             <path d="M7.5 15h9" />
           </svg>
         </div>
-        <div class="min-w-0">
-          <h1 class="flex items-center gap-2 text-xl font-bold leading-tight">
-            Echo Lab <span class="badge badge-primary badge-outline badge-sm font-semibold" aria-hidden="true">Tools+</span>
-          </h1>
-          <p class="text-xs opacity-60 max-sm:hidden">Keep, tune, re-roll or feed: every number is this app's damage engine on each character's best rotation.</p>
-          <p class="text-xs opacity-60 sm:hidden">Engine-scored echo decisions</p>
-        </div>
-      </div>
-      <div class="flex items-center gap-2 max-sm:w-full sm:ml-auto">
+      </template>
+      <template #badge><span class="badge badge-primary badge-outline badge-sm font-semibold max-lg:hidden" aria-hidden="true">Tools+</span></template>
+      <template #actions>
         <EchoLabPopover id="about" label="How the Echo Lab decides">
           <p>Each built character (weapon and five echoes) is scored on their best rotation, picked the way My roster rankings picks it, against a level 100 enemy at 20 % resistance.</p>
           <p>Every inventory echo is tried in every slot it may go into: same cost, a main-echo slot only takes another copy of that echo, a species once per build. Set bonuses that break or complete and the main-echo buff are recomputed exactly as the calculator's swap badges do.</p>
@@ -43,8 +38,8 @@
           @click="lab.refresh({ force: true })">
           {{ pass ? "Re-run" : "Run" }}
         </button>
-      </div>
-    </header>
+      </template>
+    </PlusPageHeader>
 
     <!-- empty states: nothing to judge, or nobody to judge it against (a pass with no five-echo build would feed everything) -->
     <div v-if="!canRun || noBuilds" class="mt-4 rounded-box border border-base-300 bg-base-100 p-6" data-test-echo-lab-empty>
@@ -173,6 +168,7 @@ import EchoLabBenchmark from "./EchoLabBenchmark.vue";
 import EchoLabFarm from "./EchoLabFarm.vue";
 import EchoLabPlan from "./EchoLabPlan.vue";
 import EchoLabPopover from "./EchoLabPopover.vue";
+import PlusPageHeader from "../ui/PlusPageHeader.vue";
 import EchoLabReroll from "./EchoLabReroll.vue";
 import EchoLabSets from "./EchoLabSets.vue";
 import EchoLabTransducers from "./EchoLabTransducers.vue";
