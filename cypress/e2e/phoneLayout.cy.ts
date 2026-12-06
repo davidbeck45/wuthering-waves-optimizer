@@ -1359,4 +1359,25 @@ describe("phone layout", () => {
       }
     });
   });
+  it("gives a resonator brief's text the screen on a phone on its side: the section list scrolls away with the brief", () => {
+    cy.viewport(915, 412);
+    cy.visit("/kit/cartethyia", v3Phone(1.3));
+    cy.get("[data-test-kit-jump]", { timeout: 20000 }).should("have.length.at.least", 2);
+    cy.get('[data-test-kit-jump="kit-teams"]').click();
+    cy.window().should((win) => expect(win.scrollY, "the page scrolled").to.be.greaterThan(800));
+    cy.get("#kit-teams").should(($s) => {
+      const doc = $s[0]!.ownerDocument;
+      const navH = parseFloat(doc.defaultView!.getComputedStyle(doc.documentElement).getPropertyValue("--nav-h")) || 0;
+      const toc = doc.querySelector(".kit-toc")!.getBoundingClientRect();
+      // the phone header (73 px) and a sticky list (63 px) took a third of a 412 px screen
+      expect(toc.bottom, "the section list is not pinned under the header").to.be.at.most(navH + 1);
+      const top = $s[0]!.getBoundingClientRect().top;
+      const win = doc.defaultView!;
+      const atEnd = win.scrollY >= doc.documentElement.scrollHeight - win.innerHeight - 2;
+      // right under the phone header (it landed 88 px lower, under the list's room), unless the page ends first
+      if (atEnd) expect(top, "the section is not under the phone header").to.be.at.least(navH - 1);
+      else expect(top, "the section lands right under the phone header").to.be.within(navH - 1, navH + 24);
+    });
+    expectNoHorizontalScroll("the brief on its side");
+  });
 });

@@ -214,9 +214,20 @@
     min-height: var(--plus-tap);
   }
 }
-/* a section lands under the phone header and the section list, not behind them */
+/* a section lands under the phone header and the section list, not behind them (the page's scroll-padding-top,
+   a11y.css, already holds the header's height: the margin is the list's room only) */
 .kit-section {
-  scroll-margin-top: calc(var(--nav-h, 0px) + 4.25rem);
+  scroll-margin-top: 4.25rem;
+}
+/* a phone on its side (915 × 412): the phone header and a sticky row would take a third of the screen, so the list
+   stays where it is at the top of the brief and scrolls away with it */
+@media (max-height: 500px) and (max-width: 1279px) {
+  .kit-toc {
+    position: static;
+  }
+  .kit-section {
+    scroll-margin-top: 0.5rem;
+  }
 }
 /* from 1280 px the list is a column beside the brief (batch 21, responsive-10): the page grows by that column, the
    text keeps its read width, and the list stays in sight. It takes no height in the page's grid (height 0, drawn into
