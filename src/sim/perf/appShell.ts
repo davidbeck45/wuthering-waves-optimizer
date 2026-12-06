@@ -17,6 +17,14 @@
 // scripts, so the skeleton is invisible there (nothing to see, nothing wrong). The classic UI (config.useClassicUi)
 // has a different nav: the script marks <html data-wt-boot="classic"> and only the page background shows.
 //
+// Two more things keep the hand-over still (the coordinator, after measuring it on a throttled phone):
+//   - BootHold.vue draws the same skeleton again, fixed over the layout (.wt-boot-hold below), from Vue's mount until
+//     the first page's own chunk has arrived: every route is lazy and each page draws the nav itself, so without it
+//     the mount swapped the skeleton for a bare page with no chrome (2.3 s to 6.3 s on that phone).
+//   - the layout's offsets start where the v3 chrome will be. Ryan's style.css starts --nav-h at the classic bar's
+//     80 px until the first Nav has measured itself; the page column sat 80 px down and then moved to 0 (rail) or
+//     3.5rem (phone header) on every page. Nav.vue's measured values are inline styles, so they still win.
+//
 // Pure: strings in, strings out. linkPreview/vitePlugin.ts calls withAppShell from its transformIndexHtml.
 
 /** The container the app mounts into; index.html must hold it empty. */
@@ -51,6 +59,9 @@ const CSS = `
 html[data-theme="black"] #wt-boot .wtb-bar,html[data-theme="black"] #wt-boot .wtb-rail{background:oklch(var(--b1))}
 @media (min-width:1024px){#wt-boot .wtb-bar{display:none}#wt-boot .wtb-rail{display:flex}#wt-boot .wtb-page{margin-left:4rem;padding:1.5rem 1.5rem 2rem}}
 html[data-wt-boot="classic"] #wt-boot>*:not(.wtb-slow){display:none}
+.wt-boot-hold{position:fixed;inset:0;z-index:56;overflow:hidden;background:oklch(var(--b1))}
+html:not([data-wt-boot="classic"]){--nav-h:3.5rem}
+@media (min-width:1024px){html:not([data-wt-boot="classic"]){--nav-h:0px;--nav-rail-w:4rem}}
 #wt-boot .wtb-slow{position:fixed;z-index:41;top:4.75rem;left:1rem;right:1rem;max-width:28rem;margin:0 auto;padding:1rem;border-radius:1rem;font-size:1rem;line-height:1.5;color:oklch(var(--bc));background:oklch(var(--b2));border:1px solid oklch(var(--bc)/.2);visibility:hidden;animation:wtb-slow 0s ${SLOW_SECONDS}s forwards}
 #wt-boot .wtb-slow a{color:inherit;font-weight:600;text-decoration:underline;display:inline-block;padding:.5rem 0}
 @keyframes wtb-slow{to{visibility:visible}}
