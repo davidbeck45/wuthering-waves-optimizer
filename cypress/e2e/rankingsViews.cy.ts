@@ -36,6 +36,8 @@ describe("wuwa_calc rankings: a view saved before level filters", () => {
     });
     cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
     cy.window().its("localStorage").invoke("getItem", "wtplus:rankings:views").should("include", "#m=CartethyiaS6R5&tc=s6r5");
+    // the list as production saved it is kept once, so a wrong rewrite can be undone
+    cy.window().its("localStorage").invoke("getItem", "wtplus:rankings:views:beforeRoles").should("include", "#r=CartethyiaS6R5&tc=s6r5");
     cy.get("[data-test-rankings-views]").click();
     cy.get('[data-test-rankings-view="Carte built"]').click();
     cy.location("hash", { timeout: 60000 }).should("include", "m=CartethyiaS6R5");

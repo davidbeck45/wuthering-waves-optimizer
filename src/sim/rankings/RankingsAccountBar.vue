@@ -404,6 +404,8 @@ const unreleasedNote = computed(() => {
 const unreleasedTitle = computed(() => `list teams with a resonator the game has not released yet (${listOf(unreleasedNames.value)}), from Riley's own kits for them: figures can change before release`);
 
 const VIEWS_KEY = "wtplus:rankings:views";
+/** the saved views as they were before Riley's 87afee7 roles rewrote them (see stopViewRoles), kept once */
+const VIEWS_BEFORE_ROLES_KEY = "wtplus:rankings:views:beforeRoles";
 interface SavedView { name: string; hash: string }
 const OWNED_NOTE = "A character counts as owned once it has a weapon equipped in the calculator; 4★ resonators and Rover forms always count, at S6.";
 
@@ -469,6 +471,13 @@ const stopViewRoles = watch(rankingsRoster, (list) => {
   queueMicrotask(() => stopViewRoles());
   const next = views.value.map((v) => ({ ...v, hash: legacyRoleHashNow(v.hash) }));
   if (next.some((v, i) => v.hash !== views.value[i]!.hash)) {
+    // the list as it was, kept once: the rewrite cannot be undone otherwise, and a mistake of the rule would lose the view
+    try {
+      const raw = localStorage.getItem(VIEWS_KEY);
+      if (raw && localStorage.getItem(VIEWS_BEFORE_ROLES_KEY) === null) localStorage.setItem(VIEWS_BEFORE_ROLES_KEY, raw);
+    } catch {
+      /* no storage, or full: the rewrite goes ahead, as the view would open in the nearest table anyway */
+    }
     views.value = next;
     writeViews();
   }
