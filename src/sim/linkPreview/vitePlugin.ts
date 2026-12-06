@@ -1,6 +1,6 @@
 // Wuthering Tools+ — the build step of link previews (preview.ts holds the rules, routes.ts the list of pages).
 //
-//   dev and build: index.html gets the site's Open Graph / Twitter tags
+//   dev and build: index.html gets the site's Open Graph / Twitter tags, and the app shell (../perf/appShell.ts)
 //   build only:    after the bundle is written, one copy of dist/index.html per listed page, under its address
 //
 // A copy is never written over a file that is not a copy (something else the build put at that address), and a list
@@ -9,6 +9,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { Logger, Plugin } from "vite";
 import { START, planPages, withPagePreview, withSitePreview, type PreviewPage } from "./preview";
+import { withAppShell } from "../perf/appShell";
 
 export function wtPlusLinkPreviews(loadPages: () => Promise<PreviewPage[]>): Plugin {
   let outDir = "";
@@ -23,7 +24,8 @@ export function wtPlusLinkPreviews(loadPages: () => Promise<PreviewPage[]>): Plu
     },
     transformIndexHtml: {
       order: "post",
-      handler: (html) => withSitePreview(html),
+      // the app shell (perf/appShell.ts) rides on the same step: the pre-paint theme and the skeleton of the chrome
+      handler: (html) => withAppShell(withSitePreview(html)),
     },
     async closeBundle() {
       if (!building) return;

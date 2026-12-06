@@ -1,0 +1,75 @@
+// Wuthering Tools+ — the app shell in index.html (batch 21, perf-01).
+//
+// Until the entry scripts have arrived and run, index.html's body was an empty <div id="wt-app">: a phone on a slow
+// connection looked at a blank, white page for 4 to 6 seconds on every address (the theme is set by the app, so even
+// a dark theme started white). This module adds two things to index.html at build time (and in dev):
+//
+//   - a tiny script at the top of <head> that reads the saved theme (localStorage "settings" → config.theme, the
+//     Pinia store Ryan's ThemeOptions.vue writes) and sets data-theme / data-theme-style on <html> before anything is
+//     drawn, the way ThemeOptions does it on mount: the saved theme, else the system's dark or light. Storage that
+//     cannot be read falls back to the system's setting, silently.
+//   - a static skeleton of the v3 chrome inside <div id="wt-app">: the phone header (3.5rem) and bottom bar below
+//     1024 px, the rail (4rem) from 1024 px, with a few grey lines where the page goes. Vue's mount() empties the div
+//     and draws the real chrome in the same place, so nothing moves when the app arrives.
+//
+// The skeleton is coloured only with DaisyUI's theme variables. The site's stylesheet is a render-blocking <link> in
+// the built head, so the first frame already has every theme's tokens; under `vite dev` the stylesheet comes with the
+// scripts, so the skeleton is invisible there (nothing to see, nothing wrong). The classic UI (config.useClassicUi)
+// has a different nav: the script marks <html data-wt-boot="classic"> and only the page background shows.
+//
+// Pure: strings in, strings out. linkPreview/vitePlugin.ts calls withAppShell from its transformIndexHtml.
+
+/** The container the app mounts into; index.html must hold it empty. */
+export const APP_DIV = '<div id="wt-app"></div>';
+
+/** Runs before the first paint. Kept to ES5 and one try per storage read: it runs on every browser before any polyfill. */
+export const THEME_SCRIPT = `<script>(function(){var d=document.documentElement,t,c;try{var s=JSON.parse(localStorage.getItem("settings")||"null");c=s&&s.config;t=c&&c.theme}catch(e){}if(typeof t!=="string"||!/^[a-z0-9-]+$/.test(t)){t="dark";try{if(!matchMedia("(prefers-color-scheme: dark)").matches)t="light"}catch(e){}}d.setAttribute("data-theme",t);d.setAttribute("data-theme-style",/^(light|pastel|nord)$/.test(t)?"light":"dark");if(c&&c.useClassicUi===true)d.setAttribute("data-wt-boot","classic")})()</script>`;
+
+// Sizes are the real chrome's (src/components/navigation): NavPhoneHeader h-14, NavBottomBar 1px border + pt-1.5 +
+// 3.5rem items + 0.5rem and the safe area below, NavRail w-16. In rem, so 130 % text matches as well.
+const CSS = `
+#wt-boot{min-height:100vh;color:oklch(var(--bc))}
+#wt-boot .wtb-bar{position:fixed;left:0;right:0;z-index:40;display:flex;align-items:center;background:oklch(var(--b3));border:0 solid oklch(var(--bc)/.1)}
+#wt-boot .wtb-head{top:0;height:3.5rem;gap:.75rem;padding:0 1rem;border-bottom-width:1px}
+#wt-boot .wtb-foot{bottom:0;display:grid;grid-template-columns:repeat(5,1fr);padding:.375rem .25rem calc(.5rem + env(safe-area-inset-bottom,0px));border-top-width:1px}
+#wt-boot .wtb-slot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.45rem;min-height:3.5rem}
+#wt-boot .wtb-rail{display:none;position:fixed;top:0;bottom:0;left:0;z-index:40;width:4rem;flex-direction:column;align-items:center;gap:1.75rem;padding:1rem 0;background:oklch(var(--b3));border-right:1px solid oklch(var(--bc)/.1)}
+#wt-boot .wtb-logo{width:2rem;height:2rem;border-radius:999px;flex:none}
+#wt-boot .wtb-pill{width:2rem;height:1.5rem;border-radius:.5rem}
+#wt-boot .wtb-label{width:3rem;height:.5rem;border-radius:.25rem}
+#wt-boot .wtb-logo,#wt-boot .wtb-pill,#wt-boot .wtb-label,#wt-boot .wtb-line{background:oklch(var(--bc)/.12)}
+#wt-boot .wtb-page{max-width:88rem;margin:0 auto;padding:4.75rem 1rem 6rem}
+#wt-boot .wtb-line{height:1rem;border-radius:.375rem;margin:0 0 1rem}
+#wt-boot .wtb-title{height:1.75rem;width:12rem;margin-bottom:1.5rem}
+#wt-boot .wtb-card{height:9rem;border-radius:1rem;margin-bottom:1rem;background:oklch(var(--bc)/.06)}
+#wt-boot .wtb-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+html[data-theme="black"] #wt-boot .wtb-bar,html[data-theme="black"] #wt-boot .wtb-rail{background:oklch(var(--b1))}
+@media (min-width:1024px){#wt-boot .wtb-bar{display:none}#wt-boot .wtb-rail{display:flex}#wt-boot .wtb-page{margin-left:4rem;padding:1.5rem 1.5rem 2rem}}
+html[data-wt-boot="classic"] #wt-boot>*{display:none}
+`.trim().replace(/\n/g, "");
+
+const slot = '<span class="wtb-slot"><span class="wtb-pill"></span><span class="wtb-label"></span></span>';
+
+/** What the page shows until the app has mounted. Decorative, but for one line a screen reader can read. */
+export const SKELETON =
+  `<div id="wt-boot" data-wt-boot>` +
+  `<span class="wtb-sr" role="status">Loading Wuthering Tools+…</span>` +
+  `<div class="wtb-bar wtb-head" aria-hidden="true"><span class="wtb-logo"></span><span class="wtb-line wtb-label" style="width:8rem;margin:0"></span></div>` +
+  `<div class="wtb-rail" aria-hidden="true"><span class="wtb-logo"></span>${slot.repeat(5)}</div>` +
+  `<div class="wtb-page" aria-hidden="true"><div class="wtb-line wtb-title"></div><div class="wtb-line" style="width:min(36rem,90%)"></div><div class="wtb-line" style="width:min(28rem,70%);margin-bottom:1.5rem"></div><div class="wtb-card"></div><div class="wtb-card"></div></div>` +
+  `<div class="wtb-bar wtb-foot" aria-hidden="true">${slot.repeat(5)}</div>` +
+  `</div>`;
+
+/** index.html with the theme script at the top of <head> and the skeleton inside the app's div. Throws on an index.html
+ *  without an empty <div id="wt-app">: a build that silently lost its shell would look fine on a fast desk. */
+export function withAppShell(html: string): string {
+  if (html.includes("data-wt-boot")) return html;
+  if (!html.includes(APP_DIV)) throw new Error('app shell: index.html has no empty <div id="wt-app"></div> to fill');
+  // after <meta charset>: the charset must stay inside the first 1024 bytes
+  const head = /<meta charset=[^>]*>/i.exec(html) ?? /<head[^>]*>/i.exec(html);
+  if (!head) throw new Error("app shell: index.html has no <head>");
+  const at = head.index + head[0].length;
+  return (
+    html.slice(0, at) + `\n    ${THEME_SCRIPT}\n    <style>${CSS}</style>` + html.slice(at)
+  ).replace(APP_DIV, `<div id="wt-app">${SKELETON}</div>`);
+}
