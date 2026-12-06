@@ -1,16 +1,40 @@
-// Wuthering Tools+ — the plus team tools a saved team on the Teams page can open: its wuwa_calc cue card and fight
-// timeline (/rotation, the composition at the account), the energy check and the ToA check. Pure: the links and the
-// words, so the Teams editor's one-line hook (TeamPlusLinks.vue) stays a thin view.
+// Wuthering Tools+ — the plus team tools one team can open, as one link set every team page shares (batch 21, seam S5):
+// its wuwa_calc cue card and fight timeline (/rotation, the composition at the account), the energy check, Build my
+// team, the buffs its first member can receive (/buffs?for=) and the ToA check. A saved team carries its id, so Energy
+// and Build my team open on that team; an unsaved one is named by its three members. The page a strip sits on leaves
+// its own link out (`omit`). Pure: the links and the words, so TeamPlusLinks.vue and the pages that show a strip stay
+// thin views.
+//
+// Also the two ways onto a row of Riley's table that /matrix links to: its rotation (`rotationLinkOf`) and its own page
+// on Team rankings (`rankingsLinkOf`), the same logic MatrixTeamCard builds inline.
 import { characterShortName } from "../display/names";
-import { rotationPath } from "../rotation/hash";
+import { rotationPath, type RotationTarget } from "../rotation/hash";
+
+export type TeamLinkId = "cue" | "timeline" | "energy" | "build" | "buffs" | "endgame";
 
 export interface TeamPlusLink {
-  id: "cue" | "timeline" | "energy" | "endgame";
+  id: TeamLinkId;
   label: string;
   to: string;
   /** what the page does, for the title and screen readers */
   title: string;
 }
+
+export interface TeamLinkOptions {
+  /** the saved team's id (the Teams page's), when the three are one: Energy and Build my team open on that team */
+  savedTeamId?: string | null;
+  /** re-gear this one member, teammates keeping their echoes (Build my team's `only=`) */
+  only?: string | null;
+  /** the page the strip sits on, left out (one id or several) */
+  omit?: TeamLinkId | ReadonlyArray<TeamLinkId> | null;
+  /** the exact /rotation target when the page has one (one of Riley's rows); else the composition */
+  rotationTarget?: RotationTarget | null;
+  /** whose received buffs the Team buffs link lists; default the first member */
+  buffsFor?: string | null;
+}
+
+/** The order every strip shows them in. */
+export const TEAM_LINK_IDS: readonly TeamLinkId[] = ["cue", "timeline", "energy", "build", "buffs", "endgame"];
 
 /** The three app character keys of a full team, else null (wuwa_calc teams are always three). */
 export function teamCharsOf(characterIds: ReadonlyArray<string | null | undefined>): string[] | null {
@@ -18,14 +42,80 @@ export function teamCharsOf(characterIds: ReadonlyArray<string | null | undefine
   return ids.length === 3 ? ids : null;
 }
 
-export function teamPlusLinks(chars: ReadonlyArray<string>): TeamPlusLink[] {
-  const target = { kind: "chars" as const, chars: [...chars] };
-  return [
+const q = (params: Record<string, string | null | undefined>): string => {
+  const s = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) if (v) s.set(k, v);
+  const text = s.toString().replace(/%2C/g, ",");
+  return text ? `?${text}` : "";
+};
+
+/** /energy on this team: its card first when the team is saved (EnergyView reads `team=`), else the whole check. */
+export const energyLinkOf = (savedTeamId?: string | null): string => `/energy${q({ team: savedTeamId })}`;
+
+/** /build-team on this team: the saved team (`team=`) or the three (`members=`), one member alone with `only=`. */
+export const buildTeamLinkOf = (chars: ReadonlyArray<string>, opts: { savedTeamId?: string | null; only?: string | null } = {}): string =>
+  `/build-team${q(opts.savedTeamId ? { team: opts.savedTeamId, only: opts.only } : { members: chars.join(","), only: opts.only })}`;
+
+/** /buffs listing what one resonator can receive (the Buff finder reads an app key, a slug or the shown name). */
+export const buffsLinkOf = (appKey: string): string => `/buffs${q({ for: appKey })}`;
+
+export function teamPlusLinks(chars: ReadonlyArray<string>, opts: TeamLinkOptions = {}): TeamPlusLink[] {
+  const target: RotationTarget = opts.rotationTarget ?? { kind: "chars", chars: [...chars] };
+  const omit = new Set<TeamLinkId>(opts.omit == null ? [] : typeof opts.omit === "string" ? [opts.omit] : opts.omit);
+  const buffsFor = opts.buffsFor && chars.includes(opts.buffsFor) ? opts.buffsFor : chars[0];
+  const onlyName = opts.only ? characterShortName(opts.only) : "";
+  const all: TeamPlusLink[] = [
     { id: "cue", label: "Cue card", to: rotationPath(target), title: "wuwa_calc's rotation for this team, one line per swap, with a play-along timer" },
     { id: "timeline", label: "Fight timeline", to: rotationPath(target, { tab: "timeline" }), title: "Who is on field when, buff uptime and kill times, on wuwa_calc's frame clock" },
-    { id: "energy", label: "Energy check", to: "/energy", title: "How much Energy Regen each member needs in this team's wuwa_calc loop, against their build" },
+    {
+      id: "energy",
+      label: "Energy check",
+      to: energyLinkOf(opts.savedTeamId),
+      title: opts.savedTeamId
+        ? "How much Energy Regen each member needs in this team's wuwa_calc loop, against their build"
+        : "How much Energy Regen each member of your saved teams needs in their wuwa_calc loop, against their build",
+    },
+    {
+      id: "build",
+      label: onlyName ? `Re-gear ${onlyName}` : "Build my team",
+      to: buildTeamLinkOf(chars, opts),
+      title: onlyName
+        ? `New echoes for ${onlyName} from your inventory, for this team, the teammates keeping theirs`
+        : "Echoes for all three from your inventory, planned for this team together",
+    },
+    ...(buffsFor
+      ? [{ id: "buffs" as const, label: "Team buffs", to: buffsLinkOf(buffsFor), title: `Every buff ${characterShortName(buffsFor)} can receive, and who in the game gives it` }]
+      : []),
     { id: "endgame", label: "ToA check", to: "/endgame", title: "This season's Tower of Adversity floors against the teams you can field" },
   ];
+  return all.filter((l) => !omit.has(l.id));
+}
+
+/** A row of Riley's table (the /matrix plan's team), as /rotation names it: the row itself (its key spells the picks)
+ *  with the three members beside it as the guard; a bare team key when the row key has no picks. */
+export function rotationLinkOf(row: { teamKey: string; rowKey: string; appKeys: ReadonlyArray<string> }, opts: { tab?: "cue" | "timeline" } = {}): string {
+  return rotationPath({ kind: "team", teamKey: row.teamKey, rowKey: row.rowKey.includes("-") ? row.rowKey : null, picks: null, members: [...row.appKeys] }, opts);
+}
+
+/** The same row's own page on Riley's table (his `t=` address, at My account on the player's builds, every Matrix on):
+ *  a filter by three names would not do, since a name in his `r=` filter is one build of that resonator and a team that
+ *  fields another build of theirs is not listed (2026-12-02: Xuanling · Suisui + Chisa read "0 teams"). */
+export const rankingsLinkOf = (rowKey: string): { path: string; hash: string } => ({ path: "/rankings", hash: `#mx=true&tc=mine&sb=m&t=${rowKey}` });
+
+/** The saved team these three are, when the id given names a team with exactly these members (any order): an id read
+ *  from elsewhere (the Teams page's open team in sessionStorage) is used only when it still names this team. */
+export function savedTeamIdFor(
+  chars: ReadonlyArray<string>,
+  id: string | null | undefined,
+  teams: ReadonlyArray<{ id: string; characterIds: ReadonlyArray<string | null> }>,
+): string | null {
+  if (!id) return null;
+  const team = teams.find((t) => t.id === id);
+  const ids = team ? teamCharsOf(team.characterIds) : null;
+  if (!ids) return null;
+  const a = [...ids].sort().join("+");
+  const b = [...chars].sort().join("+");
+  return a === b ? id : null;
 }
 
 /** The members wuwa_calc ran without the account's build (not set up in the calculator), said the way /rotation says

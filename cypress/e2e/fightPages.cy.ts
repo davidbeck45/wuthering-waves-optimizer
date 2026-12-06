@@ -79,7 +79,10 @@ describe("fight pages", () => {
     // Ciaccona and Chisa are not set up in the fixture: the panel says wuwa_calc ran them without a build of yours
     cy.get("[data-test-team-plus-unset]").should("contain.text", "not set up in the calculator").and("contain.text", "Chisa");
     cy.get('[data-test-team-plus-link="timeline"]').should("have.attr", "href").and("include", "/rotation#chars=").and("include", "tab=timeline");
-    cy.get('[data-test-team-plus-link="energy"]').should("have.attr", "href", "/energy");
+    // the open team's id rides along (Ryan's sessionStorage key, checked against the three): Energy and Build open on it
+    cy.get('[data-test-team-plus-link="energy"]').should("have.attr", "href").and("match", /^\/energy\?team=[^&]+$/);
+    cy.get('[data-test-team-plus-link="build"]').should("have.attr", "href").and("match", /^\/build-team\?team=[^&]+$/);
+    cy.get('[data-test-team-plus-link="buffs"]').should("have.attr", "href").and("match", /^\/buffs\?for=/);
     cy.get('[data-test-team-plus-link="endgame"]').should("have.attr", "href", "/endgame");
     cy.get('[data-test-team-plus-link="cue"]').click();
     cy.location("pathname").should("eq", "/rotation");
