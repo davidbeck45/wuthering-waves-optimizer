@@ -76,8 +76,10 @@ const props = withDefaults(
     rotationTarget?: RotationTarget | null;
     /** the strip alone: no measurement, no DPS line */
     linksOnly?: boolean;
+    /** whose received buffs Team buffs lists (the main DPS when the page knows it); default the first member */
+    buffsFor?: string | null;
   }>(),
-  { teamId: null, omit: null, only: null, rotationTarget: null, linksOnly: false },
+  { teamId: null, omit: null, only: null, rotationTarget: null, linksOnly: false, buffsFor: null },
 );
 
 /** Ryan's key for the Teams page's open team (TeamRotations.vue, ACTIVE_TEAM_ID_KEY) */
@@ -100,7 +102,7 @@ const savedTeamId = computed(() => {
   return savedTeamIdFor(chars.value, openTeamId.value, (teamsStore.teams ?? []) as Array<{ id: string; characterIds: Array<string | null> }>);
 });
 const links = computed(() =>
-  chars.value ? teamPlusLinks(chars.value, { savedTeamId: savedTeamId.value, omit: props.omit, only: props.only, rotationTarget: props.rotationTarget }) : [],
+  chars.value ? teamPlusLinks(chars.value, { savedTeamId: savedTeamId.value, omit: props.omit, only: props.only, rotationTarget: props.rotationTarget, buffsFor: props.buffsFor }) : [],
 );
 
 /* ---- the Teams editor's measurement (not in links-only) ---- */

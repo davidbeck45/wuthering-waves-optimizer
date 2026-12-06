@@ -83,7 +83,7 @@
           @variant="setVariant"
         />
         <!-- the same team on the other team pages (batch 21 S5): Energy, Build my team, its buffs, ToA; this page's two tabs left out -->
-        <TeamPlusLinks :character-ids="memberKeys" :team-id="savedId" :rotation-target="toolsTarget" :omit="['cue', 'timeline']" links-only class="mb-4" />
+        <TeamPlusLinks :character-ids="memberKeys" :team-id="savedId" :rotation-target="toolsTarget" :buffs-for="mainDpsKey" :omit="['cue', 'timeline']" links-only class="mb-4" />
         <CueCard v-if="parsed.tab === 'cue'" :model="model" :plan="plan" :hues="hues" :prefs="prefs" :title="heading" :spread-label="spreadLabel" />
         <RotationTimeline v-else :model="model" :plan="plan" :hues="hues" :prefs="prefs" />
       </template>
@@ -178,7 +178,8 @@ const notOwnedText = computed(() => {
     : `Not fieldable at your account yet: ${who} ${verb} not set up in the calculator, so wuwa_calc runs ${worn}.`;
 });
 // every plus page names a team the same way: main DPS first, short names (display/names.ts teamLabel)
-const names = computed(() => (run.value ? teamLabel(run.value.members.map((m) => m.appKey), run.value.members.find((m) => m.mainDps)?.appKey) : ""));
+const mainDpsKey = computed(() => run.value?.members.find((m) => m.mainDps)?.appKey ?? null);
+const names = computed(() => (run.value ? teamLabel(run.value.members.map((m) => m.appKey), mainDpsKey.value ?? undefined) : ""));
 const heading = computed(() => names.value || "Rotation");
 // the spread the run wore: a /rankings row carries its own (mixed where its members differ)
 const spreadLabel = computed(() => {

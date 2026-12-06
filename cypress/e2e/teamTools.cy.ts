@@ -52,6 +52,14 @@ describe("team tools strip", () => {
     cy.get("[data-test-build-team-team]", { timeout: 30000 }).should("contain.text", "Cartethyia");
   });
 
+  it("opens Team buffs on the team's main DPS, not on the member wuwa_calc lists first (check-teamtools)", () => {
+    // Riley's run lists Mornye first in Aemeath · Mornye + Lynae; the buffs a support receives are not the question
+    cy.viewport(412, 915);
+    cy.visit("/rotation#chars=Aemeath,Mornye,Lynae", seed());
+    cy.get('[data-test-rotation-block="loop1"]', ENGINE).should("exist");
+    cy.get('[data-test-team-tools] [data-test-team-plus-link="buffs"]').should("have.attr", "href", "/buffs?for=Aemeath");
+  });
+
   it("gives each play-along section dot a target a thumb can press, the dots not overlapping (teamtools-05)", () => {
     cy.viewport(412, 915);
     cy.visit("/rotation#chars=Cartethyia,Ciaccona,Chisa", seed());
