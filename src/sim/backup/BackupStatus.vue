@@ -23,8 +23,8 @@
     <p v-else class="bk-muted" data-test-backup-why>{{ WHY_OUTSIDE_TEXT }}</p>
     <p v-if="empty" class="bk-muted" data-test-backup-nothing>There is nothing to copy yet: no character set up, no echoes, no teams and no pulls.</p>
     <div v-else class="bk-actions">
-      <button v-if="canShare" type="button" class="btn btn-sm btn-primary" :disabled="busy" data-test-backup-share-now @click="share()">Share a copy</button>
-      <button type="button" class="btn btn-sm" :class="canShare ? 'btn-outline' : 'btn-primary'" :disabled="busy" data-test-backup-download-now @click="download()">
+      <button v-if="canShare" type="button" class="plus-btn plus-btn--primary" :disabled="busy" data-test-backup-share-now @click="share()">Share a copy</button>
+      <button type="button" class="plus-btn" :class="{ 'plus-btn--primary': !canShare }" :disabled="busy" data-test-backup-download-now @click="download()">
         Download a copy
       </button>
     </div>

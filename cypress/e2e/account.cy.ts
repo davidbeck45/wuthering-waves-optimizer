@@ -63,6 +63,8 @@ describe("my account", () => {
     cy.get('[data-test-account-kpi="echoes"]').should("contain.text", "/");
     cy.get('[data-test-account-kpi="score"]').should("contain.text", "%");
     cy.get("[data-test-account-source]").should("contain.text", "this browser");
+    // the backup card's button is the page's own button, as on /backups (it was DaisyUI's btn beside .plus-btn ones)
+    cy.get("[data-test-backup-download-now]").should("have.class", "plus-btn").and("not.have.class", "btn");
 
     // her card: display names, upstream's Build Score grade, the best rotation's damage
     cy.get('[data-test-account-card="Cartethyia"]', { timeout: 120000 }).should("contain.text", "Cartethyia").and("contain.text", "Defier's Thorn").and("contain.text", "S2");
