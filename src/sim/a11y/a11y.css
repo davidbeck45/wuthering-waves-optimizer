@@ -268,6 +268,13 @@ html[data-theme-style="light"] .opacity-90:has(:is(.Highlight, .highlight, .inga
   opacity: max(0.7, var(--wt-muted));
 }
 
+/* batch 21 (coverage sweep): a primary link on Ryan's pages (/info's "Open the Calculator" and its 9 siblings, one on
+   the calculator) is the theme's primary as text: 1.7 : 1 in pastel. In the light themes it takes the readable primary;
+   the dark themes keep his colour. */
+html[data-theme-style="light"]:not([data-wt-plus]) .link-primary:not(:hover) {
+  color: var(--wt-text-p);
+}
+
 /* D4: Ryan's rail menus (theme, More) and DaisyUI dropdown and menu items show focus only as a faint fill. */
 :is(.dropdown-content, .menu) :is(a, button, [tabindex]):focus-visible {
   outline: 2px solid var(--wt-focus);

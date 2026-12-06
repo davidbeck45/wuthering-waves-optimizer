@@ -227,3 +227,9 @@ describe("an outlined error button (a11y-07 /backups Delete, batch 21)", () => {
     expect(css).toMatch(/\.btn-outline\.btn-error:not\(:hover\):not\(\.btn-active\):not\(:disabled\) \{ color: var\(--wt-text-er\); \}/);
   });
 });
+
+describe("a primary link on Ryan's pages in the light themes (batch 21 sweep)", () => {
+  it("takes the readable primary there, and only there", () => {
+    expect(css).toMatch(/html\[data-theme-style="light"\]:not\(\[data-wt-plus\]\) \.link-primary:not\(:hover\) \{\s*color: var\(--wt-text-p\);/);
+  });
+});
