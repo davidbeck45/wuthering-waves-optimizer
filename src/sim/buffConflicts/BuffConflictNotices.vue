@@ -14,7 +14,7 @@
     <p v-if="failed" class="bcn-status" role="status" data-test-buff-conflict-stale>That build has changed since it was checked, so nothing was switched off. Checking it again.</p>
 
     <p v-if="hiddenNow" class="bcn-hidden" data-test-buff-conflicts-hidden>
-      {{ shown.length }} build{{ shown.length === 1 ? "" : "s" }} with two buffs on that cannot both be active (hidden until that changes).
+      {{ shown.length }} build{{ shown.length === 1 ? "" : "s" }} with two buffs on that cannot both be active, so {{ shown.length === 1 ? "its" : "their" }} figures read too high (hidden until that changes).
       <button type="button" class="link" data-test-buff-conflicts-show @click="setHidden(false)">Show</button>
     </p>
     <div v-if="cards.length" class="bcn-cards" data-test-buff-conflicts-box>

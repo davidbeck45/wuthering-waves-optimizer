@@ -145,7 +145,7 @@ describe("buffs that cannot be on together", () => {
     cy.get("[data-test-buff-conflicts-hide]").should("have.text", "Hide until it changes");
     cy.get("[data-test-buff-conflicts-hide]").click();
     cy.get(NOTICE).should("not.exist");
-    cy.get("[data-test-buff-conflicts-hidden]").should("contain.text", "hidden until that changes");
+    cy.get("[data-test-buff-conflicts-hidden]").should("contain.text", "hidden until that changes").and("contain.text", "figures read too high");
     cy.window().then((win) => expect(win.localStorage.getItem("wtplus:buffConflicts:hidden")).to.contain("Sigrika"));
     // a reload keeps it hidden; "Show" brings it back
     cy.reload();
