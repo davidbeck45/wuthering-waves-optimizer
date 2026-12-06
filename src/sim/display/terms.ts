@@ -30,5 +30,15 @@ export const RILEY_ENGINE_FIRST = "Riley31415's wuwa_calc";
 export const RESTORE_BACKUP = "Restore your backup";
 export const RESTORE_BACKUP_TO = "/backups#restore-file";
 
-/** The action that runs a page's scoring again. */
-export const SCORE_AGAIN = "Score again";
+/** The button that runs a page's work again says the page's own first verb, then "again": "Rank my roster" then
+ *  "Rank again", "Check my teams" then "Check again". (The pages said Recompute, Re-run, Re-check, Re-score and Refresh
+ *  for this one thing: batch 21 audit.) A sentence that names another page's button imports the name from here. */
+export const SCORE_AGAIN = "Score again"; // /weapons, /account, the Pull advisor
+export const RANK_AGAIN = "Rank again"; // /my-rankings
+export const SOLVE_AGAIN = "Solve again"; // /matrix
+export const CHECK_AGAIN = "Check again"; // /endgame, /energy, /account's own-echo check
+export const RUN_AGAIN = "Run again"; // /echo-lab, the calculator's optimizer
+export const BENCHMARK_AGAIN = "Benchmark again"; // Echo Lab's benchmark
+export const READ_AGAIN = "Read again"; // Echo Lab's Transducers, a team's real buffs
+/** After a step that failed (a fetch, a worker): never one of the "… again" names above. */
+export const TRY_AGAIN = "Try again";
