@@ -1029,7 +1029,18 @@ describe("phone layout", () => {
       [360, 780],
     ] as const) {
       cy.viewport(width, height);
-      cy.visit("/", v3Phone(1.3));
+      // the filters open is the case under test: since batch 21 a phone's pickers start with them closed
+      // (src/sim/calculator/firstRunDefaults.ts), so open them as a player who toggled them would have
+      const opened = v3Phone(1.3);
+      cy.visit("/", {
+        ...opened,
+        onBeforeLoad(win: Window) {
+          opened.onBeforeLoad(win);
+          const settings = JSON.parse(win.localStorage.getItem("settings") ?? "{}");
+          settings.config = { ...settings.config, filterPanelsOpen: { "workspace-echoes": true, "workspace-weapons": true } };
+          win.localStorage.setItem("settings", JSON.stringify(settings));
+        },
+      });
       cy.get("[data-test-live-result-bar]").should("be.visible");
       cy.get('[data-test-calculator-mobile-nav="echoes"]').click({ force: true });
       cy.get(".screen--echoes").should("be.visible");
