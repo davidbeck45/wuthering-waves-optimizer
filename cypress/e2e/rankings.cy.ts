@@ -496,7 +496,7 @@ describe("wuwa_calc rankings: the account bar's tier, chips and Compare column (
     });
     // pinning the last row measures every team against it; clicking it again goes back to the top row
     // Cartethyia's 19 teams at S0R1 run past the window (14 on his f63d70a): the last one is brought into view first
-    cy.get(`${rows} .c.baseline`).last().scrollIntoView();
+    cy.get(`${rows} .c.baseline`).last().then(($c) => $c[0]!.scrollIntoView({ block: "center" })); // not under his sticky heading
     cy.get(`${rows} .c.baseline`).last().click({ scrollBehavior: false });
     cy.get(".skittle-root .trow.thead .c.huehead").should("have.text", "% of pinned");
     cy.get(`${rows} .c.baseline`).first().invoke("text").then((t) => expect(parseFloat(t.replace(/,/g, ""))).to.be.greaterThan(100));
