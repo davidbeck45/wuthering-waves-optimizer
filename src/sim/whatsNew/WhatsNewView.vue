@@ -72,7 +72,7 @@
 // that part is what clears the unseen marker (the dot on the plus pages menu and /account's card, useWhatsNew.ts); what
 // was new on this visit keeps a "New" chip until the page is left. "Your numbers" (`?tab=numbers`): what moved in the
 // account's own damage figures since the last record, and why (src/sim/numbersLog/).
-import { computed, ref, watch } from "vue";
+import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import Nav from "../../components/navigation/Nav.vue";
 import { useDocumentTitle } from "../../composables/useDocumentTitle";
@@ -82,6 +82,7 @@ import { WHATS_NEW_PATH, WHATS_NEW_TAGS, entryLink, filterEntries, foldByMonth, 
 import WhatsNewDay from "./WhatsNewDay.vue";
 import SegControl from "../ui/SegControl.vue";
 import { useWhatsNew } from "./useWhatsNew";
+import { scrollBehavior } from "../a11y/shellA11y";
 import NumbersMoved from "../numbersLog/NumbersMoved.vue";
 import PlusPageHeader from "../ui/PlusPageHeader.vue";
 
@@ -136,6 +137,24 @@ function clear(): void {
 
 const character = computed(() => linkCharacter(characterStore.characters as Record<string, { weapon?: unknown }>, characterStore.activeCharacter as string | null));
 const linkOf = (link: string): string => entryLink(link, character.value);
+
+// a link to a day (#wn-day-2026-10-27) or an entry (#<entry id>) in a folded month: open that month and bring the
+// target in under the phone header (scrollIntoView keeps the page's scroll-padding; the router's own jump ran while the
+// month was shut, so it landed nowhere near)
+async function revealHash(): Promise<void> {
+  const id = decodeURIComponent(route.hash.slice(1));
+  if (!id || tab.value !== "features") return;
+  await nextTick();
+  // after the router's own jump (main.ts scrollBehavior), which ignores the header and would land last
+  await new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())));
+  const target = document.getElementById(id) ?? document.querySelector(`[data-test-whats-new-entry="${CSS.escape(id)}"]`);
+  if (!(target instanceof HTMLElement)) return;
+  const fold = target.closest("details");
+  if (fold && !fold.open) fold.open = true;
+  target.scrollIntoView({ block: "start", behavior: scrollBehavior() });
+}
+onMounted(() => void revealHash());
+watch(() => route.hash, () => void revealHash());
 
 // the list was shown: that is "opened". Landing on Your numbers (the account card's See all) leaves the dot alone
 watch(

@@ -82,4 +82,21 @@ describe("what's new on Tools+: the fold and the filter", () => {
     cy.document().then((doc) => expect(doc.documentElement.scrollWidth, "no sideways scroll").to.be.at.most(doc.documentElement.clientWidth));
   });
 
+  it("a link to a day in a folded month opens that month and lands the day under the phone header", () => {
+    cy.viewport(412, 915);
+    // the oldest day on the list is always in a folded month
+    cy.visit("/whats-new", seed({ account: true }));
+    cy.get("[data-test-whats-new-month]").last().find("[data-test-whats-new-group]").last().invoke("attr", "data-date").then((date) => {
+      cy.visit(`/whats-new#wn-day-${date}`, seed({ account: true }));
+      cy.get(`#wn-day-${date}`).closest("[data-test-whats-new-month]").should("have.attr", "open");
+      // in view, and not under the header (--nav-h) — retried while a smooth scroll runs
+      cy.get(`#wn-day-${date}`).should(($h) => {
+        const doc = $h[0].ownerDocument;
+        const nav = parseFloat(getComputedStyle(doc.documentElement).getPropertyValue("--nav-h")) || 0;
+        const top = $h[0].getBoundingClientRect().top;
+        expect(top, "below the header").to.be.at.least(nav - 1);
+        expect(top, "on the first screen").to.be.lessThan(915 / 2);
+      });
+    });
+  });
 });
