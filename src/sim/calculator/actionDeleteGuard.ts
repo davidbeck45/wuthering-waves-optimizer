@@ -45,6 +45,13 @@ async function appConfirm(): Promise<Ask> {
   return confirm;
 }
 
+/** After a delete: the Delete button now at `index` among the page's action Deletes, else the last one. */
+export function focusNeighbour(doc: Document, index: number): void {
+  if (index < 0) return;
+  const buttons = Array.from(doc.querySelectorAll<HTMLElement>(REMOVE));
+  buttons[Math.min(index, buttons.length - 1)]?.focus();
+}
+
 /** Installed once from installCalculatorPlus(). Returns its undo. */
 export function installActionDeleteGuard(
   doc: Document | undefined = typeof document === "undefined" ? undefined : document,
@@ -72,9 +79,17 @@ export function installActionDeleteGuard(
         ),
       )
       .then((yes) => {
-        if (!yes || !button.isConnected) return;
+        if (!button.isConnected) return;
+        if (!yes) {
+          // the dialog hands focus back to <body>: put it on the Delete the player pressed
+          (button as HTMLElement).focus();
+          return;
+        }
+        const index = Array.from(doc.querySelectorAll(REMOVE)).indexOf(button);
         letThrough.add(button);
         (button as HTMLElement).click();
+        // the card is gone: focus the Delete of the action that took its place (or the new last one), not <body>
+        setTimeout(() => focusNeighbour(doc, index), 0);
       })
       .catch(() => {});
   };

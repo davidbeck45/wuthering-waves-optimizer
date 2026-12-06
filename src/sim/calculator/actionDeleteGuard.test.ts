@@ -76,4 +76,24 @@ describe("rotation action delete guard", () => {
     expect(custom.deleted()).toBe(1);
     expect(asked).toEqual([]);
   });
+
+  it("puts focus back on the Delete after Cancel, and on the next action's Delete after a delete", async () => {
+    let answer = false;
+    undo = installActionDeleteGuard(document, async () => (async () => answer) as Ask);
+    const first = card(true);
+    const second = card(false);
+    // Ryan's handler removes the card it belongs to
+    first.remove.addEventListener("click", () => first.root.remove());
+    first.remove.click();
+    await tick();
+    await tick();
+    expect(document.activeElement, "after Cancel").toBe(first.remove);
+    (document.activeElement as HTMLElement).blur();
+    answer = true;
+    first.remove.click();
+    await tick();
+    await tick();
+    expect(first.root.isConnected).toBe(false);
+    expect(document.activeElement, "after Delete: the action that took its place").toBe(second.remove);
+  });
 });
