@@ -6,6 +6,7 @@
 // figure on his standard builds; the team from the roster ranking carries this app's figure on the account's builds.
 import { accountKeyOf, appKeyOf } from "../rankings/rileyNames";
 import { changeScope, costLabel, fieldableTeams, loopChanges, mainOf, nearestCost, teamsWith, type InApp, type Kit, type KitIndexEntry, type KitMember, type KitsFile, type KitTeam, type LoopChange } from "./kits";
+import { characterLinks, type CharacterLinkId } from "../account/characterLinks";
 
 /** What the Account State holds for one character (account/accountState.ts `AccountCharacter`). */
 export interface AccountSide {
@@ -26,7 +27,7 @@ export interface RankedTeam {
 }
 
 export interface KitLink {
-  id: "build" | "cost" | "weapons" | "echo-plan" | "rotation" | "rank";
+  id: CharacterLinkId | "echo-plan" | "rank";
   label: string;
   /** one line on what the page does */
   why: string;
@@ -134,18 +135,12 @@ export function onAccountOf(input: OnAccountInput): OnAccount {
   const next = changes.find((c) => c.level > sequence) ?? null;
   const passed = owned ? changes.filter((c) => c.level <= sequence) : [];
 
-  const enc = encodeURIComponent;
   const links: KitLink[] = [];
   const rankedKeys = ranked && ranked.characterIds.length === 3 && ranked.characterIds.every(Boolean) ? ranked.characterIds : null;
   const play: OnAccount["play"] = rankedKeys ? { keys: rankedKeys, main: null, source: "ranking" } : team ? { keys: team.keys, main: team.main, source: "riley" } : null;
-  if (play && owned) {
-    links.push({ id: "build", label: "Build from your echoes", why: "new echoes for them from your inventory, teammates keeping theirs", to: `/build-team?members=${play.keys.map(enc).join(",")}&only=${enc(key)}` });
-    links.push({ id: "rotation", label: "Rotation cue card", why: "this team's rotation one swap per line, at your account", to: `/rotation#chars=${play.keys.map(enc).join(",")}` });
-  }
-  if (owned) {
-    links.push({ id: "cost", label: "Cost to max", why: "every material left for the character, the weapon and the skills", to: `/account?focus=${enc(key)}&section=cost` });
-    links.push({ id: "weapons", label: "Weapon value", why: "what the signature and each refinement add on your build", to: `/weapons?focus=${enc(key)}` });
-  }
+  // the tools that take this one character (account/characterLinks.ts, shared with the /account drawer); Team buffs
+  // has its own line in the role section, against their damage mix
+  links.push(...characterLinks(key, owned, { team: play?.keys, omit: ["buffs"] }));
   links.push({ id: "echo-plan", label: "Echo plan", why: "which echoes to lock and discard for your roster", to: "/echo-plan" });
   // no ranking saved for the account as it is now: the page that scores one. With a ranking that simply has no team of
   // theirs, scoring again would change nothing, so the link is not offered as the way to get a figure

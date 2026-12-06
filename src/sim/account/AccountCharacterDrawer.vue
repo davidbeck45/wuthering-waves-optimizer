@@ -150,6 +150,18 @@
         <p class="dr__note" data-test-account-drawer-teams-basis>Average damage per rotation, every team at one enemy: {{ ONE_ENEMY_TEXT.replace(/^enemy /, "") }}.</p>
       </section>
 
+      <!-- every plus tool that takes this one character (characterLinks.ts, the same list as the brief's). No close on the
+           press: opened from ?focus=, closing replaces the address and cancels the link's own navigation; the drawer
+           goes with the page, and Back opens it again -->
+      <section v-if="tools.length" class="dr__section" data-test-account-drawer-tools>
+        <h3 class="dr__h3">Tools for {{ shortName }}</h3>
+        <ul class="dr__tools">
+          <li v-for="l in tools" :key="l.id">
+            <RouterLink :to="l.to" class="btn btn-outline btn-sm dr__tool" :title="l.why" :data-test-account-drawer-tool="l.id">{{ l.label }}</RouterLink>
+          </li>
+        </ul>
+      </section>
+
       <section class="dr__section" data-test-account-drawer-history>
         <h3 class="dr__h3">Build history <span class="dr__count">{{ history.length }}</span></h3>
         <p class="dr__note">{{ history.length ? `Newest version: ${whenText(history[0].at)} · ${labelText(history[0].label)}` : `No versions of ${shortName}'s build saved yet.` }}</p>
@@ -209,6 +221,7 @@ import { pinSection } from "./pinSection";
 import { isRosterCharacter } from "../display/names";
 import { kitPathOfCharacter } from "../kits/kits";
 import { KIT_INDEX_ENTRIES } from "../kits/load";
+import { characterLinks } from "./characterLinks";
 
 const erNote = (item: InvestItem): string | null => erGainNote(item);
 const props = defineProps<{
@@ -244,6 +257,9 @@ const dialog = ref<HTMLDialogElement | null>(null);
 const shortName = computed(() => characterShortName(props.card?.id));
 /** their resonator brief (/kit/<name>), where wuwa_calc has a kit for them */
 const kitTo = computed(() => (props.card ? kitPathOfCharacter(props.card.id, KIT_INDEX_ENTRIES, isRosterCharacter) : null));
+/** the plus tools for this character: Cost to max is a section of this drawer, so it is left out here; the team tools
+ *  carry the strongest team they can field */
+const tools = computed(() => (props.card ? characterLinks(props.card.id, props.card.owned, { team: props.card.teams[0]?.characterIds ?? null, omit: ["cost"] }) : []));
 // build history (src/sim/buildHistory/): read each time the drawer opens on a character
 const history = computed(() => (props.card ? readHistory(props.card.id) : []));
 const teamTitle = (name: string): string => parsePresetName(name, { owned: props.owned }).title || name;
@@ -566,6 +582,20 @@ html[data-theme-style="light"] .dr-own__figure {
 /* the way on stays in reach: pinned to the bottom of the sheet (the dialog is the scroller) when the content runs long */
 .dr__history {
   margin-top: 0.4rem;
+}
+/* the tools row: wraps, never scrolls sideways; a finger's 44 px on a touch screen */
+.dr__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.dr__tool {
+  font-weight: 600;
+}
+@media (pointer: coarse), (max-width: 639px) {
+  .dr__tool {
+    min-height: 44px;
+  }
 }
 .dr__actions {
   position: sticky;

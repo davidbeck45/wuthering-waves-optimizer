@@ -92,7 +92,7 @@ describe("On your account", () => {
     expect(b.team!.keys.slice().sort()).toEqual(Object.keys(characters).sort());
     expect(b.team!.main).toBe("Aemeath");
     expect(b.play).toEqual({ keys: b.team!.keys, main: "Aemeath", source: "riley" }); // no ranking: Riley's team it is
-    expect(b.links.map((l) => l.id)).toEqual(["build", "rotation", "cost", "weapons", "echo-plan", "rank"]);
+    expect(b.links.map((l) => l.id)).toEqual(["build", "rotation", "cost", "weapons", "echo-lab", "echo-plan", "rank"]);
     expect(b.links.find((l) => l.id === "build")!.to).toBe(`/build-team?members=${b.team!.keys.join(",")}&only=Aemeath`);
     expect(b.links.find((l) => l.id === "rotation")!.to).toBe(`/rotation#chars=${b.team!.keys.join(",")}`);
     expect(b.links.find((l) => l.id === "cost")!.to).toBe("/account?focus=Aemeath&section=cost");
@@ -112,7 +112,7 @@ describe("On your account", () => {
     expect(b.team).toBeNull();
     expect(b.wanted!.missing.map((m) => m.name)).not.toContain("Aemeath");
     expect(b.wanted!.missing.length).toBe(2);
-    expect(b.links.map((l) => l.id)).toEqual(["cost", "weapons", "echo-plan", "rank"]);
+    expect(b.links.map((l) => l.id)).toEqual(["cost", "weapons", "echo-lab", "echo-plan", "rank"]);
     expect(missingText(b, "Aemeath", "Aemeath", (m) => m.name)).toMatch(/^You cannot field one of Aemeath's top teams yet\. For this one you are missing \w[\w ]* and \w[\w ]*\.$/);
     expect(teamBasisText(b, "1K")).toBe("");
   });

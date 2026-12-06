@@ -71,7 +71,7 @@ function contrastOf(el: Element, fgCss?: string): number {
 }
 
 /** the pages a brief may link to */
-const ROUTES = ["/kit", "/rankings", "/my-rankings", "/account", "/weapons", "/echo-plan", "/rotation", "/build-team", "/buffs"];
+const ROUTES = ["/kit", "/rankings", "/my-rankings", "/account", "/weapons", "/echo-plan", "/echo-lab", "/rotation", "/build-team", "/buffs"];
 
 describe("resonator briefs", () => {
   beforeEach(() => cy.viewport(S26.width, S26.height));
