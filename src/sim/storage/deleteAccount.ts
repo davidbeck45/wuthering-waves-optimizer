@@ -92,7 +92,7 @@ export const STORAGE_RULES: readonly StorageRule[] = [
   { key: "wuwa.owned.v1", area: "local", fate: "goes", backup: "account", why: "the rankings' Value page: the resonators you said you own" },
   { key: "wuwa.backdrops", area: "local", fate: "goes", backup: "cache", why: "the rankings' team pages: each team you opened and its banner art, kept to draw it first" },
   { key: "wtplus:rosterValue.applied", area: "local", fate: "goes", backup: "marker", why: "Roster value: the resonators Tools+ last ticked from your account, so ticks you changed by hand are told apart and kept" },
-  { key: "wtplus-results", area: "indexedDB", fate: "goes", by: "savedResults", backup: "cache", why: "saved results (stores meta and data): rankings, the investment plan, echo checks, Echo Lab, weapon value" },
+  { key: "wtplus-results", area: "indexedDB", fate: "goes", by: "savedResults", backup: "cache", why: "saved results (stores meta and data): rankings, the investment plan, echo checks, Echo Lab, weapon value, the Pull advisor's answer" },
   { key: "wtplus:myRankings:last", area: "session", fate: "goes", by: "savedResults", backup: "cache", why: "this tab's copy of My rankings" },
   { key: "wtplus:account:invest", area: "session", fate: "goes", by: "savedResults", backup: "cache", why: "this tab's copy of the investment plan" },
   { key: "wtplus:account:echoCheck", area: "session", fate: "goes", by: "savedResults", backup: "cache", why: "this tab's copy of Check my echoes" },
