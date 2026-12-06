@@ -15,10 +15,14 @@
           <span class="text-base-content/80" data-test-convene-advisor-source>The banners are the ones Kuro's news lists: a new resonator's or weapon's own banner is often not posted there, and is then not scored here.</span>
         </p>
       </div>
-      <button type="button" class="btn btn-sm" :disabled="running || !targets.length" data-test-convene-advisor-rescore @click="score(true)">
-        <span v-if="running" class="loading loading-spinner loading-xs"></span>
-        {{ running ? "Scoring…" : "Re-score" }}
-      </button>
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <!-- when this answer was scored: kept in this browser for exactly these builds and banners (advisorSaved.ts) -->
+        <span v-if="scoredAt != null && !running" class="text-xs text-base-content/60" data-test-convene-advisor-scored :title="scoredTitle">Scored {{ fmtAgo(scoredAt, now) }}</span>
+        <button type="button" class="btn btn-sm" :disabled="running || !targets.length" data-test-convene-advisor-rescore @click="score(true)">
+          <span v-if="running" class="loading loading-spinner loading-xs"></span>
+          {{ running ? "Scoring…" : "Score again" }}
+        </button>
+      </div>
     </header>
 
     <!-- inputs: pity per pool + budget -->
@@ -104,7 +108,15 @@
       </div>
 
       <ol class="grid grid-cols-1 gap-3" data-test-convene-advisor-rows>
-        <li v-for="r in rows" :key="r.target.id" class="adv-row" :class="{ 'adv-row--muted': r.rank == null }" :data-test-convene-advisor-row="r.target.item.name" :data-status="r.status">
+        <li
+          v-for="r in rows"
+          :key="r.target.id"
+          class="adv-row"
+          :class="{ 'adv-row--muted': r.rank == null, 'adv-row--focus': focusId === r.target.id }"
+          :data-test-convene-advisor-row="r.target.item.name"
+          :data-target-id="r.target.id"
+          :data-status="r.status"
+          :aria-current="focusId === r.target.id ? 'true' : undefined">
           <div class="adv-row__head">
             <div class="adv-rank" :class="r.rank === 1 ? 'adv-rank--top' : ''">{{ r.rank != null ? `#${r.rank}` : "—" }}</div>
             <div class="relative shrink-0">
@@ -234,10 +246,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, toRaw, watch } from "vue";
-import { useRouter } from "vue-router";
+import { computed, nextTick, onMounted, reactive, ref, toRaw, watch } from "vue";
+import { useRoute, useRouter } from "vue-router";
 import { useCharacterStore } from "../../../stores/character";
 import { useInventoryStore } from "../../../stores/inventory";
+import { useTeamRotationsStore } from "../../../stores/teamRotations";
+import { fmtAgo, fmtDateTime } from "../../display/format";
+import { adviceKey, adviceLines, readSavedAdvice, writeSavedAdvice } from "../advisorSaved";
 import { MAX_PULLS_SINCE_LAST_FIVE } from "../../../convene/simulateConvene";
 import { refinementOf, sequenceOf } from "../../myRankings/rankRoster";
 import { scoreAdvisorTargets } from "../advisorEngine";
@@ -253,8 +268,10 @@ import type { ConvenePrefillRequest } from "./types";
 const emit = defineEmits<{ prefill: [request: ConvenePrefillRequest]; go: [tab: ConveneTab] }>();
 
 const router = useRouter();
+const route = useRoute();
 const characterStore = useCharacterStore();
 const inventoryStore = useInventoryStore();
+const teamStore = useTeamRotationsStore();
 const prefs = useConvenePrefs();
 const now = useNow();
 const { banners, feedLoading, load } = useBannerFeed();
@@ -319,33 +336,46 @@ const error = ref<string | null>(null);
 const progress = ref({ done: 0, total: 0, label: "" });
 const open = reactive<Record<string, boolean>>({});
 
-/** kept across tab switches: the targets and the account they were scored on */
-let cache: { key: string; damage: AdviceDamage[] } | null = null;
+/** when the damage on screen was scored (a saved answer keeps its own time); null before any answer */
+const scoredAt = ref<number | null>(null);
+/** the key the damage on screen was scored for */
+let shownKey: string | null = null;
 let runId = 0;
 
-/** the targets plus a fingerprint of the account (characters and echoes) they were scored on */
+/** everything the damage side reads: the account (ranking fingerprint) and the featured items on the running banners */
 function accountKey(): string {
-  const text = JSON.stringify([toRaw(characterStore.characters), toRaw(inventoryStore.echoes)]);
-  return `${targets.value.map((t) => t.id).join("|")}#${text.length}:${hashString(text)}`;
+  return adviceKey({
+    characters: toRaw(characterStore.characters) ?? {},
+    echoes: toRaw(inventoryStore.echoes) ?? [],
+    teams: toRaw((teamStore as unknown as { teams?: unknown }).teams) ?? [],
+    targets: targets.value,
+  });
 }
 
-function hashString(s: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
-  return h >>> 0;
-}
+const scoredTitle = computed(() =>
+  scoredAt.value == null ? undefined : `Scored on ${fmtDateTime(scoredAt.value)} on your builds as they are now. Shown without scoring again because nothing it reads has changed since; Score again scores it fresh.`,
+);
 
 async function score(force = false): Promise<void> {
   if (!targets.value.length) {
     damage.value = [];
+    scoredAt.value = null;
+    shownKey = null;
     return;
   }
   const key = accountKey();
-  if (!force && cache?.key === key) {
-    damage.value = cache.damage;
-    return;
-  }
   const id = ++runId;
+  if (!force) {
+    if (shownKey === key && damage.value.length) return;
+    const hit = await readSavedAdvice(key);
+    if (id !== runId) return;
+    if (hit) {
+      damage.value = hit.damage;
+      scoredAt.value = hit.scoredAt;
+      shownKey = key;
+      return;
+    }
+  }
   running.value = true;
   error.value = null;
   progress.value = { done: 0, total: targets.value.length, label: targets.value[0]?.item.name ?? "" };
@@ -360,7 +390,8 @@ async function score(force = false): Promise<void> {
     );
     if (id !== runId) return;
     damage.value = result;
-    cache = { key, damage: result };
+    scoredAt.value = Date.now();
+    shownKey = key;
   } catch (e) {
     if (id === runId) error.value = `The engine stopped: ${e instanceof Error ? e.message : String(e)}`;
   } finally {
@@ -381,6 +412,39 @@ const rows = computed<AdviceRow[]>(() =>
   damage.value.length ? priceAdvice(targets.value, damage.value, { pity: pityByPool.value, budgetAstrite: prefs.value.budgetAstrite }) : [],
 );
 const summary = computed(() => adviceSummary(rows.value));
+
+// keep the answer (and its lines as priced now) whenever it or the pity / budget on screen changes; an answer with a
+// target that failed to score is kept for this visit only, so the next one scores again
+watch(rows, (list) => {
+  if (!list.length || running.value || !shownKey || scoredAt.value == null) return;
+  if (list.some((r) => r.status === "error")) return;
+  writeSavedAdvice(
+    {
+      key: shownKey,
+      damage: toRaw(damage.value),
+      lines: adviceLines(list),
+      pricedAt: { pity: { ...pityByPool.value }, budgetAstrite: prefs.value.budgetAstrite ?? null },
+      scoredAt: scoredAt.value,
+    },
+  );
+});
+
+// ?focus=<target id> (from /today's Banners card, /weapons' banner chip): scroll to that row and mark it, once per id
+const focusId = computed(() => (typeof route.query.focus === "string" ? route.query.focus : null));
+let focused: string | null = null;
+watch(
+  [focusId, () => rows.value.some((r) => r.target.id === focusId.value)],
+  async ([focus, ready]) => {
+    if (!focus || !ready || focused === focus) return;
+    focused = focus;
+    await nextTick();
+    const el = document.querySelector(`[data-target-id="${CSS.escape(focus)}"]`);
+    if (!el) return;
+    const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 96, behavior: reduce ? "auto" : "smooth" });
+  },
+  { immediate: true },
+);
 const bestPerThousand = computed(() => Math.max(0.0001, ...rows.value.filter((r) => r.rank != null).map((r) => r.steps[0]?.perThousand ?? 0)));
 
 const headline = (r: AdviceRow): string => stepTitle(r, r.steps[0]!);
@@ -429,6 +493,11 @@ function openInCalculator(key: string | null): void {
 }
 .adv-row--muted {
   background: oklch(var(--b2) / 0.55);
+}
+/* the row a link from /today or /weapons opened: an outline, not a new colour */
+.adv-row--focus {
+  outline: 2px solid oklch(var(--p));
+  outline-offset: 2px;
 }
 .adv-row__head {
   display: flex;
