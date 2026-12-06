@@ -218,3 +218,9 @@ describe("an off toggle switch (a11y-15, batch 21)", () => {
     }
   });
 });
+
+describe("an outlined error button (a11y-07 /backups Delete, batch 21)", () => {
+  it("is error text at the readable lightness in the plus scope, not when hovered, pressed or disabled", () => {
+    expect(css).toMatch(/\.btn-outline\.btn-error:not\(:hover\):not\(\.btn-active\):not\(:disabled\) \{ color: var\(--wt-text-er\); \}/);
+  });
+});

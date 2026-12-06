@@ -172,6 +172,9 @@
 :where(html[data-wt-plus], .wt-palette, .ai-settings, [data-test-ai-panel], .plus-nav, .wt-welcome, .share-sheet, [data-test-wavescan-new-only]) .badge-outline.badge-primary { color: var(--wt-text-p); }
 /* the same for the secondary (WaveScan's "Phantom skin" badge: 1.5 : 1 in pastel, 2.3 in nord, 3.4 in light) */
 :where(html[data-wt-plus], .wt-palette, .ai-settings, [data-test-ai-panel], .plus-nav, .wt-welcome, .share-sheet, [data-test-wavescan-new-only]) .badge-outline.badge-secondary { color: var(--wt-text-s); }
+/* a11y-07 (batch 21): an outlined error button (/backups' Delete) is the theme's error colour as text, under 4.5 : 1
+   in several themes; hovered it fills with the error colour and takes DaisyUI's own text colour again */
+:where(html[data-wt-plus], .wt-palette, .ai-settings, [data-test-ai-panel], .plus-nav, .wt-welcome, .share-sheet, [data-test-wavescan-new-only]) .btn-outline.btn-error:not(:hover):not(.btn-active):not(:disabled) { color: var(--wt-text-er); }
 /* a plain DaisyUI .link takes style.css's `a { color: #646cff }` (3.9 : 1 on dark, 4.1 on white): the theme's primary */
 :where(html[data-wt-plus], .wt-palette, .ai-settings, [data-test-ai-panel], .plus-nav, .wt-welcome, .share-sheet, [data-test-wavescan-new-only]) .link:not([class*="link-"]) { color: var(--wt-text-p); }
 /* a line dimmed with opacity-50/60/70 that holds a link (the credit lines under /rotation, /endgame, /energy,
