@@ -2,6 +2,8 @@
 // patch notes, the double-drop banner, the self-resetting checklist and the calendar file. No live network: Kuro's
 // news JSON is answered from the unit-test fixtures (the 3.7 patch notes, a trimmed menu), every other notice is a
 // 404, and the clock is pinned (Date only) on the Asia server clock.
+import { configOptimizer } from "./calculator/data/Cartethyia/data";
+
 const NEWS = "https://hw-media-cdn-mingchao.kurogame.com/akiwebsite/website2.0/json/G152/en";
 const H = 3_600_000;
 /** Monday 2026-10-26 12:00 UTC+8 — Whimpering Wastes turned this morning, Artisan's Search ended at 03:59 */
@@ -9,9 +11,14 @@ const MONDAY_NOON = Date.UTC(2026, 9, 26, 4, 0);
 /** Thursday 2026-11-05 12:00 UTC+8 — Chord Cleansing (Nov 4–11) is on */
 const DOUBLE_DROP = Date.UTC(2026, 10, 5, 4, 0);
 
-function seed(opts: { server?: string | null; today?: Record<string, unknown> } = {}) {
+function seed(opts: { server?: string | null; today?: Record<string, unknown>; account?: boolean } = {}) {
   return {
     onBeforeLoad(win: Window) {
+      // /account shows the Today strip on an account with a set-up character only (an empty one gets the first steps)
+      if (opts.account) {
+        win.localStorage.setItem("character", configOptimizer.data.character);
+        win.localStorage.setItem("inventory", configOptimizer.data.inventory);
+      }
       const settings = JSON.parse(win.localStorage.getItem("settings") ?? "{}");
       settings.config = { ...settings.config, useClassicUi: false };
       win.localStorage.setItem("settings", JSON.stringify(settings));
@@ -268,7 +275,7 @@ describe("Today", () => {
     cy.clock(MONDAY_NOON, ["Date"]);
     interceptNews();
     cy.viewport(412, 915);
-    const s = seed({ today: { timeMode: "server", waveplates: { value: 120, crystals: 0, atMs: MONDAY_NOON } } });
+    const s = seed({ today: { timeMode: "server", waveplates: { value: 120, crystals: 0, atMs: MONDAY_NOON } }, account: true });
     cy.visit("/today", {
       ...s,
       onLoad(win: Window) {
