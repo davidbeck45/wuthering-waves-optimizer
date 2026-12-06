@@ -173,5 +173,12 @@ describe("wuwa_calc rankings: a Main DPS chip where the tier's upgrade goes to o
     cy.go("back");
     settled();
     subRows();
+    // a team's rotation is a new history entry over the table: the same sub filter under it, and Back to the table
+    cy.get(".skittle-root #app .gotodetail[data-team]", { timeout: 60000 }).first().click();
+    cy.location("hash", { timeout: 60000 }).should("include", "t=");
+    cy.location("hash").should("match", /(^#|&)r=Phrolova/).and("not.include", "m=Phrolova");
+    cy.go("back");
+    settled();
+    subRows();
   });
 });

@@ -1326,7 +1326,9 @@ async function goToDetail(teamKey: string): Promise<void> {
   // his team page's address (`./team#…&t=<team code>`, model.ts `pageUrl`) as a state of /rankings: the same hash
   const url: string = mods!.model.pageUrl(teamKey);
   detailPushed = true;
-  await router!.push({ hash: url.slice(url.indexOf("#")) });
+  // the team's entry carries the table's hash, already read in his roles: marked, or a sub whose build is the bare name
+  // (S0R0 all: `r=Phrolova`) would be read there as an old link's main DPS (translateLegacyLink)
+  await router!.push({ hash: url.slice(url.indexOf("#")), state: { [ROLES_READ]: 1 } });
   route();
 }
 
