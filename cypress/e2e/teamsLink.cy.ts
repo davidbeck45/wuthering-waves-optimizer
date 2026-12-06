@@ -80,3 +80,19 @@ describe("an open team has its own address", () => {
     cy.get("[data-test-team-rotations-item]").should("have.length", 3);
   });
 });
+
+describe("a team's page on a desktop", () => {
+  // ryan-rest-07: HP, DEF, ATK, Crit Rate, Crit DMG and Energy Regen were an icon and a number, the name only on hover
+  it("names each member's stats over their numbers at 1440 px, as the phone does", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/teams?team=tlA", seeded());
+    cy.get('[data-test-team-rotation-slot="0"] [data-test-team-rotation-slot-stat]', { timeout: 30000 }).should("have.length", 6);
+    const want: Record<string, string> = { hp: "HP", def: "DEF", atk: "ATK", critRate: "Crit Rate", critDMG: "Crit DMG", energyRegen: "Energy Regen" };
+    cy.get('[data-test-team-rotation-slot="0"] [data-test-team-rotation-slot-stat]').each(($stat) => {
+      const value = $stat.find("span")[0]!;
+      const caption = value.ownerDocument.defaultView!.getComputedStyle(value, "::before").content;
+      expect(caption, `${$stat.attr("data-test-team-rotation-slot-stat")} caption`).to.eq(`"${want[$stat.attr("data-test-team-rotation-slot-stat")!]}"`);
+      expect($stat[0].getBoundingClientRect().right, "stat inside its column").to.be.at.most($stat.parent()[0].getBoundingClientRect().right + 1);
+    });
+  });
+});

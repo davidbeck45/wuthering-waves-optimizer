@@ -8,3 +8,46 @@
    - Above each rule: what was wrong, at which size, and the audit finding it answers.
    - Theme colours and a11y.css's --wt-* tokens only. Tap targets in px (44), not rem.
    - Never `display: none` something a keyboard or a screen reader still needs: hide it for them too, or not at all. */
+
+/* ryan-rest-07 (all widths): a team's page shows each member's HP, DEF, ATK, Crit Rate, Crit DMG and Energy Regen as
+   an icon and a number; the name was only in a hover tooltip, so on a desktop "99.6% / 361.0% / 110.8%" said nothing
+   until hovered. phone.css (under 768 px) already writes the name over each number; this is the same label at every
+   width. The icon stays decorative. */
+.page-team-rotations [data-test-team-rotation-slot-stat] {
+  align-items: flex-start;
+  min-width: 0;
+}
+.page-team-rotations [data-test-team-rotation-slot-stat] > img {
+  margin-top: 0.15rem;
+}
+.page-team-rotations [data-test-team-rotation-slot-stat] > span {
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.page-team-rotations [data-test-team-rotation-slot-stat] > span::before {
+  display: block;
+  font-size: 0.68rem;
+  line-height: 1.15;
+  white-space: normal;
+  opacity: 0.8;
+  font-weight: 600;
+}
+.page-team-rotations [data-test-team-rotation-slot-stat="hp"] > span::before {
+  content: "HP";
+}
+.page-team-rotations [data-test-team-rotation-slot-stat="def"] > span::before {
+  content: "DEF";
+}
+.page-team-rotations [data-test-team-rotation-slot-stat="atk"] > span::before {
+  content: "ATK";
+}
+.page-team-rotations [data-test-team-rotation-slot-stat="critRate"] > span::before {
+  content: "Crit Rate";
+}
+.page-team-rotations [data-test-team-rotation-slot-stat="critDMG"] > span::before {
+  content: "Crit DMG";
+}
+.page-team-rotations [data-test-team-rotation-slot-stat="energyRegen"] > span::before {
+  content: "Energy Regen";
+}
