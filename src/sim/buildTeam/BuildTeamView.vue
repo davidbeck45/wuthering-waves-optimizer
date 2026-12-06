@@ -139,7 +139,7 @@
             <span class="bt-kpi__k">Team rotation</span>
             <span class="bt-kpi__v tabular-nums" :class="{ 'opacity-50': teamFigureBusy }">{{ compactNum(result.team.before) }} → {{ compactNum(teamFigure?.after) }}</span>
             <span class="bt-delta" :class="[`bt-delta--${deltaTone(result.team.before, teamFigure?.after)}`, { 'opacity-50': teamFigureBusy }]" data-test-build-team-team-delta>{{ deltaText(result.team.before, teamFigure?.after) }}</span>
-            <span class="bt-kpi__s">avg damage per rotation{{ teamFigure?.dpsAfter ? ` · ${compactNum(teamFigure.dpsAfter)} DPS` : "" }}</span>
+            <span class="bt-kpi__s" data-test-build-team-team-source>avg damage per rotation in {{ OWN_ENGINE }}{{ teamFigure?.dpsAfter ? ` · ${compactNum(teamFigure.dpsAfter)} DPS` : "" }}</span>
             <span v-if="tickNote" class="bt-kpi__s" data-test-build-team-tick-note>{{ tickNote }}</span>
           </div>
           <div v-if="rankedFigure" class="bt-kpi" data-test-build-team-ranked>
@@ -159,7 +159,7 @@
           <div v-if="plans?.dpsHigh" class="bt-kpi" data-test-build-team-high>
             <span class="bt-kpi__k">Gap to High Invest</span>
             <span class="bt-kpi__v tabular-nums">{{ highGap }}</span>
-            <span class="bt-kpi__s">his High Invest spread: {{ compactNum(plans.dpsHigh) }} DPS</span>
+            <span class="bt-kpi__s">wuwa_calc's High Invest reference build: {{ compactNum(plans.dpsHigh) }} DPS</span>
           </div>
           <p v-if="changeNote" class="bt-summary__change" data-test-build-team-change-note>{{ changeNote.text }}</p>
           <p class="bt-summary__line">{{ runSummary(result) }}</p>
@@ -240,6 +240,7 @@ import BuildTeamPlanCard from "./BuildTeamPlanCard.vue";
 import BuildTeamResultCard from "./BuildTeamResultCard.vue";
 import BuildTeamSwitch from "./BuildTeamSwitch.vue";
 import PlusPageHeader from "../ui/PlusPageHeader.vue";
+import { OWN_ENGINE } from "../display/terms";
 import TeamPlusLinks from "../teamLinks/TeamPlusLinks.vue";
 import { memberAfter, menuErPercent, teamSlotRotation } from "./buildTeam";
 import { buildNameFor, saveFailedText, UNDO_CHANGED_TEXT, UndoRefused } from "./apply";

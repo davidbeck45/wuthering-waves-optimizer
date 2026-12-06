@@ -3,7 +3,8 @@
     <div class="rv-tl-gutter text-xs self-start pt-1">
       <div class="text-[11px] uppercase tracking-wider opacity-60">Damage dealt</div>
       <div class="text-lg font-bold tabular-nums" data-test-rotation-cumulative-damage>{{ compact(measured.damage) }}</div>
-      <div class="opacity-60">in {{ measured.seconds.toFixed(1) }} s · {{ compact(measured.dps) }} DPS</div>
+      <!-- the lanes on screen, which stop at the last full loop: never read as the header's whole-fight DPS (teamtools-03) -->
+      <div class="opacity-60" data-test-rotation-cumulative-range>in the shown range: {{ measured.seconds.toFixed(1) }} s · {{ compact(measured.dps) }} DPS in wuwa_calc</div>
     </div>
     <svg :width="scale.width" :height="H" class="block overflow-visible text-base-content" aria-hidden="true">
       <rect x="0" y="0" :width="scale.width" :height="H" fill="currentColor" fill-opacity="0.025" rx="3" />
