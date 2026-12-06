@@ -46,6 +46,7 @@
 
     <!-- measured -->
     <div v-else-if="view.checks" class="en-card__body">
+      <p class="en-card__scale" data-test-energy-scale>Each bar runs from 100% to {{ scaleTop }}% Energy Regen; the tick is the need.</p>
       <div v-for="c in view.checks" :key="c.characterId" class="en-member" :class="{ 'en-member--open': open === c.characterId }">
         <button
           type="button"
@@ -59,7 +60,7 @@
             <span class="en-row__name">{{ nameOf(c.characterId) }}<span v-if="c.member.mainDps" class="en-row__tag">DPS</span></span>
             <span class="en-row__gear">{{ gearText(c.member) }}</span>
           </span>
-          <EnergyMeter v-if="c.status !== 'noGate'" class="en-row__meter" :have="c.have" :need="c.need" :status="c.status" :need-word="needLabel(c.member)" />
+          <EnergyMeter v-if="c.status !== 'noGate'" class="en-row__meter" :have="c.have" :need="c.need" :status="c.status" :need-word="needLabel(c.member)" :max="scaleTop" />
           <span v-else class="en-row__meter en-row__nogate">Liberation costs no energy in this loop</span>
           <EnergyChip :check="c" class="en-row__chip" />
           <svg class="en-row__caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round" /></svg>
@@ -101,7 +102,7 @@ import { explainEnergyTeam } from "../ai/explain/explainPayloads";
 import { teamTitle } from "../display/teamName";
 import { buildTeamLinkOf } from "../teamLinks/teamLinks";
 import { buffCeilingNote, erBuffCeiling, type BuffCeilingNote } from "./buffCeiling";
-import { gearText, intText, measureNote, nameOf, needLabel, stockSpreadNote } from "./energyFormat";
+import { gearText, intText, measureNote, meterTop, nameOf, needLabel, stockSpreadNote } from "./energyFormat";
 import type { TeamView } from "./useEnergyNeeds";
 import "./energy.css";
 
@@ -117,6 +118,8 @@ const stateKind = computed(() => {
 });
 /** a team the player saved opens Build my team on itself; any other on its three */
 const savedTeamId = computed(() => (props.view.source === "saved" ? props.view.id : null));
+/** one scale for the card's meters, so the three bars can be compared */
+const scaleTop = computed(() => meterTop((props.view.checks ?? []).filter((c) => c.status !== "noGate").flatMap((c) => [c.have, c.need])));
 const shortCount = computed(() => props.view.checks?.filter((c) => c.status === "short").length ?? 0);
 /** per member: what their own team buffs still gain from Energy Regen above the need (Lily, Suisui, Shorekeeper) */
 const ceilings = computed(
@@ -213,6 +216,12 @@ const ceilings = computed(
   padding: 0 1rem 0 4rem;
   font-size: 0.8rem;
   font-weight: 600;
+}
+.en-card__scale {
+  margin: 0;
+  padding: 0.5rem 1rem 0;
+  font-size: 0.75rem;
+  color: var(--en-ink-2);
 }
 .en-card__foot {
   display: flex;

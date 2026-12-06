@@ -14,19 +14,16 @@
 // Wuthering Tools+ — a member's ER as a meter: the build's ER fills from the base 100 %, the need is a tick with its
 // label under it. The fill takes the status colour; the chip beside it carries the icon and the word.
 import { computed } from "vue";
-import { haveText, needText } from "./energyFormat";
+import { haveText, meterTop, needText } from "./energyFormat";
 import "./energy.css";
 
-const props = withDefaults(defineProps<{ have: number | null; need: number | null; status: string; showLabel?: boolean; /** "need", or "kit floor" where the kit's own minimum sets it */ needWord?: string }>(), {
+const props = withDefaults(defineProps<{ have: number | null; need: number | null; status: string; showLabel?: boolean; /** "need", or "kit floor" where the kit's own minimum sets it */ needWord?: string; /** the scale's top, shared by every meter on one card (default: this meter's own) */ max?: number | null }>(), {
   showLabel: true,
   needWord: "need",
 });
 
 const lo = 100;
-const hi = computed(() => {
-  const top = Math.max(props.need ?? 0, props.have ?? 0, 130);
-  return Math.ceil((top * 1.06) / 10) * 10;
-});
+const hi = computed(() => props.max ?? meterTop([props.need, props.have]));
 const at = (v: number): number => Math.max(0, Math.min(100, ((v - lo) / (hi.value - lo)) * 100));
 const needLabelStyle = computed(() => {
   const x = at(props.need ?? lo);

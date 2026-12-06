@@ -77,3 +77,11 @@ export const needLabel = (m: { setBy?: "loop" | "kit" | null } | null | undefine
 
 /** His action names carry a parenthesised variant ("(S6)", "(Sky Over Water)"): kept, but trimmed for a chip. */
 export const actionText = (name: string, max = 48): string => (name.length > max ? `${name.slice(0, max - 1)}…` : name);
+
+/** The top of an ER meter's scale (its bottom is the base 100 %): the largest of the values given and 130 %, with 6 %
+ *  of room, rounded up to a 10. One team card passes all three members' have and need, so its three bars share one
+ *  scale and can be compared (batch 21 audit, matrix-endgame-03). */
+export function meterTop(values: ReadonlyArray<number | null | undefined>): number {
+  const top = Math.max(130, ...values.filter((v): v is number => typeof v === "number" && Number.isFinite(v)));
+  return Math.ceil((top * 1.06) / 10) * 10;
+}
