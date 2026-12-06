@@ -234,6 +234,24 @@ describe("Today", () => {
     });
   });
 
+  // The Tower's reset does not come from Kuro's news: it shows while the news is still loading (the card held two
+  // skeletons and hid it, batch 21 check-gear), and its name link is the card's own text colour, not the browser's
+  // leftover link blue (#646cff: 3.2 to 4.1 : 1, batch 21 check-a11y).
+  it("shows an endgame reset under Ending soon while Kuro's news loads, in the card's text colour", () => {
+    cy.clock(Date.UTC(2026, 10, 8, 4, 0), ["Date"]);
+    cy.intercept("GET", `${NEWS}/ArticleMenu.json`, (req) => {
+      req.reply({ delay: 60_000, statusCode: 503, body: "" });
+    }).as("menu");
+    cy.visit("/today", seed({ today: { timeMode: "server" } }));
+    cy.get("[data-test-today-ending] .td-skel", { timeout: 30_000 }).should("exist");
+    cy.get('[data-test-today-ending-cycle="toa"]').should("contain.text", "Tower of Adversity").and("contain.text", "to reset");
+    cy.get('[data-test-today-ending-cycle="toa"] a').then(($a) => {
+      const link = getComputedStyle($a[0]).color;
+      expect(link, "not the leftover link blue").not.to.eq("rgb(100, 108, 255)");
+      expect(link, "the row's own text colour").to.eq(getComputedStyle($a[0].parentElement as HTMLElement).color);
+    });
+  });
+
   // Version 3.8, five days in (2026-11-17 11:00 UTC+8). Its patch notes write the 7-day login event's dates on the
   // "✦Duration✦" line itself, which the page skipped; the material double drop of Nov 26 is in Kuro's image post only
   // (5736, a hand-entered row); 3.8 is the Endstate Matrix cycle's last version, and nothing names the one after it.
@@ -331,4 +349,5 @@ describe("Today", () => {
       });
     }
   });
+
 });

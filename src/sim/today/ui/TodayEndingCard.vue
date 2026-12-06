@@ -19,27 +19,28 @@
       </button>
     </div>
 
+    <!-- the endgame cycles come from the page's own dates, not from Kuro's news: they show while the news loads -->
     <template v-if="!t.hasNews.value && t.newsLoading.value">
       <div class="td-skel"></div>
       <div class="td-skel"></div>
     </template>
-    <template v-else>
-      <ul v-if="list.length || cycles.length" class="td-list">
-        <TodayEventRow v-for="e in list" :key="e.id" :event="e" :now="t.now.value" mode="ending" :time-mode="t.timeMode.value" :offset-hours="t.offsetHours.value" @calendar="t.downloadEventIcs" />
-        <!-- an endgame cycle whose rewards reset within 3 days: the Endgame card's own dates (gear-more-02) -->
-        <li v-for="c in cycles" :key="c.rule.id" class="td-row td-ev" :data-test-today-ending-cycle="c.rule.id">
-          <span class="td-dot" aria-hidden="true"></span>
-          <span class="td-row__name">
-            <RouterLink v-if="c.rule.link && isAppRoute(router, c.rule.link)" :to="c.rule.link" class="td-eg__name--link">{{ c.rule.name }}</RouterLink>
-            <template v-else>{{ c.rule.name }}</template>
-          </span>
-          <span class="td-row__when" :class="{ 'td-urgent': c.window.nextMs - t.now.value < DAY_MS }">
-            {{ fmtDuration(c.window.nextMs - t.now.value) }}
-            <small>to reset</small>
-          </span>
-          <span class="td-row__sub">{{ c.rule.detail }} · rewards reset {{ fmtWhen(c.window.nextMs, t.now.value, t.timeMode.value, t.offsetHours.value) }}</span>
-        </li>
-      </ul>
+    <ul v-if="list.length || cycles.length" class="td-list">
+      <TodayEventRow v-for="e in list" :key="e.id" :event="e" :now="t.now.value" mode="ending" :time-mode="t.timeMode.value" :offset-hours="t.offsetHours.value" @calendar="t.downloadEventIcs" />
+      <!-- an endgame cycle whose rewards reset within 3 days: the Endgame card's own dates (gear-more-02) -->
+      <li v-for="c in cycles" :key="c.rule.id" class="td-row td-ev" :data-test-today-ending-cycle="c.rule.id">
+        <span class="td-dot" aria-hidden="true"></span>
+        <span class="td-row__name">
+          <RouterLink v-if="c.rule.link && isAppRoute(router, c.rule.link)" :to="c.rule.link" class="td-eg__name--link">{{ c.rule.name }}</RouterLink>
+          <template v-else>{{ c.rule.name }}</template>
+        </span>
+        <span class="td-row__when" :class="{ 'td-urgent': c.window.nextMs - t.now.value < DAY_MS }">
+          {{ fmtDuration(c.window.nextMs - t.now.value) }}
+          <small>to reset</small>
+        </span>
+        <span class="td-row__sub">{{ c.rule.detail }} · rewards reset {{ fmtWhen(c.window.nextMs, t.now.value, t.timeMode.value, t.offsetHours.value) }}</span>
+      </li>
+    </ul>
+    <template v-if="t.hasNews.value || !t.newsLoading.value">
       <p v-if="!list.length && t.hasNews.value" class="td-empty" data-test-today-ending-none>
         No event ends in the next 3 days.
         <template v-if="next">Next: <b>{{ next.name }}</b>, {{ fmtIn(next.endMs, t.now.value) }}.</template>
@@ -64,3 +65,19 @@ const list = computed(() => t.buckets.value.endingSoon);
 const cycles = computed(() => t.endingCycles.value);
 const next = computed(() => t.buckets.value.live[0] ?? null);
 </script>
+
+<style scoped>
+/* a cycle's name links to its page: the page's own text colour, not the browser's leftover link blue (#646cff in
+   Ryan's style.css: 3.2 to 4.1 : 1 on the card, batch 21 check-a11y); the › and a hover in the theme's primary, as
+   on the Endgame card */
+.td-eg__name--link {
+  color: oklch(var(--bc));
+}
+.td-eg__name--link::after {
+  content: " ›";
+  color: oklch(var(--p));
+}
+.td-eg__name--link:hover {
+  color: oklch(var(--p));
+}
+</style>
