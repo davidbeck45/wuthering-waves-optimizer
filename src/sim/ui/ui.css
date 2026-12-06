@@ -94,18 +94,22 @@
   max-width: 100%;
   margin-inline-start: auto;
 }
+/* The intro is a row of its own, under the title and the actions. The line length is capped on the text inside: a
+   max-width on the row itself made it narrower than the header, and at 1440 px it then sat beside the title, three
+   lines of small text next to one big one (/rotation, /matrix, /echo-lab). */
 .plus-head__sub {
-  flex-basis: 100%;
+  flex: 0 0 100%;
   display: flex;
   align-items: flex-end;
   gap: 0.5rem;
-  max-width: 75ch;
+  min-width: 0;
   font-size: var(--plus-fs-body);
   line-height: 1.5;
   color: oklch(var(--bc) / 0.72);
 }
 .plus-head__text {
   min-width: 0;
+  max-width: 75ch;
 }
 .plus-head__text :where(a) {
   text-decoration: underline;
