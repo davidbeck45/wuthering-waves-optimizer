@@ -1373,14 +1373,29 @@ function applyHashSettled(): boolean {
   if (M.hashTeam()) return changed;
   return settleLevelsNow() || changed;
 }
-/** Whether `token` is a bare resonator name (his compact form, "ElectroRover") that leads some team of his list at the
- *  Team Cost code `cost` (`tc=`). A build ("PhrolovaR1") is never bare: his own `r=` writes those for a teammate. */
+/** Whether an old link's `r=` token reads as the main DPS role at the Team Cost code `cost` (`tc=`): a bare resonator
+ *  name (his compact form, "ElectroRover") that leads some team of his list there; or a build ("CartethyiaS6R5", what
+ *  production's page wrote into every address and saved view at load) of a resonator who leads there and is fielded as
+ *  a sub in no team there. His own `r=` writes builds for a teammate, so a build of a resonator his list fields as a sub
+ *  stays `r=` (`#r=PhrolovaR1` is ambiguous: the one case left); a build no team fields as a sub is a filter his page
+ *  would drop on read (`#r=CartethyiaS6R5&tc=s6r5` listed every team), so it can only be an old link. */
 function leadsAt(token: string, cost: string): boolean {
-  return ledWithAt(token, [], cost) > 0;
+  if (ledWithAt(token, [], cost) > 0) return true;
+  const owner = ownerOfBuild(token);
+  return !!owner && ledWithAt(owner, [], cost) > 0 && ledWithAt(owner, [], cost, false) === 0;
 }
-/** How many teams of his list at Team Cost code `cost` the bare name `token` leads with every one of `others` (bare
+/** The bare compact name a compact build token starts with ("CartethyiaS6R5" → "Cartethyia"), null for a bare name or
+ *  an unknown one. */
+function ownerOfBuild(token: string): string | null {
+  let best: string | null = null;
+  for (const c of (mods!.model.RESONATOR_NAME_BY_COMPACT as Map<string, string>).keys()) {
+    if (token.startsWith(c) && /^[SR]\d/.test(token.slice(c.length)) && (!best || c.length > best.length)) best = c;
+  }
+  return best;
+}
+/** How many teams of his list at Team Cost code `cost` the bare name `token` leads (`mainDps` false: is fielded in as a sub) with every one of `others` (bare
  *  names too) fielded beside them; 0 for a build or an unknown name. */
-function ledWithAt(token: string, others: string[], cost: string): number {
+function ledWithAt(token: string, others: string[], cost: string, mainDps = true): number {
   const M = mods!.model, S = mods!.solver;
   const byCompact = M.RESONATOR_NAME_BY_COMPACT as Map<string, string>;
   const name = byCompact.get(token);
@@ -1389,7 +1404,7 @@ function ledWithAt(token: string, others: string[], cost: string): number {
   const full = Object.keys(COST_CODE).find((c) => COST_CODE[c] === cost) ?? (cost === "mine" ? "mine" : "s0r1");
   const f = { ...M.filters, cost: full };
   return (Object.values(M.TEAMS) as Array<Array<{ name: string; mainDps: boolean }>>).filter((ms) =>
-    ms.some((m) => m.name === name && m.mainDps) && beside.every((b) => ms.some((m) => m.name === b))
+    ms.some((m) => m.name === name && m.mainDps === mainDps) && beside.every((b) => ms.some((m) => m.name === b))
     && (full === "mine" || ms.every((m) => S.hasBuild(m, f)))).length;
 }
 

@@ -24,4 +24,24 @@ describe("wuwa_calc rankings: a view saved before level filters", () => {
     cy.get("[data-test-rankings-view-forget]").click();
     cy.get("[data-test-rankings-view]").should("not.exist");
   });
+
+  // production's page rewrote every address to builds at load (`#tc=s6r5&r=Cartethyia` → `#r=CartethyiaS6R5&tc=s6r5`), and a
+  // view saved there stores that address: read as his 87afee7 sub filter, a build no team fields as a sub was dropped and
+  // the view listed every team
+  it("opens a view production saved with a build at its main DPS teams", () => {
+    cy.visit("/rankings", {
+      onBeforeLoad(win) {
+        win.localStorage.setItem("wtplus:rankings:views", JSON.stringify([{ name: "Carte built", hash: "#r=CartethyiaS6R5&tc=s6r5" }]));
+      },
+    });
+    cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
+    cy.window().its("localStorage").invoke("getItem", "wtplus:rankings:views").should("include", "#m=CartethyiaS6R5&tc=s6r5");
+    cy.get("[data-test-rankings-views]").click();
+    cy.get('[data-test-rankings-view="Carte built"]').click();
+    cy.location("hash", { timeout: 60000 }).should("include", "m=CartethyiaS6R5");
+    cy.get(".skittle-root .tgrid .trow:not(.thead):not(.tghost)", { timeout: 180000 }).should(($rows) => {
+      expect($rows.length, "Cartethyia's teams at S6R5").to.be.greaterThan(0);
+      for (const r of [...$rows]) expect(r.textContent ?? "").to.contain("Cartethyia S6R5");
+    });
+  });
 });
