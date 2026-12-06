@@ -139,11 +139,11 @@ describe("wants", () => {
   });
 
   it("falls back to the kit default for a character with no build and no recommendation", () => {
-    const { wants } = defaultWantsOf("Aalto");
-    expect(new Set(wants.map((w) => w.set))).toEqual(new Set(["SierraGale"]));
-    expect(wants.map((w) => chipId(w.cost, w.main)).sort()).toEqual(["1:ATK", "3:ATK", "3:Aero", "4:CritDMG", "4:CritRate"]);
-    const result = collectWants({ characters: { Aalto: { weapon: "Cosmic Ripples" } }, echoes: [], curated, engine });
-    expect(result.roster[0]).toMatchObject({ key: "Aalto", usesDefault: true });
+    const { wants } = defaultWantsOf("Chixia");
+    expect(new Set(wants.map((w) => w.set))).toEqual(new Set(["MoltenRift"]));
+    expect(wants.map((w) => chipId(w.cost, w.main)).sort()).toEqual(["1:ATK", "3:ATK", "3:Fusion", "4:CritDMG", "4:CritRate"]);
+    const result = collectWants({ characters: { Chixia: { weapon: "Static Mist" } }, echoes: [], curated, engine });
+    expect(result.roster[0]).toMatchObject({ key: "Chixia", usesDefault: true });
   });
 
   it("reads the kit's role from the app's own data, and the kit default follows it", async () => {
