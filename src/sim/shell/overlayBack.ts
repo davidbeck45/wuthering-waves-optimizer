@@ -4,8 +4,9 @@
 // close, as every plus sheet already did (askBackGuard.ts), and a route change by any other way closes them too.
 //
 // The menu and the dropdowns are DOM state (a <details>' `open`, a focus-driven DaisyUI `.dropdown`), not Vue state:
-// read from the document when the guard asks. That also means the first page of a visit gets no history pad for them
-// (sheetHistory.ts pads on a reactive open): there, Back still leaves the site, as it did before.
+// read from the document when the guard asks. PlusShell.vue counts every <details> toggle and focus move, so the
+// guard's watch sees them open as they open: the tap that opens one on the first page of a visit pads the history
+// (sheetHistory.ts), and Back there closes it too instead of leaving the site (sheetBackFirstPage.cy.ts).
 
 /** Ryan's focus-driven dropdowns in the chrome: a `.dropdown` inside the bar, the rail or the phone header. A <details
  *  class="dropdown"> (the classic bar's Tools+) is open only with `open`, never by focus: left out, or a focused closed
