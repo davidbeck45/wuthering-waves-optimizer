@@ -359,6 +359,9 @@ const leadStyle = computed(() => {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
+  /* beside the best team (1024 px and up) the tiles take the hero card's height: label at the top, the figure and its
+     bar in the middle (.kpi__value / .kpi__sub auto margins), the line under it at the foot, so a tile does not stand
+     half empty (the hero opens the page) */
   min-width: 0;
   padding: 0.7rem 0.85rem 0.75rem;
   border-radius: 0.8rem;
@@ -366,12 +369,16 @@ const leadStyle = computed(() => {
   box-shadow: inset 0 0 0 1px oklch(var(--bc) / 0.07);
 }
 .kpi__value {
+  margin-top: auto; /* with the sub's own auto margin: the figure and its bar sit in the middle of a stretched tile */
   display: flex;
   align-items: baseline;
   gap: 0.3rem;
   font-size: 1.55rem;
   font-weight: 650;
   line-height: 1.15;
+}
+.kpi__sub {
+  margin-top: auto;
 }
 .kpi__of {
   font-size: 0.8rem;
