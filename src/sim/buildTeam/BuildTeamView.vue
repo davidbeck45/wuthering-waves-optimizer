@@ -18,6 +18,16 @@
       </template>
     </PlusPageHeader>
 
+    <!-- nothing to build from: the echoes come first, in both modes (batch 21 teamtools-08) -->
+    <EmptyState
+      v-if="noEchoes && (mode === 'account' || phase === 'pick')"
+      title="Import your echoes first"
+      text="Build my team re-gears a team from the echoes you own, and this browser has none yet. Then pick a team below."
+      account
+      compact
+      class="mb-4"
+      data-test-build-team-no-echoes
+    />
     <BuildAccountPanel v-if="mode === 'account'" />
 
     <div v-if="mode === 'team' && error && phase !== 'error'" role="alert" class="alert alert-warning mb-3 text-sm" data-test-build-team-error>{{ error }}</div>
@@ -240,6 +250,7 @@ import BuildTeamPlanCard from "./BuildTeamPlanCard.vue";
 import BuildTeamResultCard from "./BuildTeamResultCard.vue";
 import BuildTeamSwitch from "./BuildTeamSwitch.vue";
 import PlusPageHeader from "../ui/PlusPageHeader.vue";
+import EmptyState from "../ui/EmptyState.vue";
 import { OWN_ENGINE } from "../display/terms";
 import TeamPlusLinks from "../teamLinks/TeamPlusLinks.vue";
 import { memberAfter, menuErPercent, teamSlotRotation } from "./buildTeam";
@@ -324,6 +335,8 @@ function barValue(slot: number): number {
   return p.phase === "prepare" ? 5 : 0;
 }
 
+/** the inventory holds no echo: nothing for either mode to build with */
+const noEchoes = computed(() => !(inventoryStore.echoes?.length ?? 0));
 const tickNote = computed(() => (result.value ? teamTickNote(result.value, saveSlots.value, saveWhy.value) : null));
 /** same echoes and a set bonus switched on, or new echoes plus a buff: said before the figure, and on the Save button */
 const changeNote = computed(() =>

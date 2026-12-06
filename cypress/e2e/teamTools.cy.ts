@@ -79,4 +79,22 @@ describe("team tools strip", () => {
     cy.visit("/rotation#chars=Cartethyia,Ciaccona,Chisa&tab=timeline", seed());
     cy.get("[data-test-rotation-cumulative-range]", ENGINE).should("contain.text", "in the shown range").and("contain.text", "DPS in wuwa_calc");
   });
+
+  it("tells an empty account it has no saved team on /rotation, and to import its echoes first on /build-team in both modes (teamtools-08)", () => {
+    const empty = {
+      onBeforeLoad(win: Window) {
+        const settings = JSON.parse(win.localStorage.getItem("settings") ?? "{}");
+        settings.config = { ...settings.config, useClassicUi: false };
+        win.localStorage.setItem("settings", JSON.stringify(settings));
+      },
+    };
+    cy.viewport(412, 915);
+    cy.visit("/rotation", empty);
+    cy.get('[data-test-rotation-picker-no-teams="none"]', ENGINE).should("contain.text", "No saved teams yet");
+    cy.visit("/build-team", empty);
+    cy.get("[data-test-build-team-no-echoes]", { timeout: 30000 }).should("contain.text", "Import your echoes first");
+    cy.get('[data-test-build-team-no-echoes] [data-test-empty-way="echoes"]').should("have.attr", "href", "/inventory");
+    cy.visit("/build-team?mode=account", empty);
+    cy.get("[data-test-build-team-no-echoes]", { timeout: 30000 }).should("be.visible");
+  });
 });

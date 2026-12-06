@@ -19,7 +19,12 @@
         <h2 class="text-lg font-bold">Your teams</h2>
         <span class="text-sm opacity-60">{{ mine.length ? `${mine.length} that wuwa_calc can run` : "" }}</span>
       </div>
-      <p v-if="!mine.length" class="text-sm opacity-70" data-test-rotation-picker-no-teams>
+      <!-- no saved team at all is not "none of them fits" (batch 21 teamtools-08) -->
+      <p v-if="!mine.length && !hasSaved" class="text-sm opacity-70" data-test-rotation-picker-no-teams="none">
+        No saved teams yet: pick a stock team below, or import one from
+        <RouterLink to="/rankings" class="link link-primary">Team rankings</RouterLink>.
+      </p>
+      <p v-else-if="!mine.length" class="text-sm opacity-70" data-test-rotation-picker-no-teams="unfit">
         None of your saved teams is a composition wuwa_calc has. Import one from
         <RouterLink to="/rankings" class="link link-primary">Team rankings</RouterLink> or pick a stock team below.
       </p>
@@ -81,6 +86,7 @@ const titleOf = (chars: string[]): string => teamLabel(chars, chars[0]);
 
 const teamStore = useTeamRotationsStore();
 const { teams: saved } = storeToRefs(teamStore) as unknown as { teams: { value: Array<{ id: string; name: string; characterIds: Array<string | null> }> } };
+const hasSaved = computed(() => (saved.value ?? []).length > 0);
 const mine = computed<Entry[]>(() =>
   (saved.value ?? [])
     .filter((t) => runnable(t.characterIds ?? []))
