@@ -10,6 +10,8 @@ import { MIN_PLAN_GAIN, pickRerollFirst, rerollOptionsFor } from "./rerollPick";
 import { benchmarkMany } from "./pass";
 import { menuEnergyRegen } from "../energy/energyHave";
 import {
+  noOwnerText,
+  slotSentence,
   DEFAULT_FILTERS,
   activeFilterCount,
   leftOutNote,
@@ -240,4 +242,21 @@ describe("the feed list says who was not counted (feedCaution)", () => {
     expect(result.skipped).toContainEqual({ id, reason: NEEDS_FIVE_ECHOES });
     expect(feedCaution(result.skipped)).toContain("fewer than five echoes");
   }, 60_000);
+});
+
+describe("a worn echo nobody else gains from (noOwnerText, slotSentence)", () => {
+  const worn = { characterId: "Cartethyia", slot: 0, stale: false };
+  it("reads best where it is with its wearer, never No slot", () => {
+    expect(noOwnerText({ wornBy: [worn], legalOwners: 0 })).toBe("Best where it is");
+    expect(slotSentence({ wornBy: [worn], legalOwners: 0 })).toBe("Worn by Cartethyia (main echo). No other built character can slot it.");
+    expect(slotSentence({ wornBy: [{ ...worn, slot: 3 }], legalOwners: 2 })).toBe("Worn by Cartethyia (slot 4). 2 other built characters can slot it.");
+  });
+  it("keeps No slot for an echo nobody wears, and for a stale entry or a saved build", () => {
+    expect(noOwnerText({ wornBy: [], legalOwners: 0 })).toBe("No slot");
+    expect(noOwnerText({ wornBy: [], legalOwners: 2 })).toBe("—");
+    expect(noOwnerText({ wornBy: [{ ...worn, stale: true }], legalOwners: 0 })).toBe("No slot");
+    expect(noOwnerText({ wornBy: [{ ...worn, build: { id: "b", name: "Plan" } }], legalOwners: 0 })).toBe("No slot");
+    expect(slotSentence({ wornBy: [], legalOwners: 0 })).toBe("No built character can slot it today.");
+    expect(slotSentence({ wornBy: [], legalOwners: 1 })).toBe("1 built character can slot it.");
+  });
 });

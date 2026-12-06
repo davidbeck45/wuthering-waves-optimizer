@@ -128,6 +128,23 @@ export function savedBuildNote(row: Pick<EchoVerdict, "wornBy">): string | null 
 /** The words before the portraits on a card: someone wears it, or only saved builds hold it. */
 export const holdersLabel = (row: Pick<EchoVerdict, "wornBy">): string => (!row.wornBy.some(wearsNow) && row.wornBy.some((w) => w.build) ? "held by" : "worn by");
 
+/** Who wears the echo now (the slot really points at it), or null: a stale map entry or a saved build is not a wearer. */
+export const wearerOf = (row: Pick<EchoVerdict, "wornBy">): EchoVerdict["wornBy"][number] | null => row.wornBy.find(wearsNow) ?? null;
+
+/** The owner cell of a row nobody else gains from: a worn echo is best where it is, never "No slot" (the wearer is
+ *  not one of `legalOwners`: an echo cannot be swapped into the slot it already sits in). */
+export const noOwnerText = (row: Pick<EchoVerdict, "wornBy" | "legalOwners">): string => (wearerOf(row) ? "Best where it is" : row.legalOwners ? "—" : "No slot");
+
+/** The detail's first sentence: who can slot it, counting the wearer apart from the others. */
+export function slotSentence(row: Pick<EchoVerdict, "wornBy" | "legalOwners">): string {
+  const wearer = wearerOf(row);
+  const n = row.legalOwners;
+  const others = `${n} ${wearer ? "other " : ""}built character${n === 1 ? "" : "s"} can slot it.`;
+  if (!wearer) return n ? others : "No built character can slot it today.";
+  const worn = `Worn by ${characterName(wearer.characterId)} (${slotLabel(wearer.slot).toLowerCase()}).`;
+  return `${worn} ${n ? others : "No other built character can slot it."}`;
+}
+
 /** The character whose build colours an echo's lines: its best owner, else who wears it. */
 export function referenceCharacter(row: Pick<EchoVerdict, "best" | "wornBy">): string | null {
   return row.best?.characterId ?? row.wornBy.find(wearsNow)?.characterId ?? row.wornBy.find((w) => !w.stale)?.characterId ?? row.wornBy[0]?.characterId ?? null;

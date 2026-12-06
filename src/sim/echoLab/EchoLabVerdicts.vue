@@ -176,7 +176,14 @@
                   </div>
                 </div>
               </div>
-              <span v-else class="text-xs opacity-50">{{ row.legalOwners ? "—" : "No slot" }}</span>
+              <div v-else-if="wearerOf(row)" class="flex min-w-0 items-center gap-2" data-test-echo-lab-best-in-place>
+                <img :src="portrait(wearerOf(row)!.characterId)" :alt="characterName(wearerOf(row)!.characterId)" class="el-portrait size-7" loading="lazy" />
+                <div class="min-w-0 leading-tight">
+                  <div class="el-owner-name text-sm">{{ noOwnerText(row) }}</div>
+                  <div class="text-xs opacity-60">{{ characterName(wearerOf(row)!.characterId) }}</div>
+                </div>
+              </div>
+              <span v-else class="text-xs opacity-50">{{ noOwnerText(row) }}</span>
             </div>
             <div class="el-cell-worn flex min-w-0 items-center gap-2.5" role="cell">
               <span v-if="row.reason !== 'upgrade'" class="el-reason-card min-w-0 text-xs opacity-60">{{ reasonText(row) }}</span>
@@ -219,8 +226,7 @@
               </ul>
             </div>
             <p class="text-xs opacity-70">
-              <template v-if="row.legalOwners">{{ row.legalOwners }} built character{{ row.legalOwners === 1 ? "" : "s" }} can slot it.</template>
-              <template v-else>No built character can slot it today.</template>
+              {{ slotSentence(row) }}
               <template v-if="row.blocked.set"> Would break an active set bonus on {{ row.blocked.set }} character{{ row.blocked.set === 1 ? "" : "s" }}.</template>
               <template v-if="row.blocked.er"> Would cost {{ row.blocked.er }} character{{ row.blocked.er === 1 ? "" : "s" }} more than one Energy Regen roll.</template>
               <template v-if="row.blocked.heal"> Would cost {{ row.blocked.heal }} healer{{ row.blocked.heal === 1 ? "" : "s" }} their Healing Bonus.</template>
@@ -273,6 +279,9 @@ import {
   feedGroups,
   feedListText,
   holdersLabel,
+  noOwnerText,
+  slotSentence,
+  wearerOf,
   lineText,
   lineTier,
   mainLabel,
