@@ -7408,3 +7408,22 @@ Lines in Ryan's files from the whole batch (for the next sync): `components/Team
 `InventoryEchoesBrowser.vue` (3), `main.ts` (the lazy HomeView, `calculatorGlobals.css`, `sim/ui/styles`, the dev-only
 `/plus-ui` route), `pages/RankingsView.vue` (a max-height rule), `vite.config.ts` (`wtPlusLazyHome`), `vercel.json`
 (cache headers), `public/fonts/*`. Round 3 and the join touched plus files only.
+
+### After the second reads of the join (the same night)
+
+Three read-only checks ran while the last Cypress pass did: one read the coordinator's two late fixes (`review-join`),
+one the percent rule (`review-pct`), one every sentence of that night's What's new against the code (`truth`). What
+changed for them, and what the pass itself found:
+
+| Where | What changed, and why |
+|---|---|
+| `shell/PlusShell.vue` `showWelcome` | the calculator's welcome card is not mounted before the first route exists (`route.matched.length > 0`). Until the first navigation ends the route is the router's start location, whose path is `/` on every address: a new visitor opening a shared `/rankings` link got the card mounted under the loading frame (same z, earlier in the template), its three links in the Tab order and the Ask button lifted for a card nobody saw. Test: `bootHold.cy.ts`, the fourth case |
+| `rankings/controller.ts` `KEY_RESTORE_MS`, `refocusLost`, `onAnyKey` | a draw gives the focus back to the control the keyboard was on only within 2 s of the last key the page heard, and only on a control that is on screen. A screen reader in browse mode reads on with keys the page never hears; focusing the heading again at every draw of a solve pulled its cursor back to the table. Later draws move no focus: the place is kept, and the next Tab starts from it (the control is focused in the capture phase, the browser's own step then moves on; the press is hidden from Riley's ring, which lands a Tab pressed with nothing focused on his search bar). Enter and Space on the bare page keep his meaning. `byKeyboard` and the key's time are reset when the page is left. Tests: `rankingsKeyboard.cy.ts`, the last three cases |
+| `perf/appShell.ts` `slowDelay`, `perf/BootHold.vue` | the "taking longer" line counts 20 s from the page's start in both copies of the frame (`--wtb-slow-at`); Vue's copy started a fresh 20 s at its mount |
+| `whatsNew/whatsNew.ts` `splitDay`, `whatsNew/WhatsNewDay.vue` | a release day with more than 11 things shows its first 8 and keeps the rest in a `<details>` ("15 more from this day", with how many are new). The newest day is always open, and that night's 22 entries made the page nine screens long on a phone (`whatsNewFold.cy.ts` caught it). Write a long day's entries in the order a player meets them: the first eight are what the page shows. `revealHash` opens every fold around a linked entry |
+| `teamLinks/teamLinks.ts`, `account/characterLinks.ts` | the links to `/buffs` and `/endgame` are named as the pages are: "Buff finder" (not "Team buffs", which is a section of the calculator) and "Tower check" (not "ToA check") |
+| `rankings/castMapper.ts`, `echoScan/claudeVision.ts` | Lingyang's `[DIFFERS]` note keeps the spacing of `rotation-port/overrides.json`, which it mirrors (the generated `kits.json` and `Lingyang.json` keep "50 %" until the port's text changes: nothing on screen reads either); a refused roll's legal values each carry their unit ("6.4% / 7.1%", flat stats none) |
+| `whatsNew/entries.ts`, the 22 entries of 2026-12-06 | rewritten sentence by sentence from the `truth` report (22 claims said more than the site does: "every page", "wherever a team is shown", a `where` that named a menu entry the menu does not have), one entry had no `link` (`whatsNew.cy.ts` requires one) |
+
+A lesson for the next batch's coordinator: What's new written from thirty reports needs its own check against the code,
+and the two What's new specs run before the text is called done.
