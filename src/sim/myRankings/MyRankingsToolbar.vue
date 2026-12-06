@@ -15,7 +15,7 @@
       <button type="button" class="btn btn-primary btn-sm" :disabled="running || !canCompute" data-test-my-rankings-compute @click="$emit('compute')">
         <span v-if="running" class="loading loading-spinner loading-xs"></span>
         <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-4" aria-hidden="true"><path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7" stroke-linecap="round" stroke-linejoin="round" /></svg>
-        {{ running ? "Ranking…" : hasRanking ? "Recompute" : "Rank my roster" }}
+        {{ running ? "Ranking…" : hasRanking ? RANK_AGAIN : "Rank my roster" }}
       </button>
     </div>
 
@@ -69,7 +69,7 @@
           </RouterLink>
           <button type="button" class="btn btn-primary w-full mt-3" :disabled="running || !canCompute" @click="computeFromSheet">
             <span v-if="running" class="loading loading-spinner loading-xs"></span>
-            {{ running ? "Ranking…" : hasRanking ? "Recompute" : "Rank my roster" }}
+            {{ running ? "Ranking…" : hasRanking ? RANK_AGAIN : "Rank my roster" }}
           </button>
         </div>
       </div>
@@ -81,6 +81,7 @@
 // Wuthering Tools+ — the /my-rankings controls: inline on desktop, one "Options" bottom sheet on a phone
 // (like /rankings' "Filters & options").
 import { onBeforeUnmount, ref } from "vue";
+import { RANK_AGAIN } from "../display/terms";
 import { useRouter } from "vue-router";
 import { installSheetBackGuard } from "../shell/askBackGuard";
 import { useModalSheet } from "../a11y/modalSheet";
