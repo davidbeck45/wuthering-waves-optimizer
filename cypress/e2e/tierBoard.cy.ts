@@ -14,7 +14,7 @@ function seed() {
 const loaded = () => cy.get(".wt-riley-pages #loading", { timeout: 180000 }).should("have.attr", "hidden");
 
 /** Where each resonator sits in his table, "Main DPS/T1/Name", read from his drawn cards the way a reader reads them
- *  (his c37c7f4 grid: a row per tier, each block a cell of `.tcard`s whose title is the name and the cost tag). */
+ *  (his grid: a row per tier, each block a cell of `.tcard`s; the name in data-wt-name since his 87afee7). */
 function tablePlacements(doc: Document): string[] {
   const blocks = ["Main DPS", "Sub DPS", "Support"];
   const out: string[] = [];
@@ -22,9 +22,9 @@ function tablePlacements(doc: Document): string[] {
     const tier = row.querySelector(":scope > .c.tier")?.textContent?.trim() ?? "";
     row.querySelectorAll(":scope > .c.tiercards").forEach((cell, b) => {
       for (const card of cell.querySelectorAll(".tcard")) {
-        const cost = card.querySelector(".tcard-cost")?.textContent?.trim() ?? "";
-        const title = card.getAttribute("title") ?? "";
-        out.push(`${blocks[b]}/${tier}/${cost ? title.slice(0, -cost.length - 1) : title}`);
+        // his 87afee7 card names the resonator in aria-label (no title), which the controller replaces with a sentence
+        // and keeps in data-wt-name
+        out.push(`${blocks[b]}/${tier}/${card.getAttribute("data-wt-name") ?? card.getAttribute("aria-label") ?? ""}`);
       }
     });
   }
@@ -62,10 +62,10 @@ describe("Tier list: the Board view", () => {
     cy.get(".wt-riley-tierlist #cost").select("s6r5mdps");
     loaded();
     sameAsTable();
-    cy.get(".wt-riley-tierlist #matrixToggle").check();
+    cy.get(".wt-riley-tierlist .seg [data-matrix=on]").click();
     loaded();
     sameAsTable();
-    cy.get(".wt-riley-tierlist #matrixToggle").uncheck();
+    cy.get(".wt-riley-tierlist .seg [data-matrix=off]").click();
     cy.get(".wt-riley-tierlist #cost").select("s6r5");
     loaded();
     // Board | Table: the address follows, his table shows, Back returns to the board at the same Team Cost

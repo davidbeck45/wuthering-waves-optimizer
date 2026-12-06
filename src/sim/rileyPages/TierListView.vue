@@ -6,22 +6,23 @@
       <span class="wt-tlead-board">Riley's wuwa_calc tiers, T0 best. Tap a portrait for its best team.</span>
     </template>
     <template #about>
-      A figure is the damage per rotation (DPR) of the best team that resonator stands in, at the Team Cost you pick, with
+      A figure is the {{ per }} of the best team that resonator stands in, at the Team Cost you pick, with
       ChemX32 substats against an enemy at level 100 with 20% resistance. The small tag on a portrait is what they cost in
       that team: their sequence and their signature weapon's rank ("S2R1"; "S0" for S0 on another weapon). Main DPS is a
       team's main damage dealer; Sub DPS and Support are everyone else, Support being the resonators that may stand in two
-      teams in the Endstate Matrix (2 vigor). The tier lines are drawn anew for each Team Cost, on round 100,000 figures,
+      teams in the Endstate Matrix (2 vigor). The Numbers switch picks DPR (the average damage of the fight's 4 rotations)
+      or DPS (the fight's damage per second). The tier lines are drawn anew for each Team Cost, on round figures,
       so that each tier holds about as many main DPS and sub DPS; supports fall wherever their figure lands. They are drawn
       on the figures without Matrix Buffs, so turning them on shows who they lift (▲). Damage only: no healing, shields
       or ease of play.
     </template>
     <template #table-key>
-      <span class="wt-tkey-long">Under each portrait: the damage per rotation of the best team that resonator stands in,
+      <span class="wt-tkey-long">Under each portrait: the {{ perShort }} of the best team that resonator stands in,
         at this Team Cost. The tag on a portrait: what they cost in that team ("S2R1": sequence 2 with their signature
         weapon at rank 1; "R1": S0 with it; "S0": S0 on another weapon). Tap a portrait for the team; the Board shows the
         names.</span>
       <!-- a phone's Table: this stands in for the lead (RileyPageHost.vue), so the first row stays on the first screen -->
-      <span class="wt-tkey-short">Under a portrait: their best team's damage per rotation. On it: their sequence and
+      <span class="wt-tkey-short">Under a portrait: their best team's {{ perShort }}. On it: their sequence and
         weapon rank there (S2R1; R1 is S0).</span>
     </template>
     <template #board="{ view }">
@@ -34,6 +35,12 @@
 import { useDocumentTitle } from "../../composables/useDocumentTitle";
 import RileyPageHost from "./RileyPageHost.vue";
 import TierBoard from "./TierBoard.vue";
+import { computed } from "vue";
+import { rileyTeamMode } from "./controller";
+
+// his Numbers switch (DPR or DPS, 87afee7): the words name the figure on screen
+const per = computed(() => (rileyTeamMode.value === "dps" ? "damage per second (DPS)" : "damage per rotation (DPR)"));
+const perShort = computed(() => (rileyTeamMode.value === "dps" ? "damage per second" : "damage per rotation"));
 
 useDocumentTitle(
   "Tier list — Wuthering Waves Calculator & Optimizer",

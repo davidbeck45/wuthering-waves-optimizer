@@ -72,14 +72,18 @@ describe("Tier list and Roster value controls stay on their page (second check)"
     cy.get(".skittle-root:not(.wt-riley-pages) #loading", { timeout: 180000 }).should("have.attr", "hidden");
     push("/tier-list");
     rileyLoaded();
-    // his table.ts listens for `change` on the whole document (#cost, #matrixToggle) and runs a /rankings pass under
-    // the new Team Cost: off-screen, on the same workers, as this page solves
+    // his table.ts listens for `change` (#cost) and, since his 87afee7, `click` (the Settings box's `.seg` switches) on
+    // the whole document and runs a /rankings pass under the new setting: off-screen, on the same workers, as this page
+    // solves
     const seen: string[] = [];
-    cy.document().then((doc) => doc.addEventListener("change", (e) => seen.push((e.target as Element).id || (e.target as Element).tagName)));
+    cy.document().then((doc) => {
+      doc.addEventListener("change", (e) => seen.push((e.target as Element).id || (e.target as Element).tagName));
+      doc.addEventListener("click", (e) => { if ((e.target as Element).closest?.(".wt-riley-pages .seg")) seen.push("seg click"); });
+    });
     cy.get(".wt-riley-tierlist #cost").select("s6r5");
     rileyLoaded();
     cy.location("hash").should("include", "tc=s6r5");
-    cy.get(".wt-riley-tierlist #matrixToggle").check();
+    cy.get(".wt-riley-tierlist .seg [data-matrix=on]").click();
     rileyLoaded();
     cy.location("hash").should("include", "mx=true");
     push("/roster-value#tc=s3m");
@@ -228,7 +232,7 @@ describe("Back returns to the Team Cost and Matrix the reader picked (second che
     cy.window().then((win) => { (win as unknown as { wtMarker: number }).wtMarker = 21; });
     cy.get(".wt-riley-tierlist #cost").select("s6r5");
     rileyLoaded();
-    cy.get(".wt-riley-tierlist #matrixToggle").check();
+    cy.get(".wt-riley-tierlist .seg [data-matrix=on]").click();
     rileyLoaded();
     cy.location("hash").should("include", "tc=s6r5").and("include", "mx=true");
     cy.get("[data-test-riley-to-value]").click();
@@ -249,7 +253,7 @@ describe("Back returns to the Team Cost and Matrix the reader picked (second che
     cy.location("hash").should("include", "tc=s6r5").and("include", "mx=true");
     rileyLoaded();
     cy.get(".wt-riley-tierlist #cost").should("have.value", "s6r5");
-    cy.get(".wt-riley-tierlist #matrixToggle").should("be.checked");
+    cy.get(".wt-riley-tierlist .seg [data-matrix=on]").should("have.attr", "aria-pressed", "true");
     cy.window().its("wtMarker").should("eq", 21);
   });
 });

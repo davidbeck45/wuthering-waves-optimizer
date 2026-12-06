@@ -36,7 +36,7 @@ describe("Anna and Lucielle stay off Riley's Tier list and Roster value (unrelea
       cy.get(".wt-riley-tierlist .tcard").should("have.length.greaterThan", 30);
       noUnreleased(`tier list ${cost}`);
     }
-    cy.get(".wt-riley-tierlist #matrixToggle").check();
+    cy.get(".wt-riley-tierlist .seg [data-matrix=on]").click();
     loaded();
     noUnreleased("tier list s6r5mdps Matrix");
     cy.get("[data-test-riley-mine-button]").click();

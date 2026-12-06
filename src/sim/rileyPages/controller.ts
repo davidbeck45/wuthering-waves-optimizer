@@ -22,6 +22,7 @@
  * `resync` dispatches to; value.ts reads `wuwa.owned.v1` in `prepare()`, which ownedSet.ts writes first.
  */
 import type { Router } from "vue-router";
+import { shallowRef } from "vue";
 import * as pool from "../rankings/rileyPool";
 import { joined, noBackdropArt, patchFetch, updateAccountState, type AccountRegistration } from "../rankings/controller";
 import { accountOwnedSet, decideOwned, ownedLine, rosterOf, type OwnedSource } from "./ownedSet";
@@ -33,6 +34,9 @@ import { cardLabel, cardName, parseTierTable, type TierBoardModel } from "./tier
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export type RileyPageKind = "tierlist" | "value";
+/** His Settings box's Numbers switch as his pages last drew it (options.ts `teamMode`, 87afee7): plus's words around the
+ *  Tier list name the figure it shows. Read after each of his redraws. */
+export const rileyTeamMode = shallowRef<"dpr" | "dps">("dpr");
 
 /** His `wuwa.owned.v1` (value.ts OWNED_KEY) and what plus last wrote there (ownedSet.ts rule 3). */
 export const OWNED_KEY = "wuwa.owned.v1";
@@ -67,6 +71,17 @@ function buildRoot(kind: RileyPageKind): Page {
   // his handlers sit on `#app` and ours on the root; a `change` going further reaches his table.ts, which listens on the
   // whole document for `#cost` and `#matrixToggle` once /rankings has loaded it and would run a /rankings pass off-screen
   root.addEventListener("change", (e) => e.stopPropagation());
+  // ...and since his 87afee7 the same for a click on his Settings box's two-part switches (`.seg [data-mode]`, `.seg
+  // [data-matrix]`): table.ts takes them at the document too, and would switch /rankings' Matrix (a pass off-screen) and
+  // write /rankings' hash over this page's address. His tierlist.ts handler sits on `#app`, inside: it still runs; tabs.ts'
+  // capture listener (a click on the chosen half goes to the other) runs before both
+  // His handler (on `#app`, run before this one) has already written the hash with replaceState: the router learns it,
+  // as after a Team Cost change (onCostChange), so Back returns to the Matrix and DPR / DPS the reader picked
+  root.addEventListener("click", (e) => {
+    if (!(e.target as Element | null)?.closest?.(".seg")) return;
+    e.stopPropagation();
+    void syncRouter();
+  });
   // his "Best Team DPR" / "Neutral Score Gain" headings switch what the figures read on a click, but are divs: each one
   // he draws becomes a button for the keyboard (Enter or Space), focus kept on it across his redraw
   const app = root.querySelector<HTMLElement>("#app")!;
@@ -78,6 +93,7 @@ function buildRoot(kind: RileyPageKind): Page {
     // his tier cards read their bare name ("Hsin", his aria-label since 87afee7; before it "R1 2,911,308", the name only
     // in `title`): each gets name, cost and figure in words; the bare name stays in data-wt-name for the board
     const mode = boardMods?.options.teamMode === "dps" ? "DPS" : "DPR";
+    rileyTeamMode.value = mode === "DPS" ? "dps" : "dpr";
     for (const c of app.querySelectorAll<HTMLElement>(".tcard:not([data-wt-name])")) {
       const name = cardName(c, c.querySelector(".tcard-cost")?.textContent?.trim() ?? "");
       const label = cardLabel(c, mode);
@@ -301,8 +317,7 @@ function rerun(kind: RileyPageKind): void {
   if (model.filters.cost === "mine" && !shared.solver.hasAccountState()) model.filters.cost = "s0r1";
   if (![...select.options].some((o) => o.value === model.filters.cost)) select.add(new Option("My account", model.filters.cost));
   select.value = model.filters.cost;
-  const box = page.app.querySelector<HTMLInputElement>("#matrixToggle");
-  if (box) box.checked = model.filters.matrix.length > 0;
+  // (his Matrix switch, a `.seg` in the Settings box since 87afee7, is drawn from `filters.matrix` by his redraw)
   select.dispatchEvent(new Event("change", { bubbles: true }));
   publishCost();
 }
@@ -342,7 +357,7 @@ function publishCost(): void {
 function onCostChange(e: Event): void {
   const id = (e.target as Element).id;
   if (id === "cost") publishCost();
-  if (id === "cost" || id === "matrixToggle") void syncRouter();
+  if (id === "cost") void syncRouter(); // (his Matrix switch is a click since 87afee7: buildRoot's click listener)
 }
 /** His handlers write the hash with `history.replaceState`, which the router does not see: its next push saves the URL it
  *  last knew over that entry, and Back came to the Team Cost the page opened on. As /rankings does (controller.ts). */
