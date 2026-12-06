@@ -162,7 +162,7 @@
                 <RouterLink
                   :to="{ path: '/rankings', hash: rankingsMineHash([c.id]) }"
                   class="mr-tab mr-tab--link"
-                  title="wuwa_calc's teams with this character, at your account's sequences and weapons"
+                  title="wuwa_calc's teams this character leads as main DPS (where they lead none, the teams they join), at your account's sequences and weapons"
                   :data-test-my-rankings-mine-link="c.id">
                   Rankings
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-3.5" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round" /></svg>

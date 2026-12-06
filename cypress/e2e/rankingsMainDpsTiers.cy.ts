@@ -54,7 +54,7 @@ describe("wuwa_calc rankings: a Main DPS chip where the tier's upgrade goes to o
     cy.get("[data-test-rankings-chip-search]").type("Sigrika");
     cy.get("[data-test-rankings-chip-option='Sigrika']").click();
     // the build a team she leads runs, not the S2R1 no team of hers does
-    cy.location("hash", { timeout: 60000 }).should("include", "r=SigrikaS6R5").and("include", "tc=s6r5ms2");
+    cy.location("hash", { timeout: 60000 }).should("include", "m=SigrikaS6R5").and("include", "tc=s6r5ms2");
     // a phone's chip row names the pick on the group's own button
     cy.get("[data-test-rankings-chip-summary='main']").should("have.text", "Sigrika");
     cy.get("body").type("{esc}");
@@ -62,21 +62,23 @@ describe("wuwa_calc rankings: a Main DPS chip where the tier's upgrade goes to o
     sigrikaLeads();
 
     // the address the page wrote before the fix (and Riley's own banner click still writes): mended as it is read
-    cy.visit("/rankings#tc=s6r5ms2&r=SigrikaS2R1", v3Seed());
-    cy.location("hash", { timeout: 60000 }).should("include", "r=SigrikaS6R5");
+    // since Riley's 87afee7 his banner writes her main DPS role (m=)
+    cy.visit("/rankings#tc=s6r5ms2&m=SigrikaS2R1", v3Seed());
+    cy.location("hash", { timeout: 60000 }).should("include", "m=SigrikaS6R5");
     cy.get("[data-test-rankings-chip-summary='main']").should("have.text", "Sigrika");
     settled();
     sigrikaLeads();
   });
 
   it("keeps the chip through a change of tier, as one build or two", () => {
+    // an old link (r=Sigrika, before Riley's 87afee7 roles) opens her led teams: m= (roleLinks.ts)
     cy.visit("/rankings#r=Sigrika");
     settled();
     cy.get(rows, { timeout: 60000 }).should("have.length.greaterThan", 5);
-    cy.location("hash").should("include", "r=SigrikaR1");
+    cy.location("hash").should("include", "m=SigrikaR1");
     for (const [code, tag] of [["s6r5ms2", "SigrikaS6R5"], ["s6m", "SigrikaS6R1"], ["s2m", "SigrikaS2R1"], ["s6r5", "SigrikaS6R5"], ["", "SigrikaR1"]] as const) {
       cy.get("[data-test-rankings-tier]").select(code);
-      cy.location("hash", { timeout: 60000 }).should("match", new RegExp(`r=${tag}(&|$)`));
+      cy.location("hash", { timeout: 60000 }).should("match", new RegExp(`m=${tag}(&|$)`));
       settled();
       cy.get(rows, { timeout: 60000 }).should(($rows) => {
         expect($rows.length, `rows at ${code || "S0R1 all"}`).to.be.greaterThan(5);
@@ -85,58 +87,62 @@ describe("wuwa_calc rankings: a Main DPS chip where the tier's upgrade goes to o
     }
   });
 
-  it("lists a resonator who leads and supports on both builds, each team once", () => {
-    // S6R5 all first: the same teams, everyone lifted
-    cy.visit("/rankings#tc=s6r5&r=Phrolova");
+  it("a resonator who leads and supports: Main DPS lists the led teams, With (sub) the others, Without hides both", () => {
+    // Riley's 87afee7 reads every filter in one role ("in any role" is gone from his page). An old link's bare name is
+    // her main DPS role (roleLinks.ts); the With (sub) chip is her other role; Without hides her in both
+    cy.visit("/rankings#tc=s6r5ms2&r=Phrolova");
+    cy.location("hash", { timeout: 60000 }).should("match", /m=PhrolovaS6R5(&|$)/).and("not.match", /(^#|&)r=/);
     settled();
-    cy.get(rows, { timeout: 60000 }).should("have.length.greaterThan", 10);
-    cy.get(".skittle-root #teamCount").invoke("text").then((text) => {
-      const all = teamCount(text);
-      expect(all).to.be.greaterThan(10);
-      cy.get("[data-test-rankings-tier]").select("s6r5ms2");
-      cy.location("hash", { timeout: 60000 }).should("match", /r=PhrolovaS2R1,PhrolovaS6R5(&|$)/);
-      settled();
-      // one chip for the two builds
-      cy.get("[data-test-rankings-chip='Phrolova']").should("have.length", 1);
-      cy.get(".skittle-root #teamCount", { timeout: 60000 }).should(($el) => expect(teamCount($el.text()), "the teams of S6R5 all, none twice").to.eq(all));
-      cy.get(rows).should(($rows) => {
-        const text = [...$rows].map((r) => r.textContent ?? "");
-        expect(text.some((t) => t.includes("Phrolova S6R5")), "a team she leads").to.eq(true);
-        expect(text.some((t) => t.includes("Phrolova S2R1")), "a team she supports").to.eq(true);
-        expect(text.some((t) => t.includes("Phrolova S6R5") && t.includes("Phrolova S2R1")), "never both on a row").to.eq(false);
-      });
-      // a second name keeps both of hers; taking her chip off takes both
-      cy.get("[data-test-rankings-chip-add='without']").click();
-      cy.get("[data-test-rankings-chip-search]").type("Ciaccona");
-      cy.get("[data-test-rankings-chip-option='Ciaccona']").click();
-      cy.location("hash", { timeout: 60000 }).should("match", /r=PhrolovaS2R1,PhrolovaS6R5(&|$)/).and("include", "x=Ciaccona");
-      cy.get("[data-test-rankings-chip='Phrolova']").click();
-      cy.location("hash", { timeout: 60000 }).should("not.include", "Phrolova");
-      // Without: both builds hidden, so no team of hers is left, led or supported (it hid the supported ones alone)
-      cy.get("[data-test-rankings-chip-add='without']").click();
-      cy.get("[data-test-rankings-chip-search]").type("Phrolova");
-      cy.get("[data-test-rankings-chip-option='Phrolova']").click();
-      cy.location("hash", { timeout: 60000 }).should("match", /x=[^&]*PhrolovaS2R1,PhrolovaS6R5/);
-      settled();
-      cy.get(rows, { timeout: 60000 }).should(($rows) => {
-        expect($rows.length).to.be.greaterThan(10);
-        expect([...$rows].some((r) => (r.textContent ?? "").includes("Phrolova")), "no row fields Phrolova").to.eq(false);
-      });
+    cy.get("[data-test-rankings-chip-group='main'] [data-test-rankings-chip='Phrolova']").should("exist");
+    cy.get(rows, { timeout: 60000 }).should(($rows) => {
+      const text = [...$rows].map((r) => r.textContent ?? "");
+      expect(text.length).to.be.greaterThan(5);
+      expect(text.every((t) => t.includes("Phrolova S6R5")), "every row: a team she leads").to.eq(true);
+    });
+    cy.get("[data-test-rankings-chip='Phrolova']").click();
+    cy.location("hash", { timeout: 60000 }).should("not.include", "Phrolova");
+    cy.get("[data-test-rankings-chip-add='with']").click();
+    cy.get("[data-test-rankings-chip-search]").type("Phrolova");
+    cy.get("[data-test-rankings-chip-option='Phrolova']").click();
+    cy.location("hash", { timeout: 60000 }).should("match", /(^#|&)r=PhrolovaS2R1(&|$)/).and("not.include", "m=Phrolova");
+    cy.get("body").type("{esc}");
+    settled();
+    cy.get(rows, { timeout: 60000 }).should(($rows) => {
+      const text = [...$rows].map((r) => r.textContent ?? "");
+      expect(text.length).to.be.greaterThan(2);
+      expect(text.every((t) => t.includes("Phrolova S2R1")), "every row: a team she supports").to.eq(true);
+    });
+    cy.get("[data-test-rankings-chip='Phrolova']").click();
+    cy.get("[data-test-rankings-chip-add='without']").click();
+    cy.get("[data-test-rankings-chip-search]").type("Phrolova");
+    cy.get("[data-test-rankings-chip-option='Phrolova']").click();
+    cy.location("hash", { timeout: 60000 }).should("match", /xm=PhrolovaS6R5/).and("match", /xr=PhrolovaS2R1/);
+    cy.get("body").type("{esc}");
+    settled();
+    cy.get(rows, { timeout: 60000 }).should(($rows) => {
+      expect($rows.length).to.be.greaterThan(10);
+      expect([...$rows].some((r) => (r.textContent ?? "").includes("Phrolova")), "no row fields Phrolova").to.eq(false);
     });
   });
 
-  it("lists a resonator with two loadouts on both: Electro Rover's led teams beside the teams she supports", () => {
-    // found by the second check of this fix: her led loadout names its own build, and a chip named the other alone
+  it("lists a resonator with two loadouts on each of their roles: Electro Rover's led teams, then the teams she supports", () => {
+    // an old link names her main DPS role (roleLinks.ts): her signature loadout's led teams
     cy.visit("/rankings#r=ElectroRover");
-    cy.location("hash", { timeout: 60000 }).should("match", /r=ElectroRoverS6,ElectroRoverS6R1(&|$)/);
+    cy.location("hash", { timeout: 60000 }).should("match", /m=ElectroRoverS6R1(&|$)/);
     settled();
-    cy.get("[data-test-rankings-chip='Electro Rover']").should("have.length", 1);
+    cy.get(rows, { timeout: 60000 }).should(($rows) => {
+      const text = [...$rows].map((r) => r.textContent ?? "");
+      expect(text.length).to.be.greaterThan(2);
+      expect(text.every((t) => t.includes("Electro Rover S6R1")), "every row: a team she leads").to.eq(true);
+    });
+    cy.visit("/rankings#r=ElectroRover&rl=1");
+    settled();
     cy.get(rows, { timeout: 60000 }).should(($rows) => {
       const text = [...$rows].map((r) => r.textContent ?? "");
       expect(text.length).to.be.greaterThan(2);
       expect(text.every((t) => t.includes("Electro Rover")), "every row fields her").to.eq(true);
-      expect(text.some((t) => t.includes("Electro Rover S6R1")), "a team on her signature loadout").to.eq(true);
       expect(text.some((t) => /Electro Rover S6(?!R)/.test(t)), "a team on her other loadout").to.eq(true);
     });
+  });
   });
 });

@@ -528,7 +528,7 @@ describe("wuwa_calc rankings: the account bar's tier, chips and Compare column (
     cy.get("[data-test-rankings-chip-search]").type("carte");
     cy.get("[data-test-rankings-chip-option]").should("have.length", 1);
     cy.get("[data-test-rankings-chip-option='Cartethyia']").click();
-    cy.location("hash", { timeout: 60000 }).should("include", "r=Cartethyia");
+    cy.location("hash", { timeout: 60000 }).should("include", "m=Cartethyia");
     cy.get("[data-test-rankings-chip-group='main'] [data-test-rankings-chip='Cartethyia']").should("exist");
     cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
     // retried until his redraw lands: every row fields her
@@ -536,12 +536,12 @@ describe("wuwa_calc rankings: the account bar's tier, chips and Compare column (
       expect($rows.length).to.be.greaterThan(0);
       expect([...$rows].every((r) => (r.textContent ?? "").includes("Cartethyia")), "every row fields Cartethyia").to.eq(true);
     });
-    // Without: hides every team fielding Ciaccona (x=); his own resonator bubbles stay hidden behind the bar's
+    // Without: hides every team fielding Ciaccona (xm= and xr=, Riley's 87afee7 roles); his own resonator bubbles stay hidden behind the bar's
     cy.get("body").type("{esc}");
     cy.get("[data-test-rankings-chip-add='without']").click();
     cy.get("[data-test-rankings-chip-search]").type("Ciaccona");
     cy.get("[data-test-rankings-chip-option='Ciaccona']").click();
-    cy.location("hash", { timeout: 60000 }).should("include", "x=Ciaccona").and("include", "r=Cartethyia");
+    cy.location("hash", { timeout: 60000 }).should("include", "xm=Ciaccona").and("include", "xr=Ciaccona").and("include", "m=Cartethyia");
     cy.get("[data-test-rankings-chip-group='without'] [data-test-rankings-chip='Ciaccona']").should("exist");
     cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
     cy.get(rows, { timeout: 60000 }).should(($rows) => {
@@ -552,15 +552,15 @@ describe("wuwa_calc rankings: the account bar's tier, chips and Compare column (
     cy.get(".skittle-root .tcchips .rchip[data-resonator^='Ciaccona']").should("not.be.visible");
     // a chip comes off on a click; Clear takes the rest
     cy.get("[data-test-rankings-chip='Ciaccona']").click();
-    cy.location("hash", { timeout: 60000 }).should("not.include", "x=").and("include", "r=Cartethyia");
+    cy.location("hash", { timeout: 60000 }).should("not.include", "x=").and("include", "m=Cartethyia");
     cy.get("[data-test-rankings-chip-add='with']").click();
     cy.get("[data-test-rankings-chip-search]").type("Sanhua");
     cy.get("[data-test-rankings-chip-option='Sanhua']").click();
     cy.get("[data-test-rankings-chip-group='with'] [data-test-rankings-chip='Sanhua']").should("exist");
     // the page writes the cost's build of each name since c37c7f4 ("CartethyiaR1")
-    cy.location("hash", { timeout: 60000 }).should("match", /r=Cartethyia[^,&]*,Sanhua/);
+    cy.location("hash", { timeout: 60000 }).should("match", /m=Cartethyia[^,&]*(&|$)/).and("match", /(^#|&)r=Sanhua/);
     cy.get("[data-test-rankings-chips-clear]").click();
-    cy.location("hash", { timeout: 60000 }).should("not.include", "r=");
+    cy.location("hash", { timeout: 60000 }).should("not.include", "r=").and("not.include", "m=");
     cy.get("[data-test-rankings-chip]").should("not.exist");
   });
 

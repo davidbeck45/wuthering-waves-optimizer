@@ -179,7 +179,7 @@
         <RouterLink
           :to="{ path: '/rankings', hash: rankingsMineHash([card.id]) }"
           class="btn btn-ghost btn-sm"
-          :title="`Riley31415's wuwa_calc team table at your account's own state, teams with ${shortName}`"
+          :title="`Riley31415's wuwa_calc team table at your account's own state: the teams ${shortName} leads as main DPS (where they lead none, the teams they join)`"
           data-test-account-open-rankings>
           Team rankings ↗
         </RouterLink>
