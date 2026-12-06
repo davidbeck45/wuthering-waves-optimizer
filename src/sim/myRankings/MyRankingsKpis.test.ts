@@ -19,7 +19,9 @@ const status = { state: "idle", done: 0, total: 0, label: "", computedAt: null, 
 describe("MyRankingsKpis", () => {
   it("names the phone's teams tile for what it counts: saved teams, not every team", () => {
     const view = mount(MyRankingsKpis, { props: { account, status }, global: { stubs: { RouterLink: true } } });
-    expect(view.get("[data-test-my-rankings-teams-label]").text()).toBe("Saved teams");
+    // "Saved teams" was cut to "SAVED TE…" in the tile at 412 px and 130 % text: the noun goes to the line under it
+    expect(view.get("[data-test-my-rankings-teams-label]").text()).toBe("Saved");
+    expect(view.get("[data-test-my-rankings-teams-sub]").text()).toBe("teams you can field");
     view.unmount();
   });
 });

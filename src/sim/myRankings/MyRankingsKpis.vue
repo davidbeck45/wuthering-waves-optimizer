@@ -25,12 +25,12 @@
       <div class="mr-kpi__sub"><span class="max-md:hidden">of the echoes in your inventory</span><span class="md:hidden">equipped</span></div>
     </div>
     <div class="mr-kpi">
-      <div class="mr-kpi__label"><span class="max-md:hidden">Saved teams you can field</span><span class="md:hidden" data-test-my-rankings-teams-label>Saved teams</span></div>
+      <div class="mr-kpi__label"><span class="max-md:hidden">Saved teams you can field</span><span class="md:hidden" data-test-my-rankings-teams-label>Saved</span></div>
       <div class="mr-kpi__value">
         {{ summary.teamsFieldable }}<span class="mr-kpi__of">/ {{ summary.teams }}</span>
       </div>
       <div class="mr-kpi__meter"><span :style="{ width: ratio(summary.teamsFieldable, summary.teams) }"></span></div>
-      <div class="mr-kpi__sub md:hidden">you can field</div>
+      <div class="mr-kpi__sub md:hidden" data-test-my-rankings-teams-sub>teams you can field</div>
       <RouterLink :to="{ path: '/rankings', hash: rankingsMineHash() }" class="mr-kpi__link" data-test-my-rankings-open-mine>
         Rankings at my account
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-3" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round" /></svg>
