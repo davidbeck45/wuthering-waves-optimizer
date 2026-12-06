@@ -7328,3 +7328,30 @@ The batch 21 audit's rankings rows, on Riley's DOM from the outside (never his f
 - Not done: the palette's Recent group (row 9); tab titles were left as each view sets them ("<page> — Wuthering Waves
   Calculator & Optimizer", one scheme already).
 - **Re-gear for this team.** An Energy Regen row in What to invest in next (and in the drawer) has "Re-gear <name> for this team" beside Open Energy check: `buildTeamLinkOf(team, { savedTeamId, only })` from `teamLinks/` (S5), so Build my team opens on that team with that member alone. `OwnRow.alsoLink` carries it.
+
+## Batch 21, lane f-today: /today reads what the account's pages saved
+
+/today was all game calendar; the answers to "what should I do today" sat, computed and saved, on other pages. Tonight
+the daily page reads two of them. **It computes nothing itself**: no engine run, no worker, no solve on /today; the
+reads and the words for them are in `today/accountReads.ts` (tested in `accountReads.test.ts`), and the page's Cypress
+spec is `cypress/e2e/todayAccount.cy.ts`.
+
+- **"For your account"** (`today/ui/TodayAccountCard.vue`, under Waveplates; ideas-05): the three best next upgrades
+  from the invest plan /account saved in this browser (`account/investCache.ts` `readSavedPlan`), by team damage as
+  /account ranks them by default (its "Rank by" choice is read), each row opening that character's drawer
+  (`/account?focus=<id>`), with how old the read is. The plan is looked up under the ranking fingerprint of the stores
+  now, built exactly as `account/useAccountData.ts` builds it (`today/accountFingerprint.ts`): a plan saved for an
+  older state of the account is a miss, and the card then says, in one line, where the list is worked out. No set-up
+  character: no card. The saved key's ER-needs part (`|er:`) is not confirmed here (that needs the energy check);
+  /account paints on the same fingerprint match before confirming it. `account/investPlan.ts` carries the engine, so
+  /today imports its types only. The card keeps the room of a three-row list while the read arrives.
+- **The Tower check's last answer** on the Endgame card (ideas-08): `endgame/useToa.ts` `readLastToaCheck()` (the
+  only export added there), loaded after the first paint because that module carries the endgame page's code. For the
+  season running now: "Your teams: N of M floors cleared · checked <when>", where a floor counts as cleared when at
+  least one timed team beats the 300 s clock on it, of the floors the check timed; for an older season "Check your
+  teams again for Season <n>"; nothing without a check. A link to /endgame.
+- **The time switch** in the header is the shared `SegControl` (`data-test-today-time-mode` on the group; the
+  options are `[data-test-seg-option="local|server"]`); the page's own `.td-seg` rules are gone.
+
+Not built tonight: the merge and absorption rows' "You have N echoes to feed" (ideas-10) and the Waveplates card's
+"where to spend them" line (ideas-11).
