@@ -7041,3 +7041,20 @@ nine-theme sweep are in batch 21's lane report (`reports/a11y.md`).
 - Not done (batch 21's list): the Ask panel as a real modal on a phone (`useModalSheet`), the page-load progress bar,
   the bottom bar's Tools+ entry, phone toasts, Escape on Ryan's dropdowns, the palette's Recent group, tab titles, the
   welcome card's dock at 768–1023, the 404 page's header.
+## The echo inventory, refined (batch 21, 2026-12-06) — `ui/screens/inventory.css`, `inventoryQuality/useInventoryQueryState.ts`, `inventoryQuality/dropBlankNewEcho.ts`
+
+Ryan's `/inventory` from outside, and the calculator's "Browse inventory" dialog where it lists the same cards.
+
+| What | Where | Why |
+|---|---|---|
+| Substat colours keyed on the site theme (`[data-theme]`), not the phone's OS dark setting: 400 shades (purple and blue 300) on the six dark themes, 700 / 800 on light, pastel and nord | `inventory.css` | Ryan's `text-*-600 dark:text-*-400` follows `prefers-color-scheme` (tailwind has no `darkMode` set): purple read 2.3 to 3.4 : 1 on every dark theme with a light phone |
+| Light themes: 5-star name amber 800 (was 1.44 : 1), Delete in `--wt-text-er`, Ryan's CV / rating badges with the readable text colour on their fixed backgrounds, the chip's "great" roll in `--wt-text-p` | `inventory.css`, `inventoryQuality.css` | inventory-03 |
+| Phone path first: under 640 px Import echoes takes Scan's colour and comes first, Scan is an outline; Scan / Clear in the batch wait for a picked file; the Discord-bot importer gets a heading and folds on a phone | `inventory.css`, `echoScan/PhoneEchoBatchParser.vue` | inventory-01, -15. AppModal teleports to `<body>`: the dialog rules key on `[data-test-phone-echo-batch]` |
+| Search, filters and page in the address bar (`q set cost main sub only cv rv page`); a link naming a set, stat or range the inventory does not have opens the plain inventory | `useInventoryQueryState.ts`, one marked call line in Ryan's `InventoryEchoesBrowser.vue` | inventory-02. The page is set after Ryan's "filters changed → page 1" watcher has run, and once the echoes are in |
+| Add echo, then close with nothing chosen: the blank echo is removed. Only an echo this page added (`saveEcho` with a new id, blank), only when the v3 panel (`[data-test-echo-edit-panel]`) leaves, only when every field is still blank (`isBlankEcho`: any unknown field holding anything counts as chosen) | `dropBlankNewEcho.ts`, installed by `InventoryQualityBar.vue` | inventory-07. The classic editor has no such panel: never fires there |
+| Sort by crit value, newest, sonata set, cost (no verdicts needed: `VERDICT_SORTS` names the two that do) | `inventoryQuality.ts` `sortByEcho` | inventory-09 |
+| The pager drops First / Last where its row has under 30rem (container query), one row in the dialog and at 160 % text | `inventory.css` | responsive-03 |
+| Three or more card columns from 1536 px (`minmax(28rem, 1fr)`) | `inventory.css` | responsive-08 |
+| 44 px row actions and select box on a phone; at 360 px the four actions wrap under the heart | `inventory.css` | a11y-10 |
+
+Tests: `useInventoryQueryState.test.ts`, `dropBlankNewEcho.test.ts`, `inventoryQuality.test.ts` (`sortByEcho`); Cypress `inventoryQueryState.cy.ts`, `inventoryAddEchoClose.cy.ts`, `inventoryPager.cy.ts`, two tests in `appModalPhone.cy.ts`, one in `inventoryQuality.cy.ts`.
