@@ -1,50 +1,46 @@
 <template>
   <Nav cur-page="weapons" :disable-mobile-nav="true"></Nav>
-  <div class="wv-page" data-test-weapons>
-    <header class="wv-head">
-      <div class="wv-head__title">
-        <h1 class="wv-h1">Weapon value</h1>
+  <div class="plus-page wv-page" data-test-weapons>
+    <PlusPageHeader title="Weapon value" intro="What each signature, standard 5★ and 4★ weapon is worth on your own builds and teams — every set-up character at once, scored by this app's engine on their best rotation (enemy level 100 · 20 % RES).">
+      <template #badge>
         <!-- nothing to score, nothing to call "Saved" (gear-more-18) -->
         <span v-if="setUpCount" class="wv-source" :data-state="sourceState" data-test-weapons-source title="Read from this browser's saved data. Nothing leaves the device.">
           <span class="wv-source__dot" aria-hidden="true"></span>
           <span>{{ sourceLabel.split(" · ")[0] }}<span class="max-sm:hidden"> · this browser</span></span>
         </span>
-      </div>
-      <div class="wv-tabs" role="tablist" aria-label="Weapon value views">
+      </template>
+      <template #nav>
+        <div class="wv-tabs" role="tablist" aria-label="Weapon value views">
+          <button
+            v-for="t in TABS"
+            :key="t.key"
+            type="button"
+            role="tab"
+            class="wv-tabs__item"
+            :class="{ 'wv-tabs__item--on': prefs.tab === t.key }"
+            :aria-selected="prefs.tab === t.key"
+            :data-test-weapons-tab="t.key"
+            @click="setTab(t.key)">
+            {{ t.label }}
+          </button>
+        </div>
+      </template>
+      <template #actions>
         <button
-          v-for="t in TABS"
-          :key="t.key"
+          v-if="setUpCount"
           type="button"
-          role="tab"
-          class="wv-tabs__item"
-          :class="{ 'wv-tabs__item--on': prefs.tab === t.key }"
-          :aria-selected="prefs.tab === t.key"
-          :data-test-weapons-tab="t.key"
-          @click="setTab(t.key)">
-          {{ t.label }}
+          class="wv-refresh"
+          :disabled="busy"
+          :title="busy ? 'Scoring…' : 'Score everything again from the data as saved'"
+          data-test-weapons-recompute
+          @click="refresh(true)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-4" :class="{ 'wv-spin': busy }" aria-hidden="true">
+            <path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span class="max-sm:hidden">{{ busy ? "Scoring…" : "Recompute" }}</span>
         </button>
-      </div>
-      <button
-        v-if="setUpCount"
-        type="button"
-        class="wv-refresh"
-        :disabled="busy"
-        :title="busy ? 'Scoring…' : 'Score everything again from the data as saved'"
-        data-test-weapons-recompute
-        @click="refresh(true)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-4" :class="{ 'wv-spin': busy }" aria-hidden="true">
-          <path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-        <span class="max-sm:hidden">{{ busy ? "Scoring…" : "Recompute" }}</span>
-      </button>
-      <p class="wv-head__sub">
-        <span class="max-md:hidden">
-          What each signature, standard 5★ and 4★ weapon is worth on your own builds and teams — every set-up character at
-          once, scored by this app's engine on their best rotation (enemy level 100 · 20 % RES).
-        </span>
-        <span class="md:hidden">What each weapon adds to your own builds and teams, this app's engine.</span>
-      </p>
-    </header>
+      </template>
+    </PlusPageHeader>
 
     <section v-if="!setUpCount" data-test-weapons-empty>
       <MyRankingsEmpty
@@ -279,6 +275,7 @@
 import { computed, defineAsyncComponent, onMounted, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import Nav from "../../components/navigation/Nav.vue";
+import PlusPageHeader from "../ui/PlusPageHeader.vue";
 import { useDocumentTitle } from "../../composables/useDocumentTitle";
 import CharacterAvatar from "../display/CharacterAvatar.vue";
 import { characterShortName } from "../display/names";
@@ -430,30 +427,6 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.wv-page {
-  width: 100%;
-  max-width: 88rem;
-  margin: 0 auto;
-  padding: 1.25rem 1.5rem 2.5rem;
-}
-.wv-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.6rem 1rem;
-  margin-bottom: 1rem;
-}
-.wv-head__title {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  min-width: 0;
-}
-.wv-h1 {
-  font-size: 1.5rem;
-  font-weight: 750;
-  letter-spacing: -0.01em;
-}
 .wv-source {
   display: inline-flex;
   align-items: center;
@@ -535,11 +508,6 @@ onMounted(() => {
   to {
     transform: rotate(360deg);
   }
-}
-.wv-head__sub {
-  flex-basis: 100%;
-  font-size: 0.8rem;
-  color: oklch(var(--bc) / 0.55);
 }
 
 /* ---- KPI tiles */
@@ -977,32 +945,12 @@ onMounted(() => {
   }
 }
 @media (max-width: 767px) {
-  .wv-page {
-    /* the page end clears the Ask button through phone.css § 16 (every page's .content) */
-    padding: 0.9rem 0.75rem 2rem;
-  }
-  .wv-head {
-    gap: 0.5rem 0.6rem;
-    margin-bottom: 0.75rem;
-  }
-  .wv-h1 {
-    font-size: 1.25rem;
-  }
-  .wv-tabs {
-    order: 3;
-    flex: 1 1 100%;
-  }
   .wv-tabs__item {
     flex: 1 1 0;
     text-align: center;
   }
   .wv-refresh {
     padding: 0.4rem 0.55rem;
-  }
-  .wv-head__sub {
-    order: 4;
-    margin: 0;
-    font-size: 0.75rem;
   }
   .wv-kpis {
     gap: 0.5rem;
