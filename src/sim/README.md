@@ -6924,14 +6924,14 @@ and deletes its own; nothing here changes a figure.
 
 | Class | What it is |
 |---|---|
-| `.plus-page`, `.plus-page--narrow` | the page column: 88rem for a board of cards, 56rem for a page that is read; the gutter is `--plus-gutter` (1.5rem, 1rem on a phone). No `max-w-*` or `px-*` utility beside it: the shared class wins |
+| `.plus-page`, `--narrow`, `--wide` | the page column, centred: 88rem for a board of cards, 60rem for a page that is read, 112rem for a page whose one table or grid needs the room; the gutter is `--plus-gutter` (1.5rem, 1rem on a phone). Pages that share a switch share a width. No `max-w-*` or `px-*` utility beside it: the shared class wins |
 | `.plus-head`, `.plus-h1` | the header's parts (use `PlusPageHeader.vue`). Below 1024 px the v3 header names the page, so `.plus-h1` is kept for a screen reader only; `plus-h1--keep` shows it |
 | `.plus-seg`, `.plus-seg__item` | a segmented control's look (use `SegControl.vue`, or links for a switch between pages) |
 | `.plus-btn` + `--primary` `--ghost` `--danger` `--icon` | buttons: quiet by default, one primary per view, a destructive one that says so. 44 px on a touch screen |
 | `.plus-card`, `.plus-card--plain`, `.plus-section-title`, `.plus-section-sub` | a card and a section's heading |
-| `.plus-num`, `.plus-muted`, `.plus-link`, `.plus-stats`, `.plus-notices` | tabular digits, secondary text, a link in text, the tile grid, a stack of notices |
+| `.plus-num`, `.plus-muted`, `.plus-prose`, `.plus-link`, `.plus-stats`, `.plus-notices` | tabular digits, secondary text, a block of explanation held to 75 characters a line, a link in text, the tile grid, a stack of notices |
 
-Tokens: `--plus-page-max`, `--plus-page-narrow`, `--plus-gutter`, `--plus-r-control` (0.55rem), `--plus-r-card`
+Tokens: `--plus-page-max`, `--plus-page-narrow`, `--plus-page-wide`, `--plus-gutter`, `--plus-r-control` (0.55rem), `--plus-r-card`
 (0.9rem), `--plus-fs-title` / `-section` / `-body` / `-small` / `-micro` (0.72rem is the floor: nothing a reader
 needs is set smaller), `--plus-tap` (44px, in px on purpose: a phone that draws text at 130 % would grow a rem).
 

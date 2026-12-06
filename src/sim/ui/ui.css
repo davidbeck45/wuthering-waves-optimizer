@@ -13,9 +13,11 @@
      style.css), so do not put `max-w-*` or `px-*` on a `.plus-page`. */
 
 :root {
-  /* the two column widths a plus page may have: a board of cards, or a page that is read */
+  /* the three column widths a plus page may have, each centred: a page that is read, a board of cards, and a page
+     whose one table or grid needs the room. Pages that share a switch share a width, so the switch does not move. */
+  --plus-page-narrow: 60rem;
   --plus-page-max: 88rem;
-  --plus-page-narrow: 56rem;
+  --plus-page-wide: 112rem;
   --plus-gutter: 1.5rem;
   /* two radii: something you press, something that holds content */
   --plus-r-control: 0.55rem;
@@ -45,6 +47,9 @@
 }
 .plus-page--narrow {
   max-width: var(--plus-page-narrow);
+}
+.plus-page--wide {
+  max-width: var(--plus-page-wide);
 }
 @media (max-width: 639.98px) {
   .plus-page {
@@ -86,7 +91,7 @@
   display: flex;
   align-items: flex-end;
   gap: 0.5rem;
-  max-width: 52rem;
+  max-width: 75ch;
   font-size: var(--plus-fs-body);
   line-height: 1.5;
   color: oklch(var(--bc) / 0.72);
@@ -335,6 +340,11 @@ body:has(.nav-phone-header) .plus-head__title:not(:has(> :not(.plus-h1:not(.plus
 }
 .plus-muted {
   color: oklch(var(--bc) / 0.7);
+}
+/* a block of explanation: a line a reader can follow (the pages ran to 150 to 200 characters on a desktop) */
+.plus-prose {
+  max-width: 75ch;
+  line-height: 1.55;
 }
 /* a link inside running text on a plus page */
 .plus-link {
