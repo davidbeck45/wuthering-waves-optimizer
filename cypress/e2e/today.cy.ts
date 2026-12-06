@@ -227,7 +227,11 @@ describe("Today", () => {
     cy.get('[data-test-today-ending-cycle="ww"]').should("not.exist");
     cy.get('[data-test-today-cycle="toa"]').should("contain.text", "16h 0m");
     // the Today strip on /account counts the same list: the soonest one, then "+n" for the rest (it left the Tower
-    // out, one fewer than /today's Ending soon, batch 21 check)
+    // out, one fewer than /today's Ending soon, batch 21 check). The count is read once the patch notes' events are
+    // on the page: until then the card holds the hand-entered double drop and the Tower only, while the news cache
+    // the strip reads is written when the news is in (the page shows it once the banners are in too). Read right
+    // after the Tower's row, this compared 2 with 8: red 3 of 3 on a built site, 1 of 3 on the dev server (2026-12-06).
+    cy.get('[data-test-today-ending] [data-test-today-event="Echo Erase"]').should("exist");
     cy.get("[data-test-today-ending] .td-count").invoke("text").then((count) => {
       cy.visit("/account", seed({ today: { timeMode: "server" }, account: true }));
       cy.get("[data-test-today-card] .td-strip__more").should("have.text", `+${Number(count.trim()) - 1}`);
