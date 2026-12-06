@@ -538,7 +538,7 @@ function onRowClick(event: MouseEvent, c: CharacterRank): void {
   gap: 0.25rem;
   font-family: inherit;
   color: oklch(var(--bc));
-  background: color-mix(in oklab, oklch(var(--wa)) 30%, oklch(var(--b1)));
+  background: color-mix(in oklab, oklch(var(--wa)) 15%, oklch(var(--b1)));
   box-shadow: inset 0 0 0 1px oklch(var(--wa) / 0.7);
 }
 .mr-panel__conflicts {

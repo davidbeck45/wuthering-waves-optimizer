@@ -718,4 +718,14 @@ describe("The sweep's last colour misses read on all nine themes", () => {
     );
     measureAll("[data-test-today-timeline] [data-test-sweep] .td-tl__bar-text");
   });
+
+  it("/my-rankings' \"Reads too high\" pill on its warning wash", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/my-rankings", seed({ theme: "dark" }));
+    cy.get("[data-test-my-rankings-characters]", ENGINE).should("exist");
+    noMotion();
+    // before: 3.56 : 1 in dark (full ink on a 30 % warning mix)
+    copyInto("[data-test-my-rankings-characters] th", '<span data-test-sweep class="mr-pill mr-pill--warn">Reads too high</span>');
+    measureAll("[data-test-my-rankings-characters] [data-test-sweep]");
+  });
 });
