@@ -1408,4 +1408,26 @@ describe("phone layout", () => {
     });
     expectNoHorizontalScroll("/roster-value");
   });
+  it("gives a saved team's heart and Delete team on /teams a finger-sized target at 412 px and 130 % text", () => {
+    const team = { id: "pl-heart", name: "Phone team · Cartethyia", characterIds: ["Cartethyia", "Ciaccona", "Chisa"], buildIds: [null, null, null], actions: [], duration: 25, enemyConfig: {} };
+    const seed = v3Phone(1.3);
+    cy.viewport(412, 915);
+    cy.visit("/teams", {
+      ...seed,
+      onBeforeLoad(win: Window) {
+        seed.onBeforeLoad(win);
+        win.localStorage.setItem("teamRotations", JSON.stringify({ teams: [team], favoriteTeamIds: [], favoritePresetNames: [] }));
+        win.sessionStorage.removeItem("teamRotationsActiveTeamId");
+      },
+    });
+    cy.get(`[data-test-team-rotations-delete="${team.name}"]`).filter(":visible").should(($del) => {
+      const del = $del[0]!.getBoundingClientRect();
+      const heart = $del[0]!.parentElement!.querySelector(".favorite-heart-button")!.getBoundingClientRect();
+      expect(del.height, "Delete team's height").to.be.at.least(40);
+      expect(del.width, "Delete team's width").to.be.at.least(40);
+      expect(heart.width, "the heart's width").to.be.at.least(40);
+      expect(heart.height, "the heart's height").to.be.at.least(40);
+    });
+    expectNoHorizontalScroll("/teams");
+  });
 });

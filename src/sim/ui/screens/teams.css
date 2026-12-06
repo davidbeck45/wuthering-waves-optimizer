@@ -51,3 +51,14 @@
 .page-team-rotations [data-test-team-rotation-slot-stat="energyRegen"] > span::before {
   content: "Energy Regen";
 }
+/* a saved team's row of buttons on a phone (412 px at 130 % text): the heart was 28 px wide and Delete team 31 px
+   tall, 4 px apart. Both take 44 px, the row its 44 px height. */
+@media (max-width: 767px) {
+  .page-team-rotations .favorite-heart-button--ghost {
+    min-width: 44px;
+  }
+  .page-team-rotations [data-test-team-rotations-delete] {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
