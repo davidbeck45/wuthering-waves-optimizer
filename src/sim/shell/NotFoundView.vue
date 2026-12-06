@@ -1,20 +1,18 @@
 <template>
   <Nav cur-page="not-found" :disable-mobile-nav="true"></Nav>
-  <div class="wt-404" data-test-not-found>
-    <header class="wt-404__head">
-      <span class="wt-404__icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="9" />
-          <path d="M15.5 8.5l-2 5-5 2 2-5 5-2z" />
-        </svg>
-      </span>
-      <div class="min-w-0">
-        <h1 class="wt-404__h1">Page not found</h1>
-        <p class="wt-404__sub">
-          There's no page at <code class="wt-404__path" data-test-not-found-path>{{ requested }}</code>. The link may be old, or the address has a typo.
-        </p>
-      </div>
-    </header>
+  <div class="wt-404 plus-page plus-page--narrow" data-test-not-found>
+    <!-- the shared page header (ui/PlusPageHeader.vue); the title stays on a phone too: the phone header has no name for this page -->
+    <PlusPageHeader title="Page not found" keep-title>
+      <template #icon>
+        <span class="wt-404__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M15.5 8.5l-2 5-5 2 2-5 5-2z" />
+          </svg>
+        </span>
+      </template>
+      There's no page at <code class="wt-404__path" data-test-not-found-path>{{ requested }}</code>. The link may be old, or the address has a typo.
+    </PlusPageHeader>
 
     <RouterLink v-if="suggestion" :to="suggestion.path" class="wt-404__suggest" data-test-not-found-suggest>
       <span class="wt-404__suggest-label">Did you mean</span>
@@ -43,7 +41,7 @@
 
     <section class="wt-404__more" aria-labelledby="wt-404-more">
       <h2 id="wt-404-more" class="wt-404__h2">Tools+ pages</h2>
-      <p class="wt-404__hint">The rest of what Wuthering Tools+ adds to the calculator. The full list opens from the Tools+ menu on every page: Tools+ in the side bar, or the bar-chart icon at the top.</p>
+      <p class="wt-404__hint">The rest of what Wuthering Tools+ adds to the calculator. The full list opens from the Tools+ menu on every page: Tools+ in the side bar, or at the top of the screen on a phone.</p>
       <ul class="wt-404__grid">
         <li v-for="page in morePages" :key="page.path">
           <RouterLink :to="page.path" class="wt-404__page" :data-test-not-found-page="page.path">
@@ -74,6 +72,7 @@ import { closestPage } from "./notFound";
 import { CORE_PAGES } from "./paletteItems";
 import { PLUS_PAGES } from "./plusPages";
 import { modKeyLabel } from "./shellDom";
+import PlusPageHeader from "../ui/PlusPageHeader.vue";
 
 useDocumentTitle("Page not found — Wuthering Waves Calculator & Optimizer");
 
@@ -97,36 +96,17 @@ const morePages = computed(() => {
 
 <style scoped>
 .wt-404 {
-  max-width: 64rem;
-  margin: 0 auto;
-  padding: 2rem 1.5rem 3rem;
   color: oklch(var(--bc));
-}
-.wt-404__head {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.9rem;
 }
 .wt-404__icon {
   display: inline-flex;
   flex-shrink: 0;
-  width: 3rem;
-  height: 3rem;
-  padding: 0.6rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0.5rem;
   border-radius: 0.9rem;
   color: oklch(var(--p));
   background: oklch(var(--p) / 0.12);
-}
-.wt-404__h1 {
-  font-size: 1.75rem;
-  font-weight: 700;
-  line-height: 1.2;
-}
-.wt-404__sub {
-  margin-top: 0.35rem;
-  font-size: 0.95rem;
-  line-height: 1.5;
-  color: oklch(var(--bc) / 0.7);
 }
 .wt-404__path {
   padding: 0.05rem 0.35rem;
@@ -260,12 +240,6 @@ const morePages = computed(() => {
   color: inherit;
 }
 @media (max-width: 767px) {
-  .wt-404 {
-    padding: 1.25rem 1rem 2rem;
-  }
-  .wt-404__h1 {
-    font-size: 1.4rem;
-  }
   .wt-404__main,
   .wt-404__grid {
     grid-template-columns: minmax(0, 1fr);

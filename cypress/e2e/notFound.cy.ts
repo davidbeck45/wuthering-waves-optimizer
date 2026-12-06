@@ -89,3 +89,13 @@ describe("page not found", () => {
     }
   });
 });
+
+describe("the 404 page on the shared page pieces (batch 21)", () => {
+  it("uses the read width and the shared header, its title kept on a phone", () => {
+    cy.viewport(412, 915);
+    cy.visit("/acount");
+    cy.get("[data-test-not-found].plus-page.plus-page--narrow", { timeout: 60000 }).should("exist");
+    cy.get("[data-test-not-found] [data-test-plus-head] h1").should("be.visible").and("have.text", "Page not found");
+    cy.get("[data-test-not-found-path]").should("have.text", "/acount");
+  });
+});
