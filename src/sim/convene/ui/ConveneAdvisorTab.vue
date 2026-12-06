@@ -364,7 +364,7 @@ function accountKey(): string {
 }
 
 const scoredTitle = computed(() =>
-  scoredAt.value == null ? undefined : `Scored on ${fmtDateTime(scoredAt.value)} on your builds as they are now. Shown without scoring again because nothing it reads has changed since; Score again scores it fresh.`,
+  scoredAt.value == null ? undefined : `Scored on ${fmtDateTime(scoredAt.value)} on your builds as they are now. Shown without scoring again because nothing it reads has changed since; press ${SCORE_AGAIN} for a fresh one.`,
 );
 
 async function score(force = false): Promise<void> {
