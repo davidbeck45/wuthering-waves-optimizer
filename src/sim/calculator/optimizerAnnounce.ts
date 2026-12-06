@@ -3,13 +3,17 @@
 // Ryan's optimizer swaps its running view for the results when a run ends, and nothing tells a screen reader: the
 // result arrives in silence. A press on "Run Optimizer" (or "Run again" on stale results) starts a watch on the page;
 // when the results view appears it announces "Optimizer finished: 13,240 loadouts checked" through the shell's
-// polite region (a11y/announcer.ts) and stops. Nothing watches the page until such a press, and the watch gives up
-// after ten minutes.
+// polite region (a11y/announcer.ts) and stops. A run that ends in the setup view instead says so too: "Optimizer
+// finished: " and Ryan's own reason when it found no loadout, "Optimizer stopped: no results" after Cancel or an
+// error. Nothing watches the page until such a press, and the watch gives up after ten minutes.
 
 import { announce } from "../a11y/announcer";
 
 export const RUN_BUTTONS = "[data-test-optimizer-workspace-optimize-btn], [data-test-optimizer-rerun]";
 const RESULTS = "[data-test-optimizer-workspace-results]";
+const EMPTY_REASON = "[data-test-optimizer-workspace-empty-reason]";
+const SETUP = "[data-test-optimizer-workspace-optimize-btn]";
+export const STOPPED_TEXT = "Optimizer stopped: no results";
 const LIMIT_MS = 10 * 60 * 1000;
 
 /** The sentence for a results view: its own "Evaluated N loadouts" count when it shows one. */
@@ -44,10 +48,21 @@ export function installOptimizerAnnounce(
         sawRunning = true;
         return;
       }
+      if (!sawRunning) return;
       const results = doc.querySelector(RESULTS);
-      if (sawRunning && results) {
+      if (results) {
         stop();
         say(finishedText(results));
+        return;
+      }
+      // back in the setup view: no loadout found (Ryan's reason above the setup), or cancelled / failed
+      const reason = doc.querySelector(EMPTY_REASON)?.textContent?.replace(/\s+/g, " ").trim();
+      if (reason) {
+        stop();
+        say(`Optimizer finished: ${reason}`);
+      } else if (doc.querySelector(SETUP)) {
+        stop();
+        say(STOPPED_TEXT);
       }
     });
     observer.observe(doc.body, { childList: true, subtree: true });

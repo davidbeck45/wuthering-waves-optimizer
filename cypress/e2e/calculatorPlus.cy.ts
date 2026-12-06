@@ -125,7 +125,13 @@ describe("plus on Ryan's calculator", () => {
     const OPEN = "dialog.app-modal[open]";
     pressUntilOpen(BROWSE, `${OPEN} [data-test-workspace-echoes-browser-list]`);
     const seen: string[] = [];
+    let pressedAt = Date.now();
     cy.get("body", { timeout: 60000 }).should(($body) => {
+      // the dialog may go away with the calculator's thrown-away first mount: press again
+      if (!$body.find(`${OPEN} [data-test-workspace-echoes-browser-sort]`).length && Date.now() - pressedAt > 3000) {
+        pressedAt = Date.now();
+        ($body.find(BROWSE).filter(":visible")[0] as HTMLElement | undefined)?.click();
+      }
       const list = $body.find(`${OPEN} [data-test-workspace-echoes-browser-list]`)[0];
       if (list && getComputedStyle(list).visibility === "visible") {
         const sort = $body.find(`${OPEN} [data-test-workspace-echoes-browser-sort]`)[0] as HTMLSelectElement;

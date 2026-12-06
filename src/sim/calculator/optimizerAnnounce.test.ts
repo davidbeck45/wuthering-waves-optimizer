@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { finishedText, installOptimizerAnnounce } from "./optimizerAnnounce";
+import { STOPPED_TEXT, finishedText, installOptimizerAnnounce } from "./optimizerAnnounce";
 
 const flush = () => new Promise((r) => setTimeout(r, 0));
 let undo: () => void = () => {};
@@ -51,5 +51,26 @@ describe("optimizer finished announcement", () => {
     host.appendChild(document.createElement("span"));
     await flush();
     expect(said).toHaveLength(1);
+  });
+
+  it("says the run ended without results: Ryan's reason when none was found, stopped after Cancel or an error", async () => {
+    const said: string[] = [];
+    undo = installOptimizerAnnounce(document, (t) => said.push(t));
+    const host = document.createElement("main");
+    document.body.appendChild(host);
+    const setup = (reason?: string) =>
+      `${reason ? `<p data-test-optimizer-workspace-empty-reason> ${reason} </p>` : ""}<button data-test-optimizer-workspace-optimize-btn>Run Optimizer</button>`;
+    for (const reason of ["No loadout fits these filters.", undefined]) {
+      host.innerHTML = setup();
+      (host.querySelector("button") as HTMLButtonElement).click();
+      host.innerHTML = "";
+      host.appendChild(view("running"));
+      await flush();
+      host.innerHTML = setup(reason);
+      await flush();
+      host.appendChild(document.createElement("span"));
+      await flush();
+    }
+    expect(said).toEqual(["Optimizer finished: No loadout fits these filters.", STOPPED_TEXT]);
   });
 });
