@@ -261,6 +261,12 @@ html[data-theme-style="light"] .opacity-90:has(:is(.Highlight, .highlight, .inga
 .nav-rail .nav-rail__item:not(.nav-rail__item--active):not(:hover) {
   opacity: max(0.7, var(--wt-muted));
 }
+/* the same 0.7 on the section tabs above a page (/info's "Guides", the calculator's "Weapon": 4.48 : 1 in dark) and on
+   his phone bottom bar (4.48 in dark, 4.21 in nord, 4 of its 5 labels) */
+.nav-section-tabs > button.opacity-70:not(:hover),
+.nav-bottom-bar .nav-bottom-bar__item:not(.nav-bottom-bar__item--active) {
+  opacity: max(0.7, var(--wt-muted));
+}
 
 /* D4: Ryan's rail menus (theme, More) and DaisyUI dropdown and menu items show focus only as a faint fill. */
 :is(.dropdown-content, .menu) :is(a, button, [tabindex]):focus-visible {

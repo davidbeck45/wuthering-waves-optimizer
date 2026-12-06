@@ -184,6 +184,9 @@ describe("the rail's inactive labels (a11y-08, batch 21)", () => {
   it("floors Ryan's 0.7 opacity at the theme's muted alpha, not while hovered or on the active page", () => {
     expect(css).toMatch(/\.nav-rail \.nav-rail__item:not\(\.nav-rail__item--active\):not\(:hover\) \{\s*opacity: max\(0\.7, var\(--wt-muted\)\);/);
   });
+  it("does the same for the section tabs and the phone bottom bar", () => {
+    expect(css).toMatch(/\.nav-section-tabs > button\.opacity-70:not\(:hover\),\s*\.nav-bottom-bar \.nav-bottom-bar__item:not\(\.nav-bottom-bar__item--active\) \{\s*opacity: max\(0\.7, var\(--wt-muted\)\);/);
+  });
   it.each(THEME_OPTIONS)("%s: an inactive label reads at 4.5 : 1 on the rail (base-300)", (theme) => {
     const v = varsOf(theme);
     const alpha = Math.max(0.7, parseFloat(tokensOf(theme)["--wt-muted"]!));
