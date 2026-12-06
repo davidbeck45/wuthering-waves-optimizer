@@ -34,6 +34,7 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
+import { fmtCompact } from "../display/format";
 import type { KillTime, RotationModel } from "./extract";
 import { spanOf } from "./span";
 import { curvePoints, damageAt, hpText, xOf, type Scale } from "./timelineScale";
@@ -41,7 +42,8 @@ import { curvePoints, damageAt, hpText, xOf, type Scale } from "./timelineScale"
 const props = defineProps<{ model: RotationModel; scale: Scale; hp: number[] }>();
 
 const H = 120;
-const compact = (n: number): string => (n >= 1e6 ? `${(n / 1e6).toFixed(2)}M` : n >= 1e3 ? `${(n / 1e3).toFixed(1)}k` : String(Math.round(n)));
+// one formatter for every figure (display/format.ts): "19.5K", "378K", "7.41M"
+const compact = fmtCompact;
 
 const kills = computed<KillTime[]>(() => props.hp.map((hp) => props.model.killAt(hp)).filter((k): k is KillTime => !!k));
 const start = computed(() => damageAt(props.model, props.scale.from));

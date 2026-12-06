@@ -103,6 +103,7 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from "vue";
+import { fmtCompact } from "../display/format";
 import { useRouter } from "vue-router";
 import { useToast } from "../../composables/useToast";
 import { installSheetBackGuard } from "../shell/askBackGuard";
@@ -133,7 +134,8 @@ const openerTitle = computed(() => {
 const loopCount = computed(() => props.plan.sectionSeconds.length - 1);
 const budgetLoops = computed(() => loopsIn(120, opener.value?.seconds ?? 0, props.plan.loopTarget));
 const hueOf = (i: number): string => props.hues.get(members.value[i]?.name ?? "") ?? "";
-const compact = (n: number): string => (n >= 1e6 ? `${(n / 1e6).toFixed(2)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}k` : String(Math.round(n)));
+// one formatter for every figure (display/format.ts): "19.5K", "378K", "7.41M"
+const compact = fmtCompact;
 
 const pip = usePip();
 const playOpen = ref(false);

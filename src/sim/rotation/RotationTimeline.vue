@@ -88,6 +88,7 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { fmtCompact } from "../display/format";
 import BuffUptimeTable from "./BuffUptimeTable.vue";
 import type { CuePlan } from "./cueModel";
 import CumulativeStrip from "./CumulativeStrip.vue";
@@ -241,5 +242,6 @@ function onUp(): void {
 
 const hueOf = (i: number): string => props.hues.get(props.model.run.members[i]?.name ?? "") ?? "";
 const memberName = (i: number): string => props.model.run.members[i]?.name ?? "";
-const compact = (n: number): string => (n >= 1e6 ? `${(n / 1e6).toFixed(2)}M` : n >= 1e3 ? `${(n / 1e3).toFixed(1)}k` : String(Math.round(n)));
+// one formatter for every figure (display/format.ts): "19.5K", "378K", "7.41M"
+const compact = fmtCompact;
 </script>

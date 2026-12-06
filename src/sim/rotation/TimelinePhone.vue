@@ -93,6 +93,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import { fmtCompact } from "../display/format";
 import type { RunMember } from "../engine/rileyRun";
 import { durationText, type CuePlan } from "./cueModel";
 import { covered, uptime, type BuffGroup, type CheckpointKind, type KillTime, type RotationModel } from "./extract";
@@ -109,7 +110,8 @@ const members = computed<RunMember[]>(() => props.model.run.members);
 const hueOf = (i: number): string => props.hues.get(members.value[i]?.name ?? "") ?? "";
 const hueOfName = (n: string): string => props.hues.get(n) ?? "";
 const fps = computed(() => props.model.fps);
-const compact = (n: number): string => (n >= 1e6 ? `${(n / 1e6).toFixed(2)}M` : n >= 1e3 ? `${(n / 1e3).toFixed(1)}k` : String(Math.round(n)));
+// one formatter for every figure (display/format.ts): "19.5K", "378K", "7.41M"
+const compact = fmtCompact;
 const fightTotal = computed(() => props.model.fightTotal);
 
 const visitsIn = computed(() => props.model.visits.filter((v) => !v.wrap && v.end > props.range.from && v.start < props.range.to));

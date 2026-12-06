@@ -33,6 +33,7 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
+import { fmtCompact } from "../display/format";
 import { clockOf, type RotationModel } from "./extract";
 import { fightFramesOf, spanOf, vsFightText, type SpanPart } from "./span";
 
@@ -52,7 +53,8 @@ const versus = computed(() => vsFightText(span.value));
 const title = computed(() => (props.kind === "zoom" ? "Your span" : props.label));
 const hueOf = (p: SpanPart): string => (p.member >= 0 ? props.hues.get(p.name) ?? "" : "");
 const int = (n: number): string => Math.round(n).toLocaleString("en-US");
-const compact = (n: number): string => (n >= 1e6 ? `${(n / 1e6).toFixed(2)}M` : n >= 1e3 ? `${(n / 1e3).toFixed(1)}k` : String(Math.round(n)));
+// one formatter for every figure (display/format.ts): "19.5K", "378K", "7.41M"
+const compact = fmtCompact;
 /** a share under half a percent still dealt damage: "<1 %", never "0 %" */
 const shareText = (s: number): string => (s > 0 && s < 0.005 ? "<1 %" : `${Math.round(s * 100)} %`);
 </script>
