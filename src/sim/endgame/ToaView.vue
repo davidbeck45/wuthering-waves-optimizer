@@ -309,6 +309,11 @@ const progressValue = computed(() => {
 </script>
 
 <style scoped>
+/* a tab's label and its "24★" stay on one line: DaisyUI's .tab wraps its children, and with a few px less room
+   (360 px with a scrollbar, 130 % text) the stars dropped under "Plan", an 83 px tall tab */
+[data-test-toa-tabs] > .tab {
+  flex-wrap: nowrap;
+}
 /* the title stays at the top of its row, where every other page has it: centred against the tall season card it sat
    about 25 px lower at 1440 px, and jumped moving between pages */
 .toa :deep(.plus-head__title) {
