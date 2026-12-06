@@ -7,7 +7,7 @@
 // page lists no Shell Credits per step).
 import { describe, expect, it } from "vitest";
 import table from "./data/materials.json";
-import { costToMax, hasSavedProgress, parseLevel, savedProgressOf, unsavedWords, type CostToMax, type MaterialsData } from "./costToMax";
+import { costToMax, hasSavedProgress, levelOneNote, parseLevel, savedProgressOf, unsavedWords, type CostToMax, type MaterialsData } from "./costToMax";
 import { characterPickerRoster } from "../../characters/characters";
 import { getWeaponsByType } from "../../weapons/weapons";
 
@@ -303,5 +303,16 @@ describe("from saved levels", () => {
 
   it("an unknown character has no entry", () => {
     expect(costToMax(data, "Nobody", savedProgressOf({}), { from: "scratch" })).toBeNull();
+  });
+});
+
+describe("levelOneNote (batch 21, account-05)", () => {
+  it("says the figures count from level 1 only when nothing is saved and the view is From level 1", () => {
+    expect(levelOneNote("Aemeath", false, "scratch")).toBe(
+      "Aemeath's levels are not saved in this app, so this counts from level 1. Set Aemeath's level, Forte and weapon level in the calculator for what is really left.",
+    );
+    expect(levelOneNote("Aemeath", true, "scratch")).toBeNull(); // the player chose From level 1 over saved levels
+    expect(levelOneNote("Aemeath", false, "saved")).toBeNull(); // the saved view has its own note
+    expect(levelOneNote("Aemeath", false, "custom")).toBeNull();
   });
 });

@@ -32,6 +32,10 @@
       The cost table (version {{ data.gameVersion }}) has no entry for {{ name }} yet.
     </p>
     <template v-else>
+      <p v-if="levelOne" class="mat__note mat__note--warn" data-test-cost-level-one>
+        {{ levelOne }}
+        <button type="button" class="mat-link" data-test-cost-set @click="emit('calculator')">Open in the calculator</button>
+      </p>
       <p v-if="from === 'saved' && !savedAnything && unsaved" class="mat__note mat__note--warn" data-test-cost-assumed>
         The calculator has not saved {{ name }}'s {{ unsaved }}, so it assumes the maximum. Set the real values in the calculator, or count from level 1.
       </p>
@@ -91,10 +95,11 @@ import { computed, ref, useId, watch } from "vue";
 import { storeToRefs } from "pinia";
 import { useCharacterStore } from "../../stores/character";
 import { weaponDisplayName } from "../display/names";
-import { costToMax, count, hasSavedProgress, savedProgressOf, unsavedWords, type CostPart, type MaterialsData } from "./costToMax";
+import { costToMax, count, hasSavedProgress, levelOneNote, savedProgressOf, unsavedWords, type CostPart, type MaterialsData } from "./costToMax";
 import { loadMaterials } from "./materialsData";
 
 const props = defineProps<{ characterKey: string; name: string }>();
+const emit = defineEmits<{ calculator: [] }>();
 
 const characterStore = useCharacterStore();
 const { characters } = storeToRefs(characterStore) as unknown as { characters: { value: Record<string, Record<string, any>> } };
@@ -111,6 +116,7 @@ const savedAnything = computed(() => hasSavedProgress(saved.value));
 /** opens on the saved levels when anything below the top is saved, else from level 1 (with nothing saved the saved
  *  view would read "nothing left" for everyone) */
 const from = ref<"saved" | "scratch">(savedAnything.value ? "saved" : "scratch");
+const levelOne = computed(() => levelOneNote(props.name, savedAnything.value, from.value));
 watch(
   () => props.characterKey,
   () => (from.value = savedAnything.value ? "saved" : "scratch"),
@@ -181,6 +187,14 @@ function notes(p: CostPart): string[] {
   font-size: 0.72rem;
   line-height: 1.4;
   color: oklch(var(--bc) / 0.8);
+}
+.mat-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 .mat__note--warn {
   padding: 0.4rem 0.55rem;

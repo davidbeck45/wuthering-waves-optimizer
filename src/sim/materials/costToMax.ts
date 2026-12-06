@@ -115,6 +115,13 @@ export function hasSavedProgress(p: SavedProgress): boolean {
   return Boolean((lv && lv.level < 90) || Object.values(p.talents).some((v) => (v ?? 10) < 10) || (wl && wl.level < 90));
 }
 
+/** The line over "From level 1" when nothing is saved below the top, so the drawer had no choice but to open there: the
+ *  figures are a new character's, not what is left on this one (batch 21, account-05). null when it does not apply. */
+export function levelOneNote(name: string, savedAnything: boolean, from: string): string | null {
+  if (savedAnything || from !== "scratch") return null;
+  return `${name}'s levels are not saved in this app, so this counts from level 1. Set ${name}'s level, Forte and weapon level in the calculator for what is really left.`;
+}
+
 /** What the saved view takes on trust, for its note: only the values the store really lacks ("level or weapon level"),
  *  "" when it lacks none. All five Forte skills saved at 10 are saved, even though nothing sits below the top; a
  *  character with no weapon has no weapon level to miss. */

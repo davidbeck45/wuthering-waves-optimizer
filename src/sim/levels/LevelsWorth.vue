@@ -18,6 +18,11 @@
       What each level-up still open adds to {{ plan ? measureWord(plan.basis) : "damage" }} on {{ name }}'s build, and what it costs<template v-if="from === 'scratch'">: counted from a new {{ name }} at level 1<template v-if="weaponName"> with {{ weaponName }} at level 1</template>, wearing this build's echoes</template><template v-else-if="from === 'custom'">: counted from the levels you set here</template>.
     </p>
 
+    <p v-if="levelOne" class="lw__note lw__note--warn" data-test-levels-level-one>
+      {{ levelOne }}
+      <button type="button" class="lw-link" data-test-levels-level-one-set @click="emit('calculator')">Open in the calculator</button>
+    </p>
+
     <!-- a what-if: where the character stands in game, for an account whose calculator has no levels saved -->
     <div v-if="from === 'custom' && tryFields.length" class="lw-try" data-test-levels-try>
       <p class="lw__note">
@@ -159,7 +164,7 @@ import { useTeamRotationsStore } from "../../stores/teamRotations";
 import { weaponDisplayName } from "../display/names";
 import { parsePresetName } from "../presets/presetName";
 import { autoTeamBuffs } from "../teamContext/autoTeamBuffs";
-import { count, hasSavedProgress, savedProgressOf, type MaterialsData } from "../materials/costToMax";
+import { count, hasSavedProgress, levelOneNote, savedProgressOf, type MaterialsData } from "../materials/costToMax";
 import { loadMaterials } from "../materials/materialsData";
 import type { CharacterRank, TeamRank } from "../myRankings/rankRoster";
 import { assumedWords, BASIS_WORDS, inertText, levelPlan, type LevelPlan } from "./levelPlan";
@@ -201,6 +206,7 @@ const saved = computed(() => savedProgressOf(characters.value?.[props.characterK
 /** opens on the saved levels when anything below the top is saved, else from level 1, as Cost to max does: with
  *  nothing saved the calculator runs the top everywhere and the saved view has nothing to list */
 const from = ref<"saved" | "scratch" | "custom">(hasSavedProgress(saved.value) ? "saved" : "scratch");
+const levelOne = computed(() => levelOneNote(props.name, hasSavedProgress(saved.value), from.value));
 const view = ref<"list" | "path">("list");
 /** how the order picks its next step: the most gain per Shell Credit, or the biggest gain (one tap away) */
 const pathOrder = ref<"value" | "gain">("value");

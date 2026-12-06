@@ -118,7 +118,7 @@
       </section>
 
       <!-- what it takes to raise them: level, Forte, inherents / stat bonuses, weapon (src/sim/materials/) -->
-      <MaterialsCostToMax :key="card.id" class="dr__section" :character-key="card.id" :name="shortName" />
+      <MaterialsCostToMax :key="card.id" class="dr__section" :character-key="card.id" :name="shortName" @calculator="emit('calculator', card.id)" />
 
       <!-- which level-up to do first: what each one adds on this build and what it costs (src/sim/levels/) -->
       <LevelsWorth
