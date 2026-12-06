@@ -35,7 +35,7 @@ describe("RealTeamBuffsCard", () => {
   });
 
   it("a fill still deriving when the character changes writes to the character it was tapped for, not the next one", async () => {
-    const { default: Card } = await import("./RealTeamBuffsCard.vue");
+    const { default: Card } = await import("./RealTeamBuffsPanel.vue");
     const store = useCharacterStore() as any;
     store.characters = {
       Carlotta: { teamBuffs: { selectedCharacter1: "Iuno", selectedCharacter2: "Shorekeeper", buffs: {} } },
@@ -72,7 +72,7 @@ describe("RealTeamBuffsCard", () => {
   });
 
   it("the card's own reading of one character never shows on the next one", async () => {
-    const { default: Card } = await import("./RealTeamBuffsCard.vue");
+    const { default: Card } = await import("./RealTeamBuffsPanel.vue");
     const store = useCharacterStore() as any;
     store.characters = {
       Carlotta: { teamBuffs: { selectedCharacter1: "Iuno", selectedCharacter2: "Shorekeeper", buffs: {} } },
@@ -93,7 +93,7 @@ describe("RealTeamBuffsCard", () => {
   });
 
   it("reads again when an echo a teammate wears is edited in the inventory (her Energy Regen moves a buff), not only when her record changes", async () => {
-    const { default: Card } = await import("./RealTeamBuffsCard.vue");
+    const { default: Card } = await import("./RealTeamBuffsPanel.vue");
     const store = useCharacterStore() as any;
     const inventory = useInventoryStore() as any;
     inventory.echoes = [{ echoId: "sk-0", echo: "Hurriclaw", echoSubStatsType1: "EnergyRegen", echoSubStatsValue1: 6.8 }];
