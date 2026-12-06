@@ -1,0 +1,188 @@
+// Wuthering Tools+ — names for Ryan's unnamed controls (batch 21: a11y-09, inventory-08 names, calc-13;
+// src/sim/README.md, "Contrast, focus and keyboard").
+//
+// A screen reader announced the calculator's five Forte sliders as "slider 10", its Resonance Chain toggles as
+// "switch", the inventory's 37 sonata set filters and the character picker's element and weapon filters as "button"
+// (an icon with no alt), Updates' search box as "edit text", and read 143 set icons by their file names. Those are
+// Ryan's components: rather than edit his files (a merge conflict every week), this patches **attributes only**
+// (aria-label, aria-pressed, alt) on his DOM from outside, never text or structure, and never where he has given a
+// name himself. What it sets carries `data-wt-named`, so a later pass may refresh it (a filter's pressed state).
+//
+// Cost: it runs on Ryan's pages only (html without data-wt-plus). A MutationObserver and a click listener only
+// schedule one pass (at most one every 250 ms); a pass is a handful of querySelectorAll calls that find nothing on
+// a page without these controls.
+
+const OURS = "data-wt-named";
+const THROTTLE_MS = 250;
+
+/** Ryan's maps (characters.ts, echoes/stats.ts), loaded on the first pass that needs them: the pages that show these
+ *  filters have loaded both modules already, so the import is a cache hit. */
+interface Maps {
+  setLabel: Record<string, string>;
+  elementByIcon: Map<string, string>;
+}
+let maps: Maps | null = null;
+let loading: Promise<void> | null = null;
+function loadMaps(onReady: () => void): void {
+  if (maps || loading) return;
+  loading = Promise.all([import("../../echoes/stats"), import("../../characters/characters")])
+    .then(([stats, chars]) => {
+      const elementByIcon = new Map<string, string>();
+      for (const [element, src] of Object.entries(chars.characterElementsSetImageMap)) elementByIcon.set(basename(src), element);
+      maps = { setLabel: stats.echoSetLabelMap, elementByIcon };
+      onReady();
+    })
+    .catch(() => {
+      loading = null; // a failed chunk load: the next pass tries again; the fallbacks below name the controls meanwhile
+    });
+}
+/** For tests: give the maps directly. */
+export function setNameMaps(m: Maps | null): void {
+  maps = m;
+}
+
+function basename(src: string): string {
+  const file = src.split(/[?#]/)[0]!.split("/").pop() ?? "";
+  return file.replace(/\.[a-z0-9]+$/i, "");
+}
+/** "FreezingFrost" → "Freezing Frost" (the fallback when the label map is not loaded). */
+function words(key: string): string {
+  return key.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/([A-Z])([A-Z][a-z])/g, "$1 $2");
+}
+const text = (el: Element | null | undefined): string => (el?.textContent ?? "").replace(/\s+/g, " ").trim();
+
+/** Whether the element already has an accessible name from its own markup. */
+export function hasName(el: Element): boolean {
+  if (el.hasAttribute(OURS)) return false; // ours: refresh it
+  if (el.getAttribute("aria-label")?.trim() || el.getAttribute("aria-labelledby")?.trim() || el.getAttribute("title")?.trim()) return true;
+  if (el instanceof HTMLInputElement || el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement) {
+    return !!el.labels && Array.from(el.labels).some((l) => text(l)); // a placeholder is not a name
+  }
+  if (el instanceof HTMLImageElement) return el.hasAttribute("alt");
+  // a button or link: its text, or an image inside it with alt text
+  if (text(el)) return true;
+  return Array.from(el.querySelectorAll("img[alt]")).some((img) => img.getAttribute("alt")!.trim());
+}
+
+function label(el: Element, name: string): boolean {
+  if (!name || hasName(el)) return false;
+  if (el.getAttribute("aria-label") === name) return false;
+  el.setAttribute("aria-label", name);
+  el.setAttribute(OURS, "");
+  return true;
+}
+function pressed(el: Element): void {
+  // only on a button we named: Ryan's own buttons keep whatever he says
+  if (!el.hasAttribute(OURS)) return;
+  const on = String(el.classList.contains("btn-active"));
+  if (el.getAttribute("aria-pressed") !== on) el.setAttribute("aria-pressed", on);
+}
+
+/** One pass over the document: returns how many attributes it set. */
+export function patchNames(doc: Document): number {
+  let n = 0;
+  const all = (sel: string): Element[] => Array.from(doc.querySelectorAll(sel));
+
+  // the calculator's Forte rows: the slider and the icon button take the row's skill name
+  for (const slider of all("input[data-test-workspace-forte-slider]")) {
+    const skill = text(slider.parentElement?.querySelector("button.flex-1"));
+    if (label(slider, skill && `${skill} level`)) n++;
+  }
+  for (const btn of all("button[data-test-workspace-forte-details]")) {
+    const skill = text(btn.parentElement?.querySelector("button.flex-1"));
+    if (label(btn, skill && `${skill} details`)) n++;
+  }
+  // Resonance Chain toggles: the node's name
+  for (const toggle of all("input[data-test-workspace-rc-toggle]")) {
+    if (label(toggle, text(toggle.parentElement?.querySelector("h4")))) n++;
+  }
+  // other toggles and sliders in the calculator's screens (a buff's on/off, its stacks): the nearest heading, and the
+  // caption just before a slider ("Stacks")
+  for (const input of all(".calculations__screens input:is([type=checkbox], [type=range]):not([data-test-workspace-forte-slider], [data-test-workspace-rc-toggle])")) {
+    if (hasName(input)) continue;
+    let heading = "";
+    for (let a = input.parentElement, i = 0; a && i < 5 && !heading; a = a.parentElement, i++) heading = text(a.querySelector("h2, h3, h4, h5"));
+    const caption = input.previousElementSibling?.tagName === "SPAN" ? text(input.previousElementSibling) : "";
+    const name = [heading, caption.toLowerCase()].filter(Boolean).join(" ");
+    if (label(input, name)) n++;
+  }
+  // the inventory's sonata set filters: the set's name from the key in the button's class
+  const setLabel = maps?.setLabel;
+  for (const btn of all(".echoes__filters__sets > button")) {
+    const key = Array.from(btn.classList).find((c) => (setLabel ? c in setLabel : /^[A-Z][a-z]+[A-Z]/.test(c)));
+    if (key && label(btn, setLabel?.[key] ?? words(key))) n++;
+    pressed(btn);
+  }
+  // the character picker's element and weapon filters: the name from the icon
+  for (const btn of all(".characters__filters__sets > button")) {
+    const icon = btn.querySelector("img")?.getAttribute("src");
+    const element = icon ? maps?.elementByIcon.get(basename(icon)) : undefined;
+    if (element && label(btn, element)) n++;
+    pressed(btn);
+  }
+  for (const btn of all(".characters__filter__weapon > button")) {
+    const icon = btn.querySelector("img")?.getAttribute("src");
+    const weapon = icon ? basename(icon) : "";
+    if (weapon && label(btn, weapon.charAt(0).toUpperCase() + weapon.slice(1).toLowerCase())) n++;
+    pressed(btn);
+  }
+  // Updates' search box
+  for (const box of all("[data-test-updates-search]")) if (label(box, "Search updates")) n++;
+  // an image with no alt: decorative (alt=""), unless it is the only thing that could name its button or link
+  for (const img of all("img:not([alt])")) {
+    const control = img.closest("button, a[href], [role=button]");
+    if (control && control !== img && !control.getAttribute("aria-label") && !hasName(control)) continue;
+    img.setAttribute("alt", "");
+    img.setAttribute(OURS, "");
+    n++;
+  }
+  return n;
+}
+
+let installed: { doc: Document; observer: MutationObserver | null; onClick: () => void } | null = null;
+let timer: ReturnType<typeof setTimeout> | null = null;
+
+function schedule(doc: Document): void {
+  if (timer) return;
+  timer = setTimeout(() => {
+    timer = null;
+    run(doc);
+  }, THROTTLE_MS);
+}
+function run(doc: Document): void {
+  if (doc.documentElement.hasAttribute("data-wt-plus")) return;
+  if (!maps && doc.querySelector(".echoes__filters__sets > button, .characters__filters__sets > button")) loadMaps(() => schedule(doc));
+  patchNames(doc);
+}
+
+/**
+ * Keep Ryan's controls named on his pages. PlusShell's route hook (markMain) calls it on every route change with
+ * `active` = not a plus page: on a plus page the observer is disconnected and nothing runs.
+ */
+export function syncRyanNames(doc: Document, active: boolean): void {
+  const Observer = doc.defaultView?.MutationObserver;
+  if (!installed) {
+    const onClick = (): void => schedule(doc);
+    installed = { doc, observer: Observer ? new Observer(() => schedule(doc)) : null, onClick };
+  }
+  const { observer, onClick } = installed;
+  observer?.disconnect();
+  doc.removeEventListener("click", onClick, true);
+  if (!active || !doc.body) return;
+  observer?.observe(doc.body, { childList: true, subtree: true });
+  doc.addEventListener("click", onClick, true); // a filter's pressed state changes on a click (a class, not a node)
+  schedule(doc);
+}
+
+/** For tests. */
+export function resetRyanNames(): void {
+  if (installed) {
+    installed.observer?.disconnect();
+    installed.doc.removeEventListener("click", installed.onClick, true);
+  }
+  installed = null;
+  if (timer) clearTimeout(timer);
+  timer = null;
+  maps = null;
+  loading = null;
+}

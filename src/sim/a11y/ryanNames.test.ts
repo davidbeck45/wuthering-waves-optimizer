@@ -1,0 +1,130 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { hasName, patchNames, resetRyanNames, setNameMaps, syncRyanNames } from "./ryanNames";
+
+// Ryan's markup, trimmed to what the patcher reads (WorkspaceForteRail, WorkspaceResonanceChain, InventoryEchoesBrowser,
+// WorkspaceCharacterBrowser, UpdatesWorkspace)
+const FIXTURE = `
+<div class="calculations__screens">
+  <div class="flex flex-col gap-1.5">
+    <div class="flex items-center gap-2"><button type="button" class="size-5" data-test-workspace-forte-details="basic"><img src="/basic.webp" alt=""></button>
+      <button type="button" class="flex-1 text-left">Basic Attack</button><span>10</span></div>
+    <input type="range" data-test-workspace-forte-slider="basic">
+  </div>
+  <div class="flex items-start gap-2.5"><div><h4>Morning Star</h4><div>text</div></div>
+    <input type="checkbox" class="toggle" data-test-workspace-rc-toggle="s2"></div>
+  <div class="card"><h4>Seraphic Duet</h4><div><input type="checkbox" class="toggle" id="buff-toggle"></div>
+    <div class="flex"><span class="caps">Stacks</span><input type="range" id="stacks"></div></div>
+  <label>Own label <input type="checkbox" id="labelled"></label>
+</div>
+<div class="echoes__filters__sets">
+  <button type="button" class="rounded mr-1 FreezingFrost btn-active"><img src="/sets/FreezingFrost.webp" class="size-7 FreezingFrost"></button>
+  <button type="button" class="rounded mr-1 LawOfHarmony"><img src="/sets/LawOfHarmony.webp" class="size-7 LawOfHarmony"></button>
+</div>
+<div class="characters__filters__sets"><button type="button" class="rounded mr-1 element"><img src="https://x/images/MoltenRift.webp"></button></div>
+<div class="characters__filter__weapon"><button type="button" class="rounded mr-1 weapon btn-active"><img src="https://x/images/broadblade.webp"></button></div>
+<input data-test-updates-search placeholder="Search">
+<p><img id="deco" src="/icon.webp"> Freezing Frost</p>
+<button id="named" aria-label="Ryan's own name"><img src="/x.webp"></button>
+<button id="lonely" type="button"><img id="only" src="/y.webp"></button>`;
+
+beforeEach(() => {
+  document.body.innerHTML = FIXTURE;
+});
+afterEach(() => {
+  resetRyanNames();
+  document.body.innerHTML = "";
+  document.documentElement.removeAttribute("data-wt-plus");
+  vi.useRealTimers();
+});
+
+const name = (sel: string): string | null => document.querySelector(sel)!.getAttribute("aria-label");
+
+describe("patchNames", () => {
+  it("names the calculator's Forte sliders and icon buttons from the row's skill", () => {
+    patchNames(document);
+    expect(name("[data-test-workspace-forte-slider=basic]")).toBe("Basic Attack level");
+    expect(name("[data-test-workspace-forte-details=basic]")).toBe("Basic Attack details");
+  });
+
+  it("names a Resonance Chain toggle after its node, and other toggles and sliders after their heading", () => {
+    patchNames(document);
+    expect(name("[data-test-workspace-rc-toggle=s2]")).toBe("Morning Star");
+    expect(name("#buff-toggle")).toBe("Seraphic Duet");
+    expect(name("#stacks")).toBe("Seraphic Duet stacks");
+    expect(name("#labelled")).toBeNull(); // has a <label>
+  });
+
+  it("names the sonata set filters from the label map (words from the key until it loads) and says which are on", () => {
+    patchNames(document);
+    const [frost, law] = Array.from(document.querySelectorAll(".echoes__filters__sets > button"));
+    expect(frost!.getAttribute("aria-label")).toBe("Freezing Frost");
+    expect(law!.getAttribute("aria-label")).toBe("Law Of Harmony");
+    expect(frost!.getAttribute("aria-pressed")).toBe("true");
+    expect(law!.getAttribute("aria-pressed")).toBe("false");
+    setNameMaps({ setLabel: { FreezingFrost: "Freezing Frost", LawOfHarmony: "Law of Harmony" }, elementByIcon: new Map([["MoltenRift", "Fusion"]]) });
+    law!.classList.add("btn-active");
+    patchNames(document);
+    expect(law!.getAttribute("aria-label")).toBe("Law of Harmony");
+    expect(law!.getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("names the picker's element filter from its icon (Ryan's class is the literal word) and the weapon filter", () => {
+    setNameMaps({ setLabel: {}, elementByIcon: new Map([["MoltenRift", "Fusion"]]) });
+    patchNames(document);
+    expect(name(".characters__filters__sets > button")).toBe("Fusion");
+    expect(name(".characters__filter__weapon > button")).toBe("Broadblade");
+    expect(document.querySelector(".characters__filter__weapon > button")!.getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("names Updates' search box (a placeholder is not a name)", () => {
+    patchNames(document);
+    expect(name("[data-test-updates-search]")).toBe("Search updates");
+  });
+
+  it("marks an image beside text decorative, but not the only thing that could name its button", () => {
+    patchNames(document);
+    expect(document.getElementById("deco")!.getAttribute("alt")).toBe("");
+    expect(document.querySelector("#named img")!.getAttribute("alt")).toBe("");
+    expect(document.getElementById("only")!.hasAttribute("alt")).toBe(false);
+    expect(document.querySelector(".echoes__filters__sets img")!.getAttribute("alt")).toBe(""); // its button is named now
+  });
+
+  it("never overrides Ryan's own names, never touches text, and a second pass changes nothing", () => {
+    const before = document.body.textContent;
+    const first = patchNames(document);
+    expect(first).toBeGreaterThan(10);
+    expect(name("#named")).toBe("Ryan's own name");
+    expect(document.body.textContent).toBe(before);
+    expect(patchNames(document)).toBe(0);
+  });
+
+  it("hasName reads aria-label, labelledby, title, a label, text and an image's alt", () => {
+    document.body.innerHTML = `<button id="a" title="t"></button><button id="b">x</button><button id="c"><img alt="Pic"></button><button id="d"><img alt=""></button><img id="e" alt=""><input id="f">`;
+    expect(["a", "b", "c", "d", "e", "f"].map((id) => hasName(document.getElementById(id)!))).toEqual([true, true, true, false, true, false]);
+  });
+});
+
+describe("syncRyanNames", () => {
+  it("patches on Ryan's pages after a throttled pass, and new nodes get names too", async () => {
+    vi.useFakeTimers();
+    syncRyanNames(document, true);
+    expect(name("[data-test-updates-search]")).toBeNull(); // not synchronous: one pass per 250 ms
+    await vi.advanceTimersByTimeAsync(300);
+    expect(name("[data-test-updates-search]")).toBe("Search updates");
+    const late = document.createElement("div");
+    late.innerHTML = `<input data-test-updates-search id="late">`;
+    document.body.appendChild(late);
+    await vi.advanceTimersByTimeAsync(300);
+    expect(name("#late")).toBe("Search updates");
+  });
+
+  it("does nothing on a plus page: the observer is off", async () => {
+    vi.useFakeTimers();
+    document.documentElement.setAttribute("data-wt-plus", "");
+    syncRyanNames(document, false);
+    document.body.appendChild(document.createElement("div"));
+    await vi.advanceTimersByTimeAsync(600);
+    expect(name("[data-test-updates-search]")).toBeNull();
+  });
+});
