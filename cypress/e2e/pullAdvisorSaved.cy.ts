@@ -78,4 +78,25 @@ describe("the Pull advisor keeps its answer", () => {
     });
     cy.get("[data-test-convene-advisor-progress]").should("not.exist");
   });
+
+  it("the advisor and Weapon value point at each other: a signature on a running banner gets a chip that opens the advisor at it", () => {
+    cy.clock(CARTETHYIA_RUN, ["Date"]);
+    cy.intercept("GET", `${NEWS}/ArticleMenu.json`, { body: [] });
+    cy.viewport(412, 915);
+    cy.visit("/weapons", seed);
+    cy.get("[data-test-weapons-banner-chip]", { timeout: 90000 }).should("have.length", 1).and("have.text", "On banner · 14 d left");
+    cy.get("[data-test-weapons-banner-chip]").then(($a) => {
+      expect($a[0].getBoundingClientRect().height, "chip height").to.be.at.least(44);
+      expect($a[0].getAttribute("href")).to.contain("tab=advisor").and.contain("focus=");
+    });
+    cy.document().then((doc) => expect(doc.documentElement.scrollWidth, "page width").to.be.at.most(doc.documentElement.clientWidth));
+    cy.get("[data-test-weapons-banner-chip]").click();
+    cy.get(`[data-test-convene-advisor-row="Defier's Thorn"]`, { timeout: 90000 }).should("have.attr", "aria-current", "true");
+    cy.get(`[data-test-convene-advisor-weapons="Defier's Thorn"]`).should("contain.text", "Cartethyia in Weapon value");
+    cy.get(`[data-test-convene-advisor-weapons="Defier's Thorn"]`).click();
+    cy.location("pathname").should("eq", "/weapons");
+    cy.location("search").should("contain", "focus=");
+    cy.get(".wv-row--open", { timeout: 90000 }).should("have.length", 1).find("[data-test-weapons-banner-chip]").should("exist");
+  });
 });
+

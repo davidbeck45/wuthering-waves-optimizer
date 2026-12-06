@@ -175,6 +175,14 @@
                 {{ open[r.target.id] ? "Hide" : "Show" }} every step to {{ r.target.kind === "weapon" ? "R5" : "S6" }}
               </button>
               <button type="button" class="btn btn-xs btn-ghost" :data-test-convene-advisor-simulate="r.target.item.name" @click="simulate(r, r.steps[0])">Odds for {{ r.steps[0].label }} in the simulator</button>
+              <!-- a weapon row: the same signature on /weapons, every refinement on that build -->
+              <RouterLink
+                v-if="r.target.kind === 'weapon' && r.characterKey"
+                :to="{ path: '/weapons', query: { focus: r.characterKey } }"
+                class="btn btn-xs btn-ghost"
+                :data-test-convene-advisor-weapons="r.target.item.name">
+                {{ r.characterName }} in Weapon value ▸
+              </RouterLink>
             </div>
             <div v-if="open[r.target.id]" class="mt-2 overflow-x-auto" :data-test-convene-advisor-ladder="r.target.item.name">
               <table class="table table-xs ladder">

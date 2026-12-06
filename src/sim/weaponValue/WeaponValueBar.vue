@@ -70,6 +70,7 @@
       <span v-for="c in chips" :key="c.label" class="wv-chip" :class="c.cls">{{ c.label }} <b>{{ c.text }}</b></span>
     </div>
 
+    <WeaponBannerChip :weapon-key="bar.row.signature.key" />
     <WeaponValueDetail v-if="open" :id="`wv-detail-${bar.id}`" :row="bar.row" :scope="scope" :owned="owned" @calculator="emit('calculator', bar.id)" />
   </li>
 </template>
@@ -79,6 +80,7 @@
 // (solid: the next copy; whisker: the stats-only floor of a weapon they don't hold; faded run with ticks: every further
 // refinement up to R5), the figure, and the expanded option table. Desktop: a grid row; phone: a card with the steps
 // as chips (no canvas anywhere — plain elements, so the rows sort, expand and theme like the rest of the app).
+import WeaponBannerChip from "./WeaponBannerChip.vue"; // Wuthering Tools+ batch 21 (lane f-pull): the signature on a running banner
 import { computed } from "vue";
 import CharacterAvatar from "../display/CharacterAvatar.vue";
 import WeaponIcon from "../display/WeaponIcon.vue";
