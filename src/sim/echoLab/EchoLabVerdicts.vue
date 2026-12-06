@@ -123,7 +123,7 @@
     <!-- one echo, opened from the inventory's Echo Lab chip (`/echo-lab?echo=<id>`) -->
     <div v-if="filters.echo" class="el-one-echo flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-box border border-primary/40 bg-base-100 px-3 py-2 text-sm" data-test-echo-lab-one-echo>
       <span class="el-one-echo__text">{{ oneEchoText }}</span>
-      <RouterLink to="/inventory" class="btn btn-ghost btn-sm" data-test-echo-lab-back-inventory>‹ Inventory</RouterLink>
+      <RouterLink :to="inventoryBack" class="btn btn-ghost btn-sm" data-test-echo-lab-back-inventory>‹ Inventory</RouterLink>
       <button type="button" class="btn btn-sm" data-test-echo-lab-show-all @click="set('echo', '')">Show every echo</button>
     </div>
 
@@ -264,6 +264,7 @@ import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { useToast } from "../../composables/useToast";
 import type { BestOwnerResult, EchoVerdict, LabCharacterSummary } from "./bestOwner";
 import EchoLabEcho from "./EchoLabEcho.vue";
+import { inventoryBackLink, previousPath } from "./lastImport";
 import EchoLabPopover from "./EchoLabPopover.vue";
 import EchoLabRollQuality from "./EchoLabRollQuality.vue";
 import {
@@ -326,6 +327,8 @@ watch(filters, () => (limit.value = PAGE), { deep: true });
 
 // `?echo=<id>` (the inventory's chip): open that echo's row, its detail ends with "How good is this roll", and bring
 // the notice and the row up under the nav bar
+/** "‹ Inventory": back to the list as the player left it (its search, filters and page), read once from the page before */
+const inventoryBack = inventoryBackLink(previousPath());
 const oneEchoText = computed(() => {
   const row = rows.value.find((r) => r.echoId === filters.value.echo);
   return row ? `${echoName(row.echo)} from your inventory: its verdict, who it is for and how good its roll is.` : "That echo is not in your inventory any more.";
