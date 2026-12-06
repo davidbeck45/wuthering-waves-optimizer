@@ -63,6 +63,7 @@ import { anatomyRequest } from "../anatomy/anatomyRequest";
 import { dismissWelcome, isNewVisitor, welcomeAllowed, welcomeDismissed } from "./welcome";
 import { foldInventoryFiltersOnPhone, installInventoryPagerJump } from "./inventoryPager";
 import { useSettingsStore } from "../../stores/settings";
+import { isV3UiEnabled } from "../../utils/uiVersion";
 import { PLUS_PAGES } from "./plusPages";
 import { focusReturn, installSkipLink, isPlusPath, markMain, setPlusScope } from "../a11y/shellA11y";
 import { installAnnouncer } from "../a11y/announcer";
@@ -167,7 +168,25 @@ watch(
 // the Ask button steps aside while any modal dialog or bottom sheet is open, and on the v3 desktop rail, which has its
 // own Ask item (askDock.ts)
 const modalOpen = ref(false);
-const showAskButton = computed(() => !assistant.state.open && !modalOpen.value && !askInRail.value);
+// In the v3 screens it also waits for the first page. Each page draws the nav itself, and v3's nav carries Ask
+// (askDock.ts): drawn at once, the floating button stood over the loading frame and left again when the header or the
+// rail arrived. That was every page with its own chunk, on a desktop since the rail's Ask (2026-11-03) and on a phone
+// since the header's (2026-11-23), and "/" too since the calculator became a chunk (batch 21). Measured per frame on
+// the production build after the push (2026-12-06): on all 38 addresses in each of the four v3 windows whose nav has
+// an Ask, on screen for 0.03 to 0.3 s on this machine; 0.3 to 0.7 s with the CPU slowed four times ("/" and /teams at
+// 412 px); 2.4 s on /teams in one load with a slow network as well.
+// The router's first navigation is what perf/BootHold.vue waits for; a tick later the page's nav has mounted and
+// raised askInRail, so with a header or a rail the floating button is never drawn, and in a short v3 window, whose
+// rail has no room for Ask, it arrives with the page. A first navigation that fails counts too.
+// The cost: while the first page's code is still on its way, the v3 screens have no Ask to press (Ctrl/Cmd+J still
+// opens the panel). Before, the floating one stood there for that wait, and left.
+// The classic screens have no Ask in the nav: there the floating button is drawn at once, as before.
+const firstPageIn = ref(false);
+const markFirstPage = (): void => void nextTick(() => (firstPageIn.value = true));
+void useRouter().isReady().then(markFirstPage, markFirstPage);
+const settingsStore = useSettingsStore();
+const awaitsNav = computed(() => !firstPageIn.value && isV3UiEnabled(settingsStore));
+const showAskButton = computed(() => !awaitsNav.value && !assistant.state.open && !modalOpen.value && !askInRail.value);
 let observer: MutationObserver | null = null;
 // a timer, not requestAnimationFrame: rAF never fires in a background tab or headless Electron (Cypress)
 let pendingSync: ReturnType<typeof setTimeout> | null = null;

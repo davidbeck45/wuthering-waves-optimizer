@@ -75,7 +75,7 @@ describe("desktop and tablet layouts", () => {
     });
   });
 
-  it("puts Ask in the rail on a desktop, docks the open panel beside the page from 1440 px, and floats it on a short window and under the phone header", () => {
+  it("puts Ask in the rail on a desktop, docks the open panel beside the page from 1440 px, floats it on a short window, and hands it to the phone header below 1024 px", () => {
     cy.viewport(1440, 900);
     cy.visit("/share", seedAccount);
     cy.get("[data-test-ai-open-rail]").should("be.visible").and("have.attr", "aria-expanded", "false");
@@ -101,10 +101,14 @@ describe("desktop and tablet layouts", () => {
     cy.viewport(1366, 657);
     cy.get("[data-test-ai-open-rail]").should("not.exist");
     cy.get(".wt-ask-button").should("be.visible");
-    // under the phone header (below 1024 px) there is no rail: the floating button is back
+    // below 1024 px the rail gives way to the phone header, which has had its own Ask since 2026-11-23
+    // (nav/PlusHeaderAsk.vue): the floating button goes. Until 2026-12-06 this asked for the floating button here, and
+    // passed on the one the short window had left on screen for the moment before the header mounted.
     cy.viewport(1000, 800);
     cy.get("[data-test-ai-open-rail]").should("not.exist");
-    cy.get(".wt-ask-button").should("be.visible");
+    cy.get("[data-test-ai-open-header]").should("be.visible");
+    cy.get(".wt-ask-button").should("not.exist");
+    cy.get("[data-test-ai-open]").should("have.length", 1);
   });
 
   it("names a plus page once under the phone header at 768 px, and in its own H1 on a desktop", () => {

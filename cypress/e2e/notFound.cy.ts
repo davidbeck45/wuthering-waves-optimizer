@@ -79,12 +79,30 @@ describe("page not found", () => {
       cy.get('[data-test-not-found-link="/account"]').then(($a) => {
         expect($a[0].getBoundingClientRect().right, "main link inside the viewport").to.be.at.most(width);
       });
-      // the search row sits above the page links, clear of the floating Ask button
+      // the search row sits above the page links, on the first screen
       cy.get("[data-test-not-found-search]").then(($s) => {
+        expect($s[0].getBoundingClientRect().bottom, "search row on the first screen").to.be.at.most(height);
+      });
+    }
+  });
+
+  // The floating Ask button is the classic screens' (a v3 phone has had Ask in its header since 2026-11-23). The check
+  // stood in the v3 loop above behind an `if` that had not been true since then.
+  it("in the classic screens keeps the search row clear of the floating Ask button on a phone", () => {
+    for (const [width, height, fontScale] of [
+      [412, 915, 1.3],
+      [360, 800, 1],
+    ] as const) {
+      cy.viewport(width, height);
+      cy.visit("/nope/deeper", seed("dark", { v3: false, fontScale }));
+      cy.get(".navbar").should("be.visible");
+      cy.get("[data-test-not-found]").should("be.visible");
+      cy.get(".wt-ask-button").should("be.visible");
+      cy.get("[data-test-not-found-search]").should(($s) => {
         const row = $s[0].getBoundingClientRect();
-        const ask = $s[0].ownerDocument.querySelector(".wt-ask-button")?.getBoundingClientRect();
-        expect(row.bottom, "search row on the first screen").to.be.at.most(height);
-        if (ask && ask.width) expect(row.bottom <= ask.top || row.top >= ask.bottom, "search row clear of Ask").to.eq(true);
+        const ask = $s[0].ownerDocument.querySelector(".wt-ask-button")!.getBoundingClientRect();
+        expect(ask.width, `the floating Ask button at ${width}`).to.be.greaterThan(0);
+        expect(row.bottom <= ask.top || row.top >= ask.bottom, `search row clear of Ask at ${width}`).to.eq(true);
       });
     }
   });
