@@ -4,8 +4,9 @@
  * His `page/table.ts` walks Tab round a ring of `[#optionSearch, …bubbles]` and calls `preventDefault`, so with no
  * filter set (a ring of the search box alone) Tab and Shift+Tab never left the box: the account bar, the team
  * cards and the nav could not be reached without a mouse (WCAG 2.1.2, no keyboard trap). The controller listens on
- * `window` in the capture phase while /rankings is mounted and, at the ring's two ends, stops his listeners from
- * seeing the press (`stopImmediatePropagation`, never `preventDefault`), so the browser moves focus on in page order.
+ * `document` in the capture phase while /rankings is mounted (after his window listener that ends his opening caret,
+ * before his ring's own document listeners) and, at the ring's two ends, stops his ring from seeing the press
+ * (`stopImmediatePropagation`, never `preventDefault`), so the browser moves focus on in page order.
  * Between his bubbles, and through the search hits while a search shows some, his ring works as before.
  */
 export interface TabPress {

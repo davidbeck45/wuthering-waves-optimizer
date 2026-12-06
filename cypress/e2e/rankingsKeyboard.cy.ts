@@ -67,4 +67,51 @@ describe("Riley's team table from the keyboard (rankings-01)", () => {
       cy.focused().should("have.class", "slothead").and("have.attr", "data-slot", "1");
     });
   });
+
+  // batch 21, the coordinator: the load draws the table two or three times as it solves, and since the headings are
+  // buttons the first Tab from the search box lands on one. A draw re-creates it (focus fell to the page), and his
+  // "opening caret" rule then put the caret back in the search box, because plus hid that first Tab from the listener
+  // that ends the rule. a11yThemes' "lets Tab leave Riley's search box" was red three runs in five for it. Here the
+  // load is left to finish first and one more draw is asked for, so the order of events is the same on every run.
+  /** the load is over: every draw it makes has been made */
+  const loaded = () => {
+    cy.get(`${rows} .gotodetail[data-team]`, { timeout: 180000 }).should("have.length.greaterThan", 5);
+    cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
+  };
+  /** another Team Cost in the address: his router draws the whole table again */
+  const drawAgain = () => {
+    cy.window().then((win) => {
+      win.location.hash = "#tc=s0r1&r=Cartethyia";
+    });
+    cy.get(".skittle-root select#cost", { timeout: 180000 }).should("have.value", "s0r1");
+    loaded();
+    cy.wait(500); // a last draw of that load, if one is still due
+    loaded();
+  };
+
+  it("Tab from the search box stays on the heading it reached when the table is drawn again", () => {
+    cy.visit("/rankings#tc=s6r5&r=Cartethyia", seed);
+    loaded();
+    cy.get(".skittle-root .tcside #optionSearch").should("be.visible").focus();
+    cy.press(Cypress.Keyboard.Keys.TAB);
+    cy.focused().should("have.class", "slothead");
+    cy.focused().invoke("attr", "data-slot").then((slot) => {
+      drawAgain();
+      cy.get(".skittle-root #optionSearch").should("not.have.focus");
+      cy.focused().should("have.class", "slothead").and("have.attr", "data-slot", slot);
+    });
+  });
+
+  it("after a Tab out of the search box, a draw does not put the caret back in it wherever focus went next", () => {
+    cy.visit("/rankings#tc=s6r5&r=Cartethyia", seed);
+    loaded();
+    cy.get(".skittle-root .tcside #optionSearch").should("be.visible").focus();
+    cy.press(Cypress.Keyboard.Keys.TAB);
+    cy.focused().should("have.class", "slothead");
+    // focus moved on without another key (a screen reader's own cursor does this): the page switch, outside his table
+    cy.get("[data-test-page-group] a").first().focus();
+    drawAgain();
+    cy.get(".skittle-root #optionSearch").should("not.have.focus");
+    cy.focused().closest("[data-test-page-group]").should("exist");
+  });
 });

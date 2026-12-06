@@ -127,10 +127,13 @@ export function toggleRankingsSearch(open?: boolean): void {
 const onKeydown = (e: KeyboardEvent): void => { if (e.key === "Escape") openSide(false); };
 /** Riley's filter-bar ring (`page/table.ts` CHIP_RING, not exported): every bubble and both Clear buttons. */
 const RILEY_CHIP_RING = ".tcchips .rchip, .tcchips .clearall, .tcpins .rchip, .tcpins .clearpins";
-/** His Tab ring as the player sees it (tabEscape.ts; a11y audit H1): window, capture phase, so it runs before his
+/** His Tab ring as the player sees it (tabEscape.ts; a11y audit H1): document, capture phase, so it runs before his
  *  document listeners and hides the press from them. At the ring's two ends the browser then moves focus in page
  *  order; between them plus moves it, over the bubbles on screen only (plus hides his resonator bubbles, which his
- *  own handler still walks: focus stayed in the search box). */
+ *  own handler still walks: focus stayed in the search box). Not on window: his `openingFocus` rule (page/table.ts:
+ *  every draw puts the caret in the search box until the reader's first key, press or wheel) ends in a window capture
+ *  listener, and a Tab hidden from it left the rule on, so the next draw of the load pulled the caret back out of
+ *  wherever that Tab had gone (batch 21: a11yThemes' "lets Tab leave Riley's search box" was red three runs in five). */
 const onTabEscape = (e: KeyboardEvent): void => {
   if (e.key !== "Tab" || !root) return;
   const search = root.querySelector<HTMLElement>("#optionSearch");
@@ -878,13 +881,32 @@ function keyLocator(el: HTMLElement): string | null {
   for (const cls of ["dprhead", "huehead", "gotodetail", "baseline", "pin"]) if (el.classList.contains(cls)) return `${row} .c.${cls}`;
   return null;
 }
+/** The keyboard's place in his table across the draws nobody pressed for (rows arriving while the teams solve, another
+ *  Team Cost from the address): the draw re-creates the table, the heading or row control that had focus is gone, and
+ *  the next Tab started from the top of the page. Set when the keyboard lands on one of his controls; dropped by the
+ *  next key that is not Enter or Space, by a press of the pointer, and when focus moves anywhere else but his search
+ *  box (his own draw may put his caret there: that is not the reader moving). */
+let keyPlace: string | null = null;
+let byKeyboard = false;
+const KEEPS_PLACE = new Set(["Enter", " ", "Shift", "Control", "Alt", "Meta"]);
+const onAnyKey = (e: KeyboardEvent): void => {
+  byKeyboard = true;
+  if (!KEEPS_PLACE.has(e.key)) keyPlace = null;
+};
+const onTableFocusIn = (e: FocusEvent): void => {
+  const target = e.target as HTMLElement | null;
+  if (!target || !app) return;
+  if (target.matches?.(".skittle-root [data-wt-key]")) { keyPlace = byKeyboard ? keyLocator(target) : null; return; }
+  if (target !== app.querySelector("#optionSearch")) keyPlace = null;
+};
 function restoreKeyFocus(): void {
-  if (!keyRefocus) return;
-  if (performance.now() > keyRefocus.until) { keyRefocus = null; return; }
+  if (keyRefocus && performance.now() > keyRefocus.until) keyRefocus = null;
+  const sel = keyRefocus?.sel ?? keyPlace;
+  if (!sel) return;
   const active = document.activeElement;
   const search = app?.querySelector<HTMLInputElement>("#optionSearch");
   if (active && active !== document.body && !(active === search && !search.value)) return;
-  const el = app?.querySelector<HTMLElement>(keyRefocus.sel);
+  const el = app?.querySelector<HTMLElement>(sel);
   if (el && el !== active) el.focus({ preventScroll: true });
 }
 function onTableKey(e: KeyboardEvent): void {
@@ -900,7 +922,7 @@ function onTableKey(e: KeyboardEvent): void {
   requestAnimationFrame(() => requestAnimationFrame(restoreKeyFocus));
 }
 /** a press or a click elsewhere is the player moving on: never pull focus back after it */
-const dropKeyRefocus = (): void => { keyRefocus = null; };
+const dropKeyRefocus = (): void => { keyRefocus = null; keyPlace = null; byKeyboard = false; };
 
 function runPasses(): void {
   passObserver?.disconnect();
@@ -1529,7 +1551,9 @@ export async function mountRankings(host: HTMLElement, r: Router, builds: BuildR
   document.addEventListener("keydown", onKeydown);
   document.addEventListener("keydown", onTableKey);
   document.addEventListener("pointerdown", dropKeyRefocus, true);
-  window.addEventListener("keydown", onTabEscape, true);
+  document.addEventListener("keydown", onAnyKey, true);
+  document.addEventListener("keydown", onTabEscape, true);
+  document.addEventListener("focusin", onTableFocusIn);
   document.addEventListener("click", onBaselineClick, true);
   phoneMedia ??= matchMedia(PHONE_QUERY);
   phoneMedia.addEventListener("change", onPhoneChange);
@@ -1582,7 +1606,10 @@ export function unmountRankings(): void {
   document.removeEventListener("keydown", onTableKey);
   document.removeEventListener("pointerdown", dropKeyRefocus, true);
   keyRefocus = null;
-  window.removeEventListener("keydown", onTabEscape, true);
+  document.removeEventListener("keydown", onAnyKey, true);
+  document.removeEventListener("keydown", onTabEscape, true);
+  document.removeEventListener("focusin", onTableFocusIn);
+  keyPlace = null;
   document.removeEventListener("click", onBaselineClick, true);
   phoneMedia?.removeEventListener("change", onPhoneChange);
   openSide(false);
