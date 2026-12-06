@@ -164,6 +164,12 @@ describe("account and rankings pages on a phone (v3, 130 % text)", () => {
     cy.document().trigger("keydown", { key: "Escape" });
     cy.get("[data-test-my-rankings-sheet]").should("not.exist");
     cy.focused().should("have.attr", "data-test-my-rankings-options");
+    // "sorted by damage ↓" is the way to the sort on a phone (batch 21 audit, account-14)
+    cy.get("[data-test-my-rankings-sortby]").should("be.visible").and("contain.text", "sorted by damage");
+    cy.get("[data-test-my-rankings-sortby]").click();
+    cy.get("[data-test-my-rankings-sheet-sort]").should("have.length", 3);
+    cy.get('[data-test-my-rankings-sheet-sort="name"]').click();
+    cy.get("[data-test-my-rankings-sortby]").should("contain.text", "sorted by name");
   });
 
   it("says what each number is on /account and /my-rankings, and gives the 360 px weapon its own line", () => {

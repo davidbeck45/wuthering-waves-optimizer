@@ -7,6 +7,7 @@
         <MyRankingsInfo />
         <MyRankingsToolbar
           v-if="characterCount"
+          ref="toolbar"
           v-model:investment="investment"
           v-model:sort="sort"
           :running="isRunning"
@@ -29,7 +30,12 @@
             Characters
             <span v-if="shown" class="mr-count">{{ shown.characters.length }}</span>
           </h2>
-          <span class="mr-section-head__meta">{{ sortLabel }}</span>
+          <span class="mr-section-head__meta max-md:hidden">{{ sortLabel }}</span>
+          <!-- a phone hides the sorting column headers: the line opens Options at "Sort characters by" (batch 21 audit, account-14) -->
+          <button type="button" class="mr-sortby md:hidden" aria-haspopup="dialog" data-test-my-rankings-sortby @click="toolbar?.openOptions()">
+            {{ sortLabel }}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-3.5" aria-hidden="true"><path d="M7 10l5 5 5-5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </button>
         </div>
         <div v-if="error" class="alert alert-error text-sm mb-2">{{ error }}</div>
         <div v-if="partial" role="status" class="alert alert-warning text-left text-sm mb-2" data-test-my-rankings-partial>{{ PARTIAL_RANKING_TEXT }}</div>
@@ -160,6 +166,7 @@ const fingerprint = (): string =>
   });
 
 // ---- results: the finished ranking, and the rows of a run in progress
+const toolbar = ref<InstanceType<typeof MyRankingsToolbar> | null>(null);
 const ranking = shallowRef<RosterRanking | null>(null);
 const rankedInvestment = ref(investment.value);
 const restored = ref(false);
@@ -303,6 +310,21 @@ onAccountAdopted(() => void refresh());
 }
 .mr-head :deep(.plus-head__text) {
   max-width: 75ch;
+}
+.mr-sortby {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  min-height: var(--plus-tap);
+  padding: 0 0.25rem;
+  font-size: var(--plus-fs-small);
+  font-weight: 600;
+  color: oklch(var(--bc) / 0.7);
+}
+.mr-sortby:focus-visible {
+  outline: 2px solid oklch(var(--p));
+  outline-offset: 2px;
+  border-radius: 0.3rem;
 }
 .mr-energy-link {
   margin-top: 0.6rem;

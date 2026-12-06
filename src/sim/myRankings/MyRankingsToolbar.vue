@@ -108,6 +108,8 @@ const SORTS: Array<{ key: SortKey; label: string }> = [
 ];
 
 const sheet = ref(false);
+// the page's "sorted by …" line opens the sheet on a phone, where the column headers that sort are hidden
+defineExpose({ openOptions: () => (sheet.value = true) });
 const setInvestment = (event: Event): void => emit("update:investment", (event.target as HTMLInputElement).checked);
 function computeFromSheet(): void {
   sheet.value = false;
