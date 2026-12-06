@@ -4,7 +4,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import type { MineSolve } from "../engine/rileyRun";
 import { nodePacker } from "./matrixCli";
-import { brutePack, costOfChoices, hasChoices, matrixTeamsOf, planMatrix, teamIdOf, vigorOf, vigorPool, worthOf, type MatrixTeam, type Packer, type PlanOptions, type RosterEntry } from "./matrixPlan";
+import { brutePack, costOfChoices, hasChoices, matrixBuffsOf, matrixTeamsOf, planMatrix, teamIdOf, vigorOf, vigorPool, worthOf, type MatrixTeam, type Packer, type PlanOptions, type RosterEntry } from "./matrixPlan";
 import { scoreOfDpr } from "./matrixScore";
 
 const team = (names: string[], dpr: number, extra: Partial<MatrixTeam> = {}): MatrixTeam => ({
@@ -399,5 +399,14 @@ describe("Riley's packing is exact (against the brute force)", () => {
       // and an Emergency Agent never makes it worse
       expect(planMatrix(teams, people, riley, { emergency: people[3]!.appKey }).total).toBeGreaterThanOrEqual(best.total);
     }
+  });
+});
+
+describe("whose Matrix Buff the figures carry", () => {
+  it("names a resonator as modelled when any solve wore their Matrix Buff, and everyone else as without one", () => {
+    const on = (t: MatrixTeam, who: string[]): MatrixTeam => ({ ...t, members: t.members.map((m) => ({ ...m, matrix: who.includes(m.appKey) })) });
+    const teams = [on(team(["Verina", "Jiyan", "Lupa"], 300), ["Jiyan"]), on(team(["Denia", "Lupa", "Brant"], 200), ["Brant"]), team(["Verina", "Zani", "Cartethyia"], 100)];
+    expect(matrixBuffsOf(teams)).toEqual({ modelled: ["Brant", "Jiyan"], none: ["Cartethyia", "Denia", "Lupa", "Verina", "Zani"] });
+    expect(matrixBuffsOf([])).toEqual({ modelled: [], none: [] });
   });
 });

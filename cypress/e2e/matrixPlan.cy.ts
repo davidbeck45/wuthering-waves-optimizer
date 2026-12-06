@@ -131,6 +131,8 @@ describe("Matrix plan (/matrix)", () => {
     cy.get("[data-test-matrix-teams] [data-test-matrix-team]", SOLVE).should("have.length.at.least", 2);
     cy.get("[data-test-matrix-checked]").invoke("text").should("match", /\d+ team builds solved · \d+ teams you can field/);
     cy.get("[data-test-matrix-rules]").should("contain.text", "1 Vigor is spent").and("contain.text", "Riley31415's wuwa_calc");
+    // whose own Matrix Buff the figures carry, and that the rest play without one (Riley commented five pieces out in 87afee7)
+    cy.get("[data-test-matrix-buffs]").invoke("text").should("match", /only where Riley's simulator models one: among your teams, for .+ \(▲ on a card\)/).and("match", /The simulator models none for .+, so they play without one here/);
     cy.get("[data-test-matrix-cost]").should("not.exist");
 
     let first: Shown;

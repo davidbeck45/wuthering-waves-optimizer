@@ -49,7 +49,7 @@ export interface MatrixTeam {
   appKeys: string[];
   /** Team Avg DPR with every Matrix Buff on: what the plan adds up */
   dpr: number;
-  /** the same fight as team DPS (a 2 minute fight's damage over its 120 seconds) */
+  /** the same fight as team DPS (the 4-rotation fight's damage over its seconds, first cast to the last handoff) */
   dps: number;
   members: MatrixMember[];
 }
@@ -181,6 +181,17 @@ export function matrixTeamsOf(solves: readonly MineSolve[]): MatrixTeam[] {
       })),
     }))
     .sort(byStrength);
+}
+
+/** Whose own Matrix Buff Riley's engine models, among the resonators of the candidate teams: a member's `matrix` is
+ *  on in every Matrix solve where the kit carries a Matrix piece, so a resonator never seen with it has none in the
+ *  engine (since his 87afee7: Cartethyia, Ciaccona, Lupa, Phrolova and Zani, whose pieces he commented out). App keys,
+ *  each list sorted; Rover's forms stay apart (each form is its own kit). */
+export function matrixBuffsOf(teams: readonly MatrixTeam[]): { modelled: string[]; none: string[] } {
+  const seen = new Map<string, boolean>();
+  for (const t of teams) for (const m of t.members) seen.set(m.appKey, (seen.get(m.appKey) ?? false) || m.matrix);
+  const keys = [...seen.keys()].sort();
+  return { modelled: keys.filter((k) => seen.get(k)), none: keys.filter((k) => !seen.get(k)) };
 }
 
 /** his keys are "t" + a number: by that number, so "t9" comes before "t10" */

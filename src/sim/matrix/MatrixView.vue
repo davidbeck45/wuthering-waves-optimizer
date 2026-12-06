@@ -261,6 +261,10 @@
         <b>Vigor per resonator</b> as Riley's roster pages count it: 2 for {{ twoVigorText }}, 1 for everyone else, and Rover is one resonator whatever the element.
         The Emergency Agent's extra point is yours to set above. Check in game.
       </span>
+      <span v-if="buffs.modelled.length || buffs.none.length" data-test-matrix-buffs>
+        <b>Matrix Buffs.</b> A Resonator's own Matrix Buff is in the figures only where Riley's simulator models one: among your teams, for {{ buffs.modelled.length ? list(buffs.modelled.map(nameOf).sort()) : "nobody" }} (▲ on a card).
+        <template v-if="buffs.none.length">The simulator models none for {{ list(buffs.none.map(nameOf).sort()) }}, so they play without one here, also where the game gives them one.</template>
+      </span>
       <span><b>Weapons and echoes.</b> The game lets no two Resonators use the same weapon or echo, and gear a Resonator has already fought with in the phase stays theirs. Everyone is read on the weapon and echoes they wear in your import, which cannot clash. The exceptions are marked on the cards: "no echoes yet" and "≈" (a stand-in weapon) are gear they still need, and nobody else's.</span>
       <span>
         <b>Not in the plan:</b> this phase's bosses, their elements and resistances, the Power Circuits, trial resonators, and which team meets which boss.
@@ -294,7 +298,7 @@ import { SOLVE_AGAIN, TRY_AGAIN } from "../display/terms";
 import { savedAgo, savedTitle } from "../persist/savedResults";
 import { accountKeyOf } from "../rankings/rileyNames";
 import MatrixTeamCard from "./MatrixTeamCard.vue";
-import { vigorPool, type BenchEntry, type MatrixTeam, type PinDrop } from "./matrixPlan";
+import { matrixBuffsOf, vigorPool, type BenchEntry, type MatrixTeam, type PinDrop } from "./matrixPlan";
 import { BOSSES_PER_ROUND, MATRIX_CIRCUIT, MATRIX_ROTATIONS, MATRIX_ROUNDS } from "./matrixScore";
 import { STABILITY_TEAMS, useMatrix } from "./useMatrix";
 
@@ -421,6 +425,8 @@ watch(otherFilter, () => (otherLimit.value = OTHERS_STEP));
 const otherMatches = computed(() => (otherFilter.value ? others.value.filter((t) => t.appKeys.some((k) => vigorPool(k) === vigorPool(otherFilter.value))) : others.value));
 const otherRows = computed(() => otherMatches.value.slice(0, otherLimit.value));
 
+/** whose own Matrix Buff the figures carry, out of every team the account can field (Riley's kits decide) */
+const buffs = computed(() => matrixBuffsOf(check.value?.teams ?? []));
 const twoVigorText = computed(() => {
   const two = (check.value?.roster ?? []).filter((r) => r.vigor === 2).map((r) => nameOf(r.appKey));
   return two.length ? list(two) : "the sustain supports Riley lists";
