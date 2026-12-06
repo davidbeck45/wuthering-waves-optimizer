@@ -633,7 +633,7 @@ function comparePass(): void {
 }
 const DPR_HEAD = "Avg damage / rotation";
 const DPR_HEAD_TITLE =
-  "Team avg DPR: the damage of one rotation, averaged over the 4 rotations of wuwa_calc's fight (the opening one and three loops). The small figure beside it is how long one rotation takes (the first after the opener). Settings switches to damage per second (DPS): the 4 rotations' damage over the seconds they take.";
+  "Team avg DPR: the damage of one rotation, averaged over the 4 rotations of wuwa_calc's fight (the opening one and three loops). The small figure beside it is how long one rotation takes, the 4 rotations' average. Settings switches to damage per second (DPS): the 4 rotations' damage over the seconds they take.";
 
 /** The detail page's rotation log keeps its Member and Action columns in view while it scrolls
  *  sideways: whichever of the two lead the log (his columns can be dragged into any order — a
