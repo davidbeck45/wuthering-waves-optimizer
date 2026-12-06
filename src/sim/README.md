@@ -7443,3 +7443,16 @@ The whole suite was run once more the way GitHub runs it (a cold dev server and 
 | `shell/menuTapGuard.ts` `LIFT_GRACE_MS` | the click that a press on the dim would make is told by the lift, not by 1.5 s from the press: `pointerup` is heard, and the click that comes within 0.7 s of it is eaten however long the finger was down. `echoAddPhone.cy.ts`'s 412 px case went red on four CPUs because the synthetic finger's fourteen protocol calls took longer than 1.5 s from press to lift; held 1.7 s on purpose it is red every time on the old guard (Rank 5★ to 2★) and green on this one. With no lift seen the old 1.5 s still holds. The lift is the pressing finger's own (`pointerId`): a second finger lifting first does not start the wait |
 | `cypress/e2e/backups.cy.ts`, the import case | the day's own backup is taken 4 s after the page opens (`DAILY_START_DELAY_MS`); on a slow runner it lands before the import, holds the same account, and no second copy is made ("unchanged"). The case asks for a backup of the replaced account, "Before an import" or the day's |
 | `cypress/e2e/rerollLog.cy.ts` | `.should()` after `.then()` retries on the one value it was handed: a read that must change is taken inside `cy.window().should(...)` |
+
+## Riley's 4-rotation fight under the seam (batch 22, lane engine, 2026-12-06) — `engine/rileyRun.ts`, `rankings/importFromRankings.ts`, `endgame/`, `rotation/`
+
+Since his 87afee7 a run is 4 rotations, the opener and loops 1 to 3, ending on loop 3's handoff: no 2-minute cut, no cut tail, `seconds` is the fight's own (about 70 to 110 s), DPS is the 4 rotations' damage over it, DPR their average.
+
+| what | rule |
+|---|---|
+| **The loop** | the fight's last rotation, loop 3, never the opener (which opens neutral, its first press possibly skipped). `completeRotations()` keeps all 4 now; the importer presses the last, `loopSecondsOf()` times it. The `regen` lane's stock presets use the same rule |
+| `countedHits` | loop 3's closing Outro on the fight's last frame is dropped (his 211d7d0 rule, which bites again now that the fight ends on a handoff); the kept hits are the 4 rotations' damage to the point |
+| a press "cut" in the importer (`cutOfHit`) | a press the next press cancelled, not the fight's end: still live |
+| the Tower (`killTime.ts`) | unchanged code: past the run's end it extrapolates at loop 3's DPS. The end is ~100 s now instead of 120 s, so a kill past it reads "extrapolated" sooner; the page, the CLI and the assistant say "past the end of Riley's run (the opener and 3 loops)". On David's 9-16 export no floor flipped (36 / 36 crests before and after) |
+| tune responses | cast `ConcordResponse` / `RuptureResponse` / `HackResponse` now; the mapper skips only the break itself by its name, so a response is still pressed on its member's own row (5.6 % of loop 3 on Mornye · Lynae · Aemeath, 11.6 % on Buling · Rebecca · Lucy, all pressed). The seam's BREAK tag no longer sees a response as a press |
+| his `page/hash.ts` in node | imports `page/tabs.ts`, which listens on the window and watches the document at module load: a node test that imports it gives those no-op stand-ins for the import only |
