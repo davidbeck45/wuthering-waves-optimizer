@@ -47,7 +47,8 @@ import { useCharacterStore } from "../../../stores/character";
 import { useInventoryStore } from "../../../stores/inventory";
 import { useTeamRotationsStore } from "../../../stores/teamRotations";
 import { advisorTargets } from "../../convene/advisor";
-import { adviceKey, adviceLineText, readSavedAdvice, type AdviceLine, type SavedAdvice } from "../../convene/advisorSaved";
+import { adviceKey, adviceLineText, linesAtPityNow, poolPityNow, readSavedAdvice, type AdviceLine, type SavedAdvice } from "../../convene/advisorSaved";
+import { useConveneHistory, useConvenePrefs } from "../../convene/ui/useConvene";
 import type { ConveneBanner } from "../../convene/banners";
 import { fmtAgo } from "../../display/format";
 import { normalizeItemName } from "../../convene/items";
@@ -99,9 +100,15 @@ watch(
   },
   { immediate: true },
 );
+// the pity now (typed on the advisor, else the imported history): a line priced at another pity loses its per-1,000 part
+const convenePrefs = useConvenePrefs();
+const { pity: historyPity } = useConveneHistory();
+const linesNow = computed(() =>
+  saved.value ? linesAtPityNow(saved.value, targetIds.value, (type) => poolPityNow(type, historyPity.value?.pools, convenePrefs.value.manualPity)) : null,
+);
 /** the best-ranked saved line among this banner's featured items */
 function lineOf(b: ConveneBanner): AdviceLine | null {
-  const lines = saved.value?.lines;
+  const lines = linesNow.value;
   if (!lines) return null;
   const mine = b.fiveStars.map((f) => lines.find((l) => l.targetId === `${b.id}|${f.name}`)).filter((l): l is AdviceLine => !!l);
   mine.sort((x, y) => (x.rank ?? 1000) - (y.rank ?? 1000));

@@ -260,8 +260,7 @@ import { useCharacterStore } from "../../../stores/character";
 import { useInventoryStore } from "../../../stores/inventory";
 import { useTeamRotationsStore } from "../../../stores/teamRotations";
 import { fmtAgo, fmtDateTime } from "../../display/format";
-import { adviceKey, adviceLines, readSavedAdvice, writeSavedAdvice } from "../advisorSaved";
-import { MAX_PULLS_SINCE_LAST_FIVE } from "../../../convene/simulateConvene";
+import { adviceKey, adviceLines, poolPityNow, readSavedAdvice, writeSavedAdvice } from "../advisorSaved";
 import { refinementOf, sequenceOf } from "../../myRankings/rankRoster";
 import { scoreAdvisorTargets } from "../advisorEngine";
 import { adviceSummary, advisorTargets, damageText, gainDamageText, priceAdvice, pullsForAstrite, shortRotation, stepTitle, supportNote, type AdviceDamage, type AdviceRow, type AdviceStep, type PoolPityInput } from "../advisor";
@@ -315,7 +314,8 @@ const pityPools = computed(() => {
 
 const pityByPool = computed(() => {
   const out: Record<number, PoolPityInput> = {};
-  for (const p of pityPools.value) out[p.type] = { pity: Math.min(MAX_PULLS_SINCE_LAST_FIVE, p.state.pity), guaranteed: p.state.guaranteed };
+  // the same reading /today uses to tell whether a saved line's per-1,000 figure is still this pity's (advisorSaved.ts)
+  for (const p of pityPools.value) out[p.type] = poolPityNow(p.type, historyPity.value?.pools, prefs.value.manualPity);
   return out;
 });
 

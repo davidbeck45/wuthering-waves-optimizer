@@ -77,6 +77,18 @@ describe("the Pull advisor keeps its answer", () => {
       expect(r.top, "focused row on screen").to.be.within(0, Cypress.config("viewportHeight") - 40);
     });
     cy.get("[data-test-convene-advisor-progress]").should("not.exist");
+
+    // new pulls since (a pity typed in elsewhere, or an import), and /today opened straight away: the gain is still the
+    // gain, but the per-1,000 figure was priced at the old pity and is not shown with its number
+    cy.visit("/today", {
+      onBeforeLoad(win: Window) {
+        seed.onBeforeLoad(win);
+        win.localStorage.setItem("wtplus:convene:prefs", JSON.stringify({ v: 1, tab: "advisor", server: null, budgetAstrite: null, manualPity: { "1": { pity: 61, guaranteed: true } } }));
+      },
+    });
+    cy.get('[data-test-today-banner="Cartethyia"] [data-test-today-banner-pull]', { timeout: 30000 })
+      .invoke("text")
+      .should("match", /^\+\d+\.\d% to Cartethyia's damage$/);
   });
 
   it("the advisor and Weapon value point at each other: a signature on a running banner gets a chip that opens the advisor at it", () => {

@@ -11,7 +11,9 @@
 import { onSavedResultsCleared, savedResults, savedSlot, type SavedResults, type SavedSlot } from "../persist/savedResults";
 import { rankingFingerprint } from "../myRankings/rankingCache";
 import { fmtSignedPct } from "../display/format";
+import { MAX_PULLS_SINCE_LAST_FIVE } from "../../convene/simulateConvene";
 import type { AdviceDamage, AdviceRow, AdviceStatus, AdviceTarget, PoolPityInput } from "./advisor";
+import type { ManualPity } from "./prefs";
 
 /** bump when AdviceDamage's shape or the advisor's scoring changes */
 export const ADVISOR_SAVED_VERSION = 1;
@@ -112,6 +114,39 @@ export function clearAdviceMemory(): void {
 }
 // Settings › Clear saved results and Delete your data: this tab's copy goes too
 onSavedResultsCleared(clearAdviceMemory);
+
+// ── the pity an answer is priced at ──
+
+/** The pity the advisor prices a pool at: what the player typed, else the imported history's, else 0 on a coin flip
+ *  (capped at the last pull before the hard pity). The Advisor tab and the pages that read its saved lines use this one. */
+export function poolPityNow(
+  type: number,
+  historyPools: readonly { poolType: number; pity5: number; guaranteed: boolean | null }[] | null | undefined,
+  manualPity: Readonly<Record<string, ManualPity>>,
+): PoolPityInput {
+  const typed = manualPity[String(type)];
+  const hist = historyPools?.find((p) => p.poolType === type) ?? null;
+  const state: PoolPityInput = typed ?? (hist ? { pity: hist.pity5, guaranteed: hist.guaranteed === true } : { pity: 0, guaranteed: false });
+  return { pity: Math.min(MAX_PULLS_SINCE_LAST_FIVE, state.pity), guaranteed: state.guaranteed };
+}
+
+/** The saved lines as a page that does not price may show them now: a line's "per 1,000 Astrite" was priced at the
+ *  pity saved beside it, so it is dropped (never shown with the old pity's number) when that pool's pity or 50/50
+ *  state is no longer the pity now. The gain does not depend on pity and stays. */
+export function linesAtPityNow(
+  saved: Pick<SavedAdvice, "lines" | "pricedAt">,
+  targets: readonly Pick<AdviceTarget, "id" | "poolType">[],
+  pityNow: (poolType: number) => PoolPityInput,
+): AdviceLine[] {
+  return saved.lines.map((line) => {
+    if (line.perThousand == null) return line;
+    const target = targets.find((t) => t.id === line.targetId);
+    const priced = target ? saved.pricedAt.pity?.[target.poolType] : undefined;
+    const now = target ? pityNow(target.poolType) : undefined;
+    const same = !!priced && !!now && priced.pity === now.pity && priced.guaranteed === now.guaranteed;
+    return same ? line : { ...line, perThousand: null };
+  });
+}
 
 // ── the one line another page shows per featured item ──
 
