@@ -9,7 +9,14 @@ describe("my roster rankings", () => {
     // three ways in instead of a zeroed account strip
     cy.get("[data-test-my-rankings-cta]").should("have.length", 3);
     cy.get("[data-test-my-rankings-account]").should("not.exist");
-    cy.get("[data-test-rankings-switch-calc]").click();
+    // the page switch is the shared one, in the header, on the 88rem column /account uses (batch 21, consistency-01)
+    cy.viewport(1920, 1080);
+    cy.get("[data-test-plus-head] [data-test-page-group]").should("be.visible");
+    cy.get("[data-test-my-rankings]").should(($page) => {
+      const w = $page[0].getBoundingClientRect().width;
+      expect(w, "the page column").to.be.closeTo(88 * 16, 1);
+    });
+    cy.get('[data-test-page-group-item="rankings"]').click();
     cy.location("pathname").should("eq", "/rankings");
     cy.get("[data-test-rankings-switch-mine]").click({ force: true });
     cy.location("pathname").should("eq", "/my-rankings");

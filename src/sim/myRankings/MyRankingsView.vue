@@ -1,33 +1,21 @@
 <template>
   <Nav cur-page="my-rankings" :disable-mobile-nav="true"></Nav>
-  <div class="my-rankings" data-test-my-rankings>
-    <header class="mr-head">
-      <div class="mr-head__title">
-        <h1 class="mr-h1">My roster rankings</h1>
+  <div class="my-rankings plus-page" data-test-my-rankings>
+    <PlusPageHeader title="My roster rankings" class="mr-head">
+      <template #nav><PageGroupTabs current="my-rankings" /></template>
+      <template #actions>
         <MyRankingsInfo />
-      </div>
-      <nav class="mr-pages" aria-label="Rankings">
-        <RouterLink to="/account" class="mr-pages__item" title="Your account dashboard" data-test-my-rankings-to-account>Account</RouterLink>
-        <span class="mr-pages__item mr-pages__item--on" aria-current="page">My roster</span>
-        <RouterLink to="/rankings" class="mr-pages__item" title="Riley31415's wuwa_calc team table" data-test-rankings-switch-calc>Team rankings</RouterLink>
-      </nav>
-      <MyRankingsToolbar
-        v-if="characterCount"
-        v-model:investment="investment"
-        v-model:sort="sort"
-        class="mr-head__tools"
-        :running="isRunning"
-        :can-compute="characterCount > 0"
-        :has-ranking="!!ranking"
-        @compute="compute" />
-      <p class="mr-head__sub">
-        <span class="max-md:hidden">
-          Your characters and teams on their real builds, scored by this app's engine — every rotation tried, the best one
-          counts. Enemy level 100 · 20 % RES.
-        </span>
-        <span class="md:hidden">Average damage per rotation on your real builds, this app's engine.</span>
-      </p>
-    </header>
+        <MyRankingsToolbar
+          v-if="characterCount"
+          v-model:investment="investment"
+          v-model:sort="sort"
+          :running="isRunning"
+          :can-compute="characterCount > 0"
+          :has-ranking="!!ranking"
+          @compute="compute" />
+      </template>
+      Your characters and teams scored on their real builds by this app's engine; the best rotation counts.
+    </PlusPageHeader>
 
     <MyRankingsEmpty v-if="!characterCount" />
     <template v-else>
@@ -95,6 +83,8 @@ import type { SortDir, SortKey } from "./rows";
 import { autoTeamBuffs } from "../teamContext/autoTeamBuffs";
 import { onAccountAdopted } from "../storage/crossTabSync";
 import { accountStateOf } from "../account/accountState";
+import PlusPageHeader from "../ui/PlusPageHeader.vue";
+import PageGroupTabs from "../ui/PageGroupTabs.vue";
 import MyRankingsInfo from "./MyRankingsInfo.vue";
 import MyRankingsToolbar from "./MyRankingsToolbar.vue";
 import MyRankingsKpis, { type RankingStatus } from "./MyRankingsKpis.vue";
@@ -299,60 +289,9 @@ onAccountAdopted(() => void refresh());
 
 <style scoped>
 .my-rankings {
-  width: 100%;
-  max-width: 76rem;
-  margin: 0 auto;
-  padding: 1.25rem 1.5rem 2.5rem;
-  /* the tables size their columns by this page's width (MyRankingsCharacters.vue), which the docked assistant narrows */
+  /* the column is .plus-page's (the same 88rem as /account, so the Account · My roster switch does not move);
+     the tables size their columns by this page's width (MyRankingsCharacters.vue), which the docked assistant narrows */
   container: mr / inline-size;
-}
-.mr-head {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.6rem 1rem;
-  margin-bottom: 1rem;
-}
-.mr-head__title {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-.mr-h1 {
-  font-size: 1.5rem;
-  font-weight: 750;
-  letter-spacing: -0.01em;
-}
-.mr-pages {
-  display: inline-flex;
-  padding: 0.2rem;
-  border-radius: 0.6rem;
-  background: oklch(var(--b2));
-  box-shadow: inset 0 0 0 1px oklch(var(--bc) / 0.07);
-}
-.mr-pages__item {
-  padding: 0.3rem 0.7rem;
-  border-radius: 0.45rem;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: oklch(var(--bc) / 0.6);
-  white-space: nowrap;
-}
-a.mr-pages__item:hover {
-  color: oklch(var(--bc));
-}
-.mr-pages__item--on {
-  color: oklch(var(--pc));
-  background: oklch(var(--p));
-}
-.mr-head__tools {
-  margin-left: auto;
-}
-.mr-head__sub {
-  flex-basis: 100%;
-  font-size: 0.8rem;
-  color: oklch(var(--bc) / 0.55);
 }
 .mr-energy-link {
   margin-top: 0.6rem;
@@ -380,28 +319,6 @@ a.mr-pages__item:hover {
   color: oklch(var(--bc) / 0.45);
 }
 @media (max-width: 767px) {
-  .my-rankings {
-    /* the page end clears the Ask button through phone.css § 16 (every page's .content) */
-    padding: 0.9rem 0.75rem 2rem;
-  }
-  .mr-head {
-    gap: 0.5rem 0.6rem;
-    margin-bottom: 0.75rem;
-  }
-  .mr-head__title {
-    flex-basis: 100%;
-  }
-  .mr-h1 {
-    font-size: 1.25rem;
-  }
-  .mr-pages__item {
-    padding: 0.3rem 0.55rem;
-  }
-  .mr-head__sub {
-    order: 4;
-    margin: 0;
-    font-size: 0.75rem;
-  }
   .mr-section {
     margin-top: 1.1rem;
   }

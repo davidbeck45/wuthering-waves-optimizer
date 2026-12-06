@@ -1241,24 +1241,6 @@ body:has(.nav-phone-header)
     display: none;
   }
 }
-/* /my-rankings: with its H1 hidden, the "How this ranking is scored" ⓘ sat alone on a row of its own (about 40 px):
-   it joins the Options row, on the left, as a 40 px tap target */
-@media (max-width: 767px) {
-  body:has(.nav-phone-header) .mr-head__title {
-    flex-basis: auto;
-    order: 1;
-  }
-  body:has(.nav-phone-header) .mr-head__tools {
-    order: 2;
-  }
-  body:has(.nav-phone-header) .mr-head__title .mr-info__btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 40px;
-    min-height: 40px;
-  }
-}
 
 /* ---------------------------------------------------------------------------------------------
    25. The inventory on a phone (Inventory.vue, InventoryEchoesBrowser.vue, the v3 tiles
