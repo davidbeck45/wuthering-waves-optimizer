@@ -79,6 +79,9 @@
         </article>
       </div>
     </section>
+    <!-- journeys (batch 21): with the feed unreachable the list is the copy saved with the app (or an older visit's), so an
+         empty "running now" says only that none of those runs; it must not read as Kuro saying nothing is on -->
+    <div v-else-if="banners.length && feed?.error" class="alert mb-8" data-test-convene-none-live>None of the saved banners is running on the {{ serverLabel }} server clock. The banners running now show here once Kuro's news feed answers.</div>
     <div v-else-if="banners.length" class="alert mb-8" data-test-convene-none-live>No Convene banner is running right now on the {{ serverLabel }} server clock.</div>
 
     <!-- rerun watch -->
