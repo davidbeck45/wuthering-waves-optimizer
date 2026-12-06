@@ -172,8 +172,9 @@ const moreSoon = computed(() => Math.max(0, ending.value.length - 1));
   }
 }
 /* a narrow phone at large text: three columns gave "WAVEPLATES" 71 px for 91 and wrapped "DAILY RESET" (batch 21 audit,
-   account-08): two by two — the resets, then Waveplates and what ends soon */
-@media (max-width: 419px) {
+   account-08): two by two — the resets, then Waveplates and what ends soon. Up to 449 px: at 420 px and 130 % text the
+   three columns still gave "WAVEPLATES" 87 px for 91 (batch 21 check) */
+@media (max-width: 449px) {
   .td-strip {
     grid-template-columns: auto repeat(2, minmax(0, 1fr));
   }
