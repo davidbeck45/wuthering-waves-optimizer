@@ -41,13 +41,19 @@ function waitForRun(): void {
 }
 
 /** the echo's five substat types as the inventory store has them in localStorage */
-const storedTypes = (echoId: string): Cypress.Chainable<string[]> =>
-  cy.window().then((win) => {
-    const inv = JSON.parse(win.localStorage.getItem("inventory") ?? "{}");
-    const echoes = typeof inv.echoes === "string" ? JSON.parse(inv.echoes) : inv.echoes;
-    const e = (echoes as any[]).find((x) => x.echoId === echoId);
-    return [1, 2, 3, 4, 5].map((n) => e?.[`echoSubStatsType${n}`]);
-  });
+const typesIn = (win: Window, echoId: string): string[] => {
+  const inv = JSON.parse(win.localStorage.getItem("inventory") ?? "{}");
+  const echoes = typeof inv.echoes === "string" ? JSON.parse(inv.echoes) : inv.echoes;
+  const e = (echoes as any[]).find((x) => x.echoId === echoId);
+  return [1, 2, 3, 4, 5].map((n) => e?.[`echoSubStatsType${n}`]);
+};
+const storedTypes = (echoId: string): Cypress.Chainable<string[]> => cy.window().then((win) => typesIn(win, echoId));
+/** The same read, taken again until it holds. The write comes a moment after the press (the sheet's `close` event, then
+ *  the store's own save), and `storedTypes(id).should(...)` would try again on the one array it was handed: on a slow
+ *  runner the first read is the old lines and no retry can see the new ones (red on 2026-12-06 under load). */
+const storedTypesShould = (echoId: string, check: (types: string[]) => void): void => {
+  cy.window().should((win) => check(typesIn(win, echoId)));
+};
 
 /** opens the first row's sheet and fills every re-rolled line with the first stat offered and its third value */
 function logFirstRow(result: "kept" | "discarded"): Cypress.Chainable<string> {
@@ -80,7 +86,7 @@ describe("Echo Lab › Transducers: the re-roll log", () => {
         cy.get("[data-test-rlog-sheet][open] [data-test-rlog-will-write]").should("be.visible");
         cy.get("[data-test-rlog-sheet][open] [data-test-rlog-close]").click();
         cy.get("[data-test-rlog-sheet][open]").should("not.exist");
-        storedTypes(echoId).should((after) => expect(after).to.not.deep.equal(before));
+        storedTypesShould(echoId, (after) => expect(after).to.not.deep.equal(before));
         // the account changed: the Echo Lab reads it again by itself
         waitForRun();
         cy.get(`[data-test-tdx-row] [data-test-rlog-open][data-test-rlog-echo='${echoId}']`).should("exist");
@@ -88,7 +94,7 @@ describe("Echo Lab › Transducers: the re-roll log", () => {
         cy.get("[data-test-rlog-entry-result]").should("contain.text", "Kept the new lines");
         cy.get("[data-test-rlog-spent]").should("contain.text", "over 1 try");
         cy.get("[data-test-rlog-entry-undo]").click();
-        storedTypes(echoId).should((back) => expect(back).to.deep.equal(before));
+        storedTypesShould(echoId, (back) => expect(back).to.deep.equal(before));
         waitForRun();
         cy.get("[data-test-rlog-entry-result]").should("contain.text", "undone");
         cy.get("[data-test-rlog-entry-undo]").should("not.exist");
@@ -106,7 +112,7 @@ describe("Echo Lab › Transducers: the re-roll log", () => {
         cy.get("[data-test-rlog-sheet][open]").should("not.exist");
         cy.get("[data-test-rlog-entry]").should("have.length", 1);
         cy.get("[data-test-rlog-entry-result]").should("contain.text", "Discarded");
-        storedTypes(echoId).should((after) => expect(after).to.deep.equal(before));
+        storedTypesShould(echoId, (after) => expect(after).to.deep.equal(before));
         cy.get("[data-test-tdx-progress]").should("have.attr", "data-running", "no");
         cy.get("[data-test-rlog-entry-remove]").click();
         cy.get("[data-test-rlog-entry]").should("not.exist");
