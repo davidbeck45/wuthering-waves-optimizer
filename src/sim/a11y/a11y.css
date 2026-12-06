@@ -349,3 +349,9 @@ html[data-theme-style="light"] [data-test-optimizer-workspace-result-highlights]
 .plus-seg .plus-seg__count {
   opacity: 1;
 }
+/* ...and a count dimmed inside a filled primary button (Echo plan's selected filter, "To do 37"): 70 % of the primary's
+   content colour on the primary read 3.18 : 1 in light and 3.85 in nord; the fill already sets the button apart
+   (sweep-themes, batch 21) */
+:where(html[data-wt-plus]) .btn-primary :is(.opacity-50, .opacity-60, .opacity-70, .opacity-80) {
+  opacity: 1;
+}

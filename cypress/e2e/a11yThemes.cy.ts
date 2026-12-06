@@ -518,6 +518,20 @@ describe("Small marks added tonight read on all nine themes", () => {
     measure("[data-test-sweep] .el-line");
   });
 
+  it("a count inside a filled primary button (Echo plan's selected filter)", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/whats-new", seed({ theme: "light" }));
+    cy.get("html", LAZY).should("have.attr", "data-wt-plus");
+    still();
+    cy.get("main").then(($main) => {
+      $main[0]!.insertAdjacentHTML(
+        "afterbegin",
+        '<div data-test-sweep><button type="button" class="btn join-item btn-sm btn-primary"><span>To do</span><span class="font-mono text-xs tabular-nums opacity-70 sm:ml-1">37</span></button></div>',
+      );
+    });
+    measure("[data-test-sweep] .btn span");
+  });
+
   it("the Tools+ badge on the Backups card in Settings", () => {
     cy.viewport(1440, 900);
     cy.visit("/settings", seed({ theme: "nord" }));

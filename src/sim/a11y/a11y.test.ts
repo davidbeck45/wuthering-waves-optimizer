@@ -260,3 +260,9 @@ describe("the Tools+ badge on the Backups card Settings shows (sweep-themes, bat
     expect(css).toMatch(/\[data-test-backup-status\] \.badge-outline\.badge-primary \{ color: var\(--wt-text-p\); \}/);
   });
 });
+
+describe("a count dimmed inside a filled primary button (sweep-themes, batch 21)", () => {
+  it("is not dimmed: Echo plan's selected filter count read 3.18 : 1 in light and 3.85 in nord", () => {
+    expect(css).toMatch(/:where\(html\[data-wt-plus\]\) \.btn-primary :is\(\.opacity-50, \.opacity-60, \.opacity-70, \.opacity-80\) \{\s*opacity: 1;\s*\}/);
+  });
+});
