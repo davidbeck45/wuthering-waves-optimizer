@@ -69,8 +69,16 @@ export function useWeaponValueData() {
   const status = ref<RunStatus>(idle());
   const fp = ref("");
   const rows = computed<CharacterWeaponValue[]>(() => liveRows.value ?? result.value?.rows ?? []);
-  /** set-up characters still waiting for their row (skeletons) */
-  const pending = computed(() => (status.value.state === "ranking" ? setUpCount.value : status.value.state === "scoring" ? Math.max(0, status.value.total - rows.value.length) : 0));
+  /** set-up characters still waiting for their row (skeletons). They stand from the first paint, before a run (or a
+   *  saved result) has been looked for, and through scoring's start, which has no total until its first progress
+   *  report: an empty list that filled about a second later pushed the help block below it off a phone's screen
+   *  (layout shift 0.37, batch 21 audit perf-04) */
+  const pending = computed(() => {
+    const s = status.value;
+    if (s.state === "ranking" || (s.state === "idle" && !result.value)) return setUpCount.value;
+    if (s.state === "scoring") return Math.max(0, (s.total || setUpCount.value) - rows.value.length);
+    return 0;
+  });
 
   let generation = 0;
   let signal: { cancelled: boolean } | null = null;

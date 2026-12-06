@@ -70,7 +70,16 @@
                 <span class="wv-kpi__sub">{{ characterShortName(kpis.top.id) }} · {{ kpis.top.label }}</span>
               </span>
             </span>
-            <span v-else class="wv-kpi__value wv-kpi__value--muted">{{ running ? "…" : "—" }}</span>
+            <!-- the shape of the figure it waits for (an avatar's room, the figure, a line under it): the tile kept one
+                 line until the first row was in, then grew and pushed the page down (batch 21 audit, perf-04) -->
+            <span v-else-if="running || (status.state === 'idle' && setUpCount > 0)" class="wv-kpi__body">
+              <span class="wv-kpi__avatar-room" aria-hidden="true"></span>
+              <span class="wv-kpi__text">
+                <span class="wv-kpi__value wv-kpi__value--muted">…</span>
+                <span class="wv-kpi__sub">once a character is scored</span>
+              </span>
+            </span>
+            <span v-else class="wv-kpi__value wv-kpi__value--muted">—</span>
           </div>
           <div class="wv-kpi">
             <span class="wv-kpi__label">Best next refinement · {{ scopeWord }}</span>
@@ -81,7 +90,16 @@
                 <span class="wv-kpi__sub">{{ characterShortName(kpis.topRefine.id) }} · {{ kpis.topRefine.label }}</span>
               </span>
             </span>
-            <span v-else class="wv-kpi__value wv-kpi__value--muted">{{ running ? "…" : "—" }}</span>
+            <!-- the shape of the figure it waits for (an avatar's room, the figure, a line under it): the tile kept one
+                 line until the first row was in, then grew and pushed the page down (batch 21 audit, perf-04) -->
+            <span v-else-if="running || (status.state === 'idle' && setUpCount > 0)" class="wv-kpi__body">
+              <span class="wv-kpi__avatar-room" aria-hidden="true"></span>
+              <span class="wv-kpi__text">
+                <span class="wv-kpi__value wv-kpi__value--muted">…</span>
+                <span class="wv-kpi__sub">once a character is scored</span>
+              </span>
+            </span>
+            <span v-else class="wv-kpi__value wv-kpi__value--muted">—</span>
           </div>
           <!-- while scoring: "…" until a row is in (it read "0 held · 0 at R5 · 0 not held" for seconds), then "so far" -->
           <div class="wv-kpi" data-test-weapons-kpi-signatures>
@@ -556,6 +574,11 @@ onMounted(() => {
   align-items: center;
   gap: 0.55rem;
   min-width: 0;
+}
+.wv-kpi__avatar-room {
+  flex: none;
+  width: 32px;
+  height: 32px;
 }
 .wv-kpi__text {
   display: flex;

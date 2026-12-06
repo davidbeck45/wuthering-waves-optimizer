@@ -26,6 +26,20 @@ function seed(options: { empty?: boolean; fontScale?: number; verina?: boolean }
       const settings = JSON.parse(win.localStorage.getItem("settings") ?? "{}");
       settings.config = { ...settings.config, useClassicUi: false };
       win.localStorage.setItem("settings", JSON.stringify(settings));
+      // what the chart looked like the first time it was on the page
+      const look = () => {
+        const chart = win.document.querySelector("[data-test-weapons-chart]");
+        if (!chart || (win as any).__wvFirstPaint) return !!chart;
+        (win as any).__wvFirstPaint = {
+          skeletons: win.document.querySelectorAll("[data-test-weapons-skeleton]").length,
+          heroBody: !!win.document.querySelector(".wv-kpi--hero .wv-kpi__body"),
+        };
+        return true;
+      };
+      if (!look()) {
+        const mo = new win.MutationObserver(() => look() && mo.disconnect());
+        mo.observe(win.document.documentElement, { childList: true, subtree: true });
+      }
     },
     onLoad(win: Window) {
       if (!options.fontScale) return;
@@ -204,6 +218,9 @@ describe("weapon value", () => {
       cy.get('[data-test-weapons-row="Ciaccona"]').should("be.visible");
       cy.get("[data-test-weapons-progress]", { timeout: 120000 }).should("not.exist");
       expectNoHorizontalScroll(`/weapons ${width} px`);
+      // no jump while scoring (perf-04): the list's first paint already holds a skeleton per set-up character, and the
+      // top tile already has the figure's shape (it filled a second later and pushed the page down: CLS 0.37 on a phone)
+      cy.window().its("__wvFirstPaint").should("deep.equal", { skeletons: 4, heroBody: true });
       cy.get('[data-test-weapons-row="Ciaccona"]').then(($row) => expect($row[0].getBoundingClientRect().right, "card inside the viewport").to.be.at.most(width));
       // a note in place of the bar ("No team figure — …") wraps on a phone: it stays inside its card (gear-more-01)
       cy.get(".wv-track__note").should("have.length.at.least", 1);
