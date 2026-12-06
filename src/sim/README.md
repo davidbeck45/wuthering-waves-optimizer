@@ -7132,3 +7132,45 @@ Measured on production builds (phone, 4× CPU, 150 ms / 1.6 Mbps, machine heavil
 batch's base 588 KB gzip of first-load JS and a white page until the app mounts; after, 552 KB, and the frame in the
 saved theme on the first paint. With `HomeView` loaded lazily in `main.ts` (perf-03, a line of Ryan's, not done here)
 the first load of every page but the calculator drops to 195 KB. Until that lands the budget fails at 470 KB.
+## One team's tools, carried between its pages — `src/sim/teamLinks/`, `/rotation`, `/build-team` (batch 21, 2026-12-06)
+
+**The link set.** `teamLinks.ts` `teamPlusLinks(chars, { savedTeamId?, only?, omit?, rotationTarget?, buffsFor? })`
+is the one list of what a team can open, in one order: Cue card and Fight timeline (`/rotation`, the composition at
+the account, or the exact row a page names with `rotationTarget`), Energy check (`/energy?team=<id>` when the team is
+saved, else the whole check), Build my team (`/build-team?team=<id>` or `?members=A,B,C`; with `only=` the button
+reads "Re-gear <name>"), Team buffs (`/buffs?for=<first member>`) and ToA check. `omit` leaves out the page the list
+sits on. `rotationLinkOf` / `rankingsLinkOf` are /matrix's two ways onto a row of Riley's table, the logic its card
+built inline. An id read from elsewhere is used only while it still names the same three (`savedTeamIdFor`), and a
+page that names a team by its members finds its saved team only when exactly one saved team is those three
+(`savedTeamOf`).
+
+**The view.** `TeamPlusLinks.vue` has two forms. In Ryan's Teams editor (his one line, unchanged) it is the panel it
+was: wuwa_calc's DPS at the account, then the links; the open team's id comes from his sessionStorage key, so Energy
+and Build open on that team. With `links-only` it is a strip of `.plus-btn` links under a "Team tools" label, 44 px on
+a phone, nothing measured: /rotation shows it under the team (its two tabs left out), Build my team's review under
+the result (Build left out). Other lanes mount it the same way.
+
+**/rotation and /build-team** take `.plus-page` and `PlusPageHeader`. /rotation's run keeps the team's names as its
+title on every width, "‹ All rotations" before it (a chevron on a phone) and Cue card / Fight timeline as one
+`SegControl`. /build-team's intro is one per mode; the One team / Whole account switch stays two links (it changes the
+address).
+
+**Words that were wrong.** Build my team's review says when the ticked builds wear today's echoes ("Same echoes.
+Xuanling's saved build had Song of Feathered Trace 5pc switched off; switching it on adds 3.0 %") and its Save button
+says what it does ("Switch the set bonus on"); new echoes beside a buff switched on say which part is the buff
+(`buildTeamView.ts` `teamChangeNote`). Every DPS on the two pages names its engine: the timeline's damage strip
+measures "the shown range … in wuwa_calc", Build my team's rotation figure is this app's calculator. An empty account
+reads "No saved teams yet" on /rotation and "Import your echoes first" (`EmptyState account`) on /build-team in both
+modes. Every figure on /rotation goes through `fmtCompact`. Whole account's team weights read in words with the factor after
+them ("Top priority (×1)" … "Lowest (×0.2)").
+
+**Colour.** A member's kit colour as text is mixed 35 % into the theme's text colour on dark themes and 52 % into
+black on light ones; a checkpoint badge writes its words in the text colour with its kind on the border and diamond
+(`rotation.css`, held by `rotationContrast.test.ts`). The timeline's ruler and damage labels are no longer dimmed
+below AA. Checked with `a11y.mjs --contrast` on all nine themes, cue card and timeline, phone and desktop. Play
+along's section dots are 28 px buttons around the 12 px dot.
+
+Checked: `teamLinks.test.ts` (11), `rotationContrast.test.ts` (2), `buildTeamView.test.ts` (+2);
+`cypress/e2e/teamTools.cy.ts` (the strip on a 412 px phone at 130 % carrying the team to Build my team, the dots'
+targets, the range wording, the empty account), with `fightPages`, `rotation`, `buildTeam`, `buildAccount` and
+`accountOwnUpgrades` green.
