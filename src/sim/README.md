@@ -7099,3 +7099,36 @@ The three pages adopt the shared page pieces and take the audit's endgame findin
 
 Checked: `matrixPlan`, `toa`, `toaPhoneProgress`, `critLuck`, `energyCheck`, `energyPlayTeams` and the ToA test of
 `phoneLayout` green; the unit tests of the four folders and `teamLinks` (259, one local-only skip).
+## First paint and first load (batch 21, 2026-12-06) — `src/sim/perf/` (`appShell.ts`, `fonts.ts`, `budget.mjs`, `NearScreen.vue`, `lazyPanel.ts`), `persist/hash.ts`
+
+Until the entry scripts had arrived and run, every address was an empty `<div id="wt-app">`: a phone on a slow
+connection looked at a blank white page for 4 to 6 seconds, a dark theme included. What changed:
+
+- **The app shell** (`perf/appShell.ts`, run on index.html by `linkPreview/vitePlugin.ts`'s `transformIndexHtml`). A
+  script right after `<meta charset>` reads the saved theme (`localStorage.settings` → `config.theme`, what Ryan's
+  ThemeOptions writes) and puts `data-theme` / `data-theme-style` on `<html>` before anything is drawn: the saved
+  theme, else the system's dark or light; storage that refuses to be read falls back to the system silently. Inside
+  `#wt-app` a skeleton of the v3 chrome (header 3.5rem and bottom bar below 1024 px, rail 4rem from 1024 px, a few
+  grey lines) coloured only with DaisyUI's variables: the built stylesheet is a render-blocking `<link>`, so the first
+  frame has every theme's tokens. Vue's `mount()` empties the div. The classic UI (`config.useClassicUi`) shows the
+  page background only. Under `vite dev` the stylesheet comes with the scripts, so the skeleton is invisible there.
+  The sizes are pinned against `NavPhoneHeader` / `NavRail` / `NavBottomBar` / `Nav.vue` by `appShell.test.ts`: a
+  change to the real chrome fails it.
+- **Figtree from this site only** (`perf/fonts.ts`): the Google Fonts preconnects, preload and stylesheet are taken out
+  of index.html; `/fonts/figtree-variable.woff2` (byte for byte Google's latin upright, already declared in
+  `style.css`) is preloaded; the italic and the latin-ext faces Google brought are self-hosted in `public/fonts`
+  (Google's Figtree v9 files, SIL OFL) and declared with their unicode-range, so they load only when used.
+- **The calculator's two plus panels load near the screen** (`perf/NearScreen.vue`, `perf/lazyPanel.ts`):
+  `RealTeamBuffsCard.vue` (the name Ryan's components import) is now a wrapper; the panel is `RealTeamBuffsPanel.vue`,
+  its own chunk, with the team resolver and build history behind it. `EchoLabEngineHook.vue` waits the same way. A
+  panel whose chunk cannot be fetched says "This panel could not load. Reload the page to try again." The real-buffs
+  panel only reads until a tap, so mounting it later moves no figure.
+- **`persist/hash.ts`**: `stableStringify` and `cyrb53`, moved from `myRankings/rankingCache.ts` byte for byte (it
+  re-exports them; `hash.test.ts` pins hashes taken before the move).
+- **The first-load budget** (`node src/sim/perf/budget.mjs dist [--max 470] [--json]`): the gzip size of the entry
+  and every modulepreload in the built index.html, biggest first; exit 1 above the budget.
+
+Measured on production builds (phone, 4× CPU, 150 ms / 1.6 Mbps, machine heavily loaded, so read the ratios): the
+batch's base 588 KB gzip of first-load JS and a white page until the app mounts; after, 552 KB, and the frame in the
+saved theme on the first paint. With `HomeView` loaded lazily in `main.ts` (perf-03, a line of Ryan's, not done here)
+the first load of every page but the calculator drops to 195 KB. Until that lands the budget fails at 470 KB.
