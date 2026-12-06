@@ -37,17 +37,22 @@ describe("Riley's pages ask for no banner or animated art", () => {
     const asked = watchArt();
     cy.visit("/tier-list");
     cy.get(".wt-riley-pages #loading", { timeout: 180000 }).should("have.attr", "hidden");
-    cy.get(".wt-riley-pages a[href*='t=']", { timeout: 60000 }).should("have.length.greaterThan", 5);
+    // since Riley's 87afee7 a tier card (`a.tcard`) names its team in data-team and links to the resonator's teams
+    // (m= / r=), no longer to a team page (t=)
+    cy.get(".wt-riley-pages a.tcard[data-team]", { timeout: 60000 }).should("have.length.greaterThan", 5);
     // his watchTeamLinks listens to pointerdown (capture): press several cards, then follow one
-    cy.get(".wt-riley-pages a[href*='t=']").then(($a) => {
+    cy.get(".wt-riley-pages a.tcard[data-team]").then(($a) => {
       for (const a of [...$a].slice(0, 8)) a.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
     });
     cy.wait(500); // lets a started image request reach the intercept; the assertion below is on what was asked
     noBackdrop(asked);
-    // the page opens on the Board; his table holds the links
+    // the page opens on the Board; his table holds the cards. A card opens the resonator's teams, a row their team page
     cy.get('[data-test-riley-switch-to="table"]').click();
-    cy.get(".wt-riley-tierlist a[href*='t=']").filter(":visible").first().click();
+    cy.get(".wt-riley-tierlist a.tcard[data-team]").filter(":visible").first().click();
     cy.location("pathname", { timeout: 30000 }).should("eq", "/rankings");
+    rows().should("have.length.greaterThan", 0);
+    noBackdrop(asked);
+    rows().eq(0).click({ force: true });
     teamPage();
     noBackdrop(asked);
   });
