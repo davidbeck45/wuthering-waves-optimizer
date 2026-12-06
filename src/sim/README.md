@@ -7456,3 +7456,23 @@ Since his 87afee7 a run is 4 rotations, the opener and loops 1 to 3, ending on l
 | the Tower (`killTime.ts`) | unchanged code: past the run's end it extrapolates at loop 3's DPS. The end is ~100 s now instead of 120 s, so a kill past it reads "extrapolated" sooner; the page, the CLI and the assistant say "past the end of Riley's run (the opener and 3 loops)". On David's 9-16 export no floor flipped (36 / 36 crests before and after) |
 | tune responses | cast `ConcordResponse` / `RuptureResponse` / `HackResponse` now; the mapper skips only the break itself by its name, so a response is still pressed on its member's own row (5.6 % of loop 3 on Mornye · Lynae · Aemeath, 11.6 % on Buling · Rebecca · Lucy, all pressed). The seam's BREAK tag no longer sees a response as a press |
 | his `page/hash.ts` in node | imports `page/tabs.ts`, which listens on the window and watches the document at module load: a node test that imports it gives those no-op stand-ins for the import only |
+## Stock presets, briefs and breakpoints on Riley's 87afee7 (batch 22, lane "regen", 2026-12-06)
+
+- **The stock loop is the fight's last rotation, loop 3.** Since 87afee7 a fight is 4 rotations (the opener and loops 1 to
+  3) and ends on loop 3's handoff: every rotation is complete, nothing is cut at 2:00. The opener is never the loop (it
+  opens neutral and may skip its first press). Loops 1 to 3 can place the Tune Break and the responses differently, so a
+  stock loop's counts are still not always the fight's average. Every preset says Riley's team DPS is "over a 4-rotation
+  fight (Riley's figure: the opener and loops 1 to 3, not this loop alone)"; the briefs' line under a table says "a fight
+  of 4 rotations (the opener and three more) over the seconds it took".
+- **A cut press is still a thing.** `CUT_MODIFIER` in `castMapper.ts` was never the 2:00 cut: it carries a press the next
+  press cancels at its cancel frame (his `cutAt` / `nextInput`), and the echo-stage / stage-fraction shares. 47 presses
+  in the fixture carry it.
+- **Tune responses have casts of their own** (`ConcordResponse`, `RuptureResponse`, `HackResponse`). Neither mapper keys
+  a response on its cast; each response in a mapped loop is pressed once (17 / 23 / 23 per state).
+- Counts: 229 stock loops on 57 characters and 185 teams (241 / 56 / 192); Aalto new; fixture 65 loops of 22
+  resonators; breakpoints 57 resonators (Havoc Rover runs only from S6 now, Aalto from S1); briefs 57, 284 builds, ten
+  Team Costs (the fork's S6R5 DPS · S2R1 team is in the briefs for the first time).
+- `presets/unreleasedGuard.test.ts` reads a kit's name past the fields ahead of it (his `release:` now sits between `id`
+  and `name`); without that it found no resonator and checked nothing.
+- Riley commented out the Matrix pieces of Cartethyia, Ciaccona, Lupa, Phrolova and Zani: their briefs say "None
+  modelled".
