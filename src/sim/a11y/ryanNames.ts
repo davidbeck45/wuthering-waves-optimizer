@@ -126,6 +126,14 @@ export function patchNames(doc: Document): number {
     if (weapon && label(btn, weapon.charAt(0).toUpperCase() + weapon.slice(1).toLowerCase())) n++;
     pressed(btn);
   }
+  // a11y-16 (batch 21): the calculator's drawer checkbox (HomeView's #my-drawer-4) is 0 × 0 and invisible but was a
+  // Tab stop between the section tabs and the portrait; the drawer opens from the stat and attack buttons
+  for (const box of all("input.drawer-toggle#my-drawer-4:not([tabindex])")) {
+    box.setAttribute("tabindex", "-1");
+    box.setAttribute("aria-hidden", "true");
+    box.setAttribute(OURS, "");
+    n++;
+  }
   // Updates' search box
   for (const box of all("[data-test-updates-search]")) if (label(box, "Search updates")) n++;
   // an image with no alt: decorative (alt=""), unless it is the only thing that could name its button or link

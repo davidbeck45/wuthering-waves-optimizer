@@ -26,7 +26,8 @@ const FIXTURE = `
 <input data-test-updates-search placeholder="Search">
 <p><img id="deco" src="/icon.webp"> Freezing Frost</p>
 <button id="named" aria-label="Ryan's own name"><img src="/x.webp"></button>
-<button id="lonely" type="button"><img id="only" src="/y.webp"></button>`;
+<button id="lonely" type="button"><img id="only" src="/y.webp"></button>
+<div class="drawer"><input id="my-drawer-4" type="checkbox" class="drawer-toggle"></div>`;
 
 beforeEach(() => {
   document.body.innerHTML = FIXTURE;
@@ -75,6 +76,13 @@ describe("patchNames", () => {
     expect(name(".characters__filters__sets > button")).toBe("Fusion");
     expect(name(".characters__filter__weapon > button")).toBe("Broadblade");
     expect(document.querySelector(".characters__filter__weapon > button")!.getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("takes the calculator's invisible drawer checkbox out of the Tab order (a11y-16)", () => {
+    patchNames(document);
+    const box = document.getElementById("my-drawer-4")!;
+    expect(box.tabIndex).toBe(-1);
+    expect(box.getAttribute("aria-hidden")).toBe("true");
   });
 
   it("names Updates' search box (a placeholder is not a name)", () => {
