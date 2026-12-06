@@ -157,6 +157,11 @@
                   <span v-if="line.odds.range && !line.odds.hopeless" class="toa-odds__range" data-test-toa-odds-range>8 runs in 10 finish {{ rangeText(line.odds.range) }}</span>
                 </div>
               </template>
+              <!-- the same row elsewhere: its rotation, and its own page on Riley's table (src/sim/teamLinks/) -->
+              <div class="toa-team__links" :data-test-toa-team-links="r.team.id">
+                <RouterLink :to="rotationLinkOf(r.team)" class="link link-primary" data-test-toa-team-rotation>Rotation</RouterLink>
+                <RouterLink :to="rankingsLinkOf(r.team.rowKey)" class="link link-primary" data-test-toa-team-rankings>Team rankings</RouterLink>
+              </div>
             </div>
           </li>
         </ol>
@@ -175,6 +180,7 @@
 <script setup lang="ts">
 // Wuthering Tools+ (/endgame): one timed floor — enemies, HP, what it resists, its effects (solid = modelled, outlined =
 // not, ≈ approximated; the game's wording in the tooltip), crest goals, and the account's best teams on it.
+import { rankingsLinkOf, rotationLinkOf } from "../teamLinks/teamLinks";
 import { computed, reactive, ref } from "vue";
 import { characterElementsSetImageMap, getCharacterRosterDisplayName } from "../../characters/characters";
 import { teamLabel } from "../display/names";
@@ -268,6 +274,22 @@ const rangeText = ([lo, hi]: [number, number]): string => {
 </script>
 
 <style scoped>
+.toa-team__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  font-size: 0.75rem;
+}
+.toa-team__links > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.75rem;
+}
+@media (pointer: coarse) {
+  .toa-team__links > a {
+    min-height: 2.75rem;
+  }
+}
 /* a team row's second line: secondary text by colour, not opacity, so the "your team" badge in it keeps its own contrast */
 .toa-sub {
   color: oklch(var(--bc) / 0.72);

@@ -63,6 +63,9 @@ describe("ToA clear check (/endgame)", () => {
     cy.get('[data-test-toa-floor="hazard-1"] [data-test-toa-team]', { timeout: 120000 }).should("have.length.at.least", 1);
     cy.get("[data-test-toa-progress]").should("not.exist");
     cy.get('[data-test-toa-floor="hazard-1"] [data-test-toa-team]').first().as("row");
+    // each team row links its rotation and its own row on Team rankings (matrix-endgame-09, Tower part)
+    cy.get('[data-test-toa-floor="hazard-1"] [data-test-toa-team]').first().find("[data-test-toa-team-rotation]").should("have.attr", "href").and("match", /^\/rotation/);
+    cy.get('[data-test-toa-floor="hazard-1"] [data-test-toa-team]').first().find("[data-test-toa-team-rankings]").should("have.attr", "href").and("contain", "/rankings#mx=true&tc=mine&sb=m&t=");
     cy.get("@row").find("[data-test-toa-kill]").invoke("text").should("match", /\d:\d\d|>5:00/);
     cy.get("@row").find("[data-test-toa-crests]").should("have.attr", "data-test-toa-crests").and("match", /^[0-3]$/);
     cy.get("@row").find("[data-test-toa-timebar]").should("be.visible");
