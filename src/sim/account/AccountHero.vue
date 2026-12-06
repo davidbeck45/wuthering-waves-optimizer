@@ -2,50 +2,73 @@
   <section class="acc-hero" data-test-account-hero>
     <div class="acc-hero__lead" :style="leadStyle" data-test-account-hero-team>
       <div class="acc-hero__eyebrow" data-test-account-hero-eyebrow>Best team you can field<template v-if="status.state === 'running'"> · so far</template></div>
-      <template v-if="best">
+      <!-- Wuthering Tools+ (batch 21, cls): while the first team is being scored the card already has the finished card's
+           shape (faces, figure, name, share bar, links) with placeholders where a figure will be, so the tiles and notices
+           under it do not jump ~350 px when the first team lands (layout shift 0.159 at 412 px / 130 %). No figure shows
+           before it exists: the placeholders are skeletons or invisible copies of fixed words. -->
+      <template v-if="best || pending">
         <div class="acc-hero__team">
           <span class="acc-hero__faces">
-            <CharacterAvatar v-for="m in shares" :id="m.id" :key="m.id" :size="44" :ring="m.color" dot />
+            <template v-if="best"><CharacterAvatar v-for="m in shares" :id="m.id" :key="m.id" :size="44" :ring="m.color" dot /></template>
+            <template v-else><span v-for="i in 3" :key="i" class="acc-hero__skeleton acc-hero__face-skel" aria-hidden="true"></span></template>
           </span>
           <div class="acc-hero__figure">
-            <span class="acc-hero__value" data-test-account-hero-damage>{{ compact(best.avgDamage) }}</span>
-            <span class="acc-hero__unit">per rotation<template v-if="best.dps"> · {{ compact(best.dps) }} DPS</template></span>
+            <span v-if="best" class="acc-hero__value" data-test-account-hero-damage>{{ compact(best.avgDamage) }}</span>
+            <span v-else class="acc-hero__value" aria-hidden="true"><span class="acc-hero__skeleton acc-hero__value-skel">{{ "\u00a0" }}</span></span>
+            <span v-if="best" class="acc-hero__unit">per rotation<template v-if="best.dps"> · {{ compact(best.dps) }} DPS</template></span>
+            <span v-else class="acc-hero__unit acc-hero__ghost" aria-hidden="true">per rotation</span>
             <span class="acc-hero__engine" data-test-account-hero-engine>this app's engine · your builds</span>
           </div>
         </div>
         <div class="acc-hero__name">
-          <PresetNameLabel :name="best.name" :source="best.source" :owned="owned" :max-chips="2" />
+          <PresetNameLabel v-if="best" :name="best.name" :source="best.source" :owned="owned" :max-chips="2" />
+          <div v-else class="acc-hero__name-wait" data-test-account-hero-wait>
+            <span class="acc-hero__wait-text">Scoring your teams… {{ status.done }} / {{ status.total || "…" }}</span>
+          </div>
         </div>
         <div class="acc-hero__shares">
-          <div class="acc-hero__bar" aria-hidden="true">
+          <div class="acc-hero__bar" :class="{ 'acc-hero__skeleton': !best }" aria-hidden="true">
             <span v-for="m in shares" :key="m.id" :style="{ width: `${m.share * 100}%`, background: m.color }"></span>
           </div>
-          <ul class="acc-hero__legend" aria-label="Share of the team's damage">
+          <ul v-if="best" class="acc-hero__legend" aria-label="Share of the team's damage">
             <li v-for="m in shares" :key="m.id">
               <span class="acc-hero__swatch" :style="{ background: m.color }" aria-hidden="true"></span>{{ characterShortName(m.id) }}
               <b>{{ Math.round(m.share * 100) }}%</b>
             </li>
           </ul>
+          <ul v-else class="acc-hero__legend acc-hero__ghost" aria-hidden="true"><li>{{ "\u00a0" }}</li></ul>
         </div>
         <div class="acc-hero__links">
-          <!-- Wuthering Tools+ AI: the hero's number, explained by Claude with the team's figures attached -->
-          <ExplainButton
-            :request="() => (best ? explainTeamRank(best, { rank: 1, of: kpis.fieldable ?? 1, page: 'account' }) : null)"
-            what="your best team's damage"
-            test-id="account-hero"
-            variant="outline"
-            size="xs"
-            label="Explain this team" />
-          <!-- the same three in Riley's engine, on the player's own echoes (My builds) like /energy and /rotation, so the
-               row it lands on is the team as you built it; the bar's note there says why it still differs from this hero -->
-          <RouterLink
-            :to="{ path: '/rankings', hash: rankingsMineHash(best.characterIds, { subs: 'm' }) }"
-            class="acc-hero__link"
-            title="Riley31415's wuwa_calc engine at your sequences and weapons, on your own echoes (My builds). A different simulation from this app's engine, so its figure differs."
-            data-test-account-hero-rankings>
-            This team in wuwa_calc
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-3" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round" /></svg>
-          </RouterLink>
+          <template v-if="best">
+            <!-- Wuthering Tools+ AI: the hero's number, explained by Claude with the team's figures attached -->
+            <ExplainButton
+              :request="() => (best ? explainTeamRank(best, { rank: 1, of: kpis.fieldable ?? 1, page: 'account' }) : null)"
+              what="your best team's damage"
+              test-id="account-hero"
+              variant="outline"
+              size="xs"
+              label="Explain this team" />
+            <!-- the same three in Riley's engine, on the player's own echoes (My builds) like /energy and /rotation, so the
+                 row it lands on is the team as you built it; the bar's note there says why it still differs from this hero -->
+            <RouterLink
+              :to="{ path: '/rankings', hash: rankingsMineHash(best.characterIds, { subs: 'm' }) }"
+              class="acc-hero__link"
+              title="Riley31415's wuwa_calc engine at your sequences and weapons, on your own echoes (My builds). A different simulation from this app's engine, so its figure differs."
+              data-test-account-hero-rankings>
+              This team in wuwa_calc
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-3" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            </RouterLink>
+          </template>
+          <!-- the two that need the team: invisible copies of the same size, so the links under them keep their place -->
+          <span v-else class="acc-hero__ghost contents" aria-hidden="true" inert>
+            <span class="wt-explain btn gap-1 btn-xs btn-outline wt-explain--outline">
+              <svg viewBox="0 0 24 24" class="size-4 shrink-0" aria-hidden="true"></svg><span>Explain this team</span>
+            </span>
+            <span class="acc-hero__link">
+              This team in wuwa_calc
+              <svg viewBox="0 0 24 24" class="size-3" aria-hidden="true"></svg>
+            </span>
+          </span>
           <RouterLink :to="{ path: '/rankings', hash: rankingsMineHash() }" class="acc-hero__link" data-test-account-hero-rankings-best>
             wuwa_calc's best teams at my account
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-3" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round" /></svg>
@@ -61,12 +84,11 @@
             Strongest character: <b>{{ kpis.strongest.name }}</b> {{ compact(kpis.strongest.damage ?? 0) }} per rotation
             <span class="acc-hero__strongest-on">on {{ strongestRotation }} · enemy Lv 100</span>
           </span>
+          <span v-else-if="pending" class="acc-hero__strongest acc-hero__ghost" aria-hidden="true">
+            Strongest character<span class="acc-hero__strongest-wrap">{{ "\u00a0" }}</span><span class="acc-hero__strongest-on">{{ "\u00a0" }}</span>
+          </span>
         </div>
       </template>
-      <div v-else-if="status.state === 'running'" class="acc-hero__wait">
-        <span class="acc-hero__skeleton"></span>
-        <span class="acc-hero__wait-text">Scoring your teams… {{ status.done }} / {{ status.total || "…" }}</span>
-      </div>
       <div v-else class="acc-hero__none">
         <span class="acc-hero__none-title">No team you can field yet</span>
         <span class="acc-hero__none-text">A team needs three characters with a weapon equipped.</span>
@@ -150,6 +172,9 @@ import type { RunStatus } from "./useAccountData";
 const props = defineProps<{ kpis: AccountKpis; status: RunStatus; owned: string[] }>();
 
 const best = computed(() => props.kpis.bestTeam);
+/** no team yet and the answer is still coming: the saved result being read ("idle", before the run starts: it used to
+ *  say "No team you can field yet" for that second) or the run scoring. The card keeps the finished card's shape. */
+const pending = computed(() => !best.value && (props.status.state === "running" || props.status.state === "idle"));
 const strongestRotation = computed(() => parsePresetName(props.kpis.strongest?.rotation, { owned: props.owned }).title || "the best rotation");
 const strongestTitle = computed(
   () =>
@@ -320,14 +345,32 @@ const leadStyle = computed(() => {
   font-size: 0.85em;
   color: oklch(var(--bc) / 0.5);
 }
-.acc-hero__wait {
+/* the placeholders of the card while its first team is scored: the same boxes as the finished card (em / px like it) */
+.acc-hero__ghost {
+  visibility: hidden;
+}
+.acc-hero__skeleton.acc-hero__face-skel {
+  display: block;
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+}
+.acc-hero__value-skel {
+  display: inline-block;
+  width: 3.2em;
+  height: 1em;
+  vertical-align: top;
+}
+/* the name and its chips take two lines here, three on a phone (the chips wrap) */
+.acc-hero__strongest-wrap {
+  display: none;
+}
+.acc-hero__name-wait {
   display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
+  align-items: flex-start;
+  min-height: 2.7em;
 }
 .acc-hero__skeleton {
-  width: 12rem;
-  height: 3rem;
   border-radius: 0.5rem;
   background: linear-gradient(90deg, oklch(var(--bc) / 0.06), oklch(var(--bc) / 0.12), oklch(var(--bc) / 0.06));
   background-size: 200% 100%;
@@ -471,6 +514,17 @@ const leadStyle = computed(() => {
   .acc-hero__faces :deep(.wt-avatar) {
     width: 34px !important;
     height: 34px !important;
+  }
+  .acc-hero__skeleton.acc-hero__face-skel {
+    width: 34px;
+    height: 34px;
+  }
+  .acc-hero__name-wait {
+    min-height: 4.2em;
+  }
+  /* the line takes two lines on a phone ("Strongest character: <name> <figure> per / rotation") */
+  .acc-hero__strongest-wrap {
+    display: block;
   }
   .acc-hero__team {
     gap: 0.6rem;
