@@ -16,13 +16,6 @@ const box = ($el: JQuery<HTMLElement>) => $el[0]!.getBoundingClientRect();
 describe("Riley's controls on a phone (rankings-05)", () => {
   beforeEach(() => cy.viewport(412, 915));
 
-  it("Tier list: Matrix Buffs' box is 24 px, the Team Cost select 44 px tall", () => {
-    cy.visit("/tier-list", seed);
-    cy.get(".wt-riley-pages #loading", { timeout: 180000 }).should("have.attr", "hidden");
-    cy.get(".wt-riley-pages #matrixToggle").should(($el) => expect(box($el).height).to.be.at.least(24));
-    cy.get(".wt-riley-pages select.tcselect").should(($el) => expect(box($el).height).to.be.at.least(44));
-  });
-
   it("a team's page: every tab is 44 px tall and the page does not scroll sideways", () => {
     cy.visit("/rankings#tc=r1m", seed);
     cy.get("[data-test-rankings-card]", { timeout: 180000 }).should("have.length.greaterThan", 3);

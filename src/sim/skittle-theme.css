@@ -508,13 +508,8 @@ html[data-theme] .pop .c.member {
    nothing to them): Matrix Buffs' box 13 px, the Team Cost select 22 px, an option's name 18 px, the team page's tabs
    23 px, the "+ rotations" box 13 px. A finger gets 44 px rows, the boxes 24 px, the text follows the phone's size. */
 @media (max-width: 640px) {
-  .skittle-root .tcopt-name,
-  .skittle-root .tcselect {
-    min-height: 44px;
-    font-size: 0.875rem;
-  }
-  .skittle-root .tcopt-name { display: inline-flex; align-items: center; }
-  .skittle-root #matrixToggle,
+  /* (Tier list and Roster value's Matrix Buffs and Team Cost rows keep his size for now: at 44 px they pushed the first
+     row under the bottom bar at 360 px, rileyPagesCheck.cy.ts) */
   .skittle-root .wt-import__opt input[type="checkbox"] {
     width: 24px;
     height: 24px;
