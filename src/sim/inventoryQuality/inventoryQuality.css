@@ -211,3 +211,40 @@ html[data-density="compact"] .echoes__item__foot > .iq-chip .iq-chip__reason {
     white-space: normal;
   }
 }
+
+/* inventory-05 (batch 21): on a phone the bar was 330 px tall (a wrapped head, a three-line intro, Sort and Feed on two
+   rows) and the first echo sat at 851 px on a 780 px screen. Below 640 px: the intro steps out (the (i) beside the title
+   says the same and more), the title keeps one line (Open Echo Lab goes under it at 360 px), Sort and Feed share one row: "Sort by" and "candidates" are kept
+   for screen readers only, so the select and the button keep their full names. */
+@media (max-width: 639px) {
+  .iq-bar__intro {
+    display: none;
+  }
+  .iq-bar__title,
+  .iq-bar__link {
+    white-space: nowrap;
+  }
+  .iq-bar__controls {
+    flex-wrap: nowrap;
+  }
+  .iq-bar__sort {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .iq-bar__sort select {
+    width: 100%;
+    min-width: 0;
+  }
+  .iq-bar__feed {
+    flex: none;
+  }
+  .iq-bar__sort > span,
+  .iq-bar__feed-more {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

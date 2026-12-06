@@ -47,3 +47,26 @@ describe("the inventory's pager", () => {
     });
   }
 });
+
+// batch 21 (inventory-05): on a phone the Echo Lab bar is the title, one row of Sort and Feed, and its status line
+describe("the Echo Lab bar on a phone", () => {
+  for (const [width, height] of [
+    [412, 915],
+    [360, 780],
+  ] as const) {
+    it(`keeps Sort and Feed on one row and the bar short at ${width} px and 130 % text`, () => {
+      cy.viewport(width, height);
+      cy.visit("/inventory", seed(1.3));
+      cy.get("[data-test-inventory-quality-sort]", { timeout: 30000 }).should("be.visible");
+      cy.get("[data-test-inventory-quality-bar]").should(($bar) => {
+        const bar = $bar[0]!;
+        const sort = bar.querySelector<HTMLElement>("[data-test-inventory-quality-sort]")!.getBoundingClientRect();
+        const feed = bar.querySelector<HTMLElement>("[data-test-inventory-quality-feed]")!.getBoundingClientRect();
+        expect(Math.abs(sort.top - feed.top), "Sort and Feed on one row").to.be.at.most(4);
+        expect(feed.right, "Feed inside the bar").to.be.at.most(bar.getBoundingClientRect().right);
+        expect(bar.getBoundingClientRect().height, "the bar's height (was 330)").to.be.at.most(230);
+      });
+      cy.get("[data-test-inventory-quality-feed]").should("contain.text", "Feed candidates");
+    });
+  }
+});

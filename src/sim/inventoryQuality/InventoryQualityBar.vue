@@ -28,7 +28,7 @@
         :disabled="!counts && !q.view.feedOnly"
         data-test-inventory-quality-feed
         @click="setFeedOnly(!q.view.feedOnly)">
-        Feed candidates
+        Feed<span class="iq-bar__feed-more"> candidates</span>
         <span class="badge badge-sm" :class="q.view.feedOnly ? 'badge-neutral' : 'badge-warning'" data-test-inventory-quality-feed-count>{{ counts ? counts.feed : "…" }}</span>
       </button>
     </div>
