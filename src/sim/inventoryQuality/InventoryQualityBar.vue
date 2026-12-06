@@ -15,7 +15,7 @@
     <p class="iq-bar__intro">Each echo's chip says Keep, Spare or Feed for your builds, and how lucky its substats rolled, by damage on your characters' best rotations.</p>
     <div v-if="status.kind !== 'no-builds'" class="iq-bar__controls">
       <label class="iq-bar__sort">
-        <span>Sort</span>
+        <span>Sort by</span>
         <select :value="q.view.sort" class="select select-bordered select-sm" aria-label="Sort echoes" data-test-inventory-quality-sort @change="onSort">
           <option v-for="s in INVENTORY_SORTS" :key="s.value" :value="s.value">{{ s.label }}</option>
         </select>
@@ -46,7 +46,7 @@
 // progress of the run that fills the chips. Mounting it starts the run (useInventoryQuality); leaving stops it.
 import { computed, onBeforeUnmount, onMounted } from "vue";
 import EchoLabPopover from "../echoLab/EchoLabPopover.vue";
-import { INVENTORY_SORTS, barStatus, isInventorySort } from "./inventoryQuality";
+import { INVENTORY_SORTS, VERDICT_SORTS, barStatus, isInventorySort } from "./inventoryQuality";
 import { setFeedOnly, setInventorySort, useInventoryQuality } from "./useInventoryQuality";
 import { installDropBlankNewEcho } from "./dropBlankNewEcho";
 import "../echoLab/echoLab.css";
@@ -82,7 +82,7 @@ const status = computed(() =>
     judged: counts.value,
     rateable: q.progress.value.rateable,
     rated: q.progress.value.rated,
-    rollSort: q.view.sort !== "default",
+    rollSort: VERDICT_SORTS.has(q.view.sort),
     ratingFailed: q.ratingFailed.value,
   }),
 );

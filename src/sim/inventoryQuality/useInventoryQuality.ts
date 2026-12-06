@@ -3,13 +3,14 @@
 // /echo-lab, so both pages say the same thing); roll ratings are `rollRatings` jobs on the same worker, the echoes on
 // screen first, then the rest in batches. Nothing runs on the main thread but the bookkeeping. Vue, not engine.
 import { computed, effectScope, reactive, ref, shallowRef, watch, type EffectScope } from "vue";
+import { getEchoSetLabelByType } from "../../echoes/stats";
 import { useInventoryStore } from "../../stores/inventory";
 import type { EchoVerdict, LabCharacterSummary } from "../echoLab/bestOwner";
 import { qualityTarget } from "../echoLab/echoLabView";
 import type { RollRatingItem } from "../echoLab/rollRatings";
 import { useEchoLab } from "../echoLab/useEchoLab";
 import { onAccountAdopted } from "../storage/crossTabSync";
-import { applyInventoryView, isInventorySort, type ChipRating, type InventorySort, type InventoryView, type QualityLookup } from "./inventoryQuality";
+import { VERDICT_SORTS, applyInventoryView, isInventorySort, sortByEcho, type ChipRating, type InventorySort, type InventoryView, type QualityLookup, type SortableEcho } from "./inventoryQuality";
 
 /** localStorage: the plus sort the player picked (the filter is per visit, like Ryan's own) */
 export const INVENTORY_SORT_KEY = "wtplus:inventory:sort";
@@ -322,6 +323,12 @@ export function chipShown(echoId: string): () => void {
 export function plusInventoryView<T extends { echoId: string }>(list: T[], keepOrder = false): T[] {
   const sort = keepOrder ? "default" : view.sort;
   if (sort === "default" && !view.feedOnly) return list;
+  // batch 21 (inventory-09): the orders that read the echo itself need no verdicts; "Feed candidates" still does
+  if (!VERDICT_SORTS.has(sort) && sort !== "default") {
+    const q = useInventoryQuality();
+    const narrowed = view.feedOnly && !q.unavailable.value ? applyInventoryView(list, { sort: "default", feedOnly: true }, q.lookup) : list;
+    return sortByEcho(narrowed as unknown as SortableEcho[], sort, getEchoSetLabelByType) as unknown as T[];
+  }
   const q = useInventoryQuality();
   // no verdicts to go by (no build to judge against, a failed or cancelled pass): his list as it is. "Feed candidates"
   // left on would otherwise empty it, with the bar's controls hidden (no builds) or the toggle waiting on counts

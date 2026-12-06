@@ -3,14 +3,22 @@
 // "Feed first") and the "Feed candidates" filter. Pure (no Vue, no stores): the verdicts come from the Echo Lab pass
 // (bestOwner.ts), the ratings from rollRatings.ts (quick) or rollQuality.ts (exact, when Echo Lab's detail ran it).
 import type { EchoVerdict, EchoVerdictKind } from "../echoLab/bestOwner";
+import { getEchoCritValue, type EchoSubStatsSource } from "../../echoes/stats";
 import { VERDICT_LABEL, characterName, ratingOf, reasonText, savedBuildNote, slotLabel } from "../echoLab/echoLabView";
 
-export type InventorySort = "default" | "best-rolls" | "feed-first";
+export type InventorySort = "default" | "best-rolls" | "feed-first" | "crit-value" | "newest" | "set" | "cost";
+
+/** the orders that need Echo Lab's verdicts; the others read the echo itself (batch 21, inventory-09) */
+export const VERDICT_SORTS: ReadonlySet<InventorySort> = new Set(["best-rolls", "feed-first"]);
 
 export const INVENTORY_SORTS: ReadonlyArray<{ value: InventorySort; label: string }> = [
   { value: "default", label: "Inventory order" },
   { value: "best-rolls", label: "Best rolls first" },
   { value: "feed-first", label: "Feed first" },
+  { value: "crit-value", label: "Crit value, high to low" },
+  { value: "newest", label: "Newest first" },
+  { value: "set", label: "Sonata set" },
+  { value: "cost", label: "Cost, 4 first" },
 ];
 
 export const isInventorySort = (v: unknown): v is InventorySort => INVENTORY_SORTS.some((s) => s.value === v);
@@ -174,6 +182,39 @@ export function applyInventoryView<T extends { echoId: string }>(list: readonly 
       if (pa === null || pb === null) return pa === pb ? pos(a) - pos(b) : pa === null ? 1 : -1;
       return pa - pb || pos(a) - pos(b);
     });
+  }
+  return out;
+}
+
+/** An echo as the echo-only orders read it (Ryan's inventory row). */
+export type SortableEcho = { echoId: string; echoSet?: string | null; type?: number | null; echo?: string | null } & EchoSubStatsSource;
+
+/**
+ * The orders that read the echo, not Echo Lab (batch 21, inventory-09): "Crit value" (Crit Rate × 2 + Crit DMG, as
+ * Ryan's CV badge), "Newest first" (the inventory keeps echoes in the order they were added), "Sonata set" (by set
+ * name, then crit value) and "Cost" (4, 3, 1, then crit value). An echo with no set or cost goes last. Ties keep the
+ * list's own order. `setName` turns a set key into the name the player reads.
+ */
+export function sortByEcho<T extends SortableEcho>(list: readonly T[], sort: InventorySort, setName: (key: string) => string = (k) => k): T[] {
+  const index = new Map(list.map((e, i) => [e.echoId, i]));
+  const pos = (e: T): number => index.get(e.echoId) ?? 0;
+  const cv = new Map(list.map((e) => [e.echoId, getEchoCritValue(e)]));
+  const byCv = (a: T, b: T): number => (cv.get(b.echoId) ?? 0) - (cv.get(a.echoId) ?? 0) || pos(a) - pos(b);
+  const out = [...list];
+  if (sort === "crit-value") return out.sort(byCv);
+  if (sort === "newest") return out.sort((a, b) => pos(b) - pos(a));
+  if (sort === "set") {
+    const name = (e: T): string | null => (e.echoSet ? setName(e.echoSet) : null);
+    return out.sort((a, b) => {
+      const na = name(a);
+      const nb = name(b);
+      if (na === null || nb === null) return na === nb ? byCv(a, b) : na === null ? 1 : -1;
+      return na.localeCompare(nb) || byCv(a, b);
+    });
+  }
+  if (sort === "cost") {
+    const cost = (e: T): number => (typeof e.type === "number" && e.type > 0 ? e.type : 0);
+    return out.sort((a, b) => cost(b) - cost(a) || byCv(a, b));
   }
   return out;
 }

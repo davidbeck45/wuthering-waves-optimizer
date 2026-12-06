@@ -139,6 +139,23 @@ describe("Echo Lab in the inventory", () => {
     cy.get("[data-test-inventory-quality-sort]").select("default");
   });
 
+  // batch 21 (inventory-09): the orders that read the echo itself
+  it("sorts by crit value, high to low, from the Sort by menu", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/inventory", seed());
+    waitForChips();
+    cy.get("[data-test-inventory-quality-sort]").select("crit-value");
+    cy.get("[data-test-inventory-echo-tile]").should(($tiles) => {
+      const cvs = $tiles.toArray().map((t) => {
+        const m = /CV (\d+(?:\.\d+)?)%/.exec(t.textContent ?? "");
+        return m ? Number(m[1]) : 0;
+      });
+      expect(cvs.length, "a page of echoes").to.be.greaterThan(5);
+      expect(cvs, "crit value, high to low").to.deep.equal([...cvs].sort((a, b) => b - a));
+      expect(cvs[0], "the top echo has crit value").to.be.greaterThan(0);
+    });
+  });
+
   it("opens the tapped echo in Echo Lab with how good its roll is, and the chip then shows the exact figure", () => {
     cy.viewport(1440, 900);
     cy.visit("/inventory", seed());

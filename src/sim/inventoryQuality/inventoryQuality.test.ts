@@ -18,6 +18,8 @@ import {
   isInventorySort,
   rollText,
   rollTone,
+  sortByEcho,
+  VERDICT_SORTS,
   type ChipRating,
   type QualityLookup,
 } from "./inventoryQuality";
@@ -169,7 +171,7 @@ describe("The plus sort and the Feed candidates filter", () => {
   it("leaves Ryan's list as it came in Inventory order", () => {
     const l = list();
     expect(applyInventoryView(l, { sort: "default", feedOnly: false }, lookup())).toEqual(l);
-    expect(INVENTORY_SORTS.map((s) => s.value)).toEqual(["default", "best-rolls", "feed-first"]);
+    expect(INVENTORY_SORTS.map((s) => s.value)).toEqual(["default", "best-rolls", "feed-first", "crit-value", "newest", "set", "cost"]);
     expect(isInventorySort("best-rolls")).toBe(true);
     expect(isInventorySort("nope")).toBe(false);
   });
@@ -235,5 +237,42 @@ describe("The bar's status line", () => {
     expect(barStatus({ ...base, echoes: 0 }).kind).toBe("empty");
     expect(barStatus({ ...base, error: "worker crashed" })).toEqual({ kind: "error", text: "Echo Lab stopped: worker crashed" });
     expect(barStatus({ ...base, rated: 96, ratingFailed: true })).toEqual({ kind: "error", text: "128 keep · 59 spare · 71 feed. Echo Lab could not rate every roll (96 of 247 done)." });
+  });
+});
+
+// batch 21 (inventory-09): the orders that read the echo itself
+describe("sortByEcho", () => {
+  const e = (echoId: string, extra: Record<string, unknown> = {}) => ({ echoId, ...extra });
+  const ids = (list: Array<{ echoId: string }>) => list.map((x) => x.echoId);
+  const list = [
+    e("a", { type: 1, echoSet: "MoltenRift", echoSubStatsType1: "CritRate", echoSubStatsValue1: 6.3 }),
+    e("b", { type: 4, echoSet: "FreezingFrost", echoSubStatsType1: "CritDMG", echoSubStatsValue1: 21, echoSubStatsType2: "CritRate", echoSubStatsValue2: 10.5 }),
+    e("c", { type: null, echoSet: null }),
+    e("d", { type: 3, echoSet: "MoltenRift", echoSubStatsType1: "CritDMG", echoSubStatsValue1: 12.6 }),
+  ];
+  it("crit value, high to low (Crit Rate counts twice), ties in list order", () => {
+    expect(ids(sortByEcho(list, "crit-value"))).toEqual(["b", "a", "d", "c"]);
+  });
+  it("newest first: the inventory's last added on top", () => {
+    expect(ids(sortByEcho(list, "newest"))).toEqual(["d", "c", "b", "a"]);
+  });
+  it("sonata set by its shown name, then crit value, no set last", () => {
+    const names: Record<string, string> = { MoltenRift: "Molten Rift", FreezingFrost: "Freezing Frost" };
+    expect(ids(sortByEcho(list, "set", (k) => names[k] ?? k))).toEqual(["b", "a", "d", "c"]);
+  });
+  it("cost 4, 3, 1, no cost last", () => {
+    expect(ids(sortByEcho(list, "cost"))).toEqual(["b", "d", "a", "c"]);
+  });
+  it("leaves the list it was given alone", () => {
+    const copy = [...list];
+    sortByEcho(list, "crit-value");
+    expect(list).toEqual(copy);
+  });
+  it("is offered in the sort menu, and only the Echo Lab orders need verdicts", () => {
+    for (const s of ["crit-value", "newest", "set", "cost"] as const) {
+      expect(isInventorySort(s)).toBe(true);
+      expect(VERDICT_SORTS.has(s)).toBe(false);
+    }
+    expect(VERDICT_SORTS.has("best-rolls")).toBe(true);
   });
 });
