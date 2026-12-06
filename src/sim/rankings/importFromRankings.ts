@@ -283,7 +283,7 @@ export async function prepareTeamImport(mods: EngineMods, traced: any): Promise<
     held: enemyStacksOf(h.heldEnemy),
     };
   };
-  // since c37c7f4 a run is one 2 minute fight ending on the rotation cut at 2:00: the loop is the last COMPLETE one
+  // since Riley's 87afee7 a run is 4 complete rotations (the opener and loops 1 to 3): the loop is the last one, loop 3
   const sections: Hit[][] = completeRotations<any[]>(traced).map((lines) =>
     lines.flatMap((line) => mods.teamrun.hitsOf(line) as any[]).map((h) => ({ member: h.member, enemy: h.slot !== h.member, cast: toCast(h) })),
   );
@@ -470,9 +470,11 @@ export function notInApp(keys: string[]): string[] {
   return [...new Set(keys.filter((k) => !listed.has(k)))];
 }
 
-/** A traced run's complete rotations: since Riley's c37c7f4 `rotationLines` ends on the rotation cut at 2:00, and
- *  `sectionSeconds` counts only the complete ones (the opener first). The steady loop is the last of these, never the
- *  cut tail. A run without section times (an engine before the frame-accurate one) keeps every section. */
+/** A traced run's complete rotations (the opener first). Since Riley's 87afee7 a fight is 4 rotations that ends on the
+ *  last one's handoff, so all 4 are complete and this keeps them all; from c37c7f4 to f63d70a `rotationLines` ran on
+ *  to a rotation cut at 2:00 that `sectionSeconds` did not count, and this dropped it. The loop is the last of these
+ *  (loop 3), never the opener. A run without section times (an engine before the frame-accurate one) keeps every
+ *  section. */
 export function completeRotations<L>(run: { rotationLines?: L[] | null; sectionSeconds?: number[] | null }): L[] {
   const lines = run.rotationLines ?? [];
   const n = run.sectionSeconds?.length ?? 0;
