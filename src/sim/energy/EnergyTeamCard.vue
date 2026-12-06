@@ -81,6 +81,8 @@
       </div>
       <!-- Wuthering Tools+ AI: the three needs, explained by Claude with the measurement attached -->
       <div class="en-card__foot">
+        <!-- the same team on the other team tools (src/sim/teamLinks/): this page left out -->
+        <TeamPlusLinks :character-ids="view.characterIds" :team-id="savedTeamId" omit="energy" links-only class="en-card__tools" />
         <ExplainButton :request="() => explainEnergyTeam(view)" :what="`the Energy Regen needs of ${view.name}`" :test-id="`energy:${view.name}`" size="xs" label="Explain these needs" />
       </div>
     </div>
@@ -101,6 +103,7 @@ import ExplainButton from "../ai/explain/ExplainButton.vue";
 import { explainEnergyTeam } from "../ai/explain/explainPayloads";
 import { teamTitle } from "../display/teamName";
 import { buildTeamLinkOf } from "../teamLinks/teamLinks";
+import TeamPlusLinks from "../teamLinks/TeamPlusLinks.vue";
 import { buffCeilingNote, erBuffCeiling, type BuffCeilingNote } from "./buffCeiling";
 import { gearText, intText, measureNote, meterTop, nameOf, needLabel, stockSpreadNote } from "./energyFormat";
 import type { TeamView } from "./useEnergyNeeds";
@@ -217,6 +220,10 @@ const ceilings = computed(
   font-size: 0.8rem;
   font-weight: 600;
 }
+.en-card__tools {
+  flex: 1 1 18rem;
+  min-width: 0;
+}
 .en-card__scale {
   margin: 0;
   padding: 0.5rem 1rem 0;
@@ -225,6 +232,9 @@ const ceilings = computed(
 }
 .en-card__foot {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
   justify-content: flex-end;
   padding: 0.3rem 0.6rem 0.45rem;
   border-top: 1px solid oklch(var(--bc) / 0.06);

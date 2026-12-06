@@ -103,6 +103,13 @@ describe("energy check", () => {
       } else expect(link, `${who} (${status}): no Re-gear link`).to.equal(null);
     });
 
+    // the card's team tools open the same saved team elsewhere, this page left out (matrix-endgame-09 / ideas-01, Energy part)
+    cy.get(`[data-test-energy-team="${MEASURED}"] [data-test-team-tools]`).within(() => {
+      cy.get('[data-test-team-plus-link="energy"]').should("not.exist");
+      cy.get('[data-test-team-plus-link="build"]').should("have.attr", "href").and("match", /^\/build-team\?team=/);
+      cy.get('[data-test-team-plus-link="cue"]').should("exist");
+    });
+
     // the breakdown opens inline: the spend's sources add up, each named in the legend
     cy.get(`[data-test-energy-team="${MEASURED}"] [data-test-energy-member="Chisa"]`).click();
     cy.get(`[data-test-energy-team="${MEASURED}"] [data-test-energy-member="Chisa"]`).should("have.attr", "aria-expanded", "true");
