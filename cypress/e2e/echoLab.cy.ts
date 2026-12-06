@@ -240,15 +240,15 @@ describe("Echo Lab", () => {
     cy.viewport(1440, 900);
     cy.visit("/echo-lab", seed({ empty: true }));
     cy.get("[data-test-echo-lab-empty]").should("be.visible").and("contain.text", "Bring your echoes in");
-    cy.get('[data-test-echo-lab-cta="import"]').should("have.attr", "href", "/settings?section=backup-restore");
-    cy.get('[data-test-echo-lab-cta="scan"]').should("have.attr", "href", "/inventory?open=import");
+    cy.get('[data-test-echo-lab-empty] [data-test-empty-way="restore"]').should("have.attr", "href", "/backups#restore-file"); // the shared first steps (batch 21)
+    cy.get('[data-test-echo-lab-empty] [data-test-empty-way="echoes"]').should("have.attr", "href", "/inventory");
   });
 
   it("never feeds the inventory when no built character wears five echoes", () => {
     cy.viewport(1440, 900);
     cy.visit("/echo-lab", seed({ unequipped: true }));
     cy.get("[data-test-echo-lab-empty]", RUN).should("be.visible").and("contain.text", "No character with a weapon wears five echoes");
-    cy.get('[data-test-echo-lab-cta="build"]').should("have.attr", "href", "/");
+    cy.get('[data-test-echo-lab-empty] [data-test-empty-way="build"]').should("have.attr", "href", "/");
     cy.get("[data-test-echo-lab-kpis]").should("not.exist");
     cy.get("[data-test-echo-lab-feed-list]").should("not.exist");
   });

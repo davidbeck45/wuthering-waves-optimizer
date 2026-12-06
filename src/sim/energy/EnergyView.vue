@@ -47,13 +47,12 @@
     </p>
 
     <!-- empty states -->
-    <div v-if="!setUpCount" class="en-empty" data-test-energy-empty>
-      <h2 class="en-empty__title">No character is set up yet</h2>
-      <p class="en-empty__text">The energy check compares the Energy Regen each build has with what its team needs. Give your characters a weapon and echoes, or bring your account in.</p>
-      <div class="en-empty__actions">
-        <RouterLink to="/" class="btn btn-sm btn-primary">Open the calculator</RouterLink>
-        <RouterLink to="/settings?section=backup-restore" class="btn btn-sm btn-ghost">Import a backup</RouterLink>
-      </div>
+    <!-- the standard first steps (ui/EmptyState.vue ACCOUNT_WAYS), as on every other empty page (journeys J2) -->
+    <div v-if="!setUpCount" data-test-energy-empty>
+      <EmptyState
+        account
+        title="No character is set up yet"
+        text="The energy check compares the Energy Regen each build has with what its team needs. Give your characters a weapon and echoes, or bring your account in." />
     </div>
     <div v-else-if="!teams.length" class="en-empty" data-test-energy-no-teams>
       <h2 class="en-empty__title">No saved team yet</h2>
@@ -290,6 +289,7 @@ import { scrollToWhenPresent } from "../shell/shellDom";
 import { storeToRefs } from "pinia";
 import Nav from "../../components/navigation/Nav.vue";
 import PlusPageHeader from "../ui/PlusPageHeader.vue";
+import EmptyState from "../ui/EmptyState.vue";
 import { useDocumentTitle } from "../../composables/useDocumentTitle";
 import { characterPortraitUrl } from "../../characters/characters";
 import { rankingsMineHash } from "../account/accountState";

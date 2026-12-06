@@ -42,20 +42,14 @@
     </PlusPageHeader>
 
     <!-- empty states: nothing to judge, or nobody to judge it against (a pass with no five-echo build would feed everything) -->
-    <div v-if="!canRun || noBuilds" class="mt-4 rounded-box border border-base-300 bg-base-100 p-6" data-test-echo-lab-empty>
-      <h2 class="text-lg font-semibold">{{ !lab.echoCount.value ? "Bring your echoes in" : "Build a character to compare echoes against" }}</h2>
-      <p class="mt-1 max-w-2xl text-sm opacity-70">
+    <!-- the standard first steps (ui/EmptyState.vue ACCOUNT_WAYS), as on every other empty page (journeys J2) -->
+    <div v-if="!canRun || noBuilds" class="mt-4" data-test-echo-lab-empty>
+      <EmptyState account :title="!lab.echoCount.value ? 'Bring your echoes in' : 'Build a character to compare echoes against'">
         The Echo Lab judges every echo in your inventory against the characters you have built (a weapon and five echoes).
         <template v-if="!lab.echoCount.value">Your inventory is empty.</template>
         <template v-else-if="noBuilds">No character with a weapon wears five echoes yet, so there is nothing to compare your {{ lab.echoCount.value }} echoes against.</template>
         <template v-else>You have {{ lab.echoCount.value }} echoes but no character with a weapon yet.</template>
-      </p>
-      <div class="mt-4 grid gap-3 sm:grid-cols-3">
-        <RouterLink v-for="c in ctas" :key="c.to" :to="c.to" class="group rounded-box border border-base-300 bg-base-200 p-4 text-base-content no-underline transition-colors hover:border-primary" :data-test-echo-lab-cta="c.id">
-          <div class="font-semibold text-primary">{{ c.title }} ›</div>
-          <p class="mt-1 text-sm text-base-content/70">{{ c.text }}</p>
-        </RouterLink>
-      </div>
+      </EmptyState>
     </div>
 
     <template v-else>
@@ -167,6 +161,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import Nav from "../../components/navigation/Nav.vue";
+import EmptyState from "../ui/EmptyState.vue";
 import { useDocumentTitle } from "../../composables/useDocumentTitle";
 import { useCharacterStore } from "../../stores/character";
 import type { EchoVerdictKind } from "./bestOwner";
@@ -387,11 +382,6 @@ function phaseFill(i: number): string {
   return `${Math.round((p.done / (p.total || 1)) * 100)}%`;
 }
 
-const ctas = [
-  { id: "import", to: "/settings?section=backup-restore", title: "Import your data", text: "Restore a Wuthering Tools export under Settings › Backup & Restore." },
-  { id: "scan", to: "/inventory?open=import", title: "Scan or add echoes", text: "Inventory › Import echoes: PC screenshots, phone screenshots or a shared album." },
-  { id: "build", to: "/", title: "Build a character", text: "Pick a weapon and equip five echoes in the calculator." },
-];
 
 function bringUpToDate(): void {
   void lab.refresh().then(() => {
