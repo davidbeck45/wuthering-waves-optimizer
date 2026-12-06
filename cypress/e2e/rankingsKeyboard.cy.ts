@@ -88,6 +88,16 @@ describe("Riley's team table from the keyboard (rankings-01)", () => {
     cy.wait(500); // a last draw of that load, if one is still due
     loaded();
   };
+  /** What plus sees of a draw, at once: the control is gone and one like it is in its place (focus falls to the page,
+   *  and the passes run on the change). His own draw comes when the load allows, which is no clock for a rule that
+   *  counts the seconds since a key. */
+  const recreate = (sel: string) => {
+    cy.get(sel).then(($el) => {
+      $el[0]!.replaceWith($el[0]!.cloneNode(true));
+    });
+    cy.wait(100); // the passes have run
+  };
+  const headingOf = (slot: string | undefined) => `.skittle-root .tgrid .thead .slothead[data-slot="${slot}"]`;
   /** which of his table's controls this is, in words that hold across a draw at another Team Cost */
   const placeOf = (el: Element | null | undefined): string => {
     if (!el) return "nothing";
@@ -141,21 +151,61 @@ describe("Riley's team table from the keyboard (rankings-01)", () => {
   it("a draw while the keyboard is in use gives the focus back to the heading", () => {
     cy.visit("/rankings#tc=s6r5&r=Cartethyia", seed);
     loaded();
+    // the first Tab from the search box lands on the first slot heading (the case above); it is named before the key,
+    // so nothing but the draw stands between the key and the check
+    cy.get(".skittle-root .tgrid .thead .slothead").first().invoke("attr", "data-slot").then((slot) => {
+      cy.get(".skittle-root .tcside #optionSearch").should("be.visible").focus();
+      cy.press(Cypress.Keyboard.Keys.TAB);
+      recreate(headingOf(slot));
+      cy.get(".skittle-root #optionSearch").should("not.have.focus");
+      cy.focused().should("have.class", "slothead").and("have.attr", "data-slot", slot);
+    });
+  });
+
+  // The second read of the rule above (batch 21, review-fix F1). After a draw that kept the place, Enter on the bare
+  // page is his own key, "caret to the search bar". The place outlived that key and the key was fresh, so a draw
+  // within two seconds took the caret out of the search box and put the focus back on the heading.
+  it("Enter on the bare page is his search key: the place is dropped, and the next draw leaves the caret in the search box", () => {
+    cy.visit("/rankings#tc=s6r5&r=Cartethyia", seed);
+    loaded();
     cy.get(".skittle-root .tcside #optionSearch").should("be.visible").focus();
     cy.press(Cypress.Keyboard.Keys.TAB);
     cy.focused().should("have.class", "slothead");
     cy.focused().invoke("attr", "data-slot").then((slot) => {
-      // a key that keeps the place (Shift, as held for a Shift+Tab), heard every quarter second: whenever the draws
-      // of the next load come, the page's last key is fresh
-      cy.window().then((win) => {
-        const held = win.setInterval(() => {
-          (win.document.activeElement ?? win.document.body).dispatchEvent(new win.KeyboardEvent("keydown", { key: "Shift", bubbles: true }));
-        }, 250);
-        drawAgain();
-        cy.then(() => win.clearInterval(held));
+      cy.wait(KEY_IS_STALE);
+      recreate(headingOf(slot));
+      cy.document().should((doc) => {
+        expect(placeOf(doc.activeElement), "a draw long after the key: the focus is on the page").to.equal("row BODY");
       });
-      cy.get(".skittle-root #optionSearch").should("not.have.focus");
-      cy.focused().should("have.class", "slothead").and("have.attr", "data-slot", slot);
+      cy.press(Cypress.Keyboard.Keys.ENTER);
+      cy.get(".skittle-root #optionSearch").should("have.focus");
+      recreate(headingOf(slot));
+      cy.get(".skittle-root #optionSearch").should("have.focus");
+    });
+  });
+
+  // Found with it: a modifier pressed alone counted as a fresh key and kept the place. A screen reader's Control
+  // (stop reading) is heard by the page, so the next draw pulled the reader's cursor back to the heading after all.
+  it("a modifier pressed alone is no use of the table: the draw after it moves no focus, and Tab still goes on from the place", () => {
+    cy.visit("/rankings#tc=s6r5&r=Cartethyia", seed);
+    loaded();
+    cy.get(".skittle-root .tcside #optionSearch").should("be.visible").focus();
+    cy.press(Cypress.Keyboard.Keys.TAB);
+    cy.focused().should("have.class", "slothead");
+    cy.focused().invoke("attr", "data-slot").then((slot) => {
+      cy.wait(KEY_IS_STALE);
+      cy.focused().then(($heading) => {
+        const win = $heading[0]!.ownerDocument.defaultView as Window & typeof globalThis;
+        $heading[0]!.dispatchEvent(new win.KeyboardEvent("keydown", { key: "Control", ctrlKey: true, bubbles: true }));
+      });
+      recreate(headingOf(slot));
+      cy.document().should((doc) => {
+        expect(placeOf(doc.activeElement), "the draw took the heading and nothing took the focus").to.equal("row BODY");
+      });
+      cy.press(Cypress.Keyboard.Keys.TAB);
+      cy.focused().should(($el) => {
+        expect(placeOf($el[0]), "Tab went on from the heading, not from his search bar").to.match(/^(heading|row) [a-z]/);
+      });
     });
   });
 
