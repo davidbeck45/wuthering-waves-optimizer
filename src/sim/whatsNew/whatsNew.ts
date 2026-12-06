@@ -6,7 +6,10 @@
 //   an account and no marker yet    the newest release day only (he has been using the rest for weeks)
 //   an account and a marker         every entry whose id is not in it
 // Ids, not a date: an entry added later under a day already seen still counts as new.
-import type { WhatsNewEntry } from "./entries";
+import type { WhatsNewEntry, WhatsNewTag } from "./entries";
+
+/** The kinds an entry can be, in the order the filter lists them (entries.ts TAG_LABELS has their words). */
+export const WHATS_NEW_TAGS: readonly WhatsNewTag[] = ["page", "tool", "better", "faster", "fix", "data"];
 
 /** localStorage: `{ v: 1, ids: string[] }`. A preference of this device: Delete your data leaves it (STORAGE_RULES). */
 export const WHATS_NEW_SEEN_KEY = "wtplus:whatsNew:seen";
@@ -80,4 +83,67 @@ export function linkCharacter(characters: Record<string, { weapon?: unknown } | 
 /** "3 new things on Tools+ since your last visit"; a browser that never opened the page gets "in the latest update". */
 export function unseenText(count: number, hasMarker: boolean): string {
   return `${count} new thing${count === 1 ? "" : "s"} on Tools+ ${hasMarker ? "since your last visit" : "in the latest update"}`;
+}
+
+/** What the list is narrowed to: a tag (null for every kind) and words to find. */
+export interface WhatsNewFilter {
+  tag: WhatsNewTag | null;
+  query: string;
+}
+
+/** The tag in a URL's `?tag=`, when it is one the list knows. */
+export function readTag(raw: unknown): WhatsNewTag | null {
+  return typeof raw === "string" && WHATS_NEW_TAGS.includes(raw as WhatsNewTag) ? (raw as WhatsNewTag) : null;
+}
+
+/** The entries a filter keeps, in the list's order. Every word of the query must appear in the title, the text or
+ *  where it is (any case, any order): "rover team" finds an entry that names both. */
+export function filterEntries(entries: readonly WhatsNewEntry[], filter: WhatsNewFilter): WhatsNewEntry[] {
+  const words = filter.query.toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  return entries.filter((e) => {
+    if (filter.tag && e.tag !== filter.tag) return false;
+    if (!words.length) return true;
+    const hay = `${e.title} ${e.text} ${e.where}`.toLocaleLowerCase();
+    return words.every((w) => hay.includes(w));
+  });
+}
+
+export interface MonthFold {
+  /** "2026-11" */
+  month: string;
+  /** "November 2026" */
+  label: string;
+  groups: DateGroup[];
+  /** entries in the month */
+  count: number;
+}
+
+/** The newest `openDays` release days stay open, and so does any day that holds an entry new on this visit; every
+ *  older day is folded under its month, newest month first. The list's own days, nothing pinned: a day added tonight
+ *  is simply the newest. */
+export function foldByMonth(groups: readonly DateGroup[], fresh: ReadonlySet<string>, openDays = 2): { open: DateGroup[]; months: MonthFold[] } {
+  const open: DateGroup[] = [];
+  const months: MonthFold[] = [];
+  groups.forEach((g, i) => {
+    if (i < openDays || g.entries.some((e) => fresh.has(e.id))) {
+      open.push(g);
+      return;
+    }
+    const month = g.date.slice(0, 7);
+    let fold = months[months.length - 1];
+    if (!fold || fold.month !== month) {
+      fold = { month, label: monthLabel(month), groups: [], count: 0 };
+      months.push(fold);
+    }
+    fold.groups.push(g);
+    fold.count += g.entries.length;
+  });
+  return { open, months };
+}
+
+/** "2026-11" → "November 2026" */
+export function monthLabel(month: string): string {
+  const m = /^(\d{4})-(\d{2})$/.exec(month);
+  const name = m ? MONTHS[Number(m[2]) - 1] : undefined;
+  return m && name ? `${name} ${m[1]}` : month;
 }

@@ -34,26 +34,34 @@
         {{ freshText }}. They are marked New below.
       </p>
 
-      <section v-for="group in groups" :key="group.date" class="wn-group" :aria-labelledby="`wn-day-${group.date}`" data-test-whats-new-group :data-date="group.date">
-        <h2 :id="`wn-day-${group.date}`" class="wn-h2">
-          {{ group.label }}
-          <span class="wn-count">{{ group.entries.length }} {{ group.entries.length === 1 ? "thing" : "things" }}</span>
-        </h2>
-        <ul class="wn-list">
-          <li v-for="e in group.entries" :key="e.id" class="wn-entry" :class="{ 'wn-entry--new': fresh.has(e.id) }" :data-test-whats-new-entry="e.id">
-            <div class="wn-entry__top">
-              <h3 class="wn-entry__title">{{ e.title }}</h3>
-              <span v-if="fresh.has(e.id)" class="wn-chip wn-chip--new" data-test-whats-new-fresh>New</span>
-              <span v-if="e.tag" class="wn-chip" data-test-whats-new-tag>{{ TAG_LABELS[e.tag] }}</span>
-            </div>
-            <p class="wn-entry__text">{{ e.text }}</p>
-            <div class="wn-entry__foot">
-              <p class="wn-entry__where" data-test-whats-new-where><span class="wn-label">Where</span>{{ e.where }}</p>
-              <RouterLink v-if="e.link" :to="linkOf(e.link)" class="btn btn-primary btn-sm wn-entry__open" :aria-label="`Open: ${e.title}`" data-test-whats-new-open>Open</RouterLink>
-            </div>
-          </li>
-        </ul>
-      </section>
+      <div class="wn-tools" data-test-whats-new-tools>
+        <label class="input input-bordered input-sm flex items-center gap-2 wn-search">
+          <span class="sr-only">Search what's new</span>
+          <input v-model="query" type="search" class="min-w-0 grow" placeholder="Search what's new" data-test-whats-new-search />
+        </label>
+        <SegControl v-model="kind" label="Kind of change" :options="kindOptions" data-test-whats-new-kinds />
+      </div>
+      <p class="wn-total" role="status" data-test-whats-new-count>{{ countText }}</p>
+
+      <p v-if="filtering && !shown.length" class="wn-none" data-test-whats-new-none>
+        Nothing matches<template v-if="query.trim()"> “{{ query.trim() }}”</template><template v-if="kind !== 'all'"> among {{ TAG_LABELS[kind] }}</template>.
+        <button type="button" class="plus-link" data-test-whats-new-clear @click="clear">Show everything</button>
+      </p>
+
+      <!-- a search or a kind shows every match, open; otherwise the newest two days are open and the rest fold by month -->
+      <template v-if="filtering">
+        <WhatsNewDay v-for="group in shownGroups" :key="group.date" :group="group" :fresh="fresh" :link-of="linkOf" />
+      </template>
+      <template v-else>
+        <WhatsNewDay v-for="group in folded.open" :key="group.date" :group="group" :fresh="fresh" :link-of="linkOf" />
+        <details v-for="m in folded.months" :key="m.month" class="wn-month" :data-test-whats-new-month="m.month">
+          <summary class="wn-month__sum">
+            <span class="wn-month__name">{{ m.label }}</span>
+            <span class="wn-count">{{ m.count }} {{ m.count === 1 ? "thing" : "things" }}</span>
+          </summary>
+          <WhatsNewDay v-for="group in m.groups" :key="group.date" :group="group" :fresh="fresh" :link-of="linkOf" />
+        </details>
+      </template>
     </template>
   </div>
 </template>
@@ -64,13 +72,15 @@
 // that part is what clears the unseen marker (the dot on the plus pages menu and /account's card, useWhatsNew.ts); what
 // was new on this visit keeps a "New" chip until the page is left. "Your numbers" (`?tab=numbers`): what moved in the
 // account's own damage figures since the last record, and why (src/sim/numbersLog/).
-import { computed, watch } from "vue";
-import { useRoute } from "vue-router";
+import { computed, ref, watch } from "vue";
+import { useRoute, useRouter } from "vue-router";
 import Nav from "../../components/navigation/Nav.vue";
 import { useDocumentTitle } from "../../composables/useDocumentTitle";
 import { useCharacterStore } from "../../stores/character";
-import { TAG_LABELS, WHATS_NEW } from "./entries";
-import { WHATS_NEW_PATH, entryLink, groupByDate, linkCharacter, unseenText } from "./whatsNew";
+import { TAG_LABELS, WHATS_NEW, type WhatsNewTag } from "./entries";
+import { WHATS_NEW_PATH, WHATS_NEW_TAGS, entryLink, filterEntries, foldByMonth, groupByDate, linkCharacter, readTag, unseenText } from "./whatsNew";
+import WhatsNewDay from "./WhatsNewDay.vue";
+import SegControl from "../ui/SegControl.vue";
 import { useWhatsNew } from "./useWhatsNew";
 import NumbersMoved from "../numbersLog/NumbersMoved.vue";
 import PlusPageHeader from "../ui/PlusPageHeader.vue";
@@ -88,6 +98,41 @@ const whatsNew = useWhatsNew();
 const fresh = new Set(whatsNew.unseen.value);
 const freshText = unseenText(fresh.size, whatsNew.hasMarker.value);
 const groups = groupByDate(WHATS_NEW);
+const folded = foldByMonth(groups, fresh);
+
+// the search and the kind live in the address (?q= &tag=), so Back and a shared link keep them; the URL is replaced,
+// not pushed, so typing does not fill the history
+const router = useRouter();
+const query = ref(typeof route.query.q === "string" ? route.query.q : "");
+const kind = ref<WhatsNewTag | "all">(readTag(route.query.tag) ?? "all");
+watch([query, kind], ([q, k]) => {
+  const next = { ...route.query, q: q.trim() ? q : undefined, tag: k === "all" ? undefined : k };
+  if (next.q === route.query.q && next.tag === route.query.tag) return;
+  void router.replace({ query: next });
+});
+// Back or a link to the page with other words: follow the address
+watch(
+  () => [route.query.q, route.query.tag] as const,
+  ([q, t]) => {
+    const words = typeof q === "string" ? q : "";
+    if (words.trim() !== query.value.trim()) query.value = words;
+    const k = readTag(t) ?? "all";
+    if (k !== kind.value) kind.value = k;
+  },
+);
+const filtering = computed(() => kind.value !== "all" || query.value.trim() !== "");
+const shown = computed(() => filterEntries(WHATS_NEW, { tag: kind.value === "all" ? null : kind.value, query: query.value }));
+const shownGroups = computed(() => groupByDate(shown.value));
+const kindOptions = computed(() => [
+  { value: "all" as const, label: "All" },
+  ...WHATS_NEW_TAGS.filter((t) => WHATS_NEW.some((e) => e.tag === t)).map((t) => ({ value: t, label: TAG_LABELS[t], count: WHATS_NEW.filter((e) => e.tag === t).length })),
+]);
+const things = (n: number): string => `${n} ${n === 1 ? "thing" : "things"}`;
+const countText = computed(() => (filtering.value ? `${shown.value.length} of ${things(WHATS_NEW.length)}` : `${things(WHATS_NEW.length)}, newest first`));
+function clear(): void {
+  query.value = "";
+  kind.value = "all";
+}
 
 const character = computed(() => linkCharacter(characterStore.characters as Record<string, { weapon?: unknown }>, characterStore.activeCharacter as string | null));
 const linkOf = (link: string): string => entryLink(link, character.value);
@@ -122,104 +167,81 @@ watch(
   border-radius: 9999px;
   background: oklch(var(--p));
 }
-.wn-group {
-  margin-top: 1.25rem;
+.wn-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-top: 1rem;
 }
-.wn-group + .wn-group {
-  margin-top: 1.75rem;
+.wn-search {
+  flex: 1 1 14rem;
+  max-width: 24rem;
 }
-.wn-h2 {
+.wn-total {
+  margin-top: 0.5rem;
+  font-size: var(--plus-fs-small);
+  color: oklch(var(--bc) / 0.7);
+}
+.wn-none {
+  margin-top: 1rem;
+  font-size: var(--plus-fs-body);
+}
+.wn-count {
+  font-size: var(--plus-fs-micro);
+  font-weight: 600;
+  color: oklch(var(--bc) / 0.7);
+}
+.wn-month {
+  margin-top: 1rem;
+  border-radius: var(--plus-r-card);
+  box-shadow: inset 0 0 0 1px oklch(var(--bc) / 0.1);
+}
+.wn-month__sum {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0.25rem 0.6rem;
-  margin-bottom: 0.6rem;
-  font-size: 1.05rem;
-  font-weight: 700;
+  min-height: var(--plus-tap);
+  padding: 0.7rem 0.9rem;
+  cursor: pointer;
+  border-radius: var(--plus-r-card);
 }
-.wn-count {
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: oklch(var(--bc) / 0.55);
-}
-.wn-list {
-  display: grid;
-  gap: 0.6rem;
-}
-.wn-entry {
-  padding: 0.8rem 0.9rem;
-  border-radius: 0.9rem;
-  background: oklch(var(--b2));
-  box-shadow: inset 0 0 0 1px oklch(var(--bc) / 0.07);
-}
-.wn-entry--new {
-  box-shadow: inset 0 0 0 1px oklch(var(--p) / 0.55);
-}
-.wn-entry__top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.3rem 0.5rem;
-}
-.wn-entry__title {
-  margin-right: auto;
-  font-size: 0.98rem;
-  font-weight: 700;
-  line-height: 1.3;
-}
-.wn-chip {
-  padding: 0.05rem 0.5rem;
-  border-radius: 9999px;
-  font-size: 0.68rem;
-  font-weight: 700;
-  white-space: nowrap;
-  color: oklch(var(--bc) / 0.7);
-  background: oklch(var(--bc) / 0.08);
-}
-.wn-chip--new {
-  color: oklch(var(--pc));
-  background: oklch(var(--p));
-}
-.wn-entry__text {
-  margin-top: 0.35rem;
-  font-size: 0.86rem;
-  line-height: 1.5;
-}
-.wn-entry__foot {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin-top: 0.55rem;
-}
-.wn-entry__where {
-  min-width: 0;
-  font-size: 0.78rem;
-  line-height: 1.45;
+/* the flex box drops the browser's own triangle: draw it back, turned when open */
+.wn-month__sum::before {
+  content: "▸";
+  align-self: center;
+  width: 0.8rem;
   color: oklch(var(--bc) / 0.7);
 }
-.wn-label {
-  display: block;
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: oklch(var(--bc) / 0.55);
+.wn-month[open] > .wn-month__sum::before {
+  content: "▾";
 }
-.wn-entry__open {
-  flex-shrink: 0;
-  min-width: 4.25rem;
+.wn-month__sum::-webkit-details-marker {
+  display: none;
+}
+.wn-month__sum:focus-visible {
+  outline: 2px solid oklch(var(--p));
+  outline-offset: 2px;
+}
+.wn-month__name {
+  font-size: var(--plus-fs-section);
+  font-weight: 700;
+}
+.wn-month[open] {
+  padding: 0 0.9rem 0.9rem;
+}
+.wn-month[open] > .wn-month__sum {
+  margin-inline: -0.9rem;
+}
+@media (pointer: coarse) {
+  .wn-search {
+    min-height: var(--plus-tap);
+  }
 }
 @media (max-width: 767px) {
-  /* the button under the text, on the left: the Ask button floats over the right edge of a phone */
-  .wn-entry__foot {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.5rem;
-  }
-  .wn-entry__open {
-    min-height: 40px;
-    min-width: 5.5rem;
+  .wn-search {
+    max-width: none;
   }
   .wn-tabs {
     display: flex;

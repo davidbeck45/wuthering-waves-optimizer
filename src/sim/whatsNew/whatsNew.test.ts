@@ -5,7 +5,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { TAG_LABELS, WHATS_NEW, type WhatsNewEntry } from "./entries";
-import { WHATS_NEW_PATH, dateLabel, entryLink, groupByDate, linkCharacter, readSeen, seenMarker, unseenIds, unseenText } from "./whatsNew";
+import { WHATS_NEW_PATH, WHATS_NEW_TAGS, dateLabel, filterEntries, foldByMonth, monthLabel, readTag, entryLink, groupByDate, linkCharacter, readSeen, seenMarker, unseenIds, unseenText } from "./whatsNew";
 import { PLUS_PAGES } from "../shell/plusPages";
 
 const entry = (id: string, date: string): WhatsNewEntry => ({ id, date, title: id, text: "t", where: "w", link: "/account" });
@@ -76,6 +76,54 @@ describe("the list's shape", () => {
     expect(linkCharacter({ A: { weapon: "x" }, B: { weapon: "y" }, C: {} }, "C")).toBe("A"); // shown, but not set up
     expect(linkCharacter({ C: {} }, "C")).toBeNull();
     expect(linkCharacter(null, null)).toBeNull();
+  });
+});
+
+describe("the fold and the filter", () => {
+  const e = (id: string, date: string, extra: Partial<WhatsNewEntry> = {}): WhatsNewEntry => ({ ...entry(id, date), ...extra });
+  const DAYS = groupByDate([e("f1", "2026-12-06"), e("e1", "2026-12-05"), e("e2", "2026-12-05"), e("d1", "2026-12-01"), e("c1", "2026-11-30"), e("c2", "2026-11-20"), e("b1", "2026-10-27")]);
+
+  it("keeps the newest two release days open and folds every older one under its month, newest month first", () => {
+    const { open, months } = foldByMonth(DAYS, new Set());
+    expect(open.map((g) => g.date)).toEqual(["2026-12-06", "2026-12-05"]);
+    expect(months.map((m) => [m.label, m.count, m.groups.map((g) => g.date)])).toEqual([
+      ["December 2026", 1, ["2026-12-01"]],
+      ["November 2026", 2, ["2026-11-30", "2026-11-20"]],
+      ["October 2026", 1, ["2026-10-27"]],
+    ]);
+  });
+
+  it("keeps a day open when it holds an entry new on this visit, however old", () => {
+    const { open, months } = foldByMonth(DAYS, new Set(["c2"]));
+    expect(open.map((g) => g.date)).toEqual(["2026-12-06", "2026-12-05", "2026-11-20"]);
+    expect(months.find((m) => m.month === "2026-11")?.groups.map((g) => g.date)).toEqual(["2026-11-30"]);
+  });
+
+  it("reads the days from the data: a day added later is simply the newest, and a short list folds nothing", () => {
+    const later = groupByDate([e("g1", "2026-12-07"), ...DAYS.flatMap((g) => g.entries)]);
+    expect(foldByMonth(later, new Set()).open.map((g) => g.date)).toEqual(["2026-12-07", "2026-12-06"]);
+    expect(foldByMonth(DAYS.slice(0, 2), new Set()).months).toEqual([]);
+    expect(foldByMonth([], new Set())).toEqual({ open: [], months: [] });
+  });
+
+  it("names a month in words", () => {
+    expect(monthLabel("2026-11")).toBe("November 2026");
+    expect(monthLabel("nonsense")).toBe("nonsense");
+  });
+
+  it("finds every word of a search in the title, the text or where it is, in any case; and keeps one kind", () => {
+    const list = [e("a", "2026-12-01", { title: "Team rankings filter", tag: "fix" }), e("b", "2026-12-01", { text: "The ROVER brief", where: "Tools+ menu › Teams", tag: "better" }), e("c", "2026-12-01", { tag: "fix" })];
+    expect(filterEntries(list, { tag: null, query: "" }).map((x) => x.id)).toEqual(["a", "b", "c"]);
+    expect(filterEntries(list, { tag: null, query: "  rover   teams " }).map((x) => x.id)).toEqual(["b"]);
+    expect(filterEntries(list, { tag: null, query: "team" }).map((x) => x.id)).toEqual(["a", "b"]);
+    expect(filterEntries(list, { tag: "fix", query: "" }).map((x) => x.id)).toEqual(["a", "c"]);
+    expect(filterEntries(list, { tag: "fix", query: "rover" })).toEqual([]);
+  });
+
+  it("takes a tag from the address only when it is one the list knows", () => {
+    expect(readTag("fix")).toBe("fix");
+    for (const raw of [undefined, null, "", "Fix", "nope", ["fix"]]) expect(readTag(raw)).toBeNull();
+    expect([...WHATS_NEW_TAGS].sort()).toEqual(Object.keys(TAG_LABELS).sort());
   });
 });
 
