@@ -42,6 +42,14 @@ describe("my roster rankings", () => {
     cy.get('[data-test-my-rankings-row="Cartethyia"] [data-label="Weapon"]').should("contain.text", "Defier's Thorn");
     cy.get("[data-test-my-rankings-no-teams]").should("exist");
     cy.get("[data-test-my-rankings-status]").should("have.attr", "data-status", "live");
+    // a desktop sorts by its column headers: the phone's "sorted by" button stays hidden (it showed beside the
+    // plain "sorted by" line, its own display rule beating md:hidden)
+    for (const w of [1024, 1280, 1440]) {
+      cy.viewport(w, 900);
+      cy.get("[data-test-my-rankings-sortby]").should("not.be.visible");
+      cy.get(".mr-section-head__meta").should("be.visible").and("contain.text", "sorted by");
+    }
+    cy.viewport(1280, 720);
 
     // what if: the same rotation at S6 with the weapon at R5 (a row opens into tabs, What if first)
     cy.get('[data-test-my-rankings-expand="Cartethyia"]').click();

@@ -166,6 +166,7 @@ describe("account and rankings pages on a phone (v3, 130 % text)", () => {
     cy.focused().should("have.attr", "data-test-my-rankings-options");
     // "sorted by damage ↓" is the way to the sort on a phone (batch 21 audit, account-14)
     cy.get("[data-test-my-rankings-sortby]").should("be.visible").and("contain.text", "sorted by damage");
+    cy.get(".mr-section-head__meta").should("not.be.visible"); // one "sorted by" on a phone, the button
     cy.get("[data-test-my-rankings-sortby]").click();
     cy.get("[data-test-my-rankings-sheet-sort]").should("have.length", 3);
     cy.get('[data-test-my-rankings-sheet-sort="name"]').click();

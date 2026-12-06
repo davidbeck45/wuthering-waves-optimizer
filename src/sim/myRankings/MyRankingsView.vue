@@ -312,6 +312,13 @@ onAccountAdopted(() => void refresh());
   font-weight: 600;
   color: oklch(var(--bc) / 0.7);
 }
+/* the button is the phone's: this file's display rule above outranks Tailwind's md:hidden, so a desktop showed it
+   beside the plain "sorted by" line */
+@media (min-width: 768px) {
+  .mr-sortby {
+    display: none;
+  }
+}
 .mr-sortby:focus-visible {
   outline: 2px solid oklch(var(--p));
   outline-offset: 2px;
