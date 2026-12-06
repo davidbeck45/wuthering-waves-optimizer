@@ -90,7 +90,7 @@ describe("wuwa_calc rankings: a Main DPS chip where the tier's upgrade goes to o
   it("a resonator who leads and supports: Main DPS lists the led teams, With (sub) the others, Without hides both", () => {
     // Riley's 87afee7 reads every filter in one role ("in any role" is gone from his page). An old link's bare name is
     // her main DPS role (roleLinks.ts); the With (sub) chip is her other role; Without hides her in both
-    cy.visit("/rankings#tc=s6r5ms2&r=Phrolova");
+    cy.visit("/rankings#tc=s6r5ms2&r=Phrolova", v3Seed());
     cy.location("hash", { timeout: 60000 }).should("match", /m=PhrolovaS6R5(&|$)/).and("not.match", /(^#|&)r=/);
     settled();
     cy.get("[data-test-rankings-chip-group='main'] [data-test-rankings-chip='Phrolova']").should("exist");
