@@ -45,13 +45,13 @@
     </div>
 
     <!-- account / engine state -->
-    <div v-if="status.entry && !hasAccount" role="alert" class="alert max-sm:text-left max-sm:justify-items-start mb-4 text-sm flex flex-wrap" data-test-toa-empty>
-      <span class="flex-1 min-w-48">
-        <b>Import your account</b> to time your own teams on every floor: characters with a weapon equipped count as owned, their echoes as
-        their build.
-      </span>
-      <RouterLink to="/settings?section=backup-restore" class="btn btn-sm btn-primary">Import data</RouterLink>
-    </div>
+    <EmptyState
+      v-if="status.entry && !hasAccount"
+      account
+      title="Import your account to time your own teams"
+      text="Every floor is timed against the teams your own resonators can make: characters with a weapon equipped count as owned, their echoes as their build."
+      data-test-toa-empty
+    />
     <div v-else-if="check && !running && !check.candidates.length" role="alert" class="alert max-sm:text-left max-sm:justify-items-start mb-4 text-sm flex flex-wrap" data-test-toa-no-team>
       <span class="flex-1 min-w-48"><b>No fieldable team</b>: wuwa_calc has no team of three resonators your account owns ({{ check.scanned }} checked).</span>
       <RouterLink to="/my-rankings" class="btn btn-sm">My roster rankings</RouterLink>
@@ -224,6 +224,7 @@ import Nav from "../../components/navigation/Nav.vue";
 import { useDocumentTitle } from "../../composables/useDocumentTitle";
 import WorkStatus from "../display/WorkStatus.vue";
 import PlusPageHeader from "../ui/PlusPageHeader.vue";
+import EmptyState from "../ui/EmptyState.vue";
 import { countdown, hpExpected, SERVER_REGIONS, timedFloors, VIGOR_PER_RESONATOR, type ToaFloor } from "./toaData";
 import { planEmptyText } from "./planEmpty";
 import { useToa } from "./useToa";

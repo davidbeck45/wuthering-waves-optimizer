@@ -105,6 +105,7 @@ describe("ToA clear check (/endgame)", () => {
     cy.clock(Date.UTC(2026, 9, 26, 12), ["Date"]);
     cy.visit("/endgame", v3(false));
     cy.get("[data-test-toa-empty]").should("be.visible").and("contain.text", "Import your account");
+    cy.get("[data-test-toa-empty] [data-test-empty-way]").should("have.length", 3);
     cy.get('[data-test-toa-floor="hazard-4"]').should("be.visible").and("contain.text", "Crownless");
     cy.get("[data-test-toa-progress]").should("not.exist");
   });

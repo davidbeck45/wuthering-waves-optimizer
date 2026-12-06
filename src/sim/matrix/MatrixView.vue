@@ -7,12 +7,13 @@
     />
 
     <!-- account / engine state -->
-    <div v-if="!hasAccount" role="alert" class="alert max-sm:text-left max-sm:justify-items-start mb-4 text-sm flex flex-wrap" data-test-matrix-empty>
-      <span class="flex-1 min-w-48">
-        <b>Import your account</b> to plan your own teams: characters with a weapon equipped count as owned, their echoes as their build.
-      </span>
-      <RouterLink to="/settings?section=backup-restore" class="btn btn-sm btn-primary">Import data</RouterLink>
-    </div>
+    <EmptyState
+      v-if="!hasAccount"
+      account
+      title="Import your account to plan your teams"
+      text="The plan fields the teams your own resonators can make: characters with a weapon equipped count as owned, their echoes as their build."
+      data-test-matrix-empty
+    />
     <div v-if="error" role="alert" class="alert max-sm:text-left max-sm:justify-items-start alert-error mb-4 text-sm flex flex-wrap" data-test-matrix-error>
       <span class="flex-1 min-w-48">The engine failed: {{ error }}</span>
       <button type="button" class="btn btn-sm" data-test-matrix-retry @click="retry">Try again</button>
@@ -287,6 +288,7 @@ import CharacterAvatar from "../display/CharacterAvatar.vue";
 import { characterShortName, teamLabel } from "../display/names";
 import WorkStatus from "../display/WorkStatus.vue";
 import PlusPageHeader from "../ui/PlusPageHeader.vue";
+import EmptyState from "../ui/EmptyState.vue";
 import ToaPortraits from "../endgame/ToaPortraits.vue";
 import { savedAgo, savedTitle } from "../persist/savedResults";
 import { accountKeyOf } from "../rankings/rileyNames";

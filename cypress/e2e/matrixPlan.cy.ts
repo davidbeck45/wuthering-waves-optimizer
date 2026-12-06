@@ -268,7 +268,7 @@ describe("Matrix plan (/matrix)", () => {
 
   it("asks for an account where there is none, and solves nothing", () => {
     cy.visit("/matrix", seed({ empty: true }));
-    cy.get("[data-test-matrix-empty]").should("contain.text", "Import your account");
+    cy.get("[data-test-matrix-empty]").should("contain.text", "Import your account").find("[data-test-empty-way]").should("have.length", 3);
     cy.get("[data-test-matrix-progress]").should("not.exist");
     cy.get("[data-test-matrix-summary]").should("not.exist");
     cy.get("[data-test-matrix-rules]").should("be.visible");
