@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
 import teams from "./data/teams.json";
 import { wuwaCalcTeamName } from "./presetName";
+import { isGeneratedTeamName } from "../rankings/importFromRankings";
 import { installStarTwins, migrateStarredPresets, oldStarredPresetName, starTwin, upgradeStarredPresetName, withStarTwins, type StarStore } from "./starredPresets";
 
 const stockNames = new Set((teams as { name: string }[]).map((t) => t.name));
@@ -93,9 +94,50 @@ describe("migrateStarredPresets", () => {
   const newB = "Aemeath · Denia + Lynae · S6R5 (wuwa_calc)";
 
   it("adds the new name beside each old one, and changes nothing else in the record", () => {
-    const storage = storageWith({ teams: [{ id: "t1", name: oldA }], favoriteTeamIds: ["t1"], favoritePresetNames: [oldA, "Hypercarry Zani"] });
+    const storage = storageWith({ teams: [{ id: "t1", name: "My Aemeath" }], favoriteTeamIds: ["t1"], favoritePresetNames: [oldA, "Hypercarry Zani"] });
     migrateStarredPresets(storage);
-    expect(storage.read()).toEqual({ teams: [{ id: "t1", name: oldA }], favoriteTeamIds: ["t1"], favoritePresetNames: [oldA, newA, "Hypercarry Zani"] });
+    expect(storage.read()).toEqual({ teams: [{ id: "t1", name: "My Aemeath" }], favoriteTeamIds: ["t1"], favoritePresetNames: [oldA, newA, "Hypercarry Zani"] });
+  });
+
+  // ryan-rest-03: three saved teams from Team rankings all read "wuwa_calc Aemeath S6R…" on their cards
+  const savedOld = "wuwa_calc Aemeath S6R5 DPS · S1R1/S6R1 team · Mornye + Lynae";
+  const savedNew = "Aemeath · Mornye + Lynae · S6R5 DPS · S1R1/S6R1 team (wuwa_calc)";
+
+  it("gives a saved team still under the old generated name the new one, and keeps the rest of the team", () => {
+    const team = { id: "t1", name: savedOld, characterIds: ["Aemeath", "Mornye", "Lynae"], actions: [{ slot: 0, key: "a" }] };
+    const storage = storageWith({ teams: [team, { id: "t2", name: newA }], favoriteTeamIds: ["t1"], favoritePresetNames: [] });
+    migrateStarredPresets(storage);
+    expect(storage.read()).toEqual({ teams: [{ ...team, name: savedNew }, { id: "t2", name: newA }], favoriteTeamIds: ["t1"], favoritePresetNames: [] });
+    expect(isGeneratedTeamName(savedNew), "Sync my teams still sees it as generated").toBe(true);
+  });
+
+  it("leaves a name the player typed, even one that starts with wuwa_calc", () => {
+    const typed = ["wuwa_calc Aemeath mine", "Aemeath · Mornye + Lynae", "wuwa_calc Aemeath S6R5 · Mornye + Lynae (copy)", "Team 4"];
+    const storage = storageWith({ teams: typed.map((name, i) => ({ id: `t${i}`, name })), favoriteTeamIds: [], favoritePresetNames: [] });
+    migrateStarredPresets(storage);
+    expect(storage.writes()).toBe(0);
+    expect(storage.read().teams.map((t: { name: string }) => t.name)).toEqual(typed);
+  });
+
+  it("renames once: a second run writes nothing, and a second tab writing the old name back is renamed on its next load", () => {
+    const storage = storageWith({ teams: [{ id: "t1", name: savedOld }], favoriteTeamIds: [], favoritePresetNames: [] });
+    migrateStarredPresets(storage);
+    migrateStarredPresets(storage);
+    expect(storage.writes()).toBe(1);
+    // the other tab still holds the old name in memory and saves its whole state
+    storage.setItem("teamRotations", JSON.stringify({ teams: [{ id: "t1", name: savedOld }], favoriteTeamIds: [], favoritePresetNames: [] }));
+    migrateStarredPresets(storage);
+    expect(storage.read().teams[0].name).toBe(savedNew);
+    migrateStarredPresets(storage);
+    expect(storage.writes()).toBe(3);
+  });
+
+  it("a teams list that is not one, or a team with no name, is left as it is", () => {
+    for (const teams of [null, "x", [null, 3, { id: "t1" }, { id: "t2", name: 7 }]]) {
+      const storage = storageWith({ teams, favoriteTeamIds: [], favoritePresetNames: ["wuwa_calc"] });
+      migrateStarredPresets(storage);
+      expect(storage.writes()).toBe(0);
+    }
   });
 
   it("a rollback still shows the stars: the build from before the rename finds its own names in the list", () => {
@@ -144,7 +186,7 @@ describe("migrateStarredPresets", () => {
     expect(() => migrateStarredPresets(garbled)).not.toThrow();
     const noStars = storageWith({ teams: [{ name: oldA }] });
     migrateStarredPresets(noStars);
-    expect(noStars.writes()).toBe(0);
+    expect(noStars.read(), "a record from before stars: its team is renamed, no star list is added").toEqual({ teams: [{ name: newA }] });
     const refusing = { getItem: () => JSON.stringify({ favoritePresetNames: [oldA] }), setItem: () => { throw new Error("quota"); } };
     expect(() => migrateStarredPresets(refusing)).not.toThrow();
     expect(() => migrateStarredPresets({ getItem: () => { throw new Error("blocked"); }, setItem: () => undefined })).not.toThrow();

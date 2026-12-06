@@ -15,6 +15,9 @@
 // load, never the reverse, so an unstar made on the old build during a rollback comes back on return: that build
 // removes one name only, and a lone name cannot be told from a star that never had its twin.
 //
+// It also gives saved teams still under the old name the new one (`upgradeTeamNames`, batch 21): a team's name is a
+// label nothing looks a team up by, so it needs no twin.
+//
 // `migrateStarredPresets` runs on every load, before Pinia reads the record, not once behind a flag: an old backup
 // restored later, or a tab still on the old build writing its state back, brings lone names in again. It stands alone
 // (no name parser, no team data) because it sits in the entry chunk.
@@ -62,19 +65,53 @@ export function withStarTwins(stars: readonly unknown[]): unknown[] {
 
 type StarStorage = Pick<Storage, "getItem" | "setItem">;
 
+/** Saved teams still named in the old form ("wuwa_calc Aemeath S6R5 DPS · S1R1/S6R1 team · Mornye + Lynae") take the
+ *  new one ("Aemeath · Mornye + Lynae · S6R5 DPS · S1R1/S6R1 team (wuwa_calc)"): the old names all began with the same
+ *  word and a card cut them to "wuwa_calc Aemeath S6R…" (batch 21, ryan-rest-03). Only a name that matches the old
+ *  generated form exactly moves, so a team the player renamed keeps its name; a moved name no longer matches, so a
+ *  second run, or a second tab writing the old name back before its reload, ends in the same place. Both forms are
+ *  generated names to Sync my teams (`isGeneratedTeamName`), which writes the new form anyway. Returns the teams, or
+ *  null when none moved. */
+export function upgradeTeamNames(teams: unknown): unknown[] | null {
+  if (!Array.isArray(teams)) return null;
+  let moved = false;
+  const next = teams.map((team) => {
+    const name: unknown = team && typeof team === "object" ? (team as { name?: unknown }).name : undefined;
+    // no generated name ever held a bracket: "… · Mornye + Lynae (copy)" is the player's
+    if (typeof name !== "string" || /[()]/.test(name)) return team;
+    const up = upgradeStarredPresetName(name);
+    if (up === name) return team;
+    moved = true;
+    return { ...(team as object), name: up };
+  });
+  return moved ? next : null;
+}
+
 export function migrateStarredPresets(storage?: StarStorage): void {
   try {
     const store = storage ?? localStorage;
     const raw = store.getItem(STORE_KEY);
     if (!raw?.includes("wuwa_calc")) return; // no stock team anywhere in the record: not worth parsing the teams
     const data = JSON.parse(raw);
-    const stars: unknown = data?.favoritePresetNames;
-    if (!Array.isArray(stars)) return;
-    const next = withStarTwins(stars);
-    if (next.length === stars.length && next.every((name, i) => name === stars[i])) return;
-    store.setItem(STORE_KEY, JSON.stringify({ ...data, favoritePresetNames: next }));
+    if (!data || typeof data !== "object") return;
+    let changed = false;
+    const out = { ...data };
+    const stars: unknown = data.favoritePresetNames;
+    if (Array.isArray(stars)) {
+      const next = withStarTwins(stars);
+      if (next.length !== stars.length || next.some((name, i) => name !== stars[i])) {
+        out.favoritePresetNames = next;
+        changed = true;
+      }
+    }
+    const teams = upgradeTeamNames(data.teams);
+    if (teams) {
+      out.teams = teams;
+      changed = true;
+    }
+    if (changed) store.setItem(STORE_KEY, JSON.stringify(out));
   } catch {
-    /* a record that is not ours to read or storage that refuses: the stars stay as they were, and nothing else depends on this */
+    /* a record that is not ours to read or storage that refuses: the names stay as they were, and nothing else depends on this */
   }
 }
 
