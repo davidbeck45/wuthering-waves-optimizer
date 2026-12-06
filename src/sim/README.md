@@ -7183,8 +7183,13 @@ targets, the range wording, the empty account), with `fightPages`, `rotation`, `
   echo was judged against another owner's echo (Tune said Gamble −1.4 % where the Tuner plan said #1, +0.49 %) or,
   when nobody else could slot it, got no potential at all and sat under "Feed: no built character can slot".
   `echoPotential` accepts the wearer's slot (in place: no swap rule, the Tuner plan's seed `echoId|slot|in-place`).
-  In place a new line can only add, so a positive expected gain reads Tune whatever its chance. The Tune card reads
-  "Worn by <name> · slot n". `useEchoLab` cache version 5.
+  In place a new line can only add, so "Chance to upgrade" is the chance a line that helps comes; the verdict keeps its
+  thresholds on it (Tune from 50 %, Gamble below; the second check of batch 21 found 11 % at +0.03 % reading Tune),
+  except that a worn echo reads Gamble rather than Feed while any outcome adds, Feed only when none can. The Tune card
+  reads "Worn by <name> · slot n". When the echo is worth more tuned in another character's slot (that slot's
+  expected upside is higher), the row keeps that answer too (`potentialElsewhere`) and the card adds "Also: <name> ·
+  slot n · +x% expected there", so a better home is never hidden by the in-place judgement. `useEchoLab` cache
+  version 5.
 - **"Best where it is".** A row with no better owner that someone wears reads "Best where it is" with the wearer,
   not "No slot"; the detail says "Worn by <name> (main echo). No other built character can slot it."
   (`echoLabView.ts` `wearerOf`, `noOwnerText`, `slotSentence`).
@@ -7193,7 +7198,8 @@ targets, the range wording, the empty account), with `fightPages`, `rotation`, `
   (`EchoLabTransducersNeeds` `folded`), and a row of jump links (Best use · Plan · Ranking · Spare echoes · Your
   re-rolls) replaces the header's long pointer sentence. Both folds start open on a wider screen.
 - **The tab strip on a phone** is one row that scrolls sideways; the open tab carries `aria-current="true"` and is
-  scrolled into the strip on a change. No `role="tab"` (Riley's page code moves focus along every `[role=tab]` once
+  scrolled into the strip on a change. The edge that holds tabs out of view fades (`stripMore`, read on scroll and
+  resize): two of the eight fit at 412 px and a phone hides the scrollbar, so nothing else said the row goes on. No `role="tab"` (Riley's page code moves focus along every `[role=tab]` once
   `/rankings` has loaded). The KPI tiles show on the Verdicts tab only on a phone, as Keep / Spare / Feed with the
   other three counts as one line.
 - **The page header** is `PlusPageHeader` on a `.plus-page` column; the icon and the Tools+ badge go with the H1
