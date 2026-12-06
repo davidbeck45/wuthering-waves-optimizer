@@ -239,6 +239,9 @@ describe("weapon value", () => {
       // modal for the keyboard (gear-more-07): focus is inside the sheet and the page behind it is inert
       cy.focused().should(($el) => expect($el[0].closest("[data-test-weapons-sheet]"), "focus inside the sheet").to.exist);
       cy.get("[data-test-weapons]").should(($page) => expect($page[0].closest("[inert]"), "the page behind is inert").to.exist);
+      // a finger on the dim or at the panel's end does not scroll the page behind (a swipe there scrolled it 820 px)
+      cy.get("[data-test-weapons-sheet]").should("have.css", "touch-action", "none");
+      cy.get(".wv-sheet__panel").should("have.css", "overscroll-behavior-y", "contain");
       cy.get('[data-test-weapons-sheet-scope="own"]').click();
       cy.get("[data-test-weapons-sheet-close]").click();
       cy.get("[data-test-weapons-sheet]").should("not.exist");
@@ -249,6 +252,16 @@ describe("weapon value", () => {
       cy.focused().type("{esc}");
       cy.get("[data-test-weapons-sheet]").should("not.exist");
       cy.focused().should("have.attr", "data-test-weapons-options");
+      // leaving the page with the sheet open (Back on a phone) leaves nothing inert behind
+      cy.get("[data-test-weapons-options]").click();
+      cy.get("[data-test-weapons-sheet]").should("be.visible");
+      cy.window().then((win) => (win.document.querySelector("#wt-app") as unknown as { __vue_app__: { config: { globalProperties: { $router: { push(p: string): void } } } } }).__vue_app__.config.globalProperties.$router.push("/today"));
+      cy.get("[data-test-today-checklist]").should("be.visible");
+      cy.get("[inert]").should("not.exist");
+      cy.go("back");
+      cy.get("[data-test-weapons-options]").should("be.visible");
+      cy.get("[data-test-weapons-sheet]").should("not.exist");
+      cy.get("[inert]").should("not.exist");
       cy.get('[data-test-weapons-tab="selector"]').click();
       cy.get('[data-test-weapons-pool="standard-weapon"]').click();
       cy.get("[data-test-weapons-pick]", { timeout: 60000 }).should("have.length", 10);

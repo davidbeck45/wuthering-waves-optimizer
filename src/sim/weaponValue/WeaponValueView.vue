@@ -844,6 +844,8 @@ onMounted(() => {
   position: fixed;
   inset: 0;
   z-index: 1000;
+  /* a finger on the dim does not scroll the page behind the sheet (batch 21 check) */
+  touch-action: none;
 }
 .wv-sheet__backdrop {
   position: absolute;
@@ -857,6 +859,9 @@ onMounted(() => {
   bottom: 0;
   max-height: 85dvh;
   overflow-y: auto;
+  /* the panel scrolls itself when it is taller than the screen; its swipe never runs on into the page */
+  touch-action: pan-y;
+  overscroll-behavior: contain;
   padding: 0.5rem 1rem calc(1rem + env(safe-area-inset-bottom));
   border-radius: 1.1rem 1.1rem 0 0;
   background: oklch(var(--b2));
