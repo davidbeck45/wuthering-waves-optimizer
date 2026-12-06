@@ -89,9 +89,9 @@
               <div class="mr-up__unit md:hidden" data-test-my-rankings-upgrade-unit>own damage</div>
               <div v-if="upgrades.get(c.id)?.other" class="mr-up__other">{{ upgrades.get(c.id)!.other!.label }} {{ pct(upgrades.get(c.id)!.other!.gain) }}</div>
             </div>
-            <span v-else-if="upgrades.get(c.id)?.maxed" class="mr-maxed" title="Maxed: S6 with the weapon at R5 — nothing left to unlock" data-test-my-rankings-maxed>
+            <span v-else-if="upgrades.get(c.id)?.maxed" class="mr-maxed" title="S6 with the weapon at R5: nothing left to unlock" data-test-my-rankings-maxed>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-5" aria-hidden="true"><path d="M12 2.5l2.4 2 3.1-.3.9 3 2.6 1.8-1.2 2.9 1.2 2.9-2.6 1.8-.9 3-3.1-.3-2.4 2-2.4-2-3.1.3-.9-3L3 14.8l1.2-2.9L3 9l2.6-1.8.9-3 3.1.3z" /><path d="M8.5 12.2l2.4 2.3 4.6-4.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
-              <span class="sr-only">maxed</span>
+              <span class="mr-maxed__word">Maxed</span>
             </span>
             <span v-else class="opacity-40">—</span>
           </td>
@@ -605,9 +605,17 @@ function onRowClick(event: MouseEvent, c: CharacterRank): void {
   font-size: 0.68rem;
   opacity: 0.5;
 }
+/* the theme's gold (a11y.css darkens it on the light themes: #d9a63a read 2.2:1 on white) and the word beside the
+   mark, which said "maxed" only in a title (batch 21 audit, consistency-08) */
 .mr-maxed {
   display: inline-flex;
-  color: #d9a63a;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--wt-gold);
+}
+.mr-maxed__word {
+  font-size: 0.75rem;
+  font-weight: 650;
 }
 .mr-chev svg {
   transition: transform 0.15s ease;
