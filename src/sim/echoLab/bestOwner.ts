@@ -246,7 +246,9 @@ export async function bestOwners(session: LabSession, options: BestOwnerOptions 
 
     // 4. not fully tuned: what it can still become. Worn by a built character (the slot really points at it): in
     // the wearer's own slot first, as the Tuner plan tunes it (tunerPlan.ts), so the two tabs never disagree. There
-    // the finished echo can only add to what it gives now, so a gain reads Tune, never Gamble or Feed. Otherwise
+    // the finished echo can only add to what it gives now, so "Chance to upgrade" is the chance a line that helps
+    // comes, and the verdict keeps its thresholds on it (a 11 % chance at +0.03 % is not Tune); below Gamble's it
+    // reads Gamble while any outcome adds (a worn echo is not fodder), Feed only when none can. Otherwise
     // (or when the wearer's slot fails the swap rules): its most promising owner's slot.
     let potential: EchoPotentialResult | null = null;
     if (wantPotential && partial) {
@@ -255,7 +257,7 @@ export async function bestOwners(session: LabSession, options: BestOwnerOptions 
       if (wearer) {
         try {
           const inPlace = await echoPotential(session, echo.echoId, { characterId: wearer.characterId, slot: wearer.slot }, potentialOptions, control);
-          potential = inPlace.expectedUpside > 0 && (inPlace.verdict === "gamble" || inPlace.verdict === "feed") ? { ...inPlace, verdict: "tune" } : inPlace;
+          potential = inPlace.verdict === "feed" && inPlace.expectedUpside > 0 ? { ...inPlace, verdict: "gamble" } : inPlace;
         } catch {
           potential = null;
         }

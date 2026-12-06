@@ -176,7 +176,7 @@ describe("best owner", () => {
 });
 
 describe("Tune or Feed (echo potential)", () => {
-  it("a worn echo still being tuned is judged where it sits, on its wearer, and never reads Feed or Gamble when it gains there", async () => {
+  it("a worn echo still being tuned is judged where it sits, on its wearer, with the verdict's chance thresholds kept", async () => {
     // Galbrena's own Nimbus Wraith (slot 2) with its fifth line not rolled yet: the Tuner plan tunes it in place
     const partial = withEcho(account, "5vtv4cky74", (e) => ((e.echoSubStatsType5 = null), (e.echoSubStatsValue5 = null)));
     const result = await bestOwners(createLabSession(partial), { echoIds: ["5vtv4cky74"] }, quiet);
@@ -184,9 +184,26 @@ describe("Tune or Feed (echo potential)", () => {
     expect(row).toMatchObject({ verdict: "keep", lines: 4 });
     expect(row.wornBy[0]).toMatchObject({ characterId: "Galbrena", slot: 2 });
     expect(row.potential).toMatchObject({ characterId: "Galbrena", slot: 2, replacedEchoId: "5vtv4cky74" });
-    expect(row.potential!.current).toBe(0); // as it is now, it is what she wears
+    expect(row.potential!.current).toBe(0); // as it is now, it is what Galbrena wears
     expect(row.potential!.expectedUpside).toBeGreaterThan(0);
-    expect(row.potential!.verdict).toBe("tune");
+    // one line to come, a third of the types help: a gamble, as the chance column says (it read Tune at any chance)
+    expect(row.potential!.pBeat).toBeCloseTo(1 / 3, 2);
+    expect(row.potential!.verdict).toBe("gamble");
+
+    // two lines to come: past half, Tune
+    const two = withEcho(account, "5vtv4cky74", (e) => ((e.echoSubStatsType4 = e.echoSubStatsValue4 = null), (e.echoSubStatsType5 = e.echoSubStatsValue5 = null)));
+    const tune = (await bestOwners(createLabSession(two), { echoIds: ["5vtv4cky74"] }, quiet)).echoes[0].potential!;
+    expect(tune.pBeat).toBeGreaterThanOrEqual(0.5);
+    expect(tune.verdict).toBe("tune");
+
+    // Galbrena's Corrosaurus one line short: about one chance in nine that a line helps, +0.03 % expected. Below
+    // Gamble's threshold, but something can still add: Gamble, never Tune, and a worn echo is not fed
+    const low = withEcho(account, "9819cdpsri", (e) => ((e.echoSubStatsType5 = null), (e.echoSubStatsValue5 = null)));
+    const gamble = (await bestOwners(createLabSession(low), { echoIds: ["9819cdpsri"] }, quiet)).echoes[0].potential!;
+    expect(gamble).toMatchObject({ characterId: "Galbrena", slot: 0, replacedEchoId: "9819cdpsri" });
+    expect(gamble.pBeat).toBeLessThan(0.15);
+    expect(gamble.expectedUpside).toBeGreaterThan(0);
+    expect(gamble.verdict).toBe("gamble");
   }, T);
 
   it("an echo with all five lines is worth exactly what it is worth now", async () => {
