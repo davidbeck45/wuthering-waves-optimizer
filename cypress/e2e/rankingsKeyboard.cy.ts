@@ -79,24 +79,81 @@ describe("Riley's team table from the keyboard (rankings-01)", () => {
     cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
   };
   /** another Team Cost in the address: his router draws the whole table again */
-  const drawAgain = () => {
+  const drawAgain = (cost = "s0r1") => {
     cy.window().then((win) => {
-      win.location.hash = "#tc=s0r1&r=Cartethyia";
+      win.location.hash = `#tc=${cost}&r=Cartethyia`;
     });
-    cy.get(".skittle-root select#cost", { timeout: 180000 }).should("have.value", "s0r1");
+    cy.get(".skittle-root select#cost", { timeout: 180000 }).should("have.value", cost);
     loaded();
     cy.wait(500); // a last draw of that load, if one is still due
     loaded();
   };
+  /** which of his table's controls this is, in words that hold across a draw at another Team Cost */
+  const placeOf = (el: Element | null | undefined): string => {
+    if (!el) return "nothing";
+    const kind = ["slothead", "dprhead", "huehead", "gotodetail", "baseline", "pin"].find((c) => el.classList.contains(c)) ?? el.tagName;
+    return `${el.closest(".thead") ? "heading" : "row"} ${kind} ${el.getAttribute("data-slot") ?? ""}`.trim();
+  };
+  /** longer than the controller's KEY_RESTORE_MS: the last key the page heard is no longer fresh */
+  const KEY_IS_STALE = 2300;
 
-  it("Tab from the search box stays on the heading it reached when the table is drawn again", () => {
+  // The second read of that fix (batch 21, review-join #2): a screen reader in browse mode reads on from the heading
+  // with keys the page never hears, and a draw that focused the heading again pulled its cursor back to the table,
+  // once per draw of the solve. So a draw gives the focus back only while the reader's key is fresh. Later it leaves
+  // the focus where the draw dropped it, and the next Tab starts from the control the keyboard was on (without plus,
+  // his ring lands a Tab pressed with nothing focused on his search bar).
+  it("a draw long after the last key moves no focus, and the next Tab goes on from the heading the keyboard was on", () => {
+    cy.visit("/rankings#tc=s6r5&r=Cartethyia", seed);
+    loaded();
+    cy.get(".skittle-root .tcside #optionSearch").should("be.visible").focus();
+    cy.press(Cypress.Keyboard.Keys.TAB);
+    cy.focused().should("have.class", "slothead");
+    let first = "";
+    cy.focused().then(($first) => {
+      first = placeOf($first[0]);
+    });
+    // where a second Tab goes from that heading, with nothing drawn in between
+    cy.press(Cypress.Keyboard.Keys.TAB);
+    cy.focused().should(($next) => {
+      expect(placeOf($next[0]), "the second Tab moved on").to.not.equal(first);
+    });
+    cy.focused().then(($next) => {
+      const next = placeOf($next[0]);
+      expect(next, "the second Tab is on one of his table's controls").to.match(/^(heading|row) [a-z]/);
+      // the same walk again, stopped on the heading this time
+      cy.get(".skittle-root .tcside #optionSearch").focus();
+      cy.press(Cypress.Keyboard.Keys.TAB);
+      cy.focused().should(($el) => {
+        expect(placeOf($el[0]), "back on the first heading").to.equal(first);
+      });
+      cy.wait(KEY_IS_STALE);
+      drawAgain();
+      cy.document().should((doc) => {
+        expect(placeOf(doc.activeElement), "the draw took the heading and nothing took the focus").to.equal("row BODY");
+      });
+      cy.press(Cypress.Keyboard.Keys.TAB);
+      cy.focused().should(($el) => {
+        expect(placeOf($el[0]), "Tab went on from the heading, not from his search bar").to.equal(next);
+      });
+    });
+  });
+
+  it("a draw while the keyboard is in use gives the focus back to the heading", () => {
     cy.visit("/rankings#tc=s6r5&r=Cartethyia", seed);
     loaded();
     cy.get(".skittle-root .tcside #optionSearch").should("be.visible").focus();
     cy.press(Cypress.Keyboard.Keys.TAB);
     cy.focused().should("have.class", "slothead");
     cy.focused().invoke("attr", "data-slot").then((slot) => {
-      drawAgain();
+      // a key that keeps the place (Shift, as held for a Shift+Tab), heard every quarter second: whenever the draws
+      // of the next load come, the page's last key is fresh
+      cy.window().then((win) => {
+        const held = win.setInterval(() => {
+          (win.document.activeElement ?? win.document.body).dispatchEvent(new win.KeyboardEvent("keydown", { key: "Shift", bubbles: true }));
+        }, 250);
+        drawAgain();
+        cy.then(() => win.clearInterval(held));
+      });
       cy.get(".skittle-root #optionSearch").should("not.have.focus");
       cy.focused().should("have.class", "slothead").and("have.attr", "data-slot", slot);
     });

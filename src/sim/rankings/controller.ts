@@ -885,12 +885,27 @@ function keyLocator(el: HTMLElement): string | null {
  *  Team Cost from the address): the draw re-creates the table, the heading or row control that had focus is gone, and
  *  the next Tab started from the top of the page. Set when the keyboard lands on one of his controls; dropped by the
  *  next key that is not Enter or Space, by a press of the pointer, and when focus moves anywhere else but his search
- *  box (his own draw may put his caret there: that is not the reader moving). */
+ *  box (his own draw may put his caret there: that is not the reader moving).
+ *
+ *  Such a draw gets the focus back by itself only within KEY_RESTORE_MS of the last key the page heard, and only on a
+ *  control that is on screen. Later it does not move the focus at all: a screen reader in browse mode reads on with
+ *  keys the page never hears, its focus still on the heading it tabbed to, and focusing that heading again at every
+ *  draw of a long solve pulled its cursor back to the table each time (the second read of this fix). The place is
+ *  kept instead, and the next Tab on a page whose focus a draw took starts from it (`onAnyKey`), if it is still on
+ *  screen. Only Tab: Enter and Space on the bare page keep his page's own meaning (his Enter puts the caret in the
+ *  search bar), and a key pressed with nothing focused never presses a control. */
 let keyPlace: string | null = null;
 let byKeyboard = false;
+let lastKeyAt = -Infinity;
+const KEY_RESTORE_MS = 2000;
 const KEEPS_PLACE = new Set(["Enter", " ", "Shift", "Control", "Alt", "Meta"]);
 const onAnyKey = (e: KeyboardEvent): void => {
   byKeyboard = true;
+  // The Tab after a draw that kept the focus: the control is focused first, so the browser's own step starts from it.
+  // The press is hidden from his ring (a document listener), which lands a Tab pressed with nothing focused on his
+  // search bar and stops the browser's step.
+  if (e.key === "Tab" && !e.ctrlKey && !e.altKey && !e.metaKey && refocusLost(keyPlace, { fromSearch: false, onScreen: true })) e.stopPropagation();
+  lastKeyAt = performance.now();
   if (!KEEPS_PLACE.has(e.key)) keyPlace = null;
 };
 const onTableFocusIn = (e: FocusEvent): void => {
@@ -899,15 +914,30 @@ const onTableFocusIn = (e: FocusEvent): void => {
   if (target.matches?.(".skittle-root [data-wt-key]")) { keyPlace = byKeyboard ? keyLocator(target) : null; return; }
   if (target !== app.querySelector("#optionSearch")) keyPlace = null;
 };
+/** Focuses the control `sel` names in the table as it is drawn now, when a draw has taken the focus: it is nowhere
+ *  (the page), or, with `fromSearch`, in his empty search box, where his draw puts the caret after a press. With
+ *  `onScreen`, not a control that is scrolled out of view (the reader has moved on). Returns what it focused. */
+function refocusLost(sel: string | null, opts: { fromSearch: boolean; onScreen: boolean }): HTMLElement | null {
+  if (!sel || !app) return null;
+  const active = document.activeElement;
+  if (active && active !== document.body) {
+    const search = app.querySelector<HTMLInputElement>("#optionSearch");
+    if (!opts.fromSearch || active !== search || search.value) return null;
+  }
+  const el = app.querySelector<HTMLElement>(sel);
+  if (!el || el === active) return null;
+  if (opts.onScreen) {
+    const r = el.getBoundingClientRect();
+    if (r.bottom <= 0 || r.top >= window.innerHeight) return null;
+  }
+  el.focus({ preventScroll: true });
+  return el;
+}
+/** After a draw: the pressed control for a moment after its press, else the keyboard's place while its key is fresh. */
 function restoreKeyFocus(): void {
   if (keyRefocus && performance.now() > keyRefocus.until) keyRefocus = null;
-  const sel = keyRefocus?.sel ?? keyPlace;
-  if (!sel) return;
-  const active = document.activeElement;
-  const search = app?.querySelector<HTMLInputElement>("#optionSearch");
-  if (active && active !== document.body && !(active === search && !search.value)) return;
-  const el = app?.querySelector<HTMLElement>(sel);
-  if (el && el !== active) el.focus({ preventScroll: true });
+  if (keyRefocus) refocusLost(keyRefocus.sel, { fromSearch: true, onScreen: false });
+  else if (performance.now() - lastKeyAt <= KEY_RESTORE_MS) refocusLost(keyPlace, { fromSearch: true, onScreen: true });
 }
 function onTableKey(e: KeyboardEvent): void {
   if (e.key !== "Enter" && e.key !== " ") { keyRefocus = null; return; }
@@ -1610,6 +1640,9 @@ export function unmountRankings(): void {
   document.removeEventListener("keydown", onTabEscape, true);
   document.removeEventListener("focusin", onTableFocusIn);
   keyPlace = null;
+  // the listeners that keep these two true to the reader are gone with the page: a key on another page is not a key here
+  byKeyboard = false;
+  lastKeyAt = -Infinity;
   document.removeEventListener("click", onBaselineClick, true);
   phoneMedia?.removeEventListener("change", onPhoneChange);
   openSide(false);
