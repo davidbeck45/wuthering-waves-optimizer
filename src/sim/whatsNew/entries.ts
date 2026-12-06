@@ -69,7 +69,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
     id: "character-tools-row",
     date: "2026-12-06",
     title: "A character's tools, one tap from their card",
-    text: "Open a character you have set up on My account and the new \"Tools for <name>\" row takes you straight to Weapon value, Re-roll advisor and the Buff finder, and when they have a team to Build from your echoes and their Rotation cue card (Cost to max is a section of the same card); a resonator's brief links the same tools. The card's other links now also work when it was opened from Today or from a brief, and Back returns to the card.",
+    text: "Open a character you have set up on My account and the new \"Tools for <name>\" row takes you straight to Weapon value, Re-roll advisor and the Buff finder, and when they have a team to Build from your echoes and their Rotation cue card (Cost to max is a section of the same card); a resonator's brief links them too. The card's other links now also work when it was opened from Today or from a brief, and Back returns to the card.",
     where: "Tools+ menu › My account › tap a character",
     link: "/account",
     tag: "tool",
