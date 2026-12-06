@@ -1430,4 +1430,31 @@ describe("phone layout", () => {
     });
     expectNoHorizontalScroll("/teams");
   });
+  it("keeps /my-rankings' team chips inside 360 px at 160 % text", () => {
+    // 375 px: Electron's 15 px scrollbar leaves the page the 360 px of the phone
+    cy.viewport(375, 780);
+    const character = JSON.parse(configOptimizer.data.character as string);
+    character.characters.Ciaccona = { weapon: "WoodlandAria" };
+    character.characters.Chisa = { weapon: "Kumokiri" };
+    const actions = character.characters.Cartethyia.rotations[0].actions.map((a: { order: number; key: string; type: string; id: string }) => ({ slot: 0, order: a.order, key: a.key, type: a.type, count: 1, buffs: [], isDisabled: false, id: `pc-${a.id}` }));
+    const team = { id: "pc-t1", name: "Cartethyia team", characterIds: ["Cartethyia", "Ciaccona", "Chisa"], buildIds: [null, null, null], actions, duration: 20 };
+    const seed = v3Phone(1.6, JSON.stringify(character));
+    cy.visit("/my-rankings?tab=teams", {
+      ...seed,
+      onBeforeLoad(win: Window) {
+        seed.onBeforeLoad(win);
+        win.sessionStorage.clear();
+        win.localStorage.setItem("teamRotations", JSON.stringify({ teams: [team], favoriteTeamIds: [], favoritePresetNames: [] }));
+      },
+    });
+    cy.get("[data-test-my-rankings-team] .mr-team .wt-chip", { timeout: 120000 }).should("have.length.at.least", 1);
+    // David's account shows "supports S1R1 / S6R1" here (59 px past the screen before the fix); this account's chips
+    // are short, so one takes that length
+    cy.get("[data-test-my-rankings-team] .mr-team .wt-chip").last().then(($c) => $c.text("supports S1R1 / S6R1 · S6R5"));
+    cy.get(".mr-team .wt-chip").should(($chips) => {
+      const width = $chips[0]!.ownerDocument.documentElement.clientWidth;
+      for (const chip of $chips) expect(chip.getBoundingClientRect().right, `"${chip.textContent!.trim()}" inside the screen`).to.be.at.most(width + 1);
+    });
+    expectNoHorizontalScroll("/my-rankings at 160 %");
+  });
 });

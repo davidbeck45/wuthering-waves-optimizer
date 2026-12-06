@@ -369,6 +369,13 @@ function sharesOf(t: TeamRow): MemberShare[] {
   .mr-team :deep(.wt-preset__text) {
     white-space: normal;
   }
+  /* and a chip may wrap too: at 160 % text "supports S1R1 / S6R1" ran 59 px past a 360 px screen */
+  .mr-team :deep(.wt-chip) {
+    height: auto;
+    min-height: 1.1rem;
+    max-width: 100%;
+    white-space: normal;
+  }
   /* line 1 is the team's (portraits, name, chips); line 2 the bar, the number and the link */
   .tcell--link {
     order: 2;
