@@ -1,0 +1,352 @@
+/* Wuthering Tools+ — the shared page pieces (src/sim/README.md, "The shared page pieces"; batch 21).
+
+   Twenty-one plus pages each drew their own column, title, intro, switch, button and card: five title sizes, nine
+   column widths, eight segmented controls, fourteen corner radii. This file is the one copy. A page uses the classes
+   below (or the components beside this file, which use them) and deletes its own.
+
+   Rules for whoever adds to it:
+   - Colours come from the theme (--b1 --b2 --b3 --bc --p --pc …) and from a11y.css's --wt-* tokens. No hex, no rgb.
+     Write `color: oklch(var(--bc) / 0.7)` the plain way: the build raises a muted alpha to each theme's AA floor
+     (src/sim/a11y/vitePlugin.ts).
+   - A tap target is 44 px tall on a touch screen, in px: David's phone draws text at 130 %, and a rem would grow with it.
+   - A shared class wins over a Tailwind utility of the same kind on the same element (this file loads after
+     style.css), so do not put `max-w-*` or `px-*` on a `.plus-page`. */
+
+:root {
+  /* the two column widths a plus page may have: a board of cards, or a page that is read */
+  --plus-page-max: 88rem;
+  --plus-page-narrow: 56rem;
+  --plus-gutter: 1.5rem;
+  /* two radii: something you press, something that holds content */
+  --plus-r-control: 0.55rem;
+  --plus-r-card: 0.9rem;
+  /* the type scale. --plus-fs-micro is the floor: nothing a reader needs is set smaller */
+  --plus-fs-title: 1.5rem;
+  --plus-fs-section: 1.05rem;
+  --plus-fs-body: 0.9rem;
+  --plus-fs-small: 0.8rem;
+  --plus-fs-micro: 0.72rem;
+  /* a touch target's side, in px on purpose */
+  --plus-tap: 44px;
+}
+@media (max-width: 639.98px) {
+  :root {
+    --plus-gutter: 1rem;
+    --plus-fs-title: 1.3rem;
+  }
+}
+
+/* ── the page column ─────────────────────────────────────────────────────────────────────────────────────────── */
+.plus-page {
+  width: 100%;
+  max-width: var(--plus-page-max);
+  margin-inline: auto;
+  padding: 1.25rem var(--plus-gutter) 3rem;
+}
+.plus-page--narrow {
+  max-width: var(--plus-page-narrow);
+}
+@media (max-width: 639.98px) {
+  .plus-page {
+    padding-top: 0.9rem;
+    padding-bottom: 2.5rem;
+  }
+}
+
+/* ── the page header: title, a badge beside it, the page's actions, a short intro ─────────────────────────────── */
+.plus-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  margin-bottom: 1.1rem;
+}
+.plus-head__title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+.plus-h1 {
+  font-size: var(--plus-fs-title);
+  line-height: 1.2;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.plus-head__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-inline-start: auto;
+}
+.plus-head__sub {
+  flex-basis: 100%;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  max-width: 52rem;
+  font-size: var(--plus-fs-body);
+  line-height: 1.5;
+  color: oklch(var(--bc) / 0.72);
+}
+.plus-head__text {
+  min-width: 0;
+}
+.plus-head__text :where(a) {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.plus-head__more {
+  display: none;
+  flex: none;
+  align-items: center;
+  min-height: 1.5rem;
+  padding: 0 0.15rem;
+  font-size: var(--plus-fs-small);
+  font-weight: 650;
+  color: oklch(var(--p));
+  white-space: nowrap;
+  position: relative;
+}
+/* the word is short: the tap area around it is 44 px without moving the line */
+.plus-head__more::after {
+  content: "";
+  position: absolute;
+  inset: 50% -0.6rem auto;
+  height: var(--plus-tap);
+  transform: translateY(-50%);
+}
+.plus-head__more:focus-visible {
+  outline: 2px solid oklch(var(--p));
+  outline-offset: 2px;
+  border-radius: 0.3rem;
+}
+/* Below 1024 px the v3 header already names the page (phone.css § 24 did this per page, by thirteen selectors): the
+   H1 stays for a screen reader. `plus-h1--keep` is for a title that says something the header does not. */
+body:has(.nav-phone-header) .plus-h1:not(.plus-h1--keep) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+/* with the H1 gone, a title row that held nothing else takes no line */
+body:has(.nav-phone-header) .plus-head__title:not(:has(> :not(.plus-h1:not(.plus-h1--keep)))) {
+  display: contents;
+}
+/* On a phone an intro is two lines and a "More": the first screen is for the page's content. */
+@media (max-width: 767.98px) {
+  .plus-head {
+    gap: 0.5rem 0.75rem;
+    margin-bottom: 0.85rem;
+  }
+  .plus-head__sub:not(.plus-head__sub--open) .plus-head__text {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+  .plus-head__sub--long .plus-head__more {
+    display: inline-flex;
+  }
+  .plus-head__sub--open {
+    flex-wrap: wrap;
+  }
+}
+
+/* ── a segmented control: a switch between views or pages ─────────────────────────────────────────────────────── */
+/* Keep the options few and their labels short. A switch that is still wider than its row scrolls sideways inside
+   itself (the page never does); its options keep their width, so a label is never cut. */
+.plus-seg {
+  display: inline-flex;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  padding: 0.2rem;
+  border-radius: 0.6rem;
+  background: oklch(var(--b2));
+  box-shadow: inset 0 0 0 1px oklch(var(--bc) / 0.07);
+}
+.plus-seg--block {
+  display: flex;
+}
+.plus-seg--block > .plus-seg__item {
+  flex: 1 1 0;
+}
+.plus-seg__item {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 2rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 0.45rem;
+  font-size: var(--plus-fs-small);
+  font-weight: 600;
+  line-height: 1.2;
+  color: oklch(var(--bc) / 0.7);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.plus-seg__item:hover {
+  color: oklch(var(--bc));
+}
+.plus-seg__item:focus-visible {
+  outline: 2px solid oklch(var(--p));
+  outline-offset: 1px;
+}
+.plus-seg__item--on,
+.plus-seg__item[aria-current="page"],
+.plus-seg__item[aria-checked="true"],
+.plus-seg__item[aria-selected="true"],
+.plus-seg__item[aria-pressed="true"] {
+  color: oklch(var(--pc));
+  background: oklch(var(--p));
+  cursor: default;
+}
+.plus-seg__item:disabled,
+.plus-seg__item[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.plus-seg__count {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  opacity: 0.85;
+}
+@media (pointer: coarse) {
+  .plus-seg__item {
+    min-height: var(--plus-tap);
+  }
+}
+@media (max-width: 479.98px) {
+  .plus-seg__item {
+    padding-inline: 0.6rem;
+  }
+}
+
+/* ── buttons: quiet by default, one primary per view, a destructive one that says so ──────────────────────────── */
+.plus-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.25rem;
+  padding: 0.4rem 0.85rem;
+  border-radius: var(--plus-r-control);
+  font-size: var(--plus-fs-small);
+  font-weight: 600;
+  line-height: 1.2;
+  color: oklch(var(--bc));
+  background: oklch(var(--b2));
+  box-shadow: inset 0 0 0 1px oklch(var(--bc) / 0.12);
+  cursor: pointer;
+  transition:
+    box-shadow 0.12s ease,
+    background-color 0.12s ease;
+}
+.plus-btn:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 1px oklch(var(--bc) / 0.32);
+}
+.plus-btn:focus-visible {
+  outline: 2px solid oklch(var(--p));
+  outline-offset: 2px;
+}
+.plus-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.plus-btn--primary {
+  color: oklch(var(--pc));
+  background: oklch(var(--p));
+  box-shadow: none;
+}
+.plus-btn--primary:hover:not(:disabled) {
+  box-shadow: none;
+  background: oklch(var(--p) / 0.88);
+}
+.plus-btn--ghost {
+  background: transparent;
+  box-shadow: none;
+}
+.plus-btn--ghost:hover:not(:disabled) {
+  background: oklch(var(--bc) / 0.08);
+  box-shadow: none;
+}
+.plus-btn--danger {
+  color: oklch(var(--er));
+  background: transparent;
+  box-shadow: inset 0 0 0 1px oklch(var(--er) / 0.55);
+}
+.plus-btn--danger:hover:not(:disabled) {
+  background: oklch(var(--er) / 0.1);
+  box-shadow: inset 0 0 0 1px oklch(var(--er) / 0.8);
+}
+.plus-btn--icon {
+  width: 2.25rem;
+  padding: 0;
+}
+@media (pointer: coarse) {
+  .plus-btn {
+    min-height: var(--plus-tap);
+  }
+  .plus-btn--icon {
+    width: var(--plus-tap);
+  }
+}
+
+/* ── a card, and a section's title over it ────────────────────────────────────────────────────────────────────── */
+.plus-card {
+  padding: 1rem 1.1rem;
+  border-radius: var(--plus-r-card);
+  background: oklch(var(--b2));
+  box-shadow: inset 0 0 0 1px oklch(var(--bc) / 0.07);
+}
+.plus-card--plain {
+  background: oklch(var(--b1));
+  box-shadow: inset 0 0 0 1px oklch(var(--bc) / 0.1);
+}
+@media (max-width: 639.98px) {
+  .plus-card {
+    padding: 0.85rem 0.9rem;
+  }
+}
+.plus-section-title {
+  font-size: var(--plus-fs-section);
+  font-weight: 700;
+  line-height: 1.3;
+}
+.plus-section-sub {
+  margin-top: 0.15rem;
+  font-size: var(--plus-fs-small);
+  color: oklch(var(--bc) / 0.7);
+}
+
+/* ── small things every page writes ───────────────────────────────────────────────────────────────────────────── */
+/* a figure in a column or a figure that ticks: digits of one width */
+.plus-num {
+  font-variant-numeric: tabular-nums;
+}
+.plus-muted {
+  color: oklch(var(--bc) / 0.7);
+}
+/* a link inside running text on a plus page */
+.plus-link {
+  color: oklch(var(--p));
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.plus-link:hover {
+  text-decoration-thickness: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .plus-btn {
+    transition: none;
+  }
+}

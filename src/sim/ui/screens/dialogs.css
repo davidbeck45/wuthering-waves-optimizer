@@ -1,0 +1,10 @@
+/* Wuthering Tools+ — outside CSS for Ryan's dialogs and sheets (AppModal, ConfirmDialog, his dropdowns and toasts).
+   Batch 21 (src/sim/README.md, "The shared page pieces"): one stylesheet per screen of code that is not ours, each
+   owned by one lane at a time, so two lanes never join a file. phone.css keeps what it had; new rules come here.
+
+   Rules for this file:
+   - Every selector starts at the screen's own root (the dialog's own class; a dialog is on every page, so count where a selector matches), so it cannot reach another screen. Count the matches
+     of a new selector on every route before you keep it.
+   - Above each rule: what was wrong, at which size, and the audit finding it answers.
+   - Theme colours and a11y.css's --wt-* tokens only. Tap targets in px (44), not rem.
+   - Never `display: none` something a keyboard or a screen reader still needs: hide it for them too, or not at all. */

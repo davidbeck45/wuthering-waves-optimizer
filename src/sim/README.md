@@ -6911,3 +6911,63 @@ command sheet. With the guard switched off the sheet's test and both tile tests 
 the picker's tests fail on the old `phone.css`. `menuTapGuard.test.ts` covers the guard's arming and disarming. The
 tile test waits for the character's active build: his echoes screen is keyed on it, and the app creates it about 2 s
 after the load, a remount that closed the editor when the score showed first.
+
+## The shared page pieces — `src/sim/ui/`, `src/sim/display/format.ts`, `terms.ts` (batch 21, 2026-12-06)
+
+Twenty-one plus pages each drew their own column, title, intro, switch, button, notice, stat tile and empty state:
+five title sizes, nine column widths, eight segmented controls, fourteen corner radii, eight compact-number helpers
+with three behaviours, two ways to write a percentage and five names for "damage per rotation" (batch 21 audit,
+`wto-wt/b21/audit/consistency.md` and `copy.md`). This is the one copy of each. A page that is touched adopts them
+and deletes its own; nothing here changes a figure.
+
+**Styles** (`ui/ui.css`, loaded on every page through `ui/styles.ts`, after `phone.css` and before `a11y.css`):
+
+| Class | What it is |
+|---|---|
+| `.plus-page`, `.plus-page--narrow` | the page column: 88rem for a board of cards, 56rem for a page that is read; the gutter is `--plus-gutter` (1.5rem, 1rem on a phone). No `max-w-*` or `px-*` utility beside it: the shared class wins |
+| `.plus-head`, `.plus-h1` | the header's parts (use `PlusPageHeader.vue`). Below 1024 px the v3 header names the page, so `.plus-h1` is kept for a screen reader only; `plus-h1--keep` shows it |
+| `.plus-seg`, `.plus-seg__item` | a segmented control's look (use `SegControl.vue`, or links for a switch between pages) |
+| `.plus-btn` + `--primary` `--ghost` `--danger` `--icon` | buttons: quiet by default, one primary per view, a destructive one that says so. 44 px on a touch screen |
+| `.plus-card`, `.plus-card--plain`, `.plus-section-title`, `.plus-section-sub` | a card and a section's heading |
+| `.plus-num`, `.plus-muted`, `.plus-link`, `.plus-stats`, `.plus-notices` | tabular digits, secondary text, a link in text, the tile grid, a stack of notices |
+
+Tokens: `--plus-page-max`, `--plus-page-narrow`, `--plus-gutter`, `--plus-r-control` (0.55rem), `--plus-r-card`
+(0.9rem), `--plus-fs-title` / `-section` / `-body` / `-small` / `-micro` (0.72rem is the floor: nothing a reader
+needs is set smaller), `--plus-tap` (44px, in px on purpose: a phone that draws text at 130 % would grow a rem).
+
+**Components** (`src/sim/ui/`):
+
+| Component | Use |
+|---|---|
+| `PlusPageHeader.vue` | `title`, `intro` (or the default slot when it needs a link), slots `icon` `badge` `nav` `actions` `below`. On a phone the intro is two lines and a "More" |
+| `PageGroupTabs.vue` | the Account / My roster / Team rankings switch, in the header's `nav` slot: `current="account"` |
+| `SegControl.vue` | `v-model`, `label`, `options: { value, label, count?, title?, disabled? }[]`, `block`. A radio group: one Tab stop, arrows move and choose |
+| `InfoPop.vue` | an (i) that opens an explanation: `id`, `label`, `align`, slot `trigger` for a word instead of the (i). In the browser's top layer, a bottom sheet on a phone. It replaces a `title=` that was the only place a meaning lived |
+| `Notice.vue` | `tone` (info ok warn error neutral), `title`, `summary`, `collapsible` (+ `v-model:open`), `actions-always`, `dismissible`. One line until the reader asks for more. No live-region role of its own |
+| `StatTile.vue` | `label`, `value`, `unit`, `sub`, `to`, `tone`, slot `info`. Inside `.plus-stats` |
+| `EmptyState.vue` | `title`, `text`, `account` (the three ways an account gets in, one wording and one destination), `ways`, `compact`, `level`, slot `actions` |
+
+The four with a small mark (the "More", an (i), a notice's line and its ✕) take a 44 px tap through a `::after`
+around the mark, so their own box measures 27 to 36 px: a probe that reads boxes lists them as small, and
+`document.elementFromPoint` 21 px off their centre shows the truth.
+
+**Numbers and words:** `display/format.ts` writes every figure (`fmtInt` 8,107,358 · `fmtCompact` 8.11M / 378K /
+85.2K · `fmtPct` and `fmtSignedPct` from a fraction, `fmtPctPoints` and `fmtSignedPctPoints` from a value already in
+percent: 5.6%, +5.6%, −5.6% with U+2212 and no space · `fmtSeconds` 25.3s · `fmtAgo`, `fmtDate`, `fmtDateTime`), and
+"—" for a figure that is missing. `display/terms.ts` holds the wording of the figures and actions every page names
+(`DMG_ROT` "damage per rotation", `DPS_LONG`, `OWN_ENGINE`, `RILEY_ENGINE`, `IMPORT_ACCOUNT` and where it leads,
+`SCORE_AGAIN`).
+
+**CSS for a screen that is not ours** goes in `ui/screens/<screen>.css` (`calculator`, `inventory`, `teams`,
+`convene`, `settings`, `info`, `shell`, `dialogs`, `riley`), one file per screen so two pieces of work never join a
+file, each selector starting at that screen's own root. `phone.css` keeps what it has. Each file is imported from
+`ui/styles.ts`, not `@import`-ed from one stylesheet: the contrast build step rewrites a stylesheet as it loads, and
+an `@import`-ed file would skip it.
+
+**`/plus-ui`** (dev server only, `ui/UiGalleryView.vue`) shows every piece on one page, for a theme sweep, a phone
+shot or a keyboard walk. It is not in the page registry and not in a production build.
+
+Checked at the seam: 38 unit tests (`ui/ui.test.ts`, `display/format.test.ts`); the gallery's text at AA in all nine
+themes (106 text nodes each, 0 under 4.5 : 1); no sideways scroll at 360 and 412 px with 130 % text; the info
+button by keyboard in a real browser (Enter opens with the keyboard in the panel, Escape closes and gives it back,
+a second one closes the first, scrolling closes it).

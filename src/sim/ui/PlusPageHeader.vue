@@ -1,0 +1,68 @@
+<template>
+  <header class="plus-head" data-test-plus-head>
+    <div class="plus-head__title">
+      <slot name="icon" />
+      <h1 class="plus-h1" :class="{ 'plus-h1--keep': keepTitle }">{{ title }}</h1>
+      <slot name="badge" />
+    </div>
+    <slot name="nav" />
+    <div v-if="$slots.actions" class="plus-head__actions">
+      <slot name="actions" />
+    </div>
+    <div v-if="$slots.default || intro" class="plus-head__sub" :class="{ 'plus-head__sub--open': open, 'plus-head__sub--long': long || open }" data-test-plus-head-intro>
+      <div :id="textId" ref="text" class="plus-head__text">
+        <slot>{{ intro }}</slot>
+      </div>
+      <button type="button" class="plus-head__more" :aria-expanded="open" :aria-controls="textId" data-test-plus-head-more @click="open = !open">
+        {{ open ? "Less" : "More" }}
+      </button>
+    </div>
+    <slot name="below" />
+  </header>
+</template>
+
+<script setup lang="ts">
+// Wuthering Tools+ — the header every plus page opens with (src/sim/README.md, "The shared page pieces").
+//
+//   <PlusPageHeader title="Energy check" intro="Whether each team member's Energy Regen is enough …">
+//     <template #badge>…a state chip beside the title…</template>
+//     <template #nav><PageGroupTabs current="account" /></template>
+//     <template #actions><button class="plus-btn">Score again</button></template>
+//   </PlusPageHeader>
+//
+// Below 1024 px the v3 header already names the page, so the H1 is kept for a screen reader only (ui.css), and on a
+// phone the intro is two lines with a "More": the first screen belongs to the page's content, and the pages opened
+// with four to six lines of explanation (batch 21 audit, consistency-03 and -15). The intro is one or two sentences
+// of running text; a paragraph of method belongs in an InfoPop beside the thing it explains.
+import { onBeforeUnmount, onMounted, ref, useId } from "vue";
+
+defineProps<{
+  title: string;
+  /** one or two sentences; the default slot replaces it when the intro needs a link */
+  intro?: string;
+  /** keep the H1 on screen under the phone header: for a title that says something the header does not */
+  keepTitle?: boolean;
+}>();
+
+const textId = `plus-head-${useId()}`;
+const text = ref<HTMLElement | null>(null);
+const open = ref(false);
+/** the intro is longer than its two lines: only then is there anything for "More" to show */
+const long = ref(false);
+
+const measure = (): void => {
+  const el = text.value;
+  if (!el || open.value) return;
+  long.value = el.scrollHeight > el.clientHeight + 1;
+};
+
+let observer: ResizeObserver | null = null;
+onMounted(() => {
+  measure();
+  if (typeof ResizeObserver !== "undefined" && text.value) {
+    observer = new ResizeObserver(measure);
+    observer.observe(text.value);
+  }
+});
+onBeforeUnmount(() => observer?.disconnect());
+</script>

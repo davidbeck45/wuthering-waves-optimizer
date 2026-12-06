@@ -2,6 +2,7 @@
 import { createApp, defineAsyncComponent } from "vue";
 import "./style.css";
 import "./sim/phone.css"; // Wuthering Tools+: phone-only overrides for upstream's components
+import "./sim/ui/styles"; // Wuthering Tools+: the shared page pieces (the plus page column, header, buttons) and one stylesheet per screen that is not ours
 import "./sim/a11y/a11y.css"; // Wuthering Tools+: contrast tokens per theme, closed dialogs out of the Tab order, focus rings
 import App from "./App.vue";
 import { createWebHistory, createRouter } from "vue-router";
@@ -107,6 +108,8 @@ const routes = [
   { path: "/tier-list", component: () => import("./sim/rileyPages/TierListView.vue"), name: "TierListView" },
   { path: "/roster-value", component: () => import("./sim/rileyPages/RosterValueView.vue"), name: "RosterValueView" },
   { path: "/scanners", component: ScannersView, name: "ScannersView" },
+  // Wuthering Tools+: every shared page piece on one page, on the dev server only (src/sim/ui/UiGalleryView.vue)
+  ...(import.meta.env.DEV ? [{ path: "/plus-ui", component: () => import("./sim/ui/UiGalleryView.vue"), name: "UiGalleryView" }] : []),
   // Wuthering Tools+: any other address gets a "page not found" page with the nav, not a blank screen (src/sim/shell/)
   { path: "/:pathMatch(.*)*", component: () => import("./sim/shell/NotFoundView.vue"), name: "NotFoundView" },
 ];
