@@ -111,11 +111,11 @@ describe("desktop and tablet layouts", () => {
     cy.viewport(768, 1024);
     cy.visit("/share", seedAccount);
     cy.get(".nav-phone-header").should("contain.text", "Share & import builds");
-    cy.get("[data-test-share-page] > header > h1").should(($h1) => {
+    cy.get("[data-test-share-page] > header h1").should(($h1) => {
       expect($h1[0].getBoundingClientRect().width, "the H1 is for screen readers only").to.be.at.most(1);
     });
     cy.viewport(1440, 900);
-    cy.get("[data-test-share-page] > header > h1").should(($h1) => {
+    cy.get("[data-test-share-page] > header h1").should(($h1) => {
       expect($h1[0].getBoundingClientRect().width, "the H1 on a desktop").to.be.greaterThan(100);
     });
   });

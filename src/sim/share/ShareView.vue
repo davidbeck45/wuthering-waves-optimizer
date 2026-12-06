@@ -1,19 +1,15 @@
 <template>
   <Nav cur-page="share" :disable-mobile-nav="true"></Nav>
   <div
-    class="share-page px-4 py-4 mx-auto w-full max-w-6xl"
+    class="share-page plus-page"
     data-test-share-page
     @dragenter.prevent="onDragEnter"
     @dragover.prevent
     @dragleave="onDragLeave"
     @drop.prevent="onDrop">
-    <header class="mb-4">
-      <h1 class="text-2xl font-bold">Share &amp; import builds</h1>
-      <p class="text-sm text-base-content/70 mt-1 max-w-3xl" :class="{ 'max-sm:hidden': loaded }">
-        Cards from Wuthering Tools+ carry the build itself, hidden in the PNG — drop one here and it loads exactly,
-        no screenshot reading. Links do the same in a URL. Nothing goes through a server.
-      </p>
-    </header>
+    <PlusPageHeader
+      title="Share & import builds"
+      intro="Cards from Wuthering Tools+ carry the build itself, hidden in the PNG: drop one here and it loads exactly, no screenshot reading. Links do the same in a URL. Nothing goes through a server." />
 
     <!-- a card or link is loaded: what it is, and what importing it would add -->
     <section v-if="loaded" class="mb-6" data-test-share-import-preview>
@@ -238,6 +234,7 @@ import { readShareLink, fragmentOf } from "./link";
 import { applyImport, planImport, type EchoMatch, type ImportPlan } from "./mergePreview";
 import { mainEchoesData } from "../../echoes/index";
 import { readCardFile, type CardRead } from "./readCard";
+import PlusPageHeader from "../ui/PlusPageHeader.vue";
 import { scrollBehavior } from "../a11y/shellA11y"; // smooth unless the system asks for less motion
 import { teamTierLine, teamTitle } from "../display/teamName";
 
@@ -528,6 +525,11 @@ function echoChipText(e: EchoMatch): string {
 </script>
 
 <style scoped>
+/* the header's intro is held to 75ch, and at 88rem that fits beside the title: keep it under the title like every
+   other page (the shared fix is in the batch 21 report for ui.css, .plus-head__sub) */
+.share-page :deep(.plus-head__title) {
+  flex-basis: 100%;
+}
 .share-page__skeleton {
   aspect-ratio: 1200 / 630;
 }
