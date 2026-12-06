@@ -9,7 +9,7 @@
         <RouterLink to="/my-rankings" class="btn btn-sm btn-ghost" data-test-energy-to-my-rankings>My roster rankings</RouterLink>
         <button type="button" class="btn btn-sm btn-primary" :disabled="energy.busy.value || (!teams.length && !energy.playedTeams.value.length)" data-test-energy-recheck @click="energy.recheck()">
           <span v-if="energy.busy.value" class="loading loading-spinner loading-xs"></span>
-          {{ energy.busy.value ? "Checking…" : "Re-check" }}
+          {{ energy.busy.value ? "Checking…" : CHECK_AGAIN }}
         </button>
       </template>
     </PlusPageHeader>
@@ -284,6 +284,7 @@
 // localStorage per account and engine commit, so a revisit is instant), the per-character ER floor, and an opt-in scan
 // of every composition the account can field.
 import { computed, onBeforeUnmount, onMounted, ref, watch, watchEffect } from "vue";
+import { CHECK_AGAIN } from "../display/terms";
 import { useRoute } from "vue-router";
 import { scrollToWhenPresent } from "../shell/shellDom";
 import { storeToRefs } from "pinia";
