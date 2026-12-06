@@ -7300,3 +7300,11 @@ Tests: `calculator/*.test.ts`, `ui/screens/calculatorCss.test.ts`, `cypress/e2e/
 two columns at 412 and 360, the echo picker's first-run state and a saved choice winning, the trigger's press
 area). The calculator mounts its workspace twice after a visit: the spec's `pressUntilOpen` presses again whenever a
 picker opened in the thrown-away instance and vanished.
+## Riley's pages, refined (batch 21, 2026-12-06) — `rankings/controller.ts`, `skittle-theme.css`, `RankingsCards.vue`, `RankingsAccountBar.vue`, `pages/RankingsView.vue`
+
+The batch 21 audit's rankings rows, on Riley's DOM from the outside (never his files):
+
+- **Theme:** his root takes `color-scheme` from DaisyUI's theme on `<html>` (`inherit`) and ticks in the primary, so a light theme no longer draws unticked boxes as dark squares. The share of the top team (phone chip, desktop Compare column), the rotation log's member names, the donut's figures and his table headings are in the page's ink (`--ink` / `--ink-2`); the heat, the member colour and the slice colour stay as backgrounds and bars. `cypress/e2e/rankingsThemes.cy.ts` sweeps all nine themes by switching `data-theme` in place.
+- **Keyboard:** `keyboardPass` (one of the post-render passes) makes the slot, ranking and share headings, each row's view rotation, share and pin buttons and links with names; `onTableKey` turns Enter and Space into his own click. No `role="tab"` (radioTabs.ts). `donutPass` names his donut and points to the member strip for who is who: his slices carry no member names in the DOM.
+- **Phone:** Riley's controls get 44 px rows and 24 px boxes under 640 px (his tabs keep his text size: at 130 % four no longer fit a row that does not scroll); the list head keeps the count whole and the unit line says what the % chip is; a phone on its side (`max-height: 520px`) scrolls the page and gives his table one screen.
+- **The page group switch** (`PageGroupTabs`) heads the account bar on a desktop and a tablet; a phone keeps its one-row bar.
