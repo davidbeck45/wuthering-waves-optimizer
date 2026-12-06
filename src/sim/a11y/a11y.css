@@ -124,9 +124,9 @@
 }
 
 /* Muted text on a tinted surface (the /account hero's element gradient, character cards, chips and pills, a
-   segment's count) has a lighter background than the page, so those surfaces raise the floor for what is inside:
+   segment's count, /kit's element-tinted tiles) has a lighter background than the page, so those surfaces raise the floor for what is inside:
    --wt-muted is inherited, and every rewritten declaration and utility reads it. */
-:is(.acc-hero, .cc, .wt-chip, .cc-pill, .mr-pill, .mr-up__tag, .en-chip, .en-row, .ep-chip, .el-chip, .el-line, .wv-kpi, .wv-who, .rv-chip, .acc-seg, .mr-seg) {
+:is(.acc-hero, .cc, .wt-chip, .cc-pill, .mr-pill, .mr-up__tag, .en-chip, .en-row, .ep-chip, .el-chip, .el-line, .wv-kpi, .wv-who, .rv-chip, .acc-seg, .mr-seg, .kit-tile) {
   --wt-muted: var(--wt-muted-tint, 0.9);
 }
 

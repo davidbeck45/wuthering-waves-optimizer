@@ -239,3 +239,10 @@ describe("a count inside a segmented switch (check-a11y, batch 21)", () => {
     expect(css).toMatch(/\.plus-seg \.plus-seg__count \{\s*opacity: 1;\s*\}/);
   });
 });
+
+describe("/kit's element-tinted tiles (check-a11y, batch 21)", () => {
+  it("are a tinted surface: their element captions read 4.03–4.47 : 1 in dark, black and gruvbox at the page's floor", () => {
+    const list = css.match(/:is\(([^)]*)\) \{\s*--wt-muted: var\(--wt-muted-tint, 0\.9\);/)?.[1] ?? "";
+    expect(list.split(",").map((s) => s.trim())).toContain(".kit-tile");
+  });
+});
