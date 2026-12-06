@@ -174,7 +174,7 @@ describe("the stored log", () => {
     const back = parseLog(JSON.stringify({ v: 1, entries: [entry({ id: "er", erNeed: 111.22 }), entry({ id: "no" })] })).entries;
     expect(back.find((e) => e.id === "er")?.erNeed).toBe(111.22);
     expect(back.find((e) => e.id === "no")).not.toHaveProperty("erNeed");
-    expect(measureScale("Aemeath", 111.22)).toBe("of Aemeath's rotation damage, counting their Energy Regen need of 111.2 %");
+    expect(measureScale("Aemeath", 111.22)).toBe("of Aemeath's rotation damage, counting their Energy Regen need of 111.2%");
     expect(measureScale("Zani", undefined)).toBe("of Zani's rotation damage");
   });
 

@@ -8,7 +8,7 @@ import { showHave } from "../energy/energyNeed";
 export const SET_LAB_ASSUMPTIONS = [
   "Only the Sonata labels change. Main stats, substats, levels, the weapon and the rotation stay exactly as they are.",
   "The main echo stays too: its buff and its hit in the rotation are held, so a row shows what the set alone does. A layout your main echo cannot carry says so, with the figure for that set's best main echo beside it.",
-  "This engine has no uptime. A bonus is on for the whole rotation or off, so a 15 second buff counts as always up. Your own layout reads your calculator's switches; every other layout is scored as the calculator's swap badges score one: on, at its most stacks. One condition is checked instead: Tidebreaking Courage's 250 % Energy Regen.",
+  "This engine has no uptime. A bonus is on for the whole rotation or off, so a 15 second buff counts as always up. Your own layout reads your calculator's switches; every other layout is scored as the calculator's swap badges score one: on, at its most stacks. One condition is checked instead: Tidebreaking Courage's 250% Energy Regen.",
   "No figure knows whether a kit can meet a condition (inflicting a status, gaining a Shield, holding 0 Resonance Energy). Each row prints the condition and the figure if it never holds, so you can judge.",
   "A slot marked any Sonata can hold any echo that adds no bonus. A Sonata counts one echo per name, so a layout needs enough different echoes of that set at this build's costs. Layouts that cannot be made are left out and counted.",
   "Energy Regen is read as the Energy check reads it: the build's constant Energy Regen, no conditional buffs. It is not part of the damage figure, and neither is healing.",
@@ -151,8 +151,8 @@ export interface SetAssumption {
 export function assumptionState(a: Pick<SetAssumption, "source" | "on" | "stacks" | "maxStacks"> & Partial<Pick<SetAssumption, "erGate">>): string {
   const who = a.source === "yours" ? "Your calculator's switch" : "Assumed";
   if (a.erGate) {
-    const have = a.erGate.have === null ? "" : ` and this layout has ${showHave(a.erGate.have)} %`;
-    return a.on ? `${who}: on, though it needs ${a.erGate.need} % Energy Regen${have}` : `Counted off: it needs ${a.erGate.need} % Energy Regen${have}`;
+    const have = a.erGate.have === null ? "" : ` and this layout has ${showHave(a.erGate.have)}%`;
+    return a.on ? `${who}: on, though it needs ${a.erGate.need}% Energy Regen${have}` : `Counted off: it needs ${a.erGate.need}% Energy Regen${have}`;
   }
   if (!a.on) return `${who}: off`;
   const stacks = a.maxStacks ? `, ${a.stacks ?? 0} of ${a.maxStacks} stacks` : "";
@@ -168,7 +168,7 @@ export function pointsText(change: number): string {
 /** "128.4 % to 118.4 %", as the Energy check prints a figure. */
 export function erRange(row: { erHave: number | null; erChange: number }): string | null {
   if (row.erHave === null) return null;
-  return `${showHave(row.erHave - row.erChange)} % to ${showHave(row.erHave)} %`;
+  return `${showHave(row.erHave - row.erChange)}% to ${showHave(row.erHave)}%`;
 }
 
 /** The build falls under what its saved teams need, on this layout. */

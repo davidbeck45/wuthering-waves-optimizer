@@ -195,7 +195,7 @@ describe("the 'I re-rolled this' sheet", () => {
     await w.find("[data-test-rlog-save='discarded']").trigger("click");
     await flush();
     expect(jobs.at(-1)).toMatchObject({ kind: "rerollOutcome", erNeed: 111.22 });
-    expect(w.find("[data-test-rlog-measured]").text()).toContain("counting their Energy Regen need of 111.2 %");
+    expect(w.find("[data-test-rlog-measured]").text()).toContain("counting their Energy Regen need of 111.2%");
     expect(JSON.parse(localStorage.getItem(REROLL_LOG_KEY)!).entries.at(-1).erNeed).toBe(111.22);
     w.unmount();
   });

@@ -118,7 +118,7 @@ export function printBuildAccount(out: BuildAccountCliOut): string {
     const picked = new Set(out.selected.map((c) => c.id));
     const rows = [["#", "Team", "Source", "Members", "Team damage", "Default"]];
     out.choices.forEach((c, i) => rows.push([String(i + 1), c.name, c.source, c.characterIds.map(characterDisplayName).join(" + "), int(c.avgDamage), picked.has(c.id) ? `yes (${out.selected.findIndex((s) => s.id === c.id) + 1})` : ""]));
-    lines.push(`${out.choices.length} fieldable teams (average damage per rotation, enemy level 100, 20 % RES)`);
+    lines.push(`${out.choices.length} fieldable teams (average damage per rotation, enemy level 100, 20% RES)`);
     lines.push(table(rows));
     return lines.join("\n");
   }

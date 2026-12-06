@@ -37,9 +37,9 @@ const search = (over: Partial<BuildAccountResult["search"]> = {}): BuildAccountR
 
 describe("account view", () => {
   it("says changes as signed percentages with a tone", () => {
-    expect(ratioText(1.032)).toBe("+3.2 %");
-    expect(ratioText(0.985)).toBe("−1.5 %");
-    expect(ratioText(1.0001)).toBe("±0 %");
+    expect(ratioText(1.032)).toBe("+3.2%");
+    expect(ratioText(0.985)).toBe("−1.5%");
+    expect(ratioText(1.0001)).toBe("±0%");
     expect(ratioTone(1.01)).toBe("up");
     expect(ratioTone(0.99)).toBe("down");
     expect(accountRatio({ today: 1.8 }, 1.8 * 1.02)).toBeCloseTo(1.02, 9);
@@ -76,11 +76,11 @@ describe("account view", () => {
   });
 
   it("notes per member in words", () => {
-    expect(memberNote(member({}))).toMatch(/now meets the 115\.1 % Energy Regen need \(today 110\.0 %\)/);
+    expect(memberNote(member({}))).toMatch(/now meets the 115\.1% Energy Regen need \(today 110\.0%\)/);
     expect(memberNote(member({ erMet: false, erUnreachable: true, erFloor: 240 }))).toMatch(/out of reach.*the most ER found/);
     // the search read it as met: no search for the most ER ran, so the note can't claim one
     const misread = memberNote(member({ erMet: false, erUnreachable: false, erFloor: 230 }));
-    expect(misread).toMatch(/short of 230\.0 % Energy Regen on the character screen/);
+    expect(misread).toMatch(/short of 230\.0% Energy Regen on the character screen/);
     expect(misread).not.toMatch(/most ER/);
     expect(memberNote(member({ keptCurrent: true, sameEchoes: true, erFloor: null, erMet: null }))).toBe("keeps today's echoes");
     // a swap changed a member who had kept today's build: their echoes are not today's, so no note may say they are

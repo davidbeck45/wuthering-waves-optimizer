@@ -507,7 +507,7 @@ export function printTransducers(r: TransducerReport, top = 25): void {
     ]),
   );
   if (r.ranking.length > shown.length) console.log(`  … ${r.ranking.length - shown.length} more (--top ${r.ranking.length})`);
-  console.log(`  ${paying.length} of ${r.ranking.length} echoes have a plan that pays (an expected gain of 0.05 % or more).`);
+  console.log(`  ${paying.length} of ${r.ranking.length} echoes have a plan that pays (an expected gain of 0.05% or more).`);
   if (r.supportsLeftOut.length) console.log(`  Left out: ${r.supportsLeftOut.join(", ")} (supports are rated on their own damage only; --everyone lists them).`);
   if (r.leftOut.length) console.log(`  Not re-rollable: ${r.leftOut.map((x) => `${x.resonator} slot ${x.slot} (${x.why})`).join("; ")}`);
 

@@ -368,5 +368,5 @@ export function changeText(from: number | null | undefined, to: number | null | 
   if (!from || !to || !Number.isFinite(from) || !Number.isFinite(to)) return "";
   const d = (to / from - 1) * 100;
   if (Math.abs(d) < 0.05) return "same";
-  return `${d > 0 ? "+" : "−"}${Math.abs(d).toFixed(1)} %`;
+  return `${d > 0 ? "+" : "−"}${Math.abs(d).toFixed(1)}%`;
 }

@@ -114,7 +114,7 @@ const BAND_TEXT: Record<string, string> = { short: "SHORT", tight: "tight", ok: 
 
 export function printEnergy(r: EnergyReport): void {
   console.log(`Energy check — wuwa_calc ${r.commit} at your account (${r.account || "none"}), your own echoes · ${r.teams.length} teams · ${(r.ms / 1000).toFixed(1)} s\n`);
-  const rows: string[][] = [["  Team", "Member", "ER have", "ER need", "Set by", "Status", "Short", "Crit ≥100 %", "DPS"]];
+  const rows: string[][] = [["  Team", "Member", "ER have", "ER need", "Set by", "Status", "Short", "Crit ≥100%", "DPS"]];
   for (const t of r.teams) {
     if (t.measure.status !== "ok" || !t.checks) {
       rows.push([`  ${t.name}`, "-", "-", "-", "-", `not measured: ${t.measure.status === "notMeasured" ? NOT_MEASURED_TEXT[t.measure.reason] : ""}`, "", "", ""]);
@@ -156,5 +156,5 @@ export function printEnergy(r: EnergyReport): void {
   const s = r.summary;
   console.log(`\n${s.shortCharacters.length} character${s.shortCharacters.length === 1 ? "" : "s"} short on ER${s.shortCharacters.length ? ` (${s.shortCharacters.map(nameOf).join(", ")})` : ""} · ${s.overcapCharacters.length} overcapping crit${s.overcapCharacters.length ? ` (${s.overcapCharacters.map(nameOf).join(", ")})` : ""}`);
   console.log("ER need = the constant ER at which every Liberation of this team's wuwa_calc loop is paid on time (or the kit's own floor, if higher).");
-  console.log("ER have and DPS = on the build each saved team runs (a slot's pinned build, else the active one). ER have = equipment + permanent bonuses, plus an always-on inherent the app keeps as a switch (Mornye +10 %); fight buffs are inside the need. * = not on this account (runs S0 R1).");
+  console.log("ER have and DPS = on the build each saved team runs (a slot's pinned build, else the active one). ER have = equipment + permanent bonuses, plus an always-on inherent the app keeps as a switch (Mornye +10%); fight buffs are inside the need. * = not on this account (runs S0 R1).");
 }

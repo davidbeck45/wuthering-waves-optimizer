@@ -307,7 +307,7 @@ describe("the have side and ER as a floor in substat weights (Cartethyia fixture
   });
 
   it(
-    "weighs Energy Regen above zero one roll short, at zero 20 % over — other stats unchanged",
+    "weighs Energy Regen above zero one roll short, at zero 20% over — other stats unchanged",
     async () => {
       const candidates = await rotationCandidates(ID, characters[ID]);
       const base = rotationScorer(ID, candidates.find((c) => c.source === "yours")!.rotation, RANKING_ENEMY);
@@ -491,7 +491,7 @@ describe.skipIf(!existsSync(ORACLE))("oracle soft report (local only)", () => {
         const need = m.status === "ok" ? m.energy.members.find((x) => x.appKey === c.key)?.need : null;
         if (need != null) needs.push(need);
       }
-      const ours = needs.length ? `${Math.min(...needs).toFixed(1)}–${Math.max(...needs).toFixed(1)} % (${needs.length} teams, S0 R1)` : "no gate / not measured";
+      const ours = needs.length ? `${Math.min(...needs).toFixed(1)}–${Math.max(...needs).toFixed(1)}% (${needs.length} teams, S0 R1)` : "no gate / not measured";
       lines.push(`${c.key.padEnd(12)} wuwa_calc ${ours.padEnd(32)} prydwen ${(c.prydwen ?? "-").padEnd(12)} wudamage ${c.wudamage ?? "-"}`);
     }
     console.info(`ER needs vs community figures (${oracle.date}):\n${lines.join("\n")}`);

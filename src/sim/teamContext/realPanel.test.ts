@@ -76,7 +76,7 @@ describe("deriveRealPanel", { timeout: 30_000 }, () => {
     const sk = await buildCharacterCalculationContext("Shorekeeper", characters, enemy, []);
     const er = Math.round((sk.finalStats.energyRegen as number) * 1000) / 10;
     expect(real.buffs.SophisticatedStellarealmCritRate?.baseAttrValue).toBe(er);
-    expect(line("SophisticatedStellarealmCritRate")).toContain(`reads Shorekeeper's real ${er.toLocaleString("en-US", { maximumFractionDigits: 1 })} % Energy Regen`);
+    expect(line("SophisticatedStellarealmCritRate")).toContain(`reads Shorekeeper's real ${er.toLocaleString("en-US", { maximumFractionDigits: 1 })}% Energy Regen`);
     // nothing in the account changed
     expect(characters.Augusta.teamBuffs.buffs.MoonlitClouds.isEnabled).toBe(true);
     // Iuno's Outro is a handoff: a trio has no rotation, so Augusta gets it, said once

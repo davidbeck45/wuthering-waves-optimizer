@@ -59,7 +59,7 @@ describe("one team, one number", () => {
     cy.viewport(1440, 900);
     cy.visit(`/build-team?team=${TEAM_ID}`, seed());
     // the plan card: wuwa_calc's 260 % kit floor against the same 287.0 % /energy and `cli er` print (277.0 % before)
-    cy.get('[data-test-build-team-plan="Mornye"] .bt-er__hint', ENGINE).should("contain.text", "you have 287.0").and("contain.text", "incl. +10 % inherent");
+    cy.get('[data-test-build-team-plan="Mornye"] .bt-er__hint', ENGINE).should("contain.text", "you have 287.0").and("contain.text", "incl. +10% inherent");
     cy.get('[data-test-build-team-plan="Mornye"] [data-test-build-team-er-kit]').should("have.attr", "title").and("match", /build card and Build history leave it out/);
     cy.get('[data-test-build-team-plan="Lynae"] .bt-er__hint').should("contain.text", "you have").find("[data-test-build-team-er-kit]").should("not.exist");
   });

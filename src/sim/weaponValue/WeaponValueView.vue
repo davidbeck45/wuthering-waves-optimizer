@@ -1,7 +1,7 @@
 <template>
   <Nav cur-page="weapons" :disable-mobile-nav="true"></Nav>
   <div class="plus-page wv-page" data-test-weapons>
-    <PlusPageHeader title="Weapon value" intro="What each signature, standard 5★ and 4★ weapon is worth on your own builds and teams — every set-up character at once, scored by this app's engine on their best rotation (enemy level 100 · 20 % RES).">
+    <PlusPageHeader title="Weapon value" intro="What each signature, standard 5★ and 4★ weapon is worth on your own builds and teams — every set-up character at once, scored by this app's engine on their best rotation (enemy level 100 · 20% RES).">
       <template #badge>
         <!-- nothing to score, nothing to call "Saved" (gear-more-18) -->
         <span v-if="setUpCount" class="wv-source" :data-state="sourceState" data-test-weapons-source title="Read from this browser's saved data. Nothing leaves the device.">
@@ -210,7 +210,7 @@
         <p v-if="result" class="wv-foot" :data-saved-result="status.savedAt ?? undefined">
           Scored {{ new Date(result.computedAt).toLocaleString() }}<span v-if="savedNote.text" :title="savedNote.title"> ({{ savedNote.text }})</span>{{ !savedNote.text && status.restored ? " (kept for this tab)" : "" }} · {{ result.rows.length }} characters
           <span v-if="unscoredCount || result.errors.length" class="wv-foot__warn" :title="result.errors.join('\n')" data-test-weapons-errors>· {{ unscoredCount ? `${unscoredCount} could not be scored` : `${result.errors.length} team${result.errors.length === 1 ? "" : "s"} could not be scored` }}</span>
-          · enemy level 100, 20 % RES ·
+          · enemy level 100, 20% RES ·
           tier lists elsewhere are generic; these are your builds. Guides:
           <a href="https://www.prydwen.gg/wuthering-waves/characters" target="_blank" rel="noopener noreferrer" class="link">Prydwen ↗</a>
         </p>

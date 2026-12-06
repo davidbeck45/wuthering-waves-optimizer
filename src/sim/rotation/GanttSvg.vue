@@ -23,7 +23,7 @@
       <MemberAvatar :app-key="members[lane.member]!.appKey" :name="members[lane.member]!.name" :hue="hueOf(lane.member)" :size="26" />
       <div class="min-w-0">
         <div class="text-sm font-semibold truncate rv-hue-text" :style="{ '--hue': hueOf(lane.member) }">{{ members[lane.member]!.name }}</div>
-        <div class="text-[11px] opacity-60 tabular-nums" :title="'Share of the shown range they are the one on field'">on field {{ Math.round(lane.inRange * 100) }} %</div>
+        <div class="text-[11px] opacity-60 tabular-nums" :title="'Share of the shown range they are the one on field'">on field {{ Math.round(lane.inRange * 100) }}%</div>
       </div>
     </div>
     <svg :width="scale.width" :height="LANE" class="block overflow-hidden text-base-content" :style="{ '--hue': hueOf(lane.member) }" aria-hidden="true">

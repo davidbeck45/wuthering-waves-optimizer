@@ -310,7 +310,7 @@ describe("Today", () => {
     });
     cy.get("[data-test-today-live-list]").should("contain.text", "Waking Moon Fishing");
     cy.get("[data-test-today-timeline]").should("not.exist");
-    expectNoHorizontalScroll("/today (412, 130 %)");
+    expectNoHorizontalScroll("/today (412, 130%)");
     // the checklist (used every day) comes right after the clock on a phone, before Waveplates (gear-more-06)
     cy.get("[data-test-today-checklist]").then(($check) => {
       cy.get("[data-test-today-ending]").then(($ending) => {

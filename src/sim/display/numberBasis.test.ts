@@ -65,7 +65,7 @@ describe("one team, one number", () => {
     // basis label on the Energy and Build my team figures says so; it says nothing of the game's own screen (not on record)
     const screen = erPercent(Number((await buildCharacterCalculationContext("Mornye", characters, RANKING_ENEMY, echoes, { alwaysEnabledOnly: true })).finalStats.energyRegen));
     expect(energy - screen).toBeCloseTo(KIT_CONSTANT_ER.Mornye!, 6);
-    expect(kitErNote("Mornye")!.short).toBe("incl. +10 % inherent");
+    expect(kitErNote("Mornye")!.short).toBe("incl. +10% inherent");
     expect(kitErNote("Mornye")!.long).toMatch(/build card and Build history leave it out, so they read 10 points lower/);
     expect(kitErNote("Mornye")!.long).not.toMatch(/game|character screen/i);
     expect(kitErNote("Lynae")).toBeNull();

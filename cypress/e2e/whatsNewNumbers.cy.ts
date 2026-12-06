@@ -159,17 +159,17 @@ describe("what moved in your numbers", () => {
     cy.get("[data-test-numbers-characters] [data-test-numbers-move]").should("have.length", 1);
     cy.get(row("Chisa")).within(() => {
       cy.get("[data-test-numbers-figures]").invoke("text").should("match", /1,000,000\s*→\s*(to)?\s*1,100,000/);
-      cy.get("[data-test-numbers-change]").should("contain.text", "+10.0 %").and("contain.text", "of the old figure");
+      cy.get("[data-test-numbers-change]").should("contain.text", "+10.0%").and("contain.text", "of the old figure");
       cy.get("[data-test-numbers-cause]").should("have.text", "You changed this build: echoes.");
       cy.get("[data-test-numbers-to-rankings]").should("have.attr", "href", "/my-rankings?focus=Chisa&tab=rotations");
       cy.get('[data-test-why-number="Chisa"]').should("exist");
     });
     cy.get("[data-test-numbers-teams] [data-test-numbers-move]").should("have.length", 2);
     cy.get(row("team-mine")).within(() => {
-      cy.get("[data-test-numbers-change]").should("contain.text", "+3.0 %");
+      cy.get("[data-test-numbers-change]").should("contain.text", "+3.0%");
       cy.get("[data-test-numbers-cause]").should("have.text", "Chisa's build changed.");
     });
-    cy.get(row("wuwa_calc:Cartethyia · Ciaccona + Chisa")).find("[data-test-numbers-change]").should("contain.text", "+2.0 %");
+    cy.get(row("wuwa_calc:Cartethyia · Ciaccona + Chisa")).find("[data-test-numbers-change]").should("contain.text", "+2.0%");
     // biggest change first
     cy.get("[data-test-numbers-move]").then(($rows) => expect([...$rows].map((r) => r.getAttribute("data-id"))).to.deep.eq(["Chisa", "team-mine", "wuwa_calc:Cartethyia · Ciaccona + Chisa"]));
     cy.get("[data-test-numbers-basis]").should("contain.text", "this app's engine").and("contain.text", "level 100");
@@ -195,7 +195,7 @@ describe("what moved in your numbers", () => {
     cy.get('[data-test-numbers-to-updates]').should("have.attr", "href", "/updates");
     cy.get("[data-test-numbers-import]").should("not.exist");
     cy.get(`${row("Cartethyia")} [data-test-numbers-cause]`).should("have.text", "An app update: no build in it changed.");
-    cy.get(`${row("Cartethyia")} [data-test-numbers-change]`).should("contain.text", "+3.0 %");
+    cy.get(`${row("Cartethyia")} [data-test-numbers-change]`).should("contain.text", "+3.0%");
 
     // since 9 Nov: the import is in the stretch, said once at the top, and no row says "you"
     cy.get("[data-test-numbers-since] option").should("have.length", 2);
@@ -207,7 +207,7 @@ describe("what moved in your numbers", () => {
     // her build differs AND the app was updated in the stretch: the row says both, it cannot split the move between them
     const TOO = " The app was updated between the two records too, so part of this may be the update.";
     cy.get(`${row("Chisa")} [data-test-numbers-cause]`).should("have.text", `This build is different: weapon (Kumokiri → Emerald Of Genesis).${TOO}`);
-    cy.get(`${row("Chisa")} [data-test-numbers-change]`).should("contain.text", "−10.0 %");
+    cy.get(`${row("Chisa")} [data-test-numbers-change]`).should("contain.text", "−10.0%");
     cy.get(`${row("team-mine")} [data-test-numbers-cause]`).should("have.text", `Chisa's build changed.${TOO}`);
     cy.get(`${row("Cartethyia")} [data-test-numbers-cause]`).should("have.text", "An app update: no build in it changed.");
     cy.get("[data-test-numbers] [data-test-numbers-cause]").each(($p) => expect($p.text()).not.to.match(/You changed/));
@@ -322,7 +322,7 @@ describe("what moved in your numbers", () => {
     cy.get("[data-test-numbers-card-since]").should("contain.text", "1 figure moved");
     cy.get('[data-test-numbers-card] [data-test-numbers-move][data-id="Chisa"]').within(() => {
       cy.get("[data-test-numbers-cause]").should("have.text", "You changed this build: weapon refinement (R1 → R5).");
-      cy.get("[data-test-numbers-change]").invoke("text").should("match", /^\s*\+\d+\.\d %/);
+      cy.get("[data-test-numbers-change]").invoke("text").should("match", /^\s*\+\d+\.\d%/);
     });
     cy.window().then((win) => expect(JSON.parse(win.localStorage.getItem(LOG_KEY) ?? "{}").e, "two entries").to.have.length(2));
 
@@ -355,7 +355,7 @@ describe("what moved in your numbers", () => {
     cy.get('[data-test-numbers-card][data-state="compared"]', { timeout: 120000 }).should("exist");
     cy.get("[data-test-numbers-card-app-update]").should("have.text", "The app was updated between the two.");
     cy.get('[data-test-numbers-card] [data-test-numbers-move][data-id="Chisa"]').within(() => {
-      cy.get("[data-test-numbers-change]").should("contain.text", "+11.1 %");
+      cy.get("[data-test-numbers-change]").should("contain.text", "+11.1%");
       cy.get("[data-test-numbers-cause]").should("have.text", "An app update: no build in it changed.");
     });
     cy.window().then((win) => {

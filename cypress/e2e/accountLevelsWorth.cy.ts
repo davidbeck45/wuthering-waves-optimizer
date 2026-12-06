@@ -76,7 +76,7 @@ describe("what each level is worth, in the account drawer", () => {
     cy.get('[data-test-levels-row="liberation"]').should("contain.text", "Resonance Liberation 8 → 10").and("contain.text", "170,000 Shell Credits");
     cy.get('[data-test-levels-row="skill"]').should("not.exist");
     // every percent says what it is a percent of, and what own and team are measured on
-    cy.get("[data-test-levels-basis]").should("contain.text", "Own = Cartethyia's average damage per rotation on their best rotation").and("contain.text", "Team = the damage of").and("contain.text", "Enemy level 100, 20 % RES.");
+    cy.get("[data-test-levels-basis]").should("contain.text", "Own = Cartethyia's average damage per rotation on their best rotation").and("contain.text", "Team = the damage of").and("contain.text", "Enemy level 100, 20% RES.");
     cy.get('[data-test-levels-row="level"] .lw-gain').should("have.length", 2);
     cy.get('[data-test-levels-row="level"] .lw-gain').first().should("contain.text", "team");
     cy.get('[data-test-levels-row="level"] .lw-gain').last().should("contain.text", "own");

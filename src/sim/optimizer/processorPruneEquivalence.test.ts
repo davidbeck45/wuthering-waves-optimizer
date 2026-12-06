@@ -119,9 +119,9 @@ describe("the processor worker posts the same candidates with the bound skip on 
       { name: "Galbrena Any, Stat:totalCritRate", c: galbAny!, target: "Stat:totalCritRate" },
       { name: "Havoc Rover Any, two generator shards", c: synthetic("RoverHavocFemale", "NightmareCrownless", ["HavocEclipse"], 23, 22, "Any"), shards: 2, batch: 31 },
       { name: "Havoc Rover 44111", c: synthetic("RoverHavocFemale", "NightmareCrownless", ["HavocEclipse", "MoonlitClouds"], 47, 26, "44111") },
-      { name: "Havoc Rover Any, 14 sets, crit rate ≥ 45 %", c: synthetic("RoverHavocFemale", "NightmareCrownless", fourteenSets, 53, 20, "Any"), minStats: [{ stat: "totalCritRate", minValue: 45 }] },
+      { name: "Havoc Rover Any, 14 sets, crit rate ≥ 45%", c: synthetic("RoverHavocFemale", "NightmareCrownless", fourteenSets, 53, 20, "Any"), minStats: [{ stat: "totalCritRate", minValue: 45 }] },
       { name: "Danjin 43311, HP ≥ 16000", c: synthetic("Danjin", "NightmareCrownless", ["HavocEclipse", "MoonlitClouds", "LingeringTunes"], 13, 22, "43311"), minStats: [{ stat: "totalHp", minValue: 16000 }] },
-      { name: "Verina Any, ER ≥ 200 %", c: verina, minStats: [{ stat: "energyRegen", minValue: 200 }] },
+      { name: "Verina Any, ER ≥ 200%", c: verina, minStats: [{ stat: "energyRegen", minValue: 200 }] },
       { name: "Verina Any, Stat:healingBonus", c: verina, target: "Stat:healingBonus" },
     ];
     let skipped = 0;

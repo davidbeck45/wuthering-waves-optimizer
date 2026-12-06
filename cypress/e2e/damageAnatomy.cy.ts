@@ -84,7 +84,7 @@ describe("Why this number", () => {
 
     // the same number as the row, named: which engine, which unit, which enemy
     cy.get<string>("@rowFigure").then((figure) => cy.get("[data-test-anatomy-total]").should("have.text", figure.trim()));
-    cy.get("[data-test-anatomy-figure]").should("contain.text", "average damage per rotation").and("contain.text", "this app's calculator").and("contain.text", "enemy level 100, 20 % RES");
+    cy.get("[data-test-anatomy-figure]").should("contain.text", "average damage per rotation").and("contain.text", "this app's calculator").and("contain.text", "enemy level 100, 20% RES");
 
     // shares of the rotation: by skill type, then by attack
     cy.get("[data-test-anatomy-share] .an-share__pct").then(($p) => {
@@ -104,7 +104,7 @@ describe("Why this number", () => {
     cy.get("[data-test-anatomy-hit-select] option").first().should("contain.text", "(biggest)");
     cy.get('[data-test-anatomy-factor="stat"]').should("contain.text", "Max HP").find("[data-test-anatomy-factor-value]").invoke("text").should("match", /^\d[\d,]+$/);
     for (const id of ["multiplier", "dmgBonus", "def", "res"]) cy.get(`[data-test-anatomy-factor="${id}"] [data-test-anatomy-factor-value]`).invoke("text").should("match", /^× /);
-    cy.get('[data-test-anatomy-factor="res"]').should("contain.text", "Enemy RES 20.0 %");
+    cy.get('[data-test-anatomy-factor="res"]').should("contain.text", "Enemy RES 20.0%");
     cy.get('[data-test-anatomy-factor="crit"]').should("contain.text", "Crit Rate").and("contain.text", "Crit DMG");
     cy.get("[data-test-anatomy-average]").should("contain.text", "Average hit");
     cy.get("[data-test-anatomy-reconciled]").should("contain.text", "multiply back to the calculator's own figure");

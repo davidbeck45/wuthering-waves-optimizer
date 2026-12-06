@@ -71,10 +71,10 @@ describe("the fast inline optimizer returns the reference loop's top five, bit f
     const pool = syntheticPool(37, 22, "BellBorneGeochelone", ["RejuvenatingGlow", "MoonlitClouds"]);
     const base = { characterId: "Verina", kind: "healer", target: "rotation" as const, pool, mainEchoKeys: ["BellBorneGeochelone"], loadoutFormat: "Any" as const, topN: 5 };
     const cases: BenchCase[] = [
-      { ...base, name: "Verina · Any · ER ≥ 120 %", erFloor: 120 },
-      { ...base, name: "Verina · Any · ER ≥ 175 %", erFloor: 175 },
-      { ...base, name: "Verina · Any · ER ≥ 400 %", erFloor: 400 },
-      { ...base, name: "Verina · 43311 · ER ≥ 150 %", erFloor: 150, loadoutFormat: "43311" },
+      { ...base, name: "Verina · Any · ER ≥ 120%", erFloor: 120 },
+      { ...base, name: "Verina · Any · ER ≥ 175%", erFloor: 175 },
+      { ...base, name: "Verina · Any · ER ≥ 400%", erFloor: 400 },
+      { ...base, name: "Verina · 43311 · ER ≥ 150%", erFloor: 150, loadoutFormat: "43311" },
       { ...base, name: "Verina · Any · Stat:energyRegen", erFloor: null, target: "Stat:energyRegen" },
     ];
     const r = await check(cases);

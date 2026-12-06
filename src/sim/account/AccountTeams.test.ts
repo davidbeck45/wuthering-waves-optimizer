@@ -28,7 +28,7 @@ describe("/account's team figures beside Teams'", () => {
 
   it("says the one enemy every team here is scored at, stacks included", () => {
     const w = panel([row("xuanling", "yours", 5_556_247)]);
-    expect(w.find("[data-test-account-teams-basis]").text()).toBe("Average damage per rotation, every team at one enemy: level 100, 20 % RES, no stacks on it.");
+    expect(w.find("[data-test-account-teams-basis]").text()).toBe("Average damage per rotation, every team at one enemy: level 100, 20% RES, no stacks on it.");
   });
 
   it("says on a saved team's card what Teams' enemy has that this one has not", () => {

@@ -434,7 +434,7 @@ describe("headline", () => {
     expect(h).not.toBeNull();
     expect(h!.headline.metric).toBe("dpr"); // no rotation here carries a duration
     expect(h!.headline.avgDamage).toBeGreaterThan(100000);
-    expect(h!.headline.enemy).toBe("Lv 100 · 20 % RES");
+    expect(h!.headline.enemy).toBe("Lv 100 · 20% RES");
     expect(h!.rotation.actions.length).toBeGreaterThan(0);
     expect(charactersWithBuild(characters, "Cartethyia", null)).toBe(characters);
   });

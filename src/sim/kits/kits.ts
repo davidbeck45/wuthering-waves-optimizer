@@ -169,7 +169,7 @@ export interface KitDiffers {
 export function differsText(kit: Pick<Kit, "differs">, name: string): null | { head: string; rows: string[]; tail: string } {
   const d = kit.differs;
   if (!d || !d.rows.length) return null;
-  const pct = (n: number) => `${n.toFixed(2)} %`;
+  const pct = (n: number) => `${n.toFixed(2)}%`;
   return {
     head: d.source
       ? `Riley's engine still has ${name}'s kit from the ${d.source}, not the released game's.`

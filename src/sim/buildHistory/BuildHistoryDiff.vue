@@ -14,7 +14,7 @@
       </p>
       <p v-else class="bh-muted">{{ busyDamage ? "Scoring both versions…" : "No damage figure: one side has no weapon." }}</p>
       <p v-if="rotation" class="bh-muted bh-d__rot">
-        Both on <PresetNameLabel :name="rotation.name" :source="rotationSource" :owned="owned" :max-chips="2" /> — {{ characterShortName(charId) }}'s best rotation, enemy level 100 with 20 % resistance (the roster rankings' target).
+        Both on <PresetNameLabel :name="rotation.name" :source="rotationSource" :owned="owned" :max-chips="2" /> — {{ characterShortName(charId) }}'s best rotation, enemy level 100 with 20% resistance (the roster rankings' target).
       </p>
     </div>
 

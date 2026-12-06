@@ -27,7 +27,7 @@ describe("the phone header's page names", () => {
         return span.scrollWidth > span.clientWidth;
       });
       span.textContent = was;
-      expect(cut, "names cut at 360 px / 130 %").to.deep.eq([]);
+      expect(cut, "names cut at 360 px / 130%").to.deep.eq([]);
     });
   });
 });

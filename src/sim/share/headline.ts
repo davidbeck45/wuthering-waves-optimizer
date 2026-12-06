@@ -7,7 +7,7 @@ import { RANKING_ENEMY, rotationCandidates, scoreRotation } from "../myRankings/
 import { resolveTeamCharacters } from "../teamContext/resolveTeam";
 import { buildFieldsFromMember, inlineEchoSlotsOf, type SharePayload, type ShareHeadline, type ShareRotation } from "./buildCodec";
 
-export const HEADLINE_ENEMY = "Lv 100 · 20 % RES";
+export const HEADLINE_ENEMY = "Lv 100 · 20% RES";
 
 const yieldNow = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
 

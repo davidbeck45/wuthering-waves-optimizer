@@ -131,7 +131,7 @@ function onReason(src: Source, entry: TeamBuffEntry, who: string, characters: Re
   if (entry.stacks != null) bits.push(`${entry.stacks} stack${entry.stacks === 1 ? "" : "s"}`);
   if (entry.baseAttrValue != null && src.def.inputBase) {
     const stat = STAT_WORDS[src.def.modifierBasedOn ?? ""] ?? src.def.modifierBasedOn ?? "stat";
-    bits.push(has ? `reads ${name}'s real ${fmt(entry.baseAttrValue)} % ${stat}` : `reads a typical ${fmt(entry.baseAttrValue)} % ${stat}`);
+    bits.push(has ? `reads ${name}'s real ${fmt(entry.baseAttrValue)}% ${stat}` : `reads a typical ${fmt(entry.baseAttrValue)}% ${stat}`);
   }
   return `On: ${bits.join(", ")}.`;
 }
@@ -252,7 +252,7 @@ const describeEntry = (e: TeamBuffEntry | undefined, weapon: boolean): string =>
   const bits = ["on"];
   if (e.stacks != null) bits.push(`${e.stacks} stack${e.stacks === 1 ? "" : "s"}`);
   if (weapon) bits.push(`Rank ${e.refinement ?? 1}`);
-  if (e.baseAttrValue != null) bits.push(`reads ${fmt(Number(e.baseAttrValue))} %`);
+  if (e.baseAttrValue != null) bits.push(`reads ${fmt(Number(e.baseAttrValue))}%`);
   return bits.join(", ");
 };
 

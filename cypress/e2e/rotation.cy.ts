@@ -124,7 +124,7 @@ describe("rotation view", () => {
     cy.get("[data-test-rotation-lane]").should("have.length", 3);
     cy.get("[data-test-rotation-kill]").first().invoke("text").should("match", /kills 1\.5M at \d+\.\d s/);
     cy.get("[data-test-rotation-buff]").should("have.length.greaterThan", 5);
-    cy.get("[data-test-rotation-buff-uptime]").first().invoke("text").should("match", /\d+ %|always/);
+    cy.get("[data-test-rotation-buff-uptime]").first().invoke("text").should("match", /\d+%|always/);
     // the loop only, then a custom HP line
     cy.get('[data-test-rotation-range-option="loop1"]').click();
     cy.get('[data-test-rotation-range-option="loop1"]').should("have.class", "btn-primary");
@@ -173,7 +173,7 @@ describe("rotation view", () => {
     // who dealt it, as shares that add up (each rounded to a whole percent)
     cy.get("[data-test-rotation-span-parts] li").should(($rows) => {
       expect($rows.length).to.be.greaterThan(1);
-      const shares = $rows.toArray().map((r) => Number(/(\d+) %/.exec(r.textContent ?? "")?.[1] ?? 0));
+      const shares = $rows.toArray().map((r) => Number(/(\d+)%/.exec(r.textContent ?? "")?.[1] ?? 0));
       expect(shares.reduce((a, b) => a + b, 0)).to.be.within(100 - $rows.length, 100 + $rows.length);
     });
     // a loop: its own seconds and DPS, held against the fight's
@@ -182,7 +182,7 @@ describe("rotation view", () => {
     // "79,774 DPS (6 % above the fight's DPS)": the bracket stands off the figure (it ran into it once)
     cy.get("[data-test-rotation-span-figures]")
       .invoke("text")
-      .should("match", / DPS \((\d+\u00a0% (above|below) the fight's DPS|the fight's own DPS)\)\s*$/);
+      .should("match", / DPS \((\d+% (above|below) the fight's DPS|the fight's own DPS)\)\s*$/);
     cy.get("[data-test-rotation-span-tail]").should("not.exist");
     // the chart under the lanes and the strip above them measure one range by one rule: one figure
     const chartIsTheStrip = (): void => {

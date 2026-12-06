@@ -167,9 +167,9 @@
                 <dd>
                   <span class="font-mono font-bold tabular-nums" :class="short(row) ? 'el-er-short' : ''" data-test-echo-lab-sets-er>{{ pointsText(row.erChange) }}</span>
                   <span class="block text-xs" :class="short(row) ? 'el-er-short' : 'opacity-60'">
-                    <template v-if="short(row)">{{ showHaveOf(row) }} %, under the {{ showNeedOf() }} % their teams need</template>
+                    <template v-if="short(row)">{{ showHaveOf(row) }}%, under the {{ showNeedOf() }}% their teams need</template>
                     <template v-else-if="Math.abs(row.erChange) >= 0.05">{{ erRange(row) }}</template>
-                    <template v-else-if="row.erHave !== null">stays {{ showHaveOf(row) }} %</template>
+                    <template v-else-if="row.erHave !== null">stays {{ showHaveOf(row) }}%</template>
                   </span>
                 </dd>
               </div>

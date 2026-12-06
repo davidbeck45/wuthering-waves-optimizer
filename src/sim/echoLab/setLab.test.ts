@@ -357,7 +357,7 @@ describe("Set lab: conditional bonuses", () => {
   );
 
   it(
-    "settles Tidebreaking Courage's 250 % Energy Regen from the layout's own Energy Regen, on both sides of it",
+    "settles Tidebreaking Courage's 250% Energy Regen from the layout's own Energy Regen, on both sides of it",
     async () => {
       const key = "TidebreakingCourage:5";
       const passive = "TidebreakingCourage5SetAllElementAttributeBonus";
@@ -366,7 +366,7 @@ describe("Set lab: conditional bonuses", () => {
       const gated = lowRow.assumptions.find((a) => a.passive === passive)!;
       expect(gated.on).toBe(false);
       expect(gated.erGate).toEqual({ need: 250, have: lowRow.erHave });
-      expect(assumptionState(gated)).toBe(`Counted off: it needs 250 % Energy Regen and this layout has ${Math.round(lowRow.erHave! * 10) / 10} %`);
+      expect(assumptionState(gated)).toBe(`Counted off: it needs 250% Energy Regen and this layout has ${Math.round(lowRow.erHave! * 10) / 10}%`);
       expect(lowRow.assumptions.find((a) => a.passive === "TidebreakingCourage5SetATK")).toMatchObject({ on: true, erGate: null });
 
       // the same layout on a build that reaches 250 %: an Energy Regen line that big, and now the +30 % counts
@@ -718,7 +718,7 @@ describe("Set lab: a switch on for a condition the build doesn't reach", () => {
       expect(r.rows.some((x) => x.yoursFull)).toBe(false);
       const gated = row.assumptions.find((a) => a.passive === "TidebreakingCourage5SetAllElementAttributeBonus")!;
       expect(gated.on).toBe(true);
-      expect(assumptionState(gated)).toMatch(/^Your calculator's switch: on, though it needs 250 % Energy Regen and this layout has \d/);
+      expect(assumptionState(gated)).toMatch(/^Your calculator's switch: on, though it needs 250% Energy Regen and this layout has \d/);
     },
     T,
   );
@@ -828,7 +828,7 @@ describe("Set lab: the view model", () => {
     expect(pointsText(-10)).toBe("−10.0 points");
     expect(pointsText(12.34)).toBe("+12.3 points");
     expect(erRange({ erHave: null, erChange: 0 })).toBeNull();
-    expect(erRange({ erHave: 118.4, erChange: -10 })).toBe("128.4 % to 118.4 %");
+    expect(erRange({ erHave: 118.4, erChange: -10 })).toBe("128.4% to 118.4%");
     expect(erShort({ erHave: 118 }, 125)).toBe(true);
     expect(erShort({ erHave: 130 }, 125)).toBe(false);
     expect(erShort({ erHave: 130 }, null)).toBe(false);

@@ -198,7 +198,7 @@
         <li>A card is a normal PNG with the build (character, weapon, echoes with every substat, buff settings, the rotation behind the number) in a text chunk. Image viewers ignore it; this page reads it.</li>
         <li>Discord attachments, e-mail, cloud drives and AirDrop keep the file as it is. Reddit, X and Imgur re-compress uploads, which drops the data — share the link there.</li>
         <li>Importing only adds: a new build (your active one stays), echoes you don't own yet, and for a team a new saved team. Characters or gear this app doesn't have yet are skipped and named.</li>
-        <li>The number on a card is this app's engine on the sharer's build: the best of its rotations against a level-100 enemy with 20 % resistance (the /my-rankings target).</li>
+        <li>The number on a card is this app's engine on the sharer's build: the best of its rotations against a level-100 enemy with 20% resistance (the /my-rankings target).</li>
         <li>Cards from <a href="https://github.com/DJ12421/Tacet-Lab" target="_blank" rel="noopener" class="link">Tacet Lab</a> load too (gear only); its card format is read with credit, GPL-3.0.</li>
       </ul>
     </details>

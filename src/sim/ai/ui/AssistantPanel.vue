@@ -352,7 +352,7 @@ const costTitle = computed(() => {
   const u = cost.value;
   if (!u || !u.requests) return `Cost of this conversation (soft budget ${formatUsd(budget.value)})`;
   const tokens = u.inputTokens + u.outputTokens + u.cacheReadTokens + u.cacheWriteTokens;
-  return `This conversation: ${u.requests} request${u.requests === 1 ? "" : "s"} · ${(tokens / 1000).toFixed(1)}K tokens · ${Math.round(cacheHitRate(u) * 100)} % of the prompt from cache · soft budget ${formatUsd(budget.value)}`;
+  return `This conversation: ${u.requests} request${u.requests === 1 ? "" : "s"} · ${(tokens / 1000).toFixed(1)}K tokens · ${Math.round(cacheHitRate(u) * 100)}% of the prompt from cache · soft budget ${formatUsd(budget.value)}`;
 });
 const lastQuestionAvailable = computed(() => entries.value.some((e) => e.kind === "user") || !!state.draft);
 

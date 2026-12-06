@@ -146,7 +146,7 @@ export async function engineView(session: LabSession, characterId: string, optio
     const advices: RerollAdviceResult[] = [];
     for (const e of full) advices.push(await rerollAdvice(session, characterId, e.slot, rerollOptionsFor(options.erNeeds, lab.id, options.erFree), control));
     const pick = pickRerollFirst(advices);
-    if (!pick) rerollNote = "No re-roll is expected to gain even 0.05 % on any echo";
+    if (!pick) rerollNote = "No re-roll is expected to gain even 0.05% on any echo";
     else {
       const first = pick.lines.find((l) => l.rank === 1) ?? null;
       rerollFirst = {

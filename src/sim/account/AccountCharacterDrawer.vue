@@ -54,7 +54,7 @@
       <section v-if="rank?.best" class="dr__section">
         <h3 class="dr__h3">Best rotation</h3>
         <PresetNameLabel :name="rank.best.name" :source="rank.best.source" :owned="owned" :max-chips="4" />
-        <p class="dr__note">{{ rank.rotationsEvaluated }} rotation{{ rank.rotationsEvaluated === 1 ? "" : "s" }} tried on this build · enemy level 100, 20 % RES, no stacks on it</p>
+        <p class="dr__note">{{ rank.rotationsEvaluated }} rotation{{ rank.rotationsEvaluated === 1 ? "" : "s" }} tried on this build · enemy level 100, 20% RES, no stacks on it</p>
         <WhyNumberButton class="dr__why" :character-id="rank.id" :rotation-name="rank.best.name" />
       </section>
 

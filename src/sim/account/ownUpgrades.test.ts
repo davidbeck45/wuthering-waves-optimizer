@@ -109,7 +109,7 @@ describe("echo rows", () => {
     ]);
     expect(row!.todo).toContain("swap 2 of Carlotta's 5 echoes: 1 nobody wears, 1 worn by someone outside the team (they keep wearing it)");
     expect(row!.ownDetail).toContain("on their best rotation, with this team's buffs");
-    expect(row!.note).toContain(`Meets the ${showNeed(120.04).toFixed(1)} % Energy Regen the team's loop needs (today ${showHave(110.26).toFixed(1)} %).`);
+    expect(row!.note).toContain(`Meets the ${showNeed(120.04).toFixed(1)}% Energy Regen the team's loop needs (today ${showHave(110.26).toFixed(1)}%).`);
     expect(row!.note).toContain("Counts Frosty Resolve 5pc switched on (nobody had set it).");
     expect(row!.note).toContain("can't fill the plan's main stats");
     expect(row!.team).toBeNull();
@@ -138,7 +138,7 @@ describe("echo rows", () => {
 
   it("a need out of reach says what was searched, not that it is the most the whole inventory holds", () => {
     const [row] = echoRows([upgrade({ er: { floor: 240, before: 235, after: 235, met: false, buys: false, mostFound: true } })]);
-    expect(row!.note).toContain("Still short of the 240.0 % Energy Regen the team's loop needs: the most ER found in the echoes this check can use.");
+    expect(row!.note).toContain("Still short of the 240.0% Energy Regen the team's loop needs: the most ER found in the echoes this check can use.");
     expect(row!.note).not.toContain("your echoes allow");
   });
 
@@ -203,11 +203,11 @@ describe("Energy Regen rows", () => {
     const rows = energyRows([view("t1", ["Carlotta", "Zhezhi", "Shorekeeper"], [ok, short])], characters);
     expect(rows).toHaveLength(1);
     const r = rows[0]!;
-    expect(r.title).toBe(`Needs ${short.short.toFixed(1)} % more Energy Regen in Team t1`);
+    expect(r.title).toBe(`Needs ${short.short.toFixed(1)}% more Energy Regen in Team t1`);
     expect(r.todo).toBe(
-      `Zhezhi has ${showHave(110.26).toFixed(1)} %; the team's wuwa_calc loop needs ${showNeed(120.04).toFixed(1)} %: about ${short.rolls} Energy Regen roll${short.rolls === 1 ? "" : "s"} (${erRoll().toFixed(1)} % each) closes it.`,
+      `Zhezhi has ${showHave(110.26).toFixed(1)}%; the team's wuwa_calc loop needs ${showNeed(120.04).toFixed(1)}%: about ${short.rolls} Energy Regen roll${short.rolls === 1 ? "" : "s"} (${erRoll().toFixed(1)}% each) closes it.`,
     );
-    expect(r.figure).toEqual({ text: `${short.short.toFixed(1)} %`, caption: "ER short" });
+    expect(r.figure).toEqual({ text: `${short.short.toFixed(1)}%`, caption: "ER short" });
     expect(r.team).toBeNull();
     expect(r.teamNote).toBe("team damage doesn't count Energy Regen");
     expect(r.link.to).toEqual({ path: "/energy", query: { team: "t1" } });
@@ -233,14 +233,14 @@ describe("Energy Regen rows", () => {
 
   it("title a synced wuwa_calc team the way the other lists do", () => {
     const synced = { ...view("t9", ["Carlotta", "Zhezhi", "Shorekeeper"], [short]), name: "wuwa_calc Carlotta S6R5 DPS · S1R1/S6R1 team · Zhezhi + Shorekeeper" };
-    expect(energyRows([synced], characters)[0]!.title).toBe(`Needs ${short.short.toFixed(1)} % more Energy Regen in Carlotta · Zhezhi + Shorekeeper`);
+    expect(energyRows([synced], characters)[0]!.title).toBe(`Needs ${short.short.toFixed(1)}% more Energy Regen in Carlotta · Zhezhi + Shorekeeper`);
   });
 
   it("name the build the team runs and the kit floor, and point at the echoes row when its re-gear covers the need", () => {
     const kit = check("Shorekeeper", 140, 120, { buildName: "Healer", member: { setBy: "kit" } as any });
     const rows = energyRows([view("t1", ["Carlotta", "Zhezhi", "Shorekeeper"], [kit])], characters, [upgrade({ characterId: "Shorekeeper", er: { floor: 140, before: 120, after: 141.2, met: true, buys: true, mostFound: false } })]);
-    expect(rows[0]!.todo).toMatch(/^Shorekeeper's "Healer" build has 120\.0 %; the team's wuwa_calc loop keeps a kit floor of 140\.0 %/);
-    expect(rows[0]!.note).toBe("The better echoes from your inventory (the Echoes row) bring Shorekeeper to 141.2 %.");
+    expect(rows[0]!.todo).toMatch(/^Shorekeeper's "Healer" build has 120\.0%; the team's wuwa_calc loop keeps a kit floor of 140\.0%/);
+    expect(rows[0]!.note).toBe("The better echoes from your inventory (the Echoes row) bring Shorekeeper to 141.2%.");
   });
 });
 

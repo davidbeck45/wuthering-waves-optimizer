@@ -508,7 +508,7 @@ const pct = (x: number): string => {
   const v = x * 100;
   // 12.5 % stays 12.5 %; 38.00000001 reads 38
   const r = Math.round(v * 10) / 10;
-  return `${Number.isInteger(r) ? r : r.toFixed(1)} %`;
+  return `${Number.isInteger(r) ? r : r.toFixed(1)}%`;
 };
 
 /** What a buff asks for, in the order a player checks it: the provider's sequence, who receives it, the provider's
@@ -531,13 +531,13 @@ export function effectText(e: FinderEffect): string {
   const label = e.flat ? e.label.replace(/ \(Flat\)$/, "") : e.label;
   // a meter or a buff that grows with a stat starts from nothing ("up to"), unless the calculator gives it a base
   if ((e.scalesWith || e.stacks > METER_STACKS || e.perBoon) && e.min <= 0) return `up to +${amount(e.max)} ${label}`;
-  if (e.max > e.min) return `+${e.flat ? Math.round(e.min) : pct(e.min).replace(" %", "")} to ${amount(e.max)} ${label}`;
+  if (e.max > e.min) return `+${e.flat ? Math.round(e.min) : pct(e.min).replace("%", "")} to ${amount(e.max)} ${label}`;
   return `+${amount(e.max)} ${label}`;
 }
 
 /** What the spread in a figure is: stacks, refinement rank, or the stat it grows with. Null for a fixed value. */
 export function rangeNote(buff: FinderBuff, e: FinderEffect): string | null {
-  if (e.scalesWith) return `grows with their ${e.scalesWith}${e.scalesFrom ? ` past ${e.scalesFrom}${e.scalesWith === "Energy Regen" || /crit/i.test(e.scalesWith) ? " %" : ""}` : ""}`;
+  if (e.scalesWith) return `grows with their ${e.scalesWith}${e.scalesFrom ? ` past ${e.scalesFrom}${e.scalesWith === "Energy Regen" || /crit/i.test(e.scalesWith) ? "%" : ""}` : ""}`;
   if (e.perBoon) return "grows with the Unison Boon stacks its receiver holds";
   const parts: string[] = [];
   if (buff.refinements) parts.push("refinement rank 1 to 5");
@@ -552,7 +552,7 @@ export function fitText(fit: Fit, name: string): string {
   if (fit.coverage == null) return `reaches ${name}'s damage${what ? ` (${what})` : ""}; how much is in their brief`;
   if (fit.coverage >= 0.995) return `reaches all of ${name}'s damage`;
   const p = Math.round(fit.coverage * 100);
-  return `reaches about ${p < 1 ? "under 1" : p} % of ${name}'s damage${what ? ` (${what})` : ""}`;
+  return `reaches about ${p < 1 ? "under 1" : p}% of ${name}'s damage${what ? ` (${what})` : ""}`;
 }
 
 /** A figure to order a list by, never shown: the buff's biggest share where no resonator is chosen; with one, every

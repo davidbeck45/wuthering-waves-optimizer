@@ -85,5 +85,5 @@ export function vsFightText(s: Pick<SpanSummary, "vsFight">): string | null {
   const pct = Math.round((s.vsFight - 1) * 100);
   if (pct === 0) return "the fight's own DPS";
   // a no-break space before the percent sign: on a narrow phone the line broke between "(6" and "% above"
-  return `${Math.abs(pct)}\u00a0% ${pct > 0 ? "above" : "below"} the fight's DPS`;
+  return `${Math.abs(pct)}% ${pct > 0 ? "above" : "below"} the fight's DPS`;
 }

@@ -12,17 +12,17 @@ export function rotationTitle(name: string, owned: readonly string[] = []): stri
   return [parts.title || name, ...tiers].join(" · ");
 }
 
-export const enemyLine = (enemy: Pick<TeamEnemyConfig, "enemyLevel" | "enemyResist">): string => `enemy level ${enemy.enemyLevel}, ${Math.round(enemy.enemyResist * 100)} % RES`;
+export const enemyLine = (enemy: Pick<TeamEnemyConfig, "enemyLevel" | "enemyResist">): string => `enemy level ${enemy.enemyLevel}, ${Math.round(enemy.enemyResist * 100)}% RES`;
 
-export const shareText = (share: number): string => `${(share * 100).toFixed(1)} %`;
+export const shareText = (share: number): string => `${(share * 100).toFixed(1)}%`;
 
 /** "+8.48 %": two decimals under 10 %, where a roll's gains sit. */
 export function gainText(gain: number): string {
   const size = Math.abs(gain);
   const sign = gain >= 0 ? "+" : "−";
   // never a false zero: a real gain under the last digit says so
-  if (size > 0 && size < 0.00005) return `${sign}under 0.01 %`;
-  return `${sign}${(size * 100).toFixed(size < 0.1 ? 2 : 1)} %`;
+  if (size > 0 && size < 0.00005) return `${sign}under 0.01%`;
+  return `${sign}${(size * 100).toFixed(size < 0.1 ? 2 : 1)}%`;
 }
 
 /** An option of the hit picker: which hit, what one press deals, how often. */
@@ -39,9 +39,9 @@ export function hitMeta(hit: HitChoice): string {
 
 /** The crit step in words. */
 export function critWords(crit: CritFactor, critHit: number): string {
-  const rate = `${(crit.rate * 100).toFixed(1)} % Crit Rate`;
-  const dmg = `${(crit.damage * 100).toFixed(1)} % Crit DMG`;
-  const cap = crit.overCap ? " Anything past 100 % Crit Rate adds nothing." : "";
+  const rate = `${(crit.rate * 100).toFixed(1)}% Crit Rate`;
+  const dmg = `${(crit.damage * 100).toFixed(1)}% Crit DMG`;
+  const cap = crit.overCap ? " Anything past 100% Crit Rate adds nothing." : "";
   return `${rate}, ${dmg}: a crit lands for ${fmt(critHit)}, and this is the average of crits and non-crits.${cap}`;
 }
 

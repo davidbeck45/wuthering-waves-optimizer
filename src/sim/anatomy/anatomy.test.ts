@@ -131,7 +131,7 @@ describe("the factors of a hit multiply back to the engine's own figure", () => 
     const run = await open("Mornye", [{ key: "TuneRuptureResponseParticleJetDMG", type: "forteCircuit", count: 2 }], { customBuffs: { ResistShred: 10 } });
     const a = expectReconciled(run.model.lines[0]!);
     expect(a.kind).toBe("tuneBreak");
-    expect(factor(a, "res")!.detail).toContain("lowered by 10.0 %");
+    expect(factor(a, "res")!.detail).toContain("lowered by 10.0%");
   }, 60_000);
 
   it("a Glacio Bite reconciles, and with an Endgame Total DMG the engine doesn't report it shows no factors and says so", async () => {
@@ -185,8 +185,8 @@ describe("the factors of a hit multiply back to the engine's own figure", () => 
     expect(factor(a, "special")!.times).toBeCloseTo(1.15, 9);
     expect(factor(a, "totalDamage")!.times).toBeCloseTo(1.1, 9);
     expect(factor(a, "endgame")!.times).toBeCloseTo(1.05, 9);
-    expect(factor(a, "res")!.detail).toContain("5.0 % ignored");
-    expect(factor(a, "def")!.detail).toContain("10.0 % of it ignored");
+    expect(factor(a, "res")!.detail).toContain("5.0% ignored");
+    expect(factor(a, "def")!.detail).toContain("10.0% of it ignored");
   }, 60_000);
 
   it("a press a stock loop cuts short reads as a cut press, not as an endgame mode", async () => {
@@ -405,7 +405,7 @@ describe("what moves this number: each step through the engine", () => {
     expect(stat(defRun)).toMatchObject({ id: "substat:DEF", label: "DEF" });
     const gain = (await movesOf(defRun, defRun.model.hits[0]!)).rows.find((r) => r.id === "substat:DEF")!;
     expect(gain.hitGain).toBeGreaterThan(0);
-    expect(gain.step).toBe(`One mid substat roll: +${medianRoll("DEF")} % DEF`);
+    expect(gain.step).toBe(`One mid substat roll: +${medianRoll("DEF")}% DEF`);
   }, 60_000);
 
   it("a skill at level 10 has no step, and an Intro hit's DMG Bonus steps the element (no substat for Intro)", async () => {
@@ -435,7 +435,7 @@ describe("what moves this number: each step through the engine", () => {
     expect(moves.rows.map((m) => m.label)).not.toContain("Crit Rate");
     const crit = hitAnatomy(run.model.hits[0]!.line).critFactor!;
     expect(crit.overCap).toBe(true);
-    expect(critWords(crit, 1000)).toContain("past 100 %");
+    expect(critWords(crit, 1000)).toContain("past 100%");
   }, 60_000);
 
   it("a Negative Status tick steps a stack, its own amplify, DEF reduction (DEF ignore can't reach it) and RES", async () => {
@@ -550,12 +550,12 @@ describe("what moves this number: each step through the engine", () => {
 
 describe("the sheet's words", () => {
   it("reads rotations, hits and gains in plain words", () => {
-    expect(enemyLine(RANKING_ENEMY)).toBe("enemy level 100, 20 % RES");
-    expect(shareText(0.4221)).toBe("42.2 %");
-    expect(gainText(0.0848)).toBe("+8.48 %");
-    expect(gainText(0.125)).toBe("+12.5 %");
-    expect(gainText(-0.01)).toBe("−1.00 %");
-    expect(gainText(0.00002)).toBe("+under 0.01 %");
+    expect(enemyLine(RANKING_ENEMY)).toBe("enemy level 100, 20% RES");
+    expect(shareText(0.4221)).toBe("42.2%");
+    expect(gainText(0.0848)).toBe("+8.48%");
+    expect(gainText(0.125)).toBe("+12.5%");
+    expect(gainText(-0.01)).toBe("−1.00%");
+    expect(gainText(0.00002)).toBe("+under 0.01%");
     expect(rotationTitle("Basic Rotation (Tune Break)")).toBe("Basic Rotation (Tune Break)");
     // two loops of one team read apart: the picker showed "Aemeath · Mornye + Lynae · S6R5" twice, at 8.06M and 7.89M
     const stock = "Aemeath S6 Everbright Polestar R5 · Mornye + Lynae · S6R5 (wuwa_calc)";
@@ -567,8 +567,8 @@ describe("the sheet's words", () => {
     const hit = { label: "Finale", typeLabel: "Resonance Liberation", perPress: 3_416_042, times: 1, share: 0.422 } as any;
     expect(hitOption(hit, true)).toBe("3.42M · Finale (biggest)");
     expect(hitOption({ ...hit, times: 3 }, false)).toBe("3.42M × 3 · Finale");
-    expect(hitMeta(hit)).toBe("Resonance Liberation · lands once · 42.2 % of the rotation");
-    expect(hitMeta({ ...hit, times: 10 })).toBe("Resonance Liberation · lands 10 times · 42.2 % of the rotation");
+    expect(hitMeta(hit)).toBe("Resonance Liberation · lands once · 42.2% of the rotation");
+    expect(hitMeta({ ...hit, times: 10 })).toBe("Resonance Liberation · lands 10 times · 42.2% of the rotation");
   });
 
   it("sorts the steps by the hit or by the rotation", () => {

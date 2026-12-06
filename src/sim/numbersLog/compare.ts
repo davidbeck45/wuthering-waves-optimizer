@@ -307,8 +307,8 @@ export function causeText(cause: Cause, names: Namer, imported = false, kind: Mo
 export function changeText(change: number | null): string | null {
   if (change === null) return null;
   const p = change * 100;
-  if (Math.abs(p) < 0.05) return `${p < 0 ? "down" : "up"} under 0.1 %`;
-  return `${p > 0 ? "+" : "−"}${Math.abs(p).toFixed(1)} %`;
+  if (Math.abs(p) < 0.05) return `${p < 0 ? "down" : "up"} under 0.1%`;
+  return `${p > 0 ? "+" : "−"}${Math.abs(p).toFixed(1)}%`;
 }
 
 /** "9 Nov, 18:20" in the reader's own time zone; the year only when it is not this one. */

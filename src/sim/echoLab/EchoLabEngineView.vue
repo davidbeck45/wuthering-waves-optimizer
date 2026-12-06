@@ -21,8 +21,8 @@
     <div class="px-3 pb-3">
       <div class="flex items-start justify-between gap-3">
         <p class="min-w-0 text-xs opacity-60" data-test-echo-lab-engine-rotation>
-          <template v-if="view">On {{ view.rotationName }} · level 100, 20 % RES</template>
-          <template v-else>Best rotation · level 100, 20 % RES</template>
+          <template v-if="view">On {{ view.rotationName }} · level 100, 20% RES</template>
+          <template v-else>Best rotation · level 100, 20% RES</template>
         </p>
         <RouterLink :to="labLink" class="link link-primary shrink-0 text-xs no-underline hover:underline" data-test-echo-lab-engine-link>Echo Lab ›</RouterLink>
       </div>
@@ -47,7 +47,7 @@
             <div class="el-score-fill" :class="`el-score-fill--${scoreBand(score)}`" :style="{ width: `${(score / 2) * 100}%` }"></div>
             <div class="el-score-mark" style="left: 50%"></div>
           </div>
-          <p class="mt-1 text-[0.7rem] leading-snug opacity-60">{{ score !== null ? "100 % = a realistic spread, 200 % = perfect rolls" : view.benchmarkNote }}</p>
+          <p class="mt-1 text-[0.7rem] leading-snug opacity-60">{{ score !== null ? "100% = a realistic spread, 200% = perfect rolls" : view.benchmarkNote }}</p>
           <p v-if="erLine" class="mt-1 text-[0.7rem] leading-snug" :class="erLine.short ? 'el-er-short' : 'opacity-70'" data-test-echo-lab-engine-er>{{ erLine.text }}</p>
           <p v-if="score !== null" class="mt-1 text-[0.7rem] leading-snug opacity-60" data-test-echo-lab-engine-vs-build-score>Not the Build Score above: that rates substats against a weight table, this runs the damage engine on your best rotation.</p>
         </div>
@@ -76,7 +76,7 @@
 
         <!-- Why this number: the damage this panel's figures stand on, opened up (src/sim/anatomy/) -->
         <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg bg-base-100 px-3 py-2" data-test-echo-lab-engine-why>
-          <span class="text-xs tabular-nums opacity-80"><b class="font-mono font-semibold">{{ compact(view.base) }}</b> average damage on this rotation, level 100, 20 % RES</span>
+          <span class="text-xs tabular-nums opacity-80"><b class="font-mono font-semibold">{{ compact(view.base) }}</b> average damage on this rotation, level 100, 20% RES</span>
           <WhyNumberButton :character-id="character" :rotation-name="view.rotationName" size="sm" />
         </div>
       </div>
@@ -177,7 +177,7 @@ const rerollNote = computed(() => {
   if (!v) return "";
   if (v.rerollNote) return v.rerollNote;
   if (!fullEchoes.value.length) return "No echo has all five lines yet: finish tuning first";
-  return "No re-roll is expected to gain even 0.05 % on any echo: every line is worth keeping.";
+  return "No re-roll is expected to gain even 0.05% on any echo: every line is worth keeping.";
 });
 
 let controller: AbortController | null = null;

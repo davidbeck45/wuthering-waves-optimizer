@@ -169,7 +169,7 @@ describe("team buffs finder", () => {
     cy.location("search").should("eq", "?for=cartethyia");
     cy.wait("@briefs");
     cy.get("[data-test-buffs-who]").should("contain.text", "Buffs that fit Cartethyia").and("contain.text", "Aero");
-    cy.get("[data-test-buffs-who]").invoke("text").should("match", /their own damage: [A-Za-z ]+ \d+ %/);
+    cy.get("[data-test-buffs-who]").invoke("text").should("match", /their own damage: [A-Za-z ]+ \d+%/);
     cy.get("[data-test-buffs-who] a").should("have.attr", "href", "/kit/cartethyia");
     cy.get("[data-test-buffs-count]").invoke("text").should("match", /^\d+ buffs fit Cartethyia · \d+ on your account$/);
     // the element pills step aside: the resonator's element is the filter
@@ -180,7 +180,7 @@ describe("team buffs finder", () => {
       // her own kit is not what a teammate adds; another element's buff reaches nothing of hers
       expect(ids.filter((id) => id.startsWith("resonator:Cartethyia:"))).to.deep.eq([]);
       expect(ids).to.include("weapon:BloodpactsPledge:BloodpactsPledgeAeroDeepen");
-      for (const row of $rows.toArray()) expect(row.querySelector("[data-test-buffs-fit]")?.textContent, row.getAttribute("data-test-buffs-row")!).to.match(/reaches (all|about (under 1|\d+) %) of Cartethyia's damage/);
+      for (const row of $rows.toArray()) expect(row.querySelector("[data-test-buffs-fit]")?.textContent, row.getAttribute("data-test-buffs-row")!).to.match(/reaches (all|about (under 1|\d+)%) of Cartethyia's damage/);
     });
     // a Fusion DMG Bonus does nothing for an Aero resonator (every fold is open: the row is nowhere, not hidden);
     // a Fusion support's Basic Attack amplify does reach her, by her Basic share
@@ -238,7 +238,7 @@ describe("team buffs finder", () => {
     cy.visit("/buffs?q=suoming", seed());
     cy.get('[data-test-buffs-row="resonator:Suoming:OutroSkillCanopyRumbleUnison"] .bf-cond').should("contain.text", "Only for a member who holds Unison Boon");
     // her S2 gives 10 % to anyone and more for each stack of Unison Boon its receiver holds
-    cy.get('[data-test-buffs-row="resonator:Suoming:S2BreakingThunderSlayingEvil"] [data-test-buffs-effects]').should("contain.text", "+10 to 34 % Crit DMG").and("contain.text", "Unison Boon stacks its receiver holds");
+    cy.get('[data-test-buffs-row="resonator:Suoming:S2BreakingThunderSlayingEvil"] [data-test-buffs-effects]').should("contain.text", "+10 to 34% Crit DMG").and("contain.text", "Unison Boon stacks its receiver holds");
 
     // Xuanling has no Resonance Mode and no Unison: the tiers for whoever inflicts Tune Strain, and the buffs for a
     // Unison Boon holder, are not hers; what anybody gets from the same kits is
@@ -319,7 +319,7 @@ describe("team buffs finder", () => {
     });
     cy.get("[data-test-buffs-mix-retry]").click();
     cy.get("[data-test-buffs-mix-failed]").should("not.exist");
-    cy.get("[data-test-buffs-who]").invoke("text").should("match", /their own damage: [A-Za-z ]+ \d+ %/);
+    cy.get("[data-test-buffs-who]").invoke("text").should("match", /their own damage: [A-Za-z ]+ \d+%/);
     cy.get("[data-test-buffs-fit]").should("not.contain.text", "how much is in their brief");
   });
 

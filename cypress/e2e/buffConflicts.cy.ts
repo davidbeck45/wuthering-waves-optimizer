@@ -69,7 +69,7 @@ describe("buffs that cannot be on together", () => {
     }
     cy.get(`${NOTICE} [data-test-buff-conflict-rotation] dt`).then(($dt) => expect([...$dt].map((el) => el.textContent)).to.deep.equal(["Both on, as saved", "Only Schemata of Runes", "Only Soliskin Vitality"]));
     cy.get(`${NOTICE} [data-test-buff-conflict-team]`).should("contain.text", "Team Sigrika · Qiuyuan + Lucilla");
-    cy.get(`${NOTICE}`).should("contain.text", "Average damage per rotation").and("contain.text", "enemy level 100 at 20 % RES");
+    cy.get(`${NOTICE}`).should("contain.text", "Average damage per rotation").and("contain.text", "enemy level 100 at 20% RES");
     // his own description of each, for choosing
     cy.get(`${NOTICE} details.bcn-what > summary`).click();
     cy.get(`${NOTICE} details.bcn-what`).should("contain.text", "at least 30 points of Soliskin Vitality").and("contain.text", "(saved at 60)");

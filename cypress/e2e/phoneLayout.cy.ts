@@ -200,7 +200,7 @@ describe("phone layout", () => {
     };
     whole("YangyangXuanling", "Xuanling", "Yangyang: Xuanling");
     whole("Cartethyia", "Cartethyia", "Cartethyia");
-    expectNoHorizontalScroll("/build-team plan at 130 %");
+    expectNoHorizontalScroll("/build-team plan at 130%");
   });
 
   it("keeps the wuwa_calc rankings page inside the viewport with its phone controls", () => {
@@ -350,7 +350,7 @@ describe("phone layout", () => {
       expect(r.right, "action card inside the screen").to.be.at.most(412);
       // a card listing its own buff overrides (the fixture's first action has 16) is as tall as its list. 300 + one row:
       // Ryan's frames chip has been on every card since #688
-      if (!$card.find(".rotation__action__unified-chips").length) expect(r.height, "action card height at 412 px / 130 %").to.be.at.most(340);
+      if (!$card.find(".rotation__action__unified-chips").length) expect(r.height, "action card height at 412 px / 130%").to.be.at.most(340);
     });
     expectNoHorizontalScroll("/ rotation detail (v3)");
     cy.visit("/updates", seed);
@@ -655,7 +655,7 @@ describe("phone layout", () => {
       });
       cy.get('[data-test-toa-tab="plan"]').click();
       cy.get("[data-test-toa-stage]").should("have.length", 12);
-      expectNoHorizontalScroll(`/endgame plan ${width} px / ${fontScale * 100} %`);
+      expectNoHorizontalScroll(`/endgame plan ${width} px / ${fontScale * 100}%`);
       // "Plan 3★" stays on one line inside its tab (it wrapped onto the summary line at 360 px / 130 %)
       cy.get("[data-test-toa-tab]").each(($tab) => {
         const tab = $tab[0];
@@ -1268,7 +1268,7 @@ describe("phone layout", () => {
     });
     cy.get("[data-test-live-result-attacks-expand-all]").scrollIntoView();
     cy.get(".live-result-attacks .toolbar button").filter(":visible").should("have.length", 4).each(($button) => {
-      expect($button[0].offsetHeight, `"${$button.text().trim()}" is 44 px tall (its box: DaisyUI pops a new button in from 95 %)`).to.be.at.least(44);
+      expect($button[0].offsetHeight, `"${$button.text().trim()}" is 44 px tall (its box: DaisyUI pops a new button in from 95%)`).to.be.at.least(44);
     });
     cy.get(".live-result-attacks .toolbar").should(($bar) => {
       expect($bar[0].getBoundingClientRect().height, "Pins, Expand all and Collapse all share one line").to.be.below(60);
@@ -1316,7 +1316,7 @@ describe("phone layout", () => {
         expect(range.getBoundingClientRect().bottom, `"${badge.textContent!.trim()}" inside its pill`).to.be.at.most(badge.getBoundingClientRect().bottom + 1);
       }
       const use = row.querySelector("[data-test-recommended-teams-use]");
-      if (use) expect((use as HTMLElement).offsetHeight, "Use team is 44 px tall (its box: DaisyUI pops a new button in from 95 %)").to.be.at.least(44);
+      if (use) expect((use as HTMLElement).offsetHeight, "Use team is 44 px tall (its box: DaisyUI pops a new button in from 95%)").to.be.at.least(44);
     });
     cy.get("[data-test-recommended-teams-filter]").each(($filter) => {
       expect($filter[0].offsetHeight, `the "${$filter.text().trim()}" filter is 44 px tall`).to.be.at.least(44);
@@ -1455,7 +1455,7 @@ describe("phone layout", () => {
       const width = $chips[0]!.ownerDocument.documentElement.clientWidth;
       for (const chip of $chips) expect(chip.getBoundingClientRect().right, `"${chip.textContent!.trim()}" inside the screen`).to.be.at.most(width + 1);
     });
-    expectNoHorizontalScroll("/my-rankings at 160 %");
+    expectNoHorizontalScroll("/my-rankings at 160%");
   });
   it("keeps the Pull advisor's \"Check <name> on my account\" buttons inside 360 px at 130 % text", () => {
     // 375 px: Electron's 15 px scrollbar leaves the page the 360 px of the phone

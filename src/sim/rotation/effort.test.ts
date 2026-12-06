@@ -290,8 +290,8 @@ describe("span: a stretch of the fight, measured", () => {
   });
 
   it("says above or below the fight's DPS in whole percents", () => {
-    expect(vsFightText({ vsFight: 1.124 })).toBe("12\u00a0% above the fight's DPS");
-    expect(vsFightText({ vsFight: 0.92 })).toBe("8\u00a0% below the fight's DPS");
+    expect(vsFightText({ vsFight: 1.124 })).toBe("12% above the fight's DPS");
+    expect(vsFightText({ vsFight: 0.92 })).toBe("8% below the fight's DPS");
     expect(vsFightText({ vsFight: 1.004 })).toBe("the fight's own DPS");
     expect(vsFightText({ vsFight: null })).toBeNull();
   });

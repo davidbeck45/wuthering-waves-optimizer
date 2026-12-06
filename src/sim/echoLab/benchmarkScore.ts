@@ -30,9 +30,9 @@ import { erBenchmarkNote, erFactorFor, erReferenceCounts, erRollsToFloor } from 
 export const REFERENCE_SHAPE = [5, 5, 2, 2, 2] as const;
 
 export const BENCHMARK_NOTES = [
-  "100 % = Riley31415's ChemX32 spread (wuwa_calc): 5/5/2/2/2 median rolls over Crit Rate, Crit DMG and the three stats the engine values most on this build without substats, one median roll of every other stat — 24 of 25 rolls.",
-  "200 % = 25 best-tier rolls, each placed where the engine gains most; at most one line of a stat per echo.",
-  "0 % = the same echoes with every substat line removed (main stats, sets and main echo kept).",
+  "100% = Riley31415's ChemX32 spread (wuwa_calc): 5/5/2/2/2 median rolls over Crit Rate, Crit DMG and the three stats the engine values most on this build without substats, one median roll of every other stat — 24 of 25 rolls.",
+  "200% = 25 best-tier rolls, each placed where the engine gains most; at most one line of a stat per echo.",
+  "0% = the same echoes with every substat line removed (main stats, sets and main echo kept).",
   "Energy Regen reads as worth nothing to the static engine, so the references spend no rolls chasing it.",
 ] as const;
 

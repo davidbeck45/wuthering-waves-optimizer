@@ -55,7 +55,7 @@ describe("Riley's Tier List and Value pages inside the app", () => {
     // his README (it names a frame-data site) stays hidden; the line says what the figures are
     cy.get(".wt-riley-tierlist [data-note='readme']").should("not.be.visible");
     cy.get("[data-test-riley-about] summary").click();
-    cy.get("[data-test-riley-about]").should("contain.text", "damage per rotation").and("contain.text", "20 % resistance").and("not.contain.text", "wuwalab");
+    cy.get("[data-test-riley-about]").should("contain.text", "damage per rotation").and("contain.text", "20% resistance").and("not.contain.text", "wuwalab");
     // the app is not reloaded by his hash handling: a marker on the window survives
     cy.window().then((win) => { (win as unknown as { wtMarker: number }).wtMarker = 7; });
     cy.get(".wt-riley-tierlist .trow a.tcard").first().click();

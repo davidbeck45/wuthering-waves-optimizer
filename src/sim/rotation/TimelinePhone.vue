@@ -8,7 +8,7 @@
           <MemberAvatar :app-key="m.appKey" :name="m.name" :hue="hueOf(i)" :size="20" />
           <div class="min-w-0">
             <div class="text-xs font-semibold truncate rv-hue-text leading-tight" :style="{ '--hue': hueOf(i) }">{{ m.name }}</div>
-            <div class="text-[10px] opacity-60 tabular-nums leading-tight">{{ Math.round(fieldShare(i) * 100) }} % field</div>
+            <div class="text-[10px] opacity-60 tabular-nums leading-tight">{{ Math.round(fieldShare(i) * 100) }}% field</div>
           </div>
         </div>
       </div>
@@ -77,7 +77,7 @@
           <div class="flex items-baseline gap-2 text-xs min-w-0">
             <span class="size-2 rounded-full shrink-0 rv-hue-dot self-center" :style="{ '--hue': hueOfName(row.track.source) }"></span>
             <span class="truncate flex-1" :title="row.track.name">{{ row.track.source && row.track.name.startsWith(`${row.track.source}: `) ? row.track.name.slice(row.track.source.length + 2) : row.track.name }}</span>
-            <span class="tabular-nums shrink-0" :class="row.always ? 'italic opacity-60' : 'font-semibold'">{{ row.always ? "always" : `${Math.round(row.up * 100)} %` }}</span>
+            <span class="tabular-nums shrink-0" :class="row.always ? 'italic opacity-60' : 'font-semibold'">{{ row.always ? "always" : `${Math.round(row.up * 100)}%` }}</span>
           </div>
           <div class="relative mt-0.5 h-1.5 rounded-full bg-base-300 overflow-hidden">
             <span v-for="(w, k) in row.bars" :key="k" class="absolute inset-y-0 rv-hue-dot" :style="{ left: `${w.l}%`, width: `${w.w}%`, '--hue': hueOfName(row.track.source) }"></span>

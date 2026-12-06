@@ -114,7 +114,7 @@
                   <button type="button" class="an-seg__btn" :aria-pressed="sortBy === 'rotation'" data-test-anatomy-sort="rotation" @click="sortBy = 'rotation'">Rotation</button>
                 </div>
               </div>
-              <p class="an__note">Each factor one step up, run through the calculator on a copy of this build. A step is one mid substat roll where the game has that substat, a skill level or a stack, otherwise a +{{ BUFF_STEP }} % buff.</p>
+              <p class="an__note">Each factor one step up, run through the calculator on a copy of this build. A step is one mid substat roll where the game has that substat, a skill level or a stack, otherwise a +{{ BUFF_STEP }}% buff.</p>
               <div v-if="movesLoading" class="an__wait an__wait--small" role="status" data-test-anatomy-moves-loading>
                 <span class="loading loading-spinner loading-xs" aria-hidden="true"></span>
                 <span>Running each step…</span>

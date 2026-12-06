@@ -101,7 +101,7 @@ export function reasonText(row: Pick<EchoVerdict, "reason" | "upgradeFor" | "wor
     upgrade: row.upgradeFor.length > 1 ? `Upgrade for ${row.upgradeFor.length}` : "Upgrade",
     worn: row.wornBy.some(wearsNow) ? "Worn" : row.wornBy.some((w) => w.build) ? "In a saved build" : "Marked equipped",
     tune: "Worth tuning",
-    close: "Backup, within 2 %",
+    close: "Backup, within 2%",
     gamble: "Gamble to tune",
     "good-subs": "Good subs, no slot",
     "no-gain": "No gain anywhere",

@@ -115,7 +115,7 @@ const props = withDefaults(
     /** the box when no plan pays */
     keepText?: string;
   }>(),
-  { improveLabel: "to improve", keepText: "Keep as is: no re-roll gains even 0.05 % on average." },
+  { improveLabel: "to improve", keepText: "Keep as is: no re-roll gains even 0.05% on average." },
 );
 
 const result = computed<RerollAdviceResult | null>(() => (props.advice && !("error" in props.advice) ? props.advice : null));

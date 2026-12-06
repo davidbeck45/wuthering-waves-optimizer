@@ -41,7 +41,7 @@ export function engineSummary(input: EngineSummaryInput): EngineSummaryPart[] {
   if (!input.ready) return [part("status", "Scoring this build on its best rotation…")];
   const parts: EngineSummaryPart[] = [];
   // a bare percentage says nothing: the scale goes with it
-  if (input.score !== null) parts.push(part("benchmark", "Benchmark", pct(input.score, 0), "(100 % = a realistic spread)"));
+  if (input.score !== null) parts.push(part("benchmark", "Benchmark", pct(input.score, 0), "(100% = a realistic spread)"));
   else parts.push(part("benchmark", "No benchmark for this build"));
   if (input.erShort) parts.push(part("er", "Energy Regen", "short", "", true));
   const { running, done, total } = input.reroll;

@@ -24,14 +24,14 @@
             <div class="h-1.5 flex-1 rounded-full bg-base-300 overflow-hidden">
               <div class="h-full rv-hue-dot" :style="{ width: `${Math.round(m.share * 100)}%`, '--hue': hueOf(m.name) }"></div>
             </div>
-            <span class="text-[11px] tabular-nums opacity-70 shrink-0">{{ Math.round(m.share * 100) }} %<span class="max-sm:hidden"> of DPS</span></span>
+            <span class="text-[11px] tabular-nums opacity-70 shrink-0">{{ Math.round(m.share * 100) }}%<span class="max-sm:hidden"> of DPS</span></span>
           </div>
         </div>
       </div>
     </div>
     <!-- Riley scores a Tune Break slot beside the members: its part of the DPS, so the shares above add up -->
     <div v-for="r in rest" :key="r.name" class="-mt-1 text-xs opacity-70" data-test-rotation-share-rest>
-      + {{ r.name }}: {{ Math.round(r.share * 100) }} % of team DPS ({{ int(r.dps) }} DPS, dealt by the team's {{ r.name }}, not by one member)
+      + {{ r.name }}: {{ Math.round(r.share * 100) }}% of team DPS ({{ int(r.dps) }} DPS, dealt by the team's {{ r.name }}, not by one member)
     </div>
 
     <div class="flex flex-wrap items-center gap-x-5 gap-y-2">

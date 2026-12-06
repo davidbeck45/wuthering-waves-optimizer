@@ -108,7 +108,7 @@ describe("the guard: a team the plan would lower keeps today's builds", () => {
     expect(cart.after).toBeFalsy();
     expect(memberNote(cart)).toMatch(/^Keeps today's build: with the plan's builds team 2 read lower than it does today\./);
     const [note] = guardNotes(guarded);
-    const below = `${((1 - unguarded.teams[1]!.after / guarded.teams[1]!.before) * 100).toFixed(1)} %`;
+    const below = `${((1 - unguarded.teams[1]!.after / guarded.teams[1]!.before) * 100).toFixed(1)}%`;
     expect(note!.team).toBe(1);
     expect(note!.line).toBe(`Team 2 (Cartethyia · Ciaccona + Chisa) stays as it is: the plan's builds read ${below} lower there than the builds it runs today.`);
     expect(note!.card).toBe(`Stays as it is. With the plan's builds it read ${fmtInt(unguarded.teams[1]!.after)} damage per rotation, ${below} below today's ${fmtInt(guarded.teams[1]!.before)}, so Cartethyia keeps today's build and no other build takes their echoes.`);
@@ -187,15 +187,15 @@ describe("the review's words for a team that stays as it is (accountView.ts guar
     const [whole, part] = guardNotes(r);
     expect(whole).toEqual({
       team: 1,
-      line: "Team 2 (Xuanling · Suisui + Chisa) stays as it is: the plan's builds read 2.6 % lower there than the builds it runs today.",
-      card: "Stays as it is. With the plan's builds it read 5,412,300 damage per rotation, 2.6 % below today's 5,556,247, so Xuanling, Suisui and Chisa keep today's builds and no other build takes their echoes.",
+      line: "Team 2 (Xuanling · Suisui + Chisa) stays as it is: the plan's builds read 2.6% lower there than the builds it runs today.",
+      card: "Stays as it is. With the plan's builds it read 5,412,300 damage per rotation, 2.6% below today's 5,556,247, so Xuanling, Suisui and Chisa keep today's builds and no other build takes their echoes.",
     });
     // "stays as it is" is not said of a team that still wears a build planned in an earlier team; and a loss too small
     // for one decimal is still said as a loss, never "0.0 %"
     expect(part).toEqual({
       team: 2,
-      line: "Team 3 (Sigrika · Mornye + Lucilla): Sigrika and Lucilla keep today's builds, because with new ones the team read less than 0.1 % lower than it does today.",
-      card: "Sigrika and Lucilla keep today's builds: with new ones it read 1,999,500 damage per rotation, less than 0.1 % below today's 2,000,000. No other build takes their echoes. Mornye (planned in team 1) still wears a new build here.",
+      line: "Team 3 (Sigrika · Mornye + Lucilla): Sigrika and Lucilla keep today's builds, because with new ones the team read less than 0.1% lower than it does today.",
+      card: "Sigrika and Lucilla keep today's builds: with new ones it read 1,999,500 damage per rotation, less than 0.1% below today's 2,000,000. No other build takes their echoes. Mornye (planned in team 1) still wears a new build here.",
     });
     expect(guardNotes({ ...r, guard: [] })).toEqual([]);
     // the headline counts the Save's builds and the members the search left on today's echoes: none of the five set back

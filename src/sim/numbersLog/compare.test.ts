@@ -331,10 +331,10 @@ describe("the card's three biggest moves", () => {
 
 describe("the words for a change and a time", () => {
   it("writes the share with a sign and one decimal, and a tiny one as 'under 0.1 %'", () => {
-    expect(changeText(0.0304)).toBe("+3.0 %");
-    expect(changeText(-0.1239)).toBe("−12.4 %");
-    expect(changeText(0.0004)).toBe("up under 0.1 %");
-    expect(changeText(-0.0004)).toBe("down under 0.1 %");
+    expect(changeText(0.0304)).toBe("+3.0%");
+    expect(changeText(-0.1239)).toBe("−12.4%");
+    expect(changeText(0.0004)).toBe("up under 0.1%");
+    expect(changeText(-0.0004)).toBe("down under 0.1%");
     expect(changeText(null)).toBeNull();
   });
 

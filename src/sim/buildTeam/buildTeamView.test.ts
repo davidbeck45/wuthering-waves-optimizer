@@ -50,9 +50,9 @@ const outcome = (over: Partial<MemberOutcome> = {}): MemberOutcome => ({
 
 describe("build-team view model", () => {
   it("formats deltas and their tone", () => {
-    expect(deltaText(100, 103.2)).toBe("+3.2 %");
-    expect(deltaText(100, 98.5)).toBe("−1.5 %");
-    expect(deltaText(100, 100.01)).toBe("±0 %");
+    expect(deltaText(100, 103.2)).toBe("+3.2%");
+    expect(deltaText(100, 98.5)).toBe("−1.5%");
+    expect(deltaText(100, 100.01)).toBe("±0%");
     expect(deltaTone(100, 103)).toBe("up");
     expect(deltaTone(100, 99)).toBe("down");
     expect(deltaTone(0, 5)).toBe("flat");
@@ -82,7 +82,7 @@ describe("build-team view model", () => {
 
   it("explains a damage loss that buys the ER the loop needs", () => {
     const notes = resultNotes(outcome(), plan());
-    expect(notes[0]!.text).toMatch(/4\.4 points short of the 115\.2 %/);
+    expect(notes[0]!.text).toMatch(/4\.4 points short of the 115\.2%/);
     expect(erBand(outcome())).toBe("met");
     expect(erBand(outcome({ erMet: false }))).toBe("short");
     expect(erBand(outcome({ erFloor: null }))).toBe("none");
@@ -100,11 +100,11 @@ describe("build-team view model", () => {
     // with the plan's sets off the search looked at every set: there are no "these sets" to name
     expect(unreachable[0]!.text).toMatch(/^No build reaches/);
     const inSets = resultNotes(outcome({ erMet: false, erUnreachable: true, erFloor: 240, constraints: { allowedSets: ["RejuvenatingGlow"] } as MemberOutcome["constraints"] }), plan());
-    expect(inSets[0]!.text).toMatch(/^No build of these sets reaches 240\.0 %/);
+    expect(inSets[0]!.text).toMatch(/^No build of these sets reaches 240\.0%/);
     // the search read the build as meeting the floor and the character screen says no: nothing searched for the most ER
     const misread = resultNotes(outcome({ erMet: false, erUnreachable: false, erFloor: 230 }), plan());
     expect(misread[0]!.tone).toBe("error");
-    expect(misread[0]!.text).toMatch(/^Short of 230\.0 % Energy Regen on the character screen/);
+    expect(misread[0]!.text).toMatch(/^Short of 230\.0% Energy Regen on the character screen/);
     expect(misread[0]!.text).not.toMatch(/most ER found|No build/);
     const same = resultNotes(outcome({ sameEchoes: true, keptCurrent: true, buffDefaults: ["PactofNeonlightLeap"] }), plan());
     expect(same.some((n) => /Same echoes/.test(n.text))).toBe(true);
@@ -143,8 +143,8 @@ describe("build-team view model", () => {
   });
 
   it("reads the role from Riley's share", () => {
-    expect(roleLine({ mainDps: true, share: 0.87 })).toBe("Main DPS · 87 % of team DPS");
-    expect(roleLine({ mainDps: false, share: 0.0127 })).toBe("Support · 1.3 % of team DPS");
+    expect(roleLine({ mainDps: true, share: 0.87 })).toBe("Main DPS · 87% of team DPS");
+    expect(roleLine({ mainDps: false, share: 0.0127 })).toBe("Support · 1.3% of team DPS");
     expect(roleLine({ mainDps: false, share: null })).toBe("Support");
   });
 });
@@ -262,14 +262,14 @@ describe("the review under the Save's ticks", () => {
   it("says what the total counts unless it is every new build", () => {
     const r = { members: [built(0), built(1), built(2)], team: { before: 6_830_000, after: 6_520_000, dpsBefore: null, dpsAfter: null } };
     expect(teamTickNote(r, [true, true, true])).toBeNull();
-    expect(teamTickNote(r, [true, false, false])).toBe("Counts the 1 build ticked for Save. All 3 new builds: 6.52M (−4.5 %).");
-    expect(teamTickNote(r, [true, true, false])).toBe("Counts the 2 builds ticked for Save. All 3 new builds: 6.52M (−4.5 %).");
-    expect(teamTickNote(r, [false, false, false])).toBe("Nothing ticked for Save, so the team stays as it is. All 3 new builds: 6.52M (−4.5 %).");
+    expect(teamTickNote(r, [true, false, false])).toBe("Counts the 1 build ticked for Save. All 3 new builds: 6.52M (−4.5%).");
+    expect(teamTickNote(r, [true, true, false])).toBe("Counts the 2 builds ticked for Save. All 3 new builds: 6.52M (−4.5%).");
+    expect(teamTickNote(r, [false, false, false])).toBe("Nothing ticked for Save, so the team stays as it is. All 3 new builds: 6.52M (−4.5%).");
   });
 
   it("names one build as that, and a member without a build counts for nothing", () => {
     const r = { members: [built(0), skipped], team: { before: 100, after: 110, dpsBefore: null, dpsAfter: null } };
-    expect(teamTickNote(r, [false, false])).toBe("Nothing ticked for Save, so the team stays as it is. The new build: 110 (+10.0 %).");
+    expect(teamTickNote(r, [false, false])).toBe("Nothing ticked for Save, so the team stays as it is. The new build: 110 (+10.0%).");
     expect(teamTickNote(r, [true, false])).toBeNull();
     expect(teamTickNote({ ...r, team: null }, [false, false])).toBeNull();
   });
@@ -307,8 +307,8 @@ describe("the Save's ticks, judged on the team (hunt round 2, M1)", () => {
     const pick = await bestSaveTicks(members, TODAY, totals({ "10": TODAY * 1.0002, "01": 6480000, "11": 6497900 }).totalOf);
     expect(pick).toEqual({ ticks: [false, false], why: "none" });
     const team = { before: TODAY, after: 6497900, dpsBefore: null, dpsAfter: null };
-    expect(teamTickNote({ members, team }, pick!.ticks, pick!.why)).toBe("No set of these new builds reads higher than the team as it is, so none is ticked for Save. All 2 new builds: 6.50M (−15.2 %).");
-    expect(teamTickNote({ members: [xuan()], team }, [false], "none")).toBe("The new build does not read higher than the team as it is, so it is not ticked for Save. The new build: 6.50M (−15.2 %).");
+    expect(teamTickNote({ members, team }, pick!.ticks, pick!.why)).toBe("No set of these new builds reads higher than the team as it is, so none is ticked for Save. All 2 new builds: 6.50M (−15.2%).");
+    expect(teamTickNote({ members: [xuan()], team }, [false], "none")).toBe("The new build does not read higher than the team as it is, so it is not ticked for Save. The new build: 6.50M (−15.2%).");
     // unticked by hand, the plain line stays
     expect(teamTickNote({ members, team }, [false, false], "best")).toContain("Nothing ticked for Save, so the team stays as it is.");
   });
@@ -348,11 +348,11 @@ describe("what the ticked builds change (teamtools-02)", () => {
   const SONG = "SongofFeatheredTrace5SetChongming";
   it("says a review with today's echoes is a set bonus switched on, and names the button for it", () => {
     const m = outcome({ characterId: "YangyangXuanling", sameEchoes: true, keptCurrent: false, buffDefaults: [SONG] });
-    const note = teamChangeNote([m], [true], "+3.0 %")!;
-    expect(note.text).toBe("Same echoes. Xuanling's saved build had Song of Feathered Trace 5pc (Chongming) switched off; switching it on adds 3.0 %.");
+    const note = teamChangeNote([m], [true], "+3.0%")!;
+    expect(note.text).toBe("Same echoes. Xuanling's saved build had Song of Feathered Trace 5pc (Chongming) switched off; switching it on adds 3.0%.");
     expect(note.saveLabel).toBe("Switch the set bonus on");
     // a main-echo buff, and two of them
-    expect(teamChangeNote([outcome({ sameEchoes: true, buffDefaults: ["Abc:Def"] })], [true], "+1.0 %")!.saveLabel).toBe("Switch the buff on");
+    expect(teamChangeNote([outcome({ sameEchoes: true, buffDefaults: ["Abc:Def"] })], [true], "+1.0%")!.saveLabel).toBe("Switch the buff on");
     expect(teamChangeNote([outcome({ sameEchoes: true, buffDefaults: [SONG, "WindwardPilgrimage5SetCritRate"] })], [true], "")!.saveLabel).toBe("Switch the set bonuses on");
     // no figure yet: no change clause, nothing invented
     expect(teamChangeNote([m], [true], "")!.text).toBe("Same echoes. Xuanling's saved build had Song of Feathered Trace 5pc (Chongming) switched off.");
@@ -361,12 +361,12 @@ describe("what the ticked builds change (teamtools-02)", () => {
   it("splits a review with new echoes from the buff it also switches on, and says nothing for new echoes alone", () => {
     const newEchoes = outcome({ slot: 0, characterId: "Aemeath" });
     const buffed = outcome({ slot: 1, characterId: "Mornye", buffDefaults: [SONG] });
-    const note = teamChangeNote([newEchoes, buffed], [true, true], "+4.0 %")!;
+    const note = teamChangeNote([newEchoes, buffed], [true, true], "+4.0%")!;
     expect(note.text).toBe("New echoes, and part of the change is a buff switched on: Mornye's saved build had Song of Feathered Trace 5pc (Chongming) switched off.");
     expect(note.saveLabel).toBeNull();
-    expect(teamChangeNote([newEchoes], [true], "+4.0 %")).toBeNull();
+    expect(teamChangeNote([newEchoes], [true], "+4.0%")).toBeNull();
     // an unticked member's buff is not what Save does
-    expect(teamChangeNote([newEchoes, buffed], [true, false], "+4.0 %")).toBeNull();
-    expect(teamChangeNote([newEchoes], [false], "+4.0 %")).toBeNull();
+    expect(teamChangeNote([newEchoes, buffed], [true, false], "+4.0%")).toBeNull();
+    expect(teamChangeNote([newEchoes], [false], "+4.0%")).toBeNull();
   });
 });

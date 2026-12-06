@@ -345,7 +345,7 @@ describe("reading a backup back", () => {
 
 describe("the stored form", () => {
   it("gzip where the browser has it: smaller, and back to the same text, names with accents included", async () => {
-    const text = JSON.stringify({ echo: "Jué", note: "x".repeat(5000), sign: "≥ 70 %" });
+    const text = JSON.stringify({ echo: "Jué", note: "x".repeat(5000), sign: "≥ 70%" });
     const packed = await pack(text);
     expect(packed.enc).toBe("gzip");
     expect(packed.bytes).toBeLessThan(text.length / 4);

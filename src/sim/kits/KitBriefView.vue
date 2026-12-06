@@ -80,7 +80,7 @@
           </p>
           <p class="kit-muted mt-1" data-test-kit-table-hint>
             Riley's table (Team rankings) opens on each team's average damage per rotation: tap the “Avg damage / rotation” heading there for team DPS.
-            For some teams the two differ, by up to about 6 %: the table shows his solver's estimate, this page the fight his engine plays with the same picks.
+            For some teams the two differ, by up to about 6%: the table shows his solver's estimate, this page the fight his engine plays with the same picks.
           </p>
           <p class="kit-muted mt-1">{{ basisText(file._meta) }}</p>
           <p class="kit-muted mt-1">{{ WHY_ENGINES_DIFFER }}</p>

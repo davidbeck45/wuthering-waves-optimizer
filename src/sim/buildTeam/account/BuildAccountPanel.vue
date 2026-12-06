@@ -162,7 +162,7 @@
         <p v-for="g in guard" :key="g.team" class="bt-summary__line ba-guard" data-test-build-account-guard>{{ g.line }}</p>
         <p class="bt-summary__line" data-test-build-account-search>{{ searchLine(result) }}</p>
         <p class="bt-summary__line">
-          {{ buildCountText(result.members, toSave.length, storedCount) }}, {{ result.moves.length }} echo{{ result.moves.length === 1 ? "" : "es" }} change hands, {{ secondsText(result.ms) }}. Numbers are this app's calculator: average damage per rotation on each team's rotation (enemy level 100, 20 % resistance, for every team, so a saved team with its own enemy reads differently on Teams). The split of echoes between members is a best effort (a heuristic), each member's build within it is the optimizer's exact best.
+          {{ buildCountText(result.members, toSave.length, storedCount) }}, {{ result.moves.length }} echo{{ result.moves.length === 1 ? "" : "es" }} change hands, {{ secondsText(result.ms) }}. Numbers are this app's calculator: average damage per rotation on each team's rotation (enemy level 100, 20% resistance, for every team, so a saved team with its own enemy reads differently on Teams). The split of echoes between members is a best effort (a heuristic), each member's build within it is the optimizer's exact best.
         </p>
       </section>
 
@@ -177,7 +177,7 @@
           </span>
           <span class="ba-team__nums">
             <span class="tabular-nums">{{ compactNum(t.before) }} → {{ compactNum(t.after) }}</span>
-            <span class="bt-delta" :class="`bt-delta--${deltaTone(t.before, t.after)}`" data-test-build-account-team-delta>{{ deltaText(t.before, t.after) || "±0 %" }}</span>
+            <span class="bt-delta" :class="`bt-delta--${deltaTone(t.before, t.after)}`" data-test-build-account-team-delta>{{ deltaText(t.before, t.after) || "±0%" }}</span>
           </span>
         </header>
         <p v-if="guardOf(t.index)" class="ba-team__kept" data-test-build-account-team-kept>{{ guardOf(t.index)!.card }}</p>
@@ -189,7 +189,7 @@
                 <span class="ba-member__name">{{ shortName(s.characterId) }}</span>
                 <template v-if="memberOf(s).after && memberOf(s).before">
                   <span class="ba-member__nums tabular-nums" :title="`${fmtInt(memberOf(s).before!.value)} → ${fmtInt(memberAfter(memberOf(s)))}`">{{ compactNum(memberOf(s).before!.value) }} → {{ compactNum(memberAfter(memberOf(s))) }}</span>
-                  <span class="bt-delta" :class="`bt-delta--${deltaTone(memberOf(s).before!.value, memberAfter(memberOf(s)))}`">{{ deltaText(memberOf(s).before!.value, memberAfter(memberOf(s))) || "±0 %" }}</span>
+                  <span class="bt-delta" :class="`bt-delta--${deltaTone(memberOf(s).before!.value, memberAfter(memberOf(s)))}`">{{ deltaText(memberOf(s).before!.value, memberAfter(memberOf(s))) || "±0%" }}</span>
                 </template>
               </div>
               <p v-if="memberOf(s).after" class="ba-member__line">

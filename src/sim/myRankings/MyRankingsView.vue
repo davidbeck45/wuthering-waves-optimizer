@@ -65,7 +65,7 @@
 
       <p v-if="ranking && !isRunning" class="mr-foot">
         Computed {{ new Date(ranking.computedAt).toLocaleString() }} · enemy level {{ ranking.enemy.enemyLevel }},
-        {{ Math.round(ranking.enemy.enemyResist * 100) }} % RES · {{ rotationsScored }} rotations and {{ ranking.teams.length }} teams scored.
+        {{ Math.round(ranking.enemy.enemyResist * 100) }}% RES · {{ rotationsScored }} rotations and {{ ranking.teams.length }} teams scored.
       </p>
     </template>
   </div>

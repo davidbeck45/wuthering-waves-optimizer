@@ -117,7 +117,7 @@ describe("build my team", () => {
           const [before, after] = $v.text().split("→").map((s) => s.trim());
           expect(after, "total with nothing ticked").to.eq(before);
         });
-        cy.get("[data-test-build-team-team-delta]").should("contain.text", "±0 %");
+        cy.get("[data-test-build-team-team-delta]").should("contain.text", "±0%");
         cy.wrap($ticked).check({ force: true });
         cy.get("[data-test-build-team-team-total] .bt-kpi__v").should("have.text", opened);
       });

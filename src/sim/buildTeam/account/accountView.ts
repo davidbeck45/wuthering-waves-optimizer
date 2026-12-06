@@ -9,8 +9,8 @@ import type { AccountStage } from "./useBuildAccount";
 /** "+3.2 %" / "−1.5 %" / "±0 %" of a ratio's change (1.032 → "+3.2 %"). */
 export function ratioText(ratio: number, digits = 1): string {
   const d = (ratio - 1) * 100;
-  if (!Number.isFinite(d) || Math.abs(d) < 0.05) return "±0 %";
-  return `${d > 0 ? "+" : "−"}${Math.abs(d).toFixed(digits)} %`;
+  if (!Number.isFinite(d) || Math.abs(d) < 0.05) return "±0%";
+  return `${d > 0 ? "+" : "−"}${Math.abs(d).toFixed(digits)}%`;
 }
 
 export const ratioTone = (ratio: number): "up" | "down" | "flat" => (Math.abs(ratio - 1) < 0.0005 ? "flat" : ratio > 1 ? "up" : "down");
@@ -108,9 +108,9 @@ export function memberNote(m: AccountMember, saved: SameEchoesSave | null = null
   else if (m.sameEchoes && saved === "active") notes.push(`same echoes as the build this team pins${m.fromBuild?.name ? ` (“${m.fromBuild.name}”)` : ""}, which is not the one worn now: saved as a new build and made active`);
   else if (m.sameEchoes && saved === "buffs") notes.push("same echoes as today, saved as a new build: they score more under this plan's buff settings");
   else if (m.sameEchoes) notes.push("keeps today's echoes");
-  if (m.erFloor != null && m.erMet && m.before?.menuEr != null && m.before.menuEr + 1e-6 < m.erFloor) notes.push(`now meets the ${m.erFloor.toFixed(1)} % Energy Regen need (today ${m.before.menuEr.toFixed(1)} %)`);
-  else if (m.erUnreachable) notes.push(`${m.erFloor?.toFixed(1)} % Energy Regen is out of reach with these echoes: the most ER found`);
-  else if (m.erMet === false) notes.push(`short of ${m.erFloor?.toFixed(1)} % Energy Regen on the character screen: the search counted a buff that isn't always on`);
+  if (m.erFloor != null && m.erMet && m.before?.menuEr != null && m.before.menuEr + 1e-6 < m.erFloor) notes.push(`now meets the ${m.erFloor.toFixed(1)}% Energy Regen need (today ${m.before.menuEr.toFixed(1)}%)`);
+  else if (m.erUnreachable) notes.push(`${m.erFloor?.toFixed(1)}% Energy Regen is out of reach with these echoes: the most ER found`);
+  else if (m.erMet === false) notes.push(`short of ${m.erFloor?.toFixed(1)}% Energy Regen on the character screen: the search counted a buff that isn't always on`);
   for (const n of teamBuffNotes(m)) notes.push(n.text.replace(/\.$/, ""));
   if (m.relaxed === "mainStats") notes.push("any main stat (the plan's ones ran out)");
   if (m.relaxed === "layout") notes.push("any cost layout (the plan's ran out)");
@@ -151,7 +151,7 @@ const listOf = (names: readonly string[]): string => (names.length < 2 ? (names[
 /** "2.6 %" below today, from the two totals; a loss under a twentieth of a percent is still a loss and is said as one. */
 function belowText(before: number, planned: number): string {
   const d = before > 0 ? (1 - planned / before) * 100 : 0;
-  return d < 0.05 ? "less than 0.1 %" : `${d.toFixed(1)} %`;
+  return d < 0.05 ? "less than 0.1%" : `${d.toFixed(1)}%`;
 }
 
 export interface GuardNote {

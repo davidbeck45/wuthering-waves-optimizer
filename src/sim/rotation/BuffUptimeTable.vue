@@ -46,7 +46,7 @@ import { xOf, type Scale } from "./timelineScale";
 const props = defineProps<{ model: RotationModel; scale: Scale; hues: Map<string, string> }>();
 
 const hideAlways = ref(false);
-const pct = (x: number): string => `${Math.round(x * 100)} %`;
+const pct = (x: number): string => `${Math.round(x * 100)}%`;
 const hueOfName = (name: string): string => props.hues.get(name) ?? "";
 /** "Lynae: Prismatic Overblast" from Lynae reads "Prismatic Overblast" — the dot carries whose it is (the tooltip the full name) */
 const shortBuff = (t: BuffTrack): string => (t.source && t.name.startsWith(`${t.source}: `) ? t.name.slice(t.source.length + 2) : t.name);

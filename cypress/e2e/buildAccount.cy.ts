@@ -143,7 +143,7 @@ describe("build my whole account", () => {
 
     // both of Cartethyia's teams would have read lower: each stays as it is, and the review says which and by how much
     cy.get("[data-test-build-account-guard]").should("have.length", 2);
-    cy.get("[data-test-build-account-guard]").first().should("contain.text", "Team 2 (Cartethyia · Ciaccona + Chisa) stays as it is").invoke("text").should("match", /read (\d+\.\d|less than 0\.1) % lower there/);
+    cy.get("[data-test-build-account-guard]").first().should("contain.text", "Team 2 (Cartethyia · Ciaccona + Chisa) stays as it is").invoke("text").should("match", /read (\d+\.\d|less than 0\.1)% lower there/);
     cy.get("[data-test-build-account-guard]").last().should("contain.text", "Team 3 (Cartethyia · Shorekeeper + Ciaccona) stays as it is");
     for (const team of [1, 2]) {
       cy.get(`[data-test-build-account-result-team="${team}"] [data-test-build-account-team-kept]`)
@@ -152,7 +152,7 @@ describe("build my whole account", () => {
         .invoke("text")
         .should("match", /it read [\d,]+ damage per rotation, .* below today's [\d,]+/);
       // the card's own figures: today and the plan are the same number
-      cy.get(`[data-test-build-account-result-team="${team}"] [data-test-build-account-team-delta]`).should("have.text", "±0 %");
+      cy.get(`[data-test-build-account-result-team="${team}"] [data-test-build-account-team-delta]`).should("have.text", "±0%");
       cy.get(`[data-test-build-account-result-team="${team}"] .ba-team__nums .tabular-nums`).invoke("text").then((text) => {
         const [today, plan] = text.split("→").map((x) => x.trim());
         expect(plan, `team ${team + 1} plan`).to.eq(today);

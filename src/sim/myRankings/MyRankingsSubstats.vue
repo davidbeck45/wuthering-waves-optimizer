@@ -9,7 +9,7 @@
     <p class="subs__help text-xs opacity-70 mb-1" data-test-my-rankings-substats-vs-insights>
       The calculator's Echo Insights panel shows other figures for the same roll: it measures the attack or rotation in its Live Result Bar, on the
       calculator's enemy. This list places the roll on an echo you wear and scores the best rotation on the ranking enemy (level
-      {{ RANKING_ENEMY.enemyLevel }}, {{ Math.round(RANKING_ENEMY.enemyResist * 100) }} % RES).
+      {{ RANKING_ENEMY.enemyLevel }}, {{ Math.round(RANKING_ENEMY.enemyResist * 100) }}% RES).
       <RouterLink :to="{ path: '/', query: { screen: 'echoes' } }" class="link link-primary whitespace-nowrap" data-test-my-rankings-substats-insights-link @click="openInsights">Open Echo Insights ›</RouterLink>
     </p>
     <details class="subs__help text-xs mb-2" data-test-my-rankings-substats-help>
@@ -20,8 +20,8 @@
         <li><b>Best roll</b>: the top tier, the most one line can pay.</li>
         <li><b>+1 tier</b>: one step up the tier ladder ({{ rollLabel(tierStep("CritRate"), false) }} Crit Rate, {{ rollLabel(tierStep("CritDMG"), false) }} Crit DMG, {{ rollLabel(tierStep("ATK_FLAT"), true) }} flat ATK). What a line you already have gains from rolling one tier higher — the gap between two echoes whose lines differ by one tier.</li>
         <li><b>The bar</b>: the expected gain next to the best substat's. A full bar is the stat to look for, an empty one does nothing on this rotation.</li>
-        <li>The gains do not follow the roll sizes: what a roll pays depends on what the build already has (Crit Rate past 100 % is wasted, a stat you stack pays a little less each time). Compare rolls, not points — every substat line on an echo is one roll.</li>
-        <li>A stat at +0.0 % does not feed this rotation. Energy Regen is a floor: the damage engine has no energy model, so it counts up to the need wuwa_calc measures for the character's saved teams (the Energy check) — below it an ER roll is worth the share of the deficit it closes, at or above it nothing.</li>
+        <li>The gains do not follow the roll sizes: what a roll pays depends on what the build already has (Crit Rate past 100% is wasted, a stat you stack pays a little less each time). Compare rolls, not points — every substat line on an echo is one roll.</li>
+        <li>A stat at +0.0% does not feed this rotation. Energy Regen is a floor: the damage engine has no energy model, so it counts up to the need wuwa_calc measures for the character's saved teams (the Energy check) — below it an ER roll is worth the share of the deficit it closes, at or above it nothing.</li>
       </ul>
     </details>
     <div v-if="state.running" class="text-sm"><span class="loading loading-spinner loading-xs"></span> scoring…</div>

@@ -210,8 +210,8 @@ function onMove(e: PointerEvent): void {
       return {
         member: g.member,
         name: run.members[g.member]!.name,
-        energy: e == null || !g.maxEnergy ? "—" : `${Math.round((e / g.maxEnergy) * 100)} %`,
-        concerto: c == null ? "—" : `${Math.round((c / g.maxConcerto) * 100)} %`,
+        energy: e == null || !g.maxEnergy ? "—" : `${Math.round((e / g.maxEnergy) * 100)}%`,
+        concerto: c == null ? "—" : `${Math.round((c / g.maxConcerto) * 100)}%`,
         energyFull: e != null && g.maxEnergy > 0 && e >= g.maxEnergy,
       };
     }),

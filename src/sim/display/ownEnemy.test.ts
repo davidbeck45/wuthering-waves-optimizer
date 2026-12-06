@@ -20,11 +20,11 @@ describe("a saved team's own enemy beside the rankings' enemy", () => {
   });
 
   it("names another level, another RES and a per-element RES too", () => {
-    expect(ownEnemyDifferences({ ...base, enemyLevel: 90, enemyResist: 0.1, strainStacks: 2 })).toEqual(["level 90", "10 % RES", "2 Tune Strain stacks"]);
+    expect(ownEnemyDifferences({ ...base, enemyLevel: 90, enemyResist: 0.1, strainStacks: 2 })).toEqual(["level 90", "10% RES", "2 Tune Strain stacks"]);
     expect(ownEnemyDifferences({ ...base, enemyResistByElement: { Fusion: 0.4 } })).toEqual(["its own RES per element"]);
   });
 
   it("the one-enemy label says there are no stacks, the word that tells it from Teams' label", () => {
-    expect(ONE_ENEMY_TEXT).toMatch(/level 100, 20 % RES, no stacks/);
+    expect(ONE_ENEMY_TEXT).toMatch(/level 100, 20% RES, no stacks/);
   });
 });

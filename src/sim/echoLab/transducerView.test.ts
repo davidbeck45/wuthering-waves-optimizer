@@ -132,7 +132,7 @@ describe("transducerView", () => {
   it("says in words why a row does not pay and how rare a result is", () => {
     expect(notWorthText({ pays: true, blocked: null, plan: null })).toBeNull();
     expect(notWorthText({ pays: false, blocked: "erFloor", plan: null })).toContain("Energy Regen the build needs");
-    expect(notWorthText({ pays: false, blocked: null, plan: null })).toContain("under 0.05 %");
+    expect(notWorthText({ pays: false, blocked: null, plan: null })).toContain("under 0.05%");
     expect(oneIn(0)).toBeNull();
     expect(oneIn(0.8)).toBe("almost every try");
     expect(oneIn(0.01)).toBe("1 try in 100");

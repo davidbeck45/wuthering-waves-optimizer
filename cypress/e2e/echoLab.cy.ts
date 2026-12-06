@@ -265,7 +265,7 @@ describe("Echo Lab", () => {
       .find('[data-test-echo-lab-engine-summary-part="benchmark"]', RUN)
       .should("be.visible")
       .invoke("text")
-      .should("match", /Benchmark \d+% \(100 % = a realistic spread\)/);
+      .should("match", /Benchmark \d+% \(100% = a realistic spread\)/);
     cy.get("@engine").find('[data-test-echo-lab-engine-summary-part="reroll"]', RUN).should("not.contain.text", "simulating").and("contain.text", "Re-roll first:");
     // what one more roll adds is Ryan's table on this panel (#693): the view no longer lists it, and sits above his
     cy.get("@engine").find("[data-test-echo-lab-engine-substats], [data-test-echo-lab-engine-substat]").should("not.exist");

@@ -98,7 +98,7 @@ const initials = (name: string): string =>
 
 const footNote = computed(() => {
   const parts: string[] = [];
-  if (props.model.teamsState === "teams") parts.push("Team damage: this app's engine on these builds, each team's own rotation, enemy level 100 with 20 % resistance");
+  if (props.model.teamsState === "teams") parts.push("Team damage: this app's engine on these builds, each team's own rotation, enemy level 100 with 20% resistance");
   if (props.model.showScores && props.model.tiles.some((t) => t.score)) parts.push("Build Score: substat quality of the five equipped echoes (* fewer than five)");
   parts.push("S = sequence, R = weapon refinement");
   return parts.join(" · ");

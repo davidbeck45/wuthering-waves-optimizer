@@ -104,5 +104,5 @@ export function erReferenceCounts(priority: readonly SubstatKey[], erRolls: numb
 export function erBenchmarkNote(need: number | null | undefined, erRolls = 1, team?: string): string {
   if (need == null) return "Energy Regen reads as worth nothing to the static engine, so the references spend no rolls chasing it.";
   const where = team ? ` (${team})` : "";
-  return `Energy Regen is a floor: ${showNeed(need).toFixed(1)}% is this character's need in the wuwa_calc loops of their saved teams and the teams you play${where}. Every build is scored as damage × (1 − ER deficit), and the 100 % reference spends ${erRolls} of its rolls on Energy Regen as wuwa_calc's ChemX32 does.`;
+  return `Energy Regen is a floor: ${showNeed(need).toFixed(1)}% is this character's need in the wuwa_calc loops of their saved teams and the teams you play${where}. Every build is scored as damage × (1 − ER deficit), and the 100% reference spends ${erRolls} of its rolls on Energy Regen as wuwa_calc's ChemX32 does.`;
 }

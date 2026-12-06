@@ -7,9 +7,9 @@
       The page packs the best account out of the ticked resonators: the teams with the most damage per rotation together,
       each resonator in one team (two for the 2-vigor supports, one Rover form at a time). For everyone not ticked, the
       figure is what owning them would add; for everyone ticked, what the account would lose without them. Neutral Matrix
-      Score is Riley's model of the Endstate Matrix on a neutral phase (no elements, a flat 20 % damage bonus); tap its
+      Score is Riley's model of the Endstate Matrix on a neutral phase (no elements, a flat 20% damage bonus); tap its
       heading for Account DPR, the packed teams' damage per rotation added up. Team damage at the Team Cost you pick, every
-      Matrix Buff on, ChemX32 substats, enemy level 100 at 20 % resistance. Damage only. A figure that is a link opens the
+      Matrix Buff on, ChemX32 substats, enemy level 100 at 20% resistance. Damage only. A figure that is a link opens the
       team that earns it.
       <span class="block mt-1">Not the same as Convene › <RouterLink to="/convene?tab=advisor" class="link">Pull advisor</RouterLink>,
       which answers for one resonator at a time on the app's own engine with your real builds and echoes, or

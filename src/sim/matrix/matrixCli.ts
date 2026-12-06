@@ -114,13 +114,13 @@ export function printMatrix(r: MatrixCliResult): void {
   const ends = roundEnds();
   console.log(
     `Riley's neutral model: each team's DPR × ${MATRIX_ROTATIONS} rotations × ${MATRIX_CIRCUIT} (the default Power Circuit) = ${n(plan.total * MATRIX_ROTATIONS * MATRIX_CIRCUIT)} damage; ` +
-      `that stops in round ${plan.reach.round} at boss ${plan.reach.boss} (${Math.round(plan.reach.into * 100)} % in). Rounds end at ${ends.map(n).join(" / ")} damage. No elements, no resistances: ▲ = Matrix Buff on.`,
+      `that stops in round ${plan.reach.round} at boss ${plan.reach.boss} (${Math.round(plan.reach.into * 100)}% in). Rounds end at ${ends.map(n).join(" / ")} damage. No elements, no resistances: ▲ = Matrix Buff on.`,
   );
   const unbuilt = [...new Set(plan.teams.flatMap((t) => t.members.filter((m) => !m.ownEchoes).map((m) => m.name)))];
   if (unbuilt.length) console.log(`° no echoes of their own in this export, read on Riley's standard build (ChemX32): ${unbuilt.join(", ")}. Leave them out with --exclude to plan on built resonators only.`);
   if (best) {
     const cost = costOfChoices(best, plan);
-    console.log(cost.dpr > 0 ? `Your choices cost ${n(cost.dpr)} DPR (${cost.share < 0.001 ? "under 0.1" : (cost.share * 100).toFixed(1)} %): the best plan reaches ${n(best.total)} DPR, score ${n(best.score)}.` : "Your choices cost nothing: this is also the best plan.");
+    console.log(cost.dpr > 0 ? `Your choices cost ${n(cost.dpr)} DPR (${cost.share < 0.001 ? "under 0.1" : (cost.share * 100).toFixed(1)}%): the best plan reaches ${n(best.total)} DPR, score ${n(best.score)}.` : "Your choices cost nothing: this is also the best plan.");
   }
   const PIN_WHY: Record<string, string> = { gone: "not a team this account can field", banned: "also ruled out", excluded: "a member is left out", limit: "the team limit was full with earlier pins", vigor: "an earlier pin uses a member's Vigor" };
   for (const id of plan.droppedPins) console.log(`Pin not honoured: ${id.split("+").map(nameOf).join(" + ")} (${PIN_WHY[plan.droppedWhy[id] ?? "gone"]})`);

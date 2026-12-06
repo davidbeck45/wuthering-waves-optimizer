@@ -81,7 +81,7 @@ const MIN_SHOWN = 0.0005;
 const TUNER_LINK: OwnLink = { label: "Open Tuner plan", to: { path: "/echo-lab", query: { tab: "plan" } } };
 const TUNER_NO_TEAM = "a Tuner's gain is an expectation over the lines still to roll, not one build the team can be scored on";
 const ER_NO_TEAM = "team damage doesn't count Energy Regen";
-const pct1 = (n: number): string => `${n.toFixed(1)} %`;
+const pct1 = (n: number): string => `${n.toFixed(1)}%`;
 const int = (n: number): string => Math.round(n).toLocaleString("en-US");
 const plural = (n: number, one: string, many = `${one}s`): string => `${n} ${n === 1 ? one : many}`;
 /** a team as the other /account lists title it: "Aemeath · Mornye + Lynae" for a synced wuwa_calc team */
@@ -214,7 +214,7 @@ export function tunerRows(state: TunerState): OwnRow[] {
         ownLabel: "expected own",
         ownDetail: `About +${compactNum(c.expectedDamage)} avg damage per rotation on ${characterShortName(c.characterId)}'s best rotation, on average over the rolls`,
         figure: null,
-        note: c.pKeep == null ? `Step ${s.order} of the Tuner plan.` : `Step ${s.order} of the Tuner plan · ${Math.round(c.pKeep * 100)} % chance it ends up better than the echo there.`,
+        note: c.pKeep == null ? `Step ${s.order} of the Tuner plan.` : `Step ${s.order} of the Tuner plan · ${Math.round(c.pKeep * 100)}% chance it ends up better than the echo there.`,
       };
     });
   }

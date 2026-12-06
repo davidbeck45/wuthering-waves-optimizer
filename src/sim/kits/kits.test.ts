@@ -364,7 +364,7 @@ describe("the model's readings", () => {
     expect(differsText(file.kits.Lily!, "Lily")).toBeNull();
     const t = differsText(beta, "Lily")!;
     expect(t.head).toBe("Riley's engine still has Lily's kit from the 3.8 beta, not the released game's.");
-    expect(t.rows[0]).toBe("Basic - Mend and Cleanse 1: hits for 74.28 % in his engine, 63.62 % in the released game");
+    expect(t.rows[0]).toBe("Basic - Mend and Cleanse 1: hits for 74.28% in his engine, 63.62% in the released game");
     expect(t.tail).toContain("uses the 3.8 beta numbers");
     expect(differsText({ differs: { why: "other data", rows: [{ cast: "A", calc: 10, row: "R", app: 12 }] } }, "X")!.head).toBe("Riley's engine holds other numbers for X than the released game.");
   });

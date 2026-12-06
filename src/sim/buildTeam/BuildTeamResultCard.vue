@@ -110,7 +110,7 @@ const buffPart = computed(() => {
   if (!b?.withRunBuffs || !(b.value > 0) || props.outcome.sameEchoes) return "";
   const buff = b.withRunBuffs / b.value - 1;
   if (Math.abs(buff) < 0.0005) return "";
-  return `${buff > 0 ? "+" : "−"}${Math.abs(buff * 100).toFixed(1)} % of it from buffs switched on`;
+  return `${buff > 0 ? "+" : "−"}${Math.abs(buff * 100).toFixed(1)}% of it from buffs switched on`;
 });
 const objectiveLabel = computed(() => {
   const o = props.outcome.objective;

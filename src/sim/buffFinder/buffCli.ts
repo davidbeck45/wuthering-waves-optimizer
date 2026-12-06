@@ -142,7 +142,7 @@ const clip = (s: string, n: number): string => (s.length > n ? `${s.slice(0, n -
 
 export function printBuffs(result: BuffsResult, table: (rows: string[][]) => string): void {
   if (result.for) {
-    const mix = result.for.mix.map(([t, p]) => `${t} ${p} %`).join(", ");
+    const mix = result.for.mix.map(([t, p]) => `${t} ${p}%`).join(", ");
     console.log(`Team buffs that fit ${result.for.name} (${result.for.element}${mix ? `; their own damage: ${mix}` : ""})`);
     console.log(`  ${result.for.basis}. Their own kit's buffs are left out.`);
   } else console.log(`Team buffs: ${result.rows.length} of ${result.total}`);
@@ -160,11 +160,11 @@ export function printBuffs(result: BuffsResult, table: (rows: string[][]) => str
           r.kind === "resonator" ? clip(r.name.replace(/^(?:Outro Skill|Outro|Inherent Skill|Sequence Node \d|S\d): /, (m) => (/^S|^Seq/.test(m) ? "" : m.startsWith("Outro") ? "Outro: " : "")), 50) : "",
           r.effects.join("; "),
           r.needs.join(", "),
-          r.coverage == null ? (result.for ? "reach not known" : "") : r.coverage >= 0.995 ? "all of it" : `${Math.round(r.coverage * 100)} % of it`,
+          r.coverage == null ? (result.for ? "reach not known" : "") : r.coverage >= 0.995 ? "all of it" : `${Math.round(r.coverage * 100)}% of it`,
         ]),
       ),
     );
   }
-  if (result.faint) console.log(`\n${result.faint} more reach under 5 % of ${result.for ? `${result.for.name}'s` : "their"} damage (not listed).`);
+  if (result.faint) console.log(`\n${result.faint} more reach under 5% of ${result.for ? `${result.for.name}'s` : "their"} damage (not listed).`);
   console.log("\nhave = on your account (a kit at the sequence it needs, a weapon somebody holds, 5 pieces of a set, an echo). Ordered within a group by what your account has, then by size; an order, not a damage estimate.");
 }

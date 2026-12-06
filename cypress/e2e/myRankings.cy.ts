@@ -93,7 +93,7 @@ describe("my roster rankings", () => {
       .should("contain.text", "Echo Insights")
       .and("contain.text", "Live Result Bar")
       .and("contain.text", "on an echo you wear")
-      .and("contain.text", "the best rotation on the ranking enemy (level 100, 20 % RES)");
+      .and("contain.text", "the best rotation on the ranking enemy (level 100, 20% RES)");
     cy.get("[data-test-my-rankings-substats-insights-link]").should("have.attr", "href", "/?screen=echoes");
 
     // every rotation tried, best first; the what-if result is still there when its tab comes back

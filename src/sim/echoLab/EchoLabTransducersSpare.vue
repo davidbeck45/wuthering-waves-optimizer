@@ -75,7 +75,7 @@
               <div><dt>Gain of one try, of their rotation damage</dt><dd class="el-up" data-test-tdx-spare-gain>{{ signedPct(row.plan.expectedGain, 2) }}</dd></div>
               <div><dt>Damage per Transducer</dt><dd data-test-tdx-spare-damage>{{ fmtInt(row.damagePerTransducer) }} a rotation</dd></div>
             </dl>
-            <p class="mt-1 text-xs opacity-70" data-test-tdx-spare-asis>{{ asIsText(row.spare.asIs, characterName(row.advice.characterId), (n) => `${(n * 100).toFixed(2)} %`) }}</p>
+            <p class="mt-1 text-xs opacity-70" data-test-tdx-spare-asis>{{ asIsText(row.spare.asIs, characterName(row.advice.characterId), (n) => `${(n * 100).toFixed(2)}%`) }}</p>
             <p v-if="sameSlot.get(row.key)" class="mt-1 text-xs" data-test-tdx-spare-same-slot>Aims at the same slot as #{{ sameSlot.get(row.key) }} above: only one of them can be worn there.</p>
             <p v-else-if="sameSlotOff.has(row.key)" class="mt-1 text-xs" data-test-tdx-spare-same-slot>Another spare the filters hide aims at the same slot: only one of them can be worn there.</p>
             <p v-if="row.erUnknown" class="el-er-short mt-1 text-xs">Re-rolls Energy Regen: the app knows no Energy Regen need for {{ characterName(row.advice.characterId) }} (in no saved team and no team you play).</p>
@@ -83,7 +83,7 @@
           </li>
         </ol>
         <p v-else-if="!running" class="mt-2 rounded-box border border-dashed border-base-300 px-3 py-4 text-center text-xs opacity-80" data-test-tdx-spare-no-rows>
-          {{ complete ? "No spare" : `No spare of the ${readCount} read so far` }} is expected to gain even 0.05 % of its resonator's rotation damage from a Transducer under these filters.
+          {{ complete ? "No spare" : `No spare of the ${readCount} read so far` }} is expected to gain even 0.05% of its resonator's rotation damage from a Transducer under these filters.
         </p>
         <p v-if="offCount" class="mt-2 text-xs opacity-70" data-test-tdx-spare-off>
           {{ offCount }} spare{{ offCount === 1 ? "" : "s" }} read {{ offCount === 1 ? "does" : "do" }} not pay under these filters: left out.

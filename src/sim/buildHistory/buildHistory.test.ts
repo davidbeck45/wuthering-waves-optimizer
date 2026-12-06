@@ -291,9 +291,9 @@ describe("the diff", () => {
     // the engine's own number for the changed record, through the inventory, is the version's
     const viaStore = await scoreRotation({ id: "x", name: rot.name, duration: rot.duration, actions: rot.actions.map((x: any, i: number) => ({ ...x, id: x.id ?? `x${i}`, buffs: x.buffs ?? [] })) } as any, "Cartethyia", { Cartethyia: changedCart().record }, RANKING_ENEMY, echoes);
     expect(db.avgDamage).toBe(viaStore.avgDamage);
-    expect(changeText(100, 105.4)).toBe("+5.4 %");
+    expect(changeText(100, 105.4)).toBe("+5.4%");
     expect(changeText(100, 100.01)).toBe("same");
-    expect(changeText(100, 98)).toBe("−2.0 %");
+    expect(changeText(100, 98)).toBe("−2.0%");
   });
 
   it("states each change as the difference of the two numbers it sits beside", () => {

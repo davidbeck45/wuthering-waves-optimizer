@@ -65,13 +65,13 @@ describe("what a pair does to the figures, read off the figures", () => {
     const rows = figureRows(pair(), fig(6_758_150, 6_380_883, 6_094_439, [7_187_788, 6_800_878, 6_492_783]));
     expect(rows.rotation!.map((r) => [r.label, r.text, r.change])).toEqual([
       ["Both on, as saved", "6,758,150", ""],
-      ["Only Schemata of Runes", "6,380,883", "5.6 % lower"],
-      ["Only Soliskin Vitality", "6,094,439", "9.8 % lower"],
+      ["Only Schemata of Runes", "6,380,883", "5.6% lower"],
+      ["Only Soliskin Vitality", "6,094,439", "9.8% lower"],
     ]);
-    expect(rows.team!.map((r) => r.change)).toEqual(["", "5.4 % lower", "9.7 % lower"]);
+    expect(rows.team!.map((r) => r.change)).toEqual(["", "5.4% lower", "9.7% lower"]);
     expect(figureRows(pair(), fig(1, 1, 1)).team).toBeNull();
     expect(againstSaved(1000, 1000)).toBe("the same");
-    expect(againstSaved(1012, 1000)).toBe("1.2 % higher");
+    expect(againstSaved(1012, 1000)).toBe("1.2% higher");
     expect(againstSaved(5, 0)).toBe("");
   });
 });

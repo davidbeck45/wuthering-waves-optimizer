@@ -104,7 +104,7 @@
         <EchoLabRerollLogButton :advice="best.advice" :plan="best.plan" />
         <p class="mt-2 text-xs opacity-70">Gains keep the better of the old and the new lines: you may discard a try, the Transducers are spent either way.</p>
       </article>
-      <p v-else-if="!running && rows.length" class="rounded-box border border-base-300 bg-base-100 p-4 text-sm" data-test-tdx-best-none>No echo under these filters is expected to gain even 0.05 % from a Transducer: keep them as they are.</p>
+      <p v-else-if="!running && rows.length" class="rounded-box border border-base-300 bg-base-100 p-4 text-sm" data-test-tdx-best-none>No echo under these filters is expected to gain even 0.05% from a Transducer: keep them as they are.</p>
 
       <!-- filters -->
       <div class="rounded-box border border-base-300 bg-base-100 p-3 text-sm" data-test-tdx-filters>

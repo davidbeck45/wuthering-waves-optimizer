@@ -239,7 +239,7 @@ export function trendChangeText(t: Trend, fmt: (n: number) => string, day: (at: 
   if (t.first.index === t.last.index) return `first recorded ${day(t.first.at)}, nothing to compare with yet`;
   if (!t.delta) return `no change since ${day(t.first.at)}`;
   const p = t.change === null ? null : Math.abs(t.change * 100);
-  const pct = p === null ? "" : `${p < 0.05 ? "under 0.1" : p.toFixed(1)} % of the first figure, `;
+  const pct = p === null ? "" : `${p < 0.05 ? "under 0.1" : p.toFixed(1)}% of the first figure, `;
   const abs = `${t.delta > 0 ? "+" : "−"}${fmt(Math.abs(t.delta))} damage`;
   return `${t.delta > 0 ? "up" : "down"} ${pct}${abs} since ${day(t.first.at)}`;
 }

@@ -9,7 +9,7 @@ export const FARM_ASSUMPTIONS = [
   "Main-stat drop odds are not modelled: no released source gives them per cost. Every figure is for an echo that drops with the main stat named.",
   "A fresh echo is a 5★ copy levelled to +25: five substat lines, five different types drawn uniformly from all thirteen (the game does not publish type odds), each at Kuro's published tier odds.",
   LINE_MODEL_NOTE,
-  "You keep the new echo only when it beats the one there now; the Tuners and EXP of a try are spent either way, and feeding a failed try back (75 % of its EXP, 30 % of its Tuners) is not counted.",
+  "You keep the new echo only when it beats the one there now; the Tuners and EXP of a try are spent either way, and feeding a failed try back (75% of its EXP, 30% of its Tuners) is not counted.",
   "The build's cost layout and set bonuses stay: the farmed echo has the slot's cost, the main slot takes another copy of the main echo, and the Sonata keeps every bonus the build has.",
   "Team figures re-score the character's strongest team you can field, as My account does; the team engine scores damage only, so Energy Regen and healing count for nothing there.",
 ] as const;

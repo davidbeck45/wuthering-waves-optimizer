@@ -27,7 +27,7 @@ describe("over time: the lines", () => {
     expect(t.points.map((p) => p.at)).toEqual([T0, T0 + DAY, T0 + 2 * DAY]);
     expect(t).toMatchObject({ kind: "character", group: "character", moved: true, delta: 200_000, current: true });
     expect(t.change).toBeCloseTo(0.2, 10);
-    expect(trendChangeText(t, (n) => n.toLocaleString("en-US"), () => "9 Nov")).toBe("up 20.0 % of the first figure, +200,000 damage since 9 Nov");
+    expect(trendChangeText(t, (n) => n.toLocaleString("en-US"), () => "9 Nov")).toBe("up 20.0% of the first figure, +200,000 damage since 9 Nov");
   });
 
   it("leaves a gap where a team was not in a record, never a zero, and does not join the line across it", () => {
@@ -98,7 +98,7 @@ describe("over time: the marks and their words", () => {
     const log = logOf(entry({}, T0), entry({ Aaa: 1_100_000 }, T0 + DAY, { build: NEXT_BUILD }), entry({ Aaa: 1_050_000 }, T0 + 2 * DAY, { build: NEXT_BUILD }));
     const steps = trendSteps(log, trend(log, "c:Aaa"), names);
     expect(steps).toHaveLength(2);
-    expect(steps[0]).toMatchObject({ from: 0, to: 1, before: 1_000_000, after: 1_100_000, marks: ["update"], change: "+10.0 %", text: "An app update: no build in it changed." });
+    expect(steps[0]).toMatchObject({ from: 0, to: 1, before: 1_000_000, after: 1_100_000, marks: ["update"], change: "+10.0%", text: "An app update: no build in it changed." });
     expect(steps[1]).toMatchObject({ marks: [], text: NO_CAUSE_TEXT });
   });
 

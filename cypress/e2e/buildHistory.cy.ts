@@ -90,7 +90,7 @@ describe("build history", () => {
       const key = $d.closest("[data-stat]").attr("data-stat")!;
       expect($d.text(), key).to.match(key.endsWith("_FLAT") ? /^[+−][\d,]+$/ : /^[+−]\d+\.\d\u00a0pts$/);
     });
-    cy.get("[data-test-build-history-diff-damage-change]", { timeout: 60000 }).invoke("text").should("match", /^[+−]\d+\.\d %$/);
+    cy.get("[data-test-build-history-diff-damage-change]", { timeout: 60000 }).invoke("text").should("match", /^[+−]\d+\.\d%$/);
     cy.get("[data-test-build-history-version-change]", { timeout: 60000 }).invoke("text").should("match", /vs now/);
     expectNoHorizontalScroll("/build-history, comparison");
     // the narrowest common phone too

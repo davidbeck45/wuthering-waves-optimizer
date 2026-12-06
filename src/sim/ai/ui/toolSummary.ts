@@ -63,7 +63,7 @@ export function compactNumber(n: unknown): string | null {
 export function signedPct(p: unknown): string | null {
   const v = typeof p === "number" ? p : Number(p);
   if (p == null || !Number.isFinite(v)) return null;
-  return `${v > 0 ? "+" : v < 0 ? "−" : "±"}${Math.abs(v)} %`;
+  return `${v > 0 ? "+" : v < 0 ? "−" : "±"}${Math.abs(v)}%`;
 }
 
 type Json = Record<string, any>;

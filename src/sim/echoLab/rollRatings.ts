@@ -36,7 +36,7 @@ import type { RollQualityTarget } from "./rollQuality";
 export const ROLL_RATING_ASSUMPTIONS = [
   "Echo levels are not imported: an echo with n substat lines is rated as a +5n echo.",
   "The echoes it could have been keep its set, cost and main stat; their n lines are drawn uniformly from the thirteen substats, at Kuro's published tier odds.",
-  "A quick estimate: each substat is priced by the damage engine on the owner's best rotation with this echo in the slot (Crit Rate's 100 % cap and Crit Rate × Crit DMG included), and every outcome is valued with those prices. Echo Lab's detail scores every outcome through the engine.",
+  "A quick estimate: each substat is priced by the damage engine on the owner's best rotation with this echo in the slot (Crit Rate's 100% cap and Crit Rate × Crit DMG included), and every outcome is valued with those prices. Echo Lab's detail scores every outcome through the engine.",
 ] as const;
 
 /** one echo to rate, and where (the rule of EchoLabRollQuality: its built wearer, else its best owner's slot) */

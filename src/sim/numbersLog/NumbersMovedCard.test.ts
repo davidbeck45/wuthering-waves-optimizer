@@ -32,7 +32,7 @@ describe("/account's numbers card: the best team over time", () => {
     expect(w.findComponent(RouterLinkStub).exists()).toBe(true);
     const to = w.findAllComponents(RouterLinkStub).map((l) => l.props("to")).find((t) => typeof t === "object" && (t as { query?: { trend?: string } }).query?.trend);
     expect(to).toEqual({ path: "/whats-new", query: { tab: "numbers", trend: "t:t-mine" } });
-    expect(w.find("[data-test-numbers-card-trend-change]").text()).toContain("2.30M team damage per rotation, up 15.0 % of the first figure, +300,000 damage since");
+    expect(w.find("[data-test-numbers-card-trend-change]").text()).toContain("2.30M team damage per rotation, up 15.0% of the first figure, +300,000 damage since");
     expect(w.find("[data-test-trend-spark]").findAll("polyline")).toHaveLength(1);
   });
 

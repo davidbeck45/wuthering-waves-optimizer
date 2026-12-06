@@ -127,7 +127,7 @@ const STATUS_AMPLIFY: Record<string, CustomBuffKey> = {
 
 const roll = (key: SubstatKey, factor: StepDef["factor"], label: string): StepDef => {
   const value = medianRoll(key);
-  return { id: `substat:${key}`, factor, label, step: `One mid substat roll: +${value} % ${SUBSTAT_LABELS[key].replace(" %", "")}`, edit: { kind: "substat", key, value } };
+  return { id: `substat:${key}`, factor, label, step: `One mid substat roll: +${value}% ${SUBSTAT_LABELS[key].replace(" %", "")}`, edit: { kind: "substat", key, value } };
 };
 const buff = (key: CustomBuffKey, factor: StepDef["factor"], label: string, step: string): StepDef => ({ id: `custom:${key}`, factor, label, step, edit: { kind: "custom", key, value: BUFF_STEP } });
 
@@ -147,16 +147,16 @@ export function stepsFor(run: AnatomyRun, hit: HitChoice, anatomy: HitAnatomy = 
     steps.push({ id: `talent:${tree}`, factor: "multiplier", label, step: `${TREE_LABELS[tree]} skill level ${level} → ${level + 1}`, edit: { kind: "talent", tree } });
   };
   const defStep = (key: "DefIgnore" | "DefReduction", word: string): void => {
-    steps.push(buff(key, "def", "Enemy DEF", `${BUFF_STEP} % more of the enemy's DEF ${word}`));
+    steps.push(buff(key, "def", "Enemy DEF", `${BUFF_STEP}% more of the enemy's DEF ${word}`));
   };
   const resStep = (): void => {
-    steps.push(buff("ResistShred", "res", "Enemy RES", `Enemy RES lowered by ${BUFF_STEP} % more`));
+    steps.push(buff("ResistShred", "res", "Enemy RES", `Enemy RES lowered by ${BUFF_STEP}% more`));
   };
   const specialStep = (): void => {
-    steps.push(buff("SpecialMultiplier", "special", "Vulnerability", `+${BUFF_STEP} % special multiplier`));
+    steps.push(buff("SpecialMultiplier", "special", "Vulnerability", `+${BUFF_STEP}% special multiplier`));
   };
   const totalStep = (): void => {
-    steps.push(buff("TotalDamage", "totalDamage", "Total DMG", `+${BUFF_STEP} % Total DMG`));
+    steps.push(buff("TotalDamage", "totalDamage", "Total DMG", `+${BUFF_STEP}% Total DMG`));
   };
 
   switch (anatomy.kind) {
@@ -167,11 +167,11 @@ export function stepsFor(run: AnatomyRun, hit: HitChoice, anatomy: HitAnatomy = 
       talentStep("Skill multiplier");
       const typeRoll = TYPE_SUBSTAT[hit.line.type];
       if (typeRoll) steps.push(roll(typeRoll, "dmgBonus", "DMG Bonus"));
-      else if (hit.line.type === "Echo") steps.push(buff("EchoDMGBonus", "dmgBonus", "DMG Bonus", `+${BUFF_STEP} % Echo DMG Bonus`));
-      else if (element) steps.push(buff(element as CustomBuffKey, "dmgBonus", "DMG Bonus", `+${BUFF_STEP} % ${element} DMG Bonus`));
+      else if (hit.line.type === "Echo") steps.push(buff("EchoDMGBonus", "dmgBonus", "DMG Bonus", `+${BUFF_STEP}% Echo DMG Bonus`));
+      else if (element) steps.push(buff(element as CustomBuffKey, "dmgBonus", "DMG Bonus", `+${BUFF_STEP}% ${element} DMG Bonus`));
       steps.push(roll("CritRate", "critRate", "Crit Rate"));
       steps.push(roll("CritDMG", "critDmg", "Crit DMG"));
-      steps.push(buff("DamageAmplify", "amplify", "Amplify", `+${BUFF_STEP} % DMG Amplify`));
+      steps.push(buff("DamageAmplify", "amplify", "Amplify", `+${BUFF_STEP}% DMG Amplify`));
       specialStep();
       totalStep();
       defStep("DefIgnore", "ignored");
@@ -182,14 +182,14 @@ export function stepsFor(run: AnatomyRun, hit: HitChoice, anatomy: HitAnatomy = 
       const stacks = Number(ctx?.stacks ?? 0);
       steps.push({ id: `stacks:${hit.lineIds.join("+")}`, factor: "motion", label: "Stacks on the enemy", step: `One more stack on these ticks: ${stacks} → ${stacks + 1}`, edit: { kind: "stacks", lineIds: hit.lineIds }, dropWithoutGain: true });
       const amplify = STATUS_AMPLIFY[String(ctx?.type)];
-      if (amplify) steps.push(buff(amplify, "amplify", "Amplify", `+${BUFF_STEP} % DMG Amplify for this status`));
+      if (amplify) steps.push(buff(amplify, "amplify", "Amplify", `+${BUFF_STEP}% DMG Amplify for this status`));
       defStep("DefReduction", "reduced");
       resStep();
       break;
     }
     case "glacioBite": {
       talentStep("Forte multiplier");
-      steps.push(buff("DamageAmplifyGlacioChafe", "amplify", "Amplify", `+${BUFF_STEP} % DMG Amplify for Glacio Chafe`));
+      steps.push(buff("DamageAmplifyGlacioChafe", "amplify", "Amplify", `+${BUFF_STEP}% DMG Amplify for Glacio Chafe`));
       specialStep();
       totalStep();
       defStep("DefReduction", "reduced");
@@ -200,7 +200,7 @@ export function stepsFor(run: AnatomyRun, hit: HitChoice, anatomy: HitAnatomy = 
       // a Tune Break attack with its own table reads it at the Forte level, whatever its action type says (attacks.ts)
       talentStep("Tune Break multiplier", "forte");
       specialStep();
-      steps.push(buff("TuneBreakDMGBonus", "tuneBonus", "Tune Break DMG Bonus", `+${BUFF_STEP} % Tune Break DMG Bonus`));
+      steps.push(buff("TuneBreakDMGBonus", "tuneBonus", "Tune Break DMG Bonus", `+${BUFF_STEP}% Tune Break DMG Bonus`));
       defStep("DefIgnore", "ignored");
       resStep();
       break;

@@ -124,7 +124,7 @@ describe("a stat a teammate's team buffs rest on", () => {
     expect(sk.after!.value).toBeGreaterThan(sk.before!.value);
     expect(need.after!).toBeGreaterThanOrEqual(stored);
     expect(sk.erMet).toBe(true);
-    expect(teamBuffNotes(sk)).toEqual([{ tone: "info", text: `Shorekeeper keeps ${stored} % Energy Regen: Cartethyia's team buffs are set for it.` }]);
+    expect(teamBuffNotes(sk)).toEqual([{ tone: "info", text: `Shorekeeper keeps ${stored}% Energy Regen: Cartethyia's team buffs are set for it.` }]);
     // so the headline is what Teams reads after the Save, and no more than the panel's truth gives
     expect(run.team!.after).toBeGreaterThanOrEqual(run.team!.before);
     expect(await truthTotal(characters, echoes, run, Math.round(need.after! * 10) / 10)).toBeGreaterThanOrEqual(run.team!.after - 1e-6);
@@ -152,7 +152,7 @@ describe("a stat a teammate's team buffs rest on", () => {
     expect(none!.after).toBeCloseTo(run.team!.before, 3);
     expect(none!.short).toEqual([]);
     const text = teamBuffNotes(sk).map((n) => n.text).join(" ");
-    expect(text).toContain(`Cartethyia's team buffs assume ${stored} % Energy Regen from Shorekeeper, but this build has ${Number(has.toFixed(1))} %`);
+    expect(text).toContain(`Cartethyia's team buffs assume ${stored}% Energy Regen from Shorekeeper, but this build has ${Number(has.toFixed(1))}%`);
     expect(text).toContain("The team total here counts");
   }, 120_000);
 
@@ -165,7 +165,7 @@ describe("a stat a teammate's team buffs rest on", () => {
     expect(need.target).toBeLessThanOrEqual(need.today!);
     expect(need.after!).toBeGreaterThanOrEqual(need.target);
     expect(run.team!.after).toBeGreaterThanOrEqual(run.team!.before * 0.9999);
-    expect(teamBuffNotes(sk)[0]!.text).toBe(`Shorekeeper keeps ${Number(need.target.toFixed(1))} % Energy Regen: Cartethyia's team buffs scale on it.`);
+    expect(teamBuffNotes(sk)[0]!.text).toBe(`Shorekeeper keeps ${Number(need.target.toFixed(1))}% Energy Regen: Cartethyia's team buffs scale on it.`);
   }, 120_000);
 
   it("Whole account keeps it too, and counts a floor the echoes can't hold the same way", async () => {
@@ -177,7 +177,7 @@ describe("a stat a teammate's team buffs rest on", () => {
     expect(sk.teamBuffNeeds![0]).toMatchObject({ held: true, own: true, target: stored });
     expect(sk.teamBuffNeeds![0]!.after!).toBeGreaterThanOrEqual(stored);
     expect(sk.sameEchoes).toBe(false);
-    expect(memberNote(sk)).toContain(`Shorekeeper keeps ${stored} % Energy Regen: Cartethyia's team buffs are set for it`);
+    expect(memberNote(sk)).toContain(`Shorekeeper keeps ${stored}% Energy Regen: Cartethyia's team buffs are set for it`);
     expect(out.teams[0]!.after).toBeGreaterThanOrEqual(out.teams[0]!.before);
 
     const short = accountWith(stored, "MoonlitClouds");
@@ -188,6 +188,6 @@ describe("a stat a teammate's team buffs rest on", () => {
     const panel = short.characters.Cartethyia.teamBuffs;
     const told = { ...short.characters, Shorekeeper: applyBuildFields(short.characters.Shorekeeper, lowSk.draft!), Cartethyia: { ...short.characters.Cartethyia, teamBuffs: { ...panel, buffs: Object.fromEntries(Object.entries(panel.buffs as Record<string, any>).map(([k, v]) => [k, { ...v, baseAttrValue: has }])) } } };
     expect(low.teams[0]!.after).toBeCloseTo((await teamTotalOf(team, told, short.echoes, RANKING_ENEMY, true)).avg, 3);
-    expect(memberNote(lowSk)).toContain(`Cartethyia's team buffs assume ${stored} % Energy Regen from Shorekeeper, but this build has ${Number(has.toFixed(1))} %`);
+    expect(memberNote(lowSk)).toContain(`Cartethyia's team buffs assume ${stored}% Energy Regen from Shorekeeper, but this build has ${Number(has.toFixed(1))}%`);
   }, 120_000);
 });

@@ -39,7 +39,7 @@ describe("parseMarkdown", () => {
       "",
       "| Member | Share |",
       "|---|--:|",
-      "| Aemeath | 84.2 % |",
+      "| Aemeath | 84.2% |",
       "",
       "> quoted",
       "",
@@ -60,7 +60,7 @@ describe("parseMarkdown", () => {
     expect(ordered.ordered).toBe(true);
     const table = blocks[4] as Extract<Block, { t: "table" }>;
     expect(table.align).toEqual([null, "right"]);
-    expect(inlineText(table.rows[0][1])).toBe("84.2 %");
+    expect(inlineText(table.rows[0][1])).toBe("84.2%");
     expect(blocks[7]).toEqual({ t: "code", lang: "ts", v: "const x = 1;" });
   });
 

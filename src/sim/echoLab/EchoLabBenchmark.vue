@@ -5,9 +5,9 @@
       <EchoLabPopover id="benchmark" label="What the benchmark score means" align="left">
         <p>Your echo substats, measured against three builds the damage engine makes for the same character: same weapon, chains, main stats, sets and main echo, on the same best rotation.</p>
         <ul class="space-y-1.5">
-          <li><b>0 %, B (blank):</b> every substat line removed.</li>
-          <li><b>100 %, R (reference):</b> a realistic spread, Riley31415's ChemX32 from wuwa_calc: 5 / 5 / 2 / 2 / 2 median rolls on Crit Rate, Crit DMG and the three stats this build values most, plus one median roll of every other stat.</li>
-          <li><b>200 %, P (perfect):</b> 25 best-tier rolls, each placed where the engine gains most, at most one line of a stat per echo.</li>
+          <li><b>0%, B (blank):</b> every substat line removed.</li>
+          <li><b>100%, R (reference):</b> a realistic spread, Riley31415's ChemX32 from wuwa_calc: 5 / 5 / 2 / 2 / 2 median rolls on Crit Rate, Crit DMG and the three stats this build values most, plus one median roll of every other stat.</li>
+          <li><b>200%, P (perfect):</b> 25 best-tier rolls, each placed where the engine gains most, at most one line of a stat per echo.</li>
         </ul>
         <p>Score = (D − B) / (R − B) below the reference, 1 + (D − R) / (P − R) above it, where D is your build.</p>
         <p class="opacity-70">Compare builds of one character, not characters with each other. Team buffs are worth nothing to a damage engine, so supports read low. Energy Regen is a floor: up to the need wuwa_calc measures in the character's saved teams and the teams you marked as played (the Energy check) every build scores damage × (1 − ER deficit), and the reference spends its ER rolls there first.</p>
@@ -32,7 +32,7 @@
     <div v-if="rows.length" class="bench-row bench-row--axis px-4 font-mono text-[0.65rem] uppercase tracking-wide opacity-60" aria-hidden="true">
       <span class="bench-row__who font-sans font-semibold">Character · best rotation</span>
       <span class="bench-row__bar relative flex justify-between">
-        <span>B 0 %</span><span class="absolute left-1/2 -translate-x-1/2">R 100 %</span><span>P 200 %</span>
+        <span>B 0%</span><span class="absolute left-1/2 -translate-x-1/2">R 100%</span><span>P 200%</span>
       </span>
       <span class="bench-row__score text-right font-sans font-semibold">Score</span>
     </div>
@@ -56,7 +56,7 @@
         <div class="bench-row__bar min-w-0">
           <div class="el-score-track" role="meter" :aria-valuenow="Math.round((r.score ?? 0) * 100)" aria-valuemin="0" aria-valuemax="200" :aria-label="`${characterName(r.characterId)} benchmark`">
             <div class="el-score-fill" :class="`el-score-fill--${scoreBand(r.score)}`" :style="{ width: `${((r.score ?? 0) / 2) * 100}%` }"></div>
-            <div class="el-score-mark" style="left: 50%" title="100 % = the reference spread"></div>
+            <div class="el-score-mark" style="left: 50%" title="100% = the reference spread"></div>
           </div>
         </div>
         <div class="bench-row__score text-right">

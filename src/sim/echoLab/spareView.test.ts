@@ -170,11 +170,11 @@ describe("Spare rows", () => {
   });
 
   it("says what a spare does as it is in words that hold at any sign: 'why nobody wears it' only where it lowers the build", () => {
-    const pct = (n: number): string => `${(n * 100).toFixed(2)} %`;
-    expect(asIsText(-0.0209, "Phrolova", pct)).toBe("As it is, this spare would lower Phrolova's rotation damage by 2.09 %: that is why nobody wears it.");
+    const pct = (n: number): string => `${(n * 100).toFixed(2)}%`;
+    expect(asIsText(-0.0209, "Phrolova", pct)).toBe("As it is, this spare would lower Phrolova's rotation damage by 2.09%: that is why nobody wears it.");
     // an exact copy of the echo worn there: a change of 0
-    expect(asIsText(0, "Galbrena", pct)).toBe("As it is, this spare does what the echo worn there does (under 0.01 % of Galbrena's rotation damage either way): only a re-roll makes it better.");
+    expect(asIsText(0, "Galbrena", pct)).toBe("As it is, this spare does what the echo worn there does (under 0.01% of Galbrena's rotation damage either way): only a re-roll makes it better.");
     expect(asIsText(-0.00001, "Galbrena", pct)).not.toContain("nobody wears it");
-    expect(asIsText(0.002, "Sigrika", pct)).toBe("As it is, this spare would already add 0.20 % to Sigrika's rotation damage.");
+    expect(asIsText(0.002, "Sigrika", pct)).toBe("As it is, this spare would already add 0.20% to Sigrika's rotation damage.");
   });
 });

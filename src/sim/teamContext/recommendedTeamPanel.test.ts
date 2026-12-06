@@ -78,7 +78,7 @@ describe("Recommended teams' typical buffs on a saved team", () => {
     useRecommendedTeam(unmarked, "Aemeath", "Lynae", "Mornye", false);
     const his = await figure(team, unmarked);
     expect(his.aemeath).toBe("panel");
-    console.log(`[recommended] before ${before.total.toFixed(0)} · his panel kept ${his.total.toFixed(0)} (${((his.total / before.total - 1) * 100).toFixed(1)} %)`);
+    console.log(`[recommended] before ${before.total.toFixed(0)} · his panel kept ${his.total.toFixed(0)} (${((his.total / before.total - 1) * 100).toFixed(1)}%)`);
 
     // with plus's one-line mark, the panel his typical buffs wrote is a default: the team still derives
     useRecommendedTeam(characters, "Aemeath", "Lynae", "Mornye", true);

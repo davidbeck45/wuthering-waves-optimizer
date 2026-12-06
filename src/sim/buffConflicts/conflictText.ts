@@ -14,7 +14,7 @@ export function againstSaved(value: number, saved: number): string {
   if (!(saved > 0)) return "";
   const change = (value / saved - 1) * 100;
   if (Math.abs(change) < 0.05) return "the same";
-  return `${Math.abs(change).toFixed(1)} % ${change < 0 ? "lower" : "higher"}`;
+  return `${Math.abs(change).toFixed(1)}% ${change < 0 ? "lower" : "higher"}`;
 }
 
 const nameOf = (c: BuffConflict): string => characterDisplayName(c.characterId) || c.characterId;
@@ -97,4 +97,4 @@ export function figureRows(c: BuffConflict, f: ConflictFigures): { rotation: Fig
 }
 
 /** What every figure in the notice is: said once, under the rows. */
-export const FIGURE_BASIS = "Average damage per rotation, this app's engine, enemy level 100 at 20 % RES, no stacks on it.";
+export const FIGURE_BASIS = "Average damage per rotation, this app's engine, enemy level 100 at 20% RES, no stacks on it.";

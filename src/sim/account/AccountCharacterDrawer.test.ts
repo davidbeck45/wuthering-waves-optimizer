@@ -54,6 +54,6 @@ describe("AccountCharacterDrawer's teams beside Teams' figures", () => {
   });
 
   it("says the enemy every team figure in the drawer is at", () => {
-    expect(drawer().find("[data-test-account-drawer-teams-basis]").text()).toBe("Average damage per rotation, every team at one enemy: level 100, 20 % RES, no stacks on it.");
+    expect(drawer().find("[data-test-account-drawer-teams-basis]").text()).toBe("Average damage per rotation, every team at one enemy: level 100, 20% RES, no stacks on it.");
   });
 });

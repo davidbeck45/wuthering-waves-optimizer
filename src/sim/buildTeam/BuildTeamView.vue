@@ -350,7 +350,7 @@ const highGap = computed(() => {
   const after = rileyAfter.value ?? plans.value?.dpsMine;
   if (!high || !after) return "—";
   const d = (after / high - 1) * 100;
-  return Math.abs(d) < 0.05 ? "level" : d > 0 ? `${d.toFixed(1)} % above` : `${Math.abs(d).toFixed(1)} % below`;
+  return Math.abs(d) < 0.05 ? "level" : d > 0 ? `${d.toFixed(1)}% above` : `${Math.abs(d).toFixed(1)}% below`;
 });
 
 async function loadFromRoute(): Promise<void> {

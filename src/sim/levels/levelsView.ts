@@ -74,7 +74,7 @@ export function basisLine(plan: LevelPlan, t: PlanTitles): string {
         : `This rotation also ${what}: a step's healing or shield gain is shown beside its damage.`,
     );
   }
-  parts.push("Enemy level 100, 20 % RES.");
+  parts.push("Enemy level 100, 20% RES.");
   return parts.join(" ");
 }
 

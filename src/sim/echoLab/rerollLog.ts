@@ -253,7 +253,7 @@ export function logTotals(entries: readonly RerollLogEntry[]): LogTotals {
 
 /** What a measure and an expected gain are a share of, in words: with an Energy Regen need both count it. */
 export const measureScale = (name: string, erNeed: number | null | undefined): string =>
-  erNeed != null && erNeed > 0 ? `of ${name}'s rotation damage, counting their Energy Regen need of ${Math.round(erNeed * 10) / 10} %` : `of ${name}'s rotation damage`;
+  erNeed != null && erNeed > 0 ? `of ${name}'s rotation damage, counting their Energy Regen need of ${Math.round(erNeed * 10) / 10}%` : `of ${name}'s rotation damage`;
 
 /** One plain sentence when the player's choice went against the measure: a discarded try that was better than the
  *  lines before (a gain given up), or a kept one that was worse. Null otherwise (or when not measured). */

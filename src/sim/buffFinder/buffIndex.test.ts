@@ -375,14 +375,14 @@ describe("matches, the wording, the order", () => {
   });
 
   it("words a figure with its unit and its spread", () => {
-    expect(effectText(effect("DMGDeepen:Basic", 0.38))).toMatch(/^\+38 % .*Basic.*Amplify/);
-    expect(effectText(effectOf({ hasStacks: true, maxStacks: 2 }, { modifier: "ATK", modifierValue: 0.1 })!)).toBe(`+10 to 20 % ${placeOf("ATK").label}`);
-    expect(effectText(effectOf({ inputBase: true, modifierBasedOn: "Energy Regen" }, { modifier: "CritRate", maximumValue: 0.125 })!)).toBe(`up to +12.5 % ${placeOf("CritRate").label}`);
+    expect(effectText(effect("DMGDeepen:Basic", 0.38))).toMatch(/^\+38% .*Basic.*Amplify/);
+    expect(effectText(effectOf({ hasStacks: true, maxStacks: 2 }, { modifier: "ATK", modifierValue: 0.1 })!)).toBe(`+10 to 20% ${placeOf("ATK").label}`);
+    expect(effectText(effectOf({ inputBase: true, modifierBasedOn: "Energy Regen" }, { modifier: "CritRate", maximumValue: 0.125 })!)).toBe(`up to +12.5% ${placeOf("CritRate").label}`);
     expect(effectText(effect("ATK_FLAT", 200))).toMatch(/^\+200 ATK/);
     expect(effectText(effect("ATK_FLAT", 200))).not.toContain("%");
     expect(effectText(effect("EnableAttack", 1))).toBe("Unlocks an attack");
     // a float that is 38 in all but its last bit reads 38
-    expect(effectText(effect("DMGDeepen", 0.38000000000000006))).toMatch(/^\+38 % /);
+    expect(effectText(effect("DMGDeepen", 0.38000000000000006))).toMatch(/^\+38% /);
   });
 
   it("says what a spread is", () => {
@@ -390,19 +390,19 @@ describe("matches, the wording, the order", () => {
     expect(rangeNote(buff({ stacks: 3 }), stacked)).toBe("3 stacks");
     // a meter of 70 stacks is not a count anyone keeps: its top, and how it gets there
     const meter = effectOf({ hasStacks: true, maxStacks: 70 }, { modifier: "DMGDeepen:Heavy", modifierValue: 0.005 })!;
-    expect(effectText(meter)).toMatch(/^up to \+35 % /);
+    expect(effectText(meter)).toMatch(/^up to \+35% /);
     expect(rangeNote(buff({ stacks: 70 }), meter)).toBe("builds over 70 stacks");
     const ranked = effectOf({}, { modifier: "ATK", modifierByRefinement: { 1: 0.1, 5: 0.2 } })!;
     expect(rangeNote(buff({ refinements: true }), ranked)).toBe("refinement rank 1 to 5");
     const grows = effectOf({ inputBase: true, modifierBasedOn: "Energy Regen" }, { modifier: "CritRate", maximumValue: 0.125, minStatValue: 200 })!;
-    expect(rangeNote(buff(), grows)).toBe("grows with their Energy Regen past 200 %");
+    expect(rangeNote(buff(), grows)).toBe("grows with their Energy Regen past 200%");
     expect(rangeNote(buff(), effect("DMGDeepen"))).toBeNull();
   });
 
   it("words a fit: all, a share with what it is of, or unknown", () => {
     expect(fitText({ coverage: 1, effect: effect("DMGDeepen") }, "Xuanling")).toBe("reaches all of Xuanling's damage");
-    expect(fitText({ coverage: 0.96, effect: effect("DMGDeepen:Heavy") }, "Xuanling")).toBe("reaches about 96 % of Xuanling's damage (Heavy)");
-    expect(fitText({ coverage: 0.004, effect: effect("DMGDeepen:Echo") }, "Xuanling")).toBe("reaches about under 1 % of Xuanling's damage (Echo)");
+    expect(fitText({ coverage: 0.96, effect: effect("DMGDeepen:Heavy") }, "Xuanling")).toBe("reaches about 96% of Xuanling's damage (Heavy)");
+    expect(fitText({ coverage: 0.004, effect: effect("DMGDeepen:Echo") }, "Xuanling")).toBe("reaches about under 1% of Xuanling's damage (Echo)");
     expect(fitText({ coverage: null, effect: effect("DMGDeepen:Heavy") }, "Xuanling")).toContain("how much is in their brief");
   });
 
@@ -548,12 +548,12 @@ describe("the real lists", () => {
     expect(hardcoded).toEqual(CALCULATOR_BASE);
     // and the rows read as the calculator gives them: 15 % and up to 15 % more, 10 % and 6 % a stack
     const pact = bound.find((b) => b.key === "PactofNeonlightLeap")!;
-    expect(effectText(pact.effects[0]!)).toBe("+15 to 30 % ATK");
+    expect(effectText(pact.effects[0]!)).toBe("+15 to 30% ATK");
     expect(rangeNote(pact, pact.effects[0]!)).toBe("grows with their Tune Break Boost");
     // Suoming's S2: 10 % with the Outro, and 6 % for each stack of Unison Boon the receiver holds (none, for most)
     const s2 = named("Suoming", "S2BreakingThunderSlayingEvil");
     const crit = s2.effects.find((e) => e.modifier === "CritDMG")!;
-    expect(effectText(crit)).toBe("+10 to 34 % Crit DMG");
+    expect(effectText(crit)).toBe("+10 to 34% Crit DMG");
     expect(rangeNote(s2, crit)).toBe("grows with the Unison Boon stacks its receiver holds");
     // the 10 % is anyone's
     expect(s2.unison).toBeNull();
@@ -576,7 +576,7 @@ describe("the real lists", () => {
 
   it("a meter counted in points of a stat starts from nothing and names the stat", () => {
     const halo = bound.find((b) => b.kind === "set" && /Halo of Starry Radiance/.test(b.name))!;
-    expect(effectText(halo.effects[0]!)).toBe("up to +25 % ATK");
+    expect(effectText(halo.effects[0]!)).toBe("up to +25% ATK");
     expect(rangeNote(halo, halo.effects[0]!)).toBe("grows with their Off-Tune Buildup Rate");
     for (const b of bound) for (const e of b.effects) if (e.stacks > 5 && e.min <= 0 && !e.unlock) expect(effectText(e), b.id).toMatch(/^up to \+/);
   });

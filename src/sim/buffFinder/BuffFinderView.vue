@@ -71,7 +71,7 @@
       </p>
       <p v-else-if="mixText" class="kit-muted">
         The shares are {{ who.label }}'s own hits in their best wuwa_calc team at S6 with R5 weapons ({{ basis }}); at another sequence the mix can shift. A
-        buff is listed when it reaches at least {{ Math.round(MIN_FIT * 100) }} % of that damage. Their own kit's buffs are left out: this is what a teammate adds.
+        buff is listed when it reaches at least {{ Math.round(MIN_FIT * 100) }}% of that damage. Their own kit's buffs are left out: this is what a teammate adds.
         <RouterLink :to="who.briefPath" class="kit-link">{{ who.label }}'s brief</RouterLink>
       </p>
     </section>
@@ -130,7 +130,7 @@
     </section>
 
     <details v-if="who && faint.length" class="kit-card bf-faint" data-test-buffs-faint>
-      <summary>{{ faint.length }} more reach under {{ Math.round(MIN_FIT * 100) }} % of {{ who.label }}'s damage</summary>
+      <summary>{{ faint.length }} more reach under {{ Math.round(MIN_FIT * 100) }}% of {{ who.label }}'s damage</summary>
       <ul class="bf-faint__list">
         <li v-for="r in faint" :key="r.buff.id" class="kit-text">
           <b>{{ r.provider }}</b>: {{ r.buff.name }}, {{ r.effects.map((e) => e.text).join(", ") }}. {{ sentence(r.fitLine ?? "") }}
@@ -326,7 +326,7 @@ const who = computed(() => {
   const mix = file.value?.kits[k.name]?.mix ?? null;
   return { name: k.name, appKey: k.appKey, accountKey: key, label: characterShortName(key), element: k.element, briefPath: kitPath(k.name), mix, profile: profileOf(k.appKey, k.element, mix, traitsOf(k.appKey)) };
 });
-const mixText = computed(() => (who.value?.mix?.types.length ? who.value.mix.types.map(([t, p]) => `${t} ${p} %`).join(", ") : ""));
+const mixText = computed(() => (who.value?.mix?.types.length ? who.value.mix.types.map(([t, p]) => `${t} ${p}%`).join(", ") : ""));
 const basis = computed(() => (file.value ? `wuwa_calc ${file.value._meta.wuwaCalcCommit}` : ""));
 
 /* ---- the rows ---- */

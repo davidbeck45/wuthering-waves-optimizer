@@ -55,7 +55,7 @@ export function skippedText(skipped: Record<SpareSkip, number>): string | null {
 export function asIsText(asIs: number, name: string, pct: (n: number) => string): string {
   if (asIs <= -0.00005) return `As it is, this spare would lower ${name}'s rotation damage by ${pct(-asIs)}: that is why nobody wears it.`;
   if (asIs >= 0.00005) return `As it is, this spare would already add ${pct(asIs)} to ${name}'s rotation damage.`;
-  return `As it is, this spare does what the echo worn there does (under 0.01 % of ${name}'s rotation damage either way): only a re-roll makes it better.`;
+  return `As it is, this spare does what the echo worn there does (under 0.01% of ${name}'s rotation damage either way): only a re-roll makes it better.`;
 }
 
 export interface SpareRow extends TransducerRow {

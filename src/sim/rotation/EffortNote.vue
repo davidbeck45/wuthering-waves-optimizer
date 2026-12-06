@@ -23,7 +23,7 @@
         <template v-if="effort.cancels"> Of the presses, <b>{{ effort.cancels }}</b> {{ effort.cancels === 1 ? "is" : "are" }} cut short by the dodge or the jump that follows.</template>
       </p>
       <p class="mt-1.5">
-        <b>{{ label }}</b> means {{ means }}: this loop asks for more inputs a minute than {{ percent }} % of them
+        <b>{{ label }}</b> means {{ means }}: this loop asks for more inputs a minute than {{ percent }}% of them
         ({{ EFFORT_BASIS }}). Light starts at the fewest, Moderate at {{ Math.round(EFFORT_CUTS.moderate) }}, Busy at {{ Math.round(EFFORT_CUTS.busy) }} and Intense at {{ Math.round(EFFORT_CUTS.intense) }} inputs a minute.
       </p>
       <p class="mt-1.5">

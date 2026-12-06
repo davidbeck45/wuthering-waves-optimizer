@@ -89,9 +89,9 @@ const emit = defineEmits<{ close: []; pop: [] }>();
 
 const PACES: Array<{ value: RotationPrefs["pace"]; label: string }> = [
   { value: 0, label: "Off" },
-  { value: 1, label: "100 %" },
-  { value: 0.85, label: "85 %" },
-  { value: 0.7, label: "70 %" },
+  { value: 1, label: "100%" },
+  { value: 0.85, label: "85%" },
+  { value: 0.7, label: "70%" },
 ];
 const SIZES: PlaySize[] = ["m", "l", "xl"];
 

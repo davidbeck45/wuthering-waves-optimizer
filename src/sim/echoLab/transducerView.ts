@@ -146,7 +146,7 @@ export function notWorthText(row: Pick<TransducerRow, "plan" | "blocked" | "pays
   if (row.pays) return null;
   if (row.blocked === "noPlan") return "no plan under this filter";
   if (row.blocked === "erFloor") return "its only plans under this filter re-roll Energy Regen the build needs";
-  return "not worth a Transducer: under 0.05 % expected";
+  return "not worth a Transducer: under 0.05% expected";
 }
 
 /** A best result rarer than this is said to be one not to plan on (one in ten thousand tries: far past any player's

@@ -6,7 +6,7 @@
 // Chafe stacks, and nothing named them (2026-11-09 hunt 2, item 6). Pure: no Vue, no stores.
 
 /** The enemy every team is scored at on /account, /my-rankings and Whole account, in words. */
-export const ONE_ENEMY_TEXT = "enemy level 100, 20 % RES, no stacks on it";
+export const ONE_ENEMY_TEXT = "enemy level 100, 20% RES, no stacks on it";
 
 const STACKS: ReadonlyArray<[field: string, name: string]> = [
   ["spectroFrazzleStacks", "Spectro Frazzle"],
@@ -19,7 +19,7 @@ const STACKS: ReadonlyArray<[field: string, name: string]> = [
   ["strainStacks", "Tune Strain"],
 ];
 
-const pct = (fraction: number): string => `${Math.round(fraction * 1000) / 10} %`;
+const pct = (fraction: number): string => `${Math.round(fraction * 1000) / 10}%`;
 
 /** What differs between a team's own enemy and the rankings' one, as a short list: "9 Havoc Bane + 13 Glacio Chafe
  *  stacks", "level 90", "10 % RES". Empty when the team's enemy is the rankings' enemy (or it has none of its own). */

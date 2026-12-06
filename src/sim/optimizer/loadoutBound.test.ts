@@ -131,7 +131,7 @@ describe("the bound is admissible", () => {
   }
 
   it("an ER floor out of reach rules the whole run out at the first prefix", async () => {
-    const c = caseOf("Verina · 400 %", "Verina", syntheticPool(41, 14, "BellBorneGeochelone", ["RejuvenatingGlow"]), "BellBorneGeochelone", "Any", { erFloor: 400 });
+    const c = caseOf("Verina · 400%", "Verina", syntheticPool(41, 14, "BellBorneGeochelone", ["RejuvenatingGlow"]), "BellBorneGeochelone", "Any", { erFloor: 400 });
     const p = (await prepareCase(c, source, { fastObjective: true }))!;
     const { plan, loadouts } = streamOf(p);
     const setup = pruneSetupOf(plan, p.request.mainEchoKeys, p.request.loadoutFormat);

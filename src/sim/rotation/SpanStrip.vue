@@ -56,7 +56,7 @@ const int = (n: number): string => Math.round(n).toLocaleString("en-US");
 // one formatter for every figure (display/format.ts): "19.5K", "378K", "7.41M"
 const compact = fmtCompact;
 /** a share under half a percent still dealt damage: "<1 %", never "0 %" */
-const shareText = (s: number): string => (s > 0 && s < 0.005 ? "<1 %" : `${Math.round(s * 100)} %`);
+const shareText = (s: number): string => (s > 0 && s < 0.005 ? "<1%" : `${Math.round(s * 100)}%`);
 </script>
 
 <style scoped>

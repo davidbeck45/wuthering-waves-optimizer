@@ -15,10 +15,10 @@
       <template #badge><span class="badge badge-primary badge-outline badge-sm font-semibold max-lg:hidden" aria-hidden="true">Tools+</span></template>
       <template #actions>
         <EchoLabPopover id="about" label="How the Echo Lab decides">
-          <p>Each built character (weapon and five echoes) is scored on their best rotation, picked the way My roster rankings picks it, against a level 100 enemy at 20 % resistance.</p>
+          <p>Each built character (weapon and five echoes) is scored on their best rotation, picked the way My roster rankings picks it, against a level 100 enemy at 20% resistance.</p>
           <p>Every inventory echo is tried in every slot it may go into: same cost, a main-echo slot only takes another copy of that echo, a species once per build. Set bonuses that break or complete and the main-echo buff are recomputed exactly as the calculator's swap badges do.</p>
           <p>Swaps keep every active set bonus and any Healing Bonus, and lose at most one Energy Regen roll (12.4), because a damage engine values none of team buffs, healing and Energy Regen.</p>
-          <p class="opacity-70">Keep: an upgrade for someone, worn, or worth tuning. Spare: within 2 % of its best owner's echo, a gamble to tune, or good substats with no slot today. Feed: no gain for anyone.</p>
+          <p class="opacity-70">Keep: an upgrade for someone, worn, or worth tuning. Spare: within 2% of its best owner's echo, a gamble to tune, or good substats with no slot today. Feed: no gain for anyone.</p>
         </EchoLabPopover>
         <span
           v-if="pass && !passStatus.running"

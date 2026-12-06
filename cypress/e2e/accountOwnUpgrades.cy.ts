@@ -141,7 +141,7 @@ describe("my account: with what you own", () => {
           .invoke("text")
           .then((text) => {
             const shown = Number(text.replace("−", "-").replace(/[^0-9.+-]/g, ""));
-            expect(shown, `Δ on /build-team (${text}) vs the row's own ${expected.toFixed(2)} %`).to.be.closeTo(expected, 0.051);
+            expect(shown, `Δ on /build-team (${text}) vs the row's own ${expected.toFixed(2)}%`).to.be.closeTo(expected, 0.051);
           });
         cy.get("[data-test-build-team-result]").should("have.length", 1);
         // "Build the whole team" drops ?only= and plans every member
@@ -168,7 +168,7 @@ describe("my account: with what you own", () => {
         cy.get("[data-test-build-team-ranked-delta]", RUN)
           .invoke("text")
           .then((text) => {
-            expect(signed(text), `team figure on /build-team (${text}) vs the row's ${expected.toFixed(2)} %`).to.be.closeTo(expected, 0.051);
+            expect(signed(text), `team figure on /build-team (${text}) vs the row's ${expected.toFixed(2)}%`).to.be.closeTo(expected, 0.051);
           });
         // Back leaves the review, Forward finds it: it dropped to step 1 and cost a re-run
         cy.go("back");

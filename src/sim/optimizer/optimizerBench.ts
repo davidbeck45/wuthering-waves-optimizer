@@ -184,7 +184,7 @@ export async function casesFor(spec: CaseSpec, source: BenchSource): Promise<Ben
   if (main && sets.length) {
     const pool = usable.filter((e) => sets.includes(e.echoSet));
     for (const f of spec.formats ?? (["Any", "43311", "44111"] as OptimizerLoadoutFormat[])) out.push(base({ name: `${characterId} · ${f} · worn sets`, pool, mainEchoKeys: [main], loadoutFormat: f }));
-    for (const floor of spec.erFloors ?? []) out.push(base({ name: `${characterId} · Any · worn sets · ER ≥ ${floor} %`, pool, mainEchoKeys: [main], loadoutFormat: "Any", erFloor: floor }));
+    for (const floor of spec.erFloors ?? []) out.push(base({ name: `${characterId} · Any · worn sets · ER ≥ ${floor}%`, pool, mainEchoKeys: [main], loadoutFormat: "Any", erFloor: floor }));
     for (const stat of spec.stats ?? []) out.push(base({ name: `${characterId} · Any · worn sets · ${stat}`, pool, mainEchoKeys: [main], loadoutFormat: "Any", target: stat as BenchCase["target"] }));
   }
   if (spec.plan && plan && plan.source !== "none") {

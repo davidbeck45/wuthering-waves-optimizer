@@ -51,7 +51,7 @@ export const EMPTY_TEXT = "No record yet. Open My account once: it scores your r
 export const RUNNING_TEXT = "A ranking is running right now. This updates on its own when it finishes.";
 /** said once on the page, as /account says it */
 export const BASIS_TEXT =
-  "Every figure is average damage per rotation from this app's engine on your own builds, at My roster rankings' target: an enemy of level 100 with 20 % RES and no stacks on it. A character's figure is their best rotation; a team's is the whole team.";
+  "Every figure is average damage per rotation from this app's engine on your own builds, at My roster rankings' target: an enemy of level 100 with 20% RES and no stacks on it. A character's figure is their best rotation; a team's is the whole team.";
 
 export function firstRecordText(entry: LogEntry, now = Date.now()): string {
   return `Nothing to compare yet. This is the first record, taken ${agoText(entry.at, now)}.`;

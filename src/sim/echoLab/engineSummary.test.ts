@@ -10,7 +10,7 @@ const text = (input: EngineSummaryInput): string =>
 
 describe("the closed Engine view's line (engineSummary)", () => {
   it("says the benchmark with its scale and the echo to re-roll first", () => {
-    expect(text(base)).toBe("Benchmark 132% (100 % = a realistic spread) · Re-roll first: Reminiscence: Kronaclaw");
+    expect(text(base)).toBe("Benchmark 132% (100% = a realistic spread) · Re-roll first: Reminiscence: Kronaclaw");
     // the figure and the echo's name are the strong parts, each with its label
     expect(engineSummary(base).map((p) => [p.key, p.value])).toEqual([
       ["benchmark", "132%"],

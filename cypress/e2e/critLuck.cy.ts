@@ -55,7 +55,7 @@ describe("Crit luck on the fight pages", () => {
       cy.wrap($line).find("[data-test-toa-odds-clear]").invoke("text").should("match", CHANCE);
       cy.wrap($line).find("[data-test-toa-odds-crest]").should("have.length", 3).each(($c) => expect($c.text()).to.match(CHANCE));
     });
-    expectInside("[data-test-toa-odds]", "crit-luck line at 412 px / 130 %");
+    expectInside("[data-test-toa-odds]", "crit-luck line at 412 px / 130%");
     cy.get("[data-test-toa-credits]").should("contain.text", "Crit luck");
 
     // the check keeps each result's kill-time distribution (and re-runs a check stored before it did: the key says "odds1")
@@ -86,7 +86,7 @@ describe("Crit luck on the fight pages", () => {
     cy.get("[data-test-toa-odds-pace]", { timeout: 30000 }).should("have.length.at.least", 1);
     cy.get("[data-test-toa-progress]").should("not.exist");
     cy.get("[data-test-toa-odds-pace]").first().invoke("text").should("match", /^\s*At your pace:/);
-    expectInside("[data-test-toa-odds-pace]", "at-your-pace line at 412 px / 130 %");
+    expectInside("[data-test-toa-odds-pace]", "at-your-pace line at 412 px / 130%");
 
     // the plan (at that pace): each seated timed stage's chance of its planned crests, and all of them together
     cy.get('[data-test-toa-tab="plan"]').click();
@@ -94,7 +94,7 @@ describe("Crit luck on the fight pages", () => {
     cy.get("[data-test-toa-plan-luck]").should("contain.text", "Crit luck").and("contain.text", "at your pace").and("contain.text", "crests on average").and("contain.text", "lands together");
     cy.get("[data-test-toa-plan-luck]").invoke("text").should("match", CHANCE);
     cy.get("[data-test-toa-stage-chance]").should("have.length.at.least", 2).each(($c) => expect($c.text()).to.match(CHANCE).and.to.contain("of runs"));
-    expectInside("[data-test-toa-stage-chance]", "stage chance at 412 px / 130 %");
+    expectInside("[data-test-toa-stage-chance]", "stage chance at 412 px / 130%");
     // the chance stacks under the stars ("of runs" on its own line), so the planned kill time beside them is never cut
     // (on one line it squeezed the note to "2:2…" at 360 px)
     const killTimeShows = (width: number, height: number) => {
@@ -108,7 +108,7 @@ describe("Crit luck on the fight pages", () => {
         const range = note.ownerDocument.createRange();
         range.setStart(note.firstChild!, time!.index);
         range.setEnd(note.firstChild!, time!.index + time![0].length);
-        expect(range.getBoundingClientRect().right, `"${note.textContent}": its kill time shows at ${width} px / 130 %`).to.be.at.most(note.getBoundingClientRect().right - 12);
+        expect(range.getBoundingClientRect().right, `"${note.textContent}": its kill time shows at ${width} px / 130%`).to.be.at.most(note.getBoundingClientRect().right - 12);
       });
     };
     killTimeShows(412, 915);
@@ -122,7 +122,7 @@ describe("Crit luck on the fight pages", () => {
     });
     killTimeShows(360, 800);
     cy.viewport(412, 915);
-    expectInside("[data-test-toa-plan-luck]", "plan crit-luck line at 412 px / 130 %");
+    expectInside("[data-test-toa-plan-luck]", "plan crit-luck line at 412 px / 130%");
   });
 
   it("gives the /account drawer's Best DMG its range, in words that say what it leaves out", () => {
@@ -135,7 +135,7 @@ describe("Crit luck on the fight pages", () => {
       .invoke("text")
       .should("match", /Crit luck: 8 runs in 10 land between \S+ and \S+/)
       .and("contain", "this app's calculator: crits only, not enemy actions or your timing");
-    expectInside("[data-test-account-drawer-range]", "the drawer's range at 412 px / 130 %");
+    expectInside("[data-test-account-drawer-range]", "the drawer's range at 412 px / 130%");
   });
 
   it("puts a DPS range under the rotation view's headline", () => {
@@ -156,6 +156,6 @@ describe("Crit luck on the fight pages", () => {
           expect(hi).to.be.greaterThan(mean);
         });
       });
-    expectInside("[data-test-rotation-dps-range]", "rotation DPS range at 412 px / 130 %");
+    expectInside("[data-test-rotation-dps-range]", "rotation DPS range at 412 px / 130%");
   });
 });

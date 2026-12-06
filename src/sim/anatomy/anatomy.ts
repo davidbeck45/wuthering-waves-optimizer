@@ -174,7 +174,7 @@ const grouped = (n: number): string => Math.round(n).toLocaleString();
 /** A stat as the calculator's stat card prints it: floored, where a damage figure is rounded. */
 export const statText = (n: number): string => displayInt(n);
 /** 3.48 → "348.00 %" */
-export const percentText = (fraction: number, digits = 2): string => `${(fraction * 100).toLocaleString(undefined, { minimumFractionDigits: digits, maximumFractionDigits: digits })} %`;
+export const percentText = (fraction: number, digits = 2): string => `${(fraction * 100).toLocaleString(undefined, { minimumFractionDigits: digits, maximumFractionDigits: digits })}%`;
 const pct1 = (fraction: number): string => percentText(fraction, 1);
 const timesText = (x: number): string => `× ${x.toFixed(3)}`;
 

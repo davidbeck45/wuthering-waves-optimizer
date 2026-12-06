@@ -43,7 +43,7 @@ export const TUNER_PLAN_ASSUMPTIONS = [
   "Each line still to roll is a substat the echo does not hold yet, drawn uniformly (the game does not publish type odds), at Kuro's published tier odds.",
   "A spare echo counts only if it ends up beating the echo in its owner's slot; a worn one stays on, so every line it rolls counts.",
   `A fresh echo is a new copy of the slot's echo (same set, cost and main stat) tuned to +25; its five lines use the re-roll advisor's model. ${LINE_MODEL_NOTE}`,
-  "Feeding a failed echo back returns 75 % of its EXP and 30 % of its Tuners; the plan does not count that refund.",
+  "Feeding a failed echo back returns 75% of its EXP and 30% of its Tuners; the plan does not count that refund.",
 ] as const;
 
 export type TunerCandidateKind = "worn" | "spare";

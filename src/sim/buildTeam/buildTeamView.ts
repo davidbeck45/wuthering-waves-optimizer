@@ -56,7 +56,7 @@ export function roleLine(plan: Pick<MemberPlan, "mainDps" | "share">): string {
   const role = plan.mainDps ? "Main DPS" : "Support";
   if (plan.share == null) return role;
   const pct = plan.share * 100;
-  return `${role} · ${pct >= 10 ? Math.round(pct) : pct.toFixed(1)} % of team DPS`;
+  return `${role} · ${pct >= 10 ? Math.round(pct) : pct.toFixed(1)}% of team DPS`;
 }
 
 export const fmtInt = (n: number | null | undefined): string => (n == null || !Number.isFinite(n) ? "—" : Math.round(n).toLocaleString("en-US"));
@@ -74,8 +74,8 @@ export function compactNum(n: number | null | undefined): string {
 export function deltaText(before: number | null | undefined, after: number | null | undefined, digits = 1): string {
   if (before == null || after == null || !(before > 0)) return "";
   const d = (after / before - 1) * 100;
-  if (Math.abs(d) < 0.05) return "±0 %";
-  return `${d > 0 ? "+" : "−"}${Math.abs(d).toFixed(digits)} %`;
+  if (Math.abs(d) < 0.05) return "±0%";
+  return `${d > 0 ? "+" : "−"}${Math.abs(d).toFixed(digits)}%`;
 }
 
 export function deltaTone(before: number | null | undefined, after: number | null | undefined): "up" | "down" | "flat" {
@@ -84,7 +84,7 @@ export function deltaTone(before: number | null | undefined, after: number | nul
   return d > 0.0005 ? "up" : d < -0.0005 ? "down" : "flat";
 }
 
-export const pctText = (n: number | null | undefined): string => (n == null || !Number.isFinite(n) ? "—" : `${n.toFixed(1)} %`);
+export const pctText = (n: number | null | undefined): string => (n == null || !Number.isFinite(n) ? "—" : `${n.toFixed(1)}%`);
 
 /** The ER line's band: met (≥ need), short, or no gate. */
 export function erBand(m: Pick<MemberOutcome, "erFloor" | "erMet">): "met" | "short" | "none" {
@@ -116,7 +116,7 @@ export function teammatesNote(m: Pick<MemberOutcome, "after">): string | null {
 }
 
 /** "260 %", "189.4 %": a stat as the Team Buffs panel prints it. */
-const statText = (n: number): string => `${Number(n.toFixed(1))} %`;
+const statText = (n: number): string => `${Number(n.toFixed(1))}%`;
 const andList = (names: readonly string[]): string => (names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0] ?? "");
 
 /** What the review says about a stat of this member that a teammate's team buffs rest on (teamBuffNeeds.ts): that the
@@ -392,7 +392,7 @@ export function teamChangeNote(members: readonly MemberOutcome[], ticks: readonl
     const names = withBuffs.flatMap((m) => buffDefaultNames(m.buffDefaults));
     const one = names.length === 1;
     const sets = names.every((n) => /\d+pc\b/.test(n));
-    const change = delta && delta !== "±0 %" ? `; switching ${one ? "it" : "them"} on ${delta.startsWith("−") ? "changes the team's damage by" : "adds"} ${delta.startsWith("+") ? delta.slice(1) : delta}` : "";
+    const change = delta && delta !== "±0%" ? `; switching ${one ? "it" : "them"} on ${delta.startsWith("−") ? "changes the team's damage by" : "adds"} ${delta.startsWith("+") ? delta.slice(1) : delta}` : "";
     return {
       text: `Same echoes. ${said(withBuffs)}${change}.`,
       saveLabel: one ? (sets ? "Switch the set bonus on" : "Switch the buff on") : sets ? "Switch the set bonuses on" : "Switch the buffs on",

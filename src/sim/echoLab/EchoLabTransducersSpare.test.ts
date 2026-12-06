@@ -296,7 +296,7 @@ describe("Transducers tab: spare echoes", () => {
     await flushPromises();
     expect(view.findComponent(RouterLinkStub).exists()).toBe(true);
     // and a row's "as it is" line says what is true
-    expect(view.find("[data-test-tdx-spare-row='s1'] [data-test-tdx-spare-asis]").text()).toBe("As it is, this spare would lower Phrolova's rotation damage by 3.00 %: that is why nobody wears it.");
+    expect(view.find("[data-test-tdx-spare-row='s1'] [data-test-tdx-spare-asis]").text()).toBe("As it is, this spare would lower Phrolova's rotation damage by 3.00%: that is why nobody wears it.");
     view.unmount();
   });
 
@@ -318,7 +318,7 @@ describe("Transducers tab: spare echoes", () => {
     await view.find("[data-test-tdx-spare-read]").trigger("click");
     await flushPromises();
     expect(view.find("[data-test-tdx-spare-no-rows]").text()).toBe(
-      "No spare is expected to gain even 0.05 % of its resonator's rotation damage from a Transducer under these filters.",
+      "No spare is expected to gain even 0.05% of its resonator's rotation damage from a Transducer under these filters.",
     );
     view.unmount();
   });
