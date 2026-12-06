@@ -546,7 +546,7 @@ export function mapClaudeEcho(raw: ClaudeEchoRaw, file: string): ClaudeEchoRead 
     if (pctOk && legal.some((x) => same(x, value.num))) subs.push([key, value.pct ? fmtPct(value.num) : String(Math.round(value.num))]);
     else {
       subs.push([key, s.value.trim()]);
-      block(`substat ${statLabelOf(key)}${key.endsWith("_FLAT") ? " (flat)" : ""} ${s.value} isn't a legal roll (legal: ${legal.join(" / ")}${key.endsWith("_FLAT") ? "" : "%"})`);
+      block(`substat ${statLabelOf(key)}${key.endsWith("_FLAT") ? " (flat)" : ""} ${s.value} isn't a legal roll (legal: ${legal.map((x) => (key.endsWith("_FLAT") ? String(x) : `${x}%`)).join(" / ")})`);
     }
     if (seen.has(key)) block(`substat ${statLabelOf(key)}${key.endsWith("_FLAT") ? " (flat)" : ""} appears twice`);
     seen.add(key);

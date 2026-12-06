@@ -255,6 +255,8 @@ describe("mapping and the OCR path's checks", () => {
     expect(flags).toContain("main Crit. DMG 40.0% isn't the max-level value 44.0% for a 5★ cost-4 echo");
     expect(flags).toContain("second row ATK 100 isn't the fixed ATK 150");
     expect(flags).toContain("substat Crit. Rate 8.8% isn't a legal roll");
+    // each legal value carries its unit (the list ended in one "%" for all of them, and before that in " %")
+    expect(flags).toMatch(/substat Crit\. Rate 8\.8% isn't a legal roll \(legal: (\d+(\.\d+)?% \/ )+\d+(\.\d+)?%\)/);
     expect(flags).toContain("substat ATK (flat) 55 isn't a legal roll (legal: 30 / 40 / 50 / 60)");
     expect(flags).toContain("substat Crit. Rate appears twice");
     expect(flags).toContain('substat HP: value "1O.9%" unreadable');

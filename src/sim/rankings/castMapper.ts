@@ -129,7 +129,7 @@ export const OVERRIDES: Record<string, Overrides> = {
   // 66.27 % and adds the inherent on top (198.81 % in his run), so his figure for the Intro is two thirds of the game's.
   // Pressed at the app's row, with Lion's Pride left to the kit's buff; the description and the brief say so (2026-11-23)
   Lingyang: {
-    [DIFFERS]: "the game's level-10 skill table holds Lion Awakens at 99.41% per hit before Lion's Pride, his kit 66.27% with Lion's Pride's +50% on top, so his engine counts this hit at two thirds of the game's; in the app keep Lion's Pride on, it adds the 50%",
+    [DIFFERS]: "the game's level-10 skill table holds Lion Awakens at 99.41 % per hit before Lion's Pride, his kit 66.27 % with Lion's Pride's +50 % on top, so his engine counts this hit at two thirds of the game's; in the app keep Lion's Pride on, it adds the 50 %",
     "Echo - Mech Abomination": "MechAbominationStrike",
     "Intro - Lion Awakens": "LionAwakensDMG",
   },
