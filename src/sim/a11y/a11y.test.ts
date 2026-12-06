@@ -130,3 +130,41 @@ describe("a11y.css theme tokens", () => {
     expect(Object.keys(tokensOf("night")).filter((k) => k.startsWith("--wt-l-"))).toEqual([]);
   });
 });
+
+describe("Ryan's keyword text (calc-01, batch 21)", () => {
+  const LIGHT = ["light", "pastel", "nord"];
+  const postcss = require("postcss") as { parse: (s: string) => { walkRules: (f: (r: { selector: string; toString(): string }) => void) => void } };
+  const rule = (selector: RegExp): string => {
+    let found = "";
+    postcss.parse(css).walkRules((r) => {
+      if (!found && selector.test(r.selector)) found = r.toString().replace(/\s+/g, " ");
+    });
+    return found;
+  };
+
+  it("colours .Highlight / .param with --wt-text-wa on every page, not only in the plus scope", () => {
+    const r = rule(/^:is\(\.Highlight, \.highlight, \.ingame-Highlight, \.param, \.Param\)$/);
+    expect(r).toContain("color: var(--wt-text-wa)");
+    expect(r).not.toContain("data-wt-plus");
+  });
+
+  it("swaps the description box's opacity for a text alpha in the light themes only", () => {
+    for (const a of ["70", "90"]) {
+      const r = rule(new RegExp(`\\.opacity-${a}:has\\(:is\\(\\.Highlight`));
+      expect(r.startsWith('html[data-theme-style="light"] '), r).toBe(true);
+      expect(r).toContain("opacity: 1");
+      expect(r).toContain(`oklch(var(--bc) / 0.${a[0]})`);
+    }
+  });
+
+  it.each(LIGHT)("%s: the keywords read at 4.5 : 1 on white-ish bases once the box is not dimmed, and failed through opacity-70", (theme) => {
+    const v = varsOf(theme);
+    const t = tokensOf(theme);
+    const kw = statusText(v, t, "wa");
+    for (const k of ["--b1", "--b2"]) {
+      const bg = oklchToRgb(v[k]!);
+      expect(contrast(kw, bg), `${theme} ${k}`).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(over(kw, 0.7, bg), bg), `${theme} ${k} through opacity-70`).toBeLessThan(4.5); // why the swap exists
+    }
+  });
+});

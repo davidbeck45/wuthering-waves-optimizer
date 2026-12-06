@@ -204,6 +204,25 @@ dialog.modal:not([open]):not(.modal-open):not(:target) {
   visibility: hidden;
 }
 
+/* calc-01 (batch 21): the keywords in every skill, passive, chain and buff text (style.css's `.Highlight` / `.param`,
+   the theme's warning colour) read at 1.45 : 1 on white in light and pastel and 1.24 in nord. The same amber at the
+   lightness --wt-text-wa gives it: unchanged in the dark themes (no --wt-l-wa there), readable in the light ones. */
+:is(.Highlight, .highlight, .ingame-Highlight, .param, .Param) {
+  color: var(--wt-text-wa);
+}
+/* Ryan dims a description box with opacity-70 (a buff's, a chain node's, a weapon passive's, a team buff's) or
+   opacity-90: the amber dimmed with it (3.0–3.5 : 1 in the light themes). There the box is dimmed by its text colour
+   instead, which looks the same for its plain text and leaves the keywords at full strength. The dark themes keep
+   the opacity: their keywords pass through it. */
+html[data-theme-style="light"] .opacity-70:has(:is(.Highlight, .highlight, .ingame-Highlight, .param, .Param)) {
+  opacity: 1;
+  color: oklch(var(--bc) / 0.7);
+}
+html[data-theme-style="light"] .opacity-90:has(:is(.Highlight, .highlight, .ingame-Highlight, .param, .Param)) {
+  opacity: 1;
+  color: oklch(var(--bc) / 0.9);
+}
+
 /* D4: Ryan's rail menus (theme, More) and DaisyUI dropdown and menu items show focus only as a faint fill. */
 :is(.dropdown-content, .menu) :is(a, button, [tabindex]):focus-visible {
   outline: 2px solid var(--wt-focus);
