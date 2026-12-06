@@ -4,6 +4,7 @@
 // installed here is its own module in this folder with its own test; it must cost nothing until the calculator is on
 // screen (a listener on the document, a lazy import), because this runs on every page.
 
+import { installActionDeleteGuard } from "./actionDeleteGuard";
 import { installFirstRunDefaults } from "./firstRunDefaults";
 
 /** Runs once per app mount. Returns what undoes it (the shell calls that when it unmounts). */
@@ -11,5 +12,6 @@ export function installCalculatorPlus(): () => void {
   const undo: Array<() => void> = [];
   // batch 21's calculator lane adds its installs here: undo.push(installSomething());
   undo.push(installFirstRunDefaults());
+  undo.push(installActionDeleteGuard());
   return () => undo.splice(0).forEach((stop) => stop());
 }
