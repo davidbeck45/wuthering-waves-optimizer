@@ -48,6 +48,7 @@ import { computed, onBeforeUnmount, onMounted } from "vue";
 import EchoLabPopover from "../echoLab/EchoLabPopover.vue";
 import { INVENTORY_SORTS, barStatus, isInventorySort } from "./inventoryQuality";
 import { setFeedOnly, setInventorySort, useInventoryQuality } from "./useInventoryQuality";
+import { installDropBlankNewEcho } from "./dropBlankNewEcho";
 import "../echoLab/echoLab.css";
 import "./inventoryQuality.css";
 
@@ -101,13 +102,17 @@ function onSort(event: Event): void {
 // has painted, not inside the page's first render
 let leave: (() => void) | null = null;
 let start: ReturnType<typeof setTimeout> | null = null;
+// batch 21 (inventory-07): Add echo, then close with nothing chosen, leaves no empty echo (dropBlankNewEcho.ts)
+let stopDropBlank: (() => void) | null = null;
 onMounted(() => {
+  stopDropBlank = installDropBlankNewEcho();
   start = setTimeout(() => {
     start = null;
     leave = q.activate();
   }, 0);
 });
 onBeforeUnmount(() => {
+  stopDropBlank?.();
   if (start) clearTimeout(start);
   leave?.();
 });
