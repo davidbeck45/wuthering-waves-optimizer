@@ -7366,3 +7366,20 @@ Not built tonight: the merge and absorption rows' "You have N echoes to feed" (i
 - **A brief** (`KitBannerLine.vue`, under the title): "On banner · 15 d left" with Pull advisor (owned) or Roster value (not owned).
 - "On a running banner" is `onBanner.ts` `runningTargetOf`: Kuro's feed only (`banners.ts`), `isLive` on the given clock (running to the minute it ends, not after).
 - Tests: `convene/advisorSaved.test.ts`, `convene/onBanner.test.ts`, `cypress/e2e/pullAdvisorSaved.cy.ts`, `cypress/e2e/kitBannerLine.cy.ts`.
+
+## From a character to every tool, and Echo Lab's way back (batch 21, lane f-char, 2026-12-06) — `account/characterLinks.ts`, `echoLab/lastImport.ts`
+
+- **One list of the tools that take a character** (`characterLinks(key, owned, { team, omit })`): Build from your
+  echoes and the Rotation cue card (with a full team of three), Cost to max, Weapon value (`/weapons?focus=`), the
+  Re-roll advisor (`/echo-lab?tab=reroll&character=`) and Team buffs (`/buffs?for=`). A tool that has nothing for the
+  character is left out: everything but Team buffs needs them set up with a weapon. The /account drawer shows it as
+  "Tools for <name>" (it leaves out Cost to max, a section of the drawer itself, and carries the strongest team they
+  can field); the brief's "Do something about it" reads the same list (it leaves out Team buffs, which has its own line
+  under the role). The addresses come from the team-links seam where it has one. The drawer's tool links do not close
+  the drawer on the press: opened from `?focus=`, the close replaces the address and cancelled the link's own
+  navigation. The drawer goes with the page, and Back opens it again. Tests: `account/characterLinks.test.ts`,
+  `kits/onAccount.test.ts`, `cypress/e2e/characterTools.cy.ts` (412 px at 130 %: 44 px links inside the sheet,
+  Weapon value opens the row, Back returns to the drawer).
+- **Echo Lab's "‹ Inventory"** returns to the inventory address the player came from (`history.state.back`, kept by
+  vue-router through Echo Lab's own `replace()`), with its search, filters and page; from anywhere else it is the
+  plain `/inventory` (`inventoryBackLink`). Tests: `echoLab/lastImport.test.ts`, `cypress/e2e/echoLabBack.cy.ts`.
