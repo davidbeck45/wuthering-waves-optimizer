@@ -1,252 +1,256 @@
 <template>
-  <!-- phones: the sheet sits over a dimmed page; a tap outside puts it away -->
-  <div v-if="state.open && isPhone" class="ai-backdrop fixed inset-0 z-[59] bg-black/45" aria-hidden="true" data-test-ai-backdrop @click="assistant.close()"></div>
+  <!-- one root around the backdrop and the sheet: on a phone the pair is the modal (a11y/modalSheet.ts), so the page
+  outside goes inert while a tap on the backdrop still closes it. display: contents, so nothing is laid out differently -->
+  <div ref="rootRef" class="contents" data-wt-ask-root>
+    <!-- phones: the sheet sits over a dimmed page; a tap outside puts it away -->
+    <div v-if="state.open && isPhone" class="ai-backdrop fixed inset-0 z-[59] bg-black/45" aria-hidden="true" data-test-ai-backdrop @click="assistant.close()"></div>
 
-  <!-- desktop, collapsed: a slim tab on the right edge so the page's own controls are free -->
-  <button
-    v-if="state.open && state.collapsed && !isPhone"
-    type="button"
-    class="ai-tab fixed right-0 z-[60] flex w-10 flex-col items-center gap-2 rounded-l-xl border border-r-0 border-base-300 bg-base-100 py-3 text-base-content shadow-xl transition-colors hover:bg-base-200"
-    :style="{ top: `calc(${topPx}px + 1rem)` }"
-    :title="`Expand the assistant (${modKey}+J)`"
-    aria-label="Expand the assistant"
-    data-test-ai-expand
-    @click="expand">
-    <span class="relative inline-flex size-6 items-center justify-center rounded-lg bg-primary/15 text-primary">
-      <span v-if="state.busy" class="loading loading-spinner loading-xs"></span>
-      <svg v-else viewBox="0 0 24 24" class="size-4" fill="currentColor" aria-hidden="true"><path :d="SPARKLE" /></svg>
-    </span>
-    <span class="ai-tab__label text-xs font-semibold tracking-wide">Claude</span>
-  </button>
+    <!-- desktop, collapsed: a slim tab on the right edge so the page's own controls are free -->
+    <button
+      v-if="state.open && state.collapsed && !isPhone"
+      type="button"
+      class="ai-tab fixed right-0 z-[60] flex w-10 flex-col items-center gap-2 rounded-l-xl border border-r-0 border-base-300 bg-base-100 py-3 text-base-content shadow-xl transition-colors hover:bg-base-200"
+      :style="{ top: `calc(${topPx}px + 1rem)` }"
+      :title="`Expand the assistant (${modKey}+J)`"
+      aria-label="Expand the assistant"
+      data-test-ai-expand
+      @click="expand">
+      <span class="relative inline-flex size-6 items-center justify-center rounded-lg bg-primary/15 text-primary">
+        <span v-if="state.busy" class="loading loading-spinner loading-xs"></span>
+        <svg v-else viewBox="0 0 24 24" class="size-4" fill="currentColor" aria-hidden="true"><path :d="SPARKLE" /></svg>
+      </span>
+      <span class="ai-tab__label text-xs font-semibold tracking-wide">Claude</span>
+    </button>
 
-  <section
-      v-show="state.open && !(state.collapsed && !isPhone)"
-      class="ai-panel fixed z-[60] flex flex-col bg-base-100 text-base-content shadow-2xl"
-      :class="isPhone ? 'ai-panel--sheet inset-x-0 bottom-0 rounded-t-2xl border-t border-base-300' : 'ai-panel--side right-0 bottom-0 border-l border-base-300'"
-      :style="isPhone ? undefined : { top: `${topPx}px` }"
-      :role="isPhone ? 'dialog' : 'complementary'"
-      :aria-modal="isPhone ? 'true' : undefined"
-      aria-label="Claude assistant"
-      data-test-ai-panel
-      @keydown="onPanelKeydown">
-      <div v-if="isPhone" class="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-base-content/20" aria-hidden="true"></div>
+    <section
+        v-show="state.open && !(state.collapsed && !isPhone)"
+        class="ai-panel fixed z-[60] flex flex-col bg-base-100 text-base-content shadow-2xl"
+        :class="isPhone ? 'ai-panel--sheet inset-x-0 bottom-0 rounded-t-2xl border-t border-base-300' : 'ai-panel--side right-0 bottom-0 border-l border-base-300'"
+        :style="isPhone ? undefined : { top: `${topPx}px` }"
+        :role="isPhone ? 'dialog' : 'complementary'"
+        :aria-modal="isPhone ? 'true' : undefined"
+        aria-label="Claude assistant"
+        data-test-ai-panel
+        @keydown="onPanelKeydown">
+        <div v-if="isPhone" class="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-base-content/20" aria-hidden="true"></div>
 
-      <!-- header -->
-      <header class="flex shrink-0 items-center gap-1.5 border-b border-base-300 py-2 pl-4 pr-2">
-        <div class="flex min-w-0 flex-1 items-center gap-2">
-          <span class="inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary" aria-hidden="true">
-            <svg viewBox="0 0 24 24" class="size-4" fill="currentColor"><path :d="SPARKLE" /></svg>
-          </span>
-          <h2 ref="headingRef" tabindex="-1" class="shrink-0 text-[0.95rem] font-semibold outline-none max-sm:sr-only" data-test-ai-heading>Claude</h2>
-          <button
-            type="button"
-            class="badge badge-ghost h-6 min-w-0 shrink gap-1 truncate border-base-300 px-2 text-xs font-medium hover:border-primary/50"
-            :title="modelTitle"
-            data-test-ai-model-chip
-            @click="assistant.openSettings()">
-            <span class="truncate">{{ modelLabel }}</span>
-          </button>
-          <span
-            v-if="keyPresent"
-            class="ml-auto shrink-0 rounded-md px-1.5 py-0.5 font-mono text-xs tabular-nums"
-            :class="overBudget ? 'bg-warning/15 text-warning' : 'text-base-content/60'"
-            :title="costTitle"
-            data-test-ai-cost>
-            {{ formatUsd(cost?.costUsd ?? 0) }}
-          </span>
-        </div>
-        <div class="flex shrink-0 items-center">
-          <button type="button" class="btn btn-ghost btn-sm btn-square" title="AI settings" aria-label="AI settings" data-test-ai-settings @click="assistant.openSettings()">
-            <svg viewBox="0 0 24 24" class="size-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path :d="GEAR" /></svg>
-          </button>
-          <button
-            type="button"
-            class="btn btn-ghost btn-sm btn-square disabled:bg-transparent disabled:opacity-30"
-            title="New chat"
-            aria-label="New chat"
-            :disabled="!hasMessages && !state.notice"
-            data-test-ai-new-chat
-            @click="newChat">
-            <svg viewBox="0 0 24 24" class="size-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4 12.5-12.5z" /></svg>
-          </button>
-          <button
-            v-if="!isPhone"
-            type="button"
-            class="btn btn-ghost btn-sm btn-square"
-            title="Collapse to the side"
-            aria-label="Collapse to the side"
-            data-test-ai-collapse
-            @click="collapse">
-            <svg viewBox="0 0 24 24" class="size-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 6l6 6-6 6M5 6l6 6-6 6" /></svg>
-          </button>
-          <button type="button" class="btn btn-ghost btn-sm btn-square" :title="`Close (Esc)`" aria-label="Close the assistant" data-test-ai-close @click="assistant.close()">
-            <svg viewBox="0 0 24 24" class="size-[18px]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-          </button>
-        </div>
-      </header>
-
-      <!-- body -->
-      <div ref="scrollRef" class="ai-panel__body min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4 pt-4" data-test-ai-body @scroll.passive="onScroll">
-        <AssistantParkedQuestion v-if="!keyPresent" />
-        <AssistantOnboarding v-if="!keyPresent" @saved="onKeySaved" @settings="assistant.openSettings()" />
-
-        <template v-else>
-          <!-- empty: what to ask on this page -->
-          <div v-if="!entries.length && !state.pending && !state.live" class="flex flex-col items-center pt-4 text-center" data-test-ai-empty>
-            <div class="ai-hero mb-3 inline-flex size-12 items-center justify-center rounded-2xl text-primary" aria-hidden="true">
-              <svg viewBox="0 0 24 24" class="size-6" fill="currentColor"><path :d="SPARKLE" /></svg>
-            </div>
-            <h3 class="text-base font-semibold">Ask about your account</h3>
-            <p class="mt-1 max-w-[19rem] text-sm leading-relaxed text-base-content/65">
-              Answers use the app's own engine on your builds and teams. Claude can read your data, never change it.
-            </p>
-            <div class="mt-5 w-full space-y-2 text-left">
-              <div class="px-1 text-[11px] font-semibold uppercase tracking-wider text-base-content/45">{{ suggestionHeading }}</div>
-              <button
-                v-for="s in suggestions"
-                :key="s"
-                type="button"
-                class="ai-suggestion group flex w-full items-center gap-3 rounded-xl border border-base-300 bg-base-100 px-3 py-2.5 text-left text-sm transition-colors hover:border-primary/50 hover:bg-primary/5"
-                data-test-ai-suggestion
-                @click="assistant.ask(s)">
-                <span class="min-w-0 flex-1">{{ s }}</span>
-                <svg viewBox="0 0 24 24" class="size-4 shrink-0 text-base-content/30 transition-colors group-hover:text-primary" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-              </button>
-            </div>
+        <!-- header -->
+        <header class="flex shrink-0 items-center gap-1.5 border-b border-base-300 py-2 pl-4 pr-2">
+          <div class="flex min-w-0 flex-1 items-center gap-2">
+            <span class="inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary" aria-hidden="true">
+              <svg viewBox="0 0 24 24" class="size-4" fill="currentColor"><path :d="SPARKLE" /></svg>
+            </span>
+            <h2 ref="headingRef" tabindex="-1" class="shrink-0 text-[0.95rem] font-semibold outline-none max-sm:sr-only" data-test-ai-heading>Claude</h2>
+            <button
+              type="button"
+              class="badge badge-ghost h-6 min-w-0 shrink gap-1 truncate border-base-300 px-2 text-xs font-medium hover:border-primary/50"
+              :title="modelTitle"
+              data-test-ai-model-chip
+              @click="assistant.openSettings()">
+              <span class="truncate">{{ modelLabel }}</span>
+            </button>
+            <span
+              v-if="keyPresent"
+              class="ml-auto shrink-0 rounded-md px-1.5 py-0.5 font-mono text-xs tabular-nums"
+              :class="overBudget ? 'bg-warning/15 text-warning' : 'text-base-content/60'"
+              :title="costTitle"
+              data-test-ai-cost>
+              {{ formatUsd(cost?.costUsd ?? 0) }}
+            </span>
           </div>
+          <div class="flex shrink-0 items-center">
+            <button type="button" class="btn btn-ghost btn-sm btn-square" title="AI settings" aria-label="AI settings" data-test-ai-settings @click="assistant.openSettings()">
+              <svg viewBox="0 0 24 24" class="size-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path :d="GEAR" /></svg>
+            </button>
+            <button
+              type="button"
+              class="btn btn-ghost btn-sm btn-square disabled:bg-transparent disabled:opacity-30"
+              title="New chat"
+              aria-label="New chat"
+              :disabled="!hasMessages && !state.notice"
+              data-test-ai-new-chat
+              @click="newChat">
+              <svg viewBox="0 0 24 24" class="size-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4 12.5-12.5z" /></svg>
+            </button>
+            <button
+              v-if="!isPhone"
+              type="button"
+              class="btn btn-ghost btn-sm btn-square"
+              title="Collapse to the side"
+              aria-label="Collapse to the side"
+              data-test-ai-collapse
+              @click="collapse">
+              <svg viewBox="0 0 24 24" class="size-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 6l6 6-6 6M5 6l6 6-6 6" /></svg>
+            </button>
+            <button type="button" class="btn btn-ghost btn-sm btn-square" :title="`Close (Esc)`" aria-label="Close the assistant" data-test-ai-close @click="assistant.close()">
+              <svg viewBox="0 0 24 24" class="size-[18px]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
+          </div>
+        </header>
 
-          <div class="space-y-6">
-            <template v-for="(entry, i) in entries" :key="`${entry.kind}-${entry.index}`">
-              <div v-if="entry.kind === 'user'" class="group flex flex-col items-end gap-1" data-test-ai-question>
-                <div class="ai-question max-w-[88%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md border border-primary/20 bg-primary/10 px-3.5 py-2 text-sm leading-relaxed">{{ entry.text }}</div>
-                <div v-if="entry.attachments.length || entry.images" class="flex max-w-[88%] flex-wrap justify-end gap-1">
-                  <span v-for="a in entry.attachments" :key="a.title" class="ai-attach" data-test-ai-attachment>
-                    <svg viewBox="0 0 24 24" class="size-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12l-8.5 8.5a5 5 0 01-7-7L14 5a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3L15 8" /></svg>
-                    {{ a.title }}
-                  </span>
-                  <span v-if="entry.images" class="ai-attach">{{ entry.images }} image{{ entry.images === 1 ? "" : "s" }}</span>
-                </div>
-                <button
-                  v-if="!state.busy"
-                  type="button"
-                  class="btn btn-ghost btn-xs h-6 min-h-6 px-1.5 font-normal normal-case text-base-content/50 md:opacity-0 md:focus:opacity-100 md:group-hover:opacity-100"
-                  data-test-ai-edit
-                  @click="edit(entry.index, entry.text, i)">
-                  Edit
-                </button>
+        <!-- body -->
+        <div ref="scrollRef" class="ai-panel__body min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4 pt-4" data-test-ai-body @scroll.passive="onScroll">
+          <AssistantParkedQuestion v-if="!keyPresent" />
+          <AssistantOnboarding v-if="!keyPresent" @saved="onKeySaved" @settings="assistant.openSettings()" />
+
+          <template v-else>
+            <!-- empty: what to ask on this page -->
+            <div v-if="!entries.length && !state.pending && !state.live" class="flex flex-col items-center pt-4 text-center" data-test-ai-empty>
+              <div class="ai-hero mb-3 inline-flex size-12 items-center justify-center rounded-2xl text-primary" aria-hidden="true">
+                <svg viewBox="0 0 24 24" class="size-6" fill="currentColor"><path :d="SPARKLE" /></svg>
               </div>
-              <AssistantAnswer
-                v-else
-                :text="entry.text"
-                :tools="toolViewsOf(entry.tools, assistant.toolMs)"
-                :is-route="isRoute"
-                @navigate="onNavigate"
-                @follow="follow" />
-            </template>
-
-            <div v-if="state.pending" class="flex flex-col items-end gap-1" data-test-ai-question data-test-ai-pending>
-              <div class="ai-question max-w-[88%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md border border-primary/20 bg-primary/10 px-3.5 py-2 text-sm leading-relaxed">{{ state.pending.text }}</div>
-              <div v-if="state.pending.attachments.length" class="flex max-w-[88%] flex-wrap justify-end gap-1">
-                <span v-for="a in state.pending.attachments" :key="a.title" class="ai-attach" data-test-ai-attachment>{{ a.title }}</span>
-              </div>
-            </div>
-
-            <AssistantAnswer
-              v-if="state.live"
-              :text="state.live.text"
-              :tools="state.live.tools"
-              streaming
-              :thinking="state.live.thinking"
-              :retrying="state.live.retrying"
-              :started-at="state.live.startedAt"
-              :is-route="isRoute"
-              @navigate="onNavigate" />
-
-            <!-- Claude wants to go past the budget or the tool-round cap: ask -->
-            <div v-if="state.confirm" class="rounded-xl border border-warning/40 bg-warning/10 p-3.5 text-sm" role="alert" data-test-ai-confirm :data-test-ai-confirm-kind="state.confirm.request.kind">
-              <p v-if="state.confirm.request.kind === 'budget'" class="leading-relaxed">
-                This chat has used <strong class="font-mono">{{ formatUsd(state.confirm.request.spentUsd) }}</strong> of its
-                <strong class="font-mono">{{ formatUsd(state.confirm.request.limitUsd) }}</strong> budget. Keep going?
+              <h3 class="text-base font-semibold">Ask about your account</h3>
+              <p class="mt-1 max-w-[19rem] text-sm leading-relaxed text-base-content/65">
+                Answers use the app's own engine on your builds and teams. Claude can read your data, never change it.
               </p>
-              <p v-else class="leading-relaxed">Claude has run {{ state.confirm.request.rounds }} rounds of engine tools for this answer and wants more.</p>
-              <div class="mt-3 flex flex-wrap gap-2">
-                <button type="button" class="btn btn-warning btn-sm" data-test-ai-confirm-yes @click="assistant.answerConfirm(true)">
-                  {{ state.confirm.request.kind === "budget" ? `Continue (+${formatUsd(budgetStep)})` : "Let it continue" }}
-                </button>
-                <button type="button" class="btn btn-ghost btn-sm" data-test-ai-confirm-no @click="assistant.answerConfirm(false)">
-                  {{ state.confirm.request.kind === "budget" ? "Stop here" : "Answer now" }}
+              <div class="mt-5 w-full space-y-2 text-left">
+                <div class="px-1 text-[11px] font-semibold uppercase tracking-wider text-base-content/45">{{ suggestionHeading }}</div>
+                <button
+                  v-for="s in suggestions"
+                  :key="s"
+                  type="button"
+                  class="ai-suggestion group flex w-full items-center gap-3 rounded-xl border border-base-300 bg-base-100 px-3 py-2.5 text-left text-sm transition-colors hover:border-primary/50 hover:bg-primary/5"
+                  data-test-ai-suggestion
+                  @click="assistant.ask(s)">
+                  <span class="min-w-0 flex-1">{{ s }}</span>
+                  <svg viewBox="0 0 24 24" class="size-4 shrink-0 text-base-content/30 transition-colors group-hover:text-primary" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
                 </button>
               </div>
             </div>
 
-            <!-- how the last answer ended, when it wasn't simply done -->
-            <div v-if="state.notice && !state.busy" data-test-ai-notice :data-test-ai-notice-kind="state.notice.kind">
-              <div v-if="state.notice.kind === 'error'" class="rounded-xl border border-error/40 bg-error/10 p-3.5 text-sm" role="alert">
-                <p class="font-medium">{{ state.notice.error.message }}</p>
-                <div class="mt-2.5 flex flex-wrap items-center gap-2">
-                  <button v-if="state.notice.error.retryable || state.notice.canContinue" type="button" class="btn btn-sm" data-test-ai-retry @click="assistant.retry()">Retry</button>
+            <div class="space-y-6">
+              <template v-for="(entry, i) in entries" :key="`${entry.kind}-${entry.index}`">
+                <div v-if="entry.kind === 'user'" class="group flex flex-col items-end gap-1" data-test-ai-question>
+                  <div class="ai-question max-w-[88%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md border border-primary/20 bg-primary/10 px-3.5 py-2 text-sm leading-relaxed">{{ entry.text }}</div>
+                  <div v-if="entry.attachments.length || entry.images" class="flex max-w-[88%] flex-wrap justify-end gap-1">
+                    <span v-for="a in entry.attachments" :key="a.title" class="ai-attach" data-test-ai-attachment>
+                      <svg viewBox="0 0 24 24" class="size-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12l-8.5 8.5a5 5 0 01-7-7L14 5a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3L15 8" /></svg>
+                      {{ a.title }}
+                    </span>
+                    <span v-if="entry.images" class="ai-attach">{{ entry.images }} image{{ entry.images === 1 ? "" : "s" }}</span>
+                  </div>
                   <button
-                    v-if="['auth', 'permission', 'not_found', 'no_key'].includes(state.notice.error.kind)"
+                    v-if="!state.busy"
                     type="button"
-                    class="btn btn-sm"
-                    @click="assistant.openSettings()">
-                    Open AI settings
+                    class="btn btn-ghost btn-xs h-6 min-h-6 px-1.5 font-normal normal-case text-base-content/50 md:opacity-0 md:focus:opacity-100 md:group-hover:opacity-100"
+                    data-test-ai-edit
+                    @click="edit(entry.index, entry.text, i)">
+                    Edit
                   </button>
-                  <button v-if="!state.notice.error.retryable && !state.notice.canContinue && lastQuestionAvailable" type="button" class="btn btn-ghost btn-sm" data-test-ai-retry @click="assistant.retry()">Try again</button>
                 </div>
-                <details v-if="state.notice.error.detail || state.notice.error.requestId" class="mt-2 text-xs opacity-70">
-                  <summary class="cursor-pointer select-none">Details</summary>
-                  <p class="mt-1 break-words font-mono">{{ state.notice.error.detail }}</p>
-                  <p v-if="state.notice.error.requestId" class="mt-1 font-mono">request {{ state.notice.error.requestId }}</p>
-                </details>
+                <AssistantAnswer
+                  v-else
+                  :text="entry.text"
+                  :tools="toolViewsOf(entry.tools, assistant.toolMs)"
+                  :is-route="isRoute"
+                  @navigate="onNavigate"
+                  @follow="follow" />
+              </template>
+
+              <div v-if="state.pending" class="flex flex-col items-end gap-1" data-test-ai-question data-test-ai-pending>
+                <div class="ai-question max-w-[88%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md border border-primary/20 bg-primary/10 px-3.5 py-2 text-sm leading-relaxed">{{ state.pending.text }}</div>
+                <div v-if="state.pending.attachments.length" class="flex max-w-[88%] flex-wrap justify-end gap-1">
+                  <span v-for="a in state.pending.attachments" :key="a.title" class="ai-attach" data-test-ai-attachment>{{ a.title }}</span>
+                </div>
               </div>
-              <div v-else-if="state.notice.kind === 'refusal'" class="rounded-xl border border-warning/40 bg-warning/10 p-3.5 text-sm leading-relaxed" role="status">
-                {{ state.notice.message }}
+
+              <AssistantAnswer
+                v-if="state.live"
+                :text="state.live.text"
+                :tools="state.live.tools"
+                streaming
+                :thinking="state.live.thinking"
+                :retrying="state.live.retrying"
+                :started-at="state.live.startedAt"
+                :is-route="isRoute"
+                @navigate="onNavigate" />
+
+              <!-- Claude wants to go past the budget or the tool-round cap: ask -->
+              <div v-if="state.confirm" class="rounded-xl border border-warning/40 bg-warning/10 p-3.5 text-sm" role="alert" data-test-ai-confirm :data-test-ai-confirm-kind="state.confirm.request.kind">
+                <p v-if="state.confirm.request.kind === 'budget'" class="leading-relaxed">
+                  This chat has used <strong class="font-mono">{{ formatUsd(state.confirm.request.spentUsd) }}</strong> of its
+                  <strong class="font-mono">{{ formatUsd(state.confirm.request.limitUsd) }}</strong> budget. Keep going?
+                </p>
+                <p v-else class="leading-relaxed">Claude has run {{ state.confirm.request.rounds }} rounds of engine tools for this answer and wants more.</p>
+                <div class="mt-3 flex flex-wrap gap-2">
+                  <button type="button" class="btn btn-warning btn-sm" data-test-ai-confirm-yes @click="assistant.answerConfirm(true)">
+                    {{ state.confirm.request.kind === "budget" ? `Continue (+${formatUsd(budgetStep)})` : "Let it continue" }}
+                  </button>
+                  <button type="button" class="btn btn-ghost btn-sm" data-test-ai-confirm-no @click="assistant.answerConfirm(false)">
+                    {{ state.confirm.request.kind === "budget" ? "Stop here" : "Answer now" }}
+                  </button>
+                </div>
               </div>
-              <div v-else class="flex flex-wrap items-center gap-2 text-sm text-base-content/60" role="status">
-                <span>{{ noticeText }}</span>
-                <button v-if="'canContinue' in state.notice && state.notice.canContinue" type="button" class="btn btn-ghost btn-xs normal-case text-primary" data-test-ai-continue @click="assistant.continueAnswer()">Continue</button>
-                <button v-if="state.notice.kind === 'context_full'" type="button" class="btn btn-ghost btn-xs normal-case text-primary" @click="newChat">New chat</button>
+
+              <!-- how the last answer ended, when it wasn't simply done -->
+              <div v-if="state.notice && !state.busy" data-test-ai-notice :data-test-ai-notice-kind="state.notice.kind">
+                <div v-if="state.notice.kind === 'error'" class="rounded-xl border border-error/40 bg-error/10 p-3.5 text-sm" role="alert">
+                  <p class="font-medium">{{ state.notice.error.message }}</p>
+                  <div class="mt-2.5 flex flex-wrap items-center gap-2">
+                    <button v-if="state.notice.error.retryable || state.notice.canContinue" type="button" class="btn btn-sm" data-test-ai-retry @click="assistant.retry()">Retry</button>
+                    <button
+                      v-if="['auth', 'permission', 'not_found', 'no_key'].includes(state.notice.error.kind)"
+                      type="button"
+                      class="btn btn-sm"
+                      @click="assistant.openSettings()">
+                      Open AI settings
+                    </button>
+                    <button v-if="!state.notice.error.retryable && !state.notice.canContinue && lastQuestionAvailable" type="button" class="btn btn-ghost btn-sm" data-test-ai-retry @click="assistant.retry()">Try again</button>
+                  </div>
+                  <details v-if="state.notice.error.detail || state.notice.error.requestId" class="mt-2 text-xs opacity-70">
+                    <summary class="cursor-pointer select-none">Details</summary>
+                    <p class="mt-1 break-words font-mono">{{ state.notice.error.detail }}</p>
+                    <p v-if="state.notice.error.requestId" class="mt-1 font-mono">request {{ state.notice.error.requestId }}</p>
+                  </details>
+                </div>
+                <div v-else-if="state.notice.kind === 'refusal'" class="rounded-xl border border-warning/40 bg-warning/10 p-3.5 text-sm leading-relaxed" role="status">
+                  {{ state.notice.message }}
+                </div>
+                <div v-else class="flex flex-wrap items-center gap-2 text-sm text-base-content/60" role="status">
+                  <span>{{ noticeText }}</span>
+                  <button v-if="'canContinue' in state.notice && state.notice.canContinue" type="button" class="btn btn-ghost btn-xs normal-case text-primary" data-test-ai-continue @click="assistant.continueAnswer()">Continue</button>
+                  <button v-if="state.notice.kind === 'context_full'" type="button" class="btn btn-ghost btn-xs normal-case text-primary" @click="newChat">New chat</button>
+                </div>
               </div>
             </div>
-          </div>
-        </template>
-      </div>
+          </template>
+        </div>
 
-      <!-- composer -->
-      <form v-if="keyPresent" class="ai-composer shrink-0 border-t border-base-300 bg-base-100 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2.5" data-test-ai-composer @submit.prevent="submit">
-        <div v-if="state.draftAttachment" class="mb-2 flex items-center gap-1.5">
-          <span class="ai-attach" data-test-ai-draft-attachment>
-            <svg viewBox="0 0 24 24" class="size-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12l-8.5 8.5a5 5 0 01-7-7L14 5a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3L15 8" /></svg>
-            {{ state.draftAttachment.title }}
-          </span>
-          <button type="button" class="btn btn-ghost btn-xs btn-circle" aria-label="Remove the attached data" @click="assistant.clearDraftAttachment()">✕</button>
-        </div>
-        <div class="flex items-end gap-2 rounded-xl border border-base-300 bg-base-200/40 py-1.5 pl-3 pr-1.5 transition-colors focus-within:border-primary/60 focus-within:bg-base-100">
-          <textarea
-            ref="inputRef"
-            v-model="state.draft"
-            rows="1"
-            class="ai-input min-h-[2rem] flex-1 resize-none bg-transparent py-1 text-[16px] leading-6 outline-none placeholder:text-base-content/40 md:text-sm"
-            :placeholder="placeholder"
-            aria-label="Your question for Claude"
-            enterkeyhint="send"
-            data-test-ai-input
-            @keydown="onInputKeydown"
-            @input="autosize"></textarea>
-          <button v-if="state.busy" type="button" class="btn btn-neutral btn-sm btn-square shrink-0" title="Stop" aria-label="Stop the answer" data-test-ai-stop @click="assistant.stop()">
-            <svg viewBox="0 0 24 24" class="size-3.5" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2.5" /></svg>
-          </button>
-          <button v-else type="submit" class="btn btn-primary btn-sm btn-square shrink-0" :disabled="!state.draft.trim()" title="Send (Enter)" aria-label="Send" data-test-ai-send>
-            <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5" /></svg>
-          </button>
-        </div>
-        <div class="mt-1.5 hidden items-center justify-between gap-2 px-1 text-[11px] text-base-content/45 md:flex">
-          <span>Enter to send · Shift+Enter for a new line</span>
-          <span class="truncate">{{ modelLabel }} · {{ effortLabel }} effort</span>
-        </div>
-      </form>
-  </section>
+        <!-- composer -->
+        <form v-if="keyPresent" class="ai-composer shrink-0 border-t border-base-300 bg-base-100 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2.5" data-test-ai-composer @submit.prevent="submit">
+          <div v-if="state.draftAttachment" class="mb-2 flex items-center gap-1.5">
+            <span class="ai-attach" data-test-ai-draft-attachment>
+              <svg viewBox="0 0 24 24" class="size-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12l-8.5 8.5a5 5 0 01-7-7L14 5a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3L15 8" /></svg>
+              {{ state.draftAttachment.title }}
+            </span>
+            <button type="button" class="btn btn-ghost btn-xs btn-circle" aria-label="Remove the attached data" @click="assistant.clearDraftAttachment()">✕</button>
+          </div>
+          <div class="flex items-end gap-2 rounded-xl border border-base-300 bg-base-200/40 py-1.5 pl-3 pr-1.5 transition-colors focus-within:border-primary/60 focus-within:bg-base-100">
+            <textarea
+              ref="inputRef"
+              v-model="state.draft"
+              rows="1"
+              class="ai-input min-h-[2rem] flex-1 resize-none bg-transparent py-1 text-[16px] leading-6 outline-none placeholder:text-base-content/40 md:text-sm"
+              :placeholder="placeholder"
+              aria-label="Your question for Claude"
+              enterkeyhint="send"
+              data-test-ai-input
+              @keydown="onInputKeydown"
+              @input="autosize"></textarea>
+            <button v-if="state.busy" type="button" class="btn btn-neutral btn-sm btn-square shrink-0" title="Stop" aria-label="Stop the answer" data-test-ai-stop @click="assistant.stop()">
+              <svg viewBox="0 0 24 24" class="size-3.5" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2.5" /></svg>
+            </button>
+            <button v-else type="submit" class="btn btn-primary btn-sm btn-square shrink-0" :disabled="!state.draft.trim()" title="Send (Enter)" aria-label="Send" data-test-ai-send>
+              <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5" /></svg>
+            </button>
+          </div>
+          <div class="mt-1.5 hidden items-center justify-between gap-2 px-1 text-[11px] text-base-content/45 md:flex">
+            <span>Enter to send · Shift+Enter for a new line</span>
+            <span class="truncate">{{ modelLabel }} · {{ effortLabel }} effort</span>
+          </div>
+        </form>
+    </section>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -266,6 +270,7 @@ import type { CharacterStoreLike } from "../../shell/navigation";
 import { modKeyLabel } from "../../shell/shellDom";
 import { suggestionsFor } from "./suggestions";
 import { toolViewsOf, type DeepLink } from "./toolSummary";
+import { useModalSheet } from "../../a11y/modalSheet";
 import AssistantAnswer from "./AssistantAnswer.vue";
 import AssistantOnboarding from "./AssistantOnboarding.vue";
 import AssistantParkedQuestion from "./AssistantParkedQuestion.vue";
@@ -316,6 +321,15 @@ function focusPanel(): void {
   const target = inputRef.value ?? headingRef.value?.closest("[data-test-ai-panel]")?.querySelector<HTMLElement>("[data-test-ai-key-input]") ?? headingRef.value;
   target?.focus({ preventScroll: true });
 }
+
+// On a phone the sheet is a real modal (a11y-01): the page under it is inert for the keyboard and a screen reader, Tab
+// wraps inside it and Escape closes it from anywhere. Its first focus is focusPanel's choice; focus goes back through
+// PlusShell's askFocus, so the sheet does not restore it a second time.
+const rootRef = ref<HTMLElement | null>(null);
+useModalSheet(rootRef, () => state.open && !state.collapsed && isPhone.value, () => assistant.close(), {
+  restoreFocus: false,
+  initialFocus: () => (state.draft ? inputRef.value : null) ?? headingRef.value,
+});
 
 // ── data ──
 const keyPresent = computed(() => ai.key.value.present);
