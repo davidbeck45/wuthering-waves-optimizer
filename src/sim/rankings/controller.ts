@@ -182,7 +182,7 @@ async function loadModules(): Promise<Mods> {
   // Riley moved the solver and team run into solve/, display.ts into page/, teams.ts into resonators/ (Oct 2026), and
   // split the page modules and the engine (c37c7f4, Nov 2026: engine/stats → engine/def/stats)
   const [display, solver, teamrun, model, hash, solvestore, panels, popovers, table, tableview, tableactions, detail,
-    pickmenu, stats, substats, filterbar, loading, banners] = await Promise.all([
+    pickmenu, stats, substats, filterbar, loading, banners, options] = await Promise.all([
     import("@skittle/page/display"), import("@skittle/solve/solver"), import("@skittle/solve/teamrun"),
     import("@skittle/page/model"), import("@skittle/page/hash"), import("@skittle/page/solvestore"),
     import("@skittle/page/panels"), import("@skittle/page/popovers"),
@@ -192,6 +192,7 @@ async function loadModules(): Promise<Mods> {
     import("@skittle/page/filterbar"), // table.ts imports it already; read here for searchHits() (onTabEscape)
     import("@skittle/page/loading"), // his overlay, ensureBestPicks and solveQuiet, on rileyPool.ts (vitePlugin.ts)
     import("@skittle/page/banners"), // his banner tabs over the table (c37c7f4)
+    import("@skittle/page/options"), // his Settings box's DPR / DPS (`teamMode`, 87afee7: moved out of tableview.ts)
   ]);
   // released content only (unreleased.ts): before any of his code reads the team list
   for (const key of dropUnreleasedTeams(model.TEAMS as any, (names) => notInApp(names.map(appKeyOf)))) unreleased.add(key);
@@ -209,7 +210,7 @@ async function loadModules(): Promise<Mods> {
   pool.bindEngine({ ...solver, picksCache: model.picksCache, storeSolved: solvestore.storeSolved, solveFits: solvestore.solveFits });
   return {
     display, solver, teamrun, model: pageModel, panels: joined(panels, popovers),
-    table: joined(table, tableview, tableactions), detail, pickmenu, stats, substats, filterbar, loading,
+    table: joined(table, tableview, tableactions, options), detail, pickmenu, stats, substats, filterbar, loading,
   };
 }
 
@@ -813,10 +814,11 @@ export function openRankingsTeam(key: string): void {
   cardScroll = { listId, top: app.querySelector<HTMLElement>("main")?.scrollTop ?? 0 };
   void goToDetail(key);
 }
-/** DPR / DPS from the cards: his own switch is the hidden grid's heading (table.ts `teamMode`), clicked. */
+/** DPR / DPS from the cards: his own switch, clicked. Since 87afee7 it is the Settings box's two-part switch (`.seg`
+ *  `[data-mode]`, his document listener in table.ts; `teamMode` in options.ts); before it, the grid's DPR heading. */
 export function setRankingsTeamMode(mode: TeamMode): void {
   if (!mods || (mods.table.teamMode === "dps" ? "dps" : "dpr") === mode) return;
-  app.querySelector<HTMLElement>(".tgrid .trow.thead .c.dprhead")?.click();
+  app.querySelector<HTMLElement>(`.tcside .seg [data-mode="${mode}"]`)?.click();
 }
 
 let passObserver: MutationObserver | null = null;
