@@ -4,6 +4,7 @@
 // (bestOwner.ts), the ratings from rollRatings.ts (quick) or rollQuality.ts (exact, when Echo Lab's detail ran it).
 import type { EchoVerdict, EchoVerdictKind } from "../echoLab/bestOwner";
 import { getEchoCritValue, type EchoSubStatsSource } from "../../echoes/stats";
+import { wearsNow } from "../echoLab/core";
 import { VERDICT_LABEL, characterName, ratingOf, reasonText, savedBuildNote, slotLabel } from "../echoLab/echoLabView";
 
 export type InventorySort = "default" | "best-rolls" | "feed-first" | "crit-value" | "newest" | "set" | "cost";
@@ -123,7 +124,13 @@ export function chipFor(input: {
   } else if (!row.lines) {
     sentences.push("No substat lines yet, so no roll to rate.");
   } else if (!rateable) {
-    sentences.push("No built character can slot it, so there is no build to rate its roll on.");
+    // a worn echo whose wearer Echo Lab has no build for is not "no character can slot it": it is slotted
+    const wearer = row.wornBy.find(wearsNow);
+    sentences.push(
+      wearer
+        ? `It sits on ${characterName(wearer.characterId)}, but Echo Lab has no build of theirs to rate its roll on.`
+        : "No built character can slot it, so there is no build to rate its roll on.",
+    );
   } else if (rating === null) {
     sentences.push("Echo Lab could not rate this roll on its build.");
   }
