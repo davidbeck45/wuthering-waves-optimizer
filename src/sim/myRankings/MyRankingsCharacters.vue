@@ -775,15 +775,15 @@ function onRowClick(event: MouseEvent, c: CharacterRank): void {
   .mr-up__main {
     gap: 0.25rem;
   }
-  /* the ER chip keeps its verdict word on a phone ("ER short 2.1%", "ER ok", "ER tight"): energy.css hides it in a
-     mini chip, and the icon's shape alone was the only place the verdict lived (batch 21 audit, account-07) */
-  .mr-who__pills :deep(.en-chip--mini .en-chip__word) {
-    display: inline;
+  /* the ER chip on the badges' line (S6 R5 ER): on the page column's 1rem gutter it wrapped to a line of its own at
+     412 px and 130 % text, a line taller per row; 5 px off the avatar's gap and 4 px off the badges' give it the room again. Its verdict word
+     cannot fit there (the chip is ~115 px with it, the line has ~50): the icon's shape and colour carry the verdict,
+     the words are its accessible name and one tap away in its sheet */
+  .mr-who {
+    gap: 0.45rem;
   }
-  /* whole, on a line of its own when the name cell is narrow: squeezed, "ER" ran into the word ("ERshort") */
-  .mr-who__pills :deep(.en-chip--mini),
-  .mr-who__pills :deep(.en-chip--mini .en-chip__who) {
-    flex: none;
+  .mr-who__pills {
+    column-gap: 0.15rem;
   }
   .mr-row > td.cell--best {
     order: 2;
