@@ -233,3 +233,9 @@ describe("a primary link on Ryan's pages in the light themes (batch 21 sweep)", 
     expect(css).toMatch(/html\[data-theme-style="light"\]:not\(\[data-wt-plus\]\) \.link-primary:not\(:hover\) \{\s*color: var\(--wt-text-p\);/);
   });
 });
+
+describe("a count inside a segmented switch (check-a11y, batch 21)", () => {
+  it("keeps the item's own (floored) colour: its 0.85 opacity read 3.85 : 1 in light, 4.17 dark, 4.49 gruvbox on /whats-new", () => {
+    expect(css).toMatch(/\.plus-seg \.plus-seg__count \{\s*opacity: 1;\s*\}/);
+  });
+});

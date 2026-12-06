@@ -339,3 +339,10 @@ html {
 html[data-theme-style="light"] [data-test-optimizer-workspace-result-highlights] img {
   filter: invert(100%);
 }
+
+/* A count inside a segmented switch (SegControl, /whats-new's filter): the item's text is already at the muted floor, and
+   the count's own 0.85 opacity on top of it read 3.85 : 1 in light, 4.17 in dark and 4.49 in gruvbox (check-a11y, batch 21).
+   The count keeps the item's colour; its weight and tabular figures still set it apart. */
+.plus-seg .plus-seg__count {
+  opacity: 1;
+}
