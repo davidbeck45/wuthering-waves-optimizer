@@ -181,8 +181,9 @@ describe("wuwa_calc rankings: rows so far at My account (Wuthering Tools+)", () 
     cy.get(".skittle-root", { timeout: 30000 }).should("not.have.class", "wt-detail");
     cy.get(".skittle-root .tgrid", { timeout: 180000 }).should("contain.text", "Cartethyia S1R1").and("not.contain.text", "Cartethyia S2R1");
     cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
-    // her filter moved with the account, and no team came back into the address
-    cy.location("hash").should("include", "r=CartethyiaS1R1").and("not.match", TEAM_HASH);
+    // still My account (a shipped tier's table lists her at S1R1 too), her filter moved with it, and no team came back
+    // into the address
+    cy.location("hash").should("include", "tc=mine").and("include", "r=CartethyiaS1R1").and("not.match", TEAM_HASH);
   });
 
   it("a tier picked while My account is still solving shows that tier, not the account's answers", () => {

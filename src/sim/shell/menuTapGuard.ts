@@ -15,7 +15,7 @@
 // The first version kept the dim 0.45 s after closing instead (CSS alone): the second check of 2026-12-04 found it ate
 // a quick next tap (choose a substat, tap the next one) and still let through a press held longer than 0.45 s. The
 // second went by 1.5 s from the press alone: on a slowed machine the test's own finger took longer than that from
-// press to lift, and its click set Rank (2026-12-06, a run on four CPUs; a hand that rests a moment did the same).
+// press to lift, and its click set Rank (2026-12-06, a run on four CPUs).
 
 /** The echo editors whose menus are a list at the foot of a phone's screen (phone.css § 47 b). */
 export const MENU_HOSTS = ".echo-edit-panel[data-test-echo-edit-panel], .echo__tile[data-test-echo-item]";
@@ -34,11 +34,14 @@ const isElement = (target: EventTarget | null): target is Element =>
 
 export function installMenuTapGuard(win: Window = window, now: () => number = Date.now): () => void {
   let armedAt: number | null = null;
+  /** the finger that pressed (a second finger's lift is not this press's) */
+  let armedBy: number | undefined;
   /** when the armed press lifted, once it has */
   let liftedAt: number | null = null;
 
   const disarm = (): void => {
     armedAt = null;
+    armedBy = undefined;
     liftedAt = null;
   };
   const press = (event: Event): void => {
@@ -47,9 +50,11 @@ export function installMenuTapGuard(win: Window = window, now: () => number = Da
     if (!isElement(target) || !target.matches(MENU_HOSTS) || !target.querySelector(OPEN_MENU)) return;
     if (typeof win.matchMedia === "function" && !win.matchMedia(PHONE).matches) return;
     armedAt = now();
+    armedBy = (event as PointerEvent).pointerId;
   };
-  const lift = (): void => {
-    if (armedAt !== null && liftedAt === null) liftedAt = now();
+  const lift = (event: Event): void => {
+    if (armedAt === null || liftedAt !== null || (event as PointerEvent).pointerId !== armedBy) return;
+    liftedAt = now();
   };
   const click = (event: Event): void => {
     if (armedAt === null) return;

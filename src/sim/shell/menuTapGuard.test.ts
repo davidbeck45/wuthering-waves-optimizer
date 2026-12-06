@@ -10,11 +10,13 @@ describe("menuTapGuard: the press that closes an echo editor's menu on a phone d
   let find: HTMLButtonElement;
   let pressed: ReturnType<typeof vi.fn<(event: Event) => void>>;
 
-  const press = (el: Element): void => {
-    el.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+  /** a pointer event with its finger's id (jsdom has no PointerEvent) */
+  const pointer = (type: string, id: number): Event => Object.assign(new Event(type, { bubbles: true }), { pointerId: id });
+  const press = (el: Element, id = 1): void => {
+    el.dispatchEvent(pointer("pointerdown", id));
   };
-  const lift = (el: Element): void => {
-    el.dispatchEvent(new Event("pointerup", { bubbles: true }));
+  const lift = (el: Element, id = 1): void => {
+    el.dispatchEvent(pointer("pointerup", id));
   };
   const click = (el: Element): void => {
     el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
@@ -63,7 +65,7 @@ describe("menuTapGuard: the press that closes an echo editor's menu on a phone d
   it("goes by the lift once it sees one: a press held past 1.5 s is still that press, and its click is eaten", () => {
     press(sheet);
     select.classList.remove("dropdown-open");
-    clock = 4000; // a hand that rests, or a slowed machine's finger
+    clock = 4000; // a slowed machine's finger (the red of 2026-12-06 was this, at 1.7 s)
     lift(find);
     clock = 4010;
     click(find);
@@ -77,17 +79,50 @@ describe("menuTapGuard: the press that closes an echo editor's menu on a phone d
 
   it("waits 0.7 s after the lift for its click, no longer: a later click is not this press's", () => {
     press(sheet);
-    clock = 200;
+    clock = 1000;
     lift(find);
-    clock = 200 + LIFT_GRACE_MS;
+    clock = 1000 + LIFT_GRACE_MS; // 1.7 s after the press: past the old rule, inside this one
     click(find);
     expect(pressed).not.toHaveBeenCalled();
 
+    clock = 5000;
     press(sheet);
-    clock = 1200;
+    clock = 5200;
     lift(find);
-    clock = 1200 + LIFT_GRACE_MS + 1;
-    click(find); // no press before it: a click made by code, or by a screen reader
+    clock = 5200 + LIFT_GRACE_MS + 1; // 0.9 s after the press: inside the old rule, past this one
+    click(find); // no lift of its own before it: a click made by code, or by a screen reader
+    expect(pressed).toHaveBeenCalledTimes(1);
+  });
+
+  it("takes a second press on the dim as a press of its own, and only the pressing finger's lift as the lift", () => {
+    press(sheet);
+    clock = 100;
+    lift(find);
+    clock = 300;
+    press(sheet); // the menu is still open in this fixture: armed again, the first lift forgotten
+    clock = 3000;
+    lift(find);
+    clock = 3010;
+    click(find);
+    expect(pressed).not.toHaveBeenCalled();
+
+    // a second finger already down lifts first: the wait starts at the pressing finger's own lift
+    clock = 10000;
+    press(sheet, 1);
+    clock = 10100;
+    lift(find, 2);
+    clock = 12000;
+    lift(find, 1);
+    clock = 12010;
+    click(find);
+    expect(pressed).not.toHaveBeenCalled();
+  });
+
+  it("hears nothing once it is taken off the window", () => {
+    uninstall();
+    press(sheet);
+    lift(find);
+    click(find);
     expect(pressed).toHaveBeenCalledTimes(1);
   });
 
