@@ -169,11 +169,15 @@ if (router) onBeforeUnmount(installSheetBackGuard(router, { sheetOpen: () => she
   position: fixed;
   inset: 0;
   z-index: 1000;
+  touch-action: none; /* the panel, a scroller, still pans its own content */
 }
+/* a finger on the dim or on a sheet with nothing to scroll moved the page behind it (tools/touch.mjs: 570 px in two
+   swipes): the dim takes no pan, and the panel keeps its own scrolling to itself */
 .mr-sheet__backdrop {
   position: absolute;
   inset: 0;
   background: rgb(0 0 0 / 0.45);
+  touch-action: none;
 }
 .mr-sheet__panel {
   position: absolute;
@@ -182,6 +186,7 @@ if (router) onBeforeUnmount(installSheetBackGuard(router, { sheetOpen: () => she
   bottom: 0;
   max-height: 85dvh;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 0.5rem 1rem calc(1rem + env(safe-area-inset-bottom));
   border-radius: 1.1rem 1.1rem 0 0;
   background: oklch(var(--b2));
