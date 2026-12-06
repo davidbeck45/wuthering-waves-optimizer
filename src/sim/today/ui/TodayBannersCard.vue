@@ -71,25 +71,41 @@ const teamStore = useTeamRotationsStore();
 const saved = shallowRef<SavedAdvice | null>(null);
 const reading = ref(true);
 const targetIds = computed(() => advisorTargets(t.liveBanners.value, t.now.value));
+// the running targets' ids: the same string on every clock tick, so the key below is only rebuilt when they change
+const idsJoined = computed(() => targetIds.value.map((x) => x.id).join("\n")); // an id holds "|" itself
+/** the key the answer must be filed under: the banners AND the account, watched, so an account adopted from another
+ *  tab (storage/crossTabSync.ts replaces the stores wholesale) drops the old account's lines at once */
+const wantKey = computed<string | null>(() => {
+  const ids = idsJoined.value;
+  if (!ids) return null;
+  try {
+    return adviceKey({
+      characters: toRaw(characterStore.characters) ?? {},
+      echoes: toRaw(inventoryStore.echoes) ?? [],
+      teams: toRaw((teamStore as unknown as { teams?: unknown }).teams) ?? [],
+      targets: ids.split("\n").map((id) => ({ id })),
+    });
+  } catch {
+    return null;
+  }
+});
 let readId = 0;
 watch(
-  () => targetIds.value.map((x) => x.id).join("|"),
-  async () => {
+  wantKey,
+  async (key) => {
     const id = ++readId;
-    const targets = targetIds.value;
-    if (!targets.length) {
+    if (!key) {
       saved.value = null;
       reading.value = false;
       return;
     }
+    // another account's lines go at once (the row keeps its room while the new key is read)
+    if (saved.value && saved.value.key !== key) {
+      saved.value = null;
+      reading.value = true;
+    }
     let hit: SavedAdvice | null = null;
     try {
-      const key = adviceKey({
-        characters: toRaw(characterStore.characters) ?? {},
-        echoes: toRaw(inventoryStore.echoes) ?? [],
-        teams: toRaw((teamStore as unknown as { teams?: unknown }).teams) ?? [],
-        targets,
-      });
       hit = await readSavedAdvice(key);
     } catch {
       hit = null;
