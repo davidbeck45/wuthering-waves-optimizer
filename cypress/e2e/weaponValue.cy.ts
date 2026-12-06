@@ -63,8 +63,8 @@ describe("weapon value", () => {
   it("asks for an account when nothing is set up, and the hub lists the page", () => {
     cy.visit("/weapons", seed({ empty: true }));
     cy.get("[data-test-weapons-empty]").should("exist");
-    cy.get("[data-test-weapons-empty] [data-test-my-rankings-cta]").should("have.length", 3);
-    cy.get('[data-test-weapons-empty] [data-test-my-rankings-cta="import"]').should("have.attr", "href", "/settings?section=backup-restore"); // since 3c0dff04
+    cy.get("[data-test-weapons-empty] [data-test-empty-way]").should("have.length", 3);
+    cy.get('[data-test-weapons-empty] [data-test-empty-way="restore"]').should("have.attr", "href", "/backups#restore-file"); // the shared first steps (batch 21)
     cy.get("[data-test-weapons-chart]").should("not.exist");
     cy.get("[data-test-weapons-source]").should("not.exist"); // no "Saved" chip with nothing scored (gear-more-18)
     cy.title().should("contain", "Weapon value");

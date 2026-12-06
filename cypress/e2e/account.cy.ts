@@ -47,6 +47,7 @@ describe("my account", () => {
     cy.get("[data-test-account-hero]").should("not.exist");
     cy.get("[data-test-account-empty] [data-test-empty-way=restore]").should("have.attr", "href", "/backups#restore-file").click();
     cy.location("pathname").should("eq", "/backups");
+    cy.get("[data-test-backups-file]").should("be.visible");
     cy.visit("/account", seed({ empty: true }));
     cy.title().should("contain", "My account");
     // classic bar / v3 phone header: `btn-active`; v3 desktop rail: the rail item's own active class

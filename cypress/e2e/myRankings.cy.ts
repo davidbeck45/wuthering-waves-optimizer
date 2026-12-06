@@ -7,7 +7,7 @@ describe("my roster rankings", () => {
     cy.visit("/my-rankings");
     cy.get("[data-test-my-rankings-empty]").should("exist");
     // three ways in instead of a zeroed account strip
-    cy.get("[data-test-my-rankings-cta]").should("have.length", 3);
+    cy.get("[data-test-my-rankings-empty] [data-test-empty-way]").should("have.length", 3);
     cy.get("[data-test-my-rankings-account]").should("not.exist");
     // the page switch is the shared one, in the header, on the 88rem column /account uses (batch 21, consistency-01)
     cy.viewport(1920, 1080);
