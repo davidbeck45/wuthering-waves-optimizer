@@ -285,6 +285,34 @@ describe("resonator briefs", () => {
     cy.get(".kit-toc [aria-current]").should("have.length", 1);
   });
 
+  it("a wide screen: the section list is a column beside the brief that stays in sight, and the text keeps its read width", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/kit/cartethyia", seed());
+    cy.get("[data-test-kit-account]", { timeout: 20000 }).should("be.visible");
+    const beside = (): void => {
+      cy.get(".kit-toc").should(($t) => {
+        const toc = $t[0]!.getBoundingClientRect();
+        const card = $t[0]!.ownerDocument.querySelector("[data-test-kit-account]")!.getBoundingClientRect();
+        const last = [...$t[0]!.querySelectorAll("[data-test-kit-jump]")].at(-1)!.getBoundingClientRect();
+        expect(toc.right, "the list is left of the brief, not over it").to.be.at.most(card.left);
+        expect(last.bottom, "every section in sight").to.be.at.most(900);
+        expect(toc.top, "beside the top of the brief, under its header").to.be.within(0, 400);
+      });
+    };
+    beside();
+    cy.get("[data-test-kit-account]").should(($c) => {
+      const doc = $c[0]!.ownerDocument;
+      const rem = parseFloat(doc.defaultView!.getComputedStyle(doc.documentElement).fontSize);
+      expect($c[0]!.getBoundingClientRect().width, "the text keeps the read width (60rem at most)").to.be.within(500, 60 * rem - 3 * 16 + 1);
+    });
+    cy.get('[data-test-kit-jump="kit-teams"]').click();
+    cy.get('[data-test-kit-jump="kit-teams"]').should("have.attr", "aria-current", "location");
+    cy.window().should((win) => expect(win.scrollY, "the page scrolled").to.be.greaterThan(1000));
+    cy.get("[data-test-kit-jump]").first().should("be.visible");
+    cy.get(".kit-toc").should(($t) => expect($t[0]!.getBoundingClientRect().top, "the list stays at the top").to.be.within(0, 60));
+    cy.document().should((doc) => expect(doc.documentElement.scrollWidth, "no sideways scroll").to.be.at.most(doc.documentElement.clientWidth));
+  });
+
   it("the brief's links arrive: Cost to max opens her drawer, whose Kit brief link comes back", () => {
     cy.visit("/kit/cartethyia", seed());
     cy.get('[data-test-kit-link="cost"]', { timeout: 20000 }).click();

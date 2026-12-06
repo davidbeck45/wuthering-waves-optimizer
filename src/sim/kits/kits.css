@@ -218,6 +218,34 @@
 .kit-section {
   scroll-margin-top: calc(var(--nav-h, 0px) + 4.25rem);
 }
+/* from 1280 px the list is a column beside the brief (batch 21, responsive-10): the page grows by that column, the
+   text keeps its read width, and the list stays in sight. It takes no height in the page's grid (height 0, drawn into
+   the column on the left), so the brief's own parts keep their places. */
+@media (min-width: 1280px) {
+  .kit[data-test-kit-brief] {
+    --kit-side: 12rem;
+    max-width: calc(var(--plus-page-narrow) + var(--kit-side));
+    padding-left: calc(var(--plus-gutter) + var(--kit-side));
+  }
+  .kit-toc {
+    top: calc(var(--nav-h, 0px) + 1.25rem);
+    flex-direction: column;
+    align-items: flex-start;
+    width: calc(var(--kit-side) - 1.5rem);
+    height: 0;
+    margin: 0 0 0 calc(-1 * var(--kit-side));
+    padding: 0;
+    overflow: visible;
+    background: none;
+    box-shadow: none;
+  }
+  .kit-toc > .kit-pill {
+    max-width: 100%;
+  }
+  .kit-section {
+    scroll-margin-top: calc(var(--nav-h, 0px) + 1.25rem);
+  }
+}
 .kit-list {
   display: grid;
   gap: 0.5rem;
