@@ -144,6 +144,8 @@ describe("energy check", () => {
     cy.get('[data-test-energy-floor-of="Cartethyia"] button[data-test-energy-chip]').click();
     cy.get("[data-test-energy-sheet]").should("be.visible");
     cy.get('[data-test-energy-sheet] [data-test-energy-breakdown="Cartethyia"]').should("contain.text", "Needs").and("contain.text", "Has");
+    // off /energy the sheet leads to it (on /energy itself it does not: matrix-endgame-17)
+    cy.get("[data-test-energy-sheet-page]").should("have.attr", "href", "/energy");
     cy.get("[data-test-energy-sheet-close]").click();
     cy.get("[data-test-energy-sheet]").should("not.exist");
     cy.get("[data-test-my-rankings-energy-link]").should("have.attr", "href", "/energy");

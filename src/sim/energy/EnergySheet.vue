@@ -11,7 +11,8 @@
         </form>
       </header>
       <EnergyBreakdown :view="view" :character-id="characterId" />
-      <div class="en-sheet__actions">
+      <!-- opened on /energy itself, a link to /energy goes nowhere (matrix-endgame-17) -->
+      <div v-if="route.path !== '/energy'" class="en-sheet__actions">
         <RouterLink to="/energy" class="btn btn-sm btn-ghost" data-test-energy-sheet-page>Energy check for all teams ▸</RouterLink>
       </div>
     </div>
@@ -25,6 +26,7 @@
 // `closedby="any"` and DaisyUI's backdrop form where `closedby` is missing. Opens on mount; the parent unmounts it on
 // `close` (once, whichever way it closed).
 import { computed, onMounted, ref } from "vue";
+import { useRoute } from "vue-router";
 import EnergyBreakdown from "./EnergyBreakdown.vue";
 import { nameOf } from "./energyFormat";
 import { teamTitle } from "../display/teamName";
@@ -32,6 +34,7 @@ import type { TeamView } from "./useEnergyNeeds";
 
 const props = defineProps<{ view: TeamView; characterId: string }>();
 const emit = defineEmits<{ close: [] }>();
+const route = useRoute();
 
 const dialog = ref<HTMLDialogElement | null>(null);
 const titleId = `en-sheet-${Math.random().toString(36).slice(2, 9)}`;
