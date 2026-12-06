@@ -403,6 +403,21 @@ describe("resonator briefs", () => {
     }
   });
 
+  it("a tile's caption sits on its element tint, so it takes the tinted-surface floor (4.03 : 1 in dark before)", () => {
+    // contrastOf reads background colours, not the tile's element gradient: check the floor the gradient needs instead
+    // (a11y.css --wt-muted-tint, measured for each theme against a tinted surface)
+    for (const theme of ["dark", "black", "gruvbox"]) {
+      cy.visit("/kit", seed({ theme }));
+      cy.get("html").should("have.attr", "data-theme", theme);
+      cy.get(".kit-tile__el").should("have.length.at.least", 1).each(($el) => {
+        const win = $el[0]!.ownerDocument.defaultView!;
+        const floor = parseFloat(win.getComputedStyle($el[0]!.ownerDocument.documentElement).getPropertyValue("--wt-muted-tint"));
+        const alpha = /\/\s*([\d.]+)\s*\)$/.exec(win.getComputedStyle($el[0]!).color)?.[1];
+        expect(alpha === undefined ? 1 : parseFloat(alpha), `${theme}: "${$el.text().trim()}"'s text alpha`).to.be.at.least(floor - 0.001);
+      });
+    }
+  });
+
   it("draws its chart marks at 3:1 in light, dark and Gruvbox dark, and the account's own bar like the rest, marked by a ring and words, not green", () => {
     for (const theme of ["light", "dark", "gruvbox"]) {
       cy.visit("/kit/cartethyia", seed({ theme }));

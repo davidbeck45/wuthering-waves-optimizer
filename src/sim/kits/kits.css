@@ -528,6 +528,15 @@
     linear-gradient(180deg, color-mix(in oklab, var(--kit-el) 14%, transparent), transparent 4.5rem),
     oklch(var(--b2));
 }
+/* the tile's element tint lifts its background (Spectro's yellow most): its muted captions ("Spectro · Pistols") take
+   the tinted-surface floor of a11y.css, as the /account hero does (4.03 : 1 in dark before) */
+.kit-tile {
+  --wt-muted: var(--wt-muted-tint, 0.9);
+}
+/* ...and an owned chip's primary wash on that tint lands at 4.44 : 1 in dark: a lighter wash inside a tile */
+.kit-tile .kit-chip--own {
+  background: oklch(var(--p) / 0.11);
+}
 .kit-tile .kit-row__body {
   flex: 0 1 auto;
   width: 100%;
