@@ -48,6 +48,7 @@ import { pageTitleOf } from "./paletteItems";
 import { installAskBackGuard, installSheetBackGuard } from "./askBackGuard";
 import { installToastAnnouncer } from "./toastAnnouncer";
 import { installRouteFocus } from "./routeFocus";
+import { installHashLanding } from "./hashLanding";
 import { installDropdownEscape } from "./dropdownEscape";
 import { installRouteProgress } from "./routeProgress";
 import { closeChromeDropdown, closePlusMenus, openChromeDropdown, openPlusMenu } from "./overlayBack";
@@ -124,6 +125,8 @@ const routeBusy = ref(false);
   });
   // a move to another page focuses its heading and says its name (routeFocus.ts)
   installRouteFocus(router, { title: pageTitleOf });
+  // a #hash target lands under the fixed header, not behind it (hashLanding.ts)
+  installHashLanding(router);
   // a thin bar while a page's code loads (routeProgress.ts)
   installRouteProgress(router, (on) => (routeBusy.value = on));
 }
