@@ -41,7 +41,7 @@ describe("Echo Lab Tuner plan and roll quality", () => {
   it("plans the Tuners the player types: now, later, by week, remembered after a reload", () => {
     cy.viewport(1440, 900);
     cy.visit("/echo-lab?tab=plan", seed());
-    cy.get('[data-test-echo-lab-tab="plan"]', RUN).should("have.attr", "aria-selected", "true");
+    cy.get('[data-test-echo-lab-tab="plan"]', RUN).should("have.attr", "aria-current", "true");
     cy.get("[data-test-echo-lab-plan-intro]").should("contain.text", "Tuners");
     cy.get("[data-test-echo-lab-plan-step]", RUN).should("have.length", 2);
     // nothing typed yet: a ranked list, no "Now"
@@ -126,12 +126,16 @@ describe("Echo Lab Tuner plan and roll quality", () => {
       expect(echo.width, "echo block width").to.be.greaterThan(card.width * 0.6);
       expect(when.top, "chip under the step number").to.be.at.least(order.bottom - 1);
     });
-    // eight tabs in a two-column grid since the Transducers tab (2026-11-26): four full rows, the last tab half the strip
-    // (with seven, echoLab.css gave the odd last tab both columns so no hole was left beside it)
-    cy.get("[data-test-echo-lab-tab]").should("have.length", 8);
-    cy.get('[data-test-echo-lab-tab="benchmark"]').then(($b) => {
-      const tabs = $b[0].parentElement!.getBoundingClientRect();
-      expect($b[0].getBoundingClientRect().width).to.be.within(tabs.width * 0.4, tabs.width * 0.55);
+    // one row of eight tabs that scrolls sideways on a phone (batch 21, echolab-03), the open tab scrolled into view
+    cy.get("[data-test-echo-lab-tab]").should("have.length", 8).then(($tabs) => {
+      const tops = [...$tabs].map((t) => Math.round(t.getBoundingClientRect().top));
+      expect(new Set(tops).size, "one row").to.eq(1);
+    });
+    cy.get('[data-test-echo-lab-tab][aria-current="true"]').should(($t) => {
+      const strip = $t[0].parentElement!.getBoundingClientRect();
+      const r = $t[0].getBoundingClientRect();
+      expect(r.left, "open tab inside the strip").to.be.at.least(strip.left - 1);
+      expect(r.right, "open tab inside the strip").to.be.at.most(strip.right + 1);
     });
     cy.get('[data-test-echo-lab-tab="verdicts"]').click();
     cy.get('[data-test-echo-lab-row="labtune0003"]', RUN).click();

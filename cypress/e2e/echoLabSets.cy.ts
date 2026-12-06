@@ -64,7 +64,7 @@ describe("Echo Lab: Set lab", () => {
   it("reads your layout at zero, ranks the rest, and prints how every condition was counted", () => {
     cy.viewport(1440, 900);
     cy.visit("/echo-lab?tab=sets", seed({ teammates: false }));
-    cy.get('[data-test-echo-lab-tab="sets"]', RUN).should("have.attr", "aria-selected", "true");
+    cy.get('[data-test-echo-lab-tab="sets"]', RUN).should("have.attr", "aria-current", "true");
     cy.get("[data-test-echo-lab-sets-intro]").should("contain.text", "only the set changed");
     // the calculator's character is the one picked, and the address says so
     cy.get("[data-test-echo-lab-sets-character]", RUN).should("have.value", "Galbrena");
@@ -165,7 +165,7 @@ describe("Echo Lab: Set lab", () => {
     // your layout goes to Farm next, on this character
     cy.get('[data-test-echo-lab-sets-shape="5"]').click();
     cy.get("[data-test-echo-lab-sets-yours]").closest("[data-test-echo-lab-sets-row]").find("[data-test-echo-lab-sets-farm]").should("contain.text", "Farm next").click();
-    cy.get('[data-test-echo-lab-tab="farm"]').should("have.attr", "aria-selected", "true");
+    cy.get('[data-test-echo-lab-tab="farm"]').should("have.attr", "aria-current", "true");
     cy.get("[data-test-echo-lab-farm-character]", RUN).should("have.value", "Cartethyia");
     cy.get("[data-test-echo-lab-farm-row]", RUN).each(($row) => {
       expect($row.attr("data-test-echo-lab-farm-row")).to.match(/^Cartethyia\|/);
@@ -255,11 +255,11 @@ describe("Echo Lab: Set lab", () => {
   it("is in the palette", () => {
     cy.viewport(1440, 900);
     cy.visit("/echo-lab", seed({ teammates: false }));
-    cy.get('[data-test-echo-lab-tab="verdicts"]', RUN).should("have.attr", "aria-selected", "true");
+    cy.get('[data-test-echo-lab-tab="verdicts"]', RUN).should("have.attr", "aria-current", "true");
     cy.get("body").type("{ctrl}k");
     cy.get("[data-test-palette-input]").type("which set");
     cy.contains("[data-test-palette-item]", "Which set is best for this character?").click();
-    cy.get('[data-test-echo-lab-tab="sets"]', RUN).should("have.attr", "aria-selected", "true");
+    cy.get('[data-test-echo-lab-tab="sets"]', RUN).should("have.attr", "aria-current", "true");
     cy.get("[data-test-echo-lab-sets-character]", RUN).should("have.value", "Galbrena");
   });
 
@@ -286,9 +286,16 @@ describe("Echo Lab: Set lab", () => {
       cy.get("[data-test-echo-lab-sets-best]", RUN).should("not.be.empty");
       rows();
       expectInside("another character");
-      // the tab strip keeps all eight tabs on the page
-      cy.get("[data-test-echo-lab-tab]").should("have.length", 8).each(($tab) => {
-        expect($tab[0].getBoundingClientRect().right, $tab.text()).to.be.at.most(width);
+      // one row of eight tabs that scrolls sideways on a phone (batch 21, echolab-03), the open tab scrolled into view
+      cy.get("[data-test-echo-lab-tab]").should("have.length", 8).then(($tabs) => {
+        const tops = [...$tabs].map((t) => Math.round(t.getBoundingClientRect().top));
+        expect(new Set(tops).size, "one row").to.eq(1);
+      });
+      cy.get('[data-test-echo-lab-tab][aria-current="true"]').should(($t) => {
+        const strip = $t[0].parentElement!.getBoundingClientRect();
+        const r = $t[0].getBoundingClientRect();
+        expect(r.left, "open tab inside the strip").to.be.at.least(strip.left - 1);
+        expect(r.right, "open tab inside the strip").to.be.at.most(strip.right + 1);
       });
     });
   }

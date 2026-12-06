@@ -56,7 +56,7 @@ describe("Echo Lab: Transducers tab", () => {
   it("ranks the echoes, names the best use, filters through the address, plans a budget and opens a row", () => {
     cy.viewport(1440, 900);
     cy.visit("/echo-lab?tab=transducers", seed());
-    cy.get('[data-test-echo-lab-tab="transducers"]', RUN).should("have.attr", "aria-selected", "true");
+    cy.get('[data-test-echo-lab-tab="transducers"]', RUN).should("have.attr", "aria-current", "true");
     waitForRun();
     cy.get("[data-test-tdx-row]").should("have.length.at.least", 2);
     // the ranking says what it reads, and where the echoes nobody wears are
@@ -213,7 +213,7 @@ describe("Echo Lab: Transducers tab", () => {
     cy.get("[data-test-tdx-row]").should("not.exist");
     cy.get("[data-test-tdx-unfinished] li").should("have.length.at.least", 10).first().should("contain.text", "4 of 5 lines: finish tuning it first");
     cy.get("[data-test-tdx-unfinished] a").first().click();
-    cy.get('[data-test-echo-lab-tab="tune"]').should("have.attr", "aria-selected", "true");
+    cy.get('[data-test-echo-lab-tab="tune"]').should("have.attr", "aria-current", "true");
     cy.location("search").should("eq", "?tab=tune");
   });
 

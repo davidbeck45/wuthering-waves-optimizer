@@ -65,14 +65,14 @@
 
     <template v-else>
       <!-- KPIs -->
-      <div class="mt-3 grid grid-cols-3 gap-2 lg:grid-cols-6" data-test-echo-lab-kpis>
+      <div class="echo-lab__kpis mt-3 grid grid-cols-3 gap-2 lg:grid-cols-6" :class="tab !== 'verdicts' && 'max-sm:hidden'" data-test-echo-lab-kpis>
         <component
           :is="k.verdict ? 'button' : 'div'"
           v-for="k in kpis"
           :key="k.id"
           :type="k.verdict ? 'button' : undefined"
           class="min-w-0 rounded-box border bg-base-100 px-3 py-2.5 text-left transition-colors max-sm:px-2.5 max-sm:py-2"
-          :class="[k.verdict ? 'hover:border-base-content/30' : '', kpiOn(k.verdict) ? 'border-primary ring-2 ring-primary/40' : 'border-base-300']"
+          :class="[k.verdict ? 'hover:border-base-content/30' : 'max-sm:hidden', kpiOn(k.verdict) ? 'border-primary ring-2 ring-primary/40' : 'border-base-300']"
           :title="k.verdict ? `Show the ${k.label.toLowerCase()} verdicts` : undefined"
           :aria-pressed="k.verdict ? kpiOn(k.verdict) : undefined"
           :data-test-echo-lab-kpi="k.id"
@@ -86,6 +86,8 @@
             <span v-if="k.sub" class="truncate text-xs opacity-60 max-sm:hidden">{{ k.sub }}</span>
           </div>
         </component>
+        <!-- a phone: the three counts that are not buttons, as one line under the Keep / Spare / Feed tiles -->
+        <p class="col-span-3 text-xs opacity-70 sm:hidden" data-test-echo-lab-kpi-line>{{ kpiLine }}</p>
       </div>
 
       <!-- progress -->
@@ -113,21 +115,20 @@
 
       <!-- tabs: two a row on a phone (a short name wraps inside its button rather than run past it at 360 px and 130 % text), three a row below xl (six in one row ran past a 768 px tablet at 130 % text), one row from xl -->
       <div v-if="pass" class="mt-4">
-        <div role="tablist" class="echo-lab__tabs mb-3 grid grid-cols-2 gap-1 rounded-box bg-base-200 p-1 sm:grid-cols-3 xl:flex xl:w-fit" aria-label="Echo Lab views">
+        <nav ref="tabStrip" class="echo-lab__tabs mb-3 flex gap-1 overflow-x-auto rounded-box bg-base-200 p-1 sm:grid sm:grid-cols-3 sm:overflow-visible xl:flex xl:w-fit" aria-label="Echo Lab views">
           <button
             v-for="t in tabs"
             :key="t.id"
             type="button"
-            role="tab"
-            class="flex min-w-0 items-center justify-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors max-sm:px-2"
+            class="echo-lab__tab flex min-w-0 items-center justify-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors max-sm:shrink-0 max-sm:whitespace-nowrap"
             :class="tab === t.id ? 'bg-base-100 shadow-sm text-base-content' : 'opacity-70 hover:opacity-100'"
-            :aria-selected="tab === t.id"
+            :aria-current="tab === t.id ? 'true' : undefined"
             :data-test-echo-lab-tab="t.id"
             @click="tab = t.id">
-            <span class="max-sm:hidden">{{ t.label }}</span><span class="text-center leading-tight sm:hidden">{{ t.short }}</span>
+            <span class="max-sm:hidden">{{ t.label }}</span><span class="sm:hidden">{{ t.short }}</span>
             <span v-if="t.count !== null" class="badge badge-sm" :class="tab === t.id ? 'badge-primary' : 'badge-ghost'">{{ t.count }}</span>
           </button>
-        </div>
+        </nav>
 
         <p v-if="floorsMissing" role="status" class="alert alert-warning mb-3 text-left text-sm" data-test-echo-lab-floors-missing>
           The Energy check did not finish, so these scores leave out the Energy Regen some builds need and can read high. Open this tab again or press Re-run to ask again.
@@ -278,6 +279,16 @@ watch(
     if (t !== tab.value) tab.value = t;
   },
 );
+// a phone's tab strip scrolls sideways: the open tab is brought into it (on a link to a later tab, and on a tap)
+const tabStrip = ref<HTMLElement | null>(null);
+function showOpenTab(): void {
+  const strip = tabStrip.value;
+  const on = strip?.querySelector<HTMLElement>('[aria-current="true"]');
+  if (!strip || !on || strip.scrollWidth <= strip.clientWidth) return;
+  const left = on.offsetLeft - strip.offsetLeft;
+  if (left < strip.scrollLeft || left + on.offsetWidth > strip.scrollLeft + strip.clientWidth) strip.scrollLeft = Math.max(0, left - 8);
+}
+watch([tab, pass], () => void nextTick(showOpenTab), { flush: "post" });
 watch(tab, (t) => {
   if (t === "benchmark") void lab.runBenchmarks();
   if (t === "plan") void lab.runTunerPlan();
@@ -319,6 +330,14 @@ const kpis = computed(() => {
     { id: "feed", label: "Feed", short: "Feed", value: r ? counts.value.feed : dash, sub: "", class: "", verdict: "feed" as const },
   ];
 });
+
+/** a phone's line under the Keep / Spare / Feed tiles: the three counts that are not filters */
+const kpiLine = computed(() =>
+  kpis.value
+    .filter((k) => !k.verdict)
+    .map((k) => `${k.value} ${k.short.toLowerCase()}${k.sub ? ` (${k.sub})` : ""}`)
+    .join(" · "),
+);
 
 const tabs = computed(() => {
   const r = pass.value?.bestOwner;

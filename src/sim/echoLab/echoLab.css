@@ -447,10 +447,14 @@ html[data-theme-style="light"] .el-score-text--good {
   }
 }
 
-/* the tab strip on a phone is a two-column grid: an odd last tab takes the whole row */
+/* the tab strip on a phone: one row that scrolls sideways (the open tab is scrolled into it), each tab a 44 px target */
 @media (max-width: 639px) {
-  .echo-lab__tabs > :last-child:nth-child(odd) {
-    grid-column: span 2 / span 2;
+  .echo-lab__tabs {
+    scrollbar-width: thin;
+    overscroll-behavior-x: contain;
+  }
+  .echo-lab__tab {
+    min-height: 2.75rem;
   }
 }
 

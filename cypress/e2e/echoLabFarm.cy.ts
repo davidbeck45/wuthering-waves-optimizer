@@ -72,7 +72,7 @@ describe("Echo Lab: Farm next", () => {
   it("ranks every slot by team gain, works out a pending team figure, filters, re-orders and keeps it after a reload", () => {
     cy.viewport(1440, 900);
     cy.visit("/echo-lab?tab=farm", seed());
-    cy.get('[data-test-echo-lab-tab="farm"]', RUN).should("have.attr", "aria-selected", "true");
+    cy.get('[data-test-echo-lab-tab="farm"]', RUN).should("have.attr", "aria-current", "true");
     cy.get("[data-test-echo-lab-farm-intro]").should("contain.text", "levelled to +25");
     cy.get("[data-test-echo-lab-farm-odds]").should("contain.text", "drop odds are not modelled");
     cy.get("[data-test-echo-lab-farm-row]", RUN).should("have.length", 12);
@@ -180,13 +180,21 @@ describe("Echo Lab: Farm next", () => {
       cy.viewport(width, 915);
       cy.visit("/echo-lab?tab=farm", seed({ fontScale: 1.3 }));
       cy.get("[data-test-echo-lab-farm-row]", RUN).should("have.length", 12);
-      // eight tabs since the Transducers tab (2026-11-26), two a row
-      cy.get("[data-test-echo-lab-tab]").should("have.length", 8);
-      cy.get('[data-test-echo-lab-tab="farm"]').then(($t) => {
-        const strip = $t[0].parentElement!.getBoundingClientRect();
-        const w = $t[0].getBoundingClientRect().width;
-        expect(w, "a tab is half the strip").to.be.within(strip.width * 0.4, strip.width * 0.55);
+      // one row of eight tabs that scrolls sideways on a phone (batch 21, echolab-03), the open tab scrolled into view
+      cy.get("[data-test-echo-lab-tab]").should("have.length", 8).then(($tabs) => {
+        const tops = [...$tabs].map((t) => Math.round(t.getBoundingClientRect().top));
+        expect(new Set(tops).size, "one row").to.eq(1);
       });
+      cy.get('[data-test-echo-lab-tab][aria-current="true"]').should(($t) => {
+        const strip = $t[0].parentElement!.getBoundingClientRect();
+        const r = $t[0].getBoundingClientRect();
+        expect(r.left, "open tab inside the strip").to.be.at.least(strip.left - 1);
+        expect(r.right, "open tab inside the strip").to.be.at.most(strip.right + 1);
+      });
+      // the tab's content starts on the first screen: no KPI tiles above it on a tab that is not the verdicts
+      cy.get("[data-test-echo-lab-kpis]").should("not.be.visible");
+      // the strip ended at 650 px under six KPI tiles and a two-column grid of tabs: the tab's own content starts under it
+      cy.get('[data-test-echo-lab-tab][aria-current="true"]').should(($t) => expect($t[0].parentElement!.getBoundingClientRect().bottom + ($t[0].ownerDocument.defaultView?.scrollY ?? 0), "tab strip bottom").to.be.lessThan(450));
       // one stat a line: the caption on the left, the number on the right
       cy.get("[data-test-echo-lab-farm-row]").first().find("[data-test-echo-lab-farm-gain]").then(($n) => {
         const card = $n[0].closest("[data-test-echo-lab-farm-row]")!.getBoundingClientRect();
