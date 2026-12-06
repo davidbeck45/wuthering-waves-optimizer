@@ -28,6 +28,9 @@ describe("Echo Lab's ‹ Inventory", () => {
     cy.get("[data-test-inventory-quality-chip][data-roll]").first().click();
     cy.location("pathname").should("eq", "/echo-lab");
     cy.get("[data-test-echo-lab-back-inventory]", RUN).should("have.attr", "href", "/inventory?cost=4");
+    // a reload on Echo Lab keeps the way back (the history entry keeps its state)
+    cy.reload();
+    cy.get("[data-test-echo-lab-back-inventory]", RUN).should("have.attr", "href", "/inventory?cost=4");
     cy.get("[data-test-echo-lab-back-inventory]").click();
     cy.location("pathname").should("eq", "/inventory");
     cy.location("search").should("eq", "?cost=4");
