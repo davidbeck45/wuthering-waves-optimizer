@@ -474,6 +474,9 @@ export function unmountRileyPage(kind: RileyPageKind): void {
   page?.root.removeEventListener("click", onValueClick);
   setOverlayAside(page);
   returnOverlay();
+  // his Tier list's hover (87afee7: the placing team's portraits, `.pop.tteam`, lifted onto <body> by his layer.ts) goes
+  // on his pointerout; a page left with the pointer still on a card (Back by key or gesture) left it on every page after
+  document.body.querySelectorAll(":scope > .pop.tteam").forEach((el) => el.remove());
   page?.root.remove();
   if (current === kind) current = null;
 }
