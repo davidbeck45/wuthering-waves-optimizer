@@ -266,3 +266,10 @@ describe("a count dimmed inside a filled primary button (sweep-themes, batch 21)
     expect(css).toMatch(/:where\(html\[data-wt-plus\]\) \.btn-primary :is\(\.opacity-50, \.opacity-60, \.opacity-70, \.opacity-80\) \{\s*opacity: 1;\s*\}/);
   });
 });
+
+describe("/kit/<name>'s element-tinted head (sweep-themes, batch 21)", () => {
+  it("is a tinted surface: its element · weapon · tier line read 4.32–4.38 : 1 in dark, black and gruvbox at the page's floor", () => {
+    const list = css.match(/:is\(([^)]*)\) \{\s*--wt-muted: var\(--wt-muted-tint, 0\.9\);/)?.[1] ?? "";
+    expect(list.split(",").map((s) => s.trim())).toContain(".kit-head--hero");
+  });
+});

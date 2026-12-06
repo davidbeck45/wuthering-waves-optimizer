@@ -546,6 +546,14 @@ describe("Small marks added tonight read on all nine themes", () => {
     measure("[data-test-sweep] .kit-strip__level");
   });
 
+  it("a kit page's element-tinted head: the element · weapon · tier line", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/kit/aemeath", seed({ theme: "dark" }));
+    cy.get("[data-test-kit-head] .kit-muted", LAZY).should("be.visible");
+    still();
+    measure("[data-test-kit-head] .kit-muted");
+  });
+
   it("the Tools+ badge on the Backups card in Settings", () => {
     cy.viewport(1440, 900);
     cy.visit("/settings", seed({ theme: "nord" }));
