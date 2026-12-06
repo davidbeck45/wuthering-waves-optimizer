@@ -25,6 +25,11 @@ export const APP_DIV = '<div id="wt-app"></div>';
 /** Runs before the first paint. Kept to ES5 and one try per storage read: it runs on every browser before any polyfill. */
 export const THEME_SCRIPT = `<script>(function(){var d=document.documentElement,t,c;try{var s=JSON.parse(localStorage.getItem("settings")||"null");c=s&&s.config;t=c&&c.theme}catch(e){}if(typeof t!=="string"||!/^[a-z0-9-]+$/.test(t)){t="dark";try{if(!matchMedia("(prefers-color-scheme: dark)").matches)t="light"}catch(e){}}d.setAttribute("data-theme",t);d.setAttribute("data-theme-style",/^(light|pastel|nord)$/.test(t)?"light":"dark");if(c&&c.useClassicUi===true)d.setAttribute("data-wt-boot","classic")})()</script>`;
 
+/** After this long without the app, the skeleton says so and offers a reload (CSS only: it shows with scripts blocked
+ *  too). A slow phone's first visit takes 5 to 15 s; past 20 s something is wrong (a chunk that never came). */
+export const SLOW_SECONDS = 20;
+export const SLOW_TEXT = "This is taking longer than it should. Check your connection, then";
+
 // Sizes are the real chrome's (src/components/navigation): NavPhoneHeader h-14, NavBottomBar 1px border + pt-1.5 +
 // 3.5rem items + 0.5rem and the safe area below, NavRail w-16. In rem, so 130 % text matches as well.
 const CSS = `
@@ -45,7 +50,11 @@ const CSS = `
 #wt-boot .wtb-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 html[data-theme="black"] #wt-boot .wtb-bar,html[data-theme="black"] #wt-boot .wtb-rail{background:oklch(var(--b1))}
 @media (min-width:1024px){#wt-boot .wtb-bar{display:none}#wt-boot .wtb-rail{display:flex}#wt-boot .wtb-page{margin-left:4rem;padding:1.5rem 1.5rem 2rem}}
-html[data-wt-boot="classic"] #wt-boot>*{display:none}
+html[data-wt-boot="classic"] #wt-boot>*:not(.wtb-slow){display:none}
+#wt-boot .wtb-slow{position:fixed;z-index:41;top:4.75rem;left:1rem;right:1rem;max-width:28rem;margin:0 auto;padding:1rem;border-radius:1rem;font-size:1rem;line-height:1.5;color:oklch(var(--bc));background:oklch(var(--b2));border:1px solid oklch(var(--bc)/.2);visibility:hidden;animation:wtb-slow 0s ${SLOW_SECONDS}s forwards}
+#wt-boot .wtb-slow a{color:inherit;font-weight:600;text-decoration:underline;display:inline-block;padding:.5rem 0}
+@keyframes wtb-slow{to{visibility:visible}}
+@media (min-width:1024px){#wt-boot .wtb-slow{left:5rem;top:1.5rem}}
 `.trim().replace(/\n/g, "");
 
 const slot = '<span class="wtb-slot"><span class="wtb-pill"></span><span class="wtb-label"></span></span>';
@@ -58,6 +67,7 @@ export const SKELETON =
   `<div class="wtb-rail" aria-hidden="true"><span class="wtb-logo"></span>${slot.repeat(5)}</div>` +
   `<div class="wtb-page" aria-hidden="true"><div class="wtb-line wtb-title"></div><div class="wtb-line" style="width:min(36rem,90%)"></div><div class="wtb-line" style="width:min(28rem,70%);margin-bottom:1.5rem"></div><div class="wtb-card"></div><div class="wtb-card"></div></div>` +
   `<div class="wtb-bar wtb-foot" aria-hidden="true">${slot.repeat(5)}</div>` +
+  `<p class="wtb-slow" data-wt-boot-slow>${SLOW_TEXT} <a href="">reload the page</a>.</p>` +
   `</div>`;
 
 /** index.html with the theme script at the top of <head> and the skeleton inside the app's div. Throws on an index.html
