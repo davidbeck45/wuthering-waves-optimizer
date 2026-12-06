@@ -8,3 +8,37 @@
    - Above each rule: what was wrong, at which size, and the audit finding it answers.
    - Theme colours and a11y.css's --wt-* tokens only. Tap targets in px (44), not rem.
    - Never `display: none` something a keyboard or a screen reader still needs: hide it for them too, or not at all. */
+
+/* inventory-04 (batch 21): Ryan's substat colours pair a 600 shade with a `dark:` 400 shade, and tailwind's `dark:` follows
+   the phone's OS setting, not the site theme. A dark site theme on a light phone drew purple-600 on #29263c (2.3 to 3.4:1 on
+   all six dark themes); a light theme on a dark phone drew the 400 shades on a light tint. Key the shade on the site theme
+   instead: 400 on the six dark themes, 700 (yellow 800, it sits on a yellow tint) on the three light ones. The selector
+   outranks the `dark:` variant, so the OS setting no longer matters. The roll-tier 500 shades follow the same rule. */
+:is([data-theme="dark"], [data-theme="synthwave"], [data-theme="night"], [data-theme="dracula"], [data-theme="black"], [data-theme="gruvbox"])
+  .inventory__content :is(.text-emerald-600, .text-emerald-500) {
+  color: theme("colors.emerald.400");
+}
+:is([data-theme="dark"], [data-theme="synthwave"], [data-theme="night"], [data-theme="dracula"], [data-theme="black"], [data-theme="gruvbox"])
+  .inventory__content :is(.text-blue-600, .text-blue-500) {
+  color: theme("colors.blue.400");
+}
+:is([data-theme="dark"], [data-theme="synthwave"], [data-theme="night"], [data-theme="dracula"], [data-theme="black"], [data-theme="gruvbox"])
+  .inventory__content :is(.text-purple-600, .text-purple-500) {
+  color: theme("colors.purple.400");
+}
+:is([data-theme="dark"], [data-theme="synthwave"], [data-theme="night"], [data-theme="dracula"], [data-theme="black"], [data-theme="gruvbox"])
+  .inventory__content :is(.text-yellow-600, .text-yellow-500) {
+  color: theme("colors.yellow.400");
+}
+:is([data-theme="light"], [data-theme="pastel"], [data-theme="nord"]) .inventory__content :is(.text-emerald-600, .text-emerald-500) {
+  color: theme("colors.emerald.700");
+}
+:is([data-theme="light"], [data-theme="pastel"], [data-theme="nord"]) .inventory__content :is(.text-blue-600, .text-blue-500) {
+  color: theme("colors.blue.700");
+}
+:is([data-theme="light"], [data-theme="pastel"], [data-theme="nord"]) .inventory__content :is(.text-purple-600, .text-purple-500) {
+  color: theme("colors.purple.700");
+}
+:is([data-theme="light"], [data-theme="pastel"], [data-theme="nord"]) .inventory__content :is(.text-yellow-600, .text-yellow-500) {
+  color: theme("colors.yellow.800");
+}
