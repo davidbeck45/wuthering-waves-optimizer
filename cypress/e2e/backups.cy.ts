@@ -159,6 +159,11 @@ describe("automatic backups", () => {
     rows().should("have.length", 1).first().as("row");
     cy.get("@row").should("have.attr", "data-reason", "daily");
     cy.get("@row").find("[data-test-backup-reason]").should("have.text", "Daily");
+    // why it was taken opens on a tap (it lived only in a title=, which a finger cannot open)
+    cy.get("@row").find("[data-test-backup-reason]").should("not.have.attr", "title");
+    cy.get("@row").find("[data-test-info-pop^=backup-reason-]").click();
+    cy.get("[data-test-info-pop-panel^=backup-reason-]").should("contain.text", "the first visit of a day");
+    cy.get("body").type("{esc}");
     cy.get("@row").find("[data-test-backup-when]").invoke("text").should("match", DAY);
     cy.get("@row")
       .find("[data-test-backup-inside]")
@@ -451,7 +456,7 @@ describe("automatic backups", () => {
     // four buttons to a row at 360 px: all inside the page
     cy.viewport(360, 800);
     expectNoHorizontalScroll("/backups with Share at 360 px");
-    rows().first().find("button").should("have.length", 4).each(($b) => expect($b[0]!.getBoundingClientRect().right, $b.text()).to.be.at.most(360));
+    rows().first().find(".bk-actions button").should("have.length", 4).each(($b) => expect($b[0]!.getBoundingClientRect().right, $b.text()).to.be.at.most(360));
     cy.get("[data-test-backup-share-now]").should("be.visible");
   });
 

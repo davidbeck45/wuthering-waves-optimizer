@@ -38,7 +38,11 @@
             <span class="bk-row__when" data-test-backup-when>{{ whenText(b.at, now) }}</span>
             <!-- "Yesterday 6:43 PM" has said how old it is, and so has a date (an age a week or more old is the date) -->
             <span v-if="showAge(b.at)" class="bk-muted" data-test-backup-age>{{ ageText(b.at, now) }}</span>
-            <span class="bk-chip" :class="chipClass(b.reason)" :title="REASON_TITLE[b.reason]" data-test-backup-reason>{{ REASON_TEXT[b.reason] }}</span>
+            <!-- why it was taken: a tap opens it (it lived only in a title=, which a finger cannot open) -->
+            <InfoPop :id="`backup-reason-${b.at}`" :label="REASON_TEXT[b.reason]" class="bk-reason">
+              <template #trigger><span class="bk-chip" :class="chipClass(b.reason)" data-test-backup-reason>{{ REASON_TEXT[b.reason] }}</span></template>
+              {{ REASON_TITLE[b.reason] }}.
+            </InfoPop>
           </div>
           <p class="bk-row__inside" data-test-backup-inside>{{ countsText(b.counts) }}</p>
           <p class="bk-muted" data-test-backup-size>{{ sizesText(b) }}</p>
@@ -101,6 +105,7 @@ import { countsText } from "./counts";
 import { missedText } from "./outside";
 import { useBackups } from "./useBackups";
 import BackupStatus from "./BackupStatus.vue";
+import InfoPop from "../ui/InfoPop.vue";
 import PlusPageHeader from "../ui/PlusPageHeader.vue";
 import "./backup.css";
 

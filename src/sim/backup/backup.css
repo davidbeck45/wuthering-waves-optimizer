@@ -193,3 +193,8 @@
     flex: 1 1 calc(50% - 0.25rem);
   }
 }
+
+/* the reason chip opens why the backup was taken (an InfoPop): its focus ring takes the pill shape (second check, batch 21) */
+.bk-reason .plus-info__btn {
+  border-radius: 9999px;
+}
