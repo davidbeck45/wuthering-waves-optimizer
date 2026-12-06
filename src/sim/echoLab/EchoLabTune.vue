@@ -4,7 +4,7 @@
       <h2 class="text-base font-semibold">Echoes still being tuned</h2>
       <span class="badge badge-ghost">{{ rows.length }}</span>
       <EchoLabPopover id="tune" label="How Tune or Feed is worked out" align="left">
-        <p>For an echo with fewer than five substat lines, the lines still to come are rolled out in full: every combination when there are few enough, otherwise a seeded simulation (the same answer every time). Each outcome is scored by the damage engine with the echo in the slot of its most promising owner.</p>
+        <p>For an echo with fewer than five substat lines, the lines still to come are rolled out in full: every combination when there are few enough, otherwise a seeded simulation (the same answer every time). Each outcome is scored by the damage engine with the echo in the slot of the character who wears it, or, when nobody wears it, of its most promising owner.</p>
         <p><b>Chance to upgrade</b> is the share of outcomes that beat the echo in that slot today. The bar shows the 10th to 90th percentile of the gain, the tick the median, the diamond the echo as it is now.</p>
         <ul class="list-disc space-y-1 pl-4 opacity-80">
           <li v-for="a in assumptions" :key="a">{{ a }}</li>
@@ -38,7 +38,8 @@
           <img :src="portrait(row.p.characterId)" :alt="characterName(row.p.characterId)" class="el-portrait size-8" loading="lazy" />
           <div class="min-w-0 leading-tight">
             <div class="truncate">{{ characterName(row.p.characterId) }}</div>
-            <div class="truncate text-xs opacity-60">vs {{ slotLabel(row.p.slot).toLowerCase() }}<template v-if="replacedName(row)">: {{ replacedName(row) }}</template></div>
+            <div v-if="wornHere(row)" class="truncate text-xs opacity-60" data-test-echo-lab-tune-worn>Worn by {{ characterName(row.p.characterId) }} · {{ slotLabel(row.p.slot).toLowerCase() }}</div>
+            <div v-else class="truncate text-xs opacity-60">vs {{ slotLabel(row.p.slot).toLowerCase() }}<template v-if="replacedName(row)">: {{ replacedName(row) }}</template></div>
           </div>
         </div>
         <div class="tune-row__stats grid grid-cols-2 gap-3 text-right sm:grid-cols-[auto_auto]">
@@ -111,6 +112,8 @@ const rows = computed<Row[]>(() =>
 const noSlot = computed(() => props.result.echoes.filter((e) => e.lines < 5 && !e.potential));
 
 const characterById = computed(() => new Map(props.result.characters.map((c) => [c.id, c])));
+/** judged where it sits: the wearer's own slot, tuned in place (bestOwner.ts step 4), as the Tuner plan does */
+const wornHere = (row: Row): boolean => row.p.replacedEchoId === row.echoId;
 const replacedName = (row: Row): string | null => {
   const key = characterById.value.get(row.p.characterId)?.slots[row.p.slot]?.echo;
   return key ? echoName(key) : null;

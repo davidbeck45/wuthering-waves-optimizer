@@ -224,7 +224,10 @@
               <template v-if="row.blocked.set"> Would break an active set bonus on {{ row.blocked.set }} character{{ row.blocked.set === 1 ? "" : "s" }}.</template>
               <template v-if="row.blocked.er"> Would cost {{ row.blocked.er }} character{{ row.blocked.er === 1 ? "" : "s" }} more than one Energy Regen roll.</template>
               <template v-if="row.blocked.heal"> Would cost {{ row.blocked.heal }} healer{{ row.blocked.heal === 1 ? "" : "s" }} their Healing Bonus.</template>
-              <template v-if="row.potential">
+              <template v-if="row.potential && row.potential.replacedEchoId === row.echoId">
+                Tune or Feed: tuned where it sits ({{ characterName(row.potential.characterId) }}'s {{ slotLabel(row.potential.slot).toLowerCase() }}), {{ signedPct(row.potential.expectedGain, 2) }} damage expected.
+              </template>
+              <template v-else-if="row.potential">
                 Tune or Feed: {{ pct(row.potential.pBeat, 0) }} chance to beat {{ characterName(row.potential.characterId) }}'s {{ slotLabel(row.potential.slot).toLowerCase() }} echo once tuned.
               </template>
             </p>

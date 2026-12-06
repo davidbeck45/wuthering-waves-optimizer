@@ -20,6 +20,7 @@ import {
   scoreBuild,
   slotChecks,
   swapInto,
+  wearsNow,
   wornByIndex,
   type LabCharacter,
   type LabSession,
@@ -241,18 +242,34 @@ export async function bestOwners(session: LabSession, options: BestOwnerOptions 
       if (o.gain > upgradeAbove) upgradesOf.set(o.characterId, [...(upgradesOf.get(o.characterId) ?? []), { echoId: echo.echoId, slot: o.slot, gain: o.gain }]);
     }
 
-    // 4. not fully tuned: what it can still become in its most promising owner's slot
+    const wornBy = worn.get(echo.echoId) ?? [];
+
+    // 4. not fully tuned: what it can still become. Worn by a built character (the slot really points at it): in
+    // the wearer's own slot first, as the Tuner plan tunes it (tunerPlan.ts), so the two tabs never disagree. There
+    // the finished echo can only add to what it gives now, so a gain reads Tune, never Gamble or Feed. Otherwise
+    // (or when the wearer's slot fails the swap rules): its most promising owner's slot.
     let potential: EchoPotentialResult | null = null;
-    if (wantPotential && partial && candidates.length) {
-      const target = [...candidates].sort((a, b) => b.pre - a.pre)[0];
-      try {
-        potential = await echoPotential(session, echo.echoId, { characterId: target.lab.id, slot: target.slot }, { rules: options.rules, ...options.potentialOptions }, control);
-      } catch {
-        potential = null;
+    if (wantPotential && partial) {
+      const potentialOptions = { rules: options.rules, ...options.potentialOptions };
+      const wearer = wornBy.find((w) => wearsNow(w) && labs.find((l) => l.id === w.characterId)?.slots[w.slot]?.echoId === echo.echoId);
+      if (wearer) {
+        try {
+          const inPlace = await echoPotential(session, echo.echoId, { characterId: wearer.characterId, slot: wearer.slot }, potentialOptions, control);
+          potential = inPlace.expectedUpside > 0 && (inPlace.verdict === "gamble" || inPlace.verdict === "feed") ? { ...inPlace, verdict: "tune" } : inPlace;
+        } catch {
+          potential = null;
+        }
+      }
+      if (!potential && candidates.length) {
+        const target = [...candidates].sort((a, b) => b.pre - a.pre)[0];
+        try {
+          potential = await echoPotential(session, echo.echoId, { characterId: target.lab.id, slot: target.slot }, potentialOptions, control);
+        } catch {
+          potential = null;
+        }
       }
     }
 
-    const wornBy = worn.get(echo.echoId) ?? [];
     const upgradeFor = unique.filter((o) => o.gain > upgradeAbove).map((o) => o.characterId);
     const best = unique[0] ?? null;
     let verdict: EchoVerdictKind;

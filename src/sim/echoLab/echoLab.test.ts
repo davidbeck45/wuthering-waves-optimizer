@@ -176,6 +176,19 @@ describe("best owner", () => {
 });
 
 describe("Tune or Feed (echo potential)", () => {
+  it("a worn echo still being tuned is judged where it sits, on its wearer, and never reads Feed or Gamble when it gains there", async () => {
+    // Galbrena's own Nimbus Wraith (slot 2) with its fifth line not rolled yet: the Tuner plan tunes it in place
+    const partial = withEcho(account, "5vtv4cky74", (e) => ((e.echoSubStatsType5 = null), (e.echoSubStatsValue5 = null)));
+    const result = await bestOwners(createLabSession(partial), { echoIds: ["5vtv4cky74"] }, quiet);
+    const row = result.echoes[0];
+    expect(row).toMatchObject({ verdict: "keep", lines: 4 });
+    expect(row.wornBy[0]).toMatchObject({ characterId: "Galbrena", slot: 2 });
+    expect(row.potential).toMatchObject({ characterId: "Galbrena", slot: 2, replacedEchoId: "5vtv4cky74" });
+    expect(row.potential!.current).toBe(0); // as it is now, it is what she wears
+    expect(row.potential!.expectedUpside).toBeGreaterThan(0);
+    expect(row.potential!.verdict).toBe("tune");
+  }, T);
+
   it("an echo with all five lines is worth exactly what it is worth now", async () => {
     const p = await echoPotential(createLabSession(account), "tmm72b568p", { characterId: "Galbrena" });
     expect(p).toMatchObject({ method: "complete", remaining: 0, verdict: "done", outcomes: 1, slot: 2 });

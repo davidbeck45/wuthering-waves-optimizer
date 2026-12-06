@@ -131,8 +131,12 @@ async function computePotential(
   const legal = legalSlots(lab, echo, options.rules);
   let slot = target.slot;
   if (slot === undefined) slot = (await rankSlots(session, lab, echo, { fill: true, rules: options.rules }))[0]?.slot;
-  if (slot === undefined || !legal.includes(slot)) throw new Error(`${lab.name} has no slot for ${echo.echo ?? echoId}`);
+  // the wearer's own slot: the echo tuned where it sits (no swap rule applies to what is already worn; tunerPlan.ts
+  // `inPlaceSpread` works out the same spread, with the same seed)
+  const inPlace = slot !== undefined && lab.slots[slot]?.echoId === echoId;
+  if (slot === undefined || (!inPlace && !legal.includes(slot))) throw new Error(`${lab.name} has no slot for ${echo.echo ?? echoId}`);
 
+  const seedOf = (): string => (inPlace ? `${echoId}|${slot}|in-place` : `${echoId}|${lab.id}|${slot}`);
   const samples = Math.max(1000, Math.floor(options.samples ?? 1000));
   const exactLimit = options.exactLimit ?? samples;
   const tuneAt = options.tuneAt ?? 0.5;
@@ -173,7 +177,7 @@ async function computePotential(
   } else {
     method = "monte-carlo";
     outcomes = samples;
-    const rng = seededRandom(options.seed ?? `${echoId}|${lab.id}|${slot}`);
+    const rng = seededRandom(options.seed ?? seedOf());
     for (let i = 0; i < samples; i++) pairs.push([await scoreLines(sampleOutcome(rng, pool, k)), 1 / samples]);
   }
 
@@ -194,7 +198,7 @@ async function computePotential(
     method,
     outcomes,
     scored: memo.size,
-    seed: method === "monte-carlo" ? options.seed ?? `${echoId}|${lab.id}|${slot}` : null,
+    seed: method === "monte-carlo" ? options.seed ?? seedOf() : null,
     current,
     pBeat,
     expectedGain,
