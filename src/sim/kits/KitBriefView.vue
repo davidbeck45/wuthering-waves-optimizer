@@ -305,8 +305,8 @@
           <h2 id="kit-teams-h" class="kit-h2">Best teams at each Team Cost</h2>
           <p class="kit-muted mb-2">
             A Team Cost is how invested the team is, from everyone at S0 to everyone at S6 with an R5 weapon. Riley solves his whole table at each; these are
-            {{ name }}'s best there. Tap one for its members, {{ name }}'s part and more teams. The bar under each is its best team's DPS against the highest of
-            the nine, from zero.
+            {{ name }}'s best there. Tap one for its members, {{ name }}'s part and more teams. The bar under each is its best team's DPS against the highest Team
+            Cost's, from zero.
           </p>
           <p v-if="kit.teams.main === 0 && (kit.tier === 'Limited' || kit.tier === 'Standard')" class="kit-muted mb-2" data-test-kit-support-costs>
             {{ name }} is never the main DPS on his table, so the Team Costs that raise one resonator (S2R1 DPS and up) raise the main DPS of each team, not {{ name }}:
