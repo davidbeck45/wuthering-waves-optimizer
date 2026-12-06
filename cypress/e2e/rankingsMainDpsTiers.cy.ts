@@ -144,5 +144,4 @@ describe("wuwa_calc rankings: a Main DPS chip where the tier's upgrade goes to o
       expect(text.some((t) => /Electro Rover S6(?!R)/.test(t)), "a team on her other loadout").to.eq(true);
     });
   });
-  });
 });
