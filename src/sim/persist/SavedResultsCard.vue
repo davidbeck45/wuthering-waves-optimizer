@@ -48,6 +48,8 @@ const LABELS: Record<string, string> = {
   weaponValue: "Weapon value",
   weaponSelector: "Weapon picks",
   matrixPlan: "Matrix plan",
+  pullAdvisor: "Pull advisor's last answer",
+  buildTeamPlan: "Build my team's last plan",
 };
 
 const cap = SAVED_RESULTS_CAP;
