@@ -64,8 +64,9 @@ describe("tool registry", () => {
     // the batch-2 page tools were appended: everything before them serialises as it did on 2026-10-26
     const defs = toolDefinitions({ eager: true });
     expect(defs.slice(0, 12).map((d) => d.name)).toEqual(AI_TOOLS.slice(0, 12).map((t) => t.name));
-    // hashText of their JSON at plus 8fc83311 (before the page tools): an edit here moves every cached prefix
-    expect(hashText(JSON.stringify(defs.slice(0, 12)))).toBe("1o4di9");
+    // hashText of their JSON since batch 22 (2026-12-06): rankings_link names the role its link opens and DPR, after Riley's 87afee7.
+    // Before that it was "1o4di9", the JSON at plus 8fc83311. An edit here moves every cached prefix
+    expect(hashText(JSON.stringify(defs.slice(0, 12)))).toBe("175ld8g");
     expect(AI_TOOLS.slice(0, 12).every((t) => !t.riley && !t.reads)).toBe(true);
     expect(AI_TOOLS.filter((t) => t.riley).map((t) => t.name)).toEqual(["energy_check", "team_rotation", "toa_check", "build_team_plan"]);
     expect(findTool("pull_advice")?.reads).toEqual(["wtplus:convene:history", "wtplus:convene:banners", "wtplus:convene:prefs"]);
