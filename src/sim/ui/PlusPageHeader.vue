@@ -5,7 +5,7 @@
       <h1 class="plus-h1" :class="{ 'plus-h1--keep': keepTitle }">{{ title }}</h1>
       <slot name="badge" />
     </div>
-    <slot name="nav" />
+    <div v-if="$slots.nav" class="plus-head__nav"><slot name="nav" /></div>
     <div v-if="$slots.actions" class="plus-head__actions">
       <slot name="actions" />
     </div>

@@ -79,6 +79,11 @@
   letter-spacing: -0.01em;
   text-wrap: balance;
 }
+.plus-head__nav {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+}
 .plus-head__actions {
   display: flex;
   flex-wrap: wrap;
@@ -142,11 +147,20 @@ body:has(.nav-phone-header) .plus-h1:not(.plus-h1--keep) {
 body:has(.nav-phone-header) .plus-head__title:not(:has(> :not(.plus-h1:not(.plus-h1--keep)))) {
   display: contents;
 }
+/* Under that header the page switch comes first, where a sub-navigation is looked for, and a badge shares its row
+   with the page's actions: /account opened with three rows (a status pill, the switch, a lone refresh button) before
+   its first line of text. Only the badge changes place; the Tab order is still the switch, then the actions. */
+body:has(.nav-phone-header) .plus-head__nav {
+  order: -1;
+}
 /* On a phone an intro is two lines and a "More": the first screen is for the page's content. */
 @media (max-width: 767.98px) {
   .plus-head {
     gap: 0.5rem 0.75rem;
     margin-bottom: 0.85rem;
+  }
+  .plus-head__sub {
+    font-size: var(--plus-fs-small);
   }
   .plus-head__sub:not(.plus-head__sub--open) .plus-head__text {
     display: -webkit-box;
