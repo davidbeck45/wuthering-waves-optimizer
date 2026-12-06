@@ -563,8 +563,17 @@ describe("on the real engine", () => {
   it("reads every team's /rankings team code to the team his tagTeam() names", async () => {
     const { rileyHeadless } = await import("../engine/rileyNode");
     const riley = await rileyHeadless(null);
-    // teamTag / tagTeam moved from page/model to page/hash in his c37c7f4
-    const M = await import(/* @vite-ignore */ new URL("../../../vendor/wuwa_calc/src/page/hash.ts", import.meta.url).href);
+    // teamTag / tagTeam moved from page/model to page/hash in his c37c7f4. Since his 87afee7 page/hash imports
+    // page/options, which imports page/tabs, whose two-part switches listen on the window at module load: this node
+    // run has no window or DOM, so the listeners and its MutationObserver get no-ops to land on (the app's reader
+    // below loads none of it)
+    const g = globalThis as Record<string, unknown>;
+    const stubs: Record<string, unknown> = { addEventListener: () => {}, MutationObserver: class { observe(): void {} }, document: { documentElement: {} } };
+    const added = Object.keys(stubs).filter((k) => g[k] === undefined);
+    for (const k of added) g[k] = stubs[k];
+    const M = await import(/* @vite-ignore */ new URL("../../../vendor/wuwa_calc/src/page/hash.ts", import.meta.url).href).finally(() => {
+      for (const k of added) delete g[k];
+    });
     let read = 0;
     for (const t of riley.teams) {
       const rowKey = `${t.key}-${t.members.map(() => "0.0.0.s0.r1").join("-")}`;

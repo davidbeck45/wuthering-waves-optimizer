@@ -1,7 +1,7 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`the Discord export > writes one line per swap with the loop target 1`] = `
-"**Shorekeeper · Lynae · Iuno** — 81,773 DPS · wuwa_calc abc1234 · my echoes
+"**Shorekeeper · Lynae · Iuno** — 86,309 DPS · wuwa_calc abc1234 · my echoes
 Opener 28.7 s · Loop 25.7 s ×3 · fight 1:45.8
 
 __Opener__ (28.7 s)
