@@ -5,10 +5,10 @@
         <img v-for="id in view.characterIds" :key="id" class="en-trio__face" :src="characterPortraitUrl(id)" alt="" loading="lazy" />
       </div>
       <div class="en-card__titles">
-        <h3 class="en-card__title" :title="view.name">{{ teamTitle(view.name, view.characterIds) }}</h3>
+        <h3 class="en-card__title" :title="view.energy ? `${view.name} · wuwa_calc team ${view.energy.teamKey}` : view.name">{{ teamTitle(view.name, view.characterIds) }}</h3>
         <p class="en-card__meta">
           <template v-if="view.energy">
-            <span class="tabular-nums">{{ intText(view.energy.total) }}</span> DPS in wuwa_calc on your echoes{{ stockSpreadNote(view.energy.members) }} · team {{ view.energy.teamKey }}
+            <span class="tabular-nums">{{ intText(view.energy.total) }}</span> DPS in wuwa_calc on your echoes{{ stockSpreadNote(view.energy.members) }}
             <template v-if="view.energy.variants > 1"> · best of {{ view.energy.variants }} loadouts</template>
           </template>
           <template v-else>{{ view.characterIds.map(nameOf).join(" · ") }}</template>

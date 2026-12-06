@@ -111,7 +111,7 @@
               <div class="en-list__name" :title="t.name">{{ teamTitle(t.name, t.characterIds) }}</div>
               <div class="en-list__meta">
                 <template v-if="t.only"><span data-test-energy-play-only>Counts for {{ t.only.map(shortName).join(" and ") }} only</span> · </template>
-                <template v-if="t.energy"><span class="tabular-nums">{{ intText(t.energy.total) }}</span> DPS in wuwa_calc on your echoes · team {{ t.energy.teamKey }}</template>
+                <template v-if="t.energy"><span class="tabular-nums">{{ intText(t.energy.total) }}</span> DPS in wuwa_calc on your echoes</template>
                 <template v-else-if="t.state?.status === 'loading' || !t.state">Measuring…</template>
                 <template v-else-if="t.state?.status === 'error'">Could not be measured: {{ t.state.message }}</template>
                 <template v-else>Not one of wuwa_calc's compositions: no need can be measured for it</template>
@@ -233,7 +233,7 @@
               </div>
               <div class="min-w-0">
                 <div class="en-list__name" :title="t.name">{{ teamTitle(t.name, t.characterIds) }}</div>
-                <div class="en-list__meta"><span class="tabular-nums">{{ intText(t.energy?.total) }}</span> DPS in wuwa_calc on your echoes{{ stockSpreadNote(t.energy?.members) }} · team {{ t.energy?.teamKey }}</div>
+                <div class="en-list__meta"><span class="tabular-nums">{{ intText(t.energy?.total) }}</span> DPS in wuwa_calc on your echoes{{ stockSpreadNote(t.energy?.members) }}</div>
               </div>
             </div>
             <div class="en-list__chips">
