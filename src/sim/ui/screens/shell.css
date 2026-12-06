@@ -35,3 +35,11 @@
     bottom: calc(var(--nav-bottom-h, 0px) + var(--plus-bar-h, 0px) + 0.5rem);
   }
 }
+
+/* Escape on one of Ryan's focus dropdowns in the chrome (a11y-04): shell/dropdownEscape.ts marks it shut and puts focus
+   on its trigger, which on its own would keep a focus dropdown open. Hidden for every reader: visibility takes its
+   rows out of the Tab order too. The mark goes once focus leaves, or the trigger is pressed or keyed again. */
+:is(nav, .nav-phone-header) .dropdown.wt-dd-shut > .dropdown-content {
+  visibility: hidden;
+  opacity: 0;
+}

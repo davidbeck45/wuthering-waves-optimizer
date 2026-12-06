@@ -46,6 +46,7 @@ import { pageTitleOf } from "./paletteItems";
 import { installAskBackGuard, installSheetBackGuard } from "./askBackGuard";
 import { installToastAnnouncer } from "./toastAnnouncer";
 import { installRouteFocus } from "./routeFocus";
+import { installDropdownEscape } from "./dropdownEscape";
 import { closeChromeDropdown, closePlusMenus, openChromeDropdown, openPlusMenu } from "./overlayBack";
 import { installConfirmRouteGuard } from "./confirmRouteGuard";
 import { anyModalOpen, modKeyLabel } from "./shellDom";
@@ -257,9 +258,11 @@ watch(
 
 let stopCalculatorPlus: (() => void) | null = null;
 let stopToastAnnouncer: (() => void) | null = null;
+let stopDropdownEscape: (() => void) | null = null;
 onMounted(() => {
   installAnnouncer(); // the two screen-reader regions every page speaks through (a11y/announcer.ts)
   stopToastAnnouncer = installToastAnnouncer(useToast().toasts); // every toast is read out (toastAnnouncer.ts)
+  stopDropdownEscape = installDropdownEscape(document); // Escape closes the chrome's dropdowns (dropdownEscape.ts)
   stopCalculatorPlus = installCalculatorPlus();
   wideQuery?.addEventListener?.("change", onWideChange);
   installInventoryPagerJump();
@@ -283,6 +286,7 @@ onBeforeUnmount(() => {
   removeSkipLink?.();
   stopCalculatorPlus?.();
   stopToastAnnouncer?.();
+  stopDropdownEscape?.();
   stopAutoBackup();
   if (pendingSync) clearTimeout(pendingSync);
 });
