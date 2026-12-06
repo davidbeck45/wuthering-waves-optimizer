@@ -36,8 +36,8 @@ export const ENGINE_UPDATES: Readonly<Record<string, string>> = {
   "4090f3a": "2026-12-02",
   // Riley's master 87afee7 "fix cooldown waiting" (2026-12-04, with 68401ad and 9ab2d68 of 3 December: a fight is 4
   // rotations ending on the last one's handoff, not 2 minutes; the page reads DPR or DPS; tune responses are casts of
-  // their own; holds lead in another way; 1,369 teams) plus the fork's twelve commits
-  "5ba30cd": "2026-12-04",
+  // their own; holds lead in another way; 1,369 teams) plus the fork's twelve commits and four of its second check
+  "c89fa3c": "2026-12-04",
 };
 
 /** Fork commits that change no run, each to the commit whose runs it repeats. A team read off either is current, and a
