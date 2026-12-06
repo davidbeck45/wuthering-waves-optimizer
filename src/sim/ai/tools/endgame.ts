@@ -145,7 +145,7 @@ export const toaCheckTool = defineTool<{ floor?: string }>({
     "enemy level, effects (modelled or not), crest goals as seconds left on the 5:00 clock, and the best teams with kill time " +
     "and crests (0–3), the player's best saved team too — plus a Vigor-legal plan for all 12 stages (10 Vigor per resonator for " +
     "the whole zone). It is a sim with perfect execution: one target, no dodging, phases or invulnerable windows, waves summed " +
-    "as one HP pool, kill times past wuwa_calc's 2 minute run extrapolated; real clears are slower (the page's Calibrate tab " +
+    "as one HP pool, kill times past the end of wuwa_calc's run (the opener and 3 loops) extrapolated; real clears are slower (the page's Calibrate tab " +
     "scales by the player's own times). teamDps is wuwa_calc's DPS against his standard target. Reuses the page's last check " +
     "while the account is unchanged, else takes ~10 s. floor = null gives every timed floor (top 3 each) and the plan.",
   input_schema: {

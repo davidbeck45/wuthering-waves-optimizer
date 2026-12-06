@@ -87,7 +87,7 @@ export function printToa(season: ToaSeason, r: ToaCliResult): void {
     console.log("");
   }
   if (waiting.length || !plan) return;
-  console.log(`Plan: ${plan.crests} / ${plan.maxCrests} crests${plan.exhausted ? " (search budget hit: best found)" : ""} · * = past Riley's 2 minute run, extrapolated`);
+  console.log(`Plan: ${plan.crests} / ${plan.maxCrests} crests${plan.exhausted ? " (search budget hit: best found)" : ""} · * = past the end of Riley's run (opener + 3 loops), extrapolated`);
   const teams = new Map(check.candidates.map((c) => [c.id, c]));
   const resultOf = (stageId: string, teamId: string) => check.results.find((x) => x.floorId === stageId && x.teamId === teamId);
   console.log(

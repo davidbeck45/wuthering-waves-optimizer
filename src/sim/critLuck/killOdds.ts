@@ -15,7 +15,7 @@
 //   monteCarlo   when the hits up to the kill are too few or too lopsided for a bell curve (one big Liberation decides
 //                it), seeded runs: every hit rolls its crit, segments in order, the kill where the HP runs out.
 //
-// Past the end of Riley's run (2 minutes since his c37c7f4) the mean follows killTime.ts's extrapolation (the last loop's
+// Past the end of Riley's run (the opener and 3 loops since his 87afee7; 2 minutes from his c37c7f4 to his f63d70a) the mean follows killTime.ts's extrapolation (the last loop's
 // DPS, times any DMG-taken ramp) and the variance grows at the last loop's own rate (times the ramp squared); a Monte
 // Carlo run that is still fighting there draws the rest of its kill from that same extrapolated spread (not the last
 // loop's hits replayed: their exact frames would put every kill on the next big hit, seconds off the average kill the
