@@ -112,3 +112,24 @@ html[data-theme-style="light"] .rv-svg-fill { fill: color-mix(in oklab, var(--hu
 .rv-tl-row--buff:hover { background: oklch(var(--bc) / 0.04); }
 .rv-hue-soft { background: color-mix(in oklab, var(--hue, oklch(var(--bc))) 20%, oklch(var(--b1))); border: 1px solid color-mix(in oklab, var(--hue, oklch(var(--bc))) 70%, transparent); }
 .rv-hue-soft ~ div .rv-chip--intro, .rv-hue-soft ~ div .rv-chip--outro, .rv-hue-soft ~ div .rv-chip--wait { background: oklch(var(--b1)); }
+
+/* the run's header (PlusPageHeader): "‹ All rotations" before the team's names; a chevron alone on a phone, where the
+   words took two lines beside a two-line title (batch 21) */
+.rotation-head__back {
+  white-space: nowrap;
+  margin-left: -0.5rem;
+}
+@media (max-width: 639.98px) {
+  .rotation-head__back {
+    width: var(--plus-tap, 44px);
+    padding: 0;
+  }
+  .rotation-head__back-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}

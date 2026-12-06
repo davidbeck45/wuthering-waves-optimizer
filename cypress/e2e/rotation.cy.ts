@@ -118,7 +118,7 @@ describe("rotation view", () => {
   it("draws the fight timeline: lanes, a kill time, buff uptime", () => {
     cy.viewport(1280, 900);
     cy.visit(STOCK, seed());
-    cy.get('[data-test-rotation-tab="timeline"]', { timeout: 90000 }).click();
+    cy.get('[data-test-rotation-tabs] [data-test-seg-option="timeline"]', { timeout: 90000 }).click();
     cy.location("hash").should("contain", "tab=timeline");
     cy.get("[data-test-rotation-timeline]", { timeout: 90000 }).should("be.visible");
     cy.get("[data-test-rotation-lane]").should("have.length", 3);
@@ -161,7 +161,7 @@ describe("rotation view", () => {
   it("measures the range on screen: the whole fight is the header's DPS, a loop and a dragged span have their own", () => {
     cy.viewport(1280, 900);
     cy.visit(STOCK, seed());
-    cy.get('[data-test-rotation-tab="timeline"]', { timeout: 90000 }).click();
+    cy.get('[data-test-rotation-tabs] [data-test-seg-option="timeline"]', { timeout: 90000 }).click();
     cy.get('[data-test-rotation-span][data-span-kind="fight"]', { timeout: 90000 }).should("be.visible");
     // the whole fight is the fight: the header's number, to the unit
     cy.get("[data-test-rotation-dps]")

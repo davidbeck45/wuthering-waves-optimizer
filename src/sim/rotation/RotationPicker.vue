@@ -1,16 +1,10 @@
 <template>
   <div class="flex flex-col gap-6" data-test-rotation-picker>
-    <div class="rounded-box bg-base-200/70 px-4 py-4 sm:px-5 sm:py-5">
-      <h1 class="text-2xl font-bold">Rotation cue cards</h1>
-      <p class="mt-1 max-w-3xl text-sm opacity-80">
-        wuwa_calc's frame-timed rotation for a team at your account, one line per swap (BA×3 · E · R · Outro) with the moments your
-        Liberation and Outro are ready. Practise it with a play-along timer, pop it out over the game, or open the fight timeline: who is on
-        field, which buffs cover the burst, when a boss falls.
-      </p>
-      <div v-if="last" class="mt-3">
-        <RouterLink :to="last.path" class="btn btn-sm btn-primary" data-test-rotation-continue>Continue: {{ last.title }}</RouterLink>
-      </div>
-    </div>
+    <PlusPageHeader title="Rotation cue cards" intro="wuwa_calc's frame-timed rotation for a team at your account: one line per swap with the moments your Liberation and Outro are ready, a play-along timer, and a fight timeline of who is on field, buff uptime and kill times." class="!mb-0">
+      <template v-if="last" #below>
+        <RouterLink :to="last.path" class="plus-btn plus-btn--primary" data-test-rotation-continue>Continue: {{ last.title }}</RouterLink>
+      </template>
+    </PlusPageHeader>
 
     <div v-if="loading" class="flex items-center gap-2 text-sm opacity-70" data-test-rotation-picker-loading>
       <span class="loading loading-spinner loading-sm"></span> Reading wuwa_calc's team list…
@@ -54,6 +48,7 @@
 
 <script setup lang="ts">
 import { computed, defineComponent, h, onMounted, ref, shallowRef, type PropType } from "vue";
+import PlusPageHeader from "../ui/PlusPageHeader.vue";
 import { RouterLink } from "vue-router";
 import { storeToRefs } from "pinia";
 import { useCharacterStore } from "../../stores/character";

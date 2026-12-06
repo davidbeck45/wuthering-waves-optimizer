@@ -1,6 +1,6 @@
 <template>
   <Nav cur-page="rotation" :disable-mobile-nav="true"></Nav>
-  <div class="rotation-page px-3 sm:px-4 py-4 mx-auto w-full max-w-6xl" data-test-rotation-page>
+  <div class="rotation-page plus-page" data-test-rotation-page>
     <RotationPicker
       v-if="!parsed.target"
       :teams="teamList"
@@ -13,28 +13,18 @@
     />
 
     <template v-else>
-      <div class="flex flex-wrap items-center gap-x-3 gap-y-2 mb-3">
-        <RouterLink to="/rotation" class="btn btn-sm btn-ghost px-2" data-test-rotation-back-to-teams>
-          <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round" /></svg>
-          Teams
-        </RouterLink>
-        <h1 class="text-xl font-bold min-w-0 truncate" data-test-rotation-title>{{ heading }}</h1>
-        <div role="tablist" class="tabs tabs-boxed tabs-sm ml-auto max-sm:ml-0 max-sm:w-full" aria-label="View">
-          <button
-            v-for="t in TABS"
-            :key="t.value"
-            type="button"
-            role="tab"
-            class="tab max-sm:flex-1"
-            :class="{ 'tab-active': parsed.tab === t.value }"
-            :aria-selected="parsed.tab === t.value"
-            :data-test-rotation-tab="t.value"
-            @click="setTab(t.value)"
-          >
-            {{ t.label }}
-          </button>
-        </div>
-      </div>
+      <!-- the team's names say what the phone header cannot: kept on screen at every width -->
+      <PlusPageHeader :title="heading" keep-title class="rotation-head" data-test-rotation-title>
+        <template #icon>
+          <RouterLink to="/rotation" class="plus-btn plus-btn--ghost rotation-head__back" aria-label="All rotations" data-test-rotation-back-to-teams>
+            <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            <span class="rotation-head__back-text">All rotations</span>
+          </RouterLink>
+        </template>
+        <template #actions>
+          <SegControl :model-value="parsed.tab" :options="TABS" label="View" data-test-rotation-tabs @update:model-value="setTab" />
+        </template>
+      </PlusPageHeader>
 
       <WorkStatus :busy="busy" busy-text="Working out this rotation" :done-text="problem ? problemTitle : 'Rotation ready'" />
       <!-- loading -->
@@ -126,14 +116,16 @@ import RotationPicker from "./RotationPicker.vue";
 import RotationTimeline from "./RotationTimeline.vue";
 import { membersOfCode } from "./teamCode";
 import { useRotationRun } from "./useRotationRun";
+import PlusPageHeader from "../ui/PlusPageHeader.vue";
+import SegControl from "../ui/SegControl.vue";
 import TeamPlusLinks from "../teamLinks/TeamPlusLinks.vue";
 import { savedTeamOf } from "../teamLinks/teamLinks";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
 import "./rotation.css";
 
-const TABS: Array<{ value: RotationTab; label: string }> = [
-  { value: "cue", label: "Cue card" },
-  { value: "timeline", label: "Fight timeline" },
+const TABS: Array<{ value: RotationTab; label: string; title: string }> = [
+  { value: "cue", label: "Cue card", title: "One line per swap, with a play-along timer" },
+  { value: "timeline", label: "Fight timeline", title: "Who is on field when, buff uptime and kill times" },
 ];
 
 const route = useRoute();

@@ -353,7 +353,7 @@ describe("contrast, focus and keyboard", () => {
     cy.visit("/endgame", seed({ fontScale: 1.3 }));
     cy.get("[data-test-toa-region]", LAZY).should(($s) => expect($s[0].getBoundingClientRect().height, "ToA region select").to.be.at.least(39.5));
     cy.visit("/rotation#chars=Shorekeeper,Lynae,Iuno", seed({ fontScale: 1.3 }));
-    cy.get("[data-test-rotation-tab]", ENGINE).should("have.length.at.least", 2).each(($t) => {
+    cy.get("[data-test-rotation-tabs] [data-test-seg-option]", ENGINE).should("have.length.at.least", 2).each(($t) => {
       expect($t[0].getBoundingClientRect().height, "rotation tab").to.be.at.least(39.5);
     });
   });
