@@ -137,12 +137,14 @@ describe("tracedRun → RunLite", () => {
     expect(run.hits.every((x, i) => i === 0 || x[0] >= run.hits[i - 1]![0])).toBe(true);
     expect(run.hits.every((x) => x[0] <= frames)).toBe(true);
     expect(Object.values(run.bySlot).reduce((a, b) => a + b, 0)).toBeCloseTo(run.total, 1);
-    // the rotations that finished inside the fight, one time and one total each: since Riley's c37c7f4 the fight plays
-    // the full 2 minutes and the one the cut stopped part-way has neither (the fixture's loops end at 105.75 s of 120 since his f63d70a; 105.1 s on 4745416, 106.4 s on his c37c7f4)
-    expect(run.sectionSeconds).toHaveLength(run.sectionTotals.length);
-    expect(run.seconds).toBe(120);
+    // since Riley's 87afee7 the fight is 4 rotations, the opener and loops 1 to 3, one time and one total each, and it
+    // ends on the last one's handoff: the fight's seconds are the 4 rotations' (105.75 s; it was 120, a 2 minute fight
+    // whose fifth rotation the cut stopped part-way, from his c37c7f4 to his f63d70a), and no row is past loop 3
+    expect(run.sectionSeconds).toHaveLength(4);
+    expect(run.sectionTotals).toHaveLength(4);
+    expect(run.seconds).toBe(105.75);
     expect(run.sectionSeconds.reduce((a, b) => a + b, 0)).toBeCloseTo(105.75, 3);
-    expect(run.rows.some((r) => r.section === run.sectionSeconds.length)).toBe(true);
+    expect(run.rows.every((r) => r.section < 4)).toBe(true);
     expect(run.slots.slice(0, 3)).toEqual(SYNTHETIC_TEAM);
     expect(run.slots).toContain("Tune Break");
     expect(run.rows.length).toBeGreaterThan(50);
@@ -160,8 +162,8 @@ describe("tracedRun → RunLite", () => {
     expect(heldOf(run, withBuffs, "global")[0]).toEqual({ name: expect.any(String), source: expect.any(String), left: expect.any(Number) });
     // Riley's c37c7f4 no longer marks the Outro that ends a loop (his snapshot's endsLoop is gone; nothing in plus read it)
     expect(run.rows.some((r) => r.endsLoop)).toBe(false);
-    // the opener, three loops, and the one the 2-minute cut stopped
-    expect(new Set(run.rows.map((r) => r.section))).toEqual(new Set([0, 1, 2, 3, 4]));
+    // the opener and three loops (87afee7; a fifth, the one the 2-minute cut stopped, from his c37c7f4 to his f63d70a)
+    expect(new Set(run.rows.map((r) => r.section))).toEqual(new Set([0, 1, 2, 3]));
   });
 
   it("gives every hit its crit, the way each row reads it (crit luck)", () => {
@@ -250,17 +252,23 @@ describe("countedHits", () => {
     expect(countedHits(runOf(hits, 115))).toEqual(hits);
   });
 
-  it("on the real engine: the counted hits are the run's fightTotal to the point, and the 2-minute cut drops no hit of the fixture team", () => {
+  it("on the real engine: the counted hits are the run's fightTotal to the point, and the fight ends on loop 3's handoff", () => {
     const { run: live } = traceLive(E, best.teamKey, best.best!.picks, { account: SYNTHETIC_ACCOUNT });
     const kept = countedHits(live);
     expect(kept.reduce((s, x) => s + x.avg, 0)).toBe(live.fightTotal);
     const frames = Math.round(live.seconds * 60);
-    // since Riley's c37c7f4 the fight ends on the 2-minute cut, not on the last loop's Outro (821f8db dropped 1 hit
-    // there): no Outro lands on frame 7200 of this run, so every hit up to it counts
-    expect(frames).toBe(7200);
-    expect((live.state.hits as any[]).filter((x) => x.at <= frames).length - kept.length).toBe(0);
+    // since Riley's 87afee7 the fight is 4 rotations and ends on the last one's handoff (frame 6345 = 105.75 s; it was
+    // the 2-minute cut at frame 7200 from his c37c7f4 to his f63d70a): the counted hits are the 4 rotations' damage
+    expect(frames).toBe(6345);
+    expect(kept.reduce((s, x) => s + x.avg, 0)).toBe(live.sectionTotals.reduce((a: number, b: number) => a + b, 0));
+    expect((live.state.hits as any[]).filter((x) => x.at <= frames).length - kept.length).toBe(DROPPED_ON_LAST_FRAME);
   }, 60_000);
 });
+
+/** Hits on the fight's last frame that countedHits leaves out: loop 3's closing Outro, whose handoff would open a
+ *  fifth rotation the fight doesn't have (his 211d7d0 rule, which bites again now that the fight ends on a handoff;
+ *  0 under the 2-minute cut) */
+const DROPPED_ON_LAST_FRAME = 1;
 
 describe("registerAccount", () => {
   it("clears a My build the account no longer carries, and is a no-op on the same keys", () => {

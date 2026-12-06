@@ -225,10 +225,12 @@ export interface RunLite {
   rowKey: string;
   engine: { commit: string; cost: "mine"; account: string; builds: string; subs: SubsMode };
   units: { energy: number; concerto: number; fps: number };
-  /** team DPS (a 2 minute fight's damage over its 120 seconds, the opener and every rotation that fits, the last cut at 2:00), DPS per report slot */
+  /** team DPS (the fight's damage over its seconds: since Riley's 87afee7 a fight is 4 rotations, the opener and loops
+   *  1 to 3, ending on the last one's handoff), DPS per report slot */
   total: number;
   bySlot: Record<string, number>;
-  /** the fight: 2 minutes since his c37c7f4 (nothing lands after it — a kill time past it is an extrapolation) */
+  /** the fight: first cast to loop 3's handoff since his 87afee7, about 70 to 110 s (2 minutes from his c37c7f4 to his
+   *  f63d70a). Nothing lands after it: a kill time past it is an extrapolation */
   seconds: number;
   sectionSeconds: number[];
   /** damage per rotation */
