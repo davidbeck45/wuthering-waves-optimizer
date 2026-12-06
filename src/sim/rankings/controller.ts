@@ -872,7 +872,9 @@ function donutPass(): void {
 /** Where a key press on one of his controls left the keyboard. His click re-draws the table (a pin, a slot heading, the
  *  ranking heading) and his render then puts his caret in the search box, so the keyboard lost its place: the next Tab
  *  started from the top of his aside. The pressed control is found again in the new draw by what it is (its slot, its
- *  team) and focused, for a moment after the press only, and only while focus sits on the page or in his empty search. */
+ *  team) and focused, for a moment after the press only, and only while focus sits on the page or in his empty search.
+ *  Any key that is not a press ends that moment at once (`onAnyKey`, which hears every key first), so does the moment's
+ *  own 1.5 s. */
 let keyRefocus: { sel: string; until: number } | null = null;
 function keyLocator(el: HTMLElement): string | null {
   const team = el.closest<HTMLElement>(".trow[data-team]")?.dataset.team;
@@ -955,6 +957,8 @@ function restoreKeyFocus(): void {
 }
 function onTableKey(e: KeyboardEvent): void {
   if (MODIFIER_KEYS.has(e.key)) return;
+  // `onAnyKey` has ended the moment already for these keys (it hears the Tab that resumes the place and a key
+  // `onTabEscape` stops, which never arrive here): kept so this listener stands by itself
   if (e.key !== "Enter" && e.key !== " ") { keyRefocus = null; return; }
   const el = (e.target as Element | null)?.closest?.<HTMLElement>(".skittle-root [data-wt-key]");
   if (!el || e.target !== el) return;

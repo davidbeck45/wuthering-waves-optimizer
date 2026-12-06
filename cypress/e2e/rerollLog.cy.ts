@@ -114,10 +114,14 @@ describe("Echo Lab › Transducers: the re-roll log", () => {
         cy.get("[data-test-rlog-entry-result]").should("contain.text", "Discarded");
         storedTypesShould(echoId, (after) => expect(after).to.deep.equal(before));
         cy.get("[data-test-tdx-progress]").should("have.attr", "data-running", "no");
+        cy.window().should((win) => expect(JSON.parse(win.localStorage.getItem(LOG_KEY)!).entries[0].written).to.eq(false));
         cy.get("[data-test-rlog-entry-remove]").click();
         cy.get("[data-test-rlog-entry]").should("not.exist");
         cy.get("[data-test-rlog-empty]").should("be.visible");
         cy.window().then((win) => expect(JSON.parse(win.localStorage.getItem(LOG_KEY)!).entries).to.have.length(0));
+        // read once more at the end: "equal to before" holds on its first read, and a wrong write would come with the
+        // sheet's close event, a moment after the sheet closed
+        storedTypesShould(echoId, (late) => expect(late).to.deep.equal(before));
       });
     });
   });
