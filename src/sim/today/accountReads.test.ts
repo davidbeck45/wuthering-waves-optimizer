@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import type { InvestItem } from "../account/investPlan";
 import { isSetUp } from "../myRankings/rankRoster";
-import { changeText, investByOf, investLineOf, topItems } from "./accountReads";
+import { changeText, investByOf, investLineOf, toaLineOf, topItems } from "./accountReads";
 import { isSetUpCharacter } from "./accountFingerprint";
 
 const item = (id: string, gain: number, team: number | null, over: Partial<InvestItem> = {}): InvestItem =>
@@ -92,5 +92,25 @@ describe("investByOf", () => {
 describe("isSetUpCharacter", () => {
   it("is the ranking's own isSetUp, without its engine import", () => {
     for (const c of [undefined, {}, { weapon: "" }, { weapon: "x" }, { weapon: { id: 1 } }]) expect(isSetUpCharacter(c)).toBe(isSetUp(c as never));
+  });
+});
+
+describe("toaLineOf: the Tower check's last answer on Today's Endgame card", () => {
+  const AT = Date.UTC(2026, 11, 5, 20, 0);
+  const r = (floorId: string, seconds: number | null, error?: string) => ({ floorId, teamId: "t", seconds, error });
+  it("this season's check: floors a team beats the clock on, of the floors timed, and when", () => {
+    const check = { season: 42, computedAt: AT, results: [r("f1", 120), r("f1", null), r("f2", null), r("f3", 290), r("f4", 10, "engine failed")] };
+    expect(toaLineOf(check, 42)).toEqual({ state: "current", cleared: 2, floors: 4, computedAt: AT });
+  });
+  it("an older season's check asks for a new one", () => {
+    expect(toaLineOf({ season: 41, computedAt: AT, results: [r("f1", 100)] }, 42)).toEqual({ state: "old", season: 42 });
+  });
+  it("nothing when there is no check, the season is unknown, or the check is broken", () => {
+    expect(toaLineOf(null, 42)).toEqual({ state: "none" });
+    expect(toaLineOf({ season: 42, computedAt: AT, results: [r("f1", 100)] }, null)).toEqual({ state: "none" });
+    expect(toaLineOf({ season: "42", computedAt: AT, results: [] }, 42)).toEqual({ state: "none" });
+    expect(toaLineOf({ season: 42, computedAt: AT, results: "x" }, 42)).toEqual({ state: "none" });
+    expect(toaLineOf({ season: 42, computedAt: Number.NaN, results: [r("f1", 100)] }, 42)).toEqual({ state: "none" });
+    expect(toaLineOf({ season: 42, computedAt: AT, results: [] }, 42)).toEqual({ state: "none" });
   });
 });

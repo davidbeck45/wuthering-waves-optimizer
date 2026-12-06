@@ -113,3 +113,46 @@ describe("/today: For your account (the saved invest plan)", () => {
     cy.get("[data-test-today-account-list]").should("not.exist");
   });
 });
+
+describe("/today: the Tower check's last answer on the Endgame card (ideas-08)", () => {
+  const store = (win: Window, season: number) =>
+    win.localStorage.setItem(
+      "wtplus:endgame:check",
+      JSON.stringify({
+        v: 1,
+        check: {
+          key: "k",
+          season,
+          computedAt: Date.now() - 3 * 3600_000,
+          candidates: [],
+          scanned: 1,
+          skipped: {},
+          results: [
+            { floorId: "f1", teamId: "t", seconds: 120, extrapolated: false, crests: 3, splits: [], dps: 1 },
+            { floorId: "f2", teamId: "t", seconds: null, extrapolated: false, crests: 0, splits: [], dps: 1 },
+          ],
+        },
+      }),
+    );
+
+  it("says nothing without a check, this season's floors cleared with its age, and asks again for an older season", () => {
+    cy.visit("/today", seed(null));
+    cy.get('[data-test-today-cycle="toa"] .td-eg__detail', { timeout: 15000 })
+      .invoke("text")
+      .then((text) => {
+        const season = Number(/Season (\d+)/.exec(text)?.[1]);
+        expect(season, "the season on the page").to.be.greaterThan(0);
+        cy.get("[data-test-today-toa-check]").should("not.exist");
+        cy.window().then((win) => store(win, season));
+        cy.reload();
+        cy.get("[data-test-today-toa-check]", { timeout: 15000 })
+          .should("contain.text", "Your teams: 1 of 2 floors cleared")
+          .and("contain.text", "checked 3 h ago")
+          .and("have.attr", "href", "/endgame");
+        cy.get("[data-test-today-toa-check]").then(($a) => expect($a[0].getBoundingClientRect().height).to.be.at.least(44));
+        cy.window().then((win) => store(win, season - 1));
+        cy.reload();
+        cy.get("[data-test-today-toa-check]", { timeout: 15000 }).should("contain.text", `Check your teams again for Season ${season}`);
+      });
+  });
+});

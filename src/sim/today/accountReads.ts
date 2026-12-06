@@ -90,3 +90,30 @@ export function investByOf(raw: string | null): "team" | "own" {
     return "team";
   }
 }
+
+// ── the Tower check's last answer (ideas-08): endgame/useToa.ts readLastToaCheck ──
+
+export type ToaLine =
+  | { state: "none" }
+  /** this season's check: floors where at least one of the teams it timed beats the 300 s clock */
+  | { state: "current"; cleared: number; floors: number; computedAt: number }
+  /** a check from an older season */
+  | { state: "old"; season: number };
+
+/** What the Endgame card says under the Tower row, from the kept check and the season running now. */
+export function toaLineOf(
+  check: { season?: unknown; computedAt?: unknown; results?: unknown } | null | undefined,
+  season: number | null | undefined,
+): ToaLine {
+  if (!check || !Array.isArray(check.results) || typeof check.season !== "number" || season == null) return { state: "none" };
+  if (check.season !== season) return check.season < season ? { state: "old", season } : { state: "none" };
+  const floors = new Set<string>();
+  const cleared = new Set<string>();
+  for (const r of check.results as Array<{ floorId?: unknown; seconds?: unknown; error?: unknown }>) {
+    if (!r || typeof r.floorId !== "string") continue;
+    floors.add(r.floorId);
+    if (!r.error && typeof r.seconds === "number" && Number.isFinite(r.seconds)) cleared.add(r.floorId);
+  }
+  if (!floors.size || !finite(check.computedAt)) return { state: "none" };
+  return { state: "current", cleared: cleared.size, floors: floors.size, computedAt: check.computedAt };
+}

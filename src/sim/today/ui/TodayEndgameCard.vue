@@ -31,6 +31,11 @@
             <a v-if="c.rule.confidence !== 'official'" :href="sourceUrl(c.rule.source) ?? undefined" target="_blank" rel="noopener noreferrer" class="td-chip td-chip--warn" :title="c.rule.source.label">check in game</a>
           </div>
         </template>
+        <!-- the Tower check's last answer, read from what /endgame kept (batch 21, ideas-08) -->
+        <RouterLink v-if="c.rule.id === 'toa' && toaLine.state !== 'none'" to="/endgame" class="td-eg__toa plus-link" data-test-today-toa-check>
+          <template v-if="toaLine.state === 'current'">Your teams: {{ toaLine.cleared }} of {{ toaLine.floors }} floors cleared · checked {{ fmtAgo(toaLine.computedAt, t.now.value) }} ›</template>
+          <template v-else>Check your teams again for Season {{ toaLine.season }} ›</template>
+        </RouterLink>
       </li>
 
       <li class="td-eg__row" data-test-today-cycle="matrix">
@@ -70,19 +75,32 @@
 </template>
 
 <script setup lang="ts">
-import { computed, inject } from "vue";
+import { computed, inject, onMounted, shallowRef } from "vue";
 import { RouterLink, useRouter } from "vue-router";
 import { fmtDate, fmtDuration, fmtWhen } from "../format";
 import { DAY_MS as DAY } from "../resets";
 import { sourceUrl } from "../rules";
 import { TODAY_KEY, type TodayModel } from "../useToday";
 import { isAppRoute } from "../../shell/navigation";
+import { fmtAgo } from "../../display/format";
+import { toaLineOf } from "../accountReads";
+import type { ToaCheck } from "../../endgame/toaRun";
 
 const t = inject(TODAY_KEY) as TodayModel;
 const router = useRouter();
 const mode = computed(() => t.timeMode.value);
 const offset = computed(() => t.offsetHours.value);
 const m = computed(() => t.matrix.value);
+
+// the last Tower check /endgame kept: read after the first paint (useToa.ts carries the endgame page's code, so it is
+// loaded on its own, never on the way to the clock)
+const toaCheck = shallowRef<ToaCheck | null>(null);
+onMounted(() => {
+  import("../../endgame/useToa")
+    .then((mod) => (toaCheck.value = mod.readLastToaCheck()))
+    .catch(() => (toaCheck.value = null));
+});
+const toaLine = computed(() => toaLineOf(toaCheck.value, t.cycles.value.find((c) => c.rule.id === "toa")?.window?.season ?? null));
 /** The version after the live one, where the app can name it: inside a Matrix cycle the versions count up by 0.1 (Kuro:
  *  the cycle "lasts from Version 3.5 to Version 3.8"). After the cycle's last version nothing says what the next one is
  *  called (2.8 was followed by 3.0), so none is named: null. */
@@ -107,6 +125,13 @@ function hasRoute(path: string | null): boolean {
 </script>
 
 <style scoped>
+.td-eg__toa {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
 .td-eg {
   display: flex;
   flex-direction: column;
