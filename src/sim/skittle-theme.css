@@ -268,7 +268,11 @@ html[data-theme-style="light"] .skittle-root .tgrid.hued .trow .c.baseline:not(.
    chip now, and his Team Cost box is the bar's tier control (both write the same `tc=` hash), so the aside
    keeps the search and its chips. The functionality is untouched: `#cost` stays in the DOM, hidden. */
 .skittle-root .tcopt.note[data-note="readme"],
-.skittle-root .tcopt:has(#cost) { display: none !important; }
+.skittle-root .tcopt:has(#cost):not(.settings) { display: none !important; }
+/* Since his 87afee7 the Team Cost select is one row of his Settings box (Numbers DPR / DPS, Matrix, Cost), which replaced
+   the Team Cost and Matrix boxes: the box stays for its DPR / DPS and Matrix switches, only its Cost row goes (the bar's
+   tier control is the cost here). The Tier list and Roster value keep the row (no bar there). */
+.skittle-root:not(.wt-riley-pages) .tcopt.settings .setrow:has(#cost) { display: none !important; }
 /* His "Shown / Hidden" bubbles for a resonator are the bar's Main DPS / With / Without chips (the same r= / x=
    hash), so only his other bubbles stay: gear, levels, compares, Matrix — and a section (or the whole block,
    with its Clear Filters) that holds nothing else goes with them. */
