@@ -10,6 +10,7 @@ import path from "node:path";
 import type { Logger, Plugin } from "vite";
 import { START, planPages, withPagePreview, withSitePreview, type PreviewPage } from "./preview";
 import { withAppShell } from "../perf/appShell";
+import { withSelfHostedFonts } from "../perf/fonts";
 
 export function wtPlusLinkPreviews(loadPages: () => Promise<PreviewPage[]>): Plugin {
   let outDir = "";
@@ -24,8 +25,9 @@ export function wtPlusLinkPreviews(loadPages: () => Promise<PreviewPage[]>): Plu
     },
     transformIndexHtml: {
       order: "post",
-      // the app shell (perf/appShell.ts) rides on the same step: the pre-paint theme and the skeleton of the chrome
-      handler: (html) => withAppShell(withSitePreview(html)),
+      // the app shell (perf/appShell.ts: the pre-paint theme, the skeleton of the chrome) and Figtree from this site
+      // only (perf/fonts.ts) ride on the same step
+      handler: (html) => withAppShell(withSelfHostedFonts(withSitePreview(html))),
     },
     async closeBundle() {
       if (!building) return;
