@@ -7237,3 +7237,27 @@ finger swipe down a brief (`tools/touch.mjs`: the document scrolls, nothing trap
 - **An open team is `/teams?team=<id>`** (ryan-rest-01, -05): `teamsScreen/teamLink.ts` `useTeamLink(selectedTeamId)`, one marked call line in Ryan's `TeamRotations.vue` (plus its import). Opening a team pushes the query, so a phone's Back closes it; "Back to Teams" goes back through that entry; a reload or a link opens the team; a `?team=` naming no saved team opens the list and drops the query. Leaving /teams keeps Ryan's sessionStorage memory (Configure Character and back). A team closed while it is still exactly what "+ New Team" made (default "Team N" / "New Team" name, no character, no action, no star) is deleted on close. Gates: `teamLink.test.ts`, `cypress/e2e/teamsLink.cy.ts`.
 - **A team's page names its stats at every width** (ryan-rest-07): `teams.css` writes HP / DEF / ATK / Crit Rate / Crit DMG / Energy Regen over each member's number, as phone.css did under 768 px only. Gate: `teamsLink.cy.ts` "a team's page on a desktop".
 - **Convene's four views on `SegControl`** (ryan-rest-09): one set of names at every width, "Odds · My pulls · Banners · Advisor", a radio group with the arrow keys; the hook is `[data-test-convene-tabs] [data-test-seg-option=<tab>]` (was `[data-test-convene-tab]`). The "import it under My pulls" hint at /80.
+## /my-rankings on the shared page pieces (batch 21, 2026-12-06) — `src/sim/myRankings/`
+
+- **The page** is `.plus-page` (88rem, the same column as /account, so the Account · My roster · Team rankings switch
+  does not move between them) with `PlusPageHeader`: `PageGroupTabs current="my-rankings"` in `nav`, the scoring
+  explanation (`MyRankingsInfo.vue`, now an `InfoPop` with id `my-rankings-info`) and the toolbar in `actions`, a
+  one-sentence intro. The old `.mr-head` / `.mr-pages` copies and phone.css § 24's `.mr-head__title` rules are gone.
+  The intro keeps its own line on a wide screen with a short `actions` slot (`.mr-head :deep(.plus-head__sub)`; the
+  same fix belongs in ui.css).
+- **Phone labels**: the teams tile names saved teams (it counts only yours; /account's counts stock teams too), the
+  upgrade gain carries "own damage" under it. The ER chip stays on the badges' line (S6 R5 ER), icon only: with its
+  verdict word it is ~115 px on a ~50 px line at 412 px and 130 % text; the words are its accessible name and its sheet.
+- **While it scores**: one placeholder row per character still to score (no cap of eight), keyed past the scored
+  rows so a landing row takes the first one's place, at a scored row's phone height (9.2rem); the status tile's line
+  and the energy line keep their height. CLS at 412 / 130 % / 4× CPU went 0.32 → 0.14; what is left is the ER chips
+  arriving after the ranking (each row 14 px taller) and rows re-sorting as they land.
+- **Options sheet** (`MyRankingsToolbar.vue`) uses `useModalSheet`: focus in, kept, back to its opener on Escape. On a
+  phone "sorted by damage ↓" is a button that opens it (`defineExpose({ openOptions })`): the sorting column headers
+  are hidden there.
+- **The maxed mark** is `var(--wt-gold)` with the word "Maxed" beside it (#d9a63a read 2.2:1 on white).
+- **Build history**: the delete button is 44 × 44 on a phone (`html[data-wt-plus] .bh .bh-ver__delete…`, to beat
+  phone.css's 40 px rule and DaisyUI's `btn-xs btn-square`).
+- **Empty account**: `MyRankingsEmpty.vue` is a thin wrapper around `<EmptyState account>` (keeps
+  `data-test-my-rankings-empty`; the steps are `[data-test-empty-way]`), so /account and /weapons show the same three
+  first steps (Add your echoes, Build your first character, Restore your backup → /backups#restore-file).
