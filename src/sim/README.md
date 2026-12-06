@@ -7020,3 +7020,24 @@ link was (a11y-06). Plus scope: an off toggle's track takes `--wt-edge` (a11y-15
 `--wt-text-er` (a11y-07). `riley` pages (`/rankings`, `/tier-list`, `/roster-value`) host their own `<main>`
 (`hostsOwnMain`), so the page box drops `role=main` there (a11y-12). Each rule's match counts per route and the
 nine-theme sweep are in batch 21's lane report (`reports/a11y.md`).
+## The chrome, batch 21 (2026-12-06) — `shell/overlayBack.ts`, `shell/toastAnnouncer.ts`, `shell/routeFocus.ts`, `shell/WelcomeCard.vue`
+
+- **Back closes the chrome's overlays** (`overlayBack.ts`, guards installed in `PlusShell.vue`). The command palette, the
+  Tools+ menu (any variant) and Ryan's focus-driven dropdowns in the bar, rail and phone header each take one Back to
+  close, through `installSheetBackGuard`; a route change by any other way closes the palette and the menu (not on the
+  visit's first page: Ctrl+K pressed while that page's code loads stays open). The menu and the dropdowns are DOM state,
+  so the first page of a visit gets no history pad for them: there Back still leaves the site. A `<details
+  class="dropdown">` counts only with `open`, never by focus. Spec: `cypress/e2e/shellOverlayBack.cy.ts`.
+- **Toasts are read out** (`toastAnnouncer.ts`): each new toast's words go through `a11y/announcer.ts`, an error
+  urgently; toasts that arrive together are one line. Ryan's toast files are untouched. Spec: `shellToastAnnounce.cy.ts`.
+- **A move to another page focuses its heading and says its name** (`routeFocus.ts`): the first visible `h1` in the
+  content box gets `tabindex=-1` and focus without a scroll; the name comes from `pageTitleOf`, else the heading. Left
+  alone: the first page, a query or hash change, a stopped move, a page that placed focus itself while loading
+  (/rankings' search), focus in the Ask panel or a dialog. Waits up to 2.5 s for a lazy page. Spec: `shellRouteFocus.cy.ts`.
+- **The welcome card lists `ACCOUNT_WAYS`** (`ui/EmptyState.vue`): the same three steps, words and places as every
+  empty page, each a 44 px row; `data-test-welcome-start` is the first step, `-restore` the backup step.
+- The palette's backdrop button is out of the Tab cycle (`tabindex=-1 aria-hidden`); the Tools+ menu's search and What's
+  new rows have a keyboard outline apart from the hover tint.
+- Not done (batch 21's list): the Ask panel as a real modal on a phone (`useModalSheet`), the page-load progress bar,
+  the bottom bar's Tools+ entry, phone toasts, Escape on Ryan's dropdowns, the palette's Recent group, tab titles, the
+  welcome card's dock at 768–1023, the 404 page's header.
