@@ -133,7 +133,7 @@ const count = (n: number): string => fmt.format(Math.trunc(n));
 function dmgTitle(m: CardMember): string {
   const d = m.damage;
   if (!d) return "";
-  const dps = d.dps != null ? ` · ${count(d.dps)} DPS over the 2 minute fight` : "";
+  const dps = d.dps != null ? ` · ${count(d.dps)} DPS over the fight's 4 rotations` : "";
   return `${m.label}'s own damage: ${count(d.dpr)} a rotation (Riley's Personal DPR), ${memberShareText(d.dprShare)} of the team's${dps}`;
 }
 function ownText(s: OwnStatus): string {

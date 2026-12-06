@@ -154,9 +154,9 @@ describe("one team, one number", () => {
     cy.get("[data-test-rankings-basis]", LAZY).should("contain.text", "echoes each character wears").and("contain.text", "this app's engine");
     // Riley's heading in words, each figure's seconds called a loop
     cy.get(".skittle-root .tgrid .c.dprhead", ENGINE).should("have.text", "Avg damage / rotation");
-    // since his c37c7f4: DPR averages the rotations a 2 minute fight completes, the loop is the first after the opener,
-    // DPS is the fight's damage over its 120 seconds: the heading says so
-    cy.get(".skittle-root .tgrid .c.dprhead").should("have.attr", "title").and("match", /the first after the opener/).and("match", /2 minute fight's damage over its 120 seconds/);
+    // since his 87afee7: DPR averages the fight's 4 rotations, the loop is the first after the opener, DPS is the 4
+    // rotations' damage over their seconds: the heading says so
+    cy.get(".skittle-root .tgrid .c.dprhead").should("have.attr", "title").and("match", /the first after the opener/).and("match", /averaged over the 4 rotations/).and("match", /the 4 rotations' damage over the seconds they take/);
     cy.get(".skittle-root .tgrid .c.teamdpr .looptime", ENGINE).first().then(($s) => {
       expect(getComputedStyle($s[0]!, "::after").content).to.equal('" loop"');
     });

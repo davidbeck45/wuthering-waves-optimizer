@@ -261,7 +261,7 @@
           <p class="text-sm font-semibold">How to read this table</p>
         </div>
         <ul class="wt-howto mt-2 grid gap-1.5 text-xs leading-relaxed" data-test-rankings-howto>
-          <li><b>Avg damage / rotation</b> (Riley's Team Avg DPR) is the damage of one rotation, averaged over the rotations wuwa_calc's 2 minute fight completes (the opening one included). It does not account for how long a rotation takes (the small grey "loop" figure beside it); click the heading (on a phone, the DPR · DPS switch over the cards) to rank by DPS instead: team damage per second, a 2 minute fight's damage over its 120 seconds.</li>
+          <li><b>Avg damage / rotation</b> (Riley's Team Avg DPR) is the damage of one rotation, averaged over the 4 rotations of wuwa_calc's fight (the opening one and three loops). It does not account for how long a rotation takes (the small grey "loop" figure beside it); Numbers in Riley's Settings box (on a phone, the DPR · DPS switch over the cards) ranks by DPS instead: team damage per second, the 4 rotations' damage over the seconds they take.</li>
           <li><b>% of top</b> is each team's figure (DPR or DPS, whichever the team column reads) as a share of the best row listed, shaded from neutral to the accent colour. Click a row's figure to measure every team against that one.</li>
           <li><b>My account</b> runs every member at the sequence, weapon and refinement you set up in the calculator; <b>Riley's tiers</b> run everyone at one investment level.</li>
           <li><b>Main DPS · With · Without</b> filter the teams. A name in the table opens its own menu: show or hide its teams, compare its sequences, weapons and echoes.</li>
