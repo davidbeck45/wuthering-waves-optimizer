@@ -536,12 +536,13 @@ describe("wuwa_calc rankings: the account bar's tier, chips and Compare column (
       expect($rows.length).to.be.greaterThan(0);
       expect([...$rows].every((r) => (r.textContent ?? "").includes("Cartethyia")), "every row fields Cartethyia").to.eq(true);
     });
-    // Without: hides every team fielding Ciaccona (xm= and xr=, Riley's 87afee7 roles); his own resonator bubbles stay hidden behind the bar's
+    // Without: hides every team fielding Ciaccona (xm= and xr=, Riley's 87afee7 roles; his settle drops xm= for a
+    // resonator who leads no team, so a support's Without reads xr= alone); his own resonator bubbles stay hidden behind the bar's
     cy.get("body").type("{esc}");
     cy.get("[data-test-rankings-chip-add='without']").click();
     cy.get("[data-test-rankings-chip-search]").type("Ciaccona");
     cy.get("[data-test-rankings-chip-option='Ciaccona']").click();
-    cy.location("hash", { timeout: 60000 }).should("include", "xm=Ciaccona").and("include", "xr=Ciaccona").and("include", "m=Cartethyia");
+    cy.location("hash", { timeout: 60000 }).should("include", "xr=Ciaccona").and("include", "m=Cartethyia");
     cy.get("[data-test-rankings-chip-group='without'] [data-test-rankings-chip='Ciaccona']").should("exist");
     cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
     cy.get(rows, { timeout: 60000 }).should(($rows) => {
