@@ -3,8 +3,9 @@
 // opener, a loop, or the span the player dragged across the lanes ("what is this burst window worth?").
 //
 // Read off the run's hits, the same list the fight's DPS and the damage curve are made of, so the whole fight's span
-// is the header's DPS to the unit. "The whole fight" is his 2 minutes, not the lanes' length: the lanes end with the
-// last full loop, and the rotation the fight's end cuts short still lands its hits (`fightFramesOf`). A hit belongs to
+// is the header's DPS to the unit. "The whole fight" is his run's own length (`fightFramesOf`): since his 87afee7 that
+// is where the lanes end too (loop 3's handoff); from his c37c7f4 to his f63d70a it was 2 minutes, past the lanes, with
+// a rotation the fight's end cut short still landing its hits. A hit belongs to
 // the span it lands in, whoever pressed it and whenever: a Liberation cast just before the span whose hits land
 // inside it counts, as it does on the curve.
 import type { RotationModel } from "./extract";
@@ -36,8 +37,9 @@ export interface SpanSummary {
   parts: SpanPart[];
 }
 
-/** The fight's real length in frames: his 2 minutes. `RotationModel.frames` is where the last full loop ends, which is
- *  earlier whenever the fight's end cuts a rotation short (extract.ts): that rotation's hits are still the fight's. */
+/** The fight's real length in frames: his run's `seconds`. `RotationModel.frames` is where the last full loop ends: the
+ *  same frame since his 87afee7 (4 rotations, ending on loop 3's handoff); earlier on an engine whose fight's end cut a
+ *  rotation short (extract.ts), whose hits were still the fight's. */
 export const fightFramesOf = (model: Pick<RotationModel, "run" | "fps">): number => Math.round(model.run.seconds * model.fps);
 
 export function spanOf(model: Pick<RotationModel, "run" | "fps" | "fightTotal">, from: number, to: number): SpanSummary {

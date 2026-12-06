@@ -39,7 +39,7 @@ import { fightFramesOf, spanOf, vsFightText, type SpanPart } from "./span";
 
 const props = defineProps<{ model: RotationModel; range: { from: number; to: number }; hues: Map<string, string>; kind: "fight" | "opener" | "loop" | "zoom"; label: string }>();
 
-/** the fight's real end: past the lanes' end when the 2 minutes cut a rotation short */
+/** the fight's real end: the lanes' end since Riley's 87afee7 (past it on an engine whose 2-minute end cut a rotation short) */
 const fightEnd = computed(() => fightFramesOf(props.model));
 // "Whole fight" is the whole fight, the cut rotation's hits included, so its DPS is the header's
 const span = computed(() => (props.kind === "fight" ? spanOf(props.model, 0, fightEnd.value) : spanOf(props.model, props.range.from, props.range.to)));

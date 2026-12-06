@@ -248,8 +248,9 @@ function mergeChips(chips: CueChip[]): CueChip[] {
 
 export function extractRotation(run: RunLite): RotationModel {
   const fps = run.units.fps || 60;
-  // Riley's c37c7f4 plays the whole 2 minutes: the rotations that finished inside them are the sections, and the one
-  // the cut stopped part-way plays on to the fight's end. The visits, passes and lanes end where the loops end (that
+  // Since Riley's 87afee7 the fight is 4 whole rotations and ends where the loops end, so nothing below is cut. From
+  // his c37c7f4 to his f63d70a it played the whole 2 minutes: the rotations that finished inside them were the
+  // sections, and the one the cut stopped part-way played on to the fight's end. The visits, passes and lanes end where the loops end (that
   // rotation's presses are no pass to learn, and its rows are the list's tail); its hits stay in the damage curve.
   const fightFrames = Math.round(run.seconds * fps);
   const frames = Math.min(fightFrames, Math.round(loopsEnd(run) * fps));
