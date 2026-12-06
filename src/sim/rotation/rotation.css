@@ -2,8 +2,10 @@
    the pop-out window, which copies the page's stylesheets, reads them too. Everything sits under .rv-* names. */
 
 /* a member's kit colour (Riley's resonator.color) as --hue; darkened on light themes so text and thin lines read */
-.rv-hue-text { color: var(--hue, currentColor); }
-html[data-theme-style="light"] .rv-hue-text { color: color-mix(in oklab, var(--hue, currentColor) 60%, black); }
+/* text: pulled toward the theme's own text colour on dark themes (Chisa's maroon read 1.9 : 1 on dracula, batch 21
+   teamtools-01), toward black on light ones; 4.5 : 1 on all nine themes for Riley's kit colours */
+.rv-hue-text { color: color-mix(in oklab, var(--hue, currentColor) 35%, oklch(var(--bc))); }
+html[data-theme-style="light"] .rv-hue-text { color: color-mix(in oklab, var(--hue, currentColor) 52%, black); }
 .rv-hue-ring { box-shadow: 0 0 0 2px var(--hue, oklch(var(--bc) / 0.3)); }
 .rv-hue-bar { background: color-mix(in oklab, var(--hue, oklch(var(--bc))) 55%, transparent); border: 1px solid var(--hue, oklch(var(--bc))); }
 html[data-theme-style="light"] .rv-hue-bar { background: color-mix(in oklab, var(--hue, oklch(var(--bc))) 45%, white); border-color: color-mix(in oklab, var(--hue, oklch(var(--bc))) 70%, black); }
@@ -51,7 +53,7 @@ html[data-theme-style="light"] .rv-warn-text { color: color-mix(in oklab, oklch(
   background: oklch(var(--p));
 }
 .rv-chip--skill { background: oklch(var(--in) / 0.14); border-color: oklch(var(--in) / 0.45); }
-.rv-chip--liberation { background: oklch(var(--wa) / 0.2); border-color: oklch(var(--wa) / 0.7); }
+.rv-chip--liberation { background: oklch(var(--wa) / 0.16); border-color: oklch(var(--wa) / 0.7); }
 .rv-chip--echo { background: oklch(var(--su) / 0.14); border-color: oklch(var(--su) / 0.5); }
 .rv-chip--heavy { border-color: oklch(var(--bc) / 0.35); }
 .rv-chip--intro,
@@ -71,15 +73,18 @@ html[data-theme-style="light"] .rv-warn-text { color: color-mix(in oklab, oklch(
   font-weight: 600;
   line-height: 1.6;
   white-space: nowrap;
-  border: 1px solid currentColor;
+  border: 1px solid var(--cp, currentColor);
+  /* the words in the theme's text colour; the kind's colour on the border and the diamond (batch 21 teamtools-01:
+     warning / secondary / accent as text read 3.1–4.2 : 1 on the light themes and on night, dracula, black) */
+  color: oklch(var(--bc));
 }
-.rv-cp::before { content: ""; width: 0.45em; height: 0.45em; transform: rotate(45deg); background: currentColor; }
-.rv-cp--energy { color: oklch(var(--wa)); }
-.rv-cp--concerto { color: oklch(var(--s)); }
-.rv-cp--tune { color: oklch(var(--a)); }
-html[data-theme-style="light"] .rv-cp--energy { color: color-mix(in oklab, oklch(var(--wa)) 60%, black); }
+.rv-cp::before { content: ""; width: 0.45em; height: 0.45em; transform: rotate(45deg); background: var(--cp, currentColor); }
+.rv-cp--energy { --cp: oklch(var(--wa)); }
+.rv-cp--concerto { --cp: oklch(var(--s)); }
+.rv-cp--tune { --cp: oklch(var(--a)); }
+html[data-theme-style="light"] .rv-cp--energy { --cp: color-mix(in oklab, oklch(var(--wa)) 60%, black); }
 /* the phone timeline's checkpoint diamonds: the same colours as a fill */
-.rv-cp-dot { background: currentColor; }
+.rv-cp-dot { background: var(--cp, currentColor); }
 
 /* the play mode: tall phones, notches, the URL bar */
 .rv-play {

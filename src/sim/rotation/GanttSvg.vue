@@ -5,11 +5,11 @@
     <svg :width="scale.width" :height="RULER" class="block overflow-visible text-base-content" aria-hidden="true">
       <g v-for="s in sectionMarks" :key="`s${s.index}`">
         <line :x1="s.x" :x2="s.x" y1="0" :y2="RULER" stroke="currentColor" stroke-opacity="0.35" stroke-dasharray="2 3" />
-        <text :x="s.x + 4" y="10" font-size="10" fill="currentColor" fill-opacity="0.7" font-weight="600">{{ s.label }}</text>
+        <text :x="s.x + 4" y="10" font-size="10" fill="currentColor" fill-opacity="0.85" font-weight="600">{{ s.label }}</text>
       </g>
       <g v-for="t in ticks" :key="`t${t.f}`">
         <line :x1="t.x" :x2="t.x" :y1="RULER - 6" :y2="RULER" stroke="currentColor" stroke-opacity="0.45" />
-        <text :x="t.x" :y="RULER - 9" font-size="10" text-anchor="middle" fill="currentColor" fill-opacity="0.6">{{ t.label }}</text>
+        <text :x="t.x" :y="RULER - 9" font-size="10" text-anchor="middle" fill="currentColor" fill-opacity="0.85">{{ t.label }}</text>
       </g>
       <g v-for="(tb, i) in tuneMarks" :key="`tb${i}`" class="text-accent">
         <rect :x="tb - 3.5" :y="RULER - 7.5" width="7" height="7" :transform="`rotate(45 ${tb} ${RULER - 4})`" fill="currentColor"><title>Tune Break</title></rect>

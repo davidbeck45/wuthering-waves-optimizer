@@ -9,7 +9,7 @@
       <rect x="0" y="0" :width="scale.width" :height="H" fill="currentColor" fill-opacity="0.025" rx="3" />
       <g v-for="l in lines" :key="l.hp">
         <line x1="0" :x2="scale.width" :y1="l.y" :y2="l.y" stroke="currentColor" stroke-opacity="0.3" stroke-dasharray="4 4" />
-        <text v-if="l.label" :x="scale.width - 4" :y="l.y - 3" font-size="10" text-anchor="end" fill="currentColor" fill-opacity="0.65">{{ hpText(l.hp) }}</text>
+        <text v-if="l.label" :x="scale.width - 4" :y="l.y - 3" font-size="10" text-anchor="end" fill="currentColor" fill-opacity="0.85">{{ hpText(l.hp) }}</text>
       </g>
       <path :d="area" class="text-primary" fill="currentColor" fill-opacity="0.15" />
       <path :d="line" class="text-primary" fill="none" stroke="currentColor" stroke-width="1.75" />
