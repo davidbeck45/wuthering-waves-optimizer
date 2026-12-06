@@ -7428,3 +7428,14 @@ changed for them, and what the pass itself found:
 A lesson for the next batch's coordinator: What's new written from thirty reports needs its own check against the code,
 and the two What's new specs run before the text is called done. And a fix made after a second read gets a second read
 of its own: the fourth one found the Enter case above in the fix of the third.
+
+### After the gate's runs on a slowed machine (the same morning)
+
+The whole suite was run once more the way GitHub runs it (a cold dev server and one browser on four logical CPUs,
+`tmp/ci4.sh` in the batch folder), several groups side by side. What that found, in the page and in the tests:
+
+| Where | Rule |
+|---|---|
+| `rankings/controller.ts` `onLocationChange()`, the `bootDetail()` branch; `cypress/e2e/rankingsSoFar.cy.ts` | **found, not changed.** A team left open while the account changed on another page does not stay open, whatever `9f01b9ec` and the test's old name said. A team code names gear only where it is not "the solver's own pick", so his `keyOfTag()` reads it back only beside a solve of that build; at the new account there is none (her S2 dropped), `hashTeam()` hands the code back unread, and the page takes its own address for a link to a team it has not opened: it shows the team, solves it once more ("Solving Team…", a quarter of a second on a desktop), finds no row, takes `t=` off the address and draws the table at the new account. Production has done this since a sync after 2026-11-23; the test was green only while its three steps after Back were faster than that solve, and went red once in this gate. The test now states what the page does and reads it at rest. A first repair (the page on screen answers for its own address) was taken out again after its read (`reports/review-sofar.md` in the batch folder): a tier change on a team page then kept the old tier's page, and the member strip ticked a member as the player's own at a build the account no longer has. What serves a player better is the same team solved at the account as it is now: a follow-up, on David's list |
+| `cypress/e2e/backups.cy.ts`, the import case | the day's own backup is taken 4 s after the page opens (`DAILY_START_DELAY_MS`); on a slow runner it lands before the import, holds the same account, and no second copy is made ("unchanged"). The case asks for a backup of the replaced account, "Before an import" or the day's |
+| `cypress/e2e/rerollLog.cy.ts` | `.should()` after `.then()` retries on the one value it was handed: a read that must change is taken inside `cy.window().should(...)` |
