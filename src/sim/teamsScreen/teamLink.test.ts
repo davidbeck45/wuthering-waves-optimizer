@@ -165,6 +165,41 @@ describe("useTeamLink", () => {
     expect(store.teams.some((t: { id: string }) => t.id === starred.id)).toBe(true);
   });
 
+  // second check: the first rule deleted any default-named team with no member and no action, whoever made it and
+  // whatever else it held
+  it("never deletes a team saved before this visit, or a new one given a note, a setting or a member added and removed", async () => {
+    const { store, selected } = await mount("/teams", (s) => {
+      two(s);
+      s.teams.push({ id: "old2", name: "Team 2", characterIds: [null, null, null], buildIds: [null, null, null], actions: [], duration: null } as never);
+    });
+    selected.value = "old2"; // an empty "Team 2" a backup or an earlier day brought in
+    await settle();
+    selected.value = null;
+    await settle();
+    expect(store.teams.some((t: { id: string }) => t.id === "old2"), "a team from before this visit").toBe(true);
+
+    const changes: Array<(team: Record<string, any>) => void> = [
+      (team) => (team.description = "farm here"),
+      (team) => (team.duration = 25),
+      (team) => (team.enemyConfig = { ...team.enemyConfig, level: 90 }),
+      (team) => {
+        team.characterIds[1] = "Zani";
+        team.characterIds[1] = null; // a member added and removed again: still the same as made, removed
+      },
+    ];
+    const left: boolean[] = [];
+    for (const change of changes) {
+      const made = store.createTeam(`Team ${store.teams.length + 1}`);
+      selected.value = made.id;
+      await settle();
+      change(store.teams.find((t: { id: string }) => t.id === made.id) as Record<string, any>);
+      selected.value = null;
+      await settle();
+      left.push(store.teams.some((t: { id: string }) => t.id === made.id));
+    }
+    expect(left).toEqual([true, true, true, false]);
+  });
+
   it("leaving /teams keeps the open team for the way back (Ryan's Configure Character trip)", async () => {
     const { router, selected } = await mount("/teams", two);
     selected.value = "a1";

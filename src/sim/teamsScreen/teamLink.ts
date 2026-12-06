@@ -8,8 +8,11 @@
 // (deleted here or in another tab) opens the list and drops the query, without an error: the list is what it means now.
 //
 // "+ New Team" saves a "Team 4" at once. Closed with nothing chosen, it stayed in the list as an empty card. A team
-// closed while it is still exactly what "+ New Team" made (its default name, no character, no action, no star) is
-// deleted on close. Anything the player did to it keeps it.
+// "+ New Team" made in this visit to Teams, closed while it is still exactly as it was made (its default name, no
+// character, no action, no note, no other setting, no star), is deleted on close. Anything the player did to it keeps
+// it, and so does every team that was saved before this visit: an empty "Team 2" from a backup, an import or an
+// earlier day is the player's, however empty (second check, batch 21: the first rule deleted any default-named team
+// with no member and no action, a note or an enemy setting included).
 import { onMounted, watch, type Ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
@@ -47,6 +50,15 @@ export function useTeamLink(selectedTeamId: Ref<string | null>): void {
   const exists = (id: string | null): boolean => !!id && (store.teams as TeamLike[]).some((t) => t.id === id);
   /** the open team's entry was pushed here, on top of the list's: closing goes back through it */
   let pushed = false;
+  /** the teams "+ New Team" made in this visit, each as it was made (bound to this component: a later visit knows none) */
+  const madeHere = new Map<string, string>();
+  store.$onAction(({ name, after }) => {
+    if (name !== "createTeam") return;
+    after((team: unknown) => {
+      const id = (team as TeamLike | null)?.id;
+      if (typeof id === "string") madeHere.set(id, JSON.stringify(team));
+    });
+  });
 
   const withTeam = (id: string | null) => {
     const query = { ...route.query };
@@ -57,8 +69,10 @@ export function useTeamLink(selectedTeamId: Ref<string | null>): void {
 
   const prune = (id: string | null): void => {
     if (!id) return;
+    const made = madeHere.get(id);
+    if (made === undefined) return;
     const team = (store.teams as TeamLike[]).find((t) => t.id === id);
-    if (isUntouchedNewTeam(team, (store.favoriteTeamIds ?? []) as string[])) store.deleteTeam(id);
+    if (team && JSON.stringify(team) === made && isUntouchedNewTeam(team, (store.favoriteTeamIds ?? []) as string[])) store.deleteTeam(id);
   };
 
   // the address says which team is open: on load, and on Back / Forward

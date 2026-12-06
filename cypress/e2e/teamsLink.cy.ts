@@ -13,13 +13,13 @@ const TEAM = (id: string, name: string, characterId: string) => ({
   enemyConfig: { enemyLevel: 90, enemyResist: 0.1, enemyType: "Calamity", enemyBrowserKey: null, spectroFrazzleStacks: 0, aeroErosionStacks: 0, havocBaneStacks: 0, fusionBurstStacks: 0, electroFlareStacks: 0, electroRageStacks: 0, glacioChafeStacks: 0, strainStacks: 0 },
 });
 
-function seeded() {
+function seeded(extra: unknown[] = []) {
   return {
     onBeforeLoad(win: Window) {
       win.sessionStorage.clear();
       win.localStorage.setItem(
         "teamRotations",
-        JSON.stringify({ teams: [TEAM("tlA", "Link team A", "Carlotta"), TEAM("tlB", "Link team B", "Chixia")], favoriteTeamIds: [], favoritePresetNames: [] }),
+        JSON.stringify({ teams: [TEAM("tlA", "Link team A", "Carlotta"), TEAM("tlB", "Link team B", "Chixia"), ...extra], favoriteTeamIds: [], favoritePresetNames: [] }),
       );
     },
   };
@@ -78,6 +78,28 @@ describe("an open team has its own address", () => {
     cy.go("back"); // the phone's Back gesture
     cy.get("[data-test-team-rotations-list]").should("be.visible");
     cy.get("[data-test-team-rotations-item]").should("have.length", 3);
+  });
+});
+
+describe("an empty Team N the player already had", () => {
+  // second check: the first rule deleted any default-named team with no member and no action when it was closed,
+  // one saved before this visit (a backup, an import, an earlier day) or holding a note included
+  it("stays when it is opened and closed, by Back to Teams and by the phone's Back", () => {
+    const empty = { ...TEAM("tlE", "Team 3", "x"), characterIds: [null, null, null] };
+    const noted = { ...TEAM("tlN", "Team 4", "x"), characterIds: [null, null, null], description: "farm the boss here" };
+    cy.visit("/teams", seeded([empty, noted]));
+    cy.get("[data-test-team-rotations-item]").should("have.length", 4);
+    cy.visit("/teams?team=tlE", seeded([empty, noted]));
+    cy.get("[data-test-team-rotation-editor]").should("be.visible");
+    cy.get("[data-test-team-rotation-back]").click();
+    cy.get("[data-test-team-rotations-list]").should("be.visible");
+    cy.get("[data-test-team-rotations-item]").should("have.length", 4);
+    cy.get(`[data-test-team-rotations-item="Team 4"]`).click();
+    cy.location("search").should("eq", "?team=tlN");
+    cy.go("back");
+    cy.get("[data-test-team-rotations-list]").should("be.visible");
+    cy.get("[data-test-team-rotations-item]").should("have.length", 4);
+    cy.window().its("localStorage").invoke("getItem", "teamRotations").should((raw) => expect(JSON.parse(String(raw)).teams).to.have.length(4));
   });
 });
 
