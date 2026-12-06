@@ -1209,13 +1209,9 @@ html[data-theme-style="light"] [data-test-workspace-forte-details] > img {
    one-line intro stay), and /endgame's "Endgame · Tower of Adversity" line over its H1 (the H1 itself, "Hazard Zone
    clear check", says something the header doesn't). Selected by each page's own hooks, no markup change. */
 /* Batch 21: the pages that took the shared header (src/sim/ui/PlusPageHeader.vue) left this list, because the header
-   hides its own H1 under the phone header (ui.css, `.plus-h1`). What is left are the two pages that still draw their
-   own header: Build history and Echo plan. */
-body:has(.nav-phone-header)
-  :is(
-    .bh-h1,
-    [data-test-echo-plan] > header h1
-  ) {
+   hides its own H1 under the phone header (ui.css, `.plus-h1`). What is left is the one page that still draws its own
+   header: Echo plan (Build history took the shared header in the second round). */
+body:has(.nav-phone-header) [data-test-echo-plan] > header h1 {
   position: absolute;
   width: 1px;
   height: 1px;
