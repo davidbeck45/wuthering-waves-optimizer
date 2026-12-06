@@ -1,5 +1,6 @@
 // Wuthering Tools+ automatic backups — the words the list and its confirms use. Pure.
 import type { BackupCounts, BackupMeta, BackupReason } from "./backupStore";
+import { fmtAgo } from "../display/format";
 import { countsText } from "./counts";
 
 export const REASON_TEXT: Record<BackupReason, string> = {
@@ -21,12 +22,12 @@ export const REASON_TITLE: Record<BackupReason, string> = {
 
 const sameDay = (a: Date, b: Date): boolean => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 
-/** "Today 14:02", "Yesterday 21:15", "Nov 12, 21:15" (with the year when it is not this one). Local time; the clock
- *  time never breaks inside. */
-export function whenText(at: number, nowMs = Date.now(), locale?: string): string {
+/** "Today 2:02 PM", "Yesterday 9:15 PM", "Nov 12, 9:15 PM" (with the year when it is not this one): display/format.ts's
+ *  `fmtDateTime` with today and yesterday named. Local time; the clock time never breaks inside. */
+export function whenText(at: number, nowMs = Date.now(), locale = "en-US"): string {
   const d = new Date(at);
   const today = new Date(nowMs);
-  const time = d.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" }).replace(/\s/g, "\u00a0");
+  const time = d.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" }).replace(/\s/g, "\u00a0");
   if (sameDay(d, today)) return `Today ${time}`;
   const yesterday = new Date(today);
   yesterday.setDate(yesterday.getDate() - 1);
@@ -35,20 +36,9 @@ export function whenText(at: number, nowMs = Date.now(), locale?: string): strin
   return `${date}, ${time}`;
 }
 
-/** How old: "just now", "12 minutes ago", "3 hours ago", then whole days on the calendar ("yesterday", "5 days ago"). */
-export function ageText(at: number, nowMs = Date.now()): string {
-  const minutes = Math.floor(Math.max(0, nowMs - at) / 60_000);
-  if (minutes < 1) return "just now";
-  if (minutes < 60) return `${minutes} minute${minutes === 1 ? "" : "s"} ago`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24 && sameDay(new Date(at), new Date(nowMs))) return `${hours} hour${hours === 1 ? "" : "s"} ago`;
-  const day = (ms: number): number => {
-    const d = new Date(ms);
-    return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
-  };
-  const days = Math.max(1, Math.round((day(nowMs) - day(at)) / 86_400_000));
-  return days === 1 ? "yesterday" : `${days} days ago`;
-}
+/** How old, in the words of every plus page (display/format.ts `fmtAgo`): "just now", "12 min ago", "3 h ago",
+ *  "yesterday", "5 days ago", then the date. */
+export const ageText = (at: number, nowMs = Date.now()): string => fmtAgo(at, nowMs);
 
 /** "3.2 MB", "640 KB" (a no-break space: the unit never wraps away from its number) */
 export function sizeText(bytes: number): string {

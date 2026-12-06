@@ -13,16 +13,19 @@ describe("when and how old", () => {
   it("today, yesterday, then the date", () => {
     expect(whenText(at(16, 14, 2), NOW, "en-GB")).toBe("Today 14:02");
     expect(whenText(at(15, 21, 15), NOW, "en-GB")).toBe("Yesterday 21:15");
-    expect(whenText(at(12, 9, 5), NOW, "en-GB")).toBe("12 Nov, 09:05");
-    expect(whenText(new Date(2025, 11, 31, 9, 5).getTime(), NOW, "en-GB")).toBe("31 Dec 2025, 09:05");
-    expect(whenText(at(16, 14, 2), NOW, "en-US")).toBe("Today 02:02\u00a0PM"); // the clock time never wraps
+    expect(whenText(at(12, 9, 5), NOW, "en-GB")).toBe("12 Nov, 9:05");
+    expect(whenText(new Date(2025, 11, 31, 9, 5).getTime(), NOW, "en-GB")).toBe("31 Dec 2025, 9:05");
+    expect(whenText(at(16, 14, 2), NOW, "en-US")).toBe("Today 2:02\u00a0PM"); // the clock time never wraps
+    // the site's own wording (display/format.ts fmtDateTime): en-US whatever the browser's language
+    expect(whenText(at(16, 14, 2), NOW)).toBe("Today 2:02\u00a0PM");
+    expect(whenText(at(12, 9, 5), NOW)).toBe("Nov 12, 9:05\u00a0AM");
   });
 
-  it("minutes, hours, then whole calendar days: 23:50 last night is yesterday, not 15 hours ago", () => {
+  it("minutes, hours, then whole calendar days, as every plus page says them: 23:50 last night is yesterday, not 15 hours ago", () => {
     expect(ageText(NOW - 20_000, NOW)).toBe("just now");
-    expect(ageText(NOW - 60_000, NOW)).toBe("1 minute ago");
-    expect(ageText(NOW - 12 * 60_000, NOW)).toBe("12 minutes ago");
-    expect(ageText(at(16, 12, 30), NOW)).toBe("3 hours ago");
+    expect(ageText(NOW - 60_000, NOW)).toBe("1 min ago");
+    expect(ageText(NOW - 12 * 60_000, NOW)).toBe("12 min ago");
+    expect(ageText(at(16, 12, 30), NOW)).toBe("3 h ago");
     expect(ageText(at(15, 23, 50), NOW)).toBe("yesterday");
     expect(ageText(at(11, 15, 30), NOW)).toBe("5 days ago");
     expect(ageText(NOW + 5000, NOW)).toBe("just now"); // a clock that moved back

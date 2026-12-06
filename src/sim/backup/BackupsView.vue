@@ -1,13 +1,9 @@
 <template>
   <Nav cur-page="backups" :disable-mobile-nav="true"></Nav>
-  <div class="bk" data-test-backups :data-state="state">
-    <header>
-      <h1 class="bk-h1">Backups</h1>
-      <p class="bk-intro">
-        Copies of your whole account, kept in this browser: one a day when something changed, and one just before an import
-        or a restore replaces it.
-      </p>
-    </header>
+  <div class="bk plus-page plus-page--narrow" data-test-backups :data-state="state">
+    <PlusPageHeader
+      title="Backups"
+      intro="Copies of your whole account, kept in this browser: one a day when something changed, and one just before an import or a restore replaces it." />
 
     <BackupStatus variant="page" />
 
@@ -25,7 +21,7 @@
           In this browser
           <span v-if="list.length" class="bk-muted font-normal" data-test-backups-total>· {{ list.length }} backup{{ list.length === 1 ? "" : "s" }} · {{ sizeText(totalBytes) }}</span>
         </h2>
-        <button type="button" class="btn btn-sm btn-outline" :disabled="busy || state === 'loading' || empty" data-test-backups-now @click="backUpNow()">Back up now</button>
+        <button type="button" class="plus-btn" :disabled="busy || state === 'loading' || empty" data-test-backups-now @click="backUpNow()">Back up now</button>
       </div>
 
       <p v-if="missed" class="bk-missed" role="status" data-test-backups-missed>{{ missedText(missed, whenText(missed.at, now), state === "ready" ? list.length : undefined) }}</p>
@@ -40,19 +36,19 @@
         <li v-for="b in list" :key="b.id" class="bk-row" :data-test-backup-row="b.id" :data-reason="b.reason">
           <div class="bk-row__top">
             <span class="bk-row__when" data-test-backup-when>{{ whenText(b.at, now) }}</span>
-            <!-- "Yesterday 18:43" has said how old it is -->
-            <span v-if="ageText(b.at, now) !== 'yesterday'" class="bk-muted" data-test-backup-age>{{ ageText(b.at, now) }}</span>
+            <!-- "Yesterday 6:43 PM" has said how old it is, and so has a date (an age a week or more old is the date) -->
+            <span v-if="showAge(b.at)" class="bk-muted" data-test-backup-age>{{ ageText(b.at, now) }}</span>
             <span class="bk-chip" :class="chipClass(b.reason)" :title="REASON_TITLE[b.reason]" data-test-backup-reason>{{ REASON_TEXT[b.reason] }}</span>
           </div>
           <p class="bk-row__inside" data-test-backup-inside>{{ countsText(b.counts) }}</p>
           <p class="bk-muted" data-test-backup-size>{{ sizesText(b) }}</p>
           <div class="bk-actions">
-            <button type="button" class="btn btn-sm btn-primary" :disabled="busy" :aria-label="`Restore ${backupName(b.at, now)}`" data-test-backup-restore @click="restore(b)">Restore</button>
-            <button type="button" class="btn btn-sm btn-outline" :disabled="busy" :aria-label="`Download ${backupName(b.at, now)}`" data-test-backup-download @click="download(b)">Download</button>
-            <button v-if="canShare" type="button" class="btn btn-sm btn-outline" :disabled="busy" :aria-label="`Share ${backupName(b.at, now)}`" data-test-backup-share @click="share(b)">
+            <button type="button" class="plus-btn plus-btn--primary" :disabled="busy" :aria-label="`Restore ${backupName(b.at, now)}`" data-test-backup-restore @click="restore(b)">Restore</button>
+            <button type="button" class="plus-btn" :disabled="busy" :aria-label="`Download ${backupName(b.at, now)}`" data-test-backup-download @click="download(b)">Download</button>
+            <button v-if="canShare" type="button" class="plus-btn" :disabled="busy" :aria-label="`Share ${backupName(b.at, now)}`" data-test-backup-share @click="share(b)">
               Share
             </button>
-            <button type="button" class="btn btn-sm btn-outline btn-error" :disabled="busy" :aria-label="`Delete ${backupName(b.at, now)}`" data-test-backup-delete @click="remove(b)">Delete</button>
+            <button type="button" class="plus-btn plus-btn--danger" :disabled="busy" :aria-label="`Delete ${backupName(b.at, now)}`" data-test-backup-delete @click="remove(b)">Delete</button>
           </div>
         </li>
       </ul>
@@ -105,6 +101,7 @@ import { countsText } from "./counts";
 import { missedText } from "./outside";
 import { useBackups } from "./useBackups";
 import BackupStatus from "./BackupStatus.vue";
+import PlusPageHeader from "../ui/PlusPageHeader.vue";
 import "./backup.css";
 
 useDocumentTitle(
@@ -114,6 +111,10 @@ useDocumentTitle(
 
 const { list, state, missed, canShare, busy, empty, now, backUpNow, download, share, remove, restore, restoreFile } = useBackups();
 const totalBytes = computed(() => list.value.reduce((n, b) => n + b.bytes, 0));
+const showAge = (at: number): boolean => {
+  const age = ageText(at, now.value);
+  return age.endsWith(" ago") || age === "just now";
+};
 const chipClass = (reason: BackupReason): string => (reason === "daily" ? "" : reason === "manual" ? "bk-chip--manual" : "bk-chip--before");
 
 const fileInput = ref<HTMLInputElement | null>(null);

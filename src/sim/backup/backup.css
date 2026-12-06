@@ -3,30 +3,15 @@
    font size, so every row of buttons wraps and no text is on one line by force. Muted text is the body colour at
    80 %: over 4.5 : 1 on the light and the dark themes. */
 
+/* the column, its gutter and the title come from ui.css (.plus-page--narrow, PlusPageHeader) */
 .bk {
-  width: 100%;
-  max-width: 52rem;
-  margin: 0 auto;
-  padding: 1.25rem 1.5rem 3rem;
   display: grid;
   gap: 1rem;
   grid-template-columns: minmax(0, 1fr);
 }
-.bk-h1 {
-  font-size: 1.5rem;
-  font-weight: 750;
-  letter-spacing: -0.01em;
-}
 .bk-h2 {
   font-size: 1.05rem;
   font-weight: 700;
-}
-.bk-intro {
-  max-width: 44rem;
-  margin-top: 0.35rem;
-  font-size: 0.875rem;
-  line-height: 1.45;
-  color: oklch(var(--bc) / 0.8);
 }
 .bk-muted {
   font-size: 0.8rem;
@@ -200,14 +185,11 @@
 }
 
 @media (max-width: 639px) {
-  .bk {
-    padding: 1rem 1rem 3rem;
-  }
   .bk-card {
     padding: 0.75rem 0.8rem;
   }
   /* four buttons to a row do not fit 360 px at 130 %: two to a row, each as wide as its half */
-  .bk-row .bk-actions .btn {
+  .bk-row .bk-actions .plus-btn {
     flex: 1 1 calc(50% - 0.25rem);
   }
 }
