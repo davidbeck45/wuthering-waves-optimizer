@@ -221,7 +221,8 @@ describe("wuwa_calc rankings: My account tier (Wuthering Tools+)", () => {
     cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
     cy.get(".skittle-root .tgrid", { timeout: 180000 }).should("contain.text", "Cartethyia S2R1").and("contain.text", "Sanhua");
     cy.get(".skittle-root .tgrid .trow:not(.thead):not(.tghost)").should(($rows) => {
-      expect($rows, "fieldable Cartethyia teams").to.have.length(3);
+      // Riley's 87afee7 adds Aalto (a 4-star) to Cartethyia's line: with Aero Rover and with Buling, five in all
+      expect($rows, "fieldable Cartethyia teams").to.have.length(5);
       for (const r of [...$rows]) expect(r.textContent ?? "").not.to.match(/Ciaccona|Chisa|Suisui/);
     });
     cy.get("[data-test-rankings-owned-only]").uncheck();
@@ -494,6 +495,8 @@ describe("wuwa_calc rankings: the account bar's tier, chips and Compare column (
       expect(shares[shares.length - 1]).to.be.lessThan(shares[0]!);
     });
     // pinning the last row measures every team against it; clicking it again goes back to the top row
+    // Cartethyia's 19 teams at S0R1 run past the window (14 on his f63d70a): the last one is brought into view first
+    cy.get(`${rows} .c.baseline`).last().scrollIntoView();
     cy.get(`${rows} .c.baseline`).last().click({ scrollBehavior: false });
     cy.get(".skittle-root .trow.thead .c.huehead").should("have.text", "% of pinned");
     cy.get(`${rows} .c.baseline`).first().invoke("text").then((t) => expect(parseFloat(t.replace(/,/g, ""))).to.be.greaterThan(100));
