@@ -38,5 +38,5 @@ export function formatTargetValue(
     if (PERCENT_STATS.has(targetValue)) return displayPercentage(rawValue * 100);
     return displayInt(rawValue);
   }
-  return String(displayDamage(rawValue));
+  return displayInt(displayDamage(rawValue)); // Wuthering Tools+: thousands separators, as the headline above shows the same figure
 }
