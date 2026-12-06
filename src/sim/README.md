@@ -7072,3 +7072,30 @@ Tests: `useInventoryQueryState.test.ts`, `dropBlankNewEcho.test.ts`, `inventoryQ
   within 3 days, from the Endgame card's own windows (`cyclesEndingSoon` in `durations.ts`); its empty line says "No
   event ends …". On a phone the caps checklist comes right after the clock. The Today strip on /account goes two by two
   below 420 px.
+## The endgame pages refined — `/matrix`, `/endgame`, `/energy` (batch 21, lane `endgame`, 2026-12-06)
+
+The three pages adopt the shared page pieces and take the audit's endgame findings (`wto-wt/b21/audit/matrix-endgame.md`):
+
+- **One column, one header.** `/matrix` and `/energy` sit on `.plus-page`, `/endgame` on `.plus-page--wide` (the
+  old 1536 px widening rule is gone; the floor grid's four-a-row rules stay). Each opens with `PlusPageHeader`: a
+  two-sentence intro, two lines and a "More" on a phone. The Tower is titled "Tower of Adversity", the Hazard Zone clear
+  check named in its intro, the season card in the header's actions (the full row on a phone). On a phone the Tower
+  keeps its old 0.75rem gutter (`--plus-gutter` set on `.toa.plus-page`): with the shared 1rem the plan's stage note cut
+  the kill time beside the stars at 360 px (`critLuck.cy.ts`). The Matrix rules fold under "How this plan is worked
+  out" at the foot; "Planned …" stays visible under it.
+- **Leaving stops a solve, and the cards say so.** The Matrix and Tower checks still live with the page
+  (`useMatrix` / `useToa` abort on unmount); the progress cards now say "Stay on this page until it ends: leaving it
+  stops …" instead of promising a background run. A runner that outlives the page (useEnergyNeeds's detached scope) is
+  the follow-up (matrix-endgame-01).
+- **Matrix cards.** The Matrix Buff pill grows with its names (no line hangs out of it on a phone); the Rotation and
+  Team rankings links come from `teamLinks.ts` (`rotationLinkOf`, `rankingsLinkOf`).
+- **Energy cards.** One meter scale per card (`meterTop` in `energyFormat.ts`, printed once: "Each bar runs from 100%
+  to N% Energy Regen"); "Re-gear <name> for this team" under a short or tight member (Build my team, `only=`); the
+  team-tools strip in the foot (`TeamPlusLinks links-only`, Energy left out); no internal "team t435" under the name
+  (kept in the title's hover); the sheet leaves out its link to `/energy` when opened there.
+- **Contrast.** "your team" is a primary badge in a line dimmed by colour, not opacity; the Tower's "Checked …", the
+  high-resistance chips, the Energy floor table's headers, a chip's has / needs and the DPS tag are a step darker.
+  Nine themes at 1440 px: under AA only the shell's nav rail is left on both pages (dark and nord).
+
+Checked: `matrixPlan`, `toa`, `toaPhoneProgress`, `critLuck`, `energyCheck`, `energyPlayTeams` and the ToA test of
+`phoneLayout` green; the unit tests of the four folders and `teamLinks` (259, one local-only skip).
