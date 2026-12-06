@@ -1,7 +1,51 @@
 {
- "generated": "2026-12-02T23:16:13.022Z",
- "wuwaCalcCommit": "641cbb7",
+ "generated": "2026-12-06T21:20:11.771Z",
+ "wuwaCalcCommit": "5ba30cd",
  "resonators": {
+  "Aalto": {
+   "appKey": "Aalto",
+   "loadouts": [
+    {
+     "label": "Static Mist R1 · Moonlit Clouds 5pc",
+     "minSequence": 1,
+     "loopChangesAt": [],
+     "changes": {},
+     "intendedTeams": 15
+    }
+   ],
+   "sequences": [
+    {
+     "level": 1,
+     "name": "Aalto S1: Trickster's Opening Show",
+     "note": "S1: Shift Trick's cooldown 4s shorter (read by its Cooldown)."
+    },
+    {
+     "level": 2,
+     "name": "Aalto S2: Mistweaver's Debut",
+     "note": "S2: +15% ATK on targets the Mist Avatar taunts; the avatar's HP is no stat."
+    },
+    {
+     "level": 3,
+     "name": "Aalto S3: Hazey Transition",
+     "note": "S3: Basic and Mid-air shots through Mist fire two more at 25% each (`throughMist()`)."
+    },
+    {
+     "level": 4,
+     "name": "Aalto S4: Blake Bloom for Finale",
+     "note": "S4: every Mist Bullet (all his Resonance Skill DMG) deals 30% more; the damage taken cut is no stat."
+    },
+    {
+     "level": 5,
+     "name": "Aalto S5: Applause of the Lost",
+     "note": "S5: +25% Aero DMG Bonus for 6s on entering Mistcloak Dash."
+    },
+    {
+     "level": 6,
+     "name": "Aalto S6: Broker's Secrets",
+     "note": "S6: the Gate of Quandary also gives +8% Crit. Rate, and his Heavy Attack through it +50% DMG."
+    }
+   ]
+  },
   "Aemeath": {
    "appKey": "Aemeath",
    "loadouts": [
@@ -79,7 +123,7 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 6
+     "intendedTeams": 9
     }
    ],
    "sequences": [
@@ -501,7 +545,7 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 14
+     "intendedTeams": 19
     }
    ],
    "sequences": [
@@ -589,14 +633,14 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 21
+     "intendedTeams": 22
     },
     {
      "label": "Kumokiri R1 / Lustrous Razor R1 / Radiance Cleaver R1 / Discord R1 / Wildfire Mark R1 / Autumntrace R1 / Starfield Calibrator R1 · Thread of Severed Fate 3pc + Havoc Eclipse 2pc + Reminiscence: Threnodian - Leviathan · variant 2",
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 7
+     "intendedTeams": 8
     }
    ],
    "sequences": [
@@ -640,7 +684,7 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 31
+     "intendedTeams": 36
     },
     {
      "label": "Woodland Aria R1 / Phasic Homogenizer R1 / Static Mist R1 / Solar Flame R1 · Gusts of Welkin 5pc · variant 2",
@@ -953,14 +997,14 @@
    "loadouts": [
     {
      "label": "Red Spring R1 / Emerald of Genesis R1 / Blazing Brilliance R1 / Lumingloss R1 · Havoc Eclipse 5pc",
-     "minSequence": 0,
+     "minSequence": 6,
      "loopChangesAt": [],
      "changes": {},
      "intendedTeams": 6
     },
     {
      "label": "Emerald of Genesis R1 / Red Spring R1 / Blazing Brilliance R1 / Lumingloss R1 · Havoc Eclipse 5pc",
-     "minSequence": 0,
+     "minSequence": 6,
      "loopChangesAt": [],
      "changes": {},
      "intendedTeams": 1
@@ -1019,7 +1063,7 @@
        "note": "opener: drops Jump Marker ×1, Mid-air - Foreclaimed Self 3 ×1; first visit: adds Forte Basic - Iai ×1; first opener: adds Forte Basic - Iai ×1"
       }
      },
-     "intendedTeams": 11
+     "intendedTeams": 12
     }
    ],
    "sequences": [
@@ -1154,7 +1198,7 @@
        ]
       }
      },
-     "intendedTeams": 5
+     "intendedTeams": 7
     }
    ],
    "sequences": [
@@ -1354,14 +1398,14 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 10
+     "intendedTeams": 12
     }
    ],
    "sequences": [
     {
      "level": 1,
      "name": "Jiyan S1: Benevolence",
-     "note": "S1: Windqueller holds a second charge — the extra in-mode cast the S1 rotation makes — and its Resolve cost drops to 15, which the Skill itself reads off this being held."
+     "note": "S1: Windqueller holds a second charge and its Resolve cost drops to 15, which the Skill itself reads off this being held."
     },
     {
      "level": 2,
@@ -1398,7 +1442,7 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 37
+     "intendedTeams": 40
     }
    ],
    "sequences": [
@@ -1693,7 +1737,7 @@
        "note": "first visit: adds Intro ×1, Skill - Lynae-Style Palettes ×1, Basic - Spark Collision Lv. 3 ×1, Forte Basic - Polychrome Leap 1 ×1, Forte Basic - Polychrome Leap 2 ×1, Forte Basic - Polychrome Leap 3 ×1, Forte Basic - Visual Impact ×1, Liberation - Prismatic Overblast ×1, Echo - Voidwing Moth ×1, Echo - Hyvatia ×1, Echo - Impermanence Heron ×1, Echo - Stonewall Bracer 1 ×1"
       }
      },
-     "intendedTeams": 47
+     "intendedTeams": 48
     },
     {
      "label": "Spectrum Blaster R1 / Phasic Homogenizer R1 / Static Mist R1 · Reel of Spliced Memories 5pc · Resonance Mode - Tune Strain",
@@ -1769,7 +1813,7 @@
        "removed": []
       }
      },
-     "intendedTeams": 51
+     "intendedTeams": 53
     }
    ],
    "sequences": [
@@ -1908,7 +1952,7 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 21
+     "intendedTeams": 22
     },
     {
      "label": "Lethean Elegy R1 / Cosmic Ripples R1 / Stringmaster R1 · Dream of the Lost 3pc + Havoc Eclipse 2pc · variant 2",
@@ -1966,7 +2010,7 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 9
+     "intendedTeams": 11
     },
     {
      "label": "Glint of Clouds R1 / Emerald of Genesis R1 / Laser Shearer R1 / Red Spring R1 / Lumingloss R1 / Feather Edge R1 · Heart of Evil's Purge 5pc · variant 2",
@@ -2013,18 +2057,18 @@
    "appKey": "Qiuyuan",
    "loadouts": [
     {
+     "label": "Emerald Sentence R1 / Emerald of Genesis R1 / Lumingloss R1 · Law of Harmony 3pc + Sierra Gale 2pc",
+     "minSequence": 3,
+     "loopChangesAt": [],
+     "changes": {},
+     "intendedTeams": 22
+    },
+    {
      "label": "Emerald Sentence R1 / Emerald of Genesis R1 / Lumingloss R1 · Law of Harmony 3pc + Sierra Gale 2pc + Reminiscence: Fenrico",
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
      "intendedTeams": 21
-    },
-    {
-     "label": "Emerald Sentence R1 / Emerald of Genesis R1 / Lumingloss R1 · Law of Harmony 3pc + Sierra Gale 2pc",
-     "minSequence": 3,
-     "loopChangesAt": [],
-     "changes": {},
-     "intendedTeams": 19
     }
    ],
    "sequences": [
@@ -2229,7 +2273,7 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 71
+     "intendedTeams": 76
     }
    ],
    "sequences": [
@@ -2273,7 +2317,7 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 12
+     "intendedTeams": 16
     },
     {
      "label": "Solsworn Ciphers R1 / Pulsation Bracer R1 / Abyss Surges R1 · Sound of True Name 5pc · variant 2",
@@ -2390,7 +2434,7 @@
        "note": "opener: adds Basic - Drizzle Stance 4 ×1, Basic - Drizzle Stance 3 ×1, drops Heavy - Drizzle Stance ×2"
       }
      },
-     "intendedTeams": 21
+     "intendedTeams": 22
     }
    ],
    "sequences": [
