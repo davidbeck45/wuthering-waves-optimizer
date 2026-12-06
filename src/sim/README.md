@@ -7261,3 +7261,42 @@ finger swipe down a brief (`tools/touch.mjs`: the document scrolls, nothing trap
 - **Empty account**: `MyRankingsEmpty.vue` is a thin wrapper around `<EmptyState account>` (keeps
   `data-test-my-rankings-empty`; the steps are `[data-test-empty-way]`), so /account and /weapons show the same three
   first steps (Add your echoes, Build your first character, Restore your backup → /backups#restore-file).
+## The calculator from outside, batch 21 (2026-12-06) — `ui/screens/calculator.css`, `calculator/*.ts`, `cypress/e2e/calculatorPlus.cy.ts`
+
+Ryan's calculator (`/`) got eight refinements from the 2026-12-06 audit, none inside his files except one marked line.
+Everything visual is in `ui/screens/calculator.css` (each rule says what was wrong, at which size, the audit id and
+its match count); every behaviour is its own module in `calculator/`, installed from `installCalculatorPlus()`.
+
+- **Two characters per row** in the v3 character picker below 640 px (calc-03; was one card per screen). The status
+  and Build Score may take a second line in the narrower card. Keyed on `[data-test-character-browse-select]`.
+- **First-run defaults** (`calculator/firstRunDefaults.ts`, calc-08 / calc-09): on the press that opens one of the
+  calculator's pickers, a phone (< 768 px) writes `filterPanelsOpen[key] = false` for each picker panel the player
+  never toggled, and Browse on an echo slot writes `characterFilters[active].echoBrowser = { …empty, sortBy: "impact" }`
+  when that character has no saved echo-picker filters. A saved choice always wins. Impact sort scores every echo in
+  the list (about 0.7 s for 258 echoes on a desktop; "Estimating damage impact…" shows meanwhile).
+- **Asking before deleting a customised rotation action** (`calculator/actionDeleteGuard.ts`, calc-07): a
+  capture-phase click guard on `[data-test-rotation-action-remove]`; when the card shows stat-bonus chips, buff chips
+  or the sync badge in its warning state ("Customized"), the app's own confirm dialog asks, and on Delete the same
+  button is pressed again and let through. A plain action deletes in one press as before. **No Undo toast:**
+  `CalculatorRotation` copies its actions into local state once, on mount (keyed by the rotation id), and saves
+  that copy on every later edit; a restore through the store would be overwritten by the next edit, and the
+  editor's state is not reachable from outside in a production build.
+- **One caption over each list of damage-change badges** (calc-04): echo picker, the Weapon tab's recommended list,
+  echo presets: "Red and green badges: how the damage at the top of the page changes if you equip it" (a `::before`
+  on the list, shown only while a badge is there). **Never put a `:has()` inside a `:has()`**: the selector is
+  invalid and the browser drops the whole rule, silently (`ui/screens/calculatorCss.test.ts` guards it).
+- **The phone header's target trigger** ("change target and damage type", 13 px tall) presses at about 37 px through
+  a transparent `::before`, short of the stats button beside it (calc-06).
+- **Optimizer:** the Top 5 rows name the target once, on row 1 (`visibility: hidden` on rows 2-5 keeps the numbers in
+  one column); the figures get thousands separators, one line in Ryan's `optimizerTargetDisplay.ts` marked
+  `// Wuthering Tools+` (calc-05). A screen reader hears "Optimizer finished: N loadouts checked"
+  (`calculator/optimizerAnnounce.ts`, a11y-03: a MutationObserver that starts on a Run press, ends at the results
+  view that follows a running view, and gives up after ten minutes).
+- "stat bonuses" after each rotation action's counter at every width (calc-10; phone.css § 22 keeps its phone rule,
+  which also serves the Teams editor); substat names (phone) and weapon names (every width) take two lines instead of
+  being cut mid-word (calc-11, calc-14); Forte Max All and the stat-bonus chips are 40 px tall on a phone (a11y-10).
+
+Tests: `calculator/*.test.ts`, `ui/screens/calculatorCss.test.ts`, `cypress/e2e/calculatorPlus.cy.ts` (the picker's
+two columns at 412 and 360, the echo picker's first-run state and a saved choice winning, the trigger's press
+area). The calculator mounts its workspace twice after a visit: the spec's `pressUntilOpen` presses again whenever a
+picker opened in the thrown-away instance and vanished.
