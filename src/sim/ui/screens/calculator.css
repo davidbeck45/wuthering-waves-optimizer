@@ -153,3 +153,19 @@
   -webkit-line-clamp: 2;
   line-clamp: 2;
 }
+
+/* 12. The echo picker sorted by damage impact shows its echoes in inventory order while the estimate runs (about 8 s
+      for 258 echoes on a phone with the CPU slowed 4x, 0.7 s on a desktop), then re-orders them all at once: a press
+      in that time can land on a different echo than the one the player aimed at. While "Damage impact" is the
+      chosen sort and "Estimating damage impact…" shows, the list is held out of sight and out of reach (it keeps its
+      space; the "Estimating…" line says why). Inventory order is never held: it does not move when the badges land.
+      On a desktop the first-run default switches the sort to impact once the stores answer, which can be after the
+      list is first shown: the list is also held while <html> carries data-plus-echo-sort-pending (firstRunDefaults.ts
+      sets it on the press and takes it off when that write is done).
+      Matches: the open echo picker on `/` while it estimates in that sort; 0 elsewhere (the hooks are Ryan's
+      WorkspaceEchoesBrowser's own). */
+dialog[open]:has([data-test-workspace-echoes-browser-sort] option[value="impact"]:checked):has([data-test-workspace-echoes-browser-impact-loading])
+  [data-test-workspace-echoes-browser-list],
+:root[data-plus-echo-sort-pending] dialog[open] [data-test-workspace-echoes-browser-list] {
+  visibility: hidden;
+}

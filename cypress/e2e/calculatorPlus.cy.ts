@@ -80,8 +80,10 @@ describe("plus on Ryan's calculator", () => {
   });
 
   // calc-08, calc-09: on a phone the echo picker opened with its filters taking half the sheet (the first echo at
-  // y 1,073 in a 915 px screen) and in inventory order. First time: filters closed, sorted by damage impact.
-  it("opens the echo picker on a phone with the first echo on screen, sorted by damage impact", () => {
+  // y 1,073 in a 915 px screen). First time: filters closed. Ryan's inventory order stays on a phone (scoring every
+  // echo takes seconds there and the list would re-order under the finger), and the closed panel is a default of
+  // this device, not a stored choice: it is gone again once the picker closes.
+  it("opens the echo picker on a phone with the first echo on screen, in inventory order, and stores no default", () => {
     cy.viewport(412, 915);
     cy.visit("/?screen=echoes", v3(1.3, {}, true));
     const BROWSE = "[data-test-echo-item-browse]";
@@ -95,7 +97,7 @@ describe("plus on Ryan's calculator", () => {
         ($body.find(BROWSE).filter(":visible")[0] as HTMLElement | undefined)?.click();
       }
       const sort = $body.find(`${OPEN} [data-test-workspace-echoes-browser-sort]`)[0] as HTMLSelectElement | undefined;
-      expect(sort?.value, "the echo picker's sort").to.equal("impact");
+      expect(sort?.value, "the echo picker's sort").to.equal("default");
       const first = $body.find(`${OPEN} [data-test-workspace-echoes-browser-use]`)[0];
       expect(first, "an echo listed").to.exist;
       expect(first!.getBoundingClientRect().bottom, "the first Use echo button is on screen").to.be.at.most(915);
@@ -105,9 +107,37 @@ describe("plus on Ryan's calculator", () => {
         "how the damage at the top of the page changes",
       );
     });
-    cy.window().then((win) => {
+    cy.get("[data-test-workspace-echoes-browser-close]").filter(":visible").first().click();
+    cy.get(OPEN).should("not.exist");
+    cy.window().should((win) => {
       const settings = JSON.parse(win.localStorage.getItem("settings") ?? "{}");
-      expect(settings.config?.filterPanelsOpen?.["workspace-echoes"], "remembered closed").to.equal(false);
+      expect(settings.config?.filterPanelsOpen?.["workspace-echoes"], "no stored default").to.equal(undefined);
+      expect(settings.config?.characterFilters?.Cartethyia?.echoBrowser, "no stored sort").to.equal(undefined);
+    });
+  });
+
+  // On a desktop the echo picker starts sorted by damage impact; until every echo is scored the list is held, so it
+  // never re-orders under a press.
+  it("holds the desktop echo picker's list until its impact sort is done", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/?screen=echoes", v3(1, {}, true));
+    const BROWSE = "[data-test-echo-item-browse]";
+    const OPEN = "dialog.app-modal[open]";
+    pressUntilOpen(BROWSE, `${OPEN} [data-test-workspace-echoes-browser-list]`);
+    const seen: string[] = [];
+    cy.get("body", { timeout: 60000 }).should(($body) => {
+      const list = $body.find(`${OPEN} [data-test-workspace-echoes-browser-list]`)[0];
+      if (list && getComputedStyle(list).visibility === "visible") {
+        const sort = $body.find(`${OPEN} [data-test-workspace-echoes-browser-sort]`)[0] as HTMLSelectElement;
+        const loading = $body.find("[data-test-workspace-echoes-browser-impact-loading]").length > 0;
+        seen.push(`${sort.value}:${loading}`);
+      }
+      expect($body.find(`${OPEN} [data-test-workspace-echoes-browser-impact]`).length, "badges in").to.be.greaterThan(0);
+      expect($body.find("[data-test-workspace-echoes-browser-impact-loading]").length, "estimate done").to.equal(0);
+    });
+    cy.then(() => {
+      // every moment the list could be pressed, it was already in its final, impact order
+      expect(seen.filter((s) => s !== "impact:false"), "shown before it was sorted").to.deep.equal([]);
     });
   });
 
