@@ -4,35 +4,60 @@
     {{ group.label }}
     <span class="wn-count">{{ group.entries.length }} {{ group.entries.length === 1 ? "thing" : "things" }}</span>
   </h2>
-  <ul class="wn-list">
-    <li v-for="e in group.entries" :key="e.id" class="wn-entry" :class="{ 'wn-entry--new': fresh.has(e.id) }" :data-test-whats-new-entry="e.id">
-      <div class="wn-entry__top">
-        <h3 class="wn-entry__title">{{ e.title }}</h3>
-        <span v-if="fresh.has(e.id)" class="wn-chip wn-chip--new" data-test-whats-new-fresh>New</span>
-        <span v-if="e.tag" class="wn-chip" data-test-whats-new-tag>{{ TAG_LABELS[e.tag] }}</span>
-      </div>
-      <p class="wn-entry__text">{{ e.text }}</p>
-      <div class="wn-entry__foot">
-        <p class="wn-entry__where" data-test-whats-new-where><span class="wn-label">Where</span>{{ e.where }}</p>
-        <RouterLink v-if="e.link" :to="linkOf(e.link)" class="btn btn-primary btn-sm wn-entry__open" :aria-label="`Open: ${e.title}`" data-test-whats-new-open>Open</RouterLink>
-      </div>
-    </li>
-  </ul>
+  <!-- a long day (splitDay): its first things, then the rest under one line. A <details>, so the browser's own
+       find-in-page opens it on a match and a link to an entry inside can (WhatsNewView revealHash) -->
+  <component
+    :is="part.fold ? 'details' : 'div'"
+    v-for="part in parts"
+    :key="part.fold ? 'rest' : 'head'"
+    :class="{ 'wn-more': part.fold }"
+    :data-test-whats-new-more="part.fold ? '' : undefined">
+    <summary v-if="part.fold" class="wn-more__sum">
+      <span>{{ part.entries.length }} more from this day</span>
+      <span v-if="part.fresh" class="wn-chip wn-chip--new" data-test-whats-new-more-fresh>{{ part.fresh }} new</span>
+    </summary>
+    <ul class="wn-list">
+      <li v-for="e in part.entries" :key="e.id" class="wn-entry" :class="{ 'wn-entry--new': fresh.has(e.id) }" :data-test-whats-new-entry="e.id">
+        <div class="wn-entry__top">
+          <h3 class="wn-entry__title">{{ e.title }}</h3>
+          <span v-if="fresh.has(e.id)" class="wn-chip wn-chip--new" data-test-whats-new-fresh>New</span>
+          <span v-if="e.tag" class="wn-chip" data-test-whats-new-tag>{{ TAG_LABELS[e.tag] }}</span>
+        </div>
+        <p class="wn-entry__text">{{ e.text }}</p>
+        <div class="wn-entry__foot">
+          <p class="wn-entry__where" data-test-whats-new-where><span class="wn-label">Where</span>{{ e.where }}</p>
+          <RouterLink v-if="e.link" :to="linkOf(e.link)" class="btn btn-primary btn-sm wn-entry__open" :aria-label="`Open: ${e.title}`" data-test-whats-new-open>Open</RouterLink>
+        </div>
+      </li>
+    </ul>
+  </component>
 </section>
 </template>
 
 <script setup lang="ts">
 // Wuthering Tools+ — one release day on /whats-new: its date, how many things, and each entry with where it is and an
 // Open link (WhatsNewView.vue lays the days out: the newest open, older ones folded by month, or the matches of a search).
-import { TAG_LABELS } from "./entries";
-import type { DateGroup } from "./whatsNew";
+// A day with a great many things lists its first few and keeps the rest under one line (`fold`, whatsNew.ts splitDay).
+import { computed } from "vue";
+import { TAG_LABELS, type WhatsNewEntry } from "./entries";
+import { splitDay, type DateGroup } from "./whatsNew";
 
-defineProps<{
+const props = defineProps<{
   group: DateGroup;
   /** the ids new on this visit: they keep a "New" chip */
   fresh: ReadonlySet<string>;
   linkOf: (link: string) => string;
+  /** a long day shows its first things and folds the rest (not while a search lists its matches) */
+  fold?: boolean;
 }>();
+
+/** the day's list in one or two parts; `fresh` = how many of a folded part's things are new on this visit */
+const parts = computed<{ fold: boolean; entries: readonly WhatsNewEntry[]; fresh: number }[]>(() => {
+  const { head, rest } = props.fold ? splitDay(props.group.entries) : { head: props.group.entries, rest: [] };
+  const out = [{ fold: false, entries: head, fresh: 0 }];
+  if (rest.length) out.push({ fold: true, entries: rest, fresh: rest.filter((e) => props.fresh.has(e.id)).length });
+  return out;
+});
 </script>
 
 <style scoped>
@@ -59,6 +84,41 @@ defineProps<{
 .wn-list {
   display: grid;
   gap: 0.6rem;
+}
+.wn-more {
+  margin-top: 0.6rem;
+}
+.wn-more__sum {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.6rem;
+  min-height: var(--plus-tap);
+  padding: 0.5rem 0.9rem;
+  cursor: pointer;
+  border-radius: 0.9rem;
+  font-size: 0.86rem;
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px oklch(var(--bc) / 0.14);
+}
+/* the flex box drops the browser's own triangle: draw it back, turned when open */
+.wn-more__sum::before {
+  content: "▸";
+  width: 0.8rem;
+  color: oklch(var(--bc) / 0.7);
+}
+.wn-more[open] > .wn-more__sum::before {
+  content: "▾";
+}
+.wn-more__sum::-webkit-details-marker {
+  display: none;
+}
+.wn-more__sum:focus-visible {
+  outline: 2px solid oklch(var(--p));
+  outline-offset: 2px;
+}
+.wn-more[open] > .wn-more__sum {
+  margin-bottom: 0.6rem;
 }
 .wn-entry {
   padding: 0.8rem 0.9rem;

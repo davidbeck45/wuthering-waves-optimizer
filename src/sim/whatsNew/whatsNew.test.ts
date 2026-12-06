@@ -5,7 +5,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { TAG_LABELS, WHATS_NEW, type WhatsNewEntry } from "./entries";
-import { WHATS_NEW_PATH, WHATS_NEW_TAGS, dateLabel, filterEntries, foldByMonth, monthLabel, readTag, entryLink, groupByDate, linkCharacter, readSeen, seenMarker, unseenIds, unseenText } from "./whatsNew";
+import { DAY_SHOWN, DAY_WHOLE_UP_TO, WHATS_NEW_PATH, WHATS_NEW_TAGS, dateLabel, filterEntries, foldByMonth, monthLabel, readTag, entryLink, groupByDate, linkCharacter, readSeen, seenMarker, splitDay, unseenIds, unseenText } from "./whatsNew";
 import { PLUS_PAGES } from "../shell/plusPages";
 
 const entry = (id: string, date: string): WhatsNewEntry => ({ id, date, title: id, text: "t", where: "w", link: "/account" });
@@ -104,6 +104,25 @@ describe("the fold and the filter", () => {
     expect(foldByMonth(later, new Set()).open.map((g) => g.date)).toEqual(["2026-12-07", "2026-12-06"]);
     expect(foldByMonth(DAYS.slice(0, 2), new Set()).months).toEqual([]);
     expect(foldByMonth([], new Set())).toEqual({ open: [], months: [] });
+  });
+
+  it("a long day lists its first things and folds the rest; a day a little over is left whole", () => {
+    const day = (n: number) => Array.from({ length: n }, (_, i) => `e${i + 1}`);
+    expect(splitDay(day(3))).toEqual({ head: day(3), rest: [] });
+    expect(splitDay(day(DAY_WHOLE_UP_TO)), "at the limit: whole").toEqual({ head: day(DAY_WHOLE_UP_TO), rest: [] });
+    const long = splitDay(day(DAY_WHOLE_UP_TO + 1));
+    expect(long.head, "the file's order, first things first").toEqual(day(DAY_SHOWN));
+    expect(long.rest).toEqual(day(DAY_WHOLE_UP_TO + 1).slice(DAY_SHOWN));
+    expect(splitDay(day(23)).rest).toHaveLength(23 - DAY_SHOWN);
+    expect(splitDay([])).toEqual({ head: [], rest: [] });
+    // the fold is worth a tap: never over fewer than four things
+    expect(DAY_WHOLE_UP_TO + 1 - DAY_SHOWN).toBeGreaterThanOrEqual(4);
+  });
+
+  it("the page stays a few screens: the newest two days of the real list show at most a handful of things each", () => {
+    const { open } = foldByMonth(groupByDate(WHATS_NEW), new Set());
+    const inView = open.reduce((n, g) => n + splitDay(g.entries).head.length, 0);
+    expect(inView, "things in view when the page opens").toBeLessThanOrEqual(2 * DAY_WHOLE_UP_TO);
   });
 
   it("names a month in words", () => {

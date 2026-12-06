@@ -51,9 +51,29 @@ describe("what's new on Tools+: the fold and the filter", () => {
     // nothing pinned: the two newest days of whatever the list holds
     cy.get("[data-test-whats-new] > [data-test-whats-new-group]").should("have.length.at.least", 2);
     cy.get("[data-test-whats-new-month]").should("have.length.at.least", 1).first().should("not.have.attr", "open");
-    cy.get("[data-test-whats-new-month]").first().find("summary").invoke("text").should("match", /^\s*[A-Z][a-z]+ 20\d\d\s*\d+ things?\s*$/);
+    cy.get("[data-test-whats-new-month]").first().children("summary").invoke("text").should("match", /^\s*[A-Z][a-z]+ 20\d\d\s*\d+ things?\s*$/);
     cy.document().then((doc) => expect(doc.documentElement.scrollHeight, "the page folded: a few screens, not dozens").to.be.lessThan(915 * 8));
-    cy.get("[data-test-whats-new-month]").first().find("summary").click();
+    // a day with a great many things (more than 11) shows its first 8 and keeps the rest under one line; the list has
+    // such a day (2026-12-06, 23 things: the night whose 22 entries made this page nine screens long)
+    let longDays = 0;
+    cy.get("[data-test-whats-new] > [data-test-whats-new-group]")
+      .each(($day) => {
+        const all = $day.find("[data-test-whats-new-entry]").length;
+        const more = $day.find("details[data-test-whats-new-more]");
+        if (all <= 11) return void expect(more.length, `${$day.attr("data-date")}: a day of a few things is whole`).to.eq(0);
+        longDays++;
+        expect(more.length, "one fold").to.eq(1);
+        expect(more.prop("open"), "shut").to.eq(false);
+        expect(more.find("[data-test-whats-new-entry]").length, "all but the first eight").to.eq(all - 8);
+        expect(more.find("summary").text().replace(/\s+/g, " ").trim()).to.match(new RegExp(`^${all - 8} more from this day`));
+        // phone.css gives every fold line on a plus page 40 px at least
+        expect(more.find("summary")[0]!.getBoundingClientRect().height, "a finger's height").to.be.at.least(40);
+      })
+      .then(() => expect(longDays, "an open day with more than 11 things").to.be.at.least(1));
+    cy.get("[data-test-whats-new] > [data-test-whats-new-group] [data-test-whats-new-more] > summary").first().click();
+    cy.get("[data-test-whats-new] > [data-test-whats-new-group] [data-test-whats-new-more]").first().should("have.attr", "open");
+    cy.get("[data-test-whats-new] > [data-test-whats-new-group] [data-test-whats-new-more] [data-test-whats-new-entry]").first().should("be.visible");
+    cy.get("[data-test-whats-new-month]").first().children("summary").click();
     cy.get("[data-test-whats-new-month]").first().should("have.attr", "open");
     cy.get("[data-test-whats-new-month]").first().find("[data-test-whats-new-entry]").first().should("be.visible");
 
@@ -80,6 +100,33 @@ describe("what's new on Tools+: the fold and the filter", () => {
     cy.location("search").should("not.contain", "q=").and("not.contain", "tag=");
     cy.get("[data-test-whats-new-month]").should("have.length.at.least", 1);
     cy.document().then((doc) => expect(doc.documentElement.scrollWidth, "no sideways scroll").to.be.at.most(doc.documentElement.clientWidth));
+  });
+
+  it("a link to a thing in the folded part of a long day opens every fold around it and lands on the thing", () => {
+    cy.viewport(412, 915);
+    cy.visit("/whats-new", seed({ account: true }));
+    // the first thing in the newest day's fold, and the first in a long day that sits in a folded month (two folds)
+    const picks = [
+      "[data-test-whats-new] > [data-test-whats-new-group] [data-test-whats-new-more] [data-test-whats-new-entry]",
+      "[data-test-whats-new-month] [data-test-whats-new-more] [data-test-whats-new-entry]",
+    ];
+    // the list has a long day among the open days and one in a folded month (see the first test)
+    picks.forEach((sel) => cy.get(sel).should("exist"));
+    cy.document().then((doc) => {
+      const ids = picks.map((sel) => doc.querySelector(sel)?.getAttribute("data-test-whats-new-entry"));
+      ids.forEach((id, i) => {
+        cy.visit(`/whats-new#${id}`, seed({ account: true }));
+        cy.get(`[data-test-whats-new-entry="${id}"]`).should(($li) => {
+          const folds = $li.parents("details");
+          expect(folds.length, "folds around it").to.eq(i + 1);
+          folds.each((_, fold) => expect((fold as HTMLDetailsElement).open, "open").to.eq(true));
+          const nav = parseFloat(getComputedStyle($li[0].ownerDocument.documentElement).getPropertyValue("--nav-h")) || 0;
+          const top = $li[0].getBoundingClientRect().top;
+          expect(top, "below the header").to.be.at.least(nav - 1);
+          expect(top, "on the first screen").to.be.lessThan(915 / 2);
+        });
+      });
+    });
   });
 
   it("a link to a day in a folded month opens that month and lands the day under the phone header", () => {

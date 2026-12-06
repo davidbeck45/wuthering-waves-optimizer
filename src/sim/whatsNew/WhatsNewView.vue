@@ -48,18 +48,19 @@
         <button type="button" class="plus-link" data-test-whats-new-clear @click="clear">Show everything</button>
       </p>
 
-      <!-- a search or a kind shows every match, open; otherwise the newest two days are open and the rest fold by month -->
+      <!-- a search or a kind shows every match, open; otherwise the newest two days are open and the rest fold by month,
+           and a day with a great many things folds all but its first few (WhatsNewDay `fold`) -->
       <template v-if="filtering">
         <WhatsNewDay v-for="group in shownGroups" :key="group.date" :group="group" :fresh="fresh" :link-of="linkOf" />
       </template>
       <template v-else>
-        <WhatsNewDay v-for="group in folded.open" :key="group.date" :group="group" :fresh="fresh" :link-of="linkOf" />
+        <WhatsNewDay v-for="group in folded.open" :key="group.date" :group="group" :fresh="fresh" :link-of="linkOf" fold />
         <details v-for="m in folded.months" :key="m.month" class="wn-month" :data-test-whats-new-month="m.month">
           <summary class="wn-month__sum">
             <span class="wn-month__name">{{ m.label }}</span>
             <span class="wn-count">{{ m.count }} {{ m.count === 1 ? "thing" : "things" }}</span>
           </summary>
-          <WhatsNewDay v-for="group in m.groups" :key="group.date" :group="group" :fresh="fresh" :link-of="linkOf" />
+          <WhatsNewDay v-for="group in m.groups" :key="group.date" :group="group" :fresh="fresh" :link-of="linkOf" fold />
         </details>
       </template>
     </template>
@@ -138,8 +139,8 @@ function clear(): void {
 const character = computed(() => linkCharacter(characterStore.characters as Record<string, { weapon?: unknown }>, characterStore.activeCharacter as string | null));
 const linkOf = (link: string): string => entryLink(link, character.value);
 
-// a link to a day (#wn-day-2026-10-27) or an entry (#<entry id>) in a folded month: open that month and bring the
-// target in under the phone header (scrollIntoView keeps the page's scroll-padding; the router's own jump ran while the
+// a link to a day (#wn-day-2026-10-27) or an entry (#<entry id>) in a folded month, or to an entry in the folded part
+// of a long day: open every fold around it and bring the target in under the phone header (scrollIntoView keeps the page's scroll-padding; the router's own jump ran while the
 // month was shut, so it landed nowhere near)
 async function revealHash(): Promise<void> {
   const id = decodeURIComponent(route.hash.slice(1));
@@ -149,8 +150,7 @@ async function revealHash(): Promise<void> {
   await new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())));
   const target = document.getElementById(id) ?? document.querySelector(`[data-test-whats-new-entry="${CSS.escape(id)}"]`);
   if (!(target instanceof HTMLElement)) return;
-  const fold = target.closest("details");
-  if (fold && !fold.open) fold.open = true;
+  for (let fold = target.closest("details"); fold; fold = fold.parentElement?.closest("details") ?? null) fold.open = true;
   target.scrollIntoView({ block: "start", behavior: scrollBehavior() });
 }
 onMounted(() => void revealHash());

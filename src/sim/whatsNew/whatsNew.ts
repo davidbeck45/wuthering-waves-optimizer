@@ -141,6 +141,19 @@ export function foldByMonth(groups: readonly DateGroup[], fresh: ReadonlySet<str
   return { open, months };
 }
 
+/** How many of a long day's things stay in view, and how many a day may hold before it is long. A day is always open
+ *  while it is one of the newest two or holds something new, so one night of 22 entries made the page nine screens
+ *  long on a phone. A day a little over DAY_SHOWN is left whole: a fold over two or three entries saves no reading. */
+export const DAY_SHOWN = 8;
+export const DAY_WHOLE_UP_TO = 11;
+
+/** A release day's things as the page lists them: all of them, or for a long day the first DAY_SHOWN (the file's
+ *  order: the things a player meets first are written first) and the rest, which sit under one line to open. */
+export function splitDay<T>(entries: readonly T[]): { head: readonly T[]; rest: readonly T[] } {
+  if (entries.length <= DAY_WHOLE_UP_TO) return { head: entries, rest: [] };
+  return { head: entries.slice(0, DAY_SHOWN), rest: entries.slice(DAY_SHOWN) };
+}
+
 /** "2026-11" → "November 2026" */
 export function monthLabel(month: string): string {
   const m = /^(\d{4})-(\d{2})$/.exec(month);

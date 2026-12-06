@@ -76,10 +76,11 @@ describe("what's new on Tools+", () => {
       expect(hrefs.filter((h) => h.includes("{")), "no placeholder left in a link").to.have.length(0);
       cy.get('[data-test-whats-new-entry="optimize-team-keeps-result"]').find("[data-test-whats-new-open]").should("not.exist");
       for (const href of hrefs) {
-        // an older month is folded: open it first, as a reader would
+        // an older month is folded, and so is the rest of a long day: open what is around the link, as a reader would
         cy.get(`[data-test-whats-new-open][href="${href}"]`).first().then(($a) => {
-          const fold = $a[0]!.closest("details");
-          if (fold) fold.open = true;
+          $a.parents("details").each((_, fold) => {
+            (fold as HTMLDetailsElement).open = true;
+          });
         });
         cy.get(`[data-test-whats-new-open][href="${href}"]`).first().click();
         // a page's chunk loads on its first visit, and the dev server builds it on demand: Teams alone can take seconds
