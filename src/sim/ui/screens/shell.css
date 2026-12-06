@@ -15,3 +15,23 @@
 [data-test-nav-bottom-bar] .nav-bottom-bar__item > .truncate {
   font-size: min(0.75rem, 3.1vw);
 }
+
+/* Toasts on a phone (shell-05): three toasts stood from 94 to 458 px of a 360 × 780 screen, over the header's Tools+
+   and Ask and the top of the page. Below 768 px the newest two show (an older one comes back as these leave; the
+   screen reader already heard it, shell/toastAnnouncer.ts), a size smaller, and the stack sits above the bottom bar,
+   newest nearest to it. With the Ask sheet open phone.css § 15 keeps them at the top, above the sheet. */
+@media (max-width: 767px) {
+  .toast-layer .toast.toast-end > .alert:nth-last-child(n + 3) {
+    display: none;
+  }
+  .toast-layer .toast.toast-end > .alert {
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.35;
+  }
+  html:not(:has(.ai-backdrop)) .toast-layer .toast.toast-top.toast-end {
+    top: auto;
+    bottom: calc(var(--nav-bottom-h, 0px) + var(--plus-bar-h, 0px) + 0.5rem);
+  }
+}
