@@ -29,7 +29,8 @@ const rileyRoster = (): string[] => {
   const dir = join(ROOT, "vendor/wuwa_calc/src/resonators");
   const kitFiles = readdirSync(dir).filter((f) => statSync(join(dir, f)).isDirectory()).flatMap((f) => walk(join(dir, f), ".ts"));
   for (const file of kitFiles) {
-    for (const m of readFileSync(file, "utf8").matchAll(/new Resonator\(\{\s*id:\s*\d+,\s*name:\s*"([^"]+)"/g)) names.add(m[1]!);
+    // the fields ahead of `name` are read past (his 87afee7 put `release: 1.0,` between `id` and `name`)
+    for (const m of readFileSync(file, "utf8").matchAll(/new Resonator\(\{[^}]*?\bname:\s*"([^"]+)"/g)) names.add(m[1]!);
   }
   return [...names];
 };
