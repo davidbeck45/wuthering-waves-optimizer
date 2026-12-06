@@ -7199,3 +7199,32 @@ targets, the range wording, the empty account), with `fightPages`, `rotation`, `
 - **The page header** is `PlusPageHeader` on a `.plus-page` column; the icon and the Tools+ badge go with the H1
   below 1024 px.
 - **Re-gear for this team.** An Energy Regen row in What to invest in next (and in the drawer) has "Re-gear <name> for this team" beside Open Energy check: `buildTeamLinkOf(team, { savedTeamId, only })` from `teamLinks/` (S5), so Build my team opens on that team with that member alone. `OwnRow.alsoLink` carries it.
+## Briefs, What's new and sharing on the shared page pieces (batch 21, lane "more", 2026-12-06)
+
+`/whats-new`, `/kit`, `/kit/<name>` and `/share` adopt "The shared page pieces": `PlusPageHeader` (the title once on a
+phone, the intro two lines and a More), `.plus-page--narrow` for the three that are read, `.plus-page` for `/share`
+(at 60rem its build and team menus cut their own labels: "Default build (ac…"). What's new's two parts are the shared
+switch's look on links (`.plus-seg`, a switch between addresses). A brief keeps its portrait header; its H1 is the
+resonator's name, which the phone header does not say.
+
+**What's new folds** (`whatsNew.ts` `foldByMonth`, `filterEntries`, `readTag`; `WhatsNewDay.vue` draws one day). The
+newest two release days stay open, and so does any day holding an entry new on this visit; every older day folds under
+its month (`<details>`, "November 2026 · 61 things"). Nothing is pinned: the days come from `entries.ts`, so a day added
+later is simply the newest. A search (every word in the title, the text or where it is) and a kind (`SegControl`, the
+tags `entries.ts` uses, with counts) show every match open; both live in the address (`?q=`, `?tag=`, replaced, not
+pushed) so Back, a reload and a shared link keep them. A phone page went from 38,229 px to about 3,000. Every entry
+stays in the DOM (inside the folds), so the Open links test still reaches all of them.
+
+**A brief's top** (`KitBriefView.vue`, `kits.css`). Whose figures these are is one line that opens (`[data-test-kit-basis]`
+is now the `<details>`; the table hint, the standard builds and why engines differ sit inside), so "On your account"
+starts on a phone's first screen. The section list is one row that slides sideways inside itself and sticks under the
+phone header (`top: var(--nav-h)`); the section on screen is marked `aria-current="location"`, read once a frame while
+the page scrolls (the last section whose top is in the upper quarter under the list), and the marked chip is scrolled
+into the row. From 1280 px the list is a column on the left of the brief (`height: 0` in the page's grid, so nothing
+else moves; the column widens the page by 12rem and the text keeps 60rem). A jump lands a section below the list
+(`scroll-margin-top`).
+
+Checked: `whatsNew.test.ts` (fold, filter, tag), `whatsNewFold.cy.ts` (fold, search, kind, address, reload, nothing
+found), `kit.cy.ts` (a phone: the account's part on the first screen, one sticky row, the mark follows; a wide screen:
+the column beside the text, in sight after a jump), `whatsNew.cy.ts`, `share.cy.ts`, `desktopLayout.cy.ts`, a real
+finger swipe down a brief (`tools/touch.mjs`: the document scrolls, nothing traps).
