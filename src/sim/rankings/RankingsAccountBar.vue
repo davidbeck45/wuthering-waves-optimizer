@@ -991,6 +991,14 @@ function forgetView(): void {
   color: oklch(var(--bc));
   font-weight: 600;
 }
+/* The switch stands where it stands on /account and /my-rankings: the shared page's gutter in from the page's edge
+   and its top padding down (ui.css, `.plus-page`), and on a screen wider than that page's column, in from the column's
+   edge. It sat 12 px left of and 14 px above that place, so it moved under the pointer between the three pages. The
+   bar's own padding is 0.75rem and 0.375rem: the margins are the difference. */
+.wt-rank-group {
+  margin-block-start: calc(1.25rem - 0.375rem);
+  margin-inline-start: max(calc(var(--plus-gutter) - 0.75rem), calc((100% + 1.5rem - var(--plus-page-max)) / 2 + var(--plus-gutter) - 0.75rem));
+}
 /* a phone on its side is 915 px wide, so the bar is the desktop one: the page switch took a row of the 412 px, and the
    teams started a screen further down (responsive-01's height rule in RankingsView.vue); the bottom bar and Tools+ reach
    the other two pages there, as on a phone upright */
