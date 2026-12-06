@@ -168,3 +168,14 @@ describe("Ryan's keyword text (calc-01, batch 21)", () => {
     }
   });
 });
+
+describe("the calculator's text floors (calc-02, batch 21)", () => {
+  it("covers the headline figure's text-secondary and the dimmed captions, text only", () => {
+    expect(css).toContain(":where(.calculations__screens, .command-bar) .text-secondary { color: var(--wt-text-s); }");
+    expect(css).toMatch(/:where\(\.calculations__screens, \.command-bar\) :is\(span, p, small, label, h2, h3, h4, li, div\)\.opacity-50:not\(:has\(img, svg, canvas, input, select, button, \.btn\)\)/);
+  });
+  it("comes before the keyword rules, so the light themes' undimmed description box (opacity: 1) wins the tie", () => {
+    expect(css.indexOf("/* calc-02 (batch 21)")).toBeGreaterThan(0);
+    expect(css.indexOf("/* calc-02 (batch 21)")).toBeLessThan(css.indexOf("/* calc-01 (batch 21)"));
+  });
+});

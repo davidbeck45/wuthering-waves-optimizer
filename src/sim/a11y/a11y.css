@@ -204,6 +204,29 @@ dialog.modal:not([open]):not(.modal-open):not(:target) {
   visibility: hidden;
 }
 
+/* calc-02 (batch 21): the calculator (Ryan's page, outside the plus scope) gets the plus scope's text floors in its
+   screens and its command bar: the headline damage figure is text-secondary (1.4 : 1 in pastel, 2.2 in nord), and
+   its captions and dates are opacity-50 or text-base-content/50 (2.7–3.5 : 1: "Updated 82d ago", "Stat Bonuses").
+   Text only: an opacity on something that holds an image, a control or a disabled state keeps its dim (there the
+   dim says "not owned" or "not available"), and so do the dark themes' colours that already read (max()). */
+:where(.calculations__screens, .command-bar) :is(.text-primary, .link-primary) { color: var(--wt-text-p); }
+:where(.calculations__screens, .command-bar) .text-secondary { color: var(--wt-text-s); }
+:where(.calculations__screens, .command-bar) .text-accent { color: var(--wt-text-a); }
+:where(.calculations__screens, .command-bar) .text-info { color: var(--wt-text-in); }
+:where(.calculations__screens, .command-bar) .text-success { color: var(--wt-text-su); }
+:where(.calculations__screens, .command-bar) .text-warning { color: var(--wt-text-wa); }
+:where(.calculations__screens, .command-bar) .text-error { color: var(--wt-text-er); }
+:where(.calculations__screens, .command-bar) :is(.btn-primary, .btn-secondary, .btn-accent, .btn-info, .btn-success, .btn-warning, .btn-error, .badge-primary:not(.badge-outline), .badge-secondary:not(.badge-outline), .bg-primary, .bg-secondary, .bg-accent, .bg-info, .bg-success, .bg-warning, .bg-error) :is(.text-primary, .link-primary, .text-secondary, .text-accent, .text-info, .text-success, .text-warning, .text-error) { color: inherit; }
+:where(.calculations__screens, .command-bar) .text-base-content\/30 { color: oklch(var(--bc) / max(0.3, var(--wt-muted))); }
+:where(.calculations__screens, .command-bar) .text-base-content\/40 { color: oklch(var(--bc) / max(0.4, var(--wt-muted))); }
+:where(.calculations__screens, .command-bar) .text-base-content\/50 { color: oklch(var(--bc) / max(0.5, var(--wt-muted))); }
+:where(.calculations__screens, .command-bar) .text-base-content\/60 { color: oklch(var(--bc) / max(0.6, var(--wt-muted))); }
+:where(.calculations__screens, .command-bar) .text-base-content\/70 { color: oklch(var(--bc) / max(0.7, var(--wt-muted))); }
+:where(.calculations__screens, .command-bar) :is(span, p, small, label, h2, h3, h4, li, div).opacity-40:not(:has(img, svg, canvas, input, select, button, .btn)):not([aria-disabled="true"], :disabled) { opacity: max(0.4, var(--wt-muted)); }
+:where(.calculations__screens, .command-bar) :is(span, p, small, label, h2, h3, h4, li, div).opacity-50:not(:has(img, svg, canvas, input, select, button, .btn)):not([aria-disabled="true"], :disabled) { opacity: max(0.5, var(--wt-muted)); }
+:where(.calculations__screens, .command-bar) :is(span, p, small, label, h2, h3, h4, li, div).opacity-60:not(:has(img, svg, canvas, input, select, button, .btn)):not([aria-disabled="true"], :disabled) { opacity: max(0.6, var(--wt-muted)); }
+:where(.calculations__screens, .command-bar) :is(span, p, small, label, h2, h3, h4, li, div).opacity-70:not(:has(img, svg, canvas, input, select, button, .btn)):not([aria-disabled="true"], :disabled) { opacity: max(0.7, var(--wt-muted)); }
+
 /* calc-01 (batch 21): the keywords in every skill, passive, chain and buff text (style.css's `.Highlight` / `.param`,
    the theme's warning colour) read at 1.45 : 1 on white in light and pastel and 1.24 in nord. The same amber at the
    lightness --wt-text-wa gives it: unchanged in the dark themes (no --wt-l-wa there), readable in the light ones. */
