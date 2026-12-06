@@ -39,6 +39,19 @@ export const TAG_LABELS: Record<WhatsNewTag, string> = {
 export const WHATS_NEW: readonly WhatsNewEntry[] = [
   // ==== ADD NEW ENTRIES HERE, newest first (one block per release day, format in the header above) ====
 
+  // ---- 2026-12-05, later the same day. David, from his phone, with a screenshot of S6R5 DPS · S2R1 supports, Main DPS
+  //      Sigrika, "0 teams": "when I am using the team rankings and I filter for a main dps nothing shows up even though
+  //      I know that there are" (costTags.ts). Takes the ship day if that is another one
+  {
+    id: "rankings-main-dps-tiers",
+    date: "2026-12-05",
+    title: "Team rankings: a Main DPS filter lists its teams at every Team Cost",
+    text: "At the six Team Costs that upgrade one main DPS per team (S2R1 DPS, S3R1 DPS, S6R1 DPS and S6R5 DPS, with either kind of supports), picking a Main DPS listed no team at all, or only the teams where that resonator plays support. The filter now lists their teams at those costs as it does at the others, a link from before opens the same way, and Without hides every team of a resonator there, not only the ones they support. Electro Rover and Havoc Rover, who lead on one build and support on another, list both at every Team Cost.",
+    where: "Tools+ menu › Team rankings › Main DPS",
+    link: "/rankings#tc=s6r5ms2",
+    tag: "fix",
+  },
+
   // ---- 2026-12-05: three asks of David's, built on 2026-12-04 and shipped 2026-12-05. From his phone: "fix the ui in
   //      the echo adding portion … it is weirdly cut off and such. Streamline and improve the UI"; "add in the
   //      teamrankings s6r5 dps and s2r1 supports"; from his phone: "after a scroll or 2 on my phone it won't let me

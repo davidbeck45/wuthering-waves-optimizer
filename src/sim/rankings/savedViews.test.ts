@@ -17,6 +17,18 @@ describe("viewMatches: which saved /rankings view is on screen", () => {
     expect(viewMatches("#r=Cartethyia", "#r=CartethyiaR1")).toBe(true);
     expect(viewMatches("#r=Cartethyia", "#r=CartethyiaS2+Cosmic+Ripples+R3")).toBe(true);
     expect(viewMatches("#r=Lupa", "#r=LupaS6R5,Mornye")).toBe(false);
+    // two builds where the tier's upgrade goes to one main DPS (costTags.ts)
+    expect(viewMatches("#tc=s6r5ms2&r=Phrolova", "#r=PhrolovaS2R1,PhrolovaS6R5&tc=s6r5ms2")).toBe(true);
+    expect(viewMatches("#tc=s6r5ms2&r=Phrolova,Sigrika", "#r=PhrolovaS2R1,PhrolovaS6R5,SigrikaS6R5&tc=s6r5ms2")).toBe(true);
+    expect(viewMatches("#tc=s6r5ms2&r=Phrolova", "#r=PhrolovaS2R1,SigrikaS6R5&tc=s6r5ms2")).toBe(false);
+    expect(viewMatches("#tc=s6r5ms2&r=Phrolova,Sigrika", "#r=PhrolovaS2R1,PhrolovaS6R5&tc=s6r5ms2")).toBe(false);
+    // a bare name that is itself one of the two builds (S0R1 DPS · R0 supports), in either order, saved bare or settled
+    expect(viewMatches("#tc=r1m&r=Phrolova", "#r=Phrolova,PhrolovaR1&tc=r1m")).toBe(true);
+    expect(viewMatches("#tc=r1m&x=Phrolova", "#tc=r1m&x=PhrolovaR1,Phrolova")).toBe(true);
+    expect(viewMatches("#tc=r1m&r=Phrolova,PhrolovaR1", "#r=PhrolovaR1,Phrolova&tc=r1m")).toBe(true);
+    // one build shown, the other hidden, is its own view
+    expect(viewMatches("#tc=s6r5ms2&r=PhrolovaS2R1&x=PhrolovaS6R5", "#r=PhrolovaS2R1,PhrolovaS6R5&tc=s6r5ms2")).toBe(false);
+    expect(viewMatches("#tc=s6r5ms2&r=PhrolovaS2R1", "#r=PhrolovaS2R1,PhrolovaS6R5&tc=s6r5ms2")).toBe(false);
   });
 
   it("keeps different views apart", () => {

@@ -45,6 +45,26 @@ describe("rankings filter chips", () => {
     expect(hashText(withResonatorFilter(p, "Hsin", null, roster))).toBe("r=MornyeS2+Cosmic+Ripples+R3&x=ElectroRoverS6R5");
   });
 
+  it("keeps both builds of a resonator where a tier's upgrade goes to one main DPS (costTags.ts)", () => {
+    // Suoming leads her own team (S6R5) and supports Hsin (S2R1): one chip, two entries, both kept on a write
+    const p = new URLSearchParams("tc=s6r5ms2&r=SuomingS2R1,SuomingS6R5&x=HsinS2R1,HsinS6R5");
+    expect(readResonatorFilters(p, roster)).toEqual({ include: ["Suoming"], exclude: ["Hsin"] });
+    expect(chipGroups(p, roster).main).toEqual(["Suoming"]);
+    expect(hashText(withResonatorFilter(p, "Aemeath", "include", roster))).toBe("tc=s6r5ms2&r=SuomingS2R1,SuomingS6R5,Aemeath&x=HsinS2R1,HsinS6R5");
+    expect(hashText(withResonatorFilter(p, "Suoming", null, roster))).toBe("tc=s6r5ms2&x=HsinS2R1,HsinS6R5");
+    expect(hashText(withResonatorFilter(p, "Hsin", "include", roster))).toBe("tc=s6r5ms2&r=SuomingS2R1,SuomingS6R5,Hsin");
+  });
+
+  it("keeps a resonator with one build shown and the other hidden as it is when another chip changes", () => {
+    // his row menu: Suoming's teams as a support shown, the teams she leads hidden
+    const p = new URLSearchParams("tc=s6r5ms2&r=SuomingS2R1&x=SuomingS6R5");
+    expect(hashText(withResonatorFilter(p, "Shorekeeper", "exclude", roster))).toBe("tc=s6r5ms2&r=SuomingS2R1&x=SuomingS6R5,Shorekeeper");
+    expect(hashText(withResonatorFilter(p, "Aemeath", "include", roster))).toBe("tc=s6r5ms2&r=SuomingS2R1,Aemeath&x=SuomingS6R5");
+    // her own chip takes every entry of hers, in both lists
+    expect(hashText(withResonatorFilter(p, "Suoming", null, roster))).toBe("tc=s6r5ms2");
+    expect(hashText(withResonatorFilter(p, "Suoming", "exclude", roster))).toBe("tc=s6r5ms2&x=Suoming");
+  });
+
   it("splits includes into Main DPS and With by who leads, unless the player said otherwise", () => {
     const p = new URLSearchParams("r=Aemeath,Lynae,Suoming&x=Mornye");
     expect(chipGroups(p, roster)).toEqual({ main: ["Aemeath", "Suoming"], with: ["Lynae"], without: ["Mornye"] });

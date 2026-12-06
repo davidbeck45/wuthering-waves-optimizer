@@ -11,6 +11,17 @@ export function canonHash(h: string): string {
   return p.sort(([a], [b]) => a.localeCompare(b) || 0).map(([k, v]) => `${k}=${v}`).join("&");
 }
 
+/** A list's entries by resonator. An entry is the compact name, then a build ("PhrolovaS2R1", "CartethyiaR1",
+ *  "CartethyiaS2 Cosmic Ripples R3", "Cartethyia Cosmic Ripples R3"); a compact name has no space in it. */
+function byOwner(list: string): Map<string, Set<string>> {
+  const out = new Map<string, Set<string>>();
+  for (const token of list.split(",").filter(Boolean)) {
+    const owner = token.split(" ")[0]!.replace(/(?:S\d(?:R\d)?|R\d)$/, "");
+    out.set(owner, (out.get(owner) ?? new Set()).add(token));
+  }
+  return out;
+}
+
 /**
  * Whether the page at `now` is the saved view `saved`. A view saved before his level filters reads `r=Cartethyia`; the
  * page settles that to the tier's level (`r=CartethyiaS6` at S6R5) as it opens it, so a resonator saved without a
@@ -25,8 +36,15 @@ export function viewMatches(saved: string, now: string): boolean {
     if (kv === pb[i]) return true;
     const [ka, va = ""] = kv.split("="), [kb, vb = ""] = pb[i]!.split("=");
     if (ka !== kb || !RESONATOR_PARAMS.has(ka!)) return false;
-    const names = va.split(","), levels = vb.split(",");
-    // since his c37c7f4 the page settles a bare name to the tier's build ("CartethyiaS6R5", "CartethyiaR1")
-    return names.length === levels.length && names.every((n, j) => n === levels[j] || (!/(?:S\d|R\d)$/.test(n) && new RegExp(`^${n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:S\\d(?:R\\d)?|R\\d|S\\d [^,]+ R\\d| [^,]+ R\\d)$`).test(levels[j]!)));
+    // since his c37c7f4 the page settles a bare name to the tier's build ("CartethyiaS6R5", "CartethyiaR1"), and to two
+    // builds where the tier's upgrade goes to one main DPS ("PhrolovaS2R1,PhrolovaS6R5", costTags.ts): the entries are
+    // read resonator by resonator, in any order
+    const kept = byOwner(va), shown = byOwner(vb);
+    if (kept.size !== shown.size) return false;
+    return [...kept].every(([owner, was]) => {
+      const is = shown.get(owner);
+      if (!is) return false;
+      return (was.size === 1 && was.has(owner)) || (was.size === is.size && [...was].every((t) => is.has(t)));
+    });
   });
 }

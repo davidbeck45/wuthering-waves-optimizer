@@ -36,6 +36,7 @@ import { importTeamFromRankings, notInApp, type ImportResult } from "./importFro
 import { runSync, type SolvedBest, type SyncReport, type TeamLike } from "./syncTeams";
 import { spreadOf } from "../display/numberBasis";
 import { rosterOf, type RosterEntry } from "./filterChips";
+import { bareNamesToBuilds, bothCostBuilds, carryCostBuilds, costBuiltOf } from "./costTags";
 import { compareScale, shareText, shareWidth, strengthOf, teamFigureOf, type CompareScale, type TeamMode } from "./compareColumn";
 import { cardMemberOf, mainFirst, tableOrder, teamCards, type CardMember, type RunRowLike, type TeamCard } from "./phoneCards";
 import * as pool from "./rileyPool";
@@ -1205,21 +1206,13 @@ function applyHashSettled(): boolean {
   // when nothing but the tier moved: a link that names its own tags under its own tier is read as written.
   const wasCost: string = M.filters.cost;
   const tagsBefore = [...(M.resonatorFilters as Map<string, string>)];
-  const costBuilt = new Map(tagsBefore.flatMap(([tag]) => {
-    const m = M.memberNamed(M.tagOwner(tag));
-    return m && M.costTag(m) === tag ? [[tag, m] as const] : [];
-  }));
+  // under a cost whose grant goes to one main DPS a resonator has two cost builds, holding it or not (costTags.ts):
+  // either is "the old tier's build", and each becomes the new tier's build in the same role
+  const costBuilt = costBuiltOf(M, mods!.solver);
   const changed: boolean = M.applyHash();
   const map = M.resonatorFilters as Map<string, string>;
   if (M.filters.cost !== wasCost && [...map].join() === tagsBefore.join() && costBuilt.size) {
-    const next = new Map<string, string>();
-    for (const [tag, mode] of map) {
-      const m = costBuilt.get(tag);
-      const to: string = m ? M.costTag(m) : tag;
-      if (!next.has(to)) next.set(to, mode);
-    }
-    map.clear();
-    for (const [tag, mode] of next) map.set(tag, mode);
+    carryCostBuilds(M, mods!.solver, costBuilt);
     // his applyHash() read the old build under the new tier as a pick of hers and put a "Show" of it beside her rows
     M.syncTagShows();
     // the hash still names the old build: written back now, or the next read of it would undo this
@@ -1236,8 +1229,11 @@ function settleLevelsNow(): boolean {
   const M = mods!.model;
   if (M.hashTeam()) return false;
   const before = [...(M.resonatorFilters as Map<string, string>)].join();
-  bareNamesToBuilds();
+  bareNamesToBuilds(M, mods!.solver);
   M.settleLevels();
+  // where the grant goes to one main DPS his settle names one of a resonator's two cost builds, and the teams running
+  // the other went (costTags.ts)
+  bothCostBuilds(M, mods!.solver);
   const dropped = dropUnreleasedAsks();
   if ([...(M.resonatorFilters as Map<string, string>)].join() === before && !dropped) return false;
   M.syncHash();
@@ -1266,25 +1262,12 @@ function dropUnreleasedAsks(): boolean {
   return dropped;
 }
 
-/** Since his c37c7f4 a bare resonator name in `r=` / `x=` is one build: their standard weapon at the rank the cost
- *  hands out ("Cartethyia" at S0R1 is Cartethyia S0 on the standard weapon, a build no S0R1 row runs). His own search
- *  and banners write the cost's build (`costTag`: "Cartethyia R1"); plus's chips, links, saved views and older hashes
- *  write the bare name and mean "teams with them", so `#r=Cartethyia` listed no team at his default tier. A bare name
- *  becomes the cost's build tags here (the one his search would add),
- *  then `settleLevels()` moves a level out of reach. A resonator whose cost build is the bare name stays as it is. */
-function bareNamesToBuilds(): void {
-  const M = mods!.model;
-  const map = M.resonatorFilters as Map<string, "include" | "exclude">;
-  for (const [tag, mode] of [...map]) {
-    if (M.tagOwner(tag) !== tag) continue;
-    const m = M.memberNamed(tag);
-    if (!m) continue;
-    const build: string = M.costTag(m);
-    if (build === tag) continue;
-    map.delete(tag);
-    if (!map.has(build)) map.set(build, mode);
-  }
-}
+// Since his c37c7f4 a bare resonator name in `r=` / `x=` is one build: their standard weapon at the rank the cost hands
+// out ("Cartethyia" at S0R1 is Cartethyia S0 on the standard weapon, a build no S0R1 row runs). His own search and
+// banners write the cost's build (`costTag`: "Cartethyia R1"); plus's chips, links, saved views and older hashes write
+// the bare name and mean "teams with them", so `#r=Cartethyia` listed no team at his default tier. A bare name becomes
+// the cost's build tags (costTags.ts `bareNamesToBuilds`: both of them where the cost's grant goes to one main DPS),
+// then `settleLevels()` moves a level out of reach, and `bothCostBuilds` names the build his settle leaves out.
 /** Since c37c7f4 his `renderComparison()` moves `#loading` into the table's search row, inside `#app`; his team page
  *  then rewrites `#app` and the overlay went with it: Back to a table still solving had no progress box, and every later
  *  pass drew its progress nowhere. Put back in the root (where buildDom() made it) before a team page draws; his next

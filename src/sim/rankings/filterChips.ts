@@ -114,24 +114,22 @@ export function chipGroups(
   return { main, with: withNames, without: exclude };
 }
 
-/** A copy of `params` with `name` set to include (`r=`), exclude (`x=`) or neither (`null`). */
+/** A copy of `params` with `name` set to include (`r=`), exclude (`x=`) or neither (`null`). Every other entry stays in
+ *  its list as written: a chain level his own chips set, both builds of a resonator where a tier's upgrade goes to one
+ *  main DPS ("PhrolovaS2R1" beside "PhrolovaS6R5", costTags.ts), and a resonator with one build shown and the other
+ *  hidden (his row menu), which a write used to turn into both shown. The one changed goes in bare, and the page
+ *  settles it to the builds the cost runs it at (controller.ts `applyHashSettled`). */
 export function withResonatorFilter(params: URLSearchParams, name: string, mode: ResonatorMode | null, roster: RosterEntry[]): URLSearchParams {
   const p = new URLSearchParams(params);
-  const { include, exclude } = readResonatorFilters(params, roster);
-  const inc = include.filter((n) => n !== name);
-  const exc = exclude.filter((n) => n !== name);
-  if (mode === "include") inc.push(name);
-  if (mode === "exclude") exc.push(name);
-  // the others keep their entries as written (a chain level his own chips set stays); the one changed goes in bare,
-  // and the page settles it to the level the cost runs it at (controller.ts `applyHashSettled`)
   const read = tokensOf(params, roster);
-  const written = new Map([...read("x"), ...read("r")].filter(([n]) => n !== name).map(([n, t]) => [n, t]));
-  const write = (key: string, list: string[]): void => {
-    if (list.length) p.set(key, list.map((n) => written.get(n) ?? compactName(n)).join(","));
+  const write = (key: string, add: boolean): void => {
+    const list = read(key).filter(([n]) => n !== name).map(([, t]) => t);
+    if (add) list.push(compactName(name));
+    if (list.length) p.set(key, list.join(","));
     else p.delete(key);
   };
-  write("r", inc);
-  write("x", exc);
+  write("r", mode === "include");
+  write("x", mode === "exclude");
   return p;
 }
 
