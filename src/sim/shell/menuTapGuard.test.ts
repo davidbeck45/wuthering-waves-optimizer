@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ARMED_FOR_MS, installMenuTapGuard } from "./menuTapGuard";
+import { ARMED_FOR_MS, LIFT_GRACE_MS, installMenuTapGuard } from "./menuTapGuard";
 
 describe("menuTapGuard: the press that closes an echo editor's menu on a phone does nothing else", () => {
   let uninstall: () => void;
@@ -12,6 +12,9 @@ describe("menuTapGuard: the press that closes an echo editor's menu on a phone d
 
   const press = (el: Element): void => {
     el.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+  };
+  const lift = (el: Element): void => {
+    el.dispatchEvent(new Event("pointerup", { bubbles: true }));
   };
   const click = (el: Element): void => {
     el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
@@ -57,7 +60,38 @@ describe("menuTapGuard: the press that closes an echo editor's menu on a phone d
     expect(pressed).not.toHaveBeenCalled();
   });
 
-  it("forgets the press after 1.5 s, a key or a cancelled touch", () => {
+  it("goes by the lift once it sees one: a press held past 1.5 s is still that press, and its click is eaten", () => {
+    press(sheet);
+    select.classList.remove("dropdown-open");
+    clock = 4000; // a hand that rests, or a slowed machine's finger
+    lift(find);
+    clock = 4010;
+    click(find);
+    expect(pressed).not.toHaveBeenCalled();
+    // and that was the one: the next tap is a tap
+    press(find);
+    lift(find);
+    click(find);
+    expect(pressed).toHaveBeenCalledTimes(1);
+  });
+
+  it("waits 0.7 s after the lift for its click, no longer: a later click is not this press's", () => {
+    press(sheet);
+    clock = 200;
+    lift(find);
+    clock = 200 + LIFT_GRACE_MS;
+    click(find);
+    expect(pressed).not.toHaveBeenCalled();
+
+    press(sheet);
+    clock = 1200;
+    lift(find);
+    clock = 1200 + LIFT_GRACE_MS + 1;
+    click(find); // no press before it: a click made by code, or by a screen reader
+    expect(pressed).toHaveBeenCalledTimes(1);
+  });
+
+  it("forgets the press after 1.5 s with no lift seen, a key or a cancelled touch", () => {
     press(sheet);
     clock = ARMED_FOR_MS + 1;
     click(find);
@@ -72,6 +106,13 @@ describe("menuTapGuard: the press that closes an echo editor's menu on a phone d
     sheet.dispatchEvent(new Event("pointercancel", { bubbles: true }));
     click(find);
     expect(pressed).toHaveBeenCalledTimes(3);
+
+    // a key after the lift ends it too
+    press(sheet);
+    lift(find);
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+    click(find);
+    expect(pressed).toHaveBeenCalledTimes(4);
   });
 
   it("leaves a press inside the menu, a press with no menu open and a wide screen alone", () => {
@@ -101,6 +142,12 @@ describe("menuTapGuard: the press that closes an echo editor's menu on a phone d
     const rank = vi.fn<(event: Event) => void>();
     tile.querySelector("button")!.addEventListener("click", rank);
     press(tile);
+    click(tile.querySelector("button")!);
+    expect(rank).not.toHaveBeenCalled();
+    // the red of 2026-12-06: the finger down 1.7 s on the dim over Rank, then its lift and click
+    press(tile);
+    clock = 1700;
+    lift(tile.querySelector("button")!);
     click(tile.querySelector("button")!);
     expect(rank).not.toHaveBeenCalled();
   });

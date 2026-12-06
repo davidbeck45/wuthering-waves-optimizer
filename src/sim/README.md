@@ -6873,9 +6873,12 @@ pointerdown outside it) and the dim goes with it, but a finger's click comes at 
 then: a tap meant to close the menu set Rank to 2★, pressed Find (the picker opened over the sheet), or, in the
 calculator, reached the header's character name and opened his command sheet. A press on the dim (its target is the
 editor itself, a pseudo-element hit-testing as its element) while a menu is open, up to 768 px, arms the guard, which
-eats the one click that follows; the next press, a key, a cancelled touch (the press became a scroll) or 1.5 s disarm
-it. The first version kept the dim 0.45 s after closing instead (CSS alone); the second check found it ate a quick next
-tap (choose a substat, tap the next one) and let through a press held longer.
+eats the one click that follows; the next press, a key or a cancelled touch (the press became a scroll) disarm it. The
+click is told by the lift (since 2026-12-06): once the lift is seen the guard waits 0.7 s for its click, however long
+the press was held, and only with no lift seen does the press time out after 1.5 s. The first version kept the dim
+0.45 s after closing instead (CSS alone); the second check found it ate a quick next tap (choose a substat, tap the
+next one) and let through a press held longer. The second went by 1.5 s from the press alone, and a finger down longer
+than that set Rank (the test's own finger, on a slowed machine).
 
 **The a11y build step floors a plus opacity** (`src/sim/a11y/vitePlugin.ts`: `opacity: 0.35` in `src/sim` CSS becomes
 `max(0.35, var(--wt-muted))`, 0.67 to 0.8 by theme), so a dim that must read as "not chosen" also needs `filter:
@@ -7437,5 +7440,6 @@ The whole suite was run once more the way GitHub runs it (a cold dev server and 
 | Where | Rule |
 |---|---|
 | `rankings/controller.ts` `onLocationChange()`, the `bootDetail()` branch; `cypress/e2e/rankingsSoFar.cy.ts` | **found, not changed.** A team left open while the account changed on another page does not stay open, whatever `9f01b9ec` and the test's old name said. A team code names gear only where it is not "the solver's own pick", so his `keyOfTag()` reads it back only beside a solve of that build; at the new account there is none (her S2 dropped), `hashTeam()` hands the code back unread, and the page takes its own address for a link to a team it has not opened: it shows the team, solves it once more ("Solving Team…", a quarter of a second on a desktop), finds no row, takes `t=` off the address and draws the table at the new account. Production has done this since a sync after 2026-11-23; the test was green only while its three steps after Back were faster than that solve, and went red once in this gate. The test now states what the page does and reads it at rest. A first repair (the page on screen answers for its own address) was taken out again after its read (`reports/review-sofar.md` in the batch folder): a tier change on a team page then kept the old tier's page, and the member strip ticked a member as the player's own at a build the account no longer has. What serves a player better is the same team solved at the account as it is now: a follow-up, on David's list |
+| `shell/menuTapGuard.ts` `LIFT_GRACE_MS` | the click that a press on the dim would make is told by the lift, not by 1.5 s from the press: `pointerup` is heard, and the click that comes within 0.7 s of it is eaten however long the finger was down. `echoAddPhone.cy.ts`'s 412 px case went red on four CPUs because the synthetic finger's fourteen protocol calls took longer than 1.5 s from press to lift; held 1.7 s on purpose it is red every time on the old guard (Rank 5★ to 2★) and green on this one. With no lift seen the old 1.5 s still holds |
 | `cypress/e2e/backups.cy.ts`, the import case | the day's own backup is taken 4 s after the page opens (`DAILY_START_DELAY_MS`); on a slow runner it lands before the import, holds the same account, and no second copy is made ("unchanged"). The case asks for a backup of the replaced account, "Before an import" or the day's |
 | `cypress/e2e/rerollLog.cy.ts` | `.should()` after `.then()` retries on the one value it was handed: a read that must change is taken inside `cy.window().should(...)` |
