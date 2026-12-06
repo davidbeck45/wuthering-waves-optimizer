@@ -6,7 +6,7 @@
         <div class="dr__who">
           <h2 class="dr__name">{{ card.name }}</h2>
           <div class="dr__meta">{{ card.element ?? "—" }}<template v-if="card.weaponType"> · {{ card.weaponType }}</template> · {{ card.rarity }}★</div>
-          <RouterLink v-if="kitTo" :to="kitTo" class="link dr__kit" :title="`How ${shortName} is played, builds, best teams and what each sequence is worth`" data-test-account-open-kit @click="close">Kit brief</RouterLink>
+          <RouterLink v-if="kitTo" :to="kitTo" class="link dr__kit" :title="`How ${shortName} is played, builds, best teams and what each sequence is worth`" data-test-account-open-kit>Kit brief</RouterLink>
           <div class="dr__pills">
             <span class="dr-pill" :class="{ 'dr-pill--max': card.sequence >= 6 }">S{{ card.sequence }}</span>
             <template v-if="card.weapon">
@@ -23,7 +23,7 @@
       </header>
 
       <!-- two buffs on that the game does not allow together: this character's figures below count both (src/sim/buffConflicts/) -->
-      <BuffConflictNotices :character-id="card.id" :level="3" @changed="emit('changed')" @go="close" />
+      <BuffConflictNotices :character-id="card.id" :level="3" @changed="emit('changed')" />
 
       <div class="dr__stats">
         <div class="dr-stat">
@@ -111,8 +111,8 @@
             <span v-if="v.row.ownDetail && v.row.own != null" class="dr-inv__note">{{ v.row.ownLabel === "expected own" ? "Expected own" : "Own" }}: {{ v.row.ownDetail }}</span>
             <span v-if="v.row.note" class="dr-inv__note">{{ v.row.note }}</span>
             <span v-if="!v.row.team && v.row.teamNote" class="dr-inv__note">no team figure: {{ v.row.teamNote }}</span>
-            <RouterLink :to="v.row.link.to" class="btn btn-outline btn-xs dr-own__go" :data-test-account-drawer-own-go="v.row.id" @click="close">{{ v.row.link.label }}</RouterLink>
-            <RouterLink v-if="v.row.alsoLink" :to="v.row.alsoLink.to" class="btn btn-outline btn-xs dr-own__go" :data-test-account-drawer-own-also="v.row.id" @click="close">{{ v.row.alsoLink.label }}</RouterLink>
+            <RouterLink :to="v.row.link.to" class="btn btn-outline btn-xs dr-own__go" :data-test-account-drawer-own-go="v.row.id">{{ v.row.link.label }}</RouterLink>
+            <RouterLink v-if="v.row.alsoLink" :to="v.row.alsoLink.to" class="btn btn-outline btn-xs dr-own__go" :data-test-account-drawer-own-also="v.row.id">{{ v.row.alsoLink.label }}</RouterLink>
           </li>
         </ul>
         <p v-if="own.echoLine" class="dr__note" data-test-account-drawer-own-echo>{{ own.echoLine }}</p>
@@ -150,9 +150,9 @@
         <p class="dr__note" data-test-account-drawer-teams-basis>Average damage per rotation, every team at one enemy: {{ ONE_ENEMY_TEXT.replace(/^enemy /, "") }}.</p>
       </section>
 
-      <!-- every plus tool that takes this one character (characterLinks.ts, the same list as the brief's). No close on the
-           press: opened from ?focus=, closing replaces the address and cancels the link's own navigation; the drawer
-           goes with the page, and Back opens it again -->
+      <!-- every plus tool that takes this one character (characterLinks.ts, the same list as the brief's). No link in the
+           drawer closes it on the press: opened from ?focus=, closing replaces the address and cancels the link's own
+           navigation; the drawer goes with the page, and Back opens it again -->
       <section v-if="tools.length" class="dr__section" data-test-account-drawer-tools>
         <h3 class="dr__h3">Tools for {{ shortName }}</h3>
         <ul class="dr__tools">
@@ -165,7 +165,7 @@
       <section class="dr__section" data-test-account-drawer-history>
         <h3 class="dr__h3">Build history <span class="dr__count">{{ history.length }}</span></h3>
         <p class="dr__note">{{ history.length ? `Newest version: ${whenText(history[0].at)} · ${labelText(history[0].label)}` : `No versions of ${shortName}'s build saved yet.` }}</p>
-        <RouterLink :to="{ path: '/build-history', query: { char: card.id } }" class="btn btn-outline btn-sm dr__history" data-test-account-open-history @click="close">
+        <RouterLink :to="{ path: '/build-history', query: { char: card.id } }" class="btn btn-outline btn-sm dr__history" data-test-account-open-history>
           {{ history.length ? "Versions, compare and restore" : "Save a version" }}
         </RouterLink>
       </section>
@@ -173,15 +173,14 @@
       <footer class="dr__actions">
         <button v-if="card.owned || card.echoes" type="button" class="btn btn-primary btn-sm" data-test-account-open-calculator @click="emit('calculator', card.id)">Open in calculator</button>
         <button v-else type="button" class="btn btn-primary btn-sm" data-test-account-open-calculator @click="emit('calculator', card.id)">Set up in calculator</button>
-        <RouterLink v-if="card.owned" :to="{ path: '/my-rankings', query: { focus: card.id, tab: 'substats' } }" class="btn btn-ghost btn-sm" data-test-account-open-substats @click="close">
+        <RouterLink v-if="card.owned" :to="{ path: '/my-rankings', query: { focus: card.id, tab: 'substats' } }" class="btn btn-ghost btn-sm" data-test-account-open-substats>
           <span class="sm:hidden">Substats</span><span class="max-sm:hidden">Substats &amp; what-if</span>
         </RouterLink>
         <RouterLink
           :to="{ path: '/rankings', hash: rankingsMineHash([card.id]) }"
           class="btn btn-ghost btn-sm"
           :title="`Riley31415's wuwa_calc team table at your account's own state, teams with ${shortName}`"
-          data-test-account-open-rankings
-          @click="close">
+          data-test-account-open-rankings>
           Team rankings ↗
         </RouterLink>
       </footer>

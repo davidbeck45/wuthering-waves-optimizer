@@ -63,3 +63,49 @@ describe("a character's drawer opens every tool for them", () => {
     cy.get("[data-test-account-drawer-tools]").should("contain.text", "Tools for Cartethyia");
   });
 });
+
+// Opened from an address (?focus=: the brief's Cost to max, the palette, Today's rows, Back), a link that also closed the
+// drawer did nothing: closing replaces the address without focus, and that replace cancelled the link's own navigation
+const alive = () => {
+  cy.document().should((doc) => {
+    expect(doc.querySelectorAll("dialog[open]").length, "no sheet left open").to.eq(0);
+    expect(doc.querySelectorAll("[inert]").length, "nothing left inert").to.eq(0);
+    expect(getComputedStyle(doc.body).overflow, "the page scrolls").not.to.eq("hidden");
+    expect(getComputedStyle(doc.documentElement).overflow, "the page scrolls").not.to.eq("hidden");
+  });
+};
+describe("the drawer's other links land when it was opened from the address", () => {
+  it("phone 412: Build history lands alive, and Back opens the drawer again", () => {
+    cy.viewport(412, 915);
+    cy.visit("/account?focus=Cartethyia", seed());
+    cy.get("[data-test-account-drawer]", { timeout: 60000 }).should("have.attr", "open");
+    cy.get("[data-test-account-open-history]").scrollIntoView();
+    cy.get("[data-test-account-open-history]").click();
+    cy.location("pathname").should("eq", "/build-history");
+    cy.location("search").should("contain", "char=Cartethyia");
+    cy.get("[data-test-build-history-character]", { timeout: 60000 }).should("have.value", "Cartethyia");
+    alive();
+    cy.go("back");
+    cy.location("pathname").should("eq", "/account");
+    cy.location("search").should("contain", "focus=Cartethyia");
+    cy.get("[data-test-account-drawer]", { timeout: 60000 }).should("have.attr", "open");
+  });
+
+  it("desktop 1440: Kit brief and Substats land alive", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/account?focus=Cartethyia", seed());
+    cy.get("[data-test-account-drawer]", { timeout: 60000 }).should("have.attr", "open");
+    cy.get("[data-test-account-drawer] [data-test-account-open-kit]").click();
+    cy.location("pathname").should("eq", "/kit/cartethyia");
+    cy.get("[data-test-kit-title]", { timeout: 30000 }).should("have.text", "Cartethyia");
+    alive();
+    cy.go("back");
+    cy.location("search").should("contain", "focus=Cartethyia");
+    cy.get("[data-test-account-drawer]", { timeout: 60000 }).should("have.attr", "open");
+    cy.get("[data-test-account-open-substats]").scrollIntoView();
+    cy.get("[data-test-account-open-substats]").click();
+    cy.location("pathname").should("eq", "/my-rankings");
+    cy.location("search").should("contain", "focus=Cartethyia");
+    alive();
+  });
+});
