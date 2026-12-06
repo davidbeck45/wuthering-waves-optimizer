@@ -269,6 +269,14 @@ watch(
     tab.value = "verdicts";
   },
 );
+// a link to another character while the page is open (a second Re-roll advisor link) shows that character: it was read
+// once at setup, so the tab moved and the character stayed (journeys J9)
+watch(
+  () => route.query.character,
+  (c) => {
+    if (typeof c === "string" && c && c !== rerollCharacter.value) rerollCharacter.value = c;
+  },
+);
 // a link to another tab while the page is open (the palette's "Which echo should I farm next?") moves the tab too
 watch(
   () => route.query.tab,
