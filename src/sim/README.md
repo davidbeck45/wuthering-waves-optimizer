@@ -7321,3 +7321,4 @@ The batch 21 audit's rankings rows, on Riley's DOM from the outside (never his f
   (`shell/routeProgress.ts`). Route focus yields to any focus the player moved while the page loaded.
 - Not done: the palette's Recent group (row 9); tab titles were left as each view sets them ("<page> — Wuthering Waves
   Calculator & Optimizer", one scheme already).
+- **Re-gear for this team.** An Energy Regen row in What to invest in next (and in the drawer) has "Re-gear <name> for this team" beside Open Energy check: `buildTeamLinkOf(team, { savedTeamId, only })` from `teamLinks/` (S5), so Build my team opens on that team with that member alone. `OwnRow.alsoLink` carries it.
