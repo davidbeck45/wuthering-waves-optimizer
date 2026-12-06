@@ -594,3 +594,33 @@ describe("Small marks added tonight read on all nine themes", () => {
     measure("[data-test-sweep] .badge");
   });
 });
+
+// Batch 21, round 3 (sweep-themes): a team page's resource figures (Concerto, Forte, Energy, Off-tune) are written in their
+// bar's own hue: the light themes' 45 % mix with black left Concerto's white bar at #737373 (4.12 : 1 light, 3.81 nord, on
+// 128 figures of one team), a dark kit's bar read 4.29 : 1 in dark and a negative figure in his fixed red 3.13 to 3.4 : 1.
+describe("A team page's resource figures on Team rankings read on all nine themes", () => {
+  it("a white bar's figure, a dark kit's figure and a negative one read at 4.5:1", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/rankings", seed({ theme: "light" }));
+    cy.get(".skittle-root", LAZY).should("exist");
+    cy.document().then((doc) => {
+      const still = doc.createElement("style");
+      still.textContent = "* { transition: none !important; }";
+      doc.head.appendChild(still);
+      // a copy of his bar cells (detail.ts barHtml) on a tinted row: the stylesheet alone
+      const bar = (hue: string, text: string, negative = false): string =>
+        `<span class="rbars"><span class="rbar" style="--bar:${hue};--fill:0.07;background:color-mix(in srgb, ${hue} 9%, transparent)">` +
+        `<span class="rtext${negative ? " negative" : ""}"><span class="has">${text}</span></span></span></span>`;
+      doc.querySelector(".skittle-root")!.insertAdjacentHTML(
+        "afterbegin",
+        `<div data-test-sweep class="rtable"><label class="r" style="background:var(--surface)">${bar("#ffffff", "7.40")}${bar("#ea5d64", "0")}${bar("#e5484d", "-4.22", true)}</label></div>`,
+      );
+    });
+    for (const [theme, style] of THEMES) {
+      setTheme(theme, style);
+      cy.get("[data-test-sweep] .rtext .has").then(($figures) => {
+        for (const el of [...$figures]) expect(contrastOf(el), `${theme}: "${(el.textContent ?? "").trim()}"`).to.be.at.least(4.5);
+      });
+    }
+  });
+});

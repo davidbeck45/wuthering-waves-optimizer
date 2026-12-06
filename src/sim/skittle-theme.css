@@ -482,6 +482,24 @@ html[data-theme-style="light"] .skittle-root .tgrid.hued .trow .c.baseline:not(.
 html[data-theme-style="light"] .skittle-root .rtext:not(.negative),
 html[data-theme-style="light"] .pop .rtext:not(.negative) {
   color: color-mix(in srgb, var(--bar, var(--ink)) 45%, #000);
+  /* a lightness ceiling where relative colour works: the 45 % mix left Concerto's white bar at #737373, 4.12 to 4.25 : 1
+     on light and pastel, 3.81 on nord (sweep-themes, batch 21) */
+  color: oklch(from var(--bar, var(--ink)) min(l, 0.45) c h);
+}
+/* ...a dark kit's bar (Suoming's red) on a dark theme: its "0" read 4.29 : 1 on its own wash; lifted as the names are */
+html:not([data-theme-style="light"]) .skittle-root .rtext:not(.negative),
+html:not([data-theme-style="light"]) .pop .rtext:not(.negative) {
+  color: oklch(from var(--bar, var(--ink)) max(l, 0.74) c h);
+}
+/* ...and a negative figure in his fixed red: 3.39 : 1 on light, 3.13 nord, 3.16 dark, 3.4 gruvbox */
+html[data-theme-style="light"] .skittle-root .rtext.negative,
+html[data-theme-style="light"] .pop .rtext.negative {
+  color: color-mix(in srgb, #e5484d 70%, #000);
+  color: oklch(from #e5484d min(l, 0.5) c h);
+}
+html:not([data-theme-style="light"]) .skittle-root .rtext.negative,
+html:not([data-theme-style="light"]) .pop .rtext.negative {
+  color: oklch(from #e5484d max(l, 0.8) min(c, 0.15) h);
 }
 
 /* (batch 10 second check, 2026-12-01) His showError() lifts the loading box onto <body> (layer.ts), where the
