@@ -156,7 +156,7 @@ const PAGE_LABELS: Record<string, string> = {
 
 export function pageLabel(curPage: string): string {
   // Wuthering Tools+: a plus page's curPage is its path without the slash (src/sim/shell/plusPages.ts)
-  return PAGE_LABELS[curPage] ?? PLUS_PAGES.find((p) => p.path === `/${curPage}`)?.title ?? "Wuthering Tools";
+  return PAGE_LABELS[curPage] ?? ((p) => p?.short ?? p?.title)(PLUS_PAGES.find((p) => p.path === `/${curPage}`)) ?? "Wuthering Tools"; // the phone header's short name
 }
 
 /** Whether a page lives under the phone bottom bar's More (not a main section). */

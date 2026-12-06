@@ -6,6 +6,9 @@ export interface PlusPage {
   path: string;
   /** Short label for menus and the palette. */
   title: string;
+  /** A shorter name for the phone header only, where `title` is cut at 360 px / 130 % text (batch 21). The menu, the
+   *  palette, the tab title and the page's own heading keep `title`. */
+  short?: string;
   /** One line for the palette and tooltips. */
   description: string;
   /** Extra words the palette matches on. */
@@ -54,6 +57,7 @@ export const PLUS_PAGES: PlusPage[] = [
   {
     path: "/my-rankings",
     title: "My roster rankings",
+    short: "My roster",
     description: "Every character and team you have set up, scored on your real builds",
     keywords: ["rank", "dps", "damage", "roster", "what if", "substats", "weights"],
     icon: "M4 20h16M6 20V10M12 20V4M18 20v-7",
@@ -78,6 +82,7 @@ export const PLUS_PAGES: PlusPage[] = [
   {
     path: "/rankings",
     title: "Team rankings",
+    short: "Rankings",
     description: "Riley31415's wuwa_calc team table, at any investment tier or at your account",
     keywords: ["wuwa_calc", "riley", "teams", "tier", "s6r5", "compare"],
     icon: "M3 6h18M3 12h18M3 18h18",
@@ -111,6 +116,7 @@ export const PLUS_PAGES: PlusPage[] = [
   {
     path: "/build-team",
     title: "Build my team",
+    short: "Build team",
     description: "Re-gear a team, or several at once (Whole account), from your echo inventory: no echo used twice",
     keywords: ["build", "team", "echoes", "inventory", "optimizer", "regear", "allocate", "er", "energy", "wuwa_calc", "whole account", "account plan", "all teams", "roster"],
     icon: "M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z",
@@ -119,6 +125,7 @@ export const PLUS_PAGES: PlusPage[] = [
   {
     path: "/rotation",
     title: "Rotation cue cards",
+    short: "Cue cards",
     description: "Any wuwa_calc team's frame-timed rotation at your account: one line per swap, a play-along timer, and a fight timeline of field time, buff uptime and kill times",
     keywords: ["rotation", "cue", "combo", "play along", "practice", "timeline", "uptime", "buffs", "kill time", "wuwa_calc", "riley", "discord"],
     icon: "M12 22a10 10 0 100-20 10 10 0 000 20zm0-15v5l3 2",
@@ -135,6 +142,7 @@ export const PLUS_PAGES: PlusPage[] = [
   {
     path: "/endgame",
     title: "Tower of Adversity",
+    short: "Tower check",
     description: "ToA clear check: every Hazard Zone floor's HP and effects against your teams, with kill time, crests and a Vigor-legal plan for all 12 stages",
     keywords: ["tower of adversity", "toa", "endgame", "hazard zone", "crests", "stars", "vigor", "floors", "clear time", "abyss"],
     icon: "M6 21V8l6-5 6 5v13M10 21v-5h4v5M9 11h6",
@@ -159,6 +167,7 @@ export const PLUS_PAGES: PlusPage[] = [
   {
     path: "/weapons",
     title: "Weapon value",
+    short: "Weapons",
     description: "Is that signature worth it? Every signature, refinement and selector pick scored on your roster and teams",
     keywords: ["weapon", "signature", "refinement", "r5", "selector", "standard", "moonlit path", "4 star", "worth it"],
     icon: "M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2",
@@ -179,6 +188,7 @@ export const PLUS_PAGES: PlusPage[] = [
   {
     path: "/kit",
     title: "Resonator briefs",
+    short: "Briefs",
     description: "How each resonator is played, their builds, which sequences change the rotation, best teams and what each step of investment is worth",
     // none of the bare words another page answers to ("build", "rotation", "weapon"): the palette lists few pages per word
     keywords: ["kit", "brief", "guide", "how to play", "playstyle", "resonator", "best teams", "loadout", "investment ladder", "what sequences change"],
@@ -196,6 +206,7 @@ export const PLUS_PAGES: PlusPage[] = [
   {
     path: "/share",
     title: "Share & import builds",
+    short: "Share builds",
     description: "Share a build or team as a card that carries the build inside the PNG, or as a link, and load one back exactly",
     keywords: ["share", "card", "import", "link", "png", "showcase", "export", "transfer", "phone", "tacet lab"],
     icon: "M12 3v12m0-12L8 7m4-4l4 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7",
