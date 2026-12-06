@@ -590,6 +590,7 @@ import { framesToSeconds, rotationLength, type RotationLength } from "../calcula
 import { resolveTeamCharacters } from "../sim/teamContext/resolveTeam"; // Wuthering Tools+
 import { autoTeamBuffs } from "../sim/teamContext/autoTeamBuffs"; // Wuthering Tools+
 import TeamListEngineNote from "../sim/teamLinks/TeamListEngineNote.vue"; // Wuthering Tools+
+import { useTeamLink } from "../sim/teamsScreen/teamLink"; // Wuthering Tools+: an open team is /teams?team=<id>
 import { resolveCharactersForBuild } from "../calculator/buildOverride";
 import { displayDamage } from "../utils/numbers";
 import type { TeamExportData } from "../teamRotations/exportImport";
@@ -627,6 +628,7 @@ watch(selectedTeamId, (teamId) => {
     sessionStorage.removeItem(ACTIVE_TEAM_ID_KEY);
   }
 });
+useTeamLink(selectedTeamId); // Wuthering Tools+: Back closes a team, a reload keeps it (src/sim/teamsScreen/teamLink.ts)
 
 const VIEW_MODE_KEY = "teamRotationsViewMode";
 const viewMode = ref<"grid" | "list">(
