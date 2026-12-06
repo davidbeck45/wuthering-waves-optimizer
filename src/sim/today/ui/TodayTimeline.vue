@@ -170,7 +170,7 @@ const rows = computed<Row[]>(() => {
   padding: 0 0.4rem;
   border-radius: 0.4rem;
   overflow: hidden;
-  background: color-mix(in oklab, var(--td-kind) 24%, transparent);
+  background: color-mix(in oklab, var(--td-kind) 15%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--td-kind) 50%, transparent);
 }
 .td-tl__bar--open-l {
@@ -185,7 +185,7 @@ const rows = computed<Row[]>(() => {
   font-size: 0.64rem;
   font-weight: 700;
   white-space: nowrap;
-  color: oklch(var(--bc) / 0.85);
+  color: oklch(var(--bc));
 }
 .td-tl__now {
   position: absolute;

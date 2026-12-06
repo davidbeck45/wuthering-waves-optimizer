@@ -701,4 +701,21 @@ describe("The sweep's last colour misses read on all nine themes", () => {
     // rows need a full ranking the test account does not have
     measureAll("[data-test-weapons] > [data-test-sweep]");
   });
+
+  it("/today's timeline bar labels on every kind's wash", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/today", seed({ theme: "dark" }));
+    cy.get("[data-test-today-timeline]", LAZY).should("be.visible");
+    noMotion();
+    // one bar per kind (today.css .td-kind--*), as TodayTimeline draws them; before, in dark: 3.49 on the warning bar
+    // ("starts in 22h 49m"), 3.68 and 3.74 on the info bar, 4.22 ("resets in")
+    const kinds = ["combat", "exploration", "login", "web", "leisure", "double-drop", "other", "cycle", "banner"];
+    copyInto(
+      "[data-test-today-timeline]",
+      kinds
+        .map((k) => `<div data-test-sweep class="td-tl__track" style="position:relative"><span class="td-tl__bar td-kind--${k}" style="left:0;width:60%"><span class="td-tl__bar-text">starts in 22h 49m</span></span></div>`)
+        .join(""),
+    );
+    measureAll("[data-test-today-timeline] [data-test-sweep] .td-tl__bar-text");
+  });
 });
