@@ -56,6 +56,23 @@ describe("the inventory's search, filters and page in the address bar", () => {
     cy.location("search").should("eq", "");
   });
 
+  it("follows the address when the nav's Inventory link or Back changes it on the open page", () => {
+    cy.visit("/inventory?q=drake", seed);
+    cy.get("[data-test-inventory-echoes-search]", { timeout: 30000 }).should("have.value", "drake");
+    // the same page, a plain address: the list must not stay filtered under it
+    cy.get('a[href="/inventory"]').filter(":visible").first().click();
+    cy.location("search").should("eq", "");
+    cy.get("[data-test-inventory-echoes-search]").should("have.value", "");
+    cy.get("[data-test-inventory-echo-tile]").should("have.length", 20);
+    cy.go("back");
+    cy.location("search").should("eq", "?q=drake");
+    cy.get("[data-test-inventory-echoes-search]").should("have.value", "drake");
+    // typing still writes the address and is not undone by its own arrival
+    cy.get("[data-test-inventory-echoes-search]").type("x");
+    cy.location("search").should("eq", "?q=drakex");
+    cy.get("[data-test-inventory-echoes-search]").should("have.value", "drakex");
+  });
+
   it("opens the plain inventory from a link whose filters it does not have", () => {
     cy.visit("/inventory?set=NoSuchSet", seed);
     cy.get("[data-test-inventory-echo-tile]", { timeout: 30000 }).should("have.length", 20);

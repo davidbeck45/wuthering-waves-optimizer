@@ -217,6 +217,9 @@ export function useInventoryQueryState(refs: InventoryQueryRefs, o: InventoryQue
     });
   }
 
+  /** our keys as each replace() still on its way wrote them: their arrival is not a navigation to follow, even when
+   *  a keystroke has moved the search on since */
+  const pending: string[] = [];
   function write(): void {
     if (!ready || route.path !== path) return;
     const ours = inventoryQueryFor(read(refs), limits());
@@ -226,6 +229,7 @@ export function useInventoryQueryState(refs: InventoryQueryRefs, o: InventoryQue
     const same =
       INVENTORY_QUERY_KEYS.every((k) => (one(route.query[k]) ?? undefined) === ours[k]);
     if (same) return;
+    pending.push(JSON.stringify(ours));
     void router.replace({ query: next });
   }
   watch(
@@ -233,4 +237,46 @@ export function useInventoryQueryState(refs: InventoryQueryRefs, o: InventoryQue
     () => write(),
     { deep: true, flush: "post" },
   );
+
+  // A navigation to this same page that changes the query (the nav's Inventory link while a filter is on, Back or
+  // Forward between two such entries, a link pasted into the address bar of the open page) keeps the component, so
+  // without this the list stayed filtered under a plain address, and a reload then lost the filters. The filters now
+  // follow the address: a key it leaves out goes back to its default. Our own replace() matches the refs and is skipped.
+  watch(
+    () => route.query,
+    (query) => {
+      if (!ready || route.path !== path) return;
+      const incoming = Object.fromEntries(
+        INVENTORY_QUERY_KEYS.flatMap((k) => (one(query[k]) === null ? [] : [[k, one(query[k])]])),
+      );
+      const mine = pending.indexOf(JSON.stringify(incoming));
+      if (mine >= 0) {
+        pending.splice(0, mine + 1);
+        return;
+      }
+      const ours = inventoryQueryFor(read(refs), limits());
+      if (INVENTORY_QUERY_KEYS.every((k) => (one(query[k]) ?? undefined) === ours[k])) return;
+      const v = parseInventoryQuery(query, limits());
+      apply(refs, { ...defaults(o), ...v, flags: v.flags ?? defaults(o).flags });
+      // Ryan's filter watcher sends the page to 1 first; the address's page is set after it
+      void nextTick(() => {
+        refs.page.value = Math.min(v.page ?? 1, Math.max(1, o.totalPages.value));
+      });
+    },
+  );
+}
+
+function defaults(o: Pick<InventoryQueryOptions, "cvMax" | "rvMax">): Omit<InventoryQueryValues, "page"> {
+  return {
+    q: "",
+    set: null,
+    cost: null,
+    main: null,
+    sub: [],
+    flags: Object.fromEntries(INVENTORY_FLAGS.map((f) => [f, false])) as Record<InventoryFlag, boolean>,
+    cvMin: 0,
+    cvMax: o.cvMax,
+    rvMin: 0,
+    rvMax: o.rvMax,
+  };
 }
