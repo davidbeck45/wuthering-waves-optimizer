@@ -2,7 +2,7 @@
   <div ref="barEl" class="wt-account-bar relative z-30 border-b border-base-300 bg-base-100 px-3 py-1.5 text-sm" :class="{ 'wt-account-bar--compact': compact }" data-test-rankings-account-bar>
     <!-- consistency-01: the switch Account and My roster carry, so the third page of the three has it too. Not on a phone:
          there the bar is one row and the first screen belongs to the teams (the bottom bar and Tools+ reach the other two) -->
-    <PageGroupTabs v-if="!compact" current="rankings" class="mb-1.5" />
+    <PageGroupTabs v-if="!compact" current="rankings" class="wt-rank-group mb-1.5" />
     <div class="flex items-start gap-2">
       <div class="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1.5">
         <!-- the one state control: My account, or one of Riley's investment tiers (his Team Cost box, hidden) -->
@@ -990,5 +990,13 @@ function forgetView(): void {
 .wt-howto b {
   color: oklch(var(--bc));
   font-weight: 600;
+}
+/* a phone on its side is 915 px wide, so the bar is the desktop one: the page switch took a row of the 412 px, and the
+   teams started a screen further down (responsive-01's height rule in RankingsView.vue); the bottom bar and Tools+ reach
+   the other two pages there, as on a phone upright */
+@media (max-height: 520px) {
+  .wt-rank-group {
+    display: none;
+  }
 }
 </style>

@@ -21,4 +21,20 @@ describe("/rankings on a phone on its side (responsive-01)", () => {
       expect(r.bottom, "first row's bottom").to.be.at.most(412);
     });
   });
+
+  // batch 21 second check: at 915 px the bar is the desktop one, and the Account · My roster · Team rankings switch took
+  // a row of the 412 px above the teams
+  it("at 915 × 412 the page switch gives its row to the teams; at 1440 × 900 it shows", () => {
+    cy.viewport(915, 412);
+    cy.visit("/rankings#tc=r1m", {
+      onBeforeLoad(win: Window) {
+        win.localStorage.setItem("character", configOptimizer.data.character);
+        win.localStorage.setItem("inventory", configOptimizer.data.inventory);
+      },
+    });
+    cy.get("[data-test-rankings-account-bar]", { timeout: 60000 }).should("be.visible");
+    cy.get("[data-test-rankings-account-bar] [data-test-page-group]").should("not.be.visible");
+    cy.viewport(1440, 900);
+    cy.get("[data-test-rankings-account-bar] [data-test-page-group]").should("be.visible");
+  });
 });
