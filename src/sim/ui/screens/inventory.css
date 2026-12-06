@@ -42,3 +42,23 @@
 :is([data-theme="light"], [data-theme="pastel"], [data-theme="nord"]) .inventory__content :is(.text-yellow-600, .text-yellow-500) {
   color: theme("colors.yellow.800");
 }
+
+/* inventory-03 (batch 21): on the three light themes the 5-star echo name was amber-300 on white (1.44:1, 1.25:1 on nord,
+   every 5-star card) and the outlined Delete button's red read 3.08:1. Amber 800 keeps the gold family at 6:1 or better;
+   Delete takes the theme's error colour as text (a11y.css corrects its lightness). The gold stays on the dark themes. */
+:is([data-theme="light"], [data-theme="pastel"], [data-theme="nord"]) .inventory__content .echo__tile .text-amber-300 {
+  color: theme("colors.amber.800");
+}
+:is([data-theme="light"], [data-theme="pastel"], [data-theme="nord"]) .inventory__content .btn-error.btn-outline:not(:hover) {
+  color: var(--wt-text-er);
+}
+
+/* inventory-03 (batch 21): Ryan's CV and Echo Rating badges have fixed colours on every theme: white on green-500
+   (2.28:1), black on purple-600 (3.9:1) and black on blue-600 (4.06:1). Swap the text to the side that reads: dark text on
+   green (8:1 or better), white on purple and blue (5:1 or better). */
+.inventory__content .badge.bg-green-500.text-white {
+  color: theme("colors.green.950");
+}
+.inventory__content .badge:is(.bg-purple-600, .bg-blue-600).text-black {
+  color: theme("colors.white");
+}

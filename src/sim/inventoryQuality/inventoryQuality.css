@@ -151,7 +151,8 @@
 }
 
 .iq-roll--great {
-  color: oklch(var(--p));
+  /* a11y.css's corrected primary: pastel's own primary, mixed below, read 3.5:1 on the chip (batch 21, inventory-03) */
+  color: var(--wt-text-p);
 }
 .iq-roll--good {
   color: oklch(var(--su));
@@ -163,7 +164,7 @@
   color: oklch(var(--er));
 }
 html[data-theme-style="light"] .iq-roll--great {
-  color: color-mix(in oklch, oklch(var(--p)) 75%, black);
+  color: color-mix(in oklch, var(--wt-text-p) 75%, black);
 }
 html[data-theme-style="light"] .iq-roll--good {
   color: color-mix(in oklch, oklch(var(--su)) 62%, black);
