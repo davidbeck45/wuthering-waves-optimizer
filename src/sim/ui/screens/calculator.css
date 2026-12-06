@@ -114,3 +114,14 @@
 [data-test-optimizer-workspace-results] [data-test-optimizer-workspace-leaderboard-row]:not([data-test-optimizer-workspace-leaderboard-row="0"]) > .flex-1.truncate {
   visibility: hidden;
 }
+
+/* 11. Phone, Character tab: Forte "Max All" and the stat-bonus chips are DaisyUI btn-xs, 31 px tall at 130 % text, a
+      near miss for a thumb (audit a11y-10, the calculator part). 40 px tall, no wider. Matches on `/`: 1 Max All and
+      one per stat-bonus chip on the Character tab; 0 elsewhere (the hooks are the calculator's own). */
+@media (max-width: 767px) {
+  [data-test-workspace-forte-max-all].btn,
+  [data-test-workspace-stat-bonus].btn {
+    min-height: 40px;
+    height: auto;
+  }
+}

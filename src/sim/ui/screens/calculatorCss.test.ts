@@ -56,4 +56,12 @@ describe("calculator.css", () => {
     expect(rule!.toString()).toContain("visibility: hidden");
     expect(rule!.toString()).not.toContain("display: none");
   });
+
+  it("gives Forte Max All and the stat-bonus chips 40 px on a phone only (a11y-10)", () => {
+    const rule = rules.find((r) => r.selector.includes("[data-test-workspace-forte-max-all]"));
+    expect(rule).toBeDefined();
+    expect(rule!.selector).toContain("[data-test-workspace-stat-bonus]");
+    expect(inMedia(rule!)).toBe(true);
+    expect(rule!.toString()).toContain("min-height: 40px");
+  });
 });
