@@ -1,5 +1,6 @@
 // Wuthering Tools+ automatic backups — what is inside one, in the words the list uses: characters, saved builds,
 // echoes, teams, pulls. Read from the stores as stored text (a capture) or already parsed (a file on its way in).
+import { fmtInt } from "../display/format";
 import { CONVENE_HISTORY_KEY, decodeConveneHistory } from "../convene/gachaImport";
 import type { Capture } from "./backupFile";
 import type { BackupCounts } from "./backupStore";
@@ -25,13 +26,15 @@ export function pullCount(raw: string | null | undefined): number | null {
   return Object.values(history.history.players).reduce((n, p) => n + Object.values(p.pools).reduce((m, rows) => m + rows.length, 0), 0);
 }
 
-/** A character counts once a weapon is equipped: My account's "set up" (myRankings/rankRoster.ts `isSetUp`). */
+/** `characters` counts a character once a weapon is equipped: My account's "set up" (myRankings/rankRoster.ts `isSetUp`).
+ *  `total` counts every character record, set up or not: the number the player owns (account-03: "24 characters" of 39). */
 export function countsOf(stores: { character: unknown; inventory: unknown; teamRotations: unknown }, pullsRaw: string | null | undefined): BackupCounts {
   const characters = Object.values(record(parsed(stores.character)?.characters) ?? {}).filter((c) => record(c));
   const echoes = parsed(stores.inventory)?.echoes;
   const teams = parsed(stores.teamRotations)?.teams;
   return {
     characters: characters.filter((c) => Boolean(c.weapon)).length,
+    total: characters.length,
     builds: characters.reduce((n, c) => n + (Array.isArray(c.builds) ? c.builds.length : 0), 0),
     echoes: Array.isArray(echoes) ? echoes.length : 0,
     teams: Array.isArray(teams) ? teams.length : 0,
@@ -47,9 +50,12 @@ export const captureCounts = (capture: Pick<Capture, "data" | "keys">): BackupCo
  *  something. */
 export const isEmptyAccount = (c: BackupCounts): boolean => !c.characters && !c.echoes && !c.teams && c.pulls === 0;
 
-/** "12 characters · 251 echoes · 9 teams · 14 saved builds · 480 pulls": each number with its noun. */
+/** "39 characters (24 set up) · 251 echoes · 9 teams · 14 saved builds · 480 pulls": each number with its noun. A backup
+ *  taken before `total` was counted says "24 characters set up", the one number it knows. */
 export function countsText(c: BackupCounts): string {
   // a number never wraps away from its noun (no-break spaces), so a narrow phone breaks the line between items
-  const n = (count: number, one: string, many = `${one}s`): string => `${count.toLocaleString("en-US")} ${count === 1 ? one : many}`.replace(/ /g, "\u00a0");
-  return [n(c.characters, "character"), n(c.echoes, "echo", "echoes"), n(c.teams, "team"), n(c.builds, "saved build"), c.pulls === null ? "a\u00a0pull\u00a0history" : n(c.pulls, "pull")].join(" · ");
+  const n = (count: number, one: string, many = `${one}s`): string => `${fmtInt(count)} ${count === 1 ? one : many}`.replace(/ /g, "\u00a0");
+  const characters =
+    c.total === undefined ? `${n(c.characters, "character")}\u00a0set\u00a0up` : c.total === c.characters ? n(c.total, "character") : `${n(c.total, "character")} (${fmtInt(c.characters)}\u00a0set\u00a0up)`;
+  return [characters, n(c.echoes, "echo", "echoes"), n(c.teams, "team"), n(c.builds, "saved build"), c.pulls === null ? "a\u00a0pull\u00a0history" : n(c.pulls, "pull")].join(" · ");
 }

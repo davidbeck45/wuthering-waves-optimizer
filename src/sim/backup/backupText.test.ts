@@ -7,7 +7,7 @@ import { KEEP_DAILY, KEEP_OTHERS, KEEP_WEEKLY } from "./retention";
 
 const NOW = new Date(2026, 10, 16, 15, 30).getTime();
 const at = (d: number, h: number, m = 0): number => new Date(2026, 10, d, h, m).getTime();
-const counts = { characters: 12, builds: 14, echoes: 251, teams: 9, pulls: 480 };
+const counts = { characters: 12, total: 39, builds: 14, echoes: 251, teams: 9, pulls: 480 };
 
 describe("when and how old", () => {
   it("today, yesterday, then the date", () => {
@@ -41,7 +41,7 @@ describe("the confirms say what will happen", () => {
     const c = restoreConfirm(at(12, 14, 2), counts, { keeps: true, plus: true, nowMs: NOW });
     expect(c.title).toBe("Restore this backup?");
     expect(c.message).toMatch(/replaces your characters and their saved builds, your echoes and your teams with the backup of /);
-    expect(c.message.replace(/\u00a0/g, " ")).toContain("12 characters · 251 echoes · 9 teams · 14 saved builds · 480 pulls");
+    expect(c.message.replace(/\u00a0/g, " ")).toContain("39 characters (12 set up) · 251 echoes · 9 teams · 14 saved builds · 480 pulls");
     expect(c.message).toMatch(/Today's account is saved first as a backup of its own \("Before a restore"\)/);
     expect(c.items).toEqual(["Pull history: merged. Pulls are added, none are removed.", "Logged Tower clears and Echo plan: back to that backup's."]);
     expect(c.confirmLabel).toBe("Restore");

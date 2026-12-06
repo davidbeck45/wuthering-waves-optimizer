@@ -17,6 +17,8 @@ export type BackupReason = "daily" | "manual" | "before-import" | "before-restor
 export interface BackupCounts {
   /** characters with a weapon equipped: My account's "set up" */
   characters: number;
+  /** every character record, set up or not; absent in a backup taken before batch 21 */
+  total?: number;
   /** the saved builds of all characters (Ryan's builds list) */
   builds: number;
   echoes: number;
