@@ -2,6 +2,7 @@
 // paints it at once instead of scoring again. "A new tab" here = sessionStorage cleared, then a reload (module memory
 // goes with the reload): only the saved results can answer. The support file deletes the database before each test.
 import { configOptimizer } from "./calculator/data/Cartethyia/data";
+import { BENCHMARK_AGAIN, RANK_AGAIN } from "../../src/sim/display/terms";
 import * as fixtureModule from "../../src/sim/echoLab/__fixtures__/echoLabAccount.json";
 
 // Cypress's webpack hands JSON over as the module itself (no default export)
@@ -222,6 +223,7 @@ describe("saved results", () => {
     cy.window().its("__seen").should("include", "live");
 
     // Recompute scores it fresh: the saved note goes
+    cy.get("[data-test-my-rankings-compute]").first().should("contain.text", RANK_AGAIN);
     cy.get("[data-test-my-rankings-compute]").first().click();
     cy.get("[data-test-my-rankings-status]", { timeout: 120000 }).should("have.attr", "data-status", "live").and("not.have.attr", "data-saved-result");
     cy.get("[data-test-my-rankings-progress]").should("not.contain.text", "data unchanged");
@@ -408,6 +410,7 @@ describe("saved results", () => {
 
     // the solver is back: Re-run asks again in this page load, and the figures are kept
     cy.intercept("**/src/sim/rankings/solver.worker.ts*", (req) => req.continue());
+    cy.get("[data-test-echo-lab-benchmark-run]").should("contain.text", BENCHMARK_AGAIN);
     cy.get("[data-test-echo-lab-benchmark-run]").click();
     cy.get("[data-test-echo-lab-floors-missing]", { timeout: 90000 }).should("not.exist");
     waitSaved("echoLab", (values) => values.some((v) => v.benchmarks), 30000).should("eq", true);

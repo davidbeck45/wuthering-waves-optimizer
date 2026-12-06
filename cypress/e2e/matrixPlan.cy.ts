@@ -5,6 +5,7 @@
 // next visit; the empty state; every text at AA in four themes; a phone at 360 px and at 412 px with 130 % text. No
 // figure of the engine is pinned.
 import { configOptimizer } from "./calculator/data/Cartethyia/data";
+import { SOLVE_AGAIN } from "../../src/sim/display/terms";
 
 const PREFS = "wtplus:matrix:prefs";
 const SOLVE = { timeout: 120000 };
@@ -258,6 +259,7 @@ describe("Matrix plan (/matrix)", () => {
       shown().then((again) => expect(again).to.deep.equal(first));
     });
     // Recompute solves it fresh
+    cy.get("[data-test-matrix-recompute]").should("contain.text", SOLVE_AGAIN);
     cy.get("[data-test-matrix-recompute]").click();
     cy.get("[data-test-matrix-progress]").should("exist");
     // the card says what leaving does: the solve lives with the page (matrix-endgame-01)

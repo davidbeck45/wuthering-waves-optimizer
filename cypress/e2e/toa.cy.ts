@@ -3,6 +3,7 @@
 // empty state without an account, the newest season with the floor HP its file ships, the same season before its
 // floor HP is published, and the stale-season banner once the newest shipped season has ended.
 import { configOptimizer } from "./calculator/data/Cartethyia/data";
+import { CHECK_AGAIN } from "../../src/sim/display/terms";
 
 const v3 = (withAccount: boolean) => ({
   onBeforeLoad(win: Window) {
@@ -181,6 +182,7 @@ describe("ToA clear check (/endgame)", () => {
       cy.get("@row").find("[data-test-toa-crests]").should("have.attr", "data-test-toa-crests").and("match", /^[0-3]$/);
     }
     cy.get("[data-test-toa-recompute]").should("not.be.disabled");
+    cy.get("[data-test-toa-recompute]").should("contain.text", CHECK_AGAIN);
     // and the plan is made: it was withheld while a floor waited for its HP
     cy.get('[data-test-toa-tab="plan"]').click();
     cy.get("[data-test-toa-plan-empty]").should("not.exist");
