@@ -209,6 +209,36 @@ describe("Riley's team table from the keyboard (rankings-01)", () => {
     });
   });
 
+  // The read of that fix (review-fix2 #1): a press has a moment of its own (1.5 s) in which a draw gives the focus
+  // back, and the same Enter outlived it. If the pressed control is gone when Enter is pressed and comes back in the
+  // next draw, the caret left the search box again. (On a machine too slow to do all of this inside the 1.5 s the
+  // case passes either way: it can show the fault, never a false one.)
+  it("Enter on the bare page also ends a press's own moment: the control coming back does not take the caret", () => {
+    cy.visit("/rankings#tc=s6r5&r=Cartethyia", seed);
+    loaded();
+    const heading = ".skittle-root .tgrid .thead .slothead[data-slot=1]";
+    cy.get(heading).then(($h) => {
+      const wasOpen = $h.hasClass("open");
+      cy.get(heading).focus();
+      cy.focused().trigger("keydown", { key: "Enter", bubbles: true });
+      cy.get(heading).should(wasOpen ? "not.have.class" : "have.class", "open");
+      cy.focused().should("have.class", "slothead");
+      // a draw in two steps: the heading is gone, then back
+      let put = (): void => undefined;
+      cy.get(heading).then(($now) => {
+        const el = $now[0]!;
+        const parent = el.parentNode!;
+        const next = el.nextSibling;
+        put = () => parent.insertBefore(el, next);
+        el.remove();
+      });
+      cy.press(Cypress.Keyboard.Keys.ENTER);
+      cy.then(() => put());
+      cy.wait(100); // the passes have run
+      cy.get(".skittle-root #optionSearch").should("have.focus");
+    });
+  });
+
   it("after a Tab out of the search box, a draw does not put the caret back in it wherever focus went next", () => {
     cy.visit("/rankings#tc=s6r5&r=Cartethyia", seed);
     loaded();

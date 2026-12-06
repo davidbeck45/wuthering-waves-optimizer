@@ -901,7 +901,7 @@ let keyPlace: string | null = null;
 let byKeyboard = false;
 let lastKeyAt = -Infinity;
 const KEY_RESTORE_MS = 2000;
-const MODIFIER_KEYS = new Set(["Shift", "Control", "Alt", "Meta", "AltGraph", "CapsLock"]);
+const MODIFIER_KEYS = new Set(["Shift", "Control", "Alt", "Meta", "AltGraph", "CapsLock", "OS", "Fn", "FnLock", "Hyper", "Super", "NumLock", "ScrollLock", "Symbol", "SymbolLock"]);
 /** Enter or Space on one of his controls: the press `onTableKey` turns into his click */
 const isPress = (e: KeyboardEvent): boolean => (e.key === "Enter" || e.key === " ") && !!(e.target as Element | null)?.matches?.(".skittle-root [data-wt-key]");
 const onAnyKey = (e: KeyboardEvent): void => {
@@ -914,7 +914,12 @@ const onAnyKey = (e: KeyboardEvent): void => {
   // search bar and stops the browser's step.
   if (e.key === "Tab" && !e.ctrlKey && !e.altKey && !e.metaKey && refocusLost(keyPlace, { fromSearch: false, onScreen: true })) e.stopPropagation();
   lastKeyAt = performance.now();
-  if (!isPress(e)) keyPlace = null;
+  // any key but a press ends both memories: the place, and the last press's own moment (`keyRefocus`, which a key
+  // whose travel was stopped, this Tab among them, or an Enter beside his controls never reached `onTableKey` to end)
+  if (!isPress(e)) {
+    keyPlace = null;
+    keyRefocus = null;
+  }
 };
 const onTableFocusIn = (e: FocusEvent): void => {
   const target = e.target as HTMLElement | null;
