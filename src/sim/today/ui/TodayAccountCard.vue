@@ -49,7 +49,7 @@
 // Wuthering Tools+ — the "For your account" card on /today: the saved invest plan (account/investCache.ts readSavedPlan)
 // for the account as it is now, read through the same ranking fingerprint /account files it under. A plan saved for
 // an older state of the account is a miss: the card then says where the list is worked out, never an old figure.
-import { computed, onBeforeUnmount, ref, toRaw, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, toRaw, watch } from "vue";
 import { storeToRefs } from "pinia";
 import { RouterLink } from "vue-router";
 import { useCharacterStore } from "../../../stores/character";
@@ -76,17 +76,22 @@ const fingerprint = computed(() =>
 /** undefined while reading, null on a miss */
 const saved = ref<{ plan: InvestPlan; savedAt: number } | null | undefined>(undefined);
 let gen = 0;
-watch(
-  fingerprint,
-  async (fp) => {
-    const mine = ++gen;
-    if (!fp) return void (saved.value = null);
-    saved.value = undefined;
-    const hit = await readSavedPlan(fp).catch(() => null);
-    if (mine === gen) saved.value = hit;
-  },
-  { immediate: true },
-);
+/** quiet: keep what is shown while the read runs (a re-read when the tab comes back, no "Reading…" flash) */
+async function read(fp: string, quiet = false): Promise<void> {
+  const mine = ++gen;
+  if (!fp) return void (saved.value = null);
+  if (!quiet) saved.value = undefined;
+  const hit = await readSavedPlan(fp).catch(() => null);
+  if (mine === gen) saved.value = hit;
+}
+watch(fingerprint, (fp) => void read(fp), { immediate: true });
+// /account may work the plan out in another tab while this one is open: read again when the player comes back to it
+// (a change to the account itself reaches this tab through the stores, crossTabSync.ts, and moves the fingerprint)
+const onVisible = (): void => {
+  if (document.visibilityState === "visible" && fingerprint.value) void read(fingerprint.value, true);
+};
+onMounted(() => document.addEventListener("visibilitychange", onVisible));
+onBeforeUnmount(() => document.removeEventListener("visibilitychange", onVisible));
 
 const investBy = (() => {
   try {

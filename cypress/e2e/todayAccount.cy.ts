@@ -76,6 +76,16 @@ describe("/today: For your account (the saved invest plan)", () => {
     cy.get("[data-test-today-account-open]").should("have.attr", "href", "/account");
   });
 
+  // /account worked the plan out in another tab while /today stayed open: coming back to the tab shows it, no reload
+  // (the card read once at mount and kept "once My account has worked them out" until a reload, batch 21 check)
+  it("shows a plan saved from another tab when the player comes back to this one", () => {
+    cy.visit("/today", seed(labAccount));
+    cy.get("[data-test-today-account-missing]", { timeout: 15000 }).should("exist");
+    savePlanForAccountNow([item(FIRST, "sequence", 0.2, 0.012)]);
+    cy.document().then((doc) => doc.dispatchEvent(new Event("visibilitychange")));
+    cy.get("[data-test-today-account-list] a", { timeout: 15000 }).should("have.length", 1).and("contain.text", "+1.2%");
+  });
+
   it("a plan saved for this account: its top three by team gain, how old, each opening the character on /account; a change to the account hides it", () => {
     // a phone: the room of the list is checked at 360 px (Cypress's 15 px scrollbar makes it 345)
     cy.viewport(360, 780);
