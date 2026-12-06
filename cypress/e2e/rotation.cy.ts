@@ -230,7 +230,9 @@ describe("rotation view", () => {
           .should("match", withMembers)
           .and("match", /^\/rotation#team=/);
         cy.get("[data-test-rankings-rotation]").click();
-        cy.location("pathname").should("eq", "/rotation");
+        // /rotation's code loads on this first press: 5.0 s on a cold dev server at load 100 (measured with router
+        // hooks: the push starts at once and lands, nothing cancels it), past Cypress's 4 s default
+        cy.location("pathname", { timeout: 30000 }).should("eq", "/rotation");
         cy.location("hash").should("match", withMembers);
       });
     cy.get("[data-test-rotation-cue]", { timeout: 90000 }).should("be.visible");
