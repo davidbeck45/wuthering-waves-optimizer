@@ -239,20 +239,20 @@
           <div class="wv-sheet__group">
             <div class="wv-sheet__label">Measure</div>
             <div class="wv-sheet__seg">
-              <button v-for="s in SCOPES" :key="s.key" type="button" class="btn btn-sm" :class="prefs.scope === s.key ? 'btn-primary' : 'btn-ghost'" :data-test-weapons-sheet-scope="s.key" @click="prefs.scope = s.key">{{ s.label }}</button>
+              <button v-for="s in SCOPES" :key="s.key" type="button" class="btn btn-sm" :class="prefs.scope === s.key ? 'btn-primary' : 'btn-ghost'" :aria-pressed="prefs.scope === s.key" :data-test-weapons-sheet-scope="s.key" @click="prefs.scope = s.key">{{ s.label }}</button>
             </div>
             <p class="wv-sheet__hint">{{ SCOPES.find((s) => s.key === prefs.scope)?.title }}</p>
           </div>
           <div class="wv-sheet__group">
             <div class="wv-sheet__label">Sort by</div>
             <div class="wv-sheet__seg">
-              <button v-for="o in SORTS" :key="o.key" type="button" class="btn btn-sm" :class="prefs.sort === o.key ? 'btn-primary' : 'btn-ghost'" :data-test-weapons-sheet-sort="o.key" @click="prefs.sort = o.key">{{ o.label }}</button>
+              <button v-for="o in SORTS" :key="o.key" type="button" class="btn btn-sm" :class="prefs.sort === o.key ? 'btn-primary' : 'btn-ghost'" :aria-pressed="prefs.sort === o.key" :data-test-weapons-sheet-sort="o.key" @click="prefs.sort = o.key">{{ o.label }}</button>
             </div>
           </div>
           <div class="wv-sheet__group">
             <div class="wv-sheet__label">Show</div>
             <div class="wv-sheet__seg">
-              <button v-for="f in FILTERS" :key="f.key" type="button" class="btn btn-sm" :class="prefs.filter === f.key ? 'btn-primary' : 'btn-ghost'" :data-test-weapons-sheet-filter="f.key" @click="prefs.filter = f.key">{{ f.label }} ({{ counts[f.key] }})</button>
+              <button v-for="f in FILTERS" :key="f.key" type="button" class="btn btn-sm" :class="prefs.filter === f.key ? 'btn-primary' : 'btn-ghost'" :aria-pressed="prefs.filter === f.key" :data-test-weapons-sheet-filter="f.key" @click="prefs.filter = f.key">{{ f.label }} ({{ counts[f.key] }})</button>
             </div>
           </div>
           <label v-if="notSetUp.length" class="wv-sheet__row">

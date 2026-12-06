@@ -243,6 +243,8 @@ describe("weapon value", () => {
       cy.get("[data-test-weapons-sheet]").should("have.css", "touch-action", "none");
       cy.get(".wv-sheet__panel").should("have.css", "overscroll-behavior-y", "contain");
       cy.get('[data-test-weapons-sheet-scope="own"]').click();
+      // the chosen option is said, not only coloured
+      cy.get('[data-test-weapons-sheet-scope="own"]').should("have.attr", "aria-pressed", "true");
       cy.get("[data-test-weapons-sheet-close]").click();
       cy.get("[data-test-weapons-sheet]").should("not.exist");
       cy.focused().should("have.attr", "data-test-weapons-options");
