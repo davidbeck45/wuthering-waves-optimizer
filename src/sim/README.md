@@ -7383,3 +7383,8 @@ Not built tonight: the merge and absorption rows' "You have N echoes to feed" (i
 - **Echo Lab's "‹ Inventory"** returns to the inventory address the player came from (`history.state.back`, kept by
   vue-router through Echo Lab's own `replace()`), with its search, filters and page; from anywhere else it is the
   plain `/inventory` (`inventoryBackLink`). Tests: `echoLab/lastImport.test.ts`, `cypress/e2e/echoLabBack.cy.ts`.
+- **Build my team's "Last opened"** (ideas-12, first part): the saved team this tab last opened a plan for sorts first
+  in the pick list, marked "Last opened" (`useBuildTeam.ts` `LAST_TEAM_KEY`, sessionStorage in try/catch, written
+  when a `team=` request resolves; a `members=` request has no row in the list to mark). It goes with Delete your data
+  (its STORAGE_RULES row). The saved plan itself (a `savedSlot("buildTeamPlan")` painted on return) is not built yet.
+  Tests: `buildTeam/lastTeam.test.ts`, `cypress/e2e/buildTeamLast.cy.ts`.
