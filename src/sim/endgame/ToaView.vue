@@ -299,6 +299,11 @@ const progressValue = computed(() => {
 </script>
 
 <style scoped>
+/* the title stays at the top of its row, where every other page has it: centred against the tall season card it sat
+   about 25 px lower at 1440 px, and jumped moving between pages */
+.toa :deep(.plus-head__title) {
+  align-self: flex-start;
+}
 /* the season card sits in the header's actions: on a phone it takes the row, so its region picker keeps one line */
 @media (max-width: 639.98px) {
   .toa :deep(.plus-head__actions) {
