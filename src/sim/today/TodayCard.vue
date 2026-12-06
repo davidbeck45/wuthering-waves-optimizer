@@ -163,4 +163,37 @@ const moreSoon = computed(() => Math.max(0, t.buckets.value.endingSoon.length - 
     font-size: 0.82rem;
   }
 }
+/* a narrow phone at large text: three columns gave "WAVEPLATES" 71 px for 91 and wrapped "DAILY RESET" (batch 21 audit,
+   account-08): two by two — the resets, then Waveplates and what ends soon */
+@media (max-width: 419px) {
+  .td-strip {
+    grid-template-columns: auto repeat(2, minmax(0, 1fr));
+  }
+  .td-strip__item--wide {
+    grid-column: auto;
+  }
+  .td-strip__icon {
+    grid-row: span 2;
+  }
+  .td-strip__go {
+    grid-column: 3;
+    grid-row: auto;
+  }
+  .td-strip__label {
+    letter-spacing: 0.03em;
+    overflow-wrap: anywhere;
+  }
+  /* an event's name, its time left and "+n" did not fit half a strip on one line: the time goes under the name */
+  .td-strip__item--wide .td-strip__value {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  .td-strip__item--wide .td-strip__value > .truncate {
+    max-width: 100%;
+  }
+  /* "nothing in 3 days" ran 7 px past the strip */
+  .td-strip__value--muted {
+    white-space: normal;
+  }
+}
 </style>

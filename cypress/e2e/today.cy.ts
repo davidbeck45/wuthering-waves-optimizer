@@ -289,5 +289,24 @@ describe("Today", () => {
     cy.get("[data-test-today-card]").should("be.visible").and("contain.text", "Daily reset").and("contain.text", "full 00:00");
     cy.get("[data-test-today-card]").click();
     cy.location("pathname").should("eq", "/today");
+    // the strip on a 360 px phone at 130 %: every label fits its column ("WAVEPLATES" had 71 px for 91, account-08)
+    cy.viewport(360, 780);
+    cy.visit("/account", {
+      ...s,
+      onLoad(win: Window) {
+        const style = win.document.createElement("style");
+        style.textContent = "html { font-size: 130%; }";
+        win.document.head.appendChild(style);
+      },
+    });
+    cy.get("[data-test-today-card]").should("be.visible");
+    cy.get("[data-test-today-card]").then(($card) => {
+      const card = $card[0].getBoundingClientRect();
+      expect($card[0].scrollWidth, "strip width").to.be.at.most($card[0].clientWidth + 1);
+      for (const label of $card[0].querySelectorAll<HTMLElement>(".td-strip__label")) {
+        expect(label.scrollWidth, `"${label.textContent}" fits`).to.be.at.most(label.clientWidth);
+        expect(label.getBoundingClientRect().right, `"${label.textContent}" inside the strip`).to.be.at.most(card.right);
+      }
+    });
   });
 });
