@@ -414,28 +414,23 @@ describe("The team damage pop-up on Team rankings reads on all nine themes", () 
   it("every member's name in the pop-up reads at 4.5:1", () => {
     cy.viewport(1440, 900);
     cy.visit("/rankings#tc=r1m", seed({ theme: "light" }));
-    cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
-    cy.get(".skittle-root .trow:not(.thead) .c.teamdpr", { timeout: 180000 }).should("have.length.greaterThan", 3);
-    // his table can redraw while the last solves land, which drops a pop-up pinned a moment before: press until it stays
-    const openPop = (tries: number): void => {
-      cy.document().then((doc) => {
-        if (doc.querySelector(".pop.dpr .rtrow:not(.rthead) .c.name")) return;
-        expect(tries, "presses left to open the pop-up").to.be.greaterThan(0);
-        cy.get(".skittle-root .trow:not(.thead) .c.teamdpr").first().click();
-        cy.wait(1500); // a pause between presses, not proof: the check above reads the DOM
-        openPop(tries - 1);
-      });
-    };
-    openPop(8);
-    cy.get(".pop.dpr .rtrow:not(.rthead) .c.name", LAZY).should("have.length.at.least", 3);
+    cy.get(".skittle-root", LAZY).should("exist");
     cy.document().then((doc) => {
       const still = doc.createElement("style");
       still.textContent = "* { transition: none !important; }";
       doc.head.appendChild(still);
+      // a copy of what his page puts on <body> (panels.ts): opening the real one needs his hover-then-press, which
+      // Cypress's click does not give; this reads the stylesheet alone
+      doc.body.insertAdjacentHTML(
+        "beforeend",
+        '<div class="pop dpr" data-test-sweep style="position:fixed;top:0;left:0;background:var(--surface)"><div class="rtable dpr"><div class="rtrow">' +
+          '<div class="c name" style="--mem:#eae477">Lynae</div></div><div class="rtrow"><div class="c name" style="--mem:#c9d2de">Tune Break</div></div>' +
+          '<div class="rtrow"><div class="c name" style="--mem:#ea5d64">Lupa</div></div></div></div>',
+      );
     });
     for (const [theme, style] of THEMES) {
       setTheme(theme, style);
-      cy.get(".pop.dpr .rtrow:not(.rthead):not(.total) .c.name").then(($names) => {
+      cy.get("[data-test-sweep] .rtrow .c.name").then(($names) => {
         for (const el of [...$names]) expect(contrastOf(el), `${theme}: "${(el.textContent ?? "").trim()}"`).to.be.at.least(4.5);
       });
     }
@@ -448,17 +443,22 @@ describe("A 4-star weapon's name on Team rankings reads on all nine themes", () 
   it("every purple weapon name in the table reads at 4.5:1", () => {
     cy.viewport(1440, 900);
     cy.visit("/rankings", seed({ theme: "dark" }));
-    cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
-    cy.get('.skittle-root .trow .c.option[style*="#a45ee8" i]', { timeout: 180000 }).should("have.length.at.least", 1);
+    cy.get(".skittle-root", LAZY).should("exist");
     cy.document().then((doc) => {
       const still = doc.createElement("style");
       still.textContent = "* { transition: none !important; }";
       doc.head.appendChild(still);
+      // a copy of one of his rows (the test account's table need not hold a 4-star weapon): the stylesheet alone
+      doc.querySelector(".skittle-root")!.insertAdjacentHTML(
+        "afterbegin",
+        '<div data-test-sweep class="tgrid hued"><div class="trow" style="--mem:#896fd6;background:color-mix(in srgb, #896fd6 12%, var(--bg))">' +
+          '<div class="c option" data-kind="weapon" style="--mem:#896fd6;color:#a45ee8">Stringmaster R1</div></div></div>',
+      );
     });
     for (const [theme, style] of THEMES) {
       setTheme(theme, style);
-      cy.get('.skittle-root .trow .c.option[style*="#a45ee8" i]').then(($names) => {
-        for (const el of [...$names].slice(0, 20)) expect(contrastOf(el), `${theme}: "${(el.textContent ?? "").trim()}"`).to.be.at.least(4.5);
+      cy.get('[data-test-sweep] .c.option[style*="#a45ee8" i]').then(($names) => {
+        for (const el of [...$names]) expect(contrastOf(el), `${theme}: "${(el.textContent ?? "").trim()}"`).to.be.at.least(4.5);
       });
     }
   });
@@ -495,9 +495,9 @@ describe("Small marks added tonight read on all nine themes", () => {
     it(`the count chip beside a section title on ${path}`, () => {
       cy.viewport(1440, 900);
       cy.visit(path, seed({ theme: "dark" }));
-      cy.get("main .plus-h1", LAZY).should("be.visible");
+      cy.get(".plus-h1", LAZY).should("be.visible");
       still();
-      cy.get("main").then(($main) => $main[0]!.insertAdjacentHTML("afterbegin", html));
+      cy.get("body").then(($body) => $body[0]!.insertAdjacentHTML("afterbegin", html));
       measure("[data-test-sweep] :is(.acc-count, .mr-count, .bt-count)");
     });
   }
@@ -523,8 +523,8 @@ describe("Small marks added tonight read on all nine themes", () => {
     cy.visit("/whats-new", seed({ theme: "light" }));
     cy.get("html", LAZY).should("have.attr", "data-wt-plus");
     still();
-    cy.get("main").then(($main) => {
-      $main[0]!.insertAdjacentHTML(
+    cy.get("body").then(($body) => {
+      $body[0]!.insertAdjacentHTML(
         "afterbegin",
         '<div data-test-sweep><button type="button" class="btn join-item btn-sm btn-primary"><span>To do</span><span class="font-mono text-xs tabular-nums opacity-70 sm:ml-1">37</span></button></div>',
       );
@@ -537,8 +537,8 @@ describe("Small marks added tonight read on all nine themes", () => {
     cy.visit("/kit/aemeath", seed({ theme: "dark" }));
     cy.get("[data-test-kit-head]", LAZY).should("be.visible");
     still();
-    cy.get("main").then(($main) => {
-      $main[0]!.insertAdjacentHTML(
+    cy.get("body").then(($body) => {
+      $body[0]!.insertAdjacentHTML(
         "afterbegin",
         '<div data-test-sweep class="kit-strip__steps"><button type="button" class="kit-strip__step kit-strip__step--change"><span class="kit-strip__level">S1</span></button></div>',
       );
@@ -557,10 +557,10 @@ describe("Small marks added tonight read on all nine themes", () => {
   it("a plus search box's placeholder (Search what's new)", () => {
     cy.viewport(1440, 900);
     cy.visit("/whats-new", seed({ theme: "light" }));
-    cy.get("main input[placeholder]", LAZY).should("be.visible");
+    cy.get("[data-test-whats-new-search]", LAZY).should("be.visible");
     still();
     // the placeholder's colour on the field's own ground, copied onto a probe the measure can read
-    cy.get("main input[placeholder]").first().then(($input) => {
+    cy.get("[data-test-whats-new-search]").first().then(($input) => {
       const input = $input[0]!;
       const probe = input.ownerDocument.createElement("span");
       probe.setAttribute("data-test-sweep", "");
@@ -569,7 +569,7 @@ describe("Small marks added tonight read on all nine themes", () => {
     });
     for (const [theme, style] of THEMES) {
       setTheme(theme, style);
-      cy.get("main input[placeholder]").first().then(($input) => {
+      cy.get("[data-test-whats-new-search]").first().then(($input) => {
         const input = $input[0]!;
         const win = input.ownerDocument.defaultView!;
         const probe = input.ownerDocument.querySelector<HTMLElement>("[data-test-sweep]")!;
