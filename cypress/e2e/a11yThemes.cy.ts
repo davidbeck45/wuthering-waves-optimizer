@@ -532,6 +532,20 @@ describe("Small marks added tonight read on all nine themes", () => {
     measure("[data-test-sweep] .btn span");
   });
 
+  it("a kit page's sequence step that changes the build (its warning wash under the step's own S1)", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/kit/aemeath", seed({ theme: "dark" }));
+    cy.get("[data-test-kit-head]", LAZY).should("be.visible");
+    still();
+    cy.get("main").then(($main) => {
+      $main[0]!.insertAdjacentHTML(
+        "afterbegin",
+        '<div data-test-sweep class="kit-strip__steps"><button type="button" class="kit-strip__step kit-strip__step--change"><span class="kit-strip__level">S1</span></button></div>',
+      );
+    });
+    measure("[data-test-sweep] .kit-strip__level");
+  });
+
   it("the Tools+ badge on the Backups card in Settings", () => {
     cy.viewport(1440, 900);
     cy.visit("/settings", seed({ theme: "nord" }));

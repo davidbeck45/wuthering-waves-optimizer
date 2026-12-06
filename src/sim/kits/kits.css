@@ -582,8 +582,9 @@
   box-shadow: inset 0 0 0 1px oklch(var(--bc) / 0.12);
   font-variant-numeric: tabular-nums;
 }
+/* a 15 % wash (22 % put the step's own S1 at 4.36 : 1 in dark): the ring is what marks the change */
 .kit-strip__step--change {
-  background: oklch(var(--wa) / 0.22);
+  background: oklch(var(--wa) / 0.15);
   box-shadow: inset 0 0 0 1px oklch(var(--wa) / 0.7);
 }
 /* the state green, mixed toward the text colour so the edge and the ring hold 3 : 1 on the light theme too (plain --su
