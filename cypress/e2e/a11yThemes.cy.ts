@@ -728,4 +728,42 @@ describe("The sweep's last colour misses read on all nine themes", () => {
     copyInto("[data-test-my-rankings-characters] th", '<span data-test-sweep class="mr-pill mr-pill--warn">Reads too high</span>');
     measureAll("[data-test-my-rankings-characters] [data-test-sweep]");
   });
+
+  it("/account's character cards: the grade's percentage, the S/R pills, a maxed S6 R5 and the energy tag", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/account", seed({ theme: "dark" }));
+    cy.get("[data-test-account-card]", LAZY).should("exist");
+    noMotion();
+    // before: the percentage 3.89 on blue, 3.97 on purple, 4.11 on green (every theme); .cc-pill 4.29 to 4.43 in dark;
+    // a maxed "S6 R5" 3.75 to 4.24 in gruvbox
+    const grades = ["green", "blue", "purple", "gold", "red"]
+      .map((c) => `<span class="cc__grade cc__grade--${c}">A<span data-test-sweep class="cc__grade-pct">34%</span></span>`)
+      .join("");
+    copyInto(
+      "[data-test-account-card]",
+      `<div data-test-sweep-wash class="cc__mid">${grades}<span data-test-sweep class="cc-pill">S2</span><span class="cc__up"><span data-test-sweep-max class="cc__up--max">S6 R5</span></span></div>`,
+    );
+    // the measure reads background colours, not gradients: the card's element wash at its top (13 %) as a flat colour
+    // under the copy, for each element (names.ts ELEMENT_COLORS)
+    for (const hex of ["#f0744e", "#41aefb", "#2fd99a", "#b46bff", "#e9cf3f", "#e649a6"]) {
+      cy.get("[data-test-sweep-wash]").then(($wash) => {
+        $wash[0]!.style.background = `color-mix(in oklab, ${hex} 13%, transparent)`;
+      });
+      measureAll("[data-test-account-card] [data-test-sweep]");
+      // the S6 R5 gold in gruvbox, the theme the sweep measured it on; at the wash's very top Spectro reads 4.36 in
+      // dracula and Havoc 4.46 in light (open: on David's cards the page measures clean there)
+      setTheme("gruvbox", "dark");
+      cy.get("[data-test-sweep-max]").then(($max) => expect(contrastOf($max[0]!), `gruvbox ${hex}: "S6 R5"`).to.be.at.least(4.5));
+    }
+  });
+
+  it("/account's energy tag on the upgrades list", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/account", seed({ theme: "dark" }));
+    cy.get("[data-test-account-own]", ENGINE).should("exist");
+    noMotion();
+    // before: 4.16 : 1 in dark
+    copyInto("[data-test-account-own]", '<span data-test-sweep class="own-tag own-tag--energy">Energy</span>');
+    measureAll("[data-test-account-own] > [data-test-sweep]");
+  });
 });

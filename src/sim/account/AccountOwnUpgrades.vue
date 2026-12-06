@@ -344,7 +344,7 @@ const summary = computed((): string => {
   background: oklch(var(--in) / 0.14);
 }
 .own-tag--energy {
-  background: oklch(var(--wa) / 0.18);
+  background: oklch(var(--wa) / 0.12);
 }
 .own-row__title {
   font-size: 0.8rem;

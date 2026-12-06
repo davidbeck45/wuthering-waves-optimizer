@@ -228,7 +228,7 @@ const teamsTitle = computed(() => {
   font-size: 0.65rem;
   font-weight: 750;
   line-height: 1.35rem;
-  color: oklch(var(--bc) / 0.8);
+  color: oklch(var(--bc));
   background: oklch(var(--bc) / 0.08);
 }
 .cc-pill--max {
@@ -263,7 +263,6 @@ const teamsTitle = computed(() => {
 .cc__grade-pct {
   font-size: 0.6rem;
   font-weight: 650;
-  opacity: 0.8;
 }
 .cc__grade--green {
   color: #fff;

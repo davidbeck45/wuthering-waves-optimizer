@@ -117,6 +117,8 @@
   --wt-l-s: 0.75;
   --wt-l-in: 0.75;
   --wt-l-er: 0.82;
+  /* a maxed "S6 R5" on an element-tinted card: the fixed gold read 3.75 to 4.24 : 1 */
+  --wt-gold: var(--wt-text-wa);
 }
 /* the light themes (useTheme.ts LIGHT_THEMES), also on a light share card inside a dark page */
 [data-theme="nord"], [data-theme="pastel"], [data-theme="light"], [data-theme-style="light"] {
