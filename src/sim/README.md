@@ -7198,3 +7198,4 @@ targets, the range wording, the empty account), with `fightPages`, `rotation`, `
   other three counts as one line.
 - **The page header** is `PlusPageHeader` on a `.plus-page` column; the icon and the Tools+ badge go with the H1
   below 1024 px.
+- **Re-gear for this team.** An Energy Regen row in What to invest in next (and in the drawer) has "Re-gear <name> for this team" beside Open Energy check: `buildTeamLinkOf(team, { savedTeamId, only })` from `teamLinks/` (S5), so Build my team opens on that team with that member alone. `OwnRow.alsoLink` carries it.
