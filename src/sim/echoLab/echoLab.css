@@ -138,6 +138,9 @@ html[data-theme-style="light"] .el-er-short {
   border-radius: 0.375rem;
   border: 1px solid oklch(var(--bc) / 0.1);
   background: oklch(var(--b2));
+  /* its own ink, not a dimmed parent's: inside the legend's 80 % line "great" read 4.32 : 1 on its green wash and
+     "does nothing" 4.4 to 4.46 (dark on a phone, nord); weak and does-nothing keep their dim through opacity */
+  color: oklch(var(--bc));
   padding: 0.05rem 0.4rem;
   font-size: 0.75rem;
   line-height: 1.25rem;

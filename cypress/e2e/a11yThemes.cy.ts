@@ -463,3 +463,72 @@ describe("A 4-star weapon's name on Team rankings reads on all nine themes", () 
     }
   });
 });
+
+// Batch 21, round 3 (sweep-themes): three colour fixes measured on a synthetic copy of the element, so that each case
+// reads the stylesheet alone (no engine, no account): the count chip beside a section title (its own tint over the
+// page's muted floor: 4.16 to 4.45 : 1 in dark and gruvbox), Echo Lab's substat legend (the legend line's 80 % ink under
+// "great"'s green wash, 4.32 : 1 in dark; "does nothing" 4.4 in nord) and the Tools+ badge on the Backups card in
+// Ryan's Settings page (the raw primary outside the plus pages, 3.5 : 1 in nord).
+describe("Small marks added tonight read on all nine themes", () => {
+  const measure = (selector: string): void => {
+    for (const [theme, style] of THEMES) {
+      setTheme(theme, style);
+      cy.get(selector).then(($els) => {
+        for (const el of [...$els]) expect(contrastOf(el), `${theme}: ${selector} "${(el.textContent ?? "").trim()}"`).to.be.at.least(4.5);
+      });
+    }
+  };
+  const still = (): void => {
+    cy.document().then((doc) => {
+      const s = doc.createElement("style");
+      s.textContent = "* { transition: none !important; }";
+      doc.head.appendChild(s);
+    });
+  };
+
+  // each page's own stylesheet loads with its view, so the copy goes into the page that styles it
+  for (const [path, html] of [
+    ["/account", '<div data-test-sweep class="acc"><h2>Characters <span class="acc-count">24</span></h2></div>'],
+    ["/my-rankings", '<div data-test-sweep class="my-rankings"><h2>Characters <span class="mr-count">12</span></h2></div>'],
+    ["/build-team", '<div data-test-sweep><h2>Pick a team <span class="bt-count">3</span></h2></div>'],
+  ] as const) {
+    it(`the count chip beside a section title on ${path}`, () => {
+      cy.viewport(1440, 900);
+      cy.visit(path, seed({ theme: "dark" }));
+      cy.get("main .plus-h1", LAZY).should("be.visible");
+      still();
+      cy.get("main").then(($main) => $main[0]!.insertAdjacentHTML("afterbegin", html));
+      measure("[data-test-sweep] :is(.acc-count, .mr-count, .bt-count)");
+    });
+  }
+
+  it("Echo Lab's substat legend: great, good, weak and does nothing", () => {
+    cy.viewport(412, 915);
+    cy.visit("/echo-lab", seed({ theme: "dark", fontScale: 1.3 }));
+    cy.get("[data-test-echo-lab]", LAZY).should("exist");
+    still();
+    cy.get("[data-test-echo-lab]").then(($lab) => {
+      $lab[0]!.insertAdjacentHTML(
+        "afterbegin",
+        '<p data-test-sweep class="flex flex-wrap items-center gap-x-1.5 gap-y-1 px-1 text-xs text-base-content/80">' +
+          '<span class="el-line el-line--great">great</span><span class="el-line el-line--good">good</span>' +
+          '<span class="el-line el-line--weak">weak</span><span class="el-line el-line--dead">does nothing</span></p>',
+      );
+    });
+    measure("[data-test-sweep] .el-line");
+  });
+
+  it("the Tools+ badge on the Backups card in Settings", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/settings", seed({ theme: "nord" }));
+    cy.get("html").should("not.have.attr", "data-wt-plus");
+    still();
+    cy.get("body").then(($body) => {
+      $body[0]!.insertAdjacentHTML(
+        "afterbegin",
+        '<section data-test-backup-status data-test-sweep class="bg-base-100 p-4"><h2>Backups <span class="badge badge-primary badge-outline badge-sm font-semibold">Tools+</span></h2></section>',
+      );
+    });
+    measure("[data-test-sweep] .badge");
+  });
+});
