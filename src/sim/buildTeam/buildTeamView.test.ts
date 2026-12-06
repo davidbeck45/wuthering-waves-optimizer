@@ -2,7 +2,7 @@
 // in words, and the notes a result card explains itself with.
 import { describe, expect, it } from "vitest";
 import { setLabel } from "../echoLab/echoLabView";
-import { bestSaveTicks, buffDefaultNames, conflictText, defaultSaveSlots, deltaText, deltaTone, erBand, layoutGroups, membersAsTicked, resultNotes, roleLine, setName, shareConflicts, teamTickNote, teammatesNote, undoConfirm, undoDoneText, worthSaving } from "./buildTeamView";
+import { bestSaveTicks, buffDefaultNames, conflictText, defaultSaveSlots, deltaText, deltaTone, erBand, layoutGroups, membersAsTicked, resultNotes, roleLine, setName, shareConflicts, teamChangeNote, teamTickNote, teammatesNote, undoConfirm, undoDoneText, worthSaving } from "./buildTeamView";
 import { parseMainStats, type MemberPlan } from "./rileyPlan";
 import { memberAfter, type MemberOutcome } from "./buildTeam";
 
@@ -337,5 +337,32 @@ describe("the Save's ticks, judged on the team (hunt round 2, M1)", () => {
     expect(await bestSaveTicks([xuan(), sui()], TODAY, totals({}).totalOf)).toBeNull();
     // a member without a build is no set at all: nothing to tick
     expect(await bestSaveTicks([outcome({ status: "noLoadout", draft: null, after: null })], TODAY, totals({}).totalOf)).toEqual({ ticks: [false], why: "none" });
+  });
+});
+
+describe("what the ticked builds change (teamtools-02)", () => {
+  const SONG = "SongofFeatheredTrace5SetChongming";
+  it("says a review with today's echoes is a set bonus switched on, and names the button for it", () => {
+    const m = outcome({ characterId: "YangyangXuanling", sameEchoes: true, keptCurrent: false, buffDefaults: [SONG] });
+    const note = teamChangeNote([m], [true], "+3.0 %")!;
+    expect(note.text).toBe("Same echoes. Xuanling's saved build had Song of Feathered Trace 5pc (Chongming) switched off; switching it on adds 3.0 %.");
+    expect(note.saveLabel).toBe("Switch the set bonus on");
+    // a main-echo buff, and two of them
+    expect(teamChangeNote([outcome({ sameEchoes: true, buffDefaults: ["Abc:Def"] })], [true], "+1.0 %")!.saveLabel).toBe("Switch the buff on");
+    expect(teamChangeNote([outcome({ sameEchoes: true, buffDefaults: [SONG, "WindwardPilgrimage5SetCritRate"] })], [true], "")!.saveLabel).toBe("Switch the set bonuses on");
+    // no figure yet: no change clause, nothing invented
+    expect(teamChangeNote([m], [true], "")!.text).toBe("Same echoes. Xuanling's saved build had Song of Feathered Trace 5pc (Chongming) switched off.");
+  });
+
+  it("splits a review with new echoes from the buff it also switches on, and says nothing for new echoes alone", () => {
+    const newEchoes = outcome({ slot: 0, characterId: "Aemeath" });
+    const buffed = outcome({ slot: 1, characterId: "Mornye", buffDefaults: [SONG] });
+    const note = teamChangeNote([newEchoes, buffed], [true, true], "+4.0 %")!;
+    expect(note.text).toBe("New echoes, and part of the change is a buff switched on: Mornye's saved build had Song of Feathered Trace 5pc (Chongming) switched off.");
+    expect(note.saveLabel).toBeNull();
+    expect(teamChangeNote([newEchoes], [true], "+4.0 %")).toBeNull();
+    // an unticked member's buff is not what Save does
+    expect(teamChangeNote([newEchoes, buffed], [true, false], "+4.0 %")).toBeNull();
+    expect(teamChangeNote([newEchoes], [false], "+4.0 %")).toBeNull();
   });
 });

@@ -577,6 +577,13 @@ html[data-theme-style="light"] .bt-short {
   font-size: 0.72rem;
   color: oklch(var(--bc) / 0.6);
 }
+/* what the ticked builds change (same echoes and a set bonus switched on, or a buff beside new echoes) */
+.bt-summary__change {
+  grid-column: 1 / -1;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
 .bt-summary__line {
   grid-column: 1 / -1;
   font-size: 0.75rem;

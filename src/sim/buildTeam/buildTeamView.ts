@@ -376,3 +376,29 @@ export function runSummary(r: BuildTeamResult): string {
   const swaps = r.swaps.length ? `${r.swaps.length} swap${r.swaps.length > 1 ? "s" : ""} between members` : "no swap improved it";
   return `Scored on ${obj} · ${orders} · ${swaps} · ${(r.ms / 1000).toFixed(1)} s`;
 }
+
+/** What the ticked builds change, said before the figure (batch 21 teamtools-02): a review whose ticked builds all wear
+ *  today's echoes is a set bonus or main-echo buff switched on, not new echoes, and the Save button says so ("Switch the
+ *  set bonus on"); a review with new echoes that also switches a buff on says that part of the change is the buff. Null
+ *  when the ticked builds are new echoes alone. `delta`: the team figure's change as the page shows it ("+3.0 %"). */
+export function teamChangeNote(members: readonly MemberOutcome[], ticks: readonly boolean[], delta: string): { text: string; saveLabel: string | null } | null {
+  const ticked = members.filter((m) => m.draft && ticks[m.slot]);
+  if (!ticked.length) return null;
+  const withBuffs = ticked.filter((m) => m.buffDefaults.length);
+  const said = (list: readonly MemberOutcome[]): string =>
+    list.map((m) => `${characterShortName(m.characterId)}'s saved build had ${andList(buffDefaultNames(m.buffDefaults))} switched off`).join("; ");
+  if (ticked.every((m) => m.sameEchoes)) {
+    if (!withBuffs.length) return null;
+    const names = withBuffs.flatMap((m) => buffDefaultNames(m.buffDefaults));
+    const one = names.length === 1;
+    const sets = names.every((n) => /\d+pc\b/.test(n));
+    const change = delta && delta !== "±0 %" ? `; switching ${one ? "it" : "them"} on ${delta.startsWith("−") ? "changes the team's damage by" : "adds"} ${delta.startsWith("+") ? delta.slice(1) : delta}` : "";
+    return {
+      text: `Same echoes. ${said(withBuffs)}${change}.`,
+      saveLabel: one ? (sets ? "Switch the set bonus on" : "Switch the buff on") : sets ? "Switch the set bonuses on" : "Switch the buffs on",
+    };
+  }
+  if (!withBuffs.length) return null;
+  return { text: `New echoes, and part of the change is a buff switched on: ${said(withBuffs)}.`, saveLabel: null };
+}
+

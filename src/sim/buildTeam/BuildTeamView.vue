@@ -175,6 +175,7 @@
             <span class="bt-kpi__v tabular-nums">{{ highGap }}</span>
             <span class="bt-kpi__s">his High Invest spread: {{ compactNum(plans.dpsHigh) }} DPS</span>
           </div>
+          <p v-if="changeNote" class="bt-summary__change" data-test-build-team-change-note>{{ changeNote.text }}</p>
           <p class="bt-summary__line">{{ runSummary(result) }}</p>
         </section>
 
@@ -219,7 +220,7 @@
           </label>
           <button type="button" class="btn btn-ghost btn-sm" data-test-build-team-rebuild @click="backToPlan">Change plan</button>
           <button type="button" class="btn btn-primary btn-sm" :disabled="!toSave.length || !!applied" data-test-build-team-save @click="onSave">
-            {{ applied ? "Saved" : toSave.length ? `Save ${toSave.length} team build${toSave.length === 1 ? "" : "s"}` : "Nothing to save" }}
+            {{ applied ? "Saved" : toSave.length ? (changeNote?.saveLabel ?? `Save ${toSave.length} team build${toSave.length === 1 ? "" : "s"}`) : "Nothing to save" }}
           </button>
         </template>
       </div>
@@ -252,7 +253,7 @@ import BuildTeamResultCard from "./BuildTeamResultCard.vue";
 import BuildTeamSwitch from "./BuildTeamSwitch.vue";
 import { memberAfter, menuErPercent, teamSlotRotation } from "./buildTeam";
 import { buildNameFor, saveFailedText, UNDO_CHANGED_TEXT, UndoRefused } from "./apply";
-import { compactNum, conflictText, deltaText, deltaTone, fmtInt, runSummary, teamTickNote, undoConfirm, undoDoneText } from "./buildTeamView";
+import { compactNum, conflictText, deltaText, deltaTone, fmtInt, runSummary, teamChangeNote, teamTickNote, undoConfirm, undoDoneText } from "./buildTeamView";
 import { TEAM_CHANGED_TEXT, useBuildTeam, type MemberProgress } from "./useBuildTeam";
 import { onAccountAdopted } from "../storage/crossTabSync";
 import { usePlusBar } from "../shell/plusBar";
@@ -328,6 +329,10 @@ function barValue(slot: number): number {
 }
 
 const tickNote = computed(() => (result.value ? teamTickNote(result.value, saveSlots.value, saveWhy.value) : null));
+/** same echoes and a set bonus switched on, or new echoes plus a buff: said before the figure, and on the Save button */
+const changeNote = computed(() =>
+  result.value ? teamChangeNote(result.value.members, saveSlots.value, result.value.team && teamFigure.value ? deltaText(result.value.team.before, teamFigure.value.after) : "") : null,
+);
 const switchDeltas = computed(() =>
   reviewMembers.value.map((m) => (m?.after && m.before ? { text: deltaText(m.before.value, memberAfter(m)), tone: deltaTone(m.before.value, memberAfter(m)) } : { text: m?.status === "ok" ? "" : "—", tone: "flat" })),
 );
