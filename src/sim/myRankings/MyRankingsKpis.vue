@@ -16,13 +16,14 @@
       <div class="mr-kpi__meter mr-kpi__meter--gold"><span :style="{ width: ratio(summary.s6, summary.owned) }"></span></div>
       <div class="mr-kpi__sub"><span class="max-md:hidden">of your set-up characters</span><span class="md:hidden">of {{ summary.owned }} set up</span></div>
     </div>
-    <div class="mr-kpi">
+    <div class="mr-kpi" data-test-my-rankings-kpi-echoes>
       <div class="mr-kpi__label"><span class="max-md:hidden">Echoes equipped</span><span class="md:hidden">Echoes</span></div>
       <div class="mr-kpi__value">
-        {{ echoes.equipped }}<span class="mr-kpi__of">/ {{ echoes.total }}</span>
+        <!-- a phone's tile has about 55 px at 360 px / 130 % text: "116 / 258" broke onto two lines, so the total moves to the line under it -->
+        {{ echoes.equipped }}<span class="mr-kpi__of max-md:hidden">/ {{ echoes.total }}</span>
       </div>
       <div class="mr-kpi__meter"><span :style="{ width: ratio(echoes.equipped, echoes.total) }"></span></div>
-      <div class="mr-kpi__sub"><span class="max-md:hidden">of the echoes in your inventory</span><span class="md:hidden">equipped</span></div>
+      <div class="mr-kpi__sub"><span class="max-md:hidden">of the echoes in your inventory</span><span class="md:hidden">of {{ echoes.total }} equipped</span></div>
     </div>
     <div class="mr-kpi">
       <div class="mr-kpi__label"><span class="max-md:hidden">Saved teams you can field</span><span class="md:hidden" data-test-my-rankings-teams-label>Saved</span></div>
@@ -230,11 +231,12 @@ const statusSub = computed(() => {
   .mr-kpi__value {
     font-size: 0.95rem;
     flex-wrap: wrap;
-    column-gap: 0.15rem;
+    column-gap: 0.1rem; /* "24 / 39" fits a 360 px tile at 130 % text with 0.1rem, not with 0.15rem */
     row-gap: 0;
   }
   .mr-kpi__of {
     font-size: 0.58rem;
+    white-space: nowrap; /* "/ 39" moves as one piece, never "/" on one line and "39" on the next */
   }
   .mr-kpi__link {
     display: none;

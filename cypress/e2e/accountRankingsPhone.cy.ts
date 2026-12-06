@@ -191,5 +191,12 @@ describe("account and rankings pages on a phone (v3, 130 % text)", () => {
       expect($w[0]!.getBoundingClientRect().width, "weapon cell width at 360 px").to.be.at.least(150);
     });
     expectNoHorizontalScroll("/my-rankings at 360 px");
+    // a tile's figure stays on one line ("116 /" over "258" on David's account at 412 px): the echoes tile's total is
+    // on the line under the figure on a phone
+    cy.get("[data-test-my-rankings-account] .mr-kpi__value:not(.mr-kpi__value--status)").each(($v) => {
+      const lh = parseFloat(getComputedStyle($v[0]!).lineHeight);
+      expect($v[0]!.getBoundingClientRect().height, `"${$v.text().trim()}" on one line`).to.be.lessThan(lh * 1.5);
+    });
+    cy.get("[data-test-my-rankings-kpi-echoes] .mr-kpi__sub").invoke("text").should("match", /of \d+ equipped/);
   });
 });
