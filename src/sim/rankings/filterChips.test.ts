@@ -1,4 +1,4 @@
-// Wuthering Tools+: the /rankings account bar's Main DPS / With / Without chips over Riley's r= / x= hash.
+// Wuthering Tools+: the /rankings account bar's Main DPS / With (sub) / Without chips over Riley's role hash (87afee7: m= / r= / xm= / xr=).
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -22,69 +22,61 @@ describe("rankings filter chips", () => {
     expect(roster.find((r) => r.name === "Electro Rover")).toMatchObject({ free: true, leads: false });
   });
 
-  it("reads r= and x= as real names, an include winning over an exclude", () => {
-    const p = new URLSearchParams("r=ElectroRover,Aemeath&x=Aemeath,Lynae&tc=mine");
-    expect(readResonatorFilters(p, roster)).toEqual({ include: ["Electro Rover", "Aemeath"], exclude: ["Lynae"] });
+  it("reads his roles (87afee7: m= main DPS, r= sub, xm= / xr= hidden) as real names, an include winning over an exclude", () => {
+    const p = new URLSearchParams("m=Aemeath&r=ElectroRover&xm=Aemeath,Lynae&xr=Lynae&tc=mine");
+    expect(readResonatorFilters(p, roster)).toEqual({ include: ["Aemeath", "Electro Rover"], exclude: ["Lynae"], main: ["Aemeath"], with: ["Electro Rover"] });
+    // an older link's x= is a Without too
+    expect(readResonatorFilters(new URLSearchParams("x=Mornye"), roster).exclude).toEqual(["Mornye"]);
     // a name the roster does not know is kept as written
     expect(readResonatorFilters(new URLSearchParams("r=Nobody"), roster).include).toEqual(["Nobody"]);
   });
 
-  it("reads an entry carrying a chain level (his e7a10a9: r=HsinS2) as its resonator, and keeps the level on a write", () => {
-    const p = new URLSearchParams("r=HsinS2&x=ElectroRoverS6");
-    expect(readResonatorFilters(p, roster)).toEqual({ include: ["Hsin"], exclude: ["Electro Rover"] });
-    expect(chipGroups(p, roster).main).toEqual(["Hsin"]);
-    // adding a name leaves the others as written; the page settles the new one's level
-    expect(hashText(withResonatorFilter(p, "Shorekeeper", "include", roster))).toBe("r=HsinS2,Shorekeeper&x=ElectroRoverS6");
-    expect(hashText(withResonatorFilter(p, "Hsin", null, roster))).toBe("x=ElectroRoverS6");
+  it("reads an entry carrying a build (r=HsinR1, a weapon by name) as its resonator, and keeps it on a write", () => {
+    const p = new URLSearchParams("m=HsinR1&r=MornyeS2 Cosmic Ripples R3&xr=ElectroRoverS6R5");
+    expect(chipGroups(p, roster)).toEqual({ main: ["Hsin"], with: ["Mornye"], without: ["Electro Rover"] });
+    expect(hashText(withResonatorFilter(p, "Aemeath", "main", roster))).toBe("m=HsinR1,Aemeath&r=MornyeS2+Cosmic+Ripples+R3&xr=ElectroRoverS6R5");
+    expect(hashText(withResonatorFilter(p, "Hsin", null, roster))).toBe("r=MornyeS2+Cosmic+Ripples+R3&xr=ElectroRoverS6R5");
   });
 
-  it("reads an entry carrying a build (his c37c7f4: r=HsinR1, a weapon by name) as its resonator, and keeps it on a write", () => {
-    const p = new URLSearchParams("r=HsinR1,MornyeS2 Cosmic Ripples R3&x=ElectroRoverS6R5");
-    expect(readResonatorFilters(p, roster)).toEqual({ include: ["Hsin", "Mornye"], exclude: ["Electro Rover"] });
-    expect(hashText(withResonatorFilter(p, "Aemeath", "include", roster))).toBe("r=HsinR1,MornyeS2+Cosmic+Ripples+R3,Aemeath&x=ElectroRoverS6R5");
-    expect(hashText(withResonatorFilter(p, "Hsin", null, roster))).toBe("r=MornyeS2+Cosmic+Ripples+R3&x=ElectroRoverS6R5");
-  });
-
-  it("keeps both builds of a resonator where a tier's upgrade goes to one main DPS (costTags.ts)", () => {
-    // Suoming leads her own team (S6R5) and supports Hsin (S2R1): one chip, two entries, both kept on a write
-    const p = new URLSearchParams("tc=s6r5ms2&r=SuomingS2R1,SuomingS6R5&x=HsinS2R1,HsinS6R5");
-    expect(readResonatorFilters(p, roster)).toEqual({ include: ["Suoming"], exclude: ["Hsin"] });
-    expect(chipGroups(p, roster).main).toEqual(["Suoming"]);
-    expect(hashText(withResonatorFilter(p, "Aemeath", "include", roster))).toBe("tc=s6r5ms2&r=SuomingS2R1,SuomingS6R5,Aemeath&x=HsinS2R1,HsinS6R5");
-    expect(hashText(withResonatorFilter(p, "Suoming", null, roster))).toBe("tc=s6r5ms2&x=HsinS2R1,HsinS6R5");
-    expect(hashText(withResonatorFilter(p, "Hsin", "include", roster))).toBe("tc=s6r5ms2&r=SuomingS2R1,SuomingS6R5,Hsin");
-  });
-
-  it("keeps a resonator with one build shown and the other hidden as it is when another chip changes", () => {
-    // his row menu: Suoming's teams as a support shown, the teams she leads hidden
-    const p = new URLSearchParams("tc=s6r5ms2&r=SuomingS2R1&x=SuomingS6R5");
-    expect(hashText(withResonatorFilter(p, "Shorekeeper", "exclude", roster))).toBe("tc=s6r5ms2&r=SuomingS2R1&x=SuomingS6R5,Shorekeeper");
-    expect(hashText(withResonatorFilter(p, "Aemeath", "include", roster))).toBe("tc=s6r5ms2&r=SuomingS2R1,Aemeath&x=SuomingS6R5");
-    // her own chip takes every entry of hers, in both lists
+  it("keeps a resonator with one role shown and the other hidden as it is when another chip changes", () => {
+    // his row menu: Suoming's teams as a sub shown, the teams she leads hidden
+    const p = new URLSearchParams("tc=s6r5ms2&r=SuomingS2R1&xm=SuomingS6R5");
+    expect(hashText(withResonatorFilter(p, "Aemeath", "main", roster))).toBe("tc=s6r5ms2&r=SuomingS2R1&xm=SuomingS6R5&m=Aemeath");
+    // her own chip takes every entry of hers, in every list
     expect(hashText(withResonatorFilter(p, "Suoming", null, roster))).toBe("tc=s6r5ms2");
-    expect(hashText(withResonatorFilter(p, "Suoming", "exclude", roster))).toBe("tc=s6r5ms2&x=Suoming");
+    expect(hashText(withResonatorFilter(p, "Suoming", "without", roster))).toBe("tc=s6r5ms2&xm=Suoming&xr=Suoming");
   });
 
-  it("splits includes into Main DPS and With by who leads, unless the player said otherwise", () => {
-    const p = new URLSearchParams("r=Aemeath,Lynae,Suoming&x=Mornye");
-    expect(chipGroups(p, roster)).toEqual({ main: ["Aemeath", "Suoming"], with: ["Lynae"], without: ["Mornye"] });
-    expect(chipGroups(p, roster, new Map([["Suoming", "with" as const]]))).toEqual({ main: ["Aemeath"], with: ["Lynae", "Suoming"], without: ["Mornye"] });
+  it("puts each chip group in its role: Main DPS m=, With (sub) r=, Without xm= and xr=", () => {
+    const p = new URLSearchParams("m=Aemeath,Suoming&r=Lynae,Suoming&xm=Mornye&xr=Mornye");
+    expect(chipGroups(p, roster)).toEqual({ main: ["Aemeath", "Suoming"], with: ["Lynae", "Suoming"], without: ["Mornye"] });
+    // a resonator who leads and supports goes where the player put them
+    expect(hashText(withResonatorFilter(new URLSearchParams(""), "Suoming", "main", roster))).toBe("m=Suoming");
+    // a lone With carries plus's mark, so the load-time translation of old links leaves it a sub (roleLinks.ts)
+    expect(hashText(withResonatorFilter(new URLSearchParams(""), "Suoming", "with", roster))).toBe("r=Suoming&rl=1");
+    expect(hashText(withResonatorFilter(new URLSearchParams("m=Aemeath"), "Suoming", "with", roster))).toBe("m=Aemeath&r=Suoming");
   });
 
-  it("moves a name between r= and x= and keeps every other parameter", () => {
-    const start = new URLSearchParams("tc=mine&r=Aemeath&x=ElectroRover&cb=Aemeath");
-    const a = withResonatorFilter(start, "Electro Rover", "include", roster);
-    expect(a.get("r")).toBe("Aemeath,ElectroRover");
-    expect(a.has("x")).toBe(false);
+  it("moves a name between the roles and keeps every other parameter; an older x= goes to both Without roles", () => {
+    const start = new URLSearchParams("tc=mine&m=Aemeath&x=ElectroRover&cb=Aemeath");
+    const a = withResonatorFilter(start, "Electro Rover", "with", roster);
+    expect(a.get("r")).toBe("ElectroRover");
+    expect(a.has("x") || a.has("xm") || a.has("xr")).toBe(false);
     expect(a.get("tc")).toBe("mine");
     expect(a.get("cb")).toBe("Aemeath");
-    const b = withResonatorFilter(a, "Aemeath", "exclude", roster);
-    expect(b.get("r")).toBe("ElectroRover");
-    expect(b.get("x")).toBe("Aemeath");
+    const b = withResonatorFilter(a, "Aemeath", "without", roster);
+    expect(b.has("m")).toBe(false);
+    expect([b.get("xm"), b.get("xr")]).toEqual(["Aemeath", "Aemeath"]);
     const c = withResonatorFilter(b, "Aemeath", null, roster);
-    expect(c.has("x")).toBe(false);
-    expect(hashText(withResonatorFilter(new URLSearchParams(""), "Lynae", "include", roster))).toBe("r=Lynae");
+    expect(c.has("xm") || c.has("xr")).toBe(false);
+    expect(hashText(withResonatorFilter(new URLSearchParams("x=Lynae"), "Mornye", "main", roster))).toBe("m=Mornye&xm=Lynae&xr=Lynae");
     expect(hashText(new URLSearchParams("r=Aemeath,Lynae&tc=mine"))).toBe("r=Aemeath,Lynae&tc=mine");
+  });
+
+  it("offers leaders for Main DPS and resonators fielded as a sub for With (sub)", () => {
+    const none = new Map<string, OwnedInfo>();
+    expect(pickerOptions(roster, none, "main").map((o) => o.name).sort()).toEqual(["Aemeath", "Hsin", "Suoming"]);
+    expect(pickerOptions(roster, none, "with").map((o) => o.name).sort()).toEqual(["Electro Rover", "Lynae", "Mornye", "Shorekeeper", "Suoming"]);
   });
 
   it("lists the account's S6 resonators first, then the rest it owns, then the ones it lacks", () => {
@@ -94,7 +86,7 @@ describe("rankings filter chips", () => {
       ["Aemeath", { owned: true, sequence: 6 }],
       ["Hsin", { owned: false, sequence: 0 }],
     ]);
-    const all = pickerOptions(roster, account, "with");
+    const all = pickerOptions(roster, account, "without");
     expect(all.map((o) => `${o.name}:${o.section}`)).toEqual([
       "Aemeath:0", "Electro Rover:0", "Lynae:0", // a free form the account never set up is everyone's, at S6
       "Mornye:1",
@@ -128,11 +120,12 @@ describe("rankings filter chips", () => {
     const start = new URLSearchParams("tc=mine&x=Mornye");
     expect(importableOnly(start, withLily, missing)).toBe(false);
     const on = withImportableOnly(start, withLily, missing, true);
-    expect(on.get("x")).toBe("Mornye,Lily");
+    // an older x= is moved into both of his Without roles (87afee7) on the write
+    expect([on.get("xm"), on.get("xr"), on.get("x")]).toEqual(["Mornye,Lily", "Mornye,Lily", null]);
     expect(on.get("tc")).toBe("mine");
     expect(importableOnly(on, withLily, missing)).toBe(true);
     const off = withImportableOnly(on, withLily, missing, false);
-    expect(off.get("x")).toBe("Mornye");
+    expect([off.get("xm"), off.get("xr")]).toEqual(["Mornye", "Mornye"]);
     // nothing to hide: the chip never reads as on
     expect(importableOnly(on, withLily, [])).toBe(false);
   });

@@ -1,8 +1,8 @@
 // Wuthering Tools+: which saved /rankings view (RankingsAccountBar.vue, `wtplus:rankings:views`) the page is showing.
 
 /** The hash parameters that name resonators, which Riley's e7a10a9 suffixed with a chain level (`r=CartethyiaS6`) and
- *  his c37c7f4 with a build (`r=CartethyiaS6R5`). */
-const RESONATOR_PARAMS = new Set(["r", "x"]);
+ *  his c37c7f4 with a build (`r=CartethyiaS6R5`); his 87afee7 split them by role (`m=`, `r=`, `xm=`, `xr=`). */
+const RESONATOR_PARAMS = new Set(["m", "r", "xm", "xr", "x"]);
 
 /** A hash's parameters in a fixed order, without a team page's own (`team=`, `t=`): his `syncHash()` writes them in
  *  his own order, so a view saved from the bar still reads as the current one once his page has rewritten the URL. */

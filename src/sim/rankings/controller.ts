@@ -37,6 +37,8 @@ import { runSync, type SolvedBest, type SyncReport, type TeamLike } from "./sync
 import { spreadOf } from "../display/numberBasis";
 import { rosterOf, type RosterEntry } from "./filterChips";
 import { bareNamesToBuilds, bothCostBuilds, carryCostBuilds, costBuiltOf } from "./costTags";
+import { legacyRoleHash } from "./roleLinks";
+import { COST_CODE } from "../kits/kits";
 import { compareScale, shareText, shareWidth, strengthOf, teamFigureOf, type CompareScale, type TeamMode } from "./compareColumn";
 import { cardMemberOf, mainFirst, tableOrder, teamCards, type CardMember, type RunRowLike, type TeamCard } from "./phoneCards";
 import * as pool from "./rileyPool";
@@ -1355,6 +1357,8 @@ function applyHashSettled(): boolean {
   // under a cost whose grant goes to one main DPS a resonator has two cost builds, holding it or not (costTags.ts):
   // either is "the old tier's build", and each becomes the new tier's build in the same role
   const costBuilt = costBuiltOf(M, mods!.solver);
+  // a link written before his 87afee7 roles (`r=Cartethyia`, `x=Lily`), read in his roles first (roleLinks.ts)
+  translateLegacyLink();
   const changed: boolean = M.applyHash();
   const map = M.resonatorFilters as Map<string, string>;
   if (M.filters.cost !== wasCost && [...map].join() === tagsBefore.join() && costBuilt.size) {
@@ -1369,6 +1373,32 @@ function applyHashSettled(): boolean {
   if (M.hashTeam()) return changed;
   return settleLevelsNow() || changed;
 }
+/** Whether `token` is a bare resonator name (his compact form, "ElectroRover") that leads some team of his list at the
+ *  Team Cost code `cost` (`tc=`). A build ("PhrolovaR1") is never bare: his own `r=` writes those for a teammate. */
+function leadsAt(token: string, cost: string): boolean {
+  const M = mods!.model, S = mods!.solver;
+  const name = (M.RESONATOR_NAME_BY_COMPACT as Map<string, string>).get(token);
+  if (!name) return false;
+  const full = Object.keys(COST_CODE).find((c) => COST_CODE[c] === cost) ?? (cost === "mine" ? "mine" : "s0r1");
+  const f = { ...M.filters, cost: full };
+  return (Object.values(M.TEAMS) as Array<Array<{ name: string; mainDps: boolean }>>).some((ms) =>
+    ms.some((m) => m.name === name && m.mainDps) && (full === "mine" || ms.every((m) => S.hasBuild(m, f))));
+}
+
+/** An old link's `r=` / `x=` in his roles (roleLinks.ts), written over the current entry before his `applyHash()`
+ *  reads it: a pasted address, a bookmark, a saved view, a plus link that offers a resonator with no role. */
+function translateLegacyLink(): void {
+  const next = legacyRoleHash(location.hash, leadsAt);
+  if (next === location.hash) return;
+  history.replaceState(history.state, "", `${location.pathname}${location.search}${next}`);
+  void syncRouter();
+}
+
+/** The same translation for a stored hash (a saved view), once the engine is loaded; the hash as given before. */
+export function legacyRoleHashNow(hash: string): string {
+  return mods ? legacyRoleHash(hash, leadsAt) : hash;
+}
+
 /** His `settleLevels()`, the hash written back at once where it moved a filter (a hash still reading the old level would
  *  read as a change on every later visit to it). Leaves a team page's address alone. True where a filter moved. */
 function settleLevelsNow(): boolean {

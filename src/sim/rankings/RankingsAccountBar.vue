@@ -45,7 +45,7 @@
         </label>
         <span v-if="!compact && subsMode === 'm'" class="text-xs opacity-60" data-test-rankings-subs-hint>{{ builtCount }} character{{ builtCount === 1 ? "" : "s" }} with echoes in the app; the rest run ChemX32</span>
 
-        <!-- Main DPS / With / Without: Riley's own resonator filter (hash r= / x=) as chips; on a phone the row starts with
+        <!-- Main DPS / With / Without: Riley's own resonator filter (hash m= / r= / xm= + xr=) as chips; on a phone the row starts with
              Search (Riley's aside, docked under its header), which used to take a toolbar row of its own -->
         <div :class="compact ? 'wt-chiprow order-last flex w-full min-w-0 items-center gap-1.5' : 'contents'">
         <button
@@ -264,7 +264,7 @@
           <li><b>Avg damage / rotation</b> (Riley's Team Avg DPR) is the damage of one rotation, averaged over the 4 rotations of wuwa_calc's fight (the opening one and three loops). It does not account for how long a rotation takes (the small grey "loop" figure beside it); Numbers in Riley's Settings box (on a phone, the DPR · DPS switch over the cards) ranks by DPS instead: team damage per second, the 4 rotations' damage over the seconds they take.</li>
           <li><b>% of top</b> is each team's figure (DPR or DPS, whichever the team column reads) as a share of the best row listed, shaded from neutral to the accent colour. Click a row's figure to measure every team against that one.</li>
           <li><b>My account</b> runs every member at the sequence, weapon and refinement you set up in the calculator; <b>Riley's tiers</b> run everyone at one investment level.</li>
-          <li><b>Main DPS · With · Without</b> filter the teams. A name in the table opens its own menu: show or hide its teams, compare its sequences, weapons and echoes.</li>
+          <li><b>Main DPS · With (sub) · Without</b> filter the teams: Main DPS lists the teams a resonator leads, With (sub) the teams they join beside another main DPS, Without hides them in any role. A name in the table opens its own menu: show or hide its teams, compare its sequences, weapons and echoes.</li>
           <li>On a phone each team is a card: the main DPS first, each member's sequence and weapon rank (R0 = no signature weapon) and, under Riley's tiers, whether your account reaches it (✓, "you S2", "no sig", "not owned"). A team's rotation shows the same for its members, with their weapon and whether they have a build.</li>
           <li>Target: a level 100 enemy at 20% resistance; resonators level 90, skills level 10.</li>
           <li>All calculations are a beta and still change. The engine, kits, rotations and solves are by Riley31415 (<a href="https://github.com/Riley31415/wuwa_calc" target="_blank" rel="noopener" class="link">wuwa_calc</a>); engine bugs reach him on Discord, @rileyy._.</li>
@@ -354,7 +354,7 @@ import PageGroupTabs from "../ui/PageGroupTabs.vue";
 import { characterShortName } from "../display/names";
 import { parsePresetName } from "../presets/presetName";
 import { rankingsMineNote, spreadLabel, spreadOf, spreadSentence } from "../display/numberBasis";
-import { rankingsRefusedLink, rankingsRoster, rankingsShowUnreleased, rankingsUnreleasedNames, setRankingsShowUnreleased, syncMyTeams, toggleRankingsSearch } from "./controller";
+import { legacyRoleHashNow, rankingsRefusedLink, rankingsRoster, rankingsShowUnreleased, rankingsUnreleasedNames, setRankingsShowUnreleased, syncMyTeams, toggleRankingsSearch } from "./controller";
 import { markHandled, takeSyncRequest } from "../syncNotice/syncNotice";
 import { notInApp } from "./importFromRankings";
 import { appKeyOf } from "./rileyNames";
@@ -461,6 +461,18 @@ function readViews(): SavedView[] {
   }
 }
 const views = ref<SavedView[]>(readViews());
+// a view saved before Riley's 87afee7 roles (`r=Cartethyia`, `x=Lily`) is rewritten in his roles once, in storage, as
+// soon as his team list is loaded (roleLinks.ts: the rule needs to know who leads a team); a rewritten view reads as
+// itself after, so this writes nothing on a later load
+const stopViewRoles = watch(rankingsRoster, (list) => {
+  if (!list.length) return;
+  queueMicrotask(() => stopViewRoles());
+  const next = views.value.map((v) => ({ ...v, hash: legacyRoleHashNow(v.hash) }));
+  if (next.some((v, i) => v.hash !== views.value[i]!.hash)) {
+    views.value = next;
+    writeViews();
+  }
+}, { immediate: true });
 function writeViews(): void {
   try {
     localStorage.setItem(VIEWS_KEY, JSON.stringify(views.value));
@@ -507,13 +519,13 @@ function setOwnedOnly(on: boolean): void {
 // ---- Main DPS / With / Without chips (filterChips.ts)
 const roster = rankingsRoster;
 const CHIP_GROUPS: ReadonlyArray<{ id: ChipGroup; label: string; title: string }> = [
-  { id: "main", label: "Main DPS", title: "teams these resonators lead (Riley's filter: a lone name also brings every team fielding them)" },
-  { id: "with", label: "With", title: "teams that field these resonators" },
-  { id: "without", label: "Without", title: "hide every team fielding these resonators" },
+  { id: "main", label: "Main DPS", title: "teams these resonators lead as the main DPS" },
+  { id: "with", label: "With (sub)", title: "teams that field these resonators as a sub or support, beside another main DPS (Riley's \"sub\")" },
+  { id: "without", label: "Without", title: "hide every team fielding these resonators, as main DPS or not" },
 ];
-/** which group the player added a name from (this visit); the rest follow who leads a team */
-const intents = ref(new Map<string, ChipGroup>());
-const groups = computed(() => chipGroups(params.value, roster.value, intents.value));
+// the link names each resonator's role (Riley's 87afee7: m= main DPS, r= sub, xm= / xr= hidden), so the groups are
+// read off it
+const groups = computed(() => chipGroups(params.value, roster.value));
 const chipCount = computed(() => groups.value.main.length + groups.value.with.length + groups.value.without.length);
 const colors = computed(() => new Map(roster.value.flatMap((r) => [[r.name, r.color], [compactName(r.name), r.color]] as const)));
 const colorOf = (name: string): string => colors.value.get(name) ?? "oklch(var(--bc) / 0.4)";
@@ -524,12 +536,7 @@ const accountByRiley = computed(() => {
   return m;
 });
 function setName(name: string, group: ChipGroup | null): void {
-  const mode = group === null ? null : group === "without" ? "exclude" : "include";
-  const next = new Map(intents.value);
-  if (group && group !== "without") next.set(name, group);
-  else next.delete(name);
-  intents.value = next;
-  void go(withResonatorFilter(params.value, name, mode, roster.value));
+  void go(withResonatorFilter(params.value, name, group, roster.value));
 }
 function pick(group: ChipGroup, name: string): void {
   setName(name, inGroup(group, name) ? null : group);
@@ -559,9 +566,7 @@ function setImportable(on: boolean): void {
 }
 function clearChips(): void {
   const p = new URLSearchParams(params.value);
-  p.delete("r");
-  p.delete("x");
-  intents.value = new Map();
+  for (const key of ["m", "r", "xm", "xr", "x", "rl"]) p.delete(key);
   void go(p);
 }
 

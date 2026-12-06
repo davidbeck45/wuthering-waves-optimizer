@@ -1,12 +1,13 @@
 // Wuthering Tools+ — the account bar's "Main DPS / With / Without" chips over Riley's comparison table.
 // Pure: no Vue, no DOM. The chips are a second face of Riley's own resonator filter, which lives in the
-// URL hash (vendor/wuwa_calc/src/page/model.ts `FILTER_GROUPS`): `r=` the names a team must field,
-// `x=` the names it must not, each a comma list of spaceless names (`ElectroRover`). Main DPS and With
-// both write `r=` — his `teamWanted()` already reads an added leader as "the teams they lead" and an
-// added support as "teams fielding them" — so the split between the two chip groups is a display
-// choice: where the player put the name, else whether that resonator leads any team.
+// URL hash. Since his 87afee7 every filter names a role (vendor/wuwa_calc/src/page/hash.ts `TAG_PARAMS`): `m=` the
+// names a team must field as its main DPS, `r=` the names it must field in another role (his "sub": a teammate),
+// `xm=` / `xr=` the names it must not field in that role, each a comma list of spaceless names (`ElectroRover`).
+// Main DPS writes `m=`, With `r=`, Without both `xm=` and `xr=` (out in every role). An older `x=` is read as a
+// Without (roleLinks.ts translates the link on load).
 
 import { RARITY } from "./rileyNames";
+import { markRoles } from "./roleLinks";
 
 export type ChipGroup = "main" | "with" | "without";
 export type ResonatorMode = "include" | "exclude";
@@ -19,6 +20,8 @@ export interface RosterEntry {
   color: string;
   /** main DPS of at least one team */
   leads: boolean;
+  /** fielded in another role (his "sub": a teammate) on at least one team */
+  supports: boolean;
   /** a 4★ or a Rover form (his `Tier.Free`): everyone owns them, at S6 */
   free: boolean;
 }
@@ -63,25 +66,28 @@ export function rosterOf(teams: Record<string, TeamMemberLike[]>): RosterEntry[]
       const free = m.loadout?.resonator?.tier === TIER_FREE;
       if (was) {
         was.leads ||= m.mainDps;
+        was.supports ||= !m.mainDps;
         was.free ||= free;
-      } else out.set(m.name, { name: m.name, color: m.color, leads: m.mainDps, free });
+      } else out.set(m.name, { name: m.name, color: m.color, leads: m.mainDps, supports: !m.mainDps, free });
     }
   }
   return [...out.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
-/** The hash's `r=` / `x=` lists as real names. A name in both reads as included (his `applyHash()` sets
- *  the excludes first and lets the includes overwrite). A name the roster does not know is kept as
- *  written, so a chip never silently drops a filter. Since his e7a10a9 an entry may carry a chain level
- *  ("CartethyiaS2": her at S2, model.ts `resonatorKey`); the chip is the resonator, so the level is read off. */
-export function readResonatorFilters(params: URLSearchParams, roster: RosterEntry[]): { include: string[]; exclude: string[] } {
+/** The hash's role lists as real names: `main` (`m=`), `with` (`r=`), `include` both, `exclude` hidden in any role
+ *  (`xm=`, `xr=`, an older `x=`) and not included. A name the roster does not know is kept as written, so a chip never
+ *  silently drops a filter. An entry may carry a build ("CartethyiaS2R1"); the chip is the resonator, so it is read off. */
+export function readResonatorFilters(params: URLSearchParams, roster: RosterEntry[]): { include: string[]; exclude: string[]; main: string[]; with: string[] } {
   const read = tokensOf(params, roster);
-  const include = [...new Set(read("r").map(([name]) => name))];
-  const exclude = [...new Set(read("x").map(([name]) => name))].filter((n) => !include.includes(n));
-  return { include, exclude };
+  const names = (key: string): string[] => [...new Set(read(key).map(([name]) => name))];
+  const main = names("m");
+  const withNames = names("r");
+  const include = [...new Set([...main, ...withNames])];
+  const exclude = [...new Set([...names("xm"), ...names("xr"), ...names("x")])].filter((n) => !include.includes(n));
+  return { include, exclude, main, with: withNames };
 }
 
-/** Each entry of `r=` / `x=` as [its resonator's name, the entry as written]. */
+/** Each entry of a role list (`m=`, `r=`, `xm=`, `xr=`, `x=`) as [its resonator's name, the entry as written]. */
 function tokensOf(params: URLSearchParams, roster: RosterEntry[]): (key: string) => [string, string][] {
   const byCompact = new Map(roster.map((r) => [compactName(r.name), r.name]));
   // since his c37c7f4 an entry is a build tag, the compact name then a level and a weapon part ("CartethyiaR1",
@@ -96,41 +102,40 @@ function tokensOf(params: URLSearchParams, roster: RosterEntry[]): (key: string)
   return (key) => (params.get(key) ?? "").split(",").filter(Boolean).map((t) => [nameOf(t), t]);
 }
 
-/** The three chip groups. `intents` remembers which group the player added a name from this session. */
-export function chipGroups(
-  params: URLSearchParams,
-  roster: RosterEntry[],
-  intents: ReadonlyMap<string, ChipGroup> = new Map(),
-): Record<ChipGroup, string[]> {
-  const { include, exclude } = readResonatorFilters(params, roster);
-  const leads = new Set(roster.filter((r) => r.leads).map((r) => r.name));
-  const main: string[] = [];
-  const withNames: string[] = [];
-  for (const name of include) {
-    const intent = intents.get(name);
-    if (intent === "with" || (intent !== "main" && !leads.has(name))) withNames.push(name);
-    else main.push(name);
-  }
-  return { main, with: withNames, without: exclude };
+/** The three chip groups, read off the link's roles (his 87afee7): a name the link names in both of his include roles
+ *  is in both groups. */
+export function chipGroups(params: URLSearchParams, roster: RosterEntry[]): Record<ChipGroup, string[]> {
+  const read = readResonatorFilters(params, roster);
+  return { main: read.main, with: read.with, without: read.exclude };
 }
 
-/** A copy of `params` with `name` set to include (`r=`), exclude (`x=`) or neither (`null`). Every other entry stays in
- *  its list as written: a chain level his own chips set, both builds of a resonator where a tier's upgrade goes to one
- *  main DPS ("PhrolovaS2R1" beside "PhrolovaS6R5", costTags.ts), and a resonator with one build shown and the other
- *  hidden (his row menu), which a write used to turn into both shown. The one changed goes in bare, and the page
- *  settles it to the builds the cost runs it at (controller.ts `applyHashSettled`). */
-export function withResonatorFilter(params: URLSearchParams, name: string, mode: ResonatorMode | null, roster: RosterEntry[]): URLSearchParams {
+/** A copy of `params` with `name` set to Main DPS (`m=`), With (`r=`), Without (`xm=` and `xr=`) or none (`null`).
+ *  Every other entry stays in its list as written: a build his own menus set ("PhrolovaS2R1"), and a resonator with
+ *  one build shown and the other hidden (his row menu). The one changed goes in bare, and the page settles it to the
+ *  builds the cost runs it at in that role (controller.ts `applyHashSettled`). An older `x=` is moved into both of his
+ *  Without roles, and `rl=1` (roleLinks.ts) keeps a lone With from being read as an old link's "any role". */
+export function withResonatorFilter(params: URLSearchParams, name: string, group: ChipGroup | null, roster: RosterEntry[]): URLSearchParams {
   const p = new URLSearchParams(params);
   const read = tokensOf(params, roster);
-  const write = (key: string, add: boolean): void => {
-    const list = read(key).filter(([n]) => n !== name).map(([, t]) => t);
+  const old = read("x").map(([, t]) => t);
+  p.delete("x");
+  const write = (key: string, add: boolean, carry: string[] = []): void => {
+    const list = [...read(key).filter(([n]) => n !== name).map(([, t]) => t), ...carry.filter((t) => tokensOfOne(t, roster) !== name)];
     if (add) list.push(compactName(name));
-    if (list.length) p.set(key, list.join(","));
+    const uniq = [...new Set(list)];
+    if (uniq.length) p.set(key, uniq.join(","));
     else p.delete(key);
   };
-  write("r", mode === "include");
-  write("x", mode === "exclude");
-  return p;
+  write("m", group === "main");
+  write("r", group === "with");
+  write("xm", group === "without", old);
+  write("xr", group === "without", old);
+  return markRoles(p);
+}
+
+/** The resonator one entry names. */
+function tokensOfOne(token: string, roster: RosterEntry[]): string {
+  return tokensOf(new URLSearchParams([["k", token]]), roster)("k")[0]![0];
 }
 
 /** The hash text for `params`, commas left readable the way his own `syncHash()` writes them. */
@@ -140,7 +145,8 @@ export const hashText = (params: URLSearchParams): string => params.toString().r
  *  S6 resonators first, then the rest it owns, then the ones it lacks, by name inside each. A free
  *  resonator the account never set up counts as owned at S6 (his `accountOf()` rule). */
 export function pickerOptions(roster: RosterEntry[], account: ReadonlyMap<string, OwnedInfo>, group: ChipGroup): PickerOption[] {
-  const pool = group === "main" ? roster.filter((r) => r.leads) : roster;
+  // his roles (87afee7): Main DPS offers who leads a team, With who is fielded in another role, Without everyone
+  const pool = group === "main" ? roster.filter((r) => r.leads) : group === "with" ? roster.filter((r) => r.supports) : roster;
   return pool
     .map((r): PickerOption => {
       const a = account.get(r.name);
@@ -197,6 +203,6 @@ export function importableMatters(missing: string[], roster: RosterEntry[], at: 
  *  and a shared link carry it) or off (those names out of `x=`; any other Without name stays). */
 export function withImportableOnly(params: URLSearchParams, roster: RosterEntry[], missing: string[], on: boolean): URLSearchParams {
   let p = new URLSearchParams(params);
-  for (const name of missing) p = withResonatorFilter(p, name, on ? "exclude" : null, roster);
+  for (const name of missing) p = withResonatorFilter(p, name, on ? "without" : null, roster);
   return p;
 }
