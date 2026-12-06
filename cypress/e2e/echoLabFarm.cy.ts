@@ -191,6 +191,13 @@ describe("Echo Lab: Farm next", () => {
         expect(r.left, "open tab inside the strip").to.be.at.least(strip.left - 1);
         expect(r.right, "open tab inside the strip").to.be.at.most(strip.right + 1);
       });
+      // the edge holding tabs out of view fades (two of eight fit; a phone hides the scrollbar): at either end of the
+      // strip, only the other edge fades
+      cy.get("[data-test-echo-lab-tabs-more]").should(($s) => expect(getComputedStyle($s[0]).maskImage || getComputedStyle($s[0]).webkitMaskImage, "a fade").not.to.eq("none"));
+      cy.get("[data-test-echo-lab-tabs-more]").then(($s) => $s[0].scrollTo({ left: $s[0].scrollWidth }));
+      cy.get("[data-test-echo-lab-tabs-more]").should("have.attr", "data-test-echo-lab-tabs-more", "left");
+      cy.get("[data-test-echo-lab-tabs-more]").then(($s) => $s[0].scrollTo({ left: 0 }));
+      cy.get("[data-test-echo-lab-tabs-more]").should("have.attr", "data-test-echo-lab-tabs-more", "right");
       // the tab's content starts on the first screen: no KPI tiles above it on a tab that is not the verdicts
       cy.get("[data-test-echo-lab-kpis]").should("not.be.visible");
       // the strip ended at 650 px under six KPI tiles and a two-column grid of tabs: the tab's own content starts under it

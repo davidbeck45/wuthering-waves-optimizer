@@ -456,6 +456,16 @@ html[data-theme-style="light"] .el-score-text--good {
   .echo-lab__tab {
     min-height: 2.75rem;
   }
+  /* the edge that holds tabs out of view fades: two of the eight fit at 412 px, and a phone hides the scrollbar */
+  .echo-lab__tabs--more-right {
+    mask-image: linear-gradient(to right, black calc(100% - 3rem), transparent);
+  }
+  .echo-lab__tabs--more-left {
+    mask-image: linear-gradient(to left, black calc(100% - 3rem), transparent);
+  }
+  .echo-lab__tabs--more-left.echo-lab__tabs--more-right {
+    mask-image: linear-gradient(to right, transparent, black 3rem, black calc(100% - 3rem), transparent);
+  }
 }
 
 /* ── the benchmark row detail (yours / reference / perfect per substat): below sm each substat is two lines, the

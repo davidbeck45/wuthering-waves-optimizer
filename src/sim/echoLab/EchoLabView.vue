@@ -110,7 +110,13 @@
 
       <!-- tabs: two a row on a phone (a short name wraps inside its button rather than run past it at 360 px and 130 % text), three a row below xl (six in one row ran past a 768 px tablet at 130 % text), one row from xl -->
       <div v-if="pass" class="mt-4">
-        <nav ref="tabStrip" class="echo-lab__tabs mb-3 flex gap-1 overflow-x-auto rounded-box bg-base-200 p-1 sm:grid sm:grid-cols-3 sm:overflow-visible xl:flex xl:w-fit" aria-label="Echo Lab views">
+        <nav
+          ref="tabStrip"
+          class="echo-lab__tabs mb-3 flex gap-1 overflow-x-auto rounded-box bg-base-200 p-1 sm:grid sm:grid-cols-3 sm:overflow-visible xl:flex xl:w-fit"
+          :class="{ 'echo-lab__tabs--more-right': stripMore.right, 'echo-lab__tabs--more-left': stripMore.left }"
+          :data-test-echo-lab-tabs-more="stripMore.right ? 'right' : stripMore.left ? 'left' : 'none'"
+          aria-label="Echo Lab views"
+          @scroll.passive="readStrip">
           <button
             v-for="t in tabs"
             :key="t.id"
@@ -158,7 +164,7 @@
 // Worker) in eight views — inventory verdicts, Tune or Feed, the Tuner plan, Farm next, the Set lab, the re-roll advisor,
 // the Transducer ranking and the build benchmark. Header KPIs, progress with cancel, results cached per account (useEchoLab.ts). Works in the v3 and
 // the classic UI.
-import { computed, nextTick, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import Nav from "../../components/navigation/Nav.vue";
 import { useDocumentTitle } from "../../composables/useDocumentTitle";
@@ -284,7 +290,24 @@ function showOpenTab(): void {
   const left = on.offsetLeft - strip.offsetLeft;
   if (left < strip.scrollLeft || left + on.offsetWidth > strip.scrollLeft + strip.clientWidth) strip.scrollLeft = Math.max(0, left - 8);
 }
-watch([tab, pass], () => void nextTick(showOpenTab), { flush: "post" });
+watch([tab, pass], () => void nextTick(() => (showOpenTab(), readStrip())), { flush: "post" });
+/** which ends of the phone's strip hold tabs out of view: that edge fades, the cue that it scrolls (two of eight fit) */
+const stripMore = ref({ left: false, right: false });
+function readStrip(): void {
+  const strip = tabStrip.value;
+  const scrolls = !!strip && strip.scrollWidth > strip.clientWidth + 1;
+  const left = scrolls && strip!.scrollLeft > 1;
+  const right = scrolls && strip!.scrollLeft + strip!.clientWidth < strip!.scrollWidth - 1;
+  if (left !== stripMore.value.left || right !== stripMore.value.right) stripMore.value = { left, right };
+}
+onMounted(() => {
+  if (typeof window === "undefined") return;
+  window.addEventListener("resize", readStrip, { passive: true });
+  void nextTick(readStrip);
+});
+onBeforeUnmount(() => {
+  if (typeof window !== "undefined") window.removeEventListener("resize", readStrip);
+});
 watch(tab, (t) => {
   if (t === "benchmark") void lab.runBenchmarks();
   if (t === "plan") void lab.runTunerPlan();
