@@ -7,24 +7,15 @@
     :data-wtplus-convene-tab="tab"
     data-test-convene-plus>
     <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-      <nav class="convene-tabs" role="tablist" aria-label="Convene">
-        <button
-          v-for="t in TABS"
-          :key="t.id"
-          type="button"
-          role="tab"
-          class="convene-tab"
-          :class="{ 'convene-tab--active': tab === t.id }"
-          :aria-selected="tab === t.id"
-          :data-test-convene-tab="t.id"
-          @click="setTab(t.id)">
+      <!-- one switch between the four views: a radio group (arrow keys built in), the same names at every width -->
+      <SegControl v-model="tabModel" class="convene-tabs" label="Convene" :options="TAB_OPTIONS" data-test-convene-tabs>
+        <template #option="{ option }">
           <svg class="convene-tab__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path :d="t.icon" />
+            <path :d="TAB_ICON[option.value]" />
           </svg>
-          <span class="max-sm:hidden">{{ t.label }}</span>
-          <span class="sm:hidden">{{ t.short }}</span>
-        </button>
-      </nav>
+          <span>{{ option.label }}</span>
+        </template>
+      </SegControl>
       <button
         v-if="liveChip"
         type="button"
@@ -40,7 +31,7 @@
 
     <div v-if="tab === 'simulator'" class="mt-3 flex flex-wrap items-center gap-2 text-sm" data-test-convene-sim-strip>
       <template v-if="simPools.length">
-        <span class="text-base-content/60">Your pity, from your imported history:</span>
+        <span class="text-base-content/80">Your pity, from your imported history:</span>
         <button
           v-for="p in simPools"
           :key="p.poolType"
@@ -54,7 +45,7 @@
           <span class="text-primary">→ simulator</span>
         </button>
       </template>
-      <button v-else type="button" class="link link-hover text-base-content/60" data-test-convene-sim-import @click="setTab('pulls')">
+      <button v-else type="button" class="link link-hover text-base-content/80" data-test-convene-sim-import @click="setTab('pulls')">
         Fill the pity below from your Convene history — import it under My pulls ▸
       </button>
     </div>
@@ -82,6 +73,7 @@ import { fmtDuration } from "./format";
 import type { ConvenePrefillRequest } from "./types";
 import { poolPrefillRequest } from "./prefill";
 import { scrollBehavior } from "../../a11y/shellA11y"; // smooth unless the system asks for less motion
+import SegControl from "../../ui/SegControl.vue";
 
 // the three plus tabs load on first open — the Simulator tab stays as light as upstream's page
 const ConvenePullsTab = defineAsyncComponent(() => import("./ConvenePullsTab.vue"));
@@ -97,12 +89,20 @@ const simOwned = defineModel<number>("owned", { required: true });
 /** copies − 1 */
 const simTarget = defineModel<number>("target", { required: true });
 
-const TABS: { id: ConveneTab; label: string; short: string; icon: string }[] = [
-  { id: "simulator", label: "Simulator", short: "Odds", icon: "M5 19L19 5M7.5 5.5a2 2 0 110 4 2 2 0 010-4zm9 9a2 2 0 110 4 2 2 0 010-4z" },
-  { id: "pulls", label: "My pulls", short: "Pulls", icon: "M12 7v5l3 2M3.5 12a8.5 8.5 0 1017 0 8.5 8.5 0 00-17 0" },
-  { id: "banners", label: "Banners", short: "Banners", icon: "M8 3v3M16 3v3M4 9h16M5.5 5h13A1.5 1.5 0 0120 6.5v12a1.5 1.5 0 01-1.5 1.5h-13A1.5 1.5 0 014 18.5v-12A1.5 1.5 0 015.5 5z" },
-  { id: "advisor", label: "Pull advisor", short: "Advisor", icon: "M12 3l1.9 4.9L19 9.8l-5.1 1.9L12 16.6l-1.9-4.9L5 9.8l5.1-1.9L12 3zM18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z" },
+// one name per view at every width (batch 21, ryan-rest-09: the phone said "Odds · Pulls · Banners · Advisor", the
+// desktop "Simulator · My pulls · Banners · Pull advisor"); the page under the first is headed "Convene odds"
+const TAB_OPTIONS: { value: ConveneTab; label: string }[] = [
+  { value: "simulator", label: "Odds" },
+  { value: "pulls", label: "My pulls" },
+  { value: "banners", label: "Banners" },
+  { value: "advisor", label: "Advisor" },
 ];
+const TAB_ICON: Record<ConveneTab, string> = {
+  simulator: "M5 19L19 5M7.5 5.5a2 2 0 110 4 2 2 0 010-4zm9 9a2 2 0 110 4 2 2 0 010-4z",
+  pulls: "M12 7v5l3 2M3.5 12a8.5 8.5 0 1017 0 8.5 8.5 0 00-17 0",
+  banners: "M8 3v3M16 3v3M4 9h16M5.5 5h13A1.5 1.5 0 0120 6.5v12a1.5 1.5 0 01-1.5 1.5h-13A1.5 1.5 0 014 18.5v-12A1.5 1.5 0 015.5 5z",
+  advisor: "M12 3l1.9 4.9L19 9.8l-5.1 1.9L12 16.6l-1.9-4.9L5 9.8l5.1-1.9L12 3zM18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z",
+};
 
 const route = useRoute();
 const router = useRouter();
@@ -133,6 +133,8 @@ useDocumentTitle(
   () => `${TITLES[tab.value][0]} — Wuthering Waves Calculator & Optimizer`,
   () => TITLES[tab.value][1],
 );
+
+const tabModel = computed<ConveneTab>({ get: () => tab.value, set: (t) => setTab(t) });
 
 function setTab(t: ConveneTab): void {
   if (prefs.value.tab !== t) prefs.value = { ...prefs.value, tab: t };
@@ -196,61 +198,23 @@ async function applyPrefill(req: ConvenePrefillRequest): Promise<void> {
 </script>
 
 <style scoped>
-.convene-tabs {
-  display: inline-flex;
-  gap: 0.25rem;
-  padding: 0.25rem;
-  border-radius: var(--rounded-box, 1rem);
-  background: oklch(var(--b2) / 0.7);
-  border: 1px solid oklch(var(--bc) / 0.06);
-}
-.convene-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.45rem 0.9rem;
-  border-radius: calc(var(--rounded-box, 1rem) - 0.25rem);
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: oklch(var(--bc) / 0.65);
-  transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;
-  white-space: nowrap;
-}
-.convene-tab:hover {
-  color: oklch(var(--bc));
-  background: oklch(var(--bc) / 0.05);
-}
-.convene-tab:focus-visible {
-  outline: 2px solid oklch(var(--p));
-  outline-offset: 1px;
-}
-.convene-tab--active,
-.convene-tab--active:hover {
-  color: oklch(var(--bc));
-  background: oklch(var(--b1));
-  box-shadow: 0 1px 2px oklch(0 0 0 / 0.18), 0 0 0 1px oklch(var(--bc) / 0.06);
-}
-.convene-tab--active .convene-tab__icon {
-  color: oklch(var(--p));
-}
 .convene-tab__icon {
   width: 1.05rem;
   height: 1.05rem;
   flex-shrink: 0;
 }
-/* phones: four equal columns, icon over a short label */
+/* phones: four equal columns, the icon over the name, so the four names fit 360 px at 130 % text */
 @media (max-width: 639px) {
   .convene-tabs {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    display: flex;
     width: 100%;
   }
-  .convene-tab {
+  .convene-tabs :deep(.plus-seg__item) {
+    flex: 1 1 0;
+    min-width: 0;
     flex-direction: column;
     gap: 0.2rem;
     padding: 0.4rem 0.2rem;
-    font-size: 0.72rem;
-    min-width: 0;
   }
 }
 </style>

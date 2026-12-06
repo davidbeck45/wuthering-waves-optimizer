@@ -201,13 +201,13 @@ describe("Convene tracker", () => {
       });
       importFromLink();
       expectNoHorizontalScroll("my pulls");
-      cy.get("[data-test-convene-tab='banners']").click();
+      cy.get("[data-test-convene-tabs] [data-test-seg-option='banners']").click();
       cy.get("[data-test-convene-live-banner]").should("have.length", 4);
       expectNoHorizontalScroll("banners");
-      cy.get("[data-test-convene-tab='advisor']").click();
+      cy.get("[data-test-convene-tabs] [data-test-seg-option='advisor']").click();
       cy.get("[data-test-convene-advisor-row]", { timeout: 60000 }).should("have.length", 4);
       expectNoHorizontalScroll("advisor");
-      cy.get("[data-test-convene-tab='simulator']").click();
+      cy.get("[data-test-convene-tabs] [data-test-seg-option='simulator']").click();
       cy.get("[data-test-convene-sim-fill='1']").should("be.visible");
       expectNoHorizontalScroll("simulator");
       // a 360 px page at 130 % (Electron's 15 px scrollbar comes off a 375 px window): the Server select is as wide as
@@ -328,7 +328,7 @@ describe("released content only", () => {
     cy.get("[data-test-convene-live-note]").should("be.visible").and("contain.text", "the game's Convene page may show more");
     cy.get("[data-test-convene-history]").should("contain.text", "Kuro's news feed does not carry every banner");
     // the advisor scores those same banners, and says a banner without a notice is not among them
-    cy.get("[data-test-convene-tab='advisor']").click();
+    cy.get("[data-test-convene-tabs] [data-test-seg-option='advisor']").click();
     cy.get("[data-test-convene-advisor-source]").should("be.visible").and("contain.text", "is then not scored here");
   });
 
@@ -349,10 +349,27 @@ describe("released content only", () => {
       for (const sel of ["[data-test-convene-live-note]", "[data-test-convene-run-detail]", "[data-test-convene-history-note]"]) {
         cy.get(sel).each(($el) => expect(contrastOf($el[0]!), `${sel} on ${theme}`).to.be.at.least(4.5));
       }
-      cy.get("[data-test-convene-tab='advisor']").click();
+      cy.get("[data-test-convene-tabs] [data-test-seg-option='advisor']").click();
       cy.get("[data-test-convene-advisor-source]").then(($el) => expect(contrastOf($el[0]!), `advisor source line on ${theme}`).to.be.at.least(4.5));
     });
   }
+
+  // ryan-rest-09: the phone said "Odds · Pulls · Banners · Advisor", the desktop "Simulator · My pulls · Banners · Pull advisor"
+  it("names the four views the same at every width, one Tab stop with the arrow keys between them", () => {
+    const names = ["Odds", "My pulls", "Banners", "Advisor"];
+    for (const [w, h] of [[1440, 900], [360, 780]] as const) {
+      cy.viewport(w, h);
+      cy.visit("/convene", v3());
+      cy.get("[data-test-convene-tabs] [role=radio]").should(($b) => {
+        expect([...$b].map((b) => b.textContent?.trim()), `names at ${w}`).to.deep.eq(names);
+        [...$b].forEach((b) => expect(b.getBoundingClientRect().right, `${b.textContent} inside at ${w}`).to.be.at.most(w));
+      });
+    }
+    cy.get("[data-test-convene-tabs] [data-test-seg-option='simulator']").should("have.attr", "aria-checked", "true").focus();
+    cy.press(Cypress.Keyboard.Keys.RIGHT);
+    cy.get("[data-test-convene-tabs] [data-test-seg-option='pulls']").should("have.attr", "aria-checked", "true").and("have.focus");
+    cy.location("search").should("contain", "tab=pulls");
+  });
 
   // ryan-rest-02: the odds tab's empty-budget warning was text-warning at 1.28 : 1 on nord, the chart placeholder 2.68 : 1,
   // the helper lines under each input 4.34 : 1 on dark (src/sim/ui/screens/convene.css)
@@ -367,7 +384,7 @@ describe("released content only", () => {
       cy.visit("/convene", themed);
       cy.get("html").should("have.attr", "data-theme", theme);
       cy.contains(".page-convene p.text-warning", "Add Astrite, Lunite, or wishes").should("be.visible");
-      for (const sel of [".page-convene p.text-warning", ".page-convene p.opacity-50", ".page-convene p.text-xs.opacity-70"]) {
+      for (const sel of [".page-convene p.text-warning", ".page-convene p.opacity-50", ".page-convene p.text-xs.opacity-70", "[data-test-convene-sim-import]"]) {
         cy.get(sel).should(($els) => {
           expect($els.length, sel).to.be.greaterThan(0);
           $els.each((_, el) => void expect(contrastOf(el), `${sel} "${el.textContent?.trim().slice(0, 30)}" on ${theme}`).to.be.at.least(4.5));
