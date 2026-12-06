@@ -358,13 +358,14 @@ onBeforeUnmount(() => {
   align-self: center;
   color: oklch(var(--p));
 }
-/* the share, on the Compare column's heat: neutral at the weakest row, the accent at the top */
+/* the share, on the Compare column's heat: neutral at the weakest row, the accent at the top. The heat lives on the
+   background only: text mixed toward the accent fell under 4.5:1 on seven of the nine themes (rankings-02) */
 .wt-card__share {
   padding: 0.05rem 0.4rem;
   border-radius: 9999px;
   font-size: 0.75rem;
   font-weight: 600;
-  color: color-mix(in oklch, oklch(var(--p)) calc(var(--wt-k, 0) * 70%), oklch(var(--bc) / 0.75));
+  color: oklch(var(--bc));
   background: color-mix(in oklch, oklch(var(--p)) calc(var(--wt-k, 0) * 22%), oklch(var(--bc) / 0.06));
 }
 /* the number never breaks (no break inside "2,944,297"); its "26.2 s loop" drops under it when the row has no room

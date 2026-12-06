@@ -40,6 +40,11 @@ body > #loading {
   --red: #e5484d;
   --warning-yellow: #e3e32b;
   --neon: #39ff14;
+  /* his index.css sets `color-scheme: dark` on his root, so on a light theme the browser drew every unticked box
+     (Roster value's Unowned column, Matrix Buffs) as a solid dark square that read as ticked. DaisyUI names the
+     scheme per theme on <html>: take it from there, and tick in the theme's primary (rankings-04) */
+  color-scheme: inherit;
+  accent-color: oklch(var(--p));
 }
 .skittle-root,
 .pop,
@@ -267,8 +272,10 @@ html[data-theme-style="light"] .skittle-root .tgrid.hued .trow .c.baseline:not(.
    long all read as full. Replaces his red-best / green-baseline / purple-worst ramp; his heading still
    switches the colour off and on (`.tgrid.hued`). `--wt-share` (0-1) is there for a bar if one is wanted. */
 .skittle-root .trow .c.baseline.wt-pct { color: var(--ink-2); }
+/* the heat on the background only, the figure in the page's ink: accent-mixed text fell under 4.5:1 on nord, dark,
+   pastel and gruvbox (rankings-02) */
 .skittle-root .tgrid.hued .trow .c.baseline.wt-pct {
-  color: color-mix(in oklch, var(--accent) calc(var(--wt-k, 0) * 45%), var(--ink-2));
+  color: var(--ink);
   background: color-mix(in oklch, var(--accent) calc(var(--wt-k, 0) * 30%), var(--surface));
 }
 .skittle-root .tgrid.hued .trow:not(.thead):hover .c.baseline.wt-pct {
