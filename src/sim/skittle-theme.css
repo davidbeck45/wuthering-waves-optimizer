@@ -484,3 +484,9 @@ body > #loading .wt-sofar-note,
   font-size: 13px;
   color: var(--ink);
 }
+
+/* rankings-01: what controller.ts `keyboardPass` makes focusable in his table shows where the keyboard is */
+.skittle-root [data-wt-key]:focus-visible {
+  outline: 2px solid oklch(var(--p));
+  outline-offset: -2px;
+}

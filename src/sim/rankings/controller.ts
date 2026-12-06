@@ -832,6 +832,39 @@ function soFarPass(): void {
   head.toggleAttribute("data-test-rankings-sofar", want);
 }
 
+/** Riley's table answers clicks only: his slot headings, the ranking heading, each row's "view rotation", its share and
+ *  its pin are plain divs, so a keyboard never reached them and a screen reader heard no names (rankings-01). Each is
+ *  made a focusable button or link with a name; `onTableKey` turns Enter and Space into his own click. Rows drawn as
+ *  placeholders (`.tghost`, aria-hidden) are left alone. No `role="tab"` here: see radioTabs.ts. */
+const KEY_TARGETS: [selector: string, role: string, name: ((el: HTMLElement) => string) | null][] = [
+  [".tgrid .thead .slothead", "button", null],
+  [".tgrid .thead .dprhead", "button", null],
+  [".tgrid .thead .huehead", "button", null],
+  [".tgrid .trow:not(.thead):not(.tghost) .c.gotodetail", "link", () => "View rotation"],
+  [".tgrid .trow:not(.thead):not(.tghost) .c.baseline[data-team]", "button", (el) => `Measure every team against this one (${el.textContent?.trim() ?? ""} of the top)`],
+  [".tgrid .trow:not(.thead):not(.tghost) .c.pin", "button", () => "Pin this team"],
+];
+function keyboardPass(): void {
+  for (const [selector, role, name] of KEY_TARGETS) {
+    for (const el of app.querySelectorAll<HTMLElement>(selector)) {
+      if (el.getAttribute("role") !== role) el.setAttribute("role", role);
+      if (el.getAttribute("tabindex") !== "0") el.setAttribute("tabindex", "0");
+      el.dataset.wtKey = "";
+      const want = name?.(el);
+      if (want && el.getAttribute("aria-label") !== want) el.setAttribute("aria-label", want);
+    }
+  }
+  const search = app.querySelector<HTMLInputElement>("#optionSearch");
+  if (search && !search.hasAttribute("aria-label")) search.setAttribute("aria-label", "Add resonator or comparison");
+}
+function onTableKey(e: KeyboardEvent): void {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  const el = (e.target as Element | null)?.closest?.<HTMLElement>(".skittle-root [data-wt-key]");
+  if (!el || e.target !== el) return;
+  e.preventDefault();
+  el.click();
+}
+
 function runPasses(): void {
   passObserver?.disconnect();
   try {
@@ -839,6 +872,7 @@ function runPasses(): void {
     stickyLogPass();
     cardsPass();
     soFarPass();
+    keyboardPass();
   } catch (err) {
     console.warn("Wuthering Tools+ rankings pass failed:", err);
   } finally {
@@ -1454,6 +1488,7 @@ export async function mountRankings(host: HTMLElement, r: Router, builds: BuildR
   if (!root) root = buildDom();
   host.appendChild(root);
   document.addEventListener("keydown", onKeydown);
+  document.addEventListener("keydown", onTableKey);
   window.addEventListener("keydown", onTabEscape, true);
   document.addEventListener("click", onBaselineClick, true);
   phoneMedia ??= matchMedia(PHONE_QUERY);
@@ -1504,6 +1539,7 @@ export function unmountRankings(): void {
   awayPass = wasLive ? { gen: generation, mid: refreshing > 0 } : null;
   if (wasLive) applyUnreleased();
   document.removeEventListener("keydown", onKeydown);
+  document.removeEventListener("keydown", onTableKey);
   window.removeEventListener("keydown", onTabEscape, true);
   document.removeEventListener("click", onBaselineClick, true);
   phoneMedia?.removeEventListener("change", onPhoneChange);
