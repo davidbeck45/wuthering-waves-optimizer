@@ -254,3 +254,9 @@ describe("the count chip beside a section title (sweep-themes, batch 21)", () =>
     for (const chip of [".acc-count", ".mr-count", ".bt-count"]) expect(names).toContain(chip);
   });
 });
+
+describe("the Tools+ badge on the Backups card Settings shows (sweep-themes, batch 21)", () => {
+  it("takes the theme's text-safe primary outside the plus scope: 3.5 : 1 in nord on /settings", () => {
+    expect(css).toMatch(/\[data-test-backup-status\] \.badge-outline\.badge-primary \{ color: var\(--wt-text-p\); \}/);
+  });
+});

@@ -171,6 +171,8 @@
 /* an outlined primary badge (the "Tools+" badge beside the Echo Lab / Echo plan titles; text and border are the primary,
    1.6 : 1 in pastel, 3.3 in nord) */
 :where(html[data-wt-plus], .wt-palette, .ai-settings, [data-test-ai-panel], .plus-nav, .wt-welcome, .share-sheet, [data-test-wavescan-new-only]) .badge-outline.badge-primary { color: var(--wt-text-p); }
+/* ...and on the Backups card Settings shows (BackupStatus on Ryan's page, outside the plus scope): 3.5 : 1 in nord */
+[data-test-backup-status] .badge-outline.badge-primary { color: var(--wt-text-p); }
 /* the same for the secondary (WaveScan's "Phantom skin" badge: 1.5 : 1 in pastel, 2.3 in nord, 3.4 in light) */
 :where(html[data-wt-plus], .wt-palette, .ai-settings, [data-test-ai-panel], .plus-nav, .wt-welcome, .share-sheet, [data-test-wavescan-new-only]) .badge-outline.badge-secondary { color: var(--wt-text-s); }
 /* a11y-07 (batch 21): an outlined error button (/backups' Delete) is the theme's error colour as text, under 4.5 : 1
