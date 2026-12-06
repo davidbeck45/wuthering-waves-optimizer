@@ -51,7 +51,7 @@ describe("my account", () => {
     cy.visit("/account", seed({ empty: true }));
     cy.title().should("contain", "My account");
     // classic bar / v3 phone header: `btn-active`; v3 desktop rail: the rail item's own active class
-    cy.get("[data-test-nav-rankings]").should("match", ".btn-active, .plus-nav__tab--on").click();
+    cy.get("[data-test-nav-rankings]").should("match", ".btn-active, .plus-nav__tab--on, .plus-nav__sum--on").click();
     cy.get('[data-test-nav-plus-page="/account"]').should("have.attr", "aria-current", "page");
   });
 

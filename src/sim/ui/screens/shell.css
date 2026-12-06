@@ -8,3 +8,10 @@
    - Above each rule: what was wrong, at which size, and the audit finding it answers.
    - Theme colours and a11y.css's --wt-* tokens only. Tap targets in px (44), not rem.
    - Never `display: none` something a keyboard or a screen reader still needs: hide it for them too, or not at all. */
+
+/* The bottom bar's labels at 360 px and at large text: "Calculator" cut to "Calculat…" at 360 px / 130 %, and every
+   label at 412 px / 160 % (shell-06, calc-16, responsive-11; conflict C3 picks the vw cap). A cap, not a fixed rem:
+   it follows the phone's text size until the label would no longer fit its fifth of the width. */
+[data-test-nav-bottom-bar] .nav-bottom-bar__item > .truncate {
+  font-size: min(0.75rem, 3.1vw);
+}

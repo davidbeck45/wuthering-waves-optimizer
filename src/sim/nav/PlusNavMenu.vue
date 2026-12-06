@@ -8,7 +8,7 @@
     <summary
       v-if="variant !== 'rail'"
       class="btn btn-ghost p-0 flex justify-center w-full min-w-0 relative"
-      :class="{ 'btn-active': isPlusPage }"
+      :class="variant === 'header' ? ['plus-nav__sum--header', { 'plus-nav__sum--on': isPlusPage }] : { 'btn-active': isPlusPage }"
       title="Tools+ pages: My account, rankings, Today and more"
       data-test-nav-rankings>
       <svg xmlns="http://www.w3.org/2000/svg" class="size-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
@@ -17,7 +17,9 @@
       <svg class="plus-nav__caret" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
       <!-- What's new: something on /whats-new this browser has not seen (src/sim/whatsNew/useWhatsNew.ts) -->
       <span v-if="unseen" class="plus-nav__dot" aria-hidden="true" data-test-nav-plus-dot></span>
-      <span class="sr-only">Tools+ pages{{ unseen ? `, ${unseen} new on What's new` : "" }}</span>
+      <!-- the phone header: a word under the icon, like the bottom bar's items (shell-06): the icon alone read as a chart -->
+      <span v-if="variant === 'header'" class="plus-nav__cap" aria-hidden="true" data-test-nav-plus-caption>Tools+</span>
+      <span class="sr-only">Tools+ pages{{ activeTitle ? `, you are on ${activeTitle}` : "" }}{{ unseen ? `, ${unseen} new on What's new` : "" }}</span>
     </summary>
     <!-- v3 desktop (Ryan's ADR 0045): a rail item styled like his; on phones the icon above sits in his header -->
     <summary
@@ -131,6 +133,8 @@ const activePath = computed(() => {
   return PLUS_PAGES.find((p) => p.path === route?.path)?.path ?? null;
 });
 const isPlusPage = computed(() => activePath.value !== null);
+/** the plus page's name, for the trigger's spoken label */
+const activeTitle = computed(() => PLUS_PAGES.find((p) => p.path === activePath.value)?.title ?? null);
 
 function close(): void {
   root.value?.removeAttribute("open");
@@ -201,6 +205,33 @@ onBeforeUnmount(() => {
 }
 .plus-nav > summary::-webkit-details-marker {
   display: none;
+}
+/* the phone header's trigger: icon over a "Tools+" caption, and on a plus page the bottom bar's own current-place pill
+   (primary at a quarter) instead of the grey btn-active, which read as pressed rather than "you are here" (shell-06) */
+.plus-nav__sum--header {
+  flex-direction: column;
+  gap: 1px;
+  height: 3rem;
+  min-height: 44px;
+}
+.plus-nav__sum--header > svg:first-child {
+  width: 1.3rem;
+  height: 1.3rem;
+}
+.plus-nav__sum--header .plus-nav__caret {
+  bottom: auto;
+  top: 13px;
+}
+.plus-nav__sum--on {
+  background: oklch(var(--p) / 0.25);
+}
+.plus-nav__cap {
+  font-size: min(0.625rem, 2.9vw);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  text-transform: none;
 }
 .plus-nav__caret {
   position: absolute;
