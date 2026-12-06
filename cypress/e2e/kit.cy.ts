@@ -251,6 +251,40 @@ describe("resonator briefs", () => {
     cy.get('[data-test-kit-cost="s2r1mdps"] [data-test-kit-team-mine]').first().invoke("attr", "href").should("match", /^\/rankings#tc=mine&r=.+&sb=m$/);
   });
 
+  it("a phone: the account's part on the first screen, and the section list stays under the header with the section on screen marked", () => {
+    cy.visit("/kit/cartethyia", seed());
+    cy.get("[data-test-kit-account]", { timeout: 20000 }).should("be.visible");
+    // whose figures these are is one line that opens; the account's own part starts on the first screen
+    cy.get("[data-test-kit-basis]").should("not.have.attr", "open");
+    cy.get("[data-test-kit-account]").should(($s) => expect($s[0]!.getBoundingClientRect().top, "On your account starts on the first screen").to.be.lessThan(S26.height - 120));
+    // one row that slides sideways inside itself, never the page
+    cy.get(".kit-toc").should(($t) => {
+      const links = $t[0]!.querySelectorAll("[data-test-kit-jump]");
+      const tops = new Set([...links].map((a) => Math.round(a.getBoundingClientRect().top)));
+      expect(tops.size, "the section chips in one row").to.eq(1);
+    });
+    expectNoHorizontalScroll("the brief");
+    // jump to a section far down: the list stays at the top, under the phone header, and marks where the reader is
+    cy.get('[data-test-kit-jump="kit-teams"]').click();
+    cy.get('[data-test-kit-jump="kit-teams"]').should("have.attr", "aria-current", "location");
+    cy.window().should((win) => expect(win.scrollY, "the page scrolled").to.be.greaterThan(1500));
+    cy.get(".kit-toc").should(($t) => {
+      const doc = $t[0]!.ownerDocument;
+      const navH = parseFloat(doc.defaultView!.getComputedStyle(doc.documentElement).getPropertyValue("--nav-h")) || 0;
+      const top = $t[0]!.getBoundingClientRect().top;
+      expect(top, "the list sits right under the phone header").to.be.within(navH - 2, navH + 2);
+      expect(top, "the phone header is there").to.be.greaterThan(40);
+    });
+    cy.get("#kit-teams").should(($s) => {
+      const toc = $s[0]!.ownerDocument.querySelector(".kit-toc")!.getBoundingClientRect();
+      expect($s[0]!.getBoundingClientRect().top, "the section lands below the list, not behind it").to.be.at.least(toc.bottom - 1);
+    });
+    // scrolling back marks the section on screen again
+    cy.get("#kit-account").then(($s) => $s[0]!.scrollIntoView({ block: "start" }));
+    cy.get('[data-test-kit-jump="kit-account"]').should("have.attr", "aria-current", "location");
+    cy.get(".kit-toc [aria-current]").should("have.length", 1);
+  });
+
   it("the brief's links arrive: Cost to max opens her drawer, whose Kit brief link comes back", () => {
     cy.visit("/kit/cartethyia", seed());
     cy.get('[data-test-kit-link="cost"]', { timeout: 20000 }).click();

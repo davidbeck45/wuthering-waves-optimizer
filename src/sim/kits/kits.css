@@ -178,11 +178,45 @@
 }
 .kit-toc {
   display: flex;
-  flex-wrap: wrap;
   gap: 0.35rem;
 }
+/* the section list stays at the top as the brief scrolls: one row that slides sideways inside itself (the page never
+   does), the section on screen marked. Under the phone header below 1024 px, at the very top above it. */
+.kit-toc {
+  position: sticky;
+  top: var(--nav-h, 0px);
+  z-index: 5;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  margin-inline: calc(-1 * var(--plus-gutter));
+  padding: 0.45rem var(--plus-gutter);
+  background: oklch(var(--b1));
+  box-shadow: 0 1px 0 oklch(var(--bc) / 0.08);
+}
+.kit-toc::-webkit-scrollbar {
+  display: none;
+}
+.kit-toc > .kit-pill {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.kit-toc > .kit-pill[aria-current="location"] {
+  background: oklch(var(--p));
+  color: oklch(var(--pc));
+  box-shadow: none;
+}
+@media (pointer: coarse) {
+  .kit-toc > .kit-pill {
+    min-height: var(--plus-tap);
+  }
+}
+/* a section lands under the phone header and the section list, not behind them */
 .kit-section {
-  scroll-margin-top: calc(var(--nav-h, 80px) + 0.75rem);
+  scroll-margin-top: calc(var(--nav-h, 0px) + 4.25rem);
 }
 .kit-list {
   display: grid;

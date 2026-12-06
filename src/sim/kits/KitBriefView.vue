@@ -39,7 +39,17 @@
 
       <template v-else-if="kit && file && account">
         <nav class="kit-toc" aria-label="Sections of this brief">
-          <a v-for="s in sections" :key="s.id" :href="`#${s.id}`" class="kit-pill" :data-test-kit-jump="s.id" @click.prevent="jump(s.id)">{{ s.label }}</a>
+          <a
+            v-for="s in sections"
+            :key="s.id"
+            :ref="(el) => tocLink(s.id, el as HTMLElement | null)"
+            :href="`#${s.id}`"
+            class="kit-pill"
+            :aria-current="current === s.id ? 'location' : undefined"
+            :data-test-kit-jump="s.id"
+            @click.prevent="jump(s.id)">
+            {{ s.label }}
+          </a>
         </nav>
 
         <!-- the engine's kit is not the released game's (Lily: the 3.8 beta's): said before any figure, fed by the generator -->
@@ -59,21 +69,21 @@
           <p class="kit-muted mt-1">{{ unmet.tail }}</p>
         </div>
 
-        <div data-test-kit-basis>
+        <!-- whose figures these are, in one line; the method is one tap away (batch 21, gear-more-05) -->
+        <details class="kit-more" data-test-kit-basis>
+          <summary>
+            Every figure here is <b>wuwa_calc's team DPS</b> on <b>his standard builds</b>, not your account's. How to read them
+          </summary>
           <p class="kit-muted">
-            Every figure on this page is <b>wuwa_calc's team DPS</b> (Riley31415's engine, damage per second) on <b>his standard builds</b>, not your account's.
-            Each team has a link to the same team at your account.
+            wuwa_calc is Riley31415's engine, and team DPS is damage per second. Each team has a link to the same team at your account.
           </p>
           <p class="kit-muted mt-1" data-test-kit-table-hint>
             Riley's table (Team rankings) opens on each team's average damage per rotation: tap the “Avg damage / rotation” heading there for team DPS.
             For some teams the two differ, by up to about 6 %: the table shows his solver's estimate, this page the fight his engine plays with the same picks.
           </p>
-          <details class="kit-more">
-            <summary>What Riley's standard builds are, and why other pages show other numbers</summary>
-            <p class="kit-muted">{{ basisText(file._meta) }}</p>
-            <p class="kit-muted mt-1">{{ WHY_ENGINES_DIFFER }}</p>
-          </details>
-        </div>
+          <p class="kit-muted mt-1">{{ basisText(file._meta) }}</p>
+          <p class="kit-muted mt-1">{{ WHY_ENGINES_DIFFER }}</p>
+        </details>
 
         <!-- ---------------------------------------------------------------------------- On your account -->
         <section id="kit-account" class="kit-card kit-card--mine kit-section" aria-labelledby="kit-account-h" data-test-kit-account>
@@ -436,7 +446,7 @@
 // so; the one figure of this app's engine (the cached roster ranking's) is labelled as that. The briefs are a file of
 // their own, fetched here (load.ts): the page shows who it is about from the small index while they load, and Try again
 // fetches them again after a dropped connection.
-import { computed, onMounted, ref, shallowRef, toRaw, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, toRaw, watch } from "vue";
 import { storeToRefs } from "pinia";
 import { useRoute, useRouter } from "vue-router";
 import Nav from "../../components/navigation/Nav.vue";
@@ -608,8 +618,50 @@ const sections = computed(() => [
   ...(kit.value?.ladder ? [{ id: "kit-ladder", label: "Investment" }] : []),
 ]);
 function jump(id: string): void {
+  current.value = id;
   document.getElementById(id)?.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
 }
+
+// the section on screen, marked in the list that stays at the top (kits.css .kit-toc): the last section whose top has
+// reached the upper quarter of the screen under the list. Read once a frame while the page scrolls; nothing runs while it is still.
+const current = ref<string | null>(null);
+const tocLinks = new Map<string, HTMLElement>();
+function tocLink(id: string, el: HTMLElement | null): void {
+  if (el) tocLinks.set(id, el);
+  else tocLinks.delete(id);
+}
+let frame = 0;
+function readCurrent(): void {
+  frame = 0;
+  const toc = document.querySelector<HTMLElement>(".kit-toc");
+  // a section counts once its top is in the upper quarter under the list (a jump lands it there, scroll-margin-top)
+  const line = (toc?.getBoundingClientRect().bottom ?? 0) + Math.min(160, window.innerHeight * 0.25);
+  let on: string | null = null;
+  for (const s of sections.value) {
+    const el = document.getElementById(s.id);
+    if (el && el.getBoundingClientRect().top <= line) on = s.id;
+  }
+  if (on !== current.value) current.value = on;
+}
+const onScroll = (): void => {
+  if (!frame) frame = requestAnimationFrame(readCurrent);
+};
+onMounted(() => document.addEventListener("scroll", onScroll, { passive: true, capture: true }));
+onBeforeUnmount(() => {
+  document.removeEventListener("scroll", onScroll, { capture: true });
+  if (frame) cancelAnimationFrame(frame);
+});
+// the marked chip stays in sight inside the sideways row
+watch(current, (id) => {
+  const el = id ? tocLinks.get(id) : null;
+  const row = el?.parentElement;
+  if (!el || !row || row.scrollWidth <= row.clientWidth) return;
+  row.scrollTo({ left: el.offsetLeft - (row.clientWidth - el.offsetWidth) / 2, behavior: scrollBehavior() });
+});
+watch(
+  () => sections.value.map((s) => s.id).join() + (kit.value && file.value && account.value ? "|ready" : ""),
+  () => void nextTick(readCurrent),
+);
 
 // ---- role
 const roleLines = computed(() => (kit.value && file.value ? roleText(kit.value, name.value, file.value._meta.sustain.filter((n) => shownIndex.value.some((k) => k.name === n))) : []));
