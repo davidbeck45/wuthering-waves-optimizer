@@ -43,7 +43,8 @@ import { installDeleteWatch } from "../storage/deleteAccount";
 import { getCharacterRosterDisplayName } from "../../characters/characters";
 import { setAssistantPageProvider, useAssistant } from "../ai/useAssistant";
 import { pageTitleOf } from "./paletteItems";
-import { installAskBackGuard } from "./askBackGuard";
+import { installAskBackGuard, installSheetBackGuard } from "./askBackGuard";
+import { closeChromeDropdown, closePlusMenus, openChromeDropdown, openPlusMenu } from "./overlayBack";
 import { installConfirmRouteGuard } from "./confirmRouteGuard";
 import { anyModalOpen, modKeyLabel } from "./shellDom";
 import { askInRail, DOCKED_CLASS, DOCK_MIN_WIDTH, shouldDock } from "./askDock";
@@ -86,6 +87,19 @@ noticeRefusedWrites((text) => useToast().showToast(text, "error", 12000));
 installConfirmRouteGuard(useRouter());
 // the sheet's width rule is AssistantPanel.vue's `phoneQuery`
 installAskBackGuard(useRouter(), { sheetOpen: () => assistant.state.open && window.matchMedia("(max-width: 767px)").matches, close: () => assistant.close() });
+// Back closes the palette, the Tools+ menu and Ryan's dropdowns in the chrome, and any route change closes them too:
+// none of them stays open over the next page (overlayBack.ts)
+{
+  const router = useRouter();
+  installSheetBackGuard(router, { sheetOpen: () => assistant.state.paletteOpen, close: () => assistant.setPaletteOpen(false) });
+  installSheetBackGuard(router, { sheetOpen: () => typeof document !== "undefined" && openPlusMenu(document) !== null, close: () => closePlusMenus(document) });
+  installSheetBackGuard(router, { sheetOpen: () => typeof document !== "undefined" && openChromeDropdown(document) !== null, close: () => closeChromeDropdown(document) });
+  router.afterEach((to, from) => {
+    if (to.path === from.path || typeof document === "undefined") return;
+    if (assistant.state.paletteOpen) assistant.setPaletteOpen(false);
+    closePlusMenus(document);
+  });
+}
 const modKey = modKeyLabel();
 
 // "New here?" on the calculator for a browser with nothing of its own yet (welcome.ts); gone for good once dismissed
