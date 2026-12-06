@@ -385,7 +385,7 @@ const rowTitle = computed(() => {
   color: oklch(var(--su));
 }
 :root[data-theme-style="light"] .wv-up {
-  color: color-mix(in oklab, oklch(var(--su)) 70%, black);
+  color: var(--wt-text-su);
 }
 .wv-down {
   color: oklch(var(--er));
@@ -501,7 +501,7 @@ const rowTitle = computed(() => {
     color: oklch(var(--su));
   }
   :root[data-theme-style="light"] .wv-chip--up b {
-    color: color-mix(in oklab, oklch(var(--su)) 70%, black);
+    color: var(--wt-text-su);
   }
   .wv-chip--down b {
     color: oklch(var(--er));

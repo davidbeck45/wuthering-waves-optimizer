@@ -579,7 +579,7 @@ onMounted(() => {
   color: oklch(var(--su));
 }
 :root[data-theme-style="light"] .wv-up {
-  color: color-mix(in oklab, oklch(var(--su)) 70%, black);
+  color: var(--wt-text-su);
 }
 
 /* ---- toolbar */

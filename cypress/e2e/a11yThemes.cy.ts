@@ -690,4 +690,15 @@ describe("The sweep's last colour misses read on all nine themes", () => {
       measureAll("[data-test-account-drawer][open] [data-test-sweep]");
     }
   });
+
+  it("/weapons' gain figure (+5.6%) in the success hue", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/weapons", seed({ theme: "nord" }));
+    cy.get("[data-test-weapons]", LAZY).should("exist");
+    noMotion();
+    copyInto("[data-test-weapons]", '<span data-test-sweep class="wv-up">+5.6%</span>');
+    // WeaponValueView's copy of the rule (before: 4.33 : 1 in nord); WeaponValueBar carries the same declaration, and its
+    // rows need a full ranking the test account does not have
+    measureAll("[data-test-weapons] > [data-test-sweep]");
+  });
 });
