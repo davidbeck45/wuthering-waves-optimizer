@@ -69,7 +69,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
     id: "character-tools-row",
     date: "2026-12-06",
     title: "A character's tools, one tap from their card",
-    text: "Open a character you have set up on My account and the new \"Tools for <name>\" row takes you straight to Cost to max, Weapon value, Re-roll advisor and the Buff finder, and when they have a team to Build from your echoes and their Rotation cue card; a resonator's brief lists the same tools. The card's other links now also work when it was opened from Today or from a brief, and Back returns to the card.",
+    text: "Open a character you have set up on My account and the new \"Tools for <name>\" row takes you straight to Weapon value, Re-roll advisor and the Buff finder, and when they have a team to Build from your echoes and their Rotation cue card (Cost to max is a section of the same card); a resonator's brief links the same tools. The card's other links now also work when it was opened from Today or from a brief, and Back returns to the card.",
     where: "Tools+ menu › My account › tap a character",
     link: "/account",
     tag: "tool",
@@ -78,7 +78,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
     id: "team-tools-everywhere",
     date: "2026-12-06",
     title: "A team's tools, one tap from the team",
-    text: "On a team's cue card and fight timeline, in Build my team, on the Energy check and on a saved team in Teams, a row of links now opens the same team in the other tools: Cue card, Fight timeline, Energy check, Build my team, Buff finder and Tower check. A saved team opens as itself, the Buff finder opens on the team's main damage dealer, and Build my team puts the team you last planned in this tab first, marked \"Last opened\".",
+    text: "On a team's cue card and fight timeline, in Build my team, on the Energy check and on a saved team in Teams, a row of links now opens the same team in the other tools: Cue card, Fight timeline, Energy check, Build my team, Buff finder and Tower check. A saved team opens as itself, from a cue card the Buff finder opens on the team's main damage dealer, and Build my team puts the team you last planned in this tab first, marked \"Last opened\".",
     where: "Tools+ menu › Rotation cue cards › under the team",
     link: "/rotation",
     tag: "tool",
@@ -109,6 +109,19 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
     where: "Calculator › tap the portrait, or Echoes › Browse",
     link: "/",
     tag: "better",
+  },
+  // (the fix shipped the night before this batch, kept among the day's first eight: review-fix. Found and fixed on the
+  //      evening of 2026-12-05, shipped the next day.) David, from his phone, with a screenshot of S6R5 DPS · S2R1 supports, Main DPS
+  //      Sigrika, "0 teams": "when I am using the team rankings and I filter for a main dps nothing shows up even though
+  //      I know that there are" (costTags.ts)
+  {
+    id: "rankings-main-dps-tiers",
+    date: "2026-12-06",
+    title: "Team rankings: a Main DPS filter lists its teams at every Team Cost",
+    text: "At the six Team Costs that upgrade one main DPS per team (S2R1 DPS, S3R1 DPS, S6R1 DPS and S6R5 DPS, with either kind of supports), picking a Main DPS listed no team at all, or only the teams where that resonator plays support. The filter now lists their teams at those costs as it does at the others, a link from before opens the same way, and Without hides every team of a resonator there, not only the ones they support. Electro Rover and Havoc Rover, who lead on one build and support on another, list both at every Team Cost.",
+    where: "Tools+ menu › Team rankings › Main DPS",
+    link: "/rankings#tc=s6r5ms2",
+    tag: "fix",
   },
   {
     id: "inventory-keeps-filters",
@@ -244,19 +257,6 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
     where: "Tools+ menu › My account",
     link: "/account",
     tag: "better",
-  },
-
-  // ---- 2026-12-06 (found and fixed on the evening of 2026-12-05, shipped the next day). David, from his phone, with a screenshot of S6R5 DPS · S2R1 supports, Main DPS
-  //      Sigrika, "0 teams": "when I am using the team rankings and I filter for a main dps nothing shows up even though
-  //      I know that there are" (costTags.ts)
-  {
-    id: "rankings-main-dps-tiers",
-    date: "2026-12-06",
-    title: "Team rankings: a Main DPS filter lists its teams at every Team Cost",
-    text: "At the six Team Costs that upgrade one main DPS per team (S2R1 DPS, S3R1 DPS, S6R1 DPS and S6R5 DPS, with either kind of supports), picking a Main DPS listed no team at all, or only the teams where that resonator plays support. The filter now lists their teams at those costs as it does at the others, a link from before opens the same way, and Without hides every team of a resonator there, not only the ones they support. Electro Rover and Havoc Rover, who lead on one build and support on another, list both at every Team Cost.",
-    where: "Tools+ menu › Team rankings › Main DPS",
-    link: "/rankings#tc=s6r5ms2",
-    tag: "fix",
   },
 
   // ---- 2026-12-05: three asks of David's, built on 2026-12-04 and shipped 2026-12-05. From his phone: "fix the ui in
