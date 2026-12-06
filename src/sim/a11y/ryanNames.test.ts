@@ -182,6 +182,21 @@ describe("syncRyanNames", () => {
     expect(btn.getAttribute("aria-pressed")).toBe("true");
   });
 
+  it("a maps load that ends after a reset schedules no pass: the next install's timer is its own (the unit suite's one flake under load)", async () => {
+    vi.useFakeTimers();
+    syncRyanNames(document, true);
+    vi.advanceTimersByTime(300); // the first pass runs and starts the import of Ryan's maps; nothing has resolved yet
+    resetRyanNames();
+    vi.useRealTimers();
+    await Promise.all([import("../../echoes/stats"), import("../../characters/characters")]);
+    await new Promise((r) => setTimeout(r, 0)); // the old load's callback has run by now: it left a real 250 ms timer behind
+    document.body.innerHTML = FIXTURE;
+    vi.useFakeTimers();
+    syncRyanNames(document, true);
+    await vi.advanceTimersByTimeAsync(300);
+    expect(document.querySelector(".echoes__filters__sets > button.LawOfHarmony")!.getAttribute("aria-pressed")).toBe("false");
+  });
+
   it("does nothing on a plus page: the observer is off", async () => {
     vi.useFakeTimers();
     document.documentElement.setAttribute("data-wt-plus", "");

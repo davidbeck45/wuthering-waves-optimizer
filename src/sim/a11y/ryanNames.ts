@@ -23,17 +23,21 @@ interface Maps {
 }
 let maps: Maps | null = null;
 let loading: Promise<void> | null = null;
+/** Goes up at every reset: a load started before it must not write maps or schedule a pass after it. */
+let generation = 0;
 function loadMaps(onReady: () => void): void {
   if (maps || loading) return;
+  const started = generation;
   loading = Promise.all([import("../../echoes/stats"), import("../../characters/characters")])
     .then(([stats, chars]) => {
+      if (started !== generation) return;
       const elementByIcon = new Map<string, string>();
       for (const [element, src] of Object.entries(chars.characterElementsSetImageMap)) elementByIcon.set(basename(src), element);
       maps = { setLabel: stats.echoSetLabelMap, elementByIcon };
       onReady();
     })
     .catch(() => {
-      loading = null; // a failed chunk load: the next pass tries again; the fallbacks below name the controls meanwhile
+      if (started === generation) loading = null; // a failed chunk load: the next pass tries again; the fallbacks below name the controls meanwhile
     });
 }
 /** For tests: give the maps directly. */
@@ -262,5 +266,6 @@ export function resetRyanNames(): void {
   timer = null;
   maps = null;
   loading = null;
+  generation++;
   routeTitle = null;
 }
