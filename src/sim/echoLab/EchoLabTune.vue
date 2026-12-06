@@ -40,6 +40,11 @@
             <div class="truncate">{{ characterName(row.p.characterId) }}</div>
             <div v-if="wornHere(row)" class="truncate text-xs opacity-60" data-test-echo-lab-tune-worn>Worn by {{ characterName(row.p.characterId) }} · {{ slotLabel(row.p.slot).toLowerCase() }}</div>
             <div v-else class="truncate text-xs opacity-60">vs {{ slotLabel(row.p.slot).toLowerCase() }}<template v-if="replacedName(row)">: {{ replacedName(row) }}</template></div>
+            <!-- judged where it sits, but worth more tuned in another character's slot: that home is named, not hidden -->
+            <div v-if="wornHere(row) && row.potentialElsewhere" class="text-xs opacity-60" data-test-echo-lab-tune-elsewhere>
+              Also: {{ characterName(row.potentialElsewhere.characterId) }} · {{ slotLabel(row.potentialElsewhere.slot).toLowerCase() }} ·
+              {{ signedPct(row.potentialElsewhere.expectedUpside, 1) }} expected there
+            </div>
           </div>
         </div>
         <div class="tune-row__stats grid grid-cols-2 gap-3 text-right sm:grid-cols-[auto_auto]">

@@ -82,6 +82,9 @@ export interface EchoVerdict {
   blocked: Record<SlotBlock, number>;
   /** Tune or Feed, for an echo with fewer than five lines (its best candidate owner) */
   potential: EchoPotentialResult | null;
+  /** a worn echo judged in place (`potential` on its wearer) that is worth more, tuned, in another character's slot:
+   *  that slot's potential, so the better home is still named (null when the wearer's own slot is the best place) */
+  potentialElsewhere?: EchoPotentialResult | null;
   verdict: EchoVerdictKind;
   reason: VerdictReason;
 }
@@ -251,6 +254,7 @@ export async function bestOwners(session: LabSession, options: BestOwnerOptions 
     // reads Gamble while any outcome adds (a worn echo is not fodder), Feed only when none can. Otherwise
     // (or when the wearer's slot fails the swap rules): its most promising owner's slot.
     let potential: EchoPotentialResult | null = null;
+    let potentialElsewhere: EchoPotentialResult | null = null;
     if (wantPotential && partial) {
       const potentialOptions = { rules: options.rules, ...options.potentialOptions };
       const wearer = wornBy.find((w) => wearsNow(w) && labs.find((l) => l.id === w.characterId)?.slots[w.slot]?.echoId === echo.echoId);
@@ -262,13 +266,18 @@ export async function bestOwners(session: LabSession, options: BestOwnerOptions 
           potential = null;
         }
       }
-      if (!potential && candidates.length) {
+      if (candidates.length) {
+        // the most promising other owner's slot: the target when the wearer's slot gave nothing, and otherwise a
+        // second answer, kept when it is worth more there (the card names it, so a better home is never hidden)
         const target = [...candidates].sort((a, b) => b.pre - a.pre)[0];
+        let other: EchoPotentialResult | null = null;
         try {
-          potential = await echoPotential(session, echo.echoId, { characterId: target.lab.id, slot: target.slot }, potentialOptions, control);
+          other = await echoPotential(session, echo.echoId, { characterId: target.lab.id, slot: target.slot }, potentialOptions, control);
         } catch {
-          potential = null;
+          other = null;
         }
+        if (!potential) potential = other;
+        else if (other && other.expectedUpside > potential.expectedUpside) potentialElsewhere = other;
       }
     }
 
@@ -300,6 +309,7 @@ export async function bestOwners(session: LabSession, options: BestOwnerOptions 
       legalOwners,
       blocked,
       potential,
+      potentialElsewhere,
       verdict,
       reason,
     });
