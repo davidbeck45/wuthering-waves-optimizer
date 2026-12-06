@@ -6987,3 +6987,36 @@ The page David opens first on his phone had the best team 2,034 px down, under f
 - **Hero tint** 12 % (was 26 %: the links and chips read 3.97 : 1 on dark).
 - **Gear map marks** are `++ + = − −−` (were E G A B P, which contradicted the build-score grade letters on the same page); a cell with no roll is `?`, not a dash, which would read as Below average.
 - **Levels not saved.** When nothing is saved below the top, Cost to max and What each level is worth open on From level 1 and now say so (`levelOneNote()` in `materials/costToMax.ts`), with Open in the calculator.
+## Contrast, names and focus, batch 21 — `src/sim/a11y/` (`modalSheet.ts`, `ryanNames.ts`, `a11y.css`; 2026-12-06)
+
+**A modal sheet** (`modalSheet.ts`). `useModalSheet(panel, open, close, opts?)` makes a sheet or panel modal for the
+keyboard and screen readers while `open` is true and the panel is mounted: focus moves in (`initialFocus`, else
+`[autofocus]` / `[data-autofocus]`, else the first control, else the panel), the rest of the page goes `inert` (the
+smallest set of elements under `<body>` holding no part of the panel, so a panel teleported to `<body>` works; an element
+already inert is never touched; the announcer's live regions never go inert), Tab wraps, Escape from anywhere closes, and
+on close focus goes back to the opener (or `fallbackFocus`) if focus was left nowhere, in the panel or in something now
+inert. What opens on top is left alone: a popover inside the panel (an InfoPop) takes its own Escape, and a `<dialog>`
+or popover that opens after the sheet, outside it, is lifted out of the inert page, gets focus, and keeps its keys. Open
+sheets are a stack: only the top one is live. `openModalSheet(panel, close)` → `{ release() }` is the same without Vue.
+
+**Names for Ryan's unnamed controls** (`ryanNames.ts`, from `markMain`, Ryan's pages only). Attributes only (aria-label,
+aria-pressed, alt, tabindex), never where his markup names the control, marked `data-wt-named`, refreshed by one pass at
+most every 250 ms after a DOM change or a click; the observer is off on plus pages. Covers the Forte sliders and icon
+buttons (the row's skill), Resonance Chain toggles (the node), other toggles and sliders in `.calculations__screens`
+(their heading, "stacks"), the inventory's sonata set filters (Ryan's `echoSetLabelMap`) and the picker's element and
+weapon filters (from the icon: his element buttons carry the literal class `element`), each with `aria-pressed` from
+`btn-active`, Updates' search box, `alt=""` on an image that is not the only name its control could have, and the
+calculator's invisible drawer checkbox out of the Tab order. A page of his with no h1 of its own (`/`, `/inventory`,
+`/settings`; the guide dialogs' closed h1s do not count) gets a visually hidden one with `pageTitleOf(path)`, removed on
+the next route or as soon as his page shows an h1.
+
+**a11y.css, batch 21.** The keywords (`.Highlight`, `.param`) take `--wt-text-wa` everywhere, and in the light themes
+Ryan's `opacity-70` / `-90` description boxes are dimmed by text colour so the amber is not dimmed with them (calc-01).
+The calculator's screens and command bar get the plus scope's text floors, for text elements only (calc-02; this block
+sits **before** calc-01's: equal specificity, and the light themes' `opacity: 1` must win). The rail's inactive items
+never go under `--wt-muted` (a11y-08), nor do the section tabs' and the phone bottom bar's (found in the coverage sweep), and
+a `.link-primary` on Ryan's pages takes `--wt-text-p` in the light themes only. A dimmed line holding a status-coloured word is dimmed by colour, as one with a
+link was (a11y-06). Plus scope: an off toggle's track takes `--wt-edge` (a11y-15), an outlined error button's text
+`--wt-text-er` (a11y-07). `riley` pages (`/rankings`, `/tier-list`, `/roster-value`) host their own `<main>`
+(`hostsOwnMain`), so the page box drops `role=main` there (a11y-12). Each rule's match counts per route and the
+nine-theme sweep are in batch 21's lane report (`reports/a11y.md`).
