@@ -15,7 +15,7 @@
       <div class="ml-auto flex items-center gap-2">
         <span v-if="status.ms !== null && result && !status.running" class="text-xs opacity-60">{{ status.cached ? "cached" : `${(status.ms / 1000).toFixed(1)} s` }}</span>
         <button type="button" class="btn btn-sm" :disabled="status.running" data-test-echo-lab-benchmark-run @click="emit('run', true)">
-          {{ result ? "Re-run" : "Benchmark all" }}
+          {{ result ? BENCHMARK_AGAIN : "Benchmark all" }}
         </button>
       </div>
     </div>
@@ -111,6 +111,7 @@
 // Wuthering Tools+ Echo Lab — the "Build benchmark" tab: each built character's echo substats on a 0–200 % scale
 // against engine-made blank / reference / perfect spreads (benchmarkScore.ts; one worker job for everyone).
 import { computed, ref } from "vue";
+import { BENCHMARK_AGAIN } from "../display/terms";
 import { SUBSTAT_KEYS, SUBSTAT_LABELS, isFlatSubstat, type SubstatKey } from "../substats/substatWeights";
 import type { BenchmarkResult, SpreadLine } from "./benchmarkScore";
 import type { BenchmarkBatchResult } from "./pass";

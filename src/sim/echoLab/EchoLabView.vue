@@ -36,7 +36,7 @@
           :disabled="passStatus.running"
           data-test-echo-lab-run
           @click="lab.refresh({ force: true })">
-          {{ pass ? "Re-run" : "Run" }}
+          {{ pass ? RUN_AGAIN : "Run" }}
         </button>
       </template>
     </PlusPageHeader>
@@ -132,7 +132,7 @@
         </nav>
 
         <p v-if="floorsMissing" role="status" class="alert alert-warning mb-3 text-left text-sm" data-test-echo-lab-floors-missing>
-          The Energy check did not finish, so these scores leave out the Energy Regen some builds need and can read high. Open this tab again or press Re-run to ask again.
+          The Energy check did not finish, so these scores leave out the Energy Regen some builds need and can read high. Open this tab again or press {{ RUN_AGAIN }} to ask again.
         </p>
         <p v-if="askedNote" role="status" class="mb-3 rounded-box border border-base-300 bg-base-100 px-3 py-2 text-left text-sm" data-test-echo-lab-left-out>{{ askedNote }}</p>
         <EchoLabVerdicts v-if="tab === 'verdicts'" v-model:filters="filters" :result="pass.bestOwner" />

@@ -39,7 +39,7 @@
           <span class="text-xs opacity-70" :title="savedTitle(savedAt, READ_AGAIN)" data-test-tdx-saved>
             · {{ earlier.length < queue.length ? `${earlier.length} of them read earlier` : "read earlier" }} ({{ savedAgo(savedAt) }})
           </span>
-          <button type="button" class="tdx__reread btn btn-ghost btn-sm px-2" data-test-tdx-reread @click="readAgain">Read again</button>
+          <button type="button" class="tdx__reread btn btn-ghost btn-sm px-2" data-test-tdx-reread @click="readAgain">{{ READ_AGAIN }}</button>
         </template>
         <span v-if="running && answeredCount" class="text-xs opacity-60">· the ranking fills in as each resonator's echoes are read</span>
       </p>
