@@ -842,7 +842,7 @@ const KEY_TARGETS: [selector: string, role: string, name: ((el: HTMLElement) => 
   [".tgrid .thead .huehead", "button", null],
   [".tgrid .trow:not(.thead):not(.tghost) .c.gotodetail", "link", () => "View rotation"],
   [".tgrid .trow:not(.thead):not(.tghost) .c.baseline[data-team]", "button", (el) => `Measure every team against this one (${el.textContent?.trim() ?? ""} of the top)`],
-  [".tgrid .trow:not(.thead):not(.tghost) .c.pin", "button", () => "Pin this team"],
+  [".tgrid .trow:not(.thead):not(.tghost) .c.pin", "button", (el) => (el.classList.contains("on") ? "Unpin this team" : "Pin this team")],
 ];
 function keyboardPass(): void {
   for (const [selector, role, name] of KEY_TARGETS) {
@@ -866,13 +866,41 @@ function donutPass(): void {
   const want = `Share of the team's damage by slice: ${shares.join(", ")}. Each member's share is named under their portrait at the top of the page.`;
   if (donut.getAttribute("aria-label") !== want) donut.setAttribute("aria-label", want);
 }
+/** Where a key press on one of his controls left the keyboard. His click re-draws the table (a pin, a slot heading, the
+ *  ranking heading) and his render then puts his caret in the search box, so the keyboard lost its place: the next Tab
+ *  started from the top of his aside. The pressed control is found again in the new draw by what it is (its slot, its
+ *  team) and focused, for a moment after the press only, and only while focus sits on the page or in his empty search. */
+let keyRefocus: { sel: string; until: number } | null = null;
+function keyLocator(el: HTMLElement): string | null {
+  const team = el.closest<HTMLElement>(".trow[data-team]")?.dataset.team;
+  const row = team ? `.tgrid .trow[data-team="${CSS.escape(team)}"]` : ".tgrid .thead";
+  if (el.matches(".slothead")) return `${row} .slothead[data-slot="${CSS.escape(el.dataset.slot ?? "")}"]`;
+  for (const cls of ["dprhead", "huehead", "gotodetail", "baseline", "pin"]) if (el.classList.contains(cls)) return `${row} .c.${cls}`;
+  return null;
+}
+function restoreKeyFocus(): void {
+  if (!keyRefocus) return;
+  if (performance.now() > keyRefocus.until) { keyRefocus = null; return; }
+  const active = document.activeElement;
+  const search = app?.querySelector<HTMLInputElement>("#optionSearch");
+  if (active && active !== document.body && !(active === search && !search.value)) return;
+  const el = app?.querySelector<HTMLElement>(keyRefocus.sel);
+  if (el && el !== active) el.focus({ preventScroll: true });
+}
 function onTableKey(e: KeyboardEvent): void {
-  if (e.key !== "Enter" && e.key !== " ") return;
+  if (e.key !== "Enter" && e.key !== " ") { keyRefocus = null; return; }
   const el = (e.target as Element | null)?.closest?.<HTMLElement>(".skittle-root [data-wt-key]");
   if (!el || e.target !== el) return;
   e.preventDefault();
+  const sel = keyLocator(el);
+  keyRefocus = sel ? { sel, until: performance.now() + 1500 } : null;
   el.click();
+  restoreKeyFocus();
+  setTimeout(restoreKeyFocus, 0);
+  requestAnimationFrame(() => requestAnimationFrame(restoreKeyFocus));
 }
+/** a press or a click elsewhere is the player moving on: never pull focus back after it */
+const dropKeyRefocus = (): void => { keyRefocus = null; };
 
 function runPasses(): void {
   passObserver?.disconnect();
@@ -883,6 +911,7 @@ function runPasses(): void {
     soFarPass();
     keyboardPass();
     donutPass();
+    restoreKeyFocus();
   } catch (err) {
     console.warn("Wuthering Tools+ rankings pass failed:", err);
   } finally {
@@ -1499,6 +1528,7 @@ export async function mountRankings(host: HTMLElement, r: Router, builds: BuildR
   host.appendChild(root);
   document.addEventListener("keydown", onKeydown);
   document.addEventListener("keydown", onTableKey);
+  document.addEventListener("pointerdown", dropKeyRefocus, true);
   window.addEventListener("keydown", onTabEscape, true);
   document.addEventListener("click", onBaselineClick, true);
   phoneMedia ??= matchMedia(PHONE_QUERY);
@@ -1550,6 +1580,8 @@ export function unmountRankings(): void {
   if (wasLive) applyUnreleased();
   document.removeEventListener("keydown", onKeydown);
   document.removeEventListener("keydown", onTableKey);
+  document.removeEventListener("pointerdown", dropKeyRefocus, true);
+  keyRefocus = null;
   window.removeEventListener("keydown", onTabEscape, true);
   document.removeEventListener("click", onBaselineClick, true);
   phoneMedia?.removeEventListener("change", onPhoneChange);
