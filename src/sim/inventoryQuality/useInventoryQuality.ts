@@ -328,3 +328,6 @@ export function plusInventoryView<T extends { echoId: string }>(list: T[], keepO
   if (q.unavailable.value) return list;
   return applyInventoryView(list, { sort, feedOnly: view.feedOnly }, q.lookup);
 }
+
+// batch 21 (inventory-02): re-exported so Ryan's inventory reaches it through the plus import line it already has
+export { useInventoryQueryState } from "./useInventoryQueryState";

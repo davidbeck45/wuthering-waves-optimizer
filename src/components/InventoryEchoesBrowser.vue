@@ -827,7 +827,7 @@ import TuningGoalEditor from "./TuningGoalEditor.vue";
 // Wuthering Tools+: Echo Lab verdicts and roll ratings in the inventory (src/sim/inventoryQuality/)
 import InventoryQualityBar from "../sim/inventoryQuality/InventoryQualityBar.vue";
 import InventoryQualityChip from "../sim/inventoryQuality/InventoryQualityChip.vue";
-import { inventoryViewKey, plusInventoryView } from "../sim/inventoryQuality/useInventoryQuality";
+import { inventoryViewKey, plusInventoryView, useInventoryQueryState } from "../sim/inventoryQuality/useInventoryQuality";
 
 const { confirm } = useConfirm();
 const { showToast } = useToast();
@@ -1457,6 +1457,7 @@ onMounted(() => {
   else return;
   void router?.replace({ query: { ...route.query, open: undefined } });
 });
+useInventoryQueryState({ q: search, set: echoSet, cost: costFilter, main: mainStatFilter, sub: substatFilter, locked: lockedFilter, trash: trashFilter, temp: tempFilter, ignored: ignoreFromOptimizerFilter, fav: favoriteFilter, dupes: duplicatesFilter, incomplete: incompleteFilter, unfinished: unfinishedFilter, cvMin, cvMax, rvMin, rvMax, page }, { sets: echoSetsList, mainStats: allMainStats, substats: subStats, cvMax: ECHO_CV_MAX, rvMax: ECHO_RV_MAX, shown: echoesList, all: echoes, totalPages }); // Wuthering Tools+: search, filters and page kept in the address bar (src/sim/inventoryQuality/useInventoryQueryState.ts)
 </script>
 
 <style lang="scss" scoped>
