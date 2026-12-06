@@ -6,6 +6,7 @@
 
 import { installActionDeleteGuard } from "./actionDeleteGuard";
 import { installFirstRunDefaults } from "./firstRunDefaults";
+import { installOptimizerAnnounce } from "./optimizerAnnounce";
 
 /** Runs once per app mount. Returns what undoes it (the shell calls that when it unmounts). */
 export function installCalculatorPlus(): () => void {
@@ -13,5 +14,6 @@ export function installCalculatorPlus(): () => void {
   // batch 21's calculator lane adds its installs here: undo.push(installSomething());
   undo.push(installFirstRunDefaults());
   undo.push(installActionDeleteGuard());
+  undo.push(installOptimizerAnnounce());
   return () => undo.splice(0).forEach((stop) => stop());
 }
