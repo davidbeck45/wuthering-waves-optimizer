@@ -7491,3 +7491,40 @@ Since his 87afee7 a run is 4 rotations, the opener and loops 1 to 3, ending on l
 - **The investment plan and Farm next on one loop.** When a character's best own loop is the team's own loop (Cartethyia
   on the stock Ciaccona + Chisa loop since this regeneration), an upgrade adds the same damage to both: the tests hold
   the team figure to that identity (1e-9) instead of a closeness bound between two loops.
+
+## Riley's three pages on his 87afee7 (batch 22, lanes "page" and "check-page", 2026-12-06) — `rankings/controller.ts`, `rileyPages/`, `skittle-theme.css`
+
+- **The frame his modules expect, and what the app gives.** His four HTML pages now carry a top bar (`<nav class="topnav">`:
+  his site's name in Lagu Sans, a Calculator / Tier List switch, the peeb switch), a script that sets `--sbw` before the
+  first paint, an empty `<main>` and his error box with an `.error-text` span and an `.error-help` contact line. The app
+  hosts none of it: `--navh` and `--sbw` are unset (his sheet reads `var(--navh, 0px)`), `sidefit.ts` finds no `.topnav`
+  and skips its line-up, his `showError` falls back to the box itself, and his `<main>` is written on his first draw. The
+  Lagu Sans `@font-face` stays in the scoped sheet but nothing the app draws uses `.brand`, so the font is never fetched.
+  `sidefit.ts`'s negative bottom margin (aside beside the table) is undone in the Tier list's Board view.
+- **What plus hides, and why.** His contact line never shows (solo phase: nothing sends a player to Riley, and an error of
+  the fork's build is not his to receive; `rileyNoContact.cy.ts`); his top bar and README box are not hosted; on
+  `/rankings` only the Cost row of his Settings box is hidden (the bar's tier control is the cost there), the box stays
+  for Numbers (DPR / DPS) and Matrix. The Tier list and Roster value keep the Cost row.
+- **DPR or DPS.** His pages open in DPR (his default, his tier cuts are on DPR's grid); `dps=true` in the address is the
+  only memory. His `teamMode` and Matrix are module state shared by the three pages in the app, but every entry runs his
+  `applyHash()`, which sets both from the address alone, so a page always draws what its address says. Plus's own words
+  on his pages (cards, member strip, Tier list board, the DPR heading's title, "how to read") follow his switch and
+  describe the 4-rotation fight (the loop figure beside DPR is his `loopTime()`, the 4 rotations' average length; DPS is
+  switched in his Settings box, a click on the heading no longer does it); the app's other pages (My roster rankings, Today, the cue card) still show DPS.
+- **Filters by role.** `m=` is main DPS, `r=` any other role, `xm=` / `xr=` the excludes. A bare `r=Name` of a resonator
+  with no non-main build filters nothing (`#r=Cartethyia` lists every team): specs open a main DPS's teams with `m=`.
+  What plus's own writers should write is the `links` lane's.
+- **A settled tag drops its Show.** His `applyHash()` puts a rank "Show" beside the rows for a tag that is not the tier's
+  build; `settleLevelsNow()` then moves a tag the tier cannot run to the tier's build and now runs `syncTagShows()` before
+  `syncHash()`, or the old build stayed as a second row of every team while the address named the new one
+  (`rankingsTagShow.cy.ts`).
+- **His switches are pills with a sliding knob** (`page/tabs.ts`: `.rtabs`, `div.seg`, a `.knob` laid over the pill at
+  its height, a capture click that turns a two-part switch's chosen half into the other, `keepHover` on every added
+  `.rtabs` / `div.seg` in the document). On a phone plus's 44 px tabs make the pill grow with them and fit the row
+  (`rankingsPhoneTabs.cy.ts`). No app element carries `seg` or `rtabs`, so his document listeners do not reach the app's
+  own switches.
+- **Traps for the next sync.** A spec that writes a filter link by hand (`r=`, `m=`) reads his link format of the day;
+  a plus rule that hides one of his boxes by `:has(#cost)` hides whatever box holds the select next; a plus size rule on
+  his controls (44 px, padding) must be checked against his own fixed heights and knobs; his error and contact markup
+  lives in his HTML and moves without a module diff; the Tier list's cards name the resonator in `aria-label`, the team
+  in `data-team`.
