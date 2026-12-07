@@ -169,7 +169,16 @@ describe("rotation view", () => {
       .then((dps) => {
         cy.get("[data-test-rotation-span-dps]").should("have.text", dps.trim());
       });
-    cy.get("[data-test-rotation-span-time]").should("contain.text", "0:00.00 to 2:00.00").and("contain.text", "120.0 s");
+    // since Riley's 87afee7 a fight is the opener and three loops, ending on the last swap (it was 2:00.00 flat): the
+    // end time and the seconds beside it are one length, and the fight is not cut at two minutes
+    cy.get("[data-test-rotation-span-time]").should(($time) => {
+      const m = /0:00\.00 to (\d+):(\d\d\.\d\d) · (\d+\.\d) s/.exec($time.text());
+      expect(m, `the span's time line: ${$time.text()}`).to.not.eq(null);
+      const end = Number(m![1]) * 60 + Number(m![2]);
+      expect(Math.abs(end - Number(m![3]))).to.be.lessThan(0.06);
+      expect(end).to.be.greaterThan(30);
+      expect(end).to.not.eq(120);
+    });
     // who dealt it, as shares that add up (each rounded to a whole percent)
     cy.get("[data-test-rotation-span-parts] li").should(($rows) => {
       expect($rows.length).to.be.greaterThan(1);
