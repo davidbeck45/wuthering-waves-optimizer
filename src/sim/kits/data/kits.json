@@ -2,8 +2,8 @@
 "_meta": {
  "generatedBy": "wuwa-tools/rotation-port/export_kits.mjs — regenerate, do not edit",
  "generated": "2026-12-06",
- "wuwaCalcCommit": "5ba30cd",
- "appCommit": "9c4cfd4c",
+ "wuwaCalcCommit": "c89fa3c",
+ "appCommit": "34eb01e6",
  "basis": "enemy Lv100 at 20% RES, resonators Lv90, skills Lv10, ChemX32 substats (5/5/2/2/2 rolls at the median)",
  "unit": "DPS: team damage per second, a 4-rotation fight's damage (the opener and loops 1 to 3) over the seconds it took",
  "costs": [
