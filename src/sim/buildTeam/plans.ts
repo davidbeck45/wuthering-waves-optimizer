@@ -109,5 +109,6 @@ export async function plansForTeam(
     }
   }
   const warned = best?.best?.warning ?? run?.warning ?? null;
-  return { plans, riley: best, rileyNote, rileyWarning: warned ? warningLine(warned) : null, teamKeys, dpsMine: best?.best?.total ?? null, dpsHigh };
+  const floor = best?.best?.warning ? best.best.warningFloor : run?.warningFloor;
+  return { plans, riley: best, rileyNote, rileyWarning: warned ? warningLine(warned, floor) : null, teamKeys, dpsMine: best?.best?.total ?? null, dpsHigh };
 }

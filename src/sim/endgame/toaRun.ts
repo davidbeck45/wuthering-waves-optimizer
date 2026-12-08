@@ -5,7 +5,7 @@
 // Pure orchestration: no Vue, no stores. The release guard rides on the runner (`solveMine` skips a team with a
 // member the app hasn't released (Lily until 3.8, nobody today) and `curves` refuses one), and `fieldableKeys` only offers teams whose
 // every member the account owns.
-import { ENGINE_REFUSED, type FightCurve, type MineSolve, type RileyAccount, type RileyPick, type RileyTeamInfo, type RunMember } from "../engine/rileyRun";
+import { ENGINE_REFUSED, type EnergyFloor, type FightCurve, type MineSolve, type RileyAccount, type RileyPick, type RileyTeamInfo, type RunMember } from "../engine/rileyRun";
 import { rampAt, type FloorProfileSpec } from "./effects";
 import { crestsFor, teamSignature } from "./crests";
 import { killTime, type TimeFactor } from "./killTime";
@@ -43,6 +43,8 @@ export interface CandidateTeam {
   /** his warning on the solved row (`MineSolve.best.warning`, his 20c7af0): the DPS and the kill times stand, but a
    *  member cannot fund the rotation as listed. Absent when the row has none */
   warning?: string;
+  /** beside `warning`, where only the kit's own Energy Regen floor was missed (`EnergyFloor`, engine/rileyRun.ts) */
+  warningFloor?: EnergyFloor;
 }
 
 export interface FloorResult {
@@ -175,6 +177,7 @@ export function pickCandidates(solves: MineSolve[], saved: Map<string, string>, 
       picks: s.best!.picks,
       members: s.best!.members.map((m) => ({ name: m.name, appKey: m.appKey, mainDps: m.mainDps, sequence: m.sequence, weapon: m.weapon, refinement: m.refinement })),
       ...(s.best!.warning ? { warning: s.best!.warning } : {}),
+      ...(s.best!.warning && s.best!.warningFloor ? { warningFloor: s.best!.warningFloor } : {}),
     }));
 }
 

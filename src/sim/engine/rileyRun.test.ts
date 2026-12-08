@@ -7,7 +7,7 @@ import { SYNTHETIC_ACCOUNT, SYNTHETIC_TEAM } from "./__fixtures__/syntheticAccou
 import { WUWA_CALC_COMMIT } from "./engineCommit";
 import { createRileyClient, type WorkerLike } from "./rileyClient";
 import { engineCommitFromGit, rileyHeadless, type HeadlessRiley } from "./rileyNode";
-import { countedHits, ENGINE_REFUSED, fightCurve, heldOf, memoKey, nextInputs, pressTag, registerAccount, solveMine, toRunLite, traceLive, type MineSolve, type RileyEngine, type RunError, type RunLite } from "./rileyRun";
+import { countedHits, energyFloorOf, ENGINE_REFUSED, fightCurve, warningLine, heldOf, memoKey, nextInputs, pressTag, registerAccount, solveMine, toRunLite, traceLive, type MineSolve, type RileyEngine, type RunError, type RunLite } from "./rileyRun";
 import { measureKeys, type EnergyEngine } from "../energy/energyCheck";
 import { createRileyHandler, RILEY_CANCEL, RILEY_MESSAGE, RILEY_PROGRESS, type RileyResponse } from "./rileyWorker";
 import { critHit, damageRange } from "../critLuck/spread";
@@ -139,6 +139,30 @@ describe("tracedRun → RunLite", () => {
     expect(toRunLite(E, live, { picks: best.best!.picks, account: SYNTHETIC_ACCOUNT, subs: "mine" }).warning).toBe(said);
     // the solved row's warning is his `RowScore.warning`, kept by `scoreOf` the same way
     expect(E.teamrun.scoreOf(live).warning).toBe(said);
+  }, LOAD);
+
+  // batch 26 check-engine: on the 9-16 account every Shorekeeper team warned "cannot fill their Energy bar using 5 ER
+  // rolls" while the bar needs 190.6 % and the build shows 235.04 %: his `shortOf` folds the kit's 240 % floor into the
+  // ER it asks for, and his sentence words both the same. The seam tells the two apart and the page says which.
+  it("tells a missed kit floor from a bar that does not fill, on his own shortOf and erNeedFor", () => {
+    const { run: live } = traceLive(E, best.teamKey, best.best!.picks, { account: SYNTHETIC_ACCOUNT, blocked: h.blocked });
+    const said = "Shorekeeper on 43311 HP ER ER hp hp cannot fill their Energy bar using 5 ER rolls.";
+    // his modules, for real: on these picks nobody is short (Shorekeeper shows 261.84 %), so no floor whatever he says
+    expect(energyFloorOf(E.teamrun, live.teamKey, live.members, live.combo, said)).toBeUndefined();
+    expect(energyFloorOf(E.teamrun, live.teamKey, live.members, live.combo, undefined)).toBeUndefined();
+    // the account's case: Shorekeeper short on "er", the bar at 190.6 under the 240 floor
+    const members = [{ name: "Shorekeeper", loadout: { minEr: 240 } }, { name: "Lynae", loadout: { minEr: 0 } }];
+    const R = (bar: number, short: Array<string | null>) => ({ shortOf: () => short, erNeedFor: () => [bar, 120] });
+    expect(energyFloorOf(R(190.63, ["er", null]), "t1", members, [], said)).toEqual({ member: "Shorekeeper", minEr: 240, bar: 190.6 });
+    // the bar itself short (it asks for more than the floor), a Crit Rate floor, a module that throws: his sentence stands
+    expect(energyFloorOf(R(250, ["er", null]), "t1", members, [], said)).toBeUndefined();
+    expect(energyFloorOf(R(190, ["cr", null]), "t1", members, [], "Shorekeeper on x shows under their 65% Crit Rate")).toBeUndefined();
+    expect(energyFloorOf({ shortOf: () => { throw new Error("x"); } }, "t1", members, [], said)).toBeUndefined();
+    // the line: the floor case says the bar fills, and never repeats "cannot fill their Energy bar"
+    const floorLine = warningLine(said, { member: "Shorekeeper", minEr: 240, bar: 190.6 });
+    expect(floorLine).toBe("wuwa_calc's rule: Shorekeeper should show 240% Energy Regen, and this build shows less. Their Energy bar itself needs 190.6%, so every Liberation is still on time; the DPS stands.");
+    expect(floorLine).not.toContain("cannot fill");
+    expect(warningLine(said)).toBe(`wuwa_calc warns: ${said} Its DPS assumes every Liberation is cast on time anyway.`);
   }, LOAD);
 
   it("adds up: hits to the team DPS, slots to the total, rows to members and buffs", () => {

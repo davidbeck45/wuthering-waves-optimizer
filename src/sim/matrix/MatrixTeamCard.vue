@@ -30,7 +30,7 @@
         </li>
       </ul>
 
-      <p v-if="team.warning" class="mx-card__warning" role="note" data-test-matrix-team-warning>{{ warningLine(team.warning) }}</p>
+      <p v-if="team.warning" class="mx-card__warning" role="note" data-test-matrix-team-warning>{{ warningLine(team.warning, team.warningFloor) }}</p>
 
       <div class="flex flex-wrap items-center gap-1.5 pt-1">
         <!-- named with their team: ten cards each have a "Pin"; the label says the state, so no aria-pressed beside it -->

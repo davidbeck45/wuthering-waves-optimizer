@@ -125,7 +125,7 @@
                 <div class="toa-sub text-[0.7rem] sm:truncate">
                   <span v-if="r.team.saved" class="badge badge-primary badge-sm font-semibold" data-test-toa-your-team>your team</span>{{ r.team.saved ? " " : "" }}{{ compact(r.team.dps) }} DPS<span v-if="r.result.dps" class="max-sm:hidden"> · {{ compact(r.result.dps) }} on this floor</span>
                 </div>
-                <p v-if="r.team.warning" class="toa-team__warning" role="note" data-test-toa-team-warning>{{ warningLine(r.team.warning) }}</p>
+                <p v-if="r.team.warning" class="toa-team__warning" role="note" data-test-toa-team-warning>{{ warningLine(r.team.warning, r.team.warningFloor) }}</p>
               </div>
               <div class="text-right shrink-0 leading-tight">
                 <div class="font-bold tabular-nums" :class="r.result.error ? 'opacity-50' : ''" data-test-toa-kill>

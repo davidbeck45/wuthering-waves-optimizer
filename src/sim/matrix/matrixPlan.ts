@@ -15,7 +15,7 @@
 // on the LP relaxation), handed in as `pack` so this file loads no engine: the page imports his module, Node loads it
 // from the submodule, a test may hand in a brute force. What this file adds around it: Vigor pools from app keys, the
 // Emergency Agent, a team limit, teams the player pinned or ruled out, resonators left out, and the bench.
-import type { MineSolve } from "../engine/rileyRun";
+import type { EnergyFloor, MineSolve } from "../engine/rileyRun";
 import { MATRIX_DAMAGE, matrixReach, scoreOfDpr, type MatrixReach } from "./matrixScore";
 
 /** One member of a candidate team, as the solve dressed them at the account. */
@@ -55,6 +55,8 @@ export interface MatrixTeam {
   /** wuwa_calc's warning on the solved row (`MineSolve.best.warning`, his 20c7af0): the figures stand, but a member
    *  cannot fund the rotation as listed. Absent when the row has none */
   warning?: string;
+  /** beside `warning`, where only the kit's own Energy Regen floor was missed (`EnergyFloor`, engine/rileyRun.ts) */
+  warningFloor?: EnergyFloor;
 }
 
 /** An owned resonator of his list. */
@@ -183,6 +185,7 @@ export function matrixTeamsOf(solves: readonly MineSolve[]): MatrixTeam[] {
         share: m.share,
       })),
       ...(s.best!.warning ? { warning: s.best!.warning } : {}),
+      ...(s.best!.warning && s.best!.warningFloor ? { warningFloor: s.best!.warningFloor } : {}),
     }))
     .sort(byStrength);
 }

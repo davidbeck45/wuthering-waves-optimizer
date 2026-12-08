@@ -162,7 +162,20 @@ export interface MineSolve {
     /** his `RowScore.warning` on this row (`RunLite.warning`): the figures stand, the rotation cannot be played as
      *  listed. Absent when the row has none */
     warning?: string;
+    /** where `warning` is his Energy one but the bar fills and only the kit's own floor is missed (`EnergyFloor`) */
+    warningFloor?: EnergyFloor;
   } | null;
+}
+
+/** His Energy warning, read: the member it names is held to their kit's own Energy Regen floor (`Loadout.minEr`,
+ *  Shorekeeper's 240 %) above what their Energy bar needs (`bar`, his `erNeedFor`), and their build shows less than the
+ *  floor. Then his sentence ("cannot fill their Energy bar using 5 ER rolls") is not what happened: the bar fills, every
+ *  Liberation is on time, and the 5 rolls are the standard spread's (a "My build" spread adds none). On the 9-16 account
+ *  every Shorekeeper team: 235.04 % shown, 240 % floor, bar 190.6 % (batch 26 check-engine). */
+export interface EnergyFloor {
+  member: string;
+  minEr: number;
+  bar: number;
 }
 
 /** A held buff on a row: index into `RunLite.buffs`, frames it had left (0: no duration). */
@@ -258,6 +271,8 @@ export interface RunLite {
    *  stand, but the rotation cannot be played as listed: a page that shows them shows this beside them. Absent when
    *  the run has none */
   warning?: string;
+  /** see `EnergyFloor`: present only beside a `warning` the kit's floor alone set off */
+  warningFloor?: EnergyFloor;
 }
 
 /** Why `tracedRun` refused: same vocabulary as `MineSolve.reason`. */
@@ -286,9 +301,33 @@ function runOrRefuse(E: RileyEngine, teamKey: string, members: any[], combos: an
 export const warningOf = (from: { warning?: unknown } | null | undefined): { warning?: string } =>
   (typeof from?.warning === "string" && from.warning ? { warning: from.warning } : {});
 
-/** His warning as the one plain line a page shows beside the figure (Build a team, the Tower check, the CLI). */
-export const warningLine = (warning: string): string =>
-  `wuwa_calc warns: ${warning.trim().replace(/\.?$/, ".")} Its DPS assumes every Liberation is cast on time anyway.`;
+const floorField = (f: EnergyFloor | undefined): { warningFloor?: EnergyFloor } => (f ? { warningFloor: f } : {});
+
+/** `EnergyFloor` of a run or row his `withShort` warned about: his `shortOf` names the member, and the floor is what
+ *  binds only where their bar asks for less than the kit's `minEr`. Undefined for every other warning (the bar itself
+ *  short, a Crit Rate floor) and where his modules cannot say. */
+export function energyFloorOf(R: any, teamKey: string, members: any[], combos: any[], warning: string | undefined): EnergyFloor | undefined {
+  if (!warning) return undefined;
+  try {
+    const short: Array<string | null> = R.shortOf(teamKey, members, combos);
+    const i = short.findIndex((x) => x !== null);
+    if (i < 0 || short[i] !== "er") return undefined;
+    const minEr = Number(members[i]?.loadout?.minEr ?? 0);
+    const bar = Number((R.erNeedFor(teamKey, members, combos) as number[])[i] ?? 0);
+    if (!(minEr > 0) || !Number.isFinite(bar) || bar >= minEr) return undefined;
+    return { member: String(members[i].name), minEr, bar: Math.round(bar * 10) / 10 };
+  } catch {
+    return undefined;
+  }
+}
+
+/** His warning as the one plain line a page shows beside the figure (Build a team, the Tower check, the Matrix plan,
+ *  the CLI). Where only the kit's floor was missed (`EnergyFloor`), the line says that instead of his sentence, whose
+ *  "cannot fill their Energy bar" the app's own Energy page would contradict. */
+export const warningLine = (warning: string, floor?: EnergyFloor | null): string =>
+  floor
+    ? `wuwa_calc's rule: ${floor.member} should show ${floor.minEr}% Energy Regen, and this build shows less. Their Energy bar itself needs ${floor.bar}%, so every Liberation is still on time; the DPS stands.`
+    : `wuwa_calc warns: ${warning.trim().replace(/\.?$/, ".")} Its DPS assumes every Liberation is cast on time anyway.`;
 
 /** A throw of his, worded for a player: a `RunError` (reason "error") naming the team's three. A `RunError` of the
  *  seam's own passes through untouched. */
@@ -753,6 +792,7 @@ export function toRunLite(E: RileyEngine, run: any, meta: { picks: RileyPick[]; 
     hitCrit: hitCritsOf(E, run).map(critCell),
     needs,
     ...warningOf(run),
+    ...floorField(energyFloorOf(R, String(run.teamKey), members, combos, run.warning)),
   };
 }
 
@@ -913,6 +953,7 @@ export function solveOne(E: RileyEngine, teamKey: string, opts: RunOptions = {})
       dpr: teamDprOf(score.sectionTotals),
       members: members.map((_, i) => memberOf(E, members, combos, picks, erRolls, i, bySlot, total)),
       ...warningOf(score),
+      ...floorField(energyFloorOf(R, teamKey, members, combos, typeof score.warning === "string" ? score.warning : undefined)),
     },
   };
 }

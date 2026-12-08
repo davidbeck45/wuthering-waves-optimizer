@@ -84,7 +84,7 @@ export function printToa(season: ToaSeason, r: ToaCliResult): void {
         }),
       ]),
     );
-    for (const { team } of rows) if (team.warning) console.log(`  ! ${team.names.join(" · ")}: ${warningLine(team.warning)}`);
+    for (const { team } of rows) if (team.warning) console.log(`  ! ${team.names.join(" · ")}: ${warningLine(team.warning, team.warningFloor)}`);
     console.log("");
   }
   if (waiting.length || !plan) return;
