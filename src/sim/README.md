@@ -2473,8 +2473,8 @@ links to `/endgame` as soon as that route exists (`router.resolve` check — the
   failed read is not asked again in that tab for 15 minutes.
 - `cycleFeed.ts` `resolveCycle` decides each cycle row's window, one source per row: the feed's season running now on
   the player's server clock (`currentWindow`, never the feed's own `current` flag), else the rules' anchor
-  (`cycleWindow`, as before). No list, no running season (past its end, a gap) or a running season shorter than 7 days
-  or longer than 60: the anchor. `useToday`'s `cycles` is the ONE list every reader takes — the Endgame card, Ending
+  (`cycleWindow`, as before). No list, no running season (past its end, a gap), a running season shorter than 7 days
+  or longer than 60, or one that shares time with any other season in the list (an overlap, either way): the anchor. `useToday`'s `cycles` is the ONE list every reader takes — the Endgame card, Ending
   soon (`cyclesEndingSoon`), the timeline, the checklist's cycle items (`ChecklistContext.cycles`) and the Tower line
   (`toaLineOf`) — so the page never shows two dates for one reset. The `.ics` export carries no cycle (events and
   Waveplates only), so nothing moved there.
@@ -2484,9 +2484,12 @@ links to `/endgame` as soon as that route exists (`router.resolve` check — the
   what the row showed before, chip included. The anchors and their sources stay in `rules.json`: they are the fallback.
 - A disagreement (both sources, next resets more than an hour apart): the feed's dates, and "Game data · the usual
   28 days would end <date>" in the chip's place. Nothing hides it.
-- The Matrix row names the phase as the game data spells it ("S2 Phase 4", "S2 Phase Two") — the phase the row already
-  counts from the live version, in the cycle `rules.json` names (name and number). No name when the list holds more
+- The Matrix row names the phase as the game data spells it — the phase the row already counts from the live version,
+  in the cycle `rules.json` names (name and number) — and says it once: "S2 Phase 4 of 4" when the name ends in the
+  count's number, else the name with the count in brackets ("S1 Stage II (2 of 4)"). No name when the list holds more
   phases for that cycle than the rules count. The feed gives the Matrix no dates: every date there stays the rules'.
+- The Whimpering Wastes row's name links to `/wastes` (`rules.json`'s ww `link`); without that route the name is plain
+  text. At 130 % text on a 360 px phone the season number ("Season 24") and the phase stay on one line each.
 - The weekly Gateway cycles (`GATEWAY_CYCLES`) are not used: all 95 weeks the feed listed on 2026-12-07 run Monday to
   Monday, the same as the weekly reset the page already computes.
 - No jump when the answer lands: the source line takes the chip's height, and a number or name still to come keeps its
