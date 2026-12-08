@@ -92,7 +92,9 @@ export interface KitLoadout {
   loops: Record<string, string[]>;
   changes: Array<{ level: number; kind: LoopChangeKind; added: string[]; removed: string[]; note?: string }>;
   /** the solver's own build in the best team that fields this loadout at `cost` */
-  pick: null | { cost: string; team: KitTeamFact; weapon: string; rank: number; mainEcho: string; sets: string[]; mainstat: MainstatSlot[]; erRolls?: number; erNeed?: number };
+  pick: null | { cost: string; team: KitTeamFact; weapon: string; rank: number; mainEcho: string; sets: string[]; mainstat: MainstatSlot[]; erRolls?: number; erNeed?: number;
+    /** an Energy Regen 3-cost layout his solver added for a member short of Energy, not one the loadout lists (his 20c7af0) */
+    erAdded?: boolean };
 }
 
 export interface KitSequence {
@@ -491,6 +493,17 @@ export function mixText(kit: Pick<Kit, "mix">, name: string): string[] {
 }
 
 /** "4-cost Crit DMG · 3-cost ATK% + Fusion DMG · 1-cost ATK% ×2" */
+/** the line under a loadout's main stats: where the solver's pick comes from. Since Riley's 20c7af0 a loadout's list
+ *  leaves out the Energy Regen 3-cost layouts his solver adds for a member short of Energy, so a pick that is one of
+ *  those is not "out of" the listed count */
+export function pickLayoutText(layouts: number, pick: Pick<NonNullable<KitLoadout["pick"]>, "erAdded"> | null, inTeam: string): string {
+  const listed = `${layouts} ${layouts === 1 ? "layout" : "layouts"}`;
+  const where = inTeam ? `, in ${inTeam}` : "";
+  return pick?.erAdded
+    ? `An Energy Regen 3-cost layout the solver added because this build ran short of Energy (the loadout lists ${listed} without one)${where}`
+    : `The solver's pick out of ${listed}${where}`;
+}
+
 export function mainstatText(slots: readonly MainstatSlot[]): string {
   const byCost = new Map<number, string[]>();
   for (const [cost, stat] of slots) byCost.set(cost, [...(byCost.get(cost) ?? []), stat]);

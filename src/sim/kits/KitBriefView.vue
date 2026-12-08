@@ -282,7 +282,7 @@
                 <dt>Main stats</dt>
                 <dd>
                   {{ l.mainstat }}
-                  <span class="kit-sub">The solver's pick out of {{ l.layouts }} {{ l.layouts === 1 ? "layout" : "layouts" }}{{ l.pickTeam ? `, in ${l.pickTeam}` : "" }}</span>
+                  <span class="kit-sub">{{ l.layoutNote }}</span>
                 </dd>
                 <dt>Substats, in order</dt>
                 <dd>
@@ -494,6 +494,7 @@ import {
   loopSentence,
   mainOf,
   mainstatText,
+  pickLayoutText,
   mixText,
   rankSteps,
   roleText,
@@ -749,6 +750,7 @@ const builds = computed(() =>
         .join("; "),
       mainstat: pick ? mainstatText(pick.mainstat) : "",
       layouts: l.layouts,
+      layoutNote: pickLayoutText(l.layouts, pick, pickTeam && pick ? `${labelOfTeam(pickTeam)} at ${costLabel(pick.cost)}` : ""),
       pickTeam: pickTeam && pick ? `${labelOfTeam(pickTeam)} at ${costLabel(pick.cost)}` : "",
       substats: `${l.substats.slice(0, 5).join(" > ")}, then ${l.substats[5]}`,
       substatsHigh: l.substatsHigh.slice(0, 5).join(" > "),

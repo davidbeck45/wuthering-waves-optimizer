@@ -32,6 +32,7 @@ import {
   kitsInApp,
   ladderSteps,
   orderCaveats,
+  pickLayoutText,
   lateLoadouts,
   loadoutTitles,
   loopAt,
@@ -540,5 +541,23 @@ describe("buildTeamsText", () => {
     expect(orderCaveats({ level: 2, kind: null, note: "drops", step: -0.01 })).toEqual([]);
     // no step and a note that drops nothing: nothing to add
     expect(orderCaveats({ level: 3, kind: "order", note: "adds Concerto", step: null })).toEqual([]);
+  });
+});
+
+describe("pickLayoutText (a pick that is an Energy Regen 3-cost layout the solver added)", () => {
+  it("says the pick is out of the listed layouts, or that the solver added it", () => {
+    expect(pickLayoutText(9, { erAdded: false }, "A · B · C at S0R1")).toBe("The solver's pick out of 9 layouts, in A · B · C at S0R1");
+    expect(pickLayoutText(1, null, "")).toBe("The solver's pick out of 1 layout");
+    expect(pickLayoutText(9, { erAdded: true }, "A · B · C at S6R1")).toBe(
+      "An Energy Regen 3-cost layout the solver added because this build ran short of Energy (the loadout lists 9 layouts without one), in A · B · C at S6R1",
+    );
+  });
+
+  it("the generated briefs mark such picks (since Riley's 20c7af0 a loadout's list leaves them out)", () => {
+    const loadouts = Object.values(kitsFile.kits as Record<string, { loadouts: Array<{ id: string; pick: null | { erAdded?: boolean; mainstat: Array<[number, string]> } }> }>).flatMap((k) => k.loadouts);
+    const added = loadouts.filter((l) => l.pick?.erAdded);
+    // Roccia's main-DPS loadout lists Crit / ATK / Havoc layouts only; its pick wears an Energy Regen 3-cost
+    expect(added.map((l) => l.id)).toContain("ROCCIA_MDPS");
+    for (const l of added) expect(l.pick!.mainstat.some(([cost, stat]) => cost === 3 && stat === "Energy Regen")).toBe(true);
   });
 });

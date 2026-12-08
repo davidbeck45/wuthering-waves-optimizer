@@ -1,5 +1,5 @@
 {
-"_meta": {"generatedBy":"wuwa-tools/rotation-port/export_kits.mjs — regenerate, do not edit","generated":"2026-12-08","wuwaCalcCommit":"fd153a4","appCommit":"b567c1a9"},
+"_meta": {"generatedBy":"wuwa-tools/rotation-port/export_kits.mjs — regenerate, do not edit","generated":"2026-12-08","wuwaCalcCommit":"fd153a4","appCommit":"4638933f"},
 "kits": [
 {"name":"Aalto","appKey":"Aalto","element":"Aero","weapon":"Pistols","tier":"Free","main":0,"support":49},
 {"name":"Aemeath","appKey":"Aemeath","element":"Fusion","weapon":"Sword","tier":"Limited","main":37,"support":0},
