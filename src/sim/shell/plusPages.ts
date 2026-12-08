@@ -148,6 +148,16 @@ export const PLUS_PAGES: PlusPage[] = [
     icon: "M6 21V8l6-5 6 5v13M10 21v-5h4v5M9 11h6",
     group: "teams",
   },
+  // beside the Tower: the other recurring endgame mode, a reference page read from the game's data
+  {
+    path: "/wastes",
+    title: "Whimpering Wastes",
+    short: "Wastes",
+    description: "This Whimpering Wastes season from the game's data: every stage's rule, the score each rank needs, each half's enemies by attribute, and the tokens",
+    keywords: ["whimpering wastes", "wastes", "respawning waters", "chasm", "torrents", "infinite torrents", "endgame", "season", "enemies", "attribute", "tokens", "rank", "score"],
+    icon: "M3 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0M12 3v5",
+    group: "teams",
+  },
   {
     path: "/echo-lab",
     title: "Echo Lab",

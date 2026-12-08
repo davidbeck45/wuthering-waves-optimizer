@@ -16,15 +16,16 @@ describe("PLUS_GROUPS", () => {
     for (const p of PLUS_PAGES) expect(ids, p.path).toContain(p.group);
   });
 
-  it("keeps sections short enough to fit beside the rail and on a phone (at most four pages each)", () => {
-    for (const g of PLUS_GROUPS) expect(plusPagesIn(g.id).length, g.title).toBeLessThanOrEqual(4);
+  // five since batch 24: the Whimpering Wastes page went beside the Tower in Teams (plusMenu.cy.ts measures the menu)
+  it("keeps sections short enough to fit beside the rail and on a phone (at most five pages each)", () => {
+    for (const g of PLUS_GROUPS) expect(plusPagesIn(g.id).length, g.title).toBeLessThanOrEqual(5);
   });
 
-  it("puts the 20 pages where the menu shows them", () => {
+  it("puts the 21 pages where the menu shows them", () => {
     expect(Object.fromEntries(PLUS_GROUPS.map((g) => [g.title, plusPagesIn(g.id).map((p) => p.title)]))).toEqual({
       "My account": ["My account", "My roster rankings", "Build history", "Backups"],
       Rankings: ["Team rankings", "Tier list", "Roster value", "Matrix plan"],
-      Teams: ["Build my team", "Rotation cue cards", "Energy check", "Tower of Adversity"],
+      Teams: ["Build my team", "Rotation cue cards", "Energy check", "Tower of Adversity", "Whimpering Wastes"],
       "Echoes and weapons": ["Echo Lab", "Echo plan", "Weapon value", "Buff finder"],
       More: ["Resonator briefs", "Today", "Share & import builds", "What's new"],
     });

@@ -83,6 +83,8 @@ const routes = [
   { path: "/endgame", component: () => import("./sim/endgame/ToaView.vue"), name: "ToaView" },
   // Wuthering Tools+: the Endstate Matrix plan (src/sim/matrix/)
   { path: "/matrix", component: () => import("./sim/matrix/MatrixView.vue"), name: "MatrixView" },
+  // Wuthering Tools+: the Whimpering Wastes season from the game's data (src/sim/wastes/)
+  { path: "/wastes", component: () => import("./sim/wastes/WastesView.vue"), name: "WastesView" },
   // Wuthering Tools+: the Team buffs finder (src/sim/buffFinder/)
   { path: "/buffs", component: () => import("./sim/buffFinder/BuffFinderView.vue"), name: "BuffFinderView" },
   // Wuthering Tools+: a wuwa_calc rotation as a cue card + fight timeline, at the player's account (src/sim/rotation/)
