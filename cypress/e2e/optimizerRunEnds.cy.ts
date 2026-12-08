@@ -88,8 +88,8 @@ describe("rows outlive a change to what they were scored on, flagged", { default
     cy.get(ROW).should("have.length", 5);
     cy.get(WHY).should("not.exist");
     cy.get(firstRow).click();
-    cy.get("[data-test-optimizer-workspace-equip-btn]").click();
-    cy.wait(800);
+    // Ryan's Equip waits 3 s with a Cancel button (#762): the checks below are made once the equip has landed
+    cy.equipOptimizerLoadout("[data-test-optimizer-workspace-equip-btn]");
     cy.get(ROW).should("have.length", 5);
     cy.get(STALE).should("exist");
   });
@@ -154,8 +154,7 @@ describe("rows outlive a change to what they were scored on, flagged", { default
     visit(account());
     finishedRun();
     cy.get(`${ROW}[data-test-optimizer-workspace-leaderboard-row="1"]`).click();
-    cy.get("[data-test-optimizer-workspace-equip-btn]").click();
-    cy.wait(1000);
+    cy.equipOptimizerLoadout("[data-test-optimizer-workspace-equip-btn]");
     cy.get(ROW).should("have.length", 5);
     cy.get(WHY).should("not.exist");
     cy.get(STALE).should("not.exist");
