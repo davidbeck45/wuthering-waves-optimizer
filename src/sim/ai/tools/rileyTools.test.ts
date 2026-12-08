@@ -2,6 +2,7 @@
 // Wuthering Tools+ AI: the tools on Riley31415's engine (energy_check, team_rotation, build_team_plan, toa_check) on the
 // fixture account (Aemeath / Mornye / Lynae, src/sim/ai/__fixtures__/aiAccount.json) through the headless seam the CLI
 // uses (src/sim/cli/aiRiley.ts — the browser hands in rileyClient() instead), plus fakes for the refusals.
+import { warningLine } from "../../engine/rileyRun";
 import { describe, expect, it, vi } from "vitest";
 import fixture from "../__fixtures__/aiAccount.json";
 import { parseExport, type ExportFile } from "../../cli/exportShape";
@@ -272,4 +273,30 @@ describe("refusals, on a fake engine", () => {
     expect(rot.why).toBe("has a resonator the game has not released yet");
     expect(rot.why).not.toContain("Lily");
   });
+});
+
+// batch 26 check-engine: a tool that hands the assistant a team's DPS hands it wuwa_calc's warning on that team too
+// (his 20c7af0 `withShort`), worded as the pages word it, so a team that cannot cast on time is not recommended on its DPS
+describe("wuwa_calc's warning reaches the assistant", () => {
+  const said = "Shorekeeper on 43311 HP ER ER hp hp cannot fill their Energy bar using 5 ER rolls.";
+  const floor = { member: "Shorekeeper", minEr: 240, bar: 190.6 };
+  const warned = (): ToolContext => ({
+    ...ctx,
+    riley: async (...a: unknown[]) => {
+      const r = await (ctx.riley as (...x: unknown[]) => Promise<RileyToolEngine>)(...a);
+      return {
+        ...r,
+        tracedRun: async (k: string, p: Parameters<RileyToolEngine["tracedRun"]>[1]) => ({ ...(await r.tracedRun(k, p)), warning: said, warningFloor: floor }),
+        solveMine: async (keys: string[], o?: Parameters<RileyToolEngine["solveMine"]>[1]) =>
+          (await r.solveMine(keys, o)).map((s) => (s.best ? { ...s, best: { ...s.best, warning: said, warningFloor: floor } } : s)),
+      } as RileyToolEngine;
+    },
+  });
+
+  it("team_rotation and build_team_plan carry it beside the DPS; a team without one carries no field", async () => {
+    const line = warningLine(said, floor);
+    expect((await call("team_rotation", { team: "Aemeath, Mornye, Lynae" }, warned())).wuwaCalcWarning).toBe(line);
+    expect((await call("build_team_plan", { team: "1" }, warned())).wuwaCalcWarning).toBe(line);
+    expect("wuwaCalcWarning" in (await call("team_rotation", { team: "Aemeath, Mornye, Lynae" }))).toBe(false);
+  }, 120_000);
 });

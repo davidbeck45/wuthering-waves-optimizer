@@ -10,6 +10,7 @@ import { planVigor } from "../../endgame/vigorPlan";
 import { floorOdds } from "../../critLuck/floorOdds";
 import { characterName, compactJson, defineTool, MAX_RESULT_CHARS, int, nullableString, type ToolContext, type ToolStorage } from "./shared";
 import { rileyForTeam, rileyOf, type RileyToolEngine } from "./riley";
+import { warningLine } from "../../engine/rileyRun";
 
 /** The page's own keys and breadth (useToa.ts), so a check either side computed serves the other. */
 export const TOA_CHECK_KEY = "wtplus:endgame:check";
@@ -63,6 +64,7 @@ function floorView(check: ToaCheck, f: ToaFloor, top: number): Record<string, un
     crests: r.result.crests,
     ...luckOf(r.result.odds),
     teamDps: int(r.team.dps),
+    ...(r.team.warning ? { wuwaCalcWarning: warningLine(r.team.warning, r.team.warningFloor) } : {}),
     ...(r.result.error ? { error: r.result.error } : {}),
   });
   return {

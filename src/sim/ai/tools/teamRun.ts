@@ -1,7 +1,7 @@
 // Wuthering Tools+ AI tools — a team as Riley31415's wuwa_calc engine plays it at the player's account (the Riley run
 // seam, Wave 0): the /rotation page's cue card as text (what to press, swap by swap), and the /build-team page's plan
 // (which sets, main echo and main stats each member should wear) as a dry run that never writes a build.
-import { bestOf, type MineSolve } from "../../engine/rileyRun";
+import { bestOf, warningLine, type MineSolve } from "../../engine/rileyRun";
 import { cuePlan } from "../../rotation/cueModel";
 import { chipText } from "../../rotation/exportText";
 import { extractRotation, type Visit } from "../../rotation/extract";
@@ -67,6 +67,9 @@ export const teamRotationTool = defineTool<{ team: string }>({
       team: target.name,
       wuwaCalcTeam: solve.teamKey,
       teamDps: int(run.total),
+      // wuwa_calc's own warning on this run (his 20c7af0), worded as the pages word it: the assistant must not
+      // recommend the team on its DPS without it
+      ...(run.warning ? { wuwaCalcWarning: warningLine(run.warning, run.warningFloor) } : {}),
       fightSeconds: round(plan.fightSeconds, 1),
       // which builds the card is of, when they are not the ones the characters wear now
       ...(riley !== base ? { builds: `This saved team runs on the builds it pins (${pinnedBuildsOf(ctx, target).join(", ")}), not on those characters' active builds: the card and its DPS are those builds', as on /rotation and Teams.` } : {}),
@@ -166,6 +169,7 @@ export const buildTeamPlanTool = defineTool<{ team: string }>({
       wuwaCalcTeam: plans.riley?.teamKey ?? null,
       teamDpsToday: int(plans.dpsMine),
       teamDpsHighInvest: int(plans.dpsHigh),
+      ...(plans.rileyWarning ? { wuwaCalcWarning: plans.rileyWarning } : {}),
       members,
       notes: [
         "fittingEchoes counts the inventory's echoes of the plan's sets, costs and main stats for that member alone (absent when the plan names none of them); teammates share the pool, and the page's Build step gives no echo to two of them.",
