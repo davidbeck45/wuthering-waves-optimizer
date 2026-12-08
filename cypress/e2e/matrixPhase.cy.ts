@@ -202,6 +202,48 @@ describe("Matrix plan: the running phase from the game's data", () => {
     cy.get("[data-test-matrix-emergency-note]").should("have.text", "One resonator a phase gets +1 Vigor. The game names them on the Matrix screen.");
   });
 
+  it("an account that fields Lucilla: filled in, another pick and None each survive a reload", () => {
+    feedUp();
+    const lucilla = { extra: { Lucilla: { weapon: "StellarSymphony" } } };
+    cy.visit("/matrix", seed(lucilla));
+    cy.get("[data-test-matrix-phase]", SOLVE).should("exist");
+    cy.get("[data-test-matrix-emergency]").should("have.value", "Lucilla");
+    cy.get("[data-test-matrix-emergency]").select("Shorekeeper");
+    cy.reload();
+    cy.get("[data-test-matrix-phase]", SOLVE).should("exist");
+    cy.get("[data-test-matrix-emergency]").should("have.value", "Shorekeeper");
+    cy.get("[data-test-matrix-emergency]").select("");
+    cy.window().its("localStorage").invoke("getItem", PREFS).should((raw) => expect(JSON.parse(raw as string)).to.include({ emergency: null, emergencyPhase: 9 }));
+    cy.reload();
+    cy.get("[data-test-matrix-phase]", SOLVE).should("exist");
+    cy.get("[data-test-matrix-emergency]").should("have.value", "");
+    cy.get("[data-test-matrix-emergency-note]").should("have.text", "Your choice for S2 Phase 4; the game's data names Lucilla.");
+  });
+
+  it("a hand pick made while the phase is still on its way stands when the phase lands 6 s later", () => {
+    feedUp(6000);
+    cy.visit("/matrix", seed({ extra: { Lucilla: { weapon: "StellarSymphony" } } }));
+    cy.get("[data-test-matrix-summary]", SOLVE).should("be.visible");
+    cy.get("[data-test-matrix-phase]").should("not.exist");
+    cy.get("[data-test-matrix-emergency]").select("Shorekeeper");
+    cy.get("[data-test-matrix-summary]").then(($s) => {
+      const top = $s[0].getBoundingClientRect().top;
+      cy.get("[data-test-matrix-phase]", { timeout: 30000 }).should("exist");
+      cy.get("[data-test-matrix-summary]").should(($t) => expect($t[0].getBoundingClientRect().top).to.equal(top));
+    });
+    cy.get("[data-test-matrix-emergency]").should("have.value", "Shorekeeper");
+  });
+
+  it("an account that fields Lucy and Phoebe: the card says where the planner and the game's data differ", () => {
+    feedUp();
+    cy.visit("/matrix", seed({ extra: { Lucy: { weapon: "TheLastDance" }, Phoebe: { weapon: "StellarSymphony" } } }));
+    cy.get("[data-test-matrix-summary]", SOLVE).should("be.visible");
+    cy.get("[data-test-matrix-progress]").should("not.exist");
+    cy.get("[data-test-matrix-phase]").should("exist");
+    cy.get("[data-test-matrix-phase-disagree-row]").then(($r) => cy.log($r.toArray().map((e) => e.textContent).join(" | ")));
+    cy.get('[data-test-matrix-phase-disagree-row="Phoebe"]').should("have.text", "The game's data gives Phoebe a Matrix Buff this phase; the planner counts none for them.");
+  });
+
   it("the card and its two modes are disclosures a player can see, reach with Tab and open with Space", () => {
     feedUp();
     cy.visit("/matrix", seed());
