@@ -116,5 +116,7 @@ describe("a tag an older link or saved view wrote", () => {
     // production settled a level out of reach to the tier's: "Sigrika R1" at S2R1 DPS was Sigrika S2R1 (22 teams)
     expect(ownBuildHash(M, S, "#m=Sigrika%20R1&tc=s2r1mdps", costOf)).toBe("#m=Sigrika&tc=s2r1mdps");
     expect(ownBuildHash(M, S, "#m=SigrikaS2R1&tc=s2r1mdps", costOf)).toBe("#m=Sigrika&tc=s2r1mdps");
+    // the tier's other cost build (no grant): production's link for Sigrika's led teams at S6R5 DPS · S2R1 supports
+    expect(ownBuildHash(M, S, "#tc=s6r5mdps_s2r1&m=SigrikaS2R1", costOf)).toBe("#tc=s6r5mdps_s2r1&m=Sigrika");
   });
 });

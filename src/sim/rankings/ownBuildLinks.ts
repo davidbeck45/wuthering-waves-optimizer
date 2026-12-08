@@ -14,8 +14,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const MAIN_PARAMS = ["m", "xm"];
 
-/** The bare compact name where compact `token` ("CalcharoS6") is the main DPS's own build under `cost`, or their own
- *  weapon at a level out of their reach there; else null. */
+/** The bare compact name where compact `token` ("CalcharoS6") is one of the main DPS's cost builds under `cost`, or
+ *  that build's weapon at a level out of their reach there; else null. */
 export function ownMainBuild(M: any, S: any, token: string, cost: string): string | null {
   const byCompact = M.RESONATOR_NAME_BY_COMPACT as Map<string, string>;
   let compact: string | null = null;
@@ -24,16 +24,23 @@ export function ownMainBuild(M: any, S: any, token: string, cost: string): strin
   const name = byCompact.get(compact)!;
   const tag = `${name} ${token.slice(compact.length).trim()} (main)`;
   const m = M.memberNamed(name, true);
-  const b = m && S.costBuild(m, cost, true);
-  if (!b) return null;
-  const ownPart: string = M.weaponPart(m, m.loadout.refinements[b.weapon][b.refine], cost);
+  if (!m) return null;
   // his tags drop the S0 on an older link ("Sigrika R1"): parseTag reads that as S0
   const t = M.parseTag(tag);
-  if (t.owner !== name || t.part !== ownPart) return null;
-  // the tier's own build, or its weapon at a level the main DPS cannot reach under the tier: production settled such a
-  // level to the tier's (`#m=Sigrika%20R1&tc=s2m` is Sigrika S2R1 there, 22 teams), so the link meant the tier's build
+  if (t.owner !== name) return null;
   const levels: number[] = M.memberLevels(m, { ...M.filters, cost });
-  return t.sequence === b.sequence || !levels.includes(t.sequence) ? compact : null;
+  // either of the tier's cost builds, holding its grant or not: production named both for a main DPS chip
+  // (`#m=SigrikaS2R1&tc=s6r5ms2` listed the teams Sigrika leads at S6R5) ...
+  for (const holds of [true, false]) {
+    const b = S.costBuild(m, cost, holds);
+    if (!b) continue;
+    const part: string = M.weaponPart(m, m.loadout.refinements[b.weapon][b.refine], cost);
+    if (t.part !== part) continue;
+    // ... at its own level, or at a level the main DPS cannot reach under the tier: production settled such a level
+    // to the tier's (`#m=Sigrika%20R1&tc=s2m` is Sigrika S2R1 there, 22 teams)
+    if (t.sequence === b.sequence || !levels.includes(t.sequence)) return compact;
+  }
+  return null;
 }
 
 /** `hash` with each `m=` / `xm=` token that is its main DPS's own build under the hash's tier (`costOf(tc)`) as the
