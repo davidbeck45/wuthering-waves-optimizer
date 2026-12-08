@@ -123,7 +123,9 @@ describe("/rankings on a phone: each member's DPR, the Table face, a team's page
   // once the tables had the screen. Here the swipes are a finger's (cypress/support/plusFinger.ts). A test of its own:
   // his page swallows the click that follows a held finger for 0.6 s, which would be the test above's Back.
   it("a finger that comes down on a team's tables scrolls the page, and sideways the log alone", () => {
-    cy.visit("/rankings", v3Seed());
+    // (batch 23) a phone lists the rotation first (rankingsPhoneRotation.cy.ts); his log, the one that scrolls sideways,
+    // is its Table face
+    cy.visit("/rankings", v3Seed((win) => win.localStorage.setItem("wt.rankings.rotFace", "table")));
     cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
     cy.get("[data-test-rankings-card]", { timeout: 90000 }).first().click();
     cy.get(".skittle-root.wt-detail main .rtables", { timeout: 30000 }).should("exist");

@@ -6882,6 +6882,83 @@ picks the cell and raises the copy buttons, also while the log slides sideways u
 his page swallows the click that follows a held finger for 0.6 s, which is why the finger test does not share a test
 with a Back press.
 
+## A team's rotation on a phone (batch 23, 2026-12-07) — `src/sim/rankings/rotationList.ts`, `RankingsRotationList.vue`, `RotationPress.vue`, `scrollGuard.ts`, `logColumns.ts`
+
+David: "when i am on team rankings, and i am looking at the rotation. it is not only hard to navigate, but it is also
+buggy. can you investigate that as well as find a better way to present the rotations on mobile so it is easier to
+follow along and see damages".
+
+**What was wrong**, measured on his account at 412 × 915 and 130 % text with real touches (headless Chromium over the
+DevTools protocol; the probes and pictures are in `~/Projects/wto-wt/b23/`):
+
+| | what a finger met on a team's page |
+|---|---|
+| B1 | Riley's log pins Member and Action, and his Action column is as wide as its longest name (423 px): the pinned pair (492 px) covered the screen, so no damage figure showed wherever the log was scrolled |
+| B2 | his long-press watcher (`page/cellpick.ts` `watchTouch`) reads a finger still inside its cell at 0.5 s as a long press, also once the browser has taken it for a scroll: a short drag sideways or a slow start down the log raised Copy as Image / Sheets / Discord, and the next tap only shut them |
+| B3 | two of his four log tabs (Resources, Stats) past the screen's edge |
+| B4 | nothing on the screen said which rotation or which resonator a row belonged to once the head had scrolled away |
+| B5 | a chain's ▸ is an 11 × 19 px target |
+| B6 | cut tags clipped in the Action column |
+| B7 | a tap on a row opens frame data, not damage |
+| B8 | the Summary and gear box (`.rtables`) slid 134 to 247 px sideways under a sideways finger |
+
+**What a phone shows now.** Under 768 px a team's page lists its rotation (the List face): the fight's rotations as
+sections (Opener, Loop 1, …), each stay on field a block under its resonator's portrait with the time it came in and
+the damage that resonator dealt (a teammate's line in it names its dealer and shows its own figure), one line a press: the cue cards' chip (`rotation.css`), the press's name, its cut tag, its damage,
+and a bar of that damage against the fight's biggest line. A bar of the rotations stays at the top of the page, marks
+the one most of the screen shows (its heading a third of the way down) and goes to one on a tap, focus with it. A loop
+whose presses and cuts repeat an earlier one's starts folded. A tap on a line opens it: the exact damage and its share of
+the rotation's figure, the hits grouped, a chain's presses, the stats his
+columns carry, the gauges. "Biggest damage in Loop 1" names that loop's three biggest lines and goes to them. Table brings
+his grid back (the choice is the browser's, `wt.rankings.rotFace`), its Action column capped at 0.38 of the screen and
+wrapping (`logColumns.ts`, `stickyLogPass`) and the log's tabs wrapping onto the screen. Play along opens the team's
+cue cards. A desktop is unchanged; Riley's files are untouched.
+
+**The figures are his.** A line's damage is his row's (`report.rows`, `raw.avg`); a field's hits stand under its
+summary row, as in his grid. A rotation's heading is his figure for it (`run.sectionTotals`: what his Contribution tab
+prints and his DPR averages), and the list's last line is his `fightTotal`. The two are different cuts of one fight: he
+counts a hit in the rotation whose frames it lands in ("swap to swap, whatever row shows them", `solve/teamrun.ts`),
+while a row lists every hit of its press. A press late in a rotation whose hits land after the swap (an Outro's, a
+queued hit, a field) is listed in one rotation and counted in the next. Over 152 rotations of 38 teams: half within
+0.42 %, a quarter 2.5 % or more apart, a tenth 6.9 % or more, 14.6 % at most; the opener's lines add up higher, the last
+loop's lower. Where a rotation's lines part from his figure by 1 % or more, a note under its heading says what they add
+up to and why. The listed rows always add up to his report's total (`rotationList.engine.test.ts`).
+
+**B2's fix** (`scrollGuard.ts`) touches no file of his: when the browser cancels a touch pointer (it took the finger for
+a scroll), a `touchmove` that puts the finger far away is sent to the window, the one thing that ends his watch early. A
+finger held still is still his long press, a tap still his tap. Measured in headless Chromium on a Time cell (80 × 34
+px): on a 28 px drag down and a 50 px drag sideways the browser cancels the pointer 170 to 290 ms in, and the copy
+buttons came up at 630 ms without the guard and not at all with it; a 12 px nudge that never starts a scroll stays a
+long press, as Android's own does. Tier list and Roster value do not load his watcher; the guard goes in with
+`/rankings`.
+
+**B8's fix**: under 768 px `.rtables` clips sideways and each `.rpane` scrolls inside its own box (`skittle-theme.css`),
+so Substat Value and Contribution scroll and the Summary holds still.
+
+**The second check** (two reviewers, one on the code, one on a phone) changed: the bar's mark (it held the Opener while
+Loop 1 filled the screen), a stay's figure (it counted a teammate's lines), shares (now of the figure the heading prints),
+the fold (a loop cut at another frame is listed in full), 44 px for List, Table and Play along, focus after a jump, the
+footer's words, and the Table face's cap after a column drag (his drop rewrites `--cols` and redraws nothing:
+`gridWatch` in `stickyLogPass`). A held finger that stays still on his grid still raises his copy buttons in the Table
+face: that is his feature, B2 was the buttons after a scroll.
+
+**Tests.** `rotationList.test.ts` (hand-made rows); `rotationList.engine.test.ts` (every 37th fieldable team of his
+engine on the synthetic account: each shown row listed once with his damage and clock, the sums, the rotations, the
+chips); `scrollGuard.test.ts` (his own `cellpick.ts`, loaded through the new `@skittle` alias in `vitest.config.ts`: a
+cancelled touch picks nothing, a still finger and a tap stay his; red without the guard); `logColumns.test.ts`; and
+`cypress/e2e/rankingsPhoneRotation.cy.ts` (412 and 360 px at 130 % text, taps and swipes with `fingerSwipe`): every
+line's damage on the screen, the headings equal to his Contribution tab, a line opens and shuts, the bar sticks, marks
+and goes, a biggest hit goes to its line, Table's columns and tabs on the screen and kept on a reload, a held finger
+still raises his copy buttons, the Summary holds still. With the cap or the Summary rule switched off, their tests go
+red (the Action column 461 px; the Summary moved 126 px). `rankingsPhoneDpr.cy.ts`'s sideways test opens the Table
+face, where his log now is.
+
+**Two things learned.** A Cypress finger cannot test a rule measured in half a second: its first move reaches the page
+0.75 to 0.85 s after it lands (the page shares a main thread with Cypress's runner), so to the page every drag begins
+as a finger held still. Such a rule is tested against the code that owns it, with fake timers, and measured in a
+headless browser that sends touches in real time. And Cypress's `be.visible` is false for an element that is only
+scrolled out of a scroller's view, so a check that something is hidden reads its size and `visibility`.
+
 ## S6R5 DPS · S2R1 supports, a Team Cost of the fork's own (2026-12-04) — `vendor/wuwa_calc` `s6r5mdps_s2r1`
 
 David: "add in the teamrankings s6r5 dps and s2r1 supports". Riley's list has the two halves (`s6r5mdps`: S6R5 main

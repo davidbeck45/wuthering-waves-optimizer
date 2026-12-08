@@ -402,6 +402,53 @@ html[data-theme-style="light"] .skittle-root .tgrid.hued .trow .c.baseline:not(.
   .skittle-root.wt-detail .tsum .fig { font-size: 24px; }
 }
 
+/* (2026-12-07) A team's rotation on a phone, as a list (RankingsRotationList.vue; controller.ts `rotationPass` keeps
+   its host in front of his `.rotation-block` and says which face shows). His log is a grid of eight columns and more,
+   1,270 px at 412 px / 130 % text, read through a sideways scroll.
+   `wt-rotlist` (the List face): his log is clipped to nothing, not `display: none`, so whatever of his measures it
+   still measures (the phone cards' lesson, `.tcwrap` above); with it gone nothing in <main> is wider than the screen,
+   so <main> stops being a scroller and the list's bar of rotations pins to the root, the page's one scroller.
+   `wt-rottable` (the Table face): his log as it was, under the list's heading, which keeps to the screen's left edge
+   while the grid slides. */
+.skittle-root .wt-rotlist-host { display: none; }
+@media (max-width: 767px) {
+  .skittle-root.wt-detail:is(.wt-rotlist, .wt-rottable) .wt-rotlist-host { display: block; min-width: 0; }
+  .skittle-root.wt-detail.wt-rotlist main { overflow: visible; }
+  .skittle-root.wt-detail.wt-rotlist .rotation-block {
+    width: 0 !important; min-width: 0 !important; height: 0 !important; min-height: 0 !important;
+    margin: 0 !important; padding: 0 !important; border: 0 !important;
+    overflow: hidden !important; visibility: hidden; pointer-events: none;
+  }
+  /* a block child of <main>: as wide as <main>'s own box whatever the grid's width, so it only has to stay put */
+  .skittle-root.wt-detail.wt-rottable .wt-rotlist-host { position: sticky; left: 0; z-index: 6; }
+  /* his two pairs of tabs (Full / Loop rotation, Resources / Stats) stood side by side at the grid's left: at 44 px
+     tabs the second pair began past the screen's right edge. They keep to the screen too, the second under the first */
+  .skittle-root.wt-detail .logbar {
+    position: sticky;
+    left: 0;
+    width: calc(100vw - 24px);
+    max-width: 100%;
+    height: auto;
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  /* the Action column, capped by controller.ts `stickyLogPass` so the figures fit beside it, wraps its names */
+  .skittle-root.wt-detail .gridwrap .grid .r > .c.action { white-space: normal; overflow-wrap: anywhere; }
+}
+
+/* (2026-12-07) The Summary and the tabbed tables under it stay put under a finger. His `.rtables` scrolls sideways
+   (`overflow-x: auto`) and every tab's pane is drawn at once, stacked in one cell: the Contribution table is 522 px
+   wide and Substat Value 635 px once it has been opened, so on a 388 px box the whole block (the Summary's DPS and DPR
+   with it) slid 134 to 247 px sideways into nothing under a finger that was not perfectly vertical, behind whichever
+   tab was up. Here the block never scrolls; the pane that is wider than the screen scrolls by itself, and the drop
+   shadow its table wore moves to the panes' box so that scroller does not cut it. */
+@media (max-width: 767px) {
+  .skittle-root.wt-detail .rtables { overflow-x: clip; }
+  .skittle-root.wt-detail .rpanes { border-radius: var(--r); box-shadow: var(--sh-drop); }
+  .skittle-root.wt-detail .rpanes .rtable { box-shadow: none; }
+  .skittle-root.wt-detail .rpane { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; }
+}
+
 /* The detail page's member strip (RankingsMemberStrip.vue) sits between Back and the Import controls;
    on a phone Back and Import share the first line and the strip takes a line of its own under them. */
 .skittle-root .topbar .wt-strip-host { flex: 1 1 32rem; min-width: 0; }

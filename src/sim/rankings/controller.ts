@@ -26,6 +26,8 @@
  * The engine, kits and page modules themselves come straight from the submodule via `@skittle/*`.
  */
 import { guardRadioTabs } from "./radioTabs";
+import { guardTouchScroll } from "./scrollGuard";
+import { ACTION_SHARE, capTrack } from "./logColumns";
 import { shallowRef } from "vue";
 import type { Router } from "vue-router";
 import { mountRotationLink } from "../rotation/rankingsLink";
@@ -41,6 +43,8 @@ import { legacyRoleHash } from "./roleLinks";
 import { COST_CODE } from "../kits/kits";
 import { compareScale, shareText, shareWidth, strengthOf, teamFigureOf, type CompareScale, type TeamMode } from "./compareColumn";
 import { cardMemberOf, mainFirst, tableOrder, teamCards, type CardMember, type RunRowLike, type TeamCard } from "./phoneCards";
+import { buildRotationList, type ReportLike, type RotList, type RotRunLike } from "./rotationList";
+import { rotationPath } from "../rotation/hash";
 import * as pool from "./rileyPool";
 import { appKeyOf } from "./rileyNames";
 import { soFarScheduler, type SoFarScheduler } from "./soFar";
@@ -641,23 +645,56 @@ const DPR_HEAD_TITLE =
  *  sideways: whichever of the two lead the log (his columns can be dragged into any order — a
  *  stylesheet hands each cell position a grid `order`, nothing is re-rendered) stick at their offset. */
 let stickyStyle: HTMLStyleElement | null = null;
+/** his column drop rewrites the grid's own `--cols` and redraws nothing (detailcolumns.ts `applyColumnOrder`), and
+ *  the passes hear only redraws: on a phone, where the Action cap is a track by its place on screen, a new `--cols`
+ *  of his measures the cap again. Only his value is compared, so nothing a pass does can wake it */
+let gridWatch: MutationObserver | null = null;
+let gridCols = "";
 function stickyLogPass(): void {
+  gridWatch?.disconnect();
   const grid = app.querySelector<HTMLElement>(".gridwrap .grid");
   const head = grid?.querySelector<HTMLElement>(":scope > .r.head");
   let css = "";
-  if (head) {
+  if (grid && head) {
     const cells = [...head.children] as HTMLElement[];
     const visual = cells
       .map((c, i) => ({ c, i, order: Number(getComputedStyle(c).order) || 0 }))
       .sort((a, b) => a.order - b.order || a.i - b.i);
+    // (2026-12-07) a phone: his Action column is as wide as its longest name, 423 px at 130 % text, and pinned beside
+    // Member (69 px) the two covered a 412 px screen whole: Time, the damage and every gauge slid under them and never
+    // showed, wherever the log was scrolled. There the column is capped at a share of the screen and wraps its names
+    // (skittle-theme.css), so two figures and more stand beside the pinned pair. His tracks are fixed lengths in the
+    // columns' order on screen (page/detailrows.ts `colWidth`, detailcolumns.ts), so the cap is one track rewritten
+    let capped = 0;
+    /** too wide to pin and not capped (his tracks did not read as one a column): the names then scroll with the rest */
+    let loose = false;
+    if (phoneMedia?.matches) {
+      // the cap is this pass's own rule: measured with it off, so the track read back is his
+      if (stickyStyle?.textContent) stickyStyle.textContent = "";
+      const at = visual.findIndex(({ c }) => c.dataset.col === "action");
+      const cap = Math.round(window.innerWidth * ACTION_SHARE);
+      const own = at >= 0 ? parseFloat(getComputedStyle(visual[at]!.c).width) || 0 : 0;
+      const cols = own > cap ? capTrack(getComputedStyle(grid).getPropertyValue("--cols"), at, cells.length, cap) : null;
+      if (cols) {
+        css += `.skittle-root .gridwrap .grid{--cols:${cols} !important}`;
+        capped = cap;
+        gridCols = grid.style.getPropertyValue("--cols");
+        gridWatch ??= new MutationObserver(() => {
+          const g = app.querySelector<HTMLElement>(".gridwrap .grid");
+          if (g && g.style.getPropertyValue("--cols") !== gridCols) runPasses();
+        });
+        gridWatch.observe(grid, { attributes: true, attributeFilter: ["style"] });
+      } else loose = own > cap;
+    }
     let left = 0;
     const stuck: number[] = [];
     for (const { c, i } of visual) {
       const col = c.dataset.col;
       if (col !== "member" && col !== "action") break;
+      if (col === "action" && loose) break;
       css += `.skittle-root .gridwrap .grid .r>.c:nth-child(${i + 1}){position:sticky;left:${left}px;z-index:3}`;
       stuck.push(i + 1);
-      left += parseFloat(getComputedStyle(c).width) || 0;
+      left += col === "action" && capped ? capped : parseFloat(getComputedStyle(c).width) || 0;
     }
     // the last stuck column draws the edge the rest of the log slides under; the action column has no
     // wash of its own, so it takes its row's
@@ -823,6 +860,104 @@ export function setRankingsTeamMode(mode: TeamMode): void {
   app.querySelector<HTMLElement>(`.tcside .seg [data-mode="${mode}"]`)?.click();
 }
 
+/* ------------------------------------- Wuthering Tools+ a team's rotation on a phone, as a list (2026-12-07) */
+// His team page lists the fight as a grid of eight columns and more (member, action, time, damage, then the gauges
+// or the stats): 1,270 px at a phone's text size, and with plus's pinned Member and Action columns wider than the
+// screen the damage column could not be brought into view at all (`stickyLogPass` below 768 px, since then capped).
+// A phone reads the same rows as a list instead (rotationList.ts, RankingsRotationList.vue): the fight's rotations
+// as sections, each stay on field a block under its resonator, one line a press with its damage. As for the cards,
+// the controller keeps one host element and puts it back in front of his `.rotation-block` after each of his draws
+// (he rewrites `#app` whole; the host and Vue's DOM inside it survive the move), publishes the list
+// (`rankingsRotation`), and a class on the root says which face shows: `wt-rotlist` clips his log to nothing,
+// `wt-rottable` keeps it under the list's heading (the List / Table switch). Every figure is his report's own.
+
+export interface RotationMember { name: string; appKey: string; color: string }
+export interface RotationView {
+  key: string;
+  list: RotList;
+  /** the row's three, in his slot order */
+  members: RotationMember[];
+  /** this row on /rotation (the cue cards and their play-along timer); null for a team the app cannot open there */
+  href: string | null;
+}
+export const rankingsRotation = shallowRef<RotationView | null>(null);
+
+/** A phone's face for the rotation: the list, or his own grid (it scrolls sideways). This browser's choice. */
+export type RotFace = "list" | "table";
+const ROT_FACE_KEY = "wt.rankings.rotFace";
+function readRotFace(): RotFace {
+  try {
+    return localStorage.getItem(ROT_FACE_KEY) === "table" ? "table" : "list";
+  } catch {
+    return "list";
+  }
+}
+export const rankingsRotFace = shallowRef<RotFace>(readRotFace());
+export function setRankingsRotFace(face: RotFace): void {
+  if (rankingsRotFace.value === face) return;
+  rankingsRotFace.value = face;
+  try {
+    localStorage.setItem(ROT_FACE_KEY, face);
+  } catch {
+    /* no storage: the face lasts this visit */
+  }
+  if (root && mods && booted) runPasses();
+}
+let rotClaims = 0;
+let rotEl: HTMLElement | null = null;
+/** The element RankingsRotationList.vue teleports into. */
+export function rotationHost(): HTMLElement {
+  rotEl ??= Object.assign(document.createElement("div"), { className: "wt-rotlist-host" });
+  return rotEl;
+}
+/** RankingsRotationList.vue says it is mounted (or gone): only then does a phone trade his log for the list. */
+export function claimRotation(on: boolean): void {
+  rotClaims = Math.max(0, rotClaims + (on ? 1 : -1));
+  if (root && mods && booted) runPasses();
+}
+/** the run the published list was built from: his page draws again on every tab press, the list only for a new run */
+let rotMemo: { key: string; run: unknown } | null = null;
+
+function rotationPass(): void {
+  if (!root || !mods) return;
+  const key = renderedKey;
+  const block = key && rotClaims > 0 && phoneMedia?.matches ? app.querySelector<HTMLElement>("main .rotation-block") : null;
+  const run = block && key ? (mods.model.results.get(key) as RotRunLike | undefined) : undefined;
+  if (!block || !key || !run) {
+    root.classList.remove("wt-rotlist", "wt-rottable");
+    if (rankingsRotation.value) rankingsRotation.value = null;
+    rotMemo = null;
+    rotEl?.remove();
+    return;
+  }
+  if (!rotMemo || rotMemo.key !== key || rotMemo.run !== run) {
+    rotMemo = { key, run };
+    let list: RotList | null = null;
+    try {
+      const report = mods.model.detailFor(run).report as ReportLike;
+      const castName = mods.stats.CAST_NAME as Record<string, string> | undefined;
+      list = buildRotationList(run, report, { castName: (cast) => castName?.[cast as string] ?? null });
+    } catch (err) {
+      // his page is on screen with the same report: the list steps aside and his own log shows
+      console.warn("Wuthering Tools+ rotation list failed:", err);
+    }
+    const appKeys = run.members.map((m) => appKeyOf(m.name));
+    const locked = isUnreleasedTeam(unreleased, key) || notInApp(appKeys).length > 0;
+    const teamKey = key.split("-")[0] ?? key;
+    const href = locked ? null : rotationPath({ kind: "team", teamKey, rowKey: key.includes("-") ? key : null, picks: null, ...(appKeys.length === 3 ? { members: appKeys } : {}) });
+    rankingsRotation.value = list?.sections.length
+      ? { key, list, members: run.members.map((m, i) => ({ name: m.name, appKey: appKeys[i]!, color: m.color })), href }
+      : null;
+  }
+  const shown = !!rankingsRotation.value;
+  const face = rankingsRotFace.value;
+  root.classList.toggle("wt-rotlist", shown && face === "list");
+  root.classList.toggle("wt-rottable", shown && face === "table");
+  if (!shown) { rotEl?.remove(); return; }
+  const host = rotationHost();
+  if (host.nextElementSibling !== block) block.before(host);
+}
+
 let passObserver: MutationObserver | null = null;
 const OBSERVE: MutationObserverInit = { childList: true, subtree: true };
 /** His "N teams" heading reads "N teams so far" while the rows on screen are a pass's rows so far (his heading is a grid:
@@ -983,6 +1118,7 @@ function runPasses(): void {
     comparePass();
     stickyLogPass();
     cardsPass();
+    rotationPass();
     soFarPass();
     keyboardPass();
     donutPass();
@@ -996,9 +1132,9 @@ function runPasses(): void {
 function observeRenders(): void {
   if (passObserver) return;
   passObserver = new MutationObserver((records) => {
-    // the search list redraws on every keystroke, and the cards are Vue's own DOM: nothing in either is
-    // ours to re-dress
-    if (records.every((r) => (r.target as Element).id === "searchResults" || !!cardsEl?.contains(r.target))) return;
+    // the search list redraws on every keystroke, and the cards and a team's rotation list are Vue's own DOM:
+    // nothing in any of them is ours to re-dress
+    if (records.every((r) => (r.target as Element).id === "searchResults" || !!cardsEl?.contains(r.target) || !!rotEl?.contains(r.target))) return;
     runPasses();
   });
   passObserver.observe(app, OBSERVE);
@@ -1659,6 +1795,8 @@ export async function mountRankings(host: HTMLElement, r: Router, builds: BuildR
   onScreen = true;
   // before his detail.ts (and its tabs.ts window listener) is first imported
   guardRadioTabs();
+  // a finger that scrolls his grids is not a long press on the cell it landed on (scrollGuard.ts)
+  guardTouchScroll();
   // the view's watchers (updateMyBuilds, updateAccountState) stop with the page, so a change made on another page lands
   // here: the table on the root is the old account's, and a pass still out would have every answer refused by `file()`
   const movedAway = (acct?.key ?? "") !== (account?.key ?? "") || buildsStamp(builds) !== buildsStamp(myBuilds);

@@ -4,9 +4,11 @@
     <h1 class="sr-only">Team rankings</h1><!-- Riley's page has no h1 of its own (a11y audit L9) -->
     <RankingsAccountBar :account="account" :built-count="myBuilds.length" />
     <div ref="host" class="skittle-host"></div>
-    <!-- Wuthering Tools+: both teleport into Riley's page (a phone's card list, the detail's member strip) -->
+    <!-- Wuthering Tools+: all three teleport into Riley's page (a phone's card list, the detail's member strip, and a
+         phone's list of a team's rotation) -->
     <RankingsCards :account="account" />
     <RankingsMemberStrip :account="account" />
+    <RankingsRotationList />
     <!-- on a phone the credit and the My roster link live in the bar's ⋯ menu and "How to read" (they took 88 px under the list) -->
     <p ref="credit" class="rankings-credit text-xs opacity-60 px-3 py-1">
       Team rankings engine, rotations and solves by
@@ -35,6 +37,7 @@ import { initialTierHash } from "../sim/rankings/tierMemory";
 import RankingsAccountBar from "../sim/rankings/RankingsAccountBar.vue";
 import RankingsCards from "../sim/rankings/RankingsCards.vue";
 import RankingsMemberStrip from "../sim/rankings/RankingsMemberStrip.vue";
+import RankingsRotationList from "../sim/rankings/RankingsRotationList.vue";
 import { usePlusBar } from "../sim/shell/plusBar";
 import "../sim/skittle.css";
 import "../sim/skittle-theme.css";

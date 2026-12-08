@@ -77,6 +77,26 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
     link: "/today",
     tag: "better",
   },
+  // ---- 2026-12-07, batch 23: a team's rotation on a phone (src/sim/README.md, "A team's rotation on a phone"). If the
+  //      batch ships on another day, these two entries take that day's date first.
+  {
+    id: "rankings-rotation-list-phone",
+    date: "2026-12-07",
+    title: "A team's rotation on your phone, one line a press",
+    text: "On a phone, a team's page lists its rotation one press a line, with each press's damage, under the rotation and the resonator it belongs to. The bar of rotations stays at the top and jumps to one; tap a line for its hits and stats. Riley's own table is one tap away (Table).",
+    where: "Tools+ menu › Team rankings › a team › Rotation",
+    link: "/rankings",
+    tag: "better",
+  },
+  {
+    id: "rankings-phone-drag-fixes",
+    date: "2026-12-07",
+    title: "Team rankings on a phone: no copy buttons under a scrolling finger",
+    text: "Starting to scroll a team's table no longer brings up the Copy as Image / Sheets / Discord buttons (a finger held still on a cell still does), and the Summary at the top of a team's page no longer slides sideways under your thumb.",
+    where: "Tools+ menu › Team rankings › a team",
+    link: "/rankings",
+    tag: "fix",
+  },
 
   // ---- 2026-12-06, batch 22: the afternoon upstream watch. Riley's three commits of 3 and 4 December (87afee7): a
   //      fight is 4 rotations, his table reads DPR or DPS, a filter names a role, Aalto's kit, five Matrix pieces out.
