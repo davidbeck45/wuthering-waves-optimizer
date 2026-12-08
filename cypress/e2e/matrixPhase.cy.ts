@@ -227,7 +227,7 @@ describe("Matrix plan: the running phase from the game's data", () => {
     cy.get(mode).should("not.have.attr", "open");
   });
 
-  it("reads every text of the opened card at AA in dark, light, nord and pastel", () => {
+  it("reads every text of the opened card at AA in all eight themes", () => {
     cy.viewport(412, 915);
     feedUp();
     cy.visit("/matrix", seed({ fontScale: 1.3 }));
@@ -237,7 +237,7 @@ describe("Matrix plan: the running phase from the game's data", () => {
       ($d[0] as HTMLDetailsElement).open = true;
       $d[0].querySelectorAll("details").forEach((d) => (d.open = true));
     });
-    for (const [theme, style] of [["dark", "dark"], ["light", "light"], ["nord", "light"], ["pastel", "light"]] as const) {
+    for (const [theme, style] of [["dark", "dark"], ["light", "light"], ["nord", "light"], ["pastel", "light"], ["synthwave", "dark"], ["night", "dark"], ["dracula", "dark"], ["black", "dark"]] as const) {
       cy.document().then((doc) => {
         doc.documentElement.setAttribute("data-theme", theme);
         doc.documentElement.setAttribute("data-theme-style", style);
