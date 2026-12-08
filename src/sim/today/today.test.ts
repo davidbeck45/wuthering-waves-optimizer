@@ -647,3 +647,12 @@ describe("cyclesEndingSoon (gear-more-02: Ending soon names a Tower resetting in
     expect(cyclesEndingSoon([{ rule: toa, window: null }], 0)).toEqual([]);
   });
 });
+
+describe("the Endgame rows' links", () => {
+  it("the Whimpering Wastes row points at the /wastes page", async () => {
+    const { RULES } = await import("./rules");
+    const ww = RULES.cycles.find((c) => c.id === "ww");
+    expect(ww?.name).toBe("Whimpering Wastes");
+    expect(ww?.link).toBe("/wastes");
+  });
+});

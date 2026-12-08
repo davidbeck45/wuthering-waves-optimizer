@@ -35,7 +35,7 @@
       "detail": "Respawning Waters: Chasm & Torrents",
       "anchor": "2026-10-26 04:00",
       "periodDays": 28,
-      "link": null,
+      "link": "/wastes",
       "confidence": "community",
       "source": { "label": "Community schedule (wuwatracker timeline: 09-28 → 10-26 → 11-23)", "url": "https://wuwatracker.com/timeline" }
     }
