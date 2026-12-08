@@ -164,15 +164,19 @@ function setOverlayAside(page: Page | undefined): void {
   page.root.firstElementChild!.appendChild(el);
   overlayAside = true;
 }
-/** /rankings built its own `#loading` after his loading.ts took ours: put his loading.ts's box in its place. */
+/** /rankings built its own `#loading` after his loading.ts took ours: put his loading.ts's box in its place. /rankings
+ *  makes the same swap itself once his modules are loaded there (rankings/controller.ts `adoptLiveOverlay`): whichever
+ *  runs first, the watch ends with his box on that page, or it watched every change on the page for the whole visit. */
 let rankingsWatch: MutationObserver | null = null;
 function watchRankingsOverlay(): void {
   if (rankingsWatch) return;
   rankingsWatch = new MutationObserver(() => {
     const el: HTMLElement = shared!.loading.overlay;
-    const theirs = document.querySelector<HTMLElement>(".skittle-root:not(.wt-riley-pages) #loading");
-    if (!theirs || theirs === el) return;
-    theirs.replaceWith(el);
+    const boxes = [...document.querySelectorAll<HTMLElement>(".skittle-root:not(.wt-riley-pages) #loading")];
+    if (!boxes.length) return;
+    const theirs = boxes.find((box) => box !== el);
+    if (theirs && boxes.includes(el)) theirs.remove();
+    else if (theirs) theirs.replaceWith(el);
     rankingsWatch?.disconnect();
     rankingsWatch = null;
   });

@@ -165,10 +165,29 @@ function buildDom(): HTMLElement {
   el.querySelector("[data-test-rankings-filters-close]")!.addEventListener("click", () => setSide(el, false));
   app = el.querySelector<HTMLElement>("#app")!;
   backLink = el.querySelector<HTMLElement>("#backLink")!;
-  overlay = el.querySelector<HTMLElement>("#loading")!;
-  overlayStatus = overlay.querySelector<HTMLElement>(".status-text")!;
-  overlayCount = overlay.querySelector<HTMLElement>(".progress-count")!;
+  useOverlay(el.querySelector<HTMLElement>("#loading")!);
   return el;
+}
+
+function useOverlay(el: HTMLElement): void {
+  overlay = el;
+  overlayStatus = el.querySelector<HTMLElement>(".status-text")!;
+  overlayCount = el.querySelector<HTMLElement>(".progress-count")!;
+}
+/** His loading.ts drives the one `#loading` it took when first imported. With Tier list or Roster value opened first in
+ *  the tab, that is their box, which their `watchRankingsOverlay` swaps in for the one buildDom() made. This page went on
+ *  holding its own, out of the document: parkOverlay() (a team opened) put it back in the root, and nothing of his ever
+ *  hid it, so "Initializing…" and the gif stood over the team page and the table after it until a reload (2026-12-08).
+ *  From the moment his modules are loaded, this page reads his box. */
+function adoptLiveOverlay(): void {
+  const live: HTMLElement = mods!.loading.overlay;
+  // left before his modules loaded: done on the next mount, with this page in front (now it would pull his box out of the
+  // page on screen, and leave this one without a box when it comes back)
+  if (live === overlay || !onScreen) return;
+  // their watch has usually made the swap already; if not, his box takes the place of ours
+  if (root?.contains(overlay)) overlay.replaceWith(live);
+  else overlay.remove();
+  useOverlay(live);
 }
 
 /** Riley split his page modules (c37c7f4): what the port reads as `model` lives in model.ts, hash.ts (the address) and
@@ -1346,8 +1365,6 @@ function paintSoFar(gen: number, done: number, total: number, mine: boolean): bo
 /** The docked overlay's line and the cards' heading, from `soFar`. */
 function showSoFar(): void {
   if (!soFar) return;
-  // Wuthering Tools+ rileyPages: Tier list or Roster value opened first, his loading.ts holds their box, swapped in for ours
-  if (mods && mods.loading.overlay !== overlay) { overlay = mods.loading.overlay; overlayStatus = overlay.querySelector<HTMLElement>(".status-text")!; overlayCount = overlay.querySelector<HTMLElement>(".progress-count")!; }
   overlayStatus.textContent = soFar.mine ? "Solving teams at your account" : "Solving teams";
   overlayCount.textContent = `${soFar.done} of ${soFar.total}`;
   rankingsSolving.value = { done: soFar.done, total: soFar.total, mine: soFar.mine };
@@ -1818,6 +1835,7 @@ export async function mountRankings(host: HTMLElement, r: Router, builds: BuildR
   if (solvesAhead()) workerPool();
   try {
     if (!mods) mods = await loadModules();
+    adoptLiveOverlay();
     rankingsUnreleasedNames.value = unreleasedNames(mods.model.TEAMS as any, unreleased, (names) => notInApp(names.map(appKeyOf)));
     applyMyBuilds();
     // the switch's teams are listed only while this page is up (unmountRankings hides them): list them again, with the

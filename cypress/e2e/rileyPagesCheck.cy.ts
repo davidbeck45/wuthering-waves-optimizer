@@ -286,3 +286,23 @@ describe("Leaving a page mid-solve (second check, batch 9)", () => {
     cy.window().its("wtMarker").should("eq", 31);
   });
 });
+
+describe("One loading box on /rankings after Tier list or Roster value (2026-12-08)", () => {
+  // His loading.ts drives the box it took when first imported: with Tier list opened first that is the Tier list's, swapped
+  // in for the one /rankings built. /rankings went on holding its own and, on a team opened, put it back in the page
+  // (parkOverlay): "Initializing…" and the gif stood over the team page and over the table after Back, until a reload
+  it("Tier list opened first: a team opened from /rankings, then Back, leave one box in the page, down", () => {
+    cy.visit("/tier-list");
+    rileyLoaded();
+    push("/rankings#r=Lily");
+    // the Tier list's box comes over already down: the wait is for /rankings' lazy modules and its first table
+    cy.get(".skittle-root:not(.wt-riley-pages) #app .gotodetail[data-team]", { timeout: 180000 }).should("exist");
+    cy.get(".skittle-root:not(.wt-riley-pages) #loading", { timeout: 180000 }).should("have.attr", "hidden");
+    cy.get(".skittle-root #app .gotodetail[data-team]").first().click();
+    cy.get(".skittle-root .rtables", { timeout: 60000 }).should("exist");
+    cy.get("#loading").should("have.length", 1).and("have.attr", "hidden");
+    cy.go("back");
+    cy.get(".skittle-root #app .gotodetail[data-team]", { timeout: 60000 }).should("exist");
+    cy.get("#loading").should("have.length", 1).and("have.attr", "hidden");
+  });
+});
