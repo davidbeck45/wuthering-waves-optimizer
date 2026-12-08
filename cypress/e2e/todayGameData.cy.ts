@@ -83,6 +83,9 @@ describe("Today: the endgame seasons from the game data", () => {
       cy.get<number>("@toa").then((h) => row("toa").should(($r) => expect($r[0]!.getBoundingClientRect().height, "Tower row").to.be.closeTo(h, 0.5)));
       cy.get<number>("@ww").then((h) => row("ww").should(($r) => expect($r[0]!.getBoundingClientRect().height, "Wastes row").to.be.closeTo(h, 0.5)));
       cy.document().then((doc) => expect(doc.documentElement.scrollWidth, "page width").to.be.at.most(doc.documentElement.clientWidth));
+      // at David's 130 % text a season number or a phase name never breaks across two lines ("Season / 24")
+      cy.document().then((doc) => (doc.documentElement.style.fontSize = "130%"));
+      cy.get("[data-test-today-nowrap]").should("have.length.at.least", 2).each(($s) => expect(($s[0] as HTMLElement).getClientRects().length, $s.text()).to.eq(1));
     });
   }
 

@@ -16,9 +16,10 @@
               {{ c.rule.name }}
             </component>
             <div class="td-eg__detail">
-              {{ c.rule.detail }}<template v-if="c.window?.season"> · Season {{ c.window.season }}</template
+              {{ c.rule.detail }}<template v-if="c.window?.season">
+                · <span class="whitespace-nowrap" data-test-today-nowrap>Season {{ c.window.season }}</span></template
               ><!-- no number yet (the Wastes anchor has none; the game data may bring one a second later): its room is
-              kept, so the line does not wrap anew when it lands --><span v-else class="td-eg__room" aria-hidden="true"> · Season 00</span>
+              kept, so the line does not wrap anew when it lands --><span v-else class="td-eg__room" aria-hidden="true"> · <span class="whitespace-nowrap">Season 00</span></span>
             </div>
           </div>
           <div v-if="c.window" class="td-row__when" :class="{ 'td-urgent': c.window.nextMs - t.now.value < 2 * DAY }">
@@ -60,8 +61,8 @@
                    room for the name's prefix is kept (no wrap when it lands) -->
               <template v-if="m.phaseNumber">
                 ·
-                <span v-if="m.phaseName" :title="FEED_PHASE_TITLE" data-test-today-matrix-phase>{{ phaseLabel(m.phaseName, m.phaseNumber, m.phases) }}</span>
-                <template v-else>Phase {{ m.phaseNumber }} of {{ m.phases }}<span class="td-eg__room" aria-hidden="true"> S0</span></template>
+                <span v-if="m.phaseName" :title="FEED_PHASE_TITLE" class="whitespace-nowrap" data-test-today-matrix-phase data-test-today-nowrap>{{ phaseLabel(m.phaseName, m.phaseNumber, m.phases) }}</span>
+                <span v-else class="whitespace-nowrap" data-test-today-nowrap>Phase {{ m.phaseNumber }} of {{ m.phases }}<span class="td-eg__room" aria-hidden="true"> S0</span></span>
               </template>
             </div>
           </div>
