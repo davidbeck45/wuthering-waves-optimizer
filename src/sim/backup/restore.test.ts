@@ -132,6 +132,22 @@ describe("Restore puts a backup back as the account", () => {
     expect(outcome.plus.pullsAdded).toBe(3);
   });
 
+  it("Ryan's saved teams per character (ADR 0063, a shared field) come back from a backup into an empty browser, the team in use with them", async () => {
+    const withTeams = monday();
+    const record = JSON.parse(withTeams.data.character as string);
+    const team = { selectedCharacter1: "Shorekeeper", selectedCharacter2: null, buffs: { a: { isEnabled: true } } };
+    record.characters.Jinhsi.savedTeams = [{ id: "team-one", name: "Healer", createdAt: 1, updatedAt: 2, team }];
+    record.characters.Jinhsi.activeTeamId = "team-one";
+    record.characters.Jinhsi.teamBuffs = { ...team, hideUnused: true };
+    withTeams.data.character = JSON.stringify(record);
+    const stores = freshStores();
+    await restoreBackupText(fileOf(withTeams), env());
+    await nextTick();
+    expect(stores.character.getSavedTeams("Jinhsi")).toEqual([{ id: "team-one", name: "Healer", createdAt: 1, updatedAt: 2, team }]);
+    expect(stores.character.getActiveTeam("Jinhsi")?.name).toBe("Healer");
+    expect(JSON.parse(localStorage.getItem("character")!).characters.Jinhsi.savedTeams).toHaveLength(1);
+  });
+
   it("today's account is saved first, before anything is replaced", async () => {
     seedAccount(today());
     const order: string[] = [];
