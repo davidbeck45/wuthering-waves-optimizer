@@ -206,6 +206,16 @@ describe("the season resource in the cache", () => {
     expect(storage.map.get(`${GAME_DATA_PREFIX}wastes:24`)!.length).toBeLessThan(30_000);
   });
 
+  it("still serves the visit when the storage is full: the answer shows, nothing is held", async () => {
+    const full = { getItem: () => null, setItem: () => { throw new DOMException("full", "QuotaExceededError"); }, removeItem: () => {}, key: () => null, length: 0 };
+    const fetchImpl = (async () => new Response(JSON.stringify(season24), { status: 200 })) as unknown as typeof fetch;
+    const { refreshed } = loadGameResource(wastesSeasonResource(24), { storage: full, fetchImpl, now: 5_000 });
+    const got = await refreshed!;
+    expect(got.error).toBeNull();
+    expect(got.data!.groups[0]!.stages).toHaveLength(5);
+    expect(readHeld(wastesSeasonResource(24), { storage: full, now: 6_000 }).data).toBeNull();
+  });
+
   it("refuses a season that is not a positive whole number", () => {
     expect(() => wastesSeasonResource(0)).toThrow();
     expect(() => wastesSeasonResource(Number.NaN)).toThrow();
