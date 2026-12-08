@@ -7823,3 +7823,23 @@ so it is right on the morning a season changes without a build. No engine, no wo
 - Counts unchanged: 229 stock loops on 57 characters and 185 teams; fixture 65 loops of 22 resonators; breakpoints 57
   resonators (only Chisa's team counts moved); briefs 57, 284 builds. The Cartethyia, Chisa and Aero Rover retimes
   moved 20 characters' loops and swapped one stock team (Cartethyia · Mornye + Chisa → Cartethyia · Ciaccona + Lynae).
+
+## Ryan's saved teams, New team, reorder and delayed Equip beside plus (batch 26, lane "ryan", 2026-12-08) — `buildHistory/restore.ts`, `phone.css` § 48, `teamContext/RealTeamBuffsPanel.vue`
+
+- **What he added.** Named teams per character (#757, ADR 0063: `characters[id].savedTeams`, a shared field; the build
+  uses `activeTeamId`; every `setCharacterData` with `teamBuffs` copies the live panel into the team in use), New team
+  (#759), teammates moved by drag or buttons on the Teams page and in Team Buffs (#761, `moveTeamSlot` moves
+  `characterIds`, `buildIds` and each action's `slot` together), and a 3-second countdown with Cancel before an
+  optimizer loadout is equipped (#762).
+- **Plus's side.** A build-history Restore writes a version's panel and `activeTeamId` by `$patch`, past his sync: the
+  version's panel now comes back as an unsaved team unless it still reads the same as the saved team
+  (`keepSavedTeamsApart`), so the next tap does not copy an old panel into a named team. Plus's other team writers
+  (Use their real buffs, the buff fix, Recommended teams' typical stamp) go through `setCharacterData` on the team in
+  use, as his own controls do. The real-buffs card's list of teams names the Teams page, since his "My teams" on the
+  same tab are also saved teams. Backups carry `savedTeams` inside his `character` store (`restore.test.ts`).
+  Reordering keeps plus's per-action fields and `handoffs` (keyed by name); team links, Sync my teams and /rotation
+  match a team by its members in any order, and Sync re-slots against the team's own order.
+- **Phone (§ 48).** a) his Team Buffs header buttons wrap (Reset all was cut off at 360 px / 130 %); b) his
+  three-button confirm (Discard · Cancel · Save first) wraps (Discard started off-screen); c) a My teams row keeps
+  the name readable. Spec: `savedTeamsPhone.cy.ts`. `optimizerRunEnds.cy.ts` presses Equip with his
+  `cy.equipOptimizerLoadout`.
