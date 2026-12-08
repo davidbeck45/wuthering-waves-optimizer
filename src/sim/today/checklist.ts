@@ -28,6 +28,9 @@ export interface ChecklistContext {
   /** the live version's start and (estimated) end, for the Matrix phase */
   phase: { startMs: number; endMs: number | null; approx: boolean } | null;
   rules?: TodayRules;
+  /** the page's own cycle windows by rule id (useToday's `cycles`: the game's season list or the anchor), so a cycle
+   *  item resets on the date the Endgame card shows; without it, the anchor */
+  cycles?: Record<string, { startMs: number; nextMs: number; source: "feed" | "anchor" } | null>;
 }
 
 /** the period an item's count belongs to at `now` */
@@ -43,8 +46,11 @@ export function periodOf(reset: ResetKind, ctx: ChecklistContext): Period | null
   if (reset === "matrix") return ctx.phase ? { startMs: ctx.phase.startMs, nextMs: ctx.phase.endMs, approx: ctx.phase.approx } : null;
   if (reset.startsWith("cycle:")) {
     const rule = rules.cycles.find((c) => c.id === reset.slice(6));
-    const w = rule ? cycleWindow(rule, ctx.now, ctx.offsetHours) : null;
-    return w ? { startMs: w.startMs, nextMs: w.nextMs, approx: rule!.confidence !== "official" } : null;
+    if (!rule) return null;
+    const own = ctx.cycles && rule.id in ctx.cycles ? ctx.cycles[rule.id]! : undefined;
+    if (own !== undefined) return own ? { startMs: own.startMs, nextMs: own.nextMs, approx: own.source === "anchor" && rule.confidence !== "official" } : null;
+    const w = cycleWindow(rule, ctx.now, ctx.offsetHours);
+    return w ? { startMs: w.startMs, nextMs: w.nextMs, approx: rule.confidence !== "official" } : null;
   }
   return null;
 }

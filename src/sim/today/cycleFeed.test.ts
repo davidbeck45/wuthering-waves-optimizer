@@ -4,7 +4,10 @@ import { describe, expect, it } from "vitest";
 import toaRaw from "../gameData/__fixtures__/toaSeasons.json";
 import wastesRaw from "../gameData/__fixtures__/wastesSeasons.json";
 import { TOA_SEASONS, WASTES_SEASONS, type SeasonWindow } from "../gameData/seasons";
+import { periodOf } from "./checklist";
 import { resolveCycle } from "./cycleFeed";
+import { cyclesEndingSoon } from "./durations";
+import { toaLineOf } from "./accountReads";
 import { RULES } from "./rules";
 
 const toaRule = RULES.cycles.find((c) => c.id === "toa")!;
@@ -204,4 +207,40 @@ describe("resolveCycle", () => {
       }
     });
   }
+});
+
+describe("the readers follow the one list of windows (a Tower season stretched by a week, Asia UTC+8)", () => {
+  const stretched: SeasonWindow[] = [
+    { id: 43, name: "Season 43", start: "2026-12-07", end: "2027-01-11" },
+    { id: 44, name: "Season 44", start: "2027-01-11", end: "2027-02-08" },
+  ];
+  // 2027-01-03 12:00: the anchor says the Tower resets tomorrow, the game data says in eight days
+  const now = at(2027, 1, 3, 12, 0, ASIA);
+  const rows = [toaRule, wwRule].map((rule) => ({ rule, window: resolveCycle(rule, rule.id === "toa" ? stretched : null, now, ASIA) }));
+  const cycles = Object.fromEntries(rows.map((r) => [r.rule.id, r.window]));
+
+  it("Ending soon does not list a Tower that the game data says runs another week", () => {
+    expect(cyclesEndingSoon(rows, now).map((c) => c.rule.id)).toEqual([]);
+    // the anchor alone would have listed it
+    const anchorRows = [toaRule].map((rule) => ({ rule, window: resolveCycle(rule, null, now, ASIA) }));
+    expect(cyclesEndingSoon(anchorRows, now).map((c) => c.rule.id)).toEqual(["toa"]);
+  });
+
+  it("the checklist's Tower item keeps its tick until the game data's reset, and is not approximate", () => {
+    const p = periodOf("cycle:toa", { now, offsetHours: ASIA, phase: null, cycles })!;
+    expect(p.startMs).toBe(at(2026, 12, 7, 4, 0, ASIA));
+    expect(p.nextMs).toBe(at(2027, 1, 11, 4, 0, ASIA));
+    expect(p.approx).toBe(false);
+    // the Wastes row still stands on its anchor: approximate, as before
+    expect(periodOf("cycle:ww", { now, offsetHours: ASIA, phase: null, cycles })!.approx).toBe(true);
+  });
+
+  it("without the page's windows the checklist falls back to the anchor", () => {
+    expect(periodOf("cycle:toa", { now, offsetHours: ASIA, phase: null })!.nextMs).toBe(at(2027, 1, 4, 4, 0, ASIA));
+  });
+
+  it("the Tower line reads the feed's season number", () => {
+    const check = { season: 42, computedAt: 1, results: [{ floorId: "f1", seconds: 100 }], fp: "x" };
+    expect(toaLineOf(check as never, cycles.toa!.season, () => "x")).toEqual({ state: "old", season: 43 });
+  });
 });

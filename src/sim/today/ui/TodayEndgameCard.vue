@@ -26,9 +26,15 @@
         </div>
         <template v-if="c.window">
           <div class="td-bar" :class="c.rule.id === 'ww' ? 'td-bar--secondary' : ''"><span :style="{ width: pct(c.progress) }"></span></div>
-          <div class="td-eg__foot">
+          <div class="td-eg__foot" :data-test-today-cycle-source="c.window.source">
             <span class="td-num">{{ fmtDate(c.window.startMs, mode, offset) }} → {{ fmtWhen(c.window.nextMs - 1, t.now.value, mode, offset) }}</span>
-            <a v-if="c.rule.confidence !== 'official'" :href="sourceUrl(c.rule.source) ?? undefined" target="_blank" rel="noopener noreferrer" class="td-chip td-chip--warn" :title="c.rule.source.label">check in game</a>
+            <!-- the anchor's dates are the community's 28-day rhythm: the page does not trust them, so it says so -->
+            <a v-if="c.window.source === 'anchor' && c.rule.confidence !== 'official'" :href="sourceUrl(c.rule.source) ?? undefined" target="_blank" rel="noopener noreferrer" class="td-chip td-chip--warn" :title="c.rule.source.label">check in game</a>
+            <!-- the game's own season list disagrees with the usual rhythm: its dates, and the other date said out loud -->
+            <span v-else-if="c.window.source === 'feed' && c.window.anchorNextMs" class="td-eg__src" data-test-today-cycle-differs :title="FEED_TITLE">
+              Game data · the usual 28 days would end {{ fmtDate(c.window.anchorNextMs, mode, offset) }}
+            </span>
+            <span v-else-if="c.window.source === 'feed'" class="td-eg__src" :title="FEED_TITLE">Dates from the game data</span>
           </div>
         </template>
         <!-- the Tower check's last answer, read from what /endgame kept (batch 21, ideas-08) -->
@@ -132,6 +138,7 @@ const matrixLine = computed(() => {
   const when = !date ? "Resets with the next version update" : nextVersion.value ? `Resets with the ${nextVersion.value} update, ≈ ${date}` : `Ends with version ${v.version}, ≈ ${date}`;
   return `${when} · ${v.lastPhase ? "the cycle's last phase" : `the cycle runs through ${v.rule.toVersion}`}`;
 });
+const FEED_TITLE = "Season dates from the game's own data, on your server's clock";
 const pct = (x: number) => `${Math.round(x * 1000) / 10}%`;
 
 /** a mode's page exists in this build (the ToA planner lives in another track until it is merged) */
@@ -190,6 +197,9 @@ function hasRoute(path: string | null): boolean {
 }
 .td-eg__detail {
   font-size: 0.74rem;
+  color: oklch(var(--bc) / 0.6);
+}
+.td-eg__src {
   color: oklch(var(--bc) / 0.6);
 }
 .td-eg__foot {

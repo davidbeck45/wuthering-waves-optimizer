@@ -12,7 +12,10 @@ import { bucketEvents, buildEventList, cyclesEndingSoon, compareVersions, double
 import { fmtClock, fmtDate } from "./format";
 import { buildIcs, type IcsEvent } from "./ics";
 import { loadNews, shareMenuFetch, type NewsFeed } from "./news";
-import { browserOffsetMinutes, cycleWindow, DAY_MS, lastDailyReset, lastWeeklyReset, nextDailyReset, nextWeeklyReset, progressOf, utcLabel } from "./resets";
+import { loadGameResource, readHeld, type GameResource } from "../gameData/cache";
+import { TOA_SEASONS, WASTES_SEASONS, type SeasonWindow } from "../gameData/seasons";
+import { resolveCycle, type ResolvedCycle } from "./cycleFeed";
+import { browserOffsetMinutes, DAY_MS, lastDailyReset, lastWeeklyReset, nextDailyReset, nextWeeklyReset, progressOf, utcLabel } from "./resets";
 import { KURO_NOTICE_URL, RULES, doubleDropRuleFor, type ChecklistRule } from "./rules";
 import { TODAY_STATE_KEY, readTodayState, writeTodayState, type TodayState } from "./state";
 import { projectWaveplates, type WaveplateEntry } from "./waveplates";
@@ -41,6 +44,33 @@ let seedPromise: Promise<BannerCache> | null = null;
 function bannerSeed(): Promise<BannerCache> {
   seedPromise ??= import("../convene/data/shippedBanners").then((m) => m.SHIPPED_BANNERS);
   return seedPromise;
+}
+
+// ── the endgame season lists from the game-data feed (shared; a refinement of the rules' anchors) ──────────────
+// Read once a day through the shared cache (gameData/cache.ts): the page asks, the /account card reads what is held.
+// Nothing on the page waits for them — the rows paint from the cache or the anchors, and the answer only refines them.
+
+const SEASON_LISTS: Record<string, GameResource<SeasonWindow[]>> = { toa: TOA_SEASONS, ww: WASTES_SEASONS };
+function heldLists(): Record<string, SeasonWindow[] | null> {
+  return Object.fromEntries(Object.entries(SEASON_LISTS).map(([id, res]) => [id, readHeld(res).data]));
+}
+const seasonLists = shallowRef<Record<string, SeasonWindow[] | null>>(heldLists());
+/** when each list was last asked for in this tab: a failed read is not asked again for 15 minutes (no retry loop) */
+const seasonAskedAt: Record<string, number> = {};
+const SEASON_RETRY_MS = 15 * 60_000;
+function refreshSeasonLists(): void {
+  const t = Date.now();
+  for (const [id, res] of Object.entries(SEASON_LISTS)) {
+    if (t - (seasonAskedAt[id] ?? -Infinity) < SEASON_RETRY_MS) continue;
+    const { held, refreshed } = loadGameResource(res);
+    if (held.data && !seasonLists.value[id]) seasonLists.value = { ...seasonLists.value, [id]: held.data };
+    if (!refreshed) continue;
+    seasonAskedAt[id] = t;
+    void refreshed.then((h) => {
+      // a failed read keeps what is held (h.data is the held copy then)
+      if (h.data && JSON.stringify(h.data) !== JSON.stringify(seasonLists.value[id])) seasonLists.value = { ...seasonLists.value, [id]: h.data };
+    });
+  }
 }
 
 // ── a ticking clock (1 s while a user is mounted and the tab is visible) ──────────────────────────────────────
@@ -182,9 +212,11 @@ export function useToday(opts: UseTodayOptions = {}) {
   }
 
   // ── endgame ──
+  /** ONE list of windows for the whole page (the card, Ending soon, the timeline, the checklist, the Tower line):
+   *  each row's from the game's season list when it holds a running season, else from the anchor (cycleFeed.ts) */
   const cycles = computed(() =>
     RULES.cycles.map((rule) => {
-      const w = cycleWindow(rule, now.value, offsetHours.value);
+      const w: ResolvedCycle | null = resolveCycle(rule, seasonLists.value[rule.id] ?? null, now.value, offsetHours.value);
       return { rule, window: w, progress: w ? progressOf(w.startMs, w.nextMs, now.value) : 0 };
     }),
   );
@@ -240,7 +272,12 @@ export function useToday(opts: UseTodayOptions = {}) {
   }
 
   // ── checklist ──
-  const checklistCtx = computed<ChecklistContext>(() => ({ now: now.value, offsetHours: offsetHours.value, phase: phase.value }));
+  const checklistCtx = computed<ChecklistContext>(() => ({
+    now: now.value,
+    offsetHours: offsetHours.value,
+    phase: phase.value,
+    cycles: Object.fromEntries(cycles.value.map((c) => [c.rule.id, c.window])),
+  }));
   const checklist = computed(() =>
     visibleItems(RULES.checklist, { hidden: state.value.hidden, doubleDropLive: liveDoubleDrops.value.length > 0 }).map((r) =>
       itemState(r, state.value.ticks[r.id], checklistCtx.value),
@@ -339,10 +376,14 @@ export function useToday(opts: UseTodayOptions = {}) {
   if (opts.network) {
     // phones restore a tab without reloading it: coming back to it re-checks the feed (a no-op while the caches are fresh)
     const onVisible = () => {
-      if (document.visibilityState === "visible") void refresh();
+      if (document.visibilityState === "visible") {
+        void refresh();
+        refreshSeasonLists();
+      }
     };
     onMounted(() => {
       void refresh();
+      refreshSeasonLists();
       document.addEventListener("visibilitychange", onVisible);
     });
     onBeforeUnmount(() => document.removeEventListener("visibilitychange", onVisible));
