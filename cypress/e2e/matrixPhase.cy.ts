@@ -1,7 +1,7 @@
 // Wuthering Tools+ — /matrix's card of the running phase, from the game's data (src/sim/matrix/matrixPhase.ts,
 // useMatrixPhase.ts, MatrixPhaseCard.vue). The feed answers from real answers cut down (the phase list and phase 9,
 // "S2 Phase 4"); the released game version comes from Kuro's news cache as /today writes it (3.8, released
-// 2026-11-12). The clock is pinned to 2026-12-07 12:00 UTC (America server, UTC−5: 07:00 that day). The account is the
+// 2026-11-12), or with no cache from the build's own stated version ends (rules.json versionEnds). The clock is pinned to 2026-12-07 12:00 UTC (America server, UTC−5: 07:00 that day). The account is the
 // fixture account plus six armed resonators (as matrixPlan.cy.ts), which does not own Lucilla, this phase's agent.
 import { configOptimizer } from "./calculator/data/Cartethyia/data";
 
@@ -12,7 +12,7 @@ const LIST = "https://api-v2.encore.moe/api/en/dpmatrix";
 const PHASE = "https://api-v2.encore.moe/api/en/dpmatrix/9";
 const RELEASES = { "3.5": "2026-07-10 10:00:00", "3.6": "2026-08-20 10:00:00", "3.7": "2026-09-30 10:00:00", "3.8": "2026-11-12 10:00:00" };
 
-function seed(options: { news?: boolean; fontScale?: number; prefs?: Record<string, unknown> } = {}) {
+function seed(options: { news?: boolean; fontScale?: number; prefs?: Record<string, unknown>; extra?: Record<string, { weapon: string }> } = {}) {
   const character = JSON.parse(configOptimizer.data.character);
   Object.assign(character.characters, {
     Ciaccona: { weapon: "WoodlandAria" },
@@ -21,6 +21,7 @@ function seed(options: { news?: boolean; fontScale?: number; prefs?: Record<stri
     Camellya: { weapon: "RedSpring" },
     Carlotta: { weapon: "TheLastDance" },
     Zhezhi: { weapon: "RimeDrapedSprouts" },
+    ...options.extra,
   });
   return {
     onBeforeLoad(win: Window) {
@@ -144,17 +145,61 @@ describe("Matrix plan: the running phase from the game's data", () => {
     cy.get("[data-test-matrix-emergency-note]").should("have.text", "One resonator a phase gets +1 Vigor. The game names them on the Matrix screen.");
   });
 
-  it("with no released version known: asks the feed nothing and shows nothing of it", () => {
+  /** Kuro's news hosts: /matrix must never call them (it reads only what the browser already holds) */
+  function trapKuro() {
+    cy.intercept({ url: /kurogames?\.com/ }, (req) => {
+      throw new Error(`/matrix asked Kuro's host: ${req.url}`);
+    });
+  }
+
+  it("on a first visit with no news cache, inside 3.8 by the build's own dates: the card and the filled-in agent, and Kuro is never asked", () => {
+    trapKuro();
+    feedUp();
+    cy.visit("/matrix", seed({ news: false, extra: { Lucilla: { weapon: "StellarSymphony" } } }));
+    cy.get("[data-test-matrix-phase]", SOLVE).should("exist");
+    cy.get("[data-test-matrix-phase-name]").should("have.text", "This phase: S2 Phase 4 · Adversity Vanguard");
+    cy.get("[data-test-matrix-emergency]").should("have.value", "Lucilla");
+    cy.get("[data-test-matrix-emergency-note]").should("have.text", "From the game's data for S2 Phase 4. Pick another, or None, to change it.");
+    cy.get("[data-test-matrix-summary]", SOLVE).should("be.visible");
+    cy.get("[data-test-matrix-phase-agent]").should("not.contain.text", "Not on your account");
+  });
+
+  it("past 3.8's stated end (2026-12-23) with no news cache: asks the feed nothing and shows nothing of it", () => {
     let asked = 0;
+    trapKuro();
     cy.intercept("GET", "https://api-v2.encore.moe/api/en/dpmatrix*", (req) => {
       asked++;
       req.reply({ statusCode: 503, body: "" });
     });
-    cy.visit("/matrix", seed({ news: false }));
+    cy.clock().then((c) => c.restore());
+    cy.clock(Date.UTC(2026, 11, 23, 12), ["Date"]);
+    cy.visit("/matrix", seed({ news: false, extra: { Lucilla: { weapon: "StellarSymphony" } } }));
     cy.get("[data-test-matrix-summary]", SOLVE).should("be.visible");
     cy.get("[data-test-matrix-phase]").should("not.exist");
     cy.get("[data-test-matrix-phase-error]").should("not.exist");
+    cy.get("[data-test-matrix-emergency]").should("have.value", "");
     cy.then(() => expect(asked, "requests to the feed").to.equal(0));
+  });
+
+  it("at the end of the cycle (2026-12-22 04:00 UTC+8) with the phase held and the feed down: no card, no filled-in agent", () => {
+    // first visit inside the phase fills the cache with the list and phase 9
+    feedUp();
+    cy.visit("/matrix", seed({ extra: { Lucilla: { weapon: "StellarSymphony" } } }));
+    cy.get("[data-test-matrix-phase]", SOLVE).should("exist");
+    cy.get("[data-test-matrix-emergency]").should("have.value", "Lucilla");
+    // the cycle is over; the news cache still says 3.8, the feed is down, the phase is held
+    cy.intercept("GET", "https://api-v2.encore.moe/api/en/dpmatrix*", { statusCode: 503, body: "" });
+    cy.clock().then((c) => c.restore());
+    cy.clock(Date.UTC(2026, 11, 21, 20), ["Date"]);
+    cy.visit("/matrix", {
+      onBeforeLoad(win: Window) {
+        expect(Object.keys(win.localStorage).some((k) => k.startsWith("wtplus:gameData:")), "the phase is held").to.equal(true);
+      },
+    });
+    cy.get("[data-test-matrix-summary]", SOLVE).should("be.visible");
+    cy.get("[data-test-matrix-phase]").should("not.exist");
+    cy.get("[data-test-matrix-emergency]").should("have.value", "");
+    cy.get("[data-test-matrix-emergency-note]").should("have.text", "One resonator a phase gets +1 Vigor. The game names them on the Matrix screen.");
   });
 
   it("reads every text of the opened card at AA in dark, light, nord and pastel", () => {
