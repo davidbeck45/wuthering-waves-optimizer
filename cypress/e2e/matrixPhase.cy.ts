@@ -1,0 +1,144 @@
+// Wuthering Tools+ — /matrix's card of the running phase, from the game's data (src/sim/matrix/matrixPhase.ts,
+// useMatrixPhase.ts, MatrixPhaseCard.vue). The feed answers from real answers cut down (the phase list and phase 9,
+// "S2 Phase 4"); the released game version comes from Kuro's news cache as /today writes it (3.8, released
+// 2026-11-12). The clock is pinned to 2026-12-07 12:00 UTC (America server, UTC−5: 07:00 that day). The account is the
+// fixture account plus six armed resonators (as matrixPlan.cy.ts), which does not own Lucilla, this phase's agent.
+import { configOptimizer } from "./calculator/data/Cartethyia/data";
+
+const PREFS = "wtplus:matrix:prefs";
+const SOLVE = { timeout: 120000 };
+const NOW = Date.UTC(2026, 11, 7, 12);
+const LIST = "https://api-v2.encore.moe/api/en/dpmatrix";
+const PHASE = "https://api-v2.encore.moe/api/en/dpmatrix/9";
+const RELEASES = { "3.5": "2026-07-10 10:00:00", "3.6": "2026-08-20 10:00:00", "3.7": "2026-09-30 10:00:00", "3.8": "2026-11-12 10:00:00" };
+
+function seed(options: { news?: boolean; fontScale?: number; prefs?: Record<string, unknown> } = {}) {
+  const character = JSON.parse(configOptimizer.data.character);
+  Object.assign(character.characters, {
+    Ciaccona: { weapon: "WoodlandAria" },
+    Chisa: { weapon: "Kumokiri" },
+    Shorekeeper: { weapon: "StellarSymphony" },
+    Camellya: { weapon: "RedSpring" },
+    Carlotta: { weapon: "TheLastDance" },
+    Zhezhi: { weapon: "RimeDrapedSprouts" },
+  });
+  return {
+    onBeforeLoad(win: Window) {
+      win.sessionStorage.clear();
+      if (options.prefs) win.localStorage.setItem(PREFS, JSON.stringify(options.prefs));
+      else win.localStorage.removeItem(PREFS);
+      for (const k of Object.keys(win.localStorage)) if (k.startsWith("wtplus:gameData:")) win.localStorage.removeItem(k);
+      if (options.news !== false) win.localStorage.setItem("wtplus:today:news:v1", JSON.stringify({ v: 1, fetchedAt: NOW - 3_600_000, articles: {}, releases: RELEASES }));
+      else win.localStorage.removeItem("wtplus:today:news:v1");
+      win.localStorage.setItem("character", JSON.stringify(character));
+      win.localStorage.setItem("inventory", configOptimizer.data.inventory as string);
+      const settings = JSON.parse(win.localStorage.getItem("settings") ?? "{}");
+      settings.config = { ...settings.config, useClassicUi: false };
+      win.localStorage.setItem("settings", JSON.stringify(settings));
+    },
+    onLoad(win: Window) {
+      if (!options.fontScale) return;
+      const style = win.document.createElement("style");
+      style.textContent = `html { font-size: ${options.fontScale * 100}%; }`;
+      win.document.head.appendChild(style);
+    },
+  };
+}
+
+function feedUp(delayMs = 0) {
+  cy.readFile("src/sim/gameData/__fixtures__/matrixPhases.json").then((body) => cy.intercept("GET", LIST, { body, delay: delayMs }).as("list"));
+  cy.readFile("src/sim/matrix/__fixtures__/matrixPhase9.json").then((body) => cy.intercept("GET", PHASE, { body, delay: delayMs }).as("phase"));
+}
+
+describe("Matrix plan: the running phase from the game's data", () => {
+  beforeEach(() => {
+    cy.viewport(1440, 900);
+    cy.clock(NOW, ["Date"]);
+  });
+
+  it("shows S2 Phase 4 under the plan, says the agent is not on the account, and nothing above moves when it lands", () => {
+    feedUp(2500);
+    cy.visit("/matrix", seed());
+    cy.get("[data-test-matrix-summary]", SOLVE).should("be.visible");
+    cy.get("[data-test-matrix-summary]").then(($s) => {
+      const top = $s[0].getBoundingClientRect().top;
+      cy.get("[data-test-matrix-phase]", { timeout: 30000 }).should("exist");
+      cy.get("[data-test-matrix-summary]").should(($t) => expect($t[0].getBoundingClientRect().top).to.equal(top));
+    });
+    cy.get("[data-test-matrix-phase]").should("have.attr", "open");
+    cy.get("[data-test-matrix-phase-name]").should("have.text", "This phase: S2 Phase 4 · Adversity Vanguard");
+    cy.get("[data-test-matrix-phase-agent]").should("contain.text", "Lucilla: Resonators gain additional Vigor (S2 Phase 4 only).").and("contain.text", "Not on your account");
+    cy.get("[data-test-matrix-phase-buffs] li").should("have.length", 12);
+    // the account's holders first, with the game's own text and no markup
+    cy.get("[data-test-matrix-phase-buffs] li").first().should("contain.text", "yours");
+    cy.get('[data-test-matrix-phase-buff="Camellya"]').should("contain.text", "Camellya: Resonators deal 25% more total DMG.").and("contain.text", "yours");
+    cy.get("[data-test-matrix-phase-buffs]").invoke("html").should("not.contain", "<span style");
+    // the picker says why nobody has the extra point; no choice was written
+    cy.get("[data-test-matrix-emergency]").should("have.value", "");
+    cy.get("[data-test-matrix-emergency-note]").should("have.text", "The game's data names Lucilla for S2 Phase 4, who is not on your account.");
+    cy.window().then((win) => expect(JSON.parse(win.localStorage.getItem(PREFS) ?? "{}").emergency ?? null).to.equal(null));
+    // a mode, opened: circuits, ranks with the letters the game names, bosses by round
+    cy.get('[data-test-matrix-phase-mode="Singularity Expansion"] > summary').click();
+    cy.get('[data-test-matrix-phase-mode="Singularity Expansion"] [data-test-matrix-phase-ranks]')
+      .should("contain.text", "Rank B 12,000")
+      .and("contain.text", "Rank SSS 37,000")
+      .and("contain.text", "Rank 7 58,000");
+    cy.get('[data-test-matrix-phase-mode="Singularity Expansion"]').should("contain.text", "Round 3 · level 120").and("contain.text", "Matrix Mimic · Spectro").and("contain.text", "Enhancement: Tune Break");
+    // the player's own pick is for this phase, and stays
+    cy.get("[data-test-matrix-emergency]").select("Shorekeeper");
+    cy.get("[data-test-matrix-emergency-note]").should("have.text", "Your choice for S2 Phase 4; the game's data names Lucilla.");
+    cy.window().its("localStorage").invoke("getItem", PREFS).then((raw) => expect(JSON.parse(raw as string)).to.include({ emergency: "Shorekeeper", emergencyPhase: 9 }));
+  });
+
+  it("a choice from before the phase was known gives way to the game's data; one made for this phase does not", () => {
+    feedUp();
+    cy.visit("/matrix", seed({ prefs: { v: 1, emergency: "Shorekeeper", maxTeams: 0, exclude: [], pinned: [], banned: [] } }));
+    cy.get("[data-test-matrix-phase]", SOLVE).should("exist");
+    cy.get("[data-test-matrix-emergency]").should("have.value", "");
+    cy.visit("/matrix", seed({ prefs: { v: 1, emergency: "Shorekeeper", emergencyPhase: 9, maxTeams: 0, exclude: [], pinned: [], banned: [] } }));
+    cy.get("[data-test-matrix-phase]", SOLVE).should("exist");
+    cy.get("[data-test-matrix-emergency]").should("have.value", "Shorekeeper");
+  });
+
+  it("with the feed down: the page as it was and one quiet line", () => {
+    // the support file answers the feed with a 503 on both hosts
+    cy.visit("/matrix", seed());
+    cy.get("[data-test-matrix-summary]", SOLVE).should("be.visible");
+    cy.get("[data-test-matrix-phase-error]", { timeout: 30000 }).should("have.text", "This phase's bosses and buffs: Couldn't reach the game data feed.");
+    cy.get("[data-test-matrix-phase]").should("not.exist");
+    cy.get("[data-test-matrix-emergency-note]").should("have.text", "One resonator a phase gets +1 Vigor. The game names them on the Matrix screen.");
+  });
+
+  it("with no released version known: asks the feed nothing and shows nothing of it", () => {
+    let asked = 0;
+    cy.intercept("GET", "https://api-v2.encore.moe/api/en/dpmatrix*", (req) => {
+      asked++;
+      req.reply({ statusCode: 503, body: "" });
+    });
+    cy.visit("/matrix", seed({ news: false }));
+    cy.get("[data-test-matrix-summary]", SOLVE).should("be.visible");
+    cy.get("[data-test-matrix-phase]").should("not.exist");
+    cy.get("[data-test-matrix-phase-error]").should("not.exist");
+    cy.then(() => expect(asked, "requests to the feed").to.equal(0));
+  });
+
+  for (const [width, height] of [
+    [360, 780],
+    [412, 915],
+  ] as const) {
+    it(`folds the card on a ${width} px phone at 130 % text, and it opens without a sideways scroll`, () => {
+      cy.viewport(width, height);
+      feedUp();
+      cy.visit("/matrix", seed({ fontScale: 1.3 }));
+      cy.get("[data-test-matrix-phase]", SOLVE).should("exist").and("not.have.attr", "open");
+      cy.get("[data-test-matrix-phase] > summary").then(($s) => expect($s[0].getBoundingClientRect().height).to.be.at.least(44));
+      cy.get("[data-test-matrix-phase] > summary").click();
+      cy.get("[data-test-matrix-phase]").should("have.attr", "open");
+      cy.get("[data-test-matrix-phase] details > summary").each(($s) => {
+        cy.wrap($s).click();
+        expect($s[0].getBoundingClientRect().height).to.be.at.least(44);
+      });
+      cy.document().then((doc) => expect(doc.documentElement.scrollWidth, "no sideways scroll").to.be.at.most(doc.documentElement.clientWidth));
+    });
+  }
+});
