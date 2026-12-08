@@ -151,15 +151,26 @@ function roundsOf(m: PhaseMode): { round: number; levels: string; waves: PhaseWa
 .mxp__summary::-webkit-details-marker {
   display: none;
 }
+/* the "it opens" cue: a chevron drawn in the text colour (the ▸ glyph drew about 6 px tall in the app's font and read
+   as a speck), pointing right when closed and down when open */
 .mxp__summary::before {
-  content: "▸";
+  content: "";
   flex: none;
-  font-size: 1rem;
-  opacity: 0.7;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin: 0 0.3rem 0 0.15rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
   transition: transform 0.15s;
 }
 details[open] > .mxp__summary::before {
-  transform: rotate(90deg);
+  transform: rotate(45deg);
+}
+.mxp__summary:focus-visible {
+  outline: 2px solid oklch(var(--p));
+  outline-offset: 2px;
+  border-radius: 0.375rem;
 }
 @media (prefers-reduced-motion: reduce) {
   .mxp__summary::before {

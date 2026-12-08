@@ -202,6 +202,31 @@ describe("Matrix plan: the running phase from the game's data", () => {
     cy.get("[data-test-matrix-emergency-note]").should("have.text", "One resonator a phase gets +1 Vigor. The game names them on the Matrix screen.");
   });
 
+  it("the card and its two modes are disclosures a player can see, reach with Tab and open with Space", () => {
+    feedUp();
+    cy.visit("/matrix", seed());
+    cy.get("[data-test-matrix-phase]", SOLVE).should("have.attr", "open");
+    // a visible chevron, at least 7 px across, on each summary
+    cy.get("[data-test-matrix-phase] summary").should("have.length", 3).each(($s) => {
+      const before = $s[0]!.ownerDocument.defaultView!.getComputedStyle($s[0]!, "::before");
+      expect(parseFloat(before.width), "chevron width").to.be.at.least(7);
+      expect(before.borderRightStyle).to.equal("solid");
+      expect($s[0]!.getBoundingClientRect().height, "target height").to.be.at.least(44);
+    });
+    const mode = '[data-test-matrix-phase-mode="Stability Accords"]';
+    // from the card's own summary, one Tab reaches the first mode (Cypress's focus() refuses a summary: the DOM's does not)
+    cy.get("[data-test-matrix-phase] > summary").then(($s) => ($s[0] as HTMLElement).focus());
+    cy.press(Cypress.Keyboard.Keys.TAB);
+    cy.focused().should("match", `${mode} > summary`);
+    cy.press(Cypress.Keyboard.Keys.SPACE);
+    cy.get(mode).should("have.attr", "open");
+    cy.get(`${mode}`).should("contain.text", "Score each rank needs");
+    // Enter is the browser's own on a native summary; cy.press's Enter does not reach a summary in Cypress's Electron
+    // (it does reach a link), so the close is tested with Space again
+    cy.press(Cypress.Keyboard.Keys.SPACE);
+    cy.get(mode).should("not.have.attr", "open");
+  });
+
   it("reads every text of the opened card at AA in dark, light, nord and pastel", () => {
     cy.viewport(412, 915);
     feedUp();
