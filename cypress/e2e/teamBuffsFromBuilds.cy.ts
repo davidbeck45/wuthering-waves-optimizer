@@ -57,6 +57,8 @@ describe("Team buffs from your own builds", () => {
     cy.get('[data-test-calculator-nav="team"]').click();
 
     // no teammates picked: the saved team is the one-tap choice
+    // Ryan's own "My teams" (#757) sits on the same tab and he calls those saved teams: this list names where its teams live
+    cy.get(".wtp-real-panel__title").should("contain.text", "your teams from the Teams page");
     cy.get("[data-test-real-panel-team]").should("have.length", 1).and("contain.text", "Iuno + Shorekeeper").click();
     cy.get('[data-test-team-buffs-slot-name="1"]').should("contain.text", "Iuno");
     cy.get('[data-test-team-buffs-slot-name="2"]').should("contain.text", "Shorekeeper");

@@ -29,7 +29,7 @@
                 type="button"
                 class="btn btn-sm btn-outline wtp-real-panel__team"
                 :disabled="busy"
-                :title="team.name ? `From your saved team ${team.name}` : undefined"
+                :title="team.name ? `From your team ${team.name} on the Teams page` : undefined"
                 :aria-label="`Use the real buffs of ${nameOf(team.mates[0])} and ${nameOf(team.mates[1])}, your saved team`"
                 data-test-real-panel-saved-team
                 @click="useSavedTeam(team)">
@@ -75,14 +75,14 @@
 
     <template v-else>
       <template v-if="savedTeams.length">
-        <p class="wtp-real-panel__title">Team buffs from your own builds: tap one of your saved teams to fill them in.</p>
+        <p class="wtp-real-panel__title">Team buffs from your own builds: tap one of your teams from the Teams page to fill them in.</p>
         <ul class="wtp-real-panel__teams">
           <li v-for="team in shownTeams" :key="team.id">
             <button
               type="button"
               class="btn btn-sm btn-outline wtp-real-panel__team"
               :disabled="busy"
-              :title="team.name ? `From your saved team ${team.name}` : undefined"
+              :title="team.name ? `From your team ${team.name} on the Teams page` : undefined"
               data-test-real-panel-team
               @click="useSavedTeam(team)">
               {{ nameOf(team.mates[0]) }} + {{ nameOf(team.mates[1]) }}
@@ -90,7 +90,7 @@
           </li>
         </ul>
         <button v-if="savedTeams.length > shownTeams.length" type="button" class="btn btn-xs btn-ghost" data-test-real-panel-more @click="showAll = true">
-          Show all {{ savedTeams.length }} saved teams
+          Show all {{ savedTeams.length }} of your teams from the Teams page
         </button>
       </template>
       <p v-else class="wtp-real-panel__title" data-test-real-panel-status="pick">
