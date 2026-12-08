@@ -37,7 +37,9 @@ describe("core pages, refined", () => {
         const menu = $menu[0].getBoundingClientRect();
         const item = $menu[0].closest("details")!.querySelector("summary")!.getBoundingClientRect();
         // it used to open at the top of the window (y 12) with its button half way down, then (18 pages, 837 px) at y 51
-        expect(menu.top, `${w} × ${h}: the menu's top is its button's top`).to.be.closeTo(item.top, 2);
+        // since batch 24 (Whimpering Wastes, a fifth row in Teams) the menu is ~45 px taller: at 1280 × 720 railMenu.ts
+        // moves it up 2 px to keep it inside the window. Beside its button still means: moved up by less than a row
+        expect(menu.top, `${w} × ${h}: the menu's top is its button's top, or less than a row above it`).to.be.within(item.top - 44, item.top + 2);
         expect(menu.left, `${w} × ${h}: beside the rail`).to.be.at.least(item.right - 1);
         expect(menu.bottom, `${w} × ${h}: the menu fits the window`).to.be.at.most(h);
         expect($menu[0].scrollHeight, `${w} × ${h}: nothing to scroll inside it`).to.be.at.most($menu[0].clientHeight + 1);
