@@ -13,6 +13,7 @@ import { useRileyAccount } from "../engine/useRileyAccount";
 import { onSavedResultsCleared, savedSlot } from "../persist/savedResults";
 import { loadPacker } from "./loadPacker";
 import { costOfChoices, hasChoices, planMatrix, vigorPool, worthOf, type MatrixPlan, type MatrixTeam, type Packer, type PlanOptions, type RosterEntry } from "./matrixPlan";
+import { emergencyFor, type EmergencySource, type MatrixPhaseDetail } from "./matrixPhase";
 import { isMatrixCheck, matrixKey, poolsOf, runMatrixCheck, type MatrixCheck, type MatrixProgress, type MatrixRunner } from "./matrixRun";
 
 export const PREFS_KEY = "wtplus:matrix:prefs";
@@ -26,6 +27,9 @@ export interface MatrixPrefs {
   v: 1;
   /** app key of the phase's Emergency Agent (+1 Vigor), null for none */
   emergency: string | null;
+  /** the game-data phase the player made that choice in (matrixPhase.ts `emergencyFor`); absent in prefs written before
+   *  batch 24 and where no phase was known: such a choice gives way to the game's agent once a phase is known */
+  emergencyPhase?: number;
   /** 0: no limit (Singularity Expansion); 3: Stability Accords */
   maxTeams: 0 | 3;
   /** app keys left out of every team */
@@ -42,7 +46,8 @@ export function readMatrixPrefs(storage: Pick<Storage, "getItem"> | null = typeo
   try {
     const p = JSON.parse(storage?.getItem(PREFS_KEY) ?? "null");
     if (p?.v !== 1) return fallback;
-    return { v: 1, emergency: typeof p.emergency === "string" && p.emergency ? p.emergency : null, maxTeams: p.maxTeams === STABILITY_TEAMS ? STABILITY_TEAMS : 0, exclude: strings(p.exclude), pinned: strings(p.pinned), banned: strings(p.banned) };
+    const phase = Number.isInteger(p.emergencyPhase) && p.emergencyPhase > 0 ? { emergencyPhase: p.emergencyPhase as number } : {};
+    return { v: 1, emergency: typeof p.emergency === "string" && p.emergency ? p.emergency : null, ...phase, maxTeams: p.maxTeams === STABILITY_TEAMS ? STABILITY_TEAMS : 0, exclude: strings(p.exclude), pinned: strings(p.pinned), banned: strings(p.banned) };
   } catch {
     return fallback;
   }
@@ -50,16 +55,25 @@ export function readMatrixPrefs(storage: Pick<Storage, "getItem"> | null = typeo
 
 /** The plan's options off the stored choices, against the roster the check found: someone who is no longer on it is
  *  no Emergency Agent and is left out of nothing (their choice stays stored, for the day they are back). */
-export function planOptionsOf(prefs: MatrixPrefs, roster: readonly RosterEntry[]): PlanOptions {
-  const pools = new Set(roster.map((r) => vigorPool(r.appKey)));
+export function planOptionsOf(prefs: MatrixPrefs, roster: readonly RosterEntry[], phase: MatrixPhaseDetail | null = null): PlanOptions {
   const known = new Set(roster.map((r) => r.appKey));
+  const agent = emergencyOf(prefs, roster, phase).appKey;
   return {
-    emergency: prefs.emergency && pools.has(vigorPool(prefs.emergency)) ? prefs.emergency : null,
+    emergency: agent,
     maxTeams: prefs.maxTeams || null,
     exclude: prefs.exclude.filter((k) => known.has(k)),
     pinned: [...prefs.pinned],
     banned: [...prefs.banned],
   };
+}
+
+/** Whose extra Vigor the plan counts and where that came from: the player's choice for this phase, else the game's
+ *  agent where the account fields them (matrixPhase.ts `emergencyFor`); someone not on the roster is nobody. */
+export function emergencyOf(prefs: MatrixPrefs, roster: readonly RosterEntry[], phase: MatrixPhaseDetail | null): { appKey: string | null; source: EmergencySource } {
+  const pools = new Set(roster.map((r) => vigorPool(r.appKey)));
+  const owned = (k: string): boolean => pools.has(vigorPool(k));
+  const got = emergencyFor(prefs, phase, owned);
+  return got.appKey && owned(got.appKey) ? got : { appKey: null, source: got.source === "game" ? "none" : got.source };
 }
 
 /** Seconds left of a pass that has done `done` of `total` in `elapsedMs`; null before it can tell. */
@@ -80,6 +94,8 @@ export interface UseMatrixOptions {
   runner?: MatrixRunner;
   /** Riley's packing (default: his module, loaded lazily) */
   packer?: () => Promise<Packer>;
+  /** the phase the game is running, out of the game-data feed (useMatrixPhase), null while not known */
+  phase?: () => MatrixPhaseDetail | null;
 }
 
 export function useMatrix(options: UseMatrixOptions = {}) {
@@ -205,7 +221,17 @@ export function useMatrix(options: UseMatrixOptions = {}) {
   const roster = computed(() => check.value?.roster ?? []);
   /** one row per Vigor pool: what the pickers list */
   const pools = computed(() => poolsOf(roster.value));
-  const planOptions = computed<PlanOptions>(() => planOptionsOf(prefs, roster.value));
+  const phase = computed(() => options.phase?.() ?? null);
+  const planOptions = computed<PlanOptions>(() => planOptionsOf(prefs, roster.value, phase.value));
+  /** the Emergency Agent the plan counts, and whose choice it is */
+  const emergency = computed(() => emergencyOf(prefs, roster.value, phase.value));
+  /** the player picks an Emergency Agent (null: none) — for the phase known now, so the game's never overrides it */
+  function chooseEmergency(appKey: string | null): void {
+    prefs.emergency = appKey;
+    const id = phase.value?.id;
+    if (id) prefs.emergencyPhase = id;
+    else delete prefs.emergencyPhase;
+  }
   const plan = computed<MatrixPlan | null>(() => (check.value && packer.value ? planMatrix(check.value.teams, check.value.roster, packer.value, planOptions.value) : null));
   /** the plan with no pin, nobody left out, no team ruled out — only where the player made such a choice */
   const best = computed<MatrixPlan | null>(() =>
@@ -307,6 +333,8 @@ export function useMatrix(options: UseMatrixOptions = {}) {
     roster,
     pools,
     planOptions,
+    emergency,
+    chooseEmergency,
     plan,
     best,
     cost,

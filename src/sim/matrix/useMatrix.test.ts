@@ -10,7 +10,9 @@ import { pathToFileURL } from "node:url";
 import { packerOf } from "./matrixPacker";
 import type { Packer, RosterEntry } from "./matrixPlan";
 import type { MatrixRunner } from "./matrixRun";
-import { PREFS_KEY, etaSeconds, planOptionsOf, readMatrixPrefs, useMatrix, type MatrixPrefs } from "./useMatrix";
+import { PREFS_KEY, emergencyOf, etaSeconds, planOptionsOf, readMatrixPrefs, useMatrix, type MatrixPrefs } from "./useMatrix";
+import { decodeMatrixPhase, type MatrixPhaseDetail } from "./matrixPhase";
+import phase9 from "./__fixtures__/matrixPhase9.json";
 
 type Member = RileyTeamInfo["members"][number];
 const m = (name: string, extra: Partial<Member> = {}): Member => ({ name, appKey: name.replace(/\s+/g, ""), mainDps: false, ...extra });
@@ -341,11 +343,65 @@ describe("the stored choices, read back", () => {
     expect(planOptionsOf({ ...prefs, emergency: "RoverHavocFemale", maxTeams: 0 }, roster)).toMatchObject({ emergency: "RoverHavocFemale", maxTeams: null });
   });
 
+  it("an old pref reads back without a phase; the phase a choice was made in reads back with it", () => {
+    expect(readMatrixPrefs(stored({ v: 1, emergency: "Lynae", maxTeams: 0, exclude: [], pinned: [], banned: [] }))).not.toHaveProperty("emergencyPhase");
+    expect(readMatrixPrefs(stored({ v: 1, emergency: null, emergencyPhase: 9, maxTeams: 0 })).emergencyPhase).toBe(9);
+    expect(readMatrixPrefs(stored({ v: 1, emergency: "Lynae", emergencyPhase: "9", maxTeams: 0 }))).not.toHaveProperty("emergencyPhase");
+  });
+
+  it("against the running phase: the game's agent where the player has not chosen for this phase, theirs where they have", () => {
+    const p9 = decodeMatrixPhase(phase9)!;
+    const roster: RosterEntry[] = [
+      { name: "Lucilla", appKey: "Lucilla", vigor: 1 },
+      { name: "Lynae", appKey: "Lynae", vigor: 1 },
+    ];
+    const prefs: MatrixPrefs = { v: 1, emergency: "Lynae", maxTeams: 0, exclude: [], pinned: [], banned: [] };
+    expect(planOptionsOf(prefs, roster, p9).emergency).toBe("Lucilla");
+    expect(emergencyOf(prefs, roster, p9)).toEqual({ appKey: "Lucilla", source: "game" });
+    expect(emergencyOf({ ...prefs, emergencyPhase: 9 }, roster, p9)).toEqual({ appKey: "Lynae", source: "player" });
+    expect(emergencyOf({ ...prefs, emergency: null, emergencyPhase: 9 }, roster, p9)).toEqual({ appKey: null, source: "none" });
+    // Lucilla not on the account: nobody, not the stale pick
+    expect(emergencyOf(prefs, roster.slice(1), p9)).toEqual({ appKey: null, source: "none" });
+    // no phase known: as before
+    expect(emergencyOf(prefs, roster, null)).toEqual({ appKey: "Lynae", source: "player" });
+  });
+
   it("the time left: nothing before five solves, then the pace so far", () => {
     expect(etaSeconds(4, 100, 4_000)).toBeNull();
     expect(etaSeconds(100, 100, 9_000)).toBeNull();
     expect(etaSeconds(10, 0, 9_000)).toBeNull();
     expect(etaSeconds(10, 110, 5_000)).toBe(50);
     expect(etaSeconds(99, 100, 99)).toBe(1);
+  });
+});
+
+describe("the running phase's Emergency Agent in the plan", () => {
+  it("fills in the game's agent when the phase arrives, says so, and the player's pick for the phase wins and is kept", async () => {
+    localStorage.removeItem(PREFS_KEY);
+    const p9 = decodeMatrixPhase(phase9)!;
+    const ours: MatrixPhaseDetail = { ...p9, emergency: { ...p9.emergency!, name: "Main A", appKey: "MainA" } };
+    const phase = ref<MatrixPhaseDetail | null>(null);
+    const { page, wrapper } = open({ runner, packer, phase: () => phase.value });
+    await settled(page);
+    expect(page.emergency.value).toEqual({ appKey: null, source: "none" });
+    const before = page.plan.value!.vigor.of;
+    phase.value = ours;
+    await nextTick();
+    expect(page.emergency.value).toEqual({ appKey: "MainA", source: "game" });
+    expect(page.plan.value!.vigor.of).toBe(before + 1);
+    // nothing was written for the player: the game's value is not a choice
+    expect(JSON.parse(localStorage.getItem(PREFS_KEY) ?? "{}").emergency ?? null).toBeNull();
+    page.chooseEmergency(null);
+    await nextTick();
+    expect(page.emergency.value).toEqual({ appKey: null, source: "none" });
+    expect(page.plan.value!.vigor.of).toBe(before);
+    await vi.waitFor(() => expect(JSON.parse(localStorage.getItem(PREFS_KEY)!)).toMatchObject({ emergency: null, emergencyPhase: 9 }));
+    wrapper.unmount();
+    // the next visit with the same phase keeps "none"
+    const again = open({ runner, packer, phase: () => ours });
+    await settled(again.page);
+    expect(again.page.emergency.value).toEqual({ appKey: null, source: "none" });
+    again.wrapper.unmount();
+    localStorage.removeItem(PREFS_KEY);
   });
 });
