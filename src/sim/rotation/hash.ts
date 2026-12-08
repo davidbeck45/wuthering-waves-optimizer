@@ -10,14 +10,31 @@
 //                                       and move with his updates, so a key whose team is not these three is read as
 //                                       the three (useRotationRun), never as whoever holds the key now
 //
+//   #team=t404-…&e=fd153a4              a row key with the wuwa_calc commit it was made on (batch 26): his row keys name
+//                                       each member's main-stat build by its index in the loadout's list, and his updates
+//                                       renumber those lists (2aeccb8: 27 loadouts), so a row of another commit is not
+//                                       run as written (useRotationRun runs the team's best row instead, and says so).
+//                                       Every row key this app writes carries it; a link without it was made before
+//                                       batch 26 and is run as before (nothing tells whether its indices moved)
+//
 //   #team=<team code>                   a /rankings team code (his teamcode.ts): its team, at the player's account
 //                                       (teamCode.ts reads the team part; the code's own sequences / weapons are not used)
 //
 // A `team=` value is never used as a team key unread (his rule: `hashTeam()`, never `hashParams().get("team")`). Pure.
 import type { RileyPick, SubsMode } from "../engine/rileyRun";
+import { WUWA_CALC_COMMIT } from "../engine/engineCommit";
 
 export type RotationTarget =
-  | { kind: "team"; teamKey: string; rowKey: string | null; picks: RileyPick[] | null; members?: string[] }
+  | {
+      kind: "team";
+      teamKey: string;
+      rowKey: string | null;
+      picks: RileyPick[] | null;
+      members?: string[];
+      /** a row key's wuwa_calc commit (`e=`): absent = made now (the link is stamped with this build's commit),
+       *  null = a link that carried none (made before batch 26), a string = the commit it was made on */
+      engine?: string | null;
+    }
   | { kind: "chars"; chars: string[] }
   | { kind: "code"; code: string };
 
@@ -60,7 +77,7 @@ export function parseRotationHash(hash: string): RotationHash {
     if (TEAM_KEY.test(team)) target = { kind: "team", teamKey: team, rowKey: null, picks: null };
     else {
       const picks = picksOfRowKey(team);
-      target = picks ? { kind: "team", teamKey: team.split("-")[0]!, rowKey: team, picks } : { kind: "code", code: team };
+      target = picks ? { kind: "team", teamKey: team.split("-")[0]!, rowKey: team, picks, engine: params.get("e")?.trim() || null } : { kind: "code", code: team };
     }
     const guard = chars?.split(",").map((c) => c.trim()).filter(Boolean);
     if (target.kind === "team" && guard?.length === 3) target.members = guard;
@@ -76,6 +93,12 @@ export function buildRotationHash(h: Partial<RotationHash> & { target: RotationT
   const t = h.target;
   if (t?.kind === "team") {
     parts.push(`team=${t.rowKey ?? t.teamKey}`);
+    // a row key names builds by index: the commit those indices belong to goes beside it (a link that came without one
+    // keeps none: this build cannot vouch for it)
+    if (t.rowKey) {
+      const engine = t.engine === undefined ? WUWA_CALC_COMMIT : t.engine;
+      if (engine) parts.push(`e=${encodeURIComponent(engine)}`);
+    }
     if (t.members?.length === 3) parts.push(`chars=${t.members.map(encodeURIComponent).join(",")}`);
   }
   else if (t?.kind === "chars") parts.push(`chars=${t.chars.map(encodeURIComponent).join(",")}`);
@@ -92,6 +115,11 @@ export const rotationPath = (target: RotationTarget, opts: { subs?: SubsMode; ta
 /** The same target with its members as the guard (`#team=…&chars=…`), for a link that outlives his list's order. */
 export const guardedTarget = (t: RotationTarget | null, members: readonly string[]): RotationTarget | null =>
   t?.kind === "team" && members.length === 3 ? { ...t, members: [...members] } : t;
+
+/** A row key made on another wuwa_calc commit than `commit`: its main-stat indices may name other builds now. A link
+ *  without the mark (made before batch 26) is not one: nothing tells. */
+export const staleRowKey = (t: RotationTarget | null, commit: string): boolean =>
+  t?.kind === "team" && !!t.rowKey && typeof t.engine === "string" && t.engine !== commit;
 
 /** A team key with no members beside it: written before the guard, so after one of his updates it may name another
  *  team. Nothing tells which, so a stored one (the "Continue" card) is not offered again. */

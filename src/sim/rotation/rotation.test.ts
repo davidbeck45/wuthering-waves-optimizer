@@ -7,7 +7,8 @@ import type { RunLite, RunRow } from "../engine/rileyRun";
 import { cuePlan, durationText, loopsIn, nextStep, prevStep, visitPresses } from "./cueModel";
 import { DISCORD_LIMIT, discordMessage, discordText } from "./exportText";
 import { clockOf, covered, damageCovered, extractRotation, isPress, splitBuffName, union, uptime } from "./extract";
-import { buildRotationHash, parseRotationHash, picksOfRowKey, rotationPath, targetId, unguardedKey } from "./hash";
+import { buildRotationHash, parseRotationHash, picksOfRowKey, rotationPath, staleRowKey, targetId, unguardedKey } from "./hash";
+import { WUWA_CALC_COMMIT } from "../engine/engineCommit";
 import { advancePlayer, backPlayer, elapsedOf, expectedOf, gapText, initPlayer, isDue, pausePlayer, resumePlayer } from "./player";
 import { DEFAULT_PREFS, readPrefs, ROTATION_PREFS_KEY, writePrefs } from "./prefs";
 import { BASE_HP, hpLines, hpText, onFieldAt, parseHp, rangesOf, rulerStep, valueAt } from "./timelineScale";
@@ -405,6 +406,16 @@ describe("the /rotation hash", () => {
       expect(buildRotationHash(parseRotationHash(h))).toBe(h);
     }
     expect(rotationPath({ kind: "team", teamKey: "t1", rowKey: null, picks: null }, { tab: "timeline" })).toBe("/rotation#team=t1&tab=timeline");
+    // batch 26: a row key the app writes carries the wuwa_calc commit its main-stat indices belong to; a key without a
+    // row, and a link that came without the mark, carry none
+    const row = { kind: "team" as const, teamKey: "t1", rowKey: "t1-0.0.11.s0.r1", picks: null, members: ["A", "B", "C"] };
+    expect(rotationPath(row)).toBe(`/rotation#team=t1-0.0.11.s0.r1&e=${WUWA_CALC_COMMIT}&chars=A,B,C`);
+    expect(parseRotationHash(`#team=t1-0.0.11.s0.r1&e=c89fa3c&chars=A,B,C`).target).toMatchObject({ rowKey: "t1-0.0.11.s0.r1", engine: "c89fa3c", members: ["A", "B", "C"] });
+    expect(buildRotationHash(parseRotationHash("#team=t1-0.0.11.s0.r1&e=c89fa3c"))).toBe("#team=t1-0.0.11.s0.r1&e=c89fa3c");
+    expect(staleRowKey(parseRotationHash("#team=t1-0.0.11.s0.r1&e=c89fa3c").target, WUWA_CALC_COMMIT)).toBe(true);
+    expect(staleRowKey(parseRotationHash(`#team=t1-0.0.11.s0.r1&e=${WUWA_CALC_COMMIT}`).target, WUWA_CALC_COMMIT)).toBe(false);
+    expect(staleRowKey(parseRotationHash("#team=t1-0.0.11.s0.r1").target, WUWA_CALC_COMMIT)).toBe(false);
+    expect(staleRowKey(parseRotationHash("#team=t1&e=c89fa3c").target, WUWA_CALC_COMMIT)).toBe(false);
     expect(targetId({ kind: "chars", chars: ["c", "a", "b"] })).toBe("a+b+c");
     expect(picksOfRowKey("t404-1.0.0.s2.r4-zzz")).toBeNull();
     expect(picksOfRowKey("x-1.0.0.s2.r4")).toBeNull();

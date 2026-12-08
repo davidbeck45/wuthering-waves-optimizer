@@ -114,4 +114,33 @@ describe("/rotation on a link from before one of Riley's updates", () => {
     expect(traced).toEqual(["t279"]);
     expect(run2.notice.value).toBeNull();
   });
+
+  // batch 26: Riley's 2aeccb8 renumbered 27 loadouts' main-stat builds (his 20c7af0 appends ER 3-costs last, his kit
+  // edits took ER out of their lists), so a row key's index 11 that named "CD Spectro Spectro" names "CR ER ER" now
+  it("runs a row made on another wuwa_calc commit as the team's best row, and says why", async () => {
+    const stalePick: RileyPick = { ...pick, mainstat: 11 };
+    const runWith = async (target: RotationTarget) => {
+      const { client } = fakeClient();
+      const traced: Array<RileyPick[] | null> = [];
+      const c = { ...client, tracedRun: async (teamKey: string, p: RileyPick[] | null) => (traced.push(p), { teamKey, total: 1, members: [] } as unknown as RunLite) } as unknown as RileyClient;
+      let run!: ReturnType<typeof useRotationRun>;
+      mount(defineComponent({ setup: () => ((run = useRotationRun(ref(target), ref("mine" as const), ref(base), c)), () => h("div")) }));
+      for (let i = 0; i < 50 && run.phase.value !== "ready" && run.phase.value !== "error"; i++) await new Promise((r) => setTimeout(r, 2));
+      return { run, traced };
+    };
+    const row = { kind: "team" as const, teamKey: "t269", rowKey: "t269-0.0.11.s0.r1-0.0.11.s0.r1-0.0.11.s0.r1", picks: [stalePick, stalePick, stalePick], members };
+    // made on another commit: the best row's picks, with a notice that names the commit
+    const old = await runWith({ ...row, engine: "c89fa3c" });
+    expect(old.run.phase.value).toBe("ready");
+    expect(old.traced).toEqual([[pick, pick, pick]]);
+    expect(old.run.notice.value).toContain("older wuwa_calc update (c89fa3c)");
+    // made on this commit ("test" is the fake client's): the row's own picks, no notice
+    const now = await runWith({ ...row, engine: "test" });
+    expect(now.traced).toEqual([[stalePick, stalePick, stalePick]]);
+    expect(now.run.notice.value).toBeNull();
+    // no mark (a link from before batch 26): nothing tells, so it runs as written
+    const unmarked = await runWith({ ...row, engine: null });
+    expect(unmarked.traced).toEqual([[stalePick, stalePick, stalePick]]);
+    expect(unmarked.run.notice.value).toBeNull();
+  });
 });

@@ -8,7 +8,7 @@ import { rileyClient, type RileyClient } from "../engine/rileyClient";
 import { UNRELEASED_MESSAGE, bestOf, type MineSolve, type RileyAccount, type RileyPick, type RileyTeamInfo, type RunError, type RunLite, type SubsMode } from "../engine/rileyRun";
 import { cuePlan, type CuePlan } from "./cueModel";
 import { extractRotation, type RotationModel } from "./extract";
-import type { RotationTarget } from "./hash";
+import { staleRowKey, type RotationTarget } from "./hash";
 import { membersOfCode, teamOfCode } from "./teamCode";
 import { sonataText } from "../echoPlan/catalog";
 
@@ -150,6 +150,12 @@ export function useRotationRun(target: Ref<RotationTarget | null>, subs: Ref<Sub
           notice.value = `wuwa_calc was updated since this link was made and its team ${was} is another team now: this is ${want.join(" + ")} at their best row.`;
           t2 = { kind: "chars", chars: want };
         }
+      }
+      // a row made on another wuwa_calc commit: his updates renumber a loadout's main-stat builds (2aeccb8 moved 27
+      // loadouts' lists), so its indices may name other builds now: the team's best row at the account, said once
+      if (t2.kind === "team" && staleRowKey(t2, client.commit)) {
+        notice.value = `This link was made on an older wuwa_calc update (${t2.engine}), which numbered each member's main-stat builds differently: this is the team's best row at your account on ${client.commit} instead.`;
+        t2 = { kind: "team", teamKey: t2.teamKey, rowKey: null, picks: null, ...(t2.members ? { members: t2.members } : {}) };
       }
       if (t2.kind === "chars") chars = t2.chars;
       else {
