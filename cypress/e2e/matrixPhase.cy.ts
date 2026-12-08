@@ -45,6 +45,41 @@ function seed(options: { news?: boolean; fontScale?: number; prefs?: Record<stri
   };
 }
 
+type Rgba = [number, number, number, number];
+/** (a copy of matrixPlan.cy.ts's) The WCAG ratio of an element's text against what is painted behind it (as a11yThemes.cy.ts measures it): colours
+ *  resolved through a canvas, the element's and its ancestors' opacity applied, backgrounds blended up to the page. */
+function contrastOf(el: Element): number {
+  const win = el.ownerDocument.defaultView!;
+  const canvas = el.ownerDocument.createElement("canvas");
+  canvas.width = canvas.height = 1;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
+  const rgba = (css: string): Rgba => {
+    ctx.clearRect(0, 0, 1, 1);
+    ctx.fillStyle = "#000";
+    ctx.fillStyle = css;
+    ctx.fillRect(0, 0, 1, 1);
+    const d = ctx.getImageData(0, 0, 1, 1).data;
+    return [d[0]! / 255, d[1]! / 255, d[2]! / 255, d[3]! / 255];
+  };
+  const over = (fg: Rgba, bg: Rgba): Rgba => [fg[0] * fg[3] + bg[0] * (1 - fg[3]), fg[1] * fg[3] + bg[1] * (1 - fg[3]), fg[2] * fg[3] + bg[2] * (1 - fg[3]), 1];
+  const linear = (x: number): number => (x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4));
+  const lum = (c: Rgba): number => 0.2126 * linear(c[0]) + 0.7152 * linear(c[1]) + 0.0722 * linear(c[2]);
+  let opacity = 1;
+  const layers: Rgba[] = [];
+  for (let node: Element | null = el; node; node = node.parentElement) {
+    const cs = win.getComputedStyle(node);
+    opacity *= parseFloat(cs.opacity || "1");
+    const bg = rgba(cs.backgroundColor);
+    if (bg[3] > 0) layers.push(bg);
+  }
+  let bg: Rgba = [1, 1, 1, 1];
+  for (const layer of layers.reverse()) bg = over(layer, bg);
+  const fg = rgba(win.getComputedStyle(el).color);
+  const text = over([fg[0], fg[1], fg[2], fg[3] * opacity], bg);
+  const [hi, lo] = [lum(text), lum(bg)].sort((x, y) => y - x) as [number, number];
+  return (hi + 0.05) / (lo + 0.05);
+}
+
 function feedUp(delayMs = 0) {
   cy.readFile("src/sim/gameData/__fixtures__/matrixPhases.json").then((body) => cy.intercept("GET", LIST, { body, delay: delayMs }).as("list"));
   cy.readFile("src/sim/matrix/__fixtures__/matrixPhase9.json").then((body) => cy.intercept("GET", PHASE, { body, delay: delayMs }).as("phase"));
@@ -120,6 +155,42 @@ describe("Matrix plan: the running phase from the game's data", () => {
     cy.get("[data-test-matrix-phase]").should("not.exist");
     cy.get("[data-test-matrix-phase-error]").should("not.exist");
     cy.then(() => expect(asked, "requests to the feed").to.equal(0));
+  });
+
+  it("reads every text of the opened card at AA in dark, light, nord and pastel", () => {
+    cy.viewport(412, 915);
+    feedUp();
+    cy.visit("/matrix", seed({ fontScale: 1.3 }));
+    cy.get("[data-test-matrix-summary]", SOLVE).should("be.visible");
+    cy.get("[data-test-matrix-progress]").should("not.exist");
+    cy.get("[data-test-matrix-phase]").then(($d) => {
+      ($d[0] as HTMLDetailsElement).open = true;
+      $d[0].querySelectorAll("details").forEach((d) => (d.open = true));
+    });
+    for (const [theme, style] of [["dark", "dark"], ["light", "light"], ["nord", "light"], ["pastel", "light"]] as const) {
+      cy.document().then((doc) => {
+        doc.documentElement.setAttribute("data-theme", theme);
+        doc.documentElement.setAttribute("data-theme-style", style);
+      });
+      cy.get("html").should("have.attr", "data-theme", theme);
+      cy.get("[data-test-matrix-phase]").should(($root) => {
+        const win = $root[0]!.ownerDocument.defaultView!;
+        const low: string[] = [];
+        let measured = 0;
+        for (const el of Array.from($root[0]!.querySelectorAll<HTMLElement>("*"))) {
+          const ownText = Array.from(el.childNodes).some((n) => n.nodeType === 3 && (n.textContent ?? "").trim());
+          if (!ownText || !el.getClientRects().length) continue;
+          measured++;
+          const cs = win.getComputedStyle(el);
+          const size = parseFloat(cs.fontSize);
+          const need = size >= 24 || (Number(cs.fontWeight) >= 700 && size >= 18.66) ? 3 : 4.5;
+          const ratio = contrastOf(el);
+          if (ratio < need) low.push(`${ratio.toFixed(2)} ${el.tagName.toLowerCase()} "${(el.textContent ?? "").trim().slice(0, 28)}"`);
+        }
+        expect(measured, `${theme}: texts measured`).to.be.at.least(60);
+        expect(low.join("\n"), `${theme}: text under AA`).to.equal("");
+      });
+    }
   });
 
   for (const [width, height] of [
