@@ -52,6 +52,9 @@ export interface MatrixTeam {
   /** the same fight as team DPS (the 4-rotation fight's damage over its seconds, first cast to the last handoff) */
   dps: number;
   members: MatrixMember[];
+  /** wuwa_calc's warning on the solved row (`MineSolve.best.warning`, his 20c7af0): the figures stand, but a member
+   *  cannot fund the rotation as listed. Absent when the row has none */
+  warning?: string;
 }
 
 /** An owned resonator of his list. */
@@ -179,6 +182,7 @@ export function matrixTeamsOf(solves: readonly MineSolve[]): MatrixTeam[] {
         ownEchoes: m.subs === "mine",
         share: m.share,
       })),
+      ...(s.best!.warning ? { warning: s.best!.warning } : {}),
     }))
     .sort(byStrength);
 }

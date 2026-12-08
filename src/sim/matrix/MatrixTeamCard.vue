@@ -30,6 +30,8 @@
         </li>
       </ul>
 
+      <p v-if="team.warning" class="mx-card__warning" role="note" data-test-matrix-team-warning>{{ warningLine(team.warning) }}</p>
+
       <div class="flex flex-wrap items-center gap-1.5 pt-1">
         <!-- named with their team: ten cards each have a "Pin"; the label says the state, so no aria-pressed beside it -->
         <button type="button" class="btn btn-xs" :class="team.pinned ? 'btn-primary' : 'btn-outline'" :aria-label="`${team.pinned ? 'Unpin' : 'Pin'} ${label}`" :title="team.pinned ? 'Let the plan decide about this team again' : 'Field this team whatever else changes: the rest is planned around it'" data-test-matrix-pin @click="$emit('pin', team.id)">
@@ -56,6 +58,7 @@ import { accountKeyOf } from "../rankings/rileyNames";
 import { rankingsLinkOf, rotationLinkOf } from "../teamLinks/teamLinks";
 import { fmtPct } from "../display/format";
 import type { PlannedTeam } from "./matrixPlan";
+import { warningLine } from "../engine/rileyRun";
 
 const props = defineProps<{
   team: PlannedTeam;
@@ -83,6 +86,16 @@ const percent = (x: number): string => fmtPct(x, x < 0.1 ? 1 : 0);
 </script>
 
 <style scoped>
+/* wuwa_calc's warning on the team's row (his 20c7af0): the figures stand, the rotation cannot be funded as listed */
+.mx-card__warning {
+  margin: 0;
+  padding-left: 0.5rem;
+  border-left: 3px solid oklch(var(--wa));
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: oklch(var(--bc) / 0.85);
+  overflow-wrap: anywhere;
+}
 .mx-card--pinned {
   border-color: oklch(var(--p) / 0.6);
 }

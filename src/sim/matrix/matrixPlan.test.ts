@@ -70,6 +70,14 @@ describe("the candidates", () => {
     expect(teams[0]!.members.map((m) => m.ownEchoes)).toEqual([true, false, true]);
   });
 
+  it("keeps wuwa_calc's warning on the row a team stands on (his 20c7af0), and adds none where it has none", () => {
+    const said = "A on 43311 HP ER ER hp hp cannot fill their Energy bar using 5 ER rolls.";
+    const warned = solve("t1", ["A", "B", "C"], 100);
+    const teams = matrixTeamsOf([{ ...warned, best: { ...warned.best!, warning: said } }, solve("t3", ["A", "B", "D"], 120)]);
+    expect(teams.find((t) => t.teamKey === "t1")!.warning).toBe(said);
+    expect("warning" in teams.find((t) => t.teamKey === "t3")!).toBe(false);
+  });
+
   it("equal DPR: the higher DPS, then his earlier key (t9 before t10)", () => {
     expect(matrixTeamsOf([solve("t10", ["A", "B", "C"], 100, 3), solve("t9", ["A", "B", "C"], 100, 3)])[0]!.teamKey).toBe("t9");
     expect(matrixTeamsOf([solve("t9", ["A", "B", "C"], 100, 3), solve("t10", ["A", "B", "C"], 100, 4)])[0]!.teamKey).toBe("t10");
