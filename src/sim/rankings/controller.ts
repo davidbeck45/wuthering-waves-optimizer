@@ -1857,6 +1857,7 @@ export function unmountRankings(): void {
   // the switch's effect ends with the page: his Tier list and Roster value read the same team list and account
   const wasLive = unreleasedLive();
   onScreen = false;
+  gridWatch?.disconnect();
   awayPass = wasLive ? { gen: generation, mid: refreshing > 0 } : null;
   if (wasLive) applyUnreleased();
   document.removeEventListener("keydown", onKeydown);

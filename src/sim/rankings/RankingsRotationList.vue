@@ -163,7 +163,8 @@ const top = computed(() =>
 );
 
 /** a stay's figure is its resonator's own: a teammate's line in it (a response, an Outro's lingering hits) names its
- *  dealer and shows its own figure (a reviewer read Phrolova's Hecate Cadenza lines as Lucilla's damage) */
+ *  dealer and shows its own figure (a reviewer read Phrolova's Hecate Cadenza lines as Lucilla's damage). The team's
+ *  Tune Break is never a guest: his rows name whoever was on field, and it counts in that stay */
 const ownDmg = (v: RotVisit): number => v.presses.reduce((sum, p) => sum + (p.guest ? 0 : (p.dmg ?? 0)), 0);
 
 // ---- the bar: which rotation is on screen, and a jump to each
@@ -200,7 +201,9 @@ function readCurrent(): void {
   }
   if (asked !== null) {
     const top = sectionEls.get(asked)?.getBoundingClientRect().top;
-    if (top !== undefined && box && top >= line - 16 && top < box.bottom) at = asked;
+    // held while its heading rests under the bar or lower on the screen: a short rotation tapped in the bar keeps its
+    // mark though the next one's heading is within the line
+    if (top !== undefined && box && top >= barBottom - 16 && top < box.bottom) at = asked;
   }
   current.value = at;
 }

@@ -6904,7 +6904,8 @@ DevTools protocol; the probes and pictures are in `~/Projects/wto-wt/b23/`):
 
 **What a phone shows now.** Under 768 px a team's page lists its rotation (the List face): the fight's rotations as
 sections (Opener, Loop 1, …), each stay on field a block under its resonator's portrait with the time it came in and
-the damage that resonator dealt (a teammate's line in it names its dealer and shows its own figure), one line a press: the cue cards' chip (`rotation.css`), the press's name, its cut tag, its damage,
+the damage that resonator dealt (a teammate's line in it names its dealer and shows its own figure; the team's Tune
+Break counts in the stay it falls in, as his rows name whoever was on field), one line a press: the cue cards' chip (`rotation.css`), the press's name, its cut tag, its damage,
 and a bar of that damage against the fight's biggest line. A bar of the rotations stays at the top of the page, marks
 the one most of the screen shows (its heading a third of the way down) and goes to one on a tap, focus with it. A loop
 whose presses and cuts repeat an earlier one's starts folded. A tap on a line opens it: the exact damage and its share of
@@ -6939,8 +6940,10 @@ so Substat Value and Contribution scroll and the Summary holds still.
 Loop 1 filled the screen), a stay's figure (it counted a teammate's lines), shares (now of the figure the heading prints),
 the fold (a loop cut at another frame is listed in full), 44 px for List, Table and Play along, focus after a jump, the
 footer's words, and the Table face's cap after a column drag (his drop rewrites `--cols` and redraws nothing:
-`gridWatch` in `stickyLogPass`). A held finger that stays still on his grid still raises his copy buttons in the Table
-face: that is his feature, B2 was the buttons after a scroll.
+`gridWatch` in `stickyLogPass`). A third read of those fixes kept a tapped short rotation marked though the next
+one's heading is within a third of the screen, and disconnects `gridWatch` when the page goes. A held finger that stays
+still on his grid still raises his copy buttons in the Table face: that is his feature, B2 was the buttons after a
+scroll.
 
 **Tests.** `rotationList.test.ts` (hand-made rows); `rotationList.engine.test.ts` (every 37th fieldable team of his
 engine on the synthetic account: each shown row listed once with his damage and clock, the sums, the rotations, the
