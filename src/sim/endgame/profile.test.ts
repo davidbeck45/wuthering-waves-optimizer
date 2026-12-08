@@ -28,14 +28,16 @@ const LOAD = 60_000;
  *  DPS is the 4 rotations' damage over their own 105.75 / 100.52 / 103.02 s, with no cut tail; the Shorekeeper · Lynae
  *  · Iuno rotations are unchanged to the point, the other two moved by his retimed kits (Jinhsi, Suisui).)
  *  A team is found by its members (`keyOf`): his keys are positions in his list and move with his commits (t404 and
- *  t157 of his 7bcbb24 are t425 and t140 of his 211d7d0). */
-const PINNED: Array<{ names: string[]; picks: RileyPick[]; total: number; sectionTotals: number[] }> = [
+ *  t157 of his 7bcbb24 are t425 and t140 of his 211d7d0). A main-stat build is found by its name (`picksOf`): on his
+ *  2aeccb8 (the fork's fd153a4) all three totals are still these to the cent, but Lynae's index 11 named
+ *  "43311 CR ER ER atk atk" (an ER 3-cost build his 20c7af0 appends) where it named "43311 CD Spectro Spectro atk atk". */
+const PINNED: Array<{ names: string[]; picks: PinnedPick[]; total: number; sectionTotals: number[] }> = [
   {
     names: ["Shorekeeper", "Lynae", "Iuno"],
     picks: [
-      { weapon: 1, echo: 0, mainstat: 0, sequence: 2, refine: 4, matrix: false, highSubs: false, mySubs: false },
-      { weapon: 0, echo: 1, mainstat: 11, sequence: 0, refine: 0, matrix: false, highSubs: false, mySubs: false },
-      { weapon: 0, echo: 0, mainstat: 5, sequence: 0, refine: 0, matrix: false, highSubs: false, mySubs: true },
+      { weapon: 1, echo: 0, mainstat: "43311 HP ER ER hp hp", sequence: 2, refine: 4, matrix: false, highSubs: false, mySubs: false },
+      { weapon: 0, echo: 1, mainstat: "43311 CD Spectro Spectro atk atk", sequence: 0, refine: 0, matrix: false, highSubs: false, mySubs: false },
+      { weapon: 0, echo: 0, mainstat: "43311 CD Aero Aero atk atk", sequence: 0, refine: 0, matrix: false, highSubs: false, mySubs: true },
     ],
     total: 86309.39,
     sectionTotals: [2005458, 2373920, 2373920, 2373920],
@@ -44,9 +46,9 @@ const PINNED: Array<{ names: string[]; picks: RileyPick[]; total: number; sectio
     // Suoming's Electro team
     names: ["Shorekeeper", "Jinhsi", "Suoming"],
     picks: [
-      { weapon: 1, echo: 2, mainstat: 0, sequence: 2, refine: 4, matrix: false, highSubs: false, mySubs: false },
-      { weapon: 0, echo: 0, mainstat: 5, sequence: 0, refine: 0, matrix: false, highSubs: false, mySubs: false },
-      { weapon: 0, echo: 0, mainstat: 4, sequence: 0, refine: 0, matrix: false, highSubs: false, mySubs: false },
+      { weapon: 1, echo: 2, mainstat: "43311 HP ER ER hp hp", sequence: 2, refine: 4, matrix: false, highSubs: false, mySubs: false },
+      { weapon: 0, echo: 0, mainstat: "43311 CD Spectro Spectro atk atk", sequence: 0, refine: 0, matrix: false, highSubs: false, mySubs: false },
+      { weapon: 0, echo: 0, mainstat: "43311 CD ATK Electro atk atk", sequence: 0, refine: 0, matrix: false, highSubs: false, mySubs: false },
     ],
     total: 63838.88,
     sectionTotals: [1556051, 1582397, 1708612, 1569811],
@@ -55,14 +57,18 @@ const PINNED: Array<{ names: string[]; picks: RileyPick[]; total: number; sectio
     // Xuanling's Havoc team
     names: ["Suisui", "Mortefi", "Xuanling"],
     picks: [
-      { weapon: 0, echo: 0, mainstat: 0, sequence: 0, refine: 0, matrix: false, highSubs: false, mySubs: false },
-      { weapon: 0, echo: 0, mainstat: 2, sequence: 6, refine: 0, matrix: false, highSubs: false, mySubs: false },
-      { weapon: 0, echo: 0, mainstat: 5, sequence: 0, refine: 0, matrix: false, highSubs: false, mySubs: false },
+      { weapon: 0, echo: 0, mainstat: "43311 HP ER ER hp hp", sequence: 0, refine: 0, matrix: false, highSubs: false, mySubs: false },
+      { weapon: 0, echo: 0, mainstat: "43311 CR Fusion Fusion atk atk", sequence: 6, refine: 0, matrix: false, highSubs: false, mySubs: false },
+      { weapon: 0, echo: 0, mainstat: "43311 CD Havoc Havoc atk atk", sequence: 0, refine: 0, matrix: false, highSubs: false, mySubs: false },
     ],
     total: 79496.99,
     sectionTotals: [1965512, 2061276, 2076689, 2086038],
   },
 ];
+
+/** A pick whose main stats are named, not indexed: his kit edits move a loadout's list (his 2aeccb8 took ER out of
+ *  Lynae's and 26 more, his 20c7af0 appends the ER 3-costs last), and an index then names another build. */
+type PinnedPick = Omit<RileyPick, "mainstat"> & { mainstat: string };
 
 let h: HeadlessRiley;
 let E: RileyEngine;
@@ -77,13 +83,22 @@ const keyOf = (i: number): string => {
  *  tested with one that holds a kit of his back, as the app's own list held Lily back until then. */
 const HELD_BACK = "Lily";
 const holdBack = (keys: string[]): string[] => [...new Set(keys.filter((k) => k === HELD_BACK))];
+/** PINNED[i]'s picks on this engine: each named main-stat build at its index on the member's loadout today. */
+const picksOf = (i: number): RileyPick[] => {
+  const members = (E.model.TEAMS as Record<string, any[]>)[keyOf(i)]!;
+  return PINNED[i]!.picks.map((p, j) => {
+    const k = members[j]!.loadout.mainstats.findIndex((b: any) => b.name === p.mainstat);
+    if (k < 0) throw new Error(`wuwa_calc ${E.commit}: ${members[j]!.name} has no main-stat build ${p.mainstat}`);
+    return { ...p, mainstat: k };
+  });
+};
 const at = (res: Partial<Record<Element, number>> = {}, level = 100, effects: FloorProfileSpec["effects"] = []): FloorProfileSpec => ({
   level,
   res: Object.fromEntries(ELEMENTS.map((el) => [el, res[el] ?? 20])) as Record<Element, number>,
   effects,
 });
 const run = (i: number, spec: FloorProfileSpec | null) =>
-  withFloorProfile(E, spec, () => fightCurve(E, keyOf(i), PINNED[i]!.picks, { account: SYNTHETIC_ACCOUNT, blocked: h.blocked }));
+  withFloorProfile(E, spec, () => fightCurve(E, keyOf(i), picksOf(i), { account: SYNTHETIC_ACCOUNT, blocked: h.blocked }));
 
 beforeAll(async () => {
   h = await rileyHeadless(SYNTHETIC_ACCOUNT);
@@ -244,7 +259,7 @@ describe("the fork's enemy profile", () => {
 describe("each hit's crit on a floor (the clear odds)", () => {
   const opts = () => ({ account: SYNTHETIC_ACCOUNT, blocked: h.blocked });
   const curve = (i: number, spec: FloorProfileSpec | null, spread: Parameters<typeof fightCurve>[4]) =>
-    withFloorProfile(E, spec, () => fightCurve(E, keyOf(i), PINNED[i]!.picks, opts(), spread));
+    withFloorProfile(E, spec, () => fightCurve(E, keyOf(i), picksOf(i), opts(), spread));
   const critDmgBuff: FloorProfileSpec["effects"] = [{ kind: "buff", label: "crit", on: "intro", stats: [{ stat: "critDmg", value: 36 }], seconds: 20, target: "team" }];
 
   it("a traced curve is the untraced one plus every hit's crit, its damage summing to the curve", () => {
@@ -297,7 +312,7 @@ describe("each hit's crit on a floor (the clear odds)", () => {
     expect(sum(own)).toBeGreaterThan(sum(ref));
     // floorCurves traces it and borrows for the rest: the same as tracing each
     const specs = [at({ Electro: 10 }, 90), spec, at({}, 100, [{ kind: "dmgBonus", label: "b", value: 30 }])];
-    const batch = floorCurves(E, keyOf(0), PINNED[0]!.picks, specs, opts(), true);
+    const batch = floorCurves(E, keyOf(0), picksOf(0), specs, opts(), true);
     const traced = specs.map((sp) => curve(0, sp, "trace"));
     expect(batch[0]).toEqual(traced[0]);
     expect(batch[1]).toEqual(traced[1]);
@@ -336,7 +351,7 @@ describe("the floors through the worker protocol", () => {
   it("answers `curves` per profile, memoised, and refuses a team with a member the app hasn't released", async () => {
     const client = createRileyClient({ createWorker: () => inProcessWorker(E), notInApp: holdBack });
     const specs = [null, at({ Electro: 10 })];
-    const [plain, low] = await client.curves(keyOf(1), PINNED[1]!.picks, specs, { account: SYNTHETIC_ACCOUNT });
+    const [plain, low] = await client.curves(keyOf(1), picksOf(1), specs, { account: SYNTHETIC_ACCOUNT });
     expect(plain!.total).toBe(PINNED[1]!.total);
     expect(low!.total).toBeGreaterThan(plain!.total);
     // the curve runs to the fight's end, the team DPS over it: since Riley's 87afee7 that is loop 3's handoff, where
@@ -347,10 +362,10 @@ describe("the floors through the worker protocol", () => {
     expect(plain!.seconds).toBeCloseTo(plain!.sectionSeconds.reduce((a, b) => a + b, 0), 3);
     expect(last[1] / plain!.seconds).toBeCloseTo(plain!.total, 1);
     expect(last[1]).toBe(plain!.sectionTotals.reduce((a, b) => a + b, 0));
-    const again = await client.curves(keyOf(1), PINNED[1]!.picks, specs, { account: SYNTHETIC_ACCOUNT });
+    const again = await client.curves(keyOf(1), picksOf(1), specs, { account: SYNTHETIC_ACCOUNT });
     expect(again[1]).toBe(low);
     const heldTeam = h.teams.find((t) => t.members.some((m) => m.appKey === HELD_BACK))!;
-    await expect(client.curves(heldTeam.key, PINNED[0]!.picks, [null], { account: SYNTHETIC_ACCOUNT })).rejects.toMatchObject({ reason: "notInApp" } satisfies Partial<RunError>);
+    await expect(client.curves(heldTeam.key, picksOf(0), [null], { account: SYNTHETIC_ACCOUNT })).rejects.toMatchObject({ reason: "notInApp" } satisfies Partial<RunError>);
     client.dispose();
   });
 
