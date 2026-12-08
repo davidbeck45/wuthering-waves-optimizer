@@ -1,12 +1,12 @@
 [
  {
   "name": "Cartethyia S6 Defier's Thorn R5 · Ciaccona + Chisa · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Defier's Thorn R5, Windward Pilgrimage 5pc, main stats 44111 CR CD hp hp hp. Team: Ciaccona + Chisa (main DPS): 270,257 DPS for Cartethyia of 342,539 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 16x Aero Erosion - 9 Stacks, 4x Aero Erosion - 9 Stacks, 2x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks, 2x Aero Erosion - 9 Stacks, 3x Aero Erosion - 9 Stacks, 2x Aero Erosion - 9 Stacks. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 16x Aero Erosion - 9 Stacks, 4x Aero Erosion - 9 Stacks, 2x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks, 2x Aero Erosion - 9 Stacks, 4x Aero Erosion - 9 Stacks, 3x Aero Erosion - 9 Stacks, 3x Aero Erosion - 9 Stacks, 2x Aero Erosion - 9 Stacks, 3x Aero Erosion - 9 Stacks. Rotation time 28.23 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Defier's Thorn R5, Windward Pilgrimage 5pc, main stats 44111 CR CD hp hp hp. Team: Ciaccona + Chisa (main DPS): 251,835 DPS for Cartethyia of 318,382 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 16x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks, 2x Aero Erosion - 9 Stacks, 3x Aero Erosion - 9 Stacks, 2x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks, 3x Aero Erosion - 9 Stacks, 2x Aero Erosion - 9 Stacks. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 16x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks, 2x Aero Erosion - 9 Stacks, 3x Aero Erosion - 9 Stacks, 2x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks, 3x Aero Erosion - 9 Stacks, 5x Aero Erosion - 9 Stacks, 2x Aero Erosion - 9 Stacks, 3x Aero Erosion - 9 Stacks. Rotation time 26.63 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Cartethyia S6 Defier's Thorn R5 · Ciaccona + Chisa · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Defier's Thorn R5, Windward Pilgrimage 5pc, main stats 44111 CR CD hp hp hp. Team: Ciaccona + Chisa (main DPS): 270,257 DPS for Cartethyia of 342,539 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 16x Aero Erosion - 9 Stacks, 4x Aero Erosion - 9 Stacks, 2x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks, 2x Aero Erosion - 9 Stacks, 3x Aero Erosion - 9 Stacks, 2x Aero Erosion - 9 Stacks. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 16x Aero Erosion - 9 Stacks, 4x Aero Erosion - 9 Stacks, 2x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks, 2x Aero Erosion - 9 Stacks, 4x Aero Erosion - 9 Stacks, 3x Aero Erosion - 9 Stacks, 3x Aero Erosion - 9 Stacks, 2x Aero Erosion - 9 Stacks, 3x Aero Erosion - 9 Stacks. Rotation time 28.23 s (the team's loop).",
-   "duration": 28.23,
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Defier's Thorn R5, Windward Pilgrimage 5pc, main stats 44111 CR CD hp hp hp. Team: Ciaccona + Chisa (main DPS): 251,835 DPS for Cartethyia of 318,382 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 16x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks, 2x Aero Erosion - 9 Stacks, 3x Aero Erosion - 9 Stacks, 2x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks, 3x Aero Erosion - 9 Stacks, 2x Aero Erosion - 9 Stacks. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 16x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks, 2x Aero Erosion - 9 Stacks, 3x Aero Erosion - 9 Stacks, 2x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks, 3x Aero Erosion - 9 Stacks, 5x Aero Erosion - 9 Stacks, 2x Aero Erosion - 9 Stacks, 3x Aero Erosion - 9 Stacks. Rotation time 26.63 s (the team's loop).",
+   "duration": 26.63,
    "actions": [
     {
      "order": 1,
@@ -27,6 +27,15 @@
     },
     {
      "order": 3,
+     "key": "ElementalEffectAeroErosion",
+     "type": "negativeStatus",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "negativeStatusStacks": 9
+    },
+    {
+     "order": 4,
      "key": "Stage2DMG",
      "type": "basic",
      "count": 1,
@@ -34,7 +43,7 @@
      "isDisabled": false
     },
     {
-     "order": 4,
+     "order": 5,
      "key": "Stage3DMG",
      "type": "basic",
      "count": 1,
@@ -42,7 +51,7 @@
      "isDisabled": false
     },
     {
-     "order": 5,
+     "order": 6,
      "key": "Stage4DMG",
      "type": "basic",
      "count": 1,
@@ -50,24 +59,7 @@
      "isDisabled": false
     },
     {
-     "order": 6,
-     "key": "ElementalEffectAeroErosion",
-     "type": "negativeStatus",
-     "count": 4,
-     "buffs": [],
-     "isDisabled": false,
-     "negativeStatusStacks": 9
-    },
-    {
      "order": 7,
-     "key": "SwordtoBearTheirNamesDMG",
-     "type": "skill",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 8,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
      "count": 2,
@@ -76,21 +68,29 @@
      "negativeStatusStacks": 9
     },
     {
-     "order": 9,
-     "key": "MidairAttack3SwordShadowsRecalledDMG",
-     "type": "basic",
+     "order": 8,
+     "key": "SwordtoBearTheirNamesDMG",
+     "type": "skill",
      "count": 1,
      "buffs": [],
      "isDisabled": false
     },
     {
-     "order": 10,
+     "order": 9,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
-     "count": 1,
+     "count": 3,
      "buffs": [],
      "isDisabled": false,
      "negativeStatusStacks": 9
+    },
+    {
+     "order": 10,
+     "key": "MidairAttack3SwordShadowsRecalledDMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
     },
     {
      "order": 11,
@@ -113,55 +113,6 @@
     },
     {
      "order": 13,
-     "key": "BasicAttackStage1DMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 14,
-     "key": "BasicAttackStage2DMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 15,
-     "key": "BasicAttackStage3DMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 16,
-     "key": "BasicAttackStage4DMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 17,
-     "key": "BasicAttackStage5DMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 18,
-     "key": "ElementalEffectAeroErosion",
-     "type": "negativeStatus",
-     "count": 4,
-     "buffs": [],
-     "isDisabled": false,
-     "negativeStatusStacks": 9
-    },
-    {
-     "order": 19,
      "key": "SwordToAnswerWavesCallDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -169,33 +120,24 @@
      "isDisabled": false
     },
     {
-     "order": 20,
+     "order": 14,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
-     "count": 3,
+     "count": 1,
      "buffs": [],
      "isDisabled": false,
      "negativeStatusStacks": 9
     },
     {
-     "order": 21,
-     "key": "MayTempestBreakTheTidesDMG",
+     "order": 15,
+     "key": "MidairAttack3DMG",
      "type": "forteCircuit",
      "count": 1,
      "buffs": [],
      "isDisabled": false
     },
     {
-     "order": 22,
-     "key": "ElementalEffectAeroErosion",
-     "type": "negativeStatus",
-     "count": 3,
-     "buffs": [],
-     "isDisabled": false,
-     "negativeStatusStacks": 9
-    },
-    {
-     "order": 23,
+     "order": 16,
      "key": "BasicAttackStage3DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -203,7 +145,7 @@
      "isDisabled": false
     },
     {
-     "order": 24,
+     "order": 17,
      "key": "BasicAttackStage4DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -211,7 +153,7 @@
      "isDisabled": false
     },
     {
-     "order": 25,
+     "order": 18,
      "key": "BasicAttackStage5DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -219,7 +161,57 @@
      "isDisabled": false
     },
     {
-     "order": 26,
+     "order": 19,
+     "key": "ElementalEffectAeroErosion",
+     "type": "negativeStatus",
+     "count": 3,
+     "buffs": [],
+     "isDisabled": false,
+     "negativeStatusStacks": 9
+    },
+    {
+     "order": 20,
+     "key": "MayTempestBreakTheTidesDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 21,
+     "key": "ElementalEffectAeroErosion",
+     "type": "negativeStatus",
+     "count": 5,
+     "buffs": [],
+     "isDisabled": false,
+     "negativeStatusStacks": 9
+    },
+    {
+     "order": 22,
+     "key": "BasicAttackStage3DMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 23,
+     "key": "BasicAttackStage4DMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 24,
+     "key": "BasicAttackStage5DMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 25,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
      "count": 2,
@@ -228,7 +220,7 @@
      "negativeStatusStacks": 9
     },
     {
-     "order": 27,
+     "order": 26,
      "key": "BladeofHowlingSquallDMG",
      "type": "liberation",
      "count": 1,
@@ -236,7 +228,7 @@
      "isDisabled": false
     },
     {
-     "order": 28,
+     "order": 27,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
      "count": 3,
@@ -249,11 +241,11 @@
  },
  {
   "name": "Cartethyia S6 Defier's Thorn R5 · Mornye + Ciaccona · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Defier's Thorn R5, Windward Pilgrimage 5pc, main stats 44111 CR CR hp hp hp. Team: Mornye + Ciaccona (main DPS): 252,071 DPS for Cartethyia of 311,869 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 17x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 2x Aero Erosion - 6 Stacks, 2x Aero Erosion - 6 Stacks, 4x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 17x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 2x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks, 2x Aero Erosion - 6 Stacks, 4x Aero Erosion - 6 Stacks, 2x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks. Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Defier's Thorn R5, Windward Pilgrimage 5pc, main stats 44111 CR CR hp hp hp. Team: Mornye + Ciaccona (main DPS): 235,137 DPS for Cartethyia of 295,266 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 17x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 2x Aero Erosion - 6 Stacks, 2x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 4x Aero Erosion - 6 Stacks. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 17x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 2x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks, 2x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 4x Aero Erosion - 6 Stacks, 4x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks. Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Cartethyia S6 Defier's Thorn R5 · Mornye + Ciaccona · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Defier's Thorn R5, Windward Pilgrimage 5pc, main stats 44111 CR CR hp hp hp. Team: Mornye + Ciaccona (main DPS): 252,071 DPS for Cartethyia of 311,869 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 17x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 2x Aero Erosion - 6 Stacks, 2x Aero Erosion - 6 Stacks, 4x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 17x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 2x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks, 2x Aero Erosion - 6 Stacks, 4x Aero Erosion - 6 Stacks, 2x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks. Rotation time 25.00 s (the team's loop).",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Defier's Thorn R5, Windward Pilgrimage 5pc, main stats 44111 CR CR hp hp hp. Team: Mornye + Ciaccona (main DPS): 235,137 DPS for Cartethyia of 295,266 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 17x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 2x Aero Erosion - 6 Stacks, 2x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 4x Aero Erosion - 6 Stacks. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 17x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 2x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks, 2x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 4x Aero Erosion - 6 Stacks, 4x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks. Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {
@@ -370,7 +362,7 @@
     },
     {
      "order": 14,
-     "key": "BasicAttackStage1DMG",
+     "key": "SwordToAnswerWavesCallDMG",
      "type": "forteCircuit",
      "count": 1,
      "buffs": [],
@@ -378,15 +370,16 @@
     },
     {
      "order": 15,
-     "key": "BasicAttackStage2DMG",
-     "type": "forteCircuit",
+     "key": "ElementalEffectAeroErosion",
+     "type": "negativeStatus",
      "count": 1,
      "buffs": [],
-     "isDisabled": false
+     "isDisabled": false,
+     "negativeStatusStacks": 6
     },
     {
      "order": 16,
-     "key": "BasicAttackStage3DMG",
+     "key": "MidairAttack3DMG",
      "type": "forteCircuit",
      "count": 1,
      "buffs": [],
@@ -394,7 +387,7 @@
     },
     {
      "order": 17,
-     "key": "BasicAttackStage4DMG",
+     "key": "BasicAttackStage3DMG",
      "type": "forteCircuit",
      "count": 1,
      "buffs": [],
@@ -402,7 +395,7 @@
     },
     {
      "order": 18,
-     "key": "BasicAttackStage5DMG",
+     "key": "BasicAttackStage4DMG",
      "type": "forteCircuit",
      "count": 1,
      "buffs": [],
@@ -410,6 +403,31 @@
     },
     {
      "order": 19,
+     "key": "BasicAttackStage5DMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 20,
+     "key": "ElementalEffectAeroErosion",
+     "type": "negativeStatus",
+     "count": 3,
+     "buffs": [],
+     "isDisabled": false,
+     "negativeStatusStacks": 6
+    },
+    {
+     "order": 21,
+     "key": "MayTempestBreakTheTidesDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 22,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
      "count": 4,
@@ -418,41 +436,7 @@
      "negativeStatusStacks": 6
     },
     {
-     "order": 20,
-     "key": "SwordToAnswerWavesCallDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 21,
-     "key": "ElementalEffectAeroErosion",
-     "type": "negativeStatus",
-     "count": 2,
-     "buffs": [],
-     "isDisabled": false,
-     "negativeStatusStacks": 6
-    },
-    {
-     "order": 22,
-     "key": "MayTempestBreakTheTidesDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
      "order": 23,
-     "key": "ElementalEffectAeroErosion",
-     "type": "negativeStatus",
-     "count": 3,
-     "buffs": [],
-     "isDisabled": false,
-     "negativeStatusStacks": 6
-    },
-    {
-     "order": 24,
      "key": "BasicAttackStage3DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -460,7 +444,7 @@
      "isDisabled": false
     },
     {
-     "order": 25,
+     "order": 24,
      "key": "BasicAttackStage4DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -468,7 +452,7 @@
      "isDisabled": false
     },
     {
-     "order": 26,
+     "order": 25,
      "key": "BasicAttackStage5DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -476,16 +460,16 @@
      "isDisabled": false
     },
     {
-     "order": 27,
+     "order": 26,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
-     "count": 3,
+     "count": 4,
      "buffs": [],
      "isDisabled": false,
      "negativeStatusStacks": 6
     },
     {
-     "order": 28,
+     "order": 27,
      "key": "BladeofHowlingSquallDMG",
      "type": "liberation",
      "count": 1,
@@ -493,7 +477,7 @@
      "isDisabled": false
     },
     {
-     "order": 29,
+     "order": 28,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
      "count": 1,
@@ -506,12 +490,12 @@
  },
  {
   "name": "Cartethyia S6 Defier's Thorn R5 · Ciaccona + Lynae · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Defier's Thorn R5, Windward Pilgrimage 5pc, main stats 44111 CR CD hp hp hp. Team: Ciaccona + Lynae (main DPS): 242,286 DPS for Cartethyia of 299,317 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 17x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 2x Aero Erosion - 6 Stacks, 4x Aero Erosion - 6 Stacks, 4x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 17x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks, 2x Aero Erosion - 6 Stacks, 4x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks, 4x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 2x Aero Erosion - 6 Stacks. Rotation time 26.70 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Defier's Thorn R5, Windward Pilgrimage 5pc, main stats 44111 CR CD hp hp hp. Team: Ciaccona + Lynae (main DPS): 231,168 DPS for Cartethyia of 288,380 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 17x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 2x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 17x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks, 2x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 5x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks. Rotation time 26.23 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Cartethyia S6 Defier's Thorn R5 · Ciaccona + Lynae · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Defier's Thorn R5, Windward Pilgrimage 5pc, main stats 44111 CR CD hp hp hp. Team: Ciaccona + Lynae (main DPS): 242,286 DPS for Cartethyia of 299,317 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 17x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 2x Aero Erosion - 6 Stacks, 4x Aero Erosion - 6 Stacks, 4x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 17x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks, 2x Aero Erosion - 6 Stacks, 4x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks, 4x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 2x Aero Erosion - 6 Stacks. Rotation time 26.70 s (the team's loop).",
-   "duration": 26.7,
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Defier's Thorn R5, Windward Pilgrimage 5pc, main stats 44111 CR CD hp hp hp. Team: Ciaccona + Lynae (main DPS): 231,168 DPS for Cartethyia of 288,380 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 17x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 2x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 17x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks, 2x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 5x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks. Rotation time 26.23 s (the team's loop).",
+   "duration": 26.23,
    "actions": [
     {
      "order": 1,
@@ -618,55 +602,6 @@
     },
     {
      "order": 13,
-     "key": "BasicAttackStage1DMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 14,
-     "key": "BasicAttackStage2DMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 15,
-     "key": "BasicAttackStage3DMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 16,
-     "key": "BasicAttackStage4DMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 17,
-     "key": "BasicAttackStage5DMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 18,
-     "key": "ElementalEffectAeroErosion",
-     "type": "negativeStatus",
-     "count": 4,
-     "buffs": [],
-     "isDisabled": false,
-     "negativeStatusStacks": 6
-    },
-    {
-     "order": 19,
      "key": "SwordToAnswerWavesCallDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -674,7 +609,7 @@
      "isDisabled": false
     },
     {
-     "order": 20,
+     "order": 14,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
      "count": 1,
@@ -683,24 +618,15 @@
      "negativeStatusStacks": 6
     },
     {
-     "order": 21,
-     "key": "MayTempestBreakTheTidesDMG",
+     "order": 15,
+     "key": "MidairAttack3DMG",
      "type": "forteCircuit",
      "count": 1,
      "buffs": [],
      "isDisabled": false
     },
     {
-     "order": 22,
-     "key": "ElementalEffectAeroErosion",
-     "type": "negativeStatus",
-     "count": 4,
-     "buffs": [],
-     "isDisabled": false,
-     "negativeStatusStacks": 6
-    },
-    {
-     "order": 23,
+     "order": 16,
      "key": "BasicAttackStage3DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -708,7 +634,7 @@
      "isDisabled": false
     },
     {
-     "order": 24,
+     "order": 17,
      "key": "BasicAttackStage4DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -716,7 +642,7 @@
      "isDisabled": false
     },
     {
-     "order": 25,
+     "order": 18,
      "key": "BasicAttackStage5DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -724,7 +650,7 @@
      "isDisabled": false
     },
     {
-     "order": 26,
+     "order": 19,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
      "count": 3,
@@ -733,7 +659,57 @@
      "negativeStatusStacks": 6
     },
     {
-     "order": 27,
+     "order": 20,
+     "key": "MayTempestBreakTheTidesDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 21,
+     "key": "ElementalEffectAeroErosion",
+     "type": "negativeStatus",
+     "count": 5,
+     "buffs": [],
+     "isDisabled": false,
+     "negativeStatusStacks": 6
+    },
+    {
+     "order": 22,
+     "key": "BasicAttackStage3DMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 23,
+     "key": "BasicAttackStage4DMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 24,
+     "key": "BasicAttackStage5DMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 25,
+     "key": "ElementalEffectAeroErosion",
+     "type": "negativeStatus",
+     "count": 3,
+     "buffs": [],
+     "isDisabled": false,
+     "negativeStatusStacks": 6
+    },
+    {
+     "order": 26,
      "key": "BladeofHowlingSquallDMG",
      "type": "liberation",
      "count": 1,
@@ -741,10 +717,10 @@
      "isDisabled": false
     },
     {
-     "order": 28,
+     "order": 27,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
-     "count": 2,
+     "count": 3,
      "buffs": [],
      "isDisabled": false,
      "negativeStatusStacks": 6
@@ -754,11 +730,11 @@
  },
  {
   "name": "Cartethyia S6 Defier's Thorn R5 · Suisui + Ciaccona · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Defier's Thorn R5, Windward Pilgrimage 5pc, main stats 44111 CR CD hp hp hp. Team: Suisui + Ciaccona (main DPS): 180,976 DPS for Cartethyia of 208,070 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 16x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks, 2x Aero Erosion - 9 Stacks, 3x Aero Erosion - 9 Stacks, 2x Aero Erosion - 9 Stacks, 3x Aero Erosion - 9 Stacks, 2x Aero Erosion - 9 Stacks, 4x Aero Erosion - 9 Stacks, 3x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 16x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks, 2x Aero Erosion - 9 Stacks, 3x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks, 2x Aero Erosion - 9 Stacks, 3x Aero Erosion - 9 Stacks, 2x Aero Erosion - 9 Stacks, 4x Aero Erosion - 9 Stacks, 3x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks. Rotation time 25.17 s (the team's loop).",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Defier's Thorn R5, Windward Pilgrimage 5pc, main stats 44111 CR CD hp hp hp. Team: Suisui + Ciaccona (main DPS): 174,935 DPS for Cartethyia of 201,974 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 16x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks, 2x Aero Erosion - 9 Stacks, 3x Aero Erosion - 9 Stacks, 2x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks, 3x Aero Erosion - 9 Stacks, 2x Aero Erosion - 9 Stacks, 2x Aero Erosion - 9 Stacks. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 16x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks, 2x Aero Erosion - 9 Stacks, 3x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks, 2x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks, 3x Aero Erosion - 9 Stacks, 4x Aero Erosion - 9 Stacks, 2x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks, 2x Aero Erosion - 9 Stacks. Rotation time 25.17 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Cartethyia S6 Defier's Thorn R5 · Suisui + Ciaccona · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Defier's Thorn R5, Windward Pilgrimage 5pc, main stats 44111 CR CD hp hp hp. Team: Suisui + Ciaccona (main DPS): 180,976 DPS for Cartethyia of 208,070 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 16x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks, 2x Aero Erosion - 9 Stacks, 3x Aero Erosion - 9 Stacks, 2x Aero Erosion - 9 Stacks, 3x Aero Erosion - 9 Stacks, 2x Aero Erosion - 9 Stacks, 4x Aero Erosion - 9 Stacks, 3x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 16x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks, 2x Aero Erosion - 9 Stacks, 3x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks, 2x Aero Erosion - 9 Stacks, 3x Aero Erosion - 9 Stacks, 2x Aero Erosion - 9 Stacks, 4x Aero Erosion - 9 Stacks, 3x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks. Rotation time 25.17 s (the team's loop).",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Defier's Thorn R5, Windward Pilgrimage 5pc, main stats 44111 CR CD hp hp hp. Team: Suisui + Ciaccona (main DPS): 174,935 DPS for Cartethyia of 201,974 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 16x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks, 2x Aero Erosion - 9 Stacks, 3x Aero Erosion - 9 Stacks, 2x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks, 3x Aero Erosion - 9 Stacks, 2x Aero Erosion - 9 Stacks, 2x Aero Erosion - 9 Stacks. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 16x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks, 2x Aero Erosion - 9 Stacks, 3x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks, 2x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks, 3x Aero Erosion - 9 Stacks, 4x Aero Erosion - 9 Stacks, 2x Aero Erosion - 9 Stacks, 1x Aero Erosion - 9 Stacks, 2x Aero Erosion - 9 Stacks. Rotation time 25.17 s (the team's loop).",
    "duration": 25.17,
    "actions": [
     {
@@ -875,7 +851,7 @@
     },
     {
      "order": 14,
-     "key": "BasicAttackStage1DMG",
+     "key": "SwordToAnswerWavesCallDMG",
      "type": "forteCircuit",
      "count": 1,
      "buffs": [],
@@ -883,15 +859,16 @@
     },
     {
      "order": 15,
-     "key": "BasicAttackStage2DMG",
-     "type": "forteCircuit",
+     "key": "ElementalEffectAeroErosion",
+     "type": "negativeStatus",
      "count": 1,
      "buffs": [],
-     "isDisabled": false
+     "isDisabled": false,
+     "negativeStatusStacks": 9
     },
     {
      "order": 16,
-     "key": "BasicAttackStage3DMG",
+     "key": "MidairAttack3DMG",
      "type": "forteCircuit",
      "count": 1,
      "buffs": [],
@@ -899,7 +876,7 @@
     },
     {
      "order": 17,
-     "key": "BasicAttackStage4DMG",
+     "key": "BasicAttackStage3DMG",
      "type": "forteCircuit",
      "count": 1,
      "buffs": [],
@@ -907,7 +884,7 @@
     },
     {
      "order": 18,
-     "key": "BasicAttackStage5DMG",
+     "key": "BasicAttackStage4DMG",
      "type": "forteCircuit",
      "count": 1,
      "buffs": [],
@@ -915,6 +892,14 @@
     },
     {
      "order": 19,
+     "key": "BasicAttackStage5DMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 20,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
      "count": 3,
@@ -923,24 +908,7 @@
      "negativeStatusStacks": 9
     },
     {
-     "order": 20,
-     "key": "SwordToAnswerWavesCallDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
      "order": 21,
-     "key": "ElementalEffectAeroErosion",
-     "type": "negativeStatus",
-     "count": 2,
-     "buffs": [],
-     "isDisabled": false,
-     "negativeStatusStacks": 9
-    },
-    {
-     "order": 22,
      "key": "MayTempestBreakTheTidesDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -948,7 +916,7 @@
      "isDisabled": false
     },
     {
-     "order": 23,
+     "order": 22,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
      "count": 4,
@@ -957,7 +925,7 @@
      "negativeStatusStacks": 9
     },
     {
-     "order": 24,
+     "order": 23,
      "key": "BasicAttackStage3DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -965,7 +933,7 @@
      "isDisabled": false
     },
     {
-     "order": 25,
+     "order": 24,
      "key": "BasicAttackStage4DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -973,7 +941,7 @@
      "isDisabled": false
     },
     {
-     "order": 26,
+     "order": 25,
      "key": "BasicAttackStage5DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -981,16 +949,16 @@
      "isDisabled": false
     },
     {
-     "order": 27,
+     "order": 26,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
-     "count": 3,
+     "count": 2,
      "buffs": [],
      "isDisabled": false,
      "negativeStatusStacks": 9
     },
     {
-     "order": 28,
+     "order": 27,
      "key": "BladeofHowlingSquallDMG",
      "type": "liberation",
      "count": 1,
@@ -998,7 +966,7 @@
      "isDisabled": false
     },
     {
-     "order": 29,
+     "order": 28,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
      "count": 1,
@@ -1007,10 +975,10 @@
      "negativeStatusStacks": 9
     },
     {
-     "order": 30,
+     "order": 29,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
-     "count": 1,
+     "count": 2,
      "buffs": [],
      "isDisabled": false,
      "negativeStatusStacks": 9
@@ -1020,12 +988,12 @@
  },
  {
   "name": "Cartethyia S6 Defier's Thorn R5 · Ciaccona + Lynae · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Defier's Thorn R5, Windward Pilgrimage 5pc, main stats 44111 CR CD hp hp hp. Team: Ciaccona + Lynae (main DPS): 178,214 DPS for Cartethyia of 209,014 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 17x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 2x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 2x Aero Erosion - 6 Stacks, 4x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 17x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks, 2x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 2x Aero Erosion - 6 Stacks, 4x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 2x Aero Erosion - 6 Stacks. Rotation time 26.63 s (the team's loop).",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Defier's Thorn R5, Windward Pilgrimage 5pc, main stats 44111 CR CD hp hp hp. Team: Ciaccona + Lynae (main DPS): 170,691 DPS for Cartethyia of 201,967 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 17x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 2x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 2x Aero Erosion - 6 Stacks. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 17x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks, 2x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 4x Aero Erosion - 6 Stacks, 2x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks. Rotation time 26.17 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Cartethyia S6 Defier's Thorn R5 · Ciaccona + Lynae · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Defier's Thorn R5, Windward Pilgrimage 5pc, main stats 44111 CR CD hp hp hp. Team: Ciaccona + Lynae (main DPS): 178,214 DPS for Cartethyia of 209,014 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 17x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 2x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 2x Aero Erosion - 6 Stacks, 4x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 17x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks, 2x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 2x Aero Erosion - 6 Stacks, 4x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 2x Aero Erosion - 6 Stacks. Rotation time 26.63 s (the team's loop).",
-   "duration": 26.63,
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Defier's Thorn R5, Windward Pilgrimage 5pc, main stats 44111 CR CD hp hp hp. Team: Ciaccona + Lynae (main DPS): 170,691 DPS for Cartethyia of 201,967 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 17x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 2x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 2x Aero Erosion - 6 Stacks. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 17x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks, 2x Aero Erosion - 6 Stacks, 1x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks, 4x Aero Erosion - 6 Stacks, 2x Aero Erosion - 6 Stacks, 3x Aero Erosion - 6 Stacks. Rotation time 26.17 s (the team's loop).",
+   "duration": 26.17,
    "actions": [
     {
      "order": 1,
@@ -1132,7 +1100,7 @@
     },
     {
      "order": 13,
-     "key": "BasicAttackStage1DMG",
+     "key": "SwordToAnswerWavesCallDMG",
      "type": "forteCircuit",
      "count": 1,
      "buffs": [],
@@ -1140,15 +1108,16 @@
     },
     {
      "order": 14,
-     "key": "BasicAttackStage2DMG",
-     "type": "forteCircuit",
+     "key": "ElementalEffectAeroErosion",
+     "type": "negativeStatus",
      "count": 1,
      "buffs": [],
-     "isDisabled": false
+     "isDisabled": false,
+     "negativeStatusStacks": 6
     },
     {
      "order": 15,
-     "key": "BasicAttackStage3DMG",
+     "key": "MidairAttack3DMG",
      "type": "forteCircuit",
      "count": 1,
      "buffs": [],
@@ -1156,7 +1125,7 @@
     },
     {
      "order": 16,
-     "key": "BasicAttackStage4DMG",
+     "key": "BasicAttackStage3DMG",
      "type": "forteCircuit",
      "count": 1,
      "buffs": [],
@@ -1164,7 +1133,7 @@
     },
     {
      "order": 17,
-     "key": "BasicAttackStage5DMG",
+     "key": "BasicAttackStage4DMG",
      "type": "forteCircuit",
      "count": 1,
      "buffs": [],
@@ -1172,6 +1141,14 @@
     },
     {
      "order": 18,
+     "key": "BasicAttackStage5DMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 19,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
      "count": 3,
@@ -1180,24 +1157,7 @@
      "negativeStatusStacks": 6
     },
     {
-     "order": 19,
-     "key": "SwordToAnswerWavesCallDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
      "order": 20,
-     "key": "ElementalEffectAeroErosion",
-     "type": "negativeStatus",
-     "count": 2,
-     "buffs": [],
-     "isDisabled": false,
-     "negativeStatusStacks": 6
-    },
-    {
-     "order": 21,
      "key": "MayTempestBreakTheTidesDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -1205,7 +1165,7 @@
      "isDisabled": false
     },
     {
-     "order": 22,
+     "order": 21,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
      "count": 4,
@@ -1214,7 +1174,7 @@
      "negativeStatusStacks": 6
     },
     {
-     "order": 23,
+     "order": 22,
      "key": "BasicAttackStage3DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -1222,7 +1182,7 @@
      "isDisabled": false
     },
     {
-     "order": 24,
+     "order": 23,
      "key": "BasicAttackStage4DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -1230,7 +1190,7 @@
      "isDisabled": false
     },
     {
-     "order": 25,
+     "order": 24,
      "key": "BasicAttackStage5DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -1238,16 +1198,16 @@
      "isDisabled": false
     },
     {
-     "order": 26,
+     "order": 25,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
-     "count": 3,
+     "count": 2,
      "buffs": [],
      "isDisabled": false,
      "negativeStatusStacks": 6
     },
     {
-     "order": 27,
+     "order": 26,
      "key": "BladeofHowlingSquallDMG",
      "type": "liberation",
      "count": 1,
@@ -1255,10 +1215,10 @@
      "isDisabled": false
     },
     {
-     "order": 28,
+     "order": 27,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
-     "count": 2,
+     "count": 3,
      "buffs": [],
      "isDisabled": false,
      "negativeStatusStacks": 6

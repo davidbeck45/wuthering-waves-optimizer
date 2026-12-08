@@ -473,11 +473,11 @@
  },
  {
   "name": "Lynae S0 Spectrum Blaster R1 · Mornye + Aemeath · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Spectrum Blaster R1, Moonlit Clouds 5pc + Impermanence Heron, main stats 43311 CD ATK Spectro atk atk. Team: Mornye + Aemeath: 19,593 DPS for Lynae of 265,883 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Rotation time 25.70 s (the team's loop).",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Spectrum Blaster R1, Moonlit Clouds 5pc + Impermanence Heron, main stats 43311 CR ATK Spectro atk atk. Team: Mornye + Aemeath: 19,518 DPS for Lynae of 265,808 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Rotation time 25.70 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Lynae S0 Spectrum Blaster R1 · Mornye + Aemeath · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Spectrum Blaster R1, Moonlit Clouds 5pc + Impermanence Heron, main stats 43311 CD ATK Spectro atk atk. Team: Mornye + Aemeath: 19,593 DPS for Lynae of 265,883 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Rotation time 25.70 s (the team's loop).",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Spectrum Blaster R1, Moonlit Clouds 5pc + Impermanence Heron, main stats 43311 CR ATK Spectro atk atk. Team: Mornye + Aemeath: 19,518 DPS for Lynae of 265,808 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Rotation time 25.70 s (the team's loop).",
    "duration": 25.7,
    "actions": [
     {
@@ -583,11 +583,11 @@
  },
  {
   "name": "Lynae S0 Spectrum Blaster R1 · Mornye + Jinhsi · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Spectrum Blaster R1, Moonlit Clouds 5pc + Impermanence Heron, main stats 43311 CD Spectro Spectro atk atk. Team: Mornye + Jinhsi: 18,795 DPS for Lynae of 86,504 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Rotation time 24.97 s (the team's loop).",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Spectrum Blaster R1, Moonlit Clouds 5pc + Impermanence Heron, main stats 43311 CD Spectro Spectro atk atk. Team: Mornye + Jinhsi: 18,723 DPS for Lynae of 86,432 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Rotation time 24.97 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Lynae S0 Spectrum Blaster R1 · Mornye + Jinhsi · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Spectrum Blaster R1, Moonlit Clouds 5pc + Impermanence Heron, main stats 43311 CD Spectro Spectro atk atk. Team: Mornye + Jinhsi: 18,795 DPS for Lynae of 86,504 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Rotation time 24.97 s (the team's loop).",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Spectrum Blaster R1, Moonlit Clouds 5pc + Impermanence Heron, main stats 43311 CD Spectro Spectro atk atk. Team: Mornye + Jinhsi: 18,723 DPS for Lynae of 86,432 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Rotation time 24.97 s (the team's loop).",
    "duration": 24.97,
    "actions": [
     {

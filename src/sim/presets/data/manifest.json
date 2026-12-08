@@ -10,9 +10,9 @@
   "s6r5mdps": "S6R5 DPS \u00b7 S0R1 team",
   "s6r1mdps": "S6R1 DPS \u00b7 S0R1 team"
  },
- "generatedAt": "2026-12-06T23:56:58+00:00",
- "wuwaCalcCommit": "c89fa3c",
- "appCommit": "34eb01e6",
+ "generatedAt": "2026-12-08T23:32:29+00:00",
+ "wuwaCalcCommit": "fd153a4",
+ "appCommit": "ade4f0aa",
  "characters": [
   "Aalto",
   "Aemeath",
@@ -81,14 +81,14 @@
  "mapping": {
   "rotations": {
    "unmatched": 0,
-   "rotations:s6r5": 136,
-   "renamedForApp": 49,
+   "rotations:s6r5": 137,
+   "renamedForApp": 47,
    "deduped": 239,
-   "rotations:s6r5mdps": 76,
+   "rotations:s6r5mdps": 75,
    "rotations:s6r1mdps": 17
   },
   "teams": {
-   "skippedNotInApp": 797,
+   "skippedNotInApp": 819,
    "unmatched": 0,
    "teams:s6r5": 92,
    "teams:s6r5mdps": 92,

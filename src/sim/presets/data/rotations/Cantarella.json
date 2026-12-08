@@ -119,11 +119,11 @@
  },
  {
   "name": "Cantarella S6 Whispers of Sirens R5 · Phrolova + Roccia · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Whispers of Sirens R5, Rejuvenating Glow 5pc, main stats 43311 CR ER Havoc atk atk. Team: Phrolova + Roccia: 46,835 DPS for Cantarella of 248,993 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Rotation time 25.17 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Whispers of Sirens R5, Rejuvenating Glow 5pc, main stats 43311 CR Havoc ER atk atk. Team: Phrolova + Roccia: 46,835 DPS for Cantarella of 248,993 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Rotation time 25.17 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Cantarella S6 Whispers of Sirens R5 · Phrolova + Roccia · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Whispers of Sirens R5, Rejuvenating Glow 5pc, main stats 43311 CR ER Havoc atk atk. Team: Phrolova + Roccia: 46,835 DPS for Cantarella of 248,993 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Rotation time 25.17 s (the team's loop).",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Whispers of Sirens R5, Rejuvenating Glow 5pc, main stats 43311 CR Havoc ER atk atk. Team: Phrolova + Roccia: 46,835 DPS for Cantarella of 248,993 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Rotation time 25.17 s (the team's loop).",
    "duration": 25.17,
    "actions": [
     {
@@ -237,11 +237,11 @@
  },
  {
   "name": "Cantarella S6 Whispers of Sirens R5 · Phrolova + Shorekeeper · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Whispers of Sirens R5, Midnight Veil 5pc, main stats 43311 CR ER Havoc atk atk. Team: Phrolova + Shorekeeper: 44,827 DPS for Cantarella of 257,446 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Whispers of Sirens R5, Midnight Veil 5pc, main stats 43311 CR Havoc ER atk atk. Team: Phrolova + Shorekeeper: 44,827 DPS for Cantarella of 257,446 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Cantarella S6 Whispers of Sirens R5 · Phrolova + Shorekeeper · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Whispers of Sirens R5, Midnight Veil 5pc, main stats 43311 CR ER Havoc atk atk. Team: Phrolova + Shorekeeper: 44,827 DPS for Cantarella of 257,446 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Whispers of Sirens R5, Midnight Veil 5pc, main stats 43311 CR Havoc ER atk atk. Team: Phrolova + Shorekeeper: 44,827 DPS for Cantarella of 257,446 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {
@@ -355,11 +355,11 @@
  },
  {
   "name": "Cantarella S0 Whispers of Sirens R1 · Shorekeeper + Havoc Rover · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Whispers of Sirens R1, Midnight Veil 5pc, main stats 43311 CR ER Havoc atk atk. Team: Shorekeeper + Havoc Rover: 11,531 DPS for Cantarella of 48,098 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Whispers of Sirens R1, Midnight Veil 5pc, main stats 43311 CR Havoc ER atk atk. Team: Shorekeeper + Havoc Rover: 11,531 DPS for Cantarella of 48,098 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Cantarella S0 Whispers of Sirens R1 · Shorekeeper + Havoc Rover · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Whispers of Sirens R1, Midnight Veil 5pc, main stats 43311 CR ER Havoc atk atk. Team: Shorekeeper + Havoc Rover: 11,531 DPS for Cantarella of 48,098 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Whispers of Sirens R1, Midnight Veil 5pc, main stats 43311 CR Havoc ER atk atk. Team: Shorekeeper + Havoc Rover: 11,531 DPS for Cantarella of 48,098 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Rotation time 25.00 s (the team's loop).",
    "duration": 25,
    "actions": [
     {
@@ -583,11 +583,11 @@
  },
  {
   "name": "Cantarella S0 Whispers of Sirens R1 · Phrolova + Roccia · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Whispers of Sirens R1, Rejuvenating Glow 5pc, main stats 43311 CR ER Havoc atk atk. Team: Phrolova + Roccia: 11,244 DPS for Cantarella of 182,071 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Rotation time 25.42 s (the team's loop).",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Whispers of Sirens R1, Rejuvenating Glow 5pc, main stats 43311 CR Havoc ER atk atk. Team: Phrolova + Roccia: 11,244 DPS for Cantarella of 182,071 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Rotation time 25.42 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Cantarella S0 Whispers of Sirens R1 · Phrolova + Roccia · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Whispers of Sirens R1, Rejuvenating Glow 5pc, main stats 43311 CR ER Havoc atk atk. Team: Phrolova + Roccia: 11,244 DPS for Cantarella of 182,071 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Rotation time 25.42 s (the team's loop).",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Whispers of Sirens R1, Rejuvenating Glow 5pc, main stats 43311 CR Havoc ER atk atk. Team: Phrolova + Roccia: 11,244 DPS for Cantarella of 182,071 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Rotation time 25.42 s (the team's loop).",
    "duration": 25.42,
    "actions": [
     {

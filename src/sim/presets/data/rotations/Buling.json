@@ -134,6 +134,150 @@
   }
  },
  {
+  "name": "Buling S6 Variation R5 · Chisa + Cartethyia · S6R5 (wuwa_calc)",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Variation R5, Rejuvenating Glow 5pc, main stats 43311 CD ER ER atk atk. Team: Chisa + Cartethyia: 3,499 DPS for Buling of 185,311 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Electro Flare - 12 Stacks, 1x Electro Flare - 13 Stacks, 1x Electro Rage - 1 Stack, 1x Electro Flare - 12 Stacks, 1x Electro Flare - 10 Stacks, 1x Electro Flare - 11 Stacks. Rotation time 27.53 s (the team's loop).",
+  "author": "Riley31415 (wuwa_calc)",
+  "data": {
+   "name": "Buling S6 Variation R5 · Chisa + Cartethyia · S6R5 (wuwa_calc)",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Variation R5, Rejuvenating Glow 5pc, main stats 43311 CD ER ER atk atk. Team: Chisa + Cartethyia: 3,499 DPS for Buling of 185,311 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Electro Flare - 12 Stacks, 1x Electro Flare - 13 Stacks, 1x Electro Rage - 1 Stack, 1x Electro Flare - 12 Stacks, 1x Electro Flare - 10 Stacks, 1x Electro Flare - 11 Stacks. Rotation time 27.53 s (the team's loop).",
+   "duration": 27.53,
+   "actions": [
+    {
+     "order": 1,
+     "key": "SummonandSmiteDMG",
+     "type": "intro",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 2,
+     "key": "ThunderTalismanDMG",
+     "type": "skill",
+     "count": 2,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 3,
+     "key": "Stage4DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 4,
+     "key": "MidairAttackDMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 5,
+     "key": "ElementalEffectElectroFlare",
+     "type": "negativeStatus",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "negativeStatusStacks": 12,
+     "electroRageStacks": 0
+    },
+    {
+     "order": 6,
+     "key": "Stage1DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 7,
+     "key": "Stage2DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 8,
+     "key": "HeavyAttackThunderOverMountainDMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 9,
+     "key": "FallacyOfNoReturnDiffraction",
+     "type": "echoAttacks",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "mainEcho": "FallacyOfNoReturn",
+     "mainEchoRank": 5
+    },
+    {
+     "order": 10,
+     "key": "FlashingThunderSpellHarmonyDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 11,
+     "key": "FiveThundersSpellArrayContinuousDMG",
+     "type": "forteCircuit",
+     "count": 24,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 12,
+     "key": "ElementalEffectElectroFlare",
+     "type": "negativeStatus",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "negativeStatusStacks": 13,
+     "electroRageStacks": 1
+    },
+    {
+     "order": 13,
+     "key": "ElementalEffectElectroFlare",
+     "type": "negativeStatus",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "negativeStatusStacks": 12,
+     "electroRageStacks": 0
+    },
+    {
+     "order": 14,
+     "key": "ElementalEffectElectroFlare",
+     "type": "negativeStatus",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "negativeStatusStacks": 10,
+     "electroRageStacks": 0
+    },
+    {
+     "order": 15,
+     "key": "ElementalEffectElectroFlare",
+     "type": "negativeStatus",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "negativeStatusStacks": 11,
+     "electroRageStacks": 0
+    }
+   ]
+  }
+ },
+ {
   "name": "Buling S6 Variation R5 · Chisa + Xuanling · S6R5 (wuwa_calc)",
   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Variation R5, Rejuvenating Glow 5pc, main stats 43311 CD ER ER atk atk. Team: Chisa + Xuanling: 3,474 DPS for Buling of 268,479 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Electro Flare - 13 Stacks, 1x Electro Flare - 13 Stacks, 1x Electro Rage - 1 Stack, 1x Electro Flare - 12 Stacks, 1x Electro Flare - 10 Stacks, 1x Electro Flare - 11 Stacks. Rotation time 27.68 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
@@ -278,13 +422,13 @@
   }
  },
  {
-  "name": "Buling S6 Variation R5 · Chisa + Cartethyia · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Variation R5, Rejuvenating Glow 5pc, main stats 43311 CD ER ER atk atk. Team: Chisa + Cartethyia: 3,398 DPS for Buling of 200,683 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Electro Flare - 11 Stacks, 1x Electro Flare - 13 Stacks, 1x Electro Flare - 12 Stacks, 1x Electro Flare - 10 Stacks, 1x Electro Flare - 11 Stacks, 1x Electro Flare - 9 Stacks. Rotation time 29.13 s (the team's loop).",
+  "name": "Buling S6 Variation R1 · Chisa + Cartethyia · S6R5 DPS · S0R1 team (wuwa_calc)",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Variation R1, Rejuvenating Glow 5pc, main stats 43311 CD ER ER atk atk. Team: Chisa + Cartethyia: 2,515 DPS for Buling of 129,429 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Electro Flare - 13 Stacks, 1x Electro Flare - 13 Stacks, 1x Electro Rage - 1 Stack, 1x Electro Flare - 12 Stacks, 1x Electro Flare - 10 Stacks, 1x Electro Flare - 9 Stacks. Rotation time 27.70 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
-   "name": "Buling S6 Variation R5 · Chisa + Cartethyia · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Variation R5, Rejuvenating Glow 5pc, main stats 43311 CD ER ER atk atk. Team: Chisa + Cartethyia: 3,398 DPS for Buling of 200,683 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Electro Flare - 11 Stacks, 1x Electro Flare - 13 Stacks, 1x Electro Flare - 12 Stacks, 1x Electro Flare - 10 Stacks, 1x Electro Flare - 11 Stacks, 1x Electro Flare - 9 Stacks. Rotation time 29.13 s (the team's loop).",
-   "duration": 29.13,
+   "name": "Buling S6 Variation R1 · Chisa + Cartethyia · S6R5 DPS · S0R1 team (wuwa_calc)",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Variation R1, Rejuvenating Glow 5pc, main stats 43311 CD ER ER atk atk. Team: Chisa + Cartethyia: 2,515 DPS for Buling of 129,429 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Electro Flare - 13 Stacks, 1x Electro Flare - 13 Stacks, 1x Electro Rage - 1 Stack, 1x Electro Flare - 12 Stacks, 1x Electro Flare - 10 Stacks, 1x Electro Flare - 9 Stacks. Rotation time 27.70 s (the team's loop).",
+   "duration": 27.7,
    "actions": [
     {
      "order": 1,
@@ -320,6 +464,16 @@
     },
     {
      "order": 5,
+     "key": "ElementalEffectElectroFlare",
+     "type": "negativeStatus",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "negativeStatusStacks": 13,
+     "electroRageStacks": 0
+    },
+    {
+     "order": 6,
      "key": "Stage1DMG",
      "type": "basic",
      "count": 1,
@@ -327,22 +481,12 @@
      "isDisabled": false
     },
     {
-     "order": 6,
+     "order": 7,
      "key": "Stage2DMG",
      "type": "basic",
      "count": 1,
      "buffs": [],
      "isDisabled": false
-    },
-    {
-     "order": 7,
-     "key": "ElementalEffectElectroFlare",
-     "type": "negativeStatus",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false,
-     "negativeStatusStacks": 11,
-     "electroRageStacks": 0
     },
     {
      "order": 8,
@@ -386,7 +530,7 @@
      "buffs": [],
      "isDisabled": false,
      "negativeStatusStacks": 13,
-     "electroRageStacks": 0
+     "electroRageStacks": 1
     },
     {
      "order": 13,
@@ -410,16 +554,6 @@
     },
     {
      "order": 15,
-     "key": "ElementalEffectElectroFlare",
-     "type": "negativeStatus",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false,
-     "negativeStatusStacks": 11,
-     "electroRageStacks": 0
-    },
-    {
-     "order": 16,
      "key": "ElementalEffectElectroFlare",
      "type": "negativeStatus",
      "count": 1,
