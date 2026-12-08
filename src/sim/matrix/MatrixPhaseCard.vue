@@ -42,7 +42,7 @@
       </section>
 
       <details v-for="m in detail.modes" :key="m.name" class="mxp__mode" :data-test-matrix-phase-mode="m.name">
-        <summary class="mxp__summary mxp__summary--small">{{ m.name }}<span class="opacity-70 font-normal"> · {{ m.teamLimit ? `at most ${m.teamLimit} teams` : "any number of teams" }}</span></summary>
+        <summary class="mxp__summary mxp__summary--small"><span class="min-w-0">{{ m.name }}<span class="opacity-70 font-normal"> · {{ m.teamLimit ? `at most ${m.teamLimit} teams` : "any number of teams" }}</span></span></summary>
         <div class="flex flex-col gap-3 pt-1">
           <section v-if="m.circuits.length">
             <h4 class="mxp__h">Power Circuits<span v-if="m.circuitPicks" class="normal-case tracking-normal font-normal"> (you pick {{ m.circuitPicks }})</span></h4>
