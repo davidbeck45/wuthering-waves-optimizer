@@ -7808,3 +7808,18 @@ so it is right on the morning a season changes without a build. No engine, no wo
   teams his old `orSupport()` rule dropped quietly now run (Baizhi with Aero Rover · Sigrika, Electro Rover ·
   Aemeath, Aalto · Cartethyia, Brant · Carlotta). A team whose member cannot fill the bar now throws inside his solve,
   which his `solveTeam` catches into an error row: the seam still words it as one team's sentence (`refusedRun`).
+
+## Stock presets, briefs and breakpoints on Riley's 2aeccb8 (batch 26, lane "regen", 2026-12-08)
+
+- **A loadout's main-stat list now ends in builds the kit does not name.** Since 20c7af0 Riley's `mainstatOptions()`
+  appends Energy Regen 3-cost builds to every list that names none (`erFallback(build)` marks them) and his solver
+  offers one only to a member whose bar the spread's ER rolls cannot fill. He took `ER3` out of about 25 kits' own
+  lists at the same time. The briefs (`kits.json` `layouts`, the "Main-stat layouts searched" line) count the kit's
+  own list, as his page does (`listedMainstats`): 27 loadouts read 9 where they read 15.
+- **A run can carry a warning** (`TeamRun.warning`: a member short of their Energy bar or Crit Rate floor, figures
+  standing). `export_rotations.mjs` writes it and counts it: 0 warned runs at every state on 2aeccb8, so no stock loop
+  or brief line describes a run his engine warns on. A solve whose member cannot fill the bar throws now; the
+  generators run each team on its shipped picks and never hit it.
+- Counts unchanged: 229 stock loops on 57 characters and 185 teams; fixture 65 loops of 22 resonators; breakpoints 57
+  resonators (only Chisa's team counts moved); briefs 57, 284 builds. The Cartethyia, Chisa and Aero Rover retimes
+  moved 20 characters' loops and swapped one stock team (Cartethyia · Mornye + Chisa → Cartethyia · Ciaccona + Lynae).
