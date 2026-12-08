@@ -56,6 +56,7 @@
             </span>
             <span v-else-if="plans?.rileyNote" class="bt-chip bt-chip--muted" data-test-build-team-riley-note>{{ plans.rileyNote }}</span>
           </div>
+          <p v-if="plans?.riley && plans.rileyWarning" class="bt-team__warning" role="note" data-test-build-team-riley-warning>{{ plans.rileyWarning }}</p>
         </div>
         <RouterLink to="/build-team" class="btn btn-ghost btn-sm bt-team__change" data-test-build-team-change>Change team</RouterLink>
       </section>

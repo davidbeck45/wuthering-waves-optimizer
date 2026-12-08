@@ -2,7 +2,7 @@
 // compositions, else from Ryan's curated echo presets. Shared by the page (rileyClient, the solver worker) and the
 // CLI (rileyHeadless): the seam is passed in as `RileySource`, so this module never loads his engine itself.
 import { getCharByName } from "../../characters/characters";
-import type { MineSolve, RileyPick, RunLite } from "../engine/rileyRun";
+import { warningLine, type MineSolve, type RileyPick, type RunLite } from "../engine/rileyRun";
 import { sameKit } from "../rankings/rileyNames";
 import { emptyPlan, planFromCurrent, planFromPreset, planFromRiley, type MemberPlan, type PresetEcho } from "./rileyPlan";
 
@@ -24,6 +24,9 @@ export interface TeamPlans {
   rileyNote: string | null;
   /** the keys his list has for these three */
   teamKeys: string[];
+  /** his warning on that row, as the page's line (`warningLine`): a member cannot fill their Energy bar with the ER
+   *  rolls a spread carries, or shows under their Crit Rate floor; `dpsMine` stands but assumes the rotation as listed */
+  rileyWarning: string | null;
   /** Riley's DPS for the team at the account today, and in his High Invest spread on the same team key */
   dpsMine: number | null;
   dpsHigh: number | null;
@@ -105,5 +108,6 @@ export async function plansForTeam(
       plans[slot] = preset.source !== "none" ? preset : options.currentEchoes ? planFromCurrent(id, options.currentEchoes(id), slot === 0) : preset;
     }
   }
-  return { plans, riley: best, rileyNote, teamKeys, dpsMine: best?.best?.total ?? null, dpsHigh };
+  const warned = best?.best?.warning ?? run?.warning ?? null;
+  return { plans, riley: best, rileyNote, rileyWarning: warned ? warningLine(warned) : null, teamKeys, dpsMine: best?.best?.total ?? null, dpsHigh };
 }

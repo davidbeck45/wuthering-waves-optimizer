@@ -63,3 +63,24 @@ describe("wuwa_calc's pick reaches a Rover in the form the account plays", () =>
     expect(plans[0]!.source).not.toBe("riley");
   });
 });
+
+describe("wuwa_calc's warning on the row (his 20c7af0)", () => {
+  const warned = (warning?: string, runWarning?: string): RileySource => ({
+    ...riley,
+    solveMine: async () => [{ teamKey: "t77", names: ["Aero Rover", "Suisui", "Cartethyia"], appKeys: ["RoverAeroFemale", "Suisui", "Cartethyia"], status: "ok", fieldable: true, best: { rowKey: "t77-x", picks: [], total: 134_176, bySlot: {}, seconds: 25, members: [rover, suisui, cartethyia], ...(warning ? { warning } : {}) } } satisfies MineSolve],
+    tracedRun: async () => ({ needs: {}, ...(runWarning ? { warning: runWarning } : {}) }) as unknown as RunLite,
+  });
+
+  it("reaches the page as one plain line, the DPS left standing", async () => {
+    const out = await plansForTeam(["Cartethyia", "RoverAeroFemale", "Suisui"], warned("Suisui on 43311 HP ATK ATK hp hp cannot fill their Energy bar using 5 ER rolls."), { high: false });
+    expect(out.dpsMine).toBe(134_176);
+    expect(out.rileyWarning).toBe("wuwa_calc warns: Suisui on 43311 HP ATK ATK hp hp cannot fill their Energy bar using 5 ER rolls. Its DPS assumes every Liberation is cast on time anyway.");
+  });
+
+  it("reads the traced run's when the row has none, and says nothing when neither has one", async () => {
+    expect((await plansForTeam(["Cartethyia", "RoverAeroFemale", "Suisui"], warned(undefined, "Cartethyia on 43311 CR Aero Aero atk atk shows under their 50% Crit Rate"), { high: false })).rileyWarning).toBe(
+      "wuwa_calc warns: Cartethyia on 43311 CR Aero Aero atk atk shows under their 50% Crit Rate. Its DPS assumes every Liberation is cast on time anyway.",
+    );
+    expect((await plansForTeam(["Cartethyia", "RoverAeroFemale", "Suisui"], warned(), { high: false })).rileyWarning).toBeNull();
+  });
+});

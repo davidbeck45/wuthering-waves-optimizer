@@ -170,6 +170,16 @@
 .bt-team__change {
   flex: 0 0 auto;
 }
+/* wuwa_calc's run warning (his 20c7af0): the DPS stands but the rotation cannot be played as listed */
+.bt-team__warning {
+  margin: 0;
+  padding-left: 0.5rem;
+  border-left: 3px solid oklch(var(--wa));
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: oklch(var(--bc) / 0.85);
+  overflow-wrap: anywhere;
+}
 
 /* chips */
 .bt-chip {

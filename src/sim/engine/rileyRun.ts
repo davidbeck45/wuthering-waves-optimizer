@@ -286,6 +286,10 @@ function runOrRefuse(E: RileyEngine, teamKey: string, members: any[], combos: an
 export const warningOf = (from: { warning?: unknown } | null | undefined): { warning?: string } =>
   (typeof from?.warning === "string" && from.warning ? { warning: from.warning } : {});
 
+/** His warning as the one plain line a page shows beside the figure (Build a team, the Tower check, the CLI). */
+export const warningLine = (warning: string): string =>
+  `wuwa_calc warns: ${warning.trim().replace(/\.?$/, ".")} Its DPS assumes every Liberation is cast on time anyway.`;
+
 /** A throw of his, worded for a player: a `RunError` (reason "error") naming the team's three. A `RunError` of the
  *  seam's own passes through untouched. */
 export function refusedRun(e: unknown, members: Array<{ name: unknown }>): RunError {

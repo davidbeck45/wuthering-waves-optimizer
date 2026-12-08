@@ -436,7 +436,7 @@ export function registerPlusCommands(program: Command): void {
         return printJson({
           export: exp.path,
           teamName: out.team.name,
-          riley: plans.riley ? { teamKey: plans.riley.teamKey, dpsMine: plans.dpsMine, dpsHigh: plans.dpsHigh } : { note: plans.rileyNote },
+          riley: plans.riley ? { teamKey: plans.riley.teamKey, dpsMine: plans.dpsMine, dpsHigh: plans.dpsHigh, ...(plans.rileyWarning ? { warning: plans.rileyWarning } : {}) } : { note: plans.rileyNote },
           plans: plans.plans,
           ...result,
           defaultSave: out.defaultSave,

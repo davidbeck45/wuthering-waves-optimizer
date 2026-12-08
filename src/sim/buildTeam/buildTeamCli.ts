@@ -90,6 +90,7 @@ export function printBuildTeam(out: { team: TeamSpec; plans: TeamPlans; result: 
   const lines: string[] = [];
   lines.push(`${team.name}${team.id ? "" : " (not a saved team)"}`);
   lines.push(plans.riley ? `wuwa_calc ${plans.riley.teamKey} at your account: ${int(plans.dpsMine ?? 0)} DPS${plans.dpsHigh ? ` · High Invest ${int(plans.dpsHigh)} DPS` : ""}` : plans.rileyNote ?? "");
+  if (plans.riley && plans.rileyWarning) lines.push(plans.rileyWarning);
   lines.push(`Objective: ${result.objectiveKind === "team" ? "the team's own rotation" : "each member's best rotation"} · priority ${result.order.map((s) => characterDisplayName(team.characterIds[s] ?? "")).join(" > ")} · ${result.ordersTried} order(s) tried · ${result.swaps.length} swap(s) · ${(result.ms / 1000).toFixed(1)} s`);
   lines.push("");
   const rows: string[][] = [["Member", "Plan", "Before", "After", "Δ", "ER now", "ER after", "Need", "Echoes (source)"]];
