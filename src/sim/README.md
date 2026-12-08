@@ -2465,6 +2465,35 @@ full at…" / "What ends today?" commands that read `useToday()`; "Explain" coul
 links to `/endgame` as soon as that route exists (`router.resolve` check — the toa-clear track adds it); an ER check
 (er-check track) has no place on this page.
 
+### The endgame rows read the game's own season lists (batch 24, lane `today`, 2026-12-07)
+
+- What reads the game-data feed (`src/sim/gameData`, once a day through its cache; the page asks, the `/account` card
+  reads what is held): the Tower of Adversity and Whimpering Wastes season lists (`TOA_SEASONS`, `WASTES_SEASONS`) and
+  the Matrix phase list (`MATRIX_PHASES`). Module-level in `useToday.ts`, so the page and the card share one read; a
+  failed read is not asked again in that tab for 15 minutes.
+- `cycleFeed.ts` `resolveCycle` decides each cycle row's window, one source per row: the feed's season running now on
+  the player's server clock (`currentWindow`, never the feed's own `current` flag), else the rules' anchor
+  (`cycleWindow`, as before). No list, no running season (past its end, a gap) or a running season shorter than 7 days
+  or longer than 60: the anchor. `useToday`'s `cycles` is the ONE list every reader takes — the Endgame card, Ending
+  soon (`cyclesEndingSoon`), the timeline, the checklist's cycle items (`ChecklistContext.cycles`) and the Tower line
+  (`toaLineOf`) — so the page never shows two dates for one reset. The `.ics` export carries no cycle (events and
+  Waveplates only), so nothing moved there.
+- With the feed's window: the season number (the Wastes row gains one), the exact reset, "From game data" in place of
+  the "check in game" chip (a 40 px line on a phone, the chip's own height), and "then Season N" beside the reset when
+  the list dates the next season from this reset (left out under 640 px: no room). With the anchor's window: exactly
+  what the row showed before, chip included. The anchors and their sources stay in `rules.json`: they are the fallback.
+- A disagreement (both sources, next resets more than an hour apart): the feed's dates, and "Game data · the usual
+  28 days would end <date>" in the chip's place. Nothing hides it.
+- The Matrix row names the phase as the game data spells it ("S2 Phase 4", "S2 Phase Two") — the phase the row already
+  counts from the live version, in the cycle `rules.json` names (name and number). No name when the list holds more
+  phases for that cycle than the rules count. The feed gives the Matrix no dates: every date there stays the rules'.
+- The weekly Gateway cycles (`GATEWAY_CYCLES`) are not used: all 95 weeks the feed listed on 2026-12-07 run Monday to
+  Monday, the same as the weekly reset the page already computes.
+- No jump when the answer lands: the source line takes the chip's height, and a number or name still to come keeps its
+  room unseen (`.td-eg__room`). `cypress/e2e/todayGameData.cy.ts` measures the rows at 1000, 412 and 360 px, on the
+  Asia and America servers across the hours one has Season 43 and the other 42, a list a week off the anchor, and the
+  feed malformed or down (the anchors and the chip, no error line: the data is a refinement, a quiet page is right).
+
 ## Weapon value — `/weapons`, `src/sim/weaponValue/` (batch 2, track "weapon-value", 2026-10-26)
 
 "How much does X's signature add?" across the whole roster, on the player's own builds and teams: one bar per set-up
