@@ -38,7 +38,6 @@ import { importTeamFromRankings, notInApp, type ImportResult } from "./importFro
 import { runSync, type SolvedBest, type SyncReport, type TeamLike } from "./syncTeams";
 import { spreadOf } from "../display/numberBasis";
 import { rosterOf, type RosterEntry } from "./filterChips";
-import { bareNamesToBuilds, bothCostBuilds, carryCostBuilds, costBuiltOf } from "./costTags";
 import { legacyRoleHash } from "./roleLinks";
 import { COST_CODE } from "../kits/kits";
 import { compareScale, shareText, shareWidth, strengthOf, teamFigureOf, type CompareScale, type TeamMode } from "./compareColumn";
@@ -194,8 +193,8 @@ function adoptLiveOverlay(): void {
  *  solvestore.ts (solves kept between visits); `table` in table.ts, tableview.ts and tableactions.ts; `detail` in
  *  detail.ts and its four parts; `panels` in panels.ts and popovers.ts. One live view over each set (first module that
  *  exports a name wins, read at the moment it is asked, so his `let`s such as `filters` or `teamMode` stay current), so
- *  the port keeps calling `mods.model.hashTeam()` and the like where he moved them. Note: model.ts has a `costTag` of
- *  its own (a member's build tag); the solver's (a Team Cost's tag) is `mods.solver.costTag`. */
+ *  the port keeps calling `mods.model.hashTeam()` and the like where he moved them. The solver's `costTag` is a Team
+ *  Cost's tag (`mods.solver.costTag`); model.ts's own `costTag` went with his 1cf521c. */
 export function joined(...parts: any[]): any {
   return new Proxy({}, {
     get: (_t, name) => parts.find((p) => name in p)?.[name as any],
@@ -1231,9 +1230,8 @@ async function refreshRows(): Promise<void> {
   const gen = ++generation;
   const stale = (): boolean => gen !== generation;
   cancelQueued();
-  // the level filters fit the cost and account this pass runs on: an account changed on another page moves the level
-  // a resonator runs at (her S2 dropped: "Cartethyia S2" matched no row), with no hash read to settle it
-  settleLevelsNow();
+  // the switch may have gone off on another page since the last hash read
+  dropUnreleasedNow();
   const f = structuredClone(M.filters);
   // rows another pass drew so far belong to other filters: the overlay covers them again until this pass has its own
   if (soFar && soFar.gen !== gen) endSoFar();
@@ -1494,39 +1492,19 @@ function goBack(): void {
   void router!.replace({ hash: hash ? `#${hash}` : "" }).then(() => route());
 }
 
-/** His `applyHash()`, then his `settleLevels()`. Since his e7a10a9 a resonator filter names a chain level ("Cartethyia" is
- *  her at S0, "Cartethyia S6" at S6), and only his own Team Cost select settles it to the level a new cost runs her at.
- *  The account bar changes the cost through the hash, and plus's links (kits, the account page, the assistant) write
- *  `r=<name>` with no level: unsettled, `#tc=mine&r=Cartethyia` on an S2 account, or a switch to S6R5, listed no team.
- *  A filter only moves where its level is out of reach under the new cost (no row could match it); the next
- *  `syncHash()` writes the settled name. True where the filters changed. */
+/** His `applyHash()`, an old link's roles read first (roleLinks.ts). Since his 1cf521c a resonator chip is the bare
+ *  resonator in one role ("Cartethyia (main)"), whatever the tier: a tier picked in the account bar leaves every chip as
+ *  the player set it, and an older link's tag that names a build is read by him as its chip plus a cost chip where the
+ *  build is not the cost's own (`splitTag`). Nothing of plus's level settling is left to do. True where the filters
+ *  changed. */
 function applyHashSettled(): boolean {
   const M = mods!.model;
-  // the account bar changes the tier through the hash and keeps the filters as written. A tag that was the old tier's
-  // build of its resonator (his `costTag`: My account's "Cartethyia S2R1") becomes the new tier's ("Cartethyia R1"),
-  // one for one; without it the old build stayed beside the new one as a second, compared build of hers. (His own
-  // Team Cost select runs `carryTags`, which also carries the grant-holding build and so doubles the rows here.) Only
-  // when nothing but the tier moved: a link that names its own tags under its own tier is read as written.
-  const wasCost: string = M.filters.cost;
-  const tagsBefore = [...(M.resonatorFilters as Map<string, string>)];
-  // under a cost whose grant goes to one main DPS a resonator has two cost builds, holding it or not (costTags.ts):
-  // either is "the old tier's build", and each becomes the new tier's build in the same role
-  const costBuilt = costBuiltOf(M, mods!.solver);
   // a link written before his 87afee7 roles (`r=Cartethyia`, `x=Lily`), read in his roles first (roleLinks.ts)
   translateLegacyLink();
   const changed: boolean = M.applyHash();
-  const map = M.resonatorFilters as Map<string, string>;
-  if (M.filters.cost !== wasCost && [...map].join() === tagsBefore.join() && costBuilt.size) {
-    carryCostBuilds(M, mods!.solver, costBuilt);
-    // his applyHash() read the old build under the new tier as a pick of hers and put a "Show" of it beside her rows
-    M.syncTagShows();
-    // the hash still names the old build: written back now, or the next read of it would undo this
-    if (!M.hashTeam()) M.syncHash();
-  }
-  // a team page reads its team off `t=`, whatever the filters say; settling under it rewrote its address (an account
-  // changed on another page took the team away). The table settles once it is back on screen.
+  // a team page reads its team off `t=`, whatever the filters say
   if (M.hashTeam()) return changed;
-  return settleLevelsNow() || changed;
+  return dropUnreleasedNow() || changed;
 }
 /** Whether an old link's `r=` token reads as the main DPS role at the Team Cost code `cost` (`tc=`): a bare resonator
  *  name (his compact form, "ElectroRover") that leads some team of his list there; or a build ("CartethyiaS6R5", what
@@ -1585,31 +1563,20 @@ export function legacyRoleHashNow(hash: string): string {
   return mods ? legacyRoleHash(hash, leadsAt, ledWithAt) : hash;
 }
 
-/** His `settleLevels()`, the hash written back at once where it moved a filter (a hash still reading the old level would
- *  read as a change on every later visit to it). Leaves a team page's address alone. True where a filter moved. */
-function settleLevelsNow(): boolean {
+/** What the table may not ask for while the Unreleased resonators switch is off, dropped, and the hash written back at
+ *  once where something went (a hash still naming it would read as a change on every later visit). Leaves a team
+ *  page's address alone. True where a filter moved. */
+function dropUnreleasedNow(): boolean {
   const M = mods!.model;
   if (M.hashTeam()) return false;
-  const before = [...(M.resonatorFilters as Map<string, string>)].join();
-  bareNamesToBuilds(M, mods!.solver);
-  M.settleLevels();
-  // where the grant goes to one main DPS his settle names one of a resonator's two cost builds, and the teams running
-  // the other went (costTags.ts)
-  bothCostBuilds(M, mods!.solver);
-  const dropped = dropUnreleasedAsks();
-  if ([...(M.resonatorFilters as Map<string, string>)].join() === before && !dropped) return false;
-  // a tag his applyHash() read put its "Show" beside the rows (syncTagShows); settled to another build, that show is
-  // dropped with it. Without this `#m=CartethyiaS2R1` at S0R1 read "m=CartethyiaR1" and listed every team twice, at
-  // S2R1 and at R1, so the link the address held opened another table (his own settle runs inside withRowCap, which
-  // syncs the shows; this one does not)
-  M.syncTagShows();
+  if (!dropUnreleasedAsks()) return false;
   M.syncHash();
   return true;
 }
 
-/** While the switch is off nothing on the table may ask for an unreleased resonator. His `settleLevels()` drops the
- *  `r=` / `x=` tags of anyone his list does not field, and two things are left: a pinned row (listed "whatever every
- *  other filter says", and built straight off its key, which a hidden team still answers to) and a compare opened for
+/** While the switch is off nothing on the table may ask for an unreleased resonator: a chip of theirs (a typed or
+ *  shared link; his page keeps a chip for anyone his list does not field), a hidden build of theirs (`xb=`), and two
+ *  more: a pinned row (listed "whatever every other filter says", and built straight off its key, which a hidden team still answers to) and a compare opened for
  *  such a resonator ("Anna Sequences": a chip in his bar, and a filter state no shipped solve file carries). Both
  *  arrive with the switch turned off, and with a typed or shared link. True where something went. */
 function dropUnreleasedAsks(): boolean {
@@ -1624,17 +1591,18 @@ function dropUnreleasedAsks(): boolean {
     const open = M.filters[axis] as string[];
     if (open.some((name) => names.has(name))) { M.filters[axis] = open.filter((name) => !names.has(name)); dropped = true; }
   }
+  // a chip of theirs (his 1cf521c: the bare resonator in a role), shown or hidden, and a hidden build of theirs
+  for (const tag of [...(M.resonatorFilters as Map<string, string>).keys()]) {
+    if (names.has(M.tagOwner(tag))) { M.resonatorFilters.delete(tag); dropped = true; }
+  }
+  for (const key of [...(M.buildFilters as Map<string, string>).keys()]) {
+    if (names.has(key.split("~")[0]!)) { M.buildFilters.delete(key); dropped = true; }
+  }
   const scoped = M.filters.scoped as Array<{ resonator: string }>;
   if (scoped.some((s) => names.has(s.resonator))) { M.filters.scoped = scoped.filter((s) => !names.has(s.resonator)); dropped = true; }
   return dropped;
 }
 
-// Since his c37c7f4 a bare resonator name in `r=` / `x=` is one build: their standard weapon at the rank the cost hands
-// out ("Cartethyia" at S0R1 is Cartethyia S0 on the standard weapon, a build no S0R1 row runs). His own search and
-// banners write the cost's build (`costTag`: "Cartethyia R1"); plus's chips, links, saved views and older hashes write
-// the bare name and mean "teams with them", so `#r=Cartethyia` listed no team at his default tier. A bare name becomes
-// the cost's build tags (costTags.ts `bareNamesToBuilds`: both of them where the cost's grant goes to one main DPS),
-// then `settleLevels()` moves a level out of reach, and `bothCostBuilds` names the build his settle leaves out.
 /** Since c37c7f4 his `renderComparison()` moves `#loading` into the table's search row, inside `#app`; his team page
  *  then rewrites `#app` and the overlay went with it: Back to a table still solving had no progress box, and every later
  *  pass drew its progress nowhere. Put back in the root (where buildDom() made it) before a team page draws; his next

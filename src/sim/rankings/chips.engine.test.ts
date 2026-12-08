@@ -1,0 +1,83 @@
+// @vitest-environment node
+// A resonator chip on /rankings under every Team Cost, against Riley's real engine (vendor/wuwa_calc, loaded the way
+// the CLI loads it). Since his 1cf521c a chip is the bare resonator in one role ("Sigrika (main)"), whatever the tier:
+// plus's costTags.ts (a bare name mended to the cost's build or builds, carried from tier to tier) had nothing left to
+// do and went. These are the promises it kept for the player, held now by his model alone. David's phone, 2026-12-05:
+// Main DPS Sigrika at S6R5 DPS · S2R1 supports listed "0 teams".
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { SYNTHETIC_ACCOUNT } from "../engine/__fixtures__/syntheticAccount";
+import { rileyHeadless } from "../engine/rileyNode";
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+let S: any;
+let M: any;
+let teams: [string, any[]][];
+let leaders: string[];
+beforeAll(async () => {
+  const h = await rileyHeadless(SYNTHETIC_ACCOUNT);
+  S = h.engine.solver;
+  M = h.engine.model;
+  teams = Object.entries(M.TEAMS) as [string, any[]][];
+  leaders = [...new Set(teams.flatMap(([, ms]) => ms.filter((m) => m.mainDps).map((m) => m.name as string)))].sort();
+}, 120_000);
+afterEach(() => {
+  M.resonatorFilters.clear();
+  M.filters.cost = "s0r1";
+});
+
+/** the teams his table would solve with `chips` as the only filters under `cost` */
+function wanted(cost: string, chips: [string, "include" | "exclude"][]): string[] {
+  M.filters.cost = cost;
+  M.resonatorFilters.clear();
+  for (const [tag, mode] of chips) M.resonatorFilters.set(tag, mode);
+  return teams.filter(([key, ms]) => M.teamWanted(key, ms)).map(([key]) => key).sort();
+}
+const leads = (ms: any[], name: string): boolean => ms.some((m) => m.name === name && m.mainDps);
+/** a sweep over every leader and cost runs the whole team list a few hundred times: seconds on CI's two cores */
+const SWEEP = 120_000;
+const costs = (): string[] => (S.TEAM_COSTS as string[]).filter((c) => c !== "mine");
+
+describe("a Main DPS chip", () => {
+  it("lists teams they lead, and only those, under every tier: the tier never empties it", () => {
+    for (const cost of costs()) {
+      for (const name of leaders) {
+        const got = wanted(cost, [[`${name} (main)`, "include"]]);
+        const fieldable = teams.some(([, ms]) => leads(ms, name) && ms.every((m) => S.hasBuild(m, M.filters)));
+        if (fieldable) expect(got.length, `${name} at ${cost}`).toBeGreaterThan(0);
+        for (const key of got) expect(leads(M.TEAMS[key], name), `${key} for ${name} at ${cost}`).toBe(true);
+      }
+    }
+  }, SWEEP);
+
+  it("is the same chip on every tier, so a tier picked in the account bar leaves it as set", () => {
+    // the chip names no level or weapon: nothing to carry from one tier to the next
+    for (const cost of costs()) {
+      M.filters.cost = cost;
+      expect(M.memberBare(M.memberNamed("Sigrika", true))).toBe("Sigrika (main)");
+    }
+  });
+});
+
+describe("a Without chip", () => {
+  it("hides every team that fields them in that role and no other", () => {
+    for (const name of leaders.slice(0, 6)) {
+      const got = wanted("s6r5mdps_s2r1", [[`${name} (main)`, "exclude"]]);
+      for (const key of got) expect(leads(M.TEAMS[key], name), `${key} still listed`).toBe(false);
+    }
+  }, SWEEP);
+});
+
+describe("a tag an older link or saved view wrote", () => {
+  it("reads as its bare chip, with a cost chip only where it names a build beside the cost's own", () => {
+    M.filters.cost = "s0r1";
+    // production wrote the cost's own build at S0R1: "Sigrika R1" (no S0 then); his reader takes it as the chip alone
+    for (const old of ["Sigrika R1 (main)", "Sigrika S0R1 (main)"]) {
+      expect(M.splitTag(old), old).toEqual({ who: "Sigrika (main)", show: null });
+    }
+    // a build of the player's own picking stays as a cost chip beside it
+    const mine = M.splitTag("Sigrika S2R1 (main)");
+    expect(mine.who).toBe("Sigrika (main)");
+    expect(mine.show).toMatchObject({ resonator: "Sigrika", on: "rank" });
+  });
+
+});
