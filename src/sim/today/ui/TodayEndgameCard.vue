@@ -30,6 +30,9 @@
           <div class="td-bar" :class="c.rule.id === 'ww' ? 'td-bar--secondary' : ''"><span :style="{ width: pct(c.progress) }"></span></div>
           <div class="td-eg__foot" :data-test-today-cycle-source="c.window.source">
             <span class="td-num">{{ fmtDate(c.window.startMs, mode, offset) }} → {{ fmtWhen(c.window.nextMs - 1, t.now.value, mode, offset) }}</span>
+            <!-- the season after this one, where the game's list dates it from this reset: a name and nothing more (no
+                 content of a season that has not begun is asked for) -->
+            <span v-if="c.window.nextSeason" class="td-eg__then" data-test-today-cycle-next>then Season {{ c.window.nextSeason }}</span>
             <!-- the anchor's dates are the community's 28-day rhythm: the page does not trust them, so it says so -->
             <a v-if="c.window.source === 'anchor' && c.rule.confidence !== 'official'" :href="sourceUrl(c.rule.source) ?? undefined" target="_blank" rel="noopener noreferrer" class="td-chip td-chip--warn" :title="c.rule.source.label">check in game</a>
             <!-- the game's own season list disagrees with the usual rhythm: its dates, and the other date said out loud -->
@@ -200,6 +203,13 @@ function hasRoute(path: string | null): boolean {
 .td-eg__detail {
   font-size: 0.74rem;
   color: oklch(var(--bc) / 0.6);
+}
+/* the next season's name only where the line has room: on a phone (130% text) it would wrap the row a second after the
+   first paint, so it is left out there */
+@media (max-width: 639px) {
+  .td-eg__then {
+    display: none;
+  }
 }
 .td-eg__room {
   visibility: hidden;

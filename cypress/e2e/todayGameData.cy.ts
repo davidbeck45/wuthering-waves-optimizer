@@ -48,26 +48,32 @@ describe("Today: the endgame seasons from the game data", () => {
     // no number on the anchor's Wastes row (its room is kept, unseen)
     row("ww").find(".td-eg__detail").should(($d) => expect(($d[0] as HTMLElement).innerText).not.to.contain("Season"));
     row("toa").then(($r) => cy.wrap($r[0]!.getBoundingClientRect().height).as("before"));
+    row("ww").then(($r) => cy.wrap($r[0]!.getBoundingClientRect().height).as("wwBefore"));
     cy.wait(["@toa", "@whiwa"]);
     row("toa").find("[data-test-today-cycle-source]", { timeout: 10_000 }).should("have.attr", "data-test-today-cycle-source", "feed");
     row("toa").should("contain.text", "Season 43").and("contain.text", "From game data").and("not.contain.text", "check in game");
     // the same season, the same dates: the row keeps its height
     cy.get<number>("@before").then((before) => row("toa").should(($r) => expect($r[0]!.getBoundingClientRect().height).to.be.closeTo(before, 0.5)));
     row("toa").should("contain.text", "Jan 4").and("not.contain.text", "differ");
+    // the list holds no Season 44 yet: no next season is named
+    row("toa").find("[data-test-today-cycle-next]").should("not.exist");
     // the Wastes row gains its number from the game data
     row("ww").should("contain.text", "Season 24").and("contain.text", "From game data");
     row("ww").find("[data-test-today-cycle-source]").should("have.attr", "data-test-today-cycle-source", "feed");
+    // the list dates the next Wastes season from this one's reset: its number, beside the reset, and the row keeps its height
+    row("ww").find("[data-test-today-cycle-next]").should("have.text", "then Season 25");
+    cy.get<number>("@wwBefore").then((before) => row("ww").should(($r) => expect($r[0]!.getBoundingClientRect().height).to.be.closeTo(before, 0.5)));
     // the feed is never named on the page
     cy.get("body").invoke("text").should("not.match", /encore/i);
   });
 
-  for (const width of [412, 360]) {
-    it(`${width} px phone, Asia server: neither row moves when the game data lands`, () => {
+  for (const [width, server] of [[412, "asia"], [360, "asia"], [360, "america"]] as const) {
+    it(`${width} px phone, ${server} server: neither row moves when the game data lands`, () => {
       cy.viewport(width, 915);
       cy.clock(SEASON_43_ASIA, ["Date"]);
       newsDown();
       feedAnswers({ delayMs: 1500 });
-      cy.visit("/today", seed("asia"));
+      cy.visit("/today", seed(server));
       row("ww").find("[data-test-today-cycle-source]").should("have.attr", "data-test-today-cycle-source", "anchor");
       row("toa").then(($r) => cy.wrap($r[0]!.getBoundingClientRect().height).as("toa"));
       row("ww").then(($r) => cy.wrap($r[0]!.getBoundingClientRect().height).as("ww"));
@@ -88,6 +94,8 @@ describe("Today: the endgame seasons from the game data", () => {
     cy.wait("@toa");
     row("toa").find("[data-test-today-cycle-source]").should("have.attr", "data-test-today-cycle-source", "feed");
     row("toa").should("contain.text", "Season 42").and("contain.text", "12h 0m");
+    // the next season's number beside the reset, from the list's dates (nothing of its content)
+    row("toa").find("[data-test-today-cycle-next]").should("have.text", "then Season 43");
     // a reset within three days: Ending soon lists it, on the same moment
     cy.get('[data-test-today-ending-cycle="toa"]').should("contain.text", "12h 0m");
   });
