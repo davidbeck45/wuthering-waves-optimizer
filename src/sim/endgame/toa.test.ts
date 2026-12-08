@@ -3,22 +3,28 @@
 import { describe, expect, it } from "vitest";
 import type { MineSolve, RileyAccount, RileyEngine, RileyTeamInfo } from "../engine/rileyRun";
 import { clearSecondsUsed, clockText, crestBoundaries, crestsFor, defaultPace, nextCrest, paceOf, parseClock, readClearLog, teamSignature, type ClearLog } from "./crests";
-import { engineProfileOf, fidelityOf, hasGear, profileSignature, rampAt, resTable, type FloorEffect } from "./effects";
+import { engineProfileOf, fidelityOf, hasGear, knownEffect, playable, profileSignature, rampAt, resTable, type FloorEffect } from "./effects";
 import { crossing, damageAt, killTime, loopsEnd, steadyRate, type CurveLike } from "./killTime";
 import {
   countdown,
+  countsKnown,
   floorChips,
+  gameRes,
   guessRegion,
   hpPending,
   hpSegments,
+  hpSources,
   loadSeason,
+  playableSeason,
   releasedSeasons,
   resSegments,
+  resSource,
   seasonStatus,
   segmentProfiles,
   serverMoment,
   timedFloors,
   toaIndex,
+  type ToaFloor,
   type ToaIndex,
   type ToaSeason,
 } from "./toaData";
@@ -29,6 +35,7 @@ import { nearMisses, planAlternatives, planVigor, vigorPool, type PlanInput, typ
 const DAY = 86_400_000;
 const S41 = (): Promise<ToaSeason> => loadSeason(toaIndex.seasons.find((s) => s.season === 41)!);
 const S42 = (): Promise<ToaSeason> => loadSeason(toaIndex.seasons.find((s) => s.season === 42)!);
+const S43 = (): Promise<ToaSeason> => loadSeason(toaIndex.seasons.find((s) => s.season === 43)!);
 
 /* ------------------------------------------------------------------------------------------ season data */
 
@@ -55,9 +62,9 @@ describe("season data and the release guard", () => {
   });
 
   it("only ships seasons that have started (the generated index), with S41 parsing", async () => {
-    // the index as synced on 2026-11-09, the day Season 42 began: nothing later is in it
-    expect(toaIndex.seasons.every((s) => s.start <= "2026-11-09")).toBe(true);
-    expect(toaIndex.seasons.map((s) => s.season)).toEqual([41, 42]);
+    // the index as synced on 2026-12-07, the day Season 43 began: nothing later is in it
+    expect(toaIndex.seasons.every((s) => s.start <= "2026-12-07")).toBe(true);
+    expect(toaIndex.seasons.map((s) => s.season)).toEqual([41, 42, 43]);
     const s = await S41();
     expect(s.season).toBe(41);
     expect(s.towers.map((t) => t.id)).toEqual(["resonant", "hazard", "echoing"]);
@@ -239,6 +246,153 @@ describe("a season synced before the HP sheet has its block (Season 42 on 2026-1
   });
 });
 
+/* ------------------------------------------------- a season whose HP and RES come from the game's data */
+
+describe("a season whose floor HP and enemy RES are the game's own data (Season 43, synced 2026-12-07)", () => {
+  const TIMED = ["resonant-4", "hazard-1", "hazard-2", "hazard-3", "hazard-4", "echoing-4"];
+  const ALL20 = { Aero: 20, Electro: 20, Fusion: 20, Glacio: 20, Spectro: 20, Havoc: 20, Physical: 20 };
+
+  it("is the running season on every server clock from its own reset", () => {
+    const now = Date.UTC(2026, 11, 8, 3); // 2026-12-07 21:00 US Central
+    for (const offset of [8, -5, 1]) expect(seasonStatus(toaIndex, now, offset)).toMatchObject({ entry: { season: 43, start: "2026-12-07", end: "2027-01-04" }, current: true, next: null });
+    expect(countdown(seasonStatus(toaIndex, now, -5).endsAt!, now)).toBe("27 d 6 h");
+    // an hour before America's reset Season 42 still runs there while Asia is most of a day into Season 43
+    const early = serverMoment("2026-12-07", 4, -5) - 3600_000;
+    expect(seasonStatus(toaIndex, early, -5)).toMatchObject({ entry: { season: 42 }, current: true });
+    expect(seasonStatus(toaIndex, early, 8)).toMatchObject({ entry: { season: 43 }, current: true });
+  });
+
+  it("carries all 12 floors, the six timed ones with the game data's HP: each kind of enemy once, no head counts", async () => {
+    const s = await S43();
+    const floors = s.towers.flatMap((t) => t.floors);
+    const floor = (id: string) => floors.find((f) => f.id === id)!;
+    expect(floors).toHaveLength(12);
+    expect([s.start, s.end, s.resetHour]).toEqual(["2026-12-07", "2027-01-04", 4]);
+    expect(hpPending(s)).toEqual([]);
+    expect(timedFloors(s).map((f) => f.id).sort()).toEqual([...TIMED].sort());
+    // the sheet had no Season 43 block on the day: the game data's own HP, every kind of enemy counted once
+    expect(Object.fromEntries(TIMED.map((id) => [id, [floor(id).hp, floor(id).hpRaw, floor(id).hpType, floor(id).hpSource]]))).toEqual({
+      "resonant-4": [2_704_840, null, "adjusted", "game"],
+      "hazard-1": [5_510_473, null, "raw", "game"],
+      "hazard-2": [5_206_156, null, "adjusted", "game"],
+      "hazard-3": [8_894_019, null, "adjusted", "game"],
+      "hazard-4": [10_027_822, null, "adjusted", "game"],
+      "echoing-4": [3_371_859, null, "raw", "game"],
+    });
+    expect(hpSources(s)).toEqual({ sheet: 0, game: 6, differing: [] });
+    expect(TIMED.every((id) => !countsKnown(floor(id)))).toBe(true);
+    for (const id of TIMED) {
+      const f = floor(id);
+      expect(f.enemies.every((e) => (e.hp ?? 0) > 0 && e.count === 1), id).toBe(true);
+      expect(f.enemies.reduce((sum, e) => sum + (e.hp ?? 0), 0), id).toBe(f.hp);
+      expect(hpSegments(f).reduce((sum, x) => sum + x.hp, 0), id).toBe(f.hp);
+    }
+    expect(floor("hazard-4").enemies.map((e) => [e.name, e.hp])).toEqual([["Fallacy of No Return", 6_487_197], ["Sigillum", 3_540_625]]);
+    // the low side floors are not timed (no floor HP), and their enemies now show the game data's HP
+    const low = floors.filter((f) => !TIMED.includes(f.id));
+    expect(low).toHaveLength(6);
+    expect(low.every((f) => f.hp === null && f.hpSource === null && f.enemies.every((e) => (e.hp ?? 0) > 0))).toBe(true);
+    expect(floor("resonant-1").enemies.map((e) => [e.name, e.hp])).toEqual([["Electro Drake", 63_330], ["Electro Predator", 81_424]]);
+    expect([1, 2, 3, 4].map((n) => floor(`resonant-${n}`).level)).toEqual([70, 75, 80, 90]);
+    expect([1, 2, 3, 4].map((n) => floor(`hazard-${n}`).level)).toEqual([100, 100, 100, 100]);
+    expect([1, 2, 3, 4].map((n) => floor(`echoing-${n}`).cost)).toEqual([1, 2, 3, 4]);
+    expect(floor("hazard-1").goals).toEqual([90, 150, 180]);
+    expect(floor("hazard-3").goals).toEqual([60, 120, 150]);
+    expect(floor("echoing-4").goals).toEqual([0, 120, 180]);
+    // the credit names no sheet (it gave nothing this season) and no site
+    expect(s.credits).toEqual({ hp: "Floor HP: the game's own data", hpUrl: "" });
+    expect(JSON.stringify(s)).not.toMatch(/encore/i);
+    // Season 42 as shipped: the sheet's figures and its head counts
+    const s42 = await S42();
+    expect(hpSources(s42)).toEqual({ sheet: 6, game: 0, differing: [] });
+    expect(timedFloors(s42).every(countsKnown)).toBe(true);
+  });
+
+  it("fights each enemy at the game data's RES for that floor (20% and 60% to one attribute) plus the floor's own changes", async () => {
+    const s = await S43();
+    const floors = s.towers.flatMap((t) => t.floors);
+    const floor = (id: string) => floors.find((f) => f.id === id)!;
+    expect(floors.every((f) => resSource(f) === "game")).toBe(true);
+    expect(gameRes(floor("hazard-1").enemies[0]!)).toEqual({ ...ALL20, Aero: 60 });
+    // a few enemies resist nothing more than the rest: 20% across
+    expect(gameRes(floor("echoing-1").enemies[0]!)).toEqual(ALL20);
+    // Hazard 1, Fleurdelys: the floor takes 10 off Electro and Havoc and adds 10 to Glacio and Aero
+    expect(segmentProfiles(floor("hazard-1"))).toHaveLength(1);
+    expect(segmentProfiles(floor("hazard-1"))[0]).toMatchObject({ level: 100, res: { ...ALL20, Aero: 70, Glacio: 30, Electro: 10, Havoc: 10 } });
+    expect(hpSegments(floor("hazard-2")).map((x) => [x.names, x.hp, x.res])).toEqual([[["Autopuppet Scout", "Glommoth", "Sentry Construct"], 5_206_156, { ...ALL20, Glacio: 70, Aero: 30, Electro: 10, Havoc: 10 }]]);
+    // Hazard 3 and 4: the floor's +15% to every attribute is in the table (the chip beside it says how it ends)
+    expect(hpSegments(floor("hazard-3")).map((x) => [x.names.length, x.hp, x.res])).toEqual([[5, 8_894_019, { Aero: 35, Electro: 35, Fusion: 35, Glacio: 75, Spectro: 35, Havoc: 35, Physical: 35 }]]);
+    expect(hpSegments(floor("hazard-4")).map((x) => [x.names, x.hp, x.res.Spectro, x.res.Havoc])).toEqual([[["Fallacy of No Return", "Sigillum"], 10_027_822, 75, 35]]);
+    expect(segmentProfiles(floor("resonant-4"))[0]).toMatchObject({ level: 90, res: { ...ALL20, Electro: 60, Aero: 10 } });
+    expect(segmentProfiles(floor("echoing-4"))[0]).toMatchObject({ level: 90, res: { ...ALL20, Havoc: 60, Glacio: 10 } });
+    expect(TIMED.map((id) => hpSegments(floor(id)).length)).toEqual([1, 1, 1, 1, 1, 1]);
+    expect(TIMED.flatMap((id) => hpSegments(floor(id))).some((x) => x.resGuessed)).toBe(false);
+    // the engine gets the floor's Gear rows only: the ramp, the RES ignore, DMG taken and the three buffs on Hazard 3
+    expect(segmentProfiles(floor("hazard-3"))[0]!.effects.map((e) => e.kind)).toEqual(["ramp", "buff", "dmgTaken", "buff", "buff", "buff"]);
+    // a low side floor lists its RES without anything to fight
+    expect(resSegments(floor("echoing-2")).map((x) => [x.names, x.hp, x.res.Havoc, x.res.Glacio])).toEqual([[["Stonewall Bracer"], 0, 20, 10], [["Havoc Warrior"], 0, 60, 10]]);
+    // Seasons 41 and 42 keep the tables they were timed with: the app's own enemy list (10% and 40%)
+    const s42 = await S42();
+    expect(s42.towers.flatMap((t) => t.floors).every((f) => resSource(f) === "app" && f.enemies.every((e) => gameRes(e) === null))).toBe(true);
+  });
+
+  it("uses an enemy's RES table only when it is whole and believable, else the app's list, else 10% and says it guessed", async () => {
+    const s = await S43();
+    const h1 = s.towers[1]!.floors[0]!;
+    const enemy = h1.enemies[0]!;
+    expect(gameRes({ ...enemy, res: { Aero: 60 } })).toBeNull();
+    expect(gameRes({ ...enemy, res: { ...ALL20, Glacio: 500 } })).toBeNull();
+    expect(gameRes({ ...enemy, res: { ...ALL20, Glacio: "20" as unknown as number } })).toBeNull();
+    expect(gameRes({ ...enemy, res: undefined })).toBeNull();
+    const bare: ToaFloor = { ...h1, effects: [], enemies: [{ ...enemy, res: { Aero: 60 } }] };
+    // Fleurdelys is in the app's list: its overworld table stands in
+    expect(resSource(bare)).toBe("app");
+    expect(hpSegments(bare)[0]).toMatchObject({ resGuessed: false, res: { Aero: 40, Glacio: 10 } });
+    const unknown: ToaFloor = { ...bare, enemies: [{ ...enemy, name: "An enemy nobody has listed", res: { Aero: 60 } }] };
+    expect(hpSegments(unknown)[0]).toMatchObject({ resGuessed: true, res: { Aero: 10, Glacio: 10 } });
+    const mixed: ToaFloor = { ...bare, enemies: [enemy, { ...enemy, name: "Crownless", res: undefined }] };
+    expect(resSource(mixed)).toBe("mixed");
+  });
+
+  it("keeps both figures where the sheet and the game's data differ on a floor", async () => {
+    const s42 = await S42();
+    const withOther: ToaSeason = {
+      ...s42,
+      towers: s42.towers.map((t) => ({ ...t, floors: t.floors.map((f) => (f.id === "resonant-4" ? { ...f, hpSource: "sheet" as const, hpOther: { source: "game" as const, hp: 4_529_951 } } : f)) })),
+    };
+    const report = hpSources(withOther);
+    expect([report.sheet, report.game, report.differing.map((f) => [f.id, f.hp, f.hpOther])]).toEqual([6, 0, [["resonant-4", 3_125_010, { source: "game", hp: 4_529_951 }]]]);
+    // the sheet's figure is the one fought
+    expect(hpSegments(report.differing[0]!).reduce((sum, x) => sum + x.hp, 0)).toBe(3_125_010);
+  });
+
+  it("has every effect of the season translated, the new kinds among them", async () => {
+    const s = await S43();
+    const floors = s.towers.flatMap((t) => t.floors);
+    const floor = (id: string) => floors.find((f) => f.id === id)!;
+    expect(floors.every((f) => f.effects.length >= 2)).toBe(true);
+    const rows = new Map(floors.flatMap((f) => floorChips(f).map((c) => [c.key, c] as const)));
+    expect([...rows.values()].some((c) => c.label === "Not modelled yet")).toBe(false);
+    const count = (fidelity: string): number => [...rows.values()].filter((c) => c.fidelity === fidelity).length;
+    expect([count("exact"), count("approx"), count("none")]).toEqual([8, 7, 2]);
+    // every row is one this build can play as written
+    expect(floors.flatMap((f) => f.effects.flatMap((e) => e.model)).every(knownEffect)).toBe(true);
+    expect(playableSeason(s)).toBe(s);
+    const model = (id: string, buff: number) => floor(id).effects.find((e) => e.id === buff)!.model;
+    expect(model("hazard-3", 92008208).map((m) => m.kind)).toEqual(["dmgTaken", "buff", "buff", "buff"]);
+    expect(model("hazard-3", 92008208)[3]).toMatchObject({ on: "havocBane", stats: [{ stat: "totalDmg", value: 45 }], seconds: 30, target: "self" });
+    expect(model("hazard-3", 92008207)[1]).toMatchObject({ on: "negativeStatus", stats: [{ stat: "resIgnore", value: 15 }], seconds: 0, target: "team", fidelity: "approx" });
+    expect(model("echoing-4", 92008030)[1]).toMatchObject({ on: "skillCast", stats: [{ stat: "dmgBonus", value: 30, skill: "Liberation" }], seconds: 5 });
+    // the ramp and the Resonant Tower's two unmodelled lines are earlier seasons' rows, id and wording unchanged
+    const s42 = await S42();
+    const s42Floors = s42.towers.flatMap((t) => t.floors);
+    expect(model("hazard-3", 92008205)).toEqual(s42Floors.find((f) => f.id === "hazard-3")!.effects.find((e) => e.id === 92008205)!.model);
+    expect(model("resonant-4", 92008110).map((m) => m.kind)).toEqual(["unmodelled", "unmodelled"]);
+    // a chip's note keeps the game's own wording where the engine cannot play the line
+    expect(floorChips(floor("resonant-4")).find((c) => c.label === "Ignore 25% of enemy DEF")).toMatchObject({ fidelity: "none", note: expect.stringContaining("Resonators ignore 25% of the enemy's DEF when dealing damage.") });
+  });
+});
+
 /* -------------------------------------------------------------------------------------------- effects */
 
 describe("floor effects", () => {
@@ -272,6 +426,114 @@ describe("floor effects", () => {
     const b = { ...a, effects: [{ kind: "dmgBonus", label: "two", note: "x", value: 30 } as FloorEffect] };
     expect(profileSignature(a)).toBe(profileSignature(b));
     expect(profileSignature({ ...a, level: 90 })).not.toBe(profileSignature(a));
+  });
+
+  it("turns a row this build does not know into a not-modelled chip that keeps its label (a season file newer than the build)", async () => {
+    const known: FloorEffect[] = [
+      { kind: "dmgTaken", label: "a", value: 20 },
+      { kind: "buff", label: "b", on: "havocBane", stats: [{ stat: "resIgnore", value: 15 }, { stat: "totalDmg", value: 100, skill: "Rupture" }], seconds: 0, target: "team" },
+      { kind: "buff", label: "c", on: "skillCast", stats: [{ stat: "dmgBonus", value: 30, element: "Electro" }], seconds: 5, target: "self", stacks: { max: 3 } },
+      { kind: "res", label: "d", res: { Aero: -10 } },
+      { kind: "unmodelled", label: "e", note: "why" },
+    ];
+    for (const row of known) expect(playable(row), row.label).toBe(row);
+    const unknown: unknown[] = [
+      { kind: "shield", label: "Shield +20%", value: 20 },
+      { kind: "buff", label: "On Tune Break", on: "tuneBreak", stats: [{ stat: "atk", value: 20 }], seconds: 5, target: "self" },
+      { kind: "buff", label: "Healing +20%", on: "intro", stats: [{ stat: "healing", value: 20 }], seconds: 5, target: "self" },
+      { kind: "buff", label: "Forte DMG", on: "intro", stats: [{ stat: "totalDmg", value: 20, skill: "Forte" }], seconds: 5, target: "self" },
+      { kind: "buff", label: "Wind DMG", on: "intro", stats: [{ stat: "dmgBonus", value: 20, element: "Wind" }], seconds: 5, target: "self" },
+      { kind: "buff", label: "no lines", on: "intro", stats: [], seconds: 5, target: "self" },
+      { kind: "buff", label: "for whom", on: "intro", stats: [{ stat: "atk", value: 20 }], seconds: 5, target: "enemy" },
+      { kind: "buff", label: "negative time", on: "intro", stats: [{ stat: "atk", value: 20 }], seconds: -1, target: "self" },
+      { kind: "dmgTaken", label: "text for a number", value: "20" },
+      { kind: "dmgBonus", label: "one unknown skill", value: 20, skills: ["Basic", "Forte"] },
+      { kind: "res", label: "a wild table", res: { Aero: 1000 } },
+      { kind: "res", label: "an unknown attribute", res: { Wind: 10 } },
+      { kind: "ramp", label: "never steps", start: 60, first: 5, step: 5, every: 0, cap: 60 },
+      { kind: "dmgTaken", label: "a note that is no text", value: 20, note: 5 },
+    ];
+    for (const row of unknown) {
+      const label = (row as { label: string }).label;
+      expect(knownEffect(row), label).toBe(false);
+      expect(playable(row), label).toEqual({ kind: "unmodelled", label, note: expect.stringContaining("Reload the page") });
+    }
+    // not even a label: the plain chip; a very long label is cut
+    for (const row of [null, 5, "x", {}, { kind: "dmgTaken", value: 20 }, { kind: "dmgTaken", label: "", value: 20 }]) expect(playable(row)).toMatchObject({ kind: "unmodelled", label: "Not modelled yet" });
+    expect(playable({ kind: "shield", label: "x".repeat(500) }).label).toHaveLength(80);
+    // a whole season: the unknown row is a chip nobody plays, the rest of the floor is untouched
+    const s = await S43();
+    const newer: ToaSeason = {
+      ...s,
+      towers: s.towers.map((t) => ({
+        ...t,
+        floors: t.floors.map((f) => (f.id === "hazard-1" ? { ...f, effects: f.effects.map((e, i) => (i === 1 ? { ...e, model: [...e.model, unknown[0] as FloorEffect] } : e)) } : f)),
+      })),
+    };
+    const played = playableSeason(newer);
+    expect(played).not.toBe(newer);
+    const h1 = played.towers[1]!.floors[0]!;
+    expect(floorChips(h1).map((c) => [c.label, c.fidelity]).slice(-1)).toEqual([["Shield +20%", "none"]]);
+    expect(segmentProfiles(h1)[0]!.effects.map((e) => e.label)).toEqual(["Crit DMG +25%", "+30% Electro DMG on Unison Response (20 s)"]);
+    expect(segmentProfiles(h1)[0]!.res).toEqual(segmentProfiles(s.towers[1]!.floors[0]!)[0]!.res);
+  });
+
+  it("builds the batch-24 words as the engine's own Gear: DMG taken, a Resonance Skill cast, Havoc Bane, RES ignore, Tune Rupture", () => {
+    class Stub {
+      constructor(public def: any) {}
+    }
+    const engine = (status: Record<string, unknown>) => {
+      const calls: unknown[][] = [];
+      const context = {
+        addStat: (...a: unknown[]) => calls.push(a),
+        currentFrame: () => 0,
+        onCast: (cast: unknown) => ({ onCast: cast }),
+        onInflict: (gear: unknown) => ({ onInflict: gear }),
+        inflicting: (fn: unknown) => ({ inflicting: fn }),
+      };
+      const E = {
+        stats: {
+          Stat: { CritDmg: 1, CritRate: 2, TotalDmg: 3, DmgBonus: 4, BonusAtk: 5, ResIgnore: 6, DamageTaken: 7 },
+          Attribute: { Aero: 10, Electro: 11, Fusion: 12, Glacio: 13, Spectro: 14, Havoc: 15, Physical: 16 },
+          Type: { Basic: 20, Heavy: 21, Skill: 22, Liberation: 23, Intro: 24, Outro: 25, Echo: 26, Rupture: 27 },
+          Cast: { Intro: 30, Skill: 31, Echo: 32 },
+          BuffTarget: { Team: 40, Self: 41 },
+        },
+        floor: { gear: { Gear: Stub, Buff: Stub, Debuff: Stub }, context, status, unison: { unisonResponse: "unison" }, profile: {} },
+      } as unknown as RileyEngine;
+      return { E, calls };
+    };
+    const STATUS = { ELECTRO_FLARE: "flare", HAVOC_BANE: "bane", inflictedNegativeStatus: "negative" };
+    const effects: FloorEffect[] = [
+      { kind: "dmgTaken", label: "taken", value: 20 },
+      { kind: "buff", label: "rupture", on: "intro", stats: [{ stat: "totalDmg", value: 100, skill: "Rupture" }], seconds: 0, target: "team" },
+      { kind: "buff", label: "liberation", on: "skillCast", stats: [{ stat: "dmgBonus", value: 30, skill: "Liberation" }], seconds: 5, target: "self" },
+      { kind: "buff", label: "bane", on: "havocBane", stats: [{ stat: "totalDmg", value: 45 }], seconds: 30, target: "self" },
+      { kind: "buff", label: "ignore", on: "negativeStatus", stats: [{ stat: "resIgnore", value: 15 }], seconds: 0, target: "team" },
+    ];
+    const spec = { level: 100, res: resTable({}, []), effects };
+    const { E, calls } = engine(STATUS);
+    const profile = engineProfileOf(E, spec);
+    // DMG taken sits on the enemy and writes the enemy's DMG-taken stat on every evaluation
+    expect(profile.enemyGear).toHaveLength(1);
+    profile.enemyGear[0].def.applyStats();
+    expect(calls).toEqual([[7, 20]]);
+    const grants = profile.teamGear.map((g: any) => g.def.grants[0]);
+    // seconds 0 = a buff that never runs out (the engine's duration 0)
+    expect(grants.map((g: any) => [g.on, g.to, g.buff.def.duration, g.buff.def.stats])).toEqual([
+      [{ onCast: 30 }, 40, 0, [[3, 100, 27]]],
+      [{ onCast: 31 }, 41, 300, [[4, 30, 23]]],
+      [{ onInflict: "bane" }, 41, 1800, [[3, 45]]],
+      [{ inflicting: "negative" }, 40, 0, [[6, 15]]],
+    ]);
+    // a status Gear the build lost would make the trigger never fire: a loud error instead of a floor timed without it
+    expect(() => engineProfileOf(engine({ ...STATUS, HAVOC_BANE: undefined }).E, spec)).toThrow(/HAVOC_BANE is missing at runtime/);
+    const noRupture = engine(STATUS);
+    delete (noRupture.E.stats.Type as Record<string, unknown>).Rupture;
+    expect(() => engineProfileOf(noRupture.E, spec)).toThrow(/Type\.Rupture is missing at runtime/);
+    const noIgnore = engine(STATUS);
+    delete (noIgnore.E.stats.Stat as Record<string, unknown>).ResIgnore;
+    expect(() => engineProfileOf(noIgnore.E, { ...spec, effects: [] })).toThrow(/Stat\.ResIgnore is missing at runtime/);
   });
 
   it("refuses to build floor Gear when the engine's enums were inlined away (a loud error, never untagged stats)", () => {

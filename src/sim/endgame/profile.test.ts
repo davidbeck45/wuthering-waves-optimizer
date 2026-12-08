@@ -167,6 +167,78 @@ describe("the fork's enemy profile", () => {
     }
     expect(PINNED.some((_, i) => run(i, at({}, 100, echoSkill)).total > PINNED[i]!.total)).toBe(true);
   }, LOAD);
+
+  it("plays Season 43's effects: every modelled row builds its Gear on the real engine, the batch-24 words each doing what the game's line says", async () => {
+    const season = await loadSeason(toaIndex.seasons.find((s) => s.season === 43)!);
+    const floors = season.towers.flatMap((t) => t.floors);
+    const rowsOf = (id: string) => floors.find((x) => x.id === id)!.effects.flatMap((e) => e.model);
+    // one floor per effect set: the Resonant Tower, Hazard 1–2, Hazard 3–4, the Echoing Tower
+    for (const id of ["resonant-4", "hazard-1", "hazard-3", "echoing-4"]) {
+      const f = floors.find((x) => x.id === id)!;
+      const geared = rowsOf(id).filter(hasGear);
+      const bare = at(resTable({}, rowsOf(id), 20), f.level);
+      for (let i = 0; i < PINNED.length; i++) {
+        const without = run(i, bare).total;
+        const withGear = run(i, { ...bare, effects: geared }).total;
+        if (!geared.length) expect(withGear, `${id} ${keyOf(i)}`).toBe(without);
+        else expect(withGear, `${id} ${keyOf(i)}`).toBeGreaterThan(without);
+      }
+    }
+    expect(rowsOf("resonant-4").filter(hasGear)).toEqual([]);
+    const row = (id: string, label: string) => {
+      const found = rowsOf(id).filter((m) => m.label === label);
+      expect(found, label).toHaveLength(1);
+      return found;
+    };
+    const ratio = (i: number, effects: FloorProfileSpec["effects"]): number => run(i, at({}, 100, effects)).total / PINNED[i]!.total;
+    const LYNAE = 0;
+    const JINHSI = 1;
+    const XUANLING = 2;
+
+    // "Enemies take 20% more total DMG": every direct hit, a fifth more (a Negative Status tick does not read it)
+    const taken = row("hazard-3", "Enemies take 20% more DMG");
+    expect(ratio(LYNAE, taken)).toBeCloseTo(1.2, 4);
+    expect(ratio(JINHSI, taken)).toBeCloseTo(1.2, 4);
+    expect(ratio(XUANLING, taken)).toBeGreaterThan(1.19);
+    expect(ratio(XUANLING, taken)).toBeLessThan(1.2);
+
+    // "100% more total Tune Rupture DMG": only the team that ruptures (Lynae's) gains
+    const rupture = row("hazard-3", "Tune Rupture DMG +100%");
+    expect(ratio(LYNAE, rupture)).toBeGreaterThan(1.02);
+    expect(run(JINHSI, at({}, 100, rupture)).total).toBe(PINNED[JINHSI]!.total);
+    expect(run(XUANLING, at({}, 100, rupture)).total).toBe(PINNED[XUANLING]!.total);
+
+    // "After a Resonator inflicts Havoc Bane, they deal 45% more total DMG for 30s": only Xuanling's Havoc team inflicts it
+    const bane = row("hazard-3", "+45% DMG on inflicting Havoc Bane (30 s)");
+    expect(ratio(XUANLING, bane)).toBeGreaterThan(1.25);
+    expect(ratio(XUANLING, bane)).toBeLessThan(1.45);
+    expect(run(LYNAE, at({}, 100, bane)).total).toBe(PINNED[LYNAE]!.total);
+    expect(run(JINHSI, at({}, 100, bane)).total).toBe(PINNED[JINHSI]!.total);
+
+    // "Casting Resonance Skill grants 30% Resonance Liberation DMG Bonus for 5s": never a loss, a real gain where a
+    // Liberation follows a Resonance Skill closely
+    const liberation = row("echoing-4", "Resonance Skill: Liberation DMG +30% (5 s)");
+    for (let i = 0; i < PINNED.length; i++) expect(ratio(i, liberation), keyOf(i)).toBeGreaterThanOrEqual(1);
+    expect(ratio(LYNAE, liberation)).toBeGreaterThan(1.03);
+
+    // "All-Attribute RES +15%, removed when the enemies are affected by Negative Statuses": the table is raised to 35%
+    // (65 / 80 of the damage into 20%); a team that inflicts no Negative Status fights that throughout, and the team
+    // that does ignores the 15% from its first one on, which puts it back within a point of the unraised fight
+    const wall = row("hazard-3", "Enemy RES +15% (every attribute)");
+    const ends = row("hazard-3", "…gone once a Negative Status lands");
+    const raised = at(resTable({}, wall, 20));
+    expect(ELEMENTS.map((el) => raised.res[el])).toEqual([35, 35, 35, 35, 35, 35, 35]);
+    for (const i of [LYNAE, JINHSI]) {
+      expect(run(i, raised).total / PINNED[i]!.total, keyOf(i)).toBeCloseTo(0.8125, 3);
+      expect(run(i, { ...raised, effects: ends }).total, keyOf(i)).toBe(run(i, raised).total);
+    }
+    expect(run(XUANLING, raised).total / PINNED[XUANLING]!.total).toBeLessThan(0.85);
+    const back = run(XUANLING, { ...raised, effects: ends }).total / PINNED[XUANLING]!.total;
+    expect(back).toBeGreaterThan(0.99);
+    expect(back).toBeLessThanOrEqual(1);
+    // the RES ignore reaches Crit nowhere: such a profile borrows the plain run's crits
+    expect(touchesCrit({ ...raised, effects: ends })).toBe(false);
+  }, LOAD);
 });
 
 describe("each hit's crit on a floor (the clear odds)", () => {
@@ -281,6 +353,22 @@ describe("the floors through the worker protocol", () => {
     await expect(client.curves(heldTeam.key, PINNED[0]!.picks, [null], { account: SYNTHETIC_ACCOUNT })).rejects.toMatchObject({ reason: "notInApp" } satisfies Partial<RunError>);
     client.dispose();
   });
+
+  it("runs the whole check on Season 43 too: floors with the game data's HP and RES and the batch-24 Gear, no team failing on one", async () => {
+    const season = await loadSeason(toaIndex.seasons.find((s) => s.season === 43)!);
+    const client = createRileyClient({ createWorker: () => inProcessWorker(E), notInApp: holdBack });
+    const check = await runToaCheck(client, season, { account: SYNTHETIC_ACCOUNT, savedTeams: [{ name: "mine", characterIds: SYNTHETIC_TEAM }], limit: 4 });
+    expect(check.candidates.length).toBeGreaterThan(0);
+    const floors = seasonProfiles(season).byFloor;
+    expect([...floors.keys()].sort()).toEqual(["echoing-4", "hazard-1", "hazard-2", "hazard-3", "hazard-4", "resonant-4"]);
+    expect(check.results).toHaveLength(check.candidates.length * floors.size);
+    for (const r of check.results) {
+      expect(r.error, `${r.floorId} ${r.teamId}`).toBeUndefined();
+      expect(r.seconds === null || (r.seconds > 0 && r.seconds <= 300), `${r.floorId} ${r.teamId}`).toBe(true);
+      expect(r.odds?.q).toHaveLength(49);
+    }
+    client.dispose();
+  }, LOAD);
 
   it("runs the whole check on the season's floors: every candidate timed on every timed floor, a held-back kit never among them", async () => {
     const season = await loadSeason(toaIndex.seasons[0]!);

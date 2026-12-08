@@ -200,8 +200,9 @@
       <!-- credits -->
       <footer class="mt-6 text-xs opacity-70 leading-relaxed flex flex-col gap-0.5" data-test-toa-credits>
         <span>
-          <a :href="season.credits.hpUrl" target="_blank" rel="noopener" class="link">{{ season.credits.hp }}</a>.
-          Engine, kits and rotations: Riley31415's wuwa_calc. Enemy RES: this app's enemy list.
+          <a v-if="season.credits.hpUrl" :href="season.credits.hpUrl" target="_blank" rel="noopener" class="link">{{ season.credits.hp }}</a
+          ><template v-else>{{ season.credits.hp }}</template>.
+          Engine, kits and rotations: Riley31415's wuwa_calc. {{ resCredit }}
         </span>
         <span>
           Sim, perfect execution: one target, no dodging, boss phases or invulnerable windows; waves summed as one HP pool. Kill times past
@@ -227,7 +228,7 @@ import { useDocumentTitle } from "../../composables/useDocumentTitle";
 import WorkStatus from "../display/WorkStatus.vue";
 import PlusPageHeader from "../ui/PlusPageHeader.vue";
 import EmptyState from "../ui/EmptyState.vue";
-import { countdown, hpExpected, SERVER_REGIONS, timedFloors, VIGOR_PER_RESONATOR, type ToaFloor } from "./toaData";
+import { countdown, hpExpected, resSource, SERVER_REGIONS, timedFloors, VIGOR_PER_RESONATOR, type ToaFloor } from "./toaData";
 import { planEmptyText } from "./planEmpty";
 import { useToa } from "./useToa";
 import ToaFloorCard from "./ToaFloorCard.vue";
@@ -293,6 +294,13 @@ const sideFloors = computed(() => sideAll.value.filter((f) => !!f.hp || hpExpect
 const lowFloors = computed(() => sideAll.value.filter((f) => !f.hp && !hpExpected(f)));
 /** the timed floors, Hazard first (what a clear is usually logged on) */
 const timed = computed(() => (season.value ? [...timedFloors(season.value)].sort((a, b) => Number(!a.id.startsWith("hazard")) - Number(!b.id.startsWith("hazard"))) : []));
+/** where the RES tables on the cards come from: the game's data per floor (seasons since 43), or the app's own list */
+const resCredit = computed(() => {
+  const sources = new Set((season.value?.towers ?? []).flatMap((t) => t.floors.map(resSource)));
+  if (sources.size === 1 && sources.has("game")) return "Enemy RES: the game's own data for each floor.";
+  if (sources.size === 1 && sources.has("app")) return "Enemy RES: this app's enemy list.";
+  return "Enemy RES: the game's own data where it gives an enemy's table, else this app's enemy list.";
+});
 const towerName = (f: ToaFloor): string => season.value?.towers.find((t) => t.floors.includes(f))?.name ?? "";
 const featured = computed(() => new Set([...ranked.value.values()].flatMap((rows) => rows.slice(0, 3).map((r) => r.team.id))));
 const dateRange = computed(() => {

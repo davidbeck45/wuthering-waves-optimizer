@@ -40,15 +40,18 @@
       </div>
       <div v-else class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <span class="text-2xl font-bold tabular-nums leading-none" data-test-toa-hp>{{ compact(floor.hp ?? 0) }}</span>
-        <span class="text-xs opacity-70">HP{{ floor.hpType === "adjusted" ? " (adjusted)" : "" }}</span>
+        <span class="text-xs opacity-70" data-test-toa-hp-source>HP{{ floor.hpType === "adjusted" ? " (adjusted)" : "" }}{{ floor.hpSource === "game" ? " · from the game's data" : "" }}</span>
         <span
           v-if="multi"
           class="badge badge-outline badge-sm"
-          :title="`Estimate: the waves are summed as one HP pool, each group of identical enemies counted once (as the sheet's adjusted HP assumes AoE). Every enemy counted: ${(floor.hpRaw ?? 0).toLocaleString()} HP.`"
+          :title="estimateText"
           data-test-toa-estimate
           >estimate · waves summed</span
         >
       </div>
+      <p v-if="floor.hp && floor.hpOther" class="text-xs leading-snug opacity-80 -mt-1" data-test-toa-hp-other>
+        The {{ floor.hpOther.source === "game" ? "game's data" : "HP sheet" }} gives this floor {{ compact(floor.hpOther.hp) }} HP: the two sources differ here, and the kill times use {{ compact(floor.hp) }}.
+      </p>
       <div class="flex flex-col gap-1" data-test-toa-res>
         <div class="text-[0.7rem] font-semibold uppercase tracking-wider opacity-60" data-test-toa-res-caption>Enemy RES <span class="normal-case font-normal tracking-normal">· lower takes more damage</span></div>
         <div v-for="(seg, si) in resLines" :key="si" class="flex flex-wrap items-center gap-1">
@@ -186,7 +189,7 @@ import { characterElementsSetImageMap, getCharacterRosterDisplayName } from "../
 import { teamLabel } from "../display/names";
 import { clockText } from "./crests";
 import { ELEMENTS } from "./effects";
-import { enemyInfo, floorChips, multiEnemy, resSegments, type ToaFloor } from "./toaData";
+import { countsKnown, enemyInfo, floorChips, multiEnemy, resSegments, type ToaFloor } from "./toaData";
 import type { CandidateTeam, FloorResult } from "./toaRun";
 import ToaPortraits from "./ToaPortraits.vue";
 import ToaTimeBar from "./ToaTimeBar.vue";
@@ -219,6 +222,12 @@ const openChip = ref<string | null>(null);
 const chipOpen = computed(() => chips.value.find((c) => c.key === openChip.value) ?? null);
 const segments = computed(() => resSegments(props.floor));
 const multi = computed(() => multiEnemy(props.floor));
+/** the estimate badge's tooltip: the sheet counts every enemy, the game's data lists each kind of enemy once */
+const estimateText = computed(() =>
+  countsKnown(props.floor)
+    ? `Estimate: the waves are summed as one HP pool, each group of identical enemies counted once (as the sheet's adjusted HP assumes AoE). Every enemy counted: ${(props.floor.hpRaw ?? 0).toLocaleString()} HP.`
+    : "Estimate: the waves are summed as one HP pool, each kind of enemy counted once. The game's data lists each kind of enemy once and does not say how many of them the floor fields.",
+);
 const sortedGoals = computed(() => [...props.floor.goals].sort((a, b) => a - b));
 /** each HP segment's RES (one line unless two bosses resist differently), the weakest elements first */
 const resLines = computed(() =>

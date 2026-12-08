@@ -1,24 +1,37 @@
 // Wuthering Tools+ — Tower of Adversity season data (the ToA clear check, /endgame): the generated season files
 // (data/toa/s<NN>.json + index.json, written by wuwa-tools/endgame/toa_sync.mjs), the date-based release guard, the
-// server-time reset countdown, and each floor as the engine fights it — HP segments with their enemy's RES (this app's
-// src/enemies/index.ts) plus the floor's own RES changes and modelled effects.
+// server-time reset countdown, and each floor as the engine fights it — HP segments with their enemy's RES plus the
+// floor's own RES changes and modelled effects.
+//
+// An enemy's RES: the game data's own figure for that enemy IN THAT FLOOR where the season file carries it (`res`,
+// seasons generated since batch 24: 20 % to every attribute and 60 % to one), else this app's src/enemies/index.ts by
+// name (the overworld's 10 % / 40 %, which is what Seasons 41 and 42 were timed with and still are), else 10 %.
+// A floor's HP: the sheet's where it has the season's block, else the game data's (`hpSource`).
 //
 // Pure: no Vue, no stores. Released content only: a season is visible once its start date (server time) has passed,
 // whatever any upstream "current" flag said — the generator applies the same rule when it writes.
 import enemies from "../../enemies/index";
 import type { ResistStats } from "../../enemies/index";
 import indexFile from "./data/toa/index.json";
-import { ELEMENTS, fidelityOf, hasGear, resTable, type Element, type FloorEffect, type FloorProfileSpec } from "./effects";
+import { ELEMENTS, fidelityOf, hasGear, playable, resTable, type Element, type FloorEffect, type FloorProfileSpec } from "./effects";
 
 /* ------------------------------------------------------------------------------------------ the files */
 
+export type HpSource = "sheet" | "game";
+
 export interface ToaEnemy {
   name: string;
+  /** how many stand on the floor (the sheet's count); 1 where the floor's source is the game data, which lists each
+   *  kind of enemy once and has no head count (`countsKnown`) */
   count: number;
-  /** HP of one of them (the sheet's figure); null where the sheet has none (side floors 1–3) */
+  /** HP of one of them: the sheet's figure, or the game data's where the sheet has none; null where neither has it */
   hp: number | null;
   class: string | null;
   element: string | null;
+  /** the game data's resistances of this enemy in this floor, % per attribute — all seven or absent */
+  res?: Partial<Record<Element, number>>;
+  /** the game data's HP of one of them, beside the sheet's `hp` when the sheet is the floor's source */
+  hpGame?: number;
 }
 
 export interface ToaFloorEffectText {
@@ -38,11 +51,16 @@ export interface ToaFloor {
   /** crest goals as seconds left on the 300 s clock (0 = clear it at all) */
   goals: number[];
   enemies: ToaEnemy[];
-  /** the sheet's HP: every group of identical enemies once (AoE assumed) on a multi-enemy floor ("adjusted") */
+  /** the floor's HP as it is timed: every group of identical enemies once (AoE assumed) on a multi-enemy floor
+   *  ("adjusted") — the sheet's total, or the game data's (each kind of enemy once) where the sheet has none */
   hp: number | null;
-  /** every enemy counted */
+  /** every enemy counted (the sheet's counts; null where the game data is the source: it has none) */
   hpRaw: number | null;
   hpType: "raw" | "adjusted" | null;
+  /** where `hp` comes from; absent in a file from before batch 24 (the sheet, when there is HP at all) */
+  hpSource?: HpSource | null;
+  /** the other source's total for this floor, when the two differ by more than 1 % */
+  hpOther?: { source: HpSource; hp: number };
   effects: ToaFloorEffectText[];
 }
 
@@ -62,7 +80,10 @@ export interface ToaSeason {
   end: string;
   resetHour: number;
   generatedAt: string;
+  /** who the floor HP is from, and a link when that is a page (the sheet); `hpUrl` is "" for the game data */
   credits: { hp: string; hpUrl: string };
+  /** "live": read from the game data in this browser (toaLive.ts), a season this build does not ship */
+  origin?: "live";
   towers: ToaTower[];
 }
 
@@ -162,12 +183,33 @@ export const toaIndex = indexFile as ToaIndex;
 const underVite = typeof import.meta.env !== "undefined";
 const seasonFiles: Record<string, () => Promise<{ default: unknown }>> = underVite ? import.meta.glob<{ default: unknown }>("./data/toa/s*.json") : {};
 
+/** A season file as this build plays it: every effect row it does not know becomes an unmodelled chip (`playable`).
+ *  A shipped file matches its build, so this changes nothing there; a season read live can be newer than the build. */
+export function playableSeason(season: ToaSeason): ToaSeason {
+  let changed = false;
+  const towers = season.towers.map((t) => ({
+    ...t,
+    floors: t.floors.map((f) => ({
+      ...f,
+      effects: f.effects.map((e) => {
+        const model = e.model.map((m) => {
+          const p = playable(m);
+          if (p !== m) changed = true;
+          return p;
+        });
+        return { ...e, model };
+      }),
+    })),
+  }));
+  return changed ? { ...season, towers } : season;
+}
+
 /** One shipped season file. */
 export async function loadSeason(entry: ToaIndexEntry): Promise<ToaSeason> {
   if (underVite) {
     const load = seasonFiles[`./data/toa/${entry.file}`];
     if (!load) throw new Error(`Season ${entry.season} is listed but its file ${entry.file} is not in this build`);
-    return (await load()).default as ToaSeason;
+    return playableSeason((await load()).default as ToaSeason);
   }
   const [{ readFile }, { fileURLToPath }, { dirname, join }] = await Promise.all([
     import(/* @vite-ignore */ "node:fs/promises"),
@@ -175,7 +217,7 @@ export async function loadSeason(entry: ToaIndexEntry): Promise<ToaSeason> {
     import(/* @vite-ignore */ "node:path"),
   ]);
   const file = join(dirname(fileURLToPath(import.meta.url)), "data", "toa", entry.file);
-  return JSON.parse(await readFile(file, "utf8")) as ToaSeason;
+  return playableSeason(JSON.parse(await readFile(file, "utf8")) as ToaSeason);
 }
 
 /* ------------------------------------------------------------------------------------- floors as fought */
@@ -195,8 +237,28 @@ export interface HpSegment {
   names: string[];
   hp: number;
   res: Record<Element, number>;
-  /** an enemy the app's list doesn't know: RES fell back to 10 % */
+  /** an enemy with no RES in the season file that the app's list doesn't know either: RES fell back to 10 % */
   resGuessed: boolean;
+}
+
+/** The game data's RES table of an enemy, when the season file carries a whole one (all seven attributes, each a
+ *  believable figure) — a table with a hole or a wild number is not used. */
+export function gameRes(enemy: ToaEnemy): Record<Element, number> | null {
+  const res = enemy.res;
+  if (!res || typeof res !== "object") return null;
+  const out = {} as Record<Element, number>;
+  for (const el of ELEMENTS) {
+    const v = res[el];
+    if (typeof v !== "number" || !Number.isFinite(v) || v < -100 || v > 100) return null;
+    out[el] = v;
+  }
+  return out;
+}
+
+/** Where a floor's RES tables come from: the game data for every enemy, the app's own list for every enemy, or both. */
+export function resSource(floor: ToaFloor): "game" | "app" | "mixed" {
+  const game = floor.enemies.filter((e) => gameRes(e)).length;
+  return game === floor.enemies.length && game > 0 ? "game" : game === 0 ? "app" : "mixed";
 }
 
 /** A floor's HP as the engine fights it: each enemy group's HP (once per group, as the sheet's adjusted total
@@ -206,14 +268,16 @@ export function hpSegments(floor: ToaFloor): HpSegment[] {
   const out: HpSegment[] = [];
   for (const e of floor.enemies) {
     if (!e.hp) continue;
-    const info = enemyInfo(e.name);
-    const res = resTable(info?.resist ?? {}, effects);
+    const own = gameRes(e);
+    const info = own ? null : enemyInfo(e.name);
+    const res = resTable(own ?? info?.resist ?? {}, effects);
+    const guessed = !own && !info;
     const last = out[out.length - 1];
     if (last && ELEMENTS.every((el) => last.res[el] === res[el])) {
       last.names.push(e.name);
       last.hp += e.hp;
-      last.resGuessed ||= !info;
-    } else out.push({ names: [e.name], hp: e.hp, res, resGuessed: !info });
+      last.resGuessed ||= guessed;
+    } else out.push({ names: [e.name], hp: e.hp, res, resGuessed: guessed });
   }
   // the sheet's own total is the figure shown: keep the segments summing to it exactly
   const sum = out.reduce((s, x) => s + x.hp, 0);
@@ -226,6 +290,9 @@ export function segmentProfiles(floor: ToaFloor): FloorProfileSpec[] {
   const effects = floor.effects.flatMap((e) => e.model).filter(hasGear);
   return hpSegments(floor).map((s) => ({ level: floor.level, res: s.res, effects }));
 }
+
+/** Is the head count of a floor's enemies known? The sheet has it; the game data lists each kind once. */
+export const countsKnown = (floor: ToaFloor): boolean => floor.hpSource !== "game";
 
 /** The floors with HP the engine can time (Hazard 1–4 and each side tower's 4th), in tower order. */
 export function timedFloors(season: ToaSeason): ToaFloor[] {
@@ -274,3 +341,13 @@ export function floorChips(floor: ToaFloor): Array<{ key: string; label: string;
 
 /** Does the floor field more than one enemy (an estimate: waves summed as one HP pool)? */
 export const multiEnemy = (floor: ToaFloor): boolean => floor.enemies.length > 1 || floor.enemies.some((e) => e.count > 1);
+
+/** A season's floor HP by source: how many timed floors each source gives, and the floors where the two differ. */
+export function hpSources(season: ToaSeason): { sheet: number; game: number; differing: ToaFloor[] } {
+  const timed = timedFloors(season);
+  return {
+    sheet: timed.filter((f) => (f.hpSource ?? "sheet") === "sheet").length,
+    game: timed.filter((f) => f.hpSource === "game").length,
+    differing: timed.filter((f) => !!f.hpOther),
+  };
+}

@@ -25,13 +25,13 @@ type SeasonFile = { towers: Array<{ floors: Array<Record<string, unknown> & { en
  *  floor or enemy, each enemy listed once. Season 42 shipped that way from 2026-11-09 until its HP was synced on
  *  11-16, and the next season may; the shipped file has its HP now, so a test of that state takes it out again on the
  *  way to the page. Under the dev server (which CI runs too) a season file reaches the page as a module of its own. */
-const seasonBeforeItsHp = (): void => {
-  cy.readFile("src/sim/endgame/data/toa/s42.json").then((season: SeasonFile) => {
+const seasonBeforeItsHp = (file = "s42.json"): void => {
+  cy.readFile(`src/sim/endgame/data/toa/${file}`).then((season: SeasonFile) => {
     for (const floor of season.towers.flatMap((t) => t.floors)) {
       Object.assign(floor, { hp: null, hpRaw: null, hpType: null });
       for (const enemy of floor.enemies) Object.assign(enemy, { hp: null, count: 1 });
     }
-    cy.intercept("GET", "**/src/sim/endgame/data/toa/s42.json*", { headers: { "content-type": "text/javascript" }, body: `export default ${JSON.stringify(season)};` }).as("seasonBeforeItsHp");
+    cy.intercept("GET", `**/src/sim/endgame/data/toa/${file}*`, { headers: { "content-type": "text/javascript" }, body: `export default ${JSON.stringify(season)};` }).as("seasonBeforeItsHp");
   });
 };
 
@@ -234,17 +234,44 @@ describe("ToA clear check (/endgame)", () => {
     cy.get("[data-test-toa]").should("not.contain.text", "5.51M");
   });
 
+  it("shows Season 43 from its first day with the game data's floor HP and enemy RES, and credits no sheet", () => {
+    // 2026-12-07 21:00 US Central: Season 43 began that morning; the HP sheet had no block for it, the game's data did
+    cy.clock(Date.UTC(2026, 11, 8, 3), ["Date"]);
+    cy.visit("/endgame", v3(false));
+    cy.get("[data-test-toa-season-badge]").should("contain.text", "Season 43");
+    cy.get("[data-test-toa-season]").should("contain.text", "2026-12-07 → 2027-01-04 04:00");
+    cy.get("[data-test-toa-stale]").should("not.exist");
+    cy.get("[data-test-toa-hp-pending-note]").should("not.exist");
+    const HP: Record<string, string> = { "hazard-1": "5.51M", "hazard-2": "5.21M", "hazard-3": "8.89M", "hazard-4": "10.0M", "resonant-4": "2.70M", "echoing-4": "3.37M" };
+    for (const [id, text] of Object.entries(HP)) {
+      cy.get(`[data-test-toa-floor="${id}"] [data-test-toa-hp]`).should("have.text", text);
+      cy.get(`[data-test-toa-floor="${id}"] [data-test-toa-hp-source]`).should("contain.text", "from the game's data");
+    }
+    // each kind of enemy once: no head count is claimed, and the estimate says why
+    cy.get('[data-test-toa-floor="hazard-3"]').should("not.contain.text", "×");
+    cy.get('[data-test-toa-floor="hazard-3"] [data-test-toa-estimate]').should("have.attr", "title").and("contain", "each kind of enemy counted once").and("not.contain", "Every enemy counted");
+    // Fleurdelys: the game's 60% Aero, plus the floor's +10%
+    cy.get('[data-test-toa-floor="hazard-1"] [data-test-toa-res]').should("contain.text", "70%");
+    cy.get('[data-test-toa-floor="hazard-1"] [data-test-toa-hp-other]').should("not.exist");
+    cy.get("[data-test-toa-credits]")
+      .should("contain.text", "Floor HP: the game's own data.")
+      .and("contain.text", "Enemy RES: the game's own data for each floor.")
+      .and("not.contain.text", "ChemX32")
+      .and("not.contain.text", "encore");
+    cy.get("[data-test-toa-credits] a").should("not.exist");
+  });
+
   // an ended season reads the same with its floor HP (the shipped file) and without (one that ended before the sheet
   // ever had its block): the button is off because the season is over, and no note waits for an HP that is not coming
   for (const hp of ["with its floor HP", "that never had its floor HP"] as const) {
     it(`greys the last season once it has ended and says the data is due for the next (a season ${hp})`, () => {
-      if (hp !== "with its floor HP") seasonBeforeItsHp();
-      // past the newest shipped season's end (Season 42 ends 2026-12-07)
-      cy.clock(Date.UTC(2026, 11, 20, 12), ["Date"]);
+      if (hp !== "with its floor HP") seasonBeforeItsHp("s43.json");
+      // past the newest shipped season's end (Season 43 ends 2027-01-04; until batch 24 this was Season 42's end)
+      cy.clock(Date.UTC(2027, 0, 10, 12), ["Date"]);
       cy.visit("/endgame", v3(true));
       if (hp !== "with its floor HP") cy.wait("@seasonBeforeItsHp");
-      cy.get("[data-test-toa-season-badge]").should("contain.text", "Season 42");
-      cy.get("[data-test-toa-stale]").should("be.visible").and("contain.text", "S43");
+      cy.get("[data-test-toa-season-badge]").should("contain.text", "Season 43");
+      cy.get("[data-test-toa-stale]").should("be.visible").and("contain.text", "S44");
       // a season that has ended is not waiting for anything: the one banner says what is due
       cy.get("[data-test-toa-hp-pending-note]").should("not.exist");
       cy.get('[data-test-toa-floor="hazard-1"]').should("have.class", "opacity-60");
@@ -256,7 +283,7 @@ describe("ToA clear check (/endgame)", () => {
       cy.get("[data-test-toa-team]").should("not.exist");
       // and the Plan tab says the same as the banner: it read "The plan comes once Season 42's floor HP is published"
       cy.get('[data-test-toa-tab="plan"]').click();
-      cy.get("[data-test-toa-plan-empty]").should("contain.text", "Season 42 has ended").and("contain.text", "Season 43").and("not.contain.text", "floor HP is published").and("not.contain.text", "Check your teams");
+      cy.get("[data-test-toa-plan-empty]").should("contain.text", "Season 43 has ended").and("contain.text", "Season 44").and("not.contain.text", "floor HP is published").and("not.contain.text", "Check your teams");
     });
   }
 });
