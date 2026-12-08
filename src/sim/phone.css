@@ -2557,3 +2557,23 @@ html.wt-ai-docked #wt-app .contain {
     filter: grayscale(1);
   }
 }
+
+/* § 48. Ryan's saved teams on a phone (#757 / #759, batch 26, 2026-12-08). The Team Buffs header row
+       (CalculatorTeamBuffsWorkspace.vue `[data-test-current-team]`) holds Save team (or Save as new), New team and
+       Reset all in one row that does not wrap: at 360 px and 130 % text Reset all ran past the card's right edge
+       and was cut off (412 px: flush with it). The buttons wrap and keep to the right; the name field of Save team /
+       Rename keeps inside the card. */
+@media (max-width: 767px) {
+  [data-test-current-team] {
+    min-width: 0;
+  }
+  [data-test-current-team] > .ml-auto {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: 100%;
+  }
+  [data-test-current-team] [data-test-current-team-name-input] {
+    max-width: 100%;
+    min-width: 0;
+  }
+}
