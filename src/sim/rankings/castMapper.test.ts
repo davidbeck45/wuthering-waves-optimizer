@@ -209,6 +209,19 @@ describe("cast mapper: primitives", () => {
     expect(report.differs).toEqual(["Intro - Lion Awakens 132.54% → LionAwakensDMG 198.82%"]);
     expect(OVERRIDES.Lingyang[DIFFERS]).toMatch(/Lion's Pride/);
   });
+  it("presses Chisa's split Death Snip as the app's one Death Snip row, never as Hanging Finality (Riley's 2aeccb8)", async () => {
+    const rows = appRowsOf((await getCharByName("Chisa")) as Record<string, unknown>);
+    expect(rows.find((r) => r.key === "DeathSnipDMG")?.mv).toBeCloseTo(149.06, 2);
+    // the end's two hits (14.91 + 104.34) sit 0.05 from Hanging Finality's whole row: a motion-value match by accident
+    expect(rows.find((r) => r.key === "HangingFinalityDMG")?.mv).toBeCloseTo(119.3, 2);
+    const casts: Cast[] = [
+      { name: "Basic - Death Snip", mv: 29.81, count: 1, cast: "Basic", node: "Normal" },
+      { name: "Basic - Death Snip: Spread", mv: 47.78, count: 1, cast: "Basic", node: "Normal" },
+      { name: "Basic - Death Snip (End)", mv: 119.25, count: 1, cast: null, node: "Normal" },
+    ];
+    const acts = toActions(casts, rows, {}, OVERRIDES.Chisa ?? {}, emptyReport(), new Set());
+    expect(acts.map((a) => [a.key, a.count])).toEqual([["DeathSnipDMG", 1], ["DeathSnipAdditionalDMG", 1]]);
+  });
   it("maps Riley's resonator names to app keys and back", () => {
     expect(appKeyOf("Xuanling")).toBe("YangyangXuanling");
     expect(appKeyOf("Aero Rover")).toBe("RoverAeroFemale");

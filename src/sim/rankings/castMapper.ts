@@ -120,6 +120,11 @@ export const OVERRIDES: Record<string, Overrides> = {
   Galbrena: { "Dodge - Hellstride": "HellstrideDMG", "Dash - Hellstride": "HellstrideDMG" },
   // S6 The Ultimatum: two Phantoms off each Death Messenger, 100 % each, which the app holds as one row (100 % × 2)
   Calcharo: { "Forte Heavy - Death Messenger (S6 Phantom)": "SequenceNode6TheUltimatum" },
+  // Riley's 2aeccb8 splits Death Snip in three so Spread can come between: the head (29.81 %), Spread (its own row) and
+  // "Death Snip (End)", which plays itself (14.91 + 104.34 = 119.25 %). The app's Death Snip row holds the head's and
+  // the end's hits (149.06 %) and the head already presses it (one fifth of the row, the tick rule), so the end is
+  // dropped: by motion value it landed on Hanging Finality (119.30 %), a press Chisa never makes, in every Chisa loop
+  Chisa: { "Basic - Death Snip (End)": null },
   // × 3.49: her S3 Confession Starflash, which the app applies through the chain (+249%); the Ring's extra Starflash
   // is too far from the row's name for the ratio rule
   Phoebe: { "Forte Heavy - Starflash (Ring of Mirrors, S3 Confession)": "HeavyAttackStarflashDMG" },

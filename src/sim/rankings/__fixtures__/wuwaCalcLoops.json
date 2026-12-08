@@ -20986,14 +20986,6 @@
     null
    ],
    [
-    "HangingFinalityDMG",
-    "basic",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
     "CollapsingHorizonDMG",
     "echoAttacks",
     1,
@@ -21313,14 +21305,6 @@
    ],
    [
     "DeathSnipDMG",
-    "basic",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "HangingFinalityDMG",
     "basic",
     1,
     null,
@@ -21657,14 +21641,6 @@
    ],
    [
     "DeathSnipDMG",
-    "basic",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "HangingFinalityDMG",
     "basic",
     1,
     null,

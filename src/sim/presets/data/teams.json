@@ -79,15 +79,6 @@
     {
      "slot": 1,
      "order": 8,
-     "key": "HangingFinalityDMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "slot": 1,
-     "order": 9,
      "key": "BellBorneGeocheloneActivation",
      "type": "echoAttacks",
      "count": 1,
@@ -98,7 +89,7 @@
     },
     {
      "slot": 2,
-     "order": 10,
+     "order": 9,
      "key": "ElementalEffectFusionBurst",
      "type": "negativeStatus",
      "count": 1,
@@ -108,7 +99,7 @@
     },
     {
      "slot": 1,
-     "order": 11,
+     "order": 10,
      "key": "MomentofNihilityDMG",
      "type": "liberation",
      "count": 1,
@@ -117,7 +108,7 @@
     },
     {
      "slot": 1,
-     "order": 12,
+     "order": 11,
      "key": "SerratedLoopDMG",
      "type": "skill",
      "count": 1,
@@ -126,7 +117,7 @@
     },
     {
      "slot": 1,
-     "order": 13,
+     "order": 12,
      "key": "SawringBlitzStage2DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -135,7 +126,7 @@
     },
     {
      "slot": 2,
-     "order": 14,
+     "order": 13,
      "key": "ElementalEffectFusionBurst",
      "type": "negativeStatus",
      "count": 1,
@@ -145,7 +136,7 @@
     },
     {
      "slot": 1,
-     "order": 15,
+     "order": 14,
      "key": "SawringBlitzStage3DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -154,7 +145,7 @@
     },
     {
      "slot": 1,
-     "order": 16,
+     "order": 15,
      "key": "SawringEradicationDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -163,7 +154,7 @@
     },
     {
      "slot": 2,
-     "order": 17,
+     "order": 16,
      "key": "ItsBeenAWhileDMG",
      "type": "intro",
      "count": 1,
@@ -172,7 +163,7 @@
     },
     {
      "slot": 2,
-     "order": 18,
+     "order": 17,
      "key": "ElementalEffectFusionBurst",
      "type": "negativeStatus",
      "count": 1,
@@ -182,7 +173,7 @@
     },
     {
      "slot": 2,
-     "order": 19,
+     "order": 18,
      "key": "FinalActStagecraftFormDMG",
      "type": "liberation",
      "count": 1,
@@ -191,7 +182,7 @@
     },
     {
      "slot": 2,
-     "order": 20,
+     "order": 19,
      "key": "ElementalEffectFusionBurst",
      "type": "negativeStatus",
      "count": 2,
@@ -201,7 +192,7 @@
     },
     {
      "slot": 2,
-     "order": 21,
+     "order": 20,
      "key": "BasicAttackBreakdownFormStage1DMG",
      "type": "basic",
      "count": 1,
@@ -210,7 +201,7 @@
     },
     {
      "slot": 2,
-     "order": 22,
+     "order": 21,
      "key": "BasicAttackBreakdownFormStage2DMG",
      "type": "basic",
      "count": 1,
@@ -219,7 +210,7 @@
     },
     {
      "slot": 2,
-     "order": 23,
+     "order": 22,
      "key": "BasicAttackBreakdownFormStage3DMG",
      "type": "basic",
      "count": 1,
@@ -228,7 +219,7 @@
     },
     {
      "slot": 2,
-     "order": 24,
+     "order": 23,
      "key": "BasicAttackBreakdownFormStage4DMG",
      "type": "basic",
      "count": 1,
@@ -237,7 +228,7 @@
     },
     {
      "slot": 2,
-     "order": 25,
+     "order": 24,
      "key": "ElementalEffectFusionBurst",
      "type": "negativeStatus",
      "count": 2,
@@ -247,7 +238,7 @@
     },
     {
      "slot": 2,
-     "order": 26,
+     "order": 25,
      "key": "BanishBreakdownFormStage1DMG",
      "type": "skill",
      "count": 1,
@@ -256,7 +247,7 @@
     },
     {
      "slot": 2,
-     "order": 27,
+     "order": 26,
      "key": "BanishBreakdownFormStage2DMG",
      "type": "skill",
      "count": 1,
@@ -265,7 +256,7 @@
     },
     {
      "slot": 2,
-     "order": 28,
+     "order": 27,
      "key": "FinalActBreakdownFormDMG",
      "type": "liberation",
      "count": 1,
@@ -274,7 +265,7 @@
     },
     {
      "slot": 2,
-     "order": 29,
+     "order": 28,
      "key": "ErosionFieldDMGPerTick",
      "type": "forteCircuit",
      "count": 11,
@@ -283,7 +274,7 @@
     },
     {
      "slot": 2,
-     "order": 30,
+     "order": 29,
      "key": "ElementalEffectFusionBurst",
      "type": "negativeStatus",
      "count": 2,
@@ -293,7 +284,7 @@
     },
     {
      "slot": 2,
-     "order": 31,
+     "order": 30,
      "key": "TricksterDMG",
      "type": "echoAttacks",
      "count": 1,
@@ -304,7 +295,7 @@
     },
     {
      "slot": 0,
-     "order": 32,
+     "order": 31,
      "key": "SongsAcrosstheUniverseDMG",
      "type": "intro",
      "count": 1,
@@ -313,7 +304,7 @@
     },
     {
      "slot": 0,
-     "order": 33,
+     "order": 32,
      "key": "SigillumAttacksDMG",
      "type": "echoAttacks",
      "count": 1,
@@ -324,7 +315,7 @@
     },
     {
      "slot": 0,
-     "order": 34,
+     "order": 33,
      "key": "BasicAttackAemeathStage3DMG",
      "type": "basic",
      "count": 1,
@@ -333,7 +324,7 @@
     },
     {
      "slot": 0,
-     "order": 35,
+     "order": 34,
      "key": "BasicAttackAemeathStage4DMG",
      "type": "basic",
      "count": 1,
@@ -342,7 +333,7 @@
     },
     {
      "slot": 0,
-     "order": 36,
+     "order": 35,
      "key": "HeavenfallEdictOverdriveDMG",
      "type": "liberation",
      "count": 1,
@@ -351,7 +342,7 @@
     },
     {
      "slot": 0,
-     "order": 37,
+     "order": 36,
      "key": "BasicAttackMechStage2DMG",
      "type": "skill",
      "count": 1,
@@ -360,7 +351,7 @@
     },
     {
      "slot": 0,
-     "order": 38,
+     "order": 37,
      "key": "BasicAttackMechStage3DMG",
      "type": "skill",
      "count": 1,
@@ -369,7 +360,7 @@
     },
     {
      "slot": 0,
-     "order": 39,
+     "order": 38,
      "key": "BasicAttackMechStage4DMG",
      "type": "skill",
      "count": 1,
@@ -378,7 +369,7 @@
     },
     {
      "slot": 2,
-     "order": 40,
+     "order": 39,
      "key": "ElementalEffectFusionBurst",
      "type": "negativeStatus",
      "count": 2,
@@ -388,7 +379,7 @@
     },
     {
      "slot": 0,
-     "order": 41,
+     "order": 40,
      "key": "SeraphicDuetEncoreDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -397,7 +388,7 @@
     },
     {
      "slot": 2,
-     "order": 42,
+     "order": 41,
      "key": "ElementalEffectFusionBurst",
      "type": "negativeStatus",
      "count": 1,
@@ -407,7 +398,7 @@
     },
     {
      "slot": 0,
-     "order": 43,
+     "order": 42,
      "key": "ElementalEffectFusionBurst",
      "type": "negativeStatus",
      "count": 1,
@@ -432,7 +423,7 @@
     },
     {
      "slot": 0,
-     "order": 44,
+     "order": 43,
      "key": "BasicAttackAemeathStage2DMG",
      "type": "basic",
      "count": 1,
@@ -441,7 +432,7 @@
     },
     {
      "slot": 0,
-     "order": 45,
+     "order": 44,
      "key": "BasicAttackAemeathStage3DMG",
      "type": "basic",
      "count": 1,
@@ -450,7 +441,7 @@
     },
     {
      "slot": 0,
-     "order": 46,
+     "order": 45,
      "key": "BasicAttackAemeathStage4DMG",
      "type": "basic",
      "count": 1,
@@ -459,7 +450,7 @@
     },
     {
      "slot": 0,
-     "order": 47,
+     "order": 46,
      "key": "ElementalEffectFusionBurst",
      "type": "negativeStatus",
      "count": 1,
@@ -479,7 +470,7 @@
     },
     {
      "slot": 2,
-     "order": 48,
+     "order": 47,
      "key": "ElementalEffectFusionBurst",
      "type": "negativeStatus",
      "count": 1,
@@ -489,7 +480,7 @@
     },
     {
      "slot": 0,
-     "order": 49,
+     "order": 48,
      "key": "SeraphicDuetOvertureDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -498,7 +489,7 @@
     },
     {
      "slot": 0,
-     "order": 50,
+     "order": 49,
      "key": "ElementalEffectFusionBurst",
      "type": "negativeStatus",
      "count": 1,
@@ -523,7 +514,7 @@
     },
     {
      "slot": 0,
-     "order": 51,
+     "order": 50,
      "key": "HeavyAttackMechChargedIIDMG",
      "type": "skill",
      "count": 1,
@@ -532,7 +523,7 @@
     },
     {
      "slot": 0,
-     "order": 52,
+     "order": 51,
      "key": "HeavenfallEdictFinaleDMG",
      "type": "liberation",
      "count": 1,
@@ -8803,17 +8794,8 @@
      "isDisabled": false
     },
     {
-     "slot": 2,
-     "order": 30,
-     "key": "HangingFinalityDMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
      "slot": 0,
-     "order": 31,
+     "order": 30,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
      "count": 1,
@@ -8823,7 +8805,7 @@
     },
     {
      "slot": 2,
-     "order": 32,
+     "order": 31,
      "key": "MomentofNihilityDMG",
      "type": "liberation",
      "count": 1,
@@ -8832,7 +8814,7 @@
     },
     {
      "slot": 2,
-     "order": 33,
+     "order": 32,
      "key": "SerratedLoopDMG",
      "type": "skill",
      "count": 1,
@@ -8841,7 +8823,7 @@
     },
     {
      "slot": 0,
-     "order": 34,
+     "order": 33,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
      "count": 1,
@@ -8851,7 +8833,7 @@
     },
     {
      "slot": 2,
-     "order": 35,
+     "order": 34,
      "key": "SawringBlitzStage2DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -8860,6 +8842,16 @@
     },
     {
      "slot": 1,
+     "order": 35,
+     "key": "ElementalEffectAeroErosion",
+     "type": "negativeStatus",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "negativeStatusStacks": 9
+    },
+    {
+     "slot": 0,
      "order": 36,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
@@ -8869,18 +8861,8 @@
      "negativeStatusStacks": 9
     },
     {
-     "slot": 0,
-     "order": 37,
-     "key": "ElementalEffectAeroErosion",
-     "type": "negativeStatus",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false,
-     "negativeStatusStacks": 9
-    },
-    {
      "slot": 2,
-     "order": 38,
+     "order": 37,
      "key": "SawringBlitzStage3DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -8889,7 +8871,7 @@
     },
     {
      "slot": 2,
-     "order": 39,
+     "order": 38,
      "key": "SawringEradicationDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -8898,7 +8880,7 @@
     },
     {
      "slot": 0,
-     "order": 40,
+     "order": 39,
      "key": "SwordtoMarkTidesTraceDMG",
      "type": "intro",
      "count": 1,
@@ -8907,7 +8889,7 @@
     },
     {
      "slot": 0,
-     "order": 41,
+     "order": 40,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
      "count": 1,
@@ -8917,7 +8899,7 @@
     },
     {
      "slot": 0,
-     "order": 42,
+     "order": 41,
      "key": "Stage2DMG",
      "type": "basic",
      "count": 1,
@@ -8926,7 +8908,7 @@
     },
     {
      "slot": 0,
-     "order": 43,
+     "order": 42,
      "key": "Stage3DMG",
      "type": "basic",
      "count": 1,
@@ -8935,7 +8917,7 @@
     },
     {
      "slot": 0,
-     "order": 44,
+     "order": 43,
      "key": "Stage4DMG",
      "type": "basic",
      "count": 1,
@@ -8944,7 +8926,7 @@
     },
     {
      "slot": 1,
-     "order": 45,
+     "order": 44,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
      "count": 1,
@@ -8954,7 +8936,7 @@
     },
     {
      "slot": 0,
-     "order": 46,
+     "order": 45,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
      "count": 2,
@@ -8964,7 +8946,7 @@
     },
     {
      "slot": 0,
-     "order": 47,
+     "order": 46,
      "key": "SwordtoBearTheirNamesDMG",
      "type": "skill",
      "count": 1,
@@ -8973,7 +8955,7 @@
     },
     {
      "slot": 0,
-     "order": 48,
+     "order": 47,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
      "count": 3,
@@ -8983,7 +8965,7 @@
     },
     {
      "slot": 1,
-     "order": 49,
+     "order": 48,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
      "count": 1,
@@ -8993,7 +8975,7 @@
     },
     {
      "slot": 0,
-     "order": 50,
+     "order": 49,
      "key": "MidairAttack3SwordShadowsRecalledDMG",
      "type": "basic",
      "count": 1,
@@ -9002,7 +8984,7 @@
     },
     {
      "slot": 0,
-     "order": 51,
+     "order": 50,
      "key": "WindcleaverDMG",
      "type": "echoAttacks",
      "count": 1,
@@ -9013,7 +8995,7 @@
     },
     {
      "slot": 0,
-     "order": 52,
+     "order": 51,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
      "count": 2,
@@ -9023,7 +9005,7 @@
     },
     {
      "slot": 0,
-     "order": 53,
+     "order": 52,
      "key": "SwordToAnswerWavesCallDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -9032,6 +9014,16 @@
     },
     {
      "slot": 0,
+     "order": 53,
+     "key": "ElementalEffectAeroErosion",
+     "type": "negativeStatus",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "negativeStatusStacks": 9
+    },
+    {
+     "slot": 1,
      "order": 54,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
@@ -9041,8 +9033,44 @@
      "negativeStatusStacks": 9
     },
     {
-     "slot": 1,
+     "slot": 0,
      "order": 55,
+     "key": "MidairAttack3DMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "slot": 0,
+     "order": 56,
+     "key": "BasicAttackStage3DMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "slot": 0,
+     "order": 57,
+     "key": "BasicAttackStage4DMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "slot": 0,
+     "order": 58,
+     "key": "BasicAttackStage5DMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "slot": 1,
+     "order": 59,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
      "count": 1,
@@ -9052,42 +9080,6 @@
     },
     {
      "slot": 0,
-     "order": 56,
-     "key": "MidairAttack3DMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "slot": 0,
-     "order": 57,
-     "key": "BasicAttackStage3DMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "slot": 0,
-     "order": 58,
-     "key": "BasicAttackStage4DMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "slot": 0,
-     "order": 59,
-     "key": "BasicAttackStage5DMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "slot": 1,
      "order": 60,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
@@ -9097,7 +9089,7 @@
      "negativeStatusStacks": 9
     },
     {
-     "slot": 0,
+     "slot": 1,
      "order": 61,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
@@ -9107,18 +9099,8 @@
      "negativeStatusStacks": 9
     },
     {
-     "slot": 1,
-     "order": 62,
-     "key": "ElementalEffectAeroErosion",
-     "type": "negativeStatus",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false,
-     "negativeStatusStacks": 9
-    },
-    {
      "slot": 0,
-     "order": 63,
+     "order": 62,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
      "count": 2,
@@ -9128,7 +9110,7 @@
     },
     {
      "slot": 0,
-     "order": 64,
+     "order": 63,
      "key": "MayTempestBreakTheTidesDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -9137,7 +9119,7 @@
     },
     {
      "slot": 0,
-     "order": 65,
+     "order": 64,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
      "count": 5,
@@ -9147,7 +9129,7 @@
     },
     {
      "slot": 0,
-     "order": 66,
+     "order": 65,
      "key": "BasicAttackStage3DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -9156,7 +9138,7 @@
     },
     {
      "slot": 0,
-     "order": 67,
+     "order": 66,
      "key": "BasicAttackStage4DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -9165,7 +9147,7 @@
     },
     {
      "slot": 0,
-     "order": 68,
+     "order": 67,
      "key": "BasicAttackStage5DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -9174,7 +9156,7 @@
     },
     {
      "slot": 1,
-     "order": 69,
+     "order": 68,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
      "count": 1,
@@ -9184,7 +9166,7 @@
     },
     {
      "slot": 0,
-     "order": 70,
+     "order": 69,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
      "count": 1,
@@ -9194,6 +9176,16 @@
     },
     {
      "slot": 1,
+     "order": 70,
+     "key": "ElementalEffectAeroErosion",
+     "type": "negativeStatus",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "negativeStatusStacks": 9
+    },
+    {
+     "slot": 0,
      "order": 71,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
@@ -9205,16 +9197,6 @@
     {
      "slot": 0,
      "order": 72,
-     "key": "ElementalEffectAeroErosion",
-     "type": "negativeStatus",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false,
-     "negativeStatusStacks": 9
-    },
-    {
-     "slot": 0,
-     "order": 73,
      "key": "BladeofHowlingSquallDMG",
      "type": "liberation",
      "count": 1,
@@ -9223,7 +9205,7 @@
     },
     {
      "slot": 0,
-     "order": 74,
+     "order": 73,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
      "count": 3,
@@ -18331,15 +18313,6 @@
     {
      "slot": 1,
      "order": 6,
-     "key": "HangingFinalityDMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "slot": 1,
-     "order": 7,
      "key": "FallacyOfNoReturnDiffraction",
      "type": "echoAttacks",
      "count": 1,
@@ -18350,7 +18323,7 @@
     },
     {
      "slot": 1,
-     "order": 8,
+     "order": 7,
      "key": "MomentofNihilityDMG",
      "type": "liberation",
      "count": 1,
@@ -18359,7 +18332,7 @@
     },
     {
      "slot": 1,
-     "order": 9,
+     "order": 8,
      "key": "SerratedLoopDMG",
      "type": "skill",
      "count": 1,
@@ -18368,7 +18341,7 @@
     },
     {
      "slot": 1,
-     "order": 10,
+     "order": 9,
      "key": "SawringBlitzStage2DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -18377,7 +18350,7 @@
     },
     {
      "slot": 1,
-     "order": 11,
+     "order": 10,
      "key": "SawringBlitzStage3DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -18386,7 +18359,7 @@
     },
     {
      "slot": 1,
-     "order": 12,
+     "order": 11,
      "key": "SawringEradicationDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -18395,7 +18368,7 @@
     },
     {
      "slot": 2,
-     "order": 13,
+     "order": 12,
      "key": "ClipItDMG",
      "type": "intro",
      "count": 1,
@@ -18404,7 +18377,7 @@
     },
     {
      "slot": 2,
-     "order": 14,
+     "order": 13,
      "key": "ElementalEffectGlacioChafe",
      "type": "negativeStatus",
      "count": 6,
@@ -18414,7 +18387,7 @@
     },
     {
      "slot": 2,
-     "order": 15,
+     "order": 14,
      "key": "SpotlightDMG",
      "type": "skill",
      "count": 1,
@@ -18423,7 +18396,7 @@
     },
     {
      "slot": 2,
-     "order": 16,
+     "order": 15,
      "key": "ElementalEffectGlacioChafe",
      "type": "negativeStatus",
      "count": 1,
@@ -18433,7 +18406,7 @@
     },
     {
      "slot": 2,
-     "order": 17,
+     "order": 16,
      "key": "ClearAsDayDMG",
      "type": "liberation",
      "count": 1,
@@ -18442,7 +18415,7 @@
     },
     {
      "slot": 2,
-     "order": 18,
+     "order": 17,
      "key": "BasicAttackTracingFormsStage1DMG",
      "type": "liberation",
      "count": 1,
@@ -18451,7 +18424,7 @@
     },
     {
      "slot": 2,
-     "order": 19,
+     "order": 18,
      "key": "BasicAttackTracingFormsStage2DMG",
      "type": "liberation",
      "count": 1,
@@ -18460,7 +18433,7 @@
     },
     {
      "slot": 2,
-     "order": 20,
+     "order": 19,
      "key": "BasicAttackTracingFormsStage3DMG",
      "type": "liberation",
      "count": 1,
@@ -18469,7 +18442,7 @@
     },
     {
      "slot": 2,
-     "order": 21,
+     "order": 20,
      "key": "OblivionDMG",
      "type": "forteCircuit",
      "count": 3,
@@ -18478,7 +18451,7 @@
     },
     {
      "slot": 2,
-     "order": 22,
+     "order": 21,
      "key": "ElementalEffectGlacioChafe",
      "type": "negativeStatus",
      "count": 3,
@@ -18488,7 +18461,7 @@
     },
     {
      "slot": 2,
-     "order": 23,
+     "order": 22,
      "key": "LettingItGoDMG",
      "type": "liberation",
      "count": 1,
@@ -18497,7 +18470,7 @@
     },
     {
      "slot": 2,
-     "order": 24,
+     "order": 23,
      "key": "GlommothStomp",
      "type": "echoAttacks",
      "count": 1,
@@ -18508,7 +18481,7 @@
     },
     {
      "slot": 0,
-     "order": 25,
+     "order": 24,
      "key": "FrostedgeDMG",
      "type": "intro",
      "count": 1,
@@ -18517,26 +18490,26 @@
     },
     {
      "slot": 0,
-     "order": 26,
+     "order": 25,
      "key": "ElementalEffectGlacioBite",
      "type": "forteCircuit",
      "count": 40,
      "buffs": [],
      "isDisabled": false,
      "negativeStatusStacks": 13
+    },
+    {
+     "slot": 0,
+     "order": 26,
+     "key": "GlacioBiteDMG",
+     "type": "forteCircuit",
+     "count": 40,
+     "buffs": [],
+     "isDisabled": false
     },
     {
      "slot": 0,
      "order": 27,
-     "key": "GlacioBiteDMG",
-     "type": "forteCircuit",
-     "count": 40,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "slot": 0,
-     "order": 28,
      "key": "ElementalEffectGlacioBite",
      "type": "forteCircuit",
      "count": 3,
@@ -18546,7 +18519,7 @@
     },
     {
      "slot": 0,
-     "order": 29,
+     "order": 28,
      "key": "GlacioBiteDMG",
      "type": "forteCircuit",
      "count": 3,
@@ -18555,7 +18528,7 @@
     },
     {
      "slot": 0,
-     "order": 30,
+     "order": 29,
      "key": "BasicAttackPresentSelfStage3DMG",
      "type": "basic",
      "count": 1,
@@ -18564,7 +18537,7 @@
     },
     {
      "slot": 0,
-     "order": 31,
+     "order": 30,
      "key": "ElementalEffectGlacioBite",
      "type": "forteCircuit",
      "count": 3,
@@ -18574,7 +18547,7 @@
     },
     {
      "slot": 0,
-     "order": 32,
+     "order": 31,
      "key": "GlacioBiteDMG",
      "type": "forteCircuit",
      "count": 3,
@@ -18583,7 +18556,7 @@
     },
     {
      "slot": 0,
-     "order": 33,
+     "order": 32,
      "key": "HeavyAttackFrostSplinterPresentSelfDMG",
      "type": "basic",
      "count": 1,
@@ -18592,7 +18565,7 @@
     },
     {
      "slot": 0,
-     "order": 34,
+     "order": 33,
      "key": "ElementalEffectGlacioBite",
      "type": "forteCircuit",
      "count": 3,
@@ -18602,7 +18575,7 @@
     },
     {
      "slot": 0,
-     "order": 35,
+     "order": 34,
      "key": "GlacioBiteDMG",
      "type": "forteCircuit",
      "count": 3,
@@ -18611,7 +18584,7 @@
     },
     {
      "slot": 0,
-     "order": 36,
+     "order": 35,
      "key": "ForeclaimingInwardVisionDMG",
      "type": "liberation",
      "count": 1,
@@ -18620,7 +18593,7 @@
     },
     {
      "slot": 0,
-     "order": 37,
+     "order": 36,
      "key": "ElementalEffectGlacioBite",
      "type": "forteCircuit",
      "count": 6,
@@ -18630,7 +18603,7 @@
     },
     {
      "slot": 0,
-     "order": 38,
+     "order": 37,
      "key": "GlacioBiteDMG",
      "type": "forteCircuit",
      "count": 6,
@@ -18639,8 +18612,17 @@
     },
     {
      "slot": 0,
-     "order": 39,
+     "order": 38,
      "key": "HeavyAttackForeclaimedSelfDMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "slot": 0,
+     "order": 39,
+     "key": "BasicAttackForeclaimedSelfStage2DMG",
      "type": "basic",
      "count": 1,
      "buffs": [],
@@ -18649,7 +18631,7 @@
     {
      "slot": 0,
      "order": 40,
-     "key": "BasicAttackForeclaimedSelfStage2DMG",
+     "key": "BasicAttackForeclaimedSelfStage3DMG",
      "type": "basic",
      "count": 1,
      "buffs": [],
@@ -18658,15 +18640,6 @@
     {
      "slot": 0,
      "order": 41,
-     "key": "BasicAttackForeclaimedSelfStage3DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "slot": 0,
-     "order": 42,
      "key": "ElementalEffectGlacioBite",
      "type": "forteCircuit",
      "count": 3,
@@ -18676,7 +18649,7 @@
     },
     {
      "slot": 0,
-     "order": 43,
+     "order": 42,
      "key": "GlacioBiteDMG",
      "type": "forteCircuit",
      "count": 3,
@@ -18685,7 +18658,7 @@
     },
     {
      "slot": 0,
-     "order": 44,
+     "order": 43,
      "key": "HeavyAttackForeclaimedSelfDMG",
      "type": "basic",
      "count": 1,
@@ -18694,7 +18667,7 @@
     },
     {
      "slot": 0,
-     "order": 45,
+     "order": 44,
      "key": "BasicAttackForeclaimedSelfStage2DMG",
      "type": "basic",
      "count": 1,
@@ -18703,7 +18676,7 @@
     },
     {
      "slot": 0,
-     "order": 46,
+     "order": 45,
      "key": "BasicAttackForeclaimedSelfStage3DMG",
      "type": "basic",
      "count": 1,
@@ -18712,7 +18685,7 @@
     },
     {
      "slot": 0,
-     "order": 47,
+     "order": 46,
      "key": "ElementalEffectGlacioBite",
      "type": "forteCircuit",
      "count": 3,
@@ -18722,7 +18695,7 @@
     },
     {
      "slot": 0,
-     "order": 48,
+     "order": 47,
      "key": "GlacioBiteDMG",
      "type": "forteCircuit",
      "count": 3,
@@ -18731,7 +18704,7 @@
     },
     {
      "slot": 0,
-     "order": 49,
+     "order": 48,
      "key": "BasicAttackIaiDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -18740,7 +18713,7 @@
     },
     {
      "slot": 0,
-     "order": 50,
+     "order": 49,
      "key": "ElementalEffectGlacioBite",
      "type": "forteCircuit",
      "count": 5,
@@ -18750,7 +18723,7 @@
     },
     {
      "slot": 0,
-     "order": 51,
+     "order": 50,
      "key": "GlacioBiteDMG",
      "type": "forteCircuit",
      "count": 5,
@@ -18759,7 +18732,7 @@
     },
     {
      "slot": 0,
-     "order": 52,
+     "order": 51,
      "key": "ElementalEffectGlacioBite",
      "type": "forteCircuit",
      "count": 3,
@@ -18769,18 +18742,27 @@
     },
     {
      "slot": 0,
-     "order": 53,
+     "order": 52,
      "key": "GlacioBiteDMG",
      "type": "forteCircuit",
      "count": 3,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "slot": 0,
+     "order": 53,
+     "key": "FrostblightPetalfallDMG",
+     "type": "skill",
+     "count": 1,
      "buffs": [],
      "isDisabled": false
     },
     {
      "slot": 0,
      "order": 54,
-     "key": "FrostblightPetalfallDMG",
-     "type": "skill",
+     "key": "BasicAttackIaiDMG",
+     "type": "forteCircuit",
      "count": 1,
      "buffs": [],
      "isDisabled": false
@@ -18788,15 +18770,6 @@
     {
      "slot": 0,
      "order": 55,
-     "key": "BasicAttackIaiDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "slot": 0,
-     "order": 56,
      "key": "ElementalEffectGlacioBite",
      "type": "forteCircuit",
      "count": 5,
@@ -18806,7 +18779,7 @@
     },
     {
      "slot": 0,
-     "order": 57,
+     "order": 56,
      "key": "GlacioBiteDMG",
      "type": "forteCircuit",
      "count": 5,
@@ -18815,7 +18788,7 @@
     },
     {
      "slot": 0,
-     "order": 58,
+     "order": 57,
      "key": "FrostblightPetalfallDMG",
      "type": "skill",
      "count": 1,
@@ -18824,7 +18797,7 @@
     },
     {
      "slot": 0,
-     "order": 59,
+     "order": 58,
      "key": "BasicAttackIaiDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -18833,7 +18806,7 @@
     },
     {
      "slot": 0,
-     "order": 60,
+     "order": 59,
      "key": "ElementalEffectGlacioBite",
      "type": "forteCircuit",
      "count": 5,
@@ -18843,7 +18816,7 @@
     },
     {
      "slot": 0,
-     "order": 61,
+     "order": 60,
      "key": "GlacioBiteDMG",
      "type": "forteCircuit",
      "count": 5,
@@ -18852,7 +18825,7 @@
     },
     {
      "slot": 0,
-     "order": 62,
+     "order": 61,
      "key": "HeavyAttackBitterfrostForeclaimedSelfDMG",
      "type": "basic",
      "count": 1,
@@ -18861,7 +18834,7 @@
     },
     {
      "slot": 0,
-     "order": 63,
+     "order": 62,
      "key": "ElementalEffectGlacioBite",
      "type": "forteCircuit",
      "count": 1,
@@ -18871,7 +18844,7 @@
     },
     {
      "slot": 0,
-     "order": 64,
+     "order": 63,
      "key": "GlacioBiteDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -18880,7 +18853,7 @@
     },
     {
      "slot": 0,
-     "order": 65,
+     "order": 64,
      "key": "Aleph1sCreationDMG",
      "type": "echoAttacks",
      "count": 1,
@@ -18891,7 +18864,7 @@
     },
     {
      "slot": 0,
-     "order": 66,
+     "order": 65,
      "key": "ForeclaimingBladeLiberationBaseDMG",
      "type": "liberation",
      "count": 1,
@@ -18900,7 +18873,7 @@
     },
     {
      "slot": 0,
-     "order": 67,
+     "order": 66,
      "key": "ResonanceSkillPresentSelfDMG",
      "type": "skill",
      "count": 1,
@@ -31969,17 +31942,8 @@
      "isDisabled": false
     },
     {
-     "slot": 1,
-     "order": 8,
-     "key": "HangingFinalityDMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
      "slot": 2,
-     "order": 9,
+     "order": 8,
      "key": "ElementalEffectSpectroFrazzle",
      "type": "negativeStatus",
      "count": 1,
@@ -31989,7 +31953,7 @@
     },
     {
      "slot": 1,
-     "order": 10,
+     "order": 9,
      "key": "FallacyOfNoReturnDiffraction",
      "type": "echoAttacks",
      "count": 1,
@@ -32000,7 +31964,7 @@
     },
     {
      "slot": 1,
-     "order": 11,
+     "order": 10,
      "key": "MomentofNihilityDMG",
      "type": "liberation",
      "count": 1,
@@ -32009,7 +31973,7 @@
     },
     {
      "slot": 1,
-     "order": 12,
+     "order": 11,
      "key": "SerratedLoopDMG",
      "type": "skill",
      "count": 1,
@@ -32018,7 +31982,7 @@
     },
     {
      "slot": 1,
-     "order": 13,
+     "order": 12,
      "key": "SawringBlitzStage2DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -32027,7 +31991,7 @@
     },
     {
      "slot": 1,
-     "order": 14,
+     "order": 13,
      "key": "SawringBlitzStage3DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -32036,7 +32000,7 @@
     },
     {
      "slot": 2,
-     "order": 15,
+     "order": 14,
      "key": "ElementalEffectSpectroFrazzle",
      "type": "negativeStatus",
      "count": 1,
@@ -32046,7 +32010,7 @@
     },
     {
      "slot": 1,
-     "order": 16,
+     "order": 15,
      "key": "SawringEradicationDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -32055,7 +32019,7 @@
     },
     {
      "slot": 2,
-     "order": 17,
+     "order": 16,
      "key": "RoamingwiththeWindDMG",
      "type": "intro",
      "count": 1,
@@ -32064,7 +32028,7 @@
     },
     {
      "slot": 2,
-     "order": 18,
+     "order": 17,
      "key": "Stage3DMG",
      "type": "basic",
      "count": 1,
@@ -32073,7 +32037,7 @@
     },
     {
      "slot": 2,
-     "order": 19,
+     "order": 18,
      "key": "Stage4DMG",
      "type": "basic",
      "count": 1,
@@ -32082,7 +32046,7 @@
     },
     {
      "slot": 2,
-     "order": 20,
+     "order": 19,
      "key": "ElementalEffectSpectroFrazzle",
      "type": "negativeStatus",
      "count": 1,
@@ -32092,7 +32056,7 @@
     },
     {
      "slot": 2,
-     "order": 21,
+     "order": 20,
      "key": "MidairAttackStage1DMG",
      "type": "basic",
      "count": 1,
@@ -32101,7 +32065,7 @@
     },
     {
      "slot": 2,
-     "order": 22,
+     "order": 21,
      "key": "MidairAttackStage2DMG",
      "type": "basic",
      "count": 1,
@@ -32110,7 +32074,7 @@
     },
     {
      "slot": 2,
-     "order": 23,
+     "order": 22,
      "key": "SequenceNode6UnendingCadence",
      "type": "liberation",
      "count": 1,
@@ -32119,7 +32083,7 @@
     },
     {
      "slot": 2,
-     "order": 24,
+     "order": 23,
      "key": "Stage4DMG",
      "type": "basic",
      "count": 1,
@@ -32128,7 +32092,7 @@
     },
     {
      "slot": 2,
-     "order": 25,
+     "order": 24,
      "key": "HarmonicAllegroDMG",
      "type": "skill",
      "count": 1,
@@ -32137,7 +32101,7 @@
     },
     {
      "slot": 2,
-     "order": 26,
+     "order": 25,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
      "count": 1,
@@ -32147,7 +32111,7 @@
     },
     {
      "slot": 2,
-     "order": 27,
+     "order": 26,
      "key": "QuadrupleDownbeatDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -32156,7 +32120,7 @@
     },
     {
      "slot": 2,
-     "order": 28,
+     "order": 27,
      "key": "SequenceNode6UnendingCadence",
      "type": "liberation",
      "count": 1,
@@ -32165,7 +32129,7 @@
     },
     {
      "slot": 2,
-     "order": 29,
+     "order": 28,
      "key": "ElementalEffectSpectroFrazzle",
      "type": "negativeStatus",
      "count": 1,
@@ -32175,7 +32139,7 @@
     },
     {
      "slot": 2,
-     "order": 30,
+     "order": 29,
      "key": "ImprovisedSymphonicPoemSkillDMG",
      "type": "liberation",
      "count": 1,
@@ -32184,7 +32148,7 @@
     },
     {
      "slot": 2,
-     "order": 31,
+     "order": 30,
      "key": "SymphonicPoemTonicDMG",
      "type": "liberation",
      "count": 1,
@@ -32193,7 +32157,7 @@
     },
     {
      "slot": 0,
-     "order": 32,
+     "order": 31,
      "key": "GoldenGraceDMG",
      "type": "intro",
      "count": 1,
@@ -32202,7 +32166,7 @@
     },
     {
      "slot": 2,
-     "order": 33,
+     "order": 32,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
      "count": 1,
@@ -32212,7 +32176,7 @@
     },
     {
      "slot": 0,
-     "order": 34,
+     "order": 33,
      "key": "CapitaneusDMG",
      "type": "echoAttacks",
      "count": 1,
@@ -32223,7 +32187,7 @@
     },
     {
      "slot": 2,
-     "order": 35,
+     "order": 34,
      "key": "ElementalEffectSpectroFrazzle",
      "type": "negativeStatus",
      "count": 1,
@@ -32233,7 +32197,7 @@
     },
     {
      "slot": 0,
-     "order": 36,
+     "order": 35,
      "key": "DawnofEnlightenmentDMG",
      "type": "liberation",
      "count": 1,
@@ -32242,7 +32206,7 @@
     },
     {
      "slot": 0,
-     "order": 37,
+     "order": 36,
      "key": "AbsolutionLitanyDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -32251,7 +32215,7 @@
     },
     {
      "slot": 0,
-     "order": 38,
+     "order": 37,
      "key": "ToWhereLightShinesDMG",
      "type": "skill",
      "count": 1,
@@ -32260,7 +32224,7 @@
     },
     {
      "slot": 0,
-     "order": 39,
+     "order": 38,
      "key": "HeavyAttackStarflashDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -32269,8 +32233,17 @@
     },
     {
      "slot": 0,
-     "order": 40,
+     "order": 39,
      "key": "ChamuelsStarStage1DMG",
+     "type": "skill",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "slot": 0,
+     "order": 40,
+     "key": "ChamuelsStarStage2DMG",
      "type": "skill",
      "count": 1,
      "buffs": [],
@@ -32279,15 +32252,6 @@
     {
      "slot": 0,
      "order": 41,
-     "key": "ChamuelsStarStage2DMG",
-     "type": "skill",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "slot": 0,
-     "order": 42,
      "key": "ChamuelsStarStage3DMG",
      "type": "skill",
      "count": 1,
@@ -32296,7 +32260,7 @@
     },
     {
      "slot": 2,
-     "order": 43,
+     "order": 42,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
      "count": 1,
@@ -32306,7 +32270,7 @@
     },
     {
      "slot": 0,
-     "order": 44,
+     "order": 43,
      "key": "HeavyAttackStarflashDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -32315,7 +32279,7 @@
     },
     {
      "slot": 2,
-     "order": 45,
+     "order": 44,
      "key": "ElementalEffectSpectroFrazzle",
      "type": "negativeStatus",
      "count": 1,
@@ -32325,8 +32289,17 @@
     },
     {
      "slot": 0,
-     "order": 46,
+     "order": 45,
      "key": "ChamuelsStarStage1DMG",
+     "type": "skill",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "slot": 0,
+     "order": 46,
+     "key": "ChamuelsStarStage2DMG",
      "type": "skill",
      "count": 1,
      "buffs": [],
@@ -32335,7 +32308,7 @@
     {
      "slot": 0,
      "order": 47,
-     "key": "ChamuelsStarStage2DMG",
+     "key": "ChamuelsStarStage3DMG",
      "type": "skill",
      "count": 1,
      "buffs": [],
@@ -32344,15 +32317,6 @@
     {
      "slot": 0,
      "order": 48,
-     "key": "ChamuelsStarStage3DMG",
-     "type": "skill",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "slot": 0,
-     "order": 49,
      "key": "HeavyAttackStarflashDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -32361,7 +32325,7 @@
     },
     {
      "slot": 2,
-     "order": 50,
+     "order": 49,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
      "count": 1,
@@ -32371,8 +32335,17 @@
     },
     {
      "slot": 0,
-     "order": 51,
+     "order": 50,
      "key": "ChamuelsStarStage1DMG",
+     "type": "skill",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "slot": 0,
+     "order": 51,
+     "key": "ChamuelsStarStage2DMG",
      "type": "skill",
      "count": 1,
      "buffs": [],
@@ -32381,15 +32354,6 @@
     {
      "slot": 0,
      "order": 52,
-     "key": "ChamuelsStarStage2DMG",
-     "type": "skill",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "slot": 0,
-     "order": 53,
      "key": "ChamuelsStarStage3DMG",
      "type": "skill",
      "count": 1,
@@ -32398,7 +32362,7 @@
     },
     {
      "slot": 2,
-     "order": 54,
+     "order": 53,
      "key": "ElementalEffectSpectroFrazzle",
      "type": "negativeStatus",
      "count": 1,
@@ -32408,7 +32372,7 @@
     },
     {
      "slot": 0,
-     "order": 55,
+     "order": 54,
      "key": "HeavyAttackStarflashDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -32417,7 +32381,7 @@
     },
     {
      "slot": 0,
-     "order": 56,
+     "order": 55,
      "key": "ChamuelsStarStage1DMG",
      "type": "skill",
      "count": 1,
@@ -32426,7 +32390,7 @@
     },
     {
      "slot": 0,
-     "order": 57,
+     "order": 56,
      "key": "ChamuelsStarStage2DMG",
      "type": "skill",
      "count": 1,
@@ -32435,7 +32399,7 @@
     },
     {
      "slot": 0,
-     "order": 58,
+     "order": 57,
      "key": "ChamuelsStarStage3DMG",
      "type": "skill",
      "count": 1,
@@ -32444,7 +32408,7 @@
     },
     {
      "slot": 2,
-     "order": 59,
+     "order": 58,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
      "count": 1,
@@ -32454,7 +32418,7 @@
     },
     {
      "slot": 0,
-     "order": 60,
+     "order": 59,
      "key": "HeavyAttackStarflashDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -32463,7 +32427,7 @@
     },
     {
      "slot": 2,
-     "order": 61,
+     "order": 60,
      "key": "ElementalEffectSpectroFrazzle",
      "type": "negativeStatus",
      "count": 1,
@@ -32473,7 +32437,7 @@
     },
     {
      "slot": 0,
-     "order": 62,
+     "order": 61,
      "key": "AttentiveHeartDMG",
      "type": "outro",
      "count": 1,
@@ -43109,15 +43073,6 @@
     {
      "slot": 2,
      "order": 15,
-     "key": "HangingFinalityDMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "slot": 2,
-     "order": 16,
      "key": "MomentofNihilityDMG",
      "type": "liberation",
      "count": 1,
@@ -43126,7 +43081,7 @@
     },
     {
      "slot": 2,
-     "order": 17,
+     "order": 16,
      "key": "SerratedLoopDMG",
      "type": "skill",
      "count": 1,
@@ -43135,7 +43090,7 @@
     },
     {
      "slot": 2,
-     "order": 18,
+     "order": 17,
      "key": "SawringBlitzStage3HoldDMG",
      "type": "forteCircuit",
      "count": 2,
@@ -43144,7 +43099,7 @@
     },
     {
      "slot": 1,
-     "order": 19,
+     "order": 18,
      "key": "ElementalEffectGlacioChafe",
      "type": "negativeStatus",
      "count": 1,
@@ -43154,7 +43109,7 @@
     },
     {
      "slot": 2,
-     "order": 20,
+     "order": 19,
      "key": "SawringBlitzStage3DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -43163,7 +43118,7 @@
     },
     {
      "slot": 2,
-     "order": 21,
+     "order": 20,
      "key": "SawringBlitzStage3HoldDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -43172,7 +43127,7 @@
     },
     {
      "slot": 2,
-     "order": 22,
+     "order": 21,
      "key": "SawringEradicationDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -43181,7 +43136,7 @@
     },
     {
      "slot": 0,
-     "order": 23,
+     "order": 22,
      "key": "SkyboundFeatherDMG",
      "type": "intro",
      "count": 1,
@@ -43190,7 +43145,7 @@
     },
     {
      "slot": 0,
-     "order": 24,
+     "order": 23,
      "key": "BasicAttackFeatherSwordStanceStage1DMG",
      "type": "basic",
      "count": 1,
@@ -43199,7 +43154,7 @@
     },
     {
      "slot": 0,
-     "order": 25,
+     "order": 24,
      "key": "BasicAttackFeatherSwordStanceStage2DMG",
      "type": "basic",
      "count": 1,
@@ -43208,7 +43163,7 @@
     },
     {
      "slot": 0,
-     "order": 26,
+     "order": 25,
      "key": "BasicAttackFeatherSwordStanceStage3DMG",
      "type": "basic",
      "count": 1,
@@ -43217,7 +43172,7 @@
     },
     {
      "slot": 0,
-     "order": 27,
+     "order": 26,
      "key": "BasicAttackFeatherSwordStanceStage4DMG",
      "type": "basic",
      "count": 1,
@@ -43226,7 +43181,7 @@
     },
     {
      "slot": 1,
-     "order": 28,
+     "order": 27,
      "key": "ElementalEffectGlacioChafe",
      "type": "negativeStatus",
      "count": 1,
@@ -43236,7 +43191,7 @@
     },
     {
      "slot": 0,
-     "order": 29,
+     "order": 28,
      "key": "ResonanceSkillSwordStanceFlowAzureDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -43245,7 +43200,7 @@
     },
     {
      "slot": 0,
-     "order": 30,
+     "order": 29,
      "key": "SequenceNode1AtTheWindSBreathTheBlossomsWake",
      "type": "forteCircuit",
      "count": 1,
@@ -43254,7 +43209,7 @@
     },
     {
      "slot": 0,
-     "order": 31,
+     "order": 30,
      "key": "HeavyAttackAzureSwordStanceDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -43263,7 +43218,7 @@
     },
     {
      "slot": 0,
-     "order": 32,
+     "order": 31,
      "key": "SequenceNode6LetTheAzureKeepItsLight",
      "type": "forteCircuit",
      "count": 1,
@@ -43272,7 +43227,7 @@
     },
     {
      "slot": 0,
-     "order": 33,
+     "order": 32,
      "key": "HushOfAThousandVoicesDMG",
      "type": "liberation",
      "count": 1,
@@ -43281,7 +43236,7 @@
     },
     {
      "slot": 0,
-     "order": 34,
+     "order": 33,
      "key": "ResonanceSkillSwordStanceFlowFeatherDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -43290,7 +43245,7 @@
     },
     {
      "slot": 0,
-     "order": 35,
+     "order": 34,
      "key": "ShadowOfXuanlingDMG",
      "type": "liberation",
      "count": 1,
@@ -43299,7 +43254,7 @@
     },
     {
      "slot": 0,
-     "order": 36,
+     "order": 35,
      "key": "SequenceNode1AtTheWindSBreathTheBlossomsWake",
      "type": "forteCircuit",
      "count": 1,
@@ -43308,7 +43263,7 @@
     },
     {
      "slot": 0,
-     "order": 37,
+     "order": 36,
      "key": "SequenceNode6LetTheAzureKeepItsLight",
      "type": "forteCircuit",
      "count": 1,
@@ -43317,7 +43272,7 @@
     },
     {
      "slot": 0,
-     "order": 38,
+     "order": 37,
      "key": "ThousandPuppetPavilionEchoSkillDMG",
      "type": "echoAttacks",
      "count": 1,
@@ -43328,7 +43283,7 @@
     },
     {
      "slot": 0,
-     "order": 39,
+     "order": 38,
      "key": "BladeofThousandMemoriesDMG",
      "type": "echoAttacks",
      "count": 4,
@@ -43339,7 +43294,7 @@
     },
     {
      "slot": 0,
-     "order": 40,
+     "order": 39,
      "key": "HeavyAttackFeatherSwordStanceDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -43348,7 +43303,7 @@
     },
     {
      "slot": 0,
-     "order": 41,
+     "order": 40,
      "key": "SequenceNode6LetTheAzureKeepItsLight",
      "type": "forteCircuit",
      "count": 1,
@@ -43357,7 +43312,7 @@
     },
     {
      "slot": 0,
-     "order": 42,
+     "order": 41,
      "key": "MidAirAttackFeatherSwordStanceFeatherFallDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -43366,7 +43321,7 @@
     },
     {
      "slot": 0,
-     "order": 43,
+     "order": 42,
      "key": "BasicAttackHavocInBloomStage1DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -43375,7 +43330,7 @@
     },
     {
      "slot": 0,
-     "order": 44,
+     "order": 43,
      "key": "BasicAttackHavocInBloomStage2DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -43384,7 +43339,7 @@
     },
     {
      "slot": 0,
-     "order": 45,
+     "order": 44,
      "key": "BasicAttackHavocInBloomStage3DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -43393,7 +43348,7 @@
     },
     {
      "slot": 1,
-     "order": 46,
+     "order": 45,
      "key": "ElementalEffectGlacioChafe",
      "type": "negativeStatus",
      "count": 1,
@@ -43403,7 +43358,7 @@
     },
     {
      "slot": 0,
-     "order": 47,
+     "order": 46,
      "key": "SequenceNode6LetTheAzureKeepItsLight",
      "type": "forteCircuit",
      "count": 1,
@@ -43412,7 +43367,7 @@
     },
     {
      "slot": 0,
-     "order": 48,
+     "order": 47,
      "key": "AsTheWindWillsDMG",
      "type": "outro",
      "count": 1,
@@ -43592,15 +43547,6 @@
     {
      "slot": 2,
      "order": 15,
-     "key": "HangingFinalityDMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "slot": 2,
-     "order": 16,
      "key": "MomentofNihilityDMG",
      "type": "liberation",
      "count": 1,
@@ -43609,7 +43555,7 @@
     },
     {
      "slot": 2,
-     "order": 17,
+     "order": 16,
      "key": "SerratedLoopDMG",
      "type": "skill",
      "count": 1,
@@ -43618,7 +43564,7 @@
     },
     {
      "slot": 2,
-     "order": 18,
+     "order": 17,
      "key": "SawringBlitzStage3HoldDMG",
      "type": "forteCircuit",
      "count": 2,
@@ -43627,7 +43573,7 @@
     },
     {
      "slot": 2,
-     "order": 19,
+     "order": 18,
      "key": "SawringBlitzStage3DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -43636,7 +43582,7 @@
     },
     {
      "slot": 2,
-     "order": 20,
+     "order": 19,
      "key": "SawringBlitzStage3HoldDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -43645,7 +43591,7 @@
     },
     {
      "slot": 2,
-     "order": 21,
+     "order": 20,
      "key": "SawringEradicationDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -43654,7 +43600,7 @@
     },
     {
      "slot": 0,
-     "order": 22,
+     "order": 21,
      "key": "SkyboundFeatherDMG",
      "type": "intro",
      "count": 1,
@@ -43663,7 +43609,7 @@
     },
     {
      "slot": 0,
-     "order": 23,
+     "order": 22,
      "key": "BasicAttackFeatherSwordStanceStage1DMG",
      "type": "basic",
      "count": 1,
@@ -43672,7 +43618,7 @@
     },
     {
      "slot": 0,
-     "order": 24,
+     "order": 23,
      "key": "BasicAttackFeatherSwordStanceStage2DMG",
      "type": "basic",
      "count": 1,
@@ -43681,7 +43627,7 @@
     },
     {
      "slot": 0,
-     "order": 25,
+     "order": 24,
      "key": "BasicAttackFeatherSwordStanceStage3DMG",
      "type": "basic",
      "count": 1,
@@ -43690,7 +43636,7 @@
     },
     {
      "slot": 0,
-     "order": 26,
+     "order": 25,
      "key": "BasicAttackFeatherSwordStanceStage4DMG",
      "type": "basic",
      "count": 1,
@@ -43699,7 +43645,7 @@
     },
     {
      "slot": 0,
-     "order": 27,
+     "order": 26,
      "key": "ResonanceSkillSwordStanceFlowAzureDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -43708,7 +43654,7 @@
     },
     {
      "slot": 0,
-     "order": 28,
+     "order": 27,
      "key": "SequenceNode1AtTheWindSBreathTheBlossomsWake",
      "type": "forteCircuit",
      "count": 1,
@@ -43717,7 +43663,7 @@
     },
     {
      "slot": 0,
-     "order": 29,
+     "order": 28,
      "key": "HeavyAttackAzureSwordStanceDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -43726,7 +43672,7 @@
     },
     {
      "slot": 0,
-     "order": 30,
+     "order": 29,
      "key": "SequenceNode6LetTheAzureKeepItsLight",
      "type": "forteCircuit",
      "count": 1,
@@ -43735,7 +43681,7 @@
     },
     {
      "slot": 0,
-     "order": 31,
+     "order": 30,
      "key": "HushOfAThousandVoicesDMG",
      "type": "liberation",
      "count": 1,
@@ -43744,7 +43690,7 @@
     },
     {
      "slot": 0,
-     "order": 32,
+     "order": 31,
      "key": "ResonanceSkillSwordStanceFlowFeatherDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -43753,7 +43699,7 @@
     },
     {
      "slot": 0,
-     "order": 33,
+     "order": 32,
      "key": "ShadowOfXuanlingDMG",
      "type": "liberation",
      "count": 1,
@@ -43762,7 +43708,7 @@
     },
     {
      "slot": 0,
-     "order": 34,
+     "order": 33,
      "key": "SequenceNode1AtTheWindSBreathTheBlossomsWake",
      "type": "forteCircuit",
      "count": 1,
@@ -43771,7 +43717,7 @@
     },
     {
      "slot": 0,
-     "order": 35,
+     "order": 34,
      "key": "SequenceNode6LetTheAzureKeepItsLight",
      "type": "forteCircuit",
      "count": 1,
@@ -43780,7 +43726,7 @@
     },
     {
      "slot": 0,
-     "order": 36,
+     "order": 35,
      "key": "ThousandPuppetPavilionEchoSkillDMG",
      "type": "echoAttacks",
      "count": 1,
@@ -43791,7 +43737,7 @@
     },
     {
      "slot": 0,
-     "order": 37,
+     "order": 36,
      "key": "BladeofThousandMemoriesDMG",
      "type": "echoAttacks",
      "count": 4,
@@ -43802,7 +43748,7 @@
     },
     {
      "slot": 0,
-     "order": 38,
+     "order": 37,
      "key": "HeavyAttackFeatherSwordStanceDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -43811,7 +43757,7 @@
     },
     {
      "slot": 0,
-     "order": 39,
+     "order": 38,
      "key": "SequenceNode6LetTheAzureKeepItsLight",
      "type": "forteCircuit",
      "count": 1,
@@ -43820,7 +43766,7 @@
     },
     {
      "slot": 0,
-     "order": 40,
+     "order": 39,
      "key": "MidAirAttackFeatherSwordStanceFeatherFallDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -43829,7 +43775,7 @@
     },
     {
      "slot": 0,
-     "order": 41,
+     "order": 40,
      "key": "BasicAttackHavocInBloomStage1DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -43838,7 +43784,7 @@
     },
     {
      "slot": 0,
-     "order": 42,
+     "order": 41,
      "key": "BasicAttackHavocInBloomStage2DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -43847,7 +43793,7 @@
     },
     {
      "slot": 0,
-     "order": 43,
+     "order": 42,
      "key": "BasicAttackHavocInBloomStage3DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -43856,7 +43802,7 @@
     },
     {
      "slot": 0,
-     "order": 44,
+     "order": 43,
      "key": "SequenceNode6LetTheAzureKeepItsLight",
      "type": "forteCircuit",
      "count": 1,
@@ -43865,7 +43811,7 @@
     },
     {
      "slot": 0,
-     "order": 45,
+     "order": 44,
      "key": "AsTheWindWillsDMG",
      "type": "outro",
      "count": 1,
@@ -44058,15 +44004,6 @@
     {
      "slot": 2,
      "order": 16,
-     "key": "HangingFinalityDMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "slot": 2,
-     "order": 17,
      "key": "MomentofNihilityDMG",
      "type": "liberation",
      "count": 1,
@@ -44075,7 +44012,7 @@
     },
     {
      "slot": 2,
-     "order": 18,
+     "order": 17,
      "key": "SerratedLoopDMG",
      "type": "skill",
      "count": 1,
@@ -44084,7 +44021,7 @@
     },
     {
      "slot": 2,
-     "order": 19,
+     "order": 18,
      "key": "SawringBlitzStage3HoldDMG",
      "type": "forteCircuit",
      "count": 2,
@@ -44093,7 +44030,7 @@
     },
     {
      "slot": 2,
-     "order": 20,
+     "order": 19,
      "key": "SawringBlitzStage3DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -44102,7 +44039,7 @@
     },
     {
      "slot": 2,
-     "order": 21,
+     "order": 20,
      "key": "SawringBlitzStage3HoldDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -44111,7 +44048,7 @@
     },
     {
      "slot": 1,
-     "order": 22,
+     "order": 21,
      "key": "FlareStarButterflyDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -44120,7 +44057,7 @@
     },
     {
      "slot": 2,
-     "order": 23,
+     "order": 22,
      "key": "SawringEradicationDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -44129,7 +44066,7 @@
     },
     {
      "slot": 0,
-     "order": 24,
+     "order": 23,
      "key": "SkyboundFeatherDMG",
      "type": "intro",
      "count": 1,
@@ -44138,7 +44075,7 @@
     },
     {
      "slot": 0,
-     "order": 25,
+     "order": 24,
      "key": "BasicAttackFeatherSwordStanceStage1DMG",
      "type": "basic",
      "count": 1,
@@ -44147,7 +44084,7 @@
     },
     {
      "slot": 0,
-     "order": 26,
+     "order": 25,
      "key": "BasicAttackFeatherSwordStanceStage2DMG",
      "type": "basic",
      "count": 1,
@@ -44156,7 +44093,7 @@
     },
     {
      "slot": 0,
-     "order": 27,
+     "order": 26,
      "key": "BasicAttackFeatherSwordStanceStage3DMG",
      "type": "basic",
      "count": 1,
@@ -44165,7 +44102,7 @@
     },
     {
      "slot": 0,
-     "order": 28,
+     "order": 27,
      "key": "BasicAttackFeatherSwordStanceStage4DMG",
      "type": "basic",
      "count": 1,
@@ -44174,7 +44111,7 @@
     },
     {
      "slot": 0,
-     "order": 29,
+     "order": 28,
      "key": "ResonanceSkillSwordStanceFlowAzureDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -44183,7 +44120,7 @@
     },
     {
      "slot": 0,
-     "order": 30,
+     "order": 29,
      "key": "SequenceNode1AtTheWindSBreathTheBlossomsWake",
      "type": "forteCircuit",
      "count": 1,
@@ -44192,7 +44129,7 @@
     },
     {
      "slot": 0,
-     "order": 31,
+     "order": 30,
      "key": "HeavyAttackAzureSwordStanceDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -44201,7 +44138,7 @@
     },
     {
      "slot": 0,
-     "order": 32,
+     "order": 31,
      "key": "SequenceNode6LetTheAzureKeepItsLight",
      "type": "forteCircuit",
      "count": 1,
@@ -44210,7 +44147,7 @@
     },
     {
      "slot": 0,
-     "order": 33,
+     "order": 32,
      "key": "HushOfAThousandVoicesDMG",
      "type": "liberation",
      "count": 1,
@@ -44219,7 +44156,7 @@
     },
     {
      "slot": 0,
-     "order": 34,
+     "order": 33,
      "key": "ResonanceSkillSwordStanceFlowFeatherDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -44228,7 +44165,7 @@
     },
     {
      "slot": 0,
-     "order": 35,
+     "order": 34,
      "key": "ShadowOfXuanlingDMG",
      "type": "liberation",
      "count": 1,
@@ -44237,7 +44174,7 @@
     },
     {
      "slot": 0,
-     "order": 36,
+     "order": 35,
      "key": "SequenceNode1AtTheWindSBreathTheBlossomsWake",
      "type": "forteCircuit",
      "count": 1,
@@ -44246,7 +44183,7 @@
     },
     {
      "slot": 0,
-     "order": 37,
+     "order": 36,
      "key": "SequenceNode6LetTheAzureKeepItsLight",
      "type": "forteCircuit",
      "count": 1,
@@ -44255,7 +44192,7 @@
     },
     {
      "slot": 0,
-     "order": 38,
+     "order": 37,
      "key": "ThousandPuppetPavilionEchoSkillDMG",
      "type": "echoAttacks",
      "count": 1,
@@ -44266,7 +44203,7 @@
     },
     {
      "slot": 0,
-     "order": 39,
+     "order": 38,
      "key": "BladeofThousandMemoriesDMG",
      "type": "echoAttacks",
      "count": 4,
@@ -44277,7 +44214,7 @@
     },
     {
      "slot": 0,
-     "order": 40,
+     "order": 39,
      "key": "HeavyAttackFeatherSwordStanceDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -44286,7 +44223,7 @@
     },
     {
      "slot": 0,
-     "order": 41,
+     "order": 40,
      "key": "SequenceNode6LetTheAzureKeepItsLight",
      "type": "forteCircuit",
      "count": 1,
@@ -44295,7 +44232,7 @@
     },
     {
      "slot": 0,
-     "order": 42,
+     "order": 41,
      "key": "MidAirAttackFeatherSwordStanceFeatherFallDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -44304,7 +44241,7 @@
     },
     {
      "slot": 0,
-     "order": 43,
+     "order": 42,
      "key": "BasicAttackHavocInBloomStage1DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -44313,7 +44250,7 @@
     },
     {
      "slot": 0,
-     "order": 44,
+     "order": 43,
      "key": "BasicAttackHavocInBloomStage2DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -44322,7 +44259,7 @@
     },
     {
      "slot": 0,
-     "order": 45,
+     "order": 44,
      "key": "BasicAttackHavocInBloomStage3DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -44331,7 +44268,7 @@
     },
     {
      "slot": 0,
-     "order": 46,
+     "order": 45,
      "key": "SequenceNode6LetTheAzureKeepItsLight",
      "type": "forteCircuit",
      "count": 1,
@@ -44340,7 +44277,7 @@
     },
     {
      "slot": 0,
-     "order": 47,
+     "order": 46,
      "key": "AsTheWindWillsDMG",
      "type": "outro",
      "count": 1,
@@ -45740,15 +45677,6 @@
     {
      "slot": 1,
      "order": 6,
-     "key": "HangingFinalityDMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "slot": 1,
-     "order": 7,
      "key": "BellBorneGeocheloneActivation",
      "type": "echoAttacks",
      "count": 1,
@@ -45759,7 +45687,7 @@
     },
     {
      "slot": 1,
-     "order": 8,
+     "order": 7,
      "key": "MomentofNihilityDMG",
      "type": "liberation",
      "count": 1,
@@ -45768,7 +45696,7 @@
     },
     {
      "slot": 1,
-     "order": 9,
+     "order": 8,
      "key": "SerratedLoopDMG",
      "type": "skill",
      "count": 1,
@@ -45777,7 +45705,7 @@
     },
     {
      "slot": 2,
-     "order": 10,
+     "order": 9,
      "key": "ElementalEffectFusionBurst",
      "type": "negativeStatus",
      "count": 1,
@@ -45787,7 +45715,7 @@
     },
     {
      "slot": 1,
-     "order": 11,
+     "order": 10,
      "key": "SawringBlitzStage2DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -45796,7 +45724,7 @@
     },
     {
      "slot": 1,
-     "order": 12,
+     "order": 11,
      "key": "SawringBlitzStage3DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -45805,7 +45733,7 @@
     },
     {
      "slot": 1,
-     "order": 13,
+     "order": 12,
      "key": "SawringEradicationDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -45814,7 +45742,7 @@
     },
     {
      "slot": 2,
-     "order": 14,
+     "order": 13,
      "key": "ItsBeenAWhileDMG",
      "type": "intro",
      "count": 1,
@@ -45823,7 +45751,7 @@
     },
     {
      "slot": 2,
-     "order": 15,
+     "order": 14,
      "key": "BasicAttackStagecraftFormStage4DMG",
      "type": "basic",
      "count": 1,
@@ -45832,7 +45760,7 @@
     },
     {
      "slot": 2,
-     "order": 16,
+     "order": 15,
      "key": "PhantomBubbleStagecraftFormDMG",
      "type": "skill",
      "count": 1,
@@ -45841,7 +45769,7 @@
     },
     {
      "slot": 2,
-     "order": 17,
+     "order": 16,
      "key": "ElementalEffectFusionBurst",
      "type": "negativeStatus",
      "count": 1,
@@ -45851,7 +45779,7 @@
     },
     {
      "slot": 2,
-     "order": 18,
+     "order": 17,
      "key": "FinalActStagecraftFormDMG",
      "type": "liberation",
      "count": 1,
@@ -45860,7 +45788,7 @@
     },
     {
      "slot": 2,
-     "order": 19,
+     "order": 18,
      "key": "BasicAttackBreakdownFormStage1DMG",
      "type": "basic",
      "count": 1,
@@ -45869,7 +45797,7 @@
     },
     {
      "slot": 2,
-     "order": 20,
+     "order": 19,
      "key": "BasicAttackBreakdownFormStage2DMG",
      "type": "basic",
      "count": 1,
@@ -45878,7 +45806,7 @@
     },
     {
      "slot": 2,
-     "order": 21,
+     "order": 20,
      "key": "BasicAttackBreakdownFormStage3DMG",
      "type": "basic",
      "count": 1,
@@ -45887,7 +45815,7 @@
     },
     {
      "slot": 2,
-     "order": 22,
+     "order": 21,
      "key": "BasicAttackBreakdownFormStage4DMG",
      "type": "basic",
      "count": 1,
@@ -45896,7 +45824,7 @@
     },
     {
      "slot": 2,
-     "order": 23,
+     "order": 22,
      "key": "ElementalEffectFusionBurst",
      "type": "negativeStatus",
      "count": 1,
@@ -45906,7 +45834,7 @@
     },
     {
      "slot": 2,
-     "order": 24,
+     "order": 23,
      "key": "BanishBreakdownFormStage1DMG",
      "type": "skill",
      "count": 1,
@@ -45915,7 +45843,7 @@
     },
     {
      "slot": 2,
-     "order": 25,
+     "order": 24,
      "key": "BanishBreakdownFormStage2DMG",
      "type": "skill",
      "count": 1,
@@ -45924,7 +45852,7 @@
     },
     {
      "slot": 2,
-     "order": 26,
+     "order": 25,
      "key": "FinalActBreakdownFormDMG",
      "type": "liberation",
      "count": 1,
@@ -45933,7 +45861,7 @@
     },
     {
      "slot": 2,
-     "order": 27,
+     "order": 26,
      "key": "ErosionFieldDMGPerTick",
      "type": "forteCircuit",
      "count": 8,
@@ -45942,7 +45870,7 @@
     },
     {
      "slot": 2,
-     "order": 28,
+     "order": 27,
      "key": "ElementalEffectFusionBurst",
      "type": "negativeStatus",
      "count": 1,
@@ -45952,7 +45880,7 @@
     },
     {
      "slot": 2,
-     "order": 29,
+     "order": 28,
      "key": "TricksterDMG",
      "type": "echoAttacks",
      "count": 1,
@@ -45963,7 +45891,7 @@
     },
     {
      "slot": 0,
-     "order": 30,
+     "order": 29,
      "key": "SongsAcrosstheUniverseDMG",
      "type": "intro",
      "count": 1,
@@ -45972,7 +45900,7 @@
     },
     {
      "slot": 0,
-     "order": 31,
+     "order": 30,
      "key": "SigillumAttacksDMG",
      "type": "echoAttacks",
      "count": 1,
@@ -45983,7 +45911,7 @@
     },
     {
      "slot": 0,
-     "order": 32,
+     "order": 31,
      "key": "BasicAttackAemeathStage3DMG",
      "type": "basic",
      "count": 1,
@@ -45992,7 +45920,7 @@
     },
     {
      "slot": 0,
-     "order": 33,
+     "order": 32,
      "key": "BasicAttackAemeathStage4DMG",
      "type": "basic",
      "count": 1,
@@ -46001,7 +45929,7 @@
     },
     {
      "slot": 0,
-     "order": 34,
+     "order": 33,
      "key": "HeavenfallEdictOverdriveDMG",
      "type": "liberation",
      "count": 1,
@@ -46010,7 +45938,7 @@
     },
     {
      "slot": 0,
-     "order": 35,
+     "order": 34,
      "key": "BasicAttackMechStage2DMG",
      "type": "skill",
      "count": 1,
@@ -46019,7 +45947,7 @@
     },
     {
      "slot": 0,
-     "order": 36,
+     "order": 35,
      "key": "BasicAttackMechStage3DMG",
      "type": "skill",
      "count": 1,
@@ -46028,7 +45956,7 @@
     },
     {
      "slot": 0,
-     "order": 37,
+     "order": 36,
      "key": "BasicAttackMechStage4DMG",
      "type": "skill",
      "count": 1,
@@ -46037,7 +45965,7 @@
     },
     {
      "slot": 2,
-     "order": 38,
+     "order": 37,
      "key": "ElementalEffectFusionBurst",
      "type": "negativeStatus",
      "count": 1,
@@ -46047,7 +45975,7 @@
     },
     {
      "slot": 0,
-     "order": 39,
+     "order": 38,
      "key": "SeraphicDuetEncoreDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -46056,7 +45984,7 @@
     },
     {
      "slot": 0,
-     "order": 40,
+     "order": 39,
      "key": "ElementalEffectFusionBurst",
      "type": "negativeStatus",
      "count": 1,
@@ -46081,7 +46009,7 @@
     },
     {
      "slot": 0,
-     "order": 41,
+     "order": 40,
      "key": "BasicAttackAemeathStage2DMG",
      "type": "basic",
      "count": 1,
@@ -46090,7 +46018,7 @@
     },
     {
      "slot": 0,
-     "order": 42,
+     "order": 41,
      "key": "BasicAttackAemeathStage3DMG",
      "type": "basic",
      "count": 1,
@@ -46099,7 +46027,7 @@
     },
     {
      "slot": 0,
-     "order": 43,
+     "order": 42,
      "key": "BasicAttackAemeathStage4DMG",
      "type": "basic",
      "count": 1,
@@ -46108,7 +46036,7 @@
     },
     {
      "slot": 0,
-     "order": 44,
+     "order": 43,
      "key": "ElementalEffectFusionBurst",
      "type": "negativeStatus",
      "count": 1,
@@ -46128,7 +46056,7 @@
     },
     {
      "slot": 0,
-     "order": 45,
+     "order": 44,
      "key": "SeraphicDuetOvertureDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -46137,7 +46065,7 @@
     },
     {
      "slot": 0,
-     "order": 46,
+     "order": 45,
      "key": "ElementalEffectFusionBurst",
      "type": "negativeStatus",
      "count": 1,
@@ -46162,7 +46090,7 @@
     },
     {
      "slot": 0,
-     "order": 47,
+     "order": 46,
      "key": "HeavyAttackMechChargedIIDMG",
      "type": "skill",
      "count": 1,
@@ -46171,7 +46099,7 @@
     },
     {
      "slot": 0,
-     "order": 48,
+     "order": 47,
      "key": "HeavenfallEdictFinaleDMG",
      "type": "liberation",
      "count": 1,
@@ -53589,17 +53517,8 @@
      "isDisabled": false
     },
     {
-     "slot": 2,
-     "order": 28,
-     "key": "HangingFinalityDMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
      "slot": 0,
-     "order": 29,
+     "order": 28,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
      "count": 1,
@@ -53609,7 +53528,7 @@
     },
     {
      "slot": 2,
-     "order": 30,
+     "order": 29,
      "key": "MomentofNihilityDMG",
      "type": "liberation",
      "count": 1,
@@ -53618,7 +53537,7 @@
     },
     {
      "slot": 2,
-     "order": 31,
+     "order": 30,
      "key": "SerratedLoopDMG",
      "type": "skill",
      "count": 1,
@@ -53627,7 +53546,7 @@
     },
     {
      "slot": 0,
-     "order": 32,
+     "order": 31,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
      "count": 1,
@@ -53637,7 +53556,7 @@
     },
     {
      "slot": 2,
-     "order": 33,
+     "order": 32,
      "key": "SawringBlitzStage2DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -53646,6 +53565,16 @@
     },
     {
      "slot": 1,
+     "order": 33,
+     "key": "ElementalEffectAeroErosion",
+     "type": "negativeStatus",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "negativeStatusStacks": 9
+    },
+    {
+     "slot": 0,
      "order": 34,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
@@ -53655,18 +53584,8 @@
      "negativeStatusStacks": 9
     },
     {
-     "slot": 0,
-     "order": 35,
-     "key": "ElementalEffectAeroErosion",
-     "type": "negativeStatus",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false,
-     "negativeStatusStacks": 9
-    },
-    {
      "slot": 2,
-     "order": 36,
+     "order": 35,
      "key": "SawringBlitzStage3DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -53675,7 +53594,7 @@
     },
     {
      "slot": 2,
-     "order": 37,
+     "order": 36,
      "key": "SawringEradicationDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -53684,7 +53603,7 @@
     },
     {
      "slot": 0,
-     "order": 38,
+     "order": 37,
      "key": "SwordtoMarkTidesTraceDMG",
      "type": "intro",
      "count": 1,
@@ -53693,7 +53612,7 @@
     },
     {
      "slot": 0,
-     "order": 39,
+     "order": 38,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
      "count": 1,
@@ -53703,7 +53622,7 @@
     },
     {
      "slot": 0,
-     "order": 40,
+     "order": 39,
      "key": "Stage2DMG",
      "type": "basic",
      "count": 1,
@@ -53712,7 +53631,7 @@
     },
     {
      "slot": 0,
-     "order": 41,
+     "order": 40,
      "key": "Stage3DMG",
      "type": "basic",
      "count": 1,
@@ -53721,7 +53640,7 @@
     },
     {
      "slot": 0,
-     "order": 42,
+     "order": 41,
      "key": "Stage4DMG",
      "type": "basic",
      "count": 1,
@@ -53730,7 +53649,7 @@
     },
     {
      "slot": 1,
-     "order": 43,
+     "order": 42,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
      "count": 1,
@@ -53740,7 +53659,7 @@
     },
     {
      "slot": 0,
-     "order": 44,
+     "order": 43,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
      "count": 2,
@@ -53750,7 +53669,7 @@
     },
     {
      "slot": 0,
-     "order": 45,
+     "order": 44,
      "key": "SwordtoBearTheirNamesDMG",
      "type": "skill",
      "count": 1,
@@ -53759,7 +53678,7 @@
     },
     {
      "slot": 0,
-     "order": 46,
+     "order": 45,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
      "count": 3,
@@ -53769,7 +53688,7 @@
     },
     {
      "slot": 1,
-     "order": 47,
+     "order": 46,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
      "count": 1,
@@ -53779,7 +53698,7 @@
     },
     {
      "slot": 0,
-     "order": 48,
+     "order": 47,
      "key": "MidairAttack3SwordShadowsRecalledDMG",
      "type": "basic",
      "count": 1,
@@ -53788,7 +53707,7 @@
     },
     {
      "slot": 0,
-     "order": 49,
+     "order": 48,
      "key": "WindcleaverDMG",
      "type": "echoAttacks",
      "count": 1,
@@ -53799,7 +53718,7 @@
     },
     {
      "slot": 0,
-     "order": 50,
+     "order": 49,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
      "count": 2,
@@ -53809,7 +53728,7 @@
     },
     {
      "slot": 0,
-     "order": 51,
+     "order": 50,
      "key": "SwordToAnswerWavesCallDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -53818,6 +53737,16 @@
     },
     {
      "slot": 0,
+     "order": 51,
+     "key": "ElementalEffectAeroErosion",
+     "type": "negativeStatus",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "negativeStatusStacks": 9
+    },
+    {
+     "slot": 1,
      "order": 52,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
@@ -53827,8 +53756,44 @@
      "negativeStatusStacks": 9
     },
     {
-     "slot": 1,
+     "slot": 0,
      "order": 53,
+     "key": "MidairAttack3DMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "slot": 0,
+     "order": 54,
+     "key": "BasicAttackStage3DMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "slot": 0,
+     "order": 55,
+     "key": "BasicAttackStage4DMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "slot": 0,
+     "order": 56,
+     "key": "BasicAttackStage5DMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "slot": 1,
+     "order": 57,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
      "count": 1,
@@ -53838,42 +53803,6 @@
     },
     {
      "slot": 0,
-     "order": 54,
-     "key": "MidairAttack3DMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "slot": 0,
-     "order": 55,
-     "key": "BasicAttackStage3DMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "slot": 0,
-     "order": 56,
-     "key": "BasicAttackStage4DMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "slot": 0,
-     "order": 57,
-     "key": "BasicAttackStage5DMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "slot": 1,
      "order": 58,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
@@ -53883,7 +53812,7 @@
      "negativeStatusStacks": 9
     },
     {
-     "slot": 0,
+     "slot": 1,
      "order": 59,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
@@ -53893,18 +53822,8 @@
      "negativeStatusStacks": 9
     },
     {
-     "slot": 1,
-     "order": 60,
-     "key": "ElementalEffectAeroErosion",
-     "type": "negativeStatus",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false,
-     "negativeStatusStacks": 9
-    },
-    {
      "slot": 0,
-     "order": 61,
+     "order": 60,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
      "count": 2,
@@ -53914,7 +53833,7 @@
     },
     {
      "slot": 0,
-     "order": 62,
+     "order": 61,
      "key": "MayTempestBreakTheTidesDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -53923,7 +53842,7 @@
     },
     {
      "slot": 0,
-     "order": 63,
+     "order": 62,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
      "count": 5,
@@ -53933,7 +53852,7 @@
     },
     {
      "slot": 0,
-     "order": 64,
+     "order": 63,
      "key": "BasicAttackStage3DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -53942,7 +53861,7 @@
     },
     {
      "slot": 0,
-     "order": 65,
+     "order": 64,
      "key": "BasicAttackStage4DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -53951,7 +53870,7 @@
     },
     {
      "slot": 0,
-     "order": 66,
+     "order": 65,
      "key": "BasicAttackStage5DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -53960,7 +53879,7 @@
     },
     {
      "slot": 1,
-     "order": 67,
+     "order": 66,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
      "count": 1,
@@ -53970,7 +53889,7 @@
     },
     {
      "slot": 0,
-     "order": 68,
+     "order": 67,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
      "count": 1,
@@ -53980,6 +53899,16 @@
     },
     {
      "slot": 1,
+     "order": 68,
+     "key": "ElementalEffectAeroErosion",
+     "type": "negativeStatus",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "negativeStatusStacks": 9
+    },
+    {
+     "slot": 0,
      "order": 69,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
@@ -53991,16 +53920,6 @@
     {
      "slot": 0,
      "order": 70,
-     "key": "ElementalEffectAeroErosion",
-     "type": "negativeStatus",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false,
-     "negativeStatusStacks": 9
-    },
-    {
-     "slot": 0,
-     "order": 71,
      "key": "BladeofHowlingSquallDMG",
      "type": "liberation",
      "count": 1,
@@ -54009,7 +53928,7 @@
     },
     {
      "slot": 0,
-     "order": 72,
+     "order": 71,
      "key": "ElementalEffectAeroErosion",
      "type": "negativeStatus",
      "count": 3,
@@ -85570,15 +85489,6 @@
     {
      "slot": 2,
      "order": 15,
-     "key": "HangingFinalityDMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "slot": 2,
-     "order": 16,
      "key": "MomentofNihilityDMG",
      "type": "liberation",
      "count": 1,
@@ -85587,7 +85497,7 @@
     },
     {
      "slot": 2,
-     "order": 17,
+     "order": 16,
      "key": "SerratedLoopDMG",
      "type": "skill",
      "count": 1,
@@ -85596,7 +85506,7 @@
     },
     {
      "slot": 2,
-     "order": 18,
+     "order": 17,
      "key": "SawringBlitzStage3HoldDMG",
      "type": "forteCircuit",
      "count": 2,
@@ -85605,7 +85515,7 @@
     },
     {
      "slot": 1,
-     "order": 19,
+     "order": 18,
      "key": "ElementalEffectGlacioChafe",
      "type": "negativeStatus",
      "count": 1,
@@ -85615,7 +85525,7 @@
     },
     {
      "slot": 2,
-     "order": 20,
+     "order": 19,
      "key": "SawringBlitzStage3DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -85624,7 +85534,7 @@
     },
     {
      "slot": 2,
-     "order": 21,
+     "order": 20,
      "key": "SawringBlitzStage3HoldDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -85633,7 +85543,7 @@
     },
     {
      "slot": 2,
-     "order": 22,
+     "order": 21,
      "key": "SawringEradicationDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -85642,7 +85552,7 @@
     },
     {
      "slot": 0,
-     "order": 23,
+     "order": 22,
      "key": "SkyboundFeatherDMG",
      "type": "intro",
      "count": 1,
@@ -85651,7 +85561,7 @@
     },
     {
      "slot": 0,
-     "order": 24,
+     "order": 23,
      "key": "BasicAttackFeatherSwordStanceStage1DMG",
      "type": "basic",
      "count": 1,
@@ -85660,7 +85570,7 @@
     },
     {
      "slot": 0,
-     "order": 25,
+     "order": 24,
      "key": "BasicAttackFeatherSwordStanceStage2DMG",
      "type": "basic",
      "count": 1,
@@ -85669,7 +85579,7 @@
     },
     {
      "slot": 0,
-     "order": 26,
+     "order": 25,
      "key": "BasicAttackFeatherSwordStanceStage3DMG",
      "type": "basic",
      "count": 1,
@@ -85678,7 +85588,7 @@
     },
     {
      "slot": 0,
-     "order": 27,
+     "order": 26,
      "key": "BasicAttackFeatherSwordStanceStage4DMG",
      "type": "basic",
      "count": 1,
@@ -85687,7 +85597,7 @@
     },
     {
      "slot": 1,
-     "order": 28,
+     "order": 27,
      "key": "ElementalEffectGlacioChafe",
      "type": "negativeStatus",
      "count": 1,
@@ -85697,7 +85607,7 @@
     },
     {
      "slot": 0,
-     "order": 29,
+     "order": 28,
      "key": "ResonanceSkillSwordStanceFlowAzureDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -85706,7 +85616,7 @@
     },
     {
      "slot": 0,
-     "order": 30,
+     "order": 29,
      "key": "SequenceNode1AtTheWindSBreathTheBlossomsWake",
      "type": "forteCircuit",
      "count": 1,
@@ -85715,7 +85625,7 @@
     },
     {
      "slot": 0,
-     "order": 31,
+     "order": 30,
      "key": "HeavyAttackAzureSwordStanceDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -85724,7 +85634,7 @@
     },
     {
      "slot": 0,
-     "order": 32,
+     "order": 31,
      "key": "SequenceNode6LetTheAzureKeepItsLight",
      "type": "forteCircuit",
      "count": 1,
@@ -85733,7 +85643,7 @@
     },
     {
      "slot": 0,
-     "order": 33,
+     "order": 32,
      "key": "HushOfAThousandVoicesDMG",
      "type": "liberation",
      "count": 1,
@@ -85742,7 +85652,7 @@
     },
     {
      "slot": 0,
-     "order": 34,
+     "order": 33,
      "key": "ResonanceSkillSwordStanceFlowFeatherDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -85751,7 +85661,7 @@
     },
     {
      "slot": 0,
-     "order": 35,
+     "order": 34,
      "key": "ShadowOfXuanlingDMG",
      "type": "liberation",
      "count": 1,
@@ -85760,7 +85670,7 @@
     },
     {
      "slot": 0,
-     "order": 36,
+     "order": 35,
      "key": "SequenceNode1AtTheWindSBreathTheBlossomsWake",
      "type": "forteCircuit",
      "count": 1,
@@ -85769,7 +85679,7 @@
     },
     {
      "slot": 0,
-     "order": 37,
+     "order": 36,
      "key": "ThousandPuppetPavilionEchoSkillDMG",
      "type": "echoAttacks",
      "count": 1,
@@ -85780,7 +85690,7 @@
     },
     {
      "slot": 0,
-     "order": 38,
+     "order": 37,
      "key": "BladeofThousandMemoriesDMG",
      "type": "echoAttacks",
      "count": 4,
@@ -85791,7 +85701,7 @@
     },
     {
      "slot": 0,
-     "order": 39,
+     "order": 38,
      "key": "HeavyAttackFeatherSwordStanceDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -85800,7 +85710,7 @@
     },
     {
      "slot": 0,
-     "order": 40,
+     "order": 39,
      "key": "SequenceNode6LetTheAzureKeepItsLight",
      "type": "forteCircuit",
      "count": 1,
@@ -85809,7 +85719,7 @@
     },
     {
      "slot": 0,
-     "order": 41,
+     "order": 40,
      "key": "MidAirAttackFeatherSwordStanceFeatherFallDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -85818,7 +85728,7 @@
     },
     {
      "slot": 0,
-     "order": 42,
+     "order": 41,
      "key": "BasicAttackHavocInBloomStage1DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -85827,7 +85737,7 @@
     },
     {
      "slot": 0,
-     "order": 43,
+     "order": 42,
      "key": "BasicAttackHavocInBloomStage2DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -85836,7 +85746,7 @@
     },
     {
      "slot": 0,
-     "order": 44,
+     "order": 43,
      "key": "BasicAttackHavocInBloomStage3DMG",
      "type": "forteCircuit",
      "count": 1,
@@ -85845,7 +85755,7 @@
     },
     {
      "slot": 1,
-     "order": 45,
+     "order": 44,
      "key": "ElementalEffectGlacioChafe",
      "type": "negativeStatus",
      "count": 1,
@@ -85855,7 +85765,7 @@
     },
     {
      "slot": 0,
-     "order": 46,
+     "order": 45,
      "key": "SequenceNode6LetTheAzureKeepItsLight",
      "type": "forteCircuit",
      "count": 2,
@@ -85864,7 +85774,7 @@
     },
     {
      "slot": 0,
-     "order": 47,
+     "order": 46,
      "key": "AsTheWindWillsDMG",
      "type": "outro",
      "count": 1,
