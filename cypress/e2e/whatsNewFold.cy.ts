@@ -42,6 +42,16 @@ function seed(options: SeedOptions = {}) {
 
 const allIds = (): Cypress.Chainable<string[]> =>
   cy.get("[data-test-whats-new-entry]").then(($li) => [...$li].map((li) => li.getAttribute("data-test-whats-new-entry") as string));
+/** Every id on the page but the first thing of the newest day with more than 11 things: the page keeps that day open, as
+ *  one holding a thing new on this visit (whatsNew.ts foldByMonth). The two newest days alone hold no such day once two
+ *  short releases follow a long one (2026-12-08: 1 and 11 things after 2026-12-06's 23). */
+const seenButNewestLongDay = (): Cypress.Chainable<string[]> =>
+  cy.get("[data-test-whats-new-group]").then(($days) => {
+    const long = [...$days].find((day) => day.querySelectorAll("[data-test-whats-new-entry]").length > 11);
+    expect(long, "a day with more than 11 things on the list").to.exist;
+    const left = long!.querySelector("[data-test-whats-new-entry]")!.getAttribute("data-test-whats-new-entry");
+    return [...$days.find("[data-test-whats-new-entry]")].map((li) => li.getAttribute("data-test-whats-new-entry") as string).filter((id) => id !== left);
+  });
 
 describe("what's new on Tools+: the fold and the filter", () => {
   it("keeps the newest two days open, folds the rest by month, and finds an entry by words and by kind, in the address", () => {
@@ -53,8 +63,10 @@ describe("what's new on Tools+: the fold and the filter", () => {
     cy.get("[data-test-whats-new-month]").should("have.length.at.least", 1).first().should("not.have.attr", "open");
     cy.get("[data-test-whats-new-month]").first().children("summary").invoke("text").should("match", /^\s*[A-Z][a-z]+ 20\d\d\s*\d+ things?\s*$/);
     cy.document().then((doc) => expect(doc.documentElement.scrollHeight, "the page folded: a few screens, not dozens").to.be.lessThan(915 * 8));
-    // a day with a great many things (more than 11) shows its first 8 and keeps the rest under one line; the list has
-    // such a day (2026-12-06, 23 things: the night whose 22 entries made this page nine screens long)
+    // a day with a great many things (more than 11) shows its first 8 and keeps the rest under one line (2026-12-06, 23
+    // things: the night whose 22 entries made this page nine screens long). The newest such day, kept open by a thing on
+    // it new on this visit
+    seenButNewestLongDay().then((seen) => cy.visit("/whats-new", seed({ account: true, seen })));
     let longDays = 0;
     cy.get("[data-test-whats-new] > [data-test-whats-new-group]")
       .each(($day) => {
@@ -105,7 +117,11 @@ describe("what's new on Tools+: the fold and the filter", () => {
   it("a link to a thing in the folded part of a long day opens every fold around it and lands on the thing", () => {
     cy.viewport(412, 915);
     cy.visit("/whats-new", seed({ account: true }));
-    // the first thing in the newest day's fold, and the first in a long day that sits in a folded month (two folds)
+    // the newest long day kept open (see the first test)
+    let seen: string[] = [];
+    seenButNewestLongDay().then((ids) => { seen = ids; });
+    cy.then(() => cy.visit("/whats-new", seed({ account: true, seen })));
+    // the first thing in an open day's fold, and the first in a long day that sits in a folded month (two folds)
     const picks = [
       "[data-test-whats-new] > [data-test-whats-new-group] [data-test-whats-new-more] [data-test-whats-new-entry]",
       "[data-test-whats-new-month] [data-test-whats-new-more] [data-test-whats-new-entry]",
@@ -115,7 +131,7 @@ describe("what's new on Tools+: the fold and the filter", () => {
     cy.document().then((doc) => {
       const ids = picks.map((sel) => doc.querySelector(sel)?.getAttribute("data-test-whats-new-entry"));
       ids.forEach((id, i) => {
-        cy.visit(`/whats-new#${id}`, seed({ account: true }));
+        cy.visit(`/whats-new#${id}`, seed({ account: true, seen }));
         cy.get(`[data-test-whats-new-entry="${id}"]`).should(($li) => {
           const folds = $li.parents("details");
           expect(folds.length, "folds around it").to.eq(i + 1);

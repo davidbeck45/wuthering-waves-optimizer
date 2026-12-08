@@ -39,6 +39,17 @@ export const TAG_LABELS: Record<WhatsNewTag, string> = {
 export const WHATS_NEW: readonly WhatsNewEntry[] = [
   // ==== ADD NEW ENTRIES HERE, newest first (one block per release day, format in the header above) ====
 
+  // ---- 2026-12-08
+  {
+    id: "rankings-stuck-loading-box",
+    date: "2026-12-08",
+    title: "Team rankings: no loading box stuck on screen",
+    text: "If you opened the Tier list or Roster value before Team rankings, opening a team left an \"Initializing…\" box with its animation on top of the page, even after going back to the table, until you reloaded. It now goes away once the team is ready.",
+    where: "Tools+ menu › Team rankings › a team",
+    link: "/rankings",
+    tag: "fix",
+  },
+
   // ---- 2026-12-07, batch 24: the game's own data, read live in the browser (src/sim/gameData) and by the Tower's
   //      generator. If the batch ships on another day, these four entries take that day's date first.
   {
