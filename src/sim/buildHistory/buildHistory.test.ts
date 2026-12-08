@@ -381,6 +381,43 @@ describe("restore", () => {
     expect(got.finalStats).toEqual(want.finalStats);
   });
 
+  it("brings an older Team Buffs panel back as an unsaved team: the saved, named team it came from is not rewritten (batch 26, Ryan's ADR 0063)", () => {
+    const character = stores.character as unknown as ReturnType<typeof useCharacterStore>;
+    const teamA = { selectedCharacter1: "Chisa", selectedCharacter2: null, buffs: { a: { isEnabled: true } } };
+    character.setCharacterData("Cartethyia", { teamBuffs: teamA });
+    const saved = character.saveTeam("Cartethyia", "Main team");
+    const old = versionOf("Cartethyia", character.characters.Cartethyia, stores.inventory.echoes, "manual", T0);
+    // later the player changes the saved team: his auto-save copies it in
+    character.setCharacterData("Cartethyia", { teamBuffs: { buffs: { b: { isEnabled: true } } } });
+    const later = clone(character.getActiveTeam("Cartethyia")!.team);
+    expect(later.buffs.b).toEqual({ isEnabled: true });
+
+    applyRestore(stores, "Cartethyia", old, { storage, now: T0 + 5000, newId });
+
+    const c = character.characters.Cartethyia;
+    // the version's panel is back, as an unsaved team
+    expect(c.teamBuffs.buffs.b).toBeUndefined();
+    expect(c.activeTeamId ?? null).toBeNull();
+    // and the next change to the panel does not land in "Main team"
+    character.setCharacterData("Cartethyia", { teamBuffs: { buffs: { c: { isEnabled: true } } } });
+    expect(character.getSavedTeams("Cartethyia").find((t) => t.id === saved.id)!.team).toEqual(later);
+  });
+
+  it("keeps the saved team on when the version's panel is that team as it is now", () => {
+    const character = stores.character as unknown as ReturnType<typeof useCharacterStore>;
+    character.setCharacterData("Cartethyia", { teamBuffs: { selectedCharacter1: "Chisa", selectedCharacter2: null, buffs: { a: { isEnabled: true } } } });
+    const saved = character.saveTeam("Cartethyia", "Main team");
+    const old = versionOf("Cartethyia", character.characters.Cartethyia, stores.inventory.echoes, "manual", T0);
+    const { record } = changedCart();
+    stores.character.$patch((s: any) => {
+      s.characters.Cartethyia = { ...record, teamBuffs: s.characters.Cartethyia.teamBuffs, activeTeamId: saved.id, savedTeams: s.characters.Cartethyia.savedTeams, builds: s.characters.Cartethyia.builds, activeBuildId: s.characters.Cartethyia.activeBuildId };
+    });
+
+    applyRestore(stores, "Cartethyia", old, { storage, now: T0 + 5000, newId });
+
+    expect(character.characters.Cartethyia.activeTeamId).toBe(saved.id);
+  });
+
   it("writes only into the build the question named: another tab switched builds, so nothing is written (2026-11-08 hunt L1)", () => {
     const old = versionOf("Cartethyia", stores.character.characters.Cartethyia, stores.inventory.echoes, "manual", T0);
     const c = stores.character.characters.Cartethyia;

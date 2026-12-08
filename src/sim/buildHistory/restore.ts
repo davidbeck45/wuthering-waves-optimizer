@@ -7,6 +7,7 @@
 // A restore writes into the build the character wears now (`activeBuildId`); their other builds, level, talents,
 // substat weights, notes, portrait and build-card colour stay as they are.
 import { applyBuildFields, extractBuildFields } from "../../characters/buildFields";
+import { readSavedTeams, teamFromTeamBuffs } from "../../characters/savedTeams";
 import { randomString } from "../../utils/strings";
 import { characterName, buildFieldsFromMember, echoProblem, echoSlotsOf, inventoryEchoOf, type ShareEcho } from "../share/buildCodec";
 import { echoFingerprint } from "../share/mergePreview";
@@ -140,6 +141,21 @@ export function restoredRecord(current: Record<string, any>, version: HistoryVer
   return applyBuildFields(current ?? {}, fields);
 }
 
+/**
+ * Upstream's saved teams (ADR 0063) copy the live Team Buffs panel into the saved team the build uses after every
+ * change, and never write a different team into a saved one. A version carries the panel and the saved team's id as
+ * they were; that team may have changed since. So the version's panel comes back as an unsaved team, and the saved,
+ * named team is left as it is now, unless the two still read the same (then the build keeps using it).
+ */
+export function keepSavedTeamsApart(record: Record<string, any>): Record<string, any> {
+  const id = record?.activeTeamId;
+  if (!id) return record;
+  const saved = readSavedTeams(record.savedTeams).find((t) => t.id === id);
+  if (saved && JSON.stringify(teamFromTeamBuffs(saved.team)) === JSON.stringify(teamFromTeamBuffs(record.teamBuffs))) return record;
+  record.activeTeamId = null;
+  return record;
+}
+
 /** The stores' actions a restore uses (the real Pinia stores, or stand-ins in tests). */
 export interface RestoreStores {
   character: {
@@ -208,7 +224,7 @@ export function applyRestore(stores: RestoreStores, charId: string, version: His
 
   // 3. the record: the version's build fields; the active build's stored entry follows the live fields
   stores.character.ensureCharacterBuilds(charId);
-  const next = restoredRecord(clone(stores.character.characters[charId]), version, echoIds);
+  const next = keepSavedTeamsApart(restoredRecord(clone(stores.character.characters[charId]), version, echoIds));
   const builds: any[] = Array.isArray(next.builds) ? next.builds : [];
   const i = builds.findIndex((b) => b?.id === next.activeBuildId);
   if (i >= 0) {
