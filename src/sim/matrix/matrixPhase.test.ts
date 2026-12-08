@@ -302,3 +302,23 @@ describe("phaseVersion — the cache wins, the build fills in, a version past it
   });
   it("a cached version without a stated end stands", () => expect(phaseVersion("3.9", ends, at(2027, 2, 1))).toBe("3.9"));
 });
+
+describe("the feed breaks (second check)", () => {
+  const rule = { cycle: "Adversity Vanguard", fromVersion: "3.5", toVersion: "3.8" };
+  const list = MATRIX_PHASES.decode(matrixList)!;
+  it("Roles a string: the phase still decodes, with no Emergency Agent and no Matrix Buffs (a missing field loses the field)", () => {
+    const d = decodeMatrixPhase({ ...(phase9 as Record<string, unknown>), Roles: "Lucilla" });
+    expect(d?.emergency ?? null).toBeNull();
+    expect(d?.buffs ?? []).toEqual([]);
+  });
+  it("a tenth phase of a NEW cycle while the rules still name the old one: phase 9 is still the one for 3.8", () => {
+    const raw = [...(matrixList as Record<string, unknown>[]), { Season: 10, Name: "S3 Phase 1", CycleName: "S3 Phase 1", SeasonId: 3, SeasonName: "Next Cycle", EndVersion: "4.2", LevelIds: [19, 20], LevelNames: ["Stability Accords", "Singularity Expansion"] }];
+    const withTen = MATRIX_PHASES.decode(raw)!;
+    expect(withTen.length).toBe(list.length + 1);
+    expect(runningMatrixPhase(withTen, rule, "3.8")?.phase.id).toBe(9);
+  });
+  it("a tenth phase that the feed files under the OLD cycle: more phases than versions, nothing is guessed", () => {
+    const raw = [...(matrixList as Record<string, unknown>[]), { Season: 10, Name: "S2 Phase 5", CycleName: "S2 Phase 5", SeasonId: 2, SeasonName: "Adversity Vanguard", EndVersion: "3.8", LevelIds: [19, 20], LevelNames: ["Stability Accords", "Singularity Expansion"] }];
+    expect(runningMatrixPhase(MATRIX_PHASES.decode(raw)!, rule, "3.8")).toBeNull();
+  });
+});
