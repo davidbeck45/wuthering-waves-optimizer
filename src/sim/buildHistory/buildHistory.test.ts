@@ -400,7 +400,7 @@ describe("restore", () => {
     expect(c.activeTeamId ?? null).toBeNull();
     // and the next change to the panel does not land in "Main team"
     character.setCharacterData("Cartethyia", { teamBuffs: { buffs: { c: { isEnabled: true } } } });
-    expect(character.getSavedTeams("Cartethyia").find((t) => t.id === saved.id)!.team).toEqual(later);
+    expect(character.getSavedTeams("Cartethyia").find((t: { id: string }) => t.id === saved.id)!.team).toEqual(later);
   });
 
   it("keeps the saved team on when the version's panel is that team as it is now", () => {
