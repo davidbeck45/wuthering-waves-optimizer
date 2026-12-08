@@ -66,4 +66,10 @@ describe("MatrixPhaseCard", () => {
     // alphabetical, not the account's first
     expect(w.findAll("[data-test-matrix-phase-buff]")[0]!.attributes("data-test-matrix-phase-buff")).toBe("Brant");
   });
+
+  it("says the plan takes only the Emergency Agent from the card, its Matrix Buffs being the simulator's own", () => {
+    const t = card().text();
+    expect(t).toContain("Phase 4 of 4 of this cycle, game version 3.8. The plan above takes only the Emergency Agent from here: its Matrix Buffs are the simulator's own");
+    expect(t).not.toContain("as the game's data lists it");
+  });
 });

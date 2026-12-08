@@ -13,7 +13,7 @@
 
     <div class="flex flex-col gap-3 text-sm">
       <p class="text-xs opacity-70 leading-snug">
-        Phase {{ running.number }} of {{ running.of }} in this cycle (game version {{ running.version }}), as the game's data lists it. The plan above counts the Emergency Agent; the bosses, Power Circuits and ranks below are for reading, the plan does not use them.
+        Phase {{ running.number }} of {{ running.of }} of this cycle, game version {{ running.version }}. The plan above takes only the Emergency Agent from here: its Matrix Buffs are the simulator's own, and the Power Circuits, ranks and bosses are for reading.
       </p>
 
       <section>
