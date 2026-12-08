@@ -159,6 +159,9 @@ export interface MineSolve {
      *  the seam kept it (2026-12-02) */
     dpr?: number;
     members: RunMember[];
+    /** his `RowScore.warning` on this row (`RunLite.warning`): the figures stand, the rotation cannot be played as
+     *  listed. Absent when the row has none */
+    warning?: string;
   } | null;
 }
 
@@ -250,6 +253,11 @@ export interface RunLite {
   hitCrit?: Array<[critRate: number, critDmg: number] | null>;
   /** per member name */
   needs: Record<string, EnergyNeedLite>;
+  /** his `TeamRun.warning` (since his 20c7af0), passed through untouched: a member who cannot fill their Energy bar
+   *  with the ER rolls a spread carries, or who shows under their kit's Crit Rate floor, on these picks. The figures
+   *  stand, but the rotation cannot be played as listed: a page that shows them shows this beside them. Absent when
+   *  the run has none */
+  warning?: string;
 }
 
 /** Why `tracedRun` refused: same vocabulary as `MineSolve.reason`. */
@@ -272,6 +280,11 @@ export const ENGINE_REFUSED = "wuwa_calc could not run this team at this account
 function runOrRefuse(E: RileyEngine, teamKey: string, members: any[], combos: any[], traced: boolean): any {
   return runTeamOrRefuse(E.teamrun, teamKey, members, combos, traced);
 }
+
+/** His `warning` on a run or a solved row (`withShort`, since his 20c7af0) as an optional field: present only when
+ *  he set one, so a run without one is byte for byte what it was. */
+export const warningOf = (from: { warning?: unknown } | null | undefined): { warning?: string } =>
+  (typeof from?.warning === "string" && from.warning ? { warning: from.warning } : {});
 
 /** A throw of his, worded for a player: a `RunError` (reason "error") naming the team's three. A `RunError` of the
  *  seam's own passes through untouched. */
@@ -735,6 +748,7 @@ export function toRunLite(E: RileyEngine, run: any, meta: { picks: RileyPick[]; 
     hits,
     hitCrit: hitCritsOf(E, run).map(critCell),
     needs,
+    ...warningOf(run),
   };
 }
 
@@ -894,6 +908,7 @@ export function solveOne(E: RileyEngine, teamKey: string, opts: RunOptions = {})
       seconds: r4(Number(score.seconds)),
       dpr: teamDprOf(score.sectionTotals),
       members: members.map((_, i) => memberOf(E, members, combos, picks, erRolls, i, bySlot, total)),
+      ...warningOf(score),
     },
   };
 }

@@ -130,6 +130,17 @@ describe("tracedRun → RunLite", () => {
     expect(toRunLite(E, live, { picks: best.best!.picks, account: SYNTHETIC_ACCOUNT, subs: "mine" })).toEqual(run);
   });
 
+  it("carries his run's warning untouched (his 20c7af0 `withShort`), and adds no field to a run without one", () => {
+    const { run: live } = traceLive(E, best.teamKey, best.best!.picks, { account: SYNTHETIC_ACCOUNT, blocked: h.blocked });
+    expect(live.warning).toBeUndefined();
+    expect("warning" in run).toBe(false);
+    const said = "Shorekeeper on 43311 HP ER ER hp hp cannot fill their Energy bar using 5 ER rolls.";
+    live.warning = said;
+    expect(toRunLite(E, live, { picks: best.best!.picks, account: SYNTHETIC_ACCOUNT, subs: "mine" }).warning).toBe(said);
+    // the solved row's warning is his `RowScore.warning`, kept by `scoreOf` the same way
+    expect(E.teamrun.scoreOf(live).warning).toBe(said);
+  }, LOAD);
+
   it("adds up: hits to the team DPS, slots to the total, rows to members and buffs", () => {
     const frames = run.seconds * run.units.fps;
     const fromHits = (run.hits.reduce((s, h) => s + h[3], 0) * run.units.fps) / frames;
