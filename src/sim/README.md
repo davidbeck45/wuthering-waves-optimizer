@@ -7781,3 +7781,30 @@ so it is right on the morning a season changes without a build. No engine, no wo
   feed); `wastesPhone.cy.ts` (412 and 360 px, v3, 130% text, nothing sideways, 44 px targets, a finger scrolls it).
 - **Not here.** Which of the player's teams fits which half: that needs the engine and a model of the mode's scoring,
   and a wrong recommendation is worse than none.
+
+## The seam on Riley's 2aeccb8: main-stat indices and the run warning (batch 26, lane `engine`, 2026-12-08)
+
+- **A main-stat index is not a build across engine commits.** Riley's 20c7af0 appends ER 3-cost builds at the end of
+  every loadout's `mainstats` that lists none (`erFallback`), "so saved indices hold"; but his kit line-edits of the
+  same days took ER out of 27 loadouts' listed builds (Lynae, Denia, Lupa, Rebecca, Chisa, Iuno, Ciaccona, Jianxin,
+  Aalto, Cantarella, Qiuyuan, Roccia, Yangyang, Taoqi, Calcharo, Jiyan, Lingyang and the Rover forms among them), and
+  on those 13 to 15 of 15 indices now name another build. Lynae's index 11 was "43311 CD Spectro Spectro atk atk" on
+  the fork's c89fa3c and is the appended "43311 CR ER ER atk atk" on fd153a4. The app stores no index past a commit
+  (every cache of a solve is keyed by the engine commit, and links are made from today's solve), so only a test
+  that pins picks, or an outside bookmark or shared link with a row key from before, reads the wrong build: a test
+  names its builds (`endgame/profile.test.ts` `picksOf`), never their index. An old `/rotation` or `/rankings` link
+  with a row key runs whatever build that index names now; his own links do the same.
+- **The run warning.** Since his 20c7af0 a run or a solved row can carry `warning` ("Shorekeeper on 43311 HP ER ER hp
+  hp cannot fill their Energy bar using 5 ER rolls." or "… shows under their N% Crit Rate") while its figures stand.
+  The seam passes it through untouched as `RunLite.warning` and `MineSolve.best.warning` (`warningOf`, present only
+  when he set one, so a run without one is byte for byte what it was), and `warningLine()` words it once for a page:
+  "wuwa_calc warns: <his sentence> Its DPS assumes every Liberation is cast on time anyway." Shown on Build a team
+  (under the wuwa_calc chip, `data-test-build-team-riley-warning`, also the `build-team` CLI), the Tower check (a
+  team's row on a floor card, `data-test-toa-team-warning`; the `toa` CLI marks the row `!` and prints the line under
+  the table) and the Matrix plan (a team's card, `data-test-matrix-team-warning`). Not yet: the Energy page, the
+  assistant's tools, Today's cards, `/rotation`. My roster rankings shows no figure of Riley's.
+- **On the 9-16 account.** 383 fieldable teams: 48 warn, every one a Shorekeeper team with the same sentence
+  (Shorekeeper's only build already wears both ER 3-costs, so his fallback has nothing to add); none throws; the 4
+  teams his old `orSupport()` rule dropped quietly now run (Baizhi with Aero Rover · Sigrika, Electro Rover ·
+  Aemeath, Aalto · Cartethyia, Brant · Carlotta). A team whose member cannot fill the bar now throws inside his solve,
+  which his `solveTeam` catches into an error row: the seam still words it as one team's sentence (`refusedRun`).
