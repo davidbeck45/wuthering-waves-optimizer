@@ -132,4 +132,25 @@ describe("Today: the endgame seasons from the game data", () => {
     row("ww").find(".td-eg__detail").should(($d) => expect(($d[0] as HTMLElement).innerText).not.to.contain("Season"));
     cy.get("[data-test-today-endgame]").invoke("text").should("not.match", /could not|game data/i);
   });
+
+  it("the Matrix row names the phase from the game data, and keeps every date it had (Asia server, 3.7 live)", () => {
+    // Monday 2026-10-26 12:00 UTC+8: version 3.7 is live, phase 3 of the Adversity Vanguard cycle (3.5 to 3.8)
+    cy.clock(Date.UTC(2026, 9, 26, 4, 0), ["Date"]);
+    const NEWS = "https://hw-media-cdn-mingchao.kurogame.com/akiwebsite/website2.0/json/G152/en";
+    cy.readFile("src/sim/today/__fixtures__/kuroMenu.json").then((body) => cy.intercept("GET", `${NEWS}/ArticleMenu.json`, { body }).as("menu"));
+    cy.readFile("src/sim/today/__fixtures__/patch37.json").then((patch) => {
+      cy.intercept("GET", `${NEWS}/article/*.json`, (req) => {
+        if (req.url.endsWith("/article/5571.json")) req.reply({ body: patch });
+        else req.reply({ statusCode: 404, body: "" });
+      });
+    });
+    cy.readFile("src/sim/gameData/__fixtures__/matrixPhases.json").then((body) => cy.intercept("GET", `${FEED}/dpmatrix`, { body, delay: 1000 }).as("dpmatrix"));
+    cy.visit("/today", seed("asia"));
+    cy.get('[data-test-today-cycle="matrix"]').should("contain.text", "Phase 3 of 4").and("contain.text", "3.8 update");
+    cy.get('[data-test-today-cycle="matrix"]').then(($r) => cy.wrap($r[0]!.getBoundingClientRect().height).as("m"));
+    cy.wait("@dpmatrix");
+    cy.get("[data-test-today-matrix-phase]").should("have.text", " · S2 Phase 3");
+    cy.get('[data-test-today-cycle="matrix"]').should("contain.text", "Phase 3 of 4").and("contain.text", "3.8 update");
+    cy.get<number>("@m").then((h) => cy.get('[data-test-today-cycle="matrix"]').should(($r) => expect($r[0]!.getBoundingClientRect().height).to.be.closeTo(h, 0.5)));
+  });
 });

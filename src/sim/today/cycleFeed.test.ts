@@ -5,7 +5,9 @@ import toaRaw from "../gameData/__fixtures__/toaSeasons.json";
 import wastesRaw from "../gameData/__fixtures__/wastesSeasons.json";
 import { TOA_SEASONS, WASTES_SEASONS, type SeasonWindow } from "../gameData/seasons";
 import { periodOf } from "./checklist";
-import { resolveCycle } from "./cycleFeed";
+import { matrixPhaseName, resolveCycle } from "./cycleFeed";
+import matrixRaw from "../gameData/__fixtures__/matrixPhases.json";
+import { MATRIX_PHASES } from "../gameData/seasons";
 import { cyclesEndingSoon } from "./durations";
 import { toaLineOf } from "./accountReads";
 import { RULES } from "./rules";
@@ -242,5 +244,25 @@ describe("the readers follow the one list of windows (a Tower season stretched b
   it("the Tower line reads the feed's season number", () => {
     const check = { season: 42, computedAt: 1, results: [{ floorId: "f1", seconds: 100 }], fp: "x" };
     expect(toaLineOf(check as never, cycles.toa!.season, () => "x")).toEqual({ state: "old", season: 43 });
+  });
+});
+
+describe("matrixPhaseName", () => {
+  const PHASES = MATRIX_PHASES.decode(matrixRaw)!;
+  const rule = { cycle: "Adversity Vanguard", cycleNumber: 2 };
+  it("names the phase the row counts, in the rules' cycle", () => {
+    expect(matrixPhaseName(PHASES, rule, 4, 4)).toBe("S2 Phase 4");
+    // the game's own spelling, whatever it is
+    expect(matrixPhaseName(PHASES, rule, 2, 4)).toBe("S2 Phase Two");
+  });
+  it("names nothing without a list, a number, or past the cycle's phases", () => {
+    expect(matrixPhaseName(null, rule, 4, 4)).toBeNull();
+    expect(matrixPhaseName(PHASES, rule, null, 4)).toBeNull();
+    expect(matrixPhaseName(PHASES, rule, 5, 4)).toBeNull();
+  });
+  it("names nothing for a cycle the list does not hold, or holds with more phases than the rules count", () => {
+    expect(matrixPhaseName(PHASES, { cycle: "Another Cycle", cycleNumber: 3 }, 1, 4)).toBeNull();
+    expect(matrixPhaseName(PHASES, { cycle: "Adversity Vanguard", cycleNumber: 3 }, 1, 4)).toBeNull();
+    expect(matrixPhaseName(PHASES, rule, 1, 3)).toBeNull();
   });
 });

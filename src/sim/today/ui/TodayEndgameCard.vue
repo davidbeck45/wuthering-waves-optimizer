@@ -57,6 +57,9 @@
             <div class="td-eg__detail">
               {{ m.rule.cycle }}
               <template v-if="m.phaseNumber"> · Phase {{ m.phaseNumber }} of {{ m.phases }}</template>
+              <!-- the game's own name for the phase; before it is known its room is kept (no wrap when it lands) -->
+              <span v-if="m.phaseNumber && m.phaseName" :title="FEED_PHASE_TITLE" data-test-today-matrix-phase> · {{ m.phaseName }}</span
+              ><span v-else-if="m.phaseNumber" class="td-eg__room" aria-hidden="true"> · S0 Phase 0</span>
             </div>
           </div>
           <div v-if="m.endMs && !m.overdue" class="td-row__when">
@@ -143,6 +146,7 @@ const matrixLine = computed(() => {
   const when = !date ? "Resets with the next version update" : nextVersion.value ? `Resets with the ${nextVersion.value} update, ≈ ${date}` : `Ends with version ${v.version}, ≈ ${date}`;
   return `${when} · ${v.lastPhase ? "the cycle's last phase" : `the cycle runs through ${v.rule.toVersion}`}`;
 });
+const FEED_PHASE_TITLE = "The phase's name in the game's own data";
 const FEED_TITLE = "Season dates from the game's own data, on your server's clock";
 const pct = (x: number) => `${Math.round(x * 1000) / 10}%`;
 

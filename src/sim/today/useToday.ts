@@ -13,8 +13,8 @@ import { fmtClock, fmtDate } from "./format";
 import { buildIcs, type IcsEvent } from "./ics";
 import { loadNews, shareMenuFetch, type NewsFeed } from "./news";
 import { loadGameResource, readHeld, type GameResource } from "../gameData/cache";
-import { TOA_SEASONS, WASTES_SEASONS, type SeasonWindow } from "../gameData/seasons";
-import { resolveCycle, type ResolvedCycle } from "./cycleFeed";
+import { MATRIX_PHASES, TOA_SEASONS, WASTES_SEASONS, type MatrixPhase, type SeasonWindow } from "../gameData/seasons";
+import { matrixPhaseName, resolveCycle, type ResolvedCycle } from "./cycleFeed";
 import { browserOffsetMinutes, DAY_MS, lastDailyReset, lastWeeklyReset, nextDailyReset, nextWeeklyReset, progressOf, utcLabel } from "./resets";
 import { KURO_NOTICE_URL, RULES, doubleDropRuleFor, type ChecklistRule } from "./rules";
 import { TODAY_STATE_KEY, readTodayState, writeTodayState, type TodayState } from "./state";
@@ -58,8 +58,20 @@ const seasonLists = shallowRef<Record<string, SeasonWindow[] | null>>(heldLists(
 /** when each list was last asked for in this tab: a failed read is not asked again for 15 minutes (no retry loop) */
 const seasonAskedAt: Record<string, number> = {};
 const SEASON_RETRY_MS = 15 * 60_000;
+/** the Matrix's phases (names only: the feed gives them no dates) */
+const matrixPhases = shallowRef<MatrixPhase[] | null>(readHeld(MATRIX_PHASES).data);
 function refreshSeasonLists(): void {
   const t = Date.now();
+  if (t - (seasonAskedAt.matrix ?? -Infinity) >= SEASON_RETRY_MS) {
+    const { held, refreshed } = loadGameResource(MATRIX_PHASES);
+    if (held.data && !matrixPhases.value) matrixPhases.value = held.data;
+    if (refreshed) {
+      seasonAskedAt.matrix = t;
+      void refreshed.then((h) => {
+        if (h.data && JSON.stringify(h.data) !== JSON.stringify(matrixPhases.value)) matrixPhases.value = h.data;
+      });
+    }
+  }
   for (const [id, res] of Object.entries(SEASON_LISTS)) {
     if (t - (seasonAskedAt[id] ?? -Infinity) < SEASON_RETRY_MS) continue;
     const { held, refreshed } = loadGameResource(res);
@@ -234,12 +246,16 @@ export function useToday(opts: UseTodayOptions = {}) {
     const v = newest.value;
     const inCycle = !!v && compareVersions(v, m.fromVersion) >= 0 && compareVersions(v, m.toVersion) <= 0;
     const p = phase.value;
+    const phaseNumber = inCycle ? versionIndex(v!) - versionIndex(m.fromVersion) + 1 : null;
+    const phases = versionIndex(m.toVersion) - versionIndex(m.fromVersion) + 1;
     return {
       rule: m,
       version: v,
       inCycle,
-      phaseNumber: inCycle ? versionIndex(v!) - versionIndex(m.fromVersion) + 1 : null,
-      phases: versionIndex(m.toVersion) - versionIndex(m.fromVersion) + 1,
+      phaseNumber,
+      phases,
+      /** the game data's name for this phase ("S2 Phase 4"), when its list holds the rules' cycle */
+      phaseName: matrixPhaseName(matrixPhases.value, m, phaseNumber, phases),
       lastPhase: inCycle && v === m.toVersion,
       startMs: p?.startMs ?? null,
       /** only a stated version end is shown as a date */
