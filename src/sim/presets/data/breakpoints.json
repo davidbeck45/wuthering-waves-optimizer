@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-06T23:57:02.782Z",
- "wuwaCalcCommit": "c89fa3c",
+ "generated": "2026-12-08T23:33:23.279Z",
+ "wuwaCalcCommit": "fd153a4",
  "resonators": {
   "Aalto": {
    "appKey": "Aalto",
@@ -633,14 +633,14 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 22
+     "intendedTeams": 25
     },
     {
      "label": "Kumokiri R1 / Lustrous Razor R1 / Radiance Cleaver R1 / Discord R1 / Wildfire Mark R1 / Autumntrace R1 / Starfield Calibrator R1 · Thread of Severed Fate 3pc + Havoc Eclipse 2pc + Reminiscence: Threnodian - Leviathan · variant 2",
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 8
+     "intendedTeams": 5
     }
    ],
    "sequences": [
