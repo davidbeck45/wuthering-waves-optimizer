@@ -6526,7 +6526,10 @@ on the shared game-data layer (`src/sim/gameData/`).
 - **Which phase.** The feed's Matrix list has no dates, so `runningMatrixPhase` works it out from what the app already
   knows: the cycle Kuro's notice names (`today/data/rules.json` `matrix`), the newest game version whose release time
   has passed (Kuro's news as this browser already holds it: /today's cache and the convene banner cache; /matrix sends
-  Kuro no request of its own), and phase k of the cycle for the k-th version of its span (3.5 → phase 1 … 3.8 →
+  Kuro no request of its own; with neither cache, the build's own stated version ends, rules.json `versionEnds`:
+  `versionFromRules` takes V as live from the first minute (UTC+8) of the day after the version before ended until V's
+  stated end, 04:00 UTC+8, so a first visit shows the card too; a version past its stated end gives nothing, whichever
+  source named it, `phaseVersion`), and phase k of the cycle for the k-th version of its span (3.5 → phase 1 … 3.8 →
   phase 4, /today's arithmetic). A cycle the rules do not name, a released version outside the span, a phase the feed
   does not list yet, more phases than versions, another end version, or no known version: no phase, no request to the
   feed, and the page is the page it was. Never the feed's last row.
@@ -6535,7 +6538,10 @@ on the shared game-data layer (`src/sim/gameData/`).
   the Matrix Buff holders with the game's text, and per mode the Power Circuits, the score each rank needs (the letters
   B … SSS only where the icon's file name gives them; the two crowns read "Rank 6" and "Rank 7") and the bosses by
   round with level, attribute and HP where the feed lists it (rounds 1 and 2; round 3 carries no stats).
-- **The Emergency Agent.** The prefs gain `emergencyPhase`, the phase a choice was made in. With a phase known, the
+- **The Emergency Agent.** The prefs gain `emergencyPhase`, the phase a choice was made in (a pick made on the visit before
+  the phase lands, a slow feed, is stamped with the phase that lands: the hand pick stands). Whether the game's agent is
+  on the account is said only once a check of the account as it is now is on screen (`accountKnown`: not during the
+  first solve, not over a check of an earlier state of the account). With a phase known, the
   plan counts the player's choice for THIS phase ("None" included), else the game's agent when the account fields
   them, else nobody; the picker says which ("From the game's data for S2 Phase 4. Pick another, or None, to change
   it."). The game's value is never written into the prefs; old prefs read back unchanged. The plan follows at once (the
