@@ -17,7 +17,7 @@
           </div>
           <label class="flex items-center gap-1.5 mt-1 text-xs opacity-80 min-w-0">
             <span class="whitespace-nowrap">server time,</span>
-            <select v-model="serverId" class="select select-ghost select-xs h-11 min-h-11 sm:h-6 sm:min-h-6 px-1 font-semibold min-w-0 max-w-full" aria-label="your server region" data-test-wastes-region>
+            <select v-model="serverId" class="wastes-region select select-ghost select-xs px-1 font-semibold min-w-0 max-w-full" aria-label="your server region" data-test-wastes-region>
               <option v-for="r in SERVER_REGIONS" :key="r.id" :value="r.id">{{ r.label }} ({{ utcLabel(r.offsetHours) }})</option>
             </select>
           </label>
@@ -200,6 +200,17 @@ function mixLine(enemies: readonly WastesEnemy[]): string {
   width: 32px;
   height: 32px;
   flex: none;
+}
+/* a 44 px target on a touch screen, the compact line on a desktop */
+.wastes-region.wastes-region.select.select-xs {
+  height: 2.75rem;
+  min-height: 44px;
+}
+@media (min-width: 640px) and (pointer: fine) {
+  .wastes-region.wastes-region.select.select-xs {
+    height: 1.5rem;
+    min-height: 1.5rem;
+  }
 }
 @media (max-width: 400px) {
   .wastes-attrs {
