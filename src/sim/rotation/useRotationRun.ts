@@ -5,7 +5,7 @@
 // to the team's best row at the account, with a notice.
 import { computed, onBeforeUnmount, ref, shallowRef, watch, type Ref } from "vue";
 import { rileyClient, type RileyClient } from "../engine/rileyClient";
-import { UNRELEASED_MESSAGE, bestOf, type MineSolve, type RileyAccount, type RileyPick, type RileyTeamInfo, type RunError, type RunLite, type SubsMode } from "../engine/rileyRun";
+import { UNRELEASED_MESSAGE, bestOf, warningLine, type MineSolve, type RileyAccount, type RileyPick, type RileyTeamInfo, type RunError, type RunLite, type SubsMode } from "../engine/rileyRun";
 import { cuePlan, type CuePlan } from "./cueModel";
 import { extractRotation, type RotationModel } from "./extract";
 import { staleRowKey, type RotationTarget } from "./hash";
@@ -232,5 +232,9 @@ export function useRotationRun(target: Ref<RotationTarget | null>, subs: Ref<Sub
   );
   onBeforeUnmount(() => controller?.abort());
 
-  return { phase, run, model, plan, problem, notice, variants, teams, hues, progress, teamKey, reload: () => load() };
+  // wuwa_calc's own warning on the run it traced (his 20c7af0), worded as Build a team, the Tower check and the Matrix
+  // plan word it: the cue card plays the rotation as listed, so the player reads it before following the card
+  const warning = computed(() => (run.value?.warning ? warningLine(run.value.warning, run.value.warningFloor) : null));
+
+  return { phase, run, model, plan, problem, notice, warning, variants, teams, hues, progress, teamKey, reload: () => load() };
 }

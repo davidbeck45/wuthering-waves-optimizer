@@ -66,6 +66,10 @@
           <svg viewBox="0 0 24 24" class="size-5 shrink-0 text-info" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 16v-5m0-3h.01" stroke-linecap="round" /></svg>
           <span>{{ notice }}</span>
         </div>
+        <div v-if="warning" role="note" class="alert bg-info/10 text-base-content border-info/40 py-2 mb-3 text-sm grid-flow-col justify-items-start text-start" data-test-rotation-riley-warning>
+          <svg viewBox="0 0 24 24" class="size-5 shrink-0 text-info" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 16v-5m0-3h.01" stroke-linecap="round" /></svg>
+          <span>{{ warning }}</span>
+        </div>
         <div v-if="notOwned.length" class="alert alert-warning bg-warning/10 text-base-content border-warning/40 py-2 mb-3 text-sm grid-flow-col justify-items-start text-start" data-test-rotation-not-fieldable>
           <svg viewBox="0 0 24 24" class="size-5 shrink-0 text-warning" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.3 3.9L2.4 18a2 2 0 001.7 3h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z" stroke-linecap="round" stroke-linejoin="round" /></svg>
           <span>{{ notOwnedText }}</span>
@@ -136,7 +140,7 @@ const accounts = useRileyTeamAccounts();
 const account = accounts.base;
 const client = rileyClient();
 
-const { phase, run, model, plan, problem, notice, variants, hues, progress, teamKey, reload } = useRotationRun(
+const { phase, run, model, plan, problem, notice, warning, variants, hues, progress, teamKey, reload } = useRotationRun(
   computed(() => parsed.value.target),
   computed(() => parsed.value.subs),
   account,

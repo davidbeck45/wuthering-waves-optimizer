@@ -8,6 +8,7 @@ import type { RileyClient } from "../engine/rileyClient";
 import type { MineSolve, RileyAccount, RileyPick, RunLite } from "../engine/rileyRun";
 import type { RotationTarget } from "./hash";
 import { useRotationRun } from "./useRotationRun";
+import { warningLine } from "../engine/rileyRun";
 
 const base: RileyAccount = { key: "k", buildsKey: "active", builds: [], entries: {} };
 const pins: RileyAccount = { key: "k", buildsKey: "pins", builds: [], entries: {} };
@@ -142,5 +143,18 @@ describe("/rotation on a link from before one of Riley's updates", () => {
     const unmarked = await runWith({ ...row, engine: null });
     expect(unmarked.traced).toEqual([[stalePick, stalePick, stalePick]]);
     expect(unmarked.run.notice.value).toBeNull();
+  });
+
+  it("has wuwa_calc's warning on the traced run as the pages' line, and nothing for a run without one", async () => {
+    const said = "Shorekeeper on 43311 HP ER ER hp hp cannot fill their Energy bar using 5 ER rolls.";
+    const floor = { member: "Shorekeeper", minEr: 240, bar: 190.6 };
+    const { client } = fakeClient();
+    const warned = { ...client, tracedRun: async (teamKey: string) => ({ teamKey, total: 1, members: [], warning: said, warningFloor: floor }) as unknown as RunLite } as unknown as RileyClient;
+    let run!: ReturnType<typeof useRotationRun>;
+    mount(defineComponent({ setup: () => ((run = useRotationRun(ref({ kind: "chars", chars: members } as RotationTarget), ref("mine" as const), ref(base), warned)), () => h("div")) }));
+    for (let i = 0; i < 50 && run.phase.value !== "ready" && run.phase.value !== "error"; i++) await new Promise((r) => setTimeout(r, 2));
+    expect(run.warning.value).toBe(warningLine(said, floor));
+    const plain = await open({ kind: "chars", chars: members }, false);
+    expect(plain.run.warning.value).toBeNull();
   });
 });
