@@ -178,4 +178,25 @@ describe("Today: the endgame seasons from the game data", () => {
       cy.get<string>("@toaDates").then((d) => row("toa").find(".td-num").should("have.text", d));
     });
   }
+
+  // second check: a list that contradicts itself is not believed; the row is the anchor's, chip and all
+  const s42 = { id: 42, name: "Season 42", areas: 3, start: "2026-11-09", finish: "2026-12-07", current: true };
+  const s43 = { id: 43, name: "Season 43", areas: 3, start: "2026-12-07", finish: "2027-01-04", current: false };
+  for (const [name, seasons] of [
+    ["a running season 3 days long", [s42, { ...s43, finish: "2026-12-10" }]],
+    ["a running season that finishes before it starts", [s42, { ...s43, finish: "2026-12-01" }]],
+    ["two seasons that overlap by a week", [{ ...s42, finish: "2026-12-14" }, s43]],
+  ] as const) {
+    it(`the Tower list holds ${name}: the row falls back to the anchor`, () => {
+      cy.clock(SEASON_43_ASIA, ["Date"]);
+      newsDown();
+      feedAnswers({ toa: { seasons } });
+      cy.visit("/today", seed("asia"));
+      cy.wait("@toa");
+      row("ww").find("[data-test-today-cycle-source]").should("have.attr", "data-test-today-cycle-source", "feed");
+      row("toa").find("[data-test-today-cycle-source]").should("have.attr", "data-test-today-cycle-source", "anchor");
+      row("toa").should("contain.text", "Season 43").and("contain.text", "Dec 7").and("contain.text", "Jan 4").and("contain.text", "check in game");
+      row("toa").find("[data-test-today-cycle-differs]").should("not.exist");
+    });
+  }
 });
