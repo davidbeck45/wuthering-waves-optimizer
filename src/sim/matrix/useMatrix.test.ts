@@ -376,6 +376,23 @@ describe("the stored choices, read back", () => {
 });
 
 describe("the running phase's Emergency Agent in the plan", () => {
+  it("a pick made on this visit before the phase lands stands when it lands (a slow feed), stamped with that phase", async () => {
+    localStorage.removeItem(PREFS_KEY);
+    const p9 = decodeMatrixPhase(phase9)!;
+    const ours: MatrixPhaseDetail = { ...p9, emergency: { ...p9.emergency!, name: "Main A", appKey: "MainA" } };
+    const phase = ref<MatrixPhaseDetail | null>(null);
+    const { page, wrapper } = open({ runner, packer, phase: () => phase.value });
+    await settled(page);
+    page.chooseEmergency(null);
+    await nextTick();
+    phase.value = ours;
+    await nextTick();
+    expect(page.emergency.value).toEqual({ appKey: null, source: "none" });
+    await vi.waitFor(() => expect(JSON.parse(localStorage.getItem(PREFS_KEY)!)).toMatchObject({ emergency: null, emergencyPhase: 9 }));
+    wrapper.unmount();
+    localStorage.removeItem(PREFS_KEY);
+  });
+
   it("fills in the game's agent when the phase arrives, says so, and the player's pick for the phase wins and is kept", async () => {
     localStorage.removeItem(PREFS_KEY);
     const p9 = decodeMatrixPhase(phase9)!;

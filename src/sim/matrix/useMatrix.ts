@@ -226,12 +226,22 @@ export function useMatrix(options: UseMatrixOptions = {}) {
   /** the Emergency Agent the plan counts, and whose choice it is */
   const emergency = computed(() => emergencyOf(prefs, roster.value, phase.value));
   /** the player picks an Emergency Agent (null: none) — for the phase known now, so the game's never overrides it */
+  /** a choice made on this visit before the phase was known: it is the player's choice for the phase that lands */
+  let pickedBeforePhase = false;
   function chooseEmergency(appKey: string | null): void {
     prefs.emergency = appKey;
     const id = phase.value?.id;
+    pickedBeforePhase = !id;
     if (id) prefs.emergencyPhase = id;
     else delete prefs.emergencyPhase;
   }
+  // the phase lands after the player has picked by hand (a slow feed): the hand pick stands, stamped with that phase
+  watch(phase, (p) => {
+    if (p && pickedBeforePhase) {
+      prefs.emergencyPhase = p.id;
+      pickedBeforePhase = false;
+    }
+  }, { flush: "sync" });
   const plan = computed<MatrixPlan | null>(() => (check.value && packer.value ? planMatrix(check.value.teams, check.value.roster, packer.value, planOptions.value) : null));
   /** the plan with no pin, nobody left out, no team ruled out — only where the player made such a choice */
   const best = computed<MatrixPlan | null>(() =>
