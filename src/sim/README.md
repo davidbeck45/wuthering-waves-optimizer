@@ -6518,6 +6518,44 @@ colour; the test now holds a pin that is not fielded and one that is. Measured o
 texts, none under AA in any of the nine themes (wait out DaisyUI's 200 ms colour transition before measuring: nord's
 primary buttons read 4.42 : 1 half-way).
 
+### The running phase from the game's data (batch 24, 2026-12-07)
+
+The page now knows the phase the game is running: `matrixPhase.ts` (pure), `useMatrixPhase.ts`, `MatrixPhaseCard.vue`,
+on the shared game-data layer (`src/sim/gameData/`).
+
+- **Which phase.** The feed's Matrix list has no dates, so `runningMatrixPhase` works it out from what the app already
+  knows: the cycle Kuro's notice names (`today/data/rules.json` `matrix`), the newest game version whose release time
+  has passed (Kuro's news as this browser already holds it: /today's cache and the convene banner cache; /matrix sends
+  Kuro no request of its own), and phase k of the cycle for the k-th version of its span (3.5 → phase 1 … 3.8 →
+  phase 4, /today's arithmetic). A cycle the rules do not name, a released version outside the span, a phase the feed
+  does not list yet, more phases than versions, another end version, or no known version: no phase, no request to the
+  feed, and the page is the page it was. Never the feed's last row.
+- **What is read.** One phase (`dpmatrix/<n>`, a day, the newest two kept, `matrix:<n>`), decoded to a few KB: names,
+  the Emergency Agent (the one role whose text grants Vigor; none or two = not known: phase 8's agent has no text),
+  the Matrix Buff holders with the game's text, and per mode the Power Circuits, the score each rank needs (the letters
+  B … SSS only where the icon's file name gives them; the two crowns read "Rank 6" and "Rank 7") and the bosses by
+  round with level, attribute and HP where the feed lists it (rounds 1 and 2; round 3 carries no stats).
+- **The Emergency Agent.** The prefs gain `emergencyPhase`, the phase a choice was made in. With a phase known, the
+  plan counts the player's choice for THIS phase ("None" included), else the game's agent when the account fields
+  them, else nobody; the picker says which ("From the game's data for S2 Phase 4. Pick another, or None, to change
+  it."). The game's value is never written into the prefs; old prefs read back unchanged. The plan follows at once (the
+  check and its saved-results key do not depend on the agent).
+- **The card** sits under the plan, open on a wide screen and folded on a phone, so nothing above it moves when it
+  lands. Feed down with a version known: one quiet line in its place. Holders the app has no character for are
+  counted, not named. Where the game's list of Matrix Buff holders and the planner's differ for a resonator the
+  account fields, the card says so in a line: on 2026-12-07 the game's data lists Phoebe (Riley's engine models no
+  Matrix piece for her) and not Lucy (his engine models one); the engine is not changed.
+- **The score model against the data** (not changed): rounds 1 and 2's HP match the feed to the unit and the
+  Mimic's 1,000 points match `KillScore`; round 3's HP is not in the feed. The feed's `DamegaRate` per wave (834 / 960 /
+  1,043, and about 10 % more for the Mimic in every round: 918 / 1,055 / 1,147) reads like points per million damage
+  (round 1 fits 1e6 / 1,200 to 0.1 %); if it is, the model scores 2.2 % low at the end of round 1 and 3.3 % low at the
+  ends of rounds 2 and 3. Unproven, so a finding (batch 24's report), not a change.
+- **Tests.** `matrixPhase.test.ts` (the decoder on phases 8 and 9 and broken forms, the guard's table, the fill-in),
+  `useMatrix.test.ts` (the agent in the plan, old prefs), `MatrixPhaseCard.test.ts` (order, unknown holders, the
+  disagreement lines), `cypress/e2e/matrixPhase.cy.ts` (fixtures cut from the real answers in `__fixtures__/`, the clock
+  pinned: the card, a pick stored with its phase, an old pick giving way, the feed down, no version known = no request,
+  AA in four themes, 360 and 412 px at 130 % text). `matrixPlan.cy.ts` runs with the feed down and is unchanged.
+
 ## Batch 14: three additions after a look at wuwalab.com (2026-12-03)
 
 David: "Look into https://wuwalab.com/ check for any features etc that we can add. Add them and then push it all."
