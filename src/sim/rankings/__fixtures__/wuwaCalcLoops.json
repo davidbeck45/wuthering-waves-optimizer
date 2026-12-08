@@ -1233,6 +1233,420 @@
     "count": 1,
     "mv": 198.81,
     "mvFull": null,
+    "avg": 99947,
+    "cast": "Intro",
+    "node": "Intro",
+    "type": "Intro",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Skill - Crimson Blossom",
+    "count": 1,
+    "mv": 227.24,
+    "mvFull": null,
+    "avg": 58772,
+    "cast": "Skill",
+    "node": "Skill",
+    "type": "Basic",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Echo - Nightmare: Crownless",
+    "count": 1,
+    "mv": 264.6,
+    "mvFull": null,
+    "avg": 33008,
+    "cast": "Echo",
+    "node": null,
+    "type": "Echo",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Basic - Vining Waltz 1",
+    "count": 1,
+    "mv": 96.33,
+    "mvFull": null,
+    "avg": 24914,
+    "cast": "Basic",
+    "node": "Skill",
+    "type": "Basic",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Basic - Vining Waltz 2",
+    "count": 1,
+    "mv": 91.26,
+    "mvFull": null,
+    "avg": 23602,
+    "cast": "Basic",
+    "node": "Skill",
+    "type": "Basic",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Basic - Vining Waltz 3",
+    "count": 1,
+    "mv": 131.7,
+    "mvFull": null,
+    "avg": 34062,
+    "cast": "Basic",
+    "node": "Skill",
+    "type": "Basic",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Basic - Blazing Waltz",
+    "count": 1,
+    "mv": 417.05,
+    "mvFull": null,
+    "avg": 107863,
+    "cast": "Basic",
+    "node": "Skill",
+    "type": "Basic",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Basic - Vining Waltz 4",
+    "count": 1,
+    "mv": 202.77,
+    "mvFull": null,
+    "avg": 52443,
+    "cast": "Basic",
+    "node": "Skill",
+    "type": "Basic",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Liberation - Fervor Efflorescent",
+    "count": 1,
+    "mv": 1202.81,
+    "mvFull": null,
+    "avg": 233909,
+    "cast": "Liberation",
+    "node": "Liberation",
+    "type": "Liberation",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Basic - Vining Waltz 1",
+    "count": 1,
+    "mv": 96.33,
+    "mvFull": null,
+    "avg": 24914,
+    "cast": "Basic",
+    "node": "Skill",
+    "type": "Basic",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Forte Skill - Ephemeral",
+    "count": 1,
+    "mv": 1262.45,
+    "mvFull": null,
+    "avg": 1026329,
+    "cast": "Skill",
+    "node": "Forte",
+    "type": "Basic",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Basic - Vining Waltz 1",
+    "count": 1,
+    "mv": 96.33,
+    "mvFull": null,
+    "avg": 124588,
+    "cast": "Basic",
+    "node": "Skill",
+    "type": "Basic",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Basic - Vining Waltz 2",
+    "count": 1,
+    "mv": 91.26,
+    "mvFull": null,
+    "avg": 118030,
+    "cast": "Basic",
+    "node": "Skill",
+    "type": "Basic",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Basic - Vining Waltz 3",
+    "count": 1,
+    "mv": 131.7,
+    "mvFull": null,
+    "avg": 170334,
+    "cast": "Basic",
+    "node": "Skill",
+    "type": "Basic",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Basic - Blazing Waltz",
+    "count": 1,
+    "mv": 417.05,
+    "mvFull": null,
+    "avg": 539391,
+    "cast": "Basic",
+    "node": "Skill",
+    "type": "Basic",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Basic - Vining Waltz 4",
+    "count": 1,
+    "mv": 202.77,
+    "mvFull": null,
+    "avg": 201114,
+    "cast": "Basic",
+    "node": "Skill",
+    "type": "Basic",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Basic - Vining Waltz 1",
+    "count": 1,
+    "mv": 96.33,
+    "mvFull": null,
+    "avg": 87851,
+    "cast": "Basic",
+    "node": "Skill",
+    "type": "Basic",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Skill - Floral Ravage",
+    "count": 1,
+    "mv": 263.05,
+    "mvFull": null,
+    "avg": 239895,
+    "cast": "Skill",
+    "node": "Skill",
+    "type": "Basic",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Forte Skill - Perennial (S6)",
+    "count": 1,
+    "mv": 1262.45,
+    "mvFull": null,
+    "avg": 0,
+    "cast": "Skill",
+    "node": "Forte",
+    "type": "Basic",
+    "queued": false,
+    "by": null
+   },
+   {
+    "name": "Swap - Grounded",
+    "count": 1,
+    "mv": 0,
+    "mvFull": null,
+    "avg": 0,
+    "cast": null,
+    "node": null,
+    "type": null,
+    "queued": false,
+    "by": null
+   }
+  ],
+  "expected": [
+   [
+    "EverbloomingDMG",
+    "intro",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "CrimsonBlossomDMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "NightmareCrownlessAttackDMG",
+    "echoAttacks",
+    1,
+    "NightmareCrownless",
+    null,
+    null
+   ],
+   [
+    "ViningWaltz1DMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ViningWaltz2DMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ViningWaltz3DMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "BlazingWaltzDMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ViningWaltz4DMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "FervorEfflorescentDMG",
+    "liberation",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ViningWaltz1DMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "EphemeralDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ViningWaltz1DMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ViningWaltz2DMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ViningWaltz3DMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "BlazingWaltzDMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ViningWaltz4DMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ViningWaltz1DMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "FloralRavageDMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "SequenceNode6PerennialDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ]
+  ],
+  "unmatched": [],
+  "status": [],
+  "enemy": {
+   "spectroFrazzleStacks": 0,
+   "aeroErosionStacks": 0,
+   "havocBaneStacks": 0,
+   "fusionBurstStacks": 0,
+   "electroFlareStacks": 0,
+   "electroRageStacks": 0,
+   "glacioChafeStacks": 0,
+   "strainStacks": 0
+  },
+  "ratiosPooled": [],
+  "ratiosTop3": []
+ },
+ {
+  "resonator": "Camellya",
+  "appKey": "Camellya",
+  "casts": [
+   {
+    "name": "Intro - Everblooming",
+    "count": 1,
+    "mv": 198.81,
+    "mvFull": null,
     "avg": 121572,
     "cast": "Intro",
     "node": "Intro",
@@ -1450,420 +1864,6 @@
     "mv": 263.05,
     "mvFull": null,
     "avg": 241525,
-    "cast": "Skill",
-    "node": "Skill",
-    "type": "Basic",
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Forte Skill - Perennial (S6)",
-    "count": 1,
-    "mv": 1262.45,
-    "mvFull": null,
-    "avg": 0,
-    "cast": "Skill",
-    "node": "Forte",
-    "type": "Basic",
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Swap - Grounded",
-    "count": 1,
-    "mv": 0,
-    "mvFull": null,
-    "avg": 0,
-    "cast": null,
-    "node": null,
-    "type": null,
-    "queued": false,
-    "by": null
-   }
-  ],
-  "expected": [
-   [
-    "EverbloomingDMG",
-    "intro",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "CrimsonBlossomDMG",
-    "skill",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "NightmareCrownlessAttackDMG",
-    "echoAttacks",
-    1,
-    "NightmareCrownless",
-    null,
-    null
-   ],
-   [
-    "ViningWaltz1DMG",
-    "skill",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "ViningWaltz2DMG",
-    "skill",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "ViningWaltz3DMG",
-    "skill",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "BlazingWaltzDMG",
-    "skill",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "ViningWaltz4DMG",
-    "skill",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "FervorEfflorescentDMG",
-    "liberation",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "ViningWaltz1DMG",
-    "skill",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "EphemeralDMG",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "ViningWaltz1DMG",
-    "skill",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "ViningWaltz2DMG",
-    "skill",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "ViningWaltz3DMG",
-    "skill",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "BlazingWaltzDMG",
-    "skill",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "ViningWaltz4DMG",
-    "skill",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "ViningWaltz1DMG",
-    "skill",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "FloralRavageDMG",
-    "skill",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "SequenceNode6PerennialDMG",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
-   ]
-  ],
-  "unmatched": [],
-  "status": [],
-  "enemy": {
-   "spectroFrazzleStacks": 0,
-   "aeroErosionStacks": 0,
-   "havocBaneStacks": 0,
-   "fusionBurstStacks": 0,
-   "electroFlareStacks": 0,
-   "electroRageStacks": 0,
-   "glacioChafeStacks": 0,
-   "strainStacks": 0
-  },
-  "ratiosPooled": [],
-  "ratiosTop3": []
- },
- {
-  "resonator": "Camellya",
-  "appKey": "Camellya",
-  "casts": [
-   {
-    "name": "Intro - Everblooming",
-    "count": 1,
-    "mv": 198.81,
-    "mvFull": null,
-    "avg": 99947,
-    "cast": "Intro",
-    "node": "Intro",
-    "type": "Intro",
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Skill - Crimson Blossom",
-    "count": 1,
-    "mv": 227.24,
-    "mvFull": null,
-    "avg": 58772,
-    "cast": "Skill",
-    "node": "Skill",
-    "type": "Basic",
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Echo - Nightmare: Crownless",
-    "count": 1,
-    "mv": 264.6,
-    "mvFull": null,
-    "avg": 33008,
-    "cast": "Echo",
-    "node": null,
-    "type": "Echo",
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Basic - Vining Waltz 1",
-    "count": 1,
-    "mv": 96.33,
-    "mvFull": null,
-    "avg": 24914,
-    "cast": "Basic",
-    "node": "Skill",
-    "type": "Basic",
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Basic - Vining Waltz 2",
-    "count": 1,
-    "mv": 91.26,
-    "mvFull": null,
-    "avg": 23602,
-    "cast": "Basic",
-    "node": "Skill",
-    "type": "Basic",
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Basic - Vining Waltz 3",
-    "count": 1,
-    "mv": 131.7,
-    "mvFull": null,
-    "avg": 34062,
-    "cast": "Basic",
-    "node": "Skill",
-    "type": "Basic",
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Basic - Blazing Waltz",
-    "count": 1,
-    "mv": 417.05,
-    "mvFull": null,
-    "avg": 107863,
-    "cast": "Basic",
-    "node": "Skill",
-    "type": "Basic",
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Basic - Vining Waltz 4",
-    "count": 1,
-    "mv": 202.77,
-    "mvFull": null,
-    "avg": 52443,
-    "cast": "Basic",
-    "node": "Skill",
-    "type": "Basic",
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Liberation - Fervor Efflorescent",
-    "count": 1,
-    "mv": 1202.81,
-    "mvFull": null,
-    "avg": 233909,
-    "cast": "Liberation",
-    "node": "Liberation",
-    "type": "Liberation",
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Basic - Vining Waltz 1",
-    "count": 1,
-    "mv": 96.33,
-    "mvFull": null,
-    "avg": 24914,
-    "cast": "Basic",
-    "node": "Skill",
-    "type": "Basic",
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Forte Skill - Ephemeral",
-    "count": 1,
-    "mv": 1262.45,
-    "mvFull": null,
-    "avg": 1026329,
-    "cast": "Skill",
-    "node": "Forte",
-    "type": "Basic",
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Basic - Vining Waltz 1",
-    "count": 1,
-    "mv": 96.33,
-    "mvFull": null,
-    "avg": 124588,
-    "cast": "Basic",
-    "node": "Skill",
-    "type": "Basic",
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Basic - Vining Waltz 2",
-    "count": 1,
-    "mv": 91.26,
-    "mvFull": null,
-    "avg": 118030,
-    "cast": "Basic",
-    "node": "Skill",
-    "type": "Basic",
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Basic - Vining Waltz 3",
-    "count": 1,
-    "mv": 131.7,
-    "mvFull": null,
-    "avg": 170334,
-    "cast": "Basic",
-    "node": "Skill",
-    "type": "Basic",
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Basic - Blazing Waltz",
-    "count": 1,
-    "mv": 417.05,
-    "mvFull": null,
-    "avg": 539391,
-    "cast": "Basic",
-    "node": "Skill",
-    "type": "Basic",
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Basic - Vining Waltz 4",
-    "count": 1,
-    "mv": 202.77,
-    "mvFull": null,
-    "avg": 201114,
-    "cast": "Basic",
-    "node": "Skill",
-    "type": "Basic",
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Basic - Vining Waltz 1",
-    "count": 1,
-    "mv": 96.33,
-    "mvFull": null,
-    "avg": 87851,
-    "cast": "Basic",
-    "node": "Skill",
-    "type": "Basic",
-    "queued": false,
-    "by": null
-   },
-   {
-    "name": "Skill - Floral Ravage",
-    "count": 1,
-    "mv": 263.05,
-    "mvFull": null,
-    "avg": 239895,
     "cast": "Skill",
     "node": "Skill",
     "type": "Basic",
@@ -3793,7 +3793,7 @@
     "count": 1,
     "mv": 12.48,
     "mvFull": null,
-    "avg": 93906,
+    "avg": 81054,
     "cast": "Intro",
     "node": "Intro",
     "type": "Intro",
@@ -3805,11 +3805,27 @@
     }
    },
    {
+    "name": "Aero Erosion - 9 Stacks",
+    "count": 1,
+    "mv": 900,
+    "mvFull": null,
+    "avg": 38005,
+    "cast": null,
+    "node": null,
+    "type": "Status",
+    "queued": true,
+    "by": "Cartethyia S6: Freedom Found in Storm's Wake",
+    "held": {
+     "aeroErosion": 9,
+     "havocBane": 6
+    }
+   },
+   {
     "name": "Basic - Sword to Carve My Forms 2",
     "count": 1,
     "mv": 13.13,
     "mvFull": null,
-    "avg": 110596,
+    "avg": 88694,
     "cast": "Basic",
     "node": "Normal",
     "type": "Basic",
@@ -3825,7 +3841,7 @@
     "count": 1,
     "mv": 17.12,
     "mvFull": null,
-    "avg": 144204,
+    "avg": 115648,
     "cast": "Basic",
     "node": "Normal",
     "type": "Basic",
@@ -3841,41 +3857,9 @@
     "count": 1,
     "mv": 15.1,
     "mvFull": null,
-    "avg": 127189,
+    "avg": 101999,
     "cast": "Basic",
     "node": "Normal",
-    "type": "Basic",
-    "queued": false,
-    "by": null,
-    "held": {
-     "aeroErosion": 9,
-     "havocBane": 6
-    }
-   },
-   {
-    "name": "Aero Erosion - 9 Stacks",
-    "count": 4,
-    "mv": 900,
-    "mvFull": null,
-    "avg": 152020,
-    "cast": null,
-    "node": null,
-    "type": "Status",
-    "queued": true,
-    "by": "Cartethyia S6: Freedom Found in Storm's Wake",
-    "held": {
-     "aeroErosion": 9,
-     "havocBane": 6
-    }
-   },
-   {
-    "name": "Skill - Sword to Bear Their Names",
-    "count": 1,
-    "mv": 29.53,
-    "mvFull": null,
-    "avg": 165826,
-    "cast": "Skill",
-    "node": "Skill",
     "type": "Basic",
     "queued": false,
     "by": null,
@@ -3901,13 +3885,13 @@
     }
    },
    {
-    "name": "Mid-air - Plunging Attack (3 Sword Shadows)",
+    "name": "Skill - Sword to Bear Their Names",
     "count": 1,
-    "mv": 33.87,
+    "mv": 29.53,
     "mvFull": null,
-    "avg": 1084131,
-    "cast": "Basic",
-    "node": "Normal",
+    "avg": 132984,
+    "cast": "Skill",
+    "node": "Skill",
     "type": "Basic",
     "queued": false,
     "by": null,
@@ -3918,10 +3902,10 @@
    },
    {
     "name": "Aero Erosion - 9 Stacks",
-    "count": 1,
+    "count": 3,
     "mv": 900,
     "mvFull": null,
-    "avg": 46267,
+    "avg": 114015,
     "cast": null,
     "node": null,
     "type": "Status",
@@ -3933,11 +3917,27 @@
     }
    },
    {
+    "name": "Mid-air - Plunging Attack (3 Sword Shadows)",
+    "count": 1,
+    "mv": 33.87,
+    "mvFull": null,
+    "avg": 947871,
+    "cast": "Basic",
+    "node": "Normal",
+    "type": "Basic",
+    "queued": false,
+    "by": null,
+    "held": {
+     "aeroErosion": 9,
+     "havocBane": 6
+    }
+   },
+   {
     "name": "Echo - Reminiscence: Fleurdelys",
     "count": 1,
     "mv": 355.68,
     "mvFull": null,
-    "avg": 42016,
+    "avg": 34192,
     "cast": "Echo",
     "node": null,
     "type": "Echo",
@@ -3969,7 +3969,7 @@
     "count": 2,
     "mv": 900,
     "mvFull": null,
-    "avg": 92534,
+    "avg": 82618,
     "cast": null,
     "node": null,
     "type": "Status",
@@ -3981,107 +3981,11 @@
     }
    },
    {
-    "name": "Basic - Tempest 1",
-    "count": 1,
-    "mv": 6.49,
-    "mvFull": null,
-    "avg": 51022,
-    "cast": "Basic",
-    "node": "Forte",
-    "type": "Basic",
-    "queued": false,
-    "by": null,
-    "held": {
-     "aeroErosion": 9,
-     "havocBane": 6
-    }
-   },
-   {
-    "name": "Basic - Tempest 2",
-    "count": 1,
-    "mv": 9.09,
-    "mvFull": null,
-    "avg": 71462,
-    "cast": "Basic",
-    "node": "Forte",
-    "type": "Basic",
-    "queued": false,
-    "by": null,
-    "held": {
-     "aeroErosion": 9,
-     "havocBane": 6
-    }
-   },
-   {
-    "name": "Basic - Tempest 3",
-    "count": 1,
-    "mv": 10.65,
-    "mvFull": null,
-    "avg": 83726,
-    "cast": "Basic",
-    "node": "Forte",
-    "type": "Basic",
-    "queued": false,
-    "by": null,
-    "held": {
-     "aeroErosion": 9,
-     "havocBane": 6
-    }
-   },
-   {
-    "name": "Basic - Tempest 4",
-    "count": 1,
-    "mv": 13.7,
-    "mvFull": null,
-    "avg": 116980,
-    "cast": "Basic",
-    "node": "Forte",
-    "type": "Basic",
-    "queued": false,
-    "by": null,
-    "held": {
-     "aeroErosion": 9,
-     "havocBane": 6
-    }
-   },
-   {
-    "name": "Basic - Tempest 5",
-    "count": 1,
-    "mv": 36,
-    "mvFull": null,
-    "avg": 326908,
-    "cast": "Basic",
-    "node": "Forte",
-    "type": "Basic",
-    "queued": false,
-    "by": null,
-    "held": {
-     "aeroErosion": 9,
-     "havocBane": 6
-    }
-   },
-   {
-    "name": "Aero Erosion - 9 Stacks",
-    "count": 4,
-    "mv": 900,
-    "mvFull": null,
-    "avg": 185068,
-    "cast": null,
-    "node": null,
-    "type": "Status",
-    "queued": true,
-    "by": "Aero Erosion",
-    "held": {
-     "aeroErosion": 9,
-     "havocBane": 6
-    }
-   },
-   {
     "name": "Skill - Sword to Answer Waves' Call",
     "count": 1,
     "mv": 24.8,
     "mvFull": null,
-    "avg": 223471,
+    "avg": 153341,
     "cast": "Skill",
     "node": "Forte",
     "type": "Skill",
@@ -4094,42 +3998,10 @@
    },
    {
     "name": "Aero Erosion - 9 Stacks",
-    "count": 3,
-    "mv": 900,
-    "mvFull": null,
-    "avg": 138801,
-    "cast": null,
-    "node": null,
-    "type": "Status",
-    "queued": true,
-    "by": "Aero Erosion",
-    "held": {
-     "aeroErosion": 9,
-     "havocBane": 6
-    }
-   },
-   {
-    "name": "Skill - May Tempest Break the Tides",
     "count": 1,
-    "mv": 24.81,
-    "mvFull": null,
-    "avg": 237526,
-    "cast": "Skill",
-    "node": "Forte",
-    "type": "Skill",
-    "queued": false,
-    "by": null,
-    "held": {
-     "aeroErosion": 8,
-     "havocBane": 6
-    }
-   },
-   {
-    "name": "Aero Erosion - 9 Stacks",
-    "count": 3,
     "mv": 900,
     "mvFull": null,
-    "avg": 138801,
+    "avg": 41309,
     "cast": null,
     "node": null,
     "type": "Status",
@@ -4141,18 +4013,34 @@
     }
    },
    {
-    "name": "Basic - Tempest 3",
+    "name": "Mid-air - Tempest 3",
     "count": 1,
-    "mv": 10.65,
+    "mv": 2.2,
     "mvFull": null,
-    "avg": 105365,
+    "avg": 13870,
     "cast": "Basic",
     "node": "Forte",
     "type": "Basic",
     "queued": false,
     "by": null,
     "held": {
-     "aeroErosion": 8,
+     "aeroErosion": 9,
+     "havocBane": 6
+    }
+   },
+   {
+    "name": "Basic - Tempest 3",
+    "count": 1,
+    "mv": 10.65,
+    "mvFull": null,
+    "avg": 72930,
+    "cast": "Basic",
+    "node": "Forte",
+    "type": "Basic",
+    "queued": false,
+    "by": null,
+    "held": {
+     "aeroErosion": 9,
      "havocBane": 6
     }
    },
@@ -4161,7 +4049,7 @@
     "count": 1,
     "mv": 13.7,
     "mvFull": null,
-    "avg": 144815,
+    "avg": 93815,
     "cast": "Basic",
     "node": "Forte",
     "type": "Basic",
@@ -4177,7 +4065,103 @@
     "count": 1,
     "mv": 36,
     "mvFull": null,
-    "avg": 380546,
+    "avg": 262167,
+    "cast": "Basic",
+    "node": "Forte",
+    "type": "Basic",
+    "queued": false,
+    "by": null,
+    "held": {
+     "aeroErosion": 9,
+     "havocBane": 6
+    }
+   },
+   {
+    "name": "Aero Erosion - 9 Stacks",
+    "count": 3,
+    "mv": 900,
+    "mvFull": null,
+    "avg": 123927,
+    "cast": null,
+    "node": null,
+    "type": "Status",
+    "queued": true,
+    "by": "Cartethyia S6: Freedom Found in Storm's Wake",
+    "held": {
+     "aeroErosion": 9,
+     "havocBane": 6
+    }
+   },
+   {
+    "name": "Skill - May Tempest Break the Tides",
+    "count": 1,
+    "mv": 24.81,
+    "mvFull": null,
+    "avg": 179835,
+    "cast": "Skill",
+    "node": "Forte",
+    "type": "Skill",
+    "queued": false,
+    "by": null,
+    "held": {
+     "aeroErosion": 8,
+     "havocBane": 6
+    }
+   },
+   {
+    "name": "Aero Erosion - 9 Stacks",
+    "count": 5,
+    "mv": 900,
+    "mvFull": null,
+    "avg": 206545,
+    "cast": null,
+    "node": null,
+    "type": "Status",
+    "queued": true,
+    "by": "Basic - Tempest 5",
+    "held": {
+     "aeroErosion": 8,
+     "havocBane": 6
+    }
+   },
+   {
+    "name": "Basic - Tempest 3",
+    "count": 1,
+    "mv": 10.65,
+    "mvFull": null,
+    "avg": 84496,
+    "cast": "Basic",
+    "node": "Forte",
+    "type": "Basic",
+    "queued": false,
+    "by": null,
+    "held": {
+     "aeroErosion": 8,
+     "havocBane": 6
+    }
+   },
+   {
+    "name": "Basic - Tempest 4",
+    "count": 1,
+    "mv": 13.7,
+    "mvFull": null,
+    "avg": 108695,
+    "cast": "Basic",
+    "node": "Forte",
+    "type": "Basic",
+    "queued": false,
+    "by": null,
+    "held": {
+     "aeroErosion": 9,
+     "havocBane": 6
+    }
+   },
+   {
+    "name": "Basic - Tempest 5",
+    "count": 1,
+    "mv": 36,
+    "mvFull": null,
+    "avg": 305181,
     "cast": "Basic",
     "node": "Forte",
     "type": "Basic",
@@ -4193,7 +4177,7 @@
     "count": 2,
     "mv": 900,
     "mvFull": null,
-    "avg": 92534,
+    "avg": 82618,
     "cast": null,
     "node": null,
     "type": "Status",
@@ -4209,7 +4193,7 @@
     "count": 1,
     "mv": 91.84,
     "mvFull": null,
-    "avg": 2847593,
+    "avg": 2617874,
     "cast": "Liberation",
     "node": "Liberation",
     "type": "Liberation",
@@ -4225,7 +4209,7 @@
     "count": 3,
     "mv": 900,
     "mvFull": null,
-    "avg": 122277,
+    "avg": 107403,
     "cast": null,
     "node": null,
     "type": "Status",
@@ -4271,6 +4255,14 @@
     null
    ],
    [
+    "ElementalEffectAeroErosion",
+    "negativeStatus",
+    1,
+    null,
+    9,
+    null
+   ],
+   [
     "Stage2DMG",
     "basic",
     1,
@@ -4297,7 +4289,7 @@
    [
     "ElementalEffectAeroErosion",
     "negativeStatus",
-    4,
+    2,
     null,
     9,
     null
@@ -4313,7 +4305,7 @@
    [
     "ElementalEffectAeroErosion",
     "negativeStatus",
-    2,
+    3,
     null,
     9,
     null
@@ -4324,14 +4316,6 @@
     1,
     null,
     null,
-    null
-   ],
-   [
-    "ElementalEffectAeroErosion",
-    "negativeStatus",
-    1,
-    null,
-    9,
     null
    ],
    [
@@ -4351,7 +4335,7 @@
     null
    ],
    [
-    "BasicAttackStage1DMG",
+    "SwordToAnswerWavesCallDMG",
     "forteCircuit",
     1,
     null,
@@ -4359,7 +4343,15 @@
     null
    ],
    [
-    "BasicAttackStage2DMG",
+    "ElementalEffectAeroErosion",
+    "negativeStatus",
+    1,
+    null,
+    9,
+    null
+   ],
+   [
+    "MidairAttack3DMG",
     "forteCircuit",
     1,
     null,
@@ -4393,22 +4385,6 @@
    [
     "ElementalEffectAeroErosion",
     "negativeStatus",
-    4,
-    null,
-    9,
-    null
-   ],
-   [
-    "SwordToAnswerWavesCallDMG",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "ElementalEffectAeroErosion",
-    "negativeStatus",
     3,
     null,
     9,
@@ -4425,7 +4401,7 @@
    [
     "ElementalEffectAeroErosion",
     "negativeStatus",
-    3,
+    5,
     null,
     9,
     null
@@ -4482,13 +4458,13 @@
   "unmatched": [],
   "status": [
    "16x Aero Erosion - 9 Stacks",
-   "4x Aero Erosion - 9 Stacks",
-   "2x Aero Erosion - 9 Stacks",
    "1x Aero Erosion - 9 Stacks",
    "2x Aero Erosion - 9 Stacks",
-   "4x Aero Erosion - 9 Stacks",
    "3x Aero Erosion - 9 Stacks",
+   "2x Aero Erosion - 9 Stacks",
+   "1x Aero Erosion - 9 Stacks",
    "3x Aero Erosion - 9 Stacks",
+   "5x Aero Erosion - 9 Stacks",
    "2x Aero Erosion - 9 Stacks",
    "3x Aero Erosion - 9 Stacks"
   ],
@@ -4529,7 +4505,7 @@
     "count": 1,
     "mv": 12.48,
     "mvFull": null,
-    "avg": 100956,
+    "avg": 87630,
     "cast": "Intro",
     "node": "Intro",
     "type": "Intro",
@@ -4544,7 +4520,7 @@
     "count": 1,
     "mv": 13.13,
     "mvFull": null,
-    "avg": 122896,
+    "avg": 109309,
     "cast": "Basic",
     "node": "Normal",
     "type": "Basic",
@@ -4559,7 +4535,7 @@
     "count": 1,
     "mv": 17.12,
     "mvFull": null,
-    "avg": 160244,
+    "avg": 142524,
     "cast": "Basic",
     "node": "Normal",
     "type": "Basic",
@@ -4574,7 +4550,7 @@
     "count": 1,
     "mv": 15.1,
     "mvFull": null,
-    "avg": 141336,
+    "avg": 125708,
     "cast": "Basic",
     "node": "Normal",
     "type": "Basic",
@@ -4604,7 +4580,7 @@
     "count": 1,
     "mv": 29.53,
     "mvFull": null,
-    "avg": 184269,
+    "avg": 163893,
     "cast": "Skill",
     "node": "Skill",
     "type": "Basic",
@@ -4634,7 +4610,7 @@
     "count": 1,
     "mv": 33.87,
     "mvFull": null,
-    "avg": 992952,
+    "avg": 976587,
     "cast": "Basic",
     "node": "Normal",
     "type": "Basic",
@@ -4664,7 +4640,7 @@
     "count": 1,
     "mv": 355.68,
     "mvFull": null,
-    "avg": 48337,
+    "avg": 42315,
     "cast": "Echo",
     "node": null,
     "type": "Echo",
@@ -4705,14 +4681,14 @@
     }
    },
    {
-    "name": "Basic - Tempest 1",
+    "name": "Skill - Sword to Answer Waves' Call",
     "count": 1,
-    "mv": 6.49,
+    "mv": 24.8,
     "mvFull": null,
-    "avg": 56697,
-    "cast": "Basic",
+    "avg": 165860,
+    "cast": "Skill",
     "node": "Forte",
-    "type": "Basic",
+    "type": "Skill",
     "queued": false,
     "by": null,
     "held": {
@@ -4720,11 +4696,26 @@
     }
    },
    {
-    "name": "Basic - Tempest 2",
+    "name": "Aero Erosion - 6 Stacks",
     "count": 1,
-    "mv": 9.09,
+    "mv": 562.5,
     "mvFull": null,
-    "avg": 79409,
+    "avg": 24225,
+    "cast": null,
+    "node": null,
+    "type": "Status",
+    "queued": true,
+    "by": "Cartethyia S6: Freedom Found in Storm's Wake",
+    "held": {
+     "aeroErosion": 6
+    }
+   },
+   {
+    "name": "Mid-air - Tempest 3",
+    "count": 1,
+    "mv": 2.2,
+    "mvFull": null,
+    "avg": 17094,
     "cast": "Basic",
     "node": "Forte",
     "type": "Basic",
@@ -4739,7 +4730,7 @@
     "count": 1,
     "mv": 10.65,
     "mvFull": null,
-    "avg": 93036,
+    "avg": 89880,
     "cast": "Basic",
     "node": "Forte",
     "type": "Basic",
@@ -4754,7 +4745,7 @@
     "count": 1,
     "mv": 13.7,
     "mvFull": null,
-    "avg": 129990,
+    "avg": 115620,
     "cast": "Basic",
     "node": "Forte",
     "type": "Basic",
@@ -4769,7 +4760,7 @@
     "count": 1,
     "mv": 36,
     "mvFull": null,
-    "avg": 352135,
+    "avg": 317084,
     "cast": "Basic",
     "node": "Forte",
     "type": "Basic",
@@ -4795,41 +4786,11 @@
     }
    },
    {
-    "name": "Skill - Sword to Answer Waves' Call",
-    "count": 1,
-    "mv": 24.8,
-    "mvFull": null,
-    "avg": 218206,
-    "cast": "Skill",
-    "node": "Forte",
-    "type": "Skill",
-    "queued": false,
-    "by": null,
-    "held": {
-     "aeroErosion": 5
-    }
-   },
-   {
-    "name": "Aero Erosion - 6 Stacks",
-    "count": 2,
-    "mv": 562.5,
-    "mvFull": null,
-    "avg": 48450,
-    "cast": null,
-    "node": null,
-    "type": "Status",
-    "queued": true,
-    "by": "Cartethyia S6: Freedom Found in Storm's Wake",
-    "held": {
-     "aeroErosion": 6
-    }
-   },
-   {
     "name": "Skill - May Tempest Break the Tides",
     "count": 1,
     "mv": 24.81,
     "mvFull": null,
-    "avg": 236049,
+    "avg": 193228,
     "cast": "Skill",
     "node": "Forte",
     "type": "Skill",
@@ -4849,9 +4810,9 @@
     "node": null,
     "type": "Status",
     "queued": true,
-    "by": "Cartethyia S6: Freedom Found in Storm's Wake",
+    "by": "Basic - Tempest 5",
     "held": {
-     "aeroErosion": 6
+     "aeroErosion": 5
     }
    },
    {
@@ -4859,14 +4820,14 @@
     "count": 1,
     "mv": 10.65,
     "mvFull": null,
-    "avg": 114432,
+    "avg": 101750,
     "cast": "Basic",
     "node": "Forte",
     "type": "Basic",
     "queued": false,
     "by": null,
     "held": {
-     "aeroErosion": 6
+     "aeroErosion": 5
     }
    },
    {
@@ -4874,7 +4835,7 @@
     "count": 1,
     "mv": 13.7,
     "mvFull": null,
-    "avg": 160925,
+    "avg": 133960,
     "cast": "Basic",
     "node": "Forte",
     "type": "Basic",
@@ -4889,7 +4850,7 @@
     "count": 1,
     "mv": 36,
     "mvFull": null,
-    "avg": 410102,
+    "avg": 369213,
     "cast": "Basic",
     "node": "Forte",
     "type": "Basic",
@@ -4901,10 +4862,10 @@
    },
    {
     "name": "Aero Erosion - 6 Stacks",
-    "count": 3,
+    "count": 2,
     "mv": 562.5,
     "mvFull": null,
-    "avg": 72675,
+    "avg": 48450,
     "cast": null,
     "node": null,
     "type": "Status",
@@ -4919,7 +4880,7 @@
     "count": 1,
     "mv": 91.84,
     "mvFull": null,
-    "avg": 2625364,
+    "avg": 2509311,
     "cast": "Liberation",
     "node": "Liberation",
     "type": "Liberation",
@@ -4931,10 +4892,10 @@
    },
    {
     "name": "Aero Erosion - 6 Stacks",
-    "count": 2,
+    "count": 3,
     "mv": 562.5,
     "mvFull": null,
-    "avg": 43605,
+    "avg": 62985,
     "cast": null,
     "node": null,
     "type": "Status",
@@ -5058,7 +5019,7 @@
     null
    ],
    [
-    "BasicAttackStage1DMG",
+    "SwordToAnswerWavesCallDMG",
     "forteCircuit",
     1,
     null,
@@ -5066,7 +5027,15 @@
     null
    ],
    [
-    "BasicAttackStage2DMG",
+    "ElementalEffectAeroErosion",
+    "negativeStatus",
+    1,
+    null,
+    6,
+    null
+   ],
+   [
+    "MidairAttack3DMG",
     "forteCircuit",
     1,
     null,
@@ -5101,22 +5070,6 @@
     "ElementalEffectAeroErosion",
     "negativeStatus",
     3,
-    null,
-    6,
-    null
-   ],
-   [
-    "SwordToAnswerWavesCallDMG",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "ElementalEffectAeroErosion",
-    "negativeStatus",
-    2,
     null,
     6,
     null
@@ -5164,7 +5117,7 @@
    [
     "ElementalEffectAeroErosion",
     "negativeStatus",
-    3,
+    2,
     null,
     6,
     null
@@ -5180,7 +5133,7 @@
    [
     "ElementalEffectAeroErosion",
     "negativeStatus",
-    2,
+    3,
     null,
     6,
     null
@@ -5193,11 +5146,11 @@
    "3x Aero Erosion - 6 Stacks",
    "1x Aero Erosion - 6 Stacks",
    "2x Aero Erosion - 6 Stacks",
+   "1x Aero Erosion - 6 Stacks",
    "3x Aero Erosion - 6 Stacks",
-   "2x Aero Erosion - 6 Stacks",
    "4x Aero Erosion - 6 Stacks",
-   "3x Aero Erosion - 6 Stacks",
-   "2x Aero Erosion - 6 Stacks"
+   "2x Aero Erosion - 6 Stacks",
+   "3x Aero Erosion - 6 Stacks"
   ],
   "enemy": {
    "spectroFrazzleStacks": 0,
@@ -5236,7 +5189,7 @@
     "count": 1,
     "mv": 12.48,
     "mvFull": null,
-    "avg": 96961,
+    "avg": 85374,
     "cast": "Intro",
     "node": "Intro",
     "type": "Intro",
@@ -5266,7 +5219,7 @@
     "count": 1,
     "mv": 13.13,
     "mvFull": null,
-    "avg": 107880,
+    "avg": 94123,
     "cast": "Basic",
     "node": "Normal",
     "type": "Basic",
@@ -5281,7 +5234,7 @@
     "count": 1,
     "mv": 17.12,
     "mvFull": null,
-    "avg": 140664,
+    "avg": 122728,
     "cast": "Basic",
     "node": "Normal",
     "type": "Basic",
@@ -5296,7 +5249,7 @@
     "count": 1,
     "mv": 15.1,
     "mvFull": null,
-    "avg": 124067,
+    "avg": 108247,
     "cast": "Basic",
     "node": "Normal",
     "type": "Basic",
@@ -5326,7 +5279,7 @@
     "count": 1,
     "mv": 29.53,
     "mvFull": null,
-    "avg": 161751,
+    "avg": 141127,
     "cast": "Skill",
     "node": "Skill",
     "type": "Basic",
@@ -5356,7 +5309,7 @@
     "count": 1,
     "mv": 33.87,
     "mvFull": null,
-    "avg": 927636,
+    "avg": 927072,
     "cast": "Basic",
     "node": "Normal",
     "type": "Basic",
@@ -5371,7 +5324,7 @@
     "count": 1,
     "mv": 355.68,
     "mvFull": null,
-    "avg": 47476,
+    "avg": 41798,
     "cast": "Echo",
     "node": null,
     "type": "Echo",
@@ -5427,14 +5380,14 @@
     }
    },
    {
-    "name": "Basic - Tempest 1",
+    "name": "Skill - Sword to Answer Waves' Call",
     "count": 1,
-    "mv": 6.49,
+    "mv": 24.8,
     "mvFull": null,
-    "avg": 49769,
-    "cast": "Basic",
+    "avg": 162137,
+    "cast": "Skill",
     "node": "Forte",
-    "type": "Basic",
+    "type": "Skill",
     "queued": false,
     "by": null,
     "held": {
@@ -5442,11 +5395,26 @@
     }
    },
    {
-    "name": "Basic - Tempest 2",
+    "name": "Aero Erosion - 6 Stacks",
     "count": 1,
-    "mv": 9.09,
+    "mv": 562.5,
     "mvFull": null,
-    "avg": 69708,
+    "avg": 24225,
+    "cast": null,
+    "node": null,
+    "type": "Status",
+    "queued": true,
+    "by": "Cartethyia S6: Freedom Found in Storm's Wake",
+    "held": {
+     "aeroErosion": 6
+    }
+   },
+   {
+    "name": "Mid-air - Tempest 3",
+    "count": 1,
+    "mv": 2.2,
+    "mvFull": null,
+    "avg": 14719,
     "cast": "Basic",
     "node": "Forte",
     "type": "Basic",
@@ -5461,7 +5429,7 @@
     "count": 1,
     "mv": 10.65,
     "mvFull": null,
-    "avg": 85795,
+    "avg": 77255,
     "cast": "Basic",
     "node": "Forte",
     "type": "Basic",
@@ -5476,7 +5444,7 @@
     "count": 1,
     "mv": 13.7,
     "mvFull": null,
-    "avg": 113900,
+    "avg": 99380,
     "cast": "Basic",
     "node": "Forte",
     "type": "Basic",
@@ -5491,7 +5459,97 @@
     "count": 1,
     "mv": 36,
     "mvFull": null,
-    "avg": 306433,
+    "avg": 271379,
+    "cast": "Basic",
+    "node": "Forte",
+    "type": "Basic",
+    "queued": false,
+    "by": null,
+    "held": {
+     "aeroErosion": 6
+    }
+   },
+   {
+    "name": "Aero Erosion - 6 Stacks",
+    "count": 3,
+    "mv": 562.5,
+    "mvFull": null,
+    "avg": 72675,
+    "cast": null,
+    "node": null,
+    "type": "Status",
+    "queued": true,
+    "by": "Cartethyia S6: Freedom Found in Storm's Wake",
+    "held": {
+     "aeroErosion": 6
+    }
+   },
+   {
+    "name": "Skill - May Tempest Break the Tides",
+    "count": 1,
+    "mv": 24.81,
+    "mvFull": null,
+    "avg": 188047,
+    "cast": "Skill",
+    "node": "Forte",
+    "type": "Skill",
+    "queued": false,
+    "by": null,
+    "held": {
+     "aeroErosion": 5
+    }
+   },
+   {
+    "name": "Aero Erosion - 6 Stacks",
+    "count": 4,
+    "mv": 562.5,
+    "mvFull": null,
+    "avg": 96900,
+    "cast": null,
+    "node": null,
+    "type": "Status",
+    "queued": true,
+    "by": "Basic - Tempest 5",
+    "held": {
+     "aeroErosion": 5
+    }
+   },
+   {
+    "name": "Basic - Tempest 3",
+    "count": 1,
+    "mv": 10.65,
+    "mvFull": null,
+    "avg": 86876,
+    "cast": "Basic",
+    "node": "Forte",
+    "type": "Basic",
+    "queued": false,
+    "by": null,
+    "held": {
+     "aeroErosion": 6
+    }
+   },
+   {
+    "name": "Basic - Tempest 4",
+    "count": 1,
+    "mv": 13.7,
+    "mvFull": null,
+    "avg": 114810,
+    "cast": "Basic",
+    "node": "Forte",
+    "type": "Basic",
+    "queued": false,
+    "by": null,
+    "held": {
+     "aeroErosion": 6
+    }
+   },
+   {
+    "name": "Basic - Tempest 5",
+    "count": 1,
+    "mv": 36,
+    "mvFull": null,
+    "avg": 315123,
     "cast": "Basic",
     "node": "Forte",
     "type": "Basic",
@@ -5517,121 +5575,16 @@
     }
    },
    {
-    "name": "Skill - Sword to Answer Waves' Call",
+    "name": "Wait 0.10s for Blade of Howling Squall's cooldown",
     "count": 1,
-    "mv": 24.8,
+    "mv": 0,
     "mvFull": null,
-    "avg": 209429,
-    "cast": "Skill",
-    "node": "Forte",
-    "type": "Skill",
-    "queued": false,
-    "by": null,
-    "held": {
-     "aeroErosion": 5
-    }
-   },
-   {
-    "name": "Aero Erosion - 6 Stacks",
-    "count": 2,
-    "mv": 562.5,
-    "mvFull": null,
-    "avg": 48450,
+    "avg": 0,
     "cast": null,
     "node": null,
-    "type": "Status",
-    "queued": true,
-    "by": "Aero Erosion",
-    "held": {
-     "aeroErosion": 6
-    }
-   },
-   {
-    "name": "Skill - May Tempest Break the Tides",
-    "count": 1,
-    "mv": 24.81,
-    "mvFull": null,
-    "avg": 213518,
-    "cast": "Skill",
-    "node": "Forte",
-    "type": "Skill",
+    "type": null,
     "queued": false,
     "by": null,
-    "held": {
-     "aeroErosion": 5
-    }
-   },
-   {
-    "name": "Aero Erosion - 6 Stacks",
-    "count": 3,
-    "mv": 562.5,
-    "mvFull": null,
-    "avg": 72675,
-    "cast": null,
-    "node": null,
-    "type": "Status",
-    "queued": true,
-    "by": "Cartethyia S6: Freedom Found in Storm's Wake",
-    "held": {
-     "aeroErosion": 6
-    }
-   },
-   {
-    "name": "Basic - Tempest 3",
-    "count": 1,
-    "mv": 10.65,
-    "mvFull": null,
-    "avg": 101385,
-    "cast": "Basic",
-    "node": "Forte",
-    "type": "Basic",
-    "queued": false,
-    "by": null,
-    "held": {
-     "aeroErosion": 6
-    }
-   },
-   {
-    "name": "Basic - Tempest 4",
-    "count": 1,
-    "mv": 13.7,
-    "mvFull": null,
-    "avg": 140435,
-    "cast": "Basic",
-    "node": "Forte",
-    "type": "Basic",
-    "queued": false,
-    "by": null,
-    "held": {
-     "aeroErosion": 6
-    }
-   },
-   {
-    "name": "Basic - Tempest 5",
-    "count": 1,
-    "mv": 36,
-    "mvFull": null,
-    "avg": 355905,
-    "cast": "Basic",
-    "node": "Forte",
-    "type": "Basic",
-    "queued": false,
-    "by": null,
-    "held": {
-     "aeroErosion": 6
-    }
-   },
-   {
-    "name": "Aero Erosion - 6 Stacks",
-    "count": 3,
-    "mv": 562.5,
-    "mvFull": null,
-    "avg": 72675,
-    "cast": null,
-    "node": null,
-    "type": "Status",
-    "queued": true,
-    "by": "Cartethyia S6: Freedom Found in Storm's Wake",
     "held": {
      "aeroErosion": 6
     }
@@ -5641,7 +5594,7 @@
     "count": 1,
     "mv": 91.84,
     "mvFull": null,
-    "avg": 2197968,
+    "avg": 2149656,
     "cast": "Liberation",
     "node": "Liberation",
     "type": "Liberation",
@@ -5788,7 +5741,7 @@
     null
    ],
    [
-    "BasicAttackStage1DMG",
+    "SwordToAnswerWavesCallDMG",
     "forteCircuit",
     1,
     null,
@@ -5796,11 +5749,67 @@
     null
    ],
    [
-    "BasicAttackStage2DMG",
+    "ElementalEffectAeroErosion",
+    "negativeStatus",
+    1,
+    null,
+    6,
+    null
+   ],
+   [
+    "MidairAttack3DMG",
     "forteCircuit",
     1,
     null,
     null,
+    null
+   ],
+   [
+    "BasicAttackStage3DMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "BasicAttackStage4DMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "BasicAttackStage5DMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ElementalEffectAeroErosion",
+    "negativeStatus",
+    3,
+    null,
+    6,
+    null
+   ],
+   [
+    "MayTempestBreakTheTidesDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "ElementalEffectAeroErosion",
+    "negativeStatus",
+    4,
+    null,
+    6,
     null
    ],
    [
@@ -5836,70 +5845,6 @@
     null
    ],
    [
-    "SwordToAnswerWavesCallDMG",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "ElementalEffectAeroErosion",
-    "negativeStatus",
-    2,
-    null,
-    6,
-    null
-   ],
-   [
-    "MayTempestBreakTheTidesDMG",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "ElementalEffectAeroErosion",
-    "negativeStatus",
-    3,
-    null,
-    6,
-    null
-   ],
-   [
-    "BasicAttackStage3DMG",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "BasicAttackStage4DMG",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "BasicAttackStage5DMG",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "ElementalEffectAeroErosion",
-    "negativeStatus",
-    3,
-    null,
-    6,
-    null
-   ],
-   [
     "BladeofHowlingSquallDMG",
     "liberation",
     1,
@@ -5924,10 +5869,10 @@
    "2x Aero Erosion - 6 Stacks",
    "1x Aero Erosion - 6 Stacks",
    "2x Aero Erosion - 6 Stacks",
+   "1x Aero Erosion - 6 Stacks",
+   "3x Aero Erosion - 6 Stacks",
    "4x Aero Erosion - 6 Stacks",
-   "2x Aero Erosion - 6 Stacks",
-   "3x Aero Erosion - 6 Stacks",
-   "3x Aero Erosion - 6 Stacks",
+   "4x Aero Erosion - 6 Stacks",
    "1x Aero Erosion - 6 Stacks"
   ],
   "enemy": {
@@ -5952,7 +5897,7 @@
     "count": 3,
     "mv": 39.77,
     "mvFull": null,
-    "avg": 24577,
+    "avg": 23414,
     "cast": null,
     "node": "Forte",
     "type": "Skill",
@@ -6000,7 +5945,7 @@
     "count": 1,
     "mv": 167.03,
     "mvFull": null,
-    "avg": 18849,
+    "avg": 17438,
     "cast": "Intro",
     "node": "Intro",
     "type": "Intro",
@@ -6015,7 +5960,7 @@
     "count": 1,
     "mv": 51.08,
     "mvFull": null,
-    "avg": 8312,
+    "avg": 7690,
     "cast": "Basic",
     "node": "Normal",
     "type": "Basic",
@@ -6030,7 +5975,7 @@
     "count": 1,
     "mv": 65,
     "mvFull": null,
-    "avg": 10577,
+    "avg": 9785,
     "cast": "Basic",
     "node": "Normal",
     "type": "Basic",
@@ -6045,7 +5990,7 @@
     "count": 1,
     "mv": 92.89,
     "mvFull": null,
-    "avg": 15113,
+    "avg": 13979,
     "cast": "Basic",
     "node": "Normal",
     "type": "Basic",
@@ -6060,7 +6005,7 @@
     "count": 1,
     "mv": 182.04,
     "mvFull": null,
-    "avg": 29624,
+    "avg": 27406,
     "cast": "Basic",
     "node": "Normal",
     "type": "Basic",
@@ -6075,7 +6020,7 @@
     "count": 1,
     "mv": 200.4,
     "mvFull": null,
-    "avg": 45498,
+    "avg": 42090,
     "cast": "Skill",
     "node": "Skill",
     "type": "Skill",
@@ -6090,7 +6035,7 @@
     "count": 1,
     "mv": 140.29,
     "mvFull": null,
-    "avg": 22829,
+    "avg": 21119,
     "cast": "Basic",
     "node": "Skill",
     "type": "Basic",
@@ -6105,7 +6050,7 @@
     "count": 1,
     "mv": 1412.58,
     "mvFull": null,
-    "avg": 449983,
+    "avg": 416272,
     "cast": "Skill",
     "node": "Forte",
     "type": "Skill",
@@ -6121,7 +6066,7 @@
     "count": 1,
     "mv": 1192.86,
     "mvFull": null,
-    "avg": 341382,
+    "avg": 315811,
     "cast": "Liberation",
     "node": "Liberation",
     "type": "Liberation",
@@ -6155,7 +6100,7 @@
     "count": 1,
     "mv": 282.48,
     "mvFull": null,
-    "avg": 86206,
+    "avg": 79749,
     "cast": "Skill",
     "node": "Forte",
     "type": "Skill",
@@ -6172,7 +6117,7 @@
     "count": 1,
     "mv": 235.35,
     "mvFull": 470.68,
-    "avg": 70096,
+    "avg": 66440,
     "cast": "Skill",
     "node": "Forte",
     "type": "Skill",
@@ -6189,7 +6134,7 @@
     "count": 6,
     "mv": 39.77,
     "mvFull": null,
-    "avg": 79639,
+    "avg": 75564,
     "cast": null,
     "node": "Forte",
     "type": "Skill",
@@ -6223,7 +6168,7 @@
     "count": 1,
     "mv": 282.48,
     "mvFull": null,
-    "avg": 83618,
+    "avg": 79749,
     "cast": "Skill",
     "node": "Forte",
     "type": "Skill",
@@ -6240,7 +6185,7 @@
     "count": 1,
     "mv": 235.35,
     "mvFull": 470.68,
-    "avg": 69665,
+    "avg": 66440,
     "cast": "Skill",
     "node": "Forte",
     "type": "Skill",
@@ -6257,7 +6202,7 @@
     "count": 6,
     "mv": 39.77,
     "mvFull": null,
-    "avg": 79230,
+    "avg": 75564,
     "cast": null,
     "node": "Forte",
     "type": "Skill",
@@ -6291,7 +6236,7 @@
     "count": 1,
     "mv": 282.48,
     "mvFull": null,
-    "avg": 83618,
+    "avg": 79749,
     "cast": "Skill",
     "node": "Forte",
     "type": "Skill",
@@ -6308,7 +6253,7 @@
     "count": 1,
     "mv": 235.35,
     "mvFull": 470.68,
-    "avg": 69665,
+    "avg": 66440,
     "cast": "Skill",
     "node": "Forte",
     "type": "Skill",
@@ -6324,7 +6269,7 @@
     "count": 6,
     "mv": 39.77,
     "mvFull": null,
-    "avg": 79230,
+    "avg": 75564,
     "cast": null,
     "node": "Forte",
     "type": "Skill",
@@ -6389,7 +6334,7 @@
     "count": 1,
     "mv": 282.48,
     "mvFull": null,
-    "avg": 83618,
+    "avg": 79749,
     "cast": "Skill",
     "node": "Forte",
     "type": "Skill",
@@ -6405,7 +6350,7 @@
     "count": 1,
     "mv": 470.68,
     "mvFull": null,
-    "avg": 41799,
+    "avg": 39864,
     "cast": "Skill",
     "node": "Forte",
     "type": "Skill",
@@ -6421,7 +6366,7 @@
     "count": 2,
     "mv": 39.77,
     "mvFull": null,
-    "avg": 26410,
+    "avg": 25188,
     "cast": null,
     "node": "Forte",
     "type": "Skill",
@@ -6453,7 +6398,7 @@
     "count": 2,
     "mv": 39.77,
     "mvFull": null,
-    "avg": 13205,
+    "avg": 12594,
     "cast": null,
     "node": "Forte",
     "type": "Skill",
@@ -7475,7 +7420,7 @@
     "count": 3,
     "mv": 39.77,
     "mvFull": null,
-    "avg": 17451,
+    "avg": 16034,
     "cast": null,
     "node": "Forte",
     "type": "Skill",
@@ -7490,7 +7435,7 @@
     "count": 1,
     "mv": 167.03,
     "mvFull": null,
-    "avg": 14540,
+    "avg": 13340,
     "cast": "Intro",
     "node": "Intro",
     "type": "Intro",
@@ -7505,7 +7450,7 @@
     "count": 1,
     "mv": 51.08,
     "mvFull": null,
-    "avg": 6211,
+    "avg": 7934,
     "cast": "Basic",
     "node": "Normal",
     "type": "Basic",
@@ -7520,14 +7465,14 @@
     "count": 1,
     "mv": 65,
     "mvFull": null,
-    "avg": 7903,
+    "avg": 10095,
     "cast": "Basic",
     "node": "Normal",
     "type": "Basic",
     "queued": false,
     "by": null,
     "held": {
-     "electroFlare": 4
+     "electroFlare": 9
     }
    },
    {
@@ -7535,7 +7480,7 @@
     "count": 1,
     "mv": 92.89,
     "mvFull": null,
-    "avg": 11291,
+    "avg": 14427,
     "cast": "Basic",
     "node": "Normal",
     "type": "Basic",
@@ -7550,7 +7495,7 @@
     "count": 1,
     "mv": 182.04,
     "mvFull": null,
-    "avg": 22137,
+    "avg": 28276,
     "cast": "Basic",
     "node": "Normal",
     "type": "Basic",
@@ -7565,14 +7510,14 @@
     "count": 1,
     "mv": 200.4,
     "mvFull": null,
-    "avg": 39345,
+    "avg": 43009,
     "cast": "Skill",
     "node": "Skill",
     "type": "Skill",
     "queued": false,
     "by": null,
     "held": {
-     "electroFlare": 8
+     "electroFlare": 6
     }
    },
    {
@@ -7580,7 +7525,7 @@
     "count": 1,
     "mv": 140.29,
     "mvFull": null,
-    "avg": 17060,
+    "avg": 21791,
     "cast": "Basic",
     "node": "Skill",
     "type": "Basic",
@@ -7595,7 +7540,145 @@
     "count": 1,
     "mv": 1412.58,
     "mvFull": null,
-    "avg": 393307,
+    "avg": 429537,
+    "cast": "Skill",
+    "node": "Forte",
+    "type": "Skill",
+    "queued": false,
+    "by": null,
+    "held": {
+     "electroFlare": 5
+    }
+   },
+   {
+    "name": "Electro Flare - 10 Stacks",
+    "count": 1,
+    "mv": 415.85,
+    "mvFull": null,
+    "avg": 5969,
+    "cast": null,
+    "node": null,
+    "type": "Status",
+    "queued": true,
+    "by": "Electro Flare",
+    "held": {
+     "electroFlare": 5
+    }
+   },
+   {
+    "name": "Electro Rage - 8 Stacks",
+    "count": 1,
+    "mv": 334.55,
+    "mvFull": null,
+    "avg": 4802,
+    "cast": null,
+    "node": null,
+    "type": "Status",
+    "queued": true,
+    "by": "Electro Flare",
+    "held": {
+     "electroFlare": 5
+    }
+   },
+   {
+    "name": "Liberation - Ultimate Tactics",
+    "count": 1,
+    "mv": 1192.86,
+    "mvFull": null,
+    "avg": 205495,
+    "cast": "Liberation",
+    "node": "Liberation",
+    "type": "Liberation",
+    "queued": false,
+    "by": null,
+    "held": {
+     "electroFlare": 10
+    }
+   },
+   {
+    "name": "Jump",
+    "count": 1,
+    "mv": 0,
+    "mvFull": null,
+    "avg": 0,
+    "cast": "Jump",
+    "node": null,
+    "type": null,
+    "queued": false,
+    "by": null,
+    "held": {
+     "electroFlare": 10
+    }
+   },
+   {
+    "name": "Skill - Thrum of All Sounds: Aero (Plunge)",
+    "count": 1,
+    "mv": 282.48,
+    "mvFull": null,
+    "avg": 75641,
+    "cast": "Skill",
+    "node": "Forte",
+    "type": "Skill",
+    "queued": false,
+    "by": null,
+    "held": {
+     "electroFlare": 10,
+     "electroRage": 2
+    }
+   },
+   {
+    "name": "Skill - Thrum of All Sounds: Silencing Blade",
+    "count": 1,
+    "mv": 235.35,
+    "mvFull": 470.68,
+    "avg": 63020,
+    "cast": "Skill",
+    "node": "Forte",
+    "type": "Skill",
+    "queued": false,
+    "by": null,
+    "held": {
+     "electroFlare": 10,
+     "electroRage": 2
+    }
+   },
+   {
+    "name": "Forte Skill - Thunder Bane",
+    "count": 6,
+    "mv": 39.77,
+    "mvFull": null,
+    "avg": 72558,
+    "cast": null,
+    "node": "Forte",
+    "type": "Skill",
+    "queued": true,
+    "by": "Skill - Thrum of All Sounds: Aero (Plunge)",
+    "held": {
+     "electroFlare": 10
+    }
+   },
+   {
+    "name": "Jump",
+    "count": 1,
+    "mv": 0,
+    "mvFull": null,
+    "avg": 0,
+    "cast": "Jump",
+    "node": null,
+    "type": null,
+    "queued": false,
+    "by": null,
+    "held": {
+     "electroFlare": 10,
+     "electroRage": 2
+    }
+   },
+   {
+    "name": "Skill - Thrum of All Sounds: Aero (Plunge)",
+    "count": 1,
+    "mv": 282.48,
+    "mvFull": null,
+    "avg": 75641,
     "cast": "Skill",
     "node": "Forte",
     "type": "Skill",
@@ -7607,59 +7690,11 @@
     }
    },
    {
-    "name": "Liberation - Ultimate Tactics",
-    "count": 1,
-    "mv": 1192.86,
-    "mvFull": null,
-    "avg": 216973,
-    "cast": "Liberation",
-    "node": "Liberation",
-    "type": "Liberation",
-    "queued": false,
-    "by": null,
-    "held": {
-     "electroFlare": 10,
-     "electroRage": 9
-    }
-   },
-   {
-    "name": "Jump",
-    "count": 1,
-    "mv": 0,
-    "mvFull": null,
-    "avg": 0,
-    "cast": "Jump",
-    "node": null,
-    "type": null,
-    "queued": false,
-    "by": null,
-    "held": {
-     "electroFlare": 10,
-     "electroRage": 9
-    }
-   },
-   {
-    "name": "Skill - Thrum of All Sounds: Aero (Plunge)",
-    "count": 1,
-    "mv": 282.48,
-    "mvFull": null,
-    "avg": 69174,
-    "cast": "Skill",
-    "node": "Forte",
-    "type": "Skill",
-    "queued": false,
-    "by": null,
-    "held": {
-     "electroFlare": 10,
-     "electroRage": 10
-    }
-   },
-   {
     "name": "Skill - Thrum of All Sounds: Silencing Blade",
     "count": 1,
     "mv": 235.35,
     "mvFull": 470.68,
-    "avg": 57630,
+    "avg": 63020,
     "cast": "Skill",
     "node": "Forte",
     "type": "Skill",
@@ -7667,7 +7702,7 @@
     "by": null,
     "held": {
      "electroFlare": 10,
-     "electroRage": 10
+     "electroRage": 4
     }
    },
    {
@@ -7675,7 +7710,7 @@
     "count": 6,
     "mv": 39.77,
     "mvFull": null,
-    "avg": 66438,
+    "avg": 72558,
     "cast": null,
     "node": "Forte",
     "type": "Skill",
@@ -7683,7 +7718,7 @@
     "by": "Skill - Thrum of All Sounds: Aero (Plunge)",
     "held": {
      "electroFlare": 10,
-     "electroRage": 10
+     "electroRage": 4
     }
    },
    {
@@ -7699,7 +7734,7 @@
     "by": null,
     "held": {
      "electroFlare": 10,
-     "electroRage": 10
+     "electroRage": 4
     }
    },
    {
@@ -7707,7 +7742,7 @@
     "count": 1,
     "mv": 282.48,
     "mvFull": null,
-    "avg": 69174,
+    "avg": 75641,
     "cast": "Skill",
     "node": "Forte",
     "type": "Skill",
@@ -7715,7 +7750,7 @@
     "by": null,
     "held": {
      "electroFlare": 10,
-     "electroRage": 10
+     "electroRage": 6
     }
    },
    {
@@ -7723,15 +7758,14 @@
     "count": 1,
     "mv": 235.35,
     "mvFull": 470.68,
-    "avg": 57630,
+    "avg": 61620,
     "cast": "Skill",
     "node": "Forte",
     "type": "Skill",
     "queued": false,
     "by": null,
     "held": {
-     "electroFlare": 10,
-     "electroRage": 10
+     "electroFlare": 5
     }
    },
    {
@@ -7739,7 +7773,7 @@
     "count": 6,
     "mv": 39.77,
     "mvFull": null,
-    "avg": 66438,
+    "avg": 70878,
     "cast": null,
     "node": "Forte",
     "type": "Skill",
@@ -7747,7 +7781,7 @@
     "by": "Skill - Thrum of All Sounds: Aero (Plunge)",
     "held": {
      "electroFlare": 10,
-     "electroRage": 10
+     "electroRage": 4
     }
    },
    {
@@ -7762,8 +7796,7 @@
     "queued": false,
     "by": null,
     "held": {
-     "electroFlare": 10,
-     "electroRage": 10
+     "electroFlare": 5
     }
    },
    {
@@ -7771,74 +7804,14 @@
     "count": 1,
     "mv": 282.48,
     "mvFull": null,
-    "avg": 69174,
+    "avg": 73543,
     "cast": "Skill",
     "node": "Forte",
     "type": "Skill",
     "queued": false,
     "by": null,
     "held": {
-     "electroFlare": 7
-    }
-   },
-   {
-    "name": "Skill - Thrum of All Sounds: Silencing Blade",
-    "count": 1,
-    "mv": 235.35,
-    "mvFull": 470.68,
-    "avg": 55900,
-    "cast": "Skill",
-    "node": "Forte",
-    "type": "Skill",
-    "queued": false,
-    "by": null,
-    "held": {
-     "electroFlare": 7
-    }
-   },
-   {
-    "name": "Forte Skill - Thunder Bane",
-    "count": 6,
-    "mv": 39.77,
-    "mvFull": null,
-    "avg": 64773,
-    "cast": null,
-    "node": "Forte",
-    "type": "Skill",
-    "queued": true,
-    "by": "Skill - Thrum of All Sounds: Aero (Plunge)",
-    "held": {
-     "electroFlare": 7
-    }
-   },
-   {
-    "name": "Jump",
-    "count": 1,
-    "mv": 0,
-    "mvFull": null,
-    "avg": 0,
-    "cast": "Jump",
-    "node": null,
-    "type": null,
-    "queued": false,
-    "by": null,
-    "held": {
-     "electroFlare": 7
-    }
-   },
-   {
-    "name": "Skill - Thrum of All Sounds: Aero (Plunge)",
-    "count": 1,
-    "mv": 282.48,
-    "mvFull": null,
-    "avg": 67098,
-    "cast": "Skill",
-    "node": "Forte",
-    "type": "Skill",
-    "queued": false,
-    "by": null,
-    "held": {
-     "electroFlare": 9
+     "electroFlare": 5
     }
    },
    {
@@ -7846,14 +7819,14 @@
     "count": 1,
     "mv": 470.68,
     "mvFull": null,
-    "avg": 33540,
+    "avg": 36762,
     "cast": "Skill",
     "node": "Forte",
     "type": "Skill",
     "queued": false,
     "by": null,
     "held": {
-     "electroFlare": 9
+     "electroFlare": 7
     }
    },
    {
@@ -7861,14 +7834,14 @@
     "count": 2,
     "mv": 39.77,
     "mvFull": null,
-    "avg": 21480,
+    "avg": 23514,
     "cast": null,
     "node": "Forte",
     "type": "Skill",
     "queued": true,
     "by": "Skill - Thrum of All Sounds: Aero (Plunge)",
     "held": {
-     "electroFlare": 9
+     "electroFlare": 5
     }
    },
    {
@@ -7883,7 +7856,7 @@
     "queued": false,
     "by": null,
     "held": {
-     "electroFlare": 9
+     "electroFlare": 7
     }
    },
    {
@@ -7891,14 +7864,14 @@
     "count": 2,
     "mv": 39.77,
     "mvFull": null,
-    "avg": 10740,
+    "avg": 11757,
     "cast": null,
     "node": "Forte",
     "type": "Skill",
     "queued": true,
     "by": "Skill - Thrum of All Sounds: Silencing Blade",
     "held": {
-     "electroFlare": 9
+     "electroFlare": 7
     }
    },
    {
@@ -7913,7 +7886,7 @@
     "queued": false,
     "by": null,
     "held": {
-     "electroFlare": 9
+     "electroFlare": 7
     }
    }
   ],
@@ -7988,6 +7961,14 @@
     1,
     null,
     null,
+    null
+   ],
+   [
+    "ElementalEffectElectroFlare",
+    "negativeStatus",
+    1,
+    null,
+    10,
     null
    ],
    [
@@ -8121,14 +8102,17 @@
    ]
   ],
   "unmatched": [],
-  "status": [],
+  "status": [
+   "1x Electro Flare - 10 Stacks",
+   "1x Electro Rage - 8 Stacks"
+  ],
   "enemy": {
    "spectroFrazzleStacks": 0,
    "aeroErosionStacks": 0,
    "havocBaneStacks": 0,
    "fusionBurstStacks": 0,
-   "electroFlareStacks": 0,
-   "electroRageStacks": 0,
+   "electroFlareStacks": 10,
+   "electroRageStacks": 8,
    "glacioChafeStacks": 0,
    "strainStacks": 0
   },
@@ -20748,316 +20732,6 @@
     "count": 1,
     "mv": 95.43,
     "mvFull": null,
-    "avg": 15809,
-    "cast": "Intro",
-    "node": "Intro",
-    "type": "Intro",
-    "queued": false,
-    "by": null,
-    "held": {
-     "havocBane": 6,
-     "electroFlare": 13
-    }
-   },
-   {
-    "name": "Skill - Eye of Unraveling",
-    "count": 1,
-    "mv": 35.79,
-    "mvFull": null,
-    "avg": 6715,
-    "cast": "Skill",
-    "node": "Skill",
-    "type": "Skill",
-    "queued": false,
-    "by": null,
-    "held": {
-     "havocBane": 6,
-     "electroFlare": 13
-    }
-   },
-   {
-    "name": "Basic - Rending Lunge",
-    "count": 1,
-    "mv": 151.1,
-    "mvFull": null,
-    "avg": 28351,
-    "cast": "Basic",
-    "node": "Normal",
-    "type": "Basic",
-    "queued": false,
-    "by": null,
-    "held": {
-     "havocBane": 6,
-     "electroFlare": 13
-    }
-   },
-   {
-    "name": "Basic - Death Snip",
-    "count": 1,
-    "mv": 149.06,
-    "mvFull": null,
-    "avg": 37203,
-    "cast": "Basic",
-    "node": "Normal",
-    "type": "Liberation",
-    "queued": false,
-    "by": null,
-    "held": {
-     "havocBane": 6,
-     "electroFlare": 13
-    }
-   },
-   {
-    "name": "Echo - Reminiscence: Leviathan",
-    "count": 1,
-    "mv": 262.08,
-    "mvFull": null,
-    "avg": 47758,
-    "cast": "Echo",
-    "node": null,
-    "type": "Echo",
-    "queued": false,
-    "by": null,
-    "held": {
-     "havocBane": 6,
-     "electroFlare": 13
-    }
-   },
-   {
-    "name": "Liberation - Moment of Nihility",
-    "count": 1,
-    "mv": 954.29,
-    "mvFull": null,
-    "avg": 298152,
-    "cast": "Liberation",
-    "node": "Liberation",
-    "type": "Liberation",
-    "queued": false,
-    "by": null,
-    "held": {
-     "havocBane": 6,
-     "electroFlare": 13
-    }
-   },
-   {
-    "name": "Echo - Core of Collapse",
-    "count": 1,
-    "mv": 196.56,
-    "mvFull": null,
-    "avg": 61400,
-    "cast": null,
-    "node": null,
-    "type": "Echo",
-    "queued": true,
-    "by": "Echo - Reminiscence: Leviathan",
-    "held": {
-     "havocBane": 6,
-     "electroFlare": 13
-    }
-   },
-   {
-    "name": "Forte Skill - Serrated Loop",
-    "count": 1,
-    "mv": 139.6,
-    "mvFull": null,
-    "avg": 26192,
-    "cast": "Skill",
-    "node": "Skill",
-    "type": "Skill",
-    "queued": false,
-    "by": null,
-    "held": {
-     "havocBane": 6,
-     "electroFlare": 13
-    }
-   },
-   {
-    "name": "Forte Basic - Sawring Blitz 2 (Hold)",
-    "count": 1,
-    "mv": 191.52,
-    "mvFull": null,
-    "avg": 162522,
-    "cast": "Basic",
-    "node": "Forte",
-    "type": "Liberation",
-    "queued": false,
-    "by": null,
-    "held": {
-     "havocBane": 6,
-     "electroFlare": 13
-    }
-   },
-   {
-    "name": "Forte Basic - Sawring Blitz 3 (Hold)",
-    "count": 1,
-    "mv": 223.72,
-    "mvFull": null,
-    "avg": 189854,
-    "cast": "Basic",
-    "node": "Forte",
-    "type": "Liberation",
-    "queued": false,
-    "by": null,
-    "held": {
-     "havocBane": 6,
-     "electroFlare": 13
-    }
-   },
-   {
-    "name": "Forte Basic - Sawring Eradication",
-    "count": 1,
-    "mv": 257.67,
-    "mvFull": null,
-    "avg": 438458,
-    "cast": "Basic",
-    "node": "Forte",
-    "type": "Liberation",
-    "queued": false,
-    "by": null,
-    "held": {
-     "havocBane": 6,
-     "electroFlare": 13
-    }
-   },
-   {
-    "name": "Outro - Unraveling - Law Zero",
-    "count": 1,
-    "mv": 0,
-    "mvFull": null,
-    "avg": 0,
-    "cast": "Outro",
-    "node": null,
-    "type": null,
-    "queued": false,
-    "by": null,
-    "held": {
-     "havocBane": 6,
-     "electroFlare": 13
-    }
-   }
-  ],
-  "expected": [
-   [
-    "ReverberanceReturnDMG",
-    "intro",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "EyeofUnravelingDMG",
-    "skill",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "RendingLungeDMG",
-    "basic",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "DeathSnipDMG",
-    "basic",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "CollapsingHorizonDMG",
-    "echoAttacks",
-    1,
-    "ReminiscenceThrenodianLeviathan",
-    null,
-    null
-   ],
-   [
-    "MomentofNihilityDMG",
-    "liberation",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "CoreofCollapseDMG",
-    "echoAttacks",
-    1,
-    "ReminiscenceThrenodianLeviathan",
-    null,
-    null
-   ],
-   [
-    "SerratedLoopDMG",
-    "skill",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "SawringBlitzStage3HoldDMG",
-    "forteCircuit",
-    2,
-    null,
-    null,
-    null
-   ],
-   [
-    "SawringBlitzStage3DMG",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "SawringBlitzStage3HoldDMG",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
-   ],
-   [
-    "SawringEradicationDMG",
-    "forteCircuit",
-    1,
-    null,
-    null,
-    null
-   ]
-  ],
-  "unmatched": [],
-  "status": [],
-  "enemy": {
-   "spectroFrazzleStacks": 0,
-   "aeroErosionStacks": 0,
-   "havocBaneStacks": 6,
-   "fusionBurstStacks": 0,
-   "electroFlareStacks": 0,
-   "electroRageStacks": 0,
-   "glacioChafeStacks": 0,
-   "strainStacks": 0
-  },
-  "ratiosPooled": [],
-  "ratiosTop3": []
- },
- {
-  "resonator": "Chisa",
-  "appKey": "Chisa",
-  "casts": [
-   {
-    "name": "Intro - Reverberance - Return",
-    "count": 1,
-    "mv": 95.43,
-    "mvFull": null,
     "avg": 19914,
     "cast": "Intro",
     "node": "Intro",
@@ -21104,10 +20778,26 @@
    {
     "name": "Basic - Death Snip",
     "count": 1,
-    "mv": 149.06,
+    "mv": 29.81,
     "mvFull": null,
-    "avg": 46274,
+    "avg": 9254,
     "cast": "Basic",
+    "node": "Normal",
+    "type": "Liberation",
+    "queued": false,
+    "by": null,
+    "held": {
+     "havocBane": 6,
+     "electroFlare": 13
+    }
+   },
+   {
+    "name": "Basic - Death Snip (End)",
+    "count": 1,
+    "mv": 119.25,
+    "mvFull": null,
+    "avg": 37020,
+    "cast": null,
     "node": "Normal",
     "type": "Liberation",
     "queued": false,
@@ -21296,6 +20986,348 @@
     null
    ],
    [
+    "HangingFinalityDMG",
+    "basic",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "CollapsingHorizonDMG",
+    "echoAttacks",
+    1,
+    "ReminiscenceThrenodianLeviathan",
+    null,
+    null
+   ],
+   [
+    "MomentofNihilityDMG",
+    "liberation",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "CoreofCollapseDMG",
+    "echoAttacks",
+    1,
+    "ReminiscenceThrenodianLeviathan",
+    null,
+    null
+   ],
+   [
+    "SerratedLoopDMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "SawringBlitzStage3HoldDMG",
+    "forteCircuit",
+    2,
+    null,
+    null,
+    null
+   ],
+   [
+    "SawringBlitzStage3DMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "SawringBlitzStage3HoldDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "SawringEradicationDMG",
+    "forteCircuit",
+    1,
+    null,
+    null,
+    null
+   ]
+  ],
+  "unmatched": [],
+  "status": [],
+  "enemy": {
+   "spectroFrazzleStacks": 0,
+   "aeroErosionStacks": 0,
+   "havocBaneStacks": 6,
+   "fusionBurstStacks": 0,
+   "electroFlareStacks": 0,
+   "electroRageStacks": 0,
+   "glacioChafeStacks": 0,
+   "strainStacks": 0
+  },
+  "ratiosPooled": [],
+  "ratiosTop3": []
+ },
+ {
+  "resonator": "Chisa",
+  "appKey": "Chisa",
+  "casts": [
+   {
+    "name": "Intro - Reverberance - Return",
+    "count": 1,
+    "mv": 95.43,
+    "mvFull": null,
+    "avg": 15591,
+    "cast": "Intro",
+    "node": "Intro",
+    "type": "Intro",
+    "queued": false,
+    "by": null,
+    "held": {
+     "havocBane": 6,
+     "electroFlare": 13
+    }
+   },
+   {
+    "name": "Skill - Eye of Unraveling",
+    "count": 1,
+    "mv": 35.79,
+    "mvFull": null,
+    "avg": 6591,
+    "cast": "Skill",
+    "node": "Skill",
+    "type": "Skill",
+    "queued": false,
+    "by": null,
+    "held": {
+     "havocBane": 6,
+     "electroFlare": 13
+    }
+   },
+   {
+    "name": "Basic - Rending Lunge",
+    "count": 1,
+    "mv": 151.1,
+    "mvFull": null,
+    "avg": 27825,
+    "cast": "Basic",
+    "node": "Normal",
+    "type": "Basic",
+    "queued": false,
+    "by": null,
+    "held": {
+     "havocBane": 6,
+     "electroFlare": 13
+    }
+   },
+   {
+    "name": "Basic - Death Snip",
+    "count": 1,
+    "mv": 29.81,
+    "mvFull": null,
+    "avg": 7505,
+    "cast": "Basic",
+    "node": "Normal",
+    "type": "Liberation",
+    "queued": false,
+    "by": null,
+    "held": {
+     "havocBane": 6,
+     "electroFlare": 13
+    }
+   },
+   {
+    "name": "Basic - Death Snip (End)",
+    "count": 1,
+    "mv": 119.25,
+    "mvFull": null,
+    "avg": 30025,
+    "cast": null,
+    "node": "Normal",
+    "type": "Liberation",
+    "queued": false,
+    "by": null,
+    "held": {
+     "havocBane": 6,
+     "electroFlare": 13
+    }
+   },
+   {
+    "name": "Echo - Reminiscence: Leviathan",
+    "count": 1,
+    "mv": 262.08,
+    "mvFull": null,
+    "avg": 46724,
+    "cast": "Echo",
+    "node": null,
+    "type": "Echo",
+    "queued": false,
+    "by": null,
+    "held": {
+     "havocBane": 6,
+     "electroFlare": 13
+    }
+   },
+   {
+    "name": "Liberation - Moment of Nihility",
+    "count": 1,
+    "mv": 954.29,
+    "mvFull": null,
+    "avg": 305714,
+    "cast": "Liberation",
+    "node": "Liberation",
+    "type": "Liberation",
+    "queued": false,
+    "by": null,
+    "held": {
+     "havocBane": 6,
+     "electroFlare": 13
+    }
+   },
+   {
+    "name": "Echo - Core of Collapse",
+    "count": 1,
+    "mv": 196.56,
+    "mvFull": null,
+    "avg": 60072,
+    "cast": null,
+    "node": null,
+    "type": "Echo",
+    "queued": true,
+    "by": "Echo - Reminiscence: Leviathan",
+    "held": {
+     "havocBane": 6,
+     "electroFlare": 13
+    }
+   },
+   {
+    "name": "Forte Skill - Serrated Loop",
+    "count": 1,
+    "mv": 139.6,
+    "mvFull": null,
+    "avg": 25704,
+    "cast": "Skill",
+    "node": "Skill",
+    "type": "Skill",
+    "queued": false,
+    "by": null,
+    "held": {
+     "havocBane": 6,
+     "electroFlare": 13
+    }
+   },
+   {
+    "name": "Forte Basic - Sawring Blitz 2 (Hold)",
+    "count": 1,
+    "mv": 191.52,
+    "mvFull": null,
+    "avg": 163944,
+    "cast": "Basic",
+    "node": "Forte",
+    "type": "Liberation",
+    "queued": false,
+    "by": null,
+    "held": {
+     "havocBane": 6,
+     "electroFlare": 13
+    }
+   },
+   {
+    "name": "Forte Basic - Sawring Blitz 3 (Hold)",
+    "count": 1,
+    "mv": 223.72,
+    "mvFull": null,
+    "avg": 191520,
+    "cast": "Basic",
+    "node": "Forte",
+    "type": "Liberation",
+    "queued": false,
+    "by": null,
+    "held": {
+     "havocBane": 6,
+     "electroFlare": 13
+    }
+   },
+   {
+    "name": "Forte Basic - Sawring Eradication",
+    "count": 1,
+    "mv": 257.67,
+    "mvFull": null,
+    "avg": 442310,
+    "cast": "Basic",
+    "node": "Forte",
+    "type": "Liberation",
+    "queued": false,
+    "by": null,
+    "held": {
+     "havocBane": 6,
+     "electroFlare": 13
+    }
+   },
+   {
+    "name": "Outro - Unraveling - Law Zero",
+    "count": 1,
+    "mv": 0,
+    "mvFull": null,
+    "avg": 0,
+    "cast": "Outro",
+    "node": null,
+    "type": null,
+    "queued": false,
+    "by": null,
+    "held": {
+     "havocBane": 6,
+     "electroFlare": 13
+    }
+   }
+  ],
+  "expected": [
+   [
+    "ReverberanceReturnDMG",
+    "intro",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "EyeofUnravelingDMG",
+    "skill",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "RendingLungeDMG",
+    "basic",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "DeathSnipDMG",
+    "basic",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "HangingFinalityDMG",
+    "basic",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
     "CollapsingHorizonDMG",
     "echoAttacks",
     1,
@@ -21433,10 +21465,27 @@
    {
     "name": "Basic - Death Snip",
     "count": 1,
-    "mv": 149.06,
+    "mv": 29.81,
     "mvFull": null,
-    "avg": 35960,
+    "avg": 7191,
     "cast": "Basic",
+    "node": "Normal",
+    "type": "Liberation",
+    "queued": false,
+    "by": null,
+    "held": {
+     "glacioChafe": 16,
+     "havocBane": 6,
+     "electroFlare": 16
+    }
+   },
+   {
+    "name": "Basic - Death Snip (End)",
+    "count": 1,
+    "mv": 119.25,
+    "mvFull": null,
+    "avg": 28769,
+    "cast": null,
     "node": "Normal",
     "type": "Liberation",
     "queued": false,
@@ -21608,6 +21657,14 @@
    ],
    [
     "DeathSnipDMG",
+    "basic",
+    1,
+    null,
+    null,
+    null
+   ],
+   [
+    "HangingFinalityDMG",
     "basic",
     1,
     null,
