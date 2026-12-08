@@ -33,6 +33,13 @@ function believable(w: SeasonWindow, offsetHours: number): boolean {
   return days >= MIN_SEASON_DAYS && days <= MAX_SEASON_DAYS;
 }
 
+/** another season in the list shares time with this one: the list contradicts itself, and neither is believed */
+function overlapsAnother(w: SeasonWindow, list: readonly SeasonWindow[], offsetHours: number): boolean {
+  const start = windowStartMs(w, offsetHours);
+  const end = windowEndMs(w, offsetHours);
+  return list.some((o) => o !== w && o.id !== w.id && windowStartMs(o, offsetHours) < end && windowEndMs(o, offsetHours) > start);
+}
+
 /** the anchor's window, marked as such */
 function fromAnchor(rule: Pick<CycleRule, "anchor" | "periodDays" | "anchorSeason">, now: number, offsetHours: number): ResolvedCycle | null {
   const w = cycleWindow(rule, now, offsetHours);
@@ -41,7 +48,8 @@ function fromAnchor(rule: Pick<CycleRule, "anchor" | "periodDays" | "anchorSeaso
 
 /**
  * The window a cycle row shows at `now`: the feed's running season, or — without a list, with no season running now
- * (past the list's end, between two), or with a running season that is not believable — the anchor's.
+ * (past the list's end, between two), or with a running season that is not believable or shares time with another
+ * season in the list — the anchor's.
  */
 export function resolveCycle(
   rule: Pick<CycleRule, "anchor" | "periodDays" | "anchorSeason">,
@@ -50,7 +58,7 @@ export function resolveCycle(
   offsetHours: number,
 ): ResolvedCycle | null {
   const running = list?.length ? currentWindow(list, now, offsetHours) : null;
-  if (!running || !believable(running, offsetHours)) return fromAnchor(rule, now, offsetHours);
+  if (!running || !believable(running, offsetHours) || overlapsAnother(running, list!, offsetHours)) return fromAnchor(rule, now, offsetHours);
   const startMs = windowStartMs(running, offsetHours);
   const nextMs = windowEndMs(running, offsetHours);
   const anchor = cycleWindow(rule, now, offsetHours);

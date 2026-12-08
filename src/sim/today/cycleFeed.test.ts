@@ -266,3 +266,21 @@ describe("matrixPhaseName", () => {
     expect(matrixPhaseName(PHASES, rule, 1, 3)).toBeNull();
   });
 });
+
+describe("resolveCycle on a list that makes no sense (second check)", () => {
+  const now = at(2026, 12, 7, 5, 0, ASIA);
+  const anchor = resolveCycle(wwRule, null, now, ASIA)!;
+  const edit = (id: number, patch: Partial<SeasonWindow>) => WW.map((w) => (w.id === id ? { ...w, ...patch } : w));
+  it.each([
+    ["the running season is 3 days long", edit(24, { start: "2026-12-06", end: "2026-12-09" } as Partial<SeasonWindow>)],
+    ["the running season's finish is before its start", edit(24, { end: "2026-11-20" } as Partial<SeasonWindow>)],
+    ["the running season overlaps the next one by a week", edit(24, { end: "2026-12-28" } as Partial<SeasonWindow>)],
+    ["the running season overlaps the one before it", edit(23, { end: "2026-12-01" } as Partial<SeasonWindow>)],
+  ])("%s: the row falls back to the anchor", (_name, list) => {
+    const r = resolveCycle(wwRule, list, now, ASIA)!;
+    expect(r.source).toBe("anchor");
+    expect(r.startMs).toBe(anchor.startMs);
+    expect(r.nextMs).toBe(anchor.nextMs);
+    expect(r.nextSeason).toBeNull();
+  });
+});
