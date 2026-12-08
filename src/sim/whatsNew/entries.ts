@@ -98,12 +98,12 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
     tag: "fix",
   },
 
-  // ---- 2026-12-06, batch 22: the afternoon upstream watch. Riley's three commits of 3 and 4 December (87afee7): a
+  // ---- 2026-12-07 (built 2026-12-06, shipped with batches 23 and 24), batch 22: the afternoon upstream watch. Riley's three commits of 3 and 4 December (87afee7): a
   //      fight is 4 rotations, his table reads DPR or DPS, a filter names a role, Aalto's kit, five Matrix pieces out.
   //      If the batch ships on another day, these five entries take that day's date first.
   {
     id: "riley-four-rotation-fight",
-    date: "2026-12-06",
+    date: "2026-12-07",
     title: "Riley's figures, counted his new way",
     text: "Every number from Riley's engine moved: a fight is now his opener and three loops, ending on the last loop's swap, where it was a 2 minute fight with a cut-off last rotation. The same rotations read about 8 to 10 % higher in DPS. Your own echoes, your Energy Regen needs and your Tower crests did not change.",
     where: "Tools+ menu › Team rankings, Energy check, Tower check, Cue cards",
@@ -112,7 +112,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "rankings-dpr-or-dps",
-    date: "2026-12-06",
+    date: "2026-12-07",
     title: "Team rankings: DPR or DPS",
     text: "Riley's tables now rank teams by their average damage per rotation (DPR) and show damage per second (DPS) one tap away, in a Settings box that also holds the Matrix switch. The cards on a phone and the Tier list follow the switch. My roster, Today and the cue cards still show DPS.",
     where: "Tools+ menu › Team rankings › Settings (on a phone: the DPR / DPS buttons over the cards)",
@@ -121,7 +121,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "rankings-filters-by-role",
-    date: "2026-12-06",
+    date: "2026-12-07",
     title: "Team rankings filters name a role now",
     text: "Main DPS lists the teams a resonator leads, and With (sub) the teams they join beside another main DPS; a team can no longer be filtered by a resonator in any role. Links and saved views from before open the resonator's led teams where they lead any, else the teams they join.",
     where: "Tools+ menu › Team rankings › the Main DPS / With (sub) / Without chips",
@@ -130,7 +130,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "aalto-brief-and-loop",
-    date: "2026-12-06",
+    date: "2026-12-07",
     title: "Aalto has a brief and a stock loop",
     text: "Riley added Aalto's kit, so Aalto has a brief, a stock rotation from S1 up and a place in 49 of his teams. Stock rotations and team presets were made again on his new engine: some loops that now press the same were merged into one.",
     where: "Tools+ menu › Briefs › Aalto; Calculator › Rotations › Presets",
@@ -139,7 +139,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "matrix-plan-five-without-buff",
-    date: "2026-12-06",
+    date: "2026-12-07",
     title: "The Matrix plan says whose Matrix Buff it counts",
     text: "Riley's simulator no longer models a Matrix Buff for Cartethyia, Ciaccona, Lupa, Phrolova and Zani. The plan still fields them, without the ▲, and its rules now name whose Matrix Buff the figures carry.",
     where: "Tools+ menu › Matrix plan › How this plan is worked out",
