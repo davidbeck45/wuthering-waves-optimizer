@@ -30,7 +30,7 @@
         <h3 class="mxp__h">Matrix Buffs this phase</h3>
         <ul class="mxp__list" data-test-matrix-phase-buffs>
           <li v-for="b in shownBuffs" :key="b.appKey" :data-test-matrix-phase-buff="b.appKey">
-            <b>{{ nameOf(b.appKey) }}</b>: {{ b.text }}<span v-if="owns(b.appKey)" class="badge badge-sm badge-ghost ml-1 align-middle">yours</span>
+            <b>{{ nameOf(b.appKey) }}</b>: {{ b.text }}<span v-if="planner && owns(b.appKey)" class="badge badge-sm badge-ghost ml-1 align-middle">yours</span>
           </li>
         </ul>
         <p v-if="unknownCount" class="text-xs opacity-70 mt-1" data-test-matrix-phase-unknown>
@@ -92,7 +92,9 @@ const props = defineProps<{
   isKnown: (appKey: string) => boolean;
   /** on the account's roster (by Vigor pool) */
   owns: (appKey: string) => boolean;
-  /** the planner's Matrix Buffs among the account's teams (matrixBuffsOf); null before a check */
+  /** the planner's Matrix Buffs among the account's teams (matrixBuffsOf); null while the account is not known (before
+   *  the first check ends, or while the check on screen is of an earlier state of the account): the card then says
+   *  nothing about who is or is not on the account */
   planner: { modelled: string[]; none: string[] } | null;
   startOpen: boolean;
 }>();
@@ -103,7 +105,8 @@ const agentName = computed(() => (props.detail.emergency ? (props.isKnown(props.
 /** released content only: a holder the app has no character for is counted, not named */
 const knownBuffs = computed(() => props.detail.buffs.filter((b) => props.isKnown(b.appKey)));
 const unknownCount = computed(() => props.detail.buffs.length - knownBuffs.value.length);
-const shownBuffs = computed(() => [...knownBuffs.value].sort((a, b) => Number(props.owns(b.appKey)) - Number(props.owns(a.appKey)) || props.nameOf(a.appKey).localeCompare(props.nameOf(b.appKey))));
+const mine = (k: string): boolean => !!props.planner && props.owns(k);
+const shownBuffs = computed(() => [...knownBuffs.value].sort((a, b) => Number(mine(b.appKey)) - Number(mine(a.appKey)) || props.nameOf(a.appKey).localeCompare(props.nameOf(b.appKey))));
 
 /** the game's holders against the planner's, for the account's resonators the planner solved */
 const disagree = computed(() => {

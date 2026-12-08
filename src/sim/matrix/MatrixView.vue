@@ -261,7 +261,7 @@
       :name-of="nameOf"
       :is-known="isKnown"
       :owns="ownsPool"
-      :planner="check ? buffs : null"
+      :planner="accountKnown ? buffs : null"
       :start-open="phaseOpen"
     />
     <p v-else-if="gamePhase.error.value" class="text-xs opacity-70 mt-4" data-test-matrix-phase-error>This phase's bosses and buffs: {{ gamePhase.error.value }}</p>
@@ -318,6 +318,7 @@ import { STABILITY_TEAMS, useMatrix } from "./useMatrix";
 import MatrixPhaseCard from "./MatrixPhaseCard.vue";
 import { allCharactersList } from "../../characters/characters";
 import { useMatrixPhase } from "./useMatrixPhase";
+import { emergencyNoteOf } from "./matrixPhase";
 
 useDocumentTitle(
   "Matrix plan — Wuthering Waves Calculator & Optimizer",
@@ -384,13 +385,12 @@ const emergencyModel = computed({
   set: (v: string) => chooseEmergency(v || null),
 });
 /** where the Emergency Agent in the plan came from, said beside the picker */
-const emergencyNote = computed(() => {
-  const d = gamePhase.detail.value;
-  if (emergency.value.source === "game" && d) return `From the game's data for ${d.name}. Pick another, or None, to change it.`;
-  if (d && prefs.emergencyPhase === d.id) return d.emergency ? `Your choice for ${d.name}; the game's data names ${phaseAgentName.value}.` : `Your choice for ${d.name}.`;
-  if (d?.emergency && !emergency.value.appKey) return `The game's data names ${phaseAgentName.value} for ${d.name}, who is not on your account.`;
-  return "One resonator a phase gets +1 Vigor. The game names them on the Matrix screen.";
-});
+const emergencyNote = computed(() =>
+  emergencyNoteOf({ phase: gamePhase.detail.value, source: emergency.value.source, chosenFor: prefs.emergencyPhase ?? null, agent: emergency.value.appKey, agentName: phaseAgentName.value, accountKnown: accountKnown.value }),
+);
+/** what the page knows of the account: a check of the account as it is now (before the first solve ends, or while the
+ *  check on screen is of an earlier state of the account, it says nothing about who is or is not on it) */
+const accountKnown = computed(() => !!check.value && !stale.value);
 const phaseAgentName = computed(() => {
   const a = gamePhase.detail.value?.emergency;
   return a ? (isKnown(a.appKey) ? nameOf(a.appKey) : a.name) : "";

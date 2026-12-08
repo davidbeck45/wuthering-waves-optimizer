@@ -326,3 +326,25 @@ export function emergencyFor(
   // the game's agent is not on this account (or not known): nobody, unless the player chose for this phase
   return { appKey: null, source: "none" };
 }
+
+/**
+ * The line beside the Emergency Agent picker: where the plan's agent came from. Whether the game's agent is on the
+ * account is said only once the account is known (`accountKnown`: a check of the account as it is now); before that,
+ * or with no account, the line names the game's agent and says nothing about ownership.
+ */
+export function emergencyNoteOf(o: {
+  phase: MatrixPhaseDetail | null;
+  source: EmergencySource;
+  /** the phase the stored choice was made in */
+  chosenFor: number | null;
+  /** the agent the plan counts */
+  agent: string | null;
+  agentName: string;
+  accountKnown: boolean;
+}): string {
+  const d = o.phase;
+  if (o.source === "game" && d) return `From the game's data for ${d.name}. Pick another, or None, to change it.`;
+  if (d && o.chosenFor === d.id) return d.emergency ? `Your choice for ${d.name}; the game's data names ${o.agentName}.` : `Your choice for ${d.name}.`;
+  if (d?.emergency && !o.agent) return o.accountKnown ? `The game's data names ${o.agentName} for ${d.name}, who is not on your account.` : `The game's data names ${o.agentName} for ${d.name}.`;
+  return "One resonator a phase gets +1 Vigor. The game names them on the Matrix screen.";
+}

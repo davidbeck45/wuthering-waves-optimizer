@@ -58,4 +58,12 @@ describe("MatrixPhaseCard", () => {
     expect(card({ owned: ["Lucilla"] }).find("[data-test-matrix-phase-agent]").text()).not.toContain("Not on your account");
     expect(card({ detail: { ...p9, emergency: null } }).find("[data-test-matrix-phase-agent]").text()).toContain("names no single resonator");
   });
+
+  it("marks nothing as the account's while the account is not known (before the check, or a check of an earlier account)", () => {
+    const w = card({ owned: ["Zhezhi", "Lucilla"], planner: null });
+    expect(w.text()).not.toContain("yours");
+    expect(w.find("[data-test-matrix-phase-agent]").text()).not.toContain("Not on your account");
+    // alphabetical, not the account's first
+    expect(w.findAll("[data-test-matrix-phase-buff]")[0]!.attributes("data-test-matrix-phase-buff")).toBe("Brant");
+  });
 });

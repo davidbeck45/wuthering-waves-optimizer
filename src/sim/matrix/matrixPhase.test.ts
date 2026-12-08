@@ -7,7 +7,7 @@ import { loadGameResource, type GameDataStorage } from "../gameData/cache";
 import matrixList from "../gameData/__fixtures__/matrixPhases.json";
 import phase8 from "./__fixtures__/matrixPhase8.json";
 import phase9 from "./__fixtures__/matrixPhase9.json";
-import { decodeMatrixPhase, emergencyFor, grantsVigor, matrixPhaseResource, releasedVersion, reviveMatrixPhase, runningMatrixPhase, type MatrixPhaseDetail } from "./matrixPhase";
+import { decodeMatrixPhase, emergencyFor, emergencyNoteOf, grantsVigor, matrixPhaseResource, releasedVersion, reviveMatrixPhase, runningMatrixPhase, type MatrixPhaseDetail } from "./matrixPhase";
 
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
 const RULE = { cycle: "Adversity Vanguard", fromVersion: "3.5", toVersion: "3.8" };
@@ -244,3 +244,19 @@ describe("emergencyFor — the Emergency Agent, filled in", () => {
     expect(prefs).toEqual({ emergency: "Jinhsi", emergencyPhase: 8 });
   });
 });
+
+describe("emergencyNoteOf — the line beside the picker says nothing about ownership until the account is known", () => {
+  const d = decodeMatrixPhase(phase9)!;
+  const base = { phase: d, source: "none" as const, chosenFor: null, agent: null, agentName: "Lucilla" };
+  it.each([
+    ["before the check ends", false, "The game's data names Lucilla for S2 Phase 4."],
+    ["once the account is known and does not field the agent", true, "The game's data names Lucilla for S2 Phase 4, who is not on your account."],
+  ])("%s", (_, accountKnown, want) => {
+    expect(emergencyNoteOf({ ...base, accountKnown })).toBe(want);
+  });
+  it("the game's agent filled in, and no phase at all, read the same either way", () => {
+    expect(emergencyNoteOf({ ...base, source: "game", agent: "Lucilla", accountKnown: true })).toMatch(/^From the game's data/);
+    expect(emergencyNoteOf({ ...base, phase: null, accountKnown: false })).toMatch(/^One resonator a phase/);
+  });
+});
+
