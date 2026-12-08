@@ -38,6 +38,10 @@ export const ENGINE_UPDATES: Readonly<Record<string, string>> = {
   // rotations ending on the last one's handoff, not 2 minutes; the page reads DPR or DPS; tune responses are casts of
   // their own; holds lead in another way; 1,369 teams) plus the fork's twelve commits and four of its second check
   "c89fa3c": "2026-12-04",
+  // Riley's master 2aeccb8 "cartethiya fix" (2026-12-08, with 20c7af0 and 1cf521c of 6 December: a build short of
+  // Energy Regen may take up to two Energy Regen 3-cost echoes, Cartethyia, Chisa, Aero Rover, Anna and Lucielle
+  // retimed, one line in about 20 more kits, every shipped solve regenerated) plus the fork's sixteen commits
+  "fd153a4": "2026-12-08",
 };
 
 /** Fork commits that change no run, each to the commit whose runs it repeats. A team read off either is current, and a
