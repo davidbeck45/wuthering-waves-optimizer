@@ -1,0 +1,127 @@
+// Wuthering Tools+ — /today's Endgame rows read the game's own season lists (the game-data feed, src/sim/gameData):
+// the Tower of Adversity and Whimpering Wastes dates, numbers and the source line, a list that disagrees with the
+// 28-day anchor, and the feed late, down or malformed. The feed's answers are the shared fixtures
+// (src/sim/gameData/__fixtures__), every other request of the feed stays the support file's 503. Kuro's news is down
+// (the cycles do not need it). Every test pins the clock (Date only) and names its server.
+const FEED = "https://api-v2.encore.moe/api/en";
+const H = 3_600_000;
+/** 2026-12-07 05:00 on the Asia server (UTC+8) = 2026-12-06 16:00 on the America server (UTC−5): Tower Season 43
+ *  began an hour ago in Asia, and America still has 12 hours of Season 42 */
+const SEASON_43_ASIA = Date.UTC(2026, 11, 6, 21, 0);
+
+function seed(server: "asia" | "america") {
+  return {
+    onBeforeLoad(win: Window) {
+      const settings = JSON.parse(win.localStorage.getItem("settings") ?? "{}");
+      settings.config = { ...settings.config, useClassicUi: false };
+      win.localStorage.setItem("settings", JSON.stringify(settings));
+      win.localStorage.setItem("wtplus:convene:prefs", JSON.stringify({ v: 1, tab: "simulator", server, budgetAstrite: null, manualPity: {} }));
+      win.localStorage.setItem("wtplus:today:v1", JSON.stringify({ v: 1, timeMode: "server" }));
+    },
+  };
+}
+
+function newsDown() {
+  const NEWS = "https://hw-media-cdn-mingchao.kurogame.com/akiwebsite/website2.0/json/G152/en";
+  cy.intercept("GET", `${NEWS}/**`, { statusCode: 503, body: "" });
+}
+
+/** answer the two season lists from the fixtures, `delayMs` late; `toa` may be replaced */
+function feedAnswers(opts: { delayMs?: number; toa?: unknown } = {}) {
+  const delay = opts.delayMs ?? 0;
+  if (opts.toa) cy.intercept("GET", `${FEED}/toa`, { body: opts.toa, delay }).as("toa");
+  else cy.readFile("src/sim/gameData/__fixtures__/toaSeasons.json").then((body) => cy.intercept("GET", `${FEED}/toa`, { body, delay }).as("toa"));
+  cy.readFile("src/sim/gameData/__fixtures__/wastesSeasons.json").then((body) => cy.intercept("GET", `${FEED}/whiwa`, { body, delay }).as("whiwa"));
+}
+
+const row = (id: string) => cy.get(`[data-test-today-cycle="${id}"]`);
+
+describe("Today: the endgame seasons from the game data", () => {
+  it("Asia server: Season 43 from the game data lands a second late without moving the row", () => {
+    cy.clock(SEASON_43_ASIA, ["Date"]);
+    newsDown();
+    feedAnswers({ delayMs: 1500 });
+    cy.visit("/today", seed("asia"));
+    // first paint: the anchors, as the page always did (Season 43 by the 28-day count, the chip)
+    row("toa").find("[data-test-today-cycle-source]").should("have.attr", "data-test-today-cycle-source", "anchor");
+    row("toa").should("contain.text", "Season 43").and("contain.text", "check in game");
+    // no number on the anchor's Wastes row (its room is kept, unseen)
+    row("ww").find(".td-eg__detail").should(($d) => expect(($d[0] as HTMLElement).innerText).not.to.contain("Season"));
+    row("toa").then(($r) => cy.wrap($r[0]!.getBoundingClientRect().height).as("before"));
+    cy.wait(["@toa", "@whiwa"]);
+    row("toa").find("[data-test-today-cycle-source]", { timeout: 10_000 }).should("have.attr", "data-test-today-cycle-source", "feed");
+    row("toa").should("contain.text", "Season 43").and("contain.text", "From game data").and("not.contain.text", "check in game");
+    // the same season, the same dates: the row keeps its height
+    cy.get<number>("@before").then((before) => row("toa").should(($r) => expect($r[0]!.getBoundingClientRect().height).to.be.closeTo(before, 0.5)));
+    row("toa").should("contain.text", "Jan 4").and("not.contain.text", "differ");
+    // the Wastes row gains its number from the game data
+    row("ww").should("contain.text", "Season 24").and("contain.text", "From game data");
+    row("ww").find("[data-test-today-cycle-source]").should("have.attr", "data-test-today-cycle-source", "feed");
+    // the feed is never named on the page
+    cy.get("body").invoke("text").should("not.match", /encore/i);
+  });
+
+  for (const width of [412, 360]) {
+    it(`${width} px phone, Asia server: neither row moves when the game data lands`, () => {
+      cy.viewport(width, 915);
+      cy.clock(SEASON_43_ASIA, ["Date"]);
+      newsDown();
+      feedAnswers({ delayMs: 1500 });
+      cy.visit("/today", seed("asia"));
+      row("ww").find("[data-test-today-cycle-source]").should("have.attr", "data-test-today-cycle-source", "anchor");
+      row("toa").then(($r) => cy.wrap($r[0]!.getBoundingClientRect().height).as("toa"));
+      row("ww").then(($r) => cy.wrap($r[0]!.getBoundingClientRect().height).as("ww"));
+      cy.wait(["@toa", "@whiwa"]);
+      row("ww").find("[data-test-today-cycle-source]", { timeout: 10_000 }).should("have.attr", "data-test-today-cycle-source", "feed");
+      row("ww").should("contain.text", "Season 24");
+      cy.get<number>("@toa").then((h) => row("toa").should(($r) => expect($r[0]!.getBoundingClientRect().height, "Tower row").to.be.closeTo(h, 0.5)));
+      cy.get<number>("@ww").then((h) => row("ww").should(($r) => expect($r[0]!.getBoundingClientRect().height, "Wastes row").to.be.closeTo(h, 0.5)));
+      cy.document().then((doc) => expect(doc.documentElement.scrollWidth, "page width").to.be.at.most(doc.documentElement.clientWidth));
+    });
+  }
+
+  it("America server, the same moment: still Season 42 there, resetting at 04:00 UTC−5", () => {
+    cy.clock(SEASON_43_ASIA, ["Date"]);
+    newsDown();
+    feedAnswers();
+    cy.visit("/today", seed("america"));
+    cy.wait("@toa");
+    row("toa").find("[data-test-today-cycle-source]").should("have.attr", "data-test-today-cycle-source", "feed");
+    row("toa").should("contain.text", "Season 42").and("contain.text", "12h 0m");
+    // a reset within three days: Ending soon lists it, on the same moment
+    cy.get('[data-test-today-ending-cycle="toa"]').should("contain.text", "12h 0m");
+  });
+
+  it("a season the game data stretches by a week: its dates, the anchor's day said out loud, Ending soon follows", () => {
+    // 2027-01-03 12:00 on the Asia server: the 28-day count says the Tower resets tomorrow, the game data in eight days
+    cy.clock(Date.UTC(2027, 0, 3, 4, 0), ["Date"]);
+    newsDown();
+    const toa = {
+      seasons: [
+        { id: 43, name: "Season 43", areas: 3, start: "2026-12-07", finish: "2027-01-11", current: true },
+        { id: 44, name: "Season 44", areas: 3, start: "2027-01-11", finish: "2027-02-08", current: false },
+      ],
+    };
+    feedAnswers({ toa });
+    cy.visit("/today", seed("asia"));
+    cy.wait("@toa");
+    row("toa").find("[data-test-today-cycle-differs]").should("contain.text", "the usual 28 days would end").and("contain.text", "Jan 4");
+    row("toa").should("contain.text", "7d 16h").and("contain.text", "Jan 11").and("not.contain.text", "check in game");
+    // one date per reset: Ending soon does not list a Tower that runs another week
+    cy.get('[data-test-today-ending-cycle="toa"]').should("not.exist");
+  });
+
+  it("the feed down or malformed: the anchors and the chip, and no error line for it", () => {
+    cy.clock(SEASON_43_ASIA, ["Date"]);
+    newsDown();
+    // the Tower list answers with something that is not a season list; the Wastes list stays the support file's 503
+    cy.intercept("GET", `${FEED}/toa`, { body: { seasons: [{ id: "x" }] } }).as("toa");
+    cy.visit("/today", seed("asia"));
+    cy.wait("@toa");
+    row("toa").find("[data-test-today-cycle-source]").should("have.attr", "data-test-today-cycle-source", "anchor");
+    row("toa").should("contain.text", "Season 43").and("contain.text", "check in game");
+    row("ww").should("contain.text", "check in game");
+    row("ww").find(".td-eg__detail").should(($d) => expect(($d[0] as HTMLElement).innerText).not.to.contain("Season"));
+    cy.get("[data-test-today-endgame]").invoke("text").should("not.match", /could not|game data/i);
+  });
+});

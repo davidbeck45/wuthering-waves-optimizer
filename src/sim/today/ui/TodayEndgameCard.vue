@@ -16,7 +16,9 @@
               {{ c.rule.name }}
             </component>
             <div class="td-eg__detail">
-              {{ c.rule.detail }}<template v-if="c.window?.season"> · Season {{ c.window.season }}</template>
+              {{ c.rule.detail }}<template v-if="c.window?.season"> · Season {{ c.window.season }}</template
+              ><!-- no number yet (the Wastes anchor has none; the game data may bring one a second later): its room is
+              kept, so the line does not wrap anew when it lands --><span v-else class="td-eg__room" aria-hidden="true"> · Season 00</span>
             </div>
           </div>
           <div v-if="c.window" class="td-row__when" :class="{ 'td-urgent': c.window.nextMs - t.now.value < 2 * DAY }">
@@ -34,7 +36,7 @@
             <span v-else-if="c.window.source === 'feed' && c.window.anchorNextMs" class="td-eg__src" data-test-today-cycle-differs :title="FEED_TITLE">
               Game data · the usual 28 days would end {{ fmtDate(c.window.anchorNextMs, mode, offset) }}
             </span>
-            <span v-else-if="c.window.source === 'feed'" class="td-eg__src" :title="FEED_TITLE">Dates from the game data</span>
+            <span v-else-if="c.window.source === 'feed'" class="td-eg__src" :title="FEED_TITLE">From game data</span>
           </div>
         </template>
         <!-- the Tower check's last answer, read from what /endgame kept (batch 21, ideas-08) -->
@@ -199,8 +201,22 @@ function hasRoute(path: string | null): boolean {
   font-size: 0.74rem;
   color: oklch(var(--bc) / 0.6);
 }
+.td-eg__room {
+  visibility: hidden;
+}
+/* the game data's source line takes the chip's place in the chip's height (1.35rem + its padding): the row does not
+   move when the answer lands a second after the first paint */
 .td-eg__src {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.45rem;
   color: oklch(var(--bc) / 0.6);
+}
+/* phones: the chip is a 40 px touch target there (phone.css, .td-chip), so the line takes that height too */
+@media (max-width: 767px) {
+  .td-eg__src {
+    min-height: max(40px, 2rem);
+  }
 }
 .td-eg__foot {
   display: flex;
