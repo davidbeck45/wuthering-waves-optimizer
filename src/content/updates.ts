@@ -58,6 +58,32 @@ export const currentAnnouncement: Announcement | null = null;
 
 export const updateEntries: UpdateEntry[] = [
   {
+    date: "2026-12-08",
+    dateLabel: "December 8, 2026",
+    items: [
+      "Equipping an optimizer loadout now waits 3 seconds with a Cancel button, so a misclick doesn't replace your echoes",
+    ],
+    itemDetails: { 0: { tag: "improvement" } },
+  },
+  {
+    date: "2026-12-07",
+    dateLabel: "December 7, 2026",
+    items: [
+      "Start a fresh team in one click with the new New team button in Team Buffs. If your current team isn't saved, you're asked whether to save it first",
+      "Reset all in Team Buffs no longer turns off your Hide unused and Hide impossible settings",
+      "Reorder your teammates by dragging them, or with the move buttons, on the Teams page and in Team Buffs. Rotations keep each action on the right character",
+    ],
+    itemDetails: { 0: { tag: "qol" }, 1: { tag: "fix" }, 2: { tag: "feature" } },
+  },
+  {
+    date: "2026-12-06",
+    dateLabel: "December 6, 2026",
+    items: [
+      "Save your Team Buffs setups as named teams for each resonator and switch between them from My teams. Changes save to the team you're using automatically",
+    ],
+    itemDetails: { 0: { tag: "feature" } },
+  },
+  {
     date: "2026-12-05",
     dateLabel: "December 5, 2026",
     items: [
