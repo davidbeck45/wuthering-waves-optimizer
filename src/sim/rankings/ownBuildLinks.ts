@@ -5,15 +5,17 @@
 // to one main DPS (S6R5 DPS, S6R1 DPS, …) his `tagWeapon()` reads a bare standard weapon at the rank a member WITHOUT the
 // grant runs, so the main DPS's own build ("Calcharo S6 (main)" at S6R5 DPS, the standard weapon at R5) came back as a
 // cost chip for R1 beside it: `#m=CalcharoS6&tc=s6r5m`, which production lists as 3 teams, listed each twice. Links and
-// saved views written before 2026-12-08 carry such tags in `m=` / `xm=` (production wrote every chip as its build). This
-// writes such a token as the bare name before his reader sees it; any other build is left for his reader.
+// saved views written before 2026-12-08 carry such tags in `m=` / `xm=` (production wrote every chip as its build), and
+// a tag at a level the main DPS cannot reach under the tier, which production settled to the tier's build. This writes
+// such a token as the bare name before his reader sees it; any other build is left for his reader.
 //
 // Pure over his modules: `M` is his page model (model.ts), `S` his solver (solve/solver.ts); `cost` a full Team Cost.
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const MAIN_PARAMS = ["m", "xm"];
 
-/** The bare compact name where compact `token` ("CalcharoS6") is the main DPS's own build under `cost`, else null. */
+/** The bare compact name where compact `token` ("CalcharoS6") is the main DPS's own build under `cost`, or their own
+ *  weapon at a level out of their reach there; else null. */
 export function ownMainBuild(M: any, S: any, token: string, cost: string): string | null {
   const byCompact = M.RESONATOR_NAME_BY_COMPACT as Map<string, string>;
   let compact: string | null = null;
@@ -24,9 +26,14 @@ export function ownMainBuild(M: any, S: any, token: string, cost: string): strin
   const m = M.memberNamed(name, true);
   const b = m && S.costBuild(m, cost, true);
   if (!b) return null;
-  const own: string = M.joinTag(name, b.sequence, M.weaponPart(m, m.loadout.refinements[b.weapon][b.refine], cost), true);
-  // his tags drop the S0 on an older link ("Sigrika R1"): read both spellings
-  return tag === own || tag.replace(/^(\S.*?) R(\d) \(main\)$/, "$1 S0R$2 (main)") === own ? compact : null;
+  const ownPart: string = M.weaponPart(m, m.loadout.refinements[b.weapon][b.refine], cost);
+  // his tags drop the S0 on an older link ("Sigrika R1"): parseTag reads that as S0
+  const t = M.parseTag(tag);
+  if (t.owner !== name || t.part !== ownPart) return null;
+  // the tier's own build, or its weapon at a level the main DPS cannot reach under the tier: production settled such a
+  // level to the tier's (`#m=Sigrika%20R1&tc=s2m` is Sigrika S2R1 there, 22 teams), so the link meant the tier's build
+  const levels: number[] = M.memberLevels(m, { ...M.filters, cost });
+  return t.sequence === b.sequence || !levels.includes(t.sequence) ? compact : null;
 }
 
 /** `hash` with each `m=` / `xm=` token that is its main DPS's own build under the hash's tier (`costOf(tc)`) as the
@@ -34,7 +41,6 @@ export function ownMainBuild(M: any, S: any, token: string, cost: string): strin
 export function ownBuildHash(M: any, S: any, hash: string, costOf: (code: string | null) => string): string {
   const p = new URLSearchParams(hash.replace(/^#/, ""));
   const cost = costOf(p.get("tc"));
-  if (!S.grantToOne(cost)) return hash;
   let moved = false;
   for (const key of MAIN_PARAMS) {
     const v = p.get(key);

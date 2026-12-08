@@ -103,8 +103,18 @@ describe("a tag an older link or saved view wrote", () => {
 
   it("leaves a build of the player's own picking in the link for his reader", () => {
     const costOf = (code: string | null): string => code!;
-    expect(ownBuildHash(M, S, "#m=CalcharoS2&tc=s6r5mdps", costOf)).toBe("#m=CalcharoS2&tc=s6r5mdps");
+    // another weapon than the tier's own is a pick of the player's
+    const m = M.memberNamed("Calcharo", true);
+    const other = (m.loadout.refinements.flat() as any[]).map((w) => M.weaponPart(m, w, "s6r5mdps") as string).find((part) => part && part !== "R5");
+    expect(other).toBeTruthy();
+    const picked = `#m=${encodeURIComponent(`CalcharoS6 ${other}`)}&tc=s6r5mdps`;
+    expect(ownBuildHash(M, S, picked, costOf)).toBe(picked);
+    // a level out of the main DPS's reach (S2 under S6R5 DPS): production settled it to the tier's S6
+    expect(ownBuildHash(M, S, "#m=CalcharoS2&tc=s6r5mdps", costOf)).toBe("#m=Calcharo&tc=s6r5mdps");
     expect(ownBuildHash(M, S, "#m=Calcharo&tc=s6r5mdps", costOf)).toBe("#m=Calcharo&tc=s6r5mdps");
     expect(ownBuildHash(M, S, "#m=CalcharoS6&tc=s6r5mdps", costOf)).toBe("#m=Calcharo&tc=s6r5mdps");
+    // production settled a level out of reach to the tier's: "Sigrika R1" at S2R1 DPS was Sigrika S2R1 (22 teams)
+    expect(ownBuildHash(M, S, "#m=Sigrika%20R1&tc=s2r1mdps", costOf)).toBe("#m=Sigrika&tc=s2r1mdps");
+    expect(ownBuildHash(M, S, "#m=SigrikaS2R1&tc=s2r1mdps", costOf)).toBe("#m=Sigrika&tc=s2r1mdps");
   });
 });
