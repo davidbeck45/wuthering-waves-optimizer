@@ -74,6 +74,11 @@ describe("Whimpering Wastes on a phone", () => {
       cy.get("[data-test-wastes-stage]", { timeout: 30000 }).should("have.length", 6);
       noSideways();
       targets44();
+      // a rank's letter and its score stay on one line ("S" at a line's end and "2,500" under it read as two things)
+      cy.get("[data-test-wastes-rank]").should("have.length.at.least", 18).each(($r) => {
+        const tops = [...$r[0]!.getClientRects()].map((c) => Math.round(c.top));
+        expect(Math.max(...tops) - Math.min(...tops), `"${$r.text()}" on one line`).to.be.at.most(2);
+      });
       // the two halves of a stage stack, one above the other
       cy.get('[data-test-wastes-stage="Tempest"] [data-test-wastes-half]').should(($h) => {
         const [a, b] = [$h[0]!.getBoundingClientRect(), $h[1]!.getBoundingClientRect()];

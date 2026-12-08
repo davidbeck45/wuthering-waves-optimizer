@@ -73,7 +73,7 @@
               <span v-if="stage.ranks.length" class="text-sm tabular-nums" data-test-wastes-ranks>
                 <span class="opacity-80">Score for </span>
                 <template v-for="(r, i) in stage.ranks" :key="r.rank"
-                  ><template v-if="i"> · </template><b>{{ r.rank }}</b> {{ fmtInt(r.score) }}</template
+                  ><template v-if="i"> · </template><span class="whitespace-nowrap" data-test-wastes-rank><b>{{ r.rank }}</b> {{ fmtInt(r.score) }}</span></template
                 >
               </span>
             </header>
