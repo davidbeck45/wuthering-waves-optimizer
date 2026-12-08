@@ -244,6 +244,34 @@ describe("Matrix plan: the running phase from the game's data", () => {
     cy.get('[data-test-matrix-phase-disagree-row="Phoebe"]').should("have.text", "The game's data gives Phoebe a Matrix Buff this phase; the planner counts none for them.");
   });
 
+  it("the list answers and the phase is a 404: the quiet line, no card, no filled-in agent", () => {
+    cy.readFile("src/sim/gameData/__fixtures__/matrixPhases.json").then((body) => cy.intercept("GET", LIST, { body }));
+    cy.intercept("GET", PHASE, { statusCode: 404, body: { error: true, statusCode: 404, message: "Not found" } });
+    cy.visit("/matrix", seed({ extra: { Lucilla: { weapon: "StellarSymphony" } } }));
+    cy.get("[data-test-matrix-summary]", SOLVE).should("be.visible");
+    cy.get("[data-test-matrix-phase-error]", { timeout: 30000 }).should("contain.text", "This phase's bosses and buffs:");
+    cy.get("[data-test-matrix-phase]").should("not.exist");
+    cy.get("[data-test-matrix-emergency]").should("have.value", "");
+  });
+
+  it("storage full when the phase arrives: the card and the agent still show for the visit", () => {
+    feedUp();
+    const s = seed({ extra: { Lucilla: { weapon: "StellarSymphony" } } });
+    cy.visit("/matrix", {
+      onBeforeLoad(win: Window) {
+        s.onBeforeLoad(win);
+        const set = win.Storage.prototype.setItem;
+        win.Storage.prototype.setItem = function (this: Storage, k: string, v: string) {
+          if (k.startsWith("wtplus:gameData:")) throw new DOMException("full", "QuotaExceededError");
+          return set.call(this, k, v);
+        };
+      },
+    });
+    cy.get("[data-test-matrix-phase]", SOLVE).should("exist");
+    cy.get("[data-test-matrix-emergency]").should("have.value", "Lucilla");
+    cy.window().then((win) => expect(Object.keys(win.localStorage).some((k) => k.startsWith("wtplus:gameData:"))).to.equal(false));
+  });
+
   it("the card and its two modes are disclosures a player can see, reach with Tab and open with Space", () => {
     feedUp();
     cy.visit("/matrix", seed());
