@@ -40,6 +40,9 @@ export interface CandidateTeam {
   saved: string | null;
   picks: RileyPick[];
   members: Array<Pick<RunMember, "name" | "appKey" | "mainDps" | "sequence" | "weapon" | "refinement">>;
+  /** his warning on the solved row (`MineSolve.best.warning`, his 20c7af0): the DPS and the kill times stand, but a
+   *  member cannot fund the rotation as listed. Absent when the row has none */
+  warning?: string;
 }
 
 export interface FloorResult {
@@ -171,6 +174,7 @@ export function pickCandidates(solves: MineSolve[], saved: Map<string, string>, 
       saved: saved.get(id) ?? null,
       picks: s.best!.picks,
       members: s.best!.members.map((m) => ({ name: m.name, appKey: m.appKey, mainDps: m.mainDps, sequence: m.sequence, weapon: m.weapon, refinement: m.refinement })),
+      ...(s.best!.warning ? { warning: s.best!.warning } : {}),
     }));
 }
 

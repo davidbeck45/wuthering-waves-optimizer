@@ -125,6 +125,7 @@
                 <div class="toa-sub text-[0.7rem] sm:truncate">
                   <span v-if="r.team.saved" class="badge badge-primary badge-sm font-semibold" data-test-toa-your-team>your team</span>{{ r.team.saved ? " " : "" }}{{ compact(r.team.dps) }} DPS<span v-if="r.result.dps" class="max-sm:hidden"> · {{ compact(r.result.dps) }} on this floor</span>
                 </div>
+                <p v-if="r.team.warning" class="toa-team__warning" role="note" data-test-toa-team-warning>{{ warningLine(r.team.warning) }}</p>
               </div>
               <div class="text-right shrink-0 leading-tight">
                 <div class="font-bold tabular-nums" :class="r.result.error ? 'opacity-50' : ''" data-test-toa-kill>
@@ -191,6 +192,7 @@ import { clockText } from "./crests";
 import { ELEMENTS } from "./effects";
 import { countsKnown, enemyInfo, floorChips, multiEnemy, resSegments, type ToaFloor } from "./toaData";
 import type { CandidateTeam, FloorResult } from "./toaRun";
+import { warningLine } from "../engine/rileyRun";
 import ToaPortraits from "./ToaPortraits.vue";
 import ToaTimeBar from "./ToaTimeBar.vue";
 import ExplainButton from "../ai/explain/ExplainButton.vue";
@@ -283,6 +285,16 @@ const rangeText = ([lo, hi]: [number, number]): string => {
 </script>
 
 <style scoped>
+/* wuwa_calc's warning on the team's row (his 20c7af0): the figures stand, the rotation cannot be funded as listed */
+.toa-team__warning {
+  margin: 0.2rem 0 0;
+  padding-left: 0.4rem;
+  border-left: 3px solid oklch(var(--wa));
+  font-size: 0.7rem;
+  line-height: 1.35;
+  color: oklch(var(--bc) / 0.85);
+  overflow-wrap: anywhere;
+}
 .toa-team__links {
   display: flex;
   flex-wrap: wrap;

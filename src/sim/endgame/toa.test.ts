@@ -800,6 +800,15 @@ describe("candidates", () => {
     expect(picked.flatMap((c) => c.appKeys)).not.toContain("Lily");
   });
 
+  it("carries wuwa_calc's warning on a solved row to the team it times (his 20c7af0), and none where the row has none", () => {
+    const said = "A on 43311 HP ER ER hp hp cannot fill their Energy bar using 5 ER rolls.";
+    const warned = solve("t1", ["A", "B", "C"], 100);
+    const solves = [{ ...warned, best: { ...warned.best!, warning: said } }, solve("t2", ["D", "E", "F"], 90)];
+    const picked = pickCandidates(solves, new Map(), 3);
+    expect(picked.find((c) => c.teamKey === "t1")?.warning).toBe(said);
+    expect("warning" in picked.find((c) => c.teamKey === "t2")!).toBe(false);
+  });
+
   it("runs end to end on a fake engine and ranks each floor by crests, then time", async () => {
     const season = await S41();
     const { profiles } = seasonProfiles(season);

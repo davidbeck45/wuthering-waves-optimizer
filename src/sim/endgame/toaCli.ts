@@ -5,7 +5,7 @@ import type { ExportFile } from "../cli/exportFile";
 import { table } from "../cli/format";
 import { rileyAccountForTeam } from "../engine/rileyAccount";
 import { rileyHeadless } from "../engine/rileyNode";
-import { solveMine } from "../engine/rileyRun";
+import { solveMine, warningLine } from "../engine/rileyRun";
 import { appKeyOf } from "../rankings/castMapper";
 import { floorCurves } from "./effects";
 import { clockText } from "./crests";
@@ -75,7 +75,7 @@ export function printToa(season: ToaSeason, r: ToaCliResult): void {
         ...rows.map(({ result, team }) => {
           const odds = floorOdds(f.goals, result.odds);
           return [
-            `  ${team.names.join(" · ")}${team.saved ? " (saved)" : ""}`,
+            `  ${team.names.join(" · ")}${team.saved ? " (saved)" : ""}${team.warning ? " !" : ""}`,
             Math.round(team.dps).toLocaleString("en-US"),
             `${clockText(result.seconds)}${result.extrapolated ? " *" : ""}`,
             "★".repeat(result.crests) || "-",
@@ -84,6 +84,7 @@ export function printToa(season: ToaSeason, r: ToaCliResult): void {
         }),
       ]),
     );
+    for (const { team } of rows) if (team.warning) console.log(`  ! ${team.names.join(" · ")}: ${warningLine(team.warning)}`);
     console.log("");
   }
   if (waiting.length || !plan) return;
