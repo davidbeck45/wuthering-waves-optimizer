@@ -301,6 +301,50 @@ export function releasedVersion(releases: Record<string, string>, now: number, t
   return best;
 }
 
+/** a stated end (`YYYY-MM-DD`, Kuro's server time UTC+8) → the moment it ends: 04:00 that day (the 3.8 patch notes
+ *  end the Matrix cycle at 2026-12-22 03:59, UTC+8). NaN for anything that is not a date. */
+export function statedEndMs(date: unknown): number {
+  if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return NaN;
+  const [y, m, d] = date.split("-").map(Number) as [number, number, number];
+  const ms = Date.UTC(y, m - 1, d, 4 - 8);
+  // 2026-02-31 and the like
+  return new Date(ms + 8 * 3_600_000).getUTCDate() === d ? ms : NaN;
+}
+
+/**
+ * The version the build itself knows to be live (rules.json `versionEnds`, Kuro's own stated ends): V is certainly
+ * live from the first minute of the day after the version before it ended (that day is maintenance day: not yet V)
+ * until V's own stated end. Past the last stated end, or with no row for the version before, null: the build knows
+ * nothing. Only a fallback: a cache of Kuro's news is newer than the build and wins (`phaseVersion`).
+ */
+export function versionFromRules(ends: Record<string, { date?: unknown }> | null | undefined, now: number): string | null {
+  const rows = Object.entries(ends ?? {})
+    .filter(([v]) => /^\d+\.\d+$/.test(v))
+    .map(([v, r]) => ({ v, end: statedEndMs(r?.date) }))
+    .sort((a, b) => compareVersions(a.v, b.v));
+  for (let i = 1; i < rows.length; i++) {
+    const before = rows[i - 1]!;
+    const row = rows[i]!;
+    // the version before is the one just before it (3.7 → 3.8), and both ends are dates
+    if (versionIndex(row.v) - versionIndex(before.v) !== 1 || !Number.isFinite(before.end) || !Number.isFinite(row.end)) continue;
+    // the day after the version before ended, 00:00 UTC+8
+    const from = before.end - 4 * 3_600_000 + 86_400_000;
+    if (now >= from && now < row.end) return row.v;
+  }
+  return null;
+}
+
+/**
+ * The released version /matrix works from: the browser's cache of Kuro's news when it has one, the build's stated
+ * ends when not. Either way, a version past its own stated end is over (the cycle with it): null, so a held phase is
+ * not shown after the cycle has ended while the news cache has not yet heard of the next version.
+ */
+export function phaseVersion(fromCache: string | null, ends: Record<string, { date?: unknown }> | null | undefined, now: number): string | null {
+  if (!fromCache) return versionFromRules(ends, now);
+  const end = statedEndMs(ends?.[fromCache]?.date);
+  return Number.isFinite(end) && now >= end ? null : fromCache;
+}
+
 /* ------------------------------------------------------------------ the Emergency Agent, filled in */
 
 export type EmergencySource = "player" | "game" | "none";

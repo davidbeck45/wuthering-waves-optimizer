@@ -7,7 +7,7 @@ import { loadGameResource, type GameDataStorage } from "../gameData/cache";
 import matrixList from "../gameData/__fixtures__/matrixPhases.json";
 import phase8 from "./__fixtures__/matrixPhase8.json";
 import phase9 from "./__fixtures__/matrixPhase9.json";
-import { decodeMatrixPhase, emergencyFor, emergencyNoteOf, grantsVigor, matrixPhaseResource, releasedVersion, reviveMatrixPhase, runningMatrixPhase, type MatrixPhaseDetail } from "./matrixPhase";
+import { decodeMatrixPhase, emergencyFor, emergencyNoteOf, grantsVigor, phaseVersion, statedEndMs, versionFromRules, matrixPhaseResource, releasedVersion, reviveMatrixPhase, runningMatrixPhase, type MatrixPhaseDetail } from "./matrixPhase";
 
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
 const RULE = { cycle: "Adversity Vanguard", fromVersion: "3.5", toVersion: "3.8" };
@@ -260,3 +260,45 @@ describe("emergencyNoteOf — the line beside the picker says nothing about owne
   });
 });
 
+describe("versionFromRules — the version the build knows to be live, from Kuro's stated ends (UTC+8)", () => {
+  const ends = { "3.7": { date: "2026-11-12" }, "3.8": { date: "2026-12-22" } };
+  // a moment on Kuro's server clock (UTC+8)
+  const at = (y: number, mo: number, d: number, h = 12, mi = 0): number => Date.UTC(y, mo - 1, d, h - 8, mi);
+  it.each([
+    ["inside 3.8's window", ends, at(2026, 12, 7), "3.8"],
+    ["on the day 3.7 ended (maintenance day: not yet 3.8)", ends, at(2026, 11, 12, 23, 59), null],
+    ["the first minute of the day after", ends, at(2026, 11, 13, 0, 0), "3.8"],
+    ["one minute before 3.8's stated end (03:59)", ends, at(2026, 12, 22, 3, 59), "3.8"],
+    ["at 3.8's stated end (04:00)", ends, at(2026, 12, 22, 4, 0), null],
+    ["one minute after", ends, at(2026, 12, 22, 4, 1), null],
+    ["the day after, the next version not in the table", ends, at(2026, 12, 23), null],
+    ["a table with a single row", { "3.8": { date: "2026-12-22" } }, at(2026, 12, 7), null],
+    ["the row before is not a date", { "3.7": { date: "soon" }, "3.8": { date: "2026-12-22" } }, at(2026, 12, 7), null],
+    ["the version's own row is not a date", { "3.7": { date: "2026-11-12" }, "3.8": { date: "2026-13-40" } }, at(2026, 12, 7), null],
+    ["a row with no date at all", { "3.7": {}, "3.8": { date: "2026-12-22" } }, at(2026, 12, 7), null],
+    ["an empty table", {}, at(2026, 12, 7), null],
+    ["no table", null, at(2026, 12, 7), null],
+    ["a gap in the versions (3.6 → 3.8) says nothing", { "3.6": { date: "2026-10-01" }, "3.8": { date: "2026-12-22" } }, at(2026, 12, 7), null],
+  ] as const)("%s", (_, table, now, want) => {
+    expect(versionFromRules(table as Record<string, { date?: unknown }> | null, now)).toBe(want);
+  });
+
+  it("statedEndMs: 04:00 UTC+8 of the stated day, NaN for anything else", () => {
+    expect(new Date(statedEndMs("2026-12-22")).toISOString()).toBe("2026-12-21T20:00:00.000Z");
+    expect(statedEndMs("2026-02-31")).toBeNaN();
+    expect(statedEndMs(20261222)).toBeNaN();
+  });
+});
+
+describe("phaseVersion — the cache wins, the build fills in, a version past its stated end is over", () => {
+  const ends = { "3.7": { date: "2026-11-12" }, "3.8": { date: "2026-12-22" } };
+  const at = (y: number, mo: number, d: number, h = 12, mi = 0): number => Date.UTC(y, mo - 1, d, h - 8, mi);
+  it("no cache: the build's version", () => expect(phaseVersion(null, ends, at(2026, 12, 7))).toBe("3.8"));
+  it("a cache wins over the build (it is newer)", () => expect(phaseVersion("3.9", ends, at(2026, 12, 7))).toBe("3.9"));
+  it("a cached 3.8 past 3.8's stated end gives nothing: the cycle is over", () => {
+    expect(phaseVersion("3.8", ends, at(2026, 12, 22, 3, 59))).toBe("3.8");
+    expect(phaseVersion("3.8", ends, at(2026, 12, 22, 4, 0))).toBeNull();
+    expect(phaseVersion("3.8", ends, at(2026, 12, 30))).toBeNull();
+  });
+  it("a cached version without a stated end stands", () => expect(phaseVersion("3.9", ends, at(2027, 2, 1))).toBe("3.9"));
+});
