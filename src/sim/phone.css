@@ -2592,3 +2592,20 @@ html.wt-ai-docked #wt-app .contain {
     margin-inline: 0;
   }
 }
+
+/*     c) His My teams list (TeamBuffsMyTeams.vue, inside "Team Contribution & Active Buffs" on a phone): a row's
+          portraits, Current (or Apply) and Delete kept their width and the team's name took what was left, one
+          letter ("H…") at 360 px and 130 % text. The row wraps: the name keeps at least 9 rem, and Current / Apply
+          and Delete go to the right of a second line when it does not fit. */
+@media (max-width: 767px) {
+  [data-test-my-teams-row] > .card-body > .flex.items-center {
+    flex-wrap: wrap;
+    row-gap: 0.25rem;
+  }
+  [data-test-my-teams-row] > .card-body > .flex.items-center > .min-w-0.flex-1 {
+    min-width: 9rem;
+  }
+  [data-test-my-teams-row] :is([data-test-my-teams-current], [data-test-my-teams-apply]) {
+    margin-inline-start: auto;
+  }
+}

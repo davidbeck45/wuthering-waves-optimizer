@@ -51,6 +51,12 @@ describe("Saved teams on a phone", () => {
     cy.get("[data-test-current-team-saved]").should("be.visible");
     cy.get("[data-test-current-team-save-as-new]").should("be.visible");
     headerFits("saved team");
+
+    // his My teams list sits in the folded "Team Contribution & Active Buffs" on a phone: the name is readable there
+    cy.get("[data-test-workspace-split-toggle]").filter(":visible").first().click();
+    cy.get("[data-test-my-teams-name]").should("contain.text", "Healer").then(($name) => {
+      expect($name[0]!.getBoundingClientRect().width, "the team's name has room").to.be.at.least(100);
+    });
   });
 
   it("shows all three buttons of New team's \"save it first?\" question on a 360 px phone at 130 % text", () => {
