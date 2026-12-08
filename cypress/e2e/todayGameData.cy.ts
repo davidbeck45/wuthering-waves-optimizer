@@ -199,4 +199,21 @@ describe("Today: the endgame seasons from the game data", () => {
       row("toa").find("[data-test-today-cycle-differs]").should("not.exist");
     });
   }
+
+  it("412 px phone: the Whimpering Wastes name is a finger-sized link, and pressing it opens /wastes", () => {
+    cy.viewport(412, 915);
+    cy.clock(SEASON_43_ASIA, ["Date"]);
+    newsDown();
+    feedAnswers();
+    cy.visit("/today", seed("asia"));
+    cy.wait(["@toa", "@whiwa"]);
+    row("ww").find("[data-test-today-cycle-source]").should("have.attr", "data-test-today-cycle-source", "feed");
+    row("ww").find("a.td-eg__name--link").scrollIntoView({ offset: { top: -200, left: 0 } });
+    row("ww")
+      .find("a.td-eg__name--link")
+      .should("be.visible")
+      .and(($a) => expect($a[0]!.getBoundingClientRect().height).to.be.at.least(36))
+      .click({ scrollBehavior: false });
+    cy.location("pathname").should("eq", "/wastes");
+  });
 });
