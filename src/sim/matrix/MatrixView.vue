@@ -120,7 +120,7 @@
                 <option value="">None</option>
                 <option v-for="r in pools" :key="r.appKey" :value="r.appKey">{{ poolName(r.appKey) }}</option>
               </select>
-              <span class="mx-help">One resonator a phase gets +1 Vigor. The game names them on the Matrix screen.</span>
+              <span class="mx-help" data-test-matrix-emergency-note>{{ emergencyNote }}</span>
             </label>
           </div>
 
@@ -252,6 +252,20 @@
       </div>
     </template>
 
+    <!-- the phase the game is running (the game's data): under the plan, so nothing above moves when it arrives -->
+    <MatrixPhaseCard
+      v-if="gamePhase.detail.value && gamePhase.running.value"
+      class="mt-4"
+      :detail="gamePhase.detail.value"
+      :running="gamePhase.running.value"
+      :name-of="nameOf"
+      :is-known="isKnown"
+      :owns="ownsPool"
+      :planner="check ? buffs : null"
+      :start-open="phaseOpen"
+    />
+    <p v-else-if="gamePhase.error.value" class="text-xs opacity-70 mt-4" data-test-matrix-phase-error>This phase's bosses and buffs: {{ gamePhase.error.value }}</p>
+
     <!-- the rules and the credits -->
     <details class="mx-fold mt-6" data-test-matrix-rules>
       <summary>How this plan is worked out: the game's rules it follows</summary>
@@ -259,7 +273,7 @@
       <span><b>The game's rules this plan follows.</b> A team is 3 Resonators. Each time a Resonator takes part in a challenge, 1 Vigor is spent, and a Resonator with 0 Vigor cannot be deployed. Stability Accords takes at most 3 teams, Singularity Expansion any number, and Vigor is counted separately for the two. The plan reads each team's run as one challenge, so a Resonator with 2 Vigor may stand in two teams, also among Stability Accords' three.</span>
       <span>
         <b>Vigor per resonator</b> as Riley's roster pages count it: 2 for {{ twoVigorText }}, 1 for everyone else, and Rover is one resonator whatever the element.
-        The Emergency Agent's extra point is yours to set above. Check in game.
+        The Emergency Agent's extra point is filled in from the game's data where it names one for the running phase, and is yours to change above. Check in game.
       </span>
       <span v-if="buffs.modelled.length || buffs.none.length" data-test-matrix-buffs>
         <b>Matrix Buffs.</b> A Resonator's own Matrix Buff is in the figures only where Riley's simulator models one: among your teams, for {{ buffs.modelled.length ? list(buffs.modelled.map(nameOf).sort()) : "nobody" }} (▲ on a card).
@@ -301,13 +315,20 @@ import MatrixTeamCard from "./MatrixTeamCard.vue";
 import { matrixBuffsOf, vigorPool, type BenchEntry, type MatrixTeam, type PinDrop } from "./matrixPlan";
 import { BOSSES_PER_ROUND, MATRIX_CIRCUIT, MATRIX_ROTATIONS, MATRIX_ROUNDS } from "./matrixScore";
 import { STABILITY_TEAMS, useMatrix } from "./useMatrix";
+import MatrixPhaseCard from "./MatrixPhaseCard.vue";
+import { allCharactersList } from "../../characters/characters";
+import { useMatrixPhase } from "./useMatrixPhase";
 
 useDocumentTitle(
   "Matrix plan — Wuthering Waves Calculator & Optimizer",
   "Endstate Matrix team planner: the teams to field for the most damage within each resonator's Vigor, solved on your own sequences, weapons and echoes with Matrix Buffs on.",
 );
 
-const { prefs, hasAccount, check, savedAt, stale, running, progress, eta, error, compute, retry, cancel, roster, pools, plan, best, cost, worth, unbuilt, others, togglePin, toggleBan, toggleExclude, excludeUnbuilt, resetChoices } = useMatrix();
+/** the phase the game is running, out of the game-data feed: null until the guard is sure (useMatrixPhase) */
+const gamePhase = useMatrixPhase();
+const { prefs, hasAccount, check, savedAt, stale, running, progress, eta, error, compute, retry, cancel, roster, pools, plan, best, cost, worth, unbuilt, others, togglePin, toggleBan, toggleExclude, excludeUnbuilt, resetChoices, emergency, chooseEmergency } = useMatrix({
+  phase: () => gamePhase.detail.value,
+});
 /** Cancel was pressed: the status line says the solve stopped, not that the plan finished (it said "finished") */
 const cancelled = ref(false);
 function stop(): void {
@@ -356,9 +377,30 @@ const progressValue = computed(() => {
 
 /* the phase's facts and the player's choices */
 const emergencyModel = computed({
-  get: () => (prefs.emergency && pools.value.some((r) => vigorPool(r.appKey) === vigorPool(prefs.emergency!)) ? pools.value.find((r) => vigorPool(r.appKey) === vigorPool(prefs.emergency!))!.appKey : ""),
-  set: (v: string) => (prefs.emergency = v || null),
+  get: () => {
+    const k = emergency.value.appKey;
+    return (k && pools.value.find((r) => vigorPool(r.appKey) === vigorPool(k))?.appKey) || "";
+  },
+  set: (v: string) => chooseEmergency(v || null),
 });
+/** where the Emergency Agent in the plan came from, said beside the picker */
+const emergencyNote = computed(() => {
+  const d = gamePhase.detail.value;
+  if (emergency.value.source === "game" && d) return `From the game's data for ${d.name}. Pick another, or None, to change it.`;
+  if (d && prefs.emergencyPhase === d.id) return d.emergency ? `Your choice for ${d.name}; the game's data names ${phaseAgentName.value}.` : `Your choice for ${d.name}.`;
+  if (d?.emergency && !emergency.value.appKey) return `The game's data names ${phaseAgentName.value} for ${d.name}, who is not on your account.`;
+  return "One resonator a phase gets +1 Vigor. The game names them on the Matrix screen.";
+});
+const phaseAgentName = computed(() => {
+  const a = gamePhase.detail.value?.emergency;
+  return a ? (isKnown(a.appKey) ? nameOf(a.appKey) : a.name) : "";
+});
+/** the app has a character of this key (a resonator it has not released is counted on the card, never named) */
+const KNOWN = new Set(allCharactersList.map((c) => c.key));
+const isKnown = (appKey: string): boolean => KNOWN.has(appKey) || KNOWN.has(keyOf(appKey));
+const ownsPool = (appKey: string): boolean => roster.value.some((r) => vigorPool(r.appKey) === vigorPool(appKey));
+/** open on a wide screen; on a phone it would push the plan off the first screen */
+const phaseOpen = typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(min-width: 1024px)").matches;
 // by form, not by Vigor pool: an Aero Rover with echoes stays when the Spectro one without any is left out
 const excludable = computed(() => roster.value.filter((r) => !prefs.exclude.includes(r.appKey)));
 function onExclude(e: Event): void {
