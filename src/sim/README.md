@@ -7571,3 +7571,45 @@ two found in the tests, and the one change to the page that came of them (the la
 | `cypress/e2e/notFound.cy.ts`, `accountRankingsPhone.cy.ts`: two guards of the floating Ask button | both ran in the v3 screens, where a phone has had Ask in its header since 2026-11-23. One sat behind an `if` that was never true again; the other compared /build-team's Build bar with the header's button at the top of the screen. Both run in the classic screens now, where the floating button still is: the not-found page's search row ends at 300 px and the button starts at 837 (412 px wide), and on /build-team the button's bottom is at 694 px, the Build bar's top at 726 (360 px, 130 % text) |
 | the 32 tests that reach into the dev server | a spec that imports, holds or breaks a file by its `/src/…` address cannot pass against a built site (hashed names, no `/src/`). On `87bb70db`: `backups` 2, `bootHold` 2, `buffFinder` 2, `buildAccount` 1, `buildTeam` 1, `buildTeamErTies` 1, `damageAnatomy` 1, `kit` 2, `optimizerExact` 3, `optimizerRunEnds` 5, `rankingsFloating` 1, `rankingsSoFar` 1, `savedResults` 4, `shellToastsPhone` 1, `toa` 2, `todayAccount` 3. Aimed by hand at the build's own files 30 of them pass there. A gate against the build runs those 16 spec files on a dev server as well (`tmp/devonly-gate.sh` in the batch folder) |
 | `shell/PlusShell.vue` `firstPageIn`, `awaitsNav`; `cypress/e2e/bootHold.cy.ts` | **in the v3 screens the floating Ask button is not drawn before the first page.** Each page draws the nav itself and v3's nav carries Ask (`askDock.ts`), so the floating button, drawn at the mount, stood over the loading frame and left again when the header or the rail arrived: on every page with its own chunk (on a desktop since 2026-11-03, on a phone since 2026-11-23), and on "/" since batch 21 made the calculator a chunk. Per frame on the production build (`tmp/asksweep.py` in the batch folder: 38 addresses in seven windows and UIs): on all 38 in each of the four v3 windows whose nav has an Ask, for 32 to 292 ms; with the rule never, and what is there at rest is the same on all 266 loads. The rule: `firstPageIn` turns true one tick after `router.isReady()` settles, resolved or rejected (the promise `perf/BootHold.vue` waits for). vue-router assigns `currentRoute` before it marks itself ready, so by then the page's nav has mounted and raised `askInRail`: with a header or a rail the button is never drawn, in a v3 window under 720 px tall (no room for Ask in the rail) it comes with the page, and after a first navigation that fails it is drawn, with no nav. The classic screens are not touched (`awaitsNav` is false there from the first render). **The cost:** while the first page's code is still on its way the v3 screens have no Ask to press (Ctrl/Cmd+J still opens the panel); before, the floating one stood there for that wait, and left. A time limit after which it is drawn anyway was set aside: it brings the flash back on every load slower than the limit, and then for seconds. Tests: `bootHold.cy.ts` counts the sampled frames with the floating button on a v3 phone and a v3 desktop, the settled page's included (0; about 610 without the rule), and has the short-window case (never over the frame, there at rest) and the classic case (on top of the frame). Not under a spec: the first navigation that fails (probed on the build: the frame leaves and the button is drawn) |
+
+## Whimpering Wastes (batch 24, lane "wastes", 2026-12-07) — `wastes/`, route `/wastes`
+
+A reference page for the game's second recurring endgame mode (28-day seasons): the season that is running on the
+player's server, read from the game-data feed in the browser (`gameData/`, the README section of the shared layer),
+so it is right on the morning a season changes without a build. No engine, no worker, no account.
+
+- **What it shows, and from where.** The season's number, dates and "resets in …" come from the season list
+  (`WASTES_SEASONS`, shared, once a day). The running season (`whiwa/<n>`, `wastesData.ts` `wastesSeasonResource`,
+  once a day, stored as `wastes:<n>`, family `wastes`, two kept) gives each group ("Respawning Waters: Chasm",
+  "…: Torrents"), each stage's score per rank (`targetScore` × `scoreStage`, B to S, the endless stage to SSS), its
+  rule text, its two halves with their enemies by attribute (the attribute with the most listed names first, and a
+  line "Mostly Havoc: 4 of 8 listed"), the half's own line and listed effects ("Electro RES: Increase Electro RES by
+  20%"), and the tokens' names and rarity. Season 24 decodes to 20,484 characters (the raw answer is 98,910).
+- **What it does not say.** "Listed" is how often the game's data names an enemy for that half: how many are on the
+  field at once, their HP and level are not in the answer and the page does not guess them. The tokens' effects are
+  not in the answer either (nor in the item list: `Parameters` is empty), so only their names show.
+- **The release guard.** The detail is asked for only for the window `currentWindow` gives on the player's server
+  clock (Convene's region preference, the one /today reads: `useConvenePrefs`, the browser's guess while unset; the
+  page's select writes that same preference). The feed's `current` flag is never read; the next season appears only
+  as "Season 25 begins in …". A held copy of a season that has not begun on this server (read on another server's
+  clock) is not shown: the page asks for the current window's season only.
+- **States.** Before the first answer: one line and the room the stages take (70vh), so nothing jumps. Feed down with
+  nothing held: one notice ("The game's data could not be read", Retry = `refresh(true)`), a sentence on what the mode
+  is, and the reset from /today's own anchor for the mode (`today/data/rules.json` "ww" through `cycleWindow`, marked
+  "from the reset schedule"); no detail is asked for without the list. Feed down with a season held: the season, and
+  "Shown as of <ago>: the game's data could not be read just now" with Retry. Between two seasons or past the list's
+  last one: "No season is running on your server now", the next start if the list has one, nothing stale as current.
+  A malformed answer is the feed being down. A full storage only loses the cache (the visit still shows the answer).
+- **Rules kept.** Every string through `plainText`, bound with `{{ }}`; every image through `assetUrl`, decoration
+  only (`alt=""`, fixed 20/32 px boxes), the page reads in full with every image a pixel. The page never names the
+  feed. Decoding bounds every text (a name 80, a rule 1,200 characters) and list (40 enemies a half, 12 stages a
+  group), drops what is not the season asked for, and reads a stored entry back through a checker.
+- **Nav.** Tools+ → Teams, beside the Tower: that section holds five pages since this (`plusPages.test.ts` allows
+  five, `corePages.cy.ts` lets the rail's menu sit up to a row above its button at 1280 × 720, where it now moves up
+  2 px to fit the window).
+- **Tests.** `wastesData.test.ts` (both captured seasons, broken forms, the guard on both servers, the cache);
+  `wastes.cy.ts` (clock pinned: Season 24 in full and 25 never asked for; a minute before and after 2026-12-21 04:00
+  on Asia; America at that moment, with 25 held; feed down, Retry; malformed; held copy as of; past the list; slow
+  feed); `wastesPhone.cy.ts` (412 and 360 px, v3, 130% text, nothing sideways, 44 px targets, a finger scrolls it).
+- **Not here.** Which of the player's teams fits which half: that needs the engine and a model of the mode's scoring,
+  and a wrong recommendation is worse than none.
