@@ -7,6 +7,7 @@
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { SYNTHETIC_ACCOUNT } from "../engine/__fixtures__/syntheticAccount";
 import { rileyHeadless } from "../engine/rileyNode";
+import { ownBuildHash } from "./ownBuildLinks";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 let S: any;
@@ -80,4 +81,30 @@ describe("a tag an older link or saved view wrote", () => {
     expect(mine.show).toMatchObject({ resonator: "Sigrika", on: "rank" });
   });
 
+  it("names the cost's own build as the bare chip alone under every tier: one chip, no second build beside it", () => {
+    // his `splitTag()` alone reads a grant-holding main DPS's standard weapon at the rank of a member without the grant
+    // (`#m=CalcharoS6&tc=s6r5m` listed every team twice); ownBuildLinks.ts hands him the bare name first
+    const byName = new Map([...(M.RESONATOR_NAME_BY_COMPACT as Map<string, string>)].map(([c, n]) => [n, c]));
+    const costOf = (code: string | null): string => code!;
+    for (const cost of costs()) {
+      M.filters.cost = cost;
+      for (const name of leaders) {
+        const m = M.memberNamed(name, true);
+        const b = S.costBuild(m, cost, true);
+        if (!b) continue;
+        const tag = M.joinTag(name, b.sequence, M.weaponPart(m, m.loadout.refinements[b.weapon][b.refine], cost), true);
+        const compact = byName.get(name)! + tag.slice(name.length, -" (main)".length).replace(/ /g, "");
+        const read = new URLSearchParams(ownBuildHash(M, S, `#m=${compact}&tc=${cost}`, costOf).slice(1)).get("m")!;
+        const asTag = read === byName.get(name) ? `${name} (main)` : tag;
+        expect(M.splitTag(asTag), `${tag} at ${cost}`).toEqual({ who: `${name} (main)`, show: null });
+      }
+    }
+  }, SWEEP);
+
+  it("leaves a build of the player's own picking in the link for his reader", () => {
+    const costOf = (code: string | null): string => code!;
+    expect(ownBuildHash(M, S, "#m=CalcharoS2&tc=s6r5mdps", costOf)).toBe("#m=CalcharoS2&tc=s6r5mdps");
+    expect(ownBuildHash(M, S, "#m=Calcharo&tc=s6r5mdps", costOf)).toBe("#m=Calcharo&tc=s6r5mdps");
+    expect(ownBuildHash(M, S, "#m=CalcharoS6&tc=s6r5mdps", costOf)).toBe("#m=Calcharo&tc=s6r5mdps");
+  });
 });

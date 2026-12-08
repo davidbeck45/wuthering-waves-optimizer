@@ -40,6 +40,7 @@ import { spreadOf } from "../display/numberBasis";
 import { rosterOf, type RosterEntry } from "./filterChips";
 import { legacyRoleHash } from "./roleLinks";
 import { COST_CODE } from "../kits/kits";
+import { ownBuildHash } from "./ownBuildLinks";
 import { compareScale, shareText, shareWidth, strengthOf, teamFigureOf, type CompareScale, type TeamMode } from "./compareColumn";
 import { cardMemberOf, mainFirst, tableOrder, teamCards, type CardMember, type RunRowLike, type TeamCard } from "./phoneCards";
 import { buildRotationList, type ReportLike, type RotList, type RotRunLike } from "./rotationList";
@@ -1501,6 +1502,9 @@ function applyHashSettled(): boolean {
   const M = mods!.model;
   // a link written before his 87afee7 roles (`r=Cartethyia`, `x=Lily`), read in his roles first (roleLinks.ts)
   translateLegacyLink();
+  // an older link's Main DPS build that is the tier's own, as the bare chip his reader would mistake (ownBuildLinks.ts)
+  const own = ownBuildHash(M, mods!.solver, location.hash, costOfCode);
+  if (own !== location.hash) history.replaceState(history.state, "", `${location.pathname}${location.search}${own}`);
   const changed: boolean = M.applyHash();
   // a team page reads its team off `t=`, whatever the filters say
   if (M.hashTeam()) return changed;
@@ -1555,6 +1559,9 @@ function translateLegacyLink(): void {
   history.replaceState({ ...(state ?? {}), [ROLES_READ]: 1 }, "", `${location.pathname}${location.search}${next}`);
   if (moved) void syncRouter();
 }
+/** A `tc=` code as his full Team Cost, his default where there is none. */
+const costOfCode = (code: string | null): string =>
+  code === "mine" ? "mine" : Object.keys(COST_CODE).find((c) => COST_CODE[c] === (code ?? "")) ?? "s0r1";
 /** The history-state key marking an entry whose address this page has already read in Riley's roles. */
 const ROLES_READ = "wtRolesRead";
 
