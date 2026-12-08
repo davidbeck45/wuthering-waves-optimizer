@@ -56,10 +56,13 @@
             <RouterLink to="/rankings" class="td-eg__name td-eg__name--link">{{ m.rule.name }}</RouterLink>
             <div class="td-eg__detail">
               {{ m.rule.cycle }}
-              <template v-if="m.phaseNumber"> · Phase {{ m.phaseNumber }} of {{ m.phases }}</template>
-              <!-- the game's own name for the phase; before it is known its room is kept (no wrap when it lands) -->
-              <span v-if="m.phaseNumber && m.phaseName" :title="FEED_PHASE_TITLE" data-test-today-matrix-phase> · {{ m.phaseName }}</span
-              ><span v-else-if="m.phaseNumber" class="td-eg__room" aria-hidden="true"> · S0 Phase 0</span>
+              <!-- the phase once: the game's own name for it with the count ("S2 Phase 3 of 4"), else the count alone, whose
+                   room for the name's prefix is kept (no wrap when it lands) -->
+              <template v-if="m.phaseNumber">
+                ·
+                <span v-if="m.phaseName" :title="FEED_PHASE_TITLE" data-test-today-matrix-phase>{{ phaseLabel(m.phaseName, m.phaseNumber, m.phases) }}</span>
+                <template v-else>Phase {{ m.phaseNumber }} of {{ m.phases }}<span class="td-eg__room" aria-hidden="true"> S0</span></template>
+              </template>
             </div>
           </div>
           <div v-if="m.endMs && !m.overdue" class="td-row__when">
@@ -151,6 +154,11 @@ const FEED_TITLE = "Season dates from the game's own data, on your server's cloc
 const pct = (x: number) => `${Math.round(x * 1000) / 10}%`;
 
 /** a mode's page exists in this build (the ToA planner lives in another track until it is merged) */
+/** "S2 Phase 3" + 3 of 4 → "S2 Phase 3 of 4"; a name spelled otherwise ("S1 Stage II") keeps its count beside it */
+function phaseLabel(name: string, n: number, of: number): string {
+  return new RegExp(`\\b${n}$`).test(name) ? `${name} of ${of}` : `${name} (${n} of ${of})`;
+}
+
 function hasRoute(path: string | null): boolean {
   return !!path && isAppRoute(router, path);
 }

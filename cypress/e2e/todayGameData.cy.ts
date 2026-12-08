@@ -149,7 +149,9 @@ describe("Today: the endgame seasons from the game data", () => {
     cy.get('[data-test-today-cycle="matrix"]').should("contain.text", "Phase 3 of 4").and("contain.text", "3.8 update");
     cy.get('[data-test-today-cycle="matrix"]').then(($r) => cy.wrap($r[0]!.getBoundingClientRect().height).as("m"));
     cy.wait("@dpmatrix");
-    cy.get("[data-test-today-matrix-phase]").should("have.text", " · S2 Phase 3");
+    // the phase reads once: the game's name with the count, not "Phase 3 of 4 · S2 Phase 3"
+    cy.get("[data-test-today-matrix-phase]").should("have.text", "S2 Phase 3 of 4");
+    cy.get('[data-test-today-cycle="matrix"] .td-eg__detail').should(($d) => expect((($d[0] as HTMLElement).innerText.match(/Phase/g) ?? []).length).to.eq(1));
     cy.get('[data-test-today-cycle="matrix"]').should("contain.text", "Phase 3 of 4").and("contain.text", "3.8 update");
     cy.get<number>("@m").then((h) => cy.get('[data-test-today-cycle="matrix"]').should(($r) => expect($r[0]!.getBoundingClientRect().height).to.be.closeTo(h, 0.5)));
   });
