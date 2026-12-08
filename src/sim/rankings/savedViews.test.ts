@@ -31,6 +31,17 @@ describe("viewMatches: which saved /rankings view is on screen", () => {
     expect(viewMatches("#tc=s6r5ms2&r=PhrolovaS2R1", "#r=PhrolovaS2R1,PhrolovaS6R5&tc=s6r5ms2")).toBe(false);
   });
 
+  it("reads a view saved with builds as the bare chip his 1cf521c writes", () => {
+    // since his 1cf521c a chip is the bare resonator in a role, and the page writes it bare whatever the view saved
+    expect(viewMatches("#tc=s6r5m&m=CalcharoS6", "#m=Calcharo&tc=s6r5m")).toBe(true);
+    expect(viewMatches("#tc=s6r5ms2&r=PhrolovaS2R1,PhrolovaS6R5", "#r=Phrolova&tc=s6r5ms2")).toBe(true);
+    expect(viewMatches("#tc=s2m&m=Sigrika%20R1", "#m=Sigrika&tc=s2m")).toBe(true);
+    // a build the view picked beside the chip reads back with its cost chip (`c=`): another parameter, another view
+    expect(viewMatches("#tc=s6r5&m=CalcharoS2", "#m=Calcharo&tc=s6r5")).toBe(true);
+    expect(viewMatches("#tc=s6r5&m=Calcharo", "#c=CalcharoS2&m=Calcharo&tc=s6r5")).toBe(false);
+    expect(viewMatches("#m=Calcharo", "#m=Cartethyia")).toBe(false);
+  });
+
   it("keeps different views apart", () => {
     expect(viewMatches("#tc=s6r5&r=CartethyiaS6", "#tc=s6r5&r=CartethyiaS0")).toBe(false);
     expect(viewMatches("#tc=s6r5&r=Cartethyia", "#tc=r1&r=CartethyiaS0")).toBe(false);

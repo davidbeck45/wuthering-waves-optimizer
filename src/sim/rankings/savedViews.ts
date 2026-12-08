@@ -37,14 +37,17 @@ export function viewMatches(saved: string, now: string): boolean {
     const [ka, va = ""] = kv.split("="), [kb, vb = ""] = pb[i]!.split("=");
     if (ka !== kb || !RESONATOR_PARAMS.has(ka!)) return false;
     // since his c37c7f4 the page settles a bare name to the tier's build ("CartethyiaS6R5", "CartethyiaR1"), and to two
-    // builds where the tier's upgrade goes to one main DPS ("PhrolovaS2R1,PhrolovaS6R5", costTags.ts): the entries are
+    // builds where the tier's upgrade goes to one main DPS ("PhrolovaS2R1,PhrolovaS6R5", plus's costTags.ts until 1cf521c): the entries are
     // read resonator by resonator, in any order
     const kept = byOwner(va), shown = byOwner(vb);
     if (kept.size !== shown.size) return false;
     return [...kept].every(([owner, was]) => {
       const is = shown.get(owner);
       if (!is) return false;
-      return (was.size === 1 && was.has(owner)) || (was.size === is.size && [...was].every((t) => is.has(t)));
+      // since his 1cf521c the page writes a chip bare ("Calcharo") whatever builds the view saved ("CalcharoS6"); a build
+      // the view picked beside the chip reads back with its cost chip (`c=`), another parameter, so it is told apart there
+      return (was.size === 1 && was.has(owner)) || (is.size === 1 && is.has(owner))
+        || (was.size === is.size && [...was].every((t) => is.has(t)));
     });
   });
 }
