@@ -39,6 +39,45 @@ export const TAG_LABELS: Record<WhatsNewTag, string> = {
 export const WHATS_NEW: readonly WhatsNewEntry[] = [
   // ==== ADD NEW ENTRIES HERE, newest first (one block per release day, format in the header above) ====
 
+  // ---- 2026-12-07, batch 24: the game's own data, read live in the browser (src/sim/gameData) and by the Tower's
+  //      generator. If the batch ships on another day, these four entries take that day's date first.
+  {
+    id: "toa-season-43",
+    date: "2026-12-07",
+    title: "Tower of Adversity: Season 43",
+    text: "The Tower check has this season's floors, enemies, effects and crest goals. The HP sheet has no figures for it yet, so the floor HP and every enemy's resistances come from the game's own data, where Tower enemies resist 20% of every attribute and 60% of their own (the check used to assume 10% and 40%).",
+    where: "Tools+ menu › Tower check",
+    link: "/endgame",
+    tag: "data",
+  },
+  {
+    id: "whimpering-wastes-page",
+    date: "2026-12-07",
+    title: "Whimpering Wastes",
+    text: "A page for the season that is running on your server, read from the game's data on the day it changes: every stage's rule, the score each rank needs, and each half's enemies grouped by attribute. When the game's data cannot be read it says so and still tells you when the mode resets.",
+    where: "Tools+ menu › Whimpering Wastes",
+    link: "/wastes",
+    tag: "page",
+  },
+  {
+    id: "matrix-running-phase",
+    date: "2026-12-07",
+    title: "The Matrix plan knows this phase",
+    text: "The Matrix plan reads the running phase from the game's data: its Emergency Agent is filled in for you (your own pick still wins), and a card under the plan lists this phase's Matrix Buffs, Power Circuits, the score each rank needs and the bosses by round.",
+    where: "Tools+ menu › Matrix plan",
+    link: "/matrix",
+    tag: "better",
+  },
+  {
+    id: "today-game-season-dates",
+    date: "2026-12-07",
+    title: "Today reads the game's own season dates",
+    text: "The Tower of Adversity and Whimpering Wastes rows take their dates and season numbers from the game's data, so the Wastes row now says which season it is, and the Endstate Matrix row names its phase the way the game does. The Wastes row opens the new Whimpering Wastes page.",
+    where: "Tools+ menu › Today",
+    link: "/today",
+    tag: "better",
+  },
+
   // ---- 2026-12-06, batch 22: the afternoon upstream watch. Riley's three commits of 3 and 4 December (87afee7): a
   //      fight is 4 rotations, his table reads DPR or DPS, a filter names a role, Aalto's kit, five Matrix pieces out.
   //      If the batch ships on another day, these five entries take that day's date first.
