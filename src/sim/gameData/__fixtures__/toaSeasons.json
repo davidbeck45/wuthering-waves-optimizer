@@ -1,0 +1,44 @@
+{
+ "seasons": [
+  {
+   "id": 39,
+   "name": "Season 39",
+   "areas": 3,
+   "start": "2026-08-17",
+   "finish": "2026-09-14",
+   "current": false
+  },
+  {
+   "id": 40,
+   "name": "Season 40",
+   "areas": 3,
+   "start": "2026-09-14",
+   "finish": "2026-10-12",
+   "current": false
+  },
+  {
+   "id": 41,
+   "name": "Season 41",
+   "areas": 3,
+   "start": "2026-10-12",
+   "finish": "2026-11-09",
+   "current": false
+  },
+  {
+   "id": 42,
+   "name": "Season 42",
+   "areas": 3,
+   "start": "2026-11-09",
+   "finish": "2026-12-07",
+   "current": true
+  },
+  {
+   "id": 43,
+   "name": "Season 43",
+   "areas": 3,
+   "start": "2026-12-07",
+   "finish": "2027-01-04",
+   "current": false
+  }
+ ]
+}

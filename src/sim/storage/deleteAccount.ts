@@ -156,6 +156,7 @@ export const STORAGE_RULES: readonly StorageRule[] = [
   // ---- public data and bookkeeping
   { key: "wtplus:convene:banners", area: "local", fate: "stays", backup: "cache", why: "a copy of the public banner notices" },
   { key: "wtplus:today:news:v1", area: "local", fate: "stays", backup: "cache", why: "a copy of the public news" },
+  { key: "wtplus:gameData:v1:", prefix: true, area: "local", fate: "stays", backup: "cache", why: "copies of the game's public season data (the Tower, the Whimpering Wastes, the Matrix), read again when a day old" },
   { key: "wtplus:savedResults:clearedAt", area: "local", fate: "stays", backup: "marker", why: "when saved results were last cleared: Delete sets it" },
   { key: "wtplus:account:deletedAt", area: "local", fate: "stays", backup: "marker", why: "when Delete your data last ran, in any tab: the other tabs drop their own copies when they see it" },
   { key: "wtplus:account:deleteSeen", area: "session", fate: "stays", backup: "session", why: "the last Delete this tab has acted on" },

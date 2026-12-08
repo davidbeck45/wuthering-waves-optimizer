@@ -1,0 +1,50 @@
+[
+ {
+  "Id": 3705,
+  "start": "2026-11-02",
+  "finish": "2026-11-09",
+  "current": false
+ },
+ {
+  "Id": 3706,
+  "start": "2026-11-09",
+  "finish": "2026-11-16",
+  "current": true
+ },
+ {
+  "Id": 3801,
+  "start": "2026-11-16",
+  "finish": "2026-11-23",
+  "current": false
+ },
+ {
+  "Id": 3802,
+  "start": "2026-11-23",
+  "finish": "2026-11-30",
+  "current": false
+ },
+ {
+  "Id": 3803,
+  "start": "2026-11-30",
+  "finish": "2026-12-07",
+  "current": false
+ },
+ {
+  "Id": 3804,
+  "start": "2026-12-07",
+  "finish": "2026-12-14",
+  "current": false
+ },
+ {
+  "Id": 3805,
+  "start": "2026-12-14",
+  "finish": "2026-12-21",
+  "current": false
+ },
+ {
+  "Id": 3806,
+  "start": "2026-12-21",
+  "finish": "2026-12-28",
+  "current": false
+ }
+]

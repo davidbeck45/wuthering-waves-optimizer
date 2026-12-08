@@ -1,0 +1,37 @@
+[
+ {
+  "Season": 21,
+  "Name": "Season 21",
+  "start": "2026-08-30",
+  "finish": "2026-09-27",
+  "current": false
+ },
+ {
+  "Season": 22,
+  "Name": "Season 22",
+  "start": "2026-09-27",
+  "finish": "2026-10-26",
+  "current": false
+ },
+ {
+  "Season": 23,
+  "Name": "Season 23",
+  "start": "2026-10-26",
+  "finish": "2026-11-23",
+  "current": false
+ },
+ {
+  "Season": 24,
+  "Name": "Season 24",
+  "start": "2026-11-23",
+  "finish": "2026-12-21",
+  "current": true
+ },
+ {
+  "Season": 25,
+  "Name": "Season 25",
+  "start": "2026-12-21",
+  "finish": "2027-01-18",
+  "current": false
+ }
+]

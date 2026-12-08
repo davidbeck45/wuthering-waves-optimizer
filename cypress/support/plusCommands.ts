@@ -60,6 +60,20 @@ beforeEach(() => {
     headers: { "content-type": "image/png", "access-control-allow-origin": "*", "cache-control": "no-store" },
     body: pixel(),
   });
+  // The game-data feed (src/sim/gameData) is that site's API, on a second host and a third for images. A spec never
+  // reaches it either: its images are the pixel, and its JSON is a 503 at once on both hosts — the feed being down,
+  // which is the state every page must work in (it falls back to what the build ships). A spec about the feed
+  // registers its own answer from src/sim/gameData/__fixtures__ (a later intercept wins over these).
+  for (const host of ["https://api-v2.encore.moe/resource/**", "https://s3-storage-api.encore.moe/**"]) {
+    cy.intercept(host, {
+      statusCode: 200,
+      headers: { "content-type": "image/png", "access-control-allow-origin": "*", "cache-control": "no-store" },
+      body: pixel(),
+    });
+  }
+  for (const api of ["https://api-v2.encore.moe/api/**", "https://api.encore.moe/en/**"]) {
+    cy.intercept(api, { statusCode: 503, headers: { "access-control-allow-origin": "*", "cache-control": "no-store" }, body: "" });
+  }
 });
 
 // Cypress's own extension point. The base no-unused-vars rule does not read TS type declarations (the namespace and

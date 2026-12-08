@@ -1,0 +1,7 @@
+{
+ "error": true,
+ "url": "https://api-v2.encore.moe/api/en/new",
+ "statusCode": 404,
+ "statusMessage": "New content data not found",
+ "message": "New content data not found"
+}
