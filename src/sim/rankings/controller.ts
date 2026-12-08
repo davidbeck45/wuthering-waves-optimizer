@@ -38,7 +38,7 @@ import { importTeamFromRankings, notInApp, type ImportResult } from "./importFro
 import { runSync, type SolvedBest, type SyncReport, type TeamLike } from "./syncTeams";
 import { spreadOf } from "../display/numberBasis";
 import { rosterOf, type RosterEntry } from "./filterChips";
-import { legacyRoleHash } from "./roleLinks";
+import { legacyRoleHash, markRoles } from "./roleLinks";
 import { COST_CODE } from "../kits/kits";
 import { ownBuildHash } from "./ownBuildLinks";
 import { compareScale, shareText, shareWidth, strengthOf, teamFigureOf, type CompareScale, type TeamMode } from "./compareColumn";
@@ -1171,6 +1171,7 @@ let routerSyncing = false;
  *  link first rewrites the current history entry to that stale URL — and Back came out on a filter-less
  *  page. Bring the router's location up to date after every filter change instead. */
 async function syncRouter(): Promise<void> {
+  keepRoleMark();
   if (!router || router.currentRoute.value.hash === location.hash) return;
   routerSyncing = true;
   try {
@@ -1562,6 +1563,19 @@ function translateLegacyLink(): void {
 /** A `tc=` code as his full Team Cost, his default where there is none. */
 const costOfCode = (code: string | null): string =>
   code === "mine" ? "mine" : Object.keys(COST_CODE).find((c) => COST_CODE[c] === (code ?? "")) ?? "s0r1";
+/** Since his 1cf521c his `syncHash()` writes a With (sub) chip bare on every tier (`#r=Phrolova&tc=s6r5ms2`, was
+ *  `r=PhrolovaS2R1`), and drops plus's `rl=1`: copied, saved or bookmarked, that address is an old link to
+ *  translateLegacyLink(), which reads a bare `r=` name who leads somewhere as the main DPS (39 led teams in place of
+ *  the 16 Phrolova joins). The mark goes back on the address (roleLinks.ts `markRoles`) whenever it holds an `r=` and
+ *  no role parameter of his, so the address on screen opens what it shows. */
+function keepRoleMark(): void {
+  if (!location.hash) return;
+  const before = new URLSearchParams(location.hash.slice(1));
+  const marked = markRoles(before);
+  if (marked.toString() === before.toString()) return;
+  const next = `#${marked.toString().replace(/%2C/g, ",")}`;
+  history.replaceState(history.state, "", `${location.pathname}${location.search}${next}`);
+}
 /** The history-state key marking an entry whose address this page has already read in Riley's roles. */
 const ROLES_READ = "wtRolesRead";
 
