@@ -9,7 +9,7 @@ const H = 3_600_000;
  *  began an hour ago in Asia, and America still has 12 hours of Season 42 */
 const SEASON_43_ASIA = Date.UTC(2026, 11, 6, 21, 0);
 
-function seed(server: "asia" | "america") {
+function seed(server: "asia" | "america" | "europe") {
   return {
     onBeforeLoad(win: Window) {
       const settings = JSON.parse(win.localStorage.getItem("settings") ?? "{}");
@@ -158,4 +158,24 @@ describe("Today: the endgame seasons from the game data", () => {
     cy.get('[data-test-today-cycle="matrix"]').should("contain.text", "Phase 3 of 4").and("contain.text", "3.8 update");
     cy.get<number>("@m").then((h) => cy.get('[data-test-today-cycle="matrix"]').should(($r) => expect($r[0]!.getBoundingClientRect().height).to.be.closeTo(h, 0.5)));
   });
+
+  // second check: the Wastes season turns at 04:00 server time while the page stays open; the Tower's does not
+  for (const [server, off] of [["asia", 8], ["europe", 1]] as const) {
+    it(`${server} server, the page open across 2026-12-21 04:00: the Wastes row moves to Season 25 without a reload, the Tower row stays`, () => {
+      cy.clock(Date.UTC(2026, 11, 21, 3, 59) - off * 3_600_000, ["Date", "setInterval", "clearInterval"]);
+      newsDown();
+      feedAnswers();
+      cy.visit("/today", seed(server));
+      cy.wait(["@toa", "@whiwa"]);
+      row("ww").find("[data-test-today-cycle-source]").should("have.attr", "data-test-today-cycle-source", "feed");
+      row("ww").should("contain.text", "Season 24").and("contain.text", "Nov 23");
+      row("toa").should("contain.text", "Season 43");
+      row("toa").find(".td-num").invoke("text").as("toaDates");
+      cy.tick(2 * 60_000);
+      row("ww").should("contain.text", "Season 25").and("not.contain.text", "Season 24").and("contain.text", "Dec 21 →");
+      row("ww").find("[data-test-today-cycle-source]").should("have.attr", "data-test-today-cycle-source", "feed");
+      row("toa").should("contain.text", "Season 43");
+      cy.get<string>("@toaDates").then((d) => row("toa").find(".td-num").should("have.text", d));
+    });
+  }
 });
