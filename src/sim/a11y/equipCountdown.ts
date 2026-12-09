@@ -13,6 +13,7 @@ import { announce } from "./announcer";
 const CANCEL = "[data-test-loadout-equip-cancel]";
 const PENDING = "[data-test-loadout-equip-pending]";
 
+// eslint-disable-next-line no-unused-vars -- parameter names of a type
 let installed: { doc: Document; onClick: (e: Event) => void; onKey: (e: KeyboardEvent) => void } | null = null;
 
 const lostFocus = (doc: Document): boolean => !doc.activeElement || doc.activeElement === doc.body;

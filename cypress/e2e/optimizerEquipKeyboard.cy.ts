@@ -18,7 +18,8 @@ describe("Optimizer Equip countdown from the keyboard", () => {
     cy.get('[data-test-workspace-avatar="Augusta"]').should("exist");
     cy.get('[data-test-calculator-nav="optimizer"]').click();
     cy.get("[data-test-optimizer-workspace]").should("be.visible");
-    cy.wait(300); // his own spec's settle before Run (the buff panels emit their state first)
+    // eslint-disable-next-line cypress/no-unnecessary-waiting -- his own spec's settle before Run (the buff panels emit their state first)
+    cy.wait(300);
     cy.get("[data-test-optimizer-workspace-optimize-btn]").click();
     cy.get("[data-test-optimizer-workspace-spotlight]", { timeout: 30000 }).should("be.visible");
 
@@ -41,6 +42,7 @@ describe("Optimizer Equip countdown from the keyboard", () => {
     cy.get("[data-test-loadout-equip-pending]", { timeout: 1000 }).should("not.exist");
     cy.focused().should("contain.text", "Equip loadout");
     // the equip was stopped: past the 3 seconds the button still offers it
+    // eslint-disable-next-line cypress/no-unnecessary-waiting -- proves the absence of an equip at 3 s, as his spec does
     cy.wait(3500);
     cy.get("[data-test-optimizer-workspace-equip-btn]").should("not.be.disabled").and("contain.text", "Equip loadout");
   });

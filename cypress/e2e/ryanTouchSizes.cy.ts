@@ -32,12 +32,14 @@ describe("Ryan's new controls on a phone", () => {
     cy.get('[data-test-calculator-mobile-nav="team"]', { timeout: 30000 }).click({ force: true });
     cy.selectTeamBuffsSlotCharacter(1, "Shorekeeper");
     cy.get("[data-test-current-team-save]").click();
-    cy.get("[data-test-current-team-name-input]").clear().type("Healer");
+    cy.get("[data-test-current-team-name-input]").clear();
+    cy.get("[data-test-current-team-name-input]").type("Healer");
     cy.get("[data-test-current-team-name-confirm]").click();
     cy.get("[data-test-current-team-saved]").should("be.visible");
     // a second team, so the first row shows Apply (the current one shows "Current")
     cy.get("[data-test-current-team-save-as-new]").click();
-    cy.get("[data-test-current-team-name-input]").clear().type("Second");
+    cy.get("[data-test-current-team-name-input]").clear();
+    cy.get("[data-test-current-team-name-input]").type("Second");
     cy.get("[data-test-current-team-name-confirm]").click();
     cy.get("[data-test-workspace-split-toggle]").filter(":visible").first().click();
     cy.get("[data-test-my-teams-row]").should("have.length", 2);
