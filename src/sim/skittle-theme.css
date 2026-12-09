@@ -622,3 +622,15 @@ html[data-theme] .pop .c.member {
 .skittle-root .c.lbl {
   color: var(--ink-2);
 }
+
+/* (batch 26 check-page) His team page shows a run's `warning` (an Energy Regen floor the build misses, page/detail.ts)
+   in the same <pre class="loading-error pageerror"> as a page error, so the red error box above drew it on every
+   Shorekeeper team under My builds: a team that runs fine read as a failed page. His real page error (syncPageError in
+   page/loading.ts) carries an `.error-text` span; the warning carries none, so it reads as a note here. */
+.skittle-root .rtables > .loading-error.pageerror:not(:has(.error-text)) {
+  border: 1px solid var(--line-2);
+  border-left: 3px solid var(--amber);
+  background: var(--surface-2);
+  color: var(--ink);
+  cursor: auto;
+}
