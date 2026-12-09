@@ -1,4 +1,5 @@
 // Wuthering Tools+: which saved /rankings view (RankingsAccountBar.vue, `wtplus:rankings:views`) the page is showing.
+import { markRoles } from "./roleLinks";
 
 /** The hash parameters that name resonators, which Riley's e7a10a9 suffixed with a chain level (`r=CartethyiaS6`) and
  *  his c37c7f4 with a build (`r=CartethyiaS6R5`); his 87afee7 split them by role (`m=`, `r=`, `xm=`, `xr=`). */
@@ -28,7 +29,10 @@ function byOwner(list: string): Map<string, Set<string>> {
  * level matches that resonator at any level (the tier, `tc=`, is compared as it is). Everything else must be equal.
  */
 export function viewMatches(saved: string, now: string): boolean {
-  const a = canonHash(saved), b = canonHash(now);
+  // a With (sub) view saved before batch 26 reads `r=CiacconaR1` with no role mark: the page opens it with plus's `rl=1`
+  // put back (controller.ts keepRoleMark), so both hashes are read with the same mark
+  const marked = (h: string): string => canonHash(markRoles(new URLSearchParams(h.replace(/^#/, ""))).toString());
+  const a = marked(saved), b = marked(now);
   if (a === b) return true;
   const pa = a ? a.split("&") : [], pb = b ? b.split("&") : [];
   if (pa.length !== pb.length) return false;

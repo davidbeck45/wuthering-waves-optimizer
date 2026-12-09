@@ -42,6 +42,14 @@ describe("viewMatches: which saved /rankings view is on screen", () => {
     expect(viewMatches("#m=Calcharo", "#m=Cartethyia")).toBe(false);
   });
 
+  it("reads a With (sub) view saved before batch 26 (no role mark) as the page that puts rl=1 back", () => {
+    // production d22f5b35 saves a With (sub) chip as `#r=CiacconaR1&tc=s2m`; this head opens it as below
+    expect(viewMatches("#r=CiacconaR1&tc=s2m", "#r=Ciaccona&tc=s2m&rl=1")).toBe(true);
+    expect(viewMatches("#r=Ciaccona&rl=1&tc=s2m", "#r=Ciaccona&tc=s2m&rl=1")).toBe(true);
+    // a Main DPS view is not a With (sub) one
+    expect(viewMatches("#m=Ciaccona&tc=s2m", "#r=Ciaccona&tc=s2m&rl=1")).toBe(false);
+  });
+
   it("keeps different views apart", () => {
     expect(viewMatches("#tc=s6r5&r=CartethyiaS6", "#tc=s6r5&r=CartethyiaS0")).toBe(false);
     expect(viewMatches("#tc=s6r5&r=Cartethyia", "#tc=r1&r=CartethyiaS0")).toBe(false);
