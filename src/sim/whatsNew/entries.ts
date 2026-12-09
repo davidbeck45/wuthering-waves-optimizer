@@ -41,6 +41,15 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
 
   // ---- 2026-12-08
   {
+    id: "rankings-pickers-on-top",
+    date: "2026-12-08",
+    title: "Team rankings: the pickers open on top",
+    text: "On a computer window too narrow for the filters beside the table, the Settings box and the search drew over the Main DPS, With and Without pickers, Views and How to read. They now open on top, and the Settings box keeps its own width with the search beside it instead of spreading across the page.",
+    where: "Tools+ menu › Team rankings › Main DPS +",
+    link: "/rankings",
+    tag: "fix",
+  },
+  {
     id: "rankings-stuck-loading-box",
     date: "2026-12-08",
     title: "Team rankings: no loading box stuck on screen",
