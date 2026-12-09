@@ -7843,3 +7843,28 @@ so it is right on the morning a season changes without a build. No engine, no wo
   three-button confirm (Discard · Cancel · Save first) wraps (Discard started off-screen); c) a My teams row keeps
   the name readable. Spec: `savedTeamsPhone.cy.ts`. `optimizerRunEnds.cy.ts` presses Equip with his
   `cy.equipOptimizerLoadout`.
+
+## Riley's bare chips (batch 26, lane "page", 2026-12-08) — `rankings/controller.ts`, `ownBuildLinks.ts`, `savedViews.ts`
+
+His 1cf521c "fix filters" made a resonator chip the bare resonator in one role ("Sigrika (main)", "Phrolova") on every
+tier: `teamWanted()` reads `included(memberBare(m))`, an exact lookup with no level or weapon. A build beside the cost's
+own is a **cost chip** (`filters.scoped`, link `c=`), a hidden build a key in `buildFilters` (link `xb=`), and his
+`applyHash()` reads an older tag through `splitTag()` (its chip, plus a cost chip where the build is not the cost's own).
+He removed `settleLevels()`, `syncTagShows()`, `costTag()`, `carryTags()`, `showTags()`. This supersedes the sections
+above on "a resonator filter is a build", "two builds where the grant goes to one main DPS" and costTags.ts.
+
+- **costTags.ts is gone** with its 12 tests: there is no build in a chip to mend, settle or carry across a tier.
+  `chips.engine.test.ts` keeps the promises against his model (a Main DPS chip lists ≥ 1 team they lead on every tier
+  where one is fieldable, only led teams; a Without hides them; an older tag reads as its chip).
+- `dropUnreleasedNow()` (was `settleLevelsNow()`) drops what the Unreleased switch forbids, now also an unreleased
+  resonator's chip and hidden build: his page keeps a chip for anyone his list does not field.
+- **ownBuildLinks.ts**: an older `m=` / `xm=` token that was one of the tier's cost builds of the main DPS (holding the
+  grant or not), or that build's weapon at a level out of their reach (production settled it), is written as the bare
+  name before his reader. His `tagWeapon()` reads a bare standard weapon at the non-holder's rank, so
+  `#m=CalcharoS6&tc=s6r5m` listed every team twice and `#m=Sigrika%20R1&tc=s2m` 44 rows for production's 22. Another
+  weapon stays, for his reader, as a cost chip.
+- **keepRoleMark()** (controller, in `syncRouter()`): his `syncHash()` writes a With (sub) chip bare (`#r=Phrolova`) and
+  drops plus's `rl=1`, and roleLinks.ts reads a bare `r=` leader as an old link's main DPS: the address on screen,
+  opened fresh, listed Phrolova's 39 led teams for the 16 joined. The mark goes back on an address with `r=` and no role
+  parameter of his.
+- `savedViews.ts` `viewMatches()`: a view saved with builds matches the bare chip on screen.
