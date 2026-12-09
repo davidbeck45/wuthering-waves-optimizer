@@ -252,6 +252,15 @@ describe("the diff", () => {
     expect(gearDiff("Cartethyia", before().payload.members[0], before().payload.members[0]).identical).toBe(true);
   });
 
+  it("names a switch of Ryan's saved team in words, never by its field name (batch 26, ADR 0063)", () => {
+    const rec = (activeTeamId: string | null) => ({ ...JSON.parse(JSON.stringify(characters.Cartethyia)), activeTeamId });
+    const a = versionOf("Cartethyia", rec("team-a"), echoes, "manual", T0).payload.members[0];
+    const b = versionOf("Cartethyia", rec(null), echoes, "manual", T0 + 1).payload.members[0];
+    const d = gearDiff("Cartethyia", a, b);
+    expect(d.settings).not.toContain("activeTeamId");
+    expect(d.settings).toContain("the saved team in use");
+  });
+
   it("calls a reordered echo moved, not changed", () => {
     const m = before().payload.members[0];
     const swapped = clone(m);

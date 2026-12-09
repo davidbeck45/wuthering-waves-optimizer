@@ -45,6 +45,8 @@ const SETTING_NAME: Record<string, string> = {
   buffs: "buff toggles",
   customBuffs: "custom buffs",
   teamBuffs: "the Team Buffs panel",
+  // Ryan's saved teams (#757, ADR 0063): which saved team the build uses is build data, so a version carries it
+  activeTeamId: "the saved team in use",
   weaponPassives: "weapon passive settings",
   echoSetPassives: "set passive settings",
   resonanceChains: "sequence nodes",
