@@ -67,6 +67,7 @@ import { isV3UiEnabled } from "../../utils/uiVersion";
 import { PLUS_PAGES } from "./plusPages";
 import { focusReturn, installSkipLink, isPlusPath, markMain, setPlusScope } from "../a11y/shellA11y";
 import { installAnnouncer } from "../a11y/announcer";
+import { installEquipFocus } from "../a11y/equipCountdown";
 import { installCalculatorPlus } from "../calculator/install";
 import BootHold from "../perf/BootHold.vue";
 
@@ -312,6 +313,7 @@ let stopToastAnnouncer: (() => void) | null = null;
 let stopDropdownEscape: (() => void) | null = null;
 onMounted(() => {
   installAnnouncer(); // the two screen-reader regions every page speaks through (a11y/announcer.ts)
+  installEquipFocus(); // Ryan's 3-second Equip: focus to its Cancel and back, said aloud (a11y/equipCountdown.ts)
   stopToastAnnouncer = installToastAnnouncer(useToast().toasts); // every toast is read out (toastAnnouncer.ts)
   stopDropdownEscape = installDropdownEscape(document); // Escape closes the chrome's dropdowns (dropdownEscape.ts)
   stopCalculatorPlus = installCalculatorPlus();
