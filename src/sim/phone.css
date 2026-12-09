@@ -2609,3 +2609,20 @@ html.wt-ai-docked #wt-app .contain {
     margin-inline-start: auto;
   }
 }
+
+/* § 49. Ryan's new small controls at a phone's finger size (batch 26, 2026-12-08, check-ryan). His My teams rows
+       (TeamBuffsMyTeams.vue: Apply, Delete, "▸ Buffs (N)") and the Teams page's Move left / Move right
+       (TeamRotationTeamEditor.vue, #761) are `btn-xs`: 31 px at 412 px and 130 % text, where § 33 gives a plus page's
+       `btn-xs` 40 px. Same rule, on these controls only (his other pages keep his look). David's call; the revert is
+       this section. */
+@media (max-width: 767px) {
+  [data-test-my-teams-row] .btn.btn-xs,
+  [data-test-team-rotation-slot] .btn.btn-xs[data-test-team-rotation-slot-move-left],
+  [data-test-team-rotation-slot] .btn.btn-xs[data-test-team-rotation-slot-move-right] {
+    height: auto;
+    min-height: max(40px, 2rem);
+  }
+  [data-test-team-rotation-slot] .btn.btn-xs.btn-square:is([data-test-team-rotation-slot-move-left], [data-test-team-rotation-slot-move-right]) {
+    width: max(40px, 2rem);
+  }
+}
