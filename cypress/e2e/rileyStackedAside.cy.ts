@@ -1,10 +1,13 @@
 // Wuthering Tools+ (2026-12-08): Riley's filter column stacked above the table, on a window too narrow to fit it
-// beside the table (David's desktop at 150 % is about 1,257 px). Two things went wrong there:
+// beside the table (David's desktop at 150 % is about 1,257 px). Three things went wrong there:
 // - /rankings: his column is a sticky layer at 41 (skittle-theme.css) and the account bar a layer at 30, so his Settings
 //   box and search drew over the bar's Main DPS / With / Without pickers, Views and "how to read" (RankingsAccountBar.vue
 //   `.wt-account-bar--open`).
 // - /rankings: one column made his Settings box as wide as the table, two switches in an 892 px box, with the search
 //   under it (skittle-theme.css, his grid from 768 px up).
+// - the Tier list's Board: the table is hidden, his sidefit.ts measured it at 0 px and set the column to that, and the
+//   Settings and Tierlist boxes came out 22 px wide, a word a line; the Table after the Board kept that width
+//   (RileyPageHost.vue).
 
 /** Every sampled point of the open panel hits the panel itself, not something drawn over it. */
 function panelOnTop(): void {
@@ -24,6 +27,20 @@ function panelOnTop(): void {
     }
     expect(points, "points sampled").to.be.greaterThan(20);
     expect(over, "drawn over the open panel").to.deep.equal([]);
+  });
+}
+
+/** At least two of the boxes `sel` show, each readable and inside an 820 px window (and at its left where `left`). */
+function readable(sel: string, left: boolean): void {
+  cy.get(sel).should(($boxes) => {
+    const shown = [...$boxes].filter((b) => (b as HTMLElement).offsetParent !== null);
+    expect(shown.length, "boxes shown").to.be.at.least(2);
+    for (const b of shown) {
+      const r = b.getBoundingClientRect();
+      expect(r.width, "a box's width").to.be.greaterThan(240);
+      if (left) expect(r.left, "a box's left edge").to.be.lessThan(40);
+      expect(r.right, "inside the window").to.be.at.most(820);
+    }
   });
 }
 
@@ -64,5 +81,17 @@ describe("Riley's filter column stacked above the table (Wuthering Tools+)", () 
         expect($row[0].getBoundingClientRect().bottom - box.bottom, "space under the box").to.be.lessThan(2);
       });
     });
+  });
+
+  it("the Tier list: the Settings and Tierlist boxes stay readable on the Board, and on the Table after it", () => {
+    cy.viewport(820, 900);
+    cy.visit("/tier-list");
+    cy.get(".wt-riley-pages #loading", { timeout: 180000 }).should("have.attr", "hidden");
+    cy.get(".wt-riley-page--board .tclayout").should("have.class", "stack");
+    readable(".wt-riley-page--board .tcside .tcopt", true);
+    // Table after Board: the column had measured the hidden table at 0 px; the switch measures it again
+    cy.get('[data-test-riley-switch-to="table"]').click();
+    cy.get(".wt-riley-page").should("not.have.class", "wt-riley-page--board");
+    readable(".wt-riley-pages .tcside .tcopt", false);
   });
 });

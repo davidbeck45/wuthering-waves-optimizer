@@ -58,7 +58,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, useSlots, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useSlots, watch } from "vue";
 import { storeToRefs } from "pinia";
 import { useRoute, useRouter } from "vue-router";
 import Nav from "../../components/navigation/Nav.vue";
@@ -88,6 +88,13 @@ const router = useRouter();
 const route = useRoute();
 /** a page with a board (the Tier list) opens on it; `?view=table` in the address shows his table instead */
 const boardOn = computed(() => !!slots.board && route.query.view !== "table");
+// Board then Table on a window too narrow for his boxes beside the table: his sidefit.ts measured the hidden table at
+// 0 px and kept the aside that wide, and the Settings and Tierlist boxes stood 22 px wide, a word a line, over the
+// table. His resize handler (table.ts) runs fitSide again: sent once the table is back on screen, it measures the table
+// as a Table view loaded directly does (622 px at 820).
+watch(boardOn, (on) => {
+  if (!on) void nextTick(() => window.dispatchEvent(new Event("resize")));
+});
 function showAs(v: "board" | "table"): void {
   if ((v === "board") === boardOn.value) return;
   const { view: _v, who: _w, in: _i, ...rest } = route.query;
@@ -194,6 +201,14 @@ onBeforeUnmount(() => {
 .wt-riley-page--board .wt-riley-host > .skittle-root .tcside {
   margin-bottom: 0 !important;
   max-height: none !important;
+}
+/* stacked above the table (a window too narrow to fit the boxes beside it: 820 px), his sidefit.ts sets the aside's
+   width inline to the table's, measured off its heading cells; the table is hidden here, so the aside was 0 px wide and
+   centred, and the Settings and Tierlist boxes came out 22 px wide, a word a line. The aside takes its boxes' own width
+   (513 px at 820), at the page's left */
+.wt-riley-page--board .wt-riley-host > .skittle-root .tclayout.stack > .tcside {
+  width: auto !important;
+  margin-inline: 0 !important;
 }
 .wt-riley-page--board {
   height: auto;

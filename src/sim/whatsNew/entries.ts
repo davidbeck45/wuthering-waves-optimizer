@@ -41,6 +41,15 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
 
   // ---- 2026-12-08
   {
+    id: "tier-board-boxes-width",
+    date: "2026-12-08",
+    title: "Tier list: the boxes above the board are readable",
+    text: "On a narrow computer window the Settings and Tierlist boxes above the Board, or above the Table after switching to it, were squeezed to a word per line, a long column down the middle of the page. They now stand at their normal width.",
+    where: "Tools+ menu › Tier list",
+    link: "/tier-list",
+    tag: "fix",
+  },
+  {
     id: "rankings-pickers-on-top",
     date: "2026-12-08",
     title: "Team rankings: the pickers open on top",
