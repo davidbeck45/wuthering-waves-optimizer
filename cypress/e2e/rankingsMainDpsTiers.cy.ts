@@ -4,7 +4,8 @@
 // S6R5 DPS, each with its supports) a resonator is two builds, the one a team they lead runs and the one every other
 // team runs. The page named the second alone, and Riley's list drops a team whose member reaches no level the filter
 // names: no team for a resonator who only leads, and only the teams they do not lead for one who also supports.
-// costTags.ts names both.
+// costTags.ts named both. Since Riley's 1cf521c a chip is the bare resonator in a role on every tier (the address
+// writes "m=Sigrika"), and his list reads it with no level at all: the rule below is the same, the address is bare.
 import { configOptimizer } from "./calculator/data/Cartethyia/data";
 
 const S26 = { width: 412, height: 915 };
@@ -54,7 +55,7 @@ describe("wuwa_calc rankings: a Main DPS chip where the tier's upgrade goes to o
     cy.get("[data-test-rankings-chip-search]").type("Sigrika");
     cy.get("[data-test-rankings-chip-option='Sigrika']").click();
     // the build a team Sigrika leads runs, not the S2R1 no team of Sigrika's does
-    cy.location("hash", { timeout: 60000 }).should("include", "m=SigrikaS6R5").and("include", "tc=s6r5ms2");
+    cy.location("hash", { timeout: 60000 }).should("match", /(^#|&)m=Sigrika(&|$)/).and("include", "tc=s6r5ms2");
     // a phone's chip row names the pick on the group's own button
     cy.get("[data-test-rankings-chip-summary='main']").should("have.text", "Sigrika");
     cy.get("body").type("{esc}");
@@ -64,7 +65,7 @@ describe("wuwa_calc rankings: a Main DPS chip where the tier's upgrade goes to o
     // the address the page wrote before the fix (and Riley's own banner click still writes): mended as it is read
     // since Riley's 87afee7 his banner writes their main DPS role (m=)
     cy.visit("/rankings#tc=s6r5ms2&m=SigrikaS2R1", v3Seed());
-    cy.location("hash", { timeout: 60000 }).should("include", "m=SigrikaS6R5");
+    cy.location("hash", { timeout: 60000 }).should("match", /(^#|&)m=Sigrika(&|$)/);
     cy.get("[data-test-rankings-chip-summary='main']").should("have.text", "Sigrika");
     settled();
     sigrikaLeads();
@@ -75,8 +76,9 @@ describe("wuwa_calc rankings: a Main DPS chip where the tier's upgrade goes to o
     cy.visit("/rankings#r=Sigrika");
     settled();
     cy.get(rows, { timeout: 60000 }).should("have.length.greaterThan", 5);
-    cy.location("hash").should("include", "m=SigrikaR1");
-    for (const [code, tag] of [["s6r5ms2", "SigrikaS6R5"], ["s6m", "SigrikaS6R1"], ["s2m", "SigrikaS2R1"], ["s6r5", "SigrikaS6R5"], ["", "SigrikaR1"]] as const) {
+    cy.location("hash").should("match", /(^#|&)m=Sigrika(&|$)/);
+    // the chip names no build: the same on every tier
+    for (const [code, tag] of [["s6r5ms2", "Sigrika"], ["s6m", "Sigrika"], ["s2m", "Sigrika"], ["s6r5", "Sigrika"], ["", "Sigrika"]] as const) {
       cy.get("[data-test-rankings-tier]").select(code);
       cy.location("hash", { timeout: 60000 }).should("match", new RegExp(`m=${tag}(&|$)`));
       settled();
@@ -91,7 +93,7 @@ describe("wuwa_calc rankings: a Main DPS chip where the tier's upgrade goes to o
     // Riley's 87afee7 reads every filter in one role ("in any role" is gone from his page). An old link's bare name is
     // their main DPS role (roleLinks.ts); the With (sub) chip is their other role; Without hides them in both
     cy.visit("/rankings#tc=s6r5ms2&r=Phrolova", v3Seed());
-    cy.location("hash", { timeout: 60000 }).should("match", /m=PhrolovaS6R5(&|$)/).and("not.match", /(^#|&)r=/);
+    cy.location("hash", { timeout: 60000 }).should("match", /(^#|&)m=Phrolova(&|$)/).and("not.match", /(^#|&)r=/);
     settled();
     cy.get("[data-test-rankings-chip-group='main'] [data-test-rankings-chip='Phrolova']").should("exist");
     cy.get(rows, { timeout: 60000 }).should(($rows) => {
@@ -106,19 +108,30 @@ describe("wuwa_calc rankings: a Main DPS chip where the tier's upgrade goes to o
     cy.get("[data-test-rankings-pick-hint]").should("contain.text", "join as a sub").and("contain.text", "beside another main DPS");
     cy.get("[data-test-rankings-chip-search]").type("Phrolova");
     cy.get("[data-test-rankings-chip-option='Phrolova']").click();
-    cy.location("hash", { timeout: 60000 }).should("match", /(^#|&)r=PhrolovaS2R1(&|$)/).and("not.include", "m=Phrolova");
+    cy.location("hash", { timeout: 60000 }).should("match", /(^#|&)r=Phrolova(&|$)/).and("not.include", "m=Phrolova");
     cy.get("body").type("{esc}");
     settled();
-    cy.get(rows, { timeout: 60000 }).should(($rows) => {
-      const text = [...$rows].map((r) => r.textContent ?? "");
-      expect(text.length).to.be.greaterThan(2);
-      expect(text.every((t) => t.includes("Phrolova S2R1")), "every row: a team they support").to.eq(true);
+    const supported = (): void => {
+      cy.get(rows, { timeout: 60000 }).should(($rows) => {
+        const text = [...$rows].map((r) => r.textContent ?? "");
+        expect(text.length).to.be.greaterThan(2);
+        expect(text.every((t) => t.includes("Phrolova S2R1")), "every row: a team they support").to.eq(true);
+      });
+    };
+    supported();
+    // the address on screen, copied and opened fresh (no history mark), still opens the teams they support: since his
+    // 1cf521c the chip is bare, and the address keeps plus's rl=1 (controller.ts keepRoleMark)
+    cy.location("hash", { timeout: 60000 }).should("match", /(^#|&)rl=1(&|$)/).then((hash) => {
+      cy.visit(`/rankings${hash}`, v3Seed());
     });
+    settled();
+    cy.location("hash", { timeout: 60000 }).should("match", /(^#|&)r=Phrolova(&|$)/).and("not.include", "m=Phrolova");
+    supported();
     cy.get("[data-test-rankings-chip='Phrolova']").click();
     cy.get("[data-test-rankings-chip-add='without']").click();
     cy.get("[data-test-rankings-chip-search]").type("Phrolova");
     cy.get("[data-test-rankings-chip-option='Phrolova']").click();
-    cy.location("hash", { timeout: 60000 }).should("match", /xm=PhrolovaS6R5/).and("match", /xr=PhrolovaS2R1/);
+    cy.location("hash", { timeout: 60000 }).should("match", /(^#|&)xm=Phrolova(&|$)/).and("match", /(^#|&)xr=Phrolova(&|$)/);
     cy.get("body").type("{esc}");
     settled();
     cy.get(rows, { timeout: 60000 }).should(($rows) => {
@@ -130,7 +143,7 @@ describe("wuwa_calc rankings: a Main DPS chip where the tier's upgrade goes to o
   it("lists a resonator with two loadouts on each of their roles: Electro Rover's led teams, then the teams they support", () => {
     // an old link names their main DPS role (roleLinks.ts): their signature loadout's led teams
     cy.visit("/rankings#r=ElectroRover");
-    cy.location("hash", { timeout: 60000 }).should("match", /m=ElectroRoverS6R1(&|$)/);
+    cy.location("hash", { timeout: 60000 }).should("match", /(^#|&)m=ElectroRover(&|$)/);
     settled();
     cy.get(rows, { timeout: 60000 }).should(($rows) => {
       const text = [...$rows].map((r) => r.textContent ?? "");

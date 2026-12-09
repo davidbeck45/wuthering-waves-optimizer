@@ -13,7 +13,8 @@ describe("wuwa_calc rankings: a view saved before level filters", () => {
     cy.get('[data-test-rankings-view="Carte before"]').click();
     // since Riley's 87afee7 roles the view is rewritten once in storage (roleLinks.ts): their main DPS role, m=
     cy.window().then((win) => expect(JSON.parse(win.localStorage.getItem("wtplus:rankings:views") ?? "[]")[0].hash).to.eq("#m=Cartethyia&tc=s6r5"));
-    cy.location("hash", { timeout: 60000 }).should("include", "tc=s6r5").and("include", "m=CartethyiaS6");
+    // the chip is bare since Riley's 1cf521c; her S6 is the table's, below
+    cy.location("hash", { timeout: 60000 }).should("include", "tc=s6r5").and("match", /(^#|&)m=Cartethyia(&|$)/);
     // her S6 teams on his S6R5 tier (read as S0 the view would list none): rows, each with her at S6, not a pinned count
     cy.get(".skittle-root .tgrid .trow:not(.thead):not(.tghost)", { timeout: 180000 }).should(($rows) => {
       expect($rows.length, "her teams at S6R5").to.be.greaterThan(0);
@@ -40,7 +41,9 @@ describe("wuwa_calc rankings: a view saved before level filters", () => {
     cy.window().its("localStorage").invoke("getItem", "wtplus:rankings:views:beforeRoles").should("include", "#r=CartethyiaS6R5&tc=s6r5");
     cy.get("[data-test-rankings-views]").click();
     cy.get('[data-test-rankings-view="Carte built"]').click();
-    cy.location("hash", { timeout: 60000 }).should("include", "m=CartethyiaS6R5");
+    // the tier's own build, read as the bare chip (ownBuildLinks.ts), and the menu still names the view (savedViews.ts)
+    cy.location("hash", { timeout: 60000 }).should("match", /(^#|&)m=Cartethyia(&|$)/).and("not.match", /(^#|&)c=/);
+    cy.get("[data-test-rankings-views-current]").should("have.text", "Carte built");
     cy.get(".skittle-root .tgrid .trow:not(.thead):not(.tghost)", { timeout: 180000 }).should(($rows) => {
       expect($rows.length, "Cartethyia's teams at S6R5").to.be.greaterThan(0);
       for (const r of [...$rows]) expect(r.textContent ?? "").to.contain("Cartethyia S6R5");
