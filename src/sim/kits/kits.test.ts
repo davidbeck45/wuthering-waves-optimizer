@@ -554,7 +554,7 @@ describe("pickLayoutText (a pick that is an Energy Regen 3-cost layout the solve
   });
 
   it("the generated briefs mark such picks (since Riley's 20c7af0 a loadout's list leaves them out)", () => {
-    const loadouts = Object.values(kitsFile.kits as Record<string, { loadouts: Array<{ id: string; pick: null | { erAdded?: boolean; mainstat: Array<[number, string]> } }> }>).flatMap((k) => k.loadouts);
+    const loadouts = Object.values(kitsFile.kits as unknown as Record<string, { loadouts: Array<{ id: string; pick: null | { erAdded?: boolean; mainstat: Array<[number, string]> } }> }>).flatMap((k) => k.loadouts);
     const added = loadouts.filter((l) => l.pick?.erAdded);
     // Roccia's main-DPS loadout lists Crit / ATK / Havoc layouts only; its pick wears an Energy Regen 3-cost
     expect(added.map((l) => l.id)).toContain("ROCCIA_MDPS");
