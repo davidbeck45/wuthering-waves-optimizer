@@ -13,7 +13,7 @@ describe("wuwa_calc team page: a run's warning reads as a note, not an error (Wu
     cy.get(".skittle-root #app .gotodetail[data-team]", { timeout: 60000 }).first().click();
     cy.get(".skittle-root .rtables", { timeout: 60000 }).should("exist");
     cy.get(".skittle-root .rtables").then(($t) => {
-      $t.append('<pre class="loading-error pageerror" data-probe="warning">Shorekeeper on 43311 HP ER ER hp hp does not reach their Energy Regen need on their own substats.</pre>');
+      $t.append('<pre class="loading-error pageerror" data-probe="warning">Shorekeeper on 43311 HP ER ER hp hp cannot fill their Energy bar using 5 ER rolls.</pre>');
       $t.append('<pre class="loading-error pageerror" data-probe="error"><span class="error-help">help</span><span class="error-text">probe: a run that failed</span></pre>');
     });
     cy.get('[data-probe="warning"]').should(($p) => {
