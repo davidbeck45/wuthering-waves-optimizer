@@ -40,6 +40,34 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   // ==== ADD NEW ENTRIES HERE, newest first (one block per release day, format in the header above) ====
 
   // ---- 2026-12-08
+  //      Batch 26 (wuwa_calc 2aeccb8 + Ryan's #757 to #762). If it ships on another day, these three take that day's date.
+  {
+    id: "rankings-bare-role-chips",
+    date: "2026-12-08",
+    title: "Team rankings: a filter chip is just the resonator",
+    text: "wuwa_calc changed how its table filters: a Main DPS, With (sub) or Without chip now names the resonator alone and stays as you set it when you change tier, and a build can be hidden from the table's menu. Links and saved views from before still open the same teams.",
+    where: "Tools+ menu › Team rankings › the chip row",
+    link: "/rankings",
+    tag: "better",
+  },
+  {
+    id: "wuwa-calc-energy-note",
+    date: "2026-12-08",
+    title: "A note when wuwa_calc finds a team short of Energy",
+    text: "wuwa_calc now keeps a team whose member falls short of Energy Regen and says so, where it used to drop the team. The Matrix plan, Build a team, the Tower check and the cue card show that note under the team. For Shorekeeper it says what is asked (240% Energy Regen on the character screen) and that the Energy bar itself still fills.",
+    where: "Tools+ menu › Matrix plan › a Shorekeeper team",
+    link: "/matrix",
+    tag: "better",
+  },
+  {
+    id: "stock-rotations-2aeccb8",
+    date: "2026-12-08",
+    title: "Stock rotations follow wuwa_calc's retimed kits",
+    text: "Cartethyia, Chisa, Aero Rover and two dozen smaller kits were retimed in wuwa_calc, so the stock rotations, the team presets and the resonator briefs were rebuilt from it. A brief now lists only the main-stat layouts a build can name.",
+    where: "Calculator › Rotation presets, or a resonator's brief",
+    link: "/kit/cartethyia",
+    tag: "data",
+  },
   {
     id: "rankings-stuck-loading-box",
     date: "2026-12-08",
