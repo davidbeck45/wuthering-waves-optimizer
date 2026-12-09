@@ -61,6 +61,21 @@ describe("Ryan's 3-second Equip from the keyboard", () => {
     expect(document.activeElement?.hasAttribute("data-test-loadout-equip-cancel")).toBe(false);
   });
 
+  it("Escape on the countdown's Cancel stops the equip", async () => {
+    installEquipFocus(document);
+    const box = mount(document);
+    const equip = box.querySelector("button")!;
+    equip.focus();
+    equip.click();
+    await tick();
+    const cancel = document.activeElement as HTMLElement;
+    expect(cancel.hasAttribute("data-test-loadout-equip-cancel")).toBe(true);
+    cancel.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    await tick();
+    expect(box.querySelector("[data-test-loadout-equip-pending]")).toBeNull();
+    expect(document.activeElement?.textContent).toBe("Equip loadout");
+  });
+
   it("leaves focus alone when it did not fall to the page (a press that moved it somewhere on purpose)", async () => {
     installEquipFocus(document);
     const box = mount(document);

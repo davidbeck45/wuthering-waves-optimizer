@@ -6,14 +6,14 @@
 // is out of reach in the three seconds. His "Equipping…" live region is created together with its text, which a
 // screen reader does not announce. Rather than edit his component (a merge conflict on his next change), this listens
 // for a press from outside: when the pressed button is gone and focus fell to <body>, it moves focus to the Cancel that
-// took its place (and back to Equip after Cancel), and says it through plus's announcer.
+// took its place (and back to Equip after Cancel), and says it through plus's announcer. Escape on that Cancel cancels.
 
 import { announce } from "./announcer";
 
 const CANCEL = "[data-test-loadout-equip-cancel]";
 const PENDING = "[data-test-loadout-equip-pending]";
 
-let installed: { doc: Document; onClick: (e: Event) => void } | null = null;
+let installed: { doc: Document; onClick: (e: Event) => void; onKey: (e: KeyboardEvent) => void } | null = null;
 
 const lostFocus = (doc: Document): boolean => !doc.activeElement || doc.activeElement === doc.body;
 
@@ -49,12 +49,24 @@ export function installEquipFocus(doc: Document | undefined = typeof document ==
     // after his handler and Vue's re-render (a 0 ms timer runs after both)
     setTimeout(() => afterPress(doc, target, container, wasCancel, sameAs), 0);
   };
+  // Escape while focus is on the countdown's Cancel stops the equip, as Escape closes everything else
+  const onKey = (e: KeyboardEvent): void => {
+    if (e.key !== "Escape" || e.defaultPrevented) return;
+    const cancel = e.target instanceof Element ? e.target.closest<HTMLElement>(CANCEL) : null;
+    if (!cancel) return;
+    e.preventDefault();
+    cancel.click();
+  };
   doc.addEventListener("click", onClick, true);
-  installed = { doc, onClick };
+  doc.addEventListener("keydown", onKey);
+  installed = { doc, onClick, onKey };
 }
 
 /** For tests. */
 export function resetEquipFocus(): void {
-  if (installed) installed.doc.removeEventListener("click", installed.onClick, true);
+  if (installed) {
+    installed.doc.removeEventListener("click", installed.onClick, true);
+    installed.doc.removeEventListener("keydown", installed.onKey);
+  }
   installed = null;
 }

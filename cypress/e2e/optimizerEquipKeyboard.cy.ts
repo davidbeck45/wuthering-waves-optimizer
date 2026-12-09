@@ -1,10 +1,11 @@
 // Wuthering Tools+ (batch 26, check-ryan): Ryan's 3-second "Equip loadout" (#762) from the keyboard. His Equip button
 // is replaced by the "Equipping…" row, so focus fell to <body> and Tab started again from the top of the page, out of
-// reach of Cancel in three seconds. a11y/equipCountdown.ts moves focus to Cancel, and back to Equip after Cancel.
+// reach of Cancel in three seconds. a11y/equipCountdown.ts moves focus to Cancel, and back to Equip after Cancel;
+// Escape on Cancel cancels.
 import { configOptimizer } from "./calculator/data/Augusta/data";
 
 describe("Optimizer Equip countdown from the keyboard", () => {
-  it("Enter on Equip puts focus on Cancel; Enter on Cancel stops the equip and puts focus back on Equip", () => {
+  it("Enter on Equip puts focus on Cancel; Enter or Escape on Cancel stops the equip and puts focus back on Equip", () => {
     // classic import (the support file seeds classic), then the v3 workspace through the real Preferences toggle
     cy.visit("/");
     cy.importCharacterData(configOptimizer);
@@ -32,6 +33,13 @@ describe("Optimizer Equip countdown from the keyboard", () => {
     cy.get("[data-test-loadout-equip-pending]").should("not.exist");
     cy.focused().should("contain.text", "Equip loadout").and("not.have.attr", "data-test-loadout-equip-cancel");
     cy.get("#wt-announce-polite").should("contain.text", "Equip cancelled.");
+    // Escape on the countdown's Cancel stops it too
+    cy.focused().type("{enter}");
+    cy.focused().should("have.attr", "data-test-loadout-equip-cancel");
+    cy.focused().type("{esc}");
+    // well inside the 3 seconds: the countdown's own end must not pass for a cancel
+    cy.get("[data-test-loadout-equip-pending]", { timeout: 1000 }).should("not.exist");
+    cy.focused().should("contain.text", "Equip loadout");
     // the equip was stopped: past the 3 seconds the button still offers it
     cy.wait(3500);
     cy.get("[data-test-optimizer-workspace-equip-btn]").should("not.be.disabled").and("contain.text", "Equip loadout");
