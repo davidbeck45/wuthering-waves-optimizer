@@ -126,7 +126,6 @@ export const dataStats: StatTests = [
 ];
 
 export const optimizerResults: Record<string, string> = {
-  // Wuthering Tools+ 2026-10-12: the Capitaneus rank-5 fix moved these from 1761718 / 5905278
   totalNormal: `1761746`,
   totalAverage: `5905371`,
   totalCrit: `5905371`,
