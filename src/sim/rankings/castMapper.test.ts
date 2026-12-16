@@ -181,18 +181,35 @@ describe("cast mapper: primitives", () => {
     // app's last two hits (189.44 + one of 31.57), so it still goes by its name, flagged for review
     expect(pressed("Thundering Mephis", [132.61, 132.61, 132.61, 132.61, 132.61])).toBeCloseTo(0.75, 2);
   });
-  it("presses Lingyang's Mech Abomination as the Strike, which the app writes without a percent sign", () => {
+  it("presses Lingyang's Mech Abomination as the Strike, by its figure since the app's row has its percent sign (Ryan's 1fd42999)", () => {
     const echoRows = echoRowsOf(mainEchoesData as never);
     const strike = echoRows.MechAbomination.rows.find((r) => r.key === "MechAbominationStrike")!;
-    expect([strike.expr, strike.mv]).toEqual(["48.64", null]);
+    expect([strike.expr, strike.mv]).toEqual(["48.64%", 48.64]);
     const cast: Cast = { name: "Echo - Mech Abomination", mv: 48.64, count: 1, cast: "Echo", node: null };
     const bare = toActions([cast], [], echoRows, {}, emptyReport(), new Set());
-    expect(bare.map((a) => a.key)).toEqual(["MechAbominationMechWaste"]); // by its name alone: the 320 % summon
+    expect(bare.map((a) => a.key)).toEqual(["MechAbominationStrike"]); // without the override too (it was Mech Waste, the 320 % summon, by its name alone)
     const report = emptyReport();
     const acts = toActions([cast], [], echoRows, OVERRIDES.Lingyang, report, new Set());
     expect(acts.map((a) => [a.key, a.mainEcho, a.buffs])).toEqual([["MechAbominationStrike", "MechAbomination", []]]);
     expect(report.review).toEqual([]);
     expect(report.differs).toBeUndefined();
+  });
+  it("presses Reminiscence: Suhsin on the row that holds the cast's figure: Cast DMG for anybody, Hsin Cast DMG for Hsin", () => {
+    // Cast DMG is 273.60 % and Hsin Cast DMG 273.56 % at rank 5 since Ryan's 1fd42999: both sit within rounding of a
+    // 273.60 cast, and by name alone the Hsin row won for every resonator
+    const echoRows = echoRowsOf(mainEchoesData as never);
+    const rows = echoRows.ReminiscenceSuhsintheInevitable.rows;
+    expect(rows.find((r) => r.key === "CastDMG")!.mv).toBe(273.6);
+    expect(rows.find((r) => r.key === "HsinCastDMG")!.mv).toBe(273.56);
+    const plain: Cast = { name: "Echo - Reminiscence: Suhsin", mv: 273.6, count: 1, cast: "Echo", node: null };
+    expect(toActions([plain], [], echoRows, {}, emptyReport(), new Set()).map((a) => a.key)).toEqual(["CastDMG"]);
+    // Riley's kit still casts Hsin's form at 13.68 % × 5 + 232.56 %: pressed on the app's row, and said to differ
+    const hers: Cast = { name: "Echo - Reminiscence: Suhsin (Hsin)", mv: 300.96, count: 1, cast: "Echo", node: null };
+    const report = emptyReport();
+    const acts = toActions([hers], [], echoRows, OVERRIDES.Hsin, report, new Set());
+    expect(acts.map((a) => [a.key, a.count, a.mainEcho])).toEqual([["HsinCastDMG", 1, "ReminiscenceSuhsintheInevitable"]]);
+    expect(report.differs).toEqual(["Echo - Reminiscence: Suhsin (Hsin) 300.96% → HsinCastDMG 273.56%"]);
+    expect(report.review).toEqual([]);
   });
   it("presses Lingyang's Lion Awakens at the game's 99.41 % per hit and says Riley's kit holds two thirds of it", async () => {
     // the game's own Lv 10 table (and the community wiki's) holds Lion Awakens at 99.41 % × 2, before Lion's Pride's +50 %;

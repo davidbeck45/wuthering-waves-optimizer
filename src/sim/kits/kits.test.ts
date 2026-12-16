@@ -71,13 +71,16 @@ describe("kit briefs (generated data)", () => {
     expect(indexFile._meta.wuwaCalcCommit).toBe(file._meta.wuwaCalcCommit);
   });
 
-  it("a kit whose stock loops list motion values that differ from the game carries them, and no other kit does (none since Lily's released kit)", () => {
+  it("a kit whose stock loops list motion values that differ from the game carries them, and no other kit does", () => {
     const dir = resolve(dirname(fileURLToPath(import.meta.url)), "../presets/data/rotations") + "/";
     const differsIn = (key: string): Set<string> => {
       const f = `${dir}${key}.json`;
       if (!existsSync(f)) return new Set();
       const text = JSON.stringify(JSON.parse(readFileSync(f, "utf8")));
-      return new Set([...text.matchAll(/(?:: |; )([^;:]+?) [\d.]+% \u2192 (\w+) [\d.]+%/g)].map((m) => m[1]!));
+      // the list after "each press is scored at the app's): ", split on "; ": a cast's own name may hold a colon
+      // ("Echo - Reminiscence: Suhsin (Hsin)", 2026-12-16), so the name is everything before its figure
+      const lists = [...text.matchAll(/each press is scored at the app's\): (.+?%)\.(?:\s|$|\\|")/g)].map((m) => m[1]!);
+      return new Set(lists.flatMap((l) => l.split("; ")).map((part) => /^(.+) [\d.]+% \u2192 (\w+) [\d.]+%$/.exec(part)![1]!));
     };
     for (const kit of kits) {
       const casts = differsIn(kit.appKey);
@@ -86,7 +89,10 @@ describe("kit briefs (generated data)", () => {
     // Lily's four Basic Attack stages were the 3.8 beta's until Riley's 7b4acd0 (2026-11-21); his kit is the released
     // game's now. Lingyang's Lion Awakens is the one press left (2026-11-23): the game's table holds 99.41 % per hit
     // before Lion's Pride, his kit 66.27 % with the inherent on top
-    expect(kits.filter((k) => k.differs?.rows.length).map((k) => k.name)).toEqual(["Lingyang"]);
+    // Hsin's Reminiscence: Suhsin cast since Ryan's 1fd42999 (2026-12-15): the app's row is the game's 8.20 % × 5 +
+    // 232.56 %, Riley's kit still runs 13.68 % × 5 + 232.56 %
+    expect(kits.filter((k) => k.differs?.rows.length).map((k) => k.name).sort()).toEqual(["Hsin", "Lingyang"]);
+    expect(kits.find((k) => k.name === "Hsin")!.differs!.rows).toEqual([{ cast: "Echo - Reminiscence: Suhsin (Hsin)", calc: 300.96, row: "HsinCastDMG", app: 273.56 }]);
     expect(kits.find((k) => k.name === "Lingyang")!.differs!.rows).toEqual([{ cast: "Intro - Lion Awakens", calc: 132.54, row: "LionAwakensDMG", app: 198.82 }]);
   });
 

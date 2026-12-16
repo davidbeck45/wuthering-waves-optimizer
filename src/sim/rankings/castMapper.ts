@@ -128,8 +128,9 @@ export const OVERRIDES: Record<string, Overrides> = {
   // × 3.49: her S3 Confession Starflash, which the app applies through the chain (+249%); the Ring's extra Starflash
   // is too far from the row's name for the ratio rule
   Phoebe: { "Forte Heavy - Starflash (Ring of Mirrors, S3 Confession)": "HeavyAttackStarflashDMG" },
-  // his "Echo - Mech Abomination" is the Strike alone (48.64 %; Mech Waste is a cast of its own), and the app writes the
-  // Strike's rank-5 value without its percent sign ("48.64"), so no motion value matches it and the name alone picked Mech Waste
+  // his "Echo - Mech Abomination" is the Strike alone (48.64 %; Mech Waste is a cast of its own), and the app wrote the
+  // Strike's rank-5 value without its percent sign ("48.64") until Ryan's 1fd42999 (2026-12-15), so no motion value matched
+  // it and the name alone picked Mech Waste. The row reads "48.64%" now and matches by its figure; the override stays as a guard
   // Lion Awakens: the game's level-10 table holds 99.41 % per hit (99.41%*2) before Lion's Pride's +50 %; Riley's kit holds
   // 66.27 % and adds the inherent on top (198.81 % in his run), so his figure for the Intro is two thirds of the game's.
   // Pressed at the app's row, with Lion's Pride left to the kit's buff; the description and the brief say so (2026-11-23)
@@ -137,6 +138,14 @@ export const OVERRIDES: Record<string, Overrides> = {
     [DIFFERS]: "the game's level-10 skill table holds Lion Awakens at 99.41 % per hit before Lion's Pride, his kit 66.27 % with Lion's Pride's +50 % on top, so his engine counts this hit at two thirds of the game's; in the app keep Lion's Pride on, it adds the 50 %",
     "Echo - Mech Abomination": "MechAbominationStrike",
     "Intro - Lion Awakens": "LionAwakensDMG",
+  },
+  // Reminiscence: Suhsin as Hsin casts it: Ryan's 1fd42999 (2026-12-15) brought the app's Hsin Cast row to the game's
+  // current table, 8.20%*5 + 232.56% at rank 5 (it was 13.68%*5); Riley's kit (hsin.ts, SUHSIN_HSIN) still runs
+  // 1368 × 5 + 23256, though his own note in mengzhou.ts names 8.20. No motion value matched and the cast fell to
+  // three presses of Hsin's Outro (100 % each). Pressed at the app's row; the description says the two differ (2026-12-16)
+  Hsin: {
+    [DIFFERS]: "the game's echo table holds Reminiscence: Suhsin's cast in Hsin's hands at 8.20 % × 5 + 232.56 % at rank 5 (273.56 %), his kit 13.68 % × 5 + 232.56 % (300.96 %), so his engine counts this cast a tenth above the game's",
+    "Echo - Reminiscence: Suhsin (Hsin)": "HsinCastDMG",
   },
 };
 
@@ -357,6 +366,11 @@ export function matchCast(cast: Cast, rows: AppRow[], overrides: Overrides): [Ma
   //    AttentiveHeartDMG, so six Zani stock teams read two ways (2026-11-30)
   const exact = Math.max(tol, want * 0.0002);
   let cands = rows.filter((r) => r.mv && Math.abs(r.mv - want) < exact);
+  // a row that holds the cast's figure to the hundredth beats rows that are only within rounding: Reminiscence: Suhsin
+  // has Cast DMG at 273.60 % and, since Ryan's 1fd42999, Hsin Cast DMG at 273.56 % (it was 300.96 %); by name the Hsin
+  // row won for every resonator's 273.60 cast. Mirrors map_rotations.match (2026-12-16)
+  const same = cands.filter((r) => Math.abs((r.mv as number) - want) < 0.005);
+  if (same.length) cands = same;
   if (cands.length) {
     const { ordered, score } = rankRows(cast, cands);
     if (cands.length === 1) return [ordered[0], "mv", count];

@@ -5957,7 +5957,7 @@
     {
      "slot": 1,
      "order": 1,
-     "key": "BasicAttackWideFieldObservationModeStage1DMG",
+     "key": "BasicAttackStage1DMG",
      "type": "basic",
      "count": 1,
      "buffs": [],
@@ -5975,7 +5975,7 @@
     {
      "slot": 1,
      "order": 3,
-     "key": "BasicAttackWideFieldObservationModeStage3DMG",
+     "key": "BasicAttackStage3DMG",
      "type": "basic",
      "count": 1,
      "buffs": [],
@@ -6406,7 +6406,7 @@
     {
      "slot": 1,
      "order": 1,
-     "key": "BasicAttackWideFieldObservationModeStage1DMG",
+     "key": "BasicAttackStage1DMG",
      "type": "basic",
      "count": 1,
      "buffs": [],
@@ -6424,7 +6424,7 @@
     {
      "slot": 1,
      "order": 3,
-     "key": "BasicAttackWideFieldObservationModeStage3DMG",
+     "key": "BasicAttackStage3DMG",
      "type": "basic",
      "count": 1,
      "buffs": [],
@@ -89271,7 +89271,7 @@
     {
      "slot": 1,
      "order": 1,
-     "key": "BasicAttackWideFieldObservationModeStage1DMG",
+     "key": "BasicAttackStage1DMG",
      "type": "basic",
      "count": 1,
      "buffs": [],
@@ -89289,7 +89289,7 @@
     {
      "slot": 1,
      "order": 3,
-     "key": "BasicAttackWideFieldObservationModeStage3DMG",
+     "key": "BasicAttackStage3DMG",
      "type": "basic",
      "count": 1,
      "buffs": [],
