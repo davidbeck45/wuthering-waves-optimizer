@@ -42,4 +42,10 @@ describe("overlayBack: what Back closes in the chrome", () => {
     document.getElementById("h")!.focus();
     expect(openChromeDropdown(document)?.parentElement?.className).toBe("nav-phone-header");
   });
+
+  it("the classic bar's Language, Theme and … lists count too (the bar is a <div>, not a <nav>)", () => {
+    document.body.innerHTML = `<div id="navbar-container"><div class="navbar"><div class="dropdown"><div tabindex="0" id="lang">L</div></div></div></div>`;
+    document.getElementById("lang")!.focus();
+    expect(openChromeDropdown(document)?.className).toBe("dropdown");
+  });
 });

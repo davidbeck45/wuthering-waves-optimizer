@@ -12,7 +12,7 @@
  *  class="dropdown"> (the classic bar's Tools+) is open only with `open`, never by focus: left out, or a focused closed
  *  summary would swallow a Back. Read from the focused element rather than `:focus-within` (one walk up, no selector
  *  engine differences). */
-const CHROME = "nav, .nav-phone-header";
+const CHROME = "nav, .nav-phone-header, #navbar-container .navbar"; // the last one: the classic bar, a <div>
 /** the Tools+ menu, any variant (rail, phone header, classic bar) */
 export const OPEN_PLUS_MENU = "details.plus-nav[open]";
 

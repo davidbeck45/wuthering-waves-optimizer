@@ -39,7 +39,7 @@
 /* Escape on one of Ryan's focus dropdowns in the chrome (a11y-04): shell/dropdownEscape.ts marks it shut and puts focus
    on its trigger, which on its own would keep a focus dropdown open. Hidden for every reader: visibility takes its
    rows out of the Tab order too. The mark goes once focus leaves, or the trigger is pressed or keyed again. */
-:is(nav, .nav-phone-header) .dropdown.wt-dd-shut > .dropdown-content {
+:is(nav, .nav-phone-header, #navbar-container .navbar) .dropdown.wt-dd-shut > .dropdown-content {
   visibility: hidden;
   opacity: 0;
 }
@@ -78,5 +78,22 @@
 @media (max-width: 639px) {
   .navbar [data-test-language-chooser] > .dropdown-content {
     inset-inline-end: -1.5rem;
+  }
+}
+
+/* The classic bar on a narrow phone, on a page with the ☰ sections menu (batch 30): with Ryan's Language button that is
+   nine controls. At 360 px the last one on the left, Tools+, was squeezed to 26 px, and a little narrower Language sat on
+   it. The six on the left give up their gaps and two pixels each. */
+@media (max-width: 389px) {
+  #navbar-container .navbar-start:has(> .main-menu-mobile) > :is(a, details) {
+    flex: 0 0 38px;
+    width: 38px;
+    min-width: 0;
+    margin-inline-end: 0;
+  }
+  #navbar-container .navbar-start > .main-menu-mobile > summary {
+    width: 38px;
+    min-width: 0;
+    margin-inline-end: 0;
   }
 }

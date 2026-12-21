@@ -64,4 +64,20 @@ describe("Tools+ while another language is chosen", () => {
       expect(box.right, "right edge").to.be.at.most(360);
     });
   });
+
+  it("keeps the classic bar's nine buttons apart on a 360 px phone, and Escape closes its language list", () => {
+    cy.viewport(360, 800);
+    visit("/", "de", { useClassicUi: true });
+    cy.get("[data-test-language-chooser] [role=button]", OPENS).should("be.visible");
+    cy.get("[data-test-nav-rankings]").should(($tools) => {
+      const tools = $tools[0].getBoundingClientRect();
+      const language = Cypress.$("[data-test-language-chooser] [role=button]")[0].getBoundingClientRect();
+      expect(tools.width, "Tools+ keeps its width").to.be.at.least(36);
+      expect(tools.right, "Tools+ ends before Language").to.be.at.most(language.left + 1);
+    });
+    cy.get("[data-test-language-chooser] [role=button]").focus();
+    cy.get("[data-test-language-options]").should("be.visible");
+    cy.focused().trigger("keydown", { key: "Escape" });
+    cy.get("[data-test-language-options]").should("not.be.visible");
+  });
 });
