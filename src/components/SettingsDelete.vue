@@ -7,7 +7,7 @@
       <span v-else class="text-[.65rem] font-bold uppercase tracking-wider opacity-50">
         {{ t("nav.dangerZone") }}
       </span>
-      <p :class="{ 'text-sm opacity-70': variant === 'v3' }" data-test-delete-what>{{ DELETE_CARD_TEXT }}</p>
+      <p lang="en" :class="{ 'text-sm opacity-70': variant === 'v3' }" data-test-delete-what>{{ DELETE_CARD_TEXT }}</p><!-- Wuthering Tools+: English in every language -->
       <BackupCopyFirst /><!-- Wuthering Tools+: "Download a copy first" (src/sim/backup/BackupCopyFirst.vue) -->
       <button @click="confirmDelete" class="btn btn-error" :class="{ 'btn-sm self-start': variant === 'v3' }">
         {{ t("settings.delete.button") }}

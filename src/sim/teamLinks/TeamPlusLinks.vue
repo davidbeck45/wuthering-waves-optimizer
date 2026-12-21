@@ -1,6 +1,6 @@
 <template>
   <!-- links only (a plus page's team-tools strip): the page already ran the team, so no measurement and no DPS line -->
-  <nav v-if="linksOnly && chars" class="team-tools" aria-label="Team tools" data-test-team-tools>
+  <nav lang="en" v-if="linksOnly && chars" class="team-tools" aria-label="Team tools" data-test-team-tools>
     <span class="team-tools__label">Team tools</span>
     <RouterLink
       v-for="l in links"
@@ -16,7 +16,7 @@
   </nav>
   <!-- not one of wuwa_calc's compositions: nothing to show, every link would open a refusal (kept in the DOM, hidden,
   so a test can tell "settled, none" from "still measuring") -->
-  <section v-else-if="chars && !linksOnly" v-show="shown" class="team-plus rounded-box border border-base-300 bg-base-100 px-3 py-2.5 flex flex-col gap-2" data-test-team-plus-links :data-state="state">
+  <section v-else-if="chars && !linksOnly" lang="en" v-show="shown" class="team-plus rounded-box border border-base-300 bg-base-100 px-3 py-2.5 flex flex-col gap-2" data-test-team-plus-links :data-state="state">
     <p v-if="state === 'loading'" class="text-sm opacity-70 flex items-center gap-2">
       <span class="loading loading-spinner loading-xs"></span> Playing this team in Riley's wuwa_calc at your account…
     </p>

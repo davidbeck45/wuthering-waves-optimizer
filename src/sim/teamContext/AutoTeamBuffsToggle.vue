@@ -1,5 +1,5 @@
 <template>
-  <div class="max-w-[15rem]">
+  <div lang="en" class="max-w-[15rem]">
     <label
       class="form-control"
       title="On: each member's team buffs come from the team's real members and their builds (sequence nodes, weapon, set, main echo), and a saved build named after the teammates is used. Off: the app's own behaviour — each character's Team Buffs panel as saved on the Calculator page.">

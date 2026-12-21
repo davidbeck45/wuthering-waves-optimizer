@@ -1,5 +1,6 @@
 <template>
   <section
+    lang="en"
     v-if="variant === 'page' || !empty"
     class="bk-status"
     :class="[`bk-status--${variant}`, { 'bk-status--stale': stale, 'bk-card': variant !== 'account' }]"

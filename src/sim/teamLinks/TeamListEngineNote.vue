@@ -1,6 +1,6 @@
 <template>
   <SyncNotice />
-  <p class="team-list-engine mb-3 max-w-3xl text-xs leading-snug opacity-80" data-test-team-list-engine>
+  <p lang="en" class="team-list-engine mb-3 max-w-3xl text-xs leading-snug opacity-80" data-test-team-list-engine>
     Damage and DPS here are <b class="font-semibold">this app's calculator</b> over each action list.
     Energy check, Rotation cue cards and Tower of Adversity show <b class="font-semibold">Riley's wuwa_calc</b> DPS, which differs.
   </p>

@@ -1,5 +1,5 @@
 <template>
-  <section v-if="echoCount" class="iq-bar" :data-state="status.kind" data-test-inventory-quality-bar>
+  <section v-if="echoCount" lang="en" class="iq-bar" :data-state="status.kind" data-test-inventory-quality-bar>
     <div class="iq-bar__head">
       <span class="badge badge-primary badge-outline badge-sm shrink-0 font-semibold">Tools+</span>
       <h3 class="iq-bar__title">Echo Lab verdicts</h3>

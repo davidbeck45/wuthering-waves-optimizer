@@ -4,7 +4,7 @@
      card comes near the screen, so the calculator's first load carries none of it (batch 21, perf-08). It only reads
      until the player taps, so mounting it later changes no figure. -->
 <template>
-  <NearScreen class="wtp-real-card" min-height="4.75rem">
+  <NearScreen lang="en" class="wtp-real-card" min-height="4.75rem">
     <RealTeamBuffsPanel :character="character" />
   </NearScreen>
 </template>

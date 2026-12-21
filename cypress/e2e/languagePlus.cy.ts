@@ -2,9 +2,10 @@
 // in every language, and nothing of plus's stops working because Ryan's labels around it changed language.
 const OPENS = { timeout: 30000 };
 
-function visit(path: string, language: string, config: object = {}) {
+function visit(path: string, language: string, config: object = {}, inventory?: object) {
   cy.visit(path, {
     onBeforeLoad(win) {
+      if (inventory) win.localStorage.setItem("inventory", JSON.stringify(inventory));
       win.localStorage.setItem("settings", JSON.stringify({ config: { language, useClassicUi: false, ...config } }));
       win.localStorage.setItem("character", JSON.stringify({ activeCharacter: "Carlotta", characters: { Carlotta: { level: "90" } } }));
     },
@@ -24,6 +25,30 @@ describe("Tools+ while another language is chosen", () => {
     cy.get("[data-test-nav-team-rotations]").click();
     cy.location("pathname", OPENS).should("eq", "/teams");
     cy.get("[data-wt-main]", OPENS).should("contain.text", "Team-Rotationen").and("not.have.attr", "lang");
+  });
+
+  it("marks its own sentences on Ryan's German pages as English", () => {
+    // a screen reader reads what is not marked with a German voice; the delete card's warning is one of them
+    cy.viewport(1440, 900);
+    const english = (selector: string) =>
+      cy.get(selector, OPENS).should(($el) => {
+        expect($el[0]!.closest("[lang]")!.getAttribute("lang"), selector).to.equal("en");
+      });
+    // the "Download a copy first" line shows only for an account with something in it
+    const inventory = {
+      echoes: [{ echoId: "a", echo: "SabercatProwler", echoSet: "SoundofTrueName", type: 3, rank: 5, stat: "ATK", echoSubStatsType1: "CritRate", echoSubStatsValue1: 9.3 }],
+      equipped: {},
+    };
+    visit("/settings?section=danger-zone", "de", {}, inventory);
+    cy.get("html", OPENS).should("have.attr", "lang", "de");
+    english("[data-test-delete-what]");
+    english("[data-test-backup-copy-first]");
+    cy.get("[data-test-delete-what]").parent().should(($card) => {
+      expect($card[0]!.closest("[lang]")!.getAttribute("lang"), "Ryan's own card around it").to.equal("de");
+    });
+    visit("/settings?section=backup-restore", "de", {}, inventory);
+    english("[data-test-backup-kept-note]");
+    english("[data-test-backup-all]");
   });
 
   it("keeps the sequence breakpoints card in the calculator's rotation presets", () => {

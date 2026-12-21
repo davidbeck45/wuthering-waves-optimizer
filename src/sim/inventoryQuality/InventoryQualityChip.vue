@@ -2,6 +2,7 @@
   <button
     v-if="chip.state !== 'none'"
     type="button"
+    lang="en"
     class="iq-chip"
     :class="[`iq-chip--${chip.state}`, chip.verdict ? `iq-chip--${chip.verdict}` : '']"
     :title="chip.title"

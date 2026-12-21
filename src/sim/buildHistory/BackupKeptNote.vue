@@ -1,5 +1,5 @@
 <template>
-  <p role="note" class="text-sm leading-snug text-base-content/85 px-1" data-test-backup-kept-note>
+  <p role="note" lang="en" class="text-sm leading-snug text-base-content/85 px-1" data-test-backup-kept-note>
     <span class="font-semibold">Kept:</span> the build each character wears now is saved first in
     <RouterLink to="/build-history" class="link font-semibold" data-test-backup-kept-note-link>Build history</RouterLink>
     ("Before a Settings import"), with its five echoes, to restore from there.

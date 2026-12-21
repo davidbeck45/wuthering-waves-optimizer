@@ -1,5 +1,5 @@
 <template>
-  <p v-if="!empty" class="flex flex-wrap items-center gap-2 text-sm" data-test-backup-copy-first>
+  <p v-if="!empty" lang="en" class="flex flex-wrap items-center gap-2 text-sm" data-test-backup-copy-first>
     <button type="button" class="btn btn-sm btn-outline" data-test-backup-copy-first-download @click="downloadNow">Download a copy first</button>
     <span class="bk-copy-first__note">A file of your whole account as it is now, pull history included. Delete takes the automatic backups too.</span>
   </p>
