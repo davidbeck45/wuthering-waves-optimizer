@@ -7885,3 +7885,14 @@ Ryan's private Discord sign-in (ADR 0064) and the build assistant behind it (ADR
 - **The files stay as Ryan wrote them**: `api/auth`, `api/agent`, `/login`, the panel (its own chunk, never loaded here). Seven functions of the free plan's twelve.
 - **The privacy page** describes that sign-in, its cookie and the assistant. `PrivacyPlusNote.vue` stands above the policy in both looks and says what holds here, with the three features that do send something out: Ask, a Google Photos album, the pull history. Change it when one of them changes.
 - **Specs and `src/i18n`**: Cypress bundles a spec with webpack, which has no `import.meta.glob`, so a spec that imports an app module reaching `src/i18n` (`navSections.ts` does, through the labels) dies on load. Import data files or pure modules only.
+
+## Ryan's shared enemy panel and languages on the Teams page (batch 30, lane "teams", 2026-12-20) — `teamsScreen/enemyStatusShown.ts`, `display/dpsBasis.ts`, `teamsScreen/teamLink.ts`, `phone.css` § 50
+
+Ryan's #775 gives the Teams page the calculator's enemy panel (v3). A team's enemy is still `enemyConfig` on the saved team, field for field.
+
+- **A status the enemy holds is shown** (`useEnemyStatusShown`, one hook in `TeamRotationTeamEditor.vue`): his panel shows only the statuses a teammate's kit names and counts only those. A team imported from wuwa_calc carries the stacks its run held, so Xuanling + Suisui + Chisa read "1 active" with 13 Glacio Chafe in the figure. Above 0 counts as relevant, and stays shown at 0 while the team is open.
+- **Sync my teams** clears `enemyResistByElement` (`enemyConfigForTeam()`): picking an enemy for a mixed team writes that table, it wins over `enemyResist`, and it stayed in force under "no enemy selected, 20 %".
+- **The header's DPS** names its basis in one bracket (`withDpsBasis()`): "304,779 DPS (frame data, avg)". His language files get no key of ours.
+- **"+ New Team"** closed untouched is removed whatever language named it: the snapshot taken when it was made decides, not the English "Team 4".
+- **Names** (`a11y/ryanNames.ts`) reach the panel on the Teams page; the level slider has its own rule, because the quick-set buttons share its box. § 50 fits the panel to a phone.
+- Specs: `teamEnemyPanel.cy.ts`, `enemyStatusShown.test.ts`, `dpsBasis.test.ts`, `teamLink.test.ts`, `syncWritePath.test.ts`.
