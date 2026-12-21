@@ -290,6 +290,9 @@ describe("Languages", () => {
     const stats = (language: string) => {
       visit("/", { config: { language }, labs: {} });
       cy.selectWorkspaceCharacter("Carlotta");
+      // Wuthering Tools+: the portrait changes before the figures do; the buffs button is back once they are Carlotta's.
+      cy.get('[data-test-workspace-avatar="Carlotta"]').should("exist");
+      cy.get("[data-test-workspace-buffs-enable-all]").should("be.visible");
       cy.get("[data-test-live-result-bar-toggle]").click();
       return cy.get('[data-test-live-result-stat-row-key="totalAtk"]');
     };
