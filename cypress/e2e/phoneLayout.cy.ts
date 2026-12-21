@@ -50,7 +50,9 @@ function expectAskClearOf(selector: string, what: string): void {
 // M2): this looks for the innermost visible elements whose right edge passes the page, hidden by an ancestor or not,
 // except inside a scroller that scrolls on purpose.
 function expectNothingCutOff(what: string): void {
-  cy.document().then((doc) => {
+  // `should`, not `then`: the build card is a 1920 px canvas that a ResizeObserver scales to the screen a frame after it
+  // mounts, so one reading can catch it at full size on a loaded machine (red once in batch 30); a real cut stays cut
+  cy.document().should((doc) => {
     const win = doc.defaultView!;
     const width = doc.documentElement.clientWidth;
     const shown = (el: Element): boolean => {
