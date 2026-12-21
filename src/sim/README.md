@@ -7976,3 +7976,14 @@ translated ones. The six plus figures in `TeamRotations.vue` use Ryan's `formatI
 - **`rankIsNamed`** (phoneCards.ts) asks what his `rankToken` asks: a rank chip names a weapon's rank only where his tag
   names the weapon. `chips.engine.test.ts` compares it with his own `memberLabel`.
 - **His Compare column** is drawn only where some row is measured against another build. Plus reads none of its helpers.
+
+## Sync my teams and the Rover the account plays (batch 30, lane "check-data", 2026-12-20)
+
+- **A sync writes a saved team's Rover under the form the account plays** (`teamIdsForAccount`, in both writers: the
+  page's `importTeamFromRankings` and the CLI's `writePreparedTeam`). A team saved before 2026-11-16 names the female form
+  on a male Rover's account, and that slot has no record to score. A Rover the account does have, or has in neither form,
+  keeps its key. Undo restores the old key with the rest of the team.
+- **The CLI's sync stamps `wuwaCalcCommit` and `syncedAt` as the page's does**, so an imported synced export does not read
+  as behind the engine.
+- **A press of an echo the member does not wear is counted and marked**: on `/teams` the triangle compares with the worn
+  echo; on a calculator rotation's action it compares with the rotation's own echo setting, which no stock preset has.
