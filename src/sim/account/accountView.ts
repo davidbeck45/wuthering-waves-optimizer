@@ -243,3 +243,9 @@ export function teamsSubLine(fieldable: number | null, savedFieldable: number): 
   if (fieldable === null) return `${savedFieldable} saved`;
   return `${savedFieldable} saved · ${Math.max(0, fieldable - savedFieldable)} stock`;
 }
+
+/** Whose rotation a ranked team's figure plays, in words. The best team is often one of the stock rotations on the
+ *  player's builds, and Teams shows the same three on their saved rotation, at another figure (batch 30: 9.73M here,
+ *  9.46M there). */
+export const rotationBasis = (source: "yours" | "curated" | "wuwa_calc" | undefined): string =>
+  source === "yours" ? "your saved team's rotation" : source === "curated" ? "a preset's rotation" : "wuwa_calc's stock rotation";

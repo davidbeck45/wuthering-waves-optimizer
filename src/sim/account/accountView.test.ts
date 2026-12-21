@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import account from "../myRankings/__fixtures__/cartethyiaAccount.json";
 import { accountStateOf } from "./accountState";
 import { buildScoreOf, characterSubstatWeights, equippedEchoCount } from "./buildScore";
-import { accountKpis, buildStatusOf, filterCards, headlineUpgrade, readAccountPrefs, rosterCards, sortCards, teamsSubLine, DEFAULT_PREFS, type RosterCard } from "./accountView";
+import { accountKpis, buildStatusOf, filterCards, headlineUpgrade, readAccountPrefs, rosterCards, rotationBasis, sortCards, teamsSubLine, DEFAULT_PREFS, type RosterCard } from "./accountView";
 import { getGradeForSubstatScorePercent, getSubstatScoreGrade } from "../../echoes/rating";
 import type { RosterRanking, TeamRank } from "../myRankings/rankRoster";
 import type { InvestItem } from "./investPlan";
@@ -144,5 +144,11 @@ describe("teamsSubLine (the line under Teams you can field)", () => {
     expect(teamsSubLine(3, 3)).toBe("3 saved · 0 stock");
     expect(teamsSubLine(null, 2)).toBe("2 saved");
     expect(teamsSubLine(1, 3)).toBe("3 saved · 0 stock"); // still scoring: never a negative count
+  });
+});
+
+describe("rotationBasis", () => {
+  it("says a stock rotation is not the saved team's: Teams shows the same three at another figure", () => {
+    expect([rotationBasis("yours"), rotationBasis("curated"), rotationBasis("wuwa_calc")]).toEqual(["your saved team's rotation", "a preset's rotation", "wuwa_calc's stock rotation"]);
   });
 });

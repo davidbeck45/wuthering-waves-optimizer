@@ -18,6 +18,8 @@
             <span v-if="best" class="acc-hero__unit">per rotation<template v-if="best.dps"> · {{ compact(best.dps) }} DPS</template></span>
             <span v-else class="acc-hero__unit acc-hero__ghost" aria-hidden="true">per rotation</span>
             <span class="acc-hero__engine" data-test-account-hero-engine>this app's engine · your builds</span>
+            <!-- whose rotation it is: the same three saved under Teams read another figure, on their own rotation -->
+            <span class="acc-hero__engine" :class="{ 'acc-hero__ghost': !best }" :aria-hidden="best ? undefined : 'true'" data-test-account-hero-rotation>{{ rotationBasis(best?.source) }}</span>
           </div>
         </div>
         <div class="acc-hero__name">
@@ -166,7 +168,7 @@ import { getGradeForSubstatScorePercent } from "../../echoes/rating";
 import ExplainButton from "../ai/explain/ExplainButton.vue";
 import RosterShareButton from "../share/RosterShareButton.vue";
 import { explainTeamRank } from "../ai/explain/explainPayloads";
-import { teamsSubLine, type AccountKpis } from "./accountView";
+import { rotationBasis, teamsSubLine, type AccountKpis } from "./accountView";
 import type { RunStatus } from "./useAccountData";
 
 const props = defineProps<{ kpis: AccountKpis; status: RunStatus; owned: string[] }>();
