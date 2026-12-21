@@ -59,6 +59,7 @@
 </template>
 
 <script setup lang="ts">
+import { plusEmptyReason } from "../../sim/optimizer/plusEmptyReason"; // Wuthering Tools+
 import { useUiText } from "../../i18n/ui";
 import type { CurrentStatParts } from "../../utils/statDeltas";
 import { computed } from "vue";
@@ -141,7 +142,7 @@ const phase = computed<"setup" | "running" | "results">(() => {
 
 const emptyReasonMessage = computed(() => {
   const reason = props.optimizerEmptyReason;
-  if (reason) return t(`optimizer.empty.${reason}`);
+  if (reason) return plusEmptyReason(reason) ?? t(`optimizer.empty.${reason}`); // Wuthering Tools+: its own reasons
   return t("optimizer.empty.none-found");
 });
 </script>

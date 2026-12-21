@@ -360,6 +360,7 @@
 </template>
 
 <script setup lang="ts">
+import { plusEmptyReason } from "../sim/optimizer/plusEmptyReason"; // Wuthering Tools+
 import { echoClassText } from "../i18n/ui/labels";
 import { messageParts } from "../i18n/ui/messageParts";
 import { useUiText } from "../i18n/ui";
@@ -519,7 +520,7 @@ const processedParts = computed(() =>
 const emptyReasonMessage = computed(() => {
   const reason = props.optimizerEmptyReason;
   if (reason) {
-    return t(`optimizer.empty.${reason}`);
+    return plusEmptyReason(reason) ?? t(`optimizer.empty.${reason}`); // Wuthering Tools+: its own reasons
   }
   return t("optimizer.empty.none-found");
 });
