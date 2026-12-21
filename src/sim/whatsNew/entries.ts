@@ -39,6 +39,28 @@ export const TAG_LABELS: Record<WhatsNewTag, string> = {
 export const WHATS_NEW: readonly WhatsNewEntry[] = [
   // ==== ADD NEW ENTRIES HERE, newest first (one block per release day, format in the header above) ====
 
+  // ---- 2026-12-20
+  //      Batch 30 (wuwa_calc d8369cf, his last commit under the ISC licence, + Ryan's languages, sign-in and assistant
+  //      (both off on Tools+) and #764 to #823). If it ships on another day, these entries take that day's date.
+  {
+    id: "calculator-languages-plus-english",
+    date: "2026-12-20",
+    title: "The calculator speaks eight languages; Tools+ pages stay in English",
+    text: "The calculator, the inventory, Teams and Settings can now be shown in Simplified or Traditional Chinese, Japanese, Korean, German, French or Spanish. The Tools+ pages are still written in English only. Your builds and your numbers are the same in every language.",
+    where: "The Language button in the side rail, or More on a phone",
+    link: "/settings",
+    tag: "better",
+  },
+  {
+    id: "stock-rotations-d8369cf",
+    date: "2026-12-20",
+    title: "Stock rotations follow wuwa_calc's update of 10 December",
+    text: "The stock teams with Phrolova and Qiuyuan read 4 to 10% lower: Qiuyuan's Bamboo's Shade now counts only for the resonator on the field, as the game's text says, so Hecate's hits from off the field lose it. Ciaccona's stock builds can wear Reminiscence: Fleurdelys, and Cartethyia's best team gains about 2%.",
+    where: "Calculator › Rotation presets, or a resonator's brief",
+    link: "/kit/ciaccona",
+    tag: "data",
+  },
+
   // ---- 2026-12-08
   //      Batch 26 (wuwa_calc 2aeccb8 + Ryan's #757 to #762). If it ships on another day, these three take that day's date.
   {
