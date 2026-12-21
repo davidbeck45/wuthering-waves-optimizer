@@ -18,6 +18,7 @@ import SectionHead from "./SectionHead.vue";
 import SegControl from "./SegControl.vue";
 import StatTile from "./StatTile.vue";
 import TeamFaces from "./TeamFaces.vue";
+import WorkFailed from "./WorkFailed.vue";
 
 const stubs = { RouterLink: RouterLinkStub };
 const key = (el: Element, k: string): boolean => el.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
@@ -442,5 +443,23 @@ describe("the small pieces", () => {
     expect(w.findAll(".plus-next__icon")).toHaveLength(1);
     expect(w.get(".plus-next__icon path").attributes("d")).toBe(icon);
     expect(mount(NextLinks, { props: { links: [] }, global: { stubs } }).find("nav").exists()).toBe(false);
+  });
+});
+
+describe("WorkFailed", () => {
+  it("says what failed in the page's words, offers it again, and keeps the raw message behind Details", async () => {
+    const w = mount(WorkFailed, { props: { what: "The energy check", error: new Error("The rankings engine worker failed: boom"), againAttrs: { "data-test-energy-retry-all": "" } } });
+    expect(w.get(".plus-notice__title").text()).toBe("The energy check could not run.");
+    expect(w.get(".plus-notice__line").text()).not.toContain("worker");
+    expect((w.get("details").element as HTMLDetailsElement).open).toBe(false);
+    expect(w.get("details").text()).toContain("boom");
+    await w.get("[data-test-energy-retry-all]").trigger("click");
+    expect(w.emitted("again")).toHaveLength(1);
+  });
+
+  it("offers a reload when a file of the site did not arrive", () => {
+    const w = mount(WorkFailed, { props: { what: "The plan", error: "Failed to fetch dynamically imported module: /assets/x.js" } });
+    expect(w.find("[data-test-work-failed-reload]").exists()).toBe(true);
+    expect(w.find("[data-test-work-failed-again]").exists()).toBe(false);
   });
 });

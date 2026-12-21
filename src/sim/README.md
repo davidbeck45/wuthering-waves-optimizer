@@ -7103,6 +7103,7 @@ needs is set smaller), `--plus-tap` (44px, in px on purpose: a phone that draws 
 | `FilterBar.vue` | the search and the filters over a list: `v-model:query`, `v-model:values`, `groups`, `summary`, slots `controls`, `groups`. Chips on a desktop, one "Filters (2)" button on a phone |
 | `Fold.vue` | a line that opens (the browser's `<details>`): `title` (default "How this is worked out"), `note`, `card`, `v-model:open` |
 | `TeamFaces.vue` | the faces of a team, one picture for a screen reader: `ids`, `size`, `dots` (the attribute), `rings`, `apart` |
+| `WorkFailed.vue` | work that could not be done: `what` ("The energy check"), `error`, `again-attrs`; emits `again`. The words come from `display/workFailure.ts`: what failed, one thing to do (again, or a reload when a file of the site did not arrive), the raw message behind "Details" |
 | `NextLinks.vue` | the foot of a page, "What next": `links: { title, text?, to, icon? }[]`, the icon taken from the page registry |
 | `EmptyState.vue` | `title`, `text`, `account` (a new player's three first steps, one wording and one destination: add your echoes → `/inventory`, build your first character → `/`, restore your backup → `/backups#restore-file`), `ways`, `compact`, `level`, slot `actions` |
 
@@ -7118,6 +7119,10 @@ bundle. It is the floor, not the goal: new markup uses `plus-*`, and an old clas
 **The reference page** is `/energy` (`energy/EnergyView.vue`): header with its status, four tiles that answer the
 question, sections with `SectionHead` and `SegControl`, a table, a `ProgressCard`, `NextLinks`, and the method in one
 `Fold` at the foot.
+
+**Two tabs.** A page that keeps its own `localStorage` entry and writes it whole follows it too:
+`storage/followStorage.ts` `followStorage(KEY, (raw) => …)` hands over what another tab wrote, also after a phone froze
+the tab. Echo plan, the Tower, the ranking views and the Matrix plan erased each other's changes before it (states-02).
 
 **High contrast.** With forced colours the browser drops every background, and a chosen option was only a background:
 `ui.css` gives the chosen one the system's highlight and every surface a line.
