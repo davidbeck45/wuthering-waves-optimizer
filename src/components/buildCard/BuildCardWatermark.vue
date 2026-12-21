@@ -1,6 +1,12 @@
 <template>
-  <div class="build-card__watermark" data-test-build-card-watermark>WUTHERING-TOOLS-PLUS.VERCEL.APP</div>
+  <div class="build-card__watermark" data-test-build-card-watermark>{{ PLUS_HOST }}</div>
 </template>
+
+<script setup lang="ts">
+import { SITE } from "../../sim/linkPreview/preview"; // Wuthering Tools+: the card names the site it was made on
+
+const PLUS_HOST = SITE.replace("https://", "").toUpperCase();
+</script>
 
 <style scoped>
 .build-card__watermark {
