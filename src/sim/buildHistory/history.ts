@@ -11,6 +11,7 @@
 import { cyrb53, stableStringify } from "../persist/hash";
 import { buildPayload, parseSharePayload, type ShareMember, type SharePayload } from "../share/buildCodec";
 import { randomString } from "../../utils/strings";
+import { incarnationHeavyInRecord } from "../storage/incarnationHeavy";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -150,6 +151,15 @@ export function hasBuild(record: Record<string, any> | undefined): boolean {
   return Object.values(echoes as Record<string, any>).some((s) => s && (s.echoId || s.echo));
 }
 
+/** A stored version's fingerprint. One of Jinhsi's from before migration 11 is fingerprinted again as it reads today:
+ *  the live build carries the new key, and the same build must not be kept twice. */
+function storedFingerprint(v: HistoryVersion, read: ShareMember): string {
+  if (typeof v.fp !== "string") return versionFingerprint(read);
+  const member = v.payload.members[0];
+  const config = incarnationHeavyInRecord(member.charId, member.config);
+  return config === member.config ? v.fp : versionFingerprint({ ...member, config });
+}
+
 /** The live build of a character as a version (not stored). */
 export function versionOf(charId: string, record: Record<string, any>, inventoryEchoes: any[], label: HistoryLabel, now = Date.now()): HistoryVersion {
   const payload = plain(buildPayload(charId, plain(record), null, plain(inventoryEchoes ?? []), { detail: "full", now: new Date(now) }));
@@ -184,7 +194,7 @@ function parseStored(raw: string | null): HistoryVersion[] {
         label: (v.label in LABEL_TEXT ? v.label : "manual") as HistoryLabel,
         buildId: typeof v.buildId === "string" ? v.buildId : null,
         buildName: typeof v.buildName === "string" ? v.buildName : payload.members[0].buildName,
-        fp: typeof v.fp === "string" ? v.fp : versionFingerprint(payload.members[0]),
+        fp: storedFingerprint(v, payload.members[0]),
         payload,
       });
     }

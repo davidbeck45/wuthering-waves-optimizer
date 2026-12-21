@@ -7,6 +7,7 @@
 // what is stored, and a write back would answer the other tab forever, each keeping its own `activeCharacter`. Which
 // character a tab shows stays its own, unless that character left the account.
 import { getCurrentInstance, onBeforeUnmount, ref, watch } from "vue";
+import { withIncarnationHeavy } from "./incarnationHeavy";
 import { ACCOUNT_STORE_KEYS, markStoreCurrent, withoutPersisting } from "./persistGuard";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -24,7 +25,7 @@ function adopt(store: SyncedStore, raw: string | null): void {
   let next: Record<string, any> | null = null;
   if (raw) {
     try {
-      next = JSON.parse(raw);
+      next = JSON.parse(withIncarnationHeavy(raw)); // the other tab may still run the build from before migration 11
     } catch {
       return; // not something this app wrote: this tab keeps what it has
     }

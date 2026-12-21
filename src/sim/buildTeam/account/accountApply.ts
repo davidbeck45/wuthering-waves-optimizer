@@ -14,7 +14,7 @@ import { cyrb53, stableStringify } from "../../myRankings/rankingCache";
 import { omitBuildMetadata } from "../../../characters/buildFields";
 import { snapshotCharacters } from "../../buildHistory/history";
 import { randomString } from "../../../utils/strings";
-import { afterEntries, buildExists, rollbackWrites, rotationsBeforeOf, snapshotForWrite, undoCharacters, undoFates, type BuildTeamStores, type UndoClash } from "../apply";
+import { activatedToday, afterEntries, buildExists, rollbackWrites, rotationsBeforeOf, snapshotForWrite, undoCharacters, undoFates, type BuildTeamStores, type UndoClash } from "../apply";
 import { worthSaving } from "../buildTeamView";
 import type { BuildAccountResult } from "./buildAccount";
 
@@ -277,7 +277,7 @@ export function readStoredAccountUndo(): AccountUndoRecord | null {
     const raw = storage()?.getItem(ACCOUNT_UNDO_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as AccountUndoRecord;
-      if (parsed?.v === 1 && Array.isArray(parsed.created) && Array.isArray(parsed.pins)) return parsed;
+      if (parsed?.v === 1 && Array.isArray(parsed.created) && Array.isArray(parsed.pins)) return { ...parsed, activated: activatedToday(parsed.activated) };
     }
   } catch {
     // unreadable: none

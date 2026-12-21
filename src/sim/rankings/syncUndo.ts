@@ -11,6 +11,7 @@
 // store ahead of its first write does not run (`SyncRefused`) (2026-11-08 hunt M3, M4). A team that failed was never
 // written and stays out of the Undo (L2).
 import { cyrb53 } from "../myRankings/rankingCache";
+import { beforeIncarnationHeavy, incarnationHeavyInTeam } from "../storage/incarnationHeavy";
 import { isWuwaCalcTeam, type SyncReport, type TeamLike } from "./syncTeams";
 
 export const SYNC_UNDO_KEY = "wtplus:rankings:sync:undo:v1";
@@ -47,8 +48,14 @@ export const teamFingerprint = (team: unknown): string => `h${cyrb53(teamJson(te
 
 /** Does this team still read as the sync left it? Records stored before held the JSON itself, and before pins were left
  *  out, the whole team. */
-const asSynced = (team: TeamLike, fingerprint: string | undefined): boolean =>
+const readsAs = (team: TeamLike, fingerprint: string | undefined): boolean =>
   fingerprint === teamFingerprint(team) || fingerprint === teamJson(team) || fingerprint === JSON.stringify(team);
+/** Migration 11's rename in a Jinhsi team is no edit either: a fingerprint from before it still counts. */
+const asSynced = (team: TeamLike, fingerprint: string | undefined): boolean => {
+  if (readsAs(team, fingerprint)) return true;
+  const old = beforeIncarnationHeavy(team);
+  return !!old && readsAs(old, fingerprint);
+};
 
 /** The sync did not run: its Undo could not be stored ahead of the first write. */
 export class SyncRefused extends Error {
@@ -174,7 +181,7 @@ export function readSyncUndo(storage: Pick<Storage, "getItem"> | null = safeStor
   try {
     const raw = storage?.getItem(SYNC_UNDO_KEY);
     const rec = raw ? (JSON.parse(raw) as SyncUndoRecord) : null;
-    return rec && rec.v === 1 && Array.isArray(rec.before) && rec.after && typeof rec.after === "object" ? rec : null;
+    return rec && rec.v === 1 && Array.isArray(rec.before) && rec.after && typeof rec.after === "object" ? { ...rec, before: rec.before.map(incarnationHeavyInTeam) } : null;
   } catch {
     return null;
   }

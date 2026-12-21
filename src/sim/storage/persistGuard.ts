@@ -5,6 +5,7 @@
 // other write (`noticeRefusedWrites`). `withoutPersisting` lets a tab adopt another tab's state without writing it back
 // (crossTabSync.ts).
 import { shallowRef, watch } from "vue";
+import { withIncarnationHeavy } from "./incarnationHeavy";
 
 /** The stores a build, a team or an echo lives in. */
 export const ACCOUNT_STORE_KEYS = ["character", "inventory", "teamRotations"] as const;
@@ -21,7 +22,20 @@ function mark(key: string, refused: boolean): void {
 
 /** The plugin's `storage`. Rethrows a refused write: the plugin drops it, as it did before. */
 export const persistStorage = {
-  getItem: (key: string): string | null => localStorage.getItem(key),
+  /** A store read at start, Jinhsi's Incarnation heavy under its key of today (incarnationHeavy.ts: a tab on an older
+   *  build may have written the old one back). What was renamed is stored too: a backup reads storage, not the stores. */
+  getItem(key: string): string | null {
+    const raw = localStorage.getItem(key);
+    const next = raw && withIncarnationHeavy(raw);
+    if (next && next !== raw) {
+      try {
+        localStorage.setItem(key, next);
+      } catch {
+        // a full browser: this visit reads it right, and the next one renames it again
+      }
+    }
+    return next;
+  },
   setItem(key: string, value: string): void {
     if (muted) return;
     try {

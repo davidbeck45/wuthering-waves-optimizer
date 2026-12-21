@@ -17,6 +17,7 @@ import { getSetBonusEffects } from "../../echoes/sets";
 import { extractBuildFields, omitBuildMetadata } from "../../characters/buildFields";
 import { resolveCharacterEchoes } from "../../calculator/buildCharacterContext";
 import { sequenceOf } from "../myRankings/rankRoster";
+import { incarnationHeavyInActions, incarnationHeavyInRecord, incarnationHeavyInTeam } from "../storage/incarnationHeavy";
 import { TACET_CHARACTER_IDS, TACET_WEAPON_IDS } from "./tacetIds";
 
 export const SHARE_FORMAT = "wtplus-build";
@@ -469,7 +470,7 @@ function parseMember(raw: unknown): ShareMember | null {
     mainEcho: str(raw.mainEcho, 80),
     echoes,
   };
-  if (isObj(raw.config)) member.config = cleanReceivedConfig(raw.config);
+  if (isObj(raw.config)) member.config = incarnationHeavyInRecord(charId, cleanReceivedConfig(raw.config)); // a card or a version from before migration 11
   return member;
 }
 
@@ -511,7 +512,7 @@ export function parseSharePayload(raw: unknown): ParseResult {
     if (isObj(t.enemyConfig)) team.enemyConfig = cleanEnemyConfig(t.enemyConfig);
     if (isObj(t.handoffs)) team.handoffs = sanitize(t.handoffs) as Record<string, string[]>;
     if (typeof t.description === "string") team.description = t.description.slice(0, 2000);
-    payload.team = team;
+    payload.team = team.actions ? incarnationHeavyInTeam(team) : team;
   }
   if (isObj(raw.rotation) && Array.isArray(raw.rotation.actions)) {
     payload.rotation = {
@@ -519,6 +520,7 @@ export function parseSharePayload(raw: unknown): ParseResult {
       duration: typeof raw.rotation.duration === "number" || typeof raw.rotation.duration === "string" ? raw.rotation.duration : null,
       actions: (sanitize(raw.rotation.actions.slice(0, 1000)) as unknown[]).filter(isObj),
     };
+    if (kind === "build") incarnationHeavyInActions(members[0].charId, payload.rotation.actions);
   }
   if (isObj(raw.headline)) {
     const h = raw.headline;

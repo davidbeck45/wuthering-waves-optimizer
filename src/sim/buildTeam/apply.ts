@@ -16,6 +16,7 @@
 import { cyrb53, stableStringify } from "../myRankings/rankingCache";
 import { characterDisplayName } from "../display/names";
 import { randomString } from "../../utils/strings";
+import { beforeIncarnationHeavy, incarnationHeavyInRecord } from "../storage/incarnationHeavy";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -166,8 +167,20 @@ export function afterEntries(characterId: string, record: Record<string, any> | 
   return { [characterId]: editFingerprint(record), [rotationsKey(characterId)]: rot === rotationsBefore ? "" : rot };
 }
 
-/** Does this record still read as the save left it? A record stored before rotations were left out holds the whole one. */
+/** Does this record still read as the save left it? Migration 11's rename in Jinhsi's record is no edit: fingerprints
+ *  from before it are held against the record as it read then. */
 function asSaved(record: Record<string, any>, characterId: string, after: Record<string, string>): boolean {
+  if (readsAsSaved(record, characterId, after)) return true;
+  const old = beforeIncarnationHeavy(record);
+  return !!old && readsAsSaved(old, characterId, after);
+}
+
+/** The records an Undo puts back, with Jinhsi's Incarnation heavy under its key of today. */
+export const activatedToday = (activated: UndoCore["activated"] | undefined): UndoCore["activated"] =>
+  (activated ?? []).map((a) => ({ ...a, record: incarnationHeavyInRecord(a.characterId, a.record) }));
+
+/** A record stored before rotations were left out holds the whole one. */
+function readsAsSaved(record: Record<string, any>, characterId: string, after: Record<string, string>): boolean {
   const rk = rotationsKey(characterId);
   if (!(rk in after)) return fp(record) === after[characterId];
   return editFingerprint(record) === after[characterId] && (after[rk] === "" || after[rk] === rotationsFp(record));
@@ -413,7 +426,7 @@ export function readStoredUndo(): UndoRecord | null {
     const raw = storage()?.getItem(UNDO_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as UndoRecord;
-      if (parsed?.v === 1 && Array.isArray(parsed.created)) return parsed;
+      if (parsed?.v === 1 && Array.isArray(parsed.created)) return { ...parsed, activated: activatedToday(parsed.activated) };
     }
   } catch {
     // unreadable: none
