@@ -97,3 +97,15 @@
     margin-inline-end: 0;
   }
 }
+
+/* The same rail with Ryan's own Ask in it too (only where the sign-in is on, src/sim/signIn/startSignIn.ts): one item
+   more, so it needs the closer spacing up to a taller window. */
+@media (min-width: 1024px) and (max-height: 859px) {
+  nav.nav-rail[class]:has([data-test-nav-agent]) {
+    gap: 0.125rem;
+    padding-block: 0.375rem;
+  }
+  nav.nav-rail[class]:has([data-test-nav-agent]) :is(.nav-rail__item, .plus-nav__tab, .plus-rail-ask) {
+    padding-block: 0.125rem;
+  }
+}
