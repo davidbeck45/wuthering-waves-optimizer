@@ -1,10 +1,16 @@
 // Wuthering Tools+ — a link to one calculator section: `/?screen=optimizer` opens the calculator on its Optimizer.
 // Ryan's Calculator.vue keeps the open section in `curScreen` (it starts on "character", no deep link) and /optimizer
 // redirects to `/` (main.ts), so the palette's "optimizer" landed on Character (2026-11-02 core audit L8). Calculator.vue
-// calls `useCalculatorScreenLink(changeScreen)` (one hook line); the palette's section rows (paletteItems.ts
+// calls `useCalculatorScreenLink(changeScreen, …)` (one hook line); the palette's section rows (paletteItems.ts
 // SECTION_PAGES) link here. The query is dropped once applied, so switching sections afterwards leaves a clean `/`.
-import { onMounted, watch } from "vue";
+// With no section in the address the calculator reopens where this tab left it (calculatorPlace.ts), and the same hook
+// line starts the wait for the headline damage (../calculator/heroSettling.ts).
+import { onMounted, watch, type Ref } from "vue";
 import { useRoute, useRouter, type LocationQuery } from "vue-router";
+import { resolveLiveResultBarTarget, type LiveResultBarDamageType } from "../../calculator/liveResultBar";
+import { useCharacterStore } from "../../stores/character";
+import { useHeroSettling } from "../calculator/heroSettling";
+import { useCalculatorPlace } from "./calculatorPlace";
 
 /** Calculator.vue's section keys (Ryan's CALCULATOR_SECTIONS) a link may open, in both UIs. Not "results" (Stats &
  *  Damages is a phone-only section in v3; on a desktop the stats sit beside every section) nor classic's
@@ -35,11 +41,38 @@ export function requestedScreen(query: LocationQuery, redirectedFromPath?: strin
   return calculatorScreenOf(query.screen) ?? (redirectedFromPath === "/optimizer" ? "optimizer" : null);
 }
 
-// eslint-disable-next-line no-unused-vars -- the parameter of a function type
-export function useCalculatorScreenLink(changeScreen: (screen: string) => void): void {
+/** What Calculator.vue's setup hands over to have its headline damage wait until it is final. */
+export interface CalculatorHero {
+  character: Ref<string>;
+  isLoading: Ref<boolean>;
+  weaponIn: Ref<boolean>;
+  target: Ref<string | null>;
+  damageType: Ref<string>;
+  /** Ryan's `reactive({})` with the figures under `.value` */
+  damages: { value?: Record<string, unknown> };
+  stats: Ref<Record<string, number>>;
+}
+
+export function useCalculatorScreenLink(changeScreen: (screen: string) => void, curScreen?: Ref<string>, hero?: CalculatorHero): void {
+  if (hero) {
+    const characters = useCharacterStore();
+    useHeroSettling({
+      character: hero.character,
+      isLoading: hero.isLoading,
+      weaponIn: hero.weaponIn,
+      weaponHeld: () => !!(characters.characters as Record<string, { weapon?: string } | undefined>)[hero.character.value]?.weapon,
+      figure: () =>
+        resolveLiveResultBarTarget(hero.target.value, hero.damages.value, hero.stats.value, hero.damageType.value as LiveResultBarDamageType)?.value ?? null,
+    });
+  }
   const route = useRoute();
   const router = useRouter();
   if (!route || !router) return; // mounted without a router (a unit test of Ryan's component): nothing to read
+  if (curScreen) {
+    // Ryan's own ?section= links are read (and dropped) right after this line in his setup
+    const addressed = !!requestedScreen(route.query, route.redirectedFrom?.path) || route.query.section !== undefined;
+    useCalculatorPlace(changeScreen, curScreen, CALCULATOR_SCREENS, addressed);
+  }
   const apply = (): void => {
     const screen = requestedScreen(route.query, route.redirectedFrom?.path);
     if (screen) changeScreen(screen);

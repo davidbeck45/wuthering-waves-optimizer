@@ -121,7 +121,7 @@ export function useAnimatedNumber(
       const to = next;
       const start = performance.now();
       const step = (now: number) => {
-        const progress = Math.min((now - start) / ANIMATION_DURATION_MS, 1);
+        const progress = Math.max(0, Math.min((now - start) / ANIMATION_DURATION_MS, 1)); // Wuthering Tools+: a frame stamped before `start` counted backwards, below zero
         const eased = 1 - Math.pow(1 - progress, 3);
         displayValue.value = Math.round(from + (to - from) * eased);
         if (progress < 1) {

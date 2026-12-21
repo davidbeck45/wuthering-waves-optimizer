@@ -109,6 +109,7 @@ export const STORAGE_RULES: readonly StorageRule[] = [
   { key: "wtplus:buildAccount:choice:v1", area: "local", fate: "goes", backup: "preference", why: "the teams picked for Whole account, by team id" },
   { key: "wtplus:echoPlan:v1", area: "local", fate: "goes", keep: ["v", "options", "server"], backup: "account", why: "Echo plan: its done ticks, planned and excluded characters, overrides and Plan Codes go; its switches and server stay" },
   { key: "wuthering-tools-plus.echoScan.albums", area: "local", fate: "goes", backup: "account", why: "which album photos were already imported: kept, a new scan would skip the echoes just deleted" },
+  { key: "wtplus:calculator:place", area: "session", fate: "goes", backup: "session", why: "the calculator's section, scroll and character this tab last showed" },
   { key: "teamRotationsActiveTeamId", area: "session", fate: "goes", backup: "session", why: "the team open in this tab, by team id" },
 
   // ---- this device's settings

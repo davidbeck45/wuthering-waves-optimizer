@@ -39,7 +39,7 @@
       :build-stats="liveResultBarBuildStatValues"
       :all-damages="allDamages.value"
       :is-detail-open="isLiveResultDetailOpen"
-      :is-loading="isLoading"
+      :is-loading="isLoading || $heroSettling()"
       :character-stances="!isLoading ? characterStances : []"
       @stat-selected="handleStatSelected"
       @updated-character-stance="handleUpdatedCharacterStance"
@@ -1381,7 +1381,7 @@ export default defineComponent({
         });
       }
     };
-    useCalculatorScreenLink(changeScreen); // Wuthering Tools+: a link opens one section (src/sim/shell/calculatorScreen.ts)
+    useCalculatorScreenLink(changeScreen, curScreen, { character, isLoading, weaponIn: optimizerWeaponIn, target: liveResultBarTarget, damageType: liveResultBarDamageType, damages: allDamages, stats: liveResultBarStatValues }); // Wuthering Tools+: a link opens one section, else the one you left; $heroSettling above (src/sim/shell/calculatorScreen.ts)
 
     // Guides and the Info overview link to a screen with ?section=; the query is dropped
     // so it can't go stale once you move to another screen.
