@@ -6916,7 +6916,7 @@ wrapping (`logColumns.ts`, `stickyLogPass`) and the log's tabs wrapping onto the
 cue cards. A desktop is unchanged; Riley's files are untouched.
 
 **The figures are his.** A line's damage is his row's (`report.rows`, `raw.avg`); a field's hits stand under its
-summary row, as in his grid. A rotation's heading is his figure for it (`run.sectionTotals`: what his Contribution tab
+summary row, as in his grid. A rotation's heading is his figure for it (`run.sectionTotals`: what his Damage Chart tab
 prints and his DPR averages), and the list's last line is his `fightTotal`. The two are different cuts of one fight: he
 counts a hit in the rotation whose frames it lands in ("swap to swap, whatever row shows them", `solve/teamrun.ts`),
 while a row lists every hit of its press. A press late in a rotation whose hits land after the swap (an Outro's, a
@@ -6934,7 +6934,7 @@ long press, as Android's own does. Tier list and Roster value do not load his wa
 `/rankings`.
 
 **B8's fix**: under 768 px `.rtables` clips sideways and each `.rpane` scrolls inside its own box (`skittle-theme.css`),
-so Substat Value and Contribution scroll and the Summary holds still.
+so Substat Value and Damage Chart scroll and the Summary holds still.
 
 **The second check** (two reviewers, one on the code, one on a phone) changed: the bar's mark (it held the Opener while
 Loop 1 filled the screen), a stay's figure (it counted a teammate's lines), shares (now of the figure the heading prints),
@@ -6950,7 +6950,7 @@ engine on the synthetic account: each shown row listed once with his damage and 
 chips); `scrollGuard.test.ts` (his own `cellpick.ts`, loaded through the new `@skittle` alias in `vitest.config.ts`: a
 cancelled touch picks nothing, a still finger and a tap stay his; red without the guard); `logColumns.test.ts`; and
 `cypress/e2e/rankingsPhoneRotation.cy.ts` (412 and 360 px at 130 % text, taps and swipes with `fingerSwipe`): every
-line's damage on the screen, the headings equal to his Contribution tab, a line opens and shuts, the bar sticks, marks
+line's damage on the screen, the headings equal to his Damage Chart tab, a line opens and shuts, the bar sticks, marks
 and goes, a biggest hit goes to its line, Table's columns and tabs on the screen and kept on a reload, a held finger
 still raises his copy buttons, the Summary holds still. With the cap or the Summary rule switched off, their tests go
 red (the Action column 461 px; the Summary moved 126 px). `rankingsPhoneDpr.cy.ts`'s sideways test opens the Table
@@ -7947,3 +7947,25 @@ translated ones, and six `toLocaleString()` figures in `TeamRotations.vue` that 
   slot orders, and the names differ only in the order.
 - **A test does not assume which stock loop is a character's best.** `investPlan.test.ts` compares the own gain with
   the team gain on the team's own stock presses; the best own loop changes with almost every regeneration.
+
+## Riley's pages on his d8369cf: links to teams he moved, his new tab names, the switch pill (batch 30, lane "riley", 2026-12-20) — `rotation/teamCode.ts`, `rankings/controller.ts`, `rankings/phoneCards.ts`, `skittle-theme.css`
+
+- **A link outlives his team list** (`teamCode.ts` `teamIndexOf`, `currentCode`, `currentTeamHash`): his team code names
+  each member's loadout by its place in the kit. When an update moves a team to another of a member's rotations, the old
+  code names no team, and his page opens the plain table without a word (`/rotation` called the team retired). d8369cf
+  moved nine Phrolova teams, 2aeccb8 ten of Chisa's with Cartethyia: 19 of the 1,369 teams a link could name. The code
+  is now read by the same three resonators in the same slots where its loadouts are not in his list, and only the
+  loadout's place is rewritten; levels, weapons, ranks, substats and named gear stay. `applyHashSettled()` does it for
+  `t=`, `team=` and `pin=` before his reader; `legacyRoleHashNow()` does it for saved views, in storage. The figure
+  that opens is today's, not the one the link was made on. A plain key ("t404") names a position in his list and cannot
+  be read back this way.
+  After a sync, count the teams of the old list whose loadout ids are not in the new one: each needs exactly one
+  successor with the same three in the same slots, and a team whose slots changed order is not found.
+- **Tab names**: "Team & Gear" is "Team Gear" and "Contribution" is "Damage Chart". The rotation list's last line names
+  that tab; `rankingsPhoneRotation.cy.ts` holds the line to the tab's own text and finds the tab by `data-tab`.
+- **The pill under a chosen tab** takes its place from inline `--n` / `--i` (his `knobFor`), no longer from `:has` rules.
+  Plus must not set its width or transform. On dark themes `skittle-theme.css` gives it a tint and a rim: his
+  `--surface-3` on `--bg` is one colour there under DaisyUI's palette.
+- **`rankIsNamed`** (phoneCards.ts) asks what his `rankToken` asks: a rank chip names a weapon's rank only where his tag
+  names the weapon. `chips.engine.test.ts` compares it with his own `memberLabel`.
+- **His Compare column** is drawn only where some row is measured against another build. Plus reads none of its helpers.
