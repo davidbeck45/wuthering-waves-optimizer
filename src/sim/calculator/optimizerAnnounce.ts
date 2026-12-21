@@ -16,11 +16,15 @@ const SETUP = "[data-test-optimizer-workspace-optimize-btn]";
 export const STOPPED_TEXT = "Optimizer stopped: no results";
 const LIMIT_MS = 10 * 60 * 1000;
 
-/** The sentence for a results view: its own "Evaluated N loadouts" count when it shows one. */
+/** The sentence for a results view: its own count of loadouts when it shows one. Read by shape, not by his words: the
+ *  line is translated ("Evaluated 13,240 loadouts in 0:05", "0:05で13,240件の…"), and its two figures sit in spans of
+ *  their own, the count all digits and separators, the time with a colon. The sentence is English, so is the number. */
 export function finishedText(results: Element): string {
-  const evaluated = results.textContent?.replace(/\s+/g, " ").match(/Evaluated ([\d,.\s]+?) loadouts/);
-  const count = evaluated?.[1]?.trim();
-  return count ? `Optimizer finished: ${count} loadouts checked` : "Optimizer finished";
+  const figures = Array.from(results.querySelectorAll("span.font-mono"), (el) => (el.textContent ?? "").trim());
+  // the line comes first in the view; the rows below it hold figures too, so nothing past its time counts
+  const time = figures.findIndex((f) => /^\d+(:\d{2})+$/.test(f));
+  const count = time < 0 ? undefined : [figures[time - 1], figures[time + 1]].find((f) => f && /^\d[\d.,\s]*$/.test(f));
+  return count ? `Optimizer finished: ${Number(count.replace(/\D/g, "")).toLocaleString("en-US")} loadouts checked` : "Optimizer finished";
 }
 
 /** Installed once from installCalculatorPlus(). Returns its undo. */
