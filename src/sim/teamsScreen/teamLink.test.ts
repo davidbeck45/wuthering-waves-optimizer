@@ -212,6 +212,23 @@ describe("useTeamLink", () => {
     }
   });
 
+  it("keeps an imported team under a default name, an empty one included, and a new one the player named like a default (#784)", async () => {
+    const { store, selected } = await mount("/teams", two);
+    const imported = [
+      store.importTeam({ name: "Team 1", characterIds: [null, null, null], actions: [] } as never),
+      store.importTeam({ name: "チーム 1", characterIds: ["Zani", null, null], actions: [] } as never),
+    ];
+    const named = store.createTeam("Team 5");
+    for (const team of [...imported, named]) {
+      selected.value = team.id;
+      await settle();
+      if (team === named) store.renameTeam(team.id, "Équipe 1");
+      selected.value = null;
+      await settle();
+      expect(store.teams.some((t: { id: string }) => t.id === team.id), team.name).toBe(true);
+    }
+  });
+
   it("leaving /teams keeps the open team for the way back (Ryan's Configure Character trip)", async () => {
     const { router, selected } = await mount("/teams", two);
     selected.value = "a1";
