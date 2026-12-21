@@ -661,4 +661,43 @@ describe("a male Rover's team: synced in place, imported under the key the accou
     expect(synced.actions).toHaveLength(fresh.actions);
     expect(JSON.stringify(synced.handoffs)).not.toContain("Roverelectrofemale");
   });
+
+  // 2026-12-20: a team saved before 2026-11-16 names the female form on a male Rover's account. Both syncs kept that key,
+  // and a member with no record scores without weapon or echoes.
+  const HERS = ["Chisa", "Roverelectrofemale", "Shorekeeper"];
+
+  it("the CLI's sync puts an old team's Rover under the form the account plays, and leaves the others alone", async () => {
+    const prepared = await prepareTeamImport(mods, tracedRover());
+    const old = () => [{ id: "old", name: "Electro Rover · Chisa + Shorekeeper · S6R5 (wuwa_calc)", characterIds: [...HERS], actions: [] as any[] }] as any[];
+    const teams = old();
+    writePreparedTeam(teams, maleAccount(), "old", prepared);
+    expect(teams[0].characterIds).toEqual(HIS);
+    expect(Object.keys(teams[0].handoffs)).toContain("Roverelectromale");
+    // an account that has the female form, and one with no Rover at all: the team keeps its key
+    for (const account of [{ Roverelectrofemale: { weapon: "EmeraldOfGenesis" } }, {}] as Array<Record<string, any>>) {
+      const kept = old();
+      writePreparedTeam(kept, account, "old", prepared);
+      expect(kept[0].characterIds).toEqual(HERS);
+    }
+  });
+
+  it("the page's sync does the same, and Undo puts the old team back", async () => {
+    setActivePinia(createPinia());
+    const store = useTeamRotationsStore();
+    useCharacterStore().hardSetState({ characters: maleAccount(), activeCharacter: "Chisa", favoriteCharacters: [] } as never);
+    const page = { ...mods, model: { results: new Map<string, any>([["rover", tracedRover()]]), rowFromKey: () => null } };
+    const saved = store.importTeam({ name: "Electro Rover · Chisa + Shorekeeper · S6R5 (wuwa_calc)", characterIds: [...HERS], actions: [] });
+    const before = JSON.parse(JSON.stringify(store.teams)) as TeamLike[];
+    const report = await runSync({
+      teams: before,
+      rileyTeams: { t7: [{ name: "Electro Rover" }, { name: "Chisa" }, { name: "Shorekeeper" }] },
+      solveBest: async (keys: string[]) => new Map<string, SolvedBest | null>(keys.map((k) => [k, { total: 500_000, ref: "rover" }])),
+      importInto: (team, best) => importTeamFromRankings(page as any, best.ref as string, { replaceTeamId: team.id }),
+    });
+    const after = JSON.parse(JSON.stringify(store.teams)) as TeamLike[];
+    expect(after.find((t) => t.id === saved.id)!.characterIds).toEqual(HIS);
+    const undone = applySyncUndo(after, makeSyncUndo(before, after, report)!);
+    expect(undone.restored).toEqual([saved.id]);
+    expect(undone.teams.find((t) => t.id === saved.id)!.characterIds).toEqual(HERS);
+  });
 });

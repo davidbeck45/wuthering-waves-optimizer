@@ -462,6 +462,20 @@ export function preparedForTeam(prepared: PreparedTeam, characterIds: Array<stri
   return rekeyPrepared(prepared, (k) => held(k) ?? k);
 }
 
+/**
+ * The characters a saved team is synced under: a Rover the account holds only in the other gender goes under the form it
+ * plays (`accountKeyOf`), everyone else and every slot stays. A team saved before the import knew the two forms
+ * (2026-11-16) still names the female Rover on a male Rover's account; the sync kept that key, so the member had no
+ * weapon, echoes or buffs to score and the synced team read low (2026-12-20: 214,675 DPS where the worn build gives
+ * 250,908).
+ */
+export function teamIdsForAccount(characterIds: Array<string | null>, characters: Record<string, any> | null | undefined): Array<string | null> { // eslint-disable-line @typescript-eslint/no-explicit-any
+  return characterIds.map((id) => {
+    const key = id ? accountKeyOf(id, characters) : id;
+    return key && characters?.[key] ? key : id;
+  });
+}
+
 /** The report's view of written actions: slot, attack, count, main echo, a tick's stack count. */
 export const toImportedActions = (actions: TeamAction[]): ImportedAction[] =>
   actions.map((a) => ({
@@ -522,10 +536,10 @@ export const toCharacterRotation = (r: PreparedTeam["rotations"][number], order:
   actions: r.actions.map((a) => ({ ...cleanAction(a), id: randomString() })),
 });
 
-/** What a Sync rewrites of a saved team, as one string: its actions (without their ids, fresh on every import), enemy
+/** What a Sync rewrites of a saved team, as one string: its members' keys (a Rover's form), its actions (without their ids, fresh on every import), enemy
  *  settings, rotation time and handoffs. */
 export const syncedContent = (team: any): string =>
-  JSON.stringify([(team?.actions ?? []).map(({ id: _id, ...a }: any) => a), team?.enemyConfig ?? null, team?.duration ?? null, team?.handoffs ?? null]);
+  JSON.stringify([team?.characterIds ?? null, (team?.actions ?? []).map(({ id: _id, ...a }: any) => a), team?.enemyConfig ?? null, team?.duration ?? null, team?.handoffs ?? null]);
 
 /** Did a Sync move what the team scores? (`before` = `syncedContent` ahead of the write) */
 const syncMoved = (before: string, team: any): boolean => before !== syncedContent(team);
@@ -557,11 +571,13 @@ export async function importTeamFromRankings(mods: RankingsMods, key: string, op
     const before = syncedContent(existing);
     // the saved team keeps its members' keys (a male Rover's is his own) and its slot order: re-point every action at
     // the slot that character holds there
-    const forTeam = preparedForTeam(prepared, existing.characterIds as Array<string | null>);
-    const reslotted = forTeam && reslotActions(forTeam, existing.characterIds as Array<string | null>);
+    const ids = teamIdsForAccount(existing.characterIds as Array<string | null>, characterStore.characters as Record<string, any>);
+    const forTeam = preparedForTeam(prepared, ids);
+    const reslotted = forTeam && reslotActions(forTeam, ids);
     if (!forTeam || !reslotted) throw new Error(`${existing.name} does not hold the same three characters as the rankings row.`);
     prepared = forTeam;
     written = reslotted;
+    if (ids.some((id, i) => id !== existing.characterIds[i])) existing.characterIds = ids;
     teamStore.setTeamActions(existing.id, written.map((a) => ({ ...a, id: randomString(12) })));
     teamStore.setTeamEnemyConfig(existing.id, enemyConfigForTeam(prepared.enemyConfig, existing.enemyConfig));
     if (prepared.duration != null) teamStore.setTeamDuration(existing.id, prepared.duration);

@@ -13,6 +13,7 @@ import {
   prepareTeamImport,
   preparedForTeam,
   reslotActions,
+  teamIdsForAccount,
   toCharacterRotation,
   toImportedActions,
   type ImportResult,
@@ -123,10 +124,12 @@ export function writePreparedTeam(teams: any[], characters: Record<string, any>,
   const target = teams.find((t) => t.id === teamId);
   if (!target) throw new Error("The team to update no longer exists.");
   // under the keys the saved team holds its three by: a male Rover's team names him, the run names the female form
-  const forTeam = preparedForTeam(run, target.characterIds as Array<string | null>);
-  const written = forTeam && reslotActions(forTeam, target.characterIds as Array<string | null>);
+  const ids = teamIdsForAccount(target.characterIds as Array<string | null>, characters);
+  const forTeam = preparedForTeam(run, ids);
+  const written = forTeam && reslotActions(forTeam, ids);
   if (!forTeam || !written) throw new Error(`${target.name} does not hold the same three characters as the rankings row.`);
   const prepared = forTeam;
+  target.characterIds = ids;
   target.actions = written.map((a) => ({ ...a, id: randomString(12) }));
   // as the page writes it: a resistance table per attribute the team had (Ryan's enemy panel, #775) goes with the old
   // enemy; it wins over `enemyResist`, so left in the file the synced team read the old enemy's resistances
