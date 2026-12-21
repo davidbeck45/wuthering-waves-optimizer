@@ -428,6 +428,7 @@ describe("Languages", () => {
     // A new team's name is a prefill in the language showing.
     cy.get("[data-test-team-rotation-editor]").should("contain.text", "キャラクター1");
     cy.get("[data-test-team-rotation-enemy-summary]").should("contain.text", "Lv.");
+    cy.get("[data-test-team-rotation-duration]").type("25"); // Wuthering Tools+: a new team closed untouched is removed (sim/teamsScreen/teamLink.ts)
     cy.get("[data-test-team-rotation-back]").should("contain.text", "チーム一覧に戻る").click();
     cy.get("[data-test-team-rotations-summary]").should("contain.text", "全チームのまとめ");
     cy.contains("チーム1").should("be.visible");
