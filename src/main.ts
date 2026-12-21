@@ -12,6 +12,8 @@ import { createPinia } from "pinia";
 import { createPersistedState } from "pinia-plugin-persistedstate";
 import { runMigrations } from "./migrations";
 import { injectAnalytics } from "./utils/analytics";
+import { i18n } from "./i18n/ui";
+import { useAuth } from "./composables/useAuth";
 import { installChunkReload, watchPendingRoute } from "./sim/perf/chunkReload"; // Wuthering Tools+: a stale tab reloads once after a deploy
 import { persistStorage } from "./sim/storage/persistGuard"; // Wuthering Tools+
 import { migrateStarredPresets } from "./sim/presets/starredPresets"; // Wuthering Tools+: stars on stock teams follow the 2026-11-04 rename
@@ -36,6 +38,7 @@ const InventoryView = () => import("./pages/InventoryView.vue");
 const ConveneView = () => import("./pages/ConveneView.vue");
 const TeamRotationsView = () => import("./pages/TeamRotationsView.vue");
 const ScannersView = () => import("./pages/ScannersView.vue");
+const LoginView = () => import("./pages/LoginView.vue");
 
 const routes = [
   { path: "/", component: HomeView, name: "HomeView" },
@@ -110,6 +113,8 @@ const routes = [
   { path: "/tier-list", component: () => import("./sim/rileyPages/TierListView.vue"), name: "TierListView" },
   { path: "/roster-value", component: () => import("./sim/rileyPages/RosterValueView.vue"), name: "RosterValueView" },
   { path: "/scanners", component: ScannersView, name: "ScannersView" },
+  // Private sign-in (ADR 0064): unlisted, nothing in the app links here.
+  { path: "/login", component: LoginView, name: "LoginView" },
   // Wuthering Tools+: every shared page piece on one page, on the dev server only (src/sim/ui/UiGalleryView.vue)
   ...(import.meta.env.DEV ? [{ path: "/plus-ui", component: () => import("./sim/ui/UiGalleryView.vue"), name: "UiGalleryView" }] : []),
   // Wuthering Tools+: any other address gets a "page not found" page with the nav, not a blank screen (src/sim/shell/)
@@ -134,6 +139,9 @@ injectAnalytics();
 installChunkReload(window, Date.now, watchPendingRoute(router));
 installMenuTapGuard(); // Wuthering Tools+ (phone.css § 47 b)
 
+// Who's logged in (ADR 0064); one request, doesn't block the first render.
+useAuth().load();
+
 console.time("runMigrations");
 // Upgrade persisted localStorage before Pinia hydrates stores from it
 runMigrations();
@@ -148,7 +156,7 @@ pinia.use(
   }),
 );
 
-const app = createApp(App).use(pinia).use(router).use(FloatingVue);
+const app = createApp(App).use(pinia).use(router).use(FloatingVue).use(i18n);
 // Wuthering Tools+: the share strip over the calculator's build card (one tag in Calculator.vue), loaded on first use
 app.component("WtPlusShareStrip", defineAsyncComponent(() => import("./sim/share/ShareBuildStrip.vue")));
 

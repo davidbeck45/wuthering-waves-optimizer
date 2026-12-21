@@ -19,7 +19,7 @@
             data-test-team-rotation-name
             @input="renameTeam" />
           <label class="form-control w-32">
-            <span class="label-text text-xs">Duration (s)</span>
+            <span class="label-text text-xs">{{ t("teamRotations.editor.duration") }}</span>
             <input
               type="text"
               inputmode="decimal"
@@ -29,21 +29,21 @@
               @input="updateDuration" />
           </label>
           <label class="form-control">
-            <span class="label-text text-xs">Status</span>
+            <span class="label-text text-xs">{{ t("teamRotations.editor.status") }}</span>
             <TeamBuildStatus :status="teamStatus" interactive :team-id="props.teamId" />
           </label>
           <AutoTeamBuffsToggle />
           <AppOverflowMenu
             class="ml-auto"
-            aria-label="Export team"
+            :aria-label="t('teamRotations.editor.exportTeam')"
             data-test="team-rotation-export-menu">
-            <template #trigger>Export</template>
+            <template #trigger>{{ t("teamRotations.editor.export") }}</template>
             <li>
               <button
                 type="button"
                 data-test-team-rotation-export-clipboard
                 @click="exportTeamToClipboard">
-                Copy to Clipboard
+                {{ t("calculator.copyToClipboard") }}
               </button>
             </li>
             <li>
@@ -51,7 +51,7 @@
                 type="button"
                 data-test-team-rotation-export-download
                 @click="exportTeamToFile">
-                Download JSON
+                {{ t("calculator.downloadJson") }}
               </button>
             </li>
           </AppOverflowMenu>
@@ -76,8 +76,8 @@
                 <span
                   class="inline-flex items-center justify-center w-5 h-10 -ml-1 shrink-0 rounded cursor-grab active:cursor-grabbing text-base-content/50 hover:text-base-content select-none"
                   draggable="true"
-                  :aria-label="`Drag ${displayName(team.characterIds[slot])} to another slot`"
-                  title="Drag to reorder"
+                  :aria-label="t('teamRotations.editor.dragSlot', { name: displayName(team.characterIds[slot]) })"
+                  :title="t('rotations.dragToReorder')"
                   :data-test-team-rotation-slot-handle="slot"
                   @dragstart="onSlotHandleDragStart(slot, $event)"
                   @dragend="onSlotDragEnd">
@@ -88,7 +88,7 @@
                 <AppHoverZoomAvatar
                   class="size-12 border"
                   :image="characterImage(team.characterIds[slot])"
-                  title="Change character"
+                  :title="t('teamRotations.editor.changeCharacter')"
                   :data-test-team-rotation-slot-avatar="slot"
                   @click="openCharacterPicker(slot)" />
                 <div class="flex-1 min-w-0">
@@ -99,7 +99,7 @@
                     type="button"
                     class="btn btn-ghost btn-xs btn-square"
                     :disabled="slot === 0"
-                    :aria-label="`Move ${displayName(team.characterIds[slot])} left`"
+                    :aria-label="t('teamRotations.editor.moveLeft', { name: displayName(team.characterIds[slot]) })"
                     :data-test-team-rotation-slot-move-left="slot"
                     @click="moveSlot(slot, slot - 1)">
                     <svg aria-hidden="true" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
@@ -108,7 +108,7 @@
                     type="button"
                     class="btn btn-ghost btn-xs btn-square"
                     :disabled="slot === 2"
-                    :aria-label="`Move ${displayName(team.characterIds[slot])} right`"
+                    :aria-label="t('teamRotations.editor.moveRight', { name: displayName(team.characterIds[slot]) })"
                     :data-test-team-rotation-slot-move-right="slot"
                     @click="moveSlot(slot, slot + 1)">
                     <svg aria-hidden="true" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6" /></svg>
@@ -116,29 +116,29 @@
                 </div>
               </div>
               <div v-if="slotStats[slot]" class="grid grid-cols-3 gap-x-2 gap-y-1 mb-2 text-sm">
-                <div class="flex items-center gap-1" v-tooltip="'HP'" data-test-team-rotation-slot-stat="hp">
+                <div class="flex items-center gap-1" v-tooltip="statDisplayName('HP')" data-test-team-rotation-slot-stat="hp">
                   <img src="https://ryanbenson.github.io/wuthering-waves-assets/images/hp.png" class="size-4" />
-                  <span>{{ displayInt(slotStats[slot]!.totalHp) }}</span>
+                  <span>{{ formatInt(slotStats[slot]!.totalHp) }}</span>
                 </div>
-                <div class="flex items-center gap-1" v-tooltip="'DEF'" data-test-team-rotation-slot-stat="def">
+                <div class="flex items-center gap-1" v-tooltip="statDisplayName('DEF')" data-test-team-rotation-slot-stat="def">
                   <img src="https://ryanbenson.github.io/wuthering-waves-assets/images/def.png" class="size-4" />
-                  <span>{{ displayInt(slotStats[slot]!.totalDef) }}</span>
+                  <span>{{ formatInt(slotStats[slot]!.totalDef) }}</span>
                 </div>
-                <div class="flex items-center gap-1" v-tooltip="'ATK'" data-test-team-rotation-slot-stat="atk">
+                <div class="flex items-center gap-1" v-tooltip="statDisplayName('ATK')" data-test-team-rotation-slot-stat="atk">
                   <img src="https://ryanbenson.github.io/wuthering-waves-assets/images/atk.png" class="size-4" />
-                  <span>{{ displayInt(slotStats[slot]!.totalAtk) }}</span>
+                  <span>{{ formatInt(slotStats[slot]!.totalAtk) }}</span>
                 </div>
-                <div class="flex items-center gap-1" v-tooltip="'Crit Rate'" data-test-team-rotation-slot-stat="critRate">
+                <div class="flex items-center gap-1" v-tooltip="statDisplayName('Crit Rate')" data-test-team-rotation-slot-stat="critRate">
                   <img src="https://ryanbenson.github.io/wuthering-waves-assets/images/critrate.png" class="size-4" />
-                  <span>{{ displayPercentage(slotStats[slot]!.critRate) }}</span>
+                  <span>{{ formatPercent(slotStats[slot]!.critRate) }}</span>
                 </div>
-                <div class="flex items-center gap-1" v-tooltip="'Crit DMG'" data-test-team-rotation-slot-stat="critDMG">
+                <div class="flex items-center gap-1" v-tooltip="statDisplayName('Crit DMG')" data-test-team-rotation-slot-stat="critDMG">
                   <img src="https://ryanbenson.github.io/wuthering-waves-assets/images/critdamage.png" class="size-4" />
-                  <span>{{ displayPercentage(slotStats[slot]!.critDMG) }}</span>
+                  <span>{{ formatPercent(slotStats[slot]!.critDMG) }}</span>
                 </div>
-                <div class="flex items-center gap-1" v-tooltip="'Energy Regen'" data-test-team-rotation-slot-stat="energyRegen">
+                <div class="flex items-center gap-1" v-tooltip="statDisplayName('Energy Regen')" data-test-team-rotation-slot-stat="energyRegen">
                   <img src="https://ryanbenson.github.io/wuthering-waves-assets/images/energyregen.png" class="size-4" />
-                  <span>{{ displayPercentage(slotStats[slot]!.energyRegen) }}</span>
+                  <span>{{ formatPercent(slotStats[slot]!.energyRegen) }}</span>
                 </div>
               </div>
               <div v-if="team.characterIds[slot]" class="mb-2">
@@ -148,7 +148,7 @@
                   :data-test="`team-rotation-slot-build-select-${slot}`"
                   @click="openBuildPicker(slot)">
                   <span class="truncate">{{ slotBuildLabel(slot) }}</span>
-                  <span class="opacity-60 shrink-0">Change Build</span>
+                  <span class="opacity-60 shrink-0">{{ t("teamRotations.editor.changeBuild") }}</span>
                 </button>
               </div>
               <div class="join w-full">
@@ -156,25 +156,25 @@
                   class="btn btn-outline btn-primary btn-xs join-item flex-1"
                   :data-test-team-rotation-configure-character="team.characterIds[slot]"
                   @click="configureCharacter(team.characterIds[slot]!)">
-                  Configure Character
+                  {{ t("teamRotations.editor.configureCharacter") }}
                 </button>
                 <button
                   class="btn btn-outline btn-xs join-item flex-1"
                   :data-test-team-rotation-import-rotation-open="slot"
                   @click="openImportDialog(slot)">
-                  Import Rotation
+                  {{ t("teamRotations.editor.importRotation") }}
                 </button>
               </div>
             </template>
             <template v-else>
-              <span class="label-text mb-2 block">Character {{ slot + 1 }}</span>
+              <span class="label-text mb-2 block">{{ t("teamRotations.editor.character", { n: slot + 1 }) }}</span>
               <div class="flex flex-col items-center justify-center gap-2 py-6">
                 <AppHoverZoomAvatar
                   class="size-16 border"
-                  title="Choose a character"
+                  :title="t('teamRotations.editor.chooseCharacter')"
                   :data-test-team-rotation-slot-avatar="slot"
                   @click="openCharacterPicker(slot)" />
-                <span class="text-xs opacity-60">Click to choose a character</span>
+                <span class="text-xs opacity-60">{{ t("teamRotations.editor.clickToChoose") }}</span>
               </div>
             </template>
           </div>
@@ -184,24 +184,25 @@
           :model-value="team.enemyConfig"
           :character-element="primaryCharacterElement"
           :team-elements="teamElements"
+          :status-relevance="teamStatusRelevance"
           @update:model-value="updateEnemyConfig" />
 
         <div>
-          <h3 class="font-semibold mb-2">Actions</h3>
+          <h3 class="font-semibold mb-2">{{ t("teamRotations.editor.actions") }}</h3>
           <div
             v-if="isLiveResultBarEnabled"
             class="rotation__summary-strip flex flex-wrap gap-3 items-center mb-3 text-sm"
             data-test-team-rotation-summary-strip>
-            <span><b>{{ team.actions.length }}</b> action{{ team.actions.length === 1 ? "" : "s" }}</span>
+            <span><b>{{ team.actions.length }}</b> {{ t("rotations.stat.actions", team.actions.length) }}</span>
             <span class="opacity-40">·</span>
-            <span><b>{{ totalHits }}</b> hit{{ totalHits === 1 ? "" : "s" }}</span>
+            <span><b>{{ totalHits }}</b> {{ t("rotations.stat.hits", totalHits) }}</span>
             <!-- With frame data, the timing panel below shows both lengths. -->
             <template v-if="!teamHasFrameData">
               <span class="opacity-40">·</span>
-              <span><b>{{ team.duration !== null && team.duration !== "" ? `${team.duration}s` : "—" }}</b> duration</span>
+              <span><b>{{ team.duration !== null && team.duration !== "" ? t("rotations.seconds", { n: team.duration }) : "—" }}</b> {{ t("rotations.stat.duration") }}</span>
             </template>
             <span class="opacity-40">·</span>
-            <span><b>{{ customizedActionsCount }}</b> customized</span>
+            <span><b>{{ customizedActionsCount }}</b> {{ t("rotations.stat.customized") }}</span>
           </div>
           <RotationFrameTiming
             class="mb-3"
@@ -222,7 +223,7 @@
             class="rotation__damage-strip mb-3"
             data-test-team-rotation-damage-strip>
             <div class="text-xs opacity-60 mb-2">
-              Damage by action, in rotation order — bar height shows which hits matter most.
+              {{ t("rotations.damageStripHint") }}
             </div>
             <div class="rotation__damage-strip__bars">
               <button
@@ -231,7 +232,7 @@
                 type="button"
                 class="rotation__damage-strip__bar"
                 :style="{ height: bar.heightPct + '%' }"
-                :title="Math.round(bar.value).toLocaleString()"
+                :title="formatInt(Math.round(bar.value))"
                 @click="scrollToAction(bar.id)"></button>
             </div>
           </div>
@@ -241,11 +242,11 @@
               :disabled="!hasAnyCharacter"
               data-test-team-rotation-add-action
               @click="addAction">
-              + Add Action
+              + {{ t("rotations.addAction") }}
             </button>
             <div v-if="hasAnyCharacter" class="mt-2">
               <div class="flex items-center gap-2 mb-1">
-                <span class="text-xs opacity-70">Adding for:</span>
+                <span class="text-xs opacity-70">{{ t("teamRotations.editor.addingFor") }}</span>
                 <div class="flex gap-1" data-test-team-rotation-quick-add-slot>
                   <button
                     v-for="slot in [0, 1, 2]"
@@ -299,7 +300,7 @@
                 :range-actions="orderedActionRangeList"
                 :can-reorder="canReorderActions"
                 :damage-value="actionDamageById[action.id] ?? null"
-                damage-label="Avg"
+                :damage-label="t('rotations.avg')"
                 :has-frame-data="teamHasFrameData"
                 :attack-frames="teamFramesFor(action)"
                 :frame-timing="teamTimingById[action.id] ?? null"
@@ -320,7 +321,7 @@
             :disabled="!hasAnyCharacter"
             data-test-team-rotation-add-action
             @click="addAction">
-            + Add Action
+            + {{ t("rotations.addAction") }}
           </button>
         </div>
       </div>
@@ -373,7 +374,7 @@
       <div class="drawer-side" :class="{ 'z-[60]': isDamagesOpen }">
         <label
           :for="damagesDrawerId"
-          aria-label="close damages"
+          :aria-label="t('teamRotations.editor.closeDamages')"
           class="drawer-overlay"
           @click="closeDamages"></label>
         <div class="bg-base-100 text-base-content min-h-full max-w-[480px] w-full p-4 overflow-y-auto">
@@ -381,7 +382,7 @@
             <button
               type="button"
               class="btn btn-sm btn-circle btn-ghost"
-              aria-label="Close"
+              :aria-label="t('common.close')"
               data-test-team-rotation-damages-close
               @click="closeDamages">
               ✕
@@ -393,7 +394,7 @@
               class="btn btn-ghost btn-sm mb-2"
               data-test-team-rotation-breakdown-back
               @click="selectedAttackKey = null">
-              ← Back to damages
+              {{ t("teamRotations.editor.backToDamages") }}
             </button>
             <CalculatorBreakdown
               :character="selectedAttackCharacterId ?? ''"
@@ -423,11 +424,15 @@
 </template>
 
 <script setup lang="ts">
+import { formatInt, formatPercent } from "../i18n/formatNumber";
+import { statDisplayName } from "../i18n/ui/labels";
+import { useUiText } from "../i18n/ui";
+import { kitAttack } from "../i18n/kitText";
+import { characterDisplayName } from "../i18n/displayNames";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { storeToRefs } from "pinia";
 import { randomString } from "../utils/strings";
-import { displayInt, displayPercentage } from "../utils/numbers";
 import AppOverflowMenu from "./AppOverflowMenu.vue";
 import AppHoverZoomAvatar from "./AppHoverZoomAvatar.vue";
 import WorkspaceCharacterBrowser from "./characterWorkspace/WorkspaceCharacterBrowser.vue";
@@ -460,7 +465,6 @@ import { setDragPreview, useDragReorder } from "../composables/useDragReorder";
 import { slotMoveMap } from "../teamRotations/moveSlot";
 import { buildTeamExportPayload, generateTeamExportFilename } from "../teamRotations/exportImport";
 import { loadWuwaCalcRotationPresets } from "../sim/presets";
-import { getCharacterRosterDisplayName } from "../characters/characters";
 import {
   buildCharacterCalculationContext,
   type CharacterCalculationContext,
@@ -489,6 +493,8 @@ import AutoTeamBuffsToggle from "../sim/teamContext/AutoTeamBuffsToggle.vue"; //
 import TeamPlusLinks from "../sim/teamLinks/TeamPlusLinks.vue"; // Wuthering Tools+
 import { ref as refPlus, watch as watchPlus } from "vue"; // Wuthering Tools+
 import type { AdvancedBuffOverride } from "./TeamRotationAdvancedBuffRow.vue";
+
+const { t } = useUiText();
 
 const props = defineProps<{ teamId: string }>();
 const emit = defineEmits<{ "view-summary": [] }>();
@@ -577,7 +583,7 @@ watch(team, (t) => {
 const hasAnyCharacter = computed(() => (team.value?.characterIds ?? []).some(Boolean));
 
 function displayName(characterId: string) {
-  return getCharacterRosterDisplayName(characterId);
+  return characterDisplayName(characterId);
 }
 
 function characterImage(characterId: string) {
@@ -593,7 +599,7 @@ function setSlotCharacter(slot: number, characterId: unknown) {
   );
   teamRotationsStore.setTeamCharacter(props.teamId, slot, characterId);
   if (hadActions) {
-    showToast("That teammate's actions were cleared since they belonged to the previous character.", "info");
+    showToast(t("teamRotations.editor.slotCleared"), "info");
   }
 }
 
@@ -625,7 +631,7 @@ function handlePickedCharacter(characterId: string) {
 function activeBuildLabelForSlot(slot: number): string {
   const characterId = team.value?.characterIds[slot];
   const activeBuild = characterId ? characterStore.getActiveBuild(characterId) : null;
-  return activeBuild ? `${activeBuild.name} (active)` : "Active build";
+  return activeBuild ? t("teamRotations.editor.activeBuildNamed", { name: activeBuild.name }) : t("teamRotations.editor.activeBuild");
 }
 
 // The label shown on the slot's own "Change Build" trigger — the pinned
@@ -746,7 +752,7 @@ function handleImportRotation(sourceActions: SourceRotationAction[], mode: "over
   teamRotationsStore.setTeamActions(props.teamId, [...base, ...converted]);
   lastUsedSlot.value = slot;
   showToast(
-    `Imported ${converted.length} action${converted.length === 1 ? "" : "s"} for ${displayName(characterId ?? "")}.`,
+    t("teamRotations.editor.importedActions", { n: converted.length, name: displayName(characterId ?? "") }, converted.length),
     "success",
   );
 }
@@ -767,8 +773,8 @@ function exportTeamToClipboard() {
   if (!team.value) return;
   const payload = buildTeamExportPayload(team.value);
   void navigator.clipboard.writeText(JSON.stringify(payload)).then(
-    () => showToast(`"${team.value!.name}" has been copied to your clipboard.`, "success"),
-    () => showToast("Couldn't copy to your clipboard.", "error"),
+    () => showToast(t("teamRotations.editor.copied", { name: team.value!.name }), "success"),
+    () => showToast(t("calculator.toast.copyFailed"), "error"),
   );
 }
 
@@ -784,7 +790,7 @@ function exportTeamToFile() {
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
-  showToast(`"${team.value.name}" has been downloaded.`, "success");
+  showToast(t("teamRotations.editor.downloaded", { name: team.value.name }), "success");
 }
 
 function addAction() {
@@ -1006,6 +1012,7 @@ watch(
 );
 const quickAddActionList = useCharacterActionList(
   computed(() => (chosenChars.value[quickAddSlot.value] as Record<string, unknown>) ?? {}),
+  () => team.value?.characterIds?.[quickAddSlot.value] ?? null,
 );
 
 function handleQuickAddActions(entries: Array<{ key: string; type: string; count: number }>) {
@@ -1141,7 +1148,7 @@ const timelineStrip = computed<TimelineStrip | null>(() => {
       return {
         id,
         value: actionDamageById.value[id] ?? 0,
-        label: entry.attack?.label,
+        label: entry.attack?.label ? kitAttack(entry.characterId, entry.attack.key, entry.attack.label) : entry.attack?.label,
         // The ability the action comes from, not the damage type.
         type: (action as { type?: string } | undefined)?.type,
         isDamage: entry.attack?.type !== "Healing" && entry.attack?.type !== "Shield",
@@ -1170,6 +1177,21 @@ const teamElements = computed(() => {
   return [...new Set(elements)];
 });
 
+// A negative status is relevant to the team when any teammate's kit uses it (#529).
+const teamStatusRelevance = computed(() => {
+  const kits = [0, 1, 2].map(
+    (slot) => ((slotContexts.value[slot]?.chosenChar as { basic?: Record<string, unknown> } | undefined)?.basic ?? {}),
+  );
+  const any = (flag: string) => kits.some((basic) => !!basic[flag]);
+  return {
+    spectroFrazzle: any("spectroFrazzle"),
+    aeroErosion: any("aeroErosion"),
+    fusionBurst: any("fusionBurst"),
+    electroFlare: any("electroFlare"),
+    glacioChafe: any("glacioChafe"),
+  };
+});
+
 const definitionsForSlot = computed(() => {
   const out: Record<number, CharacterCalculationContext["definitions"] | null> = {};
   for (const slot of [0, 1, 2]) {
@@ -1184,11 +1206,11 @@ const definitionsForSlot = computed(() => {
 // duration is about the rotation's actual timeline, not any one character's
 // own action count, so this deliberately isn't filtered to one slot.
 const orderedActionRangeList = computed(() => {
-  const t = team.value;
-  if (!t) return [];
-  return t.actions.map((action: TeamRotationAction) => ({
+  const current = team.value;
+  if (!current) return [];
+  return current.actions.map((action: TeamRotationAction) => ({
     id: action.id,
-    characterName: displayName(t.characterIds[action.slot] ?? "") || `Slot ${action.slot + 1}`,
+    characterName: displayName(current.characterIds[action.slot] ?? "") || t("teamRotations.slot", { n: action.slot + 1 }),
     key: action.key,
   }));
 });
@@ -1238,7 +1260,7 @@ function handleBulkApplyBuff(payload: {
   );
   teamRotationsStore.setTeamActions(props.teamId, updatedActions);
   showToast(
-    `Applied to ${payload.actionIds.length} action${payload.actionIds.length === 1 ? "" : "s"}.`,
+    t("rotations.appliedTo", { n: payload.actionIds.length }, payload.actionIds.length),
     "success",
   );
 }
@@ -1252,7 +1274,7 @@ function handleBulkApplyEnemyStacks(payload: {
   const updatedActions = applyBulkEnemyStacksOverride(team.value.actions, payload.actionIds, payload.key, payload.override);
   teamRotationsStore.setTeamActions(props.teamId, updatedActions);
   showToast(
-    `Applied to ${payload.actionIds.length} action${payload.actionIds.length === 1 ? "" : "s"}.`,
+    t("rotations.appliedTo", { n: payload.actionIds.length }, payload.actionIds.length),
     "success",
   );
 }
@@ -1262,7 +1284,7 @@ function handleBulkApplyActionBuff(payload: { modifier: string; modifierValue: u
   const updatedActions = applyBulkActionBuff(team.value.actions, payload.actionIds, payload);
   teamRotationsStore.setTeamActions(props.teamId, updatedActions);
   showToast(
-    `Applied to ${payload.actionIds.length} action${payload.actionIds.length === 1 ? "" : "s"}.`,
+    t("rotations.appliedTo", { n: payload.actionIds.length }, payload.actionIds.length),
     "success",
   );
 }

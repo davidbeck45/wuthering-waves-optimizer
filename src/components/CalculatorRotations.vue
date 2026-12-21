@@ -11,7 +11,7 @@
       class="btn btn-ghost btn-sm mb-4"
       data-test-rotation-detail-back
       @click="openRotationId = null">
-      ← Back to Rotations
+      {{ t("rotations.back") }}
     </button>
     <CalculatorRotation
       :key="openRotation.id"
@@ -32,7 +32,7 @@
       :favorite="openRotation.favorite ?? false"
       :rank="openRotationRank"
       :stat-value="rotationStatsById[openRotation.id]?.[leaderboardMetric] ?? 0"
-      :stat-label="leaderboardMetric === 'normal' ? 'Normal' : leaderboardMetric === 'crit' ? 'Crit' : 'Avg'"
+      :stat-label="leaderboardMetric === 'normal' ? t('common.damage.normal') : leaderboardMetric === 'crit' ? t('common.damage.crit') : t('rotations.avg')"
       always-open
       @updated-rotation="handleUpdatedRotation"
       @rotation-delete="handleDeleteRotation"
@@ -41,23 +41,23 @@
 
   <template v-else>
     <div class="optimizer__header flex flex-wrap items-center justify-between gap-4 mb-4 rounded-lg bg-base-200 p-1 pl-3">
-      <h3 class="text-sm font-semibold">Rotations</h3>
+      <h3 class="text-sm font-semibold">{{ t("rotations.title") }}</h3>
       <div class="flex flex-wrap items-center gap-2">
         <button
           class="btn btn-sm"
           @click="handleCreateRotation"
           data-test-rotations-action="create">
-          Create
+          {{ t("rotations.create") }}
         </button>
         <AppOverflowMenu
-          aria-label="More rotation actions"
+          :aria-label="t('rotations.moreActions')"
           data-test="rotations-overflow-menu">
           <li>
             <button
               type="button"
               @click="isImportOpen = true"
               data-test-rotations-action="import">
-              Import
+              {{ t("rotations.import") }}
             </button>
           </li>
           <li>
@@ -65,7 +65,7 @@
               type="button"
               @click="isPresetRotationsOpen = true"
               data-test-rotations-action="presets">
-              List Presets
+              {{ t("rotations.listPresets") }}
             </button>
           </li>
         </AppOverflowMenu>
@@ -83,9 +83,9 @@
       class="rotations__summary mb-4 rounded-lg bg-base-200 p-4"
       data-test-rotations-summary>
       <div class="flex items-center justify-between gap-2 flex-wrap mb-3">
-        <h3 class="text-sm font-semibold">All Rotations Summary</h3>
+        <h3 class="text-sm font-semibold">{{ t("rotations.summaryTitle") }}</h3>
         <div class="flex items-center gap-2">
-          <span class="text-xs opacity-70">Sort by:</span>
+          <span class="text-xs opacity-70">{{ t("rotations.sortBy") }}</span>
           <div class="join" data-test-rotations-sort-metric>
             <input
               v-model="sortMetric"
@@ -93,28 +93,28 @@
               class="join-item btn btn-xs"
               type="radio"
               name="rotation-sort-metric"
-              aria-label="Normal" />
+              :aria-label="t('common.damage.normal')" />
             <input
               v-model="sortMetric"
               value="avg"
               class="join-item btn btn-xs"
               type="radio"
               name="rotation-sort-metric"
-              aria-label="Average" />
+              :aria-label="t('common.damage.average')" />
             <input
               v-model="sortMetric"
               value="crit"
               class="join-item btn btn-xs"
               type="radio"
               name="rotation-sort-metric"
-              aria-label="Crit" />
+              :aria-label="t('common.damage.crit')" />
             <input
               v-model="sortMetric"
               value="name"
               class="join-item btn btn-xs"
               type="radio"
               name="rotation-sort-metric"
-              aria-label="Name (A-Z)" />
+              :aria-label="t('rotations.sortName')" />
           </div>
         </div>
       </div>
@@ -125,7 +125,7 @@
           class="card bg-base-100 p-3 text-left hover:bg-base-300 transition-colors"
           data-test-rotations-summary-strongest
           @click="openRotationId = strongestRotationByDamage!.rotation.id">
-          <div class="text-xs opacity-70 mb-1">Strongest Rotation (Dmg)</div>
+          <div class="text-xs opacity-70 mb-1">{{ t("rotations.strongestDmg") }}</div>
           <div class="font-semibold truncate">{{ strongestRotationByDamage.rotation.name }}</div>
           <div>{{ displayDamage(strongestRotationByDamage.value) }}</div>
         </button>
@@ -135,7 +135,7 @@
           class="card bg-base-100 p-3 text-left hover:bg-base-300 transition-colors"
           data-test-rotations-summary-dps
           @click="openRotationId = strongestRotationByDps!.rotation.id">
-          <div class="text-xs opacity-70 mb-1">Best DPS</div>
+          <div class="text-xs opacity-70 mb-1">{{ t("rotations.bestDps") }}</div>
           <div class="font-semibold truncate">{{ strongestRotationByDps.rotation.name }}</div>
           <div>{{ displayDamage(strongestRotationByDps.value) }}</div>
         </button>
@@ -145,7 +145,7 @@
           class="card bg-base-100 p-3 text-left hover:bg-base-300 transition-colors"
           data-test-rotations-summary-hit
           @click="openRotationId = strongestRotationByHit!.rotation.id">
-          <div class="text-xs opacity-70 mb-1">Strongest Hit</div>
+          <div class="text-xs opacity-70 mb-1">{{ t("rotations.strongestHit") }}</div>
           <div class="font-semibold truncate">{{ strongestRotationByHit.rotation.name }}</div>
           <div>{{ displayDamage(strongestRotationByHit.value) }}</div>
         </button>
@@ -156,20 +156,19 @@
       v-if="isLiveResultBarEnabled && !rotations.length"
       class="bg-base-200 border border-base-content/10 rounded-2xl p-5 sm:p-8 flex flex-col items-start gap-3"
       data-test-rotations-empty-state>
-      <h2 class="text-xl font-bold">No rotations yet</h2>
+      <h2 class="text-xl font-bold">{{ t("rotations.empty.title") }}</h2>
       <p class="max-w-2xl leading-relaxed">
-        A rotation scores a whole sequence of attacks instead of one hit. Start from a
-        rotation made for this character, or build your own.
+        {{ t("rotations.empty.body") }}
       </p>
       <div class="flex flex-wrap gap-2 pt-1">
         <button type="button" class="btn btn-sm btn-primary" data-test-rotations-empty-presets @click="isPresetRotationsOpen = true">
-          Start from a preset
+          {{ t("rotations.empty.presets") }}
         </button>
         <button type="button" class="btn btn-sm btn-outline" data-test-rotations-empty-create @click="handleCreateRotation">
-          Create your own
+          {{ t("rotations.empty.create") }}
         </button>
         <button type="button" class="btn btn-sm btn-ghost" data-test-rotations-empty-guide @click="openGuide('rotations', 'rotations-empty')">
-          How rotations work
+          {{ t("rotations.empty.guide") }}
         </button>
       </div>
     </section>
@@ -181,7 +180,7 @@
         :favorite="rotation.favorite ?? false"
         :rank="index + 1"
         :stat-value="rotationStatsById[rotation.id]?.[leaderboardMetric] ?? 0"
-        :stat-label="leaderboardMetric === 'normal' ? 'Normal' : leaderboardMetric === 'crit' ? 'Crit' : 'Avg'"
+        :stat-label="leaderboardMetric === 'normal' ? t('common.damage.normal') : leaderboardMetric === 'crit' ? t('common.damage.crit') : t('rotations.avg')"
         :actions-count="rotation.actions.length"
         :duration="rotation.duration"
         :frame-seconds="frameSecondsById[rotation.id] ?? null"
@@ -230,6 +229,7 @@
 </template>
 
 <script setup lang="ts">
+import { useUiText } from "../i18n/ui";
 import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { storeToRefs } from "pinia";
 import { useCharacterStore } from "../stores/character";
@@ -239,6 +239,7 @@ import { randomString } from "../utils/strings.ts";
 import CalculatorRotation from "./CalculatorRotation.vue";
 import CalculatorRotationRow from "./CalculatorRotationRow.vue";
 import CalculatorRotationsImportModal from "./CalculatorRotationsImportModal.vue";
+import { JINHSI, renameAction } from "../migrations/versions/011_renameJinhsiIncarnationHeavy";
 import CalculatorRotationsPresetsModal from "./CalculatorRotationsPresetsModal.vue";
 import AppOverflowMenu from "./AppOverflowMenu.vue";
 import { useToast } from "../composables/useToast";
@@ -257,6 +258,8 @@ import {
 import type { RotationExportData, CharacterRotationPreset } from "../characters/rotationExportImport";
 import { loadSequenceBreakpoints, loadWuwaCalcRotationPresets, type ResonatorBreakpoints } from "../sim/presets";
 import { trackEvent } from "../utils/analytics";
+
+const { t } = useUiText();
 
 const { showToast } = useToast();
 
@@ -613,7 +616,7 @@ async function handleCreateRotation() {
   const id = randomString();
   const newRotationData: RotationRow = {
     id,
-    name: "Untitled Rotation",
+    name: t("rotations.untitled"),
     description: "",
     duration: null,
     echo: null,
@@ -638,11 +641,14 @@ async function importRotationFromData(rotationData: RotationRow) {
   isImportOpen.value = false;
   isPresetRotationsOpen.value = false;
   await persistRotations(next);
-  showToast(`"${processedImportedRotation.name}" has been imported.`, "success");
+  showToast(t("rotations.imported", { name: processedImportedRotation.name }), "success");
   trackEvent("rotation-imported");
 }
 
 async function handleImportedRotation(data: RotationExportData) {
+  // Rotation exports don't say whose they are; an old one of Jinhsi's may use
+  // her Forte heavy attack's former key (migration 11).
+  if (props.character === JINHSI) data.actions.forEach(renameAction);
   await importRotationFromData({ id: "", order: 0, ...data } as RotationRow);
 }
 
@@ -651,7 +657,7 @@ async function handleImportPreset(preset: CharacterRotationPreset) {
     const rotationData = JSON.parse(JSON.stringify(preset.data)) as RotationRow;
     await importRotationFromData(rotationData);
   } catch {
-    showToast("Rotation data is not valid", "error");
+    showToast(t("rotations.invalid"), "error");
   }
 }
 
@@ -679,9 +685,9 @@ const { confirm } = useConfirm();
 
 async function handleDeleteRotation(rotationId: string) {
   const name = rotations.value.find((rotation) => rotation.id === rotationId)?.name;
-  const confirmed = await confirm(`Do you really want to delete "${name || "this rotation"}"?`, {
-    title: "Delete rotation",
-    confirmLabel: "Delete",
+  const confirmed = await confirm(name ? t("rotations.deleteConfirm", { name }) : t("rotations.deleteConfirmUnnamed"), {
+    title: t("rotations.deleteTitle"),
+    confirmLabel: t("rotations.delete"),
     variant: "error",
   });
   if (!confirmed) {

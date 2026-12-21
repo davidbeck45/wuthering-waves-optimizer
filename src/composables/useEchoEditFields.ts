@@ -1,3 +1,6 @@
+import { echoDisplayName } from "../i18n/displayNames";
+import { uiText } from "../i18n/ui";
+import { echoStatText } from "../i18n/ui/labels";
 import { computed, watch, type WritableComputedRef } from "vue";
 import { useCharacterStore } from "../stores/character";
 import { useInventoryStore } from "../stores/inventory";
@@ -5,7 +8,6 @@ import {
   statsTable,
   flatBonusesByRankByType,
   subStatsTable,
-  getReadableSubStatLabel,
   getEchoSetIconByType,
 } from "../echoes/stats";
 import { getEchoData, getCostByClass } from "../echoes/index.ts";
@@ -111,7 +113,7 @@ export function useEchoEditFields(getTarget: () => EchoEditTarget) {
       : null,
   );
   const freeStatLabel = computed(() =>
-    freeStatType.value ? getReadableSubStatLabel(freeStatType.value) : "",
+    freeStatType.value ? echoStatText(freeStatType.value) : "",
   );
 
   const mainStatValue = computed(() => {
@@ -138,14 +140,18 @@ export function useEchoEditFields(getTarget: () => EchoEditTarget) {
   });
 
   const mainStatOptions = computed(() => [
-    { value: "none", label: "Select Stat" },
+    { value: "none", label: uiText("echoes.selectStat") },
     ...getStatsForCost(type.value).map((s) => ({
       value: s,
-      label: getReadableSubStatLabel(s),
+      label: echoStatText(s),
     })),
   ]);
 
-  const echoName = computed(() => (echo.value ? getEchoData(echo.value)?.name ?? null : null));
+  // Shown in the chosen language (#783); only the edit UI reads it.
+  const echoName = computed(() => {
+    const english = echo.value ? getEchoData(echo.value)?.name : null;
+    return english ? echoDisplayName(echo.value, english) : null;
+  });
   const echoImage = computed(() => {
     const defaultImageUrl =
       "https://ryanbenson.github.io/wuthering-waves-assets/images/echoes/monsters.png";

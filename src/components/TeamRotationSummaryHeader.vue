@@ -24,15 +24,13 @@
           class="size-6 rounded-full border-2 border-base-200 bg-cover bg-center"
           :style="characterId ? { backgroundImage: `url(${characterImage(characterId)})` } : {}"></div>
       </div>
-      <span class="opacity-70 shrink-0">{{ actionCount }} action{{ actionCount === 1 ? "" : "s" }}</span>
-      <!-- Wuthering Tools+: same separators and DPS basis as the full header below -->
+      <span class="opacity-70 shrink-0">{{ t("rotations.actions", { n: actionCount }, actionCount) }}</span>
+      <!-- Wuthering Tools+: thousands separators and the DPS on the Average basis, as in the full header below -->
       <span class="font-semibold shrink-0">
-        Normal: {{ displayDamage(result.total.normalDamage ?? 0).toLocaleString() }} /
-        Average: {{ displayDamage(result.total.avgDamage ?? 0).toLocaleString() }} /
-        Crit: {{ displayDamage(result.total.critDamage ?? 0).toLocaleString() }}
+        {{ t("teamRotations.damageLine", { normal: formatInt(displayDamage(result.total.normalDamage ?? 0)), avg: formatInt(displayDamage(result.total.avgDamage ?? 0)), crit: formatInt(displayDamage(result.total.critDamage ?? 0)) }) }}
       </span>
-      <span v-if="headline" class="opacity-70 shrink-0" :title="headline.label" data-test-team-rotation-header-dps>
-        {{ displayDamage(headline.dps.avg).toLocaleString() }} DPS (avg){{ headline.source === "frames" ? " (frame data)" : "" }}
+      <span v-if="headline" class="opacity-70 shrink-0" :title="dpsReadingText(headline)" data-test-team-rotation-header-dps>
+        {{ t(headline.source === "frames" ? "teamRotations.header.dpsFrames" : "teamRotations.header.dps", { n: formatInt(displayDamage(headline.dps.avg)) }) }} ({{ t("results.avg") }})
       </span>
       <div class="flex-1 min-w-[100px] max-w-xs">
         <TeamRotationDamageBar :per-character="result.perCharacter" compact />
@@ -42,14 +40,14 @@
         class="btn btn-xs btn-primary shrink-0 ml-auto"
         data-test-team-rotation-summary-view-damages
         @click="emit('view-damages')">
-        View Damages
+        {{ t("teamRotations.header.viewDamages") }}
       </button>
       <button
         type="button"
         class="btn btn-xs btn-secondary shrink-0"
         data-test-team-rotation-summary-view-summary
         @click="emit('view-summary')">
-        View Summary
+        {{ t("teamRotations.header.viewSummary") }}
       </button>
     </div>
     <div v-else class="flex flex-col gap-3">
@@ -61,30 +59,28 @@
             class="btn btn-sm btn-primary"
             data-test-team-rotation-summary-view-damages
             @click="emit('view-damages')">
-            View Damages
+            {{ t("teamRotations.header.viewDamages") }}
           </button>
           <button
             type="button"
             class="btn btn-sm btn-secondary"
             data-test-team-rotation-summary-view-summary
             @click="emit('view-summary')">
-            View Summary
+            {{ t("teamRotations.header.viewSummary") }}
           </button>
         </div>
       </div>
       <div class="flex flex-wrap gap-x-6 gap-y-1 text-sm">
         <!-- Wuthering Tools+: thousands separators like the Summary page, and the DPS on the Average basis the team list sorts by -->
         <span>
-          <span class="font-bold">Total DMG:</span>
-          Normal: {{ displayDamage(result.total.normalDamage ?? 0).toLocaleString() }} /
-          Average: {{ displayDamage(result.total.avgDamage ?? 0).toLocaleString() }} /
-          Crit: {{ displayDamage(result.total.critDamage ?? 0).toLocaleString() }}
+          <span class="font-bold">{{ t("teamRotations.totalDmgColon") }}</span>
+          {{ t("teamRotations.damageLine", { normal: formatInt(displayDamage(result.total.normalDamage ?? 0)), avg: formatInt(displayDamage(result.total.avgDamage ?? 0)), crit: formatInt(displayDamage(result.total.critDamage ?? 0)) }) }}
         </span>
-        <span v-if="headline" :title="headline.label" data-test-team-rotation-header-dps>
-          <span class="font-bold">DPS (avg){{ headline.source === "frames" ? " (frame data)" : "" }}:</span>
-          {{ displayDamage(headline.dps.avg).toLocaleString() }}
+        <span v-if="headline" :title="dpsReadingText(headline)" data-test-team-rotation-header-dps>
+          <span class="font-bold">{{ t(headline.source === "frames" ? "teamRotations.header.dpsFramesColon" : "teamRotations.header.dpsColon") }}</span>
+          {{ formatInt(displayDamage(headline.dps.avg)) }} ({{ t("results.avg") }})
         </span>
-        <span class="opacity-70">{{ actionCount }} action{{ actionCount === 1 ? "" : "s" }}</span>
+        <span class="opacity-70">{{ t("rotations.actions", { n: actionCount }, actionCount) }}</span>
       </div>
       <TeamRotationDamageBar :per-character="result.perCharacter" />
     </div>
@@ -92,6 +88,9 @@
 </template>
 
 <script setup lang="ts">
+import { dpsReadingText } from "../i18n/ui/labels";
+import { formatInt } from "../i18n/formatNumber"; // Wuthering Tools+: thousands separators in the chosen language's style
+import { useUiText } from "../i18n/ui";
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import TeamRotationDamageBar from "./TeamRotationDamageBar.vue";
 import { displayDamage } from "../utils/numbers";
@@ -103,6 +102,8 @@ import {
   type TeamRotationCharacterResult,
 } from "../calculator/teamRotation";
 import type { RotationLength } from "../calculator/rotationTiming";
+
+const { t } = useUiText();
 
 const props = defineProps<{
   teamName: string;

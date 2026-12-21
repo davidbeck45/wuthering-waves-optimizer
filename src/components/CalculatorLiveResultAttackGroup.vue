@@ -35,28 +35,28 @@
       <span class="attack-group__title">
         {{ label }}
         <span v-if="variant !== 'pinned' || attacks.length" class="attack-group__count">({{ attacks.length }})</span>
-        <span v-if="isTarget" class="attack-group__target-badge">Target</span>
+        <span v-if="isTarget" class="attack-group__target-badge">{{ t("calculator.target") }}</span>
       </span>
     </button>
 
     <template v-if="expanded">
       <p v-if="variant === 'pinned' && !attacks.length" class="attack-group__hint" data-test-live-result-pinned-attacks-hint>
-        Pin attacks with
+        {{ pinHint[0] }}
         <svg xmlns="http://www.w3.org/2000/svg" class="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v6M8.5 8h7l1.5 5h-10l1.5-5Z" />
           <path stroke-linecap="round" d="M12 13v9" />
         </svg>
-        to keep them here.
+        {{ pinHint[1] }}
       </p>
 
       <table v-else class="live-dmg-table table table-zebra table-sm">
         <thead>
           <tr>
             <th>&nbsp;</th>
-            <th class="w-20">Normal</th>
-            <th class="w-20">Average</th>
-            <th class="w-20">Crit</th>
-            <th v-if="pinSide === 'right'" class="w-6"><span class="sr-only">Pin</span></th>
+            <th class="w-20">{{ t("common.damage.normal") }}</th>
+            <th class="w-20">{{ t("common.damage.average") }}</th>
+            <th class="w-20">{{ t("common.damage.crit") }}</th>
+            <th v-if="pinSide === 'right'" class="w-6"><span class="sr-only">{{ t("results.pin") }}</span></th>
           </tr>
         </thead>
         <tbody>
@@ -66,7 +66,8 @@
             :attack-key="row.attack.key"
             :character="character"
             :type="row.attack.type"
-            :label="row.attack.label"
+            :label="row.name"
+            :english-label="row.attack.label"
             :damage="row.attack.damage"
             :always-crit="row.attack.alwaysCrit"
             :class="{ 'is-target-attack': row.isTarget }"
@@ -74,13 +75,13 @@
             @selected-attack="(...args) => emit('selected-attack', ...args)">
             <template v-if="pinSide === 'left'" #before-label>
               <CalculatorLiveResultAttackPin
-                :label="row.attack.label"
+                :label="row.name"
                 :pinned="row.isPinned"
                 @toggle="emit('toggle-pin', row.pinId)"></CalculatorLiveResultAttackPin>
             </template>
             <template v-else #row-end>
               <CalculatorLiveResultAttackPin
-                :label="row.attack.label"
+                :label="row.name"
                 :pinned="row.isPinned"
                 @toggle="emit('toggle-pin', row.pinId)"></CalculatorLiveResultAttackPin>
             </template>
@@ -92,7 +93,7 @@
             </template>
             <template #after-label>
               <span v-if="row.isTarget" class="attack-group__target-badge attack-group__target-badge--row" data-test-live-result-attack-target>
-                Target
+                {{ t("calculator.target") }}
               </span>
             </template>
           </CalculatorDamage>
@@ -103,10 +104,14 @@
 </template>
 
 <script setup lang="ts">
+import { useUiText } from "../i18n/ui";
+import { kitAttack } from "../i18n/kitText";
 import { computed } from "vue";
 import CalculatorDamage from "./CalculatorDamage.vue";
 import CalculatorLiveResultAttackPin from "./CalculatorLiveResultAttackPin.vue";
 import { attackPinId, type AttackPinSide } from "../calculator/pinnedAttacks";
+
+const { t } = useUiText();
 
 defineOptions({ name: "CalculatorLiveResultAttackGroup" });
 
@@ -150,6 +155,9 @@ const emit = defineEmits<{
   "selected-attack": [attackKey: string, damage: Record<string, any>, label: string];
 }>();
 
+// The pin icon sits inside the sentence, wherever the language puts it.
+const pinHint = computed(() => t("results.pinHint", { icon: "\n" }).split("\n"));
+
 const rows = computed(() =>
   props.attacks.map((attack) => {
     const pinId = attackPinId(attack.pinGroupKey ?? props.groupKey, attack.key);
@@ -157,6 +165,8 @@ const rows = computed(() =>
       attack,
       pinId,
       isPinned: props.pinnedIds.has(pinId),
+      // In the chosen language (#783); echo and set rows aren't in the file and stay English.
+      name: kitAttack(props.character, attack.key, attack.label ?? ""),
       isTarget: pinId === props.targetAttackId,
       sourceLabel: attack.sourceLabel ?? null,
     };

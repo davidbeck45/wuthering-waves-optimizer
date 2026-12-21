@@ -2,13 +2,13 @@
   <div class="bg-base-200 rounded-xl p-4 flex flex-col gap-4" data-test-optimizer-workspace-spotlight>
     <div class="flex flex-wrap items-center justify-between gap-2">
       <span class="badge" :class="rank === 0 ? 'badge-primary' : ''">
-        Loadout #{{ rank + 1 }}{{ rank === 0 ? " · Best overall" : "" }}
+        {{ rank === 0 ? t("optimizer.spotlight.best", { n: rank + 1 }) : t("optimizer.spotlight.loadout", { n: rank + 1 }) }}
       </span>
       <OptimizerEquipButton
         :character="character"
         :loadout="loadout as LoadoutEcho[]"
         test-attr="data-test-optimizer-workspace-equip-btn"
-        label="Equip loadout" />
+        :label="t('optimizer.spotlight.equip')" />
     </div>
 
     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
@@ -60,7 +60,7 @@
             type="button"
             class="btn btn-xs btn-neutral"
             @click="showRotationDetails = !showRotationDetails">
-            {{ showRotationDetails ? "Hide" : "Show" }} Details
+            {{ showRotationDetails ? t("optimizer.spotlight.hideDetails") : t("optimizer.spotlight.showDetails") }}
           </button>
         </div>
         <CalculatorOptimizerResultRotationDamage
@@ -75,13 +75,13 @@
       <div class="flex flex-col gap-2">
         <div class="flex items-center justify-between gap-2">
           <div class="text-xs font-bold uppercase tracking-wider opacity-50">
-            Character stats &middot; highlights
+            {{ t("optimizer.spotlight.highlights") }}
           </div>
           <button
             type="button"
             class="btn btn-xs btn-neutral"
             @click="showFullStats = !showFullStats">
-            {{ showFullStats ? "Hide" : "Show" }} Details
+            {{ showFullStats ? t("optimizer.spotlight.hideDetails") : t("optimizer.spotlight.showDetails") }}
           </button>
         </div>
         <OptimizerWorkspaceResultHighlights
@@ -111,6 +111,8 @@
 </template>
 
 <script setup lang="ts">
+import { useUiText } from "../../i18n/ui";
+import { kitAttack } from "../../i18n/kitText";
 import OptimizerEquipButton from "../OptimizerEquipButton.vue";
 import type { CurrentStatParts } from "../../utils/statDeltas";
 import { computed, ref } from "vue";
@@ -123,6 +125,8 @@ import CalculatorOptimizerResultStats from "../CalculatorOptimizerResultStats.vu
 import OptimizerWorkspaceResultHighlights from "./OptimizerWorkspaceResultHighlights.vue";
 import { sortLoadoutForDisplay } from "./optimizerLoadoutSort";
 import type { LoadoutEcho } from "../../calculator/syncOptimizerBuffs";
+
+const { t } = useUiText();
 
 defineOptions({ name: "OptimizerWorkspaceSpotlight" });
 
@@ -161,8 +165,10 @@ const contextTargetType = computed(() => context.value.targetType as string | un
 
 const attackLabel = computed(() => {
   if (contextTargetType.value !== "Attack") return undefined;
-  const attacks = context.value.attacks as Array<{ label?: string }> | undefined;
-  return attacks?.[0]?.label;
+  const attacks = context.value.attacks as Array<{ key?: string; label?: string }> | undefined;
+  const label = attacks?.[0]?.label;
+  // In the chosen language (#783).
+  return label ? kitAttack(props.character, attacks?.[0]?.key, label) : label;
 });
 
 type AttackResultRow = Record<string, unknown> & { damage: Record<string, unknown> };

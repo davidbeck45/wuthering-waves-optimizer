@@ -3,12 +3,15 @@
     v-model="optimizationTarget"
     :options="targetSelectOptions"
     searchable
-    placeholder="Select target"
-    aria-label="Optimization target"
+    :placeholder="t('optimizer.target.select')"
+    :aria-label="t('optimizer.target.aria')"
     class="w-full max-w-xs" />
 </template>
 
 <script setup lang="ts">
+import { statDisplayName } from "../i18n/ui/labels";
+import { useUiText } from "../i18n/ui";
+import { kitAttack } from "../i18n/kitText";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { storeToRefs } from "pinia";
 import { useCharacterStore } from "../stores/character";
@@ -17,6 +20,8 @@ import AppRichSelect, {
   type AppRichSelectOption,
 } from "./AppRichSelect.vue";
 import { FALLBACK_ATTACK_GROUP_PRIORITY } from "../calculator/liveResultBar";
+
+const { t } = useUiText();
 
 defineOptions({ name: "CalculatorOptimizerTarget" });
 
@@ -82,24 +87,24 @@ const rotations = computed(
 const targetSelectOptions = computed((): AppRichSelectOption[] => {
   const options: AppRichSelectOption[] = [];
 
-  for (const [group, targets] of Object.entries(optimizationTargets.value)) {
-    for (const t of targets) {
+  for (const [, targets] of Object.entries(optimizationTargets.value)) {
+    for (const target of targets) {
       options.push({
-        value: `Stat:${t.key}`,
-        label: t.label,
-        group,
+        value: `Stat:${target.key}`,
+        label: statDisplayName(target.label),
+        group: t("optimizer.target.stats"),
       });
     }
   }
 
-  const attackGroups: Array<{ label: string; attacks: AttackEntry[] }> = [
-    { label: "Basic", attacks: basicAttacksList.value },
-    { label: "Skill", attacks: skillAttacksList.value },
-    { label: "Forte Circuit", attacks: forteCircuitAttacksList.value },
-    { label: "Liberation", attacks: liberationAttacksList.value },
-    { label: "Intro", attacks: introAttacksList.value },
-    { label: "Outro", attacks: outroAttacksList.value },
-    { label: "TuneBreak", attacks: tuneBreakAttacksList.value },
+  const attackGroups: Array<{ label: string; attacks: AttackEntry[]; textKey: string }> = [
+    { label: "Basic", attacks: basicAttacksList.value, textKey: "basic" },
+    { label: "Skill", attacks: skillAttacksList.value, textKey: "skill" },
+    { label: "Forte Circuit", attacks: forteCircuitAttacksList.value, textKey: "forteCircuit" },
+    { label: "Liberation", attacks: liberationAttacksList.value, textKey: "liberation" },
+    { label: "Intro", attacks: introAttacksList.value, textKey: "intro" },
+    { label: "Outro", attacks: outroAttacksList.value, textKey: "outro" },
+    { label: "TuneBreak", attacks: tuneBreakAttacksList.value, textKey: "tuneBreak" },
   ];
 
   const attackKeyByGroup: Record<string, string> = {
@@ -112,14 +117,16 @@ const targetSelectOptions = computed((): AppRichSelectOption[] => {
     TuneBreak: "tuneBreakAttacks",
   };
 
-  for (const { label, attacks } of attackGroups) {
+  for (const { label, attacks, textKey } of attackGroups) {
     if (!attacks.length) continue;
     const attackKey = attackKeyByGroup[label];
     for (const attack of attacks) {
       options.push({
         value: `Attack:${attackKey}|${attack.key}`,
-        label: attack.label,
-        group: label,
+        // In the chosen language (#783); the search still finds the English name.
+        label: kitAttack(props.character, attack.key, attack.label),
+        searchText: attack.label,
+        group: t(`rotations.group.${textKey}`),
       });
     }
   }
@@ -129,7 +136,7 @@ const targetSelectOptions = computed((): AppRichSelectOption[] => {
       options.push({
         value: `Rotation:${rotation.id}`,
         label: rotation.name,
-        group: "Rotations",
+        group: t("optimizer.target.rotations"),
       });
     }
   }

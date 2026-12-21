@@ -1,10 +1,10 @@
 <template>
   <div class="team-buffs-workspace">
-    <WorkspaceSplitLayout label="Team Contribution & Active Buffs" :count="activeTrayEntries.length">
+    <WorkspaceSplitLayout :label="t('teamBuffs.splitLabel')" :count="activeTrayEntries.length">
     <div
       class="team-buffs-workspace__header flex flex-wrap items-center gap-2 mb-4 rounded-lg bg-base-200 p-1 pl-3"
       data-test-current-team>
-      <h3 class="text-sm font-semibold">Team Buffs</h3>
+      <h3 class="text-sm font-semibold">{{ t("teamBuffs.title") }}</h3>
       <span class="opacity-30" aria-hidden="true">|</span>
       <template v-if="nameMode">
         <input
@@ -13,7 +13,7 @@
           type="text"
           maxlength="60"
           class="input input-bordered input-sm w-56"
-          :aria-label="nameMode === 'rename' ? 'Team name' : 'New team name'"
+          :aria-label="nameMode === 'rename' ? t('teamBuffs.teamName') : t('teamBuffs.newTeamName')"
           data-test-current-team-name-input
           @keydown.enter.prevent="confirmName"
           @keydown.esc.prevent="cancelName" />
@@ -23,22 +23,22 @@
           :disabled="!nameDraft.trim()"
           data-test-current-team-name-confirm
           @click="confirmName">
-          {{ nameMode === "rename" ? "Save" : "Save team" }}
+          {{ nameMode === "rename" ? t("common.save") : t("teamBuffs.saveTeam") }}
         </button>
         <button type="button" class="btn btn-ghost btn-sm" data-test-current-team-name-cancel @click="cancelName">
-          Cancel
+          {{ t("common.cancel") }}
         </button>
       </template>
       <!-- Nothing to name when the team is unsaved and truly empty (#758). -->
       <template v-else-if="activeTeam || !liveTeamEmpty">
-        <span class="text-sm opacity-70">Team:</span>
+        <span class="text-sm opacity-70">{{ t("teamBuffs.team") }}</span>
         <span class="text-sm font-bold truncate max-w-[16rem]" data-test-current-team-label>{{ currentTeamName }}</span>
         <template v-if="activeTeam">
-          <span class="badge badge-sm badge-outline badge-primary" data-test-current-team-saved>Saved</span>
+          <span class="badge badge-sm badge-outline badge-primary" data-test-current-team-saved>{{ t("teamBuffs.saved") }}</span>
           <button
             type="button"
             class="btn btn-ghost btn-xs"
-            aria-label="Rename team"
+            :aria-label="t('teamBuffs.renameTeam')"
             data-test-current-team-rename
             @click="startRename">
             <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -47,7 +47,7 @@
           </button>
         </template>
         <span v-else-if="!liveTeamEmpty" class="badge badge-sm badge-outline badge-warning" data-test-current-team-unsaved>
-          Not saved
+          {{ t("teamBuffs.notSaved") }}
         </span>
       </template>
       <div class="ml-auto flex gap-1.5">
@@ -57,7 +57,7 @@
           class="btn btn-primary btn-sm"
           data-test-current-team-save
           @click="startSave">
-          Save team
+          {{ t("teamBuffs.saveTeam") }}
         </button>
         <button
           v-if="!nameMode && activeTeam"
@@ -65,7 +65,7 @@
           class="btn btn-sm"
           data-test-current-team-save-as-new
           @click="startSave">
-          Save as new
+          {{ t("teamBuffs.saveAsNew") }}
         </button>
         <button
           type="button"
@@ -73,14 +73,14 @@
           :disabled="!activeTeam && liveTeamEmpty"
           data-test-current-team-new
           @click="startNewTeam">
-          New team
+          {{ t("teamBuffs.newTeam") }}
         </button>
         <button
           type="button"
           class="btn btn-sm"
           @click="handleResetAll"
           data-test-team-buffs-workspace-reset>
-          Reset all
+          {{ t("teamBuffs.resetAll") }}
         </button>
       </div>
     </div>
@@ -96,7 +96,7 @@
           <input
             v-model="query"
             type="search"
-            :placeholder="`Search all ${totalBuffCount} buffs…`"
+            :placeholder="t('teamBuffs.searchAll', { n: totalBuffCount })"
             class="grow"
             data-test-team-buffs-workspace-search />
         </label>
@@ -106,23 +106,23 @@
             type="checkbox"
             class="toggle toggle-primary toggle-xs"
             data-test-team-buffs-hide-unused />
-          Hide unused
+          {{ t("teamBuffs.hideUnused") }}
         </label>
         <label
           class="flex items-center gap-2 text-xs cursor-pointer shrink-0 opacity-70 hover:opacity-100"
-          title="Hide weapon buffs from weapon types your selected teammates can't equip">
+          :title="t('teamBuffs.hideImpossibleTitle')">
           <input
             v-model="hideImpossible"
             type="checkbox"
             class="toggle toggle-primary toggle-xs"
             data-test-team-buffs-hide-impossible />
-          Hide impossible
+          {{ t("teamBuffs.hideImpossible") }}
         </label>
       </div>
 
     </div>
 
-    <p v-if="query && !anySearchMatch" class="text-sm opacity-50 text-center py-8">No buffs match "{{ query }}".</p>
+    <p v-if="query && !anySearchMatch" class="text-sm opacity-50 text-center py-8">{{ t("teamBuffs.noMatch", { query }) }}</p>
 
     <!-- Teammate 1 -->
     <div
@@ -144,7 +144,7 @@
           class="inline-flex items-center justify-center w-5 h-10 -ml-1 -mr-1 shrink-0 rounded cursor-grab active:cursor-grabbing text-base-content/50 hover:text-base-content select-none"
           draggable="true"
           :aria-label="`Drag ${partyMember1DisplayName} to swap teammates`"
-          title="Drag to swap teammates"
+          :title="t('teamBuffs.dragToSwap')"
           data-test-team-buffs-teammate-handle="1"
           @click.stop
           @dragstart="onTeammateHandleDragStart(0, $event)"
@@ -160,17 +160,17 @@
             'border-violet-600': partyMember1Rarity === 4,
           }"
           :image="selectedCharacter1 ? getCharacterImage(selectedCharacter1) : null"
-          :title="selectedCharacter1 ? 'Change team member' : 'Choose a team member'"
+          :title="selectedCharacter1 ? t('teamBuffs.changeMember') : t('teamBuffs.chooseMember')"
           data-test-team-buffs-slot-avatar="1"
           @click.stop="openPartyMember1Browser" />
         <span class="text-sm font-medium truncate" data-test-team-buffs-slot-name="1">{{
-          partyMember1DisplayName || "None"
+          partyMember1DisplayName || t("common.none")
         }}</span>
         <span v-if="section1.length && activeCount(char1Buffs)" class="badge badge-sm badge-primary font-mono">{{
           activeCount(char1Buffs)
         }}</span>
         <button v-if="selectedCharacter1" type="button" class="btn btn-xs btn-ghost" @click.stop="clearCharacter1">
-          Clear
+          {{ t("common.clear") }}
         </button>
         <button
           v-if="selectedCharacter1"
@@ -194,12 +194,13 @@
         :class="{ 'team-buffs-workspace__collapse--open': openTeam1 }">
         <div class="team-buffs-workspace__collapse-inner">
           <p v-if="!char1Buffs.length" class="px-3 pb-3 text-xs opacity-50">
-            No buffs found for {{ partyMember1DisplayName }}.
+            {{ t("teamBuffs.noBuffsFor", { name: partyMember1DisplayName }) }}
           </p>
           <div v-else class="flex flex-col gap-1 px-2 pb-2">
             <BuffRow
               v-for="def in section1"
               :key="def.key"
+              :text-source="{ kind: 'character', characterKey: selectedCharacter1 }"
               :ref="(el) => setRowRef(def.key, el)"
               :def="def"
               :enabled="isBuffEnabled(def)"
@@ -240,7 +241,7 @@
         <svg class="size-3.5 rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M7 4l-4 4 4 4M3 8h14M17 20l4-4-4-4M21 16H7" />
         </svg>
-        Swap teammates
+        {{ t("teamBuffs.swapTeammates") }}
       </button>
     </div>
 
@@ -264,7 +265,7 @@
           class="inline-flex items-center justify-center w-5 h-10 -ml-1 -mr-1 shrink-0 rounded cursor-grab active:cursor-grabbing text-base-content/50 hover:text-base-content select-none"
           draggable="true"
           :aria-label="`Drag ${partyMember2DisplayName} to swap teammates`"
-          title="Drag to swap teammates"
+          :title="t('teamBuffs.dragToSwap')"
           data-test-team-buffs-teammate-handle="2"
           @click.stop
           @dragstart="onTeammateHandleDragStart(1, $event)"
@@ -280,17 +281,17 @@
             'border-violet-600': partyMember2Rarity === 4,
           }"
           :image="selectedCharacter2 ? getCharacterImage(selectedCharacter2) : null"
-          :title="selectedCharacter2 ? 'Change team member' : 'Choose a team member'"
+          :title="selectedCharacter2 ? t('teamBuffs.changeMember') : t('teamBuffs.chooseMember')"
           data-test-team-buffs-slot-avatar="2"
           @click.stop="openPartyMember2Browser" />
         <span class="text-sm font-medium truncate" data-test-team-buffs-slot-name="2">{{
-          partyMember2DisplayName || "None"
+          partyMember2DisplayName || t("common.none")
         }}</span>
         <span v-if="section2.length && activeCount(char2Buffs)" class="badge badge-sm badge-primary font-mono">{{
           activeCount(char2Buffs)
         }}</span>
         <button v-if="selectedCharacter2" type="button" class="btn btn-xs btn-ghost" @click.stop="clearCharacter2">
-          Clear
+          {{ t("common.clear") }}
         </button>
         <button
           v-if="selectedCharacter2"
@@ -314,12 +315,13 @@
         :class="{ 'team-buffs-workspace__collapse--open': openTeam2 }">
         <div class="team-buffs-workspace__collapse-inner">
           <p v-if="!char2Buffs.length" class="px-3 pb-3 text-xs opacity-50">
-            No buffs found for {{ partyMember2DisplayName }}.
+            {{ t("teamBuffs.noBuffsFor", { name: partyMember2DisplayName }) }}
           </p>
           <div v-else class="flex flex-col gap-1 px-2 pb-2">
             <BuffRow
               v-for="def in section2"
               :key="def.key"
+              :text-source="{ kind: 'character', characterKey: selectedCharacter2 }"
               :ref="(el) => setRowRef(def.key, el)"
               :def="def"
               :enabled="isBuffEnabled(def)"
@@ -354,7 +356,7 @@
         data-test-team-buffs-section="echo"
         @click="openEcho = !openEcho">
         <span class="flex-1 min-w-0 flex items-center gap-2 text-sm font-semibold">
-          Echo Buffs
+          {{ t("teamBuffs.echoBuffs") }}
           <span v-if="activeCount(echoBuffList)" class="badge badge-sm badge-primary font-mono">{{
             activeCount(echoBuffList)
           }}</span>
@@ -363,7 +365,7 @@
           v-if="activeCount(echoBuffList)"
           class="btn btn-xs btn-ghost"
           @click.stop="clearSectionBuffs(echoBuffList)">
-          Clear
+          {{ t("common.clear") }}
         </span>
         <svg
           xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2048 2048"
@@ -378,6 +380,7 @@
             <BuffRow
               v-for="def in sectionEcho"
               :key="def.key"
+              :text-source="{ kind: 'echo' }"
               :ref="(el) => setRowRef(def.key, el)"
               :def="def"
               :enabled="isBuffEnabled(def)"
@@ -404,7 +407,7 @@
         data-test-team-buffs-section="weapon"
         @click="openWeapon = !openWeapon">
         <span class="flex-1 min-w-0 flex items-center gap-2 text-sm font-semibold">
-          Weapon Buffs
+          {{ t("teamBuffs.weaponBuffs") }}
           <span v-if="activeCount(weaponTeamBuffList)" class="badge badge-sm badge-primary font-mono">{{
             activeCount(weaponTeamBuffList)
           }}</span>
@@ -413,7 +416,7 @@
           v-if="activeCount(weaponTeamBuffList)"
           class="btn btn-xs btn-ghost"
           @click.stop="clearSectionBuffs(weaponTeamBuffList)">
-          Clear
+          {{ t("common.clear") }}
         </span>
         <svg
           xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2048 2048"
@@ -428,6 +431,7 @@
             <BuffRow
               v-for="def in sectionWeapon"
               :key="def.key"
+              :text-source="{ kind: 'weapon', weaponKey: teamBuffWeaponKey(def.imageUrl) }"
               :ref="(el) => setRowRef(def.key, el)"
               :def="def"
               :enabled="isBuffEnabled(def)"
@@ -450,15 +454,14 @@
           v-if="!activeTrayEntries.length"
           class="flex flex-col items-center gap-1.5 text-center py-8 px-4"
           data-test-team-buffs-empty>
-          <span class="text-sm font-semibold">No team buffs active</span>
+          <span class="text-sm font-semibold">{{ t("teamBuffs.noneActive") }}</span>
           <p class="text-xs opacity-60 max-w-xs">
-            Turn on buffs from your teammates, echoes, or weapons and this panel will list everything that's
-            enabled, grouped by where it comes from.
+            {{ t("teamBuffs.noneActiveHint") }}
           </p>
         </div>
         <template v-else>
           <div class="text-[.65rem] font-bold uppercase tracking-wider opacity-50">
-            Active buffs
+            {{ t("teamBuffs.activeBuffs") }}
             <span class="font-mono normal-case tracking-normal opacity-70">({{ activeTrayEntries.length }})</span>
           </div>
 
@@ -491,7 +494,7 @@
                   <button
                     type="button"
                     class="opacity-70 hover:opacity-100 shrink-0 px-1"
-                    :aria-label="`Remove ${entry.label}`"
+                    :aria-label="t('teamBuffs.remove', { name: entry.label })"
                     :data-test-team-buffs-tray-remove="entry.key"
                     @click="disableBuff(entry.key)">
                     ✕
@@ -526,11 +529,16 @@
 </template>
 
 <script setup lang="ts">
+import { modifierLabelText } from "../i18n/ui/teamBuffLabels";
+import { formatNumber } from "../i18n/formatNumber";
+import { useUiText } from "../i18n/ui";
+import { teamBuffText, teamBuffWeaponKey, type TeamBuffSource } from "../i18n/teamBuffText";
+import { characterDisplayName } from "../i18n/displayNames";
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import { storeToRefs } from "pinia";
 import WorkspaceSplitLayout from "./characterWorkspace/WorkspaceSplitLayout.vue";
 import { buffsByCharacter, allEchoBuffs, allWeaponTeamBuffs } from "../buffs/index.ts";
-import { allCharactersList, getCharacterRosterDisplayName } from "../characters/characters.ts";
+import { allCharactersList } from "../characters/characters.ts";
 import AppHoverZoomAvatar from "./AppHoverZoomAvatar.vue";
 import WorkspaceCharacterBrowser from "./characterWorkspace/WorkspaceCharacterBrowser.vue";
 import BuffRow from "./teamBuffsWorkspace/TeamBuffsWorkspaceRow.vue";
@@ -540,7 +548,6 @@ import {
   resolveTeamBuffInstance,
   getExclusiveTeamBuffKeys,
   aggregateTeamBuffStats,
-  getModifierLabel,
   type PartyBuffModifier,
 } from "../buffs/teamBuffs";
 import { buffIsPossibleForTeam, buffIsUsed, buffMatchesSearch, resolveHideImpossible } from "../buffs/buffFilters";
@@ -567,6 +574,8 @@ import { useSettingsStore } from "../stores/settings";
 import { isRecommendedTeamsEnabled } from "../utils/labs";
 import { markTypicalPanel } from "../sim/teamContext/typicalPanel"; // Wuthering Tools+
 import RealTeamBuffsCard from "../sim/teamContext/RealTeamBuffsCard.vue"; // Wuthering Tools+
+
+const { t } = useUiText();
 
 export interface PartyBuffDef {
   key: string;
@@ -774,7 +783,7 @@ onBeforeUnmount(() => emit("updated-team-buffs", {}));
 
 function formatPct(v: number): string {
   const p = Math.round(v * 10000) / 100;
-  return `${p % 1 === 0 ? p.toFixed(0) : p.toFixed(1)}%`;
+  return `${formatNumber(p, { minimumFractionDigits: p % 1 === 0 ? 0 : 1, maximumFractionDigits: p % 1 === 0 ? 0 : 1 })}%`;
 }
 
 /**
@@ -787,7 +796,7 @@ function resolvedContributions(def: PartyBuffDef): { label: string; value: numbe
   const data = resolveDef(def).data;
   return Object.entries(data)
     .filter((entry): entry is [string, number] => typeof entry[1] === "number" && entry[1] !== 0)
-    .map(([key, value]) => ({ label: getModifierLabel(key), value }));
+    .map(([key, value]) => ({ label: modifierLabelText(key), value }));
 }
 
 function resolvedTotalFor(def: PartyBuffDef): number {
@@ -804,10 +813,13 @@ function activeCount(defs: PartyBuffDef[]): number {
   return defs.filter(isBuffEnabled).length;
 }
 
-function trayEntriesFor(defs: PartyBuffDef[]) {
+function trayEntriesFor(defs: PartyBuffDef[], source: TeamBuffSource | ((def: PartyBuffDef) => TeamBuffSource)) {
   return defs.filter(isBuffEnabled).map((def) => ({
     key: def.key,
-    label: def.name.replace(/^Sequence Node \d+: /, "").replace(/^Outro( Skill)?:\s*/, ""),
+    // In the chosen language (#783 PR 3e).
+    label: teamBuffText(typeof source === "function" ? source(def) : source, def)
+      .name.replace(/^Sequence Node \d+: /, "")
+      .replace(/^Outro( Skill)?:\s*/, ""),
     contributions: resolvedContributions(def),
   }));
 }
@@ -823,16 +835,16 @@ const activeTrayGroups = computed(() =>
       id: "team1",
       label: partyMember1DisplayName.value,
       image: selectedCharacter1.value ? getCharacterImage(selectedCharacter1.value) : null,
-      entries: trayEntriesFor(char1Buffs.value),
+      entries: trayEntriesFor(char1Buffs.value, { kind: "character", characterKey: selectedCharacter1.value }),
     },
     {
       id: "team2",
       label: partyMember2DisplayName.value,
       image: selectedCharacter2.value ? getCharacterImage(selectedCharacter2.value) : null,
-      entries: trayEntriesFor(char2Buffs.value),
+      entries: trayEntriesFor(char2Buffs.value, { kind: "character", characterKey: selectedCharacter2.value }),
     },
-    { id: "echo", label: "Echo Buffs", image: null, entries: trayEntriesFor(echoBuffList) },
-    { id: "weapon", label: "Weapon Buffs", image: null, entries: trayEntriesFor(weaponTeamBuffList) },
+    { id: "echo", label: t("teamBuffs.echoBuffs"), image: null, entries: trayEntriesFor(echoBuffList, { kind: "echo" }) },
+    { id: "weapon", label: t("teamBuffs.weaponBuffs"), image: null, entries: trayEntriesFor(weaponTeamBuffList, (def) => ({ kind: "weapon", weaponKey: teamBuffWeaponKey(def.imageUrl) })) },
   ].filter((group) => group.entries.length > 0),
 );
 
@@ -907,11 +919,12 @@ const { showToast } = useToast();
 async function handleResetAll() {
   const saved = activeTeam.value;
   const confirmed = await confirm(
-    `Reset all team buffs for ${getCharacterRosterDisplayName(props.character)}?` +
-      (saved ? ` Your saved team "${saved.name}" won't change.` : ""),
+    saved
+      ? t("teamBuffs.resetConfirmSaved", { name: characterDisplayName(props.character), team: saved.name })
+      : t("teamBuffs.resetConfirm", { name: characterDisplayName(props.character) }),
     {
-      title: "Reset team buffs",
-      confirmLabel: "Reset all",
+      title: t("teamBuffs.resetTitle"),
+      confirmLabel: t("teamBuffs.resetAll"),
       variant: "warning",
     },
   );
@@ -920,7 +933,7 @@ async function handleResetAll() {
   }
   characterStore.clearAllTeamBuffs(props.character);
   if (saved) {
-    showToast(`Started an unsaved team. "${saved.name}" wasn't changed.`);
+    showToast(t("teamBuffs.startedUnsaved", { team: saved.name }));
   }
 }
 
@@ -933,10 +946,10 @@ const liveTeam = computed(() =>
   teamFromTeamBuffs((currentCharacter.value as { teamBuffs?: Parameters<typeof teamFromTeamBuffs>[0] }).teamBuffs),
 );
 const liveTeamEmpty = computed(() => isTeamEmpty(liveTeam.value));
-const currentTeamName = computed(() => activeTeam.value?.name ?? "Unsaved team");
+const currentTeamName = computed(() => activeTeam.value?.name ?? t("teamBuffs.unsavedTeam"));
 
 function liveDefaultName(): string {
-  return defaultTeamName([partyMember1DisplayName.value, partyMember2DisplayName.value]) || "New team";
+  return defaultTeamName([partyMember1DisplayName.value, partyMember2DisplayName.value]) || t("teamBuffs.newTeam");
 }
 
 const nameMode = ref<"save" | "rename" | null>(null);
@@ -978,13 +991,13 @@ watch(
  * when the current team is unsaved and not empty; a saved current team is
  * already synced, so nothing is lost by switching.
  */
-async function keepUnsavedTeam(action: string): Promise<boolean> {
+async function keepUnsavedTeam(message: string): Promise<boolean> {
   if (activeTeam.value || liveTeamEmpty.value) return true;
-  const choice = await ask(`${action} replaces your current teammates and buffs. Save them as a team first?`, {
-    title: "Your current team isn't saved",
-    confirmLabel: "Save first",
-    discardLabel: "Discard",
-    cancelLabel: "Cancel",
+  const choice = await ask(message, {
+    title: t("teamBuffs.keepTitle"),
+    confirmLabel: t("teamBuffs.saveFirst"),
+    discardLabel: t("common.discard"),
+    cancelLabel: t("common.cancel"),
   });
   if (choice === "cancel") return false;
   if (choice === "confirm") characterStore.saveTeam(props.character, liveDefaultName());
@@ -994,7 +1007,7 @@ async function keepUnsavedTeam(action: string): Promise<boolean> {
 async function applySavedTeam(teamId: string) {
   const target = savedTeams.value.find((team) => team.id === teamId);
   if (!target) return;
-  if (!(await keepUnsavedTeam(`Applying "${target.name}"`))) return;
+  if (!(await keepUnsavedTeam(t("teamBuffs.keepApply", { team: target.name })))) return;
   cancelName();
   characterStore.applyTeam(props.character, teamId);
 }
@@ -1003,11 +1016,11 @@ async function applySavedTeam(teamId: string) {
 // asks to save an unsaved team first instead of a plain confirm.
 async function startNewTeam() {
   const saved = activeTeam.value;
-  if (!(await keepUnsavedTeam("Starting a new team"))) return;
+  if (!(await keepUnsavedTeam(t("teamBuffs.keepNew")))) return;
   cancelName();
   characterStore.clearAllTeamBuffs(props.character);
   if (saved) {
-    showToast(`Started a new team. "${saved.name}" wasn't changed.`);
+    showToast(t("teamBuffs.startedNew", { team: saved.name }));
   }
 }
 
@@ -1017,9 +1030,9 @@ async function deleteSavedTeam(teamId: string) {
   const isCurrent = activeTeam.value?.id === teamId;
   const confirmed = await confirm(
     isCurrent
-      ? `Delete "${target.name}"? It's your current team, so its teammates and buffs stay on as an unsaved team. Other builds using it also switch to an unsaved team.`
-      : `Delete "${target.name}"? Builds using it switch to an unsaved team, with their buffs still on.`,
-    { title: "Delete team", confirmLabel: "Delete team", variant: "error" },
+      ? t("teamBuffs.deleteCurrent", { team: target.name })
+      : t("teamBuffs.deleteOther", { team: target.name }),
+    { title: t("teamBuffs.deleteTeam"), confirmLabel: t("teamBuffs.deleteTeam"), variant: "error" },
   );
   if (!confirmed) return;
   if (isCurrent) cancelName();
@@ -1030,7 +1043,7 @@ function memberSummary(key: string | null) {
   if (!key) return null;
   return {
     key,
-    name: getCharacterRosterDisplayName(key),
+    name: characterDisplayName(key),
     rarity: allCharactersList.find((c) => c.key === key)?.rarity ?? null,
   };
 }
@@ -1041,8 +1054,19 @@ const myTeamsEntries = computed<MyTeamsEntry[]>(() =>
       buffsByCharacter: buffsByCharacterIndex,
       echoBuffs: echoBuffList,
       weaponBuffs: weaponTeamBuffList,
-      displayName: getCharacterRosterDisplayName,
-      modifierLabel: getModifierLabel,
+      displayName: (key: string) => characterDisplayName(key),
+      modifierLabel: modifierLabelText,
+      echoLabel: t("teamBuffs.echoBuffs"),
+      weaponLabel: t("teamBuffs.weaponBuffs"),
+      buffName: (def, groupId, memberKey) =>
+        teamBuffText(
+          groupId === "echo"
+            ? { kind: "echo" }
+            : groupId === "weapon"
+              ? { kind: "weapon", weaponKey: teamBuffWeaponKey((def as PartyBuffDef).imageUrl) }
+              : { kind: "character", characterKey: memberKey },
+          def as PartyBuffDef,
+        ).name,
     });
     return {
       id: saved.id,
@@ -1099,10 +1123,10 @@ const partyMemberBrowser2Ref = ref<{
 } | null>(null);
 
 const partyMember1DisplayName = computed(() =>
-  selectedCharacter1.value ? getCharacterRosterDisplayName(selectedCharacter1.value) : "",
+  selectedCharacter1.value ? characterDisplayName(selectedCharacter1.value) : "",
 );
 const partyMember2DisplayName = computed(() =>
-  selectedCharacter2.value ? getCharacterRosterDisplayName(selectedCharacter2.value) : "",
+  selectedCharacter2.value ? characterDisplayName(selectedCharacter2.value) : "",
 );
 
 const partyMember1Rarity = computed(() => {
@@ -1126,7 +1150,7 @@ function openPartyMember2Browser() {
 const settingsStore = useSettingsStore();
 const showRecommendedTeams = computed(() => isRecommendedTeamsEnabled(settingsStore));
 const recommendedTeams = computed(() => getRecommendedTeams(props.character, props.suggestedTeams));
-const mainCharacterName = computed(() => getCharacterRosterDisplayName(props.character));
+const mainCharacterName = computed(() => characterDisplayName(props.character));
 // Each teammate's sequence and signature weapon, remembered across characters.
 const teammateCopies = computed(() => {
   const saved = (settingsStore.config as { teammateCopies?: unknown })?.teammateCopies;
@@ -1147,7 +1171,7 @@ function useRecommendedTeam({ members: [first, second], withBuffs, mode }: UseTe
   const saved = activeTeam.value;
   if (saved) {
     characterStore.detachTeam(props.character);
-    showToast(`Started an unsaved team. "${saved.name}" wasn't changed.`);
+    showToast(t("teamBuffs.startedUnsaved", { team: saved.name }));
   }
   selectedCharacter1.value = first;
   selectedCharacter2.value = second;

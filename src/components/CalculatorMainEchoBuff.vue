@@ -12,7 +12,8 @@
         :resolved="resolved"
         :has-stacks="hasStacks"
         @use-calculator-setting="useCalculatorSetting"></OptimizerWorkspaceBuffStatus>
-      <div class="main-echo__details" v-html="details"></div>
+      <div class="main-echo__details" v-html="shownText.details"></div>
+      <KitUntranslatedNote v-if="shownText.untranslated" />
 
       <div class="flex gap-2 items-center">
         <div class="form-control" @click.stop>
@@ -29,7 +30,7 @@
               :data-test-optimizer-main-echo-passive-enabled="
                 storageMode === 'optimizer' ? testKey : undefined
               " />
-            <span class="label-text ml-2">Enabled?</span>
+            <span class="label-text ml-2">{{ t("common.enabledQuestion") }}</span>
           </label>
         </div>
         <div v-if="hasStacks" class="form-control" @click.stop>
@@ -45,9 +46,9 @@
               @input="ensureMaxStacks"
               @change="emitStats"
               :data-test-main-echo-stacks="testKey" />
-            <span class="label-text ml-2">Stacks</span>
+            <span class="label-text ml-2">{{ t("common.stacks") }}</span>
             <span v-if="storageMode === 'optimizer'" class="ml-1 text-sm italic"
-              >(Max {{ maxStacks }})</span
+              >{{ t("common.maxStacks", { max: maxStacks }) }}</span
             >
           </label>
         </div>
@@ -57,6 +58,10 @@
 </template>
 
 <script setup lang="ts">
+import { useUiText } from "../i18n/ui";
+import { mainEchoBuffText } from "../i18n/passiveText";
+import { getEchoData } from "../echoes/index";
+import KitUntranslatedNote from "./KitUntranslatedNote.vue";
 import { computed, onBeforeUnmount, watch } from "vue";
 import { storeToRefs } from "pinia";
 import { useCharacterStore } from "../stores/character";
@@ -77,6 +82,8 @@ import {
   type OptimizerBuffEntry,
 } from "../calculator/optimizerBuffStatus";
 
+const { t } = useUiText();
+
 const props = withDefaults(
   defineProps<{
     character: string;
@@ -91,6 +98,8 @@ const props = withDefaults(
     storageMode?: "calculator" | "optimizer";
     /** Required when storageMode is optimizer */
     echoKey?: string;
+    /** The echo's key for its text in another language only (#783); never used for saved settings. */
+    textEchoKey?: string | null;
     /** v3 optimizer (storageMode optimizer only): fall back to the calculator's
      *  setting for this buff and show its status
      *  (src/calculator/optimizerBuffStatus.ts). */
@@ -105,6 +114,12 @@ const props = withDefaults(
     storageMode: "calculator",
   },
 );
+
+// The buff's text in the chosen language (#783), English as the fallback.
+const shownText = computed(() => {
+  const key = props.textEchoKey ?? props.echoKey ?? null;
+  return mainEchoBuffText(key, props.buffKey, props.details, key ? getEchoData(key)?.details : null);
+});
 
 const emit = defineEmits<{
   "updated-buff-stats": [

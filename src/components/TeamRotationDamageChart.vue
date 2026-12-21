@@ -17,7 +17,7 @@
         </span>
         <!-- Wuthering Tools+: thousands separators, like the totals above it -->
         <span class="shrink-0 opacity-80">
-          {{ displayDamage(entry.value).toLocaleString() }} ({{ entry.percentage.toFixed(1) }}%)
+          {{ formatInt(displayDamage(entry.value)) }} ({{ formatPercent(entry.percentage) }})
         </span>
       </li>
     </ul>
@@ -25,10 +25,11 @@
 </template>
 
 <script setup lang="ts">
+import { formatInt, formatNumber, formatPercent } from "../i18n/formatNumber";
+import { characterDisplayName } from "../i18n/displayNames";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import Chart from "chart.js/auto";
 import ChartDataLabels from "chartjs-plugin-datalabels";
-import { getCharacterRosterDisplayName } from "../characters/characters";
 import { displayDamage } from "../utils/numbers";
 import { palette } from "../utils/chartColors";
 import type { DamageAggregation, TeamRotationCharacterResult } from "../calculator/teamRotation";
@@ -57,7 +58,7 @@ const chartData = computed(() => {
   const entries = Object.entries(props.perCharacter)
     .map(([characterId, data]) => ({
       characterId,
-      label: getCharacterRosterDisplayName(characterId),
+      label: characterDisplayName(characterId),
       value: metricValue(data.damageAggregation),
     }))
     .filter((entry) => entry.value > 0);
@@ -101,15 +102,14 @@ function initChart() {
           font: { weight: "bold" as const },
           formatter: (value: number) => {
             const percentage = total > 0 ? (value / total) * 100 : 0;
-            return percentage >= 5 ? `${percentage.toFixed(1)}%` : null;
+            return percentage >= 5 ? formatPercent(percentage) : null;
           },
         },
         tooltip: {
           callbacks: {
             label: (context: any) => {
               const value = context.parsed as number;
-              const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : "0.0";
-              return `${context.label}: ${value.toLocaleString()} (${percentage}%)`;
+              return `${context.label}: ${formatNumber(value)} (${formatPercent(total > 0 ? (value / total) * 100 : 0)})`;
             },
           },
         },

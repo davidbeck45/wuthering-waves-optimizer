@@ -125,6 +125,7 @@ export type OptimizerEmptyReason =
   | "build-switched"
   | "worker-failed";
 
+/** In English; screens show the `optimizer.empty.<reason>` message in the language showing. */
 export const OPTIMIZER_EMPTY_REASON_MESSAGES: Record<
   OptimizerEmptyReason,
   string

@@ -14,7 +14,8 @@
             loading="lazy" />
           {{ displayBuffName }}
         </h2>
-        <div v-html="details"></div>
+        <div v-html="shownText.details"></div>
+        <KitUntranslatedNote v-if="shownText.untranslated" />
         <div class="flex gap-2 items-center">
           <div class="form-control" @click.stop>
             <label
@@ -27,7 +28,7 @@
                 @change="updatedStats"
                 :disabled="alwaysEnabled"
                 :data-test-party-buff-enabled="uniqueKey" />
-              <span class="label-text ml-2">Enabled?</span>
+              <span class="label-text ml-2">{{ t("common.enabledQuestion") }}</span>
             </label>
           </div>
           <div v-if="hasStacks" class="form-control" @click.stop>
@@ -43,8 +44,8 @@
                 @input="ensureMaxStacks"
                 @change="updatedStats"
                 :data-test-party-buff-stacks="uniqueKey" />
-              <span class="label-text ml-2">Stacks</span>
-              <span class="ml-1 text-sm italic">(Max {{ maxStacks }})</span>
+              <span class="label-text ml-2">{{ t("common.stacks") }}</span>
+              <span class="ml-1 text-sm italic">{{ t("common.maxStacks", { max: maxStacks }) }}</span>
               <button
                 type="button"
                 class="btn btn-xs btn-ghost ml-1"
@@ -52,22 +53,22 @@
                 :data-test-party-buff-stacks-max="uniqueKey"
                 :title="
                   realisticMaxStacks !== undefined && realisticMaxStacks < maxStacks
-                    ? `Set to a realistically achievable ${realisticMaxStacks} stacks instead of the raw ${maxStacks} cap`
+                    ? t('common.realisticMaxTitle', { realistic: realisticMaxStacks, max: maxStacks })
                     : undefined
                 ">
-                Max
+                {{ t("common.max") }}
               </button>
             </label>
           </div>
 
           <div v-if="hasRefinements" class="form-control" @click.stop>
             <div class="label inline-flex justify-start items-center">
-              <span class="label-text mr-2">Refinement Level</span>
+              <span class="label-text mr-2">{{ t("teamBuffs.refinementLevel") }}</span>
               <AppRichSelect
                 v-model="refinement"
                 :options="refinementSelectOptions"
                 size="xs"
-                aria-label="Refinement level"
+                :aria-label="t('teamBuffs.refinementLevel')"
                 :data-test-party-refinements="uniqueKey"
                 class="w-auto min-w-0" />
             </div>
@@ -89,8 +90,8 @@
                 class="btn btn-xs btn-ghost ml-1"
                 @click.stop.prevent="setSuggestedBaseAttrValue"
                 :data-test-party-buff-input-base-suggested="uniqueKey"
-                :title="`Set a suggested/realistic ${displayModifierBasedOn} of ${realisticBaseAttrValue}`">
-                Suggested ({{ realisticBaseAttrValue }})
+                :title="t('teamBuffs.suggestedTitle', { stat: displayModifierBasedOn, value: realisticBaseAttrValue })">
+                {{ t("teamBuffs.suggested", { value: realisticBaseAttrValue }) }}
               </button>
             </label>
           </div>
@@ -101,9 +102,13 @@
 </template>
 
 <script setup lang="ts">
+import { modifierBasedOnText } from "../i18n/ui/teamBuffLabels";
+import { useUiText } from "../i18n/ui";
+import { characterDisplayName } from "../i18n/displayNames";
+import { teamBuffText, type TeamBuffSource } from "../i18n/teamBuffText";
+import KitUntranslatedNote from "./KitUntranslatedNote.vue";
 import { computed, onMounted, watch } from "vue";
 import { storeToRefs } from "pinia";
-import { getCharacterRosterDisplayName } from "../characters/characters";
 import { useCharacterStore } from "../stores/character";
 import AppRichSelect from "./AppRichSelect.vue";
 import { buildSimpleSelectOptions } from "../utils/richSelectOptions";
@@ -113,6 +118,8 @@ import {
   type PartyBuffModifier,
 } from "../buffs/teamBuffs";
 import { getRealisticMaxStacks } from "../characters/effectiveBuffStacks";
+
+const { t } = useUiText();
 
 export type { PartyBuffModifier };
 
@@ -134,6 +141,8 @@ const props = withDefaults(
     modifierBasedOn?: string | null;
     realisticBaseAttrValue?: number;
     buffImageUrl?: string;
+    /** Where the buff comes from, to show its text in the chosen language (#783). Display only. */
+    textSource?: TeamBuffSource;
   }>(),
   {
     alwaysEnabled: false,
@@ -157,15 +166,26 @@ const characterStore = useCharacterStore();
 const { characters } = storeToRefs(characterStore);
 const { setCharacterData } = characterStore;
 
+// In the chosen language (#783); English when there's no source.
+const shownText = computed(() =>
+  props.textSource
+    ? teamBuffText(props.textSource, {
+        key: props.uniqueKey,
+        name: props.name ?? "",
+        details: props.details ?? "",
+      })
+    : { name: props.name ?? "", details: props.details ?? "", untranslated: false },
+);
+
 const displayBuffName = computed(() =>
-  getCharacterRosterDisplayName(props.name ?? ""),
+  shownText.value.name !== (props.name ?? "") ? shownText.value.name : characterDisplayName(props.name ?? ""),
 );
 
 const displayModifierBasedOn = computed(() => {
   if (props.modifierBasedOn == null) {
     return "";
   }
-  return getCharacterRosterDisplayName(props.modifierBasedOn);
+  return modifierBasedOnText(props.modifierBasedOn);
 });
 
 const currentCharacter = computed(

@@ -1,27 +1,30 @@
 <template>
-  <h3 v-if="variant !== 'v3'" class="text-2xl font-bold mb-4">Delete your data</h3>
+  <h3 v-if="variant !== 'v3'" class="text-2xl font-bold mb-4">{{ t("settings.delete.title") }}</h3>
 
   <div :class="variant === 'v3' ? 'bg-base-200 rounded-xl p-4' : 'card card-bordered card-compact bg-base-100 shadow mb-2'">
     <div :class="variant === 'v3' ? 'flex flex-col gap-2' : 'card-body'">
-      <h3 v-if="variant !== 'v3'" class="card-title">Delete your data</h3>
+      <h3 v-if="variant !== 'v3'" class="card-title">{{ t("settings.delete.title") }}</h3>
       <span v-else class="text-[.65rem] font-bold uppercase tracking-wider opacity-50">
-        Danger Zone
+        {{ t("nav.dangerZone") }}
       </span>
       <p :class="{ 'text-sm opacity-70': variant === 'v3' }" data-test-delete-what>{{ DELETE_CARD_TEXT }}</p>
       <BackupCopyFirst /><!-- Wuthering Tools+: "Download a copy first" (src/sim/backup/BackupCopyFirst.vue) -->
       <button @click="confirmDelete" class="btn btn-error" :class="{ 'btn-sm self-start': variant === 'v3' }">
-        Delete
+        {{ t("settings.delete.button") }}
       </button>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import { useUiText } from "../i18n/ui";
 import { useToast } from "../composables/useToast";
 import { useConfirm } from "../composables/useConfirm";
 import { clearAllUserData } from "../utils/settingsBackup";
 import { DELETE_CARD_TEXT, DELETE_CONFIRM_ITEMS, DELETE_CONFIRM_TEXT } from "../sim/storage/deleteAccount"; // Wuthering Tools+: says what goes and what stays
 import BackupCopyFirst from "../sim/backup/BackupCopyFirst.vue"; // Wuthering Tools+
+
+const { t } = useUiText();
 
 withDefaults(defineProps<{ variant?: "legacy" | "v3" }>(), {
   variant: "legacy",
@@ -35,7 +38,7 @@ const { confirm } = useConfirm();
  */
 async function confirmDelete() {
   const confirmed = await confirm(DELETE_CONFIRM_TEXT, {
-    title: "Delete your data",
+    title: t("settings.delete.title"),
     items: [...DELETE_CONFIRM_ITEMS],
     confirmLabel: "Delete",
     variant: "error",
@@ -43,7 +46,7 @@ async function confirmDelete() {
   if (!confirmed) return;
 
   clearAllUserData();
-  showToast("Your data has been deleted!", "success");
+  showToast(t("settings.toast.deleted"), "success");
   window.setTimeout(() => location.reload(), 1500);
 }
 </script>

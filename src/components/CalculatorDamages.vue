@@ -1,9 +1,7 @@
 <template>
   <div class="card card-bordered card-compact shadow my-6 bg-primary">
     <div class="card-body text-white">
-      All damages are total damage. If an attack hits multiple times, it will
-      show the total damage. Hover over the damage to see it broken down per
-      hit.
+      {{ t("results.damageNote") }}
     </div>
   </div>
   <h4 class="damage__title">
@@ -12,7 +10,7 @@
         v-if="chosenChar.value?.basicAttacks?.icon"
         :src="chosenChar.value?.basicAttacks?.icon"
         class="size-6" />
-      {{ chosenChar.value?.basicAttacks?.name ?? "Basic Attacks" }}
+      {{ skillText('basicAttacks').name ?? t('results.group.basicAttacks') }}
     </span>
     <span class="damage__title__button" @click="toggleBasicDetails">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512">
@@ -27,15 +25,15 @@
     class="card card-bordered card-compact shadow my-6 bg-base-100">
     <div
       class="card-body"
-      v-html="chosenChar.value?.basicAttacks?.description"></div>
+      v-html="skillText('basicAttacks').description"></div>
   </div>
   <table class="calculator__damages table table-zebra">
     <thead>
       <tr>
         <th>&nbsp;</th>
-        <th class="w-20">Normal</th>
-        <th class="w-20">Average</th>
-        <th class="w-20">Crit</th>
+        <th class="w-20">{{ t("common.damage.normal") }}</th>
+        <th class="w-20">{{ t("common.damage.average") }}</th>
+        <th class="w-20">{{ t("common.damage.crit") }}</th>
       </tr>
     </thead>
     <tbody>
@@ -45,7 +43,8 @@
         :attack-key="damageInstance.key"
         :character="character"
         :type="damageInstance.type"
-        :label="damageInstance.label"
+        :label="attackName(damageInstance)"
+        :english-label="damageInstance.label"
         :damage="damageInstance.damage"
         :always-crit="damageInstance.alwaysCrit"
         @selected-attack="handleSelectedAttack"></CalculatorDamage>
@@ -57,7 +56,7 @@
         v-if="chosenChar.value?.skillAttacks?.icon"
         :src="chosenChar.value?.skillAttacks?.icon"
         class="size-6" />
-      {{ chosenChar.value?.skillAttacks?.name ?? "Skill Attacks" }}
+      {{ skillText('skillAttacks').name ?? t('results.group.skillAttacks') }}
     </span>
     <span class="damage__title__button" @click="toggleSkillDetails">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512">
@@ -72,15 +71,15 @@
     class="card card-bordered card-compact shadow my-6 bg-base-100">
     <div
       class="card-body"
-      v-html="chosenChar.value?.skillAttacks?.description"></div>
+      v-html="skillText('skillAttacks').description"></div>
   </div>
   <table class="calculator__damages table table-zebra table-sm">
     <thead>
       <tr>
         <th>&nbsp;</th>
-        <th class="w-20">Normal</th>
-        <th class="w-20">Average</th>
-        <th class="w-20">Crit</th>
+        <th class="w-20">{{ t("common.damage.normal") }}</th>
+        <th class="w-20">{{ t("common.damage.average") }}</th>
+        <th class="w-20">{{ t("common.damage.crit") }}</th>
       </tr>
     </thead>
     <tbody>
@@ -90,7 +89,8 @@
         :attack-key="damageInstance.key"
         :character="character"
         :type="damageInstance.type"
-        :label="damageInstance.label"
+        :label="attackName(damageInstance)"
+        :english-label="damageInstance.label"
         :damage="damageInstance.damage"
         :always-crit="damageInstance.alwaysCrit"
         @selected-attack="handleSelectedAttack"></CalculatorDamage>
@@ -102,7 +102,7 @@
         v-if="chosenChar.value?.liberationAttacks?.icon"
         :src="chosenChar.value?.liberationAttacks?.icon"
         class="size-6" />
-      {{ chosenChar.value?.liberationAttacks?.name ?? "Liberation Attacks" }}
+      {{ skillText('liberationAttacks').name ?? t('results.group.liberationAttacks') }}
     </span>
     <span class="damage__title__button" @click="toggleLiberationDetails">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512">
@@ -117,15 +117,15 @@
     class="card card-bordered card-compact shadow my-6 bg-base-100">
     <div
       class="card-body"
-      v-html="chosenChar.value?.liberationAttacks?.description"></div>
+      v-html="skillText('liberationAttacks').description"></div>
   </div>
   <table class="calculator__damages table table-zebra table-sm">
     <thead>
       <tr>
         <th>&nbsp;</th>
-        <th class="w-20">Normal</th>
-        <th class="w-20">Average</th>
-        <th class="w-20">Crit</th>
+        <th class="w-20">{{ t("common.damage.normal") }}</th>
+        <th class="w-20">{{ t("common.damage.average") }}</th>
+        <th class="w-20">{{ t("common.damage.crit") }}</th>
       </tr>
     </thead>
     <tbody>
@@ -135,7 +135,8 @@
         :attack-key="damageInstance.key"
         :character="character"
         :type="damageInstance.type"
-        :label="damageInstance.label"
+        :label="attackName(damageInstance)"
+        :english-label="damageInstance.label"
         :damage="damageInstance.damage"
         :always-crit="damageInstance.alwaysCrit"
         @selected-attack="handleSelectedAttack"></CalculatorDamage>
@@ -148,7 +149,7 @@
         :src="chosenChar.value?.forteCircuitAttacks?.icon"
         class="size-6" />
       {{
-        chosenChar.value?.forteCircuitAttacks?.name ?? "Forte Circuit Attacks"
+        skillText('forteCircuitAttacks').name ?? t('results.group.forteCircuitAttacks')
       }}
     </span>
     <span class="damage__title__button" @click="toggleForteCircuitDetails">
@@ -164,15 +165,15 @@
     class="card card-bordered card-compact shadow my-6 bg-base-100">
     <div
       class="card-body"
-      v-html="chosenChar.value?.forteCircuitAttacks?.description"></div>
+      v-html="skillText('forteCircuitAttacks').description"></div>
   </div>
   <table class="calculator__damages table table-zebra table-sm">
     <thead>
       <tr>
         <th>&nbsp;</th>
-        <th class="w-20">Normal</th>
-        <th class="w-20">Average</th>
-        <th class="w-20">Crit</th>
+        <th class="w-20">{{ t("common.damage.normal") }}</th>
+        <th class="w-20">{{ t("common.damage.average") }}</th>
+        <th class="w-20">{{ t("common.damage.crit") }}</th>
       </tr>
     </thead>
     <tbody>
@@ -182,7 +183,8 @@
         :attack-key="damageInstance.key"
         :character="character"
         :type="damageInstance.type"
-        :label="damageInstance.label"
+        :label="attackName(damageInstance)"
+        :english-label="damageInstance.label"
         :damage="damageInstance.damage"
         :always-crit="damageInstance.alwaysCrit"
         @selected-attack="handleSelectedAttack"></CalculatorDamage>
@@ -194,7 +196,7 @@
         v-if="chosenChar.value?.introAttacks?.icon"
         :src="chosenChar.value?.introAttacks?.icon"
         class="size-6" />
-      {{ chosenChar.value?.introAttacks?.name ?? "Intro Attacks" }}
+      {{ skillText('introAttacks').name ?? t('results.group.introAttacks') }}
     </span>
     <span class="damage__title__button" @click="toggleIntroDetails">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512">
@@ -209,15 +211,15 @@
     class="card card-bordered card-compact shadow my-6 bg-base-100">
     <div
       class="card-body"
-      v-html="chosenChar.value?.introAttacks?.description"></div>
+      v-html="skillText('introAttacks').description"></div>
   </div>
   <table class="calculator__damages table table-zebra table-sm">
     <thead>
       <tr>
         <th>&nbsp;</th>
-        <th class="w-20">Normal</th>
-        <th class="w-20">Average</th>
-        <th class="w-20">Crit</th>
+        <th class="w-20">{{ t("common.damage.normal") }}</th>
+        <th class="w-20">{{ t("common.damage.average") }}</th>
+        <th class="w-20">{{ t("common.damage.crit") }}</th>
       </tr>
     </thead>
     <tbody>
@@ -227,7 +229,8 @@
         :attack-key="damageInstance.key"
         :character="character"
         :type="damageInstance.type"
-        :label="damageInstance.label"
+        :label="attackName(damageInstance)"
+        :english-label="damageInstance.label"
         :damage="damageInstance.damage"
         :always-crit="damageInstance.alwaysCrit"
         @selected-attack="handleSelectedAttack"></CalculatorDamage>
@@ -240,7 +243,7 @@
         v-if="chosenChar.value?.outroAttacks?.icon"
         :src="chosenChar.value?.outroAttacks?.icon"
         class="size-6" />
-      {{ chosenChar.value?.outroAttacks?.name ?? "Outro Attacks" }}
+      {{ skillText('outroAttacks').name ?? t('results.group.outroAttacks') }}
     </span>
     <span class="damage__title__button" @click="toggleOutroDetails">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512">
@@ -255,21 +258,21 @@
     class="card card-bordered card-compact shadow my-6 bg-base-100">
     <div
       class="card-body"
-      v-html="chosenChar.value?.outroAttacks?.description"></div>
+      v-html="skillText('outroAttacks').description"></div>
   </div>
   <table class="calculator__damages table table-zebra table-sm">
     <thead>
       <tr>
         <th>&nbsp;</th>
-        <th class="w-20">Normal</th>
-        <th class="w-20">Average</th>
-        <th class="w-20">Crit</th>
+        <th class="w-20">{{ t("common.damage.normal") }}</th>
+        <th class="w-20">{{ t("common.damage.average") }}</th>
+        <th class="w-20">{{ t("common.damage.crit") }}</th>
       </tr>
     </thead>
     <tbody>
       <template v-if="!allDamages?.value?.outroAttacks?.length">
         <tr>
-          <td>N/A</td>
+          <td>{{ t("results.notAvailable") }}</td>
           <td></td>
           <td></td>
           <td></td>
@@ -281,7 +284,8 @@
           :key="damageInstance.key"
           :character="character"
           :type="damageInstance.type"
-          :label="damageInstance.label"
+          :label="attackName(damageInstance)"
+        :english-label="damageInstance.label"
           :damage="damageInstance.damage"
           :always-crit="damageInstance.alwaysCrit"
           @selected-attack="handleSelectedAttack"></CalculatorDamage>
@@ -295,7 +299,7 @@
         v-if="chosenChar.value?.tuneBreakAttacks?.icon"
         :src="chosenChar.value?.tuneBreakAttacks?.icon"
         class="size-6" />
-      {{ chosenChar.value?.tuneBreakAttacks?.name ?? "Tune Break Attacks" }}
+      {{ skillText('tuneBreakAttacks').name ?? t('results.group.tuneBreakAttacks') }}
     </span>
     <span class="damage__title__button" @click="toggleTuneBreakDetails">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512">
@@ -310,15 +314,15 @@
     class="card card-bordered card-compact shadow my-6 bg-base-100">
     <div
       class="card-body"
-      v-html="chosenChar.value?.tuneBreakAttacks?.description"></div>
+      v-html="skillText('tuneBreakAttacks').description"></div>
   </div>
   <table class="calculator__damages table table-zebra table-sm">
     <thead>
       <tr>
         <th>&nbsp;</th>
-        <th class="w-20">Normal</th>
-        <th class="w-20">Average</th>
-        <th class="w-20">Crit</th>
+        <th class="w-20">{{ t("common.damage.normal") }}</th>
+        <th class="w-20">{{ t("common.damage.average") }}</th>
+        <th class="w-20">{{ t("common.damage.crit") }}</th>
       </tr>
     </thead>
     <tbody>
@@ -328,7 +332,8 @@
         :attack-key="damageInstance.key"
         :character="character"
         :type="damageInstance.type"
-        :label="damageInstance.label"
+        :label="attackName(damageInstance)"
+        :english-label="damageInstance.label"
         :damage="damageInstance.damage"
         :always-crit="damageInstance.alwaysCrit"
         @selected-attack="handleSelectedAttack"></CalculatorDamage>
@@ -338,7 +343,7 @@
   <template v-if="allDamages?.value?.echoSetAttacks?.length">
     <h4 class="damage__title pt-8">
       <span class="text-lg font-bold">
-        {{ chosenChar.value?.echoSetAttacks?.name ?? "Echo Set Attacks" }}
+        {{ skillText('echoSetAttacks').name ?? t('results.group.echoSetAttacks') }}
       </span>
       <span
         v-if="false"
@@ -356,21 +361,21 @@
       class="card card-bordered card-compact shadow my-6 bg-base-100">
       <div
         class="card-body"
-        v-html="chosenChar.value?.outroAttacks?.description"></div>
+        v-html="skillText('outroAttacks').description"></div>
     </div>
     <table class="calculator__damages table table-zebra table-sm">
       <thead>
         <tr>
           <th>&nbsp;</th>
-          <th class="w-20">Normal</th>
-          <th class="w-20">Average</th>
-          <th class="w-20">Crit</th>
+          <th class="w-20">{{ t("common.damage.normal") }}</th>
+          <th class="w-20">{{ t("common.damage.average") }}</th>
+          <th class="w-20">{{ t("common.damage.crit") }}</th>
         </tr>
       </thead>
       <tbody>
         <template v-if="!allDamages?.value?.echoSetAttacks?.length">
           <tr>
-            <td>N/A</td>
+            <td>{{ t("results.notAvailable") }}</td>
             <td></td>
             <td></td>
             <td></td>
@@ -383,7 +388,8 @@
             :attack-key="damageInstance.key"
             :character="character"
             :type="damageInstance.type"
-            :label="damageInstance.label"
+            :label="attackName(damageInstance)"
+        :english-label="damageInstance.label"
             :damage="damageInstance.damage"
             :always-crit="damageInstance.alwaysCrit"
             @selected-attack="handleSelectedAttack"></CalculatorDamage>
@@ -395,7 +401,7 @@
   <template v-if="allDamages?.value?.utilityAttacks?.length">
     <h4 class="damage__title pt-8">
       <span class="text-lg font-bold">
-        {{ chosenChar.value?.utilityAttacks?.name ?? "Utility Attacks" }}
+        {{ skillText('utilityAttacks').name ?? t('results.group.utilityAttacks') }}
       </span>
       <span
         v-if="false"
@@ -413,21 +419,21 @@
       class="card card-bordered card-compact shadow my-6 bg-base-100">
       <div
         class="card-body"
-        v-html="chosenChar.value?.utilityAttacks?.description"></div>
+        v-html="skillText('utilityAttacks').description"></div>
     </div>
     <table class="calculator__damages table table-zebra table-sm">
       <thead>
         <tr>
           <th>&nbsp;</th>
-          <th class="w-20">Normal</th>
-          <th class="w-20">Average</th>
-          <th class="w-20">Crit</th>
+          <th class="w-20">{{ t("common.damage.normal") }}</th>
+          <th class="w-20">{{ t("common.damage.average") }}</th>
+          <th class="w-20">{{ t("common.damage.crit") }}</th>
         </tr>
       </thead>
       <tbody>
         <template v-if="!allDamages?.value?.utilityAttacks?.length">
           <tr>
-            <td>N/A</td>
+            <td>{{ t("results.notAvailable") }}</td>
             <td></td>
             <td></td>
             <td></td>
@@ -439,7 +445,8 @@
             :key="damageInstance.key"
             :character="character"
             :type="damageInstance.type"
-            :label="damageInstance.label"
+            :label="attackName(damageInstance)"
+        :english-label="damageInstance.label"
             :damage="damageInstance.damage"
             :always-crit="damageInstance.alwaysCrit"
             @selected-attack="handleSelectedAttack"></CalculatorDamage>
@@ -455,7 +462,7 @@
       isMissingAeroErosionData
     ">
     <h4 class="damage__title pt-8">
-      <span class="text-lg font-bold">Elemental Effects</span>
+      <span class="text-lg font-bold">{{ t("results.group.elementalReactions") }}</span>
       <span
         v-if="false"
         class="damage__title__button"
@@ -472,22 +479,20 @@
       class="card card-bordered card-compact shadow my-6 bg-base-100">
       <div
         class="card-body"
-        v-html="chosenChar.value?.elementalReactions?.description"></div>
+        v-html="skillText('elementalReactions').description"></div>
     </div>
     <div
       v-if="isMissingSpectroData"
       class="card card-bordered card-compact shadow my-6 bg-primary">
       <div class="card-body text-white">
-        We do not have Spectro Frazzle data for this character level. Join the
-        Discord and help us fill out this data!
+        {{ t("results.missingSpectroFrazzle") }}
       </div>
     </div>
     <div
       v-if="isMissingAeroErosionData"
       class="card card-bordered card-compact shadow my-6 bg-primary">
       <div class="card-body text-white">
-        We do not have Aero Erosion data for this character level / stacks. Join
-        the Discord and help us fill out this data!
+        {{ t("results.missingAeroErosion") }}
       </div>
     </div>
     <table
@@ -496,15 +501,15 @@
       <thead>
         <tr>
           <th>&nbsp;</th>
-          <th class="w-20">Normal</th>
-          <th class="w-20">Average</th>
-          <th class="w-20">Crit</th>
+          <th class="w-20">{{ t("common.damage.normal") }}</th>
+          <th class="w-20">{{ t("common.damage.average") }}</th>
+          <th class="w-20">{{ t("common.damage.crit") }}</th>
         </tr>
       </thead>
       <tbody>
         <template v-if="!allDamages?.value?.elementalReactions?.length">
           <tr>
-            <td>N/A</td>
+            <td>{{ t("results.notAvailable") }}</td>
             <td></td>
             <td></td>
             <td></td>
@@ -516,7 +521,8 @@
             :key="damageInstance.key"
             :character="character"
             :type="damageInstance.type"
-            :label="damageInstance.label"
+            :label="attackName(damageInstance)"
+        :english-label="damageInstance.label"
             :damage="damageInstance.damage"
             :always-crit="damageInstance.alwaysCrit"
             @selected-attack="handleSelectedAttack"></CalculatorDamage>
@@ -526,7 +532,7 @@
   </template>
 
   <h4 class="damage__title pt-8">
-    <span class="text-lg font-bold">{{ echoName ?? "Echo" }} Attacks</span>
+    <span class="text-lg font-bold">{{ echoName ? t("results.echoAttacksOf", { name: echoName }) : t("results.group.echoAttacks") }}</span>
     <span class="damage__title__button" @click="toggleEchoDetails">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512">
         <path
@@ -542,7 +548,7 @@
   </div>
   <template v-if="!allDamages?.value?.echoAttacks?.length">
     <div class="calculation__damage__item calculation__damage__item--fill">
-      {{ charName }} does not have an echo with actions.
+      {{ t("results.noEchoActions", { name: charName ?? "" }) }}
     </div>
   </template>
   <template v-else>
@@ -550,9 +556,9 @@
       <thead>
         <tr>
           <th>&nbsp;</th>
-          <th class="w-20">Normal</th>
-          <th class="w-20">Average</th>
-          <th class="w-20">Crit</th>
+          <th class="w-20">{{ t("common.damage.normal") }}</th>
+          <th class="w-20">{{ t("common.damage.average") }}</th>
+          <th class="w-20">{{ t("common.damage.crit") }}</th>
         </tr>
       </thead>
       <tbody>
@@ -562,7 +568,8 @@
           :attack-key="damageInstance.key"
           :character="character"
           :type="damageInstance.type"
-          :label="damageInstance.label"
+          :label="attackName(damageInstance)"
+        :english-label="damageInstance.label"
           :damage="damageInstance.damage"
           :always-crit="damageInstance.alwaysCrit"
           @selected-attack="handleSelectedAttack"></CalculatorDamage>
@@ -580,23 +587,28 @@
         {{ rotation.name }}
       </h3>
       <h4 class="text">
-        <span class="font-bold">Total DMG</span>
-        Normal: {{ displayDamage(rotation.damageAggregation.normalDamage) }} /
-        Average: {{ displayDamage(rotation.damageAggregation.avgDamage) }} /
-        Crit: {{ displayDamage(rotation.damageAggregation.critDamage) }}
+        <span class="font-bold">{{ t("results.totalDmg") }}</span>
+        {{
+          t("results.damageLine", {
+            normal: displayDamage(rotation.damageAggregation.normalDamage),
+            average: displayDamage(rotation.damageAggregation.avgDamage),
+            crit: displayDamage(rotation.damageAggregation.critDamage),
+          })
+        }}
       </h4>
       <h4
         v-for="reading in dpsReadings(rotation)"
         :key="reading.source"
         class="text"
         :data-test-rotation-dps="reading.source">
-        <span class="font-bold">{{ reading.label }}</span>
-        Normal:
-        {{ displayDamage(reading.dps.normal) }}
-        / Average:
-        {{ displayDamage(reading.dps.avg) }}
-        / Crit:
-        {{ displayDamage(reading.dps.crit) }}
+        <span class="font-bold">{{ dpsReadingText(reading) }}</span>
+        {{
+          t("results.damageLine", {
+            normal: displayDamage(reading.dps.normal),
+            average: displayDamage(reading.dps.avg),
+            crit: displayDamage(reading.dps.crit),
+          })
+        }}
       </h4>
       <FrameDataNote
         v-if="dpsReadings(rotation).some((reading) => reading.source === 'frames')"
@@ -604,18 +616,18 @@
       <h4
         v-if="rotation.damageAggregation.healing"
         class="text calculation__damage__item--healing">
-        <span class="font-bold">Total Healing</span>
+        <span class="font-bold">{{ t("results.totalHealing") }}</span>
         {{ displayDamage(rotation.damageAggregation.healing) }}
       </h4>
       <h4
         v-if="rotation.damageAggregation.shield"
         class="text calculation__damage__item--shield">
-        <span class="font-bold">Total Shield</span>
+        <span class="font-bold">{{ t("results.totalShield") }}</span>
         {{ displayDamage(rotation.damageAggregation.shield) }}
       </h4>
 
       <template v-if="!rotation.attacks?.length">
-        <div class="calculation__damage__item">No attacks in this rotation</div>
+        <div class="calculation__damage__item">{{ t("results.noAttacks") }}</div>
       </template>
       <template v-else>
         <CalculatorDamageChart
@@ -630,9 +642,9 @@
           <thead>
             <tr>
               <th>&nbsp;</th>
-              <th class="w-20">Normal</th>
-              <th class="w-20">Average</th>
-              <th class="w-20">Crit</th>
+              <th class="w-20">{{ t("common.damage.normal") }}</th>
+              <th class="w-20">{{ t("common.damage.average") }}</th>
+              <th class="w-20">{{ t("common.damage.crit") }}</th>
             </tr>
           </thead>
           <tbody>
@@ -642,7 +654,8 @@
               :attack-key="damageInstance.key"
               :character="character"
               :type="damageInstance.type"
-              :label="damageInstance.label"
+              :label="attackName(damageInstance)"
+        :english-label="damageInstance.label"
               :damage="damageInstance.damage"
               :count="damageInstance.count ?? 1"
               :is-enabled="damageInstance.isEnabled"
@@ -656,7 +669,7 @@
             <tr
               v-if="rotation.damageAggregation.normalDamage"
               class="rotation-total-damage">
-              <td>Total Damage</td>
+              <td>{{ t("results.totalDamage") }}</td>
               <td>
                 {{ displayDamage(rotation.damageAggregation.normalDamage) }}
               </td>
@@ -668,7 +681,7 @@
             <tr
               v-if="rotation.damageAggregation.healing"
               class="calculation__damage__item--healing">
-              <td>Total Healing</td>
+              <td>{{ t("results.totalHealing") }}</td>
               <td>{{ displayDamage(rotation.damageAggregation.healing) }}</td>
               <td></td>
               <td></td>
@@ -676,7 +689,7 @@
             <tr
               v-if="rotation.damageAggregation.shield"
               class="calculation__damage__item--shield">
-              <td>Total Shield</td>
+              <td>{{ t("results.totalShield") }}</td>
               <td>{{ displayDamage(rotation.damageAggregation.shield) }}</td>
               <td></td>
               <td></td>
@@ -689,6 +702,11 @@
 </template>
 
 <script setup lang="ts">
+import { useUiText } from "../i18n/ui";
+import { dpsReadingText } from "../i18n/ui/labels";
+import { echoSkillText } from "../i18n/passiveText";
+import { characterDisplayName, echoDisplayName } from "../i18n/displayNames";
+import { kitAttack, kitSkill } from "../i18n/kitText";
 import { computed, defineAsyncComponent, ref } from "vue";
 import { displayDamage } from "../utils/numbers";
 import { getEchoData } from "../echoes";
@@ -697,6 +715,8 @@ import CalculatorDamage from "./CalculatorDamage.vue";
 import FrameDataNote from "./FrameDataNote.vue";
 // Wuthering Tools+: lazy, so chart.js (~200 kB) is not in the entry chunk
 const CalculatorDamageChart = defineAsyncComponent(() => import("./CalculatorDamageChart.vue"));
+
+const { t } = useUiText();
 
 type DamageMap = Record<string, any>;
 
@@ -736,9 +756,28 @@ const echoData = computed(() => {
   if (!props.chosenEchoName) return null;
   return getEchoData(props.chosenEchoName);
 });
-const echoName = computed(() => echoData.value?.name ?? null);
-const echoDetails = computed(() => echoData.value?.details ?? null);
-const charName = computed(() => props.chosenChar?.value?.basic?.name ?? null);
+// In the chosen language (#783).
+const echoName = computed(() =>
+  echoData.value?.name ? echoDisplayName(props.chosenEchoName, echoData.value.name) : null,
+);
+// In the chosen language (#783).
+const echoDetails = computed(() =>
+  echoData.value?.details ? echoSkillText(props.chosenEchoName, echoData.value.details).details : null,
+);
+/** An attack row's name, in the chosen language when there is one (#783). */
+function attackName(damage: { key?: string; label?: string }): string {
+  return kitAttack(props.character, damage.key, damage.label ?? "");
+}
+
+/** A skill tab's heading and description, in the chosen language when there is one (#783). */
+function skillText(exportName: string): { name?: string; description?: string } {
+  return kitSkill(props.character, exportName, props.chosenChar?.value?.[exportName] ?? {});
+}
+
+const charName = computed(() => {
+  const basic = props.chosenChar?.value?.basic;
+  return basic?.name ? characterDisplayName(props.character, basic.name) : null;
+});
 
 // Frame data first, then the typed duration (ADR 0048).
 function dpsReadings(rotation: { damageAggregation: any; duration: unknown; frameLength?: any }) {

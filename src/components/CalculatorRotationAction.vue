@@ -11,8 +11,8 @@
           draggable="true"
           role="button"
           tabindex="0"
-          aria-label="Drag to reorder action"
-          title="Drag to reorder"
+          :aria-label="t('rotations.action.dragToReorder')"
+          :title="t('rotations.dragToReorder')"
           data-test-rotation-action-drag-handle
           @click.stop.prevent
           @dragstart.stop="onDragReorderStart"
@@ -45,7 +45,7 @@
               rotationMainEcho !== actionMainEcho && actionMainEcho !== null
             "
             class="mismatch-echo"
-            v-tooltip="'Rotation echo does not match this one'">
+            v-tooltip="t('rotations.action.echoMismatch')">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               viewBox="0 0 640 640"
@@ -60,13 +60,13 @@
         <div
           class="type badge badge-primary size-max"
           v-if="skillTypeLabel && actionSkillType !== 'negativeStatus'">
-          Forte: {{ skillTypeLabel }}
+          {{ t("rotations.action.forte", { name: skillTypeLabel }) }}
         </div>
         <div v-if="damageType" class="type badge badge-secondary size-max">
-          {{ damageType }} DMG
+          {{ t("rotations.action.typeDmg", { type: attackTypeText(damageType) }) }}
         </div>
         <div v-if="damageSubType" class="type badge badge-accent size-max">
-          {{ damageSubType }} DMG
+          {{ t("rotations.action.typeDmg", { type: attackSubTypeText(damageSubType) }) }}
         </div>
         <!-- Info badges from a wrapper (the frame-data chip), with the others rather than the controls. -->
         <slot name="info-badges"></slot>
@@ -90,7 +90,7 @@
           class="btn btn-xs"
           data-test-rotation-action-configure-stats
           @click.stop="showManualBuffs = !showManualBuffs">
-          {{ showManualBuffs ? "Hide" : "Configure" }} Stats
+          {{ showManualBuffs ? t("rotations.action.hideStats") : t("rotations.action.configureStats") }}
         </button>
         <button
           v-else
@@ -98,7 +98,7 @@
           class="btn btn-xs btn-neutral"
           data-test-rotation-action-manage-buffs
           @click.stop="toggleManageBuffs">
-          {{ showManualBuffs ? "Hide" : "⚙ Manage" }} Buffs
+          {{ showManualBuffs ? t("rotations.action.hideBuffs") : t("rotations.action.manageBuffs") }}
         </button>
         <button
           v-if="isLiveResultBarEnabled"
@@ -110,25 +110,38 @@
             src="https://ryanbenson.github.io/wuthering-waves-assets/images/enemy.png"
             class="size-3"
             alt="" />
-          {{ showManageEnemy ? "Hide" : "Manage" }} Enemy
+          {{ showManageEnemy ? t("rotations.action.hideEnemy") : t("rotations.action.manageEnemy") }}
         </button>
         <button
           v-if="isLiveResultBarEnabled"
           type="button"
           class="btn btn-xs btn-neutral"
-          title="Duplicate this action"
+          :title="t('rotations.action.duplicate')"
           data-test-rotation-action-duplicate
           @click.stop="duplicateAction">
           ⧉
         </button>
         <slot name="extra-buttons"></slot>
+        <label
+          v-if="showDisabledOption"
+          class="label cursor-pointer flex items-center gap-1.5 py-0"
+          data-test-rotation-action-disabled
+          @click.stop>
+          <input
+            v-model="disabled"
+            type="checkbox"
+            class="checkbox checkbox-xs"
+            data-test-rotation-action-disabled-input
+            @change="onChangeDisabled" />
+          <span class="label-text text-xs">{{ t("rotations.action.disabled") }}</span>
+        </label>
         <button
           type="button"
           class="btn btn-xs"
           :class="{ 'btn-error btn-outline': isLiveResultBarEnabled }"
           data-test-rotation-action-remove
           @click.stop="removeAction">
-          Delete
+          {{ t("rotations.delete") }}
         </button>
       </div>
       <div
@@ -136,7 +149,7 @@
         class="rotation__action__unified-chips"
         @click.stop>
         <div v-if="buffData.length" class="unified-chip-group">
-          <div class="unified-chip-group__label">Stat Bonuses</div>
+          <div class="unified-chip-group__label">{{ t("rotations.action.statBonuses") }}</div>
           <div class="unified-chip-group__pills">
             <span
               v-for="buff in buffData"
@@ -147,7 +160,7 @@
               <button
                 type="button"
                 class="unified-chip__remove"
-                title="Remove"
+                :title="t('rotations.action.remove')"
                 @click.stop="handleRemoveBuff(buff.id)">
                 ✕
               </button>
@@ -166,7 +179,7 @@
               <button
                 type="button"
                 class="unified-chip__remove"
-                title="Turn off"
+                :title="t('rotations.action.turnOff')"
                 @click.stop="removeAdvancedBuffChip(chip)">
                 ✕
               </button>
@@ -202,18 +215,18 @@
               " />
           </div>
           <div class="edit__skill">
-            <label for="actionKeyValue">Attack:</label>
+            <label for="actionKeyValue">{{ t("rotations.action.attack") }}</label>
             <AppRichSelect
               id="actionKeyValue"
               v-model="actionKeyValue"
               class="edit__skill-select"
               size="xs"
               searchable
-              search-placeholder="Search attacks…"
-              placeholder="Select attack…"
+              :search-placeholder="t('rotations.action.searchAttacks')"
+              :placeholder="t('rotations.action.selectAttack')"
               :options="attackSelectOptions"
               :data-test-rotation-action-skill-input="actionKeyValue ?? 'none'"
-              aria-label="Select attack"
+              :aria-label="t('rotations.action.selectAttackAria')"
               @update:model-value="onAttackSelected" />
           </div>
         </div>
@@ -224,7 +237,7 @@
             <label
               class="text-base font-medium opacity-90"
               for="negativeStatusStacksInput">
-              Stacks
+              {{ t("common.stacks") }}
               <span class="text-xl font-bold text-primary">{{
                 negativeStatusStacksLocal
               }}</span>
@@ -245,7 +258,7 @@
             <label
               class="text-base font-medium opacity-90"
               for="electroRageStacksInput">
-              Electro Rage stacks
+              {{ t("rotations.action.electroRage") }}
               <span class="text-xl font-bold text-primary">{{
                 electroRageStacksLocal
               }}</span>
@@ -266,7 +279,7 @@
             <label
               class="text-base font-medium opacity-90"
               for="heartOfThunderStacksInput">
-              Heart of Thunder stacks
+              {{ t("rotations.action.heartOfThunder") }}
               <span class="text-xl font-bold text-primary">{{
                 heartOfThunderStacksLocal
               }}</span>
@@ -309,20 +322,8 @@
           class="rotation__action--add-buff btn btn-xs w-full btn-accent"
           @click="addBuff"
           :data-test-action-add-buff="actionKeyValue">
-          Add Buff
+          {{ t("rotations.action.addBuff") }}
         </button>
-      </div>
-      <div class="ignore__buffs mt-2">
-        <div class="form-control flex flex-wrap flex-row gap-2">
-          <label v-if="showDisabledOption" class="label cursor-pointer flex gap-2">
-            <input
-              v-model="disabled"
-              type="checkbox"
-              class="checkbox checkbox-xs"
-              @change="onChangeDisabled" />
-            <span class="label-text">Disabled</span>
-          </label>
-        </div>
       </div>
     </div>
     <slot name="extra-panel"></slot>
@@ -330,6 +331,9 @@
 </template>
 
 <script setup lang="ts">
+import { attackGroupText, attackSubTypeText, attackTypeText, buffCategoryText } from "../i18n/ui/rotationLabels";
+import { useUiText } from "../i18n/ui";
+import { kitAttack } from "../i18n/kitText";
 import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { storeToRefs } from "pinia";
 import { useCharacterStore } from "../stores/character";
@@ -351,6 +355,8 @@ import {
   isAttackUnlocked,
 } from "../calculator/enabledAttacks";
 import type { DurationRangeAction } from "../utils/rotationDurationRange";
+
+const { t } = useUiText();
 
 type AttackRow = {
   key: string;
@@ -521,7 +527,13 @@ const actionKeyValue = ref<string | null>(null);
 const actionSkillType = ref<string | null>(null);
 const sequence = ref(0);
 const hits = ref(0);
-const disabled = ref(false);
+const disabled = ref(props.isDisabled);
+watch(
+  () => props.isDisabled,
+  (val) => {
+    disabled.value = Boolean(val);
+  },
+);
 const buffData = ref<BuffRow[]>([]);
 const negativeStatusStacksLocal = ref(1);
 const electroRageStacksLocal = ref(0);
@@ -555,7 +567,8 @@ const skillType = computed(() => {
 
 const skillTypeLabel = computed(() => {
   if (!actionSkillType.value) return null;
-  return skillKeyLabelMap[actionSkillType.value] ?? null;
+  const english = skillKeyLabelMap[actionSkillType.value];
+  return english ? attackGroupText(actionSkillType.value, english) : null;
 });
 
 const skillAttacks = computed(() => {
@@ -681,7 +694,11 @@ const damageSubType = computed(() => {
   return ad?.subType ?? null;
 });
 
-const attackLabel = computed(() => attackData.value?.label ?? null);
+// In the chosen language (#783); echo and negative status attacks stay English.
+const attackLabel = computed(() => {
+  const label = attackData.value?.label;
+  return label ? kitAttack(props.character, attackData.value?.key, label) : null;
+});
 
 const buffsCount = computed(() => buffData.value.length);
 
@@ -718,8 +735,9 @@ function mapAttacksToSelectOptions(
 ): AttackSelectOption[] {
   return attacks.map((attack) => ({
     value: attack.key,
-    label: attack.label ?? attack.key,
-    group: groupLabel,
+    label: kitAttack(props.character, attack.key, attack.label ?? attack.key),
+    searchText: attack.label ?? attack.key,
+    group: attackGroupText(skillType, groupLabel),
     skillType,
     disabled: isAttackDisabled(attack),
   }));
@@ -791,7 +809,7 @@ const attackSelectOptions = computed((): AttackSelectOption[] => {
     ...negativeStatusAttacksList.value.map((attack) => ({
       value: attack.key,
       label: attack.label ?? attack.key,
-      group: "Negative Status",
+      group: attackGroupText("negativeStatus", "Negative Status"),
       skillType: "negativeStatus",
     })),
   );
@@ -944,7 +962,7 @@ const groupedAdvancedBuffChips = computed(() => {
   for (const category of ADVANCED_CATEGORY_ORDER) {
     const chips = props.advancedBuffChips.filter((chip) => chip.category === category);
     if (chips.length) {
-      groups.push({ category, label: ADVANCED_CATEGORY_LABELS[category] ?? category, chips });
+      groups.push({ category, label: buffCategoryText(category, ADVANCED_CATEGORY_LABELS[category] ?? category), chips });
     }
   }
   return groups;
@@ -1037,7 +1055,6 @@ onMounted(() => {
   actionSkillType.value = props.type;
   sequence.value = Number(props.order);
   hits.value = Number(props.count);
-  disabled.value = props.isDisabled;
   buffData.value = JSON.parse(JSON.stringify(props.buffs)) as BuffRow[];
   negativeStatusStacksLocal.value =
     props.negativeStatusStacks !== undefined && props.negativeStatusStacks !== null

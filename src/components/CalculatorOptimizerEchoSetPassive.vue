@@ -12,7 +12,8 @@
       :resolved="resolved"
       :has-stacks="hasStacks"
       @use-calculator-setting="useCalculatorSetting"></OptimizerWorkspaceBuffStatus>
-    <div v-html="details"></div>
+    <div v-html="shownText.details"></div>
+    <KitUntranslatedNote v-if="shownText.untranslated" />
     <div class="flex gap-2 items-center">
       <div class="form-control" @click.stop>
         <label
@@ -25,7 +26,7 @@
             @change="updatedStats"
             :disabled="alwaysEnabled"
             :data-test-echo-set-passive-enabled="passiveKey" />
-          <span class="label-text ml-2">Enabled?</span>
+          <span class="label-text ml-2">{{ t("common.enabledQuestion") }}</span>
         </label>
       </div>
       <div v-if="hasStacks" class="form-control" @click.stop>
@@ -41,8 +42,8 @@
             @input="ensureMaxStacks"
             @change="updatedStats"
             :data-test-echo-set-stacks="passiveKey" />
-          <span class="label-text ml-2">Stacks</span>
-          <span class="ml-1 text-sm italic">(Max {{ maxStacks }})</span>
+          <span class="label-text ml-2">{{ t("common.stacks") }}</span>
+          <span class="ml-1 text-sm italic">{{ t("common.maxStacks", { max: maxStacks }) }}</span>
         </label>
       </div>
     </div>
@@ -50,6 +51,9 @@
 </template>
 
 <script setup lang="ts">
+import { useUiText } from "../i18n/ui";
+import { setPassiveText } from "../i18n/passiveText";
+import KitUntranslatedNote from "./KitUntranslatedNote.vue";
 import { computed, onBeforeUnmount, watch } from "vue";
 import { storeToRefs } from "pinia";
 import { useCharacterStore } from "../stores/character";
@@ -59,6 +63,8 @@ import {
   resolveOptimizerBuff,
   type OptimizerBuffEntry,
 } from "../calculator/optimizerBuffStatus";
+
+const { t } = useUiText();
 
 type TalentLevels = Record<string, string | number | undefined>;
 
@@ -108,6 +114,9 @@ const props = withDefaults(
     calculatorFallback: false,
   },
 );
+
+// The toggle's text in the chosen language (#783), English as the fallback.
+const shownText = computed(() => setPassiveText(props.passiveKey, props.details ?? ""));
 
 const emit = defineEmits<{
   "updated-optimizer-echo-passive-stats": [

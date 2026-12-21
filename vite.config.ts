@@ -11,6 +11,8 @@ import { wtPlusContrast } from "./src/sim/a11y/vitePlugin"; // Wuthering Tools+:
 import { skittlePoolShim } from "./src/sim/rankings/vitePlugin"; // Wuthering Tools+: Riley's page pool on the app's worker
 import { wtPlusLinkPreviews } from "./src/sim/linkPreview/vitePlugin"; // Wuthering Tools+: a preview for a pasted link, per page
 import { wtPlusLazyHome } from "./src/sim/perf/lazyHome"; // Wuthering Tools+ (perf-03): the lazy calculator route's two guards
+import { devApiPlugin } from "./scripts/devApiPlugin";
+import { writeAgentGameData } from "./scripts/agentGameData";
 
 /**
  * Publishes /scanner-data.json (game data for the Wavescan desktop scanner, ADR 0035) and
@@ -88,7 +90,8 @@ function scannerDataPlugin(): Plugin {
 }
 
 // Wuthering Tools+: the Vercel functions under api/ (Google Photos album import), served by the dev server
-// at the same paths so `vite dev` behaves like production.
+// at the same paths so `vite dev` behaves like production. It sits before Ryan's devApiPlugin(), which serves the functions
+// that export GET / POST and would answer these two 405.
 const wtPlusApi: Plugin = {
   name: "wt-plus-api",
   configureServer(server) {
@@ -97,11 +100,40 @@ const wtPlusApi: Plugin = {
   },
 };
 
+/**
+ * Writes the private build assistant's game data (ADR 0065) for the Vercel function to read:
+ * api/_lib/agent/generated/agent-game-data.json, gitignored and never served. Production
+ * builds regenerate it before bundling; the dev server writes it once on start.
+ */
+function agentGameDataPlugin(): Plugin {
+  return {
+    name: "wutheringtools:agent-game-data",
+    apply: (_config, env) => env.command === "serve" || !env.isPreview,
+    async buildStart() {
+      if (this.meta.watchMode) return;
+      const result = await writeAgentGameData();
+      this.info(`agent game data: ${result.characters} characters, ${result.bytes} bytes`);
+    },
+    configureServer(server) {
+      writeAgentGameData().catch((error: unknown) =>
+        server.config.logger.warn(`agent game data not written: ${String(error)}`),
+      );
+    },
+  };
+}
+
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [vue(), scannerDataPlugin(), wtPlusApi, wtPlusContrast(path.resolve(__dirname, "src/sim") + path.sep),
+  plugins: [vue(), scannerDataPlugin(), agentGameDataPlugin(), wtPlusApi, devApiPlugin(), wtPlusContrast(path.resolve(__dirname, "src/sim") + path.sep),
     skittlePoolShim(path.resolve(__dirname, "vendor/wuwa_calc/src/page"), path.resolve(__dirname, "src/sim/rankings/rileyPool.ts")),
     wtPlusLinkPreviews(loadPreviewPages), ...wtPlusLazyHome()],
+  // vue-i18n (#784): Composition API only, no <i18n-t> components or devtools,
+  // so its legacy API is left out of the bundle.
+  define: {
+    __VUE_I18N_FULL_INSTALL__: false,
+    __VUE_I18N_LEGACY_API__: false,
+    __INTLIFY_PROD_DEVTOOLS__: false,
+  },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "src"),

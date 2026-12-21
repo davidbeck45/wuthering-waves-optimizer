@@ -40,7 +40,14 @@ export interface Announcement {
    * date is on or after this, so only bump it when posting a new announcement.
    */
   date: string;
+  /** English headline; shown as is unless `headlineKey` is set. */
   headline: string;
+  /**
+   * A message key under `banner.` (src/i18n/ui/<lang>/banner.json) for a
+   * headline shown in the reader's language, like the languages launch's.
+   * `headline` stays the English record.
+   */
+  headlineKey?: string;
   /** Adds a "See what's new" button that opens the v3 UI highlights modal. */
   whatsNew?: boolean;
 }
@@ -54,9 +61,115 @@ export interface Announcement {
 //   date: "2026-09-29",
 //   headline: "Version 3.7 (first half) is up!",
 // };
-export const currentAnnouncement: Announcement | null = null;
+export const currentAnnouncement: Announcement | null = {
+  date: "2026-12-18",
+  headline: "Now in Chinese, Japanese, Korean, German, French and Spanish. Pick one from the Language button",
+  headlineKey: "languagesLaunch",
+};
 
 export const updateEntries: UpdateEntry[] = [
+  {
+    date: "2026-12-19",
+    dateLabel: "December 19, 2026",
+    items: [
+      "The guides now show in your language too, along with the guide drawer, the echo scanner's walkthrough and the Optimizer Guide",
+    ],
+    itemDetails: { 0: { tag: "feature" } },
+  },
+  {
+    date: "2026-12-18",
+    dateLabel: "December 18, 2026",
+    items: [
+      "The app now speaks your language: choose Chinese (Simplified or Traditional), Japanese, Korean, German, French or Spanish from the Language button or Settings → Preferences. Game names and skill text use the game's own words, and the app's own text is machine-translated, so tell us in the Discord if something reads wrong. It starts in your browser's language, and the guides are still English for now",
+      "Languages lab: Team Rotations now show in your language too, including the team editor, enemy settings, the lanes chart and the summary page",
+      "Languages lab: the Optimizer now shows in your language too, from setup and the live progress to the results and the classic optimizer",
+      "Languages lab: the Inventory page now shows in your language too, including filters, bulk actions, the echo editor and Manage Presets",
+      "Languages lab: the Scanners page, the echo scanner and the build card importer now show in your language too",
+      "Languages lab: the Wavescan import in Settings now shows in your language too, including its loadout cards",
+      "Languages lab: enemy settings and the enemy pickers now show in your language too, in both UIs",
+      "Languages lab: the build card now shows in your language too, including the card image you download or copy",
+      "Languages lab: the Info pages now show in your language too: the overview, CV & Echo Rating, the tuning planner, formulas and credits",
+      "Languages lab: the Convene odds page now shows in your language too, including its milestone chart",
+    ],
+    itemDetails: { 0: { tag: "feature" }, 1: { tag: "labs" }, 2: { tag: "labs" }, 3: { tag: "labs" }, 4: { tag: "labs" }, 5: { tag: "labs" }, 6: { tag: "labs" }, 7: { tag: "labs" }, 8: { tag: "labs" }, 9: { tag: "labs" } },
+  },
+  {
+    date: "2026-12-17",
+    dateLabel: "December 17, 2026",
+    items: [
+      "Languages lab: stats, damage results and their breakdowns now show in your language too, with numbers written the way your language writes them",
+      "Languages lab: the Echoes screen now shows in your language too, including echo tiles, the echo editor and picker, set bonuses and the main echo",
+      "Languages lab: echo presets, Echo Insights, the rating guide and weights, and the Odds dialog now show in your language too",
+      "Languages lab: Team Buffs now show in your language too, including My teams, Recommended teams and the classic team buffs",
+      "Languages lab: Custom Buffs now show in your language too, and searching by a buff's English name still finds it",
+      "Languages lab: character Rotations now show in your language too, including actions, quick add, frame timing and the timeline chart",
+    ],
+    itemDetails: { 0: { tag: "labs" }, 1: { tag: "labs" }, 2: { tag: "labs" }, 3: { tag: "labs" }, 4: { tag: "labs" }, 5: { tag: "labs" } },
+  },
+  {
+    date: "2026-12-16",
+    dateLabel: "December 16, 2026",
+    items: [
+      "Languages lab: the Character and Weapon screens now show in your language too",
+    ],
+    itemDetails: { 0: { tag: "labs" } },
+  },
+  {
+    date: "2026-12-15",
+    dateLabel: "December 15, 2026",
+    items: [
+      "Languages lab: weapon, echo set and enemy names now show in your language too. Searching still finds the English names",
+      "The build summary now shows your weapon's name instead of its internal ID",
+      "Languages lab: echo names now show in your language too. Searching still finds the English names",
+      "Languages lab: weapon passives and echo set effects now show in your language too. Anything still in English has a link to send us the in-game text",
+      "Languages lab: main echo skills and their buffs now show in your language too",
+      "Languages lab: team buffs from teammates, echoes, sets and weapons now show in your language too",
+      "Main echo damage now matches the game at every echo rank: Hecate, Capitaneus and Reminiscence: Suhsin (when equipped by Hsin) were using old values, and many echoes had the wrong rank 1 value",
+      "Main echo skill text now matches the game, with every rank's values and the cooldown. Echoes that showed a description of the monster now explain their skill",
+      "Languages lab: the menus and Settings now show in your language too. This text is machine-translated, so tell us if something reads wrong",
+    ],
+    itemDetails: { 0: { tag: "labs" }, 1: { tag: "fix" }, 2: { tag: "labs" }, 3: { tag: "labs" }, 4: { tag: "labs" }, 5: { tag: "labs" }, 6: { tag: "fix" }, 7: { tag: "fix" }, 8: { tag: "labs" } },
+  },
+  {
+    date: "2026-12-14",
+    dateLabel: "December 14, 2026",
+    items: [
+      "New Lab: see character names in Chinese, Japanese, Korean, German, French or Spanish. Turn on Languages in Settings → Labs, then pick one in Preferences. Search still finds the English names, and your saved builds don't change",
+      "Languages lab: character skills, sequences and inherent skills now show in your language too. Anything still in English has a link to send us the in-game text",
+      "Languages lab: change the language from the new Language button in the side bar (on phones: More → Language)",
+      "Jinhsi's plain Heavy Attack now uses its own timing in rotations (it was borrowing the Incarnation one's). Your saved rotations, pins and optimizer targets are updated automatically",
+      "Languages lab: attack names in damage results, rotations and the optimizer now show in your language too. Searching still finds the English names",
+    ],
+    itemDetails: { 0: { tag: "labs" }, 1: { tag: "labs" }, 2: { tag: "labs" }, 3: { tag: "fix" }, 4: { tag: "labs" } },
+  },
+  {
+    date: "2026-12-13",
+    dateLabel: "December 13, 2026",
+    items: [
+      "Fixed Yuanwu's Sequence 3: Thunder Wedge's Coordinated Attacks now get the extra damage from 20% of his DEF",
+      "Fixed the top and bottom bars on phones endlessly shrinking and growing at some scroll positions",
+    ],
+    itemDetails: { 0: { tag: "fix" }, 1: { tag: "fix" } },
+  },
+  {
+    date: "2026-12-12",
+    dateLabel: "December 12, 2026",
+    items: [
+      "The Full breakdown panel remembers which tab you had open for each resonator",
+      "Rotations in the Full breakdown panel can now be collapsed, with only the first open to start and each closed one showing its total average damage",
+    ],
+    itemDetails: { 0: { tag: "qol" }, 1: { tag: "improvement" } },
+  },
+  {
+    date: "2026-12-11",
+    dateLabel: "December 11, 2026",
+    items: [
+      "Enemy settings on the Teams page now look and work like the calculator's Enemy tab, with quick level buttons, recently used enemies and per-attribute resistance on the element chips",
+      "Added a 110 quick button for enemy level, for Tower of Adversity's second round",
+      "Electro Flare stacks on the Teams page now go up to 16, the same as the calculator",
+    ],
+    itemDetails: { 0: { tag: "improvement" }, 1: { tag: "qol" }, 2: { tag: "fix" } },
+  },
   {
     date: "2026-12-08",
     dateLabel: "December 8, 2026",

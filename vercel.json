@@ -1,5 +1,11 @@
 {
   "buildCommand": "ROLLDOWN_WORKER_THREADS=4 ROLLDOWN_MAX_BLOCKING_THREADS=32 npm run build",
+  "functions": {
+    "api/agent/chat.ts": {
+      "maxDuration": 60,
+      "includeFiles": "api/_lib/agent/generated/**"
+    }
+  },
   "rewrites": [
     {
       "source": "/api/(.*)",

@@ -11,7 +11,7 @@
     v-tooltip="{
       content:
         isEnabled && !originalIsEnabled
-          ? 'Action is not enabled, unlock this action to enable it.'
+          ? t('results.notEnabled')
           : '',
     }">
     <template v-if="type === 'Healing'">
@@ -110,11 +110,14 @@
 </template>
 
 <script setup lang="ts">
+import { useUiText } from "../i18n/ui";
 import AppDeltaPercent from "./AppDeltaPercent.vue";
 import { computed } from "vue";
 import { displayDamage } from "../utils/numbers";
 import { slugify } from "../utils/strings";
 import { getEchoData } from "../echoes";
+
+const { t } = useUiText();
 
 defineOptions({ name: "CalculatorOptimizerResultRotationDamageItem" });
 
@@ -140,6 +143,8 @@ const props = withDefaults(
     attackId: string;
     type: string;
     label: string;
+    /** The English name, when `label` is translated: the row class is built from it. */
+    englishLabel?: string;
     damage: DamageRow;
     isEnabled?: boolean;
     originalIsEnabled?: boolean;
@@ -160,7 +165,8 @@ const props = withDefaults(
   },
 );
 
-const slugifiedLabel = computed(() => slugify(props.label) ?? "");
+// The row's class stays the English name's slug in every language (#783).
+const slugifiedLabel = computed(() => slugify(props.englishLabel ?? props.label) ?? "");
 const countLabel = computed(() => {
   if (props.count === null || props.count === undefined || props.count === "") {
     return null;

@@ -1,9 +1,7 @@
 <template>
-  <h2 class="text-xl font-bold mb-2">Possible inventory duplicates</h2>
+  <h2 class="text-xl font-bold mb-2">{{ t("echoes.duplicates.title") }}</h2>
   <p class="mb-4 text-sm opacity-80">
-    Some imported echoes already match items in your inventory. New echoes
-    are pre-selected and will be added. Possible duplicates are unchecked —
-    select any you still want to add, then continue.
+    {{ t("echoes.duplicates.intro") }}
   </p>
   <div class="space-y-3 max-h-[60vh] overflow-y-auto">
     <label
@@ -28,20 +26,20 @@
             {{ getEchoDisplayName(item.echo) }}
           </span>
           <span class="badge badge-sm badge-primary">
-            {{ item.echo.type }} Cost
+            {{ t("echoes.costOption", { n: item.echo.type }) }}
           </span>
           <img
             v-if="item.echo.echoSet"
             :src="getEchoSetIconByType(item.echo.echoSet)"
             class="size-5 rounded-full"
-            :alt="getEchoSetLabelByType(item.echo.echoSet)" />
+            :alt="setDisplayName(item.echo.echoSet, getEchoSetLabelByType(item.echo.echoSet))" />
           <span
             v-if="item.isDuplicate"
             class="badge badge-sm badge-warning">
-            Possible duplicate
+            {{ t("echoes.duplicates.possible") }}
           </span>
           <span v-else class="badge badge-sm badge-success">
-            New — will be added
+            {{ t("echoes.duplicates.new") }}
           </span>
         </div>
         <div
@@ -51,11 +49,10 @@
             :src="getSubStatIconByType(item.echo.stat)"
             class="size-5" />
           <span>
-            Main:
-            {{ getReadableSubStatLabel(item.echo.stat) }}
+            {{ t("echoes.duplicates.main", { stat: echoStatText(item.echo.stat) }) }}
           </span>
           <span v-if="item.echo.echoSet" class="opacity-70">
-            · {{ getEchoSetLabelByType(item.echo.echoSet) }}
+            · {{ setDisplayName(item.echo.echoSet, getEchoSetLabelByType(item.echo.echoSet)) }}
           </span>
         </div>
         <div
@@ -73,14 +70,14 @@
     </label>
   </div>
   <div class="modal-action flex-wrap">
-    <button type="button" class="btn" @click="emit('cancel')">Cancel</button>
+    <button type="button" class="btn" @click="emit('cancel')">{{ t("common.cancel") }}</button>
     <template v-if="inventoryOnly">
       <button
         type="button"
         class="btn btn-primary"
         :disabled="!hasSelectedEchoes"
         @click="emit('confirm')">
-        Save {{ selectedCount }} selected
+        {{ t("echoes.duplicates.saveSelected", { n: selectedCount }) }}
       </button>
     </template>
     <template v-else>
@@ -88,30 +85,35 @@
         type="button"
         class="btn btn-secondary"
         @click="emit('applyToCharacterOnly')">
-        Apply to character only
+        {{ t("echoes.duplicates.applyOnly") }}
       </button>
       <button
         type="button"
         class="btn btn-primary"
         :disabled="!hasSelectedEchoes"
         @click="emit('confirm')">
-        Save {{ selectedCount }} selected & apply
+        {{ t("echoes.duplicates.saveApply", { n: selectedCount }) }}
       </button>
     </template>
   </div>
 </template>
 
 <script setup lang="ts">
+import { echoStatText } from "../i18n/ui/labels";
+import { formatPlain } from "../i18n/formatNumber";
+import { useUiText } from "../i18n/ui";
+import { echoDisplayName, setDisplayName } from "../i18n/displayNames";
 import { computed } from "vue";
 import {
   getEchoSetIconByType,
   getEchoSetLabelByType,
-  getReadableSubStatLabel,
   getSubStatIconByType,
 } from "../echoes/stats";
 import { getEchoData } from "../echoes/index";
 import type { MappedEcho } from "../echoes/parsedEchoMapping";
 import type { DuplicateReviewItem } from "../composables/useEchoDuplicateReview";
+
+const { t } = useUiText();
 
 const props = defineProps<{
   items: DuplicateReviewItem[];
@@ -132,9 +134,10 @@ const DEFAULT_ECHO_IMAGE =
 
 function getEchoDisplayName(echo: MappedEcho) {
   if (!echo.echo) {
-    return "Unknown echo";
+    return t("echoes.duplicates.unknownEcho");
   }
-  return getEchoData(echo.echo)?.name ?? echo.echo;
+  // In the chosen language (#783).
+  return echoDisplayName(echo.echo, getEchoData(echo.echo)?.name ?? echo.echo);
 }
 
 function getEchoImage(echo: MappedEcho) {
@@ -167,8 +170,8 @@ function formatSubStatDisplay(
   if (!type || value === null || value === undefined) {
     return null;
   }
-  const name = getReadableSubStatLabel(type) ?? type;
-  const label = type.includes("FLAT") ? `${name} ${value}` : `${name} ${value}%`;
+  const name = echoStatText(type) || type;
+  const label = type.includes("FLAT") ? `${name} ${formatPlain(value)}` : `${name} ${formatPlain(value)}%`;
   return {
     label,
     icon: getSubStatIconByType(type),

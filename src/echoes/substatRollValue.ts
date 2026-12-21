@@ -71,6 +71,8 @@ export interface SubstatRollValues {
   baseline: number;
   /** What was measured: the rotation's name, or the attack's label. */
   label: string;
+  /** The attack's key when one attack was measured, so the panel can show its name in another language (#783). */
+  attackKey?: string;
   damageType: LiveResultBarDamageType;
   /** One entry per key in `subStats`. */
   values: Record<string, SubstatValue>;
@@ -84,7 +86,12 @@ export type SubstatRollValueOptions = ComparisonTargetOptions & {
 export interface SubstatMeasurer {
   baseline: number;
   label: string;
+  attackKey?: string;
   damageType: LiveResultBarDamageType;
+  /** False when the target is one attack rather than a rotation. */
+  isRotation: boolean;
+  /** The baseline run's per-attack results (the build assistant's rotation breakdown, #781). */
+  attacks: any[];
   /** Damage added by these extra substat amounts (Custom Buffs units). */
   measure: (extra: Record<string, number>) => Promise<number>;
 }
@@ -155,7 +162,8 @@ export async function createSubstatMeasurer(
     return Math.abs(delta) < 1e-6 ? 0 : delta;
   };
 
-  return { baseline, label, damageType, measure };
+  const attackKey = isSingleAttack ? (baselineResult.attacks?.[0]?.key ?? rotation.actions[0]?.key) : undefined;
+  return { baseline, label, attackKey, damageType, isRotation: !isSingleAttack, attacks: baselineResult.attacks ?? [], measure };
 }
 
 /**
@@ -185,8 +193,8 @@ export async function measureSubstatValues(measurer: SubstatMeasurer): Promise<S
       ];
     }),
   );
-  const { baseline, label, damageType } = measurer;
-  return { baseline, label, damageType, values: Object.fromEntries(entries) };
+  const { baseline, label, attackKey, damageType } = measurer;
+  return { baseline, label, attackKey, damageType, values: Object.fromEntries(entries) };
 }
 
 /** `createSubstatMeasurer` and `measureSubstatValues` in one call. */
@@ -202,22 +210,34 @@ export async function estimateSubstatRollValues(
 }
 
 /** "+2,987", shortened from 100K up so a rotation's total fits a cell ("+123K", "+1.23M"). */
-export function formatRollGain(delta: number): string {
+/** Writes a number; English by default. Screens pass `formatNumber` (src/i18n) for the language showing. */
+export type NumberFormat = (value: number, options?: Intl.NumberFormatOptions) => string;
+const formatEnglish: NumberFormat = (value, options) => value.toLocaleString("en-US", options);
+
+export function formatRollGain(delta: number, format: NumberFormat = formatEnglish): string {
   const sign = delta < 0 ? "−" : "+";
   const abs = Math.abs(delta);
-  if (abs >= 1_000_000) return `${sign}${(abs / 1_000_000).toFixed(2)}M`;
-  if (abs >= 100_000) return `${sign}${Math.round(abs / 1000)}K`;
-  return `${sign}${Math.round(abs).toLocaleString("en-US")}`;
+  if (abs >= 1_000_000) return `${sign}${format(abs / 1_000_000, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}M`;
+  if (abs >= 100_000) return `${sign}${format(Math.round(abs / 1000))}K`;
+  return `${sign}${format(Math.round(abs))}`;
 }
 
 /** A roll size for display: "7.5%" for percent stats, "44" for flat ones. */
-export function formatRollSize(key: string, value: number): string {
-  return isFlatSubstat(key) ? String(Math.round(value)) : `${Number(value.toFixed(1))}%`;
+export function formatRollSize(key: string, value: number, format: NumberFormat = formatEnglish): string {
+  return isFlatSubstat(key)
+    ? format(Math.round(value), { useGrouping: false })
+    : `${format(Number(value.toFixed(1)), { maximumFractionDigits: 1 })}%`;
 }
 
 /** How often the top roll drops, as a plain chance: "3 in 100", or "1 in 250" when rarer than 1 in 100. */
 export function formatTopRollChance(chance: number): string {
-  if (!(chance > 0)) return "";
-  if (chance * 100 >= 0.5) return `${Math.round(chance * 100)} in 100`;
-  return `1 in ${Math.round(1 / chance)}`;
+  const parts = topRollChanceParts(chance);
+  return parts ? `${parts.count} in ${parts.outOf}` : "";
+}
+
+/** The two numbers of `formatTopRollChance`, for screens that word it in another language. */
+export function topRollChanceParts(chance: number): { count: number; outOf: number } | null {
+  if (!(chance > 0)) return null;
+  if (chance * 100 >= 0.5) return { count: Math.round(chance * 100), outOf: 100 };
+  return { count: 1, outOf: Math.round(1 / chance) };
 }

@@ -14,7 +14,7 @@
           'border-base-300': characterRarity !== 5 && characterRarity !== 4,
         }"
         :image="`https://ryanbenson.github.io/wuthering-waves-assets/images/${character}.png`"
-        title="Choose a different character"
+        :title="t('character.chooseDifferent')"
         :data-test-workspace-avatar="character"
         @click="emit('open-character-browser')" />
 
@@ -28,7 +28,7 @@
           class="md:hidden flex flex-col items-start min-w-0 max-w-full text-left"
           :aria-expanded="sheetSection === 'character'"
           aria-haspopup="dialog"
-          aria-label="Character settings: level, build and mode"
+          :aria-label="t('calculator.characterSettings')"
           data-test-live-result-bar-character-open
           @click="openSheet('character')">
           <!-- Compact, the mode line (and its own ▾) carries the button when there is one. -->
@@ -66,7 +66,7 @@
             type="button"
             class="command-bar__favorite hidden md:inline-flex btn btn-circle btn-ghost btn-xs shrink-0"
             :class="{ 'text-pink-400': isFavorite }"
-            :aria-label="isFavorite ? 'Remove from favorites' : 'Add to favorites'"
+            :aria-label="isFavorite ? t('character.removeFavorite') : t('character.addFavorite')"
             :data-test-workspace-favorite="character"
             @click.stop="characterStore.toggleFavoriteCharacter(character)">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="size-3.5" aria-hidden="true">
@@ -83,9 +83,9 @@
             </svg>
           </button>
           <span v-if="element || weaponType" class="hidden md:inline text-[10px] opacity-60 whitespace-nowrap">
-            <template v-if="element">{{ element }}</template
+            <template v-if="element">{{ elementText(element) }}</template
             ><template v-if="element && weaponType"> &middot; </template
-            ><template v-if="weaponType">{{ weaponType }}</template>
+            ><template v-if="weaponType">{{ weaponTypeText(weaponType) }}</template>
           </span>
         </div>
         <div class="hidden md:flex items-center gap-1.5 flex-wrap text-[11px] opacity-70 mt-0.5 font-mono">
@@ -101,8 +101,8 @@
           <button
             type="button"
             class="btn btn-circle btn-ghost btn-xs"
-            title="Manage builds"
-            aria-label="Manage builds"
+            :title="t('calculator.manageBuildsShort')"
+            :aria-label="t('calculator.manageBuildsShort')"
             data-test-workspace-manage-builds-open
             @click="emit('manage-builds')">
             <svg
@@ -130,7 +130,7 @@
               :options="stanceOptions"
               variant="ghost"
               size="xs"
-              aria-label="Choose mode"
+              :aria-label="t('character.chooseMode')"
               data-test-live-result-bar-stance-select
               @update:model-value="onStanceSelected" />
           </template>
@@ -157,7 +157,7 @@
           v-tooltip="chip.tooltip"
           :data-test-live-result-bar-stat="chip.key"
           @click="emit('stat-selected', chip.label)">
-          <span class="text-[10px] uppercase tracking-wide opacity-60">{{ chip.label }}</span>
+          <span class="text-[10px] uppercase tracking-wide opacity-60">{{ statDisplayName(chip.label) }}</span>
           <span class="font-mono font-bold text-sm tabular-nums">{{ chip.display }}</span>
           <span
             v-if="chip.share"
@@ -176,10 +176,10 @@
           type="button"
           class="btn btn-xs btn-ghost gap-1 rounded-full hidden md:inline-flex lg:hidden self-center"
           :aria-expanded="isMobileStatsExpanded"
-          aria-label="Show stat breakdown"
+          :aria-label="t('calculator.showStatBreakdown')"
           data-test-live-result-bar-mobile-stats-toggle
           @click="isMobileStatsExpanded = !isMobileStatsExpanded">
-          <span class="text-[10px] uppercase tracking-wide opacity-70">Stats</span>
+          <span class="text-[10px] uppercase tracking-wide opacity-70">{{ t("calculator.stats") }}</span>
           <svg
             xmlns="http://www.w3.org/2000/svg"
             class="size-3.5 transition-transform"
@@ -197,9 +197,9 @@
           type="button"
           class="btn btn-sm btn-circle btn-ghost self-center hidden md:inline-flex"
           :class="{ 'btn-active': isSettingsOpen }"
-          aria-label="Change target and damage type"
+          :aria-label="t('calculator.changeTarget')"
           :aria-expanded="isSettingsOpen"
-          v-tooltip="'Target & damage type'"
+          v-tooltip="t('calculator.targetAndDamageType')"
           data-test-live-result-bar-settings-trigger
           @click="toggleSettings(settingsTriggerRef)">
           <svg
@@ -229,7 +229,7 @@
             data-test-live-result-bar-settings>
             <label
               class="mb-1 block text-[10px] font-semibold uppercase tracking-wide opacity-60"
-              >Target</label
+              >{{ t("calculator.target") }}</label
             >
             <CalculatorOptimizerTarget
               :key="character"
@@ -240,7 +240,7 @@
 
             <label
               class="mb-1 mt-3 block text-[10px] font-semibold uppercase tracking-wide opacity-60"
-              >Damage type</label
+              >{{ t("calculator.damageType") }}</label
             >
             <CalculatorOptimizerDamageType
               name="live-result-bar-damage-type"
@@ -267,7 +267,7 @@
             ref="phoneTargetTriggerRef"
             type="button"
             class="command-bar__compact-hide md:hidden flex items-center gap-0.5 max-w-36 text-[10px] uppercase tracking-wide opacity-60"
-            aria-label="Change target and damage type"
+            :aria-label="t('calculator.changeTarget')"
             :aria-expanded="isSettingsOpen"
             data-test-live-result-bar-target-trigger
             @click="toggleSettings(phoneTargetTriggerRef)">
@@ -297,7 +297,7 @@
           class="btn btn-sm btn-circle self-center hidden md:inline-flex"
           :class="{ 'btn-primary': isDetailOpen }"
           :aria-expanded="isDetailOpen"
-          aria-label="Show full stats and damage breakdown"
+          :aria-label="t('calculator.showFullBreakdown')"
           data-test-live-result-bar-toggle
           @click="emit('toggle-detail')">
           <svg
@@ -320,7 +320,7 @@
           class="command-bar__sheet-open btn btn-sm btn-circle self-center md:hidden"
           :aria-expanded="sheetSection === 'damage'"
           aria-haspopup="dialog"
-          aria-label="Damage settings and stats"
+          :aria-label="t('calculator.damageSettings')"
           data-test-live-result-bar-sheet-open
           @click="openSheet('damage')">
           <!-- Points down like the desktop toggle and the name's ▾, and flips while open. -->
@@ -359,6 +359,8 @@
 </template>
 
 <script setup lang="ts">
+import { useUiText } from "../i18n/ui";
+import { kitAttack } from "../i18n/kitText";
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref } from "vue";
 import { storeToRefs } from "pinia";
 import CalculatorOptimizerTarget from "./CalculatorOptimizerTarget.vue";
@@ -371,11 +373,13 @@ import AppRichSelect, {
   type AppRichSelectValue,
 } from "./AppRichSelect.vue";
 import WorkspaceLevelStepper from "./characterWorkspace/WorkspaceLevelStepper.vue";
-import { displayInt, displayPercentage } from "../utils/numbers";
+import { formatInt, formatNumber, formatPercent, SCREEN_STAT_FORMAT } from "../i18n/formatNumber";
+import { elementText, statDisplayName, weaponTypeText } from "../i18n/ui/labels";
 import { statShare, type StatShare } from "../calculator/statSplit";
 import {
   LIVE_RESULT_BAR_STAT_META,
   resolveLiveResultBarTarget,
+  attackIdForTarget,
   type LiveResultBarDamageType,
 } from "../calculator/liveResultBar";
 import { resolveActiveStance } from "../calculator/stances";
@@ -384,6 +388,8 @@ import { useAnimatedNumber } from "../composables/useAnimatedNumber";
 import { useScrollCollapse } from "../composables/useScrollCollapse";
 import { useCharacterStore } from "../stores/character";
 import { deltaToneBadgeClass, signedInt } from "../utils/signedDelta";
+
+const { t } = useUiText();
 
 defineOptions({ name: "CalculatorCommandBar" });
 
@@ -501,8 +507,8 @@ const characterName = computed(() => props.characterName ?? props.character);
 
 function formatStatValue(key: string, value: number): string {
   const meta = LIVE_RESULT_BAR_STAT_META[key];
-  if (meta?.format === "percent") return displayPercentage(value * 100);
-  return displayInt(value ?? 0);
+  if (meta?.format === "percent") return formatPercent(value * 100);
+  return formatInt(value ?? 0);
 }
 
 const statChips = computed(() =>
@@ -518,13 +524,13 @@ const statChips = computed(() =>
 
 function chipSplit(key: string): { share: StatShare | null; tooltip: string } {
   const share = props.buildStats
-    ? statShare(key, props.buildStats[key] ?? 0, props.stats[key] ?? 0)
+    ? statShare(key, props.buildStats[key] ?? 0, props.stats[key] ?? 0, SCREEN_STAT_FORMAT)
     : null;
   return {
     share,
     tooltip: share?.hasBuffs
-      ? `Build ${share.buildText} · Buffs ${share.buffsText} — view full breakdown`
-      : "View full breakdown",
+      ? t("calculator.chipTooltipSplit", { build: share.buildText, buffs: share.buffsText })
+      : t("calculator.chipTooltip"),
   };
 }
 
@@ -537,7 +543,14 @@ const resolved = computed(() =>
   ),
 );
 
-const heroLabel = computed(() => resolved.value?.label ?? "No target selected");
+// An attack target's name in the chosen language (#783); a stat target's is app text; a rotation's is the user's.
+const heroLabel = computed(() => {
+  const label = resolved.value?.label;
+  if (!label) return t("calculator.noTarget");
+  const attackId = attackIdForTarget(props.target);
+  if (attackId) return kitAttack(props.character, attackId.slice(attackId.indexOf("|") + 1), label);
+  return props.target?.startsWith("Stat:") ? statDisplayName(label) : label;
+});
 // Reads as "unresolved" (no delta flash on the value that eventually
 // lands) while a character switch is still settling, rather than flashing
 // a spurious delta between two transient in-flight computations.
@@ -555,12 +568,12 @@ const heroValueSource = computed(() =>
 const heroValueIdentity = computed(() => `${props.target ?? ""}::${props.damageType}`);
 const { displayValue, delta } = useAnimatedNumber(heroValueSource, heroValueIdentity);
 const heroDisplay = computed(() =>
-  displayValue.value === null ? "–" : displayInt(displayValue.value),
+  displayValue.value === null ? "–" : formatInt(displayValue.value),
 );
 // Sign, color and visibility all come from the rounded change, so a change
 // under 1 doesn't flash a green "+0" or red "−0" (#703).
 const deltaSigned = computed(() =>
-  delta.value === null ? null : signedInt(delta.value, { minus: "−" }),
+  delta.value === null ? null : signedInt(delta.value, { minus: "−", format: formatNumber }),
 );
 const deltaShown = computed(() => deltaSigned.value !== null && deltaSigned.value.tone !== "neutral");
 const deltaLabel = computed(() => deltaSigned.value?.text ?? "");
