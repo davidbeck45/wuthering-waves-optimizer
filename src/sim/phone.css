@@ -2677,3 +2677,14 @@ html.wt-ai-docked #wt-app .contain {
     padding-inline: 3px;
   }
 }
+
+/* § 52. The classic Teams enemy card on a phone (batch 30's second check): "Browse enemies" beside the 80 px portrait
+     was cut by the card's edge at 360 and 412 px with 130 % text (the live site too). The label wraps instead. */
+@media (max-width: 767px) {
+  [data-test-team-rotation-enemy-preset-card] .btn.btn-sm {
+    height: auto;
+    min-height: max(40px, 2rem);
+    max-width: 100%;
+    white-space: normal;
+  }
+}
