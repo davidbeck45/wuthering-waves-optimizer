@@ -1411,24 +1411,12 @@ html[data-theme-style="light"] .stats-breakdown-v3 .text-accent {
        the second. The Enemy section's type buttons (Common · Elite · Overlord · Calamity, `flex-1` in
        a `join`) keep DaisyUI's 0.5 rem side padding and a min-content width each, so at 360 px
        "Calamity" ran 5 px past the screen: they take a quarter each and less padding.
-       M1, the flicker at a section's end: Ryan's live result bar compacts on a scroll down
-       (useScrollCollapse), which makes the page 26 px shorter; at the end of a section the browser
-       clamps and scroll-anchors the position by more than his 8 px threshold, that reads as a scroll
-       up, the bar expands, anchoring scrolls back down, and so on, about 5 times a second for as
-       long as the page sits there (the bottom bar and Ask slid in and out with it). § 16's room for
-       Ask at every page end is what lets the short sections reach that loop. Without scroll
-       anchoring the clamp is one move: the bar expands once and stays. It is not only the end:
-       with anchoring on, one scroll to y 800 of the optimizer left the bar flipping too, and a
-       spacer that keeps the page's height did not stop it (anchoring drives it). Only where the
-       window is the calculator's scroller (below lg); the desktop layout scrolls inside its own
-       panel. Ryan's commandSheet.cy.ts "shrinks while scrolling down" now scrolls to the top first:
-       it passed while the bar flickered (his avatar click leaves the page at y 140).
+       M1, the flicker at a section's end, had a rule here until batch 30 (scroll anchoring off). Ryan's #787 cured it
+       in useScrollCollapse, which now measures how far the content moved and needs scroll anchoring: with it off, the
+       first 20 px of a scroll up were not counted and the bottom bar stayed away. Do not turn anchoring off again.
        Gates: phoneLayout.cy.ts "keeps every calculator section inside the screen" and "holds the
        calculator's bars still at the end of a section". */
 @media (max-width: 1023px) {
-  html:has([data-test-live-result-bar]) {
-    overflow-anchor: none;
-  }
   .calculations__screens .grid > * {
     min-width: 0;
   }
