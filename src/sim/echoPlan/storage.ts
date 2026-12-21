@@ -161,6 +161,16 @@ export function loadState(storage: Pick<Storage, "getItem"> | null = safeStorage
   }
 }
 
+/** What the browser holds now, or null when it holds no plan (never saved, deleted, or not readable). */
+export function readSaved(storage: Pick<Storage, "getItem"> | null = safeStorage()): EchoPlanState | null {
+  try {
+    const raw = storage?.getItem(STORAGE_KEY);
+    return raw && record(JSON.parse(raw)).v === 1 ? parseState(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Writes the state; false when storage is unavailable or full (the page keeps working in memory). */
 export function saveState(state: EchoPlanState, storage: Pick<Storage, "setItem"> | null = safeStorage()): boolean {
   try {

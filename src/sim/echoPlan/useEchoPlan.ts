@@ -2,7 +2,7 @@
 // the grid (plan.ts), the progress against what the player ticked (diff.ts), and the saved state (storage.ts),
 // written back on every change. The work is a few milliseconds on a 40-character account, so it stays on the main
 // thread; the only wait is the preset chunks, fetched once per character.
-import { computed, reactive, ref, shallowRef, watch } from "vue";
+import { computed, onScopeDispose, reactive, ref, shallowRef, toRaw, watch } from "vue";
 import { useCharacterStore } from "../../stores/character";
 import { useInventoryStore } from "../../stores/inventory";
 import { updateEntries } from "../../content/updates";
@@ -12,7 +12,8 @@ import type { ChipId } from "./catalog";
 import { currentSetKeys, planProgress, snapshotOf } from "./diff";
 import { buildPlan, planText, type Verdict } from "./plan";
 import { loadSources, type LoadedSources } from "./sources";
-import { cleanCode, loadState, restoreTicks, saveState, ticksOf, type EchoPlanState, type ServerId, type TickSnapshot } from "./storage";
+import { mergeStates, sameContent } from "./mergeState";
+import { STORAGE_KEY, cleanCode, loadState, readSaved, restoreTicks, saveState, ticksOf, type EchoPlanState, type ServerId, type TickSnapshot } from "./storage";
 import { collectWants } from "./wants";
 
 type Characters = Record<string, Record<string, unknown>>;
@@ -27,8 +28,37 @@ export function useEchoPlan() {
   const state = reactive<EchoPlanState>(loadState());
   // a first visit takes today's Sonatas as the baseline, so only a later patch's sets read as new
   if (!state.sets.length) state.sets = currentSetKeys();
+  /** the ticks as they were before the last "Mark all done", while that is still the last change (memory only) */
+  const beforeMarkAll = shallowRef<TickSnapshot | null>(null);
+  const copyOf = (s: EchoPlanState): EchoPlanState => JSON.parse(JSON.stringify(toRaw(s))) as EchoPlanState;
+  /** the plan as this tab last read or wrote it: what mergeState.ts compares both tabs with */
+  let base = copyOf(state);
   const storageOk = ref(saveState(state));
-  watch(state, () => (storageOk.value = saveState(state)), { deep: true });
+  /** takes what another tab saved since; the ticks it brings end this tab's "Undo mark all" */
+  function adoptSaved(): void {
+    const theirs = readSaved();
+    if (!theirs || sameContent(theirs, base)) return;
+    const ours = copyOf(state);
+    const merged = mergeStates(base, ours, theirs);
+    if (!sameContent(merged.done, ours.done)) beforeMarkAll.value = null;
+    base = copyOf(theirs); // a copy: the merged state may hold parts of theirs, and the page writes into it
+    if (!sameContent(merged, ours)) Object.assign(state, merged);
+  }
+  function save(): void {
+    adoptSaved();
+    if (sameContent(copyOf(state), base)) return;
+    storageOk.value = saveState(state);
+    if (storageOk.value) base = copyOf(state);
+  }
+  watch(state, save, { deep: true });
+  // another tab ticked a card: show it here too
+  const onStorage = (event: StorageEvent): void => {
+    if (event.key === STORAGE_KEY) adoptSaved();
+  };
+  if (typeof window !== "undefined") {
+    window.addEventListener("storage", onStorage);
+    onScopeDispose(() => window.removeEventListener("storage", onStorage));
+  }
 
   const characters = computed(() => ((characterStore.characters ?? {}) as Characters));
   const inventoryEchoes = computed(() => ((inventoryStore.echoes ?? []) as Array<Record<string, unknown>>));
@@ -106,8 +136,6 @@ export function useEchoPlan() {
   const hasRoster = computed(() => wants.value.roster.some((r) => !r.excluded));
 
   // ------------------------------------------------------------------ actions
-  /** the ticks as they were before the last "Mark all done", while that is still the last change (memory only) */
-  const beforeMarkAll = shallowRef<TickSnapshot | null>(null);
   const canUndoMarkAll = computed(() => beforeMarkAll.value !== null);
 
   function tick(set: string): void {
