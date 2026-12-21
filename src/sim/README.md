@@ -7908,3 +7908,27 @@ Ryan's migration 11 (#794) gave the attack a key of its own (`HeavyAttackDMG` un
 A test that fails without it: `storage/incarnationHeavy.test.ts` (8 of its 11), `buildHistory/importCheck.test.ts` (the version 11 file). **A later rename of Ryan's needs the same walk**: the list above is every place outside his stores that holds an attack key. Results worked out on the account (IndexedDB, the energy check, the numbers log) hold figures and hashes, no keys to rename.
 
 `phone.css` § 51: the Disabled checkbox he moved into a rotation action's bar (#764) gets 40 px, Expand all / Collapse all on the breakdown's Rotations tab (#779) 44 px, and that tab's table fits a 360 px screen. `rotationControlsPhone.cy.ts` holds all three. His panel memory (#779) lives inside `settings`, a name `STORAGE_RULES` already has (it stays on Delete). His autosave notice (#823) says stats are saved as they are picked, which stays true beside `dropBlankNewEcho.ts`: an echo closed with nothing picked is still removed.
+
+## Tools+ beside Ryan's languages (batch 30, lane "i18n", 2026-12-20) — `shell/translatedSelectors.test.ts`, `ui/screens/shell.css`, `phone.css` § 30
+
+Ryan's #783 / #784 show the app in eight languages. **Tools+ pages and sentences stay English in every one**, and nothing of
+ours goes into Ryan's language files (each added key would be a conflict at the next sync).
+
+- **A plus sentence inside a component of Ryan's lives in a plus component.** `tests/i18n/uiTextCoverage.test.ts` fails on
+  English text in a converted component. Moved out, word for word: `weapons/BaselineBadge.vue`, `weapons/RefinementNote.vue`,
+  `presets/SequenceBreakpoints.vue`, `ui/WuwaCalcCredit.vue`; the build card's watermark reads `SITE` (`linkPreview/preview.ts`).
+- **Never find a control of Ryan's by its label.** `aria-label="Close"` is "Schließen" in German. The inventory pager, a
+  dialog's Close, the optimizer's minimum stats and the picker's first-run default are found by structure or `data-test-*`;
+  `translatedSelectors.test.ts` fails on a plus selector that names a translated label. `optimizerAnnounce.ts` reads the
+  count by its shape, since the sentence around it changes order.
+- **English says it is English:** `lang="en"` on the main box of a plus page (taken off on Ryan's pages), the Tools+ menu,
+  the skip link and the hidden route heading, because `<html lang>` follows the choice.
+- **The Language button takes room.** The rail compacts under 790 px of height and drops the name under the logo below
+  630 px. In the classic bar below 390 px, on a page with the ☰ menu, the six buttons on the left give up their gaps. Escape
+  and Back close the classic bar's lists too (`overlayBack.ts` `CHROME`: that bar is a `<div>`, not a `<nav>`).
+- **Scroll anchoring stays on.** § 30 of `phone.css` turned it off against a flicker that Ryan's #787 has since cured by
+  measuring how far the content moved. That needs anchoring; without it the bottom bar ignored the first 20 px of a scroll up.
+- **A spec cannot import a module that reaches `src/i18n/ui`:** `import.meta.glob` exists only under Vite.
+
+Gates: `languagePlus.cy.ts`, `navV3.cy.ts`, `phoneLayout.cy.ts`. Left as they are: English game names in plus panels beside
+translated ones, and six `toLocaleString()` figures in `TeamRotations.vue` that keep the browser's format.
