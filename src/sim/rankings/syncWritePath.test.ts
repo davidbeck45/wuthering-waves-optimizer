@@ -368,7 +368,7 @@ describe("Sync my teams in the browser: the saved teams, the report and Undo", (
     const lacks = store.importTeam({ name: "wuwa_calc Cartethyia S6R1 DPS · S0R1 team · Chisa + Hidden Resonator", characterIds: ["Cartethyia", "Chisa", "Hidden Resonator"], actions: [{ slot: 0, key: "BasicAttack1", type: "basic", count: 1 }] });
     // (e) the same row's import, its enemy set to Lv 90 / 10 % RES by hand: the loop is the same, the enemy is not
     const levelled = await importTeamFromRankings(page as any, "final");
-    store.setTeamEnemyConfig(levelled.teamId, { enemyLevel: 90, enemyResist: 0.1 });
+    store.setTeamEnemyConfig(levelled.teamId, { enemyLevel: 90, enemyResist: 0.1, enemyResistByElement: { Aero: 0.4, Havoc: 0.1 } });
     const ids = { changed: changed.id, same: same.teamId, mine: mine.id, lacks: lacks.id, levelled: levelled.teamId };
 
     // the account bar's sync(): a snapshot, runSync over it, the teams as the sync left them
@@ -424,7 +424,7 @@ describe("Sync my teams in the browser: the saved teams, the report and Undo", (
     const { ids, snapshot, report, after, before, now } = await setUp();
     // the sync set the hand-set enemy back to wuwa_calc's Lv 100 / 20 % RES, though the loop (and so the report) did not move
     expect(report.teams.find((t) => t.id === ids.levelled)!.status).toBe("unchanged");
-    expect(now[ids.levelled]!.enemyConfig).toMatchObject({ enemyLevel: 100, enemyResist: 0.2 });
+    expect(now[ids.levelled]!.enemyConfig).toMatchObject({ enemyLevel: 100, enemyResist: 0.2, enemyResistByElement: null }); // the old enemy's table goes with it (#775)
     expect(before[ids.levelled]!.enemyConfig).toMatchObject({ enemyLevel: 90, enemyResist: 0.1 });
 
     const undo = makeSyncUndo(snapshot, after, report)!;

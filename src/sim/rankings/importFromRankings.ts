@@ -147,6 +147,14 @@ export const ENEMY = {
   strainStacks: 0,
 };
 
+/** The run's enemy settings, for a saved team: they replace the enemy the team had, a resistance table per attribute
+ *  included. Ryan's panel (#775) writes that table whenever a mixed team picks an enemy, and it wins over
+ *  `enemyResist`: left behind, a synced team kept the old enemy's resistances under "no enemy selected, 20 %". */
+export const enemyConfigForTeam = (run: Record<string, unknown>, had: Record<string, unknown> | null | undefined): Record<string, unknown> => ({
+  ...run,
+  ...(had?.enemyResistByElement ? { enemyResistByElement: null } : {}),
+});
+
 /** How the enemy panel names each stack field. */
 export const STACK_LABEL: Record<keyof EnemyStacks, string> = {
   spectroFrazzleStacks: "Spectro Frazzle",
@@ -555,7 +563,7 @@ export async function importTeamFromRankings(mods: RankingsMods, key: string, op
     prepared = forTeam;
     written = reslotted;
     teamStore.setTeamActions(existing.id, written.map((a) => ({ ...a, id: randomString(12) })));
-    teamStore.setTeamEnemyConfig(existing.id, { ...prepared.enemyConfig });
+    teamStore.setTeamEnemyConfig(existing.id, enemyConfigForTeam(prepared.enemyConfig, existing.enemyConfig));
     if (prepared.duration != null) teamStore.setTeamDuration(existing.id, prepared.duration);
     if (isGeneratedTeamName(existing.name)) teamStore.renameTeam(existing.id, prepared.teamName);
     // the store has no setters for these; the record is the store's own reactive object
