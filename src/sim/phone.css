@@ -2654,6 +2654,12 @@ html.wt-ai-docked #wt-app .contain {
     flex-shrink: 0;
     white-space: nowrap;
   }
+  /* the stuck header's two buttons: "Schaden ansehen" breaks into two lines at 360 px and ran past its button */
+  [data-test-team-rotation-summary-stuck="true"] .btn.btn-xs {
+    height: auto;
+    min-height: 2rem;
+    padding-block: 0.25rem;
+  }
   [data-test-team-rotation-enemy-collapse] .collapse-content .btn.btn-xs {
     height: auto;
     min-height: max(40px, 2rem);
