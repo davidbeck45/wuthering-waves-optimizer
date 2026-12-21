@@ -542,7 +542,7 @@ export const syncedContent = (team: any): string =>
   JSON.stringify([team?.characterIds ?? null, (team?.actions ?? []).map(({ id: _id, ...a }: any) => a), team?.enemyConfig ?? null, team?.duration ?? null, team?.handoffs ?? null]);
 
 /** Did a Sync move what the team scores? (`before` = `syncedContent` ahead of the write) */
-const syncMoved = (before: string, team: any): boolean => before !== syncedContent(team);
+export const syncMoved = (before: string, team: any): boolean => before !== syncedContent(team);
 
 /** The browser path: resolve the run from the page model, prepare it, write the stores. */
 export async function importTeamFromRankings(mods: RankingsMods, key: string, options: ImportOptions = {}): Promise<ImportResult> {

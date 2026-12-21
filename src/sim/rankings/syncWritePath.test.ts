@@ -672,6 +672,12 @@ describe("a male Rover's team: synced in place, imported under the key the accou
     const teams = old();
     writePreparedTeam(teams, maleAccount(), "old", prepared);
     expect(teams[0].characterIds).toEqual(HIS);
+    // stamped as the page's sync stamps it, so the sync notice does not count a team the CLI just synced
+    expect(teams[0].wuwaCalcCommit).toBe(WUWA_CALC_COMMIT);
+    expect(teams[0].syncedAt).toBeGreaterThan(0);
+    const { syncedAt } = teams[0];
+    writePreparedTeam(teams, maleAccount(), "old", prepared);
+    expect(teams[0].syncedAt, "a second sync moves nothing").toBe(syncedAt);
     expect(Object.keys(teams[0].handoffs)).toContain("Roverelectromale");
     // an account that has the female form, and one with no Rover at all: the team keeps its key
     for (const account of [{ Roverelectrofemale: { weapon: "EmeraldOfGenesis" } }, {}] as Array<Record<string, any>>) {

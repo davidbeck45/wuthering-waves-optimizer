@@ -13,6 +13,8 @@ import {
   prepareTeamImport,
   preparedForTeam,
   reslotActions,
+  syncedContent,
+  syncMoved,
   teamIdsForAccount,
   toCharacterRotation,
   toImportedActions,
@@ -22,6 +24,7 @@ import {
 import { runTeamOrRefuse } from "../engine/rileyRun";
 import { buildRollsOf } from "./myBuilds";
 import { accountKeyOf as rileyAccountKeyOf } from "./rileyNames";
+import { WUWA_CALC_COMMIT } from "../engine/engineCommit";
 import { runSync, type SolvedBest, type SyncReport, type TeamLike } from "./syncTeams";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -129,6 +132,7 @@ export function writePreparedTeam(teams: any[], characters: Record<string, any>,
   const written = forTeam && reslotActions(forTeam, ids);
   if (!forTeam || !written) throw new Error(`${target.name} does not hold the same three characters as the rankings row.`);
   const prepared = forTeam;
+  const before = syncedContent(target);
   target.characterIds = ids;
   target.actions = written.map((a) => ({ ...a, id: randomString(12) }));
   // as the page writes it: a resistance table per attribute the team had (Ryan's enemy panel, #775) goes with the old
@@ -138,6 +142,9 @@ export function writePreparedTeam(teams: any[], characters: Record<string, any>,
   if (isGeneratedTeamName(target.name)) target.name = prepared.teamName;
   target.description = prepared.description;
   target.handoffs = prepared.handoffs;
+  // the engine it was read from, as the page stamps it: without it the synced export, once imported, still read as behind
+  if (syncMoved(before, target)) target.syncedAt = Date.now();
+  target.wuwaCalcCommit = WUWA_CALC_COMMIT;
   const saved: string[] = [];
   const skipped: string[] = [];
   if (options.rotations) {
