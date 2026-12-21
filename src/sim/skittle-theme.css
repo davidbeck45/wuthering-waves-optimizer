@@ -282,6 +282,15 @@ html[data-theme-style="light"] .skittle-root .tgrid.hued .trow .c.baseline:not(.
 /* stacked, his grid kept a 360 px column for those boxes beside the search */
 .skittle-root .tclayout.stack .tcfilter-row.note { grid-template-columns: minmax(0, 1fr); }
 .skittle-root .tclayout.stack .tcsearchrow { grid-column: 1; grid-row: auto; }
+/* Team rankings from 768 px up (the phone's sheet keeps the one column above): his column holds the Settings box since
+   his 87afee7, and in one column that box spread across the page (892 px wide at a 1,257 px window, for two switches)
+   with the search under it. His own grid stands again there, the box in its column and the search beside it, in the
+   first row only: his span of four rows is for four boxes, and the three left empty would still cost a gap each (30 px
+   over the table). The Tier list and Roster value have no search, and their boxes keep the full width. */
+@media (min-width: 768px) {
+  .skittle-root .tclayout.stack .tcfilter-row.note:has(> .tcsearchrow) { grid-template-columns: var(--side) minmax(0, 1fr); }
+  .skittle-root .tclayout.stack .tcfilter-row.note > .tcsearchrow { grid-column: 2; grid-row: 1; }
+}
 
 /* The Compare column, re-read by controller.ts `comparePass` as each team's share of the top row (or of the
    pinned one), tinted from neutral at the weakest row to the theme's accent at the best (`--wt-k`, eased) —

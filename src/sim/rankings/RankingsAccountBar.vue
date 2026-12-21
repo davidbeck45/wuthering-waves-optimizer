@@ -1,5 +1,5 @@
 <template>
-  <div ref="barEl" class="wt-account-bar relative z-30 border-b border-base-300 bg-base-100 px-3 py-1.5 text-sm" :class="{ 'wt-account-bar--compact': compact }" data-test-rankings-account-bar>
+  <div ref="barEl" class="wt-account-bar relative z-30 border-b border-base-300 bg-base-100 px-3 py-1.5 text-sm" :class="{ 'wt-account-bar--compact': compact, 'wt-account-bar--open': open }" data-test-rankings-account-bar>
     <!-- consistency-01: the switch Account and My roster carry, so the third page of the three has it too. Not on a phone:
          there the bar is one row and the first screen belongs to the teams (the bottom bar and Tools+ reach the other two) -->
     <PageGroupTabs v-if="!compact" current="rankings" class="wt-rank-group mb-1.5" />
@@ -941,6 +941,14 @@ function forgetView(): void {
 }
 .wt-chips::-webkit-scrollbar {
   display: none;
+}
+/* An open panel stands over Riley's page. The bar is a layer at 30, so a panel's own 40 counts only inside the bar:
+   with his filter column stacked above the table (a window too narrow to fit it beside the table, such as 1,257 px)
+   that column is a sticky layer at 41 (skittle-theme.css), and its Settings box and search drew over the Main DPS /
+   With / Without pickers and the bar's other panels. While a panel is open the bar rises over his layers (the column
+   41, the pinned heading 40, the pinned log bar 42, a cell's handle 43) and stays under the app's own (45 and up). */
+.wt-account-bar--open {
+  z-index: 44;
 }
 .wt-pop {
   position: absolute;
