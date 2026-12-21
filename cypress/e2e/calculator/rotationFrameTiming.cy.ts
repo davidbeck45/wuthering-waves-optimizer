@@ -108,7 +108,7 @@ describe("Team rotation frame timing", () => {
     swapOutOfIntroAndReset();
 
     // No typed duration, so the header's one DPS comes from frame data.
-    cy.get("[data-test-team-rotation-header-dps]").first().should("contain.text", "(frame data)");
+    cy.get("[data-test-team-rotation-header-dps]").first().invoke("text").should("match", /\(frame data(, avg\)|\): [\d,]+ \(avg\))/); // Wuthering Tools+: the basis is named, one bracket at a time
 
     // The summary page: frame-data DPS, and charts timed from frame data.
     cy.get("[data-test-team-rotation-summary-view-summary]").first().click();

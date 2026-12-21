@@ -30,7 +30,7 @@
         {{ t("teamRotations.damageLine", { normal: formatInt(displayDamage(result.total.normalDamage ?? 0)), avg: formatInt(displayDamage(result.total.avgDamage ?? 0)), crit: formatInt(displayDamage(result.total.critDamage ?? 0)) }) }}
       </span>
       <span v-if="headline" class="opacity-70 shrink-0" :title="dpsReadingText(headline)" data-test-team-rotation-header-dps>
-        {{ t(headline.source === "frames" ? "teamRotations.header.dpsFrames" : "teamRotations.header.dps", { n: formatInt(displayDamage(headline.dps.avg)) }) }} ({{ t("results.avg") }})
+        {{ withDpsBasis(t(headline.source === "frames" ? "teamRotations.header.dpsFrames" : "teamRotations.header.dps", { n: formatInt(displayDamage(headline.dps.avg)) }), t("results.avg")) }}
       </span>
       <div class="flex-1 min-w-[100px] max-w-xs">
         <TeamRotationDamageBar :per-character="result.perCharacter" compact />
@@ -91,6 +91,7 @@
 import { dpsReadingText } from "../i18n/ui/labels";
 import { formatInt } from "../i18n/formatNumber"; // Wuthering Tools+: thousands separators in the chosen language's style
 import { useUiText } from "../i18n/ui";
+import { withDpsBasis } from "../sim/display/dpsBasis"; // Wuthering Tools+: one bracket, "(frame data, avg)"
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import TeamRotationDamageBar from "./TeamRotationDamageBar.vue";
 import { displayDamage } from "../utils/numbers";
