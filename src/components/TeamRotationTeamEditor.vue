@@ -491,6 +491,7 @@ import { resolveTeamCharacters } from "../sim/teamContext/resolveTeam"; // Wuthe
 import { autoTeamBuffs } from "../sim/teamContext/autoTeamBuffs"; // Wuthering Tools+
 import AutoTeamBuffsToggle from "../sim/teamContext/AutoTeamBuffsToggle.vue"; // Wuthering Tools+
 import TeamPlusLinks from "../sim/teamLinks/TeamPlusLinks.vue"; // Wuthering Tools+
+import { useEnemyStatusShown } from "../sim/teamsScreen/enemyStatusShown"; // Wuthering Tools+
 import { ref as refPlus, watch as watchPlus } from "vue"; // Wuthering Tools+
 import type { AdvancedBuffOverride } from "./TeamRotationAdvancedBuffRow.vue";
 
@@ -1178,7 +1179,7 @@ const teamElements = computed(() => {
 });
 
 // A negative status is relevant to the team when any teammate's kit uses it (#529).
-const teamStatusRelevance = computed(() => {
+const kitStatusRelevance = computed(() => {
   const kits = [0, 1, 2].map(
     (slot) => ((slotContexts.value[slot]?.chosenChar as { basic?: Record<string, unknown> } | undefined)?.basic ?? {}),
   );
@@ -1191,6 +1192,8 @@ const teamStatusRelevance = computed(() => {
     glacioChafe: any("glacioChafe"),
   };
 });
+// Wuthering Tools+: a status already set on the team's enemy is shown and counted too
+const teamStatusRelevance = useEnemyStatusShown(() => props.teamId, () => team.value?.enemyConfig, () => kitStatusRelevance.value);
 
 const definitionsForSlot = computed(() => {
   const out: Record<number, CharacterCalculationContext["definitions"] | null> = {};
