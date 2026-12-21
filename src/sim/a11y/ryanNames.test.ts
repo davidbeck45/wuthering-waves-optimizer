@@ -79,6 +79,18 @@ describe("patchNames", () => {
     expect(name("#stacks")).toBe("Seraphic Duet stacks"); // a caption beside the slider still joins its card's heading
   });
 
+  it("names the same sliders on the Teams page, and the checkbox that opens its enemy section (#775)", () => {
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      `<div data-test-team-rotation-enemy-collapse><input type="checkbox" id="open" data-test-team-rotation-enemy-collapse-toggle>
+        <div><h3 data-test-team-rotation-enemy-title>Enemy Settings</h3></div>
+        <div><div class="grid"><div class="box"><div class="flex"><span>Enemy Level</span><span>90</span></div><input type="range" id="teamLevel" data-test-enemy-workspace-level-input><button>80</button><button>90</button></div></div></div></div>`,
+    );
+    patchNames(document);
+    expect(name("#teamLevel")).toBe("Enemy Level");
+    expect(name("#open")).toBe("Enemy Settings");
+  });
+
   it("names the inventory card's equipped-on portrait after the character instead of marking it decorative (check-a11y)", () => {
     // InventoryEchoesBrowser's foot: the portrait is the only place the card says who holds the echo
     document.body.insertAdjacentHTML(

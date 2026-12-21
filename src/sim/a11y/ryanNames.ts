@@ -100,9 +100,19 @@ export function patchNames(doc: Document): number {
   for (const toggle of all("input[data-test-workspace-rc-toggle]")) {
     if (label(toggle, text(toggle.parentElement?.querySelector("h4")))) n++;
   }
+  // the Teams page's enemy section (#775): the checkbox that opens it takes its title, open or closed
+  for (const box of all("input[data-test-team-rotation-enemy-collapse-toggle]")) {
+    const part = box.parentElement;
+    if (label(box, text(part?.querySelector("[data-test-team-rotation-enemy-title]") ?? part?.querySelector("[data-test-team-rotation-enemy-summary] > span")))) n++;
+  }
+  // the enemy panel (calculator and Teams): the level slider shares its box with the quick-set buttons, so the rule
+  // below finds no caption
+  for (const slider of all("input[data-test-enemy-workspace-level-input]")) {
+    if (label(slider, text(slider.parentElement?.querySelector("span")))) n++;
+  }
   // other toggles and sliders in the calculator's screens (a buff's on/off, its stacks): the nearest heading, and the
   // caption just before a slider ("Stacks")
-  for (const input of all(".calculations__screens input:is([type=checkbox], [type=range]):not([data-test-workspace-forte-slider], [data-test-workspace-rc-toggle])")) {
+  for (const input of all(":is(.calculations__screens, [data-test-team-rotation-enemy-collapse]) input:is([type=checkbox], [type=range]):not([data-test-workspace-forte-slider], [data-test-workspace-rc-toggle], [data-test-team-rotation-enemy-collapse-toggle], [data-test-enemy-workspace-level-input])")) {
     if (hasName(input)) continue;
     const caption = input.previousElementSibling?.tagName === "SPAN" ? text(input.previousElementSibling) : "";
     // Climb to the nearest box with exactly one heading; stop at a box with several (the heading is another card's).

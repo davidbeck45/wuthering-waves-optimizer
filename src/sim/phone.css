@@ -2626,3 +2626,38 @@ html.wt-ai-docked #wt-app .contain {
     width: max(40px, 2rem);
   }
 }
+
+/* § 50. The shared enemy panel on the Teams page, on a phone (#775, batch 30, 2026-12-20). The enemy type rule above
+       (.calculations__screens) reaches the calculator only. On Teams, at 130 % text, the level and type cards ran
+       4 px past a 412 px screen, and the enemy's name and buttons (min-width 14 rem) scrolled a 360 px page sideways.
+       The boxes may shrink, the four types stand two by two so no name is cut, and the panel's `btn-xs` get
+       § 33's 40 px. */
+@media (max-width: 767px) {
+  [data-test-team-rotation-enemy-collapse] .grid > *,
+  [data-test-team-rotation-enemy-collapse] [data-test-enemy-workspace-identity] .flex-1 {
+    min-width: 0;
+  }
+  [data-test-team-rotation-enemy-collapse] [data-test-enemy-workspace-name] {
+    white-space: normal;
+  }
+  [data-test-team-rotation-enemy-collapse] [data-test-enemy-workspace-type] {
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+  [data-test-team-rotation-enemy-collapse] [data-test-enemy-workspace-type] > .btn {
+    flex: 1 1 40%;
+    min-width: 0;
+    margin: 0;
+    border-radius: var(--rounded-btn, 0.5rem);
+  }
+  [data-test-team-rotation-enemy-collapse] [data-test-enemy-workspace-status-count] {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  [data-test-team-rotation-enemy-collapse] .collapse-content .btn.btn-xs {
+    height: auto;
+    min-height: max(40px, 2rem);
+    max-width: 100%;
+    white-space: normal; /* "Browse enemies" beside the portrait at 360 px */
+  }
+}
