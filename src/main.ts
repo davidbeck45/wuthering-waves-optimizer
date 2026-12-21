@@ -13,7 +13,7 @@ import { createPersistedState } from "pinia-plugin-persistedstate";
 import { runMigrations } from "./migrations";
 import { injectAnalytics } from "./utils/analytics";
 import { i18n } from "./i18n/ui";
-import { useAuth } from "./composables/useAuth";
+import { startSignIn } from "./sim/signIn/startSignIn"; // Wuthering Tools+: Ryan's sign-in is off here (no server settings): no request per page load
 import { installChunkReload, watchPendingRoute } from "./sim/perf/chunkReload"; // Wuthering Tools+: a stale tab reloads once after a deploy
 import { persistStorage } from "./sim/storage/persistGuard"; // Wuthering Tools+
 import { migrateStarredPresets } from "./sim/presets/starredPresets"; // Wuthering Tools+: stars on stock teams follow the 2026-11-04 rename
@@ -140,7 +140,7 @@ installChunkReload(window, Date.now, watchPendingRoute(router));
 installMenuTapGuard(); // Wuthering Tools+ (phone.css § 47 b)
 
 // Who's logged in (ADR 0064); one request, doesn't block the first render.
-useAuth().load();
+startSignIn(); // Wuthering Tools+: useAuth().load() with VITE_SIGN_IN=1; without it nothing is asked
 
 console.time("runMigrations");
 // Upgrade persisted localStorage before Pinia hydrates stores from it

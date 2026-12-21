@@ -43,6 +43,8 @@ function withBannerDismissed(raw: string): string {
 }
 
 Cypress.on("window:before:load", (win) => {
+  // Wuthering Tools+: Ryan's sign-in is off on this site (src/sim/signIn/startSignIn.ts); Ryan's own specs run with it on.
+  if (/(^|\/)cypress\/e2e\/auth\//.test(Cypress.spec.relative.replace(/\\/g, "/"))) (win as unknown as Record<string, unknown>).__wtSignIn = true;
   if (!win.localStorage.getItem("settings")) {
     win.localStorage.setItem(
       "settings",
