@@ -1,20 +1,20 @@
 <template>
   <Teleport to="body">
-    <dialog ref="dialogEl" class="modal share-sheet" data-test-share-sheet @close="onDialogClose">
-      <div v-if="isOpen" class="modal-box share-sheet__box max-w-6xl p-0">
+    <dialog ref="dialogEl" class="modal share-sheet" aria-labelledby="share-sheet-title" data-test-share-sheet @close="onDialogClose">
+      <div v-if="isOpen" class="modal-box share-sheet__box plus-surface max-w-6xl p-0">
         <div class="share-sheet__head flex items-start gap-3 px-5 pt-4 pb-3 border-b border-base-content/10">
           <div class="min-w-0 flex-1">
-            <h3 class="text-lg font-bold leading-tight">{{ title }}</h3>
+            <h3 id="share-sheet-title" class="text-lg font-bold leading-tight">{{ title }}</h3>
             <p class="text-sm text-base-content/70 max-sm:hidden">A picture that carries the {{ source?.kind === "team" ? "team" : "build" }}: drop it on Wuthering Tools+ to load it back exactly.</p>
           </div>
-          <button type="button" class="btn btn-sm btn-ghost btn-square" aria-label="Close" data-test-share-sheet-close @click="close">✕</button>
+          <button type="button" class="plus-btn plus-btn--ghost plus-btn--icon" aria-label="Close" data-test-share-sheet-close @click="close">✕</button>
         </div>
 
         <div class="share-sheet__body grid gap-5 p-5 lg:grid-cols-[minmax(0,1fr)_19rem]">
           <div class="min-w-0">
-            <div v-if="error" class="alert alert-error text-sm" data-test-share-sheet-error>{{ error }}</div>
+            <Notice v-if="error" tone="error" :title="error" role="alert" data-test-share-sheet-error />
             <div v-else-if="!view" class="share-sheet__skeleton rounded-xl bg-base-200 flex items-center justify-center gap-2 text-sm text-base-content/70">
-              <span class="loading loading-spinner loading-sm"></span> Building the card…
+              <span class="plus-spin" aria-hidden="true"></span> Drawing the card
             </div>
             <CardPreview
               v-else
@@ -30,19 +30,18 @@
               :duration="payload?.team?.duration ?? null"
               :max-height="template === 'team' ? 620 : undefined" />
             <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-base-content/60">
-              <span>{{ template === "team" ? "1080 × 1350" : "1200 × 630" }} px · exported at 2×</span>
-              <span v-if="scoring" class="inline-flex items-center gap-1" data-test-share-scoring><span class="loading loading-spinner loading-xs"></span>scoring with the engine…</span>
-              <span v-else-if="showNumbers && !headline && view" data-test-share-no-headline>No engine number: {{ source?.kind === "team" ? "the team has no rotation with all three members set up" : "no rotation scores for this build" }}.</span>
+              <span v-if="scoring" class="inline-flex items-center gap-1" data-test-share-scoring><span class="plus-spin" aria-hidden="true"></span>Working out the damage</span>
+              <span v-else-if="showNumbers && !headline && view" data-test-share-no-headline>No damage figure: {{ source?.kind === "team" ? "the team has no rotation with all three resonators set up" : "no rotation could be scored for this build" }}.</span>
               <span v-if="engineNote && !scoring" class="basis-full" data-test-share-engine-note>{{ SHARE_ENGINE_NOTE }}</span>
             </div>
           </div>
 
           <div class="flex flex-col gap-4 min-w-0">
             <fieldset class="flex flex-col gap-2">
-              <legend class="text-xs font-semibold uppercase tracking-wide text-base-content/60 mb-1">On the card</legend>
+              <legend class="plus-section-title mb-1">On the card</legend>
               <label class="label cursor-pointer justify-start gap-3 py-1">
                 <input v-model="showNumbers" type="checkbox" class="toggle toggle-sm toggle-primary" data-test-share-toggle-numbers />
-                <span class="label-text">Engine numbers</span>
+                <span class="label-text">Damage figures</span>
               </label>
               <label class="label cursor-pointer justify-start gap-3 py-1">
                 <input v-model="showUid" type="checkbox" class="toggle toggle-sm" data-test-share-toggle-uid />
@@ -52,31 +51,27 @@
                 <input v-model="ownerName" type="text" maxlength="24" class="input input-bordered input-sm w-full" placeholder="Name" data-test-share-owner-name />
                 <input v-model="ownerUid" type="text" inputmode="numeric" maxlength="12" class="input input-bordered input-sm w-full" placeholder="UID" data-test-share-owner-uid />
               </div>
-              <div class="join w-full" role="group" aria-label="Card theme">
-                <button type="button" class="btn btn-sm join-item flex-1" :class="cardTheme === 'dark' ? 'btn-primary' : 'btn-ghost bg-base-200'" :aria-pressed="cardTheme === 'dark'" data-test-share-theme="dark" @click="cardTheme = 'dark'">Dark</button>
-                <button type="button" class="btn btn-sm join-item flex-1" :class="cardTheme === 'light' ? 'btn-primary' : 'btn-ghost bg-base-200'" :aria-pressed="cardTheme === 'light'" data-test-share-theme="light" @click="cardTheme = 'light'">Light</button>
-              </div>
+              <SegControl v-model="cardTheme" label="Card colours" block :options="[{ value: 'dark', label: 'Dark' }, { value: 'light', label: 'Light' }]" data-test-share-theme />
             </fieldset>
 
             <div class="flex flex-col gap-2">
-              <span class="text-xs font-semibold uppercase tracking-wide text-base-content/60">Share</span>
-              <button type="button" class="btn btn-primary btn-sm justify-start" :disabled="!ready || busy !== null" data-test-share-download @click="download">
-                <span v-if="busy === 'download'" class="loading loading-spinner loading-xs"></span>
+              <span class="plus-section-title">Send it</span>
+              <button type="button" class="plus-btn plus-btn--primary" :disabled="!ready || busy !== null" data-test-share-download @click="download">
+                <span v-if="busy === 'download'" class="plus-spin" aria-hidden="true"></span>
                 <svg v-else viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14" /></svg>
-                Download PNG
+                Download the picture
               </button>
-              <button v-if="fileShareSupported" type="button" class="btn btn-sm justify-start" :disabled="!ready || busy !== null" data-test-share-native @click="nativeShare">
-                <span v-if="busy === 'share'" class="loading loading-spinner loading-xs"></span>
+              <button v-if="fileShareSupported" type="button" class="plus-btn" :disabled="!ready || busy !== null" data-test-share-native @click="nativeShare">
+                <span v-if="busy === 'share'" class="plus-spin" aria-hidden="true"></span>
                 <svg v-else viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 12h.01M12 5l4 4-4 4M16 9H9a4 4 0 00-4 4v6" /></svg>
                 Share…
               </button>
-              <button type="button" class="btn btn-sm justify-start" :disabled="!link || !ready || busy !== null" data-test-share-copy-link :data-test-share-link-url="link?.url ?? ''" @click="copyLink">
+              <button type="button" class="plus-btn" :disabled="!link || !ready || busy !== null" data-test-share-copy-link :data-test-share-link-url="link?.url ?? ''" @click="copyLink">
                 <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 14a4 4 0 005.66 0l3-3a4 4 0 00-5.66-5.66l-1 1M14 10a4 4 0 00-5.66 0l-3 3a4 4 0 005.66 5.66l1-1" /></svg>
                 Copy link
-                <span v-if="link" class="ml-auto text-xs font-normal text-base-content/60 tabular-nums">{{ link.length.toLocaleString("en-US") }} chars</span>
               </button>
-              <button v-if="clipboardImage" type="button" class="btn btn-sm btn-ghost justify-start" :disabled="!ready || busy !== null" data-test-share-copy-image @click="copyPicture">
-                <span v-if="busy === 'copy'" class="loading loading-spinner loading-xs"></span>
+              <button v-if="clipboardImage" type="button" class="plus-btn plus-btn--ghost" :disabled="!ready || busy !== null" data-test-share-copy-image @click="copyPicture">
+                <span v-if="busy === 'copy'" class="plus-spin" aria-hidden="true"></span>
                 <svg v-else viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 8h11v11H8zM5 16V5h11" /></svg>
                 Copy picture only
               </button>
@@ -84,9 +79,9 @@
 
             <ul class="text-xs text-base-content/70 flex flex-col gap-1.5 list-none p-0 m-0" data-test-share-notes>
               <li v-if="linkNote"><b class="text-base-content">Link:</b> {{ linkNote }}</li>
-              <li><b class="text-base-content">Card:</b> the PNG carries the {{ source?.kind === "team" ? "team, its rotation and all three builds" : "whole build, its buff settings and rotation" }}. Discord and file transfers keep it; Reddit, X and Imgur re-compress images and drop it.</li>
-              <li v-if="clipboardImage"><b class="text-base-content">Copy picture:</b> the clipboard re-encodes images, so a pasted picture has no data in it.</li>
-              <li>Your account key and inventory ids never leave the browser; the UID only appears if you switch it on.</li>
+              <li><b class="text-base-content">Picture:</b> it carries the {{ source?.kind === "team" ? "team, its rotation and all three builds" : "whole build, its buff settings and rotation" }}. Discord and file transfers keep it. Reddit, X and Imgur drop it: send the link there.</li>
+              <li v-if="clipboardImage"><b class="text-base-content">Copy picture:</b> a pasted picture carries no build.</li>
+              <li>Your name and UID are only on the card if you switch them on.</li>
             </ul>
           </div>
         </div>
@@ -106,6 +101,8 @@ import { useSettingsStore } from "../../stores/settings";
 import { useToast } from "../../composables/useToast";
 import { autoTeamBuffs } from "../teamContext/autoTeamBuffs";
 import CardPreview from "./CardPreview.vue";
+import Notice from "../ui/Notice.vue";
+import SegControl from "../ui/SegControl.vue";
 import { buildPayload, characterName, teamPayload, type ShareHeadline, type SharePayload, type ShareRotation, type ShareSource } from "./buildCodec";
 import { cardView, type CardView } from "./cardView";
 import { buildHeadline, teamHeadline } from "./headline";
@@ -194,10 +191,10 @@ watch([showNumbers, owner, headline], () => void refreshLink());
 
 const linkNote = computed(() => {
   if (!payload.value) return "";
-  if (!link.value) return "too long for a chat message even as gear only — share the card instead.";
-  if (link.value.detail === "full") return "carries everything the card does.";
-  if (link.value.detail === "lean") return "gear and buff settings; the rotations and Team Buffs panel only travel in the card (the full link would be " + link.value.fullLength.toLocaleString("en-US") + " characters).";
-  return "gear only (character, weapon, sequence, echoes) — buff settings and rotations travel in the card.";
+  if (!link.value) return "too long for a chat message. Send the picture instead.";
+  if (link.value.detail === "full") return "it carries everything the picture does.";
+  if (link.value.detail === "lean") return "it carries the gear and buff settings. The rotations and team buffs are only in the picture.";
+  return "it carries the gear (resonator, weapon, sequence, echoes). Buff settings and rotations are only in the picture.";
 });
 
 // a newer open() wins: compare tokens, not `source.value === src` (the ref hands back a reactive proxy, never `src`)
@@ -298,7 +295,7 @@ async function download() {
     const { blob, detail } = await renderWithData();
     const name = cardFilename(p);
     downloadBlob(blob, name);
-    showToast(`Saved ${name}${detail === "full" ? "" : ` (${detail} data inside)`}. Drop it on /share to load it back.`, "success", 6000);
+    showToast(`Saved ${name}${detail === "full" ? "" : ", with the gear only"}. Open it on Share & import to load it back.`, "success", 6000);
   } catch (err) {
     showToast(err instanceof Error ? err.message : "The card couldn't be saved.", "error", 6000);
   } finally {
@@ -315,8 +312,8 @@ async function nativeShare() {
     // a short caption: most apps paste the text beside the picture, and the picture already carries the build
     // (the link is one tap away under Copy link)
     const what = p.kind === "team" ? `Team “${teamTitle(p.team?.name, p.team?.characterIds ?? []) || "Team"}”` : `${characterName(p.members[0]?.charId ?? "")}'s build`;
-    const outcome = await shareFile(file, `${what} — drop the picture on ${window.location.origin}/share to load it.`);
-    if (outcome === "needs-tap") showToast("The card is ready — tap Share… once more to send it.", "info", 6000);
+    const outcome = await shareFile(file, `${what}. Drop the picture on ${window.location.origin}/share to load it.`);
+    if (outcome === "needs-tap") showToast("The card is ready. Press Share… once more to send it.", "info", 6000);
   } catch (err) {
     showToast(err instanceof Error ? err.message : "Sharing failed.", "error", 6000);
   } finally {
@@ -329,7 +326,7 @@ async function copyPicture() {
   try {
     // the blob goes in as a promise, so the clipboard write starts inside the click (Safari)
     await copyImage(renderPng(false).then((r) => r.blob));
-    showToast("Picture copied. The clipboard drops the build data — use Download or Share to keep it.", "info", 6000);
+    showToast("Picture copied. It carries no build: use Download or Share for that.", "info", 6000);
   } catch {
     showToast("Your browser wouldn't copy the picture; use Download instead.", "error", 6000);
   } finally {
@@ -341,7 +338,7 @@ async function copyLink() {
   if (!link.value) return;
   try {
     await copyText(link.value.url);
-    showToast(`Link copied (${link.value.length.toLocaleString("en-US")} characters).`, "success");
+    showToast("Link copied.", "success");
   } catch {
     showToast("Couldn't copy the link.", "error");
   }

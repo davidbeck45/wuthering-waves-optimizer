@@ -6,13 +6,14 @@
       <div class="share-team__title-block">
         <div class="share-team__kicker">Team</div>
         <div class="share-team__title" :title="teamName">{{ teamName }}</div>
-        <div class="share-team__muted">{{ teamTierLine(view.teamName) ?? view.members.map((m) => m.name).join(" · ") }}</div>
+        <!-- a generated name is already the members; under a typed one they are listed -->
+        <div v-if="view.teamName && !isGeneratedName(view.teamName)" class="share-team__muted">{{ view.members.map((m) => m.name).join(" · ") }}</div>
       </div>
       <div v-if="showNumbers && headline" class="share-team__headline" data-test-share-card-headline>
-        <div class="share-team__headline-value">{{ compactNumber(headline.value) }}</div>
+        <div class="share-team__headline-value">{{ fmtCompact(headline.value) }}</div>
         <div class="share-team__headline-unit">team {{ headlineLabel(headline) }}</div>
         <div class="share-team__muted share-team__small">
-          <template v-if="loopSeconds">loop {{ loopSeconds }} s · </template>WT+ engine · {{ headline.enemy }}
+          <template v-if="loopSeconds">rotation {{ fmtSeconds(loopSeconds) }} · </template>Wuthering Tools+ · {{ headline.enemy }}
         </div>
       </div>
     </header>
@@ -90,7 +91,7 @@
       <span v-if="owner?.name || owner?.uid" class="share-team__owner">{{ [owner?.name, owner?.uid ? `UID ${owner.uid}` : ""].filter(Boolean).join(" · ") }}</span>
       <span class="share-team__data-mark">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l8-4 8 4-8 4-8-4zm0 5l8 4 8-4M4 17l8 4 8-4" /></svg>
-        Team data inside — drop on /share to load it
+        Team data inside: drop it on /share to load it
       </span>
       <span class="share-team__site">wuthering-tools-plus.vercel.app</span>
     </footer>
@@ -101,8 +102,9 @@
 import { computed, reactive } from "vue";
 import type { ShareHeadline } from "./buildCodec";
 import { ELEMENT_COLOR, type CardView, type MemberView } from "./cardView";
-import { compactNumber, headlineLabel } from "./headline";
-import { teamTierLine } from "../display/teamName";
+import { headlineLabel } from "./headline";
+import { isGeneratedName } from "../display/teamName";
+import { fmtCompact, fmtSeconds } from "../display/format";
 
 const props = defineProps<{
   view: CardView;
@@ -141,8 +143,8 @@ const loopSeconds = computed(() => (seconds.value ? Math.round(seconds.value * 1
 /** A member's part of the team number, in the headline's unit: DPS (damage ÷ the loop) or avg DMG per rotation. */
 function slotFigure(charId: string): string {
   const dmg = props.headline?.perSlot?.[slotOf(charId)] ?? 0;
-  if (props.headline?.metric === "dps" && seconds.value) return `${compactNumber(dmg / seconds.value)} DPS`;
-  return `${compactNumber(dmg)} avg DMG`;
+  if (props.headline?.metric === "dps" && seconds.value) return `${fmtCompact(dmg / seconds.value)} DPS`;
+  return `${fmtCompact(dmg)} damage`;
 }
 function share(m: MemberView): number | null {
   const per = props.headline?.perSlot;
@@ -371,8 +373,9 @@ function share(m: MemberView): number | null {
   font-weight: 800;
   color: var(--accent);
 }
-/* yellow / green accents on white: darken text set in the accent colour */
-[data-theme="light"] .share-team__share-pct {
+/* yellow / green accents on white: darken text set in the accent colour. Keyed on the card's own root: a bare
+   [data-theme="light"] also matches the page's <html> */
+.share-team[data-theme="light"] .share-team__share-pct {
   color: color-mix(in srgb, var(--accent) 62%, #000);
 }
 .share-team__bar {
@@ -503,10 +506,10 @@ function share(m: MemberView): number | null {
 .share-tone-2 { color: #60a5fa; }
 .share-tone-3 { color: #c084fc; }
 .share-tone-4 { color: #fbbf24; }
-[data-theme="light"] .share-tone-1 { color: #047857; }
-[data-theme="light"] .share-tone-2 { color: #1d4ed8; }
-[data-theme="light"] .share-tone-3 { color: #7e22ce; }
-[data-theme="light"] .share-tone-4 { color: #b45309; }
+.share-team[data-theme="light"] .share-tone-1 { color: #047857; }
+.share-team[data-theme="light"] .share-tone-2 { color: #1d4ed8; }
+.share-team[data-theme="light"] .share-tone-3 { color: #7e22ce; }
+.share-team[data-theme="light"] .share-tone-4 { color: #b45309; }
 .share-team__footer {
   display: flex;
   align-items: center;
@@ -541,7 +544,5 @@ function share(m: MemberView): number | null {
 }
 .share-team__site {
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 </style>

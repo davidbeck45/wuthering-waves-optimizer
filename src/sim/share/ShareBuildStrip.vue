@@ -8,7 +8,7 @@
     <svg viewBox="0 0 24 24" class="size-5 shrink-0 text-primary" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7l8-4 8 4-8 4-8-4zm0 5l8 4 8-4M4 17l8 4 8-4" /></svg>
     <div class="min-w-0 flex-1 text-sm">
       <span class="font-semibold">Share a card that carries this build</span>
-      <span class="text-base-content/70 max-sm:block"> — anyone (or your phone) can drop it on Wuthering Tools+ to load it exactly.</span>
+      <span class="text-base-content/70 max-sm:block"> Anyone can drop it on Wuthering Tools+ to load it exactly.</span>
     </div>
     <div class="flex flex-wrap items-center gap-2">
       <RouterLink :to="{ path: '/build-history', query: { char: character } }" class="btn btn-sm btn-ghost" title="Earlier versions of this build: compare and restore" data-test-share-strip-history>Build history</RouterLink>

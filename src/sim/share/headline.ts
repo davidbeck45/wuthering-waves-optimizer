@@ -5,6 +5,8 @@ import { applyBuildFields, omitBuildMetadata } from "../../characters/buildField
 import { calcTeamRotationDamage } from "../../calculator/teamRotation";
 import { RANKING_ENEMY, rotationCandidates, scoreRotation } from "../myRankings/rankRoster";
 import { resolveTeamCharacters } from "../teamContext/resolveTeam";
+import { DMG_ROT, DPS } from "../display/terms";
+import { parsePresetName } from "../presets/presetName";
 import { buildFieldsFromMember, inlineEchoSlotsOf, type SharePayload, type ShareHeadline, type ShareRotation } from "./buildCodec";
 
 export const HEADLINE_ENEMY = "Lv 100 · 20% RES";
@@ -93,18 +95,18 @@ export async function teamHeadline(team: Record<string, any>, characters: Record
   }
 }
 
-/** "1.23M", "456.7K", "9,876" — for a card, where width is tight. */
-export function compactNumber(value: number): string {
-  if (!Number.isFinite(value)) return "—";
-  const abs = Math.abs(value);
-  if (abs >= 1e9) return `${(value / 1e9).toFixed(2)}B`;
-  if (abs >= 1e6) return `${(value / 1e6).toFixed(2)}M`;
-  if (abs >= 1e4) return `${(value / 1e3).toFixed(1)}K`;
-  return Math.round(value).toLocaleString("en-US");
+export function headlineLabel(h: ShareHeadline): string {
+  return h.metric === "dps" ? DPS : DMG_ROT;
 }
 
-export function headlineLabel(h: ShareHeadline): string {
-  return h.metric === "dps" ? "DPS" : "avg DMG / rotation";
+/**
+ * The rotation behind the number, as a card prints it. A wuwa_calc name also carries the investment the rotation was
+ * written at ("Xuanling S6R3 Azure Oath R3 · …"), which read as the player's own beside their real rank: the card
+ * keeps the resonator and the teammates, and the gear is the build it already shows.
+ */
+export function headlineRotation(h: ShareHeadline): string {
+  const parts = parsePresetName(h.rotationName);
+  return parts.generated && parts.title ? parts.title : h.rotationName;
 }
 
 /**

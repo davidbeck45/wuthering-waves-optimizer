@@ -35,11 +35,11 @@
         </div>
         <div v-if="showNumbers && headline" class="share-post__headline" data-test-share-card-headline>
           <div class="share-post__headline-row">
-            <span class="share-post__headline-value">{{ compactNumber(headline.value) }}</span>
+            <span class="share-post__headline-value">{{ fmtCompact(headline.value) }}</span>
             <span class="share-post__headline-unit">{{ headlineLabel(headline) }}</span>
           </div>
-          <div class="share-post__headline-rotation" :title="headline.rotationName">{{ headline.rotationName }}</div>
-          <div class="share-post__muted share-post__small">WT+ engine · {{ headline.enemy }}</div>
+          <div class="share-post__headline-rotation" data-test-share-card-rotation>{{ headlineRotation(headline) }}</div>
+          <div class="share-post__muted share-post__small">Wuthering Tools+ · {{ headline.enemy }}</div>
         </div>
       </div>
 
@@ -110,7 +110,8 @@ import { computed, ref, watch } from "vue";
 import type { ShareHeadline } from "./buildCodec";
 import { ELEMENT_COLOR, type MemberView } from "./cardView";
 import { ECHO_CV_MAX as CV_MAX } from "../../echoes/stats";
-import { compactNumber, headlineLabel } from "./headline";
+import { headlineLabel, headlineRotation } from "./headline";
+import { fmtCompact } from "../display/format";
 
 const props = defineProps<{
   view: MemberView;
@@ -343,8 +344,10 @@ const artSrc = computed(() => (artFailed.value || !props.view.art ? props.view.h
   height: 18px;
   flex: none;
 }
-[data-theme="light"] .share-post__stat-icon,
-[data-theme="light"] .share-post__sub img {
+/* keyed on the card's own root: a bare [data-theme="light"] also matches the page's <html>, and a dark card made on
+   the light theme had unreadable figures in the exported picture */
+.share-post[data-theme="light"] .share-post__stat-icon,
+.share-post[data-theme="light"] .share-post__sub img {
   filter: invert(1);
 }
 .share-post__stat-label {
@@ -515,10 +518,10 @@ const artSrc = computed(() => (artFailed.value || !props.view.art ? props.view.h
 .share-tone-2 { color: #60a5fa; }
 .share-tone-3 { color: #c084fc; }
 .share-tone-4 { color: #fbbf24; }
-[data-theme="light"] .share-tone-1 { color: #047857; }
-[data-theme="light"] .share-tone-2 { color: #1d4ed8; }
-[data-theme="light"] .share-tone-3 { color: #7e22ce; }
-[data-theme="light"] .share-tone-4 { color: #b45309; }
+.share-post[data-theme="light"] .share-tone-1 { color: #047857; }
+.share-post[data-theme="light"] .share-tone-2 { color: #1d4ed8; }
+.share-post[data-theme="light"] .share-tone-3 { color: #7e22ce; }
+.share-post[data-theme="light"] .share-tone-4 { color: #b45309; }
 
 .share-post__footer {
   display: flex;
@@ -580,7 +583,5 @@ const artSrc = computed(() => (artFailed.value || !props.view.art ? props.view.h
 }
 .share-post__site {
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 </style>

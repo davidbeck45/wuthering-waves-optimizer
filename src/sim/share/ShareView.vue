@@ -1,7 +1,7 @@
 <template>
   <Nav cur-page="share" :disable-mobile-nav="true"></Nav>
   <div
-    class="share-page plus-page"
+    class="share-page plus-page plus-stack"
     data-test-share-page
     @dragenter.prevent="onDragEnter"
     @dragover.prevent
@@ -9,15 +9,15 @@
     @drop.prevent="onDrop">
     <PlusPageHeader
       title="Share & import builds"
-      intro="Cards from Wuthering Tools+ carry the build itself, hidden in the PNG: drop one here and it loads exactly, no screenshot reading. Links do the same in a URL. Nothing goes through a server." />
+      intro="Send a build or a team as a picture or a link, and load one that someone sent you." />
 
     <!-- a card or link is loaded: what it is, and what importing it would add -->
-    <section v-if="loaded" class="mb-6" data-test-share-import-preview>
+    <section v-if="loaded" data-test-share-import-preview>
       <div class="flex flex-wrap items-center gap-2 mb-3">
-        <h2 class="text-lg font-bold">{{ loaded.payload.kind === "team" ? `Shared team · ${loaded.payload.team?.name ?? ""}` : `Shared build · ${memberNames}` }}</h2>
-        <span class="badge badge-outline gap-1" data-test-share-origin>{{ originLabel }}</span>
-        <span v-if="loaded.payload.detail !== 'full'" class="badge badge-ghost">{{ loaded.payload.detail === "lean" ? "gear + buff settings" : "gear only" }}</span>
-        <button type="button" class="btn btn-sm btn-ghost ml-auto" data-test-share-reset @click="reset">Load another</button>
+        <h2 class="plus-section-title">{{ loaded.payload.kind === "team" ? `Shared team · ${loaded.payload.team?.name ?? ""}` : `Shared build · ${memberNames}` }}</h2>
+        <span class="plus-tag" data-test-share-origin>{{ originLabel }}</span>
+        <span v-if="loaded.payload.detail !== 'full'" class="plus-tag">{{ loaded.payload.detail === "lean" ? "gear and buff settings" : "gear only" }}</span>
+        <button type="button" class="plus-btn plus-btn--ghost ml-auto" data-test-share-reset @click="reset">Load another</button>
       </div>
 
       <div class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
@@ -29,7 +29,7 @@
             {{ previewNote }}
           </div>
           <div v-else-if="!loadedView" class="share-page__skeleton rounded-xl bg-base-200 flex items-center justify-center gap-2 text-sm text-base-content/70">
-            <span class="loading loading-spinner loading-sm"></span> Rendering the card…
+            <span class="plus-spin" aria-hidden="true"></span> Drawing the card
           </div>
           <CardPreview
             v-else
@@ -48,11 +48,11 @@
 
         <aside class="flex flex-col gap-3 min-w-0">
           <div v-if="loaded.readOnly" role="status" class="rounded-box border border-warning/50 bg-warning/10 p-3 text-sm" data-test-share-readonly>
-            This card comes from a newer Wuthering Tools+ (format v{{ loaded.newerVersion }}). You can look at it, but importing needs the newer app — reload the page to update.
+            This card comes from a newer Wuthering Tools+ (format v{{ loaded.newerVersion }}). You can look at it, but importing needs the newer app: reload the page to update.
           </div>
 
           <template v-if="!applied">
-            <div class="rounded-box border border-base-content/10 bg-base-200/50 p-4 flex flex-col gap-3" data-test-share-merge-plan>
+            <div class="plus-card flex flex-col gap-3" data-test-share-merge-plan>
               <h3 class="font-semibold">What “Add to my account” does</h3>
               <div v-for="m in plan?.members ?? []" :key="m.charId" class="flex gap-3" :data-test-share-plan-member="m.charId">
                 <img v-if="m.status !== 'skip'" :src="headshot(m.charId)" alt="" class="size-11 rounded-lg bg-base-300 shrink-0 object-cover" />
@@ -90,11 +90,11 @@
               </ul>
               <div v-if="plan?.blockers.length" class="text-sm text-error">{{ plan.blockers[0] }}</div>
               <div class="flex flex-wrap gap-2">
-                <button type="button" class="btn btn-primary btn-sm" :disabled="!plan?.canApply || applying" data-test-share-import-confirm @click="confirmImport">
-                  <span v-if="applying" class="loading loading-spinner loading-xs"></span>
+                <button type="button" class="plus-btn plus-btn--primary" :disabled="!plan?.canApply || applying" data-test-share-import-confirm @click="confirmImport">
+                  <span v-if="applying" class="plus-spin" aria-hidden="true"></span>
                   Add to my account
                 </button>
-                <button type="button" class="btn btn-ghost btn-sm" data-test-share-import-discard @click="reset">Discard</button>
+                <button type="button" class="plus-btn plus-btn--ghost" data-test-share-import-discard @click="reset">Discard</button>
               </div>
             </div>
           </template>
@@ -103,13 +103,13 @@
             <span class="font-semibold">Added to your account.</span>
             <ul class="list-disc pl-5">
               <li v-for="b in applied.builds" :key="b.buildId">
-                {{ nameOf(b.charId) }}: “{{ b.buildName }}”{{ b.newCharacter ? " (new character, active)" : " — switch to it under Builds in the calculator" }}
+                {{ nameOf(b.charId) }}: “{{ b.buildName }}”{{ b.newCharacter ? " (new resonator, active)" : ". Switch to it under Builds in the calculator" }}
               </li>
               <li v-if="applied.team">Team “{{ applied.team }}” in Team Rotations</li>
             </ul>
             <div class="flex flex-wrap gap-2">
-              <button type="button" class="btn btn-sm" data-test-share-open-calculator @click="openCalculator(applied.builds[0]?.charId)">Open {{ nameOf(applied.builds[0]?.charId) }} in the calculator</button>
-              <RouterLink v-if="applied.team" to="/teams" class="btn btn-sm">Open Team Rotations</RouterLink>
+              <button type="button" class="plus-btn plus-btn--primary" data-test-share-open-calculator @click="openCalculator(applied.builds[0]?.charId)">Open {{ nameOf(applied.builds[0]?.charId) }} in the calculator</button>
+              <RouterLink v-if="applied.team" to="/teams" class="plus-btn">Open Team Rotations</RouterLink>
             </div>
           </div>
         </aside>
@@ -117,10 +117,10 @@
     </section>
 
     <div class="grid gap-4 md:grid-cols-2">
-      <section class="rounded-box border border-base-content/10 bg-base-200/40 p-4 flex flex-col gap-3 min-w-0" data-test-share-import-panel>
-        <h2 class="font-bold">Load a shared card</h2>
+      <section class="plus-card flex flex-col gap-3 min-w-0" data-test-share-import-panel>
+        <h2 class="plus-section-title">Load a shared card</h2>
         <label
-          class="share-page__drop flex flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed px-4 py-7 text-center cursor-pointer transition-colors"
+          class="share-page__drop flex flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed px-4 py-4 sm:py-7 text-center cursor-pointer transition-colors"
           :class="dragging ? 'border-primary bg-primary/10' : 'border-base-content/20 hover:border-primary/60 hover:bg-base-200'"
           data-test-share-dropzone>
           <svg viewBox="0 0 24 24" class="size-8 text-primary" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 16v3h16v-3M12 4v11m0-11l-4 4m4-4l4 4" /></svg>
@@ -128,7 +128,7 @@
             <template v-if="reading">Reading…</template>
             <template v-else><span class="max-sm:hidden">Drop a card image here</span><span class="sm:hidden">Choose a card image</span></template>
           </span>
-          <span class="text-sm text-base-content/70"><span class="max-sm:hidden">or click to choose a file · paste an image with Ctrl+V</span><span class="sm:hidden">from your photos or files</span></span>
+          <span class="text-sm text-base-content/70"><span class="max-sm:hidden">or choose a file, or paste one with Ctrl+V</span><span class="sm:hidden">from your photos or files</span></span>
           <input type="file" accept="image/png,image/*" class="sr-only" data-test-share-file-input @change="onFile" />
         </label>
         <form class="join w-full" @submit.prevent="openLink">
@@ -137,10 +137,10 @@
             type="text"
             inputmode="url"
             class="input input-bordered input-sm join-item flex-1 min-w-0"
-            placeholder="…or paste a share link"
+            placeholder="Or paste a share link"
             aria-label="Share link"
             data-test-share-link-input />
-          <button type="submit" class="btn btn-sm btn-primary join-item" :disabled="!linkText.trim()" data-test-share-link-open>Open</button>
+          <button type="submit" class="btn btn-sm join-item" :disabled="!linkText.trim()" data-test-share-link-open>Open</button>
         </form>
         <div v-if="readError" role="alert" class="flex gap-3 rounded-box border border-warning/50 bg-warning/10 p-3 text-sm" data-test-share-read-error>
           <svg viewBox="0 0 24 24" class="size-5 shrink-0 text-warning mt-0.5" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.3 3.9L2.4 18a2 2 0 001.7 3h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z" /></svg>
@@ -153,55 +153,54 @@
         </div>
       </section>
 
-      <section class="rounded-box border border-base-content/10 bg-base-200/40 p-4 flex flex-col gap-3 min-w-0" data-test-share-export-panel>
-        <h2 class="font-bold">Share from your account</h2>
+      <section class="plus-card flex flex-col gap-3 min-w-0" data-test-share-export-panel>
+        <h2 class="plus-section-title">Share from your account</h2>
         <p v-if="!roster.length" class="text-sm text-base-content/70" data-test-share-empty>
-          No character is set up yet (a weapon equipped). Build one in the calculator, or import your data under Settings, then come back to share it.
+          No resonator is set up yet. Give one a weapon in the calculator, or restore your backup, then share it here.
         </p>
         <template v-else>
           <div class="flex flex-col gap-1.5">
-            <span class="text-xs font-semibold uppercase tracking-wide text-base-content/60">A build</span>
-            <div class="flex flex-wrap gap-2">
-              <select v-model="pickChar" class="select select-bordered select-sm flex-1 min-w-[9rem]" aria-label="Character" data-test-share-pick-character>
+            <span class="share-page__label">A build</span>
+            <div class="share-page__row">
+              <select v-model="pickChar" class="select select-bordered select-sm w-full min-w-0" aria-label="Resonator" data-test-share-pick-character>
                 <option v-for="c in roster" :key="c.key" :value="c.key">{{ c.name }} · S{{ c.sequence }}</option>
               </select>
-              <select v-if="builds.length > 1" v-model="pickBuild" class="select select-bordered select-sm flex-1 min-w-[9rem]" aria-label="Build" data-test-share-pick-build>
+              <select v-if="builds.length > 1" v-model="pickBuild" class="select select-bordered select-sm w-full min-w-0" aria-label="Build" data-test-share-pick-build>
                 <option v-for="b in builds" :key="b.id" :value="b.id">{{ b.name }}{{ b.active ? " (active)" : "" }}</option>
               </select>
-              <button type="button" class="btn btn-sm btn-primary" :disabled="!pickChar" data-test-share-open-build @click="openBuild">Share build…</button>
+              <button type="button" class="plus-btn plus-btn--primary share-page__go" :disabled="!pickChar" data-test-share-open-build @click="openBuild">Share build…</button>
             </div>
           </div>
           <div class="flex flex-col gap-1.5">
-            <span class="text-xs font-semibold uppercase tracking-wide text-base-content/60">A team</span>
-            <div v-if="teamOptions.length" class="flex flex-wrap gap-2">
-              <select v-model="pickTeam" class="select select-bordered select-sm flex-1 min-w-[9rem] max-w-full" aria-label="Team" data-test-share-pick-team>
+            <span class="share-page__label">A team</span>
+            <div v-if="teamOptions.length" class="share-page__row">
+              <select v-model="pickTeam" class="select select-bordered select-sm w-full min-w-0" aria-label="Team" data-test-share-pick-team>
                 <option v-for="t in teamOptions" :key="t.id" :value="t.id">{{ teamOptionLabel(t) }}</option>
               </select>
-              <button type="button" class="btn btn-sm" :disabled="!pickTeam" data-test-share-open-team @click="openTeam">Share team…</button>
+              <button type="button" class="plus-btn share-page__go" :disabled="!pickTeam" data-test-share-open-team @click="openTeam">Share team…</button>
             </div>
-            <p v-else class="text-sm text-base-content/60">No saved team has a member set up yet.</p>
+            <p v-else class="text-sm text-base-content/60">No saved team has a resonator set up yet.</p>
           </div>
           <div class="flex flex-col gap-1.5" data-test-share-roster-choice>
-            <span class="text-xs font-semibold uppercase tracking-wide text-base-content/60">Your whole roster</span>
+            <span class="share-page__label">Your whole roster</span>
             <div class="flex flex-wrap items-center gap-2">
               <RosterShareButton label="Share my roster…" />
-              <span class="text-xs text-base-content/60">A picture only: every set-up resonator and the best team of your three strongest main DPS.</span>
+              <span class="text-xs text-base-content/60">One picture of every resonator you have set up.</span>
             </div>
           </div>
         </template>
       </section>
     </div>
 
-    <details class="mt-5 text-sm text-base-content/75 max-w-3xl">
-      <summary class="cursor-pointer font-semibold text-base-content">How share cards work</summary>
-      <ul class="list-disc pl-5 mt-2 flex flex-col gap-1">
-        <li>A card is a normal PNG with the build (character, weapon, echoes with every substat, buff settings, the rotation behind the number) in a text chunk. Image viewers ignore it; this page reads it.</li>
-        <li>Discord attachments, e-mail, cloud drives and AirDrop keep the file as it is. Reddit, X and Imgur re-compress uploads, which drops the data — share the link there.</li>
-        <li>Importing only adds: a new build (your active one stays), echoes you don't own yet, and for a team a new saved team. Characters or gear this app doesn't have yet are skipped and named.</li>
-        <li>The number on a card is this app's engine on the sharer's build: the best of its rotations against a level-100 enemy with 20% resistance (the /my-rankings target).</li>
+    <Fold title="How share cards work">
+      <ul class="plus-prose list-disc pl-5 flex flex-col gap-1">
+        <li>A card is a normal picture with the build inside it: resonator, weapon, echoes with every substat, buff settings and the rotation behind the figure. This page reads it back exactly. Nothing goes through a server.</li>
+        <li>Discord attachments, e-mail, cloud drives and AirDrop keep the file as it is. Reddit, X and Imgur shrink pictures, which drops the build: share the link there.</li>
+        <li>Importing only adds: a new build (your active one stays), echoes you don't own yet, and for a team a new saved team. Resonators or gear this app doesn't have yet are skipped and named.</li>
+        <li>The figure on a card is this app's calculator on the sender's build: the best of its rotations against a level 100 enemy with 20% resistance, as on My roster rankings.</li>
         <li>Cards from <a href="https://github.com/DJ12421/Tacet-Lab" target="_blank" rel="noopener" class="link">Tacet Lab</a> load too (gear only); its card format is read with credit, GPL-3.0.</li>
       </ul>
-    </details>
+    </Fold>
 
     <div v-if="dragging" class="share-page__overlay pointer-events-none fixed inset-0 z-40 flex items-center justify-center bg-base-100/70 backdrop-blur-sm">
       <div class="rounded-2xl border-2 border-dashed border-primary bg-base-100 px-8 py-6 text-lg font-semibold shadow-xl">Drop the card to load it</div>
@@ -229,12 +228,14 @@ import ShareSheet from "./ShareSheet.vue";
 import RosterShareButton from "./RosterShareButton.vue";
 import { isKnownCharacter, type SharePayload } from "./buildCodec";
 import { cardView, type CardView } from "./cardView";
-import { compactNumber, verifyBuildHeadline } from "./headline";
+import { fmtCompact } from "../display/format";
+import { verifyBuildHeadline } from "./headline";
 import { readShareLink, fragmentOf } from "./link";
 import { applyImport, planImport, type EchoMatch, type ImportPlan } from "./mergePreview";
 import { mainEchoesData } from "../../echoes/index";
 import { readCardFile, type CardRead } from "./readCard";
 import PlusPageHeader from "../ui/PlusPageHeader.vue";
+import Fold from "../ui/Fold.vue";
 import { scrollBehavior } from "../a11y/shellA11y"; // smooth unless the system asks for less motion
 import { teamTierLine, teamTitle } from "../display/teamName";
 
@@ -310,8 +311,8 @@ const verifyLine = computed(() => {
   if (!h || verified.value === null) return "";
   const same = Math.abs(verified.value - h.value) <= Math.max(1, h.value * 0.0005);
   return same
-    ? `Checked here: this app's engine reads ${compactNumber(verified.value)} on the card's own build and rotation — the same as the card.`
-    : `Checked here: this app reads ${compactNumber(verified.value)} on the card's build and rotation; the card says ${compactNumber(h.value)}. The app version the card was made with (${loaded.value?.payload.app ?? "unknown"}) or a setting that doesn't travel in the card explains the gap.`;
+    ? `Checked here: this app's calculator reads ${fmtCompact(verified.value)} on the card's own build and rotation, the same as the card.`
+    : `Checked here: this app reads ${fmtCompact(verified.value)} on the card's build and rotation; the card says ${fmtCompact(h.value)}. The app version the card was made with (${loaded.value?.payload.app ?? "unknown"}) or a setting that doesn't travel in the card explains the gap.`;
 });
 
 // a newer read wins: a slow render or engine check from an earlier card never lands on a later one
@@ -527,6 +528,29 @@ function echoChipText(e: EchoMatch): string {
 <style scoped>
 .share-page__skeleton {
   aspect-ratio: 1200 / 630;
+}
+.share-page__label {
+  font-size: var(--plus-fs-small);
+  font-weight: 600;
+  color: oklch(var(--bc) / 0.7);
+}
+/* the choice and its button share one line, the buttons under each other at one width */
+.share-page__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem;
+}
+.share-page__row > select + select {
+  grid-column: 1;
+}
+.share-page__go {
+  grid-column: 2;
+  grid-row: 1;
+}
+@media (min-width: 640px) {
+  .share-page__go {
+    min-width: 8rem;
+  }
 }
 /* the paste box's placeholder ("…or paste a share link") whole at 360 px and 130 % text: the box and its Open button
    give up some of their side padding below 640 px */

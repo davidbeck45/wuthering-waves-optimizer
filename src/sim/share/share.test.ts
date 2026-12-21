@@ -19,7 +19,7 @@ import {
 } from "./buildCodec";
 import { decodeFragment, encodeFragment, fragmentOf, LINK_LIMIT, readShareLink, shareLink } from "./link";
 import { applyImport, echoFingerprint, planImport, sharedBuildName } from "./mergePreview";
-import { buildHeadline, charactersWithBuild } from "./headline";
+import { buildHeadline, charactersWithBuild, headlineLabel, headlineRotation } from "./headline";
 import { withFrameFallback } from "./capture";
 import { RANKING_ENEMY, scoreRotation } from "../myRankings/rankRoster";
 
@@ -429,6 +429,13 @@ describe("capture", () => {
 });
 
 describe("headline", () => {
+  it("names the rotation on a card without the investment it was written at; a typed name stays as typed", () => {
+    const named = (rotationName: string) => headlineRotation({ metric: "dps", value: 1, avgDamage: 1, dps: 1, rotationName, source: "wuwa_calc", enemy: "" });
+    expect(named("Aemeath S6 Everbright Polestar R3 · Mornye + Lynae · S6R3 (wuwa_calc)")).toBe("Aemeath · Mornye + Lynae");
+    expect(named("My burst opener")).toBe("My burst opener");
+    expect(headlineLabel({ metric: "dpr", value: 1, avgDamage: 1, dps: null, rotationName: "", source: "", enemy: "" })).toBe("damage per rotation");
+  });
+
   it("scores the build's best rotation at /my-rankings' enemy", async () => {
     const h = await buildHeadline("Cartethyia", characters, echoes);
     expect(h).not.toBeNull();

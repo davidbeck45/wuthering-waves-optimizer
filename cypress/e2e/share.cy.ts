@@ -27,7 +27,7 @@ function openBuildSheet() {
   // (DaisyUI's dialog reports opacity 0 to Cypress while it fades in, as in echoScanBatch.cy.ts: assert existence)
   cy.get("[data-test-share-sheet] [data-test-share-post-card]", { timeout: 30000 }).should("exist");
   // the engine number lands once the best rotation is scored
-  cy.get("[data-test-share-sheet] [data-test-share-card-headline]", { timeout: 60000 }).should("contain.text", "avg DMG / rotation");
+  cy.get("[data-test-share-sheet] [data-test-share-card-headline]", { timeout: 60000 }).should("contain.text", "damage per rotation");
 }
 
 describe("share cards", () => {
@@ -90,6 +90,32 @@ describe("share cards", () => {
       });
     });
   });
+
+  // the picture leaves the site, so its colours are its own: a dark card made on a light page had the light theme's dark
+  // ink on its substats (2.4 : 1), because the rule matched the page's <html> as well as the card
+  for (const [site, card, ink] of [
+    ["light", "dark", ["rgb(52, 211, 153)", "rgb(96, 165, 250)", "rgb(192, 132, 252)", "rgb(251, 191, 36)"]],
+    ["dark", "light", ["rgb(4, 120, 87)", "rgb(29, 78, 216)", "rgb(126, 34, 206)", "rgb(180, 83, 9)"]],
+  ] as const) {
+    it(`draws a ${card} card the same on the ${site} theme`, () => {
+      visitV3("/share", account);
+      cy.get("[data-test-share-page]").should("be.visible");
+      openBuildSheet();
+      cy.get(`[data-test-share-theme] [data-test-seg-option="${card}"]`).click();
+      cy.document().then((doc) => doc.documentElement.setAttribute("data-theme", site));
+      cy.get(`[data-test-share-post-card][data-theme="${card}"]`).should(($card) => {
+        const win = $card[0].ownerDocument.defaultView!;
+        const values = [...$card[0].querySelectorAll('[class*="share-tone-"]')];
+        expect(values.length).to.be.greaterThan(20);
+        for (const el of values) {
+          const tone = Number(/share-tone-(\d)/.exec(el.className)![1]);
+          expect(win.getComputedStyle(el).color, `tone ${tone}`).to.equal(ink[tone - 1]);
+        }
+        const icon = $card[0].querySelector(".share-post__stat-icon")!;
+        expect(win.getComputedStyle(icon).filter).to.equal(card === "light" ? "invert(1)" : "none");
+      });
+    });
+  }
 
   it("round-trips a build through a link into an empty account", () => {
     visitV3("/share", account);

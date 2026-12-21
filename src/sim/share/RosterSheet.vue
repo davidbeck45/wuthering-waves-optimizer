@@ -1,18 +1,18 @@
 <template>
   <Teleport to="body">
     <dialog ref="dialogEl" class="modal share-sheet" aria-labelledby="roster-sheet-title" data-test-roster-sheet @close="onDialogClose">
-      <div v-if="isOpen" class="modal-box roster-sheet__box max-w-6xl p-0">
+      <div v-if="isOpen" class="modal-box roster-sheet__box plus-surface max-w-6xl p-0">
         <div class="roster-sheet__head flex items-start gap-3 px-5 pt-4 pb-3 border-b border-base-content/10">
           <div class="min-w-0 flex-1">
             <h3 id="roster-sheet-title" class="text-lg font-bold leading-tight">Share my roster</h3>
             <p class="text-sm text-base-content/70" data-test-roster-sheet-picture-only>A picture of every set-up resonator. Unlike a build card it carries no data to load back.</p>
           </div>
-          <button type="button" class="btn btn-sm btn-ghost btn-square" aria-label="Close" data-test-roster-sheet-close @click="close">✕</button>
+          <button type="button" class="plus-btn plus-btn--ghost plus-btn--icon" aria-label="Close" data-test-roster-sheet-close @click="close">✕</button>
         </div>
 
         <div class="roster-sheet__body grid gap-5 p-5 lg:grid-cols-[minmax(0,1fr)_19rem]">
           <div class="min-w-0">
-            <p v-if="!model.tiles.length && !hasOwned" class="alert text-sm" data-test-roster-sheet-empty>No resonator is set up yet (a weapon equipped). Build one in the calculator, or import your data under Settings.</p>
+            <p v-if="!model.tiles.length && !hasOwned" class="alert text-sm" data-test-roster-sheet-empty>No resonator is set up yet: give one a weapon in the calculator, or import your data under Settings.</p>
             <div ref="box" class="roster-preview" data-test-roster-preview>
               <div class="roster-preview__frame" :style="{ width: `${ROSTER_CARD_WIDTH * scale}px`, height: `${cardHeight * scale}px` }">
                 <div ref="cardBox" class="roster-preview__card" :style="{ transform: `scale(${scale})` }" role="img" :aria-label="altText">
@@ -21,15 +21,15 @@
               </div>
             </div>
             <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-base-content/60">
-              <span data-test-roster-size>{{ ROSTER_CARD_WIDTH }} × {{ cardHeight }} px · exported at 2×</span>
-              <span v-if="ranking === undefined" class="inline-flex items-center gap-1"><span class="loading loading-spinner loading-xs"></span>reading the team figures…</span>
-              <span v-else-if="scoring" class="inline-flex items-center gap-1" role="status" data-test-roster-sheet-scoring><span class="loading loading-spinner loading-xs"></span>My account is still scoring your teams: their figures appear here when it finishes</span>
+              <span data-test-roster-size>{{ ROSTER_CARD_WIDTH }} × {{ cardHeight }} px</span>
+              <span v-if="ranking === undefined" class="inline-flex items-center gap-1"><span class="plus-spin" aria-hidden="true"></span>Reading the team figures</span>
+              <span v-else-if="scoring" class="inline-flex items-center gap-1" role="status" data-test-roster-sheet-scoring><span class="plus-spin" aria-hidden="true"></span>My account is still scoring your teams: their figures appear here when it finishes</span>
             </div>
           </div>
 
           <div class="flex flex-col gap-4 min-w-0">
             <fieldset class="flex flex-col gap-2">
-              <legend class="text-xs font-semibold uppercase tracking-wide text-base-content/60 mb-1">On the card</legend>
+              <legend class="plus-section-title mb-1">On the card</legend>
               <label class="flex flex-col gap-1">
                 <span class="label-text">Title (optional)</span>
                 <input v-model="options.title" type="text" maxlength="60" class="input input-bordered input-sm w-full" placeholder="e.g. My account, November" data-test-roster-title />
@@ -49,19 +49,19 @@
             </fieldset>
 
             <div class="flex flex-col gap-2">
-              <span class="text-xs font-semibold uppercase tracking-wide text-base-content/60">Share</span>
-              <button type="button" class="btn btn-primary btn-sm justify-start" :disabled="!ready || busy !== null" data-test-roster-download @click="download">
-                <span v-if="busy === 'download'" class="loading loading-spinner loading-xs"></span>
+              <span class="plus-section-title">Send it</span>
+              <button type="button" class="plus-btn plus-btn--primary" :disabled="!ready || busy !== null" data-test-roster-download @click="download">
+                <span v-if="busy === 'download'" class="plus-spin" aria-hidden="true"></span>
                 <svg v-else viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14" /></svg>
-                Download PNG
+                Download the picture
               </button>
-              <button v-if="fileShareSupported" type="button" class="btn btn-sm justify-start" :disabled="!ready || busy !== null" data-test-roster-native @click="nativeShare">
-                <span v-if="busy === 'share'" class="loading loading-spinner loading-xs"></span>
+              <button v-if="fileShareSupported" type="button" class="plus-btn" :disabled="!ready || busy !== null" data-test-roster-native @click="nativeShare">
+                <span v-if="busy === 'share'" class="plus-spin" aria-hidden="true"></span>
                 <svg v-else viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 12h.01M12 5l4 4-4 4M16 9H9a4 4 0 00-4 4v6" /></svg>
                 Share…
               </button>
-              <button v-if="clipboardImage" type="button" class="btn btn-sm btn-ghost justify-start" :disabled="!ready || busy !== null" data-test-roster-copy @click="copyPicture">
-                <span v-if="busy === 'copy'" class="loading loading-spinner loading-xs"></span>
+              <button v-if="clipboardImage" type="button" class="plus-btn plus-btn--ghost" :disabled="!ready || busy !== null" data-test-roster-copy @click="copyPicture">
+                <span v-if="busy === 'copy'" class="plus-spin" aria-hidden="true"></span>
                 <svg v-else viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 8h11v11H8zM5 16V5h11" /></svg>
                 Copy picture
               </button>
@@ -253,7 +253,7 @@ async function nativeShare() {
     const blob = await render();
     const file = new File([blob], rosterFilename(), { type: "image/png" });
     const outcome = await shareFile(file, "My Wuthering Waves roster");
-    if (outcome === "needs-tap") showToast("The card is ready — tap Share… once more to send it.", "info", 6000);
+    if (outcome === "needs-tap") showToast("The card is ready. Press Share… once more to send it.", "info", 6000);
   } catch (err) {
     showToast(err instanceof Error ? err.message : "Sharing failed.", "error", 6000);
   } finally {
