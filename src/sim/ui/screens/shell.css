@@ -53,3 +53,30 @@
     padding-right: max(0.25rem, calc((100% - 36rem) / 2));
   }
 }
+
+/* The desktop rail on a short window (batch 30): Ryan's rail got a Language item, about 69 px, beside our Tools+ and Ask,
+   and asked for 773 px with Ask (from 720 px up, askDock.ts) and 704 px without. The rail does not scroll, so on a
+   1366 × 768 laptop (a window of about 657 px) the "…" menu, the way to Settings, was past the bottom edge. Below
+   790 px the items sit closer (695 px with Ask, 625 px without); below 630 px the name under the logo goes too. */
+@media (min-width: 1024px) and (max-height: 789px) {
+  nav.nav-rail[class] {
+    gap: 0.125rem;
+    padding-block: 0.375rem;
+  }
+  nav.nav-rail[class] :is(.nav-rail__item, .plus-nav__tab, .plus-rail-ask) {
+    padding-block: 0.125rem;
+  }
+}
+@media (min-width: 1024px) and (max-height: 629px) {
+  nav.nav-rail[class] .nav-rail__wordmark {
+    display: none;
+  }
+}
+
+/* The classic bar's Language menu on a phone (batch 30): the third button from the right, its 14rem list opened to the
+   left and its edge was cut at 360 px with large text. It sits a little further right instead. */
+@media (max-width: 639px) {
+  .navbar [data-test-language-chooser] > .dropdown-content {
+    inset-inline-end: -1.5rem;
+  }
+}
