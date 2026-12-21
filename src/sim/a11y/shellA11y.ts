@@ -32,6 +32,10 @@ export function markMain(doc: Document, path: string): HTMLElement | null {
   if (content) {
     content.setAttribute("data-wt-main", "");
     content.id ||= MAIN_ID;
+    // a plus page is English whatever language is chosen, and <html lang> follows the choice (#784): without this a
+    // screen reader reads the page with a Japanese or German voice
+    if (doc.documentElement.hasAttribute("data-wt-plus")) content.setAttribute("lang", "en");
+    else content.removeAttribute("lang");
     if (hostsOwnMain(path) || content.querySelector("main")) content.removeAttribute("role");
     else content.setAttribute("role", "main");
   }
@@ -55,6 +59,7 @@ export function installSkipLink(doc: Document): () => void {
   if (existing) return () => existing.remove();
   const link = doc.createElement("a");
   link.className = "wt-skip-link";
+  link.lang = "en";
   link.href = `#${MAIN_ID}`;
   link.textContent = "Skip to content";
   link.setAttribute("data-test-skip-link", "");

@@ -38,7 +38,7 @@
       <span class="truncate max-w-full">Tools+<span v-if="unseen" class="sr-only">, {{ unseen }} new on What's new</span></span>
     </summary>
     <!-- a list of links, not role="menu": it is navigation, and a menu role promised arrow keys it never had (a11y L3) -->
-    <ul class="plus-nav__menu" data-test-nav-plus-menu>
+    <ul class="plus-nav__menu" lang="en" data-test-nav-plus-menu>
       <li class="plus-nav__eyebrow" aria-hidden="true">Wuthering Tools+</li>
       <!-- the command palette (src/sim/shell/CommandPalette.vue): on a phone this is the only way to open it -->
       <li class="plus-nav__search-row" :class="{ 'plus-nav__search-row--half': unseen }">
