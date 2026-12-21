@@ -205,12 +205,26 @@ export interface CardMember {
 }
 
 /** His rank token (table.ts `rankToken`): a signature, a rank above R1, or any rank while the refines are
- *  compared (or that weapon's ranks are shown at this sequence, his `shownRanks`) read their rank;
+ *  compared (or that weapon's ranks are shown at this sequence, his `shownRanks`, `rankIsNamed` below) read their rank;
  *  everything else runs at R1 off its whole list, where only a signature costs anything — a standard or 4★
  *  weapon there is the "no signature" build and reads R0. `refinesCompared` stands for both his solver
  *  questions; the controller asks them (`rankShown`). */
 export function rankToken(refinement: number, limited: boolean, refinesCompared = false): string {
   return refinesCompared || refinement > 1 || limited ? `R${refinement}` : "R0";
+}
+
+/** Whether his table names a weapon's rank for a reason beyond the weapon itself (model.ts `rankToken`): the member's
+ *  refines are compared on the row, or that weapon's ranks are shown at this sequence. Since his d8369cf a shown rank
+ *  counts only where his tag names the weapon (`weaponPart` is "" for the standard weapon the cost hands out): that
+ *  build carries no rank in his table, so it reads "R0" here, as it does without the shown rank. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function rankIsNamed(S: any, M: any, m: any, combo: any): boolean {
+  const f = M.filters;
+  if (S.compares(m, f, "refines", combo)) return true;
+  if (M.weaponPart(m, combo.weapon) === "") return false;
+  const base = S.weaponBase(combo.weapon);
+  return (S.shownRanks(m, f) as [number, number, number][]).some(([w, , seq]) =>
+    seq === combo.sequence && !!m.loadout?.weapons?.[w] && S.weaponBase(m.loadout.weapons[w]) === base);
 }
 
 export const investmentToken = (sequence: number, refinement: number, limited: boolean, refinesCompared = false): string =>

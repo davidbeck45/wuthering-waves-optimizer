@@ -42,7 +42,7 @@ import { legacyRoleHash, markRoles } from "./roleLinks";
 import { COST_CODE } from "../kits/kits";
 import { ownBuildHash } from "./ownBuildLinks";
 import { compareScale, shareText, shareWidth, strengthOf, teamFigureOf, type CompareScale, type TeamMode } from "./compareColumn";
-import { cardMemberOf, mainFirst, tableOrder, teamCards, type CardMember, type RunRowLike, type TeamCard } from "./phoneCards";
+import { cardMemberOf, mainFirst, rankIsNamed, tableOrder, teamCards, type CardMember, type RunRowLike, type TeamCard } from "./phoneCards";
 import { buildRotationList, type ReportLike, type RotList, type RotRunLike } from "./rotationList";
 import { rotationPath } from "../rotation/hash";
 import * as pool from "./rileyPool";
@@ -470,16 +470,12 @@ function mountMemberStrip(topbar: HTMLElement, key: string): void {
 }
 /** The two solver questions behind his table's `rankToken` beyond the weapon itself: the member's rank is a
  *  compared axis on the row (`compares(m, filters, "refines", combo)`), or that weapon's ranks are shown at
- *  this sequence (`shownRanks`) — either way the token reads the rank, never "R0". */
+ *  this sequence (`shownRanks`) and his tag names the weapon (`rankIsNamed`) — either way the token reads the rank,
+ *  never "R0". */
 function rankShown(run: RunRowLike, j: number): boolean {
   if (!mods) return false;
-  const S = mods.solver, f = mods.model.filters;
-  const m = run.members[j] as any, combo = run.combo[j] as any;
   try {
-    if (S.compares(m, f, "refines", combo)) return true;
-    const base = S.weaponBase(combo.weapon);
-    return (S.shownRanks(m, f) as [number, number, number][]).some(([w, , seq]) =>
-      seq === combo.sequence && !!m.loadout?.weapons?.[w] && S.weaponBase(m.loadout.weapons[w]) === base);
+    return rankIsNamed(mods.solver, mods.model, run.members[j], run.combo[j]);
   } catch {
     return false;
   }

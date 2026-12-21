@@ -8,6 +8,8 @@ import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { SYNTHETIC_ACCOUNT } from "../engine/__fixtures__/syntheticAccount";
 import { rileyHeadless } from "../engine/rileyNode";
 import { ownBuildHash } from "./ownBuildLinks";
+import { rankIsNamed } from "./phoneCards";
+import { RARITY } from "./rileyNames";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 let S: any;
@@ -119,4 +121,34 @@ describe("a tag an older link or saved view wrote", () => {
     // the tier's other cost build (no grant): production's link for Sigrika's led teams at S6R5 DPS · S2R1 supports
     expect(ownBuildHash(M, S, "#tc=s6r5mdps_s2r1&m=SigrikaS2R1", costOf)).toBe("#tc=s6r5mdps_s2r1&m=Sigrika");
   });
+});
+
+// his d8369cf: a shown rank is printed only where his tag names the weapon. The phone card and the member strip read the
+// same question, so a card and his table never name a member's build two ways.
+describe("a weapon's rank beside a cost chip", () => {
+  afterEach(() => { M.filters.scoped = []; });
+  it("is named exactly where his own label names it: the standard weapon the cost hands out stays without", () => {
+    let bare = 0, named = 0;
+    for (const cost of ["s0r0", "s6r5mdps"]) {
+      M.filters.cost = cost;
+      for (const name of leaders) {
+        const m = M.memberNamed(name, true);
+        const b = S.costBuild(m, cost, true);
+        if (!b) continue;
+        for (const [w, ranks] of (m.loadout.refinements as any[][]).entries()) {
+          for (const [r, weapon] of ranks.entries()) {
+            // a signature or a limited weapon reads its rank with or without the chip
+            if (weapon.tier === RARITY.Limited || S.weaponBase(weapon) === M.signatureOf(m)) continue;
+            const combo = S.comboOf(m.loadout, S.fitPick(m.loadout, { weapon: w, echo: 0, mainstat: 0, sequence: b.sequence, refine: r, matrix: false, highSubs: false }));
+            M.filters.scoped = [{ resonator: name, on: "rank", value: S.rankValue(weapon.name, combo.sequence), axis: "refines" }];
+            const his = /R\d$/.test(M.memberLabel(m, combo, false));
+            expect(rankIsNamed(S, M, m, combo), `${name} ${weapon.name} at ${cost}`).toBe(his);
+            if (his) named++; else bare++;
+          }
+        }
+      }
+    }
+    expect(bare, "weapons his label leaves bare").toBeGreaterThan(0);
+    expect(named, "weapons his label names").toBeGreaterThan(0);
+  }, SWEEP);
 });
