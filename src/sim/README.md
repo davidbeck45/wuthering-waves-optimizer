@@ -7896,3 +7896,15 @@ Ryan's #775 gives the Teams page the calculator's enemy panel (v3). A team's ene
 - **"+ New Team"** closed untouched is removed whatever language named it: the snapshot taken when it was made decides, not the English "Team 4".
 - **Names** (`a11y/ryanNames.ts`) reach the panel on the Teams page; the level slider has its own rule, because the quick-set buttons share its box. § 50 fits the panel to a phone.
 - Specs: `teamEnemyPanel.cy.ts`, `enemyStatusShown.test.ts`, `dpsBasis.test.ts`, `teamLink.test.ts`, `syncWritePath.test.ts`.
+
+## Jinhsi's Incarnation heavy attack in what plus keeps, and Ryan's new calculator controls on a phone (batch 30, lane "calc", 2026-12-20) — `storage/incarnationHeavy.ts`, `phone.css` § 51
+
+Ryan's migration 11 (#794) gave the attack a key of its own (`HeavyAttackDMG` under Forte Circuit is now `IncarnationHeavyAttackDMG`). It rewrites his three stores and the settings once, when the data version goes from 10 to 11. An action under the old key resolves to no attack: the rotation loses its damage and nothing says so. Plus has ways for the old key to come back that the migration does not know, and each reads through `storage/incarnationHeavy.ts`, which runs his own transform:
+
+- **Share cards and Build history versions**: `parseSharePayload` renames in Jinhsi's config, in the headline rotation of a build card and in Jinhsi's slot of a team card. A stored version from before is fingerprinted again as it reads today, so the same build is not kept twice.
+- **The three Undos** (Build my team, Whole account, Sync my teams): the records they put back are renamed on read. Their fingerprints were taken before the rename, so a record that does not match is compared once more as it read then (`beforeIncarnationHeavy`); without that the migration itself counted as an edit and Undo kept or refused Jinhsi's build or team.
+- **A tab still on the build from before**: it writes its whole state back, and the data version already says 11. `persistStorage.getItem` renames on every start (and stores it), `crossTabSync` renames what it adopts, and `checkImport` renames in a file such a tab exported.
+
+A test that fails without it: `storage/incarnationHeavy.test.ts` (8 of its 11), `buildHistory/importCheck.test.ts` (the version 11 file). **A later rename of Ryan's needs the same walk**: the list above is every place outside his stores that holds an attack key. Results worked out on the account (IndexedDB, the energy check, the numbers log) hold figures and hashes, no keys to rename.
+
+`phone.css` § 51: the Disabled checkbox he moved into a rotation action's bar (#764) gets 40 px, Expand all / Collapse all on the breakdown's Rotations tab (#779) 44 px, and that tab's table fits a 360 px screen. `rotationControlsPhone.cy.ts` holds all three. His panel memory (#779) lives inside `settings`, a name `STORAGE_RULES` already has (it stays on Delete). His autosave notice (#823) says stats are saved as they are picked, which stays true beside `dropBlankNewEcho.ts`: an echo closed with nothing picked is still removed.
