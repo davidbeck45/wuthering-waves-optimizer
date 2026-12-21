@@ -1,11 +1,11 @@
 [
  {
   "name": "Qiuyuan S6 Emerald Sentence R5 · Mornye + Lynae · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Emerald Sentence R5, Law of Harmony 3pc + Sierra Gale 2pc, main stats 43311 CD Aero Aero atk atk. Team: Mornye + Lynae (main DPS): 136,070 DPS for Qiuyuan of 210,885 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Forte - Inksplash of Mind (S6), 1x Forte - Inksplash of Mind (S6). Rotation time 25.17 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Emerald Sentence R5, Law of Harmony 3pc + Sierra Gale 2pc, main stats 43311 CD Aero Aero atk atk. Team: Mornye + Lynae (main DPS): 135,251 DPS for Qiuyuan of 209,519 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Forte - Inksplash of Mind (S6), 1x Forte - Inksplash of Mind (S6). Rotation time 25.17 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Qiuyuan S6 Emerald Sentence R5 · Mornye + Lynae · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Emerald Sentence R5, Law of Harmony 3pc + Sierra Gale 2pc, main stats 43311 CD Aero Aero atk atk. Team: Mornye + Lynae (main DPS): 136,070 DPS for Qiuyuan of 210,885 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Forte - Inksplash of Mind (S6), 1x Forte - Inksplash of Mind (S6). Rotation time 25.17 s (the team's loop).",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Emerald Sentence R5, Law of Harmony 3pc + Sierra Gale 2pc, main stats 43311 CD Aero Aero atk atk. Team: Mornye + Lynae (main DPS): 135,251 DPS for Qiuyuan of 209,519 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Forte - Inksplash of Mind (S6), 1x Forte - Inksplash of Mind (S6). Rotation time 25.17 s (the team's loop).",
    "duration": 25.17,
    "actions": [
     {
@@ -159,11 +159,11 @@
  },
  {
   "name": "Qiuyuan S6 Emerald Sentence R5 · Suisui + Lynae · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Emerald Sentence R5, Law of Harmony 3pc + Sierra Gale 2pc, main stats 43311 CD ATK Aero atk atk. Team: Suisui + Lynae (main DPS): 114,625 DPS for Qiuyuan of 167,432 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Forte - Inksplash of Mind (S6), 1x Forte - Inksplash of Mind (S6). Rotation time 25.17 s (the team's loop).",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Emerald Sentence R5, Law of Harmony 3pc + Sierra Gale 2pc, main stats 43311 CD ATK Aero atk atk. Team: Suisui + Lynae (main DPS): 113,900 DPS for Qiuyuan of 166,300 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Forte - Inksplash of Mind (S6), 1x Forte - Inksplash of Mind (S6). Rotation time 25.17 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
    "name": "Qiuyuan S6 Emerald Sentence R5 · Suisui + Lynae · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Emerald Sentence R5, Law of Harmony 3pc + Sierra Gale 2pc, main stats 43311 CD ATK Aero atk atk. Team: Suisui + Lynae (main DPS): 114,625 DPS for Qiuyuan of 167,432 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Forte - Inksplash of Mind (S6), 1x Forte - Inksplash of Mind (S6). Rotation time 25.17 s (the team's loop).",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Emerald Sentence R5, Law of Harmony 3pc + Sierra Gale 2pc, main stats 43311 CD ATK Aero atk atk. Team: Suisui + Lynae (main DPS): 113,900 DPS for Qiuyuan of 166,300 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: 1x Forte - Inksplash of Mind (S6), 1x Forte - Inksplash of Mind (S6). Rotation time 25.17 s (the team's loop).",
    "duration": 25.17,
    "actions": [
     {

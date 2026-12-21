@@ -5,6 +5,7 @@ import account from "../myRankings/__fixtures__/cartethyiaAccount.json";
 import { rankRoster, type RosterRanking } from "../myRankings/rankRoster";
 import { substatWeights, rotationScorer } from "../substats/substatWeights";
 import { RANKING_ENEMY } from "../myRankings/rankRoster";
+import { loadWuwaCalcTeamPresets } from "../presets";
 import { extractBuildFields } from "../../characters/buildFields";
 import { bestFieldableTeam, investChange, investPlan, ownedWeapons, sortInvestItems, type InvestItem, type InvestPlan, erGainNote, erGapOf } from "./investPlan";
 import { clearPlanMemory, planSavedUnder, readCachedPlan, writeCachedPlan } from "./investCache";
@@ -92,7 +93,7 @@ describe("investment plan", () => {
     expect(byKind("weapon").length).toBeLessThanOrEqual(1);
   });
 
-  it("re-scores Cartethyia's strongest fieldable team with the upgrade, exactly as the rankings score it", () => {
+  it("re-scores Cartethyia's strongest fieldable team with the upgrade, exactly as the rankings score it", async () => {
     const team = bestFieldableTeam(ranking.teams, "Cartethyia")!;
     expect(team).toBeTruthy();
     expect(team.unarmed).toEqual([]);
@@ -102,19 +103,26 @@ describe("investment plan", () => {
       expect(item.team!.base).toBeCloseTo(team.avgDamage, 6);
       expect(item.team!.gain).toBeCloseTo(item.team!.avgDamage / item.team!.base - 1, 12);
     }
-    // Since Riley's 87afee7 regeneration Cartethyia's best own loop is the stock Ciaccona + Chisa loop, the same loop the
-    // team figure reads: the own base is Cartethyia's slot of that team, and the teammates' damage does not move with
-    // Cartethyia's upgrade, so every item adds the same damage to the team as to Cartethyia (team gain = own gain x
-    // Cartethyia's share of the team, 95.26 % here). The 3 % closeness bound this replaces stood on two different loops
-    // (own: Suisui + Ciaccona, team: Ciaccona + Chisa) that happened to answer an upgrade within about 1 %.
+    // On ONE loop the own figure and the team figure are the same arithmetic: the own base is Cartethyia's slot of the team,
+    // and the teammates' damage does not move with Cartethyia's upgrade, so every item adds the same damage to the team as
+    // to Cartethyia. Which stock loop is Cartethyia's best own one changes with the generated data (Suisui + Ciaccona
+    // before Riley's 87afee7 and again since his d8369cf, Ciaccona + Chisa between them), so the loop is not left to the
+    // ranking: the plan is run on the presses of Cartethyia's slot in this team's own stock rotation.
     const slot = team.characterIds.indexOf("Cartethyia");
-    for (const item of plan.items) {
+    const stock = (await loadWuwaCalcTeamPresets()).find((t) => t.name === team.name)!;
+    expect(stock, team.name).toBeTruthy();
+    const actions = (stock.data.actions as Array<Record<string, any>>).filter((a) => a.slot === slot);
+    const cart = ranking.characters.find((c) => c.id === "Cartethyia")!;
+    const teamLoop = { ...ranking, characters: [{ ...cart, bestRotation: { ...cart.bestRotation!, name: stock.name, actions } as typeof cart.bestRotation }] };
+    const onTeamLoop = await investPlan(characters, echoes, [], teamLoop, { yieldToUi: false });
+    expect(onTeamLoop.items.length).toBeGreaterThan(0);
+    for (const item of onTeamLoop.items) {
       expect(item.base, item.id).toBeCloseTo(team.perSlot[slot], 3);
       const added = item.avgDamage - item.base;
       expect(added, item.id).toBeGreaterThan(0);
       expect(Math.abs((item.team!.avgDamage - item.team!.base) / added - 1), item.id).toBeLessThan(1e-9);
     }
-  });
+  }, 60_000);
 
   it("skips the team figure when the team runs another saved build of hers", async () => {
     const cart = characters.Cartethyia;
