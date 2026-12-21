@@ -43,6 +43,11 @@ export const ENGINE_UPDATES: Readonly<Record<string, string>> = {
   // retimed, one line in about 20 more kits, every shipped solve regenerated) plus the fork's sixteen commits and two
   // of its second check (solver.ts under his 1,000-line limit; `mine` names the worn weapon)
   "2900949": "2026-12-08",
+  // Riley's master d8369cf "big moves big changes" (2026-12-10, with eb3050b of the same day: Ciaccona plays Fleurdelys
+  // in place of Nightmare: Kelpie, Qiuyuan's Bamboo's Shade pays only the resonator on the field, six Phrolova teams
+  // re-listed, a Compare column only where a row is measured against another build) plus the fork's eighteen commits.
+  // His later commits are not taken: from 08a5f3f (2026-12-12) his code carries a licence that bars a competing product
+  "64ab416": "2026-12-10",
 };
 
 /** Fork commits that change no run, each to the commit whose runs it repeats. A team read off either is current, and a
