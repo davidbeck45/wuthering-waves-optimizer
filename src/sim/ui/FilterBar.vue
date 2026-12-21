@@ -279,7 +279,6 @@ const clear = (): void => {
 }
 .plus-chip__count {
   font-weight: 500;
-  opacity: 0.85;
 }
 @media (pointer: coarse) {
   .plus-chip {

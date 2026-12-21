@@ -198,6 +198,10 @@
    fill take): 1.7 : 1 against a card in dark, nord and pastel, under the 3 : 1 a control's boundary needs. Off, it
    takes the form-field border's alpha (--wt-edge); on, it keeps the theme's colour. */
 :where(html[data-wt-plus], .wt-palette, .ai-settings, [data-test-ai-panel], .plus-nav, .wt-welcome, .share-sheet, [data-test-wavescan-new-only]) .toggle:not(:checked):not(:indeterminate):not(:disabled) { color: oklch(var(--bc) / max(0.5, var(--wt-edge))); }
+/* ...and so does an empty checkbox: its outline read 1.37 to 1.88 : 1 (batch 31 audit, a11y-05), on Ryan's two lists
+   with a box per row as well */
+:where(html[data-wt-plus], .wt-palette, .ai-settings, [data-test-ai-panel], .plus-nav, .wt-welcome, .share-sheet, [data-test-wavescan-new-only]) .checkbox:not(:checked):not(:indeterminate):not(:disabled),
+:where(#wt-app) .checkbox:is([data-test-echo-select], [data-test-team-select]):not(:checked):not(:disabled) { border-color: oklch(var(--bc) / var(--wt-edge)); }
 /* a link on a primary button or badge keeps that control's own text colour */
 :where(html[data-wt-plus], .wt-palette, .ai-settings, [data-test-ai-panel], .plus-nav, .wt-welcome, .share-sheet, [data-test-wavescan-new-only]) :is(.btn-primary, .badge-primary:not(.badge-outline), .bg-primary) :is(.text-primary, .link-primary) { color: inherit; }
 /* L8, new-screens M5: fixed pixel sizes (text-[9px] / [10px] / [11px]: the palette's group labels, the Ask panel's
