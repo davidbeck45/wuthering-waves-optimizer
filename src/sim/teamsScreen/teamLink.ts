@@ -32,9 +32,11 @@ interface TeamLike {
 
 /** Exactly what "+ New Team" made (Ryan's store `createTeam("Team N")`): its default name, no character, no action,
  *  and not starred. */
-export function isUntouchedNewTeam(team: TeamLike | null | undefined, starredIds: readonly string[] = []): boolean {
+export function isUntouchedNewTeam(team: TeamLike | null | undefined, starredIds: readonly string[] = [], madeName?: unknown): boolean {
   if (!team || typeof team !== "object") return false;
-  if (typeof team.name !== "string" || !/^(Team \d+|New Team)$/.test(team.name)) return false;
+  if (typeof team.name !== "string") return false;
+  // the name it was made with is in the chosen language ("チーム4", "Équipe 4"): the maker says which it was
+  if (madeName === undefined ? !/^(Team \d+|New Team)$/.test(team.name) : team.name !== madeName) return false;
   if (typeof team.id === "string" && starredIds.includes(team.id)) return false;
   const ids = Array.isArray(team.characterIds) ? team.characterIds : [];
   if (ids.some((id) => id !== null && id !== undefined && id !== "")) return false;
@@ -72,7 +74,7 @@ export function useTeamLink(selectedTeamId: Ref<string | null>): void {
     const made = madeHere.get(id);
     if (made === undefined) return;
     const team = (store.teams as TeamLike[]).find((t) => t.id === id);
-    if (team && JSON.stringify(team) === made && isUntouchedNewTeam(team, (store.favoriteTeamIds ?? []) as string[])) store.deleteTeam(id);
+    if (team && JSON.stringify(team) === made && isUntouchedNewTeam(team, (store.favoriteTeamIds ?? []) as string[], team.name)) store.deleteTeam(id);
   };
 
   // the address says which team is open: on load, and on Back / Forward

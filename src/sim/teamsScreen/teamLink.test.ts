@@ -200,6 +200,18 @@ describe("useTeamLink", () => {
     expect(left).toEqual([true, true, true, false]);
   });
 
+  it("removes an untouched new team whatever language named it (#784)", async () => {
+    const { store, selected } = await mount("/teams", two);
+    for (const name of ["チーム3", "Équipe 3", "팀 3"]) {
+      const made = store.createTeam(name);
+      selected.value = made.id;
+      await settle();
+      selected.value = null;
+      await settle();
+      expect(store.teams.some((t: { id: string }) => t.id === made.id), name).toBe(false);
+    }
+  });
+
   it("leaving /teams keeps the open team for the way back (Ryan's Configure Character trip)", async () => {
     const { router, selected } = await mount("/teams", two);
     selected.value = "a1";
