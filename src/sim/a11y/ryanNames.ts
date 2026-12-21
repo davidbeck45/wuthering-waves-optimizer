@@ -230,6 +230,7 @@ export function syncRouteHeading(doc: Document, title: string | null): HTMLEleme
   if (keep) return keep;
   const h1 = doc.createElement("h1");
   h1.setAttribute("data-wt-route-h1", "");
+  h1.lang = "en"; // the name is English in every language Ryan's page is shown in
   h1.setAttribute("style", HIDDEN);
   h1.tabIndex = -1;
   h1.textContent = title;

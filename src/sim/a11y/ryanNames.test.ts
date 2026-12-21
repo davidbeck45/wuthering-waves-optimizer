@@ -230,6 +230,7 @@ describe("syncRouteHeading (a11y-13, shell-14)", () => {
     expect(content.firstElementChild).toBe(h1);
     expect(h1!.textContent).toBe("Calculator");
     expect(h1!.getAttribute("style")).toContain("clip");
+    expect(h1!.lang).toBe("en");
     expect(syncRouteHeading(document, "Calculator")).toBe(h1); // a second pass keeps it
     expect(document.querySelectorAll("h1[data-wt-route-h1]").length).toBe(1);
   });
