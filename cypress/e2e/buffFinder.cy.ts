@@ -185,7 +185,6 @@ describe("team buffs finder", () => {
     // a Fusion DMG Bonus does nothing for an Aero resonator (every fold is open: the row is nowhere, not hidden);
     // a Fusion support's Basic Attack amplify does reach her, by her Basic share
     cy.get('[data-test-buffs-row^="resonator:Encore:"]').should("not.exist");
-    cy.get("[data-test-buffs-faint]").should("exist");
     // what the account has comes first within a section, and is said in words with the reason
     cy.get('[data-test-buffs-section="element"] [data-test-buffs-row]').first().should("have.attr", "data-owned", "have");
     cy.get('[data-test-buffs-row="resonator:Ciaccona:SoloConcert"]').should("have.attr", "data-owned", "have").and("contain.text", "You have it");
@@ -214,6 +213,11 @@ describe("team buffs finder", () => {
     // picking somebody takes the note away
     cy.get("[data-test-buffs-for]").select("Cartethyia");
     cy.get("[data-test-buffs-for-missing]").should("not.exist");
+    // buffs that reach under 5 % of someone's damage are folded apart, counted in words. Chisa's mix has four small
+    // shares; Cartethyia's had one, her echo's 1 %, until wuwa_calc d8369cf took that press out of her loop
+    cy.get("[data-test-buffs-for]").select("Chisa");
+    cy.get("[data-test-buffs-who]").should("contain.text", "Buffs that fit Chisa");
+    cy.get("[data-test-buffs-faint] summary").invoke("text").should("match", /\d+ more reach under 5% of Chisa's damage/);
     // a name written another way is the same resonator: an app key, either Rover gender, the name the app shows
     for (const name of ["Cartethyia", "CARTETHYIA"]) {
       cy.visit(`/buffs?for=${name}`, seed());
@@ -363,27 +367,31 @@ describe("team buffs finder", () => {
   it("reads at 4.5 : 1 in light, dark and Gruvbox dark, with a resonator chosen and every state on screen", () => {
     cy.viewport(1280, 900);
     for (const theme of ["light", "dark", "gruvbox"]) {
-      cy.visit("/buffs?for=cartethyia", seed({ theme }));
-      cy.get("[data-test-buffs-who]", { timeout: 20000 }).invoke("text").should("match", /their own damage/);
-      cy.get("[data-test-buffs-more]").each(($b) => cy.wrap($b).click());
-      // the three ownership states, a dimmed effect and the fold of faint fits are all on screen
-      for (const state of ["have", "short", "none"]) cy.get(`[data-test-buffs-row][data-owned="${state}"]`).should("exist");
-      cy.get("[data-test-buffs] details").each(($d) => {
-        ($d[0] as HTMLDetailsElement).open = true;
-      });
-      cy.get("[data-test-buffs]").then(($page) => {
-        const low: string[] = [];
-        let measured = 0;
-        $page.find("*").each((_i, el) => {
-          const own = [...el.childNodes].some((c) => c.nodeType === 3 && c.textContent!.trim());
-          if (!own || !el.getClientRects().length || el.closest('[aria-hidden="true"]') || el.tagName === "OPTION" || el.tagName === "OPTGROUP") return;
-          measured++;
-          const c = contrastOf(el);
-          if (c < 4.5) low.push(`${c.toFixed(2)} ${el.tagName.toLowerCase()}.${String(el.className).split(/\s+/).slice(0, 3).join(".")} "${el.textContent!.trim().slice(0, 30)}"`);
+      // Cartethyia's list holds the three ownership states and a dimmed effect; Chisa's holds the fold of faint fits
+      // (Cartethyia's own went with wuwa_calc d8369cf, and this test then measured no fold at all)
+      for (const who of ["cartethyia", "chisa"]) {
+        cy.visit(`/buffs?for=${who}`, seed({ theme }));
+        cy.get("[data-test-buffs-who]", { timeout: 20000 }).invoke("text").should("match", /their own damage/);
+        cy.get("[data-test-buffs-more]").each(($b) => cy.wrap($b).click());
+        if (who === "cartethyia") for (const state of ["have", "short", "none"]) cy.get(`[data-test-buffs-row][data-owned="${state}"]`).should("exist");
+        else cy.get("[data-test-buffs-faint]").should("exist");
+        cy.get("[data-test-buffs] details").each(($d) => {
+          ($d[0] as HTMLDetailsElement).open = true;
         });
-        expect(measured, `${theme}: text measured`).to.be.greaterThan(300);
-        expect([...new Set(low)], `${theme}: text under 4.5 : 1`).to.deep.eq([]);
-      });
+        cy.get("[data-test-buffs]").then(($page) => {
+          const low: string[] = [];
+          let measured = 0;
+          $page.find("*").each((_i, el) => {
+            const own = [...el.childNodes].some((c) => c.nodeType === 3 && c.textContent!.trim());
+            if (!own || !el.getClientRects().length || el.closest('[aria-hidden="true"]') || el.tagName === "OPTION" || el.tagName === "OPTGROUP") return;
+            measured++;
+            const c = contrastOf(el);
+            if (c < 4.5) low.push(`${c.toFixed(2)} ${el.tagName.toLowerCase()}.${String(el.className).split(/\s+/).slice(0, 3).join(".")} "${el.textContent!.trim().slice(0, 30)}"`);
+          });
+          expect(measured, `${theme}, ${who}: text measured`).to.be.greaterThan(300);
+          expect([...new Set(low)], `${theme}, ${who}: text under 4.5 : 1`).to.deep.eq([]);
+        });
+      }
     }
   });
 });
