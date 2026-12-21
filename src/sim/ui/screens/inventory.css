@@ -113,14 +113,14 @@
    160 % on desktop. Where its row has under 30rem, First and Last step out (Previous, Next and the pages around this
    one stay) and the row stays one row. Keyed on the two echo lists that use it: the inventory and the calculator's
    "Browse inventory" dialog (Ryan's WorkspaceEchoesBrowser.vue, teleported to <body>, found by its search field). */
-:is(.inventory__content, .app-modal:has([data-test-workspace-echoes-browser-search])) :has(> .join > [aria-label="First page"]) {
+:is(.inventory__content, .app-modal:has([data-test-workspace-echoes-browser-search])) :has(> .join > [aria-current="page"]) {
   container-type: inline-size;
 }
 @container (max-width: 30rem) {
-  :is(.inventory__content, .app-modal:has([data-test-workspace-echoes-browser-search])) .join:has(> [aria-label="First page"]) {
+  :is(.inventory__content, .app-modal:has([data-test-workspace-echoes-browser-search])) .join:has(> [aria-current="page"]) {
     flex-wrap: nowrap;
   }
-  :is(.inventory__content, .app-modal:has([data-test-workspace-echoes-browser-search])) .join > :is([aria-label="First page"], [aria-label="Last page"]) {
+  :is(.inventory__content, .app-modal:has([data-test-workspace-echoes-browser-search])) .join:has(> [aria-current="page"]) > :is(:first-child, :last-child) {
     display: none;
   }
 }

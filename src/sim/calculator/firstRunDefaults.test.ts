@@ -90,7 +90,8 @@ describe("calculator first-run defaults", () => {
   it("on a desktop leaves the panels open, and the character picker's press leaves the echo sort alone", () => {
     const { stores, config } = fakeStores({});
     const choose = document.createElement("button");
-    choose.title = "Choose a different character";
+    choose.title = "Anderen Charakter wählen"; // his title follows the chosen language
+    choose.setAttribute("data-test-workspace-avatar", "Aemeath");
     applyFirstRunDefaults(choose, stores, false);
     expect(config.filterPanelsOpen).toBeUndefined();
     expect(config.characterFilters).toBeUndefined();
@@ -188,7 +189,8 @@ describe("calculator first-run defaults", () => {
       const { stores, config } = fakeStores({});
       const undo = installFirstRunDefaults(document, async () => stores);
       const choose = document.createElement("button");
-      choose.title = "Choose a different character";
+      choose.title = "Anderen Charakter wählen"; // his title follows the chosen language
+    choose.setAttribute("data-test-workspace-avatar", "Aemeath");
       document.body.appendChild(choose);
       choose.click();
       await tick();

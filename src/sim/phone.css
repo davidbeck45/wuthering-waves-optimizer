@@ -1286,8 +1286,8 @@ body:has(.nav-phone-header) [data-test-echo-plan] > header h1 {
 }
 /* below 400 px nine pager buttons don't fit one row: the first / last jumps go (the five numbered pages stay) */
 @media (max-width: 399px) {
-  .echoes__list__pagination .join-item.btn[aria-label="First page"],
-  .echoes__list__pagination .join-item.btn[aria-label="Last page"] {
+  .echoes__list__pagination .join > .join-item.btn:first-child,
+  .echoes__list__pagination .join > .join-item.btn:last-child {
     display: none;
   }
 }
@@ -1436,14 +1436,14 @@ html[data-theme-style="light"] .stats-breakdown-v3 .text-accent {
     min-width: 0;
     padding-inline: 0.25rem;
   }
-  .calculations__screens .flex:has(> input[aria-label="Minimum required value"]) {
+  .calculations__screens .flex:has(> input.max-w-xs + button.size-12) {
     flex-wrap: wrap;
   }
-  .calculations__screens .flex:has(> input[aria-label="Minimum required value"]) > :first-child {
+  .calculations__screens .flex:has(> input.max-w-xs + button.size-12) > :first-child {
     flex: 1 1 100%;
     max-width: none;
   }
-  .calculations__screens .flex > input[aria-label="Minimum required value"] {
+  .calculations__screens .flex > input.max-w-xs:has(+ button.size-12) {
     flex: 1 1 0;
     min-width: 0;
     max-width: none;
@@ -2140,12 +2140,12 @@ html.wt-ai-docked #wt-app .contain {
     white-space: normal;
     overflow-wrap: anywhere;
   }
-  .app-modal__box > div:first-child > .btn-circle[aria-label="Close"],
+  .app-modal__box > div:first-child > .btn-circle:last-child,
   .app-modal__box > div:first-child > [data-test-chooser-modal-back] {
     min-width: 44px;
     min-height: 44px;
   }
-  .app-modal__box > div:first-child > .btn-circle[aria-label="Close"] {
+  .app-modal__box > div:first-child > .btn-circle:last-child {
     width: 44px;
     height: 44px;
   }

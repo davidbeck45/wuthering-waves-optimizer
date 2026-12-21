@@ -27,7 +27,7 @@ export const PHONE_CLOSED_PANELS = [
 /** Presses that open one of those pickers. */
 export const PICKER_OPENERS = [
   "[data-test-echo-item-browse]",
-  '[title="Choose a different character"]',
+  "[data-test-workspace-avatar]", // the command bar's portrait; its title follows the chosen language
   "[data-test-workspace-weapon-browse]",
   "[data-test-workspace-weapon-open-browser]",
   "[data-test-workspace-weapon-open-browser-empty]",
