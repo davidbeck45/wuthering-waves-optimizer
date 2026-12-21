@@ -554,6 +554,13 @@ describe("Sync my teams on the CLI: what lands in the new export", () => {
     writePreparedTeam(typed, {}, "typed", prepared);
     expect(typed[0]!.name).toBe("My Cartethyia team");
     expect(() => writePreparedTeam(twice.teams, twice.characters, "gone", prepared)).toThrow("The team to update no longer exists.");
+    // a resistance table per attribute (Ryan's enemy panel, #775) belongs to the enemy the team had: it wins over
+    // `enemyResist`, so the CLI clears it as the page does, and writes no such key on a team that never had one
+    const mixed = [{ id: "mixed", name: "wuwa_calc X", characterIds: ["Chisa", "Shorekeeper", "Cartethyia"], actions: [], enemyConfig: { enemyLevel: 90, enemyResist: 0.1, enemyResistByElement: { Aero: 0.4, Havoc: 0.1 }, laterEnemyField: "kept" } }];
+    writePreparedTeam(mixed, {}, "mixed", prepared);
+    expect(mixed[0]!.enemyConfig).toEqual({ ...prepared.enemyConfig, enemyResistByElement: null, laterEnemyField: "kept" });
+    expect(mixed[0]!.enemyConfig).toMatchObject({ enemyLevel: 100, enemyResist: 0.2 });
+    expect("enemyResistByElement" in twice.teams[1].enemyConfig).toBe(false);
     expect(() => writePreparedTeam([{ id: "x", name: "wuwa_calc X", characterIds: ["Zani", "Chisa", "Cartethyia"], actions: [] }], {}, "x", prepared)).toThrow(/does not hold the same three characters/);
   });
 });

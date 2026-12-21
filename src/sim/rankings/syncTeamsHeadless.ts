@@ -8,6 +8,7 @@ import { randomString } from "../../utils/strings";
 import { accountKeyOf, accountStateOf, rileyAccountEntries } from "../account/accountState";
 import type { ExportFile } from "../cli/exportFile";
 import {
+  enemyConfigForTeam,
   isGeneratedTeamName,
   prepareTeamImport,
   preparedForTeam,
@@ -115,7 +116,7 @@ export function runBestRow(R: { runTeam: (...a: any[]) => any }, key: string, me
 
 /** One prepared import written into the CLI's copy of the export, in place — what `importTeamFromRankings` does to the
  *  stores on the page: the team's actions re-pointed at the slots it holds the three in (fresh ids), the run's enemy
- *  settings merged over its own, the loop's rotation time, a generated name renamed (a typed one stays), the
+ *  settings merged over its own (a per-attribute resistance table it had is cleared), the loop's rotation time, a generated name renamed (a typed one stays), the
  *  description and handoffs; with `rotations`, each member's loop saved on that character, replacing a rotation of the
  *  same name (a second sync never appends it twice). Nothing else in `teams` or `characters` is touched. */
 export function writePreparedTeam(teams: any[], characters: Record<string, any>, teamId: string, run: PreparedTeam, options: { rotations?: boolean } = {}): ImportResult {
@@ -127,7 +128,9 @@ export function writePreparedTeam(teams: any[], characters: Record<string, any>,
   if (!forTeam || !written) throw new Error(`${target.name} does not hold the same three characters as the rankings row.`);
   const prepared = forTeam;
   target.actions = written.map((a) => ({ ...a, id: randomString(12) }));
-  target.enemyConfig = { ...(target.enemyConfig ?? {}), ...prepared.enemyConfig };
+  // as the page writes it: a resistance table per attribute the team had (Ryan's enemy panel, #775) goes with the old
+  // enemy; it wins over `enemyResist`, so left in the file the synced team read the old enemy's resistances
+  target.enemyConfig = { ...(target.enemyConfig ?? {}), ...enemyConfigForTeam(prepared.enemyConfig, target.enemyConfig) };
   if (prepared.duration != null) target.duration = prepared.duration;
   if (isGeneratedTeamName(target.name)) target.name = prepared.teamName;
   target.description = prepared.description;
