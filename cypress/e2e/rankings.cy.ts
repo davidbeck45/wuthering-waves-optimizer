@@ -73,7 +73,8 @@ describe("Team Rankings (wuwa_calc)", () => {
     cy.visit("/rankings");
     cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
     cy.get("[data-test-nav-convene]").click();
-    cy.location("pathname").should("eq", "/convene");
+    // /convene loads on the first press: a cold dev server under load needs more than the default 4 s (red once in batch 30)
+    cy.location("pathname", { timeout: 30000 }).should("eq", "/convene");
     // the nav's rankings icon opens the plus-page hub (src/sim/nav/PlusNavMenu.vue)
     cy.get("[data-test-nav-rankings]").click();
     cy.get('[data-test-nav-plus-page="/rankings"]').click();
