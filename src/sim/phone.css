@@ -2667,3 +2667,25 @@ html.wt-ai-docked #wt-app .contain {
     white-space: normal; /* "Browse enemies" beside the portrait at 360 px */
   }
 }
+
+/* § 51. Ryan's new calculator controls at a phone's finger size (batch 30, 2026-12-20).
+     a) A rotation action's Disabled checkbox moved into the action bar (#764): 26 px tall at 412 px and 130 % text,
+          beside Buffs and Enemy. The whole label is the target, so the label gets the 40 px; the box keeps its size.
+     b) The breakdown's Rotations tab got the Attacks tab's Expand all / Collapse all (#779), 20 px tall: the 44 px
+          those have there, and the table's figure columns as wide as their figures, as there (the 5 rem columns ran
+          the table past a 360 px screen). */
+@media (max-width: 767px) {
+  .rotation__action .rotation__action__end > [data-test-rotation-action-disabled].label {
+    min-height: max(40px, 2rem);
+    padding-inline: 0.45rem;
+  }
+  .live-result-rotations .toolbar .toolbar__link.toolbar__link {
+    min-height: 44px;
+  }
+  .live-result-rotations .live-dmg-table.table thead th.w-20 {
+    width: auto;
+  }
+  .live-result-rotations .live-dmg-table.table :is(th, td) {
+    padding-inline: 3px;
+  }
+}
