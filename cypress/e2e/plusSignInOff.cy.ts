@@ -4,7 +4,13 @@ const V3 = JSON.stringify({ config: {}, labs: { liveResultBar: { isEnabled: true
 const CLASSIC = JSON.stringify({ config: { useClassicUi: true }, labs: {} });
 
 function visit(path: string, settings = V3) {
-  cy.visit(path, { onBeforeLoad: (win) => win.localStorage.setItem("settings", settings) });
+  cy.visit(path, {
+    onBeforeLoad: (win) => {
+      win.localStorage.setItem("settings", settings);
+      // the browser's record stops at 250 requests by default, and a dev server's page makes more
+      win.performance.setResourceTimingBufferSize(20_000);
+    },
+  });
 }
 
 /** What the page itself has fetched from the sign-in and assistant endpoints, from the browser's own record. */
@@ -58,6 +64,21 @@ describe("Ryan's sign-in and assistant are off on Tools+", () => {
     cy.get("[data-test-login-not-configured]", { timeout: 30_000 }).should("be.visible");
     cy.get("[data-test-login-discord], [data-test-login-loading]").should("not.exist");
     cy.get('meta[name="robots"]').should("have.attr", "content", "noindex, nofollow");
+    noSignInRequest();
+  });
+
+  it("no address and no stored value turns it on", () => {
+    cy.visit("/login?__wtSignIn=true&VITE_SIGN_IN=1#__wtSignIn=true", {
+      onBeforeLoad: (win) => {
+        win.localStorage.setItem("settings", V3);
+        for (const store of [win.localStorage, win.sessionStorage]) {
+          store.setItem("__wtSignIn", "true");
+          store.setItem("VITE_SIGN_IN", "1");
+        }
+      },
+    });
+    cy.get("[data-test-login-not-configured]", { timeout: 30_000 }).should("be.visible");
+    cy.window().its("__wtSignIn").should("eq", undefined);
     noSignInRequest();
   });
 
