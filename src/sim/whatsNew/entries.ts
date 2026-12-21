@@ -60,6 +60,15 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
     link: "/kit/ciaccona",
     tag: "data",
   },
+  {
+    id: "rankings-moved-team-links",
+    date: "2026-12-20",
+    title: "Older Team rankings links still open their team",
+    text: "wuwa_calc has moved 19 teams to another rotation since the links you may have saved were made, nine of Phrolova's and ten of Chisa with Cartethyia. A link, a pin or a saved view made before that still opens the team, with today's rotation and figures.",
+    where: "Tools+ menu › Team rankings › Views, or any older link",
+    link: "/rankings",
+    tag: "better",
+  },
 
   // ---- 2026-12-08
   //      Batch 26 (wuwa_calc 2aeccb8 + Ryan's #757 to #762). If it ships on another day, these three take that day's date.
