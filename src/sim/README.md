@@ -7075,7 +7075,7 @@ and deletes its own; nothing here changes a figure.
 | `.plus-btn` + `--primary` `--ghost` `--danger` `--icon` | buttons: quiet by default, one primary per view, a destructive one that says so. 44 px on a touch screen |
 | `.plus-card`, `.plus-card--plain`, `.plus-section-title`, `.plus-section-sub` | a card and a section's heading |
 | `.plus-num`, `.plus-muted`, `.plus-prose`, `.plus-link`, `.plus-stats`, `.plus-notices` | tabular digits, secondary text, a block of explanation held to 75 characters a line, a link in text, the tile grid, a stack of notices |
-| `.plus-stack`, `--block`, `--item` | a column of blocks with the kit's spacing: sections 1.75rem apart (1.5 on a phone), blocks 1rem, items 0.6rem. On the page's own root it replaces a margin on each section |
+| `.plus-stack`, `--block`, `--item` | a column of blocks with the kit's spacing: sections 1.75rem apart (1.5 on a phone), blocks 1rem, items 0.6rem. On the page's own root it replaces a margin on each section, and on a section it replaces `display: grid`: a grid without `minmax(0, 1fr)` takes its content's width, and a switch or a list then pushes a 360 px page sideways |
 | `.plus-tag` + `--primary` `--ok` `--warn` `--error` | one quiet word or two about the thing beside it ("yours", "S6 R5", "Main DPS"). Text font, sentence case |
 | `.plus-table-wrap` > `.plus-table`, `.plus-table__num`, `.plus-table__sort`, `.plus-table__go` | a table: quiet header in sentence case, thin lines, figures right-aligned in tabular digits, a row that lights up when it leads somewhere |
 | `.plus-chip`, `--on` | a filter's option (use `FilterBar.vue`) |

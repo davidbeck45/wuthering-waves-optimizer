@@ -406,6 +406,10 @@ body:has(.nav-phone-header) .plus-head__nav {
 .plus-stack > .plus-head {
   margin-bottom: calc(1.1rem - var(--plus-gap-section));
 }
+/* ...and a section's heading, which carries its own distance where nothing else sets one */
+.plus-stack > .plus-sec {
+  margin-bottom: 0;
+}
 .plus-stack--block {
   gap: var(--plus-gap-block);
 }

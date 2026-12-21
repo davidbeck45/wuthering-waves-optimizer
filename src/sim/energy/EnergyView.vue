@@ -49,7 +49,7 @@
     </EmptyState>
 
     <!-- your teams -->
-    <section v-if="teams.length" class="en-section" aria-labelledby="en-teams">
+    <section v-if="teams.length" class="plus-stack plus-stack--item" aria-labelledby="en-teams">
       <SectionHead id="en-teams" title="Your teams" :count="teams.length" sub="The team that needs you most comes first. Open a resonator to see where their energy comes from.">
         <template v-if="teamOptions.length > 1" #actions>
           <SegControl v-model="teamFilter" label="Which of your teams" :options="teamOptions" />
@@ -58,7 +58,7 @@
       <div class="en-grid">
         <EnergyTeamCard v-for="t in shownTeams" :key="t.id" :view="t" @retry="energy.measure(t.characterIds, { force: true })" />
       </div>
-      <button v-if="filteredTeams.length > TEAM_LIMIT" type="button" class="plus-btn justify-self-start" data-test-energy-teams-more @click="showAllTeams = !showAllTeams">
+      <button v-if="filteredTeams.length > TEAM_LIMIT" type="button" class="plus-btn self-start" data-test-energy-teams-more @click="showAllTeams = !showAllTeams">
         {{ showAllTeams ? `Show the first ${TEAM_LIMIT}` : `Show all ${filteredTeams.length} teams` }}
       </button>
     </section>
@@ -108,7 +108,7 @@
     </section>
 
     <!-- batch 8: the teams the player marked "I play this team" (energyPlay.ts); they count for the needs as a saved team does -->
-    <section v-if="setUpCount" class="en-section" aria-labelledby="en-play" data-test-energy-play>
+    <section v-if="setUpCount" class="plus-stack plus-stack--item" aria-labelledby="en-play" data-test-energy-play>
       <SectionHead id="en-play" title="Teams I play" :count="played.length || null">
         <span data-test-energy-play-lead>The app reads each member's Energy Regen need from the teams you save and the ones you mark here.</span>
       </SectionHead>
@@ -151,7 +151,7 @@
     </section>
 
     <!-- every team the account can field (opt-in) -->
-    <section v-if="setUpCount" class="en-section" aria-labelledby="en-scan">
+    <section v-if="setUpCount" class="plus-stack plus-stack--item" aria-labelledby="en-scan">
       <SectionHead id="en-scan" title="Other teams you can field" :count="checked.length || null">
         <template v-if="checked.length" #default>
           <span data-test-energy-checked-legend>Each figure is what the build <b>has</b>, then what this team <b>needs</b>. "I play this team" counts its needs as a saved team's.</span>
@@ -210,7 +210,7 @@
             </div>
           </li>
         </ul>
-        <button v-if="filtered.length > LIMIT" type="button" class="plus-btn justify-self-start" data-test-energy-checked-more @click="showAll = !showAll">
+        <button v-if="filtered.length > LIMIT" type="button" class="plus-btn self-start" data-test-energy-checked-more @click="showAll = !showAll">
           {{ showAll ? `Show the first ${LIMIT}` : `Show all ${filtered.length}` }}
         </button>
       </template>
@@ -446,14 +446,6 @@ const raisesText = (list: readonly RaisedNeed[]): string =>
   border-color: oklch(var(--p) / 0.6);
   background: oklch(var(--p) / 0.14);
 }
-.en-section {
-  display: grid;
-  gap: var(--plus-gap-item);
-  min-width: 0;
-}
-.en-section > .plus-sec {
-  margin-bottom: 0;
-}
 .en-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 34rem), 1fr));
@@ -483,9 +475,10 @@ const raisesText = (list: readonly RaisedNeed[]): string =>
   color: var(--en-ink-3);
 }
 .en-scan {
-  display: grid;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   gap: var(--plus-gap-item);
-  justify-items: start;
 }
 .en-scan__text {
   max-width: 75ch;
@@ -493,7 +486,6 @@ const raisesText = (list: readonly RaisedNeed[]): string =>
   line-height: 1.5;
 }
 .en-list {
-  display: grid;
   border: 1px solid oklch(var(--bc) / 0.1);
   border-radius: var(--plus-r-card);
   overflow: hidden;
