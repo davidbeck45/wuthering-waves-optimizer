@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fmtAgo, fmtCompact, fmtDate, fmtDateTime, fmtInt, fmtPct, fmtPctPoints, fmtSeconds, fmtSignedInt, fmtSignedPct, fmtSignedPctPoints, MINUS, NONE } from "./format";
+import { MINUS, NONE, fmtAgo, fmtCompact, fmtDate, fmtDateRange, fmtDateTime, fmtDuration, fmtInt, fmtPct, fmtPctPoints, fmtSeconds, fmtSignedInt, fmtSignedPct, fmtSignedPctPoints } from "./format";
 
 describe("fmtInt / fmtSignedInt", () => {
   it("groups the en-US way whatever the reader's language", () => {
@@ -134,5 +134,47 @@ describe("times", () => {
     expect(fmtAgo(null, now)).toBe("");
     expect(fmtDate(undefined, now)).toBe("");
     expect(fmtDateTime("", now)).toBe("");
+  });
+});
+
+describe("fmtDuration", () => {
+  const H = 3_600_000;
+  it("writes the two largest units, and leaves out a zero", () => {
+    expect(fmtDuration((13 * 24 + 9) * H)).toBe("13d 9h");
+    expect(fmtDuration(14 * 24 * H)).toBe("14d");
+    expect(fmtDuration(9 * H + 7 * 60_000)).toBe("9h 7m");
+    expect(fmtDuration(5 * H)).toBe("5h");
+    expect(fmtDuration(45 * 60_000 + 59_000)).toBe("45m");
+    expect(fmtDuration(20_000)).toBe("under 1m");
+  });
+  it("reads 0m once it is over, and a dash for no time at all", () => {
+    expect(fmtDuration(0)).toBe("0m");
+    expect(fmtDuration(-5)).toBe("0m");
+    expect(fmtDuration(NaN)).toBe("—");
+    expect(fmtDuration(null)).toBe("—");
+  });
+});
+
+describe("fmtDateRange", () => {
+  const now = Date.UTC(2026, 11, 21, 18);
+  const at = (y: number, m: number, d: number, h = 12): number => Date.UTC(y, m - 1, d, h);
+  const utc = { now, offsetHours: 0 };
+  it("needs no year for a season that runs over New Year", () => {
+    expect(fmtDateRange(at(2026, 12, 21), at(2027, 1, 18), utc)).toBe("Dec 21 – Jan 18");
+  });
+  it("writes the month once inside one month, and one day as one day", () => {
+    expect(fmtDateRange(at(2026, 12, 1), at(2026, 12, 28), utc)).toBe("Dec 1 – 28");
+    expect(fmtDateRange(at(2026, 12, 21, 1), at(2026, 12, 21, 20), utc)).toBe("Dec 21");
+  });
+  it("writes the year of a day more than half a year away", () => {
+    expect(fmtDateRange(at(2025, 12, 1), at(2025, 12, 28), utc)).toBe("Dec 1, 2025 – Dec 28, 2025");
+    expect(fmtDateRange(at(2026, 3, 1), at(2026, 12, 1), utc)).toBe("Mar 1, 2026 – Dec 1");
+  });
+  it("reads both ends on the server's clock", () => {
+    // 02:00 UTC on the 21st is still the 20th at UTC−5
+    expect(fmtDateRange(at(2026, 12, 21, 2), at(2027, 1, 4, 9), { now, offsetHours: -5 })).toBe("Dec 20 – Jan 4");
+  });
+  it("is empty for a moment that cannot be read", () => {
+    expect(fmtDateRange("soon", at(2026, 12, 1), utc)).toBe("");
   });
 });

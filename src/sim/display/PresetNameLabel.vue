@@ -42,7 +42,7 @@ const props = withDefaults(
 );
 
 const parts = computed(() => parsePresetName(props.name, { owned: props.owned }));
-const sourceLabel = computed(() => (props.source === "yours" ? "yours" : props.source === "curated" ? "curated" : "wuwa_calc"));
+const sourceLabel = computed(() => (props.source === "yours" ? "Yours" : props.source === "curated" ? "Curated" : "wuwa_calc"));
 const chips = computed(() => parts.value.chips.filter((c) => c.kind !== "preset"));
 const shownChips = computed(() => chips.value.slice(0, props.maxChips));
 const hiddenChips = computed(() => Math.max(0, chips.value.length - props.maxChips));
@@ -83,41 +83,30 @@ const tooltip = computed(() => [props.name, props.note].filter(Boolean).join("\n
 .wt-chip {
   display: inline-flex;
   align-items: center;
-  height: 1.1rem;
-  padding: 0 0.35rem;
-  border-radius: 0.3rem;
-  font-size: 0.66rem;
+  min-height: 1.25rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 0.38rem;
+  font-size: var(--plus-fs-micro, 0.72rem);
   font-weight: 600;
-  line-height: 1;
-  letter-spacing: 0.01em;
+  line-height: 1.2;
   white-space: nowrap;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  color: oklch(var(--bc) / 0.75);
-  background: oklch(var(--bc) / 0.07);
-  box-shadow: inset 0 0 0 1px oklch(var(--bc) / 0.08);
-}
-.wt-chip--source {
-  font-family: inherit;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  font-size: 0.6rem;
+  font-variant-numeric: tabular-nums;
+  color: oklch(var(--bc) / 0.8);
+  background: oklch(var(--bc) / 0.08);
 }
 .wt-chip--yours {
   color: oklch(var(--p));
-  background: oklch(var(--p) / 0.12);
-  box-shadow: inset 0 0 0 1px oklch(var(--p) / 0.25);
+  background: oklch(var(--p) / 0.14);
 }
 .wt-chip--curated {
   color: oklch(var(--s));
   background: oklch(var(--s) / 0.12);
-  box-shadow: inset 0 0 0 1px oklch(var(--s) / 0.25);
 }
 .wt-chip--wuwa_calc {
   /* the accent alone was 4.0 : 1 on light and 4.27 on gruvbox where the account hero's element tint sits behind
      the chip; a third of the text colour mixed in keeps the hue and clears 4.5 : 1 on that tint too */
   color: color-mix(in oklab, var(--wt-text-a) 65%, oklch(var(--bc)));
   background: oklch(var(--a) / 0.1);
-  box-shadow: inset 0 0 0 1px oklch(var(--a) / 0.22);
 }
 .wt-chip--mode {
   color: oklch(var(--su));

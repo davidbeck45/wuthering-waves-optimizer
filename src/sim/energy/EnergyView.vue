@@ -1,158 +1,80 @@
 <template>
   <Nav cur-page="energy" :disable-mobile-nav="true"></Nav>
-  <div class="en-ui en-page plus-page" data-test-energy-page>
-    <PlusPageHeader
-      title="Energy check"
-      intro="How much Energy Regen each member of your teams needs, measured frame by frame in Riley31415's wuwa_calc loop for that team at your own sequences, weapons and echoes, and how much their build has."
-    >
+  <div class="en-ui plus-page plus-stack" data-test-energy-page>
+    <PlusPageHeader title="Energy check" intro="How much Energy Regen each resonator needs in your teams, and how much their builds have.">
       <template #actions>
-        <RouterLink to="/my-rankings" class="btn btn-sm btn-ghost" data-test-energy-to-my-rankings>My roster rankings</RouterLink>
-        <button type="button" class="btn btn-sm btn-primary" :disabled="energy.busy.value || (!teams.length && !energy.playedTeams.value.length)" data-test-energy-recheck @click="energy.recheck()">
-          <span v-if="energy.busy.value" class="loading loading-spinner loading-xs"></span>
-          {{ energy.busy.value ? "Checking…" : CHECK_AGAIN }}
-        </button>
+        <RunStatus
+          :state="runState"
+          verb="Checked"
+          busy-verb="Checking"
+          :again="CHECK_AGAIN"
+          :disabled="!teams.length && !energy.playedTeams.value.length"
+          :again-attrs="{ 'data-test-energy-recheck': '' }"
+          @again="energy.recheck()" />
       </template>
     </PlusPageHeader>
 
-    <WorkStatus :busy="energy.busy.value" busy-text="Checking your teams' Energy Regen" done-text="Energy Regen check finished" />
-    <WorkStatus :busy="scan.status === 'running'" busy-text="Measuring every composition your account can field" :done-text="scanDoneText" />
+    <WorkStatus :busy="checking" busy-text="Checking your teams' Energy Regen" done-text="Energy Regen check finished" />
+    <WorkStatus :busy="scan.status === 'running'" busy-text="Checking every team your account can field" :done-text="scanDoneText" />
 
-    <!-- summary -->
-    <section v-if="teams.length" class="en-kpis" aria-label="Summary" data-test-energy-summary>
-      <div class="en-kpi">
-        <span class="en-kpi__label">Teams checked</span>
-        <span class="en-kpi__value">{{ summary.measured }}<span class="en-kpi__of"> / {{ summary.teams }}</span></span>
-        <span class="en-kpi__sub">{{ summary.members }} members measured</span>
+    <!-- the answer: who is short, who is close -->
+    <section v-if="teams.length" class="plus-stack plus-stack--item" aria-label="Summary">
+      <div class="plus-stats" data-test-energy-summary>
+        <StatTile label="Teams checked" :value="summary.measured" :unit="`of ${summary.teams}`" :sub="`${summary.members} resonators`" :meter="summary.measured < summary.teams ? summary.measured / summary.teams : undefined" />
+        <StatTile label="Short on Energy Regen" :value="kpiShort.value" :sub="kpiShort.sub" :tone="summary.shortCharacters.length ? 'error' : undefined" data-test-energy-kpi-short />
+        <StatTile :label="`Within ${TIGHT_MARGIN}% of their need`" :value="kpiTight.value" :sub="kpiTight.sub" :tone="tightCharacters.length ? 'warn' : undefined" data-test-energy-kpi-tight />
+        <StatTile label="Crit Rate past 100%" :value="kpiCrit.value" :sub="kpiCrit.sub" data-test-energy-kpi-crit />
       </div>
-      <div class="en-kpi" :class="{ 'en-kpi--short': summary.shortCharacters.length }" data-test-energy-kpi-short>
-        <span class="en-kpi__label"><EnergyStatusIcon status="short" class="en-kpi__icon en-kpi__icon--short" />Short on ER</span>
-        <span class="en-kpi__value">{{ kpiShort.value }}</span>
-        <span class="en-kpi__sub">{{ kpiShort.sub }}</span>
-      </div>
-      <div class="en-kpi" data-test-energy-kpi-tight>
-        <span class="en-kpi__label"><EnergyStatusIcon status="tight" class="en-kpi__icon en-kpi__icon--tight" />Tight · within {{ TIGHT_MARGIN }}%</span>
-        <span class="en-kpi__value">{{ kpiTight.value }}</span>
-        <span class="en-kpi__sub">{{ kpiTight.sub }}</span>
-      </div>
-      <div class="en-kpi" data-test-energy-kpi-crit>
-        <span class="en-kpi__label">Crit Rate past 100%</span>
-        <span class="en-kpi__value">{{ kpiCrit.value }}</span>
-        <span class="en-kpi__sub">{{ kpiCrit.sub }}</span>
-      </div>
+      <!-- batch 8 second check: the tiles (and the account's energy tile) count the saved teams only; a played team that is
+           short does not show under "Short on Energy Regen", so the page says what the tiles are about -->
+      <p v-if="played.length" class="plus-section-sub" data-test-energy-kpi-scope>These tiles count your saved teams only. The teams you play have their own checks under "Teams I play".</p>
     </section>
-    <!-- batch 8 second check: the tiles (and the account's energy tile) count the saved teams only; a played team that is
-         short does not show under "Short on ER", so the page says what the tiles are about -->
-    <p v-if="teams.length && played.length" class="text-xs opacity-80" data-test-energy-kpi-scope>
-      These tiles count your saved teams only. The teams you play are under "Teams I play" below, each with its own check.
-    </p>
 
-    <!-- empty states -->
-    <!-- the standard first steps (ui/EmptyState.vue ACCOUNT_WAYS), as on every other empty page (journeys J2) -->
+    <!-- empty states: the standard first steps (ui/EmptyState.vue ACCOUNT_WAYS), as on every other empty page (journeys J2) -->
     <div v-if="!setUpCount" data-test-energy-empty>
       <EmptyState
         account
-        title="No character is set up yet"
-        text="The energy check compares the Energy Regen each build has with what its team needs. Give your characters a weapon and echoes, or bring your account in." />
+        title="No resonator is set up yet"
+        text="This page compares the Energy Regen of each build with what its team needs. Give your resonators a weapon and echoes, or bring your account in." />
     </div>
-    <div v-else-if="!teams.length" class="en-empty" data-test-energy-no-teams>
-      <h2 class="en-empty__title">No saved team yet</h2>
-      <p class="en-empty__text">Each team asks its own ER: import one from wuwa_calc's rankings (sync my teams) or Teams › List Presets, or scan every team your account can field below and mark the ones you play.</p>
-      <div class="en-empty__actions">
-        <RouterLink :to="{ path: '/rankings', hash: rankingsMineHash() }" class="btn btn-sm btn-primary" title="wuwa_calc team rankings at your account: import a team from there">wuwa_calc rankings</RouterLink>
-        <RouterLink to="/teams" class="btn btn-sm btn-ghost">Team Rotations</RouterLink>
-      </div>
-    </div>
+    <EmptyState
+      v-else-if="!teams.length"
+      title="No saved team yet"
+      text="Each team needs its own amount of Energy Regen. Add a team from Team rankings, or check every team your account can field below and mark the ones you play."
+      data-test-energy-no-teams>
+      <template #actions>
+        <RouterLink :to="{ path: '/rankings', hash: rankingsMineHash() }" class="plus-btn plus-btn--primary">Open Team rankings</RouterLink>
+        <RouterLink to="/teams" class="plus-btn">Open Teams</RouterLink>
+      </template>
+    </EmptyState>
 
     <!-- your teams -->
     <section v-if="teams.length" class="en-section" aria-labelledby="en-teams">
-      <div class="en-section__head">
-        <h2 id="en-teams" class="en-h2">Your teams</h2>
-        <span class="en-section__note">Worst first. Tap or click a member for where their energy comes from.</span>
-      </div>
-      <div v-if="teams.length > 3" class="en-filter" role="group" aria-label="Which of your teams">
-        <button
-          v-for="f in TEAM_FILTERS"
-          v-show="f.id === 'all' || teamCount(f.id) > 0"
-          :key="f.id"
-          type="button"
-          class="btn btn-xs"
-          :class="teamFilter === f.id ? 'btn-primary' : 'btn-ghost'"
-          :aria-pressed="teamFilter === f.id"
-          :data-test-energy-team-filter="f.id"
-          @click="teamFilter = f.id">
-          {{ f.label }} <span class="opacity-70 tabular-nums">{{ teamCount(f.id) }}</span>
-        </button>
-      </div>
+      <SectionHead id="en-teams" title="Your teams" :count="teams.length" sub="The team that needs you most comes first. Open a resonator to see where their energy comes from.">
+        <template v-if="teamOptions.length > 1" #actions>
+          <SegControl v-model="teamFilter" label="Which of your teams" :options="teamOptions" />
+        </template>
+      </SectionHead>
       <div class="en-grid">
         <EnergyTeamCard v-for="t in shownTeams" :key="t.id" :view="t" @retry="energy.measure(t.characterIds, { force: true })" />
       </div>
-      <button v-if="filteredTeams.length > TEAM_LIMIT" type="button" class="btn btn-sm btn-ghost justify-self-start" data-test-energy-teams-more @click="showAllTeams = !showAllTeams">
+      <button v-if="filteredTeams.length > TEAM_LIMIT" type="button" class="plus-btn justify-self-start" data-test-energy-teams-more @click="showAllTeams = !showAllTeams">
         {{ showAllTeams ? `Show the first ${TEAM_LIMIT}` : `Show all ${filteredTeams.length} teams` }}
       </button>
     </section>
 
-    <!-- batch 8: the teams the player marked "I play this team" (energyPlay.ts); they count for the needs as a saved team does -->
-    <section v-if="setUpCount" class="en-section" aria-labelledby="en-play" data-test-energy-play>
-      <div class="en-section__head">
-        <h2 id="en-play" class="en-h2">Teams I play</h2>
-        <span v-if="played.length" class="en-section__note">{{ played.length }} {{ played.length === 1 ? "team" : "teams" }}</span>
-      </div>
-      <p class="text-sm opacity-80" data-test-energy-play-lead>The app reads each member's Energy Regen need from the teams you save and the ones you mark here.</p>
-      <p v-if="!played.length" class="text-xs opacity-70" data-test-energy-play-empty>None marked yet: tap "I play this team" on a team under "Other teams you can field".</p>
-      <p v-if="playRefused" class="text-xs text-warning" role="status" data-test-energy-play-refused>This browser would not keep the list: it holds for this visit only.</p>
-      <ul v-if="played.length" class="en-list" data-test-energy-play-list>
-        <li v-for="t in played" :key="t.key" class="en-list__row" :data-test-energy-play-team="t.key">
-          <div class="en-list__team">
-            <div class="en-trio" aria-hidden="true">
-              <img v-for="id in t.characterIds" :key="id" class="en-trio__face" :src="characterPortraitUrl(id)" alt="" loading="lazy" />
-            </div>
-            <div class="min-w-0">
-              <div class="en-list__name" :title="t.name">{{ teamTitle(t.name, t.characterIds) }}</div>
-              <div class="en-list__meta">
-                <template v-if="t.only"><span data-test-energy-play-only>Counts for {{ t.only.map(shortName).join(" and ") }} only</span> · </template>
-                <template v-if="t.energy"><span class="tabular-nums">{{ intText(t.energy.total) }}</span> DPS in wuwa_calc on your echoes</template>
-                <template v-else-if="t.state?.status === 'loading' || !t.state">Measuring…</template>
-                <template v-else-if="t.state?.status === 'error'">Could not be measured: {{ t.state.message }}</template>
-                <template v-else>Not one of wuwa_calc's compositions: no need can be measured for it</template>
-              </div>
-            </div>
-          </div>
-          <div class="en-list__chips">
-            <template v-for="c in t.checks ?? []" :key="c.characterId">
-              <EnergyChip v-if="!t.only || t.only.includes(c.characterId)" :check="c" :label="shortName(c.characterId)" :character-id="c.characterId" compact clickable @open="sheet = { view: t, id: c.characterId }" />
-              <span v-else class="text-xs opacity-80" data-test-energy-play-not-counted>{{ shortName(c.characterId) }}: not counted</span>
-            </template>
-            <button
-              v-if="t.only"
-              type="button"
-              class="btn btn-sm btn-outline en-play__toggle"
-              :aria-label="`Count ${teamTitle(t.name, t.characterIds)} for the whole team`"
-              data-test-energy-play-whole
-              @click="playRefused = !energy.markPlayed(t.characterIds)"
-            >
-              Whole team
-            </button>
-            <button type="button" class="btn btn-sm btn-ghost en-play__toggle" :aria-label="`Remove ${teamTitle(t.name, t.characterIds)} from the teams I play`" data-test-energy-play-remove @click="playRefused = !energy.unmarkPlayed(t.characterIds)">Remove</button>
-          </div>
-        </li>
-      </ul>
-    </section>
-
-    <!-- per character: the floor substat weights respect -->
-    <section v-if="floorRows.length" class="en-section" aria-labelledby="en-chars">
-      <div class="en-section__head">
-        <h2 id="en-chars" class="en-h2">ER floor per character</h2>
-        <span class="en-section__note">The highest need among your saved teams and the teams you play — substat weights count Energy Regen up to it.</span>
-      </div>
-      <div class="overflow-x-auto">
-        <table class="table table-sm table--cards en-floors" data-test-energy-floors>
+    <!-- per resonator: the floor substat weights respect -->
+    <section v-if="floorRows.length" aria-labelledby="en-chars">
+      <SectionHead id="en-chars" title="What each resonator needs" sub="The highest need among your saved teams and the teams you play. Substat weights count Energy Regen up to it, and nothing past it." />
+      <div class="plus-table-wrap">
+        <table class="table table--cards en-floors" data-test-energy-floors>
           <thead>
             <tr>
-              <th>Character</th>
-              <th class="text-right">Needs</th>
-              <th class="text-right">Has</th>
-              <th>Status</th>
-              <th>Set by</th>
+              <th scope="col">Resonator</th>
+              <th scope="col" class="text-right">Needs</th>
+              <th scope="col" class="text-right">Has</th>
+              <th scope="col">Status</th>
+              <th scope="col">Set by</th>
             </tr>
           </thead>
           <tbody>
@@ -168,17 +90,15 @@
               <td class="cell--status">
                 <EnergyChip :check="r.check" :character-id="r.id" :clickable="Boolean(r.view?.checks)" @open="r.view && (sheet = { view: r.view, id: r.id })" />
               </td>
-              <td class="cell--team" :title="r.floor.setBy === 'kit' ? 'wuwa_calc keeps this kit at a minimum Energy Regen in every team: it turns ER into buffs' : r.floor.team.name">
+              <td class="cell--team" :title="r.floor.setBy === 'kit' ? 'wuwa_calc keeps this kit at a minimum Energy Regen in every team: it turns Energy Regen into buffs' : r.floor.team.name">
                 <!-- a kit floor is the same in every team: no team "sets" it -->
-                <span v-if="r.floor.setBy === 'kit'" class="en-floors__team">the kit's own floor</span>
+                <span v-if="r.floor.setBy === 'kit'" class="en-floors__team">the kit's own minimum</span>
                 <span v-else class="en-floors__team">
-                  <span class="en-floors__mates" aria-hidden="true">
-                    <img v-for="id in r.mates" :key="id" class="en-floors__mate" :src="characterPortraitUrl(id)" alt="" loading="lazy" />
-                  </span>
+                  <TeamFaces :ids="r.mates" :size="22" :dots="false" aria-hidden="true" />
                   <span class="truncate">with {{ r.mates.map(shortName).join(" + ") }}</span>
                 </span>
                 <span class="en-floors__why">
-                  {{ r.floor.setBy === "kit" ? "ER turns into buffs" : r.floor.team.source === "played" ? "a team you play: its wuwa_calc loop" : "that team's wuwa_calc loop" }}<template v-if="r.floor.all.length > 1"> · {{ r.floor.all.length }} teams<template v-if="r.floor.setBy !== 'kit'"> ({{ rangeText(r.floor.all) }})</template></template>
+                  {{ r.floor.setBy === "kit" ? "Energy Regen turns into buffs" : r.floor.team.source === "played" ? "a team you play" : "a saved team" }}<template v-if="r.floor.all.length > 1">, highest of {{ r.floor.all.length }} teams<template v-if="r.floor.setBy !== 'kit'"> ({{ rangeText(r.floor.all) }})</template></template>
                 </span>
               </td>
             </tr>
@@ -187,49 +107,89 @@
       </div>
     </section>
 
+    <!-- batch 8: the teams the player marked "I play this team" (energyPlay.ts); they count for the needs as a saved team does -->
+    <section v-if="setUpCount" class="en-section" aria-labelledby="en-play" data-test-energy-play>
+      <SectionHead id="en-play" title="Teams I play" :count="played.length || null">
+        <span data-test-energy-play-lead>The app reads each member's Energy Regen need from the teams you save and the ones you mark here.</span>
+      </SectionHead>
+      <p v-if="!played.length" class="plus-section-sub" data-test-energy-play-empty>None marked yet. Press "I play this team" on a team under "Other teams you can field".</p>
+      <Notice v-if="playRefused" tone="warn" title="This browser would not keep the list, so it holds for this visit only." role="status" data-test-energy-play-refused />
+      <ul v-if="played.length" class="en-list" data-test-energy-play-list>
+        <li v-for="t in played" :key="t.key" class="en-list__row" :data-test-energy-play-team="t.key">
+          <div class="en-list__team">
+            <TeamFaces :ids="t.characterIds" :size="32" />
+            <div class="min-w-0">
+              <div class="en-list__name" :title="t.name">{{ teamTitle(t.name, t.characterIds) }}</div>
+              <div class="en-list__meta">
+                <template v-if="t.only"><span data-test-energy-play-only>Counts for {{ t.only.map(shortName).join(" and ") }} only</span> · </template>
+                <template v-if="t.energy"><span class="tabular-nums">{{ intText(t.energy.total) }}</span> DPS in wuwa_calc on your echoes</template>
+                <template v-else-if="t.state?.status === 'loading' || !t.state">Checking…</template>
+                <template v-else-if="t.state?.status === 'error'">Could not be checked: {{ t.state.message }}</template>
+                <template v-else>Not a team wuwa_calc knows, so it has no need to read</template>
+              </div>
+            </div>
+          </div>
+          <div class="en-list__chips">
+            <template v-for="c in t.checks ?? []" :key="c.characterId">
+              <EnergyChip v-if="!t.only || t.only.includes(c.characterId)" :check="c" :label="shortName(c.characterId)" :character-id="c.characterId" compact clickable @open="sheet = { view: t, id: c.characterId }" />
+              <span v-else class="text-xs opacity-80" data-test-energy-play-not-counted>{{ shortName(c.characterId) }}: not counted</span>
+            </template>
+            <button
+              v-if="t.only"
+              type="button"
+              class="plus-btn"
+              :aria-label="`Count ${teamTitle(t.name, t.characterIds)} for the whole team`"
+              data-test-energy-play-whole
+              @click="playRefused = !energy.markPlayed(t.characterIds)"
+            >
+              Whole team
+            </button>
+            <button type="button" class="plus-btn plus-btn--ghost" :aria-label="`Remove ${teamTitle(t.name, t.characterIds)} from the teams I play`" data-test-energy-play-remove @click="playRefused = !energy.unmarkPlayed(t.characterIds)">Remove</button>
+          </div>
+        </li>
+      </ul>
+    </section>
+
     <!-- every team the account can field (opt-in) -->
     <section v-if="setUpCount" class="en-section" aria-labelledby="en-scan">
-      <div class="en-section__head">
-        <h2 id="en-scan" class="en-h2">Other teams you can field</h2>
-        <span v-if="checked.length" class="en-section__note">{{ checked.length }} measured</span>
-      </div>
+      <SectionHead id="en-scan" title="Other teams you can field" :count="checked.length || null">
+        <template v-if="checked.length" #default>
+          <span data-test-energy-checked-legend>Each figure is what the build <b>has</b>, then what this team <b>needs</b>. "I play this team" counts its needs as a saved team's.</span>
+        </template>
+        <template v-if="checked.length" #actions>
+          <SegControl v-model="filter" label="Which teams" :options="otherOptions" />
+          <button v-if="scan.status !== 'running'" type="button" class="plus-btn" data-test-energy-rescan @click="energy.scanAll()">Check for more</button>
+        </template>
+      </SectionHead>
 
-      <div v-if="scan.status === 'running'" class="en-scan" data-test-energy-scan-progress>
-        <div class="flex items-center justify-between gap-3 text-sm">
-          <span><span class="loading loading-spinner loading-xs"></span> Measuring every composition your account can field… <span class="tabular-nums">{{ scan.done }} / {{ scan.total || "…" }}</span></span>
-          <button type="button" class="btn btn-xs btn-ghost" data-test-energy-scan-cancel @click="energy.cancelScan()">Cancel</button>
-        </div>
-        <progress class="progress progress-primary w-full" :value="scan.done" :max="scan.total || 1"></progress>
-      </div>
-      <div v-else-if="!checked.length" class="en-scan en-scan--cta" data-test-energy-scan-cta>
-        <p class="text-sm">
-          Check every composition in wuwa_calc's list whose three members your account can field — usually a hundred or more, about
-          a tenth of a second each on background workers. You can keep using the page meanwhile.
+      <ProgressCard
+        v-if="scan.status === 'running'"
+        title="Checking every team your account can field"
+        :done="scan.done"
+        :total="scan.total"
+        note="You can keep using this page."
+        stop="Stop"
+        :stop-attrs="{ 'data-test-energy-scan-cancel': '' }"
+        data-test-energy-scan-progress
+        @stop="energy.cancelScan()" />
+      <div v-else-if="!checked.length" class="plus-card en-scan" data-test-energy-scan-cta>
+        <p class="en-scan__text">
+          Check every team in wuwa_calc's list that your account can field. It is often a hundred or more and takes a few seconds; you can
+          keep using this page meanwhile.
         </p>
-        <button type="button" class="btn btn-sm btn-outline" data-test-energy-scan @click="energy.scanAll()">Scan every team I can field</button>
-        <p v-if="scan.status === 'error'" class="text-xs text-error">The scan failed: {{ scan.message }}</p>
-        <p v-else-if="scan.status === 'cancelled'" class="text-xs opacity-70">Scan cancelled.</p>
-        <p v-else-if="scan.status === 'done' && scan.message" class="text-xs text-warning">{{ scan.message }}</p>
-        <p v-else-if="scan.status === 'done'" class="text-xs opacity-70" data-test-energy-scan-none>
-          Scan done: wuwa_calc has no composition your account can field beyond your saved teams.
-        </p>
+        <button type="button" class="plus-btn" data-test-energy-scan @click="energy.scanAll()">Check every team I can field</button>
+        <p v-if="scan.status === 'error'" class="plus-section-sub text-error">The check failed: {{ scan.message }}</p>
+        <p v-else-if="scan.status === 'cancelled'" class="plus-section-sub">Stopped. Nothing was kept.</p>
+        <p v-else-if="scan.status === 'done' && scan.message" class="plus-section-sub text-warning">{{ scan.message }}</p>
+        <p v-else-if="scan.status === 'done'" class="plus-section-sub" data-test-energy-scan-none>Your saved teams are the only teams in wuwa_calc's list that your account can field.</p>
       </div>
 
       <template v-if="checked.length">
-        <div class="en-filter" role="group" aria-label="Which teams">
-          <button v-for="f in FILTERS" :key="f.id" type="button" class="btn btn-xs" :class="filter === f.id ? 'btn-primary' : 'btn-ghost'" :aria-pressed="filter === f.id" :data-test-energy-filter="f.id" @click="filter = f.id">
-            {{ f.label }} <span class="opacity-70 tabular-nums">{{ filterCount(f.id) }}</span>
-          </button>
-          <button v-if="scan.status !== 'running'" type="button" class="btn btn-xs btn-ghost ml-auto" data-test-energy-rescan @click="energy.scanAll()">Scan for more</button>
-        </div>
-        <p v-if="scan.status === 'done' && scan.message" class="text-xs text-warning">{{ scan.message }}</p>
-        <p class="en-list__legend" data-test-energy-checked-legend>Each member: the ER their build <b>has</b> / the ER this team's loop <b>needs</b>, then how it stands. "I play this team" counts its needs as a saved team's.</p>
+        <p v-if="scan.status === 'done' && scan.message" class="plus-section-sub text-warning">{{ scan.message }}</p>
         <ul class="en-list" data-test-energy-checked>
           <li v-for="t in shownChecked" :key="t.id" class="en-list__row" :data-test-energy-checked-team="t.key">
             <div class="en-list__team">
-              <div class="en-trio" aria-hidden="true">
-                <img v-for="id in t.characterIds" :key="id" class="en-trio__face" :src="characterPortraitUrl(id)" alt="" loading="lazy" />
-              </div>
+              <TeamFaces :ids="t.characterIds" :size="32" />
               <div class="min-w-0">
                 <div class="en-list__name" :title="t.name">{{ teamTitle(t.name, t.characterIds) }}</div>
                 <div class="en-list__meta"><span class="tabular-nums">{{ intText(t.energy?.total) }}</span> DPS in wuwa_calc on your echoes{{ stockSpreadNote(t.energy?.members) }}</div>
@@ -239,8 +199,7 @@
               <EnergyChip v-for="c in t.checks ?? []" :key="c.characterId" :check="c" :label="shortName(c.characterId)" :character-id="c.characterId" compact clickable @open="sheet = { view: t, id: c.characterId }" />
               <button
                 type="button"
-                class="btn btn-sm en-play__toggle"
-                :class="energy.isPlayedWhole(t.characterIds) ? 'btn-primary' : 'btn-outline'"
+                class="plus-btn en-play__toggle"
                 :aria-pressed="energy.isPlayedWhole(t.characterIds)"
                 data-test-energy-play-toggle
                 @click="togglePlayed(t.characterIds)"
@@ -251,28 +210,27 @@
             </div>
           </li>
         </ul>
-        <button v-if="filtered.length > LIMIT" type="button" class="btn btn-sm btn-ghost mt-2" data-test-energy-checked-more @click="showAll = !showAll">
-          {{ showAll ? `Show the top ${LIMIT}` : `Show all ${filtered.length}` }}
+        <button v-if="filtered.length > LIMIT" type="button" class="plus-btn justify-self-start" data-test-energy-checked-more @click="showAll = !showAll">
+          {{ showAll ? `Show the first ${LIMIT}` : `Show all ${filtered.length}` }}
         </button>
       </template>
     </section>
 
-    <details class="en-help" data-test-energy-help>
-      <summary>How to read these numbers</summary>
-      <ul>
-        <li><b>Needs</b>: the constant Energy Regen at which every Liberation in this team's wuwa_calc loop is paid on time, or the kit's own floor where that is higher (Shorekeeper, Mornye). Each team asks its own number: the same character can need 110% in one team and 135% in another.</li>
-        <li><b>Has</b>: the Energy Regen of the build the team runs — weapon, echoes, sets and permanent bonuses. Buffs that only hold during the fight (an inherent "while in a Stellarealm", an ally's Outro) are already inside the need, so they are not added here. An always-on inherent this app keeps as a switch (Mornye's +10%) is counted, as wuwa_calc counts it, so Has can read higher than this app's build card and Build history.</li>
-        <li><b>Short / tight / OK</b>: below the need; within {{ TIGHT_MARGIN }}% above it; comfortably above. Rolls = Energy Regen substat rolls of {{ pctText(erRoll()) }} (the median tier) that close the gap.</li>
-        <li><b>Where the energy comes from</b>: the member's own hits and the share each ally's hits pass on, before ER, scaled by the ER that pays one Liberation exactly; flat gains (no ER applies); and what ER buffs added on their own hits.</li>
-        <li><b>Crit Rate past 100%</b>: the share of a member's damage that already lands at 100% Crit Rate or more, so more Crit Rate does nothing there — often a kit's own guaranteed crit.</li>
-        <li><b>In scores</b>: substat weights on My roster rankings treat Energy Regen as a floor — below the need an ER roll is worth the share of the deficit it closes (damage × (1 − deficit)), at or above it nothing.</li>
-        <li>The need belongs to that loop: a rotation played differently asks a different number. The loop starts from each kit's own steady state, not from a full bar. A team that is not one of wuwa_calc's compositions is not measured — no formula stands in for the simulation.</li>
+    <NextLinks v-if="setUpCount" :links="NEXT" />
+
+    <Fold title="How to read these numbers" card data-test-energy-help>
+      <ul class="en-help">
+        <li><b>Needs</b>: the constant Energy Regen at which every Liberation in this team's rotation is paid on time, or the kit's own minimum where that is higher (Shorekeeper, Mornye). The same resonator can need 110% in one team and 135% in another.</li>
+        <li><b>Has</b>: the Energy Regen of the build the team runs: weapon, echoes, sets and permanent bonuses. Buffs that only hold during the fight (an inherent "while in a Stellarealm", a teammate's Outro) are already inside the need, so they are not added here. An always-on inherent this app keeps as a switch (Mornye's +10%) is counted, as wuwa_calc counts it, so Has can read higher than this app's build card and Build history.</li>
+        <li><b>Short, close, OK</b>: below the need; less than {{ TIGHT_MARGIN }}% above it; more than that. Rolls are the Energy Regen substat rolls of {{ pctText(erRoll()) }} (the median tier) that close the gap.</li>
+        <li><b>Where the energy comes from</b>: the resonator's own hits and the share each teammate's hits pass on, before Energy Regen, scaled by the amount that pays one Liberation exactly; flat gains, which Energy Regen does not raise; and what Energy Regen buffs added on their own hits.</li>
+        <li><b>Crit Rate past 100%</b>: the share of a resonator's damage that already lands at 100% Crit Rate or more, so more Crit Rate does nothing there. Often it is a kit's own guaranteed crit.</li>
+        <li><b>In scores</b>: substat weights on My roster rankings treat Energy Regen as a floor. Below the need, a roll is worth the share of the gap it closes (damage × (1 − gap)); at or above it, nothing.</li>
+        <li>The need belongs to that rotation: played differently, a team needs a different amount. The rotation starts from each kit's own steady state, not from a full bar. A team that is not in wuwa_calc's list is not checked, and no formula stands in for the simulation.</li>
         <li data-test-energy-why><b>Why My account reads a different DPS</b>: {{ WHY_ENGINES_DIFFER }}</li>
+        <li>Energy model, rotations and runs: <a href="https://github.com/Riley31415/wuwa_calc" target="_blank" rel="noopener" class="plus-link">Riley31415's wuwa_calc</a> (ISC), version {{ energy.commit }}, run at your account.</li>
       </ul>
-    </details>
-    <p class="en-credit">
-      Energy model, rotations and runs: <a href="https://github.com/Riley31415/wuwa_calc" target="_blank" rel="noopener" class="link">Riley31415's wuwa_calc</a> (ISC), engine {{ energy.commit }}, run at your account.
-    </p>
+    </Fold>
 
     <EnergySheet v-if="sheet" :view="sheet.view" :character-id="sheet.id" @close="sheet = null" />
   </div>
@@ -288,15 +246,23 @@ import { useRoute } from "vue-router";
 import { scrollToWhenPresent } from "../shell/shellDom";
 import { storeToRefs } from "pinia";
 import Nav from "../../components/navigation/Nav.vue";
-import PlusPageHeader from "../ui/PlusPageHeader.vue";
 import EmptyState from "../ui/EmptyState.vue";
+import Fold from "../ui/Fold.vue";
+import NextLinks, { type NextLink } from "../ui/NextLinks.vue";
+import Notice from "../ui/Notice.vue";
+import PlusPageHeader from "../ui/PlusPageHeader.vue";
+import ProgressCard from "../ui/ProgressCard.vue";
+import RunStatus, { type RunState } from "../ui/RunStatus.vue";
+import SectionHead from "../ui/SectionHead.vue";
+import SegControl from "../ui/SegControl.vue";
+import StatTile from "../ui/StatTile.vue";
+import TeamFaces from "../ui/TeamFaces.vue";
 import { useDocumentTitle } from "../../composables/useDocumentTitle";
 import { characterPortraitUrl } from "../../characters/characters";
 import { rankingsMineHash } from "../account/accountState";
 import { useCharacterStore } from "../../stores/character";
 import EnergyChip from "./EnergyChip.vue";
 import EnergySheet from "./EnergySheet.vue";
-import EnergyStatusIcon from "./EnergyStatusIcon.vue";
 import EnergyTeamCard from "./EnergyTeamCard.vue";
 import { haveText, intText, kpiReading, needText, pctText, stockSpreadNote } from "./energyFormat";
 import { needsRaisedBy, type RaisedNeed } from "../echoLab/EchoLabTransducersNeedsPick";
@@ -323,6 +289,15 @@ const { characters } = storeToRefs(characterStore) as unknown as { characters: {
 const setUpCount = computed(() => Object.values(characters.value ?? {}).filter((c) => c?.weapon).length);
 
 const teams = computed(() => energy.savedTeams.value);
+/** work on a team, not the builds being read: an account with no team said "check finished" to a screen reader */
+const checking = computed(() => energy.busy.value && (teams.value.length > 0 || energy.playedTeams.value.length > 0));
+const runState = computed<RunState>(() => (!teams.value.length && !energy.playedTeams.value.length ? "idle" : energy.busy.value ? "working" : "fresh"));
+
+const NEXT: NextLink[] = [
+  { title: "Build my team", text: "The best echoes you own for three resonators, each at the Energy Regen they need", to: "/build-team" },
+  { title: "Rotation cue cards", text: "What to press, in order, for one of your teams", to: "/rotation" },
+  { title: "My roster rankings", text: "Where every resonator stands on your account", to: "/my-rankings" },
+];
 
 // ---- your teams: worst first (someone short, then tight, then paid; not measured last). The order is taken once the
 // saved teams are measured and kept while a re-check runs, so cards don't jump about as results come in.
@@ -331,7 +306,7 @@ type TeamFilter = "all" | "short" | "tight" | "unmeasured";
 const TEAM_FILTERS: Array<{ id: TeamFilter; label: string }> = [
   { id: "all", label: "All" },
   { id: "short", label: "Someone short" },
-  { id: "tight", label: "Tight" },
+  { id: "tight", label: "Close" },
   { id: "unmeasured", label: "Not measured" },
 ];
 const teamFilter = ref<TeamFilter>("all");
@@ -381,6 +356,17 @@ const teamMatches = (t: TeamView, f: TeamFilter): boolean => {
   return (t.checks ?? []).some((c) => c.status === f);
 };
 const teamCount = (f: TeamFilter): number => teams.value.filter((t) => teamMatches(t, f)).length;
+/** the switch over the cards: only the states some team is in, and none at all over a handful of cards */
+const teamOptions = computed(() =>
+  teams.value.length <= 3
+    ? []
+    : TEAM_FILTERS.filter((f) => f.id === "all" || f.id === teamFilter.value || teamCount(f.id) > 0).map((f) => ({
+        value: f.id,
+        label: f.label,
+        count: teamCount(f.id),
+        attrs: { "data-test-energy-team-filter": f.id },
+      })),
+);
 const filteredTeams = computed(() => orderedTeams.value.filter((t) => teamMatches(t, teamFilter.value)));
 const shownTeams = computed(() => (showAllTeams.value ? filteredTeams.value : filteredTeams.value.slice(0, TEAM_LIMIT)));
 const summary = computed(() => energy.summary.value);
@@ -395,7 +381,7 @@ const kpiShort = computed(() => kpiReading(summary.value.shortCharacters, "every
 const kpiTight = computed(() => kpiReading(tightCharacters.value, "nobody one bad loop from late", summary.value, energy.busy.value, shortName));
 const kpiCrit = computed(() => kpiReading(summary.value.overcapCharacters, "no damage wasted on crit", summary.value, energy.busy.value, shortName));
 const scan = energy.scan;
-const scanDoneText = computed(() => (scan.status === "cancelled" ? "Stopped measuring compositions" : scan.status === "error" ? "Measuring compositions failed" : "Finished measuring compositions"));
+const scanDoneText = computed(() => (scan.status === "cancelled" ? "Stopped checking teams" : scan.status === "error" ? "The check of every team failed" : "Every team is checked"));
 const sheet = ref<{ view: TeamView; id: string } | null>(null);
 
 const FLOOR_RANK: Record<string, number> = { short: 0, tight: 1, ok: 2, noGate: 3, unknown: 4 };
@@ -433,6 +419,7 @@ const checked = computed(() => energy.checkedTeams.value);
 const matches = (t: TeamView, f: Filter): boolean =>
   f === "all" || (f === "short" ? (t.checks ?? []).some((c) => c.status === "short") : (t.checks ?? []).some((c) => overcapWeight(c.member) >= OVERCAP_FLAG));
 const filterCount = (f: Filter): number => checked.value.filter((t) => matches(t, f)).length;
+const otherOptions = computed(() => FILTERS.map((f) => ({ value: f.id, label: f.label, count: filterCount(f.id), attrs: { "data-test-energy-filter": f.id } })));
 const filtered = computed(() => checked.value.filter((t) => matches(t, filter.value)));
 const shownChecked = computed(() => (showAll.value ? filtered.value : filtered.value.slice(0, LIMIT)));
 // ---- teams I play (batch 8): they count for the needs as a saved team does
@@ -455,125 +442,23 @@ const raisesText = (list: readonly RaisedNeed[]): string =>
 </script>
 
 <style scoped>
-/* the floor table's headers one step darker than daisyUI's (3.5 : 1 on dark) */
-.en-floors th {
-  color: oklch(var(--bc) / 0.75);
-}
-.en-play__toggle {
-  min-height: 2.75rem;
-}
-.en-page {
-  display: grid;
-  gap: 1.5rem;
-  align-content: start;
-}
-/* the page's grid gap spaces the header already */
-.en-page > .plus-head {
-  margin-bottom: 0;
-}
-.en-empty {
-  display: grid;
-  gap: 0.5rem;
-  justify-items: start;
-  padding: 1.1rem 1.25rem;
-  border-radius: var(--rounded-box, 1rem);
-  border: 1px dashed oklch(var(--bc) / 0.2);
-  background: oklch(var(--b2) / 0.4);
-}
-.en-empty__title {
-  font-size: 1rem;
-  font-weight: 650;
-}
-.en-empty__text {
-  max-width: 46rem;
-  font-size: 0.875rem;
-  line-height: 1.5;
-  color: var(--en-ink-2);
-}
-.en-empty__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.25rem;
-  max-width: 100%;
-}
-.en-empty__actions .btn {
-  max-width: 100%;
-}
-.en-kpis {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.75rem;
-}
-.en-kpi {
-  display: grid;
-  gap: 0.2rem;
-  align-content: start;
-  padding: 0.8rem 1rem;
-  border-radius: var(--rounded-box, 1rem);
-  background: oklch(var(--b2) / 0.55);
-  border: 1px solid oklch(var(--bc) / 0.08);
-  min-width: 0;
-}
-.en-kpi--short {
-  box-shadow: inset 3px 0 0 oklch(var(--er));
-}
-.en-kpi__label {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-size: 0.75rem;
-  color: var(--en-ink-2);
-}
-.en-kpi__icon {
-  width: 0.9rem;
-  height: 0.9rem;
-}
-.en-kpi__icon--short {
-  color: oklch(var(--er));
-}
-.en-kpi__icon--tight {
-  color: oklch(var(--wa));
-}
-.en-kpi__value {
-  font-size: 1.75rem;
-  font-weight: 650;
-  line-height: 1.1;
-}
-.en-kpi__of {
-  font-size: 1rem;
-  font-weight: 500;
-  color: var(--en-ink-3);
-}
-.en-kpi__sub {
-  font-size: 0.72rem;
-  color: var(--en-ink-3);
-  overflow-wrap: anywhere;
+.en-play__toggle[aria-pressed="true"] {
+  border-color: oklch(var(--p) / 0.6);
+  background: oklch(var(--p) / 0.14);
 }
 .en-section {
   display: grid;
-  gap: 0.75rem;
+  gap: var(--plus-gap-item);
   min-width: 0;
 }
-.en-section__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25rem 0.75rem;
-}
-.en-h2 {
-  font-size: 1.125rem;
-  font-weight: 700;
-}
-.en-section__note {
-  font-size: 0.78rem;
-  color: var(--en-ink-3);
+.en-section > .plus-sec {
+  margin-bottom: 0;
 }
 .en-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 34rem), 1fr));
   align-items: start;
-  gap: 1rem;
+  gap: var(--plus-gap-block);
 }
 .en-face {
   width: 1.9rem;
@@ -591,51 +476,26 @@ const raisesText = (list: readonly RaisedNeed[]): string =>
   min-width: 0;
   font-weight: 500;
 }
-.en-floors__mates {
-  display: flex;
-  flex: none;
-}
-.en-floors__mate {
-  width: 1.35rem;
-  height: 1.35rem;
-  border-radius: 9999px;
-  object-fit: cover;
-  background: oklch(var(--b3));
-  box-shadow: 0 0 0 2px oklch(var(--b1));
-}
-.en-floors__mate + .en-floors__mate {
-  margin-left: -0.35rem;
-}
 .en-floors__why {
   display: block;
   margin-top: 0.1rem;
-  font-size: 0.72rem;
+  font-size: var(--plus-fs-micro);
   color: var(--en-ink-3);
 }
 .en-scan {
   display: grid;
-  gap: 0.5rem;
-  padding: 0.9rem 1rem;
-  border-radius: var(--rounded-box, 1rem);
-  border: 1px dashed oklch(var(--bc) / 0.2);
-}
-.en-scan--cta {
+  gap: var(--plus-gap-item);
   justify-items: start;
 }
-.en-scan--cta p {
-  max-width: 46rem;
-  color: var(--en-ink-2);
-}
-.en-filter {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.35rem;
+.en-scan__text {
+  max-width: 75ch;
+  font-size: var(--plus-fs-body);
+  line-height: 1.5;
 }
 .en-list {
   display: grid;
   border: 1px solid oklch(var(--bc) / 0.1);
-  border-radius: var(--rounded-box, 1rem);
+  border-radius: var(--plus-r-card);
   overflow: hidden;
 }
 .en-list__row {
@@ -655,72 +515,33 @@ const raisesText = (list: readonly RaisedNeed[]): string =>
   min-width: 0;
 }
 .en-list__name {
-  font-size: 0.875rem;
+  font-size: var(--plus-fs-body);
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .en-list__meta {
-  font-size: 0.72rem;
+  font-size: var(--plus-fs-micro);
   color: var(--en-ink-3);
-}
-.en-list__legend {
-  font-size: 0.75rem;
-  color: var(--en-ink-2);
 }
 .en-list__chips {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: flex-end;
   gap: 0.35rem;
 }
-.en-trio {
-  display: flex;
-  flex: none;
-}
-.en-trio__face {
-  width: 1.85rem;
-  height: 1.85rem;
-  border-radius: 9999px;
-  object-fit: cover;
-  background: oklch(var(--b3));
-  box-shadow: 0 0 0 2px oklch(var(--b1));
-}
-.en-trio__face + .en-trio__face {
-  margin-left: -0.5rem;
-}
 .en-help {
-  font-size: 0.82rem;
-  line-height: 1.5;
-  color: var(--en-ink-2);
-}
-.en-help summary {
-  cursor: pointer;
-  font-weight: 600;
-  color: oklch(var(--bc));
-}
-.en-help ul {
-  list-style: disc;
-  padding-left: 1.2rem;
-  margin-top: 0.5rem;
   display: grid;
-  gap: 0.35rem;
-  max-width: 60rem;
-}
-.en-credit {
-  font-size: 0.72rem;
-  color: var(--en-ink-3);
+  gap: 0.45rem;
+  padding-left: 1.1rem;
+  list-style: disc;
 }
 @media (min-width: 768px) {
   /* the Needs and Has columns carry the numbers on a desktop: the chip keeps the verdict ("short 4.4% · 1 roll") */
   .en-floors :deep(.en-chip__nums) {
     display: none;
-  }
-}
-@media (max-width: 1023px) {
-  .en-kpis {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (max-width: 767px) {

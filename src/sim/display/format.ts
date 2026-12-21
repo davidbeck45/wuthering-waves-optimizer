@@ -7,7 +7,9 @@
 //   compact         8.11M · 378K · 85.2K three figures or more; a capital K; under 10,000 the whole number
 //   percentages     5.6% · +5.6% · −5.6% no space; the sign is U+2212, as wide as "+", so columns line up
 //   seconds         25.3s
+//   durations       13d 9h · 9h 32m · 45m · under 1m     what is left, or how long something ran
 //   times           just now · 4 min ago · 2 h ago · yesterday · 3 days ago · Dec 3 · Dec 3, 2025
+//   ranges          Dec 21 – Jan 18 · Dec 21 – 28        the year only when it is not this one
 //
 // Every function returns "—" for a value that is not a finite number, so a missing figure never reads as 0 or NaN.
 // These only write a value: none of them rounds a figure that is then used in a sum.
@@ -126,4 +128,42 @@ export function fmtAgo(when: string | number | Date | null | undefined, now: num
   if (days === 1) return "yesterday";
   if (days < 7) return `${days} days ago`;
   return fmtDate(t, now);
+}
+
+/** What is left, or how long something ran, in its two largest units: "13d 9h", "9h 32m", "45m", "under 1m". The pages
+ *  wrote it four ways ("13 d 9 h", "13d 9h", "9 h 07 m", "42 m"). 0 or less reads "0m": a page that means "over" says
+ *  so in words. */
+export function fmtDuration(ms: number | null | undefined): string {
+  if (!finite(ms)) return NONE;
+  if (ms <= 0) return "0m";
+  const minutes = Math.floor(ms / 60_000);
+  const d = Math.floor(minutes / 1440);
+  const h = Math.floor((minutes % 1440) / 60);
+  const m = minutes % 60;
+  if (d > 0) return h ? `${d}d ${h}h` : `${d}d`;
+  if (h > 0) return m ? `${h}h ${m}m` : `${h}h`;
+  return m > 0 ? `${m}m` : "under 1m";
+}
+
+/** "Dec 21 – Jan 18", "Dec 21 – 28" inside one month. The year is written only for a day more than half a year away:
+ *  a season that runs over New Year needs none. `offsetHours` reads both moments on a game server's clock
+ *  (UTC−5 = −5) instead of the device's. */
+export function fmtDateRange(
+  from: string | number | Date | null | undefined,
+  to: string | number | Date | null | undefined,
+  { now = Date.now(), offsetHours }: { now?: number; offsetHours?: number } = {},
+): string {
+  const a = toMs(from);
+  const b = toMs(to);
+  if (!Number.isFinite(a) || !Number.isFinite(b)) return "";
+  const format = new Intl.DateTimeFormat("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: offsetHours == null ? undefined : "UTC" });
+  const part = (ms: number): { month: string; day: string; year: string } => {
+    const parts = format.formatToParts(new Date(ms + (offsetHours ?? 0) * 3_600_000));
+    const get = (type: string): string => parts.find((p) => p.type === type)?.value ?? "";
+    return { month: get("month"), day: get("day"), year: Math.abs(ms - now) > 183 * DAY ? `, ${get("year")}` : "" };
+  };
+  const A = part(a);
+  const B = part(b);
+  if (A.month === B.month && !A.year && !B.year) return A.day === B.day ? `${A.month} ${A.day}` : `${A.month} ${A.day} – ${B.day}`;
+  return `${A.month} ${A.day}${A.year} – ${B.month} ${B.day}${B.year}`;
 }

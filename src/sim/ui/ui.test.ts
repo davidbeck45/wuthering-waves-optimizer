@@ -2,13 +2,22 @@ import { mount, RouterLinkStub } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import { nextTick } from "vue";
 import { RESTORE_BACKUP, RESTORE_BACKUP_TO } from "../display/terms";
+import { createMemoryHistory, createRouter } from "vue-router";
+import { PLUS_PAGES } from "../shell/plusPages";
 import EmptyState, { ACCOUNT_WAYS } from "./EmptyState.vue";
+import FilterBar from "./FilterBar.vue";
+import Fold from "./Fold.vue";
 import InfoPop from "./InfoPop.vue";
+import NextLinks from "./NextLinks.vue";
 import Notice from "./Notice.vue";
 import PageGroupTabs from "./PageGroupTabs.vue";
 import PlusPageHeader from "./PlusPageHeader.vue";
+import ProgressCard from "./ProgressCard.vue";
+import RunStatus from "./RunStatus.vue";
+import SectionHead from "./SectionHead.vue";
 import SegControl from "./SegControl.vue";
 import StatTile from "./StatTile.vue";
+import TeamFaces from "./TeamFaces.vue";
 
 const stubs = { RouterLink: RouterLinkStub };
 const key = (el: Element, k: string): boolean => el.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
@@ -289,5 +298,149 @@ describe("InfoPop (in place: jsdom has no Popover API)", () => {
     expect(button.text()).toBe("S2R1");
     expect(button.attributes("aria-label")).toBeUndefined();
     expect(button.classes()).toContain("plus-info__btn--text");
+  });
+});
+
+describe("PlusPageHeader's icon", () => {
+  const at = async (path: string) => {
+    const router = createRouter({ history: createMemoryHistory(), routes: [{ path: "/:all(.*)*", component: { template: "<i/>" } }] });
+    await router.push(path);
+    return mount(PlusPageHeader, { props: { title: "A page" }, global: { plugins: [router] } });
+  };
+
+  it("is the page's own from the registry, also on an address below it", async () => {
+    const energy = PLUS_PAGES.find((p) => p.path === "/energy")!;
+    expect((await at("/energy")).get(".plus-head__icon path").attributes("d")).toBe(energy.icon);
+    const kit = PLUS_PAGES.find((p) => p.path === "/kit")!;
+    expect((await at("/kit/aemeath")).get(".plus-head__icon path").attributes("d")).toBe(kit.icon);
+  });
+
+  it("is left out where the address is no plus page, and without a router", async () => {
+    expect((await at("/kitchen")).find(".plus-head__icon").exists()).toBe(false);
+    expect(mount(PlusPageHeader, { props: { title: "A page" } }).find(".plus-head__icon").exists()).toBe(false);
+  });
+});
+
+describe("RunStatus", () => {
+  it("says how far the work is, and waits with the button", async () => {
+    const w = mount(RunStatus, { props: { state: "working", busyVerb: "Scoring", done: 12, total: 26, again: "Score again" } });
+    expect(w.get(".plus-status").text()).toBe("Scoring 12 of 26");
+    expect(w.get("[data-test-run-again]").attributes("disabled")).toBeDefined();
+    await w.get("[data-test-run-again]").trigger("click");
+    expect(w.emitted("again")).toBeUndefined();
+  });
+
+  it("offers a stop instead when the page can stop", async () => {
+    const w = mount(RunStatus, { props: { state: "working", again: "Score again", stop: "Stop" } });
+    expect(w.find("[data-test-run-again]").exists()).toBe(false);
+    await w.get("[data-test-run-stop]").trigger("click");
+    expect(w.emitted("stop")).toHaveLength(1);
+  });
+
+  it("says when the figures were worked out, and runs again", async () => {
+    const w = mount(RunStatus, { props: { state: "fresh", verb: "Scored", at: Date.now() - 4 * 60_000, again: "Score again" } });
+    expect(w.get(".plus-status").text()).toBe("Scored 4 min ago");
+    await w.get("[data-test-run-again]").trigger("click");
+    expect(w.emitted("again")).toHaveLength(1);
+  });
+
+  it("makes the button stand out once the account moved, and says nothing while there is nothing to say", async () => {
+    const w = mount(RunStatus, { props: { state: "changed", again: "Score again" } });
+    expect(w.get(".plus-status").text()).toBe("Your account changed");
+    expect(w.get("[data-test-run-again]").classes()).toContain("plus-run__btn--due");
+    await w.setProps({ state: "idle" });
+    expect(w.find(".plus-status").exists()).toBe(false);
+  });
+
+  it("passes a page's own test hooks to the chip and the button", () => {
+    const w = mount(RunStatus, { props: { state: "fresh", again: "Again", stateAttrs: { "data-test-x-state": "" }, againAttrs: { "data-test-x-run": "" } } });
+    expect(w.find("[data-test-x-state]").exists()).toBe(true);
+    expect(w.find("button[data-test-x-run]").exists()).toBe(true);
+  });
+});
+
+describe("ProgressCard", () => {
+  it("counts, estimates and stops", async () => {
+    const w = mount(ProgressCard, { props: { title: "Working out your teams", done: 248, total: 472, secondsLeft: 11, stop: "Stop" } });
+    expect(w.get(".plus-progress__count").text()).toBe("248 of 472, about 10s left");
+    const bar = w.get("[role=progressbar]");
+    expect(bar.attributes("aria-valuenow")).toBe("248");
+    expect(bar.attributes("aria-label")).toBe("Working out your teams");
+    await w.get("[data-test-progress-stop]").trigger("click");
+    expect(w.emitted("stop")).toHaveLength(1);
+  });
+
+  it("shows no count and no share before the size of the work is known", () => {
+    const w = mount(ProgressCard, { props: { title: "Starting", done: 0, total: 0 } });
+    expect(w.find(".plus-progress__count").exists()).toBe(false);
+    expect(w.get("[role=progressbar]").attributes("aria-valuenow")).toBeUndefined();
+  });
+});
+
+describe("FilterBar", () => {
+  const groups = [
+    { id: "from", label: "From", all: "all", options: [{ value: "all", label: "All" }, { value: "weapons", label: "Weapons" }, { value: "echoes", label: "Echoes" }] },
+    { id: "raises", label: "Raises", all: "any", options: [{ value: "any", label: "All" }, { value: "crit", label: "Crit" }] },
+  ];
+  const make = (values: Record<string, string> = { from: "all", raises: "any" }, query = "") => mount(FilterBar, { props: { label: "Filter the buffs", groups, values, query } });
+
+  it("chooses a chip, and pressed again goes back to no filter", async () => {
+    const w = make();
+    await w.findAll(".plus-chip")[1]!.trigger("click");
+    expect(w.emitted("update:values")!.at(-1)).toEqual([{ from: "weapons", raises: "any" }]);
+    await w.setProps({ values: { from: "weapons", raises: "any" } });
+    expect(w.findAll(".plus-chip")[1]!.attributes("aria-pressed")).toBe("true");
+    await w.findAll(".plus-chip")[1]!.trigger("click");
+    expect(w.emitted("update:values")!.at(-1)).toEqual([{ from: "all", raises: "any" }]);
+  });
+
+  it("counts the filters that are on, and clears them with the search", async () => {
+    const w = make({ from: "echoes", raises: "crit" }, "havoc");
+    expect(w.get("[data-test-filter-count]").text()).toBe("2");
+    await w.get("[data-test-filter-clear]").trigger("click");
+    expect(w.emitted("update:values")!.at(-1)).toEqual([{ from: "all", raises: "any" }]);
+    expect(w.emitted("update:query")!.at(-1)).toEqual([""]);
+    expect(w.emitted("clear")).toHaveLength(1);
+  });
+
+  it("offers nothing to clear when nothing is filtered, and keeps the page's own keys", async () => {
+    const w = make({ from: "all", raises: "any", other: "x" });
+    expect(w.find("[data-test-filter-clear]").exists()).toBe(false);
+    expect(w.find("[data-test-filter-count]").exists()).toBe(false);
+    await w.findAll(".plus-chip")[2]!.trigger("click");
+    expect(w.emitted("update:values")!.at(-1)).toEqual([{ from: "echoes", raises: "any", other: "x" }]);
+  });
+});
+
+describe("the small pieces", () => {
+  it("StatTile draws a meter inside its bounds", () => {
+    const w = mount(StatTile, { props: { label: "Echoes equipped", value: 300, unit: "of 267", meter: 1.2 }, global: { stubs } });
+    expect(w.get(".plus-meter__fill").attributes("style")).toContain("width: 100%");
+    expect(mount(StatTile, { props: { label: "A", value: 1 }, global: { stubs } }).find(".plus-meter").exists()).toBe(false);
+  });
+
+  it("SectionHead names its level and shows a count of 0", () => {
+    const w = mount(SectionHead, { props: { title: "Your teams", count: 0, level: 3 } });
+    expect(w.get("h3").text()).toBe("Your teams0");
+  });
+
+  it("TeamFaces is one picture, named after its members", () => {
+    const w = mount(TeamFaces, { props: { ids: ["Aemeath", "Mornye", "Lynae"] } });
+    expect(w.attributes("role")).toBe("img");
+    expect(w.attributes("aria-label")).toBe("Aemeath, Mornye, Lynae");
+  });
+
+  it("Fold keeps its words in the page while it is closed", () => {
+    const w = mount(Fold, { props: { title: "How this is worked out" }, slots: { default: "the method" } });
+    expect((w.element as HTMLDetailsElement).open).toBe(false);
+    expect(w.text()).toContain("the method");
+  });
+
+  it("NextLinks takes the page's icon from the registry, whatever follows the address", () => {
+    const icon = PLUS_PAGES.find((p) => p.path === "/build-team")!.icon;
+    const w = mount(NextLinks, { props: { links: [{ title: "Re-gear", to: "/build-team?only=x" }, { title: "Elsewhere", to: "/teams" }] }, global: { stubs } });
+    expect(w.findAll(".plus-next__icon")).toHaveLength(1);
+    expect(w.get(".plus-next__icon path").attributes("d")).toBe(icon);
+    expect(mount(NextLinks, { props: { links: [] }, global: { stubs } }).find("nav").exists()).toBe(false);
   });
 });

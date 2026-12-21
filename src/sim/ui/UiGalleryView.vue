@@ -5,13 +5,32 @@
       <template #badge><span class="ui-chip">dev only</span></template>
       <template #nav><PageGroupTabs current="my-rankings" /></template>
       <template #actions>
+        <RunStatus :state="run" verb="Scored" busy-verb="Scoring" :at="now - 4 * 60_000" :done="12" :total="26" again="Score again" @again="run = 'working'" />
         <button type="button" class="plus-btn" data-test-plus-ui-keep @click="keep = !keep">{{ keep ? "Hide title on a phone" : "Keep title on a phone" }}</button>
-        <button type="button" class="plus-btn plus-btn--primary">Score again</button>
       </template>
       Every piece of src/sim/ui on one page, so a theme, a width or a text size can be checked against all of them at once. This intro is long on purpose: on a phone
       it is cut to two lines with a “More”, and on a wide screen it is a paragraph of at most 52rem. A page’s own intro is one or two sentences; a paragraph of method
       belongs in an info button beside the thing it explains.
     </PlusPageHeader>
+
+    <section class="ui-block" data-test-plus-ui-block="run">
+      <SectionHead title="State and progress" sub="The page header's right side: what the figures are from, and the one button that works them out again.">
+        <template #actions><SegControl v-model="run" label="State" :options="RUNS" /></template>
+      </SectionHead>
+      <div class="ui-row">
+        <RunStatus state="working" busy-verb="Scoring" :done="12" :total="26" stop="Stop" />
+        <RunStatus state="fresh" verb="Checked" :at="now - 2 * 3_600_000" again="Check again" />
+        <RunStatus state="changed" again="Score again" />
+        <RunStatus state="failed" again="Try again" />
+      </div>
+      <ProgressCard title="Working out the teams you can field" :done="248" :total="472" :seconds-left="11" note="Stay on this page until it ends: leaving it stops the work." stop="Stop" />
+      <SkelRows :rows="2" avatar />
+    </section>
+
+    <section class="ui-block" data-test-plus-ui-block="filters">
+      <SectionHead title="Filters" sub="Rows of chips on a desktop; one button on a phone." />
+      <FilterBar v-model:query="query" v-model:values="picked" label="Filter the buffs" placeholder="Search a buff or who brings it" :groups="GROUPS" summary="198 buffs, 96 on your account" />
+    </section>
 
     <section class="ui-block" data-test-plus-ui-block="seg">
       <h2 class="plus-section-title">Segmented control</h2>
@@ -68,8 +87,70 @@
         <StatTile label="Best team" :value="fmtCompact(8107358)" unit="/ rotation" sub="Carlotta · Zhezhi · Shorekeeper" />
         <StatTile label="Energy Regen short" :value="fmtPctPoints(2.1)" tone="warn" sub="1 of 3 team members" />
         <StatTile label="Change since last backup" :value="fmtSignedPct(-0.056)" tone="error" />
-        <StatTile label="Teams you can field" value="46" tone="ok" />
+        <StatTile label="Echoes equipped" value="116" unit="of 267" :meter="116 / 267" />
       </div>
+    </section>
+
+    <section class="ui-block" data-test-plus-ui-block="table">
+      <SectionHead title="Table" :count="ROWS.length" sub="Figures to the right, in digits of one width; a header that sorts says which way.">
+        <template #info><InfoPop id="gallery-table" label="A table">The wrap scrolls sideways when the table is wider than its place; the page never does.</InfoPop></template>
+      </SectionHead>
+      <div class="plus-table-wrap">
+        <table class="plus-table">
+          <thead>
+            <tr>
+              <th scope="col">Team</th>
+              <th scope="col">Investment</th>
+              <th scope="col" class="plus-table__num" aria-sort="descending"><button type="button" class="plus-table__sort">Damage / rotation <span aria-hidden="true">↓</span></button></th>
+              <th scope="col" class="plus-table__num">Loop</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="r in ROWS" :key="r.name" class="plus-table__go">
+              <td>
+                <span class="ui-team"><TeamFaces :ids="r.ids" :size="28" aria-hidden="true" />{{ r.name }}</span>
+              </td>
+              <td><span class="plus-tag plus-tag--primary">Yours</span> <span class="plus-tag">S6 R5</span></td>
+              <td class="plus-table__num">{{ fmtInt(r.dmg) }}</td>
+              <td class="plus-table__num">{{ fmtSeconds(r.loop) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="ui-row">
+        <span class="plus-tag">Neutral</span><span class="plus-tag plus-tag--primary">Yours</span><span class="plus-tag plus-tag--ok">Enough</span><span class="plus-tag plus-tag--warn">Tight</span><span class="plus-tag plus-tag--error">1 short</span>
+        <TeamFaces :ids="['Aemeath', 'Mornye', 'Lynae']" /><TeamFaces :ids="['Aemeath', 'Mornye', 'Lynae']" apart />
+      </div>
+    </section>
+
+    <section class="ui-block" data-test-plus-ui-block="old">
+      <SectionHead title="The old classes" sub="A control written with DaisyUI's classes looks like the pieces above (ui/base.css)." />
+      <div class="ui-row">
+        <button type="button" class="btn">btn</button><button type="button" class="btn btn-sm">btn-sm</button><button type="button" class="btn btn-xs">btn-xs</button>
+        <button type="button" class="btn btn-sm btn-primary">primary</button><button type="button" class="btn btn-sm btn-ghost">ghost</button><button type="button" class="btn btn-sm btn-outline">outline</button>
+        <button type="button" class="btn btn-sm btn-error btn-outline">error</button><button type="button" class="btn btn-sm" disabled>disabled</button>
+        <span class="join"><button type="button" class="btn btn-sm join-item btn-primary">Board</button><button type="button" class="btn btn-sm join-item">Table</button></span>
+        <span class="badge">badge</span><span class="badge badge-primary">primary</span><span class="badge badge-warning">warning</span>
+        <select class="select select-bordered select-sm" aria-label="Old select"><option>select</option></select>
+        <input class="input input-bordered input-sm" aria-label="Old input" placeholder="input" />
+      </div>
+      <div role="note" class="alert alert-warning">alert alert-warning: a notice written the old way <button type="button" class="btn btn-sm">Do it</button></div>
+      <details><summary>A bare summary</summary><p>Its words.</p></details>
+    </section>
+
+    <section class="ui-block" data-test-plus-ui-block="folds">
+      <SectionHead title="Folds and next steps" />
+      <Fold title="How this is worked out" note="2 min read" card>
+        <p>The method, the engine and what is left out: one place at the foot of a page, instead of four lines under its title.</p>
+        <p>The words are in the page while it is closed, so a search in the page finds them.</p>
+      </Fold>
+      <Fold title="The game's wording">Damage dealt by the Resonator is Amplified by 25% for 14s.</Fold>
+      <NextLinks
+        :links="[
+          { title: 'Re-gear a short team', text: 'From the echoes you own', to: '/build-team' },
+          { title: 'See how it is played', text: 'One line per swap', to: '/rotation' },
+          { title: 'Check it in the Tower', to: '/endgame' },
+        ]" />
     </section>
 
     <section class="ui-block" data-test-plus-ui-block="info">
@@ -124,16 +205,41 @@
 // of them at once. It is not in the page registry and not in a production build.
 import { ref } from "vue";
 import Nav from "../../components/navigation/Nav.vue";
-import { fmtAgo, fmtCompact, fmtDate, fmtInt, fmtPct, fmtPctPoints, fmtSeconds, fmtSignedInt, fmtSignedPct } from "../display/format";
+import { fmtAgo, fmtCompact, fmtDate, fmtDateRange, fmtDuration, fmtInt, fmtPct, fmtPctPoints, fmtSeconds, fmtSignedInt, fmtSignedPct } from "../display/format";
 import EmptyState from "./EmptyState.vue";
+import FilterBar from "./FilterBar.vue";
+import Fold from "./Fold.vue";
 import InfoPop from "./InfoPop.vue";
+import NextLinks from "./NextLinks.vue";
 import Notice from "./Notice.vue";
 import PageGroupTabs from "./PageGroupTabs.vue";
 import PlusPageHeader from "./PlusPageHeader.vue";
+import ProgressCard from "./ProgressCard.vue";
+import RunStatus, { type RunState } from "./RunStatus.vue";
+import SectionHead from "./SectionHead.vue";
 import SegControl from "./SegControl.vue";
+import SkelRows from "./SkelRows.vue";
 import StatTile from "./StatTile.vue";
+import TeamFaces from "./TeamFaces.vue";
 
 const keep = ref(false);
+const run = ref<RunState>("fresh");
+const RUNS = [
+  { value: "working", label: "Working" },
+  { value: "fresh", label: "Fresh" },
+  { value: "changed", label: "Changed" },
+  { value: "failed", label: "Failed" },
+] as const;
+const query = ref("");
+const picked = ref<Record<string, string>>({ raises: "all", from: "weapons" });
+const GROUPS = [
+  { id: "raises", label: "Raises", all: "all", options: [{ value: "all", label: "All" }, { value: "amp", label: "DMG Amplify", count: 61 }, { value: "crit", label: "Crit" }, { value: "atk", label: "ATK, HP, DEF" }, { value: "res", label: "Enemy RES and DEF" }] },
+  { id: "from", label: "From", all: "all", options: [{ value: "all", label: "All" }, { value: "resonators", label: "Resonators" }, { value: "weapons", label: "Weapons" }, { value: "echoes", label: "Echoes" }] },
+];
+const ROWS = [
+  { name: "Aemeath · Mornye + Lynae", ids: ["Aemeath", "Mornye", "Lynae"], dmg: 9_730_421, loop: 25.7 },
+  { name: "Carlotta · Zhezhi + Shorekeeper", ids: ["Carlotta", "Zhezhi", "Shorekeeper"], dmg: 6_120_377, loop: 22.4 },
+];
 const figure = ref<"rot" | "dps">("rot");
 const sort = ref("damage");
 const FIGURES = [
@@ -164,6 +270,9 @@ const NUMBERS: Array<[string, string]> = [
   ["fmtAgo(2 hours)", fmtAgo(now - 2 * 3_600_000, now)],
   ["fmtAgo(3 days)", fmtAgo(now - 3 * 86_400_000, now)],
   ["fmtDate(a year ago)", fmtDate(now - 370 * 86_400_000, now)],
+  ["fmtDuration(13 days 9 hours)", fmtDuration((13 * 24 + 9) * 3_600_000)],
+  ["fmtDuration(9 hours 32 minutes)", fmtDuration((9 * 60 + 32) * 60_000)],
+  ["fmtDateRange(4 weeks from now)", fmtDateRange(now, now + 28 * 86_400_000, { now })],
 ];
 </script>
 
@@ -193,6 +302,12 @@ const NUMBERS: Array<[string, string]> = [
   gap: 0.5rem;
   max-width: 22rem;
   overflow: hidden;
+}
+.ui-team {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 600;
 }
 .ui-gap {
   margin-top: 0.75rem;

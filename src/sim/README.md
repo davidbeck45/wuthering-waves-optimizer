@@ -7075,6 +7075,12 @@ and deletes its own; nothing here changes a figure.
 | `.plus-btn` + `--primary` `--ghost` `--danger` `--icon` | buttons: quiet by default, one primary per view, a destructive one that says so. 44 px on a touch screen |
 | `.plus-card`, `.plus-card--plain`, `.plus-section-title`, `.plus-section-sub` | a card and a section's heading |
 | `.plus-num`, `.plus-muted`, `.plus-prose`, `.plus-link`, `.plus-stats`, `.plus-notices` | tabular digits, secondary text, a block of explanation held to 75 characters a line, a link in text, the tile grid, a stack of notices |
+| `.plus-stack`, `--block`, `--item` | a column of blocks with the kit's spacing: sections 1.75rem apart (1.5 on a phone), blocks 1rem, items 0.6rem. On the page's own root it replaces a margin on each section |
+| `.plus-tag` + `--primary` `--ok` `--warn` `--error` | one quiet word or two about the thing beside it ("yours", "S6 R5", "Main DPS"). Text font, sentence case |
+| `.plus-table-wrap` > `.plus-table`, `.plus-table__num`, `.plus-table__sort`, `.plus-table__go` | a table: quiet header in sentence case, thin lines, figures right-aligned in tabular digits, a row that lights up when it leads somewhere |
+| `.plus-chip`, `--on` | a filter's option (use `FilterBar.vue`) |
+| `.plus-meter` + `--ok` `--warn` `--error`, `.plus-spin`, `.plus-skel` | a bar for a share, the one spinner, the shape of what is still loading |
+| `.plus-surface` | gives the base layer (below) to a part that is not inside a `.plus-page` |
 
 Tokens: `--plus-page-max`, `--plus-page-narrow`, `--plus-page-wide`, `--plus-gutter`, `--plus-r-control` (0.55rem), `--plus-r-card`
 (0.9rem), `--plus-fs-title` / `-section` / `-body` / `-small` / `-micro` (0.72rem is the floor: nothing a reader
@@ -7089,8 +7095,32 @@ needs is set smaller), `--plus-tap` (44px, in px on purpose: a phone that draws 
 | `SegControl.vue` | `v-model`, `label`, `options: { value, label, count?, title?, disabled? }[]`, `block`. A radio group: one Tab stop, arrows move and choose |
 | `InfoPop.vue` | an (i) that opens an explanation: `id`, `label`, `align`, slot `trigger` for a word instead of the (i). In the browser's top layer, a bottom sheet on a phone. It replaces a `title=` that was the only place a meaning lived |
 | `Notice.vue` | `tone` (info ok warn error neutral), `title`, `summary`, `collapsible` (+ `v-model:open`), `actions-always`, `dismissible`. One line until the reader asks for more. No live-region role of its own |
-| `StatTile.vue` | `label`, `value`, `unit`, `sub`, `to`, `tone`, slot `info`. Inside `.plus-stats` |
+| `StatTile.vue` | `label`, `value`, `unit`, `sub`, `to`, `tone`, `meter` (0 to 1) + `meterTone`, slot `info`. Inside `.plus-stats`, at most four; a tile is never stretched by a taller neighbour |
+| `RunStatus.vue` | the state of the page's figures and the one button that works them out again, in the header's `actions`: `state` (idle working fresh changed failed), `verb` `busy-verb` `at` `done` `total`, `again` (a word from `terms.ts`), `stop`; emits `again`, `stop`. An older page's test hooks go in `state-attrs` / `again-attrs` / `stop-attrs`. Not a live region: `display/WorkStatus.vue` says the start and the end |
+| `ProgressCard.vue` | work that takes a while: `title`, `done`, `total`, `seconds-left`, `note`, `stop`; emits `stop`. What the page already knows stays on screen under it |
+| `SkelRows.vue` | the shape of a list while it loads: `rows`, `avatar`, `height` |
+| `SectionHead.vue` | `title`, `count`, `sub`, `level`, `id`, slots `info`, `actions`, default (a line that needs markup) |
+| `FilterBar.vue` | the search and the filters over a list: `v-model:query`, `v-model:values`, `groups`, `summary`, slots `controls`, `groups`. Chips on a desktop, one "Filters (2)" button on a phone |
+| `Fold.vue` | a line that opens (the browser's `<details>`): `title` (default "How this is worked out"), `note`, `card`, `v-model:open` |
+| `TeamFaces.vue` | the faces of a team, one picture for a screen reader: `ids`, `size`, `dots` (the attribute), `rings`, `apart` |
+| `NextLinks.vue` | the foot of a page, "What next": `links: { title, text?, to, icon? }[]`, the icon taken from the page registry |
 | `EmptyState.vue` | `title`, `text`, `account` (a new player's three first steps, one wording and one destination: add your echoes → `/inventory`, build your first character → `/`, restore your backup → `/backups#restore-file`), `ways`, `compact`, `level`, slot `actions` |
+
+**The page's icon** comes from the registry (`shell/plusPages.ts`), by address, so `PlusPageHeader` draws the one the
+Tools+ menu shows and no page passes its own.
+
+**The base layer** (`ui/base.css`, batch 31). The plus pages still held 390 `btn`, 79 `badge`, 53 `alert`, 55 `select`,
+40 `input`, 46 `join`, 18 `table` and 49 bare `<summary>`, each in DaisyUI's own look beside the shared one. This file
+gives those classes the kit's look inside `.plus-page` and `.plus-surface`. Every selector is under `:where()`, so it
+weighs what a single class weighs and loses to any rule a page writes for itself; it comes after Tailwind in the
+bundle. It is the floor, not the goal: new markup uses `plus-*`, and an old class that a spec selects by can stay.
+
+**The reference page** is `/energy` (`energy/EnergyView.vue`): header with its status, four tiles that answer the
+question, sections with `SectionHead` and `SegControl`, a table, a `ProgressCard`, `NextLinks`, and the method in one
+`Fold` at the foot.
+
+**High contrast.** With forced colours the browser drops every background, and a chosen option was only a background:
+`ui.css` gives the chosen one the system's highlight and every surface a line.
 
 The four with a small mark (the "More", an (i), a notice's line and its ✕) take a 44 px tap through a `::after`
 around the mark, so their own box measures 27 to 36 px: a probe that reads boxes lists them as small, and
@@ -7098,7 +7128,9 @@ around the mark, so their own box measures 27 to 36 px: a probe that reads boxes
 
 **Numbers and words:** `display/format.ts` writes every figure (`fmtInt` 8,107,358 · `fmtCompact` 8.11M / 378K /
 85.2K · `fmtPct` and `fmtSignedPct` from a fraction, `fmtPctPoints` and `fmtSignedPctPoints` from a value already in
-percent: 5.6%, +5.6%, −5.6% with U+2212 and no space · `fmtSeconds` 25.3s · `fmtAgo`, `fmtDate`, `fmtDateTime`), and
+percent: 5.6%, +5.6%, −5.6% with U+2212 and no space · `fmtSeconds` 25.3s · `fmtDuration` 13d 9h, 9h 32m, 45m ·
+`fmtDateRange` Dec 21 – Jan 18, the year only for a day more than half a year away · `fmtAgo`, `fmtDate`,
+`fmtDateTime`), and
 "—" for a figure that is missing. `display/terms.ts` holds the wording of the figures and actions every page names
 (`DMG_ROT` "damage per rotation", `DPS_LONG`, `OWN_ENGINE`, `RILEY_ENGINE`, `RESTORE_BACKUP` and where it leads,
 `SCORE_AGAIN`).

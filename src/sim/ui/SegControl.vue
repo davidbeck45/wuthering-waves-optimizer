@@ -12,6 +12,7 @@
       :disabled="o.disabled"
       :title="o.title"
       :data-test-seg-option="String(o.value)"
+      v-bind="o.attrs"
       @click="choose(o)">
       <slot name="option" :option="o">{{ o.label }}</slot>
       <span v-if="o.count != null" class="plus-seg__count">{{ o.count }}</span>
@@ -39,6 +40,8 @@ export interface SegOption<V> {
   /** a figure after the label, in tabular digits */
   count?: number | string;
   disabled?: boolean;
+  /** a page's own hook on the option (its `data-test-…`), kept when an older switch becomes this one */
+  attrs?: Record<string, unknown>;
 }
 
 const props = defineProps<{

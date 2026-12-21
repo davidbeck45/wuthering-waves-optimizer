@@ -9,6 +9,7 @@
       <slot>{{ value }}</slot>
       <span v-if="unit" class="plus-stat__unit">{{ unit }}</span>
     </div>
+    <span v-if="meter != null" class="plus-meter plus-stat__meter" :class="meterTone ? `plus-meter--${meterTone}` : ''" aria-hidden="true"><span class="plus-meter__fill" :style="{ width: `${Math.max(0, Math.min(1, meter)) * 100}%` }"></span></span>
     <div v-if="sub || $slots.sub" class="plus-stat__sub"><slot name="sub">{{ sub }}</slot></div>
   </div>
 </template>
@@ -24,7 +25,9 @@
 //
 // The label always says what the figure counts, in words a reader who has never seen the page understands; a unit
 // goes beside the figure, never only in a `title`. With `to` the whole tile is the link (the label is the link's
-// name, a stretched area covers the tile) and an InfoPop in the `info` slot still takes its own taps.
+// name, a stretched area covers the tile) and an InfoPop in the `info` slot still takes its own taps. At most four
+// in a set. The set keeps its own height: a tile is never stretched by a taller neighbour (batch 31: /account's six
+// tiles were 195 px tall around one number each).
 import type { RouteLocationRaw } from "vue-router";
 
 defineProps<{
@@ -37,14 +40,21 @@ defineProps<{
   sub?: string;
   to?: RouteLocationRaw;
   tone?: "ok" | "warn" | "error";
+  /** a bar under the figure, 0 to 1: how much of a whole the figure is ("26 of 40") */
+  meter?: number;
+  meterTone?: "ok" | "warn" | "error";
 }>();
 </script>
 
 <style>
 .plus-stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
-  gap: 0.6rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
+  gap: var(--plus-gap-item, 0.6rem);
+  /* its own height, never a taller neighbour's; the full width also inside a column of blocks (.plus-stack) */
+  width: 100%;
+  align-self: start;
+  align-content: start;
 }
 @media (max-width: 479.98px) {
   .plus-stats {
@@ -83,6 +93,13 @@ defineProps<{
   line-height: 1.3;
   color: oklch(var(--bc) / 0.72);
 }
+@media (max-width: 479.98px) {
+  /* two in a row: a label of one line starts where a label of two lines does */
+  .plus-stat__label {
+    align-items: flex-start;
+    padding-top: 0.1rem;
+  }
+}
 .plus-stat__to {
   color: inherit;
 }
@@ -117,6 +134,9 @@ defineProps<{
   font-weight: 500;
   letter-spacing: 0;
   color: oklch(var(--bc) / 0.72);
+}
+.plus-stat__meter {
+  margin-block: 0.3rem 0.2rem;
 }
 .plus-stat__sub {
   font-size: var(--plus-fs-micro, 0.72rem);

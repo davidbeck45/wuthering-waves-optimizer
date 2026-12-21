@@ -30,11 +30,18 @@
   --plus-fs-micro: 0.72rem;
   /* a touch target's side, in px on purpose */
   --plus-tap: 44px;
+  /* the three distances: between a page's sections, between the blocks of one, between the items of a block */
+  --plus-gap-section: 1.75rem;
+  --plus-gap-block: 1rem;
+  --plus-gap-item: 0.6rem;
 }
 @media (max-width: 639.98px) {
   :root {
     --plus-gutter: 1rem;
     --plus-fs-title: 1.3rem;
+    --plus-gap-section: 1.5rem;
+    --plus-gap-block: 0.85rem;
+    --plus-gap-item: 0.5rem;
   }
 }
 
@@ -71,6 +78,20 @@
   align-items: center;
   gap: 0.6rem;
   min-width: 0;
+}
+/* the page's icon, the one the Tools+ menu shows for it */
+.plus-head__icon {
+  display: inline-flex;
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0.5rem;
+  border-radius: 0.6rem;
+  color: oklch(var(--p));
+  background: oklch(var(--p) / 0.12);
+}
+body:has(.nav-phone-header) .plus-head__title:not(:has(> .plus-h1--keep)) > .plus-head__icon {
+  display: none;
 }
 .plus-h1 {
   font-size: var(--plus-fs-title);
@@ -190,6 +211,15 @@ body:has(.nav-phone-header) .plus-head__nav {
   }
   .plus-head__sub--open {
     flex-wrap: wrap;
+  }
+  /* the state of the page's figures and its one button take a row of their own: the words left, the button under the
+     thumb on the right, at the same place on every page */
+  .plus-head__actions:has(> .plus-run) {
+    flex: 1 1 100%;
+  }
+  .plus-head__actions > .plus-run {
+    flex: 1 1 auto;
+    justify-content: space-between;
   }
 }
 
@@ -363,6 +393,126 @@ body:has(.nav-phone-header) .plus-head__nav {
   color: oklch(var(--bc) / 0.7);
 }
 
+/* a page's sections, one under another: the distance is the page's, not each section's margin */
+.plus-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--plus-gap-section);
+}
+.plus-stack > * {
+  min-width: 0;
+}
+/* the gap spaces the header too, a little tighter than two sections apart */
+.plus-stack > .plus-head {
+  margin-bottom: calc(1.1rem - var(--plus-gap-section));
+}
+.plus-stack--block {
+  gap: var(--plus-gap-block);
+}
+.plus-stack--item {
+  gap: var(--plus-gap-item);
+}
+
+/* ── a tag: one quiet word or two about the thing beside it ("yours", "S6 R5", "Main DPS") ─────────────────────── */
+.plus-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 1.3rem;
+  padding: 0.05rem 0.42rem;
+  border-radius: 0.38rem;
+  font-size: var(--plus-fs-micro);
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: oklch(var(--bc) / 0.85);
+  background: oklch(var(--bc) / 0.08);
+}
+.plus-tag--primary {
+  color: color-mix(in oklab, var(--wt-text-p, oklch(var(--p))) 72%, oklch(var(--bc)));
+  background: oklch(var(--p) / 0.14);
+}
+.plus-tag--ok {
+  color: color-mix(in oklab, var(--wt-text-su, oklch(var(--su))) 72%, oklch(var(--bc)));
+  background: oklch(var(--su) / 0.14);
+}
+.plus-tag--warn {
+  color: color-mix(in oklab, var(--wt-text-wa, oklch(var(--wa))) 72%, oklch(var(--bc)));
+  background: oklch(var(--wa) / 0.16);
+}
+.plus-tag--error {
+  color: color-mix(in oklab, var(--wt-text-er, oklch(var(--er))) 72%, oklch(var(--bc)));
+  background: oklch(var(--er) / 0.14);
+}
+
+/* ── a table ──────────────────────────────────────────────────────────────────────────────────────────────────────
+   Headers in sentence case, figures to the right in digits of one width, a line between rows, a hover on rows that
+   open. `plus-table__num` goes on the header and the cells of a figure's column; `plus-table__go` on a row that opens.
+   A table wider than its place scrolls inside `.plus-table-wrap`, never the page. */
+.plus-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  border-radius: var(--plus-r-card);
+  background: oklch(var(--b2));
+  box-shadow: inset 0 0 0 1px oklch(var(--bc) / 0.07);
+}
+.plus-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--plus-fs-small);
+  line-height: 1.35;
+}
+.plus-table > thead > tr > th {
+  padding: 0.55rem 0.75rem;
+  font-size: var(--plus-fs-micro);
+  font-weight: 600;
+  text-align: start;
+  text-transform: none;
+  letter-spacing: 0;
+  white-space: nowrap;
+  color: oklch(var(--bc) / 0.72);
+}
+.plus-table > tbody > tr > :is(td, th) {
+  padding: 0.55rem 0.75rem;
+  border-top: 1px solid oklch(var(--bc) / 0.08);
+  vertical-align: middle;
+}
+.plus-table > tbody > tr > th {
+  font-weight: 600;
+  text-align: start;
+}
+.plus-table .plus-table__num.plus-table__num {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.plus-table__go {
+  cursor: pointer;
+}
+.plus-table__go:hover {
+  background: oklch(var(--bc) / 0.04);
+}
+/* a header that sorts: the whole cell is the button, and the arrow says which way */
+.plus-table__sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 1.75rem;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.plus-table__sort:hover,
+th[aria-sort]:not([aria-sort="none"]) .plus-table__sort {
+  color: oklch(var(--bc));
+}
+.plus-table__sort:focus-visible {
+  outline: 2px solid oklch(var(--p));
+  outline-offset: 2px;
+  border-radius: 0.25rem;
+}
+
 /* ── small things every page writes ───────────────────────────────────────────────────────────────────────────── */
 /* a figure in a column or a figure that ticks: digits of one width */
 .plus-num {
@@ -388,5 +538,43 @@ body:has(.nav-phone-header) .plus-head__nav {
 @media (prefers-reduced-motion: reduce) {
   .plus-btn {
     transition: none;
+  }
+}
+
+/* ── high-contrast mode (forced colours) ───────────────────────────────────────────────────────────────────────────
+   The browser drops every background colour there, and a chosen option was only a background: every switch read as a
+   row of plain words (batch 31 audit, a11y-03). The chosen one takes the system's own highlight, and a surface that is
+   told from the page by its tint alone gets a line. */
+@media (forced-colors: active) {
+  .plus-seg__item[aria-checked="true"],
+  .plus-seg__item[aria-current="page"],
+  .plus-chip--on,
+  .plus-btn[aria-pressed="true"],
+  .btn[aria-pressed="true"],
+  .btn.btn-active,
+  .tab.tab-active,
+  [role="tab"][aria-selected="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+  .plus-btn,
+  .plus-chip,
+  .plus-seg {
+    border: 1px solid ButtonBorder;
+  }
+  .plus-card,
+  .plus-stat,
+  .plus-tag,
+  .plus-fold--card {
+    border: 1px solid CanvasText;
+  }
+  .plus-meter {
+    border: 1px solid CanvasText;
+  }
+  .plus-meter__fill,
+  .plus-status__dot {
+    forced-color-adjust: none;
+    background: Highlight;
   }
 }
