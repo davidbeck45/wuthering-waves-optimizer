@@ -214,7 +214,7 @@ describe("team buffs finder", () => {
     cy.get("[data-test-buffs-for]").select("Cartethyia");
     cy.get("[data-test-buffs-for-missing]").should("not.exist");
     // buffs that reach under 5 % of someone's damage are folded apart, counted in words. Chisa's mix has four small
-    // shares; Cartethyia's had one, her echo's 1 %, until wuwa_calc d8369cf took that press out of her loop
+    // shares; Cartethyia's had one, the echo's 1 %, until wuwa_calc d8369cf took that press out of Cartethyia's loop
     cy.get("[data-test-buffs-for]").select("Chisa");
     cy.get("[data-test-buffs-who]").should("contain.text", "Buffs that fit Chisa");
     cy.get("[data-test-buffs-faint] summary").invoke("text").should("match", /\d+ more reach under 5% of Chisa's damage/);
