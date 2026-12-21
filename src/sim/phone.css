@@ -2688,3 +2688,25 @@ html.wt-ai-docked #wt-app .contain {
     white-space: normal;
   }
 }
+
+/* § 53. The frame-timing warning on a saved team, on a phone (batch 30, 2026-12-20, check-i18n). Ryan's "2 actions have
+   no frame data…" tooltip (RotationFrameTiming.vue) is up to 20rem wide and centred on its icon. Hidden or not it takes
+   part in the page's width: at 360 px / 130 % text the team's page was 396 px wide, and the header's Ask and the bottom
+   bar's More ran off the screen. It now spans the timing block, above it. Gate: teamFrameTipPhone.cy.ts. */
+@media (max-width: 767px) {
+  [data-test-rotation-frame-timing] {
+    position: relative;
+  }
+  [data-test-rotation-frame-missing].tooltip {
+    position: static;
+  }
+  [data-test-rotation-frame-missing].tooltip::before {
+    inset: auto 0 calc(100% + 0.25rem) 0;
+    max-width: none;
+    width: auto;
+    transform: none;
+  }
+  [data-test-rotation-frame-missing].tooltip::after {
+    display: none;
+  }
+}
