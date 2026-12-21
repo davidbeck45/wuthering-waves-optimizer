@@ -446,7 +446,7 @@ html[data-theme-style="light"] .skittle-root .tgrid.hued .trow .c.baseline:not(.
 }
 
 /* (2026-12-07) The Summary and the tabbed tables under it stay put under a finger. His `.rtables` scrolls sideways
-   (`overflow-x: auto`) and every tab's pane is drawn at once, stacked in one cell: the Contribution table is 522 px
+   (`overflow-x: auto`) and every tab's pane is drawn at once, stacked in one cell: the Damage Chart table is 522 px
    wide and Substat Value 635 px once it has been opened, so on a 388 px box the whole block (the Summary's DPS and DPR
    with it) slid 134 to 247 px sideways into nothing under a finger that was not perfectly vertical, behind whichever
    tab was up. Here the block never scrolls; the pane that is wider than the screen scrolls by itself, and the drop
@@ -531,7 +531,7 @@ html[data-theme-style="light"] .skittle-root .tgrid.hued .trow .c.baseline:not(.
 .skittle-root.wt-sofar .wt-sofar-note { display: block; margin: 0; font-size: 12px; color: var(--ink-2); }
 .skittle-root.wt-sofar.wt-cards #loading { display: none; }
 /* a team opened from the rows so far: the box is about the list, and on his detail page it sat over the Equipment and
-   Damage Contribution grids until the solve ended (verify1) */
+   Damage Chart grids until the solve ended (verify1) */
 .skittle-root.wt-sofar.wt-detail #loading { display: none; }
 /* one team, one number (2026-11-02): "25.0s" beside a team's DPR is its loop, as the phone cards say. Lived in the
    generated skittle.css until the Nov 2026 regeneration dropped it; it belongs here (scripts/skittle-sync.mjs rewrites
@@ -613,7 +613,7 @@ html[data-theme] .pop .c.member {
   }
   /* batch 22: since his 87afee7 the tabs are a 25 px pill (`height: 25px`) with a sliding knob laid over it at the
      pill's height: the 44 px tabs hung out of the pill and the knob sat above and left of the chosen tab, and his
-     equal columns at the widest name ("Contribution") ran the four past a 412 px screen. The pill grows with its tabs
+     equal columns at the widest name (then "Contribution") ran the four past a 412 px screen. The pill grows with its tabs
      and fits the row; each column may be narrower than its name's padding */
   .skittle-root .rtabs {
     height: auto;

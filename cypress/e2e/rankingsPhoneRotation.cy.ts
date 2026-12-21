@@ -85,12 +85,12 @@ describe("a team's rotation on a phone (v3, 130 % text)", () => {
         expect(r.right, el.textContent!).to.be.at.most(S26.width);
       }
     });
-    // a rotation's heading is his figure for it, the one his Contribution tab prints (cut to whole numbers as he cuts
+    // a rotation's heading is his figure for it, the one his Damage Chart tab prints (cut to whole numbers as he cuts
     // them); the last line is his Total
     cy.document().should((doc) => {
       const his = [...doc.querySelectorAll(".skittle-root .rpane[data-pane='contribution'] .rtrow.total .c.num:not(.tot)")].map((c) => num(c.textContent!));
       const listed = [...doc.querySelectorAll<HTMLElement>("[data-test-rotlist-secdmg]")].map((b) => Math.trunc(Number(b.dataset.figure)));
-      expect(his.length, "his Contribution tab's rotations").to.be.greaterThan(1);
+      expect(his.length, "his Damage Chart tab's rotations").to.be.greaterThan(1);
       expect(listed.slice(0, his.length)).to.deep.equal(his);
       const total = num(doc.querySelector(".skittle-root .rpane[data-pane='contribution'] .rtrow.total .c.num.tot")!.textContent!);
       expect(Math.trunc(Number(doc.querySelector<HTMLElement>("[data-test-rotlist-foot]")!.dataset.figure))).to.eq(total);
@@ -229,8 +229,12 @@ describe("a team's rotation on a phone (v3, 130 % text)", () => {
       cy.get(".skittle-root .rtables").should(($t) => expect($t[0]!.scrollLeft).to.eq(0));
       cy.get(".skittle-root main").should(($m) => expect($m[0]!.scrollLeft).to.eq(0));
     });
-    // Contribution is wider than the screen: it scrolls inside its own box, the Summary stays
-    cy.get(".skittle-root .rtables .rtabs").contains("button", "Contribution").click({ scrollBehavior: false });
+    // the list's last line sends the reader to that tab by the name his tab shows
+    cy.get('.skittle-root .rtables [role="tab"][data-tab="contribution"]').invoke("text").then((name) => {
+      cy.get("[data-test-rotlist-foot]").should("contain.text", `as its ${name} tab counts them`);
+    });
+    // his Damage Chart (Contribution until his d8369cf) is wider than the screen: it scrolls inside its own box, the Summary stays
+    cy.get(".skittle-root .rtables .rtabs").find('[role="tab"][data-tab="contribution"]').click({ scrollBehavior: false });
     cy.get(".skittle-root .rpane.on").should("have.attr", "data-pane", "contribution").then(($p) => {
       expect($p[0]!.scrollWidth, "the tab is wider than its box").to.be.greaterThan($p[0]!.clientWidth + 40);
       const r = $p[0]!.getBoundingClientRect();

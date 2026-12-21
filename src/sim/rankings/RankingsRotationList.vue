@@ -95,7 +95,7 @@
         </section>
 
         <p class="wt-rot__foot" data-test-rotlist-foot :data-figure="view.list.fight ?? view.list.total">
-          {{ view.list.sections.length }} rotations, {{ fmtInt(view.list.fight ?? view.list.total) }} damage in all. Figures are wuwa_calc's own: a line as its table lists it, a rotation and the fight as its Contribution tab counts them.
+          {{ view.list.sections.length }} rotations, {{ fmtInt(view.list.fight ?? view.list.total) }} damage in all. Figures are wuwa_calc's own: a line as its table lists it, a rotation and the fight as its Damage Chart tab counts them.
         </p>
       </template>
     </section>

@@ -76,7 +76,7 @@ export interface RotRunLike {
   /** each rotation's damage and seconds, what his DPR averages */
   sectionTotals?: number[];
   sectionSeconds?: number[];
-  /** every hit that lands inside the fight: the Total of his Contribution tab */
+  /** every hit that lands inside the fight: the Total of his Damage Chart tab */
   fightTotal?: number;
   error?: string;
 }
@@ -178,7 +178,7 @@ export interface RotSection {
   index: number;
   label: string;
   /** his figures for the rotation (`sectionTotals`, `sectionSeconds`): what the Summary's DPR averages and his
-   *  Contribution tab prints. He counts a hit in the rotation whose frames it lands in, "swap to swap, whatever row
+   *  Damage Chart tab prints. He counts a hit in the rotation whose frames it lands in, "swap to swap, whatever row
    *  shows them" (solve/teamrun.ts), and a row lists every hit of its press: a press whose hits land after the swap
    *  (an Outro's, a field's, a queued hit) is listed in one rotation and counted in the next. Measured over 152
    *  rotations of 38 teams on 2026-12-07: half of them within 0.42 %, a tenth 6.9 % or more apart, 14.6 % at most; the
@@ -200,7 +200,7 @@ export interface RotList {
   sections: RotSection[];
   /** what the listed rows add up to: his report's total */
   total: number;
-  /** his figure for the fight (`fightTotal`), the Total his Contribution tab prints: the hits that land inside the
+  /** his figure for the fight (`fightTotal`), the Total his Damage Chart tab prints: the hits that land inside the
    *  fight. A row also lists the hits of its press that land after the last handoff, so `total` can be a few
    *  thousand higher; null where the fight has no figures (it threw) */
   fight: number | null;
@@ -506,7 +506,7 @@ export function groupHits(hits: RotHit[]): RotHitGroup[] {
  * counts each hit in the rotation it lands in; a line lists every hit of its press. So a press late in a rotation whose
  * hits land after the swap (an Outro's, a queued hit, a field that outlasts the rotation) moves damage between the two
  * sums: up to 14.6 % of a rotation on the teams measured (`RotSection.dmg`). The heading keeps his figure, the one
- * his Contribution tab prints and the Summary's DPR averages, and the list says so where the two part.
+ * his Damage Chart tab prints and the Summary's DPR averages, and the list says so where the two part.
  */
 export function rowsDiffer(s: Pick<RotSection, "dmg" | "rowDmg">): boolean {
   if (s.dmg === null || !(s.dmg > 0)) return false;

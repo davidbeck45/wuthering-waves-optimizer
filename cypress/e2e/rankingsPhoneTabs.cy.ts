@@ -1,7 +1,7 @@
 // Wuthering Tools+ (batch 22, 2026-12-06): a team page's tabs on a phone. Since Riley's 87afee7 his tabs are a 25 px pill
 // with a sliding knob laid over it (`.rtabs > .knob`), and plus's phone rule gives each tab 44 px for a finger
 // (skittle-theme.css): the tabs hung out of the pill, the knob sat above and left of the chosen tab, and the four tabs
-// ("Contribution" the widest) ran past a 412 px screen. The knob covers the chosen tab and the row fits the screen.
+// ("Contribution" the widest then, "Substat Value" since his d8369cf) ran past a 412 px screen. The knob covers the chosen tab and the row fits the screen.
 for (const width of [412, 360]) {
   describe(`Team rankings: a team page's tabs at ${width} px`, () => {
     it("the knob covers the chosen tab and every tab is on the screen", () => {

@@ -92,7 +92,7 @@ describe("a rotation as a phone's list", () => {
     expect(list.sections.map((s) => s.seconds)).toEqual([10, 6, 6]);
     // every row of the report is listed once, and the list adds up to his total
     expect(list.sections.reduce((n, s) => n + s.rowDmg, 0)).toBe(list.total);
-    // the fight's own figure is his, the Total of his Contribution tab: the list's last line prints it
+    // the fight's own figure is his, the Total of his Damage Chart tab: the list's last line prints it
     expect(list.fight).toBe(13650);
     expect(list.sections.flatMap((s) => s.visits.flatMap((v) => v.presses)).length).toBe(22);
   });
