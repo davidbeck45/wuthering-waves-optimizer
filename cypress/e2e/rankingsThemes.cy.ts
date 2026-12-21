@@ -17,8 +17,9 @@ function seed(theme: string, v3 = false) {
   };
 }
 
-/** WCAG contrast of an element's text on what is painted behind it (its own and its ancestors' backgrounds). */
-function contrastOf(win: Window, el: Element): number {
+/** WCAG contrast of an element's text (or of `ink`, a rim drawn on it) on what is painted behind it: its own and its
+ *  ancestors' backgrounds, and `over`, a sibling laid between the two. */
+function contrastOf(win: Window, el: Element, { ink, over }: { ink?: string; over?: Element } = {}): number {
   const ctx = win.document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
   const rgba = (css: string): number[] => {
     ctx.clearRect(0, 0, 1, 1);
@@ -28,7 +29,7 @@ function contrastOf(win: Window, el: Element): number {
     const d = ctx.getImageData(0, 0, 1, 1).data;
     return [d[0]!, d[1]!, d[2]!, d[3]! / 255];
   };
-  const layers: number[][] = [];
+  const layers: number[][] = over ? [rgba(win.getComputedStyle(over).backgroundColor)] : [];
   for (let e: Element | null = el; e; e = e.parentElement) {
     const c = rgba(win.getComputedStyle(e).backgroundColor);
     if (c[3]! > 0) layers.push(c);
@@ -36,7 +37,7 @@ function contrastOf(win: Window, el: Element): number {
   }
   let bg = [255, 255, 255];
   for (const c of layers.reverse()) bg = bg.map((v, i) => v * (1 - c[3]!) + c[i]! * c[3]!);
-  const fg = rgba(win.getComputedStyle(el).color);
+  const fg = rgba(ink ?? win.getComputedStyle(el).color);
   const text = bg.map((v, i) => v * (1 - fg[3]!) + fg[i]! * fg[3]!);
   const lum = (c: number[]): number => {
     const f = (v: number): number => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
@@ -128,6 +129,27 @@ describe("Riley's table headings read at 4.5:1 on all nine themes (rankings-09)"
       cy.window().then((win) => {
         const heads = [...win.document.querySelectorAll(".skittle-root .tgrid .trow.thead > .c")].filter((el) => el.textContent?.trim());
         for (const el of heads) expect(contrastOf(win, el), `${el.textContent} on ${t}`).to.be.at.least(4.5);
+      });
+    }
+  });
+});
+
+describe("The chosen part of a switch is drawn on all nine themes (batch 30)", () => {
+  it("the DPR / DPS pill has a rim at 3:1 on a dark theme, and its label reads at 4.5:1 on every theme", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/rankings#tc=r1m", seed("dark"));
+    cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
+    cy.get(".skittle-root div.seg > .knob", { timeout: 60000 }).should("exist");
+    for (const t of THEMES) {
+      theme(t);
+      cy.window().then((win) => {
+        const strip = [...win.document.querySelectorAll<HTMLElement>(".skittle-root div.seg")].find((e) => e.offsetWidth > 0)!;
+        const knob = strip.querySelector(":scope > .knob")!, on = strip.querySelector("button.on")!;
+        expect(contrastOf(win, on, { over: knob }), `${on.textContent} on its pill, ${t}`).to.be.at.least(4.5);
+        if (LIGHT.includes(t)) return;
+        const rim = win.getComputedStyle(knob);
+        expect(parseFloat(rim.borderTopWidth), `a rim on ${t}`).to.be.greaterThan(0);
+        expect(contrastOf(win, strip, { ink: rim.borderTopColor }), `the pill's rim, ${t}`).to.be.at.least(3);
       });
     }
   });

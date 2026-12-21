@@ -643,3 +643,12 @@ html[data-theme] .pop .c.member {
   color: var(--ink);
   cursor: auto;
 }
+
+/* batch 30: on a dark theme the pill under the chosen part of a switch (a team page's tabs, DPR / DPS, Matrix) was the
+   strip's own colour within a hair (oklch 0.249 on 0.253 on "dark"), so nothing but a slightly brighter word said which
+   part is on. A tint and a rim of the text colour draw it. */
+html:not([data-theme-style="light"]) .skittle-root :is(.rtabs, div.seg) > .knob {
+  box-sizing: border-box;
+  border: 1px solid oklch(var(--bc) / 0.55);
+  background: oklch(var(--bc) / 0.14);
+}
