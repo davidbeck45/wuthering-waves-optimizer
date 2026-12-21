@@ -351,6 +351,9 @@ describe("wuwa_calc rankings: Sync my teams (Wuthering Tools+)", () => {
     cy.get("[data-test-rankings-sync]").click();
     cy.get(".confirm-dialog .modal-box").should("contain.text", "Re-import 1 wuwa_calc team").and("contain.text", "undo");
     cy.get(".confirm-dialog .modal-action .btn").not(".btn-primary").click();
+    // Ryan's dialog cancels a question asked while the last one is still closing: wait until it is shut
+    cy.get(".confirm-dialog").should("not.have.attr", "open");
+    cy.get(".confirm-dialog .modal-box").should("not.exist");
     cy.get("[data-test-rankings-sync-report]").should("not.exist");
     // the sync re-imports it at the same state: same actions, so "unchanged"; the team count does not grow
     cy.get("[data-test-rankings-sync]").click();
