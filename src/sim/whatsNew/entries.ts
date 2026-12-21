@@ -61,6 +61,15 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
     tag: "data",
   },
   {
+    id: "sync-teams-rover-you-play",
+    date: "2026-12-20",
+    title: "Sync my teams uses the Rover you play",
+    text: "A team saved before mid-November could name the other Rover, one your account has no build for, so that slot was scored without a weapon or echoes and the team read low. Sync my teams now puts the team on the Rover you play. Press it once to repair such a team; Undo puts the old one back.",
+    where: "Tools+ menu › Team rankings › Sync my teams",
+    link: "/rankings",
+    tag: "fix",
+  },
+  {
     id: "rankings-moved-team-links",
     date: "2026-12-20",
     title: "Older Team rankings links still open their team",
