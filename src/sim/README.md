@@ -7929,9 +7929,16 @@ ours goes into Ryan's language files (each added key would be a conflict at the 
 - **Scroll anchoring stays on.** § 30 of `phone.css` turned it off against a flicker that Ryan's #787 has since cured by
   measuring how far the content moved. That needs anchoring; without it the bottom bar ignored the first 20 px of a scroll up.
 - **A spec cannot import a module that reaches `src/i18n/ui`:** `import.meta.glob` exists only under Vite.
+- **A value only Tools+ has, in a key Ryan builds from a value, prints the raw key.** His optimizer screens read the stop
+  reason as `t(\`optimizer.empty.${reason}\`)`; plus has three reasons of its own (deleted target, build switched since the
+  run, worker could not start) and they showed as `optimizer.empty.worker-failed`. `optimizer/plusEmptyReason.ts` answers
+  for those first, one marked line in each of his two optimizer components (second check, `optimizerRunEnds.cy.ts`). His
+  other 25 built keys sit in 14 components: 11 are his files unchanged and 3 carry plus hooks that add no value (read on
+  2026-12-20; the lists those keys read from were not each traced to their source). Read them again when plus adds a value
+  to a list of his (`grep -rnE "t\(\`[a-zA-Z.]*\$\{" src --include=*.vue | grep -v src/sim`).
 
 Gates: `languagePlus.cy.ts`, `navV3.cy.ts`, `phoneLayout.cy.ts`. Left as they are: English game names in plus panels beside
-translated ones, and six `toLocaleString()` figures in `TeamRotations.vue` that keep the browser's format.
+translated ones. The six plus figures in `TeamRotations.vue` use Ryan's `formatInt` (they had kept the browser's format).
 
 ## Stock presets, briefs and breakpoints on Riley's d8369cf (batch 30, lane "regen", 2026-12-20)
 
