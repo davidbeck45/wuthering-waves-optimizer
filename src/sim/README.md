@@ -7932,3 +7932,18 @@ ours goes into Ryan's language files (each added key would be a conflict at the 
 
 Gates: `languagePlus.cy.ts`, `navV3.cy.ts`, `phoneLayout.cy.ts`. Left as they are: English game names in plus panels beside
 translated ones, and six `toLocaleString()` figures in `TeamRotations.vue` that keep the browser's format.
+
+## Stock presets, briefs and breakpoints on Riley's d8369cf (batch 30, lane "regen", 2026-12-20)
+
+- **Jinhsi's Incarnation heavy attack has a new key, and no generated file ever held the old one.** Ryan's #794 renamed
+  the Forte Circuit row to `IncarnationHeavyAttackDMG` (migration 11). None of Riley's Jinhsi loops casts it, so the
+  stock loops and teams are the same presses as before, and migration 11 leaves a team saved from them byte for byte.
+- **A set that appears twice in a build is named with its main echo.** Ciaccona's builds now list Reminiscence:
+  Fleurdelys beside Nightmare: Kelpie on Gusts of Welkin 5pc, so descriptions read "Gusts of Welkin 5pc + Nightmare:
+  Kelpie" or "+ Reminiscence: Fleurdelys", whichever that team's solve wears. The breakpoints' label names the first
+  listed one only.
+- **Phrolova's teams with Qiuyuan read about a tenth lower**: Bamboo's Shade pays only the active resonator, so
+  Hecate's off-field hits lose it. Phrolova has two stock loops beside Mornye and Lucilla: Riley lists that trio in two
+  slot orders, and the names differ only in the order.
+- **A test does not assume which stock loop is a character's best.** `investPlan.test.ts` compares the own gain with
+  the team gain on the team's own stock presses; the best own loop changes with almost every regeneration.
