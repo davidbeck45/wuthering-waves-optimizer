@@ -24,6 +24,14 @@ export function withIncarnationHeavy(raw: string): string {
   return raw.includes(JINHSI) && MAY_HOLD_OLD.test(raw) ? renameJinhsiIncarnationHeavy(raw) : raw;
 }
 
+/** The same for a store already parsed (an import): the object itself when nothing moves. */
+export function incarnationHeavyInStore<T>(store: T): T {
+  const json = JSON.stringify(store);
+  if (!json) return store;
+  const next = withIncarnationHeavy(json);
+  return next === json ? store : (JSON.parse(next) as T);
+}
+
 /** One character's record, build or shared config, renamed (a copy; any other character's comes back as it is). */
 export function incarnationHeavyInRecord<T>(characterId: string, record: T): T {
   if (characterId !== JINHSI || !record || typeof record !== "object") return record;

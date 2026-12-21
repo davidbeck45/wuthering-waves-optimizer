@@ -41,6 +41,18 @@ describe("a Settings import", () => {
     expect(useTeamRotationsStore().teams.map((t: any) => t.id)).toEqual(["t2"]);
   });
 
+  it.each(["10", "11"])("brings Jinhsi's Incarnation heavy attack in under its key of today from a file that says version %s", (version) => {
+    const action = { id: "a", key: "HeavyAttackDMG", type: "forteCircuit", count: 1, slot: 0 };
+    const file = JSON.parse(backup({
+      character: JSON.stringify({ characters: { Jinhsi: { rotations: [{ id: "r", actions: [action] }] } } }),
+      teamRotations: JSON.stringify({ teams: [{ id: "t", characterIds: ["Jinhsi", null, null], actions: [action] }] }),
+    }));
+    file.meta.version = version;
+    applyImportedDatabase(JSON.stringify(file));
+    expect((useCharacterStore().characters as any).Jinhsi.rotations[0].actions[0].key).toBe("IncarnationHeavyAttackDMG");
+    expect((useTeamRotationsStore().teams[0] as any).actions[0].key).toBe("IncarnationHeavyAttackDMG");
+  });
+
   it("still takes a version-1 backup (the character store, no meta) and an export from before teams", () => {
     applyImportedDatabase(JSON.stringify({ characters: { Lupa: {} }, activeCharacter: "Lupa" }));
     expect(Object.keys(useCharacterStore().characters)).toEqual(["Lupa"]);

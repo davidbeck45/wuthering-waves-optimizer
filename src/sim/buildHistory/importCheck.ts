@@ -5,6 +5,7 @@
 // `ImportRefused`, before anything is replaced, unless all three stores parse, the characters are there and they fit
 // along with the "Before a Settings import" versions the panel promises. One call in src/utils/settingsBackup.ts.
 import { CURRENT_DATA_VERSION } from "../../migrations";
+import { incarnationHeavyInStore } from "../storage/incarnationHeavy";
 import { ACCOUNT_STORE_KEYS, roomFor } from "../storage/persistGuard";
 import { pendingFrom } from "./importGuard";
 
@@ -48,7 +49,8 @@ export function checkImport(read: ImportPayloads, parse: (payload: unknown, from
   if (read.dataVersion > CURRENT_DATA_VERSION) throw new ImportRefused(NEWER);
   const parsed = (what: string, payload: unknown): any => {
     try {
-      return parse(payload, read.dataVersion);
+      // a file an older tab made after migration 11 says 11 and still holds the old key: no migration of his would run
+      return incarnationHeavyInStore(parse(payload, read.dataVersion));
     } catch {
       throw new ImportRefused(damaged(what));
     }
