@@ -48,10 +48,59 @@ export function membersOfCode(code: string): CodeMember[] | null {
   return members;
 }
 
-/** The team key of his list a code names (his `tagTeam()`), off the team list's loadout ids; null where none. */
+/** The one team of `teams` (each its members' loadout ids, slot order) a code's members are: by their loadouts, else by
+ *  the same three resonators in the same slots. A code names a member's loadout by its place in the kit, and his updates
+ *  move a team to another of the kit's rotations (d8369cf: nine Phrolova teams, "5 forte" to "4 forte" and such;
+ *  2aeccb8: ten of Chisa's with Cartethyia), so a link written before names a team his list no longer has under those
+ *  loadouts. Of several, the one that shares the most loadouts, his first where that ties. -1 where none. */
+export function teamIndexOf(members: readonly CodeMember[], teams: ReadonlyArray<readonly number[]>): number {
+  const kit = (loadout: number): number => Math.floor(loadout / 10);
+  let best = -1, shared = -1;
+  teams.forEach((ids, i) => {
+    if (ids.length !== members.length || !ids.every((id, j) => kit(id) === kit(members[j]!.loadout))) return;
+    const n = ids.filter((id, j) => id === members[j]!.loadout).length;
+    if (n > shared) { best = i; shared = n; }
+  });
+  return best;
+}
+
+/** The team key of his list a code names (his `tagTeam()`, and `teamIndexOf` for a team he has moved to another
+ *  loadout since), off the team list's loadout ids; null where none. */
 export function teamOfCode(code: string, teams: ReadonlyArray<{ key: string; members: ReadonlyArray<{ loadout?: number }> }>): string | null {
   const members = membersOfCode(code);
   if (!members) return null;
-  const want = members.map((m) => m.loadout).join(".");
-  return teams.find((t) => t.members.map((m) => m.loadout ?? 0).join(".") === want)?.key ?? null;
+  return teams[teamIndexOf(members, teams.map((t) => t.members.map((m) => m.loadout ?? 0)))]?.key ?? null;
+}
+
+/** `code` as his list writes that team now: each member's loadout place changed to today's, everything else (levels,
+ *  weapons, ranks, substats, the gear it names) as written. The code itself where it reads already, or names no team. */
+export function currentCode(code: string, teams: ReadonlyArray<readonly number[]>): string {
+  const members = membersOfCode(code);
+  if (!members) return code;
+  const now = teams[teamIndexOf(members, teams)];
+  if (!now || now.every((id, i) => id === members[i]!.loadout)) return code;
+  const text = code.trim();
+  let team = 0n;
+  for (const c of text.slice(0, TEAM_PART_DIGITS)) team = (team << 6n) | BigInt(DIGITS.indexOf(c));
+  // a member is ((resonator × 4 + place) × sequences + sequence) × weapons × ranks: one place is that many apart
+  now.forEach((id, i) => {
+    team += BigInt(id - members[i]!.loadout) * SEQUENCES * WEAPON_SPAN * REFINES * MEMBER_SPAN ** BigInt(2 - i) * 16n;
+  });
+  let out = "";
+  for (let i = 0; i < TEAM_PART_DIGITS; i++) { out = DIGITS[Number(team & 63n)] + out; team >>= 6n; }
+  return out + text.slice(TEAM_PART_DIGITS);
+}
+
+/** A /rankings hash with its team (`t=`, an older `team=`) and its pinned rows (`pin=`) through `currentCode`; the hash
+ *  as given where nothing moved. A plain key ("t404", "t404-0.0.0.s6.r4-…") is no code and stays. */
+export function currentTeamHash(hash: string, teams: ReadonlyArray<readonly number[]>): string {
+  const p = new URLSearchParams(hash.replace(/^#/, ""));
+  let moved = false;
+  for (const key of ["t", "team", "pin"]) {
+    const was = p.get(key);
+    if (!was) continue;
+    const next = was.split(",").map((v) => (/^t\d+(-|$)/.test(v) ? v : currentCode(v, teams))).join(",");
+    if (next !== was) { p.set(key, next); moved = true; }
+  }
+  return moved ? `#${p.toString().replace(/%2C/g, ",")}` : hash;
 }

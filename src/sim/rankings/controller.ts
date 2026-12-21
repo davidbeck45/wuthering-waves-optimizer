@@ -41,6 +41,7 @@ import { rosterOf, type RosterEntry } from "./filterChips";
 import { legacyRoleHash, markRoles } from "./roleLinks";
 import { COST_CODE } from "../kits/kits";
 import { ownBuildHash } from "./ownBuildLinks";
+import { currentTeamHash } from "../rotation/teamCode";
 import { compareScale, shareText, shareWidth, strengthOf, teamFigureOf, type CompareScale, type TeamMode } from "./compareColumn";
 import { cardMemberOf, mainFirst, rankIsNamed, tableOrder, teamCards, type CardMember, type RunRowLike, type TeamCard } from "./phoneCards";
 import { buildRotationList, type ReportLike, type RotList, type RotRunLike } from "./rotationList";
@@ -1500,13 +1501,17 @@ function applyHashSettled(): boolean {
   // a link written before his 87afee7 roles (`r=Cartethyia`, `x=Lily`), read in his roles first (roleLinks.ts)
   translateLegacyLink();
   // an older link's Main DPS build that is the tier's own, as the bare chip his reader would mistake (ownBuildLinks.ts)
-  const own = ownBuildHash(M, mods!.solver, location.hash, costOfCode);
+  // and a team or a pinned row on a loadout his list has since changed for that team, as the team stands now (teamCode.ts)
+  const own = ownBuildHash(M, mods!.solver, currentTeamHash(location.hash, teamLoadouts()), costOfCode);
   if (own !== location.hash) history.replaceState(history.state, "", `${location.pathname}${location.search}${own}`);
   const changed: boolean = M.applyHash();
   // a team page reads its team off `t=`, whatever the filters say
   if (M.hashTeam()) return changed;
   return dropUnreleasedNow() || changed;
 }
+/** Every team of his list as its members' loadout ids, slot order (what a team code names). */
+const teamLoadouts = (): number[][] =>
+  (Object.values(mods!.model.TEAMS) as Array<Array<{ loadout: { id: number } }>>).map((ms) => ms.map((m) => m.loadout.id));
 /** Whether an old link's `r=` token reads as the main DPS role at the Team Cost code `cost` (`tc=`): a bare resonator
  *  name (his compact form, "ElectroRover") that leads some team of his list there; or a build ("CartethyiaS6R5", what
  *  production's page wrote into every address and saved view at load) of a resonator who leads there and is fielded as
@@ -1577,7 +1582,7 @@ const ROLES_READ = "wtRolesRead";
 
 /** The same translation for a stored hash (a saved view), once the engine is loaded; the hash as given before. */
 export function legacyRoleHashNow(hash: string): string {
-  return mods ? legacyRoleHash(hash, leadsAt, ledWithAt) : hash;
+  return mods ? legacyRoleHash(currentTeamHash(hash, teamLoadouts()), leadsAt, ledWithAt) : hash;
 }
 
 /** What the table may not ask for while the Unreleased resonators switch is off, dropped, and the hash written back at

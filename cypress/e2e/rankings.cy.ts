@@ -41,6 +41,16 @@ describe("Team Rankings (wuwa_calc)", () => {
     cy.get(".skittle-root #app .tclayout", { timeout: 60000 }).should("exist");
   });
 
+  // Riley's updates move a team to another of a member's rotations (d8369cf: Phrolova with Qiuyuan and Lucilla), and a
+  // link names that rotation: the address the live site wrote on 2026-12-20 opened the table, without a word
+  it("opens a team link written before his list changed a member's rotation, as the team stands now", () => {
+    cy.visit("/rankings#m=PhrolovaS6R5&r=QiuyuanS6R5&tc=s6r5&t=i5iu_C5XxHGg");
+    cy.get(".skittle-root.wt-detail .rtable.loadout", { timeout: 180000 }).should(($t) => {
+      for (const name of ["Phrolova", "Qiuyuan", "Lucilla"]) expect($t.text()).to.contain(name);
+    });
+    cy.location("hash").should("match", TEAM_HASH);
+  });
+
   it("imports the shown team as a Team Rotation (Wuthering Tools+)", () => {
     // a resonator filter keeps the first row importable: the unfiltered table can lead with a team the
     // app has no kit for yet (Riley's a54ec44 opens with Suoming), which the import rightly refuses

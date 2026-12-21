@@ -12,7 +12,7 @@ import { WUWA_CALC_COMMIT } from "../engine/engineCommit";
 import { advancePlayer, backPlayer, elapsedOf, expectedOf, gapText, initPlayer, isDue, pausePlayer, resumePlayer } from "./player";
 import { DEFAULT_PREFS, readPrefs, ROTATION_PREFS_KEY, writePrefs } from "./prefs";
 import { BASE_HP, hpLines, hpText, onFieldAt, parseHp, rangesOf, rulerStep, valueAt } from "./timelineScale";
-import { membersOfCode, teamOfCode } from "./teamCode";
+import { currentCode, currentTeamHash, membersOfCode, teamOfCode } from "./teamCode";
 import { variantLabels } from "./useRotationRun";
 import { setLabel } from "../echoLab/echoLabView";
 import { sonataText } from "../echoPlan/catalog";
@@ -571,6 +571,21 @@ describe("on the real engine", () => {
     expect(riley.teams.find((t) => t.key === best.teamKey)!.members.every((mm) => /^#[0-9a-f]{6}$/i.test(mm.hue ?? ""))).toBe(true);
   }, 60_000);
 
+  it("writes a code's changed loadout into its place alone, and leaves every other link as it is", () => {
+    const code = "i5iu_C5XxHGg"; // Phrolova, Qiuyuan, Lucilla on the live site
+    const was = membersOfCode(code)!;
+    const other = was.map((m, i) => (i === 0 ? (m.loadout % 10 === 1 ? m.loadout + 1 : m.loadout - 1) : m.loadout));
+    const now = currentCode(code, [[11111, 11121, 11131], other]);
+    expect(membersOfCode(now)).toEqual(was.map((m, i) => ({ ...m, loadout: other[i] })));
+    expect(currentCode(now, [other])).toBe(now);
+    // the gear after the team part is kept as written, and a list that has both keeps the code's own
+    expect(currentCode(`${code}ABCDEFG`, [other])).toBe(`${now}ABCDEFG`);
+    expect(currentCode(code, [other, was.map((m) => m.loadout)])).toBe(code);
+    expect(currentCode(code, [[11111, 11121, 11131]])).toBe(code);
+    expect(currentTeamHash(`#m=Phrolova&tc=s6r5&t=${code}&pin=t404-0.0.0.s6.r4,${code}`, [other])).toBe(`#m=Phrolova&tc=s6r5&t=${now}&pin=t404-0.0.0.s6.r4,${now}`);
+    for (const same of ["", "#tc=s6r5", "#t=t404", "#team=t404-0.0.0.s6.r4"]) expect(currentTeamHash(same, [other])).toBe(same);
+  });
+
   it("reads every team's /rankings team code to the team his tagTeam() names", async () => {
     const { rileyHeadless } = await import("../engine/rileyNode");
     const riley = await rileyHeadless(null);
@@ -597,5 +612,18 @@ describe("on the real engine", () => {
       read++;
     }
     expect(read).toBeGreaterThan(200);
+
+    // a link written before he moved the team to another loadout (d8369cf: Phrolova with Qiuyuan and Lucilla, from the
+    // "4 forte" rotation to the "3 forte" one). The three codes are what the live site wrote on 2026-12-20 at S6R5 all
+    const ids = riley.teams.map((t) => t.members.map((m) => m.loadout ?? 0));
+    const kits = (c: string): number[] => membersOfCode(c)!.map((m) => Math.floor(m.loadout / 10));
+    for (const was of ["i5iu_C5XxHGg", "i5ivhGL9ynGg", "i5iuDRBXl_3g"]) {
+      const now = currentCode(was, ids);
+      const key = M.tagTeam(now) as string | null;
+      expect(key, was).not.toBeNull();
+      expect(teamOfCode(was, riley.teams), was).toBe(key);
+      expect(kits(now), was).toEqual(kits(was));
+      expect(membersOfCode(now)!.map((m) => m.sequence)).toEqual([6, 6, 6]);
+    }
   }, 60_000);
 });
