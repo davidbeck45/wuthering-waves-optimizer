@@ -215,12 +215,7 @@
                   </span>
                 </div>
                 <!-- Wuthering Tools+: the equipped weapon is the baseline every delta is measured against -->
-                <span
-                  v-if="entry.key === weapon"
-                  class="badge badge-xs badge-ghost mt-1"
-                  data-test-workspace-weapon-recommended-baseline>
-                  Baseline
-                </span>
+                <WeaponBaselineBadge v-if="entry.key === weapon" />
                 <span
                   v-else-if="impactByKey[entry.key]"
                   class="badge badge-xs mt-1"
@@ -251,8 +246,7 @@
         </div>
         <!-- Wuthering Tools+: the footnote's last sentence (weapons set up for the character keep their refinement) -->
         <p class="text-[.65rem] opacity-40">
-          {{ t("weapon.impactNote") }} Weapons you have set up for
-          this character keep your refinement; the rest are scored at R1.
+          {{ t("weapon.impactNote") }} <WeaponRefinementNote />
         </p>
       </div>
     </div>
@@ -298,6 +292,8 @@ import { subStatLabelMap } from "../../echoes/stats";
 import { formatNumber, formatPercent } from "../../i18n/formatNumber";
 import { aggregateWeaponPassiveStats } from "../../weapons/weaponPassives";
 import { deltaToneBadgeClass, signedImpact } from "../../utils/signedDelta";
+import WeaponBaselineBadge from "../../sim/weapons/BaselineBadge.vue"; // Wuthering Tools+
+import WeaponRefinementNote from "../../sim/weapons/RefinementNote.vue"; // Wuthering Tools+
 import { ownedWeaponCandidate } from "../../sim/weapons/ownedWeaponCandidate"; // Wuthering Tools+
 
 const { t } = useUiText();
