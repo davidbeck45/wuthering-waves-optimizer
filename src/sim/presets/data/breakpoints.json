@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-09T00:57:52.872Z",
- "wuwaCalcCommit": "2900949",
+ "generated": "2026-12-21T02:57:20.169Z",
+ "wuwaCalcCommit": "64ab416",
  "resonators": {
   "Aalto": {
    "appKey": "Aalto",
@@ -680,14 +680,14 @@
    "appKey": "Ciaccona",
    "loadouts": [
     {
-     "label": "Woodland Aria R1 / Phasic Homogenizer R1 / Static Mist R1 / Solar Flame R1 · Gusts of Welkin 5pc · variant 1",
+     "label": "Woodland Aria R1 / Phasic Homogenizer R1 / Static Mist R1 / Solar Flame R1 · Gusts of Welkin 5pc + Nightmare: Kelpie · variant 1",
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
      "intendedTeams": 36
     },
     {
-     "label": "Woodland Aria R1 / Phasic Homogenizer R1 / Static Mist R1 / Solar Flame R1 · Gusts of Welkin 5pc · variant 2",
+     "label": "Woodland Aria R1 / Phasic Homogenizer R1 / Static Mist R1 / Solar Flame R1 · Gusts of Welkin 5pc + Nightmare: Kelpie · variant 2",
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
@@ -1952,21 +1952,21 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 22
+     "intendedTeams": 27
     },
     {
      "label": "Lethean Elegy R1 / Cosmic Ripples R1 / Stringmaster R1 · Dream of the Lost 3pc + Havoc Eclipse 2pc · variant 2",
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 19
+     "intendedTeams": 17
     },
     {
      "label": "Lethean Elegy R1 / Cosmic Ripples R1 / Stringmaster R1 · Dream of the Lost 3pc + Havoc Eclipse 2pc · variant 3",
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 14
+     "intendedTeams": 11
     }
    ],
    "sequences": [
