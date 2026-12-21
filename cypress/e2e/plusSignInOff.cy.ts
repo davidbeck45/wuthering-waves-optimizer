@@ -60,4 +60,24 @@ describe("Ryan's sign-in and assistant are off on Tools+", () => {
     cy.get('meta[name="robots"]').should("have.attr", "content", "noindex, nofollow");
     noSignInRequest();
   });
+
+  for (const [look, settings] of [["v3", V3], ["classic", CLASSIC]] as const) {
+    it(`the privacy page says first what holds on this site (${look}), and it fits a phone`, () => {
+      cy.viewport(360, 780);
+      visit("/privacy", settings);
+      cy.get("[data-test-privacy-plus]", { timeout: 30_000 })
+        .should("be.visible")
+        .and("contain.text", "This site has no sign-in")
+        .and("contain.text", "Anthropic")
+        .and("contain.text", "Google Photos")
+        .and("contain.text", "record server");
+      cy.get("[data-test-privacy-plus]").should(($note) => {
+        expect($note.length, "one note").to.eq(1);
+        const box = $note[0]!.getBoundingClientRect();
+        expect(box.right, "inside the screen").to.be.at.most($note[0]!.ownerDocument.documentElement.clientWidth);
+        expect($note[0]!.scrollWidth, "no text cut off at the side").to.be.at.most($note[0]!.clientWidth);
+      });
+      noSignInRequest();
+    });
+  }
 });

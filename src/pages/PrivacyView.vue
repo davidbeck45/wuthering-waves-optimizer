@@ -7,6 +7,7 @@
        which is why it looked different in text formatting from the rest. -->
   <div v-if="!isLiveResultBarEnabled" class="page-privacy prose">
     <h1>Privacy Policy</h1>
+    <PrivacyPlusNote /><!-- Wuthering Tools+: no sign-in, cookie or OpenAI here, and what this site does send -->
     <h2>Analytics</h2>
     <p>
       We use privacy-first analytics, so no personal or identifiable information
@@ -57,6 +58,8 @@
       <h1 class="text-3xl sm:text-4xl font-extrabold text-base-content">Your data stays on your device</h1>
       <p class="text-lg leading-relaxed">You don't need an account. Here's where your data goes.</p>
     </header>
+
+    <PrivacyPlusNote /><!-- Wuthering Tools+: no sign-in, cookie or OpenAI here, and what this site does send -->
 
     <section class="flex flex-wrap gap-4 items-center" aria-label="Where your data goes" data-test-privacy-diagram>
       <div class="privacy-device flex flex-col gap-4 p-5 rounded-2xl border-2 border-success min-w-0">
@@ -163,6 +166,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import Nav from "../components/navigation/Nav.vue";
+import PrivacyPlusNote from "../sim/signIn/PrivacyPlusNote.vue"; // Wuthering Tools+: what holds on this site
 import { useSettingsStore } from "../stores/settings";
 import { isV3UiEnabled } from "../utils/uiVersion";
 import { useDocumentTitle } from "../composables/useDocumentTitle";
