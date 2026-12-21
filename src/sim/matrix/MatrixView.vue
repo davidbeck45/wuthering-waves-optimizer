@@ -33,12 +33,12 @@
           <button type="button" class="btn btn-ghost btn-xs" data-test-matrix-cancel @click="stop">Cancel</button>
         </div>
         <progress class="progress progress-primary w-full" :value="progressValue" max="100"></progress>
-        <p class="text-xs opacity-65 leading-snug" data-test-matrix-progress-note>One solve per team you can field. Stay on this page until it ends: leaving it stops the solve. The finished plan is kept in this browser, so the next visit opens at once until your account or the engine changes.</p>
+        <p class="text-xs opacity-65 leading-snug" data-test-matrix-progress-note>You can leave this page: the work goes on in the app, and the plan is here when you come back.</p>
       </div>
     </div>
     <div v-else-if="hasAccount && !check && !error" class="alert mb-4 text-sm flex flex-wrap" data-test-matrix-idle>
       <span class="flex-1 min-w-48">Nothing planned yet for this account.</span>
-      <button type="button" class="btn btn-sm btn-primary" data-test-matrix-start @click="compute({ force: true })">Plan my teams</button>
+      <button type="button" class="btn btn-sm btn-primary" data-test-matrix-start @click="compute()">Plan my teams</button>
     </div>
 
     <template v-if="check && plan && check.teams.length">
@@ -93,7 +93,7 @@
             <span class="opacity-70" data-test-matrix-checked>{{ check.scanned }} team builds solved · {{ check.teams.length }} teams you can field</span>
             <span v-if="savedAt" class="opacity-70" :title="savedTitle(savedAt, SOLVE_AGAIN)" data-test-matrix-saved>{{ savedAgo(savedAt, now) }}</span>
             <b v-if="stale && !running" data-test-matrix-stale>Made before your account last changed: {{ SOLVE_AGAIN }} brings it up to date.</b>
-            <button v-if="!running" type="button" class="btn btn-xs ml-auto" data-test-matrix-recompute @click="compute({ force: true })">{{ SOLVE_AGAIN }}</button>
+            <button v-if="!running" type="button" class="btn btn-xs ml-auto" data-test-matrix-recompute @click="compute()">{{ SOLVE_AGAIN }}</button>
           </div>
         </div>
       </section>

@@ -12,6 +12,7 @@ import { killTime, type TimeFactor } from "./killTime";
 import { killOdds, type KillOdds } from "../critLuck/killOdds";
 import { hpExpected, hpSegments, segmentProfiles, timedFloors, type ToaFloor, type ToaSeason } from "./toaData";
 import { profileSignature } from "./effects";
+import { inPortions } from "../matrix/backgroundRun";
 import { vigorPool, type PlanInput, type PlanOption, type PlanStage } from "./vigorPlan";
 
 /** What the check needs of the engine — `rileyClient()` fits it as is. */
@@ -257,6 +258,16 @@ export function stoppedTeams(check: Pick<ToaCheck, "results" | "candidates">): A
   return [...out].map(([teamId, message]) => ({ teamId, message }));
 }
 
+/** What a check has worked out so far, so a run that was stopped or failed goes on from there: the solves (by the
+ *  account's builds and team key) and each timed team's results (by composition and row). */
+export interface ToaMemory {
+  solves: Map<string, MineSolve>;
+  timed: Map<string, FloorResult[]>;
+}
+export const newToaMemory = (): ToaMemory => ({ solves: new Map(), timed: new Map() });
+/** Teams solved per request: another page's question to the same worker waits for one portion. */
+const PORTION = 12;
+
 /** Tries per team: a worker that crashed starts afresh on the next ask (rileyClient), so a second try usually works. */
 const TRIES = 2;
 
@@ -278,6 +289,8 @@ export async function runToaCheck(
     /** the saved teams' results first (see above) */
     onPartial?: (check: ToaCheck) => void;
     now?: () => number;
+    /** what an earlier run of the same check had worked out: not asked for again, and added to */
+    memory?: ToaMemory;
   },
 ): Promise<ToaCheck> {
   const { account, signal } = opts;
@@ -287,7 +300,7 @@ export async function runToaCheck(
     const ids = t.characterIds.filter((x): x is string => !!x);
     if (ids.length === 3 && !saved.has(teamSignature(ids))) saved.set(teamSignature(ids), t.name);
   }
-  opts.onProgress?.({ phase: "teams", done: 0, total: 1, label: "Reading wuwa_calc's teams" });
+  opts.onProgress?.({ phase: "teams", done: 0, total: 1, label: "Reading the list of teams" });
   const teams = await runner.teams(signal);
   const keys = fieldableKeys(teams, account);
   const { profiles, byFloor } = seasonProfiles(season);
@@ -297,7 +310,8 @@ export async function runToaCheck(
   const key = checkKey(runner.commit, account, season, [...saved.keys()], limit, pinned);
   const now = opts.now ?? Date.now;
   /** each timed candidate's results, by composition and row: the full pass reuses the saved teams' first pass */
-  const timed = new Map<string, FloorResult[]>();
+  const memory = opts.memory ?? newToaMemory();
+  const timed = memory.timed;
   async function time(candidates: CandidateTeam[], label: (team: CandidateTeam) => string): Promise<FloorResult[]> {
     const results: FloorResult[] = [];
     for (let i = 0; i < candidates.length; i++) {
@@ -346,7 +360,13 @@ export async function runToaCheck(
     let before = 0;
     for (const [a, ks] of groups) {
       const start = before;
-      const solved = await runner.solveMine(ks, { account: a, signal, onProgress: (done) => opts.onProgress?.({ phase: "solve", done: start + done, total: list.length, label }) });
+      const at = (k: string): string => `${a?.key ?? "-"}|${a?.buildsKey ?? "-"}|${k}`;
+      const solved = await inPortions(ks.map(at), memory.solves, {
+        size: PORTION,
+        signal,
+        ask: (portion, onProgress) => runner.solveMine(portion.map((x) => x.slice(at("").length)), { account: a, signal, onProgress }),
+        onProgress: (done) => opts.onProgress?.({ phase: "solve", done: start + done, total: list.length, label }),
+      });
       ks.forEach((k, i) => out.set(k, solved[i]!));
       before += ks.length;
     }
@@ -355,11 +375,11 @@ export async function runToaCheck(
   const savedKeys = opts.onPartial ? keys.filter((k) => saved.has(signatureOf(k))) : [];
   const solves: MineSolve[] = [];
   if (opts.onPartial && savedKeys.length && savedKeys.length < keys.length) {
-    const first = await solve(savedKeys, "Solving your saved teams first");
+    const first = await solve(savedKeys, "Working out your saved teams first");
     solves.push(...first);
     const mine = pickCandidates(first, saved, limit).filter((c) => c.saved);
     if (mine.length) {
-      const results = await time(mine, (team) => `Fighting each floor with your ${team.names.join(" · ")}`);
+      const results = await time(mine, (team) => `Timing each floor with your ${team.names.join(" · ")}`);
       opts.onPartial({ key: `${key}|partial`, season: season.season, computedAt: now(), candidates: mine, results, scanned: first.length, skipped: skippedOf(first), partial: true });
     }
   }
@@ -367,9 +387,9 @@ export async function runToaCheck(
   // 2. every other team the account can field
   const done = new Set(solves.map((s) => s.teamKey));
   const rest = keys.filter((k) => !done.has(k));
-  if (rest.length) solves.push(...(await solve(rest, "Solving the teams you can field at your account")));
+  if (rest.length) solves.push(...(await solve(rest, "Working out the other teams you can field")));
   const candidates = pickCandidates(solves, saved, limit);
-  const results = await time(candidates, (team) => `Fighting each floor with ${team.names.join(" · ")}`);
+  const results = await time(candidates, (team) => `Timing each floor with ${team.names.join(" · ")}`);
   opts.onProgress?.({ phase: "floors", done: candidates.length, total: candidates.length, label: "Done" });
   return {
     key,

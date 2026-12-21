@@ -11,9 +11,12 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch 
 import { rileyClient } from "../engine/rileyClient";
 import { useRileyAccount } from "../engine/useRileyAccount";
 import { onSavedResultsCleared, savedSlot } from "../persist/savedResults";
+import { followStorage } from "../storage/followStorage";
+import { backgroundRun } from "./backgroundRun";
 import { loadPacker } from "./loadPacker";
 import { costOfChoices, hasChoices, planMatrix, vigorPool, worthOf, type MatrixPlan, type MatrixTeam, type Packer, type PlanOptions, type RosterEntry } from "./matrixPlan";
 import { emergencyFor, type EmergencySource, type MatrixPhaseDetail } from "./matrixPhase";
+import type { MineSolve } from "../engine/rileyRun";
 import { isMatrixCheck, matrixKey, poolsOf, runMatrixCheck, type MatrixCheck, type MatrixProgress, type MatrixRunner } from "./matrixRun";
 
 export const PREFS_KEY = "wtplus:matrix:prefs";
@@ -84,9 +87,12 @@ export function etaSeconds(done: number, total: number, elapsedMs: number): numb
 
 /** Kept across visits within the page load, so coming back to the page neither reads nor solves. */
 let sessionCheck: { check: MatrixCheck; savedAt: number | null } | null = null;
+/** The running solve belongs to the app, not to the page: it goes on while the player is elsewhere (backgroundRun.ts). */
+const solving = backgroundRun<MatrixCheck, MatrixProgress & { eta: number | null }, MatrixTeam[], Map<string, MineSolve>>(() => new Map());
 // Settings › Clear saved results: this page load's copy goes too
 onSavedResultsCleared(() => {
   sessionCheck = null;
+  solving.forget();
 });
 
 export interface UseMatrixOptions {
@@ -104,12 +110,24 @@ export function useMatrix(options: UseMatrixOptions = {}) {
   const slot = savedSlot<MatrixCheck>(SAVED_CACHE, SAVED_SCHEMA, isMatrixCheck);
 
   const prefs = reactive(readMatrixPrefs());
+  /** the choices as this page last read or wrote them, so taking another tab's over is not written back */
+  let written = JSON.stringify(prefs);
   watch(prefs, () => {
+    const text = JSON.stringify(prefs);
+    if (text === written) return;
+    written = text;
     try {
-      localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+      localStorage.setItem(PREFS_KEY, text);
     } catch {
       /* not kept */
     }
+  });
+  // a second tab made a choice: take it over, or this tab's next choice would write the old ones back over it
+  followStorage(PREFS_KEY, (raw) => {
+    const next = readMatrixPrefs({ getItem: () => raw });
+    if (next.emergencyPhase === undefined) delete prefs.emergencyPhase;
+    Object.assign(prefs, next);
+    written = JSON.stringify(prefs);
   });
 
   const hasAccount = computed(() => Object.values(account.value.entries).some((e) => e.owned));
@@ -118,16 +136,18 @@ export function useMatrix(options: UseMatrixOptions = {}) {
   const check = shallowRef<MatrixCheck | null>(null);
   /** when the check on screen was saved, null when this visit computed it */
   const savedAt = ref<number | null>(null);
-  const running = ref(false);
-  const progress = ref<MatrixProgress | null>(null);
-  const eta = ref<number | null>(null);
+  /** the run for the account as it is now */
+  const live = computed(() => (solving.live.value?.key === wantKey.value ? solving.live.value : null));
+  const running = computed(() => !!live.value);
+  const progress = computed(() => live.value?.progress.value ?? null);
+  const eta = computed(() => progress.value?.eta ?? null);
+  /** the teams worked out so far, strongest first, while the run goes on */
+  const soFar = computed<MatrixTeam[]>(() => live.value?.partial.value ?? []);
   /** the solve's failure and the packing's, kept apart: a new solve clears only its own */
   const runError = ref<string | null>(null);
   const packError = ref<string | null>(null);
   const error = computed(() => runError.value ?? packError.value);
   const packer = shallowRef<Packer | null>(null);
-  let controller: AbortController | null = null;
-  let runningKey = "";
   /** every adopt / compute takes a number; an answer that arrives for an older one is dropped */
   let turn = 0;
 
@@ -136,8 +156,6 @@ export function useMatrix(options: UseMatrixOptions = {}) {
     const want = wantKey.value;
     const mine = ++turn;
     const show = (kept: { check: MatrixCheck; savedAt: number | null }): true => {
-      // a run still going for another state of the account has nobody left to answer
-      if (controller && runningKey !== want) cancel();
       check.value = kept.check;
       savedAt.value = kept.savedAt;
       sessionCheck = kept;
@@ -150,56 +168,57 @@ export function useMatrix(options: UseMatrixOptions = {}) {
     return false;
   }
 
-  async function compute(opts: { force?: boolean } = {}): Promise<void> {
+  /** the account's key as it is now, for the run itself: it outlives this page and its computeds */
+  const keyNow = (): (() => string) => {
+    const mine = useRileyAccount();
+    return () => matrixKey(riley.commit, mine.value);
+  };
+
+  function startRun(): Promise<MatrixCheck> {
+    const now = account.value;
+    return solving.start({
+      key: wantKey.value,
+      keyNow,
+      work: async ({ signal, memory, onProgress, onPartial }) => {
+        onProgress({ phase: "teams", done: 0, total: 1, label: "Starting", eta: null });
+        let from: { at: number; done: number } | null = null;
+        const result = await runMatrixCheck(riley, {
+          account: now,
+          signal,
+          known: memory,
+          onPartial,
+          onProgress: (p) => {
+            if (p.phase === "solve") from ??= { at: performance.now(), done: Math.max(p.done, memory.size) };
+            onProgress({ ...p, eta: from ? etaSeconds(p.done - from.done, p.total - from.done, performance.now() - from.at) : null });
+          },
+        });
+        if (signal.aborted) return result;
+        // kept here, not by the page: the page may be gone
+        sessionCheck = { check: result, savedAt: null };
+        void slot.write(result.key, result).catch(() => false); // not kept: the next visit solves again
+        return result;
+      },
+    }).promise;
+  }
+
+  /** start the solve, or join the one that is going on */
+  async function compute(): Promise<void> {
     if (!hasAccount.value) return;
-    if (!opts.force && controller && runningKey === wantKey.value) return;
-    controller?.abort();
-    const ctrl = new AbortController();
-    controller = ctrl;
     const mine = ++turn;
-    runningKey = wantKey.value;
-    running.value = true;
     runError.value = null;
-    eta.value = null;
-    progress.value = { phase: "teams", done: 0, total: 1, label: "Starting the engine" };
-    let solveFrom = 0;
     try {
-      const result = await runMatrixCheck(riley, {
-        account: account.value,
-        signal: ctrl.signal,
-        onProgress: (p) => {
-          if (controller !== ctrl) return;
-          if (p.phase === "solve" && !solveFrom) solveFrom = performance.now();
-          progress.value = p;
-          eta.value = p.phase === "solve" ? etaSeconds(p.done, p.total, performance.now() - solveFrom) : null;
-        },
-      });
-      if (controller !== ctrl || mine !== turn) return;
+      const result = await startRun();
+      if (mine !== turn) return;
       check.value = result;
       savedAt.value = null;
-      sessionCheck = { check: result, savedAt: null };
-      void slot.write(result.key, result).catch(() => false); // not kept: the next visit solves again
     } catch (e) {
-      if (ctrl.signal.aborted) return;
+      if (mine !== turn || (e as { name?: string })?.name === "AbortError") return;
       runError.value = e instanceof Error ? e.message : String(e);
-    } finally {
-      if (controller === ctrl) {
-        running.value = false;
-        progress.value = null;
-        eta.value = null;
-        controller = null;
-        runningKey = "";
-      }
     }
   }
 
   function cancel(): void {
-    controller?.abort();
-    controller = null;
-    runningKey = "";
-    running.value = false;
-    progress.value = null;
-    eta.value = null;
+    solving.stop();
   }
 
   /** the check on screen is of another account state (the account moved while the page was open, or a run was cancelled) */
@@ -211,9 +230,11 @@ export function useMatrix(options: UseMatrixOptions = {}) {
       check.value = null;
       return;
     }
-    if (!(await adopt())) void compute();
+    const had = await adopt();
+    // nothing kept, or a run for this account is still going on (left behind by an earlier visit): start it or join it
+    if (!had || live.value) void compute();
   }
-  // a fresh check whenever the account or its builds move: one still running for the old state is cancelled
+  // a fresh check whenever the account or its builds move: one still running for the old state stops itself
   watch(wantKey, () => void refresh());
 
   /* ---------------------------------------------------------------------------------------- the plan */
@@ -315,7 +336,7 @@ export function useMatrix(options: UseMatrixOptions = {}) {
     const solveFailed = !!runError.value;
     runError.value = null;
     await loadPacking();
-    if (solveFailed || !check.value || stale.value) await compute({ force: true });
+    if (solveFailed || !check.value || stale.value) await compute();
   }
 
   onMounted(() => {
@@ -323,8 +344,7 @@ export function useMatrix(options: UseMatrixOptions = {}) {
     void refresh();
   });
   onBeforeUnmount(() => {
-    turn++;
-    controller?.abort();
+    turn++; // the run goes on without this page
   });
 
   return {
@@ -336,6 +356,7 @@ export function useMatrix(options: UseMatrixOptions = {}) {
     running,
     progress,
     eta,
+    soFar,
     error,
     compute,
     retry,

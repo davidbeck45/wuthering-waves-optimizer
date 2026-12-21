@@ -11,7 +11,7 @@ import type { ToaRunner } from "./toaRun";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
 import { CHECK_KEY, useToa } from "./useToa";
 
-const engine = vi.hoisted(() => ({ fails: 0, tries: 0, solves: 0, account: "k0", noHp: false, pin: "", timedAt: [] as Array<[string, string]> }));
+const engine = vi.hoisted(() => ({ fails: 0, tries: 0, solves: 0, account: "k0", noHp: false, gate: null as Promise<void> | null, pin: "", timedAt: [] as Array<[string, string]> }));
 // `noHp`: the season file as the generator ships it before the HP sheet has its block (no HP on any floor or enemy)
 vi.mock("./toaData", async (original) => {
   const real = await original<typeof import("./toaData")>();
@@ -40,7 +40,12 @@ const solve = (teamKey: string): MineSolve => ({
 const runner: ToaRunner = {
   commit: "test",
   teams: async () => Object.entries(comp).map(([key, names]) => ({ key, members: names.map((n) => ({ name: n, appKey: n, mainDps: n === names[2], free: n === "Mortefi" })) })),
-  solveMine: async (keys) => (engine.solves++, keys.map(solve)),
+  solveMine: async (keys, o) => {
+    engine.solves++;
+    if (engine.gate) await engine.gate;
+    if (o?.signal?.aborted) throw new DOMException("The operation was aborted.", "AbortError");
+    return keys.map(solve);
+  },
   curves: async (k, _p, specs, o) => {
     engine.timedAt.push([k, o?.account?.buildsKey ?? ""]);
     // t1 is the team the worker runs out of memory under
@@ -125,6 +130,53 @@ describe("the ToA check across visits", () => {
   }, 60_000);
 });
 
+describe("leaving the page while the check runs", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-11-01T12:00:00Z") });
+    setActivePinia(createPinia());
+    localStorage.clear();
+    Object.assign(engine, { tries: 0, fails: 0, solves: 0, noHp: false, pin: "", account: `k${++visits}` });
+  });
+  afterEach(() => {
+    engine.gate = null;
+    vi.useRealTimers();
+  });
+  const open = () => {
+    let toa!: ReturnType<typeof useToa>;
+    const wrapper = mount(defineComponent({ setup: () => ((toa = useToa()), () => h("div")) }));
+    return { toa, wrapper };
+  };
+
+  it("it goes on, is kept, and coming back joins it instead of starting again", async () => {
+    let release!: () => void;
+    engine.gate = new Promise<void>((r) => (release = r));
+    const first = open();
+    await vi.waitFor(() => expect(engine.solves).toBe(1), { timeout: 20_000 });
+    first.wrapper.unmount();
+    const again = open();
+    await vi.waitFor(() => expect(again.toa.running.value).toBe(true), { timeout: 20_000 });
+    again.wrapper.unmount();
+    release();
+    await vi.waitFor(() => expect(stored()?.check?.results?.length).toBeGreaterThan(0), { timeout: 20_000 }); // no page was open
+    const last = open();
+    await vi.waitFor(() => expect(last.toa.check.value).not.toBeNull(), { timeout: 20_000 });
+    expect(last.toa.running.value).toBe(false);
+    expect(engine.solves).toBe(1);
+    last.wrapper.unmount();
+  }, 60_000);
+
+  it("a clear logged in another tab is taken over, and this tab's next one keeps it", async () => {
+    const { toa, wrapper } = await visit();
+    const [a, b] = toa.check.value!.candidates;
+    const theirs = JSON.stringify({ v: 1, clears: { [a!.id]: { season: 41, floorId: "hazard-1", seconds: 90, sim: 60, at: 1 } } });
+    localStorage.setItem("wtplus:endgame:clears", theirs);
+    window.dispatchEvent(new StorageEvent("storage", { key: "wtplus:endgame:clears", newValue: theirs }));
+    toa.logClear(b!, "hazard-1", 120, 80);
+    expect(Object.keys(JSON.parse(localStorage.getItem("wtplus:endgame:clears")!).clears).sort()).toEqual([a!.id, b!.id].sort());
+    wrapper.unmount();
+  }, 60_000);
+});
+
 describe("a season in the build before its floor HP is published (as Season 42 was on its first day)", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-11-01T12:00:00Z") }); // Season 41 runs, here without its HP
@@ -151,7 +203,7 @@ describe("a season in the build before its floor HP is published (as Season 42 w
     expect(toa.pending.value.map((f) => f.id)).toEqual(["resonant-4", "hazard-1", "hazard-2", "hazard-3", "hazard-4", "echoing-4"]);
     expect(toa.canTime.value).toBe(false);
     await toa.compute(); // "Check my teams", were it pressed
-    await toa.compute({ force: true });
+    await toa.compute();
     expect(toa.running.value).toBe(false);
     expect(engine.solves).toBe(0); // the solve is most of the work, and here it would time nothing
     expect(toa.check.value).toBeNull();

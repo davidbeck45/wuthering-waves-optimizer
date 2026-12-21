@@ -193,7 +193,7 @@ describe("a run that does not finish", () => {
     expect(page.check.value).toBeNull();
     expect(page.error.value).toBeNull();
     expect(state.saved.size).toBe(0);
-    await page.compute({ force: true });
+    await page.compute();
     expect(page.plan.value!.teams.length).toBe(2);
     wrapper.unmount();
   });
@@ -226,23 +226,78 @@ describe("a run that does not finish", () => {
     page.cancel();
     expect(page.stale.value).toBe(true); // the old plan stays on screen, and says so
     release();
-    await page.compute({ force: true });
+    await page.compute();
     expect(page.stale.value).toBe(false);
     wrapper.unmount();
   });
 
-  it("leaving the page mid-run stops it, and coming back solves once", async () => {
+  it("leaving the page mid-run does not stop it: it finishes, is saved, and coming back joins it or reads it", async () => {
     const release = gate();
     const first = open();
     await vi.waitFor(() => expect(engine.solves).toBe(1));
     first.wrapper.unmount();
+    // back while it still runs: the same run, not a second one
+    const again = open();
+    await vi.waitFor(() => expect(again.page.running.value).toBe(true));
+    again.wrapper.unmount();
+    release();
+    await vi.waitFor(() => expect(state.saved.size).toBe(1)); // finished with no page open
+    const last = open();
+    await settled(last.page);
+    expect(engine.solves).toBe(1);
+    last.wrapper.unmount();
+  });
+
+  it("the account changing while the player is on another page stops the run, and keeps nothing of it", async () => {
+    const release = gate();
+    const first = open();
+    await vi.waitFor(() => expect(engine.solves).toBe(1));
+    first.wrapper.unmount();
+    state.account.value = accountOf(`acc${++accounts}`);
+    await nextTick();
     release();
     await new Promise((r) => setTimeout(r, 20));
     expect(state.saved.size).toBe(0);
     const again = open();
     await settled(again.page);
     expect(engine.solves).toBe(2);
+    expect(again.page.stale.value).toBe(false);
     again.wrapper.unmount();
+  });
+
+  it("goes on after a stop from the teams it had, and shows them strongest first while it works", async () => {
+    // 30 teams in portions of 12; the engine is held at the second portion
+    const many: RileyTeamInfo[] = Array.from({ length: 30 }, (_, i) => ({ key: `t${i + 10}`, members: [m("Heal", { vigor: 2 }), m("Sub A"), m(`Main ${i}`, { mainDps: true, free: true })] }));
+    const asked: string[][] = [];
+    let hold: Promise<void> | null = null;
+    const slow: MatrixRunner = {
+      commit: "abc1234",
+      teams: async () => many,
+      blocked: async () => [],
+      solveMine: async (keys, opts) => {
+        asked.push([...keys]);
+        if (asked.length === 2) await hold;
+        if (opts?.signal?.aborted) throw new DOMException("The operation was aborted.", "AbortError");
+        opts?.onProgress?.(keys.length, keys.length);
+        return keys.map((k) => ({ ...solveOf("t1"), teamKey: k, names: many.find((t) => t.key === k)!.members.map((x) => x.name), appKeys: many.find((t) => t.key === k)!.members.map((x) => x.appKey), best: { ...solveOf("t1").best!, rowKey: `${k}-row`, dpr: 1_000_000 + Number(k.slice(1)) } }));
+      },
+    };
+    let release!: () => void;
+    hold = new Promise<void>((r) => (release = r));
+    const first = open({ runner: slow, packer });
+    await vi.waitFor(() => expect(asked.length).toBe(2));
+    expect(first.page.progress.value).toMatchObject({ done: 12, total: 30 });
+    expect(first.page.soFar.value.length).toBe(12);
+    expect(first.page.soFar.value[0]!.teamKey).toBe("t21");
+    first.page.cancel();
+    release();
+    await nextTick();
+    expect(first.page.running.value).toBe(false);
+    await first.page.compute();
+    expect(asked.map((a) => a.length)).toEqual([12, 12, 12, 6]);
+    expect(asked[2]).toEqual(asked[1]); // the portion that was stopped, and never the first one again
+    expect(first.page.check.value!.scanned).toBe(30);
+    first.wrapper.unmount();
   });
 
   it("with no account it solves nothing, and an account that arrives is planned", async () => {
@@ -313,6 +368,22 @@ describe("the player's choices", () => {
     expect(ids(again.page)).toEqual(["t3"]);
     expect(again.page.plan.value!.teams.find((t) => t.id === t3)!.pinned).toBe(true);
     again.wrapper.unmount();
+  });
+});
+
+describe("two tabs", () => {
+  it("a choice made in another tab is taken over, and this tab's next one keeps it", async () => {
+    const { page, wrapper } = open();
+    await settled(page);
+    const theirs = JSON.stringify({ v: 1, emergency: null, maxTeams: 0, exclude: ["SubA"], pinned: [], banned: [] } satisfies MatrixPrefs);
+    localStorage.setItem(PREFS_KEY, theirs);
+    window.dispatchEvent(new StorageEvent("storage", { key: PREFS_KEY, newValue: theirs }));
+    expect(page.prefs.exclude).toEqual(["SubA"]);
+    page.toggleExclude("SubB");
+    await nextTick();
+    expect(JSON.parse(localStorage.getItem(PREFS_KEY)!).exclude).toEqual(["SubA", "SubB"]);
+    wrapper.unmount();
+    localStorage.removeItem(PREFS_KEY);
   });
 });
 

@@ -6,6 +6,7 @@
 // Pure orchestration: no Vue, no stores. The release guard rides on the runner (`solveMine` skips a team with a member
 // the app has not released, `blocked` keeps such a member off the roster).
 import type { MineSolve, RileyAccount, RileyTeamInfo } from "../engine/rileyRun";
+import { inPortions } from "./backgroundRun";
 import { matrixTeamsOf, vigorPool, type MatrixTeam, type RosterEntry } from "./matrixPlan";
 
 /* eslint-disable no-unused-vars -- the parameters of interface methods and function types */
@@ -17,6 +18,8 @@ export interface MatrixRunner {
   solveMine(teamKeys: string[], opts?: { account?: RileyAccount | null; signal?: AbortSignal; onProgress?: (done: number, total: number) => void; matrix?: boolean }): Promise<MineSolve[]>;
 }
 type OnProgress = (p: MatrixProgress) => void;
+/** the teams known so far, strongest first: not final, a stronger one may still come */
+type OnPartial = (teams: MatrixTeam[]) => void;
 /* eslint-enable no-unused-vars */
 
 export interface MatrixCheck {
@@ -76,19 +79,28 @@ export function poolsOf(roster: readonly RosterEntry[]): RosterEntry[] {
 }
 
 const STOPPED_KEPT = 6;
+/** Teams asked for at once: another page's question to the same worker waits for one portion (under half a second). */
+export const PORTION = 12;
 
-/** The whole pass: his teams → the fieldable keys → one solve each with Matrix Buffs on → the candidates. */
+/** The whole pass: his teams → the fieldable keys → one solve each with Matrix Buffs on → the candidates. `known` holds
+ *  the solves an earlier run of the same key had finished (they are not asked for again) and takes the new ones. */
 export async function runMatrixCheck(
   runner: MatrixRunner,
-  opts: { account: RileyAccount | null; signal?: AbortSignal; onProgress?: OnProgress; now?: () => number },
+  opts: { account: RileyAccount | null; signal?: AbortSignal; onProgress?: OnProgress; now?: () => number; known?: Map<string, MineSolve>; onPartial?: OnPartial },
 ): Promise<MatrixCheck> {
   const { account, signal } = opts;
-  opts.onProgress?.({ phase: "teams", done: 0, total: 1, label: "Reading wuwa_calc's teams" });
+  opts.onProgress?.({ phase: "teams", done: 0, total: 1, label: "Reading the list of teams" });
   const [teams, blocked] = await Promise.all([runner.teams(signal), runner.blocked(signal)]);
   const keys = fieldableKeys(teams, account);
-  const label = "Solving the teams you can field, Matrix Buffs on";
-  opts.onProgress?.({ phase: "solve", done: 0, total: keys.length, label });
-  const solves = keys.length ? await runner.solveMine(keys, { account, signal, matrix: true, onProgress: (done, total) => opts.onProgress?.({ phase: "solve", done, total, label }) }) : [];
+  const label = "Working out every team you can field";
+  const known = opts.known ?? new Map<string, MineSolve>();
+  const solves = await inPortions(keys, known, {
+    size: PORTION,
+    signal,
+    ask: (portion, onProgress) => runner.solveMine(portion, { account, signal, matrix: true, onProgress }),
+    onProgress: (done) => opts.onProgress?.({ phase: "solve", done, total: keys.length, label }),
+    onPortion: () => opts.onPartial?.(matrixTeamsOf([...known.values()])),
+  });
   const skipped: Record<string, number> = {};
   const stopped: MatrixCheck["stopped"] = [];
   for (const s of solves) {

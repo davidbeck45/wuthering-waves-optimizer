@@ -89,7 +89,7 @@
           <button type="button" class="btn btn-ghost btn-xs" data-test-toa-cancel @click="stop">Cancel</button>
         </div>
         <progress class="progress progress-primary w-full" :value="progressValue" max="100"></progress>
-        <p class="text-xs opacity-65 leading-snug" data-test-toa-progress-note>Stay on this page until it ends: leaving it stops the check.</p>
+        <p class="text-xs opacity-65 leading-snug" data-test-toa-progress-note>You can leave this page: the check goes on in the app, and the result is here when you come back.</p>
       </div>
     </div>
 

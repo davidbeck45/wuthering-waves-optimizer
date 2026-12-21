@@ -264,8 +264,8 @@ describe("Matrix plan (/matrix)", () => {
     cy.get("[data-test-matrix-recompute]").should("contain.text", SOLVE_AGAIN);
     cy.get("[data-test-matrix-recompute]").click();
     cy.get("[data-test-matrix-progress]").should("exist");
-    // the card says what leaving does: the solve lives with the page (matrix-endgame-01)
-    cy.get("[data-test-matrix-progress-note]").should("contain.text", "leaving it stops the solve").and("not.contain.text", "in the background");
+    // the card says what leaving does: the solve belongs to the app, not to the page (batch 31, journeys-02)
+    cy.get("[data-test-matrix-progress-note]").should("contain.text", "You can leave this page");
     cy.get("[data-test-matrix-progress]", SOLVE).should("not.exist");
     cy.get("[data-test-matrix-saved]").should("not.exist");
   });

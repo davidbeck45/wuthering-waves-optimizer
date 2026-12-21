@@ -14,7 +14,7 @@ import { rankingFingerprintNow } from "../today/accountFingerprint";
 import { rileyClient } from "../engine/rileyClient";
 import { useRileyTeamAccounts } from "../engine/useRileyAccount";
 import { appKeyOf } from "../rankings/castMapper";
-import { defaultPace, paceOf, readClearLog, teamSignature, writeClearLog, type ClearLog, type ClockReading, type LoggedClear } from "./crests";
+import { CLEAR_LOG_KEY, defaultPace, paceOf, readClearLog, teamSignature, writeClearLog, type ClearLog, type ClockReading, type LoggedClear } from "./crests";
 import {
   guessRegion,
   hpPending,
@@ -27,7 +27,10 @@ import {
   type ServerRegionId,
   type ToaSeason,
 } from "./toaData";
-import { checkKey, failedTeams, stoppedTeams, pinnedAccounts, planInputOf, rankFloor, runToaCheck, type CandidateTeam, type FloorResult, type Progress, type ToaCheck } from "./toaRun";
+import { checkKey, failedTeams, stoppedTeams, newToaMemory, pinnedAccounts, planInputOf, rankFloor, runToaCheck, type CandidateTeam, type FloorResult, type Progress, type ToaCheck, type ToaMemory } from "./toaRun";
+import { onSavedResultsCleared } from "../persist/savedResults";
+import { followStorage } from "../storage/followStorage";
+import { backgroundRun } from "../matrix/backgroundRun";
 import { nearMisses, planAlternatives, planVigor, type Plan, type PlanAlternative } from "./vigorPlan";
 
 export const PREFS_KEY = "wtplus:endgame:prefs";
@@ -43,10 +46,10 @@ interface Prefs {
   reading: ClockReading;
 }
 
-function readPrefs(): Prefs {
+function readPrefs(raw?: string | null): Prefs {
   const fallback: Prefs = { v: 1, region: guessRegion(-new Date().getTimezoneOffset()), usePace: false, reading: "left" };
   try {
-    const p = JSON.parse(localStorage.getItem(PREFS_KEY) ?? "null");
+    const p = JSON.parse((raw === undefined ? localStorage.getItem(PREFS_KEY) : raw) ?? "null");
     if (p?.v === 1 && SERVER_REGIONS.some((r) => r.id === p.region)) return { v: 1, region: p.region, usePace: !!p.usePace, reading: p.reading === "used" ? "used" : "left" };
   } catch {
     /* defaults */
@@ -83,22 +86,46 @@ function storeCheck(check: ToaCheck): void {
 
 /** Kept across visits within the session, so coming back to the page doesn't re-solve. */
 let sessionCheck: ToaCheck | null = null;
+/** The running check belongs to the app, not to the page: it goes on while the player is elsewhere (backgroundRun.ts). */
+const checking = backgroundRun<ToaCheck, Progress, ToaCheck, ToaMemory>(newToaMemory);
+onSavedResultsCleared(() => checking.forget());
 
-export function useToa() {
-  // a saved team is solved and timed at its own account (the builds it pins), every other team at the active builds
+/** The account as the check reads it, and the key of a check of it. A saved team is solved and timed at its own account
+ *  (the builds it pins), every other team at the active builds. */
+function useToaAccount(commit: string) {
   const accounts = useRileyTeamAccounts();
   const account = accounts.base;
-  const teamStore = useTeamRotationsStore();
-  const { teams } = storeToRefs(teamStore) as unknown as { teams: { value: Array<{ name?: string; characterIds?: Array<string | null>; buildIds?: Array<string | null> }> } };
+  const { teams } = storeToRefs(useTeamRotationsStore()) as unknown as { teams: { value: Array<{ name?: string; characterIds?: Array<string | null>; buildIds?: Array<string | null> }> } };
+  const savedTeams = computed(() =>
+    (teams.value ?? []).map((t) => ({ name: String(t.name ?? ""), characterIds: (t.characterIds ?? []).map((x) => (x ? String(x) : null)), account: accounts.ofTeam(t) })),
+  );
+  const signatures = computed(() => [
+    ...new Set(savedTeams.value.map((t) => t.characterIds.filter((x): x is string => !!x)).filter((ids) => ids.length === 3).map(teamSignature)),
+  ]);
+  const keyFor = (season: ToaSeason): string => checkKey(commit, account.value, season, signatures.value, CANDIDATES, pinnedAccounts(savedTeams.value, account.value));
+  return { account, savedTeams, keyFor };
+}
+
+export function useToa() {
   const riley = rileyClient();
+  const { account, savedTeams, keyFor } = useToaAccount(riley.commit);
 
   const prefs = reactive(readPrefs());
+  let written = JSON.stringify(prefs);
   watch(prefs, () => {
+    const text = JSON.stringify(prefs);
+    if (text === written) return;
+    written = text;
     try {
-      localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+      localStorage.setItem(PREFS_KEY, text);
     } catch {
       /* not kept */
     }
+  });
+
+  followStorage(PREFS_KEY, (raw) => {
+    Object.assign(prefs, readPrefs(raw));
+    written = JSON.stringify(prefs);
   });
 
   const now = ref(Date.now());
@@ -122,29 +149,31 @@ export function useToa() {
     { immediate: true },
   );
 
-  const savedTeams = computed(() =>
-    (teams.value ?? []).map((t) => ({ name: String(t.name ?? ""), characterIds: (t.characterIds ?? []).map((x) => (x ? String(x) : null)), account: accounts.ofTeam(t) })),
-  );
   const owned = computed(() => Object.entries(account.value.entries).filter(([, e]) => e.owned).map(([name]) => appKeyOf(name)));
   const hasAccount = computed(() => owned.value.length > 0);
-  const savedSignatures = computed(() =>
-    savedTeams.value.map((t) => t.characterIds.filter((x): x is string => !!x)).filter((ids) => ids.length === 3).map(teamSignature),
-  );
-  const wantKey = computed(() =>
-    season.value ? checkKey(riley.commit, account.value, season.value, [...new Set(savedSignatures.value)], CANDIDATES, pinnedAccounts(savedTeams.value, account.value)) : "",
-  );
+  const wantKey = computed(() => (season.value ? keyFor(season.value) : ""));
   /** the floors still waiting for their HP (a season synced before the HP sheet has its block): shown, never timed */
   const pending = computed(() => (season.value ? hpPending(season.value) : []));
   /** is there a floor to time at all? With none, no check runs: the solve would time nothing */
   const canTime = computed(() => !!season.value && timedFloors(season.value).length > 0);
 
   const check = shallowRef<ToaCheck | null>(null);
-  const running = ref(false);
-  const progress = ref<Progress | null>(null);
+  /** the run for the account and season as they are now */
+  const live = computed(() => (wantKey.value && checking.live.value?.key === wantKey.value ? checking.live.value : null));
+  const running = computed(() => !!live.value);
+  const progress = computed<Progress | null>(() => live.value?.progress.value ?? null);
   const error = ref<string | null>(null);
-  let controller: AbortController | null = null;
-  /** the key the run in flight was started for — a second request for the same one joins it */
-  let runningKey = "";
+  let mounted = true;
+  /** a later request answers for the page; an earlier one's outcome is dropped */
+  let turn = 0;
+  // the saved teams paint first (about a second); never stored, and its key never matches `wantKey`
+  watch(
+    () => live.value?.partial.value,
+    (partial) => {
+      if (partial) check.value = partial;
+    },
+    { immediate: true, flush: "sync" },
+  );
 
   /** the stored check where it still fits this account and season, else a new one (one with a team it could not time
    *  is no check to keep: its teams are tried again) */
@@ -161,67 +190,60 @@ export function useToa() {
     return false;
   }
 
-  async function compute(opts: { force?: boolean } = {}): Promise<void> {
+  function startRun(on: ToaSeason): Promise<ToaCheck> {
+    const now = { account: account.value, savedTeams: savedTeams.value };
+    return checking.start({
+      key: wantKey.value,
+      // its own reading of the stores: the run outlives this page and its computeds
+      keyNow: () => {
+        const mine = useToaAccount(riley.commit);
+        return () => mine.keyFor(on);
+      },
+      work: async ({ signal, memory, onProgress, onPartial }) => {
+        onProgress({ phase: "teams", done: 0, total: 1, label: "Starting" });
+        const result = await runToaCheck(riley, on, { ...now, limit: CANDIDATES, signal, memory, onProgress, onPartial });
+        // a team the engine failed on (a worker that ran out of memory) is missing from every floor and the plan: shown
+        // with a note, kept nowhere, so the next visit or a Recompute times it again (2026-11-08 hunt F4)
+        if (!signal.aborted && !failedTeams(result).length) {
+          sessionCheck = result;
+          storeCheck(result);
+        }
+        return result;
+      },
+    }).promise;
+  }
+
+  /** start the check, or join the one that is going on */
+  async function compute(): Promise<void> {
     if (!season.value || !hasAccount.value || !canTime.value) return;
-    if (!opts.force && controller && runningKey === wantKey.value) return;
-    controller?.abort();
-    const ctrl = new AbortController();
-    controller = ctrl;
-    runningKey = wantKey.value;
-    running.value = true;
+    const mine = ++turn;
     error.value = null;
-    progress.value = { phase: "teams", done: 0, total: 1, label: "Starting the engine" };
     try {
-      const result = await runToaCheck(riley, season.value, {
-        account: account.value,
-        savedTeams: savedTeams.value,
-        limit: CANDIDATES,
-        signal: ctrl.signal,
-        onProgress: (p) => {
-          if (controller === ctrl) progress.value = p;
-        },
-        // the saved teams paint first (about a second); never stored, and its key never matches `wantKey`
-        onPartial: (partial) => {
-          if (controller === ctrl) check.value = partial;
-        },
-      });
-      if (controller !== ctrl) return;
-      check.value = result;
-      // a team the engine failed on (a worker that ran out of memory) is missing from every floor and the plan: shown
-      // with a note, kept nowhere, so the next visit or a Recompute times it again (2026-11-08 hunt F4)
-      if (!failedTeams(result).length) {
-        sessionCheck = result;
-        storeCheck(result);
-      }
+      const result = await startRun(season.value);
+      if (mine === turn && mounted) check.value = result;
     } catch (e) {
-      if (ctrl.signal.aborted) return;
+      if (mine !== turn || !mounted || (e as { name?: string })?.name === "AbortError") return;
       error.value = e instanceof Error ? e.message : String(e);
-    } finally {
-      if (controller === ctrl) {
-        running.value = false;
-        progress.value = null;
-        controller = null;
-      }
     }
   }
 
   function cancel(): void {
-    controller?.abort();
-    controller = null;
-    running.value = false;
-    progress.value = null;
+    checking.stop();
   }
 
   // a fresh check whenever the account, its builds or the season data move (and none fits yet) — a check still
-  // running for the old key is cancelled and started again (`compute` aborts it), so it never lands stale
+  // running for the old key stops itself (backgroundRun.ts), so it never lands stale
   watch(wantKey, (key) => {
     if (!key || !hasAccount.value || !status.value.current) return;
-    if (!adopt()) void compute();
+    // a check for this account still going on (left behind by an earlier visit) is joined
+    if (!adopt() || live.value) void compute();
   });
 
   /* ----------------------------------------------------------------------------- calibration and plan */
 
   const clears = ref<ClearLog>(readClearLog());
+  // a second tab logged a clear: take it over, or this tab's next one would write the old list back over it
+  followStorage(CLEAR_LOG_KEY, (raw) => (clears.value = readClearLog({ getItem: () => raw })));
   /** the team's own pace (its logged clear), null where it has none */
   const ownPace = (teamId: string): number | null => paceOf(clears.value.clears[teamId]);
   /** the pace the plan uses: the team's own, else the median of the logged ones */
@@ -266,11 +288,11 @@ export function useToa() {
 
   onMounted(() => {
     tick = setInterval(() => (now.value = Date.now()), 30_000);
-    if (!adopt() && wantKey.value && hasAccount.value && status.value.current) void compute();
+    if ((!adopt() || live.value) && wantKey.value && hasAccount.value && status.value.current) void compute();
   });
   onBeforeUnmount(() => {
     if (tick) clearInterval(tick);
-    controller?.abort();
+    mounted = false; // the check goes on without this page
   });
 
   return {
