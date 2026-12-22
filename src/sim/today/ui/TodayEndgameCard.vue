@@ -30,7 +30,7 @@
         <template v-if="c.window">
           <div class="td-bar" :class="c.rule.id === 'ww' ? 'td-bar--secondary' : ''"><span :style="{ width: pct(c.progress) }"></span></div>
           <div class="td-eg__foot" :data-test-today-cycle-source="c.window.source">
-            <span class="td-num">{{ fmtDateRange(c.window.startMs, c.window.nextMs - 1, { now: t.now.value, offsetHours: mode === "server" ? offset : undefined }) }}, resets at {{ fmtClock(c.window.nextMs, mode, offset) }}</span>
+            <span class="td-num">{{ fmtDateRange(c.window.startMs, c.window.nextMs - 1, { now: t.now.value, offsetHours: mode === "server" ? offset : undefined }) }}</span>
             <!-- the season after this one, where the game's list dates it from this reset: a name and nothing more (no
                  content of a season that has not begun is asked for) -->
             <span v-if="c.window.nextSeason" class="td-eg__then" data-test-today-cycle-next>then Season {{ c.window.nextSeason }}</span>
@@ -96,7 +96,7 @@
 <script setup lang="ts">
 import { computed, inject, toRaw } from "vue";
 import { RouterLink, useRouter } from "vue-router";
-import { fmtClock, fmtDate, fmtDuration } from "../format";
+import { fmtDate, fmtDuration } from "../format";
 import { DAY_MS as DAY } from "../resets";
 import { sourceUrl } from "../rules";
 import { TODAY_KEY, type TodayModel } from "../useToday";
@@ -235,10 +235,10 @@ function hasRoute(path: string | null): boolean {
   min-height: 1.45rem;
   color: oklch(var(--bc) / 0.6);
 }
-/* phones: the chip is a 40 px touch target there (phone.css, .td-chip), so the line takes that height too */
+/* phones: the chip is a 44 px touch target there (phone.css, .td-chip), so the line takes that height too */
 @media (max-width: 767px) {
   .td-eg__src {
-    min-height: max(40px, 2rem);
+    min-height: max(44px, 2rem);
   }
 }
 .td-eg__foot {

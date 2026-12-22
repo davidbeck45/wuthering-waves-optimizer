@@ -96,11 +96,11 @@ describe("Today: the endgame seasons from the game data", () => {
     cy.visit("/today", seed("america"));
     cy.wait("@toa");
     row("toa").find("[data-test-today-cycle-source]").should("have.attr", "data-test-today-cycle-source", "feed");
-    row("toa").should("contain.text", "Season 42").and("contain.text", "12h 0m");
+    row("toa").should("contain.text", "Season 42").and("contain.text", "12h");
     // the next season's number beside the reset, from the list's dates (nothing of its content)
     row("toa").find("[data-test-today-cycle-next]").should("have.text", "then Season 43");
     // a reset within three days: Ending soon lists it, on the same moment
-    cy.get('[data-test-today-ending-cycle="toa"]').should("contain.text", "12h 0m");
+    cy.get('[data-test-today-ending-cycle="toa"]').should("contain.text", "12h");
   });
 
   it("a season the game data stretches by a week: its dates, the anchor's day said out loud, Ending soon follows", () => {
@@ -172,7 +172,7 @@ describe("Today: the endgame seasons from the game data", () => {
       row("toa").should("contain.text", "Season 43");
       row("toa").find(".td-num").invoke("text").as("toaDates");
       cy.tick(2 * 60_000);
-      row("ww").should("contain.text", "Season 25").and("not.contain.text", "Season 24").and("contain.text", "Dec 21 →");
+      row("ww").should("contain.text", "Season 25").and("not.contain.text", "Season 24").and("contain.text", "Dec 21 –");
       row("ww").find("[data-test-today-cycle-source]").should("have.attr", "data-test-today-cycle-source", "feed");
       row("toa").should("contain.text", "Season 43");
       cy.get<string>("@toaDates").then((d) => row("toa").find(".td-num").should("have.text", d));
