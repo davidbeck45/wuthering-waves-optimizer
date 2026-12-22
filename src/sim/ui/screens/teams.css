@@ -62,3 +62,19 @@
     min-height: 44px;
   }
 }
+/* the first team on a phone came after 1.8 screens of filters, summary and notes (batch 31, ryan-11): the filters start
+   folded (shell/inventoryPager.ts), and the line that says which engine these figures are stands under the figures */
+@media (max-width: 767px) {
+  .page-team-rotations .teams__summary {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .page-team-rotations .teams__summary > .team-list-engine {
+    order: 1;
+    margin-block: 0.75rem 0;
+  }
+  .page-team-rotations .app-filter-panel__bar [data-test-filter-panel-clear]:disabled {
+    display: none;
+  }
+}

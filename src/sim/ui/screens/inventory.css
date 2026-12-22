@@ -155,3 +155,14 @@
     min-height: 44px;
   }
 }
+/* the search, Filters and Clear all took two rows on a phone, one of them for a button that had nothing to clear (batch 31):
+   it shows once a filter is on, as in the echo picker, and the search gives Filters its room at 360 px */
+@media (max-width: 767px) {
+  .inventory__content .app-filter-panel__bar [data-test-filter-panel-clear]:disabled {
+    display: none;
+  }
+  .inventory__content .app-filter-panel__bar .input {
+    min-width: 0;
+    flex-basis: 8rem;
+  }
+}

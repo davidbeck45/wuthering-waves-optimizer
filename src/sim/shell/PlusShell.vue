@@ -49,6 +49,8 @@ import { installDeleteWatch } from "../storage/deleteAccount";
 import { getCharacterRosterDisplayName } from "../../characters/characters";
 import { setAssistantPageProvider, useAssistant } from "../ai/useAssistant";
 import { pageTitleOf } from "./paletteItems";
+import { noteRecentPage } from "./recentPages";
+import { dressConfirmDialog } from "../a11y/confirmDialog";
 import { installAskBackGuard, installSheetBackGuard } from "./askBackGuard";
 import { installToastAnnouncer } from "./toastAnnouncer";
 import { installRouteFocus } from "./routeFocus";
@@ -63,7 +65,7 @@ import { TEAMS_ACTIVE_KEY } from "./navigation";
 import { shareRequest } from "../share/shareRequest";
 import { anatomyRequest } from "../anatomy/anatomyRequest";
 import { dismissWelcome, isNewVisitor, welcomeAllowed, welcomeDismissed } from "./welcome";
-import { foldInventoryFiltersOnPhone, installInventoryPagerJump } from "./inventoryPager";
+import { foldPageFilters, installInventoryPagerJump } from "./inventoryPager";
 import { useSettingsStore } from "../../stores/settings";
 import { isV3UiEnabled } from "../../utils/uiVersion";
 import { PLUS_PAGES } from "./plusPages";
@@ -141,6 +143,11 @@ const routeBusy = ref(false);
     if (assistant.state.paletteOpen) assistant.setPaletteOpen(false);
     closePlusMenus(document);
   });
+  // the pages opened last lead the empty search list (recentPages.ts): the ones it can name, by their route
+  router.afterEach((to) => {
+    const path = to.matched[0]?.path;
+    if (path && pageTitleOf(path)) noteRecentPage(path);
+  });
   // a move to another page focuses its heading and says its name (routeFocus.ts)
   installRouteFocus(router, { title: pageTitleOf });
   // a #hash target lands under the fixed header, not behind it (hashLanding.ts)
@@ -211,6 +218,7 @@ function syncModal(): void {
   pendingSync = setTimeout(() => {
     pendingSync = null;
     modalOpen.value = anyModalOpen(document);
+    dressConfirmDialog(document);
   }, 30);
 }
 
@@ -296,12 +304,12 @@ watch(
   { flush: "sync" },
 );
 
-// the inventory's Filters panel starts folded on a phone until the player toggles it (inventoryPager.ts)
+// the Filters panels of /inventory and (on a phone) /teams start folded until the player toggles them (inventoryPager.ts)
 watch(
   () => route.path,
   (path) => {
     if (typeof document === "undefined") return;
-    if (path === "/inventory") foldInventoryFiltersOnPhone(useSettingsStore() as never);
+    foldPageFilters(path, useSettingsStore() as never);
   },
   { immediate: true },
 );

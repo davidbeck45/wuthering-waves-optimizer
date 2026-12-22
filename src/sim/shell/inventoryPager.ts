@@ -40,19 +40,30 @@ export function installInventoryPagerJump(): void {
   document.addEventListener("click", onClick);
 }
 
-/** Ryan's filter panels open by default (useFilterPanelOpen.ts); on a phone the inventory's Filters panel puts the first
- *  echo about two screens down. The first time the inventory opens on a phone, and only while the player has never
- *  toggled that panel, it starts folded — the same setting the panel's own toggle writes, so one tap brings it back
- *  and the choice sticks. */
+/** Ryan's filter panels open by default (useFilterPanelOpen.ts), so a list starts low: the inventory's first echo at 784 of
+ *  900 px on a desktop and two screens down on a phone, a phone's first saved team 1.8 screens down (batch 31, ryan-11).
+ *  The first time such a page opens, and only while the player has never toggled that panel, it starts folded: the same
+ *  setting the panel's own toggle writes, so one press brings it back and the choice sticks. */
 export const INVENTORY_FILTER_PANEL = "inventory-echoes";
+export const TEAMS_FILTER_PANEL = "team-rotations";
+/** page → its panel; `phoneOnly`: the Teams panel is one row on a desktop and costs the list nothing there */
+const FOLDED_PANELS: Record<string, { key: string; phoneOnly: boolean }> = {
+  "/inventory": { key: INVENTORY_FILTER_PANEL, phoneOnly: false },
+  "/teams": { key: TEAMS_FILTER_PANEL, phoneOnly: true },
+};
 
-export function foldInventoryFiltersOnPhone(settings: {
-  config: { filterPanelsOpen?: Record<string, boolean> } | null;
-  // eslint-disable-next-line no-unused-vars -- the parameters of a method type
-  addToConfig: (data: Record<string, unknown>) => void;
-}): boolean {
-  if (typeof window === "undefined" || typeof window.matchMedia !== "function" || !window.matchMedia(PHONE).matches) return false;
-  if (settings.config?.filterPanelsOpen?.[INVENTORY_FILTER_PANEL] !== undefined) return false;
-  settings.addToConfig({ filterPanelsOpen: { [INVENTORY_FILTER_PANEL]: false } });
+export function foldPageFilters(
+  path: string,
+  settings: {
+    config: { filterPanelsOpen?: Record<string, boolean> } | null;
+    // eslint-disable-next-line no-unused-vars -- the parameters of a method type
+    addToConfig: (data: Record<string, unknown>) => void;
+  },
+): boolean {
+  const panel = FOLDED_PANELS[path];
+  if (!panel || typeof window === "undefined" || typeof window.matchMedia !== "function") return false;
+  if (panel.phoneOnly && !window.matchMedia(PHONE).matches) return false;
+  if (settings.config?.filterPanelsOpen?.[panel.key] !== undefined) return false;
+  settings.addToConfig({ filterPanelsOpen: { [panel.key]: false } });
   return true;
 }

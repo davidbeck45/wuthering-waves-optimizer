@@ -1,7 +1,7 @@
 // Wuthering Tools+ — the inventory on a phone (inventoryPager.ts): where a page change scrolls the list to, and the
-// Filters panel folded on a phone's first visit while the player has never toggled it.
+// Filters panels folded on a first visit while the player has never toggled it.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { INVENTORY_FILTER_PANEL, foldInventoryFiltersOnPhone, listTopTarget } from "./inventoryPager";
+import { INVENTORY_FILTER_PANEL, TEAMS_FILTER_PANEL, foldPageFilters, listTopTarget } from "./inventoryPager";
 
 const settingsWith = (config: { filterPanelsOpen?: Record<string, boolean> } | null) => {
   const calls: Array<Record<string, unknown>> = [];
@@ -19,17 +19,25 @@ describe("the inventory pager on a phone", () => {
     expect(listTopTarget(-4000, 1000, 72, 52)).toBe(0);
   });
 
-  it("folds the Filters panel once on a phone, never over the player's own choice, never on a desktop", () => {
+  it("folds the inventory's Filters once at any width, never over the player's own choice", () => {
+    for (const isPhone of [true, false]) {
+      phone(isPhone);
+      const fresh = settingsWith({});
+      expect(foldPageFilters("/inventory", fresh)).toBe(true);
+      expect(fresh.calls).toEqual([{ filterPanelsOpen: { [INVENTORY_FILTER_PANEL]: false } }]);
+      const chosen = settingsWith({ filterPanelsOpen: { [INVENTORY_FILTER_PANEL]: true } });
+      expect(foldPageFilters("/inventory", chosen)).toBe(false);
+      expect(chosen.calls).toEqual([]);
+    }
+  });
+
+  it("folds the Teams filters on a phone only, and nothing on other pages", () => {
     phone(true);
-    const fresh = settingsWith({});
-    expect(foldInventoryFiltersOnPhone(fresh)).toBe(true);
-    expect(fresh.calls).toEqual([{ filterPanelsOpen: { [INVENTORY_FILTER_PANEL]: false } }]);
-    const chosen = settingsWith({ filterPanelsOpen: { [INVENTORY_FILTER_PANEL]: true } });
-    expect(foldInventoryFiltersOnPhone(chosen)).toBe(false);
-    expect(chosen.calls).toEqual([]);
+    const fresh = settingsWith({ filterPanelsOpen: { [INVENTORY_FILTER_PANEL]: true } });
+    expect(foldPageFilters("/teams", fresh)).toBe(true);
+    expect(fresh.calls).toEqual([{ filterPanelsOpen: { [TEAMS_FILTER_PANEL]: false } }]);
+    expect(foldPageFilters("/convene", settingsWith({}))).toBe(false);
     phone(false);
-    const desk = settingsWith({});
-    expect(foldInventoryFiltersOnPhone(desk)).toBe(false);
-    expect(desk.calls).toEqual([]);
+    expect(foldPageFilters("/teams", settingsWith({}))).toBe(false);
   });
 });
