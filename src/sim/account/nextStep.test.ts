@@ -38,6 +38,15 @@ describe("nextStepOf", () => {
     expect(nextStepOf({ ...base, check: { state: "running", done: 3, total: 24, label: "Chisa" } })).toMatchObject({ kind: "checking", text: "Chisa, 3 of 24 resonators done", button: null });
   });
 
+  it("a scoring that failed is not a wait: nothing is coming until it is started again", () => {
+    expect(nextStepOf({ ...base, rankingReady: false, failed: true })).toMatchObject({ kind: "failed", button: null });
+    expect(nextStepOf({ ...base, check: { ...base.check, state: "done" }, items: null, failed: true })).toMatchObject({ kind: "failed", button: null });
+  });
+
+  it("never proposes a paid step that adds nothing", () => {
+    expect(nextStepOf({ ...base, check: { ...base.check, state: "done" }, items: [seq("Aemeath", -0.01, -0.02)] }).kind).toBe("done");
+  });
+
   it("an account with nothing left says so", () => {
     expect(nextStepOf({ ...base, check: { ...base.check, state: "done" }, items: [] })).toMatchObject({ kind: "done", button: null });
   });

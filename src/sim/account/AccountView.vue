@@ -239,6 +239,7 @@ const nextStep = computed(() =>
     items: freshItems.value,
     rankingReady: !!ranking.value,
     planRunning: planStatus.value.state === "running",
+    failed: rankingStatus.value.state === "error" || planStatus.value.state === "error",
     investBy: prefs.investBy,
   }),
 );

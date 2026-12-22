@@ -124,7 +124,13 @@ export function useAccountData() {
       if (!ranking.value.incomplete) keep(ranking.value, plan.value && !planStatus.value.partial ? plan.value.items : null, Date.now());
       return;
     }
-    if (earlier.value) return; // changed again before the new one was whole
+    if (earlier.value) {
+      // changed again before the new one was whole: the same figures, without who has gone meanwhile
+      const { ranking: from, items, at } = earlier.value;
+      const kept = onlySetUp(from, setUp);
+      earlier.value = kept && { ranking: kept, items: items?.filter((i) => setUp.includes(i.characterId)) ?? null, at };
+      return;
+    }
     void (async () => {
       const last = await readEarlierRanking(fp, setUp);
       if (!last || gen !== generation || ranking.value) return;
@@ -217,6 +223,7 @@ export function useAccountData() {
   /** Score (or restore) everything for the data as it is now. `force` skips both caches. */
   async function refresh(force = false): Promise<void> {
     if (!setUpCount.value) {
+      generation += 1; // a run in flight was for the account that is gone
       ranking.value = null;
       plan.value = null;
       earlier.value = null;
@@ -225,6 +232,7 @@ export function useAccountData() {
     const gen = ++generation;
     leavePlan?.();
     const fp = fingerprint();
+    const changed = fp !== rankingFp;
     rankingFp = fp;
     // a plan for this account as it is now goes on and is joined below; one for another state makes room
     if (force || !planning.live.value?.key.startsWith(fp)) planning.stop();
@@ -237,6 +245,11 @@ export function useAccountData() {
       if (saved) ({ ranking: base, savedAt } = saved);
     }
     if (base) {
+      // the list on screen belongs to the account before this change: the next step is not taken from it
+      if (changed) {
+        plan.value = null;
+        planStatus.value = idle();
+      }
       ranking.value = base;
       rankingStatus.value = { ...idle(), state: "done", restored: true, savedAt, computedAt: base.computedAt };
     } else {

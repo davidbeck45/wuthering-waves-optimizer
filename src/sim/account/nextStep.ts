@@ -9,7 +9,7 @@ import { investChange, sortInvestItems, type InvestItem } from "./investPlan";
 import { sortOwnRows, teamTitle, type OwnRow } from "./ownUpgrades";
 
 export interface NextStep {
-  kind: "echoes" | "energy" | "check" | "checking" | "invest" | "wait" | "done";
+  kind: "echoes" | "energy" | "check" | "checking" | "invest" | "wait" | "failed" | "done";
   /** whose face stands beside it */
   characterId: string | null;
   title: string;
@@ -28,6 +28,8 @@ export interface NextStepInput {
   items: readonly InvestItem[] | null;
   rankingReady: boolean;
   planRunning: boolean;
+  /** the scoring or the list of what to invest in ended in an error: nothing is on its way */
+  failed?: boolean;
   investBy: "own" | "team";
 }
 
@@ -41,7 +43,7 @@ const investTitle = (i: InvestItem): string => {
   return `${who}: one more ${i.label.replace(/ [+].*$/, "")} roll`;
 };
 
-export function nextStepOf({ rows, check, items, rankingReady, planRunning, investBy }: NextStepInput): NextStep {
+export function nextStepOf({ rows, check, items, rankingReady, planRunning, failed, investBy }: NextStepInput): NextStep {
   if (check.state === "running") {
     return {
       ...none,
@@ -80,11 +82,13 @@ export function nextStepOf({ rows, check, items, rankingReady, planRunning, inve
       button: short.alsoLink ? `Re-gear ${who}` : short.link.label,
     };
   }
+  const stopped: NextStep = { ...none, kind: "failed", title: "No next step yet", text: "The scoring did not finish. Start it again and your next step shows here" };
+  if (!rankingReady && failed) return stopped;
   if (!rankingReady) return { ...none, kind: "wait", title: "Your next step", text: "It shows here once your teams are scored" };
   if (check.state !== "done") {
     return { ...none, kind: "check", title: "Find better echoes you already own", text: "About a second for each resonator. Nothing is saved", button: "Check my echoes" };
   }
-  const item = sortInvestItems([...(items ?? [])], investBy)[0];
+  const item = sortInvestItems((items ?? []).filter((i) => (investBy === "team" && i.team ? i.team.gain : i.gain) > 0), investBy)[0];
   if (item) {
     const team = investBy === "team" ? item.team : null;
     return {
@@ -97,6 +101,7 @@ export function nextStepOf({ rows, check, items, rankingReady, planRunning, inve
       button: "See the details",
     };
   }
+  if (items === null && failed) return stopped;
   if (planRunning || items === null) return { ...none, kind: "wait", title: "Your next step", text: "Comparing sequences, weapons and echo rolls" };
   return { ...none, kind: "done", title: "Nothing left to gain right now", text: "Your echoes, weapons and sequences are at their best for the teams you have" };
 }

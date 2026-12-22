@@ -92,6 +92,39 @@ describe("/account while it works", () => {
     page.view.unmount();
   });
 
+  // batch 31, second check
+  it("a second change during the run drops who is gone from the last figures too", async () => {
+    const page = await open();
+    h.rankings[0]!(ranking("old"));
+    await flushPromises();
+    plans[0]!.finish(plan("A", "B"));
+    await flushPromises();
+    await account({ A: { weapon: "z" }, B: { weapon: "y" } });
+    void page.data.refresh();
+    await flushPromises();
+    expect([page.tags(), page.steps()]).toEqual([["old", "old"], ["A", "B"]]);
+    await account({ A: { weapon: "z" } });
+    void page.data.refresh();
+    await flushPromises();
+    expect([page.tags(), page.steps()]).toEqual([["old"], ["A"]]);
+    page.view.unmount();
+  });
+
+  it("takes no next step from the list of the account before, when the changed account's ranking is already kept", async () => {
+    const page = await open();
+    h.rankings[0]!(ranking("one"));
+    await flushPromises();
+    plans[0]!.finish(plan("A"));
+    await flushPromises();
+    vi.spyOn(savedRankings, "read").mockResolvedValue({ value: ranking("kept"), savedAt: 5 } as never);
+    vi.spyOn(savedPlans, "read").mockReturnValue(new Promise(() => undefined)); // still being read
+    await account({ A: { weapon: "z" }, B: { weapon: "y" } });
+    void page.data.refresh();
+    await flushPromises();
+    expect([page.tags(), page.data.freshItems.value]).toEqual([["kept", "kept"], null]);
+    page.view.unmount();
+  });
+
   it("opens on the last figures this browser saved when the account changed since, without who is no longer set up", async () => {
     vi.spyOn(savedRankings, "latest").mockResolvedValue({ value: ranking("saved", ["A", "B", "Gone"]), savedAt: 5, fingerprint: "v6:old:1:ia" });
     vi.spyOn(savedPlans, "read").mockImplementation((fp) => Promise.resolve(fp === "v6:old:1:ia" ? { value: { key: `${fp}|er:`, plan: plan("Gone", "B") }, savedAt: 5 } : null));
