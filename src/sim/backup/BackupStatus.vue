@@ -1,15 +1,13 @@
 <template>
-  <!-- My account: one line and the button while no copy is outside, one quiet line after that -->
+  <!-- My account: a row of its "Worth a look" while no copy is outside, nothing after that -->
   <template v-if="variant === 'account'">
-    <div v-if="!empty" lang="en" data-test-backup-status data-variant="account" :data-stale="stale">
-      <Notice v-if="stale" tone="warn" :title="line" summary="Clearing this browser would lose your account.">
+    <div v-if="!empty && stale" lang="en" data-test-backup-status data-variant="account" :data-stale="stale">
+      <Notice tone="warn" :title="line" summary="Clearing this browser would lose your account.">
         <template #actions>
-          <button type="button" class="plus-btn" :disabled="busy" data-test-backup-download-now @click="download()">Download a copy</button>
           <button v-if="canShare" type="button" class="plus-btn" :disabled="busy" data-test-backup-share-now @click="share()">Share a copy</button>
-          <RouterLink to="/backups" class="plus-btn plus-btn--ghost" data-test-backup-all>Backups</RouterLink>
+          <button v-else type="button" class="plus-btn" :disabled="busy" data-test-backup-download-now @click="download()">Download a copy</button>
         </template>
       </Notice>
-      <p v-else class="bk-quiet"><span data-test-backup-outside>{{ line }}.</span> <RouterLink to="/backups" class="plus-link" data-test-backup-all>Backups</RouterLink></p>
     </div>
   </template>
   <section

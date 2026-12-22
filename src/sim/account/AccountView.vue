@@ -42,12 +42,18 @@
         </div>
       </div>
 
-      <!-- under the answer, never over it (batch 21, account-01), and at most these two: a saved team read before an update,
-           and an account with no copy outside this browser. The buff conflicts stand with the builds they are about. -->
-      <div class="plus-notices acc-block" data-test-account-notices>
-        <SyncNotice />
-        <BackupStatus variant="account" />
-      </div>
+      <!-- under the answer, never over it (batch 21, account-01), and one block for all of them, a row each: a saved team
+           read before an update, a build with two buffs that cannot be on together, an account with no copy outside this browser. -->
+      <section class="plus-card acc-block acc-look" aria-labelledby="acc-look-title" data-test-account-notices>
+        <SectionHead id="acc-look-title" title="Worth a look" />
+        <!-- each row draws itself and is not there while it has nothing to say; without a row the block is not there (CSS below) -->
+        <div class="acc-look__rows">
+          <SyncNotice />
+          <!-- builds with two buffs on that the game does not allow together, and what that does to the figures (src/sim/buffConflicts/) -->
+          <BuffConflictNotices quiet compact :level="3" @changed="refresh()" />
+          <BackupStatus variant="account" />
+        </div>
+      </section>
 
       <div class="acc-lines acc-block">
         <SinceLastVisit />
@@ -85,8 +91,6 @@
           </template>
         </AccountInvest>
         <div class="acc-grid__roster">
-          <!-- builds with two buffs on that the game does not allow together, and what that does to the figures (src/sim/buffConflicts/) -->
-          <BuffConflictNotices quiet compact :level="2" @changed="refresh()" />
           <AccountRoster v-model:filter="prefs.filter" v-model:sort="prefs.sort" :cards="cards" :scoring="rankingStatus.state === 'running'" :owned="ownedKeys" @open="openCharacter" />
         </div>
         <AccountTeams class="acc-grid__teams" :teams="teamRows" :scoring="rankingStatus.state === 'running'" :owned="ownedKeys" :cards="cards" />
@@ -168,6 +172,7 @@ import EnergySummaryTile from "../energy/EnergySummaryTile.vue";
 import TodayCard from "../today/TodayCard.vue"; // Wuthering Tools+ /today at a glance
 import WhatsNewCard from "../whatsNew/WhatsNewCard.vue";
 import NumbersMovedCard from "../numbersLog/NumbersMovedCard.vue";
+import SectionHead from "../ui/SectionHead.vue";
 import BuffConflictNotices from "../buffConflicts/BuffConflictNotices.vue";
 import SyncNotice from "../syncNotice/SyncNotice.vue";
 import { useSavedNote } from "../persist/useSavedNote";
@@ -312,6 +317,45 @@ onAccountAdopted(() => void refresh());
 <style scoped>
 .acc-block {
   margin-top: var(--plus-gap-item);
+}
+/* one block, one weight: only a row's icon is amber. The rows bring their own frames (a Notice, the conflicts' box): off here */
+.acc-look:not(:has(> .acc-look__rows > *)) {
+  display: none;
+}
+.acc-look__rows :deep(> * + *) {
+  border-top: 1px solid oklch(var(--bc) / 0.1);
+}
+.acc-look__rows :deep(:is(.plus-notice, .wt-syncn)) {
+  align-items: center;
+  margin: 0;
+  padding: 0.5rem 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.acc-look__rows :deep(.plus-notice__actions) {
+  margin-top: 0.4rem;
+}
+.acc-look__rows :deep(.plus-notice__icon) {
+  align-self: flex-start;
+}
+@media (min-width: 768px) {
+  .acc-look__rows :deep(.plus-notice__icon) {
+    align-self: center;
+    margin-top: 0;
+  }
+  .acc-look__rows :deep(.plus-notice__main) {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .acc-look__rows :deep(.plus-notice__line) {
+    flex: 1;
+  }
+  .acc-look__rows :deep(.plus-notice__actions) {
+    flex: none;
+    margin-top: 0;
+  }
 }
 .acc-gone {
   margin-bottom: var(--plus-gap-item);

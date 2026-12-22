@@ -20,7 +20,8 @@
     <div v-if="cards.length" class="bcn-cards" data-test-buff-conflicts-box>
     <article v-for="v in cards" :key="v.id" class="bcn-card" :data-test-buff-conflict="v.conflict.characterId" :data-conflict-build="v.conflict.active ? 'in-use' : 'saved'">
       <div class="bcn-card__head">
-        <CharacterAvatar :id="v.conflict.characterId" :size="36" title="" />
+        <svg v-if="compact" class="bcn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9.5 16h-19L12 4zm0 6v4.5m0 3h.01" /></svg>
+        <CharacterAvatar v-else :id="v.conflict.characterId" :size="36" title="" />
         <div class="bcn-card__text">
           <component :is="`h${level}`" class="bcn-card__title" data-test-buff-conflict-headline>{{ conflictHeadline(v.conflict) }}</component>
           {{ " " }}
@@ -29,7 +30,7 @@
       </div>
 
       <component :is="compact ? 'details' : 'div'" class="bcn-body" data-test-buff-conflict-review>
-      <summary v-if="compact" class="bcn-review">Review the figures and fix it</summary>
+      <summary v-if="compact" class="bcn-review plus-btn" :aria-label="`Review ${shortOf(v.conflict)}'s two buffs`">Review</summary>
       <div v-if="v.figures" class="bcn-figs">
         <dl v-if="rowsOf(v).rotation" class="bcn-fig" data-test-buff-conflict-rotation>
           <div class="bcn-fig__title">{{ shortOf(v.conflict) }}'s best rotation</div>
@@ -336,37 +337,73 @@ details.bcn-body > :not(summary) {
 .bcn-cards {
   display: contents;
 }
-/* /account's compact notice: one box (the warning's own tint and edge), one row per build, the Hide row at its foot */
+/* /account's compact notices are rows of its "Worth a look" (AccountView.vue): the icon carries the amber, the sentence
+   stands beside one quiet button, and what the button opens takes the whole width under both */
+.bcn--compact {
+  gap: 0;
+}
 .bcn--compact .bcn-cards {
   display: grid;
   min-width: 0;
-  padding: 0.2rem 0.9rem;
-  border-radius: 0.8rem;
-  color: oklch(var(--bc));
-  background: color-mix(in oklab, oklch(var(--wa)) 9%, oklch(var(--b1)));
-  box-shadow:
-    inset 0 0 0 1px oklch(var(--wa) / 0.45),
-    inset 4px 0 0 0 oklch(var(--wa));
 }
 .bcn--compact .bcn-card {
-  gap: 0;
-  padding: 0.6rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+  padding: 0.5rem 0;
   border-radius: 0;
   background: none;
   box-shadow: none;
 }
-.bcn--compact .bcn-card + .bcn-card,
-.bcn--compact .bcn-hide {
-  border-top: 1px solid oklch(var(--bc) / 0.12);
+.bcn--compact .bcn-card__head {
+  flex: 1 1 16rem;
+  align-items: center;
+  gap: 0.6rem;
 }
-.bcn--compact .bcn-hide {
-  margin: 0;
+.bcn--compact .bcn-card__text {
+  font-size: var(--plus-fs-body, 0.9rem);
 }
-/* a mouse needs no 44 px row: the band under "Review" read as empty space at 1440 px */
+.bcn--compact .bcn-card__title {
+  font-weight: 650;
+}
+.bcn-icon {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  color: oklch(var(--wa));
+}
+.bcn--compact .bcn-review {
+  display: inline-flex;
+  text-decoration: none;
+  list-style: none;
+}
+.bcn--compact .bcn-review::-webkit-details-marker {
+  display: none;
+}
+.bcn--compact .bcn-body[open] {
+  flex: 1 1 100%;
+}
+.bcn--compact .bcn-card + .bcn-card {
+  border-top: 1px solid oklch(var(--bc) / 0.1);
+}
+/* belong to the row above: under its sentence, no line between */
+.bcn--compact :is(.bcn-hide, .bcn-hidden, .bcn-status) {
+  margin: 0 0 0 1.85rem;
+}
+/* a mouse needs no 44 px row */
 @media (min-width: 768px) and (not (pointer: coarse)) {
   .bcn--compact .bcn-review,
   .bcn--compact .bcn-hide .link {
     min-height: 2rem;
+  }
+}
+@media (max-width: 767px) {
+  .bcn--compact .bcn-card__head {
+    align-items: flex-start;
+  }
+  .bcn--compact .bcn-body:not([open]) {
+    margin-left: 1.85rem;
   }
 }
 .bcn-quiet {
@@ -389,6 +426,13 @@ details.bcn-body > :not(summary) {
   border-radius: 0.7rem;
   background: oklch(var(--b2));
   box-shadow: inset 0 0 0 1px oklch(var(--bc) / 0.07);
+}
+.bcn--compact .bcn-quiet {
+  margin-left: 1.85rem;
+  padding: 0 0 0.5rem;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
 }
 .bcn-quiet ul {
   display: grid;
