@@ -98,3 +98,37 @@ export function memberShares(t: Pick<TeamRank, "characterIds" | "perSlot">): Mem
     .sort((a, b) => b.value - a.value)
     .map((e, i) => ({ ...e, share: total > 0 ? e.value / total : 0, color: palette[i % palette.length] }));
 }
+
+export interface FoldedTeam extends TeamRow {
+  /** other rotations for the same three members, best first: stock teams whose members a row above already has */
+  others: TeamRow[];
+}
+
+/** One row per trio (batch 31 audit, journeys-03: the same three filled places 1, 2 and 3): a stock team whose members a
+ *  higher row already has goes into that row. A saved team always keeps a row of its own. `rows` best first. */
+export function foldTeams(rows: readonly TeamRow[]): FoldedTeam[] {
+  const out: FoldedTeam[] = [];
+  const byTrio = new Map<string, FoldedTeam>();
+  for (const t of rows) {
+    const key = [...t.characterIds].sort().join("+");
+    const head = byTrio.get(key);
+    if (head && t.source !== "yours") {
+      head.others.push(t);
+      continue;
+    }
+    const row: FoldedTeam = { ...t, others: [] };
+    out.push(row);
+    if (!head) byTrio.set(key, row);
+  }
+  return out;
+}
+
+/** What /build-team opens on to re-gear one resonator: their strongest team with three armed members (a saved one by its
+ *  id, as /account's own-echo check does), else the resonator alone. Only their echoes change (`only`). */
+export function regearTarget(id: string, teams: readonly TeamRank[]): { query: Record<string, string>; mates: string[] } {
+  let best: TeamRank | null = null;
+  for (const t of teams) if (t.characterIds.includes(id) && !t.unarmed.length && (!best || t.avgDamage > best.avgDamage)) best = t;
+  if (!best) return { query: { members: id, only: id }, mates: [] };
+  const query: Record<string, string> = best.source === "yours" ? { team: best.id } : { members: best.characterIds.join(","), rankedTeam: best.id };
+  return { query: { ...query, only: id }, mates: best.characterIds.filter((m) => m !== id) };
+}

@@ -1,166 +1,151 @@
 <template>
-  <section class="mr-teams-section">
-    <div class="mr-section-head">
-      <h2 class="mr-h2">
-        Teams
-        <span v-if="rows.length" class="mr-count">{{ rows.length }}</span>
-      </h2>
-      <div v-if="teams.length" class="mr-seg" role="group" aria-label="Which teams">
-        <button
-          v-for="f in FILTERS"
-          :key="f.id"
-          type="button"
-          class="mr-seg__btn"
-          :class="{ 'mr-seg__btn--on': filter === f.id }"
-          :aria-pressed="filter === f.id"
-          :data-test-my-rankings-team-filter="f.id"
-          @click="filter = f.id">
-          {{ f.label }} <span class="mr-seg__n">{{ counts[f.id] }}</span>
-        </button>
-      </div>
-    </div>
+  <section aria-labelledby="mr-teams">
+    <SectionHead id="mr-teams" title="Teams" :count="counts[filter] || null" :sub="teams.length ? 'Team damage per rotation. The bar shows who deals it.' : undefined">
+      <template #actions>
+        <MyRankingsSwitch v-model="autoTeamBuffs" label="Team buffs from members" :running="running" data-test-auto-team-buffs />
+        <SegControl v-if="teams.length" v-model="filter" label="Which teams" :options="filterOptions" />
+      </template>
+    </SectionHead>
 
-    <!-- the list counts teams with a member who has no weapon (scored on the rest); the KPIs and /account count only
+    <!-- the list counts teams with a member who has no weapon (scored on the rest); the tiles and /account count only
          teams you can field, so the difference is said here -->
-    <p v-if="unarmedCount" class="mr-note" data-test-my-rankings-unarmed-count>
-      {{ unarmedCount }} of these {{ unarmedCount === 1 ? "includes a member" : "include a member" }} with no weapon yet (marked "no weapon"), so
-      you can't field {{ unarmedCount === 1 ? "it" : "them" }} as {{ unarmedCount === 1 ? "it stands" : "they stand" }}.
+    <p v-if="unarmedCount" class="plus-section-sub mr-note" data-test-my-rankings-unarmed-count>
+      {{ unarmedCount }} of these {{ unarmedCount === 1 ? "has a member" : "have a member" }} with no weapon yet, so you can't field {{ unarmedCount === 1 ? "it" : "them" }} as {{ unarmedCount === 1 ? "it stands" : "they stand" }}.
     </p>
-    <p v-if="!teams.length && !pending" class="mr-note" data-test-my-rankings-no-teams>
-      No team to rank yet: a team needs actions and all three members present in your data. Import one from the
-      wuwa_calc rankings page or Teams › List Presets, then recompute.
-    </p>
-    <table v-else class="table table--cards mr-teams" data-test-my-rankings-teams>
-      <colgroup>
-        <col class="mr-tcol-rank" />
-        <col />
-        <col class="mr-tcol-dmg" />
-        <col class="mr-tcol-link" />
-      </colgroup>
-      <thead>
-        <tr>
-          <th class="text-center">#</th>
-          <th>Team</th>
-          <th class="text-right" title="average damage per rotation, every member's share in their colour">Team avg DMG / rotation</th>
-          <th><span class="sr-only">Rankings</span></th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="(t, i) in visible" :key="t.id" class="mr-trow" :data-test-my-rankings-team="t.name">
-          <td class="tcell--rank"><span class="mr-trank">{{ i + 1 }}</span></td>
-          <td class="tcell--team">
-            <div class="mr-team">
-              <div class="mr-trio">
-                <CharacterAvatar
-                  v-for="s in sharesOf(t)"
-                  :id="s.id"
-                  :key="s.id"
-                  :size="34"
-                  :ring="s.color"
-                  :title="`${characterDisplayName(s.id)}: ${fmt(s.value)} (${Math.round(s.share * 100)}%)`" />
-              </div>
-              <div class="min-w-0 flex-1">
-                <PresetNameLabel :name="t.name" :source="t.source" :owned="owned" :max-chips="2" />
-                <div v-if="t.duplicates.length || t.unarmed.length" class="mr-team__notes">
-                  <span v-if="t.duplicates.length" class="mr-team__dup" :title="`Same three members, same damage:\n${t.duplicates.map((d) => d.name).join('\n')}`">
-                    +{{ t.duplicates.length }} identical {{ t.duplicates.length === 1 ? "preset" : "presets" }}
-                  </span>
-                  <span v-if="t.unarmed.length" class="text-warning">no weapon: {{ t.unarmed.map((cid) => characterDisplayName(cid)).join(", ") }}</span>
+    <EmptyState
+      v-if="!teams.length && !pending"
+      compact
+      title="No team to rank yet"
+      text="A team needs a rotation and all three members set up. Add one from Team rankings, then rank again."
+      data-test-my-rankings-no-teams>
+      <template #actions><RouterLink :to="{ path: '/rankings', hash: rankingsMineHash() }" class="plus-btn">Open Team rankings</RouterLink></template>
+    </EmptyState>
+    <div v-else class="plus-table-wrap">
+      <table class="plus-table table--cards mr-teams" data-test-my-rankings-teams>
+        <colgroup>
+          <col class="mr-tcol-rank" />
+          <col />
+          <col class="mr-tcol-dmg" />
+          <col class="mr-tcol-chev" />
+        </colgroup>
+        <thead>
+          <tr>
+            <th scope="col" class="mr-center"><span aria-hidden="true">#</span><span class="sr-only">Rank</span></th>
+            <th scope="col">Team</th>
+            <th scope="col" class="plus-table__num">{{ DMG_ROT_HEAD }}</th>
+            <th scope="col"><span class="sr-only">Details</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <template v-for="(t, i) in visible" :key="t.id">
+            <tr class="mr-trow plus-table__go" :class="{ 'mr-trow--open': open[t.id] }" :data-test-my-rankings-team="t.name" @click="onRowClick($event, t)">
+              <td class="tcell--rank mr-center plus-num plus-muted">{{ i + 1 }}</td>
+              <td class="tcell--team">
+                <div class="mr-team">
+                  <TeamFaces :ids="sharesOf(t).map((s) => s.id)" :size="34" :dots="false" :rings="sharesOf(t).map((s) => s.color)" aria-hidden="true" />
+                  <div class="min-w-0 flex-1">
+                    <RotationLine class="mr-team__name" :name="t.name" :source="t.source" :owned="owned" :note="t.others.length ? `best of ${t.others.length + 1}` : ''" />
+                    <div v-if="t.unarmed.length" class="mr-team__notes">
+                      <span class="plus-tag plus-tag--warn">No weapon: {{ t.unarmed.map((cid) => characterDisplayName(cid)).join(", ") }}</span>
+                    </div>
+                  </div>
                 </div>
-                <!-- Wuthering Tools+ energy check: each member's ER against this team's wuwa_calc need -->
-                <EnergyTeamChips :character-ids="t.characterIds" :name="t.name" class="mt-1" />
-              </div>
-            </div>
-          </td>
-          <td class="tcell--dmg">
-            <div class="mr-tdmg">
-              <span class="mr-tdmg__value">{{ fmt(t.avgDamage) }}<span class="mr-tdmg__unit md:hidden"> team avg DMG / rotation</span></span>
-              <span class="mr-stack" aria-hidden="true">
-                <span class="mr-stack__fill" :style="{ width: `${maxDamage > 0 ? Math.max(2, (t.avgDamage / maxDamage) * 100) : 0}%` }">
-                  <span
-                    v-for="s in sharesOf(t)"
-                    :key="s.id"
-                    class="mr-stack__seg"
-                    :style="{ width: `${s.share * 100}%`, background: s.color }"
-                    :title="`${characterDisplayName(s.id)}: ${fmt(s.value)} (${Math.round(s.share * 100)}%)`"></span>
+              </td>
+              <td class="tcell--dmg plus-table__num">
+                <span class="mr-tdmg__value">{{ fmtInt(t.avgDamage) }}</span>
+                <span class="mr-stack" aria-hidden="true">
+                  <span class="mr-stack__fill" :style="{ width: `${maxDamage > 0 ? Math.max(2, (t.avgDamage / maxDamage) * 100) : 0}%` }">
+                    <span v-for="s in sharesOf(t)" :key="s.id" class="mr-stack__seg" :style="{ width: `${s.share * 100}%`, background: s.color }"></span>
+                  </span>
                 </span>
-              </span>
-            </div>
-          </td>
-          <td class="tcell--link">
-            <!-- Wuthering Tools+: ask Claude about this team; share a saved team as a card / link (a preset row has no
-                 saved team to share) -->
-            <ExplainButton
-              :request="() => explainTeamRank(t, { rank: rows.indexOf(t) + 1, of: rows.length, page: 'my-rankings' })"
-              :what="`the team ${t.name}`"
-              :test-id="`my-rankings-team:${t.name}`"
-              phone-label
-              label="Explain" />
-            <ShareButton v-if="t.source === 'yours'" :source="{ kind: 'team', teamId: t.id }" variant="ghost" phone-label label="Share" />
-            <!-- Wuthering Tools+ build-my-team: re-gear this team from the echo inventory -->
-            <RouterLink
-              :to="buildTeamLink(t)"
-              class="btn btn-ghost btn-sm btn-square"
-              title="Build my team: re-gear these three from your echoes"
-              :aria-label="`Build ${t.name} from your echoes`"
-              :data-test-my-rankings-team-build="t.name">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-4" aria-hidden="true"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z" stroke-linejoin="round" /></svg>
-            </RouterLink>
-            <RouterLink
-              :to="{ path: '/rankings', hash: rankingsMineHash(t.characterIds) }"
-              class="btn btn-ghost btn-sm btn-square"
-              title="wuwa_calc's teams with these three, at your account's sequences and weapons"
-              :aria-label="`wuwa_calc rankings for ${t.name}`"
-              :data-test-my-rankings-team-mine-link="t.name">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-4" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round" /></svg>
-            </RouterLink>
-          </td>
-        </tr>
-        <tr v-for="n in pending" :key="`tsk-${n}`" class="mr-trow" aria-hidden="true" data-test-my-rankings-team-skeleton>
-          <td class="tcell--rank"><span class="skeleton block mx-auto" style="width: 1.3rem; height: 1.3rem; border-radius: 0.4rem"></span></td>
-          <td class="tcell--team">
-            <div class="mr-team">
-              <div class="mr-trio"><span v-for="k in 3" :key="k" class="skeleton block rounded-full" style="width: 34px; height: 34px"></span></div>
-              <!-- min(…, 100%) and min-w-0: at 130 % text an 11 rem bar is 229 px, which beside three avatars pushed a
-                   412 px phone page to 418 px while the teams were still scoring -->
-              <div class="grid min-w-0 flex-1 gap-1.5"><span class="skeleton block h-3 rounded" style="width: min(11rem, 100%)"></span><span class="skeleton block h-2 rounded" style="width: min(5rem, 100%)"></span></div>
-            </div>
-          </td>
-          <td class="tcell--dmg"><div class="mr-tdmg min-w-0"><span class="skeleton block h-3 rounded ml-auto" style="width: min(5.5rem, 100%)"></span><span class="skeleton block h-2 rounded"></span></div></td>
-          <td class="tcell--link"></td>
-        </tr>
-      </tbody>
-    </table>
-
-    <div v-if="filtered.length > LIMIT || teamsSkipped" class="mr-teams-foot">
-      <button v-if="filtered.length > LIMIT" type="button" class="btn btn-sm btn-ghost" data-test-my-rankings-teams-more @click="showAll = !showAll">
-        {{ showAll ? `Show the top ${LIMIT}` : `Show all ${filtered.length} teams` }}
-      </button>
-      <span v-if="teamsSkipped" class="text-xs opacity-60">{{ teamsSkipped }} team{{ teamsSkipped === 1 ? "" : "s" }} skipped (no actions, or a member not set up).</span>
+              </td>
+              <td class="tcell--chev">
+                <button type="button" class="mr-chev" :aria-expanded="!!open[t.id]" :aria-label="`${open[t.id] ? 'Hide' : 'Show'} details for ${t.name}`" :data-test-my-rankings-team-expand="t.name" @click.stop="toggle(t)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-4" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                </button>
+              </td>
+            </tr>
+            <tr v-if="open[t.id]" class="row--panel" :data-test-my-rankings-team-details="t.name">
+              <td colspan="4" class="cell--panel">
+                <div class="mr-panel">
+                  <ul class="mr-shares">
+                    <li v-for="s in sharesOf(t)" :key="s.id">
+                      <span class="mr-shares__dot" :style="{ background: s.color }" aria-hidden="true"></span>
+                      <span>{{ characterDisplayName(s.id) }}</span>
+                      <span class="plus-num mr-shares__n">{{ fmtInt(s.value) }} <span class="plus-muted">{{ fmtPct(s.share, 0) }}</span></span>
+                    </li>
+                  </ul>
+                  <!-- each member's Energy Regen against this team's need -->
+                  <EnergyTeamChips :character-ids="t.characterIds" :name="t.name" />
+                  <div v-if="t.others.length || t.duplicates.length" class="mr-others">
+                    <p class="mr-others__title">Other rotations for these three</p>
+                    <ul>
+                      <li v-for="o in t.others" :key="o.id"><RotationLine :name="o.name" :source="o.source" :owned="owned" detail /><span class="plus-num">{{ fmtInt(o.avgDamage) }}</span></li>
+                      <li v-for="o in t.duplicates" :key="o.id"><RotationLine :name="o.name" :source="o.source" :owned="owned" detail /><span class="plus-muted">the same damage</span></li>
+                    </ul>
+                  </div>
+                  <div class="mr-panel__actions">
+                    <RouterLink :to="buildTeamLink(t)" class="plus-btn" :data-test-my-rankings-team-build="t.name">Re-gear this team</RouterLink>
+                    <RouterLink :to="{ path: '/rankings', hash: rankingsMineHash(t.characterIds) }" class="plus-btn" :data-test-my-rankings-team-mine-link="t.name">Open in Team rankings</RouterLink>
+                    <!-- a stock team has no saved team to share -->
+                    <ShareButton v-if="t.source === 'yours'" :source="{ kind: 'team', teamId: t.id }" label="Share" />
+                    <ExplainButton
+                      :request="() => explainTeamRank(t, { rank: rows.indexOf(t) + 1, of: rows.length, page: 'my-rankings' })"
+                      :what="`the team ${t.name}`"
+                      :test-id="`my-rankings-team:${t.name}`"
+                      label="Explain" />
+                  </div>
+                </div>
+              </td>
+            </tr>
+          </template>
+          <tr v-for="n in pending" :key="`tsk-${n}`" class="mr-trow" aria-hidden="true" data-test-my-rankings-team-skeleton>
+            <td class="tcell--rank"></td>
+            <td class="tcell--team">
+              <div class="mr-team">
+                <span class="plus-skel mr-tsk-face"></span>
+                <div class="grid min-w-0 flex-1 gap-1.5"><span class="plus-skel mr-tsk" style="width: min(11rem, 100%)"></span><span class="plus-skel mr-tsk" style="width: min(5rem, 100%)"></span></div>
+              </div>
+            </td>
+            <td class="tcell--dmg"><span class="plus-skel mr-tsk ml-auto" style="width: 5rem"></span></td>
+            <td class="tcell--chev"></td>
+          </tr>
+        </tbody>
+      </table>
     </div>
+
+    <button v-if="filtered.length > LIMIT" type="button" class="plus-btn mr-more" data-test-my-rankings-teams-more @click="showAll = !showAll">
+      {{ showAll ? `Show the top ${LIMIT}` : `Show all ${filtered.length} teams` }}
+    </button>
   </section>
 </template>
 
 <script setup lang="ts">
-// Wuthering Tools+ — the /my-rankings teams table: three portraits side by side ringed in each member's colour,
-// the name as title + chips, the team's damage as one bar split by member share (the team editor's colours),
-// identical rows (a saved team and the stock preset it came from) folded together, top 10 first.
+// Wuthering Tools+ — the /my-rankings teams: portraits ringed in each member's colour, the team's damage as one bar split
+// by member share (the team editor's colours), one row per trio with its best rotation on top (rows.ts foldTeams), the
+// top 10 first. A row opens into who deals what, their Energy Regen, the other rotations and what to do with the team.
 import { computed, ref } from "vue";
-import CharacterAvatar from "../display/CharacterAvatar.vue";
-import PresetNameLabel from "../display/PresetNameLabel.vue";
+import EmptyState from "../ui/EmptyState.vue";
+import SectionHead from "../ui/SectionHead.vue";
+import SegControl from "../ui/SegControl.vue";
+import TeamFaces from "../ui/TeamFaces.vue";
+import MyRankingsSwitch from "./MyRankingsSwitch.vue";
+import RotationLine from "./RotationLine.vue";
+import { DMG_ROT_HEAD } from "../display/terms";
+import { fmtInt, fmtPct } from "../display/format";
+import { autoTeamBuffs } from "../teamContext/autoTeamBuffs";
 import { characterDisplayName } from "../display/names";
 import { rankingsMineHash } from "../account/accountState";
-import { dedupeTeams, memberShares, type MemberShare, type TeamRow } from "./rows";
+import { dedupeTeams, foldTeams, memberShares, type FoldedTeam, type MemberShare, type TeamRow } from "./rows";
 import type { TeamRank } from "./rankRoster";
-import { fmt } from "./format";
 import EnergyTeamChips from "../energy/EnergyTeamChips.vue";
 import ExplainButton from "../ai/explain/ExplainButton.vue";
 import { explainTeamRank } from "../ai/explain/explainPayloads";
 import ShareButton from "../share/ShareButton.vue";
 
-const props = withDefaults(defineProps<{ teams: TeamRank[]; pending?: number; teamsSkipped?: number; owned?: string[] }>(), {
+const props = withDefaults(defineProps<{ teams: TeamRank[]; pending?: number; running?: boolean; owned?: string[] }>(), {
   pending: 0,
-  teamsSkipped: 0,
+  running: false,
   owned: () => [],
 });
 
@@ -169,21 +154,30 @@ type Filter = "all" | "yours" | "presets";
 const FILTERS: Array<{ id: Filter; label: string }> = [
   { id: "all", label: "All" },
   { id: "yours", label: "Yours" },
-  { id: "presets", label: "Presets" },
+  { id: "presets", label: "Ready-made" },
 ];
 const filter = ref<Filter>("all");
 const showAll = ref(false);
 
-const rows = computed<TeamRow[]>(() => dedupeTeams([...props.teams].sort((a, b) => b.avgDamage - a.avgDamage)));
-const counts = computed<Record<Filter, number>>(() => ({
-  all: rows.value.length,
-  yours: rows.value.filter((t) => t.source === "yours").length,
-  presets: rows.value.filter((t) => t.source !== "yours").length,
-}));
+const ranked = computed<TeamRow[]>(() => dedupeTeams([...props.teams].sort((a, b) => b.avgDamage - a.avgDamage)));
+const of = (f: Filter): FoldedTeam[] => foldTeams(ranked.value.filter((t) => f === "all" || (f === "yours") === (t.source === "yours")));
+const rows = computed<FoldedTeam[]>(() => of("all"));
+const filtered = computed(() => (filter.value === "all" ? rows.value : of(filter.value)));
+const counts = computed<Record<Filter, number>>(() => ({ all: rows.value.length, yours: of("yours").length, presets: of("presets").length }));
+const filterOptions = computed(() => FILTERS.map((f) => ({ value: f.id, label: f.label, count: counts.value[f.id], attrs: { "data-test-my-rankings-team-filter": f.id } })));
 const unarmedCount = computed(() => filtered.value.filter((t) => t.unarmed.length).length);
-const filtered = computed(() => rows.value.filter((t) => filter.value === "all" || (filter.value === "yours" ? t.source === "yours" : t.source !== "yours")));
 const visible = computed(() => (showAll.value ? filtered.value : filtered.value.slice(0, LIMIT)));
-const maxDamage = computed(() => Math.max(0, ...rows.value.map((t) => t.avgDamage)));
+
+const open = ref<Record<string, boolean>>({});
+const toggle = (t: FoldedTeam): void => {
+  open.value = { ...open.value, [t.id]: !open.value[t.id] };
+};
+function onRowClick(event: MouseEvent, t: FoldedTeam): void {
+  if ((event.target as Element | null)?.closest("a, button, input, select, label, summary, dialog")) return;
+  if (window.getSelection?.()?.toString()) return; // selecting a number to copy it
+  toggle(t);
+}
+const maxDamage = computed(() => Math.max(0, rows.value[0]?.avgDamage ?? 0));
 
 /** /build-team for this row: the saved team itself, or a preset's three members (the page uses a saved team of the
  *  same three when there is one). */
@@ -202,112 +196,59 @@ function sharesOf(t: TeamRow): MemberShare[] {
 }
 </script>
 
-<style scoped lang="scss">
+<style scoped>
 .mr-teams {
   table-layout: fixed;
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
+}
+.mr-center {
+  text-align: center;
 }
 .mr-tcol-rank {
-  width: 3rem;
+  width: 3.25rem;
 }
 .mr-tcol-dmg {
   width: 20rem;
 }
-.mr-tcol-link {
-  width: 9.5rem;
-}
-.tcell--link {
-  white-space: nowrap;
-  text-align: right;
+.mr-tcol-chev {
+  width: 3.25rem;
 }
 /* by the page's width (the `mr` container on .my-rankings), so the docked assistant narrows it like a tablet would */
 @container mr (width < 61rem) {
   .mr-tcol-dmg {
-    width: 14rem;
+    width: 13rem;
   }
 }
-/* a tablet (under the phone header) or a page beside the docked assistant: the team cell is about 300 px, and beside the
-   three portraits the members' ER chips ("ER 110.8 % · need 115.2 % · 4.4 short") ran over the damage figure and its
-   bar (2026-11-02 desktop audit, D6). When the name column would be under 12 rem it goes under the portraits and takes
-   the cell's width. Phones are cards (below 768 px). */
-@media (min-width: 768px) {
-  .mr-team {
-    flex-wrap: wrap;
-    row-gap: 0.4rem;
-  }
-  .mr-team > .min-w-0 {
-    flex: 1 1 12rem;
-  }
+.mr-note {
+  margin-bottom: 0.5rem;
 }
-.mr-teams thead th {
-  font-size: 0.65rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: oklch(var(--bc) / 0.55);
-  padding: 0.5rem 0.6rem;
-  border-bottom: 1px solid oklch(var(--bc) / 0.1);
-}
-.mr-trow > td {
-  padding: 0.5rem 0.6rem;
-  vertical-align: middle;
-  border-bottom: 1px solid oklch(var(--bc) / 0.06);
-}
-.mr-trow:hover > td {
-  background: oklch(var(--bc) / 0.03);
-}
-.tcell--rank {
-  text-align: center;
-}
-.mr-trank {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: oklch(var(--bc) / 0.5);
+.mr-trow--open,
+.mr-trow--open:hover {
+  background: oklch(var(--bc) / 0.05);
 }
 .mr-team {
   display: flex;
   align-items: center;
   gap: 0.8rem;
   min-width: 0;
-  font-size: 0.88rem;
 }
-.mr-trio {
-  display: flex;
-  gap: 0.4rem;
-  flex-shrink: 0;
-  padding: 2px;
+.mr-team__name :deep(.mr-rot__title) {
+  font-size: var(--plus-fs-body);
+  font-weight: 600;
 }
 .mr-team__notes {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
-  margin-top: 0.15rem;
-  font-size: 0.7rem;
-}
-.mr-team__dup {
-  opacity: 0.55;
-  cursor: help;
-  text-decoration: underline dotted;
-  text-underline-offset: 2px;
-}
-.mr-tdmg {
-  display: flex;
-  flex-direction: column;
   gap: 0.3rem;
+  margin-top: 0.2rem;
 }
 .mr-tdmg__value {
-  text-align: right;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-variant-numeric: tabular-nums;
+  font-size: var(--plus-fs-body);
   font-weight: 700;
-  font-size: 0.92rem;
 }
 .mr-stack {
   display: block;
   height: 0.4rem;
+  margin-top: 0.3rem;
   border-radius: 9999px;
   overflow: hidden;
   background: oklch(var(--bc) / 0.08);
@@ -325,110 +266,161 @@ function sharesOf(t: TeamRow): MemberShare[] {
 .mr-stack__seg + .mr-stack__seg {
   box-shadow: inset 1px 0 0 oklch(var(--b1) / 0.6);
 }
-.mr-teams-foot {
+.mr-chev {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--plus-r-control);
+  color: oklch(var(--bc) / 0.7);
+}
+.mr-chev:hover {
+  background: oklch(var(--bc) / 0.08);
+}
+.mr-chev:focus-visible {
+  outline: 2px solid oklch(var(--p));
+  outline-offset: 2px;
+}
+.mr-chev svg {
+  transition: transform 0.15s ease;
+}
+.mr-trow--open .mr-chev svg {
+  transform: rotate(180deg);
+}
+.mr-teams > tbody > .row--panel > .cell--panel {
+  padding: 0 0.75rem 0.75rem;
+  border-top: 0;
+  background: oklch(var(--bc) / 0.05);
+}
+.mr-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--plus-gap-block);
+  padding: 0.9rem;
+  border-radius: var(--plus-r-card);
+  background: oklch(var(--b1));
+}
+.mr-panel__actions {
   display: flex;
   flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.mr-shares {
+  display: grid;
+  gap: 0.3rem;
+  max-width: 28rem;
+  font-size: var(--plus-fs-small);
+}
+.mr-shares > li {
+  display: flex;
   align-items: center;
-  gap: 0.75rem;
-  margin-top: 0.5rem;
+  gap: 0.5rem;
+}
+.mr-shares__dot {
+  flex: none;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 9999px;
+}
+.mr-shares__n {
+  margin-left: auto;
+  font-weight: 600;
+}
+.mr-others {
+  max-width: 44rem;
+  font-size: var(--plus-fs-small);
+}
+.mr-others__title {
+  margin-bottom: 0.3rem;
+  font-weight: 650;
+}
+.mr-others li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.35rem 0;
+  border-top: 1px solid oklch(var(--bc) / 0.08);
+}
+.mr-tsk {
+  display: block;
+  height: 0.7rem;
+  border-radius: 0.3rem;
+}
+.mr-tsk-face {
+  display: block;
+  flex: none;
+  width: 80px;
+  height: 34px;
+  border-radius: 9999px;
+}
+.mr-more {
+  margin-top: 0.6rem;
 }
 @media (max-width: 767px) {
-  .mr-teams {
-    table-layout: auto;
+  .mr-teams > tbody > .mr-trow {
+    display: grid;
+    grid-template-columns: 1.3rem minmax(0, 1fr) 1.6rem;
+    align-items: center;
+    column-gap: 0.45rem;
+    row-gap: 0.35rem;
+    padding: 0.6rem 0.5rem 0.6rem 0.6rem;
   }
-  .mr-teams .mr-trow {
-    padding: 0.65rem 0.35rem;
-    column-gap: 0.55rem;
-    row-gap: 0.45rem;
-  }
-  .mr-trow > td {
+  .mr-teams > tbody > .mr-trow > td {
     padding: 0;
     border: 0;
   }
+  .tcell--rank,
+  .tcell--chev {
+    grid-row: 1 / 3;
+  }
   .tcell--rank {
-    order: 0;
-    flex: 0 0 1.35rem;
+    grid-column: 1;
   }
   .tcell--team {
-    order: 0;
-    flex: 1 1 calc(100% - 2.5rem);
+    grid-column: 2;
+    grid-row: 1;
     min-width: 0;
   }
-  .mr-team {
-    align-items: flex-start;
-    gap: 0.55rem;
-  }
-  .mr-trio {
-    gap: 0.2rem;
-  }
-  .mr-trio :deep(.wt-avatar) {
-    width: 28px !important;
-    height: 28px !important;
-  }
-  /* the name may take two lines here rather than lose its teammates to an ellipsis */
-  .mr-team :deep(.wt-preset__text) {
-    white-space: normal;
-  }
-  /* and a chip may wrap too: at 160 % text "supports S1R1 / S6R1" ran 59 px past a 360 px screen */
-  .mr-team :deep(.wt-chip) {
-    height: auto;
-    min-height: 1.1rem;
-    max-width: 100%;
-    white-space: normal;
-  }
-  /* line 1 is the team's (portraits, name, chips); line 2 the bar, the number and the link */
-  .tcell--link {
-    order: 2;
-    flex: 0 0 auto;
-  }
-  .mr-trow > td.tcell--dmg {
-    order: 1;
-    flex: 1 0 calc(100% - 3.2rem);
-    min-width: 0;
-    padding-left: 1.9rem;
-  }
-  .tcell--link .btn {
-    height: 2rem;
-    min-height: 2rem;
-  }
-  .tcell--link .btn-square {
-    width: 2rem;
-  }
-  /* line 3: the row's actions, words first (Explain, Share), then the two icon links. The whole row wide and wrapping:
-     at its content width the four buttons ran 21 px past a 360 px phone at 130 % text */
-  .mr-trow > td.tcell--link {
-    flex: 1 1 100%;
-    min-width: 0;
+  /* the bar takes what the number leaves */
+  .tcell--dmg {
     display: flex;
-    flex-wrap: wrap;
+    grid-column: 2;
+    grid-row: 2;
     align-items: center;
-    gap: 0.25rem;
-    padding-left: 1.9rem;
-    text-align: left;
-  }
-  /* the number and its unit on one line, the member-share bar under them: beside a number with its unit (350 px at
-     130 % text in a 327 px cell) the bar got 0 px. The unit is body text, and the number may wrap before it would
-     spill out of the cell */
-  .mr-tdmg {
-    flex-direction: row-reverse;
-    flex-wrap: wrap;
-    align-items: center;
-    row-gap: 0.3rem;
-    column-gap: 0.6rem;
-  }
-  .mr-tdmg__value {
-    flex: 0 1 auto;
+    gap: 0.6rem;
     min-width: 0;
-    font-size: 0.85rem;
-  }
-  .mr-tdmg__unit {
-    font-family: "Figtree", sans-serif;
-    font-weight: 400;
-    font-size: 0.75rem;
-    opacity: 0.7;
   }
   .mr-stack {
+    order: -1;
+    flex: 1 1 0;
+    margin: 0;
+  }
+  .tcell--chev {
+    grid-column: 3;
+  }
+  .mr-chev {
+    position: relative;
+    width: 1.6rem;
+  }
+  .mr-chev::after {
+    content: "";
+    position: absolute;
+    inset: 50% -0.5rem auto auto;
+    width: var(--plus-tap);
+    height: var(--plus-tap);
+    transform: translateY(-50%);
+  }
+  .mr-teams > tbody > .row--panel {
+    padding: 0;
+  }
+  .mr-teams > tbody > .row--panel > .cell--panel {
     flex: 1 1 100%;
+    min-width: 0;
+    padding: 0 0.4rem 0.5rem;
+  }
+  .mr-panel {
+    padding: 0.75rem;
   }
 }
 </style>

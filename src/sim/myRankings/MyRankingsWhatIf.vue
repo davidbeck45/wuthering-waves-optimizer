@@ -1,5 +1,6 @@
 <template>
   <div class="whatif" :data-test-my-rankings-whatif-panel="rank.id">
+    <p class="plus-section-sub whatif__hint">Their damage at another sequence, weapon or refinement, on the same rotation. Echoes, buffs and enemy stay as they are.</p>
     <div class="whatif__form">
       <label class="whatif__field">
         <span class="whatif__label">Sequence</span>
@@ -19,25 +20,24 @@
           <option v-for="n in [1, 2, 3, 4, 5]" :key="n" :value="n">R{{ n }}{{ n === rank.refinement && state.weapon === rank.weapon ? " (now)" : "" }}</option>
         </select>
       </label>
-      <button type="button" class="btn btn-primary btn-sm whatif__run" :disabled="state.running || !rank.bestRotation" data-test-my-rankings-whatif-run @click="run">
-        <span v-if="state.running" class="loading loading-spinner loading-xs"></span>
-        Score this build
+      <button type="button" class="plus-btn plus-btn--primary whatif__run" :disabled="state.running || !rank.bestRotation" data-test-my-rankings-whatif-run @click="run">
+        <span v-if="state.running" class="plus-spin" aria-hidden="true"></span>
+        {{ state.running ? "Working it out" : "Work it out" }}
       </button>
     </div>
 
     <div v-if="quick.length" class="whatif__quick">
-      <span class="opacity-60">Try:</span>
-      <button v-for="q in quick" :key="q.label" type="button" class="btn btn-xs btn-ghost border border-base-content/10" @click="applyQuick(q)">{{ q.label }}</button>
+      <span class="plus-muted">Try</span>
+      <button v-for="q in quick" :key="q.label" type="button" class="plus-btn" :disabled="state.running" @click="applyQuick(q)">{{ q.label }}</button>
     </div>
 
-    <div v-if="state.result" class="whatif__result" data-test-my-rankings-whatif-result>
+    <div v-if="state.result" class="whatif__result" role="status" data-test-my-rankings-whatif-result>
       <span class="font-semibold">{{ state.result.label }}</span>
-      <span class="font-mono tabular-nums font-bold text-base">{{ fmt(state.result.avgDamage) }}</span>
-      <span class="font-mono tabular-nums font-semibold" :class="gainClass(state.result.gain)">{{ pct(state.result.gain) }}</span>
-      <span class="opacity-60 text-xs">vs {{ fmt(state.result.base) }} now, on the same rotation</span>
+      <span class="plus-num font-bold text-base">{{ fmtInt(state.result.avgDamage) }} <span class="plus-muted font-normal text-sm">damage per rotation</span></span>
+      <span class="plus-num font-semibold" :class="gainClass(state.result.gain)">{{ fmtSignedPct(state.result.gain) }}</span>
+      <span class="plus-muted">now {{ fmtInt(state.result.base) }}</span>
     </div>
-    <p v-if="state.error" class="text-xs text-error mt-1">{{ state.error }}</p>
-    <p class="whatif__hint">Scores your build at another sequence, weapon or refinement on its best rotation ({{ rotationTitle }}) — echoes, buffs and enemy unchanged.</p>
+    <p v-if="state.error" class="plus-section-sub text-error mt-1" role="alert">That could not be worked out: {{ state.error }}</p>
   </div>
 </template>
 
@@ -51,8 +51,8 @@ import { useInventoryStore } from "../../stores/inventory";
 import { weaponOptionsFor, whatIf, type CharacterRank, type WeaponOption } from "./rankRoster";
 import { whatIfStateOf } from "./panelState";
 import { weaponDisplayName } from "../display/names";
-import { parsePresetName } from "../presets/presetName";
-import { fmt, gainClass, pct } from "./format";
+import { fmtInt, fmtSignedPct } from "../display/format";
+import { gainClass } from "./format";
 
 const props = defineProps<{ rank: CharacterRank }>();
 
@@ -63,7 +63,6 @@ const { characters } = storeToRefs(characterStore) as unknown as { characters: {
 const state = computed(() => whatIfStateOf(props.rank));
 const owned = computed(() => new Set(Object.keys(characters.value?.[props.rank.id]?.weapons ?? {})));
 const weaponLabel = (w: WeaponOption): string => `${w.rarity ? `${w.rarity}★ ` : ""}${w.name}`;
-const rotationTitle = computed(() => parsePresetName(props.rank.best?.name).title || "its best rotation");
 
 interface Quick {
   label: string;
@@ -146,11 +145,8 @@ async function run(): Promise<void> {
   flex: 1 1 12rem;
 }
 .whatif__label {
-  font-size: 0.65rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  opacity: 0.55;
+  font-size: var(--plus-fs-micro);
+  color: oklch(var(--bc) / 0.7);
 }
 .whatif__quick {
   display: flex;
@@ -168,14 +164,12 @@ async function run(): Promise<void> {
   margin-top: 0.75rem;
   padding: 0.5rem 0.75rem;
   border-radius: 0.6rem;
-  background: oklch(var(--b1));
+  background: oklch(var(--b2));
   box-shadow: inset 0 0 0 1px oklch(var(--bc) / 0.08);
   font-size: 0.85rem;
 }
 .whatif__hint {
-  margin-top: 0.6rem;
-  font-size: 0.72rem;
-  opacity: 0.55;
+  margin-bottom: 0.7rem;
 }
 @media (max-width: 767px) {
   .whatif__field--weapon {

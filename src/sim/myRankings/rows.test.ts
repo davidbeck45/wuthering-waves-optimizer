@@ -1,6 +1,6 @@
 // Wuthering Tools+: the /my-rankings row models.
 import { describe, expect, it } from "vitest";
-import { damageRanks, dedupeTeams, memberShares, sortCharacters, upgradeOf } from "./rows";
+import { damageRanks, dedupeTeams, foldTeams, memberShares, regearTarget, sortCharacters, upgradeOf } from "./rows";
 import type { CharacterRank, TeamRank } from "./rankRoster";
 import { palette } from "../../utils/chartColors";
 
@@ -74,5 +74,19 @@ describe("my-rankings rows", () => {
     expect(shares.map((s) => s.color)).toEqual([palette[0], palette[1], palette[2]]);
     expect(shares.reduce((n, s) => n + s.share, 0)).toBeCloseTo(1, 9);
     expect(memberShares({ characterIds: ["A", "B", "C"], perSlot: [0, 0, 0] }).every((s) => s.share === 0)).toBe(true);
+  });
+
+  it("gives a trio one row with its other ready-made rotations inside, and a saved team always a row of its own", () => {
+    const rows = foldTeams(dedupeTeams([team("a", ["A", "B", "C"], 900, "wuwa_calc"), team("b", ["C", "A", "B"], 800, "curated"), team("mine", ["A", "B", "C"], 700, "yours"), team("d", ["A", "B", "D"], 600, "wuwa_calc")]));
+    expect(rows.map((r) => r.id)).toEqual(["a", "mine", "d"]);
+    expect(rows[0]!.others.map((r) => r.id)).toEqual(["b"]);
+    expect(rows[1]!.others).toEqual([]);
+  });
+
+  it("re-gears a resonator in their strongest team with nobody unarmed, else alone", () => {
+    const teams = [team("t", ["A", "B", "C"], 500, "yours"), { ...team("u", ["A", "D", "E"], 900, "wuwa_calc"), unarmed: ["D"] }, team("s", ["A", "B", "F"], 600, "wuwa_calc")];
+    expect(regearTarget("A", teams)).toEqual({ query: { members: "A,B,F", rankedTeam: "s", only: "A" }, mates: ["B", "F"] });
+    expect(regearTarget("C", teams)).toEqual({ query: { team: "t", only: "C" }, mates: ["A", "B"] });
+    expect(regearTarget("D", teams)).toEqual({ query: { members: "D", only: "D" }, mates: [] });
   });
 });

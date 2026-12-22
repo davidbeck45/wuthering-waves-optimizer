@@ -17,7 +17,7 @@ vi.mock("./rankRoster", async (real) => ({
   rankRoster: (_c: unknown, _e: unknown, _t: unknown, options: { autoTeamBuffs: boolean; onProgress?: (done: number, total: number, label: string, finished?: unknown) => void }) =>
     new Promise((finish) => h.runs.push({ auto: options.autoTeamBuffs, finish, progress: options.onProgress })),
 }));
-vi.mock("vue-router", () => ({ useRoute: () => ({ query: {} }) }));
+vi.mock("vue-router", async (real) => ({ ...(await real<typeof import("vue-router")>()), useRoute: () => ({ query: {} }) }));
 vi.mock("../../composables/useDocumentTitle", () => ({ useDocumentTitle: () => undefined }));
 vi.mock("../energy/EnergySummaryTile.vue", () => ({ default: { template: "<i></i>" } }));
 
@@ -80,18 +80,17 @@ describe("/my-rankings", () => {
     h.runs[0]!.finish(ranking("half", { incomplete: true }));
     await flushPromises();
     expect(page.view.find("[data-test-my-rankings-partial]").text()).toContain("This stays on this page only");
-    expect(page.view.find("[data-test-my-rankings-status]").text()).toContain("Partial");
-    expect(page.view.find("[data-test-my-rankings-status]").text()).toContain("this visit only");
+    expect(page.view.find("[data-test-my-rankings-status]").text()).toBe("Partly ranked");
     page.view.unmount();
   }, 30_000);
 
-  it("reads Live with no note for a whole ranking", async () => {
+  it("says when a whole ranking was worked out, with no note", async () => {
     const page = await openPage();
     await flushPromises();
     h.runs[0]!.finish(ranking("whole"));
     await flushPromises();
     expect(page.view.find("[data-test-my-rankings-partial]").exists()).toBe(false);
-    expect(page.view.find("[data-test-my-rankings-status]").text()).toContain("Live");
+    expect(page.view.find("[data-test-my-rankings-status]").text()).toMatch(/^Ranked /);
     page.view.unmount();
   }, 30_000);
 
@@ -106,6 +105,7 @@ describe("/my-rankings", () => {
     await flushPromises();
     expect(page.rows()).toEqual(["C0"]);
     expect(pending()).toBe(11);
+    expect(page.view.find("[data-test-my-rankings-status]").text()).toBe("Ranking 1 of 12");
     page.view.unmount();
   }, 30_000);
 });

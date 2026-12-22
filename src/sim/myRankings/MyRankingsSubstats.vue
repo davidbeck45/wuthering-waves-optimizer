@@ -1,61 +1,60 @@
 <template>
   <div class="subs" :data-test-my-rankings-substats-panel="rank.id">
-    <div class="text-xs opacity-70 mb-1">
-      Substat weights: what one more line of each substat on one of your equipped echoes would add to this build's
-      <template v-if="state.result">{{ fmt(state.result.baselineExtra.raw ?? state.result.baseline) }} average damage</template><template v-else>damage</template>
-      on {{ rotationTitle }}. Left of each arrow is the size of the roll, right of it the damage it adds. The top of the list is what to look for.
-    </div>
-    <!-- Ryan's Echo Insights table (#693) answers the same question on the calculator, with other figures: say why -->
-    <p class="subs__help text-xs opacity-70 mb-1" data-test-my-rankings-substats-vs-insights>
-      The calculator's Echo Insights panel shows other figures for the same roll: it measures the attack or rotation in its Live Result Bar, on the
-      calculator's enemy. This list places the roll on an echo you wear and scores the best rotation on the ranking enemy (level
-      {{ RANKING_ENEMY.enemyLevel }}, {{ Math.round(RANKING_ENEMY.enemyResist * 100) }}% RES).
-      <RouterLink :to="{ path: '/', query: { screen: 'echoes' } }" class="link link-primary whitespace-nowrap" data-test-my-rankings-substats-insights-link @click="openInsights">Open Echo Insights ›</RouterLink>
-    </p>
-    <details class="subs__help text-xs mb-2" data-test-my-rankings-substats-help>
-      <summary class="cursor-pointer opacity-70 hover:opacity-100">How to read these numbers</summary>
-      <ul class="subs__help-list opacity-80">
-        <li><b>Expected roll</b>: the average roll of the stat, every tier weighted by how often it drops. An average, so not always a tier the game can show — flat ATK averages {{ rollLabel(expectedRoll("ATK_FLAT"), true) }} between the 40 and 50 tiers.</li>
-        <li><b>Median roll</b>: the middle tier, half of all rolls land on it or lower. Always a real tier ({{ rollLabel(medianRoll("ATK_FLAT"), true) }} flat ATK, {{ rollLabel(medianRoll("CritDMG"), false) }} Crit DMG).</li>
-        <li><b>Best roll</b>: the top tier, the most one line can pay.</li>
-        <li><b>+1 tier</b>: one step up the tier ladder ({{ rollLabel(tierStep("CritRate"), false) }} Crit Rate, {{ rollLabel(tierStep("CritDMG"), false) }} Crit DMG, {{ rollLabel(tierStep("ATK_FLAT"), true) }} flat ATK). What a line you already have gains from rolling one tier higher — the gap between two echoes whose lines differ by one tier.</li>
-        <li><b>The bar</b>: the expected gain next to the best substat's. A full bar is the stat to look for, an empty one does nothing on this rotation.</li>
-        <li>The gains do not follow the roll sizes: what a roll pays depends on what the build already has (Crit Rate past 100% is wasted, a stat you stack pays a little less each time). Compare rolls, not points — every substat line on an echo is one roll.</li>
-        <li>A stat at +0.0% does not feed this rotation. Energy Regen is a floor: the damage engine has no energy model, so it counts up to the need wuwa_calc measures for the character's saved teams (the Energy check) — below it an ER roll is worth the share of the deficit it closes, at or above it nothing.</li>
-      </ul>
-    </details>
-    <div v-if="state.running" class="text-sm"><span class="loading loading-spinner loading-xs"></span> scoring…</div>
-    <span v-if="state.error" class="text-xs text-error">{{ state.error }}</span>
+    <p class="plus-section-sub">What one more line of each substat would add to their damage. The top of the list is what to look for.</p>
+    <p v-if="state.result" class="subs__look">Look for <b>{{ lookFor(state.result) }}</b></p>
+    <p v-if="state.running" class="plus-section-sub subs__wait" role="status"><span class="plus-spin" aria-hidden="true"></span> Trying a roll of each substat on this build</p>
+    <p v-if="state.error" class="plus-section-sub text-error" role="alert">That could not be worked out: {{ state.error }}</p>
     <div v-if="state.result" class="subs__grid tabular-nums text-sm" data-test-my-rankings-substats-result>
       <div class="subs__row subs__row--head">
         <div class="subs__head">Substat</div>
-        <div class="subs__head" title="the average roll, every tier weighted by how often it drops">Expected roll</div>
-        <div class="subs__head" title="the middle tier: half of all rolls land on it or lower">Median roll</div>
-        <div class="subs__head" title="the top tier">Best roll</div>
-        <div class="subs__head" title="one tier step: what an existing line gains from rolling one tier higher">+1 tier</div>
+        <div class="subs__head">Expected roll</div>
+        <div class="subs__head">Median roll</div>
+        <div class="subs__head">Best roll</div>
+        <div class="subs__head">One size up</div>
         <div class="subs__head"></div>
       </div>
       <div v-for="w in state.result.weights" :key="w.key" class="subs__row">
-        <div class="subs__name"><span class="max-md:hidden">{{ w.label }}</span><span class="md:hidden">{{ w.short }}</span><span v-if="w.key === 'EnergyRegen' && state.er?.floor" class="badge badge-ghost badge-xs ml-1" data-test-my-rankings-er-floor>floor</span></div>
-        <div class="subs__gain" :class="gainClass(w.gain)" :data-test-my-rankings-substat="w.key"><span class="opacity-60">{{ rollLabel(w.roll, w.flat) }} →</span> {{ pct(w.gain) }}</div>
+        <div class="subs__name"><span class="max-md:hidden">{{ w.label }}</span><span class="md:hidden">{{ w.short }}</span><span v-if="w.key === 'EnergyRegen' && state.er?.floor" class="plus-tag ml-1" data-test-my-rankings-er-floor>up to the need</span></div>
+        <div class="subs__gain" :class="gainClass(w.gain)" :data-test-my-rankings-substat="w.key"><span class="text-base-content/70">{{ rollLabel(w.roll, w.flat) }} →</span> {{ fmtSignedPct(w.gain) }}</div>
         <div class="subs__more">
-          <div class="subs__gain subs__gain--more" :class="gainClass(w.medianGain)" :data-test-my-rankings-substat-median="w.key"><span class="opacity-60"><span class="md:hidden">median </span>{{ rollLabel(w.medianRoll, w.flat) }} →</span> {{ pct(w.medianGain) }}</div>
-          <div class="subs__gain subs__gain--more" :class="gainClass(w.maxGain)"><span class="opacity-60"><span class="md:hidden">best </span>{{ rollLabel(w.maxRoll, w.flat) }} →</span> {{ pct(w.maxGain) }}</div>
-          <div class="subs__gain subs__gain--more" :class="gainClass(w.stepGain)" :data-test-my-rankings-substat-step="w.key"><span class="opacity-60"><span class="md:hidden">one tier up </span>{{ rollLabel(w.step, w.flat) }} →</span> {{ pct2(w.stepGain) }}</div>
+          <div class="subs__gain subs__gain--more" :class="gainClass(w.medianGain)" :data-test-my-rankings-substat-median="w.key"><span class="text-base-content/70"><span class="md:hidden">median </span>{{ rollLabel(w.medianRoll, w.flat) }} →</span> {{ fmtSignedPct(w.medianGain) }}</div>
+          <div class="subs__gain subs__gain--more" :class="gainClass(w.maxGain)"><span class="text-base-content/70"><span class="md:hidden">best </span>{{ rollLabel(w.maxRoll, w.flat) }} →</span> {{ fmtSignedPct(w.maxGain) }}</div>
+          <div class="subs__gain subs__gain--more" :class="gainClass(w.stepGain)" :data-test-my-rankings-substat-step="w.key"><span class="text-base-content/70"><span class="md:hidden">one size up </span>{{ rollLabel(w.step, w.flat) }} →</span> {{ fmtSignedPct(w.stepGain, 2) }}</div>
         </div>
         <div class="subs__bar"><div class="subs__fill" :style="{ width: `${Math.round(w.weight * 100)}%` }"></div></div>
       </div>
     </div>
-    <p v-if="state.result" class="text-xs mt-2">
-      <span class="opacity-70">Look for:</span> <b>{{ lookFor(state.result) }}</b>
-    </p>
     <EnergySubstatNote v-if="state.result || state.er" :er="state.er" :character-id="rank.id" class="mt-1" />
-    <div v-if="state.echoes?.length" class="mt-2 text-xs flex flex-wrap items-center gap-1" data-test-my-rankings-substats-echoes>
-      <span class="opacity-70 mr-1">Your echoes' substats on this rotation (lowest = re-roll first):</span>
-      <span v-for="e in echoesWorstFirst(state.echoes)" :key="e.slot" class="badge badge-ghost badge-sm tabular-nums">
-        {{ e.cost }}-cost {{ echoLabel(e.echo) }} · {{ e.main }} · <b class="ml-1" :class="gainClass(e.worth)">{{ pct(e.worth) }}</b>
-      </span>
+    <div v-if="state.echoes?.length" class="subs__echoes" data-test-my-rankings-substats-echoes>
+      <p class="subs__h">What each echo's substats add, re-roll the first one first</p>
+      <ul>
+        <li v-for="e in echoesWorstFirst(state.echoes)" :key="e.slot">
+          <component :is="e.echoId ? RouterLink : 'span'" :to="e.echoId ? { path: '/echo-lab', query: { echo: e.echoId } } : undefined" class="subs__echo" data-test-my-rankings-echo>
+            <span class="subs__echo-name">{{ echoLabel(e.echo) }}</span>
+            <span class="plus-muted">{{ e.cost }}-cost, {{ e.main }}</span>
+            <b class="plus-num subs__echo-n" :class="gainClass(e.worth)">{{ fmtSignedPct(e.worth) }}</b>
+          </component>
+        </li>
+      </ul>
     </div>
+    <Fold title="How to read these numbers" data-test-my-rankings-substats-help>
+      <ul class="subs__help-list">
+        <li>Left of each arrow is the size of the roll, right of it the damage it adds to {{ state.result ? fmtInt(state.result.baselineExtra.raw ?? state.result.baseline) : "the build" }} on {{ rotationTitle }}.</li>
+        <li><b>Expected roll</b>: the average roll, every size weighted by how often it drops, so not always a size the game can show. Flat ATK averages {{ rollLabel(expectedRoll("ATK_FLAT"), true) }}, between the 40 and 50 rolls.</li>
+        <li><b>Median roll</b>: the middle size, half of all rolls land on it or lower ({{ rollLabel(medianRoll("ATK_FLAT"), true) }} flat ATK, {{ rollLabel(medianRoll("CritDMG"), false) }} Crit DMG).</li>
+        <li><b>Best roll</b>: the largest size.</li>
+        <li><b>One size up</b>: what a line you already have gains from rolling one size higher ({{ rollLabel(tierStep("CritRate"), false) }} Crit Rate, {{ rollLabel(tierStep("CritDMG"), false) }} Crit DMG, {{ rollLabel(tierStep("ATK_FLAT"), true) }} flat ATK).</li>
+        <li><b>The bar</b>: the expected gain next to the best substat's.</li>
+        <li>What a roll adds depends on what the build already has: Crit Rate past 100% is wasted, and a stat you stack adds a little less each time.</li>
+        <li>A stat at 0.0% does nothing on this rotation. Energy Regen counts only up to the need of the resonator's teams (see Energy check): below it a roll is worth the share of the gap it closes, past it nothing.</li>
+        <!-- Ryan's Echo Insights table (#693) answers the same question on the calculator, with other figures: say why -->
+        <li data-test-my-rankings-substats-vs-insights>
+          The calculator's Echo Insights panel shows other figures for the same roll: it measures the attack or rotation in its Live Result Bar, on the calculator's enemy.
+          This list places the roll on an echo you wear and works out the best rotation on the ranking enemy (level {{ RANKING_ENEMY.enemyLevel }}, {{ Math.round(RANKING_ENEMY.enemyResist * 100) }}% RES).
+          <RouterLink :to="{ path: '/', query: { screen: 'echoes' } }" class="plus-link" data-test-my-rankings-substats-insights-link @click="openInsights">Open Echo Insights</RouterLink>
+        </li>
+      </ul>
+    </Fold>
   </div>
 </template>
 
@@ -71,7 +70,10 @@ import { substatsStateOf } from "./panelState";
 import { equippedSubstatWorth, expectedRoll, medianRoll, rotationScorer, substatWeights, tierStep, type EchoSubstatWorth, type SubstatWeightsResult } from "../substats/substatWeights";
 import { mainEchoesData } from "../../echoes/index";
 import { parsePresetName } from "../presets/presetName";
-import { fmt, gainClass, pct, pct2 } from "./format";
+import { RouterLink } from "vue-router";
+import Fold from "../ui/Fold.vue";
+import { fmtInt, fmtSignedPct } from "../display/format";
+import { gainClass } from "./format";
 import EnergySubstatNote from "../energy/EnergySubstatNote.vue";
 import { erFloorScorer } from "../energy/energySubstats";
 import { useEnergyNeeds } from "../energy/useEnergyNeeds";
@@ -83,7 +85,7 @@ const inventoryStore = useInventoryStore();
 const { characters } = storeToRefs(characterStore) as unknown as { characters: { value: Record<string, unknown> } };
 
 const state = computed(() => substatsStateOf(props.rank));
-const rotationTitle = computed(() => parsePresetName(props.rank.best?.name).title || "its best rotation");
+const rotationTitle = computed(() => parsePresetName(props.rank.best?.name).title || "their best rotation");
 
 /** The link's target is the calculator's Echoes screen (`/?screen=echoes`), which shows its active character: make
  *  this row's character that one on the way. */
@@ -91,7 +93,7 @@ const openInsights = (): void => (characterStore as unknown as { setActiveCharac
 
 const rollLabel = (value: number, flat: boolean): string => (flat ? `+${Math.round(value)}` : `+${value.toFixed(1)}%`);
 const echoLabel = (key: string | null): string => (key ? ((mainEchoesData as Record<string, { name?: string }>)[key]?.name ?? key) : "echo");
-const lookFor = (r: SubstatWeightsResult): string => r.weights.filter((w) => w.weight >= 0.5).map((w) => w.label).join(", ") || "nothing moves this number";
+const lookFor = (r: SubstatWeightsResult): string => r.weights.filter((w) => w.weight >= 0.5).map((w) => w.label).join(", ") || "nothing: no substat moves this figure";
 const echoesWorstFirst = (list: EchoSubstatWorth[]): EchoSubstatWorth[] => [...list].sort((a, b) => a.worth - b.worth);
 
 watch(
@@ -100,7 +102,7 @@ watch(
     if (s.started) return;
     s.started = true;
     if (!props.rank.bestRotation) {
-      s.error = "no rotation to score";
+      s.error = "there is no rotation with actions";
       return;
     }
     s.running = true;
@@ -139,22 +141,53 @@ watch(
 .subs__more {
   display: contents;
 }
-.subs__help {
-  max-width: 60rem;
+.subs {
+  display: grid;
+  gap: 0.6rem;
+}
+.subs__wait {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.subs__look,
+.subs__h {
+  font-size: var(--plus-fs-small);
+}
+.subs__h {
+  margin-bottom: 0.25rem;
+  font-weight: 650;
+}
+.subs__echoes ul {
+  max-width: 40rem;
+}
+.subs__echo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.6rem;
+  min-height: 2.25rem;
+  padding: 0.25rem 0;
+  border-top: 1px solid oklch(var(--bc) / 0.08);
+  font-size: var(--plus-fs-small);
+}
+a.subs__echo:hover .subs__echo-name {
+  text-decoration: underline;
+}
+.subs__echo-n {
+  margin-left: auto;
 }
 .subs__help-list {
   list-style: disc;
   padding-left: 1.1rem;
-  margin-top: 0.25rem;
+  max-width: 60rem;
   display: grid;
-  row-gap: 0.15rem;
+  row-gap: 0.35rem;
 }
 .subs__head {
-  font-size: 0.65rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  opacity: 0.55;
+  font-size: var(--plus-fs-micro);
+  font-weight: 600;
+  color: oklch(var(--bc) / 0.7);
 }
 .subs__bar {
   height: 0.45rem;
@@ -168,6 +201,9 @@ watch(
   background: oklch(var(--p));
 }
 @media (max-width: 767px) {
+  a.subs__echo {
+    min-height: var(--plus-tap);
+  }
   /* one wrapping line per substat: name · expected roll → gain · bar; the median, best and one-tier rolls underneath in small print */
   .subs__grid {
     display: block;
@@ -197,8 +233,7 @@ watch(
     column-gap: 0.75rem;
   }
   .subs__gain--more {
-    font-size: 0.7rem;
-    opacity: 0.85;
+    font-size: var(--plus-fs-micro);
   }
 }
 </style>

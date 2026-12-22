@@ -14,7 +14,7 @@ export function compact(n: number): string {
 export const pct = (g: number): string => `${g >= 0 ? "+" : ""}${(g * 100).toFixed(1)}%`;
 /** two decimals, for gains an order below a whole roll's */
 export const pct2 = (g: number): string => `${g >= 0 ? "+" : ""}${(g * 100).toFixed(2)}%`;
-export const gainClass = (g: number): string => (g > 0.0005 ? "text-success" : g < -0.0005 ? "text-error" : "opacity-60");
+export const gainClass = (g: number): string => (g > 0.0005 ? "text-success" : g < -0.0005 ? "text-error" : "text-base-content/70");
 
 /** "just now", "4 min ago", "2 h ago", or the date */
 export function ago(iso: string, now = Date.now()): string {

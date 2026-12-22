@@ -1,21 +1,18 @@
 <template>
   <div class="rots" :data-test-my-rankings-rotations-panel="rank.id">
-    <p class="text-xs opacity-60 mb-2">
-      Every rotation tried on this build, best first — your saved rotations, the curated presets and wuwa_calc's loops.
-      The best one is the row's number.
-    </p>
+    <p class="plus-section-sub rots__lead">Every rotation tried on this build. The best one gives the row its figure.</p>
     <ol class="rots__list">
       <li v-for="(r, i) in rank.rotations" :key="`${r.source}:${r.name}:${i}`" class="rots__item" :class="{ 'rots__item--best': i === 0 }">
-        <span class="rots__rank font-mono tabular-nums">{{ i + 1 }}</span>
-        <PresetNameLabel class="rots__name" :name="r.name" :source="r.source" :owned="owned" hide-main :max-chips="2" />
-        <span class="rots__dmg font-mono tabular-nums">{{ fmt(r.avgDamage) }}</span>
+        <span class="rots__rank plus-num">{{ i + 1 }}</span>
+        <RotationLine class="rots__name" :name="r.name" :source="r.source" :owned="owned" hide-main detail />
+        <span class="rots__dmg plus-num">{{ fmtInt(r.avgDamage) }}</span>
         <span class="rots__bar"><span :style="{ width: `${best > 0 ? Math.max(1, (r.avgDamage / best) * 100) : 0}%` }"></span></span>
-        <span class="rots__pct font-mono tabular-nums">{{ best > 0 ? `${Math.round((r.avgDamage / best) * 100)}%` : "—" }}</span>
+        <span class="rots__pct plus-num">{{ fmtPct(best > 0 ? r.avgDamage / best : null, 0) }}</span>
       </li>
     </ol>
-    <p v-if="rank.errors.length" class="text-xs text-warning mt-2">
-      {{ rank.errors.length }} rotation{{ rank.errors.length === 1 ? "" : "s" }} could not be scored on this build and {{ rank.errors.length === 1 ? "was" : "were" }} skipped:
-      <span class="opacity-80">{{ rank.errors.map((e) => e.split(":")[0]).join(" · ") }}</span>
+    <p v-if="rank.errors.length" class="plus-section-sub mt-2">
+      {{ rank.errors.length }} rotation{{ rank.errors.length === 1 ? "" : "s" }} could not be worked out on this build and {{ rank.errors.length === 1 ? "was" : "were" }} left out:
+      <span>{{ rank.errors.map((e) => e.split(":")[0]).join(" · ") }}</span>
     </p>
   </div>
 </template>
@@ -23,15 +20,18 @@
 <script setup lang="ts">
 // Wuthering Tools+ — the "Rotations" tab of a /my-rankings row: every candidate rotation with its score.
 import { computed } from "vue";
-import PresetNameLabel from "../display/PresetNameLabel.vue";
+import RotationLine from "./RotationLine.vue";
 import type { CharacterRank } from "./rankRoster";
-import { fmt } from "./format";
+import { fmtInt, fmtPct } from "../display/format";
 
 const props = defineProps<{ rank: CharacterRank; owned: string[] }>();
 const best = computed(() => props.rank.rotations[0]?.avgDamage ?? 0);
 </script>
 
 <style scoped>
+.rots__lead {
+  margin-bottom: 0.5rem;
+}
 .rots__list {
   display: grid;
   gap: 0.15rem;
@@ -50,8 +50,8 @@ const best = computed(() => props.rank.rotations[0]?.avgDamage ?? 0);
   background: oklch(var(--p) / 0.08);
 }
 .rots__rank {
-  font-size: 0.7rem;
-  opacity: 0.5;
+  font-size: var(--plus-fs-micro);
+  color: oklch(var(--bc) / 0.7);
 }
 .rots__dmg {
   text-align: right;
@@ -70,8 +70,8 @@ const best = computed(() => props.rank.rotations[0]?.avgDamage ?? 0);
   background: oklch(var(--p) / 0.75);
 }
 .rots__pct {
-  font-size: 0.72rem;
-  opacity: 0.6;
+  font-size: var(--plus-fs-micro);
+  color: oklch(var(--bc) / 0.7);
   text-align: right;
 }
 @media (max-width: 767px) {
