@@ -11,12 +11,17 @@
 
     <div ref="controls" class="wt-riley-controls">
       <SegControl
-        v-if="cost && cost.hasAccount"
-        :model-value="cost.cost === 'mine'"
-        :options="WHOSE"
+        v-if="hasAccount"
+        :model-value="isMine"
+        :options="whose"
         label="Whose sequences and weapons"
         data-test-riley-mine
-        @update:model-value="chooseMine($event)" />
+        @update:model-value="chooseMine($event)">
+        <!-- the narrowest phones at 130 % text: short words, as on Team rankings, so Options stays on the row -->
+        <template #option="{ option }">
+          <span class="max-[389px]:hidden">{{ option.label }}</span><span class="min-[390px]:hidden">{{ option.value ? "Mine" : "Riley" }}</span>
+        </template>
+      </SegControl>
       <button type="button" class="plus-btn wt-riley-options" :aria-expanded="optionsOpen" data-test-riley-options @click="toggleOptions()">Options</button>
       <SegControl
         v-if="$slots.board"
@@ -27,9 +32,9 @@
         data-test-riley-switch
         @update:model-value="showAs($event)" />
     </div>
-    <p v-if="cost && cost.hasAccount && cost.cost === 'mine'" class="wt-riley-note" data-test-riley-mine-on>
+    <p v-if="hasAccount && isMine" class="wt-riley-note" data-test-riley-mine-on>
       Your own sequences, weapons and refinements. Anyone not set up runs at S0 with R1, except 4-stars and Rover forms at
-      S6<template v-if="cost.freeS2.length"> and {{ cost.freeS2.join(", ") }} at S2</template>.
+      S6<template v-if="cost?.freeS2.length"> and {{ cost.freeS2.join(", ") }} at S2</template>.
     </p>
     <slot name="extra" />
     <SegControl v-if="views.length" v-model="view" block class="wt-riley-views" :options="viewOptions" :label="viewsLabel" data-test-riley-views />
@@ -82,6 +87,11 @@ const view = ref(0);
 const cost = ref<CostState | null>(null);
 onCostState((s) => { cost.value = s; });
 const run = rileyRun;
+/** both read before Riley's engine is in, so the switch and its line stand in their place from the first draw and nothing
+ *  under them moves (perf-09, perf-12); the switch waits until there is something to switch */
+const hasAccount = computed(() => (cost.value ? cost.value.hasAccount : !!registration.value.key));
+const isMine = computed(() => (cost.value ? cost.value.cost === "mine" : /(^#|&)tc=mine(&|$)/.test(route.hash)));
+const whose = computed(() => WHOSE.map((o) => ({ ...o, disabled: !cost.value })));
 const WHOSE = [
   { value: true, label: "My account", title: "Your own sequences, weapons and refinements. The first time takes a while", attrs: { "data-test-riley-mine-button": "" } },
   { value: false, label: "Riley's tiers", title: "Everyone at the same investment, picked under Cost", attrs: { "data-test-riley-tiers-button": "" } },
@@ -258,6 +268,10 @@ onBeforeUnmount(() => {
   .wt-riley-views {
     display: flex;
     margin-bottom: 0.6rem;
+  }
+  /* a finger's height at this width whatever the pointer says it is */
+  .wt-riley-page :is(.wt-riley-views, .wt-riley-controls) :is(.plus-seg__item, .plus-btn) {
+    min-height: var(--plus-tap);
   }
   .wt-riley-options {
     display: inline-flex;

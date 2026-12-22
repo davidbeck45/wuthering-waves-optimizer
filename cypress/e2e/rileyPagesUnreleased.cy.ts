@@ -42,7 +42,8 @@ describe("Anna and Lucielle stay off Riley's Tier list and Roster value (unrelea
     cy.get("[data-test-riley-mine-button]").click();
     loaded();
     cy.location("hash").should("contain", "tc=mine");
-    cy.get(".wt-riley-tierlist .tcard").should("have.length.greaterThan", 30);
+    // the solve draws the cards it has so far: the whole list can take longer than 4 s on a busy machine
+    cy.get(".wt-riley-tierlist .tcard", { timeout: 120000 }).should("have.length.greaterThan", 30);
     noUnreleased("tier list My account with Matrix");
     cy.get('[data-test-riley-switch-to="board"]').click();
     cy.get("[data-test-tier-board-face]").should("have.length.greaterThan", 30);

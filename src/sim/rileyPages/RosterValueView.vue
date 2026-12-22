@@ -16,7 +16,8 @@
         This page ranks everyone at once, at a fixed Team Cost or at your sequences and weapons.</p>
     </template>
     <template #extra>
-      <div v-if="owned" class="wt-riley-owned" data-test-riley-owned>
+      <div v-if="!owned" class="wt-riley-owned" aria-hidden="true"><span class="plus-skel wt-riley-owned__wait"></span></div>
+      <div v-else class="wt-riley-owned" data-test-riley-owned>
         <span data-test-riley-owned-line>{{ owned.line }}</span>
         <button
           v-if="owned.account && owned.source.kind !== 'account'"
@@ -60,5 +61,9 @@ onBeforeUnmount(() => onOwnedState(null));
   margin-bottom: 0.75rem;
   font-size: var(--plus-fs-small);
   line-height: 1.4;
+  min-height: 2.25rem;
+}
+.wt-riley-owned__wait {
+  width: min(24rem, 80%);
 }
 </style>

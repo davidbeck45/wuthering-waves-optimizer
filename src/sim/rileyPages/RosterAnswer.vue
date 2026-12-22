@@ -44,7 +44,7 @@ const sides = computed(() => [
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--plus-gap-item) 1.5rem;
   max-width: 66rem;
-  margin-block: 0.25rem var(--plus-gap-section);
+  margin-block: 0.25rem 0.5rem;
 }
 .wt-ranswer[aria-busy="true"] .wt-ranswer__list {
   opacity: 0.5;
@@ -94,7 +94,9 @@ const sides = computed(() => [
 }
 .wt-ranswer__links {
   display: flex;
-  gap: 0.9rem;
+  flex-wrap: wrap;
+  gap: 0 0.8rem;
+  white-space: nowrap;
   font-size: var(--plus-fs-small);
 }
 .wt-ranswer__figure {
