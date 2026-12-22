@@ -468,6 +468,7 @@ html[data-theme-style="light"] .bt-short {
 
 /* result: summary */
 .bt-summary {
+  scroll-margin-top: 5.5rem; /* clear of the phone's own header (BuildTeamView.vue scrolls to it) */
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
   gap: 0.75rem;
@@ -772,6 +773,9 @@ html[data-theme-style="light"] .bt-savebar__warn {
   flex: 1 1 auto;
   min-width: 0;
   font-size: 0.9rem;
+}
+.bt-picker__row .wt-preset__text {
+  font-weight: 600; /* the team's name, as in the cue cards' list */
 }
 .bt-picker__meta {
   font-size: var(--plus-fs-micro);

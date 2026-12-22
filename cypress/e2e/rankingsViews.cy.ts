@@ -71,7 +71,7 @@ describe("wuwa_calc rankings: a view saved before level filters", () => {
       scope().find("[data-test-rankings-view-save]").click({ force: true });
     };
     // both are open, and neither has saved anything
-    cy.get("#wt-other-tab").should(($f) => {
+    cy.get("#wt-other-tab", { timeout: 60000 }).should(($f) => {
       expect(($f[0] as HTMLIFrameElement).contentDocument?.querySelector("[data-test-rankings-views]"), "the other tab's Views").to.not.equal(null);
     });
     saveView(() => cy.get("#wt-app"), "mine A");

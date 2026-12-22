@@ -17,10 +17,12 @@ export const ERROR_CARD = `
 export const ERROR_CLOSED = "wt-error-closed";
 
 /** Close is for a card with something behind it. When Riley's files never came there is no list to go back to: closed,
- *  the page stood empty with nothing to press. */
+ *  the page stood empty with nothing to press. Such a card is all there is, so it stands in the middle of the empty page
+ *  (`data-wt-alone`, skittle-theme.css) and not at its foot, over the page's own links. */
 export function offerClose(box: HTMLElement, offered: boolean): void {
   const close = box.querySelector<HTMLElement>('[data-wt-error="close"]');
   if (close) close.style.display = offered ? "" : "none";
+  box.toggleAttribute("data-wt-alone", !offered);
 }
 
 /** Take the card down: back into the page it came from, hidden, or docked again while teams are still being worked out. */

@@ -401,6 +401,7 @@ function publishCost(): void {
 }
 function onCostChange(e: Event): void {
   const id = (e.target as Element).id;
+  if (id === "cost" && current) rememberMine(current);
   if (id === "cost") publishCost();
   if (id === "cost") void syncRouter(); // (his Matrix switch is a click since 87afee7: buildRoot's click listener)
 }
@@ -412,6 +413,22 @@ async function syncRouter(): Promise<void> {
     // the query kept (`?view=table`): a location of a hash alone resolves with none
     await router.replace({ query: router.currentRoute.value.query, hash: location.hash });
   } catch { /* a cancelled navigation leaves the url as it is */ }
+}
+/** The pages left on My account. A menu's link names no Team Cost, and Riley's page opened on Riley's default again: a
+ *  player who had asked for their own account had to ask at every visit. This page load only, so a first visit still
+ *  starts no solve unasked (rileyPages.cy.ts). */
+const leftOnMine = new Set<RileyPageKind>();
+function rememberMine(kind: RileyPageKind): void {
+  if (shared?.model.filters.cost === "mine") leftOnMine.add(kind);
+  else leftOnMine.delete(kind);
+}
+/** Before the address is read: My account again where the page was left on it and the address names no Team Cost. */
+function returnToMine(kind: RileyPageKind): void {
+  if (!leftOnMine.has(kind) || !shared?.solver.hasAccountState()) return;
+  const hash = new URLSearchParams(location.hash.slice(1));
+  if (hash.has("tc")) return;
+  hash.set("tc", "mine");
+  history.replaceState(history.state, "", `${location.pathname}${location.search}#${hash}`);
 }
 /** The Team Cost picked before My account, for the way back to Riley's tiers; `s0r1`, Riley's default, before any. */
 let lastTier = "s0r1";
@@ -487,6 +504,7 @@ async function showPage(kind: RileyPageKind, host: HTMLElement, r: Router, acct:
   }
   await setBuildFiltersFor(kind);
   if (current !== kind) return;
+  returnToMine(kind);
   rerun(kind);
   void syncRouter();
 }

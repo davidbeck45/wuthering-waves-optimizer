@@ -233,12 +233,26 @@ export function membersAsTicked(members: readonly MemberOutcome[], ticks: readon
   });
 }
 
-/** Under the team total, when it is not every new build: which builds it counts, and what all of them would read. Null
- *  when every new build is ticked (the total says it all). */
+/** Why a set that reads lower than today is ticked: the red figure above it does not say that an Energy Regen need was
+ *  the reason. Read off the ticks as they are now, so it goes with the build it speaks for. */
+function tickedForNeed(built: readonly MemberOutcome[], ticks: readonly boolean[], why: SaveWhy | null): string {
+  if (why !== "needs") return "";
+  const short = built.filter((m) => ticks[m.slot] && buysErFloor(m)).map((m) => `${characterShortName(m.characterId)} needs ${pctText(m.erFloor!)} Energy Regen and today's build has ${pctText(m.before!.menuEr!)}`);
+  return short.length ? `Ticked although the team reads lower: ${andList(short)}.` : "";
+}
+
+/** Under the team total: why a set that reads lower is ticked (`tickedForNeed`) and, when the total is not every new
+ *  build, which builds it counts and what all of them would read. Null when every new build is ticked for the damage
+ *  (the total says it all). */
 export function teamTickNote(r: Pick<BuildTeamResult, "members" | "team">, ticks: readonly boolean[], why: SaveWhy | null = null): string | null {
   const built = r.members.filter((m) => m.draft);
+  if (!r.team || !built.length) return null;
+  return [tickedForNeed(built, ticks, why), countedNote(r, built, ticks, why)].filter(Boolean).join(" ") || null;
+}
+
+function countedNote(r: Pick<BuildTeamResult, "members" | "team">, built: readonly MemberOutcome[], ticks: readonly boolean[], why: SaveWhy | null): string | null {
   const ticked = built.filter((m) => ticks[m.slot]).length;
-  if (!r.team || !built.length || ticked === built.length) return null;
+  if (!r.team || ticked === built.length) return null;
   const every = `${built.length === 1 ? "The new build" : `All ${built.length} new builds`}: ${compactNum(r.team.after)}${r.team.before > 0 ? ` (${deltaText(r.team.before, r.team.after)})` : ""}.`;
   // the review opened with nothing ticked because nothing it found is worth saving (`bestSaveTicks`): said, not left blank
   if (!ticked && why === "none") return `${built.length === 1 ? "The new build does not read higher than the team as it is, so it is not ticked for Save" : "No set of these new builds reads higher than the team as it is, so none is ticked for Save"}. ${every}`;

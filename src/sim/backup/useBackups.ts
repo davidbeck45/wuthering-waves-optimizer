@@ -19,7 +19,11 @@ export type BackupsState = "loading" | "ready" | "unavailable";
 const RELOAD_MS = 1500; // as Settings › Import: long enough to read the toast
 
 export function useBackups() {
-  const { showToast } = useToast();
+  const { showToast, dismissToast, toasts } = useToast();
+  /** The last press's message ("Backup made: …") must not stand over the question the next press opens. A failure stays. */
+  const clearMessages = (): void => {
+    for (const t of [...toasts.value]) if (t.variant !== "error") dismissToast(t.id);
+  };
   const { confirm } = useConfirm();
 
   const list = shallowRef<BackupMeta[]>([]);
@@ -140,6 +144,7 @@ export function useBackups() {
   const remove = (meta: BackupMeta): Promise<void | undefined> =>
     once(async () => {
       const c = deleteConfirm(meta);
+      clearMessages();
       if (!(await confirm(c.message, { title: c.title, confirmLabel: c.confirmLabel, variant: "error" }))) return;
       if (await backups.remove(meta.id)) showToast("Backup deleted.", "success");
       else showToast("The backup could not be deleted.", "error", 7000);
@@ -157,6 +162,7 @@ export function useBackups() {
     }
     const when = inspected.madeAt ?? at;
     const c = restoreConfirm(when, inspected.counts, { keeps: state.value === "ready", plus: inspected.plus });
+    clearMessages();
     if (!(await confirm(c.message, { title: c.title, items: c.items, confirmLabel: c.confirmLabel, variant: "warning" }))) return false;
     try {
       const outcome = await restoreBackupText(text, { saveFirst: () => takeNow("before-restore"), apply: applyImportedDatabase, plusDone: settledPlusRestore });

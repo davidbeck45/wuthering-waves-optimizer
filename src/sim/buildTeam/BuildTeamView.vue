@@ -228,7 +228,7 @@
 // a composition (?members=A,B,C, optionally &key=<wuwa_calc team key>), or a picker. Three steps: the plan (wuwa_calc's
 // pick per member, priority, ER floors, options), the run (upstream's optimizer workers, progress, cancel), the result
 // (the calculator's numbers for every produced build) and a confirmed save as new team builds, with undo.
-import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import Nav from "../../components/navigation/Nav.vue";
 import { useDocumentTitle } from "../../composables/useDocumentTitle";
@@ -463,6 +463,12 @@ async function onUndo(): Promise<void> {
 
 watch(() => route.fullPath, () => {
   if (route.path === "/build-team") void loadFromRoute();
+});
+// a phone: the result starts under the team's card, behind the save bar, and nothing said that the build costs damage
+watch(phase, async (now, was) => {
+  if (now !== "result" || was !== "running" || !window.matchMedia("(max-width: 767px)").matches) return;
+  await nextTick();
+  document.querySelector("[data-test-build-team-summary]")?.scrollIntoView({ block: "start" });
 });
 onMounted(() => void loadFromRoute());
 onBeforeUnmount(() => bt.cancel());

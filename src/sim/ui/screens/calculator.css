@@ -539,3 +539,29 @@ html[data-theme-style="light"] .calculations__screens .screen--custom-buffs img.
 html[data-theme-style="light"] .command-bar .text-amber-400 {
   color: var(--wt-text-wa);
 }
+
+/* 23. The weapon preview on a phone (Browse Weapons, then a weapon's name): Ryan's grid keeps 9rem for the picture and the
+      three damage figures stand in one row that cannot wrap, 528 px of content in 412 at 130 % text, cut and not to be
+      scrolled to. One column and the figures wrap. The heading row gives the name what "Preview", five stars and the
+      close button leave of it, 60 px at 360 ("Eme / rald / Sent / enc / e"): the name and the close button have the first
+      line, the badge and the stars the second. */
+@media (max-width: 639px) {
+  [data-test-workspace-weapon-preview] .app-modal__body .grid[style*="9rem"] {
+    grid-template-columns: minmax(0, 1fr) !important; /* over the inline style */
+  }
+  [data-test-workspace-weapon-preview-impact] .justify-between.gap-4 {
+    flex-wrap: wrap;
+  }
+  [data-test-workspace-weapon-preview] .app-modal__box > :first-child {
+    flex-wrap: wrap;
+  }
+  [data-test-workspace-weapon-preview] .app-modal__box > :first-child > h3 {
+    flex: 1 1 calc(100% - 4rem);
+  }
+  [data-test-workspace-weapon-preview] .app-modal__box > :first-child > :is(.badge, .text-sm) {
+    order: 1; /* after the close button, which stays beside the name */
+  }
+  [data-test-workspace-weapon-preview] .app-modal__body .items-baseline.justify-between {
+    gap: 0.75rem;
+  }
+}

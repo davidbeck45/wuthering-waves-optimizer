@@ -587,6 +587,10 @@ body > #loading .wt-sofar-note { display: none; }
   box-shadow: 0 12px 40px rgb(0 0 0 / 0.4);
   pointer-events: auto;
 }
+#loading[data-wt-alone]:not([hidden]):has(.loading-error:not([hidden])) {
+  inset-block: 50% auto;
+  transform: translate(-50%, -50%);
+}
 #loading:has(.loading-error:not([hidden])) :is(.loading-status, .progress-track, .loading-gif, .wt-sofar-note) { display: none; }
 #loading:has(.loading-error:not([hidden])) :is(.wt-error-hint, .wt-error-more) { display: block; }
 #loading:has(.loading-error:not([hidden])) .wt-error-hint {

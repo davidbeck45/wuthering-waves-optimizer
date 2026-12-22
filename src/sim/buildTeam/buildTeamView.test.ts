@@ -316,6 +316,11 @@ describe("the Save's ticks, judged on the team (hunt round 2, M1)", () => {
   it("an Energy Regen need still comes first: a build that meets one today's misses is ticked though the team reads lower", async () => {
     const aemeath = outcome(); // 110.8 % today, the loop needs 115.2 %, the new build has 116 %
     expect(await bestSaveTicks([aemeath], 9458277, totals({ "1": 9341889 }).totalOf)).toEqual({ ticks: [true], why: "needs" });
+    // and the page says so beside the red figure, as long as that build is ticked
+    const need = { members: [aemeath], team: { before: 9458277, after: 9341889, dpsBefore: null, dpsAfter: null } };
+    expect(teamTickNote(need, [true], "needs")).toBe("Ticked although the team reads lower: Aemeath needs 115.2% Energy Regen and today's build has 110.8%.");
+    expect(teamTickNote(need, [true], "best")).toBeNull();
+    expect(teamTickNote(need, [false], "needs")).toBe("Nothing ticked for Save, so the team stays as it is. The new build: 9.34M (−1.2%).");
     // with the need met today as well, the lower total is no reason to save
     const met = outcome({ before: { value: 7974124, menuEr: 116, withRunBuffs: null } });
     expect(await bestSaveTicks([met], 9458277, totals({ "1": 9341889 }).totalOf)).toEqual({ ticks: [false], why: "none" });

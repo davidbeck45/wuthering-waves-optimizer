@@ -204,6 +204,28 @@ describe("Riley's Tier List and Value pages inside the app", () => {
     cy.get(".wt-riley-tierlist #cost").should("have.value", "s6r5");
   });
 
+  it("Roster value comes back on My account within a visit when it was left there, and Back still leaves it", () => {
+    cy.viewport(1280, 900);
+    cy.visit("/roster-value", seed());
+    loaded();
+    cy.get(".wt-riley-value #cost").should("have.value", "s0r1");
+    cy.get("[data-test-riley-mine-button]").click();
+    loaded();
+    cy.location("hash").should("include", "tc=mine");
+    const menuTo = (path: string) => {
+      cy.get("[data-test-nav-rankings]").filter(":visible").first().click();
+      cy.get(`[data-test-nav-plus-page="${path}"]`).filter(":visible").first().click();
+      cy.location("pathname").should("eq", path);
+    };
+    menuTo("/buffs");
+    menuTo("/roster-value");
+    loaded();
+    cy.get(".wt-riley-value #cost").should("have.value", "mine");
+    cy.get("[data-test-riley-mine-button]").should("have.attr", "aria-checked", "true");
+    cy.go("back");
+    cy.location("pathname").should("eq", "/buffs");
+  });
+
   it("follows the account: a character set up since the last visit is ticked, and the line says so", () => {
     cy.viewport(1280, 900);
     cy.visit("/roster-value", seed());

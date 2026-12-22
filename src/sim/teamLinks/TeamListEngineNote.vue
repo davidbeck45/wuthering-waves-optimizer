@@ -4,7 +4,8 @@
     <span class="opacity-80">Damage and DPS here are <b class="font-semibold">this app's calculator</b> over each action list.</span>
     <InfoPop id="teams-engine" label="Why DPS differs on other pages">
       Energy check, Rotation cue cards and Tower of Adversity show the DPS of Riley's wuwa_calc, which plays its own timed
-      rotation of the team. The two are different simulations, so their figures differ.
+      rotation of the team. The two are different simulations, so their figures differ. My account uses this app's
+      calculator too, but on an enemy with no stacks, so its damage can differ as well.
     </InfoPop>
   </div>
 </template>

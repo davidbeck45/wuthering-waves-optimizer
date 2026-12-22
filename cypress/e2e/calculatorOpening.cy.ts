@@ -121,6 +121,31 @@ describe("the calculator's opening", () => {
     cy.get("[data-test-workspace-weapon-equipped]", { timeout: 60000 }).should("be.visible");
   });
 
+  // a few quick switches and back left the bar on one skill in place of the team's rotation, until a reload (ownRotations.ts)
+  it("keeps the rotation as its headline after quick switches to other resonators and back", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/", v3(1, {}, true));
+    const TARGET = "[data-test-live-result-bar-label]"; // a phone shows it on a button of its own
+    const rotation = () => cy.get(TARGET).filter(":visible").should("contain.text", "Rexlent's Fleurdelys Rotation");
+    cy.get(HERO, { timeout: 60000 }).filter(":visible").should("contain.text", ",");
+    rotation();
+    cy.wait(1500); // the figure's own count-up
+    cy.get(HERO).filter(":visible").invoke("text").then((before) => {
+      cy.window().then(async (win) => {
+        type App = { __vue_app__: { config: { globalProperties: { $pinia: { _s: Map<string, { setActiveCharacter: (name: string) => void }> } } } } };
+        const root = Array.from(win.document.querySelectorAll("*")).find((el) => "__vue_app__" in el) as unknown as App;
+        const store = root.__vue_app__.config.globalProperties.$pinia._s.get("character")!;
+        for (const name of ["Galbrena", "Zani", "Augusta", "Cartethyia"]) {
+          store.setActiveCharacter(name);
+          await new Promise((next) => setTimeout(next, 40));
+        }
+      });
+      cy.wait(2500);
+      rotation();
+      cy.get(HERO).filter(":visible").should("have.text", before);
+    });
+  });
+
   it("asks before Reset takes an echo off", () => {
     cy.viewport(1440, 900);
     cy.visit("/?screen=echoes", v3(1, {}, true));

@@ -38,6 +38,9 @@
       Your own sequences, weapons and refinements. Anyone not set up runs at S0 with R1, except 4-stars and Rover forms at
       S6<template v-if="cost?.freeS2.length"> and {{ cost.freeS2.join(", ") }} at S2</template>.
     </p>
+    <p v-else-if="hasAccount && kind === 'value'" class="wt-riley-note" data-test-riley-tier-note>
+      Everyone at the same investment, not your own builds. For those, press My account.
+    </p>
     <slot v-if="!failed" name="extra" />
     <SegControl v-if="views.length" v-model="view" block class="wt-riley-views" :options="viewOptions" :label="viewsLabel" data-test-riley-views />
     <slot v-if="!failed" name="answer" :view="view" :busy="run.state === 'working'" />
