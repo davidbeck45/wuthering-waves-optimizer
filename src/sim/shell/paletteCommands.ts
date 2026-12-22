@@ -174,7 +174,7 @@ export function commandItems(s: PaletteSources, displayName: NameOf): PaletteIte
   if (target.character) {
     const c = s.characters.find((x) => x.key === target.character)!;
     context.push(...characterCommands(c.key, c.name, "context").filter(notHere));
-    context.push({ key: `context:character:${c.key}:ask`, group: "context", order: 0, title: `Ask Claude how to raise ${c.name}'s damage`, subtitle: "Answered from your account with the app's engine", keywords: ["claude", "ai", "ask", "improve", "help"], icon: ICON.sparkle, run: { kind: "ask", question: `How can I raise ${c.name}'s damage on my account? What should I change first?` } });
+    context.push({ key: `context:character:${c.key}:ask`, group: "context", order: 0, title: `Ask Claude how to raise ${c.name}'s damage`, subtitle: "Answered from your account with this app's calculator", keywords: ["claude", "ai", "ask", "improve", "help"], icon: ICON.sparkle, run: { kind: "ask", question: `How can I raise ${c.name}'s damage on my account? What should I change first?` } });
   }
   if (target.team) context.push(...teamCommands(target.team, displayName, "context").filter(notHere));
 

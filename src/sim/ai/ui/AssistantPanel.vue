@@ -101,7 +101,7 @@
               </div>
               <h3 class="text-base font-semibold">Ask about your account</h3>
               <p class="mt-1 max-w-[19rem] text-sm leading-relaxed text-base-content/65">
-                Answers use the app's own engine on your builds and teams. Claude can read your data, never change it.
+                Answers use this app's own calculator on your builds and teams. Claude can read your data, never change it.
               </p>
               <div class="mt-5 w-full space-y-2 text-left">
                 <div class="px-1 text-xs font-semibold text-base-content/60">{{ suggestionHeading }}</div>

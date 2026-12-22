@@ -154,6 +154,7 @@ import { modelAveragePity, type PoolPity } from "../pity";
 import { kindOfResourceId, poolOf } from "../pools";
 import { normalizeItemName, resolveItem } from "../items";
 import { useConfirm } from "../../../composables/useConfirm";
+import { useToast } from "../../../composables/useToast";
 import ConveneImportPanel from "./ConveneImportPanel.vue";
 import ConvenePoolCard from "./ConvenePoolCard.vue";
 import ConveneItemIcon from "./ConveneItemIcon.vue";
@@ -184,6 +185,7 @@ watch(player, (p) => {
   if (!p) importOpen.value = true;
 });
 const { confirm } = useConfirm();
+const { showToast } = useToast();
 
 const modelAvg = modelAveragePity();
 
@@ -322,8 +324,9 @@ async function askDelete(): Promise<void> {
     { title: "Delete this Convene history?", confirmLabel: "Delete", variant: "error" },
   );
   if (!yes) return;
-  removePlayer(p.playerId);
+  const saved = removePlayer(p.playerId);
   importOpen.value = false;
+  if (!saved) showToast("This browser wouldn't save the change, so this history is back after a reload.", "error", 9000);
 }
 
 async function askReset(): Promise<void> {

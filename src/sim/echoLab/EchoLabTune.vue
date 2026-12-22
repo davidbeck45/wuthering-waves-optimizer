@@ -5,7 +5,7 @@
       <!-- the tile's and the tab's count: the echoes nobody can slot, listed at the end, are among them -->
       <span class="badge badge-ghost" data-test-echo-lab-tune-count>{{ rows.length + noSlot.length }}</span>
       <EchoLabPopover id="tune" label="How Tune or Feed is worked out" align="left">
-        <p>For an echo with fewer than five substat lines, the lines still to come are rolled out in full: every combination when there are few enough, otherwise a seeded simulation (the same answer every time). Each outcome is scored by the damage engine with the echo in the slot of the resonator who wears it, or, when nobody wears it, of its most promising owner.</p>
+        <p>For an echo with fewer than five substat lines, the lines still to come are rolled out in full: every combination when there are few enough, otherwise a seeded simulation (the same answer every time). Each outcome is scored by the calculator with the echo in the slot of the resonator who wears it, or, when nobody wears it, of its most promising owner.</p>
         <p><b>Chance to upgrade</b> is the share of outcomes that beat the echo in that slot today. The bar shows the 10th to 90th percentile of the gain, the tick the median, the diamond the echo as it is now.</p>
         <ul class="list-disc space-y-1 pl-4">
           <li v-for="a in assumptions" :key="a">{{ a }}</li>

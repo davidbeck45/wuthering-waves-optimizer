@@ -223,7 +223,7 @@
             <span class="flex-1">How to read this table</span>
           </button>
           <RouterLink to="/my-rankings" class="wt-opt" data-test-rankings-menu-my-rankings @click="open = null">
-            <span class="flex-1">My roster rankings <span class="block text-xs opacity-60">your resonators on this app's engine</span></span>
+            <span class="flex-1">My roster rankings <span class="block text-xs opacity-60">your resonators in this app's calculator</span></span>
             <span aria-hidden="true">▸</span>
           </RouterLink>
           <a href="https://github.com/Riley31415/wuwa_calc" target="_blank" rel="noopener" class="wt-opt" data-test-rankings-menu-credit>

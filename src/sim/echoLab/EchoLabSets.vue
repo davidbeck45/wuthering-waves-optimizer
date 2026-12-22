@@ -3,7 +3,7 @@
     <div class="flex flex-wrap items-center gap-2">
       <h2 class="text-base font-semibold">Set lab</h2>
       <EchoLabPopover id="sets" label="How the Set lab is worked out" align="left">
-        <p>The optimizer answers what you can build from what you own, which depends on what dropped. This answers what a set is worth to the resonator. The resonator's five echoes stay exactly as they are. Every Sonata layout the game allows (5-piece, 3 + 2, 2 + 2, the 1-piece and the smaller ones) is put on those same echoes, and the damage engine scores each on the resonator's best rotation.</p>
+        <p>The optimizer answers what you can build from what you own, which depends on what dropped. This answers what a set is worth to the resonator. The resonator's five echoes stay exactly as they are. Every Sonata layout the game allows (5-piece, 3 + 2, 2 + 2, the 1-piece and the smaller ones) is put on those same echoes, and the calculator scores each on the resonator's best rotation.</p>
         <p><b>Own damage</b> is against the layout worn today, which reads ±0. <b>Team damage</b> re-scores the resonator's strongest team you can field, as My account does.</p>
         <ul class="list-disc space-y-1 pl-4">
           <li v-for="a in SET_LAB_ASSUMPTIONS" :key="a">{{ a }}</li>

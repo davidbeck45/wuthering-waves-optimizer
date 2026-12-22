@@ -105,7 +105,7 @@ describe("one team, one number", () => {
     cy.get(`[data-test-palette-item="context:team:${TEAM_ID}:share"]`).click();
     cy.get("dialog[open]", LAZY).should("contain.text", `Share team · ${ONE_NAME}`).and("not.contain.text", "wuwa_calc Aemeath").and("not.contain.text", "(wuwa_calc)");
     // the card carries this app's number; /rotation shows wuwa_calc's: the sheet says so once the engine has scored it
-    cy.get("[data-test-share-engine-note]", ENGINE).should("be.visible").and("contain.text", "this app's engine");
+    cy.get("[data-test-share-engine-note]", ENGINE).should("be.visible").and("contain.text", "this app's calculator");
     // each resonator's real sequence and rank, not the tier the rotation was generated for (batch 31)
     cy.get("[data-test-share-team-card]").should("contain.text", ONE_NAME).and("contain.text", "Everbright PolestarR5").and("not.contain.text", "main DPS S6R5");
     cy.get("dialog[open] h3").should(($h) => expect($h[0]!.getBoundingClientRect().height, "sheet title lines").to.be.lessThan(80));
@@ -159,7 +159,7 @@ describe("one team, one number", () => {
     cy.get("[data-test-rankings-basis]").should("contain.text", "with your own echoes");
     cy.get("[data-test-rankings-own-echoes]").should("not.exist");
     cy.get("[data-test-rankings-beta]").click();
-    cy.get("[data-test-rankings-basis-why]").should("contain.text", "echoes each resonator wears").and("contain.text", "this app's engine");
+    cy.get("[data-test-rankings-basis-why]").should("contain.text", "echoes each resonator wears").and("contain.text", "this app's calculator");
     cy.get("[data-test-rankings-beta]").click();
     // Riley's heading in words, each figure's seconds called a loop
     cy.get(".skittle-root .tgrid .c.dprhead", ENGINE).should("have.text", "Avg damage / rotation");

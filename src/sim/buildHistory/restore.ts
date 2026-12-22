@@ -107,7 +107,7 @@ export function planRestore(charId: string, version: HistoryVersion, account: Re
   }
   if (version.buildName !== targetBuildName) notes.push(`This version was saved from the build “${version.buildName}”; it is written into “${targetBuildName}”, the build ${name} wears now.`);
   else notes.push(`Written into “${targetBuildName}”, the build ${name} wears now. Other builds are not touched.`);
-  if (diff?.characterNotes.length) notes.push(`${diff.characterNotes.join(", ")}: level and talents belong to the character, so today's stay.`);
+  if (diff?.characterNotes.length) notes.push(`${diff.characterNotes.join(", ")}: level and talents belong to the resonator, so today's stay.`);
   // a character with no weapon and no echoes today has no build to keep (recordVersion stores nothing for them)
   if (hasBuild(record)) notes.push("The build as it is now is saved to the history first (“Before a restore”).");
   return {

@@ -3,7 +3,7 @@
     <div class="flex flex-wrap items-center gap-1">
       <span class="text-xs font-semibold text-base-content/80">How good is this roll</span>
       <EchoLabPopover id="quality" label="How good is this roll" align="left">
-        <p>Every echo of its kind it could have been at the same level (its set, cost and main stat, with the same number of substat lines rolled at random) is scored by the damage engine on the owner's best rotation, and compared with yours.</p>
+        <p>Every echo of its kind it could have been at the same level (its set, cost and main stat, with the same number of substat lines rolled at random) is scored by the calculator on the owner's best rotation, and compared with yours.</p>
         <p><b>Hope for</b> tries each substat it can still roll, at every value, on top of the lines it has.</p>
         <ul class="list-disc space-y-1 pl-4">
           <li v-for="a in assumptions" :key="a">{{ a }}</li>

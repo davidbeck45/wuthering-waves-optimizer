@@ -1,6 +1,6 @@
 <template>
   <p role="note" lang="en" class="text-sm leading-snug text-base-content/85 px-1" data-test-backup-kept-note>
-    <span class="font-semibold">Kept:</span> the build each character wears now is saved first in
+    <span class="font-semibold">Kept:</span> the build each resonator wears now is saved first in
     <RouterLink to="/build-history" class="link font-semibold" data-test-backup-kept-note-link>Build history</RouterLink>
     ("Before a Settings import"), with its five echoes, to restore from there.
     <span class="font-semibold">Not kept:</span> their other saved builds, levels and talents, your other echoes and your

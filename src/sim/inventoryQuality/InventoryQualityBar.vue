@@ -5,7 +5,7 @@
       <EchoLabPopover id="inventory-quality" label="Echo Lab in your inventory" align="left">
         <p><b>Keep</b>: a build gains from it, someone wears it, or it is worth levelling. <b>Spare</b>: nobody needs it now, but it is close to what a build wears or has good substats. <b>Feed</b>: no build you have gains from it.</p>
         <p><b>Top 4% roll</b>: only 4 in 100 echoes of its kind (same set, cost and main stat, as many substat lines rolled at random) do more damage on its owner's best rotation. <b>at +15</b>: still being tuned, so compared with +15 echoes.</p>
-        <p class="opacity-80">A quick estimate, priced by the damage engine with this echo in the slot. Echo Lab's detail scores every outcome; once you have opened an echo there, its chip shows that exact figure. The two usually agree within 2 points.</p>
+        <p class="opacity-80">A quick estimate, priced by the calculator with this echo in the slot. Echo Lab's detail scores every outcome; once you have opened an echo there, its chip shows that exact figure. The two usually agree within 2 points.</p>
         <p class="opacity-80"><b>Feed candidates</b>, then tick an echo, <b>Select all</b> and <b>Mark trash</b>: every candidate is marked as trash in one go. Check the list first.</p>
         <p class="opacity-80"><b>Finish these first</b> and <b>Duplicates</b> keep their own order while they are on, whatever the sort says.</p>
       </EchoLabPopover>

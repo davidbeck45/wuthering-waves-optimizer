@@ -29,7 +29,7 @@
           <p class="text-xs text-base-content/75 max-sm:line-clamp-2 sm:truncate" :title="current.rotationName">{{ compact(current.base) }} avg per rotation · {{ current.rotationName }}</p>
         </div>
         <EchoLabPopover id="reroll" label="How the re-roll advice is worked out">
-          <p>Each line's <b>worth</b> is the damage the build loses without it. <b>Fresh</b> is what a brand-new random line in its place is worth on average: every open stat at every tier, weighted by Kuro's published tier odds, scored by the damage engine.</p>
+          <p>Each line's <b>worth</b> is the damage the build loses without it. <b>Fresh</b> is what a brand-new random line in its place is worth on average: every open stat at every tier, weighted by Kuro's published tier odds, scored by the calculator.</p>
           <p>A line worth less than a fresh roll is worth re-rolling. The plans lock the most valuable lines and re-roll the rest; you keep the old lines when the new ones are worse.</p>
           <ul class="list-disc space-y-1 pl-4">
             <li v-for="a in REROLL_ASSUMPTIONS" :key="a">{{ a }}</li>

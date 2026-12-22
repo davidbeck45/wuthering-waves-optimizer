@@ -78,7 +78,7 @@ export function summaryText(c: Comparison): string {
 }
 
 /** Under the stock teams an app update added to the list or took off it: whose list it is. */
-export const STOCK_BY_UPDATE_TEXT = "The app's own list of stock teams changed with the update. Your characters, builds and saved teams did not.";
+export const STOCK_BY_UPDATE_TEXT = "The app's own list of stock teams changed with the update. Your resonators, builds and saved teams did not.";
 
 export type Stale =
   /** the app was updated since the last ranking this browser saw */

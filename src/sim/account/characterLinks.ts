@@ -37,7 +37,7 @@ export function characterLinks(key: string, owned: boolean, opts: CharacterLinkO
     all.push({ id: "rotation", label: "Rotation cue card", why: "this team's rotation one swap per line, at your account", to: rotationPath({ kind: "chars", chars: [...playable] }) });
   }
   if (owned) {
-    all.push({ id: "cost", label: "Cost to max", why: "every material left for the character, the weapon and the skills", to: `/account?focus=${enc(key)}&section=cost` });
+    all.push({ id: "cost", label: "Cost to max", why: "every material left for the resonator, the weapon and the skills", to: `/account?focus=${enc(key)}&section=cost` });
     all.push({ id: "weapons", label: "Weapon value", why: "what the signature and each refinement add on your build", to: `/weapons?focus=${enc(key)}` });
     all.push({ id: "echo-lab", label: "Re-roll advisor", why: "which of their echoes to tune further, from Echo Lab", to: `/echo-lab?tab=reroll&character=${enc(key)}` });
   }

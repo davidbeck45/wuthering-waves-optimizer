@@ -354,8 +354,8 @@ describe("a Delete reaches the other tabs, and a check that ends after it", () =
 describe("the words say what the rules do", () => {
   const all = [DELETE_CARD_TEXT, DELETE_CONFIRM_TEXT, ...DELETE_CONFIRM_ITEMS].join(" ");
 
-  it("names what goes: characters, builds, echoes, teams, Build history, Undo, the checks", () => {
-    for (const word of ["characters", "builds", "echoes", "teams", "Build history", "Undo", "automatic backups", "saved results", "Energy", "Tower", "Ask chat"]) expect(all).toContain(word);
+  it("names what goes: resonators, builds, echoes, teams, Build history, Undo, the checks", () => {
+    for (const word of ["resonators", "builds", "echoes", "teams", "Build history", "Undo", "automatic backups", "saved results", "Energy", "Tower", "Ask chat"]) expect(all).toContain(word);
     expect(DELETE_CARD_TEXT).toContain("automatic backups");
     expect(DELETE_CONFIRM_TEXT).toMatch(/cannot be undone/);
     expect(DELETE_CONFIRM_TEXT).toMatch(/download a copy first/);

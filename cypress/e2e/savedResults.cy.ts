@@ -441,7 +441,7 @@ describe("saved results", () => {
     cy.visit("/settings");
     cy.get("[data-test-saved-results]").should("be.visible");
     cy.get("[data-test-saved-results-usage]").should("contain.text", "saved result");
-    cy.get("[data-test-saved-results-list]").should("contain.text", "Roster rankings");
+    cy.get("[data-test-saved-results-list]").should("contain.text", "My roster rankings");
     cy.get("[data-test-saved-results-clear]").should("be.enabled").click();
     cy.get("[data-test-saved-results-usage]").should("contain.text", "Cleared");
     savedCount("ranking").should("eq", 0);

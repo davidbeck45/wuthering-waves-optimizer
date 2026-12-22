@@ -32,7 +32,7 @@
         <p>
           <span class="font-semibold">Who wears what doesn't change.</span>
           New echoes go into your inventory unequipped<template v-if="wornNewCount">, including the
-          {{ wornNewCount }} the scan saw on a character</template>. Nothing is removed from your inventory.
+          {{ wornNewCount }} the scan saw on a resonator</template>. Nothing is removed from your inventory.
         </p>
         <p v-if="mapped.skipped.length" class="text-warning">
           {{ pluralEchoes(mapped.skipped.length) }} in the file couldn't be read and aren't counted here (they're listed

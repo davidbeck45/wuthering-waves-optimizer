@@ -61,13 +61,13 @@
             <button type="button" class="btn btn-primary min-h-11" :disabled="!valid || saving" data-test-rlog-save="kept" @click="submit('kept')">I kept the new lines</button>
             <button type="button" class="btn min-h-11" :disabled="!valid || saving" data-test-rlog-save="discarded" @click="submit('discarded')">I discarded them</button>
           </div>
-          <p v-if="saving" class="text-xs text-base-content/75" aria-live="polite">Measuring the new lines with the damage engine…</p>
+          <p v-if="saving" class="text-xs text-base-content/75" aria-live="polite">Measuring the new lines with the calculator…</p>
         </div>
 
         <div v-else class="space-y-2 px-4 py-3 text-sm" data-test-rlog-done aria-live="polite">
           <p class="font-semibold">Logged: {{ done.entry.result === "kept" ? "you kept the new lines" : "you discarded them" }}, {{ done.entry.cost }} Transducer{{ done.entry.cost === 1 ? "" : "s" }}.</p>
-          <p v-if="done.entry.measured != null" data-test-rlog-measured>The new lines: {{ signedPct(done.entry.measured, 2) }} {{ measureScale(characterName(advice.characterId), done.entry.erNeed) }}, against the lines before (the damage engine's own score).</p>
-          <p v-else class="opacity-80">The damage engine could not score the new lines; the try is logged without a measure.</p>
+          <p v-if="done.entry.measured != null" data-test-rlog-measured>The new lines: {{ signedPct(done.entry.measured, 2) }} {{ measureScale(characterName(advice.characterId), done.entry.erNeed) }}, against the lines before (the calculator's own score).</p>
+          <p v-else class="opacity-80">The calculator could not score the new lines; the try is logged without a measure.</p>
           <template v-if="done.writable">
             <p v-if="!skipped" data-test-rlog-will-write>When you close this, {{ echoName(advice.echo) }} in your inventory takes the new lines and the Echo Lab reads your account again. "Your re-rolls" below keeps an Undo.</p>
             <p v-else class="opacity-80" data-test-rlog-skipped>The echo keeps its old lines; the try stays in the log.</p>

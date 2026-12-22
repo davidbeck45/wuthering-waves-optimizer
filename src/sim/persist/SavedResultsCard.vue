@@ -41,7 +41,7 @@ import { computed, onMounted, ref } from "vue";
 import { SAVED_RESULTS_CAP, savedResults, type SavedUsage } from "./savedResults";
 
 const LABELS: Record<string, string> = {
-  ranking: "Roster rankings",
+  ranking: "My roster rankings",
   investPlan: "What to invest in next",
   echoLab: "Echo Lab",
   echoLabReroll: "Echo Lab re-roll advice",

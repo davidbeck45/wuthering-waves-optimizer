@@ -117,7 +117,7 @@ import "../phone-tables.css";
 // each page sets its own tab title (Ryan's #672)
 useDocumentTitle(
   "My roster rankings — Wuthering Waves Calculator & Optimizer",
-  "Your own characters and teams ranked by the calculator's engine on your real builds, with what-if sequences, weapons and substat weights.",
+  "Your own resonators and teams ranked by the calculator on your real builds, with what-if sequences, weapons and substat weights.",
 );
 // `?focus=<id>&tab=substats|whatif|rotations` (from /account's drawer) opens that row on that tab once it is scored
 const route = useRoute();

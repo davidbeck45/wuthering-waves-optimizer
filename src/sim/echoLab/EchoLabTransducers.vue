@@ -7,7 +7,7 @@
           <p class="text-sm opacity-80">Your equipped echoes, by the damage one Transducer should add.</p>
         </div>
         <EchoLabPopover id="transducers" label="How the Transducer ranking is worked out">
-          <p>Each echo is read the way the Re-roll tab reads it: every way to keep lines (31 of them) on the wearer's best rotation, scored by the damage engine. A row stands on the plan that pays best per Transducer under your filters.</p>
+          <p>Each echo is read the way the Re-roll tab reads it: every way to keep lines (31 of them) on the wearer's best rotation, scored by the calculator. A row stands on the plan that pays best per Transducer under your filters.</p>
           <ul class="list-disc space-y-1 pl-4">
             <li v-for="a in assumptions" :key="a">{{ a }}</li>
           </ul>

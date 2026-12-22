@@ -179,7 +179,7 @@
         </p>
         <Fold card class="wv-help">
           <ul>
-            <li><b>Own</b>: average damage per rotation on the best rotation Roster rankings found for them, with only the weapon changed.</li>
+            <li><b>Own</b>: average damage per rotation on the best rotation My roster rankings found for them, with only the weapon changed.</li>
             <li>
               <b>Team</b>: the same on the strongest team you can field, so a support's weapon counts through the main DPS it buffs. Where you set a teammate's Team Buffs by hand, the new
               weapon's buff counts as switched on and the old one's as off.

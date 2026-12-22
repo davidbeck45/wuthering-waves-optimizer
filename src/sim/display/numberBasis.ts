@@ -9,11 +9,11 @@
 //    (/energy, /rotation, /endgame, /rankings, Sync my teams) plays its own frame-timed loop of the team.
 // 2. Units: this app counts damage per rotation (average: crit chance × crit damage folded in) and DPS only where the
 //    rotation has a duration (average ÷ duration). wuwa_calc counts DPS; /rankings' DPR is one rotation's damage,
-//    averaged over his four.
+//    averaged over the fight's four.
 // 3. Average, never non-crit, unless the figure says so: the Teams editor's share bar, its header and the Summary pie
 //    all split average damage.
-// 4. Substats: this app always runs the echoes each character wears. wuwa_calc runs a spread, named beside every
-//    figure: your own echoes (/energy, /rotation, /endgame, Build my team; ChemX32 for a character with none), or the
+// 4. Substats: this app always runs the echoes each resonator wears. wuwa_calc runs a spread, named beside every
+//    figure: your own echoes (/energy, /rotation, /endgame, Build my team; ChemX32 for a resonator with none), or the
 //    /rankings bar's Substats choice (Riley's ChemX32 by default, High Invest, or My builds) — Sync my teams too.
 // 5. Enemy: level 100 at 20 % resistance (Riley's target) for /my-rankings, /account, share cards and wuwa_calc; the
 //    Teams page and the calculator use each team's or character's own enemy settings.
@@ -53,21 +53,21 @@ export function spreadSentence(mode: string | null | undefined): string {
 export function rankingsMineNote(mode: string | null | undefined, short = false): string {
   const s = spreadOf(mode);
   if (short) {
-    if (s === "mine") return "Your own echoes, as Energy check and Rotation run them. /account counts this app's engine, per rotation.";
+    if (s === "mine") return "Your own echoes, as Energy check and Rotation run them. My account counts in this app's calculator, per rotation.";
     return `${s === "high" ? "High Invest" : "ChemX32"} substats, not your echoes: pick My builds above to match Energy check and Rotation.`;
   }
   const base = `wuwa_calc at your sequences, weapons and refinements, on ${spreadSentence(s)}.`;
-  if (s === "mine") return `${base} Energy check and Rotation run the same; /account and My roster rankings use this app's engine, per rotation.`;
+  if (s === "mine") return `${base} Energy check and Rotation run the same; My account and My roster rankings use this app's calculator, per rotation.`;
   return `${base} Pick My builds under Substats for your own echoes, as Energy check and Rotation run them.`;
 }
 
 /** Why one team has two damage figures: this app's engine vs wuwa_calc. */
 export const WHY_ENGINES_DIFFER =
-  "This app's engine plays the team's saved action list on your builds and counts damage per rotation; wuwa_calc plays its own frame-timed loop of the team and counts damage per second. Both use your account, but they are two different simulations, so their figures for one team differ.";
+  "This app's calculator plays the team's saved action list on your builds and counts damage per rotation; wuwa_calc plays its own frame-timed loop of the team and counts damage per second. Both use your account, but they are two different simulations, so their figures for one team differ.";
 
 /** The share sheet's note when it opens over a wuwa_calc page (/rotation, /energy, /endgame, /rankings). */
 export const SHARE_ENGINE_NOTE =
-  "The card's number is this app's engine on the team's saved rotation (as on the Teams page), not wuwa_calc's figure on the page behind this sheet.";
+  "The card's number comes from this app's calculator, on the team's saved rotation (as on the Teams page). It is not wuwa_calc's figure on the page behind this sheet.";
 
 /** Paths whose figures are wuwa_calc's (rule 1). */
 export const WUWA_CALC_PATHS: readonly string[] = ["/rotation", "/energy", "/endgame", "/rankings"];

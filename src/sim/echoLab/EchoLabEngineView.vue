@@ -49,7 +49,7 @@
           </div>
           <p class="mt-1 text-[0.7rem] leading-snug text-base-content/75">{{ score !== null ? "100% = a realistic spread, 200% = perfect rolls" : view.benchmarkNote }}</p>
           <p v-if="erLine" class="mt-1 text-[0.7rem] leading-snug" :class="erLine.short ? 'el-er-short' : 'opacity-70'" data-test-echo-lab-engine-er>{{ erLine.text }}</p>
-          <p v-if="score !== null" class="mt-1 text-[0.7rem] leading-snug text-base-content/75" data-test-echo-lab-engine-vs-build-score>Not the Build Score above: that rates substats against a weight table, this runs the damage engine on your best rotation.</p>
+          <p v-if="score !== null" class="mt-1 text-[0.7rem] leading-snug text-base-content/75" data-test-echo-lab-engine-vs-build-score>Not the Build Score above: that rates substats against a weight table, this runs the calculator on your best rotation.</p>
         </div>
 
         <!-- re-roll first: the same pick as the Echo Lab's re-roll tab -->

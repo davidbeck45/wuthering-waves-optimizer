@@ -12,7 +12,7 @@
         bonus). Press its heading for Account DPR, the packed teams' damage per rotation added up. Every Matrix Buff is on,
         with ChemX32 substats, against an enemy at level 100 with 20% resistance. Damage only. A figure that is a link
         opens the team that earns it.</p>
-      <p>The Pull advisor answers for one resonator at a time, on the app's own engine with your real builds and echoes.
+      <p>The Pull advisor answers for one resonator at a time, in this app's own calculator with your real builds and echoes.
         This page ranks everyone at once, at a fixed Team Cost or at your sequences and weapons.</p>
     </template>
     <template #extra>

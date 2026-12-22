@@ -297,7 +297,7 @@ export function rankPalette(query: string, items: readonly PaletteItem[], option
   }
   const out: PaletteItem[] = order.flatMap((g) => byGroup.get(g)!);
   if (options.ask !== false) {
-    const ask: PaletteItem = { key: "ask", group: "ask", title: `Ask Claude: ${q}`, subtitle: "Answered from your account with the app's engine", icon: ICON.sparkle, run: { kind: "ask", question: q } };
+    const ask: PaletteItem = { key: "ask", group: "ask", title: `Ask Claude: ${q}`, subtitle: "Answered from your account with this app's calculator", icon: ICON.sparkle, run: { kind: "ask", question: q } };
     // Last whenever something here answers, a question too: "who to pull" and "how to play" name pages that answer them
     // for free, and Enter must not send them to an outside service (batch 31, journeys-10). First only when nothing
     // matches well: a name with a letter left out still names its row.

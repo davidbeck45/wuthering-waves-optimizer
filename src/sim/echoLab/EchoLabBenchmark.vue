@@ -3,14 +3,14 @@
     <div class="flex flex-wrap items-center gap-2">
       <h2 class="text-base font-semibold">Build benchmark</h2>
       <EchoLabPopover id="benchmark" label="What the benchmark score means" align="left">
-        <p>Your echo substats, measured against three builds the damage engine makes for the same resonator: same weapon, chains, main stats, sets and main echo, on the same best rotation.</p>
+        <p>Your echo substats, measured against three builds the calculator makes for the same resonator: same weapon, chains, main stats, sets and main echo, on the same best rotation.</p>
         <ul class="space-y-1.5">
           <li><b>0%, B (blank):</b> every substat line removed.</li>
           <li><b>100%, R (reference):</b> a realistic spread, Riley31415's ChemX32 from wuwa_calc: 5 / 5 / 2 / 2 / 2 median rolls on Crit Rate, Crit DMG and the three stats this build values most, plus one median roll of every other stat.</li>
           <li><b>200%, P (perfect):</b> 25 best-tier rolls, each placed where the engine gains most, at most one line of a stat per echo.</li>
         </ul>
         <p>Score = (D − B) / (R − B) below the reference, 1 + (D − R) / (P − R) above it, where D is your build.</p>
-        <p>Compare builds of one resonator, not resonators with each other. Team buffs are worth nothing to a damage engine, so supports read low. Energy Regen is a floor: up to the need wuwa_calc measures in the resonator's saved teams and the teams you marked as played (the Energy check) every build scores damage × (1 − ER deficit), and the reference spends its ER rolls there first.</p>
+        <p>Compare builds of one resonator, not resonators with each other. Team buffs are worth nothing in one resonator's damage, so supports read low. Energy Regen is a floor: up to the need wuwa_calc measures in the resonator's saved teams and the teams you marked as played (the Energy check) every build scores damage × (1 − ER deficit), and the reference spends its ER rolls there first.</p>
       </EchoLabPopover>
       <div class="ml-auto flex items-center gap-2">
         <button type="button" class="btn btn-sm" :disabled="status.running" data-test-echo-lab-benchmark-run @click="emit('run', true)">

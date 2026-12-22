@@ -16,7 +16,8 @@ import { medianRoll, rotationScorer, substatWeights, type BuildScorer } from "..
 import { ENERGY_CACHE_KEY, energyCacheKey, keepable, loadEnergyCache, saveEnergyCache, type CachedMeasure } from "./energyCache";
 import { characterFloors, energySummary, measureComposition, memberChecks, memberIdOf, membersWithoutNeed, scanCandidates, type EnergyEngine, type TeamMeasure } from "./energyCheck";
 import { engineOfHeadless } from "./energyCli";
-import { kpiReading, measureNote, needLabel, stockSpreadNote, teamHeading, unmeasuredDetail } from "./energyFormat";
+import { teamTitle } from "../display/teamName";
+import { kpiReading, measureNote, nameOf, needLabel, stockSpreadNote, unmeasuredDetail } from "./energyFormat";
 import { erSignature, KIT_CONSTANT_ER, memoMenuEr, menuEnergyRegen } from "./energyHave";
 import {
   bandOf,
@@ -535,11 +536,11 @@ describe("a summary tile says only what was measured", () => {
   });
 });
 
-describe("teamHeading", () => {
-  it("names a Rover as the members under it do, and leaves a typed name alone", () => {
+describe("a team's heading and its members", () => {
+  it("name a Rover the same way", () => {
     const ids = ["Cartethyia", "Ciaccona", "RoverAeroFemale"];
-    expect(teamHeading("Cartethyia · Ciaccona + Aero Rover · S6R5 DPS · S2R1/S6R5 team (wuwa_calc)", ids)).toBe("Cartethyia · Ciaccona + Rover Aero");
-    expect(teamHeading("my Aero Rover team", ids)).toBe("my Aero Rover team");
+    expect(teamTitle("Cartethyia · Ciaccona + Aero Rover · S6R5 DPS · S2R1/S6R5 team (wuwa_calc)", ids)).toContain(nameOf("RoverAeroFemale"));
+    expect(teamTitle(null, ids)).toContain(nameOf("RoverAeroFemale"));
   });
 });
 

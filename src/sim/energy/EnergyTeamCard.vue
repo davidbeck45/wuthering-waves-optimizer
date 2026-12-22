@@ -11,7 +11,7 @@
       @click="view.checks && (chosen = !unfolded)">
       <TeamFaces class="en-card__faces" :ids="view.characterIds" :size="34" :dots="false" aria-hidden="true" />
       <span class="en-card__titles">
-        <span class="en-card__title" role="heading" aria-level="3" :title="view.name">{{ teamHeading(view.name, view.characterIds) }}</span>
+        <span class="en-card__title" role="heading" aria-level="3" :title="view.name">{{ teamTitle(view.name, view.characterIds) }}</span>
         <span v-if="view.energy" class="en-card__meta"><span class="plus-num">{{ intText(view.energy.total) }}</span> DPS in wuwa_calc on your echoes{{ stockSpreadNote(view.energy.members) }}</span>
       </span>
       <span v-if="shortCount" class="plus-tag plus-tag--error en-card__badge" data-test-energy-team-short>{{ shortCount }} short</span>
@@ -90,6 +90,7 @@
 // with nothing to fix is one line until it is opened (seven teams were 12.9 phone screens: batch 31). Loading, failed and
 // not-measured states say why and what to do.
 import { computed, ref } from "vue";
+import { teamTitle } from "../display/teamName";
 import { TRY_AGAIN } from "../display/terms";
 import TeamFaces from "../ui/TeamFaces.vue";
 import { characterPortraitUrl } from "../../characters/characters";
@@ -102,7 +103,7 @@ import { explainEnergyTeam } from "../ai/explain/explainPayloads";
 import { buildTeamLinkOf } from "../teamLinks/teamLinks";
 import TeamPlusLinks from "../teamLinks/TeamPlusLinks.vue";
 import { buffCeilingNote, erBuffCeiling, type BuffCeilingNote } from "./buffCeiling";
-import { gearText, holdsBackText, intText, measureNote, meterTop, nameOf, needLabel, stockSpreadNote, teamHeading } from "./energyFormat";
+import { gearText, holdsBackText, intText, measureNote, meterTop, nameOf, needLabel, stockSpreadNote } from "./energyFormat";
 import type { TeamView } from "./useEnergyNeeds";
 import "./energy.css";
 

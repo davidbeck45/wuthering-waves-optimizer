@@ -254,7 +254,7 @@
 
     <Fold card class="mt-6" data-test-convene-advisor-assumptions>
       <ul class="convene-method">
-        <li><b>Damage</b> is {{ OWN_ENGINE }} on your saved build, on the best rotation among your saved ones, the presets and the wuwa_calc loops, as on Roster rankings. Enemy: level 100, 20% resistance. It is one resonator's rotation damage, not a whole team's.</li>
+        <li><b>Damage</b> is {{ OWN_ENGINE }} on your saved build, on the best rotation among your saved ones, the presets and the wuwa_calc loops, as on My roster rankings. Enemy: level 100, 20% resistance. It is one resonator's rotation damage, not a whole team's.</li>
         <li><b>A sequence</b> switches on that node and scores the same rotation again. <b>A signature weapon</b> you don't use yet is shown with its passive at full stacks; "stats only" is the same weapon with the passive off. A refinement of the weapon you use keeps your own passive settings.</li>
         <li><b>Cost</b> uses the odds page's pity curve (about 54.1 pulls to any 5★, 81.15 to a featured one from zero), your pity and guarantee, and a 50/50 on every later copy of a resonator. 160 Astrite a pull. The average is exact.</li>
         <li><b>Not counted:</b> 4★s, Afterglow Coral and the Wavebands it buys, what a copy does for teammates, and anything that is not damage. For a resonator you don't own, <b>Check … on my account</b> asks wuwa_calc what one copy would add to your teams, in its own DPS.</li>

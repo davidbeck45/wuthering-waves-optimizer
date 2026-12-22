@@ -3,7 +3,7 @@
     <div class="flex flex-wrap items-center gap-2">
       <h2 class="text-base font-semibold">Tuner plan</h2>
       <EchoLabPopover id="plan" label="How the Tuner plan is worked out" align="left">
-        <p>Every echo you own that has not rolled all five substat lines is rolled out in full (every outcome when there are few enough, else a seeded simulation) and scored by the damage engine on its owner's best rotation: where it sits when someone wears it, else in its most promising owner's slot, as Tune or Feed does.</p>
+        <p>Every echo you own that has not rolled all five substat lines is rolled out in full (every outcome when there are few enough, else a seeded simulation) and scored by the calculator on its owner's best rotation: where it sits when someone wears it, else in its most promising owner's slot, as Tune or Feed does.</p>
         <p><b>Expected gain</b> counts a spare echo only when it ends up beating the echo in that slot. The plan goes from the most expected damage per Tuner down, and takes each echo while what is left still pays for it.</p>
         <ul class="list-disc space-y-1 pl-4">
           <li v-for="a in assumptions" :key="a">{{ a }}</li>
