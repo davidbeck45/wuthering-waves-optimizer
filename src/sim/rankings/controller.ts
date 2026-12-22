@@ -48,6 +48,7 @@ import { buildRotationList, type ReportLike, type RotList, type RotRunLike } fro
 import { rotationPath } from "../rotation/hash";
 import * as pool from "./rileyPool";
 import { ERROR_CARD, ERROR_CLOSED, dropErrorMessage, offerClose } from "./errorCard";
+import { writeText } from "../ui/liveText";
 import { importForPage, takeOffPage } from "./pageImports";
 import { appKeyOf } from "./rileyNames";
 import { soFarScheduler, type SoFarScheduler } from "./soFar";
@@ -121,6 +122,7 @@ let backLink!: HTMLElement;
 let overlay!: HTMLElement;
 let overlayStatus!: HTMLElement;
 let overlayCount!: HTMLElement;
+let overlayFill!: HTMLElement;
 
 /** phones: Riley's aside (his search and its gear / compare bubbles) is a sheet docked right under the toolbar, which
  *  shows only while it is open, as the sheet's header with ✕ (skittle-theme.css); the account bar's Search button opens
@@ -185,6 +187,7 @@ function useOverlay(el: HTMLElement): void {
   overlay = el;
   overlayStatus = el.querySelector<HTMLElement>(".status-text")!;
   overlayCount = el.querySelector<HTMLElement>(".progress-count")!;
+  overlayFill = el.querySelector<HTMLElement>(".progress-fill")!;
 }
 /** His loading.ts drives the one `#loading` it took when first imported. With Tier list or Roster value opened first in
  *  the tab, that is their box, which their `watchRankingsOverlay` swaps in for the one buildDom() made. This page went on
@@ -253,16 +256,18 @@ async function loadModules(): Promise<Mods> {
 
 /* ---------------------------------------------------------------------------------- overlay */
 // His loading.ts (overlayPhase, overlayNow, overlayHide, barReset, barProgress, showError) on the `#loading` built above;
-// its `paint()` is rileyPool.ts's (raced against a timeout). One plus change: while the docked "so far" box is up, the
-// count is that box's ("37 of 104" teams, showSoFar), and only the fill follows the rows.
+// its `paint()` is rileyPool.ts's (raced against a timeout). One plus change, barProgress: the count is written in place
+// (ui/liveText.ts), and while the docked "so far" box is up the count is that box's ("37 of 104" teams, showSoFar), and
+// only the fill follows the rows.
 const { paint, breathe } = pool;
 const overlayPhase = (text: string, now = false): void => mods!.loading.overlayPhase(text, now);
 const overlayNow = (text: string, rows = Infinity): Promise<void> => mods!.loading.overlayNow(text, rows);
 const overlayHide = (): void => mods!.loading.overlayHide();
 const barReset = (): void => mods!.loading.barReset();
 function barProgress(done: number, total: number): void {
-  mods!.loading.barProgress(done, total);
+  overlayFill.style.width = `${total ? (done / total) * 100 : 100}%`;
   if (soFar?.drawn) showSoFar();
+  else writeText(overlayCount, `${mods!.display.fmt(done)} / ${mods!.display.fmt(total)}`);
 }
 
 /* ------------------------------------------------------------------------------ the passes */
@@ -1421,8 +1426,8 @@ function paintSoFar(gen: number, done: number, total: number, mine: boolean): bo
 /** The docked overlay's line and the cards' heading, from `soFar`. */
 function showSoFar(): void {
   if (!soFar) return;
-  overlayStatus.textContent = soFar.mine ? "Solving teams at your account" : "Solving teams";
-  overlayCount.textContent = `${soFar.done} of ${soFar.total}`;
+  writeText(overlayStatus, soFar.mine ? "Solving teams at your account" : "Solving teams");
+  writeText(overlayCount, `${soFar.done} of ${soFar.total}`);
   rankingsSolving.value = { done: soFar.done, total: soFar.total, mine: soFar.mine };
 }
 
