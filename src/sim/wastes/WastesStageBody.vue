@@ -10,11 +10,15 @@
           <p class="wastes-half__label">{{ teamsLabel(half.enemies) }}</p>
           <ul v-if="teamsForHalf(teams.teams, half.enemies).length">
             <li v-for="t in teamsForHalf(teams.teams, half.enemies)" :key="t.id">
-              <RouterLink :to="cueOf(t.members)" class="wastes-team" :aria-label="`Cue card: ${teamLabel(t.members, t.members[0])}`" data-test-wastes-team>
+              <component
+                :is="t.cue ? RouterLink : 'div'"
+                v-bind="t.cue ? { to: cueOf(t.members), 'aria-label': `Cue card: ${teamLabel(t.members, t.members[0])}` } : {}"
+                class="wastes-team"
+                data-test-wastes-team>
                 <TeamFaces :ids="t.members" :size="30" aria-hidden="true" />
                 <span class="wastes-team__name">{{ teamLabel(t.members, t.members[0]) }}</span>
-                <span class="wastes-team__go" aria-hidden="true">Cue card</span>
-              </RouterLink>
+                <span v-if="t.cue" class="wastes-team__go" aria-hidden="true">Cue card</span>
+              </component>
             </li>
           </ul>
           <p v-else class="wastes-quiet">All your ranked teams deal it.</p>
@@ -49,6 +53,7 @@
 <script setup lang="ts">
 // Wuthering Tools+ — /wastes: what one stage holds: for each half what is listed there most, the player's own
 // teams for it (halfTeams.ts) and the enemies; then the stage's rule.
+import { RouterLink } from "vue-router";
 import { teamLabel } from "../display/names";
 import { teamPlusLinks } from "../teamLinks/teamLinks";
 import Fold from "../ui/Fold.vue";
@@ -125,7 +130,7 @@ function mixLine(enemies: readonly WastesEnemy[]): string {
   border-radius: 0.4rem;
   color: oklch(var(--bc));
 }
-.wastes-team:hover {
+a.wastes-team:hover {
   background: oklch(var(--bc) / 0.06);
 }
 .wastes-team__name {

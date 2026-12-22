@@ -15,6 +15,8 @@ export interface OwnTeam {
   members: string[];
   /** the attribute the main DPS deals */
   element: string;
+  /** wuwa_calc has these three, so their cue card opens; absent until it is known */
+  cue?: boolean;
 }
 
 /** the six attributes an enemy resists its own of; "Physical" and an attribute the page does not know are none */
@@ -31,6 +33,13 @@ export function resistedMost(enemies: readonly WastesEnemy[]): string[] {
 export function teamsForHalf(teams: readonly OwnTeam[], enemies: readonly WastesEnemy[], limit = 3): OwnTeam[] {
   const avoid = resistedMost(enemies);
   return teams.filter((t) => !avoid.includes(t.element)).slice(0, limit);
+}
+
+/** The teams with `cue` set where wuwa_calc has the trio: a saved team can be one it does not list, and its cue card was
+ *  a page that only said so. `keysOf` is the engine client's `teamKeysFor`. */
+// eslint-disable-next-line no-unused-vars -- the parameter of a function type
+export async function withCues(teams: readonly OwnTeam[], keysOf: (members: string[]) => Promise<string[]>): Promise<OwnTeam[]> {
+  return Promise.all(teams.map(async (t) => ({ ...t, cue: (await keysOf(t.members)).length > 0 })));
 }
 
 /** The stage to open first: the endless one (the season's score is made there), else the last the season lists. */

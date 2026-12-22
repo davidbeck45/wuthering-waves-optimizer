@@ -10,7 +10,7 @@ import { characterElement } from "../echoPlan/names";
 import { rankingFingerprint, rankingInFlight, readCachedRanking, readSavedRanking } from "../myRankings/rankingCache";
 import type { TeamRank } from "../myRankings/rankRoster";
 import { autoTeamBuffs } from "../teamContext/autoTeamBuffs";
-import type { OwnTeam } from "./halfTeams";
+import { withCues, type OwnTeam } from "./halfTeams";
 
 export interface OwnTeams {
   teams: OwnTeam[];
@@ -71,6 +71,14 @@ export function useOwnTeams(): OwnTeams {
     const list = ownTeamsOf(ranking.teams);
     if (!list.length) return say("No team of yours has a rotation the rankings can score yet.", { to: "/teams", label: "Teams" });
     say("", null, list);
+    // which of them have a cue card to open; not known (the engine did not load), no link is offered
+    try {
+      const { rileyClient } = await import("../engine/rileyClient");
+      const known = await withCues(list, (members) => rileyClient().teamKeysFor(members));
+      say("", null, known);
+    } catch {
+      /* the list stands without the links */
+    }
   }
   watch([characters, () => inventory.echoes, teams, autoTeamBuffs], () => void read(), { immediate: true });
   onScopeDispose(() => {

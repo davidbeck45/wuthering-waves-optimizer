@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import enemies from "@/enemies";
 import type { TeamRank } from "../myRankings/rankRoster";
-import { leadStage, resistedMost, teamsForHalf, type OwnTeam } from "./halfTeams";
+import { leadStage, resistedMost, teamsForHalf, withCues, type OwnTeam } from "./halfTeams";
 import { ownTeamsOf } from "./useOwnTeams";
 import { decodeWastesSeason, type WastesEnemy } from "./wastesData";
 
@@ -58,5 +58,13 @@ describe("ownTeamsOf", () => {
 describe("leadStage", () => {
   it("opens the endless stage of both captured seasons", () => {
     for (const n of [24, 25]) expect(leadStage(season(n))).toMatchObject({ title: "Infinite Torrents", endless: true });
+  });
+});
+
+describe("the cue card behind a team", () => {
+  it("is offered only for a trio wuwa_calc has: a saved team it does not list opened a page that only said so", async () => {
+    const odd: OwnTeam = { ...team("odd", "Aero"), members: ["Baizhi", "Verina", "Shorekeeper"] };
+    const got = await withCues([team("known", "Fusion"), odd], async (m) => (m.includes("Aemeath") ? ["t1", "t2"] : []));
+    expect(got.map((t) => [t.id, t.cue])).toEqual([["known", true], ["odd", false]]);
   });
 });
