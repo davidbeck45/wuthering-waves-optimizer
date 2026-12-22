@@ -748,8 +748,9 @@ export interface CardsView {
 }
 export const rankingsCards = shallowRef<CardsView | null>(null);
 /** Whether a pass is still working and how many teams the list holds, at every width (`rankingsCards` is a phone's, or
- *  an empty desktop list's): the state in the page's header (RankingsAccountBar.vue). */
-export const rankingsRun = shallowRef<{ busy: boolean; teams: number }>({ busy: true, teams: 0 });
+ *  an empty desktop list's): the state in the page's header (RankingsAccountBar.vue). `teams` is null while the list
+ *  behind an open team is of another account or build and waits for Back to be drawn again: its count is no answer. */
+export const rankingsRun = shallowRef<{ busy: boolean; teams: number | null }>({ busy: true, teams: 0 });
 
 /** A phone's list face (2026-12-01, David: "a toggle to see the old view as well"): the cards, or his own grid as a phone
  *  drew it before the cards came (it scrolls sideways; a Slot heading opens that member's Personal DPR column). The
@@ -815,7 +816,8 @@ function cardsPass(): void {
   const rows = M.visibleRows as TeamRow[];
   const phone = !!phoneMedia?.matches;
   const busy = refreshing > 0;
-  if (rankingsRun.value.busy !== busy || rankingsRun.value.teams !== rows.length) rankingsRun.value = { busy, teams: rows.length };
+  const teams = renderedKey && tableStale ? null : rows.length;
+  if (rankingsRun.value.busy !== busy || rankingsRun.value.teams !== teams) rankingsRun.value = { busy, teams };
   // a phone trades his grid for the cards, or (the Table face) keeps his grid with the cards' heading above it; a
   // desktop keeps the grid and only borrows the host for the empty state his grid lacks (no team matches, or nothing
   // set up at My account)

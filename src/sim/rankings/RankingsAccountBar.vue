@@ -3,11 +3,11 @@
     <!-- consistency-01: the switch Account and My roster carry, so the third page of the three has it too. Not on a phone:
          there the bar is one row and the first screen belongs to the teams (the bottom bar and Tools+ reach the other two) -->
     <h1 v-if="compact" class="sr-only">Team rankings</h1>
-    <WorkStatus :busy="run.busy" :busy-text="isMine ? 'Working out the teams at your account' : 'Working out the teams'" :done-text="`${run.teams} teams listed`" />
+    <WorkStatus :busy="run.busy" :busy-text="isMine ? 'Working out the teams at your account' : 'Working out the teams'" :done-text="run.teams === null ? 'Team ready' : `${run.teams} teams listed`" />
     <PlusPageHeader v-if="!compact" title="Team rankings" class="wt-rank-head">
       <template #nav><PageGroupTabs current="rankings" /></template>
       <template #actions>
-        <RunStatus :state="run.busy ? 'working' : 'fresh'" busy-verb="Working out teams" :done="solving?.done" :total="solving?.total" :text="run.busy ? null : `${run.teams} teams, up to date`" />
+        <RunStatus :state="run.busy ? 'working' : 'fresh'" busy-verb="Working out teams" :done="solving?.done" :total="solving?.total" :text="run.busy ? null : run.teams === null ? 'Up to date' : `${run.teams} teams, up to date`" />
         <button type="button" class="plus-btn" :disabled="syncing" :title="syncTitle" data-test-rankings-sync @click="sync">
           <span v-if="syncing" class="plus-spin" aria-hidden="true"></span>
           {{ syncing ? "Syncing…" : "Sync my teams" }}
@@ -43,7 +43,7 @@
               <span>Teams I can field</span>
             </label>
             <span class="min-w-0 truncate text-xs tabular-nums opacity-60" :title="`${summaryText}. ${OWNED_NOTE}`" data-test-rankings-account-summary>
-              {{ account.summary.owned }} of {{ account.summary.characters }} set up · {{ account.summary.s6 }} at S6<template v-if="!account.summary.owned"> · equip a weapon on a character to count it as owned</template>
+              {{ account.summary.owned }} of {{ account.summary.characters }} set up · {{ account.summary.s6 }} at S6<template v-if="!account.summary.owned"> · equip a weapon on a resonator to count them as owned</template>
             </span>
           </template>
           <button v-else type="button" class="btn btn-xs min-w-0 shrink flex-nowrap gap-1 overflow-hidden px-2 tabular-nums" :aria-expanded="open === 'info'" :aria-label="`Your account: ${summaryText}`" data-test-rankings-info @click="toggle('info', $event)">
@@ -171,7 +171,7 @@
       <template v-else-if="open === 'info'">
         <p class="text-xs font-semibold">Your account</p>
         <p class="mt-1 text-xs tabular-nums opacity-80" data-test-rankings-account-summary>
-          {{ account.summary.owned }} of {{ account.summary.characters }} set up · {{ account.summary.s6 }} at S6<template v-if="!account.summary.owned"> · equip a weapon on a character to count it as owned</template>
+          {{ account.summary.owned }} of {{ account.summary.characters }} set up · {{ account.summary.s6 }} at S6<template v-if="!account.summary.owned"> · equip a weapon on a resonator to count them as owned</template>
         </p>
         <p class="mt-1 text-xs opacity-60">{{ OWNED_NOTE }}</p>
         <label class="mt-2 flex cursor-pointer items-center gap-2 text-sm">
@@ -223,7 +223,7 @@
             <span class="flex-1">How to read this table</span>
           </button>
           <RouterLink to="/my-rankings" class="wt-opt" data-test-rankings-menu-my-rankings @click="open = null">
-            <span class="flex-1">My roster rankings <span class="block text-xs opacity-60">your characters on this app's engine</span></span>
+            <span class="flex-1">My roster rankings <span class="block text-xs opacity-60">your resonators on this app's engine</span></span>
             <span aria-hidden="true">▸</span>
           </RouterLink>
           <a href="https://github.com/Riley31415/wuwa_calc" target="_blank" rel="noopener" class="wt-opt" data-test-rankings-menu-credit>
@@ -414,14 +414,14 @@ const unreleasedTitle = computed(() => `list teams with a resonator the game has
 
 /** the saved views as they were before Riley's 87afee7 roles rewrote them (see stopViewRoles), kept once */
 const VIEWS_BEFORE_ROLES_KEY = "wtplus:rankings:views:beforeRoles";
-const OWNED_NOTE = "A character counts as owned once it has a weapon equipped in the calculator; 4★ resonators and Rover forms always count, at S6.";
+const OWNED_NOTE = "A resonator counts as owned once they have a weapon equipped in the calculator; 4★ resonators and Rover forms always count, at S6.";
 
 const params = computed(() => new URLSearchParams((route.hash ?? "").replace(/^#/, "")));
 const isMine = computed(() => params.value.get("tc") === "mine");
 const ownedOnly = computed(() => params.value.get("own") !== "0");
 // the spread every row wears (Riley's substats compare shows all three side by side; this runs one for everyone)
 const subsMode = computed(() => params.value.get("sb") ?? "");
-const subsTitle = "the substat spread every row runs: Riley's ChemX32 default, Riley's High Invest spread for every member, or the echoes each character has equipped in the app";
+const subsTitle = "the substat spread every row runs: Riley's ChemX32 default, Riley's High Invest spread for every member, or the echoes each resonator has equipped in the app";
 const builtCount = computed(() => props.builtCount ?? 0);
 function setSubs(code: string): void {
   const p = new URLSearchParams(params.value);
