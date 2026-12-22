@@ -64,7 +64,7 @@
       <section v-if="season.tokens.length" class="mb-6" data-test-wastes-tokens>
         <h2 class="plus-section-title mb-2">This season's tokens</h2>
         <ul class="flex flex-wrap gap-2">
-          <li v-for="t in season.tokens" :key="t.name" class="plus-card flex items-center gap-2 px-3 py-2 text-sm" data-test-wastes-token>
+          <li v-for="t in season.tokens" :key="t.name" class="wastes-token plus-card flex items-center gap-2 px-3 py-2" data-test-wastes-token>
             <img v-if="t.icon" :src="t.icon" alt="" width="32" height="32" loading="lazy" class="wastes-token-icon" />
             <span>{{ t.name }}<span v-if="t.quality" class="opacity-70"> · {{ t.quality }}-star</span></span>
           </li>
@@ -137,6 +137,9 @@ const inTime = (at: number, from: number): string => fmtDuration(at - from);
   display: grid;
   gap: 0.6rem;
   max-width: 70ch;
+}
+.wastes-token {
+  font-size: var(--plus-fs-body, 0.9rem);
 }
 .wastes-token-icon {
   width: 32px;

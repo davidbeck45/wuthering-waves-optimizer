@@ -27,8 +27,8 @@
 
         <dl class="wastes-attrs">
           <template v-for="g in byAttribute(half.enemies)" :key="g.attribute">
-            <dt class="text-xs font-semibold" data-test-wastes-attr>{{ g.attribute }}</dt>
-            <dd class="text-sm">
+            <dt data-test-wastes-attr>{{ g.attribute }}</dt>
+            <dd>
               <ul class="wastes-enemies">
                 <li v-for="(e, i) in g.enemies" :key="e.name" data-test-wastes-enemy
                   ><img v-if="e.icon" :src="e.icon" alt="" width="20" height="20" loading="lazy" class="wastes-icon" />{{ e.name }}<template v-if="e.count > 1"> ×{{ e.count }}</template
@@ -39,13 +39,13 @@
           </template>
         </dl>
         <p v-if="half.note" class="wastes-quiet mt-2">{{ half.note }}</p>
-        <ul v-if="half.effects.length" class="text-xs mt-1">
+        <ul v-if="half.effects.length" class="wastes-effects">
           <li v-for="(f, i) in half.effects" :key="i"><b v-if="f.name">{{ f.name }}</b><template v-if="f.name && f.text">: </template>{{ f.text }}</li>
         </ul>
       </section>
   </div>
     <Fold v-if="stage.rule" title="The stage's rule">
-      <p class="text-sm whitespace-pre-line max-w-prose" data-test-wastes-rule>{{ stage.rule }}</p>
+      <p class="wastes-rule max-w-prose" data-test-wastes-rule>{{ stage.rule }}</p>
     </Fold>
   </div>
 </template>
@@ -152,9 +152,22 @@ a.wastes-team:hover {
   gap: 0.25rem 0.75rem;
   align-items: baseline;
 }
+.wastes-attrs dt {
+  font-size: var(--plus-fs-small, 0.8rem);
+  font-weight: 600;
+}
 .wastes-attrs dd {
   min-width: 0;
+  font-size: var(--plus-fs-body, 0.9rem);
   overflow-wrap: anywhere;
+}
+.wastes-effects {
+  margin-top: 0.25rem;
+  font-size: var(--plus-fs-small, 0.8rem);
+}
+.wastes-rule {
+  font-size: var(--plus-fs-body, 0.9rem);
+  white-space: pre-line;
 }
 .wastes-enemies {
   display: flex;
