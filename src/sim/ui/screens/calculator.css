@@ -269,6 +269,9 @@ html[data-theme-style="light"] .calculations__screens [data-test-team-buffs-buff
 .calculations__screens .echo-substat-table :is(tr, th, td).opacity-60 {
   opacity: max(0.75, var(--wt-muted));
 }
+.calculations__screens [data-test-optimizer-workspace-results] .table :is(thead, thead tr, tfoot, tfoot tr) {
+  color: oklch(var(--bc) / 0.75);
+}
 /* a dimmed box with a coloured word in it is dimmed by its text colour, so the word keeps its strength */
 .calculations__screens .echo-substat-table .opacity-60:has(> .opacity-100),
 .calculations__screens [data-test-team-buffs-buff-row] .opacity-70:has(:is(.Highlight, .param, .Light, .Dark, .Thunder, .Fire, .Ice, .Wind)) {
