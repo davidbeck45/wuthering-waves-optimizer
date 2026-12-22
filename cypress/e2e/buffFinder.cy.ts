@@ -350,6 +350,10 @@ describe("team buffs finder", () => {
           if (b.width) expect(b.right, `${el.className} inside its card at ${width}`).to.be.at.most(card.right + 0.5);
         });
       });
+      // the filters fold behind one button on a phone, so the first buff is on the first screen or right under it
+      cy.get('[data-test-buffs-group="amplify"]').should("not.be.visible");
+      cy.get("[data-test-filter-toggle]").click().should("have.attr", "aria-expanded", "true");
+      cy.get('[data-test-buffs-group="amplify"]').should("be.visible");
       // what a thumb presses is at least 40 px tall
       for (const control of ["[data-test-buffs-for]", "[data-test-buffs-search]", '[data-test-buffs-group="amplify"]', '[data-test-buffs-kind="weapon"]', "[data-test-buffs-more]"]) {
         cy.get(control).first().then(($c) => {
@@ -361,6 +365,7 @@ describe("team buffs finder", () => {
       cy.visit("/buffs", seed({ big: true }));
       cy.get("[data-test-buffs-row]").should("have.length.greaterThan", 20);
       expectNoHorizontalScroll(`/buffs at ${width}`, width);
+      if (width === 412) cy.get("[data-test-buffs-row]").first().should(($r) => expect($r[0]!.getBoundingClientRect().top, "the first buff is on the first screen").to.be.lessThan(height));
     }
   });
 

@@ -1,149 +1,135 @@
 <template>
   <Nav cur-page="buffs" :disable-mobile-nav="true"></Nav>
-  <div class="plus-page bf" data-test-buffs>
-    <PlusPageHeader title="Buff finder">
-      Every buff a teammate can bring: from a resonator's kit, a weapon, a 5-piece Sonata Effect or a main echo. Search by what it raises, or pick a
-      resonator to see which ones reach their damage.<template v-if="!has.empty"> What your account already has comes first.</template>
-    </PlusPageHeader>
+  <div class="plus-page plus-stack bf" data-test-buffs>
+    <PlusPageHeader title="Buff finder" intro="Every buff a teammate can bring. Pick a resonator to see which ones reach their damage." />
 
-    <section class="kit-filters" aria-label="Filter the buffs">
-      <div class="bf-for">
-        <label class="bf-for__field">
-          <span class="kit-label">Buffs that fit</span>
-          <select v-model="forKey" class="select select-bordered select-sm bf-select" data-test-buffs-for @change="forMissing = ''">
-            <option value="">Any resonator</option>
-            <optgroup v-if="mineOptions.length" label="On your account">
-              <option v-for="o in mineOptions" :key="o.key" :value="o.slug">{{ o.label }}</option>
-            </optgroup>
-            <optgroup :label="mineOptions.length ? 'Everyone else' : 'Resonators'">
-              <option v-for="o in otherOptions" :key="o.key" :value="o.slug">{{ o.label }}</option>
-            </optgroup>
-          </select>
-        </label>
-        <label class="input input-bordered input-sm flex items-center gap-2 kit-search bf-for__search">
-          <span class="sr-only">Search by buff, resonator, weapon or what it raises</span>
-          <input v-model="query" type="search" class="min-w-0 grow" placeholder="Search a buff or who brings it" data-test-buffs-search />
-        </label>
-      </div>
-
-      <!-- an address naming nobody the app has a brief for: said, as /kit says it, instead of a silent full list -->
-      <p v-if="forMissing" class="kit-text" role="status" data-test-buffs-for-missing>No brief for “{{ forMissing }}”, so the list is not held against anybody. Pick a resonator above.</p>
-
-      <div class="kit-pills" role="group" aria-label="What it raises">
-        <span class="kit-label kit-pills__name">Raises</span>
-        <button type="button" class="kit-pill" :aria-pressed="group === null" data-test-buffs-group="any" @click="group = null">All</button>
-        <button v-for="g in EFFECT_GROUPS" :key="g.id" type="button" class="kit-pill" :aria-pressed="group === g.id" :title="g.means" :data-test-buffs-group="g.id" @click="group = group === g.id ? null : g.id">
-          {{ g.label }}
-        </button>
-      </div>
-      <div v-if="!who" class="kit-pills" role="group" aria-label="Element">
-        <span class="kit-label kit-pills__name">Element</span>
-        <button type="button" class="kit-pill" :aria-pressed="element === null" data-test-buffs-element="any" @click="element = null">All</button>
-        <button v-for="e in ELEMENTS" :key="e" type="button" class="kit-pill" :aria-pressed="element === e" :data-test-buffs-element="e" @click="element = element === e ? null : e">{{ e }}</button>
-      </div>
-      <div class="kit-pills" role="group" aria-label="Where it comes from">
-        <span class="kit-label kit-pills__name">From</span>
-        <button type="button" class="kit-pill" :aria-pressed="kind === null" data-test-buffs-kind="any" @click="kind = null">All</button>
-        <button v-for="k in KINDS" :key="k.id" type="button" class="kit-pill" :aria-pressed="kind === k.id" :data-test-buffs-kind="k.id" @click="kind = kind === k.id ? null : k.id">{{ k.label }}</button>
-      </div>
-      <label class="bf-mine">
-        <input v-model="mineOnly" type="checkbox" class="checkbox checkbox-sm" :disabled="has.empty && !mineOnly" data-test-buffs-mine />
-        <span>Only what my account has<template v-if="has.empty"> (no account in this browser yet)</template></span>
+    <!-- the resonator asked for comes first, then the search; the chips fold behind one button on a phone (batch 31) -->
+    <section class="plus-stack plus-stack--item" aria-label="Filter the buffs">
+      <label class="bf-for">
+        <span class="bf-for__label">Buffs that fit</span>
+        <select v-model="forKey" class="select select-bordered select-sm bf-select" data-test-buffs-for @change="forMissing = ''">
+          <option value="">Any resonator</option>
+          <optgroup v-if="mineOptions.length" label="On your account">
+            <option v-for="o in mineOptions" :key="o.key" :value="o.slug">{{ o.label }}</option>
+          </optgroup>
+          <optgroup :label="mineOptions.length ? 'Everyone else' : 'Resonators'">
+            <option v-for="o in otherOptions" :key="o.key" :value="o.slug">{{ o.label }}</option>
+          </optgroup>
+        </select>
       </label>
-      <p class="kit-muted" role="status" aria-live="polite" data-test-buffs-count>{{ countText }}</p>
+      <!-- an address naming nobody the app has a brief for: said, as /kit says it, instead of a silent full list -->
+      <p v-if="forMissing" class="plus-section-sub" role="status" data-test-buffs-for-missing>No brief for “{{ forMissing }}”, so this is the whole list. Pick a resonator above.</p>
+
+      <FilterBar
+        v-model:query="query"
+        v-model:values="picked"
+        label="Filter the buffs"
+        placeholder="Search a buff or who brings it"
+        :groups="groups"
+        :extra-on="mineOnly ? 1 : 0"
+        :summary="countText"
+        :search-attrs="{ 'data-test-buffs-search': '' }"
+        :summary-attrs="{ 'data-test-buffs-count': '', role: 'status' }"
+        @clear="mineOnly = false">
+        <template #groups>
+          <label class="bf-mine">
+            <input v-model="mineOnly" type="checkbox" class="checkbox checkbox-sm" :disabled="has.empty && !mineOnly" data-test-buffs-mine />
+            <span>Only what my account has<template v-if="has.empty"> (no account in this browser yet)</template></span>
+          </label>
+        </template>
+      </FilterBar>
     </section>
 
-    <!-- the resonator the list is held against: where their damage comes from, so "reaches 96 %" can be checked -->
-    <section v-if="who" class="kit-card bf-who" aria-labelledby="bf-who-h" data-test-buffs-who>
-      <div class="bf-who__head">
-        <CharacterAvatar :id="who.accountKey" :size="48" dot title="" />
-        <div class="min-w-0">
-          <h2 id="bf-who-h" class="kit-h2 !mb-0">Buffs that fit {{ who.label }}</h2>
-          <p class="kit-muted">
-            {{ who.element }}<template v-if="mixText"> · their own damage: {{ mixText }}</template>
-          </p>
-        </div>
+    <!-- the resonator the list is held against: where their damage comes from, so "reaches 96%" can be checked -->
+    <section v-if="who" class="plus-card bf-who" aria-labelledby="bf-who-h" data-test-buffs-who>
+      <CharacterAvatar :id="who.accountKey" :size="44" dot title="" />
+      <div class="bf-who__body">
+        <h2 id="bf-who-h" class="plus-section-title">Buffs that fit {{ who.label }}</h2>
+        <p class="plus-section-sub">
+          {{ who.element }}<template v-if="mixText"> · their own damage: {{ mixText }}</template>
+        </p>
+        <p v-if="briefs === 'loading'" class="plus-section-sub" data-test-buffs-mix-loading>Reading where {{ who.label }}'s damage comes from…</p>
+        <p v-else-if="briefs === 'failed'" class="plus-section-sub" role="alert" data-test-buffs-mix-failed>
+          {{ who.label }}'s brief did not load, so the list is matched on their element only.
+          <button type="button" class="plus-link bf-tap" data-test-buffs-mix-retry @click="loadBriefs">{{ TRY_AGAIN }}</button>
+        </p>
       </div>
-      <p v-if="briefs === 'loading'" class="kit-muted" data-test-buffs-mix-loading>Reading {{ who.label }}'s brief for where their damage comes from…</p>
-      <p v-else-if="briefs === 'failed'" class="kit-text" role="alert" data-test-buffs-mix-failed>
-        {{ who.label }}'s brief did not load, so the list is matched on their element only.
-        <button type="button" class="kit-link" data-test-buffs-mix-retry @click="loadBriefs">{{ TRY_AGAIN }}</button>
-      </p>
-      <p v-else-if="mixText" class="kit-muted">
-        The shares are {{ who.label }}'s own hits in their best wuwa_calc team at S6 with R5 weapons ({{ basis }}); at another sequence the mix can shift. A
-        buff is listed when it reaches at least {{ Math.round(MIN_FIT * 100) }}% of that damage. Their own kit's buffs are left out: this is what a teammate adds.
-        <RouterLink :to="who.briefPath" class="kit-link">{{ who.label }}'s brief</RouterLink>
-      </p>
+      <RouterLink :to="who.briefPath" class="plus-btn bf-who__go">{{ who.label }}'s brief</RouterLink>
     </section>
 
-    <p v-if="!rows.length" class="kit-card kit-text" data-test-buffs-empty>
-      No buff matches<template v-if="query.trim()"> “{{ query.trim() }}”</template><template v-if="mineOnly"> among what your account has</template>.
-      <button type="button" class="kit-link" data-test-buffs-clear @click="clear">Show every buff</button>
-    </p>
+    <EmptyState v-if="!rows.length" :title="emptyTitle" compact data-test-buffs-empty>
+      <template #actions><button type="button" class="plus-btn" data-test-buffs-clear @click="clear">Show every buff</button></template>
+    </EmptyState>
 
     <section v-for="s in sections" :key="s.id" :aria-labelledby="`bf-h-${s.id}`" :data-test-buffs-section="s.id">
-      <h2 :id="`bf-h-${s.id}`" class="kit-h2">{{ s.label }} <span class="kit-muted bf-count">{{ s.rows.length }}</span></h2>
-      <p class="kit-muted bf-means">{{ s.means }}</p>
-      <ul class="bf-list">
-        <li v-for="r in s.shown" :key="r.buff.id" class="kit-card bf-row" :data-test-buffs-row="r.buff.id" :data-owned="r.owned.state">
-          <div class="bf-row__top">
-            <CharacterAvatar v-if="r.buff.kind === 'resonator'" :id="r.accountKey" :size="40" dot title="" />
-            <WeaponIcon v-else-if="r.buff.kind === 'weapon'" :weapon-key="r.buff.providerKey" :size="40" :title="null" />
-            <img v-else-if="r.buff.imageUrl && !broken.has(r.buff.id)" :src="r.buff.imageUrl" alt="" width="40" height="40" loading="lazy" class="bf-icon" @error="broken.add(r.buff.id)" />
+      <SectionHead :id="`bf-h-${s.id}`" :title="s.label" :count="s.rows.length" :sub="s.means" />
+      <ul class="plus-card bf-list">
+        <li v-for="r in s.shown" :key="r.buff.id" class="bf-row" :data-test-buffs-row="r.buff.id" :data-owned="r.owned.state">
+          <!-- who gives it -->
+          <div class="bf-row__who">
+            <CharacterAvatar v-if="r.buff.kind === 'resonator'" :id="r.accountKey" :size="36" dot title="" />
+            <WeaponIcon v-else-if="r.buff.kind === 'weapon'" :weapon-key="r.buff.providerKey" :size="36" :title="null" />
+            <img v-else-if="r.buff.imageUrl && !broken.has(r.buff.id)" :src="r.buff.imageUrl" alt="" width="36" height="36" loading="lazy" class="bf-icon" @error="broken.add(r.buff.id)" />
             <span v-else class="bf-icon bf-icon--none" aria-hidden="true"></span>
-            <div class="bf-row__who">
-              <div class="bf-row__name">
-                <RouterLink v-if="r.briefPath" :to="r.briefPath" class="bf-provider" :title="`${r.provider}'s brief`">{{ r.provider }}</RouterLink>
-                <span v-else class="bf-provider">{{ r.provider }}</span>
-                <!-- a resonator's portrait says what it is; the other three look alike without the word -->
-                <span v-if="r.buff.kind !== 'resonator'" class="kit-chip">{{ KIND_LABEL[r.buff.kind] }}</span>
-                <!-- with no account in the browser there is nothing to hold a buff against: no mark, not "Not yours" -->
-                <span v-if="!has.empty" class="bf-own" :class="`bf-own--${r.owned.state}`" :title="r.owned.note" data-test-buffs-owned>
-                  <span aria-hidden="true">{{ OWN_MARK[r.owned.state] }}</span> {{ OWN_LABEL[r.owned.state] }}
-                </span>
-              </div>
-              <div class="bf-row__buff">{{ r.buff.name }}</div>
+            <div class="min-w-0">
+              <RouterLink v-if="r.briefPath" :to="r.briefPath" class="bf-provider bf-tap" :title="`${r.provider}'s brief`">{{ r.provider }}</RouterLink>
+              <span v-else class="bf-provider">{{ r.provider }}</span>
+              <!-- a resonator's portrait says what it is; the other three look alike without the word -->
+              <div class="bf-row__buff"><template v-if="r.buff.kind !== 'resonator'">{{ KIND_LABEL[r.buff.kind] }} · </template>{{ r.buff.name }}</div>
             </div>
           </div>
+          <!-- what it raises, by how much -->
           <ul class="bf-effects" data-test-buffs-effects>
-            <li v-for="e in r.effects" :key="e.key" class="bf-effect" :class="{ 'bf-effect--off': e.off }">
-              <b>{{ e.text }}</b><span v-if="e.note" class="bf-effect__note"> ({{ e.note }})</span><span v-if="e.only" class="bf-effect__note"> · only for {{ e.only }}</span>
+            <li v-for="e in r.effects" :key="e.key" :class="{ 'bf-effect--off': e.off }">
+              <b>{{ e.text }}</b><span v-if="e.note"> ({{ e.note }})</span><span v-if="e.only"> · only for {{ e.only }}</span>
             </li>
           </ul>
-          <p v-if="r.conditions.length || r.owned.state !== 'none'" class="kit-muted bf-cond">
-            <template v-for="(c, i) in r.conditions" :key="c"><template v-if="i"> · </template>{{ c }}</template>
-            <template v-if="r.owned.state !== 'none'"><template v-if="r.conditions.length"> · </template>{{ sentence(r.owned.note) }}</template>
+          <!-- who can take it, and how much of their damage it reaches -->
+          <div class="bf-row__how">
+            <p v-if="r.conditions.length" class="bf-cond">{{ r.conditions.join(" · ") }}</p>
+            <p v-if="r.fitLine" class="bf-fit" data-test-buffs-fit>
+              <span class="bf-fit__bar" aria-hidden="true"><span :style="{ width: `${r.fitWidth}%` }"></span></span>
+              <span>{{ r.fitLine }}</span>
+            </p>
+            <Fold v-if="r.buff.text" title="The game's wording" class="bf-more"><p>{{ r.buff.text }}</p></Fold>
+          </div>
+          <!-- whether the account has it, once. With no account in the browser there is nothing to hold a buff against -->
+          <p v-if="!has.empty" class="bf-own" :class="`bf-own--${r.owned.state}`">
+            <b data-test-buffs-owned><span aria-hidden="true">{{ OWN_MARK[r.owned.state] }}</span> {{ OWN_LABEL[r.owned.state] }}</b>
+            <span v-if="r.ownNote" class="bf-own__note">{{ r.ownNote }}</span>
           </p>
-          <p v-if="r.fitLine" class="bf-fit" data-test-buffs-fit>
-            <span class="bf-fit__bar" aria-hidden="true"><span :style="{ width: `${r.fitWidth}%` }"></span></span>
-            <span>{{ r.fitLine }}</span>
-          </p>
-          <details v-if="r.buff.text" class="bf-more">
-            <summary>The game's wording</summary>
-            <p class="kit-text">{{ r.buff.text }}</p>
-          </details>
         </li>
       </ul>
-      <button v-if="s.folds" type="button" class="kit-link bf-fold" :aria-expanded="s.open" :data-test-buffs-more="s.id" @click="toggle(s.id)">
+      <button v-if="s.folds" type="button" class="plus-btn bf-fold" :aria-expanded="s.open" :data-test-buffs-more="s.id" @click="toggle(s.id)">
         {{ s.open ? `Show the first ${FOLD}` : `Show all ${s.rows.length} under ${s.label}` }}
       </button>
     </section>
 
-    <details v-if="who && faint.length" class="kit-card bf-faint" data-test-buffs-faint>
-      <summary>{{ faint.length }} more reach under {{ Math.round(MIN_FIT * 100) }}% of {{ who.label }}'s damage</summary>
-      <ul class="bf-faint__list">
-        <li v-for="r in faint" :key="r.buff.id" class="kit-text">
+    <Fold v-if="who && faint.length" card :title="`${faint.length} more reach under ${Math.round(MIN_FIT * 100)}% of ${who.label}'s damage`" data-test-buffs-faint>
+      <ul class="bf-faint">
+        <li v-for="r in faint" :key="r.buff.id">
           <b>{{ r.provider }}</b>: {{ r.buff.name }}, {{ r.effects.map((e) => e.text).join(", ") }}. {{ sentence(r.fitLine ?? "") }}
         </li>
       </ul>
-    </details>
+    </Fold>
 
-    <p class="kit-muted" data-test-buffs-source>
-      {{ index.length }} buffs from {{ providerCount }} resonators, weapons, Sonata Effects and echoes, read from the calculator's own Team Buffs lists, so a figure here
-      is the figure the calculator uses. A range is its least and most: one stack to all of them, refinement rank 1 to 5, or a buff that grows with its owner's stat.
-      "Next resonator only" is a buff an Outro hands to whoever comes on field next. Whether a buff is up when your damage lands is the rotation's business:
-      <RouterLink to="/rotation" class="kit-link">Rotation cue cards</RouterLink> shows each buff's uptime in a real loop.
-    </p>
+    <Fold card data-test-buffs-source>
+      <div class="bf-method">
+        <p>
+          {{ index.length }} buffs from {{ providerCount }} resonators, weapons, Sonata Effects and echoes, from the calculator's own Team Buffs lists: a figure here is the
+          figure the calculator uses. A range is its least and its most: one stack to all of them, refinement rank 1 to 5, or a buff that grows with its owner's stat.
+        </p>
+        <p>"Next resonator only" is a buff an Outro hands to whoever comes on field next.</p>
+        <p v-if="who && mixText">
+          The shares are {{ who.label }}'s own hits in their best wuwa_calc team at S6 with R5 weapons ({{ basis }}); at another sequence they can shift. A buff is listed when it
+          reaches at least {{ Math.round(MIN_FIT * 100) }}% of that damage. The buffs of {{ who.label }}'s own kit are left out: this is what a teammate adds.
+        </p>
+        <p>
+          Whether a buff is up when your damage lands depends on the rotation. <RouterLink to="/rotation" class="plus-link">Rotation cue cards</RouterLink> show each buff's uptime in
+          a real loop.
+        </p>
+      </div>
+    </Fold>
   </div>
 </template>
 
@@ -156,7 +142,11 @@ import { TRY_AGAIN } from "../display/terms";
 import { storeToRefs } from "pinia";
 import { useRoute, useRouter } from "vue-router";
 import Nav from "../../components/navigation/Nav.vue";
+import EmptyState from "../ui/EmptyState.vue";
+import FilterBar, { type FilterGroup } from "../ui/FilterBar.vue";
+import Fold from "../ui/Fold.vue";
 import PlusPageHeader from "../ui/PlusPageHeader.vue";
+import SectionHead from "../ui/SectionHead.vue";
 import { useDocumentTitle } from "../../composables/useDocumentTitle";
 import { useCharacterStore } from "../../stores/character";
 import { useInventoryStore } from "../../stores/inventory";
@@ -192,7 +182,6 @@ import {
   type Owned,
   type OwnedState,
 } from "./buffIndex";
-import "../kits/kits.css";
 import "./buffFinder.css";
 
 useDocumentTitle(
@@ -244,6 +233,24 @@ function clear(): void {
   kind.value = null;
   mineOnly.value = false;
 }
+/** The three rows of chips. "any" lifts a filter ("all" is a group of its own: All DMG). A resonator's own element is
+ *  the filter while one is picked, so that row steps aside. */
+const ANY = "any";
+const chips = (hook: string, options: Array<{ id: string; label: string; means?: string }>): FilterGroup["options"] =>
+  [{ id: ANY, label: "All" }, ...options].map((o) => ({ value: o.id, label: o.label, attrs: { [hook]: o.id, ...("means" in o && o.means ? { title: o.means } : {}) } }));
+const groups = computed<FilterGroup[]>(() => [
+  { id: "group", label: "Raises", all: ANY, options: chips("data-test-buffs-group", EFFECT_GROUPS) },
+  ...(who.value ? [] : [{ id: "element", label: "Element", all: ANY, options: chips("data-test-buffs-element", ELEMENTS.map((e) => ({ id: e, label: e }))) }]),
+  { id: "from", label: "From", all: ANY, options: chips("data-test-buffs-kind", KINDS) },
+]);
+const picked = computed<Record<string, string>>({
+  get: () => ({ group: group.value ?? ANY, element: element.value ?? ANY, from: kind.value ?? ANY }),
+  set: (v) => {
+    group.value = v.group && v.group !== ANY ? (v.group as EffectGroup) : null;
+    element.value = v.element && v.element !== ANY ? v.element : null;
+    kind.value = v.from && v.from !== ANY ? (v.from as FinderKind) : null;
+  },
+});
 watch([query, group, element, kind, mineOnly, forKey], () => {
   const next = {
     ...(forKey.value ? { for: forKey.value } : {}),
@@ -336,6 +343,8 @@ interface Row {
   accountKey: string;
   briefPath: string | null;
   owned: Owned;
+  /** what the mark does not say already: whose copy, which sequence it needs. Null when the note only repeats it */
+  ownNote: string | null;
   fit: Fit | null;
   worth: number;
   fitLine: string | null;
@@ -355,6 +364,7 @@ const sentence = (s: string): string => (s ? `${s[0]!.toUpperCase()}${s.slice(1)
 
 const allRows = computed<Row[]>(() =>
   index.map((buff) => {
+    const owned = ownedOf(buff, has.value, { character: (k) => characterShortName(k) });
     // with a group chosen the fit is that group's: "Element DMG that fits X" lists no buff for its ATK
     const fit = who.value ? fitOf(buff, who.value.profile, sameResonator, group.value) : null;
     const conditions = conditionsOf(buff);
@@ -363,7 +373,8 @@ const allRows = computed<Row[]>(() =>
       provider: providerName(buff),
       accountKey: buff.kind === "resonator" ? accountKey(buff.providerKey) : buff.providerKey,
       briefPath: briefOf(buff),
-      owned: ownedOf(buff, has.value, { character: (k) => characterShortName(k) }),
+      owned,
+      ownNote: owned.state === "none" || owned.note === "on your account" ? null : sentence(owned.note),
       fit,
       worth: worthOf(buff, who.value?.profile ?? null),
       // a buff of several effects names the one the line is about
@@ -412,6 +423,8 @@ const sections = computed(() => {
     return { ...s, folds, open, shown: open ? s.rows : s.rows.slice(0, FOLD) };
   });
 });
+
+const emptyTitle = computed(() => `No buff matches${query.value.trim() ? ` “${query.value.trim()}”` : ""}${mineOnly.value ? " among what your account has" : ""}`);
 
 const countText = computed(() => {
   const n = rows.value.length;
