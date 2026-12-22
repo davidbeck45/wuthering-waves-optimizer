@@ -11,7 +11,7 @@
       </EchoLabPopover>
     </div>
     <p class="max-w-3xl text-sm opacity-70" data-test-echo-lab-sets-intro>
-      Which set is best for this character, all else equal: the echoes they wear today, same main stats and substats, only the set changed.
+      The echoes this character wears today, with only the set changed.
     </p>
 
     <label class="form-control min-w-0 max-sm:w-full sm:w-72">

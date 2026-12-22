@@ -283,7 +283,9 @@ function showOpenTab(): void {
   const on = strip?.querySelector<HTMLElement>('[aria-current="true"]');
   if (!strip || !on || strip.scrollWidth <= strip.clientWidth) return;
   const left = on.offsetLeft - strip.offsetLeft;
-  if (left < strip.scrollLeft || left + on.offsetWidth > strip.scrollLeft + strip.clientWidth) strip.scrollLeft = Math.max(0, left - 8);
+  // clear of the faded edges, which are 3 rem wide
+  const FADE = 3.25 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+  if (left - FADE < strip.scrollLeft || left + on.offsetWidth + FADE > strip.scrollLeft + strip.clientWidth) strip.scrollLeft = Math.max(0, left - Math.max(8, (strip.clientWidth - on.offsetWidth) / 2));
 }
 watch([tab, pass], () => void nextTick(() => (showOpenTab(), readStrip())), { flush: "post" });
 /** which ends of the phone's strip hold tabs out of view: that edge fades, the cue that it scrolls (two of eight fit) */

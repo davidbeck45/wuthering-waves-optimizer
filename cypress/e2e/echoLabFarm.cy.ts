@@ -73,7 +73,7 @@ describe("Echo Lab: Farm next", () => {
     cy.viewport(1440, 900);
     cy.visit("/echo-lab?tab=farm", seed());
     cy.get('[data-test-echo-lab-tab="farm"]', RUN).should("have.attr", "aria-current", "true");
-    cy.get("[data-test-echo-lab-farm-intro]").should("contain.text", "levelled to +25");
+    cy.get("[data-test-echo-lab-farm-intro]").should("contain.text", "a new echo at +25");
     cy.get("[data-test-echo-lab-farm-odds]").should("contain.text", "drop odds are not modelled");
     cy.get("[data-test-echo-lab-farm-row]", RUN).should("have.length", 12);
     cy.get("[data-test-echo-lab-farm-try]").should("contain.text", "50 Tuners");

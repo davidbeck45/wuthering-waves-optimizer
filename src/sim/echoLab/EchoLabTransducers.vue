@@ -4,7 +4,7 @@
       <div class="flex flex-wrap items-start gap-x-3 gap-y-1">
         <div class="min-w-0 flex-1">
           <h2 class="text-lg font-semibold leading-tight">Where your Transducers go</h2>
-          <p class="text-sm opacity-80">Every equipped five-line echo of your built resonators, ranked by what one Transducer is expected to add to its wearer's damage.</p>
+          <p class="text-sm opacity-80">Your equipped echoes, by the damage one Transducer should add.</p>
         </div>
         <EchoLabPopover id="transducers" label="How the Transducer ranking is worked out">
           <p>Each echo is read the way the Re-roll tab reads it: every way to keep lines (31 of them) on the wearer's best rotation, scored by the damage engine. A row stands on the plan that pays best per Transducer under your filters.</p>
@@ -13,7 +13,7 @@
           </ul>
         </EchoLabPopover>
       </div>
-      <p class="mt-1 text-xs opacity-80" data-test-tdx-keep-is-lock>"Keep" a line here = lock it in the game's Data Modify screen (Data Bank); the lines you do not lock are re-rolled.</p>
+      <p class="mt-1 text-xs opacity-80" data-test-tdx-keep-is-lock>"Keep" a line = lock it in the game's Data Modify screen (Data Bank). The others are re-rolled.</p>
       <p class="mt-1 text-xs opacity-70" data-test-tdx-scope>
         This ranking reads the echoes your resonators wear.
         <template v-if="!phone">

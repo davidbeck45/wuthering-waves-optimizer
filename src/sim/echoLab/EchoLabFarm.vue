@@ -12,15 +12,9 @@
       </EchoLabPopover>
     </div>
     <p class="max-w-3xl text-sm opacity-70" data-test-echo-lab-farm-intro>
-      Which echo to farm next, slot by slot: a new one levelled to +25 with random substats against the echo you wear there now, on each character's best rotation and, where it can be scored, their strongest team.
+      What a new echo at +25 would add to each slot, against the one worn there now.
     </p>
-    <p class="flex max-w-3xl items-start gap-2 rounded-lg border border-base-300 bg-base-200 px-3 py-2 text-xs" data-test-echo-lab-farm-odds>
-      <svg viewBox="0 0 24 24" class="mt-px size-4 shrink-0 opacity-70" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-        <circle cx="12" cy="12" r="9" />
-        <path stroke-linecap="round" d="M12 11v5M12 8h.01" />
-      </svg>
-      <span>Main-stat drop odds are not modelled (no released source gives them). Every figure is for an echo that drops with the main stat shown.</span>
-    </p>
+    <p class="max-w-3xl text-xs text-base-content/75" data-test-echo-lab-farm-odds>Main-stat drop odds are not modelled: each figure is for an echo that drops with the main stat shown.</p>
 
     <!-- progress / idle / error -->
     <div v-if="status.running" class="rounded-box border border-primary/40 bg-base-100 px-4 py-3" data-test-echo-lab-farm-progress>
