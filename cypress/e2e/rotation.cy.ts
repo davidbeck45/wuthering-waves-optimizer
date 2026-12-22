@@ -286,7 +286,7 @@ describe("rotation view", () => {
     cy.get("[data-test-rotation-problem]").should("not.exist");
     // a /rankings team code it cannot read
     cy.visit("/rotation#team=AbCdEf", seed());
-    cy.get('[data-test-rotation-problem="code"]', { timeout: 90000 }).should("contain.text", "Team rankings");
+    cy.get('[data-test-rotation-problem="code"]', { timeout: 90000 }).should("contain.text", "is not a team link this page can read");
     // a real one (Shorekeeper · Lynae · Iuno, every pick his first): its team, run at the account instead, with a notice saying so
     cy.visit("/rotation#team=bP6aLXA_3VxwKm0bfqMmeZJhKvqx-kZ2", seed());
     cy.get("[data-test-rotation-notice]", { timeout: 90000 }).should("contain.text", "at your account");
