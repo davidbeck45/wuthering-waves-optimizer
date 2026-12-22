@@ -8,7 +8,7 @@
           <!-- rankings-06: only the count here, never cut ("102 team…" at 360 px): with no room the switches wrap under it;
                what the % chip means is in the unit line -->
           <p class="shrink-0 grow whitespace-nowrap text-xs">
-            <span class="text-sm font-semibold tabular-nums" data-test-rankings-cards-count>{{ count(view.cards.length) }} team{{ view.cards.length === 1 ? "" : "s" }}<template v-if="solving"> so far</template></span>
+            <span class="text-sm font-semibold tabular-nums" data-test-rankings-cards-count>{{ count(view.cards.length) }} team{{ view.cards.length === 1 ? "" : "s" }}</span>
           </p>
           <SegControl class="shrink-0" :model-value="view.mode" :options="MODES" label="Rank by" @update:model-value="setRankingsTeamMode" />
           <!-- the cards, or Riley's own grid as a phone drew it before them (a Slot heading opens that member's Personal DPR) -->
@@ -22,9 +22,8 @@
         </div>
         <RankingsSolving />
         <p v-if="view.cards.length" class="wt-cards-unit" data-test-rankings-cards-unit>
-          {{ view.mode === "dps" ? "Team damage per second" : "Team damage per rotation" }},
-          <span data-test-rankings-cards-share-key>{{ view.pinned ? "% of the pinned team" : "% of the top team" }}</span
-          >. {{ view.mine ? "Your sequences and weapons" : "This tier" }}, <span data-test-rankings-cards-spread>{{ spreadLabel }}</span
+          {{ view.mode === "dps" ? "Per second" : "Per rotation" }},
+          <span data-test-rankings-cards-share-key>{{ view.pinned ? "% of the pinned team" : "% of the top team" }}</span>, with <span data-test-rankings-cards-spread>{{ spreadLabel }}</span
           >.<template v-if="hiding.length">
             <span data-test-rankings-cards-hiding>Hiding teams with {{ hiding.join(", ") }}.</span></template
           >
@@ -121,7 +120,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import type { AccountState } from "../account/accountState";
-import { cardsHost, claimCards, openRankingsTeam, rankingsCards, rankingsPhoneFace, rankingsRoster, rankingsSolving, setRankingsPhoneFace, setRankingsTeamMode, type PhoneFace } from "./controller";
+import { cardsHost, claimCards, openRankingsTeam, rankingsCards, rankingsPhoneFace, rankingsRoster, setRankingsPhoneFace, setRankingsTeamMode, type PhoneFace } from "./controller";
 import { readResonatorFilters } from "./filterChips";
 import RankingsSolving from "./RankingsSolving.vue";
 import { fmtSeconds } from "../display/format";
@@ -140,9 +139,6 @@ const FACES: ReadonlyArray<SegOption<PhoneFace>> = [
   { value: "cards", label: "Cards", title: "One team a card, each member's own damage under their portrait", attrs: { "data-test-rankings-cards-face": "cards" } },
   { value: "table", label: "Table", title: "Riley's table: it scrolls sideways, and a Slot heading opens that member's own damage", attrs: { "data-test-rankings-cards-face": "table" } },
 ];
-/** a pass is still solving: the cards are its rows so far. A computed flag, so the list re-renders when it turns on or
- *  off, not on every team that lands (RankingsSolving.vue shows the count) */
-const solving = computed(() => !!rankingsSolving.value);
 const route = useRoute();
 const router = useRouter();
 /** the substat spread every row wears (the bar's Substats, hash `sb=`): named on the list, since My account still
@@ -268,7 +264,7 @@ onBeforeUnmount(() => {
 }
 .wt-cards-unit {
   margin-top: 0.3rem;
-  font-size: var(--plus-fs-small);
+  font-size: var(--plus-fs-micro);
   line-height: 1.4;
   color: oklch(var(--bc) / 0.75);
 }

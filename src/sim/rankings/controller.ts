@@ -1209,6 +1209,7 @@ function route(): void {
   if (asked && refused(asked)) rankingsRefusedLink.value = UNRELEASED_LINK_TEXT;
   else if (key && rankingsRefusedLink.value) rankingsRefusedLink.value = null;
   root?.classList.toggle("wt-detail", !!key);
+  root?.querySelector(".wt-account-moved")?.remove();
   // his topbar (Back) is team.html's alone since c37c7f4: shown on the team page, hidden over the table
   root?.querySelector<HTMLElement>("#topbar")?.toggleAttribute("hidden", !key);
   // on a phone a team's page scrolls as one page, its root the scroller (skittle-theme.css, 2026-12-01): each team opens
@@ -1351,11 +1352,22 @@ function soFarPainter(gen: number, stale: () => boolean, mine: boolean): SoFarSc
   });
 }
 
+/** The list was touched, pressed or wheeled while it filled (listened for on the page's root, buildDom). */
+let handsOn = false;
+const onHands = (): void => { if (soFar?.drawn) handsOn = true; };
 /** Draw the rows solved so far; false when it is not the moment (a detail page, the search box in use, nothing yet). */
 function paintSoFar(gen: number, done: number, total: number, mine: boolean): boolean {
   // the player left the page mid-solve (unmountRankings detached it): no paint the main thread pays for off-screen; the
   // next landing after a return draws, and the pass's last draw is made either way
   if (!mods || !root || !root.isConnected || renderedKey || tableStale || mods.model.routeTeam()) return false;
+  // a finger or a wheel has been on the list since its first rows: they keep their places until the last draw, or a
+  // better team solved now would push another card under the press (perf-11). The count goes on
+  if (soFar?.gen === gen && soFar.drawn && handsOn) {
+    soFar.done = done;
+    soFar.total = total;
+    showSoFar();
+    return true;
+  }
   // the player is in his search (with something typed) or another of his aside's controls: the last draw catches up.
   // An empty search box only holds his opening caret (`openingFocus`), which is put back after the draw.
   const active = document.activeElement;
@@ -1366,6 +1378,7 @@ function paintSoFar(gen: number, done: number, total: number, mine: boolean): bo
   const rows: TeamRow[] = M.teamRows();
   // a row with no run filed off its solve would need a run here: the pass's own run phase does that
   if (!rows.length || rows.some((row) => !M.results.has(row.key))) return false;
+  if (soFar?.gen !== gen) handsOn = false;
   soFar = { gen, done, total, mine, drawn: true };
   passOf.set(rows, gen);
   M.setVisibleRows(rows);
@@ -1680,6 +1693,66 @@ export function pruneOtherAccounts(): number {
   return dropped;
 }
 
+/** What the team page says when the build on it is not the one the reader left (reopenAtAccount). */
+export const ACCOUNT_MOVED_TEXT = "Your account changed: this is the team as you have it now.";
+
+/**
+ * Back on a team page after the account changed on another page (a sequence, a weapon, the echoes of "My builds"): the
+ * same three resonators, solved again at the account as it is now. The address names the build they had; that build is
+ * no row of the new account, so the page showed the old one for a quarter of a second and then closed itself onto the
+ * table. Only at My account: a tier's team is the same whatever the account holds. False where there is no such team
+ * (the caller reads the address as usual); the table behind catches up when Back shows it (`tableStale`).
+ */
+async function reopenAtAccount(): Promise<boolean> {
+  const M = mods!.model;
+  applyHashSettled();
+  const p = M.hashParams() as URLSearchParams;
+  const tag = p.get("t") ?? p.get("team");
+  if (!tag || M.filters.cost !== "mine" || !account?.entries) return false;
+  const teamKey: string = M.tagTeam(tag) ?? tag.split("-")[0] ?? "";
+  const members = M.TEAMS[teamKey] as Member[] | undefined;
+  if (!members || refused(teamKey)) return false;
+  const gen = ++generation;
+  const here = location.hash;
+  const gone = (): boolean => gen !== generation || !onScreen || location.hash !== here;
+  cancelQueued();
+  if (soFar) endSoFar();
+  overlayPhase("Solving Team…", true);
+  await paint();
+  await ensureBestPicks([[teamKey, members]], structuredClone(M.filters), gone);
+  // another page, another team or a filter since: that one has its own pass
+  if (gone()) return true;
+  M.saveSolves();
+  const rows: TeamRow[] = M.solvedRows(teamKey);
+  const was: string | null = M.hashTeam();
+  const row = rows.find((r) => r.key === was) ?? rows[0];
+  if (!row) { overlayHide(); return false; }
+  const same = row.key === was;
+  if (!M.results.has(row.key)) M.results.set(row.key, mods!.teamrun.runTeamTraced(row.teamKey, row.members, row.combo));
+  if (!same) {
+    const url: string = M.pageUrl(row.key);
+    routerSyncing = true;
+    try {
+      await router!.replace({ hash: url.slice(url.indexOf("#")), state: { [ROLES_READ]: 1 } });
+    } finally {
+      routerSyncing = false;
+    }
+    if (gen !== generation || !onScreen) return true;
+  }
+  route();
+  if (!same) sayAccountMoved();
+  overlayHide();
+  return true;
+}
+function sayAccountMoved(): void {
+  const topbar = root?.querySelector<HTMLElement>("#topbar");
+  if (!topbar) return;
+  const p = Object.assign(document.createElement("p"), { className: "wt-account-moved", textContent: ACCOUNT_MOVED_TEXT });
+  p.setAttribute("role", "status");
+  p.setAttribute("data-test-rankings-account-moved", "");
+  topbar.appendChild(p);
+}
+
 /** The location changed under us (browser back/forward, a nav click): re-read the hash. */
 export function onLocationChange(): void {
   if (!mods || !booted || routerSyncing) return;
@@ -1830,7 +1903,10 @@ export async function mountRankings(host: HTMLElement, r: Router, builds: BuildR
   myBuilds = builds;
   account = acct;
   patchFetch();
-  if (!root) root = buildDom();
+  if (!root) {
+    root = buildDom();
+    for (const type of ["pointerdown", "touchmove", "wheel"]) root.addEventListener(type, onHands, { passive: true });
+  }
   host.appendChild(root);
   document.addEventListener("keydown", onKeydown);
   document.addEventListener("keydown", onTableKey);
@@ -1861,6 +1937,7 @@ export async function mountRankings(host: HTMLElement, r: Router, builds: BuildR
       // ones (their teams are hidden for his other pages); a table nobody drew over comes back as it was
       if (movedAway || (unreleasedLive() && awayPass !== null && (awayPass.mid || awayPass.gen !== generation))) tableStale = true;
       awayPass = null;
+      if (movedAway && (await reopenAtAccount())) return;
       onLocationChange();
     }
   } catch (err) {

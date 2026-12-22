@@ -18,7 +18,7 @@ describe("Team rankings: DPR or DPS from the phone cards", () => {
     cy.visit("/rankings");
     cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
     cy.get("[data-test-rankings-card-figure]", { timeout: 60000 }).should("have.length.greaterThan", 3);
-    cy.get("[data-test-rankings-cards-unit]").should("contain", "per rotation");
+    cy.get("[data-test-rankings-cards-unit]").should("contain", "Per rotation");
     firstFigures().then((dpr) => {
       cy.get("[data-test-rankings-card-figure]").first().should(($f) => expect($f.text()).to.contain(dpr));
     });
@@ -26,12 +26,12 @@ describe("Team rankings: DPR or DPS from the phone cards", () => {
     cy.get('[data-test-rankings-cards-mode="dps"]').should("have.attr", "aria-checked", "true");
     cy.location("hash").should("contain", "dps=true");
     cy.get(".skittle-root .dprhead").should("contain", "DPS");
-    cy.get("[data-test-rankings-cards-unit]").should("contain", "per second");
+    cy.get("[data-test-rankings-cards-unit]").should("contain", "Per second");
     firstFigures().then((dps) => {
       cy.get("[data-test-rankings-card-figure]").first().should(($f) => expect($f.text().trim()).to.equal(dps));
     });
     cy.get('[data-test-rankings-cards-mode="dpr"]').click();
     cy.location("hash").should("not.contain", "dps=true");
-    cy.get("[data-test-rankings-cards-unit]").should("contain", "per rotation");
+    cy.get("[data-test-rankings-cards-unit]").should("contain", "Per rotation");
   });
 });

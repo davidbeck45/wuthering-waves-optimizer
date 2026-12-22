@@ -25,6 +25,18 @@
 .skittle-root .tgrid .c.teamdpr .looptime {
   margin-inline-start: 0.4em;
 }
+/* the line over a team solved again at the account as it is now (controller.ts reopenAtAccount) */
+.skittle-root .wt-account-moved {
+  flex: 0 0 100%;
+  margin: 0;
+  font-size: var(--plus-fs-small);
+  color: var(--ink-2);
+}
+/* while the list fills, Riley's loading box docked over the settings and the search: the header says "Working out teams
+   47 of 145" and the list's own heading "38 teams so far". An error still shows in it */
+.skittle-root.wt-sofar #loading:not(:has(.loading-error:not([hidden]))) {
+  display: none;
+}
 /* a wide window with the boxes above the table: the Settings box was three rows tall for two switches (98 px before the
    first team). One line: its name, Numbers, Matrix; the search beside it */
 @media (min-width: 768px) {
@@ -60,5 +72,6 @@
   }
   .skittle-root:not(.wt-riley-pages) .tclayout.stack > .tcbody {
     align-self: flex-start;
+    margin-inline: 0;
   }
 }

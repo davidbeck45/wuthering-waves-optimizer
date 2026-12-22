@@ -159,32 +159,60 @@ describe("wuwa_calc rankings: rows so far at My account (Wuthering Tools+)", () 
     cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
   });
 
-  it("a team left open when the account changed gives way to the table at the new account (its address names a build the account no longer has)", () => {
+  it("a team left open when the account changed is solved again at the new account, and Back shows the table at it", () => {
+    let left = "";
     cy.visit("/");
     cy.importCharacterData(configOptimizer);
     cy.visit("/rankings#tc=mine&own=0&m=Cartethyia");
     cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
     cy.get(".skittle-root .gotodetail[data-team]", { timeout: 180000 }).first().click();
     cy.get(".skittle-root.wt-detail", { timeout: 30000 }).should("exist");
-    cy.location("hash").should("match", TEAM_HASH);
+    cy.location("hash").should("match", TEAM_HASH).then((h) => { left = h; });
     cy.get("[data-test-nav-convene]").click();
     cy.location("pathname", { timeout: 30000 }).should("eq", "/convene");
     cy.window().then(dropHerSequence2);
     cy.go("back");
     cy.location("pathname", { timeout: 30000 }).should("eq", "/rankings");
-    // What the page does, seen on 2026-12-06 with every history write recorded: Back shows the team as it was left, the
-    // page solves that team once more at the account as it is now ("Solving Team…", a quarter of a second on a
-    // desktop), finds no row that runs her at S2, takes `t=` off the address and draws the table at the new account
-    // (controller.ts `onLocationChange()`, the `bootDetail()` branch). Until then this test asked for the team page to
-    // stay open, and was green only while its three steps after Back were faster than that solve: red on a busy
-    // machine. It now reads the page at rest. Opening the same team at the new account instead is a follow-up.
+    // Until batch 31 the page showed the team as it was left for a quarter of a second, found no row that runs her at S2
+    // and gave way to the table. Now it is the same team at the account as it is (controller.ts reopenAtAccount)
+    cy.get("[data-test-rankings-account-moved]", { timeout: 120000 }).should("contain.text", "Your account changed");
+    cy.get(".skittle-root.wt-detail").should("exist");
+    cy.get(".skittle-root #loading", { timeout: 60000 }).should("have.attr", "hidden");
+    cy.get(".skittle-root #app").should("contain.text", "Cartethyia S1").and("not.contain.text", "Cartethyia S2");
+    cy.location("hash").should("include", "tc=mine").and("match", TEAM_HASH);
+    cy.location("hash").should((h) => expect(h, "the address names the new build").to.not.eq(left));
+    // it stays: the page closed itself about a second after Back before
+    cy.wait(1500);
+    cy.get(".skittle-root.wt-detail").should("exist");
+    // a reload reads the new address as the same team
+    cy.reload();
+    cy.get(".skittle-root.wt-detail", { timeout: 180000 }).should("exist");
+    cy.get(".skittle-root #app", { timeout: 60000 }).should("contain.text", "Cartethyia S1");
+    cy.get(".skittle-root #backLink").click();
     cy.location("hash", { timeout: 60000 }).should("not.match", TEAM_HASH);
     cy.get(".skittle-root", { timeout: 30000 }).should("not.have.class", "wt-detail");
     cy.get(".skittle-root .tgrid", { timeout: 180000 }).should("contain.text", "Cartethyia S1R1").and("not.contain.text", "Cartethyia S2R1");
     cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
-    // still My account (a shipped tier's table lists her at S1R1 too), her chip kept (bare since Riley's 1cf521c: the
-    // build is the table's, above), and no team came back into the address
     cy.location("hash").should("include", "tc=mine").and("match", /(^#|&)m=Cartethyia(&|$)/).and("not.match", TEAM_HASH);
+  });
+
+  it("a team opened from the table, the account changed, Back twice: the table at the new account, no old build", () => {
+    cy.visit("/");
+    cy.importCharacterData(configOptimizer);
+    cy.visit("/rankings#tc=mine&own=0&m=Cartethyia");
+    cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
+    cy.get(".skittle-root .gotodetail[data-team]", { timeout: 180000 }).first().click();
+    cy.get(".skittle-root.wt-detail", { timeout: 30000 }).should("exist");
+    cy.get("[data-test-nav-convene]").click();
+    cy.location("pathname", { timeout: 30000 }).should("eq", "/convene");
+    cy.window().then(dropHerSequence2);
+    cy.go("back");
+    cy.get("[data-test-rankings-account-moved]", { timeout: 120000 }).should("exist");
+    cy.get(".skittle-root #loading", { timeout: 60000 }).should("have.attr", "hidden");
+    cy.go("back");
+    cy.get(".skittle-root", { timeout: 30000 }).should("not.have.class", "wt-detail");
+    cy.get(".skittle-root .tgrid", { timeout: 180000 }).should("contain.text", "Cartethyia S1R1").and("not.contain.text", "Cartethyia S2R1");
+    cy.get("[data-test-rankings-account-moved]").should("not.exist");
   });
 
   it("a tier picked while My account is still solving shows that tier, not the account's answers", () => {

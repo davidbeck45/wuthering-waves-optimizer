@@ -45,7 +45,7 @@ describe("account and rankings pages on a phone (v3, 130 % text)", () => {
     cy.get("[data-test-rankings-card]", { timeout: 90000 }).should("have.length.greaterThan", 0);
     // the list heads itself: the count, what the figure is, the engine and the substats every row wears
     cy.get("[data-test-rankings-cards-head]").should("be.visible");
-    cy.get("[data-test-rankings-cards-unit]").should("contain.text", "per rotation").and("contain.text", "Your sequences and weapons");
+    cy.get("[data-test-rankings-cards-unit]").should("contain.text", "Per rotation").and("contain.text", "with standard substats");
     // the grey seconds beside the figure say what they are
     cy.get("[data-test-rankings-card-loop]").first().invoke("text").should("match", /^\d+\.\ds loop$/);
     cy.get("[data-test-rankings-cards-spread]").should("have.text", "standard substats (not your echoes)");
