@@ -107,6 +107,18 @@ function act(): void {
   gap: 0.5rem;
   min-height: 2.5rem;
 }
+/* a phone wraps the longer titles onto a second line: that room is kept too, and a short step stands in its middle */
+@media (max-width: 767px) {
+  .acc-next__words {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 4.8rem;
+  }
+  .acc-next__text {
+    min-height: 0;
+  }
+}
 @media (pointer: coarse) {
   .acc-next__actions {
     min-height: var(--plus-tap);

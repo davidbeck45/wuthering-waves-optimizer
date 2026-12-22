@@ -150,6 +150,7 @@ const leadStyle = computed(() => {
   letter-spacing: -0.02em;
 }
 .acc-hero__value-skel {
+  height: 1em; /* the figure's own line: the shared placeholder is shorter */
   width: 3.2em;
 }
 .acc-hero__unit {
