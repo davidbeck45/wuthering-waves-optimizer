@@ -3,7 +3,7 @@
   <div class="rounded-box border border-base-300 bg-base-100 px-3 py-2" data-test-rotation-span :data-span-kind="kind">
     <div class="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
       <span class="text-xs uppercase tracking-wider rv-span-dim whitespace-nowrap">{{ title }}</span>
-      <span class="text-xs tabular-nums rv-span-dim whitespace-nowrap" data-test-rotation-span-time>{{ clockOf(span.from) }} to {{ clockOf(span.to) }} · {{ span.seconds.toFixed(1) }} s</span>
+      <span class="text-xs tabular-nums rv-span-dim whitespace-nowrap" data-test-rotation-span-time>{{ clockOf(span.from) }} to {{ clockOf(span.to) }} · {{ span.seconds.toFixed(1) }}s</span>
       <span class="text-sm tabular-nums ml-auto max-sm:ml-0 max-sm:basis-full" data-test-rotation-span-figures>
         <b data-test-rotation-span-damage>{{ compact(span.damage) }}</b> damage ·
         <b data-test-rotation-span-dps>{{ int(span.dps) }}</b> DPS<span v-if="versus && kind !== 'fight'" class="rv-span-dim" data-test-rotation-span-versus>{{ " " }}({{ versus }})</span>
