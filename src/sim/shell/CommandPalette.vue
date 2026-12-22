@@ -20,7 +20,7 @@
             spellcheck="false"
             enterkeyhint="go"
             class="h-14 min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-base-content/40 md:text-base"
-            placeholder="Pages, resonators, teams"
+            placeholder="Page, resonator, team"
             aria-label="Search pages, resonators and teams"
             data-test-palette-input
             @keydown="onKeydown" />
