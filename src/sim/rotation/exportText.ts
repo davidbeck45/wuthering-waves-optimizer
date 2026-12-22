@@ -38,7 +38,7 @@ export function discordText(model: RotationModel, plan: CuePlan, opts: ExportOpt
     lines.push("");
     lines.push(`__${b.title}${b.repeat > 1 ? ` ×${b.repeat}` : ""}__ (${durationText(b.seconds)})`);
     for (const v of b.visits) {
-      lines.push(`> **${names[v.member]}** ${v.chips.map((c) => chipText(c, opts.cancels ?? true)).join(" › ")} · ${v.seconds.toFixed(1)} s`);
+      lines.push(`> **${names[v.member]}** ${v.chips.map((c) => chipText(c, opts.cancels ?? true)).join(" › ")} · ${v.seconds.toFixed(1)}s`);
     }
   }
   const over = plan.wrap?.member ?? plan.startsOver;

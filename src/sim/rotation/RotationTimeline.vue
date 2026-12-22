@@ -2,21 +2,8 @@
   <div class="flex flex-col gap-3" data-test-rotation-timeline>
     <!-- range + HP lines -->
     <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-      <div class="join max-sm:w-full overflow-x-auto" role="group" aria-label="Range" data-test-rotation-range>
-        <button
-          v-for="r in visibleRanges"
-          :key="r.key"
-          type="button"
-          class="btn btn-sm join-item max-sm:flex-1 max-sm:px-2"
-          :class="rangeKey === r.key ? 'btn-primary' : ''"
-          :data-test-rotation-range-option="r.key"
-          @click="pickRange(r.key)"
-        >
-          <template v-if="r.key === 'fight'"><span class="max-sm:hidden">Whole fight</span><span class="sm:hidden">Fight</span></template>
-          <template v-else>{{ r.label }}</template>
-        </button>
-      </div>
-      <button v-if="rangeKey === 'zoom'" type="button" class="btn btn-sm btn-ghost" data-test-rotation-zoom-reset @click="pickRange(lastPicked)">Reset zoom</button>
+      <SegControl class="max-sm:w-full" :model-value="rangeKey" :options="rangeOptions" label="Range" data-test-rotation-range @update:model-value="pickRange" />
+      <button v-if="rangeKey === 'zoom'" type="button" class="plus-btn plus-btn--ghost" data-test-rotation-zoom-reset @click="pickRange(lastPicked)">Reset zoom</button>
       <span v-if="!phone" class="text-xs opacity-60">Drag across the lanes to zoom in and measure a span.</span>
       <label class="flex items-center gap-2 text-sm ml-auto max-sm:ml-0">
         <span class="opacity-70">Boss HP</span>
@@ -65,7 +52,7 @@
           </div>
           <table class="mt-1.5 w-full tabular-nums">
             <thead>
-              <tr class="opacity-50 text-[10px] uppercase tracking-wider">
+              <tr class="opacity-50 text-xs">
                 <th class="font-normal text-left"></th>
                 <th class="font-normal text-right pr-2">Energy</th>
                 <th class="font-normal text-right">Concerto</th>
@@ -94,6 +81,7 @@ import type { CuePlan } from "./cueModel";
 import CumulativeStrip from "./CumulativeStrip.vue";
 import { clockOf, type RotationModel } from "./extract";
 import GanttSvg from "./GanttSvg.vue";
+import SegControl from "../ui/SegControl.vue";
 import SpanStrip from "./SpanStrip.vue";
 import type { RotationPrefs } from "./prefs";
 import { damageAt, frameAt, hpLines, hpText, onFieldAt, parseHp, rangesOf, valueAt, type Scale } from "./timelineScale";
@@ -119,6 +107,7 @@ const visibleRanges = computed(() => {
   const folded = props.plan.blocks.filter((b) => b.key !== "opener").length === 1;
   return folded ? r.filter((x) => !x.key.startsWith("loop") || x.key === "loop1").map((x) => (x.key === "loop1" ? { ...x, label: "Loop" } : x)) : r;
 });
+const rangeOptions = computed(() => visibleRanges.value.map((r) => ({ value: r.key, label: r.key === "fight" ? (phone.value ? "Fight" : "Whole fight") : r.label, attrs: { "data-test-rotation-range-option": r.key } })));
 const rangeKey = ref<string>(phone.value ? "loop1" : "fight");
 const lastPicked = ref<string>(rangeKey.value);
 const zoom = ref<{ from: number; to: number } | null>(null);

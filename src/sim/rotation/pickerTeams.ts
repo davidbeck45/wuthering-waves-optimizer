@@ -1,13 +1,14 @@
 // Wuthering Tools+ — the stock teams /rotation's picker lists: the compositions of the bundled wuwa_calc presets, one
 // per three members, as THIS account fields them. The presets name a Rover by the female key (wuwa_calc has one Rover
 // per element), so a male Rover's account read every Rover team under the other gender's name, portrait and address,
-// and a team opened from such a tile was not recognised as the one he had saved (its pinned builds were not read).
+// and a team opened from such a tile was not recognised as the one the player had saved (its pinned builds were not read).
 // `teamPresetForAccount` puts each member under the key the account plays, as it does for the rankings, Teams › List
 // Presets and the assistant (2026-11-09) — for every Rover element, also one the account has not set up yet
 // (`accountKeyOf`). Pure: no Vue, no stores.
 import type { TeamRotationPreset } from "../../teamRotations/presets";
 import { teamLabel } from "../display/names";
 import { teamPresetForAccount } from "../presets";
+import { isBehind, isWuwaCalcTeam, type TeamOrigin } from "../syncNotice/syncNotice";
 
 export interface PickerEntry {
   /** the composition, whoever sits where */
@@ -16,7 +17,16 @@ export interface PickerEntry {
   subtitle: string;
   /** app character keys, the preset's slot order (its main DPS first) */
   chars: string[];
-  badge?: string;
+  /** a saved team only: where it came from (`originOf`) */
+  origin?: "older" | "rankings" | null;
+}
+
+/** Where a saved team came from, in the row's words: "rankings" for a copy of a Team rankings team, "older" for such a
+ *  copy read before the engine's last update while the sync notice is up, null for a team the player made. (Every
+ *  generated name read "synced" whatever its age: batch 31, journeys-04.) */
+export function originOf(team: TeamOrigin, syncDue: boolean, current?: string): "older" | "rankings" | null {
+  if (!isWuwaCalcTeam(team)) return null;
+  return syncDue && isBehind(team, current) ? "older" : "rankings";
 }
 
 /** One entry per stock composition, in the presets' order, titled the way every plus page names a team (the main DPS,

@@ -148,6 +148,6 @@ export function effortLine(e: Effort): string {
   const parts = [`${effortLabel(e.level)}: ${perMinuteText(e)}`];
   const cuts = Math.round(e.cancelsPerMinute);
   if (cuts > 0) parts.push(`${cuts} of them dodge or jump cancels`);
-  if (e.swapEvery != null) parts.push(`a swap every ${e.swapEvery.toFixed(1)} s`);
+  if (e.swapEvery != null) parts.push(`a swap every ${e.swapEvery.toFixed(1)}s`);
   return parts.join(" · ");
 }

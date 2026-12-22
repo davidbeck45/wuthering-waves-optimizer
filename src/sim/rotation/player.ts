@@ -83,5 +83,5 @@ export function isDue(s: PlayerState, plan: Plan, now: number, pace: number): bo
 /** "+1.4 s" / "−0.3 s" against the engine's time. */
 export const gapText = (seconds: number, target: number): string => {
   const d = seconds - target;
-  return `${d >= 0 ? "+" : "−"}${Math.abs(d).toFixed(1)} s`;
+  return `${d >= 0 ? "+" : "−"}${Math.abs(d).toFixed(1)}s`;
 };

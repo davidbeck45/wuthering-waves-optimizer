@@ -4,7 +4,7 @@
       <div class="text-[11px] uppercase tracking-wider opacity-60">Damage dealt</div>
       <div class="text-lg font-bold tabular-nums" data-test-rotation-cumulative-damage>{{ compact(measured.damage) }}</div>
       <!-- the lanes on screen, which stop at the last full loop: never read as the header's whole-fight DPS (teamtools-03) -->
-      <div class="opacity-60" data-test-rotation-cumulative-range>in the shown range: {{ measured.seconds.toFixed(1) }} s · {{ compact(measured.dps) }} DPS in wuwa_calc</div>
+      <div class="opacity-60" data-test-rotation-cumulative-range>in the shown range: {{ measured.seconds.toFixed(1) }}s · {{ compact(measured.dps) }} DPS in wuwa_calc</div>
     </div>
     <svg :width="scale.width" :height="H" class="block overflow-visible text-base-content" aria-hidden="true">
       <rect x="0" y="0" :width="scale.width" :height="H" fill="currentColor" fill-opacity="0.025" rx="3" />
@@ -24,7 +24,7 @@
     <div class="rv-tl-gutter"></div>
     <div class="flex flex-wrap items-center gap-1.5 pt-2" data-test-rotation-kills>
       <span v-for="k in kills" :key="k.hp" class="badge gap-1 tabular-nums" :class="k.extrapolated ? 'badge-ghost' : 'badge-primary badge-outline'" data-test-rotation-kill>
-        kills {{ hpText(k.hp) }} at {{ k.seconds.toFixed(1) }} s
+        kills {{ hpText(k.hp) }} at {{ k.seconds.toFixed(1) }}s
         <span v-if="k.extrapolated" class="text-[10px] uppercase opacity-70" title="Past the fight wuwa_calc ran (opener + 3 loops): carried on at the last loop's DPS">extrapolated</span>
       </span>
       <slot name="hp" />

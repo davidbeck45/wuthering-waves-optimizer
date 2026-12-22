@@ -28,75 +28,55 @@
 
       <WorkStatus :busy="busy" busy-text="Working out this rotation" :done-text="problem ? problemTitle : 'Rotation ready'" />
       <!-- loading -->
-      <div v-if="busy" class="flex flex-col gap-3" data-test-rotation-loading>
-        <div class="flex items-center gap-2 text-sm opacity-80">
-          <span class="loading loading-spinner loading-sm"></span>
-          <span>{{ phaseText }}</span>
-        </div>
-        <div class="grid gap-2 sm:grid-cols-3">
-          <div v-for="i in 3" :key="i" class="skeleton h-[5.5rem] rounded-box"></div>
-        </div>
-        <div class="skeleton h-40 rounded-box"></div>
-        <div class="skeleton h-40 rounded-box"></div>
+      <div v-if="busy" class="plus-stack plus-stack--block" data-test-rotation-loading>
+        <ProgressCard :title="phaseText" :done="progress.total > 1 ? progress.done : undefined" :total="progress.total > 1 ? progress.total : undefined" />
+        <SkelRows :rows="6" avatar />
       </div>
 
       <!-- problems -->
-      <div
-        v-else-if="problem"
-        class="alert flex flex-col items-start gap-3 text-start text-base-content sm:flex-row sm:items-center"
-        :class="problem.kind === 'error' ? 'bg-error/10 border-error/40' : 'bg-warning/10 border-warning/40'"
-        :data-test-rotation-problem="problem.kind"
-      >
-        <div class="flex-1">
-          <div class="font-semibold">{{ problemTitle }}</div>
-          <div class="text-sm">{{ problemText }}</div>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <a v-if="problem.kind === 'code' && parsed.target?.kind === 'code' && codeReadable" :href="`/rankings#team=${encodeURIComponent(parsed.target.code)}`" class="btn btn-sm" @click.prevent="openRankings(parsed.target.code)">Open on Team rankings</a>
-          <RouterLink v-if="problem.kind === 'noBuild'" to="/rankings" class="btn btn-sm">Team rankings at fixed tiers</RouterLink>
-          <RouterLink v-if="problem.kind === 'unknownTeam'" to="/rankings" class="btn btn-sm">Find it on Team rankings</RouterLink>
-          <button v-if="problem.kind === 'error'" type="button" class="btn btn-sm" data-test-rotation-retry @click="reload">Retry</button>
-          <RouterLink to="/rotation" class="btn btn-sm btn-ghost">Pick another team</RouterLink>
-        </div>
-      </div>
+      <Notice v-else-if="problem" :tone="problem.kind === 'error' ? 'error' : 'warn'" :title="problemTitle" :data-test-rotation-problem="problem.kind" actions-always>
+        <p>{{ problemText }}</p>
+        <template #actions>
+          <a v-if="problem.kind === 'code' && parsed.target?.kind === 'code' && codeReadable" :href="`/rankings#team=${encodeURIComponent(parsed.target.code)}`" class="plus-btn" @click.prevent="openRankings(parsed.target.code)">Open on Team rankings</a>
+          <RouterLink v-if="problem.kind === 'noBuild'" to="/rankings" class="plus-btn">Team rankings at fixed tiers</RouterLink>
+          <RouterLink v-if="problem.kind === 'unknownTeam'" to="/rankings" class="plus-btn">Find it on Team rankings</RouterLink>
+          <button v-if="problem.kind === 'error'" type="button" class="plus-btn plus-btn--primary" data-test-rotation-retry @click="reload">{{ TRY_AGAIN }}</button>
+          <RouterLink to="/rotation" class="plus-btn">Pick another team</RouterLink>
+        </template>
+      </Notice>
 
       <!-- the run -->
       <template v-else-if="run && model && plan">
-        <div v-if="notice" class="alert bg-info/10 text-base-content border-info/40 py-2 mb-3 text-sm grid-flow-col justify-items-start text-start" data-test-rotation-notice>
-          <svg viewBox="0 0 24 24" class="size-5 shrink-0 text-info" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 16v-5m0-3h.01" stroke-linecap="round" /></svg>
-          <span>{{ notice }}</span>
+        <div v-if="notice || warning || notOwned.length" class="plus-notices rot-notices">
+          <Notice v-if="notOwned.length" tone="warn" title="Not your whole team" :summary="notOwnedText" collapsible data-test-rotation-not-fieldable><p>{{ notOwnedText }}</p></Notice>
+          <Notice v-if="notice" :summary="notice" data-test-rotation-notice />
+          <Notice v-if="warning" role="note" :summary="warning" data-test-rotation-riley-warning />
         </div>
-        <div v-if="warning" role="note" class="alert bg-info/10 text-base-content border-info/40 py-2 mb-3 text-sm grid-flow-col justify-items-start text-start" data-test-rotation-riley-warning>
-          <svg viewBox="0 0 24 24" class="size-5 shrink-0 text-info" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 16v-5m0-3h.01" stroke-linecap="round" /></svg>
-          <span>{{ warning }}</span>
+        <!-- what the player came for first; whose team it is and what it deals beside it on a desktop, under it on a phone -->
+        <div class="rot-run" :class="`rot-run--${parsed.tab}`">
+          <CueCard v-if="parsed.tab === 'cue'" :model="model" :plan="plan" :hues="hues" :prefs="prefs" :title="heading" :spread-label="spreadLabel" />
+          <RotationTimeline v-else :model="model" :plan="plan" :hues="hues" :prefs="prefs" />
+          <div class="rot-run__side">
+            <RotationHeader
+              :run="run"
+              :hues="hues"
+              :variants="variants"
+              :team-key="teamKey"
+              :subs="exactRow ? rowSubs : parsed.subs"
+              :exact-row="exactRow"
+              :effort="effort"
+              @subs="setSubs"
+              @variant="setVariant"
+            />
+            <!-- the same team on the other team pages (batch 21 S5): Energy, Build my team, its buffs, ToA; this page's two tabs left out -->
+            <TeamPlusLinks :character-ids="memberKeys" :team-id="savedId" :rotation-target="toolsTarget" :buffs-for="mainDpsKey" :omit="['cue', 'timeline']" links-only />
+          </div>
         </div>
-        <div v-if="notOwned.length" class="alert alert-warning bg-warning/10 text-base-content border-warning/40 py-2 mb-3 text-sm grid-flow-col justify-items-start text-start" data-test-rotation-not-fieldable>
-          <svg viewBox="0 0 24 24" class="size-5 shrink-0 text-warning" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.3 3.9L2.4 18a2 2 0 001.7 3h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z" stroke-linecap="round" stroke-linejoin="round" /></svg>
-          <span>{{ notOwnedText }}</span>
-        </div>
-        <RotationHeader
-          :run="run"
-          :hues="hues"
-          :variants="variants"
-          :team-key="teamKey"
-          :subs="exactRow ? rowSubs : parsed.subs"
-          :exact-row="exactRow"
-          :effort="effort"
-          class="mb-4"
-          @subs="setSubs"
-          @variant="setVariant"
-        />
-        <!-- the same team on the other team pages (batch 21 S5): Energy, Build my team, its buffs, ToA; this page's two tabs left out -->
-        <TeamPlusLinks :character-ids="memberKeys" :team-id="savedId" :rotation-target="toolsTarget" :buffs-for="mainDpsKey" :omit="['cue', 'timeline']" links-only class="mb-4" />
-        <CueCard v-if="parsed.tab === 'cue'" :model="model" :plan="plan" :hues="hues" :prefs="prefs" :title="heading" :spread-label="spreadLabel" />
-        <RotationTimeline v-else :model="model" :plan="plan" :hues="hues" :prefs="prefs" />
       </template>
     </template>
 
-    <p class="mt-6 text-xs opacity-60">
-      Rotations, engine and kits by
-      <a href="https://github.com/Riley31415/wuwa_calc" target="_blank" rel="noopener" class="link">Riley31415/wuwa_calc</a> (ISC), running in your
-      browser. Released characters only.
+    <p class="plus-section-sub rot-credit">
+      Rotations and timing: <a href="https://github.com/Riley31415/wuwa_calc" target="_blank" rel="noopener" class="plus-link">Riley31415's wuwa_calc</a> (ISC).
     </p>
   </div>
 </template>
@@ -120,7 +100,11 @@ import RotationPicker from "./RotationPicker.vue";
 import RotationTimeline from "./RotationTimeline.vue";
 import { membersOfCode } from "./teamCode";
 import { useRotationRun } from "./useRotationRun";
+import Notice from "../ui/Notice.vue";
 import PlusPageHeader from "../ui/PlusPageHeader.vue";
+import ProgressCard from "../ui/ProgressCard.vue";
+import SkelRows from "../ui/SkelRows.vue";
+import { TRY_AGAIN } from "../display/terms";
 import SegControl from "../ui/SegControl.vue";
 import TeamPlusLinks from "../teamLinks/TeamPlusLinks.vue";
 import { savedTeamOf } from "../teamLinks/teamLinks";
@@ -195,7 +179,7 @@ const spreadLabel = computed(() => {
 const sentence = (s: string): string => {
   const t = s.trim();
   if (!t) return "";
-  const head = /^wuwa_calc\b/.test(t) ? t : `${t[0]!.toUpperCase()}${t.slice(1)}`; // his name stays lower-case
+  const head = /^wuwa_calc\b/.test(t) ? t : `${t[0]!.toUpperCase()}${t.slice(1)}`; // the name stays lower-case
   return /[.!?]$/.test(head) ? head : `${head}.`;
 };
 
@@ -207,20 +191,20 @@ useDocumentTitle(
 const busy = computed(() => phase.value === "engine" || phase.value === "solving" || phase.value === "tracing");
 const phaseText = computed(() =>
   phase.value === "engine"
-    ? "Starting the rankings engine…"
+    ? "Getting ready"
     : phase.value === "solving"
-      ? `Solving at your account${progress.value.total > 1 ? ` (${progress.value.done} of ${progress.value.total} loadouts)` : ""}…`
-      : "Tracing the rotation frame by frame…",
+      ? "Working out this team at your account"
+      : "Timing the rotation, frame by frame",
 );
 /** a /rankings team code it can decode (a retired team), against garbage in the hash */
 const codeReadable = computed(() => parsed.value.target?.kind === "code" && membersOfCode(parsed.value.target.code) !== null);
 const problemTitle = computed(() =>
   ({
-    code: codeReadable.value ? "A team code this engine does not know" : "Not a team link",
+    code: codeReadable.value ? "This team link is from an older version" : "Not a team link",
     notInApp: "Not released in this app",
     noBuild: "Not fieldable at your account",
     unknownTeam: "Not a wuwa_calc rotation",
-    error: "The engine stopped",
+    error: "This rotation could not be worked out",
   })[problem.value?.kind ?? "error"],
 );
 const problemText = computed(() => {
@@ -265,7 +249,7 @@ const last = computed(() =>
   prefs.last && prefs.lastTitle && !unguardedKey(parseRotationHash(prefs.last).target) ? { path: `/rotation${prefs.last}`, title: prefs.lastTitle } : null,
 );
 
-/* the picker: his team list (the hues too) */
+/* the picker: wuwa_calc's team list (the hues too) */
 const teamList = shallowRef<RileyTeamInfo[]>([]);
 const blocked = ref<string[]>([]);
 const listLoading = ref(true);

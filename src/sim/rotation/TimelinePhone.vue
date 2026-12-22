@@ -59,7 +59,7 @@
       </svg>
       <div class="mt-2 flex flex-wrap gap-1.5" data-test-rotation-kills>
         <span v-for="k in kills" :key="k.hp" class="badge badge-sm gap-1 tabular-nums" :class="k.extrapolated ? 'badge-ghost' : 'badge-primary badge-outline'" data-test-rotation-kill>
-          {{ hpText(k.hp) }} at {{ k.seconds.toFixed(1) }} s<span v-if="k.extrapolated" class="text-[9px] uppercase opacity-70">extrap.</span>
+          {{ hpText(k.hp) }} at {{ k.seconds.toFixed(1) }}s<span v-if="k.extrapolated" class="text-[9px] uppercase opacity-70">extrap.</span>
         </span>
       </div>
     </div>

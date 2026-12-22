@@ -475,4 +475,4 @@ export function clockOf(frames: number, fps = 60): string {
 }
 
 /** "26.6 s" style seconds. */
-export const secondsText = (s: number, digits = 1): string => `${s.toFixed(digits)} s`;
+export const secondsText = (s: number, digits = 1): string => `${s.toFixed(digits)}s`;

@@ -1,7 +1,7 @@
 // Wuthering Tools+ — /rotation's picker and a male Rover. The stock teams are filed under the female Rover key, and the
-// picker listed them as they came: a male Rover's account saw "RoverElectroFemale · Mornye + Lynae" with her portrait
-// and an address naming her key, and a team opened that way (or by its wuwa_calc key, which names the female form too)
-// was not taken for the team he had saved, so its pinned builds were not read. Every Rover element, both genders.
+// picker listed them as they came: a male Rover's account saw "RoverElectroFemale · Mornye + Lynae" with the female portrait
+// and an address naming the female key, and a team opened that way (or by its wuwa_calc key, which names the female form too)
+// was not taken for the team the player had saved, so its pinned builds were not read. Every Rover element, both genders.
 import { describe, expect, it } from "vitest";
 import type { TeamRotationPreset } from "../../teamRotations/presets";
 import { rileyAccountForTeam, rileyAccountOf, savedTeamOf } from "../engine/rileyAccount";
@@ -9,7 +9,7 @@ import { loadWuwaCalcTeamPresets } from "../presets";
 import { memberKeysOf, rileyTeamTarget, type RileyToolEngine } from "../ai/tools/riley";
 import type { ExportFile } from "../cli/exportShape";
 import { rotationPath } from "./hash";
-import { stockEntries } from "./pickerTeams";
+import { originOf, stockEntries } from "./pickerTeams";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -108,5 +108,15 @@ describe("a male Rover's saved team, named by wuwa_calc's (female) key", () => {
     const unsaved = await rileyTeamTarget("t9", { ...exp, teams: [] } as unknown as ExportFile, riley);
     expect(unsaved.saved).toBeNull();
     expect(memberKeysOf(unsaved)).toEqual(unsaved.characterIds);
+  });
+});
+
+describe("where a saved team came from (journeys-04)", () => {
+  const copy = { id: "a", name: "Aemeath · Mornye + Lynae · S6R5 DPS · S1R1/S6R1 team (wuwa_calc)", wuwaCalcCommit: "old" };
+  it("says an older version only while the sync notice is up, and nothing about a team the player named", () => {
+    expect(originOf(copy, true, "new")).toBe("older");
+    expect(originOf(copy, false, "new")).toBe("rankings");
+    expect(originOf({ ...copy, wuwaCalcCommit: "new" }, true, "new")).toBe("rankings");
+    expect(originOf({ ...copy, name: "My Tower team" }, true, "new")).toBeNull();
   });
 });

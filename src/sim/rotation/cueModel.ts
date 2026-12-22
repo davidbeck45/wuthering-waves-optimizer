@@ -152,7 +152,7 @@ export const prevStep = (_plan: Pick<CuePlan, "steps" | "loopStart">, i: number)
 export function durationText(seconds: number): string {
   // round to the tenth first, so 59.96 reads "1:00.0" (not "60.0 s") and 119.97 "2:00.0" (not "1:60.0")
   const tenths = Math.round(seconds * 10);
-  if (tenths < 600) return `${(tenths / 10).toFixed(1)} s`;
+  if (tenths < 600) return `${(tenths / 10).toFixed(1)}s`;
   const m = Math.floor(tenths / 600);
   return `${m}:${((tenths - m * 600) / 10).toFixed(1).padStart(4, "0")}`;
 }

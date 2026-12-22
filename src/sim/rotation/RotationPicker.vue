@@ -1,59 +1,69 @@
 <template>
-  <div class="flex flex-col gap-6" data-test-rotation-picker>
-    <PlusPageHeader title="Rotation cue cards" intro="wuwa_calc's frame-timed rotation for a team at your account: one line per swap with the moments your Liberation and Outro are ready, a play-along timer, and a fight timeline of who is on field, buff uptime and kill times." class="!mb-0">
-      <template v-if="last" #below>
-        <RouterLink :to="last.path" class="plus-btn plus-btn--primary" data-test-rotation-continue>Continue: {{ last.title }}</RouterLink>
+  <div class="plus-stack rot-picker" data-test-rotation-picker>
+    <PlusPageHeader title="Rotation cue cards" intro="What to press, in order, for any team at your account, with a timer to play along.">
+      <template v-if="last" #actions>
+        <RouterLink :to="last.path" class="plus-btn plus-btn--primary rot-continue" data-test-rotation-continue>Continue: {{ last.title }}</RouterLink>
       </template>
     </PlusPageHeader>
 
-    <div v-if="loading" class="flex items-center gap-2 text-sm opacity-70" data-test-rotation-picker-loading>
-      <span class="loading loading-spinner loading-sm"></span> Reading wuwa_calc's team list…
+    <div v-if="loading" class="plus-stack plus-stack--item" data-test-rotation-picker-loading>
+      <p class="plus-section-sub" role="status">Reading the list of teams…</p>
+      <SkelRows :rows="6" avatar />
     </div>
-    <div v-else-if="error" class="alert alert-error text-sm">
-      <span>The rankings engine did not start: {{ error }}</span>
-      <button type="button" class="btn btn-sm" data-test-rotation-picker-retry @click="emit('retry')">Retry</button>
-    </div>
+    <Notice v-else-if="error" tone="error" title="The list of teams did not load" :summary="error" actions-always>
+      <template #actions>
+        <button type="button" class="plus-btn" data-test-rotation-picker-retry @click="emit('retry')">{{ TRY_AGAIN }}</button>
+      </template>
+    </Notice>
 
-    <section v-if="!loading && !error">
-      <div class="flex flex-wrap items-baseline gap-x-3 mb-2">
-        <h2 class="text-lg font-bold">Your teams</h2>
-        <span class="text-sm opacity-60">{{ mine.length ? `${mine.length} that wuwa_calc can run` : "" }}</span>
-      </div>
-      <!-- no saved team at all is not "none of them fits" (batch 21 teamtools-08) -->
-      <p v-if="!mine.length && !hasSaved" class="text-sm opacity-70" data-test-rotation-picker-no-teams="none">
-        No saved teams yet: pick a stock team below, or import one from
-        <RouterLink to="/rankings" class="link link-primary">Team rankings</RouterLink>.
-      </p>
-      <p v-else-if="!mine.length" class="text-sm opacity-70" data-test-rotation-picker-no-teams="unfit">
-        None of your saved teams is a composition wuwa_calc has. Import one from
-        <RouterLink to="/rankings" class="link link-primary">Team rankings</RouterLink> or pick a stock team below.
-      </p>
-      <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-        <TeamTile v-for="t in mine" :key="t.id" :entry="t" data-test-rotation-picker-team />
-      </div>
-    </section>
+    <template v-else>
+      <section aria-labelledby="rot-mine">
+        <SectionHead id="rot-mine" title="Your teams" :count="mine.length || null" />
+        <!-- no saved team at all is not "none of them fits" (batch 21 teamtools-08) -->
+        <p v-if="!mine.length && !hasSaved" class="plus-section-sub" data-test-rotation-picker-no-teams="none">
+          No saved teams yet: open one of the ready-made teams below, or save one from
+          <RouterLink to="/rankings" class="plus-link">Team rankings</RouterLink>.
+        </p>
+        <p v-else-if="!mine.length" class="plus-section-sub" data-test-rotation-picker-no-teams="unfit">
+          wuwa_calc has no rotation for any of your saved teams. Save one from
+          <RouterLink to="/rankings" class="plus-link">Team rankings</RouterLink>, or open one of the ready-made teams below.
+        </p>
+        <ul v-else class="rot-list">
+          <TeamRow v-for="t in mine" :key="t.id" :entry="t" data-test-rotation-picker-team />
+        </ul>
+      </section>
 
-    <section v-if="!loading && !error">
-      <div class="flex flex-wrap items-center gap-3 mb-2">
-        <h2 class="text-lg font-bold">Stock teams</h2>
-        <span class="text-sm opacity-60">the compositions of the bundled wuwa_calc presets, run at your account</span>
-        <input v-model="query" type="search" class="input input-bordered input-sm w-full sm:w-56 sm:ml-auto" placeholder="Filter by character" aria-label="Filter stock teams by character" data-test-rotation-picker-search />
-      </div>
-      <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-        <TeamTile v-for="t in shownStock" :key="t.id" :entry="t" data-test-rotation-picker-stock />
-      </div>
-      <p v-if="!filteredStock.length" class="text-sm opacity-70">No stock team with “{{ query }}”.</p>
-      <button v-if="filteredStock.length > shownStock.length" type="button" class="btn btn-sm btn-ghost mt-2" data-test-rotation-picker-all @click="showAll = true">Show all {{ filteredStock.length }}</button>
-      <p class="mt-3 text-xs opacity-60">
-        Any other team: open its detail page on <RouterLink to="/rankings" class="link">Team rankings</RouterLink> and press <b>Rotation</b>.
-      </p>
-    </section>
+      <section aria-labelledby="rot-stock">
+        <SectionHead id="rot-stock" title="Ready-made teams" :count="allStock.length" sub="Played with your own builds where you have the resonator.">
+          <template #actions>
+            <input v-model="query" type="search" class="input input-bordered rot-search" placeholder="Find a resonator" aria-label="Find a ready-made team by resonator" data-test-rotation-picker-search />
+          </template>
+        </SectionHead>
+        <ul v-if="filteredStock.length" class="rot-list">
+          <TeamRow v-for="t in shownStock" :key="t.id" :entry="t" data-test-rotation-picker-stock />
+        </ul>
+        <p v-else class="plus-section-sub" role="status">No ready-made team with “{{ query }}”.</p>
+        <button v-if="filteredStock.length > shownStock.length" type="button" class="plus-btn mt-3" data-test-rotation-picker-all @click="showAll = true">Show all {{ filteredStock.length }}</button>
+        <p class="plus-section-sub mt-3">
+          Any other team: open it on <RouterLink to="/rankings" class="plus-link">Team rankings</RouterLink> and press <b>Rotation</b>.
+        </p>
+      </section>
+    </template>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, defineComponent, h, onMounted, ref, shallowRef, type PropType } from "vue";
+// Wuthering Tools+ — /rotation without a team: the saved teams wuwa_calc can play, then its ready-made ones. A row is one
+// link to its cue card (the fight timeline is a switch there), with the team's DPS once it is known: the energy check's
+// kept measurement (useEnergyNeeds), or one run at a time while this list is open, so an opened card waits for one at most.
+import { computed, defineComponent, h, onBeforeUnmount, onMounted, ref, shallowRef, watch, type PropType } from "vue";
+import Notice from "../ui/Notice.vue";
 import PlusPageHeader from "../ui/PlusPageHeader.vue";
+import SectionHead from "../ui/SectionHead.vue";
+import SkelRows from "../ui/SkelRows.vue";
+import { fmtInt } from "../display/format";
+import { TRY_AGAIN } from "../display/terms";
+import { useEnergyNeeds } from "../energy/useEnergyNeeds";
 import { RouterLink } from "vue-router";
 import { storeToRefs } from "pinia";
 import { useCharacterStore } from "../../stores/character";
@@ -62,12 +72,12 @@ import { characterDisplayName, teamLabel } from "../display/names";
 import { teamTierLine, teamTitle } from "../display/teamName";
 import type { RileyTeamInfo } from "../engine/rileyRun";
 import { loadWuwaCalcTeamPresets } from "../presets";
-import { isGeneratedTeamName } from "../rankings/importFromRankings";
 import { rileyNameOf } from "../rankings/rileyNames";
 import { rileyTeamKeysFor } from "../rankings/syncTeams";
 import { rotationPath } from "./hash";
 import MemberAvatar from "./MemberAvatar.vue";
-import { stockEntries, type PickerEntry as Entry } from "./pickerTeams";
+import { behindTeams, readHandled, showSyncNotice, type TeamOrigin } from "../syncNotice/syncNotice";
+import { originOf, stockEntries, type PickerEntry as Entry } from "./pickerTeams";
 
 const props = defineProps<{ teams: RileyTeamInfo[]; blocked: string[]; loading: boolean; error: string | null; hues: Map<string, string>; last: { path: string; title: string } | null }>();
 const emit = defineEmits<{ retry: [] }>();
@@ -85,17 +95,35 @@ const nameOf = (key: string): string => characterDisplayName(key);
 const titleOf = (chars: string[]): string => teamLabel(chars, chars[0]);
 
 const teamStore = useTeamRotationsStore();
-const { teams: saved } = storeToRefs(teamStore) as unknown as { teams: { value: Array<{ id: string; name: string; characterIds: Array<string | null> }> } };
+const { teams: saved } = storeToRefs(teamStore) as unknown as { teams: { value: Array<TeamOrigin & { id: string; name: string; characterIds: Array<string | null> }> } };
 const hasSaved = computed(() => (saved.value ?? []).length > 0);
+/** the "your saved teams are behind" notice is up (My account, Teams): the rows say which teams it means */
+const syncDue = computed(() => showSyncNotice(behindTeams(saved.value), readHandled()));
 const mine = computed<Entry[]>(() =>
   (saved.value ?? [])
     .filter((t) => runnable(t.characterIds ?? []))
     // the team's one name, with a wuwa_calc name's tier below it; a typed name keeps its members below it
-    .map((t) => ({ id: t.id, title: teamTitle(t.name, t.characterIds), subtitle: teamTierLine(t.name) ?? titleOf(t.characterIds as string[]), chars: t.characterIds as string[], ...(isGeneratedTeamName(t.name) ? { badge: "synced" } : {}) })),
+    .map((t) => ({ id: t.id, title: teamTitle(t.name, t.characterIds), subtitle: teamTierLine(t.name) ?? titleOf(t.characterIds as string[]), chars: t.characterIds as string[], origin: originOf(t, syncDue.value) })),
 );
+const energy = useEnergyNeeds();
+const dpsOf = (id: string): number | null => energy.savedTeams.value.find((t) => t.id === id)?.energy?.total ?? null;
+let left = false;
+onBeforeUnmount(() => (left = true));
+let measuring = false;
+/** each saved team's DPS, one after the other: a kept one is read at once, and nothing goes on after the list is left */
+async function measureMine(): Promise<void> {
+  if (measuring) return;
+  measuring = true;
+  for (const t of mine.value) {
+    if (left) break;
+    await energy.measure(t.chars);
+  }
+  measuring = false;
+}
+watch([() => props.loading, () => mine.value.map((t) => t.id).join()], () => void (!props.loading && !props.error && measureMine()), { immediate: true });
 
 // the stock compositions under the keys this account plays: a male Rover for the female key the presets carry
-// (pickerTeams.ts). Read again when the account changes, so a Rover set up in another tab is his from the next visit on
+// (pickerTeams.ts). Read again when the account changes, so a Rover set up in another tab is theirs from the next visit on
 const { characters } = storeToRefs(useCharacterStore()) as unknown as { characters: { value: Record<string, any> } };
 const presets = shallowRef<Awaited<ReturnType<typeof loadWuwaCalcTeamPresets>>>([]);
 const stock = computed<Entry[]>(() => stockEntries(presets.value, characters.value));
@@ -109,38 +137,43 @@ onMounted(async () => {
 const query = ref("");
 const showAll = ref(false);
 const norm = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+const allStock = computed(() => stock.value.filter((e) => runnable(e.chars)));
 const filteredStock = computed(() => {
   const q = norm(query.value);
-  return stock.value.filter((e) => runnable(e.chars) && (!q || e.chars.some((c) => norm(nameOf(c)).includes(q) || norm(c).includes(q))));
+  return allStock.value.filter((e) => !q || e.chars.some((c) => norm(nameOf(c)).includes(q) || norm(c).includes(q)));
 });
 const shownStock = computed(() => (showAll.value || query.value ? filteredStock.value : filteredStock.value.slice(0, 18)));
 
-const TeamTile = defineComponent({
+const TeamRow = defineComponent({
   props: { entry: { type: Object as PropType<Entry>, required: true } },
   setup(p) {
-    // the hues are keyed by wuwa_calc's names, and a male Rover's key is not in his list: `rileyNameOf` reads both genders
+    // the hues are keyed by wuwa_calc's names, and a male Rover's key is not in its list: `rileyNameOf` reads both genders
     const hue = (c: string): string => props.hues.get(rileyName.value.get(c) ?? rileyNameOf(c)) ?? "";
-    return () =>
-      h("div", { class: "flex flex-col gap-2 rounded-box border border-base-300 bg-base-100 px-3 py-2.5 min-w-0" }, [
-        h("div", { class: "flex items-center gap-3 min-w-0" }, [
-          h(
-            "div",
-            { class: "flex -space-x-2 shrink-0" },
-            p.entry.chars.map((c) => h(MemberAvatar, { key: c, appKey: c, name: nameOf(c), hue: hue(c), size: 30 })),
-          ),
-          h("div", { class: "min-w-0 flex-1" }, [
-            h("div", { class: "font-semibold text-sm leading-snug line-clamp-2 break-words", title: p.entry.title }, p.entry.title),
-            // two lines on a phone, as the palette's: the tier is what tells two tiers of the same three apart, and a phone has no hover
-            p.entry.subtitle ? h("div", { class: "text-xs opacity-60 break-words max-sm:line-clamp-2 sm:truncate", title: p.entry.subtitle, "data-test-rotation-picker-sub": "" }, p.entry.subtitle) : null,
+    return () => {
+      const { chars, title, subtitle, origin, id } = p.entry;
+      const dps = origin === undefined ? null : dpsOf(id);
+      return h("li", { class: "rot-list__item" }, [
+        h(RouterLink, { to: rotationPath({ kind: "chars", chars }), class: "rot-row", "data-test-rotation-open-cue": "" }, () => [
+          h("span", { class: "rot-row__faces" }, chars.map((c) => h(MemberAvatar, { key: c, appKey: c, name: nameOf(c), hue: hue(c), size: 32 }))),
+          h("span", { class: "rot-row__words" }, [
+            h("span", { class: "rot-row__name", title }, title),
+            // the tier tells two tiers of the same three apart, and a phone has no hover: it wraps, never cut
+            subtitle ? h("span", { class: "rot-row__sub", "data-test-rotation-picker-sub": "" }, subtitle) : null,
+            origin === undefined
+              ? null
+              : h("span", { class: "rot-row__meta" }, [
+                  h("span", { class: "plus-num", "data-test-rotation-picker-dps": "" }, dps == null ? "\u00a0" : `${fmtInt(dps)} DPS`),
+                  origin === "older"
+                    ? h("span", { class: "plus-tag plus-tag--warn", title: "Team rankings has a newer version of this team. The cue card always plays the newest; Sync my teams on Teams updates the saved one.", "data-test-rotation-picker-origin": origin }, "older version")
+                    : origin === "rankings"
+                      ? h("span", { "data-test-rotation-picker-origin": origin }, "from Team rankings")
+                      : null,
+                ]),
           ]),
-        ]),
-        h("div", { class: "flex items-center gap-1.5" }, [
-          p.entry.badge ? h("span", { class: "badge badge-sm badge-ghost" }, p.entry.badge) : null,
-          h("span", { class: "flex-1" }),
-          h(RouterLink, { to: rotationPath({ kind: "chars", chars: p.entry.chars }), class: "btn btn-xs btn-primary", "data-test-rotation-open-cue": "" }, () => "Cue card"),
-          h(RouterLink, { to: rotationPath({ kind: "chars", chars: p.entry.chars }, { tab: "timeline" }), class: "btn btn-xs", "data-test-rotation-open-timeline": "" }, () => "Timeline"),
+          h("svg", { class: "rot-row__go", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": 2, "aria-hidden": "true" }, [h("path", { d: "M9 6l6 6-6 6", "stroke-linecap": "round", "stroke-linejoin": "round" })]),
         ]),
       ]);
+    };
   },
 });
 </script>

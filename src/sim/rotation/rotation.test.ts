@@ -342,13 +342,13 @@ describe("the cue plan", () => {
   });
 
   it("formats durations and loop budgets", () => {
-    expect(durationText(26.55)).toBe("26.6 s");
+    expect(durationText(26.55)).toBe("26.6s");
     expect(durationText(108.5167)).toBe("1:48.5");
     expect(durationText(61)).toBe("1:01.0");
     // rounded to the tenth before the minute is split off
     expect(durationText(59.96)).toBe("1:00.0");
     expect(durationText(119.97)).toBe("2:00.0");
-    expect(durationText(59.94)).toBe("59.9 s");
+    expect(durationText(59.94)).toBe("59.9s");
     expect(loopsIn(120, 27.5, 26.55)).toBe(3);
   });
 });
@@ -360,12 +360,12 @@ describe("the Discord export", () => {
     const text = discordText(pinned, cuePlan(pinned), { url: "https://example.test/rotation#team=t404", spreadLabel: "my echoes" });
     expect(text).toMatchSnapshot();
     expect(text.split("\n").filter((l) => l.startsWith("> "))).toHaveLength(6);
-    expect(text).toContain("__Loop ×3__ (25.7 s)");
+    expect(text).toContain("__Loop ×3__ (25.7s)");
     // a cancel the 8dab999 run reads off the cut (dash / jump / swap), none on 821f8db's written tags here; 6.7 s on 821f8db, 7.1 s on e95d4e6;
     // "Intro › E › Echo › R › BA [jump] › BA×3 › BA [swap] › Outro · 6.8 s" on c37c7f4: since 4745416 the Liberation and
     // echoes close the visit and Visual Impact is cut by the animated Outro, which his report words "cancel", not "swap"; 7.3 s
     // on 4745416, 7.4 s since f63d70a (Polychrome Leap 3 comes out 10 frames later)
-    expect(text).toContain("> **Lynae** Intro › E › BA [jump] › BA×3 › BA › R › Echo › Outro · 7.4 s");
+    expect(text).toContain("> **Lynae** Intro › E › BA [jump] › BA×3 › BA › R › Echo › Outro · 7.4s");
     expect(text.length).toBeLessThan(DISCORD_LIMIT);
     expect(text).toContain("…then Shorekeeper again: the loop starts over.");
   });
@@ -458,7 +458,7 @@ describe("the play-mode clock", () => {
     s = advancePlayer(s, plan, 30000);
     expect(s.step).toBe(plan.loopStart);
     expect(s.laps).toEqual([{ section: 0, seconds: 29, target: plan.passSeconds[0] }]);
-    expect(gapText(29, plan.passSeconds[0]!)).toMatch(/^\+0\.4 s$/); // the opener is 28.65 s on f63d70a (28.5 s on 4745416, 28.0 s on c37c7f4 and 8dab999, 27.0 on 821f8db, 27.5 on e95d4e6)
+    expect(gapText(29, plan.passSeconds[0]!)).toMatch(/^\+0\.4s$/); // the opener is 28.65 s on f63d70a (28.5 s on 4745416, 28.0 s on c37c7f4 and 8dab999, 27.0 on 821f8db, 27.5 on e95d4e6)
     // to the last swap of loop 3, then round to loop 1 again
     let t = 30000;
     while (s.step < plan.steps.length - 1) s = advancePlayer(s, plan, (t += 9000));

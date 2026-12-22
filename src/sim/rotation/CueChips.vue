@@ -1,5 +1,5 @@
 <template>
-  <span class="inline-flex flex-wrap items-center gap-x-1 gap-y-1" data-test-rotation-chips>
+  <span class="rv-chips" data-test-rotation-chips>
     <template v-for="(item, k) in items" :key="k">
       <span v-if="item.kind === 'cp'" :class="['rv-cp', `rv-cp--${item.cp.kind}`]" :title="cpTitle(item.cp.kind)" data-test-rotation-checkpoint>{{ cpLabel(item.cp.kind) }}</span>
       <template v-else>

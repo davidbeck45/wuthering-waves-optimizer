@@ -15,7 +15,7 @@
         <MemberAvatar :app-key="member(step.visit.member).appKey" :name="member(step.visit.member).name" :hue="hueOf(step.visit.member)" :size="compact ? 22 : 44" />
         <span class="font-bold truncate rv-hue-text" :class="compact ? 'text-base' : 'text-2xl sm:text-3xl'" :style="{ '--hue': hueOf(step.visit.member) }" data-test-rotation-now>{{ member(step.visit.member).name }}</span>
         <span class="ml-auto tabular-nums shrink-0 text-right" :class="compact ? 'text-sm' : 'text-xl sm:text-2xl'" data-test-rotation-step-clock>
-          <span :class="overTime ? 'text-warning' : ''">{{ player.elapsed.value.step.toFixed(1) }}</span><span class="opacity-50"> / {{ player.expected.value.toFixed(1) }} s</span>
+          <span :class="overTime ? 'text-warning' : ''">{{ player.elapsed.value.step.toFixed(1) }}</span><span class="opacity-50"> / {{ player.expected.value.toFixed(1) }}s</span>
         </span>
       </div>
       <div v-if="step" class="w-full h-1.5 rounded-full bg-base-300 overflow-hidden shrink-0" aria-hidden="true">
@@ -27,7 +27,7 @@
       <div v-if="!player.state.value.started" class="text-[0.85em] opacity-70" :class="compact ? '' : 'mt-2'" data-test-rotation-start-hint>
         {{ compact ? "Click or press Space to start" : "Tap anywhere or press Space to start the clock, then tap on every swap." }}
       </div>
-      <div v-else-if="player.state.value.pausedAt != null" class="text-[0.85em] text-warning">Paused — press P or the pause button to go on.</div>
+      <div v-else-if="player.state.value.pausedAt != null" class="text-[0.85em] text-warning">Paused. Press P or the pause button to go on.</div>
       <div v-if="next && step" class="flex items-baseline gap-2 min-w-0 opacity-50" :class="compact ? 'text-xs' : 'text-base mt-2'" data-test-rotation-next>
         <span class="uppercase tracking-wider text-[0.75em] shrink-0">Next</span>
         <span class="font-semibold shrink-0 rv-hue-text" :style="{ '--hue': hueOf(next.visit.member) }">{{ member(next.visit.member).name }}</span>
@@ -61,16 +61,16 @@
       </div>
       <div class="flex items-center gap-2 tabular-nums" :class="compact ? 'text-xs' : 'text-sm'" data-test-rotation-lap>
         <span class="opacity-60">{{ step?.label ?? "" }}</span>
-        <span class="font-semibold">{{ player.elapsed.value.lap.toFixed(1) }} s</span>
-        <span class="opacity-50">/ {{ player.lapTarget.value.toFixed(1) }} s</span>
+        <span class="font-semibold">{{ player.elapsed.value.lap.toFixed(1) }}s</span>
+        <span class="opacity-50">/ {{ player.lapTarget.value.toFixed(1) }}s</span>
         <span v-if="compact" class="ml-auto flex gap-1">
           <button type="button" class="btn btn-xs btn-ghost" aria-label="Previous swap" data-test-rotation-stage-back @click.stop="player.back()">◀</button>
           <button type="button" class="btn btn-xs btn-ghost" aria-label="Next swap" data-test-rotation-stage-next @click.stop="player.advance()">▶</button>
         </span>
       </div>
       <div v-if="!compact && laps.length" class="flex flex-wrap gap-1 text-xs" data-test-rotation-laps>
-        <span v-for="(lap, i) in laps" :key="i" class="badge badge-ghost gap-1 tabular-nums" :title="`Engine: ${lap.target.toFixed(2)} s`">
-          {{ lap.section === 0 ? "Opener" : `Loop ${lap.section}` }} {{ lap.seconds.toFixed(1) }} s
+        <span v-for="(lap, i) in laps" :key="i" class="badge badge-ghost gap-1 tabular-nums" :title="`wuwa_calc: ${lap.target.toFixed(2)}s`">
+          {{ lap.section === 0 ? "Opener" : `Loop ${lap.section}` }} {{ lap.seconds.toFixed(1) }}s
           <span :class="lap.seconds - lap.target > 0.05 ? 'opacity-70' : 'text-success'">{{ gapText(lap.seconds, lap.target) }}</span>
         </span>
       </div>

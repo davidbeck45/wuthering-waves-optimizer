@@ -55,11 +55,11 @@ describe("rotation view", () => {
     cy.get('[data-test-rotation-block="loop1"] [data-test-rotation-visit]').should("have.length", 3);
     cy.get('[data-test-rotation-block="loop1"] [data-test-rotation-visit="Lynae"] [data-test-rotation-chip]').should("contain.text", "Echo").and("contain.text", "R");
     cy.get("[data-test-rotation-checkpoint]").should("contain.text", "R ready").and("contain.text", "Outro ready");
-    cy.get("[data-test-rotation-loop-target]").invoke("text").should("match", /\d+\.\d s/);
+    cy.get("[data-test-rotation-loop-target]").invoke("text").should("match", /\d+\.\ds/);
     // the blocks add up to the fight: a folded loop shows all its passes' damage, the footnote the cut-off swap-in's seconds
     cy.get('[data-test-rotation-block="loop1"] [data-test-rotation-block-damage]').should("contain.text", "in all 3");
     // the footnote names who the loop starts over with (with the cut-off swap-in's seconds where the fight ends on one)
-    cy.get("[data-test-rotation-wrap]").invoke("text").should("match", /again( for the fight's last \d+\.\d s.*)?: the loop starts over/);
+    cy.get("[data-test-rotation-wrap]").invoke("text").should("match", /again( for the fight's last \d+\.\ds.*)?: the loop starts over/);
     cy.get("[data-test-rotation-member]").should("have.length", 3);
     // Riley scores the team's Tune Break as a fourth slot: the card names its share, so the shares add up (Lynae's team)
     cy.get("[data-test-rotation-share-rest]").should("have.length", 1).and("contain.text", "Tune Break").and("contain.text", "% of team DPS");
@@ -89,7 +89,7 @@ describe("rotation view", () => {
     // tapping the stage advances too
     cy.get("[data-test-rotation-stage-tap]").click();
     cy.get("[data-test-rotation-now]").should("have.text", "Lynae");
-    cy.get("[data-test-rotation-lap]").invoke("text").should("match", /Opener\s*\d+\.\d s/);
+    cy.get("[data-test-rotation-lap]").invoke("text").should("match", /Opener\s*\d+\.\ds/);
     cy.get("body").trigger("keydown", { key: "Escape" });
     cy.get("[data-test-rotation-play]").should("not.exist");
   });
@@ -122,12 +122,12 @@ describe("rotation view", () => {
     cy.location("hash").should("contain", "tab=timeline");
     cy.get("[data-test-rotation-timeline]", { timeout: 90000 }).should("be.visible");
     cy.get("[data-test-rotation-lane]").should("have.length", 3);
-    cy.get("[data-test-rotation-kill]").first().invoke("text").should("match", /kills 1\.5M at \d+\.\d s/);
+    cy.get("[data-test-rotation-kill]").first().invoke("text").should("match", /kills 1\.5M at \d+\.\ds/);
     cy.get("[data-test-rotation-buff]").should("have.length.greaterThan", 5);
     cy.get("[data-test-rotation-buff-uptime]").first().invoke("text").should("match", /\d+%|always/);
     // the loop only, then a custom HP line
     cy.get('[data-test-rotation-range-option="loop1"]').click();
-    cy.get('[data-test-rotation-range-option="loop1"]').should("have.class", "btn-primary");
+    cy.get('[data-test-rotation-range-option="loop1"]').should("have.attr", "aria-checked", "true");
     cy.get("[data-test-rotation-hp]").type("20M{enter}");
     cy.get("[data-test-rotation-kill]").should("contain.text", "20M");
   });
@@ -140,7 +140,7 @@ describe("rotation view", () => {
     cy.get("[data-test-rotation-effort-level]").invoke("text").should("match", /^(Light|Moderate|Busy|Intense)$/);
     cy.get("[data-test-rotation-effort-line]")
       .invoke("text")
-      .should("match", /^\d+ inputs a minute( · \d+ of them dodge or jump cancels)? · a swap every \d+\.\d s$/);
+      .should("match", /^\d+ inputs a minute( · \d+ of them dodge or jump cancels)? · a swap every \d+\.\ds$/);
     // folded until asked; opened, it says what was counted and what was not, with the line's own figure
     // (a closed <details> is read off its `open`: Cypress calls its hidden content visible)
     cy.get("[data-test-rotation-effort]").should("not.have.attr", "open");
@@ -172,7 +172,7 @@ describe("rotation view", () => {
     // since Riley's 87afee7 a fight is the opener and three loops, ending on the last swap (it was 2:00.00 flat): the
     // end time and the seconds beside it are one length, and the fight is not cut at two minutes
     cy.get("[data-test-rotation-span-time]").should(($time) => {
-      const m = /0:00\.00 to (\d+):(\d\d\.\d\d) · (\d+\.\d) s/.exec($time.text());
+      const m = /0:00\.00 to (\d+):(\d\d\.\d\d) · (\d+\.\d)s/.exec($time.text());
       expect(m, `the span's time line: ${$time.text()}`).to.not.eq(null);
       const end = Number(m![1]) * 60 + Number(m![2]);
       expect(Math.abs(end - Number(m![3]))).to.be.lessThan(0.06);
@@ -212,7 +212,7 @@ describe("rotation view", () => {
       cy.wrap($tl).trigger("pointerup", { clientX: x1, clientY: y, pointerId: 1 });
     });
     cy.get('[data-test-rotation-span][data-span-kind="zoom"]').should("be.visible").and("contain.text", "Your span").and("contain.text", "A hit counts where it lands");
-    cy.get("[data-test-rotation-span-time]").invoke("text").should("match", /\d:\d\d\.\d\d to \d:\d\d\.\d\d · \d+\.\d s/);
+    cy.get("[data-test-rotation-span-time]").invoke("text").should("match", /\d:\d\d\.\d\d to \d:\d\d\.\d\d · \d+\.\ds/);
     chartIsTheStrip();
     cy.get("[data-test-rotation-zoom-reset]").click();
     cy.get('[data-test-rotation-span][data-span-kind="loop"]').should("be.visible");

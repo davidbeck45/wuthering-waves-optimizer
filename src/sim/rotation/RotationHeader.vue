@@ -1,80 +1,53 @@
 <template>
-  <div class="flex flex-col gap-3" data-test-rotation-header>
-    <!-- phones: the share column is too narrow to say "of DPS" on every row, so it is said once -->
-    <div class="sm:hidden -mb-2 flex justify-end text-[0.7rem] opacity-60" data-test-rotation-share-caption>share of team DPS</div>
-    <div class="grid gap-2 grid-cols-1 sm:grid-cols-3">
-      <div
-        v-for="m in run.members"
-        :key="m.name"
-        class="flex items-center gap-2 sm:gap-3 rounded-box border border-base-300 bg-base-100 px-3 py-1.5 sm:py-2 min-w-0"
-        :data-test-rotation-member="m.name"
-      >
-        <MemberAvatar :app-key="m.appKey" :name="m.name" :hue="hueOf(m.name)" :size="avatarSize" />
-        <div class="min-w-0 flex-1 max-sm:flex max-sm:items-center max-sm:gap-2">
-          <div class="flex items-baseline gap-2 min-w-0 max-sm:flex-1">
-            <span class="font-bold truncate rv-hue-text max-sm:text-sm" :style="{ '--hue': hueOf(m.name) }">{{ m.name }}</span>
-            <span class="text-xs shrink-0" :class="m.owned ? 'opacity-70' : 'rv-warn-text'" :title="m.owned ? undefined : notYoursTitle(m)">S{{ m.sequence }}<span class="sm:hidden"> R{{ m.refinement }}{{ m.owned ? "" : "*" }}</span></span>
-            <span v-if="!m.owned" class="badge badge-outline badge-xs shrink-0 max-sm:hidden rv-warn-text" :title="notYoursTitle(m)" data-test-rotation-not-owned>not yours</span>
-          </div>
-          <div class="text-xs opacity-80 truncate max-sm:hidden" :title="`${m.weapon} R${m.refinement}${m.weaponApproximated ? ' (stand-in: your weapon is not on this loadout list)' : ''}`">
-            {{ m.weapon }} R{{ m.refinement }}<span v-if="m.weaponApproximated" class="opacity-70"> · stand-in</span>
-          </div>
-          <div class="text-xs opacity-60 truncate max-sm:hidden" :title="`${sonataText(m.echo)} · ${m.mainStats} · ${m.spread}`">{{ sonataText(m.echo) }}</div>
-          <div class="sm:mt-1 flex items-center gap-2 max-sm:w-[64px] max-sm:shrink-0" :title="`${int(m.dps)} DPS of the team's ${int(run.total)}`">
-            <div class="h-1.5 flex-1 rounded-full bg-base-300 overflow-hidden">
-              <div class="h-full rv-hue-dot" :style="{ width: `${Math.round(m.share * 100)}%`, '--hue': hueOf(m.name) }"></div>
-            </div>
-            <span class="text-[11px] tabular-nums opacity-70 shrink-0">{{ Math.round(m.share * 100) }}%<span class="max-sm:hidden"> of DPS</span></span>
-          </div>
-        </div>
+  <section class="rot-team" aria-labelledby="rot-team-title" data-test-rotation-header>
+    <SectionHead id="rot-team-title" title="This team" :sub="origin" />
+    <div class="rot-team__figures">
+      <div class="rot-team__dps">
+        <p><span class="rot-team__total plus-num" data-test-rotation-dps>{{ int(run.total) }}</span> <span class="rot-team__unit">DPS, on average</span></p>
+        <!-- crit luck: the DPS is an average; each hit of a real run crits or doesn't -->
+        <p v-if="rangeLine" class="rot-team__line" :title="rangeTitle" data-test-rotation-dps-range><b>Crit luck:</b> {{ rangeLine }} (crits only, not enemy actions or your timing)</p>
       </div>
-    </div>
-    <!-- Riley scores a Tune Break slot beside the members: its part of the DPS, so the shares above add up -->
-    <div v-for="r in rest" :key="r.name" class="-mt-1 text-xs opacity-70" data-test-rotation-share-rest>
-      + {{ r.name }}: {{ Math.round(r.share * 100) }}% of team DPS ({{ int(r.dps) }} DPS, dealt by the team's {{ r.name }}, not by one member)
+      <!-- how busy the loop is on the hands (batch 14) -->
+      <EffortNote v-if="effort" :effort="effort" />
     </div>
 
-    <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
-      <div class="flex flex-col min-w-0 max-sm:basis-full">
-        <div class="flex items-baseline gap-2">
-          <span class="text-2xl font-bold tabular-nums" data-test-rotation-dps>{{ int(run.total) }}</span>
-          <span class="text-sm opacity-70">DPS</span>
+    <ul class="rot-members" :aria-label="'Share of the team\'s DPS'">
+      <li v-for="m in run.members" :key="m.name" class="rot-member" :data-test-rotation-member="m.name" :style="{ '--hue': hueOf(m.name) || undefined }">
+        <MemberAvatar :app-key="m.appKey" :name="m.name" :hue="hueOf(m.name)" :size="36" />
+        <div class="rot-member__words">
+          <p class="rot-member__top">
+            <span class="rot-member__name rv-hue-text">{{ m.name }}</span>
+            <span class="rot-member__quiet">S{{ m.sequence }} R{{ m.refinement }}</span>
+            <span v-if="!m.owned" class="plus-tag plus-tag--warn" :title="notYoursTitle(m)" data-test-rotation-not-owned>not yours</span>
+            <span class="rot-member__share plus-num" :title="`${int(m.dps)} DPS of the team's ${int(run.total)}`">{{ Math.round(m.share * 100) }}%<span class="rot-member__quiet"> of DPS</span></span>
+          </p>
+          <span class="rot-member__bar" aria-hidden="true"><span class="rv-hue-dot" :style="{ width: `${Math.round(m.share * 100)}%` }"></span></span>
+          <p class="rot-member__quiet rot-member__gear" :title="`${sonataText(m.echo)} · ${m.mainStats} · ${m.spread}`">
+            {{ m.weapon }}<template v-if="m.weaponApproximated"> (stand-in: your weapon is not on this loadout's list)</template>, {{ sonataText(m.echo) }}
+          </p>
         </div>
-        <!-- crit luck: the DPS is an average; each hit of a real run crits or doesn't -->
-        <div v-if="rangeLine" class="text-xs leading-snug rv-luck" :title="rangeTitle" data-test-rotation-dps-range><b>Crit luck:</b> {{ rangeLine }} (crits only, not enemy actions or your timing)</div>
-        <!-- how busy the loop is on the hands: under the DPS it comes with (batch 14) -->
-        <EffortNote v-if="effort" :effort="effort" class="mt-1.5" />
-      </div>
-      <div class="text-sm opacity-70">
-        {{ origin }} · wuwa_calc <span class="font-mono">{{ run.engine.commit }}</span>
-      </div>
-      <div class="flex flex-wrap items-center gap-2 ml-auto max-md:ml-0 max-sm:w-full">
-        <label v-if="variants.length > 1" class="flex items-center gap-2 text-sm">
-          <span class="opacity-70 max-sm:hidden">Loadout</span>
-          <select class="select select-bordered select-sm max-w-[16rem]" :value="teamKey ?? ''" data-test-rotation-variant @change="emit('variant', ($event.target as HTMLSelectElement).value)">
-            <option v-for="v in variants" :key="v.teamKey" :value="v.teamKey" :disabled="v.status !== 'ok'">
-              {{ v.label }}{{ v.total != null ? ` · ${int(v.total)} DPS` : " · no build" }}
-            </option>
-          </select>
-        </label>
-        <span class="text-sm opacity-70 max-sm:-mb-1" aria-hidden="true">Substats</span>
-        <div class="join max-sm:w-full" role="group" aria-label="Substats" data-test-rotation-subs>
-          <button
-            v-for="s in SPREADS"
-            :key="s.value"
-            type="button"
-            class="btn btn-sm join-item max-sm:flex-1 max-sm:px-1 max-sm:text-xs"
-            :class="subs === s.value ? 'btn-primary' : ''"
-            :title="s.title"
-            :data-test-rotation-subs-option="s.value"
-            @click="emit('subs', s.value)"
-          >
-            {{ s.label }}
-          </button>
-        </div>
+      </li>
+    </ul>
+    <!-- Riley scores a Tune Break slot beside the members: its part of the DPS, so the shares above add up -->
+    <p v-for="r in rest" :key="r.name" class="rot-member__quiet" data-test-rotation-share-rest>
+      {{ r.name }}: {{ Math.round(r.share * 100) }}% of team DPS ({{ int(r.dps) }}), dealt by the team, not by one member.
+    </p>
+
+    <div class="rot-team__picks">
+      <label v-if="variants.length > 1" class="rot-team__pick">
+        <span>Loadout</span>
+        <select class="select select-bordered" :value="teamKey ?? ''" data-test-rotation-variant @change="emit('variant', ($event.target as HTMLSelectElement).value)">
+          <option v-for="v in variants" :key="v.teamKey" :value="v.teamKey" :disabled="v.status !== 'ok'">
+            {{ v.label }}{{ v.total != null ? ` · ${int(v.total)} DPS` : " · no build" }}
+          </option>
+        </select>
+      </label>
+      <div class="rot-team__pick">
+        <span>Substats <InfoPop id="rot-subs" label="What the substats are"><p><b>My echoes</b>: the substats of the echoes you wear, the standard ones where a resonator has none.</p><p class="mt-2"><b>Standard</b>: wuwa_calc's ChemX32, 32 rolls spread the usual way.</p><p class="mt-2"><b>High Invest</b>: wuwa_calc's spread for echoes farmed much longer.</p></InfoPop></span>
+        <SegControl :model-value="subs" :options="SPREADS" label="Substats" data-test-rotation-subs @update:model-value="(v: SubsMode) => emit('subs', v)" />
       </div>
     </div>
-  </div>
+  </section>
 </template>
 
 <script setup lang="ts">
@@ -85,6 +58,10 @@ import { rangeSentence } from "../critLuck/format";
 import { sonataText } from "../echoPlan/catalog";
 import { shareRest } from "./shares";
 import type { Effort } from "./effort";
+import { fmtInt } from "../display/format";
+import InfoPop from "../ui/InfoPop.vue";
+import SectionHead from "../ui/SectionHead.vue";
+import SegControl, { type SegOption } from "../ui/SegControl.vue";
 import EffortNote from "./EffortNote.vue";
 import MemberAvatar from "./MemberAvatar.vue";
 import type { Variant } from "./useRotationRun";
@@ -92,19 +69,17 @@ import type { Variant } from "./useRotationRun";
 const props = defineProps<{ run: RunLite; hues: Map<string, string>; variants: Variant[]; teamKey: string | null; subs: SubsMode; exactRow: boolean; effort?: Effort | null }>();
 const emit = defineEmits<{ subs: [SubsMode]; variant: [string] }>();
 
-const SPREADS: Array<{ value: SubsMode; label: string; title: string }> = [
-  { value: "mine", label: "My echoes", title: "Each member wears the substats of the echoes you have equipped (ChemX32 where you have none)" },
-  { value: "standard", label: "ChemX32", title: "Riley's standard substat spread" },
-  { value: "high", label: "High Invest", title: "Riley's High Invest substat spread" },
-];
+const SPREADS = [
+  { value: "mine", label: "My echoes" },
+  { value: "standard", label: "Standard" },
+  { value: "high", label: "High Invest" },
+].map((s) => ({ ...s, attrs: { "data-test-rotation-subs-option": s.value } })) as Array<SegOption<SubsMode>>;
 
 const hueOf = (name: string): string => props.hues.get(name) ?? "";
 /** report slots beyond the members ("Tune Break") and their share of the team DPS */
 const rest = computed(() => shareRest(props.run));
-// a phone's three member cards share one row: a smaller portrait there
-const avatarSize = typeof window !== "undefined" && window.matchMedia?.("(max-width: 639px)").matches ? 26 : 40;
-const int = (n: number): string => Math.round(n).toLocaleString("en-US");
-const origin = computed(() => (props.exactRow ? "the Team rankings row you opened" : "solved at your account"));
+const int = (n: number): string => fmtInt(n);
+const origin = computed(() => (props.exactRow ? "As in the Team rankings row you opened, not at your account." : "wuwa_calc's figures at your sequences and weapons."));
 /** one run's DPS, crit by crit: "8 runs in 10 land between 82,412 and 91,230 DPS" (null for a run without crit data) */
 const range = computed(() => runRange(props.run));
 const rangeLine = computed(() => (range.value ? rangeSentence(range.value, int, "DPS") : null));
@@ -117,9 +92,3 @@ const rangeTitle = computed(() =>
 const notYoursTitle = (m: RunMember): string =>
   `Not on your account: ${props.exactRow ? "the row you opened runs" : "wuwa_calc runs"} them at S${m.sequence} with ${m.weapon} R${m.refinement}`;
 </script>
-
-<style scoped>
-.rv-luck {
-  color: oklch(var(--bc) / 0.78);
-}
-</style>
