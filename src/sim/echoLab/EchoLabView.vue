@@ -26,11 +26,11 @@
     <!-- empty states: nothing to judge, or nobody to judge it against (a pass with no five-echo build would feed everything) -->
     <!-- the standard first steps (ui/EmptyState.vue ACCOUNT_WAYS), as on every other empty page (journeys J2) -->
     <div v-if="!canRun || noBuilds" data-test-echo-lab-empty>
-      <EmptyState account :title="!lab.echoCount.value ? 'Bring your echoes in' : 'Build a character to compare echoes against'">
-        Echo Lab judges every echo in your inventory against the characters you have built (a weapon and five echoes).
+      <EmptyState account :title="!lab.echoCount.value ? 'Bring your echoes in' : 'Build a resonator to compare echoes against'">
+        Echo Lab judges every echo in your inventory against the resonators you have built (a weapon and five echoes).
         <template v-if="!lab.echoCount.value">Your inventory is empty.</template>
-        <template v-else-if="noBuilds">No character with a weapon wears five echoes yet, so there is nothing to compare your {{ lab.echoCount.value }} echoes against.</template>
-        <template v-else>You have {{ lab.echoCount.value }} echoes but no character with a weapon yet.</template>
+        <template v-else-if="noBuilds">No resonator with a weapon wears five echoes yet, so there is nothing to compare your {{ lab.echoCount.value }} echoes against.</template>
+        <template v-else>You have {{ lab.echoCount.value }} echoes but no resonator with a weapon yet.</template>
       </EmptyState>
     </div>
 
@@ -105,10 +105,10 @@
       <NextLinks v-if="pass" :links="NEXT" />
       <Fold card>
         <div class="echo-lab__method" data-test-echo-lab-method>
-          <p>Every echo is tried in every slot it can take on every character you have built: same cost, and each echo once per build. A main-echo slot only takes another copy of the echo that is there. The gain is the damage of the character's best rotation against a level 100 enemy with 20% resistance, set bonuses and main-echo buff included.</p>
+          <p>Every echo is tried in every slot it can take on every resonator you have built: same cost, and each echo once per build. A main-echo slot only takes another copy of the echo that is there. The gain is the damage of the resonator's best rotation against a level 100 enemy with 20% resistance, set bonuses and main-echo buff included.</p>
           <p>A swap keeps every set bonus the build has and any Healing Bonus, and loses at most one Energy Regen roll (12.4%), because damage alone counts none of them.</p>
           <p><b>Keep:</b> a build gains from it, someone wears it, a saved build holds it, or it is worth levelling. <b>Spare:</b> nobody needs it now, but it is close to what a build wears, a gamble to level, or has good substats. <b>Feed:</b> no build you have gains from it.</p>
-          <p v-if="pass">{{ fmtInt(pass.bestOwner.echoes.length) }} echoes on {{ pass.bestOwner.characters.length }} built characters, {{ fmtInt(pass.bestOwner.scorings) }} swaps scored.</p>
+          <p v-if="pass">{{ fmtInt(pass.bestOwner.echoes.length) }} echoes on {{ pass.bestOwner.characters.length }} built resonators, {{ fmtInt(pass.bestOwner.scorings) }} swaps scored.</p>
         </div>
       </Fold>
     </template>
@@ -171,7 +171,7 @@ const NEXT = [
 // each page sets its own tab title (Ryan's #672)
 useDocumentTitle(
   "Echo Lab — Wuthering Waves Calculator & Optimizer",
-  "Keep, tune, re-roll or feed: every echo in your inventory judged by the calculator's damage engine on your real builds, with Tune-or-Feed odds, a Tuner plan for what you have, which echo to farm next for each slot, which set is truly best for a character, Transducer advice and a build benchmark.",
+  "Keep, tune, re-roll or feed: every echo in your inventory judged by the calculator's damage engine on your real builds, with Tune-or-Feed odds, a Tuner plan for what you have, which echo to farm next for each slot, which set is truly best for a resonator, Transducer advice and a build benchmark.",
 );
 
 const route = useRoute();

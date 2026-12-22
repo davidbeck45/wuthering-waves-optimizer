@@ -126,11 +126,11 @@ describe("The chip", () => {
     expect(chipFor({ row: rows.get("8l5japds6n")!, judged: true, rating: undefined, rateable: true })).toMatchObject({ state: "ready", roll: null, rollPending: true });
     const noSlot = chipFor({ row: rows.get("labnoslot01")!, judged: true, rating: null, rateable: false });
     expect(noSlot).toMatchObject({ verdict: "feed", roll: null, rollPending: false });
-    expect(noSlot.title).toContain("No built character can slot it");
+    expect(noSlot.title).toContain("No built resonator can slot it");
     // worn, but its wearer has no build Echo Lab can rate on: the sentence must not say nobody can slot it
     const worn = { ...rows.get("labnoslot01")!, wornBy: [{ characterId: "Zani", slot: 0, stale: false }] };
     const wornChip = chipFor({ row: worn, judged: true, rating: null, rateable: false });
-    expect(wornChip.title).not.toContain("No built character");
+    expect(wornChip.title).not.toContain("No built resonator");
     expect(wornChip.title).toContain("It sits on Zani, but Echo Lab has no build of theirs to rate its roll on.");
   });
 

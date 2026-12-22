@@ -139,10 +139,10 @@ export const noOwnerText = (row: Pick<EchoVerdict, "wornBy" | "legalOwners">): s
 export function slotSentence(row: Pick<EchoVerdict, "wornBy" | "legalOwners">): string {
   const wearer = wearerOf(row);
   const n = row.legalOwners;
-  const others = `${n} ${wearer ? "other " : ""}built character${n === 1 ? "" : "s"} can slot it.`;
-  if (!wearer) return n ? others : "No built character can slot it today.";
+  const others = `${n} ${wearer ? "other " : ""}built resonator${n === 1 ? "" : "s"} can slot it.`;
+  if (!wearer) return n ? others : "No built resonator can slot it today.";
   const worn = `Worn by ${characterName(wearer.characterId)} (${slotLabel(wearer.slot).toLowerCase()}).`;
-  return `${worn} ${n ? others : "No other built character can slot it."}`;
+  return `${worn} ${n ? others : "No other built resonator can slot it."}`;
 }
 
 /** The character whose build colours an echo's lines: its best owner, else who wears it. */
@@ -168,7 +168,7 @@ export function lineTier(perPoint: Partial<Record<string, number>> | null | unde
 // ── filters and sort ──
 
 /** Sentences the engine says to a player about one echo; anything else it throws is a crash's own words. */
-const SAID_TO_A_PLAYER = /finish tuning it first|level it to|no substat lines|5-star echo|no slot for|no echo in slot|needs (a build with )?five echoes|no built character|already wears|in the inventory|be scored/i;
+const SAID_TO_A_PLAYER = /finish tuning it first|level it to|no substat lines|5-star echo|no slot for|no echo in slot|needs (a build with )?five echoes|no built (character|resonator)|already wears|in the inventory|be scored/i;
 
 /** Why one echo or one team has no figure, in words a player reads: a crash's message never stands in a row (batch 31, states-10). */
 export function errorWords(raw: string): string {
@@ -324,7 +324,7 @@ export function charactersByUpgrades(list: readonly LabCharacterSummary[]): LabC
 // ── progress ──
 
 export const PHASE_LABELS: Record<string, string> = {
-  characters: "Finding each character's best rotation",
+  characters: "Finding each resonator's best rotation",
   weights: "Pricing every substat on every build",
   echoes: "Scoring every echo in every slot",
   potential: "Simulating the lines still to roll",

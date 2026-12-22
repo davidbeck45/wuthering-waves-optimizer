@@ -268,7 +268,7 @@ describe("Echo Lab", () => {
   it("never feeds the inventory when no built character wears five echoes", () => {
     cy.viewport(1440, 900);
     cy.visit("/echo-lab", seed({ unequipped: true }));
-    cy.get("[data-test-echo-lab-empty]", RUN).should("be.visible").and("contain.text", "No character with a weapon wears five echoes");
+    cy.get("[data-test-echo-lab-empty]", RUN).should("be.visible").and("contain.text", "No resonator with a weapon wears five echoes");
     cy.get('[data-test-echo-lab-empty] [data-test-empty-way="build"]').should("have.attr", "href", "/");
     cy.get("[data-test-echo-lab-kpis]").should("not.exist");
     cy.get("[data-test-echo-lab-feed-list]").should("not.exist");

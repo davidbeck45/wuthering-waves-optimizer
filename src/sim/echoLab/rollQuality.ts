@@ -127,7 +127,7 @@ async function computeRollQuality(
   const lines = echoLines(echo).map((l) => ({ key: l.key, value: l.value }));
   if (!lines.length) throw new Error("This echo has no substat lines yet: level it to +5 first");
   const target = given ?? wornTarget(session, echoId);
-  if (!target) throw new Error("No built character wears it or can slot it, so there is no build to rate it on");
+  if (!target) throw new Error("No built resonator wears it or can slot it, so there is no build to rate it on");
   const lab = (await prepareCharacter(session, target.characterId, pace)) as LabCharacter | null;
   if (!lab) throw new Error(`${target.characterId} can't be scored: ${session.skipped.get(target.characterId) ?? "unknown"}`);
   const worn = lab.slots[target.slot]?.echoId === echoId;

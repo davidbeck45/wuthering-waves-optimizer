@@ -256,7 +256,7 @@ function nowGainText(p: typeof plan.value): string {
   const who = [...new Set(now.map((s) => s.candidate.characterId))];
   return who.length === 1
     ? `+${compact(total)} expected damage per rotation for ${characterName(who[0]!)}`
-    : `+${compact(total)} expected damage per rotation, summed over ${who.length} characters`;
+    : `+${compact(total)} expected damage per rotation, summed over ${who.length} resonators`;
 }
 
 const kpis = computed(() => {
@@ -323,7 +323,7 @@ const leftOutText = computed(() => {
   const noSlot = r.leftOut.filter((l) => l.reason === "no-slot").length;
   const parts: string[] = [];
   if (notFive) parts.push(`${notFive} unfinished echo${notFive === 1 ? "" : "es"} below 5★ (other Tuners)`);
-  if (noSlot) parts.push(`${noSlot} no built character can slot`);
+  if (noSlot) parts.push(`${noSlot} no built resonator can slot`);
   return parts.join(" · ");
 });
 

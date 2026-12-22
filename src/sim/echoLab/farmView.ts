@@ -11,7 +11,7 @@ export const FARM_ASSUMPTIONS = [
   LINE_MODEL_NOTE,
   "You keep the new echo only when it beats the one there now; the Tuners and EXP of a try are spent either way, and feeding a failed try back (75% of its EXP, 30% of its Tuners) is not counted.",
   "The build's cost layout and set bonuses stay: the farmed echo has the slot's cost, the main slot takes another copy of the main echo, and the Sonata keeps every bonus the build has.",
-  "Team figures re-score the character's strongest team you can field, as My account does; the team engine scores damage only, so Energy Regen and healing count for nothing there.",
+  "Team figures re-score the resonator's strongest team you can field, as My account does; the team engine scores damage only, so Energy Regen and healing count for nothing there.",
 ] as const;
 
 export type FarmSort = "team" | "own";

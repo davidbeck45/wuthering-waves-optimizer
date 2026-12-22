@@ -148,7 +148,7 @@ describe("one team, one number", () => {
     expect(spreadLabel("h")).toBe("High Invest substats");
     expect(spreadOf("m")).toBe("mine");
     expect(rankingsMineNote("")).toMatch(/ChemX32 substats, not your echoes\. Pick My builds/);
-    expect(rankingsMineNote("m")).toMatch(/echoes each character wears.*\/account and My roster rankings use this app's engine/);
+    expect(rankingsMineNote("m")).toMatch(/echoes each resonator wears.*\/account and My roster rankings use this app's engine/);
     expect(rankingsMineNote("", true)).toBe("ChemX32 substats, not your echoes: pick My builds above to match Energy check and Rotation.");
     expect(rankingsMineNote("m", true)).toMatch(/^Your own echoes/);
     expect(WHY_ENGINES_DIFFER).toMatch(/damage per rotation.*damage per second/);

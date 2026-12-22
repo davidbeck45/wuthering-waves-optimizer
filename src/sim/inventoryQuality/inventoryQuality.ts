@@ -129,7 +129,7 @@ export function chipFor(input: {
     sentences.push(
       wearer
         ? `It sits on ${characterName(wearer.characterId)}, but Echo Lab has no build of theirs to rate its roll on.`
-        : "No built character can slot it, so there is no build to rate its roll on.",
+        : "No built resonator can slot it, so there is no build to rate its roll on.",
     );
   } else if (rating === null) {
     sentences.push("Echo Lab could not rate this roll on its build.");
@@ -256,7 +256,7 @@ export function barStatus(input: {
 }): BarStatus {
   const { echoes, builds, judging, progress, error, judged, rateable, rated, stale } = input;
   if (!echoes) return { kind: "empty", text: "" };
-  if (!builds) return { kind: "no-builds", text: "Build a character (a weapon and five echoes) and Echo Lab will judge these echoes against them." };
+  if (!builds) return { kind: "no-builds", text: "Build a resonator (a weapon and five echoes) and Echo Lab will judge these echoes against them." };
   if (error) return { kind: "error", text: `Echo Lab stopped: ${error}` };
   if (judging || !judged) {
     const pct = progress === null ? "" : ` ${Math.round(progress * 100)}%`;

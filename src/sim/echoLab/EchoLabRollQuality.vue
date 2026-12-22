@@ -10,7 +10,7 @@
         </ul>
       </EchoLabPopover>
     </div>
-    <p v-if="!target" class="text-xs text-base-content/75" data-test-echo-lab-quality-none>No built character wears it or can slot it, so there is no build to rate it on.</p>
+    <p v-if="!target" class="text-xs text-base-content/75" data-test-echo-lab-quality-none>No built resonator wears it or can slot it, so there is no build to rate it on.</p>
     <p v-else-if="!lines" class="text-xs text-base-content/75">It has no substat lines yet: level it to +5 first.</p>
     <div v-else-if="!result" class="flex items-center gap-2 py-1 text-xs text-base-content/75" data-test-echo-lab-quality-loading>
       <span class="loading loading-spinner loading-xs"></span> Rating it against every echo it could have been…

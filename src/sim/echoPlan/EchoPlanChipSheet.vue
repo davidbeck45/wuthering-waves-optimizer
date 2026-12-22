@@ -119,7 +119,7 @@ const why = computed(() => {
       return `You set this one to ${c.override === "keep" ? "lock" : "discard"}.`;
     case "wanted": {
       const n = c.wantedBy.length;
-      return `Locked: ${n === 1 ? "one character on your roster wears or would wear" : `${n} characters on your roster wear or would wear`} ${what}.`;
+      return `Locked: ${n === 1 ? "one resonator on your roster wears or would wear" : `${n} resonators on your roster wear or would wear`} ${what}.`;
     }
     case "critPair": {
       const main = critPartner(c.cost, c.main);

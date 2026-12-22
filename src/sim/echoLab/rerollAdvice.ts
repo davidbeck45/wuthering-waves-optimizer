@@ -51,7 +51,7 @@ export const rerollAssumptions = (canRepeat: boolean, erNeed: number | null, erF
 
 /** The assumption line of an advice read with `erFree`: the energy check's answer for this character is "no need". */
 export const REROLL_ER_FREE_NOTE =
-  "The teams this character is saved in or marked as played in ask no Energy Regen of them (the Energy check measured it), so an Energy Regen line counts for the damage it adds and nothing more.";
+  "The teams this resonator is saved in or marked as played in ask no Energy Regen of them (the Energy check measured it), so an Energy Regen line counts for the damage it adds and nothing more.";
 
 export interface RerollOptions {
   /** Transducers per re-roll by locked-line count (index 0-4) */
@@ -429,7 +429,7 @@ export async function rerollPlans(
 
 /** The assumption line the advice adds when it respects an ER need. */
 export const rerollErNote = (need: number): string =>
-  `Energy Regen is a floor: ${showNeed(need).toFixed(1)}% is this character's need in their saved teams and the teams they are marked as played in. Every line is scored as damage × (1 − ER deficit), and an Energy Regen line the build can't lose without falling under the need is always locked.`;
+  `Energy Regen is a floor: ${showNeed(need).toFixed(1)}% is this resonator's need in their saved teams and the teams they are marked as played in. Every line is scored as damage × (1 − ER deficit), and an Energy Regen line the build can't lose without falling under the need is always locked.`;
 
 export interface LinesPlanDeps {
   // eslint-disable-next-line no-unused-vars -- the parameters of a function type

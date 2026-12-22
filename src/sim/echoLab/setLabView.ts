@@ -12,7 +12,7 @@ export const SET_LAB_ASSUMPTIONS = [
   "No figure knows whether a kit can meet a condition (inflicting a status, gaining a Shield, holding 0 Resonance Energy). Each row prints the condition and the figure if it never holds, so you can judge.",
   "A slot marked any Sonata can hold any echo that adds no bonus. A Sonata counts one echo per name, so a layout needs enough different echoes of that set at this build's costs. Layouts that cannot be made are left out and counted.",
   "Energy Regen is read as the Energy check reads it: the build's constant Energy Regen, no conditional buffs. It is not part of the damage figure, and neither is healing.",
-  "Team figures re-score the character's strongest team you can field, as My account does. A teammate whose own Team Buffs panel already names this team keeps that panel: a 5-piece buff a layout gives up comes off it, and a layout with a 5-piece team buff the panel doesn't tick has no team figure.",
+  "Team figures re-score the resonator's strongest team you can field, as My account does. A teammate whose own Team Buffs panel already names this team keeps that panel: a 5-piece buff a layout gives up comes off it, and a layout with a 5-piece team buff the panel doesn't tick has no team figure.",
 ] as const;
 
 export interface LayoutPart {

@@ -4,7 +4,7 @@
       <h2 class="text-base font-semibold">Echoes still being tuned</h2>
       <span class="badge badge-ghost">{{ rows.length }}</span>
       <EchoLabPopover id="tune" label="How Tune or Feed is worked out" align="left">
-        <p>For an echo with fewer than five substat lines, the lines still to come are rolled out in full: every combination when there are few enough, otherwise a seeded simulation (the same answer every time). Each outcome is scored by the damage engine with the echo in the slot of the character who wears it, or, when nobody wears it, of its most promising owner.</p>
+        <p>For an echo with fewer than five substat lines, the lines still to come are rolled out in full: every combination when there are few enough, otherwise a seeded simulation (the same answer every time). Each outcome is scored by the damage engine with the echo in the slot of the resonator who wears it, or, when nobody wears it, of its most promising owner.</p>
         <p><b>Chance to upgrade</b> is the share of outcomes that beat the echo in that slot today. The bar shows the 10th to 90th percentile of the gain, the tick the median, the diamond the echo as it is now.</p>
         <ul class="list-disc space-y-1 pl-4">
           <li v-for="a in assumptions" :key="a">{{ a }}</li>
@@ -82,7 +82,7 @@
     <div v-if="noSlot.length" class="rounded-box border border-base-300 bg-base-100 px-4 py-3 text-sm" data-test-echo-lab-tune-noslot>
       <div class="mb-2 flex items-center gap-2">
         <span class="el-chip el-chip--feed">Feed</span>
-        <span>{{ noSlot.length }} partly tuned echo{{ noSlot.length === 1 ? "" : "es" }} no built character can slot</span>
+        <span>{{ noSlot.length }} partly tuned echo{{ noSlot.length === 1 ? "" : "es" }} no built resonator can slot</span>
       </div>
       <div class="flex flex-wrap gap-3">
         <EchoLabEcho v-for="row in noSlot" :key="row.echoId" :echo="row.echo" :set="row.set" :cost="row.cost" :main="row.main" :rank="row.rank" :lines="row.lines" />

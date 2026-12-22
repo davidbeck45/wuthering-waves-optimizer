@@ -3,9 +3,9 @@
     <div class="flex flex-wrap items-center gap-2">
       <h2 class="text-base font-semibold">Farm next</h2>
       <EchoLabPopover id="farm" label="How Farm next is worked out" align="left">
-        <p>For every slot of each built character (a weapon and five echoes), every echo the slot could take is tried: the slot's cost, another copy of the main echo in the main slot, a Sonata that keeps every set bonus the build has, and each main stat that cost can roll. The damage engine scores each one on the character's best rotation.</p>
+        <p>For every slot of each built resonator (a weapon and five echoes), every echo the slot could take is tried: the slot's cost, another copy of the main echo in the main slot, a Sonata that keeps every set bonus the build has, and each main stat that cost can roll. The damage engine scores each one on the resonator's best rotation.</p>
         <p>The best one is then rolled out as a new echo levelled to +25: each of the 13 substats at every value it can roll is scored exactly on that echo, and five lines are put together over 20,000 seeded tries.</p>
-        <p><b>Own gain</b> and <b>team gain</b> count a try only when the new echo beats the one there now. The team figure re-scores the character's strongest team you can field, as My account does.</p>
+        <p><b>Own gain</b> and <b>team gain</b> count a try only when the new echo beats the one there now. The team figure re-scores the resonator's strongest team you can field, as My account does.</p>
         <ul class="list-disc space-y-1 pl-4">
           <li v-for="a in assumptions" :key="a">{{ a }}</li>
         </ul>
@@ -38,9 +38,9 @@
       <!-- filter and order -->
       <div class="flex flex-wrap items-end gap-x-4 gap-y-2" data-test-echo-lab-farm-controls>
         <label class="form-control min-w-0 max-sm:w-full sm:w-60">
-          <span class="label-text pb-1 text-xs font-semibold">Character</span>
+          <span class="label-text pb-1 text-xs font-semibold">Resonator</span>
           <select v-model="characterFilter" class="select select-sm select-bordered w-full min-w-0" data-test-echo-lab-farm-character>
-            <option value="all">Every character ({{ result.rows.length }} slots)</option>
+            <option value="all">Every resonator ({{ result.rows.length }} slots)</option>
             <option v-for="c in characters" :key="c.id" :value="c.id">{{ c.name }}</option>
           </select>
         </label>
@@ -65,15 +65,15 @@
         One try, a new 5★ echo levelled from +0 to +25, costs <b>{{ tryCost.tuners }} Tuners</b>, {{ compact(tryCost.exp) }} Echo EXP and {{ compact(tryCost.shellCredits) }} Shell Credits (the game's levelling table).
       </p>
       <p class="text-xs text-base-content/75" data-test-echo-lab-farm-meta>
-        {{ result.rows.length }} slots of {{ characters.length }} characters ·
-        {{ sortBy === "team" ? "team gain first, then the slots without a team figure by their own gain" : "own gain on each character's best rotation" }}
+        {{ result.rows.length }} slots of {{ characters.length }} resonators ·
+        {{ sortBy === "team" ? "team gain first, then the slots without a team figure by their own gain" : "own gain on each resonator's best rotation" }}
       </p>
 
       <ol class="grid grid-cols-1 items-start gap-2 lg:grid-cols-2" data-test-echo-lab-farm-rows>
         <template v-for="(row, i) in shown" :key="row.key">
           <li v-if="sortBy === 'team' && i === firstWithoutTeam && i > 0" class="col-span-full pt-2" data-test-echo-lab-farm-divider>
             <h3 class="text-sm font-semibold">Without a team figure yet</h3>
-            <p class="text-xs text-base-content/75">Ranked by their own gain. A slot whose character can field a team gets its figure when you press "Work it out"; the others say why there is none.</p>
+            <p class="text-xs text-base-content/75">Ranked by their own gain. A slot whose resonator can field a team gets its figure when you press "Work it out"; the others say why there is none.</p>
           </li>
           <li class="farm-card rounded-box border bg-base-100 px-4 py-3 max-sm:px-3" :class="i === 0 ? 'border-primary/50' : 'border-base-300'" :data-test-echo-lab-farm-row="row.key">
             <!-- who, which slot -->

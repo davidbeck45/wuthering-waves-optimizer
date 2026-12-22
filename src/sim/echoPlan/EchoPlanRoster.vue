@@ -17,7 +17,7 @@
           loading="lazy" />
       </div>
       <div class="min-w-0 flex-1">
-        <div class="font-semibold leading-tight">Characters</div>
+        <div class="font-semibold leading-tight">Resonators</div>
         <div class="truncate text-xs text-base-content/75">
           {{ owned }} owned<template v-if="planned"> · {{ planned }} planned</template>
           <template v-if="excluded"> · {{ excluded }} left out</template>
@@ -31,7 +31,7 @@
 
     <div v-if="open" class="border-t border-base-300 px-4 pt-3 pb-4 max-sm:px-3">
       <p class="mb-3 text-xs text-base-content/75">
-        Owned means a weapon equipped in the calculator. Each character brings what they wear now, their saved builds, the
+        Owned means a weapon equipped in the calculator. Each resonator brings what they wear now, their saved builds, the
         curated presets and wuwa_calc's loadouts (the sources you switch on under Rules). Untick someone to leave them out.
       </p>
       <ul v-if="roster.length" class="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
@@ -89,15 +89,15 @@
           :value="''"
           data-test-echo-plan-add
           @change="onAdd">
-          <option value="" disabled>Add a planned character…</option>
+          <option value="" disabled>Add a planned resonator…</option>
           <optgroup v-if="unarmedOptions.length" label="In your calculator, no weapon yet">
             <option v-for="c in unarmedOptions" :key="c.key" :value="c.key">{{ c.name }}</option>
           </optgroup>
-          <optgroup label="Released characters">
+          <optgroup label="Released resonators">
             <option v-for="c in otherOptions" :key="c.key" :value="c.key">{{ c.name }}</option>
           </optgroup>
         </select>
-        <span v-if="!includePlanned && planned" class="text-xs ep-text-changed">Planned characters are switched off under Rules.</span>
+        <span v-if="!includePlanned && planned" class="text-xs ep-text-changed">Planned resonators are switched off under Rules.</span>
       </div>
     </div>
   </section>

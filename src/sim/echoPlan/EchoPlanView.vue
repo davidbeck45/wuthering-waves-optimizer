@@ -1,7 +1,7 @@
 <template>
   <Nav cur-page="echo-plan" :disable-mobile-nav="true"></Nav>
   <div class="echo-plan plus-page plus-page--wide plus-stack" data-test-echo-plan>
-    <PlusPageHeader title="Echo plan" intro="Which echo main stats to lock and which to discard in game, for the characters you own.">
+    <PlusPageHeader title="Echo plan" intro="Which echo main stats to lock and which to discard in game, for the resonators you own.">
       <template v-if="hasRoster" #actions>
         <button type="button" class="plus-btn" data-test-echo-plan-copy @click="copyPlan">Copy as text</button>
       </template>
@@ -9,9 +9,9 @@
 
     <!-- empty: no roster yet -->
     <div v-if="!hasRoster" data-test-echo-plan-empty>
-      <EmptyState account title="Bring your characters in" text="The plan is made for the characters you own, from what they wear, their saved builds and the usual builds for each.">
+      <EmptyState account title="Bring your resonators in" text="The plan is made for the resonators you own, from what they wear, their saved builds and the usual builds for each.">
         <template #actions>
-          <button type="button" class="plus-btn" data-test-echo-plan-cta="planned" @click="roster?.focusPicker()">Plan for characters you want</button>
+          <button type="button" class="plus-btn" data-test-echo-plan-cta="planned" @click="roster?.focusPicker()">Plan for resonators you want</button>
         </template>
       </EmptyState>
     </div>
@@ -33,7 +33,7 @@
             <b>New in the app:</b> {{ names(newToSet) }}. Set {{ newToSet.length === 1 ? "this card" : `these ${newToSet.length} cards` }} in game.
           </template>
           <template v-if="newIdle.length">
-            <b>{{ newToSet.length ? "Also new" : "New in the app" }}:</b> {{ names(newIdle) }}. None of your characters use
+            <b>{{ newToSet.length ? "Also new" : "New in the app" }}:</b> {{ names(newIdle) }}. None of your resonators use
             {{ newIdle.length === 1 ? "it" : "them" }} yet, so {{ newIdle.length === 1 ? "it needs" : "they need" }} no plan.
           </template>
         </p>
@@ -49,7 +49,7 @@
         </StatTile>
         <StatTile class="max-sm:!hidden" label="Sonatas with a plan" :sub="`of ${plan.cards.length}`"><span data-test-echo-plan-kpi="planned">{{ ready ? plan.summary.planned + plan.summary.thrown : "–" }}</span></StatTile>
         <StatTile label="Main stats to lock" :sub="ready ? `${plan.summary.discard} to discard` : undefined"><span data-test-echo-plan-kpi="keep">{{ ready ? plan.summary.keep : "–" }}</span></StatTile>
-        <StatTile class="max-sm:!hidden" label="Characters counted" :sub="plannedKeys.length ? `${plannedKeys.length} planned` : 'all owned'"><span data-test-echo-plan-kpi="characters">{{ includedCount }}</span></StatTile>
+        <StatTile class="max-sm:!hidden" label="Resonators counted" :sub="plannedKeys.length ? `${plannedKeys.length} planned` : 'all owned'"><span data-test-echo-plan-kpi="characters">{{ includedCount }}</span></StatTile>
       </div>
     </template>
 
@@ -102,7 +102,7 @@
         <template #info>
           <InfoPop id="echo-plan-chips" label="What the colours mean">
             <ul class="space-y-2">
-              <li><span class="ep-chip ep-chip--keep pointer-events-none !min-h-0 py-0">Lock</span> one of your characters wants it</li>
+              <li><span class="ep-chip ep-chip--keep pointer-events-none !min-h-0 py-0">Lock</span> one of your resonators wants it</li>
               <li><span class="ep-chip ep-chip--discard pointer-events-none !min-h-0 py-0">Discard</span> none of them do</li>
               <li><span class="inline-block size-2 rounded-full bg-primary"></span> you set it yourself</li>
             </ul>
@@ -116,7 +116,7 @@
           <button v-else-if="progress.done.length" type="button" class="plus-btn" data-test-echo-plan-clear-ticks @click="onClearTicks">Clear ticks</button>
         </template>
       </SectionHead>
-      <FilterBar v-model:query="query" label="Filter the Sonatas" placeholder="Sonata or character" :search-attrs="{ 'data-test-echo-plan-search': '' }">
+      <FilterBar v-model:query="query" label="Filter the Sonatas" placeholder="Sonata or resonator" :search-attrs="{ 'data-test-echo-plan-search': '' }">
         <template #lead><SegControl v-model="filter" label="Which Sonatas" :options="filters" /></template>
       </FilterBar>
 
@@ -160,7 +160,7 @@
 
         <template v-if="shownOff.length">
           <h2 class="mt-6 mb-2 flex items-baseline gap-2 text-sm font-semibold">
-            <span class="shrink-0 whitespace-nowrap">No plan</span> <span class="font-normal text-base-content/75">· nobody on your roster uses these — leave them off in game</span>
+            <span class="shrink-0 whitespace-nowrap">No plan</span> <span class="font-normal text-base-content/75">· nobody on your roster uses these, so leave them off in game</span>
           </h2>
           <section class="grid items-start gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" data-test-echo-plan-off>
             <SonataCard v-for="c in shownOff" :key="c.set" :card="c" :progress="progress.cards[c.set]!" @chip="openChip" @toggle-done="toggleDone" />
@@ -168,7 +168,7 @@
         </template>
 
         <div v-if="!shownTodo.length && !shownDone.length && !shownOff.length" class="mt-3 rounded-box border border-dashed border-base-300 px-4 py-8 text-center text-sm text-base-content/75" data-test-echo-plan-none>
-          <template v-if="query">No Sonata or character matches “{{ query }}”.</template>
+          <template v-if="query">No Sonata or resonator matches “{{ query }}”.</template>
           <template v-else-if="filter === 'todo'">Every Sonata is set in game. </template>
           <template v-else-if="filter === 'changed'">Nothing changed since you set the plan.</template>
           <template v-else>Nothing ticked yet.</template>
@@ -190,7 +190,7 @@
         <li>A Sonata nobody on your roster uses gets <b>no plan</b> (the game leaves its echoes alone) unless you switch on <b>Throw unused Sonatas</b>.</li>
         <li>The game's own <b>Auto-Discard Non-5-Star Echoes</b> switch handles 2–4★ echoes; <b>Manage Owned Echoes</b> applies the plan to echoes you already own: check its discard list before you confirm.</li>
         <li>Since 3.7 un-upgraded echoes of the same type, Sonata and main stat stack: Locked + unmarked stays Locked, Discarded + unmarked stays Discarded, Locked + Discarded becomes Locked. The plan doesn't change for it.</li>
-        <li>Each character counts what they wear now, every saved build, the curated presets and the wuwa_calc loadouts. A split build (3pc + 2pc) is kept in both Sonatas, and a wanted 4-cost Crit. Rate or Crit. DMG keeps its pair unless you switch that off. Press any chip to see who wants it and to pin it yourself.</li>
+        <li>Each resonator counts what they wear now, every saved build, the curated presets and the wuwa_calc loadouts. A split build (3pc + 2pc) is kept in both Sonatas, and a wanted 4-cost Crit. Rate or Crit. DMG keeps its pair unless you switch that off. Press any chip to see who wants it and to pin it yourself.</li>
       </ul>
         <p class="mt-3 text-xs text-base-content/75">Released content only. wuwa_calc loadouts by Riley31415, curated presets by the Wuthering Tools community.</p>
       </div>
@@ -292,12 +292,12 @@ const RULES = [
   },
   { id: "keepAll4", label: "Keep every 4-cost", hint: "Lock all six 4-cost main stats of a planned Sonata, to re-roll the main stat later." },
   { id: "throwUnused", label: "Throw unused Sonatas", hint: "Discard every echo of a Sonata nobody on your roster uses. Off: those get no plan." },
-  { id: "includePlanned", label: "Count planned characters", hint: "Add the characters you plan to pull or build (under Characters)." },
+  { id: "includePlanned", label: "Count planned resonators", hint: "Add the resonators you plan to pull or build (under Resonators)." },
 ] as const;
 const SOURCES = [
-  { id: "builds", label: "What they wear & saved builds", hint: "Each owned character's equipped echoes and every saved build" },
-  { id: "presets", label: "Curated presets", hint: "The echo presets shipped with each character" },
-  { id: "engine", label: "wuwa_calc loadouts", hint: "Riley31415's engine: the sets and main stats it runs each character with" },
+  { id: "builds", label: "What they wear & saved builds", hint: "Each owned resonator's equipped echoes and every saved build" },
+  { id: "presets", label: "Curated presets", hint: "The echo presets shipped with each resonator" },
+  { id: "engine", label: "wuwa_calc loadouts", hint: "Riley31415's engine: the sets and main stats it runs each resonator with" },
 ] as const;
 
 const NEXT = [

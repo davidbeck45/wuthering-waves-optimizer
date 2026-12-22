@@ -6,7 +6,7 @@
       </h2>
       <p class="text-sm opacity-80">My account, My roster rankings, Echo Lab and Weapons keep their last result in this browser, so they open at once next time.</p>
       <p class="text-xs opacity-80">
-        Shown only while your characters, echoes and teams are unchanged, and only by the same app version. Clearing them never touches your data.
+        Shown only while your resonators, echoes and teams are unchanged, and only by the same app version. Clearing them never touches your data.
       </p>
       <p class="text-sm" data-test-saved-results-usage aria-live="polite">
         <template v-if="state === 'loading'">Checking what this browser keeps…</template>

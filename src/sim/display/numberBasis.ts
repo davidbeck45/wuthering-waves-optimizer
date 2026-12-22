@@ -44,7 +44,7 @@ export function spreadLabel(mode: string | null | undefined): string {
 export function spreadSentence(mode: string | null | undefined): string {
   const s = spreadOf(mode);
   if (s === "high") return "Riley's High Invest substats on every member";
-  if (s === "mine") return "the echoes each character wears in this app (Riley's ChemX32 substats for one with none)";
+  if (s === "mine") return "the echoes each resonator wears in this app (Riley's ChemX32 substats for one with none)";
   return "Riley's ChemX32 substats, not your echoes";
 }
 

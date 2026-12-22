@@ -35,7 +35,7 @@
               <option v-for="m in mainOptions" :key="m.value" :value="m.value">{{ m.label }} ({{ m.count }})</option>
             </select>
             <select :value="filters.owner" class="select select-bordered select-sm" aria-label="Best for" data-test-echo-lab-filter-owner @change="set('owner', ($event.target as HTMLSelectElement).value)">
-              <option value="all">For any character</option>
+              <option value="all">For any resonator</option>
               <option v-for="o in ownerOptions" :key="o.value" :value="o.value">{{ o.label }} ({{ o.count }})</option>
             </select>
             <select :value="filters.worn" class="select select-bordered select-sm" aria-label="Worn" data-test-echo-lab-filter-worn @change="set('worn', ($event.target as HTMLSelectElement).value as VerdictFilters['worn'])">
@@ -54,7 +54,7 @@
             </button>
             <InfoPop id="echo-lab-colours" label="What the substat colours mean" align="right">
               <div data-test-echo-lab-line-legend>
-                <p>A substat's colour is what the line is worth on the build of the character the echo suits best.</p>
+                <p>A substat's colour is what the line is worth on the build of the resonator the echo suits best.</p>
                 <p class="mt-2 flex flex-wrap gap-1.5">
                   <span class="el-line el-line--great">great</span>
                   <span class="el-line el-line--good">good</span>
@@ -78,8 +78,8 @@
           <span class="el-chip el-chip--feed">Feed list</span>
           <EchoLabPopover id="feed" label="Clearing the feed list in game" align="left">
             <p>Each group is one filter in the game's echo list: <b>Sonata</b> (the set), <b>Cost</b> and <b>Main Stat</b>. Filter, check the echoes against the list, and use them as tuning EXP.</p>
-            <p>Feed means no built character gains damage from the echo in any slot it may take (same cost, keeping every active set bonus and any Healing Bonus, at most one ER roll lost), nobody wears it, no saved build holds it, and its substats are below what your builds already wear.</p>
-            <p>Lock your favourites in game first. Characters you have not built yet are not counted.</p>
+            <p>Feed means no built resonator gains damage from the echo in any slot it may take (same cost, keeping every active set bonus and any Healing Bonus, at most one ER roll lost), nobody wears it, no saved build holds it, and its substats are below what your builds already wear.</p>
+            <p>Lock your favourites in game first. Resonators you have not built yet are not counted.</p>
           </EchoLabPopover>
         </span>
         <span class="text-sm">
@@ -210,8 +210,8 @@
             </div>
             <p class="text-xs text-base-content/75">
               {{ slotSentence(row) }}
-              <template v-if="row.blocked.set"> Would break an active set bonus on {{ row.blocked.set }} character{{ row.blocked.set === 1 ? "" : "s" }}.</template>
-              <template v-if="row.blocked.er"> Would cost {{ row.blocked.er }} character{{ row.blocked.er === 1 ? "" : "s" }} more than one Energy Regen roll.</template>
+              <template v-if="row.blocked.set"> Would break an active set bonus on {{ row.blocked.set }} resonator{{ row.blocked.set === 1 ? "" : "s" }}.</template>
+              <template v-if="row.blocked.er"> Would cost {{ row.blocked.er }} resonator{{ row.blocked.er === 1 ? "" : "s" }} more than one Energy Regen roll.</template>
               <template v-if="row.blocked.heal"> Would cost {{ row.blocked.heal }} healer{{ row.blocked.heal === 1 ? "" : "s" }} their Healing Bonus.</template>
               <template v-if="row.potential && row.potential.replacedEchoId === row.echoId">
                 Tune or Feed: tuned where it sits ({{ characterName(row.potential.characterId) }}'s {{ slotLabel(row.potential.slot).toLowerCase() }}), {{ signedPct(row.potential.expectedGain, 2) }} damage expected.
@@ -424,7 +424,7 @@ function linesOf(row: EchoVerdict): Array<{ key: string; text: string; tier: str
       key: line.key,
       text: lineText(line.key, line.value),
       tier: per ? t.tier : "good",
-      tip: per && ref ? `About ${signedPct(t.worth, 2)} on ${characterName(ref)}'s best rotation` : "No built character to price it on",
+      tip: per && ref ? `About ${signedPct(t.worth, 2)} on ${characterName(ref)}'s best rotation` : "No built resonator to price it on",
     });
   }
   return out;

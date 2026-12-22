@@ -1,8 +1,8 @@
 <template>
   <section class="reroll grid grid-cols-1 gap-4 lg:grid-cols-[15rem_minmax(0,1fr)]" data-test-echo-lab-reroll>
     <!-- character picker: a rail on desktop, a wrapping grid of portraits on a phone -->
-    <nav class="min-w-0" aria-label="Characters">
-      <div class="mb-2 text-xs font-semibold text-base-content/80">Built characters <span class="font-normal lg:hidden">· swipe for more</span></div>
+    <nav class="min-w-0" aria-label="Resonators">
+      <div class="mb-2 text-xs font-semibold text-base-content/80">Built resonators <span class="font-normal lg:hidden">· swipe for more</span></div>
       <ul ref="rail" class="reroll__rail flex gap-1.5 max-lg:-mx-1 max-lg:snap-x max-lg:overflow-x-auto max-lg:px-1 max-lg:py-1 lg:flex-col lg:gap-1">
         <li v-for="c in characters" :key="c.id" class="shrink-0 snap-start">
           <button

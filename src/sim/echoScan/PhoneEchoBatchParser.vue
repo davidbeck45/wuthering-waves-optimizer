@@ -113,7 +113,7 @@
             <button
               type="button"
               class="badge badge-outline badge-sm h-auto cursor-pointer gap-1 py-0.5 hover:border-primary hover:text-primary"
-              title="Model and effort for reading screenshots — AI settings"
+              title="Model and effort for reading screenshots (AI settings)"
               data-test-claude-read-model
               @click="claude.openSettings()">
               {{ claude.modelLabel }}
@@ -123,7 +123,7 @@
         </div>
       </div>
       <p class="mt-1.5 text-xs leading-relaxed opacity-75 sm:pl-11">
-        For screenshots the scanner can't read — PC, other phones — or to double-check flagged rows. Every value is checked against the game's roll tables; anything off is flagged, never
+        For screenshots the scanner can't read (PC, other phones) or to double-check flagged rows. Every value is checked against the game's roll tables; anything off is flagged, never
         changed. Screenshots go straight from this browser to Anthropic, with your own key.
       </p>
 
@@ -312,7 +312,7 @@
         Add {{ includedCount }} echo{{ includedCount === 1 ? "" : "es" }} to inventory
       </button>
       <span class="text-xs opacity-70" :class="{ 'max-md:hidden': includedCount }">
-        Checked rows are added as they are shown — fix flagged ones here, or later in the inventory.
+        Checked rows are added as they are shown: fix flagged ones here, or later in the inventory.
       </span>
     </div>
     <!-- batch 21 (inventory-15): on a phone the batch comes first in the dialog (phone.css § 42 a) and Ryan's Discord-bot
