@@ -177,13 +177,13 @@ describe("team buffs finder", () => {
     cy.get("[data-test-buffs-more]").each(($b) => cy.wrap($b).click());
     cy.get("[data-test-buffs-row]").should(($rows) => {
       const ids = rowIds($rows);
-      // her own kit is not what a teammate adds; another element's buff reaches nothing of hers
+      // their own kit is not what a teammate adds; another element's buff reaches nothing of theirs
       expect(ids.filter((id) => id.startsWith("resonator:Cartethyia:"))).to.deep.eq([]);
       expect(ids).to.include("weapon:BloodpactsPledge:BloodpactsPledgeAeroDeepen");
       for (const row of $rows.toArray()) expect(row.querySelector("[data-test-buffs-fit]")?.textContent, row.getAttribute("data-test-buffs-row")!).to.match(/reaches (all|about (under 1|\d+)%) of Cartethyia's damage/);
     });
     // a Fusion DMG Bonus does nothing for an Aero resonator (every fold is open: the row is nowhere, not hidden);
-    // a Fusion support's Basic Attack amplify does reach her, by her Basic share
+    // a Fusion support's Basic Attack amplify does reach them, by their Basic share
     cy.get('[data-test-buffs-row^="resonator:Encore:"]').should("not.exist");
     // what the account has comes first within a section, and is said in words with the reason
     cy.get('[data-test-buffs-section="element"] [data-test-buffs-row]').first().should("have.attr", "data-owned", "have");
@@ -241,11 +241,11 @@ describe("team buffs finder", () => {
     cy.get('[data-test-buffs-row="resonator:Denia:OutroSkillUnfinishedLiesTuneStrain"] .bf-cond').should("contain.text", "Tune Strain mode");
     cy.visit("/buffs?q=suoming", seed());
     cy.get('[data-test-buffs-row="resonator:Suoming:OutroSkillCanopyRumbleUnison"] .bf-cond').should("contain.text", "Only for a member who holds Unison Boon");
-    // her S2 gives 10 % to anyone and more for each stack of Unison Boon its receiver holds
+    // their S2 gives 10 % to anyone and more for each stack of Unison Boon its receiver holds
     cy.get('[data-test-buffs-row="resonator:Suoming:S2BreakingThunderSlayingEvil"] [data-test-buffs-effects]').should("contain.text", "+10 to 34% Crit DMG").and("contain.text", "Unison Boon stacks its receiver holds");
 
     // Xuanling has no Resonance Mode and no Unison: the tiers for whoever inflicts Tune Strain, and the buffs for a
-    // Unison Boon holder, are not hers; what anybody gets from the same kits is
+    // Unison Boon holder, are not theirs; what anybody gets from the same kits is
     cy.visit("/buffs?for=xuanling", seed());
     cy.get("[data-test-buffs-who]", { timeout: 20000 }).invoke("text").should("match", /their own damage/);
     open();
@@ -256,7 +256,7 @@ describe("team buffs finder", () => {
     cy.get('[data-test-buffs-row="resonator:Suoming:SequenceNode6NineShadowsAtHerSide"]').should("not.exist");
     // Lupa's Pack Hunt is ATK and a Fusion DMG Bonus: it fits a Havoc resonator for its ATK …
     cy.get('[data-test-buffs-row="resonator:Lupa:PackHunt"]').should("exist");
-    // … and is no Element DMG buff for her
+    // … and is no Element DMG buff for them
     cy.get('[data-test-buffs-group="element"]').click();
     cy.get("[data-test-buffs-row]").should("have.length.greaterThan", 2);
     cy.get('[data-test-buffs-row="resonator:Lupa:PackHunt"]').should("not.exist");
@@ -313,7 +313,7 @@ describe("team buffs finder", () => {
     }).as("briefs");
     cy.visit("/buffs?for=cartethyia", seed());
     cy.get("[data-test-buffs-mix-failed]", { timeout: 20000 }).should("contain.text", "Cartethyia's brief did not load").and("contain.text", "element only");
-    // still a list: her element's buffs, none of another element's, and a typed buff's reach said as not known
+    // still a list: their element's buffs, none of another element's, and a typed buff's reach said as not known
     cy.get("[data-test-buffs-more]").each(($b) => cy.wrap($b).click());
     cy.get('[data-test-buffs-row="resonator:Ciaccona:SoloConcert"]').should("exist");
     cy.get('[data-test-buffs-row^="resonator:Encore:"]').should("not.exist"); // a Fusion DMG Bonus, on an Aero resonator

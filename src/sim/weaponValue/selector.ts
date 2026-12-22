@@ -185,7 +185,7 @@ const compositionOf = (t: RileyTeamInfo): string => t.members.map((m) => m.appKe
 /**
  * The account `mine` should run for one candidate: one sequence up for an owned resonator below S6 (`dupe`), or —
  * for one the account lacks — owned at S0 on the loadout's best non-signature weapon at R1 (`new`, `STANDARD_PICK`).
- * Null for a maxed one (S6, or a 4★ / Rover). The key is re-fingerprinted so his row keys never mix accounts.
+ * Null for a maxed one (S6, or a 4★ / Rover). The key is re-fingerprinted so wuwa_calc's row keys never mix accounts.
  */
 export function candidateAccount(base: RileyAccount, appKey: string): { kind: "dupe" | "new"; account: RileyAccount } | null {
   const name = rileyNameOf(appKey);

@@ -2,7 +2,7 @@
 // signature chart on a real build (rows, KPI tiles, scope / filter / sort, an expanded row with every option), the
 // `?focus=` deep link from /my-rankings, both selector kinds (a weapon pool read off the chart, a resonator pool solved
 // by wuwa_calc in the shared worker), and a phone at 130 % text. Seeds the Cartethyia optimizer account plus two armed
-// teammates — Ciaccona on the 4★ Cadenza (so her Woodland Aria is a signature she does not hold) and Chisa on her
+// teammates — Ciaccona on the 4★ Cadenza (so their Woodland Aria is a signature they do not hold) and Chisa on their
 // Kumokiri — so a wuwa_calc team preset (Cartethyia + Ciaccona + Chisa) is fieldable.
 import { configOptimizer } from "./calculator/data/Cartethyia/data";
 
@@ -85,14 +85,14 @@ describe("weapon value", () => {
     cy.get(".wv-chipbtn__n").first().should("have.css", "opacity", "1");
     cy.get('[data-test-weapons-row="Cartethyia"]').should("have.attr", "data-kind", "held").and("contain.text", "Defier's Thorn");
     cy.get('[data-test-weapons-row="Chisa"]').should("have.attr", "data-kind", "held").and("contain.text", "Kumokiri");
-    // Ciaccona does not hold Woodland Aria: her bar is its R1, with the further refinements behind it
+    // Ciaccona does not hold Woodland Aria: their bar is its R1, with the further refinements behind it
     cy.get('[data-test-weapons-row="Ciaccona"]').should("contain.text", "Woodland Aria").and("contain.text", "not held");
     cy.get('[data-test-weapons-row="Ciaccona"] [data-test-weapons-value]').invoke("text").should("match", PCT);
     // every set-up character scored: the figure stands alone ("3 / 3" next to "1 without a weapon" read as a contradiction)
     cy.get("[data-test-weapons-kpi-scored]").should("have.text", "3");
     cy.get("[data-test-weapons-kpis]").should("contain.text", "1 more has no weapon yet");
 
-    // own scope: the whisker (stats only) appears on the signature she does not hold
+    // own scope: the whisker (stats only) appears on the signature they do not hold
     cy.get('[data-test-weapons-scope="own"]').click();
     cy.get('[data-test-weapons-row="Ciaccona"] .wv-whisker').should("exist");
     cy.get('[data-test-weapons-scope="team"]').click();
@@ -126,7 +126,7 @@ describe("weapon value", () => {
 
   it("names both team figures when a teammate's Team Buffs panel is set by hand (hunt 2, item 8)", () => {
     // Cartethyia's exported panel names Ciaccona + Chisa. Without its stale Woodland Aria tick, Ciaccona's new weapon
-    // reaches her only once that panel is changed: /weapons counts it changed, /account and Teams read it as set
+    // reaches them only once that panel is changed: /weapons counts it changed, /account and Teams read it as set
     cy.viewport(412, 915);
     const visit = seed({ fontScale: 1.3 });
     cy.visit("/weapons", {

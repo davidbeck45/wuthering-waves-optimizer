@@ -1,7 +1,7 @@
 // Wuthering Tools+ resonator briefs (/kit and /kit/<name>, src/sim/kits/) in the v3 UI at the S26's 412 px and 130 %
 // text: the list filters and searches, a brief opens from it, the "On your account" block reads the account, the
 // brief's links lead to pages that exist, an unknown name and a failed load both say so, and nothing scrolls sideways.
-// Seeded through onBeforeLoad with public data only: upstream's Cartethyia golden fixture (her build, nobody else).
+// Seeded through onBeforeLoad with public data only: upstream's Cartethyia golden fixture (their build, nobody else).
 import { configOptimizer } from "./calculator/data/Cartethyia/data";
 
 const S26 = { width: 412, height: 915 };
@@ -13,7 +13,7 @@ function seed(options: { theme?: string; teammates?: boolean } = {}) {
       win.sessionStorage.clear();
       const character = JSON.parse(configOptimizer.data.character);
       if (options.teammates) {
-        // her two best teammates, set up the way a first weapon sets a character up (made-up records, not an account's)
+        // their two best teammates, set up the way a first weapon sets a character up (made-up records, not an account's)
         character.characters.Ciaccona = { weapon: "WoodlandAria" };
         character.characters.Chisa = { weapon: "Kumokiri" };
       }
@@ -80,7 +80,7 @@ describe("resonator briefs", () => {
     cy.visit("/kit", seed());
     cy.title().should("eq", `Resonator briefs${TITLE}`);
     cy.get("[data-test-kit-count]").invoke("text").should("match", /^\s*\d+ briefs · 1 on your account\s*$/);
-    // the account's one character, with her sequence and weapon rank
+    // the account's one character, with their sequence and weapon rank
     cy.get("[data-test-kit-mine] [data-test-kit-row]").should("have.length", 1);
     cy.get('[data-test-kit-mine] [data-test-kit-row="cartethyia"]').should("contain.text", "Cartethyia").and("contain.text", "S2 · Defier's Thorn R1");
     cy.get("[data-test-kit-others] [data-test-kit-row]").its("length").should("be.gte", 40);
@@ -97,7 +97,7 @@ describe("resonator briefs", () => {
     // the chips fold behind one button on a phone (batch 31), so the resonators start on the first screen
     cy.get('[data-test-kit-element="Fusion"]').should("not.be.visible");
     cy.get("[data-test-filter-toggle]").click();
-    // element: only that element is left, and her own row stays (she is Aero)
+    // element: only that element is left, and their own row stays (they are Aero)
     cy.get('[data-test-kit-element="Fusion"]').click().should("have.attr", "aria-pressed", "true");
     cy.get('[data-test-kit-row="aemeath"]').should("exist");
     cy.get('[data-test-kit-row="cartethyia"]').should("not.exist");
@@ -152,7 +152,7 @@ describe("resonator briefs", () => {
     cy.location("pathname").should("eq", "/kit/cartethyia");
     cy.title().should("eq", `Cartethyia: resonator brief${TITLE}`);
     cy.get("[data-test-kit-title]").should("have.text", "Cartethyia");
-    // the header: her portrait, and what the account holds in short (known before the briefs load)
+    // the header: their portrait, and what the account holds in short (known before the briefs load)
     cy.get("[data-test-kit-head] img").should("have.attr", "alt", "Cartethyia");
     cy.get("[data-test-kit-head-own]").invoke("text").invoke("trim").should("eq", "Yours: S2 · Defier's Thorn R1");
     cy.get("[data-test-kit-head]").should(($h) => expect($h[0]!.getBoundingClientRect().height, "the header's height on a phone").to.be.lessThan(220));
@@ -161,11 +161,11 @@ describe("resonator briefs", () => {
     // whose figures these are, and in which unit
     cy.get("[data-test-kit-basis]").should("contain.text", "wuwa_calc's team DPS").and("contain.text", "Riley's standard builds").and("contain.text", "not your account's");
 
-    // on your account: owned at S2 with her weapon; alone, so Riley's best team and who is missing; no roster ranking saved
+    // on your account: owned at S2 with their weapon; alone, so Riley's best team and who is missing; no roster ranking saved
     cy.get("[data-test-kit-owned]").should("have.text", "You have Cartethyia at S2 with Defier's Thorn at R1.");
     cy.get("[data-test-kit-next]").invoke("text").should("match", /^You are at S2\. No sequence changes how Cartethyia is played/);
     // Riley's c37c7f4 had Buling · Aero Rover among Cartethyia's top teams, which every account can field (4★ and Rover);
-    // his 4745416 (2026-12-01) put a Cartethyia + Lynae line in its place, so an account with Cartethyia alone is told
+    // Riley's 4745416 (2026-12-01) put a Cartethyia + Lynae line in its place, so an account with Cartethyia alone is told
     // Riley's best team and who of it is missing (onAccount.test.ts reads the line itself)
     cy.get("[data-test-kit-missing-members]").invoke("text").invoke("trim")
       .should("match", /^You cannot field one of Cartethyia's top teams yet\. For this one you are missing .+\./);
@@ -203,7 +203,7 @@ describe("resonator briefs", () => {
     cy.get('[data-test-kit-cost="s0r1"] > summary').invoke("text").should("match", /S0R1 all.+ · .+team DPS/);
     cy.get('[data-test-kit-cost="s6r5"]').should("not.have.attr", "open");
     cy.get("[data-test-kit-ladder-seq]").should("contain.text", "Team DPS").and("contain.text", "S6");
-    // the ladder's charts: a bar per row of each table, labelled with the table's own figure; her S2 marked, the biggest step said
+    // the ladder's charts: a bar per row of each table, labelled with the table's own figure; their S2 marked, the biggest step said
     cy.get("[data-test-kit-ladder-seq] > span").then(($cells) => {
       const figures = [...$cells].slice(4).filter((_, i) => i % 4 === 1).map((c) => c.textContent!.trim());
       cy.get('[data-test-kit-chart="seq"] [data-test-kit-chart-bar]').should("have.length", figures.length);
@@ -220,7 +220,7 @@ describe("resonator briefs", () => {
     cy.get('[data-test-kit-chart="weapons"] [data-test-kit-chart-marks~="held"]').should("have.length", 1).and("contain.text", "Defier's Thorn");
     cy.get('[data-test-kit-chart="weapons"] [data-test-kit-chart-bar="Defier\'s Thorn"]').should("have.attr", "data-test-kit-chart-marks", "held you");
     cy.get("[data-test-kit-cost-bar]").should("have.length", 10);
-    // the strip reads her S2: S1 and S2 had, S2 hers
+    // the strip reads their S2: S1 and S2 had, S2 theirs
     cy.get('[data-test-kit-strip-step="2"]').should("have.attr", "data-test-kit-strip-marks", "have current");
     cy.get('[data-test-kit-strip-step="1"]').should("have.attr", "data-test-kit-strip-marks", "have");
     cy.get('[data-test-kit-strip-step="3"]').should("have.attr", "data-test-kit-strip-marks", "");
@@ -317,7 +317,7 @@ describe("resonator briefs", () => {
     cy.document().should((doc) => expect(doc.documentElement.scrollWidth, "no sideways scroll").to.be.at.most(doc.documentElement.clientWidth));
   });
 
-  it("the brief's links arrive: Cost to max opens her drawer, whose Kit brief link comes back", () => {
+  it("the brief's links arrive: Cost to max opens their drawer, whose Kit brief link comes back", () => {
     cy.visit("/kit/cartethyia", seed());
     cy.get('[data-test-kit-link="cost"]', { timeout: 20000 }).click();
     cy.location("pathname").should("eq", "/account");
@@ -331,7 +331,7 @@ describe("resonator briefs", () => {
     cy.location("pathname").should("eq", "/kit/cartethyia");
     cy.get("[data-test-kit-title]").should("have.text", "Cartethyia");
 
-    // the team's link into Team rankings lands on his table with the team's three resonators picked
+    // the team's link into Team rankings lands on Riley's table with the team's three resonators picked
     // the Team Cost nearest to the account's S2 stands open while no top team is one it can field (the test above); a
     // card that stands closed is opened first (a tap on an open one would close it)
     cy.get('[data-test-kit-cost="s2r1mdps"]', { timeout: 20000 }).then(($d) => {
@@ -347,7 +347,7 @@ describe("resonator briefs", () => {
     cy.visit("/kit/aemeath", seed());
     cy.get("[data-test-kit-owned]", { timeout: 20000 }).should("have.text", "Aemeath is not on your account in this app: their weapon slot is empty.");
     cy.get("[data-test-kit-head-own]").should("not.exist");
-    // the S1–S6 strip: S1 changes her opener, it opens selected with its note; a tap shows another step's
+    // the S1–S6 strip: S1 changes their opener, it opens selected with its note; a tap shows another step's
     cy.get("[data-test-kit-strip-step]").should("have.length", 6);
     cy.get('[data-test-kit-strip-step="1"]').should("have.attr", "data-test-kit-strip-marks", "change").and("have.attr", "aria-pressed", "true");
     cy.get('[data-test-kit-strip-step="3"]').should("have.attr", "data-test-kit-strip-marks", "");
@@ -372,11 +372,11 @@ describe("resonator briefs", () => {
     cy.get("[data-test-kit-account]").should("not.exist");
   });
 
-  it("with her teammates set up: the team the account can field, read at the Team Cost nearest to her sequence, and links that carry it", () => {
+  it("with their teammates set up: the team the account can field, read at the Team Cost nearest to their sequence, and links that carry it", () => {
     cy.visit("/kit/cartethyia", seed({ teammates: true }));
     cy.get("[data-test-kit-account]", { timeout: 20000 }).should("be.visible");
     cy.get("[data-test-kit-missing-members]").should("not.exist");
-    // Cartethyia · Ciaccona + Chisa, her at S2: Riley's figure at the cost that runs one main DPS at S2
+    // Cartethyia · Ciaccona + Chisa, them at S2: Riley's figure at the cost that runs one main DPS at S2
     cy.get("[data-test-kit-account] [data-test-kit-team]").first().should("contain.text", "Cartethyia · Ciaccona + Chisa").and("contain.text", "S2 · Defier's Thorn R1");
     // below 100K the figure carries one decimal (85.7K on Riley's c37c7f4)
     cy.get("[data-test-kit-account] [data-test-kit-team-dps]").first().invoke("text").should("match", /^\d+(\.\d)?K team DPS, wuwa_calc$/);
@@ -467,28 +467,28 @@ describe("resonator briefs", () => {
     cy.get("[data-test-kit-ladder-from]").should("not.exist");
   });
 
-  it("Lily: her released kit with no 3.8 beta note, no press listed short of its gauge, where her figures are on his table, and one main echo per loop", () => {
+  it("Lily: their released kit with no 3.8 beta note, no press listed short of its gauge, where their figures are on Riley's table, and one main echo per loop", () => {
     cy.visit("/kit/lily", seed());
     cy.get("[data-test-kit-account]", { timeout: 20000 }).should("be.visible");
-    // Riley's engine had her 3.8 beta kit until his 2026-11-21 update, and the brief opened with a note saying so
+    // Riley's engine had their 3.8 beta kit until the 2026-11-21 update, and the brief opened with a note saying so
     cy.get("[data-test-kit-differs]").should("not.exist");
-    // her Woven heavies get their 300 Forte gauge on the released kit; her Outro short of Concerto in one team is left
+    // their Woven heavies get their 300 Forte gauge on the released kit; their Outro short of Concerto in one team is left
     // Riley's rebuilt engine (c37c7f4) no longer reports a press short of its gauge: no brief carries the list
     cy.get("[data-test-kit-unmet]").should("not.exist");
-    // where her figures can be found on his table, and in which column
+    // where their figures can be found on Riley's table, and in which column
     cy.get("[data-test-kit-table-hint]").should("contain.text", "“Avg damage / rotation” heading there for team DPS");
-    // since Riley's f63d70a his table's figure (his solver's) and this page's (the fight his engine plays) differ for
+    // since Riley's f63d70a the table's figure (the solver's) and this page's (the fight the engine plays) differ for
     // some teams, up to about 6 %: the hint says so instead of calling the two one figure
     cy.get("[data-test-kit-table-hint]").should("contain.text", "the solver's estimate").and("not.contain.text", "the figure on this page");
-    // a support's Team Costs raise the main DPS, not her: said, since her own S2 reads another figure in the ladder
+    // a support's Team Costs raise the main DPS, not them: said, since their own S2 reads another figure in the ladder
     cy.get("[data-test-kit-support-costs]").should("contain.text", "raise the main DPS of each team, not Lily");
     // a brief whose engine kit is the released game's says nothing of the kind
     cy.visit("/kit/cartethyia", seed());
     cy.get("[data-test-kit-account]", { timeout: 20000 }).should("be.visible");
     cy.get("[data-test-kit-differs]").should("not.exist");
-    cy.get("[data-test-kit-support-costs]").should("not.exist"); // she is a main DPS
+    cy.get("[data-test-kit-support-costs]").should("not.exist"); // they are a main DPS
     cy.get("[data-test-kit-unmet]").should("not.exist");
-    // a 4★ support is S6 at every Team Cost on his table: the line would be wrong there
+    // a 4★ support is S6 at every Team Cost on Riley's table: the line would be wrong there
     cy.visit("/kit/sanhua", seed());
     cy.get("[data-test-kit-account]", { timeout: 20000 }).should("be.visible");
     cy.get("[data-test-kit-support-costs]").should("not.exist");

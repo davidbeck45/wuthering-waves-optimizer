@@ -3,7 +3,7 @@
 //
 // The advisor scores a copy on the player's own build with this app's engine, and a resonator they lack has no build.
 // Riley's engine does play whole teams for one: the weapon page's selector already asks it "what would this pick add"
-// (src/sim/weaponValue/selector.ts, `rankResonatorPool`): the candidate is registered as owned at S0 on his loadout's
+// (src/sim/weaponValue/selector.ts, `rankResonatorPool`): the candidate is registered as owned at S0 on the loadout's
 // best weapon that is not a signature, every team of theirs the rest of the account can field is solved, and each main
 // DPS's best team with them is set against that main DPS's best team today. This module only puts that row into words.
 // No figure is made here: a row without one gets the engine's own reason.

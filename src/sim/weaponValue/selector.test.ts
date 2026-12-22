@@ -1,6 +1,6 @@
 // @vitest-environment node
 // Wuthering Tools+: /weapons' resonator selector — the ranking logic over a stubbed wuwa_calc (deterministic DPS, every
-// solve recorded), then the one rule that needs his real engine: an unowned candidate runs a standard weapon under
+// solve recorded), then the one rule that needs Riley's real engine: an unowned candidate runs a standard weapon under
 // `mine`, never the signature `accountWeapon` would hand a resonator with no weapon. No player's data: the synthetic
 // account of src/sim/engine/__fixtures__/syntheticAccount.ts.
 import { beforeAll, describe, expect, it } from "vitest";
@@ -93,7 +93,7 @@ describe("resonator selector (stubbed engine)", () => {
     expect(phoebe.uplift!.gain).toBeCloseTo(0.2, 10);
     expect(phoebe.newTeams).toMatchObject({ count: 2, best: { teamKey: "tA" } }); // tA and tE (Phoebe as main DPS)
     expect(phoebe.ran).toEqual({ weapon: "Cosmic Ripples", refinement: 1, sequence: 0, approximated: true });
-    // the base batch ran once, at the account as it is; Phoebe's at her own hypothetical account
+    // the base batch ran once, at the account as it is; Phoebe's at their own hypothetical account
     expect(calls[0]!.account.key).toBe(base.key);
     expect(calls.filter((c) => c.account.key === base.key)).toHaveLength(1);
     const phoebeCall = calls.find((c) => c.account.entries[rileyNameOf("Phoebe")]?.owned)!;

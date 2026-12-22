@@ -171,8 +171,8 @@ const emit = defineEmits<{ close: []; imported: [summary: ImportSummary, message
 const GUIDE_URL = "https://wuwatracker.com/import";
 const PLATFORMS = [
   { id: "pc", label: "PC" },
-  { id: "phone", label: "Android / iOS" },
-  { id: "console", label: "PlayStation / Xbox" },
+  { id: "phone", label: "Phone" },
+  { id: "console", label: "Console" },
 ] as const;
 type Platform = (typeof PLATFORMS)[number]["id"];
 const platformOptions = PLATFORMS.map((p) => ({ value: p.id, label: p.label, attrs: { "data-test-convene-platform": p.id } }));

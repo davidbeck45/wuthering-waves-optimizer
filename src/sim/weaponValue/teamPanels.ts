@@ -3,7 +3,7 @@
 // resolveTeam (src/sim/teamContext/resolveTeam.ts) keeps a member's own Team Buffs panel verbatim when it already names
 // the team's other two members: the player curated it. That is right for the team as it is, but a what-if that hands a
 // support a new weapon would then never reach the carry — on David's account Sigrika's panel names Shorekeeper +
-// Qiuyuan, so Shorekeeper's Stellar Symphony read +0.2 % team (her own healing) while Qiuyuan, whose buffs are derived,
+// Qiuyuan, so Shorekeeper's Stellar Symphony read +0.2 % team (the healing alone) while Qiuyuan, whose buffs are derived,
 // got the +14 % ATK. A player who equips the weapon also ticks its buff, so for the hypothetical only, a kept panel
 // follows the provider's weapon the way they would set it:
 //   - a swap: the old weapon's team buffs off, the new weapon's on — each entry exactly as resolveTeam derives it for

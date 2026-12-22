@@ -546,7 +546,7 @@ export function rangeNote(buff: FinderBuff, e: FinderEffect): string | null {
   return e.max > e.min && parts.length ? parts.join(", ") : null;
 }
 
-/** "about 63 % of her damage" in neutral words: "reaches about 63 % of Aemeath's damage (Liberation)". */
+/** "reaches about 63 % of Aemeath's damage (Liberation)". */
 export function fitText(fit: Fit, name: string): string {
   const what = fit.effect.type ?? fit.effect.stat ?? (fit.effect.element ? `${fit.effect.element}` : null);
   if (fit.coverage == null) return `reaches ${name}'s damage${what ? ` (${what})` : ""}; how much is in their brief`;

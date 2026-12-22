@@ -23,7 +23,7 @@ export const modesOf = (key: string): readonly string[] => RESONANCE_MODES[key] 
  *  app knows of besides (resolveTeam.ts `addOnStatus`). */
 export const ALL_MODES: ReadonlySet<string> = new Set(Object.values(RESONANCE_MODES).flat());
 
-/** What a kit can do with Unison, in a mode where it can at all (Hsin's is her Unison mode): `gains` = a skill of
+/** What a kit can do with Unison, in a mode where it can at all (Hsin's is the Unison mode): `gains` = a skill of
  *  theirs grants it, `boon` = they answer a Unison Response and hold Unison Boon. Kits that can do neither are not
  *  listed. */
 export const UNISON_KITS: Record<string, { gains: boolean; boon: boolean }> = {

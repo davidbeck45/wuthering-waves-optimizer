@@ -3,7 +3,7 @@
 // `kitsInApp` is the same gate the briefs' own list uses.
 //
 // Loaded at build time through Vite's module runner (vite.config.ts), because the roster comes from the app's
-// character data. Ryan's own pages keep the site's preview: their titles live in his components.
+// character data. Ryan's own pages keep the site's preview: their titles live in those components.
 import { characterShortName, isRosterCharacter } from "../display/names";
 import { kitPath, kitsInApp } from "../kits/kits";
 import { KIT_INDEX_ENTRIES } from "../kits/load";

@@ -45,7 +45,7 @@ describe("On your account", () => {
     expect(b.links.map((l) => l.id)).toEqual(["echo-plan", "rank"]);
     expect(ownedText(b, "Aemeath", "")).toBe("Aemeath is not on your account in this app: their weapon slot is empty.");
     expect(b.nearest).toBe("s0r1");
-    // with both teammates set up, only she is missing: the line says the team is one pull away
+    // with both teammates set up, only they are missing: the line says the team is one pull away
     const first = file.kits.Aemeath!.best.s0r1![0]!;
     const mates = first.m.map((i) => file.builds[i]![1]).filter((n) => n !== "Aemeath");
     const ready = block("Aemeath", Object.fromEntries(mates.map((n) => [n.replace(/ /g, ""), record("X")])));
@@ -56,12 +56,12 @@ describe("On your account", () => {
     expect(nextText(b, "Aemeath")).toMatch(/^The next sequence that changes how Aemeath is played: S1 changes only the opener/);
   });
 
-  it("not owned, with the teammates of one of her teams but not of her best: names the team a pull would open", () => {
+  it("not owned, with the teammates of one of their teams but not of their best: names the team a pull would open", () => {
     // nobody on the account: a pull opens only a team whose other two are free for every account (4★ and Rovers):
     // Riley's 2026-11-22 table has Lily with Yangyang and Havoc Rover
     const bare = block("Lily", {}).ifPulled;
     for (const m of bare?.team.members ?? []) if (m.name !== "Lily") expect(index.find((k) => k.name === m.name)?.tier, m.name).toBe("Free");
-    // the account holds both teammates of a Lily team further down Riley's default view, not those of her best
+    // the account holds both teammates of a Lily team further down Riley's default view, not those of their best
     const rows = teamsWith(file, "s0r1", "Lily", isRosterCharacter);
     const best = block("Lily", {}).wanted!;
     const other = rows.find((t) => t.members.filter((m) => m.name !== "Lily").every((m) => !best.team.members.some((b) => b.name === m.name)))!;
@@ -75,13 +75,13 @@ describe("On your account", () => {
     for (const m of b.ifPulled!.team.members) if (m.name !== "Lily") expect(mates.includes(m.name.replace(/ /g, "")) || index.find((k) => k.name === m.name)?.tier === "Free", m.name).toBe(true);
     expect(b.ifPulled!.team.dps).toBeGreaterThanOrEqual(other.dps);
     expect(pulledText(b, "Lily", "90K team DPS")).toMatch(/^You already have both of Lily's teammates here\. 90K team DPS is wuwa_calc's figure on Riley's standard builds at /);
-    // with both teammates of her best team, the pull opens that very team: said once, under it, not twice
+    // with both teammates of their best team, the pull opens that very team: said once, under it, not twice
     const ready = block("Lily", Object.fromEntries(best.team.members.filter((m) => m.name !== "Lily").map((m) => [m.name.replace(/ /g, ""), record("X")])));
     expect(ready.wanted!.missing.map((m) => m.name)).toEqual(["Lily"]);
     expect(ready.ifPulled).toBeNull();
   });
 
-  it("owned at S0 with her team: the best of Riley's teams the account can field, with links that carry the team", () => {
+  it("owned at S0 with their team: the best of Riley's teams the account can field, with links that carry the team", () => {
     const first = file.kits.Aemeath!.best.s0r1![0]!;
     const mates = first.m.map((i) => file.builds[i]![1]).filter((n) => n !== "Aemeath");
     const characters = { Aemeath: record("EverbrightPolestar", 0, 1), ...Object.fromEntries(mates.map((n) => [n.replace(/ /g, ""), record("X")])) };
@@ -119,12 +119,12 @@ describe("On your account", () => {
     expect(teamBasisText(b, "1K")).toBe("");
   });
 
-  it("a support: her team is read from every resonator's top teams, not only her own three rows", () => {
-    // Mornye stands in 115 of Riley's teams; her own top rows are other accounts' teams. With Aemeath and Lynae set up,
+  it("a support: their team is read from every resonator's top teams, not only their own three rows", () => {
+    // Mornye stands in 115 of Riley's teams; their own top rows are other accounts' teams. With Aemeath and Lynae set up,
     // the team is the one Aemeath's brief lists, at Riley's default view
     const characters = { Mornye: record("StarfieldCalibrator", 1, 1), Aemeath: record("EverbrightPolestar", 6, 5), Lynae: record("SpectrumBlaster") };
     const b = block("Mornye", characters);
-    expect(b.nearest).toBe("s0r1"); // a support reads Riley's default view, whatever her sequence
+    expect(b.nearest).toBe("s0r1"); // a support reads Riley's default view, whatever their sequence
     expect(b.team!.cost).toBe("s0r1");
     expect(b.team!.keys.slice().sort()).toEqual(["Aemeath", "Lynae", "Mornye"]);
     const aemeathRow = file.kits.Aemeath!.best.s0r1!.find((r) => r.m.map((i) => file.builds[i]![1]).sort().join() === "Aemeath,Lynae,Mornye")!;
@@ -149,7 +149,7 @@ describe("On your account", () => {
   });
 
   it("owned past a breakpoint: nothing is ahead, and the change already in play is named", () => {
-    // Camellya's loop switches at S6; at S6 she has it
+    // Camellya's loop switches at S6; at S6 they have it
     const at6 = block("Camellya", { Camellya: record("RedSpring", 6, 1) });
     expect(at6.sequence).toBe(6);
     expect(at6.next).toBeNull();
@@ -177,7 +177,7 @@ describe("On your account", () => {
     expect(block("Jiyan", {}).firstLoop).toBe(0);
   });
 
-  it("a male Rover reads his own record, and his teams carry the key the account holds", () => {
+  it("a male Rover reads its own record, and its teams carry the key the account holds", () => {
     const first = file.kits["Aero Rover"]!.best.s0r1![0]!;
     const mates = first.m.map((i) => file.builds[i]![1]).filter((n) => n !== "Aero Rover");
     const characters: Record<string, any> = { RoverAeroMale: record("BloodpactsPledge", 6, 1), ...Object.fromEntries(mates.map((n) => [n.replace(/ /g, ""), record("X")])) };
@@ -230,7 +230,7 @@ describe("On your account", () => {
   // "the Team Cost nearest to your sequence" with Phrolova at S0 for an account at S6 (2026-11-30)
   it("at the Team Cost nearest to a main DPS's sequence, shows a team they lead at that sequence", () => {
     const first = teamsWith(file, "s6r1mdps", "Phrolova", isRosterCharacter)[0]!;
-    expect(first.members.find((m) => m.name === "Phrolova")?.sequence, "the premise: his first row has Phrolova at S0").toBe(0);
+    expect(first.members.find((m) => m.name === "Phrolova")?.sequence, "the premise: Riley's first row has Phrolova at S0").toBe(0);
     const b = block("Phrolova", {
       Phrolova: record("LetheanElegy", 6, 1), YangyangXuanling: record("AzureOath", 6, 1), Suisui: record("FirstlightsHerald"),
       Qiuyuan: record("EmeraldSentence"), Lucilla: record("FreezeFrame"), Cantarella: record("WhispersofSirens"),

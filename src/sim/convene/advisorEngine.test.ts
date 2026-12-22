@@ -29,7 +29,7 @@ describe("pull advisor engine", () => {
     // the unhinted walks load every character module: slow when the whole suite runs in parallel
   }, 60_000);
 
-  it("scores the next sequences and refinements of an owned resonator on her best rotation", async () => {
+  it("scores the next sequences and refinements of an owned resonator on their best rotation", async () => {
     const characters = clone(account.characters) as Record<string, any>;
     const echoes = clone(account.echoes) as any[];
     const [carte, thorn] = await scoreAdvisorTargets(
@@ -52,7 +52,7 @@ describe("pull advisor engine", () => {
     expect(carte!.baseDamage).toBeCloseTo(best.avg, 6);
     const s3 = await scoreRotation(best.rotation, "Cartethyia", { ...characters, Cartethyia: await withSequence("Cartethyia", characters.Cartethyia, 3) }, RANKING_ENEMY, echoes);
     expect(carte!.steps[0]!.avgDamage).toBeCloseTo(s3.avgDamage, 6);
-    // her signature, already wielded at R1: R2 … R5 on her own passive toggles
+    // their signature, already wielded at R1: R2 … R5 on their own passive toggles
     expect(thorn!.status).toBe("ok");
     expect(thorn!.characterKey).toBe("Cartethyia");
     expect(thorn!.current).toBe("Defier's Thorn R1");

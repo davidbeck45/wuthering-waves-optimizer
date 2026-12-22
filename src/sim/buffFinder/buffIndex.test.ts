@@ -278,7 +278,7 @@ describe("inflictOf: a buff that is the inflictor's own", () => {
   it("reads who must inflict what, in the game's wordings", () => {
     // Aemeath's add-on tier
     expect(inflictOf("The All DMG Amplification effect is increased to 20% for Resonators who inflict Tune Rupture - Shifting .")).toBe("Tune Rupture - Shifting");
-    // Denia's S2 and her Outro's second tier
+    // Denia's S2 and their Outro's second tier
     expect(inflictOf("When Denia is in Resonance Mode - Fusion Burst , after a Resonator in the team inflicts Fusion Burst on the target, they gain 50% Fusion DMG Bonus for 15s.")).toBe("Fusion Burst");
     expect(inflictOf("the incoming Resonator has their All DMG Amplified by 15% for 16s. After this Resonator under this effect inflicts Tune Strain - Shifting , they gain 40% DMG Amplification instead.")).toBe("Tune Strain - Shifting");
     // Lucy's Outro, Rover: Electro's Outro, Rebecca's S2
@@ -532,7 +532,7 @@ describe("the real lists", () => {
     const canopy = named("Suoming", "OutroSkillCanopyRumbleUnison");
     expect(canopy.unison).toBe("boon");
     expect(canHold(canopy, one(anyMix, "Jinhsi"))).toBe(false);
-    // Lily's Silvered Dream asks "can trigger Unison Response"; her Dream Aroma is the whole team's
+    // Lily's Silvered Dream asks "can trigger Unison Response"; their Dream Aroma is the whole team's
     expect(named("Lily", "SilveredDreamATK").unison).toBe("boon");
     expect(named("Lily", "DreamAroma").unison).toBeNull();
   });

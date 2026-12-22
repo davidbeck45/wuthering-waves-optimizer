@@ -1,6 +1,6 @@
 // Wuthering Tools+: /weapons on a real exported build — the Cartethyia fixture (S2, Defier's Thorn R1, a full build) —
-// with two armed teammates synthesised around her (Ciaccona on the 4★ Cadenza, Chisa on her Kumokiri), so a wuwa_calc
-// team preset is fieldable and a support holds something other than her team-buff signature (Woodland Aria).
+// with two armed teammates synthesised around them (Ciaccona on the 4★ Cadenza, Chisa on their Kumokiri), so a wuwa_calc
+// team preset is fieldable and a support holds something other than their team-buff signature (Woodland Aria).
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import account from "../myRankings/__fixtures__/cartethyiaAccount.json";
 import { RANKING_ENEMY, rankRoster, scoreRotation, scoreTeamCandidate, teamCandidatesOf, type RosterRanking } from "../myRankings/rankRoster";
@@ -27,8 +27,8 @@ const characters: Record<string, any> = {
   Ciaccona: { weapon: "Cadenza" },
   Chisa: { weapon: "Kumokiri" },
 };
-// Her exported Team Buffs panel names Ciaccona + Chisa (so resolveTeam keeps it) and ticks Woodland Aria's shred, which
-// Ciaccona wore in that export; she holds Cadenza here, so that tick would be stale — the panel stays, the tick goes.
+// Their exported Team Buffs panel names Ciaccona + Chisa (so resolveTeam keeps it) and ticks Woodland Aria's shred, which
+// Ciaccona wore in that export; they hold Cadenza here, so that tick would be stale — the panel stays, the tick goes.
 delete characters.Cartethyia.teamBuffs.buffs.WoodlandAriaAeroShred;
 
 let ranking: RosterRanking;
@@ -96,7 +96,7 @@ describe("weapon value", () => {
       expect(mine[i]!.avgDamage).toBeCloseTo(s.avgDamage, 6);
       expect(mine[i]!.gain).toBeCloseTo(s.gain, 10);
     });
-    // a swap (she holds Emerald of Genesis): R1…R5 with the bracket
+    // a swap (they hold Emerald of Genesis): R1…R5 with the bracket
     const solo = { Cartethyia: { ...clone(characters.Cartethyia), weapon: "EmeraldOfGenesis" } };
     const soloRanking = await rankRoster(solo, echoes, [], { yieldToUi: false });
     const soloValue = await weaponValue(solo, echoes, [], soloRanking, { yieldToUi: false });
@@ -128,7 +128,7 @@ describe("weapon value", () => {
     expect(r1.team!.gain).toBeGreaterThan(0);
     // Cartethyia's hand-set panel followed the weapon: the shred ticked for the what-if
     expect(r1.panels).toEqual([{ member: "Cartethyia", on: ["WoodlandAriaAeroShred"], off: [] }]);
-    // independently: the same team run, Ciaccona on Woodland Aria — Cartethyia's own slot rises, her gear untouched
+    // independently: the same team run, Ciaccona on Woodland Aria — Cartethyia's own slot rises, their gear untouched
     const { candidates } = await teamCandidatesOf(characters, []);
     const team = candidates.find((c) => c.id === ciac.team!.id)!;
     const slot = team.team.characterIds.indexOf("Cartethyia");
@@ -138,7 +138,7 @@ describe("weapon value", () => {
     const after = await scoreTeamCandidate(team, followed.characters, echoes);
     expect(after.perSlot[slot]!).toBeGreaterThan(before.perSlot[slot]!);
     expect(after.avgDamage).toBeCloseTo(r1.team!.avgDamage, 6);
-    // with no hand-set panel (her buffs derived from the real members) the shred reaches her without any adjustment
+    // with no hand-set panel (their buffs derived from the real members) the shred reaches them without any adjustment
     const derived = { ...characters, Cartethyia: { ...characters.Cartethyia, teamBuffs: undefined } };
     const plain = await scoreTeamCandidate(team, derived, echoes);
     const plainAfter = await scoreTeamCandidate(team, { ...derived, Ciaccona: armed.Ciaccona }, echoes);
@@ -180,7 +180,7 @@ describe("weapon value", () => {
       expect(o.refinement).toBe(1);
       expect(o.low!.avgDamage).toBeLessThanOrEqual(o.avgDamage + 1e-6);
     }
-    expect(cart.refine).toBeNull(); // she holds the signature: its own steps cover the refinements
+    expect(cart.refine).toBeNull(); // they hold the signature: its own steps cover the refinements
     // the best 4★: no other four-star sword beats it on the headline
     const rotation = ranking.characters.find((c) => c.id === "Cartethyia")!.bestRotation!;
     let best = -Infinity;
@@ -191,7 +191,7 @@ describe("weapon value", () => {
     expect(cart.four!.refinement).toBe(5);
     expect(weaponMeta(cart.four!.weaponKey)?.rarity).toBe(4);
     expect(cart.four!.avgDamage).toBeCloseTo(best, 6);
-    // Ciaccona holds a 4★ (Cadenza R1): its R2 is her `refine`, and the 4★ option is another weapon
+    // Ciaccona holds a 4★ (Cadenza R1): its R2 is their `refine`, and the 4★ option is another weapon
     const ciac = rowOf("Ciaccona");
     expect(ciac.refine).toMatchObject({ kind: "refine", weaponKey: "Cadenza", refinement: 2, low: null });
     expect(ciac.four!.weaponKey).not.toBe("Cadenza");

@@ -287,7 +287,7 @@ describe("the shipped seed", () => {
 
   it("has holes where Kuro's news has none of a banner's notices, so a single run in it is no first run", () => {
     // Version 3.2's patch notes introduce Sigrika through "[When the Runes Glitter]" (2026-03-19), but the feed has no
-    // Convene notice for 3.2's first phase: her only banner in it is 3.8's rerun under the same title. The own banners
+    // Convene notice for 3.2's first phase: their only banner in it is 3.8's rerun under the same title. The own banners
     // of Jingran (3.6), Hsin and Suoming (3.7) and Lily (3.8), each named by its version's patch notes, are not in the
     // feed at all. The Banners tab therefore never says "First run" off this list.
     const cache = decodeBannerCache(JSON.stringify(seed))!;

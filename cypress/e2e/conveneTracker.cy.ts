@@ -259,7 +259,7 @@ describe("pull advisor", () => {
     cy.get("[data-test-convene-advisor-assumptions]").should("not.have.attr", "open");
   });
 
-  it("scores the featured resonator and her signature on the account's own build, and leaves out what it doesn't own", () => {
+  it("scores the featured resonator and their signature on the account's own build, and leaves out what it doesn't own", () => {
     cy.clock(CARTETHYIA_RUN, ["Date"]);
     interceptNews([]);
     const seed = v3((win) => {
@@ -328,7 +328,7 @@ describe("released content only", () => {
     interceptNews([]);
     cy.visit("/convene?tab=banners", asia);
     cy.get("[data-test-convene-live-banner]").should("have.length", 6);
-    // the new resonator and her weapon come first in their kind, under the banner's own title, and link to the image post
+    // the new resonator and their weapon come first in their kind, under the banner's own title, and link to the image post
     cy.get("[data-test-convene-live-banner]").first().should("have.attr", "data-test-convene-live-banner", "Lily").and("contain.text", "Bloom of Yesterday's Dreamsoil");
     cy.get('[data-test-convene-live-banner="Lily"] a').should("have.attr", "href", "https://wutheringwaves.kurogames.com/en/main/news/detail/5736");
     cy.get('[data-test-convene-live-banner="Sigrika"] a').should("have.attr", "href", "https://wutheringwaves.kurogames.com/en/main/news/detail/5754");
@@ -348,7 +348,7 @@ describe("released content only", () => {
     cy.visit("/convene?tab=banners", asia);
     cy.get("[data-test-convene-live-banner]").should("have.length.at.least", 4);
     // Sigrika first ran in 3.2's first phase (that version's patch notes), a phase Kuro's news has no notice for: with
-    // no earlier banner in the feed her rerun read "First run". The card says what the feed holds instead
+    // no earlier banner in the feed their rerun read "First run". The card says what the feed holds instead
     cy.get("[data-test-convene-live]").should("not.contain.text", "First run");
     cy.get('[data-test-convene-live-banner="Sigrika"] [data-test-convene-run-badge]').should("not.exist");
     cy.get('[data-test-convene-live-banner="Sigrika"] [data-test-convene-run-detail]').should("have.text", "No earlier run in Kuro's news, which misses some banners.");

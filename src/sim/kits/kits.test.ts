@@ -298,15 +298,15 @@ describe("who the app shows (the registry rule)", () => {
         Mornye: { name: "Mornye", best: { s0r1: [{ m: [3, 1, 0], mains: [2], dps: 90, share: 4, flex: 0, alts: [[4, 80, 5]] }] } },
       },
     } as unknown as KitsFile;
-    // Mornye's own row, and nothing else: Aemeath's rows field her only as an alternate of a row that is the same team
+    // Mornye's own row, and nothing else: Aemeath's rows field them only as an alternate of a row that is the same team
     const mornye = teamsWith(table, "s0r1", "Mornye", inApp);
     expect(mornye.map((t) => [t.members.map((m) => m.name).join("+"), t.dps, t.share])).toEqual([["Mornye+Lynae+Aemeath", 90, 4]]);
-    // Shorekeeper has no brief here: her teams come from the others' rows and alternates, without her part of them
+    // Shorekeeper has no brief here: their teams come from the others' rows and alternates, without their part of them
     const shorekeeper = teamsWith(table, "s0r1", "Shorekeeper", inApp);
     expect(shorekeeper.map((t) => [t.members.map((m) => m.name).join("+"), t.dps, t.share])).toEqual([
       ["Shorekeeper+Lynae+Aemeath", 80, null],
     ]);
-    // Aemeath: her own rows keep her part; the team with the absent resonator is out, its alternates stand as teams
+    // Aemeath: their own rows keep their part; the team with the absent resonator is out, its alternates stand as teams
     const aemeath = teamsWith(table, "s0r1", "Aemeath", inApp);
     expect(aemeath.map((t) => [t.members.map((m) => m.name).join("+"), t.dps, t.share])).toEqual([
       ["Mornye+Lynae+Aemeath", 90, 55],
@@ -317,7 +317,7 @@ describe("who the app shows (the registry rule)", () => {
     expect(teamsWith(table, "s6r5", "Aemeath", inApp)).toEqual([]); // a Team Cost the table lacks
   });
 
-  it("on the shipped file, a support's teams reach past her own three rows, each once, best first", () => {
+  it("on the shipped file, a support's teams reach past their own three rows, each once, best first", () => {
     const own = fieldableTeams(file, file.kits.Mornye!.best.s0r1, isRosterCharacter);
     const all = teamsWith(file, "s0r1", "Mornye", isRosterCharacter);
     expect(all.length).toBeGreaterThan(own.length + 5);
@@ -328,7 +328,7 @@ describe("who the app shows (the registry rule)", () => {
     expect(all.map((t) => t.dps)).toEqual([...all.map((t) => t.dps)].sort((a, b) => b - a));
     const ids = all.map((t) => t.members.map((m) => m.label).sort().join("+"));
     expect(new Set(ids).size).toBe(ids.length);
-    expect(all[0]!.share).not.toBeNull(); // her best row is her own
+    expect(all[0]!.share).not.toBeNull(); // their best row is their own
     expect(all.some((t) => t.share === null)).toBe(true); // and others come from another brief
   });
 
@@ -348,8 +348,8 @@ describe("who the app shows (the registry rule)", () => {
 describe("the model's readings", () => {
   it("a press the engine lets through short of its gauge is said in a player's words (Lily's Outro); none, nothing", () => {
     expect(unmetText({}, "Aemeath")).toBeNull();
-    // her Woven heavies ran without their 300 Forte gauge on the 3.8 beta's kit (17 teams each); her released kit fills
-    // it (Riley's 7b4acd0). His rebuilt engine (c37c7f4) prints no such warning any more: a press that cannot come out
+    // their Woven heavies ran without their 300 Forte gauge on the 3.8 beta's kit (17 teams each); their released kit fills
+    // it (Riley's 7b4acd0). The rebuilt engine (c37c7f4) prints no such warning any more: a press that cannot come out
     // stops the run instead, so no kit carries the list; the reading is checked on a made-up one
     for (const kit of kits) expect(kit.unmet, kit.name).toBeUndefined();
     const t = unmetText({ unmet: [{ cast: "Outro - Blooming Fragrance", gauge: "concerto", need: 100, teams: 1 }] }, "Lily")!;
@@ -366,7 +366,7 @@ describe("the model's readings", () => {
   it("a brief whose engine kit is not the released game's opens with a plain warning; one that is says nothing", () => {
     expect(differsText({}, "Aemeath")).toBeNull();
     expect(differsText({ differs: { why: "x", rows: [] } }, "Aemeath")).toBeNull();
-    // Lily's brief as it was on the 3.8 beta's kit (batch 4's data): no kit carries one since her released kit
+    // Lily's brief as it was on the 3.8 beta's kit (batch 4's data): no kit carries one since their released kit
     const beta = { differs: { why: "wuwa_calc's Lily is the 3.8 beta's kit, the app's rows are the released game's", source: "3.8 beta", rows: [{ cast: "Basic - Mend and Cleanse 1", calc: 74.28, row: "BasicAttackStage1DMG", app: 63.62 }] } };
     expect(differsText(file.kits.Lily!, "Lily")).toBeNull();
     const t = differsText(beta, "Lily")!;
@@ -451,18 +451,18 @@ describe("the model's readings", () => {
   });
 
   it("names the sequences that change how a resonator is played, and what kind of change each is", () => {
-    // Camellya's S6 presses other buttons; Aemeath's S1 only changes her start of combat; Jiyan has one loop throughout
+    // Camellya's S6 presses other buttons; Aemeath's S1 only changes their start of combat; Jiyan has one loop throughout
     expect(loopChanges(file.kits.Camellya!).some((c) => c.level === 6 && c.kind === "loop" && /switches the loop/.test(c.text))).toBe(true);
     const aemeath = loopChanges(file.kits.Aemeath!);
-    expect(aemeath).toHaveLength(1); // both of her loadouts change alike: one line, not two
+    expect(aemeath).toHaveLength(1); // both of their loadouts change alike: one line, not two
     expect(aemeath[0]).toMatchObject({ level: 1, kind: "chain" });
     expect(aemeath[0]!.details).toHaveLength(1);
     expect(aemeath[0]!.details[0]!.loadouts).toEqual([]); // every loadout: no name needed
     expect(changeScope(aemeath[0]!)).toBe("");
     expect(aemeath[0]!.text).toMatch(/S1 changes only the opener/);
     expect(loopChanges(file.kits.Jiyan!)).toEqual([]);
-    // Denia: both of her loadouts switch at S3, each its own way: one entry, two details, each named (Camellya's two
-    // rotations did until Riley's 2026-11-22 table, where her S6 change is the same for every loadout)
+    // Denia: both of their loadouts switch at S3, each its own way: one entry, two details, each named (Camellya's two
+    // rotations did until Riley's 2026-11-22 table, where their S6 change is the same for every loadout)
     const denia3 = loopChanges(file.kits.Denia!);
     expect(denia3).toHaveLength(1);
     expect(denia3[0]).toMatchObject({ level: 3, kind: "loop" });
