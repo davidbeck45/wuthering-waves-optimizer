@@ -165,7 +165,7 @@ describe("fight pages", () => {
   });
 
   // 2026-11-02 (night critic item 17): the Teams list's tiles and cards are this app's calculator, the fight pages
-  // wuwa_calc's; the list says so above its tiles. Phone first: 412 px at 130 % text, the line on screen and readable.
+  // wuwa_calc's; the list says so beside its tiles. Phone first: 412 px at 130 % text, the line on screen and readable.
   it("says on the Teams list which engine its damage and DPS are, and fits a 412 px phone at 130 % text", () => {
     cy.viewport(412, 915);
     cy.visit("/teams", seed({ fontScale: 1.3 }));
@@ -181,9 +181,15 @@ describe("fight pages", () => {
         expect(rect.left, "left edge").to.be.at.least(0);
         expect(rect.right, "right edge").to.be.at.most(root.clientWidth);
         expect(root.scrollWidth, "no sideways scroll").to.be.at.most(root.clientWidth);
-        // above the tiles it describes
-        const tiles = $note[0].nextElementSibling!.getBoundingClientRect();
-        expect(rect.bottom, "above the summary tiles").to.be.at.most(tiles.top);
+        // on a phone it stands under the tiles it describes and above the first team (batch 31: the first team came after
+        // almost two screens); on a desktop above them
+        const tiles = $note[0].parentElement!.querySelector(":scope > .grid")!.getBoundingClientRect();
+        expect(rect.top, "under the summary tiles").to.be.at.least(tiles.bottom);
       });
+    cy.viewport(1280, 900);
+    cy.get("[data-test-team-list-engine]").should(($note) => {
+      const tiles = $note[0]!.parentElement!.querySelector(":scope > .grid")!.getBoundingClientRect();
+      expect($note[0]!.getBoundingClientRect().bottom, "above the summary tiles").to.be.at.most(tiles.top);
+    });
   });
 });

@@ -106,7 +106,8 @@ describe("one team, one number", () => {
     cy.get("dialog[open]", LAZY).should("contain.text", `Share team · ${ONE_NAME}`).and("not.contain.text", "wuwa_calc Aemeath").and("not.contain.text", "(wuwa_calc)");
     // the card carries this app's number; /rotation shows wuwa_calc's: the sheet says so once the engine has scored it
     cy.get("[data-test-share-engine-note]", ENGINE).should("be.visible").and("contain.text", "this app's engine");
-    cy.get("[data-test-share-team-card]").should("contain.text", ONE_NAME).and("contain.text", "main DPS S6R5 · supports S1R1 / S6R1");
+    // each resonator's real sequence and rank, not the tier the rotation was generated for (batch 31)
+    cy.get("[data-test-share-team-card]").should("contain.text", ONE_NAME).and("contain.text", "Everbright PolestarR5").and("not.contain.text", "main DPS S6R5");
     cy.get("dialog[open] h3").should(($h) => expect($h[0]!.getBoundingClientRect().height, "sheet title lines").to.be.lessThan(80));
     cy.get("[data-test-share-sheet-close]").click();
 

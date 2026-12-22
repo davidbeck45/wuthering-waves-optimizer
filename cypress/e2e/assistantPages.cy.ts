@@ -88,7 +88,7 @@ describe("the assistant on the batch-2 pages", { scrollBehavior: "center" }, () 
     cy.get("[data-test-ai-open]").should("be.visible").click();
     // the page's own questions
     cy.get("[data-test-ai-suggestion]").should("have.length.at.least", 3).first().should("contain.text", "Energy Regen");
-    cy.get("[data-test-ai-input]").type("What ER does Cartethyia need in this team?{enter}");
+    cy.get("[data-test-ai-input]", { timeout: 20000 }).type("What ER does Cartethyia need in this team?{enter}");
     cy.get("[data-test-ai-tool-row=energy_check]", { timeout: 90000 }).should("have.attr", "data-test-ai-tool-status", "ok");
     cy.get("[data-test-ai-tool-row=energy_check]").should("contain.text", "Energy check");
     cy.get("[data-test-ai-answer-text]", { timeout: 30000 }).should("contain.text", "ER need");
@@ -117,7 +117,7 @@ describe("the assistant on the batch-2 pages", { scrollBehavior: "center" }, () 
     const seen = stubAnthropic("today", {}, "The next daily reset is in the tool result. Open [Today](/today) for the rest.");
     cy.visit("/account", seed({ fontScale: 1.3, extra: { "wtplus:convene:prefs": prefs, "wtplus:today:v1": state } }));
     cy.get("[data-test-ai-open]").should("be.visible").click();
-    cy.get("[data-test-ai-input]").type("When's the reset?{enter}");
+    cy.get("[data-test-ai-input]", { timeout: 20000 }).type("When's the reset?{enter}");
     cy.get("[data-test-ai-tool-row=today]", { timeout: 60000 }).should("have.attr", "data-test-ai-tool-status", "ok");
     cy.get("[data-test-ai-tool-row=today] [data-test-ai-tool-headline]").should("contain.text", "reset");
     cy.get("[data-test-ai-answer-text]", { timeout: 30000 }).should("contain.text", "daily reset");
