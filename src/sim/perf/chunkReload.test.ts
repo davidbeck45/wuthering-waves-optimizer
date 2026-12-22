@@ -177,6 +177,15 @@ describe("reloadOnce", () => {
     expect(host.location.reload).not.toHaveBeenCalled();
   });
 
+  it("stands aside when the storage only lasts as long as the page: a reload would forget it happened and reload again", () => {
+    const { host, store } = fakeHost();
+    const root = document.createElement("html");
+    root.setAttribute("data-wt-storage", "blocked");
+    expect(reloadOnce(null, { ...host, document: { documentElement: root } }, () => 1_000_000)).toBe(false);
+    expect(host.location.reload).not.toHaveBeenCalled();
+    expect(store.has(CHUNK_RELOAD_KEY)).toBe(false);
+  });
+
   it("stands aside while a page holds something only this tab has, and only then", () => {
     let unsaved = true;
     holdReload(() => unsaved);

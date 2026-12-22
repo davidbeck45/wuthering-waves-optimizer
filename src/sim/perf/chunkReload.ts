@@ -5,7 +5,9 @@
 // lazy import fails. Vite's preload helper announces that as a `vite:preloadError` event on window; reloading once
 // picks up the new build (index.html is served no-store). The error is left alone (it surfaces as before) when:
 // - a reload already happened in the last minute, so a chunk that is really broken shows its error instead of looping;
-// - sessionStorage cannot record the reload (storage blocked), since nothing would then stop that loop;
+// - sessionStorage cannot record the reload (storage blocked), since nothing would then stop that loop. In such a browser
+//   perf/appShell.ts puts storage that lasts as long as the page in its place: it takes the note and forgets it with the
+//   reload, so `data-wt-storage="blocked"` counts as no storage at all;
 // - the browser is offline: the import failed for want of a network, and a reload would only show the offline page;
 // - a page holds work that lives only in this tab (`holdReload`): echoes read from screenshots and not added yet.
 //
@@ -24,6 +26,7 @@ interface ReloadHost {
   addEventListener: (type: string, listener: (event: Event) => void) => void;
   sessionStorage?: Pick<Storage, "getItem" | "setItem">;
   navigator?: { onLine?: boolean };
+  document?: { documentElement: Pick<Element, "getAttribute"> };
   location: { reload: () => void; assign: (url: string) => void; pathname: string; search: string };
 }
 
@@ -44,7 +47,7 @@ export function reloadOnce(target: string | null = null, host: ReloadHost = wind
   const at = now();
   try {
     const storage = host.sessionStorage;
-    if (!storage) return false;
+    if (!storage || host.document?.documentElement.getAttribute("data-wt-storage") === "blocked") return false;
     const last = Number(storage.getItem(CHUNK_RELOAD_KEY)) || 0;
     if (at - last < RETRY_WINDOW_MS) return false;
     storage.setItem(CHUNK_RELOAD_KEY, String(at));
