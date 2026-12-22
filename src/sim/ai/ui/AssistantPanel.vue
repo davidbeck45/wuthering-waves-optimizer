@@ -104,7 +104,7 @@
                 Answers use the app's own engine on your builds and teams. Claude can read your data, never change it.
               </p>
               <div class="mt-5 w-full space-y-2 text-left">
-                <div class="px-1 text-[11px] font-semibold uppercase tracking-wider text-base-content/45">{{ suggestionHeading }}</div>
+                <div class="px-1 text-xs font-semibold text-base-content/60">{{ suggestionHeading }}</div>
                 <button
                   v-for="s in suggestions"
                   :key="s"
@@ -341,7 +341,7 @@ const modelLabel = computed(() => modelInfo(modelId.value).label.replace("Claude
 const modelTitle = computed(() =>
   conversation.value && conversation.value.model !== ai.settings.value.model
     ? `This chat runs on ${modelInfo(conversation.value.model).label}; ${modelInfo(ai.settings.value.model).label} applies from the next new chat.`
-    : `${modelInfo(modelId.value).label} — change in AI settings`,
+    : `${modelInfo(modelId.value).label}, change it in AI settings`,
 );
 const effortLabel = computed(() => (state.draftFeature === "explain" ? ai.settings.value.effort.explain : ai.settings.value.effort.chat));
 const cost = assistant.totalCost;

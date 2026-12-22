@@ -6,8 +6,7 @@
       </div>
       <h3 class="text-lg font-semibold leading-tight">Bring your own Claude key</h3>
       <p class="mt-1.5 text-sm leading-relaxed text-base-content/70">
-        The assistant runs on <strong class="font-semibold text-base-content">your own Anthropic API key</strong>. You pay Anthropic directly for what you
-        use — there's no subscription and no Wuthering Tools+ server in between.
+        You pay Anthropic directly for what you use. There is no subscription and no Wuthering Tools+ server in between.
       </p>
     </div>
 
@@ -22,13 +21,12 @@
       <li class="flex gap-3">
         <span class="ai-step">2</span>
         <span class="min-w-0 pt-0.5 leading-relaxed">
-          Recommended: make a <strong class="font-semibold">dedicated key</strong> in its own workspace with a <strong class="font-semibold">monthly spend limit</strong>, so a
-          leaked or forgotten key can never cost more than you chose.
+          Give it its own workspace with a <strong class="font-semibold">monthly spend limit</strong>, so it never costs more than you chose.
         </span>
       </li>
       <li class="flex gap-3">
         <span class="ai-step">3</span>
-        <span class="min-w-0 pt-0.5 leading-relaxed">Paste it here.</span>
+        <span class="min-w-0 pt-0.5 leading-relaxed">Paste the key here.</span>
       </li>
     </ol>
 
@@ -67,14 +65,13 @@
         Privacy
       </div>
       <p class="leading-relaxed text-base-content/70">
-        Your questions and a summary of your account (characters, builds, teams) go from your browser straight to Anthropic,
-        <strong class="font-semibold text-base-content">only when you ask</strong>. Nothing goes to our servers. Claude reads your data through the
-        app's own calculator and can't change it.
+        Your questions and a summary of your account go from your browser straight to Anthropic,
+        <strong class="font-semibold text-base-content">only when you ask</strong>. Nothing goes to our servers, and Claude can't change your data.
       </p>
     </div>
 
     <div data-test-ai-costs>
-      <div class="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-base-content/50">Typical cost per question</div>
+      <div class="mb-1.5 text-sm font-semibold">Typical cost per question</div>
       <ul class="divide-y divide-base-300 overflow-hidden rounded-xl border border-base-300 text-sm">
         <li v-for="m in models" :key="m.id" class="flex items-center justify-between gap-3 px-3 py-2">
           <span class="min-w-0">
@@ -85,7 +82,7 @@
           <span class="shrink-0 font-mono text-[0.8125rem] tabular-nums">{{ formatUsdRange(typicalQuestionCost(m.id)) }}</span>
         </li>
       </ul>
-      <p class="mt-1.5 text-xs text-base-content/50">Estimates at list prices; a first question costs more than follow-ups (caching). You can change the model and set a budget in settings.</p>
+      <p class="mt-1.5 text-xs text-base-content/50">Estimates at list prices. A first question costs more than the ones after it.</p>
     </div>
 
     <button type="button" class="btn btn-ghost btn-sm w-full font-normal normal-case text-base-content/70" data-test-ai-onboarding-settings @click="emit('settings')">
@@ -125,7 +122,7 @@ function save(): void {
 }
 
 onMounted(() => {
-  // a phone keyboard popping up over the onboarding text is worse than a tap
+  // a phone keyboard popping up over the onboarding text is worse than one press
   if (window.matchMedia?.("(min-width: 768px)").matches) inputRef.value?.focus({ preventScroll: true });
 });
 </script>

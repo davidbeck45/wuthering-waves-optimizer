@@ -254,10 +254,8 @@ onBeforeUnmount(() => {
 }
 .ai-label {
   margin-bottom: 0.6rem;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: oklch(var(--bc) / 0.55);
+  font-size: var(--plus-fs-small, 0.8125rem);
+  font-weight: 650;
+  color: oklch(var(--bc) / 0.75);
 }
 </style>

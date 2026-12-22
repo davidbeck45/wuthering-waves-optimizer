@@ -42,7 +42,7 @@
 
     <template v-if="!streaming && (provenance.length || links.length || text)">
       <div v-if="provenance.length" class="mt-3 flex flex-wrap items-center gap-1.5" data-test-ai-provenance>
-        <span class="text-[10px] font-semibold uppercase tracking-wider text-base-content/45">Sources</span>
+        <span class="text-xs font-semibold text-base-content/60">Sources</span>
         <span
           v-for="p in provenance"
           :key="p"

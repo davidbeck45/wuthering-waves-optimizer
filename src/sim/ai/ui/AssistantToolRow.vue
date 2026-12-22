@@ -31,11 +31,11 @@
         <span v-if="provenance">{{ provenance }}</span>
       </div>
       <div v-if="hasInput">
-        <div class="mb-0.5 text-[10px] font-semibold uppercase tracking-wider opacity-50">Input</div>
+        <div class="mb-0.5 text-xs font-semibold opacity-60">Input</div>
         <pre class="max-h-32 overflow-auto rounded-md bg-base-300/60 p-2 font-mono text-[11px] leading-snug">{{ prettyJson(tool.input, 1500) }}</pre>
       </div>
       <div v-if="tool.result">
-        <div class="mb-0.5 text-[10px] font-semibold uppercase tracking-wider opacity-50">{{ tool.status === "error" ? "Error" : "Result" }}</div>
+        <div class="mb-0.5 text-xs font-semibold opacity-60">{{ tool.status === "error" ? "Error" : "Result" }}</div>
         <pre class="max-h-56 overflow-auto rounded-md bg-base-300/60 p-2 font-mono text-[11px] leading-snug">{{ prettyJson(tool.result) }}</pre>
       </div>
     </div>
