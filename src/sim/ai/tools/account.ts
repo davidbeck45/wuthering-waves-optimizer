@@ -72,8 +72,8 @@ export const rankingsLink = defineTool<{ characters?: string[] }>({
     "A link to Team rankings (/rankings, Riley31415's wuwa_calc table inside the app) at the 'My account' tier: every team solved at " +
     "the player's own sequences, weapons and refinements, optionally filtered by the given characters. Returns a " +
     "URL path; the app shows it as a button — this tool does not navigate. Offer it when the player wants to compare teams " +
-    "beyond what rank_roster covers (Riley's engine plays the timeline; this app's engine is static; his table ranks by average " +
-    "damage per rotation, DPR, by default). His filters name a role: one character opens the teams they lead as main DPS (where " +
+    "beyond what rank_roster covers (Riley's engine plays the timeline; this app's engine is static; Riley's table ranks by average " +
+    "damage per rotation, DPR, by default). The page's filters name a role: one character opens the teams they lead as main DPS (where " +
     "they lead none, the teams they join as a sub); the three members of one team open that team first, the one who leads the most " +
     "teams with the other two as main DPS and the rest as subs. Say which role the link opens.",
   input_schema: {

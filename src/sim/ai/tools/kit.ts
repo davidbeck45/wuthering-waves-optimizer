@@ -106,10 +106,10 @@ export const getKitTool = defineTool<{ character: string; sequence?: number }>({
 export const sequenceBreakpointsTool = defineTool<{ character: string }>({
   name: "sequence_breakpoints",
   description:
-    "Which sequences change a character's rotation in Riley31415's wuwa_calc solves (a generated table): for each of his loadouts " +
+    "Which sequences change a character's rotation in Riley31415's wuwa_calc solves (a generated table): for each of Riley's loadouts " +
     "(weapon · echo set · mode), the sequence levels where the steady-state loop switches and what each switch adds or drops, " +
-    "plus his one-line note on what each sequence node does in his engine. A level that only changes the opener or start of " +
-    "combat is marked as such (the loop the player presses stays the same). Answers 'does S2 change how I play her', not how much " +
+    "plus Riley's one-line note on what each sequence node does in wuwa_calc. A level that only changes the opener or start of " +
+    "combat is marked as such (the loop the player presses stays the same). Answers 'does S2 change how I play them', not how much " +
     "damage it adds (use what_if for that).",
   input_schema: {
     type: "object",

@@ -20,7 +20,7 @@ describe("static system prompt", () => {
       "Wuthering Tools+",
       "Every number you state",
       "must come from a tool result in this conversation",
-      "His team numbers are damage per second (DPS)",
+      "Its team numbers are damage per second (DPS)",
       "never with a rotation's total damage",
       "the app's team DPS is about 0.96 of Riley's",
       "Energy Regen reads 0",

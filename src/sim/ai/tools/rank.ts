@@ -14,8 +14,8 @@ export const rankRosterTool = defineTool<{ top?: number }>({
     "next sequence node and R5 on the same rotation, as % gain (a node with mode variants takes its first variant: an estimate). " +
     "Teams: the player's saved teams plus every wuwa_calc / curated preset whose three members exist in the account, total " +
     "average damage, DPS and each slot's share; 'unarmed' members have no weapon and understate. Best first. App vs Riley's " +
-    "wuwa_calc engine: his /rankings numbers are DPS — compare them with this tool's dps, never its avg; at the median the app's DPS is about " +
-    "0.96 of his. Takes a few seconds the first time per account state.",
+    "wuwa_calc engine: the /rankings numbers are DPS — compare them with this tool's dps, never its avg; at the median the app's DPS is about " +
+    "0.96 of Riley's. Takes a few seconds the first time per account state.",
   input_schema: {
     type: "object",
     properties: {

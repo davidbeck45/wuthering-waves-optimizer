@@ -173,7 +173,7 @@ export const buildTeamPlanTool = defineTool<{ team: string }>({
       members,
       notes: [
         "fittingEchoes counts the inventory's echoes of the plan's sets, costs and main stats for that member alone (absent when the plan names none of them); teammates share the pool, and the page's Build step gives no echo to two of them.",
-        "teamDps figures are wuwa_calc's DPS at your account (today's echoes, and his High Invest substats): compare only with another DPS.",
+        "teamDps figures are wuwa_calc's DPS at your account (today's echoes, and wuwa_calc's High Invest substats): compare only with another DPS.",
       ],
       path: `/build-team${saved}`,
       label: "Build my team",
