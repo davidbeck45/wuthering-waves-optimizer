@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import account from "../myRankings/__fixtures__/cartethyiaAccount.json";
 import { accountStateOf } from "./accountState";
 import { buildScoreOf, characterSubstatWeights, equippedEchoCount } from "./buildScore";
-import { accountKpis, buildStatusOf, filterCards, headlineUpgrade, readAccountPrefs, rosterCards, rotationBasis, sortCards, teamsSubLine, DEFAULT_PREFS, type RosterCard } from "./accountView";
+import { accountKpis, buildStatusOf, filterCards, groupTeams, headlineUpgrade, ownBuildText, presetMadeFor, readAccountPrefs, rosterCards, rotationBasis, sortCards, teamsSubLine, DEFAULT_PREFS, type RosterCard } from "./accountView";
 import { getGradeForSubstatScorePercent, getSubstatScoreGrade } from "../../echoes/rating";
 import type { RosterRanking, TeamRank } from "../myRankings/rankRoster";
 import type { InvestItem } from "./investPlan";
@@ -139,16 +139,35 @@ describe("roster cards", () => {
 });
 
 describe("teamsSubLine (the line under Teams you can field)", () => {
-  it("splits the fieldable teams into the player's saved ones and stock ones", () => {
-    expect(teamsSubLine(46, 3)).toBe("3 saved · 43 stock");
-    expect(teamsSubLine(3, 3)).toBe("3 saved · 0 stock");
+  it("counts the rotations of those teams, and the player's saved ones among them", () => {
+    expect(teamsSubLine(46, 3)).toBe("46 rotations, 3 saved");
+    expect(teamsSubLine(1, 1)).toBe("1 rotation, 1 saved");
     expect(teamsSubLine(null, 2)).toBe("2 saved");
-    expect(teamsSubLine(1, 3)).toBe("3 saved · 0 stock"); // still scoring: never a negative count
   });
 });
 
 describe("rotationBasis", () => {
   it("says a stock rotation is not the saved team's: Teams shows the same three at another figure", () => {
-    expect([rotationBasis("yours"), rotationBasis("curated"), rotationBasis("wuwa_calc")]).toEqual(["your saved team's rotation", "a preset's rotation", "wuwa_calc's stock rotation"]);
+    expect([rotationBasis("yours"), rotationBasis("curated"), rotationBasis("wuwa_calc")]).toEqual(["your saved team's rotation", "a ready-made rotation", "a wuwa_calc rotation"]);
+  });
+});
+
+describe("groupTeams", () => {
+  const row = (id: string, characterIds: string[], avgDamage: number) => ({ id, characterIds, avgDamage }) as never;
+  it("folds the same three into one, whatever their order, the first row on top", () => {
+    const groups = groupTeams([row("a", ["X", "Y", "Z"], 9), row("b", ["Z", "X", "Y"], 8), row("c", ["X", "Y", "W"], 7), row("d", ["Y", "Z", "X"], 6)]);
+    expect(groups.map((g) => [g.best.id, g.others.map((o) => o.id)])).toEqual([["a", ["b", "d"]], ["c", []]]);
+  });
+});
+
+describe("whose sequence and rank", () => {
+  it("words a preset's investment as the preset's", () => {
+    expect(presetMadeFor("Aemeath · Mornye + Lynae · S6R1 DPS · S0R1 team (wuwa_calc)")).toBe("main DPS S6R1, supports S0R1");
+    expect(presetMadeFor("My own team")).toBe("");
+  });
+  it("shows the player's own, and nothing for a resonator who is not set up", () => {
+    expect(ownBuildText({ owned: true, sequence: 6, refinement: 5 })).toBe("S6 R5");
+    expect(ownBuildText({ owned: false, sequence: 0, refinement: 1 })).toBe("");
+    expect(ownBuildText(undefined)).toBe("");
   });
 });

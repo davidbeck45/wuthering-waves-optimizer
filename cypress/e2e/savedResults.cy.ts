@@ -243,7 +243,7 @@ describe("saved results", () => {
     watchAppears("[data-test-account-invest-progress]");
     newTab();
     cy.get("[data-test-account-source]", { timeout: 10000 }).should("have.attr", "data-saved-result");
-    cy.get("[data-test-account-source]").should("have.attr", "data-state", "live").and("contain.text", "saved just now");
+    cy.get("[data-test-account-source]").should("have.attr", "data-state", "live").and("contain.text", "Scored");
     cy.get("[data-test-account-invest-row]").should("exist");
     cy.window().its("__seen").should("not.include", "scoring");
     cy.window().its("__appeared").should("eq", false);

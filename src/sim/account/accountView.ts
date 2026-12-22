@@ -7,6 +7,7 @@ import { dedupeTeams, type TeamRow } from "../myRankings/rows";
 import { MIN_GAIN, type InvestItem } from "./investPlan";
 import { buildScoreOf, equippedEchoCount, type BuildScore } from "./buildScore";
 import { characterDisplayName, characterMeta } from "../display/names";
+import { parsePresetName } from "../presets/presetName";
 
 export type BuildStatus = "built" | "partial" | "no-echoes" | "no-weapon";
 
@@ -181,6 +182,8 @@ export interface AccountKpis {
   teamsFieldable: number;
   /** every team the roster can field — yours and the presets, identical rows folded (null before ranking) */
   fieldable: number | null;
+  /** the different sets of three among them (null before ranking) */
+  trios: number | null;
   bestTeam: TeamRow | null;
   strongest: RosterCard | null;
   /** the average Build Score over the characters wearing echoes */
@@ -202,6 +205,7 @@ export function accountKpis(state: AccountState, cards: RosterCard[], ranking: P
     teams: state.summary.teams,
     teamsFieldable: state.summary.teamsFieldable,
     fieldable: teams ? teams.length : null,
+    trios: teams ? groupTeams(teams).length : null,
     bestTeam: teams?.[0] ?? null,
     strongest,
     averageScore: scored.length ? scored.reduce((n, c) => n + c.score!.percent, 0) / scored.length : null,
@@ -237,15 +241,49 @@ export function readAccountPrefs(raw: string | null): AccountPrefs {
   }
 }
 
-/** The line under "Teams you can field": how many of them are the player's own saved teams and how many are stock teams
- *  (batch 21, account-06 / copy-06: "Teams" meant 46 here and 3 on /my-rankings). `fieldable` is null until scored. */
+/** One line of "Teams you can field": the three resonators once, with every rotation they can play, the best first
+ *  (batch 31, journeys-03: the same three filled places 1, 2 and 3, told apart only by the preset's investment). */
+export interface TeamGroup {
+  /** the member ids, sorted: the group's key */
+  id: string;
+  best: TeamRow;
+  others: TeamRow[];
+}
+
+/** Rows with the same three members folded into one. The order in is the order out: hand it the strongest first. */
+export function groupTeams(rows: readonly TeamRow[]): TeamGroup[] {
+  const groups = new Map<string, TeamGroup>();
+  for (const row of rows) {
+    const id = [...row.characterIds].sort().join("+");
+    const group = groups.get(id);
+    if (group) group.others.push(row);
+    else groups.set(id, { id, best: row, others: [] });
+  }
+  return [...groups.values()];
+}
+
+/** The line under "Teams you can field": how many rotations those teams have between them, and how many of them are the
+ *  player's own saved teams (batch 21, account-06: "Teams" meant 46 here and 3 on /my-rankings). `fieldable` is null
+ *  until scored. */
 export function teamsSubLine(fieldable: number | null, savedFieldable: number): string {
   if (fieldable === null) return `${savedFieldable} saved`;
-  return `${savedFieldable} saved · ${Math.max(0, fieldable - savedFieldable)} stock`;
+  return `${fieldable} rotation${fieldable === 1 ? "" : "s"}, ${savedFieldable} saved`;
 }
+
+/** What a ready-made rotation was written for, in words: "main DPS S6R1, supports S0R1". Those are the preset's
+ *  sequences and ranks, not the player's, so a page never shows them bare beside a figure of the player's builds. */
+export function presetMadeFor(name: string | null | undefined): string {
+  return parsePresetName(name)
+    .chips.filter((c) => c.kind === "own" || c.kind === "dps" || c.kind === "team" || c.kind === "tier")
+    .map((c) => c.label)
+    .join(", ");
+}
+
+/** The player's own sequence and weapon rank: "S6 R5"; "" for someone the account does not hold. */
+export const ownBuildText = (card: Pick<RosterCard, "owned" | "sequence" | "refinement"> | null | undefined): string => (card?.owned ? `S${card.sequence} R${card.refinement}` : "");
 
 /** Whose rotation a ranked team's figure plays, in words. The best team is often one of the stock rotations on the
  *  player's builds, and Teams shows the same three on their saved rotation, at another figure (batch 30: 9.73M here,
  *  9.46M there). */
 export const rotationBasis = (source: "yours" | "curated" | "wuwa_calc" | undefined): string =>
-  source === "yours" ? "your saved team's rotation" : source === "curated" ? "a preset's rotation" : "wuwa_calc's stock rotation";
+  source === "yours" ? "your saved team's rotation" : source === "curated" ? "a ready-made rotation" : "a wuwa_calc rotation";

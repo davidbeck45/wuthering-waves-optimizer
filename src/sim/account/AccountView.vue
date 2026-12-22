@@ -1,72 +1,68 @@
 <template>
   <Nav cur-page="account" :disable-mobile-nav="true"></Nav>
   <div class="acc plus-page" data-test-account>
-    <PlusPageHeader title="My account" intro="Your roster, the teams you can field and what to invest in next, scored by this app's engine on your real builds.">
-      <template #badge>
-        <span
-          class="acc-source"
-          :class="{ 'acc-source--partial': partial }"
-          :data-state="sourceState"
-          :data-saved-result="savedAt ?? undefined"
-          role="status"
-          data-test-account-source
-          :title="sourceTitle">
-          <span class="acc-source__dot" aria-hidden="true"></span>
-          {{ sourceLabel }}
-        </span>
-      </template>
+    <PlusPageHeader title="My account" intro="How you are doing, and what to do next.">
       <template #nav><PageGroupTabs current="account" :rankings-hash="rankingsMineHash()" /></template>
       <template v-if="setUpCount" #actions>
-        <button
-          type="button"
-          class="plus-btn acc-refresh"
-          :disabled="busy"
-          :aria-label="busy ? 'Scoring…' : SCORE_AGAIN"
-          :title="busy ? 'Scoring…' : 'Score everything again from the data as saved'"
-          data-test-account-recompute
-          @click="refresh(true)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-4" :class="{ 'acc-spin': busy }" aria-hidden="true">
-            <path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-          <span class="max-sm:hidden">{{ busy ? "Scoring…" : SCORE_AGAIN }}</span>
-        </button>
+        <RunStatus
+          :state="runState"
+          verb="Scored"
+          busy-verb="Scoring"
+          :at="scoredAt"
+          :text="partial ? 'Scored in part' : null"
+          :title="sourceTitle"
+          :again="SCORE_AGAIN"
+          again-title="Score everything again from your account as it is now"
+          :state-attrs="{ 'data-test-account-source': '', 'data-state': sourceState, 'data-saved-result': savedAt ?? undefined }"
+          :again-attrs="{ 'data-test-account-recompute': '', class: 'acc-refresh' }"
+          @again="refresh(true)" />
       </template>
     </PlusPageHeader>
+    <WorkStatus :busy="busy && !!setUpCount" busy-text="Scoring your account" :done-text="runError ? '' : 'Your account is scored'" />
+
+    <Notice v-if="goneNote" tone="info" :title="goneNote" dismissible class="acc-gone" role="status" data-test-account-gone @dismiss="goneNote = ''" />
 
     <section v-if="!setUpCount" data-test-account-empty>
       <EmptyState
         account
         title="Your account, scored on your real builds"
-        text="No character has a weapon equipped yet. Bring your account in or build someone, and this page lays out your roster, the teams you can field and what to invest in next." />
+        text="No resonator has a weapon equipped yet. Bring your account in or build someone, and this page shows your best team, what to do next and how every build is doing." />
     </section>
 
     <template v-else>
-      <div v-if="runError" role="alert" class="alert alert-error text-sm mb-3" data-test-account-error>
-        <span>{{ runError }}</span>
-        <button type="button" class="btn btn-sm" @click="refresh(true)">Try again</button>
+      <WorkFailed v-if="runError" :what="runError.what" :error="runError.error" class="acc-block" data-test-account-error @again="refresh(true)" />
+      <Notice v-if="partial" tone="warn" :title="PARTIAL_RANKING_TEXT" class="acc-block" data-test-account-partial />
+
+      <!-- the first screen: how the account is doing, and the one thing to do next -->
+      <div class="acc-top">
+        <AccountHero class="acc-top__hero" :kpis="kpis" :status="rankingStatus" :owned="ownedKeys" :cards="cards" :status-teams="statusTeams" />
+        <div class="acc-top__side">
+          <AccountNextStep :step="nextStep" @check="own.checkEchoes" @open="openCharacter" @all="showSteps" />
+          <AccountTiles :kpis="kpis" :scoring="rankingStatus.state === 'running'" />
+        </div>
       </div>
-      <div v-if="partial" role="status" class="alert alert-warning text-left text-sm mb-3" data-test-account-partial>{{ PARTIAL_RANKING_TEXT }}</div>
-      <AccountHero :kpis="kpis" :status="rankingStatus" :owned="ownedKeys" />
-      <!-- Wuthering Tools+: the notices under the hero, not over it (batch 21, account-01: on a phone the best team sat
-           2,034 px down, under five of them). Each is short until opened: the buff conflicts one line per build. -->
-      <div class="plus-notices acc-notices" data-test-account-notices>
-        <!-- saved teams from Team rankings read off an older engine (src/sim/syncNotice) -->
+
+      <!-- under the answer, never over it (batch 21, account-01), and at most these two: a saved team read before an update,
+           and an account with no copy outside this browser. The buff conflicts stand with the builds they are about. -->
+      <div class="plus-notices acc-block" data-test-account-notices>
         <SyncNotice />
-        <!-- builds with two buffs on that the game does not allow together, and what that does to the figures (src/sim/buffConflicts/) -->
-        <BuffConflictNotices quiet compact :level="2" @changed="refresh()" />
         <BackupStatus variant="account" />
-        <!-- What's new: one line while /whats-new holds something this browser has not seen -->
-        <WhatsNewCard />
       </div>
-      <TodayCard class="acc-energy" />
-      <!-- Wuthering Tools+ energy check: "2 characters short on ER · 1 overcapping crit" (src/sim/energy/) -->
-      <EnergySummaryTile class="acc-energy" data-test-account-energy />
-      <!-- Wuthering Tools+ "What moved in your numbers": the three biggest moves since the last record (src/sim/numbersLog/) -->
-      <NumbersMovedCard class="acc-energy" :scoring="rankingStatus.state === 'running'" />
+
+      <div class="acc-lines acc-block">
+        <SinceLastVisit />
+        <WhatsNewCard />
+        <TodayCard />
+        <!-- Wuthering Tools+ energy check: who is short on Energy Regen (src/sim/energy/) -->
+        <EnergySummaryTile data-test-account-energy />
+      </div>
 
       <div class="acc-grid">
         <AccountInvest
+          id="next-steps"
+          ref="invest"
           class="acc-grid__invest"
+          tabindex="-1"
           :items="shownItems"
           :status="planStatus"
           :ranking-ready="!!ranking"
@@ -88,24 +84,29 @@
               @open="openCharacter" />
           </template>
         </AccountInvest>
-        <AccountRoster
-          v-model:filter="prefs.filter"
-          v-model:sort="prefs.sort"
-          class="acc-grid__roster"
-          :cards="cards"
-          :scoring="rankingStatus.state === 'running'"
-          :owned="ownedKeys"
-          @open="openCharacter" />
-        <AccountTeams class="acc-grid__teams" :teams="teamRows" :scoring="rankingStatus.state === 'running'" :owned="ownedKeys" />
+        <div class="acc-grid__roster">
+          <!-- builds with two buffs on that the game does not allow together, and what that does to the figures (src/sim/buffConflicts/) -->
+          <BuffConflictNotices quiet compact :level="2" @changed="refresh()" />
+          <AccountRoster v-model:filter="prefs.filter" v-model:sort="prefs.sort" :cards="cards" :scoring="rankingStatus.state === 'running'" :owned="ownedKeys" @open="openCharacter" />
+        </div>
+        <AccountTeams class="acc-grid__teams" :teams="teamRows" :scoring="rankingStatus.state === 'running'" :owned="ownedKeys" :cards="cards" />
       </div>
+      <!-- Wuthering Tools+ "What moved in your numbers": the three biggest moves since the last record (src/sim/numbersLog/) -->
+      <NumbersMovedCard class="acc-section" :scoring="rankingStatus.state === 'running'" />
       <!-- Wuthering Tools+ Gear map: every equipped echo coloured by Echo Lab's roll rating (src/sim/gearMap/) -->
       <GearMap :cards="cards" />
 
-      <p v-if="ranking" class="acc-foot">
-        Scored {{ new Date(ranking.computedAt).toLocaleString() }}{{ rankingStatus.savedAt ? " (saved in this browser)" : rankingStatus.restored ? " (kept for this tab)" : "" }} · average damage
-        per rotation on each character's best rotation, enemy level 100, 20% RES, no stacks on it (Teams scores a saved team at its own enemy) ·
-        {{ ranking.characters.length }} characters, {{ ranking.teams.length }} team rotations.
-      </p>
+      <Fold card class="acc-section" data-test-account-method>
+        <p>
+          Every figure is {{ DMG_ROT_LONG }} from {{ OWN_ENGINE }}, on your own builds and each resonator's best rotation, on {{ ONE_ENEMY_TEXT }}. Teams scores a saved team on the
+          enemy saved with it, so a team built on negative statuses reads higher there.
+        </p>
+        <p v-if="ranking">
+          Scored {{ fmtDateTime(ranking.computedAt) }}{{ rankingStatus.savedAt ? " and saved in this browser" : rankingStatus.restored ? " and kept for this tab" : "" }}:
+          {{ ranking.characters.length }} resonators, {{ ranking.teams.length }} team rotations.
+        </p>
+        <p>Your account is read from this browser. Nothing leaves this device.</p>
+      </Fold>
     </template>
 
     <AccountCharacterDrawer
@@ -130,10 +131,11 @@
 // rotation, the headline investment, the teams each one is in), "What to invest in next" (investPlan.ts: engine
 // gains on each character's best rotation and their strongest fieldable team) and the teams the roster can field.
 // Data and runs: useAccountData.ts; the view model: accountView.ts.
-import { computed, defineAsyncComponent, onMounted, reactive, ref, watch } from "vue";
+import { computed, defineAsyncComponent, nextTick, onMounted, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import Nav from "../../components/navigation/Nav.vue";
 import { useDocumentTitle } from "../../composables/useDocumentTitle";
+import { characterShortName } from "../display/names";
 import { rankingsMineHash } from "./accountState";
 import { useAccountData } from "./useAccountData";
 import { PREFS_KEY, accountKpis, fieldableTeams, readAccountPrefs, rosterCards, type AccountPrefs } from "./accountView";
@@ -141,9 +143,21 @@ import { sortInvestItems } from "./investPlan";
 import PlusPageHeader from "../ui/PlusPageHeader.vue";
 import PageGroupTabs from "../ui/PageGroupTabs.vue";
 import EmptyState from "../ui/EmptyState.vue";
-import { SCORE_AGAIN } from "../display/terms";
+import Fold from "../ui/Fold.vue";
+import Notice from "../ui/Notice.vue";
+import WorkFailed from "../ui/WorkFailed.vue";
+import RunStatus from "../ui/RunStatus.vue";
+import WorkStatus from "../display/WorkStatus.vue";
+import { fmtDateTime } from "../display/format";
+import { ONE_ENEMY_TEXT } from "../display/ownEnemy";
+import { DMG_ROT_LONG, OWN_ENGINE, SCORE_AGAIN } from "../display/terms";
 import { PARTIAL_RANKING_TEXT } from "../myRankings/rankingCache";
 import AccountHero from "./AccountHero.vue";
+import AccountNextStep from "./AccountNextStep.vue";
+import AccountTiles from "./AccountTiles.vue";
+import SinceLastVisit from "./SinceLastVisit.vue";
+import { nextStepOf } from "./nextStep";
+import { useOwnEnemyNotes } from "./useOwnEnemyNotes";
 import AccountInvest from "./AccountInvest.vue";
 import AccountRoster from "./AccountRoster.vue";
 import AccountTeams from "./AccountTeams.vue";
@@ -211,27 +225,44 @@ const cards = computed(() =>
 );
 const kpis = computed(() => accountKpis(account.value, cards.value, shownRanking.value));
 const teamRows = computed(() => fieldableTeams(shownRanking.value));
+const enemyNote = useOwnEnemyNotes();
+/** a saved team whose own enemy holds stacks: the page scores it without them, so the headline says so (journeys-01) */
+const statusTeams = computed(() => teamRows.value.some((t) => / stacks?\b/.test(enemyNote(t) ?? "")));
+const nextStep = computed(() =>
+  nextStepOf({
+    rows: own.rows.value,
+    check: own.status.value,
+    items: shownItems.value,
+    rankingReady: !!ranking.value,
+    planRunning: planStatus.value.state === "running",
+    investBy: prefs.investBy,
+  }),
+);
+const invest = ref<{ $el: HTMLElement } | null>(null);
+/** "All next steps": to the list, with the focus, so a keyboard goes on from there */
+async function showSteps(): Promise<void> {
+  await nextTick();
+  const el = invest.value?.$el;
+  el?.focus({ preventScroll: true });
+  el?.scrollIntoView({ block: "start" });
+}
 const busy = computed(() => rankingStatus.value.state === "running" || planStatus.value.state === "running");
 
 const runError = computed(() =>
   rankingStatus.value.state === "error"
-    ? `The roster could not be scored: ${rankingStatus.value.error}`
+    ? { what: "The scoring of your account", error: rankingStatus.value.error }
     : planStatus.value.state === "error"
-      ? `The investment list could not be computed: ${planStatus.value.error}`
+      ? { what: "The list of what to invest in next", error: planStatus.value.error }
       : null,
 );
 const sourceState = computed(() => (busy.value ? "scoring" : ranking.value ? "live" : "idle"));
 // Wuthering Tools+ saved results: a ranking or plan read back from this browser says when it was saved
 const savedAt = computed(() => (busy.value ? null : (rankingStatus.value.savedAt ?? planStatus.value.savedAt)));
 const savedNote = useSavedNote(() => savedAt.value, SCORE_AGAIN);
-const sourceTitle = computed(() => {
-  const device = "Read from this browser's saved data — characters, inventory and teams. Nothing leaves the device.";
-  return savedNote.value.text ? `${savedNote.value.title} ${device}` : device;
-});
+const sourceTitle = computed(() => savedNote.value.text ? savedNote.value.title : "");
 const partial = computed(() => !busy.value && (!!ranking.value?.incomplete || !!planStatus.value.partial));
-const sourceLabel = computed(() =>
-  busy.value ? "Scoring · this browser" : partial.value ? "Partial · this visit only" : ranking.value ? (savedNote.value.text ? `Live · ${savedNote.value.text}` : "Live · this browser") : "This browser",
-);
+const runState = computed(() => (busy.value ? "working" : runError.value ? "failed" : partial.value ? "changed" : ranking.value ? "fresh" : "idle"));
+const scoredAt = computed(() => (ranking.value?.computedAt ? Date.parse(ranking.value.computedAt) : null));
 
 // ---- the character drawer
 const drawerId = ref<string | null>(null);
@@ -252,9 +283,17 @@ function openCharacter(id: string): void {
 /** `?focus=<character>` (the palette's "Cost to max: <name>"): that drawer, once their card is in. `&section=cost` (or
  *  `levels`, "What each level is worth") opens it at that section. Closing takes both off the address, so the same link opens it again and a reload doesn't. */
 const drawerSection = computed(() => (typeof route.query.section === "string" ? route.query.section : null));
+const goneNote = ref("");
 function openFocused(): void {
   const focus = route.query.focus;
-  if (typeof focus === "string" && drawerId.value !== focus && cards.value.some((c) => c.id === focus)) openCharacter(focus);
+  if (typeof focus !== "string" || drawerId.value === focus) return;
+  if (cards.value.some((c) => c.id === focus)) {
+    goneNote.value = "";
+    return openCharacter(focus);
+  }
+  // a link to someone this browser holds no build of (states-13): said once, and off the address
+  goneNote.value = `${characterShortName(focus) || "That resonator"} is not in this browser's account.`;
+  closeDrawer();
 }
 watch([() => route.query.focus, () => cards.value.length], openFocused);
 function closeDrawer(): void {
@@ -278,52 +317,36 @@ onAccountAdopted(() => void refresh());
 </script>
 
 <style scoped>
-.acc-source {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.15rem 0.6rem 0.15rem 0.5rem;
-  border-radius: 9999px;
-  font-size: 0.72rem;
-  font-weight: 600;
-  white-space: nowrap;
-  color: oklch(var(--bc) / 0.75);
-  background: oklch(var(--bc) / 0.06);
-  box-shadow: inset 0 0 0 1px oklch(var(--bc) / 0.08);
+.acc-block {
+  margin-top: var(--plus-gap-item);
 }
-.acc-source__dot {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 9999px;
-  background: oklch(var(--bc) / 0.35);
+.acc-gone {
+  margin-bottom: var(--plus-gap-item);
 }
-.acc-source[data-state="live"] .acc-source__dot {
-  background: oklch(var(--su));
-  box-shadow: 0 0 0 3px oklch(var(--su) / 0.2);
+.acc-section {
+  margin-top: var(--plus-gap-section);
 }
-.acc-source--partial[data-state="live"] .acc-source__dot {
-  background: oklch(var(--wa));
-  box-shadow: 0 0 0 3px oklch(var(--wa) / 0.2);
+/* the best team, and beside it (under it on a phone) the next step and the tiles */
+.acc-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--plus-gap-item);
 }
-.acc-source[data-state="scoring"] .acc-source__dot {
-  background: oklch(var(--in));
-  animation: acc-pulse 1s ease-in-out infinite;
+.acc-top__side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--plus-gap-item);
+  min-width: 0;
 }
-@keyframes acc-pulse {
-  50% {
-    box-shadow: 0 0 0 5px oklch(var(--in) / 0.15);
+.acc-lines {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: var(--plus-gap-item);
+}
+@media (min-width: 1024px) {
+  .acc-top {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
-}
-.acc-spin {
-  animation: acc-spin 1s linear infinite;
-}
-@keyframes acc-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-.acc-notices {
-  margin-top: 0.9rem;
 }
 /* the roster beside a rail (invest, then teams) on wide screens; one column, invest first, below that */
 .acc-grid {
@@ -338,8 +361,16 @@ onAccountAdopted(() => void refresh());
 }
 .acc-grid__invest {
   grid-area: invest;
+  scroll-margin-top: 5.5rem;
+}
+.acc-grid__invest:focus {
+  outline: none;
 }
 .acc-grid__roster {
+  display: grid;
+  gap: var(--plus-gap-item);
+  align-content: start;
+  min-width: 0;
   grid-area: roster;
 }
 .acc-grid__teams {
@@ -354,11 +385,6 @@ onAccountAdopted(() => void refresh());
       "roster teams";
     align-items: start;
   }
-}
-.acc-foot {
-  margin-top: 1.5rem;
-  font-size: 0.72rem;
-  color: oklch(var(--bc) / 0.45);
 }
 @media (max-width: 767px) {
   .acc-grid {
@@ -439,9 +465,6 @@ onAccountAdopted(() => void refresh());
 .acc .acc-gain-down {
   color: oklch(var(--er));
 }
-.acc-energy {
-  margin-top: 0.75rem;
-}
 </style>
 <style>
 /* phones: 40 px tap targets at 130 % text (the audit measured 28 px kind chips, 32 px filters, a 22 px "How these are
@@ -454,11 +477,6 @@ onAccountAdopted(() => void refresh());
     min-height: 40px;
     padding-left: 0.75rem;
     padding-right: 0.75rem;
-  }
-  .acc .inv .inv__help > summary {
-    display: flex;
-    align-items: center;
-    min-height: 40px;
   }
   .acc .roster__elements .roster__el {
     width: 40px;

@@ -55,14 +55,21 @@ describe("my account", () => {
     cy.get('[data-test-nav-plus-page="/account"]').should("have.attr", "aria-current", "page");
   });
 
+  it("a link to a resonator who is not in the account says so and leaves the address clean", () => {
+    cy.visit("/account?focus=Jinhsi", seed());
+    cy.get("[data-test-account-gone]").should("contain.text", "Jinhsi is not in this browser's account.");
+    cy.location("search").should("eq", "");
+    cy.get("[data-test-account-drawer]").should("not.have.attr", "open");
+  });
+
   it("lays out the roster, the investments and the drawer on a real build", () => {
     cy.viewport(1440, 900);
     cy.visit("/account", seed());
     // KPI tiles from the Account State
-    cy.get('[data-test-account-kpi="characters"]').should("contain.text", "3").and("contain.text", "/ 3");
+    cy.get('[data-test-account-kpi="characters"]').should("contain.text", "3").and("contain.text", "of 3");
     cy.get('[data-test-account-kpi="echoes"]').should("contain.text", "/");
     cy.get('[data-test-account-kpi="score"]').should("contain.text", "%");
-    cy.get("[data-test-account-source]").should("contain.text", "this browser");
+    cy.get("[data-test-account-source]", { timeout: 120000 }).should("contain.text", "Scored");
     // the backup card's button is the page's own button, as on /backups (it was DaisyUI's btn beside .plus-btn ones)
     cy.get("[data-test-backup-download-now]").should("have.class", "plus-btn").and("not.have.class", "btn");
 
@@ -81,6 +88,14 @@ describe("my account", () => {
     cy.get("[data-test-account-hero-damage]", { timeout: 120000 }).invoke("text").should("match", /\d/);
     cy.get("[data-test-account-teams] [data-test-account-team]").should("have.length.at.least", 1);
     cy.get('[data-test-account-kpi="teams"]').invoke("text").should("match", /\d/);
+
+    // the one next step, under the best team: nobody has run the echo check, or a teammate is short of Energy Regen
+    cy.get("[data-test-account-next]", { timeout: 60000 }).should("have.attr", "data-kind").and("match", /^(check|energy)$/);
+    cy.get("[data-test-account-next-go]").should("have.length", 1).and("have.class", "plus-btn--primary");
+    cy.get("[data-test-account-next-all]").click();
+    cy.focused().should("have.attr", "data-test-account-invest");
+    // whose sequence and rank: the player's own in the best team's card
+    cy.get(".acc-hero__members").should("contain.text", "S2 R");
 
     // what to invest in next: engine gains, the team figure first; her next sequence is on the list
     cy.get("[data-test-account-invest-row]", { timeout: 120000 }).should("have.length.at.least", 3);

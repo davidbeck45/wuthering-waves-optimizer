@@ -1,17 +1,18 @@
 <template>
   <section class="roster" data-test-account-roster>
-    <div class="acc-section-head">
-      <h2 class="acc-h2">
-        Roster
-        <span class="acc-count" data-test-account-roster-count>{{ shown.length }}</span>
-      </h2>
+    <SectionHead title="Your resonators">
+      <template #info><span class="acc-count" data-test-account-roster-count>{{ shown.length }}</span></template>
+      <template #actions>
+      <!-- Wuthering Tools+ share cards: the whole roster as one picture (src/sim/share/RosterShareButton.vue) -->
+      <RosterShareButton v-if="cards.some((c) => c.owned)" />
       <label class="roster__sort">
         <span class="acc-meta">Sort</span>
         <select class="select select-bordered select-xs roster__select" :value="sort" data-test-account-sort @change="emit('update:sort', ($event.target as HTMLSelectElement).value as RosterSortKey)">
           <option v-for="s in ROSTER_SORTS" :key="s.key" :value="s.key">{{ s.label }}</option>
         </select>
       </label>
-    </div>
+      </template>
+    </SectionHead>
 
     <div class="roster__filters" role="toolbar" aria-label="Filter the roster">
       <div class="roster__elements" :class="{ 'roster__elements--any': filter.elements.length }" role="group" aria-label="Element">
@@ -62,16 +63,21 @@
     </div>
 
     <div v-if="shown.length" class="roster__grid">
-      <AccountCharacterCard v-for="c in shown" :key="c.id" :card="c" :max-damage="maxDamage" :scoring="scoring" :owned="owned" @open="emit('open', $event)" />
+      <AccountCharacterCard v-for="c in visible" :key="c.id" :card="c" :max-damage="maxDamage" :scoring="scoring" :owned="owned" @open="emit('open', $event)" />
     </div>
-    <p v-else class="roster__none" data-test-account-roster-none>No character matches these filters.</p>
+    <button v-if="shown.length > LIMIT" type="button" class="plus-btn roster__more" :aria-expanded="expanded" data-test-account-roster-more @click="expanded = !expanded">
+      {{ expanded ? `Show the first ${LIMIT}` : `Show all ${shown.length}` }}
+    </button>
+    <p v-if="!shown.length" class="roster__none" data-test-account-roster-none>No resonator matches these filters.</p>
   </section>
 </template>
 
 <script setup lang="ts">
 // Wuthering Tools+ — the /account roster: element / build / owned filters and a sort over the character cards.
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import AccountCharacterCard from "./AccountCharacterCard.vue";
+import RosterShareButton from "../share/RosterShareButton.vue";
+import SectionHead from "../ui/SectionHead.vue";
 import { characterElementsSetImageMap } from "../../characters/characters";
 import { elementColor } from "../display/names";
 import { DEFAULT_FILTER, ROSTER_SORTS, filterCards, sortCards, type BuildFilter, type OwnedFilter, type RosterCard, type RosterFilter, type RosterSortKey } from "./accountView";
@@ -86,11 +92,15 @@ const BUILDS: Array<{ key: BuildFilter; label: string }> = [
   { key: "unbuilt", label: "Needs work" },
 ];
 const OWNED: Array<{ key: OwnedFilter; label: string; title: string }> = [
-  { key: "owned", label: "Set up", title: "Characters with a weapon equipped" },
-  { key: "all", label: "Everyone", title: "Every character the calculator has data for" },
+  { key: "owned", label: "Set up", title: "Resonators with a weapon equipped" },
+  { key: "all", label: "Everyone", title: "Every resonator the calculator has data for" },
 ];
 
 const shown = computed(() => sortCards(filterCards(props.cards, props.filter), props.sort));
+/** the first dozen in the chosen order: 26 cards were six phone screens between the investments and the teams */
+const LIMIT = 12;
+const expanded = ref(false);
+const visible = computed(() => (expanded.value ? shown.value : shown.value.slice(0, LIMIT)));
 const maxDamage = computed(() => Math.max(0, ...props.cards.map((c) => c.damage ?? 0)));
 const filtered = computed(() => props.filter.elements.length > 0 || props.filter.build !== DEFAULT_FILTER.build || props.filter.owned !== DEFAULT_FILTER.owned);
 
@@ -187,6 +197,10 @@ function toggleElement(el: string): void {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
   gap: 0.65rem;
+}
+.roster__more {
+  width: 100%;
+  margin-top: 0.6rem;
 }
 .roster__none {
   padding: 1.5rem;

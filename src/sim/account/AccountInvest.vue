@@ -24,14 +24,13 @@
           title="Rank by the gain on the character's own best rotation"
           data-test-account-invest-by="own"
           @click="emit('update:investBy', 'own')">
-          Own DMG
+          Own
         </button>
       </div>
     </div>
     <p class="inv__sub">
-      Engine gains for one more step of each — on the character's best rotation and on their strongest team you can field.
-      <span class="block" data-test-account-invest-roster-value>Who to pull next, for everyone at once on Riley's engine:
-      <RouterLink to="/roster-value" class="link link-primary">Roster value</RouterLink>.</span>
+      What one more step of each adds, best first.
+      <span data-test-account-invest-roster-value>Who to pull next: <RouterLink to="/roster-value" class="plus-link">Roster value</RouterLink>.</span>
     </p>
     <!-- Wuthering Tools+ "With what you own": the free upgrades first (AccountOwnUpgrades.vue) -->
     <slot name="own" />
@@ -56,7 +55,7 @@
     </div>
     <div v-else-if="!rankingReady && !items" class="inv__progress">
       <span class="inv__progress-track"><span style="width: 4%"></span></span>
-      <span class="inv__progress-text">Waiting for the roster ranking…</span>
+      <span class="inv__progress-text">Starts once your teams are scored</span>
     </div>
 
     <ol v-if="rows.length" class="inv__list">
@@ -92,7 +91,7 @@
       </template>
     </ol>
     <p v-else-if="items && status.state !== 'running'" class="inv__none" data-test-account-invest-none>
-      Nothing left to gain from one more sequence, refinement, owned weapon or substat roll — or nothing could be scored.
+      No sequence, weapon rank, weapon you own or echo roll adds damage right now.
     </p>
     <div v-else-if="status.state === 'running'" class="inv__skeleton" aria-hidden="true">
       <span v-for="n in 4" :key="n"></span>
@@ -102,16 +101,15 @@
       {{ expanded ? "Show fewer" : `Show all ${rows.length}` }}
     </button>
 
-    <details class="inv__help">
-      <summary>How these are scored</summary>
+    <Fold title="How these are worked out" class="inv__help">
       <ul>
-        <li><b>Own</b>: the character's average damage per rotation on the best rotation /my-rankings found for them, with that one thing changed.</li>
-        <li><b>Team</b>: their strongest team you can field (all three armed), re-run the way the rankings run it — teammates' buffs from the upgrade count, except for a teammate whose own team-buff panel is already set for this team (the rankings use that panel as you set it, so a buff a new node unlocks counts once you tick it there; a weapon row marked "panel as set" reads more on Weapon value, which counts the panel changed to match). Left out, with the reason, when that team runs another saved build of the character.</li>
-        <li><b>Weapons</b>: only ones somebody on your account wears, at that copy's refinement (the app has no weapon inventory).</li>
-        <li><b>Echo roll</b>: one more expected roll of the substat that pays most — the full table is on the character's Substats tab in Roster rankings.</li>
-        <li>A gain is not a price: a sequence is a copy of the character, a refinement a copy of the weapon, a roll some tuners.</li>
+        <li><b>Own</b>: the resonator's damage per rotation on their best rotation, with that one thing changed.</li>
+        <li><b>Team</b>: their strongest team you can field, worked out again with that one thing changed. A teammate whose team buffs you set by hand keeps them as set: a weapon row marked "panel as set" reads more on Weapon value, which changes the panel to match. No team figure when that team uses another saved build of theirs.</li>
+        <li><b>Weapons</b>: only ones somebody on your account wears, at that copy's rank.</li>
+        <li><b>Echo roll</b>: one more average roll of the substat that adds most. The full table is under Substats on My roster rankings.</li>
+        <li>A gain is not a price: a sequence is another copy of the resonator, a rank another copy of the weapon, a roll some Tuners.</li>
       </ul>
-    </details>
+    </Fold>
   </section>
 </template>
 
@@ -120,6 +118,7 @@
 // by the team gain (a support's own damage says little) or the character's own. A row opens the character drawer.
 import { computed, ref } from "vue";
 import CharacterAvatar from "../display/CharacterAvatar.vue";
+import Fold from "../ui/Fold.vue";
 import WeaponIcon from "../display/WeaponIcon.vue";
 import { characterShortName, weaponDisplayName } from "../display/names";
 import { parsePresetName } from "../presets/presetName";
@@ -191,7 +190,7 @@ function subText(item: InvestItem): string {
 /** a teammate's hand-set panel keeps this weapon's buff as set: /weapons reads the same step with it changed */
 const keptTag = (item: InvestItem): string => (item.team && item.panelsKept?.length ? panelKeptTag(item.panelsKept) : "");
 function rowTitle(item: InvestItem): string {
-  const lines = [`${characterShortName(item.characterId)} — ${INVEST_KIND_LABELS[item.kind]}: ${investChange(item)}`, `Own, on "${parsePresetName(item.rotation, { owned: props.owned }).title}": ${pct(item.gain)}`];
+  const lines = [`${characterShortName(item.characterId)}, ${INVEST_KIND_LABELS[item.kind]}: ${investChange(item)}`, `Own, on "${parsePresetName(item.rotation, { owned: props.owned }).title}": ${pct(item.gain)}`];
   if (item.team) lines.push(`Team "${parsePresetName(item.team.teamName, { owned: props.owned }).title}": ${pct(item.team.gain)}`);
   else if (item.teamNote) lines.push(`No team figure: ${item.teamNote}`);
   if (item.team && item.panelsKept?.length) lines.push(panelKeptNote(item.panelsKept));
@@ -434,24 +433,13 @@ function rowTitle(item: InvestItem): string {
 }
 .inv__help {
   margin-top: 0.5rem;
-  font-size: 0.72rem;
-  color: oklch(var(--bc) / 0.6);
-}
-.inv__help summary {
-  cursor: pointer;
-  font-weight: 600;
-  color: oklch(var(--bc) / 0.55);
 }
 .inv__help ul {
-  margin-top: 0.4rem;
   padding-left: 1rem;
   list-style: disc;
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-}
-.inv__help b {
-  color: oklch(var(--bc) / 0.8);
 }
 @media (max-width: 767px) {
   .inv {

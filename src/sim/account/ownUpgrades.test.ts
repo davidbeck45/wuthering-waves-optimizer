@@ -227,7 +227,7 @@ describe("Energy Regen rows", () => {
     expect(rows.map((r) => r.id)).toEqual(["energy:t1:Zhezhi", "energy:c1:Zhezhi"]);
     expect(rows[1]!.link.to).toEqual({ path: "/energy" });
     // beside it, Build my team on that team with the short member alone (batch 21, ideas-02)
-    expect(rows[0]!.alsoLink).toEqual({ label: "Re-gear Zhezhi for this team", to: "/build-team?team=t1&only=Zhezhi" });
+    expect(rows[0]!.alsoLink).toEqual({ label: "Re-gear Zhezhi", to: "/build-team?team=t1&only=Zhezhi" });
     expect(rows[1]!.alsoLink!.to).toBe("/build-team?members=Zhezhi,Verina,Carlotta&only=Zhezhi");
   });
 

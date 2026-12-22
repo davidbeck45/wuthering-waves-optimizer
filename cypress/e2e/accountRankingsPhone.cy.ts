@@ -182,8 +182,8 @@ describe("account and rankings pages on a phone (v3, 130 % text)", () => {
 
   it("says what each number is on /account and /my-rankings, and gives the 360 px weapon its own line", () => {
     cy.visit("/account", v3Seed());
-    cy.get('[data-test-account-kpi="s6"] .kpi__sub', { timeout: 60000 }).should("be.visible").and("contain.text", "set up");
-    cy.get('[data-test-account-kpi="r5"] .kpi__sub').should("be.visible").and("contain.text", "R5");
+    cy.get('[data-test-account-kpi="s6"]', { timeout: 60000 }).should("be.visible").and("contain.text", "At S6").and("contain.text", " of ");
+    cy.get('[data-test-account-kpi="r5"]').should("be.visible").and("contain.text", "R5");
     // the v3 header names the page; the H1 stays for screen readers only (it repeated the title, ~50 px)
     cy.get(".nav-phone-header").should("contain.text", "My account");
     cy.get("[data-test-account] .plus-h1").should(($h) => expect($h[0]!.getBoundingClientRect().height).to.be.at.most(2));

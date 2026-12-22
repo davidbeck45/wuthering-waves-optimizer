@@ -62,7 +62,7 @@ export interface OwnRow {
   /** a second line: the ER floor a re-gear meets, buffs it switches on, the chance a spare echo is kept */
   note: string | null;
   link: OwnLink;
-  /** a second way to act on it, beside `link`: an Energy Regen row's "Re-gear <name> for this team" (Build my team on
+  /** a second way to act on it, beside `link`: an Energy Regen row's "Re-gear <name>" (Build my team on
    *  that team, that member alone; batch 21, ideas-02) */
   alsoLink?: { label: string; to: string };
 }
@@ -286,7 +286,7 @@ export function energyRows(views: readonly TeamView[], characters: Record<string
         note: reach,
         link: { label: "Open Energy check", to: view.source === "saved" ? { path: "/energy", query: { team: view.id } } : { path: "/energy" } },
         alsoLink: {
-          label: `Re-gear ${characterShortName(c.characterId)} for this team`,
+          label: `Re-gear ${characterShortName(c.characterId)}`,
           to: buildTeamLinkOf(view.characterIds, { savedTeamId: view.source === "saved" ? view.id : null, only: c.characterId }),
         },
       });

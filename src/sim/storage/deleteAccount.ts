@@ -137,6 +137,8 @@ export const STORAGE_RULES: readonly StorageRule[] = [
   { key: "wtplus:weapons:prefs", area: "local", fate: "stays", backup: "preference", why: "Weapon value's scope, sort and filter" },
   { key: "wtplus:weapons:custom", area: "local", fate: "stays", backup: "preference", why: "the resonators added to the custom selector pool" },
   { key: "wtplus:welcome:dismissed", area: "local", fate: "stays", backup: "preference", why: "the welcome card was closed" },
+  { key: "wtplus:account:lastSeenRecord", area: "local", fate: "goes", backup: "marker", why: "which record of your figures My account showed on your last visit" },
+  { key: "wtplus:account:visitBase", area: "session", fate: "goes", backup: "session", why: "the same, kept for this tab" },
   { key: "wtplus:buffConflicts:hidden", area: "local", fate: "goes", backup: "preference", why: "which buff conflicts My account's notice was hidden for: a list of builds' pairs, so it goes with the builds" },
   { key: "wtplus:whatsNew:seen", area: "local", fate: "stays", backup: "preference", why: "which What's new entries this browser has seen: about the site, not about builds" },
   { key: "wtplus:welcome:e2e", area: "local", fate: "stays", backup: "marker", why: "a test switch" },

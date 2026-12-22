@@ -8,8 +8,7 @@
       <!-- one button for both, never v-if / v-else: swapping the element would drop a keyboard user's focus to the page, as it starts and again as it ends -->
       <button
         type="button"
-        class="btn btn-sm own__check"
-        :class="{ 'btn-primary': !running }"
+        class="plus-btn own__check"
         :disabled="!running && !rankingReady"
         :title="running ? undefined : rankingReady ? 'Re-gear each character from your inventory with Build my team\'s engine. Nothing is saved.' : 'Waiting for the roster ranking'"
         v-bind="running ? { 'data-test-account-own-cancel': '' } : { 'data-test-account-own-check': '' }"
@@ -19,20 +18,18 @@
       </button>
     </div>
     <p class="own__sub">
-      Free today: better echoes already in your inventory, the Tuners you have, the Energy Regen your teams are short of.
-      Each button opens the page that does it; nothing changes until you save there.
+      Free today: better echoes from your inventory, your Tuners, and the Energy Regen your teams are short of. Nothing changes until you save.
     </p>
 
     <div v-if="status.state === 'running'" class="own__progress" aria-live="polite" data-test-account-own-progress>
       <span class="own__track"><span :style="{ width: `${status.total ? Math.max(4, (status.done / status.total) * 100) : 4}%` }"></span></span>
-      <span class="own__progress-text"><template v-if="status.label">Checking {{ status.label }}'s echoes · {{ status.done }} / {{ status.total || "…" }} characters</template><template v-else>Getting the check ready (your teams and the plans)…</template><template v-if="tunerRunning"> · Tuner plan</template></span>
+      <span class="own__progress-text"><template v-if="status.label">Checking {{ status.label }}'s echoes · {{ status.done }} / {{ status.total || "…" }} resonators</template><template v-else>Getting the check ready (your teams and the plans)…</template><template v-if="tunerRunning"> · Tuner plan</template></span>
       <span v-if="status.moved" class="own__moved" data-test-account-own-moved>Your data changed after this check started (in another tab, perhaps), so these rows are from before the change. Check again when it ends.</span>
     </div>
     <p v-else-if="status.state === 'idle'" class="own__hint" data-test-account-own-idle>
       <span v-if="status.moved" class="own__left" data-test-account-own-moved>The last check read your data from before a change made while it ran (in another tab, perhaps), so its rows are not shown.</span>
-      <span v-if="status.left" class="own__left" data-test-account-own-left>The last check stopped when you left this page<template v-if="status.left.total">, after {{ status.left.done }} of {{ status.left.total }} characters</template>; it runs only while this page is open.</span>
-      <b>Check my echoes</b> re-gears each character on their own from the echoes you have, with Build my team's engine
-      (about a second each; you can cancel).<template v-if="!rankingReady"> It turns on once your roster is scored.</template>
+      <span v-if="status.left" class="own__left" data-test-account-own-left>The last check stopped when you left this page<template v-if="status.left.total">, after {{ status.left.done }} of {{ status.left.total }} resonators</template>; it runs only while this page is open.</span>
+      <b>Check my echoes</b> looks for a better set for each resonator, about a second each. You can cancel.<template v-if="!rankingReady"> It turns on once your roster is scored.</template>
     </p>
     <p v-else-if="status.state === 'error'" class="own__hint own__hint--bad" role="alert">The check stopped: {{ status.error }}</p>
     <p v-else-if="summary" class="own__hint" data-test-account-own-summary>{{ summary }}</p>
@@ -79,13 +76,10 @@
               <span v-if="v.row.note" class="own-row__note">{{ v.row.note }}</span>
             </span>
           </component>
-          <RouterLink :to="v.row.link.to" class="btn btn-outline btn-xs own-row__go" :data-test-account-own-go="v.row.id">
-            {{ v.row.link.label }}
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-3.5" aria-hidden="true"><path d="M5 12h14m-5-5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round" /></svg>
-          </RouterLink>
-          <RouterLink v-if="v.row.alsoLink" :to="v.row.alsoLink.to" class="btn btn-outline btn-xs own-row__go" :data-test-account-own-also="v.row.id">
-            {{ v.row.alsoLink.label }}
-          </RouterLink>
+          <div class="own-row__acts">
+            <RouterLink v-if="v.row.alsoLink" :to="v.row.alsoLink.to" class="plus-btn own-row__go" :data-test-account-own-also="v.row.id">{{ v.row.alsoLink.label }}</RouterLink>
+            <RouterLink :to="v.row.link.to" class="plus-btn own-row__go" :class="{ 'plus-btn--ghost': v.row.alsoLink }" :data-test-account-own-go="v.row.id">{{ v.row.link.label }}</RouterLink>
+          </div>
         </li>
       </template>
     </ol>
@@ -136,7 +130,8 @@ function otherLine(v: OwnRowView): string {
   if (v.scope === "team" && r.own != null) parts.push(`${r.ownLabel === "expected own" ? "Expected own" : "Own"} ${pct(r.own)}`);
   if (v.scope !== "team" && r.team) parts.push(`Team ${pct(r.team.gain)}`);
   if (r.ownDetail && r.own != null) parts.push(r.ownDetail);
-  if (!r.team && r.teamNote && r.characterId) parts.push(`No team figure: ${r.teamNote}`);
+  // an Energy Regen row is not about damage: "no team figure" under it was a line about nothing
+  if (!r.team && r.teamNote && r.characterId && r.kind !== "energy") parts.push(`No team figure: ${r.teamNote}`);
   return parts.join(" · ");
 }
 
@@ -144,12 +139,12 @@ const summary = computed((): string => {
   const c = props.check;
   if (!c) return "";
   const better = c.items.length;
-  if (props.status.cancelled) return `Stopped after ${c.done} of ${c.total} characters · ${better ? `${better} with better echoes so far` : "nothing found so far"} · stopped early, not kept.`;
+  if (props.status.cancelled) return `Stopped after ${c.done} of ${c.total} resonators · ${better ? `${better} with better echoes so far` : "nothing found so far"} · stopped early, not kept.`;
   const parts = [`Checked ${c.done} of ${c.total}`, better ? `${better} can wear better echoes` : "nobody can wear better echoes from your inventory"];
   if (c.best.length) parts.push(`${c.best.length} already wear the best`);
   if (c.skipped.length) parts.push(`${c.skipped.length} couldn't be built (their details say why)`);
   // an engine error (a character's run, or the team it is scored on): counted here, never silently dropped
-  if (c.errors.length) parts.push(`${c.errors.length} engine ${c.errors.length === 1 ? "error" : "errors"} (a character or team it couldn't score)`);
+  if (c.errors.length) parts.push(`${c.errors.length} could not be scored`);
   const when = c.computedAt ? new Date(c.computedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "";
   const tail = props.status.restored ? ` · checked at ${when}, kept for this tab` : "";
   return `${parts.join(" · ")}${tail}.`;
@@ -386,12 +381,11 @@ html[data-theme-style="light"] .own-row__value--warn {
   text-align: right;
   color: oklch(var(--bc) / 0.8);
 }
-.own-row__go {
-  align-self: flex-end;
-  min-height: 2rem;
-  height: auto;
-  gap: 0.3rem;
-  font-weight: 600;
+.own-row__acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding-left: calc(34px + 1rem); /* under the words, past the portrait */
 }
 .own__more {
   display: block;
@@ -420,10 +414,8 @@ html[data-theme-style="light"] .own-row__value--warn {
   .own-row__n {
     display: none;
   }
-  .own-row__go {
-    min-height: 2.5rem;
-    padding-left: 0.9rem;
-    padding-right: 0.9rem;
+  .own-row__acts {
+    padding-left: 0;
   }
 }
 </style>

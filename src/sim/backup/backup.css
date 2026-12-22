@@ -198,3 +198,8 @@
 .bk-reason .plus-info__btn {
   border-radius: 9999px;
 }
+/* My account, once a copy is outside: a line, not a card */
+.bk-quiet {
+  font-size: var(--plus-fs-small, 0.8rem);
+  color: oklch(var(--bc) / 0.75);
+}
