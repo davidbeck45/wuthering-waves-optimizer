@@ -177,7 +177,8 @@ describe("weapon value", () => {
     cy.get("[data-test-weapons-pick]", { timeout: 120000 }).should("have.length", 10);
     // Emerald of Genesis: a sword — Cartethyia is the only sword user here
     cy.get('[data-test-weapons-pick="EmeraldOfGenesis"] button').click();
-    cy.get('[data-test-weapons-pick="EmeraldOfGenesis"] .sc-uses li').should("have.length", 1).and("contain.text", "Cartethyia");
+    // the ten stand in the list before the scores do: an opened one fills in when the scoring ends
+    cy.get('[data-test-weapons-pick="EmeraldOfGenesis"] .sc-uses li', { timeout: 120000 }).should("have.length", 1).and("contain.text", "Cartethyia");
     // leave an option out (not in your copy of the selector)
     cy.get('[data-test-weapons-pool-item="BosonAstrolabe"]').click();
     cy.get("[data-test-weapons-pick]").should("have.length", 9);
