@@ -148,6 +148,13 @@
   }
 }
 
+/* ryan-10 (batch 31): a card's crit value and roll grade sit in DaisyUI's smallest badge, 0.75rem high around text of
+   0.8125rem: the letters stood out of their pill above and below. As high as its text. */
+.inventory__content .badge-xs {
+  height: auto;
+  line-height: 1.2rem;
+}
+
 /* a11y-10, inventory part (batch 21): on a phone a card's lock, trash, temporary and ignore buttons were 31 px squares
    and the favourite heart 42 px, measured at 412 px and 130 % text: 44 px each, with no gap between them; where the row
    does not fit beside the icon (360 px) the four wrap under the heart. The select box's hit area (the label round the checkbox) goes from 36 to 44 px. */
