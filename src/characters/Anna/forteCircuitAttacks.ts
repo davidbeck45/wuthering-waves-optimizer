@@ -18,7 +18,9 @@ export const forteCircuitAttacks = {
         "9": "19.97%+2.86%*7+159.73%",
         "10": "21.48%+3.07%*7+171.78%",
       },
-      type: "Basic",
+      // Wuthering Tools+ 2026-12-22: Resonance Skill DMG, as the game's own damage record types all three of its hits.
+      // The kit text calls Voracity: Eclipse and Evernight "considered Basic Attack DMG", and says no such thing here.
+      type: "Skill",
     },
     {
       key: "ResonanceSkillVoracityEclipseDMG",

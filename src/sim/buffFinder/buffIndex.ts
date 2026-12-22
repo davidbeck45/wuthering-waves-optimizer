@@ -11,6 +11,8 @@ import { allEchoBuffs, allWeaponTeamBuffs, buffsByCharacter } from "../../buffs/
 import { buffMinSequence } from "../../buffs/recommendedTeamBuffs";
 import { getModifierLabel } from "../../buffs/teamBuffs";
 import { CALCULATOR_BASE } from "../teamContext/calculatorBase";
+import { echoBuffSource } from "../teamContext/echoBuffSource";
+import { ASKS_MODE_SHIFTING } from "../teamContext/modes";
 import { addOnStatusOfKey, countsUnisonBoon, isHandoff, modeOfKey, unisonNeed } from "../teamContext/resolveTeam";
 
 export type FinderKind = "resonator" | "weapon" | "set" | "echo";
@@ -255,7 +257,9 @@ function buffOf(kind: FinderKind, providerKey: string, def: Record<string, any>,
   const text = plain(def.details);
   // a mode of the provider's the key ends in binds the buff as the definition's own `stance` does (resolveTeam.ts)
   const keyMode = kit.modes.length ? modeOfKey(String(def.key), kit.modes) : null;
-  const inflict = (keyMode ? addOnStatusOfKey(String(def.key), keyMode) : null) ?? inflictOf(text);
+  // "inflicts … (matching Anna's Resonance Mode)": the Shifting of the buff's own mode, or of either
+  const asked = ASKS_MODE_SHIFTING.has(String(def.key)) ? (keyMode ? [keyMode] : kit.modes).map((m) => `${m} - Shifting`).join(" or ") : "";
+  const inflict = (asked || null) ?? (keyMode ? addOnStatusOfKey(String(def.key), keyMode) : null) ?? inflictOf(text);
   const bases = inflict ? inflict.split(/ or /i).map((st) => st.replace(/ - Shifting$/i, "").trim()) : [];
   return {
     id: `${kind}:${providerKey}:${def.key}`,
@@ -322,11 +326,9 @@ export function buildBuffIndex(opts: IndexOptions = {}): FinderBuff[] {
     if (b) out.push(b);
   }
   for (const def of allEchoBuffs as Array<Record<string, any>>) {
-    const url = String(def.imageUrl ?? "");
-    // a Sonata Effect's picture is named by its set key, and one set can hold two buffs (two definition keys); a main
-    // echo's definition key is the echo's own key, whatever host or spelling its picture has
-    const isSet = url.includes("/echoes/sets/");
-    const b = buffOf(isSet ? "set" : "echo", isSet ? basename(url) ?? String(def.key) : String(def.key), def, gear);
+    // one set can hold two buffs under two definition keys: both are filed under the set (echoBuffSource.ts)
+    const source = echoBuffSource({ key: String(def.key), imageUrl: typeof def.imageUrl === "string" ? def.imageUrl : undefined });
+    const b = buffOf(source?.kind === "set" ? "set" : "echo", source?.key ?? String(def.key), def, gear);
     if (b) out.push(b);
   }
   return out;

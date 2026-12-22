@@ -136,7 +136,8 @@ export function writePreparedTeam(teams: any[], characters: Record<string, any>,
   target.characterIds = ids;
   target.actions = written.map((a) => ({ ...a, id: randomString(12) }));
   // as the page writes it: a resistance table per attribute the team had (Ryan's enemy panel, #775) goes with the old
-  // enemy; it wins over `enemyResist`, so left in the file the synced team read the old enemy's resistances
+  // enemy; it wins over `enemyResist`, so left in the file the synced team read the old enemy's resistances. So does
+  // that enemy's Defense Level
   target.enemyConfig = { ...(target.enemyConfig ?? {}), ...enemyConfigForTeam(prepared.enemyConfig, target.enemyConfig) };
   if (prepared.duration != null) target.duration = prepared.duration;
   if (isGeneratedTeamName(target.name)) target.name = prepared.teamName;

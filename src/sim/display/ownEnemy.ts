@@ -5,6 +5,8 @@
 // under what looked like the same label (level 100, 20 % RES both): the difference is 9 Havoc Bane and 13 Glacio
 // Chafe stacks, and nothing named them (2026-11-09 hunt 2, item 6). Pure: no Vue, no stores.
 
+import { getDefenseLevel, resolveEnemyBaseDef } from "../../enemies/defenseLevel";
+
 /** The enemy every team is scored at on /account, /my-rankings and Whole account, in words. */
 export const ONE_ENEMY_TEXT = "enemy level 100, 20% RES, no stacks on it";
 
@@ -30,6 +32,9 @@ export function ownEnemyDifferences(enemyConfig: Record<string, unknown> | null 
   if (Number.isFinite(level) && enemyConfig.enemyLevel != null && level !== 100) out.push(`level ${level}`);
   const resist = Number(enemyConfig.enemyResist);
   if (Number.isFinite(resist) && enemyConfig.enemyResist != null && Math.abs(resist - 0.2) > 1e-9) out.push(`${pct(resist)} RES`);
+  // the Defense Level the game shows by a boss's HP bar; every one-enemy page scores at level 2, 800 base DEF
+  const defense = getDefenseLevel(resolveEnemyBaseDef(enemyConfig.enemyBaseDef));
+  if (defense !== 2) out.push(`Defense Level ${defense}`);
   const byElement = enemyConfig.enemyResistByElement;
   if (byElement && typeof byElement === "object" && Object.keys(byElement).length) out.push("its own RES per element");
   const stacks = STACKS.map(([field, name]) => [Number(enemyConfig[field]) || 0, name] as const).filter(([n]) => n > 0);

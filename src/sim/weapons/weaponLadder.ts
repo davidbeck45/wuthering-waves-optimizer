@@ -16,6 +16,7 @@
 // Pure / async, no Vue, no stores; numbers come from this app's engine only (enemy = RANKING_ENEMY unless given).
 import { getCharByName } from "../../characters/characters";
 import { getWeaponByName, getWeaponsByType } from "../../weapons/weapons";
+import { passivesForWielder } from "../../weapons/weaponPassives";
 import { calcCharacterRotationDamage, type CharacterRotationInput } from "../../calculator/characterRotation";
 import type { TeamEnemyConfig } from "../../calculator/buildCharacterContext";
 import { RANKING_ENEMY, refinementOf, scoreRotation, withWeapon } from "../myRankings/rankRoster";
@@ -134,12 +135,13 @@ export async function weaponLadder(
   return steps;
 }
 
-/** The weapon's passive definitions (its `info.passiveData`), [] when the weapon or its type won't load. */
+/** The weapon's passive definitions this character can use (its `info.passiveData` without the ones another wielder
+ *  must hold: Old Fang's Calcharo lines), [] when the weapon or its type won't load. */
 export async function weaponPassiveDefs(id: string, weaponKey: string): Promise<Array<{ key: string; maxStacks?: number }>> {
   try {
     const chosen = (await getCharByName(id)) as { basic?: { weapon?: string } } | null;
     const weapon = (await getWeaponByName(chosen?.basic?.weapon ?? "Swords", weaponKey)) as { info?: { passiveData?: Array<{ key: string; maxStacks?: number }> } } | null;
-    return weapon?.info?.passiveData ?? [];
+    return passivesForWielder(weapon?.info?.passiveData, id);
   } catch {
     return [];
   }

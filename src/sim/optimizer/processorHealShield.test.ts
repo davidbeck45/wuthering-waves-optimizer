@@ -18,6 +18,8 @@ const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value));
 const blank = { echoes: { 0: {}, 1: {}, 2: {}, 3: {}, 4: {} }, mainEcho: { echo: null, rank: 5 } };
 const source: BenchSource = testSource();
 source.characters.Brant = { ...blank, weapon: "EmeraldOfGenesis" };
+// no curated rotation in the calculator yet: a saved one, as a player would have made it
+source.characters.Anna = { ...blank, weapon: "NightmaresDesire", rotations: [{ id: "r", name: "Moonlit Kiss", duration: null, actions: [{ id: "a", type: "liberation", key: "MoonlitKissDMG", count: 1, buffs: [] }] }] };
 
 /** One run through the worker on every loadout of the case: its results, best first. */
 async function viaProcessor(c: BenchCase, target: string, damageType: string): Promise<{ results: any[]; job: any; request: any }> {
@@ -82,4 +84,19 @@ describe("the processor worker scores Healing and Shield targets", () => {
     for (const r of average.results) expect(r.targetValue).toBe(r.context.attacks[0].damage.avgDamage);
     for (const r of crit.results) expect(r.targetValue).toBe(r.context.attacks[0].damage.critDamage);
   }, 30_000);
+});
+
+describe("the processor worker scores Anna's Bloom of Voracity (4.0)", () => {
+  // both hits are Fusion DMG with a table of their own on the Forte level; `elementalTuneBreak` says so on the attack,
+  // and the worker built its attack without it: each scored as a plain Tune Break, which has no such table
+  for (const key of ["TuneConcordResponseBloomOfVoracityDMG", "TuneRuptureResponseBloomOfVoracityDMG"]) {
+    it(key, async () => {
+      const target = `Attack:forteCircuitAttacks|${key}`;
+      const { results, job, request } = await viaProcessor(synthetic("Anna", "ReactorHusk", ["ThornsofAmbition", "MoonlitClouds"], 53), target, "Average");
+      expect(results.length).toBe(5);
+      const values = results.map((r) => r.targetValue);
+      for (const value of values) expect(value).toBeGreaterThan(0);
+      expect(values).toEqual(inline(job, request, target, "Average").map((r) => r.targetValue));
+    }, 30_000);
+  }
 });

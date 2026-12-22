@@ -31,8 +31,8 @@ describe("Riley's whole loadout list maps onto the app", () => {
     const seen = new Set<unknown>();
     for (const members of Object.values(h.engine.model.TEAMS as Record<string, any[]>)) {
       for (const m of members) {
-        // a resonator the app has not released brings sets it has not released either (Anna's Thorns of Ambition,
-        // Lucielle's Vow for Tomorrow, both 4.0): the seam never plans for them (engine/unreleased.test.ts)
+        // a resonator the app has not released may bring a set it has not released either: the seam never plans for one
+        // (engine/unreleased.test.ts)
         if (h.blocked.includes(appKeyOf(m.name))) continue;
         if (seen.has(m.loadout)) continue;
         seen.add(m.loadout);

@@ -39,6 +39,7 @@ import { echoSetAttacks, echoSetLabelMap, getEchoSetLabelByType } from "../../ec
 import type { TeamImpact } from "../account/investPlan";
 import { characterDisplayName } from "../display/names";
 import { menuEnergyRegen } from "../energy/energyHave";
+import { echoBuffSource } from "../teamContext/echoBuffSource";
 import { resolveTeamCharacters } from "../teamContext/resolveTeam";
 import { labSlots, makePacer, prepareCharacter, relGain, scoreBuild, withSetLabels, type LabCharacter, type LabSession, type LabSlot, type RunControl } from "./core";
 import { setLabel } from "./echoLabView";
@@ -303,13 +304,11 @@ const alwaysStat = (active: readonly string[], stat: string): number => {
   return sum;
 };
 
-const fileName = (url: string): string => url.split("/").pop()?.split(".")[0] ?? "";
 /** The Sonatas whose 5-piece reaches teammates (the ones `resolveTeam` hands out), with the Team Buffs keys they hand out. */
 const TEAM_BUFFS = new Map<string, string[]>();
 for (const b of allEchoBuffs as Array<{ key: string; imageUrl?: string }>) {
-  if (!b.imageUrl?.includes("/echoes/sets/")) continue;
-  const set = fileName(b.imageUrl);
-  TEAM_BUFFS.set(set, [...(TEAM_BUFFS.get(set) ?? []), b.key]);
+  const source = echoBuffSource(b);
+  if (source?.kind === "set") TEAM_BUFFS.set(source.key, [...(TEAM_BUFFS.get(source.key) ?? []), b.key]);
 }
 
 const reachesTeam = (parts: readonly LayoutPart[]): boolean => parts.some((p) => p.pieces === 5 && TEAM_BUFFS.has(p.set));

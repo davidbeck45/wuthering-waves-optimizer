@@ -35,6 +35,8 @@ import { getCalculatorMainEchoBuffEntry, getMainEchoBuffEntry, type OptimizerBuf
 import { applyMainEchoBuffEffects } from "../../echoes/applyMainEchoBuffEffects";
 import { resolveSetBonusStats } from "../../echoes/echoSetPassives";
 import { mainEchoesData } from "../../echoes/index";
+import { resolveEnemyVulnerability } from "../../enemies";
+import { resolveEnemyBaseDef } from "../../enemies/defenseLevel";
 import { getMainEchoBuffStacks, getMainEchoBuffs, isMainEchoBuffEnabled, mergeMainEchoBuffStats, type MainEchoState } from "../../echoes/mainEchoBuffs";
 import { getSetBonusEffectsFromListOfSetKeys, getSetLabelByKey, setBonusEffectsTwo } from "../../echoes/sets";
 import { normalizeOptimizerLoadoutCached, optimizerLoadoutStream, planOptimizerGeneration, pruneSetupOf } from "../optimizer/optimizerPool";
@@ -258,6 +260,8 @@ export function optimizerContextOf(characterId: string, characterData: Record<st
     echoSetPassivesConfig,
     echoStats: built.echoStats,
     enemyLevel: enemy.enemyLevel,
+    enemyBaseDef: resolveEnemyBaseDef(enemy.enemyBaseDef),
+    enemyVulnerability: resolveEnemyVulnerability(enemy.enemyBrowserKey),
     enemyResist: resolveEnemyResistForElement(enemy, chosen?.basic?.element),
     enemyType: enemy.enemyType,
     isSpectroFrazzleEnabled: Boolean(chosen?.basic?.spectroFrazzle),

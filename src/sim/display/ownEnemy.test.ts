@@ -24,6 +24,12 @@ describe("a saved team's own enemy beside the rankings' enemy", () => {
     expect(ownEnemyDifferences({ ...base, enemyResistByElement: { Fusion: 0.4 } })).toEqual(["its own RES per element"]);
   });
 
+  it("names a Defense Level that isn't the usual one", () => {
+    expect(ownEnemyDifferences({ ...base, enemyBaseDef: 1600 })).toEqual(["Defense Level 3"]);
+    expect(ownEnemyDifferences({ ...base, enemyBaseDef: 0 })).toEqual(["Defense Level 1"]); // no DEF at all is a real value
+    for (const usual of [800, undefined, null]) expect(ownEnemyDifferences({ ...base, enemyBaseDef: usual })).toEqual([]);
+  });
+
   it("the one-enemy label says there are no stacks, the word that tells it from Teams' label", () => {
     expect(ONE_ENEMY_TEXT).toMatch(/level 100, 20% RES, no stacks/);
   });

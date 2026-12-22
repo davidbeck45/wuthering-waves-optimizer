@@ -12,6 +12,8 @@
 import { allCharactersList, getCharByName } from "../../characters/characters";
 import { mainEchoesData } from "../../echoes/index";
 import { randomString } from "../../utils/strings";
+import { DEFAULT_ENEMY_BASE_DEF } from "@wutheringtools/formulas";
+import { resolveEnemyBaseDef } from "../../enemies/defenseLevel";
 import { wuwaCalcTeamName } from "../presets/presetName";
 import { spreadLabel } from "../display/numberBasis";
 import { accountKeyOf, sameKit } from "./rileyNames";
@@ -147,12 +149,15 @@ export const ENEMY = {
   strainStacks: 0,
 };
 
-/** The run's enemy settings, for a saved team: they replace the enemy the team had, a resistance table per attribute
- *  included. Ryan's panel (#775) writes that table whenever a mixed team picks an enemy, and it wins over
- *  `enemyResist`: left behind, a synced team kept the old enemy's resistances under "no enemy selected, 20 %". */
+/** The run's enemy settings, for a saved team: they replace the enemy the team had, its Defense Level and a resistance
+ *  table per attribute included. Ryan's panel (#775) writes that table whenever a mixed team picks an enemy, and it wins over
+ *  `enemyResist`: left behind, a synced team kept the old enemy's resistances under "no enemy selected, 20 %". The base
+ *  DEF of a picked 4.0 enemy (none at Defense Level 1, 1600 at 3) stays with the team the same way. Both are written only
+ *  over a team that has another value: a field added to every team would read as "this team has moved". */
 export const enemyConfigForTeam = (run: Record<string, unknown>, had: Record<string, unknown> | null | undefined): Record<string, unknown> => ({
   ...run,
   ...(had?.enemyResistByElement ? { enemyResistByElement: null } : {}),
+  ...(resolveEnemyBaseDef(had?.enemyBaseDef) !== DEFAULT_ENEMY_BASE_DEF ? { enemyBaseDef: DEFAULT_ENEMY_BASE_DEF } : {}),
 });
 
 /** How the enemy panel names each stack field. */

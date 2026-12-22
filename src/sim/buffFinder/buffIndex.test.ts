@@ -589,7 +589,9 @@ describe("the real lists", () => {
   it("reads a sequence buff's node, and tells a Sonata Effect from a main echo", () => {
     for (const b of index.filter((x) => x.kind === "resonator" && /^Sequence Node \d/.test(x.name))) expect(b.sequence, b.id).toBe(Number(/^Sequence Node (\d)/.exec(b.name)![1]));
     for (const b of index.filter((x) => x.kind !== "resonator")) expect(b.sequence, b.id).toBe(0);
-    for (const b of index.filter((x) => x.kind === "set")) expect(b.imageUrl, b.id).toContain("/echoes/sets/");
-    for (const b of index.filter((x) => x.kind === "echo")) expect(b.imageUrl ?? "", b.id).not.toContain("/echoes/sets/");
+    // by the calculator's own lists, not by the picture's address: the 4.0 sets' pictures don't say "sets"
+    for (const b of index.filter((x) => x.kind === "set")) expect(b.providerKey in echoSetLabelMap, b.id).toBe(true);
+    for (const b of index.filter((x) => x.kind === "echo")) expect(b.providerKey in mainEchoesData, b.id).toBe(true);
+    for (const key of ["VowforTomorrow", "ThornsofAmbition"]) expect(index.find((x) => x.providerKey === key)?.kind, key).toBe("set");
   });
 });

@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { buffsByCharacter } from "../../buffs/index";
 import { getCharByName } from "../../characters/characters";
+import { modesOfKit } from "../teamContext/modes";
 import { unisonKitOf } from "../teamContext/resolveTeam";
 import { ALL_MODES, RESONANCE_MODES, UNISON_KITS, meetsUnison, modesOf, unisonOf } from "./kitTraits";
 
@@ -14,7 +15,7 @@ describe("the kits' Resonance Modes and Unison, as the finder reads them", () =>
     const unison: Record<string, { gains: boolean; boon: boolean }> = {};
     for (const key of Object.keys(buffsByCharacter)) {
       const chosen: any = await getCharByName(key);
-      const stances: string[] = chosen?.basic?.stances ?? [];
+      const stances = [...modesOfKit(key, chosen?.basic?.stances)];
       if (stances.length) modes[key] = stances;
       // a kit with a mode named Unison holds it in that mode only: the finder asks whether it can at all
       const kit = unisonKitOf(chosen, stances.includes("Unison") ? "Unison" : stances[0] ?? null);

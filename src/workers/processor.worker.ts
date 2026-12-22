@@ -275,6 +275,9 @@ function processLoadout(
         talent: attackInfo?.talent,
         type: attackInfo.type,
         subType: attackInfo.subType,
+        // Wuthering Tools+: as upstream's inline optimize() since 4.0; without them Anna's Bloom of Voracity scored as a plain Tune Break
+        elementalTuneBreak: attackInfo?.elementalTuneBreak,
+        talentRef: attackInfo?.talentRef,
         element: attackInfo.element,
         attribute: attackInfo?.attribute ?? null,
         alwaysCrit: attackInfo?.alwaysCrit ?? false,

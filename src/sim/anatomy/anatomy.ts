@@ -8,6 +8,7 @@
 // shown at all: a hit that cannot be reconciled shows the engine's figures and says so. No factor is ever made up.
 
 import { displayInt } from "../../utils/numbers";
+import { getDefenseLevel } from "../../enemies/defenseLevel";
 
 /** How far (relative) a product may sit from the engine's figure and still count as the same number. A chain of about
  *  ten doubles rounds to ~1e-15, so this is float noise and nothing else. */
@@ -185,6 +186,8 @@ function defFactor(ctx: any, ignored: boolean): Factor {
   const bits = [`Your level ${String(ctx.charLevel).replace("+", "")} against enemy level ${num(ctx.enemyLevel)}`];
   if (ignored && num(ctx.defIgnore)) bits.push(`${pct1(num(ctx.defIgnore))} of it ignored`);
   if (num(ctx.defReduction)) bits.push(`${pct1(num(ctx.defReduction))} of it reduced`);
+  // base DEF 800 is every enemy's but a few of version 4.0's; missing in a hit that reads no DEF
+  if (ctx.enemyBaseDef != null && num(ctx.enemyBaseDef, 800) !== 800) bits.splice(1, 0, `Defense Level ${getDefenseLevel(num(ctx.enemyBaseDef))}, ${grouped(num(ctx.enemyBaseDef))} base DEF`);
   const times = num(ctx.defenseModifier);
   return { id: "def", label: "Enemy DEF", what: "The share of the hit that gets past the enemy's DEF.", times, value: timesText(times), detail: bits.join(", ") };
 }

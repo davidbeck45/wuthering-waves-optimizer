@@ -53,6 +53,8 @@ const SETTING_NAME: Record<string, string> = {
   rotations: "saved rotations",
   optimizer: "optimizer settings",
   enemyLevel: "enemy level",
+  // the Defense Level by a boss's HP bar, saved as the base DEF behind it (Ryan's ADR 0070)
+  enemyBaseDef: "enemy Defense Level",
   enemyResist: "enemy resistance",
   activeStance: "stance",
   aeroErosionStacks: "Aero Erosion stacks",

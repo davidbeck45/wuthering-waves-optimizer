@@ -4,6 +4,7 @@
 // Then both write paths end to end on small synthetic accounts (2026-11-02): the page's (`importTeamFromRankings` into
 // the team store, the report, Undo back to the exact teams) and the CLI's (`writePreparedTeam` + `writeSyncedExport`:
 // only the synced team and its members' loops change in the new export).
+import { resolveTeamEnemyConfig } from "../../calculator/buildCharacterContext";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -561,6 +562,13 @@ describe("Sync my teams on the CLI: what lands in the new export", () => {
     expect(mixed[0]!.enemyConfig).toEqual({ ...prepared.enemyConfig, enemyResistByElement: null, laterEnemyField: "kept" });
     expect(mixed[0]!.enemyConfig).toMatchObject({ enemyLevel: 100, enemyResist: 0.2 });
     expect("enemyResistByElement" in twice.teams[1].enemyConfig).toBe(false);
+    // the base DEF of a picked 4.0 enemy goes the same way: 1600 and 0 are written back to 800, a team without one gets none
+    for (const [had, wrote] of [[1600, 800], [0, 800], [800, 800], [undefined, undefined]]) {
+      const picked = [{ id: "picked", name: "wuwa_calc X", characterIds: ["Chisa", "Shorekeeper", "Cartethyia"], actions: [], enemyConfig: { enemyLevel: 90, ...(had === undefined ? {} : { enemyBaseDef: had }) } }] as any[];
+      writePreparedTeam(picked, {}, "picked", prepared);
+      expect(resolveTeamEnemyConfig(picked[0].enemyConfig).enemyBaseDef, String(had)).toBe(800);
+      if (wrote === undefined) expect("enemyBaseDef" in picked[0].enemyConfig).toBe(false);
+    }
     expect(() => writePreparedTeam([{ id: "x", name: "wuwa_calc X", characterIds: ["Zani", "Chisa", "Cartethyia"], actions: [] }], {}, "x", prepared)).toThrow(/does not hold the same three resonators/);
   });
 });

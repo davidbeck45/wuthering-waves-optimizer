@@ -37,13 +37,22 @@
 //     each teammate's Intro between Lily's visits (two from her S1, and her own Intro clears them), and Silvered Dream
 //     counts the Unison Boon the receiver can hold. Dream Aroma's "Removed when Lily is the incoming Resonator" says
 //     when it ends, so it is no Outro handoff: it reaches both teammates.
+// Three with version 4.0 (2026-12-22):
+//   • Anna's two Resonance Modes, which the calculator does not list (modes.ts): the mode is read off the team's own
+//     loop, and Anna's buffs follow it. A buff that starts when its receiver inflicts that mode's Shifting reaches only a
+//     member who does;
+//   • a set's or a main echo's buff is found by its key, not by its picture (echoBuffSource.ts), and one that grows with
+//     a stat (Vow for Tomorrow, Energy Regen) reads the wearer's own, as a kit's and a weapon's already did;
+//   • a buff that grows with Off-Tune Buildup Rate over 100% counts what the team's members raise it by: only Mornye
+//     does. Denia's Etched Colors had been handed out as if every team held Mornye.
 // Pure/async; no Vue. Consumers: Team Rotations pages, /my-rankings, the CLI.
 import { CALCULATOR_BASE } from "./calculatorBase";
+import { echoBuffSource, wearsEchoBuff } from "./echoBuffSource";
+import { ASKS_MODE_SHIFTING, MODE_OF_BUFF, OFF_TUNE_RATE, WEARER_MODE, hasUnlistedModes, modesOfKit, unlistedModeOnTeam } from "./modes";
 import { isTypicalPanel } from "./typicalPanel";
 import { allEchoBuffs, allWeaponTeamBuffs, buffsByCharacter } from "../../buffs/index";
 import {
   buildCharacterCalculationContext,
-  resolveCharacterEchoes,
   resolveTeamEnemyConfig,
   type TeamEnemyConfig,
 } from "../../calculator/buildCharacterContext";
@@ -113,7 +122,7 @@ export interface TeamLike {
   buildIds?: Array<string | null>;
   enemyConfig?: Record<string, any> | null;
   /** the team's rotation, when known: the order of its blocks says who each member hands off to */
-  actions?: Array<{ slot?: number; order?: number; type?: string; isDisabled?: boolean }> | null;
+  actions?: Array<{ slot?: number; order?: number; key?: string; type?: string; isDisabled?: boolean }> | null;
   /** who each member hands off to after their Outro, when the import recorded it (src/sim/rankings) — preferred
    *  over the block order, which off-field hits can blur */
   handoffs?: Record<string, string[]> | null;
@@ -123,8 +132,9 @@ export interface TeamLike {
  *  Suisui's Floral Epistle tiers) is a window anyone can enter — even when it goes on to hand something to "the incoming
  *  Resonator" of whoever entered (a two-hop pass the whole team ends up holding) — so it stays team-wide.
  *  "The switched-in Resonator's ATK" is Static Mist's wording for the same one member (batch 14's second check: the
- *  weapon's ATK had gone to all three). */
-const INCOMING_RE = /incoming resonator(?!s)|next character|next resonator(?!s)|resonator switched onto|switched-in resonator(?!s)/i;
+ *  weapon's ATK had gone to all three). Bloodbathed is what Anna's Outro hands to that same one member, so a buff for
+ *  "Resonators with Bloodbathed" is theirs, and so is the rest of an Outro that "that Resonator" earns. */
+const INCOMING_RE = /incoming resonator(?!s)|next character|next resonator(?!s)|resonator switched onto|switched-in resonator(?!s)|resonators? with bloodbathed|outro effect is active, after that resonator/i;
 const WINDOW_RE = /incoming resonators/i;
 /** When a buff ends is not who gets it: Dream Aroma is "Removed when Lily is the incoming Resonator" and is the whole
  *  team's until then. Read as a handoff it reached only the member who follows Lily, in every imported team. */
@@ -135,7 +145,7 @@ const REMOVAL_RE = /\bremoved when [^.]*\./gi;
 const ALL_GAIN_RE = /\ball (?:characters|resonators)\b[^.]*\bgain/i;
 export const isHandoff = (details: string | undefined): boolean => {
   if (!details) return false;
-  const text = details.replace(REMOVAL_RE, "");
+  const text = plain(details).replace(REMOVAL_RE, "");
   return !WINDOW_RE.test(text) && !ALL_GAIN_RE.test(text) && INCOMING_RE.test(text);
 };
 const SEQUENCE_RE = /^(?:Sequence Node|S)\s?(\d+):/;
@@ -243,6 +253,8 @@ const modeRe = (stance: string): RegExp => new RegExp(`${compact(stance)}(\\d+|a
 /** The Resonance Mode a buff's key binds it to, of the modes its provider has; null for a buff of every mode. The
  *  Buff finder names a row's mode by this, the rule `boundToAnotherMode` drops a buff by. */
 export function modeOfKey(key: string, stances: readonly string[]): string | null {
+  const said = MODE_OF_BUFF[key];
+  if (said && stances.includes(said)) return said;
   const k = key.toLowerCase();
   return stances.find((st) => modeRe(st).test(k)) ?? null;
 }
@@ -266,6 +278,7 @@ const addOnRe = (stance: string): RegExp => new RegExp(`${compact(stance)}(appli
  *  Shifting is no damage row at all. */
 function addOnStatus(def: BuffDef, mode: ProviderMode): string | null {
   if (!mode.active || def.stance) return null;
+  if (ASKS_MODE_SHIFTING.has(def.key)) return `${mode.active} - Shifting`;
   const m = addOnRe(mode.active).exec(def.key.toLowerCase());
   if (!m) return null;
   return m[1].startsWith("shifting") ? `${mode.active} - Shifting` : mode.active;
@@ -274,9 +287,8 @@ function addOnStatus(def: BuffDef, mode: ProviderMode): string | null {
 function boundToAnotherMode(def: BuffDef, mode: ProviderMode): string | null {
   if (!mode.active) return null;
   if (def.stance) return isBuffActiveForStance(def, mode.active) ? null : def.stance;
-  const key = def.key.toLowerCase();
-  if (modeRe(mode.active).test(key)) return null;
-  return mode.others.find((st) => modeRe(st).test(key)) ?? null;
+  const bound = modeOfKey(def.key, [mode.active, ...mode.others]);
+  return bound === mode.active ? null : bound;
 }
 
 const compact = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -347,18 +359,29 @@ function statFor(basedOn: string | null | undefined, finalStats: Record<string, 
   }
 }
 
+/** Buffs that pay for Off-Tune Buildup Rate over 100%: Anna's say it as the stat they rest on, Denia's counts it in
+ *  stacks (100 is nothing, 150 the cap). */
+const OFF_TUNE_STAT = "Off-Tune Buildup Rate";
+const OFF_TUNE_STACKS = "InherentSkillEtchedColorsOffTuneBuildupRate";
+const restsOnOffTune = (def: BuffDef): boolean => def.modifierBasedOn === OFF_TUNE_STAT || def.key === OFF_TUNE_STACKS;
+
 function entryFor(
   provider: string,
   def: BuffDef,
   providerData: Record<string, any>,
   providerStats: Record<string, any> | null,
+  /** the Off-Tune Buildup Rate a member of this team has, % */
+  offTuneRate: number,
 ): TeamBuffEntry {
   const entry: TeamBuffEntry = { isEnabled: true };
   if (def.hasStacks) {
     const cap = getEffectiveMaxStacks(provider, def.key, def.maxStacks, providerData.resonanceChains);
     entry.stacks = getRealisticMaxStacks(cap, def.realisticMaxStacks);
+    if (restsOnOffTune(def)) entry.stacks = Math.min(entry.stacks, offTuneRate);
   }
-  if (def.inputBase) {
+  if (def.inputBase && def.modifierBasedOn === OFF_TUNE_STAT) {
+    entry.baseAttrValue = offTuneRate;
+  } else if (def.inputBase) {
     entry.baseAttrValue =
       (providerStats ? statFor(def.modifierBasedOn, providerStats) : null) ?? def.realisticBaseAttrValue ?? 0;
   }
@@ -385,6 +408,8 @@ function providedBy(
   teammateCount: number,
   /** out: the keys handed over whose stacks count the receiver's Unison Boon (settled once every provider is in) */
   boonCounted: Map<string, string>,
+  /** the Off-Tune Buildup Rate this team's members have, % (100 without anyone who raises it) */
+  offTuneRate: number,
 ): Record<string, TeamBuffEntry> {
   const entries: Record<string, TeamBuffEntry> = {};
   const isSetUp = providerData !== undefined;
@@ -425,6 +450,10 @@ function providedBy(
       continue;
     }
     if (withoutUnison(def)) continue;
+    if (offTuneRate <= 100 && restsOnOffTune(def)) {
+      skipped.push({ key: def.key, from: provider, reason: "it grows with an Off-Tune Buildup Rate over 100%, and nobody on this team raises it" });
+      continue;
+    }
     if (outroTo && isHandoff(def.details) && !outroTo.has(receiver)) {
       skipped.push({ key: def.key, from: provider, reason: `outro handoff goes to ${[...outroTo].join(" / ")}` });
       continue;
@@ -442,7 +471,7 @@ function providedBy(
         continue;
       }
     }
-    const entry = entryFor(provider, def, providerData, providerStats);
+    const entry = entryFor(provider, def, providerData, providerStats, offTuneRate);
     if (entry.stacks != null && introStacked?.keys.includes(def.key)) entry.stacks = Math.min(entry.stacks, introStacks());
     if (entry.stacks != null && countsUnisonBoon(def)) boonCounted.set(def.key, provider);
     entries[def.key] = entry;
@@ -459,34 +488,42 @@ function providedBy(
     if (weapon && (weaponKey === weapon || compact(weaponKey) === compact(weapon))) {
       if (handoffElsewhere(def) || withoutUnison(def)) continue;
       entries[def.key] = {
-        ...entryFor(provider, def, providerData, providerStats),
+        ...entryFor(provider, def, providerData, providerStats, offTuneRate),
         refinement: providerData.weapons?.[weapon]?.refinement ?? 1,
       };
     }
   }
 
-  const echoes = resolveCharacterEchoes(providerData.echoes, inventoryEchoes);
-  const setCounts: Record<string, number> = {};
-  for (const echo of echoes) if (echo?.echoSet) setCounts[echo.echoSet] = (setCounts[echo.echoSet] ?? 0) + 1;
-  const mainEcho: string | null = providerData.mainEcho?.echo ?? null;
   for (const def of allEchoBuffs as BuffDef[]) {
-    const url = def.imageUrl ?? "";
-    const name = basename(url);
-    if (!name) continue;
-    if (url.includes("/echoes/sets/")) {
-      if ((setCounts[name] ?? 0) >= 5 && !handoffElsewhere(def) && !withoutUnison(def)) entries[def.key] = entryFor(provider, def, providerData, providerStats);
-    } else if (mainEcho && (name === mainEcho || compact(name) === compact(mainEcho))) {
-      if (!handoffElsewhere(def) && !withoutUnison(def)) entries[def.key] = entryFor(provider, def, providerData, providerStats);
+    if (!wearsEchoBuff(def, providerData, inventoryEchoes)) continue;
+    const asks = WEARER_MODE[echoBuffSource(def)?.key ?? ""];
+    if (asks && mode.active !== asks) {
+      skipped.push({ key: def.key, from: provider, reason: `only from a wearer who inflicts ${asks} - Shifting; ${provider} doesn't` });
+      continue;
     }
+    if (!handoffElsewhere(def) && !withoutUnison(def)) entries[def.key] = entryFor(provider, def, providerData, providerStats, offTuneRate);
   }
   return entries;
 }
 
-function needsStats(provider: string, providerData: Record<string, any>): boolean {
+function needsStats(provider: string, providerData: Record<string, any>, inventoryEchoes: any[]): boolean {
   const defs = ((buffsByCharacter as Record<string, BuffDef[]>)[provider] ?? []) as BuffDef[];
   const weapon: string | null = providerData.weapon ?? null;
   const weaponDefs = (allWeaponTeamBuffs as BuffDef[]).filter((d) => weapon && basename(d.imageUrl) === weapon);
-  return [...defs, ...weaponDefs].some((d) => d.inputBase);
+  const fed = (d: BuffDef): boolean => Boolean(d.inputBase) && d.modifierBasedOn !== OFF_TUNE_STAT;
+  return [...defs, ...weaponDefs].some(fed) || (allEchoBuffs as BuffDef[]).some((d) => fed(d) && wearsEchoBuff(d, providerData, inventoryEchoes));
+}
+
+/** The Off-Tune Buildup Rate a team's members have: 100% and what its kits raise it by (modes.ts `OFF_TUNE_RATE`). */
+function offTuneRateOf(members: readonly string[], records: Record<string, any>): number {
+  let rate = 100;
+  for (const id of members) {
+    const raises = OFF_TUNE_RATE[id];
+    if (!raises) continue;
+    rate += raises.rate;
+    if (records[id]?.resonanceChains?.[raises.sequence.key]?.isEnabled) rate += raises.sequence.rate;
+  }
+  return rate;
 }
 
 /** One slot's build as a team runs it. */
@@ -560,7 +597,7 @@ export async function resolveTeamCharacters(
   const enemy = options.enemyConfig ?? resolveTeamEnemyConfig(team.enemyConfig ?? {});
   const statsCache = new Map<string, Promise<Record<string, any> | null>>();
   const statsOf = (id: string): Promise<Record<string, any> | null> => {
-    if (!resolved[id] || !needsStats(id, resolved[id])) return Promise.resolve(null);
+    if (!resolved[id] || !needsStats(id, resolved[id], inventoryEchoes)) return Promise.resolve(null);
     let cached = statsCache.get(id);
     if (!cached) {
       cached = buildCharacterCalculationContext(id, resolved, enemy, inventoryEchoes)
@@ -582,16 +619,21 @@ export async function resolveTeamCharacters(
     }
   };
 
-  // the mode each provider is in (their stored stance, else the app's default for the kit) and their Outro handoffs
+  // the mode each provider is in (their stored stance, else the app's default for the kit; for a kit the app lists no
+  // modes for, what the team's own loop says) and their Outro handoffs
+  const loopKeysOf = (id: string): string[] =>
+    (team.actions ?? []).flatMap((a) => (a && !a.isDisabled && a.key && a.slot != null && ids[a.slot] === id ? [a.key] : []));
   const kitCache = new Map<string, Promise<{ mode: ProviderMode; unison: UnisonKit }>>();
   const kitOf = (id: string): Promise<{ mode: ProviderMode; unison: UnisonKit }> => {
     let cached = kitCache.get(id);
     if (!cached) {
       cached = getCharByName(id)
-        .then((chosen: any) => {
-          const stances: string[] | undefined = chosen?.basic?.stances;
-          const active = resolveActiveStance(stances, resolved[id]?.activeStance, resolved[id]?.buffs ?? null);
-          return { mode: { active, others: (stances ?? []).filter((st) => st !== active) }, unison: unisonKitOf(chosen, active) };
+        .then(async (chosen: any) => {
+          const stances = modesOfKit(id, chosen?.basic?.stances);
+          const active = hasUnlistedModes(id) && !chosen?.basic?.stances?.length
+            ? unlistedModeOnTeam(id, loopKeysOf(id), await Promise.all(present.filter((m) => m !== id && !hasUnlistedModes(m)).map(async (m) => (await modeOf(m)).active)))
+            : resolveActiveStance([...stances], resolved[id]?.activeStance, resolved[id]?.buffs ?? null);
+          return { mode: { active, others: stances.filter((st) => st !== active) }, unison: unisonKitOf(chosen, active) };
         })
         .catch(() => ({ mode: { active: null, others: [] }, unison: NO_UNISON }));
       kitCache.set(id, cached);
@@ -600,6 +642,7 @@ export async function resolveTeamCharacters(
   };
   const modeOf = (id: string): Promise<ProviderMode> => kitOf(id).then((kit) => kit.mode);
   const handoffs = outroRecipients(team);
+  const offTuneRate = offTuneRateOf(present, resolved);
 
   const out: Record<string, any> = { ...resolved };
   for (const slotInfo of slots) {
@@ -623,7 +666,7 @@ export async function resolveTeamCharacters(
         providedBy(
           teammate, resolved[teammate], await statsOf(teammate), inventoryEchoes, slotInfo.skipped, await assumedSequenceOf(teammate),
           await modeOf(teammate), handoffs.get(teammate) ?? null, slotInfo.characterId, await modeOf(slotInfo.characterId),
-          unison, present.length - 1, boonCounted,
+          unison, present.length - 1, boonCounted, offTuneRate,
         ),
       );
     }

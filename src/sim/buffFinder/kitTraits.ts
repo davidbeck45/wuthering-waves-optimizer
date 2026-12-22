@@ -7,9 +7,11 @@
 // The rules themselves are the team derivation's (teamContext/resolveTeam.ts: `modeOfKey`, `addOnStatusOfKey`,
 // `unisonKitOf`, `unisonNeed`), so /buffs and /teams bind a buff to a mode, and to Unison, the same way.
 
-/** `basic.stances` of every character that has any, in the calculator's order. */
+/** `basic.stances` of every character that has any, in the calculator's order, and the modes of a kit the calculator
+ *  lists none for (teamContext/modes.ts `modesOfKit`: Anna). */
 export const RESONANCE_MODES: Record<string, readonly string[]> = {
   Aemeath: ["Fusion Burst", "Tune Rupture"],
+  Anna: ["Tune Concord", "Tune Rupture"],
   Denia: ["Fusion Burst", "Tune Strain"],
   Hsin: ["Unison", "Electro Flare"],
   Lucilla: ["Glacio Chafe", "Echo"],

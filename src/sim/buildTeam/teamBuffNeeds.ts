@@ -17,8 +17,9 @@
 // lives here now, word for word.
 import { allEchoBuffs, buffsByCharacter } from "../../buffs/index";
 import type { TeamBuffDef } from "../../buffs/teamBuffs";
-import { buildCharacterCalculationContext, resolveCharacterEchoes, type TeamEnemyConfig } from "../../calculator/buildCharacterContext";
+import { buildCharacterCalculationContext, type TeamEnemyConfig } from "../../calculator/buildCharacterContext";
 import { resolveCharactersForBuild } from "../../calculator/buildOverride";
+import { wearsEchoBuff } from "../teamContext/echoBuffSource";
 import type { TeamResolution } from "../teamContext/resolveTeam";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -99,19 +100,6 @@ export async function providerStat(provider: string, stat: string, records: Reco
   } catch {
     return null;
   }
-}
-
-const compact = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]/g, "");
-
-/** Does this build bring an echo team buff: five pieces of its set, or its main echo. By the buff's picture, the
- *  resolver's own rule (resolveTeam.ts `providedBy`). */
-function wearsEchoBuff(def: TeamBuffDef & { imageUrl?: string }, record: Record<string, any>, echoes: any[]): boolean {
-  const url = def.imageUrl ?? "";
-  const name = (url.split("/").pop() ?? "").replace(/\.[a-z0-9]+$/i, "");
-  if (!name) return false;
-  if (url.includes("/echoes/sets/")) return resolveCharacterEchoes(record?.echoes ?? {}, echoes).filter((e: any) => e?.echoSet === name).length >= 5;
-  const main: string | null = record?.mainEcho?.echo ?? null;
-  return !!main && (name === main || compact(name) === compact(main));
 }
 
 /** Every stat a member's build feeds into a teammate's enabled team buff, one entry per provider, stat and kind of

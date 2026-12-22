@@ -74,6 +74,19 @@ describe("the factors of a hit multiply back to the engine's own figure", () => 
     expect(a.neutral.every((f) => f.times === 1)).toBe(true);
   }, 60_000);
 
+  it("an enemy of another Defense Level: the DEF line names it, and one of the usual level is not mentioned", async () => {
+    const at = async (enemyBaseDef: number): Promise<HitAnatomy> => {
+      const run = await openRotation({ characterId: "Anna", characters: await build("Anna"), echoes: [], enemy: { ...RANKING_ENEMY, enemyBaseDef }, rotation: rotationOf([await firstAttack("Anna", "liberation")]) });
+      return expectReconciled(run.model.lines[0]!);
+    };
+    const [none, usual, three] = [factor(await at(0), "def")!, factor(await at(800), "def")!, factor(await at(1600), "def")!];
+    expect(usual.detail).toBe("Your level 90 against enemy level 100");
+    expect(three.detail).toBe("Your level 90 against enemy level 100, Defense Level 3, 1,600 base DEF");
+    expect(none.detail).toBe("Your level 90 against enemy level 100, Defense Level 1, 0 base DEF");
+    expect(none.times).toBe(1);
+    expect(three.times).toBeLessThan(usual.times);
+  }, 60_000);
+
   it("an HP-scaling attack reads Max HP", async () => {
     const attack = await firstAttack("Cartethyia", "skill", (x) => x.attribute === "hp");
     const run = await open("Cartethyia", [attack]);

@@ -14,8 +14,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { allEchoBuffs, allWeaponTeamBuffs, buffsByCharacter } from "../../buffs/index";
 import { getExclusiveTeamBuffKeys } from "../../buffs/teamBuffs";
-import { resolveCharacterEchoes, resolveTeamEnemyConfig, type TeamEnemyConfig } from "../../calculator/buildCharacterContext";
+import { resolveTeamEnemyConfig, type TeamEnemyConfig } from "../../calculator/buildCharacterContext";
 import { allCharactersList, getCharacterRosterDisplayName } from "../../characters/characters";
+import { echoBuffSource, wearsEchoBuff } from "./echoBuffSource";
 import { isHandoff, resolveTeamCharacters, type TeamBuffEntry, type TeamLike } from "./resolveTeam";
 
 interface Def {
@@ -90,10 +91,8 @@ function sourceOf(key: string, teammates: string[]): Source | null {
   const weaponDef = (allWeaponTeamBuffs as Def[]).find((d) => d.key === key);
   if (weaponDef) return { kind: "weapon", def: weaponDef, weapon: basename(weaponDef.imageUrl) || weaponDef.name || key };
   const echoDef = (allEchoBuffs as Def[]).find((d) => d.key === key);
-  if (echoDef) {
-    const name = basename(echoDef.imageUrl);
-    return (echoDef.imageUrl ?? "").includes("/echoes/sets/") ? { kind: "set", def: echoDef, set: name } : { kind: "main", def: echoDef, echo: name };
-  }
+  const source = echoDef ? echoBuffSource(echoDef) : null;
+  if (echoDef && source) return source.kind === "set" ? { kind: "set", def: echoDef, set: source.key } : { kind: "main", def: echoDef, echo: source.key };
   return null;
 }
 
@@ -103,12 +102,9 @@ function wearerOf(src: Source, teammates: string[], characters: Record<string, a
   for (const id of teammates) {
     const r = characters[id] ?? {};
     if (src.kind === "weapon" && r.weapon && compact(r.weapon) === compact(src.weapon)) return id;
-    if (src.kind === "main" && r.mainEcho?.echo && compact(r.mainEcho.echo) === compact(src.echo)) return id;
   }
-  // a set: whoever wears five pieces of it, as the resolver counts them
-  const wears = (id: string): boolean =>
-    src.kind === "set" && resolveCharacterEchoes(characters[id]?.echoes, inventoryEchoes).filter((e: any) => e?.echoSet === src.set).length >= 5;
-  return teammates.find(wears) ?? teammates[0];
+  // a set or a main echo: whoever wears it, as the resolver counts it
+  return teammates.find((id) => src.kind !== "weapon" && wearsEchoBuff(src.def, characters[id], inventoryEchoes)) ?? teammates[0];
 }
 
 const STAT_WORDS: Record<string, string> = { "Energy Regen": "Energy Regen", "Crit Rate": "Crit Rate", "Crit DMG": "Crit DMG" };
@@ -129,7 +125,10 @@ function onReason(src: Source, entry: TeamBuffEntry, who: string, characters: Re
     bits.push(`${name}'s main echo is ${plainName(src.def.name) || spaced(src.echo)}`);
   }
   if (entry.stacks != null) bits.push(`${entry.stacks} stack${entry.stacks === 1 ? "" : "s"}`);
-  if (entry.baseAttrValue != null && src.def.inputBase) {
+  if (entry.baseAttrValue != null && src.def.modifierBasedOn === "Off-Tune Buildup Rate") {
+    // the receiver's own rate, not the giver's: 100% and what the team raises it by (resolveTeam.ts)
+    bits.push(`reads an Off-Tune Buildup Rate of ${fmt(entry.baseAttrValue)}% on this team`);
+  } else if (entry.baseAttrValue != null && src.def.inputBase) {
     const stat = STAT_WORDS[src.def.modifierBasedOn ?? ""] ?? src.def.modifierBasedOn ?? "stat";
     bits.push(has ? `reads ${name}'s real ${fmt(entry.baseAttrValue)}% ${stat}` : `reads a typical ${fmt(entry.baseAttrValue)}% ${stat}`);
   }

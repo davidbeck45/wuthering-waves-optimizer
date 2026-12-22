@@ -7,6 +7,7 @@
 // so a pair he marks later is found with no change here. It changes nothing: `withOnly` hands back a copy.
 import { getCharByName } from "../../characters/characters";
 import { getWeaponByName } from "../../weapons/weapons";
+import { passivesForWielder } from "../../weapons/weaponPassives";
 import { applyBuildFields, omitBuildMetadata } from "../../characters/buildFields";
 import { buildBuffToggleUpdate, type BuffCategory, type CategoryToggleUpdates, type MutuallyExclusiveRef } from "../../characters/mutuallyExclusiveBuffs";
 
@@ -145,7 +146,7 @@ export const appDefs: DefsLoader = async (characterId, record) => {
   const weaponKey = record?.weapon ? String(record.weapon) : null;
   if (weaponKey) {
     const weapon = (await getWeaponByName(kit.basic?.weapon ?? "Swords", weaponKey)) as Record<string, any> | undefined;
-    weaponPassives = ((weapon?.info?.passiveData ?? []) as ConflictDef[]).map((p) => ({ ...p, name: String(weapon?.info?.name ?? weaponKey) }));
+    weaponPassives = passivesForWielder((weapon?.info?.passiveData ?? []) as ConflictDef[], characterId).map((p) => ({ ...p, name: String(weapon?.info?.name ?? weaponKey) }));
   }
   return { buffs: (kit.buffs ?? []) as ConflictDef[], resonanceChains: (kit.resonanceChains ?? []) as ConflictDef[], weaponPassives };
 };
