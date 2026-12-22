@@ -6,7 +6,7 @@
 Cypress.Commands.add("myRankingsRow", (id: string) => {
   const row = `[data-test-my-rankings-row="${id}"]`;
   cy.location("pathname").should("eq", "/my-rankings");
-  cy.get(`${row}, [data-test-my-rankings-status][data-status="live"], [data-test-my-rankings-empty], [data-test-my-rankings] .alert-error`, {
+  cy.get(`${row}, [data-test-my-rankings-status][data-status="live"], [data-test-my-rankings-empty], [data-test-my-rankings-error]`, {
     timeout: 120000,
   }).should("exist");
   cy.get("[data-test-my-rankings]").then(($page) => {

@@ -449,9 +449,21 @@ function onRowClick(event: MouseEvent, c: CharacterRank): void {
   font-size: var(--plus-fs-body);
   font-weight: 700;
 }
+/* the whole look here: the kit keeps the meter's in ProgressCard.vue, which this page does not load */
 .mr-bar {
   display: block;
-  margin-top: 0.3rem;
+  height: 0.3rem;
+  margin-top: 0.35rem;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: oklch(var(--bc) / 0.12);
+}
+.mr-bar > .plus-meter__fill {
+  display: block;
+  height: 100%;
+  margin-left: auto;
+  border-radius: inherit;
+  background: oklch(var(--p));
 }
 .mr-up__what {
   color: oklch(var(--bc) / 0.75);
@@ -596,6 +608,18 @@ function onRowClick(event: MouseEvent, c: CharacterRank): void {
   .mr-who__tags {
     gap: 0.15rem 0.2rem;
   }
+  /* a chip the height of the tag beside it; its touch area reaches past it */
+  .mr-who__tags :deep(.en-chip--mini) {
+    position: relative;
+    min-height: 1.25rem !important; /* phone.css gives every chip a finger's height; here ::after does */
+    height: 1.25rem;
+    padding: 0 0.35rem 0 0.2rem;
+  }
+  .mr-who__tags :deep(.en-chip--mini)::after {
+    content: "";
+    position: absolute;
+    inset: -0.75rem -0.4rem;
+  }
   /* the whole row opens; the button is what a keyboard and a screen reader use */
   .mr-chev {
     position: relative;
@@ -622,6 +646,32 @@ function onRowClick(event: MouseEvent, c: CharacterRank): void {
   }
   .mr-links > a {
     min-height: var(--plus-tap);
+  }
+}
+@media (max-width: 379px) {
+  .mr-chars > tbody > .mr-row {
+    grid-template-columns: 1.1rem minmax(0, 1fr) auto 1.3rem;
+    column-gap: 0.3rem;
+    padding-inline: 0.35rem 0.3rem;
+  }
+  .mr-who {
+    gap: 0.35rem;
+  }
+  .mr-chev {
+    width: 1.3rem;
+  }
+  .mr-who__tags > .plus-tag {
+    padding-inline: 0.3rem;
+  }
+  .mr-who__tags > .mr-pill--warn {
+    padding-inline: 0.2rem;
+    font-size: 0.66rem;
+  }
+  .mr-who__tags :deep(.en-chip--mini) {
+    padding-inline: 0.15rem 0.25rem;
+  }
+  .mr-dmg__value {
+    font-size: var(--plus-fs-small);
   }
 }
 </style>

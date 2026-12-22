@@ -422,5 +422,14 @@ function sharesOf(t: TeamRow): MemberShare[] {
   .mr-panel {
     padding: 0.75rem;
   }
+  /* three names fit beside the faces at the small size; where the rotation comes from keeps to one line */
+  .mr-team__name :deep(.mr-rot__text) {
+    font-size: var(--plus-fs-small);
+  }
+  .mr-team__name :deep(.mr-rot__sub) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 </style>

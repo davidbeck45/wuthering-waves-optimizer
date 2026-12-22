@@ -4,7 +4,7 @@
     <p v-if="state.result" class="subs__look">Look for <b>{{ lookFor(state.result) }}</b></p>
     <p v-if="state.running" class="plus-section-sub subs__wait" role="status"><span class="plus-spin" aria-hidden="true"></span> Trying a roll of each substat on this build</p>
     <p v-if="state.error" class="plus-section-sub text-error" role="alert">That could not be worked out: {{ state.error }}</p>
-    <div v-if="state.result" class="subs__grid tabular-nums text-sm" data-test-my-rankings-substats-result>
+    <div v-if="state.result" class="subs__grid tabular-nums" :class="{ 'subs__grid--sizes': sizes }" data-test-my-rankings-substats-result>
       <div class="subs__row subs__row--head">
         <div class="subs__head">Substat</div>
         <div class="subs__head">Expected roll</div>
@@ -13,7 +13,7 @@
         <div class="subs__head">One size up</div>
         <div class="subs__head"></div>
       </div>
-      <div v-for="w in state.result.weights" :key="w.key" class="subs__row">
+      <div v-for="w in useful" :key="w.key" class="subs__row">
         <div class="subs__name"><span class="max-md:hidden">{{ w.label }}</span><span class="md:hidden">{{ w.short }}</span><span v-if="w.key === 'EnergyRegen' && state.er?.floor" class="plus-tag ml-1" data-test-my-rankings-er-floor>up to the need</span></div>
         <div class="subs__gain" :class="gainClass(w.gain)" :data-test-my-rankings-substat="w.key"><span class="text-base-content/70">{{ rollLabel(w.roll, w.flat) }} →</span> {{ fmtSignedPct(w.gain) }}</div>
         <div class="subs__more">
@@ -24,14 +24,23 @@
         <div class="subs__bar"><div class="subs__fill" :style="{ width: `${Math.round(w.weight * 100)}%` }"></div></div>
       </div>
     </div>
-    <EnergySubstatNote v-if="state.result || state.er" :er="state.er" :character-id="rank.id" class="mt-1" />
+    <button v-if="useful.length" type="button" class="plus-btn plus-btn--ghost subs__sizes" :aria-expanded="sizes" data-test-my-rankings-substats-sizes @click="sizes = !sizes">{{ sizes ? "Average roll only" : "Median, best and one size up" }}</button>
+    <p v-if="useless.length" class="plus-section-sub" data-test-my-rankings-substats-none>
+      Nothing on this rotation: <template v-for="(w, i) in useless" :key="w.key">{{ i ? ", " : "" }}<span :data-test-my-rankings-substat-none="w.key">{{ w.label }}</span></template>.
+    </p>
+    <!-- the shared note says "Energy Regen reads 0 here": not where the kit turns it into damage -->
+    <p v-if="erPaysByItself" class="plus-section-sub" data-test-my-rankings-er-damage>
+      Energy Regen raises their own damage here. What a team needs is not counted. <RouterLink to="/energy" class="plus-link">Energy check</RouterLink>
+    </p>
+    <EnergySubstatNote v-else-if="state.result || state.er" :er="state.er" :character-id="rank.id" class="mt-1" />
     <div v-if="state.echoes?.length" class="subs__echoes" data-test-my-rankings-substats-echoes>
-      <p class="subs__h">What each echo's substats add, re-roll the first one first</p>
+      <p class="subs__h">Your echoes, weakest substats first</p>
+      <p class="plus-section-sub">The damage each echo's substats add now. Replace or re-roll the first one first.</p>
       <ul>
         <li v-for="e in echoesWorstFirst(state.echoes)" :key="e.slot">
           <component :is="e.echoId ? RouterLink : 'span'" :to="e.echoId ? { path: '/echo-lab', query: { echo: e.echoId } } : undefined" class="subs__echo" data-test-my-rankings-echo>
             <span class="subs__echo-name">{{ echoLabel(e.echo) }}</span>
-            <span class="plus-muted">{{ e.cost }}-cost, {{ e.main }}</span>
+            <span class="plus-muted">{{ e.cost }}-cost, {{ mainLabel(e.main) }}</span>
             <b class="plus-num subs__echo-n" :class="gainClass(e.worth)">{{ fmtSignedPct(e.worth) }}</b>
           </component>
         </li>
@@ -61,7 +70,7 @@
 <script setup lang="ts">
 // Wuthering Tools+ — the "Substats" tab of a /my-rankings row: substat weights on the build, scored on the same
 // best rotation (src/sim/substats/substatWeights.ts). Runs once per row state, the first time the tab opens.
-import { computed, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import { storeToRefs } from "pinia";
 import { useCharacterStore } from "../../stores/character";
 import { useInventoryStore } from "../../stores/inventory";
@@ -73,6 +82,7 @@ import { parsePresetName } from "../presets/presetName";
 import { RouterLink } from "vue-router";
 import Fold from "../ui/Fold.vue";
 import { fmtInt, fmtSignedPct } from "../display/format";
+import { mainLabel } from "../echoLab/echoLabView";
 import { gainClass } from "./format";
 import EnergySubstatNote from "../energy/EnergySubstatNote.vue";
 import { erFloorScorer } from "../energy/energySubstats";
@@ -85,6 +95,12 @@ const inventoryStore = useInventoryStore();
 const { characters } = storeToRefs(characterStore) as unknown as { characters: { value: Record<string, unknown> } };
 
 const state = computed(() => substatsStateOf(props.rank));
+/** a substat that moves the figure by less than a printed tenth of a percent goes in one line under the list */
+const useful = computed(() => (state.value.result?.weights ?? []).filter((w) => fmtSignedPct(w.gain) !== fmtSignedPct(0)));
+const useless = computed(() => (state.value.result?.weights ?? []).filter((w) => fmtSignedPct(w.gain) === fmtSignedPct(0)));
+const erPaysByItself = computed(() => !!state.value.er && !state.value.er.floor && useful.value.some((w) => w.key === "EnergyRegen"));
+/** a phone shows the average roll; the other sizes on request */
+const sizes = ref(false);
 const rotationTitle = computed(() => parsePresetName(props.rank.best?.name).title || "their best rotation");
 
 /** The link's target is the calculator's Echoes screen (`/?screen=echoes`), which shows its active character: make
@@ -136,6 +152,7 @@ watch(
   row-gap: 0.15rem;
   align-items: center;
   max-width: 60rem;
+  font-size: var(--plus-fs-small);
 }
 .subs__row,
 .subs__more {
@@ -200,7 +217,16 @@ a.subs__echo:hover .subs__echo-name {
   border-radius: 9999px;
   background: oklch(var(--p));
 }
+/* after the kit's button in the cascade: a plain md:hidden loses to .plus-btn */
+@media (min-width: 768px) {
+  .subs__sizes.plus-btn {
+    display: none;
+  }
+}
 @media (max-width: 767px) {
+  .subs__sizes {
+    justify-self: start;
+  }
   a.subs__echo {
     min-height: var(--plus-tap);
   }
@@ -209,11 +235,14 @@ a.subs__echo:hover .subs__echo-name {
     display: block;
   }
   .subs__row {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(0, 5.5rem) max-content minmax(1.5rem, 1fr);
     align-items: center;
     column-gap: 0.6rem;
-    padding: 0.15rem 0;
+    padding: 0.3rem 0;
+  }
+  .subs__name {
+    min-width: 0;
   }
   .subs__row--head {
     display: none;
@@ -222,12 +251,14 @@ a.subs__echo:hover .subs__echo-name {
     font-size: 0.8rem;
   }
   .subs__bar {
-    flex: 1 1 4rem;
     order: 1;
   }
   .subs__more {
+    display: none;
+  }
+  .subs__grid--sizes .subs__more {
     order: 2;
-    flex-basis: 100%;
+    grid-column: 1 / -1;
     display: flex;
     flex-wrap: wrap;
     column-gap: 0.75rem;

@@ -42,18 +42,17 @@ describe("my roster rankings", () => {
     cy.get('[data-test-my-rankings-row="Cartethyia"] [data-label="Weapon"]').should("contain.text", "Defier's Thorn");
     cy.get("[data-test-my-rankings-no-teams]").should("exist");
     cy.get("[data-test-my-rankings-status]").should("have.attr", "data-status", "live");
-    // a desktop sorts by its column headers: the phone's "sorted by" button stays hidden (it showed beside the
-    // plain "sorted by" line, its own display rule beating md:hidden)
+    // a desktop sorts by its column headers: the phone's sort field stays hidden
     for (const w of [1024, 1280, 1440]) {
       cy.viewport(w, 900);
       cy.get("[data-test-my-rankings-sortby]").should("not.be.visible");
-      cy.get(".mr-section-head__meta").should("be.visible").and("contain.text", "sorted by");
+      cy.get('[data-test-my-rankings-sort="damage"]').should("be.visible").closest("th").should("have.attr", "aria-sort", "descending");
     }
     cy.viewport(1280, 720);
 
     // what if: the same rotation at S6 with the weapon at R5 (a row opens into tabs, What if first)
     cy.get('[data-test-my-rankings-expand="Cartethyia"]').click();
-    cy.get('[data-test-my-rankings-whatif="Cartethyia"]').should("have.attr", "aria-selected", "true").click();
+    cy.get('[data-test-my-rankings-whatif="Cartethyia"]').should("have.attr", "aria-checked", "true").click();
     cy.get('[data-test-my-rankings-whatif-panel="Cartethyia"]').should("exist");
     cy.get("[data-test-my-rankings-whatif-sequence]").select("6");
     cy.get("[data-test-my-rankings-whatif-refinement]").select("5");
@@ -77,7 +76,8 @@ describe("my roster rankings", () => {
       .then((text) => {
         expect(text).to.match(/\+\d+\.\d%/);
       });
-    cy.get('[data-test-my-rankings-substat="ATK"]').should("contain.text", "+0.0%");
+    cy.get('[data-test-my-rankings-substat="ATK"]').should("not.exist");
+    cy.get('[data-test-my-rankings-substats-none] [data-test-my-rankings-substat-none="ATK"]').should("exist");
     // the median tier and one tier step ride along: a real tier and a two-decimal gain on a stat that moves her
     cy.get('[data-test-my-rankings-substat-median="CritRate"]').should("contain.text", "+7.5%");
     cy.get('[data-test-my-rankings-substat-step="CritRate"]')
@@ -86,7 +86,7 @@ describe("my roster rankings", () => {
         expect(text).to.match(/\+0\.6% → \+\d+\.\d\d%/);
       });
     cy.get("[data-test-my-rankings-substats-help] summary").should("contain.text", "How to read");
-    cy.get("[data-test-my-rankings-substats-echoes] .badge").should("have.length", 5);
+    cy.get("[data-test-my-rankings-substats-echoes] [data-test-my-rankings-echo]").should("have.length", 5);
     // the calculator's Echo Insights table (Ryan's #693) answers the same question with other figures: one line says
     // what this list measures instead, and links to that panel
     cy.get("[data-test-my-rankings-substats-vs-insights]")

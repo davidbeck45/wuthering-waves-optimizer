@@ -91,14 +91,16 @@ describe("wiring: explain, share and the palette across the plus pages", () => {
     cy.get("dialog[open]").should("not.exist");
 
     // the saved team's row: Explain + Share; a stock preset row has nothing to share
-    cy.get(`[data-test-my-rankings-team="${TEAM_NAME}"]`, ENGINE).within(() => {
+    cy.get(`[data-test-my-rankings-team-expand="${TEAM_NAME}"]`, ENGINE).click();
+    cy.get(`[data-test-my-rankings-team-details="${TEAM_NAME}"]`).within(() => {
       cy.get(`[data-test-share-button="team:${TEAM_ID}"]`).should("exist");
       cy.get(`[data-test-explain="my-rankings-team:${TEAM_NAME}"]`).should("exist");
     });
-    cy.get("[data-test-my-rankings-team]").then(($rows) => {
-      const shares = $rows.find("[data-test-share-button]").length;
-      const yours = $rows.filter((_, r) => r.getAttribute("data-test-my-rankings-team") === TEAM_NAME).length;
-      expect(shares, "share buttons only on saved teams").to.equal(yours);
+    cy.get("[data-test-my-rankings-team-expand]").then(($all) => {
+      const stock = [...$all].map((b) => b.getAttribute("data-test-my-rankings-team-expand")!).find((n) => n !== TEAM_NAME);
+      if (!stock) return;
+      cy.get(`[data-test-my-rankings-team-expand="${stock}"]`).click();
+      cy.get(`[data-test-my-rankings-team-details="${stock}"]`).should("exist").find("[data-test-share-button]").should("not.exist");
     });
     cy.get(`[data-test-share-button="team:${TEAM_ID}"]`).click({ force: true });
     cy.get("dialog[open]", LAZY).should("contain.text", `Share team · ${TEAM_NAME}`);
@@ -107,6 +109,7 @@ describe("wiring: explain, share and the palette across the plus pages", () => {
     // the team row's Explain, on a fresh visit (the key lives in this tab's sessionStorage, which the seed clears: with a
     // key stored, Explain would send at once)
     cy.visit("/my-rankings", seed());
+    cy.get(`[data-test-my-rankings-team-expand="${TEAM_NAME}"]`, ENGINE).click();
     cy.get(`[data-test-explain="my-rankings-team:${TEAM_NAME}"]`, ENGINE).click({ force: true });
     cy.get("[data-test-ai-onboarding]", LAZY).should("be.visible");
     // the parked card's × forgets the question; Explain parks it again
@@ -196,7 +199,7 @@ describe("wiring: explain, share and the palette across the plus pages", () => {
       cy.visit("/my-rankings", seed({ fontScale: 1.3 }));
       cy.get('[data-test-my-rankings-row="Cartethyia"]', ENGINE).should("exist");
       cy.get('[data-test-my-rankings-expand="Cartethyia"]').click();
-      cy.get(`[data-test-my-rankings-team="${TEAM_NAME}"]`, ENGINE).should("exist");
+      cy.get(`[data-test-my-rankings-team-expand="${TEAM_NAME}"]`, ENGINE).click();
       // the saved team's row carries all four buttons (Explain, Share, build, ↗): the last one ran past 360 px once
       for (const sel of ['[data-test-explain="my-rankings:Cartethyia"]', '[data-test-my-rankings-actions="Cartethyia"] [data-test-share-button]', `[data-test-explain="my-rankings-team:${TEAM_NAME}"]`, `[data-test-share-button="team:${TEAM_ID}"]`, `[data-test-my-rankings-team-mine-link="${TEAM_NAME}"]`]) {
         cy.get(sel).scrollIntoView();
@@ -206,12 +209,11 @@ describe("wiring: explain, share and the palette across the plus pages", () => {
           expect(r.right, `${sel} right`).to.be.at.most(width);
         });
       }
-      // on a phone the team row's new buttons carry words, not just an icon
+      // on a phone the team's buttons carry words, not just an icon
       cy.get(`[data-test-explain="my-rankings-team:${TEAM_NAME}"]`).should("contain.text", "Explain").find("span").should("be.visible");
-      // the team's number keeps its unit and its member-share bar (the bar had 0 px beside the number + unit), and the
+      // the team's number keeps its member-share bar (the bar had 0 px beside the number + unit), and the
       // number stays inside its cell
       cy.get(`[data-test-my-rankings-team="${TEAM_NAME}"]`).within(() => {
-        cy.get(".mr-tdmg__unit").should("be.visible").and("contain.text", "team avg DMG / rotation");
         cy.get(".mr-stack").should(($bar) => expect($bar[0]!.getBoundingClientRect().width, "member-share bar width").to.be.greaterThan(100));
         cy.get(".tcell--dmg").then(($cell) => {
           const cell = $cell[0]!.getBoundingClientRect();

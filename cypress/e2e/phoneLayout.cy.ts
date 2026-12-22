@@ -223,8 +223,8 @@ describe("phone layout", () => {
     cy.visit("/my-rankings");
     cy.myRankingsRow("Cartethyia");
     cy.get("[data-test-my-rankings-characters] thead").should("not.be.visible");
-    cy.get('[data-test-my-rankings-row="Cartethyia"]').should("have.css", "display", "flex");
-    cy.get('[data-test-my-rankings-row="Cartethyia"] [data-label="Weapon"]').should("be.visible");
+    cy.get('[data-test-my-rankings-row="Cartethyia"]').should("have.css", "display", "grid");
+    cy.get('[data-test-my-rankings-row="Cartethyia"] [data-test-my-rankings-damage]').should("be.visible");
     expectNoHorizontalScroll("/my-rankings");
     // the row opens into its tabs under its card, What if first
     cy.get('[data-test-my-rankings-expand="Cartethyia"]').click();
@@ -1432,7 +1432,7 @@ describe("phone layout", () => {
     });
     expectNoHorizontalScroll("/teams");
   });
-  it("keeps /my-rankings' team chips inside 360 px at 160 % text", () => {
+  it("keeps what a /my-rankings team was made for inside 360 px at 160 % text", () => {
     // 375 px: Electron's 15 px scrollbar leaves the page the 360 px of the phone
     cy.viewport(375, 780);
     const character = JSON.parse(configOptimizer.data.character as string);
@@ -1449,11 +1449,12 @@ describe("phone layout", () => {
         win.localStorage.setItem("teamRotations", JSON.stringify({ teams: [team], favoriteTeamIds: [], favoritePresetNames: [] }));
       },
     });
-    cy.get("[data-test-my-rankings-team] .mr-team .wt-chip", { timeout: 120000 }).should("have.length.at.least", 1);
-    // David's account shows "supports S1R1 / S6R1" here (59 px past the screen before the fix); this account's chips
-    // are short, so one takes that length
-    cy.get("[data-test-my-rankings-team] .mr-team .wt-chip").last().then(($c) => $c.text("supports S1R1 / S6R1 · S6R5"));
-    cy.get(".mr-team .wt-chip").should(($chips) => {
+    cy.get("[data-test-my-rankings-status]", { timeout: 120000 }).should("have.attr", "data-status", "live");
+    cy.get("[data-test-my-rankings-team-expand]").first().click();
+    // David's account shows "supports S1 R1 / S6 R1" in the opened team (59 px past the screen as a chip, before the
+    // fix); this account's words are short, so one line takes that length
+    cy.get(".mr-teams .mr-rot__sub").should("have.length.at.least", 1).last().then(($c) => $c.text("From wuwa_calc, made for main DPS S6 R5, supports S1 R1 / S6 R1"));
+    cy.get(".mr-teams .mr-rot__sub, [data-test-my-rankings-team-details] .en-chip").should(($chips) => {
       const width = $chips[0]!.ownerDocument.documentElement.clientWidth;
       for (const chip of $chips) expect(chip.getBoundingClientRect().right, `"${chip.textContent!.trim()}" inside the screen`).to.be.at.most(width + 1);
     });

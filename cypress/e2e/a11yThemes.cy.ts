@@ -489,7 +489,6 @@ describe("Small marks added tonight read on all nine themes", () => {
   // each page's own stylesheet loads with its view, so the copy goes into the page that styles it
   for (const [path, html] of [
     ["/account", '<div data-test-sweep class="acc"><h2>Characters <span class="acc-count">24</span></h2></div>'],
-    ["/my-rankings", '<div data-test-sweep class="my-rankings"><h2>Characters <span class="mr-count">12</span></h2></div>'],
     ["/build-team", '<div data-test-sweep><h2>Pick a team <span class="bt-count">3</span></h2></div>'],
   ] as const) {
     it(`the count chip beside a section title on ${path}`, () => {
@@ -498,7 +497,7 @@ describe("Small marks added tonight read on all nine themes", () => {
       cy.get(".plus-h1", LAZY).should("be.visible");
       still();
       cy.get("body").then(($body) => $body[0]!.insertAdjacentHTML("afterbegin", html));
-      measure("[data-test-sweep] :is(.acc-count, .mr-count, .bt-count)");
+      measure("[data-test-sweep] :is(.acc-count, .bt-count)");
     });
   }
 
@@ -725,7 +724,7 @@ describe("The sweep's last colour misses read on all nine themes", () => {
     cy.get("[data-test-my-rankings-characters]", ENGINE).should("exist");
     noMotion();
     // before: 3.56 : 1 in dark (full ink on a 30 % warning mix)
-    copyInto("[data-test-my-rankings-characters] th", '<span data-test-sweep class="mr-pill mr-pill--warn">Reads too high</span>');
+    copyInto("[data-test-my-rankings-characters] th", '<span data-test-sweep class="plus-tag plus-tag--warn mr-pill mr-pill--warn">Reads too high</span>');
     measureAll("[data-test-my-rankings-characters] [data-test-sweep]");
   });
 

@@ -3,7 +3,7 @@
     <StatTile label="Strongest resonator" :value="strongest ? fmtCompact(strongest.damage) : '…'" :sub="strongest ? strongest.name : 'Ranking your roster'" data-test-my-rankings-kpi-best />
     <StatTile label="Resonators set up" :value="summary.owned" :unit="`of ${summary.characters}`" :sub="readySub" data-test-my-rankings-kpi-ready />
     <StatTile label="At S6" :value="summary.s6" :unit="`of ${summary.owned}`" :sub="maxed ? `${maxed} also at weapon R5` : 'None at weapon R5 yet'" />
-    <StatTile label="Saved teams ready" :value="summary.teamsFieldable" :unit="`of ${summary.teams}`" sub="You can field them now" :to="{ path: '/rankings', hash: rankingsMineHash() }" data-test-my-rankings-open-mine />
+    <StatTile label="Saved teams ready" :value="summary.teamsFieldable" :unit="`of ${summary.teams}`" sub="Fieldable now" :to="{ path: '/rankings', hash: rankingsMineHash() }" data-test-my-rankings-open-mine />
   </div>
 </template>
 

@@ -80,6 +80,7 @@ describe("build my team", () => {
   it("from /my-rankings: plan, build, save as team builds, the Teams editor shows them, undo puts everything back", () => {
     cy.viewport(1440, 1000);
     cy.visit("/my-rankings", seed());
+    cy.get(`[data-test-my-rankings-team-expand="${TEAM_NAME}"]`, RUN).click();
     cy.get(`[data-test-my-rankings-team-build="${TEAM_NAME}"]`, RUN).click();
     cy.location("search").should("contain", `team=${TEAM_ID}`);
 

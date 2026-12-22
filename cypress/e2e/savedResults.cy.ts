@@ -217,7 +217,7 @@ describe("saved results", () => {
     cy.get("[data-test-my-rankings-status]", { timeout: 10000 }).should("have.attr", "data-saved-result");
     cy.get("[data-test-my-rankings-status]").should("have.attr", "data-status", "live");
     cy.get('[data-test-my-rankings-row="Cartethyia"]').should("exist");
-    cy.get("[data-test-my-rankings-progress]").should("contain.text", "saved just now");
+    cy.get("[data-test-my-rankings-status]").should("contain.text", "Ranked just now");
     // the marker: the status tile never read "scoring" on this load
     cy.window().its("__seen").should("not.include", "scoring");
     cy.window().its("__seen").should("include", "live");
@@ -226,7 +226,7 @@ describe("saved results", () => {
     cy.get("[data-test-my-rankings-compute]").first().should("contain.text", RANK_AGAIN);
     cy.get("[data-test-my-rankings-compute]").first().click();
     cy.get("[data-test-my-rankings-status]", { timeout: 120000 }).should("have.attr", "data-status", "live").and("not.have.attr", "data-saved-result");
-    cy.get("[data-test-my-rankings-progress]").should("not.contain.text", "data unchanged");
+    cy.get("[data-test-my-rankings-status]").should("contain.text", "Ranked just now");
   });
 
   it("/account: a new tab paints the saved ranking and investment plan without a run", () => {
@@ -351,7 +351,7 @@ describe("saved results", () => {
     cy.get('[data-test-my-rankings-row="Cartethyia"]').should("exist");
     cy.get('[data-test-my-rankings-row="Galbrena"]').should("not.exist");
     cy.get("[data-test-my-rankings-partial]").should("contain.text", "This stays on this page only");
-    cy.get("[data-test-my-rankings-status]").should("contain.text", "Partial").and("contain.text", "this visit only");
+    cy.get("[data-test-my-rankings-status]").should("contain.text", "Partly ranked");
     savedCount("ranking", 1, 2500).should("eq", 0);
 
     cy.intercept(KIT, (req) => req.continue()); // the signal is back
@@ -485,7 +485,7 @@ describe("saved results", () => {
     cy.visit("/my-rankings");
     cy.get("[data-test-my-rankings-status]", { timeout: 120000 }).should("have.attr", "data-status", "live");
     cy.get('[data-test-my-rankings-row="Cartethyia"]').should("exist");
-    cy.get("[data-test-my-rankings] .alert-error").should("not.exist");
+    cy.get("[data-test-my-rankings-error]").should("not.exist");
     cy.visit("/settings");
     cy.get("[data-test-saved-results-usage]").should("contain.text", "isn't keeping results");
     cy.get("[data-test-saved-results-clear]").should("be.disabled");

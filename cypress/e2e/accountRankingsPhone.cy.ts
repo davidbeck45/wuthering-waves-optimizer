@@ -171,16 +171,13 @@ describe("account and rankings pages on a phone (v3, 130 % text)", () => {
     cy.document().trigger("keydown", { key: "Escape" });
     cy.get("[data-test-my-rankings-sheet]").should("not.exist");
     cy.focused().should("have.attr", "data-test-my-rankings-options");
-    // "sorted by damage ↓" is the way to the sort on a phone (batch 21 audit, account-14)
-    cy.get("[data-test-my-rankings-sortby]").should("be.visible").and("contain.text", "sorted by damage");
-    cy.get(".mr-section-head__meta").should("not.be.visible"); // one "sorted by" on a phone, the button
-    cy.get("[data-test-my-rankings-sortby]").click();
-    cy.get("[data-test-my-rankings-sheet-sort]").should("have.length", 3);
-    cy.get('[data-test-my-rankings-sheet-sort="name"]').click();
-    cy.get("[data-test-my-rankings-sortby]").should("contain.text", "sorted by name");
+    // a phone has no column headers: the sort is a field of its own above the list (batch 21 audit, account-14)
+    cy.get("[data-test-my-rankings-sortby]").should("be.visible").find("option:selected").should("have.text", "By damage");
+    cy.get("[data-test-my-rankings-sortby]").select("By name");
+    cy.get("[data-test-my-rankings-sortby]").find("option:selected").should("have.text", "By name");
   });
 
-  it("says what each number is on /account and /my-rankings, and gives the 360 px weapon its own line", () => {
+  it("says what each number is on /account and /my-rankings, and keeps a resonator to two lines at 360 px", () => {
     cy.visit("/account", v3Seed());
     cy.get('[data-test-account-kpi="s6"]', { timeout: 60000 }).should("be.visible").and("contain.text", "At S6").and("contain.text", " of ");
     cy.get('[data-test-account-kpi="r5"]').should("be.visible").and("contain.text", "R5");
@@ -191,19 +188,25 @@ describe("account and rankings pages on a phone (v3, 130 % text)", () => {
 
     cy.viewport(360, 800);
     cy.visit("/my-rankings", v3Seed());
-    cy.get("[data-test-my-rankings-damage-unit]", { timeout: 90000 }).first().should("be.visible").and("have.text", "avg DMG / rotation");
-    // the upgrade's gain says whose damage it is (batch 21, account-07)
-    cy.get('[data-test-my-rankings-upgrade="Cartethyia"] [data-test-my-rankings-upgrade-unit]').should("be.visible").and("have.text", "own damage");
-    cy.get(".mr-row .cell--weapon").first().should(($w) => {
-      expect($w[0]!.getBoundingClientRect().width, "weapon cell width at 360 px").to.be.at.least(150);
+    // the list's line says what the figures are; a row carries only them
+    cy.get("[data-test-my-rankings-status]", { timeout: 90000 }).should("have.attr", "data-status", "live");
+    cy.get("[data-test-my-rankings]").should("contain.text", "Damage per rotation, and the next upgrade.");
+    cy.get('[data-test-my-rankings-upgrade="Cartethyia"]').should("be.visible").invoke("text").should("match", /S3|R5/);
+    cy.get('[data-test-my-rankings-row="Cartethyia"]').should(($r) => {
+      const root = parseFloat(getComputedStyle($r[0]!.ownerDocument.documentElement).fontSize);
+      expect($r[0]!.getBoundingClientRect().height, "a row of two lines").to.be.at.most(4.4 * root);
+      const cell = $r.find(".cell--dmg")[0]!.getBoundingClientRect();
+      expect($r.find(".mr-who")[0]!.getBoundingClientRect().right, "the name clear of the figure").to.be.at.most(cell.left + 1);
     });
+    // the weapon is in the opened row
+    cy.get('[data-test-my-rankings-row="Cartethyia"] .cell--weapon').should("not.be.visible");
+    cy.get('[data-test-my-rankings-expand="Cartethyia"]').click();
+    cy.get('[data-test-my-rankings-details="Cartethyia"]').should("contain.text", "Defier's Thorn, R1");
     expectNoHorizontalScroll("/my-rankings at 360 px");
-    // a tile's figure stays on one line ("116 /" over "258" on David's account at 412 px): the echoes tile's total is
-    // on the line under the figure on a phone
-    cy.get("[data-test-my-rankings-account] .mr-kpi__value:not(.mr-kpi__value--status)").each(($v) => {
+    // a tile's figure stays on one line ("116 /" over "258" on David's account at 412 px)
+    cy.get("[data-test-my-rankings-account] .plus-stat__value").should("have.length", 4).each(($v) => {
       const lh = parseFloat(getComputedStyle($v[0]!).lineHeight);
       expect($v[0]!.getBoundingClientRect().height, `"${$v.text().trim()}" on one line`).to.be.lessThan(lh * 1.5);
     });
-    cy.get("[data-test-my-rankings-kpi-echoes] .mr-kpi__sub").invoke("text").should("match", /of \d+ equipped/);
   });
 });
