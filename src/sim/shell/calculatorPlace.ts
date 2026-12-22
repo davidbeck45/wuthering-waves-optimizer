@@ -101,7 +101,12 @@ export function useCalculatorPlace(changeScreen: (screen: string) => void, curSc
 
   onMounted(() => {
     document.addEventListener("scroll", onScroll, { capture: true, passive: true });
-    if (addressed) return;
+    if (addressed) {
+      // Character is the section he starts on, so nothing changes for the watcher above: without this a reload (or the
+      // second mount, the address already cleaned) went back to the section of the visit before
+      save();
+      return;
+    }
     const saved = readPlace(store.getItem(PLACE_KEY));
     if (!saved) return;
     const phone = window.matchMedia?.("(max-width: 767px)").matches === true;

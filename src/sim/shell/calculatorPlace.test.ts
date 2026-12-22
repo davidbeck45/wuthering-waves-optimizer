@@ -81,6 +81,14 @@ describe("the calculator's remembered place", () => {
     }
   });
 
+  it("remembers a link's section when it is the one the calculator starts on", async () => {
+    sessionStorage.setItem(PLACE_KEY, JSON.stringify({ screen: "echoes", character: "Zani", page: 0, panel: 640 }));
+    await mount(true, "character");
+    leave();
+    document.body.innerHTML = "";
+    expect((await mount()).cur.value).toBe("character");
+  });
+
   it("stops putting the scroll back when the player takes over", async () => {
     sessionStorage.setItem(PLACE_KEY, JSON.stringify({ screen: "echoes", character: "Zani", page: 0, panel: 640 }));
     const { panel } = await mount();
