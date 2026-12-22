@@ -428,6 +428,15 @@ html[data-theme-style="light"] .calculations__screens .screen--custom-buffs img.
   .calculations__screens [data-test-optimizer-workspace-spotlight] .echo__item :is([data-test-echo-card-substat], .text-\[11px\]) {
     font-size: 0.8125rem;
   }
+  /* a long name ("Resonance Liberation DMG Bonus") pushed every value past the card: it wraps, the values stay */
+  .calculations__screens [data-test-optimizer-workspace-spotlight] .echo__item .echo__content > :has(> [data-test-echo-card-substat]) {
+    width: 100%;
+    min-width: 0;
+  }
+  .calculations__screens [data-test-optimizer-workspace-spotlight] .echo__item [data-test-echo-card-substat] .truncate {
+    white-space: normal;
+    line-height: 1.3;
+  }
   .calculations__screens [data-test-optimizer-workspace-spotlight] > .grid:has(.echo__item) {
     grid-template-columns: minmax(0, 1fr);
     order: 1;
