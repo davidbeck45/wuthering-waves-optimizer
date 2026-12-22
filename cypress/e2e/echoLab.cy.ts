@@ -69,6 +69,9 @@ function expectNoHorizontalScroll(label: string): void {
   });
 }
 
+/** a scroll's own event comes a frame after it, and an open explanation closes on it */
+const settled = () => cy.window().then((win) => new Cypress.Promise<void>((done) => void win.requestAnimationFrame(() => win.requestAnimationFrame(() => done()))));
+
 describe("Echo Lab", () => {
   it("judges every inventory echo with keep / spare / feed, filters them and lists the feed groups", () => {
     cy.viewport(1440, 900);
@@ -122,6 +125,7 @@ describe("Echo Lab", () => {
     cy.get("[data-test-echo-lab-reroll-first]").should("have.length.at.most", 1);
     // (a scroll closes the panel, so the click must not start one)
     cy.scrollTo("top");
+    settled();
     cy.get("[data-test-echo-lab-info=reroll]").click({ scrollBehavior: false });
     cy.get("[data-test-echo-lab-info-panel=reroll]").should("be.visible").and("contain.text", "the game's rule since version 3.1").and("not.contain.text", "verify in game");
 
@@ -130,6 +134,7 @@ describe("Echo Lab", () => {
     cy.get("[data-test-echo-lab-benchmark-score]").first().invoke("text").should("match", /^\s*\d+%\s*$/);
     // (a scroll closes the panel, so the click must not start one)
     cy.scrollTo("top");
+    settled();
     cy.get("[data-test-echo-lab-info=benchmark]").click({ scrollBehavior: false });
     cy.get("[data-test-echo-lab-info-panel=benchmark]").should("contain.text", "ChemX32");
   });
@@ -226,8 +231,18 @@ describe("Echo Lab", () => {
     });
     cy.reload();
     cy.get("[data-test-echo-lab-row]", RUN).each(($row) => expect($row.attr("data-verdict")).to.eq("feed"));
+    // the tile's list is the whole list: a search left on goes when the tile is pressed again
+    cy.get("[data-test-echo-lab-kpi=feed] .plus-stat__value").invoke("text").then((fed) => {
+      cy.get("[data-test-echo-lab-search]").type("no such echo");
+      cy.get("[data-test-echo-lab-no-match]").should("exist");
+      cy.get('[data-test-echo-lab-kpi="feed"]').click();
+      cy.get("[data-test-echo-lab-count]").should("contain.text", `of ${fed.trim()}`);
+    });
     cy.go("back");
-    cy.get("[data-test-echo-lab-row]", RUN).should("have.length", fixture.echoes.length);
+    // a phone starts with 24 rows, the rest one press away
+    cy.get("[data-test-echo-lab-count]", RUN).should("have.text", `Showing 24 of ${fixture.echoes.length}`);
+    cy.get("[data-test-echo-lab-more]").click();
+    cy.get("[data-test-echo-lab-row]").should("have.length", fixture.echoes.length);
   });
 
   it("keeps an echo a saved build holds: off the Feed list, with the build's name and whose it is on the row", () => {

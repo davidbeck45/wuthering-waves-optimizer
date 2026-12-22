@@ -53,7 +53,7 @@
 
       <!-- the answer: each figure opens the echoes it counts -->
       <div v-if="pass" class="plus-stats" :class="tab !== 'verdicts' && 'echo-lab__kpis--off'" data-test-echo-lab-kpis>
-        <StatTile v-for="k in kpis" :key="k.id" :label="k.label" :value="k.value" :sub="k.sub" :to="k.to" :data-test-echo-lab-kpi="k.id" :data-on="k.on || undefined" @click="k.show && showList()" />
+        <StatTile v-for="k in kpis" :key="k.id" :label="k.label" :value="k.value" :sub="k.sub" :to="k.to" :data-test-echo-lab-kpi="k.id" :data-on="k.on || undefined" @click="k.show && showList(k.show)" />
       </div>
 
       <div v-if="pass" class="plus-stack plus-stack--item">
@@ -144,7 +144,7 @@ import EchoLabSets from "./EchoLabSets.vue";
 import EchoLabTransducers from "./EchoLabTransducers.vue";
 import EchoLabTune from "./EchoLabTune.vue";
 import EchoLabVerdicts from "./EchoLabVerdicts.vue";
-import { DEFAULT_FILTERS, VERDICT_SHOWS, characterName, echoCountText, leftOutNote, phaseLabel, showsVerdict, type VerdictFilters, type VerdictShow } from "./echoLabView";
+import { DEFAULT_FILTERS, VERDICT_SHOWS, activeFilterCount, characterName, echoCountText, leftOutNote, phaseLabel, showsVerdict, type VerdictFilters, type VerdictShow } from "./echoLabView";
 import { useEchoLab } from "./useEchoLab";
 import { viewFromQuery, viewToQuery, type TransducerView } from "./transducerView";
 import { onAccountAdopted } from "../storage/crossTabSync";
@@ -316,7 +316,10 @@ watch(autoTeamBuffs, () => {
 });
 
 /** a tile was pressed: its list starts under the tabs, a screen down on a phone, so it is brought up */
-async function showList(): Promise<void> {
+async function showList(show: VerdictShow): Promise<void> {
+  // the tile counts every such echo: a search or filter left on would show fewer than it says (the address stays the
+  // same when that list is already the open one, so its watcher does not hear of this press)
+  if (filters.value.verdict === show && activeFilterCount({ ...filters.value, verdict: "all" })) filters.value = { ...DEFAULT_FILTERS, verdict: show };
   await nextTick();
   await new Promise((resolve) => setTimeout(resolve, 0)); // the address, then the list
   const list = document.querySelector<HTMLElement>("[data-test-echo-lab-verdicts]");
@@ -335,7 +338,7 @@ const kpis = computed(() => {
     label,
     value: r.echoes.filter((e) => showsVerdict(e, show)).length,
     sub,
-    show: true,
+    show,
     on: tab.value === "verdicts" && filters.value.verdict === show,
     to: { path: "/echo-lab", query: { show } },
   });
@@ -343,7 +346,7 @@ const kpis = computed(() => {
   const toLevel = r.echoes.filter((e) => e.lines < 5).length;
   return [
     tile("upgrade", "upgrades", "Worth equipping", stronger ? `${stronger} build${stronger === 1 ? " gets" : "s get"} better` : "nothing better owned"),
-    { id: "tune", label: "Still to level", value: toLevel, sub: toLevel ? "substats to open" : "all substats open", show: false, on: false, to: { path: "/echo-lab", query: { tab: "tune" } } },
+    { id: "tune", label: "Still to level", value: toLevel, sub: toLevel ? "substats to open" : "all substats open", show: null, on: false, to: { path: "/echo-lab", query: { tab: "tune" } } },
     tile("spare", "spare", "Spare", "not needed now"),
     tile("feed", "feed", "Can be fed", "no build gains"),
   ];
