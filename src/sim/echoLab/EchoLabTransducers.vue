@@ -8,13 +8,13 @@
         </div>
         <EchoLabPopover id="transducers" label="How the Transducer ranking is worked out">
           <p>Each echo is read the way the Re-roll tab reads it: every way to keep lines (31 of them) on the wearer's best rotation, scored by the damage engine. A row stands on the plan that pays best per Transducer under your filters.</p>
-          <ul class="list-disc space-y-1 pl-4 opacity-80">
+          <ul class="list-disc space-y-1 pl-4">
             <li v-for="a in assumptions" :key="a">{{ a }}</li>
           </ul>
         </EchoLabPopover>
       </div>
       <p class="mt-1 text-xs opacity-80" data-test-tdx-keep-is-lock>"Keep" a line = lock it in the game's Data Modify screen (Data Bank). The others are re-rolled.</p>
-      <p class="mt-1 text-xs opacity-70" data-test-tdx-scope>
+      <p class="mt-1 text-xs text-base-content/75" data-test-tdx-scope>
         This ranking reads the echoes your resonators wear.
         <template v-if="!phone">
           Echoes nobody wears have their own section under it:
@@ -34,14 +34,14 @@
       <p v-if="queue.length" class="mt-2 flex flex-wrap items-center gap-x-2 text-sm" role="status" data-test-tdx-progress :data-running="running ? 'yes' : 'no'">
         <span v-if="running" class="loading loading-spinner loading-xs text-primary" aria-hidden="true"></span>
         <span>{{ answeredCount }} of {{ queue.length }} echoes read</span>
-        <span v-if="!running && runMs !== null && savedAt === null" class="text-xs opacity-60">· {{ (runMs / 1000).toFixed(1) }} s</span>
+        <span v-if="!running && runMs !== null && savedAt === null" class="text-xs text-base-content/75">· {{ (runMs / 1000).toFixed(1) }} s</span>
         <template v-if="!running && savedAt !== null">
-          <span class="text-xs opacity-70" :title="savedTitle(savedAt, READ_AGAIN)" data-test-tdx-saved>
+          <span class="text-xs text-base-content/75" :title="savedTitle(savedAt, READ_AGAIN)" data-test-tdx-saved>
             · {{ earlier.length < queue.length ? `${earlier.length} of them read earlier` : "read earlier" }} ({{ savedAgo(savedAt) }})
           </span>
           <button type="button" class="tdx__reread btn btn-ghost btn-sm px-2" data-test-tdx-reread @click="readAgain">{{ READ_AGAIN }}</button>
         </template>
-        <span v-if="running && answeredCount" class="text-xs opacity-60">· the ranking fills in as each resonator's echoes are read</span>
+        <span v-if="running && answeredCount" class="text-xs text-base-content/75">· the ranking fills in as each resonator's echoes are read</span>
       </p>
     </header>
 
@@ -63,19 +63,19 @@
     <template v-else>
       <!-- best use -->
       <article v-if="best && best.plan" id="tdx-best" ref="bestBox" tabindex="-1" class="tdx-anchor tdx__best rounded-box border-2 border-primary/60 bg-base-100 p-4 max-sm:p-3" data-test-tdx-best :data-key="best.key">
-        <div class="text-xs font-semibold uppercase tracking-wide text-primary" data-test-tdx-best-heading>{{ bestHeading(running, answeredCount, queue.length) }}</div>
+        <div class="text-xs font-semibold text-primary" data-test-tdx-best-heading>{{ bestHeading(running, answeredCount, queue.length) }}</div>
         <div class="mt-2 flex items-center gap-3">
           <img :src="portrait(best.advice.characterId)" alt="" class="el-portrait size-11 shrink-0" />
           <div class="min-w-0">
             <div class="font-semibold leading-tight">{{ characterName(best.advice.characterId) }}'s {{ echoName(best.advice.echo) }}</div>
-            <div class="text-xs opacity-70">{{ slotLabel(best.advice.slot) }}</div>
+            <div class="text-xs text-base-content/75">{{ slotLabel(best.advice.slot) }}</div>
           </div>
         </div>
         <div class="mt-2 flex flex-wrap gap-1.5 text-sm" data-test-tdx-best-lines>
-          <span class="mr-1 self-center text-xs font-semibold opacity-70">Keep</span>
+          <span class="mr-1 self-center text-xs font-semibold text-base-content/75">Keep</span>
           <span v-for="l in keptLines(best)" :key="`k${l.field}`" class="el-chip el-chip--lock">{{ lineText(l.key, l.value) }}</span>
-          <span v-if="!keptLines(best).length" class="text-xs opacity-70">nothing</span>
-          <span class="ml-2 mr-1 self-center text-xs font-semibold opacity-70">Re-roll</span>
+          <span v-if="!keptLines(best).length" class="text-xs text-base-content/75">nothing</span>
+          <span class="ml-2 mr-1 self-center text-xs font-semibold text-base-content/75">Re-roll</span>
           <span v-for="l in rerolledLines(best)" :key="`r${l.field}`" class="el-chip el-chip--reroll">{{ lineText(l.key, l.value) }}</span>
         </div>
         <dl class="tdx__facts mt-3 grid grid-cols-1 gap-x-4 gap-y-1.5 text-sm sm:grid-cols-2">
@@ -98,11 +98,11 @@
         </p>
         <p v-if="best.erUnknown" class="el-er-short mt-2 text-xs" data-test-tdx-er-caution>Caution: this re-rolls Energy Regen, and the app knows no Energy Regen need for {{ characterName(best.advice.characterId) }} (they are in no saved team and no team you play). Keep it if their rotation needs it.</p>
         <p v-else-if="rerollsFreeEr(best.advice, best.plan)" class="mt-2 text-xs opacity-80" data-test-tdx-er-free>This re-rolls Energy Regen: the teams you save or play ask none of {{ characterName(best.advice.characterId) }}, so the line counts for its damage alone.</p>
-        <p v-else-if="keptErText(best.advice)" class="mt-2 text-xs opacity-70" data-test-tdx-er-kept>{{ keptErText(best.advice) }}</p>
-        <p v-else-if="neededErText(best.advice)" class="mt-2 text-xs opacity-70" data-test-tdx-er-needed>{{ neededErText(best.advice) }}</p>
+        <p v-else-if="keptErText(best.advice)" class="mt-2 text-xs text-base-content/75" data-test-tdx-er-kept>{{ keptErText(best.advice) }}</p>
+        <p v-else-if="neededErText(best.advice)" class="mt-2 text-xs text-base-content/75" data-test-tdx-er-needed>{{ neededErText(best.advice) }}</p>
         <p v-if="shortErText(best.advice)" class="el-er-short mt-2 text-xs" data-test-tdx-er-short>{{ shortErText(best.advice) }}</p>
         <EchoLabRerollLogButton :advice="best.advice" :plan="best.plan" />
-        <p class="mt-2 text-xs opacity-70">Gains keep the better of the old and the new lines: you may discard a try, the Transducers are spent either way.</p>
+        <p class="mt-2 text-xs text-base-content/75">Gains keep the better of the old and the new lines: you may discard a try, the Transducers are spent either way.</p>
       </article>
       <p v-else-if="!running && rows.length" class="rounded-box border border-base-300 bg-base-100 p-4 text-sm" data-test-tdx-best-none>No echo under these filters is expected to gain even 0.05% from a Transducer: keep them as they are.</p>
 
@@ -111,7 +111,7 @@
         <!-- folded on a phone (open on a wider screen): the ranking is the point of the tab, the filters are second -->
         <details class="tdx__fold" :open="!phone" data-test-tdx-filters-fold>
         <summary class="tdx__fold-summary" data-test-tdx-filters-toggle>Filters<span class="font-normal opacity-70"> · {{ filtersOn }} on</span></summary>
-        <div class="mb-1 mt-2 text-xs font-semibold uppercase tracking-wide opacity-60">Resonator <span class="font-normal normal-case tracking-normal">· {{ pickable.length }}, swipe for more</span></div>
+        <div class="mb-1 mt-2 text-xs font-semibold text-base-content/80">Resonator <span class="font-normal">· {{ pickable.length }}, swipe for more</span></div>
         <ul class="tdx__rail -mx-1 flex gap-1.5 overflow-x-auto px-1 py-1" aria-label="Resonator">
           <li class="shrink-0">
             <button type="button" class="tdx__pick" :class="!view.character && 'tdx__pick--on'" :aria-pressed="!view.character" data-test-tdx-character="" @click="set({ character: null })">All</button>
@@ -133,46 +133,46 @@
 
         <div class="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
           <fieldset>
-            <legend class="mb-1 text-xs font-semibold uppercase tracking-wide opacity-60">Transducers a try</legend>
+            <legend class="mb-1 text-xs font-semibold text-base-content/80">Transducers a try</legend>
             <div class="flex flex-wrap gap-1">
               <button v-for="c in COSTS" :key="String(c.value)" type="button" class="tdx__seg" :class="view.cost === c.value && 'tdx__seg--on'" :aria-pressed="view.cost === c.value" :data-test-tdx-cost="c.value ?? 'any'" @click="setView(withCost(view, c.value))">{{ c.label }}</button>
             </div>
-            <p class="mt-1 text-xs opacity-70">1 = up to two lines kept · 2 = three kept · 3 = four kept</p>
+            <p class="mt-1 text-xs text-base-content/75">1 = up to two lines kept · 2 = three kept · 3 = four kept</p>
           </fieldset>
           <fieldset>
-            <legend class="mb-1 text-xs font-semibold uppercase tracking-wide opacity-60">Lines kept</legend>
+            <legend class="mb-1 text-xs font-semibold text-base-content/80">Lines kept</legend>
             <div class="flex flex-wrap gap-1">
               <button v-for="k in KEEPS" :key="String(k)" type="button" class="tdx__seg" :class="view.keep === k && 'tdx__seg--on'" :aria-pressed="view.keep === k" :data-test-tdx-keep="k ?? 'any'" @click="setView(withKeep(view, k))">{{ k ?? "Any" }}</button>
             </div>
           </fieldset>
           <fieldset>
-            <legend class="mb-1 text-xs font-semibold uppercase tracking-wide opacity-60">Who</legend>
+            <legend class="mb-1 text-xs font-semibold text-base-content/80">Who</legend>
             <div class="flex flex-wrap gap-1">
               <button type="button" class="tdx__seg" :class="view.who === 'dealers' && 'tdx__seg--on'" :aria-pressed="view.who === 'dealers'" data-test-tdx-who="dealers" @click="set({ who: 'dealers' })">Damage dealers</button>
               <button type="button" class="tdx__seg" :class="view.who === 'everyone' && 'tdx__seg--on'" :aria-pressed="view.who === 'everyone'" data-test-tdx-who="everyone" @click="set({ who: 'everyone' })">Everyone</button>
             </div>
-            <p v-if="view.who === 'dealers' && supports.length && !view.character" class="mt-1 text-xs opacity-70" data-test-tdx-supports>
+            <p v-if="view.who === 'dealers' && supports.length && !view.character" class="mt-1 text-xs text-base-content/75" data-test-tdx-supports>
               Left out: {{ supports.map(characterName).join(", ") }}. Echo Lab rates an echo on its wearer's own damage, which is not what a support's echoes are for.
             </p>
           </fieldset>
           <label class="block">
-            <span class="mb-1 block text-xs font-semibold uppercase tracking-wide opacity-60">Order</span>
+            <span class="mb-1 block text-xs font-semibold text-base-content/80">Order</span>
             <select class="select select-bordered select-sm w-full max-w-xs" :value="view.sort" data-test-tdx-sort @change="set({ sort: ($event.target as HTMLSelectElement).value as TransducerSort })">
               <option v-for="s in TRANSDUCER_SORTS" :key="s.id" :value="s.id">{{ s.label }}</option>
             </select>
-            <span class="mt-1 block text-xs opacity-70">{{ sortHint }}</span>
+            <span class="mt-1 block text-xs text-base-content/75">{{ sortHint }}</span>
           </label>
         </div>
 
         <div class="mt-3 border-t border-base-200 pt-2" data-test-tdx-switches>
-          <div class="mb-1 text-xs font-semibold uppercase tracking-wide opacity-60">What the game does not publish</div>
+          <div class="mb-1 text-xs font-semibold text-base-content/80">What the game does not publish</div>
           <label class="flex cursor-pointer items-start gap-2 py-1">
             <input type="checkbox" class="toggle toggle-sm toggle-primary mt-0.5" :checked="view.repeat" data-test-tdx-repeat @change="set({ repeat: ($event.target as HTMLInputElement).checked })" />
-            <span>A re-rolled line can come back as the stat it was <span class="block text-xs opacity-70">The game's text excludes only kept (locked) substats; nothing more is published. Off reads it the other way. Either way each stat is taken as equally likely: the game publishes the odds of the values only.</span></span>
+            <span>A re-rolled line can come back as the stat it was <span class="block text-xs text-base-content/75">The game's text excludes only kept (locked) substats; nothing more is published. Off reads it the other way. Either way each stat is taken as equally likely: the game publishes the odds of the values only.</span></span>
           </label>
           <label class="flex cursor-pointer items-start gap-2 py-1">
             <input type="checkbox" class="toggle toggle-sm toggle-primary mt-0.5" :checked="view.keepEr" data-test-tdx-keep-er @change="set({ keepEr: ($event.target as HTMLInputElement).checked })" />
-            <span>Keep Energy Regen where the app knows no need <span class="block text-xs opacity-70">On, the safe choice: for a resonator in no saved team and no team you play the app cannot tell how much Energy Regen their rotation needs, so their Energy Regen lines are kept, as on the Re-roll tab. Off: a plan may re-roll such a line, and says so. Marking the team you play them in (under "Which team do you play them in?" here, or on the Energy check), or saving it, tells the app their need for good.</span></span>
+            <span>Keep Energy Regen where the app knows no need <span class="block text-xs text-base-content/75">On, the safe choice: for a resonator in no saved team and no team you play the app cannot tell how much Energy Regen their rotation needs, so their Energy Regen lines are kept, as on the Re-roll tab. Off: a plan may re-roll such a line, and says so. Marking the team you play them in (under "Which team do you play them in?" here, or on the Energy check), or saving it, tells the app their need for good.</span></span>
           </label>
         </div>
         </details>
@@ -222,16 +222,16 @@
             </li>
           </ol>
         </template>
-        <p class="mt-2 text-xs opacity-70">Tries on one echo keep the same lines. After a re-roll you keep, update the echo here and look again.</p>
+        <p class="mt-2 text-xs text-base-content/75">Tries on one echo keep the same lines. After a re-roll you keep, update the echo here and look again.</p>
       </section>
 
       <!-- the ranking -->
       <section id="tdx-ranking" ref="rankingBox" tabindex="-1" class="tdx-anchor" aria-label="Transducer ranking" data-test-tdx-ranking>
         <div class="mb-2 flex flex-wrap items-baseline gap-x-2 text-sm">
           <h3 class="font-semibold">Ranking</h3>
-          <span class="text-xs opacity-70">{{ payingCount }} of {{ rows.length }} echoes worth a Transducer under these filters</span>
+          <span class="text-xs text-base-content/75">{{ payingCount }} of {{ rows.length }} echoes worth a Transducer under these filters</span>
         </div>
-        <p v-if="!rows.length" class="rounded-box border border-dashed border-base-300 px-4 py-6 text-center text-sm opacity-70" data-test-tdx-no-rows>
+        <p v-if="!rows.length" class="rounded-box border border-dashed border-base-300 px-4 py-6 text-center text-sm text-base-content/75" data-test-tdx-no-rows>
           {{ noRowsText(running, view.who, view.character ? 0 : supports.length) }}
         </p>
         <ol class="space-y-2">
@@ -256,7 +256,7 @@
                   :aria-label="`Every plan for ${characterName(row.advice.characterId)}'s ${echoName(row.advice.echo)}`"
                   data-test-tdx-row-toggle
                   @click="openKey = openKey === row.key ? null : row.key">
-                  <span class="text-xs opacity-70 max-sm:hidden">Plans</span>
+                  <span class="text-xs text-base-content/75 max-sm:hidden">Plans</span>
                   <svg viewBox="0 0 24 24" class="size-4 opacity-70" :class="openKey === row.key && 'rotate-180'" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
                 </button>
               </div>
@@ -281,10 +281,10 @@
               </p>
               <p v-if="row.erUnknown" class="el-er-short mt-1 text-xs" data-test-tdx-row-er>Re-rolls Energy Regen: the app knows no Energy Regen need for {{ characterName(row.advice.characterId) }} (in no saved team and no team you play).</p>
               <p v-else-if="rerollsFreeEr(row.advice, row.plan)" class="mt-1 text-xs opacity-80" data-test-tdx-row-er-free>Re-rolls Energy Regen: the teams you save or play ask none of {{ characterName(row.advice.characterId) }}, so the line counts for its damage alone.</p>
-              <p v-else-if="keptErText(row.advice)" class="mt-1 text-xs opacity-70" data-test-tdx-row-er-kept>{{ keptErText(row.advice) }}</p>
-              <p v-else-if="neededErText(row.advice)" class="mt-1 text-xs opacity-70" data-test-tdx-row-er-needed>{{ neededErText(row.advice) }}</p>
+              <p v-else-if="keptErText(row.advice)" class="mt-1 text-xs text-base-content/75" data-test-tdx-row-er-kept>{{ keptErText(row.advice) }}</p>
+              <p v-else-if="neededErText(row.advice)" class="mt-1 text-xs text-base-content/75" data-test-tdx-row-er-needed>{{ neededErText(row.advice) }}</p>
               <p v-if="shortErText(row.advice)" class="el-er-short mt-1 text-xs" data-test-tdx-row-er-short>{{ shortErText(row.advice) }}</p>
-              <p v-if="row.pays && critRerollText(row)" class="mt-1 text-xs opacity-70" data-test-tdx-row-crit>{{ critRerollText(row) }}</p>
+              <p v-if="row.pays && critRerollText(row)" class="mt-1 text-xs text-base-content/75" data-test-tdx-row-crit>{{ critRerollText(row) }}</p>
               <EchoLabRerollLogButton :advice="row.advice" :plan="row.plan" />
             </div>
             <div v-if="openKey === row.key" class="border-t border-base-200 px-3 pb-3 pt-2 text-xs" data-test-tdx-row-detail>

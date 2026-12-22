@@ -77,7 +77,7 @@
               <input v-model="state.options.sources[s.id]" type="checkbox" class="checkbox checkbox-xs" :data-test-echo-plan-source="s.id" />
               {{ s.label }}
             </label>
-            <span v-if="loading" class="flex items-center gap-1 text-xs opacity-60" data-test-echo-plan-loading>
+            <span v-if="loading" class="flex items-center gap-1 text-xs text-base-content/75" data-test-echo-plan-loading>
               <span class="loading loading-spinner loading-xs"></span> loading presets…
             </span>
           </div>
@@ -166,7 +166,7 @@
           </section>
         </template>
 
-        <div v-if="!shownTodo.length && !shownDone.length && !shownOff.length" class="mt-3 rounded-box border border-dashed border-base-300 px-4 py-8 text-center text-sm opacity-70" data-test-echo-plan-none>
+        <div v-if="!shownTodo.length && !shownDone.length && !shownOff.length" class="mt-3 rounded-box border border-dashed border-base-300 px-4 py-8 text-center text-sm text-base-content/75" data-test-echo-plan-none>
           <template v-if="query">No Sonata or character matches “{{ query }}”.</template>
           <template v-else-if="filter === 'todo'">Every Sonata is set in game. </template>
           <template v-else-if="filter === 'changed'">Nothing changed since you set the plan.</template>

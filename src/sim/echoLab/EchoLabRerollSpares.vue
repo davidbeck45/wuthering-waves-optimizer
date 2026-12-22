@@ -1,7 +1,7 @@
 <template>
   <section class="rounded-box border border-base-300 bg-base-100 px-4 py-3" data-test-echo-lab-reroll-spares>
     <h3 class="text-base font-semibold leading-tight">Spare echoes for {{ name }}</h3>
-    <p class="mt-0.5 text-xs leading-snug opacity-75" data-test-echo-lab-reroll-spares-what>
+    <p class="mt-0.5 text-xs leading-snug text-base-content/75" data-test-echo-lab-reroll-spares-what>
       Echoes nobody wears, each in the slot of its cost where it does the most for {{ name }}. Chances and gains are against the echo worn there now: a re-roll on a spare only pays once you equip it.
     </p>
 
@@ -10,7 +10,7 @@
     <template v-else>
       <!-- the sonata filter: an empty pick is every set -->
       <div class="mt-2 flex flex-wrap items-center gap-1.5" role="group" aria-label="Sonata set" data-test-echo-lab-reroll-spares-sets>
-        <span class="mr-0.5 text-[0.65rem] font-semibold uppercase tracking-wide opacity-60">Sonata</span>
+        <span class="mr-0.5 text-xs font-semibold text-base-content/80">Sonata</span>
         <button
           type="button"
           class="btn btn-xs min-h-8 h-8 rounded-full"
@@ -54,9 +54,9 @@
           </span>
           <button type="button" class="btn btn-ghost btn-xs min-h-8 border-base-300" data-test-echo-lab-reroll-spares-stop @click="stop">Stop</button>
         </template>
-        <span v-else-if="shown.length && !toRead.length" class="text-xs opacity-70" data-test-echo-lab-reroll-spares-done>{{ shown.length }} read · {{ summary }}</span>
+        <span v-else-if="shown.length && !toRead.length" class="text-xs text-base-content/75" data-test-echo-lab-reroll-spares-done>{{ shown.length }} read · {{ summary }}</span>
       </div>
-      <p v-if="skippedLine" class="mt-1 text-xs opacity-60" data-test-echo-lab-reroll-spares-skipped>{{ skippedLine }}</p>
+      <p v-if="skippedLine" class="mt-1 text-xs text-base-content/75" data-test-echo-lab-reroll-spares-skipped>{{ skippedLine }}</p>
 
       <div v-if="shownRows.length" class="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-3">
         <article
@@ -69,7 +69,7 @@
           :data-kind="row.kind">
           <div class="mb-2 flex items-start justify-between gap-2">
             <EchoLabEcho :echo="row.echo.echo" :set="row.echo.set" :cost="row.echo.cost" :main="row.echo.main" :rank="row.echo.rank" :lines="row.echo.lines" />
-            <span v-if="row.spare" class="shrink-0 text-right text-[0.65rem] uppercase tracking-wide opacity-60" data-test-echo-lab-reroll-spare-slot>→ {{ slotLabel(row.spare.target.slot) }}</span>
+            <span v-if="row.spare" class="shrink-0 text-right text-xs text-base-content/75" data-test-echo-lab-reroll-spare-slot>→ {{ slotLabel(row.spare.target.slot) }}</span>
           </div>
           <p v-if="row.spare" class="text-xs leading-snug opacity-80" data-test-echo-lab-reroll-spare-replaces>
             Would replace <b>{{ row.spare.replacedEcho ? echoName(row.spare.replacedEcho) : "an empty slot" }}</b> ({{ slotLabel(row.spare.target.slot) }}).
@@ -98,7 +98,7 @@
               <img v-if="substatIcon(l.key)" :src="substatIcon(l.key) ?? undefined" alt="" class="el-icon" loading="lazy" />
               <span class="truncate">{{ lineText(l.key, l.value) }}</span>
             </li>
-            <li class="pt-1 text-xs opacity-60">{{ reading && queued.has(row.echo.echoId) ? "In the queue…" : "Not read yet" }}</li>
+            <li class="pt-1 text-xs text-base-content/75">{{ reading && queued.has(row.echo.echoId) ? "In the queue…" : "Not read yet" }}</li>
           </ul>
         </article>
       </div>

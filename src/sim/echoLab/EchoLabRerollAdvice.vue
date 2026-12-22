@@ -9,9 +9,9 @@
     <!-- table-fixed: the line cell truncates instead of widening the card; below sm Fresh sits under Worth -->
     <table class="reroll__lines w-full table-fixed text-sm">
       <thead>
-        <tr class="text-[0.65rem] uppercase tracking-wide opacity-60">
+        <tr class="text-xs text-base-content/75">
           <th class="pb-1 text-left align-bottom font-semibold">Line</th>
-          <th class="w-[4.1rem] pb-1 text-right align-bottom font-semibold sm:w-[4.75rem]" title="what the build loses without this line">Worth<span class="block font-normal normal-case tracking-normal sm:hidden">fresh</span></th>
+          <th class="w-[4.1rem] pb-1 text-right align-bottom font-semibold sm:w-[4.75rem]" title="what the build loses without this line">Worth<span class="block font-normal sm:hidden">fresh</span></th>
           <th class="w-[4.75rem] pb-1 text-right align-bottom font-semibold max-sm:hidden" title="what a fresh random line in its place is worth on average">Fresh</th>
           <th class="w-[3.2rem] pb-1 text-right align-bottom font-semibold sm:w-[6.25rem]"><span class="sr-only">Advice</span></th>
         </tr>
@@ -28,7 +28,7 @@
             <span class="block">{{ line.worth === null ? "…" : signedPct(line.worth, 2) }}</span>
             <span class="block opacity-60 sm:hidden">{{ line.fresh === null ? "…" : signedPct(line.fresh, 2) }}</span>
           </td>
-          <td class="py-1 pl-2 text-right font-mono text-xs tabular-nums opacity-70 max-sm:hidden">{{ line.fresh === null ? "…" : signedPct(line.fresh, 2) }}</td>
+          <td class="py-1 pl-2 text-right font-mono text-xs tabular-nums text-base-content/75 max-sm:hidden">{{ line.fresh === null ? "…" : signedPct(line.fresh, 2) }}</td>
           <td class="py-1 pl-1 text-right sm:pl-2">
             <!-- the chips follow the plan headlined under the table (planChips): its re-rolled lines, numbered, and its locks -->
             <span v-if="line.chip === 'reroll'" class="el-chip el-chip--reroll max-sm:px-1.5" :title="`Re-roll this line (${ordinal(line.order ?? 1)} of the plan's ${plan?.rerolledFields.length ?? 1})`" :aria-label="`Re-roll, line ${line.order} of the plan`">

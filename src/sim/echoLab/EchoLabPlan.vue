@@ -5,13 +5,13 @@
       <EchoLabPopover id="plan" label="How the Tuner plan is worked out" align="left">
         <p>Every echo you own that has not rolled all five substat lines is rolled out in full (every outcome when there are few enough, else a seeded simulation) and scored by the damage engine on its owner's best rotation: where it sits when someone wears it, else in its most promising owner's slot, as Tune or Feed does.</p>
         <p><b>Expected gain</b> counts a spare echo only when it ends up beating the echo in that slot. The plan goes from the most expected damage per Tuner down, and takes each echo while what is left still pays for it.</p>
-        <ul class="list-disc space-y-1 pl-4 opacity-80">
+        <ul class="list-disc space-y-1 pl-4">
           <li v-for="a in assumptions" :key="a">{{ a }}</li>
         </ul>
       </EchoLabPopover>
     </div>
-    <p class="max-w-3xl text-sm opacity-70" data-test-echo-lab-plan-intro>
-      Type what you have: the plan lists the echoes worth finishing, most damage per Tuner first, until it runs out.
+    <p class="max-w-3xl text-sm text-base-content/75" data-test-echo-lab-plan-intro>
+      Type your Tuners and Echo EXP. The plan lists the echoes worth finishing, most damage per Tuner first, until they run out.
     </p>
 
     <!-- the budget: what the player has, and (optional) what they earn a week -->
@@ -26,7 +26,7 @@
           <input v-model="form.exp" type="number" inputmode="numeric" min="0" step="1000" placeholder="e.g. 300000" class="input input-sm input-bordered w-full min-w-0" data-test-echo-lab-plan-exp @change="save" />
         </label>
       </div>
-      <p class="mt-1.5 text-xs opacity-60">A Premium Sealed Tube is 5,000 EXP. Left blank, EXP is not counted.</p>
+      <p class="mt-1.5 text-xs text-base-content/75">A Premium Sealed Tube is 5,000 EXP. Left blank, EXP is not counted.</p>
       <button type="button" class="btn btn-ghost btn-xs mt-2 -ml-2" :aria-expanded="weeklyOpen" data-test-echo-lab-plan-weekly-toggle @click="weeklyOpen = !weeklyOpen">
         {{ weeklyOpen ? "Hide weekly income" : "Add a weekly income (optional)" }}
       </button>
@@ -41,9 +41,9 @@
             <input v-model="form.weeklyExp" type="number" inputmode="numeric" min="0" step="1000" class="input input-sm input-bordered w-full min-w-0" data-test-echo-lab-plan-weekly-exp @change="save" />
           </label>
         </div>
-        <p class="mt-1.5 text-xs opacity-60">Only what you type here: the plan never guesses your income. With it, the echoes that do not fit now get the week they will.</p>
+        <p class="mt-1.5 text-xs text-base-content/75">Only what you type here: the plan never guesses your income. With it, the echoes that do not fit now get the week they will.</p>
       </div>
-      <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs opacity-60">
+      <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-base-content/75">
         <span>Saved in this browser only.</span>
         <button v-if="hasInput" type="button" class="link" data-test-echo-lab-plan-clear @click="clear">Clear</button>
       </div>
@@ -54,7 +54,7 @@
       <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
         <span class="loading loading-spinner loading-sm text-primary"></span>
         <span class="text-sm font-medium">{{ phaseLabel(status.progress?.phase) }}</span>
-        <span v-if="status.progress?.label" class="truncate text-xs opacity-60">{{ status.progress.label }}</span>
+        <span v-if="status.progress?.label" class="truncate text-xs text-base-content/75">{{ status.progress.label }}</span>
       </div>
     </div>
     <div v-if="!result && !status.running && !status.error" class="flex flex-wrap items-center gap-2 text-sm" data-test-echo-lab-plan-idle>
@@ -73,9 +73,9 @@
           class="min-w-0 rounded-box border border-base-300 bg-base-100 px-3 py-2.5 max-sm:px-2.5 max-sm:py-2"
           :class="{ 'max-sm:col-span-2': k.id === 'now' }"
           :data-test-echo-lab-plan-kpi="k.id">
-          <div class="text-[0.65rem] font-semibold uppercase leading-tight tracking-wide opacity-60">{{ k.label }}</div>
+          <div class="text-xs font-semibold leading-tight text-base-content/80">{{ k.label }}</div>
           <div class="mt-0.5 font-mono text-xl font-bold tabular-nums" data-test-echo-lab-plan-kpi-value>{{ k.value }}</div>
-          <div v-if="k.sub" class="text-xs leading-tight opacity-60">{{ k.sub }}</div>
+          <div v-if="k.sub" class="text-xs leading-tight text-base-content/75">{{ k.sub }}</div>
         </div>
       </div>
       <p v-if="weeklyLine" class="text-sm opacity-80" data-test-echo-lab-plan-weekly-line>{{ weeklyLine }}</p>
@@ -103,10 +103,10 @@
                 <template v-if="step.candidate.kind === 'worn'">Worn by {{ characterName(step.candidate.characterId) }}</template>
                 <template v-else>For {{ characterName(step.candidate.characterId) }}</template>
               </div>
-              <div class="text-xs opacity-60">
+              <div class="text-xs text-base-content/75">
                 {{ slotLabel(step.candidate.slot) }}<template v-if="step.candidate.kind === 'spare' && step.candidate.replacedEcho">, would replace {{ echoName(step.candidate.replacedEcho) }}</template>
               </div>
-              <div class="text-xs opacity-60" data-test-echo-lab-plan-level>+{{ step.candidate.level }} → +25: {{ 5 - step.candidate.lines }} line{{ 5 - step.candidate.lines === 1 ? "" : "s" }} still to roll</div>
+              <div class="text-xs text-base-content/75" data-test-echo-lab-plan-level>+{{ step.candidate.level }} → +25: {{ 5 - step.candidate.lines }} line{{ 5 - step.candidate.lines === 1 ? "" : "s" }} still to roll</div>
             </div>
           </div>
           <dl class="plan-stats mt-2">
@@ -114,14 +114,14 @@
               <dt>Expected gain</dt>
               <dd>
                 <span class="font-mono font-bold tabular-nums el-up" data-test-echo-lab-plan-gain>{{ signedPct(step.candidate.expectedGain, 2) }}</span>
-                <span class="block text-xs opacity-60">+{{ compact(step.candidate.expectedDamage) }} damage per rotation</span>
+                <span class="block text-xs text-base-content/75">+{{ compact(step.candidate.expectedDamage) }} damage per rotation</span>
               </dd>
             </div>
             <div>
               <dt>Cost</dt>
               <dd>
                 <span class="font-mono font-bold tabular-nums" data-test-echo-lab-plan-cost>{{ step.candidate.resources.tuners }} Tuners</span>
-                <span class="block text-xs opacity-60">{{ compact(step.candidate.resources.exp) }} EXP · {{ compact(step.candidate.resources.shellCredits) }} Shell Credits</span>
+                <span class="block text-xs text-base-content/75">{{ compact(step.candidate.resources.exp) }} EXP · {{ compact(step.candidate.resources.shellCredits) }} Shell Credits</span>
               </dd>
             </div>
             <div>
@@ -129,37 +129,37 @@
               <dd>
                 <template v-if="step.candidate.pKeep === null">
                   <span class="font-semibold">Worn</span>
-                  <span class="block text-xs opacity-60">it stays on, so every line counts</span>
+                  <span class="block text-xs text-base-content/75">it stays on, so every line counts</span>
                 </template>
                 <template v-else>
                   <span class="font-mono font-bold tabular-nums" data-test-echo-lab-plan-keep>{{ pct(step.candidate.pKeep, 0) }}</span>
-                  <span class="block text-xs opacity-60">that it beats the echo there now</span>
+                  <span class="block text-xs text-base-content/75">that it beats the echo there now</span>
                 </template>
               </dd>
             </div>
           </dl>
-          <p v-if="step.when.kind !== 'now' && (step.shortTuners || step.shortExp)" class="mt-1.5 text-xs opacity-70" data-test-echo-lab-plan-short>
+          <p v-if="step.when.kind !== 'now' && (step.shortTuners || step.shortExp)" class="mt-1.5 text-xs text-base-content/75" data-test-echo-lab-plan-short>
             Needs {{ shortText(step) }} more than what is left now.
           </p>
         </li>
       </ol>
       <div v-else class="rounded-box border border-dashed border-base-300 px-4 py-8 text-center" data-test-echo-lab-plan-empty>
         <p class="font-medium">Nothing of yours to finish tuning.</p>
-        <p class="mt-1 text-sm opacity-70">Every 5★ echo you own has all five substat lines, or none is worth a Tuner. Your Tuners go into new echoes: see below.</p>
+        <p class="mt-1 text-sm text-base-content/75">Every 5★ echo you own has all five substat lines, or none is worth a Tuner. Your Tuners go into new echoes: see below.</p>
       </div>
 
-      <p v-if="plan.notWorth.length" class="text-xs opacity-70" data-test-echo-lab-plan-notworth>
+      <p v-if="plan.notWorth.length" class="text-xs text-base-content/75" data-test-echo-lab-plan-notworth>
         Not worth a Tuner (feed instead):
         <span v-for="(c, i) in plan.notWorth" :key="c.echoId">{{ echoName(c.echo) }}<template v-if="i < plan.notWorth.length - 1">, </template></span>
       </p>
-      <p v-if="result.leftOut.length" class="text-xs opacity-60" data-test-echo-lab-plan-leftout>
+      <p v-if="result.leftOut.length" class="text-xs text-base-content/75" data-test-echo-lab-plan-leftout>
         Left out: {{ leftOutText }}
       </p>
 
       <!-- a new echo: where it pays most -->
       <div v-if="result.fresh.length" class="space-y-2 pt-2" data-test-echo-lab-plan-fresh>
         <h3 class="text-base font-semibold">Then farm: where a new echo pays most</h3>
-        <p class="max-w-3xl text-sm opacity-70">
+        <p class="max-w-3xl text-sm text-base-content/75">
           A new copy of the echo in that slot (same set, cost and main stat), levelled to +25 with all five lines tuned, against the one there now; most damage per rotation first. One try costs {{ freshCost }}.
         </p>
         <p v-if="freshLine" class="text-sm" data-test-echo-lab-plan-fresh-line>{{ freshLine }}</p>
@@ -172,7 +172,7 @@
               <img :src="portrait(f.characterId)" :alt="characterName(f.characterId)" class="el-portrait size-8" loading="lazy" />
               <div class="min-w-0 leading-tight">
                 <div class="truncate font-semibold">{{ characterName(f.characterId) }} · {{ slotLabel(f.slot) }}</div>
-                <div class="text-xs opacity-60">{{ f.echoCost }}-cost {{ setLabel(f.set) }} · {{ mainLabel(f.main) }} main</div>
+                <div class="text-xs text-base-content/75">{{ f.echoCost }}-cost {{ setLabel(f.set) }} · {{ mainLabel(f.main) }} main</div>
               </div>
             </div>
             <dl class="plan-stats plan-stats--two mt-2">
@@ -184,7 +184,7 @@
                 <dt>Expected gain per try</dt>
                 <dd>
                   <span class="font-mono font-bold tabular-nums el-up">{{ signedPct(f.expectedGain, 2) }}</span>
-                  <span class="block text-xs opacity-60">+{{ compact(f.expectedDamage) }} damage per rotation</span>
+                  <span class="block text-xs text-base-content/75">+{{ compact(f.expectedDamage) }} damage per rotation</span>
                 </dd>
               </div>
             </dl>

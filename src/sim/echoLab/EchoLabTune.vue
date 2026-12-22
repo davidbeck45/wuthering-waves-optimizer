@@ -6,12 +6,12 @@
       <EchoLabPopover id="tune" label="How Tune or Feed is worked out" align="left">
         <p>For an echo with fewer than five substat lines, the lines still to come are rolled out in full: every combination when there are few enough, otherwise a seeded simulation (the same answer every time). Each outcome is scored by the damage engine with the echo in the slot of the character who wears it, or, when nobody wears it, of its most promising owner.</p>
         <p><b>Chance to upgrade</b> is the share of outcomes that beat the echo in that slot today. The bar shows the 10th to 90th percentile of the gain, the tick the median, the diamond the echo as it is now.</p>
-        <ul class="list-disc space-y-1 pl-4 opacity-80">
+        <ul class="list-disc space-y-1 pl-4">
           <li v-for="a in assumptions" :key="a">{{ a }}</li>
         </ul>
       </EchoLabPopover>
       <!-- the bar's legend, on every screen (it used to be desktop-only): the bar is the damage change once tuned -->
-      <div v-if="rows.length" class="flex w-full flex-wrap items-center gap-x-3 gap-y-1 text-xs opacity-70 sm:ml-auto sm:w-auto" data-test-echo-lab-tune-legend>
+      <div v-if="rows.length" class="flex w-full flex-wrap items-center gap-x-3 gap-y-1 text-xs text-base-content/75 sm:ml-auto sm:w-auto" data-test-echo-lab-tune-legend>
         <span class="max-sm:w-full">Damage change once tuned:</span>
         <span class="flex items-center gap-1"><span class="inline-block h-2 w-5 rounded-full bg-primary/45"></span> likely range (10th–90th percentile)</span>
         <span class="flex items-center gap-1"><span class="inline-block h-3 w-[3px] rounded bg-primary"></span> median</span>
@@ -21,7 +21,7 @@
 
     <div v-if="!rows.length && !noSlot.length" class="rounded-box border border-dashed border-base-300 px-4 py-10 text-center" data-test-echo-lab-tune-empty>
       <p class="font-medium">Every echo in your inventory has all five substat lines.</p>
-      <p class="mt-1 text-sm opacity-70">Add echoes you are still levelling to judge them before you spend tuners on them.</p>
+      <p class="mt-1 text-sm text-base-content/75">Add echoes you are still levelling to judge them before you spend tuners on them.</p>
       <RouterLink to="/inventory" class="btn btn-primary btn-sm mt-4">Add or scan echoes</RouterLink>
     </div>
 
@@ -38,10 +38,10 @@
           <img :src="portrait(row.p.characterId)" :alt="characterName(row.p.characterId)" class="el-portrait size-8" loading="lazy" />
           <div class="min-w-0 leading-tight">
             <div class="truncate">{{ characterName(row.p.characterId) }}</div>
-            <div v-if="wornHere(row)" class="truncate text-xs opacity-60" data-test-echo-lab-tune-worn>Worn by {{ characterName(row.p.characterId) }} · {{ slotLabel(row.p.slot).toLowerCase() }}</div>
-            <div v-else class="truncate text-xs opacity-60">vs {{ slotLabel(row.p.slot).toLowerCase() }}<template v-if="replacedName(row)">: {{ replacedName(row) }}</template></div>
+            <div v-if="wornHere(row)" class="truncate text-xs text-base-content/75" data-test-echo-lab-tune-worn>Worn by {{ characterName(row.p.characterId) }} · {{ slotLabel(row.p.slot).toLowerCase() }}</div>
+            <div v-else class="truncate text-xs text-base-content/75">vs {{ slotLabel(row.p.slot).toLowerCase() }}<template v-if="replacedName(row)">: {{ replacedName(row) }}</template></div>
             <!-- judged where it sits, but worth more tuned in another character's slot: that home is named, not hidden -->
-            <div v-if="wornHere(row) && row.potentialElsewhere" class="text-xs opacity-60" data-test-echo-lab-tune-elsewhere>
+            <div v-if="wornHere(row) && row.potentialElsewhere" class="text-xs text-base-content/75" data-test-echo-lab-tune-elsewhere>
               Also: {{ characterName(row.potentialElsewhere.characterId) }} · {{ slotLabel(row.potentialElsewhere.slot).toLowerCase() }} ·
               {{ signedPct(row.potentialElsewhere.expectedUpside, 1) }} expected there
             </div>
@@ -49,11 +49,11 @@
         </div>
         <div class="tune-row__stats grid grid-cols-2 gap-3 text-right sm:grid-cols-[auto_auto]">
           <div>
-            <div class="text-[0.65rem] uppercase tracking-wide opacity-60">Chance to upgrade</div>
+            <div class="text-xs text-base-content/75">Chance to upgrade</div>
             <div class="font-mono text-lg font-bold tabular-nums" data-test-echo-lab-tune-pbeat>{{ pct(row.p.pBeat, 0) }}</div>
           </div>
           <div>
-            <div class="text-[0.65rem] uppercase tracking-wide opacity-60">Expected damage change</div>
+            <div class="text-xs text-base-content/75">Expected damage change</div>
             <div class="font-mono text-lg font-bold tabular-nums" :class="row.p.expectedGain > 0 ? 'el-up' : 'opacity-70'">{{ signedPct(row.p.expectedGain, 1) }}</div>
           </div>
         </div>
@@ -65,7 +65,7 @@
             <div class="el-range__median" :style="{ left: `calc(${at(row.p.p50)} - 1.5px)` }"></div>
             <div class="el-range__now" :style="{ left: at(row.p.current) }"></div>
           </div>
-          <div class="mt-0.5 flex justify-between font-mono text-[0.65rem] tabular-nums opacity-60">
+          <div class="mt-0.5 flex justify-between font-mono text-[0.65rem] tabular-nums text-base-content/75">
             <span>{{ signedPct(row.p.p10) }}</span>
             <span>{{ signedPct(row.p.p90) }}</span>
           </div>
@@ -73,7 +73,7 @@
         <div class="tune-row__verdict flex flex-col items-end text-right">
           <span class="el-chip" :class="`el-chip--${row.p.verdict}`" :data-test-echo-lab-tune-verdict="row.p.verdict">{{ VERDICT_TEXT[row.p.verdict] }}</span>
         </div>
-        <div class="tune-row__cost text-[0.7rem] leading-tight opacity-60" :title="row.p.cost.note">
+        <div class="tune-row__cost text-[0.7rem] leading-tight text-base-content/75" :title="row.p.cost.note">
           To +25: ≈ {{ row.p.cost.tuners }} tuners · {{ compact(row.p.cost.exp) }} EXP <span class="opacity-80">(approx.)</span>
         </div>
       </li>

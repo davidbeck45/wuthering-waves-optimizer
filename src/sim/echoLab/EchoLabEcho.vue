@@ -26,7 +26,7 @@
           :key="n"
           class="h-1 w-3 rounded-full"
           :class="n <= lines ? 'bg-primary' : 'bg-base-300'"></span>
-        <span class="ml-1 text-[0.65rem] opacity-60">{{ lines }}/5</span>
+        <span class="ml-1 text-[0.65rem] text-base-content/75">{{ lines }}/5</span>
       </div>
     </div>
   </div>

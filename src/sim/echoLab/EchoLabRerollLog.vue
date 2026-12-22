@@ -8,19 +8,19 @@
       <p class="mt-1 text-sm opacity-80">The Transducer tries you logged, in this browser, and what they add up to.</p>
 
       <dl class="rlog-totals mt-3 grid grid-cols-1 gap-x-4 gap-y-2 text-sm sm:grid-cols-3" data-test-rlog-totals>
-        <div><dt class="text-xs opacity-70">Transducers spent</dt><dd class="font-semibold" data-test-rlog-spent>{{ totals.transducers }} over {{ totals.tries }} tr{{ totals.tries === 1 ? "y" : "ies" }}</dd></div>
+        <div><dt class="text-xs text-base-content/75">Transducers spent</dt><dd class="font-semibold" data-test-rlog-spent>{{ totals.transducers }} over {{ totals.tries }} tr{{ totals.tries === 1 ? "y" : "ies" }}</dd></div>
         <div>
-          <dt class="text-xs opacity-70">Tries that beat the lines before</dt>
+          <dt class="text-xs text-base-content/75">Tries that beat the lines before</dt>
           <dd class="font-semibold" data-test-rlog-beat>{{ totals.beat }} of {{ totals.compared }}<span class="font-normal opacity-80">; the chances shown then expect about {{ totals.beatExpected.toFixed(1) }}</span></dd>
         </div>
         <div>
-          <dt class="text-xs opacity-70">Gain you kept, added over the echoes (each a share of that resonator's rotation damage)</dt>
+          <dt class="text-xs text-base-content/75">Gain you kept, added over the echoes (each a share of that resonator's rotation damage)</dt>
           <dd class="font-semibold" data-test-rlog-gain>{{ signedPct(totals.gainKept, 2) }}<span class="font-normal opacity-80">; the expected gains shown then, over the same {{ totals.compared }} measured tr{{ totals.compared === 1 ? "y" : "ies" }} kept or discarded (each counting a better result kept, a worse one discarded), add to {{ signedPct(totals.gainExpected, 2) }}</span></dd>
         </div>
       </dl>
 
       <div class="mt-3 rounded-lg bg-base-200 p-3 text-sm" data-test-rlog-rule>
-        <h4 class="text-xs font-semibold uppercase tracking-wider opacity-70">What your log says about the game's rule</h4>
+        <h4 class="text-xs font-semibold text-base-content/80">What your log says about the game's rule</h4>
         <template v-if="rule.verdict === 'seen'">
           <p class="mt-1" data-test-rlog-rule-seen>
             The game lets a re-rolled line come back as the stat it was: seen {{ rule.seen }} time{{ rule.seen === 1 ? "" : "s" }} in your {{ rule.tries }} tr{{ rule.tries === 1 ? "y" : "ies" }}. That is the tab's default.
@@ -48,7 +48,7 @@
         <li v-for="e in shown" :key="e.id" class="rounded-lg border border-base-300 p-3 text-sm" :data-test-rlog-entry="e.id">
           <div class="flex flex-wrap items-baseline justify-between gap-x-3">
             <div class="min-w-0 font-semibold">{{ characterName(e.characterId) }}'s {{ echoName(e.echo) }} <span class="font-normal opacity-70">· {{ slotLabel(e.slot) }}</span></div>
-            <div class="text-xs opacity-70">{{ dateText(e.at) }}</div>
+            <div class="text-xs text-base-content/75">{{ dateText(e.at) }}</div>
           </div>
           <div class="mt-1 text-xs" data-test-rlog-entry-result>
             {{ e.result === "kept" ? "Kept the new lines" : "Discarded them" }}<template v-if="e.undone"> (undone: the echo keeps its old lines)</template> · {{ e.keptFields.length }} line{{ e.keptFields.length === 1 ? "" : "s" }} kept · {{ e.cost }} Transducer{{ e.cost === 1 ? "" : "s" }}
@@ -66,7 +66,7 @@
           </div>
           <p v-if="choiceNote(e, (x) => signedPct(x, 2))" class="mt-1 text-xs font-semibold" :data-test-rlog-entry-note="e.id">{{ choiceNote(e, (x) => signedPct(x, 2)) }}</p>
           <p v-if="pendingWrite(e)" class="mt-1 text-xs" :data-test-rlog-entry-pending="e.id">Not on the echo yet: the page was left (or the echo changed) before the sheet closed, so the new lines were not written.</p>
-          <p v-if="!e.written && e.result === 'kept' && !e.echoId" class="mt-1 text-xs opacity-70">Inside the build, not the inventory: not written here.</p>
+          <p v-if="!e.written && e.result === 'kept' && !e.echoId" class="mt-1 text-xs text-base-content/75">Inside the build, not the inventory: not written here.</p>
           <p v-if="messages.get(e.id)" class="mt-1 text-xs" role="status">{{ messages.get(e.id) }}</p>
           <div class="mt-2 flex flex-wrap gap-2">
             <button v-if="pendingWrite(e)" type="button" class="btn btn-sm min-h-11" :data-test-rlog-entry-write="e.id" @click="doWrite(e.id)">Put the new lines on the echo</button>

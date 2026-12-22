@@ -6,12 +6,12 @@
         <p>For every slot of each built character (a weapon and five echoes), every echo the slot could take is tried: the slot's cost, another copy of the main echo in the main slot, a Sonata that keeps every set bonus the build has, and each main stat that cost can roll. The damage engine scores each one on the character's best rotation.</p>
         <p>The best one is then rolled out as a new echo levelled to +25: each of the 13 substats at every value it can roll is scored exactly on that echo, and five lines are put together over 20,000 seeded tries.</p>
         <p><b>Own gain</b> and <b>team gain</b> count a try only when the new echo beats the one there now. The team figure re-scores the character's strongest team you can field, as My account does.</p>
-        <ul class="list-disc space-y-1 pl-4 opacity-80">
+        <ul class="list-disc space-y-1 pl-4">
           <li v-for="a in assumptions" :key="a">{{ a }}</li>
         </ul>
       </EchoLabPopover>
     </div>
-    <p class="max-w-3xl text-sm opacity-70" data-test-echo-lab-farm-intro>
+    <p class="max-w-3xl text-sm text-base-content/75" data-test-echo-lab-farm-intro>
       What a new echo at +25 would add to each slot, against the one worn there now.
     </p>
     <p class="max-w-3xl text-xs text-base-content/75" data-test-echo-lab-farm-odds>Main-stat drop odds are not modelled: each figure is for an echo that drops with the main stat shown.</p>
@@ -21,8 +21,8 @@
       <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
         <span class="loading loading-spinner loading-sm text-primary"></span>
         <span class="text-sm font-medium">{{ phaseLabel(status.progress?.phase) }}</span>
-        <span v-if="status.progress?.label" class="truncate text-xs opacity-60">{{ status.progress.label }}</span>
-        <span v-if="status.progress" class="ml-auto font-mono text-xs tabular-nums opacity-60">{{ status.progress.done }} / {{ status.progress.total }}</span>
+        <span v-if="status.progress?.label" class="truncate text-xs text-base-content/75">{{ status.progress.label }}</span>
+        <span v-if="status.progress" class="ml-auto font-mono text-xs tabular-nums text-base-content/75">{{ status.progress.done }} / {{ status.progress.total }}</span>
       </div>
       <div v-if="status.progress" class="mt-2 h-1.5 overflow-hidden rounded-full bg-base-300" aria-hidden="true">
         <div class="h-full rounded-full bg-primary transition-[width] duration-200" :style="{ width: `${Math.round((status.progress.done / (status.progress.total || 1)) * 100)}%` }"></div>
@@ -64,8 +64,8 @@
       <p class="text-sm" data-test-echo-lab-farm-try>
         One try, a new 5★ echo levelled from +0 to +25, costs <b>{{ tryCost.tuners }} Tuners</b>, {{ compact(tryCost.exp) }} Echo EXP and {{ compact(tryCost.shellCredits) }} Shell Credits (the game's levelling table).
       </p>
-      <p class="text-xs opacity-60" data-test-echo-lab-farm-meta>
-        {{ result.rows.length }} slots of {{ characters.length }} characters · {{ (result.scorings + result.teamScorings).toLocaleString("en-US") }} engine runs ·
+      <p class="text-xs text-base-content/75" data-test-echo-lab-farm-meta>
+        {{ result.rows.length }} slots of {{ characters.length }} characters ·
         {{ sortBy === "team" ? "team gain first, then the slots without a team figure by their own gain" : "own gain on each character's best rotation" }}
       </p>
 
@@ -73,7 +73,7 @@
         <template v-for="(row, i) in shown" :key="row.key">
           <li v-if="sortBy === 'team' && i === firstWithoutTeam && i > 0" class="col-span-full pt-2" data-test-echo-lab-farm-divider>
             <h3 class="text-sm font-semibold">Without a team figure yet</h3>
-            <p class="text-xs opacity-70">Ranked by their own gain. A slot whose character can field a team gets its figure when you tap "Work it out"; the others say why there is none.</p>
+            <p class="text-xs text-base-content/75">Ranked by their own gain. A slot whose character can field a team gets its figure when you press "Work it out"; the others say why there is none.</p>
           </li>
           <li class="farm-card rounded-box border bg-base-100 px-4 py-3 max-sm:px-3" :class="i === 0 ? 'border-primary/50' : 'border-base-300'" :data-test-echo-lab-farm-row="row.key">
             <!-- who, which slot -->
@@ -82,23 +82,23 @@
               <img :src="portrait(row.characterId)" :alt="characterName(row.characterId)" class="el-portrait size-9" loading="lazy" />
               <div class="min-w-0 flex-1 leading-tight">
                 <div class="truncate font-semibold">{{ characterName(row.characterId) }}</div>
-                <div class="text-xs opacity-60">{{ slotLabel(row.slot) }} · Cost {{ row.target.cost }}</div>
+                <div class="text-xs text-base-content/75">{{ slotLabel(row.slot) }} · Cost {{ row.target.cost }}</div>
               </div>
               <span v-if="i === 0" class="el-chip el-chip--keep shrink-0" data-test-echo-lab-farm-first>Farm first</span>
             </div>
 
             <!-- what to farm, and what is there now -->
             <div class="mt-2 rounded-lg bg-base-200 px-3 py-2" data-test-echo-lab-farm-target>
-              <div class="text-[0.65rem] font-semibold uppercase tracking-wide opacity-60">Farm</div>
+              <div class="text-xs font-semibold text-base-content/80">Farm</div>
               <div class="flex min-w-0 items-center gap-1.5 font-semibold">
                 <img v-if="!row.target.anySet && setIcon(row.target.set)" :src="setIcon(row.target.set)!" alt="" class="size-4 shrink-0" loading="lazy" />
                 <span data-test-echo-lab-farm-main>{{ targetMainText(row.target) }}</span>
               </div>
               <div class="text-sm" data-test-echo-lab-farm-set>{{ targetSetText(row.target) }}</div>
-              <div v-if="!row.target.anySet && row.target.species.length" class="text-xs opacity-70">
+              <div v-if="!row.target.anySet && row.target.species.length" class="text-xs text-base-content/75">
                 {{ row.slot === 0 ? "Another copy of" : "Echoes:" }} {{ speciesText(row.target.species.map(echoName)) }}
               </div>
-              <div class="mt-1 text-xs opacity-70" data-test-echo-lab-farm-now>
+              <div class="mt-1 text-xs text-base-content/75" data-test-echo-lab-farm-now>
                 In the slot now: {{ echoName(row.current.echo) }} · {{ mainLabel(row.current.main) }}<template v-if="!row.sameAsCurrent"> · {{ setLabel(row.current.set) }}</template>
                 <template v-if="row.current.lines < 5"> ({{ row.current.lines }} of 5 lines)</template>
               </div>
@@ -111,23 +111,23 @@
                 <dd>
                   <template v-if="row.team">
                     <span class="font-mono font-bold tabular-nums" :class="row.team.expectedGain > 0 ? 'el-up' : ''" data-test-echo-lab-farm-team-gain>{{ signedPct(row.team.expectedGain, 2) }}</span>
-                    <span class="block text-xs opacity-60">+{{ compact(row.team.expectedDamage) }} team damage per rotation</span>
+                    <span class="block text-xs text-base-content/75">+{{ compact(row.team.expectedDamage) }} team damage per rotation</span>
                   </template>
                   <template v-else-if="teamState(row) === 'running'">
                     <span class="inline-flex items-center gap-1.5 text-xs"><span class="loading loading-spinner loading-xs"></span>Working it out</span>
-                    <span class="block text-xs opacity-60">on their strongest team</span>
+                    <span class="block text-xs text-base-content/75">on their strongest team</span>
                   </template>
                   <template v-else-if="row.teamPending && teamError(row)">
                     <button type="button" class="btn btn-xs" :data-test-echo-lab-farm-team-run="row.key" @click="emit('team', row.characterId, row.slot)">{{ TRY_AGAIN }}</button>
-                    <span class="block text-xs opacity-60" data-test-echo-lab-farm-team-note>{{ teamError(row) }}</span>
+                    <span class="block text-xs text-base-content/75" data-test-echo-lab-farm-team-note>{{ teamError(row) }}</span>
                   </template>
                   <template v-else-if="row.teamPending">
                     <button type="button" class="btn btn-xs" :data-test-echo-lab-farm-team-run="row.key" @click="emit('team', row.characterId, row.slot)">Work it out</button>
-                    <span class="block text-xs opacity-60">on their strongest team (a few seconds)</span>
+                    <span class="block text-xs text-base-content/75">on their strongest team (a few seconds)</span>
                   </template>
                   <template v-else>
                     <span class="font-semibold opacity-70">No figure</span>
-                    <span class="block text-xs opacity-60" data-test-echo-lab-farm-team-note>{{ row.teamNote ?? "not in a team you can field" }}</span>
+                    <span class="block text-xs text-base-content/75" data-test-echo-lab-farm-team-note>{{ row.teamNote ?? "not in a team you can field" }}</span>
                   </template>
                 </dd>
               </div>
@@ -135,14 +135,14 @@
                 <dt>Own gain per try</dt>
                 <dd>
                   <span class="font-mono font-bold tabular-nums" :class="row.expectedGain > 0 ? 'el-up' : ''" data-test-echo-lab-farm-gain>{{ signedPct(row.expectedGain, 2) }}</span>
-                  <span class="block text-xs opacity-60">+{{ compact(row.expectedDamage) }} damage per rotation</span>
+                  <span class="block text-xs text-base-content/75">+{{ compact(row.expectedDamage) }} damage per rotation</span>
                 </dd>
               </div>
               <div>
                 <dt>Chance a new one beats yours (own gain)</dt>
                 <dd>
                   <span class="font-mono font-bold tabular-nums" data-test-echo-lab-farm-chance>{{ chanceText(row) }}</span>
-                  <span class="block text-xs opacity-60">{{ triesText(row.triesPerWin) }}</span>
+                  <span class="block text-xs text-base-content/75">{{ triesText(row.triesPerWin) }}</span>
                 </dd>
               </div>
               <div>
@@ -150,11 +150,11 @@
                 <dd>
                   <template v-if="row.triesPerWin !== null">
                     <span class="font-mono font-bold tabular-nums" data-test-echo-lab-farm-cost>{{ winCost(row).tuners }} Tuners</span>
-                    <span class="block text-xs opacity-60">and {{ compact(winCost(row).exp) }} EXP, on average, every try levelled to +25</span>
+                    <span class="block text-xs text-base-content/75">and {{ compact(winCost(row).exp) }} EXP, on average, every try levelled to +25</span>
                   </template>
                   <template v-else>
                     <span class="font-semibold opacity-70" data-test-echo-lab-farm-cost>—</span>
-                    <span class="block text-xs opacity-60">no try beats it</span>
+                    <span class="block text-xs text-base-content/75">no try beats it</span>
                   </template>
                 </dd>
               </div>
@@ -200,7 +200,7 @@
       <div v-if="sorted.length > shown.length" class="flex justify-center">
         <button type="button" class="btn btn-sm" data-test-echo-lab-farm-more @click="limit += PAGE">Show {{ Math.min(PAGE, sorted.length - shown.length) }} more of {{ sorted.length - shown.length }}</button>
       </div>
-      <p v-if="result.skipped.length" class="text-xs opacity-60" data-test-echo-lab-farm-skipped>
+      <p v-if="result.skipped.length" class="text-xs text-base-content/75" data-test-echo-lab-farm-skipped>
         Left out: <span v-for="(s, i) in result.skipped" :key="`${s.characterId}|${s.slot}`">{{ characterName(s.characterId) }} {{ slotLabel(s.slot).toLowerCase() }} ({{ s.reason }}){{ i < result.skipped.length - 1 ? ", " : "" }}</span>
       </p>
     </template>

@@ -10,10 +10,9 @@
           <li><b>200%, P (perfect):</b> 25 best-tier rolls, each placed where the engine gains most, at most one line of a stat per echo.</li>
         </ul>
         <p>Score = (D − B) / (R − B) below the reference, 1 + (D − R) / (P − R) above it, where D is your build.</p>
-        <p class="opacity-70">Compare builds of one character, not characters with each other. Team buffs are worth nothing to a damage engine, so supports read low. Energy Regen is a floor: up to the need wuwa_calc measures in the character's saved teams and the teams you marked as played (the Energy check) every build scores damage × (1 − ER deficit), and the reference spends its ER rolls there first.</p>
+        <p>Compare builds of one character, not characters with each other. Team buffs are worth nothing to a damage engine, so supports read low. Energy Regen is a floor: up to the need wuwa_calc measures in the character's saved teams and the teams you marked as played (the Energy check) every build scores damage × (1 − ER deficit), and the reference spends its ER rolls there first.</p>
       </EchoLabPopover>
       <div class="ml-auto flex items-center gap-2">
-        <span v-if="status.ms !== null && result && !status.running" class="text-xs opacity-60">{{ status.cached ? "cached" : `${(status.ms / 1000).toFixed(1)} s` }}</span>
         <button type="button" class="btn btn-sm" :disabled="status.running" data-test-echo-lab-benchmark-run @click="emit('run', true)">
           {{ result ? BENCHMARK_AGAIN : "Benchmark all" }}
         </button>
@@ -23,13 +22,13 @@
     <div v-if="status.running" class="rounded-box border border-base-300 bg-base-100 px-4 py-3" data-test-echo-lab-benchmark-progress>
       <div class="mb-1 flex items-center justify-between text-sm">
         <span>Benchmarking {{ status.progress?.label ?? "builds" }}…</span>
-        <span class="font-mono text-xs tabular-nums opacity-60">{{ status.progress?.done ?? 0 }} / {{ status.progress?.total ?? "…" }}</span>
+        <span class="font-mono text-xs tabular-nums text-base-content/75">{{ status.progress?.done ?? 0 }} / {{ status.progress?.total ?? "…" }}</span>
       </div>
       <progress class="progress progress-primary w-full" :value="status.progress?.done ?? 0" :max="status.progress?.total || 1"></progress>
     </div>
     <WorkFailed v-if="status.error" what="The build benchmark" :error="status.error" data-test-echo-lab-benchmark-error @again="emit('run', true)" />
 
-    <div v-if="rows.length" class="bench-row bench-row--axis px-4 font-mono text-[0.65rem] uppercase tracking-wide opacity-60" aria-hidden="true">
+    <div v-if="rows.length" class="bench-row bench-row--axis px-4 font-mono text-xs text-base-content/75" aria-hidden="true">
       <span class="bench-row__who font-sans font-semibold">Character · best rotation</span>
       <span class="bench-row__bar relative flex justify-between">
         <span>B 0%</span><span class="absolute left-1/2 -translate-x-1/2">R 100%</span><span>P 200%</span>
@@ -50,7 +49,7 @@
               <span class="min-w-0 max-w-full truncate font-semibold">{{ characterName(r.characterId) }}</span>
               <EnergyChip v-if="r.erNeed != null" :check="checkOf(r.erNeed, r.erHave)" :character-id="r.characterId" label="ER" mini note="Scores count Energy Regen up to this need (damage × (1 − ER deficit))" data-test-echo-lab-benchmark-er />
             </div>
-            <div class="truncate text-xs opacity-60" :title="r.rotationName">{{ r.rotationName }}</div>
+            <div class="truncate text-xs text-base-content/75" :title="r.rotationName">{{ r.rotationName }}</div>
           </div>
         </div>
         <div class="bench-row__bar min-w-0">
@@ -63,18 +62,18 @@
           <div class="font-mono text-2xl font-extrabold tabular-nums leading-none" :class="`el-score-text--${scoreBand(r.score)}`" data-test-echo-lab-benchmark-score>
             {{ r.score === null ? "—" : pct(r.score, 0) }}
           </div>
-          <div class="mt-1 text-[0.7rem] tabular-nums opacity-60 max-md:hidden">{{ compact(r.D) }} vs R {{ compact(r.R) }}</div>
-          <div v-if="erShort(r)" class="text-[0.7rem] leading-tight opacity-60 max-md:hidden" data-test-echo-lab-benchmark-er-adjusted>ER-adjusted</div>
+          <div class="mt-1 text-[0.7rem] tabular-nums text-base-content/75 max-md:hidden">{{ compact(r.D) }} vs R {{ compact(r.R) }}</div>
+          <div v-if="erShort(r)" class="text-[0.7rem] leading-tight text-base-content/75 max-md:hidden" data-test-echo-lab-benchmark-er-adjusted>ER-adjusted</div>
         </div>
         <!-- phones: the damage line under the bar, in words (beside the score it squeezed the name to "A…") -->
-        <div class="bench-row__dmg text-xs tabular-nums opacity-70 md:hidden" data-test-echo-lab-benchmark-dmg>
+        <div class="bench-row__dmg text-xs tabular-nums text-base-content/75 md:hidden" data-test-echo-lab-benchmark-dmg>
           Your build {{ compact(r.D) }} vs reference {{ compact(r.R) }} per rotation<template v-if="erShort(r)"> (ER-adjusted)</template>
         </div>
         <div v-if="open === r.characterId" class="bench-row__detail cursor-default" @click.stop>
           <!-- below sm each substat takes two lines: its name, then yours · reference · perfect under one header row -->
           <table class="el-spread w-full max-w-3xl text-sm tabular-nums" data-test-echo-lab-benchmark-spread>
             <thead>
-              <tr class="text-[0.65rem] uppercase tracking-wide opacity-60">
+              <tr class="text-xs text-base-content/75">
                 <th class="pb-1 text-left font-semibold">Substat</th>
                 <th class="pb-1 text-right font-semibold">Yours</th>
                 <th class="pb-1 text-right font-semibold">Reference</th>
@@ -90,18 +89,18 @@
                   </span>
                 </td>
                 <td class="py-1 text-right font-mono text-xs">{{ s.yours }}</td>
-                <td class="py-1 text-right font-mono text-xs opacity-70">{{ s.reference }}</td>
-                <td class="py-1 text-right font-mono text-xs opacity-70">{{ s.perfect }}</td>
+                <td class="py-1 text-right font-mono text-xs text-base-content/75">{{ s.reference }}</td>
+                <td class="py-1 text-right font-mono text-xs text-base-content/75">{{ s.perfect }}</td>
               </tr>
             </tbody>
           </table>
-          <p class="mt-2 text-xs opacity-60">
+          <p class="mt-2 text-xs text-base-content/75">
             Rolls × the value of one roll (yours: the average of your lines). Damage per rotation: B {{ compact(r.B) }} · R {{ compact(r.R) }} · P {{ compact(r.P) }} · you {{ compact(r.D) }}<template v-if="erShort(r)">, ER-adjusted (your build is {{ checkOf(r.erNeed, r.erHave).short.toFixed(1) }} points short of its Energy Regen need, so its damage counts about {{ checkOf(r.erNeed, r.erHave).short.toFixed(1) }}% lower)</template>.
           </p>
         </div>
       </li>
     </ul>
-    <div v-if="result?.errors.length" class="text-xs opacity-60">
+    <div v-if="result?.errors.length" class="text-xs text-base-content/75">
       Not benchmarked: <span v-for="(e, i) in result.errors" :key="e.id">{{ characterName(e.id) }} ({{ e.reason }}){{ i < result.errors.length - 1 ? ", " : "" }}</span>
     </div>
   </section>

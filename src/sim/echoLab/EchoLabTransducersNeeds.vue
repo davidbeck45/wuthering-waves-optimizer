@@ -25,7 +25,7 @@
         <p class="text-xs opacity-80">Measure every team your account can field in wuwa_calc: usually a hundred or more, about a tenth of a second each on background workers, so under a minute. The page stays usable meanwhile.</p>
         <button type="button" class="btn btn-sm btn-outline mt-1 tdx-needs__btn" data-test-tdx-needs-scan-start @click="energy.scanAll?.()">Measure the teams I can field</button>
         <p v-if="scan.status === 'error'" class="mt-1 text-xs text-error">Your teams could not be measured. Reload the page to try again.</p>
-        <p v-else-if="scan.status === 'cancelled'" class="mt-1 text-xs opacity-70">Measuring cancelled.</p>
+        <p v-else-if="scan.status === 'cancelled'" class="mt-1 text-xs text-base-content/75">Measuring cancelled.</p>
       </template>
     </div>
 

@@ -5,12 +5,12 @@
       <EchoLabPopover id="sets" label="How the Set lab is worked out" align="left">
         <p>The optimizer answers what you can build from what you own, which depends on what dropped. This answers what a set is worth to the character. The character's five echoes stay exactly as they are. Every Sonata layout the game allows (5-piece, 3 + 2, 2 + 2, the 1-piece and the smaller ones) is put on those same echoes, and the damage engine scores each on the character's best rotation.</p>
         <p><b>Own damage</b> is against the layout worn today, which reads ±0. <b>Team damage</b> re-scores the character's strongest team you can field, as My account does.</p>
-        <ul class="list-disc space-y-1 pl-4 opacity-80">
+        <ul class="list-disc space-y-1 pl-4">
           <li v-for="a in SET_LAB_ASSUMPTIONS" :key="a">{{ a }}</li>
         </ul>
       </EchoLabPopover>
     </div>
-    <p class="max-w-3xl text-sm opacity-70" data-test-echo-lab-sets-intro>
+    <p class="max-w-3xl text-sm text-base-content/75" data-test-echo-lab-sets-intro>
       The echoes this character wears today, with only the set changed.
     </p>
 
@@ -26,14 +26,14 @@
       <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
         <span class="loading loading-spinner loading-sm text-primary"></span>
         <span class="text-sm font-medium" role="status">{{ phaseLabel(status.progress?.phase) }}</span>
-        <span v-if="status.progress" class="ml-auto font-mono text-xs tabular-nums opacity-60">{{ status.progress.done }} / {{ status.progress.total }}</span>
+        <span v-if="status.progress" class="ml-auto font-mono text-xs tabular-nums text-base-content/75">{{ status.progress.done }} / {{ status.progress.total }}</span>
         <button type="button" class="btn btn-ghost btn-xs" data-test-echo-lab-sets-cancel @click="lab.cancelSetLab()">Cancel</button>
       </div>
       <div v-if="status.progress" class="mt-2 h-1.5 overflow-hidden rounded-full bg-base-300" aria-hidden="true">
         <div class="h-full rounded-full bg-primary transition-[width] duration-200" :style="{ width: `${Math.round((status.progress.done / (status.progress.total || 1)) * 100)}%` }"></div>
       </div>
     </div>
-    <div v-if="!result && !status.running && status.cancelled" class="rounded-box border border-dashed border-base-300 px-4 py-6 text-center text-sm opacity-70" data-test-echo-lab-sets-cancelled>
+    <div v-if="!result && !status.running && status.cancelled" class="rounded-box border border-dashed border-base-300 px-4 py-6 text-center text-sm text-base-content/75" data-test-echo-lab-sets-cancelled>
       Cancelled. <button type="button" class="link link-primary" @click="run(true)">Work it out</button>
     </div>
     <WorkFailed v-if="status.error" what="The Set lab" :error="status.error" data-test-echo-lab-sets-error @again="run(true)" />
@@ -44,7 +44,7 @@
         <div class="flex min-w-0 items-center gap-3">
           <img :src="portrait(result.characterId)" alt="" class="el-portrait size-11 shrink-0" />
           <div class="min-w-0 flex-1">
-            <div class="text-[0.65rem] font-semibold uppercase tracking-wide opacity-60">{{ topCaption }}</div>
+            <div class="text-xs font-semibold text-base-content/80">{{ topCaption }}</div>
             <div class="font-semibold leading-snug" data-test-echo-lab-sets-best>{{ top ? rowName(top) : "" }}</div>
           </div>
         </div>
@@ -57,7 +57,7 @@
         <p v-if="floorTop && floorTop.key !== top?.key" class="mt-1 text-sm" data-test-echo-lab-sets-floor-best>
           If no condition holds, the best for their own damage is {{ rowName(floorTop) }}, at {{ signedPct(floorOf(floorTop), 2) }}.
         </p>
-        <p class="mt-1 text-xs opacity-60">Scored on <b>{{ rotationTitle(result.rotationName) }}</b>: {{ compact(result.base) }} average damage per rotation today<template v-if="result.teamName">. Team: {{ teamTitle(result.teamName) }}, {{ compact(result.teamBase ?? 0) }} team damage per rotation</template>.</p>
+        <p class="mt-1 text-xs text-base-content/75">Scored on <b>{{ rotationTitle(result.rotationName) }}</b>: {{ compact(result.base) }} average damage per rotation today<template v-if="result.teamName">. Team: {{ teamTitle(result.teamName) }}, {{ compact(result.teamBase ?? 0) }} team damage per rotation</template>.</p>
         <p v-if="result.pinned" class="mt-1 text-xs" data-test-echo-lab-sets-pinned>You pinned this set bonus in the calculator, so it is your layout here whatever your echoes' Sonatas say.</p>
         <p v-if="fullRow" class="mt-1 text-xs" data-test-echo-lab-sets-full>
           Your calculator has this layout at less than its best: with every condition met it reads <b>{{ signedPct(fullRow.gain, 1) }}</b>. Every other layout is credited with its conditions, so read them against that row too.
@@ -103,15 +103,15 @@
           <span>Only layouts my main echo can carry</span>
         </label>
       </div>
-      <p class="text-xs opacity-60" data-test-echo-lab-sets-meta>
-        {{ result.scored.toLocaleString("en-US") }} layouts scored, {{ result.rows.length }} different results · {{ (result.scorings + result.teamScorings).toLocaleString("en-US") }} engine runs<template v-if="result.refusedCount"> · {{ result.refusedCount }} can't be made at this build's costs</template>
+      <p class="text-xs text-base-content/75" data-test-echo-lab-sets-meta>
+        {{ result.scored.toLocaleString("en-US") }} layouts scored, {{ result.rows.length }} different results<template v-if="result.refusedCount"> · {{ result.refusedCount }} can't be made at this build's costs</template>
       </p>
 
       <ol class="grid grid-cols-1 gap-2 lg:grid-cols-2" data-test-echo-lab-sets-rows>
         <template v-for="(row, i) in shown" :key="row.key">
           <li v-if="sortBy === 'team' && i === firstWithoutTeam && i > 0" class="col-span-full pt-2" data-test-echo-lab-sets-divider>
             <h3 class="text-sm font-semibold">Without a team figure yet</h3>
-            <p class="text-xs opacity-70">Ranked by their own gain.</p>
+            <p class="text-xs text-base-content/75">Ranked by their own gain.</p>
             <button v-if="pendingShown.length" type="button" class="btn btn-xs mt-1" data-test-echo-lab-sets-team-all @click="emitTeams(pendingShown.map((r) => r.key))">Work out these {{ pendingShown.length }}</button>
           </li>
           <li class="rounded-box border bg-base-100 px-4 py-3 max-sm:px-3" :class="row.current ? 'border-primary/50' : 'border-base-300'" :data-test-echo-lab-sets-row="row.key">
@@ -124,7 +124,7 @@
               </span>
               <div class="min-w-0 flex-1 leading-tight max-sm:order-last max-sm:basis-full">
                 <div class="font-semibold" data-test-echo-lab-sets-name>{{ rowName(row) }}</div>
-                <div class="text-xs opacity-60">{{ rowSub(row) }}</div>
+                <div class="text-xs text-base-content/75">{{ rowSub(row) }}</div>
               </div>
               <span v-if="row.current" class="el-chip el-chip--keep shrink-0 max-sm:ml-auto" data-test-echo-lab-sets-yours>Yours</span>
               <span v-else-if="row.yoursFull" class="el-chip el-chip--done shrink-0 max-sm:ml-auto">Yours, at best</span>
@@ -136,19 +136,19 @@
                 <dd>
                   <template v-if="teamOf(row) === 'running'">
                     <span class="inline-flex items-center gap-1.5 text-xs"><span class="loading loading-spinner loading-xs"></span>Working it out</span>
-                    <span class="block text-xs opacity-60">on their strongest team</span>
+                    <span class="block text-xs text-base-content/75">on their strongest team</span>
                   </template>
                   <template v-else-if="row.team">
                     <span class="font-mono font-bold tabular-nums" :class="gainClass(row.team.gain)" data-test-echo-lab-sets-team-gain>{{ signedPct(row.team.gain, 2) }}</span>
-                    <span class="block text-xs opacity-60">{{ signedDamage(row.team.avgDamage - row.team.base) }} team damage per rotation</span>
+                    <span class="block text-xs text-base-content/75">{{ signedDamage(row.team.avgDamage - row.team.base) }} team damage per rotation</span>
                   </template>
                   <template v-else-if="row.teamPending">
                     <button type="button" class="btn btn-xs" :data-test-echo-lab-sets-team-run="row.key" @click="emitTeams([row.key])">{{ teamError(row) ? TRY_AGAIN : "Work it out" }}</button>
-                    <span class="block text-xs opacity-60" data-test-echo-lab-sets-team-note>{{ teamError(row) ?? "on their strongest team" }}</span>
+                    <span class="block text-xs text-base-content/75" data-test-echo-lab-sets-team-note>{{ teamError(row) ?? "on their strongest team" }}</span>
                   </template>
                   <template v-else>
                     <span class="font-semibold opacity-70">No figure</span>
-                    <span class="block text-xs opacity-60" data-test-echo-lab-sets-team-note>{{ row.teamNote ?? "not in a team you can field" }}</span>
+                    <span class="block text-xs text-base-content/75" data-test-echo-lab-sets-team-note>{{ row.teamNote ?? "not in a team you can field" }}</span>
                   </template>
                 </dd>
               </div>
@@ -156,7 +156,7 @@
                 <dt>Own damage vs yours</dt>
                 <dd>
                   <span class="font-mono font-bold tabular-nums" :class="gainClass(row.gain)" data-test-echo-lab-sets-gain>{{ signedPct(row.gain, 2) }}</span>
-                  <span class="block text-xs opacity-60">{{ signedDamage(row.damage) }} damage per rotation</span>
+                  <span class="block text-xs text-base-content/75">{{ signedDamage(row.damage) }} damage per rotation</span>
                 </dd>
               </div>
               <div>
@@ -174,7 +174,7 @@
                 <dt>Healing Bonus</dt>
                 <dd>
                   <span class="font-mono font-bold tabular-nums">{{ pointsText(row.healChange) }}</span>
-                  <span class="block text-xs opacity-60">not in the damage figures</span>
+                  <span class="block text-xs text-base-content/75">not in the damage figures</span>
                 </dd>
               </div>
             </dl>
@@ -194,9 +194,9 @@
               <span class="el-chip el-chip--feed">Needs another main echo</span>
               <span class="mt-1 block">Your {{ echoName(mainSpecies) }} is not in this layout, so these figures keep its buff and hit to show the set alone.<template v-if="row.bestMain"> With {{ echoName(row.bestMain.species) }} in its place: <b>{{ signedPct(row.bestMain.gain, 2) }}</b> own damage (its buff on, the rotation's echo hit as written).</template></span>
             </p>
-            <p v-if="teamNoteOf(row)" class="mt-2 text-xs opacity-70" data-test-echo-lab-sets-reach>{{ teamNoteOf(row) }}</p>
+            <p v-if="teamNoteOf(row)" class="mt-2 text-xs text-base-content/75" data-test-echo-lab-sets-reach>{{ teamNoteOf(row) }}</p>
 
-            <p v-if="ownsNone(row)" class="mt-2 text-xs opacity-70" data-test-echo-lab-sets-unowned>You own none of {{ setList(row) }} yet, so the optimizer has nothing to build this from.</p>
+            <p v-if="ownsNone(row)" class="mt-2 text-xs text-base-content/75" data-test-echo-lab-sets-unowned>You own none of {{ setList(row) }} yet, so the optimizer has nothing to build this from.</p>
             <div class="mt-2 flex flex-wrap items-center gap-2">
               <button
                 v-if="row.parts.length && !row.current && !row.yoursFull && !ownsNone(row)"
@@ -245,7 +245,7 @@
       <div v-if="sorted.length > shown.length" class="flex justify-center">
         <button type="button" class="btn btn-sm" data-test-echo-lab-sets-more @click="limit += PAGE">Show {{ Math.min(PAGE, sorted.length - shown.length) }} more of {{ sorted.length - shown.length }}</button>
       </div>
-      <p v-if="result.refusedCount" class="text-xs opacity-60" data-test-echo-lab-sets-refused>
+      <p v-if="result.refusedCount" class="text-xs text-base-content/75" data-test-echo-lab-sets-refused>
         Left out, because a Sonata counts one echo per name and this build's costs need more than the set has: {{ refusedText }}.
       </p>
     </template>

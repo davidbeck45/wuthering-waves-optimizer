@@ -79,7 +79,7 @@
           <EchoLabPopover id="feed" label="Clearing the feed list in game" align="left">
             <p>Each group is one filter in the game's echo list: <b>Sonata</b> (the set), <b>Cost</b> and <b>Main Stat</b>. Filter, check the echoes against the list, and use them as tuning EXP.</p>
             <p>Feed means no built character gains damage from the echo in any slot it may take (same cost, keeping every active set bonus and any Healing Bonus, at most one ER roll lost), nobody wears it, no saved build holds it, and its substats are below what your builds already wear.</p>
-            <p class="opacity-70">Lock your favourites in game first. Characters you have not built yet are not counted.</p>
+            <p>Lock your favourites in game first. Characters you have not built yet are not counted.</p>
           </EchoLabPopover>
         </span>
         <span class="text-sm">
@@ -103,7 +103,7 @@
           <img v-if="setIcon(g.set)" :src="setIcon(g.set) ?? undefined" :alt="setLabel(g.set)" class="size-5 shrink-0" loading="lazy" />
           <span class="min-w-0 flex-1 leading-tight" :title="`${setLabel(g.set)} · Cost ${g.cost ?? '?'} · ${mainLabel(g.main)}`">
             <span class="block">{{ setLabel(g.set) }}</span>
-            <span class="block text-xs opacity-70" data-test-echo-lab-feed-group-filter>Cost {{ g.cost ?? "?" }} · {{ mainLabel(g.main) }}</span>
+            <span class="block text-xs text-base-content/75" data-test-echo-lab-feed-group-filter>Cost {{ g.cost ?? "?" }} · {{ mainLabel(g.main) }}</span>
           </span>
           <button type="button" class="plus-btn shrink-0" @click="showGroup(g)">Show</button>
         </li>
@@ -163,10 +163,10 @@
                 <img :src="portrait(wearerOf(row)!.characterId)" :alt="characterName(wearerOf(row)!.characterId)" class="el-portrait size-7" loading="lazy" />
                 <div class="min-w-0 leading-tight">
                   <div class="el-owner-name text-sm">{{ noOwnerText(row) }}</div>
-                  <div class="text-xs opacity-60">{{ characterName(wearerOf(row)!.characterId) }}</div>
+                  <div class="text-xs text-base-content/75">{{ characterName(wearerOf(row)!.characterId) }}</div>
                 </div>
               </div>
-              <span v-else class="text-xs opacity-50">{{ noOwnerText(row) }}</span>
+              <span v-else class="text-xs text-base-content/75">{{ noOwnerText(row) }}</span>
             </div>
             <div class="el-cell-worn flex min-w-0 items-center gap-2.5" role="cell">
               <span v-if="row.reason !== 'upgrade'" class="el-reason-card min-w-0 text-xs opacity-60">{{ reasonText(row) }}</span>
@@ -199,16 +199,16 @@
                 <li v-for="o in row.owners" :key="o.characterId" class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 rounded-lg bg-base-100 px-2.5 py-1.5">
                   <img :src="portrait(o.characterId)" alt="" class="el-portrait size-6" loading="lazy" />
                   <span class="font-medium">{{ characterName(o.characterId) }}</span>
-                  <span class="text-xs opacity-60">{{ slotLabel(o.slot) }}<template v-if="o.replacedEcho">, replaces {{ echoName(o.replacedEcho) }}</template></span>
+                  <span class="text-xs text-base-content/75">{{ slotLabel(o.slot) }}<template v-if="o.replacedEcho">, replaces {{ echoName(o.replacedEcho) }}</template></span>
                   <span class="ml-auto text-right tabular-nums" :class="o.gain > 0 ? 'el-up font-semibold' : 'opacity-70'">
                     {{ signedPct(o.gain, 2) }}
-                    <span class="text-xs opacity-70">({{ o.damageGain >= 0 ? "+" : "" }}{{ compact(o.damageGain) }} per rotation)</span>
+                    <span class="text-xs text-base-content/75">({{ o.damageGain >= 0 ? "+" : "" }}{{ compact(o.damageGain) }} per rotation)</span>
                   </span>
-                  <span v-if="Math.abs(o.erChange) > 0.05" class="w-full text-xs opacity-60">Energy Regen {{ o.erChange > 0 ? "+" : "" }}{{ o.erChange.toFixed(1) }}</span>
+                  <span v-if="Math.abs(o.erChange) > 0.05" class="w-full text-xs text-base-content/75">Energy Regen {{ o.erChange > 0 ? "+" : "" }}{{ o.erChange.toFixed(1) }}</span>
                 </li>
               </ul>
             </div>
-            <p class="text-xs opacity-70">
+            <p class="text-xs text-base-content/75">
               {{ slotSentence(row) }}
               <template v-if="row.blocked.set"> Would break an active set bonus on {{ row.blocked.set }} character{{ row.blocked.set === 1 ? "" : "s" }}.</template>
               <template v-if="row.blocked.er"> Would cost {{ row.blocked.er }} character{{ row.blocked.er === 1 ? "" : "s" }} more than one Energy Regen roll.</template>
@@ -224,7 +224,7 @@
           </div>
         </template>
       </div>
-      <div v-if="!filtered.length" class="px-4 py-10 text-center text-sm opacity-70" data-test-echo-lab-no-match>
+      <div v-if="!filtered.length" class="px-4 py-10 text-center text-sm text-base-content/75" data-test-echo-lab-no-match>
         {{ filters.verdict === "upgrade" && !activeBesidesVerdict ? "Every build already wears its best echoes." : "No echo matches these filters." }}
         <button type="button" class="link link-primary" @click="reset">Show every echo</button>
       </div>

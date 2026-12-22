@@ -2,7 +2,7 @@
   <section class="reroll grid grid-cols-1 gap-4 lg:grid-cols-[15rem_minmax(0,1fr)]" data-test-echo-lab-reroll>
     <!-- character picker: a rail on desktop, a wrapping grid of portraits on a phone -->
     <nav class="min-w-0" aria-label="Characters">
-      <div class="mb-2 text-xs font-semibold uppercase tracking-wide opacity-60">Built characters <span class="font-normal normal-case tracking-normal lg:hidden">· swipe for more</span></div>
+      <div class="mb-2 text-xs font-semibold text-base-content/80">Built characters <span class="font-normal lg:hidden">· swipe for more</span></div>
       <ul ref="rail" class="reroll__rail flex gap-1.5 max-lg:-mx-1 max-lg:snap-x max-lg:overflow-x-auto max-lg:px-1 max-lg:py-1 lg:flex-col lg:gap-1">
         <li v-for="c in characters" :key="c.id" class="shrink-0 snap-start">
           <button
@@ -26,22 +26,22 @@
         <img :src="portrait(current.id)" alt="" class="el-portrait size-11" />
         <div class="min-w-0 flex-1">
           <h2 class="text-lg font-semibold leading-tight">{{ characterName(current.id) }}</h2>
-          <p class="text-xs opacity-60 max-sm:line-clamp-2 sm:truncate" :title="current.rotationName">{{ compact(current.base) }} avg per rotation · {{ current.rotationName }}</p>
+          <p class="text-xs text-base-content/75 max-sm:line-clamp-2 sm:truncate" :title="current.rotationName">{{ compact(current.base) }} avg per rotation · {{ current.rotationName }}</p>
         </div>
-        <div v-if="loadingCount" class="flex items-center gap-2 text-xs opacity-70" data-test-echo-lab-reroll-loading>
+        <div v-if="loadingCount" class="flex items-center gap-2 text-xs text-base-content/75" data-test-echo-lab-reroll-loading>
           <span class="loading loading-spinner loading-xs"></span> Simulating {{ loadingCount }} echo{{ loadingCount === 1 ? "" : "es" }}…
         </div>
         <EchoLabPopover id="reroll" label="How the re-roll advice is worked out">
           <p>Each line's <b>worth</b> is the damage the build loses without it. <b>Fresh</b> is what a brand-new random line in its place is worth on average: every open stat at every tier, weighted by Kuro's published tier odds, scored by the damage engine.</p>
           <p>A line worth less than a fresh roll is worth re-rolling. The plans lock the most valuable lines and re-roll the rest; you keep the old lines when the new ones are worse.</p>
-          <ul class="list-disc space-y-1 pl-4 opacity-80">
+          <ul class="list-disc space-y-1 pl-4">
             <li v-for="a in REROLL_ASSUMPTIONS" :key="a">{{ a }}</li>
           </ul>
         </EchoLabPopover>
         <p v-if="erLine" class="w-full text-xs leading-snug" :class="erLine.short ? 'el-er-short' : 'opacity-70'" data-test-echo-lab-reroll-er>
           {{ erLine.text }}<template v-if="erLine.short"> An Energy Regen line the build needs is never re-rolled.</template>
         </p>
-        <p class="w-full text-xs leading-snug opacity-70" data-test-echo-lab-reroll-legend>
+        <p class="w-full text-xs leading-snug text-base-content/75" data-test-echo-lab-reroll-legend>
           <b>Worth</b> = the damage the build loses without that line. <b>Fresh</b> = what a new random line in its place adds on average. The chips follow the plan under each echo: <b>Re-roll</b> marks the lines it replaces, <b>Lock</b> the ones it keeps. A plan can re-roll a line worth a little more than a fresh roll when locking it too would cost another Transducer.
         </p>
         <p class="w-full text-xs leading-snug">
@@ -60,14 +60,14 @@
           <div class="mb-2 flex items-start justify-between gap-2">
             <EchoLabEcho :echo="slot.echo" :set="slot.set" :cost="slot.cost" :main="slot.main" :rank="slot.rank" :lines="slot.lines.length" />
             <div class="flex shrink-0 flex-col items-end gap-1">
-              <span class="text-[0.65rem] uppercase tracking-wide opacity-60">{{ slotLabel(slot.slot) }}</span>
+              <span class="text-xs text-base-content/75">{{ slotLabel(slot.slot) }}</span>
               <span v-if="slot.slot === firstSlot" class="el-chip el-chip--reroll" data-test-echo-lab-reroll-first>Re-roll first</span>
             </div>
           </div>
 
           <EchoLabRerollAdvice :lines="slot.lines" :advice="adviceOf(slot.slot)" />
         </article>
-        <article v-for="n in emptySlots" :key="`empty-${n}`" class="grid place-items-center rounded-box border border-dashed border-base-300 p-6 text-sm opacity-60">Empty slot</article>
+        <article v-for="n in emptySlots" :key="`empty-${n}`" class="grid place-items-center rounded-box border border-dashed border-base-300 p-6 text-sm text-base-content/75">Empty slot</article>
       </div>
 
       <!-- (2026-12-01) the echoes nobody wears, judged on this resonator: filter by sonata set, read, re-roll -->

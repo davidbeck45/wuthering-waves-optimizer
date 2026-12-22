@@ -20,14 +20,14 @@
 
     <div class="px-3 pb-3">
       <div class="flex items-start justify-between gap-3">
-        <p class="min-w-0 text-xs opacity-60" data-test-echo-lab-engine-rotation>
+        <p class="min-w-0 text-xs text-base-content/75" data-test-echo-lab-engine-rotation>
           <template v-if="view">On {{ view.rotationName }} · level 100, 20% RES</template>
           <template v-else>Best rotation · level 100, 20% RES</template>
         </p>
         <RouterLink :to="labLink" class="link link-primary shrink-0 text-xs no-underline hover:underline" data-test-echo-lab-engine-link>Echo Lab ›</RouterLink>
       </div>
 
-      <p v-if="error" class="mt-2 text-xs opacity-70" data-test-echo-lab-engine-error>{{ error }}</p>
+      <p v-if="error" class="mt-2 text-xs text-base-content/75" data-test-echo-lab-engine-error>{{ error }}</p>
 
       <div v-else-if="!view" class="mt-3 grid grid-cols-1 gap-3" aria-hidden="true">
         <div class="skeleton h-24 rounded-lg"></div>
@@ -39,30 +39,30 @@
         <!-- benchmark -->
         <div class="rounded-lg bg-base-100 px-3 py-2" data-test-echo-lab-engine-benchmark>
           <div class="flex items-baseline justify-between gap-2">
-            <span class="text-[0.65rem] font-semibold uppercase tracking-wide opacity-60">Benchmark</span>
+            <span class="text-xs font-semibold text-base-content/80">Benchmark</span>
             <span v-if="score !== null" class="font-mono text-2xl font-extrabold tabular-nums leading-none" :class="`el-score-text--${scoreBand(score)}`" data-test-echo-lab-engine-score>{{ pct(score, 0) }}</span>
-            <span v-else class="text-xs opacity-60">—</span>
+            <span v-else class="text-xs text-base-content/75">—</span>
           </div>
           <div v-if="score !== null" class="el-score-track mt-2" role="meter" :aria-valuenow="Math.round(score * 100)" aria-valuemin="0" aria-valuemax="200" aria-label="Benchmark score">
             <div class="el-score-fill" :class="`el-score-fill--${scoreBand(score)}`" :style="{ width: `${(score / 2) * 100}%` }"></div>
             <div class="el-score-mark" style="left: 50%"></div>
           </div>
-          <p class="mt-1 text-[0.7rem] leading-snug opacity-60">{{ score !== null ? "100% = a realistic spread, 200% = perfect rolls" : view.benchmarkNote }}</p>
+          <p class="mt-1 text-[0.7rem] leading-snug text-base-content/75">{{ score !== null ? "100% = a realistic spread, 200% = perfect rolls" : view.benchmarkNote }}</p>
           <p v-if="erLine" class="mt-1 text-[0.7rem] leading-snug" :class="erLine.short ? 'el-er-short' : 'opacity-70'" data-test-echo-lab-engine-er>{{ erLine.text }}</p>
-          <p v-if="score !== null" class="mt-1 text-[0.7rem] leading-snug opacity-60" data-test-echo-lab-engine-vs-build-score>Not the Build Score above: that rates substats against a weight table, this runs the damage engine on your best rotation.</p>
+          <p v-if="score !== null" class="mt-1 text-[0.7rem] leading-snug text-base-content/75" data-test-echo-lab-engine-vs-build-score>Not the Build Score above: that rates substats against a weight table, this runs the damage engine on your best rotation.</p>
         </div>
 
         <!-- re-roll first: the same pick as the Echo Lab's re-roll tab -->
         <div class="rounded-lg bg-base-100 px-3 py-2" data-test-echo-lab-engine-reroll>
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[0.65rem] font-semibold uppercase tracking-wide opacity-60">Re-roll first</span>
-            <span v-if="reroll.running" class="flex items-center gap-1.5 text-[0.7rem] tabular-nums opacity-60" data-test-echo-lab-engine-reroll-loading>
+            <span class="text-xs font-semibold text-base-content/80">Re-roll first</span>
+            <span v-if="reroll.running" class="flex items-center gap-1.5 text-[0.7rem] tabular-nums text-base-content/75" data-test-echo-lab-engine-reroll-loading>
               <span class="loading loading-spinner loading-xs"></span>Simulating echo {{ Math.min(reroll.done + 1, reroll.total) }} of {{ reroll.total }}
             </span>
           </div>
           <div v-if="first" class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1.5">
             <EchoLabEcho :echo="first.echo" :subtitle="false" :lines="null" />
-            <span class="text-xs opacity-60">{{ slotLabel(first.slot) }}<template v-if="first.worth !== null"> · substats add {{ signedPct(first.worth, 1) }}</template></span>
+            <span class="text-xs text-base-content/75">{{ slotLabel(first.slot) }}<template v-if="first.worth !== null"> · substats add {{ signedPct(first.worth, 1) }}</template></span>
             <span v-for="l in first.lines" :key="l.field" class="el-chip el-chip--reroll" data-test-echo-lab-engine-reroll-line>Re-roll {{ lineText(l.key, l.value) }}</span>
             <span v-if="first.plan" class="w-full text-xs tabular-nums opacity-80">
               {{ first.plan.locks ? `Lock ${first.plan.locks}, re-roll ${first.plan.rerolledFields.length}` : `Re-roll all ${first.plan.rerolledFields.length}` }}:
@@ -70,7 +70,7 @@
               {{ first.plan.cost }} Transducer{{ first.plan.cost === 1 ? "" : "s" }} a try
             </span>
           </div>
-          <p v-else-if="!reroll.running" class="mt-1 text-xs opacity-70" data-test-echo-lab-engine-reroll-none>{{ rerollNote }}</p>
+          <p v-else-if="!reroll.running" class="mt-1 text-xs text-base-content/75" data-test-echo-lab-engine-reroll-none>{{ rerollNote }}</p>
           <div v-else class="skeleton mt-1 h-10 rounded-lg" aria-hidden="true"></div>
         </div>
 

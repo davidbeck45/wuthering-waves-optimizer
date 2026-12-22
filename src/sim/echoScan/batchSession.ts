@@ -89,6 +89,7 @@ interface SaveWatch {
 
 let expected: ExpectedSave[] = [];
 let saved = 0;
+// eslint-disable-next-line no-unused-vars -- the parameters of a function type
 let inInventory: (key: string) => boolean = () => false;
 let unwatch: (() => void) | null = null;
 let settle: ReturnType<typeof setTimeout> | null = null;
@@ -105,6 +106,7 @@ function finish(itemId: string): void {
  * The rows handed to the importer, which may still ask about duplicates, save some, or be cancelled. Each row leaves
  * the table when the inventory saves its echo, and only then is its photo marked.
  */
+// eslint-disable-next-line no-unused-vars -- the parameters of a function type
 export function expectSaves(rows: ExpectedSave[], store: SaveWatch, keyOf: (echo: unknown) => string, isInInventory: (key: string) => boolean): void {
   endImport();
   expected = rows;

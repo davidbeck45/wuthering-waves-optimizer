@@ -21,7 +21,7 @@
         <h3 class="truncate text-sm font-semibold" :title="card.name">{{ card.name }}</h3>
         <span v-if="progress.isNew" class="ep-badge ep-badge--new">New</span>
       </div>
-      <p class="truncate text-xs opacity-60">{{ compactLine }}</p>
+      <p class="truncate text-xs text-base-content/75">{{ compactLine }}</p>
     </div>
     <label
       v-if="progress.status !== 'idle'"
@@ -33,7 +33,7 @@
         :checked="progress.status === 'done'"
         :data-test-echo-plan-done="card.set"
         @change="emit('toggle-done', card.set)" />
-      <span class="text-[0.65rem] font-semibold leading-tight opacity-70">Done</span>
+      <span class="text-[0.65rem] font-semibold leading-tight text-base-content/75">Done</span>
     </label>
     <button
       type="button"
@@ -66,7 +66,7 @@
           <span v-if="card.state === 'thrown'" class="ep-badge ep-badge--thrown" title="Nobody on your roster uses this Sonata">Discard all</span>
           <span v-if="card.state === 'off'" class="ep-badge ep-badge--muted">No plan</span>
         </div>
-        <p v-if="card.appName" class="text-xs opacity-60">“{{ card.appName }}” in the calculator</p>
+        <p v-if="card.appName" class="text-xs text-base-content/75">“{{ card.appName }}” in the calculator</p>
         <div class="mt-1.5 flex min-w-0 items-center gap-2">
           <div v-if="card.characters.length" class="flex shrink-0 -space-x-1.5" :title="whoTitle">
             <img
@@ -101,7 +101,7 @@
             :checked="progress.status === 'done'"
             :data-test-echo-plan-done="card.set"
             @change="emit('toggle-done', card.set)" />
-          <span class="text-[0.65rem] font-semibold leading-tight opacity-70">Done</span>
+          <span class="text-[0.65rem] font-semibold leading-tight text-base-content/75">Done</span>
         </label>
         <button v-if="expanded" type="button" class="btn btn-ghost btn-xs" :aria-label="`Hide the ${card.name} grid`" data-test-echo-plan-collapse @click="expanded = false">Hide</button>
       </div>
@@ -114,7 +114,7 @@
       <template v-if="progress.nowKept.length"> lock {{ labelsOf(progress.nowKept) }}.</template>
       <template v-if="progress.nowDiscarded.length"> discard {{ labelsOf(progress.nowDiscarded) }}.</template>
     </p>
-    <p v-else-if="card.state === 'off'" class="mx-3 mb-2 text-xs opacity-70">
+    <p v-else-if="card.state === 'off'" class="mx-3 mb-2 text-xs text-base-content/75">
       Nobody on your roster uses this Sonata, so it has no plan and the game leaves its echoes alone. Press a main stat to lock or
       discard it anyway.
     </p>

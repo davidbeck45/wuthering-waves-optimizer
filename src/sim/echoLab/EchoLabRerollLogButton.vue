@@ -6,20 +6,20 @@
            sheet, and their closed sheets were three quarters of the tab's elements (3,045 of 4,072 on a 24-resonator account) -->
       <div v-if="shown" class="modal-box rlog-sheet max-h-[90dvh] max-w-lg p-0">
         <header class="border-b border-base-300 px-4 pb-3 pt-4">
-          <div class="text-xs font-semibold uppercase tracking-wider opacity-60">{{ characterName(advice.characterId) }} · {{ slotLabel(advice.slot) }}</div>
+          <div class="text-xs font-semibold text-base-content/80">{{ characterName(advice.characterId) }} · {{ slotLabel(advice.slot) }}</div>
           <h2 :id="titleId" class="text-lg font-bold leading-tight">Log a re-roll of {{ echoName(advice.echo) }}</h2>
-          <p class="mt-1 text-xs opacity-75">What the game showed after your Transducer: the log keeps it, and a result you kept updates the echo here.</p>
+          <p class="mt-1 text-xs text-base-content/75">What the game showed after your Transducer: the log keeps it, and a result you kept updates the echo here.</p>
         </header>
 
         <div v-if="!done" class="space-y-3 px-4 py-3 text-sm">
           <fieldset>
-            <legend class="mb-1 text-xs font-semibold uppercase tracking-wider opacity-60">Lines you kept (locked in the game)</legend>
+            <legend class="mb-1 text-xs font-semibold text-base-content/80">Lines you kept (locked in the game)</legend>
             <div class="flex flex-wrap gap-1.5">
               <button
                 v-for="l in before"
                 :key="l.field"
                 type="button"
-                class="btn btn-sm min-h-11 h-auto py-1 normal-case"
+                class="btn btn-sm min-h-11 h-auto py-1"
                 :class="kept.has(l.field) ? 'btn-primary' : 'btn-ghost border-base-300'"
                 :aria-pressed="kept.has(l.field)"
                 :disabled="!kept.has(l.field) && kept.size >= 4"
@@ -28,13 +28,13 @@
                 {{ kept.has(l.field) ? "Kept" : "Re-rolled" }}: {{ lineText(l.key, l.value) }}
               </button>
             </div>
-            <p class="mt-1 text-xs opacity-75" data-test-rlog-cost>{{ kept.size }} line{{ kept.size === 1 ? "" : "s" }} kept: {{ cost }} Transducer{{ cost === 1 ? "" : "s" }} this try (the game's rule). At most four can be kept.</p>
+            <p class="mt-1 text-xs text-base-content/75" data-test-rlog-cost>{{ kept.size }} line{{ kept.size === 1 ? "" : "s" }} kept: {{ cost }} Transducer{{ cost === 1 ? "" : "s" }} this try (the game's rule). At most four can be kept.</p>
           </fieldset>
 
           <fieldset>
-            <legend class="mb-1 text-xs font-semibold uppercase tracking-wider opacity-60">What the game showed for each re-rolled line</legend>
+            <legend class="mb-1 text-xs font-semibold text-base-content/80">What the game showed for each re-rolled line</legend>
             <div v-for="l in rerolled" :key="l.field" class="mb-2 rounded-lg bg-base-200 p-2" :data-test-rlog-line="l.field">
-              <div class="mb-1 text-xs opacity-75">In place of {{ lineText(l.key, l.value) }}</div>
+              <div class="mb-1 text-xs text-base-content/75">In place of {{ lineText(l.key, l.value) }}</div>
               <div class="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-2">
                 <label class="min-w-0">
                   <span class="sr-only">New stat in place of {{ lineText(l.key, l.value) }}</span>
@@ -61,7 +61,7 @@
             <button type="button" class="btn btn-primary min-h-11" :disabled="!valid || saving" data-test-rlog-save="kept" @click="submit('kept')">I kept the new lines</button>
             <button type="button" class="btn min-h-11" :disabled="!valid || saving" data-test-rlog-save="discarded" @click="submit('discarded')">I discarded them</button>
           </div>
-          <p v-if="saving" class="text-xs opacity-75" aria-live="polite">Measuring the new lines with the damage engine…</p>
+          <p v-if="saving" class="text-xs text-base-content/75" aria-live="polite">Measuring the new lines with the damage engine…</p>
         </div>
 
         <div v-else class="space-y-2 px-4 py-3 text-sm" data-test-rlog-done aria-live="polite">

@@ -2,7 +2,7 @@
 // the grid (plan.ts), the progress against what the player ticked (diff.ts), and the saved state (storage.ts),
 // written back on every change. The work is a few milliseconds on a 40-character account, so it stays on the main
 // thread; the only wait is the preset chunks, fetched once per character.
-import { computed, onScopeDispose, reactive, ref, shallowRef, toRaw, watch } from "vue";
+import { computed, reactive, ref, shallowRef, toRaw, watch } from "vue";
 import { useCharacterStore } from "../../stores/character";
 import { useInventoryStore } from "../../stores/inventory";
 import { updateEntries } from "../../content/updates";
@@ -13,6 +13,7 @@ import { currentSetKeys, planProgress, snapshotOf } from "./diff";
 import { buildPlan, planText, type Verdict } from "./plan";
 import { loadSources, type LoadedSources } from "./sources";
 import { mergeStates, sameContent } from "./mergeState";
+import { followStorage } from "../storage/followStorage";
 import { STORAGE_KEY, cleanCode, loadState, readSaved, restoreTicks, saveState, ticksOf, type EchoPlanState, type ServerId, type TickSnapshot } from "./storage";
 import { collectWants } from "./wants";
 
@@ -51,14 +52,8 @@ export function useEchoPlan() {
     if (storageOk.value) base = copyOf(state);
   }
   watch(state, save, { deep: true });
-  // another tab ticked a card: show it here too
-  const onStorage = (event: StorageEvent): void => {
-    if (event.key === STORAGE_KEY) adoptSaved();
-  };
-  if (typeof window !== "undefined") {
-    window.addEventListener("storage", onStorage);
-    onScopeDispose(() => window.removeEventListener("storage", onStorage));
-  }
+  // another tab ticked a card, or this one was frozen while it did: show it here too
+  if (typeof window !== "undefined") followStorage(STORAGE_KEY, adoptSaved);
 
   const characters = computed(() => ((characterStore.characters ?? {}) as Characters));
   const inventoryEchoes = computed(() => ((inventoryStore.echoes ?? []) as Array<Record<string, unknown>>));
