@@ -1,6 +1,6 @@
 // Wuthering Tools+: Back with the Ask sheet open on a phone closes the sheet and stays on the page, on a real router (it
 // is a section, not a <dialog>, so no close watcher takes the gesture: Back left /account for the page before).
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMemoryHistory, createRouter, type Router } from "vue-router";
 import { installAskBackGuard, installSheetBackGuard } from "./askBackGuard";
 
@@ -63,6 +63,13 @@ describe("Back and the Ask sheet", () => {
     await done;
     expect(closes).toBe(0);
     expect(router.currentRoute.value.path).toBe("/today");
+  });
+
+  it("puts one listener on the router's history for all guards ever made: the router keeps each of them, and the page behind it", () => {
+    const other = createRouter({ history: createMemoryHistory(), routes: [{ path: "/", component: page }] });
+    const listen = vi.spyOn(other.options.history, "listen");
+    for (let visit = 0; visit < 5; visit++) installAskBackGuard(other, { sheetOpen: () => false, close: () => undefined })();
+    expect(listen).toHaveBeenCalledTimes(1);
   });
 
   it("lets a link inside the sheet navigate: only Back closes it", async () => {

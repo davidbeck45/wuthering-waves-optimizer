@@ -4151,7 +4151,7 @@ say or keep what it already knew.
 | `useBuildAccount.ts` | **The teams you chose outlive a reload:** `wtplus:buildAccount:choice:v1` holds the order and weights. A team that is gone is dropped, none left is the default |
 | `account/echoCheck.ts`, `ownUpgrades.ts`, `investPlan.ts` `rankedTeamImpact`, `BuildTeamView.vue` | **The page a row opens prints the row's figure.** A preset has no saved rotation, so the review had no team total and a +8.8 % team row opened a page showing only wuwa_calc's −1.7 %. The row's link names the team it was scored on (`?rankedTeam=`), and the review scores that team before and with the new build by the row's own rule: the tile "Team on My account". wuwa_calc's tile stays beside it: they are two engines and can disagree, both labelled |
 | `echoLab/EchoLabSets.vue`, `setLabView.ts` `setsNotOwned` | **No filter that finds nothing.** A layout of sets you own none of goes to Farm next and says why, so a saved filter is never swapped for an empty one. A layout with one set missing still filters, and the confirm says which set the optimizer can't use |
-| `shell/askBackGuard.ts` | **Back closes the Ask sheet on a phone** and stays: it is a section, so no close watcher takes the gesture. A guard on the router aborts that one Back, which puts the address back. A link in the sheet is a push and goes on; the side panel on a wide screen leaves Back to the page |
+| `shell/askBackGuard.ts` | **Back closes the Ask sheet on a phone** and stays: it is a section, so no close watcher takes the gesture. A guard on the router aborts that one Back, which puts the address back. A link in the sheet is a push and goes on; the side panel on a wide screen leaves Back to the page. All guards share one listener on the router's history: vue-router keeps every listener it is given until the app is closed, so one per guard kept each page that installed one in memory, visit after visit (2026-12-21) |
 | `shell/paletteItems.ts`, `paletteCommands.ts` | **A title beats a keyword for two or more words** (`TITLE_BONUS`), and the "reads as a title" test looks at every row, not only the best: "which set" opens the command, not Ask. One word stays with the keywords. "Set lab" is a section row; "Cost to max: <name>" opens `/account?focus=<id>&section=cost`, the drawer at that section. Closing it takes both off the address |
 | `account/useOwnUpgrades.ts` | **Leaving stops a check, and says so** on the way back, as Cancel does. A finished check is not told it stopped |
 | `account/AccountCharacterDrawer.vue` | `overscroll-behavior: contain`, as every other sheet: a swipe past its end moved the page behind by 3,500 px |
@@ -4969,7 +4969,7 @@ already seen still counts. The marker is written when the **list** is shown, not
 numbers. It is a preference: Delete your data leaves it (`STORAGE_RULES`).
 
 **Truth of the list.** `whatsNew.test.ts` reads `main.ts` and fails on a `link` that is not a route, on a repeated id, on
-a date that is not a day, and on a file that is not newest-first. `cypress/e2e/whatsNew.cy.ts` clicks every distinct
+a date that is not a day, and on a file that is not newest-first. `cypress/e2e/whatsNewLinks.cy.ts` clicks every distinct
 Open link and expects a page that is not "Page not found". Left out on purpose, because there is no page to open for
 them: the Ask assistant's tools, the search palette's commands, Page not found.
 

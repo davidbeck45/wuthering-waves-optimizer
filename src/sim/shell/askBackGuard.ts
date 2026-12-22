@@ -28,6 +28,24 @@ const sheets = new Set<AskSheet>();
  */
 const firstPage: SheetHistory | null = typeof window === "undefined" ? null : createSheetHistory(window as unknown as SheetHistoryHost, () => sheets);
 
+/**
+ * One ear on the router's history for every guard. vue-router keeps each `listen()` callback until the app is closed, also
+ * after it was taken off (its list of teardowns), and a guard's callback holds the page that installed it: each visit to My
+ * roster rankings, My account, the rotation or the calculator left that whole page in memory (2026-12-21).
+ */
+type RouterHistory = Router["options"]["history"];
+const ears = new WeakMap<RouterHistory, Set<(delta: number) => void>>();
+function onPop(history: RouterHistory, heard: (delta: number) => void): () => void {
+  let guards = ears.get(history);
+  if (!guards) {
+    const all = (guards = new Set<(delta: number) => void>());
+    ears.set(history, all);
+    history.listen((_to, _from, info) => all.forEach((tell) => tell(info.delta)));
+  }
+  guards.add(heard);
+  return () => void guards.delete(heard);
+}
+
 export function installAskBackGuard(router: Pick<Router, "beforeEach" | "afterEach" | "options">, sheet: AskSheet): () => void {
   let back = false;
   // on the first page of a visit Back is not a router move at all: the tap that opens the sheet gives it an entry of
@@ -44,8 +62,8 @@ export function installAskBackGuard(router: Pick<Router, "beforeEach" | "afterEa
       )
     : () => undefined;
   // the history's listener runs as the pop arrives, the router's guards a microtask later, whichever was installed first
-  const stopListening = router.options.history.listen((_to, _from, info) => {
-    back = info.delta < 0;
+  const stopListening = onPop(router.options.history, (delta) => {
+    back = delta < 0;
   });
   const stopGuard = router.beforeEach(() => {
     const wasBack = back;
