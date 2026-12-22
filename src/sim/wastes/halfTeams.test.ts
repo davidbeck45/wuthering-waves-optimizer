@@ -2,7 +2,7 @@
 // own attribute most), checked against the app's enemy list for every enemy both captured seasons name.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import enemies from "@/enemies";
+import enemies from "../../enemies";
 import type { TeamRank } from "../myRankings/rankRoster";
 import { leadStage, resistedMost, teamsForHalf, withCues, type OwnTeam } from "./halfTeams";
 import { ownTeamsOf } from "./useOwnTeams";
