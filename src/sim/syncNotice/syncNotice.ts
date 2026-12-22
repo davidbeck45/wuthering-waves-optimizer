@@ -102,11 +102,11 @@ export function behindTeams(teams: readonly TeamOrigin[] | null | undefined, cur
 /** Should the notice show: some team is behind and it was not closed (or synced) at this engine. */
 export const showSyncNotice = (behind: BehindTeams, handled: string | null): boolean => behind.teams.length > 0 && runsOf(handled) !== runsOf(behind.current);
 
-/** "22 November" (the year only when it is not `now`'s). */
+/** "November 22" (the year only when it is not `now`'s). */
 export function updateDayText(iso: string, now = Date.now()): string {
   const d = new Date(`${iso}T12:00:00Z`);
   const sameYear = d.getUTCFullYear() === new Date(now).getUTCFullYear();
-  return d.toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC", ...(sameYear ? {} : { year: "numeric" }) }).replace(" ", "\u00a0"); // "22 November" never breaks
+  return d.toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC", ...(sameYear ? {} : { year: "numeric" }) }).replace(" ", "\u00a0"); // "November 22" never breaks
 }
 
 /** The notice's first sentence. */
@@ -118,7 +118,7 @@ export function noticeHeadline(behind: BehindTeams, now = Date.now()): string {
 }
 
 /** What a Sync does, in one sentence. */
-export const NOTICE_SYNC_TEXT = "Sync my teams reads them again at your own sequences and weapons, shows what moved, and can be undone.";
+export const NOTICE_SYNC_TEXT = "A sync reads them again and can be undone.";
 
 type Area = Pick<Storage, "getItem" | "setItem">;
 
