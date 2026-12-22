@@ -260,3 +260,19 @@ describe("a worn echo nobody else gains from (noOwnerText, slotSentence)", () =>
     expect(slotSentence({ wornBy: [], legalOwners: 1 })).toBe("1 built character can slot it.");
   });
 });
+
+describe("the verdict list's order and its lists", () => {
+  const row = (echoId: string, gain: number, over: object = {}): any => ({ echoId, best: { gain }, verdict: "keep", reason: "worn", wornBy: [], upgradeFor: [], ...over });
+  it("newest first reads the inventory's order from its end, whatever was filtered out", () => {
+    const rows = [row("old", 0.5), row("mid", 0.1), row("new", -0.2)];
+    expect(sortRows(rows, "newest").map((r) => r.echoId)).toEqual(["new", "mid", "old"]);
+    expect(sortRows([rows[0]!, rows[2]!], "newest").map((r) => r.echoId)).toEqual(["new", "old"]);
+  });
+  it("To equip shows upgrades only, a part of Keep", () => {
+    const rows = [row("a", 0.1, { reason: "upgrade" }), row("b", 0), row("c", -0.1, { verdict: "feed", reason: "no-gain" })];
+    const show = (verdict: any): string[] => applyFilters(rows, { ...DEFAULT_FILTERS, verdict }).map((r) => r.echoId);
+    expect(show("upgrade")).toEqual(["a"]);
+    expect(show("keep")).toEqual(["a", "b"]);
+    expect(show("feed")).toEqual(["c"]);
+  });
+});

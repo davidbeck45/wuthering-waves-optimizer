@@ -176,8 +176,14 @@ export function errorWords(raw: string): string {
   return raw.replace(/^(\d+)(?= can('t|not) be scored)/, (id) => characterName(id)).replace(/^No echo \S+ in the inventory$/, "This echo is not in your inventory any more.");
 }
 
+export type VerdictShow = "all" | "upgrade" | EchoVerdictKind;
+/** `/echo-lab?show=feed`: the list a tile links to */
+export const VERDICT_SHOWS: readonly VerdictShow[] = ["all", "upgrade", "keep", "spare", "feed"];
+export const showsVerdict = (row: Pick<EchoVerdict, "verdict" | "reason">, show: VerdictShow): boolean => (show === "all" ? true : show === "upgrade" ? row.reason === "upgrade" : row.verdict === show);
+
 export interface VerdictFilters {
-  verdict: "all" | EchoVerdictKind;
+  /** "upgrade": the echoes that make a build stronger than what it wears, all of them inside "keep" */
+  verdict: VerdictShow;
   cost: "all" | number;
   set: string;
   main: string;
@@ -197,7 +203,7 @@ export function applyFilters(rows: readonly EchoVerdict[], f: VerdictFilters): E
   const q = f.search.trim().toLowerCase();
   return rows.filter((r) => {
     if (f.echo && r.echoId !== f.echo) return false;
-    if (f.verdict !== "all" && r.verdict !== f.verdict) return false;
+    if (!showsVerdict(r, f.verdict)) return false;
     if (f.cost !== "all" && r.cost !== f.cost) return false;
     if (f.set !== "all" && (r.set ?? "") !== f.set) return false;
     if (f.main !== "all" && (r.main ?? "") !== f.main) return false;
@@ -212,10 +218,11 @@ export function applyFilters(rows: readonly EchoVerdict[], f: VerdictFilters): E
 export const activeFilterCount = (f: VerdictFilters): number =>
   (Object.keys(DEFAULT_FILTERS) as Array<keyof VerdictFilters>).filter((k) => (k === "search" ? f.search.trim() !== "" : f[k] !== DEFAULT_FILTERS[k])).length;
 
-export type VerdictSortKey = "gain" | "verdict" | "name" | "set" | "cost" | "main" | "worn" | "lines";
+export type VerdictSortKey = "gain" | "newest" | "verdict" | "name" | "set" | "cost" | "main" | "worn" | "lines";
 
 export const SORT_LABELS: Record<VerdictSortKey, string> = {
   gain: "Best gain",
+  newest: "Newest first",
   verdict: "Verdict",
   name: "Echo",
   set: "Set",
@@ -227,11 +234,13 @@ export const SORT_LABELS: Record<VerdictSortKey, string> = {
 
 const gainOf = (r: EchoVerdict): number => r.best?.gain ?? -Infinity;
 
-/** Sorted copy. `desc` flips the natural order (gain: biggest first is the natural order). */
+/** Sorted copy. The rows come in the inventory's order, which grows at its end: "newest" reads it backwards. `desc` flips the natural order (gain: biggest first is the natural order). */
 export function sortRows(rows: readonly EchoVerdict[], key: VerdictSortKey, desc = false): EchoVerdict[] {
+  const at = new Map(rows.map((r, i) => [r.echoId, i]));
   // eslint-disable-next-line no-unused-vars -- the parameters of a function type
   const cmp: Record<VerdictSortKey, (a: EchoVerdict, b: EchoVerdict) => number> = {
     gain: (a, b) => gainOf(b) - gainOf(a),
+    newest: (a, b) => at.get(b.echoId)! - at.get(a.echoId)!,
     verdict: (a, b) => VERDICT_ORDER[a.verdict] - VERDICT_ORDER[b.verdict] || gainOf(b) - gainOf(a),
     name: (a, b) => echoName(a.echo).localeCompare(echoName(b.echo)),
     set: (a, b) => setLabel(a.set).localeCompare(setLabel(b.set)),
@@ -272,7 +281,7 @@ export function feedGroups(rows: readonly EchoVerdict[]): FeedGroup[] {
 export function feedListText(groups: readonly FeedGroup[]): string {
   const total = groups.reduce((n, g) => n + g.count, 0);
   const lines = groups.map((g) => `${g.count} × Cost ${g.cost ?? "?"} · ${setLabel(g.set)} · ${mainLabel(g.main)} main`);
-  return [`Echo Lab feed list — ${total} echo${total === 1 ? "" : "es"} (filter in game by Sonata, Cost and Main Stat):`, ...lines].join("\n");
+  return [`Echo Lab feed list: ${total} echo${total === 1 ? "" : "es"} (filter in game by Sonata, Cost and Main Stat):`, ...lines].join("\n");
 }
 
 // ── benchmark ──

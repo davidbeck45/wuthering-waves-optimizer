@@ -277,8 +277,8 @@ describe("contrast, focus and keyboard", () => {
     cy.get(".wv-pill", ENGINE).should("exist");
     measure([".wv-pill", ".wv-who__weapon"]);
     cy.visit("/echo-lab", seed({ fontScale: 1.3 }));
-    cy.get(".el-seg__btn .tabular-nums", ENGINE).should("exist");
-    measure([".el-seg__btn .tabular-nums"]);
+    cy.get(".echo-lab .plus-seg__count", ENGINE).should("exist");
+    measure([".echo-lab .plus-seg__count"]);
   });
 
   it("gives focus to the Ask panel and back to what opened it", () => {

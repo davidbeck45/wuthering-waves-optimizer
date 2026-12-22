@@ -83,7 +83,9 @@ describe("Echo Lab Tuner plan and roll quality", () => {
     cy.get("[data-test-echo-lab-plan-tuners]").should("have.value", "");
     cy.window().then((win) => expect(win.localStorage.getItem(BUDGET_KEY)).to.eq(null));
 
-    cy.get("[data-test-echo-lab-info=plan]").click();
+    // (a scroll closes the panel, so the click must not start one)
+    cy.scrollTo("top");
+    cy.get("[data-test-echo-lab-info=plan]").click({ scrollBehavior: false });
     cy.get("[data-test-echo-lab-info-panel=plan]").should("be.visible").and("contain.text", "+5n");
   });
 

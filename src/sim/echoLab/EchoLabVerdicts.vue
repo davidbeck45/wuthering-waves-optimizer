@@ -1,8 +1,76 @@
 <template>
   <section class="el-verdicts space-y-3" data-test-echo-lab-verdicts>
+    <!-- one echo, opened from the inventory's Echo Lab chip (`/echo-lab?echo=<id>`) -->
+    <div v-if="filters.echo" class="el-one-echo flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-box border border-primary/40 bg-base-100 px-3 py-2 text-sm" data-test-echo-lab-one-echo>
+      <span class="el-one-echo__text">{{ oneEchoText }}</span>
+      <RouterLink :to="inventoryBack" class="plus-btn" data-test-echo-lab-back-inventory>‹ Inventory</RouterLink>
+      <button type="button" class="plus-btn" data-test-echo-lab-show-all @click="set('echo', '')">Show every echo</button>
+    </div>
+
+    <!-- which echoes: the verdicts, then the search and the filters -->
+    <div ref="switchBox" class="space-y-3" data-test-echo-lab-filters>
+      <SegControl :model-value="filters.verdict" label="Verdict" :options="verdictOptions" @update:model-value="set('verdict', $event)" />
+      <FilterBar
+        :query="filters.search"
+        :values="{ cost: String(filters.cost) }"
+        v-model:open="moreOpen"
+        label="Filter your echoes"
+        placeholder="Echo, set or stat"
+        :groups="costGroups"
+        :extra-on="selectsOn"
+        :summary="activeBesidesVerdict ? `${filtered.length} echo${filtered.length === 1 ? '' : 'es'}` : undefined"
+        :summary-attrs="{ 'data-test-echo-lab-found': '' }"
+        :search-attrs="{ 'data-test-echo-lab-search': '' }"
+        @update:query="set('search', $event)"
+        @update:values="set('cost', $event.cost === 'all' ? 'all' : Number($event.cost))"
+        @clear="reset">
+        <template #groups>
+          <div class="el-selects">
+            <select :value="filters.set" class="select select-bordered select-sm" aria-label="Set" data-test-echo-lab-filter-set @change="set('set', ($event.target as HTMLSelectElement).value)">
+              <option value="all">Any set</option>
+              <option v-for="s in setOptions" :key="s.value" :value="s.value">{{ s.label }} ({{ s.count }})</option>
+            </select>
+            <select :value="filters.main" class="select select-bordered select-sm" aria-label="Main stat" data-test-echo-lab-filter-main @change="set('main', ($event.target as HTMLSelectElement).value)">
+              <option value="all">Any main stat</option>
+              <option v-for="m in mainOptions" :key="m.value" :value="m.value">{{ m.label }} ({{ m.count }})</option>
+            </select>
+            <select :value="filters.owner" class="select select-bordered select-sm" aria-label="Best for" data-test-echo-lab-filter-owner @change="set('owner', ($event.target as HTMLSelectElement).value)">
+              <option value="all">For any character</option>
+              <option v-for="o in ownerOptions" :key="o.value" :value="o.value">{{ o.label }} ({{ o.count }})</option>
+            </select>
+            <select :value="filters.worn" class="select select-bordered select-sm" aria-label="Worn" data-test-echo-lab-filter-worn @change="set('worn', ($event.target as HTMLSelectElement).value as VerdictFilters['worn'])">
+              <option value="all">Worn or not</option>
+              <option value="worn">Worn or in a saved build</option>
+              <option value="free">In no build</option>
+            </select>
+            <label class="el-sort">
+              <span >Sort</span>
+              <select v-model="sortKey" class="select select-bordered select-sm" aria-label="Sort by" data-test-echo-lab-sort>
+                <option v-for="(label, key) in SORT_LABELS" :key="key" :value="key">{{ label }}</option>
+              </select>
+            </label>
+            <button type="button" class="plus-btn" aria-label="Reverse the order" :aria-pressed="sortDesc" data-test-echo-lab-sort-reverse @click="sortDesc = !sortDesc">
+              <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 4v16m0 0-3-3m3 3 3-3M17 20V4m0 0-3 3m3-3 3 3" /></svg>
+            </button>
+            <InfoPop id="echo-lab-colours" label="What the substat colours mean" align="right">
+              <div data-test-echo-lab-line-legend>
+                <p>A substat's colour is what the line is worth on the build of the character the echo suits best.</p>
+                <p class="mt-2 flex flex-wrap gap-1.5">
+                  <span class="el-line el-line--great">great</span>
+                  <span class="el-line el-line--good">good</span>
+                  <span class="el-line el-line--weak">weak</span>
+                  <span class="el-line el-line--dead">does nothing</span>
+                </p>
+              </div>
+            </InfoPop>
+          </div>
+        </template>
+      </FilterBar>
+    </div>
+
     <!-- feed list: the bulk cleanup, grouped the way the game's echo filter works -->
     <div
-      v-if="groups.length && !filters.echo && (filters.verdict === 'all' || filters.verdict === 'feed')"
+      v-if="groups.length && !filters.echo && filters.verdict === 'feed'"
       class="rounded-box border border-base-300 bg-base-100"
       data-test-echo-lab-feed-list>
       <div class="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
@@ -19,8 +87,8 @@
           <span class="opacity-60">· {{ groups.length }} group{{ groups.length === 1 ? "" : "s" }}</span>
         </span>
         <div class="ml-auto flex items-center gap-2 max-sm:-mr-2">
-          <button type="button" class="btn btn-ghost btn-xs" data-test-echo-lab-feed-copy @click="copyFeed">Copy list</button>
-          <button type="button" class="btn btn-ghost btn-xs" :aria-expanded="feedOpen" data-test-echo-lab-feed-toggle @click="feedOpen = !feedOpen">
+          <button type="button" class="plus-btn" data-test-echo-lab-feed-copy @click="copyFeed">Copy list</button>
+          <button type="button" class="plus-btn" :aria-expanded="feedOpen" data-test-echo-lab-feed-toggle @click="feedOpen = !feedOpen">
             {{ feedOpen ? "Hide groups" : "Show groups" }}
           </button>
         </div>
@@ -37,94 +105,9 @@
             <span class="block">{{ setLabel(g.set) }}</span>
             <span class="block text-xs opacity-70" data-test-echo-lab-feed-group-filter>Cost {{ g.cost ?? "?" }} · {{ mainLabel(g.main) }}</span>
           </span>
-          <button type="button" class="btn btn-ghost btn-xs shrink-0" @click="showGroup(g)">Show</button>
+          <button type="button" class="plus-btn shrink-0" @click="showGroup(g)">Show</button>
         </li>
       </ul>
-    </div>
-
-    <!-- filters -->
-    <div class="rounded-box border border-base-300 bg-base-100 px-3 py-2.5" data-test-echo-lab-filters>
-      <div class="flex flex-wrap items-center gap-2">
-        <div class="el-seg grid grid-cols-4 max-sm:w-full sm:inline-flex" role="group" aria-label="Verdict">
-          <button
-            v-for="v in verdictOptions"
-            :key="v.value"
-            type="button"
-            class="el-seg__btn"
-            :class="{ 'el-seg__btn--on': filters.verdict === v.value }"
-            :aria-pressed="filters.verdict === v.value"
-            :data-test-echo-lab-filter-verdict="v.value"
-            @click="set('verdict', v.value)">
-            {{ v.label }}<span class="text-xs tabular-nums">{{ v.count }}</span>
-          </button>
-        </div>
-        <button type="button" class="btn btn-sm btn-ghost lg:hidden" :aria-expanded="moreOpen" data-test-echo-lab-filters-more @click="moreOpen = !moreOpen">
-          Filters<span v-if="extraActive" class="badge badge-primary badge-sm">{{ extraActive }}</span>
-        </button>
-        <label class="input input-sm input-bordered flex min-w-0 flex-1 items-center gap-2 lg:ml-auto lg:w-56 lg:flex-none">
-          <svg viewBox="0 0 24 24" class="size-4 shrink-0 opacity-50" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-          <input :value="filters.search" type="search" class="w-full min-w-0" placeholder="Echo, set or stat" aria-label="Search echoes" data-test-echo-lab-search @input="set('search', ($event.target as HTMLInputElement).value)" />
-        </label>
-      </div>
-      <div class="mt-2 flex-wrap items-center gap-2" :class="moreOpen ? 'flex' : 'hidden lg:flex'">
-        <div class="el-seg inline-flex" role="group" aria-label="Cost">
-          <span class="self-center px-1.5 text-xs opacity-60">Cost</span>
-          <button
-            v-for="c in costOptions"
-            :key="String(c)"
-            type="button"
-            class="el-seg__btn el-seg__btn--xs"
-            :class="{ 'el-seg__btn--on': filters.cost === c }"
-            :aria-pressed="filters.cost === c"
-            :data-test-echo-lab-filter-cost="c"
-            @click="set('cost', c)">
-            {{ c === "all" ? "Any" : c }}
-          </button>
-        </div>
-        <select :value="filters.set" class="el-select select select-bordered select-xs" aria-label="Set" data-test-echo-lab-filter-set @change="set('set', ($event.target as HTMLSelectElement).value)">
-          <option value="all">Any set</option>
-          <option v-for="s in setOptions" :key="s.value" :value="s.value">{{ s.label }} ({{ s.count }})</option>
-        </select>
-        <select :value="filters.main" class="el-select select select-bordered select-xs" aria-label="Main stat" data-test-echo-lab-filter-main @change="set('main', ($event.target as HTMLSelectElement).value)">
-          <option value="all">Any main stat</option>
-          <option v-for="m in mainOptions" :key="m.value" :value="m.value">{{ m.label }} ({{ m.count }})</option>
-        </select>
-        <select :value="filters.owner" class="el-select select select-bordered select-xs" aria-label="Owner" data-test-echo-lab-filter-owner @change="set('owner', ($event.target as HTMLSelectElement).value)">
-          <option value="all">Any owner</option>
-          <option v-for="o in ownerOptions" :key="o.value" :value="o.value">{{ o.label }} ({{ o.count }})</option>
-        </select>
-        <select :value="filters.worn" class="el-select select select-bordered select-xs" aria-label="Worn" data-test-echo-lab-filter-worn @change="set('worn', ($event.target as HTMLSelectElement).value as VerdictFilters['worn'])">
-          <option value="all">Worn or not</option>
-          <option value="worn">Worn or in a saved build</option>
-          <option value="free">In no build</option>
-        </select>
-        <div class="flex items-center gap-1 lg:ml-auto">
-          <span class="text-xs opacity-60">Sort</span>
-          <select v-model="sortKey" class="select select-bordered select-xs" aria-label="Sort by" data-test-echo-lab-sort>
-            <option v-for="(label, key) in SORT_LABELS" :key="key" :value="key">{{ label }}</option>
-          </select>
-          <button type="button" class="btn btn-ghost btn-xs btn-square" :aria-label="sortDesc ? 'Reverse order (on)' : 'Reverse order'" :class="{ 'btn-active': sortDesc }" @click="sortDesc = !sortDesc">
-            <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 4v16m0 0-3-3m3 3 3-3M17 20V4m0 0-3 3m3-3 3 3" /></svg>
-          </button>
-        </div>
-        <button v-if="activeCount" type="button" class="btn btn-ghost btn-xs" data-test-echo-lab-filters-reset @click="reset">Clear filters</button>
-      </div>
-    </div>
-
-    <!-- what the substat colours mean (they were unexplained on a phone) -->
-    <p class="flex flex-wrap items-center gap-x-1.5 gap-y-1 px-1 text-xs text-base-content/80" data-test-echo-lab-line-legend>
-      <span>Substat colour = what the line is worth on its best owner's build:</span>
-      <span class="el-line el-line--great">great</span>
-      <span class="el-line el-line--good">good</span>
-      <span class="el-line el-line--weak">weak</span>
-      <span class="el-line el-line--dead">does nothing</span>
-    </p>
-
-    <!-- one echo, opened from the inventory's Echo Lab chip (`/echo-lab?echo=<id>`) -->
-    <div v-if="filters.echo" class="el-one-echo flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-box border border-primary/40 bg-base-100 px-3 py-2 text-sm" data-test-echo-lab-one-echo>
-      <span class="el-one-echo__text">{{ oneEchoText }}</span>
-      <RouterLink :to="inventoryBack" class="btn btn-ghost btn-sm" data-test-echo-lab-back-inventory>‹ Inventory</RouterLink>
-      <button type="button" class="btn btn-sm" data-test-echo-lab-show-all @click="set('echo', '')">Show every echo</button>
     </div>
 
     <!-- the table, or cards when the page is narrower than the table (a container query in echoLab.css: below 1280 px with
@@ -211,7 +194,7 @@
           </div>
           <div v-if="open === row.echoId" class="el-detail border-b border-base-300 bg-base-200 px-4 py-3 text-sm" :data-test-echo-lab-detail="row.echoId">
             <div v-if="row.owners.length" class="mb-2">
-              <div class="mb-1 text-xs font-semibold uppercase tracking-wide opacity-60">Scored on (best rotation, exact)</div>
+              <div class="mb-1 text-xs font-semibold text-base-content/80">Scored on each best rotation</div>
               <ul class="grid grid-cols-1 gap-1.5 md:grid-cols-2">
                 <li v-for="o in row.owners" :key="o.characterId" class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 rounded-lg bg-base-100 px-2.5 py-1.5">
                   <img :src="portrait(o.characterId)" alt="" class="el-portrait size-6" loading="lazy" />
@@ -242,14 +225,15 @@
         </template>
       </div>
       <div v-if="!filtered.length" class="px-4 py-10 text-center text-sm opacity-70" data-test-echo-lab-no-match>
-        No echo matches these filters. <button type="button" class="link link-primary" @click="reset">Clear filters</button>
+        {{ filters.verdict === "upgrade" && !activeBesidesVerdict ? "Every build already wears its best echoes." : "No echo matches these filters." }}
+        <button type="button" class="link link-primary" @click="reset">Show every echo</button>
       </div>
     </div>
     <div v-if="filtered.length" class="flex flex-wrap items-center justify-center gap-3 text-sm">
       <span class="opacity-60" data-test-echo-lab-count>Showing {{ visible.length }} of {{ filtered.length }}</span>
       <template v-if="visible.length < filtered.length">
-        <button type="button" class="btn btn-sm" data-test-echo-lab-more @click="limit += PAGE">Show {{ Math.min(PAGE, filtered.length - visible.length) }} more</button>
-        <button type="button" class="btn btn-ghost btn-sm" @click="limit = filtered.length">Show all</button>
+        <button type="button" class="plus-btn" data-test-echo-lab-more @click="limit += PAGE">Show {{ Math.min(PAGE, filtered.length - visible.length) }} more</button>
+        <button type="button" class="plus-btn plus-btn--ghost" @click="limit = filtered.length">Show all</button>
       </template>
     </div>
   </section>
@@ -267,6 +251,9 @@ import EchoLabEcho from "./EchoLabEcho.vue";
 import { inventoryBackLink, previousPath } from "./lastImport";
 import EchoLabPopover from "./EchoLabPopover.vue";
 import EchoLabRollQuality from "./EchoLabRollQuality.vue";
+import FilterBar from "../ui/FilterBar.vue";
+import InfoPop from "../ui/InfoPop.vue";
+import SegControl from "../ui/SegControl.vue";
 import {
   DEFAULT_FILTERS,
   SORT_LABELS,
@@ -294,10 +281,12 @@ import {
   setIcon,
   setLabel,
   signedPct,
+  showsVerdict,
   slotLabel,
   sortRows,
   type FeedGroup,
   type VerdictFilters,
+  type VerdictShow,
   type VerdictSortKey,
 } from "./echoLabView";
 
@@ -320,10 +309,29 @@ const visible = computed(() => filtered.value.slice(0, limit.value));
 const groups = computed(() => feedGroups(rows.value));
 const caution = computed(() => feedCaution(props.result.skipped));
 const feedCount = computed(() => groups.value.reduce((n, g) => n + g.count, 0));
-const activeCount = computed(() => activeFilterCount(filters.value));
-const extraActive = computed(() => activeFilterCount({ ...filters.value, verdict: "all", search: "" }));
+/** the selects that filter, for the count on a phone's Filters button (the cost is the bar's own) */
+const selectsOn = computed(() => activeFilterCount({ ...filters.value, verdict: "all", search: "", echo: "", cost: "all" }));
+const activeBesidesVerdict = computed(() => activeFilterCount({ ...filters.value, verdict: "all" }));
+const VERDICT_OPTIONS: ReadonlyArray<{ value: VerdictShow; label: string }> = [
+  { value: "all", label: "All" },
+  { value: "upgrade", label: "To equip" },
+  { value: "keep", label: "Keep" },
+  { value: "spare", label: "Spare" },
+  { value: "feed", label: "Feed" },
+];
 
 watch(filters, () => (limit.value = PAGE), { deep: true });
+
+// a phone's switch scrolls sideways: the chosen verdict is brought into it (a tile or a link may choose the last one)
+const switchBox = ref<HTMLElement | null>(null);
+function showChosen(): void {
+  const strip = switchBox.value?.querySelector<HTMLElement>('[role="radiogroup"]');
+  const on = strip?.querySelector<HTMLElement>('[aria-checked="true"]');
+  if (!strip || !on || strip.scrollWidth <= strip.clientWidth) return;
+  strip.scrollLeft += on.getBoundingClientRect().left - strip.getBoundingClientRect().left - (strip.clientWidth - on.offsetWidth) / 2;
+}
+watch(() => filters.value.verdict, () => void nextTick(showChosen));
+onMounted(showChosen);
 
 // `?echo=<id>` (the inventory's chip): open that echo's row, its detail ends with "How good is this roll", and bring
 // the notice and the row up under the nav bar
@@ -380,13 +388,9 @@ async function copyFeed(): Promise<void> {
 
 // eslint-disable-next-line no-unused-vars -- the parameter of a function type
 const count = (pred: (r: EchoVerdict) => boolean): number => rows.value.filter(pred).length;
-const verdictOptions = computed(() => [
-  { value: "all" as const, label: "All", count: rows.value.length },
-  { value: "keep" as const, label: "Keep", count: count((r) => r.verdict === "keep") },
-  { value: "spare" as const, label: "Spare", count: count((r) => r.verdict === "spare") },
-  { value: "feed" as const, label: "Feed", count: count((r) => r.verdict === "feed") },
-]);
-const costOptions = computed<Array<"all" | number>>(() => ["all", ...[...new Set(rows.value.map((r) => r.cost).filter((c): c is number => Boolean(c)))].sort((a, b) => b - a)]);
+const verdictOptions = computed(() => VERDICT_OPTIONS.map(({ value, label }) => ({ value, label, count: count((r) => showsVerdict(r, value)), attrs: { "data-test-echo-lab-filter-verdict": value } })));
+const costs = computed(() => [...new Set(rows.value.map((r) => r.cost).filter((c): c is number => Boolean(c)))].sort((a, b) => b - a));
+const costGroups = computed(() => [{ id: "cost", label: "Cost", all: "all", options: ["all", ...costs.value.map(String)].map((value) => ({ value, label: value === "all" ? "Any" : value, attrs: { "data-test-echo-lab-filter-cost": value } })) }]);
 
 // eslint-disable-next-line no-unused-vars -- the parameter of a function type
 function tally(values: Array<string | null>, label: (v: string) => string): Array<{ value: string; label: string; count: number }> {
@@ -403,8 +407,8 @@ const headers: Array<{ label: string; sort: VerdictSortKey | null; class?: strin
   { label: "Set", sort: "set" },
   { label: "Cost", sort: "cost" },
   { label: "Main", sort: "main" },
-  { label: "Substats (worth on owner)", sort: "lines" },
-  { label: "Best owner · gain", sort: "gain" },
+  { label: "Substats", sort: "lines" },
+  { label: "Best for", sort: "gain" },
   { label: "Worn by", sort: "worn" },
   { label: "Verdict", sort: "verdict" },
 ];

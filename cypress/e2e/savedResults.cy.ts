@@ -284,7 +284,7 @@ describe("saved results", () => {
     watchAppears("[data-test-echo-lab-progress], [data-test-echo-lab-benchmark-progress]");
     newTab();
     cy.get("[data-test-echo-lab-meta]", { timeout: 10000 }).should("have.attr", "data-saved-result");
-    cy.get("[data-test-echo-lab-meta]").should("contain.text", "saved just now");
+    cy.get("[data-test-echo-lab-meta]").should("contain.text", "just now");
     cy.get("@rows").then((rows) => cy.get("[data-test-echo-lab-benchmark-row]").should("have.length", rows as unknown as number));
     cy.window().its("__appeared").should("eq", false);
   });

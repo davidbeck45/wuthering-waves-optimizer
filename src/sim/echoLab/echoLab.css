@@ -305,10 +305,8 @@ html[data-theme-style="light"] .el-score-text--good {
   padding: 0.5rem 0.75rem;
   border-bottom: 1px solid oklch(var(--bc) / 0.1);
   background: oklch(var(--b2));
-  font-size: 0.7rem;
-  font-weight: 650;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: var(--plus-fs-small);
+  font-weight: 600;
 }
 .el-row {
   padding: 0.45rem 0.75rem;
@@ -450,15 +448,51 @@ html[data-theme-style="light"] .el-score-text--good {
   }
 }
 
-/* the tab strip on a phone: one row that scrolls sideways (the open tab is scrolled into it), each tab a 44 px target */
-@media (max-width: 639px) {
-  .echo-lab__tabs {
-    scrollbar-width: thin;
-    overscroll-behavior-x: contain;
-  }
-  .echo-lab__tab {
-    min-height: 2.75rem;
-  }
+/* the tab strip: one row at every width, each group's question over its tabs. It scrolls sideways where it does not fit
+   (a phone, a tablet at 130 % text) and the open tab is scrolled into it */
+.echo-lab__tabs {
+  display: grid;
+  grid-template-rows: auto auto;
+  grid-auto-flow: column;
+  justify-content: start;
+  align-items: center;
+  gap: 0.2rem 0.15rem;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.35rem 0.4rem 0.4rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  border-radius: 0.7rem;
+  background: oklch(var(--b2));
+  box-shadow: inset 0 0 0 1px oklch(var(--bc) / 0.07);
+}
+.echo-lab__group {
+  grid-row: 1;
+  padding-inline: 0.75rem;
+  font-size: var(--plus-fs-micro);
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  color: oklch(var(--bc) / 0.75);
+}
+.echo-lab__group:not(:first-child) {
+  margin-inline-start: 0.5rem;
+}
+.echo-lab__tab {
+  grid-row: 2;
+}
+.echo-lab__tab:nth-of-type(3),
+.echo-lab__tab:nth-of-type(5) {
+  margin-inline-start: 0.5rem;
+}
+.echo-lab__method > p + p {
+  margin-top: 0.6rem;
+}
+.echo-lab__method {
+  max-width: 46rem;
+}
+@media (max-width: 1279px) {
   /* the edge that holds tabs out of view fades: two of the eight fit at 412 px, and a phone hides the scrollbar */
   .echo-lab__tabs--more-right {
     mask-image: linear-gradient(to right, black calc(100% - 3rem), transparent);
@@ -579,4 +613,52 @@ html[data-theme-style="light"] .el-score-text--good {
 .el-engine .echo-lab-echo .truncate {
   white-space: normal;
   overflow-wrap: anywhere;
+}
+
+/* the verdict list's sort and selects, in the shared filter bar (ui/FilterBar.vue) */
+.el-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  font-size: var(--plus-fs-small);
+  font-weight: 600;
+}
+.el-selects {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.el-selects > select {
+  flex: 0 1 13rem;
+  min-width: 0;
+}
+@media (max-width: 767.98px) {
+  .el-selects > select {
+    flex: 1 1 9rem;
+  }
+}
+@media (pointer: coarse) {
+  .el-sort > select,
+  .el-selects > select {
+    min-height: var(--plus-tap);
+  }
+}
+
+/* a phone shows the four tiles over the list they open; another tab starts with its own content */
+@media (max-width: 639.98px) {
+  .echo-lab .plus-stats.echo-lab__kpis--off {
+    display: none;
+  }
+}
+/* 267 echoes shown at once: a row off the screen is not drawn, so the list scrolls without a stutter (perf-07) */
+.el-row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 13rem;
+}
+@container el-verdicts (width >= 71.25rem) {
+  .el-row {
+    contain-intrinsic-size: auto 3.7rem;
+  }
 }

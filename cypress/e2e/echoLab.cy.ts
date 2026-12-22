@@ -75,7 +75,7 @@ describe("Echo Lab", () => {
     cy.visit("/echo-lab", seed());
     cy.title().should("eq", TITLE);
     cy.get("[data-test-echo-lab-row]", RUN).should("have.length", fixture.echoes.length);
-    cy.get("[data-test-echo-lab-meta]").should("contain.text", "engine runs");
+    cy.get("[data-test-echo-lab-meta]").should("contain.text", "Judged just now");
     cy.get('[data-test-echo-lab-verdict="keep"]').should("exist");
     cy.get('[data-test-echo-lab-verdict="feed"]').should("exist");
     // the synthesised echo no built character can slot is fed, with its reason
@@ -83,7 +83,7 @@ describe("Echo Lab", () => {
 
     // KPI → verdict filter
     cy.get('[data-test-echo-lab-kpi="feed"]').click();
-    cy.get('[data-test-echo-lab-filter-verdict="feed"]').should("have.attr", "aria-pressed", "true");
+    cy.get('[data-test-echo-lab-filter-verdict="feed"]').should("have.attr", "aria-checked", "true");
     cy.get("[data-test-echo-lab-row]").each(($row) => expect($row.attr("data-verdict")).to.eq("feed"));
     cy.get("[data-test-echo-lab-feed-list]").should("be.visible");
     cy.get("[data-test-echo-lab-feed-toggle]").click();
@@ -92,7 +92,7 @@ describe("Echo Lab", () => {
     // search, no match, clear
     cy.get("[data-test-echo-lab-search]").type("no such echo anywhere");
     cy.get("[data-test-echo-lab-no-match]").should("be.visible");
-    cy.get("[data-test-echo-lab-filters-reset]").click();
+    cy.get("[data-test-echo-lab-verdicts] [data-test-filter-clear]").click();
     cy.get("[data-test-echo-lab-row]").should("have.length", fixture.echoes.length);
 
     // a row opens the exact per-owner scores
@@ -141,7 +141,13 @@ describe("Echo Lab", () => {
       cy.visit("/echo-lab", seed({ fontScale: 1.3 }));
       cy.get("[data-test-echo-lab-row]", RUN).should("have.length.at.least", 1);
       expectNoHorizontalScroll("verdicts");
-      cy.get("[data-test-echo-lab-line-legend]").should("be.visible").and("contain.text", "Substat colour");
+      // what the substat colours mean, behind an (i) among the filters
+      cy.get("[data-test-echo-lab-verdicts] [data-test-filter-toggle]").click();
+      expectNoHorizontalScroll("verdicts with the filters open");
+      cy.get('[data-test-info-pop="echo-lab-colours"]').click();
+      cy.get("[data-test-echo-lab-line-legend]").should("be.visible").and("contain.text", "colour is what the line is worth");
+      cy.get('[data-test-info-pop-panel="echo-lab-colours"] [data-test-info-pop-close]').click();
+      cy.get('[data-test-echo-lab-filter-verdict="feed"]').click();
       cy.get("[data-test-echo-lab-feed-toggle]").click();
       expectNoHorizontalScroll("verdicts with the feed groups open");
       // each group says its game filter: Sonata, then Cost and main stat
@@ -190,23 +196,34 @@ describe("Echo Lab", () => {
     });
   }
 
-  it("a Keep / Spare / Feed tap on a phone brings the filtered list up and marks the tile", () => {
+  it("a tile pressed on a phone brings the filtered list up and marks the tile", () => {
     cy.viewport(412, 915);
     cy.visit("/echo-lab", seed({ fontScale: 1.3 }));
     cy.get("[data-test-echo-lab-row]", RUN).should("have.length.at.least", 1);
     cy.window().its("scrollY").should("eq", 0);
-    // a tile that filters is a button; the counts beside it are not, so they don't offer a tap that does nothing
-    for (const id of ["keep", "spare", "feed"]) cy.get(`[data-test-echo-lab-kpi="${id}"]`).should("match", "button");
-    for (const id of ["echoes", "characters", "upgrades"]) cy.get(`[data-test-echo-lab-kpi="${id}"]`).should("not.match", "button");
+    // every tile is a link to the echoes it counts
+    for (const id of ["upgrades", "tune", "spare", "feed"]) cy.get(`[data-test-echo-lab-kpi="${id}"] a`).should("have.attr", "href").and("contain", "/echo-lab?");
+    // the first echo is on the first screen
+    cy.get("[data-test-echo-lab-row]").first().should(($r) => expect($r[0].getBoundingClientRect().top, "first echo").to.be.lessThan(815));
     cy.get('[data-test-echo-lab-kpi="feed"]').click();
-    cy.get('[data-test-echo-lab-kpi="feed"]').should("have.attr", "aria-pressed", "true");
-    cy.get('[data-test-echo-lab-kpi="keep"]').should("have.attr", "aria-pressed", "false");
-    cy.get('[data-test-echo-lab-filter-verdict="feed"]').should("have.attr", "aria-pressed", "true");
+    cy.location("search").should("eq", "?show=feed");
+    cy.get('[data-test-echo-lab-kpi="feed"]').should("have.attr", "data-on");
+    cy.get('[data-test-echo-lab-kpi="spare"]').should("not.have.attr", "data-on");
+    cy.get('[data-test-echo-lab-filter-verdict="feed"]').should("have.attr", "aria-checked", "true");
     // the list's top lands near the top of the screen
     cy.get("[data-test-echo-lab-verdicts]").should(($list) => {
       const top = $list[0].getBoundingClientRect().top;
       expect(top, "verdict list top after the tap").to.be.lessThan(915 * 0.45);
     });
+    // the chosen verdict is inside its switch, a reload keeps the list, and Back gives every echo again
+    cy.get('[data-test-echo-lab-filter-verdict="feed"]').should(($b) => {
+      const strip = $b[0].parentElement!.getBoundingClientRect();
+      expect($b[0].getBoundingClientRect().right, "Feed inside the switch").to.be.at.most(strip.right + 1);
+    });
+    cy.reload();
+    cy.get("[data-test-echo-lab-row]", RUN).each(($row) => expect($row.attr("data-verdict")).to.eq("feed"));
+    cy.go("back");
+    cy.get("[data-test-echo-lab-row]", RUN).should("have.length", fixture.echoes.length);
   });
 
   it("keeps an echo a saved build holds: off the Feed list, with the build's name and whose it is on the row", () => {
@@ -229,8 +246,8 @@ describe("Echo Lab", () => {
         cy.get('[data-test-echo-lab-filter-verdict="feed"]').should(($b) => expect(Number($b.text().replace(/\D/g, ""))).to.eq(fedBefore - 1));
         // the Feed list (what Copy list copies) counts one echo fewer and no row left to feed is held
         cy.get("[data-test-echo-lab-show-all]").click();
-        cy.get("[data-test-echo-lab-feed-list]").should("contain.text", `${fedBefore - 1} echo`);
         cy.get('[data-test-echo-lab-filter-verdict="feed"]').click();
+        cy.get("[data-test-echo-lab-feed-list]").should("contain.text", `${fedBefore - 1} echo`);
         cy.get("[data-test-echo-lab-row]").should("have.length", fedBefore - 1);
         cy.get('[data-test-echo-lab-row="labdeadwp01"]').should("not.exist");
       });
