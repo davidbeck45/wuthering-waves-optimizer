@@ -30,8 +30,8 @@
         <div class="flex min-w-0 max-w-full items-center gap-1.5" :class="compact ? 'w-full' : ''">
           <SegControl class="wt-state shrink-0" :model-value="isMine" :options="STATES" label="Whose sequences and weapons" @update:model-value="setMine">
             <template #option="{ option }">
-              <!-- the narrowest phones at 130 % text: short labels, so the tier select keeps a readable width -->
-              <span class="max-[389px]:hidden">{{ option.label }}</span><span class="min-[390px]:hidden">{{ option.value ? "Mine" : "Riley" }}</span>
+              <!-- the narrowest phones at 130 % text: short labels, so the tier select and "26 set up" keep a readable width -->
+              <span class="max-[409px]:hidden">{{ option.label }}</span><span class="min-[410px]:hidden">{{ option.value ? "Mine" : "Riley" }}</span>
             </template>
           </SegControl>
           <select v-if="!isMine" class="select select-bordered select-xs" :class="compact ? 'w-0 min-w-0 flex-1 pr-6' : 'w-auto max-w-48'" :value="tierCode" :title="tierTitle" aria-label="Investment tier" data-test-rankings-tier @change="setTier(($event.target as HTMLSelectElement).value)">
@@ -46,9 +46,9 @@
               {{ account.summary.owned }} of {{ account.summary.characters }} set up · {{ account.summary.s6 }} at S6<template v-if="!account.summary.owned"> · equip a weapon on a resonator to count them as owned</template>
             </span>
           </template>
-          <button v-else type="button" class="btn btn-xs min-w-0 shrink flex-nowrap gap-1 overflow-hidden px-2 tabular-nums" :aria-expanded="open === 'info'" :aria-label="`Your account: ${summaryText}`" data-test-rankings-info @click="toggle('info', $event)">
-            <svg viewBox="0 0 24 24" class="size-3.5 shrink-0 max-[429px]:hidden" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" stroke-linecap="round" /></svg>
-            <span class="truncate" data-test-rankings-info-text>{{ account.summary.owned ? `${account.summary.owned} set up` : "None set up" }}</span>
+          <button v-else type="button" class="btn btn-xs min-w-0 shrink flex-nowrap gap-1 overflow-hidden px-1.5 tabular-nums" :aria-expanded="open === 'info'" :aria-label="`Your account: ${summaryText}`" data-test-rankings-info @click="toggle('info', $event)">
+            <svg viewBox="0 0 24 24" class="size-3.5 shrink-0 max-[449px]:hidden" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" stroke-linecap="round" /></svg>
+            <span class="truncate" data-test-rankings-info-text>{{ account.summary.owned }} set up</span>
           </button>
         </div>
 

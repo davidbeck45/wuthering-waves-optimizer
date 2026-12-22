@@ -47,7 +47,7 @@ import { cardMemberOf, mainFirst, rankIsNamed, tableOrder, teamCards, type CardM
 import { buildRotationList, type ReportLike, type RotList, type RotRunLike } from "./rotationList";
 import { rotationPath } from "../rotation/hash";
 import * as pool from "./rileyPool";
-import { ERROR_CARD, ERROR_CLOSED, offerClose } from "./errorCard";
+import { ERROR_CARD, ERROR_CLOSED, dropErrorMessage, offerClose } from "./errorCard";
 import { importForPage, takeOffPage } from "./pageImports";
 import { appKeyOf } from "./rileyNames";
 import { soFarScheduler, type SoFarScheduler } from "./soFar";
@@ -81,7 +81,15 @@ interface Mods {
   filterbar: any; loading: any;
 }
 
-const TEMPLATE = `
+/** The page's first screen (skittle-theme.css `.wt-first`): grey teams in the list's place until the first are drawn. It
+ *  used to be Riley's "Initializing…" with an animation, then an empty table, then a jump (batch 31). */
+const FIRST_SCREEN = `
+  <div class="wt-first" aria-hidden="true" data-test-rankings-first>
+    <p class="wt-first__head"><span class="plus-spin"></span>Working out teams</p>
+    ${`<div class="wt-first__team"><span class="wt-first__figure"></span><span class="wt-first__faces">${"<span></span>".repeat(3)}</span></div>`.repeat(12)}
+  </div>`;
+
+const TEMPLATE = `${FIRST_SCREEN}
   <div class="wt-toolbar">
     <button type="button" class="btn btn-sm btn-primary" data-test-rankings-filters><svg viewBox="0 0 24 24" class="wt-toolbar__icon" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5" stroke-linecap="round"/></svg><span>Search &amp; compare</span></button>
     <span class="wt-toolbar__hint">weapons · echoes · sequences</span>
@@ -99,7 +107,6 @@ const TEMPLATE = `
     </p>
     <div class="progress-track"><div class="progress-fill"></div></div>
     <p class="wt-sofar-note">The list shows the teams solved so far.</p>
-    <img class="loading-gif" src="/sim/loading.gif" alt="" width="110" height="79">
 ${ERROR_CARD}
   </div>`;
 
@@ -160,7 +167,7 @@ const onTabEscape = (e: KeyboardEvent): void => {
 
 function buildDom(): HTMLElement {
   const el = document.createElement("div");
-  el.className = "skittle-root";
+  el.className = "skittle-root wt-first-load";
   el.innerHTML = TEMPLATE;
   el.querySelector("[data-test-rankings-filters]")!.addEventListener("click", () => setSide(el, !el.classList.contains("wt-side-open")));
   el.querySelector(".wt-backdrop")!.addEventListener("click", () => setSide(el, false));
@@ -170,6 +177,9 @@ function buildDom(): HTMLElement {
   useOverlay(el.querySelector<HTMLElement>("#loading")!);
   return el;
 }
+
+/** Something is on the page (teams, a team, an error): the first screen goes, for good. */
+const endFirstScreen = (): void => root?.classList.remove("wt-first-load");
 
 function useOverlay(el: HTMLElement): void {
   overlay = el;
@@ -1221,6 +1231,7 @@ function route(): void {
   if (asked && refused(asked)) rankingsRefusedLink.value = UNRELEASED_LINK_TEXT;
   else if (key && rankingsRefusedLink.value) rankingsRefusedLink.value = null;
   root?.classList.toggle("wt-detail", !!key);
+  if (key) endFirstScreen();
   root?.querySelector(".wt-account-moved")?.remove();
   // his topbar (Back) is team.html's alone since c37c7f4: shown on the team page, hidden over the table
   root?.querySelector<HTMLElement>("#topbar")?.toggleAttribute("hidden", !key);
@@ -1324,6 +1335,7 @@ async function refreshRows(): Promise<void> {
     brokenPass = gen;
     showBootError(err);
   }
+  endFirstScreen();
   endSoFar();
   overlayHide();
 }
@@ -1396,6 +1408,7 @@ function paintSoFar(gen: number, done: number, total: number, mine: boolean): bo
   passOf.set(rows, gen);
   M.setVisibleRows(rows);
   root.classList.add("wt-sofar");
+  endFirstScreen();
   showSoFar();
   // a phone reads the cards, and his grid under them is hidden: the cards alone catch up (his whole table render and
   // its measuring were most of a paint's cost); the pass's last draw renders his table as before
@@ -1459,6 +1472,7 @@ async function bootDetail(): Promise<boolean> {
   results.set(key, mods!.teamrun.runTeamTraced(row.teamKey, row.members, row.combo));
   // a detail page opened straight from a link is a detail page too (no phone toolbar, no cards)
   root?.classList.add("wt-detail");
+  endFirstScreen();
   root?.querySelector<HTMLElement>("#topbar")?.removeAttribute("hidden");
   if (root && key !== renderedKey) root.scrollTop = 0;
   renderedKey = key;
@@ -1839,6 +1853,7 @@ async function boot(): Promise<void> {
 /** His loading.ts `showError` (the overlay's error box); before his modules load, the same box by hand. */
 function showBootError(err: unknown): void {
   rankingsRun.value = { busy: false, teams: null, failed: true };
+  endFirstScreen();
   offerClose(overlay, !!mods && (mods.model.visibleRows as TeamRow[]).length > 0);
   if (mods) { mods.loading.showError(err); return; }
   console.error(err);
@@ -1954,9 +1969,13 @@ export async function mountRankings(host: HTMLElement, r: Router, builds: BuildR
   if (solvesAhead()) workerPool();
   if (!booted) rankingsRun.value = { busy: true, teams: 0 };
   try {
+    const firstLoad = !mods;
+    if (firstLoad) root.classList.add("wt-first-load"); // the visit before this one ended in an error
     if (!mods) mods = await importForPage(root, async () => mods ?? loadModules());
     adoptLiveOverlay();
-    offerClose(overlay, true); // a visit before this one may have failed with nothing to go back to
+    // a visit before this one may have failed with nothing to go back to: this start went through, so its message goes
+    offerClose(overlay, true);
+    if (firstLoad) dropErrorMessage(overlay);
     rankingsUnreleasedNames.value = unreleasedNames(mods.model.TEAMS as any, unreleased, (names) => notInApp(names.map(appKeyOf)));
     applyMyBuilds();
     // the switch's teams are listed only while this page is up (unmountRankings hides them): list them again, with the

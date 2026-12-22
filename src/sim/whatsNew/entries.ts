@@ -82,7 +82,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
     id: "rankings-one-screen",
     date: "2026-12-21",
     title: "Team rankings: the whole table on one screen",
-    text: "The table fits a normal computer window without scrolling sideways, its account settings take one row, and one press runs every team on your own echoes. If you change your account while a team is open, that team is worked out again instead of closing.",
+    text: "The table fits a normal computer window without scrolling sideways, its account settings take one row, and one press runs every team on your own echoes. If you change your account while a team is open, that team is worked out again instead of closing. Pressing Team rankings in the menu while it is open no longer switches to Riley's tiers.",
     where: "Tools+ menu › Team rankings › Use my echoes",
     link: "/rankings",
     tag: "better",

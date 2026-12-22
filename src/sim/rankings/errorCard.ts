@@ -25,10 +25,19 @@ export function offerClose(box: HTMLElement, offered: boolean): void {
   box.toggleAttribute("data-wt-alone", !offered);
 }
 
+/** Take the message off the box, which makes it Riley's progress box again. Riley's loading.ts writes the message whole
+ *  each time and hides no box with one up, so one the app wrote (`showBootError`, before Riley's files came) stayed over
+ *  the full list when the page was opened again and all went well. */
+export function dropErrorMessage(box: HTMLElement): void {
+  const message = box.querySelector<HTMLElement>(".loading-error");
+  if (!message) return;
+  message.hidden = true;
+  message.textContent = "";
+}
+
 /** Take the card down: back into the page it came from, hidden, or docked again while teams are still being worked out. */
 export function closeErrorCard(box: HTMLElement): void {
-  const message = box.querySelector<HTMLElement>(".loading-error");
-  if (message) message.hidden = true;
+  dropErrorMessage(box);
   if (box.hasAttribute("popover")) {
     box.hidePopover?.();
     box.removeAttribute("popover"); // a popover that is not open is never drawn, and the docked box is this same element

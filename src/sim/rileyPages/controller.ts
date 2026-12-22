@@ -28,7 +28,7 @@ import { importForPage, takeOffPage } from "../rankings/pageImports";
 import { joined, noBackdropArt, patchFetch, updateAccountState, type AccountRegistration } from "../rankings/controller";
 import { accountOwnedSet, decideOwned, ownedLine, rosterOf, type OwnedSource } from "./ownedSet";
 import { rankingsTargetOf } from "./links";
-import { ERROR_CARD } from "../rankings/errorCard";
+import { ERROR_CARD, offerClose } from "../rankings/errorCard";
 import { RARITY, appKeyOf } from "../rankings/rileyNames";
 import { notInApp } from "../rankings/importFromRankings";
 import { dropUnreleasedTeams } from "../rankings/unreleased";
@@ -87,7 +87,6 @@ const OVERLAY = `
     </p>
     <div class="progress-track"><div class="progress-fill"></div></div>
     <p class="wt-sofar-note">The list shows the teams solved so far.</p>
-    <img class="loading-gif" src="/sim/loading.gif" alt="" width="110" height="79">
 ${ERROR_CARD}
   </div>`;
 
@@ -479,6 +478,7 @@ async function showPage(kind: RileyPageKind, host: HTMLElement, r: Router, acct:
   await loadShared(page);
   if (current !== kind) return;
   adoptOverlay(page);
+  offerClose(shared!.loading.overlay, true); // Team rankings may have taken Close away over a page of its own with no list
   guardOverlay(page);
   if (overlayAside) {
     overlayAside = false;

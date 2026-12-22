@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from "vitest";
-import { ERROR_CARD, ERROR_CLOSED, closeErrorCard, offerClose } from "./errorCard";
+import { ERROR_CARD, ERROR_CLOSED, closeErrorCard, dropErrorMessage, offerClose } from "./errorCard";
 
 /** The box as showError() leaves it: on <body>, lifted, the message in it. */
 function lifted(rootClass = "skittle-root"): HTMLElement {
@@ -49,6 +49,16 @@ describe("the error card of Riley's pages", () => {
     expect(close.style.display).toBe("none");
     offerClose(box, true);
     expect(close.style.display).toBe("");
+  });
+
+  it("is Riley's progress box again once the start after a failed one went through", () => {
+    const box = lifted();
+    const message = box.querySelector<HTMLElement>(".loading-error")!;
+    dropErrorMessage(box);
+    // Riley's overlayHide() takes the box down only with no error up on it
+    expect(message.hidden).toBe(true);
+    expect(message.textContent).toBe("");
+    expect(box.hidden).toBe(false);
   });
 
   it("while teams are still being worked out the box stays as their progress", () => {

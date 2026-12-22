@@ -8078,7 +8078,9 @@ screens keep "character").
 - **An error on Riley's pages is a card, never a wall.** `rankings/errorCard.ts` is the markup both hosts give Riley's
   `#loading`. `offerClose(box, false)` takes Close away and puts the card in the middle of the page when there is no list
   behind it; the card tells `ERROR_CLOSED` when it is closed, and `controller.ts` keeps `brokenPass` (the pass whose list
-  broke), so the header says "Could not finish" after a broken list and recovers after one failed team.
+  broke), so the header says "Could not finish" after a broken list and recovers after one failed team. The box is one for
+  three pages, and Riley's code hides it only with no message on it: a start that goes through takes the message of the
+  failed one before it off (`dropErrorMessage`), and Tier list and Roster value give Close back when they take the box.
 - **A page whose files never arrive says so.** Tier list, Roster value and Team rankings waited for ever.
 - **`storage/followStorage.ts`: a value taken from another tab is never written again.** Two open Convene tabs answered
   each other some 1,500 times a second. Keep the text last written or taken and write only what differs from it.

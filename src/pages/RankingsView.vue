@@ -76,7 +76,13 @@ watch(() => myBuilds.value.map((b) => `${b.name}:${b.key}`).join(","), () => upd
 watch(() => registration.value.key, () => updateAccountState(registration.value));
 onBeforeUnmount(() => unmountRankings());
 // browser back/forward and nav clicks change the hash without a hashchange event we can rely on
-watch(() => route.fullPath, () => onLocationChange());
+watch(() => route.fullPath, (_now, was) => {
+  // "Team rankings" pressed in a menu while the page is open (a push; the bar replaces, and Back goes back): the page as
+  // that link opens it from anywhere else. An empty address alone is Riley's S0R1, so the press took My account away
+  const hash = window.history.state?.back === was && route.path === "/rankings" ? initialTierHash(route.hash, account.value.summary.owned) : null;
+  if (hash) void router.replace({ path: route.path, hash });
+  else onLocationChange();
+});
 </script>
 
 <style>

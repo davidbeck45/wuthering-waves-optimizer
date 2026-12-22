@@ -527,7 +527,6 @@ html[data-theme-style="light"] .skittle-root .tgrid.hued .trow .c.baseline:not(.
 .skittle-root.wt-sofar .loading-status { flex-wrap: wrap; font-size: 13px; color: var(--ink); }
 .skittle-root.wt-sofar .progress-count { font-size: 13px; }
 .skittle-root.wt-sofar .progress-track { width: 100%; min-width: 240px; height: 6px; border-radius: 3px; box-shadow: none; }
-.skittle-root.wt-sofar .loading-gif { display: none; }
 .skittle-root.wt-sofar .wt-sofar-note { display: block; margin: 0; font-size: 12px; color: var(--ink-2); }
 .skittle-root.wt-sofar.wt-cards #loading { display: none; }
 /* a team opened from the rows so far: the box is about the list, and on his detail page it sat over the Equipment and
@@ -591,7 +590,7 @@ body > #loading .wt-sofar-note { display: none; }
   inset-block: 50% auto;
   transform: translate(-50%, -50%);
 }
-#loading:has(.loading-error:not([hidden])) :is(.loading-status, .progress-track, .loading-gif, .wt-sofar-note) { display: none; }
+#loading:has(.loading-error:not([hidden])) :is(.loading-status, .progress-track, .wt-sofar-note) { display: none; }
 #loading:has(.loading-error:not([hidden])) :is(.wt-error-hint, .wt-error-more) { display: block; }
 #loading:has(.loading-error:not([hidden])) .wt-error-hint {
   margin: 0;
@@ -684,3 +683,65 @@ html:not([data-theme-style="light"]) .skittle-root :is(.rtabs, div.seg) > .knob 
   border: 1px solid oklch(var(--bc) / 0.55);
   background: oklch(var(--bc) / 0.14);
 }
+
+/* (batch 31) The page's first screen, until the first teams are drawn: grey teams over his page (controller.ts
+   FIRST_SCREEN), under the account bar's open panels (44) and over his sticky layers (41 and 40). On a phone cards like
+   RankingsCards.vue's and a line that says what runs; on a desktop rows of his table, the page's header says it. */
+.skittle-root > .wt-first { display: none; }
+.skittle-root.wt-first-load > .wt-first {
+  position: absolute;
+  inset: 0;
+  z-index: 43;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.75rem var(--plus-gutter, 1rem);
+  overflow: hidden;
+  background: var(--bg);
+}
+.skittle-root.wt-first-load #loading:not(:has(.loading-error:not([hidden]))) { display: none; }
+.wt-first__head { display: none; }
+.wt-first__team {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: min(100%, 64rem);
+  height: 1.9rem;
+  padding: 0 0.75rem;
+  border-radius: 0.4rem;
+  background: oklch(var(--b2));
+  animation: wt-first 1.6s ease-in-out infinite alternate;
+}
+.wt-first__team > .wt-first__figure { order: 1; width: 5rem; height: 0.7rem; }
+.wt-first__faces { display: flex; flex: 0 1 34rem; gap: 1rem; }
+.wt-first__faces > span { flex: 1; height: 0.7rem; }
+.wt-first__team > .wt-first__figure,
+.wt-first__faces > span { border-radius: 0.35rem; background: oklch(var(--bc) / 0.1); }
+@media (max-width: 767px) {
+  .skittle-root.wt-first-load > .wt-first { gap: 0.5rem; padding: 0.6rem 12px; }
+  .wt-first__head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.25rem;
+    margin: 0;
+    font-size: var(--plus-fs-small, 0.8rem);
+    color: var(--ink-2);
+  }
+  .wt-first__team {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 0.9rem;
+    height: 10.5rem;
+    padding: 0.8rem 0.75rem;
+    border-radius: var(--rounded-box, 0.75rem);
+  }
+  .wt-first__team > .wt-first__figure { order: 0; align-self: flex-end; width: 45%; height: 0.9rem; }
+  .wt-first__faces { flex: none; justify-content: space-around; }
+  .wt-first__faces > span { flex: none; width: 3.25rem; height: 3.25rem; border-radius: 9999px; }
+}
+@keyframes wt-first { to { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) { .wt-first__team { animation: none; } }

@@ -482,6 +482,23 @@ describe("wuwa_calc rankings: the account bar's tier, chips and Compare column (
     cy.get("[data-test-rankings-howto]").should("be.visible").and("contain.text", "% of top").and("contain.text", "Riley31415");
   });
 
+  // batch 31: a plain /rankings while the page was open read as Riley's S0R1, and the player's own list was gone
+  it("stays on My account when Team rankings is pressed again, its grey first screen gone once the teams are there", () => {
+    cy.visit("/");
+    cy.importCharacterData(configOptimizer);
+    cy.visit("/rankings");
+    cy.location("hash", { timeout: 60000 }).should("include", "tc=mine");
+    cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
+    cy.get("[data-test-rankings-first]").should("not.be.visible");
+    cy.get("[data-test-nav-rankings]").click();
+    cy.get('[data-test-nav-plus-page="/rankings"]').click();
+    cy.location("hash", { timeout: 60000 }).should("include", "tc=mine");
+    cy.get("[data-test-rankings-mine]").should("have.attr", "aria-checked", "true");
+    // and Back is the page as it was, not Riley's tier either
+    cy.go("back");
+    cy.location("hash", { timeout: 60000 }).should("include", "tc=mine");
+  });
+
   // the fork's own Team Cost (vendor/wuwa_calc s6r5mdps_s2r1, 2026-12-04): his two halves read together, shipped solved
   it("offers S6R5 DPS · S2R1 supports, read from its shipped solves like his tiers", () => {
     cy.intercept("GET", "**/dist/solves/s6r5mdps_s2r1.json").as("shipped");
