@@ -22,6 +22,12 @@ describe("My account's best team", () => {
     expect(text).toContain("Three resonators with a weapon equipped make one.");
   });
 
+  it("after a scoring that failed it does not say the account has no team", () => {
+    const text = hero("error").text();
+    expect(text).toContain("Your teams are not scored yet");
+    expect(text).not.toContain("No team of your own builds");
+  });
+
   it("while it scores, the enemy line already stands at its full length", () => {
     const line = hero("running").find("[data-test-account-hero-enemy]").text().replace(/\s+/g, " ");
     expect(line).toBe("On an enemy with no stacks. Teams uses each team's own enemy, so a figure there can differ.");

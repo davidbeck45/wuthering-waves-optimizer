@@ -57,6 +57,10 @@
         </div>
       </Fold>
     </template>
+    <div v-else-if="status.state === 'error'" class="acc-hero__none" data-test-account-hero-failed>
+      <p class="acc-hero__name">Your teams are not scored yet</p>
+      <p class="acc-hero__enemy">The scoring did not finish. Your best team shows here once it does.</p>
+    </div>
     <div v-else class="acc-hero__none">
       <p class="acc-hero__name">No team of your own builds yet</p>
       <p class="acc-hero__enemy">Three resonators with a weapon equipped make one.</p>
@@ -252,11 +256,11 @@ const leadStyle = computed(() => {
 }
 @media (min-width: 1024px) {
   .acc-hero {
-    gap: 0.7rem;
-    padding: 1.1rem 1.25rem 0.8rem;
+    gap: 1.1rem; /* as tall as the next step and the tiles beside it: 0.7rem left an empty strip at its foot */
+    padding: 1.35rem 1.25rem 1rem;
   }
   .acc-hero__value {
-    font-size: 3rem;
+    font-size: 3.5rem;
   }
 }
 </style>
