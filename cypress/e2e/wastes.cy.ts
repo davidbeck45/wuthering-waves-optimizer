@@ -94,6 +94,7 @@ describe("Whimpering Wastes: the running season from the game's data", () => {
     feedUp(asked);
     visitAt(Date.UTC(2026, 11, 7, 12), "asia");
     cy.get("[data-test-wastes-season-badge]", { timeout: 30000 }).should("have.text", "Season 24");
+    cy.title().should("eq", "Whimpering Wastes — Wuthering Waves Calculator & Optimizer");
     cy.get("[data-test-wastes-countdown]").should("have.text", "13d 8h");
     cy.get("[data-test-wastes-dates]").should("contain.text", "Nov 23 – Dec 21, 4:00 AM server time");
     // the endless stage stands open above the others, which keep the game's groups

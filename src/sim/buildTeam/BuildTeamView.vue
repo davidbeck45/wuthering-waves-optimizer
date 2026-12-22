@@ -344,7 +344,7 @@ function barValue(slot: number): number {
 
 /** the inventory holds no echo: nothing for either mode to build with */
 const noEchoes = computed(() => !(inventoryStore.echoes?.length ?? 0));
-const tickNote = computed(() => (result.value ? teamTickNote(result.value, saveSlots.value, saveWhy.value) : null));
+const tickNote = computed(() => (result.value ? teamTickNote(result.value, saveSlots.value, saveWhy.value, teamFigure.value?.after ?? null) : null));
 /** same echoes and a set bonus switched on, or new echoes plus a buff: said before the figure, and on the Save button */
 const changeNote = computed(() =>
   result.value ? teamChangeNote(result.value.members, saveSlots.value, result.value.team && teamFigure.value ? deltaText(result.value.team.before, teamFigure.value.after) : "") : null,

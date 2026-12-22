@@ -252,8 +252,10 @@
 }
 
 /* ── fields ───────────────────────────────────────────────────────────────────────────────────────────────────── */
-/* a chosen option longer than its list says so ("main D…"); it was cut mid-letter */
-:where(.plus-page, .plus-surface) select.select {
+/* a chosen option longer than its list, or a hint longer than its field, says so ("main D…"); both were cut mid-letter
+   (Echoes' sort and the kit pages' search too, on a narrow phone) */
+select.select,
+input:placeholder-shown {
   text-overflow: ellipsis;
 }
 :where(.plus-page, .plus-surface) :is(.input, .select, .file-input) {

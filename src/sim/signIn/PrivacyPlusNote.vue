@@ -32,8 +32,9 @@
       </li>
     </ul>
     <p class="m-0">
-      Some pages also read public files: Kuro Games' own news and this season's endgame data (Today, My account, Convene,
-      Whimpering Wastes and the Tower, for example). Those requests say nothing about you or your account.
+      Pages also read public files from other sites: Kuro Games' own news, this season's endgame data from a public feed,
+      and pictures of resonators, weapons and echoes. Nothing from your account goes with those requests, though a site
+      that holds pictures can tell which ones a page asked for.
     </p>
   </section>
 </template>

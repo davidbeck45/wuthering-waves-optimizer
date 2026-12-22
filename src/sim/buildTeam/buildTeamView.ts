@@ -178,6 +178,9 @@ export function defaultSaveSlots(members: readonly MemberOutcome[]): boolean[] {
  *  higher than the team as it is, so nothing is ticked. */
 export type SaveWhy = "best" | "needs" | "none";
 
+/** a difference to today's total that is rounding, not a change */
+const roundingOf = (before: number): number => 0.0005 * Math.max(1, before);
+
 /** The Save ticks a team review opens with (hunt round 2, M1): of every set of new builds that can be saved together,
  *  the one that gives the team the most, by the calculator's total with exactly those builds worn (`totalOf`) and never
  *  each member alone. `worthSaving` ticked Xuanling for +3.2 % (with Suisui's old build) and Suisui for +9.5 % (her own
@@ -205,7 +208,7 @@ export async function bestSaveTicks(members: readonly MemberOutcome[], before: n
   for (let mask = 1; mask < 1 << slots.length; mask++) sets.push(members.map((_, i) => slots.includes(i) && !!(mask & (1 << slots.indexOf(i)))));
   const size = (ticks: readonly boolean[]): number => ticks.filter(Boolean).length;
   sets.sort((a, b) => size(a) - size(b));
-  const margin = 0.0005 * Math.max(1, before);
+  const margin = roundingOf(before);
   let best = { ticks: none, needs: needsMet(none), total: before };
   let scored = 0;
   for (const ticks of sets) {
@@ -234,20 +237,21 @@ export function membersAsTicked(members: readonly MemberOutcome[], ticks: readon
 }
 
 /** Why a set that reads lower than today is ticked: the red figure above it does not say that an Energy Regen need was
- *  the reason. Read off the ticks as they are now, so it goes with the build it speaks for. */
-function tickedForNeed(built: readonly MemberOutcome[], ticks: readonly boolean[], why: SaveWhy | null): string {
-  if (why !== "needs") return "";
+ *  the reason. Read off the ticks and the total (`now`) as they stand, so it goes with the build it speaks for, and with
+ *  the red figure: unticking another build can bring the total back over today's. */
+function tickedForNeed(built: readonly MemberOutcome[], ticks: readonly boolean[], why: SaveWhy | null, before: number, now: number | null): string {
+  if (why !== "needs" || (now !== null && now >= before - roundingOf(before))) return "";
   const short = built.filter((m) => ticks[m.slot] && buysErFloor(m)).map((m) => `${characterShortName(m.characterId)} needs ${pctText(m.erFloor!)} Energy Regen and today's build has ${pctText(m.before!.menuEr!)}`);
-  return short.length ? `Ticked although the team reads lower: ${andList(short)}.` : "";
+  return short.length ? `Ticked although the team reads lower: ${short.join("; ")}.` : "";
 }
 
 /** Under the team total: why a set that reads lower is ticked (`tickedForNeed`) and, when the total is not every new
  *  build, which builds it counts and what all of them would read. Null when every new build is ticked for the damage
  *  (the total says it all). */
-export function teamTickNote(r: Pick<BuildTeamResult, "members" | "team">, ticks: readonly boolean[], why: SaveWhy | null = null): string | null {
+export function teamTickNote(r: Pick<BuildTeamResult, "members" | "team">, ticks: readonly boolean[], why: SaveWhy | null = null, now: number | null = null): string | null {
   const built = r.members.filter((m) => m.draft);
   if (!r.team || !built.length) return null;
-  return [tickedForNeed(built, ticks, why), countedNote(r, built, ticks, why)].filter(Boolean).join(" ") || null;
+  return [tickedForNeed(built, ticks, why, r.team.before, now), countedNote(r, built, ticks, why)].filter(Boolean).join(" ") || null;
 }
 
 function countedNote(r: Pick<BuildTeamResult, "members" | "team">, built: readonly MemberOutcome[], ticks: readonly boolean[], why: SaveWhy | null): string | null {

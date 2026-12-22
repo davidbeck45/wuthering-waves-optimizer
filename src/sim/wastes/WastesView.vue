@@ -97,6 +97,7 @@
 // wastesData.ts), and the page reads in full without them.
 import { computed } from "vue";
 import Nav from "../../components/navigation/Nav.vue";
+import { useDocumentTitle } from "../../composables/useDocumentTitle";
 import PlusPageHeader from "../ui/PlusPageHeader.vue";
 import Fold from "../ui/Fold.vue";
 import NextLinks from "../ui/NextLinks.vue";
@@ -108,6 +109,11 @@ import WastesStage from "./WastesStage.vue";
 import { leadStage } from "./halfTeams";
 import { useOwnTeams } from "./useOwnTeams";
 import { useWastes } from "./useWastes";
+
+useDocumentTitle(
+  "Whimpering Wastes — Wuthering Waves Calculator & Optimizer",
+  "This season's Whimpering Wastes: the rules, enemies by attribute, tokens and score ranks of every stage, how long the season runs, and your own strongest teams for each half.",
+);
 
 const { serverId, now, list, detail, clock, season, loading, listPending, seasonPending, error, retry } = useWastes();
 const teams = useOwnTeams();

@@ -613,6 +613,24 @@ const skippedText = computed(() => {
   margin-top: 0.6rem;
 }
 /* eight digits at 130 % text ran 18 px out of a half-width tile at 360 px */
+/* the narrowest phones: the figures go under the name, which was broken inside a word beside them */
+@media (max-width: 389.98px) {
+  .mx-rows li:has(> .mx-rows__fig) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0 0.6rem;
+  }
+  .mx-rows li:has(> .mx-rows__fig) > :first-child {
+    grid-row: 1 / span 2;
+  }
+  .mx-rows li:has(> .mx-rows__fig) > .mx-rows__name {
+    grid-column: 2 / -1;
+  }
+  .mx-rows li > .mx-rows__fig {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
 @media (max-width: 480px) {
   [data-test-matrix-total] {
     font-size: min(1em, 6vw);

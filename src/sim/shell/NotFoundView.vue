@@ -16,8 +16,7 @@
 
     <RouterLink v-if="suggestion" :to="suggestion.path" class="wt-404__suggest" data-test-not-found-suggest>
       <span class="wt-404__suggest-label">Did you mean</span>
-      <span class="wt-404__suggest-title">{{ suggestion.title }}</span>
-      <span aria-hidden="true">→</span>
+      <span class="wt-404__suggest-title">{{ suggestion.title }} <span aria-hidden="true">→</span></span>
     </RouterLink>
 
     <!-- the search row comes before the page links: lower down, a phone's floating Ask button sat on the end of it -->
@@ -136,6 +135,7 @@ const morePages = computed(() => {
 }
 .wt-404__suggest-title {
   font-weight: 650;
+  white-space: nowrap; /* the arrow stays beside the name */
 }
 .wt-404__main {
   display: grid;

@@ -319,6 +319,10 @@ describe("the Save's ticks, judged on the team (hunt round 2, M1)", () => {
     // and the page says so beside the red figure, as long as that build is ticked
     const need = { members: [aemeath], team: { before: 9458277, after: 9341889, dpsBefore: null, dpsAfter: null } };
     expect(teamTickNote(need, [true], "needs")).toBe("Ticked although the team reads lower: Aemeath needs 115.2% Energy Regen and today's build has 110.8%.");
+    // the total now on screen decides: a build unticked since can bring the team back over today's figure
+    const { before } = need.team!;
+    expect(teamTickNote(need, [true], "needs", before * 0.98)).toContain("Ticked although the team reads lower");
+    expect(teamTickNote(need, [true], "needs", before * 1.01)).toBeNull();
     expect(teamTickNote(need, [true], "best")).toBeNull();
     expect(teamTickNote(need, [false], "needs")).toBe("Nothing ticked for Save, so the team stays as it is. The new build: 9.34M (−1.2%).");
     // with the need met today as well, the lower total is no reason to save

@@ -57,6 +57,11 @@ defineProps<{
   align-self: start;
   align-content: start;
 }
+/* a set of four stands four in a row or two and two, never three and one: below the width of four (4 × 10.5 rem and
+   three gaps) the bracket is a large number, so half the row is a tile's least width */
+.plus-stats:where(:has(> :nth-child(4):last-child)) {
+  grid-template-columns: repeat(auto-fit, minmax(max(10.5rem, min(50% - var(--plus-gap-item, 0.6rem), (43.8rem - 100%) * 999)), 1fr));
+}
 @media (max-width: 479.98px) {
   .plus-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));

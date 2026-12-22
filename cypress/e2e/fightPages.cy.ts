@@ -160,7 +160,7 @@ describe("fight pages", () => {
     cy.contains(`[data-test-energy-team="${MEASURED}"] .en-row__chip`, /has [\d.]+%/, ENGINE).should("contain.text", "needs");
     cy.visit("/rotation#team=AbCdEf", seed({ fontScale: 1.3 }));
     cy.get("[data-test-nav-section-title]").should("have.text", "Cue cards");
-    cy.get('[data-test-rotation-problem="code"]', ENGINE).should("contain.text", "Not a team link").and("contain.text", "Team rankings");
+    cy.get('[data-test-rotation-problem="code"]', ENGINE).should("contain.text", "Not a team link").and("contain.text", "Pick another team");
     cy.get('[data-test-rotation-problem="code"]').contains("Open on Team rankings").should("not.exist");
   });
 
