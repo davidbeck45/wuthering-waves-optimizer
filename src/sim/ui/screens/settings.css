@@ -32,3 +32,10 @@
     grid-column: 1 / -1;
   }
 }
+/* the explanations under each title read 4.34 : 1 in dark and 4.44 in nord, and a badge's outline text 1.7 in pastel */
+.page-settings .opacity-70 {
+  opacity: max(0.7, var(--wt-muted));
+}
+.page-settings .badge-primary.badge-outline {
+  color: var(--wt-text-p);
+}

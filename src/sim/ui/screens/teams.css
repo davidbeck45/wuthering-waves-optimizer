@@ -126,3 +126,7 @@
     font-size: 0.75rem;
   }
 }
+/* the dimmed lines (a card's label, "45 actions") read 4.18 to 4.44 : 1 in dark and nord */
+.page-team-rotations .opacity-70 {
+  opacity: max(0.7, var(--wt-muted));
+}

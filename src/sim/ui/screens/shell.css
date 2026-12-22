@@ -214,3 +214,8 @@
   text-transform: none;
   opacity: 0.75;
 }
+
+/* the update banner's "New" read 1.63 : 1 in pastel, 3.31 in nord and 4.31 in black */
+.app-update-banner .badge-primary.badge-outline {
+  color: var(--wt-text-p);
+}

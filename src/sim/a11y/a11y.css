@@ -370,3 +370,7 @@ html[data-theme-style="light"] [data-test-optimizer-workspace-result-highlights]
 /* the wuwa_calc credit link above each hosted page read 3.74 to 4.34 : 1 on five themes, dimmed with its line (batch 31, a11y-15) */
 .wt-riley-about p:has(a[href]) { opacity: 1; color: oklch(var(--bc) / max(0.8, var(--wt-muted))); }
 .wt-riley-about a[href] { color: var(--wt-text-p); }
+/* the gold "S6 R5" over a card's portrait edge and the "Yours" chip over the element wash read 4.18 to 4.5 : 1 on five
+   themes (batch 31, a11y-15): a little of the text colour in both */
+.cc .cc__up.cc__up--max { color: color-mix(in oklab, var(--wt-gold) 80%, oklch(var(--bc))); }
+.wt-chip.wt-chip--source.wt-chip--yours { color: color-mix(in oklab, var(--wt-text-p) 75%, oklch(var(--bc))); }
