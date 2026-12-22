@@ -1,7 +1,7 @@
 <template>
   <div class="plus-stat" :class="[tone ? `plus-stat--${tone}` : '', { 'plus-stat--link': !!to }]" data-test-stat-tile>
     <div class="plus-stat__label">
-      <RouterLink v-if="to" :to="to" class="plus-stat__to">{{ label }}</RouterLink>
+      <RouterLink v-if="to" :to="to" class="plus-stat__to" aria-current-value="false">{{ label }}</RouterLink>
       <span v-else>{{ label }}</span>
       <span v-if="$slots.info" class="plus-stat__info"><slot name="info" /></span>
     </div>
@@ -25,7 +25,8 @@
 //
 // The label always says what the figure counts, in words a reader who has never seen the page understands; a unit
 // goes beside the figure, never only in a `title`. With `to` the whole tile is the link (the label is the link's
-// name, a stretched area covers the tile) and an InfoPop in the `info` slot still takes its own taps. At most four
+// name, a stretched area covers the tile) and an InfoPop in the `info` slot still takes its own taps. The link is never
+// "the current page": four tiles that filter the open page (Echo Lab) all read so to a screen reader. At most four
 // in a set. The set keeps its own height: a tile is never stretched by a taller neighbour (batch 31: /account's six
 // tiles were 195 px tall around one number each).
 import type { RouteLocationRaw } from "vue-router";

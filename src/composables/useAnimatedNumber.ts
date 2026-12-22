@@ -63,7 +63,9 @@ export function useAnimatedNumber(
   source: Ref<number | null>,
   identity: Ref<unknown> = ref(null),
 ) {
-  const displayValue = ref<number | null>(source.value);
+  // Wuthering Tools+: rounded here and in the two jumps below, as each step of the count is; the bar cuts the decimals
+  // off, so a figure that jumped into place read one lower than the panels under it (7,477,943 for 7,477,943.9)
+  const displayValue = ref<number | null>(source.value === null ? null : Math.round(source.value));
   const delta = ref<number | null>(null);
 
   let frame: number | null = null;
@@ -102,7 +104,7 @@ export function useAnimatedNumber(
     }
 
     if (prev === null || prev === undefined || nextIdentity !== prevIdentity) {
-      displayValue.value = next;
+      displayValue.value = Math.round(next);
       delta.value = null;
       clearBurst();
       if (deltaTimer) {
@@ -115,7 +117,7 @@ export function useAnimatedNumber(
     if (next === prev) return;
 
     if (prefersReducedMotion()) {
-      displayValue.value = next;
+      displayValue.value = Math.round(next);
     } else {
       const from = prev;
       const to = next;

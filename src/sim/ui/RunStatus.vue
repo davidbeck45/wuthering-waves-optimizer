@@ -119,37 +119,6 @@ const words = computed<string>(() => {
   gap: 0.5rem;
   min-width: 0;
 }
-/* a state in a word or two, with a dot: used here and wherever a page says one ("Kuro's news, 2 min ago") */
-.plus-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  min-width: 0;
-  font-size: var(--plus-fs-small, 0.8rem);
-  font-weight: 550;
-  line-height: 1.25;
-  color: oklch(var(--bc) / 0.75);
-  font-variant-numeric: tabular-nums;
-}
-.plus-status__dot {
-  flex: none;
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 9999px;
-  background: oklch(var(--bc) / 0.45);
-}
-.plus-status--ok .plus-status__dot {
-  background: oklch(var(--su));
-}
-.plus-status--warn .plus-status__dot {
-  background: oklch(var(--wa));
-}
-.plus-status--error .plus-status__dot {
-  background: oklch(var(--er));
-}
-.plus-status--info .plus-status__dot {
-  background: oklch(var(--in));
-}
 .plus-run__icon {
   flex: none;
   width: 1rem;
@@ -159,20 +128,6 @@ const words = computed<string>(() => {
 .plus-run__btn--due:not(:disabled) {
   color: oklch(var(--p));
   box-shadow: inset 0 0 0 1px oklch(var(--p) / 0.6);
-}
-.plus-spin {
-  flex: none;
-  width: 0.85rem;
-  height: 0.85rem;
-  border-radius: 9999px;
-  border: 2px solid oklch(var(--bc) / 0.2);
-  border-top-color: oklch(var(--p));
-  animation: plus-spin 0.8s linear infinite;
-}
-@keyframes plus-spin {
-  to {
-    transform: rotate(360deg);
-  }
 }
 @media (max-width: 639.98px) {
   .plus-run__btn:has(> .plus-run__icon) {
@@ -186,11 +141,6 @@ const words = computed<string>(() => {
     overflow: hidden;
     clip: rect(0 0 0 0);
     white-space: nowrap;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .plus-spin {
-    animation-duration: 2.4s;
   }
 }
 </style>

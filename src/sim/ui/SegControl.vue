@@ -1,5 +1,5 @@
 <template>
-  <div class="plus-seg" :class="{ 'plus-seg--block': block }" role="radiogroup" :aria-label="label" @keydown="onKey">
+  <div ref="strip" class="plus-seg" :class="{ 'plus-seg--block': block }" role="radiogroup" :aria-label="label" @keydown="onKey">
     <button
       v-for="(o, i) in options"
       :key="String(o.value)"
@@ -30,7 +30,7 @@
 //
 // For a switch between PAGES use links with the same classes (PageGroupTabs.vue): a radio that navigates surprises a
 // keyboard user.
-import { computed, ref } from "vue";
+import { computed, nextTick, onMounted, ref, watch } from "vue";
 
 export interface SegOption<V> {
   value: V;
@@ -55,6 +55,7 @@ const props = defineProps<{
 const emit = defineEmits<{ "update:modelValue": [value: T] }>();
 
 const buttons = ref<Array<HTMLButtonElement | null>>([]);
+const strip = ref<HTMLElement | null>(null);
 
 const checked = computed(() => props.options.findIndex((o) => o.value === props.modelValue));
 /** the one option Tab lands on: the chosen one, or the first that can be chosen when nothing is */
@@ -63,6 +64,17 @@ const tabStop = computed(() => {
   if (c >= 0 && !props.options[c]!.disabled) return c;
   return props.options.findIndex((o) => !o.disabled);
 });
+
+/** On a phone a long switch scrolls sideways: the chosen option is brought into it, also when a tile, a link or the
+ *  address chose it. Only the switch moves, never the page. */
+const showChosen = (): void => {
+  const box = strip.value;
+  const on = buttons.value[checked.value];
+  if (!box || !on || box.scrollWidth <= box.clientWidth) return;
+  box.scrollLeft += on.getBoundingClientRect().left - box.getBoundingClientRect().left - (box.clientWidth - on.offsetWidth) / 2;
+};
+onMounted(showChosen);
+watch(checked, () => void nextTick(showChosen));
 
 const choose = (o: SegOption<T>): void => {
   if (o.disabled || o.value === props.modelValue) return;

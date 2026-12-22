@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { CHUNK_RELOAD_KEY, installChunkReload, reloadOnce, watchPendingRoute, workerWouldNotLoad } from "./chunkReload";
+import { CHUNK_RELOAD_KEY, holdReload, installChunkReload, reloadOnce, watchPendingRoute, workerWouldNotLoad } from "./chunkReload";
 
 function fakeHost() {
   const listeners: Record<string, ((event: Event) => void)[]> = {};
@@ -175,6 +175,17 @@ describe("reloadOnce", () => {
     expect(reloadOnce(null, { ...host, navigator: { onLine: false } }, () => 1_000_000)).toBe(false);
     expect(reloadOnce(null, { ...host, sessionStorage: undefined }, () => 1_000_000)).toBe(false);
     expect(host.location.reload).not.toHaveBeenCalled();
+  });
+
+  it("stands aside while a page holds something only this tab has, and only then", () => {
+    let unsaved = true;
+    holdReload(() => unsaved);
+    const { host, store } = fakeHost();
+    expect(reloadOnce(null, host, () => 1_000_000)).toBe(false);
+    expect(store.has(CHUNK_RELOAD_KEY)).toBe(false);
+    unsaved = false;
+    expect(reloadOnce(null, host, () => 1_000_000)).toBe(true);
+    expect(host.location.reload).toHaveBeenCalledTimes(1);
   });
 });
 

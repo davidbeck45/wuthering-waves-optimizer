@@ -47,6 +47,19 @@ describe("useAnimatedNumber", () => {
     expect(displayValue.value).toBe(26000);
   });
 
+  // Wuthering Tools+: the bar cuts the decimals off, the panels under it round
+  it("shows a whole number, rounded, when the figure jumps into place instead of counting up", async () => {
+    const source = ref<number | null>(7477943.9);
+    const identity = ref("Rotation:r1::Average");
+    const { displayValue } = useAnimatedNumber(source, identity);
+    expect(displayValue.value).toBe(7477944);
+
+    source.value = 1200.6;
+    identity.value = "Rotation:r1::Crit";
+    await nextTick();
+    expect(displayValue.value).toBe(1201);
+  });
+
   it("does not flash a delta when only the damage-type mode changes", async () => {
     const source = ref<number | null>(1000);
     const identity = ref("Rotation:r1::Average");

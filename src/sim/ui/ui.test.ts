@@ -1,5 +1,5 @@
 import { mount, RouterLinkStub } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
 import { RESTORE_BACKUP, RESTORE_BACKUP_TO } from "../display/terms";
 import { createMemoryHistory, createRouter } from "vue-router";
@@ -57,6 +57,29 @@ describe("SegControl", () => {
     await radios[2]!.trigger("click");
     expect(w.emitted("update:modelValue")).toEqual([["c"]]);
     w.unmount();
+  });
+
+  it("brings the chosen option into view when the switch scrolls sideways, at first and when something else chooses", async () => {
+    // jsdom lays nothing out: a 200 px switch over 600 px of options, "Gamma" 400 px in and 100 px wide
+    const spies = [
+      vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(600),
+      vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(200),
+      vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(100),
+      vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+        return { left: this.dataset.testSegOption === "c" ? 400 : 0 } as DOMRect;
+      }),
+    ];
+    const w = make("c");
+    expect(w.element.scrollLeft).toBe(350);
+    w.element.scrollLeft = 0;
+    await w.setProps({ modelValue: "a" });
+    await nextTick();
+    w.element.scrollLeft = 0;
+    await w.setProps({ modelValue: "c" });
+    await nextTick();
+    expect(w.element.scrollLeft).toBe(350);
+    w.unmount();
+    spies.forEach((s) => s.mockRestore());
   });
 
   it("moves and chooses with the arrow keys, skipping a disabled option and wrapping", async () => {
@@ -220,6 +243,8 @@ describe("StatTile", () => {
     const link = w.getComponent(RouterLinkStub);
     expect(link.text()).toBe("Teams you can field");
     expect(link.props("to")).toBe("/my-rankings");
+    // a figure that filters the open page is no "current page" to a screen reader
+    expect(link.attributes("aria-current-value")).toBe("false");
     expect(link.find(".i").exists()).toBe(false);
     expect(w.find(".plus-stat__info .i").exists()).toBe(true);
   });

@@ -6,7 +6,8 @@
 // picks up the new build (index.html is served no-store). The error is left alone (it surfaces as before) when:
 // - a reload already happened in the last minute, so a chunk that is really broken shows its error instead of looping;
 // - sessionStorage cannot record the reload (storage blocked), since nothing would then stop that loop;
-// - the browser is offline: the import failed for want of a network, and a reload would only show the offline page.
+// - the browser is offline: the import failed for want of a network, and a reload would only show the offline page;
+// - a page holds work that lives only in this tab (`holdReload`): echoes read from screenshots and not added yet.
 //
 // A chunk a navigation was waiting on goes to that route, not back to the page it left, or the click that found the
 // missing chunk is lost (hunt round 1, 2026-11-06). A worker's script goes missing the same way and raises no such
@@ -26,6 +27,12 @@ interface ReloadHost {
   location: { reload: () => void; assign: (url: string) => void; pathname: string; search: string };
 }
 
+const holds: Array<() => boolean> = [];
+/** `busy` says, when asked, whether a reload now would throw away something the player made: then none happens by itself. */
+export function holdReload(busy: () => boolean): void {
+  holds.push(busy);
+}
+
 let underWay = false;
 /** A guarded reload has been asked for and this page is about to go: a failed load on it needs no words. */
 export const reloadUnderWay = (): boolean => underWay;
@@ -33,7 +40,7 @@ export const reloadUnderWay = (): boolean => underWay;
 /** The one guarded reload: to `target` when that is another page of this site, else this page again. False when the
  *  guard stands aside (see the top of this file) and the caller's own error has to speak. */
 export function reloadOnce(target: string | null = null, host: ReloadHost = window, now: () => number = Date.now): boolean {
-  if (host.navigator?.onLine === false) return false;
+  if (host.navigator?.onLine === false || holds.some((busy) => busy())) return false;
   const at = now();
   try {
     const storage = host.sessionStorage;

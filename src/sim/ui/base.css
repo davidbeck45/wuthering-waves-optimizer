@@ -21,6 +21,13 @@
   --btn-focus-scale: 1;
 }
 
+/* ── links ────────────────────────────────────────────────────────────────────────────────────────────────────────
+   A plain link takes style.css's `a { color: #646cff }`, a fixed blue that no theme knows: 3.9 : 1 on dark. The theme's
+   own link colour, as .plus-link has it; any class of a link's own still wins. */
+:where(.plus-page, .plus-surface) a {
+  color: oklch(var(--p));
+}
+
 /* ── buttons ──────────────────────────────────────────────────────────────────────────────────────────────────── */
 :where(.plus-page, .plus-surface) .btn {
   height: auto;

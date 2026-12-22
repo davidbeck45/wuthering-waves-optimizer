@@ -26,7 +26,7 @@
 // it: a page is never only this card.
 //
 //   <ProgressCard title="Working out the teams you can field" :done="248" :total="472" :seconds-left="10"
-//                 note="Stay on this page until it ends." stop="Stop" @stop="cancel" />
+//                 note="You can leave this page: it goes on while you use the app." stop="Stop" @stop="cancel" />
 import { computed } from "vue";
 
 const props = defineProps<{

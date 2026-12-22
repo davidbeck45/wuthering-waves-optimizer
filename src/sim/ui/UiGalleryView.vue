@@ -23,7 +23,7 @@
         <RunStatus state="changed" again="Score again" />
         <RunStatus state="failed" again="Try again" />
       </div>
-      <ProgressCard title="Working out the teams you can field" :done="248" :total="472" :seconds-left="11" note="Stay on this page until it ends: leaving it stops the work." stop="Stop" />
+      <ProgressCard title="Working out the teams you can field" :done="248" :total="472" :seconds-left="11" note="You can leave this page: the work goes on while you use the app." stop="Stop" />
       <SkelRows :rows="2" avatar />
     </section>
 

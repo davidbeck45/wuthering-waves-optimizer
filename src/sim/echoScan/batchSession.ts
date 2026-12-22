@@ -7,8 +7,9 @@
 // Here the rows, the album and a scan that is running belong to this module: they last until they are added, cleared
 // or the page is reloaded (which asks first). A photo is marked when the inventory saves its echo (`expectSaves`).
 //
-// Light on purpose: perf/chunkReload.ts (in the entry chunk) asks `hasRowsNotAdded` before it reloads. Vue and types only.
+// The one reload the app makes by itself (perf/chunkReload.ts, a tab older than the site) asks `hasRowsNotAdded` first.
 import { computed, effectScope, ref, watch } from "vue";
+import { holdReload } from "../perf/chunkReload";
 import type { AlbumPhoto, ScanItem } from "./batchItems";
 
 export interface AlbumInfo {
@@ -34,6 +35,7 @@ export const rowsNotAdded = computed(() => items.value.filter((item) => item.rec
 
 /** Work a reload would throw away: read rows that were not added, or a scan that is running. */
 export const hasRowsNotAdded = (): boolean => rowsNotAdded.value > 0 || isScanning.value;
+holdReload(hasRowsNotAdded);
 
 export function clearRows(): void {
   items.value = [];
