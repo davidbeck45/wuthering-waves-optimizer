@@ -88,34 +88,4 @@ const count = computed(() => [props.total ? `${props.done ?? 0} of ${props.total
   line-height: 1.45;
   color: oklch(var(--bc) / 0.72);
 }
-/* a bar: how much of something, or how far along */
-.plus-meter {
-  display: block;
-  height: 0.375rem;
-  overflow: hidden;
-  border-radius: 9999px;
-  background: oklch(var(--bc) / 0.12);
-}
-.plus-meter__fill {
-  display: block;
-  height: 100%;
-  min-width: 0.375rem;
-  border-radius: inherit;
-  background: oklch(var(--p));
-  transition: width 0.2s ease;
-}
-.plus-meter--ok > .plus-meter__fill {
-  background: oklch(var(--su));
-}
-.plus-meter--warn > .plus-meter__fill {
-  background: oklch(var(--wa));
-}
-.plus-meter--error > .plus-meter__fill {
-  background: oklch(var(--er));
-}
-@media (prefers-reduced-motion: reduce) {
-  .plus-meter__fill {
-    transition: none;
-  }
-}
 </style>

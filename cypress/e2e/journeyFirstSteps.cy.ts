@@ -1,5 +1,5 @@
 // Wuthering Tools+ batch 21 (lane journeys, J2): an empty browser meets one set of first steps on every page that has
-// nothing to show: the same three ways (add your echoes, build your first character, restore your backup), in the same
+// nothing to show: the same three ways (add your echoes, build your first resonator, restore your backup), in the same
 // order and to the same places as /account and the welcome card (ui/EmptyState.vue ACCOUNT_WAYS). /echo-lab and /energy
 // had their own (other words, another order, the restore under Settings).
 const v3 = {

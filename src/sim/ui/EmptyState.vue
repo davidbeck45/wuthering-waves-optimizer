@@ -38,7 +38,7 @@ export interface EmptyWay {
 }
 
 /** A new player's first steps, in the order that works for someone who has nothing here yet: their echoes (a phone
- *  reads screenshots, a PC can scan the game), then a character, and last a backup for the player who had an account
+ *  reads screenshots, a PC can scan the game), then a resonator, and last a backup for the player who had an account
  *  before. One wording and one destination on every page that needs them (batch 21 audit: shell-03, account-15,
  *  consistency-02, copy-10). */
 export const ACCOUNT_WAYS: readonly EmptyWay[] = [
@@ -52,8 +52,8 @@ export const ACCOUNT_WAYS: readonly EmptyWay[] = [
   },
   {
     id: "build",
-    title: "Build your first character",
-    text: "Pick a character in the calculator and give them a weapon and echoes.",
+    title: "Build your first resonator",
+    text: "Pick a resonator in the calculator, then a weapon and echoes.",
     action: "Open the calculator",
     to: "/",
     icon: "build",
@@ -61,7 +61,7 @@ export const ACCOUNT_WAYS: readonly EmptyWay[] = [
   {
     id: "restore",
     title: RESTORE_BACKUP,
-    text: "Used Wuthering Tools before? Bring back a backup or an export: characters, echoes and teams.",
+    text: "Used Wuthering Tools before? Bring back a backup or an export: resonators, echoes and teams.",
     action: "Open Backups",
     to: RESTORE_BACKUP_TO,
     icon: "import",
@@ -76,14 +76,14 @@ export const ACCOUNT_WAYS: readonly EmptyWay[] = [
 // missing; `account` adds a new player's three first steps, the same on every page; `ways` is for a page whose way
 // out is its own (a filter to clear is a button in the `actions` slot, not a way).
 //
-//   <EmptyState title="Rank the characters you have built" text="No character has a weapon equipped yet." account />
+//   <EmptyState title="Rank the resonators you have built" text="No resonator has a weapon equipped yet." account />
 import { computed } from "vue";
 
 const props = withDefaults(
   defineProps<{
     title: string;
     text?: string;
-    /** add the three standard first steps (echoes, a character, restore a backup) */
+    /** add the three standard first steps (echoes, a resonator, restore a backup) */
     account?: boolean;
     /** the page's own ways out, before the standard ones */
     ways?: readonly EmptyWay[];
