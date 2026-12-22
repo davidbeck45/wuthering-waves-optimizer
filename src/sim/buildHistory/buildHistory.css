@@ -156,6 +156,19 @@
   font-size: 0.8rem;
   color: oklch(var(--bc) / 0.72);
 }
+/* "On" and the name on one line, the tags under both, at the card's own edge */
+.bh .bh-rot {
+  flex-wrap: wrap;
+}
+.bh .bh-rot > .wt-preset {
+  display: contents;
+}
+.bh .bh-rot .wt-preset__title {
+  flex: 1 1 0;
+}
+.bh .bh-rot .wt-preset__chips {
+  flex-basis: 100%;
+}
 .bh-now__actions {
   display: flex;
   flex-wrap: wrap;
@@ -420,9 +433,6 @@
   white-space: nowrap;
 }
 @media (max-width: 639px) {
-  .bh {
-    padding: 0.9rem 0.85rem 2.5rem;
-  }
   .bh-card {
     padding: 0.75rem 0.8rem;
   }
