@@ -67,6 +67,13 @@ export function loadFailureWords(f: Pick<FailedPage, "offline" | "times">): stri
   return "Check your connection, then try again.";
 }
 
+/** A full load of `path`. The visit's first page already has its address in the bar, and going to an address with a #
+ *  from that same address only scrolls: nothing is fetched and the button does nothing. */
+export function reloadTo(path: string, location: Pick<Location, "assign" | "reload" | "pathname" | "search"> = window.location): void {
+  if (path.split("#")[0] === `${location.pathname}${location.search}`) location.reload();
+  else location.assign(path);
+}
+
 /** One of the shell's panels, loaded when it first opens. `onFail` closes it and says so; the next press tries again.
  *  `times` counts the failures in a row: some browsers keep a file that failed as failed until the page is reloaded. */
 export function shellPanel(loader: () => Promise<Component | { default: Component }>, onFail: (times: number) => void): Component {

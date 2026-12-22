@@ -29,7 +29,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { TRY_AGAIN } from "../display/terms";
-import { dismissFailedPage, failedPage, loadFailureWords } from "./pageLoad";
+import { dismissFailedPage, failedPage, loadFailureWords, reloadTo } from "./pageLoad";
 
 const router = useRouter();
 const failed = failedPage;
@@ -43,7 +43,7 @@ async function again(): Promise<void> {
   const f = failed.value;
   if (!f || busy.value) return;
   if (reloads.value) {
-    window.location.assign(f.path);
+    reloadTo(f.path);
     return;
   }
   busy.value = true;

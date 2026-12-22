@@ -3,7 +3,7 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { defineComponent, h, nextTick, ref } from "vue";
 import { createMemoryHistory, createRouter, type Router } from "vue-router";
 import PageLoadError from "./PageLoadError.vue";
-import { dismissFailedPage, failedPage, loadFailureWords, panelFailureText, shellPanel, watchFailedPages } from "./pageLoad";
+import { dismissFailedPage, failedPage, loadFailureWords, panelFailureText, reloadTo, shellPanel, watchFailedPages } from "./pageLoad";
 
 const Page = defineComponent({ render: () => h("main", "page") });
 const gone = (): Error => new TypeError("Failed to fetch dynamically imported module: /assets/Kit.js");
@@ -91,6 +91,17 @@ describe("a page that could not be loaded", () => {
     expect(loadFailureWords({ offline: false, times: 2 })).toContain("reload");
     expect(panelFailureText("Ask", 1, false)).toContain("offline");
     expect(panelFailureText("Ask", 2, true)).toContain("Reload the page");
+  });
+});
+
+describe("reloadTo", () => {
+  it("really loads again: the page that is open by reload (an address with a # would only scroll), another by its address", () => {
+    const at = { assign: vi.fn(), reload: vi.fn(), pathname: "/whats-new", search: "" };
+    reloadTo("/whats-new#december", at);
+    expect(at.reload).toHaveBeenCalledTimes(1);
+    expect(at.assign).not.toHaveBeenCalled();
+    reloadTo("/kit?x=1", at);
+    expect(at.assign).toHaveBeenCalledWith("/kit?x=1");
   });
 });
 
