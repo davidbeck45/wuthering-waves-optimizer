@@ -571,6 +571,7 @@ import {
 import { optimizerPress } from "../sim/optimizer/optimizerPress"; // Wuthering Tools+: a run never starts on a half-loaded character
 import { reloadOnce, workerWouldNotLoad } from "../sim/perf/chunkReload"; // Wuthering Tools+: a tab older than the site reloads, as for a lost chunk
 import { getWeaponByName } from "../weapons/weapons";
+import { ownRotations } from "../sim/calculator/ownRotations"; // Wuthering Tools+: a quick switch keeps the headline
 import { useCalculatorScreenLink } from "../sim/shell/calculatorScreen"; // Wuthering Tools+: /?screen=optimizer
 import { getSetsFromEchoes, getSetBonusEffects } from "../echoes/sets";
 import { allEchoBuffs } from "../buffs";
@@ -1154,7 +1155,7 @@ export default defineComponent({
         (allDamages.value?.skillAttacks?.length ?? 0) > 0 ||
         (allDamages.value?.liberationAttacks?.length ?? 0) > 0;
 
-      if (hasComputedAttackData) {
+      if (hasComputedAttackData && ownRotations(rotationsList.value, characters.value?.[character.value]?.rotations)) { // Wuthering Tools+: not on the rotations of the character before (src/sim/calculator/ownRotations.ts)
         // A no-op once a target is set and still resolves, so this can't
         // fight a target the user (or a restored preference) picked for
         // this character — except a target that no longer resolves at all
