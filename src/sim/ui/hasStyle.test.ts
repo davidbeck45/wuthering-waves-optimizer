@@ -1,8 +1,9 @@
-// Wuthering Tools+ (batch 33): no stylesheet of the site may look for inline styles inside `:has()`.
+// Wuthering Tools+ (batch 33): no stylesheet in `src` may look for inline styles inside `:has()`.
 // While one rule does (`.opacity-70:has(span[style*="color:"])` did, live for a night), the browser has to ask at every
 // inline style change anywhere, a solving bar's step included, whether an ancestor's `:has()` now answers otherwise, and
 // restyles from the top of the page: while the Tier list solved, its long tasks took 3.6 s of every 6, not 2.4 (phone size,
 // a quarter of a desktop's speed). `[class…]` in there would do the same at every class change. Name the boxes instead.
+// (DaisyUI has one of the second kind in the build, `.tabs-lifted:has(.tab-content[class^=…])`: README, batch 33.)
 import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";

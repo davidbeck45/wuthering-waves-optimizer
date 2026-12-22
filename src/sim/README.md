@@ -8187,29 +8187,36 @@ to 0.43 %. The Shifting rules moved none of the teams in either.
 
 Batch 31 measured how fast a page starts and how fast it is switched to, not how it runs while it solves. One rule of its
 CSS, `.opacity-70:has(span[style*="color:"])` in `ui/screens/calculator.css`, was loaded on every page and in every theme and
-made the three solving pages heavier than before. Two reds in GitHub's long run led to it.
+made the solving pages heavier than before: Tier list and Roster value by 17 %, Team rankings by 4 %. Two reds in GitHub's
+long run led to it.
 
 Busy time of the page's thread in 5 s of a solve at My account, middle of three rounds, phone size, a quarter of this
 desktop's speed (no real phone):
 
-| Page | Before batch 31 | Live on 2026-12-22 | Now |
+| Page | Before batch 31 | Live from 2026-12-22, 02:31 | Now |
 |---|---|---|---|
-| `/tier-list` | 4.13 s | 4.97 s | 3.08 s |
-| `/roster-value` | 3.55 s | 4.15 s | 1.52 s |
-| `/rankings` | 4.83 s | 5.04 s | 3.24 s |
-| A press on another page while the Tier list solves | 0.36 s | 0.85 s | 0.23 s |
+| `/tier-list` | 4.2 s | 4.9 s | 3.1 s |
+| `/roster-value` | 3.5 s | 4.1 s | 1.5 s |
+| `/rankings` | 4.8 s | 5.0 s | 3.2 s |
 
-**Why it costs so much.** The site has about 300 `:has()` selectors, 18 of them straight on `html`, `body` or `#wt-app`. Chrome asks them again
-whenever something changes that one of them could be looking for, and then restyles everything below.
+A press on another page while the Tier list solves changed the page after 0.34 s, 0.73 s and 0.15 s (middle of six; the
+version in the middle needed anything from 0.3 to 1.5 s).
 
-1. **No `[style…]` and no `[class…]` inside `:has()`**, anywhere. With one such rule, every inline style (or class) change on
+**Why it costs so much.** The site has about 300 `:has()` selectors, some of them straight on `html`, `body` or
+`#wt-app`. Chrome asks them again whenever something changes that one of them could be looking for, and then restyles
+everything below.
+
+1. **No `[style…]` and no `[class…]` inside `:has()`** in `src`. With one such rule, every inline style (or class) change on
    the page asks again: each step of a progress bar did. Name the boxes instead. `hasStyle.test.ts` reads every stylesheet and
-   `<style>` block.
+   `<style>` block there. One is left in the build, DaisyUI's `.tabs-lifted:has(.tab-content[class^=…])`, which no page uses:
+   a build step that took it out gained 5 to 8 % on a solving page and was not kept.
 2. **Words that change many times a second are changed in place.** `el.textContent = …` and a template's `{{ … }}` alone in its
    element take the old text node out and put a new one in, and a node taken out asks all the rules again. `writeText(el, words)`
-   in a module, `<span><LiveText :text="words" /></span>` in a template (`ui/liveText.ts`).
+   in a module, `<span v-live-text="words"></span>` in a template (`ui/liveText.ts`). Both look the text up at every write: a
+   text that Vue holds on to stands still once the browser has translated the page.
 3. **The bar hears from the workers eight times a second**, not a hundred: `inGroups` in `rileyPool.ts` keeps each team's newest
-   share and passes on what is waiting every `BAR_EVERY_MS`, and at the end of the pass.
+   share and passes on what is waiting every `BAR_EVERY_MS`, and at the end of the pass. The count of teams that have landed
+   (`onTeam`) still moves with each of them.
 4. **A bar that moves that often does not glide**: `transition: width` between two steps a pixel apart had the page laid out 60
    times a second (`RankingsSolving.vue`).
 

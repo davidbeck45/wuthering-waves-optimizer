@@ -43,8 +43,8 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   {
     id: "solving-pages-lighter",
     date: "2026-12-22",
-    title: "Tier list, Roster value and Team rankings answer while they work",
-    text: "The big update of December 22 made these three pages sluggish on a phone while they work out teams at your account. That is repaired, and they are lighter now than before that update.",
+    title: "Tier list, Roster value and Team rankings are lighter while they work",
+    text: "The big update of December 22 made Tier list and Roster value sluggish while they work out teams at your account. That is repaired, and all three pages are lighter now than before that update.",
     where: "Tools+ menu › Tier list",
     link: "/tier-list",
     tag: "faster",

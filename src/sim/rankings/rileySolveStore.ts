@@ -6,7 +6,8 @@
  * works out every team here: about 1,100 of them, some 17 s on a desktop, for answers that arrive a moment later.
  *
  * Here a pass waits for the reads begun before it, then asks Riley's: the file has arrived by then, or this read fetches it.
- * A read that hangs holds nobody for good: past WAIT_MS the pass goes on, and works out what it lacks, as Riley's does.
+ * A read that hangs holds nobody for good: past WAIT_MS the pass goes on, and works out what it lacks, as Riley's does. A
+ * file whose download failed is not asked for again in the visit; that is Riley's rule still.
  *
  * Riley's page modules reach this through `skittlePageShims()` (vitePlugin.ts), the two page controllers by name.
  */
