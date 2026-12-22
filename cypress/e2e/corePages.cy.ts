@@ -88,9 +88,9 @@ describe("core pages, refined", () => {
       .then((id) => cy.get("[data-test-auto-team-buffs]").should("have.attr", "aria-describedby", id));
     cy.get("[data-test-auto-team-buffs]").then(($toggle) => {
       const on = ($toggle[0] as HTMLInputElement).checked;
-      cy.get("[data-test-auto-team-buffs-caption]").should("contain.text", on ? "Uses your teammates' real builds" : "Each character's Team Buffs panel");
+      cy.get("[data-test-auto-team-buffs-caption]").should("contain.text", on ? "Uses your teammates' real builds" : "Each resonator's Team Buffs panel");
       cy.wrap($toggle).click({ force: true });
-      cy.get("[data-test-auto-team-buffs-caption]").should("contain.text", on ? "Each character's Team Buffs panel" : "Uses your teammates' real builds");
+      cy.get("[data-test-auto-team-buffs-caption]").should("contain.text", on ? "Each resonator's Team Buffs panel" : "Uses your teammates' real builds");
       cy.wrap($toggle).click({ force: true }); // back as it was (the switch is saved)
       // the words are not part of the switch: a tap to read them moves no team's numbers
       cy.get("[data-test-auto-team-buffs-caption]").click();

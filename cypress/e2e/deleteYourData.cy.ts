@@ -56,7 +56,7 @@ describe("Settings › Delete your data", () => {
 
     // the card and the confirm say what goes and what stays
     cy.visit("/settings?section=danger-zone", { onLoad: large });
-    cy.get("[data-test-delete-what]").should("contain.text", "characters, builds, echoes and teams").and("contain.text", "settings stay");
+    cy.get("[data-test-delete-what]").should("contain.text", "resonators, builds, echoes and teams").and("contain.text", "settings stay");
     cy.contains("button.btn-error", "Delete").click();
     cy.get(".confirm-dialog[open] .modal-box").within(() => {
       cy.contains("p", "cannot be undone").should("be.visible").and("contain.text", "your teams").and("contain.text", "Build history").and("contain.text", "the automatic backups in this browser").and("contain.text", "download a copy first");
