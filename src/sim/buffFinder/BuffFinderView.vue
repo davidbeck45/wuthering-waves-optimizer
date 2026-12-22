@@ -5,21 +5,6 @@
 
     <!-- the resonator asked for comes first, then the search; the chips fold behind one button on a phone (batch 31) -->
     <section class="plus-stack plus-stack--item" aria-label="Filter the buffs">
-      <label class="bf-for">
-        <span class="bf-for__label">Buffs that fit</span>
-        <select v-model="forKey" class="select select-bordered select-sm bf-select" data-test-buffs-for @change="forMissing = ''">
-          <option value="">Any resonator</option>
-          <optgroup v-if="mineOptions.length" label="On your account">
-            <option v-for="o in mineOptions" :key="o.key" :value="o.slug">{{ o.label }}</option>
-          </optgroup>
-          <optgroup :label="mineOptions.length ? 'Everyone else' : 'Resonators'">
-            <option v-for="o in otherOptions" :key="o.key" :value="o.slug">{{ o.label }}</option>
-          </optgroup>
-        </select>
-      </label>
-      <!-- an address naming nobody the app has a brief for: said, as /kit says it, instead of a silent full list -->
-      <p v-if="forMissing" class="plus-section-sub" role="status" data-test-buffs-for-missing>No brief for “{{ forMissing }}”, so this is the whole list. Pick a resonator above.</p>
-
       <FilterBar
         v-model:query="query"
         v-model:values="picked"
@@ -31,6 +16,20 @@
         :search-attrs="{ 'data-test-buffs-search': '' }"
         :summary-attrs="{ 'data-test-buffs-count': '', role: 'status' }"
         @clear="mineOnly = false">
+        <template #lead>
+          <label class="bf-for">
+            <span class="bf-for__label">Buffs that fit</span>
+            <select v-model="forKey" class="select select-bordered select-sm bf-select" data-test-buffs-for @change="forMissing = ''">
+              <option value="">Any resonator</option>
+              <optgroup v-if="mineOptions.length" label="On your account">
+                <option v-for="o in mineOptions" :key="o.key" :value="o.slug">{{ o.label }}</option>
+              </optgroup>
+              <optgroup :label="mineOptions.length ? 'Everyone else' : 'Resonators'">
+                <option v-for="o in otherOptions" :key="o.key" :value="o.slug">{{ o.label }}</option>
+              </optgroup>
+            </select>
+          </label>
+        </template>
         <template #groups>
           <label class="bf-mine">
             <input v-model="mineOnly" type="checkbox" class="checkbox checkbox-sm" :disabled="has.empty && !mineOnly" data-test-buffs-mine />
@@ -38,6 +37,8 @@
           </label>
         </template>
       </FilterBar>
+      <!-- an address naming nobody the app has a brief for: said, as /kit says it, instead of a silent full list -->
+      <p v-if="forMissing" class="plus-section-sub" role="status" data-test-buffs-for-missing>No brief for “{{ forMissing }}”, so this is the whole list. Pick a resonator above.</p>
     </section>
 
     <!-- the resonator the list is held against: where their damage comes from, so "reaches 96%" can be checked -->

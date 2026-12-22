@@ -4,17 +4,17 @@
 
 .bf-for {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0.35rem 0.75rem;
+  gap: 0.6rem;
+  min-width: 0;
 }
 .bf-for__label {
+  flex: none;
   font-size: var(--plus-fs-body, 0.9rem);
   font-weight: 650;
 }
 .bf-select {
-  flex: 1 1 12rem;
-  max-width: 20rem;
+  width: 14rem;
   min-width: 0;
 }
 .bf-mine {
@@ -199,7 +199,14 @@ a.bf-provider:focus-visible {
   }
 }
 @media (max-width: 767px) {
+  .bf-for {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.35rem;
+    width: 100%;
+  }
   .bf-select {
+    width: 100%;
     height: var(--plus-tap, 44px);
     min-height: var(--plus-tap, 44px);
   }

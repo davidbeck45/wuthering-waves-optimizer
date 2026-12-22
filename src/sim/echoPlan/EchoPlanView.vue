@@ -116,8 +116,9 @@
           <button v-else-if="progress.done.length" type="button" class="plus-btn" data-test-echo-plan-clear-ticks @click="onClearTicks">Clear ticks</button>
         </template>
       </SectionHead>
-      <SegControl v-model="filter" class="mb-3" label="Which Sonatas" :options="filters" />
-      <FilterBar v-model:query="query" label="Filter the Sonatas" placeholder="Sonata or character" :search-attrs="{ 'data-test-echo-plan-search': '' }" />
+      <FilterBar v-model:query="query" label="Filter the Sonatas" placeholder="Sonata or character" :search-attrs="{ 'data-test-echo-plan-search': '' }">
+        <template #lead><SegControl v-model="filter" label="Which Sonatas" :options="filters" /></template>
+      </FilterBar>
 
       <!-- loading -->
       <div v-if="!ready" class="grid gap-3 md:grid-cols-2" aria-busy="true" data-test-echo-plan-skeleton>

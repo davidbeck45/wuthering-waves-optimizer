@@ -9,7 +9,6 @@
 
     <!-- which echoes: the verdicts, then the search and the filters -->
     <div ref="switchBox" class="space-y-3" data-test-echo-lab-filters>
-      <SegControl :model-value="filters.verdict" label="Verdict" :options="verdictOptions" @update:model-value="set('verdict', $event)" />
       <FilterBar
         :query="filters.search"
         :values="{ cost: String(filters.cost) }"
@@ -24,6 +23,7 @@
         @update:query="set('search', $event)"
         @update:values="set('cost', $event.cost === 'all' ? 'all' : Number($event.cost))"
         @clear="reset">
+        <template #lead><SegControl :model-value="filters.verdict" label="Verdict" :options="verdictOptions" @update:model-value="set('verdict', $event)" /></template>
         <template #groups>
           <div class="el-selects">
             <select :value="filters.set" class="select select-bordered select-sm" aria-label="Set" data-test-echo-lab-filter-set @change="set('set', ($event.target as HTMLSelectElement).value)">

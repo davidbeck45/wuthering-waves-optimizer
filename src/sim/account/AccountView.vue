@@ -329,36 +329,11 @@ onAccountAdopted(() => void refresh());
   border-top: 1px solid oklch(var(--bc) / 0.1);
 }
 .acc-look__rows :deep(:is(.plus-notice, .wt-syncn)) {
-  align-items: center;
   margin: 0;
   padding: 0.5rem 0;
   border-radius: 0;
   background: none;
   box-shadow: none;
-}
-.acc-look__rows :deep(.plus-notice__actions) {
-  margin-top: 0.4rem;
-}
-.acc-look__rows :deep(.plus-notice__icon) {
-  align-self: flex-start;
-}
-@media (min-width: 768px) {
-  .acc-look__rows :deep(.plus-notice__icon) {
-    align-self: center;
-    margin-top: 0;
-  }
-  .acc-look__rows :deep(.plus-notice__main) {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-  }
-  .acc-look__rows :deep(.plus-notice__line) {
-    flex: 1;
-  }
-  .acc-look__rows :deep(.plus-notice__actions) {
-    flex: none;
-    margin-top: 0;
-  }
 }
 .acc-gone {
   margin-bottom: var(--plus-gap-item);
