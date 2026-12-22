@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { withSitePreview } from "../linkPreview/preview";
-import { APP_DIV, SKELETON, SLOW_SECONDS, SLOW_TEXT, THEME_SCRIPT, slowDelay, withAppShell } from "./appShell";
+import { APP_DIV, SKELETON, SLOW_SECONDS, SLOW_TEXT, STORAGE_SCRIPT, THEME_SCRIPT, slowDelay, withAppShell } from "./appShell";
 
 const root = resolve(__dirname, "../../..");
 const indexHtml = readFileSync(resolve(root, "index.html"), "utf8");
@@ -126,5 +126,57 @@ describe("index.html with the shell", () => {
   it("gives a screen reader one line while it loads, and hides the drawing", () => {
     expect(SKELETON).toContain('role="status"');
     expect((SKELETON.match(/aria-hidden="true"/g) ?? []).length).toBe(4);
+  });
+});
+
+describe("STORAGE_SCRIPT", () => {
+  const run = (win: object, html: { setAttribute: (name: string, value: string) => void }): void => {
+    const code = STORAGE_SCRIPT.replace(/^<script>/, "").replace(/<\/script>$/, "");
+    new Function("window", "document", code)(win, { documentElement: html });
+  };
+  const blockedWindow = (): Record<string, Storage> => {
+    const win = {} as Record<string, Storage>;
+    for (const name of ["localStorage", "sessionStorage"])
+      Object.defineProperty(win, name, {
+        configurable: true,
+        get() {
+          throw new DOMException("denied", "SecurityError");
+        },
+      });
+    return win;
+  };
+
+  it("puts storage that lasts as long as the page in the place of a browser's that refuses, and marks the page", () => {
+    const win = blockedWindow();
+    const marks: string[] = [];
+    run(win, { setAttribute: (n, v) => void marks.push(`${n}=${v}`) });
+    expect(marks).toContain("data-wt-storage=blocked");
+    const store = win.localStorage!;
+    store.setItem("a", "1");
+    store.setItem("hasOwnProperty", "2");
+    expect([store.getItem("a"), store.getItem("hasOwnProperty"), store.getItem("toString"), store.length, store.key(0), store.key(9)]).toEqual(["1", "2", null, 2, "a", null]);
+    store.removeItem("a");
+    expect(store.length).toBe(1);
+    store.clear();
+    expect(store.getItem("hasOwnProperty")).toBeNull();
+    expect(win.sessionStorage!.getItem("a")).toBeNull();
+  });
+
+  it("does the same for a null, and leaves a working browser alone", () => {
+    const mark = { setAttribute: () => {} };
+    const inApp = { localStorage: null, sessionStorage: null } as unknown as Record<string, Storage>;
+    run(inApp, mark);
+    inApp.localStorage!.setItem("x", "y");
+    expect(inApp.localStorage!.getItem("x")).toBe("y");
+    const real = { getItem: () => "kept" };
+    const fine = { localStorage: real, sessionStorage: real };
+    run(fine, mark);
+    expect(fine.localStorage).toBe(real);
+  });
+
+  it("runs before the theme is read, at the top of the page", () => {
+    const html = withAppShell('<html><head><meta charset="UTF-8" /></head><body><div id="wt-app"></div></body></html>');
+    expect(html.indexOf("data-wt-storage")).toBeGreaterThan(0);
+    expect(html.indexOf("data-wt-storage")).toBeLessThan(html.indexOf("prefers-color-scheme"));
   });
 });

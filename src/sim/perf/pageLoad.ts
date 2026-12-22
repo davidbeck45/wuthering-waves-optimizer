@@ -1,0 +1,91 @@
+// Wuthering Tools+ — a page whose code never arrived (batch 31, states-03 and states-04).
+//
+// Every page is a file of its own. When it could not be fetched, perf/chunkReload.ts reloads the tab once (a deploy
+// has replaced the files) and then stands aside, offline at once. What was left then: on the visit's first page an
+// empty screen with only the Ask button on it, and from another page a press that did nothing and said nothing. This
+// remembers which page failed, and perf/PageLoadError.vue says so and tries again.
+//
+// The same for the shell's own panels (Ask, the search, the share sheet): Vue keeps a failed async component as it is
+// for as long as it stays mounted, so Ask stayed dead until a reload, back online too. `shellPanel` closes the panel
+// again, so the next press mounts it afresh and asks for its file again.
+import { defineAsyncComponent, shallowRef, type Component } from "vue";
+import type { Router } from "vue-router";
+import { reloadUnderWay } from "./chunkReload";
+
+export interface FailedPage {
+  /** the address the player asked for */
+  path: string;
+  /** its name ("Echo plan"), "" for an address without one */
+  title: string;
+  /** nothing is on screen: it was the visit's first page */
+  first: boolean;
+  offline: boolean;
+  /** how often this address has failed in a row */
+  times: number;
+}
+
+export const failedPage = shallowRef<FailedPage | null>(null);
+export const dismissFailedPage = (): void => {
+  failedPage.value = null;
+};
+
+export const isOnline = (): boolean => typeof navigator === "undefined" || navigator.onLine !== false;
+
+interface Watching {
+  titleOf: (path: string) => string | null;
+  online?: () => boolean;
+  /** the guarded reload is on its way: this page is about to go, there is nothing to say on it */
+  reloading?: () => boolean;
+}
+
+/** Keeps `failedPage` for a router. Returns the stop. */
+export function watchFailedPages(router: Pick<Router, "onError" | "afterEach">, { titleOf, online = isOnline, reloading = reloadUnderWay }: Watching): () => void {
+  const stopError = router.onError((_error, to, from) => {
+    if (reloading()) return;
+    const before = failedPage.value;
+    failedPage.value = {
+      path: to.fullPath,
+      title: titleOf(to.path) ?? "",
+      first: from.matched.length === 0,
+      offline: !online(),
+      times: before?.path === to.fullPath ? before.times + 1 : 1,
+    };
+  });
+  const stopAfter = router.afterEach((_to, _from, failure) => {
+    if (!failure) failedPage.value = null;
+  });
+  return () => {
+    stopError();
+    stopAfter();
+  };
+}
+
+/** The words under "… could not load": what to do, and why only when it is known. */
+export function loadFailureWords(f: Pick<FailedPage, "offline" | "times">): string {
+  if (f.offline) return "You are offline. It opens by itself once you are connected.";
+  if (f.times > 1) return "It failed again. Check your connection, then reload the page.";
+  return "Check your connection, then try again.";
+}
+
+/** One of the shell's panels, loaded when it first opens. `onFail` closes it and says so; the next press tries again.
+ *  `times` counts the failures in a row: some browsers keep a file that failed as failed until the page is reloaded. */
+export function shellPanel(loader: () => Promise<Component | { default: Component }>, onFail: (times: number) => void): Component {
+  let times = 0;
+  return defineAsyncComponent({
+    loader: () =>
+      loader().then((loaded) => {
+        times = 0;
+        return loaded;
+      }),
+    onError(_error, _retry, fail) {
+      times++;
+      if (!reloadUnderWay()) onFail(times);
+      fail();
+    },
+  });
+}
+
+export function panelFailureText(what: string, times = 1, online = isOnline()): string {
+  if (!online) return `${what} needs a connection the first time, and you are offline.`;
+  return times > 1 ? `${what} could not load again. Reload the page, then open it once more.` : `${what} could not load. Check your connection, then open it again.`;
+}

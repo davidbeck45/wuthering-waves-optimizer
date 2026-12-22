@@ -41,6 +41,13 @@
 /** The container the app mounts into; index.html must hold it empty. */
 export const APP_DIV = '<div id="wt-app"></div>';
 
+/** Runs before anything reads storage. A browser that blocks a site's data throws on the first look at `localStorage`
+ *  (an app's built-in browser may hand out null): the app's own scripts ended there, and the frame said "Loading" for
+ *  ever and blamed the connection (batch 31, states-08). Storage that keeps its values in this page only takes its
+ *  place, so a shared link opens and everything works until the page is closed; `data-wt-storage="blocked"` on <html>
+ *  is what the shell reads to say so (STORAGE_BLOCKED_TEXT). */
+export const STORAGE_SCRIPT = `<script>(function(){function mem(){var m={},has=Object.prototype.hasOwnProperty;return{getItem:function(k){k=String(k);return has.call(m,k)?m[k]:null},setItem:function(k,v){m[String(k)]=String(v)},removeItem:function(k){delete m[String(k)]},clear:function(){m={}},key:function(i){var k=Object.keys(m);return i<k.length?k[i]:null},get length(){return Object.keys(m).length}}}["localStorage","sessionStorage"].forEach(function(n){var s=null;try{s=window[n]}catch(e){}if(s)return;try{Object.defineProperty(window,n,{configurable:true,value:mem()});document.documentElement.setAttribute("data-wt-storage","blocked")}catch(e){}})})()</script>`;
+
 /** Runs before the first paint. Kept to ES5 and one try per storage read: it runs on every browser before any polyfill. */
 export const THEME_SCRIPT = `<script>(function(){var d=document.documentElement,t,c;try{var s=JSON.parse(localStorage.getItem("settings")||"null");c=s&&s.config;t=c&&c.theme}catch(e){}if(typeof t!=="string"||!/^[a-z0-9-]+$/.test(t)){t="dark";try{if(!matchMedia("(prefers-color-scheme: dark)").matches)t="light"}catch(e){}}d.setAttribute("data-theme",t);d.setAttribute("data-theme-style",/^(light|pastel|nord)$/.test(t)?"light":"dark");if(c&&c.useClassicUi===true)d.setAttribute("data-wt-boot","classic")})()</script>`;
 
@@ -106,6 +113,6 @@ export function withAppShell(html: string): string {
   if (!head) throw new Error("app shell: index.html has no <head>");
   const at = head.index + head[0].length;
   return (
-    html.slice(0, at) + `\n    ${THEME_SCRIPT}\n    <style>${CSS}</style>` + html.slice(at)
+    html.slice(0, at) + `\n    ${STORAGE_SCRIPT}\n    ${THEME_SCRIPT}\n    <style>${CSS}</style>` + html.slice(at)
   ).replace(APP_DIV, `<div id="wt-app">${SKELETON}</div>`);
 }

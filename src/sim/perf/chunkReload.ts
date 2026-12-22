@@ -26,6 +26,10 @@ interface ReloadHost {
   location: { reload: () => void; assign: (url: string) => void; pathname: string; search: string };
 }
 
+let underWay = false;
+/** A guarded reload has been asked for and this page is about to go: a failed load on it needs no words. */
+export const reloadUnderWay = (): boolean => underWay;
+
 /** The one guarded reload: to `target` when that is another page of this site, else this page again. False when the
  *  guard stands aside (see the top of this file) and the caller's own error has to speak. */
 export function reloadOnce(target: string | null = null, host: ReloadHost = window, now: () => number = Date.now): boolean {
@@ -41,6 +45,7 @@ export function reloadOnce(target: string | null = null, host: ReloadHost = wind
     return false; // storage blocked: no way to guard against a reload loop
   }
   const elsewhere = target !== null && /^\/(?!\/)/.test(target) && target.split("#")[0] !== `${host.location.pathname}${host.location.search}`;
+  underWay = true;
   if (elsewhere) host.location.assign(target);
   else host.location.reload();
   return true;

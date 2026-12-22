@@ -8024,3 +8024,15 @@ translated ones. The six plus figures in `TeamRotations.vue` use Ryan's `formatI
   as behind the engine.
 - **A press of an echo the member does not wear is counted and marked**: on `/teams` the triangle compares with the worn
   echo; on a calculator rotation's action it compares with the rotation's own echo setting, which no stock preset has.
+
+## When a page, a panel or the browser's storage is not there (batch 31, 2026-12-21) — `perf/pageLoad.ts`, `perf/PageLoadError.vue`, `perf/appShell.ts`, `storage/persistGuard.ts`
+
+| Case | What the player sees |
+|---|---|
+| The visit's first page did not arrive (`perf/chunkReload.ts` has had its one reload) | `PageLoadError` in the place of the loading frame: "Echo plan could not load", **Try again**, **Open the calculator**. No floating Ask button over it |
+| A later page did not arrive | A bar over the page that stays, with the name of the one that failed. Offline it says so, and **the page opens by itself when the connection returns** (`online`) |
+| It failed again while online | **Reload the page**: Firefox and Safari keep a file that failed as failed until a reload |
+| One of the shell's panels did not arrive (Ask, search, share sheet, breakdown, the assistant's settings) | `shellPanel` closes it and a toast says why. The next press mounts it afresh and asks again; Vue keeps a failed async component as it is for as long as it stays mounted, so Ask used to stay dead until a reload |
+| The browser blocks the site's data | `STORAGE_SCRIPT` runs before everything else and puts storage that lasts as long as the page in its place; the app used to stop at its first read and blame the connection. `noticeRefusedWrites` says once that nothing is kept. `storageBlocked()` is the question to ask |
+
+`watchFailedPages` says nothing while the guarded reload is on its way (`reloadUnderWay()`).

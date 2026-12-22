@@ -29,10 +29,12 @@
   <WelcomeCard v-if="showWelcome" @dismiss="hideWelcome" />
   <!-- the loading frame, kept up until the first page's own code has arrived (perf/BootHold.vue) -->
   <BootHold />
+  <!-- a page whose code could not be fetched: said out loud, with a way to try again (perf/pageLoad.ts) -->
+  <PageLoadError />
 </template>
 
 <script setup lang="ts">
-import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useCharacterStore } from "../../stores/character";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
@@ -70,13 +72,24 @@ import { installAnnouncer } from "../a11y/announcer";
 import { installEquipFocus } from "../a11y/equipCountdown";
 import { installCalculatorPlus } from "../calculator/install";
 import BootHold from "../perf/BootHold.vue";
+import PageLoadError from "../perf/PageLoadError.vue";
+import { failedPage, panelFailureText, shellPanel, watchFailedPages } from "../perf/pageLoad";
 
-const AssistantPanel = defineAsyncComponent(() => import("../ai/ui/AssistantPanel.vue"));
-const AiSettingsDialog = defineAsyncComponent(() => import("../ai/ui/AiSettingsDialog.vue"));
-const CommandPalette = defineAsyncComponent(() => import("./CommandPalette.vue"));
-const ShareSheetHost = defineAsyncComponent(() => import("../share/ShareSheetHost.vue"));
-const AnatomySheetHost = defineAsyncComponent(() => import("../anatomy/AnatomySheetHost.vue"));
-const WelcomeCard = defineAsyncComponent(() => import("./WelcomeCard.vue"));
+// Each loads when it first opens. One whose file could not be fetched closes again and says so, and the next press
+// asks for it afresh (perf/pageLoad.ts).
+const panelFailed = (what: string, close: () => void) => (times: number): void => {
+  close();
+  useToast().showToast(panelFailureText(what, times), "error", 8000);
+};
+const AssistantPanel = shellPanel(() => import("../ai/ui/AssistantPanel.vue"), panelFailed("Ask", () => {
+  panelMounted.value = false;
+  assistant.close();
+}));
+const AiSettingsDialog = shellPanel(() => import("../ai/ui/AiSettingsDialog.vue"), panelFailed("The assistant's settings", () => assistant.closeSettings()));
+const CommandPalette = shellPanel(() => import("./CommandPalette.vue"), panelFailed("The search", () => assistant.setPaletteOpen(false)));
+const ShareSheetHost = shellPanel(() => import("../share/ShareSheetHost.vue"), panelFailed("The share sheet", () => (shareRequest.value = null)));
+const AnatomySheetHost = shellPanel(() => import("../anatomy/AnatomySheetHost.vue"), panelFailed("This breakdown", () => (anatomyRequest.value = null)));
+const WelcomeCard = shellPanel(() => import("./WelcomeCard.vue"), () => {}); // a card nobody asked for: nothing to say
 
 const SPARKLE = "M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9L12 2.5zm6.5 11.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9.9-2.6z";
 
@@ -134,6 +147,8 @@ const routeBusy = ref(false);
   installHashLanding(router);
   // a thin bar while a page's code loads (routeProgress.ts)
   installRouteProgress(router, (on) => (routeBusy.value = on));
+  // a page whose code never arrived (perf/pageLoad.ts)
+  watchFailedPages(router, { titleOf: pageTitleOf });
 }
 const modKey = modKeyLabel();
 
@@ -187,7 +202,7 @@ const markFirstPage = (): void => void nextTick(() => (firstPageIn.value = true)
 void useRouter().isReady().then(markFirstPage, markFirstPage);
 const settingsStore = useSettingsStore();
 const awaitsNav = computed(() => !firstPageIn.value && isV3UiEnabled(settingsStore));
-const showAskButton = computed(() => !awaitsNav.value && !assistant.state.open && !modalOpen.value && !askInRail.value);
+const showAskButton = computed(() => !awaitsNav.value && !failedPage.value?.first && !assistant.state.open && !modalOpen.value && !askInRail.value);
 let observer: MutationObserver | null = null;
 // a timer, not requestAnimationFrame: rAF never fires in a background tab or headless Electron (Cypress)
 let pendingSync: ReturnType<typeof setTimeout> | null = null;

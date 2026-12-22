@@ -87,11 +87,16 @@ export function roomFor(chars: number, storage: Pick<Storage, "setItem" | "remov
 
 export const STORAGE_FULL_TEXT = "This browser's storage is full: your last change is on this page only and will be gone after a reload. Delete some versions in Build history to make room.";
 
+/** perf/appShell.ts put storage that lasts as long as the page in the place of the browser's, which this site may not use. */
+export const storageBlocked = (): boolean => typeof document !== "undefined" && document.documentElement.getAttribute("data-wt-storage") === "blocked";
+export const STORAGE_BLOCKED_TEXT = "This browser blocks this site's data, so nothing you enter here is kept once you close the page. Allow site data for it in the browser's settings, then reload.";
+
 /** Tells the player once when a write stays refused. The wait lets a save that takes itself back (and says so in its
  *  own words) clear the mark first. Returns the unsubscribe. */
 export function noticeRefusedWrites(notify: (text: string) => void, waitMs = 800): () => void {
   let timer: ReturnType<typeof setTimeout> | null = null;
   let told = false;
+  if (storageBlocked()) notify(STORAGE_BLOCKED_TEXT);
   const stop = watch(refusedStores, (keys) => {
     if (!keys.length) {
       told = false;
