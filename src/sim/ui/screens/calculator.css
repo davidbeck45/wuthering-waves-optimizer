@@ -324,6 +324,12 @@ html:not([data-theme-style="light"]) .calculations__screens .Dark {
   color: oklch(var(--bc) / 0.75);
 }
 
+/* Custom Buffs: the stat icons are white files, invisible on a light theme (everywhere else Ryan turns them dark). The
+   element icons have a colour filter of their own. */
+html[data-theme-style="light"] .calculations__screens .screen--custom-buffs img.size-3\.5:not([class*="--active"]) {
+  filter: invert(1);
+}
+
 /* 16. ryan-10 (batch 31): badge-xs is 12 px high around 13 px text and badge-sm 16 px around 14 px, so CV, grade and
       "-2,345,951 · -31.4%" touched or crossed the pill's edge at every width. The pill grows with its text.
       Matches on `/`: every small badge of the screens and of the pickers opened there; 0 elsewhere. */
