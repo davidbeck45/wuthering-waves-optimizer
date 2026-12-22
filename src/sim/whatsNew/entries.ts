@@ -63,8 +63,8 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   {
     id: "team-figures-sooner",
     date: "2026-12-21",
-    title: "Team figures come two to four times sooner",
-    text: "My roster rankings, the Matrix plan and the Tower check share the work out inside your device. In a test with a full account at a phone's pace, the first ranking took about 8 seconds instead of 30, ranking again 3 instead of 18, and the Matrix plan 12 instead of 25.",
+    title: "Rankings, the Matrix plan and the Tower check finish sooner",
+    text: "They share the work out inside your device. In a test on a computer with a full account, the first ranking took 3 seconds instead of 9, ranking again 1 instead of 6, the Matrix plan 7 instead of 13 and the Tower check 12 instead of 17. A phone takes longer, before and now.",
     where: "Tools+ menu › My roster rankings › Rank again",
     link: "/my-rankings",
     tag: "faster",
