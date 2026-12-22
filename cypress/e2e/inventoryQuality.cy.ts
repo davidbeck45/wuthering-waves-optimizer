@@ -71,6 +71,7 @@ describe("Echo Lab in the inventory", () => {
     cy.viewport(1440, 900);
     cy.visit("/inventory", seed({ echoes: echoesBeingTuned() }));
     waitForChips();
+    cy.get("[data-test-filter-panel-toggle]", { timeout: 20000 }).first().click(); // Wuthering Tools+: the filters start folded (batch 31)
     cy.get("[data-test-find-unfinished]").click();
     tileIds().then((ranked) => {
       expect(ranked.length, "echoes being tuned").to.be.greaterThan(3);

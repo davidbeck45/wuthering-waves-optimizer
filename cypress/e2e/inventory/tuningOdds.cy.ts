@@ -93,6 +93,7 @@ describe("Echo tuning odds", () => {
 
   it("Finish these first ranks unfinished echoes and its tags open their odds", () => {
     visitInventory();
+    cy.get("[data-test-filter-panel-toggle]", { timeout: 20000 }).first().click(); // Wuthering Tools+: the filters start folded (batch 31)
     cy.get("[data-test-find-unfinished]", { timeout: 20000 }).click();
     cy.get("[data-test-unfinished-goal]").should("be.visible");
     cy.get("[data-test-unfinished-fresh-chance]").should("contain.text", "12.8%");
@@ -135,6 +136,7 @@ describe("Echo tuning odds", () => {
 
   it("the goal carries from the inventory to the Odds dialog and on to the planner", () => {
     visitInventory();
+    cy.get("[data-test-filter-panel-toggle]", { timeout: 20000 }).first().click(); // Wuthering Tools+: the filters start folded (batch 31)
     cy.get("[data-test-find-unfinished]", { timeout: 20000 }).click();
     cy.get('[data-test-unfinished-goal] [data-test-tuning-goal-preset="good-double-crit"]').click();
     cy.get("[data-test-unfinished-fresh-chance]").should("not.contain.text", "12.8%");

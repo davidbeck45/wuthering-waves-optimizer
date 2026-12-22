@@ -74,7 +74,7 @@ import { PLUS_PAGES } from "./plusPages";
 import { modKeyLabel } from "./shellDom";
 import PlusPageHeader from "../ui/PlusPageHeader.vue";
 
-useDocumentTitle("Page not found · Wuthering Waves Calculator & Optimizer");
+useDocumentTitle("Page not found — Wuthering Waves Calculator & Optimizer");
 
 const route = useRoute();
 const assistant = useAssistant();
