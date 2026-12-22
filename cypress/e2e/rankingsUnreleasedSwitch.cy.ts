@@ -26,6 +26,14 @@ const settled = () => {
   cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
   cy.get(".skittle-root #app .gotodetail[data-team]", { timeout: 60000 }).should("have.length.greaterThan", 10);
 };
+/** The fixture account owns Cartethyia alone, and Lucielle's team with Cartethyia needs Lynae beside them (the one with
+ *  Anna was enough while Anna counted as unreleased too). */
+const withLynae = (win: Window) => {
+  const store = JSON.parse(win.localStorage.getItem("character")!);
+  const list = store.characters ?? store;
+  list.Lynae = { ...list.Cartethyia, weapon: "SpectrumBlaster", rotations: [], builds: [], activeBuildId: null };
+  win.localStorage.setItem("character", JSON.stringify(store));
+};
 /** his "N teams" line over the grid */
 const teamCount = () =>
   cy
@@ -95,7 +103,7 @@ describe("Team rankings: the Unreleased resonators switch", () => {
 
   it("at My account they count as owned (Teams I can field lists their teams), and the Tier list stays released only", () => {
     cy.viewport(1440, 900);
-    cy.visit("/rankings#tc=mine", seed());
+    cy.visit("/rankings#tc=mine", seed(withLynae));
     cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
     cy.get(".skittle-root #app .gotodetail[data-team]", { timeout: 60000 }).should("have.length.greaterThan", 0);
     cy.get("[data-test-rankings-owned-only]").should("be.checked");

@@ -29,7 +29,7 @@ describe("Lucielle stays off Riley's Tier list and Roster value (unreleased), an
     loaded();
     cy.get(".wt-riley-tierlist .tcard").should("have.length.greaterThan", 30);
     noUnreleased("tier list S0R1");
-    cy.get(".wt-riley-tierlist .tcard").filter(":contains(Anna)").should("have.length.greaterThan", 0);
+    cy.get('.wt-riley-tierlist .tcard[aria-label^="Anna"]').should("have.length.greaterThan", 0);
     for (const cost of ["s6r5", "s6r5mdps"]) {
       cy.get(".wt-riley-tierlist #cost").select(cost);
       loaded();
