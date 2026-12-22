@@ -8073,6 +8073,33 @@ screens keep "character").
 | The calculator | one call, `useCalculatorScreenLink` (`shell/calculatorScreen.ts`), starts `heroSettling.ts` (the bar stays on "–" until the weapon has reported and the figure stands still; its limit counts looks, not seconds), `calculatorPlace.ts` (section and scroll, per tab) and `onScreen.ts` (one MutationObserver for the cut texts, the optimizer's line, the build card's name and the damage sheet). `$heroSettling` is a global property because `Calculator.vue` may carry only marked single lines. The calculator mounts twice after a visit: anything that saves on mount must not overwrite what it is about to restore. `useAnimatedNumber` rounds wherever it sets the figure: the bar cuts decimals off |
 | The shell | `settledText.ts` `useSettledText(ref)` follows typing after 120 ms (a cleared box or a change of more than one letter at once): the inventory's list reads it, the box reads the raw text. `recentPages.ts` keeps six paths (`wtplus:palette:recent`). `a11y/confirmDialog.ts` gives Ryan's confirm its focus (Cancel) and name. `foldPageFilters` folds the inventory's and Teams' filters only while the player has never used that button |
 
+**Rules that came out of the five checks and the three last looks.** Each one was a fault first.
+
+- **An error on Riley's pages is a card, never a wall.** `rankings/errorCard.ts` is the markup both hosts give Riley's
+  `#loading`. `offerClose(box, false)` takes Close away and puts the card in the middle of the page when there is no list
+  behind it; the card tells `ERROR_CLOSED` when it is closed, and `controller.ts` keeps `brokenPass` (the pass whose list
+  broke), so the header says "Could not finish" after a broken list and recovers after one failed team.
+- **A page whose files never arrive says so.** Tier list, Roster value and Team rankings waited for ever.
+- **`storage/followStorage.ts`: a value taken from another tab is never written again.** Two open Convene tabs answered
+  each other some 1,500 times a second. Keep the text last written or taken and write only what differs from it.
+- **The calculator's headline is settled only on the resonator's own rotations** (`calculator/ownRotations.ts`): after a
+  few quick switches the bar stayed on one skill. A weapon whose data has not come is said (`calculator/weaponWarning.ts`)
+  and the message goes with the resonator, the weapon or the page.
+- **The Matrix plan's first portion is 12 teams** (`FIRST_PORTION`), the others 48: "Strongest teams so far" is drawn
+  between portions, and an account of 48 teams or fewer saw nothing until the end.
+- **My account stays chosen on Roster value and Tier list for the visit** (`leftOnMine` in `rileyPages/controller.ts`). A
+  first visit still starts no solve unasked.
+- **Long lists open shorter on a phone**: `firstRows(desktop, phone)` in `display/pageSize.ts`, read once when the list
+  opens (Echo Lab 60 and 24, Echo plan every Sonata and 8).
+- **`/wastes` offers a cue card only for three resonators wuwa_calc has** (`withCues` in `wastes/halfTeams.ts`); a dead
+  cue card link says in plain words that there is none.
+- **Build my team says why a lower build is ticked** (`teamTickNote`, `tickedForNeed`): an Energy Regen need today's build
+  misses comes before the damage. On a phone the page goes to its result when the run ends.
+- **The numbers in one voice.** "this app's calculator" is the app's own figure, "wuwa_calc" is Riley's, and the panel in
+  the calculator is "Echo Lab on this build". Dates are "Dec 21", what is left is "15d left", seconds are "25.3s".
+- **A narrow page starts at the same left edge as the others** (`.plus-page--narrow`): shorter lines, not a second centre.
+  From 768 to 1023 px the header's intro and its actions share one row.
+
 **Two pieces of CSS that were in the wrong file.** `.plus-status` (a state in words with its dot) and `.plus-spin` lived in
 `RunStatus.vue`, `.plus-meter` in `ProgressCard.vue`: a page that loaded neither component drew nothing. All three are in
 `ui/ui.css`. A plain `<a>` inside a plus page takes the theme's link colour (`ui/base.css`); style.css gives it #646cff.
