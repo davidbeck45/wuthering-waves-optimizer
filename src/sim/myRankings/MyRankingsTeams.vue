@@ -432,4 +432,17 @@ function sharesOf(t: TeamRow): MemberShare[] {
     white-space: nowrap;
   }
 }
+@media (max-width: 379px) {
+  .mr-teams > tbody > .mr-trow {
+    grid-template-columns: 1.1rem minmax(0, 1fr) 1.3rem;
+    column-gap: 0.3rem;
+    padding-inline: 0.35rem 0.3rem;
+  }
+  .mr-chev {
+    width: 1.3rem;
+  }
+  .tcell--dmg {
+    gap: 0.45rem;
+  }
+}
 </style>

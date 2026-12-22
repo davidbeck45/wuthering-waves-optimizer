@@ -10,7 +10,7 @@
 import EmptyState from "../ui/EmptyState.vue";
 
 withDefaults(defineProps<{ title?: string; text?: string }>(), {
-  title: "Rank the characters and teams you have built",
-  text: "Nothing to rank yet: no character has a weapon equipped. Add your echoes and build someone, and every character and team is scored on their real builds.",
+  title: "Rank the resonators and teams you have built",
+  text: "Nothing to rank yet: no resonator has a weapon equipped. Add your echoes and set someone up, and every resonator and team is ranked on the build they wear.",
 });
 </script>

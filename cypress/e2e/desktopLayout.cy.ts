@@ -128,7 +128,8 @@ describe("desktop and tablet layouts", () => {
     cy.viewport(768, 1024);
     cy.visit("/my-rankings", seedAccount);
     cy.get("[data-test-my-rankings-row]", RUN).should("have.length.at.least", 1);
-    cy.get("[data-test-my-rankings-characters] thead th").then(($th) => {
+    // the weapon and the rotation columns are out on a page this narrow (they are in the opened row)
+    cy.get("[data-test-my-rankings-characters] thead th:visible").should("have.length.at.least", 5).then(($th) => {
       const cells = [...$th].map((th) => th.getBoundingClientRect());
       for (let i = 1; i < cells.length; i++) {
         expect(cells[i - 1]!.right, `header ${i} ends before header ${i + 1}`).to.be.at.most(cells[i]!.left + 1);
