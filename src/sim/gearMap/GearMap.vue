@@ -349,6 +349,10 @@ if (router) onBeforeUnmount(installSheetBackGuard(router, { sheetOpen: () => ope
   padding: 0.2rem 0.35rem;
   border-radius: 0.5rem;
 }
+.gm-weakest__link,
+.gm-weakest__link:hover {
+  color: oklch(var(--bc));
+}
 .gm-weakest__link > span:nth-child(2) {
   flex: 1;
   min-width: 0;

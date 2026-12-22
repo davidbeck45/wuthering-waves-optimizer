@@ -31,9 +31,31 @@ export interface RankingInputs {
 // with them, and importing them from here pulled the ranking cache (and what it imports) into their chunks.
 export { cyrb53, stableStringify };
 
+/** every echo id somebody points at: a slot of a resonator's build, of a saved build, of a team */
+function echoIdsIn(value: unknown, into = new Set<string>()): Set<string> {
+  if (Array.isArray(value)) for (const v of value) echoIdsIn(v, into);
+  else if (value && typeof value === "object")
+    for (const [k, v] of Object.entries(value)) {
+      if (k === "echoId" && v != null) into.add(String(v));
+      else if (v && typeof v === "object") echoIdsIn(v, into);
+    }
+  return into;
+}
+
+/** The inventory as the ranking reads it: the echoes a slot points at, without their marks. A new echo nobody wears, or
+ *  a lock on one, moved no figure and still threw the whole ranking away (batch 31 audit, perf-02). */
+export function wornEchoes(echoes: unknown, ...pointers: unknown[]): unknown {
+  if (!Array.isArray(echoes)) return echoes ?? [];
+  const ids = echoIdsIn(pointers);
+  return (echoes as Array<Record<string, unknown> | null>)
+    .filter((e) => e?.echoId != null && ids.has(String(e.echoId)))
+    .map((e) => Object.fromEntries(Object.entries(e!).filter(([k]) => k !== "locked" && k !== "trash" && k !== "favorite")))
+    .sort((a, b) => (String(a.echoId) < String(b.echoId) ? -1 : String(a.echoId) > String(b.echoId) ? 1 : 0));
+}
+
 /** One string that changes whenever anything the ranking reads changes. */
 export function rankingFingerprint(inputs: RankingInputs): string {
-  const data = stableStringify({ characters: scoredCharacters(inputs.characters ?? {}), echoes: inputs.echoes ?? [], teams: inputs.teams ?? [] });
+  const data = stableStringify({ characters: scoredCharacters(inputs.characters ?? {}), echoes: wornEchoes(inputs.echoes, inputs.characters, inputs.teams), teams: inputs.teams ?? [] });
   return `v${RANKING_CACHE_VERSION}:${cyrb53(data)}:${data.length.toString(36)}:${inputs.investment ? "i" : "-"}${inputs.autoTeamBuffs ? "a" : "-"}`;
 }
 

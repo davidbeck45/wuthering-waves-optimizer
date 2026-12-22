@@ -10,7 +10,7 @@
           busy-verb="Ranking"
           :text="statusText"
           :at="rankedAt"
-          :again="ranking || isRunning ? RANK_AGAIN : 'Rank my roster'"
+          :again="ranking || isRunning || opening ? RANK_AGAIN : 'Rank my roster'"
           failed-text="Ranking failed"
           :title="savedNote.text ? savedNote.title : undefined"
           :state-attrs="{ 'data-test-my-rankings-status': '', 'data-status': statusWord, 'data-saved-result': savedShown }"
@@ -50,7 +50,7 @@
           </template>
         </SectionHead>
         <MyRankingsCharacters
-          v-if="shown || isRunning"
+          v-if="shown || isRunning || opening"
           v-model:sort="sort"
           :ranks="shown?.characters ?? []"
           :teams="shown?.teams ?? []"
@@ -66,7 +66,7 @@
         </p>
       </section>
 
-      <MyRankingsTeams v-if="shown || isRunning" :teams="shown?.teams ?? []" :pending="pendingTeams" :running="isRunning" :owned="ownedKeys" />
+      <MyRankingsTeams v-if="shown || isRunning || opening" :teams="shown?.teams ?? []" :pending="pendingTeams" :running="isRunning" :owned="ownedKeys" />
 
       <NextLinks :links="NEXT" />
       <MyRankingsInfo :ranking="isRunning ? null : ranking" />
@@ -86,8 +86,9 @@ import { useDocumentTitle } from "../../composables/useDocumentTitle";
 import { useCharacterStore } from "../../stores/character";
 import { useInventoryStore } from "../../stores/inventory";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
-import { isSetUp, rankRoster, refinementOf, sequenceOf, type CharacterRank, type RosterRanking, type TeamRank } from "./rankRoster";
+import { isSetUp, rankRoster, refinementOf, sequenceOf, type CharacterRank, type RankProgressItem, type RosterRanking, type TeamRank } from "./rankRoster";
 import { PARTIAL_RANKING_TEXT, rankingFingerprint, readCachedRanking, readSavedRanking, sharedRanking } from "./rankingCache";
+import { paintBatch } from "./paintBatch";
 import { DEFAULT_DIR, type SortDir, type SortKey } from "./rows";
 import { autoTeamBuffs } from "../teamContext/autoTeamBuffs";
 import { onAccountAdopted } from "../storage/crossTabSync";
@@ -185,32 +186,39 @@ const rankedInvestment = ref(investment.value);
 const savedAt = ref<number | null>(null);
 const live = shallowRef<{ characters: CharacterRank[]; teams: TeamRank[]; investment: boolean } | null>(null);
 const isRunning = ref(false);
+/** the first moment, before it is known whether a saved ranking is there: the page has the ranking's shape already, so
+ *  what stands below it does not jump (batch 31) */
+const opening = ref(true);
 const progress = ref({ done: 0, total: 0, label: "" });
 const error = ref<string | null>(null);
 
-const shown = computed(() => live.value ?? ranking.value);
-const shownInvestment = computed(() => (live.value ? live.value.investment : rankedInvestment.value));
+/** a new run over a ranking that is on screen: that one stays until the new one is whole, and the page says so */
+const keepsLast = computed(() => isRunning.value && !!ranking.value);
+const shown = computed(() => (keepsLast.value ? ranking.value : (live.value ?? ranking.value)));
+const shownInvestment = computed(() => (live.value && !keepsLast.value ? live.value.investment : rankedInvestment.value));
+/** rows still on their way are drawn as such */
+const filling = computed(() => opening.value || (isRunning.value && !keepsLast.value));
 // one placeholder per character still to score, so each scored row takes one's place: capped at eight, every row of a
 // larger roster landed above eight that stayed and pushed them down (CLS 0.14 on a phone, batch 21 audit perf-04)
-const pendingCharacters = computed(() => (isRunning.value ? Math.max(0, characterCount.value - (live.value?.characters.length ?? 0)) : 0));
-const pendingTeams = computed(() => (isRunning.value && !(live.value?.teams.length ?? 0) ? 3 : 0));
+const pendingCharacters = computed(() => (filling.value ? Math.max(0, characterCount.value - (live.value?.characters.length ?? 0)) : 0));
+const pendingTeams = computed(() => (filling.value && !(live.value?.teams.length ?? 0) ? 3 : 0));
 const errorCount = computed(() => shown.value?.characters.reduce((n, c) => n + c.errors.length, 0) ?? 0);
 const partial = computed(() => !isRunning.value && !!ranking.value?.incomplete);
 
 // ---- the state in the header
 const statusWord = computed(() => (isRunning.value ? "scoring" : ranking.value ? "live" : "idle"));
-const runState = computed<RunState>(() => (isRunning.value ? "working" : error.value ? "failed" : !ranking.value ? "idle" : partial.value ? "changed" : "fresh"));
+const runState = computed<RunState>(() => (isRunning.value || (opening.value && characterCount.value > 0) ? "working" : error.value ? "failed" : !ranking.value ? "idle" : partial.value ? "changed" : "fresh"));
 const rankedAt = computed(() => (ranking.value ? Date.parse(ranking.value.computedAt) : null));
 const savedShown = computed(() => (isRunning.value ? undefined : (savedAt.value ?? undefined)));
 const savedNote = useSavedNote(() => savedShown.value, RANK_AGAIN);
-/** the resonators first, then the teams: "Ranking 12 of 26", "Ranking teams 40 of 129" */
+/** the resonators first, then the teams: "Ranking 12 of 26", "Teams 40 of 129" (short: a longer line wrapped the header on a phone and moved the page) */
 const statusText = computed<string | null>(() => {
   if (partial.value) return "Partly ranked";
-  if (!isRunning.value) return null;
+  if (!isRunning.value) return opening.value && characterCount.value ? `Ranking 0 of ${characterCount.value}` : null;
   const { done, total } = progress.value;
   const n = characterCount.value;
   if (done < n || total <= n) return `Ranking ${Math.min(done, n)} of ${n}`;
-  return `Ranking teams ${done - n} of ${total - n}`;
+  return `Teams ${done - n} of ${total - n}`;
 });
 
 // ---- what the page knows before (and beside) the figures
@@ -231,7 +239,7 @@ const grades = computed(() => {
 /** the resonators still to rank, in the order they are ranked (by id): each row is there with their name and build, and
  *  only its figure is on its way */
 const waiting = computed<WaitingRow[]>(() => {
-  if (!isRunning.value) return [];
+  if (!filling.value) return [];
   const landed = new Set((live.value?.characters ?? []).map((c) => c.id));
   return [...ownedKeys.value]
     .filter((id) => !landed.has(id))
@@ -239,7 +247,9 @@ const waiting = computed<WaitingRow[]>(() => {
     .map((id) => ({ id, name: characterDisplayName(id) || id, sequence: sequenceOf(characters.value[id]), refinement: refinementOf(characters.value[id]), weapon: (characters.value[id]?.weapon as string | undefined) ?? null }));
 });
 
-const charactersSub = computed(() => (shownInvestment.value ? "Damage per rotation, and the next upgrade." : "Damage per rotation."));
+const charactersSub = computed(() =>
+  keepsLast.value ? "Your last ranking, until the new one is ready." : shownInvestment.value ? "Damage per rotation, and the next upgrade." : "Damage per rotation.",
+);
 const SORT_LABELS: Record<SortKey, string> = { damage: "By damage", upgrade: "By next upgrade", name: "By name" };
 const sortOptions = computed(() => (["damage", "upgrade", "name"] as const).filter((k) => k !== "upgrade" || shownInvestment.value || sort.value.key === k).map((key) => ({ key, label: SORT_LABELS[key] })));
 const sortChoice = computed<SortKey>({ get: () => sort.value.key, set: (key) => (sort.value = { key, dir: DEFAULT_DIR[key] }) });
@@ -265,11 +275,23 @@ async function compute(): Promise<void> {
     return;
   }
   isRunning.value = true;
+  opening.value = false;
   error.value = null;
   const key = fingerprint();
   const withInvestment = investment.value;
   live.value = { characters: [], teams: [], investment: withInvestment };
   progress.value = { done: 0, total: 0, label: "starting" };
+  // the rows land in the table together, a few times a second (paintBatch.ts)
+  const paint = paintBatch<{ done: number; total: number; label: string; finished?: RankProgressItem }>((items) => {
+    const { done, total, label } = items.at(-1)!;
+    progress.value = { done, total, label };
+    const run = live.value;
+    if (!run) return;
+    // the same objects as the final result's
+    const characters = items.flatMap((i) => (i.finished?.kind === "character" ? [i.finished.rank] : []));
+    const teams = items.flatMap((i) => (i.finished?.kind === "team" ? [i.finished.rank] : []));
+    if (characters.length || teams.length) live.value = { ...run, characters: [...run.characters, ...characters], teams: [...run.teams, ...teams] };
+  });
   // one run per fingerprint in this tab: /account or /weapons may have started it, and it writes the cache itself
   // (rankingCache.ts); joining hands over the rows scored so far at once
   const shared = sharedRanking(
@@ -281,14 +303,7 @@ async function compute(): Promise<void> {
         onProgress,
       }),
     {
-      onProgress: ({ done, total, label }, finished) => {
-        progress.value = { done, total, label };
-        const run = live.value;
-        if (!run || !finished) return;
-        // hand each scored row to the table as it lands (the same objects as the final result's)
-        if (finished.kind === "character") live.value = { ...run, characters: [...run.characters, finished.rank] };
-        else live.value = { ...run, teams: [...run.teams, finished.rank] };
-      },
+      onProgress: ({ done, total, label }, finished) => paint.add({ done, total, label, finished }),
     },
   );
   leaveRanking = shared.leave;
@@ -306,6 +321,7 @@ async function compute(): Promise<void> {
   } catch (err) {
     error.value = err instanceof Error ? err.message : String(err);
   } finally {
+    paint.drop(); // the whole result is here, or none
     shared.leave();
     live.value = null;
     isRunning.value = false;
@@ -317,6 +333,7 @@ async function compute(): Promise<void> {
 }
 
 function show(cached: RosterRanking, saved: number | null): void {
+  opening.value = false;
   ranking.value = cached;
   rankedInvestment.value = investment.value;
   savedAt.value = saved;
@@ -325,7 +342,10 @@ function show(cached: RosterRanking, saved: number | null): void {
 let refreshes = 0;
 /** Show the cached ranking for the data as it is now (this tab's, else the one this browser saved), else score it. */
 async function refresh(): Promise<void> {
-  if (!characterCount.value) return;
+  if (!characterCount.value) {
+    opening.value = false;
+    return;
+  }
   const gen = ++refreshes;
   const key = fingerprint();
   const cached = readCachedRanking(key);

@@ -47,6 +47,25 @@ describe("ranking fingerprint", () => {
     expect(rankingFingerprint(after)).not.toBe(rankingFingerprint(before));
   });
 
+  it("stays when an echo nobody wears is added, locked or removed, and when a worn one is only marked", () => {
+    const base = inputs();
+    const key = rankingFingerprint(base);
+    const spare = { ...(clone(account.echoes) as Array<Record<string, unknown>>)[0], echoId: "nobody-wears-this" };
+    const added = inputs();
+    (added.echoes as unknown[]).unshift(spare);
+    expect(rankingFingerprint(added)).toBe(key);
+    const locked = clone(added);
+    (locked.echoes as Array<Record<string, unknown>>)[0]!.locked = true;
+    expect(rankingFingerprint(locked)).toBe(key);
+    const marked = inputs();
+    for (const e of marked.echoes as Array<Record<string, unknown>>) e.favorite = true;
+    expect(rankingFingerprint(marked)).toBe(key);
+    // once a slot points at it, it counts
+    const worn = clone(added);
+    (worn.characters as Record<string, { echoes: Record<string, unknown> }>).Cartethyia.echoes["0"] = { echoId: "nobody-wears-this" };
+    expect(rankingFingerprint(worn)).not.toBe(key);
+  });
+
   it("moves with a chain toggle, a team edit and either option", () => {
     const base = rankingFingerprint(inputs());
     const chains = inputs();

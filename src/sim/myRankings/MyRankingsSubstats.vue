@@ -188,6 +188,12 @@ watch(
   border-top: 1px solid oklch(var(--bc) / 0.08);
   font-size: var(--plus-fs-small);
 }
+a.subs__echo {
+  color: oklch(var(--bc));
+}
+.subs__echo-name {
+  font-weight: 600;
+}
 a.subs__echo:hover .subs__echo-name {
   text-decoration: underline;
 }

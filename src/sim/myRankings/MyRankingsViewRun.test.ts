@@ -108,4 +108,22 @@ describe("/my-rankings", () => {
     expect(page.view.find("[data-test-my-rankings-status]").text()).toBe("Ranking 1 of 12");
     page.view.unmount();
   }, 30_000);
+
+  // batch 31 audit, perf-04: "Rank again" emptied the table and closed what was open until the new figures were in
+  it("keeps the last ranking on screen while it ranks again, says so, and swaps when the new one is whole", async () => {
+    const page = await openPage(2);
+    h.runs[0]!.finish(ranking("old"));
+    await flushPromises();
+    await page.view.find("[data-test-my-rankings-compute]").trigger("click");
+    await flushPromises();
+    h.runs.at(-1)!.progress!(1, 2, "C0", { kind: "character", rank: { id: "C0", errors: [], rotationsEvaluated: 1 } });
+    await flushPromises();
+    expect(page.rows()).toEqual(["old"]);
+    expect(page.view.text()).toContain("Your last ranking, until the new one is ready.");
+    expect(page.view.find("[data-test-my-rankings-status]").attributes("data-status")).toBe("scoring");
+    h.runs.at(-1)!.finish(ranking("new"));
+    await flushPromises();
+    expect(page.rows()).toEqual(["new"]);
+    page.view.unmount();
+  }, 30_000);
 });

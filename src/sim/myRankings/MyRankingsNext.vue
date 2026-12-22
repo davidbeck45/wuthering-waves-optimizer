@@ -88,12 +88,14 @@ const steps = computed<Step[]>(() => {
   gap: 0.6rem;
   min-height: 3.25rem;
   padding: 0.5rem 0.75rem;
+  color: oklch(var(--bc));
   border-radius: var(--plus-r-control);
   background: oklch(var(--b2));
   box-shadow: inset 0 0 0 1px oklch(var(--bc) / 0.08);
   transition: box-shadow 0.15s ease;
 }
 .mr-next__link:hover {
+  color: oklch(var(--bc));
   box-shadow: inset 0 0 0 1px oklch(var(--bc) / 0.28);
 }
 .mr-next__link:focus-visible {
