@@ -183,6 +183,8 @@ describe("fight pages", () => {
         // almost two screens); on a desktop above them
         const tiles = $note[0].parentElement!.querySelector(":scope > .grid")!.getBoundingClientRect();
         expect(rect.top, "under the summary tiles").to.be.at.least(tiles.bottom);
+        const team = $note[0].ownerDocument.querySelector("[data-test-team-rotations-item]")!.getBoundingClientRect();
+        expect(rect.bottom, "over the first team").to.be.at.most(team.top);
       });
     // which pages differ, and why, is behind its (i) since batch 31
     cy.get('[data-test-info-pop="teams-engine"]').click();
