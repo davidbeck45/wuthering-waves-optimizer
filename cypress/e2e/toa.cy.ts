@@ -146,7 +146,7 @@ describe("ToA clear check (/endgame)", () => {
     cy.get("[data-test-toa-season-badge]").should("contain.text", "Season 42");
     cy.get('[data-test-toa-tab="floors"]', { timeout: 30000 }).click();
     cy.get("[data-test-toa-countdown]").should("have.text", "26d 17h");
-    cy.get("[data-test-toa-season]").should("contain.text", "Nov 9 – Dec 7, 04:00 server time");
+    cy.get("[data-test-toa-season]").should("contain.text", "Nov 9 – Dec 7, 4:00 AM server time");
     cy.get("[data-test-toa-stale]").should("not.exist");
     // the sheet's cycle 42 block, floor by floor (a group of identical enemies counts once where there are several)
     const HP: Record<string, string> = { "hazard-1": "5.51M", "hazard-2": "5.21M", "hazard-3": "8.89M", "hazard-4": "10.0M", "resonant-4": "3.13M", "echoing-4": "3.37M" };
@@ -246,7 +246,7 @@ describe("ToA clear check (/endgame)", () => {
     cy.clock(Date.UTC(2026, 11, 8, 3), ["Date"]);
     cy.visit("/endgame", v3(false));
     cy.get("[data-test-toa-season-badge]").should("contain.text", "Season 43");
-    cy.get("[data-test-toa-season]").should("contain.text", "Dec 7 – Jan 4, 04:00 server time");
+    cy.get("[data-test-toa-season]").should("contain.text", "Dec 7 – Jan 4, 4:00 AM server time");
     cy.get("[data-test-toa-stale]").should("not.exist");
     cy.get("[data-test-toa-hp-pending-note]").should("not.exist");
     const HP: Record<string, string> = { "hazard-1": "5.51M", "hazard-2": "5.21M", "hazard-3": "8.89M", "hazard-4": "10.0M", "resonant-4": "2.70M", "echoing-4": "3.37M" };

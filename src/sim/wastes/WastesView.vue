@@ -50,9 +50,9 @@
       </p>
       <!-- the stage the season is about, open; the others wait behind their name and score -->
       <WastesStage v-if="lead" :stage="lead" :group="leadGroup" :teams="teams" lead class="mb-5" data-test-wastes-lead />
-      <p v-if="teams.note" class="wastes-note mb-5" data-test-wastes-teams-note>
-        {{ teams.note }}{{ " " }}<template v-if="teams.link"><RouterLink :to="teams.link.to" class="plus-link wastes-note__link">{{ teams.link.label }}</RouterLink></template>
-      </p>
+      <Notice v-if="teams.note" :summary="teams.note" class="mb-5" data-test-wastes-teams-note>
+        <template v-if="teams.link" #actions><RouterLink :to="teams.link.to" class="plus-btn">{{ teams.link.label }}</RouterLink></template>
+      </Notice>
 
       <section v-for="group in others" :key="group.id" class="mb-5" data-test-wastes-group>
         <h2 class="plus-section-title mb-2">{{ group.name || "Other stages" }}</h2>
@@ -126,11 +126,6 @@ const inTime = (at: number, from: number): string => fmtDuration(at - from);
   max-width: 70ch;
   font-size: var(--plus-fs-small, 0.8rem);
   color: oklch(var(--bc) / 0.75);
-}
-.wastes-note__link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
 }
 .wastes-rules {
   display: grid;

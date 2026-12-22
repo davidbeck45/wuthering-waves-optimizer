@@ -50,7 +50,7 @@ const props = withDefaults(
 
 const hook = (part: string): Record<string, string> => ({ [`data-test-${props.hooks}-${part}`]: "" });
 const dates = computed(
-  () => `${fmtDateRange(props.startsAt, props.endsAt, { now: props.now, offsetHours: serverOffsetHours(region.value) })}, ${String(props.resetHour).padStart(2, "0")}:00 server time`,
+  () => `${fmtDateRange(props.startsAt, props.endsAt, { now: props.now, offsetHours: serverOffsetHours(region.value) })}, ${props.resetHour % 12 || 12}:00 ${props.resetHour < 12 ? "AM" : "PM"} server time`,
 );
 </script>
 

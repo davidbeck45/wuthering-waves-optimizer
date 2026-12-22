@@ -19,7 +19,7 @@ describe("SeasonCard", () => {
     const m = mount({ name: "Season 43", startsAt: start, endsAt: end });
     expect(m.text("season-badge")).toBe("Season 43");
     expect(m.text("countdown")).toBe("1h 30m");
-    expect(m.text("dates")).toBe("Dec 7 – Jan 4, 04:00 server time");
+    expect(m.text("dates")).toBe("Dec 7 – Jan 4, 4:00 AM server time");
     const select = m.el.querySelector<HTMLSelectElement>("[data-test-toa-region]")!;
     select.value = "america";
     select.dispatchEvent(new Event("change"));

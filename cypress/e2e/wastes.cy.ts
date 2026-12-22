@@ -77,7 +77,7 @@ describe("Whimpering Wastes: the running season from the game's data", () => {
       win.localStorage.setItem("teamRotations", data.teamRotations);
     });
     // no ranking kept yet: one line, no list, and nothing is scored here
-    cy.get("[data-test-wastes-teams-note]", { timeout: 30000 }).should("contain.text", "have not been ranked").find("a").should("have.attr", "href", "/my-rankings");
+    cy.get("[data-test-wastes-teams-note]", { timeout: 30000 }).should("contain.text", "Rank your teams once").find("a").should("have.attr", "href", "/my-rankings");
     cy.get("[data-test-wastes-team]").should("not.exist");
     // ranked once on the page that does it, the team stands under each half its main DPS (Aero) suits
     cy.get("[data-test-wastes-teams-note] a").click();
@@ -95,7 +95,7 @@ describe("Whimpering Wastes: the running season from the game's data", () => {
     visitAt(Date.UTC(2026, 11, 7, 12), "asia");
     cy.get("[data-test-wastes-season-badge]", { timeout: 30000 }).should("have.text", "Season 24");
     cy.get("[data-test-wastes-countdown]").should("have.text", "13d 8h");
-    cy.get("[data-test-wastes-dates]").should("contain.text", "Nov 23 – Dec 21, 04:00 server time");
+    cy.get("[data-test-wastes-dates]").should("contain.text", "Nov 23 – Dec 21, 4:00 AM server time");
     // the endless stage stands open above the others, which keep the game's groups
     cy.get("[data-test-wastes-lead]").should("contain.text", "Infinite Torrents").and("contain.text", "Respawning Waters: Torrents");
     cy.get("[data-test-wastes-group]").should("have.length", 1).first().should("contain.text", "Respawning Waters: Chasm");

@@ -73,13 +73,13 @@ describe("Whimpering Wastes on a phone", () => {
       visitPhone(true);
       cy.get("[data-test-wastes-stage]", { timeout: 30000 }).should("have.length", 6);
       // the endless stage stands open, the other five are folded to a line: closed, then all open
-      cy.get("[data-test-wastes-stage] > details").should("have.length", 5).each(($d) => expect($d.prop("open"), "folded at first").to.equal(false));
+      cy.get("[data-test-wastes-fold]").should("have.length", 5).each(($d) => expect($d.prop("open"), "folded at first").to.equal(false));
       noSideways();
-      cy.get("[data-test-wastes-stage] summary.wastes-stage__head").each(($s) => {
+      cy.get("[data-test-wastes-fold] > summary").each(($s) => {
         expect($s[0]!.getBoundingClientRect().height, "a folded stage is a 44 px target").to.be.at.least(43.5);
         cy.wrap($s).click();
       });
-      cy.get("[data-test-wastes-stage] > details[open]").should("have.length", 5);
+      cy.get("[data-test-wastes-fold][open]").should("have.length", 5);
       noSideways();
       targets44();
       // a rank's letter and its score stay on one line ("S" at a line's end and "2,500" under it read as two things)

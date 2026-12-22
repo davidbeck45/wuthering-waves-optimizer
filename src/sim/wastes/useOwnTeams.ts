@@ -67,7 +67,7 @@ export function useOwnTeams(): OwnTeams {
         return say("Your teams are being ranked now. They show here once that is done.", null);
       }
     }
-    if (!ranking) return say("Your teams have not been ranked for your account as it is now. Open the rankings once, and they show here.", { to: "/my-rankings", label: "My roster rankings" });
+    if (!ranking) return say("Rank your teams once to see which of them suit each half.", { to: "/my-rankings", label: "Rank my teams" });
     const list = ownTeamsOf(ranking.teams);
     if (!list.length) return say("No team of yours has a rotation the rankings can score yet.", { to: "/teams", label: "Teams" });
     say("", null, list);
