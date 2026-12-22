@@ -32,12 +32,13 @@ function seed(extra?: (win: Window) => void) {
 
 const said = (): Cypress.Chainable<string[]> => cy.window().then((win) => (win as unknown as Spoken).__said ?? []);
 /** The page's status line reaches `end`, having said `start` once and no step between. */
-function expectStartAndEnd(start: string, end: string): void {
+function expectStartAndEnd(start: string, end: string | RegExp): void {
+  const isEnd = (line: string): boolean => (typeof end === "string" ? line === end : end.test(line));
   cy.contains("[data-test-work-status]", end, RUN);
   said().then((lines) => {
     expect(lines.filter((l) => l === start), `"${start}" said once`).to.have.length(1);
-    expect(lines.filter((l) => l === end), `"${end}" said once`).to.have.length(1);
-    expect(lines.indexOf(start), "the start comes first").to.be.lessThan(lines.indexOf(end));
+    expect(lines.filter(isEnd), `"${end}" said once`).to.have.length(1);
+    expect(lines.indexOf(start), "the start comes first").to.be.lessThan(lines.findIndex(isEnd));
     expect(lines.filter((l) => /\d+\s*(of|\/)\s*\d+/.test(l)), "no count read out").to.deep.equal([]);
   });
 }
@@ -49,10 +50,10 @@ describe("long computes, said to a screen reader", () => {
     // the count on screen still runs for everyone who can see it
     // one look: the line is gone the moment the solve ends
     cy.get("[data-test-rankings-cards-solving]", RUN).should(($line) => {
-      expect($line.text()).to.contain("the list catches up as they land");
+      expect($line.text()).to.contain("Working out teams at your account");
       expect($line.attr("role"), "the count is no live region").to.eq(undefined);
     });
-    expectStartAndEnd("Solving teams at your account", "Finished solving teams");
+    expectStartAndEnd("Working out the teams at your account", /^\d+ teams listed$/);
   });
 
   it("/weapons says when it starts scoring and when it is done", () => {
