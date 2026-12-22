@@ -35,10 +35,10 @@
 
       <!-- the first screen: how the account is doing, and the one thing to do next -->
       <div class="acc-top">
-        <AccountHero class="acc-top__hero" :kpis="kpis" :status="rankingStatus" :owned="ownedKeys" :cards="cards" />
+        <AccountHero class="acc-top__hero" :kpis="kpis" :status="rankingStatus" :owned="ownedKeys" :cards="cards" :earlier-at="earlierAt" />
         <div class="acc-top__side">
           <AccountNextStep :step="nextStep" @check="own.checkEchoes" @open="openCharacter" @all="showSteps" />
-          <AccountTiles :kpis="kpis" :scoring="rankingStatus.state === 'running'" />
+          <AccountTiles :kpis="kpis" :scoring="filling" />
         </div>
       </div>
 
@@ -70,6 +70,7 @@
           class="acc-grid__invest"
           tabindex="-1"
           :items="shownItems"
+          :earlier-at="earlierItemsAt"
           :status="planStatus"
           :ranking-ready="!!ranking"
           :owned="ownedKeys"
@@ -91,9 +92,9 @@
           </template>
         </AccountInvest>
         <div class="acc-grid__roster">
-          <AccountRoster v-model:filter="prefs.filter" v-model:sort="prefs.sort" :cards="cards" :scoring="rankingStatus.state === 'running'" :owned="ownedKeys" @open="openCharacter" />
+          <AccountRoster v-model:filter="prefs.filter" v-model:sort="prefs.sort" :cards="cards" :scoring="filling" :owned="ownedKeys" @open="openCharacter" />
         </div>
-        <AccountTeams class="acc-grid__teams" :teams="teamRows" :scoring="rankingStatus.state === 'running'" :owned="ownedKeys" :cards="cards" />
+        <AccountTeams class="acc-grid__teams" :teams="teamRows" :scoring="filling" :owned="ownedKeys" :cards="cards" />
       </div>
       <!-- Wuthering Tools+ "What moved in your numbers": the three biggest moves since the last record (src/sim/numbersLog/) -->
       <NumbersMovedCard class="acc-section" :scoring="rankingStatus.state === 'running'" />
@@ -191,7 +192,9 @@ useDocumentTitle(
 const route = useRoute();
 const router = useRouter();
 const data = useAccountData();
-const { account, setUpCount, ownedKeys, ranking, shownRanking, rankingStatus, shownItems, planStatus, refresh } = data;
+const { account, setUpCount, ownedKeys, ranking, shownRanking, rankingStatus, shownItems, freshItems, earlierAt, earlierItemsAt, planStatus, refresh } = data;
+/** the first figures are still landing; with the last whole ones on screen nothing is missing, they are only older */
+const filling = computed(() => rankingStatus.value.state === "running" && !earlierAt.value);
 // "With what you own": better echoes in the inventory (on demand), the Tuner plan, Energy Regen shortfalls
 const own = useOwnUpgrades(data);
 
@@ -233,7 +236,7 @@ const nextStep = computed(() =>
   nextStepOf({
     rows: own.rows.value,
     check: own.status.value,
-    items: shownItems.value,
+    items: freshItems.value,
     rankingReady: !!ranking.value,
     planRunning: planStatus.value.state === "running",
     investBy: prefs.investBy,

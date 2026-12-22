@@ -133,6 +133,7 @@
           <span class="wv-progress__track"><span :style="{ width: `${progressPct}%` }"></span></span>
           <span class="sr-only">{{ progressText }}</span>
         </div>
+        <p v-if="earlierAt" class="wv-earlier" data-test-weapons-earlier>{{ earlierText }}</p>
 
         <div class="wv-chart" :style="{ '--wv-cols': COLS }" data-test-weapons-chart>
           <div class="wv-chart__head" aria-hidden="true">
@@ -270,6 +271,7 @@ import MyRankingsEmpty from "../myRankings/MyRankingsEmpty.vue";
 import { PARTIAL_RANKING_TEXT } from "../myRankings/rankingCache";
 import WeaponValueBar from "./WeaponValueBar.vue";
 import { useWeaponValueData } from "./useWeaponValueData";
+import { fmtEarlier } from "../display/format";
 import { OWN_ENGINE, SCORE_AGAIN, TRY_AGAIN } from "../display/terms";
 import { useSavedNote } from "../persist/useSavedNote";
 import { onAccountAdopted } from "../storage/crossTabSync";
@@ -312,7 +314,7 @@ const COLS = "minmax(11rem, 15rem) minmax(9rem, 13rem) minmax(0, 1fr) 6.5rem 1re
 const route = useRoute();
 const router = useRouter();
 const data = useWeaponValueData();
-const { characters, setUpCount, ownedKeys, ranking, result, rows, pending, status, fingerprint, refresh } = data;
+const { characters, setUpCount, ownedKeys, ranking, result, rows, pending, earlierAt, status, fingerprint, refresh } = data;
 // Wuthering Tools+ saved results: weapon values read back from this browser say when they were saved
 const savedNote = useSavedNote(() => status.value.savedAt, SCORE_AGAIN);
 
@@ -363,7 +365,11 @@ const running = computed(() => status.value.state === "ranking" || status.value.
 const busy = running;
 /** scoring, or about to: set-up characters and no result yet (the first second, before a run or a saved result is
  *  found). The tiles wait with "…" instead of reading "0 held · 0 at R5" */
-const waiting = computed(() => running.value || (status.value.state === "idle" && setUpCount.value > 0 && !result.value));
+const waiting = computed(() => !earlierAt.value && (running.value || (status.value.state === "idle" && setUpCount.value > 0 && !result.value)));
+const earlierText = computed(() => {
+  const age = fmtEarlier(earlierAt.value);
+  return `Your last values${age === "updating" ? "" : `, ${age}`}, until the new ones are ready.`;
+});
 const partial = computed(() => !busy.value && (!!ranking.value?.incomplete || !!status.value.partial));
 const progressPct = computed(() => {
   const s = status.value;
@@ -375,7 +381,7 @@ const progressText = computed(() => {
   const s = status.value;
   return s.state === "ranking" ? `Ranking your roster · ${s.done} / ${s.total || "…"}` : `Scoring ${s.label} · ${s.done} / ${s.total}`;
 });
-const runState = computed<RunState>(() => (waiting.value ? "working" : status.value.state === "error" ? "failed" : result.value ? "fresh" : "idle"));
+const runState = computed<RunState>(() => (waiting.value || running.value ? "working" : status.value.state === "error" ? "failed" : result.value ? "fresh" : "idle"));
 
 // ---- rows
 const openId = ref<string | null>(null);
@@ -590,6 +596,11 @@ onMounted(() => {
 /* ---- progress */
 /* a line along the chart's top edge: it takes no height, so nothing moves when a run starts or ends (perf-13); the
    header's status has the count in words */
+.wv-earlier {
+  margin: 0.35rem 0;
+  font-size: var(--plus-fs-small);
+  color: oklch(var(--bc) / 0.72);
+}
 .wv-progress {
   position: relative;
   z-index: 1;

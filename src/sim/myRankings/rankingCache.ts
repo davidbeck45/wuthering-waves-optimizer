@@ -135,6 +135,25 @@ export async function readSavedRanking(fingerprint: string, storage: StorageLike
   return { ranking: hit.value, savedAt: hit.savedAt };
 }
 
+/** `ranking` without the resonators that are no longer set up, and without their teams; null when fewer than half are
+ *  left (another account was restored). */
+export function onlySetUp(ranking: RosterRanking, setUp: readonly string[]): RosterRanking | null {
+  const here = new Set(setUp);
+  const characters = ranking.characters.filter((c) => here.has(c.id));
+  if (!characters.length || characters.length * 2 < ranking.characters.length) return null;
+  return { ...ranking, characters, teams: ranking.teams.filter((t) => t.characterIds.every((id) => here.has(id))) };
+}
+
+/** The last whole ranking this app build saved with the same two options, of the account as it was before its last
+ *  change: what a page shows while it works out the new one, and says so. It is no answer for `fingerprint`: it is never
+ *  cached under it, and nothing is worked out from it. */
+export async function readEarlierRanking(fingerprint: string, setUp: readonly string[]): Promise<{ ranking: RosterRanking; savedAt: number; fingerprint: string } | null> {
+  const flags = fingerprint.slice(-2);
+  const last = await savedRankings.latest((f) => f !== fingerprint && f.slice(-2) === flags);
+  const ranking = last && onlySetUp(last.value, setUp);
+  return ranking ? { ranking, savedAt: last.savedAt, fingerprint: last.fingerprint } : null;
+}
+
 /** What a result built on `ranking` is cached under. One that did not fully score gets a key of its own, so a plan or a
  *  weapon value built on it is never read beside the whole ranking of the same data. */
 export const rankingResultKey = (fingerprint: string, ranking: Pick<RosterRanking, "incomplete" | "computedAt">): string =>

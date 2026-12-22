@@ -12,7 +12,7 @@ import { killTime, type TimeFactor } from "./killTime";
 import { killOdds, type KillOdds } from "../critLuck/killOdds";
 import { hpExpected, hpSegments, segmentProfiles, timedFloors, type ToaFloor, type ToaSeason } from "./toaData";
 import { profileSignature } from "./effects";
-import { inPortions } from "../matrix/backgroundRun";
+import { inPortions } from "../perf/backgroundRun";
 import { vigorPool, type PlanInput, type PlanOption, type PlanStage } from "./vigorPlan";
 
 /** What the check needs of the engine — `rileyClient()` fits it as is. */

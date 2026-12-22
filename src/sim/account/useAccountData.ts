@@ -2,7 +2,10 @@
 // /my-rankings cache when it holds this exact data, else a progressive rankRoster run), then the investment plan
 // on top of it (its own cache, keyed by the same fingerprint). Either cache missing in this tab, the result this browser
 // saved for the same fingerprint and app build (persist/savedResults.ts) is painted instead of a run. Both runs stay on the main thread, in slices: the
-// ranking yields between characters and teams, the plan every ~12 ms of engine work, so the page never freezes.
+// ranking yields between characters and teams, the plan every ~12 ms of engine work, so the page never freezes. Both
+// belong to the app and not to this page: leave it and they go on, come back and they are joined (rankingCache.ts
+// `sharedRanking`, perf/backgroundRun.ts). While they work the page keeps the last whole figures on screen
+// (`earlier`), marked with their age; nothing is worked out from those (batch 31 audit, perf-04, perf-06).
 import { erNeedsKey, erNeedsOf } from "../energy/energySubstats";
 import { useEnergyNeeds } from "../energy/useEnergyNeeds";
 import { computed, onBeforeUnmount, ref, shallowRef, toRaw, watch } from "vue";
@@ -11,7 +14,10 @@ import { useCharacterStore } from "../../stores/character";
 import { useInventoryStore } from "../../stores/inventory";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
 import { isSetUp, rankRoster, type CharacterRank, type RosterRanking, type TeamRank } from "../myRankings/rankRoster";
-import { rankingFingerprint, rankingResultKey, readCachedRanking, readSavedRanking, sharedRanking } from "../myRankings/rankingCache";
+import { onlySetUp, rankingFingerprint, rankingResultKey, readCachedRanking, readEarlierRanking, readSavedRanking, sharedRanking } from "../myRankings/rankingCache";
+import { backgroundRun } from "../perf/backgroundRun";
+import { mainThreadTurn } from "../perf/mainThreadTurn";
+import { tabCopyStamp } from "../persist/savedResults";
 import { autoTeamBuffs } from "../teamContext/autoTeamBuffs";
 import { accountStateOf } from "./accountState";
 import { pacedProgress } from "./pacedProgress";
@@ -37,6 +43,18 @@ export interface RunStatus {
 
 const idle = (): RunStatus => ({ state: "idle", done: 0, total: 0, label: "", restored: false, savedAt: null, computedAt: null, error: null });
 const clone = <T>(value: T): T => JSON.parse(JSON.stringify(toRaw(value) ?? null)) as T;
+
+/** The last whole answer, of the account before its last change: on screen while the new one is worked out. */
+export interface EarlierAccount {
+  ranking: RosterRanking;
+  items: InvestItem[] | null;
+  /** when it was worked out (ms) */
+  at: number;
+}
+
+/** The running plan belongs to the app: one at a time, whichever page is open. */
+const planning = backgroundRun<InvestPlan, InvestProgress, InvestItem[], null>(() => null);
+const planTurn = mainThreadTurn();
 
 export function useAccountData() {
   const characterStore = useCharacterStore();
@@ -68,21 +86,53 @@ export function useAccountData() {
   const ranking = shallowRef<RosterRanking | null>(null);
   const liveRanking = shallowRef<{ characters: CharacterRank[]; teams: TeamRank[] } | null>(null);
   const rankingStatus = ref<RunStatus>(idle());
-  /** what the cards show while a run is in progress: the rows scored so far */
+  /** the last whole answer, until the new one is here */
+  const earlier = shallowRef<EarlierAccount | null>(null);
+  /** what the cards show while a run is in progress: the last whole ranking, else the rows scored so far */
   const shownRanking = computed<RosterRanking | null>(() =>
-    liveRanking.value ? ({ enemy: null, teamsSkipped: 0, computedAt: "", ...liveRanking.value } as unknown as RosterRanking) : ranking.value,
+    ranking.value ??
+    earlier.value?.ranking ??
+    (liveRanking.value ? ({ enemy: null, teamsSkipped: 0, computedAt: "", ...liveRanking.value } as unknown as RosterRanking) : null),
   );
 
   // ---- the investment plan
   const plan = shallowRef<InvestPlan | null>(null);
   const liveItems = shallowRef<InvestItem[] | null>(null);
   const planStatus = ref<RunStatus>(idle());
-  const shownItems = computed<InvestItem[] | null>(() => liveItems.value ?? plan.value?.items ?? null);
+  /** worked out from the account as it is now: what a next step may be taken from */
+  const freshItems = computed<InvestItem[] | null>(() => liveItems.value ?? plan.value?.items ?? null);
+  const shownItems = computed<InvestItem[] | null>(() => plan.value?.items ?? earlier.value?.items ?? liveItems.value);
+
+  /** when the figures shown were worked out, while they are the last answer and not yet the new one (ms) */
+  const earlierAt = computed(() => (ranking.value ? null : (earlier.value?.at ?? null)));
+  const earlierItemsAt = computed(() => (plan.value || !earlier.value?.items ? null : earlier.value.at));
 
   let generation = 0;
-  let planSignal: { cancelled: boolean } | null = null;
   let rankingFp = "";
   let leaveRanking: (() => void) | null = null;
+  let leavePlan: (() => void) | null = null;
+
+  /** Keep the last whole answer on screen while the new one is worked out: what this page shows now, else the last one
+   *  this browser saved. */
+  function keepLast(fp: string, gen: number): void {
+    const setUp = ownedKeys.value;
+    const keep = (from: RosterRanking, items: InvestItem[] | null, at: number): void => {
+      const kept = onlySetUp(from, setUp);
+      earlier.value = kept && { ranking: kept, items: items?.filter((i) => setUp.includes(i.characterId)) ?? null, at: Date.parse(from.computedAt) || at };
+    };
+    if (ranking.value) {
+      if (!ranking.value.incomplete) keep(ranking.value, plan.value && !planStatus.value.partial ? plan.value.items : null, Date.now());
+      return;
+    }
+    if (earlier.value) return; // changed again before the new one was whole
+    void (async () => {
+      const last = await readEarlierRanking(fp, setUp);
+      if (!last || gen !== generation || ranking.value) return;
+      keep(last.ranking, null, last.savedAt);
+      const saved = await readSavedPlan(last.fingerprint);
+      if (saved && gen === generation && earlier.value) keep(last.ranking, saved.plan.items, last.savedAt);
+    })();
+  }
 
   async function runPlan(rankingFp: string, gen: number, data: { characters: any; echoes: any[]; teams: any[] }, base: RosterRanking, force: boolean): Promise<void> {
     // Wuthering Tools+ saved results: the plan this browser saved for this exact ranking paints at once, before the
@@ -108,32 +158,59 @@ export function useAccountData() {
       planStatus.value = { ...idle(), state: "done", restored: true, computedAt: cached.computedAt };
       return;
     }
-    planSignal = { cancelled: false };
-    const signal = planSignal;
     plan.value = null;
     liveItems.value = [];
     planStatus.value = { ...idle(), state: "running", total: base.characters.length, label: "starting" };
-    const paintDue = pacedProgress(); // each paint re-renders the page: at most one per 300 ms
+    const run = planning.start({
+      key: fp,
+      // it is not stopped by a change of the account elsewhere: it still ends as the last whole answer, and this page
+      // starts the next one itself (`refresh`)
+      keyNow: () => () => fp,
+      work: async ({ signal, onProgress, onPartial }) => {
+        const stamp = tabCopyStamp();
+        const paintDue = pacedProgress(); // each paint re-renders the page: at most one per 300 ms
+        const result = await investPlan(data.characters, data.echoes, data.teams, base, {
+          autoTeamBuffs: autoTeamBuffs.value,
+          erNeeds,
+          signal: { get cancelled() { return signal.aborted; } },
+          mayWork: () => signal.aborted || planTurn.mayWork(),
+          onProgress: (p: InvestProgress, items) => {
+            if (!paintDue(p.done, p.total)) return;
+            onProgress(p);
+            onPartial(items);
+          },
+        });
+        // kept here, not by the page: the page may be gone. What did not fully score stays in this tab; nothing is kept
+        // when Clear was pressed during the run (as `sharedRanking`)
+        const savedUnder = planSavedUnder(rankingFp, base, result);
+        if (!signal.aborted && tabCopyStamp() === stamp) writeCachedPlan(fp, result, savedUnder ? undefined : null, savedUnder);
+        return result;
+      },
+    });
+    leavePlan?.();
+    leavePlan = planTurn.watch();
+    const follow = watch(
+      [run.progress, run.partial],
+      ([p, items]) => {
+        if (gen !== generation) return;
+        if (p) planStatus.value = { ...planStatus.value, done: p.done, total: p.total, label: p.label };
+        if (items) liveItems.value = items;
+      },
+      { immediate: true },
+    );
     try {
-      const result = await investPlan(data.characters, data.echoes, data.teams, base, {
-        autoTeamBuffs: autoTeamBuffs.value,
-        erNeeds,
-        signal,
-        onProgress: (p: InvestProgress, items) => {
-          if (gen !== generation || !paintDue(p.done, p.total)) return;
-          planStatus.value = { ...planStatus.value, done: p.done, total: p.total, label: p.label };
-          liveItems.value = items;
-        },
-      });
-      if (gen !== generation || result.cancelled) return;
+      const result = await run.promise;
+      if (gen !== generation) return;
       plan.value = result;
-      const savedUnder = planSavedUnder(rankingFp, base, result);
-      writeCachedPlan(fp, result, savedUnder ? undefined : null, savedUnder); // what did not fully score stays on this page
-      planStatus.value = { ...idle(), state: "done", computedAt: result.computedAt, done: result.characters, total: result.characters, error: result.errors.length ? `${result.errors.length} scoring errors` : null, partial: !savedUnder };
+      planStatus.value = { ...idle(), state: "done", computedAt: result.computedAt, done: result.characters, total: result.characters, error: result.errors.length ? `${result.errors.length} scoring errors` : null, partial: !planSavedUnder(rankingFp, base, result) };
     } catch (err) {
-      if (gen === generation) planStatus.value = { ...idle(), state: "error", error: err instanceof Error ? err.message : String(err) };
+      if (gen === generation) planStatus.value = (err as { name?: string })?.name === "AbortError" ? idle() : { ...idle(), state: "error", error: err instanceof Error ? err.message : String(err) };
     } finally {
-      if (gen === generation) liveItems.value = null;
+      follow();
+      if (gen === generation) {
+        leavePlan?.();
+        liveItems.value = null;
+      }
     }
   }
 
@@ -142,12 +219,15 @@ export function useAccountData() {
     if (!setUpCount.value) {
       ranking.value = null;
       plan.value = null;
+      earlier.value = null;
       return;
     }
     const gen = ++generation;
-    if (planSignal) planSignal.cancelled = true;
+    leavePlan?.();
     const fp = fingerprint();
     rankingFp = fp;
+    // a plan for this account as it is now goes on and is joined below; one for another state makes room
+    if (force || !planning.live.value?.key.startsWith(fp)) planning.stop();
     const data = { characters: clone(characters.value ?? {}), echoes: clone(inventoryStore.echoes ?? []), teams: clone(teams.value ?? []) };
     let base = force ? null : readCachedRanking(fp);
     let savedAt: number | null = null;
@@ -160,6 +240,7 @@ export function useAccountData() {
       ranking.value = base;
       rankingStatus.value = { ...idle(), state: "done", restored: true, savedAt, computedAt: base.computedAt };
     } else {
+      keepLast(fp, gen);
       ranking.value = null;
       plan.value = null;
       liveRanking.value = { characters: [], teams: [] };
@@ -199,13 +280,14 @@ export function useAccountData() {
     }
     // a forced refresh re-plans too (the plan cache is keyed by the same fingerprint)
     await runPlan(rankingResultKey(fp, base), gen, data, base, force);
+    if (gen === generation && plan.value) earlier.value = null;
   }
 
   watch(autoTeamBuffs, () => void refresh());
   onBeforeUnmount(() => {
     leaveRanking?.();
-    generation += 1; // late callbacks of a run in flight are ignored
-    if (planSignal) planSignal.cancelled = true;
+    leavePlan?.();
+    generation += 1; // late callbacks of a run in flight are ignored; the runs themselves go on and keep their result
   });
 
   return {
@@ -222,6 +304,10 @@ export function useAccountData() {
     rankingStatus,
     plan,
     shownItems,
+    freshItems,
+    /** set while the figures (the list) on screen are the last whole answer: when it was worked out */
+    earlierAt,
+    earlierItemsAt,
     planStatus,
     refresh,
     /** the fingerprint the shown ranking was computed for (for tests and the footer) */

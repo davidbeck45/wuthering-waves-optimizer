@@ -32,6 +32,7 @@
       What one more step of each adds, best first.
       <span data-test-account-invest-roster-value>Who to pull next: <RouterLink to="/roster-value" class="plus-link">Roster value</RouterLink>.</span>
     </p>
+    <p v-if="earlierAt" class="inv__sub" data-test-account-invest-earlier>Your last list, {{ fmtEarlier(earlierAt) }}. The new one takes its place when it is ready.</p>
     <!-- Wuthering Tools+ "With what you own": the free upgrades first (AccountOwnUpgrades.vue) -->
     <slot name="own" />
 
@@ -120,6 +121,7 @@ import { computed, ref } from "vue";
 import CharacterAvatar from "../display/CharacterAvatar.vue";
 import Fold from "../ui/Fold.vue";
 import WeaponIcon from "../display/WeaponIcon.vue";
+import { fmtEarlier } from "../display/format";
 import { characterShortName, weaponDisplayName } from "../display/names";
 import { parsePresetName } from "../presets/presetName";
 import { pct } from "../myRankings/format";
@@ -127,7 +129,15 @@ import { AVERAGE_ROLL_PLACE, erGainNote, INVEST_KIND_LABELS, investChange, sortI
 import type { RunStatus } from "./useAccountData";
 import { panelKeptNote, panelKeptTag } from "../weaponValue/weaponValueView";
 
-const props = defineProps<{ items: InvestItem[] | null; status: RunStatus; rankingReady: boolean; owned: string[]; investBy: "own" | "team" }>();
+const props = defineProps<{
+  items: InvestItem[] | null;
+  status: RunStatus;
+  rankingReady: boolean;
+  owned: string[];
+  investBy: "own" | "team";
+  /** the list is the last whole one, worked out then (ms), until the new one is here */
+  earlierAt?: number | null;
+}>();
 const emit = defineEmits<{ "update:investBy": [value: "own" | "team"]; open: [characterId: string] }>();
 
 const kind = ref<InvestKind | "all">("all");

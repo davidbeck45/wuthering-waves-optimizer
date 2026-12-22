@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MINUS, NONE, fmtAgo, fmtCompact, fmtDate, fmtDateRange, fmtDateTime, fmtDuration, fmtInt, fmtPct, fmtPctPoints, fmtSeconds, fmtSignedInt, fmtSignedPct, fmtSignedPctPoints } from "./format";
+import { MINUS, NONE, fmtAgo, fmtCompact, fmtDate, fmtDateRange, fmtDateTime, fmtDuration, fmtEarlier, fmtInt, fmtPct, fmtPctPoints, fmtSeconds, fmtSignedInt, fmtSignedPct, fmtSignedPctPoints } from "./format";
 
 describe("fmtInt / fmtSignedInt", () => {
   it("groups the en-US way whatever the reader's language", () => {
@@ -102,6 +102,7 @@ describe("times", () => {
 
   it("counts minutes, then hours", () => {
     expect(fmtAgo(now - 10_000, now)).toBe("just now");
+    expect([fmtEarlier(now - 10_000, now), fmtEarlier(now - 2 * 3_600_000, now), fmtEarlier(null, now)]).toEqual(["updating", "from 2 h ago", "updating"]);
     expect(fmtAgo(now - 50_000, now)).toBe("1 min ago");
     expect(fmtAgo(now - 4 * 60_000, now)).toBe("4 min ago");
     expect(fmtAgo(now - 59 * 60_000, now)).toBe("59 min ago");

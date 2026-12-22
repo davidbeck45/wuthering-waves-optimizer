@@ -109,7 +109,9 @@ export interface InvestOptions {
   /** give the browser a frame every ~12 ms of engine work; default true */
   yieldToUi?: boolean;
   /** set `cancelled` to stop between two scorings (the result so far is returned) */
-  signal?: { cancelled: boolean };
+  signal?: { readonly cancelled: boolean };
+  /** false while other work has the page's thread (perf/mainThreadTurn.ts): the plan waits between two slices */
+  mayWork?: () => boolean;
   /** substats tried for the roll (default all 13) */
   substatKeys?: readonly SubstatKey[];
   /** per character, the ER need (%) of their saved teams (`erNeedsOf(useEnergyNeeds())`): own gains are read on
@@ -158,12 +160,15 @@ export const MIN_GAIN = 0.0005;
 
 const now = (): number => (typeof performance !== "undefined" ? performance.now() : Date.now());
 
-/** A yield that only gives the event loop a turn when ~`budget` ms of work ran since the last one (also /weapons'). */
-export function slicer(enabled: boolean, budget = 12): () => Promise<void> {
+/** A yield that only gives the event loop a turn when ~`budget` ms of work ran since the last one (also /weapons').
+ *  With `mayWork`, it waits as long as that says no: other work is on screen (perf/mainThreadTurn.ts). */
+export function slicer(enabled: boolean, budget = 12, mayWork: () => boolean = () => true): () => Promise<void> {
   let last = now();
   return async () => {
-    if (!enabled || now() - last < budget) return;
-    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    if (!enabled || (now() - last < budget && mayWork())) return;
+    do {
+      await new Promise<void>((resolve) => setTimeout(resolve, mayWork() ? 0 : 200));
+    } while (!mayWork());
     last = now();
   };
 }
@@ -337,7 +342,7 @@ export async function investPlan(
   options: InvestOptions = {},
 ): Promise<InvestPlan> {
   const auto = options.autoTeamBuffs ?? true;
-  const pause = slicer(options.yieldToUi !== false);
+  const pause = slicer(options.yieldToUi !== false, undefined, options.mayWork);
   const cancelled = (): boolean => Boolean(options.signal?.cancelled);
   const enemy = RANKING_ENEMY;
   const keys = options.substatKeys ?? SUBSTAT_KEYS;

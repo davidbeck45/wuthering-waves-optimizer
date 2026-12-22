@@ -30,7 +30,7 @@ import {
 import { checkKey, failedTeams, stoppedTeams, newToaMemory, pinnedAccounts, planInputOf, rankFloor, runToaCheck, type CandidateTeam, type FloorResult, type Progress, type ToaCheck, type ToaMemory } from "./toaRun";
 import { onSavedResultsCleared } from "../persist/savedResults";
 import { followStorage } from "../storage/followStorage";
-import { backgroundRun } from "../matrix/backgroundRun";
+import { backgroundRun } from "../perf/backgroundRun";
 import { nearMisses, planAlternatives, planVigor, type Plan, type PlanAlternative } from "./vigorPlan";
 
 export const PREFS_KEY = "wtplus:endgame:prefs";

@@ -1,6 +1,6 @@
 <template>
   <section class="acc-hero" :style="leadStyle" aria-labelledby="acc-hero-title" data-test-account-hero>
-    <h2 id="acc-hero-title" class="acc-hero__eyebrow" data-test-account-hero-eyebrow>Best team you can field<template v-if="status.state === 'running'"> · so far</template></h2>
+    <h2 id="acc-hero-title" class="acc-hero__eyebrow" data-test-account-hero-eyebrow>Best team you can field<template v-if="earlierAt"> · <span data-test-account-hero-earlier>{{ fmtEarlier(earlierAt) }}</span></template><template v-else-if="status.state === 'running'"> · so far</template></h2>
     <!-- Wuthering Tools+ (batch 21, cls): while the first team is being scored the card already has the finished card's
          shape, with placeholders where a figure will be, so what stands under it does not jump when the first team lands.
          No figure shows before it exists. -->
@@ -73,7 +73,7 @@ import { RouterLink } from "vue-router";
 import CharacterAvatar from "../display/CharacterAvatar.vue";
 import Fold from "../ui/Fold.vue";
 import { characterMeta, characterShortName, elementColor } from "../display/names";
-import { fmtCompact } from "../display/format";
+import { fmtCompact, fmtEarlier } from "../display/format";
 import { ONE_ENEMY_TEXT } from "../display/ownEnemy";
 import { DMG_ROT, DMG_ROT_LONG, OWN_ENGINE, RILEY_ENGINE } from "../display/terms";
 import { rankingsMineHash } from "./accountState";
@@ -85,7 +85,14 @@ import { explainTeamRank } from "../ai/explain/explainPayloads";
 import { ownBuildText, presetMadeFor, rotationBasis, type AccountKpis, type RosterCard } from "./accountView";
 import type { RunStatus } from "./useAccountData";
 
-const props = defineProps<{ kpis: AccountKpis; status: RunStatus; owned: string[]; cards: readonly RosterCard[] }>();
+const props = defineProps<{
+  kpis: AccountKpis;
+  status: RunStatus;
+  owned: string[];
+  cards: readonly RosterCard[];
+  /** the figures are the last whole ones, worked out then (ms), until the new ones are here */
+  earlierAt?: number | null;
+}>();
 
 const best = computed(() => props.kpis.bestTeam);
 /** no team yet and the answer is still coming: the saved result being read ("idle", before the run starts) or the run

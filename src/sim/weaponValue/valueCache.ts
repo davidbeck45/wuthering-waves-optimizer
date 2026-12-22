@@ -9,7 +9,7 @@
 //
 // Since 2026-11-02 a cache created with a `saved` name also keeps each value in this browser's saved results
 // (persist/savedResults.ts, IndexedDB, under the same key + the app build); `readSaved` reads it back in a new tab.
-import { onSavedResultsCleared, savedSlot, tabCopyStamp, type Saved } from "../persist/savedResults";
+import { onSavedResultsCleared, savedSlot, tabCopyStamp, type LatestSaved, type Saved } from "../persist/savedResults";
 
 type StorageLike = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
@@ -30,6 +30,9 @@ export interface ValueCache<T> {
   /** the value this browser saved for `key` and this app build (null on a miss, or for a cache without a `saved`
    *  name); a hit becomes this tab's value too */
   readSaved(key: string, storage?: StorageLike | null): Promise<Saved<T> | null>;
+  /** the last value this browser saved for this app build under a key `matching` takes: shown while the new one is
+   *  worked out, and said as such. It never becomes this tab's value */
+  readEarlier(matching: (key: string) => boolean): Promise<LatestSaved<T> | null>;
   clearMemory(): void;
   /** stop answering Settings › Clear: a cache made per component (the selector's) calls it on unmount, so the
    *  hook does not keep the component's last value alive after it is gone */
@@ -91,6 +94,7 @@ export function createValueCache<T>(storageKey: string, version: number, isValid
       if (hit) keep(key, hit.value, storage);
       return hit;
     },
+    readEarlier: (matching) => (slot ? slot.latest(matching) : Promise.resolve(null)),
     clearMemory() {
       memory = null;
     },

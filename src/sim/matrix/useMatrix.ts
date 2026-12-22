@@ -12,7 +12,7 @@ import { rileyClient } from "../engine/rileyClient";
 import { useRileyAccount } from "../engine/useRileyAccount";
 import { onSavedResultsCleared, savedSlot } from "../persist/savedResults";
 import { followStorage } from "../storage/followStorage";
-import { backgroundRun } from "./backgroundRun";
+import { backgroundRun } from "../perf/backgroundRun";
 import { loadPacker } from "./loadPacker";
 import { costOfChoices, hasChoices, planMatrix, vigorPool, worthOf, type MatrixPlan, type MatrixTeam, type Packer, type PlanOptions, type RosterEntry } from "./matrixPlan";
 import { emergencyFor, type EmergencySource, type MatrixPhaseDetail } from "./matrixPhase";

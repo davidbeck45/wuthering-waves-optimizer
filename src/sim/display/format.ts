@@ -130,6 +130,13 @@ export function fmtAgo(when: string | number | Date | null | undefined, now: num
   return fmtDate(t, now);
 }
 
+/** The mark on figures that are the last whole ones, while the new ones are worked out: "from 2 h ago", and "updating"
+ *  when they are only a moment old. */
+export function fmtEarlier(when: string | number | Date | null | undefined, now: number = Date.now()): string {
+  const ago = fmtAgo(when, now);
+  return !ago || ago === "just now" ? "updating" : `from ${ago}`;
+}
+
 /** What is left, or how long something ran, in its two largest units: "13d 9h", "9h 32m", "45m", "under 1m". The pages
  *  wrote it four ways ("13 d 9 h", "13d 9h", "9 h 07 m", "42 m"). 0 or less reads "0m": a page that means "over" says
  *  so in words. */

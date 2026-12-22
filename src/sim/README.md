@@ -8036,3 +8036,10 @@ translated ones. The six plus figures in `TeamRotations.vue` use Ryan's `formatI
 | The browser blocks the site's data | `STORAGE_SCRIPT` runs before everything else and puts storage that lasts as long as the page in its place; the app used to stop at its first read and blame the connection. `noticeRefusedWrites` says once that nothing is kept. `storageBlocked()` is the question to ask |
 
 `watchFailedPages` says nothing while the guarded reload is on its way (`reloadUnderWay()`).
+
+## While a page works: the last answer stays, and the work goes on (batch 31)
+
+A page that takes longer than a second or two to work something out follows two rules.
+
+1. **The last whole answer stays on screen until the new one is whole.** `/account`, `/my-rankings` and `/weapons` read the last result this app build saved, whatever account state it was of (`savedSlot().latest()`, `readEarlierRanking`, `valueCache.readEarlier`), and mark it with its age (`fmtEarlier`: "from 2 h ago", "updating"). It is kept in a ref of its own (`earlier`) and never in the page's result: nothing is worked out from it, no next step is taken from it, it is never cached under the new key. Rows of resonators no longer set up are left out, and an answer that shares less than half its resonators with the account is not shown at all (`onlySetUp`).
+2. **The work belongs to the app, not to the page.** The roster ranking (`sharedRanking`), the investment plan and the weapon values (`perf/backgroundRun.ts`), the Matrix plan and the Tower check go on when the page is left, keep their result themselves, and are joined on coming back. "… again" and a changed account stop the run in flight and start a new one. The two that score on the page's own thread take turns: the one on screen first (`perf/mainThreadTurn.ts`).

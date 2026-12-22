@@ -6,7 +6,7 @@ import { createPinia, setActivePinia } from "pinia";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
 import { autoTeamBuffs } from "../teamContext/autoTeamBuffs";
-import { clearRankingMemory } from "./rankingCache";
+import { clearRankingMemory, savedRankings } from "./rankingCache";
 import MyRankingsView from "./MyRankingsView.vue";
 import type { RosterRanking } from "./rankRoster";
 
@@ -119,11 +119,28 @@ describe("/my-rankings", () => {
     h.runs.at(-1)!.progress!(1, 2, "C0", { kind: "character", rank: { id: "C0", errors: [], rotationsEvaluated: 1 } });
     await flushPromises();
     expect(page.rows()).toEqual(["old"]);
-    expect(page.view.text()).toContain("Your last ranking, until the new one is ready.");
+    expect(page.view.text()).toMatch(/Your last ranking, from [^,]+, until the new one is ready\./); // worked out on Nov 5
     expect(page.view.find("[data-test-my-rankings-status]").attributes("data-status")).toBe("scoring");
     h.runs.at(-1)!.finish(ranking("new"));
     await flushPromises();
     expect(page.rows()).toEqual(["new"]);
     page.view.unmount();
+  }, 30_000);
+
+  // the same on a page opened after the account changed: it was blank until the new ranking was whole
+  it("opens on the last ranking this browser saved when the account changed since, without the resonators no longer set up", async () => {
+    const last = { characters: [{ id: "C0", errors: [] }, { id: "C1", errors: [] }, { id: "Gone", errors: [] }], teams: [{ characterIds: ["C0", "Gone"] }] };
+    const latest = vi.spyOn(savedRankings, "latest").mockResolvedValue({ value: { ...ranking("x"), ...last } as never, savedAt: 1, fingerprint: "v6:old:1:ia" });
+    try {
+      const page = await openPage(2);
+      expect(page.rows()).toEqual(["C0", "C1"]);
+      expect(page.view.find("[data-test-my-rankings-status]").attributes("data-status")).toBe("scoring");
+      h.runs[0]!.finish(ranking("new"));
+      await flushPromises();
+      expect(page.rows()).toEqual(["new"]);
+      page.view.unmount();
+    } finally {
+      latest.mockRestore();
+    }
   }, 30_000);
 });

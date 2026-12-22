@@ -87,7 +87,7 @@ import { useCharacterStore } from "../../stores/character";
 import { useInventoryStore } from "../../stores/inventory";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
 import { isSetUp, rankRoster, refinementOf, sequenceOf, type CharacterRank, type RosterRanking, type TeamRank } from "./rankRoster";
-import { PARTIAL_RANKING_TEXT, rankingFingerprint, readCachedRanking, readSavedRanking, sharedRanking } from "./rankingCache";
+import { PARTIAL_RANKING_TEXT, rankingFingerprint, readCachedRanking, readEarlierRanking, readSavedRanking, sharedRanking } from "./rankingCache";
 import { DEFAULT_DIR, type SortDir, type SortKey } from "./rows";
 import { autoTeamBuffs } from "../teamContext/autoTeamBuffs";
 import { onAccountAdopted } from "../storage/crossTabSync";
@@ -101,6 +101,7 @@ import RunStatus, { type RunState } from "../ui/RunStatus.vue";
 import SectionHead from "../ui/SectionHead.vue";
 import WorkStatus from "../display/WorkStatus.vue";
 import { characterDisplayName, characterShortName } from "../display/names";
+import { fmtEarlier } from "../display/format";
 import { RANK_AGAIN, TRY_AGAIN } from "../display/terms";
 import { useSavedNote } from "../persist/useSavedNote";
 import { buildScoreOf, type BuildScore } from "../account/buildScore";
@@ -246,8 +247,13 @@ const waiting = computed<WaitingRow[]>(() => {
     .map((id) => ({ id, name: characterDisplayName(id) || id, sequence: sequenceOf(characters.value[id]), refinement: refinementOf(characters.value[id]), weapon: (characters.value[id]?.weapon as string | undefined) ?? null }));
 });
 
+/** the ranking on screen is the last whole one: how old it is, once that is more than a moment */
+const lastText = computed(() => {
+  const age = fmtEarlier(rankedAt.value);
+  return age === "updating" ? "Your last ranking, until the new one is ready." : `Your last ranking, ${age}, until the new one is ready.`;
+});
 const charactersSub = computed(() =>
-  keepsLast.value ? "Your last ranking, until the new one is ready." : shownInvestment.value ? "Damage per rotation, and the next upgrade." : "Damage per rotation.",
+  keepsLast.value ? lastText.value : shownInvestment.value ? "Damage per rotation, and the next upgrade." : "Damage per rotation.",
 );
 const SORT_LABELS: Record<SortKey, string> = { damage: "By damage", upgrade: "By next upgrade", name: "By name" };
 const sortOptions = computed(() => (["damage", "upgrade", "name"] as const).filter((k) => k !== "upgrade" || shownInvestment.value || sort.value.key === k).map((key) => ({ key, label: SORT_LABELS[key] })));
@@ -280,6 +286,7 @@ async function compute(): Promise<void> {
   const withInvestment = investment.value;
   live.value = { characters: [], teams: [], investment: withInvestment };
   progress.value = { done: 0, total: 0, label: "starting" };
+  if (!ranking.value) void showEarlier(key);
   // one run per fingerprint in this tab: /account or /weapons may have started it, and it writes the cache itself
   // (rankingCache.ts); joining hands over the rows scored so far at once
   const shared = sharedRanking(
@@ -325,6 +332,15 @@ async function compute(): Promise<void> {
       void refresh();
     }
   }
+}
+
+/** The page was opened after the account changed: the last whole ranking this browser saved is on screen while the new
+ *  one is worked out, as it is when the page was open all along (batch 31 audit, perf-04). */
+async function showEarlier(key: string): Promise<void> {
+  const last = await readEarlierRanking(key, ownedKeys.value);
+  if (!last || unmounted || ranking.value || !isRunning.value || fingerprint() !== key) return;
+  rankedInvestment.value = investment.value;
+  ranking.value = last.ranking;
 }
 
 function show(cached: RosterRanking, saved: number | null): void {

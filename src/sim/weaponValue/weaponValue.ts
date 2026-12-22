@@ -122,7 +122,9 @@ export interface WeaponValueOptions {
   /** give the browser a frame every ~12 ms of engine work; default true */
   yieldToUi?: boolean;
   /** set `cancelled` to stop between two scorings (the rows so far are returned) */
-  signal?: { cancelled: boolean };
+  signal?: { readonly cancelled: boolean };
+  /** false while other work has the page's thread (perf/mainThreadTurn.ts): the run waits between two slices */
+  mayWork?: () => boolean;
   /** score only these characters (default: every set-up character the ranking scored) */
   ids?: readonly string[];
   /** the standard 5★ pool (default: data/pools.json's Standard Weapon Convene list) */
@@ -155,7 +157,7 @@ export async function weaponValue(
   options: WeaponValueOptions = {},
 ): Promise<WeaponValueResult> {
   const auto = options.autoTeamBuffs ?? true;
-  const pause = slicer(options.yieldToUi !== false);
+  const pause = slicer(options.yieldToUi !== false, undefined, options.mayWork);
   const cancelled = (): boolean => Boolean(options.signal?.cancelled);
   const enemy = RANKING_ENEMY;
   const errors: string[] = [];

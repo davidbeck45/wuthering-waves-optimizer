@@ -6,7 +6,7 @@
 // Pure orchestration: no Vue, no stores. The release guard rides on the runner (`solveMine` skips a team with a member
 // the app has not released, `blocked` keeps such a member off the roster).
 import type { MineSolve, RileyAccount, RileyTeamInfo } from "../engine/rileyRun";
-import { inPortions } from "./backgroundRun";
+import { inPortions } from "../perf/backgroundRun";
 import { matrixTeamsOf, vigorPool, type MatrixTeam, type RosterEntry } from "./matrixPlan";
 
 /* eslint-disable no-unused-vars -- the parameters of interface methods and function types */
