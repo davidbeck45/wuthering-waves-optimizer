@@ -221,7 +221,7 @@ async function loadModules(): Promise<Mods> {
   const [display, solver, teamrun, model, hash, solvestore, panels, popovers, table, tableview, tableactions, detail,
     pickmenu, stats, substats, filterbar, loading, banners, options] = await Promise.all([
     import("@skittle/page/display"), import("@skittle/solve/solver"), import("@skittle/solve/teamrun"),
-    import("@skittle/page/model"), import("@skittle/page/hash"), import("@skittle/page/solvestore"),
+    import("@skittle/page/model"), import("@skittle/page/hash"), import("./rileySolveStore"), // Riley's, reads in turn
     import("@skittle/page/panels"), import("@skittle/page/popovers"),
     import("@skittle/page/table"), import("@skittle/page/tableview"), import("@skittle/page/tableactions"),
     import("@skittle/page/detail"),

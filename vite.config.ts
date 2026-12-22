@@ -8,7 +8,7 @@ import { SCANNER_ASSETS_FILE_NAME, signScannerData, type ScannerDataSigner } fro
 import { SIGNING_KEY_ENV, signerFromPrivateKey } from "./scripts/scannerDataKey";
 import { handleAlbumRequest, handleImageRequest } from "./api/_lib/googlePhotos";
 import { wtPlusContrast } from "./src/sim/a11y/vitePlugin"; // Wuthering Tools+: muted / status text that reads in every theme
-import { skittlePoolShim } from "./src/sim/rankings/vitePlugin"; // Wuthering Tools+: Riley's page pool on the app's worker
+import { skittlePageShims } from "./src/sim/rankings/vitePlugin"; // Wuthering Tools+: Riley's page pool and solve store, as the app runs them
 import { wtPlusLinkPreviews } from "./src/sim/linkPreview/vitePlugin"; // Wuthering Tools+: a preview for a pasted link, per page
 import { wtPlusLazyHome } from "./src/sim/perf/lazyHome"; // Wuthering Tools+ (perf-03): the lazy calculator route's two guards
 import { devApiPlugin } from "./scripts/devApiPlugin";
@@ -125,7 +125,10 @@ function agentGameDataPlugin(): Plugin {
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [vue(), scannerDataPlugin(), agentGameDataPlugin(), wtPlusApi, devApiPlugin(), wtPlusContrast(path.resolve(__dirname, "src/sim") + path.sep),
-    skittlePoolShim(path.resolve(__dirname, "vendor/wuwa_calc/src/page"), path.resolve(__dirname, "src/sim/rankings/rileyPool.ts")),
+    skittlePageShims(path.resolve(__dirname, "vendor/wuwa_calc/src/page"), {
+      pool: path.resolve(__dirname, "src/sim/rankings/rileyPool.ts"),
+      solvestore: path.resolve(__dirname, "src/sim/rankings/rileySolveStore.ts"),
+    }),
     wtPlusLinkPreviews(loadPreviewPages), ...wtPlusLazyHome()],
   // vue-i18n (#784): Composition API only, no <i18n-t> components or devtools,
   // so its legacy API is left out of the bundle.

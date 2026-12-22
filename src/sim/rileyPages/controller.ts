@@ -247,7 +247,7 @@ async function importShared(page: Page): Promise<void> {
   // solveFits): `model` here is the joined view /rankings reads too (rankings/controller.ts `joined`)
   const [solver, pageModel, hash, solvestore, loading, banners] = await Promise.all([
     import("@skittle/solve/solver"), import("@skittle/page/model"), import("@skittle/page/hash"),
-    import("@skittle/page/solvestore"), import("@skittle/page/loading"), import("@skittle/page/banners"),
+    import("../rankings/rileySolveStore"), import("@skittle/page/loading"), import("@skittle/page/banners"),
   ]);
   // no banner or animated art, as on /rankings: his roster.ts (both pages) registers `watchTeamLinks`, and a pressed
   // team card would otherwise fetch ./images/animated/<id>/still.webp when this page is the first one opened
