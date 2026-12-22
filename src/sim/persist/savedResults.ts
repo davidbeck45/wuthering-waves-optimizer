@@ -54,6 +54,11 @@ export interface Saved<T> {
   savedAt: number;
 }
 
+/** A saved result and the data state (fingerprint) it was worked out from. */
+export interface LatestSaved<T> extends Saved<T> {
+  fingerprint: string;
+}
+
 export interface SavedUsage {
   count: number;
   bytes: number;
@@ -66,6 +71,10 @@ export interface SavedResults {
   /** false when this browser keeps nothing (no IndexedDB, or it refused to open) */
   available(): Promise<boolean>;
   read<T>(cache: string, schema: number, fingerprint: string, isValid: Validator): Promise<Saved<T> | null>;
+  /** This build's last used result of a cache, whatever data it was worked out from: the answer to leave on screen
+   *  while the new one is worked out ("from 2 h ago, before your last change"). Never file it under the new data, and
+   *  build nothing on it. `matching` leaves out what the page would not show (another option, say). */
+  latest<T>(cache: string, schema: number, isValid: Validator, matching?: (fingerprint: string) => boolean): Promise<LatestSaved<T> | null>;
   /** true once it is stored; false when it could not be (too big, no store, quota) */
   write(cache: string, schema: number, fingerprint: string, value: unknown): Promise<boolean>;
   usage(): Promise<SavedUsage>;
@@ -280,6 +289,21 @@ export function createSavedResults(options: SavedResultsOptions): SavedResults {
       return withTimeout(readNow<T>(store, cache, schema, fingerprint, isValid), timeout, null);
     },
 
+    latest<T>(cache: string, schema: number, isValid: Validator, matching: (fingerprint: string) => boolean = () => true): Promise<LatestSaved<T> | null> {
+      const store = storeOf();
+      if (!store) return Promise.resolve(null);
+      const from = keyOf(cache, "").length;
+      const look = async (): Promise<LatestSaved<T> | null> => {
+        const mine = (await store.allMeta()).filter((m) => m.cache === cache && m.schema === schema && m.build === build && matching(m.key.slice(from)));
+        const last = mine.sort((a, b) => b.usedAt - a.usedAt)[0];
+        if (!last) return null;
+        const { text } = await store.get(last.key);
+        const value: unknown = JSON.parse(text ?? "null");
+        return value != null && isValid(value) ? { value: value as T, savedAt: last.savedAt, fingerprint: last.key.slice(from) } : null;
+      };
+      return withTimeout(look(), timeout, null); // unreadable: as good as none
+    },
+
     write(cache, schema, fingerprint, value) {
       return serial(async () => {
         const store = storeOf();
@@ -389,6 +413,8 @@ export const savedResults: SavedResults = createSavedResults({ store: defaultSto
 /** One page cache's view of the saved results: its name and schema version bound, and what it accepts back. */
 export interface SavedSlot<T> {
   read(fingerprint: string): Promise<Saved<T> | null>;
+  /** the last one used, whatever data it was worked out from (see `SavedResults.latest`) */
+  latest(matching?: (fingerprint: string) => boolean): Promise<LatestSaved<T> | null>;
   write(fingerprint: string, value: T): Promise<boolean>;
 }
 /* eslint-enable no-unused-vars */
@@ -396,6 +422,7 @@ export interface SavedSlot<T> {
 export function savedSlot<T>(cache: string, schema: number, isValid: Validator, results: SavedResults = savedResults): SavedSlot<T> {
   return {
     read: (fingerprint) => results.read<T>(cache, schema, fingerprint, isValid),
+    latest: (matching) => results.latest<T>(cache, schema, isValid, matching),
     write: (fingerprint, value) => results.write(cache, schema, fingerprint, value),
   };
 }

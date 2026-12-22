@@ -97,6 +97,37 @@ describe("saved results: invalidation", () => {
   });
 });
 
+describe("saved results: the last answer, whatever data it came from", () => {
+  it("is the one used last, with its age and the data it belongs to, and reading it changes nothing", async () => {
+    const store = memoryResultStore();
+    const c = clock(1_000);
+    const slot = savedSlot<{ rows: string[] }>("ranking", 1, isRows, createSavedResults({ store, build: "b1", now: c.now }));
+    await slot.write("fp-a", { rows: ["a"] });
+    c.tick(50);
+    await slot.write("fp-b", { rows: ["b"] });
+    expect(await slot.latest()).toEqual({ value: { rows: ["b"] }, savedAt: 1_050, fingerprint: "fp-b" });
+    c.tick(50);
+    await slot.read("fp-a"); // back at the first state of the account
+    await flush();
+    const before = JSON.stringify([...store.records.values()].map((r) => r.meta));
+    expect(await slot.latest()).toEqual({ value: { rows: ["a"] }, savedAt: 1_000, fingerprint: "fp-a" });
+    expect(await slot.latest((fp) => fp.endsWith("b"))).toMatchObject({ fingerprint: "fp-b" });
+    expect(JSON.stringify([...store.records.values()].map((r) => r.meta))).toBe(before);
+  });
+
+  it("is none for another build, schema or cache, for one that cannot be read, and without a store", async () => {
+    const store = memoryResultStore();
+    await createSavedResults({ store, build: "b1" }).write("ranking", 1, "fp", { rows: ["a"] });
+    expect(await createSavedResults({ store, build: "b2" }).latest("ranking", 1, isRows)).toBeNull();
+    const same = createSavedResults({ store, build: "b1" });
+    expect(await same.latest("ranking", 2, isRows)).toBeNull();
+    expect(await same.latest("investPlan", 1, isRows)).toBeNull();
+    store.records.get("ranking|fp")!.text = "{";
+    expect(await same.latest("ranking", 1, isRows)).toBeNull();
+    expect(await createSavedResults({ store: null }).latest("ranking", 1, isRows)).toBeNull();
+  });
+});
+
 describe("saved results: corrupt records are dropped, never shown", () => {
   const meta = (key: string, over: Partial<SavedMeta> = {}): SavedMeta => ({
     key,
