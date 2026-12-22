@@ -39,6 +39,44 @@ export const TAG_LABELS: Record<WhatsNewTag, string> = {
 export const WHATS_NEW: readonly WhatsNewEntry[] = [
   // ==== ADD NEW ENTRIES HERE, newest first (one block per release day, format in the header above) ====
 
+  // ---- 2026-12-22, the evening of version 4.0 (batch 32: Anna, two weapons, two echo sets, the new Matrix cycle)
+  {
+    id: "anna-40",
+    date: "2026-12-22",
+    title: "Anna and version 4.0",
+    text: "Anna and the rectifier Nightmare's Desire are in everywhere on Tools+: a brief, six ready-made rotations, 35 ready-made teams, and what it costs to max both. Team rankings and Build my team field Anna too, once you have added Anna to your account.",
+    where: "Tools+ menu › Resonator briefs › Anna",
+    link: "/kit/anna",
+    tag: "data",
+  },
+  {
+    id: "banners-40",
+    date: "2026-12-22",
+    title: "Version 4.0 banners, events and double drops",
+    text: "The banner calendar and the pull advisor have version 4.0's first phase (Anna, with Aemeath and Mornye again) and the Lucy and Rebecca reruns, with how long each one has left. Today lists the new events and January's two double drops.",
+    where: "Convene, in the bottom bar › Banners",
+    link: "/convene?tab=banners",
+    tag: "data",
+  },
+  {
+    id: "matrix-nightmares-end",
+    date: "2026-12-22",
+    title: "The next Endstate Matrix opens on December 29",
+    text: "Nightmare's End, the cycle for versions 4.0 to 4.4, starts a week after the update. Today counts down to it, and the Matrix plan gives the time in your time zone. Its bosses, Matrix Buffs and Emergency Agent show there once it is open.",
+    where: "Tools+ menu › Matrix plan",
+    link: "/matrix",
+    tag: "data",
+  },
+  {
+    id: "echo-team-buffs-40",
+    date: "2026-12-22",
+    title: "Team buffs from echoes, counted right",
+    text: "The new sets Thorns of Ambition and Vow for Tomorrow count for the right teammates when a member wears them. Two older buffs are fixed: Reminiscence: Denia now helps the next resonator, and Song of Feathered Trace grows with the wearer's own Energy Regen, not a typical 250%. Teams that use either can read a few percent higher or lower.",
+    where: "Calculator › Team Rotations",
+    link: "/teams",
+    tag: "fix",
+  },
+
   // ---- 2026-12-22 (built 2026-12-21, shipped with batches 26 to 30)
   //      Batch 31 (David: "run a full improvement sweep and make the app more professional with better everything"): the
   //      whole site a second time. No figure changed.

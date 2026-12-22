@@ -8107,3 +8107,61 @@ screens keep "character").
 **Two pieces of CSS that were in the wrong file.** `.plus-status` (a state in words with its dot) and `.plus-spin` lived in
 `RunStatus.vue`, `.plus-meter` in `ProgressCard.vue`: a page that loaded neither component drew nothing. All three are in
 `ui/ui.css`. A plain `<a>` inside a plus page takes the theme's link colour (`ui/base.css`); style.css gives it #646cff.
+## Version 4.0: Anna, two sets, enemies with a Defense Level, Matrix cycle 3 (batch 32, 2026-12-22) — `teamContext/modes.ts`, `teamContext/echoBuffSource.ts`, `today/`, `matrix/`, `convene/data/`
+
+Ryan's 22553a10..047ce32d (8 commits), merged as 1154b19f; the one conflict was `public/sitemap.xml`. Riley's line stays at
+d8369cf (the licence hold): Anna's kit, `ANNA_CONCORD`, `ANNA_RUPTURE` and `ANNA_RUPTURE_MDPS`, was in it already, so the
+moment Ryan's list named Anna the 114 teams that had waited for Anna alone opened. Lucielle and the pistol Meow stay held
+back by the same rule: Ryan has both lines commented out.
+
+**What the merge broke without a red test.**
+
+- **An echo's team buff was found by its picture.** Five places (the team derivation, the Real team buffs card, Build my
+  team, the set lab, the Buff finder) read the set or main echo out of `imageUrl`. The 4.0 sets' pictures lie on another
+  host under the game's own file names, so Thorns of Ambition and Vow for Tomorrow would have reached nobody.
+  `echoBuffSource(def)` reads the definition's key first and the picture second, and all five ask it. Two older faults went
+  with it: Reminiscence: Denia's buff had never been found (the picture is spelled "Reminiscense"), and a set's buff that
+  grows with a stat read the typical figure, not the wearer's (Song of Feathered Trace, Energy Regen, 250 %).
+- **Anna has two Resonance Modes and no `basic.stances`**, so every buff of both modes reached a teammate at once.
+  `modes.ts` holds the modes the calculator does not list and reads the one that is on off the team's own loop
+  (`TuneConcordResponse…` or `TuneRuptureResponse…`), else off a teammate in Tune Rupture, else Tune Concord. It also says
+  which buffs ask the receiver for a Shifting, which set asks its wearer for one (Thorns of Ambition: Tune Concord), and
+  who raises a team's Off-Tune Buildup Rate (Mornye, 50 %, 70 % from S2). Denia's Etched Colors
+  had been handed to every team without asking for one.
+- **Two optimizers did not read what the calculator reads.** Ryan's `processor.worker.ts` left out `elementalTuneBreak` and
+  `talentRef`, so Anna's Bloom of Voracity was scored as a plain Tune Break (two marked lines added); the headless
+  optimizer of Build my team left out an enemy's own base DEF and vulnerability. `optimizerCalculatorParity.test.ts` holds
+  Anna against a 4.0 enemy now.
+- **Pyre of Desire is a Resonance Skill** in the game's text and was typed as a Basic Attack in
+  `characters/Anna/forteCircuitAttacks.ts` (Ryan's file, marked). If Ryan corrects it, take Ryan's line.
+
+**What moved on two saved accounts** (snapshots before and after): nothing from the merge itself. From the fixes above,
+teams with Denia wearing Reminiscence: Denia rose 3.3 % and 3.6 %; Xuanling's teams with Song of Feathered Trace fell 0.02 %
+to 0.43 %.
+
+**The dated data.**
+
+| Page | Now | Source (read 2026-12-22) |
+|---|---|---|
+| `/today` | 4.0 ends 2027-02-02; Bountiful Crescendo Jan 7 to 14, Chord Cleansing Jan 25 to Feb 1; six events read live | Kuro 6015 (image), 6037 (text; its events are `__fixtures__/patch40.json`) |
+| `/today`, `/matrix` | Nightmare's End, cycle 3, versions 4.0 to 4.4; phase 1 opens 2026-12-29 04:00 server time | Kuro 5956 |
+| `/convene` | Phase I from the notice; the Edgerunners reruns by hand | Kuro 6027 (text), 5878 (images only) |
+| `/weapons` Selector | both standard lists unchanged, stamped 4.0 | Kuro 6037 |
+| Cost to max | Anna, Nightmare's Desire, Old Fang | `materials_sync.mjs --game-version 4.0` |
+
+- **A Matrix phase can open later than its version.** `rules.json` `matrix.phaseOpens["4.0"]` holds the date;
+  `matrixOpensMs(version, offsetHours)` gives it on the player's server. Until then `/today` counts down to it and leaves the
+  checklist item out, and `/matrix` says when and asks the feed nothing.
+- **`matrixBefore` keeps the cycle that ended** (`matrixRuleFor(version)`): a browser whose news still says 3.8, and every
+  test pinned to it, reads the old cycle rather than the new one with the wrong dates. After the next cycle starts, move
+  `matrix` there and write the new one.
+- **3.8 is followed by 4.0, not 3.9**: `follows()` in `matrixPhase.ts`.
+- **A notice whose banners are images only gives an empty record**, and the generated seed wins over the hand-entered one.
+  `mergeBannerCaches` no longer lets an empty reading replace a record that has banners.
+- The plan does not count **Computational Support**, new in this cycle (three of your own 5★ with full Vigor: enemies take
+  45 % more total DMG, twice a phase; Kuro 5956).
+
+**Things learned.**
+
+- After a version merge, ask of every place that reads a **name out of an address** whether the new assets still carry it.
+- The run needs Node 24: under Node 26 every test that touches `localStorage` fails (86 at once).
