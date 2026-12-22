@@ -195,8 +195,8 @@ describe("Matrix plan: the running phase from the game's data", () => {
     cy.get("[data-test-matrix-phase-error]").should("not.exist");
     cy.get("[data-test-matrix-emergency]").should("have.value", "");
     // 4.0 is live by then, and Kuro dated its first phase a week after the update: the page says when, in the player's
-    // own time (04:00 on the server is still December 29 in Chicago and in UTC)
-    cy.get("[data-test-matrix-phase-opens]").invoke("text").should("match", /^\s*Phase 1 of Nightmare's End opens .*Dec 29.* your time\. Its bosses, Matrix Buffs and Emergency Agent show here once it has\.\s*$/);
+    // own time (04:00 on Tuesday, December 29 on the server is that Tuesday in Chicago and in UTC too)
+    cy.get("[data-test-matrix-phase-opens]").invoke("text").should("match", /^\s*Phase 1 of Nightmare's End opens Tue \d+:00 AM your time\. Its bosses, Matrix Buffs and Emergency Agent show here once it has\.\s*$/);
     cy.then(() => expect(asked, "requests to the feed").to.equal(0));
   });
 
@@ -212,8 +212,8 @@ describe("Matrix plan: the running phase from the game's data", () => {
     );
   }
 
-  for (const news of [true, false]) {
-    it(`the day after 4.0's first phase opened (2026-12-30), ${news ? "4.0 known from Kuro's news" : "with no news cache"}: the card of S3 Phase 1, and no opening line`, () => {
+  for (const [news, says] of [["4.0", "4.0 known from Kuro's news"], ["3.8", "with a news cache that still says 3.8"], [null, "with no news cache"]] as const) {
+    it(`the day after 4.0's first phase opened (2026-12-30), ${says}: the card of S3 Phase 1, and no opening line`, () => {
       trapKuro();
       feedUpWith10();
       cy.clock().then((c) => c.restore());
@@ -222,7 +222,7 @@ describe("Matrix plan: the running phase from the game's data", () => {
       cy.visit("/matrix", {
         onBeforeLoad(win: Window) {
           s.onBeforeLoad(win);
-          if (news) win.localStorage.setItem("wtplus:today:news:v1", JSON.stringify({ v: 1, fetchedAt: Date.UTC(2026, 11, 30, 11), articles: {}, releases: { ...RELEASES, "4.0": "2026-12-22 10:00:00" } }));
+          if (news) win.localStorage.setItem("wtplus:today:news:v1", JSON.stringify({ v: 1, fetchedAt: Date.UTC(2026, 11, 30, 11), articles: {}, releases: news === "4.0" ? { ...RELEASES, "4.0": "2026-12-22 10:00:00" } : RELEASES }));
         },
       });
       planned().get("[data-test-matrix-phase]", { timeout: 30000 }).should("exist");

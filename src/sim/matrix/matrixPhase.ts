@@ -343,13 +343,14 @@ export function versionFromRules(ends: Record<string, { date?: unknown }> | null
 
 /**
  * The released version /matrix works from: the browser's cache of Kuro's news when it has one, the build's stated
- * ends when not. Either way, a version past its own stated end is over (the cycle with it): null, so a held phase is
- * not shown after the cycle has ended while the news cache has not yet heard of the next version.
+ * ends when not. Either way, a version past its own stated end is over (the cycle with it), so a held phase is not shown
+ * after the cycle has ended while the news cache has not yet heard of the next version: then the build's own dates
+ * speak again, and null where they know nothing either (a browser that last read the news under 3.8, in January).
  */
 export function phaseVersion(fromCache: string | null, ends: Record<string, { date?: unknown }> | null | undefined, now: number): string | null {
   if (!fromCache) return versionFromRules(ends, now);
   const end = statedEndMs(ends?.[fromCache]?.date);
-  return Number.isFinite(end) && now >= end ? null : fromCache;
+  return Number.isFinite(end) && now >= end ? versionFromRules(ends, now) : fromCache;
 }
 
 /* ------------------------------------------------------------------ the Emergency Agent, filled in */

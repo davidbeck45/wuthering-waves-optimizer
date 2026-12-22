@@ -302,6 +302,10 @@ describe("phaseVersion — the cache wins, the build fills in, a version past it
     expect(phaseVersion("3.8", ends, at(2026, 12, 22, 3, 59))).toBe("3.8");
     expect(phaseVersion("3.8", ends, at(2026, 12, 22, 4, 0))).toBeNull();
     expect(phaseVersion("3.8", ends, at(2026, 12, 30))).toBeNull();
+    // a build that knows the version after it says so, from the day after; the night of the update stays unsaid
+    const withNext = { ...ends, "4.0": { date: "2027-02-02" } };
+    expect(phaseVersion("3.8", withNext, at(2026, 12, 22, 4, 0))).toBeNull();
+    expect(phaseVersion("3.8", withNext, at(2026, 12, 30))).toBe("4.0");
   });
   it("a cached version without a stated end stands", () => expect(phaseVersion("3.9", ends, at(2027, 2, 1))).toBe("3.9"));
 });
