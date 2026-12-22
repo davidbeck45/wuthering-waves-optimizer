@@ -118,7 +118,7 @@ export function noticeHeadline(behind: BehindTeams, now = Date.now()): string {
 }
 
 /** What a Sync does, in one sentence. */
-export const NOTICE_SYNC_TEXT = "Sync my teams re-reads them at your own sequences and weapons, shows what moved, and can be undone.";
+export const NOTICE_SYNC_TEXT = "Sync my teams reads them again at your own sequences and weapons, shows what moved, and can be undone.";
 
 type Area = Pick<Storage, "getItem" | "setItem">;
 
