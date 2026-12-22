@@ -3,7 +3,7 @@
     <span v-if="words" class="plus-status" :class="`plus-status--${TONES[state]}`" :data-state="state" :title="title" v-bind="stateAttrs">
       <span v-if="state === 'working'" class="plus-spin" aria-hidden="true"></span>
       <span v-else class="plus-status__dot" aria-hidden="true"></span>
-      <span class="plus-status__text"><LiveText :text="words" /></span>
+      <span v-live-text="words" class="plus-status__text"></span>
     </span>
     <button
       v-if="state === 'working' && stop"
@@ -49,7 +49,7 @@
 // region: display/WorkStatus.vue says the start and the end of a long run.
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { fmtAgo } from "../display/format";
-import { LiveText } from "./liveText";
+import { vLiveText } from "./liveText";
 
 export type RunState = "idle" | "working" | "fresh" | "changed" | "failed";
 

@@ -3,7 +3,7 @@
   <div v-if="solving" class="wt-cards-solving" data-test-rankings-cards-solving>
     <p class="text-xs leading-snug">
       {{ solving.mine ? "Working out teams at your account" : "Working out teams" }}:
-      <span class="tabular-nums font-semibold"><LiveText :text="`${solving.done} of ${solving.total}`" /></span>
+      <span v-live-text="`${solving.done} of ${solving.total}`" class="tabular-nums font-semibold"></span>
     </p>
     <span class="plus-meter" role="progressbar" aria-label="Teams worked out so far" :aria-valuenow="solving.done" aria-valuemin="0" :aria-valuemax="solving.total || 1"><span class="plus-meter__fill" :style="{ width: `${(100 * solving.done) / (solving.total || 1)}%` }"></span></span>
   </div>
@@ -13,7 +13,7 @@
 // Wuthering Tools+: the phone card list's "Working out teams at your account: 37 of 104" line. Its own component, so
 // a team landing re-renders this line alone: in RankingsCards.vue every landing re-ran the whole list's render (50
 // cards), on the main thread the solver workers wait on for their next team.
-import { LiveText } from "../ui/liveText";
+import { vLiveText } from "../ui/liveText";
 import { rankingsSolving } from "./controller";
 
 const solving = rankingsSolving;
@@ -25,7 +25,8 @@ const solving = rankingsSolving;
   display: grid;
   gap: 0.25rem;
 }
-/* the count moves eight times a second: a glide between two steps a pixel apart had the page laid out 60 times a second */
+/* the count moves with every team that lands, many times a second: a glide between two steps a pixel apart had the page
+   laid out 60 times a second */
 .wt-cards-solving .plus-meter__fill {
   transition: none;
 }

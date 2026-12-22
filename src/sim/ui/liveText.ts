@@ -4,8 +4,11 @@
 // and put a new one in. At every node taken out the browser goes over the site's `:has()` rules from the top of the page
 // down and restyles all they could reach: about 280 elements on the Tier list, 2,200 on /rankings, for each team that
 // lands. Changing the words of the text that is there costs nothing of the kind.
+//
+// The text is looked up at every write and never held on to: the browser's own page translation takes it out and puts
+// elements in its place. A text that Vue holds (createTextVNode) went on being written where nobody sees it.
 
-import { createTextVNode, type FunctionalComponent } from "vue";
+import type { Directive } from "vue";
 
 export function writeText(el: Element, text: string): void {
   const node = el.firstChild;
@@ -13,6 +16,10 @@ export function writeText(el: Element, text: string): void {
   else if ((node as Text).data !== text) (node as Text).data = text;
 }
 
-/** The same in a template: `<span><LiveText :text="words" /></span>`. A text of its own, which Vue changes in place. */
-export const LiveText: FunctionalComponent<{ text: string }> = (props) => createTextVNode(props.text);
-LiveText.props = ["text"];
+/** The same in a template: `<span v-live-text="words"></span>`, with nothing else in the element. */
+export const vLiveText: Directive<Element, string> = {
+  beforeMount: (el, { value }) => writeText(el, value),
+  updated: (el, { value, oldValue }) => {
+    if (value !== oldValue) writeText(el, value);
+  },
+};

@@ -37,6 +37,21 @@ describe("a text that changes many times a second", () => {
     w.unmount();
   });
 
+  it("goes on counting on a page the browser translates, which puts elements of its own in the text's place", async () => {
+    const w = mount(RunStatus, { props: { state: "working", busyVerb: "Working out teams", done: 1, total: 145 } });
+    const el = w.get(".plus-status__text").element;
+    const translate = (words: string): void => { el.innerHTML = `<font><font>${words}</font></font>`; };
+    translate("Equipos calculados: 1 de 145");
+    await w.setProps({ done: 2 });
+    expect(el.textContent).toBe("Working out teams 2 of 145");
+    translate("Equipos calculados: 2 de 145");
+    await w.setProps({ title: "another title, the same words" });
+    expect(el.textContent, "words that did not change stay translated").toBe("Equipos calculados: 2 de 145");
+    await w.setProps({ state: "changed" });
+    expect(w.get(".plus-status__text").text()).toBe("Your account changed");
+    w.unmount();
+  });
+
   it("so does the line over the phone's cards on /rankings", async () => {
     rankingsSolving.value = { done: 1, total: 145, mine: true };
     const w = mount(RankingsSolving);
