@@ -8119,15 +8119,24 @@ back by the same rule: Ryan has both lines commented out.
 - **An echo's team buff was found by its picture.** Five places (the team derivation, the Real team buffs card, Build my
   team, the set lab, the Buff finder) read the set or main echo out of `imageUrl`. The 4.0 sets' pictures lie on another
   host under the game's own file names, so Thorns of Ambition and Vow for Tomorrow would have reached nobody.
-  `echoBuffSource(def)` reads the definition's key first and the picture second, and all five ask it. Two older faults went
-  with it: Reminiscence: Denia's buff had never been found (the picture is spelled "Reminiscense"), and a set's buff that
-  grows with a stat read the typical figure, not the wearer's (Song of Feathered Trace, Energy Regen, 250 %).
+  `echoBuffSource(def)` reads the definition's key first and the picture second, and all five ask it. Older faults went
+  with it: two buffs had never been found because their pictures are spelled differently (Reminiscence: Denia, "Reminiscense",
+  and the main echo Soulfrayer), and a set's buff that grows with a stat read the typical figure, not the wearer's (Song of
+  Feathered Trace, Energy Regen, 250 %).
 - **Anna has two Resonance Modes and no `basic.stances`**, so every buff of both modes reached a teammate at once.
   `modes.ts` holds the modes the calculator does not list and reads the one that is on off the team's own loop
   (`TuneConcordResponse…` or `TuneRuptureResponse…`), else off a teammate in Tune Rupture, else Tune Concord. It also says
-  which buffs ask the receiver for a Shifting, which set asks its wearer for one (Thorns of Ambition: Tune Concord), and
-  who raises a team's Off-Tune Buildup Rate (Mornye, 50 %, 70 % from S2). Denia's Etched Colors
-  had been handed to every team without asking for one.
+  who raises a team's Off-Tune Buildup Rate (Mornye, 50 %, 70 % from S2). The part of Denia's Etched Colors that grows with
+  it had been handed out at its full 40 points in every team; it needs Mornye, and Denia in Tune Strain. Halo of Starry
+  Radiance pays 20 % ATK on a team at 100 %, not 25 %.
+- **A buff that starts with a Shifting asks the one who has to inflict it** (`modes.ts`): the receiver
+  (`ASKS_MODE_SHIFTING`, `RECEIVER_SHIFTING`: Denia's 40 % Outro and S2, Qingxiao's S4, the Hack buffs of Lucy and Rebecca)
+  or the wearer (`GIVER_SHIFTING`: Nightmare's Desire, Spectrum Blaster, Skull Thrasher, Thorns of Ambition, Reel of
+  Spliced Memories). A kit inflicts its mode's; Luuk Herssen, Qingxiao, Lucy and Rebecca have no modes and stand in
+  `KIT_SHIFTINGS`. The Buff finder asks the same table. **Not covered:** Forged Dwarf Star's and Denia's S2 for "whoever
+  inflicts Fusion Burst": more kits than the two with that mode can lay it, and no list of them exists yet.
+- **Two teammates with one weapon or set**: the resolver kept the last one it met. It keeps the larger copy now ("Effects
+  of the same name cannot be stacked") and says whose it is (`SlotResolution.givenBy`), which the Real team buffs card names.
 - **Two optimizers did not read what the calculator reads.** Ryan's `processor.worker.ts` left out `elementalTuneBreak` and
   `talentRef`, so Anna's Bloom of Voracity was scored as a plain Tune Break (two marked lines added); the headless
   optimizer of Build my team left out an enemy's own base DEF and vulnerability. `optimizerCalculatorParity.test.ts` holds
@@ -8137,7 +8146,7 @@ back by the same rule: Ryan has both lines commented out.
 
 **What moved on two saved accounts** (snapshots before and after): nothing from the merge itself. From the fixes above,
 teams with Denia wearing Reminiscence: Denia rose 3.3 % and 3.6 %; Xuanling's teams with Song of Feathered Trace fell 0.02 %
-to 0.43 %.
+to 0.43 %. The Shifting rules moved none of the teams in either.
 
 **The dated data.**
 
@@ -8151,7 +8160,8 @@ to 0.43 %.
 
 - **A Matrix phase can open later than its version.** `rules.json` `matrix.phaseOpens["4.0"]` holds the date;
   `matrixOpensMs(version, offsetHours)` gives it on the player's server. Until then `/today` counts down to it and leaves the
-  checklist item out, and `/matrix` says when and asks the feed nothing.
+  checklist item out, and `/matrix` says when and asks the feed nothing. A `/matrix` left open notices by itself
+  (`useMatrixPhase`, a clock that ticks every half minute).
 - **`matrixBefore` keeps the cycle that ended** (`matrixRuleFor(version)`): a browser whose news still says 3.8, and every
   test pinned to it, reads the old cycle rather than the new one with the wrong dates. After the next cycle starts, move
   `matrix` there and write the new one.
@@ -8160,6 +8170,12 @@ to 0.43 %.
   `mergeBannerCaches` no longer lets an empty reading replace a record that has banners.
 - The plan does not count **Computational Support**, new in this cycle (three of your own 5★ with full Vigor: enemies take
   45 % more total DMG, twice a phase; Kuro 5956).
+
+- **A phase's own banners come before a collaboration's reruns** (`buildBannerList`, `collabLast`), and the banner bar on
+  `/today` ends when the phase does, not with the reruns that run on.
+- **Pictures on `/rankings`**: `scripts/skittle-sync.mjs` copies them from Riley's repo at the pinned commit, which has none
+  for what came out with 4.0. `scripts/skittle-extra/` holds those and fills the gaps; Riley's own file wins. On a release,
+  take the resonator out of `UNRELEASED` in that script and run it again: Anna's picture was a "?" until then.
 
 **Things learned.**
 

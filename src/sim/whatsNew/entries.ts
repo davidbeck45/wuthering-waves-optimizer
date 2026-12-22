@@ -70,8 +70,8 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   {
     id: "echo-team-buffs-40",
     date: "2026-12-22",
-    title: "Team buffs from echoes, counted right",
-    text: "The new sets Thorns of Ambition and Vow for Tomorrow count for the right teammates when a member wears them. Two older buffs are fixed: Reminiscence: Denia now helps the next resonator, and Song of Feathered Trace grows with the wearer's own Energy Regen, not a typical 250%. Teams that use either can read a few percent higher or lower.",
+    title: "Team buffs go to whoever can really use them",
+    text: "Some buffs only start once a resonator inflicts Tune Strain, Tune Rupture, Tune Concord or Hack - Shifting. Tools+ now checks that on both sides, so teams with Denia, Lucy or Rebecca can read lower. Reminiscence: Denia, which was never counted, now is, and Song of Feathered Trace follows the wearer's own Energy Regen.",
     where: "Calculator › Team Rotations",
     link: "/teams",
     tag: "fix",
