@@ -20,7 +20,7 @@
         </nav>
       </template>
       <template v-if="tab === 'features'" #default>
-        What was added to Tools+, newest first. The calculator's own changes are on
+        New on Tools+, newest first. The calculator's are on
         <RouterLink to="/updates" class="plus-link" data-test-whats-new-updates>Ryan's Updates page</RouterLink>.
       </template>
     </PlusPageHeader>

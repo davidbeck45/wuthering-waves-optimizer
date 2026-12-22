@@ -3,7 +3,7 @@
   <div class="bk plus-page plus-page--narrow" data-test-backups :data-state="state">
     <PlusPageHeader
       title="Backups"
-      intro="Copies of your whole account, made once a day when something changed. Restore any of them here." />
+      intro="Daily copies of your account, kept in this browser to restore." />
 
     <BackupStatus variant="page" />
 
