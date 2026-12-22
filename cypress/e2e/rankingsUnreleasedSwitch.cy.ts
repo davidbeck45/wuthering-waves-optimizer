@@ -5,7 +5,8 @@
 // His Tier list keeps the rule either way. The fixture is the Cartethyia account (public data).
 import { configOptimizer } from "./calculator/data/Cartethyia/data";
 
-const UNRELEASED = /\b(Anna|Lucielle)\b/;
+// Anna was the other one until version 4.0 (2026-12-22)
+const UNRELEASED = /\bLucielle\b/;
 const KEY = "wt.rankings.unreleased";
 
 function seed(extra: (win: Window) => void = () => {}) {
@@ -61,7 +62,7 @@ describe("Team rankings: the Unreleased resonators switch", () => {
     cy.get<number>("@on").then((on) => teamCount().should("eq", on));
 
     // a team of theirs opens: read, not imported
-    cy.get('.skittle-root .trow[data-members*="Lucielle"], .skittle-root .trow[data-members*="Anna"]').first().find(".gotodetail").first().click();
+    cy.get('.skittle-root .trow[data-members*="Lucielle"]').first().find(".gotodetail").first().click();
     cy.get(".skittle-root.wt-detail", { timeout: 60000 }).should("exist");
     cy.get("[data-test-rankings-import-unreleased]").should("be.visible").and("contain.text", "Not released yet");
     cy.get("[data-test-rankings-import-team]").should("not.be.visible");
@@ -119,7 +120,7 @@ describe("Team rankings: the Unreleased resonators switch", () => {
     });
     cy.get(".wt-riley-tierlist .tcard", { timeout: 180000 }).should("have.length.greaterThan", 30);
     cy.get(".wt-riley-pages #loading", { timeout: 180000 }).should("have.attr", "hidden");
-    cy.get(".wt-riley-pages").invoke("prop", "outerHTML").should("not.match", /Anna|Lucielle/);
+    cy.get(".wt-riley-pages").invoke("prop", "outerHTML").should("not.match", /Lucielle/);
     cy.go("back");
     cy.location("pathname").should("eq", "/rankings");
     cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
@@ -134,7 +135,7 @@ describe("Team rankings: the Unreleased resonators switch", () => {
   });
 
   it("a pinned row and a compare of theirs go when the switch is turned off, and a refused link's line when it is turned on", () => {
-    const THEIRS = '.skittle-root .trow[data-members*="Lucielle"], .skittle-root .trow[data-members*="Anna"]';
+    const THEIRS = '.skittle-root .trow[data-members*="Lucielle"]';
     cy.viewport(1440, 900);
     cy.visit("/rankings#tc=s0r1", seed((win) => win.localStorage.setItem(KEY, "1")));
     settled();
@@ -163,15 +164,15 @@ describe("Team rankings: the Unreleased resonators switch", () => {
     cy.get(THEIRS).should("not.exist");
     cy.get(".skittle-root [data-pin].on").should("not.exist");
     cy.get('.skittle-root .rchip[data-resonator="Lucielle"]').should("not.exist");
-    cy.get(".skittle-root").invoke("prop", "outerHTML").should("not.match", /Anna|Lucielle/);
+    cy.get(".skittle-root").invoke("prop", "outerHTML").should("not.match", /Lucielle/);
     cy.location("hash").should("not.contain", "pin=").and("not.contain", "cq=");
 
     // the same pin and compare arriving by link with the switch off: dropped as the page opens
     cy.get<string>("@teamHash").then(() => {
       cy.visit("/whats-new", seed());
-      cy.visit("/rankings#tc=s0r1&cq=Lucielle&cw=Anna", seed());
+      cy.visit("/rankings#tc=s0r1&cq=Lucielle&cw=Lucielle", seed());
       settled();
-      cy.get('.skittle-root .rchip[data-resonator="Lucielle"], .skittle-root .rchip[data-resonator="Anna"]').should("not.exist");
+      cy.get('.skittle-root .rchip[data-resonator="Lucielle"]').should("not.exist");
       cy.location("hash").should("not.contain", "cq=").and("not.contain", "cw=");
     });
 
@@ -204,7 +205,7 @@ describe("Team rankings: the Unreleased resonators switch", () => {
     cy.get("[data-test-rankings-card]", { timeout: 90000 }).should("have.length.greaterThan", 0);
     cy.get('[data-test-rankings-card-own][data-kind="unreleased"]').should("not.exist");
     cy.get("[data-test-rankings-menu]").click();
-    cy.get("[data-test-rankings-unreleased-note]").should("be.visible").and("contain.text", "ahead of their release");
+    cy.get("[data-test-rankings-unreleased-note]").should("be.visible").and("contain.text", "ahead of the release");
     cy.get("[data-test-rankings-unreleased]").check();
     cy.get("[data-test-rankings-unreleased-note]").should("contain.text", "can be read, not imported");
     cy.get("body").type("{esc}");
