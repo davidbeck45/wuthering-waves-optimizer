@@ -1,12 +1,12 @@
 [
  {
-  "name": "Electro Rover S6 Blazing Brilliance R5 · Suisui + Lynae · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blazing Brilliance R5, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK ATK atk atk. Team: Suisui + Lynae (main DPS): 77,012 DPS for Electro Rover of 121,470 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Skill - Thrum of All Sounds: Silencing Blade = ThrumOfAllSoundsSilencingBladeDMG × 0.50 (cut at its cancel frame). Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Electro Flare - 6 Stacks, 1x Electro Flare - 3 Stacks, 1x Electro Flare - 13 Stacks, 1x Electro Rage - 2 Stacks. Rotation time 28.13 s (the team's loop).",
+  "name": "Electro Rover S6 Blazing Brilliance R5 · Suisui + Anna · S6R5 (wuwa_calc)",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blazing Brilliance R5, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK ATK atk atk. Team: Suisui + Anna (main DPS): 88,394 DPS for Electro Rover of 139,620 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Skill - Thrum of All Sounds: Silencing Blade = ThrumOfAllSoundsSilencingBladeDMG × 0.50 (cut at its cancel frame). Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Electro Flare - 6 Stacks, 1x Electro Flare - 3 Stacks, 1x Electro Flare - 13 Stacks, 1x Electro Rage - 2 Stacks. Rotation time 28.08 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
-   "name": "Electro Rover S6 Blazing Brilliance R5 · Suisui + Lynae · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blazing Brilliance R5, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK ATK atk atk. Team: Suisui + Lynae (main DPS): 77,012 DPS for Electro Rover of 121,470 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Skill - Thrum of All Sounds: Silencing Blade = ThrumOfAllSoundsSilencingBladeDMG × 0.50 (cut at its cancel frame). Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Electro Flare - 6 Stacks, 1x Electro Flare - 3 Stacks, 1x Electro Flare - 13 Stacks, 1x Electro Rage - 2 Stacks. Rotation time 28.13 s (the team's loop).",
-   "duration": 28.13,
+   "name": "Electro Rover S6 Blazing Brilliance R5 · Suisui + Anna · S6R5 (wuwa_calc)",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blazing Brilliance R5, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK ATK atk atk. Team: Suisui + Anna (main DPS): 88,394 DPS for Electro Rover of 139,620 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Skill - Thrum of All Sounds: Silencing Blade = ThrumOfAllSoundsSilencingBladeDMG × 0.50 (cut at its cancel frame). Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Electro Flare - 6 Stacks, 1x Electro Flare - 3 Stacks, 1x Electro Flare - 13 Stacks, 1x Electro Rage - 2 Stacks. Rotation time 28.08 s (the team's loop).",
+   "duration": 28.08,
    "actions": [
     {
      "order": 1,
@@ -251,13 +251,13 @@
   }
  },
  {
-  "name": "Electro Rover S6 Blazing Brilliance R5 · Mornye + Lynae · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blazing Brilliance R5, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK ATK atk atk. Team: Mornye + Lynae (main DPS): 76,004 DPS for Electro Rover of 138,929 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Skill - Thrum of All Sounds: Silencing Blade = ThrumOfAllSoundsSilencingBladeDMG × 0.50 (cut at its cancel frame). Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Electro Flare - 5 Stacks, 1x Electro Flare - 2 Stacks, 1x Electro Flare - 10 Stacks, 1x Electro Rage - 5 Stacks. Rotation time 27.08 s (the team's loop).",
+  "name": "Electro Rover S6 Blazing Brilliance R5 · Shorekeeper + Anna · S6R5 (wuwa_calc)",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blazing Brilliance R5, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK ATK atk atk. Team: Shorekeeper + Anna (main DPS): 86,569 DPS for Electro Rover of 138,334 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Skill - Thrum of All Sounds: Silencing Blade = ThrumOfAllSoundsSilencingBladeDMG × 0.50 (cut at its cancel frame). Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Electro Flare - 5 Stacks, 1x Electro Flare - 2 Stacks, 1x Electro Flare - 10 Stacks, 1x Electro Rage - 5 Stacks. Rotation time 26.10 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
-   "name": "Electro Rover S6 Blazing Brilliance R5 · Mornye + Lynae · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blazing Brilliance R5, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK ATK atk atk. Team: Mornye + Lynae (main DPS): 76,004 DPS for Electro Rover of 138,929 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Skill - Thrum of All Sounds: Silencing Blade = ThrumOfAllSoundsSilencingBladeDMG × 0.50 (cut at its cancel frame). Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Electro Flare - 5 Stacks, 1x Electro Flare - 2 Stacks, 1x Electro Flare - 10 Stacks, 1x Electro Rage - 5 Stacks. Rotation time 27.08 s (the team's loop).",
-   "duration": 27.08,
+   "name": "Electro Rover S6 Blazing Brilliance R5 · Shorekeeper + Anna · S6R5 (wuwa_calc)",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blazing Brilliance R5, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK ATK atk atk. Team: Shorekeeper + Anna (main DPS): 86,569 DPS for Electro Rover of 138,334 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Skill - Thrum of All Sounds: Silencing Blade = ThrumOfAllSoundsSilencingBladeDMG × 0.50 (cut at its cancel frame). Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Electro Flare - 5 Stacks, 1x Electro Flare - 2 Stacks, 1x Electro Flare - 10 Stacks, 1x Electro Rage - 5 Stacks. Rotation time 26.10 s (the team's loop).",
+   "duration": 26.1,
    "actions": [
     {
      "order": 1,
@@ -502,13 +502,13 @@
   }
  },
  {
-  "name": "Electro Rover S6 Blazing Brilliance R5 · Buling + Lynae · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blazing Brilliance R5, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK ATK atk atk. Team: Buling + Lynae (main DPS): 52,825 DPS for Electro Rover of 84,968 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Skill - Thrum of All Sounds: Silencing Blade = ThrumOfAllSoundsSilencingBladeDMG × 0.50 (cut at its cancel frame). Rotation time 28.57 s (the team's loop).",
+  "name": "Electro Rover S6 Blazing Brilliance R5 · Buling + Anna · S6R5 (wuwa_calc)",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blazing Brilliance R5, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK ATK atk atk. Team: Buling + Anna (main DPS): 57,135 DPS for Electro Rover of 93,245 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Skill - Thrum of All Sounds: Silencing Blade = ThrumOfAllSoundsSilencingBladeDMG × 0.50 (cut at its cancel frame). Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Electro Flare - 10 Stacks, 1x Electro Rage - 8 Stacks. Rotation time 28.32 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
-   "name": "Electro Rover S6 Blazing Brilliance R5 · Buling + Lynae · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blazing Brilliance R5, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK ATK atk atk. Team: Buling + Lynae (main DPS): 52,825 DPS for Electro Rover of 84,968 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Skill - Thrum of All Sounds: Silencing Blade = ThrumOfAllSoundsSilencingBladeDMG × 0.50 (cut at its cancel frame). Rotation time 28.57 s (the team's loop).",
-   "duration": 28.57,
+   "name": "Electro Rover S6 Blazing Brilliance R5 · Buling + Anna · S6R5 (wuwa_calc)",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Blazing Brilliance R5, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK ATK atk atk. Team: Buling + Anna (main DPS): 57,135 DPS for Electro Rover of 93,245 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Skill - Thrum of All Sounds: Silencing Blade = ThrumOfAllSoundsSilencingBladeDMG × 0.50 (cut at its cancel frame). Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Electro Flare - 10 Stacks, 1x Electro Rage - 8 Stacks. Rotation time 28.32 s (the team's loop).",
+   "duration": 28.32,
    "actions": [
     {
      "order": 1,
@@ -584,6 +584,16 @@
     },
     {
      "order": 10,
+     "key": "ElementalEffectElectroFlare",
+     "type": "negativeStatus",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "negativeStatusStacks": 10,
+     "electroRageStacks": 8
+    },
+    {
+     "order": 11,
      "key": "UltimateTacticsDMG",
      "type": "liberation",
      "count": 1,
@@ -591,7 +601,7 @@
      "isDisabled": false
     },
     {
-     "order": 11,
+     "order": 12,
      "key": "ThrumOfAllSoundsAeroPlungingAttackDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -599,7 +609,7 @@
      "isDisabled": false
     },
     {
-     "order": 12,
+     "order": 13,
      "key": "ThrumOfAllSoundsSilencingBladeDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -612,23 +622,23 @@
      "isDisabled": false
     },
     {
-     "order": 13,
+     "order": 14,
      "key": "ThunderBaneDMG",
      "type": "forteCircuit",
      "count": 6,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 14,
-     "key": "ThrumOfAllSoundsAeroPlungingAttackDMG",
-     "type": "forteCircuit",
-     "count": 1,
      "buffs": [],
      "isDisabled": false
     },
     {
      "order": 15,
+     "key": "ThrumOfAllSoundsAeroPlungingAttackDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 16,
      "key": "ThrumOfAllSoundsSilencingBladeDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -641,23 +651,23 @@
      "isDisabled": false
     },
     {
-     "order": 16,
+     "order": 17,
      "key": "ThunderBaneDMG",
      "type": "forteCircuit",
      "count": 6,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 17,
-     "key": "ThrumOfAllSoundsAeroPlungingAttackDMG",
-     "type": "forteCircuit",
-     "count": 1,
      "buffs": [],
      "isDisabled": false
     },
     {
      "order": 18,
+     "key": "ThrumOfAllSoundsAeroPlungingAttackDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 19,
      "key": "ThrumOfAllSoundsSilencingBladeDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -670,7 +680,7 @@
      "isDisabled": false
     },
     {
-     "order": 19,
+     "order": 20,
      "key": "ThunderBaneDMG",
      "type": "forteCircuit",
      "count": 6,
@@ -678,16 +688,8 @@
      "isDisabled": false
     },
     {
-     "order": 20,
-     "key": "ThrumOfAllSoundsAeroPlungingAttackDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
      "order": 21,
-     "key": "ThrumOfAllSoundsSilencingBladeDMG",
+     "key": "ThrumOfAllSoundsAeroPlungingAttackDMG",
      "type": "forteCircuit",
      "count": 1,
      "buffs": [],
@@ -695,6 +697,14 @@
     },
     {
      "order": 22,
+     "key": "ThrumOfAllSoundsSilencingBladeDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 23,
      "key": "ThunderBaneDMG",
      "type": "forteCircuit",
      "count": 2,
@@ -702,7 +712,7 @@
      "isDisabled": false
     },
     {
-     "order": 23,
+     "order": 24,
      "key": "CastDMG",
      "type": "echoAttacks",
      "count": 1,
@@ -712,7 +722,7 @@
      "mainEchoRank": 5
     },
     {
-     "order": 24,
+     "order": 25,
      "key": "ThunderBaneDMG",
      "type": "forteCircuit",
      "count": 2,
@@ -723,13 +733,244 @@
   }
  },
  {
-  "name": "Electro Rover S6 Blazing Brilliance R1 · Shorekeeper + Lynae · S6R1 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Blazing Brilliance R1, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK Electro atk atk. Team: Shorekeeper + Lynae (main DPS): 42,396 DPS for Electro Rover of 61,548 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Skill - Thrum of All Sounds: Silencing Blade = ThrumOfAllSoundsSilencingBladeDMG × 0.50 (cut at its cancel frame). Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Electro Flare - 5 Stacks, 1x Electro Flare - 2 Stacks, 1x Electro Flare - 10 Stacks, 1x Electro Rage - 5 Stacks. Rotation time 26.43 s (the team's loop).",
+  "name": "Electro Rover S6 Blazing Brilliance R5 · Buling + Anna · S6R5 DPS · S0R1 team (wuwa_calc)",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Blazing Brilliance R5, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK Electro atk atk. Team: Buling + Anna (main DPS): 43,863 DPS for Electro Rover of 58,453 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Skill - Thrum of All Sounds: Silencing Blade = ThrumOfAllSoundsSilencingBladeDMG × 0.50 (cut at its cancel frame). Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Electro Flare - 10 Stacks, 1x Electro Rage - 8 Stacks. Rotation time 28.32 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
-   "name": "Electro Rover S6 Blazing Brilliance R1 · Shorekeeper + Lynae · S6R1 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Blazing Brilliance R1, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK Electro atk atk. Team: Shorekeeper + Lynae (main DPS): 42,396 DPS for Electro Rover of 61,548 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Skill - Thrum of All Sounds: Silencing Blade = ThrumOfAllSoundsSilencingBladeDMG × 0.50 (cut at its cancel frame). Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Electro Flare - 5 Stacks, 1x Electro Flare - 2 Stacks, 1x Electro Flare - 10 Stacks, 1x Electro Rage - 5 Stacks. Rotation time 26.43 s (the team's loop).",
-   "duration": 26.43,
+   "name": "Electro Rover S6 Blazing Brilliance R5 · Buling + Anna · S6R5 DPS · S0R1 team (wuwa_calc)",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Blazing Brilliance R5, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK Electro atk atk. Team: Buling + Anna (main DPS): 43,863 DPS for Electro Rover of 58,453 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Skill - Thrum of All Sounds: Silencing Blade = ThrumOfAllSoundsSilencingBladeDMG × 0.50 (cut at its cancel frame). Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Electro Flare - 10 Stacks, 1x Electro Rage - 8 Stacks. Rotation time 28.32 s (the team's loop).",
+   "duration": 28.32,
+   "actions": [
+    {
+     "order": 1,
+     "key": "ThunderBaneDMG",
+     "type": "forteCircuit",
+     "count": 3,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 2,
+     "key": "ThunderousFuryDMG",
+     "type": "intro",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 3,
+     "key": "BasicAttackStage1DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 4,
+     "key": "BasicAttackStage2DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 5,
+     "key": "BasicAttackStage3DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 6,
+     "key": "BasicAttackStage4DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 7,
+     "key": "ThunderclapDMG",
+     "type": "skill",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 8,
+     "key": "BasicAttackRepelDMG",
+     "type": "skill",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 9,
+     "key": "OvershockDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 10,
+     "key": "ElementalEffectElectroFlare",
+     "type": "negativeStatus",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "negativeStatusStacks": 10,
+     "electroRageStacks": 8
+    },
+    {
+     "order": 11,
+     "key": "UltimateTacticsDMG",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 12,
+     "key": "ThrumOfAllSoundsAeroPlungingAttackDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 13,
+     "key": "ThrumOfAllSoundsSilencingBladeDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [
+      {
+       "modifier": "TotalDamageEndgame",
+       "modifierValue": -50.0
+      }
+     ],
+     "isDisabled": false
+    },
+    {
+     "order": 14,
+     "key": "ThunderBaneDMG",
+     "type": "forteCircuit",
+     "count": 6,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 15,
+     "key": "ThrumOfAllSoundsAeroPlungingAttackDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 16,
+     "key": "ThrumOfAllSoundsSilencingBladeDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [
+      {
+       "modifier": "TotalDamageEndgame",
+       "modifierValue": -50.0
+      }
+     ],
+     "isDisabled": false
+    },
+    {
+     "order": 17,
+     "key": "ThunderBaneDMG",
+     "type": "forteCircuit",
+     "count": 6,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 18,
+     "key": "ThrumOfAllSoundsAeroPlungingAttackDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 19,
+     "key": "ThrumOfAllSoundsSilencingBladeDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [
+      {
+       "modifier": "TotalDamageEndgame",
+       "modifierValue": -50.0
+      }
+     ],
+     "isDisabled": false
+    },
+    {
+     "order": 20,
+     "key": "ThunderBaneDMG",
+     "type": "forteCircuit",
+     "count": 6,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 21,
+     "key": "ThrumOfAllSoundsAeroPlungingAttackDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 22,
+     "key": "ThrumOfAllSoundsSilencingBladeDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 23,
+     "key": "ThunderBaneDMG",
+     "type": "forteCircuit",
+     "count": 2,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 24,
+     "key": "CastDMG",
+     "type": "echoAttacks",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "mainEcho": "ReminiscenceSuhsintheInevitable",
+     "mainEchoRank": 5
+    },
+    {
+     "order": 25,
+     "key": "ThunderBaneDMG",
+     "type": "forteCircuit",
+     "count": 2,
+     "buffs": [],
+     "isDisabled": false
+    }
+   ]
+  }
+ },
+ {
+  "name": "Electro Rover S6 Blazing Brilliance R1 · Shorekeeper + Anna · S6R1 DPS · S0R1 team (wuwa_calc)",
+  "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Blazing Brilliance R1, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK Electro atk atk. Team: Shorekeeper + Anna (main DPS): 44,401 DPS for Electro Rover of 60,106 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Skill - Thrum of All Sounds: Silencing Blade = ThrumOfAllSoundsSilencingBladeDMG × 0.50 (cut at its cancel frame). Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Electro Flare - 5 Stacks, 1x Electro Flare - 2 Stacks, 1x Electro Flare - 10 Stacks, 1x Electro Rage - 5 Stacks. Rotation time 26.25 s (the team's loop).",
+  "author": "Riley31415 (wuwa_calc)",
+  "data": {
+   "name": "Electro Rover S6 Blazing Brilliance R1 · Shorekeeper + Anna · S6R1 DPS · S0R1 team (wuwa_calc)",
+   "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Blazing Brilliance R1, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK Electro atk atk. Team: Shorekeeper + Anna (main DPS): 44,401 DPS for Electro Rover of 60,106 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Skill - Thrum of All Sounds: Silencing Blade = ThrumOfAllSoundsSilencingBladeDMG × 0.50 (cut at its cancel frame). Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Electro Flare - 5 Stacks, 1x Electro Flare - 2 Stacks, 1x Electro Flare - 10 Stacks, 1x Electro Rage - 5 Stacks. Rotation time 26.25 s (the team's loop).",
+   "duration": 26.25,
    "actions": [
     {
      "order": 1,
@@ -974,13 +1215,13 @@
   }
  },
  {
-  "name": "Electro Rover S6 Blazing Brilliance R1 · Suisui + Lynae · S6R1 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Blazing Brilliance R1, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK Electro atk atk. Team: Suisui + Lynae (main DPS): 40,970 DPS for Electro Rover of 61,456 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Skill - Thrum of All Sounds: Silencing Blade = ThrumOfAllSoundsSilencingBladeDMG × 0.50 (cut at its cancel frame). Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Electro Flare - 6 Stacks, 1x Electro Flare - 3 Stacks, 1x Electro Flare - 13 Stacks, 1x Electro Rage - 2 Stacks. Rotation time 27.17 s (the team's loop).",
+  "name": "Electro Rover S6 Blazing Brilliance R1 · Suisui + Anna · S6R1 DPS · S0R1 team (wuwa_calc)",
+  "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Blazing Brilliance R1, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK Electro atk atk. Team: Suisui + Anna (main DPS): 42,857 DPS for Electro Rover of 60,199 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Skill - Thrum of All Sounds: Silencing Blade = ThrumOfAllSoundsSilencingBladeDMG × 0.50 (cut at its cancel frame). Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Electro Flare - 6 Stacks, 1x Electro Flare - 3 Stacks, 1x Electro Flare - 13 Stacks, 1x Electro Rage - 2 Stacks. Rotation time 26.83 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
-   "name": "Electro Rover S6 Blazing Brilliance R1 · Suisui + Lynae · S6R1 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Blazing Brilliance R1, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK Electro atk atk. Team: Suisui + Lynae (main DPS): 40,970 DPS for Electro Rover of 61,456 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Skill - Thrum of All Sounds: Silencing Blade = ThrumOfAllSoundsSilencingBladeDMG × 0.50 (cut at its cancel frame). Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Electro Flare - 6 Stacks, 1x Electro Flare - 3 Stacks, 1x Electro Flare - 13 Stacks, 1x Electro Rage - 2 Stacks. Rotation time 27.17 s (the team's loop).",
-   "duration": 27.17,
+   "name": "Electro Rover S6 Blazing Brilliance R1 · Suisui + Anna · S6R1 DPS · S0R1 team (wuwa_calc)",
+   "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Blazing Brilliance R1, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK Electro atk atk. Team: Suisui + Anna (main DPS): 42,857 DPS for Electro Rover of 60,199 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Skill - Thrum of All Sounds: Silencing Blade = ThrumOfAllSoundsSilencingBladeDMG × 0.50 (cut at its cancel frame). Negative-status ticks in the loop (pressed as the app's negative-status actions at the tick's stack count): 1x Electro Flare - 6 Stacks, 1x Electro Flare - 3 Stacks, 1x Electro Flare - 13 Stacks, 1x Electro Rage - 2 Stacks. Rotation time 26.83 s (the team's loop).",
+   "duration": 26.83,
    "actions": [
     {
      "order": 1,
@@ -1215,227 +1456,6 @@
     },
     {
      "order": 27,
-     "key": "ThunderBaneDMG",
-     "type": "forteCircuit",
-     "count": 2,
-     "buffs": [],
-     "isDisabled": false
-    }
-   ]
-  }
- },
- {
-  "name": "Electro Rover S6 Blazing Brilliance R1 · Buling + Lynae · S6R1 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Blazing Brilliance R1, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK Electro atk atk. Team: Buling + Lynae (main DPS): 34,620 DPS for Electro Rover of 52,354 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Skill - Thrum of All Sounds: Silencing Blade = ThrumOfAllSoundsSilencingBladeDMG × 0.50 (cut at its cancel frame). Rotation time 28.52 s (the team's loop).",
-  "author": "Riley31415 (wuwa_calc)",
-  "data": {
-   "name": "Electro Rover S6 Blazing Brilliance R1 · Buling + Lynae · S6R1 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R1 DPS · S0R1 team steady-state loop (the main DPS S6 with an R1 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S6, Blazing Brilliance R1, Heart of Sworn Vigil 5pc, main stats 43311 CR ATK Electro atk atk. Team: Buling + Lynae (main DPS): 34,620 DPS for Electro Rover of 52,354 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Skill - Thrum of All Sounds: Silencing Blade = ThrumOfAllSoundsSilencingBladeDMG × 0.50 (cut at its cancel frame). Rotation time 28.52 s (the team's loop).",
-   "duration": 28.52,
-   "actions": [
-    {
-     "order": 1,
-     "key": "ThunderBaneDMG",
-     "type": "forteCircuit",
-     "count": 3,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 2,
-     "key": "ThunderousFuryDMG",
-     "type": "intro",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 3,
-     "key": "BasicAttackStage1DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 4,
-     "key": "BasicAttackStage2DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 5,
-     "key": "BasicAttackStage3DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 6,
-     "key": "BasicAttackStage4DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 7,
-     "key": "ThunderclapDMG",
-     "type": "skill",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 8,
-     "key": "BasicAttackRepelDMG",
-     "type": "skill",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 9,
-     "key": "OvershockDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 10,
-     "key": "UltimateTacticsDMG",
-     "type": "liberation",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 11,
-     "key": "ThrumOfAllSoundsAeroPlungingAttackDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 12,
-     "key": "ThrumOfAllSoundsSilencingBladeDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [
-      {
-       "modifier": "TotalDamageEndgame",
-       "modifierValue": -50.0
-      }
-     ],
-     "isDisabled": false
-    },
-    {
-     "order": 13,
-     "key": "ThunderBaneDMG",
-     "type": "forteCircuit",
-     "count": 6,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 14,
-     "key": "ThrumOfAllSoundsAeroPlungingAttackDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 15,
-     "key": "ThrumOfAllSoundsSilencingBladeDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [
-      {
-       "modifier": "TotalDamageEndgame",
-       "modifierValue": -50.0
-      }
-     ],
-     "isDisabled": false
-    },
-    {
-     "order": 16,
-     "key": "ThunderBaneDMG",
-     "type": "forteCircuit",
-     "count": 6,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 17,
-     "key": "ThrumOfAllSoundsAeroPlungingAttackDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 18,
-     "key": "ThrumOfAllSoundsSilencingBladeDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [
-      {
-       "modifier": "TotalDamageEndgame",
-       "modifierValue": -50.0
-      }
-     ],
-     "isDisabled": false
-    },
-    {
-     "order": 19,
-     "key": "ThunderBaneDMG",
-     "type": "forteCircuit",
-     "count": 6,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 20,
-     "key": "ThrumOfAllSoundsAeroPlungingAttackDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 21,
-     "key": "ThrumOfAllSoundsSilencingBladeDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 22,
-     "key": "ThunderBaneDMG",
-     "type": "forteCircuit",
-     "count": 2,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 23,
-     "key": "CastDMG",
-     "type": "echoAttacks",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false,
-     "mainEcho": "ReminiscenceSuhsintheInevitable",
-     "mainEchoRank": 5
-    },
-    {
-     "order": 24,
      "key": "ThunderBaneDMG",
      "type": "forteCircuit",
      "count": 2,

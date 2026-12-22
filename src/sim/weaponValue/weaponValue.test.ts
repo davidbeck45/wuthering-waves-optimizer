@@ -266,7 +266,7 @@ describe("weapon selector pools", () => {
     // The lists are hand-entered per game version: they are stamped for the newest version the app's own data knows
     // as released (the banner seed's release times), and the pools read from Kuro's text carry that version. When a
     // seed regeneration brings a new version in, this goes red until the pools are read again against its patch notes
-    // (3.8's, news 5783, change neither standard pool). A players' report keeps the version it was reported for.
+    // (3.8's and 4.0's, news 5783 and 6037, change neither standard pool). A players' report keeps the version it was reported for.
     const newest = Object.keys(bannerSeed.releases).reduce((m, v) => (v.localeCompare(m, "en", { numeric: true }) > 0 ? v : m));
     expect(POOLS.gameVersion).toBe(newest);
     expect(POOLS.pools.filter((p) => p.verified).map((p) => [p.id, p.version])).toEqual([

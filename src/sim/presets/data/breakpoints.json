@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-21T02:57:20.169Z",
+ "generated": "2026-12-22T08:25:52.077Z",
  "wuwaCalcCommit": "64ab416",
  "resonators": {
   "Aalto": {
@@ -79,7 +79,7 @@
        "note": "start of combat (position 3): adds Basic - Aemeath 1 ×1, Heavy - Aemeath: Charged II ×1, Swap ×1"
       }
      },
-     "intendedTeams": 3
+     "intendedTeams": 6
     }
    ],
    "sequences": [
@@ -123,7 +123,7 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 9
+     "intendedTeams": 10
     }
    ],
    "sequences": [
@@ -155,6 +155,64 @@
     {
      "level": 6,
      "name": "Aero Rover S6: All Crumble in the Wind",
+     "note": ""
+    }
+   ]
+  },
+  "Anna": {
+   "appKey": "Anna",
+   "loadouts": [
+    {
+     "label": "Nightmare's Desire R1 / Cosmic Ripples R1 / Boson Astrolabe R1 / Whispers of Sirens R1 / Stringmaster R1 / Augment R1 / Radiant Dawn R1 · Molten Rift 5pc · Resonance Mode - Tune Concord",
+     "minSequence": 0,
+     "loopChangesAt": [],
+     "changes": {},
+     "intendedTeams": 21
+    },
+    {
+     "label": "Nightmare's Desire R1 / Cosmic Ripples R1 / Boson Astrolabe R1 / Whispers of Sirens R1 / Stringmaster R1 / Augment R1 / Radiant Dawn R1 · Trailblazing Star 5pc · Resonance Mode - Tune Rupture",
+     "minSequence": 0,
+     "loopChangesAt": [],
+     "changes": {},
+     "intendedTeams": 10
+    },
+    {
+     "label": "Nightmare's Desire R1 / Cosmic Ripples R1 / Whispers of Sirens R1 / Stringmaster R1 / Augment R1 / Radiant Dawn R1 · Trailblazing Star 5pc · Resonance Mode - Tune Rupture",
+     "minSequence": 0,
+     "loopChangesAt": [],
+     "changes": {},
+     "intendedTeams": 5
+    }
+   ],
+   "sequences": [
+    {
+     "level": 1,
+     "name": "Anna S1: Scarlet Verdict",
+     "note": "S1: +100% DMG Multiplier on Crescent Moon Waltz; the rest is interruption and pull."
+    },
+    {
+     "level": 2,
+     "name": "Anna S2: New Moon Eclipsed",
+     "note": "S2: read by Bloodbathed and its Tune Break Boost, which the holder carries."
+    },
+    {
+     "level": 3,
+     "name": "Anna S3: Full Moon Crowned",
+     "note": "S3: +80% DMG Multiplier on both Voracity skills; Finale grants 20 Bloodthirst."
+    },
+    {
+     "level": 4,
+     "name": "Anna S4: Beyond the Sun, Within the Shade",
+     "note": ""
+    },
+    {
+     "level": 5,
+     "name": "Anna S5: Flawed Justice",
+     "note": ""
+    },
+    {
+     "level": 6,
+     "name": "Anna S6: Evernight Revelry",
      "note": ""
     }
    ]
@@ -262,7 +320,7 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 2
+     "intendedTeams": 3
     },
     {
      "label": "Unflickering Valor R1 / Emerald of Genesis R1 / Laser Shearer R1 / Bloodpact's Pledge R5 / Lumingloss R1 · Tidebreaking Courage 5pc · variant 3",
@@ -457,7 +515,7 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 14
+     "intendedTeams": 15
     }
    ],
    "sequences": [
@@ -545,7 +603,7 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 19
+     "intendedTeams": 22
     }
    ],
    "sequences": [
@@ -633,7 +691,7 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 25
+     "intendedTeams": 28
     },
     {
      "label": "Kumokiri R1 / Lustrous Razor R1 / Radiance Cleaver R1 / Discord R1 / Wildfire Mark R1 / Autumntrace R1 / Starfield Calibrator R1 · Thread of Severed Fate 3pc + Havoc Eclipse 2pc + Reminiscence: Threnodian - Leviathan · variant 2",
@@ -684,14 +742,14 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 36
+     "intendedTeams": 37
     },
     {
      "label": "Woodland Aria R1 / Phasic Homogenizer R1 / Static Mist R1 / Solar Flame R1 · Gusts of Welkin 5pc + Nightmare: Kelpie · variant 2",
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 11
+     "intendedTeams": 12
     }
    ],
    "sequences": [
@@ -735,7 +793,7 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 10
+     "intendedTeams": 11
     }
    ],
    "sequences": [
@@ -791,7 +849,7 @@
        "note": "opener: adds Basic - Stagecraft Form 2 ×1, Basic - Breakdown Form 3 ×1, Basic - Breakdown Form 4 ×1, drops Skill - Phantom Bubble ×1, Jump Marker ×1, Mid-air - Breakdown Form 1 ×1, Mid-air - Breakdown Form 2 ×1, Mid-air - Breakdown Form 3 ×1, Mid-air - Breakdown Form 4 ×1"
       }
      },
-     "intendedTeams": 10
+     "intendedTeams": 11
     },
     {
      "label": "Forged Dwarf Star R1 / Cosmic Ripples R1 / Boson Astrolabe R1 / Stringmaster R1 / Augment R1 · Reel of Spliced Memories 5pc · Resonance Mode - Tune Strain",
@@ -861,7 +919,7 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 4
+     "intendedTeams": 6
     }
    ],
    "sequences": [
@@ -905,7 +963,7 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 4
+     "intendedTeams": 5
     }
    ],
    "sequences": [
@@ -949,7 +1007,7 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 19
+     "intendedTeams": 22
     },
     {
      "label": "Lux & Umbra R1 / Phasic Homogenizer R1 / Static Mist R1 · Flamewing's Shadow 3pc + Flaming Clawprint 2pc · variant 2",
@@ -1063,7 +1121,7 @@
        "note": "opener: drops Jump Marker ×1, Mid-air - Foreclaimed Self 3 ×1; first visit: adds Forte Basic - Iai ×1; first opener: adds Forte Basic - Iai ×1"
       }
      },
-     "intendedTeams": 12
+     "intendedTeams": 15
     }
    ],
    "sequences": [
@@ -1198,7 +1256,7 @@
        ]
       }
      },
-     "intendedTeams": 7
+     "intendedTeams": 8
     }
    ],
    "sequences": [
@@ -1303,7 +1361,7 @@
        "note": "start of combat (position 3): adds Basic - Devil's Bane 1 ×1, Forte Heavy - Stardome Meander ×1, Swap ×1"
       }
      },
-     "intendedTeams": 9
+     "intendedTeams": 11
     }
    ],
    "sequences": [
@@ -1442,7 +1500,7 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 40
+     "intendedTeams": 41
     }
    ],
    "sequences": [
@@ -1530,7 +1588,7 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 23
+     "intendedTeams": 24
     },
     {
      "label": "Freeze Frame R1 / Cosmic Ripples R1 / Boson Astrolabe R1 / Stringmaster R1 / Augment R1 / Radiant Dawn R1 · Dream of the Lost 3pc + Wishes of Quiet Snowfall 2pc · Resonance Mode - Glacio Chafe",
@@ -1625,7 +1683,7 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 27
+     "intendedTeams": 35
     }
    ],
    "sequences": [
@@ -1737,7 +1795,7 @@
        "note": "first visit: adds Intro ×1, Skill - Lynae-Style Palettes ×1, Basic - Spark Collision Lv. 3 ×1, Forte Basic - Polychrome Leap 1 ×1, Forte Basic - Polychrome Leap 2 ×1, Forte Basic - Polychrome Leap 3 ×1, Forte Basic - Visual Impact ×1, Liberation - Prismatic Overblast ×1, Echo - Voidwing Moth ×1, Echo - Hyvatia ×1, Echo - Impermanence Heron ×1, Echo - Stonewall Bracer 1 ×1"
       }
      },
-     "intendedTeams": 48
+     "intendedTeams": 54
     },
     {
      "label": "Spectrum Blaster R1 / Phasic Homogenizer R1 / Static Mist R1 · Reel of Spliced Memories 5pc · Resonance Mode - Tune Strain",
@@ -1813,7 +1871,7 @@
        "removed": []
       }
      },
-     "intendedTeams": 53
+     "intendedTeams": 62
     }
    ],
    "sequences": [
@@ -1908,7 +1966,7 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 7
+     "intendedTeams": 8
     }
    ],
    "sequences": [
@@ -1952,21 +2010,21 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 27
+     "intendedTeams": 31
     },
     {
      "label": "Lethean Elegy R1 / Cosmic Ripples R1 / Stringmaster R1 · Dream of the Lost 3pc + Havoc Eclipse 2pc · variant 2",
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 17
+     "intendedTeams": 19
     },
     {
      "label": "Lethean Elegy R1 / Cosmic Ripples R1 / Stringmaster R1 · Dream of the Lost 3pc + Havoc Eclipse 2pc · variant 3",
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 11
+     "intendedTeams": 12
     }
    ],
    "sequences": [
@@ -2068,7 +2126,7 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 21
+     "intendedTeams": 22
     }
    ],
    "sequences": [
@@ -2167,7 +2225,7 @@
        "note": "opener: drops Basic - Pero, Easy 4 ×1"
       }
      },
-     "intendedTeams": 9
+     "intendedTeams": 10
     },
     {
      "label": "Tragicomedy R1 / Pulsation Bracer R1 / Abyss Surges R1 · Havoc Eclipse 5pc",
@@ -2229,7 +2287,7 @@
        "note": "opener: drops Basic - Frigid Light 4 ×1"
       }
      },
-     "intendedTeams": 14
+     "intendedTeams": 15
     }
    ],
    "sequences": [
@@ -2273,7 +2331,7 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 76
+     "intendedTeams": 77
     }
    ],
    "sequences": [
@@ -2368,7 +2426,7 @@
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
-     "intendedTeams": 11
+     "intendedTeams": 12
     },
     {
      "label": "Emerald of Genesis R1 / Blazing Brilliance R1 / Red Spring R1 / Lumingloss R1 / Feather Edge R1 · Rejuvenating Glow 5pc · variant 2",
@@ -2434,7 +2492,7 @@
        "note": "opener: adds Basic - Drizzle Stance 4 ×1, Basic - Drizzle Stance 3 ×1, drops Heavy - Drizzle Stance ×2"
       }
      },
-     "intendedTeams": 22
+     "intendedTeams": 23
     }
    ],
    "sequences": [
@@ -2474,18 +2532,18 @@
    "appKey": "Suoming",
    "loadouts": [
     {
+     "label": "Unspoken Rue R1 / Emerald of Genesis R1 / Red Spring R1 / Lumingloss R1 · Heart of Sworn Vigil 5pc · variant 1",
+     "minSequence": 0,
+     "loopChangesAt": [],
+     "changes": {},
+     "intendedTeams": 7
+    },
+    {
      "label": "Unspoken Rue R1 / Emerald of Genesis R1 / Red Spring R1 / Feather Edge R1 · Moonlit Clouds 5pc",
      "minSequence": 0,
      "loopChangesAt": [],
      "changes": {},
      "intendedTeams": 6
-    },
-    {
-     "label": "Unspoken Rue R1 / Emerald of Genesis R1 / Red Spring R1 / Lumingloss R1 · Heart of Sworn Vigil 5pc · variant 1",
-     "minSequence": 0,
-     "loopChangesAt": [],
-     "changes": {},
-     "intendedTeams": 5
     },
     {
      "label": "Unspoken Rue R1 / Emerald of Genesis R1 / Red Spring R1 / Lumingloss R1 · Heart of Sworn Vigil 5pc · variant 2",
@@ -2821,7 +2879,7 @@
        "removed": []
       }
      },
-     "intendedTeams": 14
+     "intendedTeams": 17
     },
     {
      "label": "Blazing Justice R1 / Pulsation Bracer R1 / Abyss Surges R1 / Tragicomedy R1 · Eternal Radiance 5pc · variant 2",

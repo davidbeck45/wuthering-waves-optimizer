@@ -22,14 +22,15 @@ describe("resonators the app has not released", () => {
     for (const k of keys) expect(app.has(k) || h.blocked.includes(k), k).toBe(true);
     // the day his list names someone new the app lacks, this fails: check the game's release first (CONTEXT: released
     // content only), then add them here — the seam already blocks them by the rule above
-    expect(h.blocked).toEqual(["Anna", "Lucielle"]);
+    expect(h.blocked).toEqual(["Lucielle"]);
     // Calcharo and Taoqi, new in his roster too, are released and map onto the app's characters
     expect(keys).toEqual(expect.arrayContaining(["Calcharo", "Taoqi"]));
     expect(app.has("Calcharo") && app.has("Taoqi")).toBe(true);
   });
 
-  it("leave 1,096 of his 1,369 teams fieldable in the app", () => {
-    // 1,040 of 1,297 on his f63d70a. His 87afee7: +72 teams, +56 fieldable, +16 with Anna or Lucielle (Aalto in seven
+  it("leave 1,210 of Riley's 1,369 teams fieldable in the app", () => {
+    // 1,210 since version 4.0 (2026-12-22): Anna is released, so the 114 teams that waited for Anna alone are open.
+    // 1,096 before it. 1,040 of 1,297 on his f63d70a. His 87afee7: +72 teams, +56 fieldable, +16 with Anna or Lucielle (Aalto in seven
     // lines, Lily on the orSupport() benches of Sigrika, Qiuyuan and Galbrena lines, Hiyuki's and Amy's lines
     // regrouped, a Denia + Anna line removed).
     // 1,016 of 1,245 on his 4745416. His f63d70a rewrites Phrolova's block (three loadouts, PHRO_5fba / _4fba / _3fba),
@@ -38,7 +39,7 @@ describe("resonators the app has not released", () => {
     // Phrolova's two Qiuyuan lines (−7 fieldable, −1 with Lucielle), a new Cartethyia line with Lynae (+4 fieldable,
     // +1 with Lucielle); Luuk's Sanhua / Denia line became two lines with the same two teams
     const open = h.teams.filter((t) => !t.members.some((m) => h.blocked.includes(m.appKey)));
-    expect([h.teams.length, open.length]).toEqual([1369, 1096]);
+    expect([h.teams.length, open.length]).toEqual([1369, 1210]);
   });
 
   it("are never solved, traced or timed", () => {

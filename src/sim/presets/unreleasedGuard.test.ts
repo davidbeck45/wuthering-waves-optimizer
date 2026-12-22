@@ -39,9 +39,12 @@ const GENERATED = [
   ...walk(join(ROOT, "src/sim/presets/data"), ".json"),
   ...walk(join(ROOT, "src/sim/kits/data"), ".json"),
   join(ROOT, "src/sim/rankings/__fixtures__/wuwaCalcLoops.json"),
+  // the upgrade costs come from the game's own tables, which hold what is to be released too: version 4.0's first run
+  // wrote Lucielle's
+  join(ROOT, "src/sim/materials/data/materials.json"),
 ];
 
-describe("generated wuwa_calc data names only resonators the app has", () => {
+describe("generated data names only resonators the app has", () => {
   const roster = rileyRoster();
   const missing = roster.filter((name) => !isRosterCharacter(appKeyOf(name)));
 

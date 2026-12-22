@@ -27,11 +27,14 @@ describe("the table", () => {
     const { characters, weapons } = appEntries();
     expect(characters.filter((k) => !data.characters[k])).toEqual([]);
     expect(weapons.filter((k) => !data.weapons[k])).toEqual([]);
-    expect(data.gameVersion).toBe("3.8");
+    expect(data.gameVersion).toBe("4.0");
     expect(data.fetched).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     // 3.8's resonator and her signature weapon, released 2026-11: in the table since the app lists them
     expect(data.characters.Lily).toMatchObject({ id: 1512, rarity: 5 });
     expect(data.weapons.Lullaby).toMatchObject({ rarity: 5, max: 90 });
+    // 4.0's, released 2026-12-22
+    expect(data.characters.Anna).toMatchObject({ id: 1213, rarity: 5 });
+    expect(data.weapons.NightmaresDesire).toMatchObject({ id: 21050126, rarity: 5, max: 90 });
   });
   it("has one resonator EXP curve to 90 and 0.35 / 0.4 Shell Credits per EXP", () => {
     expect(data.resonatorExp.perLevel).toHaveLength(89);

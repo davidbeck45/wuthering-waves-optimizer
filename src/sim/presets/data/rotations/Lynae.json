@@ -1,5 +1,123 @@
 [
  {
+  "name": "Lynae S6 Spectrum Blaster R5 · Phrolova + Anna · S6R5 (wuwa_calc)",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Spectrum Blaster R5, Moonlit Clouds 5pc + Impermanence Heron, main stats 43311 CR ATK Spectro atk atk. Team: Phrolova + Anna: 58,873 DPS for Lynae of 246,597 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Kaleidoscopic Parade (Ground) = KaleidoscopicParadeGroundHeavyAttackDMG × 1.85. Rotation time 25.25 s (the team's loop).",
+  "author": "Riley31415 (wuwa_calc)",
+  "data": {
+   "name": "Lynae S6 Spectrum Blaster R5 · Phrolova + Anna · S6R5 (wuwa_calc)",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Spectrum Blaster R5, Moonlit Clouds 5pc + Impermanence Heron, main stats 43311 CR ATK Spectro atk atk. Team: Phrolova + Anna: 58,873 DPS for Lynae of 246,597 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Kaleidoscopic Parade (Ground) = KaleidoscopicParadeGroundHeavyAttackDMG × 1.85. Rotation time 25.25 s (the team's loop).",
+   "duration": 25.25,
+   "actions": [
+    {
+     "order": 1,
+     "key": "TuneRuptureResponseSpectralAnalysisDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 2,
+     "key": "TimetoShowSomeColorsDMG",
+     "type": "intro",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 3,
+     "key": "KaleidoscopicParadeBasicAttackStage1DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 4,
+     "key": "KaleidoscopicParadeBasicAttackStage2DMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 5,
+     "key": "KaleidoscopicParadeGroundHeavyAttackDMG",
+     "type": "basic",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 6,
+     "key": "AdditiveColorDMG",
+     "type": "skill",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 7,
+     "key": "BasicAttackPolychromeLeap1",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 8,
+     "key": "BasicAttackPolychromeLeap2",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 9,
+     "key": "BasicAttackPolychromeLeap3",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 10,
+     "key": "BasicAttackVisualImpactDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 11,
+     "key": "PrismaticOverblastDMG",
+     "type": "liberation",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 12,
+     "key": "ImpermanenceHeronFlySmack",
+     "type": "echoAttacks",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false,
+     "mainEcho": "ImpermanenceHeron",
+     "mainEchoRank": 5
+    },
+    {
+     "order": 13,
+     "key": "LetsHittheRoadDMG",
+     "type": "outro",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    }
+   ]
+  }
+ },
+ {
   "name": "Lynae S6 Spectrum Blaster R5 · Mornye + Luuk Herssen · S6R5 (wuwa_calc)",
   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Spectrum Blaster R5, Reel of Spliced Memories 5pc, main stats 43311 CR ATK Spectro atk atk. Team: Mornye + Luuk Herssen: 56,336 DPS for Lynae of 363,161 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Kaleidoscopic Parade (Ground) = KaleidoscopicParadeGroundHeavyAttackDMG × 1.85. Rotation time 25.25 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
@@ -110,13 +228,13 @@
   }
  },
  {
-  "name": "Lynae S6 Spectrum Blaster R5 · Mornye + Aemeath · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Spectrum Blaster R5, Pact of Neonlight Leap 5pc, main stats 43311 CR ATK ATK atk atk. Team: Mornye + Aemeath: 51,166 DPS for Lynae of 397,316 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Kaleidoscopic Parade (Ground) = KaleidoscopicParadeGroundHeavyAttackDMG × 1.85. Rotation time 25.82 s (the team's loop).",
+  "name": "Lynae S6 Spectrum Blaster R5 · Anna + Aemeath · S6R5 (wuwa_calc)",
+  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Spectrum Blaster R5, Pact of Neonlight Leap 5pc, main stats 43311 CD ATK Spectro atk atk. Team: Anna + Aemeath: 53,975 DPS for Lynae of 332,582 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Kaleidoscopic Parade (Ground) = KaleidoscopicParadeGroundHeavyAttackDMG × 1.85. Rotation time 27.63 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
-   "name": "Lynae S6 Spectrum Blaster R5 · Mornye + Aemeath · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Spectrum Blaster R5, Pact of Neonlight Leap 5pc, main stats 43311 CR ATK ATK atk atk. Team: Mornye + Aemeath: 51,166 DPS for Lynae of 397,316 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Kaleidoscopic Parade (Ground) = KaleidoscopicParadeGroundHeavyAttackDMG × 1.85. Rotation time 25.82 s (the team's loop).",
-   "duration": 25.82,
+   "name": "Lynae S6 Spectrum Blaster R5 · Anna + Aemeath · S6R5 (wuwa_calc)",
+   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Spectrum Blaster R5, Pact of Neonlight Leap 5pc, main stats 43311 CD ATK Spectro atk atk. Team: Anna + Aemeath: 53,975 DPS for Lynae of 332,582 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Kaleidoscopic Parade (Ground) = KaleidoscopicParadeGroundHeavyAttackDMG × 1.85. Rotation time 27.63 s (the team's loop).",
+   "duration": 27.63,
    "actions": [
     {
      "order": 1,
@@ -200,14 +318,6 @@
     },
     {
      "order": 11,
-     "key": "TuneRuptureResponseSpectralAnalysisDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 12,
      "key": "HyvatiaLasersDMG",
      "type": "echoAttacks",
      "count": 1,
@@ -217,7 +327,7 @@
      "mainEchoRank": 5
     },
     {
-     "order": 13,
+     "order": 12,
      "key": "LetsHittheRoadDMG",
      "type": "outro",
      "count": 1,
@@ -225,7 +335,7 @@
      "isDisabled": false
     },
     {
-     "order": 14,
+     "order": 13,
      "key": "TuneRuptureResponseSpectralAnalysisDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -236,16 +346,24 @@
   }
  },
  {
-  "name": "Lynae S6 Spectrum Blaster R5 · Mornye + Qiuyuan · S6R5 (wuwa_calc)",
-  "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Spectrum Blaster R5, Pact of Neonlight Leap 5pc, main stats 43311 CR ATK Spectro atk atk. Team: Mornye + Qiuyuan: 50,320 DPS for Lynae of 209,519 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Kaleidoscopic Parade (Ground) = KaleidoscopicParadeGroundHeavyAttackDMG × 1.85. Rotation time 25.17 s (the team's loop).",
+  "name": "Lynae S0 Spectrum Blaster R1 · Phrolova + Anna · S6R5 DPS · S0R1 team (wuwa_calc)",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Spectrum Blaster R1, Moonlit Clouds 5pc + Impermanence Heron, main stats 43311 CD ATK ATK atk atk. Team: Phrolova + Anna: 20,149 DPS for Lynae of 152,859 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Rotation time 25.30 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
-   "name": "Lynae S6 Spectrum Blaster R5 · Mornye + Qiuyuan · S6R5 (wuwa_calc)",
-   "description": "S6R5 steady-state loop (everyone S6 with R5 signature weapons) executed by Riley's wuwa_calc engine: S6, Spectrum Blaster R5, Pact of Neonlight Leap 5pc, main stats 43311 CR ATK Spectro atk atk. Team: Mornye + Qiuyuan: 50,320 DPS for Lynae of 209,519 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. MV multipliers wuwa_calc folds in (the app applies these through the kit's buffs — keep them enabled): Heavy - Kaleidoscopic Parade (Ground) = KaleidoscopicParadeGroundHeavyAttackDMG × 1.85. Rotation time 25.17 s (the team's loop).",
-   "duration": 25.17,
+   "name": "Lynae S0 Spectrum Blaster R1 · Phrolova + Anna · S6R5 DPS · S0R1 team (wuwa_calc)",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Spectrum Blaster R1, Moonlit Clouds 5pc + Impermanence Heron, main stats 43311 CD ATK ATK atk atk. Team: Phrolova + Anna: 20,149 DPS for Lynae of 152,859 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Rotation time 25.30 s (the team's loop).",
+   "duration": 25.3,
    "actions": [
     {
      "order": 1,
+     "key": "TuneRuptureResponseSpectralAnalysisDMG",
+     "type": "forteCircuit",
+     "count": 1,
+     "buffs": [],
+     "isDisabled": false
+    },
+    {
+     "order": 2,
      "key": "TimetoShowSomeColorsDMG",
      "type": "intro",
      "count": 1,
@@ -253,24 +371,16 @@
      "isDisabled": false
     },
     {
-     "order": 2,
-     "key": "TuneRuptureResponseSpectralAnalysisDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
      "order": 3,
-     "key": "KaleidoscopicParadeBasicAttackStage1DMG",
-     "type": "basic",
+     "key": "LynaeStylePalettesDMG",
+     "type": "skill",
      "count": 1,
      "buffs": [],
      "isDisabled": false
     },
     {
      "order": 4,
-     "key": "KaleidoscopicParadeBasicAttackStage2DMG",
+     "key": "BasicAttackSparkCollisionLv3DMG",
      "type": "basic",
      "count": 1,
      "buffs": [],
@@ -278,22 +388,6 @@
     },
     {
      "order": 5,
-     "key": "KaleidoscopicParadeGroundHeavyAttackDMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 6,
-     "key": "AdditiveColorDMG",
-     "type": "skill",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 7,
      "key": "BasicAttackPolychromeLeap1",
      "type": "forteCircuit",
      "count": 1,
@@ -301,7 +395,7 @@
      "isDisabled": false
     },
     {
-     "order": 8,
+     "order": 6,
      "key": "BasicAttackPolychromeLeap2",
      "type": "forteCircuit",
      "count": 1,
@@ -309,7 +403,7 @@
      "isDisabled": false
     },
     {
-     "order": 9,
+     "order": 7,
      "key": "BasicAttackPolychromeLeap3",
      "type": "forteCircuit",
      "count": 1,
@@ -317,7 +411,7 @@
      "isDisabled": false
     },
     {
-     "order": 10,
+     "order": 8,
      "key": "BasicAttackVisualImpactDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -325,7 +419,7 @@
      "isDisabled": false
     },
     {
-     "order": 11,
+     "order": 9,
      "key": "PrismaticOverblastDMG",
      "type": "liberation",
      "count": 1,
@@ -333,27 +427,19 @@
      "isDisabled": false
     },
     {
-     "order": 12,
-     "key": "HyvatiaLasersDMG",
+     "order": 10,
+     "key": "ImpermanenceHeronFlySmack",
      "type": "echoAttacks",
      "count": 1,
      "buffs": [],
      "isDisabled": false,
-     "mainEcho": "Hyvatia",
+     "mainEcho": "ImpermanenceHeron",
      "mainEchoRank": 5
     },
     {
-     "order": 13,
+     "order": 11,
      "key": "LetsHittheRoadDMG",
      "type": "outro",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 14,
-     "key": "TuneRuptureResponseSpectralAnalysisDMG",
-     "type": "forteCircuit",
      "count": 1,
      "buffs": [],
      "isDisabled": false
@@ -472,13 +558,13 @@
   }
  },
  {
-  "name": "Lynae S0 Spectrum Blaster R1 · Mornye + Aemeath · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Spectrum Blaster R1, Moonlit Clouds 5pc + Impermanence Heron, main stats 43311 CR ATK Spectro atk atk. Team: Mornye + Aemeath: 19,518 DPS for Lynae of 265,808 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Rotation time 25.70 s (the team's loop).",
+  "name": "Lynae S0 Spectrum Blaster R1 · Anna + Aemeath · S6R5 DPS · S0R1 team (wuwa_calc)",
+  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Spectrum Blaster R1, Pact of Neonlight Leap 5pc, main stats 43311 CR ATK Spectro atk atk. Team: Anna + Aemeath: 19,754 DPS for Lynae of 224,841 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Rotation time 27.57 s (the team's loop).",
   "author": "Riley31415 (wuwa_calc)",
   "data": {
-   "name": "Lynae S0 Spectrum Blaster R1 · Mornye + Aemeath · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Spectrum Blaster R1, Moonlit Clouds 5pc + Impermanence Heron, main stats 43311 CR ATK Spectro atk atk. Team: Mornye + Aemeath: 19,518 DPS for Lynae of 265,808 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Rotation time 25.70 s (the team's loop).",
-   "duration": 25.7,
+   "name": "Lynae S0 Spectrum Blaster R1 · Anna + Aemeath · S6R5 DPS · S0R1 team (wuwa_calc)",
+   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Spectrum Blaster R1, Pact of Neonlight Leap 5pc, main stats 43311 CR ATK Spectro atk atk. Team: Anna + Aemeath: 19,754 DPS for Lynae of 224,841 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Rotation time 27.57 s (the team's loop).",
+   "duration": 27.57,
    "actions": [
     {
      "order": 1,
@@ -498,14 +584,6 @@
     },
     {
      "order": 3,
-     "key": "TuneRuptureResponseSpectralAnalysisDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 4,
      "key": "BasicAttackSparkCollisionLv3DMG",
      "type": "basic",
      "count": 1,
@@ -513,117 +591,7 @@
      "isDisabled": false
     },
     {
-     "order": 5,
-     "key": "BasicAttackPolychromeLeap1",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 6,
-     "key": "BasicAttackPolychromeLeap2",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 7,
-     "key": "BasicAttackPolychromeLeap3",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 8,
-     "key": "BasicAttackVisualImpactDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 9,
-     "key": "PrismaticOverblastDMG",
-     "type": "liberation",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 10,
-     "key": "ImpermanenceHeronFlySmack",
-     "type": "echoAttacks",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false,
-     "mainEcho": "ImpermanenceHeron",
-     "mainEchoRank": 5
-    },
-    {
-     "order": 11,
-     "key": "LetsHittheRoadDMG",
-     "type": "outro",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 12,
-     "key": "TuneRuptureResponseSpectralAnalysisDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    }
-   ]
-  }
- },
- {
-  "name": "Lynae S0 Spectrum Blaster R1 · Mornye + Jinhsi · S6R5 DPS · S0R1 team (wuwa_calc)",
-  "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Spectrum Blaster R1, Moonlit Clouds 5pc + Impermanence Heron, main stats 43311 CD Spectro Spectro atk atk. Team: Mornye + Jinhsi: 18,723 DPS for Lynae of 86,432 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Rotation time 24.97 s (the team's loop).",
-  "author": "Riley31415 (wuwa_calc)",
-  "data": {
-   "name": "Lynae S0 Spectrum Blaster R1 · Mornye + Jinhsi · S6R5 DPS · S0R1 team (wuwa_calc)",
-   "description": "S6R5 DPS · S0R1 team steady-state loop (the main DPS S6 with an R5 signature, everyone else S0 with R1 weapons) executed by Riley's wuwa_calc engine: S0, Spectrum Blaster R1, Moonlit Clouds 5pc + Impermanence Heron, main stats 43311 CD Spectro Spectro atk atk. Team: Mornye + Jinhsi: 18,723 DPS for Lynae of 86,432 team DPS over a 4-rotation fight (Riley's figure: the opener and loops 1 to 3, not this loop alone). Sequence procs in the loop: none. Rotation time 24.97 s (the team's loop).",
-   "duration": 24.97,
-   "actions": [
-    {
-     "order": 1,
-     "key": "TuneRuptureResponseSpectralAnalysisDMG",
-     "type": "forteCircuit",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 2,
-     "key": "TimetoShowSomeColorsDMG",
-     "type": "intro",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 3,
-     "key": "LynaeStylePalettesDMG",
-     "type": "skill",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
      "order": 4,
-     "key": "BasicAttackSparkCollisionLv3DMG",
-     "type": "basic",
-     "count": 1,
-     "buffs": [],
-     "isDisabled": false
-    },
-    {
-     "order": 5,
      "key": "BasicAttackPolychromeLeap1",
      "type": "forteCircuit",
      "count": 1,
@@ -631,7 +599,7 @@
      "isDisabled": false
     },
     {
-     "order": 6,
+     "order": 5,
      "key": "BasicAttackPolychromeLeap2",
      "type": "forteCircuit",
      "count": 1,
@@ -639,7 +607,7 @@
      "isDisabled": false
     },
     {
-     "order": 7,
+     "order": 6,
      "key": "BasicAttackPolychromeLeap3",
      "type": "forteCircuit",
      "count": 1,
@@ -647,7 +615,7 @@
      "isDisabled": false
     },
     {
-     "order": 8,
+     "order": 7,
      "key": "BasicAttackVisualImpactDMG",
      "type": "forteCircuit",
      "count": 1,
@@ -655,7 +623,7 @@
      "isDisabled": false
     },
     {
-     "order": 9,
+     "order": 8,
      "key": "PrismaticOverblastDMG",
      "type": "liberation",
      "count": 1,
@@ -663,17 +631,17 @@
      "isDisabled": false
     },
     {
-     "order": 10,
-     "key": "ImpermanenceHeronFlySmack",
+     "order": 9,
+     "key": "HyvatiaLasersDMG",
      "type": "echoAttacks",
      "count": 1,
      "buffs": [],
      "isDisabled": false,
-     "mainEcho": "ImpermanenceHeron",
+     "mainEcho": "Hyvatia",
      "mainEchoRank": 5
     },
     {
-     "order": 11,
+     "order": 10,
      "key": "LetsHittheRoadDMG",
      "type": "outro",
      "count": 1,
@@ -681,7 +649,7 @@
      "isDisabled": false
     },
     {
-     "order": 12,
+     "order": 11,
      "key": "TuneRuptureResponseSpectralAnalysisDMG",
      "type": "forteCircuit",
      "count": 1,

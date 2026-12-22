@@ -10,12 +10,13 @@
   "s6r5mdps": "S6R5 DPS \u00b7 S0R1 team",
   "s6r1mdps": "S6R1 DPS \u00b7 S0R1 team"
  },
- "generatedAt": "2026-12-21T03:00:33+00:00",
+ "generatedAt": "2026-12-22T08:26:26+00:00",
  "wuwaCalcCommit": "64ab416",
- "appCommit": "a40a1cfe",
+ "appCommit": "1154b19f",
  "characters": [
   "Aalto",
   "Aemeath",
+  "Anna",
   "Augusta",
   "Baizhi",
   "Brant",
@@ -72,28 +73,27 @@
   "Zani",
   "Zhezhi"
  ],
- "rotationPresets": 233,
- "teamPresets": 190,
+ "rotationPresets": 237,
+ "teamPresets": 196,
  "notInApp": [
-  "Anna",
   "Lucielle"
  ],
  "mapping": {
   "rotations": {
    "unmatched": 0,
-   "rotations:s6r5": 137,
-   "renamedForApp": 47,
-   "deduped": 235,
-   "rotations:s6r5mdps": 78,
-   "rotations:s6r1mdps": 18
+   "rotations:s6r5": 140,
+   "renamedForApp": 29,
+   "deduped": 240,
+   "rotations:s6r5mdps": 80,
+   "rotations:s6r1mdps": 17
   },
   "teams": {
-   "skippedNotInApp": 819,
+   "skippedNotInApp": 477,
    "unmatched": 0,
-   "teams:s6r5": 92,
-   "teams:s6r5mdps": 92,
-   "teams:s6r1mdps": 92,
-   "deduped": 86
+   "teams:s6r5": 95,
+   "teams:s6r5mdps": 95,
+   "teams:s6r1mdps": 95,
+   "deduped": 89
   }
  }
 }
