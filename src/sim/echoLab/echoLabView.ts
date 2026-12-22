@@ -91,6 +91,9 @@ export function compact(n: number): string {
   return `${sign}${Math.round(a).toLocaleString("en-US")}`;
 }
 
+/** "1 echo", "267 echoes" */
+export const echoCountText = (n: number): string => `${fmtInt(n)} echo${n === 1 ? "" : "es"}`;
+
 // ── verdicts ──
 
 export const VERDICT_LABEL: Record<EchoVerdictKind, string> = { keep: "Keep", spare: "Spare", feed: "Feed" };

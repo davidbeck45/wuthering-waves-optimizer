@@ -13,7 +13,7 @@ import {
   noOwnerText,
   slotSentence,
   DEFAULT_FILTERS,
-  activeFilterCount,
+  activeFilterCount, echoCountText,
   leftOutNote,
   feedCaution,
   erFloorLine,
@@ -49,6 +49,12 @@ const plan = (gainPerTransducer: number, expectedGain = gainPerTransducer): Lock
   top: { gain: 0, lines: [], chance: 0 },
   gainPerTransducer,
   transducersPerSuccess: 2,
+});
+
+describe("echoCountText", () => {
+  it("counts one echo as one", () => {
+    expect([0, 1, 1267].map(echoCountText)).toEqual(["0 echoes", "1 echo", "1,267 echoes"]);
+  });
 });
 
 describe("re-roll first (pickRerollFirst)", () => {

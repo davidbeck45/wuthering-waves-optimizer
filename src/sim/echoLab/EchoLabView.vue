@@ -29,8 +29,8 @@
       <EmptyState account :title="!lab.echoCount.value ? 'Bring your echoes in' : 'Build a resonator to compare echoes against'">
         Echo Lab judges every echo in your inventory against the resonators you have built (a weapon and five echoes).
         <template v-if="!lab.echoCount.value">Your inventory is empty.</template>
-        <template v-else-if="noBuilds">No resonator with a weapon wears five echoes yet, so there is nothing to compare your {{ lab.echoCount.value }} echoes against.</template>
-        <template v-else>You have {{ lab.echoCount.value }} echoes but no resonator with a weapon yet.</template>
+        <template v-else-if="noBuilds">No resonator with a weapon wears five echoes yet, so there is nothing to compare your {{ echoCountText(lab.echoCount.value) }} against.</template>
+        <template v-else>You have {{ echoCountText(lab.echoCount.value) }} but no resonator with a weapon yet.</template>
       </EmptyState>
     </div>
 
@@ -108,7 +108,7 @@
           <p>Every echo is tried in every slot it can take on every resonator you have built: same cost, and each echo once per build. A main-echo slot only takes another copy of the echo that is there. The gain is the damage of the resonator's best rotation against a level 100 enemy with 20% resistance, set bonuses and main-echo buff included.</p>
           <p>A swap keeps every set bonus the build has and any Healing Bonus, and loses at most one Energy Regen roll (12.4%), because damage alone counts none of them.</p>
           <p><b>Keep:</b> a build gains from it, someone wears it, a saved build holds it, or it is worth levelling. <b>Spare:</b> nobody needs it now, but it is close to what a build wears, a gamble to level, or has good substats. <b>Feed:</b> no build you have gains from it.</p>
-          <p v-if="pass">{{ fmtInt(pass.bestOwner.echoes.length) }} echoes on {{ pass.bestOwner.characters.length }} built resonators, {{ fmtInt(pass.bestOwner.scorings) }} swaps scored.</p>
+          <p v-if="pass">{{ echoCountText(pass.bestOwner.echoes.length) }} on {{ pass.bestOwner.characters.length }} built resonator{{ pass.bestOwner.characters.length === 1 ? "" : "s" }}, {{ fmtInt(pass.bestOwner.scorings) }} swaps scored.</p>
         </div>
       </Fold>
     </template>
@@ -144,7 +144,7 @@ import EchoLabSets from "./EchoLabSets.vue";
 import EchoLabTransducers from "./EchoLabTransducers.vue";
 import EchoLabTune from "./EchoLabTune.vue";
 import EchoLabVerdicts from "./EchoLabVerdicts.vue";
-import { DEFAULT_FILTERS, VERDICT_SHOWS, characterName, leftOutNote, phaseLabel, showsVerdict, type VerdictFilters, type VerdictShow } from "./echoLabView";
+import { DEFAULT_FILTERS, VERDICT_SHOWS, characterName, echoCountText, leftOutNote, phaseLabel, showsVerdict, type VerdictFilters, type VerdictShow } from "./echoLabView";
 import { useEchoLab } from "./useEchoLab";
 import { viewFromQuery, viewToQuery, type TransducerView } from "./transducerView";
 import { onAccountAdopted } from "../storage/crossTabSync";
@@ -370,7 +370,7 @@ watch(pass, (now, was) => {
 });
 const judgedAt = computed(() => passSavedAt.value ?? landedAt.value);
 const runState = computed(() => (passStatus.running ? "working" : passStatus.error ? "failed" : pass.value ? "fresh" : "idle"));
-const doneText = computed(() => (passStatus.error || !pass.value || passStatus.cancelled ? "" : `${pass.value.bestOwner.echoes.length} echoes judged`));
+const doneText = computed(() => (passStatus.error || !pass.value || passStatus.cancelled ? "" : `${echoCountText(pass.value.bestOwner.echoes.length)} judged`));
 
 function bringUpToDate(): void {
   void lab.refresh().then(() => {
