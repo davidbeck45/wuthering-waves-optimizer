@@ -43,7 +43,7 @@ const reachable = (el: Element): boolean => {
 };
 
 const addEcho = (): void => {
-  cy.contains("button", "Add echo").click();
+  cy.contains("button", "Add echo", { timeout: 30000 }).click(); // the inventory's code loads after the visit
   cy.get("[data-test-echo-edit-panel]").should("be.visible").and("contain.text", "No echo selected");
 };
 
