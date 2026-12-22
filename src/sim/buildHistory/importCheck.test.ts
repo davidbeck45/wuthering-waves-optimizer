@@ -80,7 +80,7 @@ describe("a Settings import", () => {
     ["inventory cut off", { inventory: '{"echoes":[{"echoId":"ne' }, /echo inventory/],
     ["inventory of the wrong shape", { inventory: JSON.stringify({ echoes: "none" }) }, /echo inventory/],
     ["teams cut off", { teamRotations: '{"teams":[' }, /team list/],
-    ["characters cut off", { character: '{"characters":{"Ch' }, /character list/],
+    ["characters cut off", { character: '{"characters":{"Ch' }, /resonator list/],
   ])("a backup with its %s replaces nothing", (_what, over, message) => {
     const before = account();
     expect(() => applyImportedDatabase(backup(over))).toThrow(message as RegExp);

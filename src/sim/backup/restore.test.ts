@@ -364,7 +364,7 @@ describe("what is not a readable backup changes nothing", () => {
 
   it("refusals are RestoreRefused, with the sentence the player reads", async () => {
     await expect(restoreBackupText("nope", env())).rejects.toBeInstanceOf(RestoreRefused);
-    expect(() => inspectBackupText(JSON.stringify({ meta: { version: "10" }, data: { character: JSON.stringify({ characters: {} }), inventory: null } }))).toThrow(/no characters, echoes, teams or pulls/);
+    expect(() => inspectBackupText(JSON.stringify({ meta: { version: "10" }, data: { character: JSON.stringify({ characters: {} }), inventory: null } }))).toThrow(/no resonators, echoes, teams or pulls/);
   });
 });
 
@@ -394,7 +394,7 @@ describe("the plus records, one by one", () => {
     expect(store.data.get(CLEARS)).toBe("today");
     expect(store.data.get(PLAN)).toBe("backup");
     expect(plusFailureText(result.failed)).toContain("the logged Tower clears");
-    expect(plusFailureText(result.failed)).toMatch(/characters, echoes and teams were restored/);
+    expect(plusFailureText(result.failed)).toMatch(/resonators, echoes and teams were restored/);
   });
 
   it("a pull history this build cannot read, stored or in the backup, is left exactly as it is", () => {

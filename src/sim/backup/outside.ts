@@ -120,7 +120,7 @@ export function daysAgoText(at: number, now = Date.now()): string {
 /** The status line. `kind: plain` says what that copy lacks. */
 export function outsideText(state: OutsideState | null, now = Date.now()): string {
   if (!state) return "Last copy saved outside this browser: never";
-  const tail = state.kind === "plain" ? " (a plain .json from Settings: characters, echoes and teams, no pull history)" : "";
+  const tail = state.kind === "plain" ? " (a plain .json from Settings: resonators, echoes and teams, no pull history)" : "";
   return `Last copy saved outside this browser: ${daysAgoText(state.at, now)}${tail}`;
 }
 

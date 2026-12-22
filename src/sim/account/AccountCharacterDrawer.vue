@@ -1,5 +1,5 @@
 <template>
-  <dialog ref="dialog" class="dr" :aria-label="card ? `${card.name} details` : 'Character details'" data-test-account-drawer @close="emit('close')" @click="onBackdrop">
+  <dialog ref="dialog" class="dr" :aria-label="card ? `${card.name} details` : 'Resonator details'" data-test-account-drawer @close="emit('close')" @click="onBackdrop">
     <div v-if="card" class="dr__inner" :style="{ '--dr-el': elementColor(card.element) }">
       <header class="dr__head">
         <CharacterAvatar :id="card.id" :size="64" dot :ring="rarityColor(card.rarity)" title="" />

@@ -43,8 +43,8 @@ describe("the confirms say what will happen", () => {
   it("Restore: what is replaced, with which backup, and that today's account is saved first", () => {
     const c = restoreConfirm(at(12, 14, 2), counts, { keeps: true, plus: true, nowMs: NOW });
     expect(c.title).toBe("Restore this backup?");
-    expect(c.message).toMatch(/replaces your characters and their saved builds, your echoes and your teams with the backup of /);
-    expect(c.message.replace(/\u00a0/g, " ")).toContain("39 characters (12 set up) · 251 echoes · 9 teams · 14 saved builds · 480 pulls");
+    expect(c.message).toMatch(/replaces your resonators and their saved builds, your echoes and your teams with the backup of /);
+    expect(c.message.replace(/\u00a0/g, " ")).toContain("39 resonators (12 set up) · 251 echoes · 9 teams · 14 saved builds · 480 pulls");
     expect(c.message).toMatch(/Today's account is saved first as a backup of its own \("Before a restore"\)/);
     expect(c.items).toEqual(["Pull history: merged. Pulls are added, none are removed.", "Logged Tower clears and Echo plan: back to that backup's."]);
     expect(c.confirmLabel).toBe("Restore");
@@ -80,7 +80,7 @@ describe("the confirms say what will happen", () => {
   });
 
   it("the page's 'what is inside' says what the rules do, and the numbers it gives are the code's", () => {
-    for (const word of ["characters", "saved build", "echoes", "teams", "pull history", "Tower clears", "Echo plan"]) expect(WHAT_IS_INSIDE_TEXT).toContain(word);
+    for (const word of ["resonators", "saved build", "echoes", "teams", "pull history", "Tower clears", "Echo plan"]) expect(WHAT_IS_INSIDE_TEXT).toContain(word);
     for (const word of ["settings", "Build history", "Undo", "API key"]) expect(WHAT_IS_LEFT_OUT_TEXT).toContain(word);
     expect(WHAT_IS_LEFT_OUT_TEXT).toMatch(/API key, which never goes into a backup or a file/);
     // each thing the sentence names as inside is a rule that says so, and each thing named as left out says that
@@ -112,7 +112,7 @@ describe("a copy outside this browser", () => {
     expect(outsideText({ at: NOW - 3600_000, how: "share", kind: "full" }, NOW)).toBe("Last copy saved outside this browser: today");
     expect(outsideText({ at: at(15, 23, 59), how: "download", kind: "full" }, NOW)).toBe("Last copy saved outside this browser: yesterday");
     expect(daysAgoText(new Date(2026, 9, 13, 10).getTime(), NOW)).toBe("34 days ago");
-    expect(outsideText({ at: NOW, how: "download", kind: "plain" }, NOW)).toMatch(/today \(a plain \.json from Settings: characters, echoes and teams, no pull history\)$/);
+    expect(outsideText({ at: NOW, how: "download", kind: "plain" }, NOW)).toMatch(/today \(a plain \.json from Settings: resonators, echoes and teams, no pull history\)$/);
   });
 
   it("one sentence says why it matters, on the page and in short on My account", () => {

@@ -25,7 +25,7 @@ export class RestoreRefused extends Error {
 export const NOT_A_BACKUP_TEXT = "That is not a backup this page can read, so nothing was changed. A very old export goes under Settings › Backup & Restore.";
 export const NEWER_BACKUP_TEXT = "That backup was made by a newer version of this site, so nothing was changed. Reload the page to update, then restore it again.";
 export const DAMAGED_BACKUP_TEXT = "That backup is damaged and can't be read, so nothing was changed. Your account is as it was.";
-export const NO_ACCOUNT_BACKUP_TEXT = "That backup was made after your data was deleted: it holds no characters, echoes or teams, only a pull history, so there is nothing to restore from it and nothing was changed.";
+export const NO_ACCOUNT_BACKUP_TEXT = "That backup was made after your data was deleted: it holds no resonators, echoes or teams, only a pull history, so there is nothing to restore from it and nothing was changed.";
 export const GONE_BACKUP_TEXT = "That backup is no longer in this browser (another tab may have deleted it). Nothing was changed.";
 export const UNAVAILABLE_TEXT = "This browser isn't keeping backups (a private window, or storage turned off).";
 export const NOT_SAVED_FIRST_TEXT = "Today's account could not be saved as a backup first, so nothing was changed. Download a copy, then try again.";
@@ -70,7 +70,7 @@ export function inspectBackupText(text: string): InspectedBackup {
   } catch {
     throw new RestoreRefused(DAMAGED_BACKUP_TEXT);
   }
-  if (isEmptyAccount(counts)) throw new RestoreRefused("That backup has no characters, echoes, teams or pulls in it, so nothing was changed.");
+  if (isEmptyAccount(counts)) throw new RestoreRefused("That backup has no resonators, echoes, teams or pulls in it, so nothing was changed.");
   return { capture: parsed.capture, counts, madeAt: parsed.madeAt, reason: parsed.reason, plus: parsed.plus };
 }
 

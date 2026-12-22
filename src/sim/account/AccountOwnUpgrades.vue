@@ -10,7 +10,7 @@
         type="button"
         class="plus-btn own__check"
         :disabled="!running && !rankingReady"
-        :title="running ? undefined : rankingReady ? 'Re-gear each character from your inventory with Build my team\'s engine. Nothing is saved.' : 'Waiting for the roster ranking'"
+        :title="running ? undefined : rankingReady ? 'Re-gear each resonator from your inventory with Build my team\'s engine. Nothing is saved.' : 'Waiting for the roster ranking'"
         v-bind="running ? { 'data-test-account-own-cancel': '' } : { 'data-test-account-own-check': '' }"
         @click="running ? emit('cancel') : emit('check')">
         <svg v-if="!running" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-4" aria-hidden="true"><path d="M21 21l-4.3-4.3M11 18a7 7 0 100-14 7 7 0 000 14z" stroke-linecap="round" /></svg>

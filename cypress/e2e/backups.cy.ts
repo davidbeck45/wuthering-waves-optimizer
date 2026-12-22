@@ -171,7 +171,7 @@ describe("automatic backups", () => {
       .then((text) => {
         const plain = text.replace(/\u00a0/g, " ");
         const echoes = JSON.parse(configOptimizer.data.inventory).echoes.length;
-        expect(plain).to.match(/^\d+ characters? · /);
+        expect(plain).to.match(/^\d+ resonators? · /);
         expect(plain).to.contain(`${echoes} echoes`).and.to.contain("1 team").and.to.contain("3 pulls");
         expect(plain).to.match(/\d+ saved builds?/);
       });
@@ -255,7 +255,7 @@ describe("automatic backups", () => {
     cy.get("[data-test-backup-restore]").click();
     confirmBox()
       .should("contain.text", "Restore this backup?")
-      .and("contain.text", "This replaces your characters and their saved builds, your echoes and your teams with the backup of ")
+      .and("contain.text", "This replaces your resonators and their saved builds, your echoes and your teams with the backup of ")
       .and("contain.text", "Today's account is saved first as a backup of its own")
       .and("contain.text", "Pull history: merged");
     // the dialog fits the phone: its buttons are on screen
@@ -557,7 +557,7 @@ describe("automatic backups", () => {
     cy.get("[data-test-backup-outside]").should("contain.text", "never");
     // Delete keeps the Convene pull history (its own rule), so that is still worth a backup: the next automatic one
     // holds the pulls and nothing of the account
-    rows().should("have.length", 1).first().find("[data-test-backup-inside]").invoke("text").should("match", /^0\u00a0characters · 0\u00a0echoes · 0\u00a0teams · 0\u00a0saved\u00a0builds · 3\u00a0pulls$/);
+    rows().should("have.length", 1).first().find("[data-test-backup-inside]").invoke("text").should("match", /^0\u00a0resonators · 0\u00a0echoes · 0\u00a0teams · 0\u00a0saved\u00a0builds · 3\u00a0pulls$/);
   });
 
   it("an empty account takes no backup; the status line counts Ryan's own Download as a copy, and says what it lacks", () => {
@@ -581,7 +581,7 @@ describe("automatic backups", () => {
     cy.visit("/settings?section=backup-restore", seed());
     cy.get('[data-test-backup-status][data-variant="settings"]').as("card").should("contain.text", "never");
     cy.get("[data-test-settings-export-download]").click();
-    cy.get("@card").find("[data-test-backup-outside]").should("contain.text", "today").and("contain.text", "a plain .json from Settings: characters, echoes and teams, no pull history");
+    cy.get("@card").find("[data-test-backup-outside]").should("contain.text", "today").and("contain.text", "a plain .json from Settings: resonators, echoes and teams, no pull history");
     cy.get("@card").find("[data-test-backup-all]").should("have.attr", "href", "/backups");
     expectNoHorizontalScroll("Settings › Backup & Restore with the backups card");
     cy.viewport(360, 800);

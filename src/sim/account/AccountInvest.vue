@@ -11,7 +11,7 @@
           class="acc-seg__btn"
           :class="{ 'acc-seg__btn--on': investBy === 'team' }"
           :aria-pressed="investBy === 'team'"
-          title="Rank by the gain on the character's strongest team you can field"
+          title="Rank by the gain on the resonator's strongest team you can field"
           data-test-account-invest-by="team"
           @click="emit('update:investBy', 'team')">
           Team
@@ -21,7 +21,7 @@
           class="acc-seg__btn"
           :class="{ 'acc-seg__btn--on': investBy === 'own' }"
           :aria-pressed="investBy === 'own'"
-          title="Rank by the gain on the character's own best rotation"
+          title="Rank by the gain on the resonator's own best rotation"
           data-test-account-invest-by="own"
           @click="emit('update:investBy', 'own')">
           Own

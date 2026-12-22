@@ -32,7 +32,7 @@ export interface CheckedImport {
   teamRotations: Record<string, any> | null | undefined;
 }
 
-const NOT_A_BACKUP = "That is not a backup from this site: it has no characters in it, so nothing was changed. A list of echoes goes under Import echoes.";
+const NOT_A_BACKUP = "That is not a backup from this site: it has no resonators in it, so nothing was changed. A list of echoes goes under Import echoes.";
 const NO_ROOM = "That backup does not fit in this browser's storage, so nothing was changed. Delete some versions in Build history to make room, then import it again.";
 const NEWER = "That backup was made by a newer version of this site, so nothing was changed. Reload the page to update, then import it again.";
 const damaged = (what: string): string => `That backup is damaged (its ${what} can't be read), so nothing was changed.`;
@@ -55,7 +55,7 @@ export function checkImport(read: ImportPayloads, parse: (payload: unknown, from
       throw new ImportRefused(damaged(what));
     }
   };
-  const character = parsed("character list", read.character);
+  const character = parsed("resonator list", read.character);
   if (!isRecord(character) || !isRecord(character.characters)) throw new ImportRefused(NOT_A_BACKUP);
   const inventory = parsed("echo inventory", read.inventory);
   if (inventory != null && (!isRecord(inventory) || (inventory.echoes != null && !Array.isArray(inventory.echoes)))) throw new ImportRefused(damaged("echo inventory"));

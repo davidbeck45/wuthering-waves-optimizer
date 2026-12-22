@@ -50,12 +50,12 @@ export const captureCounts = (capture: Pick<Capture, "data" | "keys">): BackupCo
  *  something. */
 export const isEmptyAccount = (c: BackupCounts): boolean => !c.characters && !c.echoes && !c.teams && c.pulls === 0;
 
-/** "39 characters (24 set up) · 251 echoes · 9 teams · 14 saved builds · 480 pulls": each number with its noun. A backup
- *  taken before `total` was counted says "24 characters set up", the one number it knows. */
+/** "39 resonators (24 set up) · 251 echoes · 9 teams · 14 saved builds · 480 pulls": each number with its noun. A backup
+ *  taken before `total` was counted says "24 resonators set up", the one number it knows. */
 export function countsText(c: BackupCounts): string {
   // a number never wraps away from its noun (no-break spaces), so a narrow phone breaks the line between items
   const n = (count: number, one: string, many = `${one}s`): string => `${fmtInt(count)} ${count === 1 ? one : many}`.replace(/ /g, "\u00a0");
   const characters =
-    c.total === undefined ? `${n(c.characters, "character")}\u00a0set\u00a0up` : c.total === c.characters ? n(c.total, "character") : `${n(c.total, "character")} (${fmtInt(c.characters)}\u00a0set\u00a0up)`;
+    c.total === undefined ? `${n(c.characters, "resonator")}\u00a0set\u00a0up` : c.total === c.characters ? n(c.total, "resonator") : `${n(c.total, "resonator")} (${fmtInt(c.characters)}\u00a0set\u00a0up)`;
   return [characters, n(c.echoes, "echo", "echoes"), n(c.teams, "team"), n(c.builds, "saved build"), c.pulls === null ? "a\u00a0pull\u00a0history" : n(c.pulls, "pull")].join(" · ");
 }

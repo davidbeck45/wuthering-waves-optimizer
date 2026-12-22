@@ -136,12 +136,12 @@ describe("what is inside, in words", () => {
     const counts = captureCounts(testCapture());
     expect(counts).toEqual({ characters: 1, total: 2, builds: 2, echoes: 3, teams: 1, pulls: 3 });
     // account-03: a 39-character account read "24 characters", the ones with a weapon
-    expect(countsText(counts).replace(/\u00a0/g, " ")).toBe("2 characters (1 set up) · 3 echoes · 1 team · 2 saved builds · 3 pulls");
-    expect(countsText({ characters: 24, total: 24, builds: 1, echoes: 0, teams: 0, pulls: 0 }).replace(/\u00a0/g, " ")).toMatch(/^24 characters · /);
+    expect(countsText(counts).replace(/\u00a0/g, " ")).toBe("2 resonators (1 set up) · 3 echoes · 1 team · 2 saved builds · 3 pulls");
+    expect(countsText({ characters: 24, total: 24, builds: 1, echoes: 0, teams: 0, pulls: 0 }).replace(/\u00a0/g, " ")).toMatch(/^24 resonators · /);
     // a backup taken before the total was counted says what its one number is
-    expect(countsText({ characters: 24, builds: 1, echoes: 0, teams: 0, pulls: 0 }).replace(/\u00a0/g, " ")).toMatch(/^24 characters set up · /);
+    expect(countsText({ characters: 24, builds: 1, echoes: 0, teams: 0, pulls: 0 }).replace(/\u00a0/g, " ")).toMatch(/^24 resonators set up · /);
     expect(countsText(counts)).toContain("2\u00a0saved\u00a0builds"); // a number never wraps away from its noun
-    expect(countsText({ characters: 12, total: 12, builds: 1, echoes: 1251, teams: 0, pulls: 1 }).replace(/\u00a0/g, " ")).toBe("12 characters · 1,251 echoes · 0 teams · 1 saved build · 1 pull");
+    expect(countsText({ characters: 12, total: 12, builds: 1, echoes: 1251, teams: 0, pulls: 1 }).replace(/\u00a0/g, " ")).toBe("12 resonators · 1,251 echoes · 0 teams · 1 saved build · 1 pull");
   });
 
   it("an account with nothing of the player's own is empty; pulls alone are something, and so is a history it cannot read", () => {

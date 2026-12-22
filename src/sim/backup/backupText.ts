@@ -71,7 +71,7 @@ export function restoreConfirm(at: number | null, counts: BackupCounts, opts: { 
     : "This browser isn't keeping backups, so today's account is NOT saved first: download a copy before you go on.";
   return {
     title: "Restore this backup?",
-    message: `This replaces your characters and their saved builds, your echoes and your teams with ${name} (${countsText(counts)}). ${first}`,
+    message: `This replaces your resonators and their saved builds, your echoes and your teams with ${name} (${countsText(counts)}). ${first}`,
     items: opts.plus
       ? ["Pull history: merged. Pulls are added, none are removed.", "Logged Tower clears and Echo plan: back to that backup's."]
       : ["A plain export: your pull history, logged Tower clears and Echo plan stay as they are."],
@@ -92,7 +92,7 @@ export function deleteConfirm(meta: Pick<BackupMeta, "at" | "reason">, nowMs = D
 export function notTakenText(why: "empty" | "unchanged" | "today" | "unavailable" | "full" | "failed", newest: Pick<BackupMeta, "at"> | undefined, nowMs = Date.now()): string {
   switch (why) {
     case "empty":
-      return "There is nothing to back up yet: no character set up, no echoes, no teams and no pulls.";
+      return "There is nothing to back up yet: no resonator set up, no echoes, no teams and no pulls.";
     case "unchanged":
     case "today":
       return newest ? `Nothing has changed since ${backupName(newest.at, nowMs)}, so no new one was made.` : "Nothing has changed since the last backup, so no new one was made.";
@@ -106,7 +106,7 @@ export function notTakenText(why: "empty" | "unchanged" | "today" | "unavailable
 }
 
 export const WHAT_IS_INSIDE_TEXT =
-  "A backup holds your characters with every saved build, your echoes and echo presets, your teams and starred teams, your Convene pull history, the Tower clears you logged and your Echo plan.";
+  "A backup holds your resonators with every saved build, your echoes and echo presets, your teams and starred teams, your Convene pull history, the Tower clears you logged and your Echo plan.";
 export const WHAT_IS_LEFT_OUT_TEXT =
   "Left out: this device's settings, results the site can work out again (rankings, checks), Build history and every Undo, and the assistant's API key, which never goes into a backup or a file.";
 export const HOW_KEPT_TEXT = "Kept: the newest 7 daily ones, one a week for the 4 weeks before that, and the newest 20 made before an import, a restore or by you.";

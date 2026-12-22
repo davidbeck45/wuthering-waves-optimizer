@@ -275,7 +275,7 @@ function statusFactors(ctx: any): Factor[] {
   const stacks = num(ctx.stacks);
   const rage = num(ctx.motionValueRage);
   return [
-    { id: "levelBase", label: "Status base", what: "A fixed figure set by your level. No ATK, HP or DEF goes into it.", times: num(ctx.levelConstant), value: grouped(num(ctx.levelConstant)), detail: `Character level ${String(ctx.charLevel).replace("+", "")}` },
+    { id: "levelBase", label: "Status base", what: "A fixed figure set by your level. No ATK, HP or DEF goes into it.", times: num(ctx.levelConstant), value: grouped(num(ctx.levelConstant)), detail: `Resonator level ${String(ctx.charLevel).replace("+", "")}` },
     { id: "motion", label: "Stacks on the enemy", what: `${status}'s multiplier: the more stacks on the enemy, the bigger the tick.`, times: motion, value: `× ${percentText(motion)}`, detail: `${stacks} stack${stacks === 1 ? "" : "s"}${rage ? ", Electro Rage added" : ""}` },
     motionBonusFactor(ctx),
     amplifyFactor(ctx, `DMG Amplify for ${status}. The amplify on your other attacks does not reach it.`),
@@ -287,7 +287,7 @@ function statusFactors(ctx: any): Factor[] {
 function glacioBiteFactors(ctx: any): Factor[] {
   const motion = num(ctx.motionValue) / 10000;
   return [
-    { id: "levelBase", label: "Status base", what: "A fixed figure set by your level. No ATK, HP or DEF goes into it.", times: num(ctx.levelConstant), value: grouped(num(ctx.levelConstant)), detail: `Character level ${String(ctx.charLevel).replace("+", "")}` },
+    { id: "levelBase", label: "Status base", what: "A fixed figure set by your level. No ATK, HP or DEF goes into it.", times: num(ctx.levelConstant), value: grouped(num(ctx.levelConstant)), detail: `Resonator level ${String(ctx.charLevel).replace("+", "")}` },
     { id: "motion", label: "Forte multiplier", what: "The Forte's percentage at your skill level, in place of a stack count.", times: motion, value: `× ${percentText(motion)}` },
     motionBonusFactor(ctx),
     amplifyFactor(ctx, "DMG Amplify for Glacio Chafe. The amplify on your other attacks does not reach it."),
@@ -304,13 +304,13 @@ function tuneBreakFactors(ctx: any): Factor[] {
   const boost = num(ctx.tuneBreakBoost);
   const enemy = num(ctx.enemyTypeMultiplier);
   return [
-    { id: "levelBase", label: "Tune Break base", what: "A fixed figure set by your level. No ATK, HP or DEF goes into it.", times: num(ctx.levelModifier), value: num(ctx.levelModifier).toLocaleString(), detail: `Character level ${String(ctx.charLevel).replace("+", "")}` },
+    { id: "levelBase", label: "Tune Break base", what: "A fixed figure set by your level. No ATK, HP or DEF goes into it.", times: num(ctx.levelModifier), value: num(ctx.levelModifier).toLocaleString(), detail: `Resonator level ${String(ctx.charLevel).replace("+", "")}` },
     { id: "multiplier", label: "Tune Break multiplier", what: "This attack's percentage, every part of it added up.", times: talent, value: `× ${percentText(talent)}`, detail: /[+*]/.test(String(ctx.talent ?? "")) ? String(ctx.talent) : undefined },
     motionBonusFactor(ctx),
     specialFactor(ctx),
     { id: "tuneBonus", label: "Tune Break DMG Bonus", what: "DMG Bonus for Tune Break only. The bonuses on your other attacks do not reach it.", times: 1 + bonus, value: timesText(1 + bonus), detail: `${pct1(bonus)} in all` },
     { id: "enemyType", label: "Enemy type", what: "Tune Break hits tougher enemies harder.", times: enemy, value: timesText(enemy), detail: ctx.enemyType ? `${ctx.enemyType} enemy` : undefined },
-    { id: "tuneBoost", label: "Tune Break Boost", what: "Your Tune Break Boost, from the character and their gear.", times: 1 + boost, value: timesText(1 + boost), detail: `${pct1(boost)} in all` },
+    { id: "tuneBoost", label: "Tune Break Boost", what: "Your Tune Break Boost, from the resonator and their gear.", times: 1 + boost, value: timesText(1 + boost), detail: `${pct1(boost)} in all` },
     defFactor(ctx, true),
     resFactor(num(ctx.resistModifier), ctx),
   ];

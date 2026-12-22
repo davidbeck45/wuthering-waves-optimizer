@@ -89,5 +89,5 @@ export const PLUS_KEY_NAMES: Record<string, string> = {
 
 export function plusFailureText(failed: readonly string[]): string {
   const names = failed.map((k) => PLUS_KEY_NAMES[k] ?? k);
-  return `Your characters, echoes and teams were restored. Not restored, and left as it was: ${names.join(", ")}. This browser's storage may be full; the backup still holds it.`;
+  return `Your resonators, echoes and teams were restored. Not restored, and left as it was: ${names.join(", ")}. This browser's storage may be full; the backup still holds it.`;
 }
