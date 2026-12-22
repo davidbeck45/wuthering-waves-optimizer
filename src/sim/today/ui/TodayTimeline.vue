@@ -87,7 +87,9 @@ const rows = computed<Row[]>(() => {
   const when = (ms: number) => fmtWhen(ms, t.now.value, t.timeMode.value, t.offsetHours.value);
   const banners = t.liveBanners.value;
   if (banners.length) {
-    const end = Math.max(...banners.map((b) => b.endMs));
+    // the phase ends with its own banners; a collab beside it runs on (4.0: three weeks longer)
+    const own = banners.filter((b) => b.category !== "collab");
+    const end = Math.max(...(own.length ? own : banners).map((b) => b.endMs));
     const start = Math.min(...banners.map((b) => b.startMs));
     const label = banners[0]!.label ? `Banners · ${banners[0]!.label}` : "Banners";
     out.push(bar("banners", label, "banner", start, end, `Banners end ${when(end)}`, `ends in ${fmtDuration(end - t.now.value)}`));

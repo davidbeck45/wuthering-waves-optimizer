@@ -56,9 +56,10 @@ copyFileSync(GIF_PATH, "public/sim/loading.gif");
 // the controller empties his BANNER_ART so nothing asks for one. Not his peebs (images/peebs): only his peeb switch shows them, which the app does not host.
 // Rebuilt whole each time, so a picture he drops goes too.
 const ICON_KINDS = ["resonators", "weapons", "echoes", "sonatas"];
+const EXTRA = "scripts/skittle-extra";
 // Released content only: art of a resonator the game has not released stays out of public/ (by id and by the lowercase
 // name banners.ts falls back to). Drop a line here once the game releases them and the app has the character.
-const UNRELEASED = ["1213", "anna", "1513", "lucielle"];
+const UNRELEASED = ["1513", "lucielle"];
 const released = (f) => !UNRELEASED.includes(f.replace(/\.[a-z]+$/, ""));
 let icons = 0;
 function copyIcons(from, to) {
@@ -73,6 +74,16 @@ if (existsSync(`${SUB}/images/resonators`)) {
   for (const kind of ICON_KINDS) if (existsSync(`${SUB}/images/${kind}`)) copyIcons(`${SUB}/images/${kind}`, `public/images/${kind}`);
   copyFileSync(`${SUB}/images/unknown.webp`, "public/images/unknown.webp");
   icons++;
+  // Released gear Riley's repo has no picture of (4.0's weapons and Polemos: the table drew a question mark), from the art
+  // this app shows for the same item, under Riley's ids. Riley's own picture wins: the day there is one, delete ours.
+  for (const kind of ICON_KINDS) {
+    if (!existsSync(`${EXTRA}/${kind}`)) continue;
+    for (const f of readdirSync(`${EXTRA}/${kind}`)) {
+      if (existsSync(`public/images/${kind}/${f}`)) { console.log(`skittle-sync: ${EXTRA}/${kind}/${f} is not needed any more`); continue; }
+      copyFileSync(`${EXTRA}/${kind}/${f}`, `public/images/${kind}/${f}`);
+      icons++;
+    }
+  }
 }
 // the Riley run seam (src/sim/engine/rileyRun.ts) stamps this commit on every RunLite and memo key in the browser,
 // where there is no git to ask; rileyRun.test.ts fails while it lags the submodule

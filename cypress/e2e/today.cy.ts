@@ -323,6 +323,8 @@ describe("Today", () => {
       .and("contain.text", "the cycle runs through 4.4")
       .and("not.contain.text", "to reset");
     cy.get("[data-test-today-matrix-opens]").invoke("text").should("match", /^\s*5d 16h\s+to opening\s*$/);
+    // the phase's bar ends with Anna's banner, not with the collab reruns that run on into February
+    cy.get('[data-test-today-timeline]').should("contain.text", "ends in 21d 21h").and("contain.text", "opens in 5d 16h");
     // and there is no run to tick off before it opens
     cy.get('[data-test-today-check="matrix-phase"]').should("not.exist");
   });
