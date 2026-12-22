@@ -2,8 +2,8 @@
 // player's own account. Pure: the page hands in what the Account State says about the character, who the account
 // owns, and the roster ranking when this browser has one cached (it is never scored here).
 //
-// Two engines, never mixed in one figure (display/numberBasis.ts): the team named from Riley's table carries his
-// figure on his standard builds; the team from the roster ranking carries this app's figure on the account's builds.
+// Two engines, never mixed in one figure (display/numberBasis.ts): the team named from Riley's table carries Riley's
+// figure on Riley's standard builds; the team from the roster ranking carries this app's figure on the account's builds.
 import { accountKeyOf, appKeyOf } from "../rankings/rileyNames";
 import { changeScope, costLabel, fieldableTeams, loopChanges, mainOf, nearestCost, teamsWith, type InApp, type Kit, type KitIndexEntry, type KitMember, type KitsFile, type KitTeam, type LoopChange } from "./kits";
 import { characterLinks, type CharacterLinkId } from "../account/characterLinks";
@@ -43,13 +43,13 @@ export interface OnAccount {
   sequence: number;
   weapon: string | null;
   refinement: number;
-  /** his Team Cost nearest to the account's own state (kits.ts `nearestCost`); his default view when not owned */
+  /** Riley's Team Cost nearest to the account's own state (kits.ts `nearestCost`); Riley's default view when not owned */
   nearest: string;
   /** the best team with them that the account can field, among the top teams of every resonator on Riley's table, at
-   *  `cost` (`nearest` where it has such a team, else his default view, else the first on his menu that has one); his
-   *  figure on his standard builds */
+   *  `cost` (`nearest` where it has such a team, else Riley's default view, else the first on Riley's menu that has one); Riley's
+   *  figure on Riley's standard builds */
   team: null | { cost: string; costLabel: string; team: KitTeam; keys: string[]; main: string | null };
-  /** his best team at his default view when the account cannot field one of the listed teams: who is missing */
+  /** Riley's best team at Riley's default view when the account cannot field one of the listed teams: who is missing */
   wanted: null | { cost: string; costLabel: string; team: KitTeam; keys: string[]; main: string | null; missing: KitMember[] };
   /** not owned (and not a 4★ or Rover form): the best team with them whose teammates the account already has, the
    *  team a pull would open (same search as `team`); null when none, or when it is `wanted` itself */
@@ -65,7 +65,7 @@ export interface OnAccount {
   /** changes at or below the account's sequence: already in play */
   passed: LoopChange[];
   /** the lowest sequence at which any build of theirs has a loop in Riley's engine: 0 for most, Aalto 1 and Havoc Rover
-   *  6 since his 87afee7 (a kit's `rotation: { 6: … }`) */
+   *  6 since Riley's 87afee7 (a kit's `rotation: { 6: … }`) */
   firstLoop: number;
   links: KitLink[];
 }
@@ -99,7 +99,7 @@ export function onAccountOf(input: OnAccountInput): OnAccount {
   const tierOf = new Map(index.map((k) => [k.name, k.tier]));
   const accountKey = (m: KitMember): string => accountKeyOf(appKeyOf(m.name), characters);
   const has = (m: KitMember): boolean => Boolean(side(accountKey(m))?.owned) || tierOf.get(m.name) === "Free";
-  // his Team Cost nearest to the account's own sequence first, then his default view, then the rest of his menu
+  // Riley's Team Cost nearest to the account's own sequence first, then Riley's default view, then the rest of Riley's menu
   const near = owned ? nearestCost(kit, sequence, mine!.refinement) : COST_ORDER_FIRST;
   const costs = [...new Set([near, COST_ORDER_FIRST, ...file._meta.costs.map((c) => c.key)])].filter((c) => kit.best[c]);
   const shape = (cost: string, team: KitTeam) => ({ cost, costLabel: costLabel(cost), team, keys: team.members.map(accountKey), main: mainOf(team, kit.name) ? accountKey(mainOf(team, kit.name)!) : null });
@@ -175,14 +175,14 @@ export function nextText(a: Pick<OnAccount, "owned" | "sequence" | "next" | "pas
 export function teamBasisText(a: Pick<OnAccount, "team" | "nearest">, figure: string): string {
   if (!a.team) return "";
   const why =
-    a.team.cost === a.nearest ? (a.nearest === "s0r1" ? "" : ", the Team Cost nearest to your sequence") : ", the first of his Team Costs where one of the top teams is one you can field";
-  return `${figure} is his figure on his standard builds at ${a.team.costLabel}${why}, not on yours.`;
+    a.team.cost === a.nearest ? (a.nearest === "s0r1" ? "" : ", the Team Cost nearest to your sequence") : ", the first of Riley's Team Costs where one of the top teams is one you can field";
+  return `${figure} is wuwa_calc's figure on Riley's standard builds at ${a.team.costLabel}${why}, not on yours.`;
 }
 
 /** Under the team a pull would open: whose figure it is, at which Team Cost. */
 export function pulledText(a: Pick<OnAccount, "ifPulled">, name: string, figure: string): string {
   if (!a.ifPulled) return "";
-  return `You already have both of ${name}'s teammates here. ${figure} is Riley's figure on his standard builds at ${a.ifPulled.costLabel}, not on yours: once ${name} is set up, Rank my teams scores it on your own builds.`;
+  return `You already have both of ${name}'s teammates here. ${figure} is wuwa_calc's figure on Riley's standard builds at ${a.ifPulled.costLabel}, not on yours: once ${name} is set up, Rank my teams scores it on your own builds.`;
 }
 
 /** Under Riley's best team when the account can field none: who is missing, by the names the app shows. */

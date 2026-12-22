@@ -1,10 +1,10 @@
 // Wuthering Tools+ — the resonator briefs' model (/kit and /kit/<name>): what the GENERATED tables hold
 // (data/kits.json and data/kitIndex.json, written by wuwa-tools/rotation-port/export_kits.mjs from Riley31415's
-// wuwa_calc and his precomputed solves) and every reading of them the two pages make. Pure: no Vue, no stores, and
+// wuwa_calc and Riley's precomputed solves) and every reading of them the two pages make. Pure: no Vue, no stores, and
 // neither table is imported here (load.ts does that), so the tests hand in a file of their own.
 //
 // Rules:
-//   - Every figure in the tables is wuwa_calc's: team DPS at his standard builds (`_meta.basis`), never the account's.
+//   - Every figure in the tables is wuwa_calc's: team DPS at Riley's standard builds (`_meta.basis`), never the account's.
 //   - Who the app shows is decided here, at run time, from the app's own character list (`InApp`): a resonator or a
 //     team member it lacks is left out. No name is written into the code, so a kit shows up by itself on the day the
 //     app gets its character.
@@ -22,12 +22,12 @@ export interface KitIndexEntry {
   element: string;
   /** weapon type, singular ("Sword") */
   weapon: string;
-  /** his rarity tier: Limited, Standard, Free (4★ and Rover forms, always S6 on his table), FreeS2 */
+  /** Riley's rarity tier: Limited, Standard, Free (4★ and Rover forms, always S6 on Riley's table), FreeS2 */
   tier: string;
   /** teams that field them as a main DPS / as a support */
   main: number;
   support: number;
-  /** one of his interchangeable sustain supports */
+  /** one of Riley's interchangeable sustain supports */
   sustain?: boolean;
 }
 
@@ -55,17 +55,17 @@ export interface KitTeamFact {
   mains: number[];
   dps: number;
   share: number;
-  /** on his table by default (the rest open with their support group) */
+  /** on Riley's table by default (the rest open with their support group) */
   shown?: boolean;
   /** the loop's length */
   seconds?: number;
-  /** the slot his other sustain supports can take, and each of them: [build, team DPS, the subject's part] */
+  /** the slot Riley's other sustain supports can take, and each of them: [build, team DPS, the subject's part] */
   flex?: number;
   alts?: Array<[build: number, dps: number, share: number]>;
 }
 
 export interface KitLoadout {
-  /** the export's name in his source ("AEMEATH_BURST") */
+  /** the export's name in Riley's source ("AEMEATH_BURST") */
   id: string;
   /** "Aemeath (Burst)" */
   label: string;
@@ -77,9 +77,9 @@ export interface KitLoadout {
   support: number;
   weapons: Array<{ name: string; kind: string; ranks: [number, number] }>;
   echoes: Array<{ main: string; sets: string[] }>;
-  /** how many main-stat layouts his solver searches */
+  /** how many main-stat layouts Riley's solver searches */
   layouts: number;
-  /** his ChemX32 substat order (six) and the High Invest one */
+  /** Riley's ChemX32 substat order (six) and the High Invest one */
   substats: string[];
   substatsHigh: string[];
   /** the ER rolls the spread can carry, lowest first; empty when the Liberation costs no energy */
@@ -93,17 +93,17 @@ export interface KitLoadout {
   changes: Array<{ level: number; kind: LoopChangeKind; added: string[]; removed: string[]; note?: string }>;
   /** the solver's own build in the best team that fields this loadout at `cost` */
   pick: null | { cost: string; team: KitTeamFact; weapon: string; rank: number; mainEcho: string; sets: string[]; mainstat: MainstatSlot[]; erRolls?: number; erNeed?: number;
-    /** an Energy Regen 3-cost layout his solver added for a member short of Energy, not one the loadout lists (his 20c7af0) */
+    /** an Energy Regen 3-cost layout Riley's solver added for a member short of Energy, not one the loadout lists (Riley's 20c7af0) */
     erAdded?: boolean };
 }
 
 export interface KitSequence {
   level: number;
-  /** the piece's name; empty where his kit has none (not modelled yet) */
+  /** the piece's name; empty where Riley's kit has none (not modelled yet) */
   name: string;
   /** the strongest change any loadout makes to the loop at this level */
   kind: LoopChangeKind | null;
-  /** his own note on what the piece does in the engine */
+  /** Riley's own note on what the piece does in the engine */
   note: string;
 }
 
@@ -136,7 +136,7 @@ export interface Kit extends Omit<KitIndexEntry, "main" | "support"> {
   /** Resonance Energy (the Liberation's cost); 0 = none */
   energy: number;
   teams: { main: number; support: number; mainShown: number; supportShown: number };
-  /** his notes on the team lists that are about this resonator */
+  /** Riley's notes on the team lists that are about this resonator */
   notes: string[];
   /** where their own damage comes from in the best team at `cost`, in whole percent */
   mix: null | { cost: string; team: KitTeamFact; types: Array<[string, number]>; scaling: Array<[string, number]>; share: number };
@@ -146,14 +146,14 @@ export interface Kit extends Omit<KitIndexEntry, "main" | "support"> {
   best: Record<string, KitTeamFact[]>;
   ladder: KitLadder | null;
   /**
-   * Where Riley's kit and the released game hold other numbers for one press (Lily: his kit is the 3.8 beta's). Read by
-   * the generator from the stock loops' own report, so it is absent once his kit matches the game and the data is
+   * Where Riley's kit and the released game hold other numbers for one press (Lily: Riley's kit is the 3.8 beta's). Read by
+   * the generator from the stock loops' own report, so it is absent once Riley's kit matches the game and the data is
    * regenerated.
    */
   differs?: KitDiffers;
   /**
-   * Presses his engine made while the generator ran it although their gauge was short (it lets them through and counts
-   * their damage). Absent once his kit fills the gauge and the data is regenerated.
+   * Presses Riley's engine made while the generator ran it although their gauge was short (it lets them through and counts
+   * their damage). Absent once Riley's kit fills the gauge and the data is regenerated.
    */
   unmet?: Array<{ cast: string; gauge: string; need: number; teams: number }>;
 }
@@ -161,9 +161,9 @@ export interface Kit extends Omit<KitIndexEntry, "main" | "support"> {
 export interface KitDiffers {
   /** the mapper's reason, as `overrides.json` words it */
   why: string;
-  /** where his kit comes from, when the reason names it ("3.8 beta") */
+  /** where Riley's kit comes from, when the reason names it ("3.8 beta") */
   source?: string;
-  /** each press, his engine's motion value against the app's (the released game's), in percent */
+  /** each press, Riley's engine's motion value against the app's (the released game's), in percent */
   rows: Array<{ cast: string; calc: number; row: string; app: number }>;
 }
 
@@ -176,24 +176,24 @@ export function differsText(kit: Pick<Kit, "differs">, name: string): null | { h
     head: d.source
       ? `Riley's engine still has ${name}'s kit from the ${d.source}, not the released game's.`
       : `Riley's engine holds other numbers for ${name} than the released game.`,
-    rows: d.rows.map((r) => `${r.cast}: hits for ${pct(r.calc)} in his engine, ${pct(r.app)} in the released game`),
+    rows: d.rows.map((r) => `${r.cast}: hits for ${pct(r.calc)} in wuwa_calc, ${pct(r.app)} in the released game`),
     tail:
-      `Every team DPS, ranking and investment step on this page comes from his engine, so it uses ${d.source ? `the ${d.source}` : "his"} numbers for these hits. ` +
+      `Every team DPS, ranking and investment step on this page comes from wuwa_calc, so it uses ${d.source ? `the ${d.source}` : "its own"} numbers for these hits. ` +
       `This app's own figures (the calculator, My account, the stock loops) use the released game's. ` +
-      `This note goes away by itself once his engine has the released kit.`,
+      `This note goes away by itself once wuwa_calc has the released kit.`,
   };
 }
 
 const GAUGE_WORDS: Record<string, string> = { concerto: "Concerto Energy", forte1: "Forte gauge", forte2: "second Forte gauge", forte3: "third Forte gauge" };
 
-/** The warning on presses his engine makes without the gauge they need, in a player's words; null when there are none. */
+/** The warning on presses Riley's engine makes without the gauge they need, in a player's words; null when there are none. */
 export function unmetText(kit: Pick<Kit, "unmet">, name: string): null | { head: string; rows: string[]; tail: string } {
   const u = (kit.unmet ?? []).filter((x) => x.teams > 0);
   if (!u.length) return null;
   return {
     head: `Riley's engine lets ${name} press some attacks without the gauge they need, and counts their damage.`,
     rows: u.map((x) => `${x.cast}: needs ${x.need} ${GAUGE_WORDS[x.gauge] ?? x.gauge}, pressed short of it in ${x.teams} ${x.teams === 1 ? "team" : "teams"} run for this page`),
-    tail: `In the game those presses would have to wait, so team figures with ${name} can be higher than the game allows. This note goes away by itself once his engine fills the gauge.`,
+    tail: `In the game those presses would have to wait, so team figures with ${name} can be higher than the game allows. This note goes away by itself once wuwa_calc fills the gauge.`,
   };
 }
 
@@ -202,9 +202,9 @@ export interface KitsFile {
     /** the enemy and the builds every figure is run on */
     basis: string;
     unit: string;
-    /** his Team Costs in menu order, with what each means */
+    /** Riley's Team Costs in menu order, with what each means */
     costs: Array<{ key: string; means: string }>;
-    /** his interchangeable sustain supports */
+    /** Riley's interchangeable sustain supports */
     sustain: string[];
     /** one ER substat roll at the median, in percent */
     erRoll: number;
@@ -231,7 +231,7 @@ export const kitSlug = (name: string): string =>
 
 export const kitPath = (name: string): string => `/kit/${kitSlug(name)}`;
 
-/** The brief an address names: its slug, Riley's name, or an app key (either Rover gender: both are his one form). */
+/** The brief an address names: its slug, Riley's name, or an app key (either Rover gender: both are Riley's one form). */
 export function findKit<T extends { name: string; appKey: string }>(kits: readonly T[], wanted: string | null | undefined): T | null {
   const text = String(wanted ?? "").trim();
   if (!text) return null;
@@ -249,12 +249,12 @@ export const kitPathOfCharacter = (appKey: string, index: readonly KitIndexEntry
 export type KitRole = "main" | "support" | "sustain";
 export const ROLE_LABEL: Record<KitRole, string> = { main: "Main DPS", support: "Support", sustain: "Sustain" };
 
-/** The roles a resonator is fielded in on his table: a main DPS, a support, and (of the supports) his sustain group. */
+/** The roles a resonator is fielded in on Riley's table: a main DPS, a support, and (of the supports) Riley's sustain group. */
 export function rolesOf(kit: { main: number; support: number; sustain?: boolean }): KitRole[] {
   return [...(kit.main > 0 ? (["main"] as const) : []), ...(kit.support > 0 ? (["support"] as const) : []), ...(kit.sustain ? (["sustain"] as const) : [])];
 }
 
-/** "5★ limited", "5★ standard", "4★ or Rover": his rarity tier in the game's words. */
+/** "5★ limited", "5★ standard", "4★ or Rover": Riley's rarity tier in the game's words. */
 export function tierLabel(tier: string): string {
   if (tier === "Limited") return "5★ limited";
   if (tier === "Standard" || tier === "FreeS2") return "5★ standard";
@@ -286,11 +286,11 @@ export function filterKits<T extends KitIndexEntry>(kits: readonly T[], filter: 
 // ---------------------------------------------------------------------------------------------- teams
 
 export interface KitMember {
-  /** "Denia (Burst)": the loadout's label on his table */
+  /** "Denia (Burst)": the loadout's label on Riley's table */
   label: string;
   /** Riley's resonator name */
   name: string;
-  /** the app key his name maps to (a Rover: the female form; the page swaps in the form the account holds) */
+  /** the app key Riley's name maps to (a Rover: the female form; the page swaps in the form the account holds) */
   appKey: string;
   sequence: number;
   weapon: string;
@@ -300,16 +300,16 @@ export interface KitMember {
 
 export interface KitTeam {
   members: KitMember[];
-  /** team DPS on his standard builds */
+  /** team DPS on Riley's standard builds */
   dps: number;
   /** the subject's part of it; null where the row comes from another resonator's brief (`teamsWith`) */
   share: number | null;
   seconds: number | null;
-  /** the slot his sustain supports share, or null */
+  /** the slot Riley's sustain supports share, or null */
   flex: number | null;
   /** the sustain supports that can take the flex slot instead, with the team's DPS then */
   alts: Array<{ member: KitMember; dps: number }>;
-  /** his first pick for the flex slot, when the app has no character for them and the row shows the next one */
+  /** Riley's first pick for the flex slot, when the app has no character for them and the row shows the next one */
   insteadOf: string | null;
 }
 
@@ -402,22 +402,22 @@ export function teamsWith(file: Pick<KitsFile, "builds" | "kits">, cost: string,
   return out.sort((a, b) => b.dps - a.dps);
 }
 
-/** Every Team Cost of the table with the teams the app can field, in his menu order. */
+/** Every Team Cost of the table with the teams the app can field, in Riley's menu order. */
 export function teamsByCost(file: KitsFile, kit: Kit, inApp: InApp): Array<{ cost: string; label: string; means: string; teams: KitTeam[] }> {
   return file._meta.costs.map((c) => ({ cost: c.key, label: costLabel(c.key), means: c.means, teams: fieldableTeams(file, kit.best[c.key], inApp) }));
 }
 
 /**
- * The Team Cost of his table nearest to an account's own state. For a resonator he fields as a main DPS: the tier that
+ * The Team Cost of Riley's table nearest to an account's own state. For a resonator Riley fields as a main DPS: the tier that
  * runs one main DPS at S6 (on an R5 signature when the account's weapon is R5), S3 or S2; otherwise, and below S2,
- * S0R1, his default view. The figure is still his standard builds': the tier only puts the sequence nearer.
+ * S0R1, Riley's default view. The figure is still Riley's standard builds': the tier only puts the sequence nearer.
  */
 export function nearestCost(kit: Pick<Kit, "teams" | "best">, sequence: number, refinement: number): string {
   const want = !kit.teams.main ? "s0r1" : sequence >= 6 ? (refinement >= 5 ? "s6r5mdps" : "s6r1mdps") : sequence >= 3 ? "s3r1mdps" : sequence >= 2 ? "s2r1mdps" : "s0r1";
   return kit.best[want]?.length ? want : "s0r1";
 }
 
-/** The main DPS of a team for its label: the subject when they are one, else his last main-DPS slot. */
+/** The main DPS of a team for its label: the subject when they are one, else Riley's last main-DPS slot. */
 export function mainOf(team: KitTeam, subject?: string): KitMember | null {
   const mains = team.members.filter((m) => m.main);
   return mains.find((m) => m.name === subject) ?? mains.at(-1) ?? null;
@@ -425,7 +425,7 @@ export function mainOf(team: KitTeam, subject?: string): KitMember | null {
 
 // --------------------------------------------------------------------------------- Team Costs and links
 
-/** His Team Cost → the `/rankings` hash code (vendor/wuwa_calc page/model.ts `COST_CODE`); "" is his default view. */
+/** Riley's Team Cost → the `/rankings` hash code (vendor/wuwa_calc page/model.ts `COST_CODE`); "" is Riley's default view. */
 export const COST_CODE: Record<string, string> = {
   s0r0: "r0",
   s0r1mdps: "r1m",
@@ -445,7 +445,7 @@ export function costLabel(cost: string): string {
   return (code === undefined ? null : RILEY_TIERS.find((t) => t.code === code)?.label) ?? cost;
 }
 
-/** `/rankings` at one of his Team Costs, on the teams that field all of these resonators (his names). */
+/** `/rankings` at one of Riley's Team Costs, on the teams that field all of these resonators (Riley's names). */
 export function rankingsPath(cost: string, rileyNames: readonly string[]): string {
   const code = COST_CODE[cost];
   const parts = [...(code ? [`tc=${code}`] : []), ...(rileyNames.length ? [`r=${rileyNames.map((n) => encodeURIComponent(n.replace(/ /g, ""))).join(",")}`] : [])];
@@ -467,14 +467,14 @@ export function buildTeamsText(teams: number, main: number, support: number): st
   return `${head}: main DPS in ${main}, support in ${support}`;
 }
 
-/** What they do in a team, from how his table fields them. */
+/** What they do in a team, from how Riley's table fields them. */
 export function roleText(kit: Pick<Kit, "teams" | "sustain">, name: string, sustain: readonly string[] = []): string[] {
   const { main, support } = kit.teams;
   const out: string[] = [];
   if (main && !support) out.push(`${name} is a main DPS: the damage dealer in all ${plural(main, "team")} Riley's table fields them in.`);
   else if (support && !main) out.push(`${name} is a support in all ${plural(support, "team")} Riley's table fields them in, never the main DPS.`);
   else if (main && support) out.push(`${name} plays both ways on Riley's table: the main DPS in ${plural(main, "team")} and a support in ${support}.`);
-  if (kit.sustain && sustain.length > 1) out.push(`One of his ${sustain.length} sustain supports (${list(sustain)}): any of them can take that slot, and each team below lists the others' figures.`);
+  if (kit.sustain && sustain.length > 1) out.push(`One of Riley's ${sustain.length} sustain supports (${list(sustain)}): any of them can take that slot, and each team below lists the others' figures.`);
   return out;
 }
 
@@ -494,7 +494,7 @@ export function mixText(kit: Pick<Kit, "mix">, name: string): string[] {
 
 /** "4-cost Crit DMG · 3-cost ATK% + Fusion DMG · 1-cost ATK% ×2" */
 /** the line under a loadout's main stats: where the solver's pick comes from. Since Riley's 20c7af0 a loadout's list
- *  leaves out the Energy Regen 3-cost layouts his solver adds for a member short of Energy, so a pick that is one of
+ *  leaves out the Energy Regen 3-cost layouts Riley's solver adds for a member short of Energy, so a pick that is one of
  *  those is not "out of" the listed count */
 export function pickLayoutText(layouts: number, pick: Pick<NonNullable<KitLoadout["pick"]>, "erAdded"> | null, inTeam: string): string {
   const listed = `${layouts} ${layouts === 1 ? "layout" : "layouts"}`;
@@ -529,11 +529,11 @@ export function energyText(loadout: Pick<KitLoadout, "pick" | "erRolls" | "minEr
   if (!loadout.erRolls.length) return "The Liberation costs no energy, so no Energy Regen is needed.";
   const floor = loadout.minEr ? ` The kit itself wants at least ${loadout.minEr}% on the character screen.` : "";
   if (pick?.erNeed == null) return `Riley's spread carries ${loadout.erRolls.join(" to ")} Energy Regen substat rolls as the loop needs.${floor}`;
-  // his need can sit under the base (Taoqi 55 %, Jinhsi 66 %): the bar fills with no Energy Regen past the base, and the
+  // Riley's need can sit under the base (Taoqi 55 %, Jinhsi 66 %): the bar fills with no Energy Regen past the base, and the
   // spread's one roll is its floor, not something the loop asks for
   if (pick.erNeed <= 100) {
     const rolls = pick.erRolls ?? 0;
-    return `No Energy Regen past the base 100% in that team: Riley's run fills the Liberation at about ${pick.erNeed}%.${rolls ? ` His spread still wears ${plural(rolls, "ER substat roll")} of ${erRoll}%, the fewest it carries.` : ""}${floor}`;
+    return `No Energy Regen past the base 100% in that team: Riley's run fills the Liberation at about ${pick.erNeed}%.${rolls ? ` The spread still wears ${plural(rolls, "ER substat roll")} of ${erRoll}%, the fewest it carries.` : ""}${floor}`;
   }
   return `About ${pick.erNeed}% Energy Regen in that team (100% is the base), met with ${plural(pick.erRolls ?? 0, "ER substat roll")} of ${erRoll}% each.${floor}`;
 }
@@ -550,7 +550,7 @@ export function loopAt(loadout: Pick<KitLoadout, "loops" | "minSequence">, seque
 
 /** "Basic - Aemeath 3 ×2, then Liberation - Overdrive, …": the loop as one sentence (a cast pressed once loses its ×1). */
 export const loopSentence = (casts: readonly string[], mainEchoes: readonly string[] = []): string => {
-  // his loop lists the Echo Skill of every main echo the build may carry, each behind its own condition; a build
+  // Riley's loop lists the Echo Skill of every main echo the build may carry, each behind its own condition; a build
   // carries one, so those casts read as one step, at the place of the first
   const options = new Set(mainEchoes);
   const isOption = (c: string): boolean => {
@@ -576,10 +576,10 @@ export const CHANGE_WORDS: Record<LoopChangeKind, { short: string; long: string 
 };
 
 /**
- * What the S1–S6 strip adds under a sequence that reorders the loop (Mornye's S3 on Riley's 4745416: his kit plays the
+ * What the S1–S6 strip adds under a sequence that reorders the loop (Mornye's S3 on Riley's 4745416: Riley's kit plays the
  * Liberation later from S3, the same casts). The ladder's step at that level counts the new order as well as the
- * piece, so a small loss reads as "S3 makes Mornye worse" unless it says so; and his own note may still describe a
- * rotation that drops a cast, where the loop he plays has the same casts: said once, in plain words, his note kept.
+ * piece, so a small loss reads as "S3 makes Mornye worse" unless it says so; and Riley's own note may still describe a
+ * rotation that drops a cast, where the loop Riley plays has the same casts: said once, in plain words, Riley's note kept.
  */
 export function orderCaveats(row: { level: number; kind: LoopChangeKind | null; note?: string | null; step?: number | null }): string[] {
   // a loop switch that loses team DPS reads the same way (Lynae's S6 on 4745416: -1.2 %, the S6 loop in the ladder's team)
@@ -590,12 +590,12 @@ export function orderCaveats(row: { level: number; kind: LoopChangeKind | null; 
   if (row.step != null && Math.abs(row.step) >= 0.0005)
     out.push(`Riley's kit plays this order from S${row.level} on, so the team DPS change counts the new order as well as what S${row.level} itself adds.`);
   if (row.note && /\bdrops?\b/i.test(row.note))
-    out.push(`His note below says the S${row.level} loop drops a cast; the loop his kit plays from S${row.level} has the same casts as before, only in another order.`);
+    out.push(`Riley's note below says the S${row.level} loop drops a cast; the loop Riley's kit plays from S${row.level} has the same casts as before, only in another order.`);
   return out;
 }
 
 /**
- * A name for each loadout of a kit that tells it from the others. His labels name the Resonance Mode where there is
+ * A name for each loadout of a kit that tells it from the others. Riley's labels name the Resonance Mode where there is
  * one ("Aemeath (Burst)"); builds that share a label are told apart by the role they are fielded in, then by their
  * echo set, then numbered, the build with the most teams first (the order the table lists them in).
  */
@@ -624,7 +624,7 @@ export interface LoopChange {
   kind: LoopChangeKind;
   /** "S6 switches the loop: other buttons from here on" */
   text: string;
-  /** what it adds and drops as his table lists it, per loadout; `loadouts` is empty where every loadout changes alike */
+  /** what it adds and drops as Riley's table lists it, per loadout; `loadouts` is empty where every loadout changes alike */
   details: Array<{ loadouts: string[]; detail: string }>;
 }
 
@@ -724,5 +724,5 @@ export function dpsText(dps: number): string {
 
 /** The line under every table of figures: whose they are, on what, and in which unit. */
 export function basisText(meta: KitsFile["_meta"]): string {
-  return `Every figure here is wuwa_calc's (Riley31415's engine), in DPS: team damage per second, a fight of 4 rotations (the opener and three more) over the seconds it took, on his standard builds (${meta.basis}). They are not your account's numbers.`;
+  return `Every figure here is wuwa_calc's, in DPS: team damage per second, a fight of 4 rotations (the opener and three more) over the seconds it took, on Riley's standard builds (${meta.basis}). They are not your account's numbers.`;
 }

@@ -94,6 +94,9 @@ describe("resonator briefs", () => {
     cy.get('[data-test-kit-mine] [data-test-kit-row="cartethyia"]').should("contain.text", "Aero · Sword");
     expectNoHorizontalScroll("the list");
 
+    // the chips fold behind one button on a phone (batch 31), so the resonators start on the first screen
+    cy.get('[data-test-kit-element="Fusion"]').should("not.be.visible");
+    cy.get("[data-test-filter-toggle]").click();
     // element: only that element is left, and her own row stays (she is Aero)
     cy.get('[data-test-kit-element="Fusion"]').click().should("have.attr", "aria-pressed", "true");
     cy.get('[data-test-kit-row="aemeath"]').should("exist");
@@ -156,7 +159,7 @@ describe("resonator briefs", () => {
     cy.get("[data-test-kit-account]", { timeout: 20000 }).should("be.visible");
 
     // whose figures these are, and in which unit
-    cy.get("[data-test-kit-basis]").should("contain.text", "wuwa_calc's team DPS").and("contain.text", "his standard builds").and("contain.text", "not your account's");
+    cy.get("[data-test-kit-basis]").should("contain.text", "wuwa_calc's team DPS").and("contain.text", "Riley's standard builds").and("contain.text", "not your account's");
 
     // on your account: owned at S2 with her weapon; alone, so Riley's best team and who is missing; no roster ranking saved
     cy.get("[data-test-kit-owned]").should("have.text", "You have Cartethyia at S2 with Defier's Thorn at R1.");
@@ -377,7 +380,7 @@ describe("resonator briefs", () => {
     cy.get("[data-test-kit-account] [data-test-kit-team]").first().should("contain.text", "Cartethyia · Ciaccona + Chisa").and("contain.text", "S2 · Defier's Thorn R1");
     // below 100K the figure carries one decimal (85.7K on Riley's c37c7f4)
     cy.get("[data-test-kit-account] [data-test-kit-team-dps]").first().invoke("text").should("match", /^\d+(\.\d)?K team DPS, wuwa_calc$/);
-    cy.get("[data-test-kit-team-basis]").should("contain.text", "is his figure on his standard builds at S2R1 DPS · R1 supports, the Team Cost nearest to your sequence, not on yours.");
+    cy.get("[data-test-kit-team-basis]").should("contain.text", "is wuwa_calc's figure on Riley's standard builds at S2R1 DPS · R1 supports, the Team Cost nearest to your sequence, not on yours.");
     cy.get("[data-test-kit-rank]").should("have.attr", "href", "/my-rankings");
     cy.get('[data-test-kit-link="build"]').invoke("attr", "href").should("match", /^\/build-team\?members=(Ciaccona|Chisa|Cartethyia),(Ciaccona|Chisa|Cartethyia),(Ciaccona|Chisa|Cartethyia)&only=Cartethyia$/);
     cy.get('[data-test-kit-link="rotation"]').invoke("attr", "href").should("match", /^\/rotation#chars=(Ciaccona|Chisa|Cartethyia),/);
@@ -476,7 +479,7 @@ describe("resonator briefs", () => {
     cy.get("[data-test-kit-table-hint]").should("contain.text", "“Avg damage / rotation” heading there for team DPS");
     // since Riley's f63d70a his table's figure (his solver's) and this page's (the fight his engine plays) differ for
     // some teams, up to about 6 %: the hint says so instead of calling the two one figure
-    cy.get("[data-test-kit-table-hint]").should("contain.text", "his solver's estimate").and("not.contain.text", "the figure on this page");
+    cy.get("[data-test-kit-table-hint]").should("contain.text", "the solver's estimate").and("not.contain.text", "the figure on this page");
     // a support's Team Costs raise the main DPS, not her: said, since her own S2 reads another figure in the ladder
     cy.get("[data-test-kit-support-costs]").should("contain.text", "raise the main DPS of each team, not Lily");
     // a brief whose engine kit is the released game's says nothing of the kind

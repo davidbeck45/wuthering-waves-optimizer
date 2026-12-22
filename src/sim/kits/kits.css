@@ -67,11 +67,51 @@
 /* a link's colour is set here, not inherited: the build turns this exact declaration into each theme's AA-safe
    primary (a11y/vitePlugin.ts), where the inherited link colour reads 3.5 to 4.1 : 1 on a card */
 .kit-link {
+  position: relative;
   display: inline-block;
   padding-block: 0.2rem;
   color: oklch(var(--p));
   text-decoration: underline;
   text-underline-offset: 2px;
+}
+/* the box a finger meets is 44 px tall; the text keeps its size */
+@media (pointer: coarse) {
+  .kit-link::after {
+    content: "";
+    position: absolute;
+    inset: 50% -0.35rem auto;
+    height: var(--plus-tap, 44px);
+    transform: translateY(-50%);
+  }
+}
+/* where to go next from the account's card: one press area each, side by side from 640 px */
+.kit-next {
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+}
+.kit-next > li {
+  display: flex;
+}
+.kit-next__link {
+  flex: 1 1 auto;
+  min-height: var(--plus-tap, 44px);
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--plus-r-control, 0.55rem);
+  font-size: 0.875rem;
+  color: oklch(var(--bc));
+  box-shadow: inset 0 0 0 1px oklch(var(--bc) / 0.16);
+}
+.kit-next__link:hover,
+.kit-next__link:focus-visible {
+  box-shadow: inset 0 0 0 1px oklch(var(--p) / 0.7);
+}
+.kit-method {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 75ch;
+  font-size: 0.8rem;
+  line-height: 1.5;
 }
 .kit-chip {
   display: inline-flex;

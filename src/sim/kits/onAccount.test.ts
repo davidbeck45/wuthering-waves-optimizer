@@ -39,7 +39,7 @@ describe("On your account", () => {
     const b = block("Aemeath", { Mornye: record("StarfieldCalibrator") });
     expect(b).toMatchObject({ owned: false, sequence: 0, weapon: null, team: null, ranked: null, hasRanking: false });
     expect(b.wanted).not.toBeNull();
-    expect(b.wanted!.cost).toBe("s0r1"); // his default view
+    expect(b.wanted!.cost).toBe("s0r1"); // Riley's default view
     expect(b.wanted!.missing.map((m) => m.name)).toContain("Aemeath");
     expect(b.wanted!.missing.map((m) => m.name)).not.toContain("Mornye"); // owned, so not missing
     expect(b.links.map((l) => l.id)).toEqual(["echo-plan", "rank"]);
@@ -74,7 +74,7 @@ describe("On your account", () => {
     expect(b.ifPulled).not.toBeNull();
     for (const m of b.ifPulled!.team.members) if (m.name !== "Lily") expect(mates.includes(m.name.replace(/ /g, "")) || index.find((k) => k.name === m.name)?.tier === "Free", m.name).toBe(true);
     expect(b.ifPulled!.team.dps).toBeGreaterThanOrEqual(other.dps);
-    expect(pulledText(b, "Lily", "90K team DPS")).toMatch(/^You already have both of Lily's teammates here\. 90K team DPS is Riley's figure on his standard builds at /);
+    expect(pulledText(b, "Lily", "90K team DPS")).toMatch(/^You already have both of Lily's teammates here\. 90K team DPS is wuwa_calc's figure on Riley's standard builds at /);
     // with both teammates of her best team, the pull opens that very team: said once, under it, not twice
     const ready = block("Lily", Object.fromEntries(best.team.members.filter((m) => m.name !== "Lily").map((m) => [m.name.replace(/ /g, ""), record("X")])));
     expect(ready.wanted!.missing.map((m) => m.name)).toEqual(["Lily"]);
@@ -99,7 +99,7 @@ describe("On your account", () => {
     expect(b.links.find((l) => l.id === "weapons")!.to).toBe("/weapons?focus=Aemeath");
     expect(ownedText(b, "Aemeath", "Everbright Polestar")).toBe("You have Aemeath at S0 with Everbright Polestar at R1.");
     expect(nextText(b, "Aemeath")).toMatch(/^You are at S0\. The next sequence that changes how Aemeath is played: S1 /);
-    // the same account at S6: his Team Cost that runs a main DPS at S6 is read first, and at R5 the R5 one
+    // the same account at S6: Riley's Team Cost that runs a main DPS at S6 is read first, and at R5 the R5 one
     const mateRecords = Object.fromEntries(Object.keys(characters).filter((k) => k !== "Aemeath").map((k) => [k, characters[k as keyof typeof characters]]));
     const at6 = block("Aemeath", { ...mateRecords, Aemeath: record("EverbrightPolestar", 6, 1) });
     expect(at6.team!.cost).toBe("s6r1mdps");
@@ -121,10 +121,10 @@ describe("On your account", () => {
 
   it("a support: her team is read from every resonator's top teams, not only her own three rows", () => {
     // Mornye stands in 115 of Riley's teams; her own top rows are other accounts' teams. With Aemeath and Lynae set up,
-    // the team is the one Aemeath's brief lists, at his default view
+    // the team is the one Aemeath's brief lists, at Riley's default view
     const characters = { Mornye: record("StarfieldCalibrator", 1, 1), Aemeath: record("EverbrightPolestar", 6, 5), Lynae: record("SpectrumBlaster") };
     const b = block("Mornye", characters);
-    expect(b.nearest).toBe("s0r1"); // a support reads his default view, whatever her sequence
+    expect(b.nearest).toBe("s0r1"); // a support reads Riley's default view, whatever her sequence
     expect(b.team!.cost).toBe("s0r1");
     expect(b.team!.keys.slice().sort()).toEqual(["Aemeath", "Lynae", "Mornye"]);
     const aemeathRow = file.kits.Aemeath!.best.s0r1!.find((r) => r.m.map((i) => file.builds[i]![1]).sort().join() === "Aemeath,Lynae,Mornye")!;
@@ -133,7 +133,7 @@ describe("On your account", () => {
     // so Mornye's part of it is known (it was null on 211d7d0, where the row was only Aemeath's)
     const own = file.kits.Mornye!.best.s0r1!.find((r) => r.m.map((i) => file.builds[i]![1]).sort().join() === "Aemeath,Lynae,Mornye");
     expect(b.team!.team.share).toBe(own ? own.share : null);
-    expect(teamBasisText(b, "89.3K")).toBe("89.3K is his figure on his standard builds at S0R1 all, not on yours.");
+    expect(teamBasisText(b, "89.3K")).toBe("89.3K is wuwa_calc's figure on Riley's standard builds at S0R1 all, not on yours.");
     // nobody else on the account: only a team whose other two every account has (4★ and Rovers; Riley's 2026-11-22
     // table has Mornye with Yangyang and Havoc Rover)
     const alone = block("Mornye", { Mornye: record("StarfieldCalibrator") }).team;
@@ -142,9 +142,9 @@ describe("On your account", () => {
 
   it("says why a team is read at the Team Cost it is", () => {
     const team = { cost: "s6r5mdps", costLabel: "S6R5 DPS · S0R1 supports" } as NonNullable<ReturnType<typeof block>["team"]>;
-    expect(teamBasisText({ team, nearest: "s6r5mdps" }, "266K")).toBe("266K is his figure on his standard builds at S6R5 DPS · S0R1 supports, the Team Cost nearest to your sequence, not on yours.");
+    expect(teamBasisText({ team, nearest: "s6r5mdps" }, "266K")).toBe("266K is wuwa_calc's figure on Riley's standard builds at S6R5 DPS · S0R1 supports, the Team Cost nearest to your sequence, not on yours.");
     expect(teamBasisText({ team, nearest: "s0r1" }, "266K")).toBe(
-      "266K is his figure on his standard builds at S6R5 DPS · S0R1 supports, the first of his Team Costs where one of the top teams is one you can field, not on yours.",
+      "266K is wuwa_calc's figure on Riley's standard builds at S6R5 DPS · S0R1 supports, the first of Riley's Team Costs where one of the top teams is one you can field, not on yours.",
     );
   });
 
@@ -166,7 +166,7 @@ describe("On your account", () => {
   });
 
   it("a kit Riley plays only from some sequence up says there is no loop below it, never one loop at every level", () => {
-    // since his 87afee7: Aalto's kit declares `rotation: { 1: … }`, Havoc Rover's `rotation: { 6: … }`
+    // since Riley's 87afee7: Aalto's kit declares `rotation: { 1: … }`, Havoc Rover's `rotation: { 6: … }`
     const aalto = block("Aalto", {});
     expect(aalto.firstLoop).toBe(1);
     expect(nextText(aalto, "Aalto")).toBe("Riley's engine has no loop for Aalto below S1: one loop from S1 up.");
@@ -189,7 +189,7 @@ describe("On your account", () => {
     expect(b.links.find((l) => l.id === "cost")!.to).toBe("/account?focus=RoverAeroMale&section=cost");
     // the female form on another account reads the female record
     expect(block("Aero Rover", { RoverAeroFemale: record("BloodpactsPledge", 6, 1) }).key).toBe("RoverAeroFemale");
-    // a ranking row filed under either key is his
+    // a ranking row filed under either key is Riley's
     const ranked: RankedTeam[] = [{ id: "a", name: "A", source: "yours", characterIds: ["RoverAeroMale", "Ciaccona", "Cartethyia"], avgDamage: 5, dps: 1 }];
     expect(block("Aero Rover", characters, ranked).ranked?.id).toBe("a");
   });

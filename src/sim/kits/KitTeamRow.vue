@@ -22,8 +22,8 @@
     </p>
     <p v-if="team.alts.length" class="kit-muted" data-test-kit-team-alts>Or in {{ flexLabel }}'s slot: {{ altsText }} team DPS.</p>
     <div v-if="cost" class="kit-actions">
-      <RouterLink :to="tablePath" class="btn btn-outline btn-xs" data-test-kit-team-rankings>Riley's table at {{ costName }}</RouterLink>
-      <RouterLink :to="minePath" class="btn btn-outline btn-xs" data-test-kit-team-mine>This team at your account</RouterLink>
+      <RouterLink :to="tablePath" class="plus-btn" data-test-kit-team-rankings>Team rankings at {{ costName }}</RouterLink>
+      <RouterLink :to="minePath" class="plus-btn" data-test-kit-team-mine>This team at your account</RouterLink>
     </div>
   </div>
 </template>
@@ -31,7 +31,7 @@
 <script setup lang="ts">
 // Wuthering Tools+ — one of Riley's solved teams on a brief page: its name as every plus page writes one, the three
 // members as fielded (sequence, weapon and rank), the team's DPS with whose figure it is, the subject's part, the
-// other sustain supports for the flex slot, and two ways out: his table at this Team Cost, and the same team at the
+// other sustain supports for the flex slot, and two ways out: Riley's table at this Team Cost, and the same team at the
 // player's account (the My account tier on their own echoes).
 import { computed } from "vue";
 import CharacterAvatar from "../display/CharacterAvatar.vue";

@@ -6,8 +6,8 @@
     <!-- an address no brief answers to: a name the engine does not have, or a resonator this app has no character for -->
     <div v-if="!entry" class="kit-card" data-test-kit-missing>
       <h1 class="kit-h1">No brief for “{{ wanted }}”</h1>
-      <p class="kit-text">There is a brief for every resonator that both Riley's wuwa_calc engine and this app have. Check the spelling, or pick one from the list.</p>
-      <RouterLink to="/kit" class="btn btn-primary btn-sm mt-3">All resonator briefs</RouterLink>
+      <p class="kit-text">There is a brief for every resonator that both wuwa_calc and this app have. Check the spelling, or pick one from the list.</p>
+      <RouterLink to="/kit" class="plus-btn plus-btn--primary mt-3">All resonator briefs</RouterLink>
     </div>
 
     <template v-else>
@@ -34,8 +34,8 @@
       </div>
 
       <div v-else-if="state === 'failed'" class="kit-card" role="alert" data-test-kit-failed>
-        <p class="kit-text">{{ name }}'s brief did not load. This usually means the connection dropped: nothing is lost, and Try again fetches it again.</p>
-        <button type="button" class="btn btn-primary btn-sm mt-3" data-test-kit-retry @click="load">Try again</button>
+        <p class="kit-text">{{ name }}'s brief did not load. The connection may have dropped; nothing is lost.</p>
+        <button type="button" class="plus-btn plus-btn--primary mt-3" data-test-kit-retry @click="load">{{ TRY_AGAIN }}</button>
       </div>
 
       <template v-else-if="kit && file && account">
@@ -70,22 +70,6 @@
           <p class="kit-muted mt-1">{{ unmet.tail }}</p>
         </div>
 
-        <!-- whose figures these are, in one line; the method is one tap away (batch 21, gear-more-05) -->
-        <details class="kit-more" data-test-kit-basis>
-          <summary>
-            Every figure here is <b>wuwa_calc's team DPS</b> on <b>his standard builds</b>, not your account's. How to read them
-          </summary>
-          <p class="kit-muted">
-            wuwa_calc is Riley31415's engine, and team DPS is damage per second. Each team has a link to the same team at your account.
-          </p>
-          <p class="kit-muted mt-1" data-test-kit-table-hint>
-            Riley's table (Team rankings) opens on each team's average damage per rotation: tap the “Avg damage / rotation” heading there for team DPS.
-            For some teams the two differ, by up to about 6%: the table shows his solver's estimate, this page the fight his engine plays with the same picks.
-          </p>
-          <p class="kit-muted mt-1">{{ basisText(file._meta) }}</p>
-          <p class="kit-muted mt-1">{{ WHY_ENGINES_DIFFER }}</p>
-        </details>
-
         <!-- ---------------------------------------------------------------------------- On your account -->
         <section id="kit-account" class="kit-card kit-card--mine kit-section" aria-labelledby="kit-account-h" data-test-kit-account>
           <h2 id="kit-account-h" class="kit-h2">On your account</h2>
@@ -100,11 +84,11 @@
                 <span class="kit-team__dps">{{ compact(account.ranked.avgDamage) }} <span class="kit-team__unit">average damage per rotation</span></span>
               </div>
               <p class="kit-muted">
-                <template v-if="account.ranked.dps">{{ compact(account.ranked.dps) }} DPS. </template>On your own builds, by this app's engine: from your roster ranking saved in this
-                browser, the same figure as on My roster rankings. Not comparable with Riley's figures below.
+                <template v-if="account.ranked.dps">{{ compact(account.ranked.dps) }} DPS. </template>On your own builds, by {{ OWN_ENGINE }}: from your roster ranking saved in this
+                browser, the same figure as on My roster rankings. Not comparable with wuwa_calc's figures below.
               </p>
               <div class="kit-actions">
-                <RouterLink to="/my-rankings" class="btn btn-outline btn-xs" data-test-kit-open-ranking>Open My roster rankings</RouterLink>
+                <RouterLink to="/my-rankings" class="plus-btn" data-test-kit-open-ranking>Open My roster rankings</RouterLink>
               </div>
             </div>
           </template>
@@ -138,11 +122,10 @@
             <p class="kit-muted mt-1" data-test-kit-if-pulled>{{ pulledText(account, name, dpsText(account.ifPulled.team.dps)) }}</p>
           </template>
 
-          <h3 class="kit-h3 mt-3">Do something about it</h3>
-          <ul class="kit-list" data-test-kit-links>
-            <li v-for="l in account.links" :key="l.id" class="kit-text">
-              <RouterLink :to="l.to" class="kit-link font-semibold" :data-test-kit-link="l.id">{{ l.label }}</RouterLink>
-              <span class="kit-sub">{{ l.why }}</span>
+          <h3 class="kit-h3 mt-3">Next for {{ name }}</h3>
+          <ul class="kit-next" data-test-kit-links>
+            <li v-for="l in account.links" :key="l.id">
+              <RouterLink :to="l.to" class="kit-next__link" :data-test-kit-link="l.id"><b>{{ l.label }}</b><span class="kit-sub">{{ l.why }}</span></RouterLink>
             </li>
           </ul>
         </section>
@@ -166,7 +149,7 @@
         <!-- ---------------------------------------------------------------------------- how they are played -->
         <section id="kit-play" class="kit-card kit-section" aria-labelledby="kit-play-h" data-test-kit-play>
           <h2 id="kit-play-h" class="kit-h2">How {{ name }} is played</h2>
-          <p class="kit-muted">The loop Riley's engine presses every time {{ name }} takes the field, in order{{ account.owned ? `, at your S${account.sequence}` : ", at S0" }}. Cast names are the engine's.</p>
+          <p class="kit-muted">The loop wuwa_calc presses every time {{ name }} takes the field, in order{{ account.owned ? `, at your S${account.sequence}` : ", at S0" }}. Cast names are the engine's.</p>
           <div v-for="l in loops.slice(0, 1)" :key="l.id" class="mt-2" data-test-kit-loop>
             <h3 v-if="loops.length > 1" class="kit-h3">{{ l.title }}</h3>
             <p v-else-if="l.shared > 1" class="kit-muted">All {{ l.shared }} builds press this same loop.</p>
@@ -182,84 +165,17 @@
             </div>
           </details>
           <div v-if="cueCard" class="kit-actions mt-3">
-            <RouterLink :to="cueCard.to" class="btn btn-primary btn-sm" data-test-kit-cue>Cue card: {{ cueCard.label }}</RouterLink>
+            <RouterLink :to="cueCard.to" class="plus-btn plus-btn--primary" data-test-kit-cue>Cue card: {{ cueCard.label }}</RouterLink>
           </div>
           <p v-if="cueCard" class="kit-muted mt-1">The cue card is that team's whole rotation, one line per swap, with a play-along timer, run at your account.</p>
-        </section>
-
-        <!-- ---------------------------------------------------------------------------- sequences -->
-        <section id="kit-sequences" class="kit-card kit-section" aria-labelledby="kit-sequences-h" data-test-kit-sequences>
-          <h2 id="kit-sequences-h" class="kit-h2">Sequences that change how you play</h2>
-          <div v-if="strip.steps.length" class="kit-strip" data-test-kit-strip>
-            <p class="kit-muted">
-              S1 to S6 at a glance: <span class="kit-strip__key kit-strip__key--change" aria-hidden="true">↻</span> changes the loop<template v-if="account.owned">,
-              <span class="kit-strip__key kit-strip__key--have" aria-hidden="true">✓</span> you have it</template>. Tap a sequence for its note.
-            </p>
-            <div class="kit-strip__steps" role="group" aria-label="Sequences S1 to S6">
-              <button
-                v-for="st in strip.steps"
-                :key="st.level"
-                type="button"
-                class="kit-strip__step"
-                :class="{ 'kit-strip__step--change': st.kind, 'kit-strip__step--have': st.have, 'kit-strip__step--current': st.current }"
-                :aria-pressed="st.level === stripLevel"
-                :aria-label="`S${st.level}${st.kind ? `, ${CHANGE_WORDS[st.kind as keyof typeof CHANGE_WORDS].short}` : ', same loop'}${st.have ? ', you have it' : ''}${st.current ? ', your sequence' : ''}`"
-                :data-test-kit-strip-step="st.level"
-                :data-test-kit-strip-marks="[st.kind ? 'change' : '', st.have ? 'have' : '', st.current ? 'current' : ''].filter(Boolean).join(' ')"
-                @click="stripPick = st.level"
-                @focus="stripPick = st.level">
-                <span class="kit-strip__level">S{{ st.level }}</span>
-                <span class="kit-strip__icons" aria-hidden="true">{{ st.kind ? "↻" : "·" }}{{ st.have ? "✓" : "" }}</span>
-              </button>
-            </div>
-            <div v-if="stripRow" class="kit-strip__note" aria-live="polite" data-test-kit-strip-note>
-              <p class="kit-text">
-                <b>S{{ stripRow.level }} · {{ stripRow.name || "No name in Riley's kit yet" }}</b>
-                <span v-if="stripRow.kind" class="kit-chip kit-chip--change ml-1">{{ CHANGE_WORDS[stripRow.kind].short }}</span>
-                <span v-if="account.owned" class="kit-chip ml-1" :class="{ 'kit-chip--own': stripRow.level <= account.sequence }">{{ stripRow.level <= account.sequence ? "you have it" : "not yet" }}</span>
-              </p>
-              <p v-if="stripRow.kind" class="kit-text">This sequence {{ CHANGE_WORDS[stripRow.kind].long }}.</p>
-              <p v-if="stripRow.stepText" class="kit-muted">{{ stripRow.stepText }} over S{{ stripRow.level - 1 }}, in the ladder's team.</p>
-              <p v-for="(c, n) in stripRow.caveats" :key="`c${n}`" class="kit-muted" data-test-kit-order-caveat>{{ c }}</p>
-              <p v-if="stripRow.note" class="kit-note">{{ stripRow.note }}</p>
-            </div>
-          </div>
-          <p v-if="!changes.length" class="kit-text" data-test-kit-no-changes>None. {{ name }} presses the same loop at every sequence: sequences add damage, not buttons.</p>
-          <ul v-else class="kit-list" data-test-kit-changes>
-            <li v-for="c in changes" :key="`${c.level}${c.kind}`" class="kit-text" :data-test-kit-change="`${c.level}-${c.kind}`">
-              <b>{{ c.text }}.</b>
-              <span v-if="account.owned" class="kit-chip ml-1" :class="{ 'kit-chip--own': c.level <= account.sequence }">{{ c.level <= account.sequence ? "you have it" : "not yet" }}</span>
-              <span v-for="(d, n) in c.details" :key="n" class="kit-sub"><template v-if="d.loadouts.length">{{ d.loadouts.join("; ") }}: </template>{{ d.detail }}</span>
-            </li>
-          </ul>
-          <p v-for="l in late" :key="l.title" class="kit-text mt-2">{{ l.title }} has no loop below S{{ l.minSequence }}.</p>
-
-          <h3 class="kit-h3 mt-4">Every sequence</h3>
-          <p class="kit-muted">
-            What each level adds to team DPS over the level below, in {{ name }}'s best {{ ladderCost }} team (the ladder further down), and Riley's own note on how his engine
-            models the piece.
-          </p>
-          <div class="mt-2">
-            <div v-for="s in sequenceRows" :key="s.level" class="kit-seq" :data-test-kit-sequence="s.level">
-              <div class="kit-seq__top">
-                <span class="kit-chip" :class="{ 'kit-chip--own': account.owned && s.level <= account.sequence }">S{{ s.level }}</span>
-                <span class="kit-seq__name">{{ s.name || "No name in Riley's kit yet" }}</span>
-                <span v-if="s.kind" class="kit-chip kit-chip--change">{{ CHANGE_WORDS[s.kind].short }}</span>
-                <span v-if="s.stepText" class="kit-chip" :class="s.step && s.step > 0.0005 ? 'kit-up' : ''">{{ s.stepText }}</span>
-              </div>
-              <p v-for="(c, n) in s.caveats" :key="`c${n}`" class="kit-muted">{{ c }}</p>
-              <p v-if="s.note" class="kit-note">{{ s.note }}</p>
-              <p v-else-if="!s.name" class="kit-note">Likely not modelled yet: it changes no figure here.</p>
-            </div>
-          </div>
         </section>
 
         <!-- ---------------------------------------------------------------------------- builds -->
         <section id="kit-builds" class="kit-section" aria-labelledby="kit-builds-h" data-test-kit-builds>
           <h2 id="kit-builds-h" class="kit-h2">{{ kit.loadouts.length > 1 ? `${name}'s ${kit.loadouts.length} builds` : `${name}'s build` }}</h2>
           <p class="kit-muted mb-2">
-            {{ kit.loadouts.length > 1 ? "Each is a build Riley declares, the one he fields most first" : "The build Riley declares" }}; his solver tries its weapons, echo sets
-            and main stats per team and keeps the best. Shown: its pick in the best team that fields the build.
+            {{ kit.loadouts.length > 1 ? "The build Riley's teams use most comes first. Each shows" : "It shows" }} the weapon, echoes and main stats wuwa_calc
+            picks in the best team that uses it.
           </p>
           <div class="kit-list">
             <details v-for="(l, n) in builds" :key="l.id" class="kit-card kit-cost" :open="n === 0" :data-test-kit-build="l.id">
@@ -304,12 +220,11 @@
         <section id="kit-teams" class="kit-section" aria-labelledby="kit-teams-h" data-test-kit-teams>
           <h2 id="kit-teams-h" class="kit-h2">Best teams at each Team Cost</h2>
           <p class="kit-muted mb-2">
-            A Team Cost is how invested the team is, from everyone at S0 to everyone at S6 with an R5 weapon. Riley solves his whole table at each; these are
-            {{ name }}'s best there. Tap one for its members, {{ name }}'s part and more teams. The bar under each is its best team's DPS against the highest Team
-            Cost's, from zero.
+            A Team Cost is how invested the team is, from everyone at S0 to everyone at S6 with an R5 weapon. Open one for its
+            members, {{ name }}'s part and more teams. The bar is its best team's DPS against the highest Team Cost's.
           </p>
           <p v-if="kit.teams.main === 0 && (kit.tier === 'Limited' || kit.tier === 'Standard')" class="kit-muted mb-2" data-test-kit-support-costs>
-            {{ name }} is never the main DPS on his table, so the Team Costs that raise one resonator (S2R1 DPS and up) raise the main DPS of each team, not {{ name }}:
+            {{ name }} is never the main DPS on Riley's table, so the Team Costs that raise one resonator (S2R1 DPS and up) raise the main DPS of each team, not {{ name }}:
             {{ name }} is at S0 in those, but at S2 in “S6R1 DPS · S2R1 supports” and S6 in “S6R5 all”. What {{ name }}'s own sequences add is under “What each step of investment is worth”.
           </p>
           <div class="kit-list">
@@ -336,6 +251,73 @@
           </div>
         </section>
 
+        <!-- ---------------------------------------------------------------------------- sequences -->
+        <section id="kit-sequences" class="kit-card kit-section" aria-labelledby="kit-sequences-h" data-test-kit-sequences>
+          <h2 id="kit-sequences-h" class="kit-h2">Sequences that change how you play</h2>
+          <div v-if="strip.steps.length" class="kit-strip" data-test-kit-strip>
+            <p class="kit-muted">
+              S1 to S6 at a glance: <span class="kit-strip__key kit-strip__key--change" aria-hidden="true">↻</span> changes the loop<template v-if="account.owned">,
+              <span class="kit-strip__key kit-strip__key--have" aria-hidden="true">✓</span> you have it</template>. Choose a sequence for its note.
+            </p>
+            <div class="kit-strip__steps" role="group" aria-label="Sequences S1 to S6">
+              <button
+                v-for="st in strip.steps"
+                :key="st.level"
+                type="button"
+                class="kit-strip__step"
+                :class="{ 'kit-strip__step--change': st.kind, 'kit-strip__step--have': st.have, 'kit-strip__step--current': st.current }"
+                :aria-pressed="st.level === stripLevel"
+                :aria-label="`S${st.level}${st.kind ? `, ${CHANGE_WORDS[st.kind as keyof typeof CHANGE_WORDS].short}` : ', same loop'}${st.have ? ', you have it' : ''}${st.current ? ', your sequence' : ''}`"
+                :data-test-kit-strip-step="st.level"
+                :data-test-kit-strip-marks="[st.kind ? 'change' : '', st.have ? 'have' : '', st.current ? 'current' : ''].filter(Boolean).join(' ')"
+                @click="stripPick = st.level"
+                @focus="stripPick = st.level">
+                <span class="kit-strip__level">S{{ st.level }}</span>
+                <span class="kit-strip__icons" aria-hidden="true">{{ st.kind ? "↻" : "·" }}{{ st.have ? "✓" : "" }}</span>
+              </button>
+            </div>
+            <div v-if="stripRow" class="kit-strip__note" aria-live="polite" data-test-kit-strip-note>
+              <p class="kit-text">
+                <b>S{{ stripRow.level }} · {{ stripRow.name || "No name in Riley's kit yet" }}</b>
+                <span v-if="stripRow.kind" class="kit-chip kit-chip--change ml-1">{{ CHANGE_WORDS[stripRow.kind].short }}</span>
+                <span v-if="account.owned" class="kit-chip ml-1" :class="{ 'kit-chip--own': stripRow.level <= account.sequence }">{{ stripRow.level <= account.sequence ? "you have it" : "not yet" }}</span>
+              </p>
+              <p v-if="stripRow.kind" class="kit-text">This sequence {{ CHANGE_WORDS[stripRow.kind].long }}.</p>
+              <p v-if="stripRow.stepText" class="kit-muted">{{ stripRow.stepText }} over S{{ stripRow.level - 1 }}, in the ladder's team.</p>
+              <p v-for="(c, n) in stripRow.caveats" :key="`c${n}`" class="kit-muted" data-test-kit-order-caveat>{{ c }}</p>
+              <p v-if="stripRow.note" class="kit-note">{{ stripRow.note }}</p>
+            </div>
+          </div>
+          <p v-if="!changes.length" class="kit-text" data-test-kit-no-changes>None. {{ name }} presses the same loop at every sequence: sequences add damage, not buttons.</p>
+          <ul v-else class="kit-list" data-test-kit-changes>
+            <li v-for="c in changes" :key="`${c.level}${c.kind}`" class="kit-text" :data-test-kit-change="`${c.level}-${c.kind}`">
+              <b>{{ c.text }}.</b>
+              <span v-if="account.owned" class="kit-chip ml-1" :class="{ 'kit-chip--own': c.level <= account.sequence }">{{ c.level <= account.sequence ? "you have it" : "not yet" }}</span>
+              <span v-for="(d, n) in c.details" :key="n" class="kit-sub"><template v-if="d.loadouts.length">{{ d.loadouts.join("; ") }}: </template>{{ d.detail }}</span>
+            </li>
+          </ul>
+          <p v-for="l in late" :key="l.title" class="kit-text mt-2">{{ l.title }} has no loop below S{{ l.minSequence }}.</p>
+
+          <h3 class="kit-h3 mt-4">Every sequence</h3>
+          <p class="kit-muted">
+            What each level adds to team DPS over the level below, in {{ name }}'s best {{ ladderCost }} team, and Riley's own note on how wuwa_calc
+            models it.
+          </p>
+          <div class="mt-2">
+            <div v-for="s in sequenceRows" :key="s.level" class="kit-seq" :data-test-kit-sequence="s.level">
+              <div class="kit-seq__top">
+                <span class="kit-chip" :class="{ 'kit-chip--own': account.owned && s.level <= account.sequence }">S{{ s.level }}</span>
+                <span class="kit-seq__name">{{ s.name || "No name in Riley's kit yet" }}</span>
+                <span v-if="s.kind" class="kit-chip kit-chip--change">{{ CHANGE_WORDS[s.kind].short }}</span>
+                <span v-if="s.stepText" class="kit-chip" :class="s.step && s.step > 0.0005 ? 'kit-up' : ''">{{ s.stepText }}</span>
+              </div>
+              <p v-for="(c, n) in s.caveats" :key="`c${n}`" class="kit-muted">{{ c }}</p>
+              <p v-if="s.note" class="kit-note">{{ s.note }}</p>
+              <p v-else-if="!s.name" class="kit-note">Likely not modelled yet: it changes no figure here.</p>
+            </div>
+          </div>
+        </section>
+
         <!-- ---------------------------------------------------------------------------- ladder -->
         <section v-if="kit.ladder && ladderTeam" id="kit-ladder" class="kit-card kit-section" aria-labelledby="kit-ladder-h" data-test-kit-ladder>
           <h2 id="kit-ladder-h" class="kit-h2">What each step of investment is worth</h2>
@@ -356,7 +338,7 @@
             }}.
           </p>
           <p v-if="seqChart.lower.length" class="kit-muted" data-test-kit-ladder-lower>
-            {{ seqChart.lower.map((l) => `S${l}`).join(", ") }} {{ seqChart.lower.length === 1 ? "reads" : "read" }} lower than the level below in Riley's run: that is his engine's figure, shown as it is.
+            {{ seqChart.lower.map((l) => `S${l}`).join(", ") }} {{ seqChart.lower.length === 1 ? "reads" : "read" }} lower than the level below in Riley's run: that is wuwa_calc's figure, shown as it is.
           </p>
           <details class="kit-more mt-1" data-test-kit-ladder-figures="seq">
           <summary>Show the figures</summary>
@@ -424,15 +406,27 @@
           </template>
           <p v-if="ladderFailed" class="kit-text mt-3" data-test-kit-ladder-failed>{{ ladderFailed }}</p>
           <p class="kit-muted mt-3">
-            His solver would pick weapon, echoes and main stats again at every row; these rows hold them, so each reads as the worth of that step alone. For your own
+            Weapon, echoes and main stats stay the same in every row, so each reads as the worth of that step alone. For your own
             builds: <RouterLink to="/my-rankings" class="kit-link">What if</RouterLink> on My roster rankings, and <RouterLink to="/weapons" class="kit-link">Weapon value</RouterLink>.
           </p>
         </section>
 
-        <p class="kit-muted" data-test-kit-source>
-          Generated from wuwa_calc at {{ file._meta.wuwaCalcCommit }} and this app at {{ file._meta.appCommit }} on {{ file._meta.generated }}. The words on this page are built from the
-          engine's data; the quoted notes are Riley's own, from his source.
-        </p>
+        <!-- whose figures these are and how to read them, at the foot as on every other page (batch 31) -->
+        <Fold card title="Whose figures these are" note="wuwa_calc's team DPS" data-test-kit-basis>
+          <div class="kit-method">
+            <p>Every figure here is wuwa_calc's team DPS on Riley's standard builds, not your account's. Team DPS is damage per second. Each team has a link to the same team at your account.</p>
+            <p data-test-kit-table-hint>
+              Team rankings opens on each team's average damage per rotation: choose the “Avg damage / rotation” heading there for team DPS. For some teams the two differ, by up to about
+              6%: Team rankings shows the solver's estimate, this page the fight wuwa_calc plays with the same picks.
+            </p>
+            <p>{{ basisText(file._meta) }}</p>
+            <p>{{ WHY_ENGINES_DIFFER }}</p>
+            <p data-test-kit-source>
+              From wuwa_calc at {{ file._meta.wuwaCalcCommit }} and this app at {{ file._meta.appCommit }}, {{ file._meta.generated }}. The words on this page are built from that data; the
+              quoted notes are Riley's own.
+            </p>
+          </div>
+        </Fold>
       </template>
     </template>
   </div>
@@ -443,10 +437,12 @@
 // the account. Sections: On your account (owned or not, the best team they can field, the next sequence that changes
 // the loop, links to act on it), the role, the loop in a sentence with a link to the cue card, the sequences that
 // change how they are played, the builds, the best teams at every Team Cost (each a link into /rankings and to the same
-// team at the account) and the investment ladder. Every figure is wuwa_calc's team DPS on his standard builds and says
+// team at the account) and the investment ladder. Every figure is wuwa_calc's team DPS on Riley's standard builds and says
 // so; the one figure of this app's engine (the cached roster ranking's) is labelled as that. The briefs are a file of
 // their own, fetched here (load.ts): the page shows who it is about from the small index while they load, and Try again
 // fetches them again after a dropped connection.
+import Fold from "../ui/Fold.vue";
+import { OWN_ENGINE, TRY_AGAIN } from "../display/terms";
 import KitBannerLine from "./KitBannerLine.vue"; // batch 21 (lane f-pull): the resonator on a running banner
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, toRaw, watch } from "vue";
 import { storeToRefs } from "pinia";
@@ -615,9 +611,9 @@ const sections = computed(() => [
   { id: "kit-account", label: "Your account" },
   { id: "kit-role", label: "Role" },
   { id: "kit-play", label: "How to play" },
-  { id: "kit-sequences", label: "Sequences" },
   { id: "kit-builds", label: "Builds" },
   { id: "kit-teams", label: "Teams" },
+  { id: "kit-sequences", label: "Sequences" },
   ...(kit.value?.ladder ? [{ id: "kit-ladder", label: "Investment" }] : []),
 ]);
 function jump(id: string): void {
@@ -762,11 +758,11 @@ const builds = computed(() =>
 
 // ---- teams and the ladder
 const costs = computed(() => (kit.value && file.value ? teamsByCost(file.value, kit.value, isRosterCharacter) : []));
-/** the Team Cost that opens by itself: the one the account's own team was read at, else his default view */
+/** the Team Cost that opens by itself: the one the account's own team was read at, else Riley's default view */
 const openCost = computed(() => account.value?.team?.cost ?? account.value?.wanted?.cost ?? "s0r1");
 const ladderTeam = computed(() => {
   if (!kit.value?.ladder || !file.value) return "";
-  // the ladder runs in his best team as generated; when the app lacks one of its members the ladder is still his, so name it as it is
+  // the ladder runs in Riley's best team as generated; when the app lacks one of its members it is still that team, so it is named as it is
   const team = teamOf(file.value, kit.value.ladder.team);
   return team ? team.members.map((m) => (isRosterCharacter(m.appKey) ? characterShortName(memberKey(m)) : m.name)).join(" · ") : "";
 });

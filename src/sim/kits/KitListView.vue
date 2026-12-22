@@ -1,42 +1,24 @@
 <template>
   <Nav cur-page="kit" :disable-mobile-nav="true"></Nav>
-  <div class="kit plus-page plus-page--narrow" data-test-kit-list>
-    <PlusPageHeader title="Resonator briefs">
-      <span class="kit-intro">
-        One page per resonator: how they are played, their builds, which sequences change the rotation, their best teams and what each sequence
-        and weapon is worth. Built from Riley31415's wuwa_calc engine and read against your account. Yours come first.
-      </span>
-    </PlusPageHeader>
+  <div class="kit plus-page" data-test-kit-list>
+    <PlusPageHeader title="Resonator briefs" intro="How each resonator is played, what to build, their best teams and what each sequence is worth." />
 
-    <section class="kit-filters" aria-label="Filter the briefs">
-      <label class="input input-bordered input-sm flex items-center gap-2 kit-search">
-        <span class="sr-only">Search by name, element or weapon type</span>
-        <input v-model="query" type="search" class="min-w-0 grow" placeholder="Search a resonator" data-test-kit-search />
-      </label>
-      <div class="kit-pills" role="group" aria-label="Element">
-        <span class="kit-label kit-pills__name">Element</span>
-        <button type="button" class="kit-pill" :aria-pressed="element === null" data-test-kit-element="all" @click="element = null">All</button>
-        <button v-for="e in elements" :key="e" type="button" class="kit-pill" :aria-pressed="element === e" :data-test-kit-element="e" @click="element = element === e ? null : e">{{ e }}</button>
-      </div>
-      <div class="kit-pills" role="group" aria-label="Role on Riley's teams">
-        <span class="kit-label kit-pills__name">Role</span>
-        <button type="button" class="kit-pill" :aria-pressed="role === null" data-test-kit-role="all" @click="role = null">All</button>
-        <button v-for="r in ROLES" :key="r" type="button" class="kit-pill" :aria-pressed="role === r" :title="ROLE_HELP[r]" :data-test-kit-role="r" @click="role = role === r ? null : r">
-          {{ ROLE_LABEL[r] }}
-        </button>
-      </div>
-      <p class="kit-muted" role="status" aria-live="polite" data-test-kit-count>
-        {{ shown.length === all.length ? `${all.length} briefs` : `${shown.length} of ${all.length} briefs` }}<template v-if="mine.length"> · {{ mine.length }} on your account</template>
-      </p>
-    </section>
+    <FilterBar
+      v-model:query="query"
+      v-model:values="picked"
+      label="Filter the briefs"
+      placeholder="Search a resonator"
+      :groups="groups"
+      :summary="countText"
+      :search-attrs="{ 'data-test-kit-search': '' }"
+      :summary-attrs="{ 'data-test-kit-count': '', role: 'status' }" />
 
-    <p v-if="!shown.length" class="kit-card kit-text" data-test-kit-empty>
-      No brief matches<template v-if="query.trim()"> “{{ query.trim() }}”</template>.
-      <button type="button" class="kit-link" data-test-kit-clear @click="clear">Show every brief</button>
-    </p>
+    <EmptyState v-if="!shown.length" :title="`No brief matches${query.trim() ? ` “${query.trim()}”` : ''}`" compact data-test-kit-empty>
+      <template #actions><button type="button" class="plus-btn" data-test-kit-clear @click="clear">Show every brief</button></template>
+    </EmptyState>
 
     <section v-if="mine.length" aria-labelledby="kit-mine-h">
-      <h2 id="kit-mine-h" class="kit-h2">On your account</h2>
+      <SectionHead id="kit-mine-h" title="On your account" :count="mine.length" />
       <ul class="kit-grid kit-grid--tiles" data-test-kit-mine>
         <li v-for="k in mine" :key="k.name">
           <RouterLink :to="k.path" class="kit-row kit-tile" :style="{ '--kit-el': elementColor(k.element) }" :data-test-kit-row="k.slug">
@@ -55,7 +37,7 @@
     </section>
 
     <section v-if="others.length" aria-labelledby="kit-others-h">
-      <h2 id="kit-others-h" class="kit-h2">{{ mine.length ? "Not set up on your account" : "Every resonator with a brief" }}</h2>
+      <SectionHead id="kit-others-h" :title="mine.length ? 'Not set up on your account' : 'Every resonator with a brief'" :count="others.length" />
       <ul class="kit-grid kit-grid--tiles" data-test-kit-others>
         <li v-for="k in others" :key="k.name">
           <RouterLink :to="k.path" class="kit-row kit-tile" :style="{ '--kit-el': elementColor(k.element) }" :data-test-kit-row="k.slug">
@@ -72,10 +54,12 @@
       </ul>
     </section>
 
-    <p class="kit-muted" data-test-kit-source>
-      Generated from wuwa_calc at {{ KIT_INDEX._meta.wuwaCalcCommit }} on {{ KIT_INDEX._meta.generated }}. A resonator shows here once both Riley's engine
-      and this app have them.
-    </p>
+    <Fold card data-test-kit-source>
+      <p class="kit-method">
+        The briefs are built from wuwa_calc at {{ KIT_INDEX._meta.wuwaCalcCommit }}, {{ KIT_INDEX._meta.generated }}, and read against your account. A resonator shows here once both
+        wuwa_calc and this app have them.
+      </p>
+    </Fold>
   </div>
 </template>
 
@@ -95,7 +79,11 @@ import { characterShortName, elementColor, isRosterCharacter, weaponDisplayName 
 import { accountKeyOf } from "../rankings/rileyNames";
 import { ROLE_LABEL, filterKits, kitPath, kitSlug, kitsInApp, rolesOf, type KitIndexEntry, type KitRole } from "./kits";
 import { KIT_INDEX, KIT_INDEX_ENTRIES } from "./load";
+import EmptyState from "../ui/EmptyState.vue";
+import FilterBar, { type FilterGroup } from "../ui/FilterBar.vue";
+import Fold from "../ui/Fold.vue";
 import PlusPageHeader from "../ui/PlusPageHeader.vue";
+import SectionHead from "../ui/SectionHead.vue";
 import "./kits.css";
 
 useDocumentTitle(
@@ -159,4 +147,20 @@ const shown = computed(() =>
 );
 const mine = computed(() => shown.value.filter((k) => k.owned));
 const others = computed(() => shown.value.filter((k) => !k.owned));
+const countText = computed(
+  () => (shown.value.length === all.value.length ? `${all.value.length} briefs` : `${shown.value.length} of ${all.value.length} briefs`) + (mine.value.length ? ` · ${mine.value.length} on your account` : ""),
+);
+
+const ANY = "all";
+const groups = computed<FilterGroup[]>(() => [
+  { id: "element", label: "Element", all: ANY, options: [{ value: ANY, label: "All", attrs: { "data-test-kit-element": ANY } }, ...elements.value.map((e) => ({ value: e, label: e, attrs: { "data-test-kit-element": e } }))] },
+  { id: "role", label: "Role", all: ANY, options: [{ value: ANY, label: "All", attrs: { "data-test-kit-role": ANY } }, ...ROLES.map((r) => ({ value: r, label: ROLE_LABEL[r], attrs: { "data-test-kit-role": r, title: ROLE_HELP[r] } }))] },
+]);
+const picked = computed<Record<string, string>>({
+  get: () => ({ element: element.value ?? ANY, role: role.value ?? ANY }),
+  set: (v) => {
+    element.value = v.element && v.element !== ANY ? v.element : null;
+    role.value = v.role && v.role !== ANY ? (v.role as KitRole) : null;
+  },
+});
 </script>

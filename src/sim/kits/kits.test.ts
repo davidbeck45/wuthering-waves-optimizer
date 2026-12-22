@@ -86,9 +86,9 @@ describe("kit briefs (generated data)", () => {
       const casts = differsIn(kit.appKey);
       expect(new Set(kit.differs?.rows.map((r) => r.cast) ?? []), kit.name).toEqual(casts);
     }
-    // Lily's four Basic Attack stages were the 3.8 beta's until Riley's 7b4acd0 (2026-11-21); his kit is the released
+    // Lily's four Basic Attack stages were the 3.8 beta's until Riley's 7b4acd0 (2026-11-21); Riley's kit is the released
     // game's now. Lingyang's Lion Awakens is the one press left (2026-11-23): the game's table holds 99.41 % per hit
-    // before Lion's Pride, his kit 66.27 % with the inherent on top
+    // before Lion's Pride, Riley's kit 66.27 % with the inherent on top
     // Hsin's Reminiscence: Suhsin cast since Ryan's 1fd42999 (2026-12-15): the app's row is the game's 8.20 % × 5 +
     // 232.56 %, Riley's kit still runs 13.68 % × 5 + 232.56 %
     expect(kits.filter((k) => k.differs?.rows.length).map((k) => k.name).sort()).toEqual(["Hsin", "Lingyang"]);
@@ -97,7 +97,7 @@ describe("kit briefs (generated data)", () => {
   });
 
   it("names a weapon's kind by its rarity: signature, standard 5★ or 4★", () => {
-    // Riley's table tags every non-signature weapon alike since his e7a10a9 (2026-11-22), the craftable 4★ too; the
+    // Riley's table tags every non-signature weapon alike since Riley's e7a10a9 (2026-11-22), the craftable 4★ too; the
     // export reads the star rarity off the weapon's Lv90 base ATK, so Cadenza reads 4★ and Static Mist standard 5★
     // (Riley's c37c7f4 lists Lullaby and Cadenza for Lily: Static Mist went, and is read off another kit below)
     expect(file.kits.Lily!.loadouts[0]!.weapons.map((w) => [w.name, w.kind, weaponKindLabel(w.kind)])).toEqual([
@@ -190,7 +190,7 @@ describe("kit briefs (generated data)", () => {
       expect(c.means.length, c.key).toBeGreaterThan(10);
     }
     expect(rankingsPath("s6r5", ["Aemeath", "Luuk Herssen"])).toBe("/rankings#tc=s6r5&r=Aemeath,LuukHerssen");
-    expect(rankingsPath("s0r1", ["Aemeath"])).toBe("/rankings#r=Aemeath"); // his default view writes no tc=
+    expect(rankingsPath("s0r1", ["Aemeath"])).toBe("/rankings#r=Aemeath"); // Riley's default view writes no tc=
     expect(rankingsPath("s0r1", [])).toBe("/rankings");
   });
 
@@ -236,7 +236,7 @@ describe("kit briefs (generated data)", () => {
   });
 
   // Riley's lingyang.ts carries three U+FFFD replacement characters where a dash was (a mis-encoded save), and two of them
-  // sit in his sequence notes, which the brief prints: "S1: Anti-Interruption under Lion's Vigor � no stat." (2026-11-23)
+  // sit in Riley's sequence notes, which the brief prints: "S1: Anti-Interruption under Lion's Vigor � no stat." (2026-11-23)
   it("no text on the pages carries a replacement character", () => {
     expect(JSON.stringify(file).includes("\uFFFD")).toBe(false);
     const ly = (file as unknown as { kits: Record<string, { sequences: Array<{ level: number; note: string }> }> }).kits.Lingyang;
@@ -359,7 +359,7 @@ describe("the model's readings", () => {
       "Forte Heavy - Woven Fairytale: needs 300 Forte gauge, pressed short of it in 17 teams run for this page",
     ]);
     expect(t.tail).toContain("can be higher than the game allows");
-    // none since c37c7f4 (Lily's Outro was the last, on 211d7d0); a warning his engine prints again shows up here
+    // none since c37c7f4 (Lily's Outro was the last, on 211d7d0); a warning Riley's engine prints again shows up here
     expect(kits.filter((k) => k.unmet?.length).map((k) => k.name)).toEqual([]);
   });
 
@@ -371,7 +371,7 @@ describe("the model's readings", () => {
     expect(differsText(file.kits.Lily!, "Lily")).toBeNull();
     const t = differsText(beta, "Lily")!;
     expect(t.head).toBe("Riley's engine still has Lily's kit from the 3.8 beta, not the released game's.");
-    expect(t.rows[0]).toBe("Basic - Mend and Cleanse 1: hits for 74.28% in his engine, 63.62% in the released game");
+    expect(t.rows[0]).toBe("Basic - Mend and Cleanse 1: hits for 74.28% in wuwa_calc, 63.62% in the released game");
     expect(t.tail).toContain("uses the 3.8 beta numbers");
     expect(differsText({ differs: { why: "other data", rows: [{ cast: "A", calc: 10, row: "R", app: 12 }] } }, "X")!.head).toBe("Riley's engine holds other numbers for X than the released game.");
   });
@@ -417,7 +417,7 @@ describe("the model's readings", () => {
     expect(mainstatText([[4, "Crit DMG"], [3, "ATK%"], [3, "Fusion DMG"], [1, "ATK%"], [1, "ATK%"]])).toBe("4-cost Crit DMG · 3-cost ATK% + Fusion DMG · 1-cost ATK% ×2");
     expect(mainstatText([[4, "Crit Rate"], [4, "Crit DMG"], [1, "ATK%"], [1, "ATK%"], [1, "ATK%"]])).toBe("4-cost Crit Rate + Crit DMG · 1-cost ATK% ×3");
     expect(loopSentence(["Basic - A ×2", "Liberation - B ×1"])).toBe("Basic - A ×2, then Liberation - B");
-    // a build carries one main echo: his loop's one cast per possible main echo is one step, not three presses
+    // a build carries one main echo: Riley's loop's one cast per possible main echo is one step, not three presses
     expect(loopSentence(["Basic - A ×1", "Echo - X ×1", "Heavy - B ×1", "Echo - Y ×1", "Echo - Z ×1", "Echo - Other ×1"], ["X", "Y", "Z"])).toBe(
       "Basic - A, then the Echo Skill of the main echo you carry (X, Y or Z), then Heavy - B, then Echo - Other",
     );
@@ -439,7 +439,7 @@ describe("the model's readings", () => {
     expect(dpsText(99978)).toBe("100K"); // never "100.0K"
     expect(dpsText(999600)).toBe("1.00M");
     expect(dpsText(9500)).toBe("9,500");
-    // the Team Cost nearest to an account: a main DPS at S6 reads the S6 tier (R5 with an R5 weapon), a support his default
+    // the Team Cost nearest to an account: a main DPS at S6 reads the S6 tier (R5 with an R5 weapon), a support Riley's default
     expect(nearestCost(aemeath, 0, 1)).toBe("s0r1");
     expect(nearestCost(aemeath, 2, 1)).toBe("s2r1mdps");
     expect(nearestCost(aemeath, 4, 1)).toBe("s3r1mdps");
@@ -490,7 +490,7 @@ describe("buildTeamsText", () => {
     expect(buildTeamsText(30, 10, 20)).toBe("30 teams on Riley's table: main DPS in 10, support in 20");
   });
 
-  // since Riley's c37c7f4 his engine throws where a written press never comes out: Taoqi's loop on Lustrous Razor never
+  // since Riley's c37c7f4 Riley's engine throws where a written press never comes out: Taoqi's loop on Lustrous Razor never
   // reaches the Concerto its Outro needs. The Markdown brief said so; the page listed the weapon as "Also modelled" and
   // said nothing (2026-11-30)
   it("names a ladder rung Riley's engine cannot play, and the Builds card marks the weapon", () => {
@@ -507,13 +507,13 @@ describe("buildTeamsText", () => {
     expect(ladderFailedText(file.kits.Aemeath!, "Aemeath")).toBeNull();
   });
 
-  // his need can sit under the base 100 % (Taoqi 55 %, Jinhsi 66 %: the bar fills without any Energy Regen past the base);
+  // Riley's need can sit under the base 100 % (Taoqi 55 %, Jinhsi 66 %: the bar fills without any Energy Regen past the base);
   // "about 55% Energy Regen (100% is the base), met with 1 ER substat roll" read as a contradiction (2026-11-30)
   it("says a need under the base 100% needs no Energy Regen past the base", () => {
     const taoqi = file.kits.Taoqi!.loadouts[0]!;
     expect(taoqi.pick?.erNeed).toBeLessThan(100);
     expect(energyText(taoqi, 9.2)).toBe(
-      "No Energy Regen past the base 100% in that team: Riley's run fills the Liberation at about 55%. His spread still wears 1 ER substat roll of 9.2%, the fewest it carries.",
+      "No Energy Regen past the base 100% in that team: Riley's run fills the Liberation at about 55%. The spread still wears 1 ER substat roll of 9.2%, the fewest it carries.",
     );
     const calcharo = file.kits.Calcharo!.loadouts[0]!;
     expect(calcharo.pick?.erNeed).toBeGreaterThan(100);
@@ -521,8 +521,8 @@ describe("buildTeamsText", () => {
   });
 
   // Mornye's S3 on Riley's 4745416 reorders the loop (Liberation later, the same casts): the card read "S3 reorders
-  // the loop", "-0.3% team DPS over S2" and his note "the S3 rotation drops the Wide Field chain entirely", which
-  // both of his loops press. A player at S1 or S2 read it as "S3 makes Mornye worse" (2026-12-01)
+  // the loop", "-0.3% team DPS over S2" and Riley's note "the S3 rotation drops the Wide Field chain entirely", which
+  // both of Riley's loops press. A player at S1 or S2 read it as "S3 makes Mornye worse" (2026-12-01)
   it("says an order change's ladder step counts the reorder, and that a note's dropped cast is not dropped", () => {
     const mornye = file.kits.Mornye!;
     const s3 = mornye.sequences.find((s) => s.level === 3)!;
@@ -530,10 +530,10 @@ describe("buildTeamsText", () => {
     const step = ladderSteps(mornye.ladder).find((x) => x.level === 3)!.step;
     expect(orderCaveats({ ...s3, step })).toEqual([
       "Riley's kit plays this order from S3 on, so the team DPS change counts the new order as well as what S3 itself adds.",
-      "His note below says the S3 loop drops a cast; the loop his kit plays from S3 has the same casts as before, only in another order.",
+      "Riley's note below says the S3 loop drops a cast; the loop Riley's kit plays from S3 has the same casts as before, only in another order.",
     ]);
     // a loop switch that loses team DPS says the same of its loop (Suisui's S3: -4.85 % in the ladder's team on Riley's
-    // 87afee7; until his f63d70a the example was Lynae's S6 at -1.2 %, which gains 1.5 % on his 4-rotation fight)
+    // 87afee7; until Riley's f63d70a the example was Lynae's S6 at -1.2 %, which gains 1.5 % on Riley's 4-rotation fight)
     const suisui = file.kits.Suisui!;
     const s3loop = suisui.sequences.find((s) => s.level === 3)!;
     expect(s3loop.kind).toBe("loop");
