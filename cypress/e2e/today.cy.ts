@@ -319,8 +319,7 @@ describe("Today", () => {
     // the phase is not open yet: the row says when, counts down to it, and claims no reset
     cy.get('[data-test-today-cycle="matrix"]')
       .should("contain.text", "Nightmare's End")
-      .and("contain.text", "Phase 1 opens")
-      .and("contain.text", "Dec 29, 4:00 AM")
+      .and("contain.text", "Phase 1 opens Tue 4:00 AM")
       .and("contain.text", "the cycle runs through 4.4")
       .and("not.contain.text", "to reset");
     cy.get("[data-test-today-matrix-opens]").invoke("text").should("match", /^\s*5d 16h\s+to opening\s*$/);

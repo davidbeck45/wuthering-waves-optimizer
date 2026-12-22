@@ -251,6 +251,9 @@ describe("Convene tracker", () => {
 
 describe("pull advisor", () => {
   it("between banners: says so, and one button leads to who would add most; the method waits in its fold", () => {
+    // 2026-12-22 08:00 UTC+8: 3.8's second phase ended the day before on every server, 4.0 opens two hours later. (Until
+    // 4.0's banners were in, this ran on the real date and passed because the shipped banners had all ended.)
+    cy.clock(Date.UTC(2026, 11, 22, 0, 0), ["Date"]);
     interceptNews([]);
     cy.visit("/convene?tab=advisor", v3());
     cy.get("[data-test-convene-advisor-none]", { timeout: 30000 }).should("contain.text", "no running banner");

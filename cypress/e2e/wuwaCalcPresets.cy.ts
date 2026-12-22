@@ -103,7 +103,7 @@ describe("wuwa_calc stock presets", () => {
       onBeforeLoad(win) {
         win.localStorage.setItem(
           "teamRotations",
-          JSON.stringify({ teams: [], favoriteTeamIds: [], favoritePresetNames: ["wuwa_calc Aemeath S6R5 · Chisa + Denia", "wuwa_calc Aemeath S6R5 · Denia + Lynae"] }),
+          JSON.stringify({ teams: [], favoriteTeamIds: [], favoritePresetNames: ["wuwa_calc Aemeath S6R5 · Chisa + Denia", "wuwa_calc Aemeath S6R5 · Suisui + Denia"] }),
         );
       },
     });
@@ -113,14 +113,14 @@ describe("wuwa_calc stock presets", () => {
     cy.get("[data-test-team-rotations-presets-favorites-filter]").click();
     cy.get("[data-test-team-rotations-preset]").should("have.length", 2);
     cy.get('[data-test-team-rotations-preset="Aemeath · Chisa + Denia · S6R5 (wuwa_calc)"]').should("exist");
-    cy.get('[data-test-team-rotations-preset="Aemeath · Denia + Lynae · S6R5 (wuwa_calc)"]').should("exist");
+    cy.get('[data-test-team-rotations-preset="Aemeath · Suisui + Denia · S6R5 (wuwa_calc)"]').should("exist");
   });
 
   it("a starred stock team keeps its old name too, so a rollback still shows it, and an unstar stays an unstar", () => {
     const oldA = "wuwa_calc Aemeath S6R5 · Chisa + Denia";
-    const oldB = "wuwa_calc Aemeath S6R5 · Denia + Lynae";
+    const oldB = "wuwa_calc Aemeath S6R5 · Suisui + Denia";
     const newA = "Aemeath · Chisa + Denia · S6R5 (wuwa_calc)";
-    const newB = "Aemeath · Denia + Lynae · S6R5 (wuwa_calc)";
+    const newB = "Aemeath · Suisui + Denia · S6R5 (wuwa_calc)";
     const stars = (win: Window): string[] => JSON.parse(win.localStorage.getItem("teamRotations")!).favoritePresetNames;
     const openFavorites = (): void => {
       cy.get('[data-test="team-rotations-overflow-menu"]').click();
