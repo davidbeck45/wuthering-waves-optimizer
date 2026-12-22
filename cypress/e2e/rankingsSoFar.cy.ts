@@ -71,6 +71,37 @@ describe("wuwa_calc rankings: rows so far at My account (Wuthering Tools+)", () 
     cy.get(".skittle-root #teamCount").should("not.contain.text", "so far");
   });
 
+  it("a list the reader has touched keeps its rows and their order while the rest solve, the count goes on, and the end draws them all", () => {
+    cy.visit("/");
+    cy.importCharacterData(configOptimizer);
+    cy.visit("/rankings#tc=mine&own=0&m=Cartethyia", {
+      onBeforeLoad(win) {
+        // the solve holds on: on a fast machine the teams would be done before the second look
+        const Real = win.Worker;
+        win.Worker = function (this: Worker, ...args: ConstructorParameters<typeof Worker>) {
+          const worker = new Real(...args);
+          const post = worker.postMessage.bind(worker) as (...a: unknown[]) => void;
+          worker.postMessage = (...a: unknown[]) => void setTimeout(() => post(...a), 1500);
+          return worker;
+        } as unknown as typeof Worker;
+      },
+    });
+    const rows = (root: Element): string[] => [...root.querySelectorAll(".tgrid .trow[data-total]")].map((row) => row.getAttribute("data-total")!);
+    const done = (root: Element): number => Number(/^(\d+) of/.exec(root.querySelector("#loading .progress-count")?.textContent ?? "")?.[1]);
+    cy.get(".skittle-root.wt-sofar", { timeout: 90000 }).then(($root) => {
+      const root = $root[0]!;
+      root.dispatchEvent(new (root.ownerDocument.defaultView as unknown as typeof globalThis).Event("pointerdown", { bubbles: true }));
+      const before = rows(root), count = done(root);
+      expect(before.length, "rows drawn so far").to.be.greaterThan(0);
+      cy.wrap(root, { timeout: 60000 }).should(() => {
+        expect(done(root), "teams solved since").to.be.greaterThan(count + 1);
+        expect(root.classList.contains("wt-sofar"), "still solving").to.eq(true);
+        expect(rows(root), "the rows, in their order").to.deep.eq(before);
+      });
+    });
+    wholeTable();
+  });
+
   it("opens a team from the rows so far and Back returns to My account while the rest still solve", () => {
     cy.visit("/");
     cy.importCharacterData(configOptimizer);
@@ -194,6 +225,37 @@ describe("wuwa_calc rankings: rows so far at My account (Wuthering Tools+)", () 
     cy.get(".skittle-root .tgrid", { timeout: 180000 }).should("contain.text", "Cartethyia S1R1").and("not.contain.text", "Cartethyia S2R1");
     cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
     cy.location("hash").should("include", "tc=mine").and("match", /(^#|&)m=Cartethyia(&|$)/).and("not.match", TEAM_HASH);
+  });
+
+  it("a team left open before the first solve was over, the account changed: Back solves it again and the page does not hang", () => {
+    cy.visit("/");
+    cy.importCharacterData(configOptimizer);
+    cy.visit("/rankings#tc=mine&own=0&m=Cartethyia", {
+      onBeforeLoad(win) {
+        // the first pass is still out when the reader leaves, and the team's own solve when they are back
+        const Real = win.Worker;
+        win.Worker = function (this: Worker, ...args: ConstructorParameters<typeof Worker>) {
+          const worker = new Real(...args);
+          const post = worker.postMessage.bind(worker) as (...a: unknown[]) => void;
+          worker.postMessage = (...a: unknown[]) => void setTimeout(() => post(...a), 1500);
+          return worker;
+        } as unknown as typeof Worker;
+      },
+    });
+    cy.get(".skittle-root.wt-sofar .gotodetail[data-team]", { timeout: 90000 }).first().click();
+    cy.get(".skittle-root.wt-detail.wt-sofar", { timeout: 30000 }).should("exist");
+    cy.get("[data-test-nav-convene]").click();
+    cy.location("pathname", { timeout: 30000 }).should("eq", "/convene");
+    cy.window().then(dropHerSequence2);
+    cy.go("back");
+    // the first visit's boot ended on the returned page and took the team off the address: "Running Calculations 0 / 1" for good
+    cy.get("[data-test-rankings-account-moved]", { timeout: 120000 }).should("contain.text", "Your account changed");
+    cy.get(".skittle-root #loading").should("have.attr", "hidden");
+    cy.get(".skittle-root #app").should("contain.text", "Cartethyia S1").and("not.contain.text", "Cartethyia S2");
+    cy.location("hash").should("include", "tc=mine").and("match", TEAM_HASH);
+    cy.get(".skittle-root #backLink").click();
+    cy.get(".skittle-root").should("not.have.class", "wt-detail");
+    wholeTable();
   });
 
   it("a team opened from the table, the account changed, Back twice: the table at the new account, no old build", () => {

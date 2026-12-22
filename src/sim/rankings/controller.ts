@@ -1703,7 +1703,16 @@ export const ACCOUNT_MOVED_TEXT = "Your account changed: this is the team as you
  * table. Only at My account: a tier's team is the same whatever the account holds. False where there is no such team
  * (the caller reads the address as usual); the table behind catches up when Back shows it (`tableStale`).
  */
+let reopening = false;
 async function reopenAtAccount(): Promise<boolean> {
+  reopening = true;
+  try {
+    return await solveAgain();
+  } finally {
+    reopening = false;
+  }
+}
+async function solveAgain(): Promise<boolean> {
   const M = mods!.model;
   applyHashSettled();
   const p = M.hashParams() as URLSearchParams;
@@ -1720,8 +1729,12 @@ async function reopenAtAccount(): Promise<boolean> {
   overlayPhase("Solving Team…", true);
   await paint();
   await ensureBestPicks([[teamKey, members]], structuredClone(M.filters), gone);
-  // another page, another team or a filter since: that one has its own pass
-  if (gone()) return true;
+  // another page or a filter since: that one has its own pass. The address alone moved: the caller reads it
+  if (gone()) {
+    if (gen !== generation || !onScreen) return true;
+    overlayHide();
+    return false;
+  }
   M.saveSolves();
   const rows: TeamRow[] = M.solvedRows(teamKey);
   const was: string | null = M.hashTeam();
@@ -1799,8 +1812,12 @@ async function boot(): Promise<void> {
     return false;
   });
   if (!detail) await refresh();
-  M.syncHash();
-  await syncRouter();
+  // left before this first pass was over: the address belongs to another page now, or to the team being solved again
+  // (reopenAtAccount), whose code names no row yet, so writing it here took the team off the address
+  if (onScreen && !reopening) {
+    M.syncHash();
+    await syncRouter();
+  }
   const idle = (globalThis as any).requestIdleCallback ?? ((fn: () => void) => setTimeout(fn, 500));
   idle(() => { workerPool(); });
 }
