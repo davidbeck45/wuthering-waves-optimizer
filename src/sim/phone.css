@@ -2246,12 +2246,13 @@ html.wt-ai-docked #wt-app .contain {
 
 /* ---------------------------------------------------------------------------------------------
    46. /matrix on a phone (the Matrix plan, 2026-12-02; MatrixView.vue). § 33 gives every `btn-xs`, `select-xs` and
-       <summary> of a plus page a 40 px target; this page's two pickers are the `-sm` size (32 px at 100 % text), and its chips (a resonator left out, a team ruled out, a pin not honoured) are buttons of
+       <summary> of a plus page a 40 px target; this page's pickers are
+       36 px at 100 % text, and its chips (a resonator left out, a team ruled out, a pin not honoured) are buttons of
        their own. The H1 is in § 24's list: the phone header already reads "Matrix plan". */
 @media (max-width: 767px) {
-  html[data-wt-plus] [data-test-matrix] .select.select-sm {
-    height: max(40px, 2rem);
-    min-height: max(40px, 2rem);
+  html[data-wt-plus] [data-test-matrix] .select {
+    height: max(44px, 2rem);
+    min-height: max(44px, 2rem);
   }
   html[data-wt-plus] [data-test-matrix] .mx-chip {
     min-height: max(40px, 2rem);

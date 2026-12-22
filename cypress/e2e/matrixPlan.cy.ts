@@ -287,11 +287,8 @@ describe("Matrix plan (/matrix)", () => {
       cy.get("[data-test-matrix-sofar-team]").should("have.length.at.least", 1);
       cy.get('[data-test-matrix-sofar]').should("contain.text", "Not the plan yet");
       // a page of this app: /roster-value is Riley's, and leaving it while its code still loads throws there
-      cy.window().then((win) => win.document.querySelector("#app")).then(($app) => {
-        const router = ($app as unknown as { __vue_app__: { config: { globalProperties: { $router: { push(to: string): Promise<unknown> } } } } }).__vue_app__.config.globalProperties.$router;
-        return router.push("/kit").then(() => null);
-      });
-      cy.location("pathname").should("eq", "/kit");
+      cy.get('[data-test-next-links] a[href="/energy"]').click();
+      cy.location("pathname").should("eq", "/energy");
       cy.get("[data-test-matrix]").should("not.exist");
       cy.go("back");
       cy.get("[data-test-matrix]").should("exist");
