@@ -218,3 +218,10 @@ a.bf-provider:focus-visible {
     flex: 1 1 auto;
   }
 }
+
+/* a name is a link of its own, not a word in a sentence: at least 24 px for a pointer (a phone has 44, phone.css) */
+.bf-provider {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
