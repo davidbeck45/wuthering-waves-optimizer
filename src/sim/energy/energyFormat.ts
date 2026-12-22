@@ -1,6 +1,7 @@
 // Wuthering Tools+ — the energy check's words and numbers for the UI (chips, breakdown, page). Pure.
 import { fmtInt, fmtPctPoints } from "../display/format";
 import { characterShortName } from "../display/names";
+import { isGeneratedName, teamTitle } from "../display/teamName";
 import { showHave, showNeed, type EnergyStatus } from "./energyNeed";
 import type { MeasureState } from "./useEnergyNeeds";
 import { NOT_MEASURED_TEXT } from "./energyCheck";
@@ -13,6 +14,13 @@ export const intText = (n: number | null | undefined): string => fmtInt(n);
 export const energyText = (n: number): string => (Math.abs(n - Math.round(n)) < 0.05 ? String(Math.round(n)) : n.toFixed(1));
 /** one name per character on every energy surface ("Xuanling", not "Yangyang: Xuanling" beside it): display/names.ts */
 export const nameOf = (id: string): string => characterShortName(id);
+
+/** A team's heading here: wuwa_calc's imports write "Aero Rover", while the members under the heading read "Rover Aero"
+ *  (this app's name). A name the player typed stays as typed. */
+export function teamHeading(name: string | null | undefined, ids: ReadonlyArray<string | null | undefined>): string {
+  const title = teamTitle(name, ids);
+  return isGeneratedName(name) ? title.replace(/\b(Aero|Electro|Fusion|Glacio|Havoc|Spectro) Rover\b/g, "Rover $1") : title;
+}
 
 export const STATUS_LABEL: Record<EnergyStatus, string> = {
   short: "Short",

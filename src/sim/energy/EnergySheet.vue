@@ -4,7 +4,7 @@
       <header class="en-sheet__head">
         <div class="min-w-0">
           <h2 :id="titleId" class="en-sheet__title">{{ title }}</h2>
-          <p class="en-sheet__sub" :title="view.name">{{ teamTitle(view.name, view.characterIds) }}</p>
+          <p class="en-sheet__sub" :title="view.name">{{ teamHeading(view.name, view.characterIds) }}</p>
         </div>
         <form method="dialog">
           <button class="plus-btn plus-btn--ghost plus-btn--icon" aria-label="Close" data-test-energy-sheet-close autofocus @click="done"><svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18" /></svg></button>
@@ -28,8 +28,7 @@
 import { computed, onMounted, ref } from "vue";
 import { useRoute } from "vue-router";
 import EnergyBreakdown from "./EnergyBreakdown.vue";
-import { nameOf } from "./energyFormat";
-import { teamTitle } from "../display/teamName";
+import { nameOf, teamHeading } from "./energyFormat";
 import type { TeamView } from "./useEnergyNeeds";
 
 const props = defineProps<{ view: TeamView; characterId: string }>();

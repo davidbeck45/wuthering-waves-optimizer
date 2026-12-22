@@ -16,7 +16,7 @@ import { medianRoll, rotationScorer, substatWeights, type BuildScorer } from "..
 import { ENERGY_CACHE_KEY, energyCacheKey, keepable, loadEnergyCache, saveEnergyCache, type CachedMeasure } from "./energyCache";
 import { characterFloors, energySummary, measureComposition, memberChecks, memberIdOf, membersWithoutNeed, scanCandidates, type EnergyEngine, type TeamMeasure } from "./energyCheck";
 import { engineOfHeadless } from "./energyCli";
-import { kpiReading, measureNote, needLabel, stockSpreadNote, unmeasuredDetail } from "./energyFormat";
+import { kpiReading, measureNote, needLabel, stockSpreadNote, teamHeading, unmeasuredDetail } from "./energyFormat";
 import { erSignature, KIT_CONSTANT_ER, memoMenuEr, menuEnergyRegen } from "./energyHave";
 import {
   bandOf,
@@ -532,6 +532,23 @@ describe("a summary tile says only what was measured", () => {
   it("the account tile tells an engine that failed from teams it cannot read", () => {
     expect(unmeasuredDetail([{ status: "error", message: "x" }, null])).toMatch(/could not run/);
     expect(unmeasuredDetail([{ status: "notMeasured", reason: "noTeam" } as never, null])).toMatch(/compositions/);
+  });
+});
+
+describe("teamHeading", () => {
+  it("names a Rover as the members under it do, and leaves a typed name alone", () => {
+    const ids = ["Cartethyia", "Ciaccona", "RoverAeroFemale"];
+    expect(teamHeading("Cartethyia · Ciaccona + Aero Rover · S6R5 DPS · S2R1/S6R5 team (wuwa_calc)", ids)).toBe("Cartethyia · Ciaccona + Rover Aero");
+    expect(teamHeading("my Aero Rover team", ids)).toBe("my Aero Rover team");
+  });
+});
+
+// seven teams of three read "21 resonators" for the fourteen that play in them (batch 31)
+describe("energySummary", () => {
+  it("counts a resonator of two teams once", () => {
+    const check = (characterId: string) => ({ characterId, status: "ok", have: null, need: 100 }) as unknown as Parameters<typeof energySummary>[0][number]["checks"] extends Array<infer C> | null ? C : never;
+    const s = energySummary([{ checks: ["Aemeath", "Mornye", "Lynae"].map(check) }, { checks: ["Aemeath", "Chisa", "Denia"].map(check) }, { checks: null }]);
+    expect(s).toMatchObject({ teams: 3, measured: 2, members: 6, resonators: 5 });
   });
 });
 

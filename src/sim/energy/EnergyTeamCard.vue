@@ -11,7 +11,7 @@
       @click="view.checks && (chosen = !unfolded)">
       <TeamFaces class="en-card__faces" :ids="view.characterIds" :size="34" :dots="false" aria-hidden="true" />
       <span class="en-card__titles">
-        <span class="en-card__title" role="heading" aria-level="3" :title="view.name">{{ teamTitle(view.name, view.characterIds) }}</span>
+        <span class="en-card__title" role="heading" aria-level="3" :title="view.name">{{ teamHeading(view.name, view.characterIds) }}</span>
         <span v-if="view.energy" class="en-card__meta"><span class="plus-num">{{ intText(view.energy.total) }}</span> DPS in wuwa_calc on your echoes{{ stockSpreadNote(view.energy.members) }}</span>
       </span>
       <span v-if="shortCount" class="plus-tag plus-tag--error en-card__badge" data-test-energy-team-short>{{ shortCount }} short</span>
@@ -99,11 +99,10 @@ import EnergyChip from "./EnergyChip.vue";
 import EnergyMeter from "./EnergyMeter.vue";
 import ExplainButton from "../ai/explain/ExplainButton.vue";
 import { explainEnergyTeam } from "../ai/explain/explainPayloads";
-import { teamTitle } from "../display/teamName";
 import { buildTeamLinkOf } from "../teamLinks/teamLinks";
 import TeamPlusLinks from "../teamLinks/TeamPlusLinks.vue";
 import { buffCeilingNote, erBuffCeiling, type BuffCeilingNote } from "./buffCeiling";
-import { gearText, holdsBackText, intText, measureNote, meterTop, nameOf, needLabel, stockSpreadNote } from "./energyFormat";
+import { gearText, holdsBackText, intText, measureNote, meterTop, nameOf, needLabel, stockSpreadNote, teamHeading } from "./energyFormat";
 import type { TeamView } from "./useEnergyNeeds";
 import "./energy.css";
 

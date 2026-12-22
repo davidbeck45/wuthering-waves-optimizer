@@ -219,7 +219,10 @@ export function membersWithoutNeed(teams: ReadonlyArray<{ characterIds: Array<st
 export interface EnergySummary {
   teams: number;
   measured: number;
+  /** places in the measured teams: a resonator of two teams counts twice */
   members: number;
+  /** the resonators in them, each once */
+  resonators: number;
   /** members whose own build was read (a weapon equipped). The rest are measured on a stand-in, so nothing can be
    *  said of them: no all-clear without a build to compare, and no crit flag on a build that does not exist */
   built: number;
@@ -235,7 +238,8 @@ export interface EnergySummary {
 
 /** The account-wide count the /account tile and the page header read: "2 characters short on ER · 1 overcapping crit". */
 export function energySummary(teams: Array<{ checks: MemberCheck[] | null }>): EnergySummary {
-  const s: EnergySummary = { teams: teams.length, measured: 0, members: 0, built: 0, short: 0, tight: 0, ok: 0, noGate: 0, shortCharacters: [], overcapCharacters: [] };
+  const s: EnergySummary = { teams: teams.length, measured: 0, members: 0, resonators: 0, built: 0, short: 0, tight: 0, ok: 0, noGate: 0, shortCharacters: [], overcapCharacters: [] };
+  const who = new Set<string>();
   const short = new Set<string>();
   const over = new Set<string>();
   for (const t of teams) {
@@ -243,6 +247,7 @@ export function energySummary(teams: Array<{ checks: MemberCheck[] | null }>): E
     s.measured += 1;
     for (const c of t.checks) {
       s.members += 1;
+      who.add(c.characterId);
       if (c.have != null) s.built += 1;
       if (c.status === "short") (s.short += 1, short.add(c.characterId));
       else if (c.status === "tight") s.tight += 1;
@@ -251,6 +256,7 @@ export function energySummary(teams: Array<{ checks: MemberCheck[] | null }>): E
       if (c.have != null && overcapWeight(c.member) >= OVERCAP_FLAG) over.add(c.characterId);
     }
   }
+  s.resonators = who.size;
   s.shortCharacters = [...short].sort();
   s.overcapCharacters = [...over].sort();
   return s;

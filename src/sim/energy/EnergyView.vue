@@ -25,9 +25,9 @@
     <!-- the answer: who is short, who is close -->
     <section v-if="teams.length && !failure" class="plus-stack plus-stack--item" aria-label="Summary">
       <div class="plus-stats" data-test-energy-summary>
-        <StatTile label="Teams checked" :value="summary.measured" :unit="`of ${summary.teams}`" :sub="`${summary.members} resonators`" :meter="summary.measured < summary.teams ? summary.measured / summary.teams : undefined" />
+        <StatTile label="Teams checked" :value="summary.measured" :unit="`of ${summary.teams}`" :sub="`${summary.resonators} resonators`" :meter="summary.measured < summary.teams ? summary.measured / summary.teams : undefined" />
         <StatTile label="Short on Energy Regen" :value="kpiShort.value" :sub="kpiShort.sub" :tone="summary.shortCharacters.length ? 'error' : undefined" data-test-energy-kpi-short />
-        <StatTile :label="`Within ${TIGHT_MARGIN}% of their need`" :value="kpiTight.value" :sub="kpiTight.sub" :tone="tightCharacters.length ? 'warn' : undefined" data-test-energy-kpi-tight />
+        <StatTile :label="`Less than ${TIGHT_MARGIN}% to spare`" :value="kpiTight.value" :sub="kpiTight.sub" :tone="tightCharacters.length ? 'warn' : undefined" data-test-energy-kpi-tight />
         <StatTile label="Crit Rate past 100%" :value="kpiCrit.value" :sub="kpiCrit.sub" data-test-energy-kpi-crit />
       </div>
       <!-- batch 8 second check: the tiles (and the account's energy tile) count the saved teams only; a played team that is
@@ -129,7 +129,7 @@
           <div class="en-list__team">
             <TeamFaces :ids="t.characterIds" :size="32" />
             <div class="min-w-0">
-              <div class="en-list__name" :title="t.name">{{ teamTitle(t.name, t.characterIds) }}</div>
+              <div class="en-list__name" :title="t.name">{{ teamHeading(t.name, t.characterIds) }}</div>
               <div class="en-list__meta">
                 <template v-if="t.only"><span data-test-energy-play-only>Counts for {{ t.only.map(shortName).join(" and ") }} only</span> · </template>
                 <template v-if="t.energy"><span class="tabular-nums">{{ intText(t.energy.total) }}</span> DPS in wuwa_calc on your echoes</template>
@@ -148,13 +148,13 @@
               v-if="t.only"
               type="button"
               class="plus-btn"
-              :aria-label="`Count ${teamTitle(t.name, t.characterIds)} for the whole team`"
+              :aria-label="`Count ${teamHeading(t.name, t.characterIds)} for the whole team`"
               data-test-energy-play-whole
               @click="playRefused = !energy.markPlayed(t.characterIds)"
             >
               Whole team
             </button>
-            <button type="button" class="plus-btn plus-btn--ghost" :aria-label="`Remove ${teamTitle(t.name, t.characterIds)} from the teams I play`" data-test-energy-play-remove @click="playRefused = !energy.unmarkPlayed(t.characterIds)">Remove</button>
+            <button type="button" class="plus-btn plus-btn--ghost" :aria-label="`Remove ${teamHeading(t.name, t.characterIds)} from the teams I play`" data-test-energy-play-remove @click="playRefused = !energy.unmarkPlayed(t.characterIds)">Remove</button>
           </div>
         </li>
       </ul>
@@ -201,7 +201,7 @@
             <div class="en-list__team">
               <TeamFaces :ids="t.characterIds" :size="32" />
               <div class="min-w-0">
-                <div class="en-list__name" :title="t.name">{{ teamTitle(t.name, t.characterIds) }}</div>
+                <div class="en-list__name" :title="t.name">{{ teamHeading(t.name, t.characterIds) }}</div>
                 <div class="en-list__meta"><span class="tabular-nums">{{ intText(t.energy?.total) }}</span> DPS in wuwa_calc on your echoes{{ stockSpreadNote(t.energy?.members) }}</div>
               </div>
             </div>
@@ -281,10 +281,9 @@ import { useCharacterStore } from "../../stores/character";
 import EnergyChip from "./EnergyChip.vue";
 import EnergySheet from "./EnergySheet.vue";
 import EnergyTeamCard from "./EnergyTeamCard.vue";
-import { haveText, intText, kpiReading, needText, pctText, stockSpreadNote } from "./energyFormat";
+import { haveText, intText, kpiReading, needText, pctText, stockSpreadNote, teamHeading } from "./energyFormat";
 import { needsRaisedBy, type RaisedNeed } from "../echoLab/EchoLabTransducersNeedsPick";
 import { characterShortName } from "../display/names";
-import { teamTitle } from "../display/teamName";
 import { WHY_ENGINES_DIFFER } from "../display/numberBasis";
 import WorkStatus from "../display/WorkStatus.vue";
 import { checkOf, erRoll, OVERCAP_FLAG, overcapWeight, showNeed, TIGHT_MARGIN } from "./energyNeed";
