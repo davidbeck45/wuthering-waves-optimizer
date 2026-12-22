@@ -1,6 +1,6 @@
 // Wuthering Tools+: "What's new on Tools+" (src/sim/whatsNew/): the plus features by the day they reached the site, each
-// with where it is and an Open link that lands on a real page; the unseen marker (a dot on the plus pages menu, a line
-// in the menu, a card on /account) that opening the page clears; and a phone at 130 % text.
+// with where it is and an Open link; the unseen marker (a dot on the plus pages menu, a line in the menu, a card on
+// /account) that opening the page clears; and a phone at 130 % text.
 // The page's second part, "Your numbers", is whatsNewNumbers.cy.ts, and the test that opens every link is
 // whatsNewLinks.cy.ts: together they lost the renderer on GitHub's 2-core runner (2026-11-28, run 46123042574, second
 // attempt). A spec file gets a renderer of its own.

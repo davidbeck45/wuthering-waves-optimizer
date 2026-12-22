@@ -35,7 +35,7 @@ const firstPage: SheetHistory | null = typeof window === "undefined" ? null : cr
  */
 type RouterHistory = Router["options"]["history"];
 const ears = new WeakMap<RouterHistory, Set<(delta: number) => void>>();
-function onPop(history: RouterHistory, heard: (delta: number) => void): () => void {
+export function onPop(history: RouterHistory, heard: (delta: number) => void): () => void {
   let guards = ears.get(history);
   if (!guards) {
     const all = (guards = new Set<(delta: number) => void>());

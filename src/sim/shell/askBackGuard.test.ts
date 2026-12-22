@@ -2,7 +2,7 @@
 // is a section, not a <dialog>, so no close watcher takes the gesture: Back left /account for the page before).
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMemoryHistory, createRouter, type Router } from "vue-router";
-import { installAskBackGuard, installSheetBackGuard } from "./askBackGuard";
+import { installAskBackGuard, installSheetBackGuard, onPop } from "./askBackGuard";
 
 const settled = (router: Router): Promise<void> =>
   new Promise((resolve) => {
@@ -70,6 +70,21 @@ describe("Back and the Ask sheet", () => {
     const listen = vi.spyOn(other.options.history, "listen");
     for (let visit = 0; visit < 5; visit++) installAskBackGuard(other, { sheetOpen: () => false, close: () => undefined })();
     expect(listen).toHaveBeenCalledTimes(1);
+  });
+
+  it("lets go of a guard that was taken off: the one listener no longer tells it", () => {
+    const history = createMemoryHistory();
+    const stayed: number[] = [];
+    const left: number[] = [];
+    onPop(history, (delta) => stayed.push(delta));
+    const stopLeft = onPop(history, (delta) => left.push(delta));
+    history.push("/today");
+    history.go(-1);
+    stopLeft();
+    history.push("/account");
+    history.go(-1);
+    expect(stayed).toEqual([-1, -1]);
+    expect(left).toEqual([-1]);
   });
 
   it("lets a link inside the sheet navigate: only Back closes it", async () => {

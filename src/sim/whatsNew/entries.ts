@@ -280,7 +280,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
     id: "pages-load-less",
     date: "2026-12-21",
     title: "Pages load less",
-    text: "Coming back to a page could fetch 8.4 MB of pictures for a news window that stayed closed. They load only when you open that window now.",
+    text: "Coming back to the site could fetch 8.8 MB of pictures for a news window that stayed closed. They load only when you open that window now.",
     where: "Every page",
     link: "/today",
     tag: "faster",

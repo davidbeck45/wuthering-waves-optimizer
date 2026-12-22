@@ -30,12 +30,19 @@ describe("the Open links of What's new on Tools+", () => {
         // a page's chunk loads on its first visit, and the dev server builds it on demand: Teams alone can take seconds
         // the hash too: a link may open a page at a state (Team rankings at one Team Cost, `/rankings#tc=…`)
         cy.location({ timeout: 30000 }).should((loc) => expect(loc.pathname + loc.search + loc.hash, `Open → ${href}`).to.contain(href.split("?")[0]));
-        cy.get("[data-test-not-found]").should("not.exist");
         // an entry about this page itself (or its Your numbers tab) stays on it; every other link leaves it, and Back returns
         if (href.split("?")[0] === "/whats-new") {
           if (href.includes("?")) cy.go("back");
         } else {
           cy.get("[data-test-whats-new]", { timeout: 30000 }).should("not.exist");
+          // asked once the list is gone, or the list itself would answer: a page with words of its own (the hidden heading the
+          // shell puts on Ryan's pages stands on an empty one too), and neither the page for an unknown address nor the
+          // one for files that did not come
+          cy.get("[data-wt-main]", { timeout: 30000 }).should(($main) => {
+            const own = [...$main[0]!.children].filter((el) => !el.matches("[data-wt-route-h1]")).map((el) => el.textContent ?? "");
+            expect(own.join(" ").replace(/\s+/g, " ").trim().length, `${href}: words on the page`).to.be.greaterThan(40);
+          });
+          cy.get("[data-test-not-found], .wt-load-fail").should("not.exist");
           cy.go("back");
         }
         cy.location("pathname").should("eq", "/whats-new");
