@@ -226,7 +226,7 @@ export function gearSummary(rows: readonly GearRow[], n = 5): GearSummary {
 
 /** "2 of the 80 echoes your 16 damage dealers wear are in the lowest two bands (Poor roll or Below average)." */
 export function summaryLine(s: GearSummary): string {
-  if (!s.dealers) return s.leftOut.length ? "None of your set-up characters is a damage dealer the app knows, so there is no count of weak rolls: see the note below." : "None of your set-up characters wears an echo yet.";
+  if (!s.dealers) return s.leftOut.length ? "None of your set-up resonators is a damage dealer the app knows, so there is no count of weak rolls: see the note below." : "None of your set-up resonators wears an echo yet.";
   const who = `your ${s.dealers} damage dealer${s.dealers === 1 ? "" : "s"}`;
   if (!s.equipped) return `None of ${who} wears an echo yet.`;
   const of = `${s.low} of the ${s.equipped} echo${s.equipped === 1 ? "" : "es"} ${who} wear${s.dealers === 1 ? "s" : ""}`;
@@ -236,7 +236,7 @@ export function summaryLine(s: GearSummary): string {
 }
 
 /** "50 excellent · 8 good · 2 average · 0 below average · 0 poor" over the damage dealers; "" when nobody is counted (a row
- *  of zeros under "None of your set-up characters is a damage dealer…" would read as five empty bands) */
+ *  of zeros under "None of your set-up resonators is a damage dealer…" would read as five empty bands) */
 export function bandsLine(s: GearSummary): string {
   if (!s.dealers || !s.rated) return "";
   return GEAR_BANDS.map((b) => `${s.counts[b.step]} ${b.short}`).join(" · ");

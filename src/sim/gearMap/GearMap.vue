@@ -1,37 +1,25 @@
 <template>
   <section ref="root" class="gm" aria-labelledby="gm-title" data-test-gear-map :data-state="state">
-    <header class="gm-head">
-      <h2 id="gm-title" class="gm-title">Gear map</h2>
-      <p class="gm-lead">
-        Every echo your set-up characters wear, one row each, coloured by how lucky its roll is: Echo Lab's rating, the
-        same one the inventory's chips show.
-      </p>
-    </header>
-
-    <ul class="gm-legend" aria-label="What the colours and marks mean">
-      <li v-for="b in GEAR_BANDS" :key="b.step" class="gm-legend__item">
-        <span class="gm-swatch" :class="`gm-step--${b.step}`" aria-hidden="true">{{ b.letter }}</span>
-        <span>{{ b.words }}</span>
-      </li>
-      <li class="gm-legend__item">
-        <span class="gm-swatch gm-step--none" aria-hidden="true">?</span>
-        <span>No roll to rate</span>
-      </li>
-    </ul>
-    <p class="gm-muted gm-small">
-      A roll is compared with every roll an echo of its kind (set, cost, main stat) could have had, by damage on its
-      character's best rotation: Excellent beats 90 in 100 of them, Good 70, Average 40, Below average 15, Poor fewer.
-      A cell marked ? has no substat lines yet, or no build to rate it on.
-    </p>
+    <SectionHead id="gm-title" title="Gear map" sub="Every echo your resonators wear, by how lucky its roll is.">
+      <template #info>
+        <InfoPop id="gear-map" label="How a roll is rated">
+          <p>A roll is compared with every roll an echo of its kind (set, cost, main stat) could have had, by damage on the resonator's best rotation. It is Echo Lab's rating, the same one the inventory shows.</p>
+          <p class="mt-2">Excellent beats 90 in 100 of them, Good 70, Average 40, Below average 15, Poor fewer. A cell marked ? has no substat lines yet, or no build to rate it on.</p>
+        </InfoPop>
+      </template>
+      <template v-if="state === 'ready' || state === 'partial'" #actions>
+        <SegControl v-model="sort" label="Order of the rows" :options="SORTS" />
+      </template>
+    </SectionHead>
 
     <WorkStatus :busy="state === 'working'" busy-text="Echo Lab is rating your equipped echoes for the gear map." :done-text="state === 'ready' ? 'Gear map ready.' : ''" />
 
     <p v-if="state === 'idle'" class="gm-status">
-      <button type="button" class="btn btn-sm" data-test-gear-map-start @click="start">Show the gear map</button>
+      <button type="button" class="plus-btn" data-test-gear-map-start @click="start">Show the gear map</button>
       <span class="gm-muted">Echo Lab rates every equipped echo (a few seconds, the first time).</span>
     </p>
     <p v-else-if="state === 'unavailable'" class="gm-status" data-test-gear-map-unavailable>
-      Echo Lab needs a character with a weapon and five echoes to rate rolls against: build one and this map fills in.
+      Echo Lab needs a resonator with a weapon and five echoes to rate rolls against. Set one up and this map fills in.
     </p>
     <p v-else-if="state === 'working'" class="gm-status" role="status" data-test-gear-map-working>
       <span class="loading loading-spinner loading-xs" aria-hidden="true"></span>
@@ -41,76 +29,84 @@
     <template v-if="state === 'ready' || state === 'partial'">
       <div v-if="state === 'partial'" role="alert" class="gm-status" data-test-gear-map-partial>
         Echo Lab could not rate every roll ({{ progress.rated }} of {{ progress.rateable }}): the cells marked ? have no rating, so the counts below leave them out.
-        <button type="button" class="btn btn-xs" @click="q.retryRatings()">{{ TRY_AGAIN }}</button>
+        <button type="button" class="plus-btn" @click="q.retryRatings()">{{ TRY_AGAIN }}</button>
       </div>
 
-      <div class="gm-summary" data-test-gear-map-summary>
-        <p class="gm-summary__line" data-test-gear-map-count>{{ summaryLine(summary) }}</p>
-        <p v-if="bandsLine(summary)" class="gm-muted gm-summary__bands" data-test-gear-map-bands>{{ bandsLine(summary) }}</p>
-        <template v-if="summary.weakest.length">
-          <p class="gm-summary__sub">The {{ summary.weakest.length === 1 ? "weakest echo" : `${summary.weakest.length} weakest echoes` }} on your damage dealers:</p>
-          <ol class="gm-weakest" data-test-gear-map-weakest>
-            <li v-for="w in summary.weakest" :key="w.cell.echoId!">
-              <RouterLink :to="echoLink(w.cell.echoId!)" class="gm-weakest__link" :data-test-gear-map-weak="w.cell.echoId">
-                <span class="gm-swatch gm-swatch--sm" :class="`gm-step--${w.cell.step}`" aria-hidden="true">{{ w.cell.letter }}</span>
-                <span>
-                  <b>{{ echoName(w.cell.echo) }}</b> on {{ w.name }}, slot {{ w.cell.slot + 1 }}
-                  <span class="gm-muted">· {{ w.cell.chip.roll?.text }}</span>
-                </span>
-                <span aria-hidden="true">›</span>
-              </RouterLink>
+      <div class="gm-body">
+        <div class="gm-summary" data-test-gear-map-summary>
+          <p class="gm-summary__line" data-test-gear-map-count>{{ summaryLine(summary) }}</p>
+          <p v-if="bandsLine(summary)" class="gm-muted gm-summary__bands" data-test-gear-map-bands>{{ bandsLine(summary) }}</p>
+          <template v-if="summary.weakest.length">
+            <p class="gm-summary__sub">The {{ summary.weakest.length === 1 ? "weakest echo" : `${summary.weakest.length} weakest echoes` }} on your damage dealers:</p>
+            <ol class="gm-weakest" data-test-gear-map-weakest>
+              <li v-for="w in summary.weakest" :key="w.cell.echoId!">
+                <RouterLink :to="echoLink(w.cell.echoId!)" class="gm-weakest__link" :data-test-gear-map-weak="w.cell.echoId">
+                  <span class="gm-swatch gm-swatch--sm" :class="`gm-step--${w.cell.step}`" aria-hidden="true">{{ w.cell.letter }}</span>
+                  <span>
+                    <b>{{ echoName(w.cell.echo) }}</b> on {{ w.name }}, slot {{ w.cell.slot + 1 }}
+                    <span class="gm-muted">· {{ w.cell.chip.roll?.text }}</span>
+                  </span>
+                  <span aria-hidden="true">›</span>
+                </RouterLink>
+              </li>
+            </ol>
+          </template>
+        </div>
+
+        <div class="gm-map">
+          <ul class="gm-legend" aria-label="What the colours and marks mean">
+            <li v-for="b in GEAR_BANDS" :key="b.step" class="gm-legend__item">
+              <span class="gm-swatch gm-swatch--sm" :class="`gm-step--${b.step}`" aria-hidden="true">{{ b.letter }}</span>
+              <span>{{ b.words }}</span>
             </li>
-          </ol>
-        </template>
-        <p v-if="leftOutLine(summary)" class="gm-muted gm-small gm-summary__left" data-test-gear-map-left-out>{{ leftOutLine(summary) }}</p>
-      </div>
+            <li class="gm-legend__item">
+              <span class="gm-swatch gm-swatch--sm gm-step--none" aria-hidden="true">?</span>
+              <span>No roll to rate</span>
+            </li>
+          </ul>
 
-      <div class="gm-sort" role="group" aria-label="Order of the rows">
-        <span class="gm-muted">Rows:</span>
-        <button type="button" class="btn btn-xs" :class="sort === 'roster' ? 'btn-primary' : 'btn-ghost'" :aria-pressed="sort === 'roster'" data-test-gear-map-sort="roster" @click="sort = 'roster'">Roster order</button>
-        <button type="button" class="btn btn-xs" :class="sort === 'weakest' ? 'btn-primary' : 'btn-ghost'" :aria-pressed="sort === 'weakest'" data-test-gear-map-sort="weakest" @click="sort = 'weakest'">Weakest gear first</button>
+          <table class="gm-table" data-test-gear-map-table>
+            <caption class="sr-only">Gear map: each set-up resonator's five echo slots and Echo Lab's rating of each echo's roll</caption>
+            <thead class="sr-only">
+              <tr>
+                <th scope="col">Resonator</th>
+                <th v-for="n in 5" :key="n" scope="col">Slot {{ n }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in shownRows" :key="row.id" class="gm-row" :data-test-gear-map-row="row.id">
+                <th scope="row" class="gm-who">
+                  <CharacterAvatar :id="row.id" :size="28" title="" />
+                  <span class="gm-who__name">{{ row.name }}</span>
+                  <span v-if="row.role === 'support'" class="gm-who__note" data-test-gear-map-support-note>Support: rated on own damage, low marks expected</span>
+                </th>
+                <td v-for="c in row.cells" :key="c.slot" class="gm-td">
+                  <span v-if="c.step === 'empty'" class="gm-cell gm-step--empty" :aria-label="cellLabel(row.name, c)" role="img" data-test-gear-map-cell="empty"></span>
+                  <button
+                    v-else
+                    type="button"
+                    class="gm-cell"
+                    :class="`gm-step--${c.step}`"
+                    :aria-label="cellLabel(row.name, c)"
+                    :data-test-gear-map-cell="c.echoId"
+                    :data-step="c.step"
+                    :data-roll="c.chip.roll?.text ?? ''"
+                    :data-verdict="c.chip.verdictLabel"
+                    @click="openCell(row, c, $event)">
+                    {{ c.letter }}
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <p v-if="rows.length > FOLD" class="gm-fold">
+            <button type="button" class="plus-btn" :aria-expanded="unfolded" data-test-gear-map-fold @click="unfolded = !unfolded">
+              {{ unfolded ? `Show the first ${FOLD}` : `Show all ${rows.length} resonators` }}
+            </button>
+          </p>
+        </div>
       </div>
-
-      <table class="gm-table" data-test-gear-map-table>
-        <caption class="sr-only">Gear map: each set-up character's five echo slots and Echo Lab's rating of each echo's roll</caption>
-        <thead class="sr-only">
-          <tr>
-            <th scope="col">Character</th>
-            <th v-for="n in 5" :key="n" scope="col">Slot {{ n }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="row in shownRows" :key="row.id" class="gm-row" :data-test-gear-map-row="row.id">
-            <th scope="row" class="gm-who">
-              <CharacterAvatar :id="row.id" :size="28" title="" />
-              <span class="gm-who__name">{{ row.name }}</span>
-              <span v-if="row.role === 'support'" class="gm-who__note" data-test-gear-map-support-note>Support: rated on own damage, low marks expected</span>
-            </th>
-            <td v-for="c in row.cells" :key="c.slot" class="gm-td">
-              <span v-if="c.step === 'empty'" class="gm-cell gm-step--empty" :aria-label="cellLabel(row.name, c)" role="img" data-test-gear-map-cell="empty"></span>
-              <button
-                v-else
-                type="button"
-                class="gm-cell"
-                :class="`gm-step--${c.step}`"
-                :aria-label="cellLabel(row.name, c)"
-                :title="c.chip.title || c.words"
-                :data-test-gear-map-cell="c.echoId"
-                :data-step="c.step"
-                :data-roll="c.chip.roll?.text ?? ''"
-                :data-verdict="c.chip.verdictLabel"
-                @click="openCell(row, c, $event)">
-                {{ c.letter }}
-              </button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-      <p v-if="rows.length > FOLD" class="gm-fold">
-        <button type="button" class="btn btn-sm btn-ghost" :aria-expanded="unfolded" data-test-gear-map-fold @click="unfolded = !unfolded">
-          {{ unfolded ? `Show the first ${FOLD}` : `Show all ${rows.length} characters` }}
-        </button>
-      </p>
+      <p v-if="leftOutLine(summary)" class="gm-muted gm-small gm-summary__left" data-test-gear-map-left-out>{{ leftOutLine(summary) }}</p>
     </template>
 
     <dialog ref="sheet" class="gm-sheet" aria-labelledby="gm-sheet-title" data-test-gear-map-sheet @close="onSheetClose" @click="onBackdrop" @keydown.esc.prevent="closeSheet">
@@ -121,7 +117,7 @@
             <h3 id="gm-sheet-title" class="gm-sheet__title">{{ echoName(open.cell.echo) }}</h3>
             <p class="gm-muted">{{ open.name }} · slot {{ open.cell.slot + 1 }}</p>
           </div>
-          <button type="button" class="btn btn-ghost btn-square" aria-label="Close" data-test-gear-map-sheet-close @click="closeSheet">✕</button>
+          <button type="button" class="plus-btn plus-btn--ghost plus-btn--icon" aria-label="Close" data-test-gear-map-sheet-close @click="closeSheet">✕</button>
         </header>
         <dl class="gm-facts">
           <div><dt>Cost</dt><dd>{{ open.cell.cost ?? "—" }}</dd></div>
@@ -148,8 +144,8 @@
           {{ open.name }} is not a five-echo build Echo Lab can score, so it rates this echo in {{ characterName(open.cell.ratedOn.characterId) }}'s slot {{ open.cell.ratedOn.slot + 1 }}, as the inventory does.
         </p>
         <nav class="gm-links" aria-label="Open in Echo Lab">
-          <RouterLink v-if="open.cell.chip.verdictLabel" :to="echoLink(open.cell.echoId!)" class="btn btn-sm btn-primary" data-test-gear-map-sheet-echo-lab>Open this echo in Echo Lab ›</RouterLink>
-          <RouterLink to="/echo-lab?tab=farm" class="btn btn-sm" data-test-gear-map-sheet-farm>Farm next: the best farm for every slot ›</RouterLink>
+          <RouterLink v-if="open.cell.chip.verdictLabel" :to="echoLink(open.cell.echoId!)" class="plus-btn plus-btn--primary" data-test-gear-map-sheet-echo-lab>Open in Echo Lab</RouterLink>
+          <RouterLink to="/echo-lab?tab=farm" class="plus-btn" data-test-gear-map-sheet-farm>Where to farm next</RouterLink>
         </nav>
       </div>
     </dialog>
@@ -163,6 +159,9 @@
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from "vue";
 import { TRY_AGAIN } from "../display/terms";
 import { useRouter } from "vue-router";
+import InfoPop from "../ui/InfoPop.vue";
+import SectionHead from "../ui/SectionHead.vue";
+import SegControl from "../ui/SegControl.vue";
 import CharacterAvatar from "../display/CharacterAvatar.vue";
 import WorkStatus from "../display/WorkStatus.vue";
 import { characterName, echoName, lineText, mainLabel, setLabel } from "../echoLab/echoLabView";
@@ -236,6 +235,10 @@ const workingText = computed(() => {
 });
 
 const sort = ref<GearSort>("roster");
+const SORTS = [
+  { value: "roster" as const, label: "Roster order", attrs: { "data-test-gear-map-sort": "roster" } },
+  { value: "weakest" as const, label: "Weakest first", attrs: { "data-test-gear-map-sort": "weakest" } },
+];
 const unfolded = ref(false);
 const shownRows = computed(() => {
   const sorted = sortGearRows(rows.value, sort.value);
@@ -280,19 +283,24 @@ if (router) onBeforeUnmount(installSheetBackGuard(router, { sheetOpen: () => ope
   padding: 0.9rem;
   min-width: 0;
 }
-.gm-title {
-  font-size: 1.1rem;
-  font-weight: 700;
-}
-.gm-lead {
-  margin-top: 0.2rem;
-  font-size: 0.875rem;
-}
 .gm-muted {
-  color: oklch(var(--bc) / 0.78);
+  color: oklch(var(--bc) / 0.72);
 }
 .gm-small {
   font-size: 0.8rem;
+}
+.gm-body {
+  display: grid;
+  gap: 0.5rem 2rem;
+}
+.gm-map {
+  min-width: 0;
+}
+@media (min-width: 1280px) {
+  .gm-body {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    align-items: start;
+  }
 }
 .gm-legend {
   display: flex;
@@ -349,17 +357,6 @@ if (router) onBeforeUnmount(installSheetBackGuard(router, { sheetOpen: () => ope
 .gm-weakest__link:focus-visible {
   background: oklch(var(--b2));
 }
-.gm-sort {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.35rem;
-  margin: 0.5rem 0;
-  font-size: 0.8rem;
-}
-.gm-sort .btn {
-  min-height: 2.75rem;
-}
 .gm-table {
   width: 100%;
   /* a wide screen: cells a thumb's width, not a fifth of the page */
@@ -389,7 +386,7 @@ if (router) onBeforeUnmount(installSheetBackGuard(router, { sheetOpen: () => ope
   white-space: normal;
   font-size: 0.75rem;
   font-weight: 400;
-  color: oklch(var(--bc) / 0.78);
+  color: oklch(var(--bc) / 0.72);
 }
 .gm-summary__left {
   margin-top: 0.4rem;
@@ -540,7 +537,7 @@ button.gm-cell:focus-visible {
 }
 .gm-facts dt {
   font-size: 0.75rem;
-  color: oklch(var(--bc) / 0.78);
+  color: oklch(var(--bc) / 0.72);
 }
 .gm-facts dd {
   font-weight: 600;
@@ -557,9 +554,6 @@ button.gm-cell:focus-visible {
   flex-wrap: wrap;
   gap: 0.5rem;
   margin-top: 0.9rem;
-}
-.gm-links .btn {
-  min-height: 2.75rem;
 }
 @media (prefers-reduced-motion: no-preference) {
   .gm-cell {
