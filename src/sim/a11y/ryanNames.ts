@@ -75,6 +75,14 @@ function label(el: Element, name: string): boolean {
   el.setAttribute(OURS, "");
   return true;
 }
+/** The name itself, whatever a label around the control says (see the selection boxes). */
+function own(el: Element, name: string): boolean {
+  if (!name || el.getAttribute("aria-label") === name) return false;
+  if (el.hasAttribute("aria-label") && !el.hasAttribute(OURS)) return false;
+  el.setAttribute("aria-label", name);
+  el.setAttribute(OURS, "");
+  return true;
+}
 function pressed(el: Element): void {
   // only on a button we named: Ryan's own buttons keep whatever he says
   if (!el.hasAttribute(OURS)) return;
@@ -159,6 +167,18 @@ export function patchNames(doc: Document): number {
     box.setAttribute("aria-hidden", "true");
     box.setAttribute(OURS, "");
     n++;
+  }
+  // the selection box on each echo and saved team: Ryan's label around it names an echo by its id ("Select echo
+  // 8l4lj0p1ac") and a screen reader said only "checkbox" (a11y-12). The echo's own name and cost, the team's own name
+  for (const box of all("input[data-test-echo-select]")) {
+    const tile = box.closest(".echo__item-wrap");
+    const echo = text(tile?.querySelector(".font-bold.truncate"));
+    const cost = text(tile?.querySelector(".echo__item__image + .badge"));
+    if (own(box, echo && `Select ${echo}${/^[134]$/.test(cost) ? `, cost ${cost}` : ""}`)) n++;
+  }
+  for (const box of all("input[data-test-team-select]")) {
+    const team = box.getAttribute("data-test-team-select")?.trim();
+    if (own(box, team ? `Select ${team}` : "")) n++;
   }
   // Updates' search box
   for (const box of all("[data-test-updates-search]")) if (label(box, "Search updates")) n++;

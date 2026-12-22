@@ -42,6 +42,14 @@ afterEach(() => {
 const name = (sel: string): string | null => document.querySelector(sel)!.getAttribute("aria-label");
 
 describe("patchNames", () => {
+  it("names the selection box of an echo and of a saved team (a11y-12)", () => {
+    document.body.innerHTML = `<div class="echo__item-wrap"><label aria-label="Select echo 8l4l"><input type="checkbox" data-test-echo-select="8l4l"></label>
+      <div class="echo__item__image"></div><span class="badge">4</span><span class="font-bold truncate">Reminiscence: Fleurdelys</span></div>
+      <label aria-label="Select team My team"><input type="checkbox" data-test-team-select="My team"></label>`;
+    patchNames(document);
+    const names = Array.from(document.querySelectorAll("input")).map((b) => b.getAttribute("aria-label"));
+    expect(names).toEqual(["Select Reminiscence: Fleurdelys, cost 4", "Select My team"]);
+  });
   it("names the calculator's Forte sliders and icon buttons from the row's skill", () => {
     patchNames(document);
     expect(name("[data-test-workspace-forte-slider=basic]")).toBe("Basic Attack level");

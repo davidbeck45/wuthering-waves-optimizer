@@ -2,13 +2,13 @@
   <!-- A native modal <dialog> like ConfirmDialog / AppChooserModal: ToastLayer re-teleports toasts into it, Esc and
   the backdrop close it. -->
   <Teleport to="body">
-    <dialog ref="dialogEl" class="modal ai-settings modal-bottom sm:modal-middle" data-test-ai-settings-dialog @close="onDialogClose" @keydown.stop>
+    <dialog ref="dialogEl" class="modal ai-settings modal-bottom sm:modal-middle" aria-labelledby="wt-ai-settings-title" data-test-ai-settings-dialog @close="onDialogClose" @keydown.stop>
       <div class="ai-settings__box modal-box flex max-h-[90dvh] w-full flex-col gap-0 p-0 sm:max-w-lg">
         <header class="flex shrink-0 items-center gap-2 border-b border-base-300 px-5 py-3.5">
           <span class="inline-flex size-7 items-center justify-center rounded-lg bg-primary/15 text-primary" aria-hidden="true">
             <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 7a4 4 0 11-3.9 4.9L4 19v2h3v-2h2v-2h2l1.1-1.1A4 4 0 0115 7z" /></svg>
           </span>
-          <h3 class="flex-1 text-lg font-semibold">AI settings</h3>
+          <h3 id="wt-ai-settings-title" class="flex-1 text-lg font-semibold">AI settings</h3>
           <button type="button" class="btn btn-ghost btn-sm btn-circle" aria-label="Close" data-test-ai-settings-close @click="close">✕</button>
         </header>
 
@@ -34,7 +34,7 @@
               </span>
             </div>
             <p v-if="testResult" class="mt-2 text-sm" :class="testResult.ok ? 'text-success' : 'text-error'" role="status" data-test-ai-key-test-result>
-              {{ testResult.ok ? `The key works — ${testResult.model} is available.` : testResult.error.message }}
+              {{ testResult.ok ? `The key works: ${testResult.model} is available.` : testResult.error.message }}
             </p>
 
             <form class="mt-3 flex gap-2" autocomplete="off" @submit.prevent="saveKey">
@@ -122,7 +122,7 @@
                   data-test-ai-budget
                   @change="setBudget(($event.target as HTMLInputElement).value)" />
               </label>
-              <span class="text-xs leading-relaxed text-base-content/60">Claude asks before a chat goes past it. A soft limit — Anthropic's spend limit on your key is the hard one.</span>
+              <span class="text-xs leading-relaxed text-base-content/60">Claude asks before a chat goes past it. The spend limit on your key at Anthropic is the one that always holds.</span>
             </div>
           </section>
         </div>
@@ -132,7 +132,7 @@
         </footer>
       </div>
       <form method="dialog" class="modal-backdrop">
-        <button>close</button>
+        <button tabindex="-1" aria-hidden="true">close</button>
       </form>
     </dialog>
   </Teleport>
@@ -155,7 +155,7 @@ const FEATURES: Array<{ id: AiFeature; label: string }> = [
   { id: "explain", label: "Explain buttons" },
   { id: "vision", label: "Reading screenshots" },
 ];
-const EFFORT_LABELS: Record<AiEffort, string> = { low: "Low — quick", medium: "Medium", high: "High", xhigh: "Extra high", max: "Max — slowest" };
+const EFFORT_LABELS: Record<AiEffort, string> = { low: "Low (quick)", medium: "Medium", high: "High", xhigh: "Extra high", max: "Max (slowest)" };
 
 const ai = useAiSettings();
 const settings = computed(() => ai.settings.value);
