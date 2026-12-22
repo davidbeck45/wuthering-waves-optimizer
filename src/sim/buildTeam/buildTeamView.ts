@@ -374,7 +374,7 @@ export function runSummary(r: BuildTeamResult): string {
   const obj = r.objectiveKind === "team" ? "the team's own rotation" : "each member's best rotation";
   const orders = r.ordersTried > 1 ? `${r.ordersTried} priority orders tried` : "one priority order";
   const swaps = r.swaps.length ? `${r.swaps.length} swap${r.swaps.length > 1 ? "s" : ""} between members` : "no swap improved it";
-  return `Scored on ${obj} · ${orders} · ${swaps} · ${(r.ms / 1000).toFixed(1)} s`;
+  return `Scored on ${obj} · ${orders} · ${swaps} · ${(r.ms / 1000).toFixed(1)}s`;
 }
 
 /** What the ticked builds change, said before the figure (batch 21 teamtools-02): a review whose ticked builds all wear

@@ -60,7 +60,9 @@
           <SegControl v-model="teamFilter" label="Which of your teams" :options="teamOptions" />
         </template>
       </SectionHead>
-      <div class="en-grid">
+      <!-- a visit whose measurements are kept draws the list once, in its order (perf-10: the cards changed places) -->
+      <SkelRows v-if="!settled && !order.length && opening" :rows="Math.min(teams.length, 4)" height="16rem" />
+      <div v-else class="en-grid">
         <EnergyTeamCard v-for="t in shownTeams" :key="t.id" :view="t" :expanded="t.id === focusTeam" :page-failed="!!failure" @retry="energy.measure(t.characterIds, { force: true })" />
       </div>
       <button v-if="filteredTeams.length > TEAM_LIMIT" type="button" class="plus-btn self-start" data-test-energy-teams-more @click="showAllTeams = !showAllTeams">
@@ -244,6 +246,11 @@
   </div>
 </template>
 
+<script lang="ts">
+/** the last order of the saved teams in this tab: a return to the page opens in it */
+let keptOrder: string[] = [];
+</script>
+
 <script setup lang="ts">
 // Wuthering Tools+ — /energy: the energy check for every saved team (src/sim/energy/). Measures on open (kept in
 // localStorage per account and engine commit, so a revisit is instant), the per-character ER floor, and an opt-in scan
@@ -264,6 +271,7 @@ import RunStatus, { type RunState } from "../ui/RunStatus.vue";
 import SectionHead from "../ui/SectionHead.vue";
 import SegControl from "../ui/SegControl.vue";
 import StatTile from "../ui/StatTile.vue";
+import SkelRows from "../ui/SkelRows.vue";
 import TeamFaces from "../ui/TeamFaces.vue";
 import WorkFailed from "../ui/WorkFailed.vue";
 import { useDocumentTitle } from "../../composables/useDocumentTitle";
@@ -332,10 +340,15 @@ const rankOf = (t: TeamView): number => {
 };
 const deficitOf = (t: TeamView): number => (t.checks ?? []).reduce((n, c) => n + c.short, 0);
 const settled = computed(() => energy.havesReady.value && teams.value.every((t) => t.state && t.state.status !== "loading" && (t.state.status !== "ok" || t.checks)));
-const order = ref<string[]>([]);
+const order = ref<string[]>(keptOrder);
+/** the first moments of a visit: kept measurements are read back in this time, a new check may take longer */
+const opening = ref(true);
+const openingTimer = setTimeout(() => (opening.value = false), 8000);
+onBeforeUnmount(() => clearTimeout(openingTimer));
 watchEffect(() => {
   if (!settled.value) return;
   order.value = [...teams.value].sort((a, b) => rankOf(a) - rankOf(b) || deficitOf(b) - deficitOf(a)).map((t) => t.id);
+  keptOrder = order.value;
 });
 // Wuthering Tools+ palette ("Energy check: <team>"): /energy?team=<saved team id> lists every team and, once they are
 // measured and sorted, scrolls to that one. Read from the route, not once: the palette run from /energy itself only
@@ -477,6 +490,12 @@ const raisesText = (list: readonly RaisedNeed[]): string =>
 .en-play__toggle[aria-pressed="true"] {
   border-color: oklch(var(--p) / 0.6);
   background: oklch(var(--p) / 0.14);
+}
+/* the names arrive after the count: their room is there from the start (perf-10) */
+@media (max-width: 767px) {
+  [data-test-energy-summary] :deep(.plus-stat__sub) {
+    min-height: 2.8em;
+  }
 }
 .en-grid {
   display: grid;

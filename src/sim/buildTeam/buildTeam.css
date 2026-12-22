@@ -565,6 +565,7 @@ html[data-theme-style="light"] .bt-delta--down {
   color: oklch(var(--bc) / 0.72);
 }
 .bt-num__v {
+  line-height: 2.1rem;
   font-size: 1.2rem;
   font-weight: 700;
   color: oklch(var(--bc) / 0.7);
@@ -1007,4 +1008,13 @@ html[data-theme-style="light"] .bt-savebar__warn {
     padding-right: 0.25rem;
   }
   /* the page's last card clears the fixed bar and the Ask button above it through phone.css § 16 (--plus-bar-h) */
+}
+/* a 360 px phone at 130 % text has room for three names or three portraits: the names stay */
+@media (max-width: 399.98px) {
+  .bt .bt-switch .plus-seg__item > :first-child:not(.truncate) {
+    display: none;
+  }
+  .bt .bt-switch .plus-seg__item > .truncate {
+    max-width: 100%;
+  }
 }

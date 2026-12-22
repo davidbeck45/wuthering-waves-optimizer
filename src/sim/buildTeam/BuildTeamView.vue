@@ -301,7 +301,7 @@ const savedText = computed(() => {
   const a = applied.value;
   if (!a || !team.value) return "";
   const where = [team.value.id ? `pinned in “${teamTitle(team.value.name, memberIds.value)}”` : "", a.activated.length ? "made active" : ""].filter(Boolean).join(" and ");
-  return `${where ? `${where[0]!.toUpperCase()}${where.slice(1)}.` : ""}${a.undoInMemoryOnly ? " Undo lasts until you leave this page: this browser would not store it." : ""}`.trim();
+  return `${where ? `Now ${where}.` : ""}${a.undoInMemoryOnly ? " Undo lasts until you leave this page: this browser would not store it." : ""}`.trim();
 });
 
 const stepIndex = computed(() => (phase.value === "running" ? 1 : phase.value === "result" ? 2 : 0));

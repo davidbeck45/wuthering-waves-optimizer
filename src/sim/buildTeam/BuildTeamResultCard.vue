@@ -45,10 +45,13 @@
         <li v-for="(n, i) in notes" :key="i" :class="`bt-note--${n.tone}`">{{ n.text }}</li>
       </ul>
 
-      <p v-if="!outcome.after.kept" class="bt-changes" data-test-build-team-changes>{{ changesText }}</p>
-      <div class="bt-tiles">
-        <BuildTeamEchoTile v-for="(p, i) in outcome.after.picks" :key="p.echo.echoId" :echo="p.echo" :slot="i" :source="p.source" :worn-by="p.wornBy" :shared-with="p.sharedWith" :character-id="outcome.characterId" />
-      </div>
+      <!-- five echoes that stay as they are wait behind a line; a build that changes some shows them -->
+      <p v-if="changed" class="bt-changes" data-test-build-team-changes>{{ changed }} of {{ outcome.after.picks.length }} echoes change</p>
+      <component :is="changed ? 'div' : Fold" :title="changed ? undefined : fresh ? 'The new build, not ticked' : 'The same echoes as today'">
+        <div class="bt-tiles">
+          <BuildTeamEchoTile v-for="(p, i) in outcome.after.picks" :key="p.echo.echoId" :echo="p.echo" :slot="i" :source="p.source" :worn-by="p.wornBy" :shared-with="p.sharedWith" :character-id="outcome.characterId" />
+        </div>
+      </component>
 
       <div v-if="buffNames.length" class="bt-buffs">
         <span class="bt-buffs__k">Switched on (was not set)</span>
@@ -84,6 +87,7 @@
 import { computed } from "vue";
 import CharacterAvatar from "../display/CharacterAvatar.vue";
 import { characterDisplayName, characterShortName } from "../display/names";
+import Fold from "../ui/Fold.vue";
 import BuildTeamEchoTile from "./BuildTeamEchoTile.vue";
 import { memberAfter, shortfallText, type MemberOutcome } from "./buildTeam";
 import type { MemberPlan } from "./rileyPlan";
@@ -113,12 +117,9 @@ const buffPart = computed(() => {
   if (Math.abs(buff) < 0.0005) return "";
   return `${buff > 0 ? "+" : "−"}${Math.abs(buff * 100).toFixed(1)}% of it from buffs switched on`;
 });
-/** what the build changes, before its five echoes */
-const changesText = computed(() => {
-  const picks = props.outcome.after?.picks ?? [];
-  const fresh = picks.filter((x) => x.source !== "own").length;
-  return fresh ? `${fresh} of ${picks.length} echoes change` : "The same echoes as today";
-});
+/** how many echoes this card's build changes; 0 while it is not ticked (the member then keeps today's) */
+const fresh = computed(() => (props.outcome.after?.picks ?? []).filter((x) => x.source !== "own").length);
+const changed = computed(() => (props.outcome.after?.kept ? 0 : fresh.value));
 const objectiveLabel = computed(() => {
   const o = props.outcome.objective;
   if (!o) return "their rotation";
