@@ -22,3 +22,10 @@
 .page-convene .opacity-70 {
   opacity: max(0.7, var(--wt-muted));
 }
+
+/* states-05: the line under a field that was typed past what the odds take (ConvenePlus.vue puts it into the field's label) */
+.page-convene .convene-limit {
+  margin-top: 0.25rem;
+  font-size: var(--plus-fs-small);
+  color: var(--wt-text-wa);
+}

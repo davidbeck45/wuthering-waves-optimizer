@@ -2,7 +2,7 @@
   <!-- Wuthering Tools+: the plus section of /convene — one hook line in upstream's ConveneView.vue. The Simulator tab
        is upstream's page untouched (the rule at the bottom hides it while another tab is open). -->
   <section
-    class="wtplus-convene w-full px-4 md:px-6 lg:px-10 pt-4 text-base-content"
+    class="wtplus-convene plus-surface w-full px-4 md:px-6 lg:px-10 pt-4 text-base-content"
     :class="tab === 'simulator' ? 'pb-0' : 'pb-16'"
     :data-wtplus-convene-tab="tab"
     data-test-convene-plus>
@@ -19,41 +19,41 @@
       <button
         v-if="liveChip"
         type="button"
-        class="ml-auto inline-flex items-center gap-2 rounded-full border border-base-content/10 bg-base-200/60 px-3 py-1 text-xs text-base-content/80 hover:bg-base-200 max-sm:w-full max-sm:justify-center"
+        class="plus-btn ml-auto max-sm:w-full"
         data-test-convene-live-chip
         @click="setTab('banners')">
-        <span class="relative flex size-2"><span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-60"></span><span class="relative inline-flex size-2 rounded-full bg-success"></span></span>
-        <span class="font-medium">{{ liveChip.label }}</span>
-        <span class="text-base-content/50">·</span>
-        <span class="tabular-nums">{{ liveChip.left }} left</span>
+        <span class="size-2 rounded-full bg-success" aria-hidden="true"></span>
+        <span>{{ liveChip.label }}</span>
+        <span class="plus-num font-normal">{{ liveChip.left }} left</span>
       </button>
     </div>
 
     <div v-if="tab === 'simulator'" class="mt-3 flex flex-wrap items-center gap-2 text-sm" data-test-convene-sim-strip>
       <template v-if="simPools.length">
-        <span class="text-base-content/80">Your pity, from your imported history:</span>
+        <span class="text-base-content/80">Fill in your pity:</span>
         <button
           v-for="p in simPools"
           :key="p.poolType"
           type="button"
-          class="btn btn-xs h-auto min-h-7 py-1 normal-case font-normal border-base-content/10 bg-base-200/70 hover:bg-base-300"
+          class="plus-btn"
           :data-test-convene-sim-fill="p.poolType"
           @click="fillFromPool(p)">
           <span class="font-medium">{{ p.pool.short }}</span>
           <span class="tabular-nums">{{ p.pity5 }}{{ p.pity5LowerBound ? "+" : "" }}/{{ p.pool.hardPity5 }}</span>
-          <span v-if="p.guaranteed" class="badge badge-success badge-xs">guaranteed</span>
-          <span class="text-primary">→ simulator</span>
+          <span v-if="p.guaranteed" class="plus-tag plus-tag--ok">guaranteed</span>
         </button>
       </template>
-      <button v-else type="button" class="link link-hover text-base-content/80" data-test-convene-sim-import @click="setTab('pulls')">
-        Fill the pity below from your Convene history — import it under My pulls ▸
-      </button>
+      <button v-else type="button" class="plus-btn" data-test-convene-sim-import @click="setTab('pulls')">Import my pulls to fill in my pity</button>
+      <span v-if="amounts.typed.value" class="inline-flex items-center gap-1 text-base-content/70">
+        Your amounts are kept in this browser.
+        <button type="button" class="plus-btn plus-btn--ghost" data-test-convene-odds-clear @click="amounts.clear()">Clear</button>
+      </span>
     </div>
-    <div v-if="tab === 'simulator' && notice" class="alert mt-3 py-2 text-sm bg-primary/10 border-primary/30" role="status" data-test-convene-prefill-note>
-      <svg viewBox="0 0 24 24" class="size-4 shrink-0 text-primary" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6" /></svg>
-      <span>{{ notice }}</span>
-      <button type="button" class="btn btn-ghost btn-xs" aria-label="Dismiss" @click="notice = null">✕</button>
-    </div>
+    <Notice v-if="tab === 'simulator' && notice" class="mt-3" tone="ok" :title="notice" dismissible role="status" data-test-convene-prefill-note @dismiss="notice = null" />
+    <!-- under the field that was typed past what the odds take (../odds.ts) -->
+    <Teleport v-if="limitAt && amounts.limited.value" :to="limitAt">
+      <span class="convene-limit" role="status" data-test-convene-odds-limit>{{ amounts.limited.value.text }}</span>
+    </Teleport>
 
     <ConvenePullsTab v-if="tab === 'pulls'" class="mt-6" @prefill="applyPrefill" @go="setTab" />
     <ConveneBannersTab v-else-if="tab === 'banners'" class="mt-6" />
@@ -62,18 +62,21 @@
 </template>
 
 <script setup lang="ts">
-import { computed, defineAsyncComponent, nextTick, onMounted, ref, watch } from "vue";
+import { computed, defineAsyncComponent, nextTick, onMounted, ref, shallowRef, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useDocumentTitle } from "../../../composables/useDocumentTitle";
 import type { ConveneMode } from "../../../convene/simulateConvene";
 import type { PoolPity } from "../pity";
 import { CONVENE_TABS, type ConveneTab } from "../prefs";
 import { useBannerFeed, useConveneHistory, useConvenePrefs, useLiveBanners, useNow } from "./useConvene";
-import { fmtDuration } from "./format";
+import { fmtDuration } from "../../display/format";
 import type { ConvenePrefillRequest } from "./types";
 import { poolPrefillRequest } from "./prefill";
 import { scrollBehavior } from "../../a11y/shellA11y"; // smooth unless the system asks for less motion
 import SegControl from "../../ui/SegControl.vue";
+import Notice from "../../ui/Notice.vue";
+import { useOddsAmounts } from "./useOddsAmounts";
+import type { OddsEvent, OddsTopUp } from "../odds";
 
 // the three plus tabs load on first open — the Simulator tab stays as light as upstream's page
 const ConvenePullsTab = defineAsyncComponent(() => import("./ConvenePullsTab.vue"));
@@ -88,6 +91,45 @@ const simGuaranteed = defineModel<boolean>("guaranteed", { required: true });
 const simOwned = defineModel<number>("owned", { required: true });
 /** copies − 1 */
 const simTarget = defineModel<number>("target", { required: true });
+// what the player types there: held inside what the odds can walk, and kept in this browser
+const typedAstrite = defineModel<number>("astrite", { required: true });
+const typedLunite = defineModel<number>("lunite", { required: true });
+const typedWishes = defineModel<number>("wishes", { required: true });
+const typedDays = defineModel<number>("days", { required: true });
+const typedSubscription = defineModel<boolean>("subscription", { required: true });
+const typedRunsFantasies = defineModel<number>("runsFantasies", { required: true });
+const typedRunsTower = defineModel<number>("runsTower", { required: true });
+const typedRunsWastes = defineModel<number>("runsWastes", { required: true });
+const typedEvents = defineModel<OddsEvent[]>("events", { required: true });
+const typedTopUps = defineModel<OddsTopUp[]>("topUps", { required: true });
+const amounts = useOddsAmounts({
+  astrite: typedAstrite,
+  lunite: typedLunite,
+  wishes: typedWishes,
+  days: typedDays,
+  subscription: typedSubscription,
+  runsFantasies: typedRunsFantasies,
+  runsTower: typedRunsTower,
+  runsWastes: typedRunsWastes,
+  events: typedEvents,
+  topUps: typedTopUps,
+});
+/** the label of the field `amounts.limited` names, in Ryan's page below */
+const LIMIT_INPUT: Record<string, string> = {
+  astrite: "[data-test-convene-astrite]",
+  lunite: "[data-test-convene-lunite]",
+  wishes: "[data-test-convene-wishes]",
+  days: "[data-test-convene-days]",
+  runsFantasies: "[data-test-convene-runs-fantasies]",
+  runsTower: "[data-test-convene-runs-tower]",
+  runsWastes: "[data-test-convene-runs-wastes]",
+  event: "[data-test-convene-event-astrite]",
+  topUp: 'label[class*="sm:w-28"] input[type="number"]',
+};
+const limitAt = shallowRef<Element | null>(null);
+watch(amounts.limited, (l) => {
+  limitAt.value = l ? (document.querySelectorAll(`.page-convene ${LIMIT_INPUT[l.field]}`)[l.index]?.closest("label") ?? null) : null;
+});
 
 // one name per view at every width (batch 21, ryan-rest-09: the phone said "Odds · Pulls · Banners · Advisor", the
 // desktop "Simulator · My pulls · Banners · Pull advisor"); the page under the first is headed "Convene odds"

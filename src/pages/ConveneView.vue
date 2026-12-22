@@ -1,6 +1,6 @@
 <template>
   <Nav cur-page="convene" :disable-mobile-nav="true"></Nav>
-  <ConvenePlus v-model:mode="mode" v-model:pity="startingPity" v-model:guaranteed="guaranteedNextFeatured" v-model:owned="currentOwnedIndex" v-model:target="targetIndex" /><!-- Wuthering Tools+: My pulls · Banners · Pull advisor tabs (src/sim/convene/ui) -->
+  <ConvenePlus v-model:mode="mode" v-model:pity="startingPity" v-model:guaranteed="guaranteedNextFeatured" v-model:owned="currentOwnedIndex" v-model:target="targetIndex" v-model:astrite="astrite" v-model:lunite="lunite" v-model:wishes="extraWishes" v-model:days="daysUntilPull" v-model:subscription="dailiesLuniteSubscription" v-model:runs-fantasies="runsFantasiesThousandGateways" v-model:runs-tower="runsTowerOfAdversity" v-model:runs-wastes="runsWhimperingWastes" v-model:events="eventAstriteRows" v-model:top-ups="topUpLines" /><!-- Wuthering Tools+: My pulls · Banners · Pull advisor tabs (src/sim/convene/ui) -->
   <div class="page-convene w-full px-4 py-6 md:px-6 lg:px-10 text-base-content">
     <header v-if="isV3" class="mb-8 max-w-4xl flex flex-col gap-3" data-test-convene-intro>
       <h1 class="text-2xl md:text-3xl font-semibold">{{ t("convene.title") }}</h1>

@@ -125,6 +125,7 @@ export const STORAGE_RULES: readonly StorageRule[] = [
   { key: "wtplus:convene:prefs", area: "local", fate: "stays", backup: "preference", why: "Convene's server region and options" },
   { key: "wtplus:echoLab:tunerBudget", area: "local", fate: "stays", backup: "preference", why: "the Tuners and Echo EXP typed into the budget planner: a planner input, read from no build" },
   { key: "wtplus:echoLab:rerollLog", area: "local", fate: "goes", backup: "account", why: "the Transducer re-rolls you logged: what the game showed, what you kept, and what each measured against the chances shown" },
+  { key: "wtplus:convene:odds", area: "local", fate: "goes", backup: "preference", why: "the Astrite, Lunite, wishes, days, events and top-ups typed into Convene's odds" },
   { key: "wtplus:endgame:prefs", area: "local", fate: "stays", backup: "preference", why: "Endgame's server region and clock options" },
   { key: "wtplus:inventory:sort", area: "local", fate: "stays", backup: "preference", why: "the inventory's plus sort" },
   { key: "wtplus:myRankings:prefs", area: "local", fate: "stays", backup: "preference", why: "My rankings' investment and sort" },

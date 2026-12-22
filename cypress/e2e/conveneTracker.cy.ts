@@ -138,6 +138,29 @@ describe("Convene tracker", () => {
     });
   });
 
+  it("holds an amount past what the odds can walk, keeps the amounts over a reload, and clears them", () => {
+    interceptNews([]);
+    cy.visit("/convene", v3());
+    // 160,000,000 (a few zeros too many) walked a million wishes 20,000 times on the page's own thread and never came back
+    cy.get("[data-test-convene-astrite]").clear().type("160000000", { delay: 0 }).should("have.value", "999999");
+    cy.get("[data-test-convene-odds-limit]").should("contain.text", "0 to 999,999");
+    cy.get("[data-test-convene-astrite]").clear().type("32000", { delay: 0 });
+    cy.get("[data-test-convene-odds-limit]").should("not.exist");
+    cy.get("[data-test-convene-days]").clear().type("21", { delay: 0 });
+    cy.contains(".page-convene button", "Add event").click();
+    cy.get("[data-test-convene-event-name]").type("Anniversary", { delay: 0 });
+    cy.get("[data-test-convene-event-astrite]").clear().type("800", { delay: 0 });
+    cy.window().should((win) => expect(win.localStorage.getItem("wtplus:convene:odds")).to.contain('"astrite":800'));
+    cy.reload();
+    cy.get("[data-test-convene-astrite]").should("have.value", "32000");
+    cy.get("[data-test-convene-days]").should("have.value", "21");
+    cy.get("[data-test-convene-event-astrite]").should("have.value", "800");
+    cy.get("[data-test-convene-odds-clear]").click();
+    cy.get("[data-test-convene-astrite]").should("have.value", "0");
+    cy.get("[data-test-convene-event-astrite]").should("not.exist");
+    cy.window().should((win) => expect(win.localStorage.getItem("wtplus:convene:odds")).to.equal(null));
+  });
+
   it("says plainly when the link has expired and stops asking", () => {
     let calls = 0;
     cy.intercept("POST", GACHA_API, (req) => {
