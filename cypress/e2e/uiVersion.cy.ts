@@ -85,6 +85,7 @@ describe("UI version (v3 default, classic opt-in)", () => {
       cy.get("[data-test-update-banner-changelog]").click();
       cy.get("[data-test-whats-new-v3-modal]").should("have.attr", "open");
       cy.get("[data-test-whats-new-use-classic]").should("exist");
+      cy.get("[data-test-whats-new-v3-modal] img").should("have.length.greaterThan", 0);
     }
   });
 });

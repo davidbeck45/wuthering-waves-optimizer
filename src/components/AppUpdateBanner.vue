@@ -40,11 +40,11 @@
     </div>
   </div>
 
+  <!-- Wuthering Tools+: no :lazy="false" here, so the closed dialog has no pictures to download (8.8 MB, on every page) -->
   <AppModal
     ref="whatsNewRef"
     :title="t('banner.title')"
     box-class="max-w-4xl"
-    :lazy="false"
     data-test-whats-new-v3-modal>
     <p class="text-sm opacity-70 mt-1">
       {{ t("banner.intro") }}

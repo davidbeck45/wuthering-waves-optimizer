@@ -52,18 +52,11 @@ describe("shell", () => {
     cy.visit("/today", v3());
     cy.get("[data-test-today]").should("be.visible");
     cy.wait(1500);
-    // none, or one: on GitHub's 2-core runner a single picture was fetched once before the closed dialog's display:none
-    // had applied under `vite dev` (run 46123042574, second attempt; never here). What this guards against fetched them all
-    cy.then(() => expect(fetched, "What's new pictures on a cold load").to.be.at.most(1));
-    // Electron never fetches lazy images, so the count above can't fail on its own: what keeps Chromium from fetching
-    // them is the closed dialog being display:none (phone.css § 18; at opacity 0 inside the viewport it loaded ~5 MB)
+    // the closed dialog has no content at all (AppUpdateBanner.vue without :lazy="false"): nothing to fetch. That the
+    // pictures are there once it is opened: uiVersion.cy.ts and tests/components/AppUpdateBanner.test.ts
+    cy.then(() => expect(fetched, "What's new pictures on a cold load").to.eq(0));
     cy.get("[data-test-whats-new-v3-modal]").should("not.have.attr", "open");
-    cy.get("[data-test-whats-new-v3-modal]").should("have.css", "display", "none");
-    cy.get("[data-test-whats-new-v3-modal]").then(($d) => ($d[0] as HTMLDialogElement).showModal());
-    cy.get("[data-test-whats-new-v3-modal]").should("not.have.css", "display", "none").and("have.attr", "open");
-    // (lazy images wait on rendering frames, which headless Electron doesn't run: that they load once the dialog is
-    // open was checked in Chromium with shot.mjs — every picture decoded)
-    cy.get("[data-test-whats-new-v3-modal] img").should("have.length.greaterThan", 0);
+    cy.get("[data-test-whats-new-v3-modal] img").should("not.exist");
   });
 
   it("welcomes a first-time visitor on the calculator until they dismiss it", () => {
