@@ -27,7 +27,7 @@
         <span class="bt-delta" :class="`bt-delta--${tone}`" data-test-build-team-delta>{{ delta }}</span>
       </div>
       <p class="bt-nums__unit">
-        avg damage on {{ objectiveLabel }}<template v-if="buffPart"> · {{ buffPart }}</template>
+        Average damage on {{ objectiveLabel }}<template v-if="buffPart">, {{ buffPart }}</template>
       </p>
 
       <div class="bt-er-line" :class="`bt-er-line--${band}`" data-test-build-team-er-line :data-band="band">
@@ -36,7 +36,7 @@
         <span>
           Energy Regen <b class="tabular-nums">{{ pctText(outcome.after.menuEr) }}</b><span v-if="kitNote" :title="kitNote.long" data-test-build-team-er-kit> ({{ kitNote.short }})</span>
           <template v-if="outcome.erFloor != null"> · need <span class="whitespace-nowrap">{{ pctText(outcome.erFloor) }}</span></template>
-          <template v-else> · no floor</template>
+          <template v-else> · no need set</template>
         </span>
         <span v-if="outcome.before.menuEr != null && Math.abs((outcome.before.menuEr ?? 0) - (outcome.after.menuEr ?? 0)) > 0.05" class="bt-er-line__was">was {{ pctText(outcome.before.menuEr) }}</span>
       </div>
@@ -45,6 +45,7 @@
         <li v-for="(n, i) in notes" :key="i" :class="`bt-note--${n.tone}`">{{ n.text }}</li>
       </ul>
 
+      <p v-if="!outcome.after.kept" class="bt-changes" data-test-build-team-changes>{{ changesText }}</p>
       <div class="bt-tiles">
         <BuildTeamEchoTile v-for="(p, i) in outcome.after.picks" :key="p.echo.echoId" :echo="p.echo" :slot="i" :source="p.source" :worn-by="p.wornBy" :shared-with="p.sharedWith" :character-id="outcome.characterId" />
       </div>
@@ -111,6 +112,12 @@ const buffPart = computed(() => {
   const buff = b.withRunBuffs / b.value - 1;
   if (Math.abs(buff) < 0.0005) return "";
   return `${buff > 0 ? "+" : "−"}${Math.abs(buff * 100).toFixed(1)}% of it from buffs switched on`;
+});
+/** what the build changes, before its five echoes */
+const changesText = computed(() => {
+  const picks = props.outcome.after?.picks ?? [];
+  const fresh = picks.filter((x) => x.source !== "own").length;
+  return fresh ? `${fresh} of ${picks.length} echoes change` : "The same echoes as today";
 });
 const objectiveLabel = computed(() => {
   const o = props.outcome.objective;

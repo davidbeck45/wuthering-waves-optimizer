@@ -2,11 +2,10 @@
   <Nav cur-page="build-team" :disable-mobile-nav="true"></Nav>
   <div class="bt plus-page" data-test-build-team :data-phase="phase">
     <PlusPageHeader title="Build my team" :intro="mode === 'account' ? ACCOUNT_INTRO : TEAM_INTRO" class="bt-head">
-      <template #badge><span class="bt-tag">from your echoes</span></template>
       <template #nav>
-        <nav class="bt-mode" aria-label="What to build" data-test-build-team-mode>
-          <RouterLink to="/build-team" class="bt-mode__btn" :class="{ 'bt-mode__btn--on': mode === 'team' }" :aria-current="mode === 'team' ? 'page' : undefined" data-test-build-team-mode-team>One team</RouterLink>
-          <RouterLink :to="{ path: '/build-team', query: { mode: 'account' } }" class="bt-mode__btn" :class="{ 'bt-mode__btn--on': mode === 'account' }" :aria-current="mode === 'account' ? 'page' : undefined" data-test-build-team-mode-account>Whole account</RouterLink>
+        <nav class="plus-seg" aria-label="What to build" data-test-build-team-mode>
+          <RouterLink to="/build-team" class="plus-seg__item" :aria-current="mode === 'team' ? 'page' : undefined" data-test-build-team-mode-team>One team</RouterLink>
+          <RouterLink :to="{ path: '/build-team', query: { mode: 'account' } }" class="plus-seg__item" :aria-current="mode === 'account' ? 'page' : undefined" data-test-build-team-mode-account>Whole account</RouterLink>
         </nav>
       </template>
       <template v-if="team && mode === 'team'" #below>
@@ -30,15 +29,18 @@
     />
     <BuildAccountPanel v-if="mode === 'account'" />
 
-    <div v-if="mode === 'team' && error && phase !== 'error'" role="alert" class="alert alert-warning mb-3 text-sm" data-test-build-team-error>{{ error }}</div>
+    <Notice v-if="mode === 'team' && error && phase !== 'error'" tone="warn" :summary="error" role="alert" class="mb-4" data-test-build-team-error />
     <div v-if="mode === 'team' && only && team && phase !== 'pick'" role="status" class="bt-only" data-test-build-team-only>
       <span v-if="memberSlots.length > 1">Re-gearing only <b>{{ shortName(only) }}</b>: teammates keep the echoes they wear. This is the run behind My account's "With what you own" figure.</span>
       <!-- a character in no team you can field: a team of one, nobody else to keep or build -->
       <span v-else>Re-gearing <b>{{ shortName(only) }}</b> on their own (in no team you can field). This is the run behind My account's "With what you own" figure.</span>
-      <button v-if="memberSlots.length > 1" type="button" class="btn btn-ghost btn-xs" :disabled="phase === 'running'" data-test-build-team-whole @click="wholeTeam">Build the whole team</button>
+      <button v-if="memberSlots.length > 1" type="button" class="plus-btn" :disabled="phase === 'running'" data-test-build-team-whole @click="wholeTeam">Build the whole team</button>
     </div>
 
-    <BuildTeamPicker v-if="mode === 'team' && phase === 'pick'" :teams="teamStore.teams" :characters="characterStore.characters" />
+    <div v-if="mode === 'team' && phase === 'pick'" class="plus-stack">
+      <BuildTeamChooser v-if="!noEchoes" :teams="teamStore.teams" :characters="characterStore.characters" />
+      <BuildTeamPicker :teams="teamStore.teams" :characters="characterStore.characters" />
+    </div>
 
     <template v-else-if="mode === 'team' && team">
       <!-- the team -->
@@ -47,18 +49,18 @@
           <CharacterAvatar v-for="id in memberIds" :id="id" :key="id" :size="40" />
         </div>
         <div class="bt-team__text">
-          <PresetNameLabel v-if="team.id" :name="team.name" source="yours" :owned="ownedKeys" :max-chips="2" />
+          <PresetNameLabel v-if="team.id" :name="team.name" :owned="ownedKeys" :max-chips="2" />
           <span v-else class="bt-team__name">{{ team.name }}</span>
           <div class="bt-team__chips">
-            <span class="bt-chip" :class="team.id ? 'bt-chip--saved' : 'bt-chip--adhoc'">{{ team.id ? `Saved team · ${team.actions?.length ?? 0} actions` : "Not a saved team" }}</span>
+            <span class="bt-chip" :class="team.id ? 'bt-chip--saved' : 'bt-chip--adhoc'">{{ team.id ? `Saved team, ${team.actions?.length ?? 0} actions` : "Not a saved team" }}</span>
             <span v-if="plans?.riley" class="bt-chip bt-chip--riley" data-test-build-team-riley :title="`wuwa_calc team ${plans.riley.teamKey}, solved at your account's sequences, weapons and echoes`">
-              wuwa_calc · your echoes · {{ fmtInt(plans.dpsMine) }} DPS
+              {{ fmtInt(plans.dpsMine) }} DPS today in wuwa_calc
             </span>
             <span v-else-if="plans?.rileyNote" class="bt-chip bt-chip--muted" data-test-build-team-riley-note>{{ plans.rileyNote }}</span>
           </div>
           <p v-if="plans?.riley && plans.rileyWarning" class="bt-team__warning" role="note" data-test-build-team-riley-warning>{{ plans.rileyWarning }}</p>
         </div>
-        <RouterLink to="/build-team" class="btn btn-ghost btn-sm bt-team__change" data-test-build-team-change>Change team</RouterLink>
+        <RouterLink to="/build-team" class="plus-btn bt-team__change" data-test-build-team-change>Change team</RouterLink>
       </section>
 
       <!-- loading the plan -->
@@ -67,18 +69,16 @@
           <div class="flex items-center gap-3"><span class="skeleton size-11 rounded-full"></span><span class="skeleton h-4 w-28 rounded"></span></div>
           <span class="skeleton h-3 w-3/4 rounded"></span><span class="skeleton h-3 w-2/3 rounded"></span><span class="skeleton h-3 w-1/2 rounded"></span>
         </div>
-        <p class="bt-grid__note">Asking wuwa_calc for its pick at your account…</p>
+        <p class="bt-grid__note">Working out the best sets and stats for each resonator…</p>
       </section>
 
-      <section v-else-if="phase === 'error'" class="bt-card bt-fatal" role="alert" data-test-build-team-fatal>
-        <p class="font-semibold">Something went wrong</p>
-        <p class="text-sm opacity-80">{{ error }}</p>
-        <div class="mt-3 flex flex-wrap gap-2">
-          <button v-if="error === STALE_TAB_ERROR" type="button" class="btn btn-primary btn-sm" data-test-build-team-reload @click="reloadPage">Reload page</button>
-          <button v-else type="button" class="btn btn-primary btn-sm" data-test-build-team-retry @click="retry">{{ TRY_AGAIN }}</button>
-          <RouterLink to="/build-team" class="btn btn-ghost btn-sm">Pick another team</RouterLink>
-        </div>
-      </section>
+      <Notice v-else-if="phase === 'error'" tone="error" title="This team could not be built." :summary="error ?? ''" role="alert" data-test-build-team-fatal>
+        <template #actions>
+          <button v-if="error === STALE_TAB_ERROR" type="button" class="plus-btn plus-btn--primary" data-test-build-team-reload @click="reloadPage">Reload page</button>
+          <button v-else type="button" class="plus-btn plus-btn--primary" data-test-build-team-retry @click="retry">{{ TRY_AGAIN }}</button>
+          <RouterLink to="/build-team" class="plus-btn">Choose another team</RouterLink>
+        </template>
+      </Notice>
 
       <!-- step 1: the plan -->
       <template v-if="phase === 'plan' && plans">
@@ -101,23 +101,24 @@
             @update:er-floor="(v: number | null) => (erFloors[slot] = v)" />
         </section>
 
-        <section class="bt-options" data-test-build-team-options>
-          <h2 class="bt-h2">Options</h2>
+        <section class="mt-4" data-test-build-team-options>
+          <Fold title="Options" :note="optionsNote" card>
           <div class="bt-options__grid">
             <label class="bt-opt"><input v-model="options.useSets" type="checkbox" class="toggle toggle-sm toggle-primary" data-test-build-team-opt="useSets" /><span><b>The plan's sets</b><small>Only echoes of each member's planned Sonata sets.</small></span></label>
-            <label class="bt-opt"><input v-model="options.useMainStats" type="checkbox" class="toggle toggle-sm toggle-primary" data-test-build-team-opt="useMainStats" /><span><b>The plan's main stats</b><small>Per cost, only the main stats the plan wears; relaxed automatically when your echoes can't fill it.</small></span></label>
+            <label class="bt-opt"><input v-model="options.useMainStats" type="checkbox" class="toggle toggle-sm toggle-primary" data-test-build-team-opt="useMainStats" /><span><b>The plan's main stats</b><small>Per cost, only the main stats the plan wears; eased when your echoes can't fill it.</small></span></label>
             <label class="bt-opt"><input v-model="options.keepMainEcho" type="checkbox" class="toggle toggle-sm toggle-primary" data-test-build-team-opt="keepMainEcho" /><span><b>Keep current main echoes</b><small>Each member keeps the main echo they wear.</small></span></label>
-            <label class="bt-opt"><input v-model="options.takeFromOthers" type="checkbox" class="toggle toggle-sm toggle-warning" data-test-build-team-opt="takeFromOthers" /><span><b>Take echoes other characters wear</b><small>{{ wornOutsideCount }} echoes are worn by characters outside this team. Off: they stay out of the search. On: a build may share them (nothing is taken off anyone).</small></span></label>
+            <label class="bt-opt"><input v-model="options.takeFromOthers" type="checkbox" class="toggle toggle-sm toggle-warning" data-test-build-team-opt="takeFromOthers" /><span><b>Take echoes other characters wear</b><small>{{ wornOutsideCount }} echoes are worn by characters outside this team. Off: they are left alone. On: a build may share them, and nothing is taken off anyone.</small></span></label>
             <label class="bt-opt"><input v-model="options.tryAllOrders" type="checkbox" class="toggle toggle-sm toggle-primary" data-test-build-team-opt="tryAllOrders" /><span><b>Try every priority order</b><small>When members compete for the same echoes, all six orders are tried and the best team kept.</small></span></label>
           </div>
+          </Fold>
         </section>
 
         <div ref="actionsBar" class="bt-actions wt-plus-bar">
-          <button type="button" class="btn btn-primary" :disabled="!runnable" data-test-build-team-run @click="build">
+          <button type="button" class="plus-btn plus-btn--primary bt-actions__run" :disabled="!runnable" data-test-build-team-run @click="build">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-5" aria-hidden="true"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z" stroke-linejoin="round" /></svg>
             Build from my echoes
           </button>
-          <span class="bt-actions__hint text-xs opacity-65">{{ only ? `Only ${shortName(only)}; teammates keep their echoes.` : `Priority order: ${order.map((s) => shortName(team!.characterIds[s]!)).join(" → ")}.` }} Nothing is saved until you review it.</span>
+          <span class="bt-actions__hint plus-section-sub">{{ only ? `Only ${shortName(only)}; teammates keep their echoes.` : `Picks in this order: ${order.map((s) => shortName(team!.characterIds[s]!)).join(", ")}.` }} Nothing is saved until you press Save.</span>
         </div>
       </template>
 
@@ -125,7 +126,7 @@
       <section v-else-if="phase === 'running'" class="bt-card bt-run" aria-live="polite" data-test-build-team-running>
         <div class="bt-section-head">
           <h2 class="bt-h2">Building…</h2>
-          <button type="button" class="btn btn-sm" data-test-build-team-cancel @click="cancel">Cancel</button>
+          <button type="button" class="plus-btn" data-test-build-team-cancel @click="cancel">Cancel</button>
         </div>
         <ul class="bt-run__list">
           <li v-for="slot in prioritySlots" :key="slot" class="bt-run__row" :data-test-build-team-progress="team.characterIds[slot]">
@@ -140,7 +141,7 @@
             </div>
           </li>
         </ul>
-        <p class="text-xs opacity-60">Runs in the optimizer's workers (Settings › Preferences sets how many); the page stays usable.</p>
+        <p class="plus-section-sub">Settings › Preferences sets how much of this computer it uses.</p>
       </section>
 
       <!-- step 3: result -->
@@ -165,12 +166,12 @@
               {{ compactNum(plans.dpsMine) }} → <template v-if="rileyAfter != null">{{ compactNum(rileyAfter) }}</template><span v-else-if="rileyAfterBusy" class="loading loading-dots loading-xs align-middle"></span><template v-else>—</template>
             </span>
             <span v-if="rileyAfter != null" class="bt-delta" :class="`bt-delta--${deltaTone(plans.dpsMine, rileyAfter)}`">{{ deltaText(plans.dpsMine, rileyAfter) }}</span>
-            <span class="bt-kpi__s">team DPS in Riley's engine with the ticked builds</span>
+            <span class="bt-kpi__s">team DPS with the ticked builds</span>
           </div>
           <div v-if="plans?.dpsHigh" class="bt-kpi" data-test-build-team-high>
             <span class="bt-kpi__k">Gap to High Invest</span>
             <span class="bt-kpi__v tabular-nums">{{ highGap }}</span>
-            <span class="bt-kpi__s">wuwa_calc's High Invest reference build: {{ compactNum(plans.dpsHigh) }} DPS</span>
+            <span class="bt-kpi__s">wuwa_calc's High Invest build: {{ compactNum(plans.dpsHigh) }} DPS</span>
           </div>
           <p v-if="changeNote" class="bt-summary__change" data-test-build-team-change-note>{{ changeNote.text }}</p>
           <p class="bt-summary__line">{{ runSummary(result) }}</p>
@@ -190,21 +191,16 @@
             @update:save="(v: boolean) => (saveSlots[slot] = v)" />
         </section>
 
-        <div v-if="applied" role="status" class="alert alert-success mt-3 text-sm" data-test-build-team-saved>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-5 shrink-0" aria-hidden="true"><path d="M5 12l5 5 9-10" stroke-linecap="round" stroke-linejoin="round" /></svg>
-          <span>
-            Saved {{ applied.created.length }} build{{ applied.created.length === 1 ? "" : "s" }}<template v-if="team.id">, pinned in “{{ teamTitle(team.name, memberIds) }}”</template><template v-if="applied.activated.length"> and made active</template>.
-            <template v-if="applied.undoInMemoryOnly"> Undo lasts until you leave this page (this browser would not store it).</template>
-          </span>
-          <RouterLink to="/teams" class="btn btn-sm">Open Teams</RouterLink>
-        </div>
+        <Notice v-if="applied" tone="ok" role="status" class="mt-4" :title="`Saved ${applied.created.length} build${applied.created.length === 1 ? '' : 's'}`" :summary="savedText" data-test-build-team-saved>
+          <template #actions><RouterLink to="/teams" class="plus-btn">Open Teams</RouterLink></template>
+        </Notice>
         <!-- the same team on the other team pages (batch 21 S5): practise it on the cue card, check its Energy, its buffs -->
         <TeamPlusLinks :character-ids="memberIds" :team-id="team.id || null" omit="build" links-only class="mt-4" />
       </template>
 
       <!-- the save bar: sticky on a phone -->
       <div v-if="(phase === 'result' && result) || undoLive" ref="saveBar" class="bt-savebar wt-plus-bar" data-test-build-team-savebar>
-        <button v-if="undoLive" type="button" class="btn btn-ghost btn-sm" data-test-build-team-undo @click="onUndo">
+        <button v-if="undoLive" type="button" class="plus-btn" data-test-build-team-undo @click="onUndo">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-4" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3" stroke-linecap="round" stroke-linejoin="round" /></svg>
           Undo last build
         </button>
@@ -217,8 +213,8 @@
             <input v-model="makeActive" type="checkbox" class="checkbox checkbox-sm" data-test-build-team-make-active />
             <span>Also make active</span>
           </label>
-          <button type="button" class="btn btn-ghost btn-sm" data-test-build-team-rebuild @click="backToPlan">Change plan</button>
-          <button type="button" class="btn btn-primary btn-sm" :disabled="!toSave.length || !!applied" data-test-build-team-save @click="onSave">
+          <button type="button" class="plus-btn" data-test-build-team-rebuild @click="backToPlan">Change plan</button>
+          <button type="button" class="plus-btn plus-btn--primary bt-savebar__save" :disabled="!toSave.length || !!applied" data-test-build-team-save @click="onSave">
             {{ applied ? "Saved" : toSave.length ? (changeNote?.saveLabel ?? `Save ${toSave.length} team build${toSave.length === 1 ? "" : "s"}`) : "Nothing to save" }}
           </button>
         </template>
@@ -246,12 +242,15 @@ import CharacterAvatar from "../display/CharacterAvatar.vue";
 import PresetNameLabel from "../display/PresetNameLabel.vue";
 import { characterDisplayName, characterShortName } from "../display/names";
 import { teamTitle } from "../display/teamName";
+import BuildTeamChooser from "./BuildTeamChooser.vue";
 import BuildTeamPicker from "./BuildTeamPicker.vue";
 import BuildTeamPlanCard from "./BuildTeamPlanCard.vue";
 import BuildTeamResultCard from "./BuildTeamResultCard.vue";
 import BuildTeamSwitch from "./BuildTeamSwitch.vue";
 import PlusPageHeader from "../ui/PlusPageHeader.vue";
 import EmptyState from "../ui/EmptyState.vue";
+import Fold from "../ui/Fold.vue";
+import Notice from "../ui/Notice.vue";
 import { OWN_ENGINE, TRY_AGAIN } from "../display/terms";
 import TeamPlusLinks from "../teamLinks/TeamPlusLinks.vue";
 import { memberAfter, menuErPercent, teamSlotRotation } from "./buildTeam";
@@ -262,10 +261,8 @@ import { onAccountAdopted } from "../storage/crossTabSync";
 import { usePlusBar } from "../shell/plusBar";
 import "./buildTeam.css";
 
-const TEAM_INTRO =
-  "Re-gear a whole team from the echoes you own: wuwa_calc's pick at your account for each member (sets, main echo, main stats, the Energy Regen their loop needs), this app's optimizer on your inventory, never one echo twice.";
-const ACCOUNT_INTRO =
-  "Gear several teams at once from one echo inventory, so no echo is worn by two characters: each member gets the optimizer's best build from what higher teams left, then a contested echo goes to whoever gains more weighted team damage.";
+const TEAM_INTRO = "The best builds for a team from the echoes you own, with no echo used twice.";
+const ACCOUNT_INTRO = "Builds for several teams at once from the echoes you own, so no two resonators wear the same one.";
 
 // "Whole account" (?mode=account): its own panel, loaded when asked for
 const BuildAccountPanel = defineAsyncComponent(() => import("./account/BuildAccountPanel.vue"));
@@ -298,6 +295,15 @@ const makeActive = ref(false);
 const shown = ref(0);
 const currentEr = ref<Array<number | null>>([]);
 
+/** what the closed Options line says: how many of the five are on */
+const optionsNote = computed(() => `${[options.useSets, options.useMainStats, options.keepMainEcho, options.takeFromOthers, options.tryAllOrders].filter(Boolean).length} of 5 on`);
+const savedText = computed(() => {
+  const a = applied.value;
+  if (!a || !team.value) return "";
+  const where = [team.value.id ? `pinned in “${teamTitle(team.value.name, memberIds.value)}”` : "", a.activated.length ? "made active" : ""].filter(Boolean).join(" and ");
+  return `${where ? `${where[0]!.toUpperCase()}${where.slice(1)}.` : ""}${a.undoInMemoryOnly ? " Undo lasts until you leave this page: this browser would not store it." : ""}`.trim();
+});
+
 const stepIndex = computed(() => (phase.value === "running" ? 1 : phase.value === "result" ? 2 : 0));
 const memberSlots = computed(() => (team.value?.characterIds ?? []).map((id, i) => (id ? i : -1)).filter((i) => i >= 0));
 const memberIds = computed(() => memberSlots.value.map((i) => team.value!.characterIds[i]!) );
@@ -321,7 +327,7 @@ const shortName = (id: string): string => characterShortName(id) || characterDis
 function objectiveOf(slot: number): string {
   if (!team.value) return "";
   const rot = teamSlotRotation(team.value, slot);
-  return rot ? `Their part of the team rotation · ${rot.actions.length} actions` : "Their best rotation (as roster rankings picks it)";
+  return rot ? `Their part of the team rotation, ${rot.actions.length} actions` : "Their best rotation";
 }
 const currentMainEcho = (slot: number): string | null => characterStore.characters?.[team.value?.characterIds[slot] ?? ""]?.mainEcho?.echo ?? null;
 

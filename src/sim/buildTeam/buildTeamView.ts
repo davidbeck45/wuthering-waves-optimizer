@@ -302,7 +302,7 @@ export function resultNotes(m: MemberOutcome, plan: MemberPlan | undefined): Arr
   if (teammates) out.push({ tone: "info", text: teammates });
   out.push(...teamBuffNotes(m));
   if (b && m.erFloor != null && b.menuEr != null && buysErFloor(m) && lower) {
-    out.push({ tone: "info", text: `Today's build is ${(m.erFloor - b.menuEr).toFixed(1)} points short of the ${pctText(m.erFloor)} Energy Regen this loop needs: the new build pays for that ER with a little damage.` });
+    out.push({ tone: "info", text: `Today's build is ${(m.erFloor - b.menuEr).toFixed(1)} points short of the ${pctText(m.erFloor)} Energy Regen this rotation needs: the new build pays for that ER with a little damage.` });
   }
   if (m.erUnreachable && m.erFloor != null) out.push({ tone: "error", text: `No build${m.constraints?.allowedSets ? " of these sets" : ""} reaches ${pctText(m.erFloor)} Energy Regen with the echoes this run can use. This build has the most ER found; damage decided between builds with the same ER.` });
   else if (m.erMet === false && m.erFloor != null) out.push({ tone: "error", text: `Short of ${pctText(m.erFloor)} Energy Regen on the character screen: the search counted a buff that isn't always on and read this build as meeting it. A build with more ER may exist.` });

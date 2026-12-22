@@ -1187,15 +1187,6 @@ html[data-theme-style="light"] [data-test-workspace-forte-details] > img {
     position: absolute;
     inset: -0.75rem -0.2rem;
   }
-  a[data-test-rotation-open-cue].btn,
-  a[data-test-rotation-open-timeline].btn,
-  [data-test-energy-filter].btn,
-  [data-test-energy-team-filter].btn,
-  [data-test-energy-rescan].btn,
-  [data-test-energy-scan-cancel].btn {
-    height: 2rem;
-    min-height: 2rem;
-  }
 }
 
 /* ---------------------------------------------------------------------------------------------

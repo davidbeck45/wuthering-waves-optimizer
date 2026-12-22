@@ -293,7 +293,7 @@ html[data-theme-style="light"] .ba-member[data-kept="yes"] .ba-member__note--fai
   .ba-weight__k {
     white-space: normal;
   }
-  .ba-move .btn-xs {
+  .ba-move .plus-btn {
     width: 40px;
     height: 40px;
     min-height: 40px;

@@ -8,10 +8,10 @@
         <div class="bt-card__role">{{ role }}</div>
       </div>
       <div v-if="count > 1" class="bt-move" role="group" :aria-label="`Priority of ${name}`">
-        <button type="button" class="btn btn-ghost btn-xs btn-square" :disabled="priority === 1" :aria-label="`Move ${name} up`" data-test-build-team-move-up @click="$emit('move', -1)">
+        <button type="button" class="plus-btn plus-btn--ghost plus-btn--icon" :disabled="priority === 1" :aria-label="`Move ${name} up`" data-test-build-team-move-up @click="$emit('move', -1)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="size-4" aria-hidden="true"><path d="M6 15l6-6 6 6" stroke-linecap="round" stroke-linejoin="round" /></svg>
         </button>
-        <button type="button" class="btn btn-ghost btn-xs btn-square" :disabled="priority === count" :aria-label="`Move ${name} down`" data-test-build-team-move-down @click="$emit('move', 1)">
+        <button type="button" class="plus-btn plus-btn--ghost plus-btn--icon" :disabled="priority === count" :aria-label="`Move ${name} down`" data-test-build-team-move-down @click="$emit('move', 1)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="size-4" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" /></svg>
         </button>
       </div>
@@ -20,7 +20,7 @@
     <div class="bt-plan__source">
       <span class="bt-chip" :class="`bt-chip--${plan.source}`">{{ sourceLabel }}</span>
       <span v-if="plan.note && plan.source !== 'riley'" class="bt-plan__note" :title="plan.note">{{ plan.note }}</span>
-      <span v-else-if="plan.source === 'riley' && plan.dps" class="bt-plan__note">{{ fmtInt(plan.dps) }} DPS in his run</span>
+      <span v-else-if="plan.source === 'riley' && plan.dps" class="bt-plan__note">{{ fmtInt(plan.dps) }} DPS of their own in wuwa_calc</span>
     </div>
 
     <dl class="bt-plan__rows">
@@ -45,7 +45,7 @@
             <img v-if="echoImage(plan.mainEcho.keys[0])" :src="echoImage(plan.mainEcho.keys[0])!" alt="" class="bt-echo-pic" loading="lazy" />
             <span>{{ plan.mainEcho.name }}</span>
           </template>
-          <span v-else class="opacity-60">The optimizer's pick</span>
+          <span v-else class="opacity-60">The best one you own</span>
         </dd>
       </div>
       <div class="bt-row">
@@ -61,7 +61,7 @@
         </dd>
       </div>
       <div class="bt-row bt-row--er">
-        <dt><label :for="`bt-er-${characterId}`">ER floor</label></dt>
+        <dt><label :for="`bt-er-${characterId}`">Energy Regen needed</label></dt>
         <dd>
           <label class="bt-er">
             <input
@@ -125,9 +125,9 @@ const role = computed(() => roleLine(props.plan));
 const sourceLabel = computed(() => PLAN_SOURCE_LABEL[props.plan.source]);
 const groups = computed(() => layoutGroups(props.plan));
 const erHint = computed(() => {
-  if (props.plan.erSetBy === "kit") return "the kit's own floor";
-  if (props.plan.erSetBy === "loop") return "what wuwa_calc's loop needs";
-  return props.plan.source === "riley" ? "no energy gate" : "no measured need";
+  if (props.plan.erSetBy === "kit") return "the kit's own minimum";
+  if (props.plan.erSetBy === "loop") return "what this rotation needs";
+  return props.plan.source === "riley" ? "no need" : "no measured need";
 });
 
 function onEr(raw: string): void {

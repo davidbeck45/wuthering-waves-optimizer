@@ -6,7 +6,7 @@
       </li>
     </ol>
 
-    <div v-if="error && phase !== 'error'" role="alert" class="alert alert-warning mb-3 text-sm">{{ error }}</div>
+    <Notice v-if="error && phase !== 'error'" tone="warn" :summary="error" role="alert" class="mb-4" />
 
     <!-- loading the teams -->
     <section v-if="phase === 'loading'" class="bt-card" aria-busy="true" data-test-build-account-loading>
@@ -14,12 +14,12 @@
       <progress class="progress progress-primary w-full" :value="scored.done" :max="scored.total || 1"></progress>
     </section>
 
-    <section v-else-if="phase === 'error'" class="bt-card bt-fatal" role="alert" data-test-build-account-fatal>
-      <p class="font-semibold">Something went wrong</p>
-      <p class="text-sm opacity-80">{{ error }}</p>
-      <button v-if="error === STALE_TAB_ERROR" type="button" class="btn btn-primary btn-sm mt-3" data-test-build-account-reload @click="reloadPage">Reload page</button>
-      <button v-else type="button" class="btn btn-primary btn-sm mt-3" @click="retry">{{ TRY_AGAIN }}</button>
-    </section>
+    <Notice v-else-if="phase === 'error'" tone="error" title="The plan could not be made." :summary="error ?? ''" role="alert" data-test-build-account-fatal>
+      <template #actions>
+        <button v-if="error === STALE_TAB_ERROR" type="button" class="plus-btn plus-btn--primary" data-test-build-account-reload @click="reloadPage">Reload page</button>
+        <button v-else type="button" class="plus-btn plus-btn--primary" @click="retry">{{ TRY_AGAIN }}</button>
+      </template>
+    </Notice>
 
     <!-- step 1: teams, priority, weights -->
     <template v-else-if="phase === 'choose'">
@@ -27,8 +27,8 @@
         <p class="font-semibold">No team your account can field yet</p>
         <p class="text-sm opacity-75">A team counts when all three members have a weapon in the calculator and it has a team rotation: one of your saved teams, or a curated or wuwa_calc team of characters you own.</p>
         <div class="mt-3 flex flex-wrap gap-2">
-          <RouterLink to="/account" class="btn btn-primary btn-sm">My account</RouterLink>
-          <RouterLink to="/teams" class="btn btn-ghost btn-sm">Teams</RouterLink>
+          <RouterLink to="/account" class="plus-btn plus-btn--primary">My account</RouterLink>
+          <RouterLink to="/teams" class="plus-btn">Teams</RouterLink>
         </div>
       </div>
       <template v-else>
@@ -54,13 +54,13 @@
                   </select>
                 </label>
                 <span class="ba-move">
-                  <button type="button" class="btn btn-ghost btn-xs btn-square" :disabled="i === 0" :aria-label="`Move ${spokenName(c)} up`" data-test-build-account-up @click="move(c.id, -1)">
+                  <button type="button" class="plus-btn plus-btn--ghost plus-btn--icon" :disabled="i === 0" :aria-label="`Move ${spokenName(c)} up`" data-test-build-account-up @click="move(c.id, -1)">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-4" aria-hidden="true"><path d="M6 15l6-6 6 6" stroke-linecap="round" stroke-linejoin="round" /></svg>
                   </button>
-                  <button type="button" class="btn btn-ghost btn-xs btn-square" :disabled="i === chosen.length - 1" :aria-label="`Move ${spokenName(c)} down`" data-test-build-account-down @click="move(c.id, 1)">
+                  <button type="button" class="plus-btn plus-btn--ghost plus-btn--icon" :disabled="i === chosen.length - 1" :aria-label="`Move ${spokenName(c)} down`" data-test-build-account-down @click="move(c.id, 1)">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-4" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" /></svg>
                   </button>
-                  <button type="button" class="btn btn-ghost btn-xs btn-square" :aria-label="`Remove ${spokenName(c)}`" data-test-build-account-remove @click="toggle(c.id, false)">
+                  <button type="button" class="plus-btn plus-btn--ghost plus-btn--icon" :aria-label="`Remove ${spokenName(c)}`" data-test-build-account-remove @click="toggle(c.id, false)">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-4" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke-linecap="round" /></svg>
                   </button>
                 </span>
@@ -91,22 +91,23 @@
           </ul>
         </details>
 
-        <section class="bt-options" data-test-build-account-options>
-          <h2 class="bt-h2">Options</h2>
+        <section class="mt-4" data-test-build-account-options>
+          <Fold title="Options" :note="`${[options.useSets, options.useMainStats, options.keepMainEcho].filter(Boolean).length} of 3 on`" card>
           <div class="bt-options__grid">
             <label class="bt-opt"><input v-model="options.useSets" type="checkbox" class="toggle toggle-sm toggle-primary" /><span><b>The plans' sets</b><small>Only echoes of each member's planned Sonata sets.</small></span></label>
             <label class="bt-opt"><input v-model="options.useMainStats" type="checkbox" class="toggle toggle-sm toggle-primary" /><span><b>The plans' main stats</b><small>Per cost, only the main stats the plan wears; relaxed when your echoes can't fill it.</small></span></label>
             <label class="bt-opt"><input v-model="options.keepMainEcho" type="checkbox" class="toggle toggle-sm toggle-primary" /><span><b>Keep current main echoes</b><small>Each member keeps the main echo they wear.</small></span></label>
           </div>
           <p class="ba-hint">Echoes worn by characters outside these teams stay where they are. Each member's Energy Regen need comes from wuwa_calc; to change one, build that team on its own.</p>
+          </Fold>
         </section>
 
         <div ref="runBar" class="bt-actions wt-plus-bar">
-          <button type="button" class="btn btn-primary" :disabled="!chosen.length" data-test-build-account-run @click="run">
+          <button type="button" class="plus-btn plus-btn--primary bt-actions__run" :disabled="!chosen.length" data-test-build-account-run @click="run">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-5" aria-hidden="true"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z" stroke-linejoin="round" /></svg>
             Plan {{ chosen.length }} team{{ chosen.length === 1 ? "" : "s" }}
           </button>
-          <span class="bt-actions__hint text-xs opacity-65">Nothing is saved until you review it. Takes about {{ estimate }}.</span>
+          <span class="bt-actions__hint plus-section-sub">Nothing is saved until you review it. Takes about {{ estimate }}.</span>
         </div>
       </template>
     </template>
@@ -134,10 +135,10 @@
         </li>
       </ul>
       <div class="ba-run__actions">
-        <button v-if="stage === 'improve'" type="button" class="btn btn-sm btn-primary" data-test-build-account-stop @click="stopImproving">Stop improving, show the plan</button>
-        <button type="button" class="btn btn-sm" data-test-build-account-cancel @click="cancel">Cancel</button>
+        <button v-if="stage === 'improve'" type="button" class="plus-btn plus-btn--primary" data-test-build-account-stop @click="stopImproving">Stop improving, show the plan</button>
+        <button type="button" class="plus-btn" data-test-build-account-cancel @click="cancel">Cancel</button>
       </div>
-      <p class="text-xs opacity-60">Runs in the optimizer's workers (Settings › Preferences sets how many). The improvement pass stops by itself after 60 s.</p>
+      <p class="text-xs opacity-60">Settings › Preferences sets how much of this computer it uses. The improvement pass stops by itself after 60 s.</p>
     </section>
 
     <!-- step 3: result -->
@@ -232,7 +233,7 @@
     </template>
 
     <div v-if="(phase === 'result' && result) || undoBar" ref="saveBar" class="bt-savebar" :class="phase === 'result' ? 'wt-plus-bar' : 'ba-savebar--flow'" data-test-build-account-savebar>
-      <button v-if="undoLive" type="button" class="btn btn-ghost btn-sm" data-test-build-account-undo @click="onUndo">
+      <button v-if="undoLive" type="button" class="plus-btn" data-test-build-account-undo @click="onUndo">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-4" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3" stroke-linecap="round" stroke-linejoin="round" /></svg>
         Undo account plan
       </button>
@@ -241,8 +242,8 @@
           <input v-model="makeActive" type="checkbox" class="checkbox checkbox-sm" data-test-build-account-make-active />
           <span>Also make active</span>
         </label>
-        <button type="button" class="btn btn-ghost btn-sm" data-test-build-account-back @click="backToTeams">Change teams</button>
-        <button type="button" class="btn btn-primary btn-sm" :disabled="!toSave.length || !!applied" data-test-build-account-save @click="onSave">
+        <button type="button" class="plus-btn" data-test-build-account-back @click="backToTeams">Change teams</button>
+        <button type="button" class="plus-btn plus-btn--primary bt-savebar__save" :disabled="!toSave.length || !!applied" data-test-build-account-save @click="onSave">
           {{ applied ? "Saved" : toSave.length ? `Save ${toSave.length} build${toSave.length === 1 ? "" : "s"}` : "Nothing to save" }}
         </button>
       </template>
@@ -254,6 +255,8 @@
 // Wuthering Tools+ — "Whole account" mode of /build-team (?mode=account): pick the teams to gear (default: your saved
 // teams, then presets, strongest first), their priority and how much each matters, plan them together (greedy in
 // priority order, then the improvement pass), review per team and member, save as "Account plan" builds with undo.
+import Fold from "../../ui/Fold.vue";
+import Notice from "../../ui/Notice.vue";
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { TRY_AGAIN } from "../../display/terms";
 import { useConfirm } from "../../../composables/useConfirm";

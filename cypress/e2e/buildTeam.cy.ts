@@ -72,6 +72,25 @@ describe("build my team", () => {
     cy.get('[data-test-nav-plus-page="/build-team"]').should("exist");
   });
 
+  it("plans any three resonators without a saved team, and opens the saved team when the three are one", () => {
+    cy.viewport(1440, 900);
+    const choose = (ids: string[]): void => {
+      cy.get("[data-test-build-team-choose-go]").should("be.disabled");
+      ids.forEach((id, i) => cy.get(`[data-test-build-team-choose="${i}"]`).select(id));
+      // one resonator is not offered twice
+      cy.get(`[data-test-build-team-choose="1"] option[value="${ids[0]}"]`).should("be.disabled");
+      cy.get("[data-test-build-team-choose-go]").should("be.enabled").click();
+    };
+    cy.visit("/build-team", seed({ noTeam: true }));
+    choose(["Chisa", "Cartethyia", "Ciaccona"]);
+    cy.location("search").should("contain", "members=");
+    cy.get("[data-test-build-team-plan]", RUN).should("have.length", 3);
+
+    cy.visit("/build-team", seed());
+    choose(["Chisa", "Cartethyia", "Ciaccona"]);
+    cy.location("search").should("eq", `?team=${TEAM_ID}`);
+  });
+
   it("says so when there is no saved team", () => {
     cy.visit("/build-team", seed({ noTeam: true }));
     cy.get("[data-test-build-team-no-teams]").should("exist");

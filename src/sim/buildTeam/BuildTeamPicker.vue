@@ -1,15 +1,12 @@
 <template>
   <section class="bt-picker" data-test-build-team-picker>
-    <div class="bt-section-head">
-      <h2 class="bt-h2">Pick a team <span v-if="rows.length" class="bt-count">{{ rows.length }}</span></h2>
-      <span class="text-xs opacity-60">Or open one from <RouterLink to="/my-rankings" class="link">roster rankings</RouterLink> or a <RouterLink to="/rankings" class="link">wuwa_calc team</RouterLink>.</span>
-    </div>
+    <SectionHead title="Your saved teams" :count="rows.length || undefined" />
     <div v-if="!rows.length" class="bt-empty" data-test-build-team-no-teams>
       <p class="font-semibold">No saved team yet</p>
-      <p class="text-sm opacity-75">Import one from the wuwa_calc team rankings (the detail page's “Import team”), or build one on Teams. A team with its rotation lets every member be scored on their part of it.</p>
+      <p class="text-sm opacity-75">A saved team is scored on its own rotation. Import one from Team rankings, or make one on Teams.</p>
       <div class="mt-3 flex flex-wrap gap-2">
-        <RouterLink to="/rankings" class="btn btn-primary btn-sm">Team rankings</RouterLink>
-        <RouterLink to="/teams" class="btn btn-ghost btn-sm">Teams</RouterLink>
+        <RouterLink to="/rankings" class="plus-btn">Team rankings</RouterLink>
+        <RouterLink to="/teams" class="plus-btn">Teams</RouterLink>
       </div>
     </div>
     <ul v-else class="bt-picker__list">
@@ -19,7 +16,7 @@
             <CharacterAvatar v-for="id in t.ids" :id="id" :key="id" :size="34" />
           </span>
           <span class="bt-picker__text">
-            <PresetNameLabel :name="t.name" source="yours" :owned="owned" :max-chips="2" />
+            <PresetNameLabel :name="t.name" :owned="owned" :max-chips="2" />
             <span class="bt-picker__meta">
               <template v-if="t.id === last"><b data-test-build-team-last>Last opened</b> · </template>{{ t.actions ? `${t.actions} actions` : "no rotation yet" }}
               <template v-if="t.unready.length"> · <span class="text-warning">not set up: {{ t.unready.map(characterDisplayName).join(", ") }}</span></template>
@@ -37,6 +34,7 @@
 <script setup lang="ts">
 // Wuthering Tools+ "Build it for me" — the saved teams, set-up ones first, when the page opens without a team.
 import { computed } from "vue";
+import SectionHead from "../ui/SectionHead.vue";
 import CharacterAvatar from "../display/CharacterAvatar.vue";
 import PresetNameLabel from "../display/PresetNameLabel.vue";
 import { characterDisplayName } from "../display/names";
