@@ -66,7 +66,7 @@ describe("build my team", () => {
   it("lists the saved teams when opened without one, and the plus hub links the page", () => {
     cy.viewport(1440, 900);
     cy.visit("/build-team", seed());
-    cy.title().should("contain", "Build my team");
+    cy.title({ timeout: 30000 }).should("contain", "Build my team"); // the page's code loads first
     cy.get(`[data-test-build-team-pick="${TEAM_NAME}"]`).should("exist");
     cy.get("[data-test-nav-rankings]").click();
     cy.get('[data-test-nav-plus-page="/build-team"]').should("exist");

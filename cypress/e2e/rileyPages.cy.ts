@@ -4,6 +4,8 @@
 import { configOptimizer } from "./calculator/data/Cartethyia/data";
 
 const S26 = { width: 412, height: 915 };
+/** a press that opens a page loads its code first, and a cold server takes more than four seconds over it */
+const PAGE = { timeout: 30000 };
 
 function seed(opts: { v3?: boolean; big?: boolean; extra?: (win: Window) => void } = {}) {
   return {
@@ -44,7 +46,7 @@ describe("Riley's Tier List and Value pages inside the app", () => {
     cy.visit("/whats-new", seed());
     cy.get("[data-test-nav-rankings]").filter(":visible").first().click();
     cy.get('[data-test-nav-plus-page="/tier-list"]').filter(":visible").first().click();
-    cy.location("pathname").should("eq", "/tier-list");
+    cy.location("pathname", PAGE).should("eq", "/tier-list");
     cy.title().should("contain", "Tier list");
     loaded();
     // the page opens on the Board (TierBoard.vue, batch 6): his table one tap away
@@ -62,7 +64,7 @@ describe("Riley's Tier List and Value pages inside the app", () => {
     cy.get(".wt-riley-tierlist .trow a.tcard").first().then(($a) => {
       const name = $a.attr("data-wt-name")!;
       $a[0]!.click();
-      cy.location("pathname").should("eq", "/rankings");
+      cy.location("pathname", PAGE).should("eq", "/rankings");
       cy.location("hash").should("match", /(^|[#&])(m|r)=/);
       cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
       cy.get(".skittle-root:not(.wt-detail) .tgrid .trow:not(.thead):not(.tghost)", { timeout: 120000 })
@@ -71,7 +73,7 @@ describe("Riley's Tier List and Value pages inside the app", () => {
     });
     cy.window().its("wtMarker").should("eq", 7);
     cy.go("back");
-    cy.location("pathname").should("eq", "/tier-list");
+    cy.location("pathname", PAGE).should("eq", "/tier-list");
     tierRows().should("have.length.greaterThan", 30);
     cy.window().its("wtMarker").should("eq", 7);
   });
@@ -145,11 +147,11 @@ describe("Riley's Tier List and Value pages inside the app", () => {
     cy.window().then((win) => { (win as unknown as { wtMarker: number }).wtMarker = 5; });
     cy.get("[data-test-nav-rankings]").filter(":visible").first().click();
     cy.get('[data-test-nav-plus-page="/roster-value"]').filter(":visible").first().click();
-    cy.location("pathname").should("eq", "/roster-value");
+    cy.location("pathname", PAGE).should("eq", "/roster-value");
     loaded();
     box("Cartethyia").should("be.checked");
     cy.go("back");
-    cy.location("pathname").should("eq", "/rankings");
+    cy.location("pathname", PAGE).should("eq", "/rankings");
     cy.location("hash").should("include", "tc=s6r5");
     cy.get(".skittle-root:not(.wt-riley-pages) #loading", { timeout: 180000 }).should("have.attr", "hidden");
     cy.get(".skittle-root:not(.wt-riley-pages) .trow:not(.thead)").should("have.length.greaterThan", 5);
@@ -157,7 +159,7 @@ describe("Riley's Tier List and Value pages inside the app", () => {
     cy.get("[data-test-rankings-to-tierlist]").should("be.visible");
     cy.get("[data-test-rankings-to-value]").should("be.visible");
     cy.go("forward");
-    cy.location("pathname").should("eq", "/roster-value");
+    cy.location("pathname", PAGE).should("eq", "/roster-value");
     loaded();
     box("Cartethyia").should("be.checked");
     cy.window().its("wtMarker").should("eq", 5);
@@ -215,7 +217,7 @@ describe("Riley's Tier List and Value pages inside the app", () => {
     const menuTo = (path: string) => {
       cy.get("[data-test-nav-rankings]").filter(":visible").first().click();
       cy.get(`[data-test-nav-plus-page="${path}"]`).filter(":visible").first().click();
-      cy.location("pathname").should("eq", path);
+      cy.location("pathname", PAGE).should("eq", path);
     };
     menuTo("/buffs");
     menuTo("/roster-value");
@@ -223,7 +225,7 @@ describe("Riley's Tier List and Value pages inside the app", () => {
     cy.get(".wt-riley-value #cost").should("have.value", "mine");
     cy.get("[data-test-riley-mine-button]").should("have.attr", "aria-checked", "true");
     cy.go("back");
-    cy.location("pathname").should("eq", "/buffs");
+    cy.location("pathname", PAGE).should("eq", "/buffs");
   });
 
   it("follows the account: a character set up since the last visit is ticked, and the line says so", () => {
@@ -264,12 +266,12 @@ describe("Riley's Tier List and Value pages inside the app", () => {
     });
     side(1, "not-owned");
     cy.get("[data-test-roster-pick-kit]").first().click();
-    cy.location("pathname").should("match", /^\/kit\/[a-z-]+$/);
+    cy.location("pathname", PAGE).should("match", /^\/kit\/[a-z-]+$/);
     cy.go("back");
-    cy.location("pathname").should("eq", "/roster-value");
+    cy.location("pathname", PAGE).should("eq", "/roster-value");
     loaded();
     cy.get("[data-test-roster-pick-team]").first().click();
-    cy.location("pathname").should("eq", "/rankings");
+    cy.location("pathname", PAGE).should("eq", "/rankings");
     cy.location("hash").should("match", /(^|[#&])t=/);
   });
 

@@ -157,7 +157,7 @@ describe("Team buffs from your own builds", () => {
     cy.get("[data-test-optimizer-workspace]").should("be.visible");
     cy.wait(300);
     cy.get("[data-test-optimizer-workspace-optimize-btn]").click();
-    cy.get('[data-test-optimizer-workspace-leaderboard-row="0"]').should("exist");
+    cy.get('[data-test-optimizer-workspace-leaderboard-row="0"]', { timeout: 30000 }).should("exist"); // a whole run
     cy.get("[data-test-optimizer-stale-alert]").should("not.exist");
 
     cy.get('[data-test-calculator-nav="team"]').click();
