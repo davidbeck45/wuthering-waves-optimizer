@@ -47,6 +47,7 @@ import { cardMemberOf, mainFirst, rankIsNamed, tableOrder, teamCards, type CardM
 import { buildRotationList, type ReportLike, type RotList, type RotRunLike } from "./rotationList";
 import { rotationPath } from "../rotation/hash";
 import * as pool from "./rileyPool";
+import { importForPage, takeOffPage } from "./pageImports";
 import { appKeyOf } from "./rileyNames";
 import { soFarScheduler, type SoFarScheduler } from "./soFar";
 import { tabRingStep } from "./tabEscape";
@@ -1186,8 +1187,10 @@ let routerSyncing = false;
 /** Riley's `syncHash` writes every filter into the hash with `history.replaceState`, which vue-router never
  *  sees, so the router's idea of the current URL goes stale. Its next push (opening a rotation) or any nav
  *  link first rewrites the current history entry to that stale URL — and Back came out on a filter-less
- *  page. Bring the router's location up to date after every filter change instead. */
+ *  page. Bring the router's location up to date after every filter change instead. Only while the page is on
+ *  screen: a first solve that ended after the player had left wrote `#tc=mine` into the address of Today. */
 async function syncRouter(): Promise<void> {
+  if (!onScreen) return;
   keepRoleMark();
   if (!router || router.currentRoute.value.hash === location.hash) return;
   routerSyncing = true;
@@ -1776,6 +1779,7 @@ export function onLocationChange(): void {
     // a code that still names no row once its team is solved comes back off the URL, and one that
     // opens is written back as it reads (Riley's hashchange)
     void bootDetail().then(async (shown) => {
+      if (!onScreen) return;
       M.syncHash();
       await syncRouter();
       if (!shown) route();
@@ -1937,7 +1941,7 @@ export async function mountRankings(host: HTMLElement, r: Router, builds: BuildR
   observeRenders();
   if (solvesAhead()) workerPool();
   try {
-    if (!mods) mods = await loadModules();
+    if (!mods) mods = await importForPage(root, async () => mods ?? loadModules());
     adoptLiveOverlay();
     rankingsUnreleasedNames.value = unreleasedNames(mods.model.TEAMS as any, unreleased, (names) => notInApp(names.map(appKeyOf)));
     applyMyBuilds();
@@ -1997,7 +2001,7 @@ export function unmountRankings(): void {
   phoneMedia?.removeEventListener("change", onPhoneChange);
   openSide(false);
   setOverlayAside();
-  root?.remove();
+  if (root) takeOffPage(root);
   dropFloating();
 }
 

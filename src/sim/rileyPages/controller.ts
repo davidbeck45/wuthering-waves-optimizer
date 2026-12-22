@@ -24,6 +24,7 @@
 import type { Router } from "vue-router";
 import { shallowRef } from "vue";
 import * as pool from "../rankings/rileyPool";
+import { importForPage, takeOffPage } from "../rankings/pageImports";
 import { joined, noBackdropArt, patchFetch, updateAccountState, type AccountRegistration } from "../rankings/controller";
 import { accountOwnedSet, decideOwned, ownedLine, rosterOf, type OwnedSource } from "./ownedSet";
 import { rankingsTargetOf } from "./links";
@@ -231,7 +232,9 @@ async function withoutHashReload<T>(load: () => Promise<T>): Promise<T> {
 }
 
 async function loadShared(page: Page): Promise<void> {
-  if (shared) return;
+  if (!shared) await importForPage(page.root, async () => { if (!shared) await importShared(page); });
+}
+async function importShared(page: Page): Promise<void> {
   // a `#loading` for his loading.ts to take, in case it has not been imported yet (a first visit here)
   const holder = document.createElement("div");
   holder.innerHTML = OVERLAY;
@@ -459,19 +462,34 @@ export async function mountRileyPage(kind: RileyPageKind, host: HTMLElement, r: 
     if (current !== kind) return;
   }
   if (!page.booted) {
-    page.booted = true;
-    if (kind === "value") await withoutHashReload(() => import("@skittle/page/value"));
-    else {
-      await setBuildFiltersFor("tierlist");
-      await withoutHashReload(() => import("@skittle/page/tierlist"));
+    const first = await bootPage(kind, page);
+    if (current !== kind) return;
+    if (first) {
+      publishCost();
+      void syncRouter();
+      return;
     }
-    publishCost();
-    void syncRouter();
-    return;
   }
   await setBuildFiltersFor(kind);
+  if (current !== kind) return;
   rerun(kind);
   void syncRouter();
+}
+
+/** His page module, which boots the moment it is first imported. True where this call booted it with the page on screen;
+ *  false where it had been booted meanwhile, or while the player was on another page: the caller reads the address again. */
+async function bootPage(kind: RileyPageKind, page: Page): Promise<boolean> {
+  return importForPage(page.root, async () => {
+    if (page.booted) return false;
+    if (kind === "tierlist") await setBuildFiltersFor("tierlist");
+    await withoutHashReload(() => (kind === "value" ? import("@skittle/page/value") : import("@skittle/page/tierlist")));
+    page.booted = true;
+    if (current === kind) return true;
+    // left meanwhile: his boot wrote its Team Cost into the address of the page now on screen, which the router still has
+    const at = router?.currentRoute.value;
+    if (at && at.hash !== location.hash) history.replaceState(history.state, "", `${location.pathname}${location.search}${at.hash}`);
+    return false;
+  });
 }
 
 /**
@@ -518,7 +536,7 @@ export function unmountRileyPage(kind: RileyPageKind): void {
   // his Tier list's hover (87afee7: the placing team's portraits, `.pop.tteam`, lifted onto <body> by his layer.ts) goes
   // on his pointerout; a page left with the pointer still on a card (Back by key or gesture) left it on every page after
   document.body.querySelectorAll(":scope > .pop.tteam").forEach((el) => el.remove());
-  page?.root.remove();
+  if (page) takeOffPage(page.root);
   if (current === kind) current = null;
 }
 
