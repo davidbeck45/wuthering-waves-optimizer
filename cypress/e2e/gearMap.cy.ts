@@ -85,7 +85,8 @@ describe("Gear map on My account", () => {
         cy.get("[data-test-gear-map-sheet]").should("not.have.attr", "open");
         cy.focused().should("have.attr", "data-test-gear-map-cell", id);
         cy.get("@cell").click();
-        cy.get("[data-test-gear-map-sheet-echo-lab]").click();
+        // the link comes with the echo's verdict, which is worked out behind the page
+        cy.get("[data-test-gear-map-sheet-echo-lab]", RUN).click();
         cy.location("pathname", RUN).should("eq", "/echo-lab");
         cy.location("search").should("contain", `echo=${id}`);
       });

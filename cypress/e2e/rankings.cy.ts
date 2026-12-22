@@ -490,13 +490,27 @@ describe("wuwa_calc rankings: the account bar's tier, chips and Compare column (
     cy.location("hash", { timeout: 60000 }).should("include", "tc=mine");
     cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
     cy.get("[data-test-rankings-first]").should("not.be.visible");
-    cy.get("[data-test-nav-rankings]").click();
-    cy.get('[data-test-nav-plus-page="/rankings"]').click();
-    cy.location("hash", { timeout: 60000 }).should("include", "tc=mine");
+    cy.window().then((win) => {
+      const at = win.history.state.position as number;
+      cy.get("[data-test-nav-rankings]").click();
+      cy.get('[data-test-nav-plus-page="/rankings"]').click();
+      cy.window().should((w) => expect(w.history.state?.position).to.be.greaterThan(at));
+      cy.location("hash", { timeout: 60000 }).should("include", "tc=mine");
+      cy.get("[data-test-rankings-mine]").should("have.attr", "aria-checked", "true");
+      // and Back is the page as it was, not Riley's tier either: every address here reads tc=mine, so the test looks at
+      // where the browser stands
+      cy.go("back");
+      cy.window().should((w) => expect(w.history.state?.position).to.eq(at));
+    });
+    cy.location("hash").should("include", "tc=mine");
     cy.get("[data-test-rankings-mine]").should("have.attr", "aria-checked", "true");
-    // and Back is the page as it was, not Riley's tier either
-    cy.go("back");
-    cy.location("hash", { timeout: 60000 }).should("include", "tc=mine");
+    cy.get(rows, { timeout: 60000 }).should("have.length.greaterThan", 3);
+    // Leave through the menu. After a Back between two entries of one address with a hash, Cypress (15.21.1,
+    // `historyNavigationTriggeredHashChange`) takes no page load for one until the address changes: the run stood still
+    // for good before its next test (2026-12-21)
+    cy.get("[data-test-nav-rankings]").click();
+    cy.get('[data-test-nav-plus-page="/today"]').click();
+    cy.location("pathname", { timeout: 30000 }).should("eq", "/today");
   });
 
   // the fork's own Team Cost (vendor/wuwa_calc s6r5mdps_s2r1, 2026-12-04): his two halves read together, shipped solved
