@@ -18,7 +18,7 @@
     </p>
     <p v-else-if="team.seconds" class="kit-muted">One loop takes {{ team.seconds }} s.</p>
     <p v-if="team.insteadOf" class="kit-muted" data-test-kit-team-instead>
-      Riley's first pick for {{ flexLabel }}'s slot is {{ team.insteadOf }}, who this app has no character for yet: this is the next best.
+      Riley's first pick for {{ flexLabel }}'s slot is {{ team.insteadOf }}, who is not in this app yet: this is the next best.
     </p>
     <p v-if="team.alts.length" class="kit-muted" data-test-kit-team-alts>Or in {{ flexLabel }}'s slot: {{ altsText }} team DPS.</p>
     <div v-if="cost" class="kit-actions">

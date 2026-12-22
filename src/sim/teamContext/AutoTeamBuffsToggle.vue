@@ -11,7 +11,7 @@
           class="toggle toggle-sm toggle-primary"
           :aria-describedby="captionId"
           data-test-auto-team-buffs />
-        <span class="label-text text-xs">{{ autoTeamBuffs ? "from the team's members" : "as set on each character" }}</span>
+        <span class="label-text text-xs">{{ autoTeamBuffs ? "from the team's members" : "as set on each resonator" }}</span>
       </label>
     </label>
     <!-- the title above is a hover tooltip a phone never shows: the same in one line (2026-11-02 core audit L6). Outside the

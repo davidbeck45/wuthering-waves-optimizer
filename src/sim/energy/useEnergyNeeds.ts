@@ -474,7 +474,7 @@ function createEnergyNeeds(scope: EffectScope): EnergyNeeds {
         }),
       );
       scan.status = signal.aborted ? "cancelled" : "done";
-      if (failed && !signal.aborted) scan.message = `${failed} of ${todo.length} compositions could not be measured — scan again to retry them`;
+      if (failed && !signal.aborted) scan.message = `${failed} of ${todo.length} teams could not be checked. Run the check again to try them.`;
     } catch (error) {
       scan.status = signal.aborted ? "cancelled" : "error";
       if (!signal.aborted) scan.message = error instanceof Error ? error.message : String(error);

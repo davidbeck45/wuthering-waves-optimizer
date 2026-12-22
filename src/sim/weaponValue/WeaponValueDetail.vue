@@ -58,7 +58,7 @@
           </template>
         </tbody>
       </table>
-      <p v-if="!groups.length" class="wvd__empty">{{ row.note ?? "Nothing to compare for this character." }}</p>
+      <p v-if="!groups.length" class="wvd__empty">{{ row.note ?? "Nothing to compare for this resonator." }}</p>
       <!-- said on the page, not in a tooltip: a phone has no hover, and /account shows the smaller of the two -->
       <p v-if="panelMembers.length" class="wvd__panel-note" data-test-weapons-panel-note>{{ panelFiguresNote(panelMembers) }}</p>
     </div>
@@ -85,7 +85,7 @@
         <!-- Wuthering Tools+ AI: these weapon figures, explained by Claude with the table attached -->
         <ExplainButton v-if="row.status === 'ok'" :request="() => explainWeaponValue(row, scope)" :what="`${row.name}'s weapon options`" :test-id="`weapons:${row.id}`" variant="outline" label="Explain" />
         <RouterLink :to="{ path: '/my-rankings', query: { focus: row.id, tab: 'whatif' } }" class="btn btn-sm" :data-test-weapons-whatif="row.id">What if</RouterLink>
-        <a :href="prydwenUrl(row.id)" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-ghost" title="Prydwen's character guide (opens their site)">
+        <a :href="prydwenUrl(row.id)" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-ghost" title="Prydwen's guide to this resonator (opens their site)">
           Prydwen guide
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-3.5" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round" /></svg>
         </a>

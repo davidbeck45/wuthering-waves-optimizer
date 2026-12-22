@@ -56,17 +56,17 @@
           <template v-if="differences.length">
             <p class="wtp-real-panel__head">What differs ({{ differences.length }})</p>
             <ul data-test-real-panel-differences>
-              <li v-for="d in differences" :key="d.key"><strong>{{ d.name }}</strong> — {{ d.says }}</li>
+              <li v-for="d in differences" :key="d.key"><strong>{{ d.name }}</strong>: {{ d.says }}</li>
             </ul>
           </template>
           <p class="wtp-real-panel__head">What your builds turn on ({{ real.on.length }}) and leave off ({{ real.off.length }})</p>
           <p v-for="note in real.notes" :key="note" class="wtp-real-panel__note" data-test-real-panel-note>{{ note }}</p>
           <ul>
             <li v-for="line in real.on" :key="'on-' + line.key" data-test-real-panel-on>
-              <strong>{{ line.name }}</strong> ({{ nameOf(line.from) }}) — {{ line.reason }}
+              <strong>{{ line.name }}</strong> ({{ nameOf(line.from) }}): {{ line.reason }}
             </li>
             <li v-for="line in real.off" :key="'off-' + line.key" data-test-real-panel-off>
-              <strong>{{ line.name }}</strong> ({{ nameOf(line.from) }}) — {{ line.reason }}
+              <strong>{{ line.name }}</strong> ({{ nameOf(line.from) }}): {{ line.reason }}
             </li>
           </ul>
         </div>

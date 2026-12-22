@@ -527,7 +527,7 @@ export const echoText = (echo: { main: string; sets: readonly string[] }): strin
 export function energyText(loadout: Pick<KitLoadout, "pick" | "erRolls" | "minEr">, erRoll: number): string {
   const pick = loadout.pick;
   if (!loadout.erRolls.length) return "The Liberation costs no energy, so no Energy Regen is needed.";
-  const floor = loadout.minEr ? ` The kit itself wants at least ${loadout.minEr}% on the character screen.` : "";
+  const floor = loadout.minEr ? ` The kit itself wants at least ${loadout.minEr}% on the resonator screen.` : "";
   if (pick?.erNeed == null) return `Riley's spread carries ${loadout.erRolls.join(" to ")} Energy Regen substat rolls as the loop needs.${floor}`;
   // Riley's need can sit under the base (Taoqi 55 %, Jinhsi 66 %): the bar fills with no Energy Regen past the base, and the
   // spread's one roll is its floor, not something the loop asks for

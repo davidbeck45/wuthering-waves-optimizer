@@ -227,9 +227,9 @@
           <li>The two engines never mix in one number: DPS figures are wuwa_calc's, % figures from damage are this app's.</li>
         </ul>
         <ul v-else>
-          <li>Read off the Signatures tab: for every set-up character of the weapon's type, the weapon at R1 (a new copy), or, for one already wearing it, the next refinement (the dupe).</li>
+          <li>Read off the Signatures tab: for every set-up resonator of the weapon's type, the weapon at R1 (a new copy), or, for one already wearing it, the next refinement (the dupe).</li>
           <li><b>Team uplift</b>: the best gain on a strongest-team figure (own damage where no team figure exists), passives at full stacks. <b>Best own gain</b>: the largest rise on someone's own rotation. A healer's damage can jump while their team barely moves.</li>
-          <li>The app has no weapon inventory: "worn by" lists the copies your characters wear.</li>
+          <li>The app has no weapon inventory: "worn by" lists the copies your resonators wear.</li>
         </ul>
       </details>
     </div>

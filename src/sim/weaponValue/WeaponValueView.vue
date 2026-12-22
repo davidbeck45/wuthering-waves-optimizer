@@ -25,7 +25,7 @@
     <section v-if="!setUpCount" data-test-weapons-empty>
       <MyRankingsEmpty
         title="Every weapon, scored on your real builds"
-        text="No character has a weapon equipped yet. Bring your account in or build someone, and this page scores every signature and alternative on your real builds and teams." />
+        text="No resonator has a weapon equipped yet. Bring your account in or build someone, and this page scores every signature and alternative on your real builds and teams." />
     </section>
 
     <template v-else>
@@ -53,7 +53,7 @@
               <span class="wv-kpi__avatar-room" aria-hidden="true"></span>
               <span class="wv-kpi__text">
                 <span class="wv-kpi__value wv-kpi__value--muted">…</span>
-                <span class="wv-kpi__sub">once a character is scored</span>
+                <span class="wv-kpi__sub">once a resonator is scored</span>
               </span>
             </span>
             <span v-else class="wv-kpi__sub">Nothing left to add</span>
@@ -73,7 +73,7 @@
               <span class="wv-kpi__avatar-room" aria-hidden="true"></span>
               <span class="wv-kpi__text">
                 <span class="wv-kpi__value wv-kpi__value--muted">…</span>
-                <span class="wv-kpi__sub">once a character is scored</span>
+                <span class="wv-kpi__sub">once a resonator is scored</span>
               </span>
             </span>
             <span v-else class="wv-kpi__sub">Nothing left to add</span>
@@ -83,7 +83,7 @@
             <span class="wv-kpi__label">Signatures<template v-if="waiting && rows.length"> · so far</template></span>
             <template v-if="waiting && !rows.length">
               <span class="wv-kpi__value wv-kpi__value--muted">…</span>
-              <span class="wv-kpi__sub">counted as each character is scored</span>
+              <span class="wv-kpi__sub">counted as each resonator is scored</span>
             </template>
             <template v-else>
               <span class="wv-kpi__value">{{ kpis.refining + kpis.maxed }}<span class="wv-kpi__of"> held</span></span>
@@ -94,7 +94,7 @@
             <span class="wv-kpi__label">Resonators scored</span>
             <span v-if="waiting && !rows.length" class="wv-kpi__value wv-kpi__value--muted" data-test-weapons-kpi-scored>…<span class="wv-kpi__of"> / {{ setUpCount }}</span></span>
             <span v-else class="wv-kpi__value" data-test-weapons-kpi-scored>{{ rows.length }}<span v-if="rows.length < setUpCount" class="wv-kpi__of"> / {{ setUpCount }}</span></span>
-            <span class="wv-kpi__sub">{{ status.state === "ranking" ? "ranking your roster first" : notSetUp.length ? `${notSetUp.length} more ${notSetUp.length === 1 ? "has" : "have"} no weapon yet` : "every character with a weapon" }}</span>
+            <span class="wv-kpi__sub">{{ status.state === "ranking" ? "ranking your roster first" : notSetUp.length ? `${notSetUp.length} more ${notSetUp.length === 1 ? "has" : "have"} no weapon yet` : "every resonator with a weapon" }}</span>
           </div>
         </div>
 
@@ -239,7 +239,7 @@
             </div>
           </div>
           <label v-if="notSetUp.length" class="wv-sheet__row">
-            <span>Characters without a weapon<span class="wv-sheet__hint">listed greyed, not scored</span></span>
+            <span>Resonators without a weapon<span class="wv-sheet__hint">listed greyed, not scored</span></span>
             <input v-model="prefs.showNotSetUp" type="checkbox" class="toggle toggle-primary" />
           </label>
           <button type="button" class="btn btn-block btn-sm mt-2" @click="sheet = false">Done</button>
@@ -292,8 +292,8 @@ const TABS = [
   { key: "selector" as const, label: "Selector" },
 ];
 const SCOPES: Array<{ key: Scope; label: string; title: string }> = [
-  { key: "team", label: "Team", title: "Gain on the character's strongest team you can field: a support's weapon counts through the main DPS it buffs" },
-  { key: "own", label: "Own", title: "Gain on the character's own best rotation" },
+  { key: "team", label: "Team", title: "Gain on the resonator's strongest team you can field: a support's weapon counts through the main DPS it buffs" },
+  { key: "own", label: "Own", title: "Gain on the resonator's own best rotation" },
 ];
 const SORTS: Array<{ key: SortKey; label: string; short: string }> = [
   { key: "signature", label: "Next copy", short: "next copy" },

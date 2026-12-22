@@ -73,7 +73,7 @@ const rowsOf = (tracks: BuffTrack[]): Row[] => {
           const x = xOf(s, Math.max(a, s.from));
           return { x, w: Math.max(1, xOf(s, Math.min(b, s.to)) - x) };
         });
-      const title = `${track.name}${track.maxStacks > 1 ? ` (up to ×${track.maxStacks})` : ""} — from ${track.source || "the fight"}${track.permanent ? " · untimed" : ""}`;
+      const title = `${track.name}${track.maxStacks > 1 ? ` (up to ×${track.maxStacks})` : ""}, from ${track.source || "the fight"}${track.permanent ? " · untimed" : ""}`;
       return { track, up, dmg, always, bars, title };
     })
     .filter((r) => r.up > 0 && !(hideAlways.value && r.always))

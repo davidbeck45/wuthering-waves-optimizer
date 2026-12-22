@@ -104,7 +104,7 @@ describe("build-team view model", () => {
     // the search read the build as meeting the floor and the character screen says no: nothing searched for the most ER
     const misread = resultNotes(outcome({ erMet: false, erUnreachable: false, erFloor: 230 }), plan());
     expect(misread[0]!.tone).toBe("error");
-    expect(misread[0]!.text).toMatch(/^Short of 230\.0% Energy Regen on the character screen/);
+    expect(misread[0]!.text).toMatch(/^Short of 230\.0% Energy Regen on the resonator screen/);
     expect(misread[0]!.text).not.toMatch(/most ER found|No build/);
     const same = resultNotes(outcome({ sameEchoes: true, keptCurrent: true, buffDefaults: ["PactofNeonlightLeap"] }), plan());
     expect(same.some((n) => /Same echoes/.test(n.text))).toBe(true);

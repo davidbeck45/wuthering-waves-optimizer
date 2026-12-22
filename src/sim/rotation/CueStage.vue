@@ -25,7 +25,7 @@
         <CueChips :visit="step.visit" :cancels="!compact" />
       </div>
       <div v-if="!player.state.value.started" class="text-[0.85em] opacity-70" :class="compact ? '' : 'mt-2'" data-test-rotation-start-hint>
-        {{ compact ? "Click or press Space to start" : "Tap anywhere or press Space to start the clock, then tap on every swap." }}
+        {{ compact ? "Click or press Space to start" : "Press anywhere, or Space, to start the clock, then again on every swap." }}
       </div>
       <div v-else-if="player.state.value.pausedAt != null" class="text-[0.85em] text-warning">Paused. Press P or the pause button to go on.</div>
       <div v-if="next && step" class="flex items-baseline gap-2 min-w-0 opacity-50" :class="compact ? 'text-xs' : 'text-base mt-2'" data-test-rotation-next>

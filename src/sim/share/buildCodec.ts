@@ -482,7 +482,7 @@ export function parseSharePayload(raw: unknown): ParseResult {
   const kind = raw.kind === "team" ? "team" : raw.kind === "build" ? "build" : null;
   if (!kind) return { ok: false, error: "The share data is neither a build nor a team." };
   if (!Array.isArray(raw.members) || raw.members.length < 1 || raw.members.length > 3) return { ok: false, error: "The share data has no members." };
-  if (kind === "build" && raw.members.length !== 1) return { ok: false, error: "A shared build carries exactly one character." };
+  if (kind === "build" && raw.members.length !== 1) return { ok: false, error: "A shared build carries exactly one resonator." };
   const members: ShareMember[] = [];
   for (const m of raw.members) {
     const parsed = parseMember(m);
@@ -740,7 +740,7 @@ export function fromTacetCard(raw: unknown): { payload: SharePayload | null; war
   if (raw.version !== 1) return { payload: null, warnings: [], error: `This Tacet Lab card is version ${raw.version}; only version 1 is understood.` };
   const warnings: string[] = [];
   const charId = TACET_CHARACTER_IDS[String(raw.characterCatalogId)];
-  if (!charId) return { payload: null, warnings, error: "The character on this Tacet Lab card isn't in this app yet." };
+  if (!charId) return { payload: null, warnings, error: "The resonator on this Tacet Lab card isn't in this app yet." };
   const { echoes: echoIndex, sets: setIndex } = indexNames();
   let weapon: ShareWeapon | null = null;
   const weaponId = TACET_WEAPON_IDS[String(raw.weaponCatalogId)];

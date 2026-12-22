@@ -155,7 +155,7 @@ function planMember(member: ShareMember, account: AccountData, date: string, ind
   });
   if (record) {
     if (member.talents && talentLine(member.talents) !== talentLine(record.talents)) {
-      plan.notes.push(`Talents on the card are ${talentLine(member.talents)}, yours are ${talentLine(record.talents)}. Yours stay (talents and level belong to the character, not the build).`);
+      plan.notes.push(`Talents on the card are ${talentLine(member.talents)}, yours are ${talentLine(record.talents)}. Yours stay (talents and level belong to the resonator, not the build).`);
     }
     if (member.level !== null && String(member.level) !== String(record.characterLevel ?? 90)) {
       plan.notes.push(`The card's ${name} is level ${member.level}, yours is ${record.characterLevel ?? 90}. Yours stays.`);

@@ -209,7 +209,7 @@
                 <dd>{{ l.energy }}</dd>
                 <template v-if="l.minCritRate">
                   <dt>Crit Rate</dt>
-                  <dd>The kit wants at least {{ l.minCritRate }}% Crit Rate on the character screen.</dd>
+                  <dd>The kit wants at least {{ l.minCritRate }}% Crit Rate on the resonator screen.</dd>
                 </template>
               </dl>
             </details>
