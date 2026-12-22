@@ -12,7 +12,7 @@ import { buffMinSequence } from "../../buffs/recommendedTeamBuffs";
 import { getModifierLabel } from "../../buffs/teamBuffs";
 import { CALCULATOR_BASE } from "../teamContext/calculatorBase";
 import { echoBuffSource } from "../teamContext/echoBuffSource";
-import { ASKS_MODE_SHIFTING } from "../teamContext/modes";
+import { ALL_KIT_SHIFTINGS, ASKS_MODE_SHIFTING, RECEIVER_SHIFTING } from "../teamContext/modes";
 import { addOnStatusOfKey, countsUnisonBoon, isHandoff, modeOfKey, unisonNeed } from "../teamContext/resolveTeam";
 
 export type FinderKind = "resonator" | "weapon" | "set" | "echo";
@@ -259,7 +259,8 @@ function buffOf(kind: FinderKind, providerKey: string, def: Record<string, any>,
   const keyMode = kit.modes.length ? modeOfKey(String(def.key), kit.modes) : null;
   // "inflicts … (matching Anna's Resonance Mode)": the Shifting of the buff's own mode, or of either
   const asked = ASKS_MODE_SHIFTING.has(String(def.key)) ? (keyMode ? [keyMode] : kit.modes).map((m) => `${m} - Shifting`).join(" or ") : "";
-  const inflict = (asked || null) ?? (keyMode ? addOnStatusOfKey(String(def.key), keyMode) : null) ?? inflictOf(text);
+  const named = RECEIVER_SHIFTING[String(def.key)];
+  const inflict = (asked || null) ?? (named ? `${named} - Shifting` : null) ?? (keyMode ? addOnStatusOfKey(String(def.key), keyMode) : null) ?? inflictOf(text);
   const bases = inflict ? inflict.split(/ or /i).map((st) => st.replace(/ - Shifting$/i, "").trim()) : [];
   return {
     id: `${kind}:${providerKey}:${def.key}`,
@@ -272,7 +273,7 @@ function buffOf(kind: FinderKind, providerKey: string, def: Record<string, any>,
     handoff: isHandoff(typeof def.details === "string" ? def.details : undefined),
     mode: typeof def.stance === "string" && def.stance ? def.stance : keyMode,
     inflict,
-    inflictModes: bases.length && bases.every((b) => kit.allModes.has(b)) ? bases : null,
+    inflictModes: bases.length && bases.every((b) => kit.allModes.has(b) || ALL_KIT_SHIFTINGS.has(b)) ? bases : null,
     // worded for a Unison holder, or counted in the receiver's Unison Boon with nothing beside the stacks
     unison: unisonNeed({ details: typeof def.details === "string" ? def.details : undefined }) ?? (effects.some((e) => e.perBoon) && effects.every((e) => !e.perBoon || e.min <= 0) ? "boon" : null),
     rover: kind === "resonator" && kit.rover,
@@ -347,6 +348,8 @@ export interface DamageProfile {
   scaling: Map<string, number> | null;
   /** their own Resonance Modes: the statuses they can inflict are their modes'; null = not known */
   modes?: readonly string[] | null;
+  /** the Shiftings a kit without modes inflicts (Luuk Herssen: Tune Strain) */
+  shiftings?: readonly string[] | null;
   /** what their kit can do with Unison; null = not known */
   unison?: { gains: boolean; boon: boolean } | null;
 }
@@ -354,6 +357,7 @@ export interface DamageProfile {
 /** What a kit can do that a buff may ask of its receiver (kitTraits.ts). */
 export interface KitTraits {
   modes: readonly string[];
+  shiftings?: readonly string[];
   unison: { gains: boolean; boon: boolean };
 }
 
@@ -364,7 +368,7 @@ export function profileOf(
   traits: KitTraits | null = null,
 ): DamageProfile {
   const shares = (rows: Array<[string, number]> | undefined): Map<string, number> | null => (rows?.length ? new Map(rows.map(([k, pct]) => [k, pct / 100])) : null);
-  return { key, element, types: shares(mix?.types), scaling: shares(mix?.scaling), modes: traits?.modes ?? null, unison: traits?.unison ?? null };
+  return { key, element, types: shares(mix?.types), scaling: shares(mix?.scaling), modes: traits?.modes ?? null, shiftings: traits?.shiftings ?? null, unison: traits?.unison ?? null };
 }
 
 /** The share of a resonator's damage one effect reaches, 0 to 1; null = it reaches some, how much is not known. */
@@ -407,10 +411,10 @@ export interface Fit {
 
 /** Whether a resonator can hold a buff at all, by what it asks of its receiver: Unison or Unison Boon, or a status they
  *  must inflict themselves. The team derivation's two rules (resolveTeam.ts `withoutUnison`, `addOnStatus`): a status
- *  is laid by the kits whose Resonance Mode carries its name. A trait that is not known rules nobody out. */
-export function canHold(buff: FinderBuff, who: Pick<DamageProfile, "modes" | "unison">): boolean {
+ *  is laid by the kits whose Resonance Mode carries its name, and by the few without modes that inflict it. A trait that is not known rules nobody out. */
+export function canHold(buff: FinderBuff, who: Pick<DamageProfile, "modes" | "shiftings" | "unison">): boolean {
   if (buff.unison && who.unison && !(buff.unison === "boon" ? who.unison.boon : who.unison.gains || who.unison.boon)) return false;
-  if (buff.inflictModes && who.modes && !buff.inflictModes.some((m) => who.modes!.includes(m))) return false;
+  if (buff.inflictModes && who.modes && !buff.inflictModes.some((m) => who.modes!.includes(m) || who.shiftings?.includes(m))) return false;
   return true;
 }
 

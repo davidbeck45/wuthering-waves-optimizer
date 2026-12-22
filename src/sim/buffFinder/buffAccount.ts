@@ -5,6 +5,7 @@ import { accountCharacterOf } from "../account/accountState";
 import { findKit, kitSlug } from "../kits/kits";
 import { roverTwinOf, sameKit } from "../rankings/rileyNames";
 import type { AccountHas, IndexOptions, KitTraits } from "./buffIndex";
+import { kitShiftings } from "../teamContext/modes";
 import { ALL_MODES, modesOf, unisonOf } from "./kitTraits";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -40,7 +41,7 @@ export function accountHasOf(
 export const indexOptions = (inRoster: (key: string) => boolean): IndexOptions => ({ inRoster, twinOf: roverTwinOf, modesOf, allModes: ALL_MODES });
 
 /** What a resonator's kit can do that a buff may ask of its receiver. */
-export const traitsOf = (appKey: string): KitTraits => ({ modes: modesOf(appKey), unison: unisonOf(appKey) });
+export const traitsOf = (appKey: string): KitTraits => ({ modes: modesOf(appKey), shiftings: kitShiftings(appKey), unison: unisonOf(appKey) });
 
 /** "Their own kit" for the finder: the same character, a Rover's two genders, and every other Rover form too. A team
  *  holds one Rover, so no Rover is offered another Rover's buffs. */

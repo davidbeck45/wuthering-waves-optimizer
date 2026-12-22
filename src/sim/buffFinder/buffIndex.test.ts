@@ -241,7 +241,7 @@ describe("canHold / fitOf: what a buff asks of whoever receives it", () => {
   });
 
   it("a status no Resonance Mode carries rules nobody out, and neither does a kit whose traits are not known", () => {
-    // "Negative Statuses", "Hack": who lays them is not in the mode table, so the row is kept and says its condition
+    // "Negative Statuses": who lays them is in no table, so the row is kept and says its condition
     const negative = buff({ inflict: "Negative Statuses", inflictModes: null });
     expect(canHold(negative, who([]))).toBe(true);
     expect(conditionsOf(negative)).toEqual(["Only for a member who inflicts Negative Statuses"]);
@@ -518,6 +518,19 @@ describe("the real lists", () => {
       expect(canHold(b, one(anyMix, "Verina")), b.id).toBe(false);
       // someone in the game can hold it
       expect(Object.keys(buffsByCharacter).some((k) => canHold(b, one(anyMix, k))), b.id).toBe(true);
+    }
+  });
+
+  it("a Shifting that kits without modes inflict counts for them: Luuk Herssen and Qingxiao, Lucy and Rebecca", () => {
+    const holders = (b: FinderBuff): string[] => Object.keys(buffsByCharacter).filter((k) => canHold(b, one(anyMix, k))).sort();
+    const strain = ["Denia", "LuukHerssen", "Lynae", "Qingxiao"];
+    expect(holders(named("Denia", "OutroSkillUnfinishedLiesTuneStrain2"))).toEqual(strain);
+    expect(holders(named("Denia", "SequenceNode2TossedintheTidesofRealityTuneStrain"))).toEqual(strain);
+    expect(holders(named("Qingxiao", "SequenceNode4WhereverTheRoadLeadsSideBySide"))).toEqual(strain);
+    for (const [from, key] of [["Rebecca", "InherentSkillTagYoureItTuneBreakBoost"], ["Rebecca", "SequenceNode2OhHeyChoomDMGDeepen"], ["Lucy", "OutroSkillCountermeasureProgramHack"]] as const) {
+      const b = named(from, key);
+      expect(b.inflict, key).toBe("Hack - Shifting");
+      expect(holders(b), key).toEqual(["Lucy", "Rebecca"]);
     }
   });
 

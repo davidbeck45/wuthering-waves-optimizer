@@ -36,21 +36,57 @@ export function unlistedModeOnTeam(characterId: string, loopKeys: Iterable<strin
   return modes.slice(1).find((mode) => teammateModes.includes(mode)) ?? modes[0]!;
 }
 
-/** Team buffs of one mode whose key names none ("SequenceNode2NewMoonEclipsed" is the Tune Rupture half of Anna's S2;
- *  its Tune Concord half has a key that says so). */
+/** Team buffs of one mode whose key names none: "SequenceNode2NewMoonEclipsed" is the Tune Rupture half of Anna's S2 (its
+ *  Tune Concord half has a key that says so), and the part of Denia's Etched Colors that grows with Off-Tune Buildup Rate
+ *  opens with "Resonance Mode - Tune Strain:", as the flat part does. */
 export const MODE_OF_BUFF: Record<string, string> = {
   SequenceNode2NewMoonEclipsed: "Tune Rupture",
+  InherentSkillEtchedColorsOffTuneBuildupRate: "Tune Strain",
 };
+
+/** The Shifting a kit without Resonance Modes inflicts, by its own skill texts. A kit with modes inflicts its mode's.
+ *  Nobody else in the game inflicts any. */
+const KIT_SHIFTINGS: Record<string, readonly string[]> = {
+  LuukHerssen: ["Tune Strain"],
+  Qingxiao: ["Tune Strain"],
+  Lucy: ["Hack"],
+  Rebecca: ["Hack"],
+};
+
+/** The Shiftings a member can inflict in the mode they are in ("Tune Strain" for Tune Strain - Shifting). A mode that is
+ *  no Shifting (Fusion Burst, Unison) comes back as itself: it is a status that mode's kit inflicts too. */
+export const shiftingsOf = (characterId: string, mode: string | null): string[] => [...(mode ? [mode] : []), ...(KIT_SHIFTINGS[characterId] ?? [])];
+
+/** The Shiftings of kits without modes, for the Buff finder's kit list. */
+export const kitShiftings = (characterId: string): readonly string[] => KIT_SHIFTINGS[characterId] ?? [];
+export const ALL_KIT_SHIFTINGS: ReadonlySet<string> = new Set(Object.values(KIT_SHIFTINGS).flat());
 
 /** Team buffs that only start once their receiver inflicts the Shifting of the provider's mode: "After a Resonator with
  *  Bloodbathed inflicts Tune Concord - Shifting or Tune Rupture - Shifting (matching Anna's Resonance Mode)". */
 export const ASKS_MODE_SHIFTING: ReadonlySet<string> = new Set(["BloodbathedTuneBreakBoost", "SequenceNode2NewMoonEclipsedTuneConcord"]);
 
-/** Sonata Effects whose team buff only starts once the wearer inflicts a Shifting: the mode the wearer must be in.
- *  Thorns of Ambition: "Inflicting Tune Concord - Shifting on an enemy grants the Resonator Compulsion", without which
- *  the Outro Skill hands over nothing. */
-export const WEARER_MODE: Record<string, string> = {
-  ThornsofAmbition: "Tune Concord",
+/** The same with the Shifting named in the buff's text: "After this Resonator under this effect inflicts Tune Strain -
+ *  Shifting, they gain 40% DMG Amplification instead" (Denia), "When Resonators in the team inflict Hack - Shifting, they
+ *  gain 15% All DMG Amplification" (Rebecca). Whoever cannot inflict it never gets the buff. */
+export const RECEIVER_SHIFTING: Record<string, string> = {
+  OutroSkillUnfinishedLiesTuneStrain2: "Tune Strain",
+  SequenceNode2TossedintheTidesofRealityTuneStrain: "Tune Strain",
+  SequenceNode4WhereverTheRoadLeadsSideBySide: "Tune Strain",
+  InherentSkillTagYoureItTuneBreakBoost: "Hack",
+  SequenceNode2OhHeyChoomDMGDeepen: "Hack",
+  OutroSkillCountermeasureProgramHack: "Hack",
+};
+
+/** Weapons (by buff key) and Sonata Effects (by set key) whose team buff only starts once the one who wears them inflicts
+ *  one of these Shiftings. Nightmare's Desire: "When the wielder inflicts Tune Concord - Shifting or Tune Rupture -
+ *  Shifting on a target, Resonators in the team deal 24% more DMG". Thorns of Ambition: "Inflicting Tune Concord -
+ *  Shifting on an enemy grants the Resonator Compulsion", without which the Outro Skill hands over nothing. */
+export const GIVER_SHIFTING: Record<string, readonly string[]> = {
+  NightmaresDesireTeamDMG: ["Tune Concord", "Tune Rupture"],
+  SpectrumBlasterAllDMG: ["Tune Rupture", "Tune Strain"],
+  SkullThrasherHackShiftingATKBonus: ["Hack"],
+  ThornsofAmbition: ["Tune Concord"],
+  ReelofSplicedMemories: ["Tune Rupture", "Tune Strain"],
 };
 
 /** What raises a team's Off-Tune Buildup Rate over its 100%, by whose kit. Mornye: "Increases the Off-Tune Buildup Rate

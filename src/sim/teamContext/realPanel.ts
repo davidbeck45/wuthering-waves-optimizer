@@ -198,7 +198,7 @@ export async function deriveRealPanel(
   for (const [key, entry] of Object.entries(buffs)) {
     const src = sourceOf(key, teammates);
     if (!src) continue;
-    const who = wearerOf(src, teammates, built, inventoryEchoes);
+    const who = slot?.givenBy?.[key] ?? wearerOf(src, teammates, built, inventoryEchoes);
     const name = plainName(src.def.name) || key;
     if (isHandoff(src.def.details)) handoffs.push(name);
     on.push({ key, name, from: who, reason: onReason(src, entry, who, built) });

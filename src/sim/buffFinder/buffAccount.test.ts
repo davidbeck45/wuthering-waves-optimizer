@@ -91,7 +91,7 @@ describe("the index options and a kit's traits", () => {
   });
 
   it("answers for a kit with no mode and no Unison", () => {
-    expect(traitsOf("Verina")).toEqual({ modes: [], unison: { gains: false, boon: false } });
+    expect(traitsOf("Verina")).toEqual({ modes: [], shiftings: [], unison: { gains: false, boon: false } });
     expect(traitsOf("Suoming").unison.boon).toBe(true);
   });
 });

@@ -675,4 +675,119 @@ describe("resolveTeamCharacters: version 4.0 (Anna, the two new sets, Off-Tune B
       expect(await read(12.4)).toBeGreaterThan(await read(6.8));
     });
   });
+
+  describe("a buff that only starts once somebody inflicts a Shifting", () => {
+    const strain = { activeStance: "Tune Strain", teamBuffs: blank };
+    const holding = (weapon: string, extra: Record<string, unknown> = {}) => ({ weapon, teamBuffs: blank, ...extra });
+
+    it("Denia in Fusion Burst hands out nothing of Etched Colors, the part that grows with Off-Tune Buildup Rate included", async () => {
+      const res = await resolve(["Denia", "Lynae", "Mornye"], { Denia: { activeStance: "Fusion Burst", teamBuffs: blank }, Lynae: strain, Mornye: { teamBuffs: blank } });
+      for (const key of ["InherentSkillEtchedColorsTuneStrain", "InherentSkillEtchedColorsOffTuneBuildupRate"]) {
+        expect(buffsOf(res, "Lynae")[key], key).toBeUndefined();
+        expect(skippedOf(res, "Lynae", key), key).toBe("Tune Strain mode; Denia is in Fusion Burst");
+      }
+    });
+
+    it("the 40% of Denia's Outro goes to whoever inflicts Tune Strain - Shifting: by their mode, or by a kit without modes", async () => {
+      const of = async (receiver: string, record: Record<string, unknown>) => {
+        const res = await resolve(["Denia", receiver, "Verina"], { Denia: { ...strain, resonanceChains: { SequenceNode2TossedintheTidesofReality: { isEnabled: true }, SequenceNode2TossedintheTidesofRealityTuneStrain: { isEnabled: true } } }, [receiver]: record, Verina: { teamBuffs: blank } });
+        return { buffs: buffsOf(res, receiver), why: skippedOf(res, receiver, "OutroSkillUnfinishedLiesTuneStrain2") };
+      };
+      for (const [id, record] of [["Lynae", strain], ["LuukHerssen", { teamBuffs: blank }], ["Qingxiao", { teamBuffs: blank }]] as const) {
+        const { buffs } = await of(id, record);
+        expect(buffs.OutroSkillUnfinishedLiesTuneStrain2?.isEnabled, id).toBe(true);
+        expect(buffs.SequenceNode2TossedintheTidesofRealityTuneStrain?.isEnabled, id).toBe(true);
+      }
+      for (const [id, record] of [["Aemeath", { activeStance: "Tune Rupture", teamBuffs: blank }], ["Augusta", { teamBuffs: blank }]] as const) {
+        const { buffs, why } = await of(id, record);
+        expect(buffs.OutroSkillUnfinishedLiesTuneStrain?.isEnabled, id).toBe(true); // the 15% is anybody's
+        expect(buffs.OutroSkillUnfinishedLiesTuneStrain2, id).toBeUndefined();
+        expect(buffs.SequenceNode2TossedintheTidesofRealityTuneStrain, id).toBeUndefined();
+        expect(why, id).toBe(`only for a member who inflicts Tune Strain - Shifting; ${id} doesn't`);
+      }
+    });
+
+    it("the 15% and the 40% are one buff at two sizes: the engine counts the 40% alone", async () => {
+      const characters = { Denia: strain, LuukHerssen: { teamBuffs: blank }, Verina: { teamBuffs: blank } } as Record<string, any>;
+      const res = await resolve(["Denia", "LuukHerssen", "Verina"], characters);
+      const panel = res.characters.LuukHerssen.teamBuffs;
+      const deepen = async (buffs: Record<string, unknown>) =>
+        Number((await buildCharacterCalculationContext("LuukHerssen", { ...res.characters, LuukHerssen: { ...res.characters.LuukHerssen, teamBuffs: { ...panel, buffs } } }, enemy, [])).teamBuffsData.DMGDeepen ?? 0);
+      const both = await deepen(panel.buffs);
+      const { OutroSkillUnfinishedLiesTuneStrain2: _larger, ...rest } = panel.buffs;
+      const { OutroSkillUnfinishedLiesTuneStrain: _smaller, ...none } = rest;
+      expect((await deepen(rest)) - (await deepen(none))).toBeCloseTo(0.15, 9);
+      expect(both - (await deepen(none))).toBeCloseTo(0.4, 9);
+    });
+
+    it("Lucy's and Rebecca's buffs for whoever inflicts Hack - Shifting reach the two of them and nobody else", async () => {
+      const res = await resolve(["Lucy", "Rebecca", "Verina"], { Lucy: { teamBuffs: blank }, Rebecca: { teamBuffs: blank, resonanceChains: { SequenceNode2OhHeyChoom: { isEnabled: true }, SequenceNode2OhHeyChoomDMGDeepen: { isEnabled: true } } }, Verina: { teamBuffs: blank } });
+      expect(buffsOf(res, "Rebecca").OutroSkillCountermeasureProgramHack?.isEnabled).toBe(true);
+      for (const key of ["InherentSkillTagYoureItTuneBreakBoost", "SequenceNode2OhHeyChoomDMGDeepen"]) expect(buffsOf(res, "Lucy")[key]?.isEnabled, key).toBe(true);
+      for (const key of ["OutroSkillCountermeasureProgramHack", "InherentSkillTagYoureItTuneBreakBoost", "SequenceNode2OhHeyChoomDMGDeepen"]) {
+        expect(buffsOf(res, "Verina")[key], key).toBeUndefined();
+        expect(skippedOf(res, "Verina", key), key).toBe("only for a member who inflicts Hack - Shifting; Verina doesn't");
+      }
+      // worded for the whole team: the same S2's other half
+      expect(buffsOf(res, "Verina").SequenceNode2OhHeyChoom?.isEnabled).toBe(true);
+    });
+
+    it("a weapon's team buff asks its wielder: Nightmare's Desire, Spectrum Blaster, Skull Thrasher", async () => {
+      const on = async (wielder: string, record: Record<string, unknown>, key: string) => {
+        const res = await resolve([wielder, "Augusta", "Verina"], { [wielder]: record, Augusta: { teamBuffs: blank }, Verina: { teamBuffs: blank } });
+        return buffsOf(res, "Augusta")[key]?.isEnabled ?? skippedOf(res, "Augusta", key);
+      };
+      const nightmare = "NightmaresDesireTeamDMG";
+      expect(await on("Anna", anna(), nightmare)).toBe(true);
+      expect(await on("Encore", holding("NightmaresDesire"), nightmare)).toBe("only from a wielder who inflicts Tune Concord - Shifting or Tune Rupture - Shifting; Encore doesn't");
+      expect(await on("Lynae", holding("SpectrumBlaster", { activeStance: "Tune Strain" }), "SpectrumBlasterAllDMG")).toBe(true);
+      expect(await on("Mortefi", holding("SpectrumBlaster"), "SpectrumBlasterAllDMG")).toMatch(/^only from a wielder who inflicts/);
+      expect(await on("Rebecca", holding("SkullThrasher"), "SkullThrasherHackShiftingATKBonus")).toBe(true);
+      expect(await on("Mortefi", holding("SkullThrasher"), "SkullThrasherHackShiftingATKBonus")).toMatch(/^only from a wielder who inflicts Hack - Shifting/);
+    });
+
+    it("so does Reel of Spliced Memories", async () => {
+      const reel = fiveOf("ReelofSplicedMemories");
+      const res = await resolve(["Lynae", "Augusta", "Verina"], { Lynae: { ...strain, echoes: reel }, Augusta: { teamBuffs: blank }, Verina: { teamBuffs: blank } });
+      expect(buffsOf(res, "Augusta").ReelofSplicedMemories?.isEnabled).toBe(true);
+      const off = await resolve(["Lynae", "Augusta", "Verina"], { Lynae: strain, Augusta: { teamBuffs: blank }, Verina: { teamBuffs: blank, echoes: reel } });
+      expect(buffsOf(off, "Augusta").ReelofSplicedMemories).toBeUndefined();
+    });
+  });
+
+  it("Halo of Starry Radiance pays 0.2% for each 1% of the team's rate: 100 stacks without Mornye, 125 with", async () => {
+    const worn = { teamBuffs: blank, echoes: fiveOf("HaloofStarryRadiance") };
+    const without = await resolve(["Verina", "Augusta", "Iuno"], { Verina: worn, Augusta: { teamBuffs: blank }, Iuno: { teamBuffs: blank } });
+    expect(buffsOf(without, "Augusta").HaloofStarryRadiance).toMatchObject({ isEnabled: true, stacks: 100 });
+    const beside = await resolve(["Mornye", "Augusta", "Iuno"], { Mornye: worn, Augusta: { teamBuffs: blank }, Iuno: { teamBuffs: blank } });
+    expect(buffsOf(beside, "Augusta").HaloofStarryRadiance).toMatchObject({ isEnabled: true, stacks: 125 });
+  });
+
+  describe("two teammates with the same weapon or set: the larger copy counts, whichever slot it is in", () => {
+    it("the higher Rank of a weapon", async () => {
+      const holder = (refinement: string) => ({ weapon: "StellarSymphony", weapons: { StellarSymphony: { refinement } }, teamBuffs: blank });
+      for (const [first, second, from] of [["5", "1", "Shorekeeper"], ["1", "5", "Verina"]] as const) {
+        const res = await resolve(["Shorekeeper", "Verina", "Augusta"], { Shorekeeper: holder(first), Verina: holder(second), Augusta: { teamBuffs: blank } });
+        const key = Object.keys(buffsOf(res, "Augusta")).find((k) => k.startsWith("StellarSymphony"))!;
+        expect((buffsOf(res, "Augusta")[key] as unknown as { refinement: string }).refinement).toBe("5");
+        expect(res.slots.find((s) => s.characterId === "Augusta")!.givenBy![key]).toBe(from);
+      }
+    });
+
+    it("the wearer with more Energy Regen of Vow for Tomorrow; a copy that cannot start hides no copy that can", async () => {
+      const vow = (line: number) => ({ weapon: "Variation", teamBuffs: blank, echoes: Object.fromEntries([0, 1, 2, 3, 4].map((i) => [i, { ...echo("VowforTomorrow", i), echoSubStatsType1: "EnergyRegen", echoSubStatsValue1: line }])) });
+      const read = async (a: number, b: number) => {
+        const res = await resolve(["Verina", "Baizhi", "Augusta"], { Verina: vow(a), Baizhi: vow(b), Augusta: { teamBuffs: blank } });
+        return { value: buffsOf(res, "Augusta").VowforTomorrow!.baseAttrValue, from: res.slots.find((s) => s.characterId === "Augusta")!.givenBy!.VowforTomorrow };
+      };
+      const more = await read(12.4, 6.8);
+      const less = await read(6.8, 12.4);
+      expect([more.from, less.from]).toEqual(["Verina", "Baizhi"]);
+      const thorns = fiveOf("ThornsofAmbition");
+      const res = await resolve(["Anna", "Verina", "Augusta"], { Anna: { ...anna(), echoes: thorns }, Verina: { teamBuffs: blank, echoes: thorns }, Augusta: { teamBuffs: blank } });
+      expect(buffsOf(res, "Augusta").ThornsofAmbition?.isEnabled).toBe(true);
+      expect(res.slots.find((s) => s.characterId === "Augusta")!.givenBy!.ThornsofAmbition).toBe("Anna");
+      expect(skippedOf(res, "Augusta", "ThornsofAmbition")).toBeUndefined();
+    });
+  });
 });

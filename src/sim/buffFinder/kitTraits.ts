@@ -21,8 +21,8 @@ export const RESONANCE_MODES: Record<string, readonly string[]> = {
 
 export const modesOf = (key: string): readonly string[] => RESONANCE_MODES[key] ?? [];
 
-/** Every mode name any kit has: a status worded like one of these is laid by the kits in that mode, and by nobody the
- *  app knows of besides (resolveTeam.ts `addOnStatus`). */
+/** Every mode name any kit has: a status worded like one of these is laid by the kits in that mode, and by the few kits
+ *  without modes that inflict its Shifting (teamContext/modes.ts `kitShiftings`). */
 export const ALL_MODES: ReadonlySet<string> = new Set(Object.values(RESONANCE_MODES).flat());
 
 /** What a kit can do with Unison, in a mode where it can at all (Hsin's is the Unison mode): `gains` = a skill of

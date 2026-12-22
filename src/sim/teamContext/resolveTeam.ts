@@ -48,7 +48,7 @@
 // Pure/async; no Vue. Consumers: Team Rotations pages, /my-rankings, the CLI.
 import { CALCULATOR_BASE } from "./calculatorBase";
 import { echoBuffSource, wearsEchoBuff } from "./echoBuffSource";
-import { ASKS_MODE_SHIFTING, MODE_OF_BUFF, OFF_TUNE_RATE, WEARER_MODE, hasUnlistedModes, modesOfKit, unlistedModeOnTeam } from "./modes";
+import { ASKS_MODE_SHIFTING, GIVER_SHIFTING, MODE_OF_BUFF, OFF_TUNE_RATE, RECEIVER_SHIFTING, hasUnlistedModes, modesOfKit, shiftingsOf, unlistedModeOnTeam } from "./modes";
 import { isTypicalPanel } from "./typicalPanel";
 import { allEchoBuffs, allWeaponTeamBuffs, buffsByCharacter } from "../../buffs/index";
 import {
@@ -74,6 +74,7 @@ interface BuffDef {
   inputBase?: boolean;
   modifierBasedOn?: string | null;
   realisticBaseAttrValue?: number;
+  modifiers?: Array<{ modifierValue?: unknown; modifierByRefinement?: Record<string, number> }>;
 }
 
 export interface TeamBuffEntry {
@@ -100,6 +101,8 @@ export interface SlotResolution {
   buffSource: "panel" | "derived" | "off";
   enabled: string[];
   skipped: SkippedBuff[];
+  /** who each derived buff comes from: with two wearers of one weapon or set, the one whose copy counts */
+  givenBy?: Record<string, string>;
 }
 
 export interface TeamResolution {
@@ -271,12 +274,13 @@ export function addOnStatusOfKey(key: string, stance: string): string | null {
  *  kit upgrades a member's Silent Protection only once that member applies the status themselves
  *  (`appliedByMember(TUNE_RUPTURE_SHIFTING | FUSION_BURST, member)`, vendor/wuwa_calc aemeath.ts). */
 const addOnRe = (stance: string): RegExp => new RegExp(`${compact(stance)}(appliers?|shifting)$`, "i");
-/** The status a mode's add-on tier asks the receiver to inflict, when `def` is one — null otherwise. A status is laid by
- *  the kits whose Resonance Mode carries its name (Tune Rupture - Shifting: Aemeath, Lynae in Tune Rupture; Fusion Burst:
- *  Aemeath, Denia in Fusion Burst — the app's kit text and Riley's engine agree), so the receiver qualifies by being in
- *  that mode. The team's status rows can't say it: a Fusion Burst tick is calculated on whoever is on field, and a
+/** The status a buff asks its receiver to inflict: a mode's add-on tier, or a buff whose text names the Shifting — null
+ *  otherwise. A status is laid by the kits whose Resonance Mode carries its name (Tune Rupture - Shifting: Aemeath, Lynae
+ *  in Tune Rupture; Fusion Burst: Aemeath, Denia in Fusion Burst — the app's kit text and Riley's engine agree), so the
+ *  receiver qualifies by being in that mode, or by a kit without modes that inflicts it (modes.ts `shiftingsOf`). The team's status rows can't say it: a Fusion Burst tick is calculated on whoever is on field, and a
  *  Shifting is no damage row at all. */
 function addOnStatus(def: BuffDef, mode: ProviderMode): string | null {
+  if (RECEIVER_SHIFTING[def.key]) return `${RECEIVER_SHIFTING[def.key]} - Shifting`;
   if (!mode.active || def.stance) return null;
   if (ASKS_MODE_SHIFTING.has(def.key)) return `${mode.active} - Shifting`;
   const m = addOnRe(mode.active).exec(def.key.toLowerCase());
@@ -364,6 +368,9 @@ function statFor(basedOn: string | null | undefined, finalStats: Record<string, 
 const OFF_TUNE_STAT = "Off-Tune Buildup Rate";
 const OFF_TUNE_STACKS = "InherentSkillEtchedColorsOffTuneBuildupRate";
 const restsOnOffTune = (def: BuffDef): boolean => def.modifierBasedOn === OFF_TUNE_STAT || def.key === OFF_TUNE_STACKS;
+/** Halo of Starry Radiance pays for all of the rate: "every 1% of Off-Tune Buildup Rate grants a 0.2% ATK increase … up
+ *  to 25%", so 20% on a team at 100% and the whole 25% only from 125% on. Its stacks are that rate. */
+const OFF_TUNE_FROM_ZERO = "HaloofStarryRadiance";
 
 function entryFor(
   provider: string,
@@ -377,7 +384,7 @@ function entryFor(
   if (def.hasStacks) {
     const cap = getEffectiveMaxStacks(provider, def.key, def.maxStacks, providerData.resonanceChains);
     entry.stacks = getRealisticMaxStacks(cap, def.realisticMaxStacks);
-    if (restsOnOffTune(def)) entry.stacks = Math.min(entry.stacks, offTuneRate);
+    if (restsOnOffTune(def) || def.key === OFF_TUNE_FROM_ZERO) entry.stacks = Math.min(entry.stacks, offTuneRate);
   }
   if (def.inputBase && def.modifierBasedOn === OFF_TUNE_STAT) {
     entry.baseAttrValue = offTuneRate;
@@ -386,6 +393,15 @@ function entryFor(
       (providerStats ? statFor(def.modifierBasedOn, providerStats) : null) ?? def.realisticBaseAttrValue ?? 0;
   }
   return entry;
+}
+
+const defOfKey = new Map<string, BuffDef>([...(allWeaponTeamBuffs as BuffDef[]), ...(allEchoBuffs as BuffDef[])].map((d) => [d.key, d]));
+/** What one copy of a weapon's or a set's buff is worth beside another copy of it: its value at the wearer's Rank, times
+ *  its stacks and the stat it reads. "Effects of the same name cannot be stacked": of two copies the larger one counts. */
+function worthOf(key: string, entry: TeamBuffEntry): number {
+  const first = defOfKey.get(key)?.modifiers?.[0];
+  const each = Number(first?.modifierByRefinement?.[String(entry.refinement ?? 1)] ?? first?.modifierValue ?? 1) || 1;
+  return each * (entry.stacks ?? 1) * (entry.baseAttrValue ?? 1);
 }
 
 /** Everything `provider`'s build actually brings to `receiver`. */
@@ -445,7 +461,7 @@ function providedBy(
       continue;
     }
     const status = addOnStatus(def, mode);
-    if (status && receiverMode.active !== mode.active) {
+    if (status && !shiftingsOf(receiver, receiverMode.active).includes(status.replace(/ - Shifting$/, ""))) {
       skipped.push({ key: def.key, from: provider, reason: `only for a member who inflicts ${status}; ${receiver} doesn't` });
       continue;
     }
@@ -482,11 +498,16 @@ function providedBy(
     skipped.push({ key: def.key, from: provider, reason: `outro handoff goes to ${[...outroTo].join(" / ")}` });
     return true;
   };
+  const cannotStart = (def: BuffDef, asks: readonly string[] | undefined, worn: string): boolean => {
+    if (!asks || shiftingsOf(provider, mode.active).some((shifting) => asks.includes(shifting))) return false;
+    skipped.push({ key: def.key, from: provider, reason: `only from a ${worn} who inflicts ${asks.map((a) => `${a} - Shifting`).join(" or ")}; ${provider} doesn't` });
+    return true;
+  };
   const weapon: string | null = providerData.weapon ?? null;
   for (const def of allWeaponTeamBuffs as BuffDef[]) {
     const weaponKey = basename(def.imageUrl) ?? compact(def.name ?? "");
     if (weapon && (weaponKey === weapon || compact(weaponKey) === compact(weapon))) {
-      if (handoffElsewhere(def) || withoutUnison(def)) continue;
+      if (cannotStart(def, GIVER_SHIFTING[def.key], "wielder") || handoffElsewhere(def) || withoutUnison(def)) continue;
       entries[def.key] = {
         ...entryFor(provider, def, providerData, providerStats, offTuneRate),
         refinement: providerData.weapons?.[weapon]?.refinement ?? 1,
@@ -496,11 +517,7 @@ function providedBy(
 
   for (const def of allEchoBuffs as BuffDef[]) {
     if (!wearsEchoBuff(def, providerData, inventoryEchoes)) continue;
-    const asks = WEARER_MODE[echoBuffSource(def)?.key ?? ""];
-    if (asks && mode.active !== asks) {
-      skipped.push({ key: def.key, from: provider, reason: `only from a wearer who inflicts ${asks} - Shifting; ${provider} doesn't` });
-      continue;
-    }
+    if (cannotStart(def, GIVER_SHIFTING[echoBuffSource(def)?.key ?? ""], "wearer")) continue;
     if (!handoffElsewhere(def) && !withoutUnison(def)) entries[def.key] = entryFor(provider, def, providerData, providerStats, offTuneRate);
   }
   return entries;
@@ -658,17 +675,20 @@ export async function resolveTeamCharacters(
       continue;
     }
     const buffs: Record<string, TeamBuffEntry> = {};
+    const givenBy: Record<string, string> = {};
     const unison = (await kitOf(slotInfo.characterId)).unison;
     const boonCounted = new Map<string, string>();
     for (const teammate of slotInfo.teammates) {
-      Object.assign(
-        buffs,
-        providedBy(
-          teammate, resolved[teammate], await statsOf(teammate), inventoryEchoes, slotInfo.skipped, await assumedSequenceOf(teammate),
-          await modeOf(teammate), handoffs.get(teammate) ?? null, slotInfo.characterId, await modeOf(slotInfo.characterId),
-          unison, present.length - 1, boonCounted, offTuneRate,
-        ),
+      const given = providedBy(
+        teammate, resolved[teammate], await statsOf(teammate), inventoryEchoes, slotInfo.skipped, await assumedSequenceOf(teammate),
+        await modeOf(teammate), handoffs.get(teammate) ?? null, slotInfo.characterId, await modeOf(slotInfo.characterId),
+        unison, present.length - 1, boonCounted, offTuneRate,
       );
+      for (const [key, entry] of Object.entries(given)) {
+        if (buffs[key] && worthOf(key, buffs[key]!) >= worthOf(key, entry)) continue;
+        buffs[key] = entry;
+        givenBy[key] = teammate;
+      }
     }
     // "each stack of Unison Boon on the team": the stacks this member can hold, with what the team just handed them
     // raising the cap (Hsin's Gleaning Simple Joys, her S6) the way the calculator's own panel counts it
@@ -687,6 +707,9 @@ export async function resolveTeamCharacters(
       }
     }
     slotInfo.enabled = Object.keys(buffs);
+    slotInfo.givenBy = givenBy;
+    // one teammate's copy that does not count is no news while the other teammate's does
+    slotInfo.skipped = slotInfo.skipped.filter((s) => !(s.key in buffs));
     out[slotInfo.characterId] = {
       ...data,
       teamBuffs: {
