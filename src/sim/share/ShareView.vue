@@ -552,6 +552,16 @@ function echoChipText(e: EchoMatch): string {
     min-width: 8rem;
   }
 }
+/* a phone: beside the button a list had 220 px, and the names were cut ("Yangyang: Xuanlir"); each takes its own row */
+@media (max-width: 479px) {
+  .share-page__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .share-page__go {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}
 /* the paste box's placeholder ("…or paste a share link") whole at 360 px and 130 % text: the box and its Open button
    give up some of their side padding below 640 px */
 @media (max-width: 639px) {

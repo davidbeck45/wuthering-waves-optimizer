@@ -31,6 +31,10 @@
         Games' own record server, which answers with your pull history.
       </li>
     </ul>
+    <p class="m-0">
+      Some pages also read public files: Kuro Games' own news and this season's endgame data (Today, My account, Convene,
+      Whimpering Wastes and the Tower, for example). Those requests say nothing about you or your account.
+    </p>
   </section>
 </template>
 

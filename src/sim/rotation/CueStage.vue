@@ -10,11 +10,12 @@
       data-test-rotation-stage-tap
       @click="player.advance()"
     >
+      <!-- at 360 px and 130 % text the word and the clock left the name 70 px ("Aem…"): the word goes, the sizes step down -->
       <div v-if="step" class="flex items-center gap-2 w-full min-w-0">
-        <span class="text-[0.7em] uppercase tracking-wider opacity-60 shrink-0" :class="compact ? 'hidden' : ''">Now</span>
+        <span class="text-[0.7em] uppercase tracking-wider opacity-60 shrink-0" :class="compact ? 'hidden' : 'max-[399px]:hidden'">Now</span>
         <MemberAvatar :app-key="member(step.visit.member).appKey" :name="member(step.visit.member).name" :hue="hueOf(step.visit.member)" :size="compact ? 22 : 44" />
-        <span class="font-bold truncate rv-hue-text" :class="compact ? 'text-base' : 'text-2xl sm:text-3xl'" :style="{ '--hue': hueOf(step.visit.member) }" data-test-rotation-now>{{ member(step.visit.member).name }}</span>
-        <span class="ml-auto tabular-nums shrink-0 text-right" :class="compact ? 'text-sm' : 'text-xl sm:text-2xl'" data-test-rotation-step-clock>
+        <span class="font-bold truncate rv-hue-text" :class="compact ? 'text-base' : 'text-2xl max-[399px]:text-xl sm:text-3xl'" :style="{ '--hue': hueOf(step.visit.member) }" data-test-rotation-now>{{ member(step.visit.member).name }}</span>
+        <span class="ml-auto tabular-nums shrink-0 text-right" :class="compact ? 'text-sm' : 'text-xl max-[399px]:text-lg sm:text-2xl'" data-test-rotation-step-clock>
           <span :class="overTime ? 'text-warning' : ''">{{ player.elapsed.value.step.toFixed(1) }}</span><span class="opacity-50"> / {{ player.expected.value.toFixed(1) }}s</span>
         </span>
       </div>
