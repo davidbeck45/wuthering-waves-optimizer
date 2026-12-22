@@ -323,8 +323,8 @@ describe("rotation view", () => {
         expect($tile.find("[data-test-rotation-open-cue]").attr("href")).to.match(/Rover(aero|electro|havoc|spectro)male/i);
         expect($tile.find("[data-test-rotation-open-cue]").attr("href")).not.to.match(/female/i);
       });
-    cy.get("[data-test-rotation-picker-stock]").first().find('[role="img"]').first().should("have.attr", "aria-label").and("match", /^Rover (Aero|Electro|Havoc|Spectro) \(Male\)$/);
-    cy.get("[data-test-rotation-picker-stock]").first().find('[role="img"]').first().should("have.attr", "style").and("match", /Rover(aero|electro|havoc|spectro)male/i);
+    cy.get("[data-test-rotation-picker-stock]").first().find("[data-test-team-faces]").should("have.attr", "aria-label").and("match", /^Rover (Aero|Electro|Havoc|Spectro) \(Male\), /);
+    cy.get("[data-test-rotation-picker-stock]").first().find("[data-test-team-faces] img").first().should("have.attr", "src").and("match", /Rover(aero|electro|havoc|spectro)male/i);
     // no tile wider than the phone
     cy.get("[data-test-rotation-picker-stock]").each(($tile) => expect($tile[0].getBoundingClientRect().right).to.be.at.most(412));
     cy.get("[data-test-rotation-picker-stock]").first().find("[data-test-rotation-open-cue]").click();

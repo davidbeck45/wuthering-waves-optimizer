@@ -166,7 +166,7 @@ html[data-theme-style="light"] .rv-svg-fill { fill: color-mix(in oklab, var(--hu
 .rot-row:hover { background: oklch(var(--b3)); }
 .rot-row:focus-visible { outline: 2px solid oklch(var(--p)); outline-offset: 2px; }
 .rot-row__faces { display: flex; flex: none; }
-.rot-row__faces > * + * { margin-left: -0.5rem; }
+.rot-older { margin: -0.25rem 0 0.75rem; }
 .rot-row__words { display: grid; flex: 1 1 auto; gap: 0.1rem; min-width: 0; }
 .rot-row__name { font-size: var(--plus-fs-body); font-weight: 650; line-height: 1.3; overflow-wrap: anywhere; }
 .rot-row__sub { font-size: var(--plus-fs-small); line-height: 1.35; color: oklch(var(--bc) / 0.7); }
@@ -176,7 +176,6 @@ html[data-theme-style="light"] .rv-svg-fill { fill: color-mix(in oklab, var(--hu
 .rot-search { width: 15rem; }
 @media (max-width: 639.98px) {
   .rot-row { gap: 0.6rem; padding-inline: 0.7rem; }
-  .rot-row__faces > * + * { margin-left: -0.75rem; }
   .rot-search { width: 100%; min-height: var(--plus-tap); }
   .rot-continue { width: 100%; }
 }

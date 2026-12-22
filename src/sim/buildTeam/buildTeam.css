@@ -782,9 +782,6 @@ html[data-theme-style="light"] .bt-savebar__warn {
   border-radius: 0.9rem;
   background: oklch(var(--b2));
 }
-.bt-fatal {
-  max-width: 40rem;
-}
 
 /* three of your resonators, before the saved teams */
 .bt-choose {

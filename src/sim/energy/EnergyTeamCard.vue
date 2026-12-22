@@ -11,7 +11,7 @@
       @click="view.checks && (chosen = !unfolded)">
       <TeamFaces class="en-card__faces" :ids="view.characterIds" :size="34" :dots="false" aria-hidden="true" />
       <span class="en-card__titles">
-        <span class="en-card__title" role="heading" aria-level="3" :title="view.energy ? `${view.name} · wuwa_calc team ${view.energy.teamKey}` : view.name">{{ teamTitle(view.name, view.characterIds) }}</span>
+        <span class="en-card__title" role="heading" aria-level="3" :title="view.name">{{ teamTitle(view.name, view.characterIds) }}</span>
         <span v-if="view.energy" class="en-card__meta"><span class="plus-num">{{ intText(view.energy.total) }}</span> DPS in wuwa_calc on your echoes{{ stockSpreadNote(view.energy.members) }}</span>
       </span>
       <span v-if="shortCount" class="plus-tag plus-tag--error en-card__badge" data-test-energy-team-short>{{ shortCount }} short</span>
