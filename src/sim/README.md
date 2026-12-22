@@ -8182,3 +8182,42 @@ to 0.43 %. The Shifting rules moved none of the teams in either.
 
 - After a version merge, ask of every place that reads a **name out of an address** whether the new assets still carry it.
 - The run needs Node 24: under Node 26 every test that touches `localStorage` fails (86 at once).
+
+## A page while it works something out: what may move, and how (batch 33, 2026-12-22) — `ui/liveText.ts`, `ui/hasStyle.test.ts`, `rankings/rileyPool.ts`, `rankings/rileySolveStore.ts`
+
+Batch 31 measured how fast a page starts and how fast it is switched to, not how it runs while it solves. One rule of its
+CSS, `.opacity-70:has(span[style*="color:"])` in `ui/screens/calculator.css`, was loaded on every page and in every theme and
+made the three solving pages heavier than before. Two reds in GitHub's long run led to it.
+
+Busy time of the page's thread in 5 s of a solve at My account, middle of three rounds, phone size, a quarter of this
+desktop's speed (no real phone):
+
+| Page | Before batch 31 | Live on 2026-12-22 | Now |
+|---|---|---|---|
+| `/tier-list` | 4.13 s | 4.97 s | 3.08 s |
+| `/roster-value` | 3.55 s | 4.15 s | 1.52 s |
+| `/rankings` | 4.83 s | 5.04 s | 3.24 s |
+| A press on another page while the Tier list solves | 0.36 s | 0.85 s | 0.23 s |
+
+**Why it costs so much.** The site has about 300 `:has()` selectors, 18 of them straight on `html`, `body` or `#wt-app`. Chrome asks them again
+whenever something changes that one of them could be looking for, and then restyles everything below.
+
+1. **No `[style…]` and no `[class…]` inside `:has()`**, anywhere. With one such rule, every inline style (or class) change on
+   the page asks again: each step of a progress bar did. Name the boxes instead. `hasStyle.test.ts` reads every stylesheet and
+   `<style>` block.
+2. **Words that change many times a second are changed in place.** `el.textContent = …` and a template's `{{ … }}` alone in its
+   element take the old text node out and put a new one in, and a node taken out asks all the rules again. `writeText(el, words)`
+   in a module, `<span><LiveText :text="words" /></span>` in a template (`ui/liveText.ts`).
+3. **The bar hears from the workers eight times a second**, not a hundred: `inGroups` in `rileyPool.ts` keeps each team's newest
+   share and passes on what is waiting every `BAR_EVERY_MS`, and at the end of the pass.
+4. **A bar that moves that often does not glide**: `transition: width` between two steps a pixel apart had the page laid out 60
+   times a second (`RankingsSolving.vue`).
+
+Left as it is: Riley's Tier list draws its cards again every 250 ms while it solves.
+
+**Two passes at once (`rileySolveStore.ts`).** Riley's `loadShipped` marks a filter state's file as fetched before it has
+arrived. Press Team Cost, then Matrix right after it, and the second pass found nothing to wait for and no solve in hand, and
+worked out some 1,100 teams on the device (17 s here). The stand-in has the same exports with the two reads taking turns, and
+waits at most `WAIT_MS` for the one before. `skittlePageShims` (`rankings/vitePlugin.ts`) points Riley's own pages at it, as it
+does with `./pool.js`; the app's two controllers import it by name. `rileySolveStore.engine.test.ts` runs both against Riley's
+file: its first test says when the stand-in is no longer needed.

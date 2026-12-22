@@ -39,6 +39,26 @@ export const TAG_LABELS: Record<WhatsNewTag, string> = {
 export const WHATS_NEW: readonly WhatsNewEntry[] = [
   // ==== ADD NEW ENTRIES HERE, newest first (one block per release day, format in the header above) ====
 
+  // ---- 2026-12-22 (batch 33: what batch 31 had slowed down, found by GitHub's long test runs the night it went live)
+  {
+    id: "solving-pages-lighter",
+    date: "2026-12-22",
+    title: "Tier list, Roster value and Team rankings answer while they work",
+    text: "The big update of December 22 made these three pages sluggish on a phone while they work out teams at your account. That is repaired, and they are lighter now than before that update.",
+    where: "Tools+ menu › Tier list",
+    link: "/tier-list",
+    tag: "faster",
+  },
+  {
+    id: "two-quick-changes",
+    date: "2026-12-22",
+    title: "Two quick changes on Team rankings",
+    text: "Changing the Team Cost and then Matrix right after it could make the page work out over a thousand teams again, for 16 seconds or more. It waits for the ready-made answers now, which take a moment.",
+    where: "Tools+ menu › Team rankings",
+    link: "/rankings",
+    tag: "fix",
+  },
+
   // ---- 2026-12-22, the evening of version 4.0 (batch 32: Anna, two weapons, two echo sets, the new Matrix cycle)
   {
     id: "anna-40",
