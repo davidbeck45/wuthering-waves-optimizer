@@ -5,12 +5,30 @@
 // Server clocks: Asia is UTC+8, America UTC−5. Season 24 runs 2026-11-23 to 2026-12-21, 04:00 server time; Season 25
 // is in the feed already and must not be asked for or shown before it begins on the player's server.
 import { decodeWastesSeason } from "../../src/sim/wastes/wastesData";
+import { configOptimizer } from "./calculator/data/Cartethyia/data";
 import { WASTES_SEASONS } from "../../src/sim/gameData/seasons";
 
 const API = "https://api-v2.encore.moe/api/en";
 const LIST = "src/sim/wastes/__fixtures__/seasonList.json";
 const S24 = "src/sim/wastes/__fixtures__/season24.json";
 const S25 = "src/sim/wastes/__fixtures__/season25.json";
+
+/** Cartethyia's own loop as a saved team of three */
+function account(): { character: string; inventory: string; teamRotations: string } {
+  const character = JSON.parse(configOptimizer.data.character);
+  character.characters.Ciaccona = { weapon: "WoodlandAria" };
+  character.characters.Chisa = { weapon: "Kumokiri", weapons: { Kumokiri: { refinement: "5" } } };
+  character.characters.Cartethyia.teamBuffs.selectedCharacter2 = "RoverAeroFemale";
+  const rotation = character.characters.Cartethyia.rotations[0];
+  const actions = rotation.actions.map((a: { order: number; key: string; type: string; id: string }) => ({ slot: 0, order: a.order, key: a.key, type: a.type, count: 1, buffs: [], isDisabled: false, id: `wr-${a.id}` }));
+  const enemyConfig = { enemyLevel: 100, enemyResist: 0.2, enemyType: "Calamity", enemyBrowserKey: null, spectroFrazzleStacks: 0, aeroErosionStacks: 0, havocBaneStacks: 0, fusionBurstStacks: 0, electroFlareStacks: 0, electroRageStacks: 0, glacioChafeStacks: 0, strainStacks: 0 };
+  const team = { id: "w1", name: "Mine", characterIds: ["Cartethyia", "Ciaccona", "Chisa"], buildIds: [null, null, null], actions, duration: 20, enemyConfig };
+  return {
+    character: JSON.stringify(character),
+    inventory: configOptimizer.data.inventory,
+    teamRotations: JSON.stringify({ teams: [team], favoriteTeamIds: [], favoritePresetNames: [] }),
+  };
+}
 
 /** 2026-12-21 04:00 on the Asia server */
 const ASIA_RESET = Date.UTC(2026, 11, 20, 20);
@@ -49,14 +67,38 @@ function feedUp(asked: string[]) {
 }
 
 describe("Whimpering Wastes: the running season from the game's data", () => {
+  // journeys-07: the page named the enemies and left the player to work out which of their teams to bring
+  it("lists the player's own ranked teams for each half, none whose main DPS deals what is listed there most, with their cue cards", () => {
+    feedUp([]);
+    const data = account();
+    visitAt(Date.UTC(2026, 11, 7, 12), "asia", (win) => {
+      win.localStorage.setItem("character", data.character);
+      win.localStorage.setItem("inventory", data.inventory as string);
+      win.localStorage.setItem("teamRotations", data.teamRotations);
+    });
+    // no ranking kept yet: one line, no list, and nothing is scored here
+    cy.get("[data-test-wastes-teams-note]", { timeout: 30000 }).should("contain.text", "have not been ranked").find("a").should("have.attr", "href", "/my-rankings");
+    cy.get("[data-test-wastes-team]").should("not.exist");
+    // ranked once on the page that does it, the team stands under each half its main DPS (Aero) suits
+    cy.get("[data-test-wastes-teams-note] a").click();
+    cy.get('[data-test-my-rankings-team="Mine"]', { timeout: 60000 }).should("exist");
+    cy.get("[data-test-my-rankings-team-skeleton]", { timeout: 60000 }).should("not.exist");
+    cy.go("back");
+    cy.get('[data-test-wastes-stage="Infinite Torrents"] [data-test-wastes-team]', { timeout: 30000 }).should("have.length.at.least", 1).first().should("contain.text", "Cartethyia").and("have.attr", "href").and("match", /^\/rotation/);
+    cy.get('[data-test-wastes-stage="Infinite Torrents"] [data-test-wastes-teams]').first().should("contain.text", "From the attributes only: the game's data has no HP or resistances here.");
+    cy.get("[data-test-wastes-teams-note]").should("not.exist");
+  });
+
   it("shows Season 24's stages, ranks, rules, enemies by attribute and tokens, and never asks for Season 25", () => {
     const asked: string[] = [];
     feedUp(asked);
     visitAt(Date.UTC(2026, 11, 7, 12), "asia");
     cy.get("[data-test-wastes-season-badge]", { timeout: 30000 }).should("have.text", "Season 24");
-    cy.get("[data-test-wastes-countdown]").should("have.text", "13 d 8 h");
-    cy.get("[data-test-wastes-dates]").should("contain.text", "23 Nov – 21 Dec, 04:00 server time");
-    cy.get("[data-test-wastes-group]").should("have.length", 2).first().should("contain.text", "Respawning Waters: Chasm");
+    cy.get("[data-test-wastes-countdown]").should("have.text", "13d 8h");
+    cy.get("[data-test-wastes-dates]").should("contain.text", "Nov 23 – Dec 21, 04:00 server time");
+    // the endless stage stands open above the others, which keep the game's groups
+    cy.get("[data-test-wastes-lead]").should("contain.text", "Infinite Torrents").and("contain.text", "Respawning Waters: Torrents");
+    cy.get("[data-test-wastes-group]").should("have.length", 1).first().should("contain.text", "Respawning Waters: Chasm");
     cy.get("[data-test-wastes-stage]").should("have.length", 6);
     cy.get('[data-test-wastes-stage="Doomstrand"] [data-test-wastes-ranks]').should("have.text", "Score for B 1,500 · A 2,000 · S 2,500");
     cy.get('[data-test-wastes-stage="Infinite Torrents"]').should("contain.text", "endless").find("[data-test-wastes-ranks]").should("contain.text", "SSS 5,500");
@@ -68,7 +110,7 @@ describe("Whimpering Wastes: the running season from the game's data", () => {
     });
     cy.get('[data-test-wastes-stage="Riptide"]').should("contain.text", "Electro RES: Increase Electro RES by 20%");
     cy.get("[data-test-wastes-token]").should("have.length", 4).first().should("contain.text", "Reveler Captain's Seal · 4-star");
-    cy.get("[data-test-wastes-next]").should("contain.text", "Season 25 begins in");
+    cy.get("[data-test-wastes-next]").should("not.exist"); // it follows at once: the season's own countdown says it
     cy.get("[data-test-wastes-down]").should("not.exist");
     cy.get("body").should(($b) => expect($b.text()).not.to.match(/encore|datamine/i));
     cy.then(() => expect(asked).not.to.include("25"));
@@ -80,7 +122,7 @@ describe("Whimpering Wastes: the running season from the game's data", () => {
     visitAt(ASIA_RESET - MINUTE, "asia");
     cy.get("[data-test-wastes-season-badge]", { timeout: 30000 }).should("have.text", "Season 24");
     cy.get("[data-test-wastes-stage]").should("have.length", 6);
-    cy.get("[data-test-wastes-countdown]").should("have.text", "1 m");
+    cy.get("[data-test-wastes-countdown]").should("have.text", "1m");
     cy.then(() => expect(asked).not.to.include("25"));
   });
 
@@ -90,7 +132,7 @@ describe("Whimpering Wastes: the running season from the game's data", () => {
     visitAt(ASIA_RESET + MINUTE, "asia");
     cy.get("[data-test-wastes-season-badge]", { timeout: 30000 }).should("have.text", "Season 25");
     cy.get("[data-test-wastes-stage]").should("have.length", 6);
-    cy.get("[data-test-wastes-dates]").should("contain.text", "21 Dec – 18 Jan");
+    cy.get("[data-test-wastes-dates]").should("contain.text", "Dec 21 – Jan 18");
     cy.then(() => expect(asked).to.include("25"));
   });
 
@@ -103,9 +145,9 @@ describe("Whimpering Wastes: the running season from the game's data", () => {
       visitAt(ASIA_RESET + MINUTE, "america", (win) => win.localStorage.setItem("wtplus:gameData:v1:wastes:25", JSON.stringify(held)));
     });
     cy.get("[data-test-wastes-season-badge]", { timeout: 30000 }).should("have.text", "Season 24");
-    cy.get("[data-test-wastes-countdown]").should("have.text", "12 h 59 m");
+    cy.get("[data-test-wastes-countdown]").should("have.text", "12h 59m");
     cy.get("[data-test-wastes-stage]").should("have.length", 6);
-    cy.get("[data-test-wastes-next]").should("contain.text", "Season 25 begins in 12 h 59 m");
+    cy.get("[data-test-wastes-next]").should("not.exist"); // it follows at once: the season's own countdown says it
     cy.then(() => expect(asked).not.to.include("25"));
   });
 
@@ -115,7 +157,7 @@ describe("Whimpering Wastes: the running season from the game's data", () => {
     cy.get("[data-test-wastes-down]").should("have.length", 1);
     cy.get("[data-test-wastes-about]").should("contain.text", "a new season every 28 days");
     // /today's own anchor for the mode (2026-10-26 04:00, every 28 days): 2026-12-21 04:00 Asia
-    cy.get("[data-test-wastes-countdown]").should("have.text", "13 d 8 h");
+    cy.get("[data-test-wastes-countdown]").should("have.text", "13d 8h");
     cy.get("[data-test-wastes-dates]").should("contain.text", "(from the reset schedule)");
     cy.get("[data-test-wastes-stage]").should("not.exist");
     cy.get("[data-test-wastes-season-badge]").should("not.exist");

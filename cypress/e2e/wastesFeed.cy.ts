@@ -29,7 +29,7 @@ describe("Whimpering Wastes: the feed misbehaving", () => {
     visitAsia();
     cy.get("[data-test-wastes-down]", { timeout: 30000 }).should("have.length", 1).and("contain.text", "could not be read");
     cy.get("[data-test-wastes-season-badge]").should("have.text", "Season 24");
-    cy.get("[data-test-wastes-countdown]").should("have.text", "13 d 8 h");
+    cy.get("[data-test-wastes-countdown]").should("have.text", "13d 8h");
     cy.get("[data-test-wastes-stage]").should("not.exist");
     cy.get("[data-test-wastes-loading]").should("not.exist");
     cy.get("[data-test-wastes-retry]").should("be.visible").click();

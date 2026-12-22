@@ -1,0 +1,81 @@
+// Wuthering Tools+ — /wastes: the player's own teams out of the roster ranking this browser saved (batch 31). It reads
+// and never scores: a page about the season must not start a run of minutes. Without a ranking for the account as it
+// is now, one line says so with the way to make one.
+import { onScopeDispose, reactive, toRaw, watch } from "vue";
+import { storeToRefs } from "pinia";
+import { useCharacterStore } from "../../stores/character";
+import { useInventoryStore } from "../../stores/inventory";
+import { useTeamRotationsStore } from "../../stores/teamRotations";
+import { characterElement } from "../echoPlan/names";
+import { rankingFingerprint, rankingInFlight, readCachedRanking, readSavedRanking } from "../myRankings/rankingCache";
+import type { TeamRank } from "../myRankings/rankRoster";
+import { autoTeamBuffs } from "../teamContext/autoTeamBuffs";
+import type { OwnTeam } from "./halfTeams";
+
+export interface OwnTeams {
+  teams: OwnTeam[];
+  /** why there are none, or what the list is; "" while it is being read */
+  note: string;
+  link: { to: string; label: string } | null;
+}
+
+/** The ranking's teams of three as this page needs them, in its order (strongest first): the player's saved teams and
+ *  the stock teams they own every member of, a trio once. The member dealing the most is the main DPS. */
+export function ownTeamsOf(ranked: readonly TeamRank[]): OwnTeam[] {
+  const seen = new Set<string>();
+  return [...ranked]
+    .sort((a, b) => b.avgDamage - a.avgDamage)
+    .filter((t) => {
+      const trio = [...t.characterIds].sort().join("+");
+      if (t.characterIds.length !== 3 || seen.has(trio)) return false;
+      seen.add(trio);
+      return true;
+    })
+    .map((t) => {
+      const main = t.perSlot.indexOf(Math.max(...t.perSlot));
+      const members = [t.characterIds[main]!, ...t.characterIds.filter((_, i) => i !== main)];
+      return { id: t.id, name: t.name, members, element: characterElement(members[0]!) ?? "" };
+    })
+    .filter((t) => t.element);
+}
+
+export function useOwnTeams(): OwnTeams {
+  const { characters } = storeToRefs(useCharacterStore()) as unknown as { characters: { value: Record<string, unknown> } };
+  const inventory = useInventoryStore();
+  const { teams } = storeToRefs(useTeamRotationsStore()) as unknown as { teams: { value: unknown[] } };
+  const out = reactive<OwnTeams>({ teams: [], note: "", link: null });
+  let turn = 0;
+  let again: ReturnType<typeof setTimeout> | undefined;
+
+  async function read(): Promise<void> {
+    const mine = ++turn;
+    clearTimeout(again);
+    const say = (note: string, link: OwnTeams["link"], list: OwnTeam[] = []): void => {
+      if (mine === turn) Object.assign(out, { teams: list, note, link });
+    };
+    if (!Object.keys(characters.value ?? {}).length) return say("Import your account to see which of your own teams suit each half.", { to: "/account", label: "My account" });
+    // /account and /my-rankings score with the investment estimates on; a player can have them off on /my-rankings
+    let ranking = null;
+    for (const investment of [true, false]) {
+      const fp = rankingFingerprint({ characters: toRaw(characters.value ?? {}), echoes: toRaw(inventory.echoes ?? []), teams: toRaw(teams.value ?? []), investment, autoTeamBuffs: autoTeamBuffs.value });
+      ranking = readCachedRanking(fp) ?? (await readSavedRanking(fp).catch(() => null))?.ranking ?? null;
+      if (mine !== turn) return;
+      if (ranking) break;
+      if (rankingInFlight(fp)) {
+        // started on another page and still going there: look again until it is done
+        again = setTimeout(() => void read(), 1500);
+        return say("Your teams are being ranked now. They show here once that is done.", null);
+      }
+    }
+    if (!ranking) return say("Your teams have not been ranked for your account as it is now. Open the rankings once, and they show here.", { to: "/my-rankings", label: "My roster rankings" });
+    const list = ownTeamsOf(ranking.teams);
+    if (!list.length) return say("No team of yours has a rotation the rankings can score yet.", { to: "/teams", label: "Teams" });
+    say("", null, list);
+  }
+  watch([characters, () => inventory.echoes, teams, autoTeamBuffs], () => void read(), { immediate: true });
+  onScopeDispose(() => {
+    turn++;
+    clearTimeout(again);
+  });
+  return out;
+}

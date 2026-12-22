@@ -47,7 +47,7 @@ describe("Whimpering Wastes: the page stays open across the reset", () => {
     cy.then(() => expect(asked).not.to.include("25"));
     cy.tick(2 * MINUTE);
     cy.get("[data-test-wastes-season-badge]", { timeout: 15000 }).should("have.text", "Season 25");
-    cy.get("[data-test-wastes-dates]").should("contain.text", "21 Dec – 18 Jan");
+    cy.get("[data-test-wastes-dates]").should("contain.text", "Dec 21 – Jan 18");
     cy.get("[data-test-wastes-stage]").should("have.length", 6);
     cy.get("[data-test-wastes-down]").should("not.exist");
     cy.then(() => expect(asked).to.include("25"));
@@ -60,7 +60,7 @@ describe("Whimpering Wastes: the page stays open across the reset", () => {
     cy.get("[data-test-wastes-season-badge]", { timeout: 30000 }).should("have.text", "Season 24");
     cy.get("[data-test-wastes-stage]").should("have.length", 6);
     cy.tick(2 * MINUTE);
-    cy.get("[data-test-wastes-countdown]").should("have.text", "12 h 59 m");
+    cy.get("[data-test-wastes-countdown]").should("have.text", "12h 59m");
     cy.get("[data-test-wastes-season-badge]").should("have.text", "Season 24");
     cy.get("[data-test-wastes-stage]").should("have.length", 6);
     cy.then(() => expect(asked).not.to.include("25"));
