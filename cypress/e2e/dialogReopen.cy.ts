@@ -10,13 +10,22 @@ const v3 = {
   },
 };
 
+/** reports of the old closing that found the dialog open again: without one, a green test would have proved nothing */
+let late = 0;
+
 /** Press `close`, and press `open` again as soon as `dialog` is closed: in the same task, before the browser's report. */
 async function closeAndOpenAgain(dialog: HTMLDialogElement, close: HTMLElement, open: HTMLElement): Promise<void> {
+  late = 0;
+  // on the window, which hears it before the guard on the document does
+  dialog.ownerDocument.defaultView!.addEventListener("close", (event) => { if (event.target === dialog && dialog.open) late += 1; }, true);
   close.click();
   for (let turn = 0; turn < 200 && dialog.open; turn++) await Promise.resolve();
   expect(dialog.open, "closed, its report still on the way").to.equal(false);
   open.click();
 }
+
+/** The late report has come, once; what stands after it is what stays. */
+const lateReportCame = (): void => void cy.wrap(null).should(() => expect(late, "reports of the old closing with the window open again").to.equal(1));
 
 describe("a window closed and opened again at once", () => {
   it("the echo picker comes up with its echoes", () => {
@@ -30,7 +39,7 @@ describe("a window closed and opened again at once", () => {
       const find = win.document.querySelector<HTMLElement>("[data-test-echo-edit-panel] [data-test-echo-edit-find]")!;
       await closeAndOpenAgain(dialog, dialog.querySelector<HTMLElement>("button[aria-label='Close']")!, find);
     });
-    // the late report has come by now: what stands after it is what stays
+    lateReportCame();
     cy.wait(300);
     cy.get("dialog.app-modal[open] [data-test-echo-picker-option]").should("have.length.at.least", 10);
   });
@@ -44,6 +53,7 @@ describe("a window closed and opened again at once", () => {
       const cancel = [...dialog.querySelectorAll<HTMLElement>(".modal-action button")].find((b) => b.textContent?.trim() === "Cancel")!;
       await closeAndOpenAgain(dialog, cancel, $ask[0]!);
     });
+    lateReportCame();
     cy.wait(300);
     cy.get(".confirm-dialog[open] .modal-action").should("be.visible").contains("button", "Cancel").click();
     cy.get(".confirm-dialog[open]").should("not.exist");

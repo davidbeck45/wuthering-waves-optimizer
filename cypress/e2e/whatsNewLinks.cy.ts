@@ -36,13 +36,13 @@ describe("the Open links of What's new on Tools+", () => {
         } else {
           cy.get("[data-test-whats-new]", { timeout: 30000 }).should("not.exist");
           // asked once the list is gone, or the list itself would answer: a page with words of its own (the hidden heading the
-          // shell puts on Ryan's pages stands on an empty one too), and neither the page for an unknown address nor the
-          // one for files that did not come
+          // shell puts on Ryan's pages stands on an empty one too), neither the page for an unknown address nor
+          // a word that its files did not come
           cy.get("[data-wt-main]", { timeout: 30000 }).should(($main) => {
             const own = [...$main[0]!.children].filter((el) => !el.matches("[data-wt-route-h1]")).map((el) => el.textContent ?? "");
             expect(own.join(" ").replace(/\s+/g, " ").trim().length, `${href}: words on the page`).to.be.greaterThan(40);
           });
-          cy.get("[data-test-not-found], .wt-load-fail").should("not.exist");
+          cy.get("[data-test-not-found], [data-test-page-load-error]").should("not.exist");
           cy.go("back");
         }
         cy.location("pathname").should("eq", "/whats-new");

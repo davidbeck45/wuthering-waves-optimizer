@@ -102,6 +102,24 @@ describe("Echo Lab › Transducers: the re-roll log", () => {
     });
   });
 
+  // the echo takes the new lines with the sheet's close report, a moment after the closing (shell/staleClose.ts): opened
+  // again before it, the log said "kept" and the echo kept its old lines
+  it("writes a kept re-roll though the sheet is opened again in the moment it closes", () => {
+    cy.visit("/echo-lab?tab=transducers", seed());
+    waitForRun();
+    logFirstRow("kept").then((echoId) => {
+      storedTypes(echoId).then((before) => {
+        cy.get("[data-test-rlog-sheet][open]").then(($sheet) => {
+          const sheet = $sheet[0] as HTMLDialogElement;
+          const again = sheet.parentElement!.querySelector<HTMLElement>("[data-test-rlog-open]")!;
+          sheet.close();
+          again.click();
+        });
+        storedTypesShould(echoId, (after) => expect(after).to.not.deep.equal(before));
+      });
+    });
+  });
+
   it("logs a discarded re-roll: nothing changes but the log; an entry can be removed", () => {
     cy.visit("/echo-lab?tab=transducers", seed());
     waitForRun();

@@ -151,6 +151,8 @@ function reset(): void {
 /** the sheet has been opened at least once (its content stays after that, so a close can fade out what it showed) */
 const shown = ref(false);
 async function open(): Promise<void> {
+  // pressed again before the browser reported the last closing: the kept result is written first, or reset() loses it
+  settle();
   reset();
   shown.value = true;
   await nextTick();
