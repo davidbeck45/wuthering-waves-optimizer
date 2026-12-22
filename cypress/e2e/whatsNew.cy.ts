@@ -1,9 +1,9 @@
 // Wuthering Tools+: "What's new on Tools+" (src/sim/whatsNew/): the plus features by the day they reached the site, each
 // with where it is and an Open link that lands on a real page; the unseen marker (a dot on the plus pages menu, a line
 // in the menu, a card on /account) that opening the page clears; and a phone at 130 % text.
-// The page's second part, "Your numbers", is whatsNewNumbers.cy.ts: one spec held both until 2026-11-28, when GitHub's
-// 2-core runner lost its renderer in the 14th of the 15 tests (run 46123042574, second attempt), after the test here
-// that opens a real page from every Open link. A spec file gets a renderer of its own.
+// The page's second part, "Your numbers", is whatsNewNumbers.cy.ts, and the test that opens every link is
+// whatsNewLinks.cy.ts: together they lost the renderer on GitHub's 2-core runner (2026-11-28, run 46123042574, second
+// attempt). A spec file gets a renderer of its own.
 const SEEN_KEY = "wtplus:whatsNew:seen";
 const LOG_KEY = "wtplus:numbers:log:v1";
 
@@ -64,35 +64,6 @@ describe("what's new on Tools+", () => {
     // the hub marks the page, and the palette finds it
     cy.get("[data-test-nav-rankings]").click();
     cy.get('[data-test-nav-plus-page="/whats-new"]').should("have.attr", "aria-current", "page");
-  });
-
-  it("opens a real page from every Open link", () => {
-    cy.visit("/whats-new", seed({ account: true }));
-    cy.get("[data-test-whats-new-open]").then(($links) => {
-      const hrefs = [...new Set([...$links].map((a) => a.getAttribute("href") as string))];
-      expect(hrefs.length, "distinct targets").to.be.greaterThan(8);
-      // {character} was filled in from the account
-      expect(hrefs.some((h) => h.includes("focus=Chisa")), "a link that names a character of the account").to.eq(true);
-      expect(hrefs.filter((h) => h.includes("{")), "no placeholder left in a link").to.have.length(0);
-      cy.get('[data-test-whats-new-entry="optimize-team-keeps-result"]').find("[data-test-whats-new-open]").should("not.exist");
-      for (const href of hrefs) {
-        // an older month is folded, and so is the rest of a long day: open what is around the link, as a reader would
-        cy.get(`[data-test-whats-new-open][href="${href}"]`).first().then(($a) => {
-          $a.parents("details").each((_, fold) => {
-            (fold as HTMLDetailsElement).open = true;
-          });
-        });
-        cy.get(`[data-test-whats-new-open][href="${href}"]`).first().click();
-        // a page's chunk loads on its first visit, and the dev server builds it on demand: Teams alone can take seconds
-        // the hash too: a link may open a page at a state (Team rankings at one Team Cost, `/rankings#tc=…`)
-        cy.location({ timeout: 30000 }).should((loc) => expect(loc.pathname + loc.search + loc.hash, `Open → ${href}`).to.contain(href.split("?")[0]));
-        cy.get("[data-test-not-found]").should("not.exist");
-        // an entry about this page itself (or its Your numbers tab) stays on it; every other link leaves it
-        if (href.split("?")[0] !== "/whats-new") cy.get("[data-test-whats-new]").should("not.exist");
-        cy.visit("/whats-new", seed({ account: true }));
-        cy.get("[data-test-whats-new]").should("exist");
-      }
-    });
   });
 
   it("shows no dot in a browser with no account", () => {
