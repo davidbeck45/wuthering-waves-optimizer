@@ -15,12 +15,12 @@ describe("AutoTeamBuffsToggle", () => {
     const input = container.querySelector<HTMLInputElement>("[data-test-auto-team-buffs]")!;
     const caption = container.querySelector("[data-test-auto-team-buffs-caption]")!;
     expect(caption.textContent).toContain("Uses your teammates' real builds");
-    expect(caption.textContent).toContain("Off: each character's Team Buffs panel");
+    expect(caption.textContent).toContain("Off: each resonator's Team Buffs panel");
     // the caption is the switch's description for a screen reader
     expect(input.getAttribute("aria-describedby")).toBe(caption.id);
     await fireEvent.click(input);
     expect(autoTeamBuffs.value).toBe(false);
-    expect(caption.textContent).toContain("Each character's Team Buffs panel. On: your teammates' real builds.");
+    expect(caption.textContent).toContain("Each resonator's Team Buffs panel. On: your teammates' real builds.");
   });
 
   it("keeps the caption out of the switch's label: tapping the words to read them changes nothing, and a screen reader says them once", async () => {

@@ -29,6 +29,14 @@ export function originOf(team: TeamOrigin, syncDue: boolean, current?: string): 
   return syncDue && isBehind(team, current) ? "older" : "rankings";
 }
 
+/** How the list says that saved teams are older versions: a tag on each while they are few, one line over the list
+ *  when more than half of it is behind (seven teams carried the same amber tag, which singled out none). */
+export function olderShown(entries: ReadonlyArray<Pick<PickerEntry, "origin">>): { line: string; tags: boolean } {
+  const older = entries.filter((e) => e.origin === "older").length;
+  if (older < 2 || older * 2 <= entries.length) return { line: "", tags: older > 0 };
+  return { line: `${older === entries.length ? "Your" : `${older} of your`} teams were read before Team rankings' last update. The cue cards play the newest version.`, tags: false };
+}
+
 /** One entry per stock composition, in the presets' order, titled the way every plus page names a team (the main DPS,
  *  then the others: "Rover Electro · Mornye + Lynae"). A preset without three members is left out. */
 export function stockEntries(presets: ReadonlyArray<TeamRotationPreset>, characters: Record<string, any> | null | undefined): PickerEntry[] {

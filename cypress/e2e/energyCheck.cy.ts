@@ -150,7 +150,7 @@ describe("energy check", () => {
     cy.get("[data-test-energy-sheet]").should("not.exist");
     cy.get("[data-test-my-rankings-energy-link]").should("have.attr", "href", "/energy");
     cy.get("[data-test-my-rankings-energy-link]").invoke("attr", "data-test-energy-summary-tile").should("be.oneOf", ["short", "overcap", "ok"]);
-    cy.get("[data-test-my-rankings-energy-link]").should("contain.text", "Energy check:");
+    cy.get("[data-test-my-rankings-energy-link]").should("contain.text", "Energy Regen").and("contain.text", "Energy check");
 
     // ER as a floor in her substat weights: the note says how Energy Regen was weighed
     openSubstats("Cartethyia");

@@ -72,7 +72,7 @@
             <span v-for="s in outcome.shortfall" :key="s.cost" class="bt-mini">{{ s.have }} of {{ s.need }} × {{ shortfallText(s) }}</span>
           </div>
           <p v-if="outcome.status === 'noLoadout' || outcome.status === 'noEchoes'" class="mt-2 text-xs opacity-70">
-            Try “Take echoes other characters wear”, or turn off “The plan's sets” in the options, then build again.
+            Try “Take echoes other resonators wear”, or turn off “The plan's sets” in the options, then build again.
           </p>
         </div>
       </div>

@@ -25,7 +25,7 @@
     <template v-else-if="phase === 'choose'">
       <div v-if="!choices.length" class="bt-empty" data-test-build-account-empty>
         <p class="font-semibold">No team your account can field yet</p>
-        <p class="text-sm opacity-75">A team counts when all three members have a weapon in the calculator and it has a team rotation: one of your saved teams, or a curated or wuwa_calc team of characters you own.</p>
+        <p class="text-sm opacity-75">A team counts when all three members have a weapon in the calculator and it has a team rotation: one of your saved teams, or a curated or wuwa_calc team of resonators you own.</p>
         <div class="mt-3 flex flex-wrap gap-2">
           <RouterLink to="/account" class="plus-btn plus-btn--primary">My account</RouterLink>
           <RouterLink to="/teams" class="plus-btn">Teams</RouterLink>
@@ -98,7 +98,7 @@
             <label class="bt-opt"><input v-model="options.useMainStats" type="checkbox" class="toggle toggle-sm toggle-primary" /><span><b>The plans' main stats</b><small>Per cost, only the main stats the plan wears; relaxed when your echoes can't fill it.</small></span></label>
             <label class="bt-opt"><input v-model="options.keepMainEcho" type="checkbox" class="toggle toggle-sm toggle-primary" /><span><b>Keep current main echoes</b><small>Each member keeps the main echo they wear.</small></span></label>
           </div>
-          <p class="ba-hint">Echoes worn by characters outside these teams stay where they are. Each member's Energy Regen need comes from wuwa_calc; to change one, build that team on its own.</p>
+          <p class="ba-hint">Echoes worn by resonators outside these teams stay where they are. Each member's Energy Regen need comes from wuwa_calc; to change one, build that team on its own.</p>
           </Fold>
         </section>
 
@@ -198,7 +198,7 @@
               </p>
               <p v-if="memberNote(memberOf(s), sameEchoesSaveOf(s.member), storedOf(s.member)?.name ?? null)" class="ba-member__note" :class="{ 'ba-member__note--fail': memberOf(s).status !== 'ok' }" data-test-build-account-member-note>{{ memberNote(memberOf(s), sameEchoesSaveOf(s.member), storedOf(s.member)?.name ?? null) }}</p>
               <details v-if="memberOf(s).after" class="ba-echoes">
-                <summary>Their 5 echoes<template v-if="movedIn(s.characterId)"> · {{ movedIn(s.characterId) }} from other characters</template></summary>
+                <summary>Their 5 echoes<template v-if="movedIn(s.characterId)"> · {{ movedIn(s.characterId) }} from other resonators</template></summary>
                 <div class="bt-tiles">
                   <BuildTeamEchoTile v-for="(p, i) in memberOf(s).after!.picks" :key="p.echo.echoId" :echo="p.echo" :slot="i" :source="p.source" :worn-by="p.wornBy" :shared-with="p.sharedWith" :character-id="s.characterId" />
                 </div>
@@ -226,7 +226,7 @@
         <span>
           Saved {{ applied.created.length }} “Account plan” build{{ applied.created.length === 1 ? "" : "s" }}<template v-if="applied.pinnedTeams.length">, pinned in {{ applied.pinnedTeams.length }} saved team{{ applied.pinnedTeams.length === 1 ? "" : "s" }}</template><template v-if="applied.activated.length"> and made active</template>.
           <template v-if="historyFull">This browser would not store every build from before it, so those are in Build history only until you leave this page.</template>
-          <template v-else>Each character's build before it is in <RouterLink to="/build-history" class="link">Build history</RouterLink>.</template>
+          <template v-else>Each resonator's build before it is in <RouterLink to="/build-history" class="link">Build history</RouterLink>.</template>
           <template v-if="applied.undoInMemoryOnly"> Undo lasts until you leave this page (this browser would not store it).</template>
         </span>
       </div>
@@ -238,7 +238,7 @@
         Undo account plan
       </button>
       <template v-if="phase === 'result' && result">
-        <label class="bt-savebar__active" title="Switch each character to their Account plan build everywhere (the build they wear now stays saved)">
+        <label class="bt-savebar__active" title="Switch each resonator to their Account plan build everywhere (the build they wear now stays saved)">
           <input v-model="makeActive" type="checkbox" class="checkbox checkbox-sm" data-test-build-account-make-active />
           <span>Also make active</span>
         </label>
@@ -333,8 +333,8 @@ async function onSave(): Promise<void> {
   const names = Object.fromEntries(toSave.value.map((m) => [m.characterId, accountBuildName((characterStore.characters?.[m.characterId]?.builds ?? []).map((b: { name?: string }) => String(b.name ?? "")))]));
   const ok = await confirm(
     makeActive.value
-      ? "Every character below switches to their Account plan build everywhere, and no two of these builds share an echo. The builds they wear now stay saved, and each one is kept in Build history first."
-      : "New builds only: every active build stays as it is and no echo is taken off anyone; switch to the Account plan builds when you are ready. Each character's build is kept in Build history first.",
+      ? "Every resonator below switches to their Account plan build everywhere, and no two of these builds share an echo. The builds they wear now stay saved, and each one is kept in Build history first."
+      : "New builds only: every active build stays as it is and no echo is taken off anyone; switch to the Account plan builds when you are ready. Each resonator's build is kept in Build history first.",
     { title: `Save ${toSave.value.length} Account plan build${toSave.value.length === 1 ? "" : "s"}?`, items: confirmItems(r, toSave.value, makeActive.value, names), confirmLabel: "Save", variant: makeActive.value ? "warning" : "primary" },
   );
   if (!ok) return;

@@ -60,11 +60,11 @@ const lines = computed(() => {
 const sourceLabel = computed(() => sourceText(props.source, props.sharedWith?.length ? props.sharedWith : props.wornBy, props.characterId));
 const sourceTitle = computed(() =>
   props.source === "other"
-    ? "Worn in another character's active build. Saving pins it in this team's build too: upstream lets builds share an echo, and nothing is taken off anyone."
+    ? "Worn in another resonator's active build. Saving pins it in this team's build too: builds may share an echo, and nothing is taken off anyone."
     : props.source === "teammate"
       ? "Worn today by a teammate in this team. Save their new build too (it no longer uses this echo), or the team wears it twice."
       : props.source === "own"
-        ? "Already in this character's build."
+        ? "Already in this resonator's build."
         : "Nobody wears it.",
 );
 </script>

@@ -1,37 +1,28 @@
 <template>
-  <RouterLink
+  <StatTile
+    v-if="variant === 'tile'"
+    label="Energy check"
     to="/energy"
-    class="en-ui en-sum"
-    :class="`en-sum--${variant}`"
-    :data-test-energy-summary-tile="state"
+    :value="figure"
+    :unit="figureUnit"
+    :sub="detail"
+    :tone="state === 'short' ? 'error' : undefined"
     :title="title"
-    :aria-label="`Energy check: ${headline}. ${detail}`">
-    <template v-if="variant === 'tile'">
-      <span class="en-sum__label">
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true" class="en-sum__bolt"><path d="M9.2 1.8L3.6 9h4l-1 5.2L12.4 7h-4z" /></svg>
-        Energy check
-      </span>
-      <span class="en-sum__value">
-        <span v-if="state === 'loading'" class="loading loading-spinner loading-sm" aria-hidden="true"></span>
-        <template v-else>{{ headline }}</template>
-      </span>
-      <span class="en-sum__sub">{{ detail }}</span>
-      <span class="en-sum__go" aria-hidden="true">▸</span>
-    </template>
-    <template v-else>
-      <span v-if="state === 'loading'" class="loading loading-spinner loading-xs" aria-hidden="true"></span>
-      <EnergyStatusIcon v-else :status="icon" class="en-sum__icon" :class="`en-sum__icon--${icon}`" />
-      <span class="en-sum__inline">Energy check<template v-if="state !== 'loading' && state !== 'none'">: {{ headline }}</template></span>
-      <span aria-hidden="true">▸</span>
-    </template>
+    :data-test-energy-summary-tile="state" />
+  <RouterLink v-else to="/energy" class="en-ui en-sum" :data-test-energy-summary-tile="state" :title="title">
+    <span v-if="state === 'loading'" class="plus-spin" aria-hidden="true"></span>
+    <EnergyStatusIcon v-else :status="icon" class="en-sum__icon" :class="`en-sum__icon--${icon}`" />
+    <span class="en-sum__words">{{ headline }}</span>
+    <span class="plus-link en-sum__go">Energy check</span>
   </RouterLink>
 </template>
 
 <script setup lang="ts">
-// Wuthering Tools+ — the energy check in one line for an account page: "2 characters short on ER · 1 overcapping crit",
-// linking to /energy. `tile` is the /account KPI card (batch-1's AccountView / AccountHero), `inline` the /my-rankings
-// header link. Self-contained: activates the shared check (useEnergyNeeds) while mounted.
+// Wuthering Tools+ — the energy check in one line for an account page: "3 resonators short on Energy Regen",
+// linking to /energy. `tile` is a StatTile on /account, `inline` one line on /my-rankings: icon,
+// sentence, link. Self-contained: activates the shared check (useEnergyNeeds) while mounted.
 import { computed, onBeforeUnmount, onMounted } from "vue";
+import StatTile from "../ui/StatTile.vue";
 import EnergyStatusIcon from "./EnergyStatusIcon.vue";
 import { nameOf, NO_BUILD_TEXT, unmeasuredDetail } from "./energyFormat";
 import { useEnergyNeeds } from "./useEnergyNeeds";
@@ -56,52 +47,53 @@ const state = computed<"loading" | "none" | "unbuilt" | "short" | "overcap" | "o
 });
 const icon = computed(() => (state.value === "short" ? "short" : state.value === "overcap" ? "tight" : state.value === "ok" ? "ok" : "muted"));
 const plural = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
+const SHORT_WORDS = (n: number): string => `${n === 1 ? "resonator" : "resonators"} short on Energy Regen`;
 const headline = computed(() => {
   const v = s.value;
-  if (state.value === "loading") return "measuring…";
-  if (state.value === "none") return energy.savedTeams.value.length ? "not measured" : "no saved team";
-  if (state.value === "unbuilt") return NO_BUILD_TEXT;
+  if (state.value === "loading") return "Checking your teams…";
+  if (state.value === "none") return energy.savedTeams.value.length ? "Not measured" : "No saved team";
+  if (state.value === "unbuilt") return NO_BUILD_TEXT.charAt(0).toUpperCase() + NO_BUILD_TEXT.slice(1);
   const short = v.shortCharacters.length;
-  const over = v.overcapCharacters.length;
-  const parts = [short ? `${plural(short, "character", "characters")} short on ER` : "every Liberation paid"];
-  if (over) parts.push(`${over} overcapping crit`);
-  return parts.join(" · ");
+  if (short) return `${short} ${SHORT_WORDS(short)}`;
+  return "Nobody short on Energy Regen";
 });
+/** the tile shows the count as its figure and the words beside it */
+const figure = computed(() => (state.value === "short" ? s.value.shortCharacters.length : headline.value));
+const figureUnit = computed(() => (state.value === "short" ? SHORT_WORDS(s.value.shortCharacters.length) : undefined));
 const detail = computed(() => {
   const v = s.value;
-  if (state.value === "loading") return "wuwa_calc is measuring your saved teams";
-  if (state.value === "none") return energy.savedTeams.value.length ? unmeasuredDetail(energy.savedTeams.value.map((t) => t.state)) : "save or sync a team to measure its ER needs";
-  if (state.value === "unbuilt") return "give your characters a weapon and echoes: the check compares their Energy Regen with what the team needs";
+  if (state.value === "loading") return "wuwa_calc plays each of your saved teams.";
+  if (state.value === "none") return energy.savedTeams.value.length ? unmeasuredDetail(energy.savedTeams.value.map((t) => t.state)) : "Save a team to see how much Energy Regen it needs.";
+  if (state.value === "unbuilt") return "Give your resonators a weapon and echoes to compare them with what the team needs.";
   const bits: string[] = [];
-  if (v.shortCharacters.length) bits.push(`short: ${v.shortCharacters.map(nameOf).join(", ")}`);
-  if (v.overcapCharacters.length) bits.push(`Crit Rate past 100%: ${v.overcapCharacters.map(nameOf).join(", ")}`);
-  if (!bits.length) bits.push(`${plural(v.measured, "team", "teams")} measured${v.tight ? `, ${v.tight} tight` : ""}`);
-  return bits.join(" · ");
+  if (v.shortCharacters.length) bits.push(`${v.shortCharacters.map(nameOf).join(", ")}.`);
+  if (v.overcapCharacters.length) bits.push(`Crit Rate past 100%: ${v.overcapCharacters.map(nameOf).join(", ")}.`);
+  if (!bits.length) bits.push(`${plural(v.measured, "team", "teams")} checked${v.tight ? `, ${v.tight} close` : ""}.`);
+  return bits.join(" ");
 });
-const title = computed(() => `Energy Regen each member of your saved teams needs in wuwa_calc's loop, against their build — ${detail.value}`);
+const title = computed(() => `Energy Regen each member of your saved teams needs, against their build. ${detail.value}`);
 </script>
 
 <style scoped>
 .en-sum {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.15rem 0.45rem;
+  min-width: 0;
   color: inherit;
   text-decoration: none;
 }
-.en-sum--inline {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  color: oklch(var(--p));
-  min-width: 0;
+.en-sum:focus-visible {
+  outline: 2px solid oklch(var(--p));
+  outline-offset: 2px;
 }
-.en-sum--inline:hover .en-sum__inline {
-  text-decoration: underline;
-}
-.en-sum__inline {
+.en-sum__words {
   min-width: 0;
 }
 .en-sum__icon {
-  width: 0.95rem;
-  height: 0.95rem;
+  width: 1rem;
+  height: 1rem;
   flex: none;
 }
 .en-sum__icon--short {
@@ -113,58 +105,9 @@ const title = computed(() => `Energy Regen each member of your saved teams needs
 .en-sum__icon--ok {
   color: oklch(var(--su));
 }
-.en-sum--tile {
-  position: relative;
-  display: grid;
-  gap: 0.2rem;
-  align-content: start;
-  padding: 0.8rem 2rem 0.8rem 1rem;
-  border-radius: var(--rounded-box, 1rem);
-  background: oklch(var(--b2) / 0.55);
-  border: 1px solid oklch(var(--bc) / 0.08);
-  min-width: 0;
-  transition: border-color 0.12s;
-}
-.en-sum--tile:hover {
-  border-color: oklch(var(--bc) / 0.25);
-}
-.en-sum--tile:focus-visible,
-.en-sum--inline:focus-visible {
-  outline: 2px solid oklch(var(--p));
-  outline-offset: 2px;
-}
-.en-sum--tile[data-test-energy-summary-tile="short"] {
-  box-shadow: inset 3px 0 0 oklch(var(--er));
-}
-.en-sum__label {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-size: 0.66rem;
-  font-weight: 650;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--en-ink-3);
-}
-.en-sum__bolt {
-  width: 0.9rem;
-  height: 0.9rem;
-}
-.en-sum__value {
-  font-size: 1.05rem;
-  font-weight: 650;
-  line-height: 1.3;
-}
-.en-sum__sub {
-  font-size: 0.72rem;
-  color: var(--en-ink-3);
-  overflow-wrap: anywhere;
-}
-.en-sum__go {
-  position: absolute;
-  right: 0.9rem;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--en-ink-3);
+@media (pointer: coarse) {
+  .en-sum {
+    min-height: var(--plus-tap);
+  }
 }
 </style>

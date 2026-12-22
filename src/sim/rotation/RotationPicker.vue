@@ -28,7 +28,11 @@
           wuwa_calc has no rotation for any of your saved teams. Save one from
           <RouterLink to="/rankings" class="plus-link">Team rankings</RouterLink>, or open one of the ready-made teams below.
         </p>
-        <ul v-else class="rot-list">
+        <p v-if="older.line" class="plus-section-sub rot-older" data-test-rotation-picker-older>
+          {{ older.line }}
+          <RouterLink :to="{ path: '/rankings', query: { [SYNC_QUERY]: '1' }, hash: SYNC_HASH }" class="plus-link">Sync my teams</RouterLink>
+        </p>
+        <ul v-if="mine.length" class="rot-list">
           <TeamRow v-for="t in mine" :key="t.id" :entry="t" data-test-rotation-picker-team />
         </ul>
       </section>
@@ -61,6 +65,7 @@ import Notice from "../ui/Notice.vue";
 import PlusPageHeader from "../ui/PlusPageHeader.vue";
 import SectionHead from "../ui/SectionHead.vue";
 import SkelRows from "../ui/SkelRows.vue";
+import TeamFaces from "../ui/TeamFaces.vue";
 import { fmtInt } from "../display/format";
 import { TRY_AGAIN } from "../display/terms";
 import { useEnergyNeeds } from "../energy/useEnergyNeeds";
@@ -75,9 +80,8 @@ import { loadWuwaCalcTeamPresets } from "../presets";
 import { rileyNameOf } from "../rankings/rileyNames";
 import { rileyTeamKeysFor } from "../rankings/syncTeams";
 import { rotationPath } from "./hash";
-import MemberAvatar from "./MemberAvatar.vue";
-import { behindTeams, readHandled, showSyncNotice, type TeamOrigin } from "../syncNotice/syncNotice";
-import { originOf, stockEntries, type PickerEntry as Entry } from "./pickerTeams";
+import { SYNC_HASH, SYNC_QUERY, behindTeams, readHandled, showSyncNotice, type TeamOrigin } from "../syncNotice/syncNotice";
+import { olderShown, originOf, stockEntries, type PickerEntry as Entry } from "./pickerTeams";
 
 const props = defineProps<{ teams: RileyTeamInfo[]; blocked: string[]; loading: boolean; error: string | null; hues: Map<string, string>; last: { path: string; title: string } | null }>();
 const emit = defineEmits<{ retry: [] }>();
@@ -137,6 +141,7 @@ onMounted(async () => {
 const query = ref("");
 const showAll = ref(false);
 const norm = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+const older = computed(() => olderShown(mine.value));
 const allStock = computed(() => stock.value.filter((e) => runnable(e.chars)));
 const filteredStock = computed(() => {
   const q = norm(query.value);
@@ -154,7 +159,7 @@ const TeamRow = defineComponent({
       const dps = origin === undefined ? null : dpsOf(id);
       return h("li", { class: "rot-list__item" }, [
         h(RouterLink, { to: rotationPath({ kind: "chars", chars }), class: "rot-row", "data-test-rotation-open-cue": "" }, () => [
-          h("span", { class: "rot-row__faces" }, chars.map((c) => h(MemberAvatar, { key: c, appKey: c, name: nameOf(c), hue: hue(c), size: 32 }))),
+          h("span", { class: "rot-row__faces" }, [h(TeamFaces, { ids: chars, rings: chars.map(hue), size: 34, dots: false, "aria-hidden": "true" })]),
           h("span", { class: "rot-row__words" }, [
             h("span", { class: "rot-row__name", title }, title),
             // the tier tells two tiers of the same three apart, and a phone has no hover: it wraps, never cut
@@ -163,9 +168,9 @@ const TeamRow = defineComponent({
               ? null
               : h("span", { class: "rot-row__meta" }, [
                   h("span", { class: "plus-num", "data-test-rotation-picker-dps": "" }, dps == null ? "\u00a0" : `${fmtInt(dps)} DPS`),
-                  origin === "older"
+                  origin === "older" && older.value.tags
                     ? h("span", { class: "plus-tag plus-tag--warn", title: "Team rankings has a newer version of this team. The cue card always plays the newest; Sync my teams on Teams updates the saved one.", "data-test-rotation-picker-origin": origin }, "older version")
-                    : origin === "rankings"
+                    : origin
                       ? h("span", { "data-test-rotation-picker-origin": origin }, "from Team rankings")
                       : null,
                 ]),

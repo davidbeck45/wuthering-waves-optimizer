@@ -760,8 +760,6 @@ html[data-theme-style="light"] .bt-savebar__warn {
   background: oklch(var(--b3));
 }
 .bt-picker__trio {
-  display: flex;
-  gap: 0.25rem;
   flex: 0 0 auto;
 }
 .bt-picker__text {

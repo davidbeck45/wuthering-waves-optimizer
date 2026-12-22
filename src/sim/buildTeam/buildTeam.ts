@@ -392,7 +392,7 @@ export async function prepareMember(a: PrepareMemberArgs): Promise<{ outcome: Me
     ? { rotation: teamRotation, label: "Team rotation", source: "team" }
     : await bestRotationOf(characterId, resolved, echoes, enemy);
   if (!objective) {
-    base.message = "No rotation to score this character on: save one in the calculator or import the team.";
+    base.message = "No rotation to score this resonator on: save one in the calculator or import the team.";
     return { outcome: base, active: null };
   }
   base.objective = { label: objective.label, source: objective.source, actions: objective.rotation.actions.length };
@@ -917,7 +917,7 @@ function noLoadoutMessage(plan: MemberPlan, c: MemberConstraints, shortfall: Sho
   const sets = setsText(plan, c);
   if (shortfall.length) {
     const parts = shortfall.map((s) => `${s.need - s.have} more ${shortfallText(s)} ${sets} echo${s.need - s.have > 1 ? "es" : ""}`);
-    const tail = teammatesTook ? " after the members before them took theirs" : options.takeFromOthers ? "" : " (echoes other characters wear are left out)";
+    const tail = teammatesTook ? " after the members before them took theirs" : options.takeFromOthers ? "" : " (echoes other resonators wear are left out)";
     return `Not enough echoes: needs ${parts.join(" and ")}${tail}.`;
   }
   return `No complete build of ${sets} echoes is left${teammatesTook ? " after the members before them took theirs" : ""}.`;

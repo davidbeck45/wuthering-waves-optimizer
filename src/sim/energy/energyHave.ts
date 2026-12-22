@@ -24,7 +24,7 @@ export function kitErNote(characterId: string | null | undefined): { short: stri
   if (!extra) return null;
   return {
     short: `incl. +${extra}% inherent`,
-    long: `Counts the +${extra}% Energy Regen of this character's always-on inherent skill, as wuwa_calc and the Energy check do. This app's build card and Build history leave it out, so they read ${extra} points lower.`,
+    long: `Counts the +${extra}% Energy Regen of this resonator's always-on inherent skill, as wuwa_calc and the Energy check do. This app's build card and Build history leave it out, so they read ${extra} points lower.`,
   };
 }
 

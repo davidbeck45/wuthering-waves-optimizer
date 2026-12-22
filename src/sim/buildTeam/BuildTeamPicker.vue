@@ -12,9 +12,7 @@
     <ul v-else class="bt-picker__list">
       <li v-for="t in rows" :key="t.id">
         <RouterLink :to="{ path: '/build-team', query: { team: t.id } }" class="bt-picker__row" :data-test-build-team-pick="t.name">
-          <span class="bt-picker__trio">
-            <CharacterAvatar v-for="id in t.ids" :id="id" :key="id" :size="34" />
-          </span>
+          <TeamFaces class="bt-picker__trio" :ids="t.ids" :size="34" :dots="false" aria-hidden="true" />
           <span class="bt-picker__text">
             <PresetNameLabel :name="t.name" :owned="owned" :max-chips="2" />
             <span class="bt-picker__meta">
@@ -35,7 +33,7 @@
 // Wuthering Tools+ "Build it for me" — the saved teams, set-up ones first, when the page opens without a team.
 import { computed } from "vue";
 import SectionHead from "../ui/SectionHead.vue";
-import CharacterAvatar from "../display/CharacterAvatar.vue";
+import TeamFaces from "../ui/TeamFaces.vue";
 import PresetNameLabel from "../display/PresetNameLabel.vue";
 import { characterDisplayName } from "../display/names";
 import { lastOpenedTeam } from "./useBuildTeam";

@@ -34,7 +34,7 @@ export type TeamMeasure =
 export const NOT_MEASURED_TEXT: Record<NotMeasuredReason, string> = {
   incomplete: "a team needs three members",
   notRiley: "not one of wuwa_calc's current compositions",
-  notInApp: "has a character this app has not released yet",
+  notInApp: "has a resonator this app has not released yet",
   noBuild: "wuwa_calc's loop for it needs a higher sequence than your account has",
   error: "wuwa_calc could not run it",
 };

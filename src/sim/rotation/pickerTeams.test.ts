@@ -9,7 +9,7 @@ import { loadWuwaCalcTeamPresets } from "../presets";
 import { memberKeysOf, rileyTeamTarget, type RileyToolEngine } from "../ai/tools/riley";
 import type { ExportFile } from "../cli/exportShape";
 import { rotationPath } from "./hash";
-import { originOf, stockEntries } from "./pickerTeams";
+import { olderShown, originOf, stockEntries } from "./pickerTeams";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -118,5 +118,16 @@ describe("where a saved team came from (journeys-04)", () => {
     expect(originOf(copy, false, "new")).toBe("rankings");
     expect(originOf({ ...copy, wuwaCalcCommit: "new" }, true, "new")).toBe("rankings");
     expect(originOf({ ...copy, name: "My Tower team" }, true, "new")).toBeNull();
+  });
+});
+
+describe("older versions among the saved teams", () => {
+  const list = (older: number, others: number) => [...Array(older).fill({ origin: "older" as const }), ...Array(others).fill({ origin: "rankings" as const })];
+  it("tags a few, and says it once over the list when more than half are behind", () => {
+    expect(olderShown(list(0, 4))).toEqual({ line: "", tags: false });
+    expect(olderShown(list(1, 0))).toEqual({ line: "", tags: true });
+    expect(olderShown(list(2, 2))).toEqual({ line: "", tags: true });
+    expect(olderShown(list(3, 2))).toMatchObject({ tags: false, line: expect.stringMatching(/^3 of your teams were read before Team rankings' last update\./) });
+    expect(olderShown(list(7, 0)).line).toMatch(/^Your teams were read before/);
   });
 });

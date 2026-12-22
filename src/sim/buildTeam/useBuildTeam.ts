@@ -249,7 +249,7 @@ export function useBuildTeam() {
     if (hidden.length) {
       team.value = null;
       phase.value = "pick";
-      error.value = `${hidden.join(" and ")} ${hidden.length > 1 ? "are" : "is"} not in this app yet: pick a team of released characters.`;
+      error.value = `${hidden.join(" and ")} ${hidden.length > 1 ? "are" : "is"} not in this app yet: pick a team of released resonators.`;
       return;
     }
     const spec = specOf(request);

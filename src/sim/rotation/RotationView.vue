@@ -211,7 +211,7 @@ const problemText = computed(() => {
   const p = problem.value;
   if (!p) return "";
   if (p.kind === "noBuild") return `${sentence(p.message)} Team rankings can run it at a fixed investment tier.`;
-  if (p.kind === "notInApp") return `${sentence(p.message)} Only released characters run here.`;
+  if (p.kind === "notInApp") return `${sentence(p.message)} Only released resonators run here.`;
   return sentence(p.message);
 });
 
