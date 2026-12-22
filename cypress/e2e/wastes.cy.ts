@@ -84,7 +84,7 @@ describe("Whimpering Wastes: the running season from the game's data", () => {
     cy.get('[data-test-my-rankings-team="Mine"]', { timeout: 60000 }).should("exist");
     cy.get("[data-test-my-rankings-team-skeleton]", { timeout: 60000 }).should("not.exist");
     cy.go("back");
-    cy.get('[data-test-wastes-stage="Infinite Torrents"] [data-test-wastes-team]', { timeout: 30000 }).should("have.length.at.least", 1).first().should("contain.text", "Cartethyia").and("have.attr", "href").and("match", /^\/rotation/);
+    cy.get('[data-test-wastes-stage="Infinite Torrents"] a[data-test-wastes-team]', { timeout: 30000 }).should("have.length.at.least", 1).first().should("contain.text", "Cartethyia").and("have.attr", "href").and("match", /^\/rotation/);
     cy.get('[data-test-wastes-stage="Infinite Torrents"] [data-test-wastes-teams]').first().should("contain.text", "From the attributes only: the game's data has no HP or resistances here.");
     cy.get("[data-test-wastes-teams-note]").should("not.exist");
   });
