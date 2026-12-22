@@ -80,7 +80,7 @@
       </p>
       <p v-else-if="!weaponName" class="mat__note">No weapon equipped, so no weapon cost is counted.</p>
       <p class="mat__source">
-        From the game's own upgrade tables, version {{ data.gameVersion }} (read <span class="whitespace-nowrap">{{ data.fetched }}</span>). EXP is rounded up to whole
+        From the game's own upgrade tables, version {{ data.gameVersion }} (read <span class="whitespace-nowrap">{{ fmtDate(data.fetched) }}</span>). EXP is rounded up to whole
         top-tier items; smaller items cost the same Shell Credits per EXP.
       </p>
     </template>
@@ -94,6 +94,7 @@
 import { computed, ref, useId, watch } from "vue";
 import { storeToRefs } from "pinia";
 import { useCharacterStore } from "../../stores/character";
+import { fmtDate } from "../display/format";
 import { weaponDisplayName } from "../display/names";
 import { costToMax, count, hasSavedProgress, levelOneNote, savedProgressOf, unsavedWords, type CostPart, type MaterialsData } from "./costToMax";
 import { loadMaterials } from "./materialsData";
@@ -315,15 +316,7 @@ function notes(p: CostPart): string[] {
 .mat-part__sum::-webkit-details-marker {
   display: none;
 }
-.mat-part__title::before {
-  content: "▸";
-  display: inline-block;
-  width: 1em;
-  color: oklch(var(--bc) / 0.65);
-}
-.mat-part[open] > .mat-part__sum .mat-part__title::before {
-  content: "▾";
-}
+/* its chevron: ui/base.css, "a line that opens" */
 /* basis = its own width: when the title and the figure do not fit one line the figure moves under the title, instead of
    the title breaking inside "Level 1 → 90" (360 px at 130 %) */
 .mat-part__title {

@@ -138,7 +138,7 @@
       </p>
       <p v-else-if="!plan.today.weaponKey" class="lw__note" data-test-levels-no-weapon>No weapon equipped, so there is no weapon level here.</p>
       <p class="lw__source" data-test-levels-source>
-        {{ NOT_MODELLED }} Costs from the game's own upgrade tables, version {{ plan.table.gameVersion }} (read <span class="whitespace-nowrap">{{ plan.table.fetched }}</span>).
+        {{ NOT_MODELLED }} Costs from the game's own upgrade tables, version {{ plan.table.gameVersion }} (read <span class="whitespace-nowrap">{{ fmtDate(plan.table.fetched) }}</span>).
       </p>
     </template>
   </section>
@@ -161,6 +161,7 @@ import { storeToRefs } from "pinia";
 import { useCharacterStore } from "../../stores/character";
 import { useInventoryStore } from "../../stores/inventory";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
+import { fmtDate } from "../display/format";
 import { weaponDisplayName } from "../display/names";
 import { parsePresetName } from "../presets/presetName";
 import { autoTeamBuffs } from "../teamContext/autoTeamBuffs";
@@ -580,15 +581,7 @@ const smallTeam = computed(() => (plan.value ? smallTeamLine(plan.value, props.n
 .lw-cost__sum::-webkit-details-marker {
   display: none;
 }
-.lw-cost__sum::before {
-  content: "▸";
-  display: inline-block;
-  width: 1em;
-  color: oklch(var(--bc) / 0.65);
-}
-.lw-cost[open] > .lw-cost__sum::before {
-  content: "▾";
-}
+/* its chevron: ui/base.css, "a line that opens" */
 .lw-mats {
   display: flex;
   flex-wrap: wrap;

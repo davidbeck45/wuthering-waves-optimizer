@@ -122,6 +122,8 @@ describe("times", () => {
     expect(fmtAgo(at(2025, 12, 3), now)).toBe("Dec 3, 2025");
     expect(fmtDate(at(2026, 12, 3), now)).toBe("Dec 3");
     expect(fmtDate(at(2025, 12, 3), now)).toBe("Dec 3, 2025");
+    // a day without a time is that day everywhere, not the evening before it west of Greenwich
+    expect(fmtDate("2026-11-16", now)).toBe("Nov 16");
     expect(fmtDateTime(at(2026, 12, 3, 14, 5), now)).toBe("Dec 3, 2:05 PM");
   });
   it("reads an ISO string, a Date and a number alike, and a clock that ran ahead as now", () => {

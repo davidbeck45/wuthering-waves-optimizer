@@ -31,7 +31,7 @@
                 {{ changeWords(t) }}
               </span>
               <span v-if="trendNote(t)" class="ntr__note" data-test-trend-note>{{ trendNote(t) }}</span>
-              <span class="ntr__chev" aria-hidden="true">{{ open === t.key ? "▴" : "▾" }}</span>
+              <svg class="ntr__chev" :class="{ 'ntr__chev--open': open === t.key }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6" /></svg>
             </button>
             <div v-if="open === t.key" :id="`ntr-${slug(t.key)}`" class="ntr__body">
               <TrendChart :trend="t" :steps="stepsOf(t)" :now="now" />
@@ -194,7 +194,12 @@ const slug = (key: string): string => key.replace(/[^A-Za-z0-9_-]/g, "_");
   grid-column: 2;
   grid-row: 1;
   align-self: center;
-  color: oklch(var(--bc) / 0.6);
+  width: 1rem;
+  height: 1rem;
+  color: oklch(var(--bc) / 0.7);
+}
+.ntr__chev--open {
+  transform: rotate(180deg);
 }
 .ntr__fig {
   grid-column: 1 / -1;

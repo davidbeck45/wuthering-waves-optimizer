@@ -228,19 +228,7 @@ watch(
   cursor: pointer;
   border-radius: var(--plus-r-card);
 }
-/* the flex box drops the browser's own triangle: draw it back, turned when open, with an empty spoken name (as the
-   day fold's, WhatsNewDay.vue) */
-.wn-month__sum::before {
-  content: "▸";
-  content: "▸" / "";
-  align-self: center;
-  width: 0.8rem;
-  color: oklch(var(--bc) / 0.7);
-}
-.wn-month[open] > .wn-month__sum::before {
-  content: "▾";
-  content: "▾" / "";
-}
+/* its chevron: ui/base.css, "a line that opens" */
 .wn-month__sum::-webkit-details-marker {
   display: none;
 }

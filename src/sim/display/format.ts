@@ -88,7 +88,9 @@ export function fmtSeconds(seconds: number | null | undefined, digits = 1): stri
 const toMs = (when: string | number | Date | null | undefined): number => {
   if (when == null) return NaN;
   if (when instanceof Date) return when.getTime();
-  return typeof when === "number" ? when : Date.parse(when);
+  if (typeof when === "number") return when;
+  // a day without a time is that day on the reader's own calendar: read as UTC, "2026-11-16" was Nov 15 in America
+  return Date.parse(/^\d{4}-\d{2}-\d{2}$/.test(when) ? `${when}T00:00` : when);
 };
 const startOfDay = (ms: number): number => {
   const d = new Date(ms);

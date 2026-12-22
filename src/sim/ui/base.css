@@ -324,6 +324,31 @@
   transform: translateY(-0.1rem) rotate(45deg);
 }
 
+/* four folds with a row of their own (What's new's days and months, a level's cost, a material's parts) drew it as a
+   ▸, which the app's font shows 6 px tall, a speck: the same chevron, drawn. Without a scope, because two of them open
+   in My account's drawer, outside the page. An empty `content` has no spoken name; <details> says open or shut itself */
+:is(.wn-more__sum, .wn-month__sum, .lw-cost__sum, .mat-part__title)::before {
+  content: "";
+  flex: none;
+  display: inline-block;
+  align-self: center;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-inline: 0.1rem 0.15rem;
+  border: solid currentColor;
+  border-width: 0 0.12rem 0.12rem 0;
+  opacity: 0.7;
+  transform: rotate(-45deg);
+  transition: transform 0.14s ease;
+}
+:is(.lw-cost__sum, .mat-part__title)::before {
+  margin-inline-end: 0.5rem;
+  vertical-align: 0.1em;
+}
+:is(.wn-more[open] > .wn-more__sum, .wn-month[open] > .wn-month__sum, .lw-cost[open] > .lw-cost__sum, .mat-part[open] > .mat-part__sum .mat-part__title)::before {
+  transform: translateY(-0.1rem) rotate(45deg);
+}
+
 /* ── small marks ──────────────────────────────────────────────────────────────────────────────────────────────── */
 /* figures in the text font, digits of one width: a page of monospace numbers reads as a terminal */
 :where(.plus-page, .plus-surface) .font-mono {
@@ -344,7 +369,8 @@
 }
 @media (prefers-reduced-motion: reduce) {
   :where(.plus-page, .plus-surface) .btn,
-  :where(.plus-page, .plus-surface) details > summary::before {
+  :where(.plus-page, .plus-surface) details > summary::before,
+  :is(.wn-more__sum, .wn-month__sum, .lw-cost__sum, .mat-part__title)::before {
     transition: none;
   }
 }

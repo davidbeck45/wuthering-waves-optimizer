@@ -105,19 +105,7 @@ const parts = computed<{ fold: boolean; entries: readonly WhatsNewEntry[]; fresh
   font-weight: 700;
   box-shadow: inset 0 0 0 1px oklch(var(--bc) / 0.14);
 }
-/* the flex box drops the browser's own triangle: draw it back, turned when open. The second `content` gives it an
-   empty spoken name (a screen reader read "right-pointing triangle" before the line; <details> says open or shut
-   itself); a browser that does not know that form keeps the first */
-.wn-more__sum::before {
-  content: "▸";
-  content: "▸" / "";
-  width: 0.8rem;
-  color: oklch(var(--bc) / 0.7);
-}
-.wn-more[open] > .wn-more__sum::before {
-  content: "▾";
-  content: "▾" / "";
-}
+/* its chevron: ui/base.css, "a line that opens" */
 .wn-more__sum::-webkit-details-marker {
   display: none;
 }
