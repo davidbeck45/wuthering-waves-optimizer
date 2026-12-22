@@ -164,7 +164,7 @@
     <section v-if="setUpCount" class="plus-stack plus-stack--item" aria-labelledby="en-scan">
       <SectionHead id="en-scan" title="Other teams you can field" :count="checked.length || null">
         <template v-if="checked.length" #default>
-          <span data-test-energy-checked-legend>Each figure is what the build <b>has</b>, then what this team <b>needs</b>. "I play this team" counts its needs as a saved team's.</span>
+          <span data-test-energy-checked-legend>Each figure is what the build <b>has</b>, then what this team <b>needs</b>. "I play this team" counts its needs as a saved team's: a resonator's need is the most that any team you save or play asks of them.</span>
         </template>
         <template v-if="checked.length" #actions>
           <SegControl v-model="filter" label="Which teams" :options="otherOptions" />
@@ -483,7 +483,7 @@ const raisedBy = (t: TeamView): RaisedNeed[] => needsRaisedBy([{ team: t }], flo
 const raisesText = (list: readonly RaisedNeed[]): string =>
   `Marking it raises the Energy Regen need of ${list
     .map((x) => `${shortName(x.id)} from ${x.from == null ? "none" : needText(x.from)} to ${needText(x.to)}`)
-    .join(", ")}: a resonator's need is the most that any team you save or play asks of them.`;
+    .join(", ")}.`;
 </script>
 
 <style scoped>
