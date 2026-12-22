@@ -524,3 +524,18 @@ html[data-theme-style="light"] .calculations__screens .screen--custom-buffs img.
     padding-inline: 0;
   }
 }
+
+/* 22. The small labels of the command bar and of its sheets (Measure, Damage, ATK, Crit Rate) are dimmed by opacity on a
+      raised surface: 3.42 to 4.25 : 1 in dark, light, nord and black. The floor a11y.css keeps for tinted surfaces. */
+.command-bar .uppercase:is(.opacity-60, .opacity-70),
+.command-sheet .uppercase.opacity-60,
+.command-sheet .command-sheet__label.command-sheet__label {
+  opacity: var(--wt-muted-tint, 0.9);
+}
+/* the line under the name (level, build) and the rarity beside it, 4.34 and 1.37 to 1.60 : 1 */
+.command-bar .font-mono.opacity-70 {
+  opacity: max(0.7, var(--wt-muted-tint, 0.9));
+}
+html[data-theme-style="light"] .command-bar .text-amber-400 {
+  color: var(--wt-text-wa);
+}
