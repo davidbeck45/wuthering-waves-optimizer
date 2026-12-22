@@ -28,9 +28,6 @@
           <h2 class="text-lg font-semibold leading-tight">{{ characterName(current.id) }}</h2>
           <p class="text-xs text-base-content/75 max-sm:line-clamp-2 sm:truncate" :title="current.rotationName">{{ compact(current.base) }} avg per rotation · {{ current.rotationName }}</p>
         </div>
-        <div v-if="loadingCount" class="flex items-center gap-2 text-xs text-base-content/75" data-test-echo-lab-reroll-loading>
-          <span class="loading loading-spinner loading-xs"></span> Simulating {{ loadingCount }} echo{{ loadingCount === 1 ? "" : "es" }}…
-        </div>
         <EchoLabPopover id="reroll" label="How the re-roll advice is worked out">
           <p>Each line's <b>worth</b> is the damage the build loses without it. <b>Fresh</b> is what a brand-new random line in its place is worth on average: every open stat at every tier, weighted by Kuro's published tier odds, scored by the damage engine.</p>
           <p>A line worth less than a fresh roll is worth re-rolling. The plans lock the most valuable lines and re-roll the rest; you keep the old lines when the new ones are worse.</p>
@@ -38,6 +35,9 @@
             <li v-for="a in REROLL_ASSUMPTIONS" :key="a">{{ a }}</li>
           </ul>
         </EchoLabPopover>
+        <div v-if="loadingCount" class="flex items-center gap-2 max-sm:w-full text-xs text-base-content/75" data-test-echo-lab-reroll-loading>
+          <span class="loading loading-spinner loading-xs"></span> Simulating {{ loadingCount }} echo{{ loadingCount === 1 ? "" : "es" }}…
+        </div>
         <p v-if="erLine" class="w-full text-xs leading-snug" :class="erLine.short ? 'el-er-short' : 'opacity-70'" data-test-echo-lab-reroll-er>
           {{ erLine.text }}<template v-if="erLine.short"> An Energy Regen line the build needs is never re-rolled.</template>
         </p>
