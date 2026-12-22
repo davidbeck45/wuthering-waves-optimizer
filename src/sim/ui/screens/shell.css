@@ -204,3 +204,13 @@
     transform: none;
   }
 }
+
+/* the group names of the More sheet and the account menu were small spaced capitals: sentence case in the kit's small
+   size, like the Tools+ menu beside them (batch 31, shell 7) */
+.subnav--v3 .subnav__eyebrow.subnav__eyebrow.subnav__eyebrow {
+  font-size: var(--plus-fs-small, 0.8125rem);
+  font-weight: 650;
+  letter-spacing: 0;
+  text-transform: none;
+  opacity: 0.75;
+}

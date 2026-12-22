@@ -78,3 +78,51 @@
     display: none;
   }
 }
+/* ...and the summary's cards were two columns of three lines, the names cut: on a phone each is one row, what it is and
+   the team on the left, the figure on the right. The notice about teams that are behind follows the cards. */
+@media (max-width: 767px) {
+  .page-team-rotations .teams__summary > .wt-syncn {
+    order: 1;
+    margin-block: 0.75rem 0;
+  }
+  .page-team-rotations .teams__summary > .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.375rem;
+  }
+  .page-team-rotations [data-test-team-rotations-leaderboard] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 0.75rem;
+    padding: 0.5rem 0.75rem;
+  }
+  .page-team-rotations [data-test-team-rotations-leaderboard] > :first-child {
+    margin: 0;
+  }
+  .page-team-rotations [data-test-team-rotations-leaderboard] > :last-child {
+    grid-area: 1 / 2 / span 2;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+  }
+  .page-team-rotations [data-test-team-rotations-leaderboard] > :nth-child(2) {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    -webkit-line-clamp: 2;
+  }
+  /* the sort switch wrapped to two lines of 31 px beside its label: the label joins the heading's line, the four
+     choices share the next one at 44 px */
+  .page-team-rotations .teams__summary > :first-child > div:has(> [data-test-team-rotations-sort-metric]) {
+    display: contents;
+  }
+  .page-team-rotations [data-test-team-rotations-sort-metric] {
+    display: flex;
+    flex-wrap: nowrap;
+    width: 100%;
+  }
+  .page-team-rotations [data-test-team-rotations-sort-metric] > .btn {
+    flex: 1 1 auto;
+    min-height: 44px;
+    padding-inline: 0.25rem;
+    font-size: 0.75rem;
+  }
+}

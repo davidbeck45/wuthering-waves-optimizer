@@ -8,3 +8,27 @@
    - Above each rule: what was wrong, at which size, and the audit finding it answers.
    - Theme colours and a11y.css's --wt-* tokens only. Tap targets in px (44), not rem.
    - Never `display: none` something a keyboard or a screen reader still needs: hide it for them too, or not at all. */
+
+/* a preference on a phone (412 px at 130 % text): the switch stood in a column of its own, 80 px wide, and the text ran
+   over eight lines beside it. The switch sits at the end of the title's line, the text takes the whole width. */
+@media (max-width: 767px) {
+  .page-settings label.label:has(> .toggle + span > span) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    padding: 0;
+  }
+  .page-settings label.label > .toggle:has(+ span > span) {
+    grid-area: 1 / 2;
+  }
+  .page-settings label.label > .toggle + span:has(> span) {
+    display: contents;
+  }
+  .page-settings label.label > .toggle + span > span:first-child {
+    grid-area: 1 / 1;
+  }
+  .page-settings label.label > .toggle + span > span:nth-child(n + 2) {
+    grid-column: 1 / -1;
+  }
+}

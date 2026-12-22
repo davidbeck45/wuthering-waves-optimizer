@@ -41,7 +41,7 @@
 
     <section class="wt-404__more" aria-labelledby="wt-404-more">
       <h2 id="wt-404-more" class="wt-404__h2">Tools+ pages</h2>
-      <p class="wt-404__hint">The rest of what Wuthering Tools+ adds to the calculator. The full list opens from the Tools+ menu on every page: Tools+ in the side bar, or at the top of the screen on a phone.</p>
+      <p class="wt-404__hint">Also in the Tools+ menu on every page.</p>
       <ul class="wt-404__grid">
         <li v-for="page in morePages" :key="page.path">
           <RouterLink :to="page.path" class="wt-404__page" :data-test-not-found-page="page.path">
@@ -74,7 +74,7 @@ import { PLUS_PAGES } from "./plusPages";
 import { modKeyLabel } from "./shellDom";
 import PlusPageHeader from "../ui/PlusPageHeader.vue";
 
-useDocumentTitle("Page not found — Wuthering Waves Calculator & Optimizer");
+useDocumentTitle("Page not found · Wuthering Waves Calculator & Optimizer");
 
 const route = useRoute();
 const assistant = useAssistant();
