@@ -139,7 +139,7 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="sc-chev" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" /></svg>
           </button>
           <div v-if="openKey === w.key" class="sc-detail">
-            <p class="sc-detail__lead">Every set-up {{ typeLabel(w.type).toLowerCase() }} user, on their own best rotation and their strongest team (this app's engine):</p>
+            <p class="sc-detail__lead">Every set-up {{ typeLabel(w.type).toLowerCase() }} user, on their own best rotation and their strongest team (this app's calculator):</p>
             <ul class="sc-uses">
               <li v-for="u in w.uses" :key="u.characterId">
                 <CharacterAvatar :id="u.characterId" :size="24" title="" />
@@ -205,7 +205,7 @@
               </div>
             </div>
             <div v-if="r.dupe" class="sc-detail__block">
-              <span class="sc-detail__label">Dupe value · this app's engine</span>
+              <span class="sc-detail__label">Dupe value · this app's calculator</span>
               <span class="sc-detail__text">{{ r.dupe.from }} → {{ r.dupe.to }}: own {{ pctFine(r.dupe.own) }}, team {{ r.dupe.team !== null ? pctFine(r.dupe.team) : `none (${r.dupe.note ?? "no team figure"})` }}</span>
             </div>
             <div class="sc-detail__actions">
