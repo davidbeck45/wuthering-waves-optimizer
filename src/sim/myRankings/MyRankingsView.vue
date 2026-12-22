@@ -86,9 +86,8 @@ import { useDocumentTitle } from "../../composables/useDocumentTitle";
 import { useCharacterStore } from "../../stores/character";
 import { useInventoryStore } from "../../stores/inventory";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
-import { isSetUp, rankRoster, refinementOf, sequenceOf, type CharacterRank, type RankProgressItem, type RosterRanking, type TeamRank } from "./rankRoster";
+import { isSetUp, rankRoster, refinementOf, sequenceOf, type CharacterRank, type RosterRanking, type TeamRank } from "./rankRoster";
 import { PARTIAL_RANKING_TEXT, rankingFingerprint, readCachedRanking, readSavedRanking, sharedRanking } from "./rankingCache";
-import { paintBatch } from "./paintBatch";
 import { DEFAULT_DIR, type SortDir, type SortKey } from "./rows";
 import { autoTeamBuffs } from "../teamContext/autoTeamBuffs";
 import { onAccountAdopted } from "../storage/crossTabSync";
@@ -281,17 +280,6 @@ async function compute(): Promise<void> {
   const withInvestment = investment.value;
   live.value = { characters: [], teams: [], investment: withInvestment };
   progress.value = { done: 0, total: 0, label: "starting" };
-  // the rows land in the table together, a few times a second (paintBatch.ts)
-  const paint = paintBatch<{ done: number; total: number; label: string; finished?: RankProgressItem }>((items) => {
-    const { done, total, label } = items.at(-1)!;
-    progress.value = { done, total, label };
-    const run = live.value;
-    if (!run) return;
-    // the same objects as the final result's
-    const characters = items.flatMap((i) => (i.finished?.kind === "character" ? [i.finished.rank] : []));
-    const teams = items.flatMap((i) => (i.finished?.kind === "team" ? [i.finished.rank] : []));
-    if (characters.length || teams.length) live.value = { ...run, characters: [...run.characters, ...characters], teams: [...run.teams, ...teams] };
-  });
   // one run per fingerprint in this tab: /account or /weapons may have started it, and it writes the cache itself
   // (rankingCache.ts); joining hands over the rows scored so far at once
   const shared = sharedRanking(
@@ -303,7 +291,15 @@ async function compute(): Promise<void> {
         onProgress,
       }),
     {
-      onProgress: ({ done, total, label }, finished) => paint.add({ done, total, label, finished }),
+      onProgress: ({ done, total, label }, finished) => {
+        progress.value = { done, total, label };
+        const run = live.value;
+        if (!run || !finished) return;
+        // hand each scored row to the table (the same objects as the final result's); they come a few times a second,
+        // several at once (rankingCache.ts), so the table is drawn once for all of them
+        if (finished.kind === "character") live.value = { ...run, characters: [...run.characters, finished.rank] };
+        else live.value = { ...run, teams: [...run.teams, finished.rank] };
+      },
     },
   );
   leaveRanking = shared.leave;
@@ -321,7 +317,6 @@ async function compute(): Promise<void> {
   } catch (err) {
     error.value = err instanceof Error ? err.message : String(err);
   } finally {
-    paint.drop(); // the whole result is here, or none
     shared.leave();
     live.value = null;
     isRunning.value = false;

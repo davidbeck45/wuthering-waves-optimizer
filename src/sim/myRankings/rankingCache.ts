@@ -13,6 +13,7 @@
 import { scoredCharacters } from "../echoLab/fingerprint";
 import { lostChunk, onOtherBuildRecord, onSavedResultsCleared, savedSlot, tabCopyStamp } from "../persist/savedResults";
 import type { RankProgressItem, RosterRanking } from "./rankRoster";
+import { paintBatch, type PaintBatch } from "./paintBatch";
 import { cyrb53, stableStringify } from "../persist/hash";
 
 /** bump when RosterRanking's shape or the scoring changes in a way an old cached entry must not survive */
@@ -156,6 +157,8 @@ export function clearRankingMemory(): void {
 // the main thread at once, and the second page's first rows waited behind both. Now the first page to ask starts the
 // run and the next one joins it: it is handed the rows scored so far at once and the rest as they land, and the run
 // writes the cache itself when it ends, whoever is still listening. Same inputs (the fingerprint), same numbers.
+// Since batch 31 the steps are handed over in bursts, at most one every 300 ms (paintBatch.ts): each step made the
+// listening page draw its whole list again, which took longer than the scoring.
 
 export interface RankingProgress {
   done: number;
@@ -174,6 +177,12 @@ interface Run {
   progress: RankingProgress;
   finished: RankProgressItem[];
   listeners: Set<RankingListener>;
+  /** the steps not handed over yet */
+  steps: PaintBatch<Step>;
+}
+interface Step {
+  progress: RankingProgress;
+  finished?: RankProgressItem;
 }
 const runs = new Map<string, Run>();
 
@@ -196,13 +205,17 @@ export function sharedRanking(
 ): SharedRanking {
   const joining = runs.get(fingerprint);
   if (joining) {
+    joining.steps.flush(); // the pages already listening first: what waits for them is replayed to this one below
     // the rows scored so far, in the order they landed, then where the run stands
     for (const item of joining.finished) listener.onProgress?.(joining.progress, item);
     listener.onProgress?.(joining.progress);
     joining.listeners.add(listener);
     return { promise: joining.promise, joined: true, leave: () => void joining.listeners.delete(listener) };
   }
-  const fresh: Run = { promise: Promise.resolve(null as unknown as RosterRanking), progress: { done: 0, total: 0, label: "starting" }, finished: [], listeners: new Set([listener]) };
+  const fresh: Run = { promise: Promise.resolve(null as unknown as RosterRanking), progress: { done: 0, total: 0, label: "starting" }, finished: [], listeners: new Set([listener]), steps: null as unknown as PaintBatch<Step> };
+  fresh.steps = paintBatch<Step>((steps) => {
+    for (const { progress, finished } of steps) for (const l of [...fresh.listeners]) if (fresh.listeners.has(l)) l.onProgress?.(progress, finished);
+  });
   runs.set(fingerprint, fresh);
   // started in this call, not a microtask later: `rankRoster` begins fetching the stock presets at once, and the page's
   // first render overlaps that fetch instead of going before it (a deferred start cost /my-rankings ~0.4 s of first row)
@@ -211,7 +224,8 @@ export function sharedRanking(
     started = start((done, total, label, finished) => {
       fresh.progress = { done, total, label };
       if (finished) fresh.finished.push(finished);
-      for (const l of [...fresh.listeners]) l.onProgress?.(fresh.progress, finished);
+      fresh.steps.add({ progress: fresh.progress, finished });
+      if (finished && fresh.finished.length === 1) fresh.steps.flush(); // the first row at once
     });
   } catch (err) {
     started = Promise.reject(err);
@@ -229,6 +243,7 @@ export function sharedRanking(
       return ranking;
     })
     .finally(() => {
+      fresh.steps.flush(); // nothing is left behind when the promise settles
       if (runs.get(fingerprint) === fresh) runs.delete(fingerprint);
     });
   return { promise: fresh.promise, joined: false, leave: () => void fresh.listeners.delete(listener) };

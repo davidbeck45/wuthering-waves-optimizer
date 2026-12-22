@@ -8,8 +8,8 @@ import { adviceKey, adviceLineText, adviceSlot, clearAdviceMemory, linesAtPityNo
 import { MAX_PULLS_SINCE_LAST_FIVE } from "../../convene/simulateConvene";
 
 const account = {
-  characters: { Xuanling: { weapon: "AzureOath", sequence: 0, level: 90 } },
-  echoes: [{ id: "e1", mainStat: "critRate" }],
+  characters: { Xuanling: { weapon: "AzureOath", sequence: 0, level: 90, echoes: { 0: { echoId: "e1" } } } },
+  echoes: [{ echoId: "e1", mainStat: "critRate" }],
   teams: [],
   targets: [{ id: "b1|Xuanling" }, { id: "b2|Azure Oath" }],
 };
@@ -30,7 +30,7 @@ describe("the advisor's key", () => {
   it("moves with a build, an echo, a team and the banners", () => {
     const base = adviceKey(account);
     expect(adviceKey({ ...account, characters: { Xuanling: { ...account.characters.Xuanling, sequence: 1 } } })).not.toBe(base);
-    expect(adviceKey({ ...account, echoes: [{ id: "e1", mainStat: "critDamage" }] })).not.toBe(base);
+    expect(adviceKey({ ...account, echoes: [{ echoId: "e1", mainStat: "critDamage" }] })).not.toBe(base);
     expect(adviceKey({ ...account, teams: [{ id: "t", members: ["Xuanling"] }] })).not.toBe(base);
     expect(adviceKey({ ...account, targets: [{ id: "b1|Xuanling" }] })).not.toBe(base);
   });

@@ -66,6 +66,16 @@ describe("ranking fingerprint", () => {
     expect(rankingFingerprint(worn)).not.toBe(key);
   });
 
+  it("a saved build's echo counts as worn: a team can be ranked on that build", () => {
+    const withBuild = inputs();
+    const spare = { ...(clone(account.echoes) as Array<Record<string, unknown>>)[0], echoId: "in-a-saved-build", echoSubStatsValue1: 6.3 };
+    (withBuild.echoes as unknown[]).push(spare);
+    (withBuild.characters as Record<string, Record<string, unknown>>).Cartethyia.builds = [{ id: "b1", name: "Other", echoes: { 0: { echoId: "in-a-saved-build" } } }];
+    const edited = clone(withBuild);
+    (edited.echoes as Array<Record<string, unknown>>).at(-1)!.echoSubStatsValue1 = 9.3;
+    expect(rankingFingerprint(edited)).not.toBe(rankingFingerprint(withBuild));
+  });
+
   it("moves with a chain toggle, a team edit and either option", () => {
     const base = rankingFingerprint(inputs());
     const chains = inputs();
@@ -190,6 +200,7 @@ describe("shared ranking run", () => {
     expect(b.joined).toBe(true);
     expect(second).toEqual(["Aemeath", "Cartethyia"]); // replayed in landing order
     run.step(3, "Galbrena");
+    await new Promise((r) => setTimeout(r, 320)); // the next burst
     expect(second).toEqual(["Aemeath", "Cartethyia", "Galbrena"]);
     expect(first).toEqual(["Aemeath", "Cartethyia", "Galbrena"]);
     expect(seen.at(-1)).toBe(3);
@@ -220,6 +231,70 @@ describe("shared ranking run", () => {
     expect(c.joined).toBe(false);
     await flush();
     expect(again.starts()).toBe(1);
+  });
+
+  // batch 31 audit, perf-01: every step made the page draw its whole list again
+  describe("hands the steps over in bursts", () => {
+    beforeEach(() => void vi.useFakeTimers());
+    afterEach(() => void vi.useRealTimers());
+    const listen = () => {
+      const calls: string[] = [];
+      return { calls, onProgress: (_p: unknown, f?: RankProgressItem) => void (f && calls.push((f.rank as { id: string }).id)) };
+    };
+
+    it("the first finished row at once, the rest together after 300 ms", () => {
+      const run = manualRun();
+      const page = listen();
+      sharedRanking("fp", run.start, page, fakeStorage());
+      run.step(1, "Aemeath");
+      expect(page.calls).toEqual(["Aemeath"]);
+      run.step(2, "Brant");
+      run.step(3, "Cartethyia");
+      expect(page.calls).toEqual(["Aemeath"]);
+      vi.advanceTimersByTime(299);
+      expect(page.calls).toEqual(["Aemeath"]);
+      vi.advanceTimersByTime(1);
+      expect(page.calls).toEqual(["Aemeath", "Brant", "Cartethyia"]);
+    });
+
+    it("everything that waits goes out before the promise settles, on a failure too", async () => {
+      for (const end of ["finish", "fail"] as const) {
+        const run = manualRun();
+        const page = listen();
+        const shared = sharedRanking(`fp-${end}`, run.start, page, fakeStorage());
+        run.step(1, "Aemeath");
+        run.step(2, "Brant");
+        const atEnd = shared.promise.then(() => [...page.calls], () => [...page.calls]);
+        if (end === "finish") run.finish(ranking("done"));
+        else run.fail(new Error("boom"));
+        expect(await atEnd).toEqual(["Aemeath", "Brant"]);
+      }
+    });
+
+    it("a page that left gets nothing more, not even what was waiting for it", () => {
+      const run = manualRun();
+      const page = listen();
+      const shared = sharedRanking("fp", run.start, page, fakeStorage());
+      run.step(1, "Aemeath");
+      run.step(2, "Brant");
+      shared.leave();
+      vi.advanceTimersByTime(1000);
+      expect(page.calls).toEqual(["Aemeath"]);
+    });
+
+    it("a page that joins between two bursts gets every row once, and so does the first page", () => {
+      const run = manualRun();
+      const one = listen();
+      const two = listen();
+      sharedRanking("fp", run.start, one, fakeStorage());
+      run.step(1, "Aemeath");
+      run.step(2, "Brant");
+      sharedRanking("fp", run.start, two, fakeStorage());
+      run.step(3, "Cartethyia");
+      vi.advanceTimersByTime(1000);
+      expect(one.calls).toEqual(["Aemeath", "Brant", "Cartethyia"]);
+      expect(two.calls).toEqual(["Aemeath", "Brant", "Cartethyia"]);
+    });
   });
 
   it("never shares across fingerprints, and a failed run is not kept", async () => {
