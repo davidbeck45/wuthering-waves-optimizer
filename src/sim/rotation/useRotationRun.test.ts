@@ -130,11 +130,11 @@ describe("/rotation on a link from before one of Riley's updates", () => {
       return { run, traced };
     };
     const row = { kind: "team" as const, teamKey: "t269", rowKey: "t269-0.0.11.s0.r1-0.0.11.s0.r1-0.0.11.s0.r1", picks: [stalePick, stalePick, stalePick], members };
-    // made on another commit: the best row's picks, with a notice that names the commit
+    // made on another commit: the best row's picks, with a notice that says so
     const old = await runWith({ ...row, engine: "c89fa3c" });
     expect(old.run.phase.value).toBe("ready");
     expect(old.traced).toEqual([[pick, pick, pick]]);
-    expect(old.run.notice.value).toContain("older wuwa_calc update (c89fa3c)");
+    expect(old.run.notice.value).toContain("made before wuwa_calc's last update");
     // made on this commit ("test" is the fake client's): the row's own picks, no notice
     const now = await runWith({ ...row, engine: "test" });
     expect(now.traced).toEqual([[stalePick, stalePick, stalePick]]);
@@ -143,6 +143,16 @@ describe("/rotation on a link from before one of Riley's updates", () => {
     const unmarked = await runWith({ ...row, engine: null });
     expect(unmarked.traced).toEqual([[stalePick, stalePick, stalePick]]);
     expect(unmarked.run.notice.value).toBeNull();
+  });
+
+  // a dead link read "wuwa_calc 64ab416 has no team t9999 — team keys move with his updates"
+  it("says what is wrong with a dead link in the player's words: no commit, no key, no em dash, no pronoun", async () => {
+    const dead: RotationTarget[] = [{ kind: "team", teamKey: "t9999", rowKey: null, picks: null }, { kind: "code", code: "garbage" }, { kind: "code", code: "bP6aLXA_DWxAO6j7N3SU3NoDaOgx-kZ2" }];
+    for (const target of dead) {
+      const { run } = await open(target, false);
+      expect(run.phase.value).toBe("error");
+      expect(run.problem.value!.message).not.toMatch(/—|\bhis\b|\btest\b|t9999|team key/);
+    }
   });
 
   it("has wuwa_calc's warning on the traced run as the pages' line, and nothing for a run without one", async () => {

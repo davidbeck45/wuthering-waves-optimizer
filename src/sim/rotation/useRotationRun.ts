@@ -130,8 +130,8 @@ export function useRotationRun(target: Ref<RotationTarget | null>, subs: Ref<Sub
           run.value = null;
           // garbage is not a retired team: say which links the page reads instead
           if (!membersOfCode(t.code))
-            return fail({ kind: "code", message: `“${t.code.slice(0, 40)}” is not a team link this page can read. It opens a wuwa_calc team key (like t269), a Team rankings row or a Team rankings team code.` });
-          return fail({ kind: "code", message: `This Team rankings link names a team wuwa_calc ${client.commit} does not have — team codes outlive his list, so the team may have been retired.` });
+            return fail({ kind: "code", message: `“${t.code.slice(0, 40)}” is not a team link this page can read. Copy the link again, or pick the team from the list.` });
+          return fail({ kind: "code", message: "Team rankings no longer has the team in this link: an update may have taken it off the list." });
         }
         notice.value = "This Team rankings link carried its own sequences and weapons: the cue card runs the team at your account instead.";
         t2 = { kind: "team", teamKey: key, rowKey: null, picks: null };
@@ -154,7 +154,7 @@ export function useRotationRun(target: Ref<RotationTarget | null>, subs: Ref<Sub
       // a row made on another wuwa_calc commit: his updates renumber a loadout's main-stat builds (2aeccb8 moved 27
       // loadouts' lists), so its indices may name other builds now: the team's best row at the account, said once
       if (t2.kind === "team" && staleRowKey(t2, client.commit)) {
-        notice.value = `This link was made on an older wuwa_calc update (${t2.engine}), which numbered each member's main-stat builds differently: this is the team's best row at your account on ${client.commit} instead.`;
+        notice.value = "This link was made before wuwa_calc's last update, which numbered each resonator's main stats differently: this is the team's best build at your account instead.";
         t2 = { kind: "team", teamKey: t2.teamKey, rowKey: null, picks: null, ...(t2.members ? { members: t2.members } : {}) };
       }
       if (t2.kind === "chars") chars = t2.chars;
@@ -163,7 +163,7 @@ export function useRotationRun(target: Ref<RotationTarget | null>, subs: Ref<Sub
         const team = teams.value.find((x) => x.key === key);
         if (!team) {
           run.value = null;
-          return fail({ kind: "unknownTeam", message: `wuwa_calc ${client.commit} has no team ${key} — team keys move with his updates. Pick the team again.` });
+          return fail({ kind: "unknownTeam", message: "This link names a team by its place in an older list, and updates change that list. Pick the team again." });
         }
         chars = team.members.map((m) => m.appKey);
         if (t2.picks) picks = t2.picks;
