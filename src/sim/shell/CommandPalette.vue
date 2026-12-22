@@ -99,6 +99,7 @@ import { paletteWithCommands, type PaletteContext } from "./paletteCommands";
 import type { CharacterStoreLike } from "./navigation";
 import { modKeyLabel, syncThemeMenus } from "./shellDom";
 import { readRecentPages } from "./recentPages";
+import { characterDisplayName } from "../display/names";
 
 const emit = defineEmits<{ close: [] }>();
 
@@ -123,12 +124,12 @@ const allItems = computed<PaletteItem[]>(() => {
   const teams = (teamStore.teams as Array<{ id: string; name?: string; characterIds?: Array<string | null> }>).map((t) => ({
     id: t.id,
     name: t.name ?? "",
-    members: (t.characterIds ?? []).filter((id): id is string => !!id).map((id) => roster.five.concat(roster.four).find((c) => c.key === id)?.name ?? id),
+    members: (t.characterIds ?? []).filter((id): id is string => !!id).map(characterDisplayName),
     memberKeys: (t.characterIds ?? []).filter((id): id is string => !!id),
   }));
   return paletteWithCommands({
     hasRoute: (path) => isAppRoute(router, path),
-    characters: characterRowsOf([...roster.five, ...roster.four], allCharactersList, characterStore.characters as Record<string, any>, characterPortraitUrl),
+    characters: characterRowsOf([...roster.five, ...roster.four].map((c) => ({ ...c, name: characterDisplayName(c.key) })), allCharactersList, characterStore.characters as Record<string, any>, characterPortraitUrl),
     teams,
     themeStyle: getThemeStyle(theme.value ?? "dark"),
     classicUi: isClassicUi.value,
