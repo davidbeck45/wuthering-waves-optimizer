@@ -1485,7 +1485,7 @@ html[data-theme-style="light"] [data-test-team-rotation-slot-stat] > img {
        My roster / Team rankings strip (35); /my-rankings' ER mini-chips (26) and "Check ER" (33); /energy's chips (36);
        every `btn-xs` (Echo plan "Show grid", /endgame Cancel, Echo Lab ✕, Tuner plan Clear: 31); /rotation's and
        /weapons' tabs (31, 37); the small selects (31); <summary> disclosures (24–31); the Ask panel's model chip (24).
-       Each is at least 40 px tall now (`max(40px, 2rem)`: 40 at 100 % text, 41.6 at 130 % — a flat 2.5 rem
+       Each is at least 44 px tall (`max(44px, 2rem)`, 40 before batch 31's a11y-02; a flat 2.5 rem
        would be 52 px at 130 % and grew the dense /rankings account bar to three rows); inline links keep their
        text size and grow a hit box around it (padding with an equal negative margin, so the line doesn't move). The play-along dots stay small
        dots, 1.5 rem apart, each with a 2.5 rem tall hit box that doesn't overlap its neighbours' (13 of them at
@@ -1496,11 +1496,11 @@ html[data-theme-style="light"] [data-test-team-rotation-slot-stat] > img {
   [data-test-ai-panel] .btn.btn-xs,
   .ai-settings .btn.btn-xs {
     height: auto;
-    min-height: max(40px, 2rem);
+    min-height: max(44px, 2rem);
   }
   html[data-wt-plus] .content .select.select-xs {
-    height: max(40px, 2rem);
-    min-height: max(40px, 2rem);
+    height: max(44px, 2rem);
+    min-height: max(44px, 2rem);
   }
   html[data-wt-plus] .content .tabs > .tab.tab,
   html[data-wt-plus] .wv-tabs .wv-tabs__item,
@@ -1510,32 +1510,64 @@ html[data-theme-style="light"] [data-test-team-rotation-slot-stat] > img {
   html[data-wt-plus] .en-chips__check.en-chips__check,
   html[data-wt-plus] .bh-ver__delete.bh-ver__delete,
   [data-test-ai-panel] [data-test-ai-model-chip][data-test-ai-model-chip] {
-    min-height: max(40px, 2rem);
+    min-height: max(44px, 2rem);
   }
   html[data-wt-plus] .td-chip.td-chip {
     display: inline-flex;
     align-items: center;
-    min-height: max(40px, 2rem);
+    min-height: max(44px, 2rem);
   }
   html[data-wt-plus] .td-ck .td-ck__box {
-    width: max(40px, 2rem);
-    height: max(40px, 2rem);
+    width: max(44px, 2rem);
+    height: max(44px, 2rem);
   }
-  /* inline links: a 40 px hit box, the text where it was */
+  /* inline links: a 44 px hit box, the text where it was */
   html[data-wt-plus] .content :is(.td-link, .tm__link, .acc-hero__link) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: max(40px, 2rem);
-    min-height: max(40px, 2rem);
+    min-width: max(44px, 2rem);
+    min-height: max(44px, 2rem);
     margin-block: -0.5rem;
   }
   html[data-wt-plus] .content .td-ck .td-ck__src {
     margin-inline: -0.4rem;
   }
   html[data-wt-plus] .content details > summary:not(.collapse-title):not(.btn) {
-    min-height: max(40px, 2rem);
+    min-height: max(44px, 2rem);
     padding-block: 0.45rem;
+  }
+  /* batch 31, a11y-02: `btn-sm` is 32 px at 100 % text and had no floor at all, nor had these pages' own small
+     controls. Square ones keep their shape. */
+  html[data-wt-plus] .content .btn.btn-sm,
+  [data-test-ai-panel] .btn.btn-sm,
+  .ai-settings .btn.btn-sm,
+  .wt-welcome .btn.btn-sm {
+    height: auto;
+    min-height: max(44px, 2rem);
+  }
+  html[data-wt-plus] .content .btn:is(.btn-square, .btn-circle):is(.btn-sm, .btn-xs),
+  [data-test-ai-panel] .btn:is(.btn-square, .btn-circle):is(.btn-sm, .btn-xs),
+  .ai-settings .btn:is(.btn-square, .btn-circle):is(.btn-sm, .btn-xs),
+  .wt-welcome .btn:is(.btn-square, .btn-circle):is(.btn-sm, .btn-xs) {
+    min-width: 44px;
+  }
+  html[data-wt-plus] .content :is(.input, .select).input-sm,
+  html[data-wt-plus] .content .select.select-sm,
+  .ai-settings :is(.input-sm, .select-sm) {
+    height: max(44px, 2rem);
+    min-height: max(44px, 2rem);
+  }
+  html[data-wt-plus] .content :is(.acc-seg__btn, .mr-seg__btn, .bt-mode__btn, .kit-pill, .toa-chip, .roster__el, .td-btn, .td-icon-btn, .td-step, .td-ck__step, .tm__more, .plus-seg__item) {
+    min-height: 44px;
+  }
+  html[data-wt-plus] .content :is(.td-icon-btn, .td-step) {
+    min-width: 44px;
+  }
+  html[data-wt-plus] .content :is(.bf-provider, .kit-link:not(.btn)) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
   }
   html[data-wt-plus] [data-test-rotation-dots] {
     column-gap: 0;
@@ -2228,16 +2260,16 @@ html.wt-ai-docked #wt-app .contain {
 
 /* ---------------------------------------------------------------------------------------------
    46. /matrix on a phone (the Matrix plan, 2026-12-02; MatrixView.vue). § 33 gives every `btn-xs`, `select-xs` and
-       <summary> of a plus page a 40 px target; this page's pickers are
-       36 px at 100 % text, and its chips (a resonator left out, a team ruled out, a pin not honoured) are buttons of
-       their own. The H1 is in § 24's list: the phone header already reads "Matrix plan". */
+       <summary> of a plus page a 44 px target; this page's pickers are 36 px at 100 % text, and its chips (a
+       resonator left out, a team ruled out, a pin not honoured) are buttons of their own. The H1 is in § 24's list:
+       the phone header already reads "Matrix plan". */
 @media (max-width: 767px) {
   html[data-wt-plus] [data-test-matrix] .select {
     height: max(44px, 2rem);
     min-height: max(44px, 2rem);
   }
   html[data-wt-plus] [data-test-matrix] .mx-chip {
-    min-height: max(40px, 2rem);
+    min-height: max(44px, 2rem);
   }
 }
 
