@@ -7,13 +7,13 @@
       <RouterLink :to="{ path: '/whats-new', query: { tab: 'numbers' } }" class="nmc__all" data-test-numbers-card-all>See all ›</RouterLink>
     </div>
 
-    <p v-if="scoring" class="nmc__line" role="status" data-test-numbers-card-scoring>
-      <span class="loading loading-spinner loading-xs" aria-hidden="true"></span>
-      Scoring your roster. A record is taken when it finishes, and this updates on its own.
+    <p v-if="scoring" class="nmc__line" data-test-numbers-card-scoring>
+      <span class="plus-spin" aria-hidden="true"></span>
+      Scoring your resonators. This updates on its own when it finishes.
     </p>
 
     <p v-if="state.kind === 'empty' && !scoring" class="nmc__line" data-test-numbers-card-empty>
-      No record of your figures yet. One is taken each time your roster is scored: {{ SCORE_AGAIN }}, at the top of this page, does it now.
+      No record of your figures yet. One is taken each time your resonators are scored: {{ SCORE_AGAIN }}, at the top of this page, does it now.
     </p>
     <p v-else-if="state.kind === 'first'" class="nmc__line" data-test-numbers-card-first>{{ firstRecordText(state.entry, now) }}</p>
     <template v-else-if="state.kind === 'compared'">
@@ -114,7 +114,7 @@ const more = computed(() => (state.value.kind === "compared" ? state.value.compa
   display: block;
   font-size: 0.74rem;
   font-weight: 500;
-  color: oklch(var(--bc) / 0.6);
+  color: oklch(var(--bc) / 0.68);
 }
 .nmc__fact {
   margin-top: 0.35rem;
@@ -147,11 +147,9 @@ const more = computed(() => (state.value.kind === "compared" ? state.value.compa
   min-width: 0;
 }
 .nmc__trendlabel {
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: oklch(var(--bc) / 0.6);
+  font-size: var(--plus-fs-micro, 0.74rem);
+  font-weight: 600;
+  color: oklch(var(--bc) / 0.68);
 }
 .nmc__trendname {
   font-size: 0.86rem;

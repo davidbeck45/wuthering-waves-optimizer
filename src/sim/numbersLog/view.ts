@@ -1,6 +1,7 @@
 // Wuthering Tools+ numbers log — what "What moved in your numbers" shows for a log as it stands: one of four states,
 // and the sentences that go with them. Pure; NumbersMoved.vue (the list on /whats-new) and NumbersMovedCard.vue
 // (/account) render it.
+import { fmtAgo } from "../display/format";
 import { compareEntries, whenText, type Comparison } from "./compare";
 import type { LastSeen, LogEntry, NumbersLog } from "./log";
 
@@ -37,21 +38,17 @@ export function pickedBase(state: NumbersState, baseAt: number | null): number |
   return state.choices.slice(1).some((e) => e.at === baseAt) ? baseAt : null;
 }
 
-/** "just now", "4 min ago", "2 h ago", else the day and time. */
+/** "just now", "4 min ago", "yesterday", then the day and time. */
 export function agoText(at: number, now = Date.now()): string {
-  const s = Math.max(0, Math.round((now - at) / 1000));
-  if (s < 45) return "just now";
-  if (s < 3600) return `${Math.round(s / 60)} min ago`;
-  if (s < 86400) return `${Math.round(s / 3600)} h ago`;
-  return `on ${whenText(at, now)}`;
+  return now - at < 7 * 86_400_000 ? fmtAgo(at, now) : `on ${whenText(at, now)}`;
 }
 
-export const NO_ACCOUNT_TEXT = "No account in this browser yet. Set a character up or import your data: from then on this page keeps a record of your characters' and teams' damage, and says what moved and why.";
+export const NO_ACCOUNT_TEXT = "No account in this browser yet. Set a resonator up or import your data: from then on this page keeps a record of your resonators' and teams' damage, and says what moved and why.";
 export const EMPTY_TEXT = "No record yet. Open My account once: it scores your roster, and the first record is taken when that finishes.";
 export const RUNNING_TEXT = "A ranking is running right now. This updates on its own when it finishes.";
 /** said once on the page, as /account says it */
 export const BASIS_TEXT =
-  "Every figure is average damage per rotation from this app's engine on your own builds, at My roster rankings' target: an enemy of level 100 with 20% RES and no stacks on it. A character's figure is their best rotation; a team's is the whole team.";
+  "Every figure is average damage per rotation from this site's calculator on your own builds, at My roster rankings' target: an enemy of level 100 with 20% RES and no stacks on it. A resonator's figure is their best rotation; a team's is the whole team.";
 
 export function firstRecordText(entry: LogEntry, now = Date.now()): string {
   return `Nothing to compare yet. This is the first record, taken ${agoText(entry.at, now)}.`;

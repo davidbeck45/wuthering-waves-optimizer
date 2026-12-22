@@ -20,6 +20,7 @@
 // what it is called now is one row (`renamed`); a dropped twin of a trio the list still has is neither gone nor new; a
 // trio the list no longer has (or has for the first time) is gone (new) once, marked `stockByUpdate` when the app was
 // updated between the two, so the page can say it is the app's list that changed, not his roster.
+import { fmtDate, fmtDateTime } from "../display/format";
 import type { CharacterFigure, LogEntry, TeamFigure } from "./log";
 import { changedParts, type SigPart } from "./signature";
 
@@ -311,18 +312,8 @@ export function changeText(change: number | null): string | null {
   return `${p > 0 ? "+" : "−"}${Math.abs(p).toFixed(1)}%`;
 }
 
-/** "9 Nov, 18:20" in the reader's own time zone; the year only when it is not this one. */
-export function whenText(at: number, now = Date.now()): string {
-  const d = new Date(at);
-  const sameYear = d.getFullYear() === new Date(now).getFullYear();
-  const day = d.toLocaleDateString("en-GB", { day: "numeric", month: "short", ...(sameYear ? {} : { year: "numeric" }) });
-  const time = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
-  return `${day}, ${time}`;
-}
+/** "Nov 9, 6:20 PM" in the reader's own time zone; the year only when it is not this one. */
+export const whenText = (at: number, now = Date.now()): string => fmtDateTime(at, now);
 
-/** "9 Nov" for the "since …" picker. */
-export function dayText(at: number, now = Date.now()): string {
-  const d = new Date(at);
-  const sameYear = d.getFullYear() === new Date(now).getFullYear();
-  return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", ...(sameYear ? {} : { year: "numeric" }) });
-}
+/** "Nov 9" for the "since …" picker. */
+export const dayText = (at: number, now = Date.now()): string => fmtDate(at, now);

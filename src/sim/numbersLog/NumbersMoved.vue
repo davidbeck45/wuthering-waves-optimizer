@@ -2,7 +2,7 @@
   <section class="nm" data-test-numbers :data-state="state.kind" aria-labelledby="nm-title">
     <h2 id="nm-title" class="nm-h2">What moved in your numbers</h2>
     <p class="nm-intro">
-      Each time your roster is scored, this browser keeps a record of every character's and team's damage. Here is the newest
+      Each time your roster is scored, this browser keeps a record of every resonator's and team's damage. Here is the newest
       record against an older one: what moved, by how much, and why, as far as the two records can tell.
     </p>
 
@@ -18,8 +18,8 @@
     <div v-if="state.kind === 'no-account'" class="nm-card" data-test-numbers-no-account>
       <p>{{ NO_ACCOUNT_TEXT }}</p>
       <div class="nm-card__actions">
-        <RouterLink to="/settings?section=backup-restore" class="btn btn-primary btn-sm">Import your data</RouterLink>
-        <RouterLink to="/" class="btn btn-outline btn-sm">Open the calculator</RouterLink>
+        <RouterLink to="/settings?section=backup-restore" class="plus-btn plus-btn--primary">Import your data</RouterLink>
+        <RouterLink to="/" class="plus-btn">Open the calculator</RouterLink>
       </div>
     </div>
 
@@ -28,14 +28,14 @@
     <div v-else-if="state.kind === 'empty'" class="nm-card" data-test-numbers-empty>
       <p>{{ EMPTY_TEXT }}</p>
       <div class="nm-card__actions">
-        <RouterLink to="/account" class="btn btn-primary btn-sm">Open My account</RouterLink>
+        <RouterLink to="/account" class="plus-btn plus-btn--primary">Open My account</RouterLink>
       </div>
     </div>
 
     <div v-else-if="state.kind === 'first'" class="nm-card" data-test-numbers-first>
       <p class="font-semibold">{{ firstRecordText(state.entry, now) }}</p>
       <p class="nm-muted">
-        It holds {{ state.entry.characters.length }} character{{ state.entry.characters.length === 1 ? "" : "s" }} and {{ state.entry.teams.length }} team{{
+        It holds {{ state.entry.characters.length }} resonator{{ state.entry.characters.length === 1 ? "" : "s" }} and {{ state.entry.teams.length }} team{{
           state.entry.teams.length === 1 ? "" : "s"
         }}. The next time a figure moves, after you change a build or after an app update, the change shows here with its cause.
       </p>
@@ -71,7 +71,7 @@
       <p class="nm-summary" data-test-numbers-summary>{{ summaryText(c) }}</p>
 
       <template v-if="characterMoves.length">
-        <h3 class="nm-h3">Characters <span class="nm-count">{{ characterMoves.length }}</span></h3>
+        <h3 class="nm-h3">Resonators <span class="nm-count">{{ characterMoves.length }}</span></h3>
         <ul class="nm-list" data-test-numbers-characters>
           <NumbersMoveRow v-for="m in characterMoves" :key="`c:${m.id}`" :move="m" :imported="!!c.importedAt" />
         </ul>
@@ -82,7 +82,7 @@
         <ul class="nm-list" data-test-numbers-teams>
           <NumbersMoveRow v-for="m in shownTeams" :key="`t:${m.id}`" :move="m" :imported="!!c.importedAt" />
         </ul>
-        <button v-if="teamMoves.length > shownTeams.length" type="button" class="btn btn-outline btn-sm nm-more" data-test-numbers-more-teams @click="allTeams = true">
+        <button v-if="teamMoves.length > shownTeams.length" type="button" class="plus-btn nm-more" data-test-numbers-more-teams @click="allTeams = true">
           Show all {{ teamMoves.length }} teams
         </button>
       </template>
@@ -96,13 +96,13 @@
               <b>{{ listedName(x) }}</b> <span class="nm-muted">{{ x.kind === "team" ? "team" : "best rotation" }} · {{ list.gone ? "it was " : "" }}{{ compact(x.damage) }} damage per rotation</span>
             </li>
           </ul>
-          <button v-if="list.items.length > list.shown.length" type="button" class="btn btn-outline btn-sm nm-more" @click="openList(list.key)">Show all {{ list.items.length }}</button>
+          <button v-if="list.items.length > list.shown.length" type="button" class="plus-btn nm-more" @click="openList(list.key)">Show all {{ list.items.length }}</button>
         </template>
       </template>
 
       <NumbersTrends :log="log" :now="now" />
 
-      <p class="nm-basis" data-test-numbers-basis>{{ BASIS_TEXT }} The log keeps the last {{ MAX_ENTRIES }} records that differ, in this browser only.</p>
+      <Fold card class="nm-how"><p data-test-numbers-basis>{{ BASIS_TEXT }} The log keeps the last {{ MAX_ENTRIES }} records that differ, in this browser only.</p></Fold>
     </template>
   </section>
 </template>
@@ -118,6 +118,7 @@ import { characterShortName } from "../display/names";
 import { compact } from "../myRankings/format";
 import { whenText, type Comparison, type Listed } from "./compare";
 import { MAX_ENTRIES } from "./log";
+import Fold from "../ui/Fold.vue";
 import NumbersMoveRow from "./NumbersMoveRow.vue";
 import NumbersTrends from "./NumbersTrends.vue";
 import { NAMES, useNumbersLog } from "./useNumbersLog";
@@ -298,11 +299,8 @@ const listedName = (x: Listed): string => (x.kind === "team" ? x.members.map((id
 .nm-more {
   margin-top: 0.5rem;
 }
-.nm-basis {
+.nm-how {
   margin-top: 1.25rem;
-  font-size: 0.74rem;
-  line-height: 1.5;
-  color: oklch(var(--bc) / 0.55);
 }
 @media (max-width: 767px) {
   .nm-card__actions .btn,

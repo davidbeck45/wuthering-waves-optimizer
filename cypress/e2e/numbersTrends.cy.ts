@@ -87,8 +87,8 @@ describe("your numbers over time", () => {
     cy.get('[data-test-trends-group="saved"] [data-test-trend-row]').should("have.length", 1);
     cy.get(row("t:team-mine")).within(() => {
       cy.get("[data-test-trend-spark] polyline").should("have.length", 1); // the gap on 14 Nov splits nothing drawn: 9 → 12 is one stretch, 15 alone
-      cy.get("[data-test-trend-figures]").should("contain.text", "5.00M").and("contain.text", "9 Nov").and("contain.text", "5.30M").and("contain.text", "15 Nov");
-      cy.get("[data-test-trend-change]").should("contain.text", "up 6.0% of the first figure, +300,000 damage since 9 Nov");
+      cy.get("[data-test-trend-figures]").should("contain.text", "5.00M").and("contain.text", "Nov 9").and("contain.text", "5.30M").and("contain.text", "Nov 15");
+      cy.get("[data-test-trend-change]").should("contain.text", "up 6.0% of the first figure, +300,000 damage since Nov 9");
     });
     cy.get('[data-test-trends-group="characters"] [data-test-trend-row]').should("have.length", 1).first().should("have.attr", "data-key", "c:Chisa");
     cy.get('[data-test-trends-unmoved="characters"]').should("have.text", "2 characters did not move in any record.");
@@ -134,7 +134,7 @@ describe("your numbers over time", () => {
     cy.visit("/whats-new?tab=numbers&trend=t:team-mine", seed(log));
     cy.get(row("t:team-mine")).within(() => {
       cy.get("[data-test-trend-note]").should("contain.text", "the line breaks there");
-      cy.get("[data-test-trend-change]").should("contain.text", "up 10.0% of the first figure, +400,000 damage since 12 Nov");
+      cy.get("[data-test-trend-change]").should("contain.text", "up 10.0% of the first figure, +400,000 damage since Nov 12");
     });
     cy.get("[data-test-trend-step-text]").last().should("have.text", "The team-aware buffs switch was turned off.");
   });

@@ -179,7 +179,11 @@ describe("what's new on Tools+", () => {
       cy.document().then((doc) => {
         expect(doc.documentElement.scrollWidth, `/whats-new width at ${width}`).to.be.at.most(doc.documentElement.clientWidth);
       });
-      cy.get("[data-test-whats-new-open]").first().then(($a) => {
+      // a thing is one line until it is pressed; then its text, where it is and Open
+      cy.get("[data-test-whats-new-open]").first().should("not.be.visible");
+      cy.get("[data-test-whats-new-details] > summary").first().click();
+      cy.get("[data-test-whats-new-where]").first().should("be.visible");
+      cy.get("[data-test-whats-new-open]").first().should("be.visible").then(($a) => {
         // the layout box, not the painted one: DaisyUI's button pops in through a scale for its first quarter second
         expect($a[0].offsetHeight, "Open is a 40 px tap target").to.be.at.least(40);
         expect($a[0].getBoundingClientRect().right, "Open inside the viewport").to.be.at.most(width);

@@ -20,8 +20,7 @@
         </nav>
       </template>
       <template v-if="tab === 'features'" #default>
-        What was added to Wuthering Tools+, newest first, with where each thing is and a button that opens it. The
-        calculator's own changes are on
+        What was added to Tools+, newest first. The calculator's own changes are on
         <RouterLink to="/updates" class="plus-link" data-test-whats-new-updates>Ryan's Updates page</RouterLink>.
       </template>
     </PlusPageHeader>
@@ -31,7 +30,7 @@
     <template v-else>
       <p v-if="fresh.size" class="wn-fresh" role="status" data-test-whats-new-fresh-note>
         <span class="wn-dot" aria-hidden="true"></span>
-        {{ freshText }}. They are marked New below.
+        {{ freshText }}, marked New.
       </p>
 
       <div class="wn-tools" data-test-whats-new-tools>
@@ -151,6 +150,9 @@ async function revealHash(): Promise<void> {
   const target = document.getElementById(id) ?? document.querySelector(`[data-test-whats-new-entry="${CSS.escape(id)}"]`);
   if (!(target instanceof HTMLElement)) return;
   for (let fold = target.closest("details"); fold; fold = fold.parentElement?.closest("details") ?? null) fold.open = true;
+  // the thing linked to is shown whole
+  const own = target.querySelector("details");
+  if (own && target.hasAttribute("data-test-whats-new-entry")) own.open = true;
   target.scrollIntoView({ block: "start", behavior: scrollBehavior() });
 }
 onMounted(() => void revealHash());

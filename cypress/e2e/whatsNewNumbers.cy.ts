@@ -136,7 +136,7 @@ describe("what moved in your numbers", () => {
     cy.clock(NOW, ["Date"]);
     cy.visit("/whats-new?tab=numbers", seed({ account: true, log: storedLog([logEntry(NOV_15, BUILD_A)]) }));
     cy.get("[data-test-numbers]").should("have.attr", "data-state", "first");
-    cy.get("[data-test-numbers-first]").should("contain.text", "Nothing to compare yet. This is the first record, taken on 15 Nov").and("contain.text", "3 characters and 2 teams");
+    cy.get("[data-test-numbers-first]").should("contain.text", "Nothing to compare yet. This is the first record, taken on Nov 15").and("contain.text", "3 resonators and 2 teams");
     cy.get("[data-test-numbers-move]").should("not.exist");
   });
 
@@ -147,8 +147,8 @@ describe("what moved in your numbers", () => {
     const after = logEntry(NOV_15, BUILD_A, { chisa: 1_100_000, chisaSig: sig({ he: "he000002", rec: "rec00002" }), mine: 5_150_000, stock: 5_610_000 });
     cy.visit("/whats-new?tab=numbers", seed({ account: true, log: storedLog([before, after]) }));
     cy.get("[data-test-numbers]").should("have.attr", "data-state", "compared");
-    cy.get("[data-test-numbers-newest]").should("contain.text", "15 Nov");
-    cy.get("[data-test-numbers-since] option:checked").should("contain.text", "the one before").and("contain.text", "12 Nov");
+    cy.get("[data-test-numbers-newest]").should("contain.text", "Nov 15");
+    cy.get("[data-test-numbers-since] option:checked").should("contain.text", "the one before").and("contain.text", "Nov 12");
     cy.get("[data-test-numbers-summary]").should("have.text", "3 figures moved, 2 did not.");
     // this log was seeded, not scored here: the page says the newest record is behind and where a new one comes from
     cy.get("[data-test-numbers-stale]").should("contain.text", "since the last record").find('a[href="/account"]').should("contain.text", "Open My account");

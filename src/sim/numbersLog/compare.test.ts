@@ -341,8 +341,8 @@ describe("the words for a change and a time", () => {
   it("writes a time in the reader's own zone, with the year only when it is another one", () => {
     const at = new Date(2026, 10, 9, 18, 20).getTime(); // local time, as the page shows it
     const now = new Date(2026, 10, 16, 21, 0).getTime();
-    expect(whenText(at, now)).toBe("9 Nov, 18:20");
-    expect(dayText(at, now)).toBe("9 Nov");
-    expect(dayText(new Date(2025, 11, 31, 9, 5).getTime(), now)).toBe("31 Dec 2025");
+    expect(whenText(at, now)).toBe("Nov 9, 6:20 PM");
+    expect(dayText(at, now)).toBe("Nov 9");
+    expect(dayText(new Date(2025, 11, 31, 9, 5).getTime(), now)).toBe("Dec 31, 2025");
   });
 });

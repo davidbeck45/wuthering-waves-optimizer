@@ -32,7 +32,8 @@ describe("what the page shows", () => {
     expect(firstRecordText(entry(), T0 + 20_000)).toBe("Nothing to compare yet. This is the first record, taken just now.");
     expect(firstRecordText(entry(), T0 + 4 * 60_000)).toBe("Nothing to compare yet. This is the first record, taken 4 min ago.");
     expect(firstRecordText(entry(), T0 + 3 * HOUR)).toBe("Nothing to compare yet. This is the first record, taken 3 h ago.");
-    expect(firstRecordText(entry(), T0 + 3 * DAY)).toMatch(/^Nothing to compare yet\. This is the first record, taken on \d{1,2} Nov, \d\d:\d\d\.$/);
+    expect(firstRecordText(entry(), T0 + 3 * DAY)).toBe("Nothing to compare yet. This is the first record, taken 3 days ago.");
+    expect(firstRecordText(entry(), T0 + 9 * DAY)).toMatch(/^Nothing to compare yet\. This is the first record, taken on Nov \d{1,2}, \d{1,2}:\d\d [AP]M\.$/);
     expect(agoText(T0 + 5000, T0)).toBe("just now"); // a clock that went back
   });
 
@@ -104,7 +105,7 @@ describe("an account replaced between two records", () => {
   // A restore on /backups goes through Ryan's import and stamps the same mark; the page said "A Settings import
   // replaced your account" after a restore he made from Backups (2026-11-17, in a real browser).
   it("names a restored backup as well as an import", () => {
-    expect(importText(T0, T0 + HOUR)).toMatch(/^An import or a restored backup replaced your account on 9 Nov, \d\d:20, between these two records\./);
+    expect(importText(T0, T0 + HOUR)).toMatch(/^An import or a restored backup replaced your account on Nov 9, \d{1,2}:20 [AP]M, between these two records\./);
     expect(IMPORT_CARD_TEXT).toBe("An import or a restored backup replaced your account between the two.");
   });
 });
