@@ -134,7 +134,7 @@ export function chipFor(input: {
   } else if (rating === null) {
     sentences.push("Echo Lab could not rate this roll on its build.");
   }
-  sentences.push("Tap for the details in Echo Lab.");
+  sentences.push("Press for the details in Echo Lab.");
   const aria = `Echo Lab: ${verdictLabel}${roll ? `, ${roll.text}` : ""}${rollPending ? ", rating roll…" : ""}, ${reason}${held ? `: ${held.replace(/\.$/, "")}` : ""}${stale ? " (updating)" : ""}. Open in Echo Lab`;
   return { state: stale ? "stale" : "ready", verdict: row.verdict, verdictLabel, reason, roll, rollPending, title: sentences.join(" "), aria };
 }
@@ -266,5 +266,5 @@ export function barStatus(input: {
   const counts = `${judged.keep} keep · ${judged.spare} spare · ${judged.feed} feed`;
   if (rated < rateable && input.ratingFailed) return { kind: "error", text: `${counts}. Echo Lab could not rate every roll (${rated} of ${rateable} done).` };
   if (rated < rateable) return { kind: "rating", text: `${counts}. Rating rolls: ${rated} of ${rateable}…${input.rollSort ? " The order updates when every roll is in." : ""}` };
-  return { kind: "done", text: `${counts}. Tap an echo's chip for why.` };
+  return { kind: "done", text: `${counts}. Press an echo's chip for why.` };
 }

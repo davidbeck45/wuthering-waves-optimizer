@@ -94,7 +94,7 @@ describe("The chip", () => {
     expect(chip.roll!.exact).toBe(false);
     expect(chip.title).toContain("where it sits on Cartethyia");
     expect(chip.title).toContain("(a quick estimate)");
-    expect(chip.title).toContain("Tap for the details in Echo Lab.");
+    expect(chip.title).toContain("Press for the details in Echo Lab.");
     expect(chip.aria).toBe(`Echo Lab: Keep, ${chip.roll!.text}, ${chip.reason}. Open in Echo Lab`);
     // Echo Lab's exact figure, once its detail ran: no "quick estimate"
     expect(chipFor({ row: rows.get("xtbwqikno2")!, judged: true, rating: chipRating("xtbwqikno2", true), rateable: true }).title).not.toContain("quick estimate");
@@ -233,7 +233,7 @@ describe("The bar's status line", () => {
     expect(barStatus({ ...base, rated: 60 })).toEqual({ kind: "rating", text: "128 keep · 59 spare · 71 feed. Rating rolls: 60 of 247…" });
     // a sort by roll waits for every roll before it reorders, and says so
     expect(barStatus({ ...base, rated: 60, rollSort: true }).text).toBe("128 keep · 59 spare · 71 feed. Rating rolls: 60 of 247… The order updates when every roll is in.");
-    expect(barStatus(base)).toEqual({ kind: "done", text: "128 keep · 59 spare · 71 feed. Tap an echo's chip for why." });
+    expect(barStatus(base)).toEqual({ kind: "done", text: "128 keep · 59 spare · 71 feed. Press an echo's chip for why." });
   });
 
   it("says when the chips show the last verdicts, when there is nothing to judge against, and when it failed", () => {

@@ -248,3 +248,13 @@ html[data-density="compact"] .echoes__item__foot > .iq-chip .iq-chip__reason {
     white-space: nowrap;
   }
 }
+
+/* the echo just added, and rows read from screenshots that wait in the importer */
+.iq-bar__added {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.6rem;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}

@@ -210,7 +210,7 @@ describe("Echo Lab in the inventory", () => {
       cy.visit("/inventory", seed({ count: 260, fontScale: 1.3, theme }));
       cy.get("[data-test-inventory-quality-bar]", RUN).should("be.visible");
       waitForChips();
-      cy.get("[data-test-inventory-quality-status]").should("contain.text", "Tap an echo's chip for why");
+      cy.get("[data-test-inventory-quality-status]").should("contain.text", "Press an echo's chip for why");
       for (const [width, height] of [
         [412, 915],
         [360, 800],
