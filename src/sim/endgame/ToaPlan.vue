@@ -170,12 +170,12 @@ const vigorLeft = computed(() => {
     })
     .sort((a, b) => a.left - b.left || (a.name < b.name ? -1 : 1));
 });
-/** under a seated stage: the kill time (perfect or at the player's pace, as the crests tile says) or "any spare team" */
+/** under a seated stage: the kill time (perfect or at the player's pace, as the crests tile says) or "any team" */
 const stageNote = (id: string): string => {
   const s = stageOf(id);
   if (!s) return "";
   if (s.timed) return clockText(s.option?.seconds ?? null);
-  return `any spare team${s.shortHanded ? ", short-handed" : ""}`;
+  return `any team${s.shortHanded ? ", short-handed" : ""}`;
 };
 const goalsOf = computed(() => new Map(props.season.towers.flatMap((t) => t.floors.map((f) => [f.id, f.goals] as const))));
 const resultOf = (stageId: string, teamId: string): FloorResult | undefined => props.results?.find((r) => r.floorId === stageId && r.teamId === teamId);
