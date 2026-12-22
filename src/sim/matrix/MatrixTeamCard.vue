@@ -1,62 +1,54 @@
 <template>
-  <li class="mx-card card bg-base-100 border border-base-300 shadow-sm" :class="{ 'mx-card--pinned': team.pinned }" :data-test-matrix-team="team.id">
-    <div class="card-body p-3 gap-2">
-      <div class="flex flex-wrap items-start gap-x-3 gap-y-1">
-        <span class="mx-card__rank tabular-nums" aria-hidden="true">{{ rank }}</span>
-        <div class="min-w-0 flex-1 basis-40">
-          <h3 class="font-bold leading-tight break-words" data-test-matrix-team-name><span class="sr-only">Team {{ rank }}: </span>{{ label }}</h3>
-          <div class="flex flex-wrap items-center gap-1 mt-0.5">
-            <span v-if="team.pinned" class="badge badge-primary badge-sm" data-test-matrix-team-pinned>pinned</span>
-            <span v-if="buffed.length" class="badge badge-ghost badge-sm h-auto min-h-5 py-0.5 whitespace-normal text-left leading-snug" data-test-matrix-team-buff>▲ Matrix Buff: {{ buffed.join(", ") }}</span>
-          </div>
-        </div>
-        <div class="text-right leading-tight max-sm:basis-full max-sm:text-left max-sm:pl-9">
-          <div class="text-lg font-bold tabular-nums" data-test-matrix-team-dpr>{{ whole(team.dpr) }}</div>
-          <div class="text-[0.7rem] opacity-65 tabular-nums">Avg DPR · {{ percent(share) }} of the plan</div>
-        </div>
+  <li class="plus-card mx-card" :class="{ 'mx-card--pinned': team.pinned }" :data-test-matrix-team="team.id">
+    <div class="mx-card__head">
+      <span class="mx-card__rank plus-num" aria-hidden="true">{{ rank }}</span>
+      <h3 class="mx-card__name" data-test-matrix-team-name><span class="sr-only">Team {{ rank }}: </span>{{ label }}</h3>
+      <div class="mx-card__figure">
+        <div class="mx-card__dpr plus-num" data-test-matrix-team-dpr>{{ fmtInt(team.dpr) }}</div>
+        <div class="mx-card__sub plus-num">{{ percent(share) }} of the plan</div>
       </div>
+    </div>
+    <span class="plus-meter" aria-hidden="true"><span class="plus-meter__fill" :style="{ width: `${Math.round(share * 1000) / 10}%` }"></span></span>
 
-      <div class="mx-share" aria-hidden="true"><span :style="{ width: `${Math.round(share * 1000) / 10}%` }"></span></div>
+    <ul class="mx-card__members">
+      <li v-for="m in members" :key="m.appKey" class="mx-member" :data-test-matrix-member="m.appKey">
+        <CharacterAvatar :id="m.key" :size="36" dot :ring="m.mainDps ? 'oklch(var(--p))' : null" />
+        <div class="min-w-0">
+          <div class="mx-member__name">{{ m.short }}</div>
+          <div class="mx-member__sub plus-num" :title="m.weaponTitle">S{{ m.sequence }} R{{ m.refinement }}<span v-if="m.weaponApproximated" title="The weapon you wear is not on the list for this build: a stand-in is counted"> ≈</span>, {{ percent(m.share) }}</div>
+          <span v-if="!m.ownEchoes" class="plus-tag plus-tag--warn" title="None of their echoes are in your account, so a standard build stands in" data-test-matrix-member-unbuilt>no echoes yet</span>
+        </div>
+      </li>
+    </ul>
 
-      <ul class="grid grid-cols-3 gap-2">
-        <li v-for="m in members" :key="m.appKey" class="mx-member min-w-0" :data-test-matrix-member="m.appKey">
-          <CharacterAvatar :id="m.key" :size="36" dot :ring="m.mainDps ? 'oklch(var(--p))' : null" />
-          <div class="min-w-0 leading-tight">
-            <div class="text-[0.8rem] font-semibold break-words">{{ m.short }}</div>
-            <div class="text-[0.7rem] opacity-70 tabular-nums" :title="m.weaponTitle">S{{ m.sequence }} · R{{ m.refinement }}<span v-if="m.weaponApproximated" title="The weapon you wear is not on Riley's list for this build: a stand-in ran"> ≈</span></div>
-            <div class="text-[0.7rem] opacity-70 tabular-nums">{{ percent(m.share) }}<span class="max-sm:hidden"> of the team</span><span class="sm:hidden"> dmg</span></div>
-            <div v-if="!m.ownEchoes" class="mx-member__note" title="Nothing of theirs is in your imported echoes, so wuwa_calc ran them on Riley's standard build (ChemX32 substats)" data-test-matrix-member-unbuilt>no echoes yet</div>
-          </div>
-        </li>
-      </ul>
+    <p v-if="buffed.length" class="mx-card__sub"><span data-test-matrix-team-buff>▲ Matrix Buff: {{ buffed.join(", ") }}</span></p>
+    <p v-if="team.warning" class="mx-card__warning" role="note" data-test-matrix-team-warning>{{ warningLine(team.warning, team.warningFloor) }}</p>
 
-      <p v-if="team.warning" class="mx-card__warning" role="note" data-test-matrix-team-warning>{{ warningLine(team.warning, team.warningFloor) }}</p>
-
-      <div class="flex flex-wrap items-center gap-1.5 pt-1">
-        <!-- named with their team: ten cards each have a "Pin"; the label says the state, so no aria-pressed beside it -->
-        <button type="button" class="btn btn-xs" :class="team.pinned ? 'btn-primary' : 'btn-outline'" :aria-label="`${team.pinned ? 'Unpin' : 'Pin'} ${label}`" :title="team.pinned ? 'Let the plan decide about this team again' : 'Field this team whatever else changes: the rest is planned around it'" data-test-matrix-pin @click="$emit('pin', team.id)">
-          {{ team.pinned ? "Unpin" : "Pin" }}
-        </button>
-        <button type="button" class="btn btn-xs btn-outline" :aria-label="`Rule out ${label}`" title="Never field this team: the plan finds the next best use of its resonators" data-test-matrix-ban @click="$emit('ban', team.id)">Rule out</button>
-        <!-- phones: the two links start their own row -->
-        <span class="flex-1 max-sm:basis-full max-sm:h-0"></span>
-        <RouterLink :to="rotationTo" class="btn btn-xs btn-ghost max-sm:-ml-2" :aria-label="`Rotation of ${label}`" title="This exact build as a cue card and fight timeline, Matrix Buffs on" data-test-matrix-rotation>Rotation</RouterLink>
-        <RouterLink :to="rankingsTo" class="btn btn-xs btn-ghost" :aria-label="`${label} on Team rankings`" title="This team's page on Riley's table: each member's build, stats and part of the damage, and Import into the calculator" data-test-matrix-rankings>Team rankings</RouterLink>
-      </div>
+    <div class="mx-card__actions">
+      <TeamPlusLinks links-only :character-ids="members.map((m) => m.key)" :rotation-target="rotationTarget" :omit="['timeline', 'energy', 'buffs', 'endgame']" />
+      <RouterLink :to="rankingsTo" class="plus-btn" :aria-label="`${label} on Team rankings`" title="This team's page: each member's build, stats and part of the damage" data-test-matrix-rankings>Details</RouterLink>
+      <!-- named with their team: ten cards each have a "Pin"; the label says the state, so no aria-pressed beside it -->
+      <span class="mx-card__choice">
+        <span v-if="team.pinned" class="plus-tag plus-tag--primary" data-test-matrix-team-pinned>pinned</span>
+        <button type="button" class="plus-btn plus-btn--ghost" :aria-label="`${team.pinned ? 'Unpin' : 'Pin'} ${label}`" :title="team.pinned ? 'Let the plan decide about this team again' : 'Field this team whatever else changes: the rest is planned around it'" data-test-matrix-pin @click="$emit('pin', team.id)">{{ team.pinned ? "Unpin" : "Pin" }}</button>
+        <button type="button" class="plus-btn plus-btn--ghost" :aria-label="`Rule out ${label}`" title="Never field this team: the plan finds the next best use of its resonators" data-test-matrix-ban @click="$emit('ban', team.id)">Rule out</button>
+      </span>
     </div>
   </li>
 </template>
 
 <script setup lang="ts">
 // Wuthering Tools+ (/matrix): one team of the plan — who plays, at which sequence and weapon rank, whose Matrix Buff is
-// on, the team's Avg DPR and its share of the plan, and the ways on: pin it, rule it out, open its rotation or
-// Riley's table.
+// on, the team's Avg DPR and its share of the plan, and the ways on: its cue card, Build my
+// team (above all where a member has no echoes), its page on Team rankings, pin it or rule it out.
 import { computed } from "vue";
 import CharacterAvatar from "../display/CharacterAvatar.vue";
 import { characterShortName, teamLabel } from "../display/names";
 import { accountKeyOf } from "../rankings/rileyNames";
-import { rankingsLinkOf, rotationLinkOf } from "../teamLinks/teamLinks";
-import { fmtPct } from "../display/format";
+import type { RotationTarget } from "../rotation/hash";
+import TeamPlusLinks from "../teamLinks/TeamPlusLinks.vue";
+import { rankingsLinkOf } from "../teamLinks/teamLinks";
+import { fmtInt, fmtPct } from "../display/format";
 import type { PlannedTeam } from "./matrixPlan";
 import { warningLine } from "../engine/rileyRun";
 
@@ -77,27 +69,28 @@ const members = computed(() =>
 const main = computed(() => members.value.find((m) => m.mainDps)?.key ?? null);
 const label = computed(() => teamLabel(members.value.map((m) => m.key), main.value));
 const buffed = computed(() => members.value.filter((m) => m.matrix).map((m) => m.short));
-// the row itself on Rotation, and its own page on Riley's table: the one copy of both addresses (teamLinks.ts)
-const rotationTo = computed(() => rotationLinkOf(props.team));
+// the row itself on its cue card (its key spells the build, the three members beside it as the guard: teamLinks.ts
+// `rotationLinkOf`), and its own page on Riley's table
+const rotationTarget = computed<RotationTarget>(() => ({ kind: "team", teamKey: props.team.teamKey, rowKey: props.team.rowKey.includes("-") ? props.team.rowKey : null, picks: null, members: [...props.team.appKeys] }));
 const rankingsTo = computed(() => rankingsLinkOf(props.team.rowKey));
 
-const whole = (x: number): string => Math.round(x).toLocaleString("en-US");
 const percent = (x: number): string => fmtPct(x, x < 0.1 ? 1 : 0);
 </script>
 
 <style scoped>
-/* wuwa_calc's warning on the team's row (his 20c7af0): the figures stand, the rotation cannot be funded as listed */
-.mx-card__warning {
-  margin: 0;
-  padding-left: 0.5rem;
-  border-left: 3px solid oklch(var(--wa));
-  font-size: 0.75rem;
-  line-height: 1.4;
-  color: oklch(var(--bc) / 0.85);
-  overflow-wrap: anywhere;
+/* cards of one row share one height: the actions sit at the foot of each */
+.mx-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
 }
 .mx-card--pinned {
   border-color: oklch(var(--p) / 0.6);
+}
+.mx-card__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
 }
 .mx-card__rank {
   display: inline-flex;
@@ -107,37 +100,73 @@ const percent = (x: number): string => fmtPct(x, x < 0.1 ? 1 : 0);
   width: 1.6rem;
   height: 1.6rem;
   border-radius: 9999px;
-  background: oklch(var(--b3));
-  font-size: 0.8rem;
+  background: oklch(var(--bc) / 0.1);
+  font-size: var(--plus-fs-small, 0.8rem);
   font-weight: 700;
 }
-.mx-share {
-  height: 0.25rem;
-  border-radius: 9999px;
-  background: oklch(var(--b3));
-  overflow: hidden;
+.mx-card__name {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.3;
+  overflow-wrap: break-word;
 }
-.mx-share > span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: oklch(var(--p));
+.mx-card__figure {
+  flex: none;
+  text-align: right;
+}
+.mx-card__dpr {
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.mx-card__sub,
+.mx-member__sub {
+  font-size: var(--plus-fs-small, 0.8rem);
+  line-height: 1.35;
+  color: oklch(var(--bc) / 0.72);
+}
+.mx-card__members {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
 }
 .mx-member {
   display: flex;
   align-items: flex-start;
   gap: 0.4rem;
+  min-width: 0;
 }
-.mx-member__note {
-  display: inline-block;
-  margin-top: 0.1rem;
-  padding: 0 0.3rem;
-  border-radius: 0.3rem;
-  background: oklch(var(--wa) / 0.18);
-  color: oklch(var(--bc));
-  font-size: 0.65rem;
+.mx-member__name {
+  font-size: var(--plus-fs-body, 0.9rem);
   font-weight: 600;
-  white-space: nowrap;
+  line-height: 1.3;
+  overflow-wrap: break-word;
+}
+/* wuwa_calc's warning on the team's row (Riley's 20c7af0): the figures stand, the rotation cannot be funded as listed */
+.mx-card__warning {
+  padding-left: 0.6rem;
+  border-left: 3px solid oklch(var(--wa));
+  font-size: var(--plus-fs-small, 0.8rem);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.mx-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: auto;
+}
+.mx-card__choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  margin-left: auto;
+}
+.mx-card__actions :deep(.team-tools__label) {
+  display: none;
 }
 /* phones: the portrait sits above the words, so three members fit a 360 px card at 130 % text */
 @media (max-width: 639px) {

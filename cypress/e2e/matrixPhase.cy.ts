@@ -12,6 +12,21 @@ const LIST = "https://api-v2.encore.moe/api/en/dpmatrix";
 const PHASE = "https://api-v2.encore.moe/api/en/dpmatrix/9";
 const RELEASES = { "3.5": "2026-07-10 10:00:00", "3.6": "2026-08-20 10:00:00", "3.7": "2026-09-30 10:00:00", "3.8": "2026-11-12 10:00:00" };
 
+/** the plan first (the slow part), then what the test asks about: the phase card comes from the feed and can stand on
+ *  the page long before the roster it is read against (5 tests here were red on a slow runner, 2026-12-07) */
+const planned = () => {
+  cy.get("[data-test-matrix-summary]", SOLVE).should("be.visible");
+  return cy.get("[data-test-matrix-progress]", SOLVE).should("not.exist");
+};
+
+/** the Emergency Agent's picker waits behind "Change the plan" */
+const openControls = (): void => {
+  cy.get("[data-test-matrix-controls]").then(($d) => {
+    if (!$d.prop("open")) cy.get("[data-test-matrix-controls] > summary").click();
+  });
+  cy.get("[data-test-matrix-controls]").should("have.attr", "open");
+};
+
 function seed(options: { news?: boolean; fontScale?: number; prefs?: Record<string, unknown>; extra?: Record<string, { weapon: string }> } = {}) {
   const character = JSON.parse(configOptimizer.data.character);
   Object.assign(character.characters, {
@@ -121,6 +136,7 @@ describe("Matrix plan: the running phase from the game's data", () => {
       .and("contain.text", "Rank 7 58,000");
     cy.get('[data-test-matrix-phase-mode="Singularity Expansion"]').should("contain.text", "Round 3 · level 120").and("contain.text", "Matrix Mimic · Spectro").and("contain.text", "Enhancement: Tune Break");
     // the player's own pick is for this phase, and stays
+    openControls();
     cy.get("[data-test-matrix-emergency]").select("Shorekeeper");
     cy.get("[data-test-matrix-emergency-note]").should("have.text", "Your choice for S2 Phase 4; the game's data names Lucilla.");
     cy.window().its("localStorage").invoke("getItem", PREFS).then((raw) => expect(JSON.parse(raw as string)).to.include({ emergency: "Shorekeeper", emergencyPhase: 9 }));
@@ -129,10 +145,10 @@ describe("Matrix plan: the running phase from the game's data", () => {
   it("a choice from before the phase was known gives way to the game's data; one made for this phase does not", () => {
     feedUp();
     cy.visit("/matrix", seed({ prefs: { v: 1, emergency: "Shorekeeper", maxTeams: 0, exclude: [], pinned: [], banned: [] } }));
-    cy.get("[data-test-matrix-phase]", SOLVE).should("exist");
+    planned().get("[data-test-matrix-phase]", { timeout: 30000 }).should("exist");
     cy.get("[data-test-matrix-emergency]").should("have.value", "");
     cy.visit("/matrix", seed({ prefs: { v: 1, emergency: "Shorekeeper", emergencyPhase: 9, maxTeams: 0, exclude: [], pinned: [], banned: [] } }));
-    cy.get("[data-test-matrix-phase]", SOLVE).should("exist");
+    planned().get("[data-test-matrix-phase]", { timeout: 30000 }).should("exist");
     cy.get("[data-test-matrix-emergency]").should("have.value", "Shorekeeper");
   });
 
@@ -156,7 +172,7 @@ describe("Matrix plan: the running phase from the game's data", () => {
     trapKuro();
     feedUp();
     cy.visit("/matrix", seed({ news: false, extra: { Lucilla: { weapon: "StellarSymphony" } } }));
-    cy.get("[data-test-matrix-phase]", SOLVE).should("exist");
+    planned().get("[data-test-matrix-phase]", { timeout: 30000 }).should("exist");
     cy.get("[data-test-matrix-phase-name]").should("have.text", "This phase: S2 Phase 4 · Adversity Vanguard");
     cy.get("[data-test-matrix-emergency]").should("have.value", "Lucilla");
     cy.get("[data-test-matrix-emergency-note]").should("have.text", "From the game's data for S2 Phase 4. Pick another, or None, to change it.");
@@ -185,7 +201,7 @@ describe("Matrix plan: the running phase from the game's data", () => {
     // first visit inside the phase fills the cache with the list and phase 9
     feedUp();
     cy.visit("/matrix", seed({ extra: { Lucilla: { weapon: "StellarSymphony" } } }));
-    cy.get("[data-test-matrix-phase]", SOLVE).should("exist");
+    planned().get("[data-test-matrix-phase]", { timeout: 30000 }).should("exist");
     cy.get("[data-test-matrix-emergency]").should("have.value", "Lucilla");
     // the cycle is over; the news cache still says 3.8, the feed is down, the phase is held
     cy.intercept("GET", "https://api-v2.encore.moe/api/en/dpmatrix*", { statusCode: 503, body: "" });
@@ -206,16 +222,18 @@ describe("Matrix plan: the running phase from the game's data", () => {
     feedUp();
     const lucilla = { extra: { Lucilla: { weapon: "StellarSymphony" } } };
     cy.visit("/matrix", seed(lucilla));
-    cy.get("[data-test-matrix-phase]", SOLVE).should("exist");
+    planned().get("[data-test-matrix-phase]", { timeout: 30000 }).should("exist");
     cy.get("[data-test-matrix-emergency]").should("have.value", "Lucilla");
+    openControls();
     cy.get("[data-test-matrix-emergency]").select("Shorekeeper");
     cy.reload();
-    cy.get("[data-test-matrix-phase]", SOLVE).should("exist");
+    planned().get("[data-test-matrix-phase]", { timeout: 30000 }).should("exist");
     cy.get("[data-test-matrix-emergency]").should("have.value", "Shorekeeper");
+    openControls();
     cy.get("[data-test-matrix-emergency]").select("");
     cy.window().its("localStorage").invoke("getItem", PREFS).should((raw) => expect(JSON.parse(raw as string)).to.include({ emergency: null, emergencyPhase: 9 }));
     cy.reload();
-    cy.get("[data-test-matrix-phase]", SOLVE).should("exist");
+    planned().get("[data-test-matrix-phase]", { timeout: 30000 }).should("exist");
     cy.get("[data-test-matrix-emergency]").should("have.value", "");
     cy.get("[data-test-matrix-emergency-note]").should("have.text", "Your choice for S2 Phase 4; the game's data names Lucilla.");
   });
@@ -225,6 +243,7 @@ describe("Matrix plan: the running phase from the game's data", () => {
     cy.visit("/matrix", seed({ extra: { Lucilla: { weapon: "StellarSymphony" } } }));
     cy.get("[data-test-matrix-summary]", SOLVE).should("be.visible");
     cy.get("[data-test-matrix-phase]").should("not.exist");
+    openControls();
     cy.get("[data-test-matrix-emergency]").select("Shorekeeper");
     cy.get("[data-test-matrix-summary]").then(($s) => {
       const top = $s[0].getBoundingClientRect().top;
@@ -267,7 +286,7 @@ describe("Matrix plan: the running phase from the game's data", () => {
         };
       },
     });
-    cy.get("[data-test-matrix-phase]", SOLVE).should("exist");
+    planned().get("[data-test-matrix-phase]", { timeout: 30000 }).should("exist");
     cy.get("[data-test-matrix-emergency]").should("have.value", "Lucilla");
     cy.window().then((win) => expect(Object.keys(win.localStorage).some((k) => k.startsWith("wtplus:gameData:"))).to.equal(false));
   });
@@ -275,7 +294,7 @@ describe("Matrix plan: the running phase from the game's data", () => {
   it("the card and its two modes are disclosures a player can see, reach with Tab and open with Space", () => {
     feedUp();
     cy.visit("/matrix", seed());
-    cy.get("[data-test-matrix-phase]", SOLVE).should("have.attr", "open");
+    planned().get("[data-test-matrix-phase]", { timeout: 30000 }).should("have.attr", "open");
     // a visible chevron, at least 7 px across, on each summary
     cy.get("[data-test-matrix-phase] summary").should("have.length", 3).each(($s) => {
       const before = $s[0]!.ownerDocument.defaultView!.getComputedStyle($s[0]!, "::before");
@@ -341,7 +360,7 @@ describe("Matrix plan: the running phase from the game's data", () => {
       cy.viewport(width, height);
       feedUp();
       cy.visit("/matrix", seed({ fontScale: 1.3 }));
-      cy.get("[data-test-matrix-phase]", SOLVE).should("exist").and("not.have.attr", "open");
+      planned().get("[data-test-matrix-phase]", { timeout: 30000 }).should("exist").and("not.have.attr", "open");
       cy.get("[data-test-matrix-phase] > summary").then(($s) => expect($s[0].getBoundingClientRect().height).to.be.at.least(44));
       cy.get("[data-test-matrix-phase] > summary").click();
       cy.get("[data-test-matrix-phase]").should("have.attr", "open");

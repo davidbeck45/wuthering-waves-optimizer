@@ -45,7 +45,7 @@
         <summary class="mxp__summary mxp__summary--small"><span class="min-w-0">{{ m.name }}<span class="opacity-70 font-normal"> · {{ m.teamLimit ? `at most ${m.teamLimit} teams` : "any number of teams" }}</span></span></summary>
         <div class="flex flex-col gap-3 pt-1">
           <section v-if="m.circuits.length">
-            <h4 class="mxp__h">Power Circuits<span v-if="m.circuitPicks" class="normal-case tracking-normal font-normal"> (you pick {{ m.circuitPicks }})</span></h4>
+            <h4 class="mxp__h">Power Circuits<span v-if="m.circuitPicks" class="font-normal"> (you pick {{ m.circuitPicks }})</span></h4>
             <ul class="mxp__list">
               <li v-for="c in m.circuits" :key="c.name"><b>{{ c.name }}</b>: {{ c.text }}</li>
             </ul>
@@ -82,6 +82,7 @@
 // game's list of Matrix Buff holders and the planner's (Riley's kits, matrixBuffsOf) differ for a resonator on the
 // account, the card says so: the planner is not changed.
 import { computed } from "vue";
+import { fmtInt } from "../display/format";
 import type { MatrixPhaseDetail, PhaseMode, PhaseWave, RunningPhase } from "./matrixPhase";
 
 const props = defineProps<{
@@ -99,7 +100,7 @@ const props = defineProps<{
   startOpen: boolean;
 }>();
 
-const whole = (x: number): string => Math.round(x).toLocaleString("en-US");
+const whole = (x: number): string => fmtInt(x);
 const agentName = computed(() => (props.detail.emergency ? (props.isKnown(props.detail.emergency.appKey) ? props.nameOf(props.detail.emergency.appKey) : props.detail.emergency.name) : ""));
 
 /** released content only: a holder the app has no character for is counted, not named */
@@ -131,10 +132,10 @@ function roundsOf(m: PhaseMode): { round: number; levels: string; waves: PhaseWa
 
 <style scoped>
 .mxp {
-  border: 1px solid oklch(var(--b3));
-  border-radius: 0.75rem;
+  border: 1px solid oklch(var(--bc) / 0.12);
+  border-radius: var(--plus-r-card, 0.9rem);
   background: oklch(var(--b1));
-  padding: 0.35rem 0.75rem 0.6rem;
+  padding: 0.35rem 0.9rem 0.6rem;
 }
 .mxp__summary {
   cursor: pointer;
@@ -186,11 +187,8 @@ details[open] > .mxp__summary::before {
   padding-top: 0.25rem;
 }
 .mxp__h {
-  font-size: 0.7rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  opacity: 0.7;
+  font-size: var(--plus-fs-body, 0.9rem);
+  font-weight: 650;
   margin-bottom: 0.25rem;
 }
 .mxp__list {

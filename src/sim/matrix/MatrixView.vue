@@ -1,10 +1,20 @@
 <template>
   <Nav cur-page="matrix" :disable-mobile-nav="true"></Nav>
-  <div class="mx plus-page" data-test-matrix>
-    <PlusPageHeader
-      title="Matrix plan"
-      intro="The teams to field for the most Endstate Matrix damage within each resonator's Vigor, solved by Riley's wuwa_calc at your own sequences, weapons and echoes with Matrix Buffs on. Sim, perfect execution; the game's rules it follows are at the foot of the page."
-    />
+  <div class="mx plus-page plus-stack" data-test-matrix>
+    <PlusPageHeader title="Matrix plan" intro="The teams that deal the most damage within everyone's Vigor.">
+      <template v-if="hasAccount" #actions>
+        <RunStatus
+          :state="runState"
+          verb="Planned"
+          busy-verb="Planning"
+          :at="check?.computedAt"
+          :again="check && !running ? SOLVE_AGAIN : ''"
+          :state-attrs="savedAt ? { 'data-test-matrix-saved': '' } : {}"
+          :again-attrs="{ 'data-test-matrix-recompute': '' }"
+          @again="compute()" />
+      </template>
+    </PlusPageHeader>
+    <WorkStatus :busy="running" busy-text="Working out your Matrix plan" :done-text="cancelled ? 'Matrix plan stopped' : error ? '' : 'Matrix plan finished'" />
 
     <!-- account / engine state -->
     <EmptyState
@@ -14,248 +24,224 @@
       text="The plan fields the teams your own resonators can make: characters with a weapon equipped count as owned, their echoes as their build."
       data-test-matrix-empty
     />
-    <div v-if="error" role="alert" class="alert max-sm:text-left max-sm:justify-items-start alert-error mb-4 text-sm flex flex-wrap" data-test-matrix-error>
-      <span class="flex-1 min-w-48">The engine failed: {{ error }}</span>
-      <button type="button" class="btn btn-sm" data-test-matrix-retry @click="retry">{{ TRY_AGAIN }}</button>
-    </div>
-    <div v-if="hasAccount && check && !running && !check.teams.length" role="alert" class="alert max-sm:text-left max-sm:justify-items-start mb-4 text-sm flex flex-wrap" data-test-matrix-no-team>
-      <span class="flex-1 min-w-48"><b>No team to field</b>: wuwa_calc lists no team of three resonators your account owns ({{ check.scanned }} checked).</span>
-      <RouterLink to="/account" class="btn btn-sm">My account</RouterLink>
-    </div>
+    <WorkFailed v-if="error" what="The plan" :error="error" :again-attrs="{ 'data-test-matrix-retry': '' }" data-test-matrix-error @again="retry" />
+    <Notice
+      v-if="hasAccount && check && !running && !check.teams.length"
+      title="No team to field"
+      :summary="`None of the ${check.scanned} teams checked has three resonators your account owns.`"
+      data-test-matrix-no-team
+    >
+      <template #actions><RouterLink to="/account" class="plus-btn">My account</RouterLink></template>
+    </Notice>
+    <Notice v-if="hasAccount && !running && !check && !error && cancelled" tone="neutral" title="Stopped." summary="The teams worked out so far are kept for this visit." data-test-matrix-idle>
+      <template #actions><button type="button" class="plus-btn plus-btn--primary" data-test-matrix-start @click="compute()">Go on planning</button></template>
+    </Notice>
 
-    <WorkStatus :busy="running" busy-text="Working out your Matrix plan" :done-text="cancelled ? 'Matrix plan stopped' : error ? '' : 'Matrix plan finished'" />
-    <div v-if="running" class="card bg-base-100 border border-base-300 shadow-sm mb-4" data-test-matrix-progress>
-      <div class="card-body p-3 gap-1.5">
-        <div class="flex max-sm:flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-          <span class="loading loading-spinner loading-xs text-primary"></span>
-          <span class="min-w-0 flex-1 max-sm:basis-[calc(100%-1.5rem)] max-sm:break-words sm:truncate" data-test-matrix-progress-label>{{ progress?.label ?? "Working" }}</span>
-          <span class="tabular-nums opacity-70 shrink-0 max-sm:ml-auto">{{ progress?.done ?? 0 }} / {{ progress?.total ?? 0 }}<template v-if="eta"> · about {{ etaText(eta) }} left</template></span>
-          <button type="button" class="btn btn-ghost btn-xs" data-test-matrix-cancel @click="stop">Cancel</button>
-        </div>
-        <progress class="progress progress-primary w-full" :value="progressValue" max="100"></progress>
-        <p class="text-xs opacity-65 leading-snug" data-test-matrix-progress-note>You can leave this page: the work goes on in the app, and the plan is here when you come back.</p>
-      </div>
-    </div>
-    <div v-else-if="hasAccount && !check && !error" class="alert mb-4 text-sm flex flex-wrap" data-test-matrix-idle>
-      <span class="flex-1 min-w-48">Nothing planned yet for this account.</span>
-      <button type="button" class="btn btn-sm btn-primary" data-test-matrix-start @click="compute()">Plan my teams</button>
-    </div>
+    <ProgressCard
+      v-if="running"
+      :title="progress?.label ?? 'Starting'"
+      :done="progress?.phase === 'solve' ? progress.done : null"
+      :total="progress?.phase === 'solve' ? progress.total : null"
+      :seconds-left="eta"
+      note="You can leave this page: the plan goes on while you use the app, and is here when you come back."
+      stop="Stop"
+      :title-attrs="{ 'data-test-matrix-progress-label': '' }"
+      :note-attrs="{ 'data-test-matrix-progress-note': '' }"
+      :stop-attrs="{ 'data-test-matrix-cancel': '' }"
+      data-test-matrix-progress
+      @stop="stop" />
+
+    <!-- the first plan is on its way: what is known already -->
+    <section v-if="running && !(check && plan)" aria-labelledby="mx-sofar" data-test-matrix-sofar>
+      <SectionHead id="mx-sofar" title="Strongest teams so far" sub="Not the plan yet: a stronger team may still come, and a resonator can stand in several of these." />
+      <ol v-if="soFar.length" class="plus-card mx-rows">
+        <li v-for="t in soFar.slice(0, SO_FAR)" :key="t.id" data-test-matrix-sofar-team>
+          <TeamFaces :ids="t.appKeys.map(keyOf)" :size="32" />
+          <span class="mx-rows__name">{{ labelOf(t) }}</span>
+          <span class="mx-rows__fig plus-num">{{ fmtInt(t.dpr) }}</span>
+        </li>
+      </ol>
+      <SkelRows v-else :rows="SO_FAR" avatar height="3.1rem" />
+    </section>
 
     <template v-if="check && plan && check.teams.length">
       <!-- the plan in four numbers -->
-      <section class="card bg-base-100 border border-base-300 shadow-sm mb-4" :class="{ 'opacity-60': running }" data-test-matrix-summary>
-        <div class="card-body p-3 sm:p-4 gap-3">
-          <dl class="mx-stats">
-            <div>
-              <dt>Teams</dt>
-              <dd data-test-matrix-team-count>{{ plan.teams.length }}<span v-if="plan.maxTeams" class="mx-stats__of"> of {{ plan.maxTeams }}</span></dd>
-            </div>
-            <div>
-              <dt>Vigor used</dt>
-              <dd data-test-matrix-vigor>{{ plan.vigor.used }}<span class="mx-stats__of"> of {{ plan.vigor.of }}</span></dd>
-            </div>
-            <div title="The fielded teams' Avg DPR added up: what Riley's pages call Account DPR">
-              <dt>Account DPR</dt>
-              <dd data-test-matrix-total>{{ whole(plan.total) }}</dd>
-            </div>
-            <div title="Riley's Neutral Matrix Score for this much damage">
-              <dt>Neutral Matrix Score</dt>
-              <dd data-test-matrix-score>{{ whole(plan.score) }}</dd>
-            </div>
-          </dl>
+      <div class="plus-stats" :class="{ 'mx-old': running }" data-test-matrix-summary>
+        <StatTile label="Damage per rotation" sub="all teams together"><span data-test-matrix-total>{{ fmtInt(plan.total) }}</span></StatTile>
+        <StatTile label="Teams to field" :sub="`of ${fmtInt(check.teams.length)} you can make`">
+          <span data-test-matrix-team-count>{{ plan.teams.length }}<span v-if="plan.maxTeams" class="plus-stat__unit"> of {{ plan.maxTeams }}</span></span>
+        </StatTile>
+        <StatTile label="Vigor used" :meter="plan.vigor.of ? plan.vigor.used / plan.vigor.of : 0">
+          <span data-test-matrix-vigor>{{ plan.vigor.used }}<span class="plus-stat__unit"> of {{ plan.vigor.of }}</span></span>
+        </StatTile>
+        <StatTile label="Neutral score" :sub="`round ${plan.reach.round}, boss ${plan.reach.boss}`">
+          <span data-test-matrix-score>{{ fmtInt(plan.score) }}</span>
+          <template #info>
+            <InfoPop id="matrix-score" label="Neutral score" align="right">
+              <p>A yardstick for comparing two plans, not a forecast. It lets every team play {{ MATRIX_ROTATIONS }} perfect rotations with the default Power Circuit's +{{ Math.round((MATRIX_CIRCUIT - 1) * 100) }}%, against bosses without attributes, resistances or phase effects. Your score in game will be lower.</p>
+            </InfoPop>
+          </template>
+        </StatTile>
+      </div>
 
-          <div class="mx-reach" data-test-matrix-reach>
-            <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <div v-for="r in reachRounds" :key="r.round" class="mx-reach__round" :title="`Round ${r.round}`">
-                <span class="mx-reach__label">R{{ r.round }}</span>
-                <span v-for="(fill, i) in r.bosses" :key="i" class="mx-reach__boss" :class="{ 'mx-reach__boss--last': i === 4 }"><span :style="{ width: `${fill * 100}%` }"></span></span>
-              </div>
-              <span v-if="plan.reach.round > reachRounds.length" class="text-xs opacity-70">and on to round {{ plan.reach.round }}</span>
-            </div>
-            <p class="text-xs opacity-75 leading-snug mt-1.5">
-              In Riley's neutral model this damage stops in <b>round {{ plan.reach.round }} at boss {{ plan.reach.boss }}</b> ({{ Math.round(plan.reach.into * 100) }}% in).
-              It is a yardstick for comparing plans, not a forecast: every team plays {{ MATRIX_ROTATIONS }} rotations with the default Power Circuit's
-              +{{ Math.round((MATRIX_CIRCUIT - 1) * 100) }}%, with no elements, resistances or phase effects, played perfectly. Your score in game will be lower.
-            </p>
-          </div>
-
-          <div v-if="cost" class="mx-cost text-sm" :class="{ 'mx-cost--free': !cost.dpr }" data-test-matrix-cost>
-            <span v-if="cost.dpr" class="flex-1 min-w-48">
-              <b>Your choices cost {{ whole(cost.dpr) }} DPR ({{ cost.share < 0.001 ? "under 0.1" : (cost.share * 100).toFixed(1) }}%).</b>
-              The best plan reaches {{ whole(best!.total) }} DPR, score {{ whole(best!.score) }}.
-            </span>
-            <span v-else class="flex-1 min-w-48"><b>Your choices cost nothing:</b> this is also the best plan.</span>
-            <button type="button" class="btn btn-xs" data-test-matrix-reset @click="resetChoices">Reset choices</button>
-          </div>
-
-          <!-- the dim is on the two notes, not the row: it would take the Recompute button's label under 4.5 : 1 -->
-          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-            <span class="opacity-70" data-test-matrix-checked>{{ check.scanned }} team builds solved · {{ check.teams.length }} teams you can field</span>
-            <span v-if="savedAt" class="opacity-70" :title="savedTitle(savedAt, SOLVE_AGAIN)" data-test-matrix-saved>{{ savedAgo(savedAt, now) }}</span>
-            <b v-if="stale && !running" data-test-matrix-stale>Made before your account last changed: {{ SOLVE_AGAIN }} brings it up to date.</b>
-            <button v-if="!running" type="button" class="btn btn-xs ml-auto" data-test-matrix-recompute @click="compute()">{{ SOLVE_AGAIN }}</button>
-          </div>
+      <!-- what the player chose, and what it costs -->
+      <section v-if="cost || leftOut.length || ruledOut.length || droppedPins.length" class="plus-card mx-choices" aria-label="Your choices">
+        <div v-if="cost" class="mx-choices__line" data-test-matrix-cost>
+          <p>
+            <template v-if="cost.dpr"
+              ><b>Your choices cost {{ fmtInt(cost.dpr) }} damage ({{ cost.share < 0.001 ? "under 0.1%" : fmtPct(cost.share) }}).</b> The best plan reaches {{ fmtInt(best!.total) }}.</template
+            >
+            <template v-else><b>Your choices cost nothing:</b> this is also the best plan.</template>
+          </p>
+          <button type="button" class="plus-btn" data-test-matrix-reset @click="resetChoices">Reset choices</button>
+        </div>
+        <ul v-if="leftOut.length" class="mx-chips" data-test-matrix-excluded>
+          <li v-for="r in leftOut" :key="r.appKey">
+            <button type="button" class="mx-chip" :title="`Bring ${r.name} back`" :data-test-matrix-excluded-chip="r.appKey" @click="toggleExclude(r.appKey)">
+              left out: {{ r.name }}<span v-if="r.cost" class="plus-num" :title="r.cost < 0 ? 'A team you pinned comes back with them and takes the place of stronger ones' : undefined"> ({{ r.cost < 0 ? MINUS : "+" }}{{ fmtCompact(Math.abs(r.cost)) }} if back)</span><span aria-hidden="true"> ×</span>
+            </button>
+          </li>
+        </ul>
+        <ul v-if="ruledOut.length" class="mx-chips" data-test-matrix-banned>
+          <li v-for="t in ruledOut" :key="t.id">
+            <button type="button" class="mx-chip" :title="`Allow ${t.label} again`" :data-test-matrix-banned-chip="t.id" @click="toggleBan(t.id)">ruled out: {{ t.label }}<span aria-hidden="true"> ×</span></button>
+          </li>
+        </ul>
+        <div v-if="droppedPins.length" role="status" data-test-matrix-dropped-pins>
+          <p class="mx-choices__warn"><b>{{ droppedPins.length === 1 ? "A pinned team is not fielded." : `${droppedPins.length} pinned teams are not fielded.` }}</b></p>
+          <ul class="mx-chips">
+            <li v-for="t in droppedPins" :key="t.id">
+              <button type="button" class="mx-chip" :title="`Unpin ${t.label}`" :data-test-matrix-dropped-pin="t.id" @click="togglePin(t.id)">{{ t.label }}: {{ t.why }}<span aria-hidden="true"> ×</span></button>
+            </li>
+          </ul>
         </div>
       </section>
 
-      <!-- the phase and the player's choices -->
-      <section class="card bg-base-100 border border-base-300 shadow-sm mb-4" data-test-matrix-controls>
-        <div class="card-body p-3 sm:p-4 gap-3">
-          <div class="grid gap-3 sm:grid-cols-2">
-            <fieldset>
-              <legend class="mx-legend">Mode</legend>
-              <div class="join w-full">
-                <button type="button" class="btn btn-sm join-item flex-1 h-auto min-h-8 py-1 leading-tight" :class="{ 'btn-primary': prefs.maxTeams === 0 }" :aria-pressed="prefs.maxTeams === 0" data-test-matrix-mode="expansion" @click="prefs.maxTeams = 0">
-                  Singularity Expansion
-                </button>
-                <button type="button" class="btn btn-sm join-item flex-1 h-auto min-h-8 py-1 leading-tight" :class="{ 'btn-primary': prefs.maxTeams === STABILITY_TEAMS }" :aria-pressed="prefs.maxTeams === STABILITY_TEAMS" data-test-matrix-mode="stability" @click="prefs.maxTeams = STABILITY_TEAMS">
-                  Stability Accords
-                </button>
-              </div>
-              <p class="mx-help">{{ prefs.maxTeams ? `At most ${STABILITY_TEAMS} teams.` : "Any number of teams." }} Vigor is counted separately for the two modes.</p>
-            </fieldset>
-            <label class="block">
-              <span class="mx-legend">Emergency Agent</span>
-              <select v-model="emergencyModel" class="select select-bordered select-sm w-full" data-test-matrix-emergency>
+      <!-- the teams -->
+      <section aria-labelledby="mx-teams">
+        <SectionHead id="mx-teams" :title="plan.teams.length === 1 ? 'Field this team' : 'Field these teams'" :sub="prefs.maxTeams ? `Stability Accords: at most ${STABILITY_TEAMS} teams.` : 'Singularity Expansion: any number of teams.'">
+          <template #actions><SegControl v-model="prefs.maxTeams" label="Mode" :options="MODES" /></template>
+        </SectionHead>
+        <Fold v-model:open="controlsOpen" card title="Change the plan" :note="controlsNote" class="mx-controls" data-test-matrix-controls>
+          <div class="mx-controls__grid">
+            <label>
+              <span class="mx-label">Emergency Agent (+1 Vigor)</span>
+              <select v-model="emergencyModel" class="select select-bordered w-full" data-test-matrix-emergency>
                 <option value="">None</option>
                 <option v-for="r in pools" :key="r.appKey" :value="r.appKey">{{ poolName(r.appKey) }}</option>
               </select>
               <span class="mx-help" data-test-matrix-emergency-note>{{ emergencyNote }}</span>
             </label>
-          </div>
-
-          <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <label class="flex items-center gap-2 min-w-0">
-                <span class="mx-legend mb-0 whitespace-nowrap">Leave out</span>
-                <select class="select select-bordered select-sm min-w-0 max-w-full" aria-label="Leave a resonator out of every team" data-test-matrix-exclude @change="onExclude">
-                  <option value="">a resonator…</option>
+            <div>
+              <label>
+                <span class="mx-label">Leave a resonator out of every team</span>
+                <select class="select select-bordered w-full" data-test-matrix-exclude @change="onExclude">
+                  <option value="">Choose a resonator</option>
                   <option v-for="r in excludable" :key="r.appKey" :value="r.appKey">{{ nameOf(r.appKey) }}</option>
                 </select>
               </label>
-              <button v-if="unbuiltLeft.length" type="button" class="btn btn-xs btn-outline h-auto min-h-6 py-0.5" :title="unbuiltLeft.map(nameOf).join(', ')" data-test-matrix-exclude-unbuilt @click="excludeUnbuilt">
+              <button v-if="unbuiltLeft.length" type="button" class="plus-btn mt-2" :title="unbuiltLeft.map(nameOf).join(', ')" data-test-matrix-exclude-unbuilt @click="excludeUnbuilt">
                 Leave out the {{ unbuiltLeft.length }} with no echoes yet
               </button>
             </div>
-            <ul v-if="leftOut.length" class="flex flex-wrap gap-1.5 mt-2" data-test-matrix-excluded>
-              <li v-for="r in leftOut" :key="r.appKey">
-                <button type="button" class="mx-chip" :title="`Bring ${r.name} back`" :data-test-matrix-excluded-chip="r.appKey" @click="toggleExclude(r.appKey)">
-                  {{ r.name }}<span v-if="r.cost" class="opacity-70 tabular-nums" :title="r.cost < 0 ? 'A team you pinned comes back with them and takes the place of stronger ones' : undefined"> · {{ r.cost < 0 ? "−" : "+" }}{{ compact(Math.abs(r.cost)) }} DPR if back</span><span aria-hidden="true"> ×</span>
-                </button>
-              </li>
-            </ul>
-            <ul v-if="ruledOut.length" class="flex flex-wrap gap-1.5 mt-2" data-test-matrix-banned>
-              <li v-for="t in ruledOut" :key="t.id">
-                <button type="button" class="mx-chip" :title="`Allow ${t.label} again`" :data-test-matrix-banned-chip="t.id" @click="toggleBan(t.id)">ruled out: {{ t.label }}<span aria-hidden="true"> ×</span></button>
-              </li>
-            </ul>
           </div>
+          <p class="mx-help">Pin a team to keep it in the plan, or rule it out, on its card. Vigor is counted separately for the two modes.</p>
+        </Fold>
 
-          <div v-if="droppedPins.length" role="status" class="alert alert-warning py-2 text-sm grid" data-test-matrix-dropped-pins>
-            <span><b>{{ droppedPins.length === 1 ? "A pinned team is not fielded." : `${droppedPins.length} pinned teams are not fielded.` }}</b> Tap one to unpin it.</span>
-            <ul class="flex flex-wrap gap-1.5">
-              <li v-for="t in droppedPins" :key="t.id">
-                <button type="button" class="mx-chip" :title="`Unpin ${t.label}`" :data-test-matrix-dropped-pin="t.id" @click="togglePin(t.id)">{{ t.label }}: {{ t.why }}<span aria-hidden="true"> ×</span></button>
-              </li>
-            </ul>
-          </div>
-        </div>
+        <ol v-if="plan.teams.length" class="mx-teams" :class="{ 'mx-old': running }" data-test-matrix-teams>
+          <MatrixTeamCard v-for="(t, i) in plan.teams" :key="t.id" :team="t" :rank="i + 1" :share="plan.total ? t.dpr / plan.total : 0" :characters="characters" @pin="togglePin" @ban="toggleBan" />
+        </ol>
+        <EmptyState v-else title="Your choices leave no team to field" text="Bring a resonator back, or allow a team again." compact data-test-matrix-nothing-left>
+          <template #actions><button type="button" class="plus-btn plus-btn--primary" @click="resetChoices">Reset choices</button></template>
+        </EmptyState>
+        <p v-if="unbuiltFielded.length" class="mx-note" data-test-matrix-unbuilt-note>
+          <b>No echoes yet:</b> {{ list(unbuiltFielded.map(nameOf)) }} {{ unbuiltFielded.length === 1 ? "has" : "have" }} none in your account, so a standard build stands in. "Build my team" on the card picks real ones.
+        </p>
+        <p v-if="freeFielded.length" class="mx-note" data-test-matrix-free-note>
+          The plan counts resonators everyone gets, even if you have not set them up: {{ list(freeFielded.map(nameOf)) }}.
+        </p>
       </section>
 
-      <!-- the teams -->
-      <h2 class="mx-h2">Field these {{ plan.teams.length === 1 ? "team" : `${plan.teams.length} teams` }}</h2>
-      <ol v-if="plan.teams.length" class="grid gap-3 lg:grid-cols-2 mb-5" :class="{ 'opacity-60': running }" data-test-matrix-teams>
-        <MatrixTeamCard v-for="(t, i) in plan.teams" :key="t.id" :team="t" :rank="i + 1" :share="plan.total ? t.dpr / plan.total : 0" :characters="characters" @pin="togglePin" @ban="toggleBan" />
-      </ol>
-      <div v-else class="alert text-sm mb-5" data-test-matrix-nothing-left><span>Your choices leave no team to field. Bring a resonator back, or allow a team again.</span></div>
-      <p v-if="unbuiltFielded.length" class="text-xs opacity-75 leading-snug -mt-3 mb-5" data-test-matrix-unbuilt-note>
-        <b>No echoes yet:</b> {{ list(unbuiltFielded.map(nameOf)) }} {{ unbuiltFielded.length === 1 ? "has" : "have" }} nothing in your imported echoes, so wuwa_calc ran
-        them on Riley's standard build (ChemX32 substats). Their teams count on echoes you still have to farm.
-      </p>
-
       <!-- who is left -->
-      <section v-if="plan.bench.length" class="mb-5" data-test-matrix-bench>
-        <h2 class="mx-h2">Vigor left</h2>
+      <section v-if="plan.bench.length" aria-labelledby="mx-bench" data-test-matrix-bench>
+        <SectionHead id="mx-bench" title="Vigor left" :count="benchAtLimit ? null : plan.bench.length" />
         <!-- at the team limit everyone else is left over: one line, not thirty rows -->
-        <p v-if="benchAtLimit" class="text-sm opacity-80" data-test-matrix-bench-limit>The team limit is reached: {{ plan.bench.length }} other resonators keep their Vigor.</p>
+        <p v-if="benchAtLimit" class="plus-section-sub" data-test-matrix-bench-limit>The team limit is reached: {{ plan.bench.length }} other resonators keep their Vigor.</p>
         <ul v-else class="mx-bench">
           <li v-for="b in plan.bench" :key="b.appKey" :data-test-matrix-bench-row="b.appKey">
             <CharacterAvatar :id="keyOf(b.appKey)" :size="28" />
             <span class="min-w-0 flex-1 leading-tight">
-              <span class="font-semibold text-sm">{{ poolName(b.appKey) }}</span>
-              <span class="block text-[0.7rem] opacity-70">{{ BENCH_WHY[b.reason] }}</span>
+              <span class="mx-bench__name">{{ poolName(b.appKey) }}</span>
+              <span class="mx-bench__why">{{ BENCH_WHY[b.reason] }}</span>
             </span>
-            <span class="tabular-nums text-sm shrink-0">{{ b.vigor - b.used }} of {{ b.vigor }} left</span>
+            <span class="plus-num text-sm shrink-0">{{ b.vigor - b.used }} of {{ b.vigor }} left</span>
           </li>
         </ul>
       </section>
 
-      <!-- what each fielded resonator carries -->
-      <details v-if="plan.teams.length" class="mx-fold mb-3" data-test-matrix-worth @toggle="worthOpen = ($event.target as HTMLDetailsElement).open">
-        <summary>What each resonator adds to this plan</summary>
-        <!-- worked out while it is open: a pinned team's members cost a plan each -->
-        <template v-if="worthOpen">
-          <p class="text-xs opacity-75 leading-snug mb-2">
-            The Account DPR the plan would lose without them, replanned around the gap. At your own echoes: Roster value shows the same question on a standard build.
-            <template v-if="worthRows.some((w) => w.pinned)"> Without someone of a pinned team that pin goes too, so a pin that costs more than they add reads below zero.</template>
-          </p>
-          <ul class="mx-rows">
-            <li v-for="w in worthRows" :key="w.appKey" :data-test-matrix-worth-row="w.appKey">
-              <CharacterAvatar :id="keyOf(w.appKey)" :size="24" />
-              <span class="min-w-0 flex-1 text-sm break-words">{{ nameOf(w.appKey) }}<span v-if="w.pinned" class="badge badge-ghost badge-sm ml-1.5 align-middle">pinned team</span></span>
-              <span class="tabular-nums text-[0.8rem] shrink-0">{{ w.dpr < 0 ? "−" : "" }}{{ whole(Math.abs(w.dpr)) }}</span>
-              <span class="tabular-nums text-[0.7rem] opacity-65 w-12 shrink-0 text-right">{{ plan.total ? `${w.dpr < 0 ? "−" : ""}${((Math.abs(w.dpr) / plan.total) * 100).toFixed(1)}` : "0.0" }}%</span>
-            </li>
-          </ul>
-        </template>
-      </details>
+      <div class="plus-stack plus-stack--item">
+        <!-- what each fielded resonator carries: worked out while it is open (a pinned team's members cost a plan each) -->
+        <Fold v-if="plan.teams.length" v-model:open="worthOpen" card title="What each resonator adds to this plan" data-test-matrix-worth>
+          <template v-if="worthOpen">
+            <p class="mx-help mb-2">
+              The damage the plan would lose without them, planned again around the gap.
+              <template v-if="worthRows.some((w) => w.pinned)"> Without someone of a pinned team that pin goes too, so a pin that costs more than they add reads below zero.</template>
+            </p>
+            <ul class="mx-rows">
+              <li v-for="w in worthRows" :key="w.appKey" :data-test-matrix-worth-row="w.appKey">
+                <CharacterAvatar :id="keyOf(w.appKey)" :size="28" />
+                <span class="mx-rows__name">{{ nameOf(w.appKey) }}<span v-if="w.pinned" class="plus-tag ml-1.5">pinned team</span></span>
+                <span class="mx-rows__fig plus-num">{{ fmtInt(w.dpr) }}</span>
+                <span class="mx-rows__pct plus-num">{{ fmtPct(plan.total ? w.dpr / plan.total : 0) }}</span>
+              </li>
+            </ul>
+          </template>
+        </Fold>
 
-      <!-- every other team -->
-      <details class="mx-fold mb-3" data-test-matrix-others @toggle="othersOpen = ($event.target as HTMLDetailsElement).open">
-        <summary>Every other team you can field ({{ others.length }})</summary>
-        <template v-if="othersOpen">
-          <label class="flex items-center gap-2 mb-2 text-sm">
-            <span class="whitespace-nowrap">With</span>
-            <select v-model="otherFilter" class="select select-bordered select-xs min-w-0" aria-label="Show only the teams with this resonator" data-test-matrix-others-filter>
-              <option value="">anyone</option>
-              <option v-for="r in pools" :key="r.appKey" :value="r.appKey">{{ poolName(r.appKey) }}</option>
-            </select>
-            <span class="text-xs opacity-65 ml-auto tabular-nums">{{ otherRows.length }} of {{ otherMatches.length }}</span>
-          </label>
-          <ul class="mx-rows">
-            <!-- phones: the team on one line, its two buttons under it on the right -->
-            <!-- a team ruled out: grey portraits and a struck name, not a dim of the row (its small print is dimmed already) -->
-            <li v-for="t in otherRows" :key="t.id" class="flex-wrap" :data-test-matrix-other="t.id">
-              <ToaPortraits :keys="t.appKeys.map(keyOf)" :main="mainKey(t)" size="1.6rem" :class="{ grayscale: isBanned(t.id) }" />
-              <span class="min-w-0 flex-1 basis-40 leading-tight">
-                <span class="block text-[0.8rem] break-words" :class="{ 'line-through': isBanned(t.id) }">{{ labelOf(t) }}</span>
-                <span class="block text-[0.7rem] opacity-65 tabular-nums">{{ whole(t.dpr) }} Avg DPR<template v-if="isBanned(t.id)"> · ruled out</template></span>
-              </span>
-              <span class="flex items-center gap-1 ml-auto">
-                <button v-if="!isBanned(t.id)" type="button" class="btn btn-xs btn-outline" :data-test-matrix-other-pin="t.id" @click="togglePin(t.id)">Pin</button>
-                <button type="button" class="btn btn-xs btn-ghost" :data-test-matrix-other-ban="t.id" @click="toggleBan(t.id)">{{ isBanned(t.id) ? "Allow" : "Rule out" }}</button>
-              </span>
-            </li>
-          </ul>
-          <button v-if="otherRows.length < otherMatches.length" type="button" class="btn btn-xs mt-2" data-test-matrix-others-more @click="otherLimit += OTHERS_STEP">Show {{ Math.min(OTHERS_STEP, otherMatches.length - otherRows.length) }} more</button>
-        </template>
-      </details>
+        <!-- every other team -->
+        <Fold v-model:open="othersOpen" card title="Every other team you can field" :note="fmtInt(others.length)" data-test-matrix-others>
+          <template v-if="othersOpen">
+            <label class="mx-filter">
+              <span>With</span>
+              <select v-model="otherFilter" class="select select-bordered min-w-0" aria-label="Show only the teams with this resonator" data-test-matrix-others-filter>
+                <option value="">anyone</option>
+                <option v-for="r in pools" :key="r.appKey" :value="r.appKey">{{ poolName(r.appKey) }}</option>
+              </select>
+              <span class="mx-filter__count plus-num">{{ otherRows.length }} of {{ otherMatches.length }}</span>
+            </label>
+            <ul class="mx-rows">
+              <!-- a team ruled out: grey portraits and a struck name, not a dim of the row (its small print is dimmed already) -->
+              <li v-for="t in otherRows" :key="t.id" class="flex-wrap" :data-test-matrix-other="t.id">
+                <TeamFaces :ids="t.appKeys.map(keyOf)" :size="28" :class="{ grayscale: isBanned(t.id) }" />
+                <span class="mx-rows__name basis-40">
+                  <span :class="{ 'line-through': isBanned(t.id) }">{{ labelOf(t) }}</span>
+                  <span class="mx-bench__why plus-num">{{ fmtInt(t.dpr) }} damage per rotation<template v-if="isBanned(t.id)">, ruled out</template></span>
+                </span>
+                <span class="flex items-center gap-1 ml-auto">
+                  <button v-if="!isBanned(t.id)" type="button" class="plus-btn" :aria-label="`Pin ${labelOf(t)}`" :data-test-matrix-other-pin="t.id" @click="togglePin(t.id)">Pin</button>
+                  <button type="button" class="plus-btn plus-btn--ghost" :aria-label="`${isBanned(t.id) ? 'Allow' : 'Rule out'} ${labelOf(t)}`" :data-test-matrix-other-ban="t.id" @click="toggleBan(t.id)">{{ isBanned(t.id) ? "Allow" : "Rule out" }}</button>
+                </span>
+              </li>
+            </ul>
+            <button v-if="otherRows.length < otherMatches.length" type="button" class="plus-btn mt-2" data-test-matrix-others-more @click="otherLimit += OTHERS_STEP">Show {{ Math.min(OTHERS_STEP, otherMatches.length - otherRows.length) }} more</button>
+          </template>
+        </Fold>
 
-      <div v-if="skippedText || check.stopped.length" class="text-xs opacity-75 leading-snug mb-3" data-test-matrix-skipped>
-        <p v-if="skippedText">{{ skippedText }}</p>
-        <template v-if="check.stopped.length">
-          <p class="mt-1">wuwa_calc could not run {{ check.skipped.error === 1 ? "one team" : `${check.skipped.error} teams` }} at your account's state:</p>
-          <ul class="list-disc pl-5">
-            <li v-for="(s, i) in check.stopped" :key="i">{{ s.message || s.names.join(" · ") }}</li>
-          </ul>
-        </template>
+        <Fold v-if="skippedText || check.stopped.length" card title="Teams that could not be counted" data-test-matrix-skipped>
+          <p v-if="skippedText" class="mx-help">{{ skippedText }}</p>
+          <template v-if="check.stopped.length">
+            <p class="mx-help mt-1">wuwa_calc could not run {{ check.skipped.error === 1 ? "one team" : `${check.skipped.error} teams` }} on your account:</p>
+            <ul class="mx-help list-disc pl-5">
+              <li v-for="(s, i) in check.stopped" :key="i">{{ s.message || s.names.join(", ") }}</li>
+            </ul>
+          </template>
+        </Fold>
       </div>
     </template>
 
     <!-- the phase the game is running (the game's data): under the plan, so nothing above moves when it arrives -->
     <MatrixPhaseCard
       v-if="gamePhase.detail.value && gamePhase.running.value"
-      class="mt-4"
       :detail="gamePhase.detail.value"
       :running="gamePhase.running.value"
       :name-of="nameOf"
@@ -264,31 +250,31 @@
       :planner="accountKnown ? buffs : null"
       :start-open="phaseOpen"
     />
-    <p v-else-if="gamePhase.error.value" class="text-xs opacity-70 mt-4" data-test-matrix-phase-error>This phase's bosses and buffs: {{ gamePhase.error.value }}</p>
+    <p v-else-if="gamePhase.error.value" class="mx-note" data-test-matrix-phase-error>This phase's bosses and buffs: {{ gamePhase.error.value }}</p>
+
+    <NextLinks v-if="hasAccount" :links="NEXT" />
 
     <!-- the rules and the credits -->
-    <details class="mx-fold mt-6" data-test-matrix-rules>
-      <summary>How this plan is worked out: the game's rules it follows</summary>
-      <div class="text-xs opacity-70 leading-relaxed flex flex-col gap-1 pt-2">
-      <span><b>The game's rules this plan follows.</b> A team is 3 Resonators. Each time a Resonator takes part in a challenge, 1 Vigor is spent, and a Resonator with 0 Vigor cannot be deployed. Stability Accords takes at most 3 teams, Singularity Expansion any number, and Vigor is counted separately for the two. The plan reads each team's run as one challenge, so a Resonator with 2 Vigor may stand in two teams, also among Stability Accords' three.</span>
-      <span>
-        <b>Vigor per resonator</b> as Riley's roster pages count it: 2 for {{ twoVigorText }}, 1 for everyone else, and Rover is one resonator whatever the element.
-        The Emergency Agent's extra point is filled in from the game's data where it names one for the running phase, and is yours to change above. Check in game.
-      </span>
-      <span v-if="buffs.modelled.length || buffs.none.length" data-test-matrix-buffs>
-        <b>Matrix Buffs.</b> A Resonator's own Matrix Buff is in the figures only where Riley's simulator models one: among your teams, for {{ buffs.modelled.length ? list(buffs.modelled.map(nameOf).sort()) : "nobody" }} (▲ on a card).
-        <template v-if="buffs.none.length">The simulator models none for {{ list(buffs.none.map(nameOf).sort()) }}, so they play without one here, also where the game gives them one.</template>
-      </span>
-      <span><b>Weapons and echoes.</b> The game lets no two Resonators use the same weapon or echo, and gear a Resonator has already fought with in the phase stays theirs. Everyone is read on the weapon and echoes they wear in your import, which cannot clash. The exceptions are marked on the cards: "no echoes yet" and "≈" (a stand-in weapon) are gear they still need, and nobody else's.</span>
-      <span>
-        <b>Not in the plan:</b> this phase's bosses, their elements and resistances, the Power Circuits, trial resonators, and which team meets which boss.
-        Engine, kits, rotations, the Vigor packing and the Neutral Matrix Score are Riley31415's wuwa_calc.
-        <RouterLink to="/roster-value" class="link">Roster value</RouterLink> packs the same way on a standard build, so its total differs from this one.
-      </span>
-      <!-- no dim of its own: the footer is dimmed once already (a second one read 3 : 1) -->
+    <Fold card data-test-matrix-rules>
+      <div class="plus-prose mx-rules">
+        <p v-if="check" data-test-matrix-checked>{{ fmtInt(check.scanned) }} team builds worked out, {{ fmtInt(check.teams.length) }} teams you can field, at your own sequences, weapons and echoes with Matrix Buffs on. The figures come from a simulation played perfectly.</p>
+        <p><b>The game's rules this plan follows.</b> A team is 3 resonators. Each time a resonator takes part in a challenge, 1 Vigor is spent, and a resonator with 0 Vigor cannot be deployed. Stability Accords takes at most 3 teams, Singularity Expansion any number, and Vigor is counted separately for the two. The plan reads each team's run as one challenge, so a resonator with 2 Vigor may stand in two teams.</p>
+        <p>
+          <b>Vigor per resonator:</b> 2 for {{ twoVigorText }}, 1 for everyone else, and Rover is one resonator whatever the element.
+          The Emergency Agent's extra point is filled in from the game's data where it names one for the running phase, and is yours to change above. Check in game.
+        </p>
+        <p v-if="buffs.modelled.length || buffs.none.length" data-test-matrix-buffs>
+          <b>Matrix Buffs.</b> A resonator's own Matrix Buff is in the figures only where Riley's simulator models one: among your teams, for {{ buffs.modelled.length ? list(buffs.modelled.map(nameOf).sort()) : "nobody" }} (▲ on a card).
+          <template v-if="buffs.none.length">The simulator models none for {{ list(buffs.none.map(nameOf).sort()) }}, so they play without one here, also where the game gives them one.</template>
+        </p>
+        <p><b>Weapons and echoes.</b> The game lets no two resonators use the same weapon or echo, and gear a resonator has already fought with in the phase stays theirs. Everyone is read on what they wear in your account, which cannot clash. "No echoes yet" and "≈" (a stand-in weapon) mark gear a team still needs.</p>
+        <p>
+          <b>Not in the plan:</b> this phase's bosses, their attributes and resistances, the Power Circuits, trial resonators, and which team meets which boss.
+          Kits, rotations, the way the teams are shared out and the neutral score are Riley31415's wuwa_calc.
+          <RouterLink to="/roster-value" class="plus-link">Roster value</RouterLink> plans the same way on a standard build, so its total differs from this one.
+        </p>
       </div>
-    </details>
-    <p v-if="check" class="text-xs opacity-70 mt-2" data-test-matrix-planned>Planned {{ new Date(check.computedAt).toLocaleString() }}.</p>
+    </Fold>
   </div>
 </template>
 
@@ -297,7 +283,7 @@
 // most damage within each resonator's Vigor, on Riley's engine at the account's own state with Matrix Buffs on, and
 // the player's say over it: the mode's team limit, the phase's Emergency Agent, teams pinned or ruled out, resonators
 // left out.
-import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import { storeToRefs } from "pinia";
 import Nav from "../../components/navigation/Nav.vue";
 import { useDocumentTitle } from "../../composables/useDocumentTitle";
@@ -307,13 +293,24 @@ import { characterShortName, teamLabel } from "../display/names";
 import WorkStatus from "../display/WorkStatus.vue";
 import PlusPageHeader from "../ui/PlusPageHeader.vue";
 import EmptyState from "../ui/EmptyState.vue";
-import ToaPortraits from "../endgame/ToaPortraits.vue";
-import { SOLVE_AGAIN, TRY_AGAIN } from "../display/terms";
-import { savedAgo, savedTitle } from "../persist/savedResults";
+import Fold from "../ui/Fold.vue";
+import InfoPop from "../ui/InfoPop.vue";
+import NextLinks, { type NextLink } from "../ui/NextLinks.vue";
+import Notice from "../ui/Notice.vue";
+import ProgressCard from "../ui/ProgressCard.vue";
+import RunStatus, { type RunState } from "../ui/RunStatus.vue";
+import SectionHead from "../ui/SectionHead.vue";
+import SegControl from "../ui/SegControl.vue";
+import SkelRows from "../ui/SkelRows.vue";
+import StatTile from "../ui/StatTile.vue";
+import TeamFaces from "../ui/TeamFaces.vue";
+import WorkFailed from "../ui/WorkFailed.vue";
+import { fmtCompact, fmtInt, fmtPct, MINUS } from "../display/format";
+import { SOLVE_AGAIN } from "../display/terms";
 import { accountKeyOf } from "../rankings/rileyNames";
 import MatrixTeamCard from "./MatrixTeamCard.vue";
 import { matrixBuffsOf, vigorPool, type BenchEntry, type MatrixTeam, type PinDrop } from "./matrixPlan";
-import { BOSSES_PER_ROUND, MATRIX_CIRCUIT, MATRIX_ROTATIONS, MATRIX_ROUNDS } from "./matrixScore";
+import { MATRIX_CIRCUIT, MATRIX_ROTATIONS } from "./matrixScore";
 import { STABILITY_TEAMS, useMatrix } from "./useMatrix";
 import MatrixPhaseCard from "./MatrixPhaseCard.vue";
 import { allCharactersList } from "../../characters/characters";
@@ -327,7 +324,7 @@ useDocumentTitle(
 
 /** the phase the game is running, out of the game-data feed: null until the guard is sure (useMatrixPhase) */
 const gamePhase = useMatrixPhase();
-const { prefs, hasAccount, check, savedAt, stale, running, progress, eta, error, compute, retry, cancel, roster, pools, plan, best, cost, worth, unbuilt, others, togglePin, toggleBan, toggleExclude, excludeUnbuilt, resetChoices, emergency, chooseEmergency } = useMatrix({
+const { prefs, hasAccount, check, savedAt, stale, running, progress, eta, soFar, error, compute, retry, cancel, roster, pools, plan, best, cost, worth, unbuilt, others, togglePin, toggleBan, toggleExclude, excludeUnbuilt, resetChoices, emergency, chooseEmergency } = useMatrix({
   phase: () => gamePhase.detail.value,
 });
 /** Cancel was pressed: the status line says the solve stopped, not that the plan finished (it said "finished") */
@@ -358,23 +355,19 @@ const labelOfId = (id: string): string => {
   return t ? labelOf(t) : id.split("+").map(nameOf).join(" · ");
 };
 
-const whole = (x: number): string => Math.round(x).toLocaleString("en-US");
-const compact = (x: number): string => (x >= 1e6 ? `${(x / 1e6).toFixed(x >= 1e7 ? 1 : 2)}M` : x >= 1e3 ? `${Math.round(x / 1e3)}k` : String(Math.round(x)));
 const list = (items: string[]): string => (items.length <= 1 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`);
-const etaText = (seconds: number): string => (seconds >= 90 ? `${Math.round(seconds / 60)} min` : `${seconds} s`);
-
-const now = ref(Date.now());
-let tick: ReturnType<typeof setInterval> | null = null;
-onMounted(() => (tick = setInterval(() => (now.value = Date.now()), 30_000)));
-onBeforeUnmount(() => {
-  if (tick) clearInterval(tick);
-});
-
-const progressValue = computed(() => {
-  const p = progress.value;
-  if (!p) return 0;
-  return Math.round(p.phase === "teams" ? 2 : 2 + (p.total ? p.done / p.total : 0) * 98);
-});
+const runState = computed<RunState>(() => (running.value ? "working" : error.value ? "failed" : !check.value ? "idle" : stale.value ? "changed" : "fresh"));
+/** rows of the list shown while the first plan is worked out */
+const SO_FAR = 6;
+const MODES = [
+  { value: 0 as const, label: "Any number", title: "Singularity Expansion", attrs: { "data-test-matrix-mode": "expansion" } },
+  { value: STABILITY_TEAMS as 3, label: `${STABILITY_TEAMS} teams`, title: "Stability Accords", attrs: { "data-test-matrix-mode": "stability" } },
+];
+const NEXT: NextLink[] = [
+  { title: "Tower of Adversity", text: "How many crests your teams reach this season", to: "/endgame" },
+  { title: "Roster value", text: "Whose next sequence or weapon adds the most", to: "/roster-value" },
+  { title: "Energy check", text: "Whether each build has the Energy Regen its team needs", to: "/energy" },
+];
 
 /* the phase's facts and the player's choices */
 const emergencyModel = computed({
@@ -415,6 +408,14 @@ const unbuiltFielded = computed(() => {
   const none = new Set(unbuilt.value);
   return [...new Set((plan.value?.teams ?? []).flatMap((t) => t.appKeys))].filter((k) => none.has(k));
 });
+/** resonators everyone gets, fielded without having been set up (the calculator holds no weapon for them) */
+const freeFielded = computed(() => {
+  const owned = characters.value ?? {};
+  return [...new Set((plan.value?.teams ?? []).flatMap((t) => t.appKeys))].filter((k) => !owned[keyOf(k)]?.weapon);
+});
+const controlsOpen = ref(false);
+/** what the pickers are set to, on the closed line */
+const controlsNote = computed(() => (emergency.value.appKey ? `Emergency Agent: ${poolName(emergency.value.appKey)}` : ""));
 const ruledOut = computed(() => prefs.banned.filter((id) => byId.value.has(id)).map((id) => ({ id, label: labelOfId(id) })));
 const isBanned = (id: string): boolean => prefs.banned.includes(id);
 const PIN_WHY: Record<PinDrop, string> = {
@@ -425,18 +426,6 @@ const PIN_WHY: Record<PinDrop, string> = {
   vigor: "an earlier pin uses a member's Vigor",
 };
 const droppedPins = computed(() => (plan.value?.droppedPins ?? []).map((id) => ({ id, label: labelOfId(id), why: PIN_WHY[plan.value!.droppedWhy[id] ?? "gone"] })));
-
-/* how far the damage goes: one pip a boss, the rounds it reaches (at most MAX_ROUNDS drawn) */
-const MAX_ROUNDS = 6;
-const reachRounds = computed(() => {
-  const reach = plan.value?.reach;
-  if (!reach) return [];
-  const rounds = Math.min(MAX_ROUNDS, Math.max(MATRIX_ROUNDS.length, reach.round));
-  return Array.from({ length: rounds }, (_, r) => ({
-    round: r + 1,
-    bosses: Array.from({ length: BOSSES_PER_ROUND }, (_, b) => (r + 1 < reach.round || (r + 1 === reach.round && b + 1 < reach.boss) ? 1 : r + 1 === reach.round && b + 1 === reach.boss ? reach.into : 0)),
-  }));
-});
 
 const BENCH_WHY: Record<BenchEntry["reason"], string> = {
   excluded: "left out by you",
@@ -483,106 +472,71 @@ const skippedText = computed(() => {
 </script>
 
 <style scoped>
-.mx-h2 {
-  font-size: 0.78rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  opacity: 0.65;
-  margin: 0 0 0.5rem;
+/* a plan being worked out again: the old one stays, quieter */
+.mx-old {
+  opacity: 0.6;
 }
-.mx-legend {
-  display: block;
-  font-size: 0.7rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  opacity: 0.65;
-  margin-bottom: 0.3rem;
-}
-.mx-help {
-  display: block;
-  font-size: 0.7rem;
-  line-height: 1.3;
-  opacity: 0.65;
-  margin-top: 0.3rem;
-}
-.mx-stats {
+.mx-teams {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.75rem 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
+  gap: var(--plus-gap-item, 0.6rem);
+  margin-top: var(--plus-gap-item, 0.6rem);
 }
-.mx-stats dt {
-  font-size: 0.7rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  opacity: 0.6;
-  line-height: 1.2;
+.mx-controls__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1rem;
 }
-.mx-stats dd {
-  font-size: 1.6rem;
-  font-weight: 700;
-  line-height: 1.15;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.mx-stats__of {
-  font-size: 0.9rem;
-  font-weight: 500;
-  opacity: 0.6;
-}
-.mx-reach__round {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-}
-.mx-reach__label {
-  font-size: 0.65rem;
-  font-weight: 700;
-  opacity: 0.6;
-  margin-right: 2px;
-}
-.mx-reach__boss {
-  display: inline-block;
-  width: 0.9rem;
-  height: 0.5rem;
-  border-radius: 2px;
-  background: oklch(var(--b3));
-  overflow: hidden;
-}
-.mx-reach__boss--last {
-  width: 1.3rem;
-}
-.mx-reach__boss > span {
+.mx-label {
   display: block;
-  height: 100%;
-  background: oklch(var(--p));
+  margin-bottom: 0.3rem;
+  font-size: var(--plus-fs-small, 0.8rem);
+  font-weight: 600;
 }
-.mx-cost {
+.mx-help,
+.mx-note {
+  display: block;
+  max-width: 75ch;
+  margin-top: 0.4rem;
+  font-size: var(--plus-fs-small, 0.8rem);
+  line-height: 1.45;
+  color: oklch(var(--bc) / 0.75);
+}
+.mx-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  font-size: var(--plus-fs-body, 0.9rem);
+}
+.mx-choices__line {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 0.75rem;
-  border-radius: 0.5rem;
-  background: oklch(var(--wa) / 0.14);
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
 }
-.mx-cost--free {
-  background: oklch(var(--su) / 0.14);
+.mx-choices__line p {
+  flex: 1 1 14rem;
+}
+.mx-choices__warn {
+  margin-bottom: 0.4rem;
+  padding-left: 0.6rem;
+  border-left: 3px solid oklch(var(--wa));
+}
+.mx-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
 }
 .mx-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.15rem;
   max-width: 100%;
-  padding: 0.15rem 0.5rem;
-  border-radius: 9999px;
+  min-height: 2rem;
+  padding: 0.25rem 0.65rem;
   border: 1px solid oklch(var(--bc) / 0.25);
+  border-radius: 0.55rem;
   background: oklch(var(--b2));
-  /* its own ground, so its own text colour: inside the warning box it took the box's dark text onto this ground */
   color: oklch(var(--bc));
-  font-size: 0.75rem;
+  font-size: var(--plus-fs-small, 0.8rem);
   line-height: 1.3;
   text-align: left;
   overflow-wrap: anywhere;
@@ -592,52 +546,70 @@ const skippedText = computed(() => {
 }
 .mx-bench {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
-  gap: 0.4rem 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: 0.5rem 1.25rem;
 }
 .mx-bench li,
 .mx-rows li {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.6rem;
   min-width: 0;
 }
-.mx-rows {
-  display: flex;
-  flex-direction: column;
+.mx-bench__name {
+  font-size: var(--plus-fs-body, 0.9rem);
+  font-weight: 600;
+}
+.mx-bench__why {
+  display: block;
+  font-size: var(--plus-fs-small, 0.8rem);
+  color: oklch(var(--bc) / 0.72);
 }
 .mx-rows li {
-  padding: 0.35rem 0;
-  border-top: 1px solid oklch(var(--b3));
+  padding: 0.5rem 0;
+  border-top: 1px solid oklch(var(--bc) / 0.1);
 }
 .mx-rows li:first-child {
   border-top: 0;
 }
-.mx-fold {
-  border: 1px solid oklch(var(--b3));
-  border-radius: 0.75rem;
-  background: oklch(var(--b1));
-  padding: 0.6rem 0.75rem;
+.mx-rows.plus-card {
+  padding-block: 0.25rem;
 }
-.mx-fold > summary {
-  cursor: pointer;
-  font-size: 0.85rem;
+.mx-rows__name {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: var(--plus-fs-body, 0.9rem);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.mx-rows__name.basis-40 {
+  flex-basis: 10rem;
+}
+.mx-rows__fig {
+  flex: none;
+  font-size: var(--plus-fs-body, 0.9rem);
   font-weight: 600;
 }
-.mx-fold[open] > summary {
-  margin-bottom: 0.5rem;
+.mx-rows__pct {
+  flex: none;
+  width: 3.4rem;
+  font-size: var(--plus-fs-small, 0.8rem);
+  text-align: right;
+  color: oklch(var(--bc) / 0.72);
 }
-/* phones: the four numbers two a row, the big ones on their own lines */
-@media (max-width: 639px) {
-  .mx-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .mx-stats {
-    gap: 0.6rem 0.75rem;
-  }
-  /* "54,290,184" on half a 360 px card at 130 % text */
-  .mx-stats dd {
-    font-size: 1.1rem;
-  }
+.mx-filter {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  font-size: var(--plus-fs-small, 0.8rem);
+}
+.mx-filter__count {
+  margin-left: auto;
+  white-space: nowrap;
+  color: oklch(var(--bc) / 0.72);
+}
+.mx-rules p + p {
+  margin-top: 0.6rem;
 }
 </style>

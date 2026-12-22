@@ -42,6 +42,12 @@ function seed(options: { empty?: boolean; fontScale?: number; prefs?: Record<str
   };
 }
 
+/** the pickers (Emergency Agent, who to leave out) wait behind "Change the plan" */
+const openControls = (): void => {
+  cy.get("[data-test-matrix-controls] > summary").click();
+  cy.get("[data-test-matrix-controls]").should("have.attr", "open");
+};
+
 const num = (text: string): number => Number(text.replace(/[^\d.]/g, ""));
 
 type Rgba = [number, number, number, number];
@@ -129,7 +135,7 @@ describe("Matrix plan (/matrix)", () => {
     cy.visit("/matrix", seed());
     cy.title().should("eq", "Matrix plan — Wuthering Waves Calculator & Optimizer");
     cy.get("[data-test-matrix-teams] [data-test-matrix-team]", SOLVE).should("have.length.at.least", 2);
-    cy.get("[data-test-matrix-checked]").invoke("text").should("match", /\d+ team builds solved · \d+ teams you can field/);
+    cy.get("[data-test-matrix-checked]").invoke("text").should("match", /\d+ team builds worked out, \d+ teams you can field/);
     cy.get("[data-test-matrix-rules]").should("contain.text", "1 Vigor is spent").and("contain.text", "Riley31415's wuwa_calc");
     // whose own Matrix Buff the figures carry, and that the rest play without one (Riley commented five pieces out in 87afee7)
     cy.get("[data-test-matrix-buffs]").invoke("text").should("match", /only where Riley's simulator models one: among your teams, for .+ \(▲ on a card\)/).and("match", /The simulator models none for .+, so they play without one here/);
@@ -151,13 +157,14 @@ describe("Matrix plan (/matrix)", () => {
     cy.get("[data-test-matrix-unbuilt-note]").should("contain.text", "Carlotta");
     // the two ways on: the row's own rotation (its key with the members beside it) and its page on Riley's table
     cy.get("[data-test-matrix-team]").first().within(() => {
-      cy.get("[data-test-matrix-rotation]").invoke("attr", "href").should("match", /^\/rotation#team=t\d+-.+&chars=[^,]+,[^,]+,[^,]+$/);
+      cy.get('[data-test-team-plus-link="cue"]').invoke("attr", "href").should("match", /^\/rotation#team=t\d+-.+&chars=[^,]+,[^,]+,[^,]+$/);
+      cy.get('[data-test-team-plus-link="build"]').invoke("attr", "href").should("match", /^\/build-team\?members=[^,]+,[^,]+,[^,]+$/);
       cy.get("[data-test-matrix-rankings]").invoke("attr", "href").should("match", /^\/rankings#mx=true&tc=mine&sb=m&t=t\d+-/);
     });
 
     // Stability Accords: three teams at most, never more damage than without the limit
     cy.get('[data-test-matrix-mode="stability"]').click();
-    cy.get('[data-test-matrix-mode="stability"]').should("have.attr", "aria-pressed", "true");
+    cy.get('[data-test-matrix-mode="stability"]').should("have.attr", "aria-checked", "true");
     shown().then((s) => {
       expectLegal(s);
       expect(s.ids.length).to.equal(3);
@@ -169,6 +176,7 @@ describe("Matrix plan (/matrix)", () => {
     cy.get("[data-test-matrix-bench-limit]").should("not.exist");
 
     // the Emergency Agent's extra point: one more Vigor in the pool, never less damage
+    openControls();
     cy.get("[data-test-matrix-emergency]").select("Cartethyia");
     cy.then(() => cy.get("[data-test-matrix-vigor]").should("contain.text", `of ${first.vigorOf + 1}`));
     shown().then((s) => {
@@ -189,7 +197,7 @@ describe("Matrix plan (/matrix)", () => {
         expect(s.ids).to.include(id);
         expect(s.total).to.be.at.most(first.total);
       });
-      cy.get("[data-test-matrix-cost]").invoke("text").should("match", /Your choices cost (nothing|[\d,]+ DPR)/);
+      cy.get("[data-test-matrix-cost]").invoke("text").should("match", /Your choices cost (nothing|[\d,]+ damage)/);
       // rule the pinned team out instead: gone from the plan, listed as ruled out, and allowed again from its chip
       cy.get(`[data-test-matrix-team="${id}"] [data-test-matrix-ban]`).click();
       cy.get(`[data-test-matrix-team="${id}"]`).should("not.exist");
@@ -201,7 +209,7 @@ describe("Matrix plan (/matrix)", () => {
 
     // leave a fielded resonator out: in no team, on the bench as left out, with what having them back would add
     cy.get("[data-test-matrix-exclude]").select("Cartethyia");
-    cy.get('[data-test-matrix-excluded-chip="Cartethyia"]').should("contain.text", "DPR if back");
+    cy.get('[data-test-matrix-excluded-chip="Cartethyia"]').should("contain.text", "if back");
     cy.get('[data-test-matrix-member="Cartethyia"]').should("not.exist");
     cy.get('[data-test-matrix-bench-row="Cartethyia"]').should("contain.text", "left out by you");
     shown().then((s) => {
@@ -235,6 +243,7 @@ describe("Matrix plan (/matrix)", () => {
       for (const member of members) cy.get(`[data-test-matrix-worth-row="${member}"]`).should("contain.text", "pinned team");
       cy.get("[data-test-matrix-worth-row]").its("length").should("be.at.least", 4);
       // a member of the pinned team left out: the pin is named with that reason, and the bench says how much is left
+      openControls();
       cy.get("[data-test-matrix-exclude]").select(members[0]!);
       cy.get(`[data-test-matrix-dropped-pin="${id}"]`).should("contain.text", "a member is left out");
       cy.get(`[data-test-matrix-excluded-chip="${members[0]}"]`).should("be.visible");
@@ -255,9 +264,9 @@ describe("Matrix plan (/matrix)", () => {
       // a new tab: this tab's memory goes with the reload, only the saved results can answer
       cy.window().then((win) => win.sessionStorage.clear());
       cy.reload();
-      cy.get("[data-test-matrix-saved]", { timeout: 15000 }).should("contain.text", "saved");
+      cy.get("[data-test-matrix-saved]", { timeout: 15000 }).should("contain.text", "Planned");
       cy.get("[data-test-matrix-progress]").should("not.exist");
-      cy.get('[data-test-matrix-mode="stability"]').should("have.attr", "aria-pressed", "true");
+      cy.get('[data-test-matrix-mode="stability"]').should("have.attr", "aria-checked", "true");
       shown().then((again) => expect(again).to.deep.equal(first));
     });
     // Recompute solves it fresh
@@ -268,6 +277,27 @@ describe("Matrix plan (/matrix)", () => {
     cy.get("[data-test-matrix-progress-note]").should("contain.text", "You can leave this page");
     cy.get("[data-test-matrix-progress]", SOLVE).should("not.exist");
     cy.get("[data-test-matrix-saved]").should("not.exist");
+  });
+
+  // journeys-02: at 52 of 472 a look at another page threw the solve away, and it began again at 0
+  it("goes on while the player looks at another page, and shows the teams known so far", () => {
+    cy.visit("/matrix", seed());
+    const count = () => cy.get("[data-test-matrix-progress] [role=progressbar]", SOLVE).should(($b) => expect(Number($b.attr("aria-valuenow"))).to.be.at.least(13)).then(($b) => Number($b.attr("aria-valuenow")));
+    count().then((before) => {
+      cy.get("[data-test-matrix-sofar-team]").should("have.length.at.least", 1);
+      cy.get('[data-test-next-links] a[href="/roster-value"]').click();
+      cy.location("pathname").should("eq", "/roster-value");
+      cy.get("[data-test-matrix]").should("not.exist");
+      cy.go("back");
+      cy.get("[data-test-matrix]").should("exist");
+      // still going, never behind where it was; or done meanwhile on a quick machine
+      cy.get("[data-test-matrix]").should(($p) => {
+        const bar = $p.find("[data-test-matrix-progress] [role=progressbar]");
+        if (bar.length) expect(Number(bar.attr("aria-valuenow"))).to.be.at.least(before);
+        else expect($p.find("[data-test-matrix-summary]").length).to.equal(1);
+      });
+    });
+    cy.get("[data-test-matrix-teams] [data-test-matrix-team]", SOLVE).should("have.length.at.least", 2);
   });
 
   it("asks for an account where there is none, and solves nothing", () => {
@@ -306,6 +336,7 @@ describe("Matrix plan (/matrix)", () => {
     cy.get("[data-test-matrix-other]").should("have.length.at.least", 1);
     cy.get("[data-test-matrix-other-ban]").first().click();
     cy.get("[data-test-matrix-banned-chip]").should("exist");
+    openControls();
     cy.get("[data-test-matrix-exclude]").select("Shorekeeper");
     cy.get('[data-test-matrix-excluded-chip="Shorekeeper"]').should("be.visible");
     cy.get("[data-test-matrix-cost]").should("be.visible");
@@ -351,6 +382,7 @@ describe("Matrix plan (/matrix)", () => {
       cy.get("[data-test-matrix-worth] > summary").click();
       cy.get("[data-test-matrix-others] > summary").click();
       cy.get("[data-test-matrix-other]").should("have.length.at.least", 1);
+      openControls();
       cy.get("[data-test-matrix-exclude]").select("Shorekeeper");
       cy.get('[data-test-matrix-excluded-chip="Shorekeeper"]').should("be.visible");
       cy.document().then((doc) => {
@@ -359,7 +391,7 @@ describe("Matrix plan (/matrix)", () => {
         const over = Array.from(doc.querySelectorAll<HTMLElement>("[data-test-matrix] *")).filter((el) => el.getBoundingClientRect().width > 0 && el.getBoundingClientRect().right > view + 0.5);
         expect(over.map((el) => `${el.tagName}.${el.className}`), "past the right edge").to.deep.equal([]);
         // the big numbers stay whole: no figure wraps mid-number
-        for (const el of Array.from(doc.querySelectorAll<HTMLElement>(".mx-stats dd, [data-test-matrix-team-dpr]"))) {
+        for (const el of Array.from(doc.querySelectorAll<HTMLElement>("[data-test-matrix-summary] .plus-stat__value, [data-test-matrix-team-dpr]"))) {
           expect(el.getBoundingClientRect().height, `${el.textContent} on one line`).to.be.lessThan(parseFloat(getComputedStyle(el).fontSize) * 2);
         }
         // the Matrix Buff pill grows with its names: no line of text hangs out of it (matrix-endgame-02)
@@ -375,11 +407,12 @@ describe("Matrix plan (/matrix)", () => {
           }
         }
         // every control a 40 px target (phone.css § 33 and § 46)
-        const controls = "[data-test-matrix-mode], [data-test-matrix-emergency], [data-test-matrix-exclude], [data-test-matrix-pin], [data-test-matrix-ban], [data-test-matrix-rotation], [data-test-matrix-rankings], [data-test-matrix-excluded-chip], [data-test-matrix-other-pin], [data-test-matrix-other-ban], [data-test-matrix-recompute], [data-test-matrix-reset], [data-test-matrix-others-filter], [data-test-matrix-worth] > summary, [data-test-matrix-others] > summary";
+        const controls = "[data-test-matrix-mode], [data-test-matrix-emergency], [data-test-matrix-exclude], [data-test-matrix-pin], [data-test-matrix-ban], [data-test-team-plus-link], [data-test-matrix-rankings], [data-test-matrix-excluded-chip], [data-test-matrix-other-pin], [data-test-matrix-other-ban], [data-test-matrix-recompute], [data-test-matrix-reset], [data-test-matrix-others-filter], [data-test-matrix-worth] > summary, [data-test-matrix-others] > summary";
         const targets = Array.from(doc.querySelectorAll<HTMLElement>(controls)).filter((el) => el.getClientRects().length);
         expect(targets.length, "controls measured").to.be.at.least(20);
         // the laid-out height: a button that has just appeared is drawn at 95 % for a quarter second (daisyUI's pop)
-        for (const el of targets) expect(el.offsetHeight, `${(el.getAttribute("aria-label") ?? el.textContent ?? "").trim().slice(0, 30)}: target height`).to.be.at.least(40);
+        // the kit's own button is 36 px for a mouse, which is what Cypress is, and 44 under a finger (ui.css, pointer: coarse)
+        for (const el of targets) expect(el.offsetHeight, `${(el.getAttribute("aria-label") ?? el.textContent ?? "").trim().slice(0, 30)}: target height`).to.be.at.least(el.matches(".plus-btn") ? 36 : 40);
         // the phone header names the page, so the H1 is for screen readers only
         expect(doc.querySelector("[data-test-matrix] > header h1")!.getBoundingClientRect().width, "the H1 the header repeats").to.be.at.most(1);
       });
