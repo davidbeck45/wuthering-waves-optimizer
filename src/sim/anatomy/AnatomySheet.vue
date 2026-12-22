@@ -18,21 +18,20 @@
 
         <div v-else-if="!run" class="an__wait" role="status" data-test-anatomy-loading>
           <span class="loading loading-spinner loading-sm" aria-hidden="true"></span>
-          <span>Running {{ name }}'s rotation through the calculator…</span>
+          <span>Working out {{ name }}'s rotation</span>
         </div>
 
         <template v-else>
           <section class="an__figure" data-test-anatomy-figure>
             <p class="an__big" data-test-anatomy-total>{{ fmt(run.model.average) }}</p>
-            <p class="an__unit">average damage per rotation, in this app's calculator, {{ enemyLine(RANKING_ENEMY) }}</p>
+            <p class="an__unit">average damage per rotation in this app's calculator, {{ enemyLine(RANKING_ENEMY) }}</p>
             <label v-if="choices.length > 1" class="an-field">
               <span class="an-field__label">Rotation</span>
               <select v-model="rotationId" class="select select-bordered select-sm an-field__select" data-test-anatomy-rotation @change="onRotation">
                 <option v-for="c in choices" :key="c.rotation.id" :value="c.rotation.id">{{ compact(c.average) }} · {{ rotationTitle(c.name, owned) }}</option>
               </select>
             </label>
-            <p v-else class="an__rotation" :title="run.input.rotation.name">{{ rotationTitle(run.input.rotation.name, owned) }}</p>
-            <p class="an__intro">Where this figure comes from: the attacks that add up to it, one hit opened into the factors of the damage formula, and which factor moves it most.</p>
+            <p v-else class="an__rotation">{{ rotationTitle(run.input.rotation.name, owned) }}</p>
           </section>
 
           <p v-if="!run.model.hits.length" class="an__problem" data-test-anatomy-empty>This rotation deals no damage on this build, so there is nothing to open up.</p>
@@ -41,10 +40,7 @@
             <section class="an__section" data-test-anatomy-shares>
               <div class="an__row">
                 <h3 class="an__h3">Where the damage comes from</h3>
-                <div class="an-seg" role="group" aria-label="Group the damage">
-                  <button type="button" class="an-seg__btn" :aria-pressed="by === 'type'" data-test-anatomy-by="type" @click="by = 'type'">By skill type</button>
-                  <button type="button" class="an-seg__btn" :aria-pressed="by === 'attack'" data-test-anatomy-by="attack" @click="by = 'attack'">By attack</button>
-                </div>
+                <SegControl v-model="by" label="Group the damage" :options="BY" />
               </div>
               <p class="an__note">Share of the average above. Pick a row to open its biggest hit.</p>
               <ul class="an-shares">
@@ -57,7 +53,7 @@
                   </button>
                 </li>
               </ul>
-              <button v-if="hiddenShares > 0" type="button" class="btn btn-ghost btn-xs an__more" data-test-anatomy-show-all @click="showAll = true">Show all {{ shares.length }} attacks</button>
+              <button v-if="hiddenShares > 0" type="button" class="plus-btn an__more" data-test-anatomy-show-all @click="showAll = true">Show all {{ shares.length }} attacks</button>
               <p v-if="leftOut" class="an__note" data-test-anatomy-left-out>{{ leftOut }}</p>
               <p v-if="!run.model.reconciled" class="an__note" data-test-anatomy-unlisted>These lines don't add up to the calculator's total for the rotation, so part of it isn't listed here.</p>
             </section>
@@ -109,15 +105,12 @@
             <section class="an__section" data-test-anatomy-moves>
               <div class="an__row">
                 <h3 class="an__h3">What moves this number most</h3>
-                <div v-if="moves?.rows.length" class="an-seg" role="group" aria-label="Sort the steps by">
-                  <button type="button" class="an-seg__btn" :aria-pressed="sortBy === 'hit'" data-test-anatomy-sort="hit" @click="sortBy = 'hit'">This hit</button>
-                  <button type="button" class="an-seg__btn" :aria-pressed="sortBy === 'rotation'" data-test-anatomy-sort="rotation" @click="sortBy = 'rotation'">Rotation</button>
-                </div>
+                <SegControl v-if="moves?.rows.length" v-model="sortBy" label="Sort the steps by" :options="SORTS" />
               </div>
-              <p class="an__note">Each factor one step up, run through the calculator on a copy of this build. A step is one mid substat roll where the game has that substat, a skill level or a stack, otherwise a +{{ BUFF_STEP }}% buff.</p>
+              <p class="an__note">What each factor adds one step up. A step is one mid substat roll where the game has that substat, a skill level or a stack, otherwise a +{{ BUFF_STEP }}% buff.</p>
               <div v-if="movesLoading" class="an__wait an__wait--small" role="status" data-test-anatomy-moves-loading>
                 <span class="loading loading-spinner loading-xs" aria-hidden="true"></span>
-                <span>Running each step…</span>
+                <span>Trying each step</span>
               </div>
               <template v-else-if="moves">
                 <ol v-if="sortedMoves.length" class="an-moves">
@@ -147,6 +140,7 @@
 // On the main thread with a pause between runs, as /my-rankings' Substats panel is: a dozen runs of one rotation.
 import { computed, nextTick, ref, shallowRef, watch } from "vue";
 import { useRoute } from "vue-router";
+import SegControl from "../ui/SegControl.vue";
 import { useCharacterStore } from "../../stores/character";
 import { useInventoryStore } from "../../stores/inventory";
 import CharacterAvatar from "../display/CharacterAvatar.vue";
@@ -176,11 +170,19 @@ const rotationId = ref("");
 const owned = shallowRef<string[]>([]);
 const error = ref<string | null>(null);
 const by = ref<"type" | "attack">("type");
+const BY = [
+  { value: "type" as const, label: "By skill type", attrs: { "data-test-anatomy-by": "type" } },
+  { value: "attack" as const, label: "By attack", attrs: { "data-test-anatomy-by": "attack" } },
+];
 const showAll = ref(false);
 const hitId = ref<string | null>(null);
 const moves = shallowRef<Moves | null>(null);
 const movesLoading = ref(false);
 const sortBy = ref<MoveSort>("hit");
+const SORTS = [
+  { value: "hit" as const, label: "This hit", attrs: { "data-test-anatomy-sort": "hit" } },
+  { value: "rotation" as const, label: "Rotation", attrs: { "data-test-anatomy-sort": "rotation" } },
+];
 
 /** the account as it was when the sheet opened: plain data, so the engine and the clones never touch the stores */
 let account: { characters: Record<string, any>; echoes: any[] } = { characters: {}, echoes: [] };
@@ -449,7 +451,6 @@ defineExpose({ open });
   font-variant-numeric: tabular-nums;
 }
 .an__unit,
-.an__intro,
 .an__rotation {
   font-size: 0.8rem;
   line-height: 1.35;
@@ -522,23 +523,6 @@ defineExpose({ open });
   max-width: 100%;
 }
 
-.an-seg {
-  display: inline-flex;
-  border: 1px solid oklch(var(--bc) / 0.25);
-  border-radius: 0.5rem;
-  overflow: hidden;
-}
-.an-seg__btn {
-  padding: 0.2rem 0.6rem;
-  min-height: 2rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: oklch(var(--bc) / 0.8);
-}
-.an-seg__btn[aria-pressed="true"] {
-  color: oklch(var(--pc));
-  background: oklch(var(--p));
-}
 
 .an-shares {
   display: flex;
@@ -730,9 +714,6 @@ defineExpose({ open });
   .an-field__select {
     min-height: 2.5rem;
     height: 2.5rem;
-  }
-  .an-seg__btn {
-    min-height: 2.5rem;
   }
   .an-share {
     padding: 0.5rem 0.4rem;

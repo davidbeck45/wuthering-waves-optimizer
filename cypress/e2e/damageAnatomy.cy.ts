@@ -91,7 +91,7 @@ describe("Why this number", () => {
       const total = [...$p].reduce((s, el) => s + percentOf(el.textContent ?? ""), 0);
       expect(total, "by skill type").to.be.closeTo(100, 0.5);
     });
-    cy.get('[data-test-anatomy-by="attack"]').click().should("have.attr", "aria-pressed", "true");
+    cy.get('[data-test-anatomy-by="attack"]').click().should("have.attr", "aria-checked", "true");
     cy.get("[data-test-anatomy-share]").should("have.length.at.most", 6);
     cy.get("[data-test-anatomy-show-all]").click();
     cy.get("[data-test-anatomy-share] .an-share__pct").then(($p) => {
@@ -116,7 +116,7 @@ describe("Why this number", () => {
       expect(list).to.deep.equal([...list].sort((a, b) => b - a));
     });
     cy.get('[data-test-anatomy-move="substat:HP"]').should("contain.text", "One mid substat roll").and("contain.text", "this hit").and("contain.text", "rotation");
-    cy.get('[data-test-anatomy-sort="rotation"]').click().should("have.attr", "aria-pressed", "true");
+    cy.get('[data-test-anatomy-sort="rotation"]').click().should("have.attr", "aria-checked", "true");
     gains(1).then((list) => expect(list).to.deep.equal([...list].sort((a, b) => b - a)));
     expectInsideScreen("moves");
 

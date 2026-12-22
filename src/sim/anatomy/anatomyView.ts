@@ -1,4 +1,5 @@
 // Wuthering Tools+ "Why this number": the sheet's words and small sums. Pure.
+import { madeFor } from "../myRankings/rotationWords";
 import type { TeamEnemyConfig } from "../../calculator/buildCharacterContext";
 import { compact, fmt } from "../myRankings/format";
 import { parsePresetName } from "../presets/presetName";
@@ -8,8 +9,8 @@ import type { MoveRow } from "./anatomyRun";
 /** A rotation's name in a select: its title, and the chips that tell two of the same title apart. */
 export function rotationTitle(name: string, owned: readonly string[] = []): string {
   const parts = parsePresetName(name, { owned: [...owned] });
-  const tiers = parts.chips.filter((c) => c.kind === "own" || c.kind === "tier" || c.kind === "dps" || c.kind === "team").map((c) => c.label);
-  return [parts.title || name, ...tiers].join(" · ");
+  // what it was made for, said as that: a bare "S6R5" beside a resonator read as the player's own build (journeys-03)
+  return [parts.title || name, madeFor(parts)].filter(Boolean).join(" · ");
 }
 
 export const enemyLine = (enemy: Pick<TeamEnemyConfig, "enemyLevel" | "enemyResist">): string => `enemy level ${enemy.enemyLevel}, ${Math.round(enemy.enemyResist * 100)}% RES`;
