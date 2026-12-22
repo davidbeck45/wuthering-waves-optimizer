@@ -38,6 +38,7 @@ describe("echo plan", () => {
       },
     });
     cy.get("[data-test-echo-plan-grid]", { timeout: 60000 }).should("be.visible");
+    cy.get("[data-test-echo-plan-settings] > summary").click();
     cy.get('[data-test-echo-plan-source="presets"]').uncheck();
     cy.get(chip("WishesofQuietSnowfall", "4:ATK")).should("have.attr", "data-test-echo-plan-verdict", "keep");
     cy.get(chip("WishesofQuietSnowfall", "4:DEF")).should("have.attr", "data-test-echo-plan-verdict", "discard");
@@ -60,6 +61,7 @@ describe("echo plan", () => {
     cy.get(card("HavocEclipse")).should("contain.text", "Sun-sinking Eclipse");
     cy.get(card("FreezingFrost")).should("have.attr", "data-test-echo-plan-state", "off");
 
+    cy.get("[data-test-echo-plan-settings] > summary").click();
     // only what she wears (a 4-cost Crit Rate): its Crit DMG pair is kept until "pair the crit 4-costs" goes off
     cy.get('[data-test-echo-plan-source="presets"]').uncheck();
     cy.get('[data-test-echo-plan-source="engine"]').uncheck();
@@ -86,6 +88,7 @@ describe("echo plan", () => {
     cy.reload();
     // (her only planned Sonata is ticked, so the "to set" grid is gone; the ticked tile is the anchor)
     cy.get(`[data-test-echo-plan-done-list] ${card("WindwardPilgrimage")}`, { timeout: 60000 }).should("have.attr", "data-test-echo-plan-status", "done");
+    cy.get("[data-test-echo-plan-settings] > summary").click();
     cy.get('[data-test-echo-plan-option="keepAll4"]').should("be.checked");
     cy.window().then((win) => {
       const saved = JSON.parse(win.localStorage.getItem(PLAN_KEY) ?? "{}");
@@ -96,10 +99,11 @@ describe("echo plan", () => {
     // flip a switch: the ticked card is changed, with the chips that moved, and the diff banner says so
     cy.get('[data-test-echo-plan-option="keepAll4"]').uncheck();
     cy.get(card("WindwardPilgrimage")).should("have.attr", "data-test-echo-plan-status", "changed");
-    cy.get(`${card("WindwardPilgrimage")} [data-test-echo-plan-change-note]`).should("contain.text", "discard COST 4");
+    cy.get(`${card("WindwardPilgrimage")} [data-test-echo-plan-change-note]`).should("contain.text", "discard cost 4");
     cy.get("[data-test-echo-plan-diff]").should("contain.text", "Windward Pilgrimage");
     cy.get("[data-test-echo-plan-diff-show]").click();
     cy.get("[data-test-echo-plan-grid] [data-test-echo-plan-card]").should("have.length", 1);
+    cy.location("search").should("eq", "?show=changed");
   });
 
   it("explains a chip, lets the player pin it, and keeps the Plan Code", () => {
@@ -115,12 +119,13 @@ describe("echo plan", () => {
     cy.get("[data-test-echo-plan-sheet]").should("not.have.attr", "open");
     cy.get(chip("WindwardPilgrimage", "4:CritRate")).should("have.attr", "data-test-echo-plan-verdict", "discard");
 
+    cy.get("[data-test-echo-plan-settings] > summary").click();
     cy.get('[data-test-echo-plan-server="europe"]').click();
     cy.get("[data-test-echo-plan-code]").type("hgB5KC7W25WAAcIsH2kv").blur();
     cy.reload();
     cy.get("[data-test-echo-plan-grid]", { timeout: 60000 }).should("be.visible");
     cy.get(chip("WindwardPilgrimage", "4:CritRate")).should("have.attr", "data-test-echo-plan-verdict", "discard");
-    cy.get('[data-test-echo-plan-server="europe"]').should("have.attr", "aria-selected", "true");
+    cy.get('[data-test-echo-plan-server="europe"]').should("have.attr", "aria-checked", "true");
     cy.get("[data-test-echo-plan-code]").should("have.value", "hgB5KC7W25WAAcIsH2kv");
   });
 

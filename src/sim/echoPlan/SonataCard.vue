@@ -26,7 +26,7 @@
     <label
       v-if="progress.status !== 'idle'"
       class="flex shrink-0 cursor-pointer flex-col items-center gap-0.5 rounded-lg px-1 py-0.5 hover:bg-base-200"
-      :title="progress.status === 'done' ? 'Set in game — untick if you change it' : 'Tick once this Sonata is set in game'">
+      :title="progress.status === 'done' ? 'Set in game: untick if you change it' : 'Tick once this Sonata is set in game'">
       <input
         type="checkbox"
         class="checkbox checkbox-success checkbox-sm"
@@ -94,7 +94,7 @@
         <label
           v-if="card.state !== 'off' || progress.status !== 'idle'"
           class="flex cursor-pointer flex-col items-center gap-0.5 rounded-lg px-1.5 py-1 hover:bg-base-200"
-          :title="progress.status === 'done' ? 'Set in game — untick if you change it' : 'Tick once this Sonata is set in game'">
+          :title="progress.status === 'done' ? 'Set in game: untick if you change it' : 'Tick once this Sonata is set in game'">
           <input
             type="checkbox"
             class="checkbox checkbox-success checkbox-sm"
@@ -109,19 +109,19 @@
 
     <p v-if="progress.status === 'changed'" class="mx-3 mb-2 rounded-lg bg-warning/10 px-2.5 py-1.5 text-xs leading-snug" data-test-echo-plan-change-note>
       <span class="ep-text-changed font-semibold">Since you ticked it:</span>
-      <template v-if="progress.stateChanged && card.state === 'off'"> nobody uses it any more — turn its plan off.</template>
+      <template v-if="progress.stateChanged && card.state === 'off'"> nobody uses it any more: turn its plan off.</template>
       <template v-else-if="progress.stateChanged && progress.from?.state === 'off'"> it has a plan now.</template>
       <template v-if="progress.nowKept.length"> lock {{ labelsOf(progress.nowKept) }}.</template>
       <template v-if="progress.nowDiscarded.length"> discard {{ labelsOf(progress.nowDiscarded) }}.</template>
     </p>
     <p v-else-if="card.state === 'off'" class="mx-3 mb-2 text-xs opacity-70">
-      Nobody on your roster uses this Sonata, so it has no plan and the game leaves its echoes alone. Tap a main stat to lock or
+      Nobody on your roster uses this Sonata, so it has no plan and the game leaves its echoes alone. Press a main stat to lock or
       discard it anyway.
     </p>
 
     <div class="flex flex-col gap-2 border-t border-base-300 px-3 py-2.5">
       <div v-for="row in card.rows" :key="row.cost" class="flex gap-x-2 gap-y-1 max-sm:flex-col" :data-test-echo-plan-row="row.cost">
-        <div class="w-14 shrink-0 pt-1.5 text-[0.65rem] font-bold uppercase tracking-wider opacity-55 max-sm:pt-0">Cost {{ row.cost }}</div>
+        <div class="w-14 shrink-0 pt-1.5 text-xs font-semibold text-base-content/75 max-sm:pt-0">Cost {{ row.cost }}</div>
         <div class="flex min-w-0 flex-wrap gap-1.5">
           <button
             v-for="chip in row.chips"
@@ -130,7 +130,7 @@
             class="ep-chip"
             :class="[chip.verdict === 'keep' ? 'ep-chip--keep' : chip.verdict === 'discard' ? 'ep-chip--discard' : 'ep-chip--off', moved.has(chip.id) ? 'ep-chip--moved' : '']"
             :title="chipTitle(chip)"
-            :aria-label="`COST ${chip.cost} ${chip.label}: ${verdictWord(chip)}. Details`"
+            :aria-label="`Cost ${chip.cost} ${chip.label}: ${verdictWord(chip)}. Details`"
             :data-test-echo-plan-chip="chip.id"
             :data-test-echo-plan-verdict="chip.verdict ?? 'off'"
             @click="emit('chip', card.set, chip.id)">
@@ -178,7 +178,7 @@ function labelsOf(ids: ChipId[]): string {
   return ids
     .map((id) => parseChipId(id))
     .filter((c): c is NonNullable<typeof c> => Boolean(c))
-    .map((c) => `COST ${c.cost} ${MAIN_LABEL[c.main]}`)
+    .map((c) => `cost ${c.cost} ${MAIN_LABEL[c.main]}`)
     .join(", ");
 }
 
@@ -187,9 +187,9 @@ function verdictWord(chip: PlanChip): string {
 }
 
 function chipTitle(chip: PlanChip): string {
-  const head = `COST ${chip.cost} ${chip.label} — ${verdictWord(chip)}`;
+  const head = `Cost ${chip.cost} ${chip.label}: ${verdictWord(chip)}`;
   if (chip.reason === "override") return `${head} (your choice)`;
-  if (chip.wantedBy.length) return `${head}: ${chip.wantedBy.map((w) => characterShortName(w.character)).join(", ")}`;
+  if (chip.wantedBy.length) return `${head}, for ${chip.wantedBy.map((w) => characterShortName(w.character)).join(", ")}`;
   if (chip.reason === "critPair") return `${head} (pairs with the wanted crit 4-cost)`;
   if (chip.reason === "keepAll4") return `${head} (keep every 4-cost)`;
   return head;

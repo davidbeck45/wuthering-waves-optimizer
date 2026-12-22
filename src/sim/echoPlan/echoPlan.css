@@ -157,20 +157,32 @@ html[data-theme-style="light"] .ep-badge--thrown {
   }
 }
 
-/* phone tap targets (2026-10-31 audit L6): the toolbar's xs buttons ("Mark all 26 done") were 31 px tall */
-@media (max-width: 767px) {
-  .ep-tap.btn {
-    min-height: 2.5rem;
-    height: auto;
+/* what the plan is made from: two closed lines side by side, each the full width once it is open */
+.ep-setup {
+  display: grid;
+  gap: var(--plus-gap-item);
+  align-items: start;
+}
+@media (min-width: 1024px) {
+  .ep-setup {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .ep-setup > details[open],
+  .ep-setup > section:only-child,
+  .ep-setup > section:has(> button[aria-expanded="true"]) {
+    grid-column: 1 / -1;
+  }
+}
+.ep-roster.ep-roster {
+  padding: 0;
+}
+.ep-help {
+  max-width: 46rem;
 }
 
 /* wide screens (from 1536 px): the page held two columns in 80 rem, so at 1920 px it ran 4,000 px tall with half the
    screen empty (2026-11-02 desktop audit, D14). Three columns of cards in a wider page; the loading skeleton follows. */
 @media (min-width: 1536px) {
-  .echo-plan.echo-plan {
-    max-width: 112rem;
-  }
   .echo-plan [data-test-echo-plan-grid],
   .echo-plan [data-test-echo-plan-skeleton] {
     grid-template-columns: repeat(3, minmax(0, 1fr));

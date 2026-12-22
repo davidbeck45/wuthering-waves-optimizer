@@ -1199,17 +1199,8 @@ html[data-theme-style="light"] [data-test-workspace-forte-details] > img {
    history, Energy check, Share & import, the Rotation cue cards team list, Echo Lab and Echo plan (the icon and the
    one-line intro stay), and /endgame's "Endgame · Tower of Adversity" line over its H1 (the H1 itself, "Hazard Zone
    clear check", says something the header doesn't). Selected by each page's own hooks, no markup change. */
-/* Batch 21: the pages that took the shared header (src/sim/ui/PlusPageHeader.vue) left this list, because the header
-   hides its own H1 under the phone header (ui.css, `.plus-h1`). What is left is the one page that still draws its own
-   header: Echo plan (Build history took the shared header in the second round). */
-body:has(.nav-phone-header) [data-test-echo-plan] > header h1 {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
+/* Batch 21 and 31: every page took the shared header (src/sim/ui/PlusPageHeader.vue), which hides its own H1 under the
+   phone header (ui.css, `.plus-h1`). Nothing is left here. */
 
 /* ---------------------------------------------------------------------------------------------
    25. The inventory on a phone (Inventory.vue, InventoryEchoesBrowser.vue, the v3 tiles

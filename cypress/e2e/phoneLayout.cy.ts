@@ -547,18 +547,18 @@ describe("phone layout", () => {
       cy.visit("/echo-plan", seed(fontScale));
       cy.get('[data-test-echo-plan-card="WindwardPilgrimage"] [data-test-echo-plan-row="3"]', { timeout: 60000 }).should("be.visible");
       expectNoHorizontalScroll(`/echo-plan ${width} px`);
-      // the rules fold behind one button; the 3-cost row wraps; the cards still to set stay in reach
+      cy.get("[data-test-echo-plan-grid] [data-test-echo-plan-card]").first().should(($c) => expect($c[0].getBoundingClientRect().top, "first card on the first screen").to.be.lessThan(height - 90));
+      // the rules fold behind one button; the 3-cost row wraps
       cy.get("[data-test-echo-plan-options]").should("not.be.visible");
-      cy.get("[data-test-echo-plan-phone-settings]").click();
+      cy.get("[data-test-echo-plan-settings] > summary").click();
       cy.get("[data-test-echo-plan-options]").should("be.visible");
       expectNoHorizontalScroll(`/echo-plan ${width} px (rules open)`);
       cy.get('[data-test-echo-plan-card="WindwardPilgrimage"] [data-test-echo-plan-row="3"]').then(($row) => {
         expect($row[0].getBoundingClientRect().height, "3-cost row wraps").to.be.greaterThan(60);
         expect($row[0].getBoundingClientRect().right, "3-cost row inside the viewport").to.be.at.most(width);
       });
-      cy.get("[data-test-echo-plan-phone-bar]").should("be.visible");
-      // the Ask button sits above the bar (--plus-bar-h), not on its "Show" button
-      expectAskClearOf("[data-test-echo-plan-phone-bar] button", `/echo-plan ${width} px`);
+      // nothing of the page's own is fixed over the cards (batch 31: a bar repeated the "To set in game" tile)
+      cy.get("[data-test-echo-plan] .fixed").should("not.exist");
       cy.get('[data-test-echo-plan-card="WindwardPilgrimage"] [data-test-echo-plan-chip="4:CritRate"]').click();
       cy.get("[data-test-echo-plan-sheet]").should("have.attr", "open");
       cy.get("[data-test-echo-plan-sheet] .modal-box").then(($box) => {
