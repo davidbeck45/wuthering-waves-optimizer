@@ -47,6 +47,6 @@ describe("the closed Engine view's line (engineSummary)", () => {
 
   it("says so when the build has no benchmark, and shows an error alone", () => {
     expect(text({ ...base, score: null })).toBe("No benchmark for this build · Re-roll first: Reminiscence: Kronaclaw");
-    expect(text({ ...base, error: "Equip a weapon to see the engine view." })).toBe("Equip a weapon to see the engine view.");
+    expect(text({ ...base, error: "Equip a weapon to see this." })).toBe("Equip a weapon to see this.");
   });
 });

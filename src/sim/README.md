@@ -897,8 +897,8 @@ passes saved before it. Gate: `savedBuildHolds.test.ts`.
 ## Echo Lab page and the calculator's engine panel — `/echo-lab` (stage 2, 2026-10-26)
 
 `/echo-lab` (lazy route in `main.ts`, no nav entry yet — `plusPages.ts` gets it at integration) puts the engine above
-in four tabs, every number from the worker; the v3 calculator's Echo Insights shows a small "Engine view for this
-build" panel that links into it. Works in v3 (default) and classic; tab title through `useDocumentTitle`.
+in four tabs, every number from the worker; the v3 calculator's Echo Insights shows a small "Echo Lab on this
+build" panel ("Engine view" until batch 31) that links into it. Works in v3 (default) and classic; tab title through `useDocumentTitle`.
 
 | Piece | Role |
 |---|---|
@@ -3022,7 +3022,7 @@ A pass over the fight pages from the 2026-10-31 night audit (findings F1–F20, 
 | ~~`presets/RotationsEmptyState.vue` (one line in `CalculatorRotations.vue`)~~ | the v3 Rotations panel with no rotation: what a rotation is, and List presets (with the count) / Import / Create on screen instead of behind ⋯. **Retired in the sync of 2026-11-09:** Ryan's #690 ships his own panel with the same test ids, and both showed. His stays; Import is back behind ⋯ |
 | `teamLinks/teamLinks.ts` + `TeamPlusLinks.vue` (one line in `TeamRotationTeamEditor.vue`, beside `AutoTeamBuffsToggle`) | a saved team in the Teams editor: its **wuwa_calc** DPS at the account, labelled as that engine's against the editor's own (the app's calculator over the action list), and Cue card / Fight timeline (`rotationPath({ kind: "chars" })`) / Energy check / ToA check. It reads the energy check's measurement of the composition (`useEnergyNeeds().measure` + `viewOf`, cached per account and engine commit — no `activate()`, so no store watchers or builds' ER pass); shown only once wuwa_calc ran it, hidden for a composition that is not his; members wuwa_calc ran without a build of the player's are named (`notSetUpText`, /rotation's wording), so "at your account" is not read as theirs |
 | `toaRun.ts` `runToaCheck(… onPartial)` + `useToa.ts` | the saved teams first: solved and timed on their own and painted as a `partial` check (never stored; its key never matches), then every other fieldable team; the final check equals the one-pass run (test). First team rows on David's export: **1.5 s** (was 10.6 s); the full check 10 s as before |
-| `display/names.ts` `teamLabel` | one team label: main DPS first, short names ("Xuanling", "Rover Aero") — ToA rows, plan and Calibrate, the /rotation title; `energyFormat.nameOf` uses the short names too |
+| `display/names.ts` `teamLabel` | one team label: main DPS first, short names ("Xuanling", "Aero Rover") — ToA rows, plan and Calibrate, the /rotation title; `energyFormat.nameOf` uses the short names too |
 | words | /endgame: "Enemy RES · lower takes more damage" over the RES chips, "≥90 s left" on the low floors, "m:ss left" in Calibrate, darker crest stars on light themes, "· your saved teams only" on a partial check; /rotation: "% of DPS" (phones: one "share of team DPS" caption), a visible "Substats" caption, "Move to the next swap by itself, at this share of wuwa_calc's speed", "Damage dealt · whole fight" on the phone timeline, "Not a team link" for a hash that is no team code (a decodable but retired code keeps its message and its Team rankings button); /energy: "has 110.8% needs 115.2%" on full chips and a has / needs legend over the scan list, "Tap or click", "367,567 DPS in wuwa_calc · team t269" instead of a bare key, "that team's wuwa_calc loop", legend headers From / Energy / Share in the breakdown, the deficit sentence from the printed figures (4.4 %, not 4.3 %), the floor table's team cell at its row's size |
 | `rotation/extract.ts` `splitBuffName` | a held buff named only " x6030" is "Unnamed buff", not 6,030 stacks of nothing; a count past 200 stays in the name |
 

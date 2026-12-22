@@ -1,6 +1,6 @@
 // Wuthering Tools+ Echo Lab (/echo-lab) in the v3 UI: the four tabs render engine results for a seeded account,
 // the verdict filters and feed list work, the page stays inside a phone at 412 px with 130 % text, the empty state
-// offers import / scan, and the v3 calculator's Echo Insights shows the "Engine view for this build" panel that
+// offers import / scan, and the v3 calculator's Echo Insights shows the "Echo Lab on this build" panel that
 // links to the re-roll tab. Seeded through onBeforeLoad (the support file seeds classic otherwise). The account is
 // the Echo Lab unit-test fixture: public data only (Cartethyia, Galbrena, Zani, a weaponless Augusta, synthesised
 // "lab" echoes — dead lines, partial lines, one nobody can slot).

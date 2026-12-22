@@ -5,7 +5,7 @@
 import { pct } from "./echoLabView";
 
 export interface EngineSummaryInput {
-  /** why there is nothing to show ("Equip a weapon to see the engine view."), else null */
+  /** why there is nothing to show ("Equip a weapon to see this."), else null */
   error: string | null;
   /** the first numbers are in */
   ready: boolean;

@@ -3,7 +3,7 @@
     <summary class="el-engine__bar" data-test-echo-lab-engine-toggle>
       <span class="min-w-0 flex-1">
         <span class="flex items-center gap-1.5">
-          <h3 class="text-sm font-semibold"><span class="max-sm:hidden">Engine view for this build</span><span class="sm:hidden">Engine view</span></h3>
+          <h3 class="text-sm font-semibold">Echo Lab on this build</h3>
           <span class="badge badge-primary badge-outline badge-xs">Tools+</span>
           <span v-if="loading" class="loading loading-spinner loading-xs opacity-60" data-test-echo-lab-engine-loading></span>
         </span>
@@ -85,7 +85,7 @@
 </template>
 
 <script setup lang="ts">
-// Wuthering Tools+ Echo Lab — "Engine view for this build" inside the v3 calculator's Echo Insights: the benchmark
+// Wuthering Tools+ Echo Lab — "Echo Lab on this build" (until batch 31 "Engine view") inside the v3 calculator's Echo Insights: the benchmark
 // score and the echo (and line) to re-roll first. What one more roll of a substat adds is Ryan's table on that panel
 // since his #693, so the view no longer lists it (plus's own list is /my-rankings › Substats and `cli weights`). The
 // view sits above his table as a bar that says its two findings (engineSummary.ts) and opens to the rest: open, it is
@@ -221,7 +221,7 @@ async function run(): Promise<void> {
   } catch (err) {
     if (controller !== mine || (err instanceof Error && err.name === CANCELLED)) return;
     const message = err instanceof Error ? err.message : String(err);
-    error.value = /no weapon/.test(message) ? "Equip a weapon to see the engine view." : /no rotation/.test(message) ? "No rotation scores on this build yet." : message;
+    error.value = /no weapon/.test(message) ? "Equip a weapon to see this." : /no rotation/.test(message) ? "No rotation scores on this build yet." : message;
     result.value = null;
     reroll.running = false;
   } finally {

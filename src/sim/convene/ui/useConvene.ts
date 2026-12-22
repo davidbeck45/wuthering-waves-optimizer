@@ -111,14 +111,23 @@ export function useConvenePrefs() {
     prefsWatching = true;
     // a detached scope: the watcher must outlive whichever component asked first
     effectScope(true).run(() => {
-      watch(prefs, (p) => void writeConvenePrefs(p), { deep: true });
+      /** the preferences as this tab last wrote or took them: what was taken is not written again */
+      let settled = JSON.stringify(prefs.value);
+      watch(prefs, (p) => {
+        const text = JSON.stringify(p);
+        if (text === settled) return;
+        settled = text;
+        writeConvenePrefs(p);
+      }, { deep: true });
       // the server, the budget and typed pity are the player's, in every open tab: a tab that did not hear of them went on
       // counting for the old server and put it back with its next change (batch 31). Which tab of the page is open is this
-      // page's own, so nothing is taken when only that differs: two tabs would answer each other for ever.
+      // page's own, so a taken text never equals the stored one: written back, two quick changes chased each other between
+      // two tabs for ever (thousands of writes a second, and the budget fell back to the older figure).
       if (typeof window !== "undefined")
         followStorage(CONVENE_PREFS_KEY, (raw) => {
           const next = { ...decodeConvenePrefs(raw), tab: prefs.value.tab };
-          if (JSON.stringify(next) !== JSON.stringify(prefs.value)) prefs.value = next;
+          settled = JSON.stringify(next);
+          if (settled !== JSON.stringify(prefs.value)) prefs.value = next;
         });
     });
   }

@@ -10,9 +10,10 @@
 // - Another tab's write arrives as a `storage` event (the tab that wrote never gets its own).
 // - A phone freezes a tab in the background and may drop its events: what was stored when the tab was hidden is
 //   compared with what is stored when it comes back.
-// - Taking a value usually runs the page's own watcher, which writes it again. The same text fires no event, so two
-//   tabs of one version cannot answer each other for ever. A page that stamps its entry with a time on every write
-//   must hold that write back while it takes one.
+// - Taking a value runs the page's own watcher, and that must NOT write it again: with two changes on their way at once
+//   the older one, written back, overtakes the newer one, and two tabs then answer each other for ever (Convene's
+//   preferences, measured: some 1,500 writes a second, and the figure just typed fell back). Keep the text last written
+//   or taken and write only what differs from it (useMatrix.ts, useToa.ts, useConvene.ts), or merge (echoPlan).
 //
 // Inside a component or an effect scope the listeners go with it; elsewhere call what it returns.
 import { getCurrentScope, onScopeDispose } from "vue";

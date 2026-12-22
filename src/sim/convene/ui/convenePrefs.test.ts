@@ -38,4 +38,25 @@ describe("Convene's preferences with two tabs open", () => {
     expect(write).not.toHaveBeenCalled();
     write.mockRestore();
   });
+
+  it("takes what the other tab changed without writing it back: with two quick changes on their way, the newer one stays", async () => {
+    const prefs = useConvenePrefs();
+    prefs.value = { tab: "advisor", server: "europe", budgetAstrite: null, manualPity: {} };
+    await nextTick();
+    const write = vi.spyOn(Storage.prototype, "setItem");
+    otherTab({ server: "europe", budgetAstrite: 16000 });
+    write.mockClear();
+    await nextTick(); // written back here, the older budget overtook the newer one, and the two tabs never settled
+    expect(write).not.toHaveBeenCalled();
+    otherTab({ server: "europe", budgetAstrite: 32000 });
+    write.mockClear();
+    await nextTick();
+    expect(write).not.toHaveBeenCalled();
+    expect(prefs.value.budgetAstrite).toBe(32000);
+    // the player's own next change is written as ever, back to an older value too
+    prefs.value.budgetAstrite = 16000;
+    await nextTick();
+    expect(write).toHaveBeenCalledTimes(1);
+    write.mockRestore();
+  });
 });

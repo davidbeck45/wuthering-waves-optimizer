@@ -7,7 +7,7 @@
         <ul class="space-y-1.5">
           <li><b>0%, B (blank):</b> every substat line removed.</li>
           <li><b>100%, R (reference):</b> a realistic spread, Riley31415's ChemX32 from wuwa_calc: 5 / 5 / 2 / 2 / 2 median rolls on Crit Rate, Crit DMG and the three stats this build values most, plus one median roll of every other stat.</li>
-          <li><b>200%, P (perfect):</b> 25 best-tier rolls, each placed where the engine gains most, at most one line of a stat per echo.</li>
+          <li><b>200%, P (perfect):</b> 25 best-tier rolls, each placed where the damage gains most, at most one line of a stat per echo.</li>
         </ul>
         <p>Score = (D − B) / (R − B) below the reference, 1 + (D − R) / (P − R) above it, where D is your build.</p>
         <p>Compare builds of one resonator, not resonators with each other. Team buffs are worth nothing in one resonator's damage, so supports read low. Energy Regen is a floor: up to the need wuwa_calc measures in the resonator's saved teams and the teams you marked as played (the Energy check) every build scores damage × (1 − ER deficit), and the reference spends its ER rolls there first.</p>

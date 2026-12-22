@@ -191,6 +191,8 @@ describe("the entries as shipped", () => {
     for (const e of WHATS_NEW) {
       if (e.link === undefined) continue; // history: a thing no longer on the site (next test)
       expect(e.link.startsWith("/"), e.id).toBe(true);
+      // a resonator goes into the query, which falls away without an account; in the path it would stay a placeholder
+      expect(e.link.split("?")[0], `${e.id}: no placeholder in the path`).not.toContain("{");
       const path = entryLink(e.link, "Someone").split(/[?#]/)[0];
       expect(routes.has(path), `${e.id} → ${path} is not a route in main.ts`).toBe(true);
       expect(routes.has(entryLink(e.link, null).split(/[?#]/)[0]), `${e.id} with no account`).toBe(true);

@@ -149,7 +149,7 @@
         <!-- ---------------------------------------------------------------------------- how they are played -->
         <section id="kit-play" class="kit-card kit-section" aria-labelledby="kit-play-h" data-test-kit-play>
           <h2 id="kit-play-h" class="kit-h2">How {{ name }} is played</h2>
-          <p class="kit-muted">The loop wuwa_calc presses every time {{ name }} takes the field, in order{{ account.owned ? `, at your S${account.sequence}` : ", at S0" }}. Cast names are the engine's.</p>
+          <p class="kit-muted">The loop wuwa_calc presses every time {{ name }} takes the field, in order{{ account.owned ? `, at your S${account.sequence}` : ", at S0" }}. Cast names are wuwa_calc's.</p>
           <div v-for="l in loops.slice(0, 1)" :key="l.id" class="mt-2" data-test-kit-loop>
             <h3 v-if="loops.length > 1" class="kit-h3">{{ l.title }}</h3>
             <p v-else-if="l.shared > 1" class="kit-muted">All {{ l.shared }} builds press this same loop.</p>

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from "vitest";
-import { ERROR_CARD, closeErrorCard } from "./errorCard";
+import { ERROR_CARD, ERROR_CLOSED, closeErrorCard, offerClose } from "./errorCard";
 
 /** The box as showError() leaves it: on <body>, lifted, the message in it. */
 function lifted(rootClass = "skittle-root"): HTMLElement {
@@ -29,6 +29,26 @@ describe("the error card of Riley's pages", () => {
     expect(box.hidden).toBe(true);
     expect(box.hasAttribute("popover")).toBe(false);
     expect(box.querySelector<HTMLElement>(".loading-error")!.hidden).toBe(true);
+  });
+
+  it("tells the page when it was closed, and is spoken when it comes up", () => {
+    const box = lifted();
+    expect(box.querySelector(".wt-error-hint")!.getAttribute("role")).toBe("alert");
+    let told = 0;
+    const count = (): void => void told++;
+    document.addEventListener(ERROR_CLOSED, count);
+    box.querySelector<HTMLElement>('[data-wt-error="close"]')!.click();
+    document.removeEventListener(ERROR_CLOSED, count);
+    expect(told).toBe(1);
+  });
+
+  it("offers Close only over a page with something on it", () => {
+    const box = lifted();
+    const close = box.querySelector<HTMLElement>('[data-wt-error="close"]')!;
+    offerClose(box, false);
+    expect(close.style.display).toBe("none");
+    offerClose(box, true);
+    expect(close.style.display).toBe("");
   });
 
   it("while teams are still being worked out the box stays as their progress", () => {

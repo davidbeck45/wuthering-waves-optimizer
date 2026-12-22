@@ -9,9 +9,9 @@
 import { onBeforeUnmount, onMounted, watch, type Ref } from "vue";
 import { useRoute, useRouter, type LocationQuery } from "vue-router";
 import { resolveLiveResultBarTarget, type LiveResultBarDamageType } from "../../calculator/liveResultBar";
-import { useToast } from "../../composables/useToast";
 import { useCharacterStore } from "../../stores/character";
 import { useHeroSettling } from "../calculator/heroSettling";
+import { useWeaponWarning } from "../calculator/weaponWarning";
 import { closeSheet, sheetUp } from "../calculator/damageSheet";
 import { startCalculatorScreen } from "../calculator/onScreen";
 import { installSheetBackGuard } from "./askBackGuard";
@@ -61,7 +61,6 @@ export interface CalculatorHero {
 export function useCalculatorScreenLink(changeScreen: (screen: string) => void, curScreen?: Ref<string>, hero?: CalculatorHero): void {
   if (hero) {
     const characters = useCharacterStore();
-    const { showToast } = useToast();
     useHeroSettling({
       character: hero.character,
       isLoading: hero.isLoading,
@@ -69,7 +68,7 @@ export function useCalculatorScreenLink(changeScreen: (screen: string) => void, 
       weaponHeld: () => !!(characters.characters as Record<string, { weapon?: string } | undefined>)[hero.character.value]?.weapon,
       figure: () =>
         resolveLiveResultBarTarget(hero.target.value, hero.damages.value, hero.stats.value, hero.damageType.value as LiveResultBarDamageType)?.value ?? null,
-      withoutWeapon: () => showToast("This damage is without the weapon: its data has not loaded. If it stays like this, reload the page.", "warning", 15000),
+      withoutWeapon: useWeaponWarning(hero.character, hero.weaponIn),
     });
     let stop = (): void => {};
     onMounted(() => {

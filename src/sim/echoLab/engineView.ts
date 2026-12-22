@@ -1,4 +1,4 @@
-// Wuthering Tools+ Echo Lab — the "Engine view for this build" the v3 calculator shows under Echo Insights: one
+// Wuthering Tools+ Echo Lab — the "Echo Lab on this build" panel the v3 calculator shows under Echo Insights: one
 // character's benchmark score, what one more roll of each substat is worth on their best rotation
 // (`substatWeights`, the /my-rankings numbers), what each equipped echo's substats add (`equippedSubstatWorth`),
 // and the echo to re-roll first — the best Transducer plan per Transducer over every full echo (`pickRerollFirst`,

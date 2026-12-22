@@ -318,7 +318,7 @@ describe("rotation view", () => {
     cy.get("[data-test-rotation-picker-stock]")
       .should("have.length.greaterThan", 3)
       .each(($tile) => {
-        expect($tile.text()).to.match(/Rover (Aero|Electro|Fusion|Glacio|Havoc|Spectro)/); // Havoc since Riley's 211d7d0
+        expect($tile.text()).to.match(/(Aero|Electro|Fusion|Glacio|Havoc|Spectro) Rover/); // Havoc since Riley's 211d7d0
         expect($tile.text()).not.to.match(/Female|Rover(Aero|Electro|Havoc|Spectro)/);
         expect($tile.find("[data-test-rotation-open-cue]").attr("href")).to.match(/Rover(aero|electro|havoc|spectro)male/i);
         expect($tile.find("[data-test-rotation-open-cue]").attr("href")).not.to.match(/female/i);

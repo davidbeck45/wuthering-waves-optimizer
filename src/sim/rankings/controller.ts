@@ -47,7 +47,7 @@ import { cardMemberOf, mainFirst, rankIsNamed, tableOrder, teamCards, type CardM
 import { buildRotationList, type ReportLike, type RotList, type RotRunLike } from "./rotationList";
 import { rotationPath } from "../rotation/hash";
 import * as pool from "./rileyPool";
-import { ERROR_CARD } from "./errorCard";
+import { ERROR_CARD, ERROR_CLOSED, offerClose } from "./errorCard";
 import { importForPage, takeOffPage } from "./pageImports";
 import { appKeyOf } from "./rileyNames";
 import { soFarScheduler, type SoFarScheduler } from "./soFar";
@@ -753,6 +753,10 @@ export const rankingsCards = shallowRef<CardsView | null>(null);
 export const rankingsRun = shallowRef<{ busy: boolean; teams: number | null; failed?: boolean }>({ busy: true, teams: 0 });
 /** The loading box stands with an error on it: the header says so too, where it went on saying "Working out teams" */
 const runFailed = (): boolean => !!overlay && !overlay.hidden && !!overlay.querySelector(".loading-error:not([hidden])");
+/** the pass over the whole list that broke off: what it listed is not all of it, also once its card is closed */
+let brokenPass = -1;
+// the card closed over a list that is whole (one team could not be opened): the header says so again
+if (typeof document !== "undefined") document.addEventListener(ERROR_CLOSED, () => { if (onScreen && root && mods) runPasses(); });
 
 /** A phone's list face (2026-12-01, David: "a toggle to see the old view as well"): the cards, or his own grid as a phone
  *  drew it before the cards came (it scrolls sideways; a Slot heading opens that member's Personal DPR column). The
@@ -819,7 +823,7 @@ function cardsPass(): void {
   const phone = !!phoneMedia?.matches;
   const busy = refreshing > 0;
   const teams = renderedKey && tableStale ? null : rows.length;
-  const failed = !busy && runFailed();
+  const failed = !busy && (runFailed() || brokenPass === generation);
   if (rankingsRun.value.busy !== busy || rankingsRun.value.teams !== teams || !!rankingsRun.value.failed !== failed) rankingsRun.value = { busy, teams, failed };
   // a phone trades his grid for the cards, or (the Table face) keeps his grid with the cards' heading above it; a
   // desktop keeps the grid and only borrows the host for the empty state his grid lacks (no team matches, or nothing
@@ -1317,6 +1321,7 @@ async function refreshRows(): Promise<void> {
       await refreshRows();
       return;
     }
+    brokenPass = gen;
     showBootError(err);
   }
   endSoFar();
@@ -1834,6 +1839,7 @@ async function boot(): Promise<void> {
 /** His loading.ts `showError` (the overlay's error box); before his modules load, the same box by hand. */
 function showBootError(err: unknown): void {
   rankingsRun.value = { busy: false, teams: null, failed: true };
+  offerClose(overlay, !!mods && (mods.model.visibleRows as TeamRow[]).length > 0);
   if (mods) { mods.loading.showError(err); return; }
   console.error(err);
   const box = overlay.querySelector<HTMLElement>(".loading-error");
@@ -1950,6 +1956,7 @@ export async function mountRankings(host: HTMLElement, r: Router, builds: BuildR
   try {
     if (!mods) mods = await importForPage(root, async () => mods ?? loadModules());
     adoptLiveOverlay();
+    offerClose(overlay, true); // a visit before this one may have failed with nothing to go back to
     rankingsUnreleasedNames.value = unreleasedNames(mods.model.TEAMS as any, unreleased, (names) => notInApp(names.map(appKeyOf)));
     applyMyBuilds();
     // the switch's teams are listed only while this page is up (unmountRankings hides them): list them again, with the
