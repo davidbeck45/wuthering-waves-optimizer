@@ -272,11 +272,12 @@ describe("Leaving a page mid-solve (second check, batch 9)", () => {
     cy.window().then((win) => { (win as unknown as { wtMarker: number }).wtMarker = 31; });
     cy.get("[data-test-riley-mine-button]").click();
     cy.get(".wt-riley-tierlist #loading .progress-count", { timeout: 30000 }).should(($c) => expect($c.text()).to.match(/^[1-9][\d,]* \/ [\d,]+$/));
+    // pressed in the middle of a solve: on GitHub's machine the page changes later than the usual four seconds
     cy.get("[data-test-riley-to-value]").click();
-    cy.location("pathname").should("eq", "/roster-value");
+    cy.location("pathname", { timeout: 30000 }).should("eq", "/roster-value");
     cy.get(".wt-riley-value #loading", { timeout: 30000 }).should("not.have.attr", "hidden");
     cy.go("back");
-    cy.location("pathname").should("eq", "/tier-list");
+    cy.location("pathname", { timeout: 30000 }).should("eq", "/tier-list");
     cy.get("[data-test-tier-board-solving]", { timeout: 180000 }).should("not.exist");
     cy.get(".loading-error:visible").should("not.exist");
     cy.get("[data-test-tier-board-face]").should("have.length.greaterThan", 30);

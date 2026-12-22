@@ -1223,7 +1223,8 @@ describe("phone layout", () => {
     askClearOf("[data-test-nav-section-switcher] + ul");
 
     cy.contains("button", "Import echoes").click({ force: true });
-    cy.get("[data-test-phone-echo-batch-picker]").should("be.visible").then(($picker) => {
+    // both importers load on demand and in either order: read again until Ryan's is in and folded
+    cy.get("[data-test-phone-echo-batch-picker]").should("be.visible").should(($picker) => {
       expect($picker[0].getBoundingClientRect().bottom, "Pick screenshots on the first screen").to.be.at.most(915);
       const batch = $picker[0].closest("[data-test-phone-echo-batch]")!;
       const discordBot = batch.parentElement!.firstElementChild!;
