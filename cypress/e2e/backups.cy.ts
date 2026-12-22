@@ -110,8 +110,12 @@ function dropBackups(): Cypress.Chainable<string> {
 function storedCounts(): Promise<Array<{ characters: number; echoes: number; teams: number; pulls: number | null }>> {
   return new Promise((resolve, reject) => {
     const open = window.indexedDB.open(DB);
-    open.onerror = () => reject(open.error);
-    open.onupgradeneeded = () => open.transaction?.abort(); // no database: nothing is stored
+    let none = false;
+    open.onerror = () => (none ? resolve([]) : reject(open.error));
+    open.onupgradeneeded = () => {
+      none = true; // no database: nothing is stored
+      open.transaction?.abort();
+    };
     open.onsuccess = () => {
       const db = open.result;
       if (!db.objectStoreNames.contains("meta")) {
@@ -125,7 +129,7 @@ function storedCounts(): Promise<Array<{ characters: number; echoes: number; tea
       };
       all.onerror = () => reject(all.error);
     };
-  }).catch(() => []) as Promise<Array<{ characters: number; echoes: number; teams: number; pulls: number | null }>>;
+  });
 }
 
 /** The backups that still hold resonators, echoes or teams, once Delete's own request has gone through. This reads from
@@ -134,7 +138,11 @@ function storedCounts(): Promise<Array<{ characters: number; echoes: number; tea
 async function stillHoldingTheAccount(ms = 5000): Promise<unknown[]> {
   const end = Date.now() + ms;
   for (;;) {
-    const left = (await storedCounts()).filter((c) => c.echoes > 0 || c.characters > 0 || c.teams > 0);
+    // a read that failed says nothing about what is left: it is asked again too
+    const left: unknown[] = await storedCounts().then(
+      (counts) => counts.filter((c) => c.echoes > 0 || c.characters > 0 || c.teams > 0),
+      (e) => [`the database could not be read: ${String(e)}`],
+    );
     if (!left.length || Date.now() > end) return left;
     await new Promise((r) => setTimeout(r, 150));
   }

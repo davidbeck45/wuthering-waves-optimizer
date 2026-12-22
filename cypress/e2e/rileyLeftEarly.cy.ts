@@ -35,3 +35,26 @@ describe("a page left before its engine has arrived", () => {
     });
   }
 });
+
+// A start that failed leaves its message on the page's one box. The next start had the old card over its own first
+// screen for as long as the files took, and over the whole list after that (two readers of batch 31).
+describe("Team rankings after a start that failed", () => {
+  it("opens the next time without the old error, while its files are on their way and after", { defaultCommandTimeout: 30000 }, () => {
+    let fails = true;
+    let arrive: () => void = () => undefined;
+    const onTheWay = new Promise<void>((resolve) => (arrive = resolve));
+    cy.intercept("**/wuwa_calc/src/page/table.ts*", (req) => (fails ? req.destroy() : onTheWay.then(() => req.continue())));
+    cy.visit("/backups");
+    cy.get("h1", { timeout: 60000 }).should("be.visible");
+    push("/rankings");
+    cy.get(".wt-error-hint", { timeout: 90000 }).should("be.visible");
+    push("/today");
+    cy.contains("h1", "Today").should("be.visible").then(() => (fails = false));
+    push("/rankings");
+    cy.get("[data-test-rankings-first]").should("be.visible");
+    cy.get(".wt-error-hint").should("not.be.visible").then(() => arrive());
+    cy.get(".skittle-root .gotodetail", { timeout: 90000 }).should("exist");
+    cy.get("[data-test-rankings-first]").should("not.be.visible");
+    cy.get(".wt-error-hint").should("not.be.visible");
+  });
+});

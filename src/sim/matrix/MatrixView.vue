@@ -612,7 +612,6 @@ const skippedText = computed(() => {
 .mx-rules p + p {
   margin-top: 0.6rem;
 }
-/* eight digits at 130 % text ran 18 px out of a half-width tile at 360 px */
 /* the narrowest phones: the figures go under the name, which was broken inside a word beside them */
 @media (max-width: 389.98px) {
   .mx-rows li:has(> .mx-rows__fig) {
@@ -631,6 +630,7 @@ const skippedText = computed(() => {
     justify-self: start;
   }
 }
+/* eight digits at 130 % text ran 18 px out of a half-width tile at 360 px */
 @media (max-width: 480px) {
   [data-test-matrix-total] {
     font-size: min(1em, 6vw);

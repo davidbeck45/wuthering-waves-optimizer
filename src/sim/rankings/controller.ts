@@ -1970,10 +1970,15 @@ export async function mountRankings(host: HTMLElement, r: Router, builds: BuildR
   if (!booted) rankingsRun.value = { busy: true, teams: 0 };
   try {
     const firstLoad = !mods;
-    if (firstLoad) root.classList.add("wt-first-load"); // the visit before this one ended in an error
+    if (firstLoad) {
+      // the visit before this one may have ended in an error; this start has not, so its message goes now. Left until
+      // Riley's files had come, the card stood over the grey teams for as long as they took
+      root.classList.add("wt-first-load");
+      dropErrorMessage(overlay);
+    }
     if (!mods) mods = await importForPage(root, async () => mods ?? loadModules());
     adoptLiveOverlay();
-    // a visit before this one may have failed with nothing to go back to: this start went through, so its message goes
+    // the box may be the one of Riley's page opened before this: no message of that page's, and Close has a list behind it
     offerClose(overlay, true);
     if (firstLoad) dropErrorMessage(overlay);
     rankingsUnreleasedNames.value = unreleasedNames(mods.model.TEAMS as any, unreleased, (names) => notInApp(names.map(appKeyOf)));
