@@ -35,7 +35,7 @@
 
       <!-- the first screen: how the account is doing, and the one thing to do next -->
       <div class="acc-top">
-        <AccountHero class="acc-top__hero" :kpis="kpis" :status="rankingStatus" :owned="ownedKeys" :cards="cards" :status-teams="statusTeams" />
+        <AccountHero class="acc-top__hero" :kpis="kpis" :status="rankingStatus" :owned="ownedKeys" :cards="cards" />
         <div class="acc-top__side">
           <AccountNextStep :step="nextStep" @check="own.checkEchoes" @open="openCharacter" @all="showSteps" />
           <AccountTiles :kpis="kpis" :scoring="rankingStatus.state === 'running'" />
@@ -135,7 +135,6 @@ import { computed, defineAsyncComponent, nextTick, onMounted, reactive, ref, wat
 import { useRoute, useRouter } from "vue-router";
 import Nav from "../../components/navigation/Nav.vue";
 import { useDocumentTitle } from "../../composables/useDocumentTitle";
-import { characterShortName } from "../display/names";
 import { rankingsMineHash } from "./accountState";
 import { useAccountData } from "./useAccountData";
 import { PREFS_KEY, accountKpis, fieldableTeams, readAccountPrefs, rosterCards, type AccountPrefs } from "./accountView";
@@ -156,8 +155,8 @@ import AccountHero from "./AccountHero.vue";
 import AccountNextStep from "./AccountNextStep.vue";
 import AccountTiles from "./AccountTiles.vue";
 import SinceLastVisit from "./SinceLastVisit.vue";
+import { focusTarget } from "./focusLink";
 import { nextStepOf } from "./nextStep";
-import { useOwnEnemyNotes } from "./useOwnEnemyNotes";
 import AccountInvest from "./AccountInvest.vue";
 import AccountRoster from "./AccountRoster.vue";
 import AccountTeams from "./AccountTeams.vue";
@@ -225,9 +224,6 @@ const cards = computed(() =>
 );
 const kpis = computed(() => accountKpis(account.value, cards.value, shownRanking.value));
 const teamRows = computed(() => fieldableTeams(shownRanking.value));
-const enemyNote = useOwnEnemyNotes();
-/** a saved team whose own enemy holds stacks: the page scores it without them, so the headline says so (journeys-01) */
-const statusTeams = computed(() => teamRows.value.some((t) => / stacks?\b/.test(enemyNote(t) ?? "")));
 const nextStep = computed(() =>
   nextStepOf({
     rows: own.rows.value,
@@ -287,13 +283,10 @@ const goneNote = ref("");
 function openFocused(): void {
   const focus = route.query.focus;
   if (typeof focus !== "string" || drawerId.value === focus) return;
-  if (cards.value.some((c) => c.id === focus)) {
-    goneNote.value = "";
-    return openCharacter(focus);
-  }
-  // a link to someone this browser holds no build of (states-13): said once, and off the address
-  goneNote.value = `${characterShortName(focus) || "That resonator"} is not in this browser's account.`;
-  closeDrawer();
+  const { open, note } = focusTarget(focus, cards.value.map((c) => c.id));
+  goneNote.value = note;
+  if (open) return openCharacter(open);
+  if (note) closeDrawer(); // said once, and off the address
 }
 watch([() => route.query.focus, () => cards.value.length], openFocused);
 function closeDrawer(): void {

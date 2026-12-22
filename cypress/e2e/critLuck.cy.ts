@@ -134,7 +134,7 @@ describe("Crit luck on the fight pages", () => {
       .should("be.visible")
       .invoke("text")
       .should("match", /Crit luck: 8 runs in 10 land between \S+ and \S+/)
-      .and("contain", "this app's calculator: crits only, not enemy actions or your timing");
+      .and("contain", "crits only, not enemy actions or your timing");
     expectInside("[data-test-account-drawer-range]", "the drawer's range at 412 px / 130%");
   });
 

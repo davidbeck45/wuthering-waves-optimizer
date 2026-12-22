@@ -1,0 +1,17 @@
+// A link to a resonator who is not in the account (states-13): it opened nothing and said nothing.
+import { describe, expect, it } from "vitest";
+import { focusTarget } from "./focusLink";
+
+describe("/account?focus=", () => {
+  it("opens a resonator of the account, and says so about one who is not in it", () => {
+    expect(focusTarget("Chisa", ["Chisa", "Suisui"])).toEqual({ open: "Chisa", note: "" });
+    expect(focusTarget("Cartethyia", ["Chisa"])).toEqual({ open: null, note: "Cartethyia is not in this browser's account." });
+    expect(focusTarget("nobody-at-all", ["Chisa"]).open).toBeNull();
+    expect(focusTarget("nobody-at-all", ["Chisa"]).note).toMatch(/is not in this browser's account\.$/);
+  });
+  it("does nothing without the link, or before the account is read", () => {
+    expect(focusTarget(undefined, ["Chisa"])).toEqual({ open: null, note: "" });
+    expect(focusTarget(["Chisa"], ["Chisa"])).toEqual({ open: null, note: "" });
+    expect(focusTarget("Chisa", [])).toEqual({ open: null, note: "" });
+  });
+});

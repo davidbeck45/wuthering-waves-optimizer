@@ -39,8 +39,8 @@
     </div>
 
     <p v-if="!table" class="lw__note" data-test-levels-loading>{{ failed ? "The cost table did not load. Reload the page to try again." : "Loading the cost table…" }}</p>
-    <p v-else-if="waiting" class="lw__note" role="status" data-test-levels-waiting>Waiting for the roster to be scored…</p>
-    <p v-else-if="error" class="lw__note lw__note--warn" role="alert" data-test-levels-error>This could not be worked out: {{ error }}</p>
+    <p v-else-if="waiting" class="lw__note" role="status" data-test-levels-waiting>Waiting for your resonators to be scored</p>
+    <WorkFailed v-else-if="error" :what="`The level check for ${name}`" :error="error" data-test-levels-error @again="tryAgain()" />
     <p v-else-if="!plan" class="lw__note" role="status" data-test-levels-working>Scoring the steps…</p>
     <p v-else-if="!plan.today" class="lw__note" data-test-levels-missing>The cost table (version {{ plan.table.gameVersion }}) has no entry for {{ name }} yet.</p>
     <template v-else>
@@ -167,6 +167,7 @@ import { autoTeamBuffs } from "../teamContext/autoTeamBuffs";
 import { count, hasSavedProgress, levelOneNote, savedProgressOf, type MaterialsData } from "../materials/costToMax";
 import { loadMaterials } from "../materials/materialsData";
 import type { CharacterRank, TeamRank } from "../myRankings/rankRoster";
+import WorkFailed from "../ui/WorkFailed.vue";
 import { assumedWords, BASIS_WORDS, inertText, levelPlan, type LevelPlan } from "./levelPlan";
 import { FORTE_KEYS, levelOptions, levelsToday, stateLevels, stateText, TOP_LEVEL, trackLabel, type TrackKey } from "./levelSteps";
 import { basisLine, costText, everythingText, flatNote, gainChips, gateLine, gateText, headlineText, inertLine, materialsText, measureWord, NOT_MODELLED, orderBlindText, pathHow, runningText, smallTeamLine, stepChip } from "./levelsView";
@@ -303,6 +304,12 @@ async function run(): Promise<void> {
   }
 }
 
+/** after a failure: the same start once more */
+function tryAgain(): void {
+  shownFor = "";
+  void run();
+}
+
 watch([table, seen, waiting, view, pathOrder], () => void run());
 watch(from, () => {
   allSteps.value = false;
@@ -371,8 +378,6 @@ const smallTeam = computed(() => (plan.value ? smallTeamLine(plan.value, props.n
 .lw__h3 {
   font-size: 0.72rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: oklch(var(--bc) / 0.8);
 }
 .lw__intro,
@@ -493,8 +498,6 @@ const smallTeam = computed(() => (plan.value ? smallTeamLine(plan.value, props.n
 .lw-total__label {
   font-size: 0.6rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: oklch(var(--bc) / 0.8);
 }
 .lw-total {

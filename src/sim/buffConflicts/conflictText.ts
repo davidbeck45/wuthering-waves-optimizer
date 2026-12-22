@@ -62,9 +62,9 @@ export function conflictConsequence(c: BuffConflict, f?: ConflictFigures | null)
   const unused = c.active ? "" : "It is not the build in use, so today's figures do not run it. ";
   const figures = c.active ? `${nameOf(c)}'s figures` : "A figure for that build";
   if (over.kind === "twice") return `${unused}${figures} count${c.active ? "" : "s"} both, so ${c.active ? "they read" : "it reads"} too high.`;
-  if (over.kind === "stronger") return `${unused}The engine already counts only ${sideLabels(c)[over.stronger!]} when both are on, so no figure reads too high.`;
+  if (over.kind === "stronger") return `${unused}The calculator already counts only ${sideLabels(c)[over.stronger!]} when both are on, so no figure reads too high.`;
   if (over.kind === "neither") return `${unused}Neither one changes a figure on the best rotation or the team, so nothing reads too high.`;
-  return `${unused}If the engine counts both, ${c.active ? `${nameOf(c)}'s figures read` : "its figure reads"} too high.`;
+  return `${unused}If the calculator counts both, ${c.active ? `${nameOf(c)}'s figures read` : "its figure reads"} too high.`;
 }
 
 /** The CLI's warning and the assistant's note: the headline and what it does, as one line. */
@@ -97,4 +97,4 @@ export function figureRows(c: BuffConflict, f: ConflictFigures): { rotation: Fig
 }
 
 /** What every figure in the notice is: said once, under the rows. */
-export const FIGURE_BASIS = "Average damage per rotation, this app's engine, enemy level 100 at 20% RES, no stacks on it.";
+export const FIGURE_BASIS = "Average damage per rotation on an enemy of level 100 with 20% RES and no stacks.";

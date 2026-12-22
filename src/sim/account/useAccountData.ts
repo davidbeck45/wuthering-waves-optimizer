@@ -14,6 +14,7 @@ import { isSetUp, rankRoster, type CharacterRank, type RosterRanking, type TeamR
 import { rankingFingerprint, rankingResultKey, readCachedRanking, readSavedRanking, sharedRanking } from "../myRankings/rankingCache";
 import { autoTeamBuffs } from "../teamContext/autoTeamBuffs";
 import { accountStateOf } from "./accountState";
+import { pacedProgress } from "./pacedProgress";
 import { investPlan, type InvestItem, type InvestPlan, type InvestProgress } from "./investPlan";
 import { planSavedUnder, readCachedPlan, readSavedPlan, writeCachedPlan } from "./investCache";
 
@@ -112,13 +113,14 @@ export function useAccountData() {
     plan.value = null;
     liveItems.value = [];
     planStatus.value = { ...idle(), state: "running", total: base.characters.length, label: "starting" };
+    const paintDue = pacedProgress(); // each paint re-renders the page: at most one per 300 ms
     try {
       const result = await investPlan(data.characters, data.echoes, data.teams, base, {
         autoTeamBuffs: autoTeamBuffs.value,
         erNeeds,
         signal,
         onProgress: (p: InvestProgress, items) => {
-          if (gen !== generation) return;
+          if (gen !== generation || !paintDue(p.done, p.total)) return;
           planStatus.value = { ...planStatus.value, done: p.done, total: p.total, label: p.label };
           liveItems.value = items;
         },

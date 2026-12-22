@@ -48,7 +48,7 @@
       </div>
       <!-- crit luck: the Best DMG above is an average; one run of that rotation crits more or less -->
       <p v-if="rangeLine" class="dr__luck" data-test-account-drawer-range>
-        <b>Crit luck:</b> {{ rangeLine }} <span class="dr__luck-what">(Best DMG, this app's calculator: crits only, not enemy actions or your timing)</span>
+        <b>Crit luck:</b> {{ rangeLine }} <span class="dr__luck-what">(crits only, not enemy actions or your timing)</span>
       </p>
 
       <section v-if="rank?.best" class="dr__section">
@@ -80,7 +80,7 @@
             <span v-if="item.team && item.panelsKept?.length" class="dr-inv__note" data-test-account-panel-kept>{{ panelKeptNote(item.panelsKept) }}</span>
           </li>
         </ul>
-        <p v-else class="dr__note">{{ card.owned ? (card.sequence >= 6 && card.refinement >= 5 ? "S6 with the weapon at R5 — the next gains are in the echoes (Substats tab)." : "Nothing scored yet, or nothing left to gain from one step.") : "Equip a weapon to score this character." }}</p>
+        <p v-else class="dr__note">{{ card.owned ? (card.sequence >= 6 && card.refinement >= 5 ? "S6 with the weapon at R5: the next gains are in the echoes (Substats tab)." : "Nothing scored yet, or nothing left to gain from one step.") : "Equip a weapon to get a figure." }}</p>
         <p v-if="items[0]?.team" class="dr__note">Team: {{ teamTitle(items[0].team.teamName) }}</p>
       </section>
 
@@ -111,8 +111,8 @@
             <span v-if="v.row.ownDetail && v.row.own != null" class="dr-inv__note">{{ v.row.ownLabel === "expected own" ? "Expected own" : "Own" }}: {{ v.row.ownDetail }}</span>
             <span v-if="v.row.note" class="dr-inv__note">{{ v.row.note }}</span>
             <span v-if="!v.row.team && v.row.teamNote" class="dr-inv__note">no team figure: {{ v.row.teamNote }}</span>
-            <RouterLink :to="v.row.link.to" class="btn btn-outline btn-xs dr-own__go" :data-test-account-drawer-own-go="v.row.id">{{ v.row.link.label }}</RouterLink>
-            <RouterLink v-if="v.row.alsoLink" :to="v.row.alsoLink.to" class="btn btn-outline btn-xs dr-own__go" :data-test-account-drawer-own-also="v.row.id">{{ v.row.alsoLink.label }}</RouterLink>
+            <RouterLink :to="v.row.link.to" class="plus-btn dr-own__go" :data-test-account-drawer-own-go="v.row.id">{{ v.row.link.label }}</RouterLink>
+            <RouterLink v-if="v.row.alsoLink" :to="v.row.alsoLink.to" class="plus-btn dr-own__go" :data-test-account-drawer-own-also="v.row.id">{{ v.row.alsoLink.label }}</RouterLink>
           </li>
         </ul>
         <p v-if="own.echoLine" class="dr__note" data-test-account-drawer-own-echo>{{ own.echoLine }}</p>
@@ -157,7 +157,7 @@
         <h3 class="dr__h3">Tools for {{ shortName }}</h3>
         <ul class="dr__tools">
           <li v-for="l in tools" :key="l.id">
-            <RouterLink :to="l.to" class="btn btn-outline btn-sm dr__tool" :title="l.why" :data-test-account-drawer-tool="l.id">{{ l.label }}</RouterLink>
+            <RouterLink :to="l.to" class="plus-btn dr__tool" :title="l.why" :data-test-account-drawer-tool="l.id">{{ l.label }}</RouterLink>
           </li>
         </ul>
       </section>
@@ -165,20 +165,20 @@
       <section class="dr__section" data-test-account-drawer-history>
         <h3 class="dr__h3">Build history <span class="dr__count">{{ history.length }}</span></h3>
         <p class="dr__note">{{ history.length ? `Newest version: ${whenText(history[0].at)} · ${labelText(history[0].label)}` : `No versions of ${shortName}'s build saved yet.` }}</p>
-        <RouterLink :to="{ path: '/build-history', query: { char: card.id } }" class="btn btn-outline btn-sm dr__history" data-test-account-open-history>
+        <RouterLink :to="{ path: '/build-history', query: { char: card.id } }" class="plus-btn dr__history" data-test-account-open-history>
           {{ history.length ? "Versions, compare and restore" : "Save a version" }}
         </RouterLink>
       </section>
 
       <footer class="dr__actions">
-        <button v-if="card.owned || card.echoes" type="button" class="btn btn-primary btn-sm" data-test-account-open-calculator @click="emit('calculator', card.id)">Open in calculator</button>
-        <button v-else type="button" class="btn btn-primary btn-sm" data-test-account-open-calculator @click="emit('calculator', card.id)">Set up in calculator</button>
-        <RouterLink v-if="card.owned" :to="{ path: '/my-rankings', query: { focus: card.id, tab: 'substats' } }" class="btn btn-ghost btn-sm" data-test-account-open-substats>
+        <button v-if="card.owned || card.echoes" type="button" class="plus-btn plus-btn--primary" data-test-account-open-calculator @click="emit('calculator', card.id)">Open in calculator</button>
+        <button v-else type="button" class="plus-btn plus-btn--primary" data-test-account-open-calculator @click="emit('calculator', card.id)">Set up in calculator</button>
+        <RouterLink v-if="card.owned" :to="{ path: '/my-rankings', query: { focus: card.id, tab: 'substats' } }" class="plus-btn" data-test-account-open-substats>
           <span class="sm:hidden">Substats</span><span class="max-sm:hidden">Substats &amp; what-if</span>
         </RouterLink>
         <RouterLink
           :to="{ path: '/rankings', hash: rankingsMineHash([card.id]) }"
-          class="btn btn-ghost btn-sm"
+          class="plus-btn"
           :title="`Riley31415's wuwa_calc team table at your account's own state: the teams ${shortName} leads as main DPS (where they lead none, the teams they join)`"
           data-test-account-open-rankings>
           Team rankings ↗
@@ -411,8 +411,6 @@ function onBackdrop(event: MouseEvent): void {
 .dr-stat__label {
   font-size: 0.58rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: oklch(var(--bc) / 0.55);
 }
 .dr-stat__value {
@@ -451,8 +449,6 @@ function onBackdrop(event: MouseEvent): void {
   gap: 0.4rem;
   font-size: 0.72rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: oklch(var(--bc) / 0.6);
 }
 .dr__count {
@@ -499,8 +495,6 @@ function onBackdrop(event: MouseEvent): void {
 .dr-inv__what b {
   font-size: 0.65rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
   color: oklch(var(--bc) / 0.55);
 }
 .dr-inv__gains {

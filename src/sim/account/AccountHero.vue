@@ -32,7 +32,7 @@
         </li>
       </ul>
       <p class="acc-hero__enemy" data-test-account-hero-enemy>
-        On an enemy with no stacks.<template v-if="statusTeams"> Teams built on negative statuses read higher on <RouterLink to="/teams" class="plus-link">Teams</RouterLink>.</template>
+        On an enemy with no stacks. <RouterLink to="/teams" class="plus-link">Teams</RouterLink> uses each team's own enemy, so a figure there can differ.
       </p>
       <Fold title="What this figure counts" data-test-account-hero-why>
         <p v-if="best" data-test-account-hero-rotation>
@@ -85,7 +85,7 @@ import { explainTeamRank } from "../ai/explain/explainPayloads";
 import { ownBuildText, presetMadeFor, rotationBasis, type AccountKpis, type RosterCard } from "./accountView";
 import type { RunStatus } from "./useAccountData";
 
-const props = defineProps<{ kpis: AccountKpis; status: RunStatus; owned: string[]; cards: readonly RosterCard[]; /** a saved team has an enemy of its own with stacks on it */ statusTeams?: boolean }>();
+const props = defineProps<{ kpis: AccountKpis; status: RunStatus; owned: string[]; cards: readonly RosterCard[] }>();
 
 const best = computed(() => props.kpis.bestTeam);
 /** no team yet and the answer is still coming: the saved result being read ("idle", before the run starts) or the run

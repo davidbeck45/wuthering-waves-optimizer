@@ -31,7 +31,7 @@
       <span v-if="status.left" class="own__left" data-test-account-own-left>The last check stopped when you left this page<template v-if="status.left.total">, after {{ status.left.done }} of {{ status.left.total }} resonators</template>; it runs only while this page is open.</span>
       <b>Check my echoes</b> looks for a better set for each resonator, about a second each. You can cancel.<template v-if="!rankingReady"> It turns on once your roster is scored.</template>
     </p>
-    <p v-else-if="status.state === 'error'" class="own__hint own__hint--bad" role="alert">The check stopped: {{ status.error }}</p>
+    <WorkFailed v-else-if="status.state === 'error'" what="The echo check" :error="status.error" @again="emit('check')" />
     <p v-else-if="summary" class="own__hint" data-test-account-own-summary>{{ summary }}</p>
     <p v-if="status.state === 'done' && status.partial" role="status" class="own__hint own__hint--warn" data-test-account-own-partial>
       Not everything loaded on this visit, so a weapon or kit can be missing from these figures. They stay on this page only: reload once your connection is back, then check again.
@@ -100,6 +100,7 @@ import { CHECK_AGAIN } from "../display/terms";
 import CharacterAvatar from "../display/CharacterAvatar.vue";
 import { characterShortName } from "../display/names";
 import { pct } from "../myRankings/format";
+import WorkFailed from "../ui/WorkFailed.vue";
 import type { EchoCheck } from "./echoCheck";
 import { OWN_KIND_LABELS, sortOwnRows, type OwnRow, type OwnRowView } from "./ownUpgrades";
 import type { EchoCheckStatus } from "./useOwnUpgrades";
@@ -196,9 +197,6 @@ const summary = computed((): string => {
 .own__hint--small {
   font-size: 0.68rem;
   color: oklch(var(--bc) / 0.8);
-}
-.own__hint--bad {
-  color: oklch(var(--er));
 }
 /* the base colour, bold: AA on the tinted box in both themes (the warning hue is not, at this size) */
 .own__hint--warn {

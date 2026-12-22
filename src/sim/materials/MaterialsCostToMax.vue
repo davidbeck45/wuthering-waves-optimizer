@@ -144,7 +144,7 @@ function notes(p: CostPart): string[] {
   } else if (p.kind === "extras") {
     out.push(
       p.counted
-        ? "Both inherent skills and all 8 stat bonuses, unlocked as the character ascends; counted in the total."
+        ? "Both inherent skills and all 8 stat bonuses, unlocked as the resonator ascends; counted in the total."
         : "Both inherent skills and all 8 stat bonuses. The calculator does not save these: if none are unlocked yet, this is what they cost. Not in the total above.",
     );
   } else if (p.kind === "weapon") {
@@ -171,8 +171,6 @@ function notes(p: CostPart): string[] {
 .mat__h3 {
   font-size: 0.72rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: oklch(var(--bc) / 0.8);
 }
 .mat__h4 {
@@ -249,8 +247,6 @@ function notes(p: CostPart): string[] {
   flex-basis: 100%;
   font-size: 0.6rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: oklch(var(--bc) / 0.8);
 }
 .mat-total__credits {

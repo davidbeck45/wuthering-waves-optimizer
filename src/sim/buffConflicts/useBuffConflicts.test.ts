@@ -40,7 +40,7 @@ describe("what a pair does to the figures, read off the figures", () => {
   it("is not a double count when the figure as saved is the stronger one alone, and says which", () => {
     expect(overcountOf(fig(1000, 1000, 773))).toEqual({ kind: "stronger", stronger: 0 });
     expect(overcountOf(fig(1000, 954, 1000))).toEqual({ kind: "stronger", stronger: 1 });
-    expect(conflictConsequence(pair(), fig(1000, 954, 1000))).toBe("The engine already counts only Soliskin Vitality when both are on, so no figure reads too high.");
+    expect(conflictConsequence(pair(), fig(1000, 954, 1000))).toBe("The calculator already counts only Soliskin Vitality when both are on, so no figure reads too high.");
     // a rounding-sized gap is no double count
     expect(overcountOf(fig(1_000_000, 999_900, 900_000)).kind).toBe("stronger");
   });
@@ -50,7 +50,7 @@ describe("what a pair does to the figures, read off the figures", () => {
     expect(conflictConsequence(pair(), fig(1000, 1000, 1000))).toMatch(/Neither one changes a figure/);
     expect(overcountOf(null).kind).toBe("unknown");
     expect(overcountOf({ id: "x", rotation: null, team: null, teamNote: null }).kind).toBe("unknown");
-    expect(conflictConsequence(pair(), null)).toBe("If the engine counts both, Sigrika's figures read too high.");
+    expect(conflictConsequence(pair(), null)).toBe("If the calculator counts both, Sigrika's figures read too high.");
   });
 
   it("words a saved build that is not in use as that", () => {

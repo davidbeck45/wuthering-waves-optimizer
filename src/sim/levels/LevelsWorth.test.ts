@@ -36,7 +36,7 @@ describe("What each level is worth, the section", () => {
     expect(w.find("h3").text()).toBe("What each level is worth");
     expect(w.find("[data-test-levels-intro]").text()).toBe("What each level-up still open adds to damage on Jiyan's build, and what it costs.");
     await settled(w, "[data-test-levels-waiting]");
-    expect(w.find("[data-test-levels-waiting]").text()).toBe("Waiting for the roster to be scored…");
+    expect(w.find("[data-test-levels-waiting]").text()).toBe("Waiting for your resonators to be scored");
     expect(w.find("[data-test-levels-rows]").exists()).toBe(false);
     // the roster is in: the steps follow
     await w.setProps({ scoring: false });

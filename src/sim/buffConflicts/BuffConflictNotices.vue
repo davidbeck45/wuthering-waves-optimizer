@@ -67,9 +67,9 @@
         <template v-else>Nothing has been changed. Switch to that build in the calculator to turn one of them off there.</template>
       </p>
       <div class="bcn-actions">
-        <button type="button" class="btn btn-sm btn-primary" :data-test-buff-conflict-open="v.conflict.characterId" @click="open(v.conflict)">Open {{ shortOf(v.conflict) }}'s {{ screenWord(v.conflict) }} in the calculator</button>
+        <button type="button" class="plus-btn plus-btn--primary" :data-test-buff-conflict-open="v.conflict.characterId" @click="open(v.conflict)">Open {{ shortOf(v.conflict) }}'s {{ screenWord(v.conflict) }} in the calculator</button>
         <template v-if="v.conflict.active">
-          <button v-for="i in SIDES" :key="i" type="button" class="btn btn-sm btn-outline" :disabled="busy" :data-test-buff-conflict-keep="i" @click="keep(v.conflict, i)">Keep only {{ sideLabels(v.conflict)[i] }}</button>
+          <button v-for="i in SIDES" :key="i" type="button" class="plus-btn" :disabled="busy" :data-test-buff-conflict-keep="i" @click="keep(v.conflict, i)">Keep only {{ sideLabels(v.conflict)[i] }}</button>
         </template>
       </div>
       </component>

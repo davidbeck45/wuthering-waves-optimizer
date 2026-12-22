@@ -78,7 +78,7 @@ describe("buffs that cannot be on together", () => {
     // Brant's pair moves no figure: one quiet line, folded, no warning card
     cy.get('[data-test-buff-conflict="Brant"]').should("not.exist");
     cy.get("[data-test-buff-conflicts-quiet]").should("contain.text", "1 more pair of buffs on together that move no figure").find("summary").click();
-    cy.get('[data-test-buff-conflict-quiet="Brant"]').should("contain.text", "The engine already counts only").and("contain.text", "so no figure reads too high");
+    cy.get('[data-test-buff-conflict-quiet="Brant"]').should("contain.text", "The calculator already counts only").and("contain.text", "so no figure reads too high");
 
     // working the figures out changed nothing
     cy.window().then((win) => {
