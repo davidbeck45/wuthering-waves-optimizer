@@ -52,6 +52,16 @@ describe("the calculator's remembered place", () => {
     expect(second.panel.scrollTop).toBe(640);
   });
 
+  it("still knows the scroll when the calculator is thrown away and mounted again at once", async () => {
+    sessionStorage.setItem(PLACE_KEY, JSON.stringify({ screen: "echoes", character: "Zani", page: 0, panel: 640 }));
+    await mount();
+    leave();
+    document.body.innerHTML = "";
+    const { panel } = await mount();
+    await wait(120);
+    expect(panel.scrollTop).toBe(640);
+  });
+
   it("starts the section at its top for another character", async () => {
     sessionStorage.setItem(PLACE_KEY, JSON.stringify({ screen: "echoes", character: "Aemeath", page: 0, panel: 640 }));
     const { cur, panel } = await mount();

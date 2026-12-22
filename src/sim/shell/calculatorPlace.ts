@@ -77,7 +77,9 @@ export function useCalculatorPlace(changeScreen: (screen: string) => void, curSc
   const restoreScroll = (to: CalculatorPlace): void => {
     if (!to.page && !to.panel) return;
     const since = Date.now();
+    // kept on record while it is put back: the calculator mounts twice after a visit, and the second one reads it too
     Object.assign(place, { page: to.page, panel: to.panel });
+    save();
     restoring = setInterval(() => {
       const panel = document.querySelector(PANEL);
       if (to.page) window.scrollTo({ top: to.page, behavior: "instant" });
