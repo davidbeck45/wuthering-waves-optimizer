@@ -39,12 +39,12 @@ export const TAG_LABELS: Record<WhatsNewTag, string> = {
 export const WHATS_NEW: readonly WhatsNewEntry[] = [
   // ==== ADD NEW ENTRIES HERE, newest first (one block per release day, format in the header above) ====
 
-  // ---- 2026-12-21
+  // ---- 2026-12-22 (built 2026-12-21, shipped with batches 26 to 30)
   //      Batch 31 (David: "run a full improvement sweep and make the app more professional with better everything"): the
-  //      whole site a second time. No figure changed. If it ships on another day, these entries take that day's date.
+  //      whole site a second time. No figure changed.
   {
     id: "account-says-what-next",
-    date: "2026-12-21",
+    date: "2026-12-22",
     title: "My account says what to do next",
     text: "Your best team comes first, then one next step with the button that does it. Everything that wants a look stands in one short list below, and the same three resonators with several rotations are one row.",
     where: "Tools+ menu › My account",
@@ -53,7 +53,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "tools-plus-one-shape",
-    date: "2026-12-21",
+    date: "2026-12-22",
     title: "Every Tools+ page has the same shape",
     text: "The page's name and how fresh its figures are stand in the same place everywhere, then the answer, then the list. On a phone the filters are folded and every button is easy to hit, and text reads on all nine themes.",
     where: "Every page in the Tools+ menu",
@@ -62,7 +62,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "team-figures-sooner",
-    date: "2026-12-21",
+    date: "2026-12-22",
     title: "Rankings, the Matrix plan and the Tower check finish sooner",
     text: "They share the work out inside your device. In a test on a computer with a full account, the first ranking took 3 seconds instead of 7, ranking again 1 instead of 5, the Matrix plan 5 instead of 12 and the Tower check 10 instead of 16. A phone takes longer, before and now.",
     where: "Tools+ menu › My roster rankings › Rank again",
@@ -71,7 +71,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "work-goes-on",
-    date: "2026-12-21",
+    date: "2026-12-22",
     title: "Long calculations go on while you look at another page",
     text: "Start the Matrix plan, the Tower check, My roster rankings, My account's scores or Weapon value, and leave: the work goes on, and coming back picks it up. After a change to your builds, your last figures stay on screen until the new ones are in.",
     where: "Tools+ menu › Matrix plan",
@@ -80,7 +80,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "rankings-one-screen",
-    date: "2026-12-21",
+    date: "2026-12-22",
     title: "Team rankings: the whole table on one screen",
     text: "The table fits a normal computer window without scrolling sideways, its account settings take one row, and one press runs every team on your own echoes. If you change your account while a team is open, that team is worked out again instead of closing. Pressing Team rankings in the menu while it is open no longer switches to Riley's tiers.",
     where: "Tools+ menu › Team rankings › Use my echoes",
@@ -89,7 +89,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "build-any-three",
-    date: "2026-12-21",
+    date: "2026-12-22",
     title: "Build my team starts from any three resonators",
     text: "Pick three, or one of your saved teams. The result says first how many of the five echoes change for each of them, and why, when a build that reads lower is still the better one to wear. Nothing is saved until you press Save.",
     where: "Tools+ menu › Build my team",
@@ -98,7 +98,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "wastes-own-teams",
-    date: "2026-12-21",
+    date: "2026-12-22",
     title: "Whimpering Wastes lists your own teams for each half",
     text: "Up to three of your ranked teams whose main DPS does not deal the attribute most enemies there resist, with a link to the cue card where there is one. It goes by attribute only: the game's data has no HP or resistances for this mode.",
     where: "Tools+ menu › Whimpering Wastes",
@@ -107,7 +107,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "tower-opens-on-crests",
-    date: "2026-12-21",
+    date: "2026-12-22",
     title: "The Tower page opens on your crests",
     text: "How many crests your teams can reach and which team goes to which stage come first; the floors are one press away. On a phone the page is less than half as long.",
     where: "Tools+ menu › Tower of Adversity",
@@ -116,7 +116,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "energy-check-shorter",
-    date: "2026-12-21",
+    date: "2026-12-22",
     title: "Energy check says who is short, and by how many rolls",
     text: "A team with nothing to fix is one line. The others open on the resonator who is short, how much, and the button that re-gears them.",
     where: "Tools+ menu › Energy check",
@@ -125,7 +125,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "calculator-right-from-start",
-    date: "2026-12-21",
+    date: "2026-12-22",
     title: "The calculator opens on the right damage, where you left it",
     text: "It no longer shows a wrong figure first and counts up to the real one, and it opens on the section you left, scrolled to where you were. Reset on an echo asks first.",
     where: "Calculator",
@@ -134,7 +134,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "calculator-shorter-phone",
-    date: "2026-12-21",
+    date: "2026-12-22",
     title: "The calculator's Character section is half as long on a phone",
     text: "Long skill and buff texts are cut to a few lines with Show all. Coloured words, labels and stars are readable on the light themes too, and the phone's Back button closes an open sheet instead of leaving the page.",
     where: "Calculator › Character, on a phone",
@@ -143,7 +143,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "echo-lab-answer-first",
-    date: "2026-12-21",
+    date: "2026-12-22",
     title: "Echo Lab opens with its answer",
     text: "How many echoes are worth equipping, still to level, spare, or can be fed: press a number to see them. The list can start with your newest echoes, and the inventory says what the echo you just added is good for. On a phone, Echo Lab and Echo plan show the first rows and keep the rest one press away.",
     where: "Tools+ menu › Echo Lab",
@@ -152,7 +152,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "today-four-clocks",
-    date: "2026-12-21",
+    date: "2026-12-22",
     title: "Today starts with four clocks",
     text: "The daily and the weekly reset, your Waveplates and what ends next are at the top, in your device's clock format.",
     where: "Tools+ menu › Today",
@@ -161,7 +161,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "search-knows-more",
-    date: "2026-12-21",
+    date: "2026-12-22",
     title: "Search knows your last pages and more of your words",
     text: "It opens with the pages you used last, shows one line per result, and finds pages by the words players use for them. The question to Ask Claude comes last.",
     where: "The search button, or Ctrl K",
@@ -170,7 +170,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "roster-value-answer",
-    date: "2026-12-21",
+    date: "2026-12-22",
     title: "Roster value opens on who would add the most",
     text: "The three resonators who would add most to your account and the three you would miss most, each with their best team and a link to their brief. Once you press My account, it stays on your account while you look at other pages. On a phone, the settings are under Options.",
     where: "Tools+ menu › Roster value",
@@ -179,7 +179,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "weapon-value-one-answer",
-    date: "2026-12-21",
+    date: "2026-12-22",
     title: "Weapon value names the one copy that adds most",
     text: "The weapon copy that adds most to your account stands first, and the list no longer reshuffles while it scores.",
     where: "Tools+ menu › Weapon value",
@@ -188,7 +188,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "briefs-in-order",
-    date: "2026-12-21",
+    date: "2026-12-22",
     title: "Resonator briefs read in order",
     text: "Role, how to play, builds, teams, sequences, investment, with a list of the parts beside it. Buff finder asks for your resonator first and shows each buff as one row.",
     where: "Tools+ menu › Resonator briefs",
@@ -197,7 +197,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "is-my-account-safe",
-    date: "2026-12-21",
+    date: "2026-12-22",
     title: "Backups says first whether your account is safe",
     text: "One sentence says when a copy last left this browser, with the button that makes one. Build history is a dated list of what changed in each version.",
     where: "Tools+ menu › Backups",
@@ -206,7 +206,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "inventory-folded-filters",
-    date: "2026-12-21",
+    date: "2026-12-22",
     title: "Inventory and Teams start with your echoes and teams",
     text: "The filters stay folded until you open them, and the site remembers your choice. The inventory's search box keeps up with your typing.",
     where: "Inventory",
@@ -215,7 +215,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "pages-left-early",
-    date: "2026-12-21",
+    date: "2026-12-22",
     title: "Team rankings, Tier list and Roster value survive a quick look",
     text: "Leaving one of them in its first moment could leave it broken until you reloaded the page. It opens again now.",
     where: "Tools+ menu › Tier list",
@@ -224,7 +224,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "errors-that-help",
-    date: "2026-12-21",
+    date: "2026-12-22",
     title: "When something fails, the page says so and stays usable",
     text: "One team that could not be worked out hid the whole of Team rankings. It is a small card now, with Reload and Close, over a list you can still use. When a page's files do not arrive, it says that instead of loading for ever.",
     where: "Tools+ menu › Team rankings",
@@ -233,7 +233,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "quick-switch-keeps-rotation",
-    date: "2026-12-21",
+    date: "2026-12-22",
     title: "Quick switches between resonators keep the right damage",
     text: "Going through a few resonators and back could leave the calculator on the damage of one skill, in place of the rotation's, until you reloaded the page. And when a weapon's data cannot load, the calculator says that its damage is missing.",
     where: "Calculator",
@@ -242,7 +242,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "weapon-preview-fits",
-    date: "2026-12-21",
+    date: "2026-12-22",
     title: "The weapon preview fits a phone",
     text: "What you see after pressing a weapon's name was cut off at the right edge, the change in damage included. Everything is in one column now.",
     where: "Calculator › Weapon › Browse Weapons › a weapon's name, on a phone",
@@ -251,7 +251,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "two-tabs-agree",
-    date: "2026-12-21",
+    date: "2026-12-22",
     title: "Two open tabs no longer undo each other",
     text: "Ticks on Echo plan, Tower clears, Matrix pins, Waveplates and saved views changed in one tab show in the other, and the other no longer writes its old copy over them.",
     where: "Any Tools+ page, open twice",
@@ -260,7 +260,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "convene-keeps-amounts",
-    date: "2026-12-21",
+    date: "2026-12-22",
     title: "Convene keeps the amounts you typed",
     text: "The odds page remembers your Astrite and wishes, and a very large amount no longer freezes it. Between two banners the Pull advisor points you to Roster value.",
     where: "Convene",
@@ -269,7 +269,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "scanned-rows-stay",
-    date: "2026-12-21",
+    date: "2026-12-22",
     title: "Echoes read from screenshots wait for you",
     text: "They stay in the importer until you add them, also when you close it or go to another page. A photo counts as imported only once its echo is saved.",
     where: "Inventory › Import echoes › Phone screenshots (batch)",
@@ -278,7 +278,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "pages-load-less",
-    date: "2026-12-21",
+    date: "2026-12-22",
     title: "Pages load less",
     text: "Coming back to the site could fetch 8.8 MB of pictures for a news window that stayed closed. They load only when you open that window now.",
     where: "Every page",
@@ -286,12 +286,12 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
     tag: "faster",
   },
 
-  // ---- 2026-12-20
-  //      Batch 30 (wuwa_calc d8369cf, his last commit under the ISC licence, + Ryan's languages, sign-in and assistant
-  //      (both off on Tools+) and #764 to #823). If it ships on another day, these entries take that day's date.
+  // ---- 2026-12-22 (built 2026-12-20, shipped with batch 31)
+  //      Batch 30 (wuwa_calc d8369cf, the last commit under the ISC licence, + Ryan's languages, sign-in and assistant
+  //      (both off on Tools+) and #764 to #823).
   {
     id: "calculator-languages-plus-english",
-    date: "2026-12-20",
+    date: "2026-12-22",
     title: "The calculator speaks eight languages; Tools+ pages stay in English",
     text: "The calculator, the inventory, Teams and Settings can now be shown in Simplified or Traditional Chinese, Japanese, Korean, German, French or Spanish. The Tools+ pages are still written in English only. Your builds and your numbers are the same in every language.",
     where: "The Language button in the side rail, or More on a phone",
@@ -300,7 +300,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "stock-rotations-d8369cf",
-    date: "2026-12-20",
+    date: "2026-12-22",
     title: "Stock rotations follow wuwa_calc's update of December 10",
     text: "The stock teams with Phrolova and Qiuyuan read 4 to 10% lower. Most of it is Qiuyuan's Bamboo's Shade, which now counts only for the resonator on the field, as the game's text says, so Hecate's hits from off the field lose it; some of these teams also play a slightly different loop. Ciaccona's stock builds can wear Reminiscence: Fleurdelys, and Cartethyia's best team gains about 2%.",
     where: "Calculator › Rotation presets, or a resonator's brief",
@@ -309,7 +309,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "sync-teams-rover-you-play",
-    date: "2026-12-20",
+    date: "2026-12-22",
     title: "Sync my teams uses the Rover you play",
     text: "A team saved before mid-November could name the other Rover, one your account has no build for, so that slot was scored without a weapon or echoes and the team read low. Sync my teams now puts the team on the Rover you play. Press it once to repair such a team; Undo puts the old one back.",
     where: "Tools+ menu › Team rankings › Sync my teams",
@@ -318,7 +318,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "rankings-moved-team-links",
-    date: "2026-12-20",
+    date: "2026-12-22",
     title: "Older Team rankings links still open their team",
     text: "wuwa_calc has moved 17 of the teams you can open to another rotation since the links you may have saved were made, eight of Phrolova's and nine of Chisa with Cartethyia. A link, a pin or a saved view made before that still opens the team, with today's rotation and figures.",
     where: "Tools+ menu › Team rankings › Views, or any older link",
@@ -326,11 +326,11 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
     tag: "better",
   },
 
-  // ---- 2026-12-08
-  //      Batch 26 (wuwa_calc 2aeccb8 + Ryan's #757 to #762). If it ships on another day, these three take that day's date.
+  // ---- 2026-12-22 (built 2026-12-08, shipped with batch 31)
+  //      Batch 26 (wuwa_calc 2aeccb8 + Ryan's #757 to #762): the first three. Batch 27: the last two.
   {
     id: "rankings-bare-role-chips",
-    date: "2026-12-08",
+    date: "2026-12-22",
     title: "Team rankings: a filter chip is just the resonator",
     text: "wuwa_calc changed how its table filters: a Main DPS, With (sub) or Without chip now names the resonator alone and stays as you set it when you change tier, and a build can be hidden from the table's menu. Links and saved views from before still open the same teams.",
     where: "Tools+ menu › Team rankings › the chip row",
@@ -339,7 +339,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "wuwa-calc-energy-note",
-    date: "2026-12-08",
+    date: "2026-12-22",
     title: "A note when wuwa_calc finds a team short of Energy",
     text: "wuwa_calc now keeps a team whose member falls short of Energy Regen and says so, where it used to drop the team. The Matrix plan, Build a team, the Tower check and the cue card show that note under the team. For Shorekeeper it says what is asked (240% Energy Regen on the character screen) and that the Energy bar itself still fills.",
     where: "Tools+ menu › Matrix plan › a Shorekeeper team",
@@ -348,7 +348,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "stock-rotations-2aeccb8",
-    date: "2026-12-08",
+    date: "2026-12-22",
     title: "Stock rotations follow wuwa_calc's retimed kits",
     text: "Cartethyia, Chisa, Aero Rover and two dozen smaller kits were retimed in wuwa_calc, so the stock rotations, the team presets and the resonator briefs were rebuilt from it. A brief now lists only the main-stat layouts a build can name.",
     where: "Calculator › Rotation presets, or a resonator's brief",
@@ -357,7 +357,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "tier-board-boxes-width",
-    date: "2026-12-08",
+    date: "2026-12-22",
     title: "Tier list: the boxes above the board are readable",
     text: "On a narrow computer window the Settings and Tierlist boxes above the Board, or above the Table after switching to it, were squeezed to a word per line, a long column down the middle of the page. They now stand at their normal width.",
     where: "Tools+ menu › Tier list",
@@ -366,13 +366,15 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "rankings-pickers-on-top",
-    date: "2026-12-08",
+    date: "2026-12-22",
     title: "Team rankings: the pickers open on top",
     text: "On a computer window too narrow for the filters beside the table, the Settings box and the search drew over the Main DPS, With and Without pickers, Views and How to read. They now open on top, and the Settings box keeps its own width with the search beside it instead of spreading across the page.",
     where: "Tools+ menu › Team rankings › Main DPS +",
     link: "/rankings",
     tag: "fix",
   },
+
+  // ---- 2026-12-08
   {
     id: "rankings-stuck-loading-box",
     date: "2026-12-08",
