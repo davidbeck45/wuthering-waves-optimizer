@@ -55,7 +55,7 @@
                   <div v-else class="plan-team">{{ teamLabel(stageOf(f.id)!.members, mainOf(f.id)) }}</div>
                   <div class="text-[0.75rem] opacity-70 truncate max-sm:hidden">{{ stageNote(f.id) }}</div>
                 </div>
-                <div class="sm:hidden flex-1 min-w-0 text-right text-[0.7rem] opacity-70 truncate" data-test-toa-stage-note>{{ stageNote(f.id) }}</div>
+                <div class="sm:hidden flex-1 min-w-0 text-right tabular-nums text-[0.7rem] opacity-70 truncate" data-test-toa-stage-note>{{ stageNote(f.id) }}</div>
               </template>
               <div v-else class="min-w-0 flex-1 text-sm opacity-60">{{ f.hp ? "no team left with the Vigor" : "nobody left with the Vigor" }}</div>
               <div class="shrink-0 flex flex-col items-end leading-tight">
@@ -174,7 +174,7 @@ const vigorLeft = computed(() => {
 const stageNote = (id: string): string => {
   const s = stageOf(id);
   if (!s) return "";
-  if (s.timed) return `in ${clockText(s.option?.seconds ?? null)}`;
+  if (s.timed) return clockText(s.option?.seconds ?? null);
   return `any spare team${s.shortHanded ? ", short-handed" : ""}`;
 };
 const goalsOf = computed(() => new Map(props.season.towers.flatMap((t) => t.floors.map((f) => [f.id, f.goals] as const))));
@@ -248,6 +248,12 @@ const paceHelp = "Scales each team's time by your own logged clear; teams withou
 }
 a.plan-team {
   min-height: 1.5rem;
+}
+/* the kill time keeps its room beside the stars at 360 px and 130 % text */
+@media (max-width: 479.98px) {
+  .plan-tower {
+    padding: 0.75rem;
+  }
 }
 .plan-folds {
   display: grid;

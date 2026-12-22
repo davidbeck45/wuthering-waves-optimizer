@@ -285,8 +285,13 @@ describe("Matrix plan (/matrix)", () => {
     const count = () => cy.get("[data-test-matrix-progress] [role=progressbar]", SOLVE).should(($b) => expect(Number($b.attr("aria-valuenow"))).to.be.at.least(13)).then(($b) => Number($b.attr("aria-valuenow")));
     count().then((before) => {
       cy.get("[data-test-matrix-sofar-team]").should("have.length.at.least", 1);
-      cy.get('[data-test-next-links] a[href="/roster-value"]').click();
-      cy.location("pathname").should("eq", "/roster-value");
+      cy.get('[data-test-matrix-sofar]').should("contain.text", "Not the plan yet");
+      // a page of this app: /roster-value is Riley's, and leaving it while its code still loads throws there
+      cy.window().then((win) => win.document.querySelector("#app")).then(($app) => {
+        const router = ($app as unknown as { __vue_app__: { config: { globalProperties: { $router: { push(to: string): Promise<unknown> } } } } }).__vue_app__.config.globalProperties.$router;
+        return router.push("/kit").then(() => null);
+      });
+      cy.location("pathname").should("eq", "/kit");
       cy.get("[data-test-matrix]").should("not.exist");
       cy.go("back");
       cy.get("[data-test-matrix]").should("exist");
@@ -411,8 +416,8 @@ describe("Matrix plan (/matrix)", () => {
         const targets = Array.from(doc.querySelectorAll<HTMLElement>(controls)).filter((el) => el.getClientRects().length);
         expect(targets.length, "controls measured").to.be.at.least(20);
         // the laid-out height: a button that has just appeared is drawn at 95 % for a quarter second (daisyUI's pop)
-        // the kit's own button is 36 px for a mouse, which is what Cypress is, and 44 under a finger (ui.css, pointer: coarse)
-        for (const el of targets) expect(el.offsetHeight, `${(el.getAttribute("aria-label") ?? el.textContent ?? "").trim().slice(0, 30)}: target height`).to.be.at.least(el.matches(".plus-btn") ? 36 : 40);
+        // the kit's own button is 36 px and its switch 32 px for a mouse, which is what Cypress is, and both 44 under a finger (ui.css, pointer: coarse)
+        for (const el of targets) expect(el.offsetHeight, `${(el.getAttribute("aria-label") ?? el.textContent ?? "").trim().slice(0, 30)}: target height`).to.be.at.least(el.matches(".plus-btn") ? 36 : el.matches(".plus-seg__item") ? 32 : 40);
         // the phone header names the page, so the H1 is for screen readers only
         expect(doc.querySelector("[data-test-matrix] > header h1")!.getBoundingClientRect().width, "the H1 the header repeats").to.be.at.most(1);
       });
