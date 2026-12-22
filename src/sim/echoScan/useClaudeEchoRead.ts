@@ -138,7 +138,7 @@ export function useClaudeEchoRead(options: ClaudeEchoReadOptions) {
     fill(reader, item, first, ocr, result.echoes.length);
     if (!rest.length) return;
     const children = rest.map((read) => {
-      const child = newScanItem({ file: item.photo ? null : item.file, photo: item.photo, name: read.record.file, parentId: item.id, thumb: item.thumb, size: item.size });
+      const child = newScanItem({ file: item.photo ? null : item.file, photo: item.photo, albumKey: item.albumKey, name: read.record.file, parentId: item.id, thumb: item.thumb, size: item.size });
       fill(reader, child, read, null, result.echoes.length);
       return child;
     });

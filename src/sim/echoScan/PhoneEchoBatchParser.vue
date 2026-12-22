@@ -329,13 +329,32 @@
 
 <script setup lang="ts">
 // Wuthering Tools+: batch import of echoes from phone screenshots (see phoneEchoScan.ts).
-import { computed, reactive, ref } from "vue";
+import { computed, onMounted, reactive, ref } from "vue";
 import "../phone-tables.css";
 import { mainEchoesData } from "../../echoes/index";
 import { echoSetLabelMap, statsTable } from "../../echoes/stats";
 import { useAiSettings } from "../ai/aiSettings";
 import { formatUsd } from "../ai/pricing";
 import { newScanItem, type AlbumPhoto, type ScanItem } from "./batchItems";
+import {
+  album,
+  albumKeyOf,
+  albumUrl,
+  clearRows,
+  currentStep,
+  endImport,
+  expectSaves,
+  guardUnload,
+  importedIds,
+  includeImported,
+  isScanning,
+  items,
+  loadImportedIds,
+  progress,
+  rememberImported,
+  saveImportedIds,
+  type AlbumInfo,
+} from "./batchSession";
 import { VISION_OUTPUT_TOKENS, VISION_PROMPT_TOKENS, estimateVisionCost } from "./claudeVisionCost";
 import { EchoImageMatcher } from "./imageMatch";
 import { EchoOcr, PSM } from "./ocr";
@@ -358,57 +377,31 @@ import {
 } from "./phoneEchoScan";
 import { useClaudeEchoRead } from "./useClaudeEchoRead";
 import { useConfirm } from "../../composables/useConfirm";
-
-interface AlbumInfo {
-  albumId: string | null;
-  resolvedUrl: string;
-  photos: AlbumPhoto[];
-}
+import { mapParsedEchoes } from "../../echoes/parsedEchoMapping";
+import { useInventoryStore } from "../../stores/inventory";
+import { buildIdentityKeySet, getEchoIdentityKey } from "../../utils/echoIdentity";
 
 const emit = defineEmits<{
   "echoes-parsed": [echoes: ParsedEchoForImporter[], saveToInventory: boolean];
 }>();
 
-const items = ref<ScanItem[]>([]);
-const isScanning = ref(false);
+// the rows, the album and a running scan are batchSession.ts's: Ryan's importer unmounts this component for the duplicate
+// review, and a player may leave the page. Mounted again after a review, the import it was part of is over.
+const inventoryStore = useInventoryStore();
+onMounted(endImport);
+guardUnload();
 // batch 21 (inventory-15): Ryan's Discord-bot importer, folded on a phone until asked
 const discordOpen = ref(false);
-const progress = ref({ done: 0, total: 0 });
-const currentStep = ref("");
 
 // ---- Google Photos album: the site's own API fetches the share page and the photos (same-origin), and the
 // photos already imported from an album are remembered per browser so later runs take only the new ones.
-const ALBUM_MEMORY_KEY = "wuthering-tools-plus.echoScan.albums";
-const albumUrl = ref("");
-const album = ref<AlbumInfo | null>(null);
 const albumError = ref<string | null>(null);
 const isLoadingAlbum = ref(false);
-const includeImported = ref(false);
-const importedIds = ref<Set<string>>(new Set());
 
-const albumKey = computed(() => album.value?.albumId ?? album.value?.resolvedUrl ?? null);
+const albumKey = computed(() => albumKeyOf(album.value));
 const albumImportedCount = computed(() => (album.value ? album.value.photos.filter((photo) => importedIds.value.has(photo.id)).length : 0));
 const albumNewPhotos = computed(() => (album.value ? album.value.photos.filter((photo) => !importedIds.value.has(photo.id)) : []));
 const albumPhotosToScan = computed(() => (includeImported.value ? (album.value?.photos ?? []) : albumNewPhotos.value));
-
-function loadImportedIds(key: string): Set<string> {
-  try {
-    const all = JSON.parse(localStorage.getItem(ALBUM_MEMORY_KEY) ?? "{}") as Record<string, { photoIds?: string[] }>;
-    return new Set(all[key]?.photoIds ?? []);
-  } catch {
-    return new Set();
-  }
-}
-
-function saveImportedIds(key: string, ids: Set<string>): void {
-  try {
-    const all = JSON.parse(localStorage.getItem(ALBUM_MEMORY_KEY) ?? "{}") as Record<string, unknown>;
-    all[key] = { photoIds: [...ids], updatedAt: new Date().toISOString() };
-    localStorage.setItem(ALBUM_MEMORY_KEY, JSON.stringify(all));
-  } catch {
-    /* storage may be unavailable; the memory is a convenience */
-  }
-}
 
 async function loadAlbum(): Promise<void> {
   const url = albumUrl.value.trim();
@@ -441,22 +434,13 @@ async function scanAlbum(): Promise<void> {
   const photos = albumPhotosToScan.value;
   for (const photo of photos) {
     const position = album.value.photos.indexOf(photo) + 1;
-    items.value.push(newScanItem({ file: null, photo, name: `album photo ${position}` }));
+    items.value.push(newScanItem({ file: null, photo, albumKey: albumKey.value, name: `album photo ${position}` }));
   }
   await scanAll();
 }
 
-function rememberImported(photoIds: string[]): void {
-  const key = albumKey.value;
-  if (!key || !photoIds.length) return;
-  const next = new Set(importedIds.value);
-  for (const id of photoIds) next.add(id);
-  importedIds.value = next;
-  saveImportedIds(key, next);
-}
-
 function markAlbumImported(): void {
-  if (album.value) rememberImported(album.value.photos.map((photo) => photo.id));
+  if (album.value) rememberImported(album.value.photos.map((photo) => photo.id), albumKey.value);
 }
 
 function forgetAlbum(): void {
@@ -561,8 +545,7 @@ function onFilesChosen(event: Event): void {
 }
 
 function clearAll(): void {
-  items.value = [];
-  progress.value = { done: 0, total: 0 };
+  clearRows();
 }
 
 function onEchoChanged(item: ScanItem): void {
@@ -744,7 +727,16 @@ function addToInventory(): void {
   const included = items.value.filter((item) => item.include && item.record);
   const echoes = included.map((item) => toParsedEcho(item.record as ScanRecord));
   if (!echoes.length) return;
-  rememberImported(included.flatMap((item) => (item.photo ? [item.photo.id] : [])));
+  // each row leaves the table, and its photo counts as imported, when the inventory saves its echo: a review of
+  // duplicates may come first, and Cancel there brings the player back to these rows
+  const mapped = mapParsedEchoes(echoes, true);
+  const keyOf = (echo: unknown): string => getEchoIdentityKey(echo as Parameters<typeof getEchoIdentityKey>[0]);
+  expectSaves(
+    included.map((item, i) => ({ itemId: item.id, key: keyOf(mapped[i]) })),
+    inventoryStore,
+    keyOf,
+    (key) => buildIdentityKeySet(inventoryStore.echoes).has(key),
+  );
   emit("echoes-parsed", echoes, true);
 }
 </script>

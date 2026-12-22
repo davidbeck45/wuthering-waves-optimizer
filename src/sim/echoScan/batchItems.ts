@@ -29,6 +29,8 @@ export interface ScanItem {
   file: File | null;
   /** set when the item came from a Google Photos album */
   photo?: AlbumPhoto;
+  /** the album that photo is from (batchSession.ts remembers imported photos per album) */
+  albumKey?: string | null;
   name: string;
   status: ScanStatus;
   record: ScanRecord | null;
