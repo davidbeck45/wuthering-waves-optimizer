@@ -232,11 +232,14 @@ button.en-card__head:focus-visible {
 .en-card__foot {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end; /* on the links' last line: centred, it floated between two rows of them */
   gap: 0.4rem 0.75rem;
   justify-content: flex-end;
   padding: 0.5rem 1rem 0.6rem;
   border-top: 1px solid oklch(var(--bc) / 0.06);
+}
+.en-card__foot > :last-child {
+  min-height: 2.25rem;
 }
 .en-member + .en-member {
   border-top: 1px solid oklch(var(--bc) / 0.06);

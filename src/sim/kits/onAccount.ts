@@ -144,10 +144,10 @@ export function onAccountOf(input: OnAccountInput): OnAccount {
   // the tools that take this one character (account/characterLinks.ts, shared with the /account drawer); Team buffs
   // has its own line in the role section, against their damage mix
   links.push(...characterLinks(key, owned, { team: play?.keys, omit: ["buffs"] }));
-  links.push({ id: "echo-plan", label: "Echo plan", why: "which echoes to lock and discard for your roster", to: "/echo-plan" });
+  links.push({ id: "echo-plan", label: "Echo plan", why: "Which echoes to lock and discard for your roster", to: "/echo-plan" });
   // no ranking saved for the account as it is now: the page that scores one. With a ranking that simply has no team of
   // theirs, scoring again would change nothing, so the link is not offered as the way to get a figure
-  if (rankedTeams === null) links.push({ id: "rank", label: "Rank my teams", why: "scores every team you can field on your own builds", to: "/my-rankings" });
+  if (rankedTeams === null) links.push({ id: "rank", label: "Rank my teams", why: "Scores every team you can field on your own builds", to: "/my-rankings" });
 
   return { key, owned, free, sequence, weapon: owned ? mine!.weapon : null, refinement: owned ? mine!.refinement : 1, nearest: near, team, wanted, ifPulled, ranked, hasRanking: rankedTeams !== null, play, next, passed, firstLoop: kit.loadouts.length ? Math.min(...kit.loadouts.map((l) => l.minSequence)) : 0, links };
 }

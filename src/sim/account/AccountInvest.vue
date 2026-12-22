@@ -354,6 +354,7 @@ function rowTitle(item: InvestItem): string {
   text-overflow: ellipsis;
 }
 .inv-tag--sequence {
+  color: oklch(var(--bc)); /* 4.16 : 1 at 85 % on the gold in dark */
   background: rgb(232 180 76 / 0.18);
 }
 .inv-tag--refine,

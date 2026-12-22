@@ -15,11 +15,11 @@ export function runningTargetOf(banners: readonly ConveneBanner[], now: number, 
   return hits[0] ?? null;
 }
 
-/** "15 d left", "7 h left", "ends within the hour" */
+/** "15d left", "7h left", "ends within the hour" */
 export function timeLeftText(endMs: number, now: number): string {
   const left = endMs - now;
-  if (left >= DAY) return `${Math.floor(left / DAY)} d left`;
-  if (left >= HOUR) return `${Math.floor(left / HOUR)} h left`;
+  if (left >= DAY) return `${Math.floor(left / DAY)}d left`;
+  if (left >= HOUR) return `${Math.floor(left / HOUR)}h left`;
   return "ends within the hour";
 }
 

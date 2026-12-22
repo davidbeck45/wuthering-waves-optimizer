@@ -75,3 +75,16 @@
     margin-inline: 0;
   }
 }
+/* a wide screen: the table starts where the header's column starts, not at the window's edge (226 px left of its own
+   title at 1920 px) */
+@media (min-width: 1880px) {
+  .skittle-root:not(.wt-riley-pages):not(.wt-detail) main:not(.stack) {
+    padding-inline-start: calc((100% - var(--plus-page-max)) / 2 + var(--plus-gutter));
+  }
+}
+/* the table's heads in sentence case, as every other table of the app */
+.skittle-root .tgrid .trow.thead .c {
+  font-size: 0.75rem;
+  letter-spacing: 0;
+  text-transform: none;
+}

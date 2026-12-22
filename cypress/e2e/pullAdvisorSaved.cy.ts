@@ -16,8 +16,8 @@ const seed = {
     win.localStorage.setItem("inventory", configOptimizer.data.inventory);
     // The America server, said out loud. A banner ends on its server's clock, and with no saved choice the server is
     // guessed from the browser's time zone (convene/prefs.ts, guessServerRegion). This machine's zone reads as America;
-    // GitHub's runner is on UTC, which reads as Europe, six hours ahead: there the chip below says "13 d left", and
-    // "14 d left" was red on the first run after batch 21's push (2026-12-06). What the page itself saved is kept.
+    // GitHub's runner is on UTC, which reads as Europe, six hours ahead: there the chip below says "13d left", and
+    // "14d left" was red on the first run after batch 21's push (2026-12-06). What the page itself saved is kept.
     const prefs = JSON.parse(win.localStorage.getItem("wtplus:convene:prefs") ?? '{"v":1}');
     win.localStorage.setItem("wtplus:convene:prefs", JSON.stringify({ ...prefs, server: "america" }));
   },
@@ -102,7 +102,7 @@ describe("the Pull advisor keeps its answer", () => {
     cy.intercept("GET", `${NEWS}/ArticleMenu.json`, { body: [] });
     cy.viewport(412, 915);
     cy.visit("/weapons", seed);
-    cy.get("[data-test-weapons-banner-chip]", { timeout: 90000 }).should("have.length", 1).and("have.text", "On banner · 14 d left");
+    cy.get("[data-test-weapons-banner-chip]", { timeout: 90000 }).should("have.length", 1).and("have.text", "On banner · 14d left");
     cy.get("[data-test-weapons-banner-chip]").then(($a) => {
       expect($a[0].getBoundingClientRect().height, "chip height").to.be.at.least(44);
       expect($a[0].getAttribute("href")).to.contain("tab=advisor").and.contain("focus=");

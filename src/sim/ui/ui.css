@@ -52,8 +52,11 @@
   margin-inline: auto;
   padding: 1.25rem var(--plus-gutter) 3rem;
 }
+/* shorter lines, the same left edge: centred on its own, Backups' title stood 208 px right of Build history's, its
+   neighbour in the menu */
 .plus-page--narrow {
   max-width: var(--plus-page-narrow);
+  margin-inline: max(0px, (100% - var(--plus-page-max)) / 2) auto;
 }
 .plus-page--wide {
   max-width: var(--plus-page-wide);
@@ -189,6 +192,22 @@ body:has(.nav-phone-header) .plus-head__title:not(:has(> .plus-h1--keep)) {
 /* Under that header every switch comes first, where a sub-navigation is looked for; the Tab order is unchanged. */
 body:has(.nav-phone-header) .plus-head__nav {
   order: -1;
+}
+/* A tablet or a narrow window (768 to 1023 px): the intro and the page's state and button share one row. With the title
+   gone the actions stood alone at the right end of a row, its left half empty, and the intro took the next one. */
+@media (min-width: 768px) {
+  body:has(.nav-phone-header) .plus-head__sub {
+    order: 1;
+    flex: 1 1 20rem;
+    align-items: center;
+  }
+  body:has(.nav-phone-header) .plus-head__actions {
+    order: 2;
+  }
+  /* what a page puts under its intro (the Tower's seasons, the Wastes' cycle) stays under it */
+  body:has(.nav-phone-header) .plus-head > :not(.plus-head__nav, .plus-head__title, .plus-head__sub, .plus-head__actions) {
+    order: 3;
+  }
 }
 /* On a phone an intro is two lines and a "More": the first screen is for the page's content. */
 @media (max-width: 767.98px) {

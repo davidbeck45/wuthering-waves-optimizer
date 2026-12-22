@@ -15,7 +15,7 @@ import { MIN_PLAN_GAIN, rerolledLines } from "./rerollPick";
 
 // ── names and pictures ──
 
-export const echoName = (key: string | null | undefined): string => (key ? mainEchoesData[key]?.name ?? key : "Unknown echo");
+export const echoName = (key: string | null | undefined): string => (key ? mainEchoesData[key]?.name ?? key : "Blank echo");
 export const echoImage = (key: string | null | undefined): string | null => (key ? mainEchoesData[key]?.image ?? null : null);
 /** A Sonata as the game writes it (Echo plan's `IN_GAME_SET_NAME`: "Sun-sinking Eclipse", not the calculator's
  *  "Havoc Eclipse"), so the feed list reads like the in-game filter; search matches both names (`setNames`). */

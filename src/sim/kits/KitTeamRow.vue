@@ -14,9 +14,9 @@
       </li>
     </ul>
     <p v-if="team.share != null" class="kit-muted">
-      {{ subjectLabel }} deals {{ dpsText(team.share) }} of that ({{ sharePercent }}% of the team's DPS)<template v-if="team.seconds"> · one loop takes {{ team.seconds }} s</template>
+      {{ subjectLabel }} deals {{ dpsText(team.share) }} of that ({{ sharePercent }}% of the team's DPS)<template v-if="team.seconds"> · one loop takes {{ team.seconds }}s</template>
     </p>
-    <p v-else-if="team.seconds" class="kit-muted">One loop takes {{ team.seconds }} s.</p>
+    <p v-else-if="team.seconds" class="kit-muted">One loop takes {{ team.seconds }}s.</p>
     <p v-if="team.insteadOf" class="kit-muted" data-test-kit-team-instead>
       Riley's first pick for {{ flexLabel }}'s slot is {{ team.insteadOf }}, who is not in this app yet: this is the next best.
     </p>

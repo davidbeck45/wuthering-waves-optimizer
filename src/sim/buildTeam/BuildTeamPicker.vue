@@ -17,7 +17,7 @@
             <PresetNameLabel :name="t.name" :owned="owned" :max-chips="2" />
             <span class="bt-picker__meta">
               <template v-if="t.id === last"><b data-test-build-team-last>Last opened</b> · </template>{{ t.actions ? `${t.actions} actions` : "no rotation yet" }}
-              <template v-if="t.unready.length"> · <span class="text-warning">not set up: {{ t.unready.map(characterDisplayName).join(", ") }}</span></template>
+              <template v-if="t.unready.length"> · <span class="text-warning">not set up: {{ t.unready.map(characterShortName).join(", ") }}</span></template>
             </span>
           </span>
           <span class="bt-picker__go" aria-hidden="true">
@@ -35,7 +35,7 @@ import { computed } from "vue";
 import SectionHead from "../ui/SectionHead.vue";
 import TeamFaces from "../ui/TeamFaces.vue";
 import PresetNameLabel from "../display/PresetNameLabel.vue";
-import { characterDisplayName } from "../display/names";
+import { characterShortName } from "../display/names";
 import { lastOpenedTeam } from "./useBuildTeam";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */

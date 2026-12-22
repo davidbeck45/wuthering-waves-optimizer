@@ -169,6 +169,15 @@ html[data-theme-style="light"] .ep-badge--thrown {
   .ep-setup {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  /* the same height for both, whatever each holds (45 px beside 62) */
+  .ep-setup > details:not([open]),
+  .ep-setup > section > button[aria-expanded="false"] {
+    box-sizing: border-box;
+    min-height: 4rem;
+  }
+  .ep-setup > details:not([open]) > summary {
+    min-height: calc(4rem - 1.1rem);
+  }
   .ep-setup > details[open],
   .ep-setup > section:only-child,
   .ep-setup > section:has(> button[aria-expanded="true"]) {

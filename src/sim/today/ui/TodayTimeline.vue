@@ -58,7 +58,7 @@ const days = computed(() =>
   Array.from({ length: DAYS }, (_, i) => {
     const ms = from.value + i * DAY_MS;
     const d = serverDate(ms, t.offsetHours.value);
-    return { ms, dow: WEEKDAYS[d.getUTCDay()]!, date: `${d.getUTCDate()}${d.getUTCDate() === 1 || i === 0 ? ` ${MONTHS[d.getUTCMonth()]}` : ""}`, monday: d.getUTCDay() === 1, today: i === 0 };
+    return { ms, dow: WEEKDAYS[d.getUTCDay()]!, date: `${d.getUTCDate() === 1 || i === 0 ? `${MONTHS[d.getUTCMonth()]} ` : ""}${d.getUTCDate()}`, monday: d.getUTCDay() === 1, today: i === 0 };
   }),
 );
 

@@ -44,10 +44,8 @@
   margin-top: 0.35rem;
 }
 .kit-label {
-  font-size: 0.7rem;
+  font-size: var(--plus-fs-small);
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: oklch(var(--bc) / 0.6);
 }
 .kit-card {
@@ -312,10 +310,8 @@
   }
 }
 .kit-dl dt {
-  font-size: 0.72rem;
+  font-size: var(--plus-fs-small);
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: oklch(var(--bc) / 0.6);
 }
 .kit-dl dd {
@@ -420,10 +416,40 @@
 .kit-cost__label {
   font-weight: 700;
 }
+/* the app's thin arrow (Fold.vue) instead of the browser's ▶ */
 .kit-cost > summary {
+  position: relative;
+  padding-left: 1.3rem;
+  list-style: none;
   cursor: pointer;
-  list-style-position: outside;
-  margin-left: 1rem;
+}
+.kit-cost > summary::-webkit-details-marker {
+  display: none;
+}
+.kit-cost > summary::before {
+  content: "";
+  position: absolute;
+  left: 0.2rem;
+  top: 0.6em;
+  width: 0.45rem;
+  height: 0.45rem;
+  border: solid oklch(var(--bc) / 0.7);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-25%) rotate(-45deg);
+  transition: transform 0.14s ease;
+}
+.kit-cost[open] > summary::before {
+  transform: translateY(-25%) rotate(45deg);
+}
+@media (max-width: 639px) {
+  .kit-cost > summary::before {
+    top: calc(0.6em + 0.55rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-cost > summary::before {
+    transition: none;
+  }
 }
 .kit-cost__best {
   flex: 1 1 100%;
@@ -461,10 +487,8 @@
 }
 .kit-table > .kit-th {
   border-top: 0;
-  font-size: 0.68rem;
+  font-size: var(--plus-fs-small);
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
   line-height: 1.3;
   color: oklch(var(--bc) / 0.6);
 }

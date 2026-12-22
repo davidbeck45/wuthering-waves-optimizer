@@ -29,8 +29,8 @@ describe("on a running banner", () => {
   });
 
   it("says how long is left, in whole days, then hours", () => {
-    expect(timeLeftText(END, END - 15 * DAY - 7 * 3600_000)).toBe("15 d left");
-    expect(timeLeftText(END, END - 7.5 * 3600_000)).toBe("7 h left");
+    expect(timeLeftText(END, END - 15 * DAY - 7 * 3600_000)).toBe("15d left");
+    expect(timeLeftText(END, END - 7.5 * 3600_000)).toBe("7h left");
     expect(timeLeftText(END, END - 20 * 60_000)).toBe("ends within the hour");
   });
 

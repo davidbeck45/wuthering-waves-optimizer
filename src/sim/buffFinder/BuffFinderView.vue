@@ -9,7 +9,7 @@
         v-model:query="query"
         v-model:values="picked"
         label="Filter the buffs"
-        placeholder="Search a buff or who brings it"
+        placeholder="Search buffs"
         :groups="groups"
         :extra-on="mineOnly ? 1 : 0"
         :summary="countText"

@@ -6,6 +6,8 @@
       :aria-expanded="open"
       data-test-echo-plan-roster-toggle
       @click="open = !open">
+      <!-- the mark every line that opens carries, at the same end (ui/Fold.vue): the two lines stand side by side on a desktop -->
+      <svg class="plus-fold__chevron" :class="open ? 'rotate-90' : ''" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" /></svg>
       <div class="flex -space-x-2">
         <img
           v-for="(r, i) in included.slice(0, 5)"
@@ -24,9 +26,6 @@
           <template v-if="defaults"> · <span class="ep-text-changed font-semibold">{{ defaults }} on kit defaults</span></template>
         </div>
       </div>
-      <svg viewBox="0 0 20 20" class="size-4 shrink-0 opacity-60 transition-transform" :class="open ? 'rotate-180' : ''" fill="currentColor" aria-hidden="true">
-        <path d="M5.3 7.3a1 1 0 0 1 1.4 0L10 10.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 0 1 0-1.4Z" />
-      </svg>
     </button>
 
     <div v-if="open" class="border-t border-base-300 px-4 pt-3 pb-4 max-sm:px-3">

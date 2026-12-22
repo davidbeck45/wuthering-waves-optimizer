@@ -25,7 +25,7 @@
     <p v-if="team.warning" class="mx-card__warning" role="note" data-test-matrix-team-warning>{{ warningLine(team.warning, team.warningFloor) }}</p>
 
     <div class="mx-card__actions">
-      <TeamPlusLinks links-only :character-ids="members.map((m) => m.key)" :rotation-target="rotationTarget" :omit="['timeline', 'energy', 'buffs', 'endgame']" />
+      <TeamPlusLinks links-only :character-ids="members.map((m) => m.key)" :rotation-target="rotationTarget" :omit="['timeline', 'energy', 'buffs', 'endgame', 'rankings']" />
       <RouterLink :to="rankingsTo" class="plus-btn" :aria-label="`${label} on Team rankings`" title="This team's page: each member's build, stats and part of the damage" data-test-matrix-rankings>Details</RouterLink>
       <!-- named with their team: ten cards each have a "Pin"; the label says the state, so no aria-pressed beside it -->
       <span class="mx-card__choice">

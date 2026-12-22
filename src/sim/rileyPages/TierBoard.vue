@@ -416,7 +416,7 @@ async function save(share: boolean): Promise<void> {
   width: 18px;
   height: 18px;
   border-radius: 999px;
-  background: var(--wt-own);
+  background: color-mix(in oklab, oklch(var(--su)) 45%, oklch(var(--bc))); /* --wt-own is 3.18 : 1 under it in nord */
   color: oklch(var(--b1));
   font-size: 11px;
   line-height: 18px;

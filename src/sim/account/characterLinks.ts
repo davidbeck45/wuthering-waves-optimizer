@@ -33,15 +33,15 @@ export function characterLinks(key: string, owned: boolean, opts: CharacterLinkO
   const playable = owned ? team : null;
   const all: CharacterLink[] = [];
   if (playable) {
-    all.push({ id: "build", label: "Build from your echoes", why: "new echoes for them from your inventory, teammates keeping theirs", to: buildTeamLinkOf(playable, { only: key }) });
-    all.push({ id: "rotation", label: "Rotation cue card", why: "this team's rotation one swap per line, at your account", to: rotationPath({ kind: "chars", chars: [...playable] }) });
+    all.push({ id: "build", label: "Build from your echoes", why: "New echoes for them from your inventory, teammates keeping theirs", to: buildTeamLinkOf(playable, { only: key }) });
+    all.push({ id: "rotation", label: "Rotation cue card", why: "This team's rotation one swap per line, at your account", to: rotationPath({ kind: "chars", chars: [...playable] }) });
   }
   if (owned) {
-    all.push({ id: "cost", label: "Cost to max", why: "every material left for the resonator, the weapon and the skills", to: `/account?focus=${enc(key)}&section=cost` });
-    all.push({ id: "weapons", label: "Weapon value", why: "what the signature and each refinement add on your build", to: `/weapons?focus=${enc(key)}` });
-    all.push({ id: "echo-lab", label: "Re-roll advisor", why: "which of their echoes to tune further, from Echo Lab", to: `/echo-lab?tab=reroll&character=${enc(key)}` });
+    all.push({ id: "cost", label: "Cost to max", why: "Every material left for the resonator, the weapon and the skills", to: `/account?focus=${enc(key)}&section=cost` });
+    all.push({ id: "weapons", label: "Weapon value", why: "What the signature and each refinement add on your build", to: `/weapons?focus=${enc(key)}` });
+    all.push({ id: "echo-lab", label: "Re-roll advisor", why: "Which of their echoes to tune further, from Echo Lab", to: `/echo-lab?tab=reroll&character=${enc(key)}` });
   }
-  all.push({ id: "buffs", label: "Buff finder", why: "every buff they can receive, and who in the game gives it", to: buffsLinkOf(key) });
+  all.push({ id: "buffs", label: "Buff finder", why: "Every buff they can receive, and who in the game gives it", to: buffsLinkOf(key) });
   const omit = new Set(opts.omit ?? []);
   return all.filter((l) => !omit.has(l.id));
 }
