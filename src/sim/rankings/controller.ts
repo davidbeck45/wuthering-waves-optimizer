@@ -47,6 +47,7 @@ import { cardMemberOf, mainFirst, rankIsNamed, tableOrder, teamCards, type CardM
 import { buildRotationList, type ReportLike, type RotList, type RotRunLike } from "./rotationList";
 import { rotationPath } from "../rotation/hash";
 import * as pool from "./rileyPool";
+import { ERROR_CARD } from "./errorCard";
 import { importForPage, takeOffPage } from "./pageImports";
 import { appKeyOf } from "./rileyNames";
 import { soFarScheduler, type SoFarScheduler } from "./soFar";
@@ -99,8 +100,7 @@ const TEMPLATE = `
     <div class="progress-track"><div class="progress-fill"></div></div>
     <p class="wt-sofar-note">The list shows the teams solved so far.</p>
     <img class="loading-gif" src="/sim/loading.gif" alt="" width="110" height="79">
-    <pre class="loading-error" hidden></pre>
-    <p class="wt-error-hint">Solving stopped on an error. Reload the page to try again.</p>
+${ERROR_CARD}
   </div>`;
 
 let root: HTMLElement | null = null;

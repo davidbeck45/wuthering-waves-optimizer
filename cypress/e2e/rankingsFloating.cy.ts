@@ -84,7 +84,16 @@ describe("Riley's floating panels and menus on /rankings (top layer)", () => {
       expect($o[0].matches(":popover-open")).to.equal(true);
       expect($o.find(".loading-error").text()).to.contain("probe: a solve that failed");
     });
-    // what plus adds around his box is true there: no "solved so far" line over a list the veil blurs, and the way out
+    // a card at the foot of the window, not a veil over the list (batch 31): the list still takes a press
+    cy.get("body > #loading").should(($o) => {
+      const r = $o[0].getBoundingClientRect();
+      expect(r.width, "a card's width").to.be.lessThan(600);
+      expect(r.height, "a card's height").to.be.lessThan(300);
+      expect(900 - r.bottom, "at the foot").to.be.within(8, 40);
+      const row = $o[0].ownerDocument.querySelector(".skittle-root .c.teamdpr")!.getBoundingClientRect();
+      expect($o[0].ownerDocument.elementFromPoint(row.left + 5, row.top + 5)!.closest("#loading"), "the first team under the finger").to.equal(null);
+    });
+    // what plus adds around his box is true there: no "solved so far" line, and the way out
     // (display, not Cypress's visibility: Electron reads a top-layer box as opacity 0 while it fades in)
     cy.get("body > #loading .wt-sofar-note").should("have.css", "display", "none");
     cy.get("body > #loading .wt-error-hint").should("have.css", "display", "block").and("contain", "Reload the page");
@@ -97,6 +106,17 @@ describe("Riley's floating panels and menus on /rankings (top layer)", () => {
     cy.get('a[href="/tier-list"]').first().click({ force: true });
     cy.location("pathname").should("eq", "/tier-list");
     cy.get(".wt-riley-pages #loading", { timeout: 60000 }).should("have.css", "display", "none");
+  });
+
+  it("closes an error card for good, the list as it was", () => {
+    cy.viewport(1440, 900);
+    bootTable();
+    cy.window().then((win) => (win as any).eval('import("/vendor/wuwa_calc/src/page/loading.ts")')
+      .then((m: { showError: (e: unknown) => void }) => m.showError(new Error("probe: a solve that failed"))));
+    cy.get('body > #loading [data-wt-error="close"]').click({ force: true });
+    cy.get("body > #loading").should("not.exist");
+    cy.get(".skittle-root #loading").should("have.css", "display", "none");
+    cy.get(".skittle-root .c.teamdpr").should("have.length.greaterThan", 3);
   });
 });
 

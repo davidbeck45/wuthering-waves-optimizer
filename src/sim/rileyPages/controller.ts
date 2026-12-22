@@ -28,6 +28,7 @@ import { importForPage, takeOffPage } from "../rankings/pageImports";
 import { joined, noBackdropArt, patchFetch, updateAccountState, type AccountRegistration } from "../rankings/controller";
 import { accountOwnedSet, decideOwned, ownedLine, rosterOf, type OwnedSource } from "./ownedSet";
 import { rankingsTargetOf } from "./links";
+import { ERROR_CARD } from "../rankings/errorCard";
 import { RARITY, appKeyOf } from "../rankings/rileyNames";
 import { notInApp } from "../rankings/importFromRankings";
 import { dropUnreleasedTeams } from "../rankings/unreleased";
@@ -87,8 +88,7 @@ const OVERLAY = `
     <div class="progress-track"><div class="progress-fill"></div></div>
     <p class="wt-sofar-note">The list shows the teams solved so far.</p>
     <img class="loading-gif" src="/sim/loading.gif" alt="" width="110" height="79">
-    <pre class="loading-error" hidden></pre>
-    <p class="wt-error-hint">Solving stopped on an error. Reload the page to try again.</p>
+${ERROR_CARD}
   </div>`;
 
 interface Page { root: HTMLElement; app: HTMLElement; booted: boolean }
