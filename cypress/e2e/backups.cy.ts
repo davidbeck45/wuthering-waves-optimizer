@@ -128,6 +128,18 @@ function storedCounts(): Promise<Array<{ characters: number; echoes: number; tea
   }).catch(() => []) as Promise<Array<{ characters: number; echoes: number; teams: number; pulls: number | null }>>;
 }
 
+/** The backups that still hold resonators, echoes or teams, once Delete's own request has gone through. This reads from
+ *  the test's frame: on a busy machine it is answered up to a third of a second before a delete the page asked for
+ *  earlier (2026-12-21), so it looks again for five seconds. One that was never deleted is still there then. */
+async function stillHoldingTheAccount(ms = 5000): Promise<unknown[]> {
+  const end = Date.now() + ms;
+  for (;;) {
+    const left = (await storedCounts()).filter((c) => c.echoes > 0 || c.characters > 0 || c.teams > 0);
+    if (!left.length || Date.now() > end) return left;
+    await new Promise((r) => setTimeout(r, 150));
+  }
+}
+
 const rows = (timeout = 20000) => cy.get("[data-test-backup-row]", { timeout });
 const saved = () => cy.window().then((win) => (win as TestWindow).__saved ?? []);
 const weaponRank = (win: Window): string | undefined => {
@@ -550,7 +562,9 @@ describe("automatic backups", () => {
     cy.window().its("localStorage").should((ls) => expect(ls.getItem(STATE)).to.eq(null));
 
     // every backup of the deleted account is gone from the database, whatever the page shows
-    cy.wrap(null).then(() => storedCounts()).then((counts) => expect(counts.filter((c) => c.echoes > 0 || c.characters > 0 || c.teams > 0), "backups that still hold the account").to.have.length(0));
+    cy.wrap(null)
+      .then({ timeout: 15000 }, () => stillHoldingTheAccount())
+      .then((left) => expect(left, "backups that still hold the account").to.have.length(0));
 
     cy.visit("/backups", { onLoad: large });
     cy.get("[data-test-backups]").should("have.attr", "data-state", "ready");
