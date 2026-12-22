@@ -13,7 +13,7 @@ import { withWeaponAtFullStacks } from "../weapons/weaponLadder";
 import { weaponValue, weaponsOfType, type CharacterWeaponValue, type WeaponValueResult } from "./weaponValue";
 import { keptPanelMembers, panelsFollowWeapon, weaponTeamBuffKeys } from "./teamPanels";
 import { investPlan } from "../account/investPlan";
-import { followedPanelMembers, panelFiguresNote, panelKeptNote, panelKeptTag } from "./weaponValueView";
+import { type BarModel, followedPanelMembers, listBars, panelFiguresNote, panelKeptNote, panelKeptTag } from "./weaponValueView";
 import { POOLS, releasedItems, standardWeaponKeys } from "./pools";
 import bannerSeed from "../convene/data/bannerSeed.json";
 import { rankWeaponPool } from "./selector";
@@ -225,6 +225,14 @@ describe("weapon value", () => {
     expect(stopped.cancelled).toBe(true);
     expect(stopped.rows).toEqual([]);
   });
+});
+
+// "Score again" shuffled the last values into the engine's order while the new ones were worked out, then back (batch 31)
+it("the list keeps its order unless rows are landing one by one", () => {
+  const bar = (name: string, value: number): BarModel => ({ name, kind: "swap", head: { value }, r5: value }) as unknown as BarModel;
+  const names = (landing: boolean): string[] => listBars([bar("Lynae", 1), bar("Phoebe", 8), bar("Lily", 5)], "all", "signature", landing).map((b) => b.name);
+  expect(names(true)).toEqual(["Lynae", "Phoebe", "Lily"]);
+  expect(names(false)).toEqual(["Phoebe", "Lily", "Lynae"]);
 });
 
 describe("weapon selector pools", () => {

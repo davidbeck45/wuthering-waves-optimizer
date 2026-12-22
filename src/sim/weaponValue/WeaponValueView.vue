@@ -275,7 +275,7 @@ import { fmtEarlier } from "../display/format";
 import { OWN_ENGINE, SCORE_AGAIN, TRY_AGAIN } from "../display/terms";
 import { useSavedNote } from "../persist/useSavedNote";
 import { onAccountAdopted } from "../storage/crossTabSync";
-import { PREFS_KEY, at, axisOf, axisTicks, barModel, filterBars, filterCounts, kpisOf, pctFine, readPrefs, sortBars, unscored, type FilterKey, type Scope, type SortKey, type WeaponPrefs } from "./weaponValueView";
+import { PREFS_KEY, at, axisOf, axisTicks, barModel, filterCounts, kpisOf, listBars, pctFine, readPrefs, unscored, type FilterKey, type Scope, type SortKey, type WeaponPrefs } from "./weaponValueView";
 import { scrollBehavior } from "../a11y/shellA11y"; // smooth unless the system asks for less motion
 import { useModalSheet } from "../a11y/modalSheet";
 
@@ -349,10 +349,7 @@ const bars = computed(() => rows.value.map((r) => barModel(r, prefs.scope)));
 const counts = computed(() => filterCounts(bars.value));
 // while a run goes on a new row takes the place of the first placeholder and nothing else moves; the list is sorted once,
 // when the run is over (perf-13)
-const shownBars = computed(() => {
-  const shown = filterBars(bars.value, prefs.filter);
-  return status.value.state === "scoring" ? shown : sortBars(shown, prefs.sort);
-});
+const shownBars = computed(() => listBars(bars.value, prefs.filter, prefs.sort, status.value.state === "scoring" && !earlierAt.value));
 const axis = computed(() => axisOf(shownBars.value));
 const axisLines = computed(() => axisTicks(axis.value));
 const kpis = computed(() => kpisOf(bars.value));
@@ -368,7 +365,8 @@ const busy = running;
 const waiting = computed(() => !earlierAt.value && (running.value || (status.value.state === "idle" && setUpCount.value > 0 && !result.value)));
 const earlierText = computed(() => {
   const age = fmtEarlier(earlierAt.value);
-  return `Your last values${age === "updating" ? "" : `, ${age}`}, until the new ones are ready.`;
+  // after a failure nothing is on its way: the line promised new values that nobody was working out
+  return `Your last values${age === "updating" ? "" : `, ${age}`}${running.value ? ", until the new ones are ready" : ""}.`;
 });
 const partial = computed(() => !busy.value && (!!ranking.value?.incomplete || !!status.value.partial));
 const progressPct = computed(() => {

@@ -159,6 +159,11 @@ export function filterBars(bars: BarModel[], filter: FilterKey): BarModel[] {
   return bars;
 }
 
+/** The list in its order. Rows that land one by one keep the place they landed in, so the list is sorted once, at the end
+ *  (perf-13); the last whole values, shown while new ones are worked out, are a finished list and stay sorted. */
+export const listBars = (bars: BarModel[], filter: FilterKey, sort: SortKey, landing: boolean): BarModel[] =>
+  landing ? filterBars(bars, filter) : sortBars(filterBars(bars, filter), sort);
+
 export const filterCounts = (bars: BarModel[]): Record<FilterKey, number> => ({
   all: bars.length,
   swap: filterBars(bars, "swap").length,
