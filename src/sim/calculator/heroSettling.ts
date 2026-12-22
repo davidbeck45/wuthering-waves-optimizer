@@ -8,7 +8,8 @@
 // What this does: on opening and on a change of character the bar stays in its own loading state ("–") until the
 // character is in, the weapon it holds has reported, and the figure has stood still for five looks 50 ms apart. Looks,
 // not one timer: a busy machine makes few of them, so it cannot run out while the sums are still waiting for their turn.
-// After SETTLE_LIMIT_MS the bar shows what there is, whatever is missing.
+// After LIMIT_LOOKS the bar shows what there is, whatever is missing. That limit counts looks as well: five seconds by
+// the clock ran out on a phone slowed four times, before the weapon was in, and the wrong figure was back.
 //
 // Later changes (an echo, a level, another build) never come here: their count-up and badge are the point of the bar.
 //
@@ -18,7 +19,8 @@ import { getCurrentInstance, onBeforeUnmount, ref, watch, type Ref } from "vue";
 
 export const LOOK_MS = 50;
 export const STILL_LOOKS = 5;
-export const SETTLE_LIMIT_MS = 5000;
+/** about ten seconds on an idle machine, longer on a busy one */
+export const LIMIT_LOOKS = 200;
 
 export interface HeroSettlingSource {
   character: Ref<string>;
@@ -49,7 +51,7 @@ export function useHeroSettling(source: HeroSettlingSource): Ref<boolean> {
   const start = (): void => {
     stop();
     settling.value = true;
-    const since = Date.now();
+    let looks = 0;
     let last: number | null | undefined;
     let still = 0;
     timer = setInterval(() => {
@@ -57,7 +59,8 @@ export function useHeroSettling(source: HeroSettlingSource): Ref<boolean> {
       const waiting = source.isLoading.value || (source.weaponHeld() && !source.weaponIn.value);
       still = waiting || figure !== last ? 0 : still + 1;
       last = figure;
-      if (still < STILL_LOOKS && Date.now() - since < SETTLE_LIMIT_MS) return;
+      looks += 1;
+      if (still < STILL_LOOKS && looks < LIMIT_LOOKS) return;
       stop();
       settling.value = false;
     }, LOOK_MS);

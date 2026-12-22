@@ -1,6 +1,6 @@
 import { createApp, defineComponent, h, nextTick, ref } from "vue";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { LOOK_MS, SETTLE_LIMIT_MS, STILL_LOOKS, useHeroSettling } from "./heroSettling";
+import { LIMIT_LOOKS, LOOK_MS, STILL_LOOKS, useHeroSettling } from "./heroSettling";
 
 const SETTLED = LOOK_MS * (STILL_LOOKS + 1);
 
@@ -60,10 +60,26 @@ describe("useHeroSettling", () => {
     expect(c.settling.value).toBe(true);
   });
 
+  it("a slow phone gets its time: the clock alone never ends the wait", () => {
+    const c = mount();
+    c.isLoading.value = false;
+    c.figure.value = 1_714_698; // the sum without the weapon
+    vi.advanceTimersByTime(LOOK_MS * 3);
+    vi.setSystemTime(Date.now() + 60_000); // the machine was busy for a minute and made no looks
+    vi.advanceTimersByTime(LOOK_MS);
+    expect(c.settling.value).toBe(true);
+    c.weaponIn.value = true;
+    c.figure.value = 7_477_944;
+    vi.advanceTimersByTime(SETTLED);
+    expect(c.settling.value).toBe(false);
+  });
+
   it("never hangs, and leaves no timer behind", async () => {
     const c = mount();
     c.isLoading.value = false;
-    vi.advanceTimersByTime(SETTLE_LIMIT_MS + LOOK_MS);
+    vi.advanceTimersByTime(LOOK_MS * (LIMIT_LOOKS - 1));
+    expect(c.settling.value).toBe(true);
+    vi.advanceTimersByTime(LOOK_MS);
     expect(c.settling.value).toBe(false);
     c.character.value = "Aemeath";
     await nextTick();
