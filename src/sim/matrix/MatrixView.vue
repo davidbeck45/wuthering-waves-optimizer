@@ -21,7 +21,7 @@
       v-if="!hasAccount"
       account
       title="Import your account to plan your teams"
-      text="The plan fields the teams your own resonators can make: characters with a weapon equipped count as owned, their echoes as their build."
+      text="The plan fields the teams you can make: resonators with a weapon equipped count as owned, their echoes as their build."
       data-test-matrix-empty
     />
     <WorkFailed v-if="error" what="The plan" :error="error" :again-attrs="{ 'data-test-matrix-retry': '' }" data-test-matrix-error @again="retry" />

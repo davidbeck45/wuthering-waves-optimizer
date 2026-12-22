@@ -561,7 +561,7 @@ describe("Sync my teams on the CLI: what lands in the new export", () => {
     expect(mixed[0]!.enemyConfig).toEqual({ ...prepared.enemyConfig, enemyResistByElement: null, laterEnemyField: "kept" });
     expect(mixed[0]!.enemyConfig).toMatchObject({ enemyLevel: 100, enemyResist: 0.2 });
     expect("enemyResistByElement" in twice.teams[1].enemyConfig).toBe(false);
-    expect(() => writePreparedTeam([{ id: "x", name: "wuwa_calc X", characterIds: ["Zani", "Chisa", "Cartethyia"], actions: [] }], {}, "x", prepared)).toThrow(/does not hold the same three characters/);
+    expect(() => writePreparedTeam([{ id: "x", name: "wuwa_calc X", characterIds: ["Zani", "Chisa", "Cartethyia"], actions: [] }], {}, "x", prepared)).toThrow(/does not hold the same three resonators/);
   });
 });
 

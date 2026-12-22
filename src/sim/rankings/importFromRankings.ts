@@ -421,7 +421,7 @@ export async function prepareTeamImport(mods: EngineMods, traced: any): Promise<
 }
 
 /** A prepared team's actions re-pointed at the slots an existing team holds those characters in; null when the
- *  existing team does not hold the same three characters. A Rover is matched in either gender (`sameKit`): the run
+ *  existing team does not hold the same three resonators. A Rover is matched in either gender (`sameKit`): the run
  *  names her by the female key, and a male Rover's team holds him under his own. */
 export function reslotActions(prepared: PreparedTeam, characterIds: Array<string | null>): TeamAction[] | null {
   const slotIn = prepared.keys.map((k) => characterIds.findIndex((id) => !!id && sameKit(id, k)));
@@ -574,7 +574,7 @@ export async function importTeamFromRankings(mods: RankingsMods, key: string, op
     const ids = teamIdsForAccount(existing.characterIds as Array<string | null>, characterStore.characters as Record<string, any>);
     const forTeam = preparedForTeam(prepared, ids);
     const reslotted = forTeam && reslotActions(forTeam, ids);
-    if (!forTeam || !reslotted) throw new Error(`${existing.name} does not hold the same three characters as the rankings row.`);
+    if (!forTeam || !reslotted) throw new Error(`${existing.name} does not hold the same three resonators as the rankings row.`);
     prepared = forTeam;
     written = reslotted;
     if (ids.some((id, i) => id !== existing.characterIds[i])) existing.characterIds = ids;

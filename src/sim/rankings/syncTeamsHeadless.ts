@@ -130,7 +130,7 @@ export function writePreparedTeam(teams: any[], characters: Record<string, any>,
   const ids = teamIdsForAccount(target.characterIds as Array<string | null>, characters);
   const forTeam = preparedForTeam(run, ids);
   const written = forTeam && reslotActions(forTeam, ids);
-  if (!forTeam || !written) throw new Error(`${target.name} does not hold the same three characters as the rankings row.`);
+  if (!forTeam || !written) throw new Error(`${target.name} does not hold the same three resonators as the rankings row.`);
   const prepared = forTeam;
   const before = syncedContent(target);
   target.characterIds = ids;

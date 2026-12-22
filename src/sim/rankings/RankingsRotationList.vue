@@ -21,7 +21,7 @@
       </header>
 
       <template v-if="face === 'list'">
-        <p class="wt-rot__lede" data-test-rotlist-lede>One line per press, in order. Each bar is that line's damage against the fight's biggest line. Tap a line for its hits.</p>
+        <p class="wt-rot__lede" data-test-rotlist-lede>One line per press, in order. Each bar is that line's damage against the fight's biggest line. Open a line to see its hits.</p>
 
         <!-- where the damage is: the looped rotation's three biggest lines, each a jump to its place in the list -->
         <div v-if="top.length" class="wt-rot__top" data-test-rotlist-top>
@@ -63,7 +63,7 @@
           </h3>
           <p v-if="s.sameAs !== null" class="wt-rot__same" data-test-rotlist-same>
             The same presses as {{ labelOf(s.sameAs) }}, in the same order.<template v-if="!s.sameExact"> What plays by itself (a Tune Break, a response) lands at other moments.</template
-            ><template v-if="!isOpen(s)"> Tap {{ s.label }} to list them.</template>
+            ><template v-if="!isOpen(s)"> Open {{ s.label }} to list them.</template>
           </p>
 
           <!-- his figure counts a hit in the rotation it lands in; a line lists every hit of its press, the ones that

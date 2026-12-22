@@ -62,7 +62,7 @@
             :href="hrefOf(c.key)"
             class="wt-card"
             :style="{ '--wt-k': c.strength.toFixed(3), '--wt-share': c.width.toFixed(4) }"
-            :aria-label="`#${c.rank}${c.pinned ? ' (pinned)' : ''}: ${c.members.map((m) => (m.fig ? `${m.label} ${count(m.fig.figure)}` : m.label)).join(', ')} — ${c.error ? `could not run: ${c.error}` : `${count(c.figure)} ${view.mode === 'dps' ? 'DPS' : 'DPR'}, ${c.share}`}`"
+            :aria-label="`#${c.rank}${c.pinned ? ' (pinned)' : ''}: ${c.members.map((m) => (m.fig ? `${m.label} ${count(m.fig.figure)}` : m.label)).join(', ')}: ${c.error ? `could not run: ${c.error}` : `${count(c.figure)} ${view.mode === 'dps' ? 'DPS' : 'DPR'}, ${c.share}`}`"
             data-test-rankings-card
             :data-team="c.key"
             @click.prevent="openRankingsTeam(c.key)">
