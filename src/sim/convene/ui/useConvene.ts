@@ -20,7 +20,8 @@ import {
 } from "../gachaImport";
 import { historyPity } from "../pity";
 import { BANNER_AWAITING_TTL_MS, loadBanners, liveBanners, type BannerCache, type BannerFeed, type ConveneBanner } from "../banners";
-import { guessServerRegion, readConvenePrefs, serverOffsetHours, writeConvenePrefs, type ConvenePrefs, type ServerRegionId } from "../prefs";
+import { CONVENE_PREFS_KEY, decodeConvenePrefs, guessServerRegion, readConvenePrefs, serverOffsetHours, writeConvenePrefs, type ConvenePrefs, type ServerRegionId } from "../prefs";
+import { followStorage } from "../../storage/followStorage";
 
 // ── history ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -109,7 +110,17 @@ export function useConvenePrefs() {
   if (!prefsWatching) {
     prefsWatching = true;
     // a detached scope: the watcher must outlive whichever component asked first
-    effectScope(true).run(() => watch(prefs, (p) => void writeConvenePrefs(p), { deep: true }));
+    effectScope(true).run(() => {
+      watch(prefs, (p) => void writeConvenePrefs(p), { deep: true });
+      // the server, the budget and typed pity are the player's, in every open tab: a tab that did not hear of them went on
+      // counting for the old server and put it back with its next change (batch 31). Which tab of the page is open is this
+      // page's own, so nothing is taken when only that differs: two tabs would answer each other for ever.
+      if (typeof window !== "undefined")
+        followStorage(CONVENE_PREFS_KEY, (raw) => {
+          const next = { ...decodeConvenePrefs(raw), tab: prefs.value.tab };
+          if (JSON.stringify(next) !== JSON.stringify(prefs.value)) prefs.value = next;
+        });
+    });
   }
   return prefs;
 }
