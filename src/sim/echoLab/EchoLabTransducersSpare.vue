@@ -89,7 +89,7 @@
           {{ offCount }} spare{{ offCount === 1 ? "" : "s" }} read {{ offCount === 1 ? "does" : "do" }} not pay under these filters: left out.
         </p>
         <p v-if="erLoss" class="mt-2 text-xs opacity-80" data-test-tdx-spare-er-loss>{{ erLoss }}</p>
-        <p v-if="failed.length" class="mt-2 text-xs" data-test-tdx-spare-failed>{{ failed.length }} could not be read ({{ failed[0] }}). Reading again asks for them again.</p>
+        <p v-if="failed.length" class="mt-2 text-xs" data-test-tdx-spare-failed>{{ failed.length }} could not be read. Reading again asks for them again.</p>
         <button v-if="!running && remaining > 0" type="button" class="btn btn-ghost btn-sm mt-2 min-h-11 w-full" data-test-tdx-spare-more @click="readAll">
           Read the other {{ remaining }}
         </button>

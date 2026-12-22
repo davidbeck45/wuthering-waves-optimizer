@@ -264,7 +264,7 @@ describe("Transducers tab: spare echoes", () => {
     view.unmount();
   });
 
-  it("says why a spare could not be read, and asks again on Read again", async () => {
+  it("says that a spare could not be read, and asks again on Read again", async () => {
     h.answer = (job: any) => {
       if (job.echoId === "s2") throw new Error("the worker stopped");
       return spareOf(job.echoId, OWNER[job.echoId], 1, GAINS[job.echoId]);
@@ -272,7 +272,7 @@ describe("Transducers tab: spare echoes", () => {
     const view = mountIt();
     await view.find("[data-test-tdx-spare-read]").trigger("click");
     await flushPromises();
-    expect(view.find("[data-test-tdx-spare-failed]").text()).toContain("1 could not be read (the worker stopped)");
+    expect(view.find("[data-test-tdx-spare-failed]").text()).toContain("1 could not be read. Reading again");
     h.answer = (job: any) => spareOf(job.echoId, OWNER[job.echoId], 1, GAINS[job.echoId]);
     await view.find("[data-test-tdx-spare-retry]").trigger("click");
     await flushPromises();

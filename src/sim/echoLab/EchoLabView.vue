@@ -94,10 +94,7 @@
           </div>
         </div>
       </div>
-      <div v-if="passStatus.error" class="alert alert-error mt-3 text-sm" data-test-echo-lab-error>
-        <span>The Echo Lab stopped: {{ passStatus.error }}</span>
-        <button type="button" class="btn btn-sm" @click="lab.refresh({ force: true })">{{ TRY_AGAIN }}</button>
-      </div>
+      <WorkFailed v-if="passStatus.error" class="mt-3" what="Echo Lab" :error="passStatus.error" data-test-echo-lab-error @again="lab.refresh({ force: true })" />
       <div v-if="!pass && passStatus.cancelled && !passStatus.running" class="mt-3 rounded-box border border-dashed border-base-300 px-4 py-8 text-center text-sm opacity-70" data-test-echo-lab-cancelled>
         Cancelled. <button type="button" class="link link-primary" @click="lab.refresh({ force: true })">Run the Echo Lab</button>
       </div>
@@ -180,7 +177,8 @@ import { useEchoLab } from "./useEchoLab";
 import { viewFromQuery, viewToQuery, type TransducerView } from "./transducerView";
 import { onAccountAdopted } from "../storage/crossTabSync";
 import { autoTeamBuffs } from "../teamContext/autoTeamBuffs";
-import { RUN_AGAIN, TRY_AGAIN } from "../display/terms";
+import { RUN_AGAIN } from "../display/terms";
+import WorkFailed from "../ui/WorkFailed.vue";
 import { useSavedNote } from "../persist/useSavedNote";
 import "./echoLab.css";
 

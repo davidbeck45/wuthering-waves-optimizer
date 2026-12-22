@@ -38,10 +38,7 @@
       <span class="opacity-70">Not worked out for this account yet.</span>
       <button type="button" class="btn btn-sm" data-test-echo-lab-farm-run @click="emit('run', false)">Work it out</button>
     </div>
-    <div v-if="status.error" class="alert alert-error text-sm" data-test-echo-lab-farm-error>
-      <span>Farm next stopped: {{ status.error }}</span>
-      <button type="button" class="btn btn-sm" @click="emit('run', true)">{{ TRY_AGAIN }}</button>
-    </div>
+    <WorkFailed v-if="status.error" what="Farm next" :error="status.error" data-test-echo-lab-farm-error @again="emit('run', true)" />
 
     <template v-if="result">
       <!-- filter and order -->
@@ -226,6 +223,7 @@ import type { JobStatus } from "./useEchoLab";
 import { rotationTitle } from "../anatomy/anatomyView";
 import { teamTitle } from "../display/teamName";
 import EchoLabPopover from "./EchoLabPopover.vue";
+import WorkFailed from "../ui/WorkFailed.vue";
 import { characterName, compact, echoName, mainLabel, pct, phaseLabel, portrait, setIcon, setLabel, signedPct, slotLabel } from "./echoLabView";
 import type { FarmAlternative, FarmNextResult, FarmRow, FarmTeamResult } from "./farmNext";
 import { FARM_ASSUMPTIONS, blockedText, farmCharacters, filterFarmRows, sortFarmRows, speciesText, targetMainText, targetSetText, triesText, withTeamResult, type FarmSort } from "./farmView";
@@ -275,7 +273,7 @@ function teamState(row: FarmRow): "running" | null {
 }
 function teamError(row: FarmRow): string | null {
   const asked = props.teamOf(row.characterId, row.slot);
-  return asked && typeof asked === "object" && "error" in asked ? `could not be worked out (${asked.error})` : null;
+  return asked && typeof asked === "object" && "error" in asked ? "could not be worked out" : null;
 }
 
 function toggle(key: string): void {

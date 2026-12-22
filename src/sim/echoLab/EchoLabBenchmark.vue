@@ -27,7 +27,7 @@
       </div>
       <progress class="progress progress-primary w-full" :value="status.progress?.done ?? 0" :max="status.progress?.total || 1"></progress>
     </div>
-    <div v-if="status.error" class="alert alert-error text-sm">{{ status.error }}</div>
+    <WorkFailed v-if="status.error" what="The build benchmark" :error="status.error" data-test-echo-lab-benchmark-error @again="emit('run', true)" />
 
     <div v-if="rows.length" class="bench-row bench-row--axis px-4 font-mono text-[0.65rem] uppercase tracking-wide opacity-60" aria-hidden="true">
       <span class="bench-row__who font-sans font-semibold">Character · best rotation</span>
@@ -116,6 +116,7 @@ import { SUBSTAT_KEYS, SUBSTAT_LABELS, isFlatSubstat, type SubstatKey } from "..
 import type { BenchmarkResult, SpreadLine } from "./benchmarkScore";
 import type { BenchmarkBatchResult } from "./pass";
 import EchoLabPopover from "./EchoLabPopover.vue";
+import WorkFailed from "../ui/WorkFailed.vue";
 import EnergyChip from "../energy/EnergyChip.vue";
 import { checkOf } from "../energy/energyNeed";
 import { characterName, compact, pct, portrait, scoreBand, substatIcon } from "./echoLabView";

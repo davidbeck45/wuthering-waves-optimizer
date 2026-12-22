@@ -15,7 +15,7 @@
     <div v-else-if="!result" class="flex items-center gap-2 py-1 text-xs opacity-70" data-test-echo-lab-quality-loading>
       <span class="loading loading-spinner loading-xs"></span> Rating it against every echo it could have been…
     </div>
-    <p v-else-if="'error' in result" class="text-xs text-error" data-test-echo-lab-quality-error>{{ result.error }}</p>
+    <p v-else-if="'error' in result" class="text-xs text-error" data-test-echo-lab-quality-error>{{ errorWords(result.error) }}</p>
     <template v-else>
       <p class="text-xs opacity-70">
         As a +{{ result.level }} echo on {{ characterName(result.characterId) }}'s best rotation, {{ slotLabel(result.slot).toLowerCase() }}{{ result.worn ? ", where it sits" : "" }}.
@@ -57,7 +57,7 @@ import { computed, onBeforeUnmount, watch } from "vue";
 import { SUBSTAT_LABELS, type SubstatKey } from "../substats/substatWeights";
 import type { EchoVerdict, LabCharacterSummary } from "./bestOwner";
 import EchoLabPopover from "./EchoLabPopover.vue";
-import { characterName, pct, qualityTarget, ratingOf, signedPct, slotLabel } from "./echoLabView";
+import { characterName, pct, qualityTarget, ratingOf, signedPct, slotLabel, errorWords } from "./echoLabView";
 import { ROLL_QUALITY_ASSUMPTIONS, type RollQualityTarget } from "./rollQuality";
 import { useEchoLab } from "./useEchoLab";
 

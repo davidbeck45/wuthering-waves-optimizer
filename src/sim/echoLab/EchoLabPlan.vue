@@ -61,10 +61,7 @@
       <span class="opacity-70">The plan has not been worked out for this account yet.</span>
       <button type="button" class="btn btn-sm" data-test-echo-lab-plan-run @click="emit('run', false)">Work it out</button>
     </div>
-    <div v-if="status.error" class="alert alert-error text-sm" data-test-echo-lab-plan-error>
-      <span>The Tuner plan stopped: {{ status.error }}</span>
-      <button type="button" class="btn btn-sm" @click="emit('run', true)">{{ TRY_AGAIN }}</button>
-    </div>
+    <WorkFailed v-if="status.error" what="The Tuner plan" :error="status.error" data-test-echo-lab-plan-error @again="emit('run', true)" />
 
     <template v-if="result">
       <!-- what the budget buys -->
@@ -204,10 +201,10 @@
 // expected damage per Tuner (tunerBudget.ts over the worker's tunerPlan.ts candidates), then the slots where a newly
 // farmed echo pays most. Editing a number re-plans at once; the engine only runs once per account state.
 import { computed, reactive, ref } from "vue";
-import { TRY_AGAIN } from "../display/terms";
 import type { JobStatus } from "./useEchoLab";
 import EchoLabEcho from "./EchoLabEcho.vue";
 import EchoLabPopover from "./EchoLabPopover.vue";
+import WorkFailed from "../ui/WorkFailed.vue";
 import { characterName, compact, echoName, mainLabel, pct, phaseLabel, portrait, setLabel, signedPct, slotLabel } from "./echoLabView";
 import { EMPTY_BUDGET, TUNER_BUDGET_KEY, WEEKS_AHEAD, normalizeBudget, planTuners, readTunerBudget, whenText, writeTunerBudget, type PlanStep, type TunerBudget } from "./tunerBudget";
 import { TUNER_PLAN_ASSUMPTIONS, tuneToMaxResources, type TunerCandidatesResult } from "./tunerPlan";

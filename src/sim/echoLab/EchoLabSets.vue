@@ -36,10 +36,7 @@
     <div v-if="!result && !status.running && status.cancelled" class="rounded-box border border-dashed border-base-300 px-4 py-6 text-center text-sm opacity-70" data-test-echo-lab-sets-cancelled>
       Cancelled. <button type="button" class="link link-primary" @click="run(true)">Work it out</button>
     </div>
-    <div v-if="status.error" class="alert alert-error text-sm" data-test-echo-lab-sets-error>
-      <span>The Set lab stopped: {{ status.error }}</span>
-      <button type="button" class="btn btn-sm" @click="run(true)">{{ TRY_AGAIN }}</button>
-    </div>
+    <WorkFailed v-if="status.error" what="The Set lab" :error="status.error" data-test-echo-lab-sets-error @again="run(true)" />
 
     <template v-if="result">
       <!-- the answer, in a sentence -->
@@ -271,6 +268,7 @@ import { teamTitle } from "../display/teamName";
 import { showHave, showNeed } from "../energy/energyNeed";
 import type { LabCharacterSummary } from "./bestOwner";
 import EchoLabPopover from "./EchoLabPopover.vue";
+import WorkFailed from "../ui/WorkFailed.vue";
 import { characterName, compact, echoName, phaseLabel, portrait, setIcon, setLabel, signedPct, slotLabel } from "./echoLabView";
 import type { SetLabRow } from "./setLab";
 import { SET_LAB_ASSUMPTIONS, SET_LAB_SHAPES, SET_LAB_SORTS, assumptionState, changesText, erRange, erShort, filterSetRows, floorOf, layoutName, layoutSets, mineRankOf, pointsText, rankSentence, setsNotOwned, sortSetRows, withSetTeam, type SetLabShape, type SetLabSort } from "./setLabView";
@@ -373,7 +371,7 @@ const showNeedOf = (): number => showNeed(result.value?.erNeed ?? 0);
 
 function teamError(row: SetLabRow): string | null {
   const asked = teamOf(row);
-  return asked && typeof asked === "object" && "error" in asked ? `could not be worked out (${asked.error})` : null;
+  return asked && typeof asked === "object" && "error" in asked ? "could not be worked out" : null;
 }
 function emitTeams(keys: string[]): void {
   if (selected.value) void lab.runSetLabTeams(selected.value, keys);

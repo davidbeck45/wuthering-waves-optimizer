@@ -92,7 +92,7 @@
           <p v-else-if="row.kind === 'noSlot'" class="rounded-lg bg-base-200 px-3 py-2 text-sm opacity-80" data-test-echo-lab-reroll-spare-noslot>
             Every slot of {{ name }}'s that takes it is closed to a swap: it would break a set bonus {{ name }} has, or cost more Energy Regen than one roll, or cost Healing Bonus.
           </p>
-          <p v-else-if="row.kind === 'error'" class="rounded-lg bg-base-200 px-3 py-2 text-sm text-error">{{ row.error }}</p>
+          <p v-else-if="row.kind === 'error'" class="rounded-lg bg-base-200 px-3 py-2 text-sm text-error">{{ errorWords(row.error ?? "") }}</p>
           <ul v-else class="space-y-0.5 text-sm" data-test-echo-lab-reroll-spare-pending>
             <li v-for="l in row.echo.subs" :key="l.key" class="flex items-center gap-1.5 opacity-80">
               <img v-if="substatIcon(l.key)" :src="substatIcon(l.key) ?? undefined" alt="" class="el-icon" loading="lazy" />
@@ -119,7 +119,7 @@ import { useEnergyNeeds } from "../energy/useEnergyNeeds";
 import type { BestOwnerResult, LabCharacterSummary } from "./bestOwner";
 import EchoLabEcho from "./EchoLabEcho.vue";
 import EchoLabRerollAdvice from "./EchoLabRerollAdvice.vue";
-import { characterName, compact, echoName, lineText, pct, setIcon, setLabel, signedPct, slotLabel, substatIcon, worthwhilePlan } from "./echoLabView";
+import { characterName, compact, echoName, lineText, pct, setIcon, setLabel, signedPct, slotLabel, substatIcon, worthwhilePlan, errorWords } from "./echoLabView";
 import { bySonata, defaultSonatas, rerollSparePool, rerollSpareRows, sonataOptions } from "./rerollSpares";
 import { useSpareRun } from "./spareRun";
 import { asIsText } from "./spareView";

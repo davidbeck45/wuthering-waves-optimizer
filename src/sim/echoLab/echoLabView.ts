@@ -167,6 +167,15 @@ export function lineTier(perPoint: Partial<Record<string, number>> | null | unde
 
 // ── filters and sort ──
 
+/** Sentences the engine says to a player about one echo; anything else it throws is a crash's own words. */
+const SAID_TO_A_PLAYER = /finish tuning it first|level it to|no substat lines|5-star echo|no slot for|no echo in slot|needs (a build with )?five echoes|no built character|already wears|in the inventory|be scored/i;
+
+/** Why one echo or one team has no figure, in words a player reads: a crash's message never stands in a row (batch 31, states-10). */
+export function errorWords(raw: string): string {
+  if (!SAID_TO_A_PLAYER.test(raw) || /worker failed/i.test(raw)) return "This could not be worked out. Reload the page to try again.";
+  return raw.replace(/^(\d+)(?= can('t|not) be scored)/, (id) => characterName(id)).replace(/^No echo \S+ in the inventory$/, "This echo is not in your inventory any more.");
+}
+
 export interface VerdictFilters {
   verdict: "all" | EchoVerdictKind;
   cost: "all" | number;

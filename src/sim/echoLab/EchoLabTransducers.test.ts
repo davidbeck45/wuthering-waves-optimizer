@@ -81,7 +81,7 @@ vi.mock("vue-router", () => ({ useRouter: () => ({ replace: () => undefined }), 
 vi.mock("../energy/useEnergyNeeds", () => ({ useEnergyNeeds: () => ({ needsEpoch: { value: "" } }) }));
 
 describe("Transducers tab: an echo whose advice fails", () => {
-  it("names the echo and why, and ranks the resonator's other echo", async () => {
+  it("names the echo without the worker's words, and ranks the resonator's other echo", async () => {
     answers.clear();
     answers.set("Phrolova|0", { error: "the worker stopped" });
     answers.set("Phrolova|1", advice);
@@ -90,7 +90,7 @@ describe("Transducers tab: an echo whose advice fails", () => {
     await nextTick();
     const failed = view.find("[data-test-tdx-failed]");
     expect(failed.exists()).toBe(true);
-    expect(failed.text()).toContain("Hecate could not be read: the worker stopped");
+    expect(failed.text()).toContain("Hecate could not be read. The rest of the ranking stands");
     expect(view.findAll("[data-test-tdx-row]").map((r) => r.attributes("data-test-tdx-row"))).toEqual(["Phrolova|1"]);
     expect(view.find("[data-test-tdx-best]").attributes("data-key")).toBe("Phrolova|1");
     view.unmount();

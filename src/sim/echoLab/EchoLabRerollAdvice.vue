@@ -3,7 +3,7 @@
     <p class="rounded-lg bg-base-200 px-3 py-2 text-sm opacity-80">{{ lines.length }} of 5 lines: finish tuning it first (see Tune or Feed).</p>
   </template>
   <template v-else-if="advice && 'error' in advice">
-    <p class="rounded-lg bg-base-200 px-3 py-2 text-sm text-error">{{ (advice as { error: string }).error }}</p>
+    <p class="rounded-lg bg-base-200 px-3 py-2 text-sm text-error">{{ errorWords((advice as { error: string }).error) }}</p>
   </template>
   <template v-else>
     <!-- table-fixed: the line cell truncates instead of widening the card; below sm Fresh sits under Worth -->
@@ -103,7 +103,7 @@ import { computed } from "vue";
 import type { LockPlan, RerollAdviceResult } from "./rerollAdvice";
 import { planChips, type PlanChip } from "./rerollPick";
 import { shortBy, showNeed } from "../energy/energyNeed";
-import { characterName, lineText, pct, planLinesText, signedPct, substatIcon, worthwhilePlan } from "./echoLabView";
+import { characterName, lineText, pct, planLinesText, signedPct, substatIcon, worthwhilePlan, errorWords } from "./echoLabView";
 
 const props = withDefaults(
   defineProps<{

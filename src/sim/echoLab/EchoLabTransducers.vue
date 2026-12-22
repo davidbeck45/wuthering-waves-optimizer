@@ -184,7 +184,7 @@
       <!-- unfinished, failed -->
       <div v-if="failed.length" class="alert alert-warning text-sm" data-test-tdx-failed>
         <ul>
-          <li v-for="f in failed" :key="f.key">{{ characterName(f.characterId) }}'s {{ echoName(slotOf(f.characterId, f.slot)?.echo) }} could not be read: {{ f.error }}. The rest of the ranking stands.</li>
+          <li v-for="f in failed" :key="f.key">{{ characterName(f.characterId) }}'s {{ echoName(slotOf(f.characterId, f.slot)?.echo) }} could not be read. The rest of the ranking stands.</li>
         </ul>
       </div>
 
