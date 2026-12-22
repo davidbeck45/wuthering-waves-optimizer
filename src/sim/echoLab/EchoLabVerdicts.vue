@@ -8,7 +8,7 @@
     </div>
 
     <!-- which echoes: the verdicts, then the search and the filters -->
-    <div ref="switchBox" class="space-y-3" data-test-echo-lab-filters>
+    <div class="space-y-3" data-test-echo-lab-filters>
       <FilterBar
         :query="filters.search"
         :values="{ cost: String(filters.cost) }"
@@ -321,17 +321,6 @@ const VERDICT_OPTIONS: ReadonlyArray<{ value: VerdictShow; label: string }> = [
 ];
 
 watch(filters, () => (limit.value = PAGE), { deep: true });
-
-// a phone's switch scrolls sideways: the chosen verdict is brought into it (a tile or a link may choose the last one)
-const switchBox = ref<HTMLElement | null>(null);
-function showChosen(): void {
-  const strip = switchBox.value?.querySelector<HTMLElement>('[role="radiogroup"]');
-  const on = strip?.querySelector<HTMLElement>('[aria-checked="true"]');
-  if (!strip || !on || strip.scrollWidth <= strip.clientWidth) return;
-  strip.scrollLeft += on.getBoundingClientRect().left - strip.getBoundingClientRect().left - (strip.clientWidth - on.offsetWidth) / 2;
-}
-watch(() => filters.value.verdict, () => void nextTick(showChosen));
-onMounted(showChosen);
 
 // `?echo=<id>` (the inventory's chip): open that echo's row, its detail ends with "How good is this roll", and bring
 // the notice and the row up under the nav bar
