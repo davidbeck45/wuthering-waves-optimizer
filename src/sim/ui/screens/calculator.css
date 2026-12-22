@@ -250,7 +250,10 @@ html[data-theme-style="light"] .calculations__screens > :not(.screen--build-card
 html[data-theme-style="light"] .calculations__screens > .screen--weapon span[style*="color:"] {
   color: var(--wt-text-wa) !important;
 }
-html[data-theme-style="light"] .calculations__screens .opacity-70:has(span[style*="color:"]) {
+/* the dimmed boxes by name (a chain node's text, a buff's, a team buff's), not `.opacity-70:has(span[style…])`: a rule
+   that looks for inline styles inside :has() makes the browser restyle the whole page at every inline style change
+   anywhere, the solving bar's steps included (batch 33; hasStyle.test.ts holds every stylesheet to it) */
+html[data-theme-style="light"] .calculations__screens :is(.opacity-70.leading-relaxed, [data-test-team-buffs-buff-row] .opacity-70) {
   opacity: 1;
   color: oklch(var(--bc) / 0.75);
 }
