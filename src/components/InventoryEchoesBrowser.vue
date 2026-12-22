@@ -831,6 +831,7 @@ import {
 } from "../composables/useUnfinishedEchoRanking";
 import type { UnfinishedEchoTag } from "../echoes/tuningOdds";
 import TuningGoalEditor from "./TuningGoalEditor.vue";
+import { useSettledText } from "../sim/shell/settledText"; // Wuthering Tools+
 // Wuthering Tools+: Echo Lab verdicts and roll ratings in the inventory (src/sim/inventoryQuality/)
 import InventoryQualityBar from "../sim/inventoryQuality/InventoryQualityBar.vue";
 import InventoryQualityChip from "../sim/inventoryQuality/InventoryQualityChip.vue";
@@ -883,6 +884,7 @@ const echoScanner = ref<InstanceType<typeof EchoScannerModal> | null>(null);
 
 const echoSet = ref<string | null>(null);
 const search = ref("");
+const searchFilter = useSettledText(search); // Wuthering Tools+: the box takes a letter at once, the list and the filter count follow when typing pauses (src/sim/shell/settledText.ts)
 const costFilter = ref<number | null>(null);
 const mainStatFilter = ref<string | null>(null);
 const lockedFilter = ref(false);
@@ -903,7 +905,7 @@ const hasSelection = computed(() => selectedEchoIds.value.length > 0);
 const activeFilterCount = computed(() => {
   let count = 0;
   if (echoSet.value) count += 1;
-  if (search.value.trim()) count += 1;
+  if (searchFilter.value.trim()) count += 1;
   if (costFilter.value) count += 1;
   if (mainStatFilter.value) count += 1;
   if (lockedFilter.value) count += 1;
@@ -1035,9 +1037,9 @@ const echoesList = computed(() => {
   if (echoSet.value) {
     allEchoes = allEchoes.filter((e) => e.echoSet === echoSet.value);
   }
-  if (search.value.trim()) {
+  if (searchFilter.value.trim()) {
     allEchoes = allEchoes.filter((e) =>
-      echoMatchesNameSearch(e.echo, search.value),
+      echoMatchesNameSearch(e.echo, searchFilter.value),
     );
   }
   if (costFilter.value) {
