@@ -102,7 +102,7 @@ watch(() => route.fullPath, () => onLocationChange());
   padding: 0.4rem 0.75rem;
   border-top: 1px solid oklch(var(--bc) / 0.1);
   font-size: var(--plus-fs-small);
-  color: oklch(var(--bc) / 0.72);
+  color: oklch(var(--bc) / max(0.72, var(--wt-muted))); /* written out: the build lifts src/sim's styles only */
 }
 .rankings-credit__by {
   margin-inline-start: auto;
