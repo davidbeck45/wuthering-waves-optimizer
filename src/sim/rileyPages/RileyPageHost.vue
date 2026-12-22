@@ -9,7 +9,7 @@
     </PlusPageHeader>
     <WorkStatus :busy="run.state === 'working'" busy-text="Working out the teams" :done-text="run.state === 'failed' ? '' : `${title} is ready`" />
 
-    <WorkFailed v-if="failed" :what="title" :error="failed" data-test-riley-failed @again="open()" />
+    <WorkFailed v-if="failed" class="mb-3" :what="title" :error="failed" data-test-riley-failed @again="open()" />
 
     <div ref="controls" class="wt-riley-controls">
       <SegControl

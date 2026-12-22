@@ -612,4 +612,10 @@ const skippedText = computed(() => {
 .mx-rules p + p {
   margin-top: 0.6rem;
 }
+/* eight digits at 130 % text ran 18 px out of a half-width tile at 360 px */
+@media (max-width: 480px) {
+  [data-test-matrix-total] {
+    font-size: min(1em, 6vw);
+  }
+}
 </style>
