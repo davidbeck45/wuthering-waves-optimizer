@@ -173,8 +173,6 @@ describe("fight pages", () => {
     cy.get("[data-test-team-list-engine]")
       .should("be.visible")
       .and("contain.text", "this app's calculator")
-      .and("contain.text", "wuwa_calc")
-      .and("contain.text", "Energy check")
       .then(($note) => {
         const root = $note[0].ownerDocument.documentElement;
         const rect = $note[0].getBoundingClientRect();
@@ -186,6 +184,10 @@ describe("fight pages", () => {
         const tiles = $note[0].parentElement!.querySelector(":scope > .grid")!.getBoundingClientRect();
         expect(rect.top, "under the summary tiles").to.be.at.least(tiles.bottom);
       });
+    // which pages differ, and why, is behind its (i) since batch 31
+    cy.get('[data-test-info-pop="teams-engine"]').click();
+    cy.get('[data-test-info-pop-panel="teams-engine"]').should("be.visible").and("contain.text", "Energy check").and("contain.text", "wuwa_calc");
+    cy.get('[data-test-info-pop-panel="teams-engine"] [data-test-info-pop-close]').click();
     cy.viewport(1280, 900);
     cy.get("[data-test-team-list-engine]").should(($note) => {
       const tiles = $note[0]!.parentElement!.querySelector(":scope > .grid")!.getBoundingClientRect();
