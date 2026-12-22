@@ -11,6 +11,7 @@ import { useInventoryStore } from "../../stores/inventory";
 import { newScanItem } from "./batchItems";
 import { album, clearRows, guardUnload, hasRowsNotAdded, isScanning, items, loadImportedIds, rowsNotAdded } from "./batchSession";
 import type { ScanRecord } from "./phoneEchoScan";
+import { refusedStores } from "../storage/persistGuard";
 
 const ALBUM = "alb";
 const record = (value: string): ScanRecord =>
@@ -112,6 +113,20 @@ describe("the photo importer's rows", () => {
     expect(items.value).toEqual([]);
     expect([...loadImportedIds(ALBUM)].sort()).toEqual(["ph1", "ph2"]);
     expect(hasRowsNotAdded()).toBe(false);
+  }, 30000);
+
+  it("do not count a photo as imported when the browser was too full to store its echo", async () => {
+    items.value = [row("ph1", "8.1%")];
+    await open();
+    refusedStores.value = ["inventory"];
+    try {
+      await add();
+      await settled();
+      expect(inventory()).toHaveLength(1); // on this page only
+      expect([...loadImportedIds(ALBUM)]).toEqual([]);
+    } finally {
+      refusedStores.value = [];
+    }
   }, 30000);
 
   it("keep a new echo the player unticked in the review, unticked, with its photo not imported", async () => {

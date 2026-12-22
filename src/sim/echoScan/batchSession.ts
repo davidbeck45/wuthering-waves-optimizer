@@ -8,8 +8,9 @@
 // or the page is reloaded (which asks first). A photo is marked when the inventory saves its echo (`expectSaves`).
 //
 // The one reload the app makes by itself (perf/chunkReload.ts, a tab older than the site) asks `hasRowsNotAdded` first.
-import { computed, effectScope, ref, shallowRef, watch } from "vue";
+import { computed, effectScope, nextTick, ref, shallowRef, watch } from "vue";
 import { holdReload } from "../perf/chunkReload";
+import { refusedStores } from "../storage/persistGuard";
 import type { AlbumPhoto, ScanItem } from "./batchItems";
 
 export interface AlbumInfo {
@@ -108,12 +109,18 @@ let inInventory: (key: string) => boolean = () => false;
 let unwatch: (() => void) | null = null;
 let settle: ReturnType<typeof setTimeout> | null = null;
 
-/** A row is done: out of the table, its photo remembered. */
+/** A row is done: out of the table, its photo remembered. Not when the browser refused to store the inventory (it is
+ *  full): the echo is gone after a reload then, and the next album scan must find its photo again. The store writes a
+ *  tick after the save. */
 function finish(itemId: string): void {
   const item = items.value.find((i) => i.id === itemId);
   if (!item) return;
-  if (item.photo) rememberImported([item.photo.id], item.albumKey ?? null);
   items.value = items.value.filter((i) => i.id !== itemId);
+  const { photo, albumKey } = item;
+  if (!photo) return;
+  void nextTick(() => {
+    if (!refusedStores.value.includes("inventory")) rememberImported([photo.id], albumKey ?? null);
+  });
 }
 
 /**
