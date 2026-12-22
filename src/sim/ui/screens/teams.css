@@ -130,3 +130,9 @@
 .page-team-rotations .opacity-70 {
   opacity: max(0.7, var(--wt-muted));
 }
+/* "Yangyang: Xuanling" was cut to "Yangyang: …" under the face, with room below: a long name takes a second line */
+.page-team-rotations [data-test-team-rotations-item] .w-20 > .truncate {
+  overflow: visible;
+  white-space: normal;
+  line-height: 1.25;
+}

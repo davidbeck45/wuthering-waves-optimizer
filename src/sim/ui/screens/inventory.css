@@ -67,24 +67,37 @@
 }
 
 /* inventory-01 (batch 21): on a phone the magenta "Scan echoes" was the loud button, and it opens a PC screen-share
-   ("use desktop Chrome or Edge"). The phone's own path is Import echoes (screenshots, an album, Read with Claude).
-   Below 640 px Import takes Scan's colour and comes before it, Scan steps back to a plain outline. Import has no hook
-   of its own: it is the button right after Scan in Ryan's toolbar. */
+   ("use desktop Chrome or Edge"). The phone's own path is Import echoes (screenshots, an album, Read with Claude): below
+   640 px it comes before Scan. Batch 31: one filled button per row, "Add echo"; Scan (and a phone's Import) take the
+   bordered look at every width. Import has no hook of its own: it is the button right after Scan in Ryan's toolbar. */
+.inventory__content .echoes__header .btn[data-test-inventory-scan-echoes] {
+  background-color: transparent;
+  border-color: oklch(var(--bc) / var(--wt-edge));
+  color: oklch(var(--bc));
+}
+.inventory__content .echoes__header .btn[data-test-inventory-scan-echoes]:hover {
+  background-color: oklch(var(--bc) / 0.1);
+}
 @media (max-width: 639px) {
   .inventory__content .echoes__header [data-test-inventory-scan-echoes] {
     order: 1;
-    background-color: transparent;
-    border-color: oklch(var(--bc) / var(--wt-edge));
-    color: oklch(var(--bc));
   }
   .inventory__content .echoes__header [data-test-inventory-scan-echoes] + .btn {
-    background-color: oklch(var(--s));
-    border-color: oklch(var(--s));
-    color: oklch(var(--sc));
+    background-color: transparent;
+    border-color: oklch(var(--bc) / var(--wt-edge));
   }
   .inventory__content .echoes__header [data-test-inventory-scan-echoes] ~ :not(.btn) {
     order: 2;
   }
+}
+
+/* batch 31: the Echo Lab block. "Feed" and "candidates" are two flex items, so the button's gap stood between the words
+   as well; and once the counts are in, the line above them said the same again (its info button explains the words). */
+.inventory__content .iq-bar__feed {
+  column-gap: 0.3rem;
+}
+.inventory__content .iq-bar[data-state="done"] .iq-bar__intro {
+  display: none;
 }
 
 /* inventory-15 (batch 21): the Discord-bot importer's heading and fold live at the foot of the phone batch
