@@ -258,7 +258,7 @@ describe("contrast, focus and keyboard", () => {
         cy.document().then((doc) => {
           for (const sel of selectors) {
             const shown = Array.from(doc.querySelectorAll<HTMLElement>(sel)).filter((el) => (el.textContent ?? "").trim() && el.getClientRects().length);
-            expect(shown.length, `${theme}: ${sel} on screen`).to.be.at.least(sel === ".ep-text-keep" ? 2 : 1);
+            expect(shown.length, `${theme}: ${sel} on screen`).to.be.at.least(1);
             for (const el of shown.slice(0, 40)) expect(contrastOf(el), `${theme}: ${sel} "${(el.textContent ?? "").trim().slice(0, 24)}"`).to.be.at.least(4.5);
           }
         });

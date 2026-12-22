@@ -130,7 +130,9 @@ describe("Echo Lab: Farm next", () => {
     cy.get('[data-test-echo-lab-farm-detail="Cartethyia|4"] [data-test-echo-lab-farm-alt="ATK"]').should("contain.text", "before substats");
 
     // the (i) explains the model and closes (the shared InfoPop: Escape is the browser's own, which a synthetic key does not reach)
-    cy.get('[data-test-echo-lab-info="farm"]').click();
+    // (a scroll closes the panel, so the click must not start one)
+    cy.scrollTo("top");
+    cy.get('[data-test-echo-lab-info="farm"]').click({ scrollBehavior: false });
     cy.get('[data-test-echo-lab-info-panel="farm"]').should("contain.text", "20,000 seeded tries");
     // the line model says what it was measured at, and no note says the gains run low
     cy.get('[data-test-echo-lab-info-panel="farm"]').should("contain.text", "whole echoes run through the engine").and("not.contain.text", "run a little low").and("not.contain.text", "run low").and("not.contain.text", "added up");

@@ -549,8 +549,10 @@ describe("phone layout", () => {
       expectNoHorizontalScroll(`/echo-plan ${width} px`);
       cy.get("[data-test-echo-plan-grid] [data-test-echo-plan-card]").first().should(($c) => expect($c[0].getBoundingClientRect().top, "first card on the first screen").to.be.lessThan(height - 90));
       // the rules fold behind one button; the 3-cost row wraps
-      cy.get("[data-test-echo-plan-options]").should("not.be.visible");
+      // (the fold's own state: Chromium keeps a box for what a closed <details> hides, so Cypress calls it visible)
+      cy.get("[data-test-echo-plan-settings]").should("not.have.attr", "open");
       cy.get("[data-test-echo-plan-settings] > summary").click();
+      cy.get("[data-test-echo-plan-settings]").should("have.attr", "open");
       cy.get("[data-test-echo-plan-options]").should("be.visible");
       expectNoHorizontalScroll(`/echo-plan ${width} px (rules open)`);
       cy.get('[data-test-echo-plan-card="WindwardPilgrimage"] [data-test-echo-plan-row="3"]').then(($row) => {
