@@ -4970,8 +4970,9 @@ numbers. It is a preference: Delete your data leaves it (`STORAGE_RULES`).
 
 **Truth of the list.** `whatsNew.test.ts` reads `main.ts` and fails on a `link` that is not a route, on a repeated id, on
 a date that is not a day, and on a file that is not newest-first. `cypress/e2e/whatsNewLinks.cy.ts` clicks every distinct
-Open link and expects a page that is not "Page not found". Left out on purpose, because there is no page to open for
-them: the Ask assistant's tools, the search palette's commands, Page not found.
+Open link and expects a page with words of its own that is neither "Page not found" nor "could not load", and one Back
+to the list. Left out on purpose, because there is no page to open for them: the Ask assistant's tools, the search
+palette's commands, Page not found.
 
 ### Part 2: Your numbers
 
@@ -5057,9 +5058,10 @@ Gates: `whatsNew/whatsNew.test.ts` (13); `numbersLog/log.test.ts`, `compare.test
 `view.test.ts`, `recordRanking.test.ts`, `earlierRanking.test.ts` (85: dedupe, both caps, a half-scored ranking refused
 at three layers, every cause and its precedence, bookkeeping never blamed, a full browser, a second tab, a clock set
 back, the wiring through `sharedRanking`, another build's record handed over and what is never taken from it);
-`cypress/e2e/whatsNew.cy.ts` (15: the list, every Open link, the dot, seeded logs for each state, a real run (score,
-reload without a second record, refine a weapon, score again, read the cause) and a simulated update (the saved
-ranking rewritten in IndexedDB as an older build's, then the first visit)).
+`cypress/e2e/whatsNew.cy.ts` (5: the list and the dot), `whatsNewLinks.cy.ts` (1: every Open link) and
+`whatsNewNumbers.cy.ts` (9: seeded logs for each state, a real run (score, reload without a second record, refine a
+weapon, score again, read the cause) and a simulated update (the saved ranking rewritten in IndexedDB as an older
+build's, then the first visit)).
 
 ## The generated data with Lily in the app (regen of 2026-11-16)
 
@@ -8071,7 +8073,7 @@ screens keep "character").
 | Echo Lab, Echo plan | the address takes `?show=upgrade\|spare\|feed` and `?tab=` (Echo Lab), `?show=todo\|changed\|done` (Echo plan). `echoPlan/mergeState.ts` joins this tab's change with what another tab saved |
 | The screenshot importer | `echoScan/batchSession.ts` holds the read rows outside the dialog: closing it keeps them, leaving the page asks, an album photo counts as imported only once its echo is in the inventory. It registers with `holdReload` (`perf/chunkReload.ts`), so the app's own reload of a stale tab waits |
 | The calculator | one call, `useCalculatorScreenLink` (`shell/calculatorScreen.ts`), starts `heroSettling.ts` (the bar stays on "–" until the weapon has reported and the figure stands still; its limit counts looks, not seconds), `calculatorPlace.ts` (section and scroll, per tab) and `onScreen.ts` (one MutationObserver for the cut texts, the optimizer's line, the build card's name and the damage sheet). `$heroSettling` is a global property because `Calculator.vue` may carry only marked single lines. The calculator mounts twice after a visit: anything that saves on mount must not overwrite what it is about to restore. `useAnimatedNumber` rounds wherever it sets the figure: the bar cuts decimals off |
-| The shell | `settledText.ts` `useSettledText(ref)` follows typing after 120 ms (a cleared box or a change of more than one letter at once): the inventory's list reads it, the box reads the raw text. `recentPages.ts` keeps six paths (`wtplus:palette:recent`). `a11y/confirmDialog.ts` gives Ryan's confirm its focus (Cancel) and name. `foldPageFilters` folds the inventory's and Teams' filters only while the player has never used that button |
+| The shell | `settledText.ts` `useSettledText(ref)` follows typing after 120 ms (a cleared box or a change of more than one letter at once): the inventory's list reads it, the box reads the raw text. `recentPages.ts` keeps six paths (`wtplus:palette:recent`). `a11y/confirmDialog.ts` gives Ryan's confirm its focus (Cancel) and name. `foldPageFilters` folds the inventory's and Teams' filters only while the player has never used that button. `staleClose.ts`: the browser reports a `<dialog>`'s closing a task later, and a report that finds the dialog open again belongs to the opening before, so it goes no further. Before, Ryan's echo picker stood empty and a second confirm question answered itself with Cancel. `dialogReopen.cy.ts` |
 
 **Rules that came out of the five checks and the three last looks.** Each one was a fault first.
 

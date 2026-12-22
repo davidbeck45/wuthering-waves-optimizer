@@ -52,6 +52,7 @@ import { pageTitleOf } from "./paletteItems";
 import { noteRecentPage } from "./recentPages";
 import { dressConfirmDialog } from "../a11y/confirmDialog";
 import { installAskBackGuard, installSheetBackGuard } from "./askBackGuard";
+import { installStaleCloseGuard } from "./staleClose";
 import { installToastAnnouncer } from "./toastAnnouncer";
 import { installRouteFocus } from "./routeFocus";
 import { installHashLanding } from "./hashLanding";
@@ -112,6 +113,7 @@ installCrossTabSync([characterStore, inventoryStore, teamStore] as unknown as Sy
 installStarTwins(teamStore as unknown as StarStore);
 noticeRefusedWrites((text) => useToast().showToast(text, "error", 12000));
 installConfirmRouteGuard(useRouter());
+if (typeof document !== "undefined") installStaleCloseGuard();
 // the sheet's width rule is AssistantPanel.vue's `phoneQuery`
 installAskBackGuard(useRouter(), { sheetOpen: () => assistant.state.open && window.matchMedia("(max-width: 767px)").matches, close: () => assistant.close() });
 const routeBusy = ref(false);
