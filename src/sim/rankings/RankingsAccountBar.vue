@@ -15,9 +15,12 @@
         <button v-if="undoRecord && !report" type="button" class="plus-btn" :title="undoTitle" data-test-rankings-sync-undo @click="undoSync">Undo sync</button>
         <button type="button" class="wt-beta plus-btn plus-btn--ghost" :aria-expanded="open === 'beta'" data-test-rankings-beta @click="toggle('beta', $event)">How to read</button>
       </template>
-      <!-- one team, one number: on My account, say what the rows are run on and why /account reads differently. A phone
+      <!-- one team, one number: on My account, say what the rows are run on (why /account reads differently is in How to read). A phone
            keeps the bar to two rows (its card list heads itself with the spread): the line sits in ⋯ by the Substats pick -->
-      <span v-if="isMine" data-test-rankings-basis>{{ rankingsMineNote(subsMode) }}</span>
+      <template v-if="isMine"
+        ><span data-test-rankings-basis>{{ mineIntro(subsMode, ownedOnly) }}</span>
+        {{ " " }}<button v-if="subsMode !== 'm'" type="button" class="plus-link" data-test-rankings-own-echoes @click="setSubs('m')">Use my echoes</button></template
+      >
       <template v-else>Every team on Riley31415's wuwa_calc, strongest first, everyone at the same investment.</template>
     </PlusPageHeader>
     <div class="wt-bar-row flex gap-2" :class="compact ? 'items-start' : 'items-center'">
@@ -262,6 +265,7 @@
         <ul class="wt-howto mt-2 grid gap-1.5 text-xs leading-relaxed" data-test-rankings-howto>
           <li><b>Avg damage / rotation</b> (Riley's Team Avg DPR) is the damage of one rotation, averaged over the 4 rotations of wuwa_calc's fight (the opening one and three loops). It does not account for how long a rotation takes (the small grey "loop" figure beside it); Numbers in Riley's Settings box (on a phone, the DPR · DPS switch over the cards) ranks by DPS instead: team damage per second, the 4 rotations' damage over the seconds they take.</li>
           <li><b>% of top</b> is each team's figure (DPR or DPS, whichever the team column reads) as a share of the best row listed, shaded from neutral to the accent colour. Click a row's figure to measure every team against that one.</li>
+          <li v-if="isMine" data-test-rankings-basis-why><b>Why another page shows another figure</b>: {{ rankingsMineNote(subsMode) }}</li>
           <li><b>My account</b> runs every member at the sequence, weapon and refinement you set up in the calculator; <b>Riley's tiers</b> run everyone at one investment level.</li>
           <li><b>Main DPS · With (sub) · Without</b> filter the teams: Main DPS lists the teams a resonator leads, With (sub) the teams they join beside another main DPS, Without hides them in any role. A name in the table opens its own menu: show or hide its teams, compare its sequences, weapons and echoes.</li>
           <li>On a phone each team is a card: the main DPS first, each member's sequence and weapon rank (R0 = no signature weapon) and, under Riley's tiers, whether your account reaches it (✓, "you S2", "no sig", "not owned"). A team's rotation shows the same for its members, with their weapon and whether they have a build.</li>
@@ -357,6 +361,7 @@ import RunStatus from "../ui/RunStatus.vue";
 import SegControl from "../ui/SegControl.vue";
 import { characterShortName } from "../display/names";
 import { parsePresetName } from "../presets/presetName";
+import { mineIntro } from "./basisText";
 import { rankingsMineNote, spreadLabel, spreadOf, spreadSentence } from "../display/numberBasis";
 import { legacyRoleHashNow, rankingsRefusedLink, rankingsRoster, rankingsRun, rankingsSolving, rankingsShowUnreleased, rankingsUnreleasedNames, setRankingsShowUnreleased, syncMyTeams, toggleRankingsSearch } from "./controller";
 import { markHandled, takeSyncRequest } from "../syncNotice/syncNotice";

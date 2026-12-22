@@ -150,8 +150,16 @@ describe("one team, one number", () => {
     cy.get("[data-test-rankings-menu]").click();
     expectNoHorizontalScroll("/rankings 412");
     cy.viewport(1440, 900);
-    cy.visit("/rankings#tc=mine&sb=m", seed());
-    cy.get("[data-test-rankings-basis]", LAZY).should("contain.text", "echoes each character wears").and("contain.text", "this app's engine");
+    cy.visit("/rankings#tc=mine", seed());
+    cy.get("[data-test-rankings-basis]", LAZY).should("contain.text", "with standard substats instead of your echoes");
+    // one press runs the rows on the player's echoes, and the reason another page differs is in How to read
+    cy.get("[data-test-rankings-own-echoes]").click();
+    cy.location("hash").should("match", /(^#|&)sb=m(&|$)/);
+    cy.get("[data-test-rankings-basis]").should("contain.text", "with your own echoes");
+    cy.get("[data-test-rankings-own-echoes]").should("not.exist");
+    cy.get("[data-test-rankings-beta]").click();
+    cy.get("[data-test-rankings-basis-why]").should("contain.text", "echoes each character wears").and("contain.text", "this app's engine");
+    cy.get("[data-test-rankings-beta]").click();
     // Riley's heading in words, each figure's seconds called a loop
     cy.get(".skittle-root .tgrid .c.dprhead", ENGINE).should("have.text", "Avg damage / rotation");
     // since his 87afee7: DPR averages the fight's 4 rotations, the loop is their average length, DPS is the 4
