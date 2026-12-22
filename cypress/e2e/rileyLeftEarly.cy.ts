@@ -2,7 +2,8 @@
 type RouterHost = { __vue_app__: { config: { globalProperties: { $router: { push: (to: string) => Promise<unknown> } } } } };
 /** In-app navigation, as a menu link or a RouterLink does it (no page load). */
 function push(to: string): void {
-  cy.window().then((win) => {
+  // the push ends when the page's own file has come, which a cold server takes longer over than Cypress's four seconds
+  cy.window().then({ timeout: 60000 }, (win) => {
     const host = [...win.document.querySelectorAll("*")].find((el) => "__vue_app__" in el) as unknown as RouterHost;
     return host.__vue_app__.config.globalProperties.$router.push(to);
   });
