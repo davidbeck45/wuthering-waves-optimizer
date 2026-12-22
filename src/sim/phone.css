@@ -1503,9 +1503,7 @@ html[data-theme-style="light"] [data-test-team-rotation-slot-stat] > img {
     min-height: max(44px, 2rem);
   }
   html[data-wt-plus] .content .tabs > .tab.tab,
-  html[data-wt-plus] .wv-tabs .wv-tabs__item,
   html[data-wt-plus] .acc-refresh.acc-refresh,
-  html[data-wt-plus] .wv-refresh.wv-refresh,
   html[data-wt-plus] .en-chip.en-chip,
   html[data-wt-plus] .en-chips__check.en-chips__check,
   html[data-wt-plus] .bh-ver__delete.bh-ver__delete,
@@ -1522,7 +1520,7 @@ html[data-theme-style="light"] [data-test-team-rotation-slot-stat] > img {
     height: max(44px, 2rem);
   }
   /* inline links: a 44 px hit box, the text where it was */
-  html[data-wt-plus] .content :is(.td-link, .tm__link, .acc-hero__link) {
+  html[data-wt-plus] .content :is(.td-link) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1558,7 +1556,7 @@ html[data-theme-style="light"] [data-test-team-rotation-slot-stat] > img {
     height: max(44px, 2rem);
     min-height: max(44px, 2rem);
   }
-  html[data-wt-plus] .content :is(.acc-seg__btn, .mr-seg__btn, .bt-mode__btn, .kit-pill, .toa-chip, .roster__el, .td-btn, .td-icon-btn, .td-step, .td-ck__step, .tm__more, .plus-seg__item) {
+  html[data-wt-plus] .content :is(.acc-seg__btn, .bt-mode__btn, .kit-pill, .toa-chip, .roster__el, .td-btn, .td-icon-btn, .td-step, .td-ck__step, .tm__more, .plus-seg__item) {
     min-height: 44px;
   }
   html[data-wt-plus] .content :is(.td-icon-btn, .td-step) {
@@ -2261,8 +2259,8 @@ html.wt-ai-docked #wt-app .contain {
 /* ---------------------------------------------------------------------------------------------
    46. /matrix on a phone (the Matrix plan, 2026-12-02; MatrixView.vue). § 33 gives every `btn-xs`, `select-xs` and
        <summary> of a plus page a 44 px target; this page's pickers are 36 px at 100 % text, and its chips (a
-       resonator left out, a team ruled out, a pin not honoured) are buttons of their own. The H1 is in § 24's list:
-       the phone header already reads "Matrix plan". */
+       resonator left out, a team ruled out, a pin not honoured) are buttons of their own. The shared
+       header hides its H1 under the phone header, which already reads "Matrix plan". */
 @media (max-width: 767px) {
   html[data-wt-plus] [data-test-matrix] .select {
     height: max(44px, 2rem);
