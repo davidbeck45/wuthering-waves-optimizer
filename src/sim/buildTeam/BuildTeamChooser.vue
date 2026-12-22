@@ -21,11 +21,16 @@
   </section>
 </template>
 
+<script lang="ts">
+/** the last three chosen in this tab: Back from the plan opens on them, to change one and plan again */
+let kept: string[] = ["", "", ""];
+</script>
+
 <script setup lang="ts">
 // Wuthering Tools+ — Build my team's first answer (batch 31): any three of the account's resonators, without a saved
 // team. Only those with a weapon set are offered: the others have no build to start from. Three that are a saved
 // team already open that team, so its own rotation scores them.
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import CharacterAvatar from "../display/CharacterAvatar.vue";
 import { characterDisplayName } from "../display/names";
@@ -34,7 +39,8 @@ import { chosenTeamQuery } from "./chosenTeam";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const props = defineProps<{ teams: any[]; characters: Record<string, any> }>();
 const router = useRouter();
-const picked = ref<string[]>(["", "", ""]);
+const picked = ref<string[]>(kept.map((id) => (props.characters?.[id]?.weapon ? id : "")));
+watch(picked, (ids) => (kept = [...ids]), { deep: true });
 const options = computed(() =>
   Object.keys(props.characters ?? {})
     .filter((id) => props.characters[id]?.weapon)
