@@ -652,6 +652,10 @@ html[data-theme-style="light"] .el-score-text--good {
     display: none;
   }
 }
+/* the count on a tab: the shared 85 % dim on this strip's muted words read 4.15 : 1 in dark */
+.echo-lab__tab .plus-seg__count {
+  opacity: 1;
+}
 /* 267 echoes shown at once: a row off the screen is not drawn, so the list scrolls without a stutter (perf-07) */
 .el-row {
   content-visibility: auto;

@@ -132,6 +132,7 @@ describe("Echo Lab: Farm next", () => {
     // the (i) explains the model and closes (the shared InfoPop: Escape is the browser's own, which a synthetic key does not reach)
     // (a scroll closes the panel, so the click must not start one)
     cy.scrollTo("top");
+    cy.window().then((win) => new Cypress.Promise<void>((done) => win.requestAnimationFrame(() => win.requestAnimationFrame(() => done())))); // its scroll event is a frame late
     cy.get('[data-test-echo-lab-info="farm"]').click({ scrollBehavior: false });
     cy.get('[data-test-echo-lab-info-panel="farm"]').should("contain.text", "20,000 seeded tries");
     // the line model says what it was measured at, and no note says the gains run low
