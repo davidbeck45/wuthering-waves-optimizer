@@ -324,6 +324,48 @@ html:not([data-theme-style="light"]) .calculations__screens .Dark {
   color: oklch(var(--bc) / 0.75);
 }
 
+/* an open rotation: the chart's axis, the source link (dimmed by its line already), and on the light themes the red
+   Delete on a grey header and the damage type's pill */
+.calculations__screens .rotation-chart .rotation-chart__axis text,
+.calculations__screens text.rotation-chart__axis-text {
+  fill: oklch(var(--bc) / 0.75);
+}
+.calculations__screens .opacity-70 > span > a.link {
+  color: inherit;
+}
+.calculations__screens .rotation-chart ~ * summary.opacity-70,
+.calculations__screens .rotation-chart summary.opacity-70 {
+  opacity: 0.85;
+}
+html[data-theme-style="light"] .calculations__screens .btn-xs.btn-error.btn-outline:not(:hover) {
+  color: theme("colors.red.900");
+}
+[data-theme="light"] .calculations__screens .type.badge-secondary {
+  color: theme("colors.black");
+}
+/* the echo, weapon and enemy pickers: dimmed captions, and the rarity stars (1.4:1 on light) */
+.app-modal:has([data-test-workspace-echoes-browser-close], [data-test-workspace-weapon-browser-close], [data-test-enemy-browser-close]) :is(.opacity-60, .opacity-70) {
+  opacity: max(0.8, var(--wt-muted, 0.8));
+}
+.app-modal:has([data-test-workspace-weapon-browser-close]) .text-violet-500 {
+  color: theme("colors.violet.400");
+}
+html[data-theme-style="light"] .app-modal:has([data-test-workspace-weapon-browser-close]) .text-violet-500 {
+  color: theme("colors.violet.700");
+}
+html[data-theme-style="light"] .app-modal:has([data-test-workspace-weapon-browser-close]) .text-amber-400 {
+  color: theme("colors.amber.800");
+}
+html[data-theme-style="light"] .app-modal:has([data-test-workspace-weapon-browser-close]) .text-blue-400 {
+  color: theme("colors.blue.800");
+}
+html[data-theme-style="light"] .app-modal:has([data-test-workspace-weapon-browser-close]) .text-green-500 {
+  color: theme("colors.green.800");
+}
+html[data-theme-style="light"] .app-modal:has([data-test-workspace-weapon-browser-close]) .text-gray-400 {
+  color: theme("colors.gray.600");
+}
+
 /* Custom Buffs: the stat icons are white files, invisible on a light theme (everywhere else Ryan turns them dark). The
    element icons have a colour filter of their own. */
 html[data-theme-style="light"] .calculations__screens .screen--custom-buffs img.size-3\.5:not([class*="--active"]) {
