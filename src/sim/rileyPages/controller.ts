@@ -30,6 +30,7 @@ import { rankingsTargetOf } from "./links";
 import { RARITY, appKeyOf } from "../rankings/rileyNames";
 import { notInApp } from "../rankings/importFromRankings";
 import { dropUnreleasedTeams } from "../rankings/unreleased";
+import { parseRoster, type RosterAnswer } from "./rosterAnswer";
 import { cardLabel, cardName, parseTierTable, type TierBoardModel } from "./tierBoard";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -37,6 +38,37 @@ export type RileyPageKind = "tierlist" | "value";
 /** His Settings box's Numbers switch as his pages last drew it (options.ts `teamMode`, 87afee7): plus's words around the
  *  Tier list name the figure it shows. Read after each of his redraws. */
 export const rileyTeamMode = shallowRef<"dpr" | "dps">("dpr");
+
+/** What the page in front is doing, for the header's state and the first load's card: read off Riley's loading box, whose
+ *  own look stays hidden on these pages (rileyPages.css) unless it carries an error. */
+export interface RileyRun { state: "working" | "fresh" | "failed"; done: number | null; total: number | null }
+export const rileyRun = shallowRef<RileyRun>({ state: "working", done: null, total: null });
+/** Roster value's answer (rosterAnswer.ts), after each redraw; null before the first table. */
+export const rosterAnswer = shallowRef<RosterAnswer | null>(null);
+let watchQueued = false;
+const queueWatch = (): void => {
+  if (watchQueued) return;
+  watchQueued = true;
+  queueMicrotask(publishRun);
+};
+function publishRun(): void {
+  watchQueued = false;
+  const overlay: HTMLElement | undefined = shared?.loading.overlay;
+  const page = current ? pages.get(current) : undefined;
+  if (!page) return;
+  const drawn = !!page.app.querySelector(".tcard, input[data-name]");
+  const failed = !!overlay?.querySelector(".loading-error:not([hidden])") && !overlay.hidden;
+  const count = /^([\d,]+) \/ ([\d,]+)$/.exec(overlay?.querySelector(".progress-count")?.textContent?.trim() ?? "");
+  const n = (t: string | undefined): number | null => (t ? Number(t.replace(/,/g, "")) : null);
+  const working = !failed && (!overlay || !overlay.hidden || !drawn);
+  const next: RileyRun = { state: failed ? "failed" : working ? "working" : "fresh", done: working ? n(count?.[1]) : null, total: working ? n(count?.[2]) : null };
+  const was = rileyRun.value;
+  if (was.state !== next.state || was.done !== next.done || was.total !== next.total) rileyRun.value = next;
+  if (current === "value") {
+    const answer = parseRoster(page.app);
+    if (JSON.stringify(answer) !== JSON.stringify(rosterAnswer.value)) rosterAnswer.value = answer;
+  }
+}
 
 /** His `wuwa.owned.v1` (value.ts OWNED_KEY) and what plus last wrote there (ownedSet.ts rule 3). */
 export const OWNED_KEY = "wuwa.owned.v1";
@@ -112,6 +144,7 @@ function buildRoot(kind: RileyPageKind): Page {
     asButtons();
     app.querySelectorAll<HTMLElement>(".modehead")[at]?.focus();
   });
+  new MutationObserver(queueWatch).observe(root, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["hidden"] });
   return { root, app: root.querySelector<HTMLElement>("#app")!, booted: false };
 }
 
@@ -298,7 +331,7 @@ function afterTicks(): void {
   const saved = readTicks(OWNED_KEY);
   if (saved === null) {
     // his Reset Account: his default is on screen until the next open, which brings the account's set back
-    ownedListener?.({ source: { kind: "none" }, count: 0, line: "Riley's default roster is ticked (his Reset Account). Use your account's set to tick your own again.", account });
+    ownedListener?.({ source: { kind: "none" }, count: 0, line: "Riley's default roster is ticked (Reset Account).", account });
     return;
   }
   const { source } = decideOwned(account, saved, readTicks(APPLIED_KEY));
@@ -355,6 +388,7 @@ export function onCostState(fn: ((s: CostState) => void) | null): void {
 }
 function publishCost(): void {
   if (!shared || !costListener) return;
+  if (shared.model.filters.cost !== "mine") lastTier = shared.model.filters.cost;
   const freeS2 = rosterOf(shared.model.TEAMS).filter((m) => m.rarity === RARITY.FreeS2).map((m) => m.name).sort();
   costListener({ cost: shared.model.filters.cost, hasAccount: shared.solver.hasAccountState(), freeS2 });
 }
@@ -372,13 +406,15 @@ async function syncRouter(): Promise<void> {
     await router.replace({ query: router.currentRoute.value.query, hash: location.hash });
   } catch { /* a cancelled navigation leaves the url as it is */ }
 }
-/** "At my own sequences and weapons": his select set to `mine` and his own change handler run. */
-export function chooseMine(): void {
+/** The Team Cost picked before My account, for the way back to Riley's tiers; `s0r1`, Riley's default, before any. */
+let lastTier = "s0r1";
+/** My account, or back to the tier it was picked from: Riley's select set, and the page's own change handler run. */
+export function chooseMine(on = true): void {
   const page = current && pages.get(current);
   const select = page?.app.querySelector<HTMLSelectElement>("#cost");
-  if (!select || !shared?.solver.hasAccountState()) return;
-  if (![...select.options].some((o) => o.value === "mine")) select.add(new Option("My account", "mine"));
-  select.value = "mine";
+  if (!select || !shared?.solver.hasAccountState() || on === (shared.model.filters.cost === "mine")) return;
+  if (on && ![...select.options].some((o) => o.value === "mine")) select.add(new Option("My account", "mine"));
+  select.value = on ? "mine" : lastTier;
   select.dispatchEvent(new Event("change", { bubbles: true }));
 }
 
@@ -400,6 +436,7 @@ export async function mountRileyPage(kind: RileyPageKind, host: HTMLElement, r: 
   let page = pages.get(kind);
   if (!page) { page = buildRoot(kind); pages.set(kind, page); }
   host.appendChild(page.root);
+  queueWatch();
   document.addEventListener("click", onLinkClick);
   page.root.addEventListener("change", onValueChange);
   page.root.addEventListener("change", onCostChange);

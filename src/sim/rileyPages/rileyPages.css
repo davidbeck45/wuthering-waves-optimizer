@@ -7,6 +7,29 @@
 .skittle-root.wt-riley-pages .tcopt:has(#cost) { display: block !important; }
 .skittle-root.wt-riley-pages .tcopt.note[data-note="readme"] { display: none !important; }
 
+/* What those boxes say is under "How this is worked out" at the foot of the page, in the app's words. */
+.skittle-root.wt-riley-pages .tcopt.note { display: none !important; }
+/* the loading box: the page's header says it with its count (RileyPageHost.vue). An error still shows in it */
+.skittle-root.wt-riley-pages #loading:not(:has(.loading-error:not([hidden]))) { display: none !important; }
+/* Settings above the table or the board: one line, not three rows for two switches and a list */
+@media (min-width: 768px) {
+  .skittle-root.wt-riley-pages .tclayout.stack .tcopt.settings,
+  .wt-riley-page--board .skittle-root.wt-riley-pages .tcopt.settings { display: flex !important; flex: none; flex-wrap: wrap; align-items: center; gap: 0 1rem; width: max-content; max-width: 100%; padding-block: 4px; }
+  .skittle-root.wt-riley-pages .tclayout.stack .tcopt.settings .setrows,
+  .wt-riley-page--board .skittle-root.wt-riley-pages .tcopt.settings .setrows { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; margin-top: 0; }
+  .skittle-root.wt-riley-pages .tclayout.stack .tcopt.settings .setrow + .setrow > .setlabel,
+  .wt-riley-page--board .skittle-root.wt-riley-pages .tcopt.settings .setrow + .setrow > .setlabel { margin-inline-start: 0.75rem; }
+  .wt-riley-page--board .skittle-root.wt-riley-pages .tcside { flex: none !important; width: max-content !important; max-width: 100%; }
+}
+/* a finger's height for the two switches and the Cost list in the Options panel */
+@media (max-width: 767px) {
+  .skittle-root.wt-riley-pages .tcopt.settings div.seg { height: 48px; }
+  .skittle-root.wt-riley-pages .tcopt.settings div.seg button { height: 100%; padding-inline: 1rem; }
+  .skittle-root.wt-riley-pages .tcopt.settings #cost { min-height: 44px; font-size: 1rem; }
+}
+/* Roster value: a row's name and figure on the tick's line, not at the top of its 44 px */
+.skittle-root.wt-riley-value .trow:not(.thead) > .sec > .c { align-content: center; align-items: center; }
+
 /* ------------------------------------------------------------------------------------ phones
    His tables are wide grids (the tier list 10 tracks, three blocks side by side; the value table 6, two sides).
    On a phone one block (one side) shows at a time, picked by the buttons over the page (RileyPageHost.vue sets

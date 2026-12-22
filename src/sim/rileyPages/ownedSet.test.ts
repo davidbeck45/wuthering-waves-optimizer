@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { accountOwnedSet, decideOwned, ownedLine, RARITY_FREE_S6, rosterOf } from "./ownedSet";
+import { accountOwnedSet, decideOwned, ownedLine, RARITY_FREE_S6, rosterOf, someNames } from "./ownedSet";
 import { rankingsTargetOf } from "./links";
 import { RARITY } from "../rankings/rileyNames";
 
@@ -52,14 +52,19 @@ describe("who decides the ticks", () => {
     const d = decideOwned(next, A, A);
     expect(d.write).toEqual(next);
     expect(d.source).toMatchObject({ kind: "account", added: ["Shorekeeper"], removed: [] });
-    expect(ownedLine(d.source, 4)).toBe("Ticked from your account: 4 resonators (your account changed: added Shorekeeper). Change a tick to try a pull.");
+    expect(ownedLine(d.source, 4)).toBe("Ticked from your account: 4 resonators (your account changed: added Shorekeeper). Tick another to try a pull.");
   });
-  it("keeps ticks changed by hand, and says how many differ", () => {
+  it("keeps ticks changed by hand, and names who differs", () => {
     const mine = ["Carlotta", "Havoc Rover", "Sanhua", "Phoebe"];
     const d = decideOwned(["Carlotta", "Havoc Rover", "Sanhua", "Shorekeeper"], mine, A);
     expect(d.write).toBeNull();
-    expect(d.source).toEqual({ kind: "hand", owned: mine, differ: 2 });
-    expect(ownedLine(d.source, 4)).toBe("Your own ticks: 4 resonators, 2 different from your account.");
+    expect(d.source).toEqual({ kind: "hand", owned: mine, missing: ["Shorekeeper"], extra: ["Phoebe"] });
+    expect(ownedLine(d.source, 4)).toBe("Your own ticks: 4 resonators. Yours but not ticked: Shorekeeper. Ticked but not yours: Phoebe.");
+  });
+  it("names three at most, then counts", () => {
+    expect(someNames(["A"])).toBe("A");
+    expect(someNames(["A", "B", "C"])).toBe("A, B and C");
+    expect(someNames(["A", "B", "C", "D", "E"])).toBe("A, B, C and 2 more");
   });
   it("ticks saved before plus wrote any (a backup, his own page) are the player's", () => {
     expect(decideOwned(A, ["Carlotta"], null).write).toBeNull();

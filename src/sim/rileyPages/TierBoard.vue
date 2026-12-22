@@ -1,19 +1,13 @@
 <template>
   <section class="wt-tboard" data-test-tier-board :data-wt-view="view" aria-labelledby="wt-tboard-title">
     <h2 id="wt-tboard-title" class="wt-tboard__sr">Tier list board</h2>
-    <p class="wt-tboard__lead text-sm">
-      Riley's tiers at the settings above, T0 best. Tap a portrait for its best team.
-    </p>
-    <p v-if="state?.solving" class="wt-tboard__status text-sm" role="status" data-test-tier-board-solving>
-      Solving the teams for this setting: the board redraws when it is done.
-    </p>
-    <p v-else-if="!model || empty" class="wt-tboard__status text-sm" role="status" data-test-tier-board-waiting>
-      Loading Riley's tier list…
-    </p>
+    <!-- the header says that teams are being worked out, and how many: here the last setting's board is faded -->
+    <span v-if="state?.solving" class="wt-tboard__sr" data-test-tier-board-solving>These are the last setting's tiers.</span>
+    <SkelRows v-if="!model || empty" :rows="5" avatar height="5.5rem" data-test-tier-board-waiting />
     <div v-if="model && !empty" class="wt-tboard__blocks" :aria-busy="!!state?.solving">
       <div v-for="(block, b) in model.blocks" :key="block.title" class="wt-tboard__block" :data-test-tier-board-block="b">
         <h3 class="wt-tboard__title font-semibold">{{ block.title }}</h3>
-        <p v-if="ownedLines[b]" class="wt-tboard__owned text-sm" data-test-tier-board-owned>{{ ownedLines[b] }}</p>
+        <p v-if="ownedLines[b]" class="wt-tboard__owned" data-test-tier-board-owned>{{ ownedLines[b] }}</p>
         <div
           v-for="band in block.bands"
           :key="band.tier"
@@ -47,17 +41,17 @@
     </div>
 
     <div class="wt-tboard__tools" data-export-hide>
-      <button type="button" class="btn btn-sm btn-outline" :disabled="!model || empty || !!state?.solving || saving" data-test-tier-board-save @click="save(false)">
+      <button type="button" class="plus-btn" :disabled="!model || empty || !!state?.solving || saving" data-test-tier-board-save @click="save(false)">
         {{ saving ? "Making the picture…" : "Save as image" }}
       </button>
-      <button v-if="canShare" type="button" class="btn btn-sm btn-ghost" :disabled="!model || empty || !!state?.solving || saving" data-test-tier-board-share @click="save(true)">
+      <button v-if="canShare" type="button" class="plus-btn plus-btn--ghost" :disabled="!model || empty || !!state?.solving || saving" data-test-tier-board-share @click="save(true)">
         Share image
       </button>
       <label v-if="owned" class="wt-tboard__mark label cursor-pointer gap-2">
         <input v-model="markInImage" type="checkbox" class="checkbox checkbox-sm" data-test-tier-board-mark-image>
         <span class="label-text">Show my resonators in the picture</span>
       </label>
-      <span v-if="pendingShare" class="text-sm" role="status" data-test-tier-board-share-again>The picture is ready: tap Share image once more to send it.</span>
+      <span v-if="pendingShare" class="text-sm" role="status" data-test-tier-board-share-again>The picture is ready: press Share image once more to send it.</span>
       <span v-if="saveError" class="text-sm text-error" role="alert">{{ saveError }}</span>
     </div>
     <dialog ref="sheet" class="wt-tboard__sheet" aria-labelledby="wt-tboard-sheet-title" data-test-tier-board-sheet @close="onDialogClose" @keydown.esc.prevent="closeSheet()" @click.self="closeSheet()">
@@ -117,6 +111,7 @@ import { useRoute, useRouter } from "vue-router";
 import { boardTeamOf, onTierBoard, teamMembersOf, type TierBoardState } from "./controller";
 import { rankingsTargetOf } from "./links";
 import { KIT_INDEX_ENTRIES } from "../kits/load";
+import SkelRows from "../ui/SkelRows.vue";
 import { captureCard, downloadBlob, shareFile } from "../share/capture";
 import {
   figureLabel, imageFooter, isEmpty, kitPathFor, localDay, ownedLine, TIER_COLORS, type BoardEntry,
@@ -266,7 +261,7 @@ async function save(share: boolean): Promise<void> {
 
 <style scoped>
 .wt-tboard {
-  padding: 0 0.75rem 1rem;
+  padding: 0 0 1rem;
   /* the owned mark: the theme's success green, mixed toward the text colour so the ring and its tick keep 3 : 1 on the
      band in every theme (DaisyUI light's --su alone is 2.7 : 1 on --b2) */
   --wt-own: color-mix(in oklab, oklch(var(--su)) 65%, oklch(var(--bc)));
@@ -278,19 +273,6 @@ async function save(share: boolean): Promise<void> {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-.wt-tboard__lead,
-.wt-tboard__status {
-  padding: 0.25rem 0;
-}
-.wt-tboard__status {
-  font-weight: 600;
-}
-/* a phone: the page's short Board lead says this (TierListView), so the T0 band is on the first screen */
-@media (max-width: 767px) {
-  .wt-tboard__lead {
-    display: none;
-  }
 }
 .wt-tboard__tools {
   margin-top: 0.5rem;
@@ -304,7 +286,7 @@ async function save(share: boolean): Promise<void> {
 .wt-tboard__mark {
   min-height: 44px;
 }
-/* while his solve runs the board is the last setting's: faded under the "Solving" line, never shown as the new one */
+/* while his solve runs the board is the last setting's: faded, never shown as the new one */
 .wt-tboard__blocks[aria-busy="true"] {
   opacity: 0.45;
 }
@@ -339,7 +321,9 @@ async function save(share: boolean): Promise<void> {
   padding-bottom: 0.25rem;
 }
 .wt-tboard__owned {
-  padding-bottom: 0.25rem;
+  padding-bottom: 0.4rem;
+  font-size: var(--plus-fs-small);
+  color: oklch(var(--bc) / 0.8);
 }
 .wt-tboard__band {
   display: flex;

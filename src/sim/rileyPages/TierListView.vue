@@ -1,10 +1,6 @@
 <template>
-  <RileyPageHost kind="tierlist" title="Tier list" :views="['Main DPS', 'Sub DPS', 'Support']" views-label="Which block of the tier list to show">
-    <template #lead>
-      <span class="wt-tlead-long">Every resonator at the best team they reach, T0 (best) to T4, on Riley's wuwa_calc engine.</span>
-      <!-- a phone's Board: one short line instead of this lead plus the board's own, so the T0 band is on the first screen -->
-      <span class="wt-tlead-board">Riley's wuwa_calc tiers, T0 best. Tap a portrait for its best team.</span>
-    </template>
+  <RileyPageHost kind="tierlist" title="Tier list" :views="['Main DPS', 'Sub DPS', 'Support']" views-label="Which block of the tier list to show" :next="NEXT">
+    <template #lead>Everyone at the best team they reach, T0 best. Press a portrait for that team.</template>
     <template #about>
       A figure is the {{ per }} of the best team that resonator stands in, at the Team Cost you pick, with
       ChemX32 substats against an enemy at level 100 with 20% resistance. The small tag on a portrait is what they cost in
@@ -19,7 +15,7 @@
     <template #table-key>
       <span class="wt-tkey-long">Under each portrait: the {{ perShort }} of the best team that resonator stands in,
         at this Team Cost. The tag on a portrait: what they cost in that team ("S2R1": sequence 2 with their signature
-        weapon at rank 1; "R1": S0 with it; "S0": S0 on another weapon). Tap a portrait for the team; the Board shows the
+        weapon at rank 1; "R1": S0 with it; "S0": S0 on another weapon). Press a portrait for the team; the Board shows the
         names.</span>
       <!-- a phone's Table: this stands in for the lead (RileyPageHost.vue), so the first row stays on the first screen -->
       <span class="wt-tkey-short">Under a portrait: their best team's {{ perShort }}. On it: their sequence and
@@ -41,6 +37,11 @@ import { rileyTeamMode } from "./controller";
 // his Numbers switch (DPR or DPS, 87afee7): the words name the figure on screen
 const per = computed(() => (rileyTeamMode.value === "dps" ? "damage per second (DPS)" : "damage per rotation (DPR)"));
 const perShort = computed(() => (rileyTeamMode.value === "dps" ? "damage per second" : "damage per rotation"));
+
+const NEXT = [
+  { title: "Who would help my account most?", text: "Everyone ranked by what they add to yours", to: "/roster-value", attrs: { "data-test-riley-to-value": "" } },
+  { title: "See the teams", text: "Every team you can field, strongest first", to: "/rankings", attrs: { "data-test-riley-to-rankings": "" } },
+];
 
 useDocumentTitle(
   "Tier list — Wuthering Waves Calculator & Optimizer",

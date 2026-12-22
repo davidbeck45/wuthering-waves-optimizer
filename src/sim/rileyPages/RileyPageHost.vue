@@ -1,59 +1,53 @@
 <template>
   <Nav :cur-page="kind === 'tierlist' ? 'tier-list' : 'roster-value'" :disable-mobile-nav="true"></Nav>
-  <div class="wt-riley-page" :class="{ 'wt-riley-page--board': boardOn }" :data-test-riley-page="kind">
-    <header class="wt-riley-head px-3 pt-2">
-      <h1 class="wt-riley-title text-lg font-semibold leading-tight">{{ title }}</h1>
-      <p class="text-sm" data-test-riley-lead><slot name="lead" /></p>
-      <details class="wt-riley-about text-sm" data-test-riley-about>
-        <summary class="wt-riley-about__sum link">What the numbers are</summary>
-        <div class="opacity-90 pb-1"><slot name="about" /></div>
-        <p class="text-xs opacity-80 pb-1">
-          Page, engine and solves by
-          <a href="https://github.com/Riley31415/wuwa_calc" target="_blank" rel="noopener" class="link">Riley31415/wuwa_calc</a> (ISC), running in-page.
-        </p>
-      </details>
-      <slot name="extra" />
-      <p v-if="cost && cost.hasAccount" class="wt-riley-mine text-sm" data-test-riley-mine>
-        <template v-if="cost.cost === 'mine'">
-          <span data-test-riley-mine-on>At your own sequences, weapons and refinements (Team Cost "My account"). A
-            resonator you have not set up runs at S0 with R1, except 4-stars and Rover forms at S6<template
-              v-if="cost.freeS2.length"> and {{ cost.freeS2.join(", ") }} at S2</template>.</span>
-        </template>
-        <template v-else>
-          <button type="button" class="btn btn-sm btn-outline" data-test-riley-mine-button @click="chooseMine()">
-            At my own sequences and weapons
-          </button>
-          <span class="wt-riley-mine__hint opacity-80">Solves every team the first time: about 8 s on a fast desktop,
-            longer on a phone; saved after.</span>
-          <span class="wt-riley-mine__hint wt-riley-mine__hint--phone opacity-80">Takes a while the first time; saved after.</span>
-        </template>
-      </p>
-      <div v-if="$slots.board" class="wt-riley-switch" role="group" aria-label="Show the tier list as" data-test-riley-switch>
-        <button type="button" class="btn btn-sm" :class="boardOn ? 'btn-primary' : 'btn-ghost'" :aria-pressed="boardOn" data-test-riley-switch-to="board" @click="showAs('board')">Board</button>
-        <button type="button" class="btn btn-sm" :class="boardOn ? 'btn-ghost' : 'btn-primary'" :aria-pressed="!boardOn" data-test-riley-switch-to="table" @click="showAs('table')">Table</button>
-      </div>
-      <div v-if="views.length" class="wt-riley-views" role="group" :aria-label="viewsLabel" data-test-riley-views>
-        <button
-          v-for="(v, i) in views"
-          :key="v"
-          type="button"
-          class="btn btn-sm"
-          :class="view === i ? 'btn-primary' : 'btn-ghost'"
-          :aria-pressed="view === i"
-          :data-test-riley-view="i"
-          @click="view = i">{{ v }}</button>
-      </div>
-      <!-- his table's cards carry a figure and a tag and no word: what they are, read where the table is -->
-      <p v-if="$slots['table-key'] && !boardOn" class="wt-riley-table-key text-sm" data-test-riley-table-key><slot name="table-key" /></p>
-    </header>
-    <div ref="host" class="wt-riley-host" :data-wt-view="view"></div>
-    <slot v-if="boardOn" name="board" :view="view" />
-    <p ref="credit" class="wt-riley-credit text-xs opacity-70 px-3 py-1">
-      <RouterLink to="/rankings" class="link link-primary" data-test-riley-to-rankings>Team rankings</RouterLink> ·
-      <RouterLink v-if="kind !== 'tierlist'" to="/tier-list" class="link link-primary" data-test-riley-to-tierlist>Tier list</RouterLink>
-      <RouterLink v-else to="/roster-value" class="link link-primary" data-test-riley-to-value>Roster value</RouterLink>
-      <slot name="links" />
+  <div ref="pageEl" class="plus-page plus-page--wide wt-riley-page" :class="{ 'wt-riley-page--board': boardOn, 'wt-riley-page--options': optionsOpen }" :data-test-riley-page="kind">
+    <PlusPageHeader :title="title" class="wt-riley-head">
+      <span data-test-riley-lead><slot name="lead" /></span>
+      <template #actions>
+        <RunStatus :state="run.state" busy-verb="Working out teams" :done="run.done" :total="run.total" :text="run.state === 'fresh' ? 'Up to date' : null" />
+      </template>
+    </PlusPageHeader>
+    <WorkStatus :busy="run.state === 'working'" busy-text="Working out the teams" :done-text="run.state === 'failed' ? '' : `${title} is ready`" />
+
+    <div ref="controls" class="wt-riley-controls">
+      <SegControl
+        v-if="cost && cost.hasAccount"
+        :model-value="cost.cost === 'mine'"
+        :options="WHOSE"
+        label="Whose sequences and weapons"
+        data-test-riley-mine
+        @update:model-value="chooseMine($event)" />
+      <button type="button" class="plus-btn wt-riley-options" :aria-expanded="optionsOpen" data-test-riley-options @click="toggleOptions()">Options</button>
+      <SegControl
+        v-if="$slots.board"
+        class="wt-riley-switch"
+        :model-value="boardOn ? 'board' : 'table'"
+        :options="SHOW_AS"
+        label="Show the tier list as"
+        data-test-riley-switch
+        @update:model-value="showAs($event)" />
+    </div>
+    <p v-if="cost && cost.hasAccount && cost.cost === 'mine'" class="wt-riley-note" data-test-riley-mine-on>
+      Your own sequences, weapons and refinements. Anyone not set up runs at S0 with R1, except 4-stars and Rover forms at
+      S6<template v-if="cost.freeS2.length"> and {{ cost.freeS2.join(", ") }} at S2</template>.
     </p>
+    <slot name="extra" />
+    <SegControl v-if="views.length" v-model="view" block class="wt-riley-views" :options="viewOptions" :label="viewsLabel" data-test-riley-views />
+    <slot name="answer" :view="view" :busy="run.state === 'working'" />
+    <!-- the table's cards carry a figure and a tag and no word: what they are, read where the table is -->
+    <p v-if="$slots['table-key'] && !boardOn" class="wt-riley-note wt-riley-table-key" data-test-riley-table-key><slot name="table-key" /></p>
+    <div ref="host" class="wt-riley-host" :class="{ 'is-working': run.state === 'working' }" :data-wt-view="view"></div>
+    <slot v-if="boardOn" name="board" :view="view" />
+    <div class="wt-riley-credit">
+      <NextLinks :links="next" />
+      <Fold card data-test-riley-about>
+        <slot name="about" />
+        <p>
+          The page, the engine and the solves are Riley31415's
+          <a href="https://github.com/Riley31415/wuwa_calc" target="_blank" rel="noopener" class="plus-link">wuwa_calc</a> (ISC).
+        </p>
+      </Fold>
+    </div>
   </div>
 </template>
 
@@ -66,24 +60,49 @@ import { useCharacterStore } from "../../stores/character";
 import { useInventoryStore } from "../../stores/inventory";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
 import { accountKeyOf, accountStateOf, rileyAccountEntries } from "../account/accountState";
-import { usePlusBar } from "../shell/plusBar";
+import WorkStatus from "../display/WorkStatus.vue";
+import Fold from "../ui/Fold.vue";
+import NextLinks, { type NextLink } from "../ui/NextLinks.vue";
+import PlusPageHeader from "../ui/PlusPageHeader.vue";
+import RunStatus from "../ui/RunStatus.vue";
+import SegControl from "../ui/SegControl.vue";
 import {
-  chooseMine, mountRileyPage, onCostState, onRileyPageLocation, unmountRileyPage, updateRileyPageAccount, type CostState, type RileyPageKind,
+  chooseMine, mountRileyPage, onCostState, onRileyPageLocation, rileyRun, unmountRileyPage, updateRileyPageAccount, type CostState, type RileyPageKind,
 } from "./controller";
 import "../skittle.css";
 import "../skittle-theme.css";
 import "./rileyPages.css";
 
-const props = withDefaults(defineProps<{ kind: RileyPageKind; title: string; views?: string[]; viewsLabel?: string }>(), { views: () => [], viewsLabel: "" });
+const props = withDefaults(defineProps<{ kind: RileyPageKind; title: string; views?: string[]; viewsLabel?: string; /** where a reader goes next, the page's own */ next?: readonly NextLink[] }>(), { next: () => [], views: () => [], viewsLabel: "" });
 const slots = useSlots();
 const host = ref<HTMLElement | null>(null);
 /** phones: which of his side-by-side blocks shows (rileyPages.css); a desktop shows them all */
 const view = ref(0);
-/** his Team Cost as it stands, for the "At my own sequences and weapons" line */
+/** the Team Cost as it stands, for the My account switch and its line */
 const cost = ref<CostState | null>(null);
 onCostState((s) => { cost.value = s; });
-const credit = ref<HTMLElement | null>(null);
-usePlusBar(credit, { pinned: true });
+const run = rileyRun;
+const WHOSE = [
+  { value: true, label: "My account", title: "Your own sequences, weapons and refinements. The first time takes a while", attrs: { "data-test-riley-mine-button": "" } },
+  { value: false, label: "Riley's tiers", title: "Everyone at the same investment, picked under Cost", attrs: { "data-test-riley-tiers-button": "" } },
+];
+const SHOW_AS = [
+  { value: "board" as const, label: "Board", attrs: { "data-test-riley-switch-to": "board" } },
+  { value: "table" as const, label: "Table", attrs: { "data-test-riley-switch-to": "table" } },
+];
+const viewOptions = computed(() => props.views.map((label, value) => ({ value, label, attrs: { "data-test-riley-view": value } })));
+/** phones: Riley's Settings box (Numbers, Matrix, Cost) is a panel under this button, dropped from the control row; it
+ *  had no way to be opened there, so a phone could not pick a Team Cost */
+const optionsOpen = ref(false);
+const pageEl = ref<HTMLElement | null>(null);
+const controls = ref<HTMLElement | null>(null);
+async function toggleOptions(): Promise<void> {
+  optionsOpen.value = !optionsOpen.value;
+  await nextTick();
+  if (!optionsOpen.value || !controls.value || !pageEl.value) return;
+  const top = controls.value.getBoundingClientRect().bottom - pageEl.value.getBoundingClientRect().top;
+  pageEl.value.style.setProperty("--wt-options-top", `${Math.round(top) + 4}px`);
+}
 const router = useRouter();
 const route = useRoute();
 /** a page with a board (the Tier list) opens on it; `?view=table` in the address shows his table instead */
@@ -125,72 +144,61 @@ onBeforeUnmount(() => {
 </script>
 
 <style>
-/* A fixed-height column like /rankings (RankingsView.vue): Riley's #app scrolls inside it. */
 .wt-riley-page {
-  width: 100%;
-  max-width: 100%;
-  height: calc(100vh - var(--nav-h) - var(--nav-bottom-h) - var(--announce-banner-h, 0px));
-  height: calc(100dvh - var(--nav-h) - var(--nav-bottom-h) - var(--announce-banner-h, 0px));
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  background: oklch(var(--b1));
+  position: relative;
 }
-.wt-riley-about__sum {
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  width: fit-content;
-  cursor: pointer;
+.wt-riley-page .wt-riley-head {
+  margin-bottom: 0.75rem;
 }
-.wt-riley-mine {
+.wt-riley-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.25rem 0.5rem;
-  padding: 0.25rem 0;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.6rem;
 }
-.wt-riley-mine .btn {
-  min-height: 44px;
-  height: auto;
-  max-width: 100%;
-  white-space: normal;
+.wt-riley-note {
+  max-width: 75ch;
+  margin-bottom: 0.6rem;
+  font-size: var(--plus-fs-small);
+  line-height: 1.45;
+  color: oklch(var(--bc) / 0.8);
 }
-/* phones: the top bar already names the page (the heading stays for screen readers), and the one-time hint is small
-   print, so the first row starts above the fold at 360 x 800 with 130 % text */
-@media (max-width: 767px) {
-  .wt-riley-title {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  .wt-riley-mine__hint {
-    display: none;
-  }
-  .wt-riley-mine .wt-riley-mine__hint--phone {
-    display: inline;
-    font-size: 0.75rem;
-    line-height: 1.3;
-  }
-  .wt-riley-head {
-    padding-top: 0.25rem;
-  }
-  .wt-riley-head .wt-riley-views {
-    padding-bottom: 0.25rem;
-  }
+.wt-riley-options,
+.wt-riley-views {
+  display: none;
 }
-.wt-riley-switch {
-  display: flex;
-  gap: 0.25rem;
-  padding: 0.25rem 0;
-  max-width: 20rem;
+.wt-riley-credit {
+  display: flow-root;
 }
-.wt-riley-switch .btn {
-  min-height: 44px;
-  flex: 1 1 0;
+.wt-riley-credit .plus-fold {
+  margin-top: 1rem;
+}
+/* the whole page scrolls, the table with it: no window inside the window. Riley's own page is a fixed screen whose
+   <main> scrolls */
+.wt-riley-host > .skittle-root,
+.wt-riley-host > .skittle-root > .wt-riley-body,
+.wt-riley-host > .skittle-root #app,
+.wt-riley-host > .skittle-root main {
+  position: static !important;
+  width: auto !important;
+  height: auto !important;
+  margin: 0 !important;
+  overflow: visible !important;
+}
+/* the page has its own gutter; Riley's <main> keeps 420 px of room under the table for its pop-ups, a blank band here */
+.wt-riley-host > .skittle-root main {
+  padding: 0 0 0.5rem !important;
+}
+.wt-riley-host > .skittle-root .tclayout.stack > .tcside {
+  margin-inline: 0 !important;
+}
+.wt-riley-host > .skittle-root .tclayout.stack > .tcbody {
+  align-self: flex-start;
+}
+/* a new setting is being worked out: the last one's figures stay, faded */
+.wt-riley-host.is-working > .skittle-root .tcbody {
+  opacity: 0.5;
 }
 /* the Board view: his option boxes stay (the board follows them), his table is hidden, the whole page scrolls */
 .wt-riley-page--board .wt-riley-host > .skittle-root .tcbody {
@@ -209,34 +217,6 @@ onBeforeUnmount(() => {
 .wt-riley-page--board .wt-riley-host > .skittle-root .tclayout.stack > .tcside {
   width: auto !important;
   margin-inline: 0 !important;
-}
-.wt-riley-page--board {
-  height: auto;
-  min-height: calc(100dvh - var(--nav-h) - var(--nav-bottom-h) - var(--announce-banner-h, 0px));
-}
-.wt-riley-page--board .wt-riley-host {
-  flex: none;
-  overflow: visible;
-}
-.wt-riley-page--board .wt-riley-host > .skittle-root,
-.wt-riley-page--board .wt-riley-host > .skittle-root > .wt-riley-body,
-.wt-riley-page--board .wt-riley-host > .skittle-root #app,
-.wt-riley-page--board .wt-riley-host > .skittle-root main {
-  position: static !important;
-  height: auto !important;
-  overflow: visible !important;
-}
-/* his main keeps 420 px of room under a phone's table (skittle.css); with the table hidden it is a gap */
-.wt-riley-page--board .wt-riley-host > .skittle-root main {
-  padding-bottom: 0.5rem !important;
-}
-.wt-riley-views {
-  display: none;
-  gap: 0.25rem;
-  padding: 0.25rem 0 0.5rem;
-}
-.wt-riley-mine__hint--phone {
-  display: none;
 }
 /* a page's short Board lead (TierListView): on a phone's Board it stands in for the long lead and the board's own line */
 .wt-tlead-board {
@@ -271,53 +251,31 @@ onBeforeUnmount(() => {
     display: none;
   }
 }
-.wt-riley-views .btn {
-  min-height: 44px;
-  flex: 1 1 0;
-}
 @media (max-width: 767px) {
+  .wt-riley-page .wt-riley-head {
+    margin-bottom: 0.5rem;
+  }
   .wt-riley-views {
     display: flex;
+    margin-bottom: 0.6rem;
   }
-}
-.wt-riley-host {
-  flex: 1;
-  min-height: 0;
-  position: relative;
-  overflow: hidden;
-}
-.wt-riley-host > .skittle-root {
-  position: absolute !important;
-  inset: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  margin: 0 !important;
-  overflow: hidden !important;
-}
-.wt-riley-host > .skittle-root > .wt-riley-body,
-.wt-riley-host > .skittle-root #app {
-  height: 100% !important;
-}
-.wt-riley-host > .skittle-root #app {
-  overflow: auto !important;
-}
-/* phones: the whole page scrolls (the header, his option boxes, then the table), so the table is not a window under
-   a tall header; his column headings stick to the screen's top instead of his own scroll box */
-@media (max-width: 767px) {
-  .wt-riley-page {
-    height: auto;
-    min-height: calc(100dvh - var(--nav-h) - var(--nav-bottom-h) - var(--announce-banner-h, 0px));
+  .wt-riley-options {
+    display: inline-flex;
+    margin-inline-start: auto;
   }
-  .wt-riley-host {
-    overflow: visible;
+  .wt-riley-page:not(.wt-riley-page--options) .wt-riley-switch {
+    display: none;
   }
-  .wt-riley-host > .skittle-root,
-  .wt-riley-host > .skittle-root > .wt-riley-body,
-  .wt-riley-host > .skittle-root #app,
-  .wt-riley-host > .skittle-root main {
-    position: static !important;
-    height: auto !important;
-    overflow: visible !important;
+  .wt-riley-page--options .wt-riley-host > .skittle-root.wt-riley-pages .tclayout.stack > .tcside {
+    display: block;
+    position: absolute !important;
+    top: var(--wt-options-top, 10rem);
+    right: var(--plus-gutter);
+    left: var(--plus-gutter);
+    max-height: none !important;
+    padding: 0;
+    border: 0;
+    border-radius: var(--plus-r-card);
   }
 }
 </style>

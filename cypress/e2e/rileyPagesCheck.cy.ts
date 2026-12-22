@@ -100,7 +100,7 @@ describe("Tier list and Roster value controls stay on their page (second check)"
 describe("Tier list and Roster value on a 360 x 800 phone at 130 % text (second check)", () => {
   // his table (the Tier list opens on its Board since batch 6: tierBoard.cy.ts holds the board to the same rule)
   for (const page of ["/tier-list?view=table", "/roster-value"]) {
-    it(`${page}: the first row starts above the bottom bar, under the lead, the account line and the button`, () => {
+    it(`${page}: the first answer stands above the bottom bar, under the lead, the account line and the button`, () => {
       cy.viewport(360, 800);
       cy.visit("/");
       cy.importCharacterData(configOptimizer);
@@ -121,7 +121,7 @@ describe("Tier list and Roster value on a 360 x 800 phone at 130 % text (second 
       cy.window().should((win) => {
         const bar = parseFloat(win.getComputedStyle(win.document.documentElement).getPropertyValue("--nav-bottom-h")) || 0;
         expect(bar, "bottom bar measured").to.be.greaterThan(0);
-        const first = [...win.document.querySelectorAll(".wt-riley-pages .trow:not(.thead) :is(.c.name, .tcard)")].find((c) => c.getBoundingClientRect().height > 0)!;
+        const first = [...win.document.querySelectorAll("[data-test-roster-pick], .wt-riley-pages .trow:not(.thead) .tcard")].find((c) => c.getBoundingClientRect().height > 0)!;
         expect(first, "a row shown").to.exist;
         expect(first.getBoundingClientRect().bottom, "first row's bottom edge").to.be.at.most(win.innerHeight - bar);
       });
@@ -135,7 +135,7 @@ describe("Tier list and Roster value on a 360 x 800 phone at 130 % text (second 
         expect(room, "room between the last row and the links under the table, px").to.be.within(0, 120);
       });
       // the page still says what it is: the heading is there for a screen reader, the top bar shows the name
-      cy.get(".wt-riley-title").should("exist");
+      cy.get(".wt-riley-head h1").should("exist");
     });
   }
 });

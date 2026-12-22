@@ -51,11 +51,11 @@ describe("Riley's Tier List and Value pages inside the app", () => {
     cy.get('[data-test-riley-switch-to="table"]').click();
     tierRows().should("have.length.greaterThan", 30);
     cy.get(".wt-riley-tierlist .trow .c.tier").first().should("have.text", "T0");
-    cy.get("[data-test-riley-lead]").should("contain.text", "wuwa_calc");
+    cy.get("[data-test-riley-lead]").should("contain.text", "T0 best");
     // his README (it names a frame-data site) stays hidden; the line says what the figures are
     cy.get(".wt-riley-tierlist [data-note='readme']").should("not.be.visible");
     cy.get("[data-test-riley-about] summary").click();
-    cy.get("[data-test-riley-about]").should("contain.text", "damage per rotation").and("contain.text", "20% resistance").and("not.contain.text", "wuwalab");
+    cy.get("[data-test-riley-about]").should("contain.text", "wuwa_calc").and("contain.text", "damage per rotation").and("contain.text", "20% resistance").and("not.contain.text", "wuwalab");
     // the app is not reloaded by his hash handling: a marker on the window survives
     cy.window().then((win) => { (win as unknown as { wtMarker: number }).wtMarker = 7; });
     // since his 87afee7 a card opens the table on that resonator in that role (`m=` main DPS, `r=` other), not a team page
@@ -105,7 +105,7 @@ describe("Riley's Tier List and Value pages inside the app", () => {
     box("Havoc Rover").should("be.checked");
     box("Verina").should("not.be.checked");
     box("Encore").should("not.be.checked");
-    cy.get("[data-test-riley-owned-line]").invoke("text").should("match", /^Ticked from your account: \d+ resonators\. Change a tick to try a pull\.$/);
+    cy.get("[data-test-riley-owned-line]").invoke("text").should("match", /^Ticked from your account: \d+ resonators\. Tick another to try a pull\.$/);
     cy.get("[data-test-riley-owned-use-account]").should("not.exist");
     // the top row of the unowned side is the pull that adds most: ticking it moves the account's score
     cy.get(".wt-riley-value .trow:not(.thead) > .sec:nth-child(1) input[data-name]").first().invoke("attr", "data-name").then((name) => {
@@ -115,7 +115,7 @@ describe("Riley's Tier List and Value pages inside the app", () => {
         scoreLine().invoke("text").should("not.eq", before);
       });
       box(top).should("be.checked");
-      cy.get("[data-test-riley-owned-line]").should("contain.text", "Your own ticks").and("contain.text", "1 different from your account");
+      cy.get("[data-test-riley-owned-line]").should("contain.text", "Your own ticks").and("contain.text", `Ticked but not yours: ${top}.`);
       // a reload keeps the hand ticks (his key) and says so
       cy.reload();
       loaded();
@@ -185,7 +185,7 @@ describe("Riley's Tier List and Value pages inside the app", () => {
     cy.visit("/tier-list", seed());
     loaded();
     cy.get(".wt-riley-tierlist #cost").should("have.value", "s0r1");
-    cy.get("[data-test-riley-mine-button]").should("contain.text", "At my own sequences and weapons").click();
+    cy.get("[data-test-riley-mine-button]").should("contain.text", "My account").and("have.attr", "aria-checked", "false").click();
     loaded();
     cy.get(".wt-riley-tierlist #cost").should("have.value", "mine");
     cy.location("hash").should("include", "tc=mine");
@@ -193,7 +193,15 @@ describe("Riley's Tier List and Value pages inside the app", () => {
     tierRows().should("have.length.greaterThan", 3);
     // his own select back to a shipped cost brings the button back
     cy.get(".wt-riley-tierlist #cost").select("s6r5");
-    cy.get("[data-test-riley-mine-button]").should("be.visible");
+    cy.get("[data-test-riley-mine-button]").should("have.attr", "aria-checked", "false");
+    cy.get("[data-test-riley-mine-on]").should("not.exist");
+    // the switch goes back to the tier My account was picked from, not to the page's default
+    cy.get("[data-test-riley-mine-button]").click();
+    loaded();
+    cy.location("hash").should("include", "tc=mine");
+    cy.get("[data-test-riley-tiers-button]").click();
+    loaded();
+    cy.get(".wt-riley-tierlist #cost").should("have.value", "s6r5");
   });
 
   it("follows the account: a character set up since the last visit is ticked, and the line says so", () => {
@@ -212,6 +220,52 @@ describe("Riley's Tier List and Value pages inside the app", () => {
     cy.get("[data-test-riley-owned-line]").should("contain.text", "your account changed: added Phrolova");
   });
 
+  // the page's first screen: three names a side, the figures the table's own, each with its team and its kit brief
+  it("answers who would add the most, as the table under it says, and opens their kit brief", () => {
+    cy.viewport(1280, 900);
+    cy.visit("/roster-value", seed());
+    loaded();
+    const side = (n: number, key: string) => cy.document().should((doc) => {
+      const rows = [...doc.querySelectorAll(`.wt-riley-value .trow:not(.thead) > .sec:nth-child(${n})`)].slice(0, 3);
+      const picks = [...doc.querySelectorAll(`[data-test-roster-answer-side="${key}"] [data-test-roster-pick]`)];
+      expect(picks.length, `${key}: names`).to.be.within(1, 3);
+      picks.forEach((p, i) => {
+        expect(p.textContent, `${key} ${i + 1}`).to.contain(rows[i]!.querySelector(".res-label")!.textContent!).and.to.contain(rows[i]!.querySelector(".total")!.textContent!.trim());
+      });
+    });
+    side(1, "not-owned");
+    side(2, "owned");
+    // it follows a tick
+    cy.get('[data-test-roster-answer-side="not-owned"] [data-test-roster-pick]').first().invoke("text").then((was) => {
+      cy.get(".wt-riley-value .trow:not(.thead) > .sec:nth-child(1) input[data-name]").first().check({ force: true });
+      cy.get('[data-test-roster-answer-side="not-owned"] [data-test-roster-pick]').first().invoke("text").should("not.eq", was);
+    });
+    side(1, "not-owned");
+    cy.get("[data-test-roster-pick-kit]").first().click();
+    cy.location("pathname").should("match", /^\/kit\/[a-z-]+$/);
+    cy.go("back");
+    cy.location("pathname").should("eq", "/roster-value");
+    loaded();
+    cy.get("[data-test-roster-pick-team]").first().click();
+    cy.location("pathname").should("eq", "/rankings");
+    cy.location("hash").should("match", /(^|[#&])t=/);
+  });
+
+  it("on a phone the Team Cost is under Options", () => {
+    cy.viewport(S26.width, S26.height);
+    cy.visit("/tier-list", seed({ v3: true, big: true }));
+    loaded();
+    cy.get(".wt-riley-tierlist #cost").should("not.be.visible");
+    cy.get("[data-test-riley-options]").click().should("have.attr", "aria-expanded", "true");
+    cy.get(".wt-riley-tierlist #cost").should("be.visible").select("s6r5");
+    loaded();
+    cy.location("hash").should("include", "tc=s6r5");
+    cy.get('[data-test-riley-switch-to="table"]').should("be.visible");
+    expectNoSidewaysScroll("tier list with Options open");
+    cy.get("[data-test-riley-options]").click();
+    cy.get(".wt-riley-tierlist #cost").should("not.be.visible");
+  });
+
   it("an empty account keeps his default roster and says how to get your own", () => {
     cy.viewport(1280, 900);
     cy.visit("/roster-value", { onBeforeLoad(win) { win.localStorage.removeItem("character"); } });
@@ -228,7 +282,7 @@ describe("Riley's Tier List and Value pages inside the app", () => {
       cy.get("[data-test-riley-views]").should("be.visible");
       expectNoSidewaysScroll(`tier list ${width}`);
       cy.get(".wt-riley-tierlist .thead .c:visible").should("contain.text", "Main DPS").and("not.contain.text", "Support");
-      cy.get('[data-test-riley-view="2"]').click().should("have.attr", "aria-pressed", "true");
+      cy.get('[data-test-riley-view="2"]').click().should("have.attr", "aria-checked", "true");
       cy.get(".wt-riley-tierlist .thead .c:visible").should("contain.text", "Support").and("not.contain.text", "Main DPS");
       cy.get('[data-test-riley-view="2"]').should(($b) => expect($b[0]!.getBoundingClientRect().height).to.be.at.least(44));
       expectNoSidewaysScroll(`tier list support ${width}`);

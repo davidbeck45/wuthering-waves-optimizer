@@ -41,7 +41,7 @@ export type OwnedSource =
   /** plus wrote the account's set (first open, or the ticks were still the account's last one) */
   | { kind: "account"; owned: string[]; added: string[]; removed: string[] }
   /** the ticks differ from what plus last wrote: the player's own, left as they are */
-  | { kind: "hand"; owned: string[]; differ: number }
+  | { kind: "hand"; owned: string[]; /** the account has them, the ticks do not */ missing: string[]; /** the other way round */ extra: string[] }
   /** no account: his default (or his saved ticks) stand */
   | { kind: "none" };
 
@@ -65,24 +65,38 @@ export function decideOwned(
   }
   const now = new Set(account);
   const mine = new Set(saved);
-  const differ = account.filter((n) => !mine.has(n)).length + saved!.filter((n) => !now.has(n)).length;
-  if (differ === 0) return { source: { kind: "account", owned: account, added: [], removed: [] }, write: account };
-  return { source: { kind: "hand", owned: saved!, differ }, write: null };
+  const missing = account.filter((n) => !mine.has(n));
+  const extra = saved!.filter((n) => !now.has(n));
+  if (!missing.length && !extra.length) return { source: { kind: "account", owned: account, added: [], removed: [] }, write: account };
+  return { source: { kind: "hand", owned: saved!, missing, extra }, write: null };
+}
+
+/** "Phoebe", "Phoebe and Lucy", "Phoebe, Lucy, Hsin and 4 more". */
+export function someNames(names: readonly string[], most = 3): string {
+  const shown = names.slice(0, most);
+  const rest = names.length - shown.length;
+  if (rest) return `${shown.join(", ")} and ${rest} more`;
+  return shown.length < 2 ? shown.join("") : `${shown.slice(0, -1).join(", ")} and ${shown[shown.length - 1]}`;
 }
 
 /** The line over the table, in the app's voice. */
 export function ownedLine(source: OwnedSource, count: number): string {
   if (source.kind === "none") {
-    return "Riley's default roster is ticked (the free resonators and Verina): set up your resonators in the calculator and this page ticks your own.";
+    return "Riley's default roster is ticked (the free resonators and Verina). Set up your resonators in the calculator and this page ticks yours.";
   }
   if (source.kind === "hand") {
-    return `Your own ticks: ${count} resonators, ${source.differ} different from your account.`;
+    // journeys-14: "2 different from your account" left the reader to find which two
+    const parts = [
+      source.missing.length ? `Yours but not ticked: ${someNames(source.missing)}.` : "",
+      source.extra.length ? `Ticked but not yours: ${someNames(source.extra)}.` : "",
+    ].filter(Boolean);
+    return `Your own ticks: ${count} resonators. ${parts.join(" ")}`;
   }
   const moved = [
-    source.added.length ? `added ${source.added.join(", ")}` : "",
-    source.removed.length ? `removed ${source.removed.join(", ")}` : "",
+    source.added.length ? `added ${someNames(source.added)}` : "",
+    source.removed.length ? `removed ${someNames(source.removed)}` : "",
   ].filter(Boolean).join("; ");
-  return `Ticked from your account: ${count} resonators${moved ? ` (your account changed: ${moved})` : ""}. Change a tick to try a pull.`;
+  return `Ticked from your account: ${count} resonators${moved ? ` (your account changed: ${moved})` : ""}. Tick another to try a pull.`;
 }
 
 /** His roster as ownedSet.ts reads it: every resonator of his teams, with its Rarity. */
