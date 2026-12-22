@@ -9,7 +9,7 @@ import { costOfChoices, hasChoices, planMatrix, teamIdOf, type MatrixPlan, type 
 import { runMatrixCheck, type MatrixCheck, type MatrixRunner } from "./matrixRun";
 import { MATRIX_CIRCUIT, MATRIX_ROTATIONS, roundEnds } from "./matrixScore";
 
-/** His packing, straight from the submodule (tsx has no `@skittle` alias). */
+/** Riley's packing, straight from the submodule (tsx has no `@skittle` alias). */
 export async function nodePacker(): Promise<Packer> {
   return packerOf(await import(/* @vite-ignore */ new URL("../../../vendor/wuwa_calc/src/solve/packing.ts", import.meta.url).href));
 }
@@ -136,10 +136,10 @@ export function printMatrix(r: MatrixCliResult): void {
   const SKIPPED: Record<string, string> = {
     noBuild: "need a higher sequence than you have",
     notInApp: "field a resonator this app has not released",
-    unknownTeam: "are no longer on his team list",
+    unknownTeam: "are no longer on Riley's team list",
     error: "wuwa_calc could not run at your account's state",
   };
   const skipped = Object.entries(check.skipped);
-  if (skipped.length) console.log(`\nNot solved, of his team builds: ${skipped.map(([why, count]) => `${count} ${SKIPPED[why] ?? why}`).join("; ")}`);
+  if (skipped.length) console.log(`\nNot solved, of Riley's team builds: ${skipped.map(([why, count]) => `${count} ${SKIPPED[why] ?? why}`).join("; ")}`);
   for (const s of check.stopped) console.log(`  ${s.names.join(" · ")}: ${s.message}`);
 }

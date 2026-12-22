@@ -1,7 +1,7 @@
 // Wuthering Tools+: what a saved team's own enemy has that the rankings' enemy has not. /account, /my-rankings and
 // Whole account score every team at one enemy (level 100, 20 % RES, no stacks: numberBasis.ts rule 5, README "One
 // enemy, said on the page"); Teams scores a saved team at the enemy saved with it, and a team imported from wuwa_calc
-// carries the negative-status stacks his run held. Xuanling · Suisui + Chisa reads 5.56M on /account and 7.66M on Teams
+// carries the negative-status stacks Riley's run held. Xuanling · Suisui + Chisa reads 5.56M on /account and 7.66M on Teams
 // under what looked like the same label (level 100, 20 % RES both): the difference is 9 Havoc Bane and 13 Glacio
 // Chafe stacks, and nothing named them (2026-11-09 hunt 2, item 6). Pure: no Vue, no stores.
 

@@ -10,7 +10,7 @@
 </template>
 
 <script setup lang="ts">
-// Wuthering Tools+: the phone card list's "Solving teams at your account · 37 of 104 done" line. Its own component, so
+// Wuthering Tools+: the phone card list's "Working out teams at your account: 37 of 104" line. Its own component, so
 // a team landing re-renders this line alone: in RankingsCards.vue every landing re-ran the whole list's render (50
 // cards), on the main thread the solver workers wait on for their next team.
 import { rankingsSolving } from "./controller";

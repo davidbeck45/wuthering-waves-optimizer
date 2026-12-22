@@ -1,4 +1,4 @@
-/* Wuthering Tools+ — outside CSS for Convene (Ryan's `/convene`, his tabs; the plus Advisor tab has its own scoped styles).
+/* Wuthering Tools+ — outside CSS for Convene (Ryan's `/convene` and its tabs; the plus Advisor tab has its own scoped styles).
    Batch 21 (src/sim/README.md, "The shared page pieces"): one stylesheet per screen of code that is not ours, each
    owned by one lane at a time, so two lanes never join a file. phone.css keeps what it had; new rules come here.
 

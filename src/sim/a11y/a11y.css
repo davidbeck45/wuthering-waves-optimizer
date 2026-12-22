@@ -131,7 +131,7 @@
    in dark, black and gruvbox; /account's character drawer under its element wash, 3.64–4.45 : 1 in dark and night; its counts and pills, the count on My roster's Rotations tab and the buff notice,
    4.28–4.38 : 1 in dark, and the search's highlighted row, 4.39 in dark and 4.43 in night, batch 31) has a lighter background than the page, so those surfaces raise the floor for what is inside:
    --wt-muted is inherited, and every rewritten declaration and utility reads it. */
-:is(.acc-hero, .cc, .wt-chip, .cc-pill, .mr-pill, .mr-up__tag, .en-chip, .en-row, .ep-chip, .el-chip, .el-line, .wv-kpi, .wv-who, .rv-chip, .acc-seg, .mr-seg, .kit-tile, .acc-count, .mr-count, .bt-count, .kit-head--hero, .dr__inner, .dr__count, .dr-pill, .mr-tab__count, .bcn-card, .bcn-review, .wt-palette [role="option"][aria-selected="true"]) {
+:is(.acc-hero, .cc, .wt-chip, .cc-pill, .mr-pill, .en-chip, .en-row, .ep-chip, .el-chip, .el-line, .wv-kpi, .wv-who, .rv-chip, .acc-seg, .kit-tile, .acc-count, .bt-count, .kit-head--hero, .dr__inner, .dr__count, .dr-pill, .bcn-card, .bcn-review, .wt-palette [role="option"][aria-selected="true"]) {
   --wt-muted: var(--wt-muted-tint, 0.9);
 }
 
@@ -325,23 +325,14 @@ html {
   scroll-padding-bottom: calc(4.5rem + var(--nav-bottom-h, 0px) + var(--plus-bar-h, 0px));
 }
 
-/* L5: prefers-reduced-motion. The "Scoring" pulses, the refresh icons' spin and the skeleton shimmer ran forever
-   (each sits next to words that say the same: "Scoring…", a disabled Refresh, a "Loading" line). The JS smooth
+/* L5: prefers-reduced-motion. The skeletons' shimmer ran forever (each stands beside words that say the same: "Scoring…",
+   a "Loading" line). The kit's own spinner turns slowly and its rows stand still by themselves (ui/ui.css, ui/*.vue). The JS smooth
    scrolls ask shellDom.ts scrollBehavior() instead. */
 @media (prefers-reduced-motion: reduce) {
-  .acc-source__dot,
-  .mr-dot--scoring,
-  .wv-source__dot,
-  .td-feed__dot,
-  .acc-spin,
-  .wv-spin,
-  .td-spin,
   .skeleton,
   .td-skel,
   .cc__skeleton,
-  .acc-hero__skeleton,
-  .inv__skeleton > span,
-  .tm__skeleton > span {
+  .inv__skeleton > span {
     animation: none !important;
   }
 }

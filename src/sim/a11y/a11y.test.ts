@@ -248,10 +248,10 @@ describe("/kit's element-tinted tiles (check-a11y, batch 21)", () => {
 });
 
 describe("the count chip beside a section title (sweep-themes, batch 21)", () => {
-  it("is a tinted surface: /account's .acc-count, /my-rankings' .mr-count and /build-team's .bt-count read 4.16–4.45 : 1 in dark and gruvbox at the page's floor", () => {
+  it("is a tinted surface: /account's .acc-count and /build-team's .bt-count read 4.16–4.45 : 1 in dark and gruvbox at the page's floor", () => {
     const list = css.match(/:is\(([^)]*)\) \{\s*--wt-muted: var\(--wt-muted-tint, 0\.9\);/)?.[1] ?? "";
     const names = list.split(",").map((s) => s.trim());
-    for (const chip of [".acc-count", ".mr-count", ".bt-count"]) expect(names).toContain(chip);
+    for (const chip of [".acc-count", ".bt-count"]) expect(names).toContain(chip);
   });
 });
 

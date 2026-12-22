@@ -102,7 +102,7 @@
 
 /* inventory-15 (batch 21): the Discord-bot importer's heading and fold live at the foot of the phone batch
    (PhoneEchoBatchParser.vue). Below 768 px the batch is ordered first, so the heading sits right above Ryan's part,
-   which stays hidden until the heading's button opens it. From 768 px his part is on top of the dialog, unfolded, and
+   which stays hidden until the heading's button opens it. From 768 px Ryan's part is on top of the dialog, unfolded, and
    the heading is not needed. AppModal teleports the dialog to <body>, outside the inventory's root, so these rules are
    keyed on the batch itself, which only the inventory's importer holds. */
 .app-modal__body > [data-test-phone-echo-batch] .phone-batch__discord {
@@ -141,7 +141,7 @@
 /* responsive-08 (batch 21): Ryan's echo list is two columns from 768 px up, so a 1920 px screen showed two cards of
    about 880 px each with their substat bars stretched across. From 1536 px the list takes as many columns of at least
    28rem as fit (three at 1536 and 1920, four from about 2200), and still two when Ask's dock narrows the page. The
-   compact grid (his "density" switch, 2 to 5 columns) is left alone. */
+   compact grid (Ryan's "density" switch, 2 to 5 columns) is left alone. */
 @media (min-width: 1536px) {
   .inventory__content .echoes__list__items.md\:grid-cols-2 {
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 28rem), 1fr));
