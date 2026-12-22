@@ -2,7 +2,7 @@
 // of memory mid-team left David's first saved team out of every visit's floors and plan, stored as a whole check. The
 // real season data and check; the engine is a fake runner.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { computed, defineComponent, h } from "vue";
+import { computed, defineComponent, h, ref } from "vue";
 import { mount } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
 import type { MineSolve, RileyAccount } from "../engine/rileyRun";
@@ -11,7 +11,7 @@ import type { ToaRunner } from "./toaRun";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
 import { CHECK_KEY, useToa } from "./useToa";
 
-const engine = vi.hoisted(() => ({ fails: 0, tries: 0, solves: 0, account: "k0", noHp: false, gate: null as Promise<void> | null, pin: "", timedAt: [] as Array<[string, string]> }));
+const engine = vi.hoisted(() => ({ fails: 0, tries: 0, solves: 0, account: "k0", noHp: false, gate: null as Promise<void> | null, pin: "", timedAt: [] as Array<[string, string]>, moved: null as { value: number } | null }));
 // `noHp`: the season file as the generator ships it before the HP sheet has its block (no HP on any floor or enemy)
 vi.mock("./toaData", async (original) => {
   const real = await original<typeof import("./toaData")>();
@@ -57,7 +57,9 @@ vi.mock("../engine/rileyClient", () => ({ rileyClient: () => runner }));
 const account: RileyAccount = { key: "k", buildsKey: "b", builds: [], entries: { A: { sequence: 0, weapon: null, refine: 1, owned: true }, B: { sequence: 0, weapon: null, refine: 1, owned: true }, C: { sequence: 0, weapon: null, refine: 1, owned: true } } };
 // an account of its own per test: this tab's module memory keeps the last check it kept
 vi.mock("../engine/useRileyAccount", () => {
-  const base = () => computed(() => ({ ...account, key: engine.account }));
+  // `engine.moved` counts the account's changes while a page is open
+  const moved = (engine.moved = ref(0));
+  const base = () => computed(() => ({ ...account, key: engine.account + (moved.value ? `+${moved.value}` : "") }));
   // a saved team's own account: the base one unless the test pins it (`engine.pin` = its builds key)
   const useRileyTeamAccounts = () => {
     const b = base();
@@ -163,6 +165,20 @@ describe("leaving the page while the check runs", () => {
     expect(last.toa.running.value).toBe(false);
     expect(engine.solves).toBe(1);
     last.wrapper.unmount();
+  }, 60_000);
+
+  it("an account that changed, and its new check stopped: the plan on screen says it is of the account before", async () => {
+    const { toa, wrapper } = await visit();
+    expect(toa.stale.value).toBe(false);
+    engine.gate = new Promise<void>(() => {}); // the new check never gets an answer
+    engine.moved!.value++;
+    await vi.waitFor(() => expect(toa.running.value).toBe(true), { timeout: 20_000 });
+    toa.cancel();
+    expect(toa.running.value).toBe(false);
+    expect(toa.check.value).not.toBeNull();
+    expect(toa.stale.value).toBe(true); // it read "Checked just now"
+    wrapper.unmount();
+    engine.moved!.value = 0;
   }, 60_000);
 
   it("a clear logged in another tab is taken over, and this tab's next one keeps it", async () => {

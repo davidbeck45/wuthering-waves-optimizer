@@ -227,6 +227,9 @@ export function useToa() {
     }
   }
 
+  /** the check on screen is of another account state: the account moved, and the new check was stopped or failed */
+  const stale = computed(() => !!check.value && !!wantKey.value && check.value.key !== wantKey.value && check.value.key !== `${wantKey.value}|partial`);
+
   function cancel(): void {
     checking.stop();
   }
@@ -234,6 +237,9 @@ export function useToa() {
   // a fresh check whenever the account, its builds or the season data move (and none fits yet) — a check still
   // running for the old key stops itself (backgroundRun.ts), so it never lands stale
   watch(wantKey, (key) => {
+    // half a check of the account before is no answer to keep, and with no account there is nobody to plan for; a whole
+    // one stays to read while the new one runs, marked `stale`
+    if (check.value?.partial || !hasAccount.value) check.value = null;
     if (!key || !hasAccount.value || !status.value.current) return;
     // a check for this account still going on (left behind by an earlier visit) is joined
     if (!adopt() || live.value) void compute();
@@ -306,6 +312,7 @@ export function useToa() {
     pending,
     canTime,
     check,
+    stale,
     failedCount,
     stopped,
     running,

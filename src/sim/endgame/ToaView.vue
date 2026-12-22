@@ -49,7 +49,7 @@
       v-if="status.entry && !hasAccount"
       account
       title="Import your account to time your own teams"
-      text="Every floor is timed against the teams your own resonators can make: characters with a weapon equipped count as owned, their echoes as their build."
+      text="Every floor is timed against the teams you can make: resonators with a weapon equipped count as owned, their echoes as their build."
       data-test-toa-empty
     />
     <Notice
@@ -260,6 +260,7 @@ const {
   pending,
   canTime,
   check,
+  stale,
   failedCount,
   stopped,
   running,
@@ -288,7 +289,7 @@ const tabs = computed(() => [
   { value: "floors" as const, label: "Floors", attrs: { "data-test-toa-tab": "floors" } },
   { value: "calibrate" as const, label: "Calibrate", attrs: { "data-test-toa-tab": "calibrate" } },
 ]);
-const runState = computed<RunState>(() => (running.value ? "working" : error.value ? "failed" : check.value ? "fresh" : "idle"));
+const runState = computed<RunState>(() => (running.value ? "working" : error.value ? "failed" : !check.value ? "idle" : stale.value ? "changed" : "fresh"));
 /** "28 teams timed" and what is missing from it */
 const summary = computed(() => {
   const c = check.value;
