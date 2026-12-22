@@ -559,6 +559,10 @@ describe("phone layout", () => {
         expect($row[0].getBoundingClientRect().height, "3-cost row wraps").to.be.greaterThan(60);
         expect($row[0].getBoundingClientRect().right, "3-cost row inside the viewport").to.be.at.most(width);
       });
+      cy.get('[data-test-echo-plan-card="WindwardPilgrimage"] [data-test-echo-plan-chip]').each(($chip) => {
+        const r = $chip[0].getBoundingClientRect();
+        expect(Math.min(r.width, r.height), `${$chip.text().trim()} fits a finger`).to.be.at.least(43.9);
+      });
       // nothing of the page's own is fixed over the cards (batch 31: a bar repeated the "To set in game" tile)
       cy.get("[data-test-echo-plan] .fixed").should("not.exist");
       cy.get('[data-test-echo-plan-card="WindwardPilgrimage"] [data-test-echo-plan-chip="4:CritRate"]').click();

@@ -149,10 +149,12 @@ html[data-theme-style="light"] .ep-badge--thrown {
   border-color: oklch(var(--su) / 0.4);
 }
 
-/* phones: bigger touch targets for the chips (the budget is 360–412 px at 130 % text) */
+/* phones: a finger's 44 px for the chips that open something; the ones inside a sentence stay as high as the text */
 @media (max-width: 639px) {
-  .ep-chip {
-    min-height: 2rem;
+  button.ep-chip {
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
     padding: 0.15rem 0.6rem;
   }
 }
