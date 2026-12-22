@@ -114,17 +114,30 @@ const dpsOf = (id: string): number | null => energy.savedTeams.value.find((t) =>
 let left = false;
 onBeforeUnmount(() => (left = true));
 let measuring = false;
+let again = false;
 /** each saved team's DPS, one after the other: a kept one is read at once, and nothing goes on after the list is left */
 async function measureMine(): Promise<void> {
-  if (measuring) return;
-  measuring = true;
-  for (const t of mine.value) {
-    if (left) break;
-    await energy.measure(t.chars);
+  if (measuring) {
+    again = true;
+    return;
   }
+  measuring = true;
+  do {
+    again = false;
+    for (const t of mine.value) {
+      if (left) break;
+      await energy.measure(t.chars);
+    }
+  } while (again && !left);
   measuring = false;
 }
-watch([() => props.loading, () => mine.value.map((t) => t.id).join()], () => void (!props.loading && !props.error && measureMine()), { immediate: true });
+/** the listed teams without a figure. The account changed (another tab, an import) and more of them are: measured again.
+ *  Only a new list started a run, so the figures of the changed resonator's teams went and never came back */
+const unread = computed(() => mine.value.filter((t) => !energy.savedTeams.value.find((s) => s.id === t.id)?.state).map((t) => t.id));
+watch([() => props.loading, unread], ([, now], [wasLoading, before]) => {
+  if (props.loading || props.error) return;
+  if (wasLoading !== false || now.some((id) => !before?.includes(id))) void measureMine();
+}, { immediate: true });
 
 // the stock compositions under the keys this account plays: a male Rover for the female key the presets carry
 // (pickerTeams.ts). Read again when the account changes, so a Rover set up in another tab is theirs from the next visit on
