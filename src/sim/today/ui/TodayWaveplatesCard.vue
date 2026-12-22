@@ -121,7 +121,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, inject, ref, watch } from "vue";
+import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { fmtAgo } from "../../display/format";
 import { fmtClock, fmtDayWord, fmtIn, fmtWhen } from "../format";
 import { RULES } from "../rules";
@@ -177,6 +177,13 @@ function commitCrystals(): void {
   if (value == null || value === last) return;
   t.setWaveplates(p.value?.waveplates ?? readCount(draft.value, WAVEPLATES_TYPED_MAX, 0).value ?? 0, value);
 }
+/** a reload or a closed tab takes the page away without a blur: a count typed and left is kept all the same */
+function onLeave(): void {
+  if (editing.value) commit();
+  if (editingCrystals.value) commitCrystals();
+}
+onMounted(() => window.addEventListener("pagehide", onLeave));
+onBeforeUnmount(() => window.removeEventListener("pagehide", onLeave));
 function nudge(d: number): void {
   typedNote.value = "";
   const base = p.value?.waveplates ?? readCount(draft.value, WAVEPLATES_TYPED_MAX, 0).value ?? 0;
