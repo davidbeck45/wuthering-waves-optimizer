@@ -4,12 +4,14 @@
 // calls `useCalculatorScreenLink(changeScreen, …)` (one hook line); the palette's section rows (paletteItems.ts
 // SECTION_PAGES) link here. The query is dropped once applied, so switching sections afterwards leaves a clean `/`.
 // With no section in the address the calculator reopens where this tab left it (calculatorPlace.ts), and the same hook
-// line starts the wait for the headline damage (../calculator/heroSettling.ts).
-import { onMounted, watch, type Ref } from "vue";
+// line starts the wait for the headline damage (../calculator/heroSettling.ts) and what plus does to the screen while
+// it shows (../calculator/onScreen.ts).
+import { onBeforeUnmount, onMounted, watch, type Ref } from "vue";
 import { useRoute, useRouter, type LocationQuery } from "vue-router";
 import { resolveLiveResultBarTarget, type LiveResultBarDamageType } from "../../calculator/liveResultBar";
 import { useCharacterStore } from "../../stores/character";
 import { useHeroSettling } from "../calculator/heroSettling";
+import { startCalculatorScreen } from "../calculator/onScreen";
 import { useCalculatorPlace } from "./calculatorPlace";
 
 /** Calculator.vue's section keys (Ryan's CALCULATOR_SECTIONS) a link may open, in both UIs. Not "results" (Stats &
@@ -64,6 +66,14 @@ export function useCalculatorScreenLink(changeScreen: (screen: string) => void, 
       figure: () =>
         resolveLiveResultBarTarget(hero.target.value, hero.damages.value, hero.stats.value, hero.damageType.value as LiveResultBarDamageType)?.value ?? null,
     });
+    let stop = (): void => {};
+    onMounted(() => {
+      stop = startCalculatorScreen(() => ({
+        minStats: (characters.characters as Record<string, { optimizer?: { minStats?: unknown } } | undefined>)[hero.character.value]?.optimizer?.minStats,
+        stats: hero.stats.value,
+      }));
+    });
+    onBeforeUnmount(() => stop());
   }
   const route = useRoute();
   const router = useRouter();

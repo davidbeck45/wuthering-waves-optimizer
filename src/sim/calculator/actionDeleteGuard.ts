@@ -39,7 +39,7 @@ export function actionName(card: Element): string {
 
 export type Ask = (message: string, options: { title: string; confirmLabel: string; variant: "error" }) => Promise<boolean>;
 
-async function appConfirm(): Promise<Ask> {
+export async function appConfirm(): Promise<Ask> {
   const { useConfirm } = await import("../../composables/useConfirm");
   const { confirm } = useConfirm();
   return confirm;

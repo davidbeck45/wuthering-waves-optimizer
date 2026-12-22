@@ -3,8 +3,10 @@
 // for the calculator has one place to be installed and neither main.ts nor PlusShell.vue changes for it. Each thing
 // installed here is its own module in this folder with its own test; it must cost nothing until the calculator is on
 // screen (a listener on the document, a lazy import), because this runs on every page.
+// What needs to watch the calculator while it is on screen starts with it instead: onScreen.ts.
 
 import { installActionDeleteGuard } from "./actionDeleteGuard";
+import { installEchoResetGuard } from "./echoResetGuard";
 import { installFirstRunDefaults } from "./firstRunDefaults";
 import { installOptimizerAnnounce } from "./optimizerAnnounce";
 
@@ -15,5 +17,6 @@ export function installCalculatorPlus(): () => void {
   undo.push(installFirstRunDefaults());
   undo.push(installActionDeleteGuard());
   undo.push(installOptimizerAnnounce());
+  undo.push(installEchoResetGuard());
   return () => undo.splice(0).forEach((stop) => stop());
 }

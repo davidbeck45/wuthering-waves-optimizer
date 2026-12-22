@@ -169,3 +169,268 @@ dialog[open]:has([data-test-workspace-echoes-browser-sort] option[value="impact"
 :root[data-plus-echo-sort-pending] dialog[open] [data-test-workspace-echoes-browser-list] {
   visibility: hidden;
 }
+
+/* 13. ryan-03 (batch 31): on a phone the skill texts made Character 12 and Team Buffs 15 screens long (412 px, 130 %
+      text). clampTexts.ts puts data-plus-clamp on them below 768 px only and adds the button where a text is cut.
+      Matches on `/`: the buff and chain texts of Character, the buff rows of Team Buffs; 0 elsewhere. */
+.calculations__screens [data-plus-clamp="on"] {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+.calculations__screens .plus-clamp__more {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding-right: 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--wt-text-p);
+}
+/* 44 px for a finger: the press area reaches over the end of its own text and a little below */
+.calculations__screens .plus-clamp__more::before {
+  content: "";
+  position: absolute;
+  inset: -12px -4px -4px;
+}
+
+/* 14. ryan-06 (batch 31): the substat, roll and rating shades follow the phone's OS setting (tailwind's `dark:`), not the
+      site's theme: blue 2.2:1, purple 2.2:1 on the tinted rows of a dark theme. inventory.css holds the same table for
+      the inventory (inventory-04 there says why each shade); this is the calculator's own.
+      Matches on `/`: substat rows, build score, echo names; 0 elsewhere. */
+:is([data-theme="dark"], [data-theme="synthwave"], [data-theme="night"], [data-theme="dracula"], [data-theme="black"], [data-theme="gruvbox"]) .calculations__screens :is(.text-emerald-600, .text-emerald-500) {
+  color: theme("colors.emerald.400");
+}
+:is([data-theme="dark"], [data-theme="synthwave"], [data-theme="night"], [data-theme="dracula"], [data-theme="black"], [data-theme="gruvbox"]) .calculations__screens :is(.text-blue-600, .text-blue-500) {
+  color: theme("colors.blue.300");
+}
+:is([data-theme="dark"], [data-theme="synthwave"], [data-theme="night"], [data-theme="dracula"], [data-theme="black"], [data-theme="gruvbox"]) .calculations__screens :is(.text-purple-600, .text-purple-500, .text-violet-600, .text-violet-500) {
+  color: theme("colors.purple.300");
+}
+:is([data-theme="dark"], [data-theme="synthwave"], [data-theme="night"], [data-theme="dracula"], [data-theme="black"], [data-theme="gruvbox"]) .calculations__screens :is(.text-yellow-600, .text-yellow-500) {
+  color: theme("colors.yellow.400");
+}
+:is([data-theme="light"], [data-theme="pastel"], [data-theme="nord"]) .calculations__screens :is(.text-emerald-600, .text-emerald-500) {
+  color: theme("colors.emerald.800");
+}
+:is([data-theme="light"], [data-theme="pastel"], [data-theme="nord"]) .calculations__screens :is(.text-blue-600, .text-blue-500, .text-blue-400) {
+  color: theme("colors.blue.800");
+}
+:is([data-theme="light"], [data-theme="pastel"], [data-theme="nord"]) .calculations__screens :is(.text-purple-600, .text-purple-500, .text-violet-600, .text-violet-500) {
+  color: theme("colors.purple.800");
+}
+:is([data-theme="light"], [data-theme="pastel"], [data-theme="nord"]) .calculations__screens :is(.text-yellow-600, .text-yellow-500) {
+  color: theme("colors.yellow.900");
+}
+:is([data-theme="light"], [data-theme="pastel"], [data-theme="nord"]) .calculations__screens :is(.text-amber-300, .text-amber-400) {
+  color: theme("colors.amber.800");
+}
+/* the build score's letter and percentage sit on no tint: one step stronger, so purple still reads as purple */
+:is([data-theme="dark"], [data-theme="synthwave"], [data-theme="night"], [data-theme="dracula"], [data-theme="black"], [data-theme="gruvbox"]) .calculations__screens :is([data-test-workspace-score-chip], .text-4xl).text-purple-500,
+:is([data-theme="dark"], [data-theme="synthwave"], [data-theme="night"], [data-theme="dracula"], [data-theme="black"], [data-theme="gruvbox"]) .calculations__screens [data-test-workspace-score-chip] .text-purple-500 {
+  color: theme("colors.purple.400");
+}
+/* CV and grade pills: black on purple-600 (3.9:1) and blue-600, white on green-500 (2.28:1), on every theme */
+.calculations__screens .badge.bg-green-500.text-white {
+  color: theme("colors.green.950");
+}
+.calculations__screens .badge:is(.bg-purple-600, .bg-blue-600).text-black {
+  color: theme("colors.white");
+}
+
+/* 15. ryan-06 and a11y-07 (batch 31): the game's own text colours are written inline (style="color:#ffd12f"), made for a
+      dark panel: "Havoc Bane" read 1.31:1 on light, 1.07 on a Team Buffs row that is on (91 places on one character).
+      On the light themes they take the readable amber, as `.Highlight` does (a11y.css, calc-01), and the dimmed box
+      around them is dimmed by its text colour instead of its opacity. The build card draws on its own dark panel and
+      keeps its colours. Matches on `/`: the skill, chain, passive and team buff texts; 0 elsewhere. */
+html[data-theme-style="light"] .calculations__screens > :not(.screen--build-card) :is(.leading-relaxed, .opacity-70, .opacity-80, .opacity-90, p, li) span[style*="color:"],
+html[data-theme-style="light"] .calculations__screens > .screen--weapon span[style*="color:"] {
+  color: var(--wt-text-wa) !important;
+}
+html[data-theme-style="light"] .calculations__screens .opacity-70:has(span[style*="color:"]) {
+  opacity: 1;
+  color: oklch(var(--bc) / 0.75);
+}
+/* on a row that is on (primary/10 under it) the amber needs a little more */
+html[data-theme-style="light"] .calculations__screens [data-test-team-buffs-buff-row].bg-primary\/10 :is(span[style*="color:"], .Highlight, .param) {
+  color: theme("colors.amber.900") !important;
+}
+.calculations__screens [data-test-workspace-build-notes-toggle].btn {
+  opacity: 1;
+  color: oklch(var(--bc) / 0.75);
+}
+
+/* what else read under AA on all nine themes: dimmed captions Ryan's floor in a11y.css does not reach (table heads,
+   labels with a switch in them, the ✕ on an active buff), and the "Not saved" pill on the light themes */
+.calculations__screens .echo-substat-table :is(tr, th, td).opacity-50,
+.calculations__screens .echo-substat-table :is(tr, th, td).opacity-60 {
+  opacity: max(0.75, var(--wt-muted));
+}
+/* a dimmed box with a coloured word in it is dimmed by its text colour, so the word keeps its strength */
+.calculations__screens .echo-substat-table .opacity-60:has(> .opacity-100),
+.calculations__screens [data-test-team-buffs-buff-row] .opacity-70:has(:is(.Highlight, .param, .Light, .Dark, .Thunder, .Fire, .Ice, .Wind)) {
+  opacity: 1;
+  color: oklch(var(--bc) / 0.75);
+}
+html[data-theme-style="light"] .calculations__screens [data-test-team-buffs-buff-row].bg-primary\/10 .text-accent {
+  color: theme("colors.emerald.900");
+}
+.calculations__screens .echo-substat-table .text-error {
+  color: var(--wt-text-er);
+}
+.calculations__screens :is(button, .font-mono.normal-case).opacity-70 {
+  opacity: 1;
+}
+.calculations__screens label:is(.opacity-60, .opacity-70):has(> input) {
+  opacity: max(0.75, var(--wt-muted));
+}
+.calculations__screens .badge-outline.badge-warning {
+  color: var(--wt-text-wa);
+}
+.calculations__screens .badge-outline.badge-primary {
+  color: var(--wt-text-p);
+}
+html[data-theme-style="light"] .calculations__screens .Wind {
+  color: theme("colors.emerald.800");
+}
+html[data-theme-style="light"] .calculations__screens .Dark {
+  color: theme("colors.pink.800");
+}
+html:not([data-theme-style="light"]) .calculations__screens .Dark {
+  color: theme("colors.pink.400");
+}
+
+/* 16. ryan-10 (batch 31): badge-xs is 12 px high around 13 px text and badge-sm 16 px around 14 px, so CV, grade and
+      "-2,345,951 · -31.4%" touched or crossed the pill's edge at every width. The pill grows with its text.
+      Matches on `/`: every small badge of the screens and of the pickers opened there; 0 elsewhere. */
+.calculations__screens .badge-xs {
+  height: auto;
+  min-height: 1.25rem;
+  line-height: 1.25rem;
+}
+.calculations__screens .badge-sm {
+  height: auto;
+  min-height: 1.375rem;
+  line-height: 1.3;
+}
+
+/* 17. ryan-09 (batch 31): Find, Browse and Odds of an echo being edited ran past the card at 412 px and 53 px off the
+      screen at 360 px. They wrap. Matches on `/`: one row while an echo is being edited; 0 elsewhere. */
+@media (max-width: 767px) {
+  .calculations__screens .flex:has(> [data-test-echo-edit-find]) {
+    flex-wrap: wrap;
+  }
+}
+
+/* 18. ryan-05 (batch 31): the line optimizerVerdict.ts writes when no loadout beats the equipped echoes. The Equip
+      button under it steps back from the loud colour: pressing it would lose damage. */
+.calculations__screens .plus-opt-verdict {
+  padding: 0.625rem 0.75rem;
+  border-left: 3px solid oklch(var(--wa));
+  border-radius: 0.5rem;
+  background-color: oklch(var(--wa) / 0.12);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+.calculations__screens [data-test-optimizer-workspace-results]:has(.plus-opt-verdict) [data-test-optimizer-workspace-equip-btn].btn-primary {
+  background-color: transparent;
+  border-color: oklch(var(--bc) / var(--wt-edge));
+  color: oklch(var(--bc));
+}
+
+/* 19. ryan-13 (batch 31): an optimizer result on a phone: substats stayed at 11 px whatever the text size, their rows
+      had a different width on each card, and the total damage and the stat changes came after five echo cards, on a
+      page of 4.7 screens. The text follows the phone's text size, the rows fill the card, and the totals come first.
+      The echoes hold no control that depends on the order, so a screen reader's order (echoes, then totals) still
+      makes sense. Matches on `/` after an optimizer run: 1 panel; 0 elsewhere. */
+@media (max-width: 767px) {
+  .calculations__screens [data-test-optimizer-workspace-spotlight] .echo__item :is([data-test-echo-card-substat], .text-\[11px\]) {
+    font-size: 0.8125rem;
+  }
+  .calculations__screens [data-test-optimizer-workspace-spotlight] > .grid:has(.echo__item) {
+    grid-template-columns: minmax(0, 1fr);
+    order: 1;
+  }
+  .calculations__screens [data-test-optimizer-workspace-spotlight] > .divider {
+    display: none;
+  }
+}
+
+/* 20. ryan-14 (batch 31): the first block of Character on a phone: weapon and build score sat one under the other in a
+      frame with its right half empty, then "3 / 3 set up", the status and "Updated 104d ago" on three rows of their own.
+      The two buttons share the frame's row and fill it where they must wrap (360 px); "set up" and "Updated" share
+      the next one. Matches on `/`: 1 block; 0 elsewhere. */
+@media (max-width: 767px) {
+  .calculations__screens .calculator-character-workspace > .flex-col:has(> .flex [data-test-workspace-weapon-chip]) {
+    flex-flow: row wrap;
+    align-items: center;
+    gap: 0.25rem 0.375rem;
+  }
+  .calculations__screens .calculator-character-workspace > .flex-col:has(> .flex [data-test-workspace-weapon-chip]) > .flex {
+    display: contents;
+  }
+  .calculations__screens .calculator-character-workspace .flex:has(> .flex > [data-test-workspace-weapon-chip]) {
+    width: 100%;
+  }
+  .calculations__screens .calculator-character-workspace .flex:has(> [data-test-workspace-weapon-chip]) {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  .calculations__screens :is([data-test-workspace-weapon-chip], [data-test-workspace-score-chip]) {
+    flex: 1 1 auto;
+    min-height: 44px;
+    padding-inline: 0.5rem;
+  }
+  .calculations__screens .calculator-character-workspace > .flex-col > .flex > :not(.flex, details, [data-test-workspace-build-updated]) {
+    order: 2;
+  }
+  .calculations__screens [data-test-workspace-build-updated] {
+    order: 1;
+    margin-left: auto;
+  }
+}
+@media (max-width: 399px) {
+  .calculations__screens [data-test-workspace-build-updated] {
+    margin-left: 0.5rem;
+  }
+}
+
+/* 21. ryan-12 (batch 31): each action of an open rotation took 322 px on a phone, 11 screens for 25 actions. The pills
+      that say nothing step out: "0 stat bonuses" (an action with bonuses lists each one, so none listed is zero) and
+      "Synced", the normal state ("Customized" stays). Both are still read out. The rest sits closer (phone.css § 22
+      styles the card). Matches on `/?screen=rotations`, one rotation open: one per action; 0 elsewhere. */
+@media (max-width: 767px) {
+  .calculations__screens .rotation__action:not(:has([data-test-rotation-action-unified-chip-custom])) .rotation__action__end > .buffsCount.badge,
+  .calculations__screens .rotation__action .rotation__action__end > [data-test-rotation-action-sync-status].badge-ghost {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  /* four rows: the name, what kind of hit, how long and how much, the controls */
+  .calculations__screens .rotation__action .rotation__action__info > .name.name > span.flex.items-center {
+    font-size: 0.925rem;
+  }
+  .calculations__screens .rotation__action .rotation__action__info .rotation__action__end.rotation__action__end {
+    gap: 0.25rem;
+  }
+  .calculations__screens .rotation__action .rotation__action__end > .badge,
+  .calculations__screens .rotation__action .rotation__action__end > .btn.btn-xs:not([data-test-rotation-action-remove]) {
+    padding-inline: 0.35rem;
+  }
+  .calculations__screens .rotation__action .rotation__action__end > .badge:not(.badge-primary, .badge-secondary, .badge-accent),
+  .calculations__screens .rotation__action .rotation__action__end > .badge :is(span, button) {
+    font-size: 0.66rem;
+  }
+  .calculations__screens .rotation__action .rotation__action__end > [data-test-rotation-action-disabled].label {
+    gap: 0.2rem;
+    padding-inline: 0;
+  }
+}
