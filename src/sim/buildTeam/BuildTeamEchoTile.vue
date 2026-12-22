@@ -214,15 +214,15 @@ html[data-theme-style="light"] .bt-tile__line--er {
 .bt-tile--other .bt-tile__src {
   color: oklch(var(--er));
 }
-/* a narrow tile (two a row on a 360 px phone at 130 % text): the main stat moves under the name, the picture shrinks,
-   so names break between words instead of inside them */
+/* a narrow tile (two a row on a 360 px phone at 130 % text): the picture shrinks, the main stat stands beside it
+   and the name takes the whole width under both, so it breaks between words instead of inside them ("Forbid-den") */
 @container bttile (max-width: 6.5rem) {
   .bt-tile__head {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     grid-template-areas:
-      "pic name"
-      "sub sub";
+      "pic sub"
+      "name name";
     gap: 0.3rem 0.4rem;
     align-items: center;
   }
