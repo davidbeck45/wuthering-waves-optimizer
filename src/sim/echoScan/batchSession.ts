@@ -8,7 +8,7 @@
 // or the page is reloaded (which asks first). A photo is marked when the inventory saves its echo (`expectSaves`).
 //
 // The one reload the app makes by itself (perf/chunkReload.ts, a tab older than the site) asks `hasRowsNotAdded` first.
-import { computed, effectScope, ref, watch } from "vue";
+import { computed, effectScope, ref, shallowRef, watch } from "vue";
 import { holdReload } from "../perf/chunkReload";
 import type { AlbumPhoto, ScanItem } from "./batchItems";
 
@@ -30,8 +30,20 @@ export const importedIds = ref<Set<string>>(new Set());
 /** rows the player saw in the review and chose not to add: still in the table, but nothing to warn about */
 const declined = ref<Set<string>>(new Set());
 
-/** Rows with a read echo that is not in the inventory yet. */
-export const rowsNotAdded = computed(() => items.value.filter((item) => item.record && !declined.value.has(item.id)).length);
+/** rows whose very echo the inventory holds: a second photo of it, or a review of duplicates that was cancelled */
+const owned = shallowRef<ReadonlySet<string>>(new Set());
+let following: ReturnType<typeof effectScope> | null = null;
+/** Keeps `owned` in step with the rows and the inventory, on every page. The importer gives the comparison, because the
+ *  echo tables it needs are too heavy for this module. Returns the stop. */
+export function followOwned(ownedRows: () => ReadonlySet<string>): () => void {
+  following?.stop();
+  const scope = (following = effectScope(true));
+  scope.run(() => watch(ownedRows, (ids) => (owned.value = ids), { immediate: true }));
+  return () => scope.stop();
+}
+
+/** Rows with a read echo that is not in the inventory yet. A row left out in the review counts again once it is ticked. */
+export const rowsNotAdded = computed(() => items.value.filter((item) => item.record && !owned.value.has(item.id) && (item.include || !declined.value.has(item.id))).length);
 
 /** Work a reload would throw away: read rows that were not added, or a scan that is running. */
 export const hasRowsNotAdded = (): boolean => rowsNotAdded.value > 0 || isScanning.value;

@@ -9,7 +9,7 @@ import PhoneEchoBatchParser from "./PhoneEchoBatchParser.vue";
 import EchoDuplicateReviewList from "../../components/EchoDuplicateReviewList.vue";
 import { useInventoryStore } from "../../stores/inventory";
 import { newScanItem } from "./batchItems";
-import { album, clearRows, guardUnload, hasRowsNotAdded, isScanning, items, loadImportedIds } from "./batchSession";
+import { album, clearRows, guardUnload, hasRowsNotAdded, isScanning, items, loadImportedIds, rowsNotAdded } from "./batchSession";
 import type { ScanRecord } from "./phoneEchoScan";
 
 const ALBUM = "alb";
@@ -75,6 +75,33 @@ describe("the photo importer's rows", () => {
     expect(wrapper.findAll("[data-test-phone-echo-batch-row]")).toHaveLength(2);
     expect([...loadImportedIds(ALBUM)]).toEqual([]);
     expect(hasRowsNotAdded()).toBe(true);
+  }, 30000);
+
+  it("count as not added only when the inventory does not hold that echo", async () => {
+    await reviewOpen();
+    wrapper.findComponent(EchoDuplicateReviewList).vm.$emit("cancel");
+    await settled();
+    expect(items.value).toHaveLength(2);
+    expect(rowsNotAdded.value).toBe(1); // ph2: the inventory already holds ph1's echo
+    wrapper.unmount(); // on any other page too
+    items.value = [row("ph1", "8.1%")];
+    await flushPromises();
+    expect(rowsNotAdded.value).toBe(0);
+    expect(hasRowsNotAdded()).toBe(false);
+  }, 30000);
+
+  it("count again when a row left out in the review is ticked after all", async () => {
+    await reviewOpen();
+    const review = wrapper.findComponent(EchoDuplicateReviewList);
+    const list = review.props("items") as Array<{ selected: boolean }>;
+    list[0]!.selected = true;
+    list[1]!.selected = false;
+    await flushPromises();
+    review.vm.$emit("confirm");
+    await settled();
+    expect(rowsNotAdded.value).toBe(0);
+    items.value[0]!.include = true;
+    expect(rowsNotAdded.value).toBe(1);
   }, 30000);
 
   it("leave the table when they are added; the duplicate left out is done too, since the inventory holds it", async () => {

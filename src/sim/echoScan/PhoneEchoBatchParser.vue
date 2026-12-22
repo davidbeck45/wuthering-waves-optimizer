@@ -344,6 +344,7 @@ import {
   currentStep,
   endImport,
   expectSaves,
+  followOwned,
   guardUnload,
   importedIds,
   includeImported,
@@ -390,6 +391,14 @@ const emit = defineEmits<{
 const inventoryStore = useInventoryStore();
 onMounted(endImport);
 guardUnload();
+const keyOf = (echo: unknown): string => getEchoIdentityKey(echo as Parameters<typeof getEchoIdentityKey>[0]);
+followOwned(() => {
+  const read = items.value.filter((item) => item.record?.echo);
+  if (!read.length) return new Set();
+  const inInventory = buildIdentityKeySet(inventoryStore.echoes);
+  const mapped = mapParsedEchoes(read.map((item) => toParsedEcho(item.record as ScanRecord)), true);
+  return new Set(read.filter((_, i) => inInventory.has(keyOf(mapped[i]))).map((item) => item.id));
+});
 // batch 21 (inventory-15): Ryan's Discord-bot importer, folded on a phone until asked
 const discordOpen = ref(false);
 
@@ -730,7 +739,6 @@ function addToInventory(): void {
   // each row leaves the table, and its photo counts as imported, when the inventory saves its echo: a review of
   // duplicates may come first, and Cancel there brings the player back to these rows
   const mapped = mapParsedEchoes(echoes, true);
-  const keyOf = (echo: unknown): string => getEchoIdentityKey(echo as Parameters<typeof getEchoIdentityKey>[0]);
   expectSaves(
     included.map((item, i) => ({ itemId: item.id, key: keyOf(mapped[i]) })),
     inventoryStore,
