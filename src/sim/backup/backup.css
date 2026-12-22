@@ -78,19 +78,6 @@
 .bk-status--stale .bk-status__dot {
   background: oklch(var(--wa));
 }
-/* My account: one quiet block under the page head, no card of its own colour and no heading */
-.bk-status--account {
-  gap: 0.3rem;
-  padding: 0.6rem 0.9rem;
-  border-radius: 0.75rem;
-  box-shadow: inset 0 0 0 1px oklch(var(--bc) / 0.1);
-}
-.bk-status--account .bk-status__line {
-  font-size: 0.85rem;
-}
-.bk-status--account .bk-actions {
-  margin-top: 0.15rem;
-}
 .bk-status--settings {
   max-width: 48rem;
   margin-top: 1rem;
@@ -133,25 +120,6 @@
 }
 .bk-row .bk-actions {
   margin-top: 0.3rem;
-}
-.bk-chip {
-  padding: 0.05rem 0.55rem;
-  border-radius: 9999px;
-  font-size: 0.72rem;
-  font-weight: 650;
-  white-space: nowrap;
-  color: oklch(var(--bc) / 0.85);
-  background: oklch(var(--bc) / 0.09);
-}
-.bk-chip--before {
-  color: oklch(var(--bc));
-  box-shadow: inset 0 0 0 1px oklch(var(--wa) / 0.9);
-  background: oklch(var(--wa) / 0.14);
-}
-.bk-chip--manual {
-  color: oklch(var(--bc));
-  box-shadow: inset 0 0 0 1px oklch(var(--p) / 0.8);
-  background: oklch(var(--p) / 0.12);
 }
 /* an automatic backup that could not be stored: said once, in the body colour, marked by its edge */
 .bk-missed {
@@ -202,4 +170,10 @@
 .bk-quiet {
   font-size: var(--plus-fs-small, 0.8rem);
   color: oklch(var(--bc) / 0.75);
+}
+
+/* the fold at the foot: its lines apart */
+.bk-what .plus-fold__body {
+  display: grid;
+  gap: 0.5rem;
 }

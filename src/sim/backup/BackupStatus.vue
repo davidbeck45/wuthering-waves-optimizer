@@ -22,18 +22,18 @@
     :data-variant="variant"
     :data-stale="stale">
     <h2 class="bk-status__title">
-      <template v-if="variant === 'page'">A copy outside this browser</template>
-      <template v-else>Backups <span class="badge badge-primary badge-outline badge-sm font-semibold">Tools+</span></template>
+      <template v-if="variant === 'page'">{{ empty ? "Nothing to copy yet" : safeText(outside, now) }}</template>
+      <template v-else>Backups <span class="plus-tag plus-tag--primary">Tools+</span></template>
     </h2>
     <p class="bk-status__line" data-test-backup-outside>
       <span class="bk-status__dot" aria-hidden="true"></span>
       <span>{{ line }}</span>
     </p>
-    <p class="bk-muted" data-test-backup-why>{{ WHY_OUTSIDE_TEXT }}</p>
-    <p v-if="empty" class="bk-muted" data-test-backup-nothing>There is nothing to copy yet: no character set up, no echoes, no teams and no pulls.</p>
+    <p v-if="stale" class="bk-muted" data-test-backup-why>{{ WHY_OUTSIDE_TEXT }}</p>
+    <p v-if="empty" class="bk-muted" data-test-backup-nothing>There is nothing to copy yet: no resonator set up, no echoes, no teams and no pulls.</p>
     <div v-else class="bk-actions">
-      <button v-if="canShare" type="button" class="plus-btn plus-btn--primary" :disabled="busy" data-test-backup-share-now @click="share()">Share a copy</button>
-      <button type="button" class="plus-btn" :class="{ 'plus-btn--primary': !canShare }" :disabled="busy" data-test-backup-download-now @click="download()">
+      <button v-if="canShare" type="button" class="plus-btn" :class="{ 'plus-btn--primary': stale }" :disabled="busy" data-test-backup-share-now @click="share()">Share a copy</button>
+      <button type="button" class="plus-btn" :class="{ 'plus-btn--primary': !canShare && stale }" :disabled="busy" data-test-backup-download-now @click="download()">
         Download a copy
       </button>
     </div>
@@ -58,7 +58,7 @@
 import { computed, onBeforeUnmount, onMounted } from "vue";
 import Notice from "../ui/Notice.vue";
 import { whenText } from "./backupText";
-import { missedText, noteCopyLeft, outsideIsStale, outsideText, WHY_OUTSIDE_TEXT } from "./outside";
+import { missedText, noteCopyLeft, outsideIsStale, outsideText, safeText, WHY_OUTSIDE_TEXT } from "./outside";
 import { useBackups } from "./useBackups";
 import "./backup.css";
 

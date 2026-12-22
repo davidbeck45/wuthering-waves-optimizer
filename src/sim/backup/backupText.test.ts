@@ -1,7 +1,7 @@
 // The words on the Backups page: times, ages, sizes and the confirms say what the code does.
 import { describe, expect, it, vi } from "vitest";
 import { STORAGE_RULES } from "../storage/deleteAccount";
-import { daysAgoText, outsideIsStale, outsideText, readOutside, noteCopyLeft, canShareFiles, shareBackupText, downloadBackupText, shareFileOf, BACKUP_STATE_KEY, WHY_OUTSIDE_TEXT, missedText, noteAutomatic, readMissed } from "./outside";
+import { daysAgoText, outsideIsStale, outsideText, safeText, readOutside, noteCopyLeft, canShareFiles, shareBackupText, downloadBackupText, shareFileOf, BACKUP_STATE_KEY, WHY_OUTSIDE_TEXT, missedText, noteAutomatic, readMissed } from "./outside";
 import { ageText, deleteConfirm, HOW_KEPT_TEXT, notTakenText, REASON_TEXT, restoreConfirm, sizesText, sizeText, WHAT_IS_INSIDE_TEXT, WHAT_IS_LEFT_OUT_TEXT, whenText } from "./backupText";
 import { KEEP_DAILY, KEEP_OTHERS, KEEP_WEEKLY } from "./retention";
 
@@ -100,6 +100,12 @@ describe("a copy outside this browser", () => {
     const data = new Map<string, string>();
     return { data, getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v) };
   };
+
+  it("the page's first words say whether the account is safe right now", () => {
+    expect(safeText(null, NOW)).toBe("Your account is only in this browser");
+    expect(safeText({ at: NOW - 3600_000, how: "download", kind: "full" }, NOW)).toBe("You have a recent copy outside this browser");
+    expect(safeText({ at: NOW - 34 * 86_400_000, how: "download", kind: "full" }, NOW)).toBe("Your copy outside this browser is getting old");
+  });
 
   it("never, today, yesterday, 34 days ago; a plain export says what it lacks", () => {
     expect(outsideText(null, NOW)).toBe("Last copy saved outside this browser: never");

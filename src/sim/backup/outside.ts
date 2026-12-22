@@ -128,6 +128,12 @@ export function outsideText(state: OutsideState | null, now = Date.now()): strin
 export const OUTSIDE_STALE_DAYS = 30;
 export const outsideIsStale = (state: OutsideState | null, now = Date.now()): boolean => !state || now - state.at > OUTSIDE_STALE_DAYS * 86_400_000;
 
+/** Is the account safe right now, in one line: the Backups page's first words (the date is the line under them). */
+export function safeText(state: OutsideState | null, now = Date.now()): string {
+  if (!state) return "Your account is only in this browser";
+  return outsideIsStale(state, now) ? "Your copy outside this browser is getting old" : "You have a recent copy outside this browser";
+}
+
 export const WHY_OUTSIDE_TEXT = "The backups below live in this browser. If its data is cleared, they go with your account.";
 // ---- download
 

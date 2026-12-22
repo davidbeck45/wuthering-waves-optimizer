@@ -152,7 +152,7 @@ describe("automatic backups", () => {
     cy.visit("/backups", seed());
     cy.title().should("eq", "Backups — Wuthering Waves Calculator & Optimizer");
     cy.get("[data-test-backup-outside]").should("contain.text", "Last copy saved outside this browser: never");
-    cy.get("[data-test-backup-status]").should("have.attr", "data-stale", "true").and("contain.text", "If the phone clears this site's data");
+    cy.get("[data-test-backup-status]").should("have.attr", "data-stale", "true").and("contain.text", "Your account is only in this browser");
     // no share sheet in this browser: the button is not offered
     cy.get("[data-test-backup-share-now]").should("not.exist");
 
