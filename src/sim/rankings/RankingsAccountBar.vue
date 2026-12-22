@@ -1,22 +1,36 @@
 <template>
-  <div ref="barEl" class="wt-account-bar relative z-30 border-b border-base-300 bg-base-100 px-3 py-1.5 text-sm" :class="{ 'wt-account-bar--compact': compact, 'wt-account-bar--open': open }" data-test-rankings-account-bar>
+  <div ref="barEl" class="wt-account-bar plus-surface relative z-30 border-b border-base-300 bg-base-100 text-sm" :class="{ 'wt-account-bar--compact': compact, 'wt-account-bar--open': open }" data-test-rankings-account-bar>
     <!-- consistency-01: the switch Account and My roster carry, so the third page of the three has it too. Not on a phone:
          there the bar is one row and the first screen belongs to the teams (the bottom bar and Tools+ reach the other two) -->
-    <PageGroupTabs v-if="!compact" current="rankings" class="wt-rank-group mb-1.5" />
-    <div class="flex items-start gap-2">
+    <h1 v-if="compact" class="sr-only">Team rankings</h1>
+    <WorkStatus :busy="run.busy" :busy-text="isMine ? 'Working out the teams at your account' : 'Working out the teams'" :done-text="`${run.teams} teams listed`" />
+    <PlusPageHeader v-if="!compact" title="Team rankings" class="wt-rank-head">
+      <template #nav><PageGroupTabs current="rankings" /></template>
+      <template #actions>
+        <RunStatus :state="run.busy ? 'working' : 'fresh'" busy-verb="Working out teams" :done="solving?.done" :total="solving?.total" :text="run.busy ? null : `${run.teams} teams, up to date`" />
+        <button type="button" class="plus-btn" :disabled="syncing" :title="syncTitle" data-test-rankings-sync @click="sync">
+          <span v-if="syncing" class="plus-spin" aria-hidden="true"></span>
+          {{ syncing ? "Syncing…" : "Sync my teams" }}
+        </button>
+        <button v-if="undoRecord && !report" type="button" class="plus-btn" :title="undoTitle" data-test-rankings-sync-undo @click="undoSync">Undo sync</button>
+        <button type="button" class="wt-beta plus-btn plus-btn--ghost" :aria-expanded="open === 'beta'" data-test-rankings-beta @click="toggle('beta', $event)">How to read</button>
+      </template>
+      <!-- one team, one number: on My account, say what the rows are run on and why /account reads differently. A phone
+           keeps the bar to two rows (its card list heads itself with the spread): the line sits in ⋯ by the Substats pick -->
+      <span v-if="isMine" data-test-rankings-basis>{{ rankingsMineNote(subsMode) }}</span>
+      <template v-else>Every team on Riley31415's wuwa_calc, strongest first, everyone at the same investment.</template>
+    </PlusPageHeader>
+    <div class="wt-bar-row flex gap-2" :class="compact ? 'items-start' : 'items-center'">
       <div class="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1.5">
         <!-- the one state control: My account, or one of Riley's investment tiers (his Team Cost box, hidden) -->
         <!-- min-w-0, never shrink-0: between 768 px and a wide desktop the summary truncates rather than running under the buttons on the right -->
         <div class="flex min-w-0 max-w-full items-center gap-1.5" :class="compact ? 'w-full' : ''">
-          <div class="join shrink-0" role="group" aria-label="Investment state">
-            <button type="button" class="btn btn-xs join-item" :class="isMine ? 'btn-primary' : 'btn-ghost border-base-300'" :aria-pressed="isMine" data-test-rankings-mine :title="mineTitle" @click="setMine(true)">
-              <span class="max-[389px]:hidden">My account</span><span class="min-[390px]:hidden">Mine</span>
-            </button>
-            <button type="button" class="btn btn-xs join-item" :class="isMine ? 'btn-ghost border-base-300' : 'btn-primary'" :aria-pressed="!isMine" data-test-rankings-riley title="Riley's investment tiers: every team at one sequence / refinement level" @click="setMine(false)">
+          <SegControl class="wt-state shrink-0" :model-value="isMine" :options="STATES" label="Whose sequences and weapons" @update:model-value="setMine">
+            <template #option="{ option }">
               <!-- the narrowest phones at 130 % text: short labels, so the tier select keeps a readable width -->
-              <span class="max-[389px]:hidden">Riley's tiers</span><span class="min-[390px]:hidden">Riley</span>
-            </button>
-          </div>
+              <span class="max-[389px]:hidden">{{ option.label }}</span><span class="min-[390px]:hidden">{{ option.value ? "Mine" : "Riley" }}</span>
+            </template>
+          </SegControl>
           <select v-if="!isMine" class="select select-bordered select-xs" :class="compact ? 'w-0 min-w-0 flex-1 pr-6' : 'w-auto max-w-48'" :value="tierCode" :title="tierTitle" aria-label="Investment tier" data-test-rankings-tier @change="setTier(($event.target as HTMLSelectElement).value)">
             <option v-for="t in RILEY_TIERS" :key="t.code" :value="t.code" :title="t.title">{{ t.label }}</option>
           </select>
@@ -29,7 +43,7 @@
               {{ account.summary.owned }} of {{ account.summary.characters }} set up · {{ account.summary.s6 }} at S6<template v-if="!account.summary.owned"> · equip a weapon on a character to count it as owned</template>
             </span>
           </template>
-          <button v-else type="button" class="btn btn-ghost btn-xs min-w-0 shrink flex-nowrap gap-1 overflow-hidden border-base-300 px-2 tabular-nums" :aria-expanded="open === 'info'" :aria-label="`Your account: ${summaryText}`" data-test-rankings-info @click="toggle('info', $event)">
+          <button v-else type="button" class="btn btn-xs min-w-0 shrink flex-nowrap gap-1 overflow-hidden px-2 tabular-nums" :aria-expanded="open === 'info'" :aria-label="`Your account: ${summaryText}`" data-test-rankings-info @click="toggle('info', $event)">
             <svg viewBox="0 0 24 24" class="size-3.5 shrink-0 max-[429px]:hidden" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" stroke-linecap="round" /></svg>
             <span class="truncate" data-test-rankings-info-text>{{ account.summary.owned ? `${account.summary.owned} set up` : "None set up" }}</span>
           </button>
@@ -38,12 +52,12 @@
         <label v-if="!compact" class="flex items-center gap-1.5 text-xs">
           <span class="opacity-70">Substats</span>
           <select class="select select-bordered select-xs" :value="subsMode" :title="subsTitle" data-test-rankings-subs @change="setSubs(($event.target as HTMLSelectElement).value)">
-            <option value="">ChemX32 (Riley's default)</option>
-            <option value="h">High investment, everyone</option>
-            <option value="m">My builds</option>
+            <option value="">Standard (ChemX32)</option>
+            <option value="h">High investment</option>
+            <option value="m">My builds (my echoes)</option>
           </select>
         </label>
-        <span v-if="!compact && subsMode === 'm'" class="text-xs opacity-60" data-test-rankings-subs-hint>{{ builtCount }} character{{ builtCount === 1 ? "" : "s" }} with echoes in the app; the rest run ChemX32</span>
+        <span v-if="!compact && subsMode === 'm'" class="text-xs opacity-60" data-test-rankings-subs-hint>{{ builtCount }} resonator{{ builtCount === 1 ? "" : "s" }} with echoes in the app; the rest run standard substats</span>
 
         <!-- Main DPS / With / Without: Riley's own resonator filter (hash m= / r= / xm= + xr=) as chips; on a phone the row starts with
              Search (Riley's aside, docked under its header), which used to take a toolbar row of its own -->
@@ -51,7 +65,7 @@
         <button
           v-if="compact"
           type="button"
-          class="wt-search btn btn-ghost btn-xs btn-square shrink-0 border-base-300"
+          class="wt-search btn btn-xs btn-square shrink-0"
           aria-label="Search and compare: resonators, weapons, echoes, sequences"
           title="Search and compare: resonators, weapons, echoes, sequences"
           data-test-rankings-search
@@ -62,8 +76,8 @@
           <div v-for="g in CHIP_GROUPS" :key="g.id" class="flex shrink-0 items-center gap-1" :data-test-rankings-chip-group="g.id">
             <button
               type="button"
-              class="wt-chip-add btn btn-ghost btn-xs max-w-44 flex-nowrap gap-1 border border-dashed border-base-content/25 px-2 font-medium"
-              :class="{ 'border-primary text-primary': open === `pick-${g.id}`, 'border-solid border-base-content/30 bg-base-200': compact && groups[g.id].length }"
+              class="wt-chip-add btn btn-xs max-w-44 flex-nowrap gap-1 px-2.5"
+              :class="{ 'wt-chip-add--on': open === `pick-${g.id}` || (compact && groups[g.id].length) }"
               :aria-expanded="open === `pick-${g.id}`"
               :title="g.title"
               :data-test-rankings-chip-add="g.id"
@@ -79,7 +93,7 @@
               type="button"
               class="wt-chip"
               :class="{ 'wt-chip--out': g.id === 'without' }"
-              :title="`${g.id === 'without' ? 'Teams without' : g.id === 'main' ? 'Teams led by' : 'Teams with'} ${name} — click to remove`"
+              :title="`${g.id === 'without' ? 'Teams without' : g.id === 'main' ? 'Teams led by' : 'Teams with'} ${name}: press to remove`"
               :data-test-rankings-chip="name"
               @click="removeName(name)">
               <span class="wt-dot" :style="{ background: colorOf(name) }"></span>
@@ -103,32 +117,19 @@
       <!-- right: stays on the first row however the left wraps -->
       <div class="flex min-h-6 shrink-0 items-center gap-1.5">
         <template v-if="!compact">
-          <button type="button" class="wt-beta btn btn-ghost btn-xs gap-1.5 border-base-300 font-normal" :aria-expanded="open === 'beta'" data-test-rankings-beta @click="toggle('beta', $event)">
-            <span class="badge badge-ghost badge-xs font-semibold uppercase tracking-wide">Beta</span>
-            how to read
-          </button>
-          <button type="button" class="btn btn-xs btn-ghost border-base-300" :disabled="syncing" :title="syncTitle" data-test-rankings-sync @click="sync">
-            <span v-if="syncing" class="loading loading-spinner loading-xs"></span>
-            {{ syncing ? "Syncing…" : "Sync my teams" }}
-          </button>
-          <button v-if="undoRecord && !report" type="button" class="btn btn-xs btn-ghost border-base-300" :title="undoTitle" data-test-rankings-sync-undo @click="undoSync">Undo sync</button>
-          <button type="button" class="btn btn-xs btn-ghost max-w-56 gap-1 border-base-300" :aria-expanded="open === 'views'" title="saved views: named copies of the current tier, filters and compares" data-test-rankings-views @click="toggle('views', $event)">
+          <button type="button" class="btn btn-xs max-w-56 gap-1" :aria-expanded="open === 'views'" title="saved views: named copies of the current tier, filters and compares" data-test-rankings-views @click="toggle('views', $event)">
             <span class="truncate" data-test-rankings-views-current>{{ selectedView || "Views" }}</span>
             <svg viewBox="0 0 24 24" class="size-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" /></svg>
           </button>
         </template>
-        <button v-else type="button" class="btn btn-ghost btn-xs btn-square border-base-300" :aria-expanded="open === 'menu'" aria-label="More: substats, sync, views, how to read" data-test-rankings-menu @click="toggle('menu', $event)">
+        <button v-else type="button" class="btn btn-xs btn-square" :aria-expanded="open === 'menu'" aria-label="More: substats, sync, views, how to read" data-test-rankings-menu @click="toggle('menu', $event)">
           <svg viewBox="0 0 24 24" class="size-4 fill-current" aria-hidden="true"><circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" /></svg>
         </button>
       </div>
     </div>
 
-    <!-- one team, one number: on My account, say what the rows are run on and why /account reads differently. A phone
-         keeps the bar to two rows (its card list heads itself with the spread): the line sits in ⋯ by the Substats pick -->
-    <p v-if="isMine && !compact" class="wt-basis mt-1.5 text-xs leading-snug opacity-75" data-test-rankings-basis>{{ rankingsMineNote(subsMode) }}</p>
-
     <!-- popovers: one open at a time, anchored under their trigger (a full-width sheet under the bar on a phone) -->
-    <div v-if="open" ref="popEl" class="wt-pop" :class="compact ? 'wt-pop--sheet' : ''" :style="panelStyle" role="dialog" :data-test-rankings-pop="open">
+    <div v-if="open" ref="popEl" class="wt-pop" :class="compact ? 'wt-pop--sheet' : ''" :style="panelStyle" role="dialog" :aria-label="popLabel" :data-test-rankings-pop="open">
       <template v-if="pickGroup">
         <input
           ref="searchEl"
@@ -144,7 +145,7 @@
           <p v-if="!roster.length" class="px-2 py-3 text-xs opacity-60">Loading Riley's roster…</p>
           <p v-else-if="!sections.length" class="px-2 py-3 text-xs opacity-60">No resonator matches “{{ query }}”.</p>
           <template v-for="s in sections" :key="s.label">
-            <div class="px-2 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide opacity-50">{{ s.label }}</div>
+            <div class="px-2 pb-1 pt-2 text-xs font-semibold opacity-70">{{ s.label }}</div>
             <button
               v-for="o in s.options"
               :key="o.name"
@@ -180,11 +181,11 @@
         <label class="flex flex-col gap-1 text-xs">
           <span class="opacity-70">Substats every row runs</span>
           <select class="select select-bordered select-sm w-full" :value="subsMode" :title="subsTitle" data-test-rankings-subs @change="setSubs(($event.target as HTMLSelectElement).value)">
-            <option value="">ChemX32 (Riley's default)</option>
-            <option value="h">High investment, everyone</option>
-            <option value="m">My builds</option>
+            <option value="">Standard (ChemX32)</option>
+            <option value="h">High investment</option>
+            <option value="m">My builds (my echoes)</option>
           </select>
-          <span v-if="subsMode === 'm'" class="opacity-60" data-test-rankings-subs-hint>{{ builtCount }} character{{ builtCount === 1 ? "" : "s" }} with echoes in the app; the rest run ChemX32</span>
+          <span v-if="subsMode === 'm'" class="opacity-60" data-test-rankings-subs-hint>{{ builtCount }} resonator{{ builtCount === 1 ? "" : "s" }} with echoes in the app; the rest run standard substats</span>
           <span v-if="isMine" class="leading-snug opacity-75" data-test-rankings-basis>{{ rankingsMineNote(subsMode, true) }}</span>
         </label>
         <label v-if="unreleasedNames.length" class="wt-opt mt-2 cursor-pointer" :title="unreleasedTitle">
@@ -216,7 +217,6 @@
             <span class="truncate text-xs opacity-60" data-test-rankings-views-current>{{ selectedView || views.length || "none" }}</span>
           </button>
           <button type="button" class="wt-opt" data-test-rankings-beta @click="switchTo('beta')">
-            <span class="badge badge-ghost badge-xs font-semibold uppercase tracking-wide">Beta</span>
             <span class="flex-1">How to read this table</span>
           </button>
           <RouterLink to="/my-rankings" class="wt-opt" data-test-rankings-menu-my-rankings @click="open = null">
@@ -257,7 +257,6 @@
 
       <template v-else-if="open === 'beta'">
         <div class="flex items-center gap-2">
-          <span class="badge badge-ghost badge-sm font-semibold uppercase tracking-wide">Beta</span>
           <p class="text-sm font-semibold">How to read this table</p>
         </div>
         <ul class="wt-howto mt-2 grid gap-1.5 text-xs leading-relaxed" data-test-rankings-howto>
@@ -267,7 +266,7 @@
           <li><b>Main DPS · With (sub) · Without</b> filter the teams: Main DPS lists the teams a resonator leads, With (sub) the teams they join beside another main DPS, Without hides them in any role. A name in the table opens its own menu: show or hide its teams, compare its sequences, weapons and echoes.</li>
           <li>On a phone each team is a card: the main DPS first, each member's sequence and weapon rank (R0 = no signature weapon) and, under Riley's tiers, whether your account reaches it (✓, "you S2", "no sig", "not owned"). A team's rotation shows the same for its members, with their weapon and whether they have a build.</li>
           <li>Target: a level 100 enemy at 20% resistance; resonators level 90, skills level 10.</li>
-          <li>All calculations are a beta and still change. The engine, kits, rotations and solves are by Riley31415 (<a href="https://github.com/Riley31415/wuwa_calc" target="_blank" rel="noopener" class="link">wuwa_calc</a>); engine bugs reach him on Discord, @rileyy._.</li>
+          <li>All calculations are a beta and still change. The engine, kits, rotations and solves are by Riley31415 (<a href="https://github.com/Riley31415/wuwa_calc" target="_blank" rel="noopener" class="link">wuwa_calc</a>); engine bugs reach Riley on Discord, @rileyy._.</li>
         </ul>
       </template>
     </div>
@@ -336,7 +335,8 @@
 </template>
 
 <script setup lang="ts">
-import { viewMatches } from "./savedViews";
+import { VIEWS_KEY, changeViews, parseViews, storedViews, viewMatches, withView, withoutView, type SavedView } from "./savedViews";
+import { followStorage } from "../storage/followStorage";
 // Wuthering Tools+: the account-first controls above Riley's comparison page. Everything here is a
 // URL-hash edit — his page owns the filter state and re-reads the hash (controller.ts
 // onLocationChange) — so a saved view is just a named hash, and the chips are his own r= / x= filter.
@@ -350,11 +350,15 @@ import { useCharacterStore } from "../../stores/character";
 import { useToast } from "../../composables/useToast";
 import { useConfirm } from "../../composables/useConfirm";
 import PresetNameLabel from "../display/PresetNameLabel.vue";
+import WorkStatus from "../display/WorkStatus.vue";
 import PageGroupTabs from "../ui/PageGroupTabs.vue";
+import PlusPageHeader from "../ui/PlusPageHeader.vue";
+import RunStatus from "../ui/RunStatus.vue";
+import SegControl from "../ui/SegControl.vue";
 import { characterShortName } from "../display/names";
 import { parsePresetName } from "../presets/presetName";
 import { rankingsMineNote, spreadLabel, spreadOf, spreadSentence } from "../display/numberBasis";
-import { legacyRoleHashNow, rankingsRefusedLink, rankingsRoster, rankingsShowUnreleased, rankingsUnreleasedNames, setRankingsShowUnreleased, syncMyTeams, toggleRankingsSearch } from "./controller";
+import { legacyRoleHashNow, rankingsRefusedLink, rankingsRoster, rankingsRun, rankingsSolving, rankingsShowUnreleased, rankingsUnreleasedNames, setRankingsShowUnreleased, syncMyTeams, toggleRankingsSearch } from "./controller";
 import { markHandled, takeSyncRequest } from "../syncNotice/syncNotice";
 import { notInApp } from "./importFromRankings";
 import { appKeyOf } from "./rileyNames";
@@ -403,10 +407,8 @@ const unreleasedNote = computed(() => {
 });
 const unreleasedTitle = computed(() => `list teams with a resonator the game has not released yet (${listOf(unreleasedNames.value)}), from Riley's own kits for them: figures can change before release`);
 
-const VIEWS_KEY = "wtplus:rankings:views";
 /** the saved views as they were before Riley's 87afee7 roles rewrote them (see stopViewRoles), kept once */
 const VIEWS_BEFORE_ROLES_KEY = "wtplus:rankings:views:beforeRoles";
-interface SavedView { name: string; hash: string }
 const OWNED_NOTE = "A character counts as owned once it has a weapon equipped in the calculator; 4★ resonators and Rover forms always count, at S6.";
 
 const params = computed(() => new URLSearchParams((route.hash ?? "").replace(/^#/, "")));
@@ -414,7 +416,7 @@ const isMine = computed(() => params.value.get("tc") === "mine");
 const ownedOnly = computed(() => params.value.get("own") !== "0");
 // the spread every row wears (Riley's substats compare shows all three side by side; this runs one for everyone)
 const subsMode = computed(() => params.value.get("sb") ?? "");
-const subsTitle = "the substat spread every row runs: Riley's ChemX32 default, his High Invest spread for every member, or the echoes each character has equipped in the app";
+const subsTitle = "the substat spread every row runs: Riley's ChemX32 default, Riley's High Invest spread for every member, or the echoes each character has equipped in the app";
 const builtCount = computed(() => props.builtCount ?? 0);
 function setSubs(code: string): void {
   const p = new URLSearchParams(params.value);
@@ -453,24 +455,18 @@ function setTier(code: string): void {
   void go(p);
 }
 
-function readViews(): SavedView[] {
-  try {
-    const raw = localStorage.getItem(VIEWS_KEY);
-    const list = raw ? (JSON.parse(raw) as SavedView[]) : [];
-    return Array.isArray(list) ? list.filter((v) => v && typeof v.name === "string" && typeof v.hash === "string") : [];
-  } catch {
-    return [];
-  }
-}
-const views = ref<SavedView[]>(readViews());
+const views = ref<SavedView[]>(storedViews() ?? []);
+// another tab saved or forgot one: this one's menu shows it too
+followStorage(VIEWS_KEY, (raw) => {
+  views.value = parseViews(raw);
+});
 // a view saved before Riley's 87afee7 roles (`r=Cartethyia`, `x=Lily`) is rewritten in his roles once, in storage, as
 // soon as his team list is loaded (roleLinks.ts: the rule needs to know who leads a team); a rewritten view reads as
 // itself after, so this writes nothing on a later load
 const stopViewRoles = watch(rankingsRoster, (list) => {
   if (!list.length) return;
   queueMicrotask(() => stopViewRoles());
-  const next = views.value.map((v) => ({ ...v, hash: legacyRoleHashNow(v.hash) }));
-  if (next.some((v, i) => v.hash !== views.value[i]!.hash)) {
+  if (views.value.some((v) => v.hash !== legacyRoleHashNow(v.hash))) {
     // the list as it was, kept once: the rewrite cannot be undone otherwise, and a mistake of the rule would lose the view
     try {
       const raw = localStorage.getItem(VIEWS_KEY);
@@ -478,17 +474,9 @@ const stopViewRoles = watch(rankingsRoster, (list) => {
     } catch {
       /* no storage, or full: the rewrite goes ahead, as the view would open in the nearest table anyway */
     }
-    views.value = next;
-    writeViews();
+    views.value = changeViews((stored) => stored.map((v) => ({ ...v, hash: legacyRoleHashNow(v.hash) })), views.value);
   }
 }, { immediate: true });
-function writeViews(): void {
-  try {
-    localStorage.setItem(VIEWS_KEY, JSON.stringify(views.value));
-  } catch {
-    /* no storage */
-  }
-}
 /** the current hash, without the detail page's own team parameter */
 function currentHash(): string {
   const p = new URLSearchParams(params.value);
@@ -579,8 +567,20 @@ function clearChips(): void {
   void go(p);
 }
 
+/** the header's state: working (how many of how many, once rows land) or done, and how many teams are listed */
+const run = rankingsRun;
+const solving = rankingsSolving;
+const STATES = computed(() => [
+  { value: true, label: "My account", title: mineTitle.value, attrs: { "data-test-rankings-mine": "" } },
+  { value: false, label: "Riley's tiers", title: "Every team at one level of sequences and weapons", attrs: { "data-test-rankings-riley": "" } },
+]);
+
 // ---- popovers: one open at a time; anchored under the trigger on desktop, a sheet under the bar on a phone
 const open = ref<string | null>(null);
+const POP_LABELS: Record<string, string> = { info: "Your account", menu: "More", views: "Saved views", beta: "How to read this table" };
+const popLabel = computed(() => (open.value ? (POP_LABELS[open.value] ?? CHIP_GROUPS.find((g) => `pick-${g.id}` === open.value)?.title ?? "Options") : undefined));
+/** what opened the panel: Escape gives the keyboard back to it (a11y-04) */
+let opener: HTMLElement | null = null;
 const query = ref("");
 const barEl = ref<HTMLElement | null>(null);
 const searchEl = ref<HTMLInputElement | null>(null);
@@ -597,6 +597,7 @@ function toggle(name: string, ev?: Event): void {
     const t = trigger.getBoundingClientRect();
     anchor.value = { left: t.left - b.left, right: b.right - t.right, top: t.bottom - b.top, width: b.width };
   }
+  opener = trigger;
   open.value = name;
   query.value = "";
   saving.value = false;
@@ -654,7 +655,11 @@ const onPointerDown = (e: PointerEvent): void => {
   open.value = null;
 };
 const onKeydown = (e: KeyboardEvent): void => {
-  if (e.key === "Escape" && open.value) open.value = null;
+  if (e.key !== "Escape" || !open.value) return;
+  open.value = null;
+  const back = opener;
+  // after the panel is gone: a control inside it held the focus until now
+  void nextTick(() => back?.isConnected && back.focus({ preventScroll: true }));
 };
 onMounted(() => {
   askedToSync(); // Wuthering Tools+ sync notice
@@ -849,8 +854,7 @@ function saveView(): void {
   const name = newName.value.trim();
   if (!name) return;
   const hash = currentHash();
-  views.value = [...views.value.filter((v) => v.name !== name), { name, hash }].sort((a, b) => a.name.localeCompare(b.name));
-  writeViews();
+  views.value = changeViews(withView({ name, hash }), views.value);
   saving.value = false;
 }
 function applyView(name: string): void {
@@ -862,26 +866,19 @@ function applyView(name: string): void {
 function forgetView(): void {
   const name = selectedView.value;
   if (!name) return;
-  views.value = views.value.filter((v) => v.name !== name);
-  writeViews();
+  views.value = changeViews(withoutView(name), views.value);
 }
 </script>
 
 <style scoped>
-/* phones: 40 px tap targets at 130 % text (the audit measured 31 px for every control in the bar) */
-.wt-account-bar--compact .btn-xs,
-.wt-account-bar--compact .select-xs {
-  height: 40px;
-  min-height: 40px;
-}
-.wt-account-bar--compact .btn-square {
-  width: 40px;
-}
 @media (max-width: 767px) {
   .wt-sync-report .btn-xs {
-    height: 40px;
-    min-height: 40px;
+    min-height: var(--plus-tap);
   }
+}
+.wt-chip-add--on {
+  color: oklch(var(--p));
+  box-shadow: inset 0 0 0 1px oklch(var(--p) / 0.6);
 }
 .wt-sync-report {
   max-height: 45dvh;
@@ -1013,19 +1010,34 @@ function forgetView(): void {
   color: oklch(var(--bc));
   font-weight: 600;
 }
-/* The switch stands where it stands on /account and /my-rankings: the shared page's gutter in from the page's edge
-   and its top padding down (ui.css, `.plus-page`), and on a screen wider than that page's column, in from the column's
-   edge. It sat 12 px left of and 14 px above that place, so it moved under the pointer between the three pages. The
-   bar's own padding is 0.75rem and 0.375rem: the margins are the difference. */
-.wt-rank-group {
-  margin-block-start: calc(1.25rem - 0.375rem);
-  margin-inline-start: max(calc(var(--plus-gutter) - 0.75rem), calc((100% + 1.5rem - var(--plus-page-max)) / 2 + var(--plus-gutter) - 0.75rem));
+/* The header stands where /account's and /my-rankings' stands: the shared page's gutter in from the page's edge and, on a
+   screen wider than that page's column, in from the column's edge (ui.css `.plus-page`), so the switch between the three
+   does not move under the pointer. The table keeps the whole width under it. */
+.wt-account-bar {
+  padding: 0.375rem 0.75rem 0.5rem;
 }
-/* a phone on its side is 915 px wide, so the bar is the desktop one: the page switch took a row of the 412 px, and the
-   teams started a screen further down (responsive-01's height rule in RankingsView.vue); the bottom bar and Tools+ reach
-   the other two pages there, as on a phone upright */
+.wt-rank-head,
+.wt-account-bar:not(.wt-account-bar--compact) > .wt-bar-row {
+  max-width: calc(var(--plus-page-max) - 2 * var(--plus-gutter));
+  width: calc(100% + 1.5rem - 2 * var(--plus-gutter));
+  margin-inline: auto;
+}
+.wt-rank-head {
+  margin-block: calc(1.25rem - 0.375rem) 0.6rem;
+  gap: 0.35rem 1rem;
+}
+.wt-rank-head :deep(.plus-head__text) {
+  max-width: none;
+}
+/* a phone on its side is 915 px wide, so the bar is the desktop one: the page switch, the title and the line took three
+   rows of the 412 px, and the teams started a screen further down (responsive-01's height rule in RankingsView.vue) */
 @media (max-height: 520px) {
-  .wt-rank-group {
+  .wt-rank-head {
+    margin-top: 0;
+  }
+  .wt-rank-head :deep(.plus-head__nav),
+  .wt-rank-head :deep(.plus-head__title),
+  .wt-rank-head :deep(.plus-head__sub) {
     display: none;
   }
 }

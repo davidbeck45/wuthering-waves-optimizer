@@ -1,13 +1,11 @@
 <template>
-  <!-- a screen reader hears the start and the end: the count below changes 104 times -->
-  <WorkStatus :busy="!!solving" :busy-text="solving?.mine ? 'Solving teams at your account' : 'Solving teams'" done-text="Finished solving teams" />
   <!-- the rest of the roster is still being solved: the cards above it are the teams solved so far (controller.ts paintSoFar) -->
   <div v-if="solving" class="wt-cards-solving" data-test-rankings-cards-solving>
     <p class="text-xs leading-snug">
-      {{ solving.mine ? "Solving teams at your account" : "Solving teams" }} ·
-      <span class="tabular-nums font-semibold">{{ solving.done }} of {{ solving.total }}</span> done · the list catches up as they land
+      {{ solving.mine ? "Working out teams at your account" : "Working out teams" }}:
+      <span class="tabular-nums font-semibold">{{ solving.done }} of {{ solving.total }}</span>
     </p>
-    <progress class="progress progress-primary h-1.5 w-full" :value="solving.done" :max="solving.total || 1" aria-label="Teams solved so far"></progress>
+    <span class="plus-meter" role="progressbar" aria-label="Teams worked out so far" :aria-valuenow="solving.done" aria-valuemin="0" :aria-valuemax="solving.total || 1"><span class="plus-meter__fill" :style="{ width: `${(100 * solving.done) / (solving.total || 1)}%` }"></span></span>
   </div>
 </template>
 
@@ -15,7 +13,6 @@
 // Wuthering Tools+: the phone card list's "Solving teams at your account · 37 of 104 done" line. Its own component, so
 // a team landing re-renders this line alone: in RankingsCards.vue every landing re-ran the whole list's render (50
 // cards), on the main thread the solver workers wait on for their next team.
-import WorkStatus from "../display/WorkStatus.vue";
 import { rankingsSolving } from "./controller";
 
 const solving = rankingsSolving;

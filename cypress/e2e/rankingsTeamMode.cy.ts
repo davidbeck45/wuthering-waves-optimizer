@@ -23,7 +23,7 @@ describe("Team rankings: DPR or DPS from the phone cards", () => {
       cy.get("[data-test-rankings-card-figure]").first().should(($f) => expect($f.text()).to.contain(dpr));
     });
     cy.get('[data-test-rankings-cards-mode="dps"]').click();
-    cy.get('[data-test-rankings-cards-mode="dps"]').should("have.attr", "aria-pressed", "true");
+    cy.get('[data-test-rankings-cards-mode="dps"]').should("have.attr", "aria-checked", "true");
     cy.location("hash").should("contain", "dps=true");
     cy.get(".skittle-root .dprhead").should("contain", "DPS");
     cy.get("[data-test-rankings-cards-unit]").should("contain", "per second");

@@ -60,7 +60,7 @@ describe("/rankings on a phone: each member's DPR, the Table face, a team's page
     cy.get("[data-test-rankings-cards-head]").should("be.visible").then(($h) => {
       expect($h[0]!.getBoundingClientRect().right, "the heading's right edge").to.be.at.most(S26.width);
     });
-    cy.get('[data-test-rankings-cards-face="table"]').should("have.attr", "aria-pressed", "true");
+    cy.get('[data-test-rankings-cards-face="table"]').should("have.attr", "aria-checked", "true");
     // a Slot heading opens that member's Personal DPR: all three, one at a time (each click redraws his grid)
     for (const slot of [0, 1, 2]) {
       cy.get(`.skittle-root .c.slothead[data-slot="${slot}"]`).click();

@@ -49,4 +49,38 @@ describe("wuwa_calc rankings: a view saved before level filters", () => {
       for (const r of [...$rows]) expect(r.textContent ?? "").to.contain("Cartethyia S6R5");
     });
   });
+
+  // states-02: each tab read the list once and wrote the whole of it, so the second one to save erased the first one's
+  it("keeps both views when two open tabs each save one", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/rankings#tc=s6r5");
+    cy.get("[data-test-rankings-views]", { timeout: 60000 }).should("be.visible");
+    // the other tab: the same page in a frame of its own (a frame gets the other window's storage events, as a tab does)
+    cy.document().then((doc) => {
+      const frame = doc.createElement("iframe");
+      frame.id = "wt-other-tab";
+      frame.src = "/rankings#tc=s0r1";
+      frame.style.cssText = "position:fixed;right:0;bottom:0;width:1200px;height:420px;z-index:99999";
+      doc.body.appendChild(frame);
+    });
+    const other = () => cy.get("#wt-other-tab").its("0.contentDocument.body", { timeout: 60000 }).then((b) => cy.wrap(b as HTMLElement, { log: false }));
+    const saveView = (scope: () => Cypress.Chainable<JQuery<HTMLElement>>, name: string) => {
+      scope().find("[data-test-rankings-views]", { timeout: 60000 }).click({ force: true });
+      scope().find("[data-test-rankings-view-new]").click({ force: true });
+      scope().find("[data-test-rankings-view-name]").type(name, { force: true });
+      scope().find("[data-test-rankings-view-save]").click({ force: true });
+    };
+    // both are open, and neither has saved anything
+    cy.get("#wt-other-tab").should(($f) => {
+      expect(($f[0] as HTMLIFrameElement).contentDocument?.querySelector("[data-test-rankings-views]"), "the other tab's Views").to.not.equal(null);
+    });
+    saveView(() => cy.get("#wt-app"), "mine A");
+    saveView(other, "mine B");
+    cy.window().should((win) => {
+      const names = (JSON.parse(win.localStorage.getItem("wtplus:rankings:views") ?? "[]") as Array<{ name: string }>).map((v) => v.name);
+      expect(names).to.deep.equal(["mine A", "mine B"]);
+    });
+    // and the first tab's open menu lists the other's without a reload
+    cy.get('#wt-app [data-test-rankings-view="mine B"]').should("exist");
+  });
 });

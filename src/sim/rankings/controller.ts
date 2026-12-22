@@ -746,6 +746,9 @@ export interface CardsView {
   loading: boolean;
 }
 export const rankingsCards = shallowRef<CardsView | null>(null);
+/** Whether a pass is still working and how many teams the list holds, at every width (`rankingsCards` is a phone's, or
+ *  an empty desktop list's): the state in the page's header (RankingsAccountBar.vue). */
+export const rankingsRun = shallowRef<{ busy: boolean; teams: number }>({ busy: true, teams: 0 });
 
 /** A phone's list face (2026-12-01, David: "a toggle to see the old view as well"): the cards, or his own grid as a phone
  *  drew it before the cards came (it scrolls sideways; a Slot heading opens that member's Personal DPR column). The
@@ -810,6 +813,8 @@ function cardsPass(): void {
   const M = mods.model;
   const rows = M.visibleRows as TeamRow[];
   const phone = !!phoneMedia?.matches;
+  const busy = refreshing > 0;
+  if (rankingsRun.value.busy !== busy || rankingsRun.value.teams !== rows.length) rankingsRun.value = { busy, teams: rows.length };
   // a phone trades his grid for the cards, or (the Table face) keeps his grid with the cards' heading above it; a
   // desktop keeps the grid and only borrows the host for the empty state his grid lacks (no team matches, or nothing
   // set up at My account)
@@ -1128,10 +1133,25 @@ function onTableKey(e: KeyboardEvent): void {
 /** a press or a click elsewhere is the player moving on: never pull focus back after it */
 const dropKeyRefocus = (): void => { keyRefocus = null; keyPlace = null; byKeyboard = false; };
 
+/** His Weapon columns hold a name only where a row differs in weapon (a compare, a pick): on the plain list all three
+ *  stood empty under their heading, 418 px that pushed the figures off a 1440 px window. With nothing in any of them
+ *  they fold to no width (screens/riley.css `.wt-noweapons`), and his fitSide() measures the table again. */
+function weaponPass(): void {
+  const grid = app.querySelector<HTMLElement>(".tgrid");
+  if (!grid || !root || renderedKey) return;
+  const rows = grid.querySelectorAll(".trow[data-team]");
+  if (!rows.length) return;
+  const empty = !grid.querySelector(".trow[data-team] .c.option:not(:empty)");
+  if (root.classList.contains("wt-noweapons") === empty) return;
+  root.classList.toggle("wt-noweapons", empty);
+  queueMicrotask(() => window.dispatchEvent(new Event("resize")));
+}
+
 function runPasses(): void {
   passObserver?.disconnect();
   try {
     comparePass();
+    weaponPass();
     stickyLogPass();
     cardsPass();
     rotationPass();

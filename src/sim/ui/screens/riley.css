@@ -8,3 +8,57 @@
    - Above each rule: what was wrong, at which size, and the audit finding it answers.
    - Theme colours and a11y.css's --wt-* tokens only. Tap targets in px (44), not rem.
    - Never `display: none` something a keyboard or a screen reader still needs: hide it for them too, or not at all. */
+
+/* ── Team rankings ──────────────────────────────────────────────────────────────────────────────────────────────── */
+/* 1440 px: the three Weapon columns were empty and took 418 px, so "% of top" and the way into a team stood off the
+   screen's right edge. With nothing in any of them (rankings/controller.ts `weaponPass`) they fold to no width; the cells
+   stay in his grid, whose columns are counted off them. */
+.skittle-root.wt-noweapons:not(.wt-detail) .tgrid .trow .c.option,
+.skittle-root.wt-noweapons:not(.wt-detail) .tgrid .trow.thead .c.slothead + .c:not(.num) {
+  width: 0;
+  min-width: 0;
+  padding-inline: 0;
+  overflow: hidden;
+  font-size: 0;
+}
+/* "9,271,88127.0s loop": the loop's seconds touched the figure */
+.skittle-root .tgrid .c.teamdpr .looptime {
+  margin-inline-start: 0.4em;
+}
+/* a wide window with the boxes above the table: the Settings box was three rows tall for two switches (98 px before the
+   first team). One line: its name, Numbers, Matrix; the search beside it */
+@media (min-width: 768px) {
+  .skittle-root:not(.wt-riley-pages) .tclayout.stack .tcfilter-row.note:has(> .tcsearchrow) {
+    grid-template-columns: max-content minmax(0, 24rem);
+  }
+  .skittle-root:not(.wt-riley-pages) .tclayout.stack .tcopt.settings {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 1rem;
+    max-width: 34rem;
+    padding-block: 4px;
+  }
+  .skittle-root:not(.wt-riley-pages) .tclayout.stack .tcopt.settings .setrows {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0;
+  }
+  .skittle-root:not(.wt-riley-pages) .tclayout.stack .tcopt.settings .setrow + .setrow > .setlabel {
+    margin-inline-start: 0.75rem;
+  }
+  .skittle-root:not(.wt-riley-pages) .tclayout.stack .tcopt.settings > .tcopt-desc {
+    flex: 0 0 100%;
+  }
+  /* the table and its boxes start where the bar over them starts, not centred in what is left */
+  .skittle-root:not(.wt-riley-pages):not(.wt-detail) main.stack {
+    padding-inline: var(--plus-gutter);
+  }
+  .skittle-root:not(.wt-riley-pages) .tclayout.stack > .tcside {
+    margin-inline: 0 !important;
+  }
+  .skittle-root:not(.wt-riley-pages) .tclayout.stack > .tcbody {
+    align-self: flex-start;
+  }
+}

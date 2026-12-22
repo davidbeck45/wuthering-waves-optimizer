@@ -1,7 +1,6 @@
 <template>
   <Nav cur-page="rankings" :disable-mobile-nav="true"></Nav>
   <div class="rankings-page">
-    <h1 class="sr-only">Team rankings</h1><!-- Riley's page has no h1 of its own (a11y audit L9) -->
     <RankingsAccountBar :account="account" :built-count="myBuilds.length" />
     <div ref="host" class="skittle-host"></div>
     <!-- Wuthering Tools+: all three teleport into Riley's page (a phone's card list, the detail's member strip, and a
@@ -10,13 +9,12 @@
     <RankingsMemberStrip :account="account" />
     <RankingsRotationList />
     <!-- on a phone the credit and the My roster link live in the bar's ⋯ menu and "How to read" (they took 88 px under the list) -->
-    <p ref="credit" class="rankings-credit text-xs opacity-60 px-3 py-1">
-      Team rankings engine, rotations and solves by
-      <a href="https://github.com/Riley31415/wuwa_calc" target="_blank" rel="noopener" class="link">Riley31415/wuwa_calc</a>
-      <span class="max-sm:hidden"> (ISC), running in-page from the pinned submodule.</span><span class="sm:hidden"> (ISC).</span>
-      <RouterLink to="/my-rankings" class="link link-primary ml-2" data-test-rankings-switch-mine>My roster rankings ▸</RouterLink>
-      <RouterLink to="/tier-list" class="link link-primary ml-2" data-test-rankings-to-tierlist>Tier list ▸</RouterLink>
-      <RouterLink to="/roster-value" class="link link-primary ml-2" data-test-rankings-to-value>Roster value ▸</RouterLink>
+    <p ref="credit" class="rankings-credit plus-surface">
+      <RouterLink to="/my-rankings" class="plus-link" data-test-rankings-switch-mine>My roster rankings</RouterLink>
+      <RouterLink to="/tier-list" class="plus-link" data-test-rankings-to-tierlist>Tier list</RouterLink>
+      <RouterLink to="/roster-value" class="plus-link" data-test-rankings-to-value>Roster value</RouterLink>
+      <span class="rankings-credit__by">Engine, rotations and figures by
+        <a href="https://github.com/Riley31415/wuwa_calc" target="_blank" rel="noopener" class="plus-link">Riley31415's wuwa_calc</a> (ISC)</span>
     </p>
   </div>
 </template>
@@ -95,6 +93,19 @@ watch(() => route.fullPath, () => onLocationChange());
   flex-direction: column;
   min-height: 0;
   background: oklch(var(--b1));
+}
+.rankings-credit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.1rem;
+  padding: 0.4rem 0.75rem;
+  border-top: 1px solid oklch(var(--bc) / 0.1);
+  font-size: var(--plus-fs-small);
+  color: oklch(var(--bc) / 0.72);
+}
+.rankings-credit__by {
+  margin-inline-start: auto;
 }
 @media (max-width: 767px) {
   .rankings-credit {

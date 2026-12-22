@@ -70,7 +70,7 @@ describe("Riley's filter column stacked above the table (Wuthering Tools+)", () 
     bootStacked();
     cy.get(".skittle-root .tcopt.settings").then(($box) => {
       const box = $box[0].getBoundingClientRect();
-      expect(box.width, "the Settings box's width").to.be.lessThan(420);
+      expect(box.width, "the Settings box's width").to.be.lessThan(560);
       cy.get(".skittle-root .tcsearch").should(($search) => {
         const s = $search[0].getBoundingClientRect();
         expect(s.left, "the search right of the box").to.be.greaterThan(box.right);

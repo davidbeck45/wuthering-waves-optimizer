@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canonHash, viewMatches } from "./savedViews";
+import { VIEWS_KEY, canonHash, changeViews, parseViews, viewMatches, withView, withoutView, type SavedView } from "./savedViews";
 
 describe("viewMatches: which saved /rankings view is on screen", () => {
   it("ignores the order Riley writes the parameters in and a team page's own", () => {
@@ -58,5 +58,30 @@ describe("viewMatches: which saved /rankings view is on screen", () => {
     expect(viewMatches("#r=Car", "#r=CartethyiaS6")).toBe(false);
     expect(viewMatches("", "#tc=s6r5")).toBe(false);
     expect(viewMatches("", "")).toBe(true);
+  });
+});
+
+describe("two open tabs and one list of saved views (states-02)", () => {
+  const box = () => {
+    const data = new Map<string, string>();
+    return { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v) };
+  };
+  const A = { name: "mine A", hash: "#tc=mine" }, B = { name: "mine B", hash: "#tc=s6r5" };
+
+  it("keeps the view the other tab saved after this one opened", () => {
+    const store = box();
+    // both tabs opened on an empty list
+    const tab1: SavedView[] = [], tab2: SavedView[] = [];
+    changeViews(withView(A), tab1, store);
+    expect(changeViews(withView(B), tab2, store)).toEqual([A, B]);
+    expect(parseViews(store.getItem(VIEWS_KEY))).toEqual([A, B]);
+    // forgetting one in the first tab, which never saw B, leaves B
+    expect(changeViews(withoutView("mine A"), [A], store)).toEqual([B]);
+  });
+
+  it("goes on with the page's own list where the browser refuses storage", () => {
+    const refusing = { getItem: () => { throw new Error("no"); }, setItem: () => { throw new Error("no"); } };
+    expect(changeViews(withView(B), [A], refusing)).toEqual([A, B]);
+    expect(parseViews("not json")).toEqual([]);
   });
 });

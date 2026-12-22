@@ -45,10 +45,10 @@ describe("account and rankings pages on a phone (v3, 130 % text)", () => {
     cy.get("[data-test-rankings-card]", { timeout: 90000 }).should("have.length.greaterThan", 0);
     // the list heads itself: the count, what the figure is, the engine and the substats every row wears
     cy.get("[data-test-rankings-cards-head]").should("be.visible");
-    cy.get("[data-test-rankings-cards-unit]").should("contain.text", "per rotation").and("contain.text", "wuwa_calc at your account");
+    cy.get("[data-test-rankings-cards-unit]").should("contain.text", "per rotation").and("contain.text", "Your sequences and weapons");
     // the grey seconds beside the figure say what they are
-    cy.get("[data-test-rankings-card-loop]").first().invoke("text").should("match", /^\d+\.\d s loop$/);
-    cy.get("[data-test-rankings-cards-spread]").should("have.text", "ChemX32 substats");
+    cy.get("[data-test-rankings-card-loop]").first().invoke("text").should("match", /^\d+\.\ds loop$/);
+    cy.get("[data-test-rankings-cards-spread]").should("have.text", "standard substats (not your echoes)");
     // the info chip says what its number counts
     cy.get("[data-test-rankings-info-text]").invoke("text").should("match", /^\d+ set up$/);
     // no toolbar row, no credit line: the list has at least 60 % of the screen (it had 53 %, 488 of 915 px)

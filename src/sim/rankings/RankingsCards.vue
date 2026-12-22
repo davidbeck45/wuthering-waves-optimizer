@@ -1,6 +1,6 @@
 <template>
   <Teleport :to="host">
-    <section v-if="view" class="wt-cards" :class="{ 'wt-cards--mine': view.mine, 'wt-cards--desktop': !view.phone, 'wt-cards--table': view.phone && face === 'table' }" data-test-rankings-cards>
+    <section v-if="view" class="wt-cards plus-surface" :class="{ 'wt-cards--mine': view.mine, 'wt-cards--desktop': !view.phone, 'wt-cards--table': view.phone && face === 'table' }" data-test-rankings-cards>
       <!-- a phone's list heads itself (it used to sit in a toolbar row of its own): how many teams, what the figure is,
            which substats every row wears, and the DPR / DPS switch; it scrolls away with the cards -->
       <div v-if="view.phone" class="wt-cards-head" data-test-rankings-cards-head>
@@ -10,46 +10,27 @@
           <p class="shrink-0 grow whitespace-nowrap text-xs">
             <span class="text-sm font-semibold tabular-nums" data-test-rankings-cards-count>{{ count(view.cards.length) }} team{{ view.cards.length === 1 ? "" : "s" }}<template v-if="solving"> so far</template></span>
           </p>
-          <div class="join shrink-0" role="group" aria-label="Rank by">
-            <button
-              v-for="m in MODES"
-              :key="m.id"
-              type="button"
-              class="btn join-item btn-xs"
-              :class="view.mode === m.id ? 'btn-primary' : 'btn-ghost border-base-300'"
-              :aria-pressed="view.mode === m.id"
-              :title="m.title"
-              :data-test-rankings-cards-mode="m.id"
-              @click="setRankingsTeamMode(m.id)">
-              {{ m.label }}
-            </button>
-          </div>
-          <!-- the cards, or his own grid as a phone drew it before them (a Slot heading opens that member's Personal DPR) -->
-          <div class="join shrink-0" role="group" aria-label="Show the teams as">
-            <button
-              v-for="f in FACES"
-              :key="f.id"
-              type="button"
-              class="btn join-item btn-xs wt-cards-face"
-              :class="face === f.id ? 'btn-primary' : 'btn-ghost border-base-300'"
-              :aria-pressed="face === f.id"
-              :aria-label="f.label"
-              :title="f.title"
-              :data-test-rankings-cards-face="f.id"
-              @click="setRankingsPhoneFace(f.id)">
-              <svg v-if="f.id === 'cards'" viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="1.5" /><rect x="4" y="13" width="16" height="7" rx="1.5" /></svg>
+          <SegControl class="shrink-0" :model-value="view.mode" :options="MODES" label="Rank by" @update:model-value="setRankingsTeamMode" />
+          <!-- the cards, or Riley's own grid as a phone drew it before them (a Slot heading opens that member's Personal DPR) -->
+          <SegControl class="wt-cards-faces shrink-0" :model-value="face" :options="FACES" label="Show the teams as" @update:model-value="setRankingsPhoneFace">
+            <template #option="{ option }">
+              <span class="sr-only">{{ option.label }}</span>
+              <svg v-if="option.value === 'cards'" viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="1.5" /><rect x="4" y="13" width="16" height="7" rx="1.5" /></svg>
               <svg v-else viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1.5" /><path d="M3 9.5h18M3 14.5h18M9.5 4v16" /></svg>
-            </button>
-          </div>
+            </template>
+          </SegControl>
         </div>
         <RankingsSolving />
-        <p v-if="view.cards.length" class="mt-0.5 text-xs leading-snug opacity-70" data-test-rankings-cards-unit>
-          {{ view.mode === "dps" ? "Team damage per second" : "Team avg DMG per rotation" }} ·
-          <span data-test-rankings-cards-share-key>{{ view.pinned ? "% of the pinned team" : "% of the top team" }}</span> · wuwa_calc at
-          {{ view.mine ? "your account" : "this tier" }} · <span data-test-rankings-cards-spread>{{ spreadLabel }}</span
-          ><template v-if="hiding.length">
-            · <span data-test-rankings-cards-hiding>hiding teams with {{ hiding.join(", ") }}</span></template
+        <p v-if="view.cards.length" class="wt-cards-unit" data-test-rankings-cards-unit>
+          {{ view.mode === "dps" ? "Team damage per second" : "Team damage per rotation" }},
+          <span data-test-rankings-cards-share-key>{{ view.pinned ? "% of the pinned team" : "% of the top team" }}</span
+          >. {{ view.mine ? "Your sequences and weapons" : "This tier" }}, <span data-test-rankings-cards-spread>{{ spreadLabel }}</span
+          >.<template v-if="hiding.length">
+            <span data-test-rankings-cards-hiding>Hiding teams with {{ hiding.join(", ") }}.</span></template
           >
+          <!-- journeys-11: Energy check and Rotation run the player's echoes, so one team has two figures: say which this
+               is, and offer the other -->
+          {{ " " }}<button v-if="view.mine && spread !== 'm'" type="button" class="wt-cards-own" data-test-rankings-cards-own-echoes @click="useOwnEchoes">Use my echoes</button>
         </p>
       </div>
       <!-- while his rows are still being solved an empty list is "not yet" (his overlay says so), not "no match" -->
@@ -71,7 +52,7 @@
           <p class="text-base font-semibold">No team matches these filters</p>
           <p class="mt-1 text-sm opacity-70">
             Take a Main DPS / With / Without chip off above, or
-            {{ view.phone ? "tap Search (the magnifier above) for the weapon, echo and sequence filters." : "remove a weapon, echo or sequence filter from the search panel." }}
+            {{ view.phone ? "press Search (the magnifier above) for the weapon, echo and sequence filters." : "remove a weapon, echo or sequence filter from the search panel." }}
           </p>
         </template>
       </div>
@@ -93,7 +74,7 @@
               <span class="wt-card__share tabular-nums" data-test-rankings-card-share>{{ c.share }}</span>
               <span v-if="c.error" class="wt-card__figure text-error" data-test-rankings-card-figure data-error>Could not run</span>
               <span v-else class="wt-card__figure tabular-nums" data-test-rankings-card-figure>
-                {{ count(c.figure) }}<span v-if="c.loop != null" class="wt-card__loop" data-test-rankings-card-loop>{{ c.loop.toFixed(1) }} s loop</span>
+                {{ count(c.figure) }}<span v-if="c.loop != null" class="wt-card__loop" data-test-rankings-card-loop>{{ fmtSeconds(c.loop) }} loop</span>
               </span>
               <svg viewBox="0 0 24 24" class="size-4 shrink-0 opacity-40" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" /></svg>
             </div>
@@ -138,42 +119,51 @@
 // inside his page after each of his draws and hides his grid while this is mounted; tapping a card opens
 // the team's rotation detail the same way his "view rotation" link does.
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { useRoute } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import type { AccountState } from "../account/accountState";
 import { cardsHost, claimCards, openRankingsTeam, rankingsCards, rankingsPhoneFace, rankingsRoster, rankingsSolving, setRankingsPhoneFace, setRankingsTeamMode, type PhoneFace } from "./controller";
 import { readResonatorFilters } from "./filterChips";
 import RankingsSolving from "./RankingsSolving.vue";
+import { fmtSeconds } from "../display/format";
 import { isRosterCharacter } from "../display/names";
 import { buildStatus, memberFigure, memberShareText, ownByRileyName, ownStatus, unreleasedStatus, type CardMember, type OwnLike, type OwnStatus } from "./phoneCards";
 import type { TeamMode } from "./compareColumn";
 import RankingsPortrait from "./RankingsPortrait.vue";
+import SegControl, { type SegOption } from "../ui/SegControl.vue";
 
 const props = defineProps<{ account: AccountState }>();
 
 const host = cardsHost();
 const view = rankingsCards;
 const face = rankingsPhoneFace;
-const FACES: ReadonlyArray<{ id: PhoneFace; label: string; title: string }> = [
-  { id: "cards", label: "Cards", title: "Cards: one team a card, each member's own damage under their portrait" },
-  { id: "table", label: "Table", title: "Table: Riley's grid, as before the cards — scroll it sideways; tap a Slot heading for that member's Personal DPR" },
+const FACES: ReadonlyArray<SegOption<PhoneFace>> = [
+  { value: "cards", label: "Cards", title: "One team a card, each member's own damage under their portrait", attrs: { "data-test-rankings-cards-face": "cards" } },
+  { value: "table", label: "Table", title: "Riley's table: it scrolls sideways, and a Slot heading opens that member's own damage", attrs: { "data-test-rankings-cards-face": "table" } },
 ];
 /** a pass is still solving: the cards are its rows so far. A computed flag, so the list re-renders when it turns on or
  *  off, not on every team that lands (RankingsSolving.vue shows the count) */
 const solving = computed(() => !!rankingsSolving.value);
 const route = useRoute();
+const router = useRouter();
 /** the substat spread every row wears (the bar's Substats, hash `sb=`): named on the list, since My account still
  *  defaults to Riley's ChemX32 rather than the player's own echoes */
-const spreadLabel = computed(() => {
-  const sb = new URLSearchParams((route.hash ?? "").replace(/^#/, "")).get("sb");
-  return sb === "m" ? "your echoes' substats" : sb === "h" ? "High Invest substats" : "ChemX32 substats";
-});
+const spread = computed(() => new URLSearchParams((route.hash ?? "").replace(/^#/, "")).get("sb") ?? "");
+const spreadLabel = computed(() =>
+  spread.value === "m" ? "your own echoes" : spread.value === "h" ? "high-investment substats (not your echoes)" : "standard substats (not your echoes)",
+);
+/** the bar's Substats › My builds, one press from the sentence that says the figures are not on the player's echoes */
+function useOwnEchoes(): void {
+  const p = new URLSearchParams((route.hash ?? "").replace(/^#/, ""));
+  p.set("sb", "m");
+  void router.replace({ path: route.path, query: route.query, hash: `#${p.toString()}` });
+}
 /** the bar's Without names (hash `x=`, also "Only teams I can import"): on a phone their chips sit past the right edge
  *  of the chip row, so the list says what it leaves out */
 const hiding = computed(() => readResonatorFilters(new URLSearchParams((route.hash ?? "").replace(/^#/, "")), rankingsRoster.value).exclude);
 const PAGE = 50;
-const MODES: ReadonlyArray<{ id: TeamMode; label: string; title: string }> = [
-  { id: "dpr", label: "DPR", title: "Team Avg DPR: the damage of one rotation, averaged over the fight's 4 rotations (the opening one and three loops)" },
-  { id: "dps", label: "DPS", title: "Team DPS: team damage per second, the 4 rotations' damage over the seconds they take" },
+const MODES: ReadonlyArray<SegOption<TeamMode>> = [
+  { value: "dpr", label: "DPR", title: "Damage of one rotation, averaged over the fight's 4 rotations (the opening one and three loops)", attrs: { "data-test-rankings-cards-mode": "dpr" } },
+  { value: "dps", label: "DPS", title: "Team damage per second: the 4 rotations' damage over the seconds they take", attrs: { "data-test-rankings-cards-mode": "dps" } },
 ];
 
 // ---- 50 at a time: the table can hold 500+ rows, and a phone only ever reads the top of it
@@ -276,20 +266,29 @@ onBeforeUnmount(() => {
   padding: 0.55rem 0.15rem 0;
   color: oklch(var(--bc));
 }
+.wt-cards-unit {
+  margin-top: 0.3rem;
+  font-size: var(--plus-fs-small);
+  line-height: 1.4;
+  color: oklch(var(--bc) / 0.75);
+}
+.wt-cards-own {
+  position: relative;
+  color: oklch(var(--p));
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+/* a line of text to the eye, 44 px to a finger */
+.wt-cards-own::after {
+  content: "";
+  position: absolute;
+  inset: 50% -0.5rem auto;
+  height: var(--plus-tap);
+  transform: translateY(-50%);
+}
 
 @media (max-width: 767px) {
-  /* 40 px tap targets at 130 % text (the audit measured 31 px) */
-  .wt-cards-head .btn-xs {
-    height: 40px;
-    min-height: 40px;
-    padding-left: 0.7rem;
-    padding-right: 0.7rem;
-  }
-  .wt-cards-head .wt-cards-face {
-    width: 40px;
-    padding-left: 0;
-    padding-right: 0;
-  }
   /* the last card clears the Ask button */
   .wt-cards {
     padding-bottom: calc(4rem + env(safe-area-inset-bottom));

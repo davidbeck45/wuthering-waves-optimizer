@@ -55,3 +55,49 @@ export function viewMatches(saved: string, now: string): boolean {
     });
   });
 }
+
+/* ------------------------------------------------------------------------------------------ the saved list */
+export interface SavedView { name: string; hash: string }
+export const VIEWS_KEY = "wtplus:rankings:views";
+
+export function parseViews(raw: string | null): SavedView[] {
+  try {
+    const list = raw ? (JSON.parse(raw) as SavedView[]) : [];
+    return Array.isArray(list) ? list.filter((v) => v && typeof v.name === "string" && typeof v.hash === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+const local = (): Pick<Storage, "getItem" | "setItem"> | null => {
+  try {
+    return typeof localStorage === "undefined" ? null : localStorage;
+  } catch {
+    return null;
+  }
+};
+
+/** The views as stored now; null when the browser gives no storage (the page keeps its own list then). */
+export function storedViews(storage = local()): SavedView[] | null {
+  try {
+    return storage ? parseViews(storage.getItem(VIEWS_KEY)) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** One change made to the list as it is stored NOW, not as this tab read it on opening: two tabs that each saved a view
+ *  kept only the last one's (states-02). `mine` stands in where there is no storage. Returns the list to show. */
+export function changeViews(change: (list: SavedView[]) => SavedView[], mine: SavedView[], storage = local()): SavedView[] {
+  const next = change(storedViews(storage) ?? mine);
+  try {
+    storage?.setItem(VIEWS_KEY, JSON.stringify(next));
+  } catch {
+    /* refused or full: the list lasts this visit */
+  }
+  return next;
+}
+
+export const withView = (view: SavedView) => (list: SavedView[]): SavedView[] =>
+  [...list.filter((v) => v.name !== view.name), view].sort((a, b) => a.name.localeCompare(b.name));
+export const withoutView = (name: string) => (list: SavedView[]): SavedView[] => list.filter((v) => v.name !== name);
