@@ -113,6 +113,8 @@ describe("Echo Lab", () => {
     cy.get("[data-test-echo-lab-tune-row]").should("have.length.at.least", 1);
     cy.get("[data-test-echo-lab-tune-pbeat]").first().invoke("text").should("match", /^\d+%$/);
     cy.get("[data-test-echo-lab-tune-verdict]").should("exist");
+    // the heading counts what the tab counts
+    cy.get("[data-test-echo-lab-tune-count]").invoke("text").then((n) => cy.get('[data-test-echo-lab-tab="tune"] .plus-seg__count').should("have.text", n.trim()));
 
     cy.get('[data-test-echo-lab-tab="reroll"]').click();
     cy.get("[data-test-echo-lab-reroll-character]").should("have.length", 3); // Augusta has no weapon
