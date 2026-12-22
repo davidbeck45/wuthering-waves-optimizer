@@ -8,6 +8,7 @@
 // their own that goes with the account. Pure: storage is injected.
 import type { KeyValueStorage as ReadWriteStorage } from "./gachaImport";
 
+// eslint-disable-next-line no-unused-vars -- the parameters of a function type
 type KeyValueStorage = ReadWriteStorage & { removeItem(key: string): void };
 
 export const CONVENE_ODDS_KEY = "wtplus:convene:odds";
