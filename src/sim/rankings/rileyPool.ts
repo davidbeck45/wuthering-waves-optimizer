@@ -1,6 +1,6 @@
 /**
  * Wuthering Tools+: Riley's `src/page/pool.ts` (the solver pool his comparison and team pages share), as the app runs
- * it. His page modules import `./pool.js`; `skittlePoolShim()` (vitePlugin.ts, in vite.config.ts) points that import
+ * it. Riley's page modules import `./pool.js`; `skittlePageShims()` (vitePlugin.ts, in vite.config.ts) points that import
  * here, so his `loading.ts` (overlay, `ensureBestPicks`, `solveQuiet`) runs unchanged on this pool. Same exports, same
  * job queue (one team per message, every job carrying the filters of the pass that asked for it, a newer pass
  * dropping the older one's teams still in line, a pass wanting a team already out waiting on that answer). Four
@@ -182,11 +182,38 @@ export function cancelQueued(): void {
   for (const job of dropUnkept(queue)) job.done();
 }
 
+/** How often the bar hears how far a pass is: often enough to move, seldom enough to leave the page its thread. */
+export const BAR_EVERY_MS = 125;
+type Share = (members: Member[], part: number) => void;
+/** `share`, told in groups. The workers report about a hundred times a second between them, and each word to the bar
+ *  replaces a text on the page, after which the browser goes over every `:has()` rule from the top of the page down: a
+ *  phone's thread had no room left for a press while the Tier list solved. Each team's newest share is what counts;
+ *  `tell()` passes on what is waiting, so nothing is left to arrive after the pass is over. */
+export function inGroups(share: Share): { share: Share; tell: () => void } {
+  const newest = new Map<Member[], number>();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const tell = (): void => {
+    clearTimeout(timer);
+    timer = undefined;
+    const waiting = [...newest];
+    newest.clear();
+    for (const [members, part] of waiting) share(members, part);
+  };
+  return {
+    share: (members, part) => {
+      newest.set(members, part);
+      timer ??= setTimeout(tell, BAR_EVERY_MS);
+    },
+    tell,
+  };
+}
+
 /** Solve `teams` under `f` — on the pool when there is one — waiting on any already out. His signature, plus `keep`
  *  (a sync's teams) and `onTeam` (each team that lands: the table's rows-so-far paint). */
 export function solveAll(
-  teams: [string, Member[]][], f: any, share: (members: Member[], part: number) => void, keep = false, onTeam?: () => void,
+  teams: [string, Member[]][], f: any, toBar: Share, keep = false, onTeam?: () => void,
 ): Promise<void> {
+  const { share, tell } = inGroups(toBar);
   const waits = teams.map(([key, members]) => {
     const bk = E.bestKey(key, members, f);
     const out = inFlight.get(bk);
@@ -211,5 +238,5 @@ export function solveAll(
   if (workers) {
     for (const w of workers) if (!busy.has(w)) handOut(w);
   } else void drainHere();
-  return Promise.all(waits).then(() => undefined);
+  return Promise.all(waits).then(tell);
 }
