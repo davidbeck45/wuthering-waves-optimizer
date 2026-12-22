@@ -250,8 +250,8 @@
       :planner="accountKnown ? buffs : null"
       :start-open="phaseOpen"
     />
-    <p v-else-if="gamePhase.opens" class="mx-note" data-test-matrix-phase-opens>
-      Phase {{ gamePhase.opens.number }} of {{ gamePhase.opens.cycle }} opens {{ fmtWhen(gamePhase.opens.atMs, loadedAt, "local", 0) }} your time. Its bosses, Matrix Buffs and Emergency Agent show here once it has.
+    <p v-else-if="gamePhase.opens.value" class="mx-note" data-test-matrix-phase-opens>
+      Phase {{ gamePhase.opens.value.number }} of {{ gamePhase.opens.value.cycle }} opens {{ fmtWhen(gamePhase.opens.value.atMs, gamePhase.now.value, "local", 0) }} your time. Its bosses, Matrix Buffs and Emergency Agent show here once it has.
     </p>
     <p v-else-if="gamePhase.error.value" class="mx-note" data-test-matrix-phase-error>This phase's bosses and buffs: {{ gamePhase.error.value }}</p>
 
@@ -328,7 +328,6 @@ useDocumentTitle(
 
 /** the phase the game is running, out of the game-data feed: null until the guard is sure (useMatrixPhase) */
 const gamePhase = useMatrixPhase();
-const loadedAt = Date.now();
 const { prefs, hasAccount, check, savedAt, stale, running, progress, eta, soFar, error, compute, retry, cancel, roster, pools, plan, best, cost, worth, unbuilt, others, togglePin, toggleBan, toggleExclude, excludeUnbuilt, resetChoices, emergency, chooseEmergency } = useMatrix({
   phase: () => gamePhase.detail.value,
 });

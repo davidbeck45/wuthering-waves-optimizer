@@ -4,8 +4,9 @@
 // (rules.json versionEnds, `phaseVersion`); a version past its stated end gives nothing; only when that version lies inside the cycle rules.json names is the feed's
 // phase list asked for, and only the phase the guard picks is read. Anything unknown: no phase, and the page is the
 // page it was before the feed. A phase Kuro dated later than its version's update (4.0's, a week after) is not read
-// before it opens on the player's server: `opens` says when.
-import { computed, ref, type ComputedRef } from "vue";
+// before it opens on the player's server: `opens` says when, and a page left open across that moment (or across an
+// update) asks for the phase by itself, on a clock that ticks every half minute.
+import { computed, onBeforeUnmount, onMounted, ref, type ComputedRef } from "vue";
 import { MATRIX_PHASES } from "../gameData/seasons";
 import { useGameResource, type UseGameResourceOptions } from "../gameData/useGameResource";
 import { readBannerCache, wallClockMs } from "../convene/banners";
@@ -24,7 +25,9 @@ export interface MatrixPhaseState {
   /** a read is under way for a phase we do not hold yet: the card keeps its room */
   pending: ComputedRef<boolean>;
   /** the phase of the released version, while it has not opened yet */
-  opens: { cycle: string; number: number; atMs: number } | null;
+  opens: ComputedRef<{ cycle: string; number: number; atMs: number } | null>;
+  /** the clock the phase is read by, in ms */
+  now: ComputedRef<number>;
   /** the one quiet line when the feed could not be read and nothing is held */
   error: ComputedRef<string | null>;
 }
@@ -37,16 +40,21 @@ export function knownReleases(): Record<string, string> {
 }
 
 export function useMatrixPhase(opts: UseGameResourceOptions & { now?: () => number } = {}): MatrixPhaseState {
-  const now = opts.now?.() ?? Date.now();
+  const clock = ref(opts.now?.() ?? Date.now());
+  let ticker: ReturnType<typeof setInterval> | null = null;
+  onMounted(() => (ticker = setInterval(() => (clock.value = opts.now?.() ?? Date.now()), 30_000)));
+  onBeforeUnmount(() => ticker && clearInterval(ticker));
+  const releases = knownReleases();
+  const offsetHours = serverOffsetHours(readConvenePrefs().server ?? guessServerRegion(browserOffsetMinutes()));
   // the news caches when they know a version, else the build's own stated ends (rules.json versionEnds)
-  const released = ref(phaseVersion(releasedVersion(knownReleases(), now, (t) => wallClockMs(t, 8)), RULES.versionEnds, now));
-  const rule = matrixRuleFor(released.value);
-  const opensMs = matrixOpensMs(released.value, serverOffsetHours(readConvenePrefs().server ?? guessServerRegion(browserOffsetMinutes())));
-  const closed = opensMs != null && now < opensMs;
-  const inCycle = computed(() => !closed && !!released.value && compareVersions(released.value, rule.fromVersion) >= 0 && compareVersions(released.value, rule.toVersion) <= 0);
+  const released = computed(() => phaseVersion(releasedVersion(releases, clock.value, (t) => wallClockMs(t, 8)), RULES.versionEnds, clock.value));
+  const rule = computed(() => matrixRuleFor(released.value));
+  const opensMs = computed(() => matrixOpensMs(released.value, offsetHours));
+  const closed = computed(() => opensMs.value != null && clock.value < opensMs.value);
+  const inCycle = computed(() => !closed.value && !!released.value && compareVersions(released.value, rule.value.fromVersion) >= 0 && compareVersions(released.value, rule.value.toVersion) <= 0);
   // no request on a page that will show nothing of it
   const list = useGameResource(() => (inCycle.value ? MATRIX_PHASES : null), opts);
-  const running = computed(() => (inCycle.value ? runningMatrixPhase(list.data.value, rule, released.value) : null));
+  const running = computed(() => (inCycle.value ? runningMatrixPhase(list.data.value, rule.value, released.value) : null));
   const one = useGameResource(() => (running.value ? matrixPhaseResource(running.value.phase.id) : null), opts);
   const detail = computed(() => {
     const d = one.data.value;
@@ -54,6 +62,6 @@ export function useMatrixPhase(opts: UseGameResourceOptions & { now?: () => numb
   });
   const pending = computed(() => inCycle.value && !detail.value && (list.loading.value || one.loading.value));
   const error = computed(() => (inCycle.value && !detail.value && !pending.value ? (one.held.value.error ?? list.held.value.error) : null));
-  const opens = closed ? { cycle: rule.cycle, number: versionIndex(released.value!) - versionIndex(rule.fromVersion) + 1, atMs: opensMs! } : null;
-  return { running, detail, pending, opens, error };
+  const opens = computed(() => (closed.value ? { cycle: rule.value.cycle, number: versionIndex(released.value!) - versionIndex(rule.value.fromVersion) + 1, atMs: opensMs.value! } : null));
+  return { running, detail, pending, opens, error, now: computed(() => clock.value) };
 }
