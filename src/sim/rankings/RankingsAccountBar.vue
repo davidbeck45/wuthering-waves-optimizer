@@ -936,6 +936,13 @@ function forgetView(): void {
   scrollbar-width: none;
 }
 /* a phone's chip strip scrolls sideways: its far end fades out rather than cutting a button in half */
+/* two rows in 112 px at 130 % text: the switch keeps its 44 px, its frame and the bar's lower edge give the rest */
+.wt-account-bar.wt-account-bar--compact {
+  padding-bottom: 0.35rem;
+}
+.wt-account-bar--compact .wt-state.plus-seg {
+  padding-block: 1px;
+}
 .wt-account-bar--compact .wt-chips {
   -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 1.25rem), transparent);
   mask-image: linear-gradient(to right, #000 calc(100% - 1.25rem), transparent);

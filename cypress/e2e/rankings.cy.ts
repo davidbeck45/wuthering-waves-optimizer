@@ -321,7 +321,7 @@ describe("wuwa_calc rankings: one substat spread for every row (Wuthering Tools+
     // the player's own builds: Cartethyia's equipped echoes, ChemX32 for a teammate without any
     cy.get("[data-test-rankings-subs]").select("m");
     cy.location("hash", { timeout: 60000 }).should("include", "sb=m");
-    cy.get("[data-test-rankings-subs-hint]").should("contain.text", "1 character with echoes");
+    cy.get("[data-test-rankings-subs-hint]").should("contain.text", "1 resonator with echoes");
     cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
     cy.get(".skittle-root .trow:not(.thead):not(.tghost) .gotodetail[data-team]", { timeout: 60000 }).first().click();
     cy.location("hash", { timeout: 60000 }).should("match", /\.u[0-9a-z]+/);

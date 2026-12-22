@@ -25,7 +25,7 @@
           {{ view.mode === "dps" ? "Per second" : "Per rotation" }},
           <span data-test-rankings-cards-share-key>{{ view.pinned ? "% of the pinned team" : "% of the top team" }}</span>, with <span data-test-rankings-cards-spread>{{ spreadLabel }}</span
           >.<template v-if="hiding.length">
-            <span data-test-rankings-cards-hiding>Hiding teams with {{ hiding.join(", ") }}.</span></template
+            {{ " " }}<span data-test-rankings-cards-hiding>Hiding teams with {{ hiding.join(", ") }}.</span></template
           >
           <!-- journeys-11: Energy check and Rotation run the player's echoes, so one team has two figures: say which this
                is, and offer the other -->
