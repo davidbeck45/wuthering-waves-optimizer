@@ -87,7 +87,7 @@ import { useCharacterStore } from "../../stores/character";
 import { useInventoryStore } from "../../stores/inventory";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
 import { isSetUp, rankRoster, refinementOf, sequenceOf, type CharacterRank, type RosterRanking, type TeamRank } from "./rankRoster";
-import { PARTIAL_RANKING_TEXT, rankingFingerprint, readCachedRanking, readEarlierRanking, readSavedRanking, sharedRanking } from "./rankingCache";
+import { onlySetUp, PARTIAL_RANKING_TEXT, rankingFingerprint, readCachedRanking, readEarlierRanking, readSavedRanking, sharedRanking } from "./rankingCache";
 import { DEFAULT_DIR, type SortDir, type SortKey } from "./rows";
 import { autoTeamBuffs } from "../teamContext/autoTeamBuffs";
 import { onAccountAdopted } from "../storage/crossTabSync";
@@ -192,9 +192,12 @@ const opening = ref(true);
 const progress = ref({ done: 0, total: 0, label: "" });
 const error = ref<string | null>(null);
 
+/** the last whole ranking while the new one runs, or when it failed: without the resonators the account no longer has
+ *  set up (another tab removed them, or brought another account in) */
+const lastWhole = computed(() => (ranking.value && (isRunning.value || error.value) ? onlySetUp(ranking.value, ownedKeys.value) : null));
 /** a new run over a ranking that is on screen: that one stays until the new one is whole, and the page says so */
-const keepsLast = computed(() => isRunning.value && !!ranking.value);
-const shown = computed(() => (keepsLast.value ? ranking.value : (live.value ?? ranking.value)));
+const keepsLast = computed(() => isRunning.value && !!lastWhole.value);
+const shown = computed(() => lastWhole.value ?? live.value ?? (error.value ? null : ranking.value));
 const shownInvestment = computed(() => (live.value && !keepsLast.value ? live.value.investment : rankedInvestment.value));
 /** rows still on their way are drawn as such */
 const filling = computed(() => opening.value || (isRunning.value && !keepsLast.value));
@@ -250,10 +253,12 @@ const waiting = computed<WaitingRow[]>(() => {
 /** the ranking on screen is the last whole one: how old it is, once that is more than a moment */
 const lastText = computed(() => {
   const age = fmtEarlier(rankedAt.value);
-  return age === "updating" ? "Your last ranking, until the new one is ready." : `Your last ranking, ${age}, until the new one is ready.`;
+  const what = age === "updating" ? "Your last ranking" : `Your last ranking, ${age}`;
+  if (!isRunning.value) return `${what}: the new one did not finish.`;
+  return `${what}, until the new one is ready.`;
 });
 const charactersSub = computed(() =>
-  keepsLast.value ? lastText.value : shownInvestment.value ? "Damage per rotation, and the next upgrade." : "Damage per rotation.",
+  lastWhole.value ? lastText.value : shownInvestment.value ? "Damage per rotation, and the next upgrade." : "Damage per rotation.",
 );
 const SORT_LABELS: Record<SortKey, string> = { damage: "By damage", upgrade: "By next upgrade", name: "By name" };
 const sortOptions = computed(() => (["damage", "upgrade", "name"] as const).filter((k) => k !== "upgrade" || shownInvestment.value || sort.value.key === k).map((key) => ({ key, label: SORT_LABELS[key] })));
@@ -345,6 +350,7 @@ async function showEarlier(key: string): Promise<void> {
 
 function show(cached: RosterRanking, saved: number | null): void {
   opening.value = false;
+  error.value = null; // an earlier run's, over figures that are whole
   ranking.value = cached;
   rankedInvestment.value = investment.value;
   savedAt.value = saved;

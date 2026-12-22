@@ -11,11 +11,11 @@ import MyRankingsView from "./MyRankingsView.vue";
 import type { RosterRanking } from "./rankRoster";
 
 // eslint-disable-next-line no-unused-vars -- the parameters of a function type
-const h = vi.hoisted(() => ({ runs: [] as Array<{ auto: boolean; finish: (r: unknown) => void; progress?: (done: number, total: number, label: string, finished?: unknown) => void }> }));
+const h = vi.hoisted(() => ({ runs: [] as Array<{ auto: boolean; finish: (r: unknown) => void; fail: (e: unknown) => void; progress?: (done: number, total: number, label: string, finished?: unknown) => void }> }));
 vi.mock("./rankRoster", async (real) => ({
   ...(await real<typeof import("./rankRoster")>()),
   rankRoster: (_c: unknown, _e: unknown, _t: unknown, options: { autoTeamBuffs: boolean; onProgress?: (done: number, total: number, label: string, finished?: unknown) => void }) =>
-    new Promise((finish) => h.runs.push({ auto: options.autoTeamBuffs, finish, progress: options.onProgress })),
+    new Promise((finish, fail) => h.runs.push({ auto: options.autoTeamBuffs, finish, fail, progress: options.onProgress })),
 }));
 vi.mock("vue-router", async (real) => ({ ...(await real<typeof import("vue-router")>()), useRoute: () => ({ query: {} }) }));
 vi.mock("../../composables/useDocumentTitle", () => ({ useDocumentTitle: () => undefined }));
@@ -112,18 +112,49 @@ describe("/my-rankings", () => {
   // batch 31 audit, perf-04: "Rank again" emptied the table and closed what was open until the new figures were in
   it("keeps the last ranking on screen while it ranks again, says so, and swaps when the new one is whole", async () => {
     const page = await openPage(2);
-    h.runs[0]!.finish(ranking("old"));
+    h.runs[0]!.finish(ranking("C0"));
     await flushPromises();
     await page.view.find("[data-test-my-rankings-compute]").trigger("click");
     await flushPromises();
     h.runs.at(-1)!.progress!(1, 2, "C0", { kind: "character", rank: { id: "C0", errors: [], rotationsEvaluated: 1 } });
     await flushPromises();
-    expect(page.rows()).toEqual(["old"]);
+    expect(page.rows()).toEqual(["C0"]);
     expect(page.view.text()).toMatch(/Your last ranking, from [^,]+, until the new one is ready\./); // worked out on Nov 5
     expect(page.view.find("[data-test-my-rankings-status]").attributes("data-status")).toBe("scoring");
     h.runs.at(-1)!.finish(ranking("new"));
     await flushPromises();
     expect(page.rows()).toEqual(["new"]);
+    page.view.unmount();
+  }, 30_000);
+
+  // batch 31, second check: the ranking on screen stayed whole when another tab changed the account
+  it("a run for a changed account drops the resonators that are gone from the last ranking, and all of another account's", async () => {
+    const two = { characters: [{ id: "C0", errors: [] }, { id: "C1", errors: [] }], teams: [] } as never;
+    const page = await openPage(2);
+    h.runs[0]!.finish(ranking("x", two));
+    await flushPromises();
+    expect(page.rows()).toEqual(["C0", "C1"]);
+    const { useCharacterStore } = await import("../../stores/character");
+    useCharacterStore().characters = { C1: { weapon: "EverbrightPolestar" } } as never; // the other tab
+    await page.view.find("[data-test-my-rankings-compute]").trigger("click");
+    await flushPromises();
+    expect(page.rows()).toEqual(["C1"]);
+    useCharacterStore().characters = { Z1: { weapon: "EverbrightPolestar" } } as never;
+    await flushPromises();
+    expect(page.rows()).toEqual([]);
+    page.view.unmount();
+  }, 30_000);
+
+  it("says the figures are the last ranking's when the new one failed", async () => {
+    const page = await openPage(1);
+    h.runs[0]!.finish(ranking("Aemeath"));
+    await flushPromises();
+    await page.view.find("[data-test-my-rankings-compute]").trigger("click");
+    await flushPromises();
+    h.runs.at(-1)!.fail(new Error("lost"));
+    await flushPromises();
+    expect(page.rows()).toEqual(["Aemeath"]);
+    expect(page.view.text()).toMatch(/Your last ranking, from [^,]+: the new one did not finish\./);
     page.view.unmount();
   }, 30_000);
 
