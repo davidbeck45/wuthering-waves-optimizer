@@ -99,8 +99,8 @@ describe("Ryan's AppModal dialogs on a phone", () => {
     }
   });
 
-  // batch 21 (inventory-01): on a phone Import echoes (the phone's own path) is the coloured button and comes before
-  // Scan echoes, a PC screen-share
+  // batch 21 (inventory-01): on a phone Import echoes (the phone's own path) comes before Scan echoes, a PC
+  // screen-share. Batch 31: both are bordered, so "Add echo" is the row's one filled button
   it("puts Import echoes before Scan echoes in the toolbar", () => {
     for (const [width, height] of SIZES) {
       cy.viewport(width, height);
@@ -112,7 +112,9 @@ describe("Ryan's AppModal dialogs on a phone", () => {
         const b = scan.getBoundingClientRect();
         const before = a.top < b.top - 1 || (Math.abs(a.top - b.top) <= 1 && a.left < b.left);
         expect(before, `Import before Scan at ${width}`).to.equal(true);
-        expect(getComputedStyle(imp).backgroundColor, "Import is filled").to.not.equal(getComputedStyle(scan).backgroundColor);
+        const add = [...scan.parentElement!.querySelectorAll("button")].find((x) => x.textContent!.trim() === "Add echo")!;
+        expect(getComputedStyle(imp).backgroundColor, "Import looks like Scan").to.equal(getComputedStyle(scan).backgroundColor);
+        expect(getComputedStyle(add).backgroundColor, "Add echo is the filled one").to.not.equal(getComputedStyle(imp).backgroundColor);
       });
     }
   });

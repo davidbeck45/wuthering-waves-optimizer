@@ -179,3 +179,21 @@
     flex-basis: 8rem;
   }
 }
+
+/* batch 31: an echo's main stat ("ATK +150") read 3.45 to 4.25 : 1 in dark, light, nord and black, an empty line's "Empty"
+   2.17 to 3.59 on all nine themes, Delete 4.29 in gruvbox and the "Tools+" badge 1.63 in pastel */
+.inventory__content .opacity-60 {
+  opacity: max(0.6, var(--wt-muted));
+}
+.inventory__content .opacity-70 {
+  opacity: max(0.7, var(--wt-muted));
+}
+.inventory__content .opacity-40:not(svg, button) {
+  opacity: max(0.4, var(--wt-muted));
+}
+.inventory__content .btn-error.btn-outline:not(:hover) {
+  color: var(--wt-text-er);
+}
+.inventory__content .badge-primary.badge-outline {
+  color: var(--wt-text-p);
+}
