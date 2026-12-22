@@ -60,8 +60,6 @@
 .bh-label {
   font-size: 0.7rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: oklch(var(--bc) / 0.6);
 }
 .bh-count {
@@ -110,6 +108,20 @@
   gap: 0.75rem;
   min-width: 0;
 }
+/* the words' column may be narrower than one long word: a 120-letter build name pushed the page 575 px past a phone
+   (states-11). Two lines of it at most, broken anywhere */
+.bh-now__words {
+  min-width: 0;
+  flex: 1 1 0;
+}
+.bh-now__build {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
 .bh-now__name {
   font-size: 1.1rem;
   font-weight: 750;
@@ -137,9 +149,8 @@
 }
 .bh-rot {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.3rem;
+  align-items: baseline;
+  gap: 0.35rem;
   flex-basis: 100%;
   min-width: 0;
   font-size: 0.8rem;
@@ -185,6 +196,13 @@
   font-weight: 700;
   font-size: 0.9rem;
 }
+.bh-ver__change {
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+.bh-ver__delete {
+  padding-inline: 0.5rem;
+}
 .bh-ver__what {
   font-size: 0.8rem;
   overflow-wrap: anywhere;
@@ -215,25 +233,6 @@
     min-height: 44px;
     flex: none;
   }
-}
-.bh-chip {
-  padding: 0.05rem 0.5rem;
-  border-radius: 9999px;
-  font-size: 0.7rem;
-  font-weight: 650;
-  white-space: nowrap;
-}
-.bh-chip--own {
-  color: oklch(var(--p));
-  background: oklch(var(--p) / 0.12);
-}
-.bh-chip--auto {
-  color: oklch(var(--bc) / 0.75);
-  background: oklch(var(--bc) / 0.07);
-}
-.bh-chip--restore {
-  color: oklch(var(--wa));
-  background: oklch(var(--wa) / 0.14);
 }
 .bh-delta {
   font-size: 0.8rem;
@@ -305,7 +304,7 @@
 .bh-d__rot {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: baseline;
   gap: 0.25rem;
   margin-top: 0.25rem;
 }
@@ -406,8 +405,6 @@
 .bh-stats thead th {
   font-size: 0.7rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: oklch(var(--bc) / 0.6);
 }
 .bh-stats th:first-child,

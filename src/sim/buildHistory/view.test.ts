@@ -1,5 +1,7 @@
 // Wuthering Tools+ build history: what the page prints (times, summaries, the character list) and the Settings-import
 // guard (which characters it keeps, the pending stash surviving the import's reload, the versions it becomes).
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createPinia, setActivePinia } from "pinia";
 import account from "../myRankings/__fixtures__/cartethyiaAccount.json";
@@ -7,7 +9,7 @@ import { useCharacterStore } from "../../stores/character";
 import { useInventoryStore } from "../../stores/inventory";
 import { HISTORY_PREFIX, readHistory, versionOf } from "./history";
 import { flushPendingImport, installImportGuard, PENDING_KEY, pendingFrom } from "./importGuard";
-import { characterOptions, gearSummary, labelTone, pickCharacter, restoreItems, whenText } from "./view";
+import { changedParts, characterOptions, gearSummary, labelTone, pickCharacter, restoreItems, whenText } from "./view";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -18,13 +20,13 @@ const NOW = new Date(2026, 9, 31, 15, 0).getTime();
 
 describe("page text", () => {
   it("says when a version was taken in the player's own day", () => {
-    expect(whenText(new Date(2026, 9, 31, 9, 5).getTime(), NOW, "en-GB")).toBe("Today 09:05");
+    expect(whenText(new Date(2026, 9, 31, 9, 5).getTime(), NOW, "en-GB")).toBe("Today 9:05");
     expect(whenText(new Date(2026, 9, 30, 21, 15).getTime(), NOW, "en-GB")).toBe("Yesterday 21:15");
-    expect(whenText(new Date(2026, 9, 28, 8, 0).getTime(), NOW, "en-GB")).toBe("28 Oct, 08:00");
-    expect(whenText(new Date(2025, 11, 31, 8, 0).getTime(), NOW, "en-GB")).toBe("31 Dec 2025, 08:00");
+    expect(whenText(new Date(2026, 9, 28, 8, 0).getTime(), NOW, "en-GB")).toBe("28 Oct, 8:00");
+    expect(whenText(new Date(2025, 11, 31, 8, 0).getTime(), NOW, "en-GB")).toBe("31 Dec 2025, 8:00");
     // a 12-hour clock keeps "PM" with its time (a no-break space, whatever space the runtime's ICU puts there)
-    expect(whenText(new Date(2026, 9, 31, 18, 1).getTime(), NOW, "en-US")).toBe("Today 06:01\u00a0PM");
-    expect(whenText(new Date(2026, 9, 29, 18, 1).getTime(), NOW, "en-US")).toBe("Oct 29, 06:01\u00a0PM");
+    expect(whenText(new Date(2026, 9, 31, 18, 1).getTime(), NOW, "en-US")).toBe("Today 6:01\u00a0PM");
+    expect(whenText(new Date(2026, 9, 29, 18, 1).getTime(), NOW, "en-US")).toBe("Oct 29, 6:01\u00a0PM");
   });
 
   it("summarises a version's gear and tells the player's saves from the automatic ones", () => {
@@ -100,5 +102,28 @@ describe("the Settings-import guard", () => {
     localStorage.setItem(PENDING_KEY, "{broken");
     expect(await flushPendingImport()).toBe(0);
     expect(localStorage.getItem(PENDING_KEY)).toBeNull();
+  });
+});
+
+describe("changedParts", () => {
+  const slot = (status: string) => ({ status }) as never;
+  const d = (over: Record<string, unknown>) => ({ weapon: { changed: false }, sequence: { text: null }, slots: [], settings: [], identical: false, ...over }) as never;
+  it("says in a few words what a version differs in from the build worn now", () => {
+    expect(changedParts(d({ identical: true }))).toBeNull();
+    expect(changedParts(d({ weapon: { changed: true }, slots: [slot("changed"), slot("moved"), slot("same"), slot("empty")] }))).toBe("Weapon and 2 echoes");
+    expect(changedParts(d({ weapon: { changed: true }, sequence: { text: "Sequence: S0 → S1" }, slots: [slot("added")] }))).toBe("Weapon, sequence and 1 echo");
+    expect(changedParts(d({ settings: ["Resonance Mode"] }))).toBe("Other settings");
+  });
+});
+
+describe("a very long build name (states-11)", () => {
+  it("cannot widen the page: its column may shrink, its line breaks anywhere and stops at two lines", () => {
+    const css = readFileSync(resolve(process.cwd(), "src/sim/buildHistory/buildHistory.css"), "utf8");
+    const rule = (sel: string): string => css.slice(css.indexOf(`${sel} {`), css.indexOf("}", css.indexOf(`${sel} {`)));
+    expect(rule(".bh-now__words")).toContain("min-width: 0");
+    expect(rule(".bh-now__build")).toContain("overflow-wrap: anywhere");
+    expect(rule(".bh-now__build")).toContain("-webkit-line-clamp: 2");
+    const view = readFileSync(resolve(process.cwd(), "src/sim/buildHistory/BuildHistoryView.vue"), "utf8");
+    expect(view).toMatch(/class="bh-now__words"[\s\S]*class="bh-muted bh-now__build"/);
   });
 });

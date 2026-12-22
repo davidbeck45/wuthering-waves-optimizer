@@ -3,18 +3,19 @@
 import { isKnownCharacter, weaponName, type ShareMember } from "../share/buildCodec";
 import { characterDisplayName } from "../display/names";
 import { hasBuild, LABEL_TEXT, type HistoryLabel } from "./history";
+import type { GearDiff } from "./diff";
 import type { RestorePlan } from "./restore";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 const sameDay = (a: Date, b: Date): boolean => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 
-/** "Today 14:02", "Yesterday 21:15", "Oct 29, 21:15" (the year when it is not this one). Local time. The clock time
- *  never breaks inside ("06:01 PM" keeps a no-break space: a Restore button wrapped "PM" onto a line of its own). */
-export function whenText(at: number, nowMs = Date.now(), locale?: string): string {
+/** "Today 2:02 PM", "Yesterday 9:15 PM", "Oct 29, 9:15 PM" (the year when it is not this one). Local time. The clock time
+ *  never breaks inside ("6:01 PM" keeps a no-break space: a Restore button wrapped "PM" onto a line of its own). */
+export function whenText(at: number, nowMs = Date.now(), locale = "en-US"): string {
   const d = new Date(at);
   const today = new Date(nowMs);
-  const time = d.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" }).replace(/\s/g, "\u00a0");
+  const time = d.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" }).replace(/\s/g, "\u00a0");
   if (sameDay(d, today)) return `Today ${time}`;
   const yesterday = new Date(today);
   yesterday.setDate(yesterday.getDate() - 1);
@@ -63,4 +64,15 @@ export function pickCharacter(asked: string | null, active: string | null, optio
 /** The restore confirm: what changes first, then where the echoes come from and what stays. */
 export function restoreItems(plan: RestorePlan): string[] {
   return [...plan.changes, ...plan.notes];
+}
+
+/** What a version differs in from the build worn now, in a few words: "Weapon and 2 echoes", "Sequence", or null when
+ *  the two are the same. The list says it on every row, so a row reads as "what changed". */
+export function changedParts(d: Pick<GearDiff, "weapon" | "sequence" | "slots" | "settings" | "identical">): string | null {
+  if (d.identical) return null;
+  const echoes = d.slots.filter((s) => s.status !== "same" && s.status !== "empty").length;
+  const parts = [d.weapon.changed ? "weapon" : "", d.sequence.text ? "sequence" : "", echoes ? `${echoes} echo${echoes === 1 ? "" : "es"}` : ""].filter(Boolean);
+  if (!parts.length) return "Other settings";
+  const text = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}` : parts[0]!;
+  return text[0]!.toUpperCase() + text.slice(1);
 }

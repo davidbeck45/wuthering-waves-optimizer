@@ -14,7 +14,7 @@
       </p>
       <p v-else class="bh-muted">{{ busyDamage ? "Scoring both versions…" : "No damage figure: one side has no weapon." }}</p>
       <p v-if="rotation" class="bh-muted bh-d__rot">
-        Both on <PresetNameLabel :name="rotation.name" :source="rotationSource" :owned="owned" :max-chips="2" /> — {{ characterShortName(charId) }}'s best rotation, enemy level 100 with 20% resistance (the roster rankings' target).
+        Both on <PresetNameLabel :name="rotation.name" :source="rotationSource" :owned="owned" :max-chips="2" /><span>{{ characterShortName(charId) }}'s best rotation, on an enemy of level 100 with 20% resistance.</span>
       </p>
     </div>
 
@@ -74,12 +74,12 @@
       <h3 class="bh-h3">Also different</h3>
       <ul class="bh-d__lines">
         <li v-if="comparison.gear.settings.length">Settings: {{ comparison.gear.settings.join(", ") }}</li>
-        <li v-for="(n, i) in comparison.gear.characterNotes" :key="i">{{ n }} (the character's, not the build's: a restore keeps today's)</li>
+        <li v-for="(n, i) in comparison.gear.characterNotes" :key="i">{{ n }} (the resonator's, not the build's: a restore keeps today's)</li>
       </ul>
     </div>
 
     <div v-if="comparison.from.id !== NOW_ID && comparison.to.id === NOW_ID && !comparison.gear.identical" class="bh-d__restore">
-      <button type="button" class="btn btn-warning btn-sm" data-test-build-history-diff-restore @click="emit('restore')">Restore the version from {{ fromWhen }}</button>
+      <button type="button" class="plus-btn plus-btn--primary" data-test-build-history-diff-restore @click="emit('restore')">Restore the version from {{ fromWhen }}</button>
     </div>
   </div>
 </template>
