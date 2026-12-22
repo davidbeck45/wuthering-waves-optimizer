@@ -23,12 +23,14 @@ import {
   type NewsArticle,
 } from "./durations";
 import { cycleWindow, lastDailyReset, lastWeeklyReset, nextDailyReset, nextWeeklyReset } from "./resets";
-import { projectWaveplates, normalizeEntry, dailyRegen } from "./waveplates";
+import { projectWaveplates, normalizeEntry, dailyRegen, readCount } from "./waveplates";
 import { countIn, itemState, periodOf, setCount, visibleItems, type ChecklistContext } from "./checklist";
 import { buildIcs, icsDate, icsEscape, icsFold, icsSequence } from "./ics";
 import { decodeTodayState, TODAY_STATE_KEY, writeTodayState, defaultTodayState } from "./state";
 import { decodeNewsCache, emptyNewsCache, loadNews, NEWS_OFFLINE, pickTodayNotices, refreshNewsCache, shareMenuFetch, TODAY_NEWS_KEY, type TodayNewsCache } from "./news";
-import { fmtWhen, fmtIn } from "./format";
+import { fmtClock, fmtClock24, fmtWhen, fmtIn, readsTwelveHours } from "./format";
+import { stripMayFetch } from "./cardNetwork";
+import { endingsOf } from "./nextEnd";
 import { RULES, type ChecklistRule, type TodayRules } from "./rules";
 
 const H = 3_600_000;
@@ -584,14 +586,49 @@ describe("news cache", () => {
   });
 });
 
+describe("what is typed into a count field", () => {
+  it("takes a whole number and nothing else: an unreadable or emptied field keeps the count it had (states-14)", () => {
+    expect(readCount("100", 999, 40)).toEqual({ value: 100, over: false });
+    expect(readCount(" 100 ", 999, 40)).toEqual({ value: 100, over: false });
+    // "1e9" used to be read as 19, "-5" as 5, "12.5" as 125
+    for (const bad of ["1e9", "-5", "12.5", "abc", "", "   "]) expect(readCount(bad, 999, 40), bad).toEqual({ value: 40, over: false });
+    expect(readCount("abc", 999, null)).toEqual({ value: null, over: false });
+  });
+  it("a number above the limit takes the limit and says so", () => {
+    expect(readCount("1000", 999, 40)).toEqual({ value: 999, over: true });
+    expect(readCount("481", 480, null)).toEqual({ value: 480, over: true });
+    expect(readCount("480", 480, null)).toEqual({ value: 480, over: false });
+  });
+});
+
+describe("the strip on My account", () => {
+  it("may read the news itself, but not under Cypress unless a spec asks", () => {
+    expect(stripMayFetch({})).toBe(true);
+    expect(stripMayFetch(undefined)).toBe(false);
+    expect(stripMayFetch({ Cypress: {} })).toBe(false);
+    expect(stripMayFetch({ Cypress: {}, __wtTodayStripNews: true })).toBe(true);
+  });
+  it("names what ends next, events and cycles in one list, soonest first, nothing already over", () => {
+    const list = endingsOf([{ name: "Late", endMs: 900 }, { name: "Over", endMs: 90 }], [{ rule: { name: "Tower" }, window: { nextMs: 500 } }, { rule: { name: "Undated" }, window: null }], 100);
+    expect(list.map((e) => e.name)).toEqual(["Tower", "Late"]);
+  });
+});
+
 describe("format", () => {
   it("says times the way people do", () => {
     const now = at(2026, 10, 26, 12, 0, 8);
-    expect(fmtWhen(at(2026, 10, 26, 21, 34, 8), now, "server", 8)).toBe("21:34 today");
-    expect(fmtWhen(at(2026, 10, 27, 4, 0, 8), now, "server", 8)).toBe("04:00 tomorrow");
-    expect(fmtWhen(at(2026, 10, 29, 14, 0, 8), now, "server", 8)).toBe("Thu 14:00");
-    expect(fmtWhen(at(2026, 11, 9, 3, 59, 8), now, "server", 8)).toBe("Nov 9, 03:59");
+    expect(fmtWhen(at(2026, 10, 26, 21, 34, 8), now, "server", 8, true)).toBe("9:34 PM today");
+    expect(fmtWhen(at(2026, 10, 27, 4, 0, 8), now, "server", 8, true)).toBe("4:00 AM tomorrow");
+    expect(fmtWhen(at(2026, 10, 29, 14, 0, 8), now, "server", 8, true)).toBe("Thu 2:00 PM");
+    expect(fmtWhen(at(2026, 11, 9, 3, 59, 8), now, "server", 8, true)).toBe("Nov 9, 3:59 AM");
+    // a device that writes twenty-four hours gets them everywhere
+    expect(fmtWhen(at(2026, 10, 27, 4, 0, 8), now, "server", 8, false)).toBe("04:00 tomorrow");
+    expect(fmtClock(at(2026, 10, 27, 0, 5, 8), "server", 8, true)).toBe("12:05 AM");
+    expect(fmtClock(at(2026, 10, 27, 12, 5, 8), "server", 8, true)).toBe("12:05 PM");
+    expect(fmtClock24(at(2026, 10, 26, 21, 34, 8), "server", 8)).toBe("21:34");
+    expect([readsTwelveHours("en-US"), readsTwelveHours("en-GB"), readsTwelveHours("de-DE")]).toEqual([true, false, false]);
     expect(fmtIn(now + 3 * H + 10 * MIN, now)).toBe("in 3h 10m");
+    expect(fmtIn(now + 14 * H, now)).toBe("in 14h");
     expect(fmtIn(now - 2 * MIN, now)).toBe("2m ago");
   });
 

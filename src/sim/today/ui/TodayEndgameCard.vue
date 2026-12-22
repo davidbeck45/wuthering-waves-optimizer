@@ -30,7 +30,7 @@
         <template v-if="c.window">
           <div class="td-bar" :class="c.rule.id === 'ww' ? 'td-bar--secondary' : ''"><span :style="{ width: pct(c.progress) }"></span></div>
           <div class="td-eg__foot" :data-test-today-cycle-source="c.window.source">
-            <span class="td-num">{{ fmtDate(c.window.startMs, mode, offset) }} → {{ fmtWhen(c.window.nextMs - 1, t.now.value, mode, offset) }}</span>
+            <span class="td-num">{{ fmtDateRange(c.window.startMs, c.window.nextMs - 1, { now: t.now.value, offsetHours: mode === "server" ? offset : undefined }) }}, resets at {{ fmtClock(c.window.nextMs, mode, offset) }}</span>
             <!-- the season after this one, where the game's list dates it from this reset: a name and nothing more (no
                  content of a season that has not begun is asked for) -->
             <span v-if="c.window.nextSeason" class="td-eg__then" data-test-today-cycle-next>then Season {{ c.window.nextSeason }}</span>
@@ -78,10 +78,10 @@
         </div>
         <div v-if="m.progress != null && !m.overdue" class="td-bar td-bar--accent"><span :style="{ width: pct(m.progress) }"></span></div>
         <div class="td-eg__foot">
-          <span v-if="m.overdue">{{ nextVersion ? `The ${nextVersion} update` : `The update after ${m.version}` }} was due ≈ {{ fmtDate(m.endMs!, mode, offset) }}, so a new {{ m.lastPhase ? "cycle" : "phase" }} has most likely started — check in game</span>
+          <span v-if="m.overdue">{{ nextVersion ? `The ${nextVersion} update` : `The update after ${m.version}` }} was due ≈ {{ fmtDate(m.endMs!, mode, offset) }}, so a new {{ m.lastPhase ? "cycle" : "phase" }} has most likely started. Check in game.</span>
           <span v-else-if="m.inCycle">{{ matrixLine }}</span>
           <template v-else-if="m.version">
-            <span>A new cycle — check in game</span>
+            <span>A new cycle: check in game</span>
           </template>
           <template v-else>
             <span>Phases reset with each version update</span>
@@ -96,12 +96,12 @@
 <script setup lang="ts">
 import { computed, inject, toRaw } from "vue";
 import { RouterLink, useRouter } from "vue-router";
-import { fmtDate, fmtDuration, fmtWhen } from "../format";
+import { fmtClock, fmtDate, fmtDuration } from "../format";
 import { DAY_MS as DAY } from "../resets";
 import { sourceUrl } from "../rules";
 import { TODAY_KEY, type TodayModel } from "../useToday";
 import { isAppRoute } from "../../shell/navigation";
-import { fmtAgo } from "../../display/format";
+import { fmtAgo, fmtDateRange } from "../../display/format";
 import { readToaCheck, toaLineOf } from "../accountReads";
 import { rankingFingerprintNow } from "../accountFingerprint";
 import { CHECK_AGAIN } from "../../display/terms";

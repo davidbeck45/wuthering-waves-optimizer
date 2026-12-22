@@ -76,11 +76,11 @@ describe("Today", () => {
     cy.get("[data-test-today-feed]").should("contain.text", "Kuro's news");
     // the server clock and the resets (Asia: daily 04:00, weekly Monday 04:00)
     cy.get("[data-test-today-server-time]").should("contain.text", "12:00");
-    cy.get("[data-test-today-daily]").should("contain.text", "16h 0m").and("contain.text", "04:00 tomorrow server time");
+    cy.get("[data-test-today-daily]").should("contain.text", "16h").and("contain.text", "4:00 AM tomorrow");
     cy.get("[data-test-today-weekly]").should("contain.text", "6d 16h");
     // Artisan's Search ended at 03:59; the fishing web event (UTC+8) runs; Beyond the Waves and Chord Cleansing are next
     cy.get("[data-test-today-live-list]").should("contain.text", "Waking Moon Fishing").and("not.contain.text", "Artisan's Search");
-    cy.get('[data-test-today-event="Waking Moon Fishing"]').should("contain.text", "Sun 09:59 (UTC+8)");
+    cy.get('[data-test-today-event="Waking Moon Fishing"]').should("contain.text", "Sun 9:59 AM (UTC+8)");
     cy.get("[data-test-today-upcoming-list]").should("contain.text", "Beyond the Waves: Land of Xuanfang").and("contain.text", "Chord Cleansing");
     cy.get("[data-test-today-ending-none]").should("contain.text", "No event ends in the next 3 days");
     cy.get("[data-test-today-ending-cycle]").should("not.exist");
@@ -113,11 +113,11 @@ describe("Today", () => {
     cy.get("[data-test-today-wp-input]").clear();
     cy.get("[data-test-today-wp-input]").type("100{enter}");
     // 140 to go at 6 minutes each: 14 h → 02:00 tomorrow; crystals 480 × 12 min after that
-    cy.get("[data-test-today-wp-full]").should("contain.text", "02:00").and("contain.text", "tomorrow").and("contain.text", "in 14h 0m");
-    cy.get("[data-test-today-wp-crystals]").should("contain.text", "02:00").and("contain.text", "Sat");
+    cy.get("[data-test-today-wp-full]").should("contain.text", "2:00 AM").and("contain.text", "tomorrow").and("contain.text", "in 14h");
+    cy.get("[data-test-today-wp-crystals]").should("contain.text", "2:00 AM").and("contain.text", "Sat");
     cy.get('[data-test-today-wp-spend="60"]').click();
     cy.get("[data-test-today-wp-input]").should("have.value", "40");
-    cy.get("[data-test-today-wp-full]").should("contain.text", "08:00");
+    cy.get("[data-test-today-wp-full]").should("contain.text", "8:00 AM");
     let ics: Promise<string> | null = null;
     cy.window().then((win) => {
       cy.stub(win.URL, "createObjectURL").callsFake((blob: Blob) => {
@@ -144,7 +144,7 @@ describe("Today", () => {
     cy.get('[data-test-today-check-inc="weekly-boss"]').click();
     cy.get('[data-test-today-check-count="weekly-boss"]').should("contain.text", "2/3");
     cy.get('[data-test-today-check-toggle="daily-activity"]').click();
-    cy.get('[data-test-today-check="daily-activity"]').should("have.attr", "data-done", "true").and("contain.text", "back in 16h 0m");
+    cy.get('[data-test-today-check="daily-activity"]').should("have.attr", "data-done", "true").and("contain.text", "back in 16h");
     cy.get("[data-test-today-checklist-done]").should("contain.text", "1/");
     cy.reload();
     cy.get('[data-test-today-check-count="weekly-boss"]').should("contain.text", "2/3");
@@ -327,7 +327,7 @@ describe("Today", () => {
       expect(Math.min(r.width, r.height), "notice button size").to.be.at.least(40);
     });
     cy.visit("/account", s);
-    cy.get("[data-test-today-card]").should("be.visible").and("contain.text", "Daily reset").and("contain.text", "full 00:00");
+    cy.get("[data-test-today-card]").should("be.visible").and("contain.text", "Daily reset").and("contain.text", "full 12:00 AM");
     cy.get("[data-test-today-card]").click();
     cy.location("pathname").should("eq", "/today");
     // the strip on a 360 px phone at 130 %: every label fits its column ("WAVEPLATES" had 71 px for 91, account-08),
@@ -354,4 +354,44 @@ describe("Today", () => {
     }
   });
 
+  // batch 31: the strip's Waveplates open the field itself, and a count that cannot be read keeps the one before
+  it("My account's Waveplates open the count's field, which takes whole numbers only", () => {
+    cy.clock(MONDAY_NOON, ["Date"]);
+    interceptNews();
+    cy.viewport(412, 915);
+    const s = seed({ today: { timeMode: "server" }, account: true });
+    cy.visit("/account", s);
+    cy.get("[data-test-today-card-waveplates]").should("contain.text", "Enter yours").click();
+    cy.location("pathname").should("eq", "/today");
+    cy.location("hash").should("eq", "#waveplates");
+    cy.get("[data-test-today-wp-input]").should("be.focused").then(($i) => {
+      const r = $i[0].getBoundingClientRect();
+      expect(r.top, "the field is on screen, under the header").to.be.within(60, 800);
+    });
+    cy.get("[data-test-today-wp-input]").type("100{enter}");
+    cy.get("[data-test-today-wp-tile]").should("contain.text", "14h").and("contain.text", "2:00 AM tomorrow");
+    for (const bad of ["1e9", "-5"]) {
+      cy.get("[data-test-today-wp-input]").clear();
+      cy.get("[data-test-today-wp-input]").type(`${bad}{enter}`);
+      cy.get("[data-test-today-wp-input]").should("have.value", "100");
+    }
+    cy.get("[data-test-today-wp-input]").clear().type("5000{enter}");
+    cy.get("[data-test-today-wp-input]").should("have.value", "999");
+    cy.get("[data-test-today-wp-typed]").should("contain.text", "999 is the most");
+  });
+
+  it("the strip on My account reads the news itself when this browser holds no copy", () => {
+    cy.clock(DOUBLE_DROP, ["Date"]);
+    interceptNews();
+    const s = seed({ today: { timeMode: "server" }, account: true });
+    cy.visit("/account", {
+      ...s,
+      onBeforeLoad(win: Window & { __wtTodayStripNews?: boolean }) {
+        s.onBeforeLoad(win);
+        win.__wtTodayStripNews = true;
+      },
+    });
+    cy.wait("@menu");
+    cy.get("[data-test-today-card]").should("contain.text", "Chord Cleansing").and("not.contain.text", "not read yet");
+  });
 });

@@ -9,7 +9,7 @@ import { guessServerRegion, type ServerRegionId } from "../convene/prefs";
 import { useBannerFeed, useConvenePrefs, useLiveBanners } from "../convene/ui/useConvene";
 import { checklistSummary, itemState, setCount, visibleItems, type ChecklistContext } from "./checklist";
 import { bucketEvents, buildEventList, cyclesEndingSoon, compareVersions, doubleDropMath, doubleDropsAt, newestVersion, versionEndMs, type TimedEvent } from "./durations";
-import { fmtClock, fmtDate } from "./format";
+import { fmtClock24, fmtDate } from "./format";
 import { buildIcs, type IcsEvent } from "./ics";
 import { loadNews, shareMenuFetch, type NewsFeed } from "./news";
 import { loadGameResource, readHeld, type GameResource } from "../gameData/cache";
@@ -18,7 +18,7 @@ import { matrixPhaseName, resolveCycle, type ResolvedCycle } from "./cycleFeed";
 import { browserOffsetMinutes, DAY_MS, lastDailyReset, lastWeeklyReset, nextDailyReset, nextWeeklyReset, progressOf, utcLabel } from "./resets";
 import { KURO_NOTICE_URL, RULES, doubleDropRuleFor, type ChecklistRule } from "./rules";
 import { TODAY_STATE_KEY, readTodayState, writeTodayState, type TodayState } from "./state";
-import { projectWaveplates, type WaveplateEntry } from "./waveplates";
+import { projectWaveplates, WAVEPLATES_TYPED_MAX, type WaveplateEntry } from "./waveplates";
 
 // ── stored state (shared, synced across tabs) ───────────────────────────────────────────────────────────────────
 
@@ -275,7 +275,7 @@ export function useToday(opts: UseTodayOptions = {}) {
   function setWaveplates(value: number, crystals?: number): void {
     const prev = state.value.waveplates;
     const projected = waveplates.value;
-    const entry: WaveplateEntry = { value, crystals: crystals ?? projected?.crystals ?? prev?.crystals ?? 0, atMs: Date.now() };
+    const entry: WaveplateEntry = { value: Math.min(WAVEPLATES_TYPED_MAX, value), crystals: crystals ?? projected?.crystals ?? prev?.crystals ?? 0, atMs: Date.now() };
     state.value = { ...state.value, waveplates: entry };
   }
   function spendWaveplates(n: number): void {
@@ -339,7 +339,7 @@ export function useToday(opts: UseTodayOptions = {}) {
         uid: "waveplate-crystals-full",
         start: p.crystalsFullAt,
         title: `Waveplate Crystals full (${RULES.waveplates.crystalMax})`,
-        description: "Wuthering Waves: Waveplates and crystals are both full — regeneration is wasted from here.",
+        description: "Wuthering Waves: Waveplates and crystals are both full: regeneration is wasted from here.",
         alarmMinutes: 0,
       });
     return out;
@@ -349,7 +349,7 @@ export function useToday(opts: UseTodayOptions = {}) {
     const started = e.startMs <= Date.now();
     // an absolute date on the clock Kuro states it in ("tomorrow" would be wrong by the time the calendar shows it)
     const off = e.tz === "utc+8" ? 8 : offsetHours.value;
-    const endText = `${fmtDate(e.endMs, "server", off)}, ${fmtClock(e.endMs, "server", off)} (${e.tz === "utc+8" ? "UTC+8" : `server time, ${utcLabel(off)}`})`;
+    const endText = `${fmtDate(e.endMs, "server", off)}, ${fmtClock24(e.endMs, "server", off)} (${e.tz === "utc+8" ? "UTC+8" : `server time, ${utcLabel(off)}`})`;
     return {
       uid: `event-${e.articleId}-${e.name}`,
       start: e.endMs - 2 * 3_600_000,
@@ -470,7 +470,7 @@ export function useWaveplateReminder(model: TodayModel): void {
       if (wait <= 0 || wait > 2 ** 31 - 1) return;
       timer = setTimeout(() => {
         try {
-          new Notification("Waveplates full", { body: `${RULES.waveplates.max} Waveplates — time to spend them.`, tag: "wtplus-waveplates" });
+          new Notification("Waveplates full", { body: `${RULES.waveplates.max} Waveplates: time to spend them.`, tag: "wtplus-waveplates" });
         } catch {
           /* some mobile browsers only notify from a service worker */
         }

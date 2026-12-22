@@ -227,7 +227,7 @@ describe("today", () => {
     const state = JSON.stringify({ v: 1, waveplates: { value: 200, crystals: 10, atMs: NOW.getTime() - 60 * 60_000 }, ticks: {}, hidden: [], timeMode: "local", notify: false, showLive: true });
     const r = await call("today", {}, ctxWith({ "wtplus:convene:prefs": asia, [TODAY_NEWS_KEY]: news, [TODAY_STATE_KEY]: state }));
     expect(r.serverClock).toBe("asia (UTC+8)");
-    expect(r.nextDailyReset).toMatch(/\(in \d+h \d+m\)$/);
+    expect(r.nextDailyReset).toMatch(/\(in \d+h( \d+m)?\)$/);
     expect(r.nextWeeklyReset).toMatch(/\(in /);
     expect(r.waveplates.now).toBe(210); // 200 + 60 min / 6 min
     expect(r.waveplates.full).toMatch(/\(in 3h/);

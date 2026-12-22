@@ -6,7 +6,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h10M7 12h14M3 18h8" /></svg>
         Next 14 days
       </h2>
-      <span class="td-meta td-head-actions">server days, from the 04:00 reset</span>
+      <span class="td-meta td-head-actions">server days, reset to reset</span>
     </div>
     <div class="td-tl__grid" :style="{ '--td-days': DAYS }">
       <div class="td-tl__corner"></div>

@@ -26,11 +26,26 @@ export interface WaveplateProjection {
   crystalsFull: boolean;
 }
 
+/** the most Waveplates the field takes: refills and Crystal Solvent go past 240 */
+export const WAVEPLATES_TYPED_MAX = 999;
+
+/**
+ * What was typed into a count field, read strictly: a whole number, or nothing. "1e9" once became 19 and "-5" became 5,
+ * because everything but the digits was dropped. A field left empty or unreadable keeps the count it had; a number above
+ * the limit takes the limit, and `over` lets the card say so.
+ */
+export function readCount(typed: string, max: number, last: number | null): { value: number | null; over: boolean } {
+  const text = String(typed).trim().replace(/^\+/, "");
+  if (!/^\d+$/.test(text)) return { value: last, over: false };
+  const n = Number(text);
+  return n > max ? { value: max, over: true } : { value: n, over: false };
+}
+
 const clampInt = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, Math.floor(Number.isFinite(n) ? n : 0)));
 
 /** a typed entry made safe: whole numbers, Waveplates 0–999 (refills go past 240), crystals 0–cap */
 export function normalizeEntry(e: WaveplateEntry, rules: WaveplateRules = RULES.waveplates): WaveplateEntry {
-  return { value: clampInt(e.value, 0, 999), crystals: clampInt(e.crystals, 0, rules.crystalMax), atMs: Number.isFinite(e.atMs) ? e.atMs : 0 };
+  return { value: clampInt(e.value, 0, WAVEPLATES_TYPED_MAX), crystals: clampInt(e.crystals, 0, rules.crystalMax), atMs: Number.isFinite(e.atMs) ? e.atMs : 0 };
 }
 
 /** where the counts stand at `now`, and when each cap is reached */

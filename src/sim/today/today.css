@@ -26,17 +26,16 @@
 }
 .td-card__head--tight > .td-eyebrow {
   min-width: 0;
-  white-space: nowrap;
 }
 .td-eyebrow {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.45rem;
-  font-size: 0.68rem;
+  gap: 0.1rem 0.45rem;
+  font-size: var(--plus-fs-section, 1.05rem);
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: oklch(var(--bc) / 0.55);
+  line-height: 1.25;
+  color: oklch(var(--bc));
 }
 .td-eyebrow svg {
   flex-shrink: 0;

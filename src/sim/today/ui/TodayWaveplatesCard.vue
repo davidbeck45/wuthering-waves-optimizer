@@ -1,6 +1,6 @@
 <template>
   <!-- Wuthering Tools+ /today: when Waveplates (and then crystals) are full -->
-  <section class="td-card td-wp" aria-labelledby="td-wp-title" data-test-today-waveplates>
+  <section id="waveplates" class="td-card td-wp" aria-labelledby="td-wp-title" data-test-today-waveplates>
     <div class="td-card__head">
       <h2 id="td-wp-title" class="td-eyebrow">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" /></svg>
@@ -48,6 +48,8 @@
         <span class="td-wp__of td-num">/ {{ W.crystalMax }}</span>
       </label>
     </div>
+
+    <p v-if="typedNote" class="td-wp__typed" role="status" data-test-today-wp-typed>{{ typedNote }}</p>
 
     <div v-if="p" class="td-wp__spend" role="group" aria-label="Spend Waveplates">
       <span class="td-meta">Spent</span>
@@ -101,7 +103,7 @@
           :class="{ 'td-btn--on': t.state.value.notify }"
           :aria-pressed="t.state.value.notify"
           :disabled="t.notifyDenied.value && !t.state.value.notify"
-          :title="t.notifyDenied.value ? 'Notifications are blocked for this site in your browser settings' : 'A browser notification when Waveplates fill — only while a tab of this site is open'"
+          :title="t.notifyDenied.value ? 'Notifications are blocked for this site in your browser settings' : 'A browser notification when Waveplates fill, only while a tab of this site is open'"
           data-test-today-wp-notify
           @click="t.toggleNotify()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0" /></svg>
@@ -109,10 +111,10 @@
         </button>
         <button type="button" class="td-link td-wp__clear" data-test-today-wp-clear @click="t.clearWaveplates()">Clear</button>
       </div>
-      <p v-if="t.state.value.notify" class="td-meta mt-2">The notification comes only while a tab of this site is open — the calendar file works with the browser closed.</p>
+      <p v-if="t.state.value.notify" class="td-meta mt-2">The notification comes only while a tab of this site is open. The calendar file works with the browser closed.</p>
     </template>
     <p v-else class="td-empty" data-test-today-wp-empty>
-      Type how many Waveplates you have and this works out when they're full — {{ W.regenMinutes }} minutes each up to {{ W.max }}, then crystals at
+      Type how many Waveplates you have and this works out when they're full: {{ W.regenMinutes }} minutes each up to {{ W.max }}, then crystals at
       half speed up to {{ W.crystalMax }}.
     </p>
   </section>
@@ -120,10 +122,10 @@
 
 <script setup lang="ts">
 import { computed, inject, ref, watch } from "vue";
-import { fmtAgo } from "../../convene/ui/format";
-import { fmtClock, fmtIn, fmtWhen } from "../format";
+import { fmtAgo } from "../../display/format";
+import { fmtClock, fmtDayWord, fmtIn, fmtWhen } from "../format";
 import { RULES } from "../rules";
-import { dailyRegen } from "../waveplates";
+import { dailyRegen, readCount, WAVEPLATES_TYPED_MAX } from "../waveplates";
 import { TODAY_KEY, type TodayModel } from "../useToday";
 
 const t = inject(TODAY_KEY) as TodayModel;
@@ -156,35 +158,32 @@ watch(
   { immediate: true },
 );
 
-function parse(s: string): number | null {
-  const n = Number(String(s).replace(/[^\d]/g, ""));
-  return String(s).trim() === "" || !Number.isFinite(n) ? null : n;
-}
+/** a line under the fields when what was typed could not be taken as it was */
+const typedNote = ref("");
 function commit(): void {
   editing.value = false;
-  const n = parse(draft.value);
-  if (n == null) {
-    draft.value = p.value ? String(p.value.waveplates) : "";
-    return;
-  }
-  if (n !== p.value?.waveplates) t.setWaveplates(n);
-  draft.value = String(Math.min(999, n));
+  const last = p.value?.waveplates ?? null;
+  const { value, over } = readCount(draft.value, WAVEPLATES_TYPED_MAX, last);
+  typedNote.value = over ? `${WAVEPLATES_TYPED_MAX} is the most this field takes.` : "";
+  if (value != null && value !== last) t.setWaveplates(value);
+  draft.value = value == null ? "" : String(value);
 }
 function commitCrystals(): void {
   editingCrystals.value = false;
-  const n = parse(crystalDraft.value) ?? 0;
-  const value = p.value?.waveplates ?? parse(draft.value) ?? 0;
-  if (!p.value || n !== p.value.crystals) t.setWaveplates(value, Math.min(W.crystalMax, n));
+  const last = p.value?.crystals ?? null;
+  const { value, over } = readCount(crystalDraft.value, W.crystalMax, last);
+  typedNote.value = over ? `Crystals stop at ${W.crystalMax}.` : "";
+  crystalDraft.value = value == null ? "" : String(value);
+  if (value == null || value === last) return;
+  t.setWaveplates(p.value?.waveplates ?? readCount(draft.value, WAVEPLATES_TYPED_MAX, 0).value ?? 0, value);
 }
 function nudge(d: number): void {
-  const base = p.value?.waveplates ?? parse(draft.value) ?? 0;
+  typedNote.value = "";
+  const base = p.value?.waveplates ?? readCount(draft.value, WAVEPLATES_TYPED_MAX, 0).value ?? 0;
   t.setWaveplates(Math.max(0, base + d));
 }
 
-function dayWord(ms: number): string {
-  const s = fmtWhen(ms, t.now.value, t.timeMode.value, t.offsetHours.value);
-  return s.replace(/^\d\d:\d\d /, "").replace(/, \d\d:\d\d$/, "").replace(/ \d\d:\d\d$/, "");
-}
+const dayWord = (ms: number): string => fmtDayWord(ms, t.now.value, t.timeMode.value, t.offsetHours.value);
 
 const canCalendar = computed(() => !!p.value && ((p.value.fullAt != null && !p.value.full) || (p.value.crystalsFullAt != null && !p.value.crystalsFull)));
 
@@ -195,12 +194,21 @@ const hint = computed(() => {
   if (v.full) return `Capped: new Waveplates go to crystals at half speed (1 per ${W.crystalRegenMinutes} min). Spending now keeps the full rate.`;
   const toFull = v.fullAt! - t.nowSec.value;
   const perDay = dailyRegen();
-  if (toFull < 2 * 3_600_000) return `Less than two hours to the cap — spend ${Math.min(v.waveplates, 60)} or more to keep regenerating at full speed.`;
+  if (toFull < 2 * 3_600_000) return `Less than two hours to the cap: spend ${Math.min(v.waveplates, 60)} or more to keep regenerating at full speed.`;
   return `You regenerate ${perDay} a day. Spend before the cap and none of it slows down.`;
 });
 </script>
 
 <style scoped>
+.td-wp {
+  /* a link to #waveplates lands clear of the phone's header */
+  scroll-margin-top: 5rem;
+}
+.td-wp__typed {
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  color: oklch(var(--bc) / 0.75);
+}
 .td-wp__inputs {
   display: flex;
   flex-wrap: wrap;

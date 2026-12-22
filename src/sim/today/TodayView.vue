@@ -1,75 +1,47 @@
 <template>
   <Nav cur-page="today" :disable-mobile-nav="true"></Nav>
   <div class="plus-page today" data-test-today>
-    <PlusPageHeader title="Today" intro="What to do before the reset — from Kuro's own notices, on your server's clock.">
-      <template #icon>
-        <span class="td-head__icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="13" r="8" />
-            <path d="M12 9v4l2.5 2.5M9 2h6" />
-          </svg>
-        </span>
-      </template>
+    <PlusPageHeader title="Today" intro="The resets, your Waveplates and what ends soon, on your server's clock.">
       <template #actions>
         <div class="td-head__tools">
           <!-- the shared radio group (batch 21): the chosen clock is marked, arrow keys move, 44 px on a touch screen -->
           <SegControl v-model="today.timeMode.value" label="Show times in" :options="TIME_MODES" data-test-today-time-mode />
-          <span class="td-feed" :data-state="feedState" data-test-today-feed>
-            <span class="td-feed__dot" aria-hidden="true"></span>
-            <template v-if="today.newsLoading.value">Checking Kuro's news…</template>
-            <template v-else-if="today.fetchedAt.value">Kuro's news · {{ fmtAgo(today.fetchedAt.value, today.now.value) }}</template>
-            <template v-else>No news read yet</template>
-          </span>
-          <button
-            type="button"
-            class="td-icon-btn"
+          <RunStatus
+            :state="feedState"
+            :text="feedText"
+            again="Check news"
+            again-title="Check Kuro's news now"
             :disabled="today.newsLoading.value"
-            title="Check Kuro's news now"
-            aria-label="Check Kuro's news now"
-            data-test-today-refresh
-            @click="today.refresh(true)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" :class="{ 'td-spin': today.newsLoading.value }">
-              <path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7" />
-            </svg>
-          </button>
+            :state-attrs="{ 'data-test-today-feed': '' }"
+            :again-attrs="{ 'data-test-today-refresh': '', 'aria-label': 'Check Kuro\'s news now' }"
+            @again="today.refresh(true)" />
         </div>
       </template>
     </PlusPageHeader>
 
-    <!-- the region, when it was only guessed -->
-    <div v-if="today.regionGuessed.value" class="td-alert td-alert--info" role="status" data-test-today-region-guess>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="9" />
-        <path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18" />
-      </svg>
-      <p class="min-w-0 flex-1">
-        Using the <b>{{ guessedLabel }}</b> server clock, guessed from this device's time zone. Resets and event times depend on it.
-      </p>
-      <div class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-        <select
-          class="select select-bordered select-sm min-w-[10rem] flex-[1_1_10rem] sm:flex-none"
-          aria-label="Your server"
-          :value="today.serverId.value"
-          data-test-today-region-pick
-          @change="today.setRegion(($event.target as HTMLSelectElement).value as ServerRegionId)">
-          <option v-for="r in SERVER_REGIONS" :key="r.id" :value="r.id">{{ r.label }} ({{ utcLabel(r.offsetHours) }})</option>
-        </select>
-        <button type="button" class="td-btn td-btn--on" data-test-today-region-confirm @click="today.setRegion(today.serverId.value)">That's right</button>
-      </div>
+    <div v-if="today.regionGuessed.value || today.newsError.value" class="plus-notices td-notices">
+      <!-- the region, when it was only guessed -->
+      <Notice v-if="today.regionGuessed.value" tone="info" :title="`Server: ${guessedLabel}`" summary="A guess from this device's time zone. Every time here depends on it." data-test-today-region-guess>
+        <template #actions>
+          <select
+            class="select select-bordered select-sm"
+            aria-label="Your server"
+            :value="today.serverId.value"
+            data-test-today-region-pick
+            @change="today.setRegion(($event.target as HTMLSelectElement).value as ServerRegionId)">
+            <option v-for="r in SERVER_REGIONS" :key="r.id" :value="r.id">{{ r.label }} ({{ utcLabel(r.offsetHours) }})</option>
+          </select>
+          <button type="button" class="plus-btn" data-test-today-region-confirm @click="today.setRegion(today.serverId.value)">That's right</button>
+        </template>
+      </Notice>
+
+      <!-- the feed couldn't be read -->
+      <Notice v-if="today.newsError.value" tone="warn" role="status" :title="today.newsError.value" :summary="feedErrorText" data-test-today-feed-error>
+        <template #actions><button type="button" class="plus-btn" @click="today.refresh(true)">Try again</button></template>
+      </Notice>
     </div>
 
-    <!-- the feed couldn't be read -->
-    <div v-if="today.newsError.value" class="td-alert td-alert--warn" role="status" data-test-today-feed-error>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z" />
-      </svg>
-      <p class="min-w-0 flex-1">
-        {{ today.newsError.value }}
-        <template v-if="today.hasNews.value && today.fetchedAt.value">Showing the events saved {{ fmtWhen(today.fetchedAt.value, today.now.value, today.timeMode.value, today.offsetHours.value) }}.</template>
-        <template v-else>Resets, Waveplates and the checklist still work; events show once the feed answers.</template>
-      </p>
-      <button type="button" class="td-btn" @click="today.refresh(true)">Try again</button>
-    </div>
+    <TodayNowCard />
 
     <TodayDoubleDrop />
 
@@ -81,31 +53,35 @@
 
     <TodayTimeline v-if="layout >= 2" class="mt-4" />
 
-    <footer class="td-foot">
+    <Fold card class="td-foot">
       <p>
         Event dates are read from
-        <a :href="NEWS_URL" target="_blank" rel="noopener noreferrer" class="td-link">Kuro's official news</a>
-        (the version's patch notes and event notices) and refreshed once a day; when a source disagrees, Kuro's text wins.
-        Rows marked <span class="td-chip td-chip--warn">check in game</span> come from the community's schedule, not an official date.
-        Reset rules checked {{ RULES.checked }}.
+        <a :href="NEWS_URL" target="_blank" rel="noopener noreferrer" class="plus-link">Kuro's official news</a>
+        (the version's patch notes and event notices), at most once a day; when a source disagrees, Kuro's text wins. Rows
+        marked "check in game" come from the community's schedule, not an official date. Reset rules checked {{ fmtDate(RULES.checked + "T12:00:00") }}.
       </p>
-    </footer>
+    </Fold>
   </div>
 </template>
 
 <script setup lang="ts">
 // Wuthering Tools+ — /today: the daily page. The server clock and resets, a Waveplate "full at" clock, events
 // ending soon / live / starting soon from Kuro's own notices, the endgame cycles, the live Convene banners and a
-// caps checklist that resets itself. Phone first: one column of cards; two columns from 768 px (with a 14-day
-// timeline), three from 1280 px. State and data: useToday.ts; the cards read it through provide/inject.
-import { computed, onBeforeUnmount, onMounted, provide, ref, type Component } from "vue";
+// caps checklist that resets itself. First on every size: four tiles (the two resets, when Waveplates are full, what
+// ends next). Under them one column of cards on a phone; two from 768 px (with a 14-day timeline), three from 1280 px.
+// `/today#waveplates` (the strip on My account) lands on the count's field with the cursor in it. State and data: useToday.ts; the cards read it through provide/inject.
+import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, watch, type Component } from "vue";
+import { useRoute } from "vue-router";
 import Nav from "../../components/navigation/Nav.vue";
+import Fold from "../ui/Fold.vue";
+import Notice from "../ui/Notice.vue";
 import PlusPageHeader from "../ui/PlusPageHeader.vue";
+import RunStatus, { type RunState } from "../ui/RunStatus.vue";
 import SegControl, { type SegOption } from "../ui/SegControl.vue";
 import { useDocumentTitle } from "../../composables/useDocumentTitle";
 import { SERVER_REGIONS } from "../convene/banners";
 import type { ServerRegionId } from "../convene/prefs";
-import { fmtAgo } from "../convene/ui/format";
+import { fmtAgo, fmtDate } from "../display/format";
 import { fmtWhen } from "./format";
 import { utcLabel } from "./resets";
 import { RULES } from "./rules";
@@ -141,12 +117,34 @@ const guessedLabel = computed(() => {
   const r = SERVER_REGIONS.find((x) => x.id === today.serverId.value);
   return r ? `${r.label} (${utcLabel(r.offsetHours)})` : "";
 });
-const feedState = computed(() => (today.newsLoading.value ? "loading" : today.newsError.value ? "error" : today.fetchedAt.value ? "ok" : "idle"));
+const feedState = computed<RunState>(() => (today.newsLoading.value ? "working" : today.newsError.value ? "failed" : today.fetchedAt.value ? "fresh" : "idle"));
+const feedText = computed(() => {
+  if (today.newsLoading.value) return "Checking Kuro's news";
+  return today.fetchedAt.value ? `Kuro's news, ${fmtAgo(today.fetchedAt.value, today.now.value)}` : "Kuro's news not read yet";
+});
+const feedErrorText = computed(() =>
+  today.hasNews.value && today.fetchedAt.value
+    ? `The events shown were read ${fmtWhen(today.fetchedAt.value, today.now.value, today.timeMode.value, today.offsetHours.value)}.`
+    : "Resets, Waveplates and the checklist still work.",
+);
+
+// ── /today#waveplates: the field itself, not the top of the page (batch 31, journeys-12) ──
+const route = useRoute();
+async function openWaveplates(): Promise<void> {
+  if (route.hash !== "#waveplates") return;
+  await nextTick();
+  // after the layout has read the window's width and the router has made its own jump
+  await new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())));
+  const card = document.getElementById("waveplates");
+  card?.scrollIntoView({ block: "start" });
+  card?.querySelector<HTMLInputElement>("[data-test-today-wp-input]")?.focus({ preventScroll: true });
+}
+onMounted(() => void openWaveplates());
+watch(() => route.fullPath, () => void openWaveplates());
 
 // ── layout: one column on a phone, two from 768 px, three from 1280 px ──
-type CardId = "now" | "waveplates" | "account" | "ending" | "live" | "endgame" | "banners" | "checklist";
+type CardId = "waveplates" | "account" | "ending" | "live" | "endgame" | "banners" | "checklist";
 const CARDS: Record<CardId, Component> = {
-  now: TodayNowCard,
   waveplates: TodayWaveplatesCard,
   // what /account saved for this account (batch 21, ideas-05): under Waveplates, below the first screen on a phone
   account: TodayAccountCard,
@@ -157,17 +155,18 @@ const CARDS: Record<CardId, Component> = {
   checklist: TodayChecklistCard,
 };
 const LAYOUTS: Record<1 | 2 | 3, CardId[][]> = {
-  // a phone: what is used every day right under the clock (the checklist sat 3.8 screens down: batch 21 audit,
+  // a phone: what is used every day right under the tiles (the checklist sat 3.8 screens down: batch 21 audit,
   // gear-more-06), then Waveplates and what ends; the long lists last
-  1: [["now", "checklist", "waveplates", "account", "ending", "endgame", "live", "banners"]],
+  1: [["checklist", "waveplates", "ending", "endgame", "live", "account", "banners"]],
   2: [
-    ["now", "waveplates", "account", "endgame", "banners"],
-    ["ending", "live", "checklist"],
+    ["waveplates", "checklist", "account"],
+    ["ending", "endgame", "live", "banners"],
   ],
+  // the two short lists share a column with the endgame's: on a quiet week they left the middle one empty
   3: [
-    ["now", "waveplates", "account", "banners"],
-    ["ending", "live"],
-    ["endgame", "checklist"],
+    ["waveplates", "checklist"],
+    ["ending", "endgame", "live"],
+    ["account", "banners"],
   ],
 };
 const layout = ref<1 | 2 | 3>(1);
@@ -188,103 +187,20 @@ const columns = computed(() => LAYOUTS[layout.value]);
 </script>
 
 <style scoped>
-.td-head__icon {
-  display: grid;
-  place-items: center;
-  width: 2.6rem;
-  height: 2.6rem;
-  flex-shrink: 0;
-  border-radius: 0.8rem;
-  color: oklch(var(--p));
-  background: oklch(var(--p) / 0.14);
+.td-notices {
+  margin-bottom: var(--plus-gap-item, 0.6rem);
 }
-.td-head__icon svg {
-  width: 1.5rem;
-  height: 1.5rem;
-}
-/* below 1024 px the app's header names the page and the H1 is for a screen reader: the icon would sit alone */
-@media (max-width: 1023px) {
-  .td-head__icon {
-    display: none;
-  }
+/* the choice and its button on one line, on a phone too */
+.td-notices select {
+  flex: 1 1 9rem;
+  min-width: 0;
+  max-width: 16rem;
 }
 .td-head__tools {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
-}
-.td-feed {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.2rem 0.65rem 0.2rem 0.5rem;
-  border-radius: 9999px;
-  font-size: 0.72rem;
-  font-weight: 600;
-  white-space: nowrap;
-  color: oklch(var(--bc) / 0.7);
-  background: oklch(var(--bc) / 0.06);
-  box-shadow: inset 0 0 0 1px oklch(var(--bc) / 0.08);
-}
-.td-feed__dot {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 9999px;
-  background: oklch(var(--bc) / 0.35);
-}
-.td-feed[data-state="ok"] .td-feed__dot {
-  background: oklch(var(--su));
-  box-shadow: 0 0 0 3px oklch(var(--su) / 0.2);
-}
-.td-feed[data-state="loading"] .td-feed__dot {
-  background: oklch(var(--in));
-  animation: td-pulse 1s ease-in-out infinite;
-}
-.td-feed[data-state="error"] .td-feed__dot {
-  background: oklch(var(--wa));
-}
-@keyframes td-pulse {
-  50% {
-    box-shadow: 0 0 0 5px oklch(var(--in) / 0.15);
-  }
-}
-.td-spin {
-  animation: td-spin 1s linear infinite;
-}
-@keyframes td-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-.td-alert {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.6rem 0.75rem;
-  margin-bottom: 1rem;
-  padding: 0.7rem 0.9rem;
-  border-radius: 0.85rem;
-  font-size: 0.82rem;
-}
-.td-alert > svg {
-  width: 1.2rem;
-  height: 1.2rem;
-  flex-shrink: 0;
-}
-.td-alert--info {
-  background: oklch(var(--in) / 0.1);
-  box-shadow: inset 0 0 0 1px oklch(var(--in) / 0.3);
-}
-.td-alert--info > svg {
-  color: oklch(var(--in));
-}
-.td-alert--warn {
-  background: oklch(var(--wa) / 0.1);
-  box-shadow: inset 0 0 0 1px oklch(var(--wa) / 0.35);
-}
-.td-alert--warn > svg {
-  color: oklch(var(--wa));
 }
 .td-grid {
   display: grid;
@@ -305,25 +221,16 @@ const columns = computed(() => LAYOUTS[layout.value]);
   min-width: 0;
 }
 .td-foot {
-  margin-top: 1.5rem;
-  max-width: 60rem;
-  font-size: 0.72rem;
-  line-height: 1.6;
-  color: oklch(var(--bc) / 0.5);
+  margin-top: 1.25rem;
 }
 @media (max-width: 767px) {
   .td-head__tools {
     width: 100%;
+    justify-content: space-between;
   }
   /* the time switch a finger's height on any phone, touch or not (phone.css gave the old .td-seg buttons 40 px) */
   .td-head__tools :deep(.plus-seg__item) {
     min-height: max(40px, 2rem);
-  }
-  .td-feed {
-    flex: 1 1 auto;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
   .td-grid,
   .td-col {

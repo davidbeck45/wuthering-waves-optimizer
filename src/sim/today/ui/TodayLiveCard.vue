@@ -26,11 +26,11 @@
         <div class="td-skel"></div>
       </template>
       <template v-else-if="total">
-        <h3 v-if="live.length" class="td-sub">Running <span class="td-meta">— {{ live.length }}</span></h3>
+        <h3 v-if="live.length" class="td-sub">Running <span class="td-meta">{{ live.length }}</span></h3>
         <ul v-if="live.length" class="td-list" data-test-today-live-list>
           <TodayEventRow v-for="e in live" :key="e.id" :event="e" :now="t.now.value" mode="live" :time-mode="t.timeMode.value" :offset-hours="t.offsetHours.value" @calendar="t.downloadEventIcs" />
         </ul>
-        <h3 v-if="upcoming.length" class="td-sub" :class="{ 'mt-3': live.length }">Starting within 14 days <span class="td-meta">— {{ upcoming.length }}</span></h3>
+        <h3 v-if="upcoming.length" class="td-sub" :class="{ 'mt-3': live.length }">Starting within 14 days <span class="td-meta">{{ upcoming.length }}</span></h3>
         <ul v-if="upcoming.length" class="td-list" data-test-today-upcoming-list>
           <TodayEventRow v-for="e in upcoming" :key="e.id" :event="e" :now="t.now.value" mode="upcoming" :time-mode="t.timeMode.value" :offset-hours="t.offsetHours.value" />
         </ul>

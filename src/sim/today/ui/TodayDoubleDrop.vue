@@ -4,14 +4,14 @@
     <div class="td-dd__badge" aria-hidden="true">2×</div>
     <div class="td-dd__body">
       <h2 class="td-dd__title">
-        {{ d.event.name }} is on — doubled {{ d.rule.activity }} rewards
+        {{ d.event.name }} is on: doubled {{ d.rule.activity }} rewards
         <span class="td-dd__left td-num">{{ fmtDuration(d.event.endMs - t.now.value) }} left</span>
       </h2>
       <p class="td-dd__text">
-        <b>{{ d.rule.claimsPerDay }} doubled claims a day</b>, back at 04:00 server time. Each one is worth exactly one extra run, so the
-        event adds <b>{{ d.rule.claimsPerDay }} runs a day</b><template v-if="days(d) > 0"> — {{ math(d).extraRuns }} over the {{ days(d) }} {{ days(d) === 1 ? "day" : "days" }} left</template>.
+        <b>{{ d.rule.claimsPerDay }} doubled claims a day</b>, back at the daily reset. Each one is worth exactly one extra run, so the
+        event adds <b>{{ d.rule.claimsPerDay }} runs a day</b><template v-if="days(d) > 0">, {{ math(d).extraRuns }} over the {{ days(d) }} {{ days(d) === 1 ? "day" : "days" }} left</template>.
         The {{ d.rule.claimsPerDay }} claims cost {{ math(d).waveplatesPerDay }} Waveplates, less than the {{ regen }} you regenerate in a day:
-        <b>saving Waveplates or crystals for it gains nothing</b> — just don't skip a day.
+        <b>saving Waveplates or crystals for it gains nothing</b>, just don't skip a day.
         <template v-if="d.rule.note">{{ d.rule.note }}</template>
       </p>
       <div class="td-dd__claims">
@@ -33,7 +33,7 @@
   <p v-if="!live.length && upcoming" class="td-dd-soon" data-test-today-double-drop-soon>
     <span class="td-dd-soon__badge">2×</span>
     <span>
-      <b>{{ upcoming.event.name }}</b> starts {{ fmtWhen(upcoming.event.startMs, t.now.value, t.timeMode.value, t.offsetHours.value) }} — {{ upcoming.rule!.claimsPerDay }}
+      <b>{{ upcoming.event.name }}</b> starts {{ fmtWhen(upcoming.event.startMs, t.now.value, t.timeMode.value, t.offsetHours.value) }}: {{ upcoming.rule!.claimsPerDay }}
       doubled {{ upcoming.rule!.activity }} claims a day ({{ upcoming.rule!.claimsPerDay * upcoming.rule!.costPerClaim }} Waveplates). That fits in a day's
       regeneration, so there's no need to save up for it.
     </span>
