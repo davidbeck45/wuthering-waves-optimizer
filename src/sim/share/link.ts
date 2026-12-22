@@ -82,7 +82,7 @@ export async function readShareLink(input: string): Promise<ParseResult> {
   try {
     raw = await decodeFragment(fragment);
   } catch {
-    return { ok: false, error: "The link is cut off or damaged — copy the whole link again." };
+    return { ok: false, error: "The link is cut off or damaged. Copy the whole link again." };
   }
   return parseSharePayload(raw);
 }

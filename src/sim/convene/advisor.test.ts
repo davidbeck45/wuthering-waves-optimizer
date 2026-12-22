@@ -138,7 +138,7 @@ describe("ranking advice", () => {
     expect(kumo!.steps[0]!.perThousand).toBeLessThan(chisa!.steps[0]!.perThousand);
     // the budget column: 16,000 Astrite = 100 pulls
     expect(chisa!.steps[0]!.chance).toBeCloseTo(chanceWithin(chisa!.steps[0]!.cost, 100), 12);
-    expect(adviceSummary(rows)).toMatch(/^Most damage per Astrite right now: Chisa S1 — \+12\.0% of Chisa's own damage \(\+12 per rotation\) on Loop, for about/);
+    expect(adviceSummary(rows)).toMatch(/^Most damage per Astrite right now: Chisa S1, \+12\.0% of Chisa's own damage \(\+12 per rotation\) on Loop, for about/);
     expect(adviceSummary(rows)).toMatch(/Next: Kumokiri R2 on Chisa at 0\.\d\d% per 1k\./);
   });
 

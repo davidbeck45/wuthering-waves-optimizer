@@ -50,7 +50,7 @@ describe("ConveneNewResonator: the advisor's answer for a featured resonator the
     expect(verdict.textContent).toContain("does 317,008 DPS with Lily");
     expect(verdict.textContent).toContain("does 371,652 DPS: 17.2% more");
     // every figure on the card has its unit and its engine named beside it
-    expect(verdict.textContent).toContain("DPS is damage per second in his engine");
+    expect(verdict.textContent).toContain("DPS here is damage per second");
     expect(container.querySelector("[data-test-convene-new-resonator-run]")!.textContent?.trim()).toBe("Check Lily again");
   });
 

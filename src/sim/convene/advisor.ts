@@ -341,5 +341,5 @@ export function adviceSummary(rows: readonly AdviceRow[]): string {
   const tail = runnerUp ? ` Next: ${stepTitle(runnerUp, runnerUp.steps[0]!)} at ${runnerUp.steps[0]!.perThousand.toFixed(2)}% per 1k.` : "";
   const whose = best.characterName ? `${best.characterName}'s own damage` : "own damage";
   const abs = gainDamageText(best, s);
-  return `Most damage per Astrite right now: ${who} — ${pctText(s.gain)} of ${whose}${abs ? ` (${abs} per rotation)` : ""} on ${shortRotation(best.rotation)}, for about ${kText(s.cost.meanAstrite)} Astrite expected (${s.perThousand.toFixed(2)}% per 1k).${tail}`;
+  return `Most damage per Astrite right now: ${who}, ${pctText(s.gain)} of ${whose}${abs ? ` (${abs} per rotation)` : ""} on ${shortRotation(best.rotation)}, for about ${kText(s.cost.meanAstrite)} Astrite expected (${s.perThousand.toFixed(2)}% per 1k).${tail}`;
 }

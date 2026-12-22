@@ -5,33 +5,32 @@
     <header class="mb-5 flex flex-wrap items-end gap-x-4 gap-y-3">
       <!-- phones: the intro takes the whole row and Score again sits under it (a 0 basis squeezed the text beside it) -->
       <div class="min-w-0 flex-1 max-sm:basis-full">
-        <h1 class="text-2xl font-semibold md:text-3xl">Pull advisor <span class="block text-base font-normal text-base-content/50 sm:inline sm:text-[length:inherit]"><span class="max-sm:hidden">· </span>damage per Astrite</span></h1>
-        <p class="mt-1 max-w-3xl text-sm text-base-content/70">
-          For each featured 5★ on the banners running now: what the next copy adds to <b>your</b> build, scored by the
-          calculator's engine on that character's best rotation, and what it costs in Astrite from your current pity.
-          Ranked by damage gained per 1,000 Astrite.
-          <span class="block mt-1" data-test-convene-advisor-roster-value>For everyone at once on Riley's engine (what each
-          resonator would add to the best account your roster can field), see <RouterLink to="/roster-value" class="link link-primary">Roster value</RouterLink>.</span>
-          <span class="text-base-content/80" data-test-convene-advisor-source>The banners are the ones Kuro's news lists: a new resonator's or weapon's own banner is often not posted there, and is then not scored here.</span>
-        </p>
+        <h1 class="plus-h1">Pull advisor</h1>
+        <p class="plus-section-sub">What the next copy on each running banner adds to your own builds, and what it costs from your pity.</p>
+        <p v-if="!noBanner" class="plus-section-sub" data-test-convene-advisor-source>Only banners in Kuro's news are listed. A new resonator's or weapon's own banner is often missing there, and is then not scored here.</p>
       </div>
-      <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <!-- when this answer was scored: kept in this browser for exactly these builds and banners (advisorSaved.ts) -->
-        <span v-if="scoredAt != null && !running" class="text-xs text-base-content/60" data-test-convene-advisor-scored :title="scoredTitle">Scored {{ fmtAgo(scoredAt, now) }}</span>
-        <button type="button" class="btn btn-sm" :disabled="running || !targets.length" data-test-convene-advisor-rescore @click="score(true)">
-          <span v-if="running" class="loading loading-spinner loading-xs"></span>
-          {{ running ? "Scoring…" : SCORE_AGAIN }}
-        </button>
-      </div>
+      <!-- when this answer was scored: kept in this browser for exactly these builds and banners (advisorSaved.ts) -->
+      <RunStatus
+        v-if="!noBanner"
+        :state="running ? 'working' : error ? 'failed' : scoredAt != null ? 'fresh' : 'idle'"
+        verb="Scored"
+        busy-verb="Scoring"
+        :at="scoredAt"
+        :title="scoredTitle"
+        :again="SCORE_AGAIN"
+        :disabled="!targets.length"
+        :state-attrs="{ 'data-test-convene-advisor-scored': '' }"
+        :again-attrs="{ 'data-test-convene-advisor-rescore': '' }"
+        @again="score(true)" />
     </header>
 
     <!-- inputs: pity per pool + budget -->
-    <section class="mb-5 grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]" data-test-convene-advisor-inputs>
+    <section v-if="!noBanner" class="mb-5 grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]" data-test-convene-advisor-inputs>
       <div class="rounded-box border border-base-content/5 bg-base-200 p-4">
         <div class="mb-2 flex flex-wrap items-baseline gap-2">
           <h2 class="font-semibold">Your pity</h2>
-          <span class="text-xs text-base-content/60">{{ hasHistory ? "read from My pulls — change it to try another state" : "type it in, or import your history under My pulls" }}</span>
-          <button v-if="!hasHistory" type="button" class="link link-primary ml-auto text-xs" data-test-convene-advisor-import @click="emit('go', 'pulls')">Import my pulls ▸</button>
+          <span class="text-xs text-base-content/60">{{ hasHistory ? "Read from My pulls. Change it to try another state." : "Type it in, or import your history under My pulls." }}</span>
+          <button v-if="!hasHistory" type="button" class="link link-primary ml-auto text-xs" data-test-convene-advisor-import @click="emit('go', 'pulls')">Import my pulls</button>
         </div>
         <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <div v-for="p in pityPools" :key="p.type" class="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-lg bg-base-100/55 px-3 py-2" :data-test-convene-advisor-pity="p.type">
@@ -82,23 +81,29 @@
             @change="setBudget(($event.target as HTMLInputElement).value)" />
         </label>
         <p class="mt-1.5 text-xs text-base-content/60">
-          <template v-if="budgetPulls != null">{{ fmtInt(budgetPulls) }} pulls — adds the chance of getting each step with it.</template>
+          <template v-if="budgetPulls != null">{{ fmtInt(budgetPulls) }} pulls. Adds the chance of getting each step with them.</template>
           <template v-else>Adds the chance of getting each step with that much.</template>
         </p>
       </div>
     </section>
 
-    <div v-if="!targets.length && banners.length && !feedLoading" class="alert" data-test-convene-advisor-none>
-      <!-- with Kuro's feed down only the copy saved with the app is known: "no banner is running" would be a guess -->
-      <span v-if="feed?.error">Kuro's news feed didn't answer, so the banners running now aren't known yet. The advisor prices them once it does.</span>
-      <span v-else>No banner is running right now, so there's nothing to price. The Banners tab lists what ran before.</span>
-    </div>
+    <!-- between banners (journeys-06): with Kuro's feed down only the copy saved with the app is known, so "no banner is
+         running" would be a guess. The question a player has here, who to pull next, is Roster value's -->
+    <EmptyState
+      v-if="noBanner"
+      :title="feed?.error ? 'The running banners are not known yet' : 'Kuro\'s news lists no running banner'"
+      :text="feed?.error ? 'Kuro\'s news did not answer. The banners are scored here once it does.' : 'Meanwhile, Roster value says what each resonator you do not have would add.'"
+      data-test-convene-advisor-none>
+      <template #actions>
+        <RouterLink to="/roster-value" class="plus-btn plus-btn--primary" data-test-convene-advisor-roster-value>See who would add most to your account</RouterLink>
+      </template>
+    </EmptyState>
 
     <div v-if="running" class="mb-4 rounded-box bg-base-200 p-3" role="status" data-test-convene-advisor-progress>
       <div class="flex items-center gap-2 text-sm"><span class="loading loading-spinner loading-sm text-primary"></span> Scoring {{ progress.label }} ({{ Math.min(progress.done + 1, progress.total) }}/{{ progress.total }}) on your builds…</div>
       <progress class="progress progress-primary mt-2 w-full" :value="progress.done" :max="progress.total || 1"></progress>
     </div>
-    <div v-if="error" class="alert alert-error mb-4 text-sm" role="alert">{{ error }}</div>
+    <Notice v-if="error" tone="error" title="The banners could not be scored" :summary="error" role="alert" class="mb-4" />
 
     <template v-if="rows.length && !running">
       <!-- the headline -->
@@ -168,22 +173,22 @@
               <template v-if="supportNote(r, rows)">{{ supportNote(r, rows) }}</template>
             </p>
             <p class="mt-2 text-xs text-base-content/60">
-              About {{ fmtInt(r.steps[0].cost.meanPulls) }} pulls on average from your pity — half of players get it within {{ r.steps[0].cost.p50Pulls }}, nine in ten within
+              About {{ fmtInt(r.steps[0].cost.meanPulls) }} pulls on average from your pity: half of players get it within {{ r.steps[0].cost.p50Pulls }}, nine in ten within
               {{ r.steps[0].cost.p90Pulls }}<template v-if="r.steps[0].chance != null">; <b class="text-base-content">{{ fmtPct(r.steps[0].chance, 0) }}</b> with your budget</template>.
               <template v-if="r.note"> {{ capitalize(r.note) }}.</template>
             </p>
             <div class="mt-2 flex flex-wrap items-center gap-2">
-              <button type="button" class="btn btn-xs btn-ghost" :aria-expanded="open[r.target.id] === true" :data-test-convene-advisor-ladder-toggle="r.target.item.name" @click="open[r.target.id] = !open[r.target.id]">
+              <button type="button" class="plus-btn plus-btn--ghost" :aria-expanded="open[r.target.id] === true" :data-test-convene-advisor-ladder-toggle="r.target.item.name" @click="open[r.target.id] = !open[r.target.id]">
                 {{ open[r.target.id] ? "Hide" : "Show" }} every step to {{ r.target.kind === "weapon" ? "R5" : "S6" }}
               </button>
-              <button type="button" class="btn btn-xs btn-ghost" :data-test-convene-advisor-simulate="r.target.item.name" @click="simulate(r, r.steps[0])">Odds for {{ r.steps[0].label }} in the simulator</button>
+              <button type="button" class="plus-btn plus-btn--ghost" :data-test-convene-advisor-simulate="r.target.item.name" @click="simulate(r, r.steps[0])">Odds for {{ r.steps[0].label }} in the simulator</button>
               <!-- a weapon row: the same signature on /weapons, every refinement on that build -->
               <RouterLink
                 v-if="r.target.kind === 'weapon' && r.characterKey"
                 :to="{ path: '/weapons', query: { focus: r.characterKey } }"
-                class="btn btn-xs btn-ghost"
+                class="plus-btn plus-btn--ghost"
                 :data-test-convene-advisor-weapons="r.target.item.name">
-                {{ r.characterName }} in Weapon value ▸
+                {{ r.characterName }} in Weapon value
               </RouterLink>
             </div>
             <div v-if="open[r.target.id]" class="mt-2 overflow-x-auto" :data-test-convene-advisor-ladder="r.target.item.name">
@@ -211,7 +216,7 @@
                     <td class="text-right tabular-nums">{{ s.perThousand.toFixed(2) }}%</td>
                     <td class="text-right tabular-nums">{{ s.marginalPerThousand.toFixed(2) }}%</td>
                     <td v-if="s.chance != null" class="text-right tabular-nums">{{ fmtPct(s.chance, 0) }}</td>
-                    <td class="text-right"><button type="button" class="link link-hover text-xs" @click="simulate(r, s)">odds ▸</button></td>
+                    <td class="text-right"><button type="button" class="link link-hover text-xs" @click="simulate(r, s)">odds</button></td>
                   </tr>
                 </tbody>
               </table>
@@ -221,14 +226,14 @@
           <p v-else class="mt-2 text-sm text-base-content/70" :data-test-convene-advisor-status="r.status">
             <template v-if="r.status === 'not-owned'">
               {{ r.target.kind === "weapon" ? `${r.characterName}, whose signature this is, isn't` : `${r.characterName ?? r.target.item.name} isn't` }} in your account.
-              Scoring {{ r.target.kind === "weapon" ? "it" : "a resonator you don't own" }} would need a made-up S0 build, so the advisor leaves it out —
-              <RouterLink to="/rankings" class="link link-primary" data-test-convene-advisor-rankings>see how {{ r.characterName ?? r.target.item.name }} does in Team rankings ▸</RouterLink>
+              Scoring {{ r.target.kind === "weapon" ? "it" : "a resonator you don't own" }} would need a made-up S0 build, so the advisor leaves it out.
+              <RouterLink to="/rankings" class="link link-primary" data-test-convene-advisor-rankings>See {{ r.characterName ?? r.target.item.name }} in Team rankings</RouterLink>
             </template>
             <template v-else-if="r.status === 'not-set-up'">
               {{ r.characterName }} is in your calculator without a weapon, so there's no build to score.
-              <button type="button" class="link link-primary" @click="openInCalculator(r.characterKey)">Set {{ r.characterName }} up ▸</button>
+              <button type="button" class="link link-primary" @click="openInCalculator(r.characterKey)">Set {{ r.characterName }} up</button>
             </template>
-            <template v-else-if="r.status === 'maxed'">{{ r.target.kind === "weapon" ? `${r.characterName} already has it at R5` : `You already have ${r.characterName} at S6` }} — another copy adds no damage.</template>
+            <template v-else-if="r.status === 'maxed'">{{ r.target.kind === "weapon" ? `${r.characterName} already has it at R5` : `You already have ${r.characterName} at S6` }}, so another copy adds no damage.</template>
             <template v-else-if="r.status === 'no-owner'">No resonator in the app lists this as a signature weapon, so there's no build to score it on.</template>
             <template v-else-if="r.status === 'not-in-app'">The calculator doesn't have this item yet.</template>
             <template v-else>Couldn't score this one{{ r.note ? `: ${r.note}` : "" }}.</template>
@@ -242,16 +247,19 @@
       </ol>
     </template>
 
-    <details class="mt-6 rounded-box border border-base-content/5 bg-base-200/60 px-4 py-3 text-sm" data-test-convene-advisor-assumptions>
-      <summary class="cursor-pointer font-medium">How this is worked out</summary>
-      <ul class="mt-2 list-disc space-y-1.5 pl-5 text-base-content/75">
-        <li><b>Damage</b> is the calculator's own engine on your saved build (weapon, echoes, chains, buffs), on the character's best rotation among your saved ones, the curated presets and the wuwa_calc loops — the same scoring as My roster rankings. Enemy: level 100, 20% resistance. It's that one character's rotation damage, not a whole team's.</li>
-        <li><b>A sequence</b> switches on that node's chains and re-scores the same rotation. <b>A signature weapon</b> you don't use yet is shown with its passive at full stacks; "stats only" is the same weapon with the passive off. A refinement of the weapon you already use keeps your own passive settings.</li>
-        <li><b>Cost</b> comes from the odds simulator's pity curve (about 54.1 pulls to any 5★, 81.15 to a featured one from zero), with your current pity and guarantee carried in and a 50/50 on every later resonator copy. 160 Astrite per pull. The average is exact, not sampled.</li>
-        <li><b>Not counted:</b> 4★s, Afterglow Coral and the Wavebands it buys, team-wide effects, and anything that isn't damage — comfort, survivability, energy. A resonator you don't own isn't scored by the calculator: under one, <b>Check … on my account</b> asks wuwa_calc what a single copy would add to your teams, in its own DPS.</li>
-        <li>Numbers move with your builds: re-score after you change gear in the calculator.</li>
+    <!-- for everyone at once, not only who is on a banner -->
+    <p v-if="!noBanner" class="plus-section-sub mt-4">
+      <RouterLink to="/roster-value" class="plus-link" data-test-convene-advisor-roster-value>See who would add most to your account</RouterLink>, on a banner or not.
+    </p>
+
+    <Fold card class="mt-6" data-test-convene-advisor-assumptions>
+      <ul class="convene-method">
+        <li><b>Damage</b> is {{ OWN_ENGINE }} on your saved build, on the best rotation among your saved ones, the presets and the wuwa_calc loops, as on Roster rankings. Enemy: level 100, 20% resistance. It is one resonator's rotation damage, not a whole team's.</li>
+        <li><b>A sequence</b> switches on that node and scores the same rotation again. <b>A signature weapon</b> you don't use yet is shown with its passive at full stacks; "stats only" is the same weapon with the passive off. A refinement of the weapon you use keeps your own passive settings.</li>
+        <li><b>Cost</b> uses the odds page's pity curve (about 54.1 pulls to any 5★, 81.15 to a featured one from zero), your pity and guarantee, and a 50/50 on every later copy of a resonator. 160 Astrite a pull. The average is exact.</li>
+        <li><b>Not counted:</b> 4★s, Afterglow Coral and the Wavebands it buys, what a copy does for teammates, and anything that is not damage. For a resonator you don't own, <b>Check … on my account</b> asks wuwa_calc what one copy would add to your teams, in its own DPS.</li>
       </ul>
-    </details>
+    </Fold>
   </div>
 </template>
 
@@ -261,8 +269,12 @@ import { useRoute, useRouter } from "vue-router";
 import { useCharacterStore } from "../../../stores/character";
 import { useInventoryStore } from "../../../stores/inventory";
 import { useTeamRotationsStore } from "../../../stores/teamRotations";
-import { fmtAgo, fmtDateTime } from "../../display/format";
-import { SCORE_AGAIN } from "../../display/terms";
+import { fmtDateTime } from "../../display/format";
+import { OWN_ENGINE, SCORE_AGAIN } from "../../display/terms";
+import EmptyState from "../../ui/EmptyState.vue";
+import Fold from "../../ui/Fold.vue";
+import Notice from "../../ui/Notice.vue";
+import RunStatus from "../../ui/RunStatus.vue";
 import { adviceKey, adviceLines, poolPityNow, readSavedAdvice, writeSavedAdvice } from "../advisorSaved";
 import { refinementOf, sequenceOf } from "../../myRankings/rankRoster";
 import { scoreAdvisorTargets } from "../advisorEngine";
@@ -288,6 +300,8 @@ const { feed, banners, feedLoading, load } = useBannerFeed();
 const { pity: historyPity, hasPulls } = useConveneHistory();
 
 const targets = computed(() => advisorTargets(banners.value, now.value));
+/** the feed was read and nothing it lists is running */
+const noBanner = computed(() => !targets.value.length && banners.value.length > 0 && !feedLoading.value);
 const hasHistory = computed(() => hasPulls.value);
 
 // ── pity per pool ──

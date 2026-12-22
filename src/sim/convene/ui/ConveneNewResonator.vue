@@ -21,8 +21,8 @@
         <li v-for="line in verdict.lines" :key="line">{{ line }}</li>
       </ul>
       <p class="cnr__foot">
-        wuwa_calc's engine at your account, on your own echoes (his standard substats for {{ name }}, who has none). DPS is damage per second in his engine: compare it with Team rankings, not with the
-        calculator's damage.
+        From wuwa_calc, at your account and on your own echoes ({{ name }} has none, so Riley's standard substats). DPS here is damage per second: compare it with Team rankings, not with
+        the calculator's damage.
       </p>
     </div>
     <p v-if="error" class="cnr__error" role="alert" data-test-convene-new-resonator-error>{{ error }}</p>

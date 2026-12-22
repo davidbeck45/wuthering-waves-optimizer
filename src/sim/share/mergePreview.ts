@@ -155,10 +155,10 @@ function planMember(member: ShareMember, account: AccountData, date: string, ind
   });
   if (record) {
     if (member.talents && talentLine(member.talents) !== talentLine(record.talents)) {
-      plan.notes.push(`Talents on the card are ${talentLine(member.talents)}, yours are ${talentLine(record.talents)} — yours stay (talents and level belong to the character, not the build).`);
+      plan.notes.push(`Talents on the card are ${talentLine(member.talents)}, yours are ${talentLine(record.talents)}. Yours stay (talents and level belong to the character, not the build).`);
     }
     if (member.level !== null && String(member.level) !== String(record.characterLevel ?? 90)) {
-      plan.notes.push(`The card's ${name} is level ${member.level}, yours is ${record.characterLevel ?? 90} — yours stays.`);
+      plan.notes.push(`The card's ${name} is level ${member.level}, yours is ${record.characterLevel ?? 90}. Yours stays.`);
     }
   }
   if (!member.config) plan.notes.push("Gear only: buff toggles, set passives and rotations start at the app's defaults.");
@@ -177,7 +177,7 @@ export function planImport(payload: SharePayload, account: AccountData, options:
   const members = payload.members.map((m) => planMember(m, account, date, index));
   const echoes = members.filter((m) => m.status !== "skip").flatMap((m) => m.echoes);
   const blockers: string[] = [];
-  if (options.readOnly) blockers.push("This card comes from a newer Wuthering Tools+ — update the app to import it.");
+  if (options.readOnly) blockers.push("This card comes from a newer Wuthering Tools+. Update the app to import it.");
   if (!members.some((m) => m.status !== "skip")) blockers.push("Nothing on this card is in this app yet.");
   let team: ImportPlan["team"] = null;
   if (payload.kind === "team" && payload.team) {

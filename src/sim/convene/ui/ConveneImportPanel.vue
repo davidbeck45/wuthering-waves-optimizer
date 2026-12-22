@@ -15,20 +15,7 @@
         <button v-if="closable" type="button" class="btn btn-ghost btn-sm btn-square" aria-label="Close" data-test-convene-import-close @click="emit('close')">✕</button>
       </div>
 
-      <div class="join w-full sm:w-auto" role="tablist" aria-label="Where you play">
-        <button
-          v-for="p in PLATFORMS"
-          :key="p.id"
-          type="button"
-          role="tab"
-          class="btn btn-sm join-item flex-1 sm:flex-none normal-case"
-          :class="platform === p.id ? 'btn-primary' : 'bg-base-100/60'"
-          :aria-selected="platform === p.id"
-          :data-test-convene-platform="p.id"
-          @click="platform = p.id">
-          {{ p.label }}
-        </button>
-      </div>
+      <SegControl v-model="platform" class="self-start" label="Where you play" :options="platformOptions" />
 
       <!-- per-platform steps -->
       <ol v-if="platform === 'pc'" class="convene-steps text-sm" data-test-convene-steps="pc">
@@ -40,7 +27,7 @@
             (the default install is <code class="break-all">C:\Wuthering Waves\Wuthering Waves Game</code>; Steam puts it under
             <code class="break-all">steamapps\common\Wuthering Waves</code>).</span>
         </li>
-        <li>No link in the log? Logging may be switched off on your PC — <a :href="GUIDE_URL" target="_blank" rel="noopener noreferrer" class="link link-primary">WuWa Tracker's import guide</a> shows how to fix it.</li>
+        <li>No link in the log? Logging may be switched off on your PC: <a :href="GUIDE_URL" target="_blank" rel="noopener noreferrer" class="link link-primary">WuWa Tracker's import guide</a> shows how to fix it.</li>
       </ol>
       <p v-else-if="platform === 'phone'" class="text-sm leading-relaxed" data-test-convene-steps="phone">
         On Android and iOS the game doesn't write the link anywhere you can open, so it has to be captured another way.
@@ -49,7 +36,7 @@
         covers each phone. Once you have the link, paste it below.
       </p>
       <p v-else class="text-sm leading-relaxed" data-test-convene-steps="console">
-        On PlayStation and Xbox the link (or its player id and record id) has to be captured another way —
+        On PlayStation and Xbox the link (or its player id and record id) has to be captured another way:
         <a :href="GUIDE_URL" target="_blank" rel="noopener noreferrer" class="link link-primary" data-test-convene-guide-link>WuWa Tracker's import guide</a>
         explains how. Paste the whole link below, or type its ids.
       </p>
@@ -151,7 +138,7 @@
           <input type="file" class="sr-only" accept=".json,application/json" data-test-convene-file-input @change="onBackupPicked" />
         </label>
         <span class="text-xs text-base-content/55 basis-full sm:basis-auto sm:ml-auto">
-          The link works like a password for about an hour. It goes from your browser straight to Kuro — never to us — and
+          The link works like a password for about an hour. It goes from your browser straight to Kuro, never to us, and
           is never saved. Only your player id is kept, to keep accounts apart.
         </span>
       </div>
@@ -161,6 +148,7 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, reactive, ref } from "vue";
+import SegControl from "../../ui/SegControl.vue";
 import {
   CONVENE_FILE_ERRORS,
   CONVENE_IMPORT_ERRORS,
@@ -187,6 +175,7 @@ const PLATFORMS = [
   { id: "console", label: "PlayStation / Xbox" },
 ] as const;
 type Platform = (typeof PLATFORMS)[number]["id"];
+const platformOptions = PLATFORMS.map((p) => ({ value: p.id, label: p.label, attrs: { "data-test-convene-platform": p.id } }));
 
 const MANUAL_ERRORS: Record<ConveneLinkError, string> = {
   "no-link": "Type your player id, record id and server id.",
@@ -238,7 +227,7 @@ async function run(query: ConveneQuery): Promise<void> {
     const s = result.summary;
     const parts = [s.added ? `Added ${fmtInt(s.added)} new pull${s.added === 1 ? "" : "s"}` : "No new pulls since your last import", `${fmtInt(s.total)} in your history`];
     let text = `${parts.join(" · ")}.`;
-    if (s.failed) text += ` ${s.failed} pool${s.failed === 1 ? "" : "s"} didn't answer — import again later to fill ${s.failed === 1 ? "it" : "them"} in.`;
+    if (s.failed) text += ` ${s.failed} pool${s.failed === 1 ? "" : "s"} didn't answer. Import again later to fill ${s.failed === 1 ? "it" : "them"} in.`;
     const outcome = !result.saved
       ? ({ kind: "warn", text: `${text} This browser wouldn't save it (storage full or turned off), so it will be gone after a reload. Export a backup now.` } as const)
       : ({ kind: s.failed ? "warn" : "ok", text } as const);

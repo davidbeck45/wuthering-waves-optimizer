@@ -27,7 +27,7 @@ export async function readCardBytes(bytes: Uint8Array): Promise<CardRead> {
     return {
       ok: false,
       reason: "recompressed",
-      message: `This picture is a ${kind.toUpperCase()}, so it carries no Wuthering Tools+ data — sites like Reddit, X and Imgur convert the PNG when it's uploaded. Ask for the original file (Discord keeps it), or a share link.`,
+      message: `This picture is a ${kind.toUpperCase()}, so it carries no Wuthering Tools+ data. Sites like Reddit, X and Imgur convert the PNG when it's uploaded. Ask for the original file (Discord keeps it), or a share link.`,
     };
   }
   const wt = await readITxt(bytes, SHARE_KEYWORD);
@@ -59,7 +59,7 @@ export async function readCardBytes(bytes: Uint8Array): Promise<CardRead> {
   return {
     ok: false,
     reason: "no-data",
-    message: "No Wuthering Tools+ data in this image. It may be a screenshot or a re-saved copy — Reddit, X and Imgur recompress uploads and drop it.",
+    message: "No Wuthering Tools+ data in this image. It may be a screenshot or a re-saved copy: Reddit, X and Imgur recompress uploads and drop it.",
   };
 }
 

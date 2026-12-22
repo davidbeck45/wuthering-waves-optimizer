@@ -438,7 +438,7 @@ describe("loadBanners (stale-while-revalidate)", () => {
     expect(none.feed).toMatchObject({ banners: [], source: "none" });
     const empty = await none.refreshed!;
     expect(empty.banners).toEqual([]);
-    expect(empty.error).toBe(`${BANNER_FEED_OFFLINE} No banners saved yet — try again when you're online.`);
+    expect(empty.error).toBe(`${BANNER_FEED_OFFLINE} No banners saved yet. Try again when you're online.`);
   });
 
   it("with the seed, a first visit fetches only the menu and what the seed lacks, and stores only that", async () => {

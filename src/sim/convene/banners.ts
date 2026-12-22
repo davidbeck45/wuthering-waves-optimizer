@@ -727,7 +727,7 @@ function feedOf(cache: BannerCache, source: BannerFeedSource, stale: boolean, er
   if (error) {
     message = banners.length
       ? `${error} Showing the banners saved ${fetchedAt ? "on " + new Date(fetchedAt).toISOString().slice(0, 10) : "with the app"}.`
-      : `${error} No banners saved yet — try again when you're online.`;
+      : `${error} No banners saved yet. Try again when you're online.`;
   }
   return { banners, fetchedAt, source: banners.length ? source : "none", stale, error: message };
 }

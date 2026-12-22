@@ -250,6 +250,15 @@ describe("Convene tracker", () => {
 });
 
 describe("pull advisor", () => {
+  it("between banners: says so, and one button leads to who would add most; the method waits in its fold", () => {
+    interceptNews([]);
+    cy.visit("/convene?tab=advisor", v3());
+    cy.get("[data-test-convene-advisor-none]", { timeout: 30000 }).should("contain.text", "no running banner");
+    cy.get("[data-test-convene-advisor-none] [data-test-convene-advisor-roster-value]").should("have.attr", "href", "/roster-value").and("contain.text", "See who would add most to your account");
+    cy.get("[data-test-convene-advisor-inputs]").should("not.exist"); // no pity to type with nothing to spend it on
+    cy.get("[data-test-convene-advisor-assumptions]").should("not.have.attr", "open");
+  });
+
   it("scores the featured resonator and her signature on the account's own build, and leaves out what it doesn't own", () => {
     cy.clock(CARTETHYIA_RUN, ["Date"]);
     interceptNews([]);

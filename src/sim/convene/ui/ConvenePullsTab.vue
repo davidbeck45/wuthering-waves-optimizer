@@ -3,10 +3,9 @@
   <div class="convene-pulls" data-test-convene-pulls>
     <header class="mb-5 flex flex-wrap items-end gap-x-4 gap-y-3">
       <div class="min-w-0 flex-1">
-        <h1 class="text-2xl font-semibold md:text-3xl">My pulls</h1>
+        <h1 class="plus-h1">My pulls</h1>
         <p class="mt-1 max-w-3xl text-sm text-base-content/70">
-          Your Convene history from Kuro's own records, kept in this browser. Pity, guarantee and luck are read straight
-          off it; luck is measured against the simulator's pity model, not site-wide stats.
+          Your pity, guarantee and luck, from Kuro's own records. Kept in this browser.
         </p>
       </div>
       <div v-if="player" class="flex flex-wrap items-center gap-2" data-test-convene-player>
@@ -28,7 +27,7 @@
           </div>
           <ul tabindex="0" class="dropdown-content menu z-20 mt-1 w-60 rounded-box border border-base-content/10 bg-base-100 p-2 shadow-lg">
             <li><button type="button" data-test-convene-export @click="exportBackup">Export a backup (JSON)</button></li>
-            <li><button type="button" class="text-error" data-test-convene-delete @click="confirmDelete = true">Delete this history…</button></li>
+            <li><button type="button" class="text-error" data-test-convene-delete @click="askDelete">Delete this history…</button></li>
           </ul>
         </div>
       </div>
@@ -39,7 +38,7 @@
       <span class="flex-1 min-w-[12rem]">{{ CONVENE_IMPORT_ERRORS[readError] }}</span>
       <div class="flex gap-2">
         <button type="button" class="btn btn-sm" data-test-convene-raw @click="downloadRaw">Download the saved copy</button>
-        <button v-if="readError === 'corrupt'" type="button" class="btn btn-sm btn-error btn-outline" data-test-convene-reset @click="confirmReset = true">Reset…</button>
+        <button v-if="readError === 'corrupt'" type="button" class="btn btn-sm btn-error btn-outline" data-test-convene-reset @click="askReset">Reset…</button>
       </div>
     </div>
 
@@ -144,22 +143,6 @@
       </template>
     </template>
 
-    <!-- confirmations -->
-    <dialog class="modal" :open="confirmDelete || confirmReset" data-test-convene-confirm>
-      <div class="modal-box max-w-md">
-        <h3 class="text-lg font-semibold">{{ confirmReset ? "Reset the saved history?" : "Delete this Convene history?" }}</h3>
-        <p class="py-3 text-sm text-base-content/75">
-          <template v-if="confirmReset">The saved copy can't be read by this version of the app. Download it first if you might want it back; resetting starts an empty history.</template>
-          <template v-else>Every stored pull for UID {{ player ? maskPlayerId(player.playerId) : "" }} is removed from this browser. Kuro still has the last six months; anything older is gone unless you exported a backup. The automatic backups this browser made before now still hold these pulls: delete those on the Backups page if they should go too.</template>
-        </p>
-        <div class="modal-action">
-          <button type="button" class="btn btn-ghost" @click="closeConfirm">Cancel</button>
-          <button v-if="!confirmReset" type="button" class="btn" @click="exportBackup">Export first</button>
-          <button type="button" class="btn btn-error" data-test-convene-confirm-yes @click="confirmReset ? doReset() : doDelete()">{{ confirmReset ? "Reset" : "Delete" }}</button>
-        </div>
-      </div>
-      <div class="modal-backdrop bg-black/40" @click="closeConfirm"></div>
-    </dialog>
   </div>
 </template>
 
@@ -170,6 +153,7 @@ import { linkRecordsToBanners } from "../banners";
 import { modelAveragePity, type PoolPity } from "../pity";
 import { kindOfResourceId, poolOf } from "../pools";
 import { normalizeItemName, resolveItem } from "../items";
+import { useConfirm } from "../../../composables/useConfirm";
 import ConveneImportPanel from "./ConveneImportPanel.vue";
 import ConvenePoolCard from "./ConvenePoolCard.vue";
 import ConveneItemIcon from "./ConveneItemIcon.vue";
@@ -183,8 +167,8 @@ const emit = defineEmits<{ prefill: [request: ConvenePrefillRequest]; go: [tab: 
 
 const FEATURES = [
   { title: "Pity that's always right", text: "5★ and 4★ pity on every banner type, whether your next 5★ is guaranteed, and how far you are from soft pity.", icon: "M12 7v5l3 2M3.5 12a8.5 8.5 0 1017 0 8.5 8.5 0 00-17 0" },
-  { title: "Your luck, measured", text: "Average pity and 50/50 record, ranked against the simulator's own pity model — plus every 5★ on a timeline.", icon: "M4 19h16M7 16V9m5 7V5m5 11v-4" },
-  { title: "Straight into the odds", text: "One click puts your real pity and guarantee into the simulator, and the pull advisor prices the next copy with them.", icon: "M5 12h14m-5-5l5 5-5 5" },
+  { title: "Your luck, measured", text: "Average pity and 50/50 record, ranked against the simulator's own pity model, and every 5★ on a timeline.", icon: "M4 19h16M7 16V9m5 7V5m5 11v-4" },
+  { title: "Straight into the odds", text: "Your real pity and guarantee go straight into the odds, and the pull advisor prices the next copy with them.", icon: "M5 12h14m-5-5l5 5-5 5" },
 ];
 
 /** the pools the odds simulator models (a featured 5★ with a 50/50, or always featured) */
@@ -199,8 +183,7 @@ const importOpen = ref(!player.value);
 watch(player, (p) => {
   if (!p) importOpen.value = true;
 });
-const confirmDelete = ref(false);
-const confirmReset = ref(false);
+const { confirm } = useConfirm();
 
 const modelAvg = modelAveragePity();
 
@@ -330,21 +313,26 @@ function downloadRaw(): void {
   if (text) download(`wuwa-convene-history-unreadable-${today()}.json`, text);
 }
 
-function closeConfirm(): void {
-  confirmDelete.value = false;
-  confirmReset.value = false;
-}
-
-function doDelete(): void {
+/** through the app's own dialog (a11y-08): it holds the focus, closes on Escape and gives the focus back */
+async function askDelete(): Promise<void> {
   const p = player.value;
-  if (p) removePlayer(p.playerId);
-  confirmDelete.value = false;
+  if (!p) return;
+  const yes = await confirm(
+    `Every stored pull for UID ${maskPlayerId(p.playerId)} is removed from this browser. Kuro still has the last six months; anything older is gone unless you exported a backup (in the same menu). The automatic backups this browser made before now still hold these pulls: delete those on the Backups page if they should go too.`,
+    { title: "Delete this Convene history?", confirmLabel: "Delete", variant: "error" },
+  );
+  if (!yes) return;
+  removePlayer(p.playerId);
   importOpen.value = false;
 }
 
-function doReset(): void {
-  resetUnreadable();
-  confirmReset.value = false;
+async function askReset(): Promise<void> {
+  const yes = await confirm("This version of the app cannot read the saved copy. Download it first if you might want it back. Resetting starts an empty history.", {
+    title: "Reset the saved history?",
+    confirmLabel: "Reset",
+    variant: "error",
+  });
+  if (yes) resetUnreadable();
 }
 </script>
 
