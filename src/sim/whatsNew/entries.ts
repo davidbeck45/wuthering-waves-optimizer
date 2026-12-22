@@ -52,10 +52,10 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   {
     id: "two-quick-changes",
     date: "2026-12-22",
-    title: "Two quick changes on Team rankings",
-    text: "Changing the Team Cost and then Matrix right after it could make the page work out over a thousand teams again, for 16 seconds or more. It waits for the ready-made answers now, which take a moment.",
-    where: "Tools+ menu › Team rankings",
-    link: "/rankings",
+    title: "Two quick changes on the Tier list",
+    text: "Changing the Team Cost and then turning Matrix on right after it could make the page work out over a thousand teams again, for 15 seconds or more. It waits for the ready-made answers now, which take a moment.",
+    where: "Tools+ menu › Tier list",
+    link: "/tier-list",
     tag: "fix",
   },
 

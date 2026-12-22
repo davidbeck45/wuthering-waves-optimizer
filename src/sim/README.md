@@ -8223,8 +8223,10 @@ everything below.
 Left as it is: Riley's Tier list draws its cards again every 250 ms while it solves.
 
 **Two passes at once (`rileySolveStore.ts`).** Riley's `loadShipped` marks a filter state's file as fetched before it has
-arrived. Press Team Cost, then Matrix right after it, and the second pass found nothing to wait for and no solve in hand, and
-worked out some 1,100 teams on the device (17 s here). The stand-in has the same exports with the two reads taking turns, and
-waits at most `WAIT_MS` for the one before. `skittlePageShims` (`rankings/vitePlugin.ts`) points Riley's own pages at it, as it
+arrived, so a second pass that wants the same file finds nothing to wait for and no solve in hand. The Tier list did that with
+two presses: with Matrix on it needs the plain solves too, so Team Cost and then Matrix right after it asked for one file twice
+and worked out 1,210 teams on the device (16 to 18 s here). Team rankings reads one file per state and stood within a second
+after the same two presses. The stand-in has the same exports with the two reads taking turns, and waits at most `WAIT_MS` for
+the one before. `skittlePageShims` (`rankings/vitePlugin.ts`) points Riley's own pages at it, as it
 does with `./pool.js`; the app's two controllers import it by name. `rileySolveStore.engine.test.ts` runs both against Riley's
 file: its first test says when the stand-in is no longer needed.

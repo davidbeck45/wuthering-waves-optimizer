@@ -1,9 +1,9 @@
 /**
  * Wuthering Tools+: Riley's `page/solvestore.ts` (the shipped solves, and those kept between visits) as the app runs it:
  * the same exports, with the reads taking turns. Riley's `loadShipped(f)` marks a filter state's file as fetched before it
- * has arrived. A second pass that starts while the file is still on its way (Team Cost and Matrix pressed one after the
- * other, or any second change on a phone's connection) is told there is nothing to wait for, finds no solve in hand and
- * works out every team here: about 1,100 of them, some 17 s on a desktop, for answers that arrive a moment later.
+ * has arrived. A second pass that wants the same file while it is still on its way is told there is nothing to wait for,
+ * finds no solve in hand and works out every team here. Two presses did it on the Tier list, Team Cost and then Matrix
+ * (with Matrix on it needs the plain solves too): 1,210 teams, some 17 s on a desktop, for answers that arrive a moment later.
  *
  * Here a pass waits for the reads begun before it, then asks Riley's: the file has arrived by then, or this read fetches it.
  * A read that hangs holds nobody for good: past WAIT_MS the pass goes on, and works out what it lacks, as Riley's does. A
