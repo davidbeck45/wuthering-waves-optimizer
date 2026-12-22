@@ -236,6 +236,12 @@ const leadStyle = computed(() => {
     font-size: 2rem;
   }
 }
+/* on a 360 px phone at 130 % the figure falls under the faces: it starts where they do */
+@media (max-width: 385px) {
+  .acc-hero__figure {
+    align-items: flex-start;
+  }
+}
 @media (min-width: 1024px) {
   .acc-hero {
     gap: 0.7rem;

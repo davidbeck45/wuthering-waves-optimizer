@@ -7,7 +7,7 @@
       v-if="!options.length"
       class="bh-empty"
       title="No builds yet"
-      text="Set a resonator up (a weapon or an echo), or bring your account back, and the versions of their builds show here."
+      text="Set a resonator up (a weapon or an echo), or bring your account back, and the versions of each build show here."
       account
       data-test-build-history-empty />
 

@@ -9,6 +9,9 @@ describe("/account?focus=", () => {
     expect(focusTarget("nobody-at-all", ["Chisa"]).open).toBeNull();
     expect(focusTarget("nobody-at-all", ["Chisa"]).note).toMatch(/is not in this browser's account\.$/);
   });
+  it("takes the name in small letters, as /kit/aemeath spells it", () => {
+    expect(focusTarget("aemeath", ["Chisa", "Aemeath"])).toEqual({ open: "Aemeath", note: "" });
+  });
   it("does nothing without the link, or before the account is read", () => {
     expect(focusTarget(undefined, ["Chisa"])).toEqual({ open: null, note: "" });
     expect(focusTarget(["Chisa"], ["Chisa"])).toEqual({ open: null, note: "" });

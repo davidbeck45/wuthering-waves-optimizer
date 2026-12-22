@@ -29,7 +29,7 @@
       <span class="bk-status__dot" aria-hidden="true"></span>
       <span>{{ line }}</span>
     </p>
-    <p v-if="stale" class="bk-muted" data-test-backup-why>{{ WHY_OUTSIDE_TEXT }}</p>
+    <p v-if="stale && !empty" class="bk-muted" data-test-backup-why>{{ WHY_OUTSIDE_TEXT }}</p>
     <p v-if="empty" class="bk-muted" data-test-backup-nothing>There is nothing to copy yet: no resonator set up, no echoes, no teams and no pulls.</p>
     <div v-else class="bk-actions">
       <button v-if="canShare" type="button" class="plus-btn" :class="{ 'plus-btn--primary': stale }" :disabled="busy" data-test-backup-share-now @click="share()">Share a copy</button>

@@ -221,7 +221,7 @@ export async function checkOwnEchoes(input: EchoCheckInput, deps: EchoCheckDeps,
       const spec = teamSpecOf(request, teams, characters);
       const slot = spec ? spec.characterIds.indexOf(id) : -1;
       if (!spec || slot < 0) {
-        skipped.push({ characterId: id, reason: "Their team is not in this browser's data any more." });
+        skipped.push({ characterId: id, reason: "The team is not in this browser's data any more." });
       } else {
         const plans = await plansFor(spec.characterIds);
         if (aborted()) break;

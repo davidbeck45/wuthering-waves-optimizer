@@ -139,18 +139,6 @@
   width: 100%;
   max-width: 26rem;
 }
-.bk-details summary {
-  cursor: pointer;
-  font-weight: 700;
-}
-.bk-details summary:focus-visible {
-  outline: 2px solid oklch(var(--p));
-  outline-offset: 3px;
-  border-radius: 0.3rem;
-}
-.bk-details p {
-  margin-top: 0.5rem;
-}
 
 @media (max-width: 639px) {
   .bk-card {

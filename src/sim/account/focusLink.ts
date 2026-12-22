@@ -5,6 +5,8 @@ import { characterShortName } from "../display/names";
 export function focusTarget(focus: unknown, cardIds: readonly string[]): { open: string | null; note: string } {
   // no card yet: the account is still being read, the same link is looked at again when it is in
   if (typeof focus !== "string" || !focus || !cardIds.length) return { open: null, note: "" };
-  if (cardIds.includes(focus)) return { open: focus, note: "" };
+  // a hand-written link may spell the name in small letters, as /kit/aemeath does
+  const open = cardIds.find((id) => id === focus) ?? cardIds.find((id) => id.toLowerCase() === focus.toLowerCase());
+  if (open) return { open, note: "" };
   return { open: null, note: `${characterShortName(focus) || "That resonator"} is not in this browser's account.` };
 }
