@@ -3,11 +3,11 @@
     <!-- consistency-01: the switch Account and My roster carry, so the third page of the three has it too. Not on a phone:
          there the bar is one row and the first screen belongs to the teams (the bottom bar and Tools+ reach the other two) -->
     <h1 v-if="compact" class="sr-only">Team rankings</h1>
-    <WorkStatus :busy="run.busy" :busy-text="isMine ? 'Working out the teams at your account' : 'Working out the teams'" :done-text="run.teams === null ? 'Team ready' : `${run.teams} teams listed`" />
+    <WorkStatus :busy="run.busy" :busy-text="isMine ? 'Working out the teams at your account' : 'Working out the teams'" :done-text="run.failed ? '' : run.teams === null ? 'Team ready' : `${run.teams} teams listed`" />
     <PlusPageHeader v-if="!compact" title="Team rankings" class="wt-rank-head">
       <template #nav><PageGroupTabs current="rankings" /></template>
       <template #actions>
-        <RunStatus :state="run.busy ? 'working' : 'fresh'" busy-verb="Working out teams" :done="solving?.done" :total="solving?.total" :text="run.busy ? null : run.teams === null ? 'Up to date' : `${run.teams} teams, up to date`" />
+        <RunStatus :state="run.busy ? 'working' : run.failed ? 'failed' : 'fresh'" busy-verb="Working out teams" :done="solving?.done" :total="solving?.total" :text="run.busy || run.failed ? null : run.teams === null ? 'Up to date' : `${run.teams} teams, up to date`" />
         <button type="button" class="plus-btn" :disabled="syncing" :title="syncTitle" data-test-rankings-sync @click="sync">
           <span v-if="syncing" class="plus-spin" aria-hidden="true"></span>
           {{ syncing ? "Syncing…" : "Sync my teams" }}

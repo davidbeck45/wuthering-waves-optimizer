@@ -44,6 +44,9 @@ export const rileyTeamMode = shallowRef<"dpr" | "dps">("dpr");
  *  own look stays hidden on these pages (rileyPages.css) unless it carries an error. */
 export interface RileyRun { state: "working" | "fresh" | "failed"; done: number | null; total: number | null }
 export const rileyRun = shallowRef<RileyRun>({ state: "working", done: null, total: null });
+/** Why the page in front could not start (its engine or page files did not arrive): the page says so with a way on. It
+ *  said "Working out teams" for good. null while it stands. */
+export const rileyFailed = shallowRef<unknown>(null);
 /** Roster value's answer (rosterAnswer.ts), after each redraw; null before the first table. */
 export const rosterAnswer = shallowRef<RosterAnswer | null>(null);
 let watchQueued = false;
@@ -58,7 +61,7 @@ function publishRun(): void {
   const page = current ? pages.get(current) : undefined;
   if (!page) return;
   const drawn = !!page.app.querySelector(".tcard, input[data-name]");
-  const failed = !!overlay?.querySelector(".loading-error:not([hidden])") && !overlay.hidden;
+  const failed = !!rileyFailed.value || (!!overlay?.querySelector(".loading-error:not([hidden])") && !overlay.hidden);
   const count = /^([\d,]+) \/ ([\d,]+)$/.exec(overlay?.querySelector(".progress-count")?.textContent?.trim() ?? "");
   const n = (t: string | undefined): number | null => (t ? Number(t.replace(/,/g, "")) : null);
   const working = !failed && (!overlay || !overlay.hidden || !drawn);
@@ -235,6 +238,7 @@ async function loadShared(page: Page): Promise<void> {
   if (!shared) await importForPage(page.root, async () => { if (!shared) await importShared(page); });
 }
 async function importShared(page: Page): Promise<void> {
+  ownOverlay?.remove(); // a first try whose files did not arrive left its own
   // a `#loading` for his loading.ts to take, in case it has not been imported yet (a first visit here)
   const holder = document.createElement("div");
   holder.innerHTML = OVERLAY;
@@ -430,8 +434,19 @@ function onValueClick(e: Event): void {
   if ((e.target as Element).closest?.(".resetlink")) afterTicks();
 }
 
-/** Mount `kind` into `host`; the account the app holds now. */
+/** Mount `kind` into `host`; the account the app holds now. Called again after a failure, it tries again. */
 export async function mountRileyPage(kind: RileyPageKind, host: HTMLElement, r: Router, acct: AccountRegistration | null): Promise<void> {
+  rileyFailed.value = null;
+  try {
+    await showPage(kind, host, r, acct);
+  } catch (err) {
+    console.error(err);
+    if (current !== kind) return;
+    rileyFailed.value = err ?? new Error("unknown");
+    publishRun();
+  }
+}
+async function showPage(kind: RileyPageKind, host: HTMLElement, r: Router, acct: AccountRegistration | null): Promise<void> {
   router = r;
   current = kind;
   lastAccount = acct?.key ? acct : null;

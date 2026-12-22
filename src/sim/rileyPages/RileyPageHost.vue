@@ -9,6 +9,8 @@
     </PlusPageHeader>
     <WorkStatus :busy="run.state === 'working'" busy-text="Working out the teams" :done-text="run.state === 'failed' ? '' : `${title} is ready`" />
 
+    <WorkFailed v-if="failed" :what="title" :error="failed" data-test-riley-failed @again="open()" />
+
     <div ref="controls" class="wt-riley-controls">
       <SegControl
         v-if="hasAccount"
@@ -36,13 +38,13 @@
       Your own sequences, weapons and refinements. Anyone not set up runs at S0 with R1, except 4-stars and Rover forms at
       S6<template v-if="cost?.freeS2.length"> and {{ cost.freeS2.join(", ") }} at S2</template>.
     </p>
-    <slot name="extra" />
+    <slot v-if="!failed" name="extra" />
     <SegControl v-if="views.length" v-model="view" block class="wt-riley-views" :options="viewOptions" :label="viewsLabel" data-test-riley-views />
-    <slot name="answer" :view="view" :busy="run.state === 'working'" />
+    <slot v-if="!failed" name="answer" :view="view" :busy="run.state === 'working'" />
     <!-- the table's cards carry a figure and a tag and no word: what they are, read where the table is -->
     <p v-if="$slots['table-key'] && !boardOn" class="wt-riley-note wt-riley-table-key" data-test-riley-table-key><slot name="table-key" /></p>
     <div ref="host" class="wt-riley-host" :class="{ 'is-working': run.state === 'working' }" :data-wt-view="view"></div>
-    <slot v-if="boardOn" name="board" :view="view" />
+    <slot v-if="boardOn && !failed" name="board" :view="view" />
     <div class="wt-riley-credit">
       <NextLinks :links="next" />
       <Fold card data-test-riley-about>
@@ -71,8 +73,9 @@ import NextLinks, { type NextLink } from "../ui/NextLinks.vue";
 import PlusPageHeader from "../ui/PlusPageHeader.vue";
 import RunStatus from "../ui/RunStatus.vue";
 import SegControl from "../ui/SegControl.vue";
+import WorkFailed from "../ui/WorkFailed.vue";
 import {
-  chooseMine, mountRileyPage, onCostState, onRileyPageLocation, rileyRun, unmountRileyPage, updateRileyPageAccount, type CostState, type RileyPageKind,
+  chooseMine, mountRileyPage, onCostState, onRileyPageLocation, rileyFailed, rileyRun, unmountRileyPage, updateRileyPageAccount, type CostState, type RileyPageKind,
 } from "./controller";
 import "../skittle.css";
 import "../skittle-theme.css";
@@ -87,6 +90,7 @@ const view = ref(0);
 const cost = ref<CostState | null>(null);
 onCostState((s) => { cost.value = s; });
 const run = rileyRun;
+const failed = rileyFailed;
 /** both read before Riley's engine is in, so the switch and its line stand in their place from the first draw and nothing
  *  under them moves (perf-09, perf-12); the switch waits until there is something to switch */
 const hasAccount = computed(() => (cost.value ? cost.value.hasAccount : !!registration.value.key));
@@ -142,9 +146,10 @@ const registration = computed(() => {
   return { entries, key: accountKeyOf(entries) };
 });
 
-onMounted(() => {
+function open(): void {
   if (host.value) void mountRileyPage(props.kind, host.value, router, registration.value);
-});
+}
+onMounted(open);
 watch(() => registration.value.key, () => updateRileyPageAccount(registration.value));
 watch(() => route.hash, () => onRileyPageLocation(props.kind));
 onBeforeUnmount(() => {

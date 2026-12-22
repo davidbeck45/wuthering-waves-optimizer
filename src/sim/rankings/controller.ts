@@ -750,7 +750,9 @@ export const rankingsCards = shallowRef<CardsView | null>(null);
 /** Whether a pass is still working and how many teams the list holds, at every width (`rankingsCards` is a phone's, or
  *  an empty desktop list's): the state in the page's header (RankingsAccountBar.vue). `teams` is null while the list
  *  behind an open team is of another account or build and waits for Back to be drawn again: its count is no answer. */
-export const rankingsRun = shallowRef<{ busy: boolean; teams: number | null }>({ busy: true, teams: 0 });
+export const rankingsRun = shallowRef<{ busy: boolean; teams: number | null; failed?: boolean }>({ busy: true, teams: 0 });
+/** The loading box stands with an error on it: the header says so too, where it went on saying "Working out teams" */
+const runFailed = (): boolean => !!overlay && !overlay.hidden && !!overlay.querySelector(".loading-error:not([hidden])");
 
 /** A phone's list face (2026-12-01, David: "a toggle to see the old view as well"): the cards, or his own grid as a phone
  *  drew it before the cards came (it scrolls sideways; a Slot heading opens that member's Personal DPR column). The
@@ -817,7 +819,8 @@ function cardsPass(): void {
   const phone = !!phoneMedia?.matches;
   const busy = refreshing > 0;
   const teams = renderedKey && tableStale ? null : rows.length;
-  if (rankingsRun.value.busy !== busy || rankingsRun.value.teams !== teams) rankingsRun.value = { busy, teams };
+  const failed = !busy && runFailed();
+  if (rankingsRun.value.busy !== busy || rankingsRun.value.teams !== teams || !!rankingsRun.value.failed !== failed) rankingsRun.value = { busy, teams, failed };
   // a phone trades his grid for the cards, or (the Table face) keeps his grid with the cards' heading above it; a
   // desktop keeps the grid and only borrows the host for the empty state his grid lacks (no team matches, or nothing
   // set up at My account)
@@ -1830,6 +1833,7 @@ async function boot(): Promise<void> {
 
 /** His loading.ts `showError` (the overlay's error box); before his modules load, the same box by hand. */
 function showBootError(err: unknown): void {
+  rankingsRun.value = { busy: false, teams: null, failed: true };
   if (mods) { mods.loading.showError(err); return; }
   console.error(err);
   const box = overlay.querySelector<HTMLElement>(".loading-error");
@@ -1942,6 +1946,7 @@ export async function mountRankings(host: HTMLElement, r: Router, builds: BuildR
   phoneMedia.addEventListener("change", onPhoneChange);
   observeRenders();
   if (solvesAhead()) workerPool();
+  if (!booted) rankingsRun.value = { busy: true, teams: 0 };
   try {
     if (!mods) mods = await importForPage(root, async () => mods ?? loadModules());
     adoptLiveOverlay();
