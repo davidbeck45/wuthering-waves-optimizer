@@ -42,6 +42,9 @@ export const valueCache = createValueCache<WeaponValueResult>(
   "weaponValue",
 );
 
+/** how often rows scored during a run are put on the list */
+const LAND_EVERY_MS = 1000;
+
 export function useWeaponValueData() {
   const characterStore = useCharacterStore();
   const inventoryStore = useInventoryStore();
@@ -157,6 +160,8 @@ export function useWeaponValueData() {
     result.value = null;
     liveRows.value = [];
     status.value = { ...idle(), state: "scoring", label: "starting" };
+    const landed: CharacterWeaponValue[] = [];
+    let landedAt = 0;
     try {
       const out = await weaponValue(data.characters, data.echoes, data.teams, base, {
         autoTeamBuffs: autoTeamBuffs.value,
@@ -164,7 +169,12 @@ export function useWeaponValueData() {
         onProgress: (p, row) => {
           if (gen !== generation) return;
           status.value = { ...status.value, done: p.done, total: p.total, label: p.label };
-          if (row) liveRows.value = [...(liveRows.value ?? []), row];
+          // rows land together, at most once a second: each landing sorts the list again and moves it (perf-13)
+          if (row) landed.push(row);
+          if (landed.length && Date.now() - landedAt >= LAND_EVERY_MS) {
+            liveRows.value = [...(liveRows.value ?? []), ...landed.splice(0)];
+            landedAt = Date.now();
+          }
         },
       });
       if (gen !== generation || out.cancelled) return;

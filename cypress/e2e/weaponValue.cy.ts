@@ -75,7 +75,7 @@ describe("weapon value", () => {
   it("charts every set-up character's signature and opens a row on every option", () => {
     cy.viewport(1440, 900);
     cy.visit("/weapons", seed());
-    cy.get("[data-test-weapons-source]").should("contain.text", "this browser");
+    cy.get("[data-test-weapons-source]").invoke("text").should("match", /^Scor(ing|ed)/);
     cy.get('[data-test-weapons-row="Ciaccona"]', { timeout: 120000 }).should("have.attr", "data-kind", "swap");
     cy.get("[data-test-weapons-progress]", { timeout: 120000 }).should("not.exist");
     cy.get("[data-test-weapons-row]").should("have.length", 3);

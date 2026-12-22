@@ -35,7 +35,7 @@
             <template v-else>
               Selector list for {{ current.version }}, last checked {{ POOLS.checked }} ·
               <a :href="current.sourceUrl" target="_blank" rel="noopener noreferrer" class="link" :title="current.source">source</a>
-              <span v-if="!current.verified" class="sc-warn"> · reported by players — check the pick in game</span>
+              <span v-if="!current.verified" class="sc-warn"> · reported by players: check the pick in game</span>
             </template>
           </p>
         </div>
@@ -59,7 +59,7 @@
           class="sc-item"
           :class="{ 'sc-item--off': excluded.has(k) }"
           :aria-pressed="!excluded.has(k)"
-          :title="excluded.has(k) ? 'Left out — click to include' : 'Included — click to leave out (not in your selector)'"
+          :title="excluded.has(k) ? 'Left out. Press to include.' : 'Included. Press to leave it out (not in your selector).'"
           :data-test-weapons-pool-item="k"
           @click="toggleItem(k)">
           <WeaponIcon v-if="current.kind === 'weapon'" :weapon-key="k" :size="20" title="" />
@@ -99,7 +99,7 @@
             {{ resonatorRows ? "Rank again" : `Rank ${included.length} option${included.length === 1 ? "" : "s"}` }}
           </button>
           <span class="sc-run__text">
-            {{ !ranking ? "Waiting for your roster ranking…" : resonatorRows ? `Ranked ${ago(resonatorComputedAt ?? "")}${savedAt ? " (saved in this browser)" : restored ? " (kept for this tab)" : ""}` : "wuwa_calc solves every team each option can join at your account — about a second per option, more for a first run." }}
+            {{ !ranking ? "Waiting for your roster ranking…" : resonatorRows ? `Ranked ${ago(resonatorComputedAt ?? "")}${savedAt ? " (saved in this browser)" : restored ? " (kept for this tab)" : ""}` : "wuwa_calc solves every team each option can join at your account: about a second per option, more for a first run." }}
           </span>
         </template>
         <span v-if="runError" class="sc-run__error" role="alert">{{ runError }}</span>
@@ -206,7 +206,7 @@
             </div>
             <div v-if="r.dupe" class="sc-detail__block">
               <span class="sc-detail__label">Dupe value · this app's engine</span>
-              <span class="sc-detail__text">{{ r.dupe.from }} → {{ r.dupe.to }}: own {{ pctFine(r.dupe.own) }}, team {{ r.dupe.team !== null ? pctFine(r.dupe.team) : `— (${r.dupe.note ?? "no team figure"})` }}</span>
+              <span class="sc-detail__text">{{ r.dupe.from }} → {{ r.dupe.to }}: own {{ pctFine(r.dupe.own) }}, team {{ r.dupe.team !== null ? pctFine(r.dupe.team) : `none (${r.dupe.note ?? "no team figure"})` }}</span>
             </div>
             <div class="sc-detail__actions">
               <RouterLink :to="{ path: '/rankings', hash: rankingsHashFor(r) }" class="btn btn-xs" :data-test-weapons-pick-rankings="r.key">
@@ -222,13 +222,13 @@
         <summary>How this is worked out</summary>
         <ul v-if="current.kind === 'resonator'">
           <li><b>Team uplift</b> (wuwa_calc DPS at your account, the "My account" tier): for every main DPS the option's teams serve, the best team with them against the best team that main DPS can field today. The largest rise is shown.</li>
-          <li><b>New teams</b>: teams in wuwa_calc's list that only this option makes fieldable (everyone else owned — a 4★ or Rover always is), with their best DPS. An option you don't own runs at <b>S0 on wuwa_calc's best non-signature weapon</b> for them, never the signature.</li>
-          <li><b>Dupe value</b> (this app's engine): one more copy of an owned, set-up option — the next sequence on their best rotation and their strongest team, as on My account.</li>
+          <li><b>New teams</b>: teams in wuwa_calc's list that only this option makes fieldable (everyone else owned; a 4★ or Rover always is), with their best DPS. An option you don't own runs at <b>S0 on wuwa_calc's best non-signature weapon</b> for them, never the signature.</li>
+          <li><b>Dupe value</b> (this app's calculator): one more copy of an owned, set-up option, so the next sequence on their best rotation and their strongest team, as on My account.</li>
           <li>The two engines never mix in one number: DPS figures are wuwa_calc's, % figures from damage are this app's.</li>
         </ul>
         <ul v-else>
-          <li>Read off the Signatures tab: for every set-up character of the weapon's type, the weapon at R1 (a new copy) — or, for one already wearing it, the next refinement (the dupe).</li>
-          <li><b>Team uplift</b>: the best gain on a strongest-team figure (own damage where no team figure exists), passives at full stacks. <b>Best own gain</b>: the largest rise on someone's own rotation — a healer's damage can jump while their team barely moves.</li>
+          <li>Read off the Signatures tab: for every set-up character of the weapon's type, the weapon at R1 (a new copy), or, for one already wearing it, the next refinement (the dupe).</li>
+          <li><b>Team uplift</b>: the best gain on a strongest-team figure (own damage where no team figure exists), passives at full stacks. <b>Best own gain</b>: the largest rise on someone's own rotation. A healer's damage can jump while their team barely moves.</li>
           <li>The app has no weapon inventory: "worn by" lists the copies your characters wear.</li>
         </ul>
       </details>

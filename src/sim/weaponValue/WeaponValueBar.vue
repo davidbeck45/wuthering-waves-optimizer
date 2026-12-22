@@ -131,12 +131,12 @@ const asSetText = computed(() => {
 });
 const trackNote = computed(() => {
   const b = props.bar;
-  if (b.head && b.head.value === null) return b.note ? `No team figure — ${b.note}` : "No figure in this scope";
+  if (b.head && b.head.value === null) return b.note ? `No team figure: ${b.note}` : "No figure in this scope";
   if (b.kind === "error") return b.note ?? "Could not be scored";
   if (b.kind === "maxed") return b.alt && b.alt.value !== null ? `Nothing to add · best other weapon ${pctFine(b.alt.value)}` : "Nothing to add";
   if (b.alt && b.alt.value !== null) return `${b.alt.option.label}: ${pctFine(b.alt.value)}`;
   // no signature and no team figure for the alternatives either (e.g. a Rover form in no team you can field)
-  if (props.scope === "team" && b.row.teamNote) return `No team figure — ${b.row.teamNote}`;
+  if (props.scope === "team" && b.row.teamNote) return `No team figure: ${b.row.teamNote}`;
   return "";
 });
 
@@ -149,7 +149,7 @@ const chips = computed(() => {
 
 const rowTitle = computed(() => {
   const b = props.bar;
-  const lines = [`${b.name} — ${heldLabel.value}`];
+  const lines = [`${b.name}: ${heldLabel.value}`];
   if (b.head?.option) {
     lines.push(`${b.head.option.label}: own ${pctFine(b.head.option.gain)}${b.head.option.low ? ` (stats only ${pctFine(b.head.option.low.gain)})` : ""}, team ${b.head.option.team ? pctFine(b.head.option.team.gain) : "—"}`);
   }

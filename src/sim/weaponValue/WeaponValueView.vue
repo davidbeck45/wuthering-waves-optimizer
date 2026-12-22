@@ -1,44 +1,24 @@
 <template>
   <Nav cur-page="weapons" :disable-mobile-nav="true"></Nav>
   <div class="plus-page wv-page" data-test-weapons>
-    <PlusPageHeader title="Weapon value" intro="What each signature, standard 5★ and 4★ weapon is worth on your own builds and teams — every set-up character at once, scored by this app's engine on their best rotation (enemy level 100 · 20% RES).">
-      <template #badge>
-        <!-- nothing to score, nothing to call "Saved" (gear-more-18) -->
-        <span v-if="setUpCount" class="wv-source" :data-state="sourceState" data-test-weapons-source title="Read from this browser's saved data. Nothing leaves the device.">
-          <span class="wv-source__dot" aria-hidden="true"></span>
-          <span>{{ sourceLabel.split(" · ")[0] }}<span class="max-sm:hidden"> · this browser</span></span>
-        </span>
-      </template>
+    <PlusPageHeader title="Weapon value" intro="What the next weapon or refinement adds to each of your resonators.">
       <template #nav>
-        <div class="wv-tabs" role="tablist" aria-label="Weapon value views">
-          <button
-            v-for="t in TABS"
-            :key="t.key"
-            type="button"
-            role="tab"
-            class="wv-tabs__item"
-            :class="{ 'wv-tabs__item--on': prefs.tab === t.key }"
-            :aria-selected="prefs.tab === t.key"
-            :data-test-weapons-tab="t.key"
-            @click="setTab(t.key)">
-            {{ t.label }}
-          </button>
-        </div>
+        <SegControl :model-value="prefs.tab" label="Weapon value views" :options="tabOptions" @update:model-value="setTab($event as WeaponPrefs['tab'])" />
       </template>
-      <template #actions>
-        <button
-          v-if="setUpCount"
-          type="button"
-          class="wv-refresh"
-          :disabled="busy"
-          :title="busy ? 'Scoring…' : 'Score everything again from the data as saved'"
-          data-test-weapons-recompute
-          @click="refresh(true)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-4" :class="{ 'wv-spin': busy }" aria-hidden="true">
-            <path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-          <span class="max-sm:hidden">{{ busy ? "Scoring…" : SCORE_AGAIN }}</span>
-        </button>
+      <template v-if="setUpCount" #actions>
+        <!-- nothing to score, nothing to call saved (gear-more-18) -->
+        <RunStatus
+          :state="runState"
+          verb="Scored"
+          :busy-verb="status.state === 'ranking' ? 'Ranking your roster:' : 'Scoring'"
+          :done="status.done"
+          :total="status.total"
+          :at="result ? Date.parse(result.computedAt) : null"
+          :again="SCORE_AGAIN"
+          again-title="Score everything again from the account as saved"
+          :state-attrs="{ 'data-test-weapons-source': '' }"
+          :again-attrs="{ 'data-test-weapons-recompute': '' }"
+          @again="refresh(true)" />
       </template>
     </PlusPageHeader>
 
@@ -49,23 +29,23 @@
     </section>
 
     <template v-else>
-      <div v-if="status.state === 'error'" role="alert" class="alert alert-error text-sm mb-3" data-test-weapons-error>
-        <span>The roster could not be scored: {{ status.error }}</span>
-        <button type="button" class="btn btn-sm" @click="refresh(true)">{{ TRY_AGAIN }}</button>
-      </div>
-      <div v-if="partial" role="status" class="alert alert-warning text-left text-sm mb-3" data-test-weapons-partial>{{ PARTIAL_RANKING_TEXT }}</div>
+      <Notice v-if="status.state === 'error'" tone="error" title="Your roster could not be scored" :summary="status.error ?? undefined" role="alert" class="mb-3" data-test-weapons-error>
+        <template #actions><button type="button" class="plus-btn" @click="refresh(true)">{{ TRY_AGAIN }}</button></template>
+      </Notice>
+      <Notice v-if="partial" tone="warn" :title="PARTIAL_RANKING_TEXT" role="status" class="mb-3" data-test-weapons-partial />
 
       <!-- ===================================================================== signatures -->
       <section v-show="prefs.tab === 'signatures'" class="wv-sig" data-test-weapons-signatures>
         <div class="wv-kpis" data-test-weapons-kpis>
           <div class="wv-kpi wv-kpi--hero">
-            <span class="wv-kpi__label">Biggest signature gain · {{ scopeWord }}</span>
+            <span class="wv-kpi__label">Adds most to your account, {{ scopeWord }}</span>
             <span v-if="kpis.top" class="wv-kpi__body">
               <CharacterAvatar :id="kpis.top.id" :size="32" dot title="" />
               <span class="wv-kpi__text">
                 <span class="wv-kpi__value wv-up">{{ pctFine(kpis.top.value) }}</span>
                 <span class="wv-kpi__sub">{{ characterShortName(kpis.top.id) }} · {{ kpis.top.label }}</span>
               </span>
+              <button type="button" class="plus-btn wv-kpi__go" data-test-weapons-top-open @click="showRow(kpis.top.id)">Compare weapons</button>
             </span>
             <!-- the shape of the figure it waits for (an avatar's room, the figure, a line under it): the tile kept one
                  line until the first row was in, then grew and pushed the page down (batch 21 audit, perf-04) -->
@@ -76,10 +56,10 @@
                 <span class="wv-kpi__sub">once a character is scored</span>
               </span>
             </span>
-            <span v-else class="wv-kpi__value wv-kpi__value--muted">—</span>
+            <span v-else class="wv-kpi__sub">Nothing left to add</span>
           </div>
           <div class="wv-kpi">
-            <span class="wv-kpi__label">Best next refinement · {{ scopeWord }}</span>
+            <span class="wv-kpi__label">Best next refinement, {{ scopeWord }}</span>
             <span v-if="kpis.topRefine" class="wv-kpi__body">
               <CharacterAvatar :id="kpis.topRefine.id" :size="32" dot title="" />
               <span class="wv-kpi__text">
@@ -96,7 +76,7 @@
                 <span class="wv-kpi__sub">once a character is scored</span>
               </span>
             </span>
-            <span v-else class="wv-kpi__value wv-kpi__value--muted">—</span>
+            <span v-else class="wv-kpi__sub">Nothing left to add</span>
           </div>
           <!-- while scoring: "…" until a row is in (it read "0 held · 0 at R5 · 0 not held" for seconds), then "so far" -->
           <div class="wv-kpi" data-test-weapons-kpi-signatures>
@@ -110,8 +90,8 @@
               <span class="wv-kpi__sub">{{ kpis.maxed }} at R5 · {{ kpis.missing }} not held</span>
             </template>
           </div>
-          <div class="wv-kpi">
-            <span class="wv-kpi__label">Characters scored</span>
+          <div class="wv-kpi wv-kpi--scored">
+            <span class="wv-kpi__label">Resonators scored</span>
             <span v-if="waiting && !rows.length" class="wv-kpi__value wv-kpi__value--muted" data-test-weapons-kpi-scored>…<span class="wv-kpi__of"> / {{ setUpCount }}</span></span>
             <span v-else class="wv-kpi__value" data-test-weapons-kpi-scored>{{ rows.length }}<span v-if="rows.length < setUpCount" class="wv-kpi__of"> / {{ setUpCount }}</span></span>
             <span class="wv-kpi__sub">{{ status.state === "ranking" ? "ranking your roster first" : notSetUp.length ? `${notSetUp.length} more ${notSetUp.length === 1 ? "has" : "have"} no weapon yet` : "every character with a weapon" }}</span>
@@ -120,11 +100,7 @@
 
         <div class="wv-toolbar">
           <div class="wv-toolbar__inline">
-            <div class="wv-seg" role="group" aria-label="Measure">
-              <button v-for="s in SCOPES" :key="s.key" type="button" class="wv-seg__btn" :class="{ 'wv-seg__btn--on': prefs.scope === s.key }" :aria-pressed="prefs.scope === s.key" :title="s.title" :data-test-weapons-scope="s.key" @click="prefs.scope = s.key">
-                {{ s.label }}
-              </button>
-            </div>
+            <SegControl v-model="prefs.scope" label="Measure" :options="scopeOptions" />
             <div class="wv-filters" role="group" aria-label="Show">
               <button v-for="f in FILTERS" :key="f.key" type="button" class="wv-chipbtn" :class="{ 'wv-chipbtn--on': prefs.filter === f.key }" :aria-pressed="prefs.filter === f.key" :data-test-weapons-filter="f.key" @click="prefs.filter = f.key">
                 {{ f.label }}<span v-if="!waiting || rows.length" class="wv-chipbtn__n">{{ counts[f.key] }}</span>
@@ -155,12 +131,12 @@
         <WorkStatus :busy="running" busy-text="Scoring your weapons" :done-text="status.state === 'error' ? '' : 'Finished scoring your weapons'" />
         <div v-if="running" class="wv-progress" data-test-weapons-progress>
           <span class="wv-progress__track"><span :style="{ width: `${progressPct}%` }"></span></span>
-          <span class="wv-progress__text">{{ progressText }}</span>
+          <span class="sr-only">{{ progressText }}</span>
         </div>
 
         <div class="wv-chart" :style="{ '--wv-cols': COLS }" data-test-weapons-chart>
           <div class="wv-chart__head" aria-hidden="true">
-            <span>Character</span>
+            <span>Resonator</span>
             <span>Signature</span>
             <span class="wv-axis">
               <span v-for="t in axisLines" :key="t" class="wv-axis__tick" :style="{ left: `${at(t, axis)}%` }">{{ t === 0 ? "0" : pctFine(t).replace(".0%", "%") }}</span>
@@ -189,32 +165,38 @@
               <li v-for="id in notSetUp" :key="`ns-${id}`" class="wv-notsetup" :data-test-weapons-not-set-up-row="id">
                 <CharacterAvatar :id="id" :size="32" title="" />
                 <span class="wv-notsetup__name">{{ characterShortName(id) }}</span>
-                <span class="wv-notsetup__text">Not set up — equip a weapon in the calculator to score them</span>
-                <button type="button" class="btn btn-xs btn-ghost" @click="toCalculator(id)">Open</button>
+                <span class="wv-notsetup__text">Not set up. Give them a weapon in the calculator to score them.</span>
+                <button type="button" class="plus-btn" @click="toCalculator(id)">Open</button>
               </li>
             </template>
           </ol>
           <p v-if="!running && !shownBars.length && rows.length" class="wv-none" data-test-weapons-none>Nobody matches this filter.</p>
         </div>
 
-        <details class="wv-help">
-          <summary>How these are worked out</summary>
-          <ul>
-            <li><b>Own</b>: the character's average damage per rotation on the best rotation the roster ranking found for them (the same as Roster rankings and My account), with only the weapon changed.</li>
-            <li><b>Team</b>: their strongest team you can field (your saved teams and the presets, every member armed), re-run the way the rankings run it — so a support's team-buff signature lifts the carry it buffs. A teammate whose Team Buffs panel you set by hand is scored as if you ticked the new weapon's buff there (and unticked the old one's).</li>
-            <li><b>A weapon they don't hold</b> is a bracket: the bar has every passive at full stacks; the whisker ends at its stats alone (every passive off). Team figures use full stacks. <b>Their own weapon</b> refined is one number, on their passive settings.</li>
-            <li><b>Standard 5★</b>: the Standard Weapon Convene's ten, at R1. <b>Best 4★</b>: every 4★ of the type at R5, the best kept — check you own it.</li>
-            <li>Numbers are this app's engine, never wuwa_calc's DPS. Dual-mode kits are scored in the mode their build is saved in.</li>
-          </ul>
-        </details>
-        <p v-if="result" class="wv-foot" :data-saved-result="status.savedAt ?? undefined">
-          Scored {{ new Date(result.computedAt).toLocaleString() }}<span v-if="savedNote.text" :title="savedNote.title"> ({{ savedNote.text }})</span>{{ !savedNote.text && status.restored ? " (kept for this tab)" : "" }} · {{ result.rows.length }} characters
-          <span v-if="unscoredCount || result.errors.length" class="wv-foot__warn" :title="result.errors.join('\n')" data-test-weapons-errors>· {{ unscoredCount ? `${unscoredCount} could not be scored` : `${result.errors.length} team${result.errors.length === 1 ? "" : "s"} could not be scored` }}</span>
-          · enemy level 100, 20% RES ·
-          tier lists elsewhere are generic; these are your builds. Guides:
-          <a href="https://www.prydwen.gg/wuthering-waves/characters" target="_blank" rel="noopener noreferrer" class="link">Prydwen ↗</a>
+        <p v-if="result && (unscoredCount || result.errors.length)" class="wv-foot__warn" :title="result.errors.join('\n')" data-test-weapons-errors>
+          {{ unscoredCount ? `${unscoredCount} could not be scored` : `${result.errors.length} team${result.errors.length === 1 ? "" : "s"} could not be scored` }}
         </p>
-      </section>
+        <Fold card class="wv-help">
+          <ul>
+            <li><b>Own</b>: average damage per rotation on the best rotation Roster rankings found for them, with only the weapon changed.</li>
+            <li>
+              <b>Team</b>: the same on the strongest team you can field, so a support's weapon counts through the main DPS it buffs. Where you set a teammate's Team Buffs by hand, the new
+              weapon's buff counts as switched on and the old one's as off.
+            </li>
+            <li>
+              <b>A weapon they don't hold</b> is a range: the bar has every passive at full stacks, the thin line ends at the weapon's stats alone. Team figures use full stacks. A refinement
+              of <b>their own weapon</b> is one number, on your passive settings.
+            </li>
+            <li><b>Standard 5★</b>: the Standard Weapon Convene's ten, at R1. <b>Best 4★</b>: the best 4★ of their type at R5; check that you own it.</li>
+            <li>The figures are {{ OWN_ENGINE }}'s, not wuwa_calc's DPS, against a level 100 enemy with 20% RES. A resonator with two modes is scored in the mode their build is saved in.</li>
+          </ul>
+          <p v-if="result" class="wv-foot" :data-saved-result="status.savedAt ?? undefined">
+            Scored {{ new Date(result.computedAt).toLocaleString() }}<span v-if="savedNote.text" :title="savedNote.title"> ({{ savedNote.text }})</span>{{ !savedNote.text && status.restored ? " (kept for this tab)" : "" }} ·
+            {{ result.rows.length }} resonators · guides on
+            <a href="https://www.prydwen.gg/wuthering-waves/characters" target="_blank" rel="noopener noreferrer" class="plus-link">Prydwen</a>
+          </p>
+        </Fold>
+        </section>
 
       <!-- ===================================================================== selector -->
       <SelectorChooser
@@ -275,7 +257,11 @@
 import { computed, defineAsyncComponent, onMounted, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import Nav from "../../components/navigation/Nav.vue";
+import Fold from "../ui/Fold.vue";
+import Notice from "../ui/Notice.vue";
 import PlusPageHeader from "../ui/PlusPageHeader.vue";
+import RunStatus, { type RunState } from "../ui/RunStatus.vue";
+import SegControl from "../ui/SegControl.vue";
 import { useDocumentTitle } from "../../composables/useDocumentTitle";
 import CharacterAvatar from "../display/CharacterAvatar.vue";
 import { characterShortName } from "../display/names";
@@ -284,7 +270,7 @@ import MyRankingsEmpty from "../myRankings/MyRankingsEmpty.vue";
 import { PARTIAL_RANKING_TEXT } from "../myRankings/rankingCache";
 import WeaponValueBar from "./WeaponValueBar.vue";
 import { useWeaponValueData } from "./useWeaponValueData";
-import { SCORE_AGAIN, TRY_AGAIN } from "../display/terms";
+import { OWN_ENGINE, SCORE_AGAIN, TRY_AGAIN } from "../display/terms";
 import { useSavedNote } from "../persist/useSavedNote";
 import { onAccountAdopted } from "../storage/crossTabSync";
 import { PREFS_KEY, at, axisOf, axisTicks, barModel, filterBars, filterCounts, kpisOf, pctFine, readPrefs, sortBars, unscored, type FilterKey, type Scope, type SortKey, type WeaponPrefs } from "./weaponValueView";
@@ -304,7 +290,7 @@ const TABS = [
   { key: "selector" as const, label: "Selector" },
 ];
 const SCOPES: Array<{ key: Scope; label: string; title: string }> = [
-  { key: "team", label: "Team", title: "Gain on the character's strongest team you can field — a support's weapon counts through the carry it buffs" },
+  { key: "team", label: "Team", title: "Gain on the character's strongest team you can field: a support's weapon counts through the main DPS it buffs" },
   { key: "own", label: "Own", title: "Gain on the character's own best rotation" },
 ];
 const SORTS: Array<{ key: SortKey; label: string; short: string }> = [
@@ -319,6 +305,8 @@ const FILTERS: Array<{ key: FilterKey; label: string }> = [
   { key: "held", label: "Refining" },
   { key: "done", label: "Maxed / none" },
 ];
+const tabOptions = TABS.map((t) => ({ value: t.key, label: t.label, attrs: { "data-test-weapons-tab": t.key } }));
+const scopeOptions = SCOPES.map((s) => ({ value: s.key, label: s.label, title: s.title, attrs: { "data-test-weapons-scope": s.key } }));
 const COLS = "minmax(11rem, 15rem) minmax(9rem, 13rem) minmax(0, 1fr) 6.5rem 1rem";
 
 const route = useRoute();
@@ -357,13 +345,18 @@ function setTab(tab: WeaponPrefs["tab"]): void {
 // ---- view model
 const bars = computed(() => rows.value.map((r) => barModel(r, prefs.scope)));
 const counts = computed(() => filterCounts(bars.value));
-const shownBars = computed(() => sortBars(filterBars(bars.value, prefs.filter), prefs.sort));
+// while a run goes on a new row takes the place of the first placeholder and nothing else moves; the list is sorted once,
+// when the run is over (perf-13)
+const shownBars = computed(() => {
+  const shown = filterBars(bars.value, prefs.filter);
+  return status.value.state === "scoring" ? shown : sortBars(shown, prefs.sort);
+});
 const axis = computed(() => axisOf(shownBars.value));
 const axisLines = computed(() => axisTicks(axis.value));
 const kpis = computed(() => kpisOf(bars.value));
 const notSetUp = computed(() => result.value?.notSetUp ?? Object.keys(characters.value ?? {}).filter((id) => !ownedKeys.value.includes(id)));
 const characterMap = computed<Record<string, Record<string, any>>>(() => characters.value ?? {});
-const scopeWord = computed(() => (prefs.scope === "team" ? "team" : "own"));
+const scopeWord = computed(() => (prefs.scope === "team" ? "in their team" : "on their own"));
 const unscoredCount = computed(() => unscored(result.value));
 
 const running = computed(() => status.value.state === "ranking" || status.value.state === "scoring");
@@ -382,13 +375,21 @@ const progressText = computed(() => {
   const s = status.value;
   return s.state === "ranking" ? `Ranking your roster · ${s.done} / ${s.total || "…"}` : `Scoring ${s.label} · ${s.done} / ${s.total}`;
 });
-const sourceState = computed(() => (waiting.value ? "scoring" : result.value ? "live" : "idle"));
-const sourceLabel = computed(() => (waiting.value ? "Scoring · this browser" : result.value ? "Live · this browser" : "Saved · this browser"));
+const runState = computed<RunState>(() => (waiting.value ? "working" : status.value.state === "error" ? "failed" : result.value ? "fresh" : "idle"));
 
 // ---- rows
 const openId = ref<string | null>(null);
 function toggle(id: string): void {
   openId.value = openId.value === id ? null : id;
+}
+/** open a resonator's row and bring it on screen (the answer tile's button) */
+function showRow(id: string): void {
+  prefs.filter = "all";
+  openId.value = id;
+  setTimeout(() => {
+    const el = document.querySelector(`[data-test-weapons-row="${CSS.escape(id)}"]`);
+    if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 96, behavior: scrollBehavior() });
+  }, 60);
 }
 function toCalculator(id: string): void {
   data.setActiveCharacter(id);
@@ -403,12 +404,7 @@ watch(
     if (!focus || focused === focus || !ready) return;
     focused = focus;
     prefs.tab = "signatures";
-    prefs.filter = "all";
-    openId.value = focus;
-    setTimeout(() => {
-      const el = document.querySelector(`[data-test-weapons-row="${CSS.escape(focus)}"]`);
-      if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 96, behavior: scrollBehavior() });
-    }, 60);
+    showRow(focus);
   },
   { immediate: true },
 );
@@ -428,93 +424,10 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.wv-source {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.15rem 0.6rem 0.15rem 0.5rem;
-  border-radius: 9999px;
-  font-size: 0.72rem;
-  font-weight: 600;
-  white-space: nowrap;
-  color: oklch(var(--bc) / 0.75);
-  background: oklch(var(--bc) / 0.06);
-  box-shadow: inset 0 0 0 1px oklch(var(--bc) / 0.08);
-}
-.wv-source__dot {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 9999px;
-  background: oklch(var(--bc) / 0.35);
-}
-.wv-source[data-state="live"] .wv-source__dot {
-  background: oklch(var(--su));
-  box-shadow: 0 0 0 3px oklch(var(--su) / 0.2);
-}
-.wv-source[data-state="scoring"] .wv-source__dot {
-  background: oklch(var(--in));
-  animation: wv-pulse 1s ease-in-out infinite;
-}
-@keyframes wv-pulse {
-  50% {
-    box-shadow: 0 0 0 5px oklch(var(--in) / 0.15);
-  }
-}
-.wv-tabs {
-  display: inline-flex;
-  padding: 0.2rem;
-  border-radius: 0.6rem;
-  background: oklch(var(--b2));
-  box-shadow: inset 0 0 0 1px oklch(var(--bc) / 0.07);
-}
-.wv-tabs__item {
-  padding: 0.3rem 0.85rem;
-  border-radius: 0.45rem;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: oklch(var(--bc) / 0.6);
-  white-space: nowrap;
-}
-.wv-tabs__item:hover {
-  color: oklch(var(--bc));
-}
-.wv-tabs__item--on,
-.wv-tabs__item--on:hover {
-  color: oklch(var(--pc));
-  background: oklch(var(--p));
-}
-.wv-refresh {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  margin-left: auto;
-  padding: 0.4rem 0.8rem;
-  border-radius: 0.6rem;
-  font-size: 0.8rem;
-  font-weight: 600;
-  background: oklch(var(--b2));
-  box-shadow: inset 0 0 0 1px oklch(var(--bc) / 0.1);
-}
-.wv-refresh:hover:not(:disabled) {
-  box-shadow: inset 0 0 0 1px oklch(var(--p) / 0.6);
-}
-.wv-refresh:disabled {
-  opacity: 0.6;
-  cursor: progress;
-}
-.wv-spin {
-  animation: wv-spin 1s linear infinite;
-}
-@keyframes wv-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 /* ---- KPI tiles */
 .wv-kpis {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: 2fr repeat(3, minmax(0, 1fr));
   gap: 0.75rem;
   margin-bottom: 1rem;
 }
@@ -532,17 +445,18 @@ onMounted(() => {
   background: linear-gradient(135deg, oklch(var(--su) / 0.12), oklch(var(--b2)) 70%);
 }
 .wv-kpi__label {
-  font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: oklch(var(--bc) / 0.55);
+  font-size: var(--plus-fs-small, 0.8rem);
+  font-weight: 600;
+  color: oklch(var(--bc) / 0.72);
 }
 .wv-kpi__body {
   display: flex;
   align-items: center;
   gap: 0.55rem;
   min-width: 0;
+}
+.wv-kpi__go {
+  margin-left: auto;
 }
 .wv-kpi__avatar-room {
   flex: none;
@@ -599,25 +513,6 @@ onMounted(() => {
 }
 .wv-toolbar__options {
   display: none;
-}
-.wv-seg {
-  display: inline-flex;
-  padding: 0.15rem;
-  border-radius: 0.55rem;
-  background: oklch(var(--b2));
-  box-shadow: inset 0 0 0 1px oklch(var(--bc) / 0.07);
-}
-.wv-seg__btn {
-  padding: 0.25rem 0.75rem;
-  border-radius: 0.4rem;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: oklch(var(--bc) / 0.6);
-}
-.wv-seg__btn--on {
-  color: oklch(var(--bc));
-  background: oklch(var(--b1));
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.15), inset 0 0 0 1px oklch(var(--bc) / 0.1);
 }
 .wv-filters {
   display: flex;
@@ -693,15 +588,17 @@ onMounted(() => {
 }
 
 /* ---- progress */
+/* a line along the chart's top edge: it takes no height, so nothing moves when a run starts or ends (perf-13); the
+   header's status has the count in words */
 .wv-progress {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin: 0.25rem 0 0.75rem;
+  position: relative;
+  z-index: 1;
+  height: 0;
 }
 .wv-progress__track {
-  flex: 0 0 12rem;
-  height: 0.35rem;
+  position: absolute;
+  inset: 0 0.75rem auto;
+  height: 0.2rem;
   border-radius: 9999px;
   background: oklch(var(--bc) / 0.1);
   overflow: hidden;
@@ -712,14 +609,6 @@ onMounted(() => {
   border-radius: inherit;
   background: oklch(var(--in));
   transition: width 0.25s;
-}
-.wv-progress__text {
-  font-size: 0.75rem;
-  color: oklch(var(--bc) / 0.6);
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 /* ---- the chart */
@@ -735,11 +624,9 @@ onMounted(() => {
   align-items: end;
   gap: 0.75rem;
   padding: 0.5rem 0.75rem 0.4rem;
-  font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: oklch(var(--bc) / 0.5);
+  font-size: var(--plus-fs-small, 0.8rem);
+  font-weight: 600;
+  color: oklch(var(--bc) / 0.72);
   border-bottom: 1px solid oklch(var(--bc) / 0.08);
 }
 .wv-axis {
@@ -761,8 +648,10 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
 }
+/* as tall as the closed row that takes its place, so the list does not move under it (perf-13) */
 .wv-skeleton {
   display: grid;
+  min-height: 3.7rem;
   grid-template-columns: 2.5rem minmax(0, 14rem) minmax(0, 1fr);
   align-items: center;
   gap: 0.75rem;
@@ -812,27 +701,25 @@ onMounted(() => {
 }
 .wv-help {
   margin-top: 1rem;
-  font-size: 0.78rem;
-  color: oklch(var(--bc) / 0.7);
-}
-.wv-help summary {
-  cursor: pointer;
-  font-weight: 600;
-  color: oklch(var(--bc) / 0.8);
 }
 .wv-help ul {
-  margin: 0.5rem 0 0 1.1rem;
+  max-width: 80ch;
+  margin-left: 1.1rem;
+  font-size: var(--plus-fs-small, 0.8rem);
+  line-height: 1.5;
   list-style: disc;
   display: flex;
   flex-direction: column;
   gap: 0.3rem;
 }
 .wv-foot {
-  margin-top: 1rem;
-  font-size: 0.72rem;
-  color: oklch(var(--bc) / 0.45);
+  margin-top: 0.75rem;
+  font-size: var(--plus-fs-small, 0.8rem);
+  color: oklch(var(--bc) / 0.7);
 }
 .wv-foot__warn {
+  margin-top: 0.75rem;
+  font-size: var(--plus-fs-small, 0.8rem);
   color: oklch(var(--wa));
   cursor: help;
 }
@@ -887,11 +774,9 @@ onMounted(() => {
   padding: 0.5rem 0 0.6rem;
 }
 .wv-sheet__label {
-  font-size: 0.65rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  color: oklch(var(--bc) / 0.55);
+  font-size: var(--plus-fs-small, 0.8rem);
+  font-weight: 600;
+  color: oklch(var(--bc) / 0.72);
   margin-bottom: 0.4rem;
 }
 .wv-sheet__seg {
@@ -947,18 +832,19 @@ onMounted(() => {
 }
 @media (max-width: 1100px) {
   .wv-kpis {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .wv-kpi--hero {
+    grid-column: 1 / -1;
   }
 }
 @media (max-width: 767px) {
-  .wv-tabs__item {
-    flex: 1 1 0;
-    text-align: center;
-  }
-  .wv-refresh {
-    padding: 0.4rem 0.55rem;
+  .wv-kpi__go,
+  .wv-kpi--scored {
+    display: none;
   }
   .wv-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.5rem;
     margin-bottom: 0.75rem;
   }
@@ -989,8 +875,8 @@ onMounted(() => {
   .wv-chart__head {
     display: none;
   }
-  .wv-progress__track {
-    flex-basis: 6rem;
+  .wv-skeleton {
+    min-height: 9.7rem;
   }
   .wv-notsetup__text {
     display: none;
