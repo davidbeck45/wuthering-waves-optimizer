@@ -9,7 +9,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { packerOf } from "./matrixPacker";
 import type { Packer, RosterEntry } from "./matrixPlan";
-import type { MatrixRunner } from "./matrixRun";
+import { PORTION, type MatrixRunner } from "./matrixRun";
 import { PREFS_KEY, emergencyOf, etaSeconds, planOptionsOf, readMatrixPrefs, useMatrix, type MatrixPrefs } from "./useMatrix";
 import { decodeMatrixPhase, type MatrixPhaseDetail } from "./matrixPhase";
 import phase9 from "./__fixtures__/matrixPhase9.json";
@@ -266,8 +266,9 @@ describe("a run that does not finish", () => {
   });
 
   it("goes on after a stop from the teams it had, and shows them strongest first while it works", async () => {
-    // 30 teams in portions of 12; the engine is held at the second portion
-    const many: RileyTeamInfo[] = Array.from({ length: 30 }, (_, i) => ({ key: `t${i + 10}`, members: [m("Heal", { vigor: 2 }), m("Sub A"), m(`Main ${i}`, { mainDps: true, free: true })] }));
+    // two portions and six teams more; the engine is held at the second portion
+    const total = PORTION * 2 + 6;
+    const many: RileyTeamInfo[] = Array.from({ length: total }, (_, i) => ({ key: `t${i + 10}`, members: [m("Heal", { vigor: 2 }), m("Sub A"), m(`Main ${i}`, { mainDps: true, free: true })] }));
     const asked: string[][] = [];
     let hold: Promise<void> | null = null;
     const slow: MatrixRunner = {
@@ -286,17 +287,17 @@ describe("a run that does not finish", () => {
     hold = new Promise<void>((r) => (release = r));
     const first = open({ runner: slow, packer });
     await vi.waitFor(() => expect(asked.length).toBe(2));
-    expect(first.page.progress.value).toMatchObject({ done: 12, total: 30 });
-    expect(first.page.soFar.value.length).toBe(12);
-    expect(first.page.soFar.value[0]!.teamKey).toBe("t21");
+    expect(first.page.progress.value).toMatchObject({ done: PORTION, total });
+    expect(first.page.soFar.value.length).toBe(PORTION);
+    expect(first.page.soFar.value[0]!.teamKey).toBe(`t${PORTION + 9}`);
     first.page.cancel();
     release();
     await nextTick();
     expect(first.page.running.value).toBe(false);
     await first.page.compute();
-    expect(asked.map((a) => a.length)).toEqual([12, 12, 12, 6]);
+    expect(asked.map((a) => a.length)).toEqual([PORTION, PORTION, PORTION, 6]);
     expect(asked[2]).toEqual(asked[1]); // the portion that was stopped, and never the first one again
-    expect(first.page.check.value!.scanned).toBe(30);
+    expect(first.page.check.value!.scanned).toBe(total);
     first.wrapper.unmount();
   });
 

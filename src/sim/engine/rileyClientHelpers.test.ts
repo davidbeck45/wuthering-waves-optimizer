@@ -27,9 +27,9 @@ class Solver implements WorkerLike {
     const ask = this.sent.find((m) => m.op === "teams")!;
     this.onmessage!({ data: { type: RILEY_MESSAGE, id: ask.id, ok: true, result: { teams: [] } } });
   }
-  /** answers the last part it was given */
-  answer(): void {
-    const part = this.sent.filter((m) => m.op === "solveMine").at(-1)!;
+  /** answers the last part it was given, or the one named by its place */
+  answer(at = -1): void {
+    const part = this.sent.filter((m) => m.op === "solveMine").at(at)!;
     part.teamKeys!.forEach((_, i) => this.onmessage!({ data: { type: RILEY_PROGRESS, id: part.id, done: i + 1, total: part.teamKeys!.length } }));
     this.onmessage!({ data: { type: RILEY_MESSAGE, id: part.id, ok: true, result: part.teamKeys!.map((teamKey) => ({ teamKey, by: solvers.indexOf(this) })) } });
   }
@@ -108,7 +108,27 @@ describe("a long list of teams is shared out", () => {
     void c.solveMine(list(20).map((k) => `other-${k}`));
     await flush();
     expect(solvers).toHaveLength(2);
-    expect(solvers[0]!.parts().at(-1)).toHaveLength(20);
+    expect(solvers[0]!.parts().at(-1)).toHaveLength(4);
+  });
+
+  it("a device with one solver works through a long list in parts too: another page's question waits for one part", async () => {
+    const c = await client(1);
+    const all = c.solveMine(list(10));
+    await flush();
+    expect(solvers).toHaveLength(1);
+    expect(solvers[0]!.parts()).toEqual([["t0", "t1", "t2", "t3"]]);
+    // asked by another page meanwhile: it stands behind the part being solved, not behind the list
+    const other = c.solveMine(["mine"]);
+    await flush();
+    solvers[0]!.answer(0);
+    await flush();
+    expect(solvers[0]!.parts().slice(1, 3)).toEqual([["mine"], ["t4", "t5", "t6", "t7"]]);
+    solvers[0]!.answer(1);
+    expect((await other).map((s) => s.teamKey)).toEqual(["mine"]);
+    solvers[0]!.answer(2);
+    await flush();
+    solvers[0]!.answer(3);
+    expect((await all).map((s) => s.teamKey)).toEqual(list(10));
   });
 
   it("a helper whose script would not load costs nothing", async () => {

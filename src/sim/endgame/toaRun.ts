@@ -265,8 +265,8 @@ export interface ToaMemory {
   timed: Map<string, FloorResult[]>;
 }
 export const newToaMemory = (): ToaMemory => ({ solves: new Map(), timed: new Map() });
-/** Teams solved per request: another page's question to the same worker waits for one portion. */
-const PORTION = 12;
+/** Teams solved per request, as the Matrix plan does (matrix/matrixRun.ts `PORTION`). */
+const PORTION = 48;
 
 /** Tries per team: a worker that crashed starts afresh on the next ask (rileyClient), so a second try usually works. */
 const TRIES = 2;

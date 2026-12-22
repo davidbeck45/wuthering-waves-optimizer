@@ -232,8 +232,9 @@ export function createRileyClient(options: RileyClientOptions = {}): RileyClient
 
   /** One `mine` solve per key, in the order asked. */
   function solveAll(keys: string[], opts: Extract<Body, { op: "solveMine" }>["opts"], signal?: AbortSignal, onProgress?: (done: number) => void): Promise<MineSolve[]> {
-    const width = noHelpers || keys.length < SHARE_FROM ? 1 : Math.min(solvers, Math.ceil(keys.length / SHARE_PART));
-    if (width < 2) return main.request<MineSolve[]>({ op: "solveMine", teamKeys: keys, opts }, signal, onProgress);
+    if (keys.length < SHARE_FROM) return main.request<MineSolve[]>({ op: "solveMine", teamKeys: keys, opts }, signal, onProgress);
+    // in parts also on a device with one solver: a page opened meanwhile then waits for one part, not for the whole list
+    const width = noHelpers ? 1 : Math.min(solvers, Math.ceil(keys.length / SHARE_PART));
     if (idle) clearTimeout(idle);
     idle = null;
     sharing++;

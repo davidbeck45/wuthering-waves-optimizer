@@ -79,8 +79,10 @@ export function poolsOf(roster: readonly RosterEntry[]): RosterEntry[] {
 }
 
 const STOPPED_KEPT = 6;
-/** Teams asked for at once: another page's question to the same worker waits for one portion (under half a second). */
-export const PORTION = 12;
+/** Teams asked for at once. The solvers share them in parts of four, and a page opened meanwhile waits for one part;
+ *  twelve at once kept three of the four solvers busy and all of them waiting at each end (472 teams on a phone-speed
+ *  CPU: 15 s, with 48 11 s). What a stop throws away is one portion, and the rileyClient remembers 200 answers. */
+export const PORTION = 48;
 
 /** The whole pass: his teams → the fieldable keys → one solve each with Matrix Buffs on → the candidates. `known` holds
  *  the solves an earlier run of the same key had finished (they are not asked for again) and takes the new ones. */
