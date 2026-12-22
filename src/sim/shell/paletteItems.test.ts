@@ -220,6 +220,12 @@ describe("rankPalette", () => {
   it("puts 'Ask Claude' first when nothing matches well, and leaves it out on request", () => {
     expect(rankPalette("why is my team lower than riley's?", items)[0]).toMatchObject({ group: "ask", title: "Ask Claude: why is my team lower than riley's?" });
     expect(rankPalette("zzzz qqq", items)[0].group).toBe("ask");
+    // a name with a letter left out: Enter opens it, and sends nothing to Claude
+    for (const [typed, title] of [["aemeth", "Aemeath"], ["wepon value", "Weapon value"], ["optimiser", "Optimizer"], ["import export", "Backup & restore"]]) {
+      const ranked = rankPalette(typed!, paletteItems(sources({ hasRoute: () => true })));
+      expect(ranked[0]!.title, typed).toBe(title);
+      expect(ranked.at(-1)!.group, typed).toBe("ask");
+    }
     expect(rankPalette("aem", items, { ask: false }).some((i) => i.group === "ask")).toBe(false);
   });
 });

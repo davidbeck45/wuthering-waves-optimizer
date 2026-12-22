@@ -72,7 +72,7 @@ const ICON = {
 
 /** Upstream's pages (the plus ones come from PLUS_PAGES). */
 export const CORE_PAGES: Array<{ path: string; title: string; description: string; keywords: string[]; icon: string }> = [
-  { path: "/", title: "Calculator", description: "Your active character's stats, damage and builds", keywords: ["home", "damage", "build", "stats", "optimizer", "echoes", "weapon"], icon: ICON.calculator },
+  { path: "/", title: "Calculator", description: "Your active character's stats, damage and builds", keywords: ["home", "damage calculator", "damage", "build", "stats", "optimizer", "echoes", "weapon"], icon: ICON.calculator },
   { path: "/inventory", title: "Inventory", description: "Every echo you own: filter, edit, import", keywords: ["echoes", "backpack", "fodder", "feed", "import"], icon: ICON.inventory },
   { path: "/convene", title: "Convene odds", description: "Pull odds and pity planning", keywords: ["gacha", "pull", "odds", "simulator", "wish", "chance"], icon: ICON.convene },
   { path: "/teams", title: "Team rotations", description: "Saved teams, their rotations and damage", keywords: ["team", "rotation", "party", "presets"], icon: ICON.teams },
@@ -89,13 +89,13 @@ export const SECTION_PAGES: Array<{ path: string; title: string; description: st
   { path: "/convene?tab=banners", title: "Convene banners", description: "Every released banner with countdowns and how long since each 5★ ran", keywords: ["banner", "rerun", "calendar", "schedule", "featured", "convene"], icon: ICON.convene },
   { path: "/convene?tab=advisor", title: "Pull advisor", description: "Which featured 5★ adds the most damage to your builds per 1,000 Astrite", keywords: ["who to pull", "worth it", "astrite", "advice", "convene", "banner"], icon: ICON.convene },
   { path: "/echo-lab?tab=sets", title: "Set lab", description: "Echo Lab: every Sonata layout on the echoes a character wears, own and team damage", keywords: ["best set", "which set", "sonata", "set bonus", "echo set", "compare sets", "echo lab"], icon: ICON.calculator },
-  { path: "/settings?section=backup-restore", title: "Backup & restore", description: "Save your characters, inventory and teams to a file, or load a backup", keywords: ["backup", "export", "import", "restore", "json", "transfer", "save"], icon: ICON.settings },
+  { path: "/settings?section=backup-restore", title: "Backup & restore", description: "Save your characters, inventory and teams to a file, or load a backup", keywords: ["import export", "export import", "backup", "export", "import", "restore", "json", "transfer", "save"], icon: ICON.settings },
   { path: "/settings?section=wavescan", title: "Import echoes from Wavescan", description: "Load your whole echo inventory from the Wavescan desktop scanner", keywords: ["wavescan", "scanner", "import echoes", "inventory", "echoes"], icon: ICON.settings },
   { path: "/build-team?mode=account", title: "Build my whole account", description: "Gear several teams at once from one echo inventory, no echo worn twice across them", keywords: ["account plan", "whole account", "all teams", "roster optimizer", "optimize account", "echoes", "build"], icon: ICON.teams },
   { path: "/settings?section=preferences", title: "Preferences", description: "Theme, layout and display settings", keywords: ["settings", "theme", "options"], icon: ICON.settings },
   { path: "/settings?section=labs", title: "Labs", description: "Experimental features you can switch on", keywords: ["experimental", "beta", "frame timing", "flags"], icon: ICON.settings },
   // the calculator's sections (`/?screen=`, calculatorScreen.ts; 2026-11-02 core audit L8: "optimizer" opened Character)
-  { path: "/?screen=optimizer", title: "Optimizer", description: "Calculator: the best echoes from your inventory for the active character's rotation", keywords: ["optimize", "best echoes", "loadout", "calculator"], icon: ICON.calculator },
+  { path: "/?screen=optimizer", title: "Optimizer", description: "Calculator: the best echoes from your inventory for the active character's rotation", keywords: ["optimize", "optimiser", "best echoes", "loadout", "calculator"], icon: ICON.calculator },
   { path: "/?screen=rotations", title: "Rotations", description: "Calculator: the active character's saved rotations, their damage and DPS", keywords: ["combo", "dps", "actions", "calculator"], icon: ICON.calculator },
   { path: "/?screen=build-card", title: "Build Card", description: "Calculator: a picture of the active character's build to share", keywords: ["share", "card", "image", "screenshot", "showcase"], icon: ICON.calculator },
   { path: "/?screen=echoes", title: "Equipped echoes", description: "Calculator: the five echoes on the active character, sets and Build Score", keywords: ["echoes", "sets", "main echo", "build score", "calculator"], icon: ICON.calculator },
@@ -232,6 +232,9 @@ const TITLE_READS = 0.78;
  *  as a keyword ("which set": the Echo Lab page, a keyword at 0.91, came before "Which set is best for this character?"
  *  at 0.86). One word stays with the keywords, which say what a bare word means. */
 const TITLE_BONUS = 0.1;
+/** a name with a letter left out scores from here up ("aemeth" 0.39, "camelya" 0.39, "wepon value" 0.41): its letters in
+ *  order and close together. Under it the letters are scattered and the match is chance. */
+const TYPO_READS = 0.36;
 
 export const looksLikeQuestion = (text: string): boolean => QUESTION.test(text.trim());
 
@@ -297,8 +300,8 @@ export function rankPalette(query: string, items: readonly PaletteItem[], option
     const ask: PaletteItem = { key: "ask", group: "ask", title: `Ask Claude: ${q}`, subtitle: "Answered from your account with the app's engine", icon: ICON.sparkle, run: { kind: "ask", question: q } };
     // Last whenever something here answers, a question too: "who to pull" and "how to play" name pages that answer them
     // for free, and Enter must not send them to an outside service (batch 31, journeys-10). First only when nothing
-    // matches well.
-    if (strong < 0.6) out.unshift(ask);
+    // matches well: a name with a letter left out still names its row.
+    if (strong < (looksLikeQuestion(q) ? 0.6 : TYPO_READS)) out.unshift(ask);
     else out.push(ask);
   }
   return out;
