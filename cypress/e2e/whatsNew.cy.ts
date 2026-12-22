@@ -51,7 +51,7 @@ describe("what's new on Tools+", () => {
       expect(dates, "release days, newest first").to.deep.eq([...dates].sort().reverse());
       expect(new Set(dates).size, "one group per day").to.eq(dates.length);
     });
-    cy.get("[data-test-whats-new-group]").first().find("h2").invoke("text").should("match", /\d{1,2} [A-Z][a-z]+ 20\d\d/);
+    cy.get("[data-test-whats-new-group]").first().find("h2").invoke("text").should("match", /[A-Z][a-z]+ \d{1,2}, 20\d\d/);
     cy.get("[data-test-whats-new-entry]").should("have.length.at.least", 20).each(($li) => {
       expect($li.find("h3").text().trim(), "a title").to.have.length.greaterThan(3);
       expect($li.find("[data-test-whats-new-where]").text(), "where it is").to.contain("Where");

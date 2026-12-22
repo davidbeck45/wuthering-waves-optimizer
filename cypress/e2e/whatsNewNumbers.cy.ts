@@ -136,7 +136,7 @@ describe("what moved in your numbers", () => {
     cy.clock(NOW, ["Date"]);
     cy.visit("/whats-new?tab=numbers", seed({ account: true, log: storedLog([logEntry(NOV_15, BUILD_A)]) }));
     cy.get("[data-test-numbers]").should("have.attr", "data-state", "first");
-    cy.get("[data-test-numbers-first]").should("contain.text", "Nothing to compare yet. This is the first record, taken on Nov 15").and("contain.text", "3 resonators and 2 teams");
+    cy.get("[data-test-numbers-first]").should("contain.text", "Nothing to compare yet. This is the first record, taken yesterday").and("contain.text", "3 resonators and 2 teams");
     cy.get("[data-test-numbers-move]").should("not.exist");
   });
 
@@ -172,7 +172,7 @@ describe("what moved in your numbers", () => {
     cy.get(row("wuwa_calc:Cartethyia · Ciaccona + Chisa")).find("[data-test-numbers-change]").should("contain.text", "+2.0%");
     // biggest change first
     cy.get("[data-test-numbers-move]").then(($rows) => expect([...$rows].map((r) => r.getAttribute("data-id"))).to.deep.eq(["Chisa", "team-mine", "wuwa_calc:Cartethyia · Ciaccona + Chisa"]));
-    cy.get("[data-test-numbers-basis]").should("contain.text", "this app's engine").and("contain.text", "level 100");
+    cy.get("[data-test-numbers-basis]").should("contain.text", "this site's calculator").and("contain.text", "level 100");
 
     // Why this number opens from the row
     cy.get(`${row("Chisa")} [data-test-why-number="Chisa"]`).click();
@@ -199,10 +199,10 @@ describe("what moved in your numbers", () => {
 
     // since 9 Nov: the import is in the stretch, said once at the top, and no row says "you"
     cy.get("[data-test-numbers-since] option").should("have.length", 2);
-    cy.get("[data-test-numbers-since] option").eq(1).invoke("text").should("match", /since\s+9 Nov/);
+    cy.get("[data-test-numbers-since] option").eq(1).invoke("text").should("match", /since\s+Nov 9/);
     cy.get("[data-test-numbers-since]").select(1);
     cy.get("[data-test-numbers-summary]").should("have.text", "3 figures moved, 2 did not.");
-    cy.get("[data-test-numbers-import]").should("have.length", 1).and("contain.text", "An import or a restored backup replaced your account on 12 Nov");
+    cy.get("[data-test-numbers-import]").should("have.length", 1).and("contain.text", "An import or a restored backup replaced your account on Nov 12");
     cy.get("[data-test-numbers-app-update]").should("have.length", 1);
     // her build differs AND the app was updated in the stretch: the row says both, it cannot split the move between them
     const TOO = " The app was updated between the two records too, so part of this may be the update.";
