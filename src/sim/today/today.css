@@ -298,9 +298,6 @@
 }
 
 @media (max-width: 767px) {
-  .today {
-    padding: 0.85rem 0.75rem 2.5rem;
-  }
   .td-row__sub {
     column-gap: 0.3rem;
   }

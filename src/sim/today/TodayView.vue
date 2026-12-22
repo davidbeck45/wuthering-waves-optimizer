@@ -3,19 +3,17 @@
   <div class="plus-page today" data-test-today>
     <PlusPageHeader title="Today" intro="The resets, your Waveplates and what ends soon, on your server's clock.">
       <template #actions>
-        <div class="td-head__tools">
-          <!-- the shared radio group (batch 21): the chosen clock is marked, arrow keys move, 44 px on a touch screen -->
-          <SegControl v-model="today.timeMode.value" label="Show times in" :options="TIME_MODES" data-test-today-time-mode />
-          <RunStatus
-            :state="feedState"
-            :text="feedText"
-            again="Check news"
-            again-title="Check Kuro's news now"
-            :disabled="today.newsLoading.value"
-            :state-attrs="{ 'data-test-today-feed': '' }"
-            :again-attrs="{ 'data-test-today-refresh': '', 'aria-label': 'Check Kuro\'s news now' }"
-            @again="today.refresh(true)" />
-        </div>
+        <!-- the shared radio group (batch 21): the chosen clock is marked, arrow keys move, 44 px on a touch screen -->
+        <SegControl v-model="today.timeMode.value" label="Show times in" :options="TIME_MODES" class="td-mode" data-test-today-time-mode />
+        <RunStatus
+          :state="feedState"
+          :text="feedText"
+          again="Check news"
+          again-title="Check Kuro's news now"
+          :disabled="today.newsLoading.value"
+          :state-attrs="{ 'data-test-today-feed': '' }"
+          :again-attrs="{ 'data-test-today-refresh': '', 'aria-label': 'Check Kuro\'s news now' }"
+          @again="today.refresh(true)" />
       </template>
     </PlusPageHeader>
 
@@ -196,12 +194,6 @@ const columns = computed(() => LAYOUTS[layout.value]);
   min-width: 0;
   max-width: 16rem;
 }
-.td-head__tools {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-}
 .td-grid {
   display: grid;
   gap: 1rem;
@@ -224,12 +216,8 @@ const columns = computed(() => LAYOUTS[layout.value]);
   margin-top: 1.25rem;
 }
 @media (max-width: 767px) {
-  .td-head__tools {
-    width: 100%;
-    justify-content: space-between;
-  }
   /* the time switch a finger's height on any phone, touch or not (phone.css gave the old .td-seg buttons 40 px) */
-  .td-head__tools :deep(.plus-seg__item) {
+  .td-mode :deep(.plus-seg__item) {
     min-height: max(40px, 2rem);
   }
   .td-grid,

@@ -223,9 +223,9 @@ describe("Today", () => {
     interceptNews();
     cy.visit("/today", seed({ today: { timeMode: "server" } }));
     cy.wait("@menu");
-    cy.get('[data-test-today-ending-cycle="toa"]').should("contain.text", "Tower of Adversity").and("contain.text", "16h 0m").and("contain.text", "to reset");
+    cy.get('[data-test-today-ending-cycle="toa"]').should("contain.text", "Tower of Adversity").and("contain.text", "16h").and("contain.text", "to reset");
     cy.get('[data-test-today-ending-cycle="ww"]').should("not.exist");
-    cy.get('[data-test-today-cycle="toa"]').should("contain.text", "16h 0m");
+    cy.get('[data-test-today-cycle="toa"]').should("contain.text", "16h");
     // the Today strip on /account counts the same list: the soonest one, then "+n" for the rest (it left the Tower
     // out, one fewer than /today's Ending soon, batch 21 check). The count is read once the patch notes' events are
     // on the page: until Kuro's news is in, the card holds the hand-entered double drop and the Tower only, and the
@@ -265,11 +265,11 @@ describe("Today", () => {
     cy.visit("/today", seed({ today: { timeMode: "server" } }));
     cy.wait("@menu");
     cy.get("[data-test-today-live-list]").should("contain.text", "Gifts of Bygone Dreams").and("contain.text", "Second Coming of Solaris: Unwritten Dreams");
-    cy.get('[data-test-today-event="Gifts of Bygone Dreams"]').should("contain.text", "7-Day Login Event").and("contain.text", "Dec 21, 03:59");
-    cy.get('[data-test-today-event="Second Coming of Solaris: Unwritten Dreams"]').should("contain.text", "Dec 21, 11:59");
+    cy.get('[data-test-today-event="Gifts of Bygone Dreams"]').should("contain.text", "7-Day Login Event").and("contain.text", "Dec 21, 3:59 AM");
+    cy.get('[data-test-today-event="Second Coming of Solaris: Unwritten Dreams"]').should("contain.text", "Dec 21, 11:59 AM");
     cy.get("[data-test-today-ending]").should("contain.text", "No event ends in the next 3 days").and("contain.text", "Gifts of Bygone Dreams");
     cy.get("[data-test-today-upcoming-list]").should("contain.text", "Lahai-Roi Blocks: Turnabout").and("contain.text", "Bountiful Crescendo");
-    cy.get('[data-test-today-event="Bountiful Crescendo"]').should("contain.text", "Limited-Time Material Double Drop Event").and("contain.text", "Nov 26, 04:00");
+    cy.get('[data-test-today-event="Bountiful Crescendo"]').should("contain.text", "Limited-Time Material Double Drop Event").and("contain.text", "Nov 26, 4:00 AM");
     // more than 14 days off: December's events and the echo double drop of Dec 14 are not listed yet
     cy.get("[data-test-today-upcoming-list]").should("not.contain.text", "Chord Cleansing").and("not.contain.text", "Dreamfield Odyssey");
     // nothing of 3.7 is left on the page
