@@ -19,6 +19,7 @@ import {
   decodeBannerCache,
   featuredRuns,
   isConveneNotice,
+  mergeBannerCaches,
   linkRecordsToBanners,
   liveBanners,
   loadBanners,
@@ -354,13 +355,47 @@ describe("hand-entered banners (data/bannerManual.json): the ones Kuro announced
     }
   });
 
+  it("4.0's first phase: Anna, Aemeath and Mornye from Kuro's text, the collab's rerun from the image post 5878", () => {
+    const now = Date.UTC(2026, 11, 22, 12);
+    const live = liveBanners(shipped(now), now);
+    expect(live.map((b) => [b.type, b.category, b.fiveStars.map((f) => f.key ?? `no key: ${f.name}`).join(), b.articleId, new Date(b.endMs).toISOString().slice(0, 10)]).sort()).toEqual([
+      ["resonator", "collab", "Lucy", 5878, "2027-02-01"],
+      ["resonator", "collab", "Rebecca", 5878, "2027-02-01"],
+      ["resonator", "featured", "Aemeath", 6027, "2027-01-14"],
+      ["resonator", "featured", "Anna", 6027, "2027-01-14"],
+      ["resonator", "featured", "Mornye", 6027, "2027-01-14"],
+      ["weapon", "collab", "SkullThrasher", 5878, "2027-02-01"],
+      ["weapon", "collab", "SpectralTrigger", 5878, "2027-02-01"],
+      ["weapon", "featured", "EverbrightPolestar", 6027, "2027-01-14"],
+      ["weapon", "featured", "NightmaresDesire", 6027, "2027-01-14"],
+      ["weapon", "featured", "StarfieldCalibrator", 6027, "2027-01-14"],
+    ]);
+    expect(live.flatMap((b) => b.fourStars).filter((f) => !f.key)).toEqual([]);
+    // released only: nothing of it a minute before the patch notes went up
+    const before = Date.UTC(2026, 11, 22, 1, 59);
+    expect(shipped(before).some((b) => b.articleId === 5878 || b.articleId === 6027)).toBe(false);
+    // the collab's first run is a run of its own, not this one's start
+    expect(shipped(now).filter((b) => b.fiveStars[0]!.name === "Lucy").map((b) => b.articleId).sort()).toEqual([4836, 5878]);
+  });
+
+  it("an empty reading of the image post, in the seed or in a browser's own cache, leaves its banners alone", () => {
+    const empty: BannerCache = { v: 1, fetchedAt: 5, articles: { "5878": { ...MANUAL_BANNERS.articles["5878"]!, banners: [] } } };
+    expect(mergeBannerCaches(SHIPPED_BANNERS, empty).articles["5878"]!.banners).toHaveLength(4);
+    expect(mergeBannerCaches(empty, SHIPPED_BANNERS).articles["5878"]!.banners).toHaveLength(4);
+    // a reading that has banners still replaces an older one
+    const newer: BannerCache = { ...empty, articles: { "5878": { ...MANUAL_BANNERS.articles["5878"]!, banners: MANUAL_BANNERS.articles["5878"]!.banners.slice(0, 1) } } };
+    expect(mergeBannerCaches(SHIPPED_BANNERS, newer).articles["5878"]!.banners).toHaveLength(1);
+  });
+
   it("keeps a hand-entered record apart from the generated seed, and folds it into Kuro's text notice of the same banner", () => {
     const generated = decodeBannerCache(JSON.stringify(seed))!;
     for (const [id, a] of Object.entries(MANUAL_BANNERS.articles)) {
       expect(a.id).toBe(Number(id));
-      expect(generated.articles[id], `no generated notice ${id}`).toBeUndefined();
-      // the refresh only ever fetches Convene notices, so it never writes over the image post's record
-      expect(isConveneNotice({ articleId: a.id, articleTitle: a.title })).toBe(false);
+      // the generator read no banner in it: the post is no Convene notice, or it is one made of images (5878), which
+      // a refresh fetches and reads as empty. Neither takes the hand-entered banners away
+      expect(generated.articles[id]?.banners ?? [], `no generated banner in ${id}`).toEqual([]);
+      if (!generated.articles[id]) expect(isConveneNotice({ articleId: a.id, articleTitle: a.title })).toBe(false);
+      expect(SHIPPED_BANNERS.articles[id]).toEqual(a);
       expect(a.published).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/);
       expect(a.banners.length).toBeGreaterThan(0);
       for (const b of a.banners) expect([b.fiveStars.length, b.fourStars.length, /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(b.end)]).toEqual([1, 3, true]);
@@ -375,7 +410,7 @@ describe("hand-entered banners (data/bannerManual.json): the ones Kuro announced
     expect(cards).toHaveLength(1);
     expect(cards[0]!.sourceIds).toEqual(["5736:0", "5990:0"]);
     // and the seed a first visit is handed is the two together, with the seed's release times
-    expect(Object.keys(SHIPPED_BANNERS.articles).length).toBe(Object.keys(generated.articles).length + Object.keys(MANUAL_BANNERS.articles).length);
+    expect(Object.keys(SHIPPED_BANNERS.articles).sort()).toEqual([...new Set([...Object.keys(generated.articles), ...Object.keys(MANUAL_BANNERS.articles)])].sort());
     expect(SHIPPED_BANNERS.releases).toEqual(generated.releases);
     expect(SHIPPED_BANNERS.fetchedAt).toBe(0);
   });

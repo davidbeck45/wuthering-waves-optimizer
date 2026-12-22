@@ -66,7 +66,12 @@
               </template>
             </div>
           </div>
-          <div v-if="m.endMs && !m.overdue" class="td-row__when">
+          <!-- Kuro dated this phase's opening after the update: until then the row counts down to it -->
+          <div v-if="m.opensLater" class="td-row__when" data-test-today-matrix-opens>
+            {{ fmtDuration(m.startMs! - t.now.value) }}
+            <small>to opening</small>
+          </div>
+          <div v-else-if="m.endMs && !m.overdue" class="td-row__when">
             ≈ {{ fmtDuration(m.endMs - t.now.value) }}
             <small>to reset</small>
           </div>
@@ -96,7 +101,7 @@
 <script setup lang="ts">
 import { computed, inject, toRaw } from "vue";
 import { RouterLink, useRouter } from "vue-router";
-import { fmtDate, fmtDuration } from "../format";
+import { fmtDate, fmtDuration, fmtWhen } from "../format";
 import { DAY_MS as DAY } from "../resets";
 import { sourceUrl } from "../rules";
 import { TODAY_KEY, type TodayModel } from "../useToday";
@@ -146,6 +151,7 @@ const nextVersion = computed<string | null>(() => {
 });
 const matrixLine = computed(() => {
   const v = m.value;
+  if (v.opensLater) return `Phase ${v.phaseNumber} opens ${fmtWhen(v.startMs!, t.now.value, mode.value, offset.value)} · the cycle runs through ${v.rule.toVersion}`;
   const date = v.endMs ? fmtDate(v.endMs, mode.value, offset.value) : null;
   const when = !date ? "Resets with the next version update" : nextVersion.value ? `Resets with the ${nextVersion.value} update, ≈ ${date}` : `Ends with version ${v.version}, ≈ ${date}`;
   return `${when} · ${v.lastPhase ? "the cycle's last phase" : `the cycle runs through ${v.rule.toVersion}`}`;

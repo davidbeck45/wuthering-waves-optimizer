@@ -98,7 +98,12 @@ const rows = computed<Row[]>(() => {
     out.push(row);
   }
   const m = t.matrix.value;
-  if (m.startMs && m.endMs) out.push(bar("matrix", "Endstate Matrix", "cycle", m.startMs, m.endMs, `Endstate Matrix phase ends ≈ ${when(m.endMs)}`, `≈ ${fmtDuration(m.endMs - t.now.value)}`));
+  if (m.startMs && m.endMs) {
+    const [title, text] = m.opensLater
+      ? [`Endstate Matrix phase opens ${when(m.startMs)}, ends ≈ ${when(m.endMs)}`, `opens in ${fmtDuration(m.startMs - t.now.value)}`]
+      : [`Endstate Matrix phase ends ≈ ${when(m.endMs)}`, `≈ ${fmtDuration(m.endMs - t.now.value)}`];
+    out.push(bar("matrix", "Endstate Matrix", "cycle", m.startMs, m.endMs, title, text));
+  }
   const events = [...t.buckets.value.endingSoon, ...t.buckets.value.live, ...t.buckets.value.upcoming].slice(0, MAX_EVENT_ROWS);
   for (const e of events) {
     const started = e.startMs <= t.now.value;

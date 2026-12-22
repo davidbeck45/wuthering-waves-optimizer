@@ -253,7 +253,7 @@ export interface MatrixCycleRule {
 }
 
 /** "3.7" → 307, the way /today counts a cycle's phases (today/useToday.ts `versionIndex`) */
-const versionIndex = (v: string): number => {
+export const versionIndex = (v: string): number => {
   const [a = 0, b = 0] = v.split(".").map(Number);
   return a * 100 + b;
 };
@@ -301,6 +301,13 @@ export function releasedVersion(releases: Record<string, string>, now: number, t
   return best;
 }
 
+/** `b` is the version after `a`: the next number, or the first of the next chapter (2.8 was followed by 3.0, 3.8 by 4.0) */
+const follows = (a: string, b: string): boolean => {
+  const [a1 = 0] = a.split(".").map(Number);
+  const [b1 = 0, b2 = 0] = b.split(".").map(Number);
+  return versionIndex(b) - versionIndex(a) === 1 || (b1 === a1 + 1 && b2 === 0);
+};
+
 /** a stated end (`YYYY-MM-DD`, Kuro's server time UTC+8) → the moment it ends: 04:00 that day (the 3.8 patch notes
  *  end the Matrix cycle at 2026-12-22 03:59, UTC+8). NaN for anything that is not a date. */
 export function statedEndMs(date: unknown): number {
@@ -325,8 +332,8 @@ export function versionFromRules(ends: Record<string, { date?: unknown }> | null
   for (let i = 1; i < rows.length; i++) {
     const before = rows[i - 1]!;
     const row = rows[i]!;
-    // the version before is the one just before it (3.7 → 3.8), and both ends are dates
-    if (versionIndex(row.v) - versionIndex(before.v) !== 1 || !Number.isFinite(before.end) || !Number.isFinite(row.end)) continue;
+    // the version before is the one just before it (3.7 → 3.8, 3.8 → 4.0), and both ends are dates
+    if (!follows(before.v, row.v) || !Number.isFinite(before.end) || !Number.isFinite(row.end)) continue;
     // the day after the version before ended, 00:00 UTC+8
     const from = before.end - 4 * 3_600_000 + 86_400_000;
     if (now >= from && now < row.end) return row.v;

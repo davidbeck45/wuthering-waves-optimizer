@@ -78,9 +78,10 @@ export function itemState(rule: ChecklistRule, tick: Tick | undefined, ctx: Chec
   return { rule, count, max: rule.max, done: count >= rule.max, resetsAt: period?.nextMs ?? null, resetsApprox: !!period?.approx };
 }
 
-/** the items to show: hidden ones out, the double-drop counter only while a double drop runs */
-export function visibleItems(rules: readonly ChecklistRule[], opts: { hidden: readonly string[]; doubleDropLive: boolean }): ChecklistRule[] {
-  return rules.filter((r) => !opts.hidden.includes(r.id) && (!r.doubleDropOnly || opts.doubleDropLive));
+/** the items to show: hidden ones out, the double-drop counter only while a double drop runs, the Matrix phase only
+ *  once it has opened (4.0's opens a week after the update) */
+export function visibleItems(rules: readonly ChecklistRule[], opts: { hidden: readonly string[]; doubleDropLive: boolean; matrixClosed?: boolean }): ChecklistRule[] {
+  return rules.filter((r) => !opts.hidden.includes(r.id) && (!r.doubleDropOnly || opts.doubleDropLive) && !(r.reset === "matrix" && opts.matrixClosed));
 }
 
 /** set an item's count (clamped to its cap) at `now` */

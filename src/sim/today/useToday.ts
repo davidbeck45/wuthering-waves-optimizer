@@ -8,7 +8,7 @@ import { loadBanners, wallClockMs, type BannerCache } from "../convene/banners";
 import { guessServerRegion, type ServerRegionId } from "../convene/prefs";
 import { useBannerFeed, useConvenePrefs, useLiveBanners } from "../convene/ui/useConvene";
 import { checklistSummary, itemState, setCount, visibleItems, type ChecklistContext } from "./checklist";
-import { bucketEvents, buildEventList, cyclesEndingSoon, compareVersions, doubleDropMath, doubleDropsAt, newestVersion, versionEndMs, type TimedEvent } from "./durations";
+import { bucketEvents, buildEventList, cyclesEndingSoon, compareVersions, doubleDropMath, doubleDropsAt, matrixOpensMs, matrixRuleFor, newestVersion, versionEndMs, type TimedEvent } from "./durations";
 import { fmtClock24, fmtDate } from "./format";
 import { buildIcs, type IcsEvent } from "./ics";
 import { loadNews, shareMenuFetch, type NewsFeed } from "./news";
@@ -138,6 +138,8 @@ interface VersionPhase {
   approx: boolean;
   /** Kuro stated the end (rules.versionEnds), not the 40-day estimate */
   stated: boolean;
+  /** the phase has not opened yet: `startMs` is still to come */
+  opensLater: boolean;
 }
 
 /** "3.7" → 307, so phases count across "3.9" → "3.10" */
@@ -234,16 +236,17 @@ export function useToday(opts: UseTodayOptions = {}) {
   );
   /** the cycles whose rewards reset within 3 days: "Ending soon" lists them under the events */
   const endingCycles = computed(() => cyclesEndingSoon(cycles.value, now.value));
-  /** the live version's start and (estimated) end — the Endstate Matrix phase */
+  /** the Endstate Matrix phase: from the live version's update (or the later opening Kuro dated) to its (estimated) end */
   const phase = computed<VersionPhase | null>(() => {
     const v = newest.value;
     const at = v ? releases.value[v] : undefined;
     if (!v || !at) return null;
-    return { startMs: wallClockMs(at, 8), endMs: versionEndMs(v, releases.value), approx: true, stated: !!RULES.versionEnds[v] };
+    const opens = matrixOpensMs(v, offsetHours.value);
+    return { startMs: opens ?? wallClockMs(at, 8), endMs: versionEndMs(v, releases.value), approx: true, stated: !!RULES.versionEnds[v], opensLater: opens != null && now.value < opens };
   });
   const matrix = computed(() => {
-    const m = RULES.matrix;
     const v = newest.value;
+    const m = matrixRuleFor(v);
     const inCycle = !!v && compareVersions(v, m.fromVersion) >= 0 && compareVersions(v, m.toVersion) <= 0;
     const p = phase.value;
     const phaseNumber = inCycle ? versionIndex(v!) - versionIndex(m.fromVersion) + 1 : null;
@@ -258,9 +261,11 @@ export function useToday(opts: UseTodayOptions = {}) {
       phaseName: matrixPhaseName(matrixPhases.value, m, phaseNumber, phases),
       lastPhase: inCycle && v === m.toVersion,
       startMs: p?.startMs ?? null,
+      /** Kuro dated this phase's opening after the version's update, and it has not come yet */
+      opensLater: inCycle && !!p?.opensLater,
       /** only a stated version end is shown as a date */
       endMs: p?.stated ? p.endMs : null,
-      progress: p?.stated && p.endMs ? progressOf(p.startMs, p.endMs, now.value) : null,
+      progress: p?.stated && p.endMs && !p.opensLater ? progressOf(p.startMs, p.endMs, now.value) : null,
       /** the stated version end has passed but no newer version is known yet (rules.json not refreshed): the phase has
        *  most likely rolled over in game */
       overdue: !!(p?.stated && p.endMs && now.value >= p.endMs),
@@ -295,7 +300,7 @@ export function useToday(opts: UseTodayOptions = {}) {
     cycles: Object.fromEntries(cycles.value.map((c) => [c.rule.id, c.window])),
   }));
   const checklist = computed(() =>
-    visibleItems(RULES.checklist, { hidden: state.value.hidden, doubleDropLive: liveDoubleDrops.value.length > 0 }).map((r) =>
+    visibleItems(RULES.checklist, { hidden: state.value.hidden, doubleDropLive: liveDoubleDrops.value.length > 0, matrixClosed: !!phase.value?.opensLater }).map((r) =>
       itemState(r, state.value.ticks[r.id], checklistCtx.value),
     ),
   );

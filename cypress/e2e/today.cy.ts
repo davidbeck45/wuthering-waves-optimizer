@@ -299,6 +299,35 @@ describe("Today", () => {
     cy.get('[data-test-today-check="double-claims"]').should("exist");
   });
 
+  /** version 4.0's second day: the update came 2026-12-22, its Endstate Matrix phase opens a week later (Kuro 5956) */
+  it("lists version 4.0's first week: Anna's banner, the events, and the Matrix row counting down to its opening", () => {
+    cy.clock(Date.UTC(2026, 11, 23, 4, 0), ["Date"]); // 2026-12-23 12:00 UTC+8
+    cy.readFile("src/sim/today/__fixtures__/patch40.json").then((patch40: { articleId: number; articleTitle: string; startTime: string }) => {
+      cy.readFile("src/sim/today/__fixtures__/kuroMenu.json").then((menu: unknown[]) =>
+        cy.intercept("GET", `${NEWS}/ArticleMenu.json`, { body: [...menu, { articleId: patch40.articleId, articleTitle: patch40.articleTitle, articleType: 58, startTime: patch40.startTime }] }).as("menu"),
+      );
+      cy.intercept("GET", `${NEWS}/article/*.json`, (req) => {
+        if (req.url.endsWith("/article/6037.json")) req.reply({ body: patch40 });
+        else req.reply({ statusCode: 404, body: "" });
+      });
+    });
+    cy.visit("/today", seed({ today: { timeMode: "server" } }));
+    cy.wait("@menu");
+    cy.get("[data-test-today-live-list]").should("contain.text", "Gifts of Wilderness").and("contain.text", "Square Up: Game of Fate").and("not.contain.text", "Gifts of Bygone Dreams");
+    cy.get("[data-test-today-upcoming-list]").should("contain.text", "Traces of the Past");
+    cy.get("[data-test-today-banners]").should("contain.text", "Anna").and("contain.text", "Nightmare's Desire").and("not.contain.text", "Lily");
+    // the phase is not open yet: the row says when, counts down to it, and claims no reset
+    cy.get('[data-test-today-cycle="matrix"]')
+      .should("contain.text", "Nightmare's End")
+      .and("contain.text", "Phase 1 opens")
+      .and("contain.text", "Dec 29, 4:00 AM")
+      .and("contain.text", "the cycle runs through 4.4")
+      .and("not.contain.text", "to reset");
+    cy.get("[data-test-today-matrix-opens]").invoke("text").should("match", /^\s*5d 16h\s+to opening\s*$/);
+    // and there is no run to tick off before it opens
+    cy.get('[data-test-today-check="matrix-phase"]').should("not.exist");
+  });
+
   it("fits a phone at 130 % text, and the account page carries the Today strip", () => {
     cy.clock(MONDAY_NOON, ["Date"]);
     interceptNews();

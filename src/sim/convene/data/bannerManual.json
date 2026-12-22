@@ -33,6 +33,59 @@
           "version": "3.8"
         }
       ]
+    },
+    "5878": {
+      "id": 5878,
+      "title": "Wuthering Waves x Cyberpunk: Edgerunners Collab Convene Rerun Overview",
+      "published": "2026-12-11 20:45:00",
+      "version": null,
+      "phase": null,
+      "banners": [
+        {
+          "title": "Dreaming Upon the Moon",
+          "category": "collab",
+          "type": "resonator",
+          "selectable": false,
+          "fiveStars": ["Lucy"],
+          "fourStars": ["Chixia", "Mortefi", "Lumi"],
+          "start": null,
+          "end": "2027-02-01 11:59",
+          "version": "4.0"
+        },
+        {
+          "title": "Rekindled Embers of Rage",
+          "category": "collab",
+          "type": "resonator",
+          "selectable": false,
+          "fiveStars": ["Rebecca"],
+          "fourStars": ["Chixia", "Mortefi", "Lumi"],
+          "start": null,
+          "end": "2027-02-01 11:59",
+          "version": "4.0"
+        },
+        {
+          "title": "Spectral Trigger",
+          "category": "collab",
+          "type": "weapon",
+          "selectable": false,
+          "fiveStars": ["Spectral Trigger"],
+          "fourStars": ["Discord", "Commando of Conviction", "Jinzhou Keeper"],
+          "start": null,
+          "end": "2027-02-01 11:59",
+          "version": "4.0"
+        },
+        {
+          "title": "Skull Thrasher",
+          "category": "collab",
+          "type": "weapon",
+          "selectable": false,
+          "fiveStars": ["Skull Thrasher"],
+          "fourStars": ["Discord", "Commando of Conviction", "Jinzhou Keeper"],
+          "start": null,
+          "end": "2027-02-01 11:59",
+          "version": "4.0"
+        }
+      ]
     }
   }
 }

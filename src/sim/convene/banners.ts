@@ -612,7 +612,9 @@ export function mergeBannerCaches(...caches: (BannerCache | null | undefined)[])
   for (const c of caches) {
     if (!c) continue;
     out.fetchedAt = Math.max(out.fetchedAt, c.fetchedAt);
-    Object.assign(out.articles, c.articles);
+    // a notice read as holding no banner (an image post: 5878, the collab's rerun) never takes away the ones another
+    // cache has for it: the hand-entered record, or a later, better reading
+    for (const [id, a] of Object.entries(c.articles)) if (a.banners.length || !out.articles[id]?.banners.length) out.articles[id] = a;
     out.releases = mergeReleases(out.releases, c.releases);
   }
   return out;

@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "checked": "2026-11-16",
+  "checked": "2026-12-22",
   "waveplates": {
     "max": 240,
     "regenMinutes": 6,
@@ -42,15 +42,29 @@
   ],
   "matrix": {
     "name": "Endstate Matrix",
-    "cycle": "Adversity Vanguard",
-    "cycleNumber": 2,
-    "fromVersion": "3.5",
-    "toVersion": "3.8",
-    "source": { "label": "Kuro: cycle 2 \"lasts from Version 3.5 to Version 3.8\"; phases reset with version updates", "articleId": 5150 }
+    "cycle": "Nightmare's End",
+    "cycleNumber": 3,
+    "fromVersion": "4.0",
+    "toVersion": "4.4",
+    "phaseOpens": {
+      "4.0": { "at": "2026-12-29 04:00", "note": "\"Duration of Nightmare's End's Phase 1: 2026-12-29 04:00 (server time) - Before Version 4.1 Update Maintenance\" (an image post)", "articleId": 5956 }
+    },
+    "source": { "label": "Kuro: cycle 3 \"lasts from Version 4.0 to Version 4.4\"; phases reset with version updates", "articleId": 5956 }
   },
+  "matrixBefore": [
+    {
+      "name": "Endstate Matrix",
+      "cycle": "Adversity Vanguard",
+      "cycleNumber": 2,
+      "fromVersion": "3.5",
+      "toVersion": "3.8",
+      "source": { "label": "Kuro: cycle 2 \"lasts from Version 3.5 to Version 3.8\"; phases reset with version updates", "articleId": 5150 }
+    }
+  ],
   "versionEnds": {
     "3.7": { "date": "2026-11-12", "note": "before the 3.8 update maintenance", "articleId": 5529 },
-    "3.8": { "date": "2026-12-22", "note": "\"2026-11-12, after update - 2026-12-22, before maintenance\" (an image post); the 3.8 patch notes (5783) end the Endstate Matrix cycle at 2026-12-22 03:59 (UTC+8)", "articleId": 5736 }
+    "3.8": { "date": "2026-12-22", "note": "\"2026-11-12, after update - 2026-12-22, before maintenance\" (an image post); the 3.8 patch notes (5783) end the Endstate Matrix cycle at 2026-12-22 03:59 (UTC+8)", "articleId": 5736 },
+    "4.0": { "date": "2027-02-02", "note": "\"2026-12-22, after update - 2027-02-02, before maintenance\" (an image post)", "articleId": 6015 }
   },
   "manualEvents": [
     {
@@ -82,6 +96,26 @@
       "articleId": 5736,
       "published": "2026-11-09 18:30:00",
       "note": "Kuro posted this one as an image (\"Update Content | Version 3.8\"); transcribed by hand"
+    },
+    {
+      "name": "Bountiful Crescendo",
+      "type": "Limited-Time Material Double Drop Event",
+      "start": "2027-01-07 04:00",
+      "end": "2027-01-14 03:59",
+      "tz": "server",
+      "articleId": 6015,
+      "published": "2026-12-19 18:00:00",
+      "note": "Kuro posted this one as an image (\"Update Content | Version 4.0\"); transcribed by hand"
+    },
+    {
+      "name": "Chord Cleansing",
+      "type": "Limited-Time Echo Double Drop Event",
+      "start": "2027-01-25 04:00",
+      "end": "2027-02-01 03:59",
+      "tz": "server",
+      "articleId": 6015,
+      "published": "2026-12-19 18:00:00",
+      "note": "Kuro posted this one as an image (\"Update Content | Version 4.0\"); transcribed by hand"
     }
   ],
   "doubleDrops": [

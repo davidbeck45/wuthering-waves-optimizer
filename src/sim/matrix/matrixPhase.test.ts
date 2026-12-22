@@ -278,6 +278,9 @@ describe("versionFromRules — the version the build knows to be live, from Kuro
     ["a row with no date at all", { "3.7": {}, "3.8": { date: "2026-12-22" } }, at(2026, 12, 7), null],
     ["an empty table", {}, at(2026, 12, 7), null],
     ["no table", null, at(2026, 12, 7), null],
+    ["the next chapter follows the last version before it (3.8 → 4.0)", { ...ends, "4.0": { date: "2027-02-02" } }, at(2026, 12, 23, 0, 0), "4.0"],
+    ["not yet on 4.0's own maintenance day", { ...ends, "4.0": { date: "2027-02-02" } }, at(2026, 12, 22, 23, 59), null],
+    ["a chapter that starts later than its first version says nothing (3.8 → 4.1)", { ...ends, "4.1": { date: "2027-02-02" } }, at(2026, 12, 23), null],
     ["a gap in the versions (3.6 → 3.8) says nothing", { "3.6": { date: "2026-10-01" }, "3.8": { date: "2026-12-22" } }, at(2026, 12, 7), null],
   ] as const)("%s", (_, table, now, want) => {
     expect(versionFromRules(table as Record<string, { date?: unknown }> | null, now)).toBe(want);

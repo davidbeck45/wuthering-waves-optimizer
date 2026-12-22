@@ -6,6 +6,7 @@
 import { describe, expect, it, vi } from "vitest";
 import patch37 from "./__fixtures__/patch37.json";
 import patch38 from "./__fixtures__/patch38.json";
+import patch40 from "./__fixtures__/patch40.json";
 import bannerSeed from "../convene/data/bannerSeed.json";
 import eventNotices from "./__fixtures__/eventNotices.json";
 import kuroMenu from "./__fixtures__/kuroMenu.json";
@@ -17,6 +18,8 @@ import {
   doubleDropMath,
   doubleDropsAt,
   kindOf,
+  matrixOpensMs,
+  matrixRuleFor,
   parseDuration,
   parseNewsArticle,
   versionEndMs,
@@ -333,7 +336,7 @@ describe("version 3.8: the patch notes (5783, __fixtures__/patch38.json, cut aft
       expect(m.end > m.start, m.name).toBe(true);
       expect(m.start.slice(0, 10) > m.published.slice(0, 10), m.name).toBe(true);
     }
-    expect(RULES.checked).toBe("2026-11-16");
+    expect(RULES.checked).toBe("2026-12-22");
   });
 
   it("has the stated end of the newest version the app's banner data knows as released, and was checked since its release", () => {
@@ -417,6 +420,60 @@ describe("waveplates", () => {
   it("cleans a typed entry", () => {
     expect(normalizeEntry({ value: -5.5, crystals: 9999, atMs: Number.NaN })).toEqual({ value: 0, crystals: 480, atMs: 0 });
     expect(normalizeEntry({ value: 12.9, crystals: 3.2, atMs: 5 })).toEqual({ value: 12, crystals: 3, atMs: 5 });
+  });
+});
+
+describe("version 4.0: the patch notes (6037, __fixtures__/patch40.json, the events alone) and Kuro's image posts 6015 and 5956", () => {
+  const releases40 = { "3.7": "2026-09-30 10:00:00", "3.8": "2026-11-12 10:00:00", "4.0": "2026-12-22 10:00:00" };
+
+  it("reads the six dated events; what stays for good and what names no end is no event", () => {
+    const notes40 = parseNewsArticle(patch40);
+    expect(notes40).toMatchObject({ kind: "patch-notes", version: "4.0", published: "2026-12-22 10:00:00" });
+    expect(notes40.events.map((e) => [e.name, e.type, e.start, e.end, e.version])).toEqual([
+      ["Square Up: Game of Fate", "Leisure Event", null, "2027-02-01 11:59", "4.0"],
+      ["Traces of the Past", "Leisure Event", "2026-12-31 04:00", "2027-01-14 03:59", null],
+      ["Sync Simulation", "Combat Event", "2027-01-14 10:00", "2027-02-01 03:59", null],
+      ["Beyond the Waves: Sierra Buffalo", "Featured Exploration Event", "2027-01-21 04:00", "2027-02-01 03:59", null],
+      ["Gifts of Wilderness", "7-Day Login Event", null, "2027-02-01 03:59", "4.0"],
+      ["Dream in the Shell", "Limited-Time Login Event", "2027-01-14 10:00", "2027-02-01 03:59", null],
+    ]);
+    // on the first day two run: both started with the update
+    const now = at(2026, 12, 22, 12, 0, 8);
+    const list = buildEventList([notes40], { offsetHours: -5, releases: releases40, now });
+    expect(list.filter((e) => e.startMs <= now && now <= e.endMs).map((e) => e.name).sort()).toEqual(["Gifts of Wilderness", "Square Up: Game of Fate"]);
+  });
+
+  it("ends 4.0 on 2027-02-02, and lists its two double drops once it is out", () => {
+    expect(versionEndMs("4.0", releases40)).toBe(at(2027, 2, 2, 4, 0, 8));
+    const rows = (now: number, releases: Record<string, string>) => buildEventList([], { offsetHours: -5, releases, now }).filter((e) => e.articleId === 6015);
+    // the evening before the update the post is up and 3.8 is the live version: nothing of 4.0 is listed
+    expect(rows(at(2026, 12, 21, 20, 0, 8), { "3.7": releases40["3.7"], "3.8": releases40["3.8"] })).toEqual([]);
+    const out = rows(at(2026, 12, 22, 12, 0, 8), releases40);
+    expect(out.map((e) => [e.name, e.kind, e.startMs, e.endMs])).toEqual([
+      ["Bountiful Crescendo", "double-drop", at(2027, 1, 7, 4, 0, -5), at(2027, 1, 14, 4, 0, -5) - 1],
+      ["Chord Cleansing", "double-drop", at(2027, 1, 25, 4, 0, -5), at(2027, 2, 1, 4, 0, -5) - 1],
+    ]);
+  });
+
+  it("reads each version by its own Endstate Matrix cycle, and an unknown one by the newest", () => {
+    const cycle = (v: string | null) => [matrixRuleFor(v).cycle, matrixRuleFor(v).cycleNumber];
+    for (const v of ["3.5", "3.7", "3.8"]) expect(cycle(v), v).toEqual(["Adversity Vanguard", 2]);
+    for (const v of ["4.0", "4.4", "4.5", "3.4", null]) expect(cycle(v), String(v)).toEqual(["Nightmare's End", 3]);
+  });
+
+  it("knows that 4.0's phase opens a week after the update, on the player's own server", () => {
+    expect(matrixOpensMs("4.0", 8)).toBe(at(2026, 12, 29, 4, 0, 8));
+    expect(matrixOpensMs("4.0", -5)).toBe(at(2026, 12, 29, 4, 0, -5));
+    for (const v of ["3.8", "4.1", null]) expect(matrixOpensMs(v, 8), String(v)).toBeNull();
+    const rules = { ...RULES, matrix: { ...RULES.matrix, phaseOpens: { "4.0": { at: "soon", note: "", articleId: 1 } } } } as TodayRules;
+    expect(matrixOpensMs("4.0", 8, rules)).toBeNull();
+  });
+
+  it("keeps the Matrix item off the checklist until its phase opens", () => {
+    const ids = (matrixClosed: boolean) => visibleItems(RULES.checklist, { hidden: [], doubleDropLive: false, matrixClosed }).map((r) => r.id);
+    expect(ids(true)).not.toContain("matrix-phase");
+    expect(ids(false)).toContain("matrix-phase");
+    expect(ids(false).length - ids(true).length).toBe(1);
   });
 });
 

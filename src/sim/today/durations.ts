@@ -14,7 +14,7 @@
 // Pure: no fetch, no storage, no clock.
 import { articleLines, releasedVersionOf, wallClockMs } from "../convene/banners";
 import { DAY_MS, MINUTE_MS, type CycleWindow } from "./resets";
-import { RULES, doubleDropRuleFor, type CycleRule, type DoubleDropRule, type ManualEventRule, type TodayRules } from "./rules";
+import { RULES, doubleDropRuleFor, type CycleRule, type DoubleDropRule, type ManualEventRule, type MatrixRule, type TodayRules } from "./rules";
 
 export type EventTz = "server" | "utc+8";
 export type EventKind = "combat" | "exploration" | "login" | "web" | "leisure" | "double-drop" | "other";
@@ -202,6 +202,19 @@ export function versionEndMs(version: string | null, releases: Record<string, st
   }
   const at = releases[version];
   return at ? wallClockMs(at, 8) + VERSION_SPAN_FALLBACK_MS : null;
+}
+
+/** the Endstate Matrix cycle a game version belongs to; the newest one when none does (or no version is known) */
+export function matrixRuleFor(version: string | null, rules: TodayRules = RULES): MatrixRule {
+  const holds = (m: MatrixRule): boolean => !!version && compareVersions(version, m.fromVersion) >= 0 && compareVersions(version, m.toVersion) <= 0;
+  return [rules.matrix, ...(rules.matrixBefore ?? [])].find(holds) ?? rules.matrix;
+}
+
+/** when a version's Matrix phase opens, where Kuro dated it later than the update itself; null when it opens with it */
+export function matrixOpensMs(version: string | null, offsetHours: number, rules: TodayRules = RULES): number | null {
+  const at = version ? matrixRuleFor(version, rules).phaseOpens?.[version]?.at : undefined;
+  const ms = at ? wallClockMs(at, offsetHours) : NaN;
+  return Number.isFinite(ms) ? ms : null;
 }
 
 export interface ResolveOptions {

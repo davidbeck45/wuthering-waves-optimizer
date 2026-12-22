@@ -43,6 +43,9 @@ export interface MatrixRule {
   cycleNumber: number;
   fromVersion: string;
   toVersion: string;
+  /** phases that open later than their version's update, by version: "YYYY-MM-DD HH:mm" on the server's clock
+   *  (4.0's opens a week after the update). A phase that is not named here opens with the update. */
+  phaseOpens?: Record<string, { at: string; note: string; articleId: number }>;
   source: RuleSource;
 }
 
@@ -97,7 +100,10 @@ export interface TodayRules {
   waveplates: WaveplateRules;
   resets: { hour: number; weekday: number; source: RuleSource };
   cycles: CycleRule[];
+  /** the newest cycle */
   matrix: MatrixRule;
+  /** the cycles before it: a browser whose news still name one of their versions is read by its own cycle */
+  matrixBefore?: MatrixRule[];
   versionEnds: Record<string, VersionEndRule>;
   manualEvents: ManualEventRule[];
   doubleDrops: DoubleDropRule[];

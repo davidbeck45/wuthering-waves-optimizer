@@ -7,7 +7,8 @@
 //                      the 4-stars, the Duration line. Released content only: a banner goes in once it has started.
 // The same rule as /today's hand-entered events (today/data/rules.json `manualEvents`): Kuro's text wins. A text
 // notice of the same banner (same kind, 5-star and dates) folds into one card in `buildBannerList`, and a generated
-// record with the same article id replaces the hand-entered one.
+// record with the same article id replaces the hand-entered one, unless its reading found no banner (a notice whose
+// banners are in the image only, like the collab reruns of 4.0): an empty record never takes a filled one away.
 import { mergeBannerCaches, type BannerCache } from "../banners";
 import manualFile from "./bannerManual.json";
 import seedFile from "./bannerSeed.json";

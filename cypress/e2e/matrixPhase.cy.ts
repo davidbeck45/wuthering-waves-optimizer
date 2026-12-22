@@ -194,8 +194,43 @@ describe("Matrix plan: the running phase from the game's data", () => {
     cy.get("[data-test-matrix-phase]").should("not.exist");
     cy.get("[data-test-matrix-phase-error]").should("not.exist");
     cy.get("[data-test-matrix-emergency]").should("have.value", "");
+    // 4.0 is live by then, and Kuro dated its first phase a week after the update: the page says when, in the player's
+    // own time (04:00 on the server is still December 29 in Chicago and in UTC)
+    cy.get("[data-test-matrix-phase-opens]").invoke("text").should("match", /^\s*Phase 1 of Nightmare's End opens .*Dec 29.* your time\. Its bosses, Matrix Buffs and Emergency Agent show here once it has\.\s*$/);
     cy.then(() => expect(asked, "requests to the feed").to.equal(0));
   });
+
+  /** the feed's answers for the first phase of the next cycle: its real row of the list, and phase 9's body under its
+   *  names (what the phase holds is the game's to show once it is open) */
+  const PHASE_10 = { Season: 10, Name: "S3 Phase 1", CycleName: "S3 Phase 1", SeasonId: 3, SeasonName: "Nightmare's End", EndVersion: "4.4", LevelIds: [19, 20] };
+  function feedUpWith10() {
+    cy.readFile("src/sim/gameData/__fixtures__/matrixPhases.json").then((body) =>
+      cy.intercept("GET", LIST, { body: [...body, { ...PHASE_10, LevelNames: ["Stability Accords", "Singularity Expansion"] }] }).as("list"),
+    );
+    cy.readFile("src/sim/matrix/__fixtures__/matrixPhase9.json").then((body) =>
+      cy.intercept("GET", "https://api-v2.encore.moe/api/en/dpmatrix/10", { body: { ...body, ...PHASE_10 } }).as("phase"),
+    );
+  }
+
+  for (const news of [true, false]) {
+    it(`the day after 4.0's first phase opened (2026-12-30), ${news ? "4.0 known from Kuro's news" : "with no news cache"}: the card of S3 Phase 1, and no opening line`, () => {
+      trapKuro();
+      feedUpWith10();
+      cy.clock().then((c) => c.restore());
+      cy.clock(Date.UTC(2026, 11, 30, 12), ["Date"]);
+      const s = seed({ news: false, extra: { Lucilla: { weapon: "StellarSymphony" } } });
+      cy.visit("/matrix", {
+        onBeforeLoad(win: Window) {
+          s.onBeforeLoad(win);
+          if (news) win.localStorage.setItem("wtplus:today:news:v1", JSON.stringify({ v: 1, fetchedAt: Date.UTC(2026, 11, 30, 11), articles: {}, releases: { ...RELEASES, "4.0": "2026-12-22 10:00:00" } }));
+        },
+      });
+      planned().get("[data-test-matrix-phase]", { timeout: 30000 }).should("exist");
+      cy.get("[data-test-matrix-phase-name]").should("have.text", "This phase: S3 Phase 1 · Nightmare's End");
+      cy.get("[data-test-matrix-phase-opens]").should("not.exist");
+      cy.get("[data-test-matrix-emergency-note]").should("have.text", "From the game's data for S3 Phase 1. Pick another, or None, to change it.");
+    });
+  }
 
   it("at the end of the cycle (2026-12-22 04:00 UTC+8) with the phase held and the feed down: no card, no filled-in agent", () => {
     // first visit inside the phase fills the cache with the list and phase 9
