@@ -32,7 +32,7 @@
           <td class="py-1 pl-1 text-right sm:pl-2">
             <!-- the chips follow the plan headlined under the table (planChips): its re-rolled lines, numbered, and its locks -->
             <span v-if="line.chip === 'reroll'" class="el-chip el-chip--reroll max-sm:px-1.5" :title="`Re-roll this line (${ordinal(line.order ?? 1)} of the plan's ${plan?.rerolledFields.length ?? 1})`" :aria-label="`Re-roll, line ${line.order} of the plan`">
-              <svg viewBox="0 0 24 24" class="size-3 sm:hidden" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" /></svg><span class="max-sm:hidden">Re-roll</span><span class="opacity-60">#{{ line.order }}</span>
+              <svg viewBox="0 0 24 24" class="size-3 sm:hidden" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" /></svg><span class="max-sm:hidden">Re-roll</span><span>#{{ line.order }}</span>
             </span>
             <span v-else-if="line.chip === 'lock'" class="el-chip el-chip--lock max-sm:px-1.5" :aria-label="line.erFloor ? erChipLabel('Lock', line.erUnknown) : 'Lock'" :title="line.erFloor ? erChipTitle('Lock', line.erUnknown) : 'Lock this line when you re-roll'">
               <svg viewBox="0 0 24 24" class="size-3" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg><span class="max-sm:hidden">Lock</span><span v-if="line.erFloor" class="text-[0.65rem]">ER</span>
@@ -53,7 +53,7 @@
       <div v-if="plan" class="rounded-lg bg-base-200 px-3 py-2 text-sm" data-test-echo-lab-reroll-plan>
         <div class="font-semibold">{{ planTitle(plan!) }}</div>
         <div class="text-xs" data-test-echo-lab-reroll-plan-lines>{{ planLinesText(plan!, result!.lines) }}</div>
-        <div class="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-xs tabular-nums opacity-80">
+        <div class="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-xs tabular-nums text-base-content/80">
           <span>{{ pct(plan!.pImprove, 0) }} {{ improveLabel }}</span>
           <span class="el-up">{{ signedPct(plan!.expectedGain, 2) }} expected</span>
           <span>{{ plan!.cost }} Transducer{{ plan!.cost === 1 ? "" : "s" }} / try</span>

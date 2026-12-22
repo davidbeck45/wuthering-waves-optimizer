@@ -57,7 +57,7 @@ html[data-theme-style="light"] .el-chip--feed {
   color: color-mix(in oklch, oklch(var(--wa)) 50%, black);
 }
 html[data-theme-style="light"] .el-chip--reroll {
-  color: color-mix(in oklch, oklch(var(--p)) 75%, black);
+  color: color-mix(in oklch, oklch(var(--p)) 60%, black);
 }
 
 .el-up {
