@@ -1,6 +1,7 @@
 <template>
   <div class="plus-filter" :class="{ 'plus-filter--open': open }" role="search" :aria-label="label" data-test-filter-bar>
     <div class="plus-filter__row">
+      <div v-if="$slots.lead" class="plus-filter__lead"><slot name="lead" /></div>
       <label v-if="searchable" class="plus-filter__search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 19a8 8 0 100-16 8 8 0 000 16zm10 2l-4.3-4.3" stroke-linecap="round" stroke-linejoin="round" /></svg>
         <input
@@ -63,6 +64,8 @@
 //              :groups="[{ id: 'raises', label: 'Raises', all: 'all', options: [{ value: 'all', label: 'All' }, …] }]"
 //              summary="198 buffs, 96 on your account" />
 //
+// The `lead` slot stands before the search on a desktop and over it on a phone: the one choice the list turns on (which
+// verdict, whose buffs), so a page does not spend a row on it.
 // `all` is a group's "no filter" value: a chosen chip pressed again goes back to it, and "Clear filters" resets every
 // group to it. The page keeps its own filtering, its own address (?q=) and its own memory: this is only the controls.
 import { computed, useId } from "vue";
@@ -134,6 +137,12 @@ const clear = (): void => {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
+}
+.plus-filter__lead {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  min-width: 0;
 }
 .plus-filter__search {
   position: relative;
@@ -294,6 +303,9 @@ const clear = (): void => {
   .plus-filter__toggle {
     display: inline-flex;
     flex: none;
+  }
+  .plus-filter__lead {
+    flex: 1 1 100%;
   }
   .plus-filter__search {
     flex: 1 1 9rem;

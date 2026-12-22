@@ -185,6 +185,17 @@ describe("Notice", () => {
     expect(stay.get(".plus-notice__actions button").text()).toBe("Fix");
   });
 
+  it("is a row, its buttons at the end of the line, while it is one text; a body under the line keeps them below", async () => {
+    const row = (props: Record<string, unknown>, slots: Record<string, string>) => mount(Notice, { props, slots: { actions: "<button>Fix</button>", ...slots } }).classes().includes("plus-notice--row");
+    expect(row({ title: "No copy outside this browser" }, {})).toBe(true);
+    expect(row({}, { default: "Your saved teams are behind." })).toBe(true);
+    expect(row({ title: "The file could not be read" }, { default: "<p>Nothing was changed.</p>" })).toBe(false);
+    const more = mount(Notice, { props: { title: "Two buffs do not stack", collapsible: true, actionsAlways: true }, slots: { default: "<p>Details.</p>", actions: "<button>Fix</button>" } });
+    expect(more.classes()).toContain("plus-notice--row");
+    await more.get("[data-test-notice-toggle]").trigger("click");
+    expect(more.classes()).not.toContain("plus-notice--row");
+  });
+
   it("follows a page that holds the open state itself, and asks to be dismissed", async () => {
     const w = mount(Notice, { props: { title: "What's new", collapsible: true, open: true, dismissible: true, dismissLabel: "Hide What's new" }, slots: { default: "x" } });
     expect(w.find(".plus-notice__body").exists()).toBe(true);
@@ -410,6 +421,12 @@ describe("FilterBar", () => {
     expect(w.find("[data-test-filter-count]").exists()).toBe(false);
     await w.findAll(".plus-chip")[2]!.trigger("click");
     expect(w.emitted("update:values")!.at(-1)).toEqual([{ from: "echoes", raises: "any", other: "x" }]);
+  });
+
+  it("puts the page's own first choice before the search", () => {
+    const w = mount(FilterBar, { props: { label: "Filter your echoes", values: {}, query: "" }, slots: { lead: "<b>All</b>" } });
+    expect([...w.get(".plus-filter__row").element.children].map((e) => e.className)).toEqual(["plus-filter__lead", "plus-filter__search"]);
+    expect(make().find(".plus-filter__lead").exists()).toBe(false);
   });
 });
 

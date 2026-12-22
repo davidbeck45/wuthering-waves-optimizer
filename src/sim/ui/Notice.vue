@@ -1,5 +1,9 @@
 <template>
-  <div class="plus-notice" :class="[`plus-notice--${tone}`, { 'plus-notice--open': !collapsible || open }]" :data-tone="tone" data-test-notice>
+  <div
+    class="plus-notice"
+    :class="[`plus-notice--${tone}`, { 'plus-notice--open': !collapsible || open, 'plus-notice--row': !$slots.default || (collapsible ? !open : !title && !summary) }]"
+    :data-tone="tone"
+    data-test-notice>
     <span class="plus-notice__icon" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path :d="ICONS[tone]" /></svg>
     </span>
@@ -35,7 +39,8 @@
 //   </Notice>
 //
 // A notice is ONE line until the reader asks for more: `title` says what, `summary` says the one fact, and with
-// `collapsible` the body waits behind the line. The tone is carried by the icon's shape as well as the colour.
+// `collapsible` the body waits behind the line. On a wide window the buttons of a notice that is one text stand at the
+// end of its line, in one column under each other when notices are stacked. The tone is carried by the icon's shape as well as the colour.
 // It has no live-region role: a notice that is on the page when it loads must not interrupt a screen reader. A
 // notice that appears because of something the reader just did takes `role="status"` (or "alert" for a failure) from
 // the page.
@@ -218,6 +223,30 @@ const ICONS = {
   flex-wrap: wrap;
   gap: 0.5rem;
   margin-top: 0.55rem;
+}
+@media (min-width: 768px) {
+  .plus-notice--row {
+    align-items: center;
+  }
+  .plus-notice--row .plus-notice__icon {
+    margin-top: 0;
+  }
+  .plus-notice--row .plus-notice__main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 1rem;
+  }
+  .plus-notice--row :is(.plus-notice__line, .plus-notice__body) {
+    flex: 1 1 20rem;
+    width: auto;
+    margin-top: 0;
+  }
+  .plus-notice--row .plus-notice__actions {
+    align-items: center;
+    margin-top: 0;
+    margin-inline-start: auto;
+  }
 }
 .plus-notice__dismiss {
   display: inline-flex;
