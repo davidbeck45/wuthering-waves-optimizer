@@ -11,7 +11,9 @@ import { useRoute, useRouter, type LocationQuery } from "vue-router";
 import { resolveLiveResultBarTarget, type LiveResultBarDamageType } from "../../calculator/liveResultBar";
 import { useCharacterStore } from "../../stores/character";
 import { useHeroSettling } from "../calculator/heroSettling";
+import { closeSheet, sheetUp } from "../calculator/damageSheet";
 import { startCalculatorScreen } from "../calculator/onScreen";
+import { installSheetBackGuard } from "./askBackGuard";
 import { useCalculatorPlace } from "./calculatorPlace";
 
 /** Calculator.vue's section keys (Ryan's CALCULATOR_SECTIONS) a link may open, in both UIs. Not "results" (Stats &
@@ -78,6 +80,7 @@ export function useCalculatorScreenLink(changeScreen: (screen: string) => void, 
   const route = useRoute();
   const router = useRouter();
   if (!route || !router) return; // mounted without a router (a unit test of Ryan's component): nothing to read
+  if (hero) onBeforeUnmount(installSheetBackGuard(router, { sheetOpen: () => sheetUp.value, close: closeSheet }));
   if (curScreen) {
     // Ryan's own ?section= links are read (and dropped) right after this line in his setup
     const addressed = !!requestedScreen(route.query, route.redirectedFrom?.path) || route.query.section !== undefined;

@@ -164,4 +164,19 @@ describe("the calculator's opening", () => {
     cy.get(".command-sheet").should("not.exist");
     cy.focused().should("have.attr", "data-test-live-result-bar-sheet-open");
   });
+
+  it("closes the Damage sheet on Back, and stays on the calculator", () => {
+    cy.viewport(412, 915);
+    cy.visit("/today", v3(1.3, {}, true));
+    cy.get('[data-test-nav-bottom-bar] a[href="/"]', { timeout: 60000 }).filter(":visible").click();
+    cy.get(HERO, { timeout: 60000 }).filter(":visible").should("contain.text", ",");
+    pressUntilOpen("[data-test-live-result-bar-sheet-open]", ".command-sheet");
+    cy.go("back");
+    cy.get(".command-sheet").should("not.exist");
+    cy.get(HERO).filter(":visible").should("contain.text", ",");
+    cy.location("pathname").should("eq", "/");
+    // the next Back is the page's own
+    cy.go("back");
+    cy.location("pathname", { timeout: 30000 }).should("eq", "/today");
+  });
 });

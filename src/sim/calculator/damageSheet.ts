@@ -3,15 +3,19 @@
 // Ryan's Damage and character sheets say aria-modal but let Tab walk on into the page behind. When one appears it is
 // handed to the site's own openModalSheet (a11y/modalSheet.ts). The whole `.command-sheet` counts as the sheet, so a
 // press on the dim beside it still closes it.
+import { ref } from "vue";
 import { openModalSheet, type ModalSheetHandle } from "../a11y/modalSheet";
 
 export const SHEET = ".command-sheet";
+/** a sheet is up: Back on a phone closes it instead of leaving the calculator (../shell/calculatorScreen.ts) */
+export const sheetUp = ref(false);
 let open: { sheet: HTMLElement; handle: ModalSheetHandle; watch: MutationObserver } | null = null;
 
 export function releaseSheet(): void {
   if (!open) return;
   const { handle, watch } = open;
   open = null;
+  sheetUp.value = false;
   watch.disconnect();
   handle.release();
 }
@@ -42,4 +46,10 @@ export function holdSheet(doc: Document): void {
   });
   watch.observe(sheet, { attributes: true, attributeFilter: ["class"] });
   open = { sheet, handle, watch };
+  sheetUp.value = true;
+}
+
+/** Closes the open sheet by its own ✕. */
+export function closeSheet(): void {
+  open?.sheet.querySelector<HTMLElement>("[data-test-command-sheet-close]")?.click();
 }
