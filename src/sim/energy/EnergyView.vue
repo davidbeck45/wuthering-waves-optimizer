@@ -545,12 +545,10 @@ const raisesText = (list: readonly RaisedNeed[]): string =>
   }
   /* name · need on the first line; the chip (have / need, the verdict) under it; the team that sets it last — the
      "Has" column is the chip's first number, so it stays off the card */
-  .en-floors.table--cards {
-    .cell--who { order: 0; flex: 1 1 0; min-width: 0; }
-    .cell--need { order: 0; margin-left: auto; }
-    .cell--have { display: none; }
-    .cell--status { order: 1; flex-basis: 100%; margin-top: 0.3rem; }
-    .cell--team { order: 2; flex-basis: 100%; min-width: 0; margin-top: 0.3rem; }
-  }
+  .en-floors.table--cards .cell--who { order: 0; flex: 1 1 0; min-width: 0; }
+  .en-floors.table--cards .cell--need { order: 0; margin-left: auto; }
+  .en-floors.table--cards .cell--have { display: none; }
+  .en-floors.table--cards .cell--status { order: 1; flex-basis: 100%; margin-top: 0.3rem; }
+  .en-floors.table--cards .cell--team { order: 2; flex-basis: 100%; min-width: 0; margin-top: 0.3rem; }
 }
 </style>
