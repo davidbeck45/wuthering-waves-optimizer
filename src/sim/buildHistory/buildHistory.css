@@ -150,7 +150,7 @@
 .bh-rot {
   display: flex;
   align-items: baseline;
-  gap: 0.35rem;
+  gap: 0.28em;
   flex-basis: 100%;
   min-width: 0;
   font-size: 0.8rem;

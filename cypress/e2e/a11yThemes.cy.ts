@@ -342,7 +342,7 @@ describe("contrast, focus and keyboard", () => {
     cy.visit("/today", seed({ fontScale: 1.3 }));
     cy.get("[data-test-today-check-toggle]", LAZY).should("have.length.greaterThan", 0);
     cy.document().then((doc) => {
-      const groups = ["[data-test-today-check-toggle]", "[data-test-today-time-mode]", "[data-test-today-region]", ".td-ck__src", "[data-test-today-checklist-edit]"];
+      const groups = ["[data-test-today-check-toggle]", "[data-test-today-time-mode]", "[data-test-today-region], [data-test-today-region-pick]", ".td-ck__src", "[data-test-today-checklist-edit]"];
       for (const sel of groups) {
         const els = Array.from(doc.querySelectorAll(sel)).filter((el) => el.getClientRects().length);
         expect(els.length, `${sel} on the page`).to.be.greaterThan(0);

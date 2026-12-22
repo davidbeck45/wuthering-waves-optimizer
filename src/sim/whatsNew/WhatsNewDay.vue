@@ -31,7 +31,7 @@
           </summary>
           <p class="wn-entry__where" data-test-whats-new-where><span class="wn-label">Where</span>{{ e.where }}</p>
         </details>
-        <RouterLink v-if="e.link" :to="linkOf(e.link)" class="plus-btn wn-entry__open" :aria-label="`Open: ${e.title}`" data-test-whats-new-open>Open</RouterLink>
+        <RouterLink v-if="e.link" :to="linkOf(e.link)" class="plus-btn plus-btn--ghost wn-entry__open" :aria-label="`Open: ${e.title}`" data-test-whats-new-open>Open</RouterLink>
       </li>
     </ul>
   </component>

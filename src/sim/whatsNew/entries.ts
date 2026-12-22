@@ -54,7 +54,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   {
     id: "stock-rotations-d8369cf",
     date: "2026-12-20",
-    title: "Stock rotations follow wuwa_calc's update of 10 December",
+    title: "Stock rotations follow wuwa_calc's update of December 10",
     text: "The stock teams with Phrolova and Qiuyuan read 4 to 10% lower. Most of it is Qiuyuan's Bamboo's Shade, which now counts only for the resonator on the field, as the game's text says, so Hecate's hits from off the field lose it; some of these teams also play a slightly different loop. Ciaccona's stock builds can wear Reminiscence: Fleurdelys, and Cartethyia's best team gains about 2%.",
     where: "Calculator › Rotation presets, or a resonator's brief",
     link: "/kit/ciaccona",
@@ -567,7 +567,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   {
     id: "engine-2026-12-02",
     date: "2026-12-03",
-    title: "Team rankings follow Riley's update of 2 December",
+    title: "Team rankings follow Riley's update of December 2",
     text: "Electro Rover, Zani, Chisa and Spectro Rover play retimed rotations, Chisa and Zani each have a second build, and Riley's list grew from 1,245 to 1,297 teams. Stock rotations (241 loops, 192 teams) and every resonator brief are redone on it. If you saved teams with Sync my teams, the notice on My account offers the update; a loop can gain or lose a press where Riley changed the kit.",
     where: "Tools+ menu › Team rankings · Calculator › Rotation presets",
     link: "/rankings",
@@ -617,7 +617,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
     id: "sync-keeps-tune-responses",
     date: "2026-12-02",
     title: "Sync my teams keeps your Tune responses",
-    text: "Since 30 November, Sync my teams dropped the Tune Rupture and Tune Hack responses (Aemeath's Starburst, Lynae's Spectral Analysis, Mornye's Particle Jet, Rebecca's Meltdown, Lucy's Data Crash) from a team's loop, so the team read 2 to 7% lower than Riley's run. They are pressed again. If you pressed Sync since then, press it once more.",
+    text: "Since November 30, Sync my teams dropped the Tune Rupture and Tune Hack responses (Aemeath's Starburst, Lynae's Spectral Analysis, Mornye's Particle Jet, Rebecca's Meltdown, Lucy's Data Crash) from a team's loop, so the team read 2 to 7% lower than Riley's run. They are pressed again. If you pressed Sync since then, press it once more.",
     where: "My account › Sync my teams",
     link: "/account",
     tag: "fix",
@@ -625,7 +625,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   {
     id: "team-rankings-december-update",
     date: "2026-12-02",
-    title: "Team rankings follow Riley's update of 1 December",
+    title: "Team rankings follow Riley's update of December 1",
     text: "Riley changed when a Tune Break comes out, retimed about 30 resonators' loops and re-solved every team. Most figures move a little (the teams checked: within 3%), and his list holds 1,016 teams the app can field. Ready-made loops and teams now count Tune responses too, so Lynae's, Mornye's, Aemeath's, Rebecca's and Lucy's read higher.",
     where: "Tools+ menu › Team rankings",
     link: "/rankings",
@@ -877,7 +877,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   {
     id: "rankings-engine-nov-22",
     date: "2026-11-23",
-    title: "Team rankings on Riley's update of 22 November",
+    title: "Team rankings on Riley's update of November 22",
     text: "Team rankings runs his newest engine: 911 teams, Lily on her released kit, Baizhi new, Lingyang and Yangyang reworked, and a picture before every name. A team's page has a new Substat Value panel that says what one more roll of each substat adds. Many of his figures moved with his rotations.",
     where: "Tools+ menu › Team rankings",
     link: "/rankings",
@@ -1122,7 +1122,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
     id: "toa-season-42",
     date: "2026-11-10",
     title: "Tower of Adversity Season 42",
-    text: "The season that runs from 9 November to 7 December is in: its floors, enemies, resistances, floor effects and crest goals.",
+    text: "The season that runs from November 9 to December 7 is in: its floors, enemies, resistances, floor effects and crest goals.",
     where: "Tools+ menu › Tower of Adversity",
     link: "/endgame",
     tag: "data",

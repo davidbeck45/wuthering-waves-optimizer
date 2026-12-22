@@ -58,12 +58,12 @@ describe("the list's shape", () => {
       ["2026-11-02", ["b1"]],
       ["2026-10-27", ["a1"]],
     ]);
-    expect(groups[0].label).toBe("10 November 2026");
+    expect(groups[0].label).toBe("November 10, 2026");
   });
 
   it("writes a date in words without going through a time zone", () => {
-    expect(dateLabel("2026-11-02")).toBe("2 November 2026");
-    expect(dateLabel("2026-01-31")).toBe("31 January 2026");
+    expect(dateLabel("2026-11-02")).toBe("November 2, 2026");
+    expect(dateLabel("2026-01-31")).toBe("January 31, 2026");
     expect(dateLabel("soon")).toBe("soon");
     expect(dateLabel("2026-13-01")).toBe("2026-13-01");
   });

@@ -17,18 +17,18 @@ export const WHATS_NEW_PATH = "/whats-new";
 
 export interface DateGroup {
   date: string;
-  /** "10 November 2026" */
+  /** "November 10, 2026" */
   label: string;
   entries: WhatsNewEntry[];
 }
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
-/** "2026-11-10" → "10 November 2026". Read from the text, not through Date: a day is a day in every time zone. */
+/** "2026-11-10" → "November 10, 2026". Read from the text, not through Date: a day is a day in every time zone. */
 export function dateLabel(date: string): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
   const month = m ? MONTHS[Number(m[2]) - 1] : undefined;
-  return m && month ? `${Number(m[3])} ${month} ${m[1]}` : date;
+  return m && month ? `${month} ${Number(m[3])}, ${m[1]}` : date;
 }
 
 /** The entries by release day, newest day first; inside a day, in the order the file lists them. */

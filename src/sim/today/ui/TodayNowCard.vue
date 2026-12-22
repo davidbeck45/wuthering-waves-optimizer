@@ -18,7 +18,8 @@
         <span>{{ fmtDay(t.nowSec.value, "server", offset) }}</span>
         <span v-if="showLocal" class="td-num">(your time {{ fmtClock(t.nowSec.value, "local", offset) }})</span>
       </span>
-      <label class="td-now__pick">
+      <!-- while the server is only a guess the notice above asks for it: one choice at a time -->
+      <label v-if="!t.regionGuessed.value" class="td-now__pick">
         <span class="sr-only">Your server</span>
         <select
           class="select select-bordered select-sm td-now__region"
