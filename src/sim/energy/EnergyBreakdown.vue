@@ -13,14 +13,14 @@
       <EnergyChip :check="check" class="en-bd__chip" />
     </div>
     <p class="en-bd__lead">
-      <template v-if="check.status === 'noGate'">{{ who }}'s Liberation costs no energy in this team's wuwa_calc loop, so there is no ER to reach.</template>
+      <template v-if="check.status === 'noGate'">{{ who }}'s Liberation costs no energy in this team's rotation, so there is no Energy Regen to reach.</template>
       <template v-else-if="m.setBy === 'kit'">
-        {{ who }}'s loadout asks for at least <b>{{ needText(m.minEr) }}</b> ER in wuwa_calc (the kit's own floor);
-        this team's loop alone would ask {{ m.bar == null ? "nothing" : needText(m.bar) }}.
+        {{ who }}'s kit turns Energy Regen into buffs, so wuwa_calc keeps it at <b>{{ needText(m.minEr) }}</b> or more.
+        This team's rotation alone would ask {{ m.bar == null ? "nothing" : needText(m.bar) }}.
       </template>
       <template v-else>
-        At <b>{{ needText(m.need) }}</b> ER every {{ energyText(m.cost) }}-energy Liberation in this team's wuwa_calc loop is paid on
-        time — measured frame by frame, on the charge that asks the most.
+        At <b>{{ needText(m.need) }}</b> Energy Regen every Liberation of {{ energyText(m.cost) }} energy in this team's rotation is ready on
+        time.
       </template>
       <template v-if="check.status === 'short'"> {{ check.short.toFixed(1) }}% short: about {{ check.rolls }} Energy Regen roll{{ check.rolls === 1 ? "" : "s" }} ({{ erRollText }} each).</template>
       <template v-else-if="check.status === 'unknown'"> {{ who }} is not set up in the calculator (no weapon), so there is no build to compare.</template>
@@ -31,7 +31,7 @@
     <!-- where the energy comes from -->
     <section v-if="breakdown" class="en-bd__section" aria-labelledby="en-bd-sources">
       <h3 id="en-bd-sources" class="en-bd__h">
-        Where the {{ energyText(breakdown.spend) }} energy comes from <span class="en-bd__h-note">at {{ needText(breakdown.bar) }} ER</span>
+        Where the {{ energyText(breakdown.spend) }} energy comes from <span class="en-bd__h-note">at {{ needText(breakdown.bar) }} Energy Regen</span>
       </h3>
       <div class="en-stack" role="img" :aria-label="stackLabel">
         <div
@@ -62,27 +62,25 @@
       </ul>
       <p class="en-bd__note">{{ sourcesNote }}</p>
     </section>
-    <p v-else-if="check.status !== 'noGate'" class="en-bd__note">No energy breakdown: only the kit's floor asks for ER here.</p>
+    <p v-else-if="check.status !== 'noGate'" class="en-bd__note">Only the kit's own minimum asks for Energy Regen here, so there is no breakdown.</p>
 
     <!-- crit overcap from the same run -->
     <section v-if="m.overcap && m.overcap.share > 0.0005" class="en-bd__section" aria-labelledby="en-bd-crit" data-test-energy-overcap>
       <h3 id="en-bd-crit" class="en-bd__h">Crit Rate past 100%</h3>
       <p class="en-bd__text">
-        <b>{{ Math.round(m.overcap.share * 100) }}%</b> of {{ who }}'s damage lands at 100% Crit Rate or more — more Crit Rate does
-        nothing there<template v-if="m.overcap.top[0]">, mostly <i>{{ actionText(m.overcap.top[0].action) }}</i> ({{ pctText(m.overcap.top[0].critRate) }})</template>.
+        <b>{{ Math.round(m.overcap.share * 100) }}%</b> of {{ who }}'s damage lands at 100% Crit Rate or more, where more Crit Rate does
+        nothing<template v-if="m.overcap.top[0]">, mostly <i>{{ actionText(m.overcap.top[0].action) }}</i> ({{ pctText(m.overcap.top[0].critRate) }})</template>.
         <template v-if="m.overcap.rest != null"> The rest reads {{ pctText(m.overcap.rest) }}.</template>
       </p>
     </section>
 
     <!-- what it means for scores -->
     <p v-if="check.status === 'short'" class="en-bd__note">
-      Substat weights count Energy Regen until {{ who }} reaches the need: while short, the deficit-aware score is
-      {{ check.short.toFixed(1) }}% lower, and the next ER roll is worth {{ rollWorthText }}.
+      Until {{ who }} reaches the need, a score counts {{ check.short.toFixed(1) }}% lower, and the next Energy Regen roll is worth {{ rollWorthText }}.
     </p>
 
     <footer class="en-bd__foot">
-      For this team's wuwa_calc loop ({{ view.energy?.teamKey }}, {{ m.spread }}, {{ gearText(m) }}) at your account — Riley31415's engine
-      {{ view.energy?.engine.commit }}. The loop starts from each kit's own steady state, not from a full bar.
+      {{ gearText(m) }}, {{ m.spread }}. From this team's rotation in Riley31415's wuwa_calc, at your account.
     </footer>
   </div>
 </template>
@@ -111,8 +109,8 @@ const hasBuffs = computed(() => breakdown.value?.parts.some((p) => p.kind === "b
 const erRollText = computed(() => pctText(erRoll()));
 const sourcesNote = computed(() => {
   const bar = breakdown.value ? needText(breakdown.value.bar) : "";
-  const buffs = hasBuffs.value ? `; the striped part is what ER buffs during the fight added on ${who.value}'s own hits` : "";
-  return `Own hits and each ally's share are energy before ER, scaled by the ${bar} that pays the charge exactly${buffs}. Read off the charge that asked the most.`;
+  const buffs = hasBuffs.value ? `; the striped part is what Energy Regen buffs during the fight added on ${who.value}'s own hits` : "";
+  return `Own hits and each ally's share are energy before Energy Regen, scaled by the ${bar} that pays exactly${buffs}. This is the Liberation that asks the most.`;
 });
 const rollWorthText = computed(() => {
   const c = check.value;
@@ -130,8 +128,8 @@ const fillOf = (p: BreakdownPart): string => {
 const partLabel = (p: BreakdownPart): string => {
   if (p.kind === "own") return `${who.value}'s own hits`;
   if (p.kind === "ally") return `${nameOf(props.view.checks?.find((c) => c.member.name === p.who)?.characterId ?? p.who)}'s hits (shared)`;
-  if (p.kind === "flat") return "Flat gains (no ER)";
-  return "ER buffs on own hits";
+  if (p.kind === "flat") return "Flat gains (not raised by Energy Regen)";
+  return "Energy Regen buffs on own hits";
 };
 const pctOf = (p: BreakdownPart): string => (breakdown.value && breakdown.value.spend > 0 ? `${Math.round((p.paid / breakdown.value.spend) * 100)}%` : "");
 const stackLabel = computed(() =>
@@ -156,10 +154,8 @@ const stackLabel = computed(() =>
   gap: 0.1rem;
 }
 .en-bd__fig-label {
-  font-size: 0.7rem;
+  font-size: var(--plus-fs-micro);
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--en-ink-3);
 }
 .en-bd__fig-value {
@@ -190,7 +186,7 @@ const stackLabel = computed(() =>
 .en-bd__axis {
   display: flex;
   justify-content: space-between;
-  font-size: 0.68rem;
+  font-size: var(--plus-fs-micro);
   color: var(--en-ink-3);
   margin-top: -0.15rem;
 }
@@ -209,10 +205,8 @@ const stackLabel = computed(() =>
   min-width: 0;
 }
 .en-bd__item--head {
-  font-size: 0.68rem;
+  font-size: var(--plus-fs-micro);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: var(--en-ink-3);
 }
 .en-bd__item--head .en-bd__item-share {
@@ -235,7 +229,7 @@ const stackLabel = computed(() =>
   color: var(--en-ink-2);
 }
 .en-bd__foot {
-  font-size: 0.7rem;
+  font-size: var(--plus-fs-micro);
   line-height: 1.45;
   color: var(--en-ink-3);
   border-top: 1px solid oklch(var(--bc) / 0.1);

@@ -14,18 +14,18 @@ describe("Teams page → plus team tools", () => {
 
   it("opens the composition's cue card and timeline at the account, and the energy, build, buffs and ToA pages", () => {
     const links = teamPlusLinks(TEAM);
-    expect(links.map((l) => l.id)).toEqual(["cue", "timeline", "energy", "build", "buffs", "endgame"]);
+    expect(links.map((l) => l.id)).toEqual(["cue", "build", "energy", "rankings", "timeline", "buffs", "endgame"]);
     const parsed = parseRotationHash(at(links[0]!.to).hash);
     expect(at(links[0]!.to).pathname).toBe("/rotation");
     expect(parsed.target).toEqual({ kind: "chars", chars: TEAM });
     expect(parsed.tab).toBe("cue");
-    expect(parseRotationHash(at(links[1]!.to).hash).tab).toBe("timeline");
+    expect(parseRotationHash(at(links[4]!.to).hash).tab).toBe("timeline");
     expect(links[2]!.to).toBe("/energy");
-    expect(links[3]!.to).toBe("/build-team?members=Aemeath,Mornye,Lynae");
-    expect(links[3]!.label).toBe("Build my team");
-    expect(links[4]!.to).toBe("/buffs?for=Aemeath");
-    expect(links[4]!.title).toContain("Aemeath");
-    expect(links[5]!.to).toBe("/endgame");
+    expect(links[1]!.to).toBe("/build-team?members=Aemeath,Mornye,Lynae");
+    expect(links[1]!.label).toBe("Build my team");
+    expect(links[5]!.to).toBe("/buffs?for=Aemeath");
+    expect(links[5]!.title).toContain("Aemeath");
+    expect(links[6]!.to).toBe("/endgame");
     for (const l of links) expect(l.title.length).toBeGreaterThan(10);
   });
 
@@ -47,8 +47,8 @@ describe("Teams page → plus team tools", () => {
   });
 
   it("leaves out the page the strip is on", () => {
-    expect(teamPlusLinks(TEAM, { omit: "build" }).map((l) => l.id)).toEqual(["cue", "timeline", "energy", "buffs", "endgame"]);
-    expect(teamPlusLinks(TEAM, { omit: ["cue", "timeline"] }).map((l) => l.id)).toEqual(["energy", "build", "buffs", "endgame"]);
+    expect(teamPlusLinks(TEAM, { omit: "build" }).map((l) => l.id)).toEqual(["cue", "energy", "rankings", "timeline", "buffs", "endgame"]);
+    expect(teamPlusLinks(TEAM, { omit: ["cue", "timeline"] }).map((l) => l.id)).toEqual(["build", "energy", "rankings", "buffs", "endgame"]);
   });
 
   it("lists the buffs of the member asked for, or the first", () => {
@@ -60,7 +60,7 @@ describe("Teams page → plus team tools", () => {
     const rowKey = "t404-1.0.0.s2.r4-2.0.0.s0.r1-3.0.0.s0.r1";
     const target = { kind: "team" as const, teamKey: "t404", rowKey, picks: null, members: TEAM };
     const links = teamPlusLinks(TEAM, { rotationTarget: target });
-    const h = parseRotationHash(at(links[1]!.to).hash);
+    const h = parseRotationHash(at(links[4]!.to).hash);
     expect(h.tab).toBe("timeline");
     expect(h.target).toMatchObject({ kind: "team", rowKey, members: TEAM });
   });

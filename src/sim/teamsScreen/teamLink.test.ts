@@ -5,7 +5,8 @@ import { createPinia, setActivePinia } from "pinia";
 import { RouterView, createMemoryHistory, createRouter, type Router } from "vue-router";
 import { beforeEach, describe, expect, it } from "vitest";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
-import { isUntouchedNewTeam, teamIdOf, useTeamLink } from "./teamLink";
+import { useToast } from "../../composables/useToast";
+import { TEAM_GONE_TEXT, isUntouchedNewTeam, teamIdOf, useTeamLink } from "./teamLink";
 
 const settle = async (): Promise<void> => {
   for (let i = 0; i < 4; i++) {
@@ -124,10 +125,13 @@ describe("useTeamLink", () => {
     expect(router.currentRoute.value.fullPath).toBe("/");
   });
 
-  it("a link to a team that is no longer saved opens the list and drops the query, with no error", async () => {
+  it("a link to a team that is no longer saved opens the list, drops the query and says so once", async () => {
+    const { toasts } = useToast();
+    toasts.value = [];
     const { router, selected } = await mount("/teams?team=gone&view=list", two);
     expect(selected.value).toBeNull();
     expect(router.currentRoute.value.fullPath).toBe("/teams?view=list");
+    expect(toasts.value.map((t) => t.message)).toEqual([TEAM_GONE_TEXT]);
   });
 
   it("a team reopened by Ryan's sessionStorage memory gets its address too", async () => {

@@ -54,7 +54,7 @@ const props = withDefaults(
     /** text when pending (the reason) */
     note?: string;
     clickable?: boolean;
-    /** the compact form: "ok", "tight", "short 4.4%" (the roll count in the tooltip) */
+    /** the compact form: "ok", "close", "short 4.4%" (the roll count in the tooltip) */
     compact?: boolean;
     /** smaller type, for a narrow cell */
     small?: boolean;
@@ -69,12 +69,12 @@ defineEmits<{ open: [] }>();
 
 const kind = computed(() => props.pending ?? props.check?.status ?? "muted");
 const word = computed(() => {
-  if (props.pending === "loading") return props.note || "measuring…";
+  if (props.pending === "loading") return props.note || "checking…";
   if (props.pending === "error") return "—";
   if (props.pending === "muted" || !props.check) return props.note || "not measured";
   const c = props.check;
   const brief = props.compact || props.mini;
-  if (brief && (c.status === "ok" || c.status === "tight")) return c.status === "ok" ? "ok" : "tight";
+  if (brief && (c.status === "ok" || c.status === "tight")) return c.status === "ok" ? "ok" : "close";
   if (brief && c.status === "short") return props.spelled ? `${c.short.toFixed(1)} short` : `short ${c.short.toFixed(1)}%`;
   if (props.mini && c.status === "unknown") return `needs ${needText(c.need)}`;
   if (c.status === "unknown") return "not set up";
@@ -86,12 +86,12 @@ const tooltip = computed(() => {
   if (!c) return props.note || "Not measured";
   const who = props.label && !props.mini ? `${props.label}: ` : "";
   const more = props.note ? `. ${props.note}` : "";
-  if (c.status === "noGate") return `${who}no energy gate — the Liberation costs no energy in this loop${more}`;
-  if (c.status === "unknown") return `${who}needs ${needText(c.need)} ER${c.member?.setBy === "kit" ? " (the kit's own floor)" : ""}; not set up in the calculator (no weapon), so there is no build to compare${more}`;
+  if (c.status === "noGate") return `${who}no need: the Liberation costs no energy in this rotation${more}`;
+  if (c.status === "unknown") return `${who}needs ${needText(c.need)} Energy Regen${c.member?.setBy === "kit" ? " (the kit's own minimum)" : ""}; not set up in the calculator (no weapon), so there is no build to compare${more}`;
   const why =
     c.member?.setBy === "kit"
-      ? `${needText(c.need)} is the kit's own floor in wuwa_calc (this team's loop alone asks ${c.member.bar == null ? "none" : needText(c.member.bar)})`
-      : `${needText(c.need)} needed for this team's wuwa_calc loop`;
-  return `${who}ER ${haveText(c.have)} on the build, ${why} — ${statusDetail(c)}${more}`;
+      ? `${needText(c.need)} is the kit's own minimum (this team's rotation alone asks ${c.member.bar == null ? "none" : needText(c.member.bar)})`
+      : `${needText(c.need)} needed for this team's rotation`;
+  return `${who}Energy Regen ${haveText(c.have)} on the build, ${why}: ${statusDetail(c)}${more}`;
 });
 </script>

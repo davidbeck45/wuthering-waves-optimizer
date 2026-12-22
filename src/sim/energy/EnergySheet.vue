@@ -7,13 +7,13 @@
           <p class="en-sheet__sub" :title="view.name">{{ teamTitle(view.name, view.characterIds) }}</p>
         </div>
         <form method="dialog">
-          <button class="btn btn-sm btn-circle btn-ghost" aria-label="Close" data-test-energy-sheet-close autofocus @click="done">✕</button>
+          <button class="plus-btn plus-btn--ghost plus-btn--icon" aria-label="Close" data-test-energy-sheet-close autofocus @click="done"><svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18" /></svg></button>
         </form>
       </header>
       <EnergyBreakdown :view="view" :character-id="characterId" />
       <!-- opened on /energy itself, a link to /energy goes nowhere (matrix-endgame-17) -->
       <div v-if="route.path !== '/energy'" class="en-sheet__actions">
-        <RouterLink to="/energy" class="btn btn-sm btn-ghost" data-test-energy-sheet-page>Energy check for all teams ▸</RouterLink>
+        <RouterLink to="/energy" class="plus-btn" data-test-energy-sheet-page>Check all my teams</RouterLink>
       </div>
     </div>
     <form method="dialog" class="modal-backdrop"><button tabindex="-1" aria-hidden="true" @click="done">close</button></form>
@@ -38,7 +38,7 @@ const route = useRoute();
 
 const dialog = ref<HTMLDialogElement | null>(null);
 const titleId = `en-sheet-${Math.random().toString(36).slice(2, 9)}`;
-const title = computed(() => `${nameOf(props.characterId)} — Energy Regen`);
+const title = computed(() => `${nameOf(props.characterId)}: Energy Regen`);
 onMounted(() => {
   const d = dialog.value;
   if (d && !d.open) d.showModal();

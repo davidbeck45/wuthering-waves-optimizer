@@ -7,10 +7,11 @@
 //
 // Also the two ways onto a row of Riley's table that /matrix links to: its rotation (`rotationLinkOf`) and its own page
 // on Team rankings (`rankingsLinkOf`), the same logic MatrixTeamCard builds inline.
+import { rankingsMineHash } from "../account/accountState";
 import { characterShortName } from "../display/names";
 import { rotationPath, type RotationTarget } from "../rotation/hash";
 
-export type TeamLinkId = "cue" | "timeline" | "energy" | "build" | "buffs" | "endgame";
+export type TeamLinkId = "cue" | "build" | "energy" | "rankings" | "timeline" | "buffs" | "endgame";
 
 export interface TeamPlusLink {
   id: TeamLinkId;
@@ -33,8 +34,11 @@ export interface TeamLinkOptions {
   buffsFor?: string | null;
 }
 
-/** The order every strip shows them in. */
-export const TEAM_LINK_IDS: readonly TeamLinkId[] = ["cue", "timeline", "energy", "build", "buffs", "endgame"];
+/** The order every strip shows them in: the four a player goes to most, then the rest, drawn quieter. */
+export const TEAM_LINK_IDS: readonly TeamLinkId[] = ["cue", "build", "energy", "rankings", "timeline", "buffs", "endgame"];
+
+/** Drawn as buttons; the others are quiet links after them. */
+export const TEAM_LINKS_FIRST: readonly TeamLinkId[] = ["cue", "build", "energy", "rankings"];
 
 /** The three app character keys of a full team, else null (wuwa_calc teams are always three). */
 export function teamCharsOf(characterIds: ReadonlyArray<string | null | undefined>): string[] | null {
@@ -66,14 +70,20 @@ export function teamPlusLinks(chars: ReadonlyArray<string>, opts: TeamLinkOption
   const onlyName = opts.only ? characterShortName(opts.only) : "";
   const all: TeamPlusLink[] = [
     { id: "cue", label: "Cue card", to: rotationPath(target), title: "wuwa_calc's rotation for this team, one line per swap, with a play-along timer" },
+    {
+      id: "rankings",
+      label: "Team rankings",
+      to: `/rankings${rankingsMineHash([...chars])}`,
+      title: "wuwa_calc's teams with these three, ranked at your sequences and weapons",
+    },
     { id: "timeline", label: "Fight timeline", to: rotationPath(target, { tab: "timeline" }), title: "Who is on field when, buff uptime and kill times, on wuwa_calc's frame clock" },
     {
       id: "energy",
       label: "Energy check",
       to: energyLinkOf(opts.savedTeamId),
       title: opts.savedTeamId
-        ? "How much Energy Regen each member needs in this team's wuwa_calc loop, against their build"
-        : "How much Energy Regen each member of your saved teams needs in their wuwa_calc loop, against their build",
+        ? "How much Energy Regen each member needs in this team's rotation, against their build"
+        : "How much Energy Regen each member of your saved teams needs in their team's rotation, against their build",
     },
     {
       id: "build",
@@ -88,7 +98,7 @@ export function teamPlusLinks(chars: ReadonlyArray<string>, opts: TeamLinkOption
       : []),
     { id: "endgame", label: "Tower check", to: "/endgame", title: "This season's Tower of Adversity floors against the teams you can field" },
   ];
-  return all.filter((l) => !omit.has(l.id));
+  return TEAM_LINK_IDS.flatMap((id) => all.filter((l) => l.id === id && !omit.has(id)));
 }
 
 /** A row of Riley's table (the /matrix plan's team), as /rotation names it: the row itself (its key spells the picks)

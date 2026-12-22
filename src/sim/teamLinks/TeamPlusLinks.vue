@@ -7,6 +7,7 @@
       :key="l.id"
       :to="l.to"
       class="plus-btn team-tools__link"
+      :class="{ 'plus-btn--ghost team-tools__link--rest': !TEAM_LINKS_FIRST.includes(l.id) }"
       :title="l.title"
       :aria-label="`${l.label}: ${l.title}`"
       :data-test-team-plus-link="l.id"
@@ -16,12 +17,12 @@
   </nav>
   <!-- not one of wuwa_calc's compositions: nothing to show, every link would open a refusal (kept in the DOM, hidden,
   so a test can tell "settled, none" from "still measuring") -->
-  <section v-else-if="chars && !linksOnly" lang="en" v-show="shown" class="team-plus rounded-box border border-base-300 bg-base-100 px-3 py-2.5 flex flex-col gap-2" data-test-team-plus-links :data-state="state">
-    <p v-if="state === 'loading'" class="text-sm opacity-70 flex items-center gap-2">
-      <span class="loading loading-spinner loading-xs"></span> Playing this team in Riley's wuwa_calc at your account…
+  <section v-else-if="chars && !linksOnly" lang="en" v-show="shown" class="team-plus plus-card plus-surface" data-test-team-plus-links :data-state="state">
+    <p v-if="state === 'loading'" class="plus-section-sub flex items-center gap-2">
+      <span class="plus-spin" aria-hidden="true"></span> Playing this team in wuwa_calc at your account…
     </p>
     <p v-else class="text-sm leading-snug">
-      <b class="tabular-nums" data-test-team-plus-dps>{{ intText(dps) }} DPS</b> in Riley's wuwa_calc at your account.
+      <b class="tabular-nums" data-test-team-plus-dps>{{ intText(dps) }} DPS</b> in Riley31415's wuwa_calc at your account.
       <span class="opacity-70">The DPS at the top is this app's calculator over your action list.</span>
     </p>
     <p v-if="state === 'ok' && unsetText" class="text-xs opacity-70 leading-snug" data-test-team-plus-unset>{{ unsetText }}</p>
@@ -30,8 +31,8 @@
         v-for="l in links"
         :key="l.id"
         :to="l.to"
-        class="btn btn-sm team-plus__link"
-        :class="l.id === 'cue' ? 'btn-primary' : 'btn-outline'"
+        class="plus-btn team-plus__link"
+        :class="{ 'plus-btn--ghost team-tools__link--rest': !TEAM_LINKS_FIRST.includes(l.id) }"
         :title="l.title"
         :aria-label="`${l.label}: ${l.title}`"
         :data-test-team-plus-link="l.id"
@@ -48,10 +49,10 @@
 // - In Ryan's Teams editor (mounted with one line in TeamRotationTeamEditor.vue): the saved team as the plus pages see
 //   it (night audit "fight", F11 / F12): its wuwa_calc DPS at the account, labelled as that engine's (the editor's own
 //   DPS is the app's calculator over the action list), and the links. Shown only once wuwa_calc has run the
-//   composition: a team that is not one of his compositions shows nothing, since every link would open a refusal. It
+//   composition: a team that is not one of its compositions shows nothing, since every link would open a refusal. It
 //   reads the energy check's measurement (useEnergyNeeds: kept per account and engine commit in localStorage, so a team
 //   /energy has seen paints at once; otherwise one run on the existing solver worker) and does not activate the whole
-//   check. The editor passes no team id (Ryan's line stays as it is): the open team's id is read from his
+//   check. The editor passes no team id (Ryan's line stays as it is): the open team's id is read from the page's
 //   sessionStorage key and used only while it still names these three.
 // - `links-only` (a plus page's team-tools strip: /rotation, /build-team, /energy's cards): the links alone, the page's
 //   own link left out with `omit`. The page has already run the team, so nothing is measured.
@@ -61,7 +62,7 @@ import { intText } from "../energy/energyFormat";
 import { useEnergyNeeds } from "../energy/useEnergyNeeds";
 import type { RotationTarget } from "../rotation/hash";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
-import { notSetUpText, savedTeamIdFor, teamCharsOf, teamPlusLinks, type TeamLinkId } from "./teamLinks";
+import { notSetUpText, savedTeamIdFor, TEAM_LINKS_FIRST, teamCharsOf, teamPlusLinks, type TeamLinkId } from "./teamLinks";
 
 const props = withDefaults(
   defineProps<{
@@ -142,6 +143,15 @@ if (energy) watch(() => `${chars.value?.join("+") ?? ""}|${energy.account.value.
   flex-wrap: wrap;
   align-items: center;
   gap: 0.4rem;
+}
+.team-plus {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.75rem 0.9rem;
+}
+.team-tools__link--rest {
+  padding-inline: 0.5rem;
+  font-weight: 500;
 }
 .team-tools__label {
   margin-right: 0.15rem;

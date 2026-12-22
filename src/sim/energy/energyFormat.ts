@@ -16,17 +16,29 @@ export const nameOf = (id: string): string => characterShortName(id);
 
 export const STATUS_LABEL: Record<EnergyStatus, string> = {
   short: "Short",
-  tight: "Tight",
+  tight: "Close",
   ok: "OK",
-  noGate: "No energy gate",
+  noGate: "No need",
   unknown: "Not set up",
 };
 
-/** One line for a member's state: "short 4.4 % · 1 roll", "tight · +3.2 %", "ok · +9.7 %". */
+/** One line for a member's state: "short 4.4 % · 1 roll", "close · +3.2 %", "ok · +9.7 %". */
 export function statusDetail(c: { status: EnergyStatus; short: number; rolls: number; margin: number | null }): string {
   if (c.status === "short") return `short ${c.short.toFixed(1)}% · ${c.rolls} roll${c.rolls === 1 ? "" : "s"}`;
   if (c.status === "tight" || c.status === "ok") return `${STATUS_LABEL[c.status].toLowerCase()} · +${(c.margin ?? 0).toFixed(1)}%`;
   return STATUS_LABEL[c.status].toLowerCase();
+}
+
+/** What holds a team back, in one line over its card (batch 31, journeys-09): who is short of Energy Regen and by how
+ *  much, the worst first, and who has no build to play with. "" when nothing measured here does. */
+export function holdsBackText(checks: ReadonlyArray<{ characterId: string; status: EnergyStatus; short: number; rolls: number }>): string {
+  const and = (list: string[]): string => (list.length > 1 ? `${list.slice(0, -1).join(", ")} and ${list[list.length - 1]}` : (list[0] ?? ""));
+  const short = checks.filter((c) => c.status === "short").sort((a, z) => z.short - a.short);
+  const unset = checks.filter((c) => c.status === "unknown").map((c) => nameOf(c.characterId));
+  const out: string[] = [];
+  if (short.length) out.push(`Held back by Energy Regen: ${and(short.map((c) => `${nameOf(c.characterId)} is ${c.short.toFixed(1)}% short, about ${c.rolls} roll${c.rolls === 1 ? "" : "s"}`))}.`);
+  if (unset.length) out.push(`${and(unset)} ${unset.length === 1 ? "has" : "have"} no build yet.`);
+  return out.join(" ");
 }
 
 /** Who the team's wuwa_calc figure did not run on their own echoes, for the line that says "on your echoes": a member

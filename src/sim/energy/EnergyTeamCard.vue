@@ -1,85 +1,80 @@
 <template>
-  <article class="en-card" :data-test-energy-team="view.name" :data-test-energy-team-id="view.id" :data-test-energy-team-state="stateKind">
-    <header class="en-card__head">
-      <div class="en-trio" aria-hidden="true">
-        <img v-for="id in view.characterIds" :key="id" class="en-trio__face" :src="characterPortraitUrl(id)" alt="" loading="lazy" />
-      </div>
-      <div class="en-card__titles">
-        <h3 class="en-card__title" :title="view.energy ? `${view.name} · wuwa_calc team ${view.energy.teamKey}` : view.name">{{ teamTitle(view.name, view.characterIds) }}</h3>
-        <p class="en-card__meta">
-          <template v-if="view.energy">
-            <span class="tabular-nums">{{ intText(view.energy.total) }}</span> DPS in wuwa_calc on your echoes{{ stockSpreadNote(view.energy.members) }}
-            <template v-if="view.energy.variants > 1"> · best of {{ view.energy.variants }} loadouts</template>
-          </template>
-          <template v-else>{{ view.characterIds.map(nameOf).join(" · ") }}</template>
-        </p>
-      </div>
-      <span v-if="shortCount" class="en-card__badge en-card__badge--short" data-test-energy-team-short>{{ shortCount }} short</span>
-      <span v-else-if="view.checks" class="en-card__badge">{{ view.checks.some((c) => c.status === "tight") ? "tight" : "all paid" }}</span>
-    </header>
+  <article class="en-card" :class="{ 'en-card--folded': !unfolded }" :data-test-energy-team="view.name" :data-test-energy-team-id="view.id" :data-test-energy-team-state="stateKind">
+    <!-- a team with nothing to fix is this one line until it is opened -->
+    <component
+      :is="view.checks ? 'button' : 'div'"
+      :type="view.checks ? 'button' : undefined"
+      class="en-card__head"
+      :aria-expanded="view.checks ? unfolded : undefined"
+      :aria-controls="view.checks ? `en-body-${uid}` : undefined"
+      :data-test-energy-team-fold="view.checks ? '' : undefined"
+      @click="view.checks && (chosen = !unfolded)">
+      <TeamFaces class="en-card__faces" :ids="view.characterIds" :size="34" :dots="false" aria-hidden="true" />
+      <span class="en-card__titles">
+        <span class="en-card__title" role="heading" aria-level="3" :title="view.energy ? `${view.name} · wuwa_calc team ${view.energy.teamKey}` : view.name">{{ teamTitle(view.name, view.characterIds) }}</span>
+        <span v-if="view.energy" class="en-card__meta"><span class="plus-num">{{ intText(view.energy.total) }}</span> DPS in wuwa_calc on your echoes{{ stockSpreadNote(view.energy.members) }}</span>
+      </span>
+      <span v-if="shortCount" class="plus-tag plus-tag--error en-card__badge" data-test-energy-team-short>{{ shortCount }} short</span>
+      <span v-else-if="view.checks" class="plus-tag en-card__badge" :class="closeCount ? 'plus-tag--warn' : unset ? '' : 'plus-tag--ok'">{{ closeCount ? `${closeCount} close` : unset ? "not set up" : "all paid" }}</span>
+      <svg v-if="view.checks" class="en-card__caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+    </component>
 
-    <!-- measuring (or the builds' ER still being read) -->
+    <!-- being checked (or the builds' Energy Regen still being read) -->
     <div v-if="stateKind === 'loading'" class="en-card__body" aria-busy="true">
-      <div v-for="id in view.characterIds" :key="id" class="en-row en-row--skeleton">
-        <span class="skeleton en-row__face"></span>
-        <span class="skeleton h-3 w-28 rounded"></span>
-        <span class="skeleton h-2 rounded en-row__meter"></span>
-      </div>
-      <p class="en-card__note"><span class="loading loading-spinner loading-xs"></span> Measuring with wuwa_calc at your account…</p>
+      <p class="en-card__note"><span class="plus-spin" aria-hidden="true"></span> Checking this team…</p>
     </div>
 
-    <!-- the engine failed -->
+    <!-- could not be worked out: the page's own notice speaks for all of them when no team could -->
     <div v-else-if="stateKind === 'error'" class="en-card__body en-card__empty" data-test-energy-team-error>
-      <p>Could not measure this team — {{ (view.state as { message?: string } | null)?.message }}. Scores fall back to Energy Regen = 0 until it runs.</p>
-      <button type="button" class="btn btn-sm btn-outline" data-test-energy-retry @click="$emit('retry')">Retry</button>
+      <p>Not measured.<template v-if="!pageFailed"> Until it is, substat scores count Energy Regen as worth nothing.</template></p>
+      <button v-if="!pageFailed" type="button" class="plus-btn" data-test-energy-retry @click="$emit('retry')">{{ TRY_AGAIN }}</button>
     </div>
 
-    <!-- not one of his compositions, unreleased member, no build at this state -->
+    <!-- not one of wuwa_calc's compositions, unreleased member, no build at this state -->
     <div v-else-if="stateKind === 'notMeasured'" class="en-card__body en-card__empty" data-test-energy-team-not-measured>
       <p><b>Not measured:</b> {{ measureNote(view.state).replace(/^Not measured: /, "") }}.</p>
       <p v-if="(view.state as { reason?: string } | null)?.reason !== 'error'" class="en-card__note">
-        The need comes from Riley31415's loop for a composition; a hand-built team, or one his list has since dropped, gets no guess.
-        <RouterLink :to="{ path: '/rankings', hash: rankingsMineHash(view.characterIds) }" class="link link-primary">Find a wuwa_calc team with these three</RouterLink>,
-        or import one and <RouterLink to="/rankings" class="link link-primary">sync my teams</RouterLink>.
+        The need is read from wuwa_calc's rotation for the three, and there is none for this team.
+        <RouterLink :to="{ path: '/rankings', hash: rankingsMineHash(view.characterIds) }" class="plus-link">Look for these three on Team rankings</RouterLink>.
       </p>
     </div>
 
     <!-- measured -->
-    <div v-else-if="view.checks" class="en-card__body">
-      <p class="en-card__scale" data-test-energy-scale>Each bar runs from 100% to {{ scaleTop }}% Energy Regen; the tick is the need.</p>
+    <div v-else-if="view.checks && unfolded" :id="`en-body-${uid}`" class="en-card__body">
+      <p v-if="heldBack" class="en-card__why" data-test-energy-holds-back>{{ heldBack }}</p>
       <div v-for="c in view.checks" :key="c.characterId" class="en-member" :class="{ 'en-member--open': open === c.characterId }">
         <button
           type="button"
           class="en-row"
+          :class="{ 'en-row--fine': isFine(c) }"
           :aria-expanded="open === c.characterId"
           :aria-controls="`en-bd-${uid}-${c.characterId}`"
           :data-test-energy-member="c.characterId"
           @click="open = open === c.characterId ? null : c.characterId">
           <img class="en-row__face" :src="characterPortraitUrl(c.characterId)" alt="" loading="lazy" />
           <span class="en-row__who">
-            <span class="en-row__name">{{ nameOf(c.characterId) }}<span v-if="c.member.mainDps" class="en-row__tag">DPS</span></span>
-            <span class="en-row__gear">{{ gearText(c.member) }}</span>
+            <span class="en-row__name">{{ nameOf(c.characterId) }}<span v-if="c.member.mainDps" class="plus-tag">Main DPS</span></span>
+            <span v-if="!isFine(c)" class="en-row__gear">{{ gearText(c.member) }}</span>
           </span>
-          <EnergyMeter v-if="c.status !== 'noGate'" class="en-row__meter" :have="c.have" :need="c.need" :status="c.status" :need-word="needLabel(c.member)" :max="scaleTop" />
-          <span v-else class="en-row__meter en-row__nogate">Liberation costs no energy in this loop</span>
+          <!-- a bar where there is a gap to see: a member with enough says so in figures -->
+          <EnergyMeter v-if="!isFine(c)" class="en-row__meter" :have="c.have" :need="c.need" :status="c.status" :need-word="needLabel(c.member)" :max="scaleTop" />
           <EnergyChip :check="c" class="en-row__chip" />
           <svg class="en-row__caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round" /></svg>
         </button>
-        <!-- a kit whose own team buffs grow with Energy Regen past the need: "ok" on the Liberation is not the whole story -->
-        <!-- short or tight: the way to fix it, one member re-geared for this team, the teammates keeping theirs -->
+        <!-- short or close: the way to fix it, one member re-geared for this team, the teammates keeping theirs -->
         <RouterLink
           v-if="c.status === 'short' || c.status === 'tight'"
           :to="buildTeamLinkOf(view.characterIds, { savedTeamId, only: c.characterId })"
-          class="en-member__regear link link-primary"
+          class="plus-btn en-member__regear"
           :data-test-energy-regear="c.characterId"
-          >Re-gear {{ nameOf(c.characterId) }} for this team</RouterLink
+          >Re-gear {{ nameOf(c.characterId) }}</RouterLink
         >
+        <!-- a kit whose own team buffs grow with Energy Regen past the need: "ok" on the Liberation is not the whole story -->
         <p v-if="ceilings.get(c.characterId)?.below" class="en-member__ceiling" :data-test-energy-buff-ceiling="c.characterId">{{ ceilings.get(c.characterId)!.text }}</p>
         <div v-if="open === c.characterId" :id="`en-bd-${uid}-${c.characterId}`" class="en-member__detail">
           <EnergyBreakdown :view="view" :character-id="c.characterId" inline />
         </div>
       </div>
-      <!-- Wuthering Tools+ AI: the three needs, explained by Claude with the measurement attached -->
       <div class="en-card__foot">
         <!-- the same team on the other team tools (src/sim/teamLinks/): this page left out -->
         <TeamPlusLinks :character-ids="view.characterIds" :team-id="savedTeamId" omit="energy" links-only class="en-card__tools" />
@@ -90,10 +85,13 @@
 </template>
 
 <script setup lang="ts">
-// Wuthering Tools+ — one team on /energy: three members, each with their build's ER as a meter against the need of the
-// team's wuwa_calc loop and a chip saying how it stands; a member opens into the full breakdown. Loading, failed and
+// Wuthering Tools+ — one team on /energy: three members, each with a chip saying how their build's ER stands against the need
+// of the team's wuwa_calc loop, and a meter where it is short or close; a member opens into the full breakdown. A team
+// with nothing to fix is one line until it is opened (seven teams were 12.9 phone screens: batch 31). Loading, failed and
 // not-measured states say why and what to do.
 import { computed, ref } from "vue";
+import { TRY_AGAIN } from "../display/terms";
+import TeamFaces from "../ui/TeamFaces.vue";
 import { characterPortraitUrl } from "../../characters/characters";
 import { rankingsMineHash } from "../account/accountState";
 import EnergyBreakdown from "./EnergyBreakdown.vue";
@@ -105,11 +103,11 @@ import { teamTitle } from "../display/teamName";
 import { buildTeamLinkOf } from "../teamLinks/teamLinks";
 import TeamPlusLinks from "../teamLinks/TeamPlusLinks.vue";
 import { buffCeilingNote, erBuffCeiling, type BuffCeilingNote } from "./buffCeiling";
-import { gearText, intText, measureNote, meterTop, nameOf, needLabel, stockSpreadNote } from "./energyFormat";
+import { gearText, holdsBackText, intText, measureNote, meterTop, nameOf, needLabel, stockSpreadNote } from "./energyFormat";
 import type { TeamView } from "./useEnergyNeeds";
 import "./energy.css";
 
-const props = defineProps<{ view: TeamView }>();
+const props = defineProps<{ view: TeamView; /** opened by a link to this team */ expanded?: boolean; /** no team could be measured: the page says so once */ pageFailed?: boolean }>();
 defineEmits<{ retry: [] }>();
 
 const uid = Math.random().toString(36).slice(2, 8);
@@ -123,6 +121,13 @@ const stateKind = computed(() => {
 const savedTeamId = computed(() => (props.view.source === "saved" ? props.view.id : null));
 /** one scale for the card's meters, so the three bars can be compared */
 const scaleTop = computed(() => meterTop((props.view.checks ?? []).filter((c) => c.status !== "noGate").flatMap((c) => [c.have, c.need])));
+const isFine = (c: { status: string }): boolean => c.status === "ok" || c.status === "noGate";
+const closeCount = computed(() => props.view.checks?.filter((c) => c.status === "tight").length ?? 0);
+const unset = computed(() => props.view.checks?.some((c) => c.status === "unknown") ?? false);
+const heldBack = computed(() => holdsBackText(props.view.checks ?? []));
+/** open while there is something to fix; the player's own press wins */
+const chosen = ref<boolean | null>(null);
+const unfolded = computed(() => chosen.value ?? (props.expanded || !(props.view.checks ?? []).every(isFine)));
 const shortCount = computed(() => props.view.checks?.filter((c) => c.status === "short").length ?? 0);
 /** per member: what their own team buffs still gain from Energy Regen above the need (Lily, Suisui, Shorekeeper) */
 const ceilings = computed(
@@ -132,66 +137,71 @@ const ceilings = computed(
 
 <style scoped>
 .en-card {
-  --en-surface: oklch(var(--b2) / 0.55);
   min-width: 0;
-  border: 1px solid oklch(var(--bc) / 0.1);
-  border-radius: var(--rounded-box, 1rem);
-  background: var(--en-surface);
+  border-radius: var(--plus-r-card);
+  background: oklch(var(--b2));
+  box-shadow: inset 0 0 0 1px oklch(var(--bc) / 0.07);
   overflow: hidden;
 }
 .en-card__head {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.85rem 1rem 0.7rem;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  text-align: left;
+  color: inherit;
 }
-.en-trio {
-  display: flex;
+button.en-card__head {
+  cursor: pointer;
+}
+button.en-card__head:hover {
+  background: oklch(var(--bc) / 0.04);
+}
+button.en-card__head:focus-visible {
+  outline: 2px solid oklch(var(--p));
+  outline-offset: -2px;
+  border-radius: var(--plus-r-card);
+}
+.en-card__faces {
   flex: none;
 }
-.en-trio__face {
-  width: 2rem;
-  height: 2rem;
-  border-radius: 9999px;
-  object-fit: cover;
-  background: oklch(var(--b3));
-  box-shadow: 0 0 0 2px oklch(var(--b2));
-}
-.en-trio__face + .en-trio__face {
-  margin-left: -0.55rem;
-}
 .en-card__titles {
+  display: grid;
+  gap: 0.1rem;
   min-width: 0;
   flex: 1 1 auto;
 }
 .en-card__title {
-  font-size: 0.92rem;
+  font-size: var(--plus-fs-body);
   font-weight: 650;
   line-height: 1.3;
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
   overflow-wrap: anywhere;
 }
 .en-card__meta {
-  font-size: 0.75rem;
-  color: var(--en-ink-3);
+  font-size: var(--plus-fs-small);
+  line-height: 1.4;
+  color: var(--en-ink-2);
 }
 .en-card__badge {
   flex: none;
-  font-size: 0.7rem;
-  font-weight: 650;
-  padding: 0.15rem 0.5rem;
-  border-radius: 9999px;
-  background: oklch(var(--bc) / 0.08);
-  color: var(--en-ink-2);
 }
-.en-card__badge--short {
-  background: color-mix(in oklab, oklch(var(--er)) 15%, oklch(var(--b1)));
-  color: oklch(var(--bc));
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, oklch(var(--er)) 50%, oklch(var(--b1)));
+.en-card__caret {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  color: var(--en-ink-3);
+  transform: rotate(180deg);
+  transition: transform 0.15s;
+}
+.en-card--folded .en-card__caret {
+  transform: none;
+}
+.en-card__why {
+  padding: 0.7rem 1rem 0.3rem;
+  font-size: var(--plus-fs-small);
+  font-weight: 600;
+  line-height: 1.45;
 }
 .en-card__body {
   border-top: 1px solid oklch(var(--bc) / 0.08);
@@ -213,22 +223,11 @@ const ceilings = computed(
   padding: 0;
 }
 .en-member__regear {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  padding: 0 1rem 0 4rem;
-  font-size: 0.8rem;
-  font-weight: 600;
+  margin: 0 1rem 0.75rem 4rem;
 }
 .en-card__tools {
   flex: 1 1 18rem;
   min-width: 0;
-}
-.en-card__scale {
-  margin: 0;
-  padding: 0.5rem 1rem 0;
-  font-size: 0.75rem;
-  color: var(--en-ink-2);
 }
 .en-card__foot {
   display: flex;
@@ -236,7 +235,7 @@ const ceilings = computed(
   align-items: center;
   gap: 0.4rem 0.75rem;
   justify-content: flex-end;
-  padding: 0.3rem 0.6rem 0.45rem;
+  padding: 0.5rem 1rem 0.6rem;
   border-top: 1px solid oklch(var(--bc) / 0.06);
 }
 .en-member + .en-member {
@@ -265,11 +264,10 @@ button.en-row:focus-visible {
   outline: 2px solid oklch(var(--p));
   outline-offset: -2px;
 }
-.en-row--skeleton {
-  grid-template-columns: 2.25rem minmax(0, 1fr);
-  grid-template-areas: "face who" "face meter";
+/* enough Energy Regen: one line, the figures without a bar */
+.en-row--fine {
+  grid-template-areas: "face who chip caret";
 }
-.en-row--skeleton > :nth-child(2) { grid-area: who; }
 .en-row__face { grid-area: face; }
 .en-row__who { grid-area: who; }
 .en-row__chip { grid-area: chip; }
@@ -293,29 +291,15 @@ button.en-row:focus-visible {
   align-items: center;
   gap: 0.4rem;
 }
-.en-row__tag {
-  font-size: 0.6rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  padding: 0 0.3rem;
-  border-radius: 0.25rem;
-  background: oklch(var(--bc) / 0.1);
-  /* --en-ink-2 read 4.4 : 1 on the tag's own fill (dark) */
-  color: oklch(var(--bc) / 0.85);
-}
 .en-row__gear {
-  font-size: 0.72rem;
-  color: var(--en-ink-3);
+  font-size: var(--plus-fs-micro);
+  color: var(--en-ink-2);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .en-row__meter {
   min-width: 0;
-}
-.en-row__nogate {
-  font-size: 0.75rem;
-  color: var(--en-ink-3);
 }
 .en-row__caret {
   width: 1rem;
@@ -343,20 +327,22 @@ button.en-row:focus-visible {
   background: transparent;
 }
 @media (max-width: 767px) {
-  /* the faces and the badge on one line, the (long, generated) team name across the card under them */
+  /* four cards of seven links are a screen of buttons: the fight timeline is a tab of the cue card, the other two are
+     in the menu */
+  .en-card__tools :deep(.team-tools__link--rest) {
+    display: none;
+  }
   .en-card__head {
     display: grid;
-    grid-template-columns: auto 1fr auto;
-    grid-template-areas: "trio . badge" "titles titles titles";
-    row-gap: 0.5rem;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "faces badge caret" "titles titles titles";
+    gap: 0.5rem 0.6rem;
+    padding: 0.7rem 0.85rem;
   }
-  .en-trio { grid-area: trio; }
+  .en-card__faces { grid-area: faces; }
   .en-card__titles { grid-area: titles; }
-  .en-card__badge { grid-area: badge; }
-  .en-card__title {
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
-  }
+  .en-card__badge { grid-area: badge; justify-self: end; }
+  .en-card__caret { grid-area: caret; }
   /* face · name · chip on the first line, the meter across the card under them */
   .en-row {
     grid-template-columns: 2.25rem minmax(0, 1fr) 1rem;
@@ -365,6 +351,11 @@ button.en-row:focus-visible {
     column-gap: 0.65rem;
   }
   .en-row__chip { justify-self: start; }
+  .en-row--fine {
+    grid-template-areas: "face who caret" "face chip chip";
+    row-gap: 0.25rem;
+    padding-block: 0.5rem;
+  }
   .en-member__detail {
     padding: 0.25rem 1rem 1rem;
   }
@@ -372,7 +363,7 @@ button.en-row:focus-visible {
     padding: 0 1rem 0.7rem;
   }
   .en-member__regear {
-    padding: 0 1rem;
+    margin: 0 1rem 0.75rem;
   }
 }
 </style>

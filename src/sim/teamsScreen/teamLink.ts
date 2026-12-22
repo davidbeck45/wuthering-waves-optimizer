@@ -5,7 +5,7 @@
 // memory covers a trip to the calculator and back, not Back). TeamRotations.vue calls `useTeamLink(selectedTeamId)`
 // (one hook line). Opening a team pushes `?team=<id>`, so Back closes it; "Back to Teams" goes back through that same
 // entry; a reload, a shared link or Forward opens the team the address names. A `?team=` that names no saved team
-// (deleted here or in another tab) opens the list and drops the query, without an error: the list is what it means now.
+// (deleted here or in another tab) opens the list, drops the query and says so in one line.
 //
 // "+ New Team" saves a "Team 4" at once. Closed with nothing chosen, it stayed in the list as an empty card. A team
 // "+ New Team" made in this visit to Teams, closed while it is still exactly as it was made (its default name, no
@@ -15,7 +15,11 @@
 // with no member and no action, a note or an enemy setting included).
 import { onMounted, watch, type Ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
+import { useToast } from "../../composables/useToast";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
+
+/** Said when a link names a team this browser no longer has (states-13). */
+export const TEAM_GONE_TEXT = "That team is not in this browser's data any more. These are the teams you have.";
 
 /** the `?team=` value as one id, or null */
 export function teamIdOf(value: unknown): string | null {
@@ -48,6 +52,7 @@ export function useTeamLink(selectedTeamId: Ref<string | null>): void {
   const router = useRouter();
   if (!route || !router) return; // mounted without a router (a unit test of Ryan's component): nothing to read
   const store = useTeamRotationsStore();
+  const { showToast } = useToast();
   const path = route.path;
   const exists = (id: string | null): boolean => !!id && (store.teams as TeamLike[]).some((t) => t.id === id);
   /** the open team's entry was pushed here, on top of the list's: closing goes back through it */
@@ -90,6 +95,7 @@ export function useTeamLink(selectedTeamId: Ref<string | null>): void {
       pushed = false;
       selectedTeamId.value = null;
       void router.replace(withTeam(null));
+      showToast(TEAM_GONE_TEXT, "info", 6000);
       return;
     }
     if (selectedTeamId.value) {

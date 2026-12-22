@@ -14,11 +14,16 @@
       </template>
     </PlusPageHeader>
 
-    <WorkStatus :busy="checking" busy-text="Checking your teams' Energy Regen" done-text="Energy Regen check finished" />
+    <WorkStatus :busy="checking" busy-text="Checking your teams' Energy Regen" :done-text="failure ? 'The energy check could not run' : 'Energy Regen check finished'" />
     <WorkStatus :busy="scan.status === 'running'" busy-text="Checking every team your account can field" :done-text="scanDoneText" />
 
+    <div v-if="failure || missingTeam" class="plus-notices">
+      <WorkFailed v-if="failure" what="The energy check" :error="failure" :again-attrs="{ 'data-test-energy-retry-all': '' }" @again="energy.recheck()" />
+      <Notice v-if="missingTeam" summary="That team is not in this browser's data any more. These are the teams you have." dismissible role="status" data-test-energy-team-gone @dismiss="missingTeam = false" />
+    </div>
+
     <!-- the answer: who is short, who is close -->
-    <section v-if="teams.length" class="plus-stack plus-stack--item" aria-label="Summary">
+    <section v-if="teams.length && !failure" class="plus-stack plus-stack--item" aria-label="Summary">
       <div class="plus-stats" data-test-energy-summary>
         <StatTile label="Teams checked" :value="summary.measured" :unit="`of ${summary.teams}`" :sub="`${summary.members} resonators`" :meter="summary.measured < summary.teams ? summary.measured / summary.teams : undefined" />
         <StatTile label="Short on Energy Regen" :value="kpiShort.value" :sub="kpiShort.sub" :tone="summary.shortCharacters.length ? 'error' : undefined" data-test-energy-kpi-short />
@@ -50,13 +55,13 @@
 
     <!-- your teams -->
     <section v-if="teams.length" class="plus-stack plus-stack--item" aria-labelledby="en-teams">
-      <SectionHead id="en-teams" title="Your teams" :count="teams.length" sub="The team that needs you most comes first. Open a resonator to see where their energy comes from.">
+      <SectionHead id="en-teams" title="Your teams" :count="teams.length" sub="The one with most to fix first. Open a resonator to see where their energy comes from.">
         <template v-if="teamOptions.length > 1" #actions>
           <SegControl v-model="teamFilter" label="Which of your teams" :options="teamOptions" />
         </template>
       </SectionHead>
       <div class="en-grid">
-        <EnergyTeamCard v-for="t in shownTeams" :key="t.id" :view="t" @retry="energy.measure(t.characterIds, { force: true })" />
+        <EnergyTeamCard v-for="t in shownTeams" :key="t.id" :view="t" :expanded="t.id === focusTeam" :page-failed="!!failure" @retry="energy.measure(t.characterIds, { force: true })" />
       </div>
       <button v-if="filteredTeams.length > TEAM_LIMIT" type="button" class="plus-btn self-start" data-test-energy-teams-more @click="showAllTeams = !showAllTeams">
         {{ showAllTeams ? `Show the first ${TEAM_LIMIT}` : `Show all ${filteredTeams.length} teams` }}
@@ -66,7 +71,7 @@
     <!-- per resonator: the floor substat weights respect -->
     <section v-if="floorRows.length" aria-labelledby="en-chars">
       <SectionHead id="en-chars" title="What each resonator needs" sub="The highest need among your saved teams and the teams you play. Substat weights count Energy Regen up to it, and nothing past it." />
-      <div class="plus-table-wrap">
+      <div class="plus-table-wrap" :class="{ 'en-floors-wrap--first': !allFloors }">
         <table class="table table--cards en-floors" data-test-energy-floors>
           <thead>
             <tr>
@@ -105,6 +110,9 @@
           </tbody>
         </table>
       </div>
+      <button v-if="floorRows.length > PHONE_FLOORS" type="button" class="plus-btn en-floors__more" :aria-expanded="allFloors" data-test-energy-floors-more @click="allFloors = !allFloors">
+        {{ allFloors ? `Show the first ${PHONE_FLOORS}` : `Show all ${floorRows.length} resonators` }}
+      </button>
     </section>
 
     <!-- batch 8: the teams the player marked "I play this team" (energyPlay.ts); they count for the needs as a saved team does -->
@@ -124,7 +132,7 @@
                 <template v-if="t.only"><span data-test-energy-play-only>Counts for {{ t.only.map(shortName).join(" and ") }} only</span> · </template>
                 <template v-if="t.energy"><span class="tabular-nums">{{ intText(t.energy.total) }}</span> DPS in wuwa_calc on your echoes</template>
                 <template v-else-if="t.state?.status === 'loading' || !t.state">Checking…</template>
-                <template v-else-if="t.state?.status === 'error'">Could not be checked: {{ t.state.message }}</template>
+                <template v-else-if="t.state?.status === 'error'">Could not be checked</template>
                 <template v-else>Not a team wuwa_calc knows, so it has no need to read</template>
               </div>
             </div>
@@ -178,7 +186,7 @@
           keep using this page meanwhile.
         </p>
         <button type="button" class="plus-btn" data-test-energy-scan @click="energy.scanAll()">Check every team I can field</button>
-        <p v-if="scan.status === 'error'" class="plus-section-sub text-error">The check failed: {{ scan.message }}</p>
+        <p v-if="scan.status === 'error'" class="plus-section-sub text-error">The check could not run. Try again.</p>
         <p v-else-if="scan.status === 'cancelled'" class="plus-section-sub">Stopped. Nothing was kept.</p>
         <p v-else-if="scan.status === 'done' && scan.message" class="plus-section-sub text-warning">{{ scan.message }}</p>
         <p v-else-if="scan.status === 'done'" class="plus-section-sub" data-test-energy-scan-none>Your saved teams are the only teams in wuwa_calc's list that your account can field.</p>
@@ -228,7 +236,7 @@
         <li><b>In scores</b>: substat weights on My roster rankings treat Energy Regen as a floor. Below the need, a roll is worth the share of the gap it closes (damage × (1 − gap)); at or above it, nothing.</li>
         <li>The need belongs to that rotation: played differently, a team needs a different amount. The rotation starts from each kit's own steady state, not from a full bar. A team that is not in wuwa_calc's list is not checked, and no formula stands in for the simulation.</li>
         <li data-test-energy-why><b>Why My account reads a different DPS</b>: {{ WHY_ENGINES_DIFFER }}</li>
-        <li>Energy model, rotations and runs: <a href="https://github.com/Riley31415/wuwa_calc" target="_blank" rel="noopener" class="plus-link">Riley31415's wuwa_calc</a> (ISC), version {{ energy.commit }}, run at your account.</li>
+        <li>Energy model, rotations and runs: <a href="https://github.com/Riley31415/wuwa_calc" target="_blank" rel="noopener" class="plus-link">Riley31415's wuwa_calc</a> (ISC), run at your account.</li>
       </ul>
     </Fold>
 
@@ -242,7 +250,7 @@
 // of every composition the account can field.
 import { computed, onBeforeUnmount, onMounted, ref, watch, watchEffect } from "vue";
 import { CHECK_AGAIN } from "../display/terms";
-import { useRoute } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import { scrollToWhenPresent } from "../shell/shellDom";
 import { storeToRefs } from "pinia";
 import Nav from "../../components/navigation/Nav.vue";
@@ -257,6 +265,7 @@ import SectionHead from "../ui/SectionHead.vue";
 import SegControl from "../ui/SegControl.vue";
 import StatTile from "../ui/StatTile.vue";
 import TeamFaces from "../ui/TeamFaces.vue";
+import WorkFailed from "../ui/WorkFailed.vue";
 import { useDocumentTitle } from "../../composables/useDocumentTitle";
 import { characterPortraitUrl } from "../../characters/characters";
 import { rankingsMineHash } from "../account/accountState";
@@ -291,7 +300,13 @@ const setUpCount = computed(() => Object.values(characters.value ?? {}).filter((
 const teams = computed(() => energy.savedTeams.value);
 /** work on a team, not the builds being read: an account with no team said "check finished" to a screen reader */
 const checking = computed(() => energy.busy.value && (teams.value.length > 0 || energy.playedTeams.value.length > 0));
-const runState = computed<RunState>(() => (!teams.value.length && !energy.playedTeams.value.length ? "idle" : energy.busy.value ? "working" : "fresh"));
+/** no team could be measured because the work itself failed: the first message, said once for the page (states-10) */
+const failure = computed<string | null>(() => {
+  if (energy.busy.value || teams.value.some((t) => t.state?.status === "ok")) return null;
+  const failed = teams.value.map((t) => t.state).find((x) => x?.status === "error");
+  return failed ? ((failed as { message?: string }).message || "unknown") : null;
+});
+const runState = computed<RunState>(() => (!teams.value.length && !energy.playedTeams.value.length ? "idle" : energy.busy.value ? "working" : failure.value ? "failed" : "fresh"));
 
 const NEXT: NextLink[] = [
   { title: "Build my team", text: "The best echoes you own for three resonators, each at the Energy Regen they need", to: "/build-team" },
@@ -327,7 +342,21 @@ watchEffect(() => {
 // changes the query (the page stays mounted).
 const route = useRoute();
 const focusTeam = computed(() => (typeof route.query.team === "string" && route.query.team ? route.query.team : null));
+/** the address named a team that is not saved here (any more): said once, and the address drops it (states-13) */
+const missingTeam = ref(false);
+const router = useRouter();
 let focusedTeam: string | null = null;
+watch(
+  focusTeam,
+  (id) => {
+    if (!id || teams.value.some((t) => t.id === id)) return;
+    missingTeam.value = true;
+    const query = { ...route.query };
+    delete query.team;
+    void router.replace({ query, hash: route.hash });
+  },
+  { immediate: true },
+);
 watch(
   [settled, focusTeam],
   ([done, id]) => {
@@ -387,6 +416,9 @@ const sheet = ref<{ view: TeamView; id: string } | null>(null);
 const FLOOR_RANK: Record<string, number> = { short: 0, tight: 1, ok: 2, noGate: 3, unknown: 4 };
 /** one name per character on the page ("Xuanling", "Rover Aero"): display/names.ts, as the other plus pages */
 const shortName = (id: string): string => characterShortName(id);
+/** on a phone the list is one card per resonator: the ones with most to fix, then a press (a desktop shows the table) */
+const PHONE_FLOORS = 5;
+const allFloors = ref(false);
 const floorRows = computed(() =>
   [...energy.floors.value.values()]
     .map((floor) => {
@@ -406,7 +438,7 @@ const rangeText = (all: Array<{ need: number | null }>): string => {
 };
 
 // ---- other teams
-const LIMIT = 20;
+const LIMIT = 8;
 type Filter = "all" | "short" | "crit";
 const FILTERS: Array<{ id: Filter; label: string }> = [
   { id: "all", label: "All" },
@@ -531,12 +563,21 @@ const raisesText = (list: readonly RaisedNeed[]): string =>
   list-style: disc;
 }
 @media (min-width: 768px) {
+  .plus-btn.en-floors__more {
+    display: none;
+  }
   /* the Needs and Has columns carry the numbers on a desktop: the chip keeps the verdict ("short 4.4% · 1 roll") */
   .en-floors :deep(.en-chip__nums) {
     display: none;
   }
 }
 @media (max-width: 767px) {
+  .en-floors-wrap--first tbody tr:nth-child(n + 6) {
+    display: none;
+  }
+  .en-floors__more {
+    margin-top: 0.6rem;
+  }
   .en-list__row {
     grid-template-columns: minmax(0, 1fr);
   }

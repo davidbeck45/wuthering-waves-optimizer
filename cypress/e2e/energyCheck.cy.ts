@@ -167,12 +167,29 @@ describe("energy check", () => {
     cy.get("[data-test-energy-scan-cta]").should("be.visible");
   });
 
+  it("folds a team with nothing to fix, and says so when the address names a team that is gone", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/energy?team=no-such-team", seed());
+    cy.get("[data-test-energy-team-gone]", ENGINE).should("contain.text", "not in this browser's data any more");
+    cy.location("search").should("eq", "");
+    cy.get(`[data-test-energy-team="${MEASURED}"]`, ENGINE).should("have.attr", "data-test-energy-team-state", "ok");
+    cy.get(`[data-test-energy-team="${MEASURED}"] [data-test-energy-holds-back]`).should("contain.text", "no build yet");
+    cy.get(`[data-test-energy-team="${MEASURED}"] [data-test-energy-team-fold]`).should("have.attr", "aria-expanded", "true").click();
+    cy.get(`[data-test-energy-team="${MEASURED}"] [data-test-energy-member]`).should("not.exist");
+    cy.get(`[data-test-energy-team="${MEASURED}"] [data-test-energy-team-fold]`).click();
+    cy.get(`[data-test-energy-team="${MEASURED}"] [data-test-energy-member]`).should("have.length", 3);
+  });
+
   it("shows an engine failure with a retry, keeps nothing, and the substat weights fall back", () => {
     cy.viewport(1440, 900);
     cy.visit("/energy", seed({ brokenWorker: true }));
     cy.get(`[data-test-energy-team="${MEASURED}"]`, ENGINE).should("have.attr", "data-test-energy-team-state", "error");
-    cy.get(`[data-test-energy-team="${MEASURED}"] [data-test-energy-team-error]`).should("contain.text", "Could not measure").and("contain.text", "Energy Regen = 0");
-    cy.get(`[data-test-energy-team="${MEASURED}"] [data-test-energy-retry]`).click();
+    cy.get(`[data-test-energy-team="${MEASURED}"] [data-test-energy-team-error]`).should("have.text", "Not measured.");
+    // said once for the page, with one button for every team, and never "finished" (states-10)
+    cy.get("[data-test-work-failed]").should("have.length", 1).and("contain.text", "The energy check could not run.");
+    cy.get("[data-test-energy-page]").should("not.contain.text", "check finished");
+    cy.get("[data-test-energy-summary]").should("not.exist");
+    cy.get("[data-test-energy-retry-all]").click();
     cy.get(`[data-test-energy-team="${MEASURED}"]`, ENGINE).should("have.attr", "data-test-energy-team-state", "error");
     cy.window()
       .its("localStorage")
