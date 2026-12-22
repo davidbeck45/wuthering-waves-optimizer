@@ -36,6 +36,10 @@ export function useOddsAmounts(refs: OddsRefs) {
             list.value[index]![key] = fits as T[K];
           }
         });
+        // the row it names holds another amount now, or is gone
+        const at = limited.value;
+        const amount = at?.field === field ? list.value[at.index]?.[key] : max;
+        if (amount !== max && amount !== 0) limited.value = null;
       },
       { flush: "sync" },
     );

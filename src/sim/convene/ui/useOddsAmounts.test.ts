@@ -61,6 +61,18 @@ describe("the odds' fields", () => {
     expect(refs.topUps.value[0]!.quantity).toBe(99);
   });
 
+  it("drop the line under an event or a top-up once the amount fits, or its row is gone", () => {
+    const { refs, api } = visit();
+    refs.events.value = [{ id: 1, name: "Anniversary", astrite: 5e9 }];
+    expect(api.limited.value?.field).toBe("event");
+    refs.events.value[0]!.astrite = 800;
+    expect(api.limited.value).toBeNull();
+    refs.topUps.value = [{ id: 1, tierIndex: 0, quantity: 1e7, firstPurchaseBonus: false }];
+    expect(api.limited.value?.field).toBe("topUp");
+    refs.topUps.value = [];
+    expect(api.limited.value).toBeNull();
+  });
+
   it("pass a real amount and an empty field on exactly as typed", () => {
     for (const v of [0, 1, 160, 1234.5, 999_999]) expect(withinLimit(v, 999_999)).toBe(v);
     expect(withinLimit("", 999_999)).toBe("");
