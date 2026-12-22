@@ -14,7 +14,7 @@
    screen's right edge. With nothing in any of them (rankings/controller.ts `weaponPass`) they fold to no width; the cells
    stay in his grid, whose columns are counted off them. */
 .skittle-root.wt-noweapons:not(.wt-detail) .tgrid .trow .c.option,
-.skittle-root.wt-noweapons:not(.wt-detail) .tgrid .trow.thead .c.slothead + .c:not(.num) {
+.skittle-root.wt-noweapons:not(.wt-detail) .tgrid .trow.thead .c.slothead + .c:not(.num):not(.slothead) {
   width: 0;
   min-width: 0;
   padding-inline: 0;
