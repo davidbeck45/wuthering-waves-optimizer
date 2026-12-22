@@ -47,6 +47,9 @@ describe("ToA clear check (/endgame)", () => {
     cy.title().should("eq", "Tower of Adversity — Wuthering Waves Calculator & Optimizer");
     cy.get("[data-test-toa-season-badge]").should("contain.text", "Season 41");
     cy.get("[data-test-toa-countdown]").should("contain.text", "d");
+    // the plan is what an account opens on (batch 31); the floors are the second part
+    cy.get('[data-test-toa-tab="plan"]').should("have.attr", "aria-checked", "true");
+    cy.get('[data-test-toa-tab="floors"]', { timeout: 30000 }).click();
     for (const id of ["hazard-1", "hazard-2", "hazard-3", "hazard-4", "resonant-4", "echoing-4"]) cy.get(`[data-test-toa-floor="${id}"]`).should("be.visible");
     cy.get('[data-test-toa-floor="hazard-1"] [data-test-toa-hp]').should("contain.text", "5.51M");
     cy.get('[data-test-toa-floor="hazard-1"] [data-test-toa-vigor]').should("contain.text", "5 Vigor");
@@ -76,6 +79,9 @@ describe("ToA clear check (/endgame)", () => {
     cy.get("[data-test-toa-stage]").should("have.length", 12);
     cy.get("[data-test-toa-plan-crests]").invoke("text").then((t) => expect(Number(t)).to.be.within(1, 36));
     cy.get('[data-test-toa-plan-tower="hazard"] [data-test-toa-stage]').should("have.length", 4);
+    // a planned team opens its own cue card
+    cy.get("[data-test-toa-stage-cue]").should("have.length.at.least", 1).first().should("have.attr", "href").and("match", /^\/rotation/);
+    cy.contains("[data-test-toa-plan] [data-test-fold] > summary", "Vigor left").click();
     cy.get("[data-test-toa-vigor-left]").should("be.visible");
 
     // a real clear, logged and kept
@@ -138,8 +144,9 @@ describe("ToA clear check (/endgame)", () => {
     cy.clock(Date.UTC(2026, 10, 10, 3), ["Date"]);
     cy.visit("/endgame", v3(true));
     cy.get("[data-test-toa-season-badge]").should("contain.text", "Season 42");
-    cy.get("[data-test-toa-countdown]").should("have.text", "26 d 17 h");
-    cy.get("[data-test-toa-season]").should("contain.text", "2026-11-09 → 2026-12-07 04:00");
+    cy.get('[data-test-toa-tab="floors"]', { timeout: 30000 }).click();
+    cy.get("[data-test-toa-countdown]").should("have.text", "26d 17h");
+    cy.get("[data-test-toa-season]").should("contain.text", "Nov 9 – Dec 7, 04:00 server time");
     cy.get("[data-test-toa-stale]").should("not.exist");
     // the sheet's cycle 42 block, floor by floor (a group of identical enemies counts once where there are several)
     const HP: Record<string, string> = { "hazard-1": "5.51M", "hazard-2": "5.21M", "hazard-3": "8.89M", "hazard-4": "10.0M", "resonant-4": "3.13M", "echoing-4": "3.37M" };
@@ -239,7 +246,7 @@ describe("ToA clear check (/endgame)", () => {
     cy.clock(Date.UTC(2026, 11, 8, 3), ["Date"]);
     cy.visit("/endgame", v3(false));
     cy.get("[data-test-toa-season-badge]").should("contain.text", "Season 43");
-    cy.get("[data-test-toa-season]").should("contain.text", "2026-12-07 → 2027-01-04 04:00");
+    cy.get("[data-test-toa-season]").should("contain.text", "Dec 7 – Jan 4, 04:00 server time");
     cy.get("[data-test-toa-stale]").should("not.exist");
     cy.get("[data-test-toa-hp-pending-note]").should("not.exist");
     const HP: Record<string, string> = { "hazard-1": "5.51M", "hazard-2": "5.21M", "hazard-3": "8.89M", "hazard-4": "10.0M", "resonant-4": "2.70M", "echoing-4": "3.37M" };

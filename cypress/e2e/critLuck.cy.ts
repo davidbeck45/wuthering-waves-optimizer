@@ -39,6 +39,7 @@ describe("Crit luck on the fight pages", () => {
     cy.clock(Date.UTC(2026, 9, 26, 12), ["Date"]);
     cy.viewport(412, 915);
     cy.visit("/endgame", seed());
+    cy.get('[data-test-toa-tab="floors"]', { timeout: 30000 }).click();
     cy.get('[data-test-toa-floor="hazard-1"] [data-test-toa-team]', { timeout: 120000 }).should("have.length.at.least", 1);
     cy.get("[data-test-toa-progress]").should("not.exist");
     cy.get("[data-test-toa-odds-intro]").should("be.visible").and("contain.text", "Crit luck").and("contain.text", "runs in 100");
@@ -83,6 +84,7 @@ describe("Crit luck on the fight pages", () => {
       win.localStorage.setItem("wtplus:endgame:check", JSON.stringify({ v: 1, check }));
     });
     cy.visit("/endgame", seed({ keepCheck: true, usePace: true }));
+    cy.get('[data-test-toa-tab="floors"]', { timeout: 30000 }).click();
     cy.get("[data-test-toa-odds-pace]", { timeout: 30000 }).should("have.length.at.least", 1);
     cy.get("[data-test-toa-progress]").should("not.exist");
     cy.get("[data-test-toa-odds-pace]").first().invoke("text").should("match", /^\s*At your pace:/);

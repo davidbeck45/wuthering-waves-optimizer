@@ -21,7 +21,7 @@ describe("ToA clear check on a phone (/endgame)", () => {
     });
     cy.get("[data-test-toa-progress]", { timeout: 60000 }).within(() => {
       cy.get("[data-test-toa-progress-label]").then(($label) => {
-        const card = $label.closest(".card-body")[0]!.getBoundingClientRect().width;
+        const card = $label.closest("[data-test-toa-progress]")[0]!.getBoundingClientRect().width;
         // at least 60 % of the card: two lines at most for the longest step, not one word a line
         expect($label[0]!.getBoundingClientRect().width).to.be.greaterThan(card * 0.6);
       });

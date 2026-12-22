@@ -2,29 +2,13 @@
   <section class="flex flex-col gap-3" data-test-toa-calibrate>
     <div class="card bg-base-100 border border-base-300 shadow-sm">
       <div class="card-body p-3 sm:p-4 gap-1.5">
-        <h3 class="font-bold">Sim vs you</h3>
+        <h2 class="plus-section-title">Your own pace</h2>
         <p class="text-sm opacity-80 leading-snug">
-          The sim plays every rotation perfectly against one target that never moves, phases or goes invulnerable — real clears take
-          longer. Log one real clear per team: pick the floor (its sim time is shown) and type the clock. The team's other floors are then
-          shown at your pace, and the plan can use it.
+          The check plays every rotation perfectly, so your real clears take longer. Log one clear per team: pick the floor and type the clock. The team's other floors then show at your pace, and the plan can use it.
         </p>
         <div class="flex flex-wrap items-center gap-2 mt-1 text-sm">
           <span class="opacity-80">I type the</span>
-          <div class="join" role="radiogroup" aria-label="which clock you type">
-            <button
-              v-for="r in READINGS"
-              :key="r.id"
-              type="button"
-              role="radio"
-              class="btn btn-xs join-item"
-              :class="reading === r.id ? 'btn-primary' : ''"
-              :aria-checked="reading === r.id"
-              :data-test-toa-calibrate-reading="r.id"
-              @click="$emit('update:reading', r.id)"
-            >
-              {{ r.label }}
-            </button>
-          </div>
+          <SegControl :model-value="reading" :options="readingOptions" label="Which clock you type" @update:model-value="$emit('update:reading', $event)" />
           <span class="text-xs opacity-60">{{ reading === "left" ? "the 5:00 countdown when the floor fell" : "5:00 minus the time left" }}</span>
         </div>
       </div>
@@ -89,6 +73,7 @@ import { clearSecondsUsed, clockText, type ClockReading, type LoggedClear } from
 import { floorLabel, type ToaFloor } from "./toaData";
 import type { CandidateTeam, FloorResult } from "./toaRun";
 import type { Plan } from "./vigorPlan";
+import SegControl from "../ui/SegControl.vue";
 import ToaPortraits from "./ToaPortraits.vue";
 
 const props = defineProps<{
@@ -104,10 +89,10 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ log: [team: CandidateTeam, floorId: string, seconds: number, sim: number]; forget: [teamId: string]; "update:reading": [value: ClockReading] }>();
 
-const READINGS = [
-  { id: "left", label: "time left" },
-  { id: "used", label: "time used" },
-] as const;
+const readingOptions: Array<{ value: ClockReading; label: string; attrs: Record<string, string> }> = [
+  { value: "left", label: "time left", attrs: { "data-test-toa-calibrate-reading": "left" } },
+  { value: "used", label: "time used", attrs: { "data-test-toa-calibrate-reading": "used" } },
+];
 
 const showAll = ref(false);
 const floorOf = reactive<Record<string, string>>({});

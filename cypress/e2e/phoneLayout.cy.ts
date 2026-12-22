@@ -633,6 +633,7 @@ describe("phone layout", () => {
     ]) {
       cy.viewport(width, height);
       cy.visit("/endgame", seed(fontScale));
+      cy.get('[data-test-toa-tab="floors"]', { timeout: 30000 }).click();
       cy.get('[data-test-toa-floor="hazard-1"] [data-test-toa-team]', { timeout: 120000 }).should("have.length.at.least", 1);
       expectNoHorizontalScroll(`/endgame ${width} px`);
       cy.get('[data-test-toa-floor="hazard-1"]').then(($card) => {

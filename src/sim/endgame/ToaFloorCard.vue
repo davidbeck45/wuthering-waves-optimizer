@@ -4,7 +4,7 @@
       <!-- title -->
       <header class="flex items-start gap-2">
         <div class="min-w-0 flex-1">
-          <div class="text-[0.7rem] font-semibold uppercase tracking-wider opacity-60">{{ towerName }}</div>
+          <div class="text-[0.75rem] font-semibold opacity-75">{{ towerName }}</div>
           <h3 class="text-lg font-bold leading-tight">Floor {{ floor.floor }}</h3>
         </div>
         <div class="flex flex-wrap justify-end gap-1 text-xs">
@@ -53,7 +53,7 @@
         The {{ floor.hpOther.source === "game" ? "game's data" : "HP sheet" }} gives this floor {{ compact(floor.hpOther.hp) }} HP: the two sources differ here, and the kill times use {{ compact(floor.hp) }}.
       </p>
       <div class="flex flex-col gap-1" data-test-toa-res>
-        <div class="text-[0.7rem] font-semibold uppercase tracking-wider opacity-60" data-test-toa-res-caption>Enemy RES <span class="normal-case font-normal tracking-normal">· lower takes more damage</span></div>
+        <div class="text-[0.75rem] font-semibold opacity-75" data-test-toa-res-caption>Enemy RES <span class="font-normal">· lower takes more damage</span></div>
         <div v-for="(seg, si) in resLines" :key="si" class="flex flex-wrap items-center gap-1">
           <span v-if="resLines.length > 1" class="text-[0.7rem] opacity-60 w-full sm:w-auto sm:mr-1">{{ si === 0 ? "" : "then " }}{{ seg.label }}</span>
           <span
@@ -79,7 +79,7 @@
             type="button"
             class="toa-chip"
             :class="[c.fidelity === 'none' ? 'toa-chip--off' : c.fidelity === 'approx' ? 'toa-chip--approx' : 'toa-chip--on', { 'toa-chip--open': openChip === c.key }]"
-            :title="`${FIDELITY[c.fidelity]} — ${c.note}\n\nIn game: ${c.text}`"
+            :title="`${FIDELITY[c.fidelity]}. ${c.note}\n\nIn game: ${c.text}`"
             :aria-expanded="openChip === c.key"
             :data-test-toa-effect="c.fidelity"
             @click="openChip = openChip === c.key ? null : c.key"
@@ -88,7 +88,7 @@
           </button>
         </div>
         <div v-if="chipOpen" class="rounded-box bg-base-200/70 px-2.5 py-1.5 text-xs leading-snug" data-test-toa-effect-note>
-          <div><b>{{ FIDELITY[chipOpen.fidelity] }}</b> — {{ chipOpen.note }}</div>
+          <div><b>{{ FIDELITY[chipOpen.fidelity] }}.</b> {{ chipOpen.note }}</div>
           <div class="opacity-70 mt-0.5">In game: “{{ chipOpen.text }}”</div>
         </div>
       </div>
