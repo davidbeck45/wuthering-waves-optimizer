@@ -141,13 +141,17 @@
       <template v-else>
         <section v-if="shownTodo.length" class="grid items-start gap-3 md:grid-cols-2" data-test-echo-plan-grid>
           <SonataCard
-            v-for="c in shownTodo"
+            v-for="c in shownTodo.slice(0, limit)"
             :key="c.set"
             :card="c"
             :progress="progress.cards[c.set]!"
             @chip="openChip"
             @toggle-done="toggleDone" />
         </section>
+        <div v-if="shownTodo.length > limit" class="mt-3 flex flex-wrap items-center justify-center gap-3 text-sm">
+          <span class="text-base-content/75" data-test-echo-plan-count>Showing {{ limit }} of {{ shownTodo.length }}</span>
+          <button type="button" class="plus-btn" data-test-echo-plan-more @click="limit = Infinity">Show {{ shownTodo.length - limit }} more</button>
+        </div>
 
         <template v-if="shownDone.length">
           <h2 class="mt-6 mb-2 flex items-baseline gap-2 text-sm font-semibold">
@@ -218,6 +222,7 @@ import type { Verdict } from "./plan";
 import SonataCard from "./SonataCard.vue";
 import type { ServerId } from "./storage";
 import { useEchoPlan } from "./useEchoPlan";
+import { firstRows } from "../display/pageSize";
 import { TRY_AGAIN } from "../display/terms";
 import EmptyState from "../ui/EmptyState.vue";
 import FilterBar from "../ui/FilterBar.vue";
@@ -319,6 +324,8 @@ watch(filter, (f) => {
   if (f !== queryShow()) void router.replace({ query: f === "all" ? {} : { show: f } });
 });
 const query = ref("");
+/** a phone shows the first cards to set and the rest on a press; a ticked card makes room for the next one */
+const limit = ref(firstRows(Infinity, 8));
 
 const includedCount = computed(() => wants.value.roster.filter((r) => !r.excluded).length);
 const newOnly = computed(() => progress.value.newSets.filter((s) => !progress.value.changed.includes(s)));

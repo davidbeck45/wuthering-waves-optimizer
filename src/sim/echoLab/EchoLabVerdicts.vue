@@ -251,6 +251,7 @@ import EchoLabEcho from "./EchoLabEcho.vue";
 import { inventoryBackLink, previousPath } from "./lastImport";
 import EchoLabPopover from "./EchoLabPopover.vue";
 import EchoLabRollQuality from "./EchoLabRollQuality.vue";
+import { firstRows } from "../display/pageSize";
 import FilterBar from "../ui/FilterBar.vue";
 import InfoPop from "../ui/InfoPop.vue";
 import SegControl from "../ui/SegControl.vue";
@@ -293,7 +294,7 @@ import {
 const props = defineProps<{ result: BestOwnerResult }>();
 const filters = defineModel<VerdictFilters>("filters", { required: true });
 
-const PAGE = 60;
+const PAGE = firstRows(60, 24);
 const limit = ref(PAGE);
 const open = ref<string | null>(null);
 const sortKey = ref<VerdictSortKey>("gain");
