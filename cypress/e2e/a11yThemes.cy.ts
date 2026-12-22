@@ -86,7 +86,8 @@ describe("contrast, focus and keyboard", () => {
     cy.press(Cypress.Keyboard.Keys.TAB);
     cy.focused().should("not.have.id", "optionSearch");
     cy.focused().then(($el) => expect($el[0].closest(".tcside #optionSearch"), "focus left the search box").to.equal(null));
-    cy.get("h1").should("have.text", "Team rankings").and("have.class", "sr-only");
+    // one title, on screen like every other Tools+ page's since batch 31 (a phone keeps it for a screen reader: the bar is one row there)
+    cy.get("h1").should("have.length", 1).and("have.text", "Team rankings").and("not.have.class", "sr-only");
   });
 
   it("lets Tab leave Riley's search box with a resonator filter set (its bubble is hidden: the account bar shows the chip)", () => {
