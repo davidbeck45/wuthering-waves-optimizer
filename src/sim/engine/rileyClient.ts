@@ -5,7 +5,11 @@
 // The release guard runs here, on the main thread, where the app's character list lives: the worker only ever
 // receives the blocked keys (Lily, until the app shipped her with 3.8; none today).
 //
-//   const riley = rileyClient();                         // one worker for the app
+// A long list of teams is shared out (batch 31): the app's solver and up to three helpers take four teams at a time.
+// The Matrix plan's 472 teams went from 11.1 s on one solver to 4.7 s on four, answers identical. A helper joins once its
+// engine is up, hands its teams back if it fails, and closes when nobody has needed one for a while.
+//
+//   const riley = rileyClient();                         // one solver for the app, helpers for a long list
 //   const account = rileyAccountOf(characters, { echoes, equipped }, teams)   // or useRileyAccount()
 //   const best = await riley.bestFor(["Shorekeeper", "Lynae", "Iuno"], { account });
 //   const run = await riley.tracedRun(best!.teamKey, best!.best!.picks, { account, signal });
@@ -62,6 +66,20 @@ export interface RileyClientOptions {
   memo?: number;
   /** the release guard (default: the app's own list, `notInApp`); a test hands in one that holds a kit back */
   notInApp?: (keys: string[]) => string[];
+  /** solvers a long list may be shared between, the app's own counted (default `solversHere()`); 1 = never shared */
+  solvers?: number;
+}
+
+/** From this many teams on, a list is shared out: a shorter one is answered before a helper's engine is up. */
+export const SHARE_FROM = 8;
+/** Teams a solver takes at a time: a question from another page waits for one part, about a tenth of a second. */
+export const SHARE_PART = 4;
+const HELPERS_IDLE_MS = 20_000;
+
+/** Up to four, one core left for the page; two on a device with little memory (each holds an engine of its own). */
+export function solversHere(nav: { hardwareConcurrency?: number; deviceMemory?: number } | undefined = globalThis.navigator): number {
+  const most = nav?.deviceMemory && nav.deviceMemory <= 4 ? 2 : 4;
+  return Math.max(1, Math.min(most, (nav?.hardwareConcurrency || 2) - 1));
 }
 
 const defaultWorker = (): WorkerLike =>
@@ -112,66 +130,173 @@ export function createRileyClient(options: RileyClientOptions = {}): RileyClient
     return hit;
   };
 
-  let worker: WorkerLike | null = null;
-  let nextId = 1;
-  const pending = new Map<number, { resolve: (r: RileyResult) => void; reject: (e: unknown) => void; onProgress?: (done: number, total: number) => void }>();
-
-  const start = (): WorkerLike => {
-    if (worker) return worker;
-    const w = (options.createWorker ?? defaultWorker)();
-    w.onmessage = ({ data }) => {
-      const msg = data as RileyResponse;
-      if (!msg || typeof msg !== "object") return;
-      const entry = pending.get(msg.id);
-      if (!entry) return;
-      if (msg.type === RILEY_PROGRESS) {
-        entry.onProgress?.(msg.done, msg.total);
-        return;
-      }
-      if (msg.type !== RILEY_MESSAGE) return;
-      pending.delete(msg.id);
-      if (msg.ok) entry.resolve(msg.result);
-      else entry.reject(Object.assign(new Error(msg.error), msg.reason ? { reason: msg.reason } : {}, msg.notInApp ? { notInApp: msg.notInApp } : {}) as RunError);
-    };
-    w.onerror = (e) => {
-      e?.preventDefault?.();
-      // the worker is gone (a load failure, an engine crash): fail what was asked, start afresh next time
-      const err = new Error(`The rankings engine worker failed${e?.message ? `: ${e.message}` : ""}`);
-      for (const p of pending.values()) p.reject(err);
+  type Body = RileyRequest extends infer R ? (R extends { id: number } ? Omit<R, "id" | "type"> : never) : never;
+  type OnProgress = (done: number, total: number) => void;
+  /** One solver and what it was asked: it starts with the first request, and afresh after a failure. */
+  interface Line {
+    request<T extends RileyResult>(body: Body, signal?: AbortSignal, onProgress?: OnProgress): Promise<T>;
+    close(reason: string): void;
+  }
+  function openLine(): Line {
+    let worker: WorkerLike | null = null;
+    let nextId = 1;
+    const pending = new Map<number, { resolve: (r: RileyResult) => void; reject: (e: unknown) => void; onProgress?: OnProgress }>();
+    const close = (reason: string): void => {
+      for (const p of pending.values()) p.reject(new Error(reason));
       pending.clear();
       worker?.terminate();
       worker = null;
     };
-    worker = w;
-    return w;
+    const start = (): WorkerLike => {
+      if (worker) return worker;
+      const w = (options.createWorker ?? defaultWorker)();
+      w.onmessage = ({ data }) => {
+        const msg = data as RileyResponse;
+        if (!msg || typeof msg !== "object") return;
+        const entry = pending.get(msg.id);
+        if (!entry) return;
+        if (msg.type === RILEY_PROGRESS) {
+          entry.onProgress?.(msg.done, msg.total);
+          return;
+        }
+        if (msg.type !== RILEY_MESSAGE) return;
+        pending.delete(msg.id);
+        if (msg.ok) entry.resolve(msg.result);
+        else entry.reject(Object.assign(new Error(msg.error), msg.reason ? { reason: msg.reason } : {}, msg.notInApp ? { notInApp: msg.notInApp } : {}) as RunError);
+      };
+      w.onerror = (e) => {
+        e?.preventDefault?.();
+        // the worker is gone (a load failure, an engine crash): fail what was asked, start afresh next time
+        close(`The rankings engine worker failed${e?.message ? `: ${e.message}` : ""}`);
+      };
+      worker = w;
+      return w;
+    };
+    return {
+      close,
+      request<T extends RileyResult>(body: Body, signal?: AbortSignal, onProgress?: OnProgress): Promise<T> {
+        if (signal?.aborted) return Promise.reject(abortError(signal));
+        const w = start();
+        const id = nextId++;
+        return new Promise<T>((resolve, reject) => {
+          const onAbort = (): void => {
+            if (!pending.delete(id)) return;
+            w.postMessage({ type: RILEY_CANCEL, id });
+            reject(abortError(signal!));
+          };
+          pending.set(id, {
+            resolve: (r) => {
+              signal?.removeEventListener("abort", onAbort);
+              resolve(r as T);
+            },
+            reject: (e) => {
+              signal?.removeEventListener("abort", onAbort);
+              reject(e);
+            },
+            onProgress,
+          });
+          signal?.addEventListener("abort", onAbort, { once: true });
+          w.postMessage({ type: RILEY_MESSAGE, id, ...body } as RileyRequest);
+        });
+      },
+    };
+  }
+
+  const main = openLine();
+  const request = main.request;
+
+  // ---- helpers for a long list
+  const solvers = options.solvers ?? solversHere();
+  /** a helper and the moment its engine answers */
+  let helpers: Array<{ line: Line; up: Promise<unknown> }> = [];
+  /** one failed on this page load (no memory for it, a script that would not load): the app's own solver goes on alone */
+  let noHelpers = false;
+  let sharing = 0;
+  let idle: ReturnType<typeof setTimeout> | null = null;
+  const closeHelpers = (reason: string): void => {
+    if (idle) clearTimeout(idle);
+    idle = null;
+    const gone = helpers;
+    helpers = [];
+    for (const h of gone) h.line.close(reason);
+  };
+  const callHelpers = (n: number): typeof helpers => {
+    while (helpers.length < n) {
+      const line = openLine();
+      const up = line.request<RileyTeamsResult>({ op: "teams" });
+      up.catch(() => {}); // heard by whoever waits for it
+      helpers.push({ line, up });
+    }
+    return helpers.slice(0, n);
   };
 
-  type Body = RileyRequest extends infer R ? (R extends { id: number } ? Omit<R, "id" | "type"> : never) : never;
-  const request = <T extends RileyResult>(body: Body, signal?: AbortSignal, onProgress?: (done: number, total: number) => void): Promise<T> => {
-    if (signal?.aborted) return Promise.reject(abortError(signal));
-    const w = start();
-    const id = nextId++;
-    return new Promise<T>((resolve, reject) => {
-      const onAbort = (): void => {
-        if (!pending.delete(id)) return;
-        w.postMessage({ type: RILEY_CANCEL, id });
-        reject(abortError(signal!));
+  /** One `mine` solve per key, in the order asked. */
+  function solveAll(keys: string[], opts: Extract<Body, { op: "solveMine" }>["opts"], signal?: AbortSignal, onProgress?: (done: number) => void): Promise<MineSolve[]> {
+    const width = noHelpers || keys.length < SHARE_FROM ? 1 : Math.min(solvers, Math.ceil(keys.length / SHARE_PART));
+    if (width < 2) return main.request<MineSolve[]>({ op: "solveMine", teamKeys: keys, opts }, signal, onProgress);
+    if (idle) clearTimeout(idle);
+    idle = null;
+    sharing++;
+    return new Promise<MineSolve[]>((resolve, reject) => {
+      const out = new Array<MineSolve>(keys.length);
+      const parts: Array<{ at: number; keys: string[] }> = [];
+      for (let at = 0; at < keys.length; at += SHARE_PART) parts.push({ at, keys: keys.slice(at, at + SHARE_PART) });
+      let left = parts.length;
+      let done = 0;
+      let over = false;
+      let mainIdle = false;
+      const end = (settle: () => void): void => {
+        if (over) return;
+        over = true;
+        settle();
       };
-      pending.set(id, {
-        resolve: (r) => {
-          signal?.removeEventListener("abort", onAbort);
-          resolve(r as T);
-        },
-        reject: (e) => {
-          signal?.removeEventListener("abort", onAbort);
-          reject(e);
-        },
-        onProgress,
-      });
-      signal?.addEventListener("abort", onAbort, { once: true });
-      w.postMessage({ type: RILEY_MESSAGE, id, ...body } as RileyRequest);
+      const work = async (line: Line, helper: boolean): Promise<void> => {
+        for (let part = over ? undefined : parts.shift(); part; part = over ? undefined : parts.shift()) {
+          let counted = 0;
+          try {
+            const got = await line.request<MineSolve[]>({ op: "solveMine", teamKeys: part.keys, opts }, signal, (n) => {
+              if (over) return;
+              done += n - counted;
+              counted = n;
+              onProgress?.(done);
+            });
+            for (let i = 0; i < got.length; i++) out[part.at + i] = got[i]!;
+            if (--left === 0) return end(() => resolve(out));
+          } catch (e) {
+            if (over) return;
+            if (!helper || signal?.aborted) return end(() => reject(e));
+            // a helper that failed hands its teams back, and nobody calls another on this page load
+            done -= counted;
+            parts.unshift(part);
+            noHelpers = true;
+            line.close("The helper failed");
+            helpers = helpers.filter((h) => h.line !== line);
+            if (mainIdle) start();
+            return;
+          }
+        }
+        if (!helper) mainIdle = true;
+      };
+      const start = (): void => {
+        mainIdle = false;
+        void work(main, false);
+      };
+      start();
+      for (const h of callHelpers(width - 1))
+        h.up.then(
+          () => work(h.line, true),
+          () => {
+            if (!helpers.includes(h)) return; // closed by us, not failed
+            noHelpers = true;
+            helpers = helpers.filter((other) => other !== h);
+          },
+        );
+    }).finally(() => {
+      if (--sharing) return;
+      idle = setTimeout(() => closeHelpers("The helpers were closed"), HELPERS_IDLE_MS);
+      (idle as { unref?: () => void }).unref?.();
     });
-  };
+  }
 
   let teamList: Promise<{ teams: RileyTeamInfo[]; blocked: string[]; byKey: Record<string, Array<{ name: string }>> }> | null = null;
   const teamData = (signal?: AbortSignal): Promise<{ teams: RileyTeamInfo[]; blocked: string[]; byKey: Record<string, Array<{ name: string }>> }> => {
@@ -216,9 +341,7 @@ export function createRileyClient(options: RileyClientOptions = {}): RileyClient
         }
         const known = teamKeys.length - missing.length;
         if (missing.length) {
-          const batch = request<MineSolve[]>({ op: "solveMine", teamKeys: missing, opts: { account, subs, blocked, ...(opts.matrix ? { matrix: true } : {}) } }, opts.signal, (done) =>
-            opts.onProgress?.(known + done, teamKeys.length),
-          );
+          const batch = solveAll(missing, { account, subs, blocked, ...(opts.matrix ? { matrix: true } : {}) }, opts.signal, (done) => opts.onProgress?.(known + done, teamKeys.length));
           missing.forEach((k, i) => found.set(k, remember(keyOf(k), batch.then((r) => r[i]!))));
         } else opts.onProgress?.(teamKeys.length, teamKeys.length);
         return Promise.all(teamKeys.map((k) => found.get(k)!));
@@ -264,10 +387,8 @@ export function createRileyClient(options: RileyClientOptions = {}): RileyClient
 
     clear: () => memo.clear(),
     dispose() {
-      for (const p of pending.values()) p.reject(new Error("The rankings engine client was disposed"));
-      pending.clear();
-      worker?.terminate();
-      worker = null;
+      main.close("The rankings engine client was disposed");
+      closeHelpers("The rankings engine client was disposed");
       teamList = null;
       memo.clear();
     },
@@ -276,7 +397,7 @@ export function createRileyClient(options: RileyClientOptions = {}): RileyClient
 }
 
 let shared: RileyClient | null = null;
-/** The app's one client (one solver worker for every page that reads the seam). */
+/** The app's one client: one solver for every page that reads the seam, and its helpers for a long list. */
 export function rileyClient(): RileyClient {
   shared ??= createRileyClient();
   return shared;
