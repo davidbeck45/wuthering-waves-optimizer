@@ -185,7 +185,39 @@ describe("rankPalette", () => {
     expect(rankPalette("cost to max", items)[0]?.title).toMatch(/^Cost to max: /);
   });
 
-  it("puts 'Ask Claude' first for a question or a weak match, and leaves it out on request", () => {
+  it("answers a player's own words with the page, and Ask Claude last (batch 31, journeys-10)", () => {
+    const WORDS: Record<string, string> = {
+      "new phone": "/backups",
+      "move account": "/backups",
+      "is this echo good": "/echo-lab",
+      "compare teams": "/rankings",
+      "best team": "/rankings",
+      "who to pull": "/roster-value",
+      "how to play": "/kit",
+      "what next": "/account",
+      "why weaker": "/build-history",
+      "best weapon": "/weapons",
+    };
+    const all = paletteItems(sources({ hasRoute: () => true }));
+    for (const [words, path] of Object.entries(WORDS)) {
+      const ranked = rankPalette(words, all);
+      const pages = ranked.filter((i) => i.group === "page").map((i) => (i.run.kind === "route" ? i.run.path : ""));
+      expect(pages.slice(0, 2), words).toContain(path);
+      expect(ranked[0]!.group, words).not.toBe("ask");
+      expect(ranked.at(-1)!.group, words).toBe("ask");
+    }
+  });
+
+  it("starts the empty list with the pages opened last, each listed once, without the page shown now", () => {
+    const ranked = rankPalette("", items, { recent: ["/today", "/energy", "/gone", "/backups"], here: "/today" });
+    expect(ranked.filter((i) => i.group === "recent").map((i) => i.title)).toEqual(["Energy check", "Backups"]);
+    expect(ranked.slice(0, 2).every((i) => i.group === "recent")).toBe(true);
+    const keys = ranked.map((i) => i.key);
+    expect(new Set(keys).size).toBe(keys.length);
+    expect(ranked.find((i) => i.title === "Today")?.group).toBe("page");
+  });
+
+  it("puts 'Ask Claude' first when nothing matches well, and leaves it out on request", () => {
     expect(rankPalette("why is my team lower than riley's?", items)[0]).toMatchObject({ group: "ask", title: "Ask Claude: why is my team lower than riley's?" });
     expect(rankPalette("zzzz qqq", items)[0].group).toBe("ask");
     expect(rankPalette("aem", items, { ask: false }).some((i) => i.group === "ask")).toBe(false);

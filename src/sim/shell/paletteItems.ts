@@ -4,7 +4,7 @@ import { normalize } from "../../utils/actionTextMatch";
 import { PLUS_PAGES } from "./plusPages";
 import type { PaletteContext } from "./paletteCommands";
 
-export type PaletteGroup = "ask" | "context" | "page" | "action" | "theme" | "command" | "character" | "team";
+export type PaletteGroup = "ask" | "recent" | "context" | "page" | "action" | "theme" | "command" | "character" | "team";
 
 export type PaletteRun =
   | { kind: "route"; path: string }
@@ -43,6 +43,7 @@ export interface PaletteItem {
 
 export const GROUP_LABELS: Record<PaletteGroup, string> = {
   ask: "Claude",
+  recent: "Recent",
   context: "On this page",
   page: "Pages",
   action: "Actions",
@@ -213,7 +214,7 @@ export function fuzzyScore(query: string, text: string): number {
   return compactQ.length >= 2 ? Math.max(0.05, 0.45 * (compactQ.length / span)) : 0;
 }
 
-const GROUP_WEIGHT: Record<PaletteGroup, number> = { context: 0.07, page: 0.06, action: 0.05, theme: 0.045, command: 0.04, character: 0.03, team: 0.02, ask: 0 };
+const GROUP_WEIGHT: Record<PaletteGroup, number> = { recent: 0, context: 0.07, page: 0.06, action: 0.05, theme: 0.045, command: 0.04, character: 0.03, team: 0.02, ask: 0 };
 /** groups shown in full past `perGroup`: the theme list is short, and "theme" should list every one */
 const GROUP_CAP: Partial<Record<PaletteGroup, number>> = { theme: 16 };
 /** Theme rows are nine rows of everyday words ("theme", "dark", "colours"), so they answer only to the start of a word:
@@ -239,19 +240,30 @@ export interface RankOptions {
   perGroup?: number;
   /** offer "Ask Claude: <query>" */
   ask?: boolean;
+  /** the pages opened last, newest first (recentPages.ts), and the page shown now: they lead the empty list */
+  recent?: readonly string[];
+  here?: string;
 }
 
-/** The items to show for a query, best first. No query: pages, then actions, then set-up characters and teams. */
+/** how many of the pages opened last the empty list starts with */
+const RECENT_SHOWN = 4;
+
+/** The items to show for a query, best first. No query: the pages opened last, then pages, then actions, then set-up characters and teams. */
 export function rankPalette(query: string, items: readonly PaletteItem[], options: RankOptions = {}): PaletteItem[] {
   const q = query.trim();
   const perGroup = options.perGroup ?? 6;
   if (!q) {
     const context = items.filter((i) => i.group === "context" && !i.queryOnly);
-    const pages = items.filter((i) => i.group === "page" && !i.queryOnly);
+    const listed = items.filter((i) => i.group === "page" && !i.queryOnly);
+    const recent = (options.recent ?? [])
+      .filter((path) => path !== options.here)
+      .flatMap((path) => listed.filter((i) => i.run.kind === "route" && i.run.path === path))
+      .slice(0, RECENT_SHOWN);
+    const pages = listed.filter((i) => !recent.includes(i));
     const actions = items.filter((i) => i.group === "action" && !i.queryOnly);
     const chars = items.filter((i) => i.group === "character" && i.badge).slice(0, 8);
     const teams = items.filter((i) => i.group === "team").slice(0, 5);
-    return [...context, ...pages, ...actions, ...chars, ...teams];
+    return [...context, ...recent.map((i) => ({ ...i, group: "recent" as const })), ...pages, ...actions, ...chars, ...teams];
   }
   const phrase = /\s/.test(q);
   const scored = items
@@ -283,10 +295,10 @@ export function rankPalette(query: string, items: readonly PaletteItem[], option
   const out: PaletteItem[] = order.flatMap((g) => byGroup.get(g)!);
   if (options.ask !== false) {
     const ask: PaletteItem = { key: "ask", group: "ask", title: `Ask Claude: ${q}`, subtitle: "Answered from your account with the app's engine", icon: ICON.sparkle, run: { kind: "ask", question: q } };
-    // a question goes first, unless a command's own title reads as what was typed ("why this number mornye" is the
-    // command, and Enter must not send it to Claude); otherwise the ask row waits below the strong matches
-    const named = scored.some((s) => s.title >= TITLE_READS);
-    if ((looksLikeQuestion(q) && !named) || strong < 0.6) out.unshift(ask);
+    // Last whenever something here answers, a question too: "who to pull" and "how to play" name pages that answer them
+    // for free, and Enter must not send them to an outside service (batch 31, journeys-10). First only when nothing
+    // matches well.
+    if (strong < 0.6) out.unshift(ask);
     else out.push(ask);
   }
   return out;

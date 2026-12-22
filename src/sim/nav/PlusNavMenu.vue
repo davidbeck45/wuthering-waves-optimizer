@@ -44,7 +44,7 @@
       <li class="plus-nav__search-row" :class="{ 'plus-nav__search-row--half': unseen }">
         <button type="button" class="plus-nav__search" data-test-nav-plus-search @click="openPalette">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
-          <span class="plus-nav__search-text">Search pages, characters, teams…</span>
+          <span class="plus-nav__search-text">Search pages, characters, teams</span>
           <kbd class="plus-nav__kbd">{{ modKey }} K</kbd>
         </button>
       </li>
@@ -274,7 +274,7 @@ onBeforeUnmount(() => {
   min-height: 2.5rem;
   margin: 0 0 0.3rem;
   padding: 0.4rem 0.75rem;
-  border-radius: 0.6rem;
+  border-radius: var(--plus-r-control);
   font-size: 0.82rem;
   font-weight: 650;
   text-align: left;
@@ -319,7 +319,7 @@ onBeforeUnmount(() => {
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 0.35rem;
-  border-radius: 0.85rem;
+  border-radius: var(--plus-r-card);
   background: oklch(var(--b2));
   color: oklch(var(--bc));
   box-shadow:
@@ -328,11 +328,9 @@ onBeforeUnmount(() => {
 }
 .plus-nav__eyebrow {
   padding: 0.35rem 0.6rem 0.25rem;
-  font-size: 0.6rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.09em;
-  color: oklch(var(--bc) / 0.5);
+  font-size: var(--plus-fs-micro);
+  font-weight: 650;
+  color: oklch(var(--bc) / 0.6);
 }
 .plus-nav__search {
   display: flex;
@@ -342,7 +340,7 @@ onBeforeUnmount(() => {
   min-height: 2.75rem;
   margin: 0.1rem 0 0.3rem;
   padding: 0.5rem 0.75rem;
-  border-radius: 0.6rem;
+  border-radius: var(--plus-r-control);
   font-size: 0.85rem;
   text-align: left;
   color: oklch(var(--bc) / 0.7);
@@ -368,8 +366,7 @@ onBeforeUnmount(() => {
   flex-shrink: 0;
   padding: 0 0.4rem;
   border-radius: 0.3rem;
-  font-family: ui-monospace, monospace;
-  font-size: 0.68rem;
+  font-size: var(--plus-fs-micro);
   line-height: 1.35rem;
   box-shadow: inset 0 0 0 1px oklch(var(--bc) / 0.2);
 }
@@ -404,11 +401,9 @@ onBeforeUnmount(() => {
   gap: 0.45rem;
   margin: 0;
   padding: 0.3rem 0.6rem 0.2rem;
-  font-size: 0.68rem;
-  font-weight: 750;
+  font-size: var(--plus-fs-small);
+  font-weight: 650;
   line-height: 1.3;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
   color: oklch(var(--bc) / 0.75);
 }
 .plus-nav__group-mark {
@@ -435,7 +430,7 @@ onBeforeUnmount(() => {
   gap: 0.55rem;
   min-height: 44px;
   padding: 3px 0.5rem;
-  border-radius: 0.6rem;
+  border-radius: var(--plus-r-control);
   text-align: left;
   color: inherit;
 }
@@ -543,7 +538,6 @@ onBeforeUnmount(() => {
     grid-column: 4 / -1;
   }
   .plus-nav__group-head {
-    letter-spacing: 0.04em;
     white-space: nowrap;
   }
   /* the classic bar's icon sits about 290 px in: a menu anchored to it ran 260 px past a 1024 px window's right edge.

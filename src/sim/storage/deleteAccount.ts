@@ -138,6 +138,7 @@ export const STORAGE_RULES: readonly StorageRule[] = [
   { key: "wtplus:teamBuffs:auto", area: "local", fate: "stays", backup: "preference", why: "the team-aware buffs switch" },
   { key: "wtplus:weapons:prefs", area: "local", fate: "stays", backup: "preference", why: "Weapon value's scope, sort and filter" },
   { key: "wtplus:weapons:custom", area: "local", fate: "stays", backup: "preference", why: "the resonators added to the custom selector pool" },
+  { key: "wtplus:palette:recent", area: "local", fate: "stays", backup: "preference", why: "the pages opened last, for the search box: page addresses only" },
   { key: "wtplus:welcome:dismissed", area: "local", fate: "stays", backup: "preference", why: "the welcome card was closed" },
   { key: "wtplus:account:lastSeenRecord", area: "local", fate: "goes", backup: "marker", why: "which record of your figures My account showed on your last visit" },
   { key: "wtplus:account:visitBase", area: "session", fate: "goes", backup: "session", why: "the same, kept for this tab" },

@@ -20,7 +20,8 @@
             spellcheck="false"
             enterkeyhint="go"
             class="h-14 min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-base-content/40 md:text-base"
-            placeholder="Search pages, characters, teams — or ask Claude"
+            placeholder="Pages, characters, teams"
+            aria-label="Search pages, characters and teams"
             data-test-palette-input
             @keydown="onKeydown" />
           <kbd class="hidden shrink-0 rounded border border-base-300 px-1.5 font-mono text-[11px] leading-5 text-base-content/50 sm:inline">Esc</kbd>
@@ -30,14 +31,14 @@
 
         <ul id="wt-palette-list" ref="listRef" role="listbox" aria-label="Results" class="wt-palette__list min-h-0 flex-1 overflow-y-auto overscroll-contain p-2" data-test-palette-list>
           <template v-for="(group, gi) in grouped" :key="group.group">
-            <li v-if="group.group !== 'ask'" role="presentation" class="px-2.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-base-content/45" :class="gi === 0 ? 'pt-1' : 'pt-3'">{{ GROUP_LABELS[group.group] }}</li>
+            <li v-if="group.group !== 'ask'" role="presentation" class="px-2.5 pb-1 text-xs font-semibold text-base-content/60" :class="gi === 0 ? 'pt-1' : 'pt-3'">{{ GROUP_LABELS[group.group] }}</li>
             <li
               v-for="item in group.items"
               :id="`wt-palette-${item.key}`"
               :key="item.key"
               role="option"
               :aria-selected="item.key === active?.key"
-              class="wt-palette__item flex cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2"
+              class="wt-palette__item flex cursor-pointer items-center gap-3 rounded-lg px-2.5 py-1.5"
               :class="[item.key === active?.key ? 'bg-primary/12 text-base-content' : 'hover:bg-base-content/5', item.group === 'ask' ? 'wt-palette__item--ask' : '']"
               :data-test-palette-item="item.key"
               @mousemove="activeKey = item.key"
@@ -50,19 +51,19 @@
                 <svg v-else-if="item.group === 'ask'" viewBox="0 0 24 24" class="size-4" fill="currentColor"><path :d="item.icon ?? ''" /></svg>
                 <svg v-else viewBox="0 0 24 24" class="size-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path :d="item.icon ?? ''" /></svg>
               </span>
-              <span class="min-w-0 flex-1">
+              <span class="wt-palette__text min-w-0 flex-1">
                 <!-- phones: two lines before an ellipsis (one line cut "Build from my echoes for thi…" at 412 px) -->
-                <span class="block break-words text-sm font-medium max-sm:line-clamp-2 sm:truncate">{{ item.title }}</span>
-                <span v-if="item.subtitle" class="block break-words text-xs text-base-content/55 max-sm:line-clamp-2 sm:truncate">{{ item.subtitle }}</span>
+                <span class="wt-palette__title block break-words text-sm font-medium max-sm:line-clamp-2">{{ item.title }}</span>
+                <span v-if="item.subtitle" class="block truncate text-xs text-base-content/60">{{ item.subtitle }}</span>
               </span>
-              <span v-if="item.badge" class="shrink-0 rounded-md border border-base-300 px-1.5 font-mono text-[11px] leading-5 text-base-content/60">{{ item.badge }}</span>
+              <span v-if="item.badge" class="shrink-0 rounded-md border border-base-300 px-1.5 text-xs leading-5 tabular-nums text-base-content/70">{{ item.badge }}</span>
               <svg v-if="item.key === active?.key" viewBox="0 0 24 24" class="hidden size-4 shrink-0 text-base-content/40 sm:block" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 10l-5 5 5 5" /><path d="M20 4v7a4 4 0 01-4 4H4" /></svg>
             </li>
           </template>
-          <li v-if="!items.length" class="px-3 py-8 text-center text-sm text-base-content/55" role="presentation">Nothing matches “{{ query }}”.</li>
+          <li v-if="!items.length" class="px-3 py-8 text-center text-sm text-base-content/55" role="presentation">Nothing matches “{{ query }}”. Try fewer words.</li>
         </ul>
 
-        <div class="hidden shrink-0 items-center gap-4 border-t border-base-300 px-4 py-2 text-[11px] text-base-content/50 sm:flex">
+        <div class="wt-palette__keys hidden shrink-0 items-center gap-4 border-t border-base-300 px-4 py-2 text-xs text-base-content/60 sm:flex">
           <span><kbd class="wt-kbd">↑</kbd><kbd class="wt-kbd">↓</kbd> move</span>
           <span><kbd class="wt-kbd">↵</kbd> open</span>
           <span><kbd class="wt-kbd">Esc</kbd> close</span>
@@ -97,6 +98,7 @@ import { requestAnatomy } from "../anatomy/anatomyRequest";
 import { paletteWithCommands, type PaletteContext } from "./paletteCommands";
 import type { CharacterStoreLike } from "./navigation";
 import { modKeyLabel, syncThemeMenus } from "./shellDom";
+import { readRecentPages } from "./recentPages";
 
 const emit = defineEmits<{ close: [] }>();
 
@@ -165,7 +167,9 @@ function pageContext(): PaletteContext {
   return { path: route.path, query, hash: route.hash, activeCharacter: (characterStore.activeCharacter as string) || null, openTeamId };
 }
 
-const items = computed(() => rankPalette(query.value, allItems.value));
+// read once: the page this opens over must not move the list while it is open
+const recent = readRecentPages();
+const items = computed(() => rankPalette(query.value, allItems.value, { recent, here: route.matched[0]?.path ?? route.path }));
 const nav = useSuggestNavigation(items, { initialIndex: () => 0 });
 const activeKey = computed({
   get: () => items.value[nav.activeIndex.value]?.key ?? null,
@@ -278,6 +282,32 @@ onBeforeUnmount(() => {
 }
 .bg-primary\/12 {
   background-color: oklch(var(--p) / 0.12);
+}
+/* one line per result where there is room: the name, then what it is */
+@media (min-width: 640px) {
+  .wt-palette__text {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+  }
+  .wt-palette__title {
+    flex-shrink: 0;
+    max-width: 75%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+/* a tablet or a phone held sideways has no such keys */
+@media (hover: none) and (pointer: coarse) {
+  .wt-palette__keys {
+    display: none;
+  }
+}
+@media (pointer: coarse) {
+  .wt-palette__item {
+    min-height: 3rem;
+  }
 }
 .wt-kbd {
   display: inline-block;
