@@ -38,7 +38,7 @@ export function olderShown(entries: ReadonlyArray<Pick<PickerEntry, "origin">>):
 }
 
 /** One entry per stock composition, in the presets' order, titled the way every plus page names a team (the main DPS,
- *  then the others: "Rover Electro · Mornye + Lynae"). A preset without three members is left out. */
+ *  then the others: "Electro Rover · Mornye + Lynae"). A preset without three members is left out. */
 export function stockEntries(presets: ReadonlyArray<TeamRotationPreset>, characters: Record<string, any> | null | undefined): PickerEntry[] {
   const seen = new Set<string>();
   const out: PickerEntry[] = [];

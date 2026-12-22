@@ -22,14 +22,19 @@ export function characterDisplayName(key: string | null | undefined): string {
   return prettyRover(getCharacterRosterDisplayName(key));
 }
 
-/** A shorter label for tight spots: "Rover Aero (Female)" → "Rover Aero", "Yangyang: Xuanling" → "Xuanling". */
+/** A shorter label for tight spots: "Rover Aero (Female)" → "Aero Rover", "Yangyang: Xuanling" → "Xuanling". A Rover is
+ *  written as wuwa_calc writes one: its names stand in every imported team's title, in Team rankings, the Tier list and a
+ *  brief's address, so a page that said "Rover Aero" had two names for one resonator, often on one card. */
 export function characterShortName(key: string | null | undefined): string {
   const full = characterDisplayName(key);
-  return full.replace(/\s*\((?:Female|Male)\)$/, "").replace(/^Yangyang: /, "");
+  return full.replace(/^Rover (\w+) \((?:Female|Male)\)$/, "$1 Rover").replace(/\s*\((?:Female|Male)\)$/, "").replace(/^Yangyang: /, "");
 }
 
+/** What a list of short names sorts by: the Rovers stay together under R, not one each under A, E, H and S. */
+export const characterSortName = (key: string | null | undefined): string => characterShortName(key).replace(/^(\w+) Rover$/, "Rover $1");
+
 /** One team's label on every plus page (night audit "fight", F19; one form with the generated names 2026-11-02): the
- *  main DPS, " · ", then the others in slot order joined by " + ", short names ("Xuanling", "Rover Aero") —
+ *  main DPS, " · ", then the others in slot order joined by " + ", short names ("Xuanling", "Aero Rover") —
  *  "Aemeath · Mornye + Lynae", as `parsePresetName` titles a wuwa_calc name and `wuwaCalcTeamName` starts one.
  *  Without a known main DPS nobody is singled out: "Mornye · Lynae · Aemeath". */
 export function teamLabel(keys: ReadonlyArray<string | null | undefined>, mainDps?: string | null): string {

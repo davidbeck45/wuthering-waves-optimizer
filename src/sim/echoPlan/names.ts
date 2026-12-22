@@ -14,9 +14,9 @@ const prettyRover = (name: string): string => {
 
 export const characterName = (key: string): string => prettyRover(getCharacterRosterDisplayName(key));
 
-/** A short label for chips and lists: "Rover Aero (Female)" → "Rover Aero", "Yangyang: Xuanling" → "Xuanling". */
+/** A short label for chips and lists: "Rover Aero (Female)" → "Aero Rover", "Yangyang: Xuanling" → "Xuanling". */
 export const characterShortName = (key: string): string =>
-  characterName(key).replace(/\s*\((?:Female|Male)\)$/, "").replace(/^Yangyang: /, "");
+  characterName(key).replace(/^Rover (\w+) \((?:Female|Male)\)$/, "$1 Rover").replace(/\s*\((?:Female|Male)\)$/, "").replace(/^Yangyang: /, "");
 
 export const characterElement = (key: string): string | null =>
   (allCharactersList.find((c) => c.key === key)?.element as string | undefined) ?? null;

@@ -364,7 +364,7 @@ describe("resonator briefs", () => {
     // an app key is an address too: it settles on the brief's own
     cy.visit("/kit/RoverAeroMale", seed());
     cy.location("pathname").should("eq", "/kit/aero-rover");
-    cy.get("[data-test-kit-title]").invoke("text").should("match", /^Rover Aero/);
+    cy.get("[data-test-kit-title]").invoke("text").should("match", /^Aero Rover/);
 
     cy.visit("/kit/nobody-at-all", seed());
     cy.get("[data-test-kit-missing]").should("contain.text", "No brief for “nobody-at-all”");

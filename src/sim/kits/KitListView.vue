@@ -75,7 +75,7 @@ import { useDocumentTitle } from "../../composables/useDocumentTitle";
 import { useCharacterStore } from "../../stores/character";
 import { accountCharacterOf } from "../account/accountState";
 import CharacterAvatar from "../display/CharacterAvatar.vue";
-import { characterShortName, elementColor, isRosterCharacter, weaponDisplayName } from "../display/names";
+import { characterShortName, characterSortName, elementColor, isRosterCharacter, weaponDisplayName } from "../display/names";
 import { accountKeyOf } from "../rankings/rileyNames";
 import { ROLE_LABEL, filterKits, kitPath, kitSlug, kitsInApp, rolesOf, type KitIndexEntry, type KitRole } from "./kits";
 import { KIT_INDEX, KIT_INDEX_ENTRIES } from "./load";
@@ -143,7 +143,7 @@ const elements = computed(() => [...new Set(all.value.map((k) => k.element))].so
 // an element the address names and no brief has (a typo, an old link) filters nothing out
 if (element.value && !KIT_INDEX_ENTRIES.some((k) => k.element === element.value)) element.value = null;
 const shown = computed(() =>
-  filterKits(all.value, { element: element.value, role: role.value, query: query.value }, (k) => k.label).sort((a, b) => a.label.localeCompare(b.label)),
+  filterKits(all.value, { element: element.value, role: role.value, query: query.value }, (k) => k.label).sort((a, b) => characterSortName(a.key).localeCompare(characterSortName(b.key))),
 );
 const mine = computed(() => shown.value.filter((k) => k.owned));
 const others = computed(() => shown.value.filter((k) => !k.owned));

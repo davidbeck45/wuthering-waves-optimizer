@@ -456,8 +456,8 @@ describe("apply and undo", () => {
 
 describe("the team a request stands for", () => {
   it("names a composition with no saved team by short names: a team of one read \"Rover Aero (Male)\"", () => {
-    expect(teamSpecOf({ members: ["RoverAeroMale"] }, [])!.name).toBe("Rover Aero");
-    expect(teamSpecOf({ members: ["RoverAeroFemale", "Cartethyia"] }, [])!.name).toBe("Rover Aero + Cartethyia");
+    expect(teamSpecOf({ members: ["RoverAeroMale"] }, [])!.name).toBe("Aero Rover");
+    expect(teamSpecOf({ members: ["RoverAeroFemale", "Cartethyia"] }, [])!.name).toBe("Aero Rover + Cartethyia");
   });
 
   // 2026-11-16, second check of the male Rover fix. Team rankings names a Rover by wuwa_calc's one form, the female key,

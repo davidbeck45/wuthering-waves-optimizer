@@ -26,7 +26,7 @@ const preset = (ids: string[], name = "stock"): TeamRotationPreset => ({ name, a
 describe("the stock teams /rotation's picker lists", () => {
   it.each(FORMS)("names a $element Rover team by the Rover the account plays", (f) => {
     const presets = [preset([f.female, "Mornye", "Lynae"]), preset(["Phoebe", "Chisa", f.female])];
-    const short = `Rover ${f.element}`;
+    const short = `${f.element} Rover`;
     for (const account of [{ [f.male]: built }, { RoverAeroMale: built }, { RoverHavocMale: built, Mornye: built }]) {
       const [main, support] = stockEntries(presets, account);
       expect(main!.chars).toEqual([f.male, "Mornye", "Lynae"]);

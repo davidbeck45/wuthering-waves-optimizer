@@ -426,7 +426,7 @@ const scanDoneText = computed(() => (scan.status === "cancelled" ? "Stopped chec
 const sheet = ref<{ view: TeamView; id: string } | null>(null);
 
 const FLOOR_RANK: Record<string, number> = { short: 0, tight: 1, ok: 2, noGate: 3, unknown: 4 };
-/** one name per character on the page ("Xuanling", "Rover Aero"): display/names.ts, as the other plus pages */
+/** one name per character on the page ("Xuanling", "Aero Rover"): display/names.ts, as the other plus pages */
 const shortName = (id: string): string => characterShortName(id);
 /** on a phone the list is one card per resonator: the ones with most to fix, then a press (a desktop shows the table) */
 const PHONE_FLOORS = 5;

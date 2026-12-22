@@ -154,7 +154,7 @@ import { useInventoryStore } from "../../stores/inventory";
 import { accountCharacterOf } from "../account/accountState";
 import { accountHasOf, findKitByAnyName, indexOptions, sameResonator, traitsOf } from "./buffAccount";
 import CharacterAvatar from "../display/CharacterAvatar.vue";
-import { characterShortName, isRosterCharacter, weaponDisplayName } from "../display/names";
+import { characterShortName, characterSortName, isRosterCharacter, weaponDisplayName } from "../display/names";
 import WeaponIcon from "../display/WeaponIcon.vue";
 import { sonataName } from "../echoPlan/catalog";
 import briefsUrl from "../kits/data/kits.json?url"; // the file's address, not its contents: fetched when a resonator is picked
@@ -281,7 +281,7 @@ const options = computed<Option[]>(() =>
       const key = accountKey(k.appKey);
       return { key: k.appKey, slug: kitSlug(k.name), label: characterShortName(key), owned: accountCharacterOf(key, characters.value?.[key]).owned };
     })
-    .sort((a, b) => a.label.localeCompare(b.label)),
+    .sort((a, b) => characterSortName(a.key).localeCompare(characterSortName(b.key))),
 );
 const mineOptions = computed(() => options.value.filter((o) => o.owned));
 const otherOptions = computed(() => options.value.filter((o) => !o.owned));

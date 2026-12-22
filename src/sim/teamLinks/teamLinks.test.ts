@@ -101,7 +101,7 @@ describe("Teams page → plus team tools", () => {
       "Mornye and Lynae are not set up in the calculator, so wuwa_calc runs them at S0 R1.",
     );
     expect(notSetUpText([m("RoverAeroFemale", false, 6, 1), m("Mornye", true), m("Lynae", true)])).toBe(
-      "Rover Aero is not set up in the calculator, so wuwa_calc runs Rover Aero at S6 R1.",
+      "Aero Rover is not set up in the calculator, so wuwa_calc runs Aero Rover at S6 R1.",
     );
     expect(notSetUpText([m("Aemeath", false, 0, 1), m("Mornye", false, 6, 1), m("Lynae", true)])).toBe(
       "Aemeath and Mornye are not set up in the calculator, so wuwa_calc runs Aemeath at S0 R1 and Mornye at S6 R1.",

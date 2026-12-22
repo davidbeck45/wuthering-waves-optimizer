@@ -1,7 +1,7 @@
 // Wuthering Tools+: display names for registry keys (the /my-rankings audit found "EverbrightPolestar" and
 // "RoverAeroFemale" on screen).
 import { describe, expect, it } from "vitest";
-import { characterDisplayName, characterMeta, characterShortName, elementColor, isRosterCharacter, teamLabel, weaponDisplayName, weaponIconUrl, weaponMeta } from "./names";
+import { characterDisplayName, characterMeta, characterShortName, characterSortName, elementColor, isRosterCharacter, teamLabel, weaponDisplayName, weaponIconUrl, weaponMeta } from "./names";
 
 describe("display names", () => {
   it("names characters the way the pickers do, every Rover form alike", () => {
@@ -13,8 +13,14 @@ describe("display names", () => {
     expect(characterDisplayName("LuukHerssen")).toBe("Luuk Herssen");
     expect(characterDisplayName("NotACharacter")).toBe("NotACharacter");
     expect(characterDisplayName(null)).toBe("");
-    expect(characterShortName("RoverSpectroMale")).toBe("Rover Spectro");
+    expect(characterShortName("RoverSpectroMale")).toBe("Spectro Rover");
+    expect(characterShortName("Roverelectrofemale")).toBe("Electro Rover");
     expect(characterShortName("YangyangXuanling")).toBe("Xuanling");
+  });
+
+  it("keeps the Rovers together, under R, in a list sorted by short name", () => {
+    const keys = ["Sanhua", "RoverSpectroMale", "Aalto", "RoverAeroFemale", "Qiuyuan", "Encore"];
+    expect(keys.sort((a, b) => characterSortName(a).localeCompare(characterSortName(b))).map(characterShortName)).toEqual(["Aalto", "Encore", "Qiuyuan", "Aero Rover", "Spectro Rover", "Sanhua"]);
   });
 
   it("reads element and rarity, and draws portraits only for roster characters", () => {
@@ -44,6 +50,6 @@ describe("display names", () => {
     expect(teamLabel(["Mornye", "Lynae", "Aemeath"])).toBe("Mornye · Lynae · Aemeath");
     expect(teamLabel(["Mornye", null, "Aemeath"], "Lynae")).toBe("Mornye · Aemeath");
     expect(teamLabel(["Aemeath"], "Aemeath")).toBe("Aemeath");
-    expect(teamLabel(["RoverAeroFemale", "Sanhua", "Cartethyia"], "Cartethyia")).toBe("Cartethyia · Rover Aero + Sanhua");
+    expect(teamLabel(["RoverAeroFemale", "Sanhua", "Cartethyia"], "Cartethyia")).toBe("Cartethyia · Aero Rover + Sanhua");
   });
 });

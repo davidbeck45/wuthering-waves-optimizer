@@ -51,7 +51,7 @@ const props = defineProps<{
 }>();
 
 const keyOf = (m: KitMember): string => accountKeyOf(m.appKey, props.characters);
-/** "Denia (Burst)" under the app's own name for them: "Rover Aero", "Xuanling" */
+/** "Denia (Burst)" under the short name every plus page uses: "Aero Rover", "Xuanling" */
 const labelOf = (m: KitMember): string => m.label.replace(m.name, characterShortName(keyOf(m)));
 const members = computed(() => props.team.members.map((m) => ({ ...m, key: keyOf(m), label: labelOf(m) })));
 const main = computed(() => mainOf(props.team, props.subject));
