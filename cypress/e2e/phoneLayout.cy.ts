@@ -1464,6 +1464,9 @@ describe("phone layout", () => {
     expectNoHorizontalScroll("/my-rankings at 160%");
   });
   it("keeps the Pull advisor's \"Check <name> on my account\" buttons inside 360 px at 130 % text", () => {
+    // inside 3.4 Phase II, as the test below: between two banners the advisor has nobody to check. Date only
+    cy.clock(Date.UTC(2026, 5, 25, 12, 0, 0), ["Date"]);
+    cy.intercept("GET", "https://hw-media-cdn-mingchao.kurogame.com/akiwebsite/website2.0/json/G152/en/ArticleMenu.json", { body: [] });
     // 375 px: Electron's 15 px scrollbar leaves the page the 360 px of the phone
     cy.viewport(375, 780);
     cy.visit("/convene?tab=advisor", {
