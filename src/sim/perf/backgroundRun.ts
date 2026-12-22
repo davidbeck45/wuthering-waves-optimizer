@@ -112,6 +112,8 @@ export async function inPortions<T>(
   known: Map<string, T>,
   opts: {
     size: number;
+    /** a smaller first portion, so that something is on screen early, and at all where one full portion is everything */
+    first?: number;
     signal?: AbortSignal;
     /* eslint-disable no-unused-vars -- the parameters of function types */
     ask: (keys: string[], onProgress: (done: number) => void) => Promise<T[]>;
@@ -124,12 +126,15 @@ export async function inPortions<T>(
   const before = keys.length - missing.length;
   opts.onProgress?.(before);
   if (before && missing.length) opts.onPortion?.();
-  for (let at = 0; at < missing.length; at += opts.size) {
+  let at = 0;
+  while (at < missing.length) {
     if (opts.signal?.aborted) throw stopped();
-    const portion = missing.slice(at, at + opts.size);
-    const got = await opts.ask(portion, (done) => opts.onProgress?.(before + at + done));
+    const from = at;
+    const portion = missing.slice(from, from + (known.size ? opts.size : (opts.first ?? opts.size)));
+    const got = await opts.ask(portion, (done) => opts.onProgress?.(before + from + done));
     portion.forEach((k, i) => known.set(k, got[i]!));
-    if (at + opts.size < missing.length) opts.onPortion?.();
+    at += portion.length;
+    if (at < missing.length) opts.onPortion?.();
   }
   return keys.map((k) => known.get(k)!);
 }

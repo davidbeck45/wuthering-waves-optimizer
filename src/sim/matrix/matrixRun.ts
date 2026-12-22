@@ -83,6 +83,9 @@ const STOPPED_KEPT = 6;
  *  twelve at once kept three of the four solvers busy and all of them waiting at each end (472 teams on a phone-speed
  *  CPU: 15 s, with 48 11 s). What a stop throws away is one portion, and the rileyClient remembers 200 answers. */
 export const PORTION = 48;
+/** The first portion: "Strongest teams so far" is drawn between portions, so with 48 alone an account of 48 teams or
+ *  fewer looked at grey rows until its plan was done, and everyone else waited four times as long for the first ones. */
+export const FIRST_PORTION = 12;
 
 /** The whole pass: his teams → the fieldable keys → one solve each with Matrix Buffs on → the candidates. `known` holds
  *  the solves an earlier run of the same key had finished (they are not asked for again) and takes the new ones. */
@@ -98,6 +101,7 @@ export async function runMatrixCheck(
   const known = opts.known ?? new Map<string, MineSolve>();
   const solves = await inPortions(keys, known, {
     size: PORTION,
+    first: FIRST_PORTION,
     signal,
     ask: (portion, onProgress) => runner.solveMine(portion, { account, signal, matrix: true, onProgress }),
     onProgress: (done) => opts.onProgress?.({ phase: "solve", done, total: keys.length, label }),
