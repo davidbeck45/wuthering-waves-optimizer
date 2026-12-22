@@ -343,6 +343,10 @@ html[data-theme-style="light"] .calculations__screens .btn-xs.btn-error.btn-outl
 [data-theme="light"] .calculations__screens .type.badge-secondary {
   color: theme("colors.black");
 }
+/* a pressed primary button darkens on black and nord, under dark text (1.9:1 and 3.9:1) */
+:is([data-theme="black"], [data-theme="nord"]) .calculations__screens .btn-primary.btn-active {
+  color: theme("colors.white");
+}
 /* the echo, weapon and enemy pickers: dimmed captions, and the rarity stars (1.4:1 on light) */
 .app-modal:has([data-test-workspace-echoes-browser-close], [data-test-workspace-weapon-browser-close], [data-test-enemy-browser-close]) :is(.opacity-60, .opacity-70) {
   opacity: max(0.8, var(--wt-muted, 0.8));
