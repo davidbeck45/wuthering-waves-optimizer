@@ -460,6 +460,10 @@ describe("the small pieces", () => {
     const w = mount(StatTile, { props: { label: "Echoes equipped", value: 300, unit: "of 267", meter: 1.2 }, global: { stubs } });
     expect(w.get(".plus-meter__fill").attributes("style")).toContain("width: 100%");
     expect(mount(StatTile, { props: { label: "A", value: 1 }, global: { stubs } }).find(".plus-meter").exists()).toBe(false);
+    // nothing of the whole: an empty track, not the shortest bar (/today, Waveplates "Not set")
+    const none = mount(StatTile, { props: { label: "A", value: "Not set", meter: 0 }, global: { stubs } });
+    expect(none.find(".plus-meter").exists()).toBe(true);
+    expect(none.find(".plus-meter__fill").exists()).toBe(false);
   });
 
   it("SectionHead names its level and shows a count of 0", () => {

@@ -84,24 +84,6 @@ const next = computed(() => endingsOf([...t.buckets.value.endingSoon, ...t.bucke
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
-/* the kit draws its bar in ProgressCard.vue's styles, which this page does not load (reported to the kit, batch 31) */
-.td-now__tiles :deep(.plus-meter) {
-  position: relative;
-  display: block;
-  height: 0.38rem;
-  border-radius: 9999px;
-  background: oklch(var(--bc) / 0.1);
-  overflow: hidden;
-}
-.td-now__tiles :deep(.plus-meter__fill) {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: oklch(var(--p));
-}
-.td-now__tiles :deep(.plus-meter--warn > .plus-meter__fill) {
-  background: oklch(var(--wa));
-}
 .td-now__next {
   display: block;
   overflow: hidden;

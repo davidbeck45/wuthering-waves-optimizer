@@ -9,7 +9,7 @@
       <slot>{{ value }}</slot>
       <span v-if="unit" class="plus-stat__unit">{{ unit }}</span>
     </div>
-    <span v-if="meter != null" class="plus-meter plus-stat__meter" :class="meterTone ? `plus-meter--${meterTone}` : ''" aria-hidden="true"><span class="plus-meter__fill" :style="{ width: `${Math.max(0, Math.min(1, meter)) * 100}%` }"></span></span>
+    <span v-if="meter != null" class="plus-meter plus-stat__meter" :class="meterTone ? `plus-meter--${meterTone}` : ''" aria-hidden="true"><span v-if="meter > 0" class="plus-meter__fill" :style="{ width: `${Math.min(1, meter) * 100}%` }"></span></span>
     <div v-if="sub || $slots.sub" class="plus-stat__sub"><slot name="sub">{{ sub }}</slot></div>
   </div>
 </template>
@@ -41,7 +41,7 @@ defineProps<{
   sub?: string;
   to?: RouteLocationRaw;
   tone?: "ok" | "warn" | "error";
-  /** a bar under the figure, 0 to 1: how much of a whole the figure is ("26 of 40") */
+  /** a bar under the figure, 0 to 1: how much of a whole the figure is ("26 of 40"); at 0 an empty track */
   meter?: number;
   meterTone?: "ok" | "warn" | "error";
 }>();
