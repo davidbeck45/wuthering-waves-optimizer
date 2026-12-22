@@ -252,6 +252,10 @@
 }
 
 /* ── fields ───────────────────────────────────────────────────────────────────────────────────────────────────── */
+/* a chosen option longer than its list says so ("main D…"); it was cut mid-letter */
+:where(.plus-page, .plus-surface) select.select {
+  text-overflow: ellipsis;
+}
 :where(.plus-page, .plus-surface) :is(.input, .select, .file-input) {
   height: 2.25rem;
   min-height: 2.25rem;

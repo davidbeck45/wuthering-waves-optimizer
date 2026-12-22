@@ -68,6 +68,13 @@
   }
 }
 
+/* a notice that stands straight on a page keeps its distance from what follows; a class on it still wins (the rule has
+   no weight of its own). Without it two in a row, or one above a plain text, stood edge to edge on the Tower of
+   Adversity, Whimpering Wastes and Matrix pages. */
+:where(.plus-page > .plus-notice) {
+  margin-bottom: 0.75rem;
+}
+
 /* ── the page header: title, a badge beside it, the page's actions, a short intro ─────────────────────────────── */
 .plus-head {
   display: flex;

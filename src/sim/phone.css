@@ -687,6 +687,10 @@
     flex: 1 1 auto;
     min-width: 0;
   }
+  .updates-workspace [data-test-updates-expand-all] {
+    flex: none;
+    white-space: nowrap;
+  }
   .updates-workspace label.input.input-sm {
     flex: 1 1 auto;
     min-width: 0;
