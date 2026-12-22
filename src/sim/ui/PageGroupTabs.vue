@@ -25,7 +25,7 @@ const props = withDefaults(
 
 const PAGES = computed(() => [
   { id: "account", label: "Account", title: "Your account at a glance", to: "/account" },
-  { id: "my-rankings", label: "My roster", title: "Your characters and teams, ranked on your builds", to: "/my-rankings" },
+  { id: "my-rankings", label: "My roster", title: "Your resonators and teams, ranked on your builds", to: "/my-rankings" },
   { id: "rankings", label: "Team rankings", title: "Riley31415's wuwa_calc team table, at your account", to: { path: "/rankings", hash: props.rankingsHash } },
 ]);
 </script>

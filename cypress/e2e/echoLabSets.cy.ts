@@ -258,7 +258,7 @@ describe("Echo Lab: Set lab", () => {
     cy.get('[data-test-echo-lab-tab="verdicts"]', RUN).should("have.attr", "aria-current", "true");
     cy.get("body").type("{ctrl}k");
     cy.get("[data-test-palette-input]").type("which set");
-    cy.contains("[data-test-palette-item]", "Which set is best for this character?").click();
+    cy.contains("[data-test-palette-item]", "Which set is best for this resonator?").click();
     cy.get('[data-test-echo-lab-tab="sets"]', RUN).should("have.attr", "aria-current", "true");
     cy.get("[data-test-echo-lab-sets-character]", RUN).should("have.value", "Galbrena");
   });

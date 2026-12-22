@@ -19,7 +19,7 @@ export function suggestionsFor(path: string, ctx: SuggestionContext = {}): strin
     case "/":
       return name
         ? [`How can I raise ${name}'s damage?`, `Which substat should ${name} roll for next?`, `Is ${name}'s next sequence worth it?`, `Which of ${name}'s echoes should I replace first?`]
-        : ["What's my strongest character right now?", "What should I invest in next?", "Which echoes can I feed?"];
+        : ["What's my strongest resonator right now?", "What should I invest in next?", "Which echoes can I feed?"];
     case "/my-rankings":
       return ["What should I invest in next?", "Which of my teams is strongest, and why?", "Who is underperforming for their investment?"];
     case "/rankings":
@@ -34,7 +34,7 @@ export function suggestionsFor(path: string, ctx: SuggestionContext = {}): strin
     case "/inventory":
       return ["Which echoes can I feed?", "What are my best Crit DMG echoes?", "Which equipped echo should I replace first?"];
     case "/convene":
-      return ["Who should I pull for?", "What's the best value pull on the current banners?", "Which missing character would complete a team I almost have?", "Is a weapon or a sequence the better pull for my main DPS?"];
+      return ["Who should I pull for?", "What's the best value pull on the current banners?", "Which missing resonator would complete a team I almost have?", "Is a weapon or a sequence the better pull for my main DPS?"];
     case "/energy":
       return [name ? `How much Energy Regen does ${name} need in my teams?` : "Is anyone short on Energy Regen?", "Which of my teams is hardest on Energy Regen?", "How many ER rolls is my main team missing?"];
     case "/endgame":

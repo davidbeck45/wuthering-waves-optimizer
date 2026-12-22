@@ -39,7 +39,7 @@ describe("AssistantParkedQuestion", () => {
     expect(w.find("[data-test-ai-parked-question]").text()).toMatch(/^Explain the Energy Regen needs of my team/);
     expect(w.find("[data-test-ai-parked-attachment]").text()).toBe("Energy Regen needs · Aemeath + Mornye + Lynae");
     expect(card.text()).toContain("Add your key below and it waits in the message box, with these numbers attached.");
-    expect(card.text()).toContain("Nothing is sent until you tap Send.");
+    expect(card.text()).toContain("Nothing is sent until you press Send.");
     expect(useAssistant().state.busy).toBe(false);
   });
 

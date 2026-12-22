@@ -10,7 +10,7 @@
         </span>
         <p class="mt-1.5 text-xs leading-relaxed text-base-content/80">
           Add your key below and it waits in the message box{{ state.draftAttachment ? ", with these numbers attached" : "" }}. Nothing is sent until
-          you tap Send.
+          you press Send.
         </p>
       </div>
       <button type="button" class="btn btn-ghost btn-sm btn-square -mr-1 -mt-1 shrink-0" title="Forget this question" aria-label="Forget this question" data-test-ai-parked-forget @click="forget">

@@ -49,7 +49,7 @@ export const GROUP_LABELS: Record<PaletteGroup, string> = {
   action: "Actions",
   theme: "Themes",
   command: "Commands",
-  character: "Characters",
+  character: "Resonators",
   team: "Saved teams",
 };
 
@@ -72,7 +72,7 @@ const ICON = {
 
 /** Upstream's pages (the plus ones come from PLUS_PAGES). */
 export const CORE_PAGES: Array<{ path: string; title: string; description: string; keywords: string[]; icon: string }> = [
-  { path: "/", title: "Calculator", description: "Your active character's stats, damage and builds", keywords: ["home", "damage calculator", "damage", "build", "stats", "optimizer", "echoes", "weapon"], icon: ICON.calculator },
+  { path: "/", title: "Calculator", description: "Your active resonator's stats, damage and builds", keywords: ["home", "damage calculator", "damage", "build", "stats", "optimizer", "echoes", "weapon"], icon: ICON.calculator },
   { path: "/inventory", title: "Inventory", description: "Every echo you own: filter, edit, import", keywords: ["echoes", "backpack", "fodder", "feed", "import"], icon: ICON.inventory },
   { path: "/convene", title: "Convene odds", description: "Pull odds and pity planning", keywords: ["gacha", "pull", "odds", "simulator", "wish", "chance"], icon: ICON.convene },
   { path: "/teams", title: "Team rotations", description: "Saved teams, their rotations and damage", keywords: ["team", "rotation", "party", "presets"], icon: ICON.teams },
@@ -88,21 +88,21 @@ export const SECTION_PAGES: Array<{ path: string; title: string; description: st
   { path: "/convene?tab=pulls", title: "My pulls", description: "Import your Convene history: pity, guarantee, 50/50 record and luck", keywords: ["pity", "history", "import pulls", "tracker", "guarantee", "50/50", "convene"], icon: ICON.convene },
   { path: "/convene?tab=banners", title: "Convene banners", description: "Every released banner with countdowns and how long since each 5★ ran", keywords: ["banner", "rerun", "calendar", "schedule", "featured", "convene"], icon: ICON.convene },
   { path: "/convene?tab=advisor", title: "Pull advisor", description: "Which featured 5★ adds the most damage to your builds per 1,000 Astrite", keywords: ["who to pull", "worth it", "astrite", "advice", "convene", "banner"], icon: ICON.convene },
-  { path: "/echo-lab?tab=sets", title: "Set lab", description: "Echo Lab: every Sonata layout on the echoes a character wears, own and team damage", keywords: ["best set", "which set", "sonata", "set bonus", "echo set", "compare sets", "echo lab"], icon: ICON.calculator },
-  { path: "/settings?section=backup-restore", title: "Backup & restore", description: "Save your characters, inventory and teams to a file, or load a backup", keywords: ["import export", "export import", "backup", "export", "import", "restore", "json", "transfer", "save"], icon: ICON.settings },
+  { path: "/echo-lab?tab=sets", title: "Set lab", description: "Echo Lab: every Sonata layout on the echoes a resonator wears, own and team damage", keywords: ["best set", "which set", "sonata", "set bonus", "echo set", "compare sets", "echo lab"], icon: ICON.calculator },
+  { path: "/settings?section=backup-restore", title: "Backup & restore", description: "Save your resonators, inventory and teams to a file, or load a backup", keywords: ["import export", "export import", "backup", "export", "import", "restore", "json", "transfer", "save"], icon: ICON.settings },
   { path: "/settings?section=wavescan", title: "Import echoes from Wavescan", description: "Load your whole echo inventory from the Wavescan desktop scanner", keywords: ["wavescan", "scanner", "import echoes", "inventory", "echoes"], icon: ICON.settings },
   { path: "/build-team?mode=account", title: "Build my whole account", description: "Gear several teams at once from one echo inventory, no echo worn twice across them", keywords: ["account plan", "whole account", "all teams", "roster optimizer", "optimize account", "echoes", "build"], icon: ICON.teams },
   { path: "/settings?section=preferences", title: "Preferences", description: "Theme, layout and display settings", keywords: ["settings", "theme", "options"], icon: ICON.settings },
   { path: "/settings?section=labs", title: "Labs", description: "Experimental features you can switch on", keywords: ["experimental", "beta", "frame timing", "flags"], icon: ICON.settings },
   // the calculator's sections (`/?screen=`, calculatorScreen.ts; 2026-11-02 core audit L8: "optimizer" opened Character)
-  { path: "/?screen=optimizer", title: "Optimizer", description: "Calculator: the best echoes from your inventory for the active character's rotation", keywords: ["optimize", "optimiser", "best echoes", "loadout", "calculator"], icon: ICON.calculator },
-  { path: "/?screen=rotations", title: "Rotations", description: "Calculator: the active character's saved rotations, their damage and DPS", keywords: ["combo", "dps", "actions", "calculator"], icon: ICON.calculator },
-  { path: "/?screen=build-card", title: "Build Card", description: "Calculator: a picture of the active character's build to share", keywords: ["share", "card", "image", "screenshot", "showcase"], icon: ICON.calculator },
-  { path: "/?screen=echoes", title: "Equipped echoes", description: "Calculator: the five echoes on the active character, sets and Build Score", keywords: ["echoes", "sets", "main echo", "build score", "calculator"], icon: ICON.calculator },
-  { path: "/?screen=weapon", title: "Weapon", description: "Calculator: the active character's weapon, level and refinement", keywords: ["refinement", "passive", "calculator"], icon: ICON.calculator },
-  { path: "/?screen=party", title: "Team Buffs", description: "Calculator: buffs the active character gets from teammates", keywords: ["team buffs", "support", "buffs", "party", "calculator"], icon: ICON.calculator },
+  { path: "/?screen=optimizer", title: "Optimizer", description: "Calculator: the best echoes from your inventory for the active resonator's rotation", keywords: ["optimize", "optimiser", "best echoes", "loadout", "calculator"], icon: ICON.calculator },
+  { path: "/?screen=rotations", title: "Rotations", description: "Calculator: the active resonator's saved rotations, their damage and DPS", keywords: ["combo", "dps", "actions", "calculator"], icon: ICON.calculator },
+  { path: "/?screen=build-card", title: "Build Card", description: "Calculator: a picture of the active resonator's build to share", keywords: ["share", "card", "image", "screenshot", "showcase"], icon: ICON.calculator },
+  { path: "/?screen=echoes", title: "Equipped echoes", description: "Calculator: the five echoes on the active resonator, sets and Build Score", keywords: ["echoes", "sets", "main echo", "build score", "calculator"], icon: ICON.calculator },
+  { path: "/?screen=weapon", title: "Weapon", description: "Calculator: the active resonator's weapon, level and refinement", keywords: ["refinement", "passive", "calculator"], icon: ICON.calculator },
+  { path: "/?screen=party", title: "Team Buffs", description: "Calculator: buffs the active resonator gets from teammates", keywords: ["team buffs", "support", "buffs", "party", "calculator"], icon: ICON.calculator },
   { path: "/?screen=enemy", title: "Enemy", description: "Calculator: enemy level, type, resistance and status effects", keywords: ["level", "resistance", "res", "boss", "calculator"], icon: ICON.calculator },
-  { path: "/?screen=custom-buffs", title: "Custom Buffs", description: "Calculator: buffs you add by hand to the active character", keywords: ["custom", "manual", "buffs", "calculator"], icon: ICON.calculator },
+  { path: "/?screen=custom-buffs", title: "Custom Buffs", description: "Calculator: buffs you add by hand to the active resonator", keywords: ["custom", "manual", "buffs", "calculator"], icon: ICON.calculator },
 ];
 
 /** The page title for a route path (core or plus), for the assistant's page context. */
@@ -153,7 +153,7 @@ export function paletteItems(s: PaletteSources): PaletteItem[] {
     items.push({ key: `page:${p.path}`, group: "page", title: p.title, subtitle: p.description, keywords: p.keywords, icon: p.icon, run: { kind: "route", path: p.path }, ...(p.path.startsWith("/?screen=") ? { handicap: SCREEN_HANDICAP } : {}), queryOnly: true });
   }
   items.push(
-    { key: "action:rank", group: "action", title: "Rank my roster", subtitle: "Score every character and team you can field on your real builds", keywords: ["my rankings", "dps", "best team", "invest"], icon: ICON.rank, run: { kind: "route", path: "/my-rankings" } },
+    { key: "action:rank", group: "action", title: "Rank my roster", subtitle: "Score every resonator and team you can field on your real builds", keywords: ["my rankings", "dps", "best team", "invest"], icon: ICON.rank, run: { kind: "route", path: "/my-rankings" } },
     { key: "action:ai-open", group: "action", title: "Open the assistant", subtitle: s.aiKeySet ? "Ask Claude about your account" : "Set up Claude with your own API key", keywords: ["claude", "ai", "chat", "ask", "assistant", "help"], icon: ICON.sparkle, badge: `${s.mod} J`, run: { kind: "action", action: "ai-open" } },
     ...(s.aiChat ? [{ key: "action:ai-new", group: "action" as const, title: "New chat with Claude", subtitle: "Clear this conversation and start over", keywords: ["claude", "ai", "reset", "clear"], icon: ICON.chat, run: { kind: "action" as const, action: "ai-new-chat" as const } }] : []),
     { key: "action:ai-settings", group: "action", title: "AI settings", subtitle: "API key, model, effort and budget", keywords: ["claude", "anthropic", "key", "model", "opus", "sonnet", "haiku", "budget"], icon: ICON.key, run: { kind: "action", action: "ai-settings" } },

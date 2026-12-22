@@ -75,7 +75,7 @@ describe("wiring: explain, share and the palette across the plus pages", () => {
     cy.get('[data-test-explain="my-rankings:Cartethyia"]').should("contain.text", "Explain").click();
     cy.get("[data-test-ai-onboarding]", LAZY).should("be.visible");
     // above the key setup, the parked question says what waits and that nothing is sent yet
-    cy.get("[data-test-ai-parked]").should("be.visible").and("contain.text", "Your question is ready").and("contain.text", "Nothing is sent until you tap Send");
+    cy.get("[data-test-ai-parked]").should("be.visible").and("contain.text", "Your question is ready").and("contain.text", "Nothing is sent until you press Send");
     cy.get("[data-test-ai-parked-question]").invoke("text").should("match", /^Explain Cartethyia's ranking/);
     cy.get("[data-test-ai-parked-attachment]").should("contain.text", "Cartethyia on My roster rankings");
     cy.get("[data-test-ai-key-input]").type("sk-ant-api03-cypress-000000000000000000AbCd");

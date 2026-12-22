@@ -58,7 +58,7 @@ export const PLUS_PAGES: PlusPage[] = [
     path: "/my-rankings",
     title: "My roster rankings",
     short: "My roster",
-    description: "Every character and team you have set up, scored on your real builds",
+    description: "Every resonator and team you have set up, scored on your real builds",
     keywords: ["strongest character", "my best character", "rank", "dps", "damage", "roster", "what if", "substats", "weights"],
     icon: "M4 20h16M6 20V10M12 20V4M18 20v-7",
     group: "account",
@@ -66,7 +66,7 @@ export const PLUS_PAGES: PlusPage[] = [
   {
     path: "/build-history",
     title: "Build history",
-    description: "Earlier versions of each character's build: what changed in stats, echoes and damage, and a way back",
+    description: "Earlier versions of each resonator's build: what changed in stats, echoes and damage, and a way back",
     keywords: ["why weaker", "old build", "what did i change", "history", "versions", "undo", "restore", "compare", "diff", "before", "snapshot", "backup", "changes"],
     icon: "M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8M3 3v5h5M12 7v5l4 2",
     group: "account",

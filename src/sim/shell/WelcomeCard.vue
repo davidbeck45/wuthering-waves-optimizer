@@ -3,7 +3,7 @@
   <aside ref="card" class="wt-welcome wt-plus-bar" role="region" aria-labelledby="wt-welcome-title" data-test-welcome>
     <div class="wt-welcome__body">
       <h2 id="wt-welcome-title" class="wt-welcome__title">New here? Bring your account in</h2>
-      <p class="wt-welcome__text">These numbers are a default character's. Three ways to make them your own:</p>
+      <p class="wt-welcome__text">These numbers are a default resonator's. Three ways to make them your own:</p>
       <!-- the same three steps, words and places as every empty page (ACCOUNT_WAYS in ui/EmptyState.vue) -->
       <ol class="wt-welcome__ways">
         <li v-for="(way, i) in WAYS" :key="way.id">

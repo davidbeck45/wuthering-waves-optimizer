@@ -20,8 +20,8 @@
             spellcheck="false"
             enterkeyhint="go"
             class="h-14 min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-base-content/40 md:text-base"
-            placeholder="Pages, characters, teams"
-            aria-label="Search pages, characters and teams"
+            placeholder="Pages, resonators, teams"
+            aria-label="Search pages, resonators and teams"
             data-test-palette-input
             @keydown="onKeydown" />
           <kbd class="hidden shrink-0 rounded border border-base-300 px-1.5 font-mono text-[11px] leading-5 text-base-content/50 sm:inline">Esc</kbd>
@@ -253,7 +253,7 @@ async function run(item: PaletteItem): Promise<void> {
           break;
         case "toggle-team-buffs":
           autoTeamBuffs.value = !autoTeamBuffs.value;
-          showToast(autoTeamBuffs.value ? "Team-aware buffs are on: team buffs come from each team's real members." : "Team-aware buffs are off: each character's own Team Buffs panel is used.", "info");
+          showToast(autoTeamBuffs.value ? "Team-aware buffs are on: team buffs come from each team's real members." : "Team-aware buffs are off: each resonator's own Team Buffs panel is used.", "info");
           break;
       }
       break;

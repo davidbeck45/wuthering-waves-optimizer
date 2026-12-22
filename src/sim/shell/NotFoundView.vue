@@ -23,7 +23,7 @@
     <!-- the search row comes before the page links: lower down, a phone's floating Ask button sat on the end of it -->
     <button type="button" class="wt-404__search" data-test-not-found-search @click="assistant.setPaletteOpen(true)">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
-      <span class="min-w-0 flex-1 truncate text-left">Search pages, characters and teams…</span>
+      <span class="min-w-0 flex-1 truncate text-left">Search pages, resonators and teams…</span>
       <kbd class="wt-404__kbd">{{ modKey }} K</kbd>
     </button>
 
