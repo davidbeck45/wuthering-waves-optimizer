@@ -8133,7 +8133,8 @@ back by the same rule: Ryan has both lines commented out.
   (`ASKS_MODE_SHIFTING`, `RECEIVER_SHIFTING`: Denia's 40 % Outro and S2, Qingxiao's S4, the Hack buffs of Lucy and Rebecca)
   or the wearer (`GIVER_SHIFTING`: Nightmare's Desire, Spectrum Blaster, Skull Thrasher, Thorns of Ambition, Reel of
   Spliced Memories). A kit inflicts its mode's; Luuk Herssen, Qingxiao, Lucy and Rebecca have no modes and stand in
-  `KIT_SHIFTINGS`. The Buff finder asks the same table. **Not covered:** Forged Dwarf Star's and Denia's S2 for "whoever
+  `KIT_SHIFTINGS`. The Buff finder asks the receiver's half of it; a weapon's or a set's row there does not say yet that
+  its wearer has to inflict one. **Not covered:** Forged Dwarf Star's and Denia's S2 for "whoever
   inflicts Fusion Burst": more kits than the two with that mode can lay it, and no list of them exists yet.
 - **Two teammates with one weapon or set**: the resolver kept the last one it met. It keeps the larger copy now ("Effects
   of the same name cannot be stacked") and says whose it is (`SlotResolution.givenBy`), which the Real team buffs card names.
@@ -8173,8 +8174,8 @@ to 0.43 %. The Shifting rules moved none of the teams in either.
 
 - **A phase's own banners come before a collaboration's reruns** (`buildBannerList`, `collabLast`), and the banner bar on
   `/today` ends when the phase does, not with the reruns that run on.
-- **Pictures on `/rankings`**: `scripts/skittle-sync.mjs` copies them from Riley's repo at the pinned commit, which has none
-  for what came out with 4.0. `scripts/skittle-extra/` holds those and fills the gaps; Riley's own file wins. On a release,
+- **Pictures on `/rankings`**: `scripts/skittle-sync.mjs` copies them from Riley's repo at the pinned commit, which lacks
+  three weapons of 4.0 and the echo Polemos. `scripts/skittle-extra/` holds those and fills the gaps; Riley's own file wins. On a release,
   take the resonator out of `UNRELEASED` in that script and run it again: Anna's picture was a "?" until then.
 
 **Things learned.**

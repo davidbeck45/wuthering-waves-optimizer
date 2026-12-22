@@ -92,6 +92,22 @@ describe("deriveRealPanel", { timeout: 30_000 }, () => {
     expect(s2.buffs.SequenceNode2DayorNightLetThisBeEternal?.isEnabled).toBe(true);
   });
 
+  it("names a teammate whose weapon or set cannot start by the name players know, and the one whose copy counts", async () => {
+    const blank = { selectedCharacter1: null, selectedCharacter2: null, buffs: {} };
+    const characters = {
+      Encore: { teamBuffs: blank },
+      YangyangXuanling: { teamBuffs: blank, echoes: fiveOf("ReelofSplicedMemories") },
+      LuukHerssen: { weapon: "SkullThrasher", teamBuffs: blank },
+    } as Record<string, any>;
+    const real = await deriveRealPanel("Encore", ["YangyangXuanling", "LuukHerssen"], characters, [], enemy);
+    const off = Object.fromEntries(real.off.map((l) => [l.key, l.reason]));
+    expect(off.SkullThrasherHackShiftingATKBonus).toBe("Off: only from a wielder who inflicts Hack - Shifting; Luuk Herssen doesn't.");
+    expect(off.ReelofSplicedMemories).toMatch(/; Yangyang: Xuanling doesn't\.$/);
+    const holder = (refinement: string) => ({ weapon: "StellarSymphony", weapons: { StellarSymphony: { refinement } }, teamBuffs: blank });
+    const two = await deriveRealPanel("Encore", ["Shorekeeper", "Verina"], { Encore: { teamBuffs: blank }, Shorekeeper: holder("1"), Verina: holder("5") }, [], enemy);
+    expect(two.on.find((l) => l.key.startsWith("StellarSymphony"))).toMatchObject({ from: "Verina", reason: expect.stringContaining("Verina holds Stellar Symphony at Rank 5") });
+  });
+
   it("counts a teammate with no build as the resolver does, and says so", async () => {
     const characters = roster(false);
     delete characters.Iuno;

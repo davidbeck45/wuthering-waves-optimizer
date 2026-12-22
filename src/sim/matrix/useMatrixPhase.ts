@@ -39,10 +39,23 @@ export function knownReleases(): Record<string, string> {
   return out;
 }
 
+const RETRY_MS = 5 * 60_000;
+
 export function useMatrixPhase(opts: UseGameResourceOptions & { now?: () => number } = {}): MatrixPhaseState {
   const clock = ref(opts.now?.() ?? Date.now());
   let ticker: ReturnType<typeof setInterval> | null = null;
-  onMounted(() => (ticker = setInterval(() => (clock.value = opts.now?.() ?? Date.now()), 30_000)));
+  let retryAt = 0;
+  const tick = (): void => {
+    clock.value = opts.now?.() ?? Date.now();
+    // the feed out of reach at the moment the phase opened (a laptop waking before its Wi-Fi): asked again, every five minutes
+    if (!error.value) retryAt = 0;
+    else if (!retryAt) retryAt = clock.value + RETRY_MS;
+    else if (clock.value >= retryAt) {
+      retryAt = clock.value + RETRY_MS;
+      void (list.data.value ? one : list).refresh();
+    }
+  };
+  onMounted(() => (ticker = setInterval(tick, 30_000)));
   onBeforeUnmount(() => ticker && clearInterval(ticker));
   const releases = knownReleases();
   const offsetHours = serverOffsetHours(readConvenePrefs().server ?? guessServerRegion(browserOffsetMinutes()));

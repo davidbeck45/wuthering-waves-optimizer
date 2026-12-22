@@ -708,8 +708,9 @@ export async function resolveTeamCharacters(
     }
     slotInfo.enabled = Object.keys(buffs);
     slotInfo.givenBy = givenBy;
-    // one teammate's copy that does not count is no news while the other teammate's does
-    slotInfo.skipped = slotInfo.skipped.filter((s) => !(s.key in buffs));
+    // one teammate's copy of a weapon or set that does not count is no news while the other teammate's does. A kit's
+    // line stays: Phoebe's and Brant's Outro share a key and are two buffs
+    slotInfo.skipped = slotInfo.skipped.filter((s) => !(s.key in buffs && defOfKey.has(s.key)));
     out[slotInfo.characterId] = {
       ...data,
       teamBuffs: {

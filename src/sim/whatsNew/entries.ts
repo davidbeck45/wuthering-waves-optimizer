@@ -71,7 +71,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
     id: "echo-team-buffs-40",
     date: "2026-12-22",
     title: "Team buffs go to whoever can really use them",
-    text: "Some buffs only start once a resonator inflicts Tune Strain, Tune Rupture, Tune Concord or Hack - Shifting. Tools+ now checks that on both sides, so teams with Denia, Lucy or Rebecca can read lower. Reminiscence: Denia, which was never counted, now is, and Song of Feathered Trace follows the wearer's own Energy Regen.",
+    text: "Some buffs only start once a resonator inflicts Tune Strain, Tune Rupture, Tune Concord or Hack - Shifting. Tools+ now checks who can, so teams with Denia, Lucy or Rebecca can read lower. Reminiscence: Denia, which was never counted, now is, and Song of Feathered Trace follows the wearer's own Energy Regen.",
     where: "Calculator › Team Rotations",
     link: "/teams",
     tag: "fix",

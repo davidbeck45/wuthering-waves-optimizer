@@ -789,5 +789,14 @@ describe("resolveTeamCharacters: version 4.0 (Anna, the two new sets, Off-Tune B
       expect(res.slots.find((s) => s.characterId === "Augusta")!.givenBy!.ThornsofAmbition).toBe("Anna");
       expect(skippedOf(res, "Augusta", "ThornsofAmbition")).toBeUndefined();
     });
+
+    it("two kits' buffs under one key stay two: Brant's Outro line is kept while Phoebe's counts", async () => {
+      const team = { Encore: { teamBuffs: blank }, Phoebe: { teamBuffs: blank }, Brant: { teamBuffs: blank } };
+      const res = await resolve(["Encore", "Phoebe", "Brant"], team, { handoffs: { Brant: ["Phoebe"], Phoebe: ["Encore"], Encore: ["Brant"] } });
+      expect(buffsOf(res, "Encore").OutroSkillAttentiveHeart?.isEnabled).toBe(true);
+      const encore = res.slots.find((s) => s.characterId === "Encore")!;
+      expect(encore.givenBy!.OutroSkillAttentiveHeart).toBe("Phoebe");
+      expect(encore.skipped.find((x) => x.key === "OutroSkillAttentiveHeart")).toMatchObject({ from: "Brant", reason: "outro handoff goes to Phoebe" });
+    });
   });
 });

@@ -147,8 +147,8 @@ function offReason(raw: string, from: string, receiver: string, characters: Reco
   if (handoff) return `Off: in your saved team's rotation, ${name}'s Outro goes to ${handoff[1].split(" / ").map(nameOf).join(" or ")}.`;
   const mode = /^(.+) mode; .+ is in (.+)$/.exec(raw);
   if (mode) return `Off: it belongs to ${name}'s ${mode[1]} mode, and your ${name} is in ${mode[2]}.`;
-  // the Unison and add-on-tier reasons already name the receiver in plain words
-  return `Off: ${raw.replace(new RegExp(`\\b${receiver}\\b`, "g"), nameOf(receiver))}.`;
+  // the Unison, add-on-tier and Shifting reasons already name the receiver, or the one who wears it, in plain words
+  return `Off: ${[receiver, from].reduce((text, id) => text.replace(new RegExp(`\\b${id}\\b`, "g"), nameOf(id)), raw)}.`;
 }
 
 /**

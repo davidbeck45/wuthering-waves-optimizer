@@ -32,10 +32,17 @@ describe("useMatrixPhase across the opening", () => {
     await vi.advanceTimersByTimeAsync(60_000);
     expect(state.opens.value).toBeNull();
     expect(fetchImpl).toHaveBeenCalled();
+    // out of reach: the page says so, does not ask at every tick, and asks again after five minutes
+    expect(state.error.value).toBeTruthy();
+    const first = fetchImpl.mock.calls.length;
+    await vi.advanceTimersByTimeAsync(4 * 60_000);
+    expect(fetchImpl.mock.calls.length).toBe(first);
+    await vi.advanceTimersByTimeAsync(2 * 60_000);
+    const second = fetchImpl.mock.calls.length;
+    expect(second).toBeGreaterThan(first);
     page.unmount();
-    const asked = fetchImpl.mock.calls.length;
-    await vi.advanceTimersByTimeAsync(120_000);
-    expect(fetchImpl.mock.calls.length).toBeLessThanOrEqual(asked + 1);
+    await vi.advanceTimersByTimeAsync(20 * 60_000);
+    expect(fetchImpl.mock.calls.length).toBe(second);
     expect(vi.getTimerCount()).toBe(0);
   });
 });
