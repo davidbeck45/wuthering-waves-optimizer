@@ -8,8 +8,9 @@
 // What this does: on opening and on a change of character the bar stays in its own loading state ("–") until the
 // character is in, the weapon it holds has reported, and the figure has stood still for five looks 50 ms apart. Looks,
 // not one timer: a busy machine makes few of them, so it cannot run out while the sums are still waiting for their turn.
-// After LIMIT_LOOKS the bar shows what there is, whatever is missing. That limit counts looks as well: five seconds by
-// the clock ran out on a phone slowed four times, before the weapon was in, and the wrong figure was back.
+// After LIMIT_LOOKS the bar shows what there is, whatever is missing, and says so when that is the weapon (its file has
+// not arrived, or not yet): the damage without it looked as final as any other. That limit counts looks as well: five
+// seconds by the clock ran out on a phone slowed four times, before the weapon was in, and the wrong figure was back.
 //
 // Later changes (an echo, a level, another build) never come here: their count-up and badge are the point of the bar.
 //
@@ -31,6 +32,8 @@ export interface HeroSettlingSource {
   weaponHeld: () => boolean;
   /** the figure the bar would show now */
   figure: () => number | null;
+  /** the wait is over and the weapon never came: the figure shown is without it */
+  withoutWeapon?: () => void;
 }
 
 declare module "vue" {
@@ -63,6 +66,7 @@ export function useHeroSettling(source: HeroSettlingSource): Ref<boolean> {
       if (still < STILL_LOOKS && looks < LIMIT_LOOKS) return;
       stop();
       settling.value = false;
+      if (!source.isLoading.value && source.weaponHeld() && !source.weaponIn.value) source.withoutWeapon?.();
     }, LOOK_MS);
   };
   // sync: the bar must not draw one frame of the new character's half-made figure

@@ -10,16 +10,17 @@ function mount(held = true) {
   const weaponIn = ref(false);
   const figure = ref<number | null>(null);
   let settling!: { value: boolean };
+  const withoutWeapon = vi.fn();
   const app = createApp(
     defineComponent({
       setup() {
-        settling = useHeroSettling({ character, isLoading, weaponIn, weaponHeld: () => held, figure: () => figure.value });
+        settling = useHeroSettling({ character, isLoading, weaponIn, weaponHeld: () => held, figure: () => figure.value, withoutWeapon });
         return () => h("div");
       },
     }),
   );
   app.mount(document.createElement("div"));
-  return { app, character, isLoading, weaponIn, figure, settling };
+  return { app, character, isLoading, weaponIn, figure, settling, withoutWeapon };
 }
 
 describe("useHeroSettling", () => {
@@ -72,6 +73,28 @@ describe("useHeroSettling", () => {
     c.figure.value = 7_477_944;
     vi.advanceTimersByTime(SETTLED);
     expect(c.settling.value).toBe(false);
+  });
+
+  it("says so when the weapon never came, and only then", () => {
+    const lost = mount();
+    lost.isLoading.value = false;
+    lost.figure.value = 1_714_698;
+    vi.advanceTimersByTime(LOOK_MS * LIMIT_LOOKS);
+    expect(lost.settling.value).toBe(false);
+    expect(lost.withoutWeapon).toHaveBeenCalledTimes(1);
+
+    const fine = mount();
+    fine.isLoading.value = false;
+    fine.weaponIn.value = true;
+    fine.figure.value = 7_477_944;
+    vi.advanceTimersByTime(LOOK_MS * LIMIT_LOOKS);
+    expect(fine.withoutWeapon).not.toHaveBeenCalled();
+
+    const bare = mount(false); // no weapon equipped: nothing is missing
+    bare.isLoading.value = false;
+    bare.figure.value = 10;
+    vi.advanceTimersByTime(LOOK_MS * LIMIT_LOOKS);
+    expect(bare.withoutWeapon).not.toHaveBeenCalled();
   });
 
   it("never hangs, and leaves no timer behind", async () => {

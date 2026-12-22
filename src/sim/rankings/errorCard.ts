@@ -26,7 +26,7 @@ export function closeErrorCard(box: HTMLElement): void {
   if (!root?.classList.contains("wt-sofar")) box.hidden = true;
 }
 
-/** One listener for the box wherever it stands: his page takes it to <body> and the app takes it back. */
+/** One listener for the box wherever it stands: Riley's page takes it to <body> and the app takes it back. */
 function onPress(event: Event): void {
   const button = (event.target as Element | null)?.closest?.<HTMLElement>("#loading [data-wt-error]");
   if (!button) return;
