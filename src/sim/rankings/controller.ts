@@ -1860,7 +1860,7 @@ function showBootError(err: unknown): void {
   const box = overlay.querySelector<HTMLElement>(".loading-error");
   if (box) {
     box.hidden = false;
-    box.textContent += `${box.textContent ? "\n\n" : ""}${err instanceof Error ? err.stack ?? err.message : String(err)}`;
+    box.textContent = err instanceof Error ? err.stack ?? err.message : String(err);
     overlay.hidden = false;
   }
 }
@@ -1938,7 +1938,10 @@ export function setRankingsShowUnreleased(on: boolean): void {
   else void refresh();
 }
 
+/** Counts the page's starts (the catch below). */
+let starts = 0;
 export async function mountRankings(host: HTMLElement, r: Router, builds: BuildRolls[] = [], acct: AccountRegistration | null = null): Promise<void> {
+  const start = ++starts;
   router = r;
   onScreen = true;
   // before his detail.ts (and its tabs.ts window listener) is first imported
@@ -2000,7 +2003,10 @@ export async function mountRankings(host: HTMLElement, r: Router, builds: BuildR
       onLocationChange();
     }
   } catch (err) {
-    showBootError(err);
+    // left and opened again while the files were on their way: the start that failed is the old one. The new one asks for
+    // them again, has its grey teams up, and speaks for itself
+    if (!mods && start !== starts) console.error(err);
+    else showBootError(err);
   }
 }
 

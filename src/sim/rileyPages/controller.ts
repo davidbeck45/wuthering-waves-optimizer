@@ -450,14 +450,19 @@ function onValueClick(e: Event): void {
   if ((e.target as Element).closest?.(".resetlink")) afterTicks();
 }
 
+/** Counts the starts of both pages (the catch below). */
+let starts = 0;
 /** Mount `kind` into `host`; the account the app holds now. Called again after a failure, it tries again. */
 export async function mountRileyPage(kind: RileyPageKind, host: HTMLElement, r: Router, acct: AccountRegistration | null): Promise<void> {
+  const start = ++starts;
   rileyFailed.value = null;
   try {
     await showPage(kind, host, r, acct);
   } catch (err) {
     console.error(err);
-    if (current !== kind) return;
+    // left, or left and opened again while the files were on their way: the newer start asks for them again and speaks for
+    // itself. The old one's message had nobody to take it down and stayed over a page that then worked
+    if (current !== kind || start !== starts) return;
     rileyFailed.value = err ?? new Error("unknown");
     publishRun();
   }

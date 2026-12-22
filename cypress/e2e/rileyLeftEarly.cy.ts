@@ -36,25 +36,28 @@ describe("a page left before its engine has arrived", () => {
   }
 });
 
-// A start that failed leaves its message on the page's one box. The next start had the old card over its own first
-// screen for as long as the files took, and over the whole list after that (two readers of batch 31).
+// A start that failed, and the next one failing too: the message once, not twice. The way out is the card's own button,
+// as some browsers keep a file that failed as failed until the page is reloaded (this one does). That the old message is
+// gone while the next start's files are on their way is src/sim/rankings/startFailed.test.ts.
 describe("Team rankings after a start that failed", () => {
-  it("opens the next time without the old error, while its files are on their way and after", { defaultCommandTimeout: 30000 }, () => {
-    let fails = true;
-    let arrive: () => void = () => undefined;
-    const onTheWay = new Promise<void>((resolve) => (arrive = resolve));
-    cy.intercept("**/wuwa_calc/src/page/table.ts*", (req) => (fails ? req.destroy() : onTheWay.then(() => req.continue())));
+  it("says a second failure once, and Reload the page brings the teams", { defaultCommandTimeout: 30000 }, () => {
+    let refused = true;
+    cy.intercept("**/wuwa_calc/src/page/table.ts*", (req) => {
+      if (refused) req.destroy();
+    });
     cy.visit("/backups");
     cy.get("h1", { timeout: 60000 }).should("be.visible");
     push("/rankings");
     cy.get(".wt-error-hint", { timeout: 90000 }).should("be.visible");
     push("/today");
-    cy.contains("h1", "Today").should("be.visible").then(() => (fails = false));
+    cy.contains("h1", "Today").should("be.visible");
     push("/rankings");
-    cy.get("[data-test-rankings-first]").should("be.visible");
-    cy.get(".wt-error-hint").should("not.be.visible").then(() => arrive());
+    cy.get(".wt-error-hint").should("be.visible");
+    cy.get("#loading .loading-error")
+      .should((message) => expect(message.text().match(/Failed to fetch/g)).to.have.length(1))
+      .then(() => (refused = false));
+    cy.get('[data-wt-error="reload"]').click();
     cy.get(".skittle-root .gotodetail", { timeout: 90000 }).should("exist");
-    cy.get("[data-test-rankings-first]").should("not.be.visible");
     cy.get(".wt-error-hint").should("not.be.visible");
   });
 });
