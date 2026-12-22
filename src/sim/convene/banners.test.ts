@@ -370,6 +370,8 @@ describe("hand-entered banners (data/bannerManual.json): the ones Kuro announced
       ["weapon", "featured", "NightmaresDesire", 6027, "2027-01-14"],
       ["weapon", "featured", "StarfieldCalibrator", 6027, "2027-01-14"],
     ]);
+    // the phase's own banners first: the first resonator names the phase and its time left on /convene
+    expect(live.filter((b) => b.type === "resonator").map((b) => b.fiveStars[0]!.key)).toEqual(["Anna", "Aemeath", "Mornye", "Lucy", "Rebecca"]);
     expect(live.flatMap((b) => b.fourStars).filter((f) => !f.key)).toEqual([]);
     // released only: nothing of it a minute before the patch notes went up
     const before = Date.UTC(2026, 11, 22, 1, 59);

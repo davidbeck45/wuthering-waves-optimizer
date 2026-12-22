@@ -441,8 +441,11 @@ export function buildBannerList(articles: readonly ParsedArticle[], opts: BuildO
   // a start of +Infinity is a version-update banner waiting for its release: kept only when asked for everything
   return banners
     .filter((b) => !Number.isNaN(b.startMs) && Number.isFinite(b.endMs) && b.startMs <= now)
-    .sort((a, b) => (b.startMs === a.startMs ? 0 : b.startMs - a.startMs) || (a.type === b.type ? 0 : a.type === "resonator" ? -1 : 1) || a.articleId - b.articleId);
+    .sort((a, b) => (b.startMs === a.startMs ? 0 : b.startMs - a.startMs) || (a.type === b.type ? 0 : a.type === "resonator" ? -1 : 1) || collabLast(a) - collabLast(b) || a.articleId - b.articleId);
 }
+/** Of the banners that started together, the phase's own come before a collab's, which outlives the phase (4.0: Lucy and
+ *  Rebecca run six weeks beside Anna's three): the first one names the phase and its time left (ConvenePlus.vue). */
+const collabLast = (b: ConveneBanner): number => (b.category === "collab" ? 1 : 0);
 
 /** notices that still announce a banner not yet started (at the earliest server clock, UTC+8) */
 export function unreleasedArticleIds(articles: readonly ParsedArticle[], now: number, releases?: Record<string, string>): Set<number> {
