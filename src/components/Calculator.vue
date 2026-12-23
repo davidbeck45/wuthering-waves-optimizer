@@ -1597,14 +1597,15 @@ export default defineComponent({
 
       // 1. Filter upfront
       const inventoryEchoes = Array.isArray(echoes) ? echoes : [];
-      const setFilteredCount = allowedSets.size
-        ? inventoryEchoes.filter((e) => allowedSets.has(e.echoSet)).length
-        : inventoryEchoes.length;
+      const echoesInSets = allowedSets.size // Wuthering Tools+: kept, it was only counted
+        ? inventoryEchoes.filter((e) => allowedSets.has(e.echoSet))
+        : inventoryEchoes;
+      const setFilteredCount = echoesInSets.length;
       let filteredEchoes = filterEchoesForOptimizer(echoes) as typeof echoes;
       if (allowedSets.size) {
         filteredEchoes = filteredEchoes.filter((e) => allowedSets.has(e.echoSet));
       }
-      const echoesInSets = filteredEchoes; // Wuthering Tools+
+      const allowedEchoes = filteredEchoes; // Wuthering Tools+
       if (ignoreOtherResonantorEchoes) {
         const echoIdsEquippedByOtherChars =
           inventoryStore.echoIdsEquippedByOtherChars(character.value);
@@ -1616,7 +1617,7 @@ export default defineComponent({
       const emptyReasonContext = {
         inventoryCount,
         setFilteredCount,
-        mainEcho: mainEchoReason(mainEchoes, echoesInSets, filteredEchoes), // Wuthering Tools+
+        mainEcho: mainEchoReason(mainEchoes, echoesInSets, allowedEchoes, filteredEchoes), // Wuthering Tools+
       };
       const mains = mainEchoesInPool(mainEchoes, mainEchoStats, filteredEchoes); // Wuthering Tools+
 

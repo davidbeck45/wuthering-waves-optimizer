@@ -75,6 +75,22 @@ describe("the main echo", { defaultCommandTimeout: 30000 }, () => {
     });
   });
 
+  it("takes the calculator's buff setting of the worn echo when the optimizer has none, for the skin too", () => {
+    const unset = (character: any, mainEcho: string): void => {
+      character.characters.Zani.optimizer.mainEchoes = [mainEcho];
+      character.characters.Zani.optimizer.mainEchoBuffs = {};
+    };
+    visit(); // the optimizer's own setting: on
+    cy.get(RUN).click({ force: true });
+    cy.get(`${ROW}`, { timeout: 60000 }).first().invoke("text").then((on) => {
+      for (const mainEcho of ["Capitaneus", "PhantomCapitaneus"]) {
+        visit((character) => unset(character, mainEcho));
+        cy.get(RUN).click({ force: true });
+        cy.get(`${ROW}`, { timeout: 60000 }).first().invoke("text").should("eq", on);
+      }
+    });
+  });
+
   it("says when another resonator wears it, and when it is not owned in the sets", () => {
     visit((character, inventory) => {
       phantom(character);
@@ -82,12 +98,18 @@ describe("the main echo", { defaultCommandTimeout: 30000 }, () => {
       for (const echo of inventory.echoes) if (echo.echo === "Capitaneus") inventory.equipped[echo.echoId] = { Encore: 0 };
     });
     cy.get(RUN).click({ force: true });
-    cy.get(WHY).should("contain.text", "Another resonator wears every copy you own");
+    cy.get(WHY).should("contain.text", "Another resonator wears the main echo you chose");
     visit((character, inventory) => {
       phantom(character);
       inventory.echoes = inventory.echoes.filter((echo: any) => echo.echo !== "Capitaneus");
     });
     cy.get(RUN).click({ force: true });
     cy.get(WHY).should("contain.text", "You own none of the main echoes you chose");
+    visit((character, inventory) => {
+      phantom(character);
+      for (const echo of inventory.echoes) if (echo.echo === "Capitaneus") echo.ignoreFromOptimizer = true;
+    });
+    cy.get(RUN).click({ force: true });
+    cy.get(WHY).should("contain.text", "is excluded from the optimizer in your inventory");
   });
 });

@@ -8238,6 +8238,7 @@ the first five as before; "Show all 50" opens the rest from the same run, in a l
 it, and the choice holds for the next run until the page is reloaded. The classic screen has the same button under its cards. Both labels
 are keys Ryan already translates (`scanners.capture.done.showAll`, `teamRotations.lanes.showFewer`). Past the fifth row a
 loadout that is a better row with echoes taken out is left out (`listedLoadouts`): small pools would go on with four echoes, then three.
+It is left out after the run kept its fifty, so a pool of twenty or thirty echoes can list a few less.
 A run's results are read raw (`toRaw`) and only the rows on screen are copied.
 
 The first five are the same: `plusOptimizerRunHooks.test.ts` holds lists 5, 50 and 200 deep against a brute force. "Best so far" fires from five
@@ -8260,7 +8261,9 @@ Only the calculator asks for 50; Build my team, the AI tools and the CLI still a
 **A Phantom main echo.** The app lists a Phantom skin as an echo of its own, and inventories mostly hold the base one. A run built around
 "Phantom: Twin Nova - Collapsar Blade" therefore ended in "No loadouts were found" on an account that owns Twin Nova: Collapsar Blade.
 `mainEchoesInPool` adds the skin or base that is in the pool to the chosen main echoes, with the buff set up for the chosen one;
-`optimizerMainEchoEntry` carries that buff over on Equip. All 42 skins have their base's buffs, and `mainEchoSkins.test.ts` fails when one stops.
+`optimizerMainEchoEntry` carries that buff over on Equip, and `getCalculatorMainEchoBuffEntry` reads the calculator's setting of either
+version for the other. All 42 skins have their base's buffs, and `mainEchoSkins.test.ts` fails when one stops.
+Not changed: a loadout may still hold a skin beside its base as two pieces of one set, and the game counts such a pair once (wiki, "Sonata").
 
-**Why a run is empty.** Two more reasons of plus's own (`plusEmptyReason.ts`): `main-echo-worn` when "Ignore echoes equipped by other
-resonators" takes out every copy of the chosen main echo, `no-main-echo` when the chosen sets hold none.
+**Why a run is empty.** Three more reasons of plus's own (`plusEmptyReason.ts`): `main-echo-worn` when "Ignore echoes equipped by other
+resonators" takes out the chosen main echo, `main-echo-ignored` when the player excluded it from the optimizer, `no-main-echo` when the chosen sets hold none.

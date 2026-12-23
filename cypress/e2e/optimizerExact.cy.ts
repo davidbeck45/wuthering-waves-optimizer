@@ -28,10 +28,12 @@ const CONFIGS: Array<{ name: string; config: unknown }> = [
   { name: "Lynae", config: lynae },
 ];
 
-// recorded on plus-b3 d530c488 (before the change: its processor worker and Calculator.vue), classic UI, Cypress's Electron
+// recorded on plus-b3 d530c488 (before the change: its processor worker and Calculator.vue), classic UI, Cypress's Electron.
+// The counts are batch 34's: a run keeps fifty loadouts, and an incomplete one is left unscored from fifty complete ones on,
+// not from five (`skipDominatedPartials`). With `KEPT_LOADOUTS` set to 5 they are the recorded 100, 32, 114 and 69 again.
 const BEFORE: Record<string, Recorded> = {
   Zani: {
-    evaluated: "Processed 100 of 100 loadouts",
+    evaluated: "Processed 122 of 122 loadouts",
     rows: [
       ["1761746 (+14.0%)", "5905371 (+28.8%)", "5905371 (+18.6%)"],
       ["1709493 (+10.6%)", "5574989 (+21.6%)", "5586621 (+12.2%)"],
@@ -51,7 +53,7 @@ const BEFORE: Record<string, Recorded> = {
     ],
   },
   Lupa: {
-    evaluated: "Processed 114 of 114 loadouts",
+    evaluated: "Processed 136 of 136 loadouts",
     rows: [
       ["550964 (+5.1%)", "1506044 (+17.9%)", "1571349 (+8.3%)"],
       ["536890 (+2.4%)", "1504471 (+17.7%)", "1505440 (+3.7%)"],
@@ -61,7 +63,7 @@ const BEFORE: Record<string, Recorded> = {
     ],
   },
   Lynae: {
-    evaluated: "Processed 69 of 69 loadouts",
+    evaluated: "Processed 72 of 72 loadouts",
     rows: [
       ["838017 (+1.4%)", "2053187 (+13.2%)", "2154561 (+5.9%)"],
       ["844782 (+2.2%)", "2038982 (+12.4%)", "2233387 (+9.8%)"],

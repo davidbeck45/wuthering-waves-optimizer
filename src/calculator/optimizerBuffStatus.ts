@@ -14,6 +14,7 @@
  * `calculatorFallback`, so it only ever sees source 1.
  */
 import type { MainEchoBuffState, MainEchoState, OptimizerMainEchoBuffEntry } from "../echoes/mainEchoBuffs";
+import { sameMainEchoBuffKey } from "../sim/optimizer/mainEchoSkins"; // Wuthering Tools+
 
 export type OptimizerBuffEntry = { isEnabled?: boolean; stacks?: number };
 
@@ -116,8 +117,9 @@ export function getCalculatorMainEchoBuffEntry(
   echoKey: string,
   buffKey: string,
 ): OptimizerBuffEntry | undefined {
-  if (!mainEcho || mainEcho.echo !== echoKey) return undefined;
-  return getMainEchoBuffEntry(mainEcho, buffKey);
+  // Wuthering Tools+: a Phantom skin and its base are one echo, each with buff keys of its own
+  const key = mainEcho?.echo ? sameMainEchoBuffKey(echoKey, buffKey, mainEcho.echo) : undefined;
+  return key === undefined ? undefined : getMainEchoBuffEntry(mainEcho, key);
 }
 
 /** One buff the optimizer setup lists, with its resolved setting. */
