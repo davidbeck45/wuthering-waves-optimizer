@@ -8244,18 +8244,23 @@ A run's results are read raw (`toRaw`) and only the rows on screen are copied.
 The first five are the same: `plusOptimizerRunHooks.test.ts` holds lists 5, 50 and 200 deep against a brute force. "Best so far" fires from five
 loadouts on, not from a full list, or a stat floor that few loadouts meet would never show one.
 
-What it costs, one run from the press to the rows (production build in Chromium, David's account, eight threads for the desktop, four threads and a
-quarter of the page thread's speed for the phone, no real phone; the mean of two runs):
+What it costs, one run from the press to the rows (production builds of batch 33 and 34 in Chromium, David's account, eight threads for the desktop,
+four threads and a quarter of the page thread's speed for the phone, no real phone; the middle of three runs each):
 
-| | 5 kept | 25 | **50** | 100 |
-|---|---|---|---|---|
-| Galbrena, 55 echoes, desktop | 5.7 s | 6.7 s | **7.5 s** | 7.9 s |
-| Xuanling, desktop | 1.3 s | 1.8 s | **2.1 s** | 2.4 s |
-| Aemeath, desktop | 0.8 s | 1.0 s | **1.0 s** | 1.1 s |
-| Galbrena, phone | 12.8 s | 14.5 s | **15.9 s** | 16.9 s |
-| Aemeath, phone | 2.3 s | 2.6 s | **3.0 s** | 3.1 s |
+| | 5 kept | 50 kept | |
+|---|---|---|---|
+| Galbrena, 55 echoes, desktop | 6.1 s | 7.4 s | ×1.2 |
+| Xuanling, desktop | 1.4 s | 1.7 s | ×1.3 |
+| Aemeath, desktop | 1.0 s | 1.1 s | ×1.1 |
+| Cartethyia, desktop | 0.5 s | 1.0 s | ×1.8 |
+| Galbrena, phone | 11.5 s | 16.6 s | ×1.4 |
+| Xuanling, phone | 3.1 s | 4.4 s | ×1.4 |
+| Aemeath, phone | 2.2 s | 2.6 s | ×1.2 |
+| Cartethyia, phone | 1.3 s | 2.0 s | ×1.6 |
 
-The rest of the cost is the bound (`loadoutBound.ts`): it skips what cannot reach the last kept place, and the 50th place is a lower bar than the 5th.
+Memory left after a run: the same, within 1 MB. A probe build put 100 kept about a tenth over 50.
+
+The cost is the bound (`loadoutBound.ts`): it skips what cannot reach the last kept place, and the 50th place is a lower bar than the 5th.
 Only the calculator asks for 50; Build my team, the AI tools and the CLI still ask for what they did.
 
 **A Phantom main echo.** The app lists a Phantom skin as an echo of its own, and inventories mostly hold the base one. A run built around

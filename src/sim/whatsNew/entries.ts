@@ -44,7 +44,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
     id: "optimizer-more-loadouts",
     date: "2026-12-23",
     title: "See up to 50 loadouts, not only 5",
-    text: "The Optimizer keeps up to 50 of a run's best loadouts now. Press Show all under the first five to see the rest, and pick any of them to compare or equip it. A run takes longer for it, by about a third on a big inventory.",
+    text: "The Optimizer keeps up to 50 of a run's best loadouts now. Press Show all under the first five to see the rest, and pick any of them to compare or equip it. A run takes a little longer for it.",
     where: "Calculator › Optimizer",
     link: "/?screen=optimizer",
     tag: "better",
