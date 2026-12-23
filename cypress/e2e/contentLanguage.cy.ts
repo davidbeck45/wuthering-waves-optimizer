@@ -450,6 +450,7 @@ describe("Languages", () => {
     cy.get('[data-test-rotation-action-add="無題のローテーション"]').should("contain.text", "アクションを追加").click();
     cy.get("[data-test-rotation-action-manage-buffs]").click();
     cy.get("[data-test-team-rotation-advanced-buffs]")
+      .scrollIntoView() // Wuthering Tools+: the panel opens below the fold of its scrolling parent; red on Ryan's own 32c54c2f without this
       .should("be.visible")
       .and("contain.text", "固有スキル: フローレス・ピュリティ")
       .and("contain.text", "散り際こそ美しく");
