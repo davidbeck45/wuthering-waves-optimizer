@@ -18,11 +18,22 @@
     :current-stat-parts="currentStatParts"
     :target-type="targetType"
     :target-value="targetValue" />
+  <!-- Wuthering Tools+: the rest of what the run kept (src/sim/optimizer/moreLoadouts.ts); both labels are translated keys -->
+  <button
+    v-if="total > FIRST_LOADOUTS"
+    type="button"
+    class="btn btn-ghost btn-sm w-full border-base-300 mt-4"
+    :aria-expanded="showAll"
+    data-test-optimizer-more-loadouts
+    @click="showAll = !showAll">
+    {{ showAll ? t("teamRotations.lanes.showFewer") : t("scanners.capture.done.showAll", { n: total }) }}
+  </button>
 </template>
 
 <script setup lang="ts">
 import type { CurrentStatParts } from "../utils/statDeltas";
-import { computed } from "vue";
+import { useUiText } from "../i18n/ui"; // Wuthering Tools+
+import { FIRST_LOADOUTS, useMoreLoadouts } from "../sim/optimizer/moreLoadouts"; // Wuthering Tools+
 import CalculatorOptimizerResult from "./CalculatorOptimizerResult.vue";
 
 defineOptions({ name: "CalculatorOptimizerResults" });
@@ -54,7 +65,6 @@ type OptimizerResultRow = {
   context: Record<string, unknown>;
 };
 
-const resultList = computed(
-  () => JSON.parse(JSON.stringify(props.results)) as OptimizerResultRow[],
-);
+const { t } = useUiText();
+const { rows: resultList, total, showAll } = useMoreLoadouts<OptimizerResultRow>(() => props.results); // Wuthering Tools+
 </script>

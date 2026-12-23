@@ -7,9 +7,11 @@ import {
   type OptimizerMainEchoBuffEntry,
 } from "../echoes/mainEchoBuffs";
 import { mainEchoesData } from "../echoes/index";
+import { optimizerMainEchoEntry } from "../sim/optimizer/mainEchoSkins"; // Wuthering Tools+
 
 type OptimizerBuffSource = {
   optimizer?: {
+    mainEchoes?: string[]; // Wuthering Tools+
     mainEchoBuffs?: Record<string, OptimizerMainEchoBuffEntry>;
     echoSetPassives?: Record<string, MainEchoBuffState>;
   };
@@ -45,7 +47,7 @@ export function buildCharacterBuffUpdatesFromOptimizer(
       : undefined);
 
   if (mainEchoKey) {
-    const mainEchoBuffEntry = optimizer.mainEchoBuffs?.[mainEchoKey];
+    const mainEchoBuffEntry = optimizerMainEchoEntry(optimizer, mainEchoKey); // Wuthering Tools+: also when a Phantom skin was chosen for it
     const echoData = mainEchoesData[mainEchoKey];
     const buffs = getMainEchoBuffs(echoData);
     const buffUpdates: Record<string, MainEchoBuffState> = {};

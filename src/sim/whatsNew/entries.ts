@@ -39,6 +39,26 @@ export const TAG_LABELS: Record<WhatsNewTag, string> = {
 export const WHATS_NEW: readonly WhatsNewEntry[] = [
   // ==== ADD NEW ENTRIES HERE, newest first (one block per release day, format in the header above) ====
 
+  // ---- 2026-12-23 (batch 34: the optimizer's longer list, and a Phantom main echo)
+  {
+    id: "optimizer-more-loadouts",
+    date: "2026-12-23",
+    title: "See the 50 best loadouts, not only 5",
+    text: "The Optimizer keeps the 50 best loadouts of a run. Press Show all under the first five to see the rest, and pick any of them to compare or equip it. A run takes about a third longer for it.",
+    where: "Calculator › Optimizer",
+    link: "/?screen=optimizer",
+    tag: "better",
+  },
+  {
+    id: "optimizer-phantom-main-echo",
+    date: "2026-12-23",
+    title: "A Phantom main echo finds the echo you own",
+    text: "Choosing the Phantom version of a main echo gave no loadouts when your inventory holds the regular one, and the other way round. They count as the same echo now. When a run finds nothing because another resonator wears your main echo, the Optimizer says so.",
+    where: "Calculator › Optimizer",
+    link: "/?screen=optimizer",
+    tag: "fix",
+  },
+
   // ---- 2026-12-22 (batch 33: what batch 31 had slowed down, found by GitHub's long test runs the night it went live)
   {
     id: "solving-pages-lighter",

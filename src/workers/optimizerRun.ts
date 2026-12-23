@@ -38,7 +38,7 @@ export interface OptimizerRunResult {
 export interface OptimizerRunCallbacks {
   onProcessed?: (totalProcessed: number) => void;
   onGenerated?: (totalGenerated: number) => void;
-  /** Throttled best-so-far. Only fires once the top-N has filled. */
+  /** Throttled best-so-far. Only fires once the top-N (or its first five) has filled. */
   onLiveBest?: (best: any) => void;
   /** Every generator shard finished. */
   onSearchComplete?: (info: { totalGenerated: number }) => void;
@@ -472,7 +472,7 @@ export function runOptimizerWorkers(
         // since heap.length is bounded by topN). Only meaningful once the
         // heap has actually filled, otherwise every early insert would
         // trivially look like "the best so far".
-        if (heap.length >= topN) {
+        if (heap.length >= Math.min(topN, 5)) { // Wuthering Tools+: five are enough; a floor few loadouts meet never fills a list of fifty
           const nowMs = performance.now();
           if (nowMs - lastLiveBestUpdateMs >= 1000) {
             let best = heap[0];

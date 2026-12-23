@@ -123,6 +123,8 @@ export type OptimizerEmptyReason =
   | "none-found"
   // Wuthering Tools+: reasons a run ends without rows that are not about the echoes
   | "no-target"
+  | "no-main-echo"
+  | "main-echo-worn"
   | "build-switched"
   | "worker-failed";
 
@@ -137,6 +139,8 @@ export const OPTIMIZER_EMPTY_REASON_MESSAGES: Record<
     "There are no loadouts based on your filtering, such as minimum stat requirements",
   "none-found": "No loadouts were found",
   "no-target": "The target you chose no longer exists. Pick another one and run again",
+  "no-main-echo": "You own none of the main echoes you chose in the sets you chose. Choose a main echo you have, or add its set",
+  "main-echo-worn": "Another resonator wears every copy you own of the main echo you chose. Turn off “Ignore echoes equipped by other resonators” in the settings below, or choose another main echo",
   "build-switched": "You switched builds since that run. These are this build's own optimizer settings: check them, then run the optimizer",
   "worker-failed": "The optimizer could not start, usually because this tab is older than the site. Reload the page and run it again",
 };

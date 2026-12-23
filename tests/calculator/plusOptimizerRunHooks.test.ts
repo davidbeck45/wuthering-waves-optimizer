@@ -161,6 +161,24 @@ describe("runOptimizerWorkers with plus's hooks", () => {
     await expectExact(plan, pool, "Any", 50, [{ stat: "totalCritRate", minValue: 60 }]);
   }, 180_000);
 
+  // batch 34: the calculator asks for fifty. "Best so far" waited for a full list, which a floor few loadouts meet never gives
+  it("says the best so far once five loadouts are in, also when the list asked for is never full", async () => {
+    const { plan, pool } = await planFor("Mornye", ["RejuvenatingGlow", "MoonlitClouds"]);
+    const oracle = bruteForce(plan, pool, "Any", []);
+    made.length = 0;
+    const heard: number[] = [];
+    vi.spyOn(performance, "now").mockImplementation(((t) => () => (t += 5000))(0)); // past the once-a-second limit each time
+    await new Promise<void>((resolve) => {
+      runOptimizerWorkers(
+        { echoes: pool, context: plan.context, topN: DEEP_LIST, mainEchoKeys: [MAIN], minStats: [], echoSetPassiveBuffs: plan.echoBuffs.echoSetPassiveBuffs, mainEchoStats: plan.echoBuffs.mainEchoStats, target: plan.target, damageType: "Average", rotationData: plan.rotationData, loadoutFormat: "Any", workerCount: 3 },
+        { onLiveBest: (best) => heard.push(best.targetValue), onFinished: () => resolve() },
+      );
+    });
+    vi.restoreAllMocks();
+    expect(oracle.length).toBeLessThan(DEEP_LIST);
+    expect(heard.at(-1)).toBe(oracle[0]!.score);
+  }, 60_000);
+
   it("a stat floor row with no stat picked is not applied: the run gives what it gives with no floors, and a real floor beside it holds", async () => {
     const { plan, pool } = await planFor("Mornye", ["RejuvenatingGlow", "MoonlitClouds"]);
     const blank = { id: "373ytdazci", stat: null, minValue: null };

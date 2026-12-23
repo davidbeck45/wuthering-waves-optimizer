@@ -25,7 +25,7 @@
         </div>
       </div>
 
-      <div class="flex flex-col gap-2">
+      <div class="flex flex-col gap-2" :class="{ 'max-h-[50vh] overflow-y-auto': showAll }" data-test-optimizer-loadout-list>
         <button
           v-for="(row, i) in resultList"
           :key="row.id"
@@ -52,6 +52,16 @@
             class="font-mono text-xs font-bold shrink-0 w-16 text-right" />
         </button>
       </div>
+      <!-- Wuthering Tools+: the rest of what the run kept (src/sim/optimizer/moreLoadouts.ts); both labels are translated keys -->
+      <button
+        v-if="total > FIRST_LOADOUTS"
+        type="button"
+        class="btn btn-ghost btn-sm w-full border-base-300"
+        :aria-expanded="showAll"
+        data-test-optimizer-more-loadouts
+        @click="showAll = !showAll">
+        {{ showAll ? t("teamRotations.lanes.showFewer") : t("scanners.capture.done.showAll", { n: total }) }}
+      </button>
     </div>
 
     <OptimizerWorkspaceSpotlight
@@ -83,6 +93,7 @@ import type { CurrentStatParts } from "../../utils/statDeltas";
 import AppDeltaPercent from "../AppDeltaPercent.vue";
 import OptimizerStaleResultsAlert from "../OptimizerStaleResultsAlert.vue";
 import { computed, ref, watch } from "vue";
+import { FIRST_LOADOUTS, useMoreLoadouts } from "../../sim/optimizer/moreLoadouts"; // Wuthering Tools+
 import OptimizerWorkspaceSpotlight from "./OptimizerWorkspaceSpotlight.vue";
 import OptimizerWorkspaceEchoAvatarStack from "./OptimizerWorkspaceEchoAvatarStack.vue";
 import { formatOptimizerElapsed } from "./formatElapsed";
@@ -126,9 +137,7 @@ type OptimizerResultRow = {
 
 const selectedIndex = ref(0);
 
-const resultList = computed(
-  () => JSON.parse(JSON.stringify(props.results)) as OptimizerResultRow[],
-);
+const { rows: resultList, total, showAll } = useMoreLoadouts<OptimizerResultRow>(() => props.results); // Wuthering Tools+
 
 // A fresh run can shrink the list below the previously-selected index.
 watch(resultList, (list) => {

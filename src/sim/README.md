@@ -8230,3 +8230,37 @@ after the same two presses. The stand-in has the same exports with the two reads
 the one before. `skittlePageShims` (`rankings/vitePlugin.ts`) points Riley's own pages at it, as it
 does with `./pool.js`; the app's two controllers import it by name. `rileySolveStore.engine.test.ts` runs both against Riley's
 file: its first test says when the stand-in is no longer needed.
+
+## More loadouts than five, and a Phantom main echo (batch 34, 2026-12-22) — `optimizer/moreLoadouts.ts`, `optimizer/mainEchoSkins.ts`
+
+**The list.** The calculator's optimizer keeps `KEPT_LOADOUTS` = 50 (it was 5, `topN` in `Calculator.vue`). The results open on
+the first five as before; "Show all 50" opens the rest from the same run, in a list half the screen high so that the details stay under
+it, and the choice holds for the next run until the page is reloaded. The classic screen has the same button under its cards. Both labels
+are keys Ryan already translates (`scanners.capture.done.showAll`, `teamRotations.lanes.showFewer`). Past the fifth row a
+loadout that is a better row with echoes taken out is left out (`listedLoadouts`): small pools would go on with four echoes, then three.
+A run's results are read raw (`toRaw`) and only the rows on screen are copied.
+
+The first five are the same: `plusOptimizerRunHooks.test.ts` holds lists 5, 50 and 200 deep against a brute force. "Best so far" fires from five
+loadouts on, not from a full list, or a stat floor that few loadouts meet would never show one.
+
+What it costs, one run from the press to the rows (production build in Chromium, David's account, eight threads for the desktop, four threads and a
+quarter of the page thread's speed for the phone, no real phone; the mean of two runs):
+
+| | 5 kept | 25 | **50** | 100 |
+|---|---|---|---|---|
+| Galbrena, 55 echoes, desktop | 5.7 s | 6.7 s | **7.5 s** | 7.9 s |
+| Xuanling, desktop | 1.3 s | 1.8 s | **2.1 s** | 2.4 s |
+| Aemeath, desktop | 0.8 s | 1.0 s | **1.0 s** | 1.1 s |
+| Galbrena, phone | 12.8 s | 14.5 s | **15.9 s** | 16.9 s |
+| Aemeath, phone | 2.3 s | 2.6 s | **3.0 s** | 3.1 s |
+
+The rest of the cost is the bound (`loadoutBound.ts`): it skips what cannot reach the last kept place, and the 50th place is a lower bar than the 5th.
+Only the calculator asks for 50; Build my team, the AI tools and the CLI still ask for what they did.
+
+**A Phantom main echo.** The app lists a Phantom skin as an echo of its own, and inventories mostly hold the base one. A run built around
+"Phantom: Twin Nova - Collapsar Blade" therefore ended in "No loadouts were found" on an account that owns Twin Nova: Collapsar Blade.
+`mainEchoesInPool` adds the skin or base that is in the pool to the chosen main echoes, with the buff set up for the chosen one;
+`optimizerMainEchoEntry` carries that buff over on Equip. All 42 skins have their base's buffs, and `mainEchoSkins.test.ts` fails when one stops.
+
+**Why a run is empty.** Two more reasons of plus's own (`plusEmptyReason.ts`): `main-echo-worn` when "Ignore echoes equipped by other
+resonators" takes out every copy of the chosen main echo, `no-main-echo` when the chosen sets hold none.

@@ -572,6 +572,8 @@ import {
   resolveOptimizerEmptyReason,
   type OptimizerEmptyReason,
 } from "../calculator/optimizer";
+import { KEPT_LOADOUTS } from "../sim/optimizer/moreLoadouts"; // Wuthering Tools+
+import { mainEchoesInPool, mainEchoReason } from "../sim/optimizer/mainEchoSkins"; // Wuthering Tools+: a Phantom skin is its base echo
 import { optimizerPress } from "../sim/optimizer/optimizerPress"; // Wuthering Tools+: a run never starts on a half-loaded character
 import { reloadOnce, workerWouldNotLoad } from "../sim/perf/chunkReload"; // Wuthering Tools+: a tab older than the site reloads, as for a lost chunk
 import { getWeaponByName } from "../weapons/weapons";
@@ -1579,7 +1581,7 @@ export default defineComponent({
       const echoes = inventoryStore.echoes;
       const inventoryCount = Array.isArray(echoes) ? echoes.length : 0;
       const allowedSets = new Set(setFilters);
-      const topN = 5;
+      const topN = KEPT_LOADOUTS; // Wuthering Tools+: it was 5; the results show five and open to the rest
       processedCombos.value = 0;
       totalCombos.value = 0;
       optimizerNoPossibleLoadouts.value = false;
@@ -1602,6 +1604,7 @@ export default defineComponent({
       if (allowedSets.size) {
         filteredEchoes = filteredEchoes.filter((e) => allowedSets.has(e.echoSet));
       }
+      const echoesInSets = filteredEchoes; // Wuthering Tools+
       if (ignoreOtherResonantorEchoes) {
         const echoIdsEquippedByOtherChars =
           inventoryStore.echoIdsEquippedByOtherChars(character.value);
@@ -1613,7 +1616,9 @@ export default defineComponent({
       const emptyReasonContext = {
         inventoryCount,
         setFilteredCount,
+        mainEcho: mainEchoReason(mainEchoes, echoesInSets, filteredEchoes), // Wuthering Tools+
       };
+      const mains = mainEchoesInPool(mainEchoes, mainEchoStats, filteredEchoes); // Wuthering Tools+
 
       // Build optimizer context with all necessary data
       const optimizerContext = {
@@ -1734,10 +1739,10 @@ export default defineComponent({
         filteredEchoes,
         optimizerContext,
         topN,
-        mainEchoes,
+        mains.keys,
         minStats,
         echoSetPassiveBuffs,
-        mainEchoStats,
+        mains.stats,
         target,
         damageType,
         rotationData,
@@ -1794,6 +1799,7 @@ export default defineComponent({
       emptyReasonContext: {
         inventoryCount: number;
         setFilteredCount: number;
+        mainEcho?: OptimizerEmptyReason | null; // Wuthering Tools+
       } = { inventoryCount: 0, setFilteredCount: 0 },
     ) => {
       const run = runOptimizerWorkers(
@@ -1829,7 +1835,7 @@ export default defineComponent({
             optimizerSearchComplete.value = true;
             optimizerNoPossibleLoadouts.value = totalGenerated === 0;
             if (totalGenerated === 0) {
-              optimizerEmptyReason.value = resolveOptimizerEmptyReason({
+              optimizerEmptyReason.value = emptyReasonContext.mainEcho ?? resolveOptimizerEmptyReason({
                 inventoryCount: emptyReasonContext.inventoryCount,
                 setFilteredCount: emptyReasonContext.setFilteredCount,
                 generatedCount: 0,
@@ -1861,7 +1867,7 @@ export default defineComponent({
             pendingOptimizerSnapshot = null;
             followOptimizerBaseline(); // Wuthering Tools+: the build may have changed echoes while it ran; still matching, the rows compare with it
             if (results.length === 0) {
-              optimizerEmptyReason.value = resolveOptimizerEmptyReason({
+              optimizerEmptyReason.value = emptyReasonContext.mainEcho ?? resolveOptimizerEmptyReason({
                 inventoryCount: emptyReasonContext.inventoryCount,
                 setFilteredCount: emptyReasonContext.setFilteredCount,
                 generatedCount,
