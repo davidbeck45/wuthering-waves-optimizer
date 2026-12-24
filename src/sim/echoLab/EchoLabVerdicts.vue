@@ -304,6 +304,7 @@ import {
   type VerdictShow,
   type VerdictSortKey,
 } from "./echoLabView";
+import { entryState, keepInEntry } from "./entryState";
 import { oddsText } from "./tuneNow";
 
 const props = defineProps<{ /** the one echo asked for is an empty inventory entry */ emptyEntry?: boolean; result: BestOwnerResult }>();
@@ -313,10 +314,14 @@ const PAGE = firstRows(60, 24);
 const limit = ref(PAGE);
 /** the opened card, kept with this entry of the browser's history: Back from the calculator finds it open again */
 const OPEN_KEY = "echoLabOpen";
-const open = ref<string | null>(typeof history !== "undefined" && typeof history.state?.[OPEN_KEY] === "string" ? history.state[OPEN_KEY] : null);
-watch(open, (id) => history.replaceState({ ...history.state, [OPEN_KEY]: id }, ""));
-const sortKey = ref<VerdictSortKey>("gain");
-const sortDesc = ref(false);
+const open = ref<string | null>(entryState<string>(OPEN_KEY));
+watch(open, (id) => keepInEntry(OPEN_KEY, id));
+/** and the order it stood in */
+const SORT_KEY = "echoLabSort";
+const keptSort = entryState<{ key: VerdictSortKey; desc: boolean }>(SORT_KEY);
+const sortKey = ref<VerdictSortKey>(keptSort && keptSort.key in SORT_LABELS ? keptSort.key : "gain");
+const sortDesc = ref(keptSort?.desc === true);
+watch([sortKey, sortDesc], ([key, desc]) => keepInEntry(SORT_KEY, { key, desc }));
 const moreOpen = ref(false);
 const feedOpen = ref(false);
 const { showToast } = useToast();

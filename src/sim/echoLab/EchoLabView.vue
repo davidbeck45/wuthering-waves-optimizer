@@ -142,6 +142,7 @@ import EchoLabTune from "./EchoLabTune.vue";
 import EchoLabTuneNow from "./EchoLabTuneNow.vue";
 import EchoLabVerdicts from "./EchoLabVerdicts.vue";
 import { DEFAULT_FILTERS, VERDICT_SHOWS, activeFilterCount, echoCountText, isBlank, leftOutNote, notComparedText, phaseLabel, showsVerdict, withoutBlanks, type VerdictFilters, type VerdictShow } from "./echoLabView";
+import { entryState, keepInEntry } from "./entryState";
 import { useEchoLab } from "./useEchoLab";
 import { viewFromQuery, viewToQuery, type TransducerView } from "./transducerView";
 import { onAccountAdopted } from "../storage/crossTabSync";
@@ -210,7 +211,12 @@ const rerollScope = computed<"transducers" | "reroll">({
 const rerollCharacter = ref<string | null>(typeof route.query.character === "string" ? route.query.character : null);
 /** `?show=feed`: the list a tile opens, so Back and a reload keep it */
 const queryShow = (): VerdictShow => (VERDICT_SHOWS.includes(route.query.show as VerdictShow) ? (route.query.show as VerdictShow) : "all");
-const filters = ref<VerdictFilters>({ ...DEFAULT_FILTERS, echo: queryEcho(), verdict: queryEcho() ? "all" : queryShow() });
+/** the other filters stay with this entry of the history: without them Back from the calculator opened the whole list, and the
+ *  card that was left stood thousands of pixels under the place it scrolled to */
+const FILTERS_KEY = "echoLabFilters";
+const keptFilters = queryEcho() ? null : entryState<Partial<VerdictFilters>>(FILTERS_KEY);
+const filters = ref<VerdictFilters>({ ...DEFAULT_FILTERS, ...keptFilters, echo: queryEcho(), verdict: queryEcho() ? "all" : queryShow() });
+watch(filters, (f) => keepInEntry(FILTERS_KEY, { ...f }), { deep: true });
 /** `?new=1`: only what the last import brought (beta), as the inventory's address says it */
 const queryNew = (): boolean => route.query.new === "1";
 const newOnly = ref(queryNew());

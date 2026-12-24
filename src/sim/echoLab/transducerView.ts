@@ -234,6 +234,7 @@ export function oneIn(chance: number): string | null {
 /** "A good try" in words: what one try in ten gains or more, read from the engine's `goodTry` (null when fewer than one
  *  try in ten beats the lines the echo has, said so in words: never "+0.00%"), written like the gains around it (`gainPct`; handed in, so My account does not load echoLabView for it). */
 export const NO_GOOD_TRY = "fewer than one try in ten beats the lines it has";
+// eslint-disable-next-line no-unused-vars -- the parameter of a function type
 export const goodTryText = (good: number | null, write: (g: number) => string): string => (good == null ? NO_GOOD_TRY : write(good));
 
 /** The equipped echoes the ranking cannot read, with why: fewer than five lines. */
