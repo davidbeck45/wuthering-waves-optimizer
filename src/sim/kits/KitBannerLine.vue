@@ -47,7 +47,7 @@ const target = computed(() => {
   min-height: var(--plus-tap, 44px);
   color: color-mix(in oklab, var(--wt-text-p, oklch(var(--p))) 72%, oklch(var(--bc))); /* on the tinted head: 4.26 : 1 in theme black */
 }
-@media (min-width: 900px) {
+@media (min-width: 900px) and (pointer: fine) {
   .kit-banner-line__link {
     min-height: 1.75rem;
   }

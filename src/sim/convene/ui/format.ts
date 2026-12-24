@@ -41,12 +41,13 @@ export function fmtAgo(ms: number, now = Date.now()): string {
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const pad = (n: number) => String(n).padStart(2, "0");
 
-/** an instant on a fixed server clock: "Oct 22, 9:59 AM", as the other pages write a time (with the year when it isn't `yearOf`'s) */
+/** an instant on a fixed server clock: "Oct 22, 9:59 AM", as the other pages write a time (with the year when it isn't `yearOf`'s).
+ *  AM stays with its hour: on a phone it stood alone on a third line. */
 export function fmtServerTime(ms: number, offsetHours: number, opts: { year?: boolean; time?: boolean } = {}): string {
   const d = new Date(ms + offsetHours * 3_600_000);
   const date = `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}${opts.year ? `, ${d.getUTCFullYear()}` : ""}`;
   const h = d.getUTCHours();
-  return opts.time === false ? date : `${date}, ${h % 12 || 12}:${pad(d.getUTCMinutes())} ${h < 12 ? "AM" : "PM"}`;
+  return opts.time === false ? date : `${date}, ${h % 12 || 12}:${pad(d.getUTCMinutes())}\u00a0${h < 12 ? "AM" : "PM"}`;
 }
 
 /** a record's CST wall clock "2026-10-01 12:00:00" → "Oct 1, 2026" */

@@ -92,7 +92,7 @@
       <div class="rounded-box border border-base-300 bg-base-100 p-3 text-sm" data-test-tdx-filters>
         <!-- folded on a phone (open on a wider screen): the ranking is the point of the tab, the filters are second -->
         <Fold v-model:open="filtersOpen" title="Filters" :note="`${filtersOn} on`" class="tdx__fold" data-test-tdx-filters-fold>
-        <div class="mb-1 mt-2 text-xs font-semibold text-base-content/80">Resonator <span class="font-normal">· {{ pickable.length }}<span v-if="pickable.length > 5" class="lg:hidden">, swipe for more</span></span></div>
+        <div class="mb-1 mt-2 text-xs font-semibold text-base-content/80">Resonator <span class="font-normal">· {{ pickable.length }}<span v-if="pickable.length > 5" class="sm:hidden">, swipe for more</span></span></div>
         <ul class="tdx__rail -mx-1 flex gap-1.5 overflow-x-auto px-1 py-1" aria-label="Resonator">
           <li class="shrink-0">
             <button type="button" class="tdx__pick" :class="!view.character && 'tdx__pick--on'" :aria-pressed="!view.character" data-test-tdx-character="" @click="set({ character: null })">All</button>

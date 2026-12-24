@@ -77,7 +77,7 @@ export function useOwnTeams(): OwnTeams {
       fromSaved.value = false;
       Object.assign(out, { teams: list, note, link });
     };
-    if (!Object.keys(characters.value ?? {}).length) return say("Import your account to see which of your own teams suit each half.", { to: "/account", label: "My account" });
+    if (!Object.keys(characters.value ?? {}).length) return say("Set up your resonators to see which of your own teams suit each half.", { to: "/account", label: "My account" });
     // /account and /my-rankings score with the investment estimates on; a player can have them off on /my-rankings
     let ranking = null;
     for (const investment of [true, false]) {

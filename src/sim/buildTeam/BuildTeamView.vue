@@ -42,10 +42,10 @@
 
     <Notice v-if="mode === 'team' && error && phase !== 'error'" tone="warn" :summary="error" role="alert" class="mb-4" data-test-build-team-error />
     <div v-if="mode === 'team' && only && team && phase !== 'pick'" role="status" class="bt-only" data-test-build-team-only>
-      <span v-if="memberSlots.length > 1">{{ onlyBare ? "Picking echoes only for" : "Re-gearing only" }} <b>{{ shortName(only) }}</b>: teammates keep the echoes they wear. This is the run behind My account's "With what you own" figure.</span>
+      <span v-if="memberSlots.length > 1">{{ onlyBare ? "Picking echoes only for" : "Re-gearing only" }} <b>{{ shortName(only) }}</b>: teammates keep the echoes they wear.</span>
       <!-- a character in no team you can field: a team of one, nobody else to keep or build -->
       <span v-else-if="onlyBare">Picking echoes for <b>{{ shortName(only) }}</b> on their own, from the echoes you own.</span>
-      <span v-else>Re-gearing <b>{{ shortName(only) }}</b> on their own (in no team you can field). This is the run behind My account's "With what you own" figure.</span>
+      <span v-else>Re-gearing <b>{{ shortName(only) }}</b> on their own (in no team you can field).</span>
       <button v-if="memberSlots.length > 1" type="button" class="plus-btn" :disabled="phase === 'running'" data-test-build-team-whole @click="wholeTeam">Build the whole team</button>
     </div>
 

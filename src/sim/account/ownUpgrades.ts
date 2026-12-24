@@ -131,7 +131,7 @@ export function echoRows(items: readonly EchoUpgrade[]): OwnRow[] {
     const alone = !u.request.teamId && (u.request.members ?? []).length <= 1;
     const on = 5 - u.empty;
     const swaps = u.changed - u.empty;
-    // a build with empty slots: "swap 5 of Zhezhi's 5 echoes" would read as if she wore five
+    // a build with empty slots: "swap 5 of Zhezhi's 5 echoes" would read as if five were on
     const action = u.empty > 0 ? `fill ${who}'s ${plural(u.empty, "empty slot")}${swaps > 0 ? ` and swap ${swaps === on ? `the ${on === 1 ? "one" : on}` : `${swaps} of the ${on}`} already on` : ""}` : `swap ${u.changed} of ${who}'s 5 echoes`;
     const from = others > 0 ? `: ${u.unworn > 0 ? `${u.unworn} nobody wears, ${others}` : others === 1 ? "it's" : `all ${others}`} worn by someone outside the team (they keep wearing ${others === 1 ? "it" : "them"})` : u.empty > 0 ? " with echoes nobody wears" : ` for ${u.changed === 1 ? "one" : "ones"} nobody wears`;
     const notes: string[] = [];
@@ -161,7 +161,7 @@ export function echoRows(items: readonly EchoUpgrade[]): OwnRow[] {
       figure: null,
       note: notes.join(" ") || null,
       rivals,
-      link: { label: `Re-gear ${who}`, to: buildTeamRoute(u.request, u.characterId) },
+      link: { label: `${on ? "Re-gear" : "Gear"} ${who}`, to: buildTeamRoute(u.request, u.characterId) },
     };
   });
 }

@@ -263,9 +263,12 @@ a.plan-team {
   }
 }
 /* as many towers a row as have room for a team's name at the text size of the reader: three from 1024 px on left it about
-   60 px there, and beside the docked assistant (shell/askDock.ts) 90, and it broke inside a word ("Aeme / ath") */
-.plan-towers {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+   60 px there, and beside the docked assistant (shell/askDock.ts) 90, and it broke inside a word ("Aeme / ath"). Below
+   that they stay under each other: two and a hole put the names on two and three lines */
+@media (min-width: 1024px) {
+  .plan-towers {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  }
 }
 .plan-folds {
   display: grid;
