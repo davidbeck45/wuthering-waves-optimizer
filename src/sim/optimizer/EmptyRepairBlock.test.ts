@@ -59,6 +59,20 @@ describe("EmptyRepair", () => {
     expect(block.attributes("data-state")).toBe("ask");
   });
 
+  it("can be stopped after a quick run too, once the check itself takes long", async () => {
+    vi.useFakeTimers();
+    try {
+      const block = ranAndFailed(900);
+      expect(block.find("[data-test-empty-repair-stop]").exists()).toBe(false);
+      await vi.advanceTimersByTimeAsync(5000);
+      await block.get("[data-test-empty-repair-stop]").trigger("click");
+      expect(searches[0]!.cancelled).toBe(true);
+      expect(block.attributes("data-state")).toBe("ask");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("stops when it leaves the screen, as it does the moment another run starts", async () => {
     const block = ranAndFailed(900);
     block.unmount();

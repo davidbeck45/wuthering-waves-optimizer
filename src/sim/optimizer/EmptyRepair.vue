@@ -3,7 +3,7 @@
     <p v-if="state === 'working'" class="empty-repair__line" role="status">
       <span class="plus-spin" aria-hidden="true"></span>
       <span>Finding out which minimum is out of reach…</span>
-      <button v-if="slow" type="button" class="plus-btn" data-test-empty-repair-stop @click="stop">Stop</button>
+      <button v-if="slow || isLong" type="button" class="plus-btn" data-test-empty-repair-stop @click="stop">Stop</button>
     </p>
     <template v-else-if="state === 'found' && finding">
       <p v-for="line in lines" :key="line" class="empty-repair__line" data-test-empty-repair-line>{{ line }}</p>
@@ -42,6 +42,8 @@ const run = computed(() => (ran && ran.input.context?.character === props.charac
 
 const slow = (props.tookMs ?? 0) > SLOW_MS;
 const state = ref<"ask" | "working" | "found" | "failed" | "none">("ask");
+/** the check itself has taken that long: a quick run can have a slow check, so it gets a Stop as well */
+const isLong = ref(false);
 const finding = shallowRef<EmptyFinding | null>(null);
 let search: AbortController | null = null;
 
@@ -49,6 +51,8 @@ async function look(): Promise<void> {
   if (!run.value) return;
   const mine = (search = new AbortController());
   state.value = "working";
+  isLong.value = false;
+  const timer = setTimeout(() => (isLong.value = true), SLOW_MS);
   try {
     finding.value = await findUnreachable(run.value.minStats, searchLike(run.value, mine.signal));
     if (mine.signal.aborted) return;
@@ -56,6 +60,8 @@ async function look(): Promise<void> {
     if (finding.value) announce(lines.value.join(" "));
   } catch {
     if (!mine.signal.aborted) state.value = "failed";
+  } finally {
+    clearTimeout(timer);
   }
 }
 function stop(): void {
