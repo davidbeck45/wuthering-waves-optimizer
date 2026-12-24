@@ -13,13 +13,11 @@
     <ul v-if="rows" class="cmp__cards">
       <li v-for="r in rows" :key="r.key" class="cmp__card" :data-test-convene-compare-card="r.key">
         <ConveneItemIcon :name="characterShortName(r.key)" :item-key="r.key" kind="resonator" size="lg" />
-        <div class="min-w-0 flex-1">
-          <h3 class="font-semibold">{{ characterShortName(r.key) }}</h3>
-          <ul class="cmp__facts">
-            <li v-for="fact in newResonatorFacts(r)" :key="fact">{{ fact }}</li>
-            <li v-if="costOf(r.key)" data-test-convene-compare-cost>{{ costOf(r.key) }}</li>
-          </ul>
-        </div>
+        <h3 class="font-semibold">{{ characterShortName(r.key) }}</h3>
+        <ul class="cmp__facts">
+          <li v-for="fact in newResonatorFacts(r)" :key="fact">{{ fact }}</li>
+          <li v-if="costOf(r.key)" data-test-convene-compare-cost>{{ costOf(r.key) }}</li>
+        </ul>
       </li>
     </ul>
     <p v-if="rows" class="cmp__note">
@@ -96,16 +94,38 @@ const list = computed(() => {
   gap: 0.6rem;
 }
 .cmp__card {
-  display: flex;
-  gap: 0.75rem;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  column-gap: 0.75rem;
   padding: 0.75rem;
   border-radius: 0.6rem;
   background: oklch(var(--b1) / 0.55);
 }
+.cmp__card > :first-child {
+  grid-row: 1 / -1;
+}
 .cmp__facts {
-  margin-top: 0.2rem;
+  display: grid;
+  gap: 0.25rem;
+  align-content: start;
+  margin-top: 0.25rem;
   font-size: var(--plus-fs-body, 0.9rem);
   line-height: 1.45;
+}
+/* a phone: beside the picture there were 200 px for a line of facts, and four facts read as one block */
+@media (max-width: 639px) {
+  .cmp__card > :first-child {
+    grid-row: 1;
+  }
+  .cmp__card > h3 {
+    align-self: center;
+  }
+  .cmp__facts {
+    grid-column: 1 / -1;
+    gap: 0.35rem;
+    margin-top: 0.5rem;
+  }
 }
 .cmp__note,
 .cmp__failed {
