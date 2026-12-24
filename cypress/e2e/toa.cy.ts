@@ -135,6 +135,9 @@ describe("ToA clear check (/endgame)", () => {
     // Rover Electro, which this account fields (its one 5★ with two free members), so Aemeath may now be on the floor
     cy.get('[data-test-toa-floor="hazard-1"]').should("contain.text", "Rover").and("contain.text", "Buling");
     cy.get('[data-test-toa-tab="plan"]').invoke("text").should("match", /Plan\s*\d+★/);
+    // nobody here wears an echo: the plan says whose times count a standard build (batch 36, newcomer-06)
+    cy.get('[data-test-toa-tab="plan"]').click();
+    cy.get("[data-test-toa-plan-stand-ins]").should("contain.text", "No echoes yet:").and("contain.text", "a standard build");
   });
 
   it("shows Season 42 from its first day with its own floor HP, times the team on every floor and plans all 12 stages", () => {
