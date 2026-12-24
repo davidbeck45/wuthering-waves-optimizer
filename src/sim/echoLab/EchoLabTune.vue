@@ -44,7 +44,7 @@
         <div class="tune-row__stats grid grid-cols-2 gap-3 text-right sm:grid-cols-[auto_auto]">
           <div>
             <div class="text-xs text-base-content/75">Chance to upgrade</div>
-            <div class="font-mono text-lg font-bold tabular-nums" data-test-echo-lab-tune-pbeat>{{ pct(row.p.pBeat, 0) }}</div>
+            <div class="font-mono text-lg font-bold tabular-nums" data-test-echo-lab-tune-pbeat>{{ oddsText(row.p.pBeat) }}</div>
             <div v-if="row.p.pNew !== null" class="text-xs text-base-content/75" data-test-echo-lab-tune-new>A new echo: {{ oddsText(row.p.pNew) }}</div>
           </div>
           <div>
@@ -96,7 +96,7 @@ import EchoLabEcho from "./EchoLabEcho.vue";
 import EchoLabOddsSource from "./EchoLabOddsSource.vue";
 import EchoLabPopover from "./EchoLabPopover.vue";
 import { GO_ON_TEXT, oddsText } from "./tuneNow";
-import { characterName, compact, echoName, pct, portrait, signedPct, slotLabel } from "./echoLabView";
+import { characterName, compact, echoName, portrait, signedPct, slotLabel } from "./echoLabView";
 
 const props = defineProps<{ result: BestOwnerResult }>();
 const assumptions = POTENTIAL_ASSUMPTIONS;

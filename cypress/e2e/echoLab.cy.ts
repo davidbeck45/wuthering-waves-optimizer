@@ -132,7 +132,7 @@ describe("Echo Lab", () => {
     cy.get("[data-test-echo-lab-odds]").should("have.attr", "open");
     cy.get('[data-test-echo-lab-tab="level"]').should("have.attr", "aria-current", "true");
     cy.get("[data-test-echo-lab-tune-row]").should("have.length.at.least", 1);
-    cy.get("[data-test-echo-lab-tune-pbeat]").first().invoke("text").should("match", /^\d+%$/);
+    cy.get("[data-test-echo-lab-tune-pbeat]").first().invoke("text").should("match", /^(\d+(\.\d+)?|under 0\.01|over 99)%$/);
     cy.get("[data-test-echo-lab-tune-verdict]").should("exist");
     // the heading counts what the tab counts
     cy.get("[data-test-echo-lab-tune-count]").invoke("text").then((n) => cy.get('[data-test-echo-lab-tab="level"] .plus-seg__count').should("have.text", n.trim()));
