@@ -8340,8 +8340,17 @@ needs a `short`.
 
 The questions players ask most, each with its page and the words that make a question this one (`answersTo`). The assistant's first screen lists the
 first eight to someone without a key (`AssistantOnboarding.vue`; not while a question waits for a key), and `rankPalette` puts their pages before
-the Ask row for a question no row answers by name (`keyless`; with a key Ask stays first). A new question needs a page the search lists under the
-same title: a test says so.
+the Ask row, with a key set or without one. A new question needs a page the search lists under the same title: a test says so.
+
+### From the Pull advisor into the simulator, from Echo Lab onto a slot — `convene/ui/useOddsAmounts.ts`, `shell/echoSlotPicker.ts`
+
+- **Odds in the simulator** takes the Advisor's Astrite and tides along (`take`). What the player had typed there is set aside and comes back with
+  one press (`putBack`); the Advisor's amounts are never stored as the player's. The step adds a history entry, so Back returns to the row.
+- **Open in the calculator** on an echo worth equipping opens that slot's picker with the echo found. Ryan's section has no address for a slot, so
+  `openEchoPicker` presses what the player would press and stops at the player's first touch. It equips nothing. It leans on
+  `[data-test-echo-item-browse]`, `[data-test-echo-edit-browse]` and `[data-test-workspace-echoes-browser-*]`; `echoLab.cy.ts` goes red when they move.
+- `isNewResonator` (`convene/newResonator.ts`) is the one rule for who counts as not set up: someone only opened in the calculator is new too.
+- `.divider` keeps its words on one line; `ui/screens/convene.css` lets them wrap inside Convene, where German and French need it.
 
 ### Team rankings, Tier list and Roster value share one choice — `rankings/tierMemory.ts`, `rileyPages/startTier.ts`, `rileyPages/ownedSet.ts`
 

@@ -1526,8 +1526,11 @@ html[data-theme-style="light"] [data-test-team-rotation-slot-stat] > img {
     min-height: max(44px, 2rem);
     margin-block: -0.5rem;
   }
+  /* beside a line's last word: the box takes no more height than the line has, the sign stays where it stood */
   html[data-wt-plus] .content .td-ck .td-ck__src {
+    margin-block: -0.75rem;
     margin-inline: -0.4rem;
+    vertical-align: -0.2rem;
   }
   html[data-wt-plus] .content details > summary:not(.collapse-title):not(.btn) {
     min-height: max(44px, 2rem);
@@ -1564,6 +1567,11 @@ html[data-theme-style="light"] [data-test-team-rotation-slot-stat] > img {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+  }
+  /* inside a sentence the same 44 px to press come from padding, which moves no line of it */
+  html[data-wt-plus] .content p > .kit-link:not(.btn) {
+    display: inline;
+    padding-block: calc((44px - 1.25em) / 2);
   }
   html[data-wt-plus] [data-test-rotation-dots] {
     column-gap: 0;
