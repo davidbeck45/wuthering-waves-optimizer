@@ -60,7 +60,7 @@ describe("the sync notice (Wuthering Tools+)", () => {
     // the button is the existing Sync my teams: its question, then its report
     cy.get("[data-test-sync-notice-go]").click();
     cy.location("pathname").should("eq", "/rankings");
-    cy.get(".confirm-dialog .modal-box", { timeout: 180000 }).should("contain.text", "Re-import 1 wuwa_calc team");
+    cy.get(".confirm-dialog .modal-box", { timeout: 180000 }).should("contain.text", "Bring 1 team up to date");
     cy.location("search", { timeout: 10000 }).should("eq", ""); // asked once: a reload does not ask again
     cy.get(".confirm-dialog .modal-action .btn-primary").should("contain.text", "Sync 1 team").click();
     cy.get("[data-test-rankings-sync-summary]", { timeout: 180000 }).should("contain.text", "1 updated");

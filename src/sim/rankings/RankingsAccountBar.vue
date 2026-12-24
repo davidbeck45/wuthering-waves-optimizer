@@ -287,7 +287,7 @@
       <span class="font-semibold">Sync my teams</span>
       <span class="text-xs opacity-70" data-test-rankings-sync-summary>
         <template v-if="undone">Undone: <template v-if="undone.restored || !undone.loops">{{ undone.restored }} team{{ undone.restored === 1 ? "" : "s" }} put back</template><template v-if="undone.loops">{{ undone.restored ? " · " : "" }}{{ plural(undone.loops, "rotation time") }} taken out</template><template v-if="undone.kept.length"> · {{ undone.kept.map((k) => `${k.name} ${k.why}`).join(" · ") }}</template></template>
-        <template v-else>at your account, {{ spreadLabel(report.subs) }} · {{ report.updated }} updated · {{ report.unchanged }} unchanged · {{ report.skipped }} left alone<template v-if="report.failed"> · {{ report.failed }} failed</template></template>
+        <template v-else>at your account, {{ spreadLabel(report.subs) }} · {{ report.updated }} updated · {{ report.unchanged }} unchanged · {{ report.skipped }} left alone<template v-if="durations?.fills.length"> · {{ plural(durations.fills.length, "rotation time") }} added</template><template v-if="report.failed"> · {{ report.failed }} failed</template></template>
       </span>
       <span v-if="syncError" class="text-xs text-error">{{ syncError }}</span>
       <div class="ml-auto flex items-center gap-1">
@@ -299,7 +299,7 @@
     <p v-show="showDetails && !undone && spreadOf(report.subs) !== 'mine'" class="px-3 pb-1 text-xs opacity-80" data-test-rankings-sync-why>
       Why do these differ from Energy check and Rotation? Those run your own echoes; this sync ran {{ spreadSentence(report.subs) }}. Pick My builds under Substats to sync on your echoes.
     </p>
-    <p v-if="durations && (durations.fills.length || durations.gaps.length) && !undone" class="px-3 pb-1 text-xs opacity-80" data-test-rankings-sync-loop-times>
+    <p v-if="durations && (durations.fills.length || durations.gaps.length) && !undone" v-show="showDetails" class="px-3 pb-1 text-xs opacity-80" data-test-rankings-sync-loop-times>
       <template v-if="durations.fills.length">Rotation time added to {{ plural(durations.fills.length, "saved member loop") }} that had none ({{ loopTimesText(durations) }}), so the calculator's DPS divides by the team's loop. </template>
       <template v-if="durations.gaps.length">{{ plural(durations.gaps.length, "member loop") }} still {{ durations.gaps.length === 1 ? "has" : "have" }} no rotation time: no one synced team with the same three at the same tier to take it from.</template>
     </p>
@@ -723,8 +723,8 @@ async function sync(): Promise<void> {
   }
   const yours = list.length - ours.length;
   const ok = await confirm(
-    `Re-import ${plural(ours.length, "wuwa_calc team")} at your account's sequences, weapons and refinements, on ${spreadLabel(subsMode.value)}, and update ${ours.length === 1 ? "it" : "them"} in place?` +
-      ` Their actions, rotation time and enemy settings are rewritten, and member loops you saved from them without a rotation time get the team's.${yours ? ` ${plural(yours, "team")} you named ${yours === 1 ? "is" : "are"} left alone.` : ""} You can undo it afterwards.`,
+    `Bring ${plural(ours.length, "team")} up to date with your account, on ${spreadLabel(subsMode.value)}?` +
+      ` Changes you made to ${ours.length === 1 ? "its" : "their"} actions, rotation time or enemy settings are replaced.${yours ? ` ${plural(yours, "team")} you named ${yours === 1 ? "is" : "are"} left alone.` : ""} You can undo it afterwards.`,
     {
       title: "Sync my teams",
       items: ours.slice(0, 8).map((t) => parsePresetName(t.name).title || t.name).concat(ours.length > 8 ? [`+${ours.length - 8} more`] : []),

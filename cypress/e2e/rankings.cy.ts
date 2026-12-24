@@ -363,7 +363,7 @@ describe("wuwa_calc rankings: Sync my teams (Wuthering Tools+)", () => {
     cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
     // the sync asks first: Cancel writes nothing
     cy.get("[data-test-rankings-sync]").click();
-    cy.get(".confirm-dialog .modal-box").should("contain.text", "Re-import 1 wuwa_calc team").and("contain.text", "undo");
+    cy.get(".confirm-dialog .modal-box").should("contain.text", "Bring 1 team up to date").and("contain.text", "undo");
     cy.get(".confirm-dialog .modal-action .btn").not(".btn-primary").click();
     // Ryan's dialog cancels a question asked while the last one is still closing: wait until it is shut
     cy.get(".confirm-dialog").should("not.have.attr", "open");
@@ -404,7 +404,11 @@ describe("wuwa_calc rankings: Sync my teams (Wuthering Tools+)", () => {
     cy.get("[data-test-rankings-sync]").click();
     cy.get(".confirm-dialog .modal-action .btn-primary").click();
     cy.get("[data-test-rankings-sync-summary]", { timeout: 180000 }).should("contain.text", "1 unchanged");
-    cy.get("[data-test-rankings-sync-loop-times]").should("contain.text", "Rotation time added to 1 saved member loop");
+    // the line about the loops waits behind Show details; the summary names what was added
+    cy.get("[data-test-rankings-sync-summary]").should("contain.text", "1 rotation time added");
+    cy.get("[data-test-rankings-sync-loop-times]").should("not.be.visible").and("contain.text", "Rotation time added to 1 saved member loop");
+    cy.get("[data-test-rankings-sync-details]").click();
+    cy.get("[data-test-rankings-sync-loop-times]").should("be.visible");
     cy.window().should((win) => expect(Number(loopOf(win)?.duration), "the sync filled the loop").to.be.greaterThan(0));
     cy.get("[data-test-rankings-sync-undo]").click();
     cy.get(".confirm-dialog .modal-box").should("contain.text", "Take the 1 rotation time").and("contain.text", "rewrote no team");
