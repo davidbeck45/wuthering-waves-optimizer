@@ -143,8 +143,8 @@ export function toggleRankingsSearch(open?: boolean): void {
   setSide(root, open ?? !root.classList.contains("wt-side-open"));
 }
 /** What an Escape is for while it is open, before the team page: Riley's menus and boxes, any panel or menu whose button
- *  reads expanded, any dialog. */
-const OPEN_ABOVE = "body > .pop, body > .pickbox, body > .ctxmenu, body > .copymenu:not([hidden]), [aria-expanded='true'], dialog[open], [aria-modal='true']";
+ *  reads expanded, any dialog. The loops of the phone's rotation list are part of the page and stand open from the start. */
+const OPEN_ABOVE = "body > .pop, body > .pickbox, body > .ctxmenu, body > .copymenu:not([hidden]), [aria-expanded='true']:not(.wt-rot *), dialog[open], [aria-modal='true']";
 /** Read before any listener of the press has run (`onAnyKey`): the panel an Escape closes is gone by the time
  *  `onKeydown` hears it, and one press would close the team under it too. */
 let escapeTaken = false;
