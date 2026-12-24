@@ -182,7 +182,11 @@ function openPalette(): void {
   assistant.setPaletteOpen(true);
 }
 function onPointer(event: PointerEvent): void {
-  if (root.value?.open && !root.value.contains(event.target as Node)) close();
+  if (!root.value || root.value.contains(event.target as Node)) return;
+  if (root.value.open) close();
+  // the bottom bar stays up while it holds focus. The closed item gives it up at the next press on the page, or the bar
+  // would no longer step aside for the scroll that press begins
+  else if (props.variant === "bottom" && document.activeElement === root.value.querySelector("summary")) (document.activeElement as HTMLElement).blur();
 }
 /** Settings already open at Labs, and another section chosen since: the link's address is the page's own */
 function openLabs(): void {
@@ -207,7 +211,13 @@ function placeRailMenu(): void {
   menu.style.top = `${railMenuTop(item.getBoundingClientRect().top, railMenuHeight, window.innerHeight)}px`;
 }
 function onToggle(): void {
-  if (!root.value?.open) return;
+  if (!root.value) return;
+  if (!root.value.open) {
+    // closed by a press beside the sheet or by Back: focus was in the sheet, and would be lost to the top of the page
+    const active = document.activeElement;
+    if (props.variant === "bottom" && (!active || active === document.body || root.value.contains(active))) root.value.querySelector("summary")?.focus({ preventScroll: true });
+    return;
+  }
   placeRailMenu();
   // the current page's row, else the first: one selector list would pick whichever comes first in the document
   const row = root.value.querySelector<HTMLElement>(".plus-nav__item--on") ?? root.value.querySelector<HTMLElement>(".plus-nav__item");

@@ -108,6 +108,30 @@ describe("the phone's bars", () => {
     cy.get("[data-test-nav-section-title]").should("contain.text", "Labs");
     cy.location("search").should("eq", "?section=labs");
   });
+
+  it("steps aside for a scroll again after Tools+ was pressed a second time to close it, and after Back", () => {
+    cy.viewport(412, 915);
+    cy.visit("/today", v3(1.3));
+    const bar = "[data-test-nav-bottom-bar]";
+    const scrollAndCome = (): void => {
+      cy.focused().should("have.attr", "data-test-nav-rankings"); // focus is handed back to the item
+      cy.get("[data-wt-main]").first().trigger("pointerdown", 200, 200, { force: true }); // a finger on the page
+      cy.scrollTo(0, 900);
+      cy.get(bar).should("have.class", "nav-bottom-bar--tucked");
+      cy.scrollTo(0, 0);
+      cy.get(bar).should("not.have.class", "nav-bottom-bar--tucked");
+    };
+    cy.get(ITEM, { timeout: 60000 }).should("be.visible").click();
+    cy.get("details.plus-nav--bottom").should("have.attr", "open");
+    cy.get(ITEM).click();
+    cy.get("details.plus-nav--bottom").should("not.have.attr", "open");
+    scrollAndCome();
+    cy.get(ITEM).click();
+    cy.get("details.plus-nav--bottom").should("have.attr", "open");
+    cy.go("back");
+    cy.get("details.plus-nav--bottom").should("not.have.attr", "open");
+    scrollAndCome();
+  });
 });
 
 describe("the bottom bar on a tablet", () => {
