@@ -24,9 +24,10 @@
         @again="score(true)" />
     </header>
 
-    <!-- inputs: pity per pool + budget -->
-    <section v-if="!noBanner" class="mb-5 grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]" data-test-convene-advisor-inputs>
-      <div class="rounded-box border border-base-content/5 bg-base-200 p-4">
+    <!-- how far the player's pulls reach, and the pity they start from -->
+    <div class="mb-5 grid grid-cols-1 items-start gap-3 lg:grid-cols-2">
+      <ConvenePullPlan :targets="targets" :pity="pityByPool" />
+      <section v-if="!noBanner" data-test-convene-advisor-inputs class="rounded-box border border-base-content/5 bg-base-200 p-4">
         <div class="mb-2 flex flex-wrap items-baseline gap-2">
           <h2 class="font-semibold">Your pity</h2>
           <span class="text-xs text-base-content/60">{{ hasHistory ? "Read from My pulls. Change it to try another state." : "Type it in, or import your history under My pulls." }}</span>
@@ -62,30 +63,12 @@
               <template v-else-if="p.source === 'history'">
                 from your history<template v-if="p.note"> · <span class="text-warning" :title="p.noteTitle">{{ p.note }}</span></template>
               </template>
-              <template v-else>{{ p.source === "typed" ? "typed" : "no history: 0" }}</template>
+              <template v-else>{{ p.source === "typed" ? "typed" : hasHistory ? "no history: 0" : "" }}</template>
             </span>
           </div>
         </div>
-      </div>
-      <div class="rounded-box border border-base-content/5 bg-base-200 p-4">
-        <h2 class="mb-2 font-semibold">Budget <span class="text-xs font-normal text-base-content/60">(optional)</span></h2>
-        <label class="flex items-center gap-2">
-          <input
-            type="number"
-            min="0"
-            step="160"
-            class="input input-bordered input-sm w-full tabular-nums"
-            placeholder="Astrite + Lunite you can spend"
-            :value="prefs.budgetAstrite ?? ''"
-            data-test-convene-advisor-budget
-            @change="setBudget(($event.target as HTMLInputElement).value)" />
-        </label>
-        <p class="mt-1.5 text-xs text-base-content/60">
-          <template v-if="budgetPulls != null">{{ fmtInt(budgetPulls) }} pulls. Adds the chance of getting each step with them.</template>
-          <template v-else>Adds the chance of getting each step with that much.</template>
-        </p>
-      </div>
-    </section>
+      </section>
+    </div>
 
     <!-- between banners (journeys-06): with Kuro's feed down only the copy saved with the app is known, so "no banner is
          running" would be a guess. The question a player has here, who to pull next, is Roster value's -->
@@ -174,7 +157,7 @@
             </p>
             <p class="mt-2 text-xs text-base-content/60">
               About {{ fmtInt(r.steps[0].cost.meanPulls) }} pulls on average from your pity: half of players get it within {{ r.steps[0].cost.p50Pulls }}, nine in ten within
-              {{ r.steps[0].cost.p90Pulls }}<template v-if="r.steps[0].chance != null">; <b class="text-base-content">{{ fmtPct(r.steps[0].chance, 0) }}</b> with your budget</template>.
+              {{ r.steps[0].cost.p90Pulls }}<template v-if="r.steps[0].chance != null">; <b class="text-base-content">{{ fmtPct(r.steps[0].chance, 0) }}</b> with the pulls you will have by {{ reachDay(r.target) }}</template>.
               <template v-if="r.note"> {{ capitalize(r.note) }}.</template>
             </p>
             <div class="mt-2 flex flex-wrap items-center gap-2">
@@ -202,7 +185,7 @@
                     <th class="text-right">9 in 10 within</th>
                     <th class="text-right">% per 1k</th>
                     <th class="text-right" title="the gain of this step over the one before, per 1,000 extra Astrite">this step, per 1k</th>
-                    <th v-if="r.steps[0].chance != null" class="text-right">Budget</th>
+                    <th v-if="r.steps[0].chance != null" class="text-right">By {{ reachDay(r.target) }}</th>
                     <th></th>
                   </tr>
                 </thead>
@@ -257,6 +240,7 @@
         <li><b>Damage</b> is {{ OWN_ENGINE }} on your saved build, on the best rotation among your saved ones, the presets and the wuwa_calc loops, as on My roster rankings. Enemy: level 100, 20% resistance. It is one resonator's rotation damage, not a whole team's.</li>
         <li><b>A sequence</b> switches on that node and scores the same rotation again. <b>A signature weapon</b> you don't use yet is shown with its passive at full stacks; "stats only" is the same weapon with the passive off. A refinement of the weapon you use keeps your own passive settings.</li>
         <li><b>Cost</b> uses the odds page's pity curve (about 54.1 pulls to any 5★, 81.15 to a featured one from zero), your pity and guarantee, and a 50/50 on every later copy of a resonator. 160 Astrite a pull. The average is exact.</li>
+        <li><b>The pulls you will have</b> are your Astrite and Lunite plus the steady income until that day (the lines under "Where they come from"), 160 each, and the tides of that kind. A row's chance is for that step alone; the chances under "In this order" are for one wish after another.</li>
         <li><b>Not counted:</b> 4★s, Afterglow Coral and the Wavebands it buys, what a copy does for teammates, and anything that is not damage. For a resonator you don't own, <b>Check … on my account</b> asks wuwa_calc what one copy would add to your teams, in its own DPS.</li>
       </ul>
     </Fold>
@@ -278,13 +262,15 @@ import RunStatus from "../../ui/RunStatus.vue";
 import { adviceKey, adviceLines, poolPityNow, readSavedAdvice, writeSavedAdvice } from "../advisorSaved";
 import { refinementOf, sequenceOf } from "../../myRankings/rankRoster";
 import { scoreAdvisorTargets } from "../advisorEngine";
-import { adviceSummary, advisorTargets, damageText, gainDamageText, priceAdvice, pullsForAstrite, shortRotation, stepTitle, supportNote, type AdviceDamage, type AdviceRow, type AdviceStep, type PoolPityInput } from "../advisor";
+import { adviceSummary, advisorTargets, damageText, gainDamageText, priceAdvice, shortRotation, stepTitle, supportNote, type AdviceDamage, type AdviceRow, type AdviceStep, type AdviceTarget, type PoolPityInput } from "../advisor";
 import { poolOf } from "../pools";
 import type { ConveneTab, ManualPity } from "../prefs";
 import ConveneItemIcon from "./ConveneItemIcon.vue";
 import ConveneNewResonator from "./ConveneNewResonator.vue";
+import ConvenePullPlan from "./ConvenePullPlan.vue";
 import { useBannerFeed, useConveneHistory, useConvenePrefs, useNow } from "./useConvene";
-import { fmtGain, fmtInt, fmtK, fmtPct } from "./format";
+import { fmtGain, fmtInt, fmtK, fmtPct, fmtServerTime } from "./format";
+import { usePullPlan } from "./usePullPlan";
 import type { ConvenePrefillRequest } from "./types";
 
 const emit = defineEmits<{ prefill: [request: ConvenePrefillRequest]; go: [tab: ConveneTab] }>();
@@ -347,12 +333,9 @@ function clearPity(type: number): void {
   prefs.value = { ...prefs.value, manualPity };
 }
 
-const budgetPulls = computed(() => (prefs.value.budgetAstrite ? pullsForAstrite(prefs.value.budgetAstrite) : null));
-
-function setBudget(raw: string): void {
-  const n = Math.floor(Number(raw));
-  prefs.value = { ...prefs.value, budgetAstrite: Number.isFinite(n) && n > 0 ? n : null };
-}
+/** the plan's pulls and day: every row's chance stands on them */
+const { pullsFor, end: planEnd, offsetHours } = usePullPlan(targets);
+const reachDay = (t: AdviceTarget): string => fmtServerTime(Math.min(t.endMs, planEnd.value.endMs), offsetHours.value, { time: false });
 
 // ── scoring (main thread, yielding — the same pieces /my-rankings runs) ──
 const damage = ref<AdviceDamage[]>([]);
@@ -434,7 +417,7 @@ watch(
 );
 
 const rows = computed<AdviceRow[]>(() =>
-  damage.value.length ? priceAdvice(targets.value, damage.value, { pity: pityByPool.value, budgetAstrite: prefs.value.budgetAstrite }) : [],
+  damage.value.length ? priceAdvice(targets.value, damage.value, { pity: pityByPool.value, pullsFor }) : [],
 );
 const summary = computed(() => adviceSummary(rows.value));
 
