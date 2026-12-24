@@ -172,12 +172,14 @@ describe("EmptyState", () => {
 
   it("does not ask for echoes again once some are in the inventory", () => {
     expect(accountWays().map((w) => w.id)).toEqual(["echoes", "build", "restore"]);
-    expect(accountWays({ setUp: 1 }).map((w) => w.id)).toEqual(["echoes", "build", "restore"]);
+    const second = accountWays({ setUp: 1 });
+    expect(second.map((w) => w.id)).toEqual(["echoes", "build", "restore"]);
+    expect(second[1]).toMatchObject({ title: "Set up another resonator", to: CHOOSE_RESONATOR_TO });
     const left = accountWays({ echoes: 6 });
     expect(left.map((w) => w.id)).toEqual(["build", "restore"]);
     expect(left[0]).toMatchObject({ title: "Build your first resonator", to: CHOOSE_RESONATOR_TO });
-    // set up with a weapon, five echoes missing (Echo Lab): not a first resonator any more
-    expect(accountWays({ echoes: 6, setUp: 1 })[0]).toMatchObject({ title: "Put echoes on your resonator", to: "/" });
+    // set up with a weapon, five echoes missing (Echo Lab): not a first resonator any more, and the page that opens shows the five slots
+    expect(accountWays({ echoes: 6, setUp: 1 })[0]).toMatchObject({ title: "Put echoes on your resonator", to: "/?section=echoes" });
   });
 
   it("sends a finger's device straight to the screenshot import, the other steps as they are", () => {

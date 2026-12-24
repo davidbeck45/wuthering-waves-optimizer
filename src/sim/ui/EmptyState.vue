@@ -80,8 +80,8 @@ const WEAR_WAY: EmptyWay = {
   id: "build",
   title: "Put echoes on your resonator",
   text: "Five echoes in the calculator, picked from your inventory.",
-  action: "Open the calculator",
-  to: "/",
+  action: "Open the echo slots",
+  to: "/?section=echoes",
   icon: "build",
 };
 
@@ -90,7 +90,8 @@ const WEAR_WAY: EmptyWay = {
 export function accountWays({ echoes = 0, setUp = 0 }: { echoes?: number; setUp?: number } = {}): readonly EmptyWay[] {
   const touch = typeof window !== "undefined" && !!window.matchMedia?.("(pointer: coarse)").matches;
   const ways = touch ? TOUCH_WAYS : ACCOUNT_WAYS;
-  if (!echoes) return ways;
+  // one resonator with a weapon is there: the next one is not "your first" (Echo Lab, Build my team without echoes)
+  if (!echoes) return setUp ? ways.map((w) => (w.id === "build" ? { ...w, title: "Set up another resonator" } : w)) : ways;
   return ways.filter((w) => w.id !== "echoes").map((w) => (w.id === "build" && setUp ? WEAR_WAY : w));
 }
 </script>

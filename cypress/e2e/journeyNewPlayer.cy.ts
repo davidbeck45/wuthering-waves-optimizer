@@ -66,6 +66,15 @@ describe("someone new", () => {
     waysOn("[data-test-account-empty]").should("deep.equal", ["build", "restore"]);
   });
 
+  it("Echo Lab with one resonator set up: the next one is not called the first, and putting echoes on opens the slots", () => {
+    cy.visit("/echo-lab", seed({ character: SET_UP }));
+    cy.get('[data-test-echo-lab-empty] [data-test-empty-way="build"]', LONG).should("contain.text", "Set up another resonator");
+    cy.visit("/echo-lab", seed({ character: SET_UP, echoes: [ECHO] }));
+    cy.get('[data-test-echo-lab-empty] [data-test-empty-way="build"]', LONG).should("contain.text", "Put echoes on your resonator").click();
+    cy.location("pathname").should("eq", "/");
+    cy.get("[data-test-echo-item-browse]", LONG).first().should("be.visible");
+  });
+
   it("Team rankings at My account: the ways in over the free teams, and no word about the visitor's substats", () => {
     cy.visit("/rankings#tc=mine", seed());
     cy.get("[data-test-rankings-newcomer]", { timeout: 60000 }).should("be.visible").and("contain.text", "not yours yet");
