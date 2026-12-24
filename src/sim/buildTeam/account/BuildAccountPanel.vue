@@ -239,12 +239,13 @@
         Undo account plan
       </button>
       <template v-if="phase === 'result' && result">
-        <label v-if="savingBare.length" class="bt-savebar__active" title="Open the Account plan build in the calculator and on Team rankings too: no echoes are worn there today, so there is nothing to lose">
-          <input v-model="makeBareActive" type="checkbox" class="checkbox checkbox-sm" :disabled="!!applied" data-test-build-account-make-active-bare />
+        <!-- gone after the save: they had their say, and two switched-off rows took a fifth of a small phone -->
+        <label v-if="savingBare.length && !applied" class="bt-savebar__active" title="Open the Account plan build in the calculator and on Team rankings too: no echoes are worn there today, so there is nothing to lose">
+          <input v-model="makeBareActive" type="checkbox" class="checkbox checkbox-sm" data-test-build-account-make-active-bare />
           <span>{{ activeLabels.bare }}</span>
         </label>
-        <label v-if="savingRest.length || (!savingBare.length && !applied)" class="bt-savebar__active" title="Switch to the Account plan build everywhere (the build worn now stays saved)">
-          <input v-model="makeActive" type="checkbox" class="checkbox checkbox-sm" :disabled="!!applied" data-test-build-account-make-active />
+        <label v-if="!applied && (savingRest.length || !savingBare.length)" class="bt-savebar__active" title="Switch to the Account plan build everywhere (the build worn now stays saved)">
+          <input v-model="makeActive" type="checkbox" class="checkbox checkbox-sm" data-test-build-account-make-active />
           <span>{{ activeLabels.rest }}</span>
         </label>
         <button type="button" class="plus-btn" data-test-build-account-back @click="backToTeams">Change teams</button>

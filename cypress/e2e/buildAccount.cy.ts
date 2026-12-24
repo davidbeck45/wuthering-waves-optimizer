@@ -351,6 +351,7 @@ describe("build my whole account", () => {
     cy.get(".confirm-dialog .modal-box").should("contain.text", "in the calculator and on Team rankings");
     cy.get(".confirm-dialog .modal-action .btn-primary").click();
     cy.get("[data-test-build-account-saved]").should("contain.text", "made active");
+    cy.get("[data-test-build-account-make-active], [data-test-build-account-make-active-bare]").should("not.exist");
     cy.window().then((win) => {
       const cart = readChar(win, "Cartethyia");
       expect(cart.builds!.find((b) => b.id === cart.activeBuildId)?.name).to.eq("Account plan");

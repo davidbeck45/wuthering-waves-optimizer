@@ -211,6 +211,7 @@ describe("build my team", () => {
     cy.get(".confirm-dialog .modal-box").invoke("text").should("match", /new builds? of Cartethyia.* also opens? in the calculator and on Team rankings/);
     cy.get(".confirm-dialog .modal-action .btn-primary").click();
     cy.get("[data-test-build-team-saved]").should("contain.text", "active for Cartethyia");
+    cy.get("[data-test-build-team-make-active], [data-test-build-team-make-active-bare]").should("not.exist");
     cy.window().then((win) => {
       const cart = readCart(win);
       expect(cart.builds!.find((b) => b.id === cart.activeBuildId)?.name).to.match(/^Built for /);

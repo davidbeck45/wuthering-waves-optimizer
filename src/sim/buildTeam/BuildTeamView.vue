@@ -201,12 +201,13 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="size-4 shrink-0" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z" stroke-linecap="round" stroke-linejoin="round" /></svg>
             <span>{{ conflictText(conflicts) }}</span>
           </p>
-          <label v-if="savingBare.length" class="bt-savebar__active" title="Open the new build in the calculator and on Team rankings too: no echoes are worn there today, so there is nothing to lose">
-            <input v-model="makeBareActive" type="checkbox" class="checkbox checkbox-sm" :disabled="!!applied" data-test-build-team-make-active-bare />
+          <!-- gone after the save: they had their say, and two switched-off rows took a fifth of a small phone -->
+          <label v-if="savingBare.length && !applied" class="bt-savebar__active" title="Open the new build in the calculator and on Team rankings too: no echoes are worn there today, so there is nothing to lose">
+            <input v-model="makeBareActive" type="checkbox" class="checkbox checkbox-sm" data-test-build-team-make-active-bare />
             <span>{{ activeLabels.bare }}</span>
           </label>
-          <label v-if="savingRest.length || (!savingBare.length && !applied)" class="bt-savebar__active" title="Switch to the new build everywhere (the build worn now stays saved)">
-            <input v-model="makeActive" type="checkbox" class="checkbox checkbox-sm" :disabled="!!applied" data-test-build-team-make-active />
+          <label v-if="!applied && (savingRest.length || !savingBare.length)" class="bt-savebar__active" title="Switch to the new build everywhere (the build worn now stays saved)">
+            <input v-model="makeActive" type="checkbox" class="checkbox checkbox-sm" data-test-build-team-make-active />
             <span>{{ activeLabels.rest }}</span>
           </label>
           <button type="button" class="plus-btn" data-test-build-team-rebuild @click="backToPlan">Change plan</button>
