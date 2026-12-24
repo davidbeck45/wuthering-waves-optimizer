@@ -202,7 +202,7 @@
         <li>A Sonata nobody on your roster uses gets <b>no plan</b> (the game leaves its echoes alone) unless you switch on <b>Throw unused Sonatas</b>.</li>
         <li>The game's own <b>Auto-Discard Non-5-Star Echoes</b> switch handles 2–4★ echoes; <b>Manage Owned Echoes</b> applies the plan to echoes you already own: check its discard list before you confirm.</li>
         <li>Since 3.7 un-upgraded echoes of the same type, Sonata and main stat stack: Locked + unmarked stays Locked, Discarded + unmarked stays Discarded, Locked + Discarded becomes Locked. The plan doesn't change for it.</li>
-        <li>Each resonator counts what they wear now, every saved build, the curated presets and the wuwa_calc loadouts. A split build (3pc + 2pc) is kept in both Sonatas, and a wanted 4-cost Crit. Rate or Crit. DMG keeps its pair unless you switch that off. Press any chip to see who wants it and to pin it yourself.</li>
+        <li>Each resonator counts what they wear now, every saved build, the curated presets and the wuwa_calc loadouts. A split build (3pc + 2pc) is kept in both Sonatas, and a wanted 4-cost Crit Rate or Crit DMG keeps its pair unless you switch that off. Press any chip to see who wants it and to pin it yourself.</li>
       </ul>
         <p class="mt-3 text-xs text-base-content/75">Released content only. wuwa_calc loadouts by Riley31415, curated presets by the Wuthering Tools community.</p>
       </div>
@@ -301,7 +301,7 @@ const RULES = [
   {
     id: "pairCrit",
     label: "Pair the crit 4-costs",
-    hint: "Where someone wants a 4-cost Crit. Rate, lock Crit. DMG too (and the other way): a build takes whichever its substats need.",
+    hint: "Where someone wants a 4-cost Crit Rate, lock Crit DMG too (and the other way): a build takes whichever its substats need.",
   },
   { id: "keepAll4", label: "Keep every 4-cost", hint: "Lock all six 4-cost main stats of a planned Sonata, to re-roll the main stat later." },
   { id: "throwUnused", label: "Throw unused Sonatas", hint: "Discard every echo of a Sonata nobody on your roster uses. Off: those get no plan." },

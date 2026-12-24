@@ -13,7 +13,7 @@
           </li>
         </ul>
         <div class="farm-place__gain">
-          <b class="el-up plus-num">{{ signedPct(gainOf(p.best, by), 2) }}</b>
+          <b class="el-up plus-num">{{ gainPct(gainOf(p.best, by)) }}</b>
           <span class="farm-place__small">{{ by === "team" && p.best.team ? "team" : "own" }} gain a try: {{ characterName(p.best.characterId) }}{{ p.slots > 1 ? `, best of ${p.slots} slots` : "" }}</span>
         </div>
       </li>
@@ -27,7 +27,7 @@
 // pushed the list off a desktop's first screen.
 import { ref } from "vue";
 import Fold from "../ui/Fold.vue";
-import { characterName, setIcon, setLabel, signedPct } from "./echoLabView";
+import { characterName, setIcon, setLabel, gainPct } from "./echoLabView";
 import { placeCost, placeName } from "./echoSources";
 import type { FarmPlace } from "./farmFields";
 import { gainOf, namesText, type FarmSort } from "./farmView";

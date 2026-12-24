@@ -78,7 +78,7 @@
 
           <div v-if="row.kind === 'equip'" class="mt-2 rounded-lg bg-success/10 px-3 py-2 text-sm" data-test-echo-lab-reroll-spare-equip>
             <div class="font-semibold">Equip it as it is</div>
-            <div class="text-xs">Already {{ signedPct(row.spare!.asIs, 2) }} of {{ name }}'s rotation damage over the echo worn there (about {{ compact(row.damage) }} a rotation): no Transducer needed.</div>
+            <div class="text-xs">Already {{ gainPct(row.spare!.asIs) }} of {{ name }}'s rotation damage over the echo worn there (about {{ compact(row.damage) }} a rotation): no Transducer needed.</div>
           </div>
           <EchoLabRerollAdvice
             v-else-if="row.kind === 'reroll' || row.kind === 'keep'"
@@ -119,7 +119,7 @@ import { useEnergyNeeds } from "../energy/useEnergyNeeds";
 import type { BestOwnerResult, LabCharacterSummary } from "./bestOwner";
 import EchoLabEcho from "./EchoLabEcho.vue";
 import EchoLabRerollAdvice from "./EchoLabRerollAdvice.vue";
-import { characterName, compact, echoName, lineText, pct, setIcon, setLabel, signedPct, slotLabel, substatIcon, worthwhilePlan, errorWords } from "./echoLabView";
+import { characterName, compact, echoName, lineText, pct, setIcon, setLabel, gainPct, slotLabel, substatIcon, worthwhilePlan, errorWords } from "./echoLabView";
 import { bySonata, defaultSonatas, rerollSparePool, rerollSpareRows, sonataOptions } from "./rerollSpares";
 import { useSpareRun } from "./spareRun";
 import { asIsText } from "./spareView";

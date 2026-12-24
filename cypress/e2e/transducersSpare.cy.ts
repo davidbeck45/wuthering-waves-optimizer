@@ -59,7 +59,7 @@ describe("Echo Lab: Transducers tab, spare echoes", () => {
       .within(() => {
         cy.get("[data-test-tdx-spare-for]").invoke("text").should("match", /for \S+, in place of .+ \((Slot \d|Main echo)\)/);
         cy.get("[data-test-tdx-spare-chance]").invoke("text").should("match", /^(\d+%|under 1%|over 99%)$/);
-        cy.get("[data-test-tdx-spare-gain]").invoke("text").should("match", /^\+\d+\.\d\d%$/);
+        cy.get("[data-test-tdx-spare-gain]").invoke("text").should("match", /^\+\d+\.\d{1,2}%$/);
         cy.get("[data-test-tdx-spare-damage]").should("contain.text", "a rotation");
         cy.get("[data-test-tdx-spare-asis]").invoke("text").should("match", /^As it is, this spare /);
         cy.get("[data-test-tdx-spare-lines] .el-chip").should("have.length", 5);

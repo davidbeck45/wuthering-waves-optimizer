@@ -36,6 +36,8 @@ import {
   showsVerdict,
   withoutBlanks,
   worthwhilePlan,
+  gainPct,
+  MAIN_LABELS,
 } from "./echoLabView";
 
 const account = fixture as unknown as LabAccount;
@@ -345,5 +347,19 @@ describe("the verdict list's order and its lists", () => {
     expect(show("upgrade")).toEqual(["a"]);
     expect(show("keep")).toEqual(["b"]);
     expect(show("feed")).toEqual(["c"]);
+  });
+});
+
+describe("how a gain and a main stat are written (batch 36)", () => {
+  it("a gain has one decimal, and two only under 0.1 %", () => {
+    expect(gainPct(0.11694)).toBe("+11.7%");
+    expect(gainPct(-0.0131)).toBe("−1.3%");
+    expect(gainPct(0.001)).toBe("+0.1%");
+    expect(gainPct(0.00094)).toBe("+0.09%");
+    expect(gainPct(-0.0004)).toBe("−0.04%");
+    expect(gainPct(0)).toBe("±0.0%");
+  });
+  it("a main stat is written as everywhere else on the site", () => {
+    expect([MAIN_LABELS.ATK, MAIN_LABELS.HP, MAIN_LABELS.DEF, MAIN_LABELS.CritRate]).toEqual(["ATK%", "HP%", "DEF%", "Crit Rate"]);
   });
 });

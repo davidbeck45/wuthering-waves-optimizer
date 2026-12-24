@@ -441,6 +441,12 @@ html[data-theme-style="light"] .el-score-text--good {
     border-radius: 0 0 var(--rounded-box, 1rem) var(--rounded-box, 1rem);
   }
 }
+/* a card of a narrow phone: "+11.7% da…" (360 px at 130 % text). The figure is whole; the resonator's line over it says what it is */
+@container el-verdicts (width < 16.5rem) {
+  .el-owner-word {
+    display: none;
+  }
+}
 @container el-verdicts (36rem <= width < 71.25rem) {
   .el-rows {
     grid-template-columns: repeat(2, minmax(0, 1fr));

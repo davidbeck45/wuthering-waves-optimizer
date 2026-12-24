@@ -65,13 +65,13 @@
           <div><dt>Chance one try beats the lines it has</dt><dd>{{ chanceText(best.plan.pImprove) }}</dd></div>
           <div class="sm:col-span-2">
             <dt>Expected gain of one try</dt>
-            <dd class="el-up" data-test-tdx-best-gain>{{ signedPct(best.plan.expectedGain, 2) }} of {{ characterName(best.advice.characterId) }}'s rotation damage, about {{ fmtInt(best.damage) }} damage per rotation</dd>
+            <dd class="el-up" data-test-tdx-best-gain>{{ gainPct(best.plan.expectedGain) }} of {{ characterName(best.advice.characterId) }}'s rotation damage, about {{ fmtInt(best.damage) }} damage per rotation</dd>
           </div>
           <div><dt>A good try (1 in 10 gains this or more)</dt><dd data-test-tdx-best-good>{{ goodTryText(goodTry(best.plan)) }}</dd></div>
-          <div><dt>Expected after 3 tries · after 5</dt><dd>{{ signedPct(gainAfter(best.plan, 3), 2) }} · {{ signedPct(gainAfter(best.plan, 5), 2) }}</dd></div>
+          <div><dt>Expected after 3 tries · after 5</dt><dd>{{ gainPct(gainAfter(best.plan, 3)) }} · {{ gainPct(gainAfter(best.plan, 5)) }}</dd></div>
           <div class="sm:col-span-2" data-test-tdx-best-top>
             <dt>The best it can roll</dt>
-            <dd>{{ signedPct(best.plan.top.gain, 2) }} with {{ best.plan.top.lines.map((l) => lineText(l.key, l.value)).join(", ") || "the lines it has" }}<template v-if="oneIn(best.plan.top.chance)"> ({{ oneIn(best.plan.top.chance) }}<template v-if="rareTopText(best.plan.top.chance)">: {{ rareTopText(best.plan.top.chance) }}</template>)</template></dd>
+            <dd>{{ gainPct(best.plan.top.gain) }} with {{ best.plan.top.lines.map((l) => lineText(l.key, l.value)).join(", ") || "the lines it has" }}<template v-if="oneIn(best.plan.top.chance)"> ({{ oneIn(best.plan.top.chance) }}<template v-if="rareTopText(best.plan.top.chance)">: {{ rareTopText(best.plan.top.chance) }}</template>)</template></dd>
           </div>
         </dl>
         <p v-if="spareBeats" class="mt-2 text-sm" data-test-tdx-best-spare>
@@ -191,7 +191,7 @@
             <li v-for="(s, i) in spend.steps" :key="s.key" class="rounded-lg bg-base-200 px-3 py-2" data-test-tdx-budget-step>
               <div class="font-semibold">{{ i + 1 }}. {{ characterName(s.advice.characterId) }}'s {{ echoName(s.advice.echo) }}: {{ s.tries }} tr{{ s.tries === 1 ? "y" : "ies" }}, {{ s.transducers }} Transducer{{ s.transducers === 1 ? "" : "s" }}</div>
               <div class="text-xs">Lock {{ planWords(s.advice, s.plan.lockedFields) || "nothing" }}; re-roll {{ planWords(s.advice, s.plan.rerolledFields) }}.</div>
-              <div class="text-xs opacity-80" data-test-tdx-budget-any>{{ chanceText(s.pAny) }} chance at least one try improves it · {{ signedPct(s.expectedGain, 2) }} of {{ characterName(s.advice.characterId) }}'s rotation damage expected</div>
+              <div class="text-xs opacity-80" data-test-tdx-budget-any>{{ chanceText(s.pAny) }} chance at least one try improves it · {{ gainPct(s.expectedGain) }} of {{ characterName(s.advice.characterId) }}'s rotation damage expected</div>
               <div v-if="rerollsUnknownEr(s.advice, s.plan)" class="el-er-short text-xs" data-test-tdx-budget-er>Re-rolls Energy Regen: the app knows no Energy Regen need for {{ characterName(s.advice.characterId) }} (in no saved team and no team you play).</div>
             </li>
           </ol>
@@ -245,7 +245,7 @@
               <dl v-if="row.plan" class="tdx__nums mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs sm:grid-cols-5">
                 <div><dt>Transducers a try</dt><dd>{{ row.plan.cost }}</dd></div>
                 <div><dt>Chance to improve</dt><dd>{{ chanceText(row.plan.pImprove) }}</dd></div>
-                <div><dt>Gain of one try, of their rotation</dt><dd :class="row.pays && 'el-up'">{{ signedPct(row.plan.expectedGain, 2) }}</dd></div>
+                <div><dt>Gain of one try, of their rotation</dt><dd :class="row.pays && 'el-up'">{{ gainPct(row.plan.expectedGain) }}</dd></div>
                 <div><dt>Damage per Transducer</dt><dd>{{ fmtInt(row.damagePerTransducer) }} a rotation</dd></div>
                 <div class="max-sm:col-span-2"><dt>A good try (1 in 10 gains this or more)</dt><dd data-test-tdx-row-good>{{ goodTryText(goodTry(row.plan)) }}</dd></div>
               </dl>
@@ -347,7 +347,7 @@ import { useEnergyNeeds } from "../energy/useEnergyNeeds";
 import { READ_AGAIN } from "../display/terms";
 import { savedAgo, savedTitle } from "../persist/savedResults";
 import type { SpareBest } from "./spareView";
-import { characterName, echoImage, echoName, fmtInt, lineText, pct, portrait, signedPct, slotLabel } from "./echoLabView";
+import { characterName, echoImage, echoName, fmtInt, lineText, pct, portrait, gainPct, signedPct, slotLabel } from "./echoLabView";
 import { useEchoLab } from "./useEchoLab";
 import { gearRoleOf } from "../gearMap/gearMap";
 import { KIT_INDEX_ENTRIES } from "../kits/load";

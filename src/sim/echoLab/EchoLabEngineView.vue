@@ -66,7 +66,7 @@
             <span v-for="l in first.lines" :key="l.field" class="el-chip el-chip--reroll" data-test-echo-lab-engine-reroll-line>Re-roll {{ lineText(l.key, l.value) }}</span>
             <span v-if="first.plan" class="w-full text-xs tabular-nums opacity-80">
               {{ first.plan.locks ? `Lock ${first.plan.locks}, re-roll ${first.plan.rerolledFields.length}` : `Re-roll all ${first.plan.rerolledFields.length}` }}:
-              {{ pct(first.plan.pImprove, 0) }} to improve, <span class="el-up">{{ signedPct(first.plan.expectedGain, 2) }}</span> expected,
+              {{ pct(first.plan.pImprove, 0) }} to improve, <span class="el-up">{{ gainPct(first.plan.expectedGain) }}</span> expected,
               {{ first.plan.cost }} Transducer{{ first.plan.cost === 1 ? "" : "s" }} a try
             </span>
           </div>
@@ -105,7 +105,7 @@ import EchoLabEcho from "./EchoLabEcho.vue";
 import WhyNumberButton from "../anatomy/WhyNumberButton.vue";
 import { compact } from "../myRankings/format";
 import { getEchoLabClient, labAccountOf } from "./echoLabClient";
-import { echoName, erFloorLine, lineText, pct, scoreBand, signedPct, slotLabel } from "./echoLabView";
+import { echoName, erFloorLine, lineText, pct, scoreBand, gainPct, signedPct, slotLabel } from "./echoLabView";
 import { engineSummary } from "./engineSummary";
 import type { EngineViewResult } from "./engineView";
 import type { LineAdvice, LockPlan, RerollAdviceResult } from "./rerollAdvice";

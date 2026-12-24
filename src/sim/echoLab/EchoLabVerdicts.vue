@@ -163,7 +163,7 @@
                 <div class="min-w-0 leading-tight">
                   <div class="el-owner-name text-sm"><span class="el-card-only opacity-60">Best for </span>{{ characterName(row.best.characterId) }}</div>
                   <div class="el-owner-gain text-xs tabular-nums" :class="row.best.gain > 0 ? 'el-up font-semibold' : 'opacity-60'">
-                    <span class="whitespace-nowrap">{{ signedPct(row.best.gain, 2) }}<span class="el-card-only"> damage</span></span><span v-if="row.upgradeFor.length > 1" class="el-table-only whitespace-nowrap font-normal"> · +{{ row.upgradeFor.length - 1 }} more</span>
+                    <span class="whitespace-nowrap">{{ gainPct(row.best.gain) }}<span class="el-card-only el-owner-word"> damage</span></span><span v-if="row.upgradeFor.length > 1" class="el-table-only whitespace-nowrap font-normal"> · +{{ row.upgradeFor.length - 1 }} more</span>
                   </div>
                 </div>
               </div>
@@ -209,7 +209,7 @@
                   <span class="font-medium">{{ characterName(o.characterId) }}</span>
                   <span class="text-xs text-base-content/75">{{ slotLabel(o.slot) }}<template v-if="o.replacedEcho">, replaces {{ echoName(o.replacedEcho) }}</template></span>
                   <span class="ml-auto text-right tabular-nums" :class="o.gain > 0 ? 'el-up font-semibold' : 'opacity-70'">
-                    {{ signedPct(o.gain, 2) }}
+                    {{ gainPct(o.gain) }}
                     <span class="text-xs text-base-content/75">({{ o.damageGain >= 0 ? "+" : "" }}{{ compact(o.damageGain) }} per rotation)</span>
                   </span>
                   <span class="flex w-full flex-wrap items-center gap-x-3 gap-y-1">
@@ -225,7 +225,7 @@
               <template v-if="row.blocked.er"> Would cost {{ row.blocked.er }} resonator{{ row.blocked.er === 1 ? "" : "s" }} more than one Energy Regen roll.</template>
               <template v-if="row.blocked.heal"> Would cost {{ row.blocked.heal }} healer{{ row.blocked.heal === 1 ? "" : "s" }} their Healing Bonus.</template>
               <template v-if="row.potential && row.potential.replacedEchoId === row.echoId">
-                Finished where it sits ({{ characterName(row.potential.characterId) }}'s {{ slotLabel(row.potential.slot).toLowerCase() }}): {{ signedPct(row.potential.expectedGain, 2) }} damage expected.
+                Finished where it sits ({{ characterName(row.potential.characterId) }}'s {{ slotLabel(row.potential.slot).toLowerCase() }}): {{ gainPct(row.potential.expectedGain) }} damage expected.
               </template>
               <template v-else-if="row.potential">
                 {{ oddsText(row.potential.pBeat) }} chance to beat {{ characterName(row.potential.characterId) }}'s {{ slotLabel(row.potential.slot).toLowerCase() }} echo once tuned.
@@ -294,7 +294,7 @@ import {
   savedBuildNote,
   setIcon,
   setLabel,
-  signedPct,
+  gainPct,
   showsVerdict,
   slotLabel,
   sortRows,
@@ -454,7 +454,7 @@ function ownerTip(row: EchoVerdict): string {
   const b = row.best;
   if (!b) return "";
   const where = `${slotLabel(b.slot)}${b.replacedEcho ? `, replacing ${echoName(b.replacedEcho)}` : ""}`;
-  return `${characterName(b.characterId)}: ${signedPct(b.gain, 2)} (${b.damageGain >= 0 ? "+" : ""}${compact(b.damageGain)} per rotation) · ${where}`;
+  return `${characterName(b.characterId)}: ${gainPct(b.gain)} (${b.damageGain >= 0 ? "+" : ""}${compact(b.damageGain)} per rotation) · ${where}`;
 }
 
 function linesOf(row: EchoVerdict): Array<{ key: string; text: string; tier: string; tip: string }> {
@@ -467,7 +467,7 @@ function linesOf(row: EchoVerdict): Array<{ key: string; text: string; tier: str
       key: line.key,
       text: lineText(line.key, line.value),
       tier: per ? t.tier : "good",
-      tip: per && ref ? `About ${signedPct(t.worth, 2)} on ${characterName(ref)}'s best rotation` : "No built resonator to price it on",
+      tip: per && ref ? `About ${gainPct(t.worth)} on ${characterName(ref)}'s best rotation` : "No built resonator to price it on",
     });
   }
   return out;

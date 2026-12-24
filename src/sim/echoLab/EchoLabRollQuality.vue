@@ -40,8 +40,8 @@
         <ul v-if="result.hopeFor.length" class="mt-1 grid grid-cols-1 gap-1">
           <li v-for="h in result.hopeFor.slice(0, 3)" :key="h.key" class="flex min-w-0 flex-wrap items-baseline gap-x-2 text-sm" :data-test-echo-lab-quality-hope-line="h.key">
             <span class="font-medium">{{ substatLabel(h.key) }}</span>
-            <span class="tabular-nums el-up">{{ signedPct(h.expectedGain, 2) }} damage on average</span>
-            <span class="text-xs tabular-nums text-base-content/75">up to {{ signedPct(h.bestGain, 2) }}</span>
+            <span class="tabular-nums el-up">{{ gainPct(h.expectedGain) }} damage on average</span>
+            <span class="text-xs tabular-nums text-base-content/75">up to {{ gainPct(h.bestGain) }}</span>
           </li>
         </ul>
       </div>
@@ -59,7 +59,7 @@ import { SUBSTAT_LABELS, type SubstatKey } from "../substats/substatWeights";
 import type { EchoVerdict, LabCharacterSummary } from "./bestOwner";
 import EchoLabOddsSource from "./EchoLabOddsSource.vue";
 import EchoLabPopover from "./EchoLabPopover.vue";
-import { characterName, pct, qualityTarget, ratingOf, signedPct, slotLabel, errorWords } from "./echoLabView";
+import { characterName, pct, qualityTarget, ratingOf, gainPct, slotLabel, errorWords } from "./echoLabView";
 import { ROLL_QUALITY_ASSUMPTIONS, type RollQualityTarget } from "./rollQuality";
 import { useEchoLab } from "./useEchoLab";
 

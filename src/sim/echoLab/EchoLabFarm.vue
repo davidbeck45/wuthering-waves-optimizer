@@ -124,7 +124,7 @@
                 <dt>Team gain per try</dt>
                 <dd>
                   <template v-if="row.team">
-                    <span class="font-mono font-bold tabular-nums" :class="row.team.expectedGain > 0 ? 'el-up' : ''" data-test-echo-lab-farm-team-gain>{{ signedPct(row.team.expectedGain, 2) }}</span>
+                    <span class="font-mono font-bold tabular-nums" :class="row.team.expectedGain > 0 ? 'el-up' : ''" data-test-echo-lab-farm-team-gain>{{ gainPct(row.team.expectedGain) }}</span>
                     <span class="block text-xs text-base-content/75">+{{ compact(row.team.expectedDamage) }} team damage per rotation</span>
                   </template>
                   <template v-else-if="teamState(row) === 'running'">
@@ -148,7 +148,7 @@
               <div>
                 <dt>Own gain per try</dt>
                 <dd>
-                  <span class="font-mono font-bold tabular-nums" :class="row.expectedGain > 0 ? 'el-up' : ''" data-test-echo-lab-farm-gain>{{ signedPct(row.expectedGain, 2) }}</span>
+                  <span class="font-mono font-bold tabular-nums" :class="row.expectedGain > 0 ? 'el-up' : ''" data-test-echo-lab-farm-gain>{{ gainPct(row.expectedGain) }}</span>
                   <span class="block text-xs text-base-content/75">+{{ compact(row.expectedDamage) }} damage per rotation</span>
                 </dd>
               </div>
@@ -202,7 +202,7 @@
                     </span>
                     <span v-if="a.blocked" class="opacity-70">not offered: {{ blockedText(a) }}</span>
                     <span v-else class="text-right tabular-nums">
-                      <template v-if="a.expectedGain !== null">{{ signedPct(a.expectedGain, 2) }} per try · </template>{{ signedPct(a.mainOnlyGain ?? 0, 1) }} before substats
+                      <template v-if="a.expectedGain !== null">{{ gainPct(a.expectedGain) }} per try · </template>{{ signedPct(a.mainOnlyGain ?? 0, 1) }} before substats
                     </span>
                   </li>
                 </ul>
@@ -250,7 +250,7 @@ import { costToTheEnd } from "./stopRule";
 import { aboutTuners } from "./tunerBudget";
 import Fold from "../ui/Fold.vue";
 import WorkFailed from "../ui/WorkFailed.vue";
-import { characterName, compact, echoName, fmtInt, mainLabel, pct, phaseLabel, portrait, progressName, setIcon, setLabel, signedPct, slotLabel } from "./echoLabView";
+import { characterName, compact, echoName, fmtInt, mainLabel, pct, phaseLabel, portrait, progressName, setIcon, setLabel, gainPct, signedPct, slotLabel } from "./echoLabView";
 import type { FarmAlternative, FarmNextResult, FarmRow, FarmTeamResult } from "./farmNext";
 import { FARM_ASSUMPTIONS, LITTLE_LEFT, blockedText, farmCharacters, filterFarmRows, littleLeft, littleLeftText, sortFarmRows, speciesText, targetMainText, targetSetText, triesText, withTeamResult, type FarmSort } from "./farmView";
 

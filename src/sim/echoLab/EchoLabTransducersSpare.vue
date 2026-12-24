@@ -43,7 +43,7 @@
             <li v-for="u in equipFirst" :key="u.spare.echoId" class="[overflow-wrap:anywhere]" :data-test-tdx-spare-equip-row="u.spare.echoId">
               <span class="font-medium">{{ echoName(u.spare.advice.echo) }}</span> for {{ characterName(u.spare.advice.characterId) }}, in place of
               {{ u.spare.replacedEcho ? echoName(u.spare.replacedEcho) : "an empty slot" }} ({{ slotLabel(u.spare.advice.slot) }}):
-              <span class="el-up">{{ signedPct(u.spare.asIs, 2) }}</span> of {{ characterName(u.spare.advice.characterId) }}'s rotation damage, about {{ fmtInt(u.damage) }} damage a rotation.
+              <span class="el-up">{{ gainPct(u.spare.asIs) }}</span> of {{ characterName(u.spare.advice.characterId) }}'s rotation damage, about {{ fmtInt(u.damage) }} damage a rotation.
             </li>
           </ul>
         </div>
@@ -72,10 +72,10 @@
             <dl v-if="row.plan" class="tdx-spare__nums mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs sm:grid-cols-4">
               <div><dt>Transducers a try</dt><dd>{{ row.plan.cost }} ({{ row.plan.locks }} line{{ row.plan.locks === 1 ? "" : "s" }} locked)</dd></div>
               <div><dt>Chance a try beats the echo worn now</dt><dd data-test-tdx-spare-chance>{{ chanceText(row.plan.pImprove) }}</dd></div>
-              <div><dt>Gain of one try, of their rotation damage</dt><dd class="el-up" data-test-tdx-spare-gain>{{ signedPct(row.plan.expectedGain, 2) }}</dd></div>
+              <div><dt>Gain of one try, of their rotation damage</dt><dd class="el-up" data-test-tdx-spare-gain>{{ gainPct(row.plan.expectedGain) }}</dd></div>
               <div><dt>Damage per Transducer</dt><dd data-test-tdx-spare-damage>{{ fmtInt(row.damagePerTransducer) }} a rotation</dd></div>
             </dl>
-            <p class="mt-1 text-xs text-base-content/75" data-test-tdx-spare-asis>{{ asIsText(row.spare.asIs, characterName(row.advice.characterId), (n) => `${(n * 100).toFixed(2)}%`) }}</p>
+            <p class="mt-1 text-xs text-base-content/75" data-test-tdx-spare-asis>{{ asIsText(row.spare.asIs, characterName(row.advice.characterId), (n) => gainPct(n).slice(1)) }}</p>
             <p v-if="sameSlot.get(row.key)" class="mt-1 text-xs" data-test-tdx-spare-same-slot>Aims at the same slot as #{{ sameSlot.get(row.key) }} above: only one of them can be worn there.</p>
             <p v-else-if="sameSlotOff.has(row.key)" class="mt-1 text-xs" data-test-tdx-spare-same-slot>Another spare the filters hide aims at the same slot: only one of them can be worn there.</p>
             <p v-if="row.erUnknown" class="el-er-short mt-1 text-xs">Re-rolls Energy Regen: the app knows no Energy Regen need for {{ characterName(row.advice.characterId) }} (in no saved team and no team you play).</p>
@@ -105,7 +105,7 @@ import type { BestOwnerResult } from "./bestOwner";
 import type { RerollAdviceResult } from "./rerollAdvice";
 import { extraOf, chanceText, keptErNote, rerollExtraKey, type TransducerView } from "./transducerView";
 import { keptUnknownEr, transducerRows, type TransducerFilter, type TransducerRow } from "./transducerRank";
-import { characterName, echoImage, echoName, fmtInt, lineText, portrait, signedPct, slotLabel } from "./echoLabView";
+import { characterName, echoImage, echoName, fmtInt, lineText, portrait, gainPct, slotLabel } from "./echoLabView";
 import { asIsText, erLossText, spareErLossRows, sameSlotAbove, sameSlotHidden, skippedText, spareCandidates, spareCompareText, spareRows, spareBestOf, type SpareBest, spareEquipFirst } from "./spareView";
 import { useSpareRun, type SpareItem } from "./spareRun";
 import type { SpareRerollResult } from "./spareTransducers";

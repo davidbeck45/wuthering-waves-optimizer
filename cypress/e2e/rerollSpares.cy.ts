@@ -57,7 +57,7 @@ describe("Echo Lab: the Re-roll advisor's spare echoes", () => {
       // a slot of Galbrena's and the echo worn there
       expect($c.find("[data-test-echo-lab-reroll-spare-slot]").text()).to.match(/→ (Slot \d|Main echo)/i);
       expect($c.find("[data-test-echo-lab-reroll-spare-replaces]").text()).to.match(/Would replace .+ \((Slot \d|Main echo)\)/);
-      if (kind === "equip") expect($c.find("[data-test-echo-lab-reroll-spare-equip]").text()).to.match(/Already \+\d+\.\d\d% of Galbrena's rotation damage/);
+      if (kind === "equip") expect($c.find("[data-test-echo-lab-reroll-spare-equip]").text()).to.match(/Already \+\d+\.\d{1,2}% of Galbrena's rotation damage/);
       if (kind === "reroll") {
         expect($c.find("[data-test-echo-lab-reroll-spare-replaces]").text()).to.match(/As it is, this spare /);
         expect($c.find("[data-test-echo-lab-reroll-plan]").text()).to.contain("to beat the worn echo");
