@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import type { LevelPlan, LevelRow, PathStep } from "./levelPlan";
 import type { LevelCost } from "./levelSteps";
-import { basisLine, costText, everythingText, gainChips, gainText, headlineText, inertLine, materialsText, measureWord, NOT_MODELLED, ORDER_BLIND, orderBlindText, pathHow, runningText, smallTeamLine, stepChip } from "./levelsView";
+import { basisLine, costText, everythingText, gainChips, gainText, headlineText, inertLine, materialsText, measureWord, NOT_MODELLED, ORDER_BLIND, orderBlindText, pathHow, runningText, smallTeamLine, stepChip, stepWaveplates } from "./levelsView";
 
 const cost = (credits: number, extra: Partial<LevelCost> = {}): LevelCost => ({ credits, resonatorExp: 0, weaponExp: 0, expItems: [], ascensions: 0, materials: [], ...extra });
 const fig = (gain: number) => ({ base: 100, after: 100 * (1 + gain), gain });
@@ -27,6 +27,15 @@ describe("figures", () => {
     expect(costText(cost(1_500))).toBe("1,500 Shell Credits");
     expect(materialsText(cost(1_500))).toBe("");
     expect(materialsText(cost(1, { materials: [{ id: 2, name: "A", rarity: 4, count: 4 }] }))).toBe("1 material");
+  });
+
+  it("says about how many Waveplates a step takes, by hand: a Forte skill 6 → 10, and a boss's material on a level step", () => {
+    // Forgery (5 × 9 + 11 × 27) ÷ 51.1 = 6.69 claims, 268 · 4 weekly materials = 1.33 claims, 80 · the credits left, 1.8 runs, 72
+    const forte = cost(250_000, { materials: [{ id: 43022033, name: "Shower-Etched Stone", rarity: 4, count: 5 }, { id: 43022034, name: "Storm-Etched Stone", rarity: 5, count: 11 }, { id: 41100104, name: "FF Warborn Core", rarity: 5, count: 9 }, { id: 41400384, name: "To Tomorrow", rarity: 4, count: 4 }] });
+    expect(stepWaveplates({ track: "liberation", cost: forte })).toBe("about 420 Waveplates");
+    // 16 boss materials ÷ 4.504 × 60 = 213; the claims bring the credits along
+    expect(stepWaveplates({ track: "level", cost: cost(20_000, { materials: [{ id: 41400364, name: "Cagebreaker's Slough", rarity: 4, count: 16 }] }) })).toBe("about 210 Waveplates");
+    expect(stepWaveplates({ track: "weapon", cost: cost(0) })).toBe("");
   });
 
   it("orders a row's figures with the basis first and says what each percent is of", () => {

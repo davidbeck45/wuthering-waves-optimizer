@@ -1,8 +1,9 @@
 // Wuthering Tools+ — "What each level is worth": the words and figures the drawer section, the CLI and the assistant's
 // tool print, kept out of the component so they are testable. Pure.
 import { count } from "../materials/costToMax";
+import { farmTime, waveplatesText } from "../materials/farmTime";
 import { BASIS_WORDS, basisGain, inertText, pathHeadline, type Basis, type LevelPlan, type LevelRow, type PathStep } from "./levelWorth";
-import type { LevelCost } from "./levelSteps";
+import { isForteTrack, type LevelCost, type TrackKey } from "./levelSteps";
 
 /** "+15.1%", "+0.03%" for a gain under a tenth of a percent (it is not nothing), "+<0.01%" for one that would print
  *  as zero and is not, "+1,900.9%" from level 1. */
@@ -21,6 +22,14 @@ export function costText(cost: LevelCost): string {
   for (const item of cost.expItems) parts.push(`${count(item.count)} × ${item.name}`);
   if (cost.ascensions) parts.push(plural(cost.ascensions, "ascension"));
   return parts.join(" · ");
+}
+
+/** "about 610 Waveplates" for one step on its own, at the averages of farmTime.ts; "" when it takes none. Said beside the
+ *  cost, never used for the order. A boss's material in a Forte step is a weekly one, in a level step it is not. */
+export function stepWaveplates(step: { track: TrackKey; cost: LevelCost }): string {
+  const weekly = new Set(isForteTrack(step.track) ? step.cost.materials.map((m) => m.id) : []);
+  const time = farmTime({ ...step.cost, weekly });
+  return time ? `about ${waveplatesText(time.waveplates)} Waveplate${time.waveplates < 1.5 ? "" : "s"}` : "";
 }
 
 /** "5 materials" for the fold that lists them; "" when the step needs none. */

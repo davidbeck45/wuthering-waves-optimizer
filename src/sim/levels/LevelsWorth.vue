@@ -84,14 +84,14 @@
                 </span>
               </span>
               <details v-if="r.cost.materials.length" class="lw-cost">
-                <summary class="lw-cost__sum">{{ costText(r.cost) }} · {{ materialsText(r.cost) }}</summary>
+                <summary class="lw-cost__sum">{{ costText(r.cost) }} · {{ materialsText(r.cost) }}<template v-if="stepWaveplates(r)"> · {{ stepWaveplates(r) }}</template></summary>
                 <ul class="lw-mats" :aria-label="`Materials for ${r.label}`">
                   <li v-for="m in r.cost.materials" :key="m.id" class="lw-chip" :data-rarity="m.rarity">
                     <span class="lw-chip__name">{{ m.name }}</span><b class="lw-chip__n">× {{ count(m.count) }}</b>
                   </li>
                 </ul>
               </details>
-              <span v-else class="lw-cost lw-cost__plain">{{ costText(r.cost) }}</span>
+              <span v-else class="lw-cost lw-cost__plain">{{ costText(r.cost) }}<template v-if="stepWaveplates(r)"> · {{ stepWaveplates(r) }}</template></span>
               <span v-if="plan.team && !r.team && r.teamNote && !r.inert" class="lw-row__note">no team figure: {{ r.teamNote }}</span>
             </li>
           </ul>
@@ -119,7 +119,7 @@
                 <b :class="stepChip(s, plan.basis).gain >= 0 ? 'acc-gain-up' : 'acc-gain-down'">{{ stepChip(s, plan.basis).text }}</b>
                 <span class="lw-gain__scope">{{ stepChip(s, plan.basis).scope }}</span>
               </span>
-              <span class="lw-step__cost">{{ costText(s.cost) }}<template v-if="s.cost.materials.length"> · {{ materialsText(s.cost) }}</template><template v-if="gateText(s, plan.gate)">, among them <b class="lw-step__gate" data-test-levels-step-gate>{{ gateText(s, plan.gate) }}</b></template></span>
+              <span class="lw-step__cost">{{ costText(s.cost) }}<template v-if="s.cost.materials.length"> · {{ materialsText(s.cost) }}</template><template v-if="gateText(s, plan.gate)">, among them <b class="lw-step__gate" data-test-levels-step-gate>{{ gateText(s, plan.gate) }}</b></template><template v-if="stepWaveplates(s)"> · {{ stepWaveplates(s) }}</template></span>
               <span class="lw-step__run">{{ runningText(s, plan.basis) }}</span>
               <span v-if="flatNote(s)" class="lw-row__note" data-test-levels-step-flat>{{ flatNote(s) }}</span>
             </li>
@@ -139,6 +139,7 @@
       <p v-else-if="!plan.today.weaponKey" class="lw__note" data-test-levels-no-weapon>No weapon equipped, so there is no weapon level here.</p>
       <p class="lw__source" data-test-levels-source>
         {{ NOT_MODELLED }} Costs from the game's own upgrade tables, version {{ plan.table.gameVersion }} (read <span class="whitespace-nowrap">{{ fmtDate(plan.table.fetched) }}</span>).
+        <template v-if="!plan.done">Waveplates: each step on its own, at SOL3 Phase 8 averages players logged in 2025 (<a :href="YIELDS_SOURCE.url" target="_blank" rel="noopener noreferrer" class="plus-link">{{ YIELDS_SOURCE.name }}</a>). The order does not weigh them.</template>
       </p>
     </template>
   </section>
@@ -166,12 +167,13 @@ import { weaponDisplayName } from "../display/names";
 import { parsePresetName } from "../presets/presetName";
 import { autoTeamBuffs } from "../teamContext/autoTeamBuffs";
 import { count, hasSavedProgress, levelOneNote, savedProgressOf, type MaterialsData } from "../materials/costToMax";
+import { YIELDS_SOURCE } from "../materials/farmTime";
 import { loadMaterials } from "../materials/materialsData";
 import type { CharacterRank, TeamRank } from "../myRankings/rankRoster";
 import WorkFailed from "../ui/WorkFailed.vue";
 import { assumedWords, BASIS_WORDS, inertText, levelPlan, type LevelPlan } from "./levelPlan";
 import { FORTE_KEYS, levelOptions, levelsToday, stateLevels, stateText, TOP_LEVEL, trackLabel, type TrackKey } from "./levelSteps";
-import { basisLine, costText, everythingText, flatNote, gainChips, gateLine, gateText, headlineText, inertLine, materialsText, measureWord, NOT_MODELLED, orderBlindText, pathHow, runningText, smallTeamLine, stepChip } from "./levelsView";
+import { basisLine, costText, everythingText, flatNote, gainChips, gateLine, gateText, headlineText, inertLine, materialsText, measureWord, NOT_MODELLED, orderBlindText, pathHow, runningText, smallTeamLine, stepChip, stepWaveplates } from "./levelsView";
 
 const props = defineProps<{
   characterKey: string;

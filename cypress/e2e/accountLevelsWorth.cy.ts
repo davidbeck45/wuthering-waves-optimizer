@@ -72,7 +72,7 @@ describe("what each level is worth, in the account drawer", () => {
     cy.get("[data-test-levels-row]").should("have.length", 4);
     cy.get('[data-test-levels-row="level"]').should("contain.text", "Level 50+ → 90").and("contain.text", costText(whole("level").cost));
     cy.get('[data-test-levels-row="weapon"]').should("contain.text", "Weapon level 80 → 90").and("contain.text", costText(whole("weapon").cost));
-    cy.get('[data-test-levels-row="basic"]').should("contain.text", "Normal Attack 6 → 10").and("contain.text", "250,000 Shell Credits");
+    cy.get('[data-test-levels-row="basic"]').should("contain.text", "Normal Attack 6 → 10").and("contain.text", "250,000 Shell Credits").and("contain.text", "about 420 Waveplates");
     cy.get('[data-test-levels-row="liberation"]').should("contain.text", "Resonance Liberation 8 → 10").and("contain.text", "170,000 Shell Credits");
     cy.get('[data-test-levels-row="skill"]').should("not.exist");
     // every percent says what it is a percent of, and what own and team are measured on
