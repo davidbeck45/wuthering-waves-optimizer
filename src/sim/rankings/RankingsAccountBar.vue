@@ -46,7 +46,7 @@
               <span>Teams I can field</span>
             </label>
             <span class="min-w-0 truncate text-xs tabular-nums opacity-60" :title="`${summaryText}. ${OWNED_NOTE}`" data-test-rankings-account-summary>
-              {{ account.summary.owned }} of {{ account.summary.characters }} set up · {{ account.summary.s6 }} at S6<template v-if="!account.summary.owned"> · equip a weapon on a resonator to count them as owned</template>
+              {{ account.summary.owned }} set up · {{ account.summary.s6 }} at S6<template v-if="!account.summary.owned"> · equip a weapon on a resonator to count them as owned</template>
             </span>
           </template>
           <button v-else-if="compact" type="button" class="btn btn-xs min-w-0 shrink flex-nowrap gap-1 overflow-hidden px-1.5 tabular-nums" :aria-expanded="open === 'info'" :aria-label="`Your account: ${summaryText}`" data-test-rankings-info @click="toggle('info', $event)">
@@ -173,7 +173,7 @@
       <template v-else-if="open === 'info'">
         <p class="text-xs font-semibold">Your account</p>
         <p class="mt-1 text-xs tabular-nums opacity-80" data-test-rankings-account-summary>
-          {{ account.summary.owned }} of {{ account.summary.characters }} set up · {{ account.summary.s6 }} at S6<template v-if="!account.summary.owned"> · equip a weapon on a resonator to count them as owned</template>
+          {{ account.summary.owned }} set up · {{ account.summary.s6 }} at S6<template v-if="!account.summary.owned"> · equip a weapon on a resonator to count them as owned</template>
         </p>
         <p class="mt-1 text-xs opacity-60">{{ OWNED_NOTE }}</p>
         <label class="mt-2 flex cursor-pointer items-center gap-2 text-sm">
@@ -431,7 +431,7 @@ function setSubs(code: string): void {
   if (isMine.value) rememberSubs(code);
   void apply(p);
 }
-const summaryText = computed(() => `${props.account.summary.owned} of ${props.account.summary.characters} set up · ${props.account.summary.s6} at S6`);
+const summaryText = computed(() => `${props.account.summary.owned} set up · ${props.account.summary.s6} at S6`);
 const mineTitle = computed(() => `every resonator at the sequence, weapon and refinement you have set up (${props.account.summary.owned} characters)`);
 
 // ---- one layout per width: below 768 px (where Riley's aside becomes a bottom sheet) the bar folds into

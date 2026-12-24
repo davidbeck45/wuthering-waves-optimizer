@@ -273,7 +273,7 @@ describe("wuwa_calc rankings: My account tier (Wuthering Tools+)", () => {
     cy.get("[data-test-rankings-account-summary]").should("not.exist");
     cy.get("[data-test-rankings-mine]").click();
     cy.location("hash", { timeout: 60000 }).should("include", "tc=mine").and("include", "m=Cartethyia");
-    cy.get("[data-test-rankings-account-summary]").should("contain.text", "1 of 1 set up");
+    cy.get("[data-test-rankings-account-summary]").should("contain.text", "1 set up");
     cy.get(".skittle-root #cost", { timeout: 60000 }).should("have.value", "mine");
     // only Cartethyia is set up; 4-stars and Rover forms count as owned. Since Riley's c37c7f4 his list
     // names every team outright (no support groups) and "Teams I can field" shows each named team the
