@@ -93,13 +93,13 @@ describe("/today: For your account (the saved invest plan)", () => {
     cy.get("[data-test-today-account-missing]", { timeout: 15000 }).should("exist");
     savePlanForAccountNow([
       item(FIRST, "sequence", 0.2, 0.012),
-      item("Aemeath", "refine", 0.05, 0.041, { label: "R2", from: "Stringmaster R1", to: "Stringmaster R2" }),
-      item("Brant", "substat", 0.3, null, { label: "Crit Rate +7.5%" }),
-      item("Lynae", "weapon", 0.01, 0.03, { label: "Variation R5" }),
+      item("Galbrena", "refine", 0.05, 0.041, { label: "R2", from: "Lux & Umbra R1", to: "Lux & Umbra R2", weaponKey: "LuxUmbra", refinement: 2 }),
+      item("Zani", "substat", 0.3, null, { label: "Crit Rate +7.5%" }),
+      item("Galbrena", "weapon", 0.01, 0.03, { label: "Variation R5", weaponKey: "Variation", refinement: 5 }),
     ]);
     cy.reload();
     cy.get("[data-test-today-account-list] a", { timeout: 15000 }).should("have.length", 3);
-    cy.get("[data-test-today-account-list] a").eq(0).should("contain.text", "+4.1%").and("contain.text", "Stringmaster R1 → R2").and("have.attr", "href", "/account?focus=Aemeath");
+    cy.get("[data-test-today-account-list] a").eq(0).should("contain.text", "+4.1%").and("contain.text", "Lux & Umbra R1 → R2").and("have.attr", "href", "/account?focus=Galbrena");
     cy.get("[data-test-today-account-list] a").eq(1).should("contain.text", "+3.0%").and("contain.text", "Switch to Variation R5");
     cy.get("[data-test-today-account-list] a").eq(2).should("contain.text", "+1.2%").and("contain.text", "team damage");
     cy.get("[data-test-today-account-age]").should("contain.text", "just now");
@@ -121,7 +121,7 @@ describe("/today: For your account (the saved invest plan)", () => {
     });
     cy.reload();
     cy.get("[data-test-today-account-age]", { timeout: 15000 }).should("contain.text", "from before your last change");
-    cy.get("[data-test-today-account-list]").should("not.contain.text", "Sequence 3");
+    cy.get("[data-test-today-account-list]").should("contain.text", "Switch to Variation R5").and("not.contain.text", "Sequence 3");
     cy.get("[data-test-today-account-open]").should("contain.text", "Work them out again");
   });
 
