@@ -76,10 +76,14 @@ const lines = computed<string[]>(() => {
   const { asked = [], short = [], offers = [] } = finding.value ?? {};
   const set = offers.find((o) => o.kind === "set");
   if (short.length) {
-    return short.map((f) => {
+    const said = short.map((f) => {
       const beside = set?.kind === "set" && set.floor.value < f.reach ? `, and ${floorText(set.floor)} beside your other minimum${asked.length > 2 ? "s" : ""}` : "";
       return `${nameOf(f.stat)}: you ask for ${floorText(f)}. The echoes in this search reach ${floorText({ stat: f.stat, value: f.reach })}${beside}.`;
     });
+    // every minimum has to go though some were not named: say so, the button alone reads like a mistake
+    const others = asked.length - short.length;
+    if (others && offers.some((o) => o.kind === "drop" && o.stats.length === asked.length)) said.push(others > 1 ? "No loadout meets all your other minimums either." : "No loadout meets your other minimum either.");
+    return said;
   }
   if (asked.length > 1 && asked.every((f) => nameOf(f.stat))) return [`The echoes in this search reach each of your minimums, but not together: ${listed(asked.map((f) => `${nameOf(f.stat)} ${floorText(f)}`))}.`];
   return [asked.length > 1 ? "No loadout of the echoes in this search meets all your minimums." : "No loadout of the echoes in this search meets your minimum."];

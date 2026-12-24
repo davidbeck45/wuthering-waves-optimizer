@@ -73,6 +73,14 @@ describe("EmptyRepair", () => {
     }
   });
 
+  it("says why every minimum has to go when one it cannot name is out of reach too", async () => {
+    const block = ranAndFailed(900, [{ id: "a", stat: "energyRegen", minValue: "200" }, { id: "b", stat: "basicAttackDMGBonus", minValue: "900" }]);
+    await answer(1.548);
+    await answer(null);
+    expect(block.findAll("[data-test-empty-repair-line]").map((l) => l.text())).toEqual(["Energy Regen: you ask for 200%. The echoes in this search reach 154.8%.", "No loadout meets your other minimum either."]);
+    expect(block.get("[data-test-empty-repair-offer=drop]").text()).toBe("Run without any minimum");
+  });
+
   it("stops when it leaves the screen, as it does the moment another run starts", async () => {
     const block = ranAndFailed(900);
     block.unmount();
