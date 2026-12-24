@@ -1,7 +1,7 @@
 // Wuthering Tools+ — the inventory on a phone (inventoryPager.ts): where a page change scrolls the list to, and the
 // Filters panels folded on a first visit while the player has never toggled it.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { INVENTORY_FILTER_PANEL, TEAMS_FILTER_PANEL, foldPageFilters, listTopTarget } from "./inventoryPager";
+import { INVENTORY_FILTER_PANEL, PRESETS_FILTER_PANEL, TEAMS_FILTER_PANEL, foldPageFilters, listTopTarget } from "./inventoryPager";
 
 const settingsWith = (config: { filterPanelsOpen?: Record<string, boolean> } | null) => {
   const calls: Array<Record<string, unknown>> = [];
@@ -19,15 +19,18 @@ describe("the inventory pager on a phone", () => {
     expect(listTopTarget(-4000, 1000, 72, 52)).toBe(0);
   });
 
-  it("folds the inventory's Filters once at any width, never over the player's own choice", () => {
+  it("folds the Filters of the inventory and of its presets once at any width, never over the player's own choice", () => {
     for (const isPhone of [true, false]) {
       phone(isPhone);
       const fresh = settingsWith({});
       expect(foldPageFilters("/inventory", fresh)).toBe(true);
-      expect(fresh.calls).toEqual([{ filterPanelsOpen: { [INVENTORY_FILTER_PANEL]: false } }]);
+      expect(fresh.calls).toEqual([{ filterPanelsOpen: { [INVENTORY_FILTER_PANEL]: false, [PRESETS_FILTER_PANEL]: false } }]);
       const chosen = settingsWith({ filterPanelsOpen: { [INVENTORY_FILTER_PANEL]: true } });
-      expect(foldPageFilters("/inventory", chosen)).toBe(false);
-      expect(chosen.calls).toEqual([]);
+      expect(foldPageFilters("/inventory", chosen)).toBe(true);
+      expect(chosen.calls).toEqual([{ filterPanelsOpen: { [PRESETS_FILTER_PANEL]: false } }]);
+      const both = settingsWith({ filterPanelsOpen: { [INVENTORY_FILTER_PANEL]: false, [PRESETS_FILTER_PANEL]: true } });
+      expect(foldPageFilters("/inventory", both)).toBe(false);
+      expect(both.calls).toEqual([]);
     }
   });
 

@@ -291,3 +291,9 @@
 .inventory__content .presets__list__items .btn.btn-error:not(:hover) {
   color: var(--wt-text-er);
 }
+
+/* home-13 (batch 36): a list of one page has its pager above and below, every button of it switched off. First, Previous, the one page,
+   Next, Last: the third child is also the third from the end. */
+.inventory__content :is(.echoes__list__pagination, .presets__list__pagination):has(> .join > :nth-child(3):nth-last-child(3)) {
+  display: none;
+}
