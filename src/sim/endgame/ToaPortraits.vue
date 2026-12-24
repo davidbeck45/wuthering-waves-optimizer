@@ -1,7 +1,7 @@
 <template>
   <span class="toa-portraits" :style="{ '--size': size }" :title="title">
     <span v-for="k in ordered" :key="k" class="toa-portraits__one" :class="{ 'toa-portraits__one--main': k === main }">
-      <img v-if="!failed[k]" :src="characterPortraitUrl(k)" :alt="nameOf(k)" loading="lazy" decoding="async" draggable="false" @error="failed[k] = true" />
+      <img v-if="!failed[k]" :src="characterPortraitUrl(own(k))" :alt="nameOf(k)" loading="lazy" decoding="async" draggable="false" @error="failed[k] = true" />
       <span v-else class="toa-portraits__initials" aria-hidden="true">{{ initials(nameOf(k)) }}</span>
     </span>
   </span>
@@ -10,12 +10,17 @@
 <script setup lang="ts">
 // Wuthering Tools+ (/endgame): a team's portraits, overlapping, the main DPS first (as `teamLabel` names
 // them; Riley's order puts them last, and the faces read the other way round: batch 36, look-08) and ringed; initials if an image fails.
+// wuwa_calc names a Rover by the female key: face and name are the Rover this account plays, as on the cue cards.
 import { computed, reactive } from "vue";
 import { characterPortraitUrl, getCharacterRosterDisplayName } from "../../characters/characters";
+import { useCharacterStore } from "../../stores/character";
+import { accountKeyOf } from "../rankings/rileyNames";
 
 const props = withDefaults(defineProps<{ keys: string[]; main?: string | null; size?: string }>(), { main: null, size: "2rem" });
 const failed = reactive<Record<string, boolean>>({});
-const nameOf = (k: string): string => getCharacterRosterDisplayName(k);
+const store = useCharacterStore() as unknown as { characters?: Record<string, any> };
+const own = (k: string): string => accountKeyOf(k, store.characters);
+const nameOf = (k: string): string => getCharacterRosterDisplayName(own(k));
 const initials = (name: string): string =>
   name
     .split(/[\s·]+/)

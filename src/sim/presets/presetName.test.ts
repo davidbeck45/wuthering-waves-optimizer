@@ -124,6 +124,9 @@ describe("parsePresetName", () => {
     expect(parsePresetName(name).teammateKeys).toEqual(["Ciaccona", "RoverAeroFemale"]);
     expect(parsePresetName(name, { owned: ["RoverAeroMale", "Ciaccona"] }).teammateKeys).toEqual(["Ciaccona", "RoverAeroMale"]);
     expect(parsePresetName("wuwa_calc Electro Rover S6R5 · Mornye + Lynae", { owned: ["Roverelectromale"] }).mainKey).toBe("Roverelectromale");
+    // an element the account does not have: still the Rover it plays, not the other one's face
+    expect(parsePresetName("wuwa_calc Electro Rover S6R5 · Mornye + Lynae", { owned: ["RoverAeroMale", "Mornye"] }).mainKey).toBe("Roverelectromale");
+    expect(parsePresetName("wuwa_calc Electro Rover S6R5 · Mornye + Lynae", { owned: ["Mornye"] }).mainKey).toBe("Roverelectrofemale");
   });
 
   it("leaves the player's own names alone and never throws", () => {

@@ -3,6 +3,7 @@
 //
 // A floor's goals are seconds LEFT on the 300 s clock ("clear with at least 90 s left"); 0 means just clear it.
 // A kill at `elapsed` seconds earns every goal with 300 − elapsed ≥ goal.
+import { appKeyOf, rileyNameOf } from "../rankings/rileyNames";
 import { TOA_CLOCK } from "./toaData";
 
 export function crestsFor(goals: readonly number[], elapsed: number | null, clock = TOA_CLOCK): number {
@@ -42,8 +43,14 @@ export interface ClearLog {
   clears: Record<string, LoggedClear>;
 }
 
-/** A team, whoever is in which slot: its members' app keys, sorted. */
-export const teamSignature = (appKeys: readonly string[]): string => [...appKeys].sort().join("+");
+/** A team, whoever is in which slot: its members' app keys, sorted, a Rover under the key wuwa_calc's own list goes by in
+ *  either form. A team saved with a male Rover, as every import writes it on a male Rover's account, was none of the
+ *  "saved teams timed", got no place in the plan before the others and ran at the open builds (2026-12-24). */
+export const teamSignature = (appKeys: readonly string[]): string =>
+  appKeys
+    .map((k) => appKeyOf(rileyNameOf(k)))
+    .sort()
+    .join("+");
 
 /** "Your pace": how much longer than the sim this team takes in your hands (1.4 = 40 % slower), from the clear
  *  you logged for it. Execution losses scale with the fight, so the sim's other floors are scaled by the same
