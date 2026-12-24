@@ -8520,7 +8520,7 @@ and the sort over a single rotation. Spec: `calculatorTabs.cy.ts`.
 ### What a page costs while it works — `ui/hasStyle.test.ts`, `nav/navTucked.ts`, `ui/ui.css`, `phone.css` § 16
 
 A `:has()` on a box around the page (`<html>`, `<body>`, `#wt-app`, `.content`) whose rule styles something **further in** makes Chrome style that whole box
-again at every element the page adds or drops. Fifteen rules did, the oldest since 2026-11-23, and every gate was green: nothing looked wrong, each page
+again at every element the page adds or drops. Fifteen rules did, the oldest of 2026-10-31 (live since 2026-11-02), and every gate was green: nothing looked wrong, each page
 was slow at everything. One button put in and taken out, middle value, phone size at this desktop's full speed (`b36/tmp/has/cost.sh`):
 
 | Page | Before | Now | | Page | Before | Now |
