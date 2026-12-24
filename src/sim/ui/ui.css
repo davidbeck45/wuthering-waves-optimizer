@@ -154,6 +154,7 @@
 .plus-head__text {
   min-width: 0;
   max-width: 75ch;
+  text-wrap: pretty; /* no last word alone on a line (Matrix plan's "Vigor.") */
 }
 .plus-head__text :where(a) {
   text-decoration: underline;
