@@ -158,6 +158,17 @@ describe("rotation view", () => {
     });
   });
 
+  it("names the busiest five seconds, and opens Play along there, from the fight timeline too", () => {
+    cy.viewport(1280, 900);
+    cy.visit(STOCK, seed());
+    cy.get("[data-test-rotation-busiest]", { timeout: 90000 }).invoke("text").should("match", /^Busiest: \d:\d\d to \d:\d\d, \d+ presses/);
+    cy.get('[data-test-rotation-tabs] button').last().click();
+    cy.get("[data-test-rotation-busiest]").click();
+    cy.get("[data-test-rotation-play]").should("be.visible").and("contain.text", "Loop");
+    cy.get("[data-test-rotation-play-exit]").click();
+    cy.get("[data-test-rotation-cue]").should("be.visible");
+  });
+
   it("measures the range on screen: the whole fight is the header's DPS, a loop and a dragged span have their own", () => {
     cy.viewport(1280, 900);
     cy.visit(STOCK, seed());

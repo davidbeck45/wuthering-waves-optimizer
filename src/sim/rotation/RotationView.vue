@@ -61,7 +61,7 @@
         </div>
         <!-- what the player came for first; whose team it is and what it deals beside it on a desktop, under it on a phone -->
         <div class="rot-run" :class="`rot-run--${parsed.tab}`">
-          <CueCard v-if="parsed.tab === 'cue'" :model="model" :plan="plan" :hues="hues" :prefs="prefs" :title="heading" :spread-label="spreadLabel" />
+          <CueCard v-if="parsed.tab === 'cue'" ref="cueCard" :model="model" :plan="plan" :hues="hues" :prefs="prefs" :title="heading" :spread-label="spreadLabel" />
           <RotationTimeline v-else :model="model" :plan="plan" :hues="hues" :prefs="prefs" />
           <div class="rot-run__side">
             <RotationHeader
@@ -73,6 +73,8 @@
               :subs="exactRow ? rowSubs : parsed.subs"
               :exact-row="exactRow"
               :effort="effort"
+              :stretch="stretch"
+              @show="showOnCard"
               @subs="setSubs"
               @variant="setVariant"
             />
@@ -88,7 +90,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, shallowRef, watch } from "vue";
+import { computed, nextTick, onMounted, reactive, ref, shallowRef, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import Nav from "../../components/navigation/Nav.vue";
 import { useDocumentTitle } from "../../composables/useDocumentTitle";
@@ -98,7 +100,7 @@ import { rileyClient } from "../engine/rileyClient";
 import type { RileyTeamInfo, SubsMode } from "../engine/rileyRun";
 import { useRileyTeamAccounts } from "../engine/useRileyAccount";
 import CueCard from "./CueCard.vue";
-import { effortOf } from "./effort";
+import { busiest, effortOf } from "./effort";
 import { buildRotationHash, guardedTarget, parseRotationHash, rotationPath, type RotationTab, type RotationTarget } from "./hash";
 import { readPrefs, writePrefs } from "./prefs";
 import RotationHeader from "./RotationHeader.vue";
@@ -162,6 +164,24 @@ const BACK = { to: "/rotation?pick=1", label: "All teams", attrs: { "data-test-r
 const toolsTarget = computed(() => guardedTarget(parsed.value.target, memberKeys.value));
 // what the loop asks of the hands: inputs a minute off the cue card's own chips (effort.ts)
 const effort = computed(() => (model.value ? effortOf(model.value) : null));
+const stretch = computed(() => (model.value ? busiest(model.value, 5, (row) => run.value?.rows[row]?.frame) : null));
+const cueCard = ref<{ showAt: (frame: number) => void } | null>(null);
+let pendingShow: number | null = null;
+watch(cueCard, (card) => {
+  if (!card || pendingShow === null) return;
+  const frame = pendingShow;
+  pendingShow = null;
+  void nextTick(() => card.showAt(frame));
+});
+/** "Busiest": Play along, at the swap the stretch starts in */
+function showOnCard(frame: number): void {
+  if (parsed.value.tab !== "cue") {
+    pendingShow = frame; // the card is not there yet: its ref says when
+    setTab("cue");
+    return;
+  }
+  cueCard.value?.showAt(frame);
+}
 const rowSubs = computed<SubsMode>(() => {
   const s = new Set(run.value?.members.map((m) => m.subs));
   return s.size === 1 ? [...s][0]! : ("" as SubsMode);

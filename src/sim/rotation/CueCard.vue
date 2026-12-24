@@ -144,6 +144,16 @@ watch([playOpen, pip.mount], ([play, mount]) => {
   else player.close();
 });
 
+/** Play along at the swap that holds this frame, its clock not started: what "Busiest" on the page opens. */
+function showAt(frame: number): void {
+  const i = props.plan.steps.findIndex((s) => frame >= s.visit.start && frame < s.visit.end);
+  if (i < 0) return;
+  player.reset();
+  player.jump(i);
+  playOpen.value = true;
+}
+defineExpose({ showAt });
+
 function onPipKey(e: KeyboardEvent): void {
   if (e.key === " " || e.key === "ArrowRight" || e.key === "Enter" || e.key === "PageDown") {
     e.preventDefault();

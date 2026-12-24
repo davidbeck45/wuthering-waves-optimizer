@@ -8,7 +8,7 @@
         <p v-if="rangeLine" class="rot-team__line" :title="rangeTitle" data-test-rotation-dps-range><b>Crit luck:</b> {{ rangeLine }} (crits only, not enemy actions or your timing)</p>
       </div>
       <!-- how busy the loop is on the hands (batch 14) -->
-      <EffortNote v-if="effort" :effort="effort" />
+      <EffortNote v-if="effort" :effort="effort" :stretch="stretch" @show="(frame) => emit('show', frame)" />
     </div>
 
     <ul class="rot-members" :aria-label="'Share of the team\'s DPS'">
@@ -58,7 +58,7 @@ import { runRange } from "../critLuck/runRange";
 import { rangeSentence } from "../critLuck/format";
 import { sonataText } from "../echoPlan/catalog";
 import { shareRest } from "./shares";
-import type { Effort } from "./effort";
+import type { Busiest, Effort } from "./effort";
 import { fmtInt } from "../display/format";
 import InfoPop from "../ui/InfoPop.vue";
 import SectionHead from "../ui/SectionHead.vue";
@@ -69,8 +69,8 @@ import { wornOffLines } from "../engine/wornWords";
 import type { WornOff } from "../engine/wornPicks";
 import type { Variant } from "./useRotationRun";
 
-const props = defineProps<{ run: RunLite; hues: Map<string, string>; variants: Variant[]; teamKey: string | null; subs: SubsMode; exactRow: boolean; off?: WornOff[][]; effort?: Effort | null }>();
-const emit = defineEmits<{ subs: [SubsMode]; variant: [string] }>();
+const props = defineProps<{ run: RunLite; hues: Map<string, string>; variants: Variant[]; teamKey: string | null; subs: SubsMode; exactRow: boolean; off?: WornOff[][]; effort?: Effort | null; /** the busiest five seconds */ stretch?: Busiest | null }>();
+const emit = defineEmits<{ subs: [SubsMode]; variant: [string]; /** a frame to show on the cue card */ show: [number] }>();
 
 const SPREADS = [
   { value: "mine", label: "My echoes" },

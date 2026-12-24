@@ -140,6 +140,52 @@ export function effortOf(model: Pick<RotationModel, "visits">): Effort {
   };
 }
 
+/** The stretch of the loops with the most presses in it. */
+export interface Busiest {
+  /** frames on the fight clock: [start, end) */
+  start: number;
+  end: number;
+  presses: number;
+  dodges: number;
+  jumps: number;
+}
+
+const FPS = 60;
+
+/** The five seconds with the most presses, over the loops as they are played one after the other, so a stretch may run
+ *  over a loop's end; of two equal ones the first. A count of presses, as `effortOf` counts them: the busiest stretch,
+ *  not the hardest (no timing windows are known). `frameOf`: the frame of a press by its row, so a folded chain's
+ *  stages count where they are pressed; without it they all count at the chain's first press. */
+export function busiest(model: Pick<RotationModel, "visits">, seconds = 5, frameOf: (row: number) => number | null | undefined = () => null): Busiest | null {
+  const at: Array<{ frame: number; dodge: boolean; jump: boolean }> = [];
+  for (const v of effortVisits(model).visits) {
+    for (const c of v.chips) {
+      const n = pressesOf(c.kind, c.count);
+      for (let i = 0; i < n; i++) {
+        // the cut is the last press of a chain
+        const last = i === n - 1;
+        at.push({ frame: frameOf(c.rows[i] ?? -1) ?? c.frame, dodge: last && c.cancel === "dodge", jump: last && c.cancel === "jump" });
+      }
+    }
+  }
+  at.sort((a, b) => a.frame - b.frame);
+  let best: Busiest | null = null;
+  for (let i = 0, j = 0; i < at.length; i++) {
+    const start = at[i]!.frame;
+    while (j < at.length && at[j]!.frame < start + seconds * FPS) j++;
+    if (best && j - i <= best.presses) continue;
+    const inside = at.slice(i, j);
+    best = { start, end: start + seconds * FPS, presses: j - i, dodges: inside.filter((p) => p.dodge).length, jumps: inside.filter((p) => p.jump).length };
+  }
+  return best;
+}
+
+/** whole seconds: "0:29" */
+const secondOf = (frames: number): string => `${Math.floor(frames / FPS / 60)}:${String(Math.floor(frames / FPS) % 60).padStart(2, "0")}`;
+const some = (n: number, word: string): string => `${n} ${word}${n === 1 ? "" : "s"}`;
+/** "0:29 to 0:34, 13 presses, 1 jump cancel" */
+export const busiestText = (b: Busiest): string => [`${secondOf(b.start)} to ${secondOf(b.end)}`, `${b.presses} ${b.presses === 1 ? "press" : "presses"}`, ...(b.dodges ? [some(b.dodges, "dodge cancel")] : []), ...(b.jumps ? [some(b.jumps, "jump cancel")] : [])].join(", ");
+
 /** "148 inputs a minute" — whole numbers; the figure is a count, not a measurement to a decimal. */
 export const perMinuteText = (e: Pick<Effort, "perMinute">): string => `${Math.round(e.perMinute)} inputs a minute`;
 

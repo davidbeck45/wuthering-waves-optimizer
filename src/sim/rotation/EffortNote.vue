@@ -1,6 +1,7 @@
 <template>
   <!-- how much the loop asks of the hands: a level word, the count behind it, and what the count is and is not -->
-  <details class="rv-effort min-w-0 max-sm:basis-full" data-test-rotation-effort :data-effort-level="effort.level">
+  <div class="min-w-0 max-sm:basis-full">
+  <details class="rv-effort" data-test-rotation-effort :data-effort-level="effort.level">
     <summary class="cursor-pointer list-none rounded-md" :aria-label="`${label} to play: ${line}. What this counts`">
       <div class="flex items-baseline gap-2">
         <span class="text-lg font-bold leading-tight" data-test-rotation-effort-level>{{ label }}</span>
@@ -25,13 +26,16 @@
       </p>
     </div>
   </details>
+  <button v-if="stretch" type="button" class="rv-busiest" :aria-label="`Busiest: ${busiestText(stretch)}. Show it on the cue card`" data-test-rotation-busiest @click="emit('show', stretch.start)">Busiest: <span class="plus-num">{{ busiestText(stretch) }}</span></button>
+  </div>
 </template>
 
 <script setup lang="ts">
 import { computed } from "vue";
-import { EFFORT_BASIS, EFFORT_CUTS, EFFORT_LEVELS, effortLabel, perMinuteText, type Effort } from "./effort";
+import { EFFORT_BASIS, EFFORT_CUTS, EFFORT_LEVELS, busiestText, effortLabel, perMinuteText, type Busiest, type Effort } from "./effort";
 
-const props = defineProps<{ effort: Effort }>();
+const props = defineProps<{ effort: Effort; stretch?: Busiest | null }>();
+const emit = defineEmits<{ show: [frame: number] }>();
 
 const label = computed(() => effortLabel(props.effort.level));
 const means = computed(() => EFFORT_LEVELS.find((l) => l.level === props.effort.level)!.means);
@@ -61,6 +65,23 @@ const line = computed(() => detail.value);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+.rv-busiest {
+  min-height: 1.75rem;
+  text-align: start;
+  font-size: var(--plus-fs-small);
+  line-height: 1.35;
+  color: oklch(var(--bc) / 0.78);
+  text-decoration: underline;
+  text-decoration-color: oklch(var(--bc) / 0.35);
+  text-underline-offset: 3px;
+  border-radius: 0.35rem;
+}
+@media (max-width: 639.98px) {
+  .rv-busiest {
+    min-height: var(--plus-tap, 44px);
+  }
+}
+.rv-busiest:focus-visible,
 .rv-effort summary:focus-visible {
   outline: 2px solid oklch(var(--p));
   outline-offset: 2px;
