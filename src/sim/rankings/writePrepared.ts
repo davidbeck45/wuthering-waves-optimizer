@@ -26,7 +26,7 @@ import { accountKeyOf as rileyAccountKeyOf } from "./rileyNames";
 export function writePreparedTeam(teams: any[], characters: Record<string, any>, teamId: string, run: PreparedTeam, options: { rotations?: boolean } = {}): ImportResult {
   const target = teams.find((t) => t.id === teamId);
   if (!target) throw new Error("The team to update no longer exists.");
-  // under the keys the saved team holds its three by: a male Rover's team names him, the run names the female form
+  // under the keys the saved team holds its three by: a male Rover's team names that form, the run names the female form
   const ids = teamIdsForAccount(target.characterIds as Array<string | null>, characters);
   const forTeam = preparedForTeam(run, ids);
   const written = forTeam && reslotActions(forTeam, ids);

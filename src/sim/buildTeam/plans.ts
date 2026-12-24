@@ -11,7 +11,7 @@ import { emptyPlan, erNeedOf, planFromCurrent, planFromPreset, planFromRiley, ty
 export interface RileySource {
   /** his keys for a composition (any order); [] when he has none */
   teamKeysFor(characterIds: Array<string | null>): Promise<string[]>;
-  /** the best `mine` row per key ("mine" = the account's substats on the engine's own sets, "high" = his High Invest spread) */
+  /** the best `mine` row per key ("mine" = the account's substats on the engine's own sets, "high" = wuwa_calc's High Invest spread) */
   solveMine(teamKeys: string[], subs?: "mine" | "high" | "standard"): Promise<MineSolve[]>;
   /** the solves with their `worn` rows: the team on the gear it wears today */
   wornOf(solves: MineSolve[]): Promise<MineSolve[]>;

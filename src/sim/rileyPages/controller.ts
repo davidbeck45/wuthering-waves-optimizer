@@ -78,10 +78,10 @@ function publishRun(): void {
   }
 }
 
-/** His `wuwa.owned.v1` (value.ts OWNED_KEY), and the pulls the player is trying (ownedSet.ts rules 3 and 4). */
+/** Riley's `wuwa.owned.v1` (value.ts OWNED_KEY), and the pulls the player is trying (ownedSet.ts rules 3 and 4). */
 export const OWNED_KEY = "wuwa.owned.v1";
 export const TRIES_KEY = "wtplus:rosterValue.tries";
-/** What plus last wrote into his key, its record until 2026-12-24: read once, with the ticks it goes with. */
+/** What plus last wrote into Riley's key, its record until 2026-12-24: read once, with the ticks it goes with. */
 export const APPLIED_KEY = "wtplus:rosterValue.applied";
 
 const OVERLAY = `
@@ -131,7 +131,7 @@ function buildRoot(kind: RileyPageKind): Page {
       h.tabIndex = 0;
       h.setAttribute("role", "button");
     }
-    // his value table's headings, "Neutral Score Gain" and "Neutral Score Gained", in the words of the answers over it
+    // the headings of Riley's value table, "Neutral Score Gain" and "Neutral Score Gained", in the words of the answers over it
     const [adds, missed] = app.querySelectorAll<HTMLElement>(".wt-riley-value .modehead");
     if (adds && missed && !adds.dataset.wtHead) {
       const unit = (adds.dataset.wtHead = missed.dataset.wtHead = /DPR/.test(adds.textContent ?? "") ? "DPR" : "score");
@@ -317,7 +317,7 @@ const readNames = (key: string): string[] | null => {
 export interface OwnedState { source: OwnedSource; line: string; /** something is tried, or left out: "Clear what I am trying" */ trying: boolean }
 /** Owned, and unticked in this visit. */
 let leftOut: string[] = [];
-/** The ticks on this tab's screen: null = his default, after his Reset Account; undefined = nothing of plus's (no account). */
+/** The ticks on this tab's screen: null = Riley's default, after its Reset Account; undefined = nothing of plus's (no account). */
 let onScreen: string[] | null | undefined;
 let lastAccount: AccountRegistration | null = null;
 let ownedListener: ((s: OwnedState) => void) | null = null;
@@ -346,12 +346,12 @@ function applyOwned(): void {
   writeList(APPLIED_KEY, null);
   publishOwned(readTicks(account, ticks));
 }
-/** His page reads his key again at every solve, and another tab may have written its own ticks there since: the ones on
- *  this screen, or his default after a Reset Account, are put back first. */
+/** Riley's page reads its key again at every solve, and another tab may have written its own ticks there since: the ones on
+ *  this screen, or Riley's default after a Reset Account, are put back first. */
 function keepTicks(): void {
   if (onScreen !== undefined) writeList(OWNED_KEY, onScreen);
 }
-/** "Clear what I am trying": the account's set back in his ticks, the page re-packed. */
+/** "Clear what I am trying": the account's set back in Riley's ticks, the page re-packed. */
 export function clearTries(): void {
   leftOut = [];
   writeList(TRIES_KEY, []);
@@ -368,7 +368,7 @@ function followTries(): void {
     rerun("value");
   });
 }
-/** After a tick (his handler has saved every tick already): the one name pressed goes in or out of the tries, so a pull
+/** After a tick (Riley's handler has saved every tick already): the one name pressed goes in or out of the tries, so a pull
  *  tried in another tab since stays. */
 function afterTick(name: string, on: boolean): void {
   const account = accountSet();
@@ -382,7 +382,7 @@ function afterTick(name: string, on: boolean): void {
   leftOut = source.kind === "account" ? source.out : [];
   publishOwned(source);
 }
-/** After his Reset Account (his key is gone, his default on screen). */
+/** After Riley's Reset Account (its key is gone, its default on screen). */
 function afterReset(): void {
   if (!accountSet()) { publishOwned({ kind: "none" }); return; }
   leftOut = [];
@@ -431,7 +431,7 @@ function onLinkClick(e: MouseEvent): void {
   e.preventDefault();
   void router.push(to);
 }
-/* ------------------------------------------------- the page's controls (RileyPageHost.vue), pressed through his own */
+/* ------------------------------------------------- the page's controls (RileyPageHost.vue), pressed through Riley's own */
 /** `freeS2`: his free 5-stars everyone runs from S2 (`Rarity.FreeS2`, Jianxin today), the line's exception besides 4-stars. */
 export interface CostState { cost: string; hasAccount: boolean; freeS2: string[]; mode: "dpr" | "dps"; matrix: boolean }
 let costListener: ((s: CostState) => void) | null = null;
@@ -447,7 +447,7 @@ function publishCost(): void {
 }
 function onCostChange(e: Event): void {
   const id = (e.target as Element).id;
-  if (id === "cost" && current === "value") keepTicks(); // his solve reads them when it ends
+  if (id === "cost" && current === "value") keepTicks(); // Riley's solve reads them when it ends
   if (id === "cost") publishCost();
   if (id === "cost") void syncRouter(); // (his Matrix switch is a click since 87afee7: buildRoot's click listener)
 }
@@ -462,7 +462,7 @@ async function syncRouter(): Promise<void> {
 }
 /** The Team Cost picked before My account, for the way back to Riley's tiers; `s0r1`, Riley's default, before any. */
 let lastTier = "s0r1";
-/** His Team Cost select set to `cost`, his own change handler run, and the choice kept for the three pages. */
+/** Riley's Team Cost select set to `cost`, its own change handler run, and the choice kept for the three pages. */
 function chooseCost(cost: string): void {
   const select = current && pages.get(current)?.app.querySelector<HTMLSelectElement>("#cost");
   if (!select || !shared || cost === shared.model.filters.cost) return;
@@ -481,7 +481,7 @@ export function chooseTier(code: string): void {
   const cost = Object.keys(COST_CODE).find((c) => COST_CODE[c] === code);
   if (cost) chooseCost(cost);
 }
-/** The Tier list's figure and its Matrix Buffs: the half of his switch that says so, pressed. */
+/** The Tier list's figure and its Matrix Buffs: the half of Riley's switch that says so, pressed. */
 export function chooseNumbers(mode: "dpr" | "dps"): void {
   if (rileyTeamMode.value !== mode) pages.get("tierlist")?.app.querySelector<HTMLElement>(`[data-mode="${mode}"]`)?.click();
 }

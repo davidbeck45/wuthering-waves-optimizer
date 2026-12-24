@@ -57,7 +57,7 @@ describe("Team rankings fits a 1440 px window", () => {
     });
   });
 
-  // batch 36: at My account the table stood 1,156 px wide on a page of 1,328 (his tiers' narrower one at 1,200 px here). His fitSide() has to find its Settings box a place beside
+  // batch 36: at My account the table stood 1,156 px wide on a page of 1,328 (Riley's tiers' narrower one at 1,200 px here). Its fitSide() has to find its Settings box a place beside
   // the table again when the window grows, and above it when it shrinks
   it("fills the page's width under its Settings box, and stands beside it when the window is made wider", () => {
     const edges = (stacked: boolean): void => {
@@ -217,7 +217,7 @@ describe("Team rankings on a page the table is too wide for", () => {
     whole();
   });
 
-  // his scroll window keeps about a hundred rows; the whole list was drawn when the columns changed under a rule written
+  // Riley's scroll window keeps about a hundred rows; the whole list was drawn when the columns changed under a rule written
   // for the table before (rankings/controller.ts `ruledColumns`), two teams to a line, a weapon far below among them
   it("a column that opens or shuts draws the rows around the screen, not the whole list", () => {
     cy.viewport(820, 1180);

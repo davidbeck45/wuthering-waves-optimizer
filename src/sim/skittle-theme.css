@@ -637,7 +637,7 @@ html[data-theme] .pop .c.member {
     width: 24px;
     height: 24px;
   }
-  .skittle-root .wt-import__opt { min-height: 44px; } /* his text size: at 0.875rem the tick's words pushed Import team to a second line at 412 px */
+  .skittle-root .wt-import__opt { min-height: 44px; } /* Riley's text size: at 0.875rem the tick's words pushed Import team to a second line at 412 px */
   /* the tabs keep his text size: at the phone's 130 % four of them no longer fit the row, which does not scroll */
   .skittle-root .rtab {
     min-height: 44px;
@@ -655,7 +655,7 @@ html[data-theme] .pop .c.member {
   .skittle-root .rtabs > .rtab { padding: 0 6px; }
 }
 
-/* rankings-09 / a11y-07: his table headings ("Slot 3", "Weapon", "Personal", "% of top", Roster value's "Not owned", a team
+/* rankings-09 / a11y-07: Riley's table headings ("Slot 3", "Weapon", "Personal", "% of top", Roster value's "Not owned", a team
    page's "Resonator") were in --dim, 4.2 to 4.5:1 on gruvbox, nord and pastel: --ink-2 reads at AA on every theme.
    A heading that names a member keeps the member's colour. */
 .skittle-root .trow.thead > .c:not(.mem):not([style*="--mem"]),

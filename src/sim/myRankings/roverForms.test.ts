@@ -191,9 +191,9 @@ it("a list of saved teams comes back as it is where the account plays every form
   const teams = [{ characterIds: ["RoverAeroFemale", "Mornye", null] }, { characterIds: ["Aemeath"] }];
   expect(teamsForAccount(teams, { RoverAeroFemale: built })).toBe(teams);
   expect(teamsForAccount(teams, {})).toBe(teams);
-  const his = teamsForAccount(teams, { RoverAeroMale: built });
-  expect(his.map((t) => t.characterIds)).toEqual([["RoverAeroMale", "Mornye", null], ["Aemeath"]]);
-  expect(his[1]).toBe(teams[1]);
+  const own = teamsForAccount(teams, { RoverAeroMale: built });
+  expect(own.map((t) => t.characterIds)).toEqual([["RoverAeroMale", "Mornye", null], ["Aemeath"]]);
+  expect(own[1]).toBe(teams[1]);
   expect(teamsForAccount(null, {})).toEqual([]);
 });
 

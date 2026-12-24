@@ -22,7 +22,7 @@ export interface RileyToolEngine {
   teams(): Promise<RileyTeamInfo[]>;
   /** his keys for a composition (app character keys, any order): every loadout variant of those three */
   teamKeysFor(characterIds: Array<string | null>): Promise<string[]>;
-  /** the best `mine` row per key ("mine" = the account's substats on the engine's own sets, "high" = his High Invest spread) */
+  /** the best `mine` row per key ("mine" = the account's substats on the engine's own sets, "high" = wuwa_calc's High Invest spread) */
   solveMine(teamKeys: string[], opts?: { subs?: SubsMode }): Promise<MineSolve[]>;
   /** the traced run on these picks (null: the best `mine` row) */
   /** the solves with their `worn` rows: the teams on the gear the account wears, as every page that says "your echoes" */

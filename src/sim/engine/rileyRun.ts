@@ -141,25 +141,25 @@ export interface RunMember {
   pick: RileyPick;
 }
 
-/** One solved row of a team: his picks, what they deal and what each member wore. */
+/** One solved row of a team: wuwa_calc's picks, what they deal and what each member wore. */
 export interface SolvedRow {
-  /** his row key (team key + per-member combo keys) — what `model.rowFromKey` / a `#team=` link reads */
+  /** wuwa_calc's row key (team key + per-member combo keys) — what `model.rowFromKey` / a `#team=` link reads */
   rowKey: string;
   picks: RileyPick[];
-  /** team DPS (damage per second since his 7bcbb24 — compare with the app's DPS only) */
+  /** team DPS (damage per second since wuwa_calc 7bcbb24 — compare with the app's DPS only) */
   total: number;
   /** DPS per report slot: each member, plus "Tune Break" */
   bySlot: Record<string, number>;
   seconds: number;
-  /** his Team Avg DPR, the figure his table ranks by and his Value page packs (page/roster.ts `dprOf`): the fight's
+  /** wuwa_calc's Team Avg DPR, the figure its table ranks by and its Value page packs (page/roster.ts `dprOf`): the fight's
    *  rotations' damage, averaged and floored. 0 where the score carries no rotation; absent on a solve made before
    *  the seam kept it (2026-12-02) */
   dpr?: number;
   members: RunMember[];
-  /** his `RowScore.warning` on this row (`RunLite.warning`): the figures stand, the rotation cannot be played as
+  /** wuwa_calc's `RowScore.warning` on this row (`RunLite.warning`): the figures stand, the rotation cannot be played as
    *  listed. Absent when the row has none */
   warning?: string;
-  /** where `warning` is his Energy one but the bar fills and only the kit's own floor is missed (`EnergyFloor`) */
+  /** where `warning` is wuwa_calc's Energy one but the bar fills and only the kit's own floor is missed (`EnergyFloor`) */
   warningFloor?: EnergyFloor;
 }
 

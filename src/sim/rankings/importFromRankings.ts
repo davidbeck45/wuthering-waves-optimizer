@@ -225,7 +225,7 @@ export async function prepareTeamImport(mods: EngineMods, traced: any): Promise<
   return prepareTracedTeam(readTracedRun(mods, traced), mods.subs ?? mods.model?.filters?.subs);
 }
 
-/** A character the app has not released (Suoming until Ryan's #655, 2026-10-24: her folder loaded, her registry entry was
+/** A character the app has not released (Suoming until Ryan's #655, 2026-10-24: the folder loaded, the registry entry was
  *  commented out) would land in a team the app cannot pick for. Names nobody: an unreleased resonator is not said on any
  *  page (the seam's skip reads the same, rileyRun.ts UNRELEASED_MESSAGE). */
 function refuseUnreleased(keys: string[]): void {

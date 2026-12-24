@@ -68,7 +68,7 @@ describe("Riley's filter column stacked above the table (Wuthering Tools+)", () 
     });
   });
 
-  it("the Tier list and Roster value: the controls stand in one row over a table as wide as the page, his boxes away", () => {
+  it("the Tier list and Roster value: the controls stand in one row over a table as wide as the page, Riley's boxes away", () => {
     for (const [path, width] of [["/tier-list?view=table", 820], ["/roster-value", 820], ["/roster-value", 1440]] as const) {
       cy.viewport(width, 900);
       cy.visit(path);

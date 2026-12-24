@@ -1,7 +1,7 @@
 // Wuthering Tools+ — the energy check's engine side: measure a composition (three app characters) with Riley's engine at
 // the player's own account, through whichever seam front door is handed in — `rileyClient()` in the browser (the solver
 // worker), `rileyHeadless()` on the CLI and in tests. Every loadout variant of the composition his list has is solved at
-// `mine` and run on the gear worn (`wornOf`), the one the player plays (`wornBestOf`) is run traced on it, and the run is reduced to `TeamEnergy` (energyNeed.ts). Teams his list doesn't
+// `mine` and run on the gear worn (`wornOf`), the one the player plays (`wornBestOf`) is run traced on it, and the run is reduced to `TeamEnergy` (energyNeed.ts). Teams its list doesn't
 // have, teams with an unreleased member and teams with no build at the account's state come back as `notMeasured`
 // with a reason — never a fallback formula (the community outro rule is licence-encumbered; a guess is worse than
 // "not measured"). Also: the "have" per team slot (the build the team really runs) and the account-wide summaries.

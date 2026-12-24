@@ -133,7 +133,7 @@ describe("tools on Riley's engine", () => {
     expect(r.path).toBe("/rotation#chars=Aemeath,Mornye,Lynae"); // the page runs the three on the gear worn, as the card
     // who the loop starts over with, also where the fight closes on the last Outro (Riley's 211d7d0)
     expect(r.then).toMatch(/^(Aemeath|Mornye|Lynae) again: the loop starts over$/);
-    // a row of his list by its key: the tools read it as that composition
+    // a row of wuwa_calc's list by its key: the tools read it as that composition
     const byKey = await call("team_rotation", { team: r.wuwaCalcTeam });
     expect(byKey.wuwaCalcTeam).toBe(r.wuwaCalcTeam);
     expect(byKey.team).toBe(r.team);

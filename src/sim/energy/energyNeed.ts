@@ -242,7 +242,7 @@ export const TEAM_ENERGY_VERSION = 2;
 
 export interface TeamEnergy {
   v: typeof TEAM_ENERGY_VERSION;
-  /** the variant the player's gear plays (`wornBestOf`), his row key */
+  /** the variant the player's gear plays (`wornBestOf`), wuwa_calc's row key */
   teamKey: string;
   rowKey: string;
   /** how many of his loadout variants of this composition were solved */
