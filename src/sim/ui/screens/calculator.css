@@ -568,3 +568,12 @@ html[data-theme-style="light"] .command-bar .text-amber-400 {
     gap: 0.75rem;
   }
 }
+
+/* shell-05 (batch 36): the headline damage, the rotations and every stat. Ryan's numbers are in the browser's monospace font (Courier on a desktop), beside labels in the site's own font; the
+   Tools+ pages draw theirs in the text font with digits of one width (base.css). The same here. */
+.calculations .font-mono,
+.command-bar .font-mono,
+.command-sheet .font-mono {
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+}

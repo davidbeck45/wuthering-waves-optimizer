@@ -263,3 +263,10 @@
     background: none;
   }
 }
+
+/* shell-05 (batch 36): the substats. Ryan's numbers are in the browser's monospace font (Courier on a desktop), beside labels in the site's own font; the
+   Tools+ pages draw theirs in the text font with digits of one width (base.css). The same here. */
+.inventory__content .font-mono {
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+}
