@@ -53,7 +53,7 @@
 
       <section v-if="rank?.best" class="dr__section">
         <h3 class="dr__h3">Best rotation</h3>
-        <PresetNameLabel :name="rank.best.name" :source="rank.best.source" :owned="owned" :max-chips="4" />
+        <p class="dr__rotation" :title="rank.best.name">{{ rotationLine(rank.best.name, rank.best.source, owned) }}</p>
         <p class="dr__note">{{ rank.rotationsEvaluated }} rotation{{ rank.rotationsEvaluated === 1 ? "" : "s" }} tried on this build · enemy level 100, 20% RES, no stacks on it</p>
         <WhyNumberButton class="dr__why" :character-id="rank.id" :rotation-name="rank.best.name" />
       </section>
@@ -215,6 +215,7 @@ import { useOwnEnemyNotes } from "./useOwnEnemyNotes";
 import { readHistory } from "../buildHistory/history";
 import { labelText, whenText } from "../buildHistory/view";
 import type { RosterCard } from "./accountView";
+import { rotationLine } from "./rotationWords";
 import type { CharacterRank, TeamRank } from "../myRankings/rankRoster";
 import { pinSection } from "./pinSection";
 import { isRosterCharacter } from "../display/names";
@@ -456,6 +457,11 @@ function onBackdrop(event: MouseEvent): void {
   border-radius: 9999px;
   font-size: 0.65rem;
   background: oklch(var(--bc) / 0.08);
+}
+.dr__rotation {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }
 .dr__note {
   font-size: 0.72rem;

@@ -7,7 +7,8 @@ import { dedupeTeams, type TeamRow } from "../myRankings/rows";
 import { MIN_GAIN, type InvestItem } from "./investPlan";
 import { buildScoreOf, equippedEchoCount, type BuildScore } from "./buildScore";
 import { characterDisplayName, characterMeta } from "../display/names";
-import { parsePresetName } from "../presets/presetName";
+
+export { presetMadeFor, rotationBasis } from "./rotationWords";
 
 export type BuildStatus = "built" | "partial" | "no-echoes" | "no-weapon";
 
@@ -274,20 +275,5 @@ export function teamsSubLine(fieldable: number | null, savedFieldable: number): 
   return `${fieldable} rotation${fieldable === 1 ? "" : "s"}, ${savedFieldable} saved`;
 }
 
-/** What a ready-made rotation was written for, in words: "main DPS S6R1, supports S0R1". Those are the preset's
- *  sequences and ranks, not the player's, so a page never shows them bare beside a figure of the player's builds. */
-export function presetMadeFor(name: string | null | undefined): string {
-  return parsePresetName(name)
-    .chips.filter((c) => c.kind === "own" || c.kind === "dps" || c.kind === "team" || c.kind === "tier")
-    .map((c) => c.label)
-    .join(", ");
-}
-
 /** The player's own sequence and weapon rank: "S6 R5"; "" for someone the account does not hold. */
 export const ownBuildText = (card: Pick<RosterCard, "owned" | "sequence" | "refinement"> | null | undefined): string => (card?.owned ? `S${card.sequence} R${card.refinement}` : "");
-
-/** Whose rotation a ranked team's figure plays, in words. The best team is often one of the stock rotations on the
- *  player's builds, and Teams shows the same three on their saved rotation, at another figure (batch 30: 9.73M here,
- *  9.46M there). */
-export const rotationBasis = (source: "yours" | "curated" | "wuwa_calc" | undefined): string =>
-  source === "yours" ? "your saved team's rotation" : source === "curated" ? "a ready-made rotation" : "a wuwa_calc rotation";

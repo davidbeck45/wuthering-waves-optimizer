@@ -81,8 +81,8 @@ describe("build history", () => {
     cy.get("[data-test-build-history-from] option:selected").should("contain.text", "Saved by you");
     cy.get("[data-test-build-history-to]").should("have.value", "now");
     cy.get("[data-test-build-history-diff-gear]").should("contain.text", "Weapon: Defier's Thorn R1 → Defier's Thorn R5").and("contain.text", "Same sequence");
-    cy.get("[data-test-build-history-slot]").eq(2).should("have.attr", "data-slot-status", "changed");
-    cy.get('[data-test-build-history-slot][data-slot-status="same"]').should("have.length", 4);
+    cy.get("[data-test-build-history-slot]").should("have.length", 1).and("have.attr", "data-slot-status", "changed").and("contain.text", "Slot 3");
+    cy.get("[data-test-build-history-slots-same]").should("contain.text", "The other 4 slots are the same");
     cy.get("[data-test-build-history-stat]", { timeout: 30000 }).should("have.length.at.least", 6);
     cy.get('[data-test-build-history-stat][data-stat="ATK_FLAT"]').should("have.class", "bh-stats__changed");
     // a changed percentage stat says its change is in percentage points; a flat stat stays a plain number
