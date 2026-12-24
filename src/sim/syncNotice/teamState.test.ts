@@ -7,7 +7,7 @@ import { WUWA_CALC_COMMIT } from "../engine/engineCommit";
 import { isWuwaCalcTeam as syncTouches } from "../rankings/syncTeams";
 import { loadWuwaCalcTeamPresets } from "../presets";
 import { contentHash } from "./teamOrigin";
-import { accountMovesOf, accountStampOf, isEdited, keptTeams, stampOrigin, teamStateOf } from "./teamState";
+import { accountMoved, accountMovesOf, accountStampOf, isEdited, keptTeams, stampOrigin, teamStateOf } from "./teamState";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const at = (sequence: number, weapon = "EverbrightPolestar", refinement = 1): any => ({
@@ -70,6 +70,28 @@ describe("a saved team's state", () => {
     expect(teamStateOf(t, { ...account(), Aemeath: at(0) })).toBe("current");
   });
 
+  it("is judged by the build it plays: the open one says nothing about a team pinned to another", () => {
+    const open = at(1);
+    const two = (pinned: any): any => ({ ...account(), Aemeath: { ...open, activeBuildId: "try", builds: [{ id: "main", name: "Main", ...pinned }, { id: "try", name: "S1 try" }] } });
+    const t = read({ buildIds: ["main", null, null] }, two(at(6)));
+    expect(t.accountStamp).toContain("Aemeath:6:");
+    expect(teamStateOf(t, two(at(6)))).toBe("current");
+    expect(teamStateOf({ ...t, buildIds: [null, null, null] }, two(at(6))), "without the pin it plays the open one").toBe("behind-account");
+    expect(teamStateOf(t, two(at(5)))).toBe("behind-account");
+    expect(accountMovesOf([t], two(at(5)))).toEqual([{ name: "Aemeath", text: "is S5 now" }]);
+  });
+
+  it("a stamp from the first day, off the open builds: it holds while it fits either, and else nobody can say", () => {
+    const first = (t: any): any => ({ ...t, accountStamp: t.accountStamp.replace(/^2\|/, "") });
+    const two = (open: any): any => ({ ...account(), Aemeath: { ...open, activeBuildId: "try", builds: [{ id: "main", name: "Main", ...at(6) }, { id: "try", name: "S1 try" }] } });
+    const t = first(read({}, two(at(1)))); // written off the open S1 build
+    const pinned = { ...t, buildIds: ["main", null, null] };
+    expect([teamStateOf(t, two(at(1))), teamStateOf(pinned, two(at(1)))]).toEqual(["current", "current"]);
+    // S6 for a resonator who stood at S1 was the reader's fault, not a change of the account
+    expect([teamStateOf(pinned, two(at(2))), accountMoved(pinned, two(at(2)))]).toEqual(["unknown", "unsure"]);
+    expect(teamStateOf(first(read({}, account())), { ...account(), Aemeath: at(1) })).toBe("unknown");
+  });
+
   it("says what moved, each resonator once", () => {
     const now = { ...account(), Aemeath: at(5), Lynae: at(2, "SpectrumBlaster", 3), Mornye: { ...at(0), weapon: null } };
     expect(accountMovesOf([read(), read({ id: "u" })], now)).toEqual([
@@ -81,8 +103,8 @@ describe("a saved team's state", () => {
 
   it("reads a Rover the same in either form", () => {
     const f = { RoverHavoc: at(6) }, m = { RoverHavocMale: at(6) };
-    expect(accountStampOf(["RoverHavoc"], f)).toMatch(/:6:/);
-    expect(accountStampOf(["RoverHavoc"], m).split(":")[0]).toBe(accountStampOf(["RoverHavoc"], f).split(":")[0]);
+    expect(accountStampOf({ characterIds: ["RoverHavoc"] }, f)).toMatch(/:6:/);
+    expect(accountStampOf({ characterIds: ["RoverHavoc"] }, m).split(":")[0]).toBe(accountStampOf({ characterIds: ["RoverHavoc"] }, f).split(":")[0]);
   });
 
   it("sorts the saved teams by where they stand", () => {

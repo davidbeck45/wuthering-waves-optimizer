@@ -10,14 +10,15 @@
 import { computed, ref, shallowRef, watch } from "vue";
 import { useCharacterStore } from "../../stores/character";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
-import { isBetaOn } from "../beta/useBeta";
+import { isBetaOn, isBetaStillOn } from "../beta/useBeta";
 import { WUWA_CALC_COMMIT } from "../engine/engineCommit";
 import type { SyncTeamReport, TeamLike } from "../rankings/syncTeams";
 import { accountMoveText } from "../syncNotice/keptNotice";
 import { ENGINE_UPDATES, updateDayText } from "../syncNotice/syncNotice";
 import { contentHash } from "../syncNotice/teamOrigin";
 import { syncState } from "../syncNotice/syncState";
-import { accountStampOf, keptTeams, type StampedTeam, type TeamState } from "../syncNotice/teamState";
+import { accountMoved, accountStampOf, keptTeams, type StampedTeam, type TeamState } from "../syncNotice/teamState";
+import { holdTeams } from "./hold";
 import { changedHistory, history, readHistory, refreshHistory, saveHistory, withChange, HISTORY_KEY, type FollowHistory } from "./history";
 import { openTeamIds } from "./openTeams";
 import type { SyncClient } from "./runSync";
@@ -30,24 +31,31 @@ const store = (): { teams: TeamLike[] } => useTeamRotationsStore() as never;
 const characters = (): Record<string, any> => useCharacterStore().characters as Record<string, any>;
 
 /** The state a team is tried at; the same again is not worth a second try. */
-export const triedAt = (team: StampedTeam, chars: Record<string, any>): string => `${WUWA_CALC_COMMIT}|${accountStampOf(team.characterIds, chars)}`;
+export const triedAt = (team: StampedTeam, chars: Record<string, any>): string => `${WUWA_CALC_COMMIT}|${accountStampOf(team, chars)}`;
 
-/** Not the player's account so far, or not known to be: from before the stamps, from a file, or read at another tier (a
- *  stock team, a row of the S6 table) and now behind the engine: following would turn it into the account's own. */
-const needsAWord = (t: StampedTeam, state: TeamState): boolean => state !== "edited" && (!t.generatedAs || Boolean(t.fromFile) || (!t.accountStamp && state === "behind-engine"));
+/** Not the player's account so far, or not known to be: from before the stamps, with a stamp that can't be compared, from a
+ *  file, or read at another tier (a stock team, a row of the S6 table) and now behind the engine: following would turn it
+ *  into the account's own. */
+const needsAWord = (t: StampedTeam, state: TeamState, chars: Record<string, any>): boolean =>
+  state !== "edited" && (!t.generatedAs || Boolean(t.fromFile) || (!t.accountStamp && state === "behind-engine") || accountMoved(t, chars) === "unsure");
 
 /** The teams to bring up to date now, by themselves. */
 export function followable(teams: readonly StampedTeam[], chars: Record<string, any>, rec: FollowHistory): StampedTeam[] {
   const kept = keptTeams(teams, chars);
   return kept.teams
-    .filter(({ team, state }) => (state === "behind-engine" || state === "behind-account") && !needsAWord(team, state) && !rec.teams[team.id]?.held && rec.teams[team.id]?.tried !== triedAt(team, chars))
+    .filter(({ team, state }) => (state === "behind-engine" || state === "behind-account") && !needsAWord(team, state, chars) && !team.held && rec.teams[team.id]?.tried !== triedAt(team, chars))
     .map(({ team }) => team);
 }
+
+/** Answers the browser could not keep, or could not carry out: "no" holds for this visit, "later" until the next page that
+ *  lists teams. Nothing more is said of these teams meanwhile: whatever is offered would fail for the same reason. */
+const answered = shallowRef<ReadonlyMap<string, "no" | "later">>(new Map());
+const remember = (ids: readonly string[], as: "no" | "later"): void => void (answered.value = new Map([...answered.value, ...ids.map((id) => [id, as] as const)]));
 
 /** The teams to ask about, once: saved before the stamps, from a file, or another tier's. */
 export function toAskAbout(teams: readonly StampedTeam[], chars: Record<string, any>, rec: FollowHistory): StampedTeam[] {
   const asked = new Set(rec.asked);
-  return keptTeams(teams, chars).teams.filter(({ team, state }) => needsAWord(team, state) && !asked.has(team.id)).map(({ team }) => team);
+  return keptTeams(teams, chars).teams.filter(({ team, state }) => needsAWord(team, state, chars) && !team.held && !asked.has(team.id) && !answered.value.has(team.id)).map(({ team }) => team);
 }
 
 /** Teams this visit could not bring up to date, as "id@state": no room in the browser, or no engine. The next page that
@@ -59,12 +67,21 @@ const stateKey = (t: StampedTeam, chars: Record<string, any>): string => `${t.id
  *  were undone. One that could not be brought up to date is not among them. */
 export function takenCareOf(teams: readonly StampedTeam[], chars: Record<string, any>, rec: FollowHistory): Set<string> {
   const follows = followable(teams, chars, rec).filter((t) => !couldNot.value.has(stateKey(t, chars)));
-  return new Set([...follows, ...toAskAbout(teams, chars, rec)].map((t) => t.id).concat(Object.keys(rec.teams).filter((id) => rec.teams[id]!.held)));
+  return new Set([...follows, ...toAskAbout(teams, chars, rec)].map((t) => t.id).concat([...answered.value.keys()], teams.filter((t) => t.held === "undone").map((t) => t.id)));
 }
 
-/** What the last pass did, said once on the next page that lists teams. */
-export const followed = shallowRef<{ ids: string[] } | null>(null);
+/** What the last pass did, said once on the next page that lists teams: which teams, why each, and those that did not come
+ *  out, each with its reason. */
+export const followed = shallowRef<{ ids: string[]; causes: string[]; left: LeftOut[] } | null>(null);
 export const following = ref(false);
+export interface LeftOut {
+  id: string;
+  why: string;
+  /** it will not come out at this engine and account; without it, it only did not work out this time */
+  final?: true;
+}
+/** the teams the last pass was given and did not bring up to date */
+let left: LeftOut[] = [];
 
 /** "3 actions changed, rotation 24.5 s to 26.1 s, enemy settings changed" */
 export function movedText(row: SyncTeamReport): string {
@@ -83,6 +100,13 @@ const causeOf = (team: StampedTeam, state: TeamState, chars: Record<string, any>
   return `Team rankings' update${day ? ` of ${updateDayText(day)}` : ""}`;
 };
 
+const OPEN = "open in another tab of this browser";
+
+/** Why a pass wrote nothing at all: no room for the way back, wuwa_calc did not start, or another sync was at it, in another
+ *  tab or by hand. */
+type Stuck = "full" | "engine" | "busy";
+export const stuck = ref<Stuck | null>(null);
+
 const existing = (): Set<string> => new Set(store().teams.map((t) => t.id));
 
 /** the last pass left a team out because it was open somewhere: it has its turn once it is closed */
@@ -90,14 +114,22 @@ let leftOpen = false;
 
 /** One pass over these teams (default: every team that follows). Resolves to the ids it rewrote. */
 export async function followNow(options: { ids?: readonly string[]; client?: SyncClient; signal?: AbortSignal } = {}): Promise<string[]> {
-  if (!isBetaOn("followTeams") || following.value || syncState.syncing.value || syncState.question.value) return [];
+  if (!isBetaStillOn("followTeams")) return [];
+  if (following.value || syncState.syncing.value || syncState.question.value) {
+    stuck.value = "busy";
+    return [];
+  }
   following.value = true;
   leftOpen = false;
   const stop = new AbortController();
   syncState.stopFollowing.value = () => stop.abort();
   const signal = options.signal ? AbortSignal.any([options.signal, stop.signal]) : stop.signal;
   let trying: string[] = [];
-  const gaveUp = (): void => void (couldNot.value = new Set([...couldNot.value, ...trying]));
+  left = [];
+  const gaveUp = (why: Stuck): void => {
+    stuck.value = why;
+    couldNot.value = new Set([...couldNot.value, ...trying]);
+  };
   try {
     // the teams that are open are looked up before the work, and again right before the write
     const shut = await openTeamIds();
@@ -107,6 +139,7 @@ export async function followNow(options: { ids?: readonly string[]; client?: Syn
     const due = new Set(followable(store().teams as StampedTeam[], chars, readHistory()).map((t) => t.id));
     leftOpen = [...due].some((id) => shut.has(id));
     const doing = list.filter(({ team, state }) => (asked ? asked.has(team.id) && state !== "edited" : due.has(team.id)));
+    left = (options.ids ?? []).filter((id) => shut.has(id)).map((id) => ({ id, why: OPEN }));
     if (!doing.length) return [];
     const causes = new Map(doing.map(({ team, state }) => [team.id, causeOf(team, state, chars)]));
     const tried = new Map(doing.map(({ team }) => [team.id, triedAt(team, chars)]));
@@ -115,17 +148,20 @@ export async function followNow(options: { ids?: readonly string[]; client?: Syn
     return await oneAtATime(async () => {
       const staged = await stageTeams({ ids: [...causes.keys()], subs: "mine", signal, client: options.client });
       const openNow = await openTeamIds();
-      if (signal.aborted || !isBetaOn("followTeams")) return [];
+      if (signal.aborted) stuck.value = "busy";
+      if (signal.aborted || !isBetaStillOn("followTeams")) return [];
       // a team opened meanwhile is left for the next pass
       leftOpen ||= staged.report.teams.some((r) => openNow.has(r.id));
+      left.push(...staged.report.teams.filter((r) => openNow.has(r.id)).map((r) => ({ id: r.id, why: OPEN })));
       staged.report.teams = staged.report.teams.filter((r) => !openNow.has(r.id));
       const at = Date.now();
       const was = new Map(staged.before.map((t) => [t.id, t as any]));
       for (const t of staged.after as any[]) if (t.syncedAt && t.syncedAt !== was.get(t.id)?.syncedAt) t.followedAt = t.syncedAt;
       const raw = readHistory();
       let changed: string[] = [];
+      let report = staged.report;
       try {
-        await commitStaged(staged, (writing) => {
+        report = await commitStaged(staged, (writing) => {
           const moved = writing.filter((w) => (w.after as any).followedAt && (w.after as any).followedAt !== (w.before as any).followedAt);
           changed = moved.map((w) => w.after.id);
           if (!moved.length) return;
@@ -138,7 +174,7 @@ export async function followNow(options: { ids?: readonly string[]; client?: Syn
         });
       } catch {
         if (changed.length) saveHistory(raw);
-        gaveUp();
+        gaveUp("full");
         return [];
       }
       // a team that did not come out is not tried again at this engine and account: the notice says it is behind
@@ -147,13 +183,17 @@ export async function followNow(options: { ids?: readonly string[]; client?: Syn
       if (failed.length) saveHistory(changedHistory(readHistory(), existing(), (teams) => {
         for (const r of failed) teams[r.id] = { ...(teams[r.id] ?? { changes: [] }), tried: tried.get(r.id)! };
       }));
+      const never = new Set(failed.map((r) => r.id));
+      left.push(...report.teams.filter((r) => r.status === "failed" || r.status === "skipped").map((r) => ({ id: r.id, why: r.reason ?? "it could not be read", ...(never.has(r.id) ? { final: true as const } : {}) })));
+      stuck.value = null;
       couldNot.value = new Set([...couldNot.value].filter((k) => !trying.includes(k)));
-      if (changed.length) followed.value = { ids: changed };
+      if (changed.length) followed.value = { ids: changed, causes: changed.map((id) => causes.get(id)!), left };
       return changed;
     });
   } catch (err) {
     // no engine, another tab at it, or a sync by hand: the teams stay as they were
-    if (!signal.aborted && (err as Error)?.name !== "SyncBusy") gaveUp();
+    if (signal.aborted || (err as Error)?.name === "SyncBusy") stuck.value = "busy";
+    else gaveUp("engine");
     return [];
   } finally {
     following.value = false;
@@ -161,12 +201,30 @@ export async function followNow(options: { ids?: readonly string[]; client?: Syn
   }
 }
 
+/** What became of an answer. "full": the browser would not keep it. */
+export type AskAnswer = { done: string[]; left: LeftOut[]; stuck: Stuck | null };
+
 /** The player's answer about teams from before the stamps or from a file. */
-export async function answerAsk(ids: readonly string[], yes: boolean, client?: SyncClient): Promise<string[]> {
-  if (!isBetaOn("followTeams")) return [];
-  const rec = readHistory();
-  saveHistory({ ...changedHistory(rec, existing(), () => {}), asked: [...new Set([...rec.asked, ...ids])] });
-  return yes ? followNow({ ids, client }) : [];
+export async function answerAsk(ids: readonly string[], yes: boolean, client?: SyncClient): Promise<AskAnswer> {
+  if (!isBetaStillOn("followTeams")) return { done: [], left: [], stuck: null };
+  if (!yes) {
+    if (await holdTeams(ids, "no")) return { done: [], left: [], stuck: null };
+    remember(ids, "no");
+    return { done: [], left: [], stuck: "full" };
+  }
+  // a pass by itself may be at it: the answer has its turn after that
+  if (following.value) await new Promise<void>((resolve) => watch(following, (now) => !now && resolve(), { once: true, flush: "sync" }));
+  stuck.value = null;
+  const done = await followNow({ ids, client });
+  // those that did not come out are not asked about again; what only did not work out this time is, on the next page
+  const failed = left.filter((l) => l.final).map((l) => l.id);
+  if (failed.length) {
+    const rec = readHistory();
+    saveHistory({ ...changedHistory(rec, existing(), () => {}), asked: [...new Set([...rec.asked, ...failed])] });
+  }
+  const isWritten = (id: string): boolean => Boolean((store().teams as StampedTeam[]).find((t) => t.id === id)?.generatedAs);
+  remember(ids.filter((id) => !done.includes(id) && !failed.includes(id) && !isWritten(id)), "later");
+  return { done, left, stuck: stuck.value };
 }
 
 export type UndoAnswer = "undone" | "gone" | "edited" | "full";
@@ -181,6 +239,7 @@ export async function undoFollow(id: string): Promise<UndoAnswer> {
  *  the browser is idle and the tab in view. */
 export function keepFollowing(client?: SyncClient): () => void {
   refreshHistory();
+  if ([...answered.value.values()].includes("later")) answered.value = new Map([...answered.value].filter(([, as]) => as === "no"));
   let timer: ReturnType<typeof setTimeout> | undefined;
   let idle: number | undefined;
   let stopped = false;

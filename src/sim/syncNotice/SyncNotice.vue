@@ -18,15 +18,12 @@
 // with its other notices (AccountView.vue) and as one quiet line in the engine's row on /teams (TeamListEngineNote.vue).
 // Its button does the sync here, with the question and the Undo of the one on /rankings (rankings/syncMyTeams.ts, loaded
 // on the press); then the line says what came of it. Hide keeps it away until something else falls behind.
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
 import { storeToRefs } from "pinia";
 import { useCharacterStore } from "../../stores/character";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
 import { useToast } from "../../composables/useToast";
 import { useBeta } from "../beta/useBeta";
-import { takenCareOf } from "../followTeams/follow";
-import FollowTeams from "../followTeams/FollowTeams.vue";
-import { history } from "../followTeams/history";
 import Notice from "../ui/Notice.vue";
 import { keptNotice, markHandledNow } from "./keptNotice";
 import SyncNoticeActions from "./SyncNoticeActions.vue";
@@ -47,9 +44,22 @@ const handled = ref<string | null>(readHandled());
 const { syncing, progress, report, syncError, undoRecord, undone } = syncState;
 /** "Saved teams keep up by themselves" (beta): the notice speaks only of what that leaves */
 const follows = useBeta("followTeams");
+/** its code, loaded only with the switch on; until it is here the notice waits, so it never speaks of a team that follows */
+const FollowTeams = defineAsyncComponent(() => import("../followTeams/FollowTeams.vue"));
+const following = shallowRef<{ takenCareOf: typeof import("../followTeams/follow").takenCareOf; history: typeof import("../followTeams/history").history } | "gone" | null>(null);
+watch(follows, async (on) => {
+  if (!on || (following.value && following.value !== "gone")) return;
+  try {
+    const [{ takenCareOf }, { history }] = await Promise.all([import("../followTeams/follow"), import("../followTeams/history")]);
+    following.value = { takenCareOf, history };
+  } catch {
+    following.value = "gone"; // could not be loaded: nothing follows on this visit
+  }
+}, { immediate: true });
 const spoken = computed(() => {
-  if (!follows.value) return teams.value;
-  const taken = takenCareOf(teams.value, characterStore.characters, history.value);
+  if (!follows.value || following.value === "gone") return teams.value;
+  if (!following.value) return [];
+  const taken = following.value.takenCareOf(teams.value, characterStore.characters, following.value.history.value);
   return teams.value.filter((t) => !taken.has(t.id));
 });
 const behind = computed(() => keptNotice(spoken.value, characterStore.characters, handled.value));

@@ -1,7 +1,7 @@
 <template>
   <section v-if="BETA_FEATURES.length" class="plus-beta" aria-labelledby="plus-beta-title" data-test-plus-beta>
     <h4 id="plus-beta-title" class="plus-section-title">Tools+ beta</h4>
-    <p class="plus-section-sub plus-beta__intro">Parts of Tools+ that work and may still change. Turn one off and the site is as it was.</p>
+    <p class="plus-section-sub plus-beta__intro">Parts of Tools+ that work and may still change. Turn one off and it stops.</p>
     <p v-if="betaPaused" class="plus-beta__paused" role="status" data-test-plus-beta-paused>Every beta feature is off for this visit, because the address says so. Load the site again without <code>beta=off</code> to use them.</p>
     <ul class="plus-beta__list">
       <li v-for="f in BETA_FEATURES" :id="`beta-${f.id}`" :key="f.id" class="plus-beta__card" :data-test-beta-card="f.id">

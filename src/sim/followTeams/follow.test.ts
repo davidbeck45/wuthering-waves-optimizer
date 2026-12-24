@@ -2,7 +2,8 @@
 // that nothing at all is written with the switch off.
 import { effectScope, nextTick, ref } from "vue";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { setBeta } from "../beta/useBeta";
+import { useSettingsStore } from "../../stores/settings";
+import { isBetaOn, setBeta } from "../beta/useBeta";
 import { WUWA_CALC_COMMIT } from "../engine/engineCommit";
 import { useConfirm } from "../../composables/useConfirm";
 import { syncMyTeams, undoLastSync } from "../rankings/syncMyTeams";
@@ -13,7 +14,7 @@ import { answerAsk, followable, followed, followNow, keepFollowing, movedText, S
 import { HISTORY_KEY, KEEP_CHANGES, readHistory } from "./history";
 import { holdOpenTeam } from "./openTeams";
 import { oneAtATime } from "./runSync";
-import { at, characterStore, fakeClient, held, openBrowser, preparedFor, savedTeam, teamStore } from "./testAccount";
+import { at, characterStore, fakeClient, held, nameOf, openBrowser, preparedFor, savedTeam, teamStore } from "./testAccount";
 
 let mark = "New";
 vi.mock("../rankings/importFromRankings", async (original) => ({
@@ -63,7 +64,7 @@ describe("with the switch off", () => {
     stop();
     vi.useRealTimers();
     expect(await followNow({ client: fakeClient() })).toEqual([]);
-    expect(await answerAsk(["old"], true, fakeClient())).toEqual([]);
+    expect((await answerAsk(["old"], true, fakeClient())).done).toEqual([]);
     expect(JSON.stringify(teamStore().teams)).toBe(teams);
     expect(all()).toBe(before);
     expect(localStorage.getItem(HISTORY_KEY)).toBeNull();
@@ -73,6 +74,26 @@ describe("with the switch off", () => {
     move("Aemeath", 3);
     expect(await followNow({ client: fakeClient(() => setBeta("followTeams", false)) })).toEqual([]);
     expect(keyOf("a")).toBe("Old");
+  });
+});
+
+describe("with the switch turned off in another tab", () => {
+  const stored = (isEnabled: boolean): void => localStorage.setItem("settings", JSON.stringify({ labs: { "plus:followTeams": { isEnabled } } }));
+  it("this one stops: before it starts, and right before it writes", async () => {
+    stored(true);
+    move("Aemeath", 3);
+    expect(await followNow({ client: fakeClient(() => stored(false)) })).toEqual([]);
+    expect([keyOf("a"), localStorage.getItem(HISTORY_KEY)]).toEqual(["Old", null]);
+    expect(isBetaOn("followTeams"), "and the page says so").toBe(false);
+    expect((useSettingsStore() as any).labs["plus:followTeams"].isEnabled, "this tab's next stored setting keeps it off").toBe(false);
+    setBeta("followTeams", true);
+    const client = fakeClient();
+    expect(await followNow({ client })).toEqual([]);
+    expect((await answerAsk(["a"], true, client)).done).toEqual([]);
+    expect(client.solves).toBe(0);
+    setBeta("followTeams", true); // on again, in this tab
+    stored(true);
+    expect(await followNow({ client })).toEqual(["a"]);
   });
 });
 
@@ -87,7 +108,7 @@ describe("a team that is behind follows", () => {
     expect(rec.changes).toMatchObject([{ cause: "Aemeath is S3 now", moved: "2 actions changed, rotation 20 s to 24 s" }]);
     expect(rec.before!.actions[0]!.key).toBe("Old");
     expect(rec.after).toBe(contentHash(byId("a")));
-    expect(followed.value).toEqual({ ids: ["a"] });
+    expect(followed.value).toEqual({ ids: ["a"], causes: ["Aemeath is S3 now"], left: [] });
     // done: nothing is due any more
     expect(await followNow({ client: fakeClient() })).toEqual([]);
   });
@@ -96,6 +117,22 @@ describe("a team that is behind follows", () => {
     byId("b").wuwaCalcCommit = "e95d4e6";
     expect(await followNow({ client: fakeClient() })).toEqual(["b"]);
     expect(readHistory().teams.b!.changes[0]!.cause).toMatch(/^Team rankings' update/);
+  });
+
+  it("a team pinned to a build follows that build: another one opened in the calculator is none of its business", async () => {
+    const pin = (sequence: number): void => characterStore().$patch((s: any) => void (s.characters.Aemeath = { ...at(1), activeBuildId: "try", builds: [{ id: "main", name: "Main", ...at(sequence) }, { id: "try", name: "S1 try" }] }));
+    byId("a").buildIds = ["main", null, null];
+    pin(6);
+    const client = fakeClient();
+    expect(await followNow({ client })).toEqual([]);
+    expect(keyOf("a")).toBe("Old");
+    // the build it plays moved, and so did a resonator of the other team: each is asked at its own builds
+    pin(5);
+    move("Chisa", 2);
+    expect(await followNow({ client })).toEqual(["a", "b"]);
+    expect(readHistory().teams.a!.changes[0]!.cause).toBe("Aemeath is S5 now");
+    expect(client.runs.map((r) => [r.keys, r.account.entries.Aemeath.sequence])).toEqual([[["t1"], 5], [["t2"], 1]]);
+    expect(teamStateOf(byId("a"), chars())).toBe("current");
   });
 
   it("a team whose rotation stays the same is stamped and not spoken of", async () => {
@@ -223,8 +260,8 @@ describe("the way back", () => {
     await followNow({ client: fakeClient() });
     byId("a").buildIds = ["pinned since", null, null];
     expect(await undoFollow("a")).toBe("undone");
-    expect(JSON.parse(JSON.stringify(byId("a")))).toEqual({ ...before, buildIds: ["pinned since", null, null] });
-    expect(readHistory().teams.a).toMatchObject({ held: true, changes: [{}] });
+    expect(JSON.parse(JSON.stringify(byId("a")))).toEqual({ ...before, buildIds: ["pinned since", null, null], held: "undone" });
+    expect(readHistory().teams.a).toMatchObject({ changes: [{}] });
     expect(readHistory().teams.a!.before).toBeUndefined();
     expect(await followNow({ client: fakeClient() })).toEqual([]);
     move("Aemeath", 2);
@@ -234,9 +271,28 @@ describe("the way back", () => {
     await vi.waitFor(() => expect(syncState.question.value).not.toBeNull());
     syncState.question.value!.answer(["a"]);
     await run;
+    expect("held" in byId("a"), "a sync by hand lifts it").toBe(false);
     move("Aemeath", 1);
     mark = "Newer";
     expect(await followNow({ client: fakeClient() })).toEqual(["a"]);
+  });
+
+  it("the player's word goes with the team to another browser: put back or left out, it stays so there", async () => {
+    move("Aemeath", 3);
+    await followNow({ client: fakeClient() });
+    await undoFollow("a");
+    teamStore().$patch((s: any) => void s.teams.push(savedTeam("old", "t2", { wuwaCalcCommit: "e95d4e6" })));
+    await answerAsk(["old"], false, fakeClient());
+    // an account export is the stores' own text; the record of the changes stays behind
+    const file = localStorage.getItem("teamRotations")!;
+    localStorage.removeItem(HISTORY_KEY);
+    openBrowser(JSON.parse(file).teams, false);
+    setBeta("followTeams", true);
+    move("Aemeath", 3);
+    expect(await followNow({ client: fakeClient() })).toEqual([]);
+    expect([keyOf("a"), keyOf("old")]).toEqual(["Old", "Old"]);
+    expect(toAskAbout(teamStore().teams, chars(), readHistory())).toEqual([]);
+    expect(takenCareOf(teamStore().teams, chars(), readHistory()).has("a"), "nobody says it is behind").toBe(true);
   });
 
   it("Undo of a sync by hand stands too: those teams do not follow a moment later", async () => {
@@ -264,6 +320,46 @@ describe("the way back", () => {
     byId("a").name = "My favourite";
     expect(await undoFollow("a")).toBe("undone");
     expect([keyOf("a"), byId("a").name]).toEqual(["Old", "My favourite"]);
+  });
+
+  it("after a slot move: the members stay where they stand, each with their own pin and their own actions", async () => {
+    move("Aemeath", 3);
+    await followNow({ client: fakeClient() });
+    const s = teamStore() as any;
+    ["pin A", "pin L", "pin M"].forEach((pin, slot) => s.setTeamCharacterBuild("a", slot, pin));
+    s.$patch(() => {
+      const t = byId("a");
+      [t.characterIds, t.buildIds] = [["Lynae", "Aemeath", "Mornye"], ["pin L", "pin A", "pin M"]];
+      t.actions = t.actions.map((x: any) => ({ ...x, slot: [1, 0, 2][x.slot] }));
+    });
+    expect(await undoFollow("a")).toBe("undone");
+    expect([byId("a").characterIds, byId("a").buildIds]).toEqual([["Lynae", "Aemeath", "Mornye"], ["pin L", "pin A", "pin M"]]);
+    expect(byId("a").actions).toMatchObject([{ key: "Old", slot: 1 }]); // the carry's, who stands second now
+    expect(teamStateOf(byId("a"), chars()), "as it was read, not an edit").toBe("behind-account");
+  });
+
+  it("a name the player typed is theirs, also one that still ends like a written one: no pass and no undo replaces it", async () => {
+    const typed = "Boss team, fast start (wuwa_calc)";
+    byId("a").name = typed;
+    move("Aemeath", 3);
+    expect(await followNow({ client: fakeClient() })).toEqual(["a"]);
+    expect(byId("a").name).toBe(typed);
+    expect(await undoFollow("a")).toBe("undone");
+    expect(byId("a").name).toBe(typed);
+    // typed between the pass and its undo
+    move("Chisa", 1);
+    await followNow({ client: fakeClient() });
+    expect(byId("b").name).toBe(nameOf("t2", "S6R5"));
+    byId("b").name = "My main team, Cartethyia · Ciaccona + Chisa (wuwa_calc)";
+    expect(await undoFollow("b")).toBe("undone");
+    expect(byId("b").name).toBe("My main team, Cartethyia · Ciaccona + Chisa (wuwa_calc)");
+    // and by hand
+    const run = syncMyTeams("mine", { client: fakeClient() });
+    await vi.waitFor(() => expect(syncState.question.value).not.toBeNull());
+    syncState.question.value!.answer(["a"]);
+    await run;
+    expect(byId("a").name).toBe(typed);
+    expect(syncState.report.value!.teams.find((t) => t.id === "a")!.newName, "the report does not say it was renamed").toBeNull();
   });
 
   it("a team changed since, or gone, is left as it is; a full browser undoes nothing", async () => {
@@ -306,6 +402,14 @@ describe("teams from before the stamps, or from a file", () => {
     expect(takenCareOf(teamStore().teams, chars(), readHistory()).has("old"), "the notice speaks of it again").toBe(false);
   });
 
+  it("a team with a stamp from the first day that fits no build of today is asked about, never rewritten unasked", async () => {
+    openBrowser();
+    setBeta("followTeams", true);
+    byId("a").accountStamp = byId("a").accountStamp.replace(/^2\|/, "").replace("Aemeath:6", "Aemeath:4");
+    expect(await followNow({ client: fakeClient() })).toEqual([]);
+    expect(toAskAbout(teamStore().teams, chars(), readHistory()).map((t) => t.id)).toEqual(["a"]);
+  });
+
   it("a stock team or a row of another tier is asked about after an update: it is not the player's account", async () => {
     openBrowser([savedTeam("s6", "t1")]);
     setBeta("followTeams", true);
@@ -316,11 +420,11 @@ describe("teams from before the stamps, or from a file", () => {
     expect(await followNow({ client: fakeClient() })).toEqual([]);
     expect(keyOf("s6")).toBe("Old");
     expect(toAskAbout(teamStore().teams, chars(), readHistory()).map((t) => t.id)).toEqual(["s6"]);
-    expect(await answerAsk(["s6"], true, fakeClient())).toEqual(["s6"]);
+    expect((await answerAsk(["s6"], true, fakeClient())).done).toEqual(["s6"]);
   });
 
   it("yes brings them up to date and they follow from then on", async () => {
-    expect(await answerAsk(["old"], true, fakeClient())).toEqual(["old"]);
+    expect((await answerAsk(["old"], true, fakeClient())).done).toEqual(["old"]);
     expect(teamStateOf(byId("old"), chars())).toBe("current");
     move("Aemeath", 3);
     mark = "Newer";

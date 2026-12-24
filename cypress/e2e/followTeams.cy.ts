@@ -51,7 +51,11 @@ describe("saved teams keep up by themselves (Wuthering Tools+ beta)", () => {
     cy.get("[data-test-follow-line='ask']", { timeout: 60000 }).should("contain.text", "1 team from Team rankings: let it follow your account?");
     cy.get("[data-test-sync-notice]").should("not.exist");
     cy.get("[data-test-follow-yes]").click();
-    cy.get("[data-test-follow-line='done']", { timeout: 120000 }).should("contain.text", "1 team brought up to date.");
+    // which teams, before the first is rewritten
+    cy.get("[data-test-sync-question] li").should("have.length", 1).and("contain.text", "Cartethyia · Chisa + Ciaccona");
+    cy.get("[data-test-sync-question] .btn-primary").should("contain.text", "Let 1 team follow").click();
+    // the name is written again, in the order the engine plays the members
+    cy.get("[data-test-follow-line='done']", { timeout: 120000 }).should("contain.text", "Cartethyia · Ciaccona + Chisa brought up to date: Team rankings' update of");
     cy.get("[data-test-team-kept='updated']").should("contain.text", "Updated");
     cy.window().should((win) => {
       expect(teamsOf(win)[0]!.actions.length).to.be.greaterThan(5);

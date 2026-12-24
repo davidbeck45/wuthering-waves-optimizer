@@ -5,7 +5,7 @@
         <button type="submit" tabindex="-1">close</button>
       </form>
       <div v-if="asked" class="modal-box">
-        <h3 id="wt-syncq-title" class="text-lg font-bold">Sync my teams</h3>
+        <h3 id="wt-syncq-title" class="text-lg font-bold">{{ asked.follow ? "Let your teams follow your account" : "Sync my teams" }}</h3>
         <p id="wt-syncq-text" class="py-4" aria-live="polite">{{ questionText(asked, ticked) }}</p>
         <ul class="wt-syncq__teams">
           <li v-for="t in asked.teams" :key="t.id">
@@ -18,7 +18,7 @@
         </ul>
         <div class="modal-action">
           <button ref="cancelEl" type="button" class="btn" @click="answer(null)">Cancel</button>
-          <button type="button" class="btn btn-primary" :disabled="!ticked.size" @click="answer([...ticked])">Sync {{ plural(ticked.size, "team") }}</button>
+          <button type="button" class="btn btn-primary" :disabled="!ticked.size" @click="answer([...ticked])">{{ asked.follow ? `Let ${plural(ticked.size, "team")} follow` : `Sync ${plural(ticked.size, "team")}` }}</button>
         </div>
       </div>
     </dialog>
@@ -28,7 +28,8 @@
 <script setup lang="ts">
 // Wuthering Tools+: which saved teams should a sync bring up to date? Dressed as Ryan's confirm question
 // (ConfirmDialog.vue), whose list cannot be ticked: a team the player edited stands unticked and says so, so it is never
-// rewritten without being asked for (batch 36). One per page, beside whatever starts the sync; asked through
+// rewritten without being asked for (batch 36). The teams that keep up by themselves ask here too (`follow`), before the
+// first of them is rewritten. One per page, beside whatever starts the sync; asked through
 // syncState.ts `question`.
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { plural, questionText, syncState } from "./syncState";
@@ -80,6 +81,12 @@ onBeforeUnmount(() => answer(null));
   padding: 0.25rem 0.75rem;
   border-radius: 0.5rem;
   background: oklch(var(--b2));
+}
+/* a small phone with large text: the title and both buttons stay in view, the list gives way */
+@media (max-height: 800px) {
+  .wt-syncq__teams {
+    max-height: min(18rem, 26dvh);
+  }
 }
 .wt-syncq__team {
   display: flex;

@@ -2,15 +2,25 @@
 import { nextTick } from "vue";
 import { useCharacterStore } from "../../stores/character";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
+import { reslotActions, type PreparedTeam } from "../rankings/importFromRankings";
+import { sameKit } from "../rankings/rileyNames";
 import type { TeamLike } from "../rankings/syncTeams";
 import { accountStoresRefused } from "../storage/persistGuard";
 import { markPutBack } from "../syncNotice/keptNotice";
-import { isWuwaCalcTeam } from "../syncNotice/syncNotice";
+import { isWrittenTeamName } from "../syncNotice/teamName";
 import { contentHash } from "../syncNotice/teamOrigin";
 import type { StampedTeam } from "../syncNotice/teamState";
 import type { UndoAnswer } from "./follow";
 import { changedHistory, readHistory, saveHistory } from "./history";
 import { writeFields } from "./runSync";
+
+/** The team as it was, in the slots it stands in today: a slot move is no edit, and the pins (not in the copy) go by slot,
+ *  so the old order would hand each member another one's build. A Rover comes back in the form the copy names. */
+function inTodaysSlots(before: TeamLike, now: TeamLike): TeamLike {
+  const characterIds = now.characterIds.map((id) => (id && before.characterIds.find((was) => was && sameKit(was, id))) || id);
+  const actions = reslotActions({ keys: before.characterIds, actions: before.actions } as PreparedTeam, characterIds);
+  return actions ? { ...before, characterIds, actions } : before;
+}
 
 export async function putTeamBack(id: string): Promise<UndoAnswer> {
   const store = useTeamRotationsStore() as unknown as { teams: TeamLike[]; $patch: (fn: (s: { teams: TeamLike[] }) => void) => void };
@@ -25,14 +35,14 @@ export async function putTeamBack(id: string): Promise<UndoAnswer> {
       const t = s.teams.find((x) => x.id === id);
       if (t) writeFields(t, from);
     });
-  // a name the player typed since is theirs
-  put(isWuwaCalcTeam({ name: now.name }) ? entry.before : { ...entry.before, name: now.name });
+  const back = inTodaysSlots(entry.before, now);
+  // it stays so until a sync by hand; a name the player typed since is theirs
+  put({ ...back, name: isWrittenTeamName(now.name, now.characterIds) ? back.name : now.name, held: "undone" } as TeamLike);
   await nextTick();
-  const held = changedHistory(rec, new Set(store.teams.map((t) => t.id)), (teams) => {
-    teams[id] = { changes: entry.changes, held: true };
+  const done = changedHistory(rec, new Set(store.teams.map((t) => t.id)), (teams) => {
+    teams[id] = { changes: entry.changes };
   });
-  // both or neither: a team put back without its hold would be brought up to date again
-  if (accountStoresRefused() || !saveHistory(held)) {
+  if (accountStoresRefused() || !saveHistory(done)) {
     put(now);
     await nextTick();
     return "full";
