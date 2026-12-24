@@ -41,7 +41,7 @@ body > #loading {
   --warning-yellow: #e3e32b;
   --neon: #39ff14;
   /* his index.css sets `color-scheme: dark` on his root, so on a light theme the browser drew every unticked box
-     (Roster value's Unowned column, Matrix Buffs) as a solid dark square that read as ticked. DaisyUI names the
+     (Roster value's Not owned column, Matrix Buffs) as a solid dark square that read as ticked. DaisyUI names the
      scheme per theme on <html>: take it from there, and tick in the theme's primary (rankings-04) */
   color-scheme: inherit;
   accent-color: oklch(var(--p));
@@ -469,7 +469,7 @@ html[data-theme-style="light"] .skittle-root .tgrid.hued .trow .c.baseline:not(.
 @media (max-width: 767px) {
   .skittle-root .topbar { gap: 0.5rem 0.75rem; padding-left: 12px; padding-right: 12px; }
   .skittle-root .wt-import { gap: 0.5rem; }
-  /* "Import team" and "+ rotations": short enough to share Back's line at 130 % text */
+  /* "Import team" and "Save rotations too": short enough to share Back's line at 130 % text */
   .skittle-root .wt-import__long { display: none; }
 }
 @media (min-width: 768px) {
@@ -496,7 +496,7 @@ html[data-theme-style="light"] .skittle-root .tgrid.hued .trow .c.baseline:not(.
   .skittle-root.wt-detail[data-wt-col="3"] .rtable.loadout .rtrow > .c:not(.lbl):not(:nth-child(3)),
   .skittle-root.wt-detail[data-wt-col="4"] .rtable.loadout .rtrow > .c:not(.lbl):not(:nth-child(4)),
   .skittle-root.wt-detail[data-wt-col="5"] .rtable.loadout .rtrow > .c:not(.lbl):not(:nth-child(5)) { display: none; }
-  /* 40 px tap targets at 130 % text: Back (43 × 19), "+ rotations" (79 × 14) */
+  /* 40 px tap targets at 130 % text: Back (43 × 19), the tick beside Import (79 × 14) */
   .skittle-root #backLink { display: inline-flex; align-items: center; min-height: 40px; padding-right: 0.5rem; }
   .skittle-root .wt-import__opt { min-height: 40px; }
   .skittle-root .wt-import .btn-xs { min-height: 40px; height: 40px; }
@@ -629,7 +629,7 @@ html[data-theme] .pop .c.member {
 
 /* rankings-05 / a11y-10 (Riley's part): on a phone his controls were 13 to 23 px tall in fixed 12 px text (130 % text did
    nothing to them): Matrix Buffs' box 13 px, the Team Cost select 22 px, an option's name 18 px, the team page's tabs
-   23 px, the "+ rotations" box 13 px. A finger gets 44 px rows, the boxes 24 px, the text follows the phone's size. */
+   23 px, the box beside Import 13 px. A finger gets 44 px rows, the boxes 24 px, the text follows the phone's size. */
 @media (max-width: 640px) {
   /* (Tier list and Roster value's Matrix Buffs and Team Cost rows keep his size for now: at 44 px they pushed the first
      row under the bottom bar at 360 px, rileyPagesCheck.cy.ts) */
@@ -637,7 +637,7 @@ html[data-theme] .pop .c.member {
     width: 24px;
     height: 24px;
   }
-  .skittle-root .wt-import__opt { min-height: 44px; } /* his text size: at 0.875rem "+ rotations" pushed Import team to a second line at 412 px */
+  .skittle-root .wt-import__opt { min-height: 44px; } /* his text size: at 0.875rem the tick's words pushed Import team to a second line at 412 px */
   /* the tabs keep his text size: at the phone's 130 % four of them no longer fit the row, which does not scroll */
   .skittle-root .rtab {
     min-height: 44px;
@@ -655,7 +655,7 @@ html[data-theme] .pop .c.member {
   .skittle-root .rtabs > .rtab { padding: 0 6px; }
 }
 
-/* rankings-09 / a11y-07: his table headings ("Slot 3", "Weapon", "Personal", "% of top", Roster value's "Unowned", a team
+/* rankings-09 / a11y-07: his table headings ("Slot 3", "Weapon", "Personal", "% of top", Roster value's "Not owned", a team
    page's "Resonator") were in --dim, 4.2 to 4.5:1 on gruvbox, nord and pastel: --ink-2 reads at AA on every theme.
    A heading that names a member keeps the member's colour. */
 .skittle-root .trow.thead > .c:not(.mem):not([style*="--mem"]),

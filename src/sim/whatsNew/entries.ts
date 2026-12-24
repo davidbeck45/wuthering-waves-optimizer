@@ -89,7 +89,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
     id: "rankings-fits-tablet",
     date: "2026-12-24",
     title: "Team rankings fits a tablet and half a screen",
-    text: "The team's damage and the arrow into the team stay in view on a tablet, in a narrow window and beside the assistant. The Personal columns close themselves when there is no room for them. Press a slot's heading to open one, and it stays.",
+    text: "The team's damage and the arrow into the team stay in view on a tablet, in a narrow window and beside the assistant. The Personal columns close themselves when there is no room for them. Press a slot's heading to open one, and it stays. Leave the page while it works and the whole list is there when you come back, and an open team uses the page's full width.",
     where: "Tools+ › Team rankings",
     link: "/rankings",
     tag: "better",

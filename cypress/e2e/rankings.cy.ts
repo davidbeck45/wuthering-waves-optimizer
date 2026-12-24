@@ -832,14 +832,14 @@ describe("wuwa_calc rankings: phone cards and the detail's member strip (Wutheri
     cy.get(".skittle-root #topbar [data-test-rankings-import-team]").should("be.visible");
     cy.get(".skittle-root #topbar [data-test-rankings-import-team] .wt-import__short").should("be.visible").and("have.text", "Import team");
     cy.get(".skittle-root #topbar [data-test-rankings-import-team] .wt-import__long").should("not.be.visible");
-    // "+ rotations" and Import share Back's line, the bar every team page has the next one (batch 36), and the strip is
+    // the "Save rotations too" tick and Import share Back's line, the bar every team page has the next one (batch 36), and the strip is
     // under them
     cy.get("#backLink").then(($back) => {
       const back = $back[0]!.getBoundingClientRect();
       cy.get(".skittle-root #topbar .wt-import").should(($box) => {
         const box = $box[0]!;
         const controls = [...box.children].map((c) => c.getBoundingClientRect()).filter((r) => r.width > 0);
-        expect(controls, "+ rotations, Import").to.have.length(2);
+        expect(controls, "Save rotations too, Import").to.have.length(2);
         const mid = (r: DOMRect) => (r.top + r.bottom) / 2;
         const bar = box.ownerDocument.querySelector("#topbar [data-test-team-tools]")!.getBoundingClientRect();
         for (const r of controls) {
