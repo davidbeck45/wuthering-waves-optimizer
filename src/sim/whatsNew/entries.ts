@@ -124,7 +124,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   {
     id: "ask-stays-open",
     date: "2026-12-24",
-    title: "On a computer, Ask stays open beside the page",
+    title: "On a wide screen, Ask stays open beside the page",
     text: "After a reload it is still there. It no longer covers the calculator's last sections, and Teams shows whole names beside it.",
     where: "Ask, the star in the left bar",
     tag: "better",
@@ -285,7 +285,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
     id: "keyboard-keeps-place",
     date: "2026-12-24",
     title: "By keyboard, you keep your place",
-    text: "Tab skips filters that are closed. In Matrix plan, on an opened team in Team rankings and after an Undo, the focus stays where you were, and a screen reader hears what a press did.",
+    text: "Tab skips filters that are closed. After Rule out or Pin in Matrix plan, a team opened in Team rankings or an Undo in the calculator, you go on from that place and not from the top of the page.",
     where: "Tools+ › Matrix plan",
     link: "/matrix",
     tag: "better",
