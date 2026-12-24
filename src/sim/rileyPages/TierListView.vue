@@ -24,16 +24,18 @@ import { useDocumentTitle } from "../../composables/useDocumentTitle";
 import RileyPageHost from "./RileyPageHost.vue";
 import TierBoard from "./TierBoard.vue";
 import { computed } from "vue";
+import { useHasAccount } from "./hasAccount";
 import { rileyTeamMode } from "./controller";
 
 // his Numbers switch (DPR or DPS, 87afee7): the words name the figure on screen
 const per = computed(() => (rileyTeamMode.value === "dps" ? "damage per second (DPS)" : "damage per rotation (DPR)"));
 const perShort = computed(() => (rileyTeamMode.value === "dps" ? "damage per second" : "damage per rotation"));
 
-const NEXT = [
-  { title: "Who would help my account most?", text: "Everyone ranked by what they add to yours", to: "/roster-value", attrs: { "data-test-riley-to-value": "" } },
-  { title: "See the teams", text: "Every team you can field, strongest first", to: "/rankings", attrs: { "data-test-riley-to-rankings": "" } },
-];
+const hasAccount = useHasAccount();
+const NEXT = computed(() => [
+  { title: hasAccount.value ? "Who would help my account most?" : "Who would help an account most?", text: hasAccount.value ? "Everyone ranked by what they add to yours" : "Everyone ranked by what they add to a roster you tick", to: "/roster-value", attrs: { "data-test-riley-to-value": "" } },
+  { title: "See the teams", text: hasAccount.value ? "Every team you can field, strongest first" : "Every team, strongest first", to: "/rankings", attrs: { "data-test-riley-to-rankings": "" } },
+]);
 
 useDocumentTitle(
   "Tier list — Wuthering Waves Calculator & Optimizer",

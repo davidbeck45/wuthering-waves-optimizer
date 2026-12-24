@@ -1,6 +1,6 @@
 <template>
   <RileyPageHost kind="value" title="Roster value" :views="['Not owned', 'Owned']" views-label="Which side of the value table to show" :next="NEXT">
-    <template #lead>What each resonator adds to your account's best teams together, as Neutral Matrix Score.</template>
+    <template #lead>What each resonator adds to {{ hasAccount ? "your account's best teams together" : "the best teams of the ticked roster" }}, as Neutral Matrix Score.</template>
     <template #answer="{ view, busy }">
       <RosterAnswer :answer="rosterAnswer" :busy="busy" :view="view" />
     </template>
@@ -31,17 +31,19 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, ref } from "vue";
+import { computed, onBeforeUnmount, ref } from "vue";
 import { useDocumentTitle } from "../../composables/useDocumentTitle";
 import RileyPageHost from "./RileyPageHost.vue";
+import { useHasAccount } from "./hasAccount";
 import RosterAnswer from "./RosterAnswer.vue";
 import { clearTries, onOwnedState, rosterAnswer, type OwnedState } from "./controller";
 
-const NEXT = [
+const hasAccount = useHasAccount();
+const NEXT = computed(() => [
   { title: "Is a pull worth it for me?", text: "One resonator, with your real builds and echoes", to: "/convene?tab=advisor", attrs: { "data-test-riley-to-advisor": "" } },
-  { title: "See the teams", text: "Every team you can field, strongest first", to: "/rankings", attrs: { "data-test-riley-to-rankings": "" } },
+  { title: "See the teams", text: hasAccount.value ? "Every team you can field, strongest first" : "Every team, strongest first", to: "/rankings", attrs: { "data-test-riley-to-rankings": "" } },
   { title: "See everyone's tier", text: "The tier list, T0 to T4", to: "/tier-list", attrs: { "data-test-riley-to-tierlist": "" } },
-];
+]);
 
 useDocumentTitle(
   "Roster value — Wuthering Waves Calculator & Optimizer",
