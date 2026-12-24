@@ -379,6 +379,7 @@ describe("Matrix plan (/matrix)", () => {
 
   for (const [width, height, fontScale] of [
     [360, 800, 1],
+    [360, 780, 1.3],
     [412, 915, 1.3],
   ] as const) {
     it(`fits a ${width} px phone at ${fontScale * 100} % text: the plan, its controls and the folded lists`, () => {
@@ -392,6 +393,9 @@ describe("Matrix plan (/matrix)", () => {
       openControls();
       cy.get("[data-test-matrix-exclude]").select("Shorekeeper");
       cy.get('[data-test-matrix-excluded-chip="Shorekeeper"]').should("be.visible");
+      // the widest row of buttons: "Unpin" for "Pin"
+      cy.get("[data-test-matrix-pin]").first().click();
+      cy.get("[data-test-matrix-pin]").filter(':contains("Unpin")').should("exist");
       cy.document().then((doc) => {
         const view = doc.documentElement.clientWidth;
         expect(doc.documentElement.scrollWidth, "no sideways scroll").to.be.at.most(view);
@@ -417,6 +421,17 @@ describe("Matrix plan (/matrix)", () => {
         const controls = "[data-test-matrix-mode], [data-test-matrix-emergency], [data-test-matrix-exclude], [data-test-matrix-pin], [data-test-matrix-ban], [data-test-team-plus-link], [data-test-matrix-rankings], [data-test-matrix-excluded-chip], [data-test-matrix-other-pin], [data-test-matrix-other-ban], [data-test-matrix-recompute], [data-test-matrix-reset], [data-test-matrix-others-filter], [data-test-matrix-worth] > summary, [data-test-matrix-others] > summary";
         // a card's four buttons on one row
         for (const row of Array.from(doc.querySelectorAll<HTMLElement>(".mx-card__actions"))) {
+          for (const b of Array.from(row.querySelectorAll<HTMLElement>(".plus-btn"))) {
+            // the text itself: "Build" and its hidden "my team" are two spans, whose boxes are not lines
+            const words = doc.createTreeWalker(b, 4 /* NodeFilter.SHOW_TEXT */);
+            const lines = new Set<number>();
+            while (words.nextNode()) {
+              const text = doc.createRange();
+              text.selectNodeContents(words.currentNode);
+              for (const line of Array.from(text.getClientRects())) if (line.width > 0) lines.add(Math.round(line.top));
+            }
+            expect(lines.size, `${b.textContent}: lines of text`).to.eq(1);
+          }
           const tops = Array.from(row.querySelectorAll<HTMLElement>(".plus-btn")).map((b) => Math.round(b.getBoundingClientRect().top));
           expect(tops.length, "buttons on a card").to.eq(4);
           expect(new Set(tops).size, "rows of buttons").to.eq(1);

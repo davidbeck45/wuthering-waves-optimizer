@@ -198,12 +198,14 @@ const percent = (x: number): string => fmtPct(x, x < 0.1 ? 1 : 0);
     gap: 0.25rem;
   }
   .mx-card__actions .plus-btn {
-    padding-inline: 0.6rem;
+    /* a pinned team's "Unpin" is wider than "Pin": with more, two of the four broke over two lines */
+    padding-inline: 0.48rem;
+    white-space: nowrap;
   }
 }
 @media (max-width: 389.98px) {
   .mx-card__actions .plus-btn {
-    padding-inline: 0.42rem;
+    padding-inline: 0.28rem;
   }
 }
 /* phones: the portrait sits above the words, so three members fit a 360 px card at 130 % text */
