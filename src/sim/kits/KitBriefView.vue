@@ -130,51 +130,11 @@
           </ul>
         </section>
 
-        <!-- ---------------------------------------------------------------------------- role -->
-        <section id="kit-role" class="kit-card kit-section" aria-labelledby="kit-role-h" data-test-kit-role-section>
-          <h2 id="kit-role-h" class="kit-h2">What {{ name }} does in a team</h2>
-          <p v-for="(line, n) in roleLines" :key="`r${n}`" class="kit-text">{{ line }}</p>
-          <p v-for="(line, n) in mixLines" :key="`m${n}`" class="kit-text">{{ line }}</p>
-          <!-- Wuthering Tools+ batch 14: the Team buffs finder, held against this resonator's mix -->
-          <p v-if="mixLines.length" class="kit-text">
-            <RouterLink :to="buffsPath" class="kit-link font-semibold" data-test-kit-buffs>Team buffs that fit {{ name }}</RouterLink>
-            <span class="kit-sub">every teammate's, weapon's, Sonata Effect's and echo's buff that reaches this damage, and which your account has.</span>
-          </p>
-          <template v-if="kit.notes.length">
-            <p class="kit-label mt-3">Riley's own note on these teams</p>
-            <p v-for="(note, n) in kit.notes" :key="`n${n}`" class="kit-note">“{{ note }}”</p>
-          </template>
-        </section>
-
-        <!-- ---------------------------------------------------------------------------- how they are played -->
-        <section id="kit-play" class="kit-card kit-section" aria-labelledby="kit-play-h" data-test-kit-play>
-          <h2 id="kit-play-h" class="kit-h2">How {{ name }} is played</h2>
-          <p class="kit-muted">The loop wuwa_calc presses every time {{ name }} takes the field, in order{{ account.owned ? `, at your S${account.sequence}` : ", at S0" }}. Cast names are wuwa_calc's.</p>
-          <div v-for="l in loops.slice(0, 1)" :key="l.id" class="mt-2" data-test-kit-loop>
-            <h3 v-if="loops.length > 1" class="kit-h3">{{ l.title }}</h3>
-            <p v-else-if="l.shared > 1" class="kit-muted">All {{ l.shared }} builds press this same loop.</p>
-            <p v-if="l.locked" class="kit-text">This build has no loop below S{{ l.minSequence }}: Riley only fields it from S{{ l.minSequence }} up. From there:</p>
-            <p class="kit-text">{{ l.sentence }}.</p>
-          </div>
-          <details v-if="loops.length > 1" class="kit-more mt-2" data-test-kit-more-loops>
-            <summary>The {{ loops.length === 2 ? "other build's loop" : `${loops.length - 1} other builds' loops` }}</summary>
-            <div v-for="l in loops.slice(1)" :key="l.id" class="mt-2" data-test-kit-loop>
-              <h3 class="kit-h3">{{ l.title }}</h3>
-              <p v-if="l.locked" class="kit-text">This build has no loop below S{{ l.minSequence }}: Riley only fields it from S{{ l.minSequence }} up. From there:</p>
-              <p class="kit-text">{{ l.sentence }}.</p>
-            </div>
-          </details>
-          <div v-if="cueCard" class="kit-actions mt-3">
-            <RouterLink :to="cueCard.to" class="plus-btn plus-btn--primary" data-test-kit-cue>Cue card: {{ cueCard.label }}</RouterLink>
-          </div>
-          <p v-if="cueCard" class="kit-muted mt-1">The cue card is that team's whole rotation, one line per swap, with a play-along timer, run at your account.</p>
-        </section>
-
         <!-- ---------------------------------------------------------------------------- builds -->
         <section id="kit-builds" class="kit-section" aria-labelledby="kit-builds-h" data-test-kit-builds>
           <h2 id="kit-builds-h" class="kit-h2">{{ kit.loadouts.length > 1 ? `${name}'s ${kit.loadouts.length} builds` : `${name}'s build` }}</h2>
           <p class="kit-muted mb-2">
-            {{ kit.loadouts.length > 1 ? "The build Riley's teams use most comes first. Each shows" : "It shows" }} the weapon, echoes and main stats wuwa_calc
+            {{ kit.loadouts.length === 1 ? "It shows" : lead ? `${name}'s build in the team above comes first. Each shows` : "The build Riley's teams use most comes first. Each shows" }} the weapon, echoes and main stats wuwa_calc
             picks in the best team that uses it.
           </p>
           <div class="kit-list">
@@ -214,6 +174,46 @@
               </dl>
             </details>
           </div>
+        </section>
+
+        <!-- ---------------------------------------------------------------------------- how they are played -->
+        <section id="kit-play" class="kit-card kit-section" aria-labelledby="kit-play-h" data-test-kit-play>
+          <h2 id="kit-play-h" class="kit-h2">How {{ name }} is played</h2>
+          <p class="kit-muted">The loop wuwa_calc presses every time {{ name }} takes the field, in order{{ account.owned ? `, at your S${account.sequence}` : ", at S0" }}. Cast names are wuwa_calc's.</p>
+          <div v-for="l in loops.slice(0, 1)" :key="l.id" class="mt-2" data-test-kit-loop>
+            <h3 v-if="loops.length > 1" class="kit-h3">{{ l.title }}</h3>
+            <p v-else-if="l.shared > 1" class="kit-muted">All {{ l.shared }} builds press this same loop.</p>
+            <p v-if="l.locked" class="kit-text">This build has no loop below S{{ l.minSequence }}: Riley only fields it from S{{ l.minSequence }} up. From there:</p>
+            <p class="kit-text">{{ l.sentence }}.</p>
+          </div>
+          <details v-if="loops.length > 1" class="kit-more mt-2" data-test-kit-more-loops>
+            <summary>The {{ loops.length === 2 ? "other build's loop" : `${loops.length - 1} other builds' loops` }}</summary>
+            <div v-for="l in loops.slice(1)" :key="l.id" class="mt-2" data-test-kit-loop>
+              <h3 class="kit-h3">{{ l.title }}</h3>
+              <p v-if="l.locked" class="kit-text">This build has no loop below S{{ l.minSequence }}: Riley only fields it from S{{ l.minSequence }} up. From there:</p>
+              <p class="kit-text">{{ l.sentence }}.</p>
+            </div>
+          </details>
+          <div v-if="cueCard" class="kit-actions mt-3">
+            <RouterLink :to="cueCard.to" class="plus-btn plus-btn--primary" data-test-kit-cue>Cue card: {{ cueCard.label }}</RouterLink>
+          </div>
+          <p v-if="cueCard" class="kit-muted mt-1">The cue card is that team's whole rotation, one line per swap, with a play-along timer, run at your account.</p>
+        </section>
+
+        <!-- ---------------------------------------------------------------------------- role -->
+        <section id="kit-role" class="kit-card kit-section" aria-labelledby="kit-role-h" data-test-kit-role-section>
+          <h2 id="kit-role-h" class="kit-h2">What {{ name }} does in a team</h2>
+          <p v-for="(line, n) in roleLines" :key="`r${n}`" class="kit-text">{{ line }}</p>
+          <p v-for="(line, n) in mixLines" :key="`m${n}`" class="kit-text">{{ line }}</p>
+          <!-- Wuthering Tools+ batch 14: the Team buffs finder, held against this resonator's mix -->
+          <p v-if="mixLines.length" class="kit-text">
+            <RouterLink :to="buffsPath" class="kit-link font-semibold" data-test-kit-buffs>Team buffs that fit {{ name }}</RouterLink>
+            <span class="kit-sub">every teammate's, weapon's, Sonata Effect's and echo's buff that reaches this damage, and which your account has.</span>
+          </p>
+          <template v-if="kit.notes.length">
+            <p class="kit-label mt-3">Riley's own note on these teams</p>
+            <p v-for="(note, n) in kit.notes" :key="`n${n}`" class="kit-note">“{{ note }}”</p>
+          </template>
         </section>
 
         <!-- ---------------------------------------------------------------------------- teams -->
@@ -435,8 +435,8 @@
 <script setup lang="ts">
 // Wuthering Tools+ — /kit/<name>: one resonator's brief (src/sim/kits/), from the generated tables and read against
 // the account. Sections: On your account (owned or not, the best team they can field, the next sequence that changes
-// the loop, links to act on it), the role, the loop in a sentence with a link to the cue card, the sequences that
-// change how they are played, the builds, the best teams at every Team Cost (each a link into /rankings and to the same
+// the loop, links to act on it), the builds and the loop (the ones of that team first, onAccount.ts `leadLoadout`) with
+// a link to the cue card, the role, the sequences that change how they are played, the best teams at every Team Cost (each a link into /rankings and to the same
 // team at the account) and the investment ladder. Every figure is wuwa_calc's team DPS on Riley's standard builds and says
 // so; the one figure of this app's engine (the cached roster ranking's) is labelled as that. The briefs are a file of
 // their own, fetched here (load.ts): the page shows who it is about from the small index while they load, and Try again
@@ -510,7 +510,7 @@ import {
 import briefsUrl from "./data/kits.json?url"; // the file's address, not its contents: fetched below, with this page
 import { BriefsError, KIT_INDEX_ENTRIES, loadKits } from "./load";
 import { reloadOnce } from "../perf/chunkReload";
-import { missingText, nextText, onAccountOf, ownedText, pulledText, teamBasisText, type AccountSide, type RankedTeam } from "./onAccount";
+import { leadLoadout, missingText, nextText, onAccountOf, ownedText, pulledText, teamBasisText, type AccountSide, type RankedTeam } from "./onAccount";
 import "./kits.css";
 
 const route = useRoute();
@@ -609,9 +609,9 @@ const list = (items: string[]): string => (items.length <= 1 ? (items[0] ?? "") 
 
 const sections = computed(() => [
   { id: "kit-account", label: "Your account" },
-  { id: "kit-role", label: "Role" },
-  { id: "kit-play", label: "How to play" },
   { id: "kit-builds", label: "Builds" },
+  { id: "kit-play", label: "How to play" },
+  { id: "kit-role", label: "Role" },
   { id: "kit-teams", label: "Teams" },
   { id: "kit-sequences", label: "Sequences" },
   ...(kit.value?.ladder ? [{ id: "kit-ladder", label: "Investment" }] : []),
@@ -672,9 +672,12 @@ const unmet = computed(() => (kit.value ? unmetText(kit.value, name.value) : nul
 // ---- how they are played
 const titles = computed(() => (kit.value ? loadoutTitles(kit.value.loadouts) : []));
 const titleOf = (n: number): string => titles.value[n]!.replace(kit.value!.name, name.value);
+/** the builds as the page shows them: the one the account block's team fields them in, then by use on Riley's table */
+const lead = computed(() => (file.value && kit.value && account.value ? leadLoadout({ file: file.value, kit: kit.value, inApp: isRosterCharacter }, account.value) : null));
+const loadouts = computed(() => (kit.value?.loadouts ?? []).map((l, n) => ({ l, n })).sort((a, b) => Number(b.l.id === lead.value) - Number(a.l.id === lead.value) || a.n - b.n));
 const loops = computed(() => {
   const out: Array<{ id: string; title: string; sentence: string; locked: boolean; minSequence: number; shared: number }> = [];
-  (kit.value?.loadouts ?? []).forEach((l, n) => {
+  loadouts.value.forEach(({ l, n }) => {
     const at = loopAt(l, account.value?.sequence ?? 0);
     if (!at) return;
     const sentence = loopSentence(at.casts, l.echoes.map((e) => e.main));
@@ -721,7 +724,7 @@ watch(wanted, () => (stripPick.value = null));
 // ---- builds
 const ladderFailed = computed(() => (kit.value ? ladderFailedText(kit.value, name.value) : null));
 const builds = computed(() =>
-  (kit.value?.loadouts ?? []).map((l, n) => {
+  loadouts.value.map(({ l, n }) => {
     const noPlay = kit.value ? unplayableWeapons(kit.value) : new Set<string>();
     const pick = l.pick;
     const pickTeam = pick && file.value ? teamOf(file.value, pick.team) : null;
