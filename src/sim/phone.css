@@ -1560,7 +1560,7 @@ html[data-theme-style="light"] [data-test-team-rotation-slot-stat] > img {
     height: max(44px, 2rem);
     min-height: max(44px, 2rem);
   }
-  html[data-wt-plus] .content :is(.acc-seg__btn, .bt-mode__btn, .kit-pill, .toa-chip, .roster__el, .td-btn, .td-icon-btn, .td-step, .td-ck__step, .tm__more, .plus-seg__item) {
+  html[data-wt-plus] .content :is(.acc-seg__btn, .kit-pill, .toa-chip, .roster__el, .td-btn, .td-icon-btn, .td-step, .td-ck__step, .tm__more, .plus-seg__item) {
     min-height: 44px;
   }
   html[data-wt-plus] .content :is(.td-icon-btn, .td-step) {

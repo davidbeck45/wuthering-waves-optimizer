@@ -57,7 +57,7 @@
       @click="agentPanel.toggle()">
       <NavIcon :icon="NAV_ICONS.assistant" class="size-6" />
     </button>
-    <!-- Wuthering Tools+: the plus pages menu (src/sim/nav/PlusNavMenu.vue) -->
+    <!-- Wuthering Tools+: Ask (src/sim/nav/PlusHeaderAsk.vue); the pages menu is in the bottom bar -->
     <PlusNavMenu :cur-page="curPage" variant="header" />
   </header>
 </template>

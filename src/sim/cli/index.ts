@@ -46,7 +46,8 @@ function load(options: CommonOptions): ExportFile {
 
 function appCommit(): string | null {
   try {
-    return execSync("git rev-parse --short HEAD", { stdio: ["ignore", "pipe", "ignore"] }).toString().trim();
+    // seven characters of the full id: git's own short form grows with the number of objects in the clone
+    return execSync("git rev-parse HEAD", { stdio: ["ignore", "pipe", "ignore"] }).toString().trim().slice(0, 7);
   } catch {
     return null;
   }

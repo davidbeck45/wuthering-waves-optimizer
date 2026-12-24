@@ -63,16 +63,13 @@ body > #loading {
 }
 
 /* Light themes: the few colours his rules hard-code assume a dark page. */
-html[data-theme-style="light"] .skittle-root .rtrow .c.teamfed,
 html[data-theme-style="light"] .skittle-root .c.buffed {
   text-decoration-color: oklch(var(--bc) / 0.7);
 }
-html[data-theme-style="light"] .skittle-root .loopline,
 html[data-theme-style="light"] .skittle-root .c.loop {
   color: oklch(var(--su));
   background-color: transparent;
 }
-html[data-theme-style="light"] .skittle-root .loopline { background: oklch(var(--su)); }
 html[data-theme-style="light"] .skittle-root .error { border-color: oklch(var(--er) / 0.6); border-left-color: oklch(var(--er)); }
 html[data-theme-style="light"] .skittle-root .error h2 { color: oklch(var(--er)); }
 

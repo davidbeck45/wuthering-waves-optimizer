@@ -21,7 +21,7 @@
         <li v-for="line in verdict.lines" :key="line">{{ line }}</li>
       </ul>
       <p class="cnr__foot">
-        From wuwa_calc, at your account and on your own echoes ({{ name }} has none, so Riley's standard substats). DPS here is damage per second: compare it with Team rankings, not with
+        From wuwa_calc, at your account and on your own substats, best set ({{ name }} has none, so Riley's standard substats). DPS here is damage per second: compare it with Team rankings, not with
         the calculator's damage.
       </p>
     </div>

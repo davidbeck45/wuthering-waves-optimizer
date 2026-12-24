@@ -7,6 +7,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { isRosterCharacter } from "../display/names";
+import { appKeyOf } from "../rankings/rileyNames";
 
 const ROOT = join(__dirname, "../../../");
 const walk = (dir: string, ext: string): string[] =>
@@ -14,13 +15,6 @@ const walk = (dir: string, ext: string): string[] =>
     const p = join(dir, f);
     return statSync(p).isDirectory() ? walk(p, ext) : p.endsWith(ext) ? [p] : [];
   });
-
-// the same app keys the generators use (rotation-port's ALIAS)
-const ALIAS: Record<string, string> = {
-  Xuanling: "YangyangXuanling", "Electro Rover": "Roverelectrofemale", "Aero Rover": "RoverAeroFemale",
-  "Spectro Rover": "RoverSpectroFemale", "Havoc Rover": "RoverHavocFemale", "Luuk Herssen": "LuukHerssen", "Xiangli Yao": "XiangliYao",
-};
-const appKeyOf = (name: string): string => ALIAS[name] ?? name.replace(/ /g, "");
 
 const rileyRoster = (): string[] => {
   const names = new Set<string>();
