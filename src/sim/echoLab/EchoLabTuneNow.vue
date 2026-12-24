@@ -183,7 +183,7 @@ const chooseStat = (key: SubstatKey | null): void => {
   void toPad();
 };
 const chooseValue = (value: number): void => {
-  if (stat.value) addLine(stat.value, value);
+  if (stat.value) addLine(stat.value, value, { characterId: characterId.value, slot: slot.value });
   void toPad();
 };
 const back = (): void => {
