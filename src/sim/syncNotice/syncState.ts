@@ -58,6 +58,6 @@ export function questionText(q: Pick<SyncQuestionAsked, "teams" | "own" | "sprea
   const replaced = !edited ? "" : ` Changes you made to ${n === 1 ? "its" : edited === n ? "their" : edited === 1 ? "one team's" : `${edited} teams'`} ${REPLACED} are replaced.`;
   const untold = !older ? "" : ` ${older === n ? (n === 1 ? "It was" : "They were") : older === 1 ? "One was" : `${older} were`} saved before the site kept track of your changes: if you changed ${n === 1 ? "its" : "a team's"} ${REPLACED}, untick it.`;
   const own = q.own ? ` ${plural(q.own, "team")} you built or renamed ${q.own === 1 ? "is" : "are"} left alone.` : "";
-  if (q.follow) return `Bring ${plural(n, "team")} up to date with your account now, and by ${n === 1 ? "itself" : "themselves"} from then on?${replaced}${untold} A team without a tick stays as it is. You can undo each one on its card.`;
+  if (q.follow) return `Bring ${plural(n, "team")} up to date with your account, and let ${n === 1 ? "it" : "them"} keep up from now on?${replaced}${untold} A team without a tick stays as it is. You can undo each one on its card.`;
   return `Bring ${plural(n, "team")} up to date with your account, on ${q.spread}?${replaced}${untold}${own} You can undo it afterwards.`;
 }

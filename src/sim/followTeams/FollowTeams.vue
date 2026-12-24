@@ -180,6 +180,6 @@ onBeforeUnmount(() => stop());
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.375rem;
+  gap: 0.375rem 0.625rem;
 }
 </style>
