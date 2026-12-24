@@ -8,11 +8,11 @@ import fixture from "../ai/__fixtures__/aiAccount.json";
 import { useCharacterStore } from "../../stores/character";
 import { useInventoryStore } from "../../stores/inventory";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
-import { LAST_TEAM_KEY } from "../buildTeam/useBuildTeam";
+import { rememberTeam } from "../teamLinks/currentTeam";
 import type { RileyClient } from "../engine/rileyClient";
 import type { RileyAccount } from "../engine/rileyRun";
 import { accountAdoptions } from "../storage/crossTabSync";
-import { forgetSaid, OPENED_TEAM_KEYS, SETTLE_MS, useLiveLink } from "./useLiveLink";
+import { forgetSaid, SETTLE_MS, useLiveLink } from "./useLiveLink";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const data = fixture.data as any;
@@ -179,22 +179,20 @@ describe("an edit", () => {
 });
 
 describe("the team it follows", () => {
-  it("is the strongest one, or the one last opened on Teams or in Build my team", async () => {
-    expect(OPENED_TEAM_KEYS[1]).toBe(LAST_TEAM_KEY);
+  it("is the strongest one, or the one last looked at on any page, saved or by its three members", async () => {
     teams(SECOND, MAIN);
     let live = open();
     setSequence(5);
     await rest();
     expect(live.line.value).toMatchObject({ team: { id: "team1" }, now: 6000 });
     mounted!.unmount();
-    for (const key of OPENED_TEAM_KEYS) {
+    for (const saved of ["team0", null]) {
       setSequence(6);
-      sessionStorage.clear();
-      sessionStorage.setItem(key, "team0");
+      rememberTeam(SECOND, saved, [sessionStorage]);
       live = open();
       setSequence(5);
       await rest();
-      expect(live.line.value, key).toMatchObject({ team: { id: "team0" }, now: 600 });
+      expect(live.line.value, saved ?? "by members").toMatchObject({ team: { id: "team0" }, now: 600 });
       mounted!.unmount();
     }
   });

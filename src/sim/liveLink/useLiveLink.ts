@@ -9,14 +9,12 @@ import { rileyClient, type RileyClient } from "../engine/rileyClient";
 import { warningLine, wornAccountKey, type RileyAccount } from "../engine/rileyRun";
 import { accountAdoptions } from "../storage/crossTabSync";
 import { autoTeamBuffs } from "../teamContext/autoTeamBuffs";
+import { isLastTeam, lastTeam } from "../teamLinks/currentTeam";
 import { canTakeBack, editOf, gearOf, gearText, takeBack, type Edit, type EditStores, type Gear } from "./gear";
 import { accountWith, figureOf, notModelled, teamsOf, type Figure, type LiveAccount, type LiveEngine, type SavedTeam } from "./liveTeam";
 
 /** From the last keystroke of an edit to the question. With the answer's tenth of a second: a third of a second. */
 export const SETTLE_MS = 200;
-/** sessionStorage: the team open on Teams (TeamRotations.vue ACTIVE_TEAM_ID_KEY), else the one Build my team opened last
- *  (its LAST_TEAM_KEY, not imported: that module is the whole page's) */
-export const OPENED_TEAM_KEYS = ["teamRotationsActiveTeamId", "wtplus:buildTeam:lastTeam"];
 
 /** The question waits until the page has drawn the calculator's own answer to the edit: `work` runs in the next idle
  *  moment (at the latest after a second and a half), or at once in a browser without one. Returns what calls it off. */
@@ -37,14 +35,6 @@ export type LiveLine =
 /** Said once until the page is loaded again: a line that repeats itself at every edit is in the way. */
 const saidOnce = new Set<string>();
 export const forgetSaid = (): void => saidOnce.clear();
-
-const lastOpened = (): string[] => {
-  try {
-    return OPENED_TEAM_KEYS.flatMap((key) => sessionStorage.getItem(key) ?? []);
-  } catch {
-    return [];
-  }
-};
 
 const engineOf = (client: RileyClient, signal: AbortSignal): LiveEngine => ({
   teamKeysFor: (ids) => client.teamKeysFor(ids, signal),
@@ -105,13 +95,14 @@ export function useLiveLink(character: () => string, options: { client?: RileyCl
     saidOnce.add(id);
   };
 
-  /** The team the line follows: the one already followed, the one last opened, else the strongest on the gear before. */
+  /** The team the line follows: the one already followed, the one last looked at on any page, else the strongest on the gear before. */
   async function chooseTeam(engine: LiveEngine, account: LiveAccount): Promise<{ team: SavedTeam; before: { account: RileyAccount; figure: Figure } } | null> {
     const mine = teamsOf(character(), savedTeams(), account);
     if (!mine.length) return sayOnce("noTeam"), null;
     const playable = mine.filter((t) => t.onOpenBuild).map((t) => t.team);
     if (!playable.length) return sayOnce("otherBuild", mine[0]!.team), null;
-    const first = [teamId, ...lastOpened()].flatMap((id) => playable.find((t) => String(t.id) === id) ?? [])[0];
+    const looked = lastTeam(savedTeams());
+    const first = playable.find((t) => String(t.id) === teamId) ?? playable.find((t) => isLastTeam(looked, t));
     let best: { team: SavedTeam; before: { account: RileyAccount; figure: Figure } } | null = null;
     for (const team of first ? [first, ...playable.filter((t) => t !== first)] : playable) {
       const at = accountWith(opened.gear, character(), team, account);

@@ -1,6 +1,7 @@
 // Wuthering Tools+ — the command palette's items and ranking. Pure (no Vue, no stores): CommandPalette.vue
 // feeds it the roster, the saved teams and the router's known paths, and runs whatever the chosen item names.
 import { normalize } from "../../utils/actionTextMatch";
+import { sequenceOf } from "../account/sequence";
 import { answersTo } from "./plainQuestions";
 import { PLUS_PAGES } from "./plusPages";
 import type { PaletteContext } from "./paletteCommands";
@@ -319,17 +320,6 @@ export function rankPalette(query: string, items: readonly PaletteItem[], option
 
 // ── sources ─────────────────────────────────────────────────────────────────────────────────
 
-/** The highest enabled sequence node of a stored character (rankRoster.ts `sequenceOf`, kept here so the palette
- *  stays out of the engine's import graph). */
-export function storedSequence(data: Record<string, any> | null | undefined): number {
-  let best = 0;
-  for (const [key, value] of Object.entries((data?.resonanceChains ?? {}) as Record<string, any>)) {
-    const m = /^(?:SequenceNode|Sequence|S)([1-6])(?![0-9])/.exec(key);
-    if (m && value?.isEnabled) best = Math.max(best, Number(m[1]));
-  }
-  return best;
-}
-
 /** Roster entries + the character store → the palette's character rows (set up = a weapon equipped). */
 export function characterRowsOf(
   roster: ReadonlyArray<{ key: string; name: string }>,
@@ -353,7 +343,7 @@ export function characterRowsOf(
       element: m?.element ?? null,
       weapon: m?.weapon ?? null,
       setUp,
-      sequence: setUp ? storedSequence(data) : null,
+      sequence: setUp ? sequenceOf(data) : null,
       portrait: portrait?.(r.key),
     });
   }

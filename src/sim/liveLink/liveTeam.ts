@@ -38,22 +38,11 @@ export function teamsOf(character: string, teams: readonly SavedTeam[], account:
     });
 }
 
-/** The resonator without the sequence buffs of the kit they are not played in. A press on S1 in the calculator turns off
- *  what its own track shows, and that leaves out the other stance's variants ("SequenceNode6…FusionBurst" beside
- *  "SequenceNode6…"): one left on reads as S6 on every page that asks for the highest node (`sequenceOf`). A variant
- *  counts only with the buff it varies. */
-export function onOwnTrack(record: Data): Data {
-  const chains = (record.resonanceChains ?? {}) as Record<string, { isEnabled?: boolean } | undefined>;
-  const keys = Object.keys(chains);
-  const offBase = (key: string): boolean => keys.some((base) => base !== key && key.startsWith(base) && !chains[base]?.isEnabled);
-  return { ...record, resonanceChains: Object.fromEntries(keys.filter((key) => !offBase(key)).map((key) => [key, chains[key]])) };
-}
-
 /** A team's account with `gear` on `character`: only its three members, so it costs an edit a millisecond or two. */
 export function accountWith(gear: Gear, character: string, team: SavedTeam, account: LiveAccount): RileyAccount {
   const own = withGear(account.characters[character], account.echoes, gear);
   const members = Object.fromEntries(team.characterIds.flatMap((id) => (id && id !== character && account.characters[id] ? [[id, account.characters[id]]] : [])));
-  return rileyAccountForTeam(team, { ...members, [character]: onOwnTrack(own.record) }, { echoes: own.echoes }, [], { auto: account.auto });
+  return rileyAccountForTeam(team, { ...members, [character]: own.record }, { echoes: own.echoes }, [], { auto: account.auto });
 }
 
 export interface LiveEngine {

@@ -5,6 +5,7 @@
 // taken since, and with none kept the card says where it is worked out. This module imports types only from the
 // engine side (investPlan.ts pulls the engine in): the few words it needs are written here.
 import type { InvestItem, InvestKind, InvestPlan } from "../account/investPlan";
+import { sequenceOf, type StoredSequence } from "../account/sequence";
 
 /** how many items the card lists */
 export const TOP_ITEMS = 3;
@@ -84,7 +85,7 @@ export function investLineOf(
   return rows.length ? { state: "ok", rows, savedAt: saved.savedAt } : { state: "nothing", savedAt: saved.savedAt };
 }
 
-type HeldCharacter = { weapon?: unknown; weapons?: Record<string, { refinement?: unknown } | undefined>; resonanceChains?: Record<string, { isEnabled?: unknown } | undefined> };
+type HeldCharacter = StoredSequence & { weapon?: unknown; weapons?: Record<string, { refinement?: unknown } | undefined> };
 
 /** Whether a step of an older plan is still ahead of the player: the change after that plan is often the step itself
  *  (a sequence pulled, a weapon put on), and a list that still asks for it is wrong. */
@@ -92,8 +93,7 @@ export function stillAhead(item: Pick<InvestItem, "characterId" | "kind" | "to" 
   const c = characters[item.characterId] as HeldCharacter | undefined;
   if (!c?.weapon) return false;
   if (item.kind === "sequence") {
-    const held = Object.entries(c.resonanceChains ?? {}).map(([key, v]) => (v?.isEnabled ? Number(/^(?:SequenceNode|Sequence|S)([1-6])(?![0-9])/.exec(key)?.[1] ?? 0) : 0));
-    return Math.max(0, ...held) + 1 === Number(String(item.to).replace(/^S/, ""));
+    return sequenceOf(c) + 1 === Number(String(item.to).replace(/^S/, ""));
   }
   if (item.kind === "refine" || item.kind === "weapon") {
     if (!item.weaponKey) return false;

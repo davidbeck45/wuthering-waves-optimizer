@@ -1,6 +1,6 @@
 // Wuthering Tools+: the command palette's items, fuzzy ranking and the "Ask Claude" row.
 import { describe, expect, it } from "vitest";
-import { CORE_PAGES, SECTION_PAGES, characterRowsOf, fuzzyScore, looksLikeQuestion, pageTitleOf, paletteItems, rankPalette, storedSequence, type PaletteItem, type PaletteSources } from "./paletteItems";
+import { CORE_PAGES, SECTION_PAGES, characterRowsOf, fuzzyScore, looksLikeQuestion, pageTitleOf, paletteItems, rankPalette, type PaletteItem, type PaletteSources } from "./paletteItems";
 import { contextTargetOf, paletteWithCommands, themeTitle, type PaletteContext } from "./paletteCommands";
 import { THEME_OPTIONS, getThemeStyle } from "../../composables/useTheme";
 import { PLUS_PAGES } from "./plusPages";
@@ -247,12 +247,11 @@ describe("helpers", () => {
     expect(s("xyz", "Inventory")).toBe(0);
   });
 
-  it("recognises questions, page titles, stored sequences and character rows", () => {
+  it("recognises questions, page titles and character rows", () => {
     expect(looksLikeQuestion("who should I pull for")).toBe(true);
     expect(looksLikeQuestion("inventory")).toBe(false);
     expect(pageTitleOf("/my-rankings?x=1")).toBe("My roster rankings");
     expect(pageTitleOf("/nowhere")).toBeNull();
-    expect(storedSequence({ resonanceChains: { SequenceNode1: { isEnabled: true }, SequenceNode3: { isEnabled: true }, SequenceNode6: { isEnabled: false } } })).toBe(3);
     const rows = characterRowsOf(
       [{ key: "Aemeath", name: "Aemeath" }, { key: "Aemeath", name: "dup" }, { key: "Lumi", name: "Lumi" }],
       [{ key: "Aemeath", rarity: 5, element: "Fusion", weapon: "Sword" }],

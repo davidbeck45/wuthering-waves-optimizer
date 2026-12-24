@@ -16,6 +16,7 @@ import { allEchoBuffs, allWeaponTeamBuffs, buffsByCharacter } from "../../buffs/
 import { getExclusiveTeamBuffKeys } from "../../buffs/teamBuffs";
 import { resolveTeamEnemyConfig, type TeamEnemyConfig } from "../../calculator/buildCharacterContext";
 import { allCharactersList, getCharacterRosterDisplayName } from "../../characters/characters";
+import { sequenceOf } from "../account/sequence";
 import { echoBuffSource, wearsEchoBuff } from "./echoBuffSource";
 import { isHandoff, resolveTeamCharacters, type TeamBuffEntry, type TeamLike } from "./resolveTeam";
 
@@ -61,14 +62,6 @@ const fmt = (n: number): string => (Math.round(n * 10) / 10).toLocaleString("en-
 
 function rarityOf(id: string): number | null {
   return (allCharactersList as Array<{ key: string; rarity?: number }>).find((c) => c.key === id)?.rarity ?? null;
-}
-
-/** The sequence a build is at, as the app's other pages say it: the highest node with an enabled chain entry
- *  ("SequenceNode3…", "S3…"), else the count of enabled entries, never past 6. */
-function sequenceOf(record: Record<string, any> | undefined): number {
-  const on = Object.entries((record?.resonanceChains ?? {}) as Record<string, { isEnabled?: boolean }>).filter(([, n]) => n?.isEnabled);
-  const nodes = on.map(([key]) => Number(/^(?:SequenceNode|Sequence|S)([1-6])(?![0-9])/.exec(key)?.[1] ?? 0));
-  return Math.min(6, Math.max(0, ...nodes) || on.length);
 }
 
 type Source =

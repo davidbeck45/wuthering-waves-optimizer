@@ -10,7 +10,8 @@
 //   owned      = the character has a weapon equipped (the bar my-rankings and Riley's loadouts set);
 //                a character opened in the calculator but never armed is "not set up", not owned
 import { rileyNameOf } from "../rankings/rileyNames";
-import { nodeOf, refinementOf, sequenceOf } from "../myRankings/rankRoster";
+import { refinementOf } from "../myRankings/rankRoster";
+import { nodeOf, sequenceOf } from "./sequence";
 
 export { nodeOf, refinementOf, sequenceOf };
 

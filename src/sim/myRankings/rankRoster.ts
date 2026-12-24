@@ -2,6 +2,7 @@
 // have set up, scored with this app's own damage engine on your real builds
 // (weapon, echoes, chains, buffs), the way Riley's comparison table ranks
 // his solved picks. Pure/async; the page (MyRankingsView.vue) only renders.
+import { nodeOf, sequenceOf } from "../account/sequence";
 import { getCharByName } from "../../characters/characters";
 import { getWeaponsByType } from "../../weapons/weapons";
 import { calcCharacterRotationDamage, type CharacterRotationInput } from "../../calculator/characterRotation";
@@ -100,21 +101,7 @@ export const RANKING_ENEMY: TeamEnemyConfig = resolveTeamEnemyConfig({ enemyLeve
 
 const yieldNow = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
 
-/** The sequence node a chain entry belongs to: keys read "SequenceNode3…", "Sequence3…" or "S3…" (0 when none). */
-export function nodeOf(key: string): number {
-  const m = /^(?:SequenceNode|Sequence|S)([1-6])(?![0-9])/.exec(key);
-  return m ? Number(m[1]) : 0;
-}
-
-/** The highest sequence node with an enabled chain entry (0 when none). */
-export function sequenceOf(characterData: Record<string, any> | undefined): number {
-  let best = 0;
-  for (const [key, value] of Object.entries((characterData?.resonanceChains ?? {}) as Record<string, any>)) {
-    const node = nodeOf(key);
-    if (node && value?.isEnabled) best = Math.max(best, node);
-  }
-  return best;
-}
+export { nodeOf, sequenceOf };
 
 export function refinementOf(characterData: Record<string, any> | undefined): number {
   const weapon = characterData?.weapon;
