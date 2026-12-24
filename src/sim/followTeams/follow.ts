@@ -14,9 +14,10 @@ import { WUWA_CALC_COMMIT } from "../engine/engineCommit";
 import type { SyncReport, SyncTeamReport, TeamLike } from "../rankings/syncTeams";
 import { accountMoveText } from "../syncNotice/keptNotice";
 import { ENGINE_UPDATES, updateDayText } from "../syncNotice/syncNotice";
+import { contentHash } from "../syncNotice/teamOrigin";
 import { syncState } from "../syncNotice/syncState";
 import { accountStampOf, keptTeams, type StampedTeam, type TeamState } from "../syncNotice/teamState";
-import { changedHistory, history, readHistory, recordHash, refreshHistory, saveHistory, withChange, HISTORY_KEY, type FollowHistory } from "./history";
+import { changedHistory, history, readHistory, refreshHistory, saveHistory, withChange, HISTORY_KEY, type FollowHistory } from "./history";
 import { openTeamIds } from "./openTeams";
 import type { SyncClient } from "./runSync";
 
@@ -56,13 +57,12 @@ export function takenCareOf(teams: readonly StampedTeam[], chars: Record<string,
 export const followed = shallowRef<{ ids: string[] } | null>(null);
 export const following = ref(false);
 
-const secondsText = (n: number | null): string => (n == null ? "none" : `${n} s`);
-/** "3 actions, rotation 24.5 s to 26.1 s, enemy settings"; the least there is to say is the name or the stamp */
+/** "3 actions changed, rotation 24.5 s to 26.1 s, enemy settings changed" */
 export function movedText(row: SyncTeamReport): string {
   const parts = [
-    row.deltas.length ? `${row.deltas.length} ${row.deltas.length === 1 ? "action" : "actions"}` : "",
-    row.durationDelta ? `rotation ${secondsText(row.durationDelta.from)} to ${secondsText(row.durationDelta.to)}` : "",
-    row.enemyDeltas.length ? "enemy settings" : "",
+    row.deltas.length ? `${row.deltas.length} ${row.deltas.length === 1 ? "action" : "actions"} changed` : "",
+    row.durationDelta ? row.durationDelta.from == null ? `rotation time set to ${row.durationDelta.to} s` : `rotation ${row.durationDelta.from} s to ${row.durationDelta.to} s` : "",
+    row.enemyDeltas.length ? "enemy settings changed" : "",
   ].filter(Boolean);
   return parts.join(", ") || "read again, the rotation is the same";
 }
@@ -114,7 +114,7 @@ export async function followNow(options: { ids?: readonly string[]; client?: Syn
           if (!moved.length) return;
           const rows = new Map(staged.report.teams.map((r) => [r.id, r]));
           const next = changedHistory(raw, existing(), (teams) => {
-            for (const w of moved) teams[w.after.id] = withChange(teams[w.after.id], { at, cause: causes.get(w.after.id)!, moved: movedText(rows.get(w.after.id)!) }, w.before, recordHash(w.after));
+            for (const w of moved) teams[w.after.id] = withChange(teams[w.after.id], { at, cause: causes.get(w.after.id)!, moved: movedText(rows.get(w.after.id)!) }, w.before, contentHash(w.after));
           });
           // no room for the way back: nothing is written
           if (!saveHistory(next)) throw new Error("no room");

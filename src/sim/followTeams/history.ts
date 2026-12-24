@@ -1,10 +1,10 @@
 // Wuthering Tools+: the record of the teams that keep up by themselves (batch 36, beta "followTeams"), under one name in
 // the browser. Per team: the last five times it was brought up to date (when, why, what moved), a copy of the team as it
 // was before the newest of them, and the player's word: an undone team is held, a team from before the stamps may follow
-// once the player said so. Only the newest change keeps its copy: five of eight teams would take 0.6 MB of the 5 MB.
+// once the player said so. Only the newest change keeps its copy: one of each of eight teams
+// is 70 KB, and the browser gives the whole site 5 MB.
 // Nothing here is read or written while the switch is off, but for a hold a sync by hand lifts.
 import { shallowRef } from "vue";
-import { cyrb53, stableStringify } from "../persist/hash";
 import type { TeamLike } from "../rankings/syncTeams";
 
 export const HISTORY_KEY = "wtplus:teams:history:v1";
@@ -14,14 +14,15 @@ export interface TeamChange {
   at: number;
   /** why: "Aemeath is S5 now", "Team rankings' update of December 10" */
   cause: string;
-  /** what moved: "3 actions, rotation 24.5 s to 26.1 s" */
+  /** what moved: "3 actions changed, rotation 24.5 s to 26.1 s" */
   moved: string;
 }
 
 export interface TeamHistory {
   /** newest first */
   changes: TeamChange[];
-  /** the team before the newest change, and what that change left it as (`recordHash`); gone once undone */
+  /** the team before the newest change, and what that change left it as (`contentHash`: a rename, a pin or a
+   *  later pass that moved nothing does not take the undo away); gone once undone */
   before?: TeamLike;
   after?: string;
   /** undone by the player: stays as it is until they sync it by hand */
@@ -35,12 +36,6 @@ export interface FollowHistory {
   teams: Record<string, TeamHistory>;
   /** teams the player was asked about ("let them follow your account?") */
   asked: string[];
-}
-
-/** A team's record as one string, whatever order its fields were written in; its pins and its status are the player's own. */
-export function recordHash(team: TeamLike): string {
-  const { buildIds: _pins, buildStatus: _status, ...rest } = JSON.parse(JSON.stringify(team)) as Record<string, unknown>;
-  return cyrb53(stableStringify(rest));
 }
 
 type Area = Pick<Storage, "getItem" | "setItem" | "removeItem">;

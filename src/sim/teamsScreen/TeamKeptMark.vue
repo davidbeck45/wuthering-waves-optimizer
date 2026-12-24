@@ -17,6 +17,7 @@ import { undoFollow } from "../followTeams/follow";
 import { history } from "../followTeams/history";
 import { undoText } from "../followTeams/undoText";
 import { parsePresetName } from "../presets/presetName";
+import { contentHash } from "../syncNotice/teamOrigin";
 import { isEdited, type StampedTeam } from "../syncNotice/teamState";
 
 defineOptions({ name: "TeamKeptMark" });
@@ -27,7 +28,8 @@ const edited = computed(() => on.value && isEdited(props.team));
 const updated = computed(() => (on.value && props.team.syncedAt ? props.team.syncedAt : null));
 const entry = computed(() => {
   const rec = history.value.teams[props.team.id];
-  return rec?.changes.length && !rec.held ? rec : null;
+  // changed since, by the player or a sync by hand: nothing here to undo
+  return rec?.changes.length && rec.before && rec.after === contentHash(props.team) ? rec : null;
 });
 
 async function open(): Promise<void> {
@@ -66,7 +68,6 @@ async function open(): Promise<void> {
   .wt-kept {
     min-height: 44px;
     margin-block: -0.75rem;
-    padding-inline: 0.25rem;
   }
 }
 </style>

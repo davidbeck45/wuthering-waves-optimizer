@@ -5,10 +5,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setBeta } from "../beta/useBeta";
 import { WUWA_CALC_COMMIT } from "../engine/engineCommit";
 import { syncMyTeams } from "../rankings/syncMyTeams";
+import { contentHash } from "../syncNotice/teamOrigin";
 import { syncState } from "../syncNotice/syncState";
 import { teamStateOf } from "../syncNotice/teamState";
 import { answerAsk, followable, followed, followNow, keepFollowing, movedText, SETTLE_MS, takenCareOf, toAskAbout, undoFollow } from "./follow";
-import { HISTORY_KEY, KEEP_CHANGES, readHistory, recordHash } from "./history";
+import { HISTORY_KEY, KEEP_CHANGES, readHistory } from "./history";
 import { oneAtATime } from "./runSync";
 import { at, characterStore, fakeClient, held, openBrowser, preparedFor, savedTeam, teamStore } from "./testAccount";
 
@@ -81,9 +82,9 @@ describe("a team that is behind follows", () => {
     expect(teamStateOf(byId("a"), chars())).toBe("current");
     expect(byId("a").followedAt).toBe(byId("a").syncedAt);
     const rec = readHistory().teams.a!;
-    expect(rec.changes).toMatchObject([{ cause: "Aemeath is S3 now", moved: "2 actions, rotation 20 s to 24 s" }]);
+    expect(rec.changes).toMatchObject([{ cause: "Aemeath is S3 now", moved: "2 actions changed, rotation 20 s to 24 s" }]);
     expect(rec.before!.actions[0]!.key).toBe("Old");
-    expect(rec.after).toBe(recordHash(byId("a")));
+    expect(rec.after).toBe(contentHash(byId("a")));
     expect(followed.value).toEqual({ ids: ["a"] });
     // done: nothing is due any more
     expect(await followNow({ client: fakeClient() })).toEqual([]);
@@ -207,6 +208,17 @@ describe("the way back", () => {
     expect(await followNow({ client: fakeClient() })).toEqual(["a"]);
   });
 
+  it("still undoes after a later pass that moved nothing, and keeps a name typed since", async () => {
+    move("Aemeath", 3);
+    await followNow({ client: fakeClient() });
+    move("Aemeath", 2);
+    expect(await followNow({ client: fakeClient() }), "the same rotation: stamped only").toEqual([]);
+    expect(byId("a").accountStamp).toContain("Aemeath:2");
+    byId("a").name = "My favourite";
+    expect(await undoFollow("a")).toBe("undone");
+    expect([keyOf("a"), byId("a").name]).toEqual(["Old", "My favourite"]);
+  });
+
   it("a team changed since, or gone, is left as it is; a full browser undoes nothing", async () => {
     move("Aemeath", 3);
     await followNow({ client: fakeClient() });
@@ -283,8 +295,8 @@ describe("when it works", () => {
 
   it("says what moved in words", () => {
     const row = { deltas: [{}], durationDelta: null, enemyDeltas: [{}] } as any;
-    expect(movedText(row)).toBe("1 action, enemy settings");
-    expect(movedText({ deltas: [], durationDelta: { from: null, to: 24 }, enemyDeltas: [] } as any)).toBe("rotation none to 24 s");
+    expect(movedText(row)).toBe("1 action changed, enemy settings changed");
+    expect(movedText({ deltas: [], durationDelta: { from: null, to: 24 }, enemyDeltas: [] } as any)).toBe("rotation time set to 24 s");
   });
 });
 

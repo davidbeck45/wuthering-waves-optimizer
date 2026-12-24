@@ -1,20 +1,13 @@
 <template>
   <div v-if="line" class="wt-syncn" role="status" data-test-follow-teams>
-    <component :is="quiet ? 'div' : Notice" v-bind="quiet ? { class: 'wt-follow__row' } : { tone: 'info' }">
+    <div v-if="quiet" class="wt-follow__row">
       <span class="wt-follow__words"><b :data-test-follow-line="kind">{{ line }}</b>{{ more }}</span>
-      <span class="wt-follow__acts">
-        <template v-if="kind === 'ask'">
-          <button type="button" class="plus-btn" data-test-follow-yes @click="answer(true)">Let them follow</button>
-          <button type="button" class="plus-btn plus-btn--ghost" data-test-follow-no @click="answer(false)">No, leave them</button>
-        </template>
-        <template v-else-if="kind === 'done'">
-          <RouterLink class="plus-link" :to="{ path: '/whats-new', query: { tab: 'numbers' } }" data-test-follow-moved>What moved</RouterLink>
-          <button type="button" class="plus-btn" :disabled="undoing" data-test-follow-undo @click="undo">Undo</button>
-          <button type="button" class="plus-btn plus-btn--ghost" data-test-follow-close @click="followed = null">Close</button>
-        </template>
-        <button v-else type="button" class="plus-btn plus-btn--ghost" @click="said = null">Close</button>
-      </span>
-    </component>
+      <span class="wt-follow__acts"><FollowActions v-bind="acts" @answer="answer" @undo="undo" @close="close" /></span>
+    </div>
+    <Notice v-else tone="info">
+      <b :data-test-follow-line="kind">{{ line }}</b>{{ more }}
+      <template #actions><FollowActions v-bind="acts" @answer="answer" @undo="undo" @close="close" /></template>
+    </Notice>
   </div>
 </template>
 
@@ -29,6 +22,7 @@ import { useTeamRotationsStore } from "../../stores/teamRotations";
 import { plural } from "../syncNotice/syncState";
 import type { StampedTeam } from "../syncNotice/teamState";
 import Notice from "../ui/Notice.vue";
+import FollowActions from "./FollowActions.vue";
 import { answerAsk, followed, following, keepFollowing, toAskAbout, undoFollow } from "./follow";
 import { history } from "./history";
 import { undoText } from "./undoText";
@@ -41,7 +35,7 @@ const characterStore = useCharacterStore();
 const said = ref<string | null>(null);
 const undoing = ref(false);
 const ask = computed(() => toAskAbout(teams.value, characterStore.characters, history.value));
-const kind = computed(() => (said.value ? "said" : followed.value ? "done" : ask.value.length && !following.value ? "ask" : null));
+const kind = computed<"ask" | "done" | "said" | null>(() => (said.value ? "said" : followed.value ? "done" : ask.value.length && !following.value ? "ask" : null));
 const line = computed(() => {
   if (kind.value === "said") return said.value;
   if (kind.value === "done") return `${plural(followed.value!.ids.length, "team")} brought up to date.`;
@@ -51,6 +45,12 @@ const line = computed(() => {
 const more = computed(() =>
   kind.value === "ask" ? ` Changes you made to ${ask.value.length === 1 ? "its" : "their"} actions, rotation time or enemy settings until now are replaced; a team you edit from now on is left alone.` : "",
 );
+
+const acts = computed(() => ({ kind: kind.value, busy: undoing.value }));
+const close = (): void => {
+  said.value = null;
+  followed.value = null;
+};
 
 async function answer(yes: boolean): Promise<void> {
   const ids = ask.value.map((t) => t.id);
