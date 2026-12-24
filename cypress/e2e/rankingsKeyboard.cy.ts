@@ -223,6 +223,9 @@ describe("Riley's team table from the keyboard (rankings-01)", () => {
       cy.focused().trigger("keydown", { key: "Enter", bubbles: true });
       cy.get(heading).should(wasOpen ? "not.have.class" : "have.class", "open");
       cy.focused().should("have.class", "slothead");
+      // a slot opened moves the table's columns, and his fitSide() draws once more a moment later (`weaponPass`): on the
+      // heading taken out below, that draw would put it back
+      cy.wait(300);
       // a draw in two steps: the heading is gone, then back
       let put = (): void => undefined;
       cy.get(heading).then(($now) => {
