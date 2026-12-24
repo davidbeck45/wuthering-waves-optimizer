@@ -40,3 +40,112 @@
   line-height: 1.5;
   list-style: disc;
 }
+
+/* home-03 (batch 36), one column under 1024 px (a phone: 412 px at 130 % text): the field for Astrite stood at 851 px and
+   "Chance to reach your goal: 70.4 %" at 3,510, four screens further down, and nothing near the field said so. The answer's first
+   line rides above the bottom bar while the form is filled and comes to rest above the chart; the average and the method follow it
+   there. For that the results card gives up its box (a sticky line stays inside its parent), and the page is one card.
+   The title is in the phone's header. */
+@media (max-width: 1023px) {
+  .page-convene.page-convene {
+    padding-top: 0.75rem;
+  }
+  .page-convene > header[data-test-convene-intro] {
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+  .page-convene > header[data-test-convene-intro] > h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .page-convene > header[data-test-convene-intro] > p {
+    font-size: 0.8rem;
+    line-height: 1.4;
+  }
+  .page-convene .convene-layout {
+    display: flow-root;
+    padding: 1rem;
+    border-radius: var(--rounded-box, 1rem);
+    background: oklch(var(--b2));
+  }
+  .page-convene .convene-layout > .card:first-child {
+    background: none;
+    box-shadow: none;
+  }
+  .page-convene .convene-layout > .card:first-child > .card-body {
+    padding: 0;
+  }
+  /* a field reached with the Tab key is scrolled clear of the line */
+  .page-convene .convene-layout :is(input, select, button) {
+    scroll-margin-block: 6rem;
+  }
+  .page-convene .convene-layout > aside,
+  .page-convene .convene-layout > aside > .card-body,
+  .page-convene .convene-layout .results-content {
+    display: contents;
+  }
+  .page-convene .convene-layout .results-content > p.text-warning {
+    margin-top: 1rem;
+  }
+  .page-convene .convene-layout > aside h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  /* the answer only: "Add Astrite, Lunite, or wishes to simulate" is no answer, and covered the first field at 360 px */
+  .page-convene .convene-layout .results-content > p.text-lg:first-child {
+    position: sticky;
+    bottom: calc(var(--nav-bottom-h, 0px) + 0.25rem);
+    z-index: 10;
+    margin: 1rem -0.5rem 0.75rem;
+    padding: 0.5rem 0.6rem;
+    border: 1px solid oklch(var(--bc) / var(--wt-edge, 0.3));
+    border-radius: 0.75rem;
+    background: oklch(var(--b1));
+    font-size: clamp(0.76rem, 4.2vw, 1rem); /* one line at 360 px and 130 % text */
+    line-height: 1.35;
+  }
+  /* the bottom bar steps out while the page is scrolled down (it keeps its height in --nav-bottom-h): the line follows it */
+  html:has(.nav-bottom-bar--tucked) .page-convene .convene-layout .results-content > p.text-lg:first-child {
+    bottom: 0.5rem;
+  }
+  .page-convene .convene-layout .convene-chart-wrap {
+    height: 18rem;
+    margin-top: 0.75rem;
+  }
+}
+
+/* home-08 (batch 36): one title style and one left edge. The Tools+ pages have a title of 1.5rem / 750 with the page starting 24 px
+   from the rail; Convene's was 30 px / 600 at 40 px, over a button on a line of its own. The title, then what the page answers;
+   "How the odds are worked out" stands at the end of the title's line. */
+.page-convene > header[data-test-convene-intro] > h1 {
+  font-size: var(--plus-fs-title);
+  line-height: 1.2;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+}
+@media (min-width: 1024px) {
+  .page-convene.page-convene {
+    padding: 1rem 1.5rem 2rem;
+  }
+  .page-convene > header[data-test-convene-intro] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.25rem 1rem;
+    max-width: none;
+    margin-bottom: 1rem;
+  }
+  .page-convene > header[data-test-convene-intro] > p {
+    grid-row: 2;
+    max-width: 90ch;
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+}

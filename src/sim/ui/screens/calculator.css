@@ -568,3 +568,54 @@ html[data-theme-style="light"] .command-bar .text-amber-400 {
     gap: 0.75rem;
   }
 }
+
+/* shell-05 (batch 36): the headline damage, the rotations and every stat. Ryan's numbers are in the browser's monospace font (Courier on a desktop), beside labels in the site's own font; the
+   Tools+ pages draw theirs in the text font with digits of one width (base.css). The same here. */
+.calculations .font-mono,
+.command-bar .font-mono,
+.command-sheet .font-mono {
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 24. home-09 (batch 36), a phone (412 px at 130 % text): the header says "Optimizer" and a card right under it said it again, the same
+      for Echoes, Enemy, Rotations, Weapon and Custom Buffs, 52 to 104 px of a first screen that gives 152 to two bars. The name
+      stays for a screen reader, the panel's buttons stay for everyone. */
+@media (max-width: 767px) {
+  .calculations__screens :is(.optimizer__header, .enemy__header, .echoes__header, .weapon__header, .custom-buffs-workspace__header) {
+    justify-content: flex-end;
+    gap: 0;
+    margin-bottom: 0.5rem;
+    padding: 0;
+    background: none;
+  }
+  .calculations__screens :is(.optimizer__header, .enemy__header, .echoes__header, .weapon__header, .custom-buffs-workspace__header):not(:has(button, select, input, a)) {
+    margin-bottom: 0;
+  }
+  .calculations__screens :is(.optimizer__header, .enemy__header, .echoes__header, .weapon__header, .custom-buffs-workspace__header) > h3 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .calculations__screens .weapon__header > div {
+    width: 100%;
+    gap: 0.35rem;
+  }
+  .calculations__screens .weapon__header > div > .btn {
+    flex: 1 1 auto;
+    min-height: 44px;
+    padding-inline: 0.3rem;
+    font-size: 0.8rem;
+  }
+}
+
+/* 25. home-10 (batch 36), the Weapon panel on a phone: about 300 px of the weapon's story stood between the weapon and what it does (its
+      passive began at 857 px of 915). The story follows it (their parent is a flex column). */
+@media (max-width: 767px) {
+  .calculations__screens p:has(+ [data-test-workspace-weapon-passives]) {
+    order: 1;
+  }
+}

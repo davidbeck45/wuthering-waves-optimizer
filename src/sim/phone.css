@@ -1209,16 +1209,13 @@ html[data-theme-style="light"] [data-test-workspace-forte-details] > img {
 /* ---------------------------------------------------------------------------------------------
    25. The inventory on a phone (Inventory.vue, InventoryEchoesBrowser.vue, the v3 tiles
        InventoryEchoTile.vue / CalculatorEchoTile.vue; 2026-10-31 audit M6). At 412 px and 130 %
-       text the page padded 41.6 px a side (`p-8`), and the tile's shrink-0 Edit / Duplicate /
+       text the page padded 41.6 px a side (`p-8`; ui/screens/inventory.css sets it), and the tile's shrink-0 Edit / Duplicate /
        Delete column sat beside the substat list and left it ~150 px: 73 of 100 substat labels
        were cut ("Crit …" for both crit stats). The action column moves under the substats as one
        wrapping row (column-reverse keeps Ryan's DOM order), the page pads 0.75 rem, and the top
        pager sticks under the nav so a 250-echo inventory can be paged from anywhere (a tap on
        a pager scrolls the list back to its first echo: src/sim/shell/inventoryPager.ts). */
 @media (max-width: 767px) {
-  .inventory__content.p-8 {
-    padding: 0.75rem;
-  }
   .echo__tile .card-body > .flex.items-start.gap-3.mt-2 {
     flex-direction: column-reverse;
     align-items: stretch;

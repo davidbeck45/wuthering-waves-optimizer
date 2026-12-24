@@ -2,7 +2,7 @@
   <!-- Wuthering Tools+: the plus section of /convene — one hook line in upstream's ConveneView.vue. The Simulator tab
        is upstream's page untouched (the rule at the bottom hides it while another tab is open). -->
   <section
-    class="wtplus-convene plus-surface w-full px-4 md:px-6 lg:px-10 pt-4 text-base-content"
+    class="wtplus-convene plus-surface w-full px-4 md:px-6 pt-4 text-base-content"
     :class="tab === 'simulator' ? 'pb-0' : 'pb-16'"
     :data-wtplus-convene-tab="tab"
     data-test-convene-plus>
@@ -28,7 +28,7 @@
       </button>
     </div>
 
-    <div v-if="tab === 'simulator'" class="mt-3 flex flex-wrap items-center gap-2 text-sm" data-test-convene-sim-strip>
+    <div v-if="tab === 'simulator'" class="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm max-sm:mt-2 max-sm:text-xs" data-test-convene-sim-strip>
       <template v-if="simPools.length">
         <span class="text-base-content/80">Fill in your pity:</span>
         <button

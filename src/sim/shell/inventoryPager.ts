@@ -45,11 +45,12 @@ export function installInventoryPagerJump(): void {
  *  The first time such a page opens, and only while the player has never toggled that panel, it starts folded: the same
  *  setting the panel's own toggle writes, so one press brings it back and the choice sticks. */
 export const INVENTORY_FILTER_PANEL = "inventory-echoes";
+export const PRESETS_FILTER_PANEL = "inventory-presets";
 export const TEAMS_FILTER_PANEL = "team-rotations";
-/** page → its panel; `phoneOnly`: the Teams panel is one row on a desktop and costs the list nothing there */
-const FOLDED_PANELS: Record<string, { key: string; phoneOnly: boolean }> = {
-  "/inventory": { key: INVENTORY_FILTER_PANEL, phoneOnly: false },
-  "/teams": { key: TEAMS_FILTER_PANEL, phoneOnly: true },
+/** page → its panels; `phoneOnly`: the Teams panel is one row on a desktop and costs the list nothing there */
+const FOLDED_PANELS: Record<string, { keys: string[]; phoneOnly: boolean }> = {
+  "/inventory": { keys: [INVENTORY_FILTER_PANEL, PRESETS_FILTER_PANEL], phoneOnly: false },
+  "/teams": { keys: [TEAMS_FILTER_PANEL], phoneOnly: true },
 };
 
 export function foldPageFilters(
@@ -60,10 +61,11 @@ export function foldPageFilters(
     addToConfig: (data: Record<string, unknown>) => void;
   },
 ): boolean {
-  const panel = FOLDED_PANELS[path];
-  if (!panel || typeof window === "undefined" || typeof window.matchMedia !== "function") return false;
-  if (panel.phoneOnly && !window.matchMedia(PHONE).matches) return false;
-  if (settings.config?.filterPanelsOpen?.[panel.key] !== undefined) return false;
-  settings.addToConfig({ filterPanelsOpen: { [panel.key]: false } });
+  const page = FOLDED_PANELS[path];
+  if (!page || typeof window === "undefined" || typeof window.matchMedia !== "function") return false;
+  if (page.phoneOnly && !window.matchMedia(PHONE).matches) return false;
+  const untouched = page.keys.filter((key) => settings.config?.filterPanelsOpen?.[key] === undefined);
+  if (!untouched.length) return false;
+  settings.addToConfig({ filterPanelsOpen: Object.fromEntries(untouched.map((key) => [key, false])) });
   return true;
 }

@@ -204,3 +204,119 @@
 .inventory__content .badge-primary.badge-outline {
   color: var(--wt-text-p);
 }
+
+/* home-02 (batch 36): four bars before the first echo (its top at 436 px of 900 on a desktop, 631 of 915 on a phone at 130 % text).
+   The page's title loses its card and takes the size of a page title, the Echo Lab block is one row
+   (../../inventoryQuality/inventoryQuality.css), the pager's padding halves. On a phone the header above already names the page, so
+   the title stays for a screen reader and the three buttons and "…" share one row (412 px; at 360 "…" wraps). */
+.inventory__content.p-8 {
+  padding: 1.25rem 1.5rem 2rem;
+}
+.inventory__content.p-8 > .py-4 {
+  padding-block: 0;
+}
+.inventory__content :is(.echoes__header, .presets__header) {
+  padding: 0;
+  margin-bottom: 0.75rem;
+  background: none;
+}
+.inventory__content :is(.echoes__header, .presets__header) > h3 {
+  font-size: var(--plus-fs-title);
+  line-height: 1.2;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+}
+.inventory__content .app-filter-panel {
+  margin-bottom: 0.5rem;
+}
+.inventory__content .echoes__list__pagination:has(+ .echoes__list__items) {
+  padding-block: 0.5rem;
+}
+@media (max-width: 767px) {
+  .inventory__content.p-8 {
+    padding: 0.5rem 0.75rem 1rem;
+  }
+  .inventory__content :is(.echoes__header, .presets__header) {
+    gap: 0;
+    margin-bottom: 0.5rem;
+  }
+  .inventory__content :is(.echoes__header, .presets__header) > h3 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .inventory__content .echoes__header > div {
+    width: 100%;
+    gap: 0.25rem;
+  }
+  .inventory__content .echoes__header > div > .btn {
+    flex: 1 1 auto;
+    min-height: 44px;
+    padding-inline: 0.15rem;
+    font-size: 0.76rem;
+  }
+  .inventory__content .app-filter-panel__bar {
+    padding: 0;
+    background: none;
+  }
+}
+
+/* shell-05 (batch 36): the substats. Ryan's numbers are in the browser's monospace font (Courier on a desktop), beside labels in the site's own font; the
+   Tools+ pages draw theirs in the text font with digits of one width (base.css). The same here. */
+.inventory__content .font-mono {
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+/* home-11 (batch 36): twenty filled "Edit" buttons and twenty red frames on a page of twenty echoes, beside the page's own "Add echo". In
+   the list both are words with an icon; Delete keeps its red and its frame appears under the pointer. */
+.inventory__content .echo__item-wrap [data-test-echo-action-edit].btn:not(:hover) {
+  border-color: transparent;
+  background-color: transparent;
+  color: oklch(var(--bc));
+}
+.inventory__content :is(.echo__item-wrap, .echo__tile, .echoPreset) .btn-error.btn-outline:not(:hover) {
+  border-color: transparent;
+}
+.inventory__content .presets__list__items .btn.btn-sm:is(.btn-primary, .btn-error):not(:hover) {
+  border-color: transparent;
+  background-color: transparent;
+}
+.inventory__content .presets__list__items .btn.btn-primary:not(:hover) {
+  color: oklch(var(--bc));
+}
+.inventory__content .presets__list__items .btn.btn-error:not(:hover) {
+  color: var(--wt-text-er);
+}
+
+/* home-13 (batch 36): a list of one page has its pager above and below, every button of it switched off. First, Previous, the one page,
+   Next, Last: the third child is also the third from the end. */
+.inventory__content :is(.echoes__list__pagination, .presets__list__pagination):has(> .join > :nth-child(3):nth-last-child(3)) {
+  display: none;
+}
+
+/* shell-03 (batch 36), an empty inventory on a phone: the first two of its four ways in were a Windows and Mac app and a PC browser. The two a
+   phone can use come first. */
+@media (max-width: 767px) {
+  .inventory__content [data-test-inventory-empty-state] :is([data-test-inventory-empty-way="wavescan"], [data-test-inventory-empty-way="screen-share"]) {
+    order: 1;
+  }
+}
+/* a preset's five echoes ran past its card at 360 px */
+@media (max-width: 379px) {
+  .inventory__content .presets__list__items .echo__item__image {
+    width: 2.4rem;
+    height: 2.4rem;
+  }
+}
+/* second check (batch 36): a set's name is one line that never breaks, and "5-tlg. Halo der strahlenden Sternenglanz" made the page 26 px
+   wider than a phone of 360 px */
+@media (max-width: 639px) {
+  .inventory__content .presets__list__items .presetEchoes .whitespace-nowrap {
+    min-width: 0;
+    white-space: normal;
+  }
+}

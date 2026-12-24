@@ -1,8 +1,33 @@
 <template>
   <section v-if="echoCount" lang="en" class="iq-bar" :data-state="status.kind" data-test-inventory-quality-bar>
-    <div class="iq-bar__head">
+    <div class="iq-bar__row">
       <h3 class="iq-bar__title">Echo Lab verdicts</h3>
-      <EchoLabPopover id="inventory-quality" label="Echo Lab in your inventory" align="left">
+      <div v-if="status.kind !== 'no-builds'" class="iq-bar__controls">
+        <label class="iq-bar__sort">
+          <span>Sort by</span>
+          <select :value="q.view.sort" class="select select-bordered select-sm" aria-label="Sort echoes" data-test-inventory-quality-sort @change="onSort">
+            <option v-for="s in INVENTORY_SORTS" :key="s.value" :value="s.value">{{ s.label }}</option>
+          </select>
+        </label>
+        <button
+          type="button"
+          class="btn btn-sm iq-bar__feed"
+          :class="{ 'iq-bar__feed--on': q.view.feedOnly }"
+          :aria-pressed="q.view.feedOnly"
+          :disabled="!counts && !q.view.feedOnly"
+          data-test-inventory-quality-feed
+          @click="setFeedOnly(!q.view.feedOnly)">
+          Feed<span class="iq-bar__feed-more"> candidates</span>
+          <span class="badge badge-sm" :class="q.view.feedOnly ? 'badge-neutral' : 'badge-warning'" data-test-inventory-quality-feed-count>{{ counts ? counts.feed : "…" }}</span>
+        </button>
+      </div>
+      <p class="iq-bar__intro">Keep, spare or feed each echo, and how well its substats rolled.</p>
+      <p class="iq-bar__status" :data-state="status.kind" data-test-inventory-quality-status>
+        <span v-if="status.kind === 'judging' || status.kind === 'rating'" class="loading loading-spinner loading-xs shrink-0" aria-hidden="true"></span>
+        <span>{{ status.text }}<span v-if="status.hint" class="iq-bar__hint">{{ ` ${status.hint}` }}</span></span>
+        <button v-if="status.kind === 'error'" type="button" class="link link-primary" data-test-inventory-quality-retry @click="retry">{{ TRY_AGAIN }}</button>
+      </p>
+      <EchoLabPopover id="inventory-quality" label="Echo Lab in your inventory">
         <p><b>Keep</b>: a build gains from it, someone wears it, or it is worth levelling. <b>Spare</b>: nobody needs it now, but it is close to what a build wears or has good substats. <b>Feed</b>: no build you have gains from it.</p>
         <p><b>Top 4% roll</b>: only 4 in 100 echoes of its kind (same set, cost and main stat, as many substat lines rolled at random) do more damage on its owner's best rotation. <b>at +15</b>: still being tuned, so compared with +15 echoes.</p>
         <p class="opacity-80">A quick estimate, priced by the calculator with this echo in the slot. Echo Lab's detail scores every outcome; once you have opened an echo there, its chip shows that exact figure. The two usually agree within 2 points.</p>
@@ -11,26 +36,6 @@
       </EchoLabPopover>
       <RouterLink to="/echo-lab" class="iq-bar__link" data-test-inventory-quality-open-lab>Open Echo Lab ›</RouterLink>
     </div>
-    <p class="iq-bar__intro">Keep, spare or feed each echo, and how well its substats rolled.</p>
-    <div v-if="status.kind !== 'no-builds'" class="iq-bar__controls">
-      <label class="iq-bar__sort">
-        <span>Sort by</span>
-        <select :value="q.view.sort" class="select select-bordered select-sm" aria-label="Sort echoes" data-test-inventory-quality-sort @change="onSort">
-          <option v-for="s in INVENTORY_SORTS" :key="s.value" :value="s.value">{{ s.label }}</option>
-        </select>
-      </label>
-      <button
-        type="button"
-        class="btn btn-sm iq-bar__feed"
-        :class="{ 'iq-bar__feed--on': q.view.feedOnly }"
-        :aria-pressed="q.view.feedOnly"
-        :disabled="!counts && !q.view.feedOnly"
-        data-test-inventory-quality-feed
-        @click="setFeedOnly(!q.view.feedOnly)">
-        Feed<span class="iq-bar__feed-more"> candidates</span>
-        <span class="badge badge-sm" :class="q.view.feedOnly ? 'badge-neutral' : 'badge-warning'" data-test-inventory-quality-feed-count>{{ counts ? counts.feed : "…" }}</span>
-      </button>
-    </div>
     <p v-if="added" class="iq-bar__added" role="status" data-test-inventory-quality-added>
       <span class="el-chip" :class="`el-chip--${added.verdict}`">{{ VERDICT_LABEL[added.verdict] }}</span>
       <span><b>{{ echoName(added.echo) }}</b>, just added: {{ addedText }}</span>
@@ -38,11 +43,6 @@
     </p>
     <p v-if="rowsNotAdded" class="iq-bar__added" data-test-inventory-quality-waiting>
       {{ rowsNotAdded }} echo{{ rowsNotAdded === 1 ? "" : "es" }} read from your screenshots {{ rowsNotAdded === 1 ? "is" : "are" }} not in your inventory yet. Press Import echoes to add {{ rowsNotAdded === 1 ? "it" : "them" }}.
-    </p>
-    <p class="iq-bar__status" :data-state="status.kind" data-test-inventory-quality-status>
-      <span v-if="status.kind === 'judging' || status.kind === 'rating'" class="loading loading-spinner loading-xs shrink-0" aria-hidden="true"></span>
-      <span>{{ status.text }}</span>
-      <button v-if="status.kind === 'error'" type="button" class="link link-primary" data-test-inventory-quality-retry @click="retry">{{ TRY_AGAIN }}</button>
     </p>
   </section>
 </template>
