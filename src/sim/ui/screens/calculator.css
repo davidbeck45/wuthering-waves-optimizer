@@ -824,7 +824,10 @@ html[data-theme-style="light"] .command-bar .text-amber-400 {
   .calculations__screens [data-test-team-buffs-buff-row] {
     padding-block: 0.5rem;
   }
-  /* the stacks may run on under the figure and the arrow */
+  /* an opened text and the stacks may run on under the figure and the arrow */
+  .calculations__screens [data-test-team-buffs-buff-row] [data-plus-clamp="open"] {
+    margin-right: -3rem;
+  }
   .calculations__screens [data-test-team-buffs-buff-row] .leading-relaxed > :is(:has(> [data-test-team-buffs-buff-stacks]), :has(> [data-test-team-buffs-buff-refinement]), :has(> [data-test-team-buffs-buff-input-base])) {
     gap: 0.375rem;
     margin-right: -3.5rem;

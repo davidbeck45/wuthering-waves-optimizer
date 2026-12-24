@@ -88,7 +88,12 @@ describe("The calculator's tabs", { viewportWidth: 412, viewportHeight: 915 }, (
     cy.get("@row").find("[data-plus-clamp]").should("not.be.visible");
     cy.get("@row").find("input[type=checkbox]").invoke("prop", "checked").then((was) => {
       cy.get("@row").find(".plus-clamp__more").should("have.attr", "aria-expanded", "false").click();
-      cy.get("@row").find("[data-plus-clamp]").should("be.visible");
+      cy.get("@row").find("[data-plus-clamp]").should("be.visible").should(($text) => {
+        const text = $text[0]!.getBoundingClientRect();
+        const row = $text.closest("[data-test-team-buffs-buff-row]")[0]!.getBoundingClientRect();
+        expect(text.right, "the text ends inside its row").to.be.at.most(row.right);
+        expect(text.width / row.width, "the text runs on under the figure and the arrow").to.be.greaterThan(0.62);
+      });
       cy.get("@row").find(".plus-clamp__more").should("have.attr", "aria-expanded", "true").and("have.attr", "aria-label").and("match", /^Hide the text: ./);
       cy.get("@row").find("input[type=checkbox]").invoke("prop", "checked").should("equal", was);
       cy.get("@row").find(".plus-clamp__more").click();
