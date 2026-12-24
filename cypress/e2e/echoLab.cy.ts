@@ -161,7 +161,8 @@ describe("Echo Lab", () => {
     cy.scrollTo("top", { ensureScrollable: false });
     settled();
     // a row opens from the keyboard too, and says whether it is open
-    cy.get("[data-test-echo-lab-benchmark-toggle]").first().should("have.attr", "aria-expanded", "false").focus().type("{enter}");
+    cy.get("[data-test-echo-lab-benchmark-toggle]").first().should("have.attr", "aria-expanded", "false").focus().should("be.focused");
+    cy.press(Cypress.Keyboard.Keys.SPACE);
     cy.get("[data-test-echo-lab-benchmark-toggle]").first().should("have.attr", "aria-expanded", "true");
     cy.get("[data-test-echo-lab-benchmark-spread]").should("have.length", 1);
     cy.get("[data-test-echo-lab-benchmark-toggle]").first().click();
