@@ -274,6 +274,17 @@ describe("desktop and tablet layouts", () => {
     expectNoSidewaysScroll("Echo Lab at 1440");
   });
 
+  it("Settings' Saved results is as wide as the card beside it", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/settings", seedAccount);
+    cy.get("[data-test-saved-results]", RUN).scrollIntoView().should("not.contain.text", "Tools+").should(($card) => {
+      const box = $card[0]!.parentElement!;
+      const style = getComputedStyle(box);
+      const inner = box.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      expect($card[0]!.getBoundingClientRect().width, "as wide as its column").to.be.closeTo(inner, 2);
+    });
+  });
+
   it("the weapon value bars keep a readable width on a 768 px tablet", () => {
     cy.viewport(768, 1024);
     cy.visit("/weapons", seedAccount);

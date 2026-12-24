@@ -1,9 +1,7 @@
 <template>
-  <section class="saved-card card border border-base-300 bg-base-100 shadow-sm" aria-labelledby="saved-results-title" data-test-saved-results>
-    <div class="card-body gap-2 p-4 sm:p-5">
-      <h2 id="saved-results-title" class="flex flex-wrap items-center gap-2 text-base font-semibold">
-        Saved results <span class="badge badge-primary badge-outline badge-sm font-semibold">Tools+</span>
-      </h2>
+  <section class="saved-card rounded-xl bg-base-200" aria-labelledby="saved-results-title" data-test-saved-results>
+    <div class="flex flex-col gap-2 p-4">
+      <h2 id="saved-results-title" class="text-base font-bold">Saved results</h2>
       <p class="text-sm opacity-80">My account, My roster rankings, Echo Lab and Weapons keep their last result in this browser, so they open at once next time.</p>
       <p class="text-xs opacity-80">
         Shown only while your resonators, echoes and teams are unchanged, and only by the same app version. Clearing them never touches your data.
@@ -20,7 +18,7 @@
       <ul v-if="state === 'ready' && usage.count" class="saved-card__list text-xs opacity-80" data-test-saved-results-list>
         <li v-for="row in rows" :key="row.cache">{{ row.label }}: {{ row.count }} · {{ sizeText(row.bytes) }}</li>
       </ul>
-      <div class="card-actions mt-1">
+      <div class="mt-1">
         <button
           type="button"
           class="btn btn-sm btn-outline"
@@ -94,8 +92,7 @@ onMounted(() => void load());
 
 <style scoped>
 .saved-card {
-  max-width: 48rem;
-  margin-top: 1.25rem;
+  margin-top: 1rem;
 }
 .saved-card__list {
   display: flex;
