@@ -13,6 +13,7 @@
 // the worker — the release guard arrives as data (`blocked`, built on the main thread by `blockedKeysOf`).
 import type { RileyAccountEntry } from "../account/accountState";
 import { appKeyOf } from "../rankings/castMapper";
+import { readTracedRun, type TracedTeam } from "../rankings/tracedTeam";
 import { wornPicks, type GearLists, type WornGear, type WornOff } from "./wornPicks";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -1103,4 +1104,10 @@ export type CurveSpread = null | "trace" | Pick<FightCurve, "critHits">;
 export function tracedRun(E: RileyEngine, teamKey: string, picks: RileyPick[] | null, opts: RunOptions = {}): RunLite {
   const { run, picks: used } = traceLive(E, teamKey, picks, opts);
   return toRunLite(E, run, { picks: used, account: opts.account ?? null, subs: opts.subs ?? DEFAULT_SUBS });
+}
+
+/** The same traced run as an import reads it (rankings/tracedTeam.ts): the loop's casts as the engine pressed them, which
+ *  `RunLite` folds into rows. For a saved team brought up to date away from /rankings (followTeams/runSync.ts). */
+export function importRun(E: RileyEngine, teamKey: string, picks: RileyPick[] | null, opts: RunOptions = {}): TracedTeam {
+  return readTracedRun(E, traceLive(E, teamKey, picks, opts).run);
 }

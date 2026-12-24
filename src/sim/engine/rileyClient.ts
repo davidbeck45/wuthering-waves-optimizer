@@ -17,6 +17,7 @@ import { notInApp } from "../rankings/importFromRankings";
 import { rileyTeamKeysFor } from "../rankings/syncTeams";
 import { WUWA_CALC_COMMIT } from "./engineCommit";
 import { bestOf, blockedKeysOf, DEFAULT_SUBS, memoKey, withWorn, type FightCurve, type MineSolve, type RileyAccount, type RileyPick, type RileyTeamInfo, type RunError, type RunLite, type SubsMode, type WornRow } from "./rileyRun";
+import type { TracedTeam } from "../rankings/tracedTeam";
 import { profileSignature, type FloorProfileSpec } from "../endgame/effects";
 import { RILEY_CANCEL, RILEY_MESSAGE, RILEY_PROGRESS, type RileyRequest, type RileyResponse, type RileyResult, type RileyTeamsResult, type WornAnswer } from "./rileyWorker";
 
@@ -61,6 +62,9 @@ export interface RileyClient {
   /** the traced run on these picks (null: the best `mine` row); rejects with a `RunError` (reason "notInApp",
    *  "stalePicks", …) or an AbortError */
   tracedRun(teamKey: string, picks?: RileyPick[] | null, opts?: ClientRunOptions): Promise<RunLite>;
+  /** the traced run on these picks as an import reads it (`prepareTracedTeam`, rankings/importFromRankings.ts). Not
+   *  remembered: a sync asks once per team. Rejects as `tracedRun` does */
+  importRun(teamKey: string, picks: RileyPick[], opts?: ClientRunOptions): Promise<TracedTeam>;
   /** the ToA clear check: an untraced run of fixed picks against each enemy profile (null = the engine's own
    *  level-100 / 20 % enemy) as its damage curve, index-aligned; memoised per profile */
   curves(teamKey: string, picks: RileyPick[], profiles: Array<FloorProfileSpec | null>, opts?: ClientRunOptions & { onProgress?: (done: number, total: number) => void; spread?: boolean }): Promise<FightCurve[]>;
@@ -398,6 +402,11 @@ export function createRileyClient(options: RileyClientOptions = {}): RileyClient
         const key = memoKey({ op: "trace", commit: WUWA_CALC_COMMIT, account, subs, teamKey, picks });
         return recall<RunLite>(key) ?? remember(key, request<RunLite>({ op: "trace", teamKey, picks, opts: { account, subs, blocked } }, opts.signal));
       }),
+
+    async importRun(teamKey, picks, opts = {}) {
+      const { blocked } = await teamData(opts.signal);
+      return request<TracedTeam>({ op: "import", teamKey, picks, opts: { account: opts.account ?? null, subs: opts.subs ?? DEFAULT_SUBS, blocked } }, opts.signal);
+    },
 
     curves: (teamKey, picks, profiles, opts = {}) =>
       askAgainIfCancelledElsewhere(opts.signal, async () => {

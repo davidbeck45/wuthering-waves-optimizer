@@ -3,7 +3,8 @@
 // `@skittle/*` imports (the existing worker entry — no second one), tests wire it to the fork's sources under
 // Node. Requests queue and run one unit at a time (one team of a solve, one worn or traced run), yielding between units
 // so a cancel can land; everything posted is plain data (structured-clone and JSON safe).
-import { listTeams, solveOne, tracedRun, wornOrError, type FightCurve, type MineSolve, type RileyEngine, type RileyPick, type RileyTeamInfo, type RunLite, type RunOptions, type WornRow } from "./rileyRun";
+import { importRun, listTeams, solveOne, tracedRun, wornOrError, type FightCurve, type MineSolve, type RileyEngine, type RileyPick, type RileyTeamInfo, type RunLite, type RunOptions, type WornRow } from "./rileyRun";
+import type { TracedTeam } from "../rankings/tracedTeam";
 import { floorCurve, type FloorProfileSpec } from "../endgame/effects";
 
 export const RILEY_MESSAGE = "wtplus:riley";
@@ -16,6 +17,8 @@ export type RileyRequest =
   // solved teams on the gear the player wears: each solve's picks in, one row (or a refusal's words) per team out
   | { type: typeof RILEY_MESSAGE; id: number; op: "worn"; teams: Array<{ teamKey: string; picks: RileyPick[] }>; opts: RunOptions }
   | { type: typeof RILEY_MESSAGE; id: number; op: "trace"; teamKey: string; picks: RileyPick[] | null; opts: RunOptions }
+  // the same run as an import reads it: the loop's casts (rankings/tracedTeam.ts)
+  | { type: typeof RILEY_MESSAGE; id: number; op: "import"; teamKey: string; picks: RileyPick[] | null; opts: RunOptions }
   // the ToA clear check: fixed picks against each floor profile (null = the engine's own enemy), one curve per profile;
   // `spread`: each hit's crit rides along (traced where a profile can change crit, borrowed elsewhere — effects.ts)
   | { type: typeof RILEY_MESSAGE; id: number; op: "curves"; teamKey: string; picks: RileyPick[]; profiles: Array<FloorProfileSpec | null>; opts: RunOptions; spread?: boolean };
@@ -24,7 +27,7 @@ export interface RileyCancel { type: typeof RILEY_CANCEL; id: number }
 export interface RileyTeamsResult { commit: string; teams: RileyTeamInfo[] }
 /** One team of a "worn" request. */
 export type WornAnswer = WornRow | { error: string };
-export type RileyResult = RileyTeamsResult | MineSolve[] | WornAnswer[] | RunLite | FightCurve[];
+export type RileyResult = RileyTeamsResult | MineSolve[] | WornAnswer[] | RunLite | TracedTeam | FightCurve[];
 
 export type RileyResponse =
   | { type: typeof RILEY_MESSAGE; id: number; ok: true; result: RileyResult; ms: number }
@@ -79,6 +82,10 @@ export function createRileyHandler(E: RileyEngine, post: (message: RileyResponse
         finish(job, { commit: E.commit, teams: listTeams(E) });
       } else if (req.op === "trace") {
         const run = tracedRun(E, req.teamKey, req.picks, req.opts);
+        job.ms += now() - t0;
+        finish(job, run);
+      } else if (req.op === "import") {
+        const run = importRun(E, req.teamKey, req.picks, req.opts);
         job.ms += now() - t0;
         finish(job, run);
       } else if (req.op === "curves") {
