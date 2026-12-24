@@ -1,8 +1,8 @@
 // Wuthering Tools+ automatic backups — taking one, reading one back, and keeping the list within its rules.
 //
 // A backup is taken from a `Capture` (backupFile.ts): the caller reads the account, this decides whether it is worth
-// keeping. It is not when the account is empty, when nothing changed since the newest backup (the content hash), or,
-// for the automatic one, when today already has one. The day's automatic backup has the day in its id and is stored
+// keeping. It is not when the account is empty, when nothing changed since the newest backup (the content hash; for Back
+// up now the site's settings in it as well, prefs.ts), or, for the automatic one, when today already has one. The day's automatic backup has the day in its id and is stored
 // with "only if not there" in one transaction, so two tabs make one. After every write the list is pruned
 // (retention.ts). A browser that is full gives up its oldest backups, as many as the new one needs, in the same
 // transaction that stores the new one: if that is refused too, none is lost.
@@ -131,7 +131,7 @@ export function createBackups(env: BackupsEnv) {
     const id = reason === "daily" ? `auto-${localDay(at)}` : `${reason}-${at.toString(36)}`;
     const sameDay = reason === "daily" ? metas.find((m) => m.id === id) : undefined;
     if (sameDay) return { saved: false, why: "today", meta: sameDay };
-    if (metas[0] && metas[0].hash === hash) return { saved: false, why: "unchanged", meta: metas[0] };
+    if (metas[0] && metas[0].hash === hash && (reason !== "manual" || (await carriesSettings(metas[0].id, capture)))) return { saved: false, why: "unchanged", meta: metas[0] };
 
     const text = JSON.stringify(backupFile(capture, reason, at));
     const packed = await pack(text);
@@ -186,6 +186,15 @@ export function createBackups(env: BackupsEnv) {
     const parsed = parseBackupText(text);
     if (!parsed.ok || parsed.hash !== found.meta.hash) return { ok: false, why: "damaged" };
     return { ok: true, meta: found.meta, text };
+  }
+
+  /** Does this stored backup carry the site's settings as they are now? The account alone decides for every other reason:
+   *  "Nothing has changed" to someone who had just picked a server or pinned a team was not true. */
+  async function carriesSettings(id: string, capture: Capture): Promise<boolean> {
+    const held = await read(id);
+    const parsed = held.ok ? parseBackupText(held.text) : null;
+    const list = (prefs: Capture["prefs"]): string => JSON.stringify(Object.entries(prefs ?? {}).sort());
+    return !!parsed?.ok && list(parsed.capture.prefs) === list(capture.prefs);
   }
 
   async function remove(id: string): Promise<boolean> {

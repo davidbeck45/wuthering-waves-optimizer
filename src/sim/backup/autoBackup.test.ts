@@ -136,6 +136,27 @@ describe("two tabs see the same list", () => {
   });
 });
 
+describe("Back up now", () => {
+  const withSettings = (prefs: Record<string, string>) => ({ ...testCapture(), prefs });
+  it("makes one when only the site's settings changed, which no other reason does", async () => {
+    const { layer, clock } = setup();
+    await layer.take("daily", withSettings({ theme: "dark" }));
+    clock.now += 60_000;
+    expect(await layer.take("before-import", withSettings({ theme: "light" }))).toMatchObject({ saved: false, why: "unchanged" });
+    expect(await layer.take("manual", withSettings({ theme: "dark" }))).toMatchObject({ saved: false, why: "unchanged" });
+    expect(await layer.take("manual", withSettings({ theme: "light", "wtplus:matrix:prefs": "{}" }))).toMatchObject({ saved: true, meta: { reason: "manual" } });
+    clock.now += 60_000;
+    expect(await layer.take("manual", withSettings({ "wtplus:matrix:prefs": "{}", theme: "light" }))).toMatchObject({ saved: false, why: "unchanged" });
+  });
+  it("makes one beside a backup from before they were carried", async () => {
+    const { layer, clock } = setup();
+    await layer.take("daily", testCapture());
+    clock.now += 60_000;
+    expect(await layer.take("manual", withSettings({ theme: "dark" }))).toMatchObject({ saved: true });
+    expect(await layer.list()).toHaveLength(2);
+  });
+});
+
 describe("a backup before something is replaced", () => {
   it("is kept beside the day's automatic one when the account changed since", async () => {
     const { layer, clock } = setup();
