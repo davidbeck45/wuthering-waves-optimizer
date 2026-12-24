@@ -28,12 +28,14 @@ import {
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const VENDOR = new URL("../../../vendor/wuwa_calc/src/", import.meta.url).href;
 
-/** The submodule's commit the way scripts/skittle-sync.mjs reads it; the generated constant where git can't say. */
+/** The submodule's commit the way scripts/skittle-sync.mjs reads it (seven characters, cut here: git's own short form
+ *  grows with the clone); the generated constant where git can't say. */
 export function engineCommitFromGit(): string {
   try {
-    return execSync("git rev-parse --short HEAD", { cwd: fileURLToPath(new URL("../../../vendor/wuwa_calc/", import.meta.url)), stdio: ["ignore", "pipe", "ignore"] })
+    return execSync("git rev-parse HEAD", { cwd: fileURLToPath(new URL("../../../vendor/wuwa_calc/", import.meta.url)), stdio: ["ignore", "pipe", "ignore"] })
       .toString()
-      .trim();
+      .trim()
+      .slice(0, 7);
   } catch {
     return WUWA_CALC_COMMIT;
   }

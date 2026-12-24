@@ -6,11 +6,12 @@ import { createHash } from "node:crypto";
 import { execSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import postcss from "postcss";
 import { liftedFrom, makeScope } from "../../../scripts/skittle-scope.mjs";
 import { allCharactersList } from "../../characters/characters";
 import { WUWA_CALC_COMMIT } from "./engineCommit";
+import { engineCommitFromGit } from "./rileyNode";
 import { ENGINE_UPDATES, runsOf } from "../syncNotice/syncNotice";
 import { weaponRefOf } from "../rankings/weaponIcon";
 import { ALIAS, appKeyOf, roverTwinOf } from "../rankings/rileyNames";
@@ -37,11 +38,19 @@ const REGEN = "regenerate with wuwa-tools rotation-port (README, \"Regenerate af
 describe("one engine commit in every piece made from Riley's engine", () => {
   // the first 7 characters of the full id, cut here: `git rev-parse --short` answers 7 or 8 by how many objects a clone
   // holds, and a stamp of another length reads as another engine (every saved team "behind")
+  afterEach(() => void vi.unstubAllEnvs());
   const pinned = execSync("git rev-parse HEAD", { cwd: ENGINE }).toString().trim().slice(0, 7);
 
   it("the app's stamp is the submodule's commit, seven characters, and Sync my teams has its date", () => {
     expect(WUWA_CALC_COMMIT, SYNC).toBe(pinned);
     expect(ENGINE_UPDATES[pinned], "add the commit to ENGINE_UPDATES (src/sim/syncNotice/syncNotice.ts)").toMatch(/^\d{4}-\d\d-\d\d$/);
+  });
+
+  it("the stamp has seven characters in a clone whose git shortens to more", () => {
+    vi.stubEnv("GIT_CONFIG_COUNT", "1");
+    vi.stubEnv("GIT_CONFIG_KEY_0", "core.abbrev");
+    vi.stubEnv("GIT_CONFIG_VALUE_0", "12");
+    expect(engineCommitFromGit()).toBe(pinned);
   });
 
   it.each([
