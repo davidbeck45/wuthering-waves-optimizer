@@ -69,6 +69,22 @@ describe("the pull advisor's step into the odds", () => {
     w.unmount();
   });
 
+  it("Back returns to the advisor; a change of tab leaves no entry", async () => {
+    const { w, router } = await open();
+    await w.get("[data-odds]").trigger("click");
+    await flushPromises();
+    expect(router.currentRoute.value.fullPath).toBe("/convene");
+    router.back();
+    await vi.waitFor(() => expect(router.currentRoute.value.fullPath).toBe("/convene?tab=advisor"));
+    await vi.waitFor(() => expect(w.find("[data-odds]").exists()).toBe(true));
+    await w.get("[data-test-convene-tabs] [data-test-seg-option='simulator']").trigger("click");
+    await flushPromises();
+    expect(router.currentRoute.value.fullPath).toBe("/convene");
+    router.back();
+    await vi.waitFor(() => expect(router.currentRoute.value.fullPath).toBe("/account"));
+    w.unmount();
+  });
+
   it("sets the player's own amounts aside, also when pressed twice, and puts them back", async () => {
     refs.astrite.value = 1_600;
     refs.days.value = 12;

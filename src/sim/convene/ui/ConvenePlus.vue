@@ -182,12 +182,14 @@ useDocumentTitle(
 
 const tabModel = computed<ConveneTab>({ get: () => tab.value, set: (t) => setTab(t) });
 
-function setTab(t: ConveneTab): void {
+/** the tabs take each other's place in the history; a step from one into another that a button makes gets an entry of its
+ *  own (`step`), so Back returns to where it was pressed */
+function setTab(t: ConveneTab, step = false): void {
   if (prefs.value.tab !== t) prefs.value = { ...prefs.value, tab: t };
   const query = { ...route.query };
   if (t === "simulator") delete query.tab;
   else query.tab = t;
-  if ((route.query.tab ?? undefined) !== (query.tab ?? undefined)) void router.replace({ query });
+  if ((route.query.tab ?? undefined) !== (query.tab ?? undefined)) void (step ? router.push({ query }) : router.replace({ query }));
 }
 
 onMounted(() => {
@@ -233,7 +235,7 @@ async function applyPrefill(req: ConvenePrefillRequest): Promise<void> {
   if (p.currentOwnedIndex != null) simOwned.value = p.currentOwnedIndex;
   if (p.targetIndex != null) simTarget.value = p.targetIndex;
   if (req.amounts) amounts.take(req.amounts);
-  setTab("simulator");
+  setTab("simulator", true);
   notice.value = req.note;
   await nextTick();
   const details = document.querySelector<HTMLDetailsElement>(".page-convene details");
