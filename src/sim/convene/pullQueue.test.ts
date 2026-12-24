@@ -50,4 +50,20 @@ describe("targets in order", () => {
     expect(both!).toBeLessThanOrEqual(first!);
     expect(both!).toBeCloseTo(first!, 10);
   });
+
+  it("three wishes out of both tides and two dates: the simulated answer", () => {
+    // 300,000 players drawn one pull at a time by a script of its own (not this code): 87.8 %, 78.6 %, 26.2 %
+    const opts = { pity: { 1: { pity: 30, guaranteed: false }, 2: { pity: 12, guaranteed: false } }, radiant: 10, forging: 5 };
+    const [a, b, c] = queueChances([resonator(100), weapon(140), resonator(140)], opts);
+    expect(a!).toBeCloseTo(0.878, 2);
+    expect(b!).toBeCloseTo(0.786, 2);
+    expect(c!).toBeCloseTo(0.262, 2);
+  });
+
+  it("eight wishes are one short walk: a resonator's and a weapon's Astrite are one sum", () => {
+    const mixed = [resonator(300), weapon(300), resonator(300), weapon(300), resonator(300), weapon(300), resonator(300), weapon(300)];
+    const swapped = [...mixed].reverse();
+    expect(queueChances(mixed, { pity: {} })[7]).toBeCloseTo(queueChances(swapped, { pity: {} })[7]!, 10);
+    expect(queueChances(mixed, { pity: {}, radiant: 30, forging: 20 })[7]!).toBeGreaterThan(queueChances(mixed, { pity: {} })[7]!);
+  });
 });

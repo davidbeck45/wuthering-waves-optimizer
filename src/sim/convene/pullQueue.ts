@@ -43,9 +43,11 @@ export function queueChances(targets: readonly QueueTarget[], opts: QueueOptions
       row.forEach((p, w) => {
         if (!p) return;
         for (let n = 1; n < pmf.length; n++) {
-          const r2 = t.kind === "resonator" ? r + n : r;
-          const w2 = t.kind === "weapon" ? w + n : w;
+          let r2 = t.kind === "resonator" ? r + n : r;
+          let w2 = t.kind === "weapon" ? w + n : w;
           if (!affordable(r2, w2)) break;
+          // with both kinds of tide used up only the sum counts: kept as one row, or eight wishes hold a phone for a second
+          if (r2 >= radiant && w2 > forging) [r2, w2] = [r2 + w2 - forging, forging];
           const q = p * pmf[n]!;
           const into = (next[r2] ??= []);
           into[w2] = (into[w2] ?? 0) + q;
