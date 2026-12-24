@@ -11,6 +11,7 @@ import { wtPlusContrast } from "./src/sim/a11y/vitePlugin"; // Wuthering Tools+:
 import { skittlePageShims } from "./src/sim/rankings/vitePlugin"; // Wuthering Tools+: Riley's page pool and solve store, as the app runs them
 import { wtPlusLinkPreviews } from "./src/sim/linkPreview/vitePlugin"; // Wuthering Tools+: a preview for a pasted link, per page
 import { wtPlusLazyHome } from "./src/sim/perf/lazyHome"; // Wuthering Tools+ (perf-03): the lazy calculator route's two guards
+import { wtPlusNoLiftedTabs } from "./src/sim/perf/liftedTabs"; // Wuthering Tools+ (batch 36): one dead DaisyUI rule that made every class change dear
 import { devApiPlugin } from "./scripts/devApiPlugin";
 import { writeAgentGameData } from "./scripts/agentGameData";
 
@@ -129,7 +130,7 @@ export default defineConfig({
       pool: path.resolve(__dirname, "src/sim/rankings/rileyPool.ts"),
       solvestore: path.resolve(__dirname, "src/sim/rankings/rileySolveStore.ts"),
     }),
-    wtPlusLinkPreviews(loadPreviewPages), ...wtPlusLazyHome()],
+    wtPlusLinkPreviews(loadPreviewPages), ...wtPlusLazyHome(), wtPlusNoLiftedTabs()],
   // vue-i18n (#784): Composition API only, no <i18n-t> components or devtools,
   // so its legacy API is left out of the bundle.
   define: {

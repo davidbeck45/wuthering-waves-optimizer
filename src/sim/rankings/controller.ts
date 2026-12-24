@@ -494,6 +494,9 @@ export interface DetailView {
   playable: boolean;
 }
 export const rankingsDetail = shallowRef<DetailView | null>(null);
+/** A team's own page stands in the host (`.wt-detail` on his root), its figures there or not yet: a class on the page itself
+ *  (RankingsView.vue), so no style has to look for `.wt-detail` through the whole table (README, "What a page costs"). */
+export const rankingsTeamOpen = shallowRef(false);
 let stripEl: HTMLElement | null = null;
 /** The element RankingsMemberStrip.vue teleports into: lives in his `#topbar`, right after Back. */
 export function stripHost(): HTMLElement {
@@ -1352,6 +1355,7 @@ function route(): void {
   if (asked && refused(asked)) rankingsRefusedLink.value = UNRELEASED_LINK_TEXT;
   else if (key && rankingsRefusedLink.value) rankingsRefusedLink.value = null;
   root?.classList.toggle("wt-detail", !!key);
+  rankingsTeamOpen.value = !!key;
   if (key) endFirstScreen();
   root?.querySelector(".wt-account-moved")?.remove();
   // his topbar (Back) is team.html's alone since c37c7f4: shown on the team page, hidden over the table
@@ -1593,6 +1597,7 @@ async function bootDetail(): Promise<boolean> {
   results.set(key, mods!.teamrun.runTeamTraced(row.teamKey, row.members, row.combo));
   // a detail page opened straight from a link is a detail page too (no phone toolbar, no cards)
   root?.classList.add("wt-detail");
+  rankingsTeamOpen.value = true;
   endFirstScreen();
   root?.querySelector<HTMLElement>("#topbar")?.removeAttribute("hidden");
   if (root && key !== renderedKey) root.scrollTop = 0;

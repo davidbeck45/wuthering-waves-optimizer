@@ -8215,8 +8215,8 @@ everything below.
 
 1. **No `[style…]` and no `[class…]` inside `:has()`** in `src`. With one such rule, every inline style (or class) change on
    the page asks again: each step of a progress bar did. Name the boxes instead. `hasStyle.test.ts` reads every stylesheet and
-   `<style>` block there. One is left in the build, DaisyUI's `.tabs-lifted:has(.tab-content[class^=…])`, which no page uses:
-   a build step that took it out gained 5 to 8 % on a solving page and was not kept.
+   `<style>` block there. DaisyUI had one in the build, `.tabs-lifted:has(.tab-content[class^=…])`, which no page uses; batch 36
+   takes it out (`perf/liftedTabs.ts`, "What a page costs while it works").
 2. **Words that change many times a second are changed in place.** `el.textContent = …` and a template's `{{ … }}` alone in its
    element take the old text node out and put a new one in, and a node taken out asks all the rules again. `writeText(el, words)`
    in a module, `<span v-live-text="words"></span>` in a template (`ui/liveText.ts`). Both look the text up at every write: a
@@ -8517,27 +8517,34 @@ changed; a browser without the registry shows it as before), `clampTexts.ts` fol
 `buildNote.ts` marks a build without a note. Hidden, not folded, because there is nothing for them to act on: Reset and Save on an empty echo slot,
 and the sort over a single rotation. Spec: `calculatorTabs.cy.ts`.
 
-### What a page costs while it works — `ui/hasStyle.test.ts`, `nav/navTucked.ts`, `ui/ui.css`, `phone.css` § 16
+### What a page costs while it works — `ui/hasStyle.test.ts`, `perf/liftedTabs.ts`, `nav/navTucked.ts`, `ui/screens/teams.css`
 
-A `:has()` on a box around the page (`<html>`, `<body>`, `#wt-app`, `.content`) whose rule styles something **further in** makes Chrome style that whole box
-again at every element the page adds or drops. Fifteen rules did, the oldest of 2026-10-31 (live since 2026-11-02), and every gate was green: nothing looked wrong, each page
-was slow at everything. One button put in and taken out, middle value, phone size at this desktop's full speed (`b36/tmp/has/cost.sh`):
+Chrome marks every box a `:has()` was ever asked on, whatever the answer was, and keeps the mark. At each element that comes or goes inside a marked box it
+styles **all** of that box again if some rule hangs `:has()` on a box and styles something **further in** (`.page:has(.a) .b`). It does not look which
+rule put the mark there. About forty such rules of ours sat on boxes around a page, the oldest since 2026-11-02, and every gate was green: nothing
+looked wrong, each page was slow at everything. One button put in and taken out in the middle of the page, and one class switched there; phone size, a
+quarter of this desktop's speed, middle of three, before this batch and now:
 
-| Page | Before | Now | | Page | Before | Now |
+| Page | Button | Class | | Page | Button | Class |
 |---|---|---|---|---|---|---|
-| `/rankings` | 97.4 ms | 2.0 ms | | `/account` | 27.5 ms | 1.0 ms |
-| `/inventory` | 61.6 ms | 1.7 ms | | `/` | 19.6 ms | 1.9 ms |
-| `/my-rankings` | 29.3 ms | 1.1 ms | | `/tier-list` | 8.1 ms | 0.9 ms |
-
-The other 23 pages: 3.7 to 22.5 ms before, 0.4 to 4.7 ms now; a desktop's width reads the same way. One echo edited in the calculator, at a quarter of the
-speed: 0.47 to 0.48 s before, 0.28 to 0.29 s now until the figure moves.
+| `/rankings` | 153 → 15 ms | 157 → 0.8 ms | | `/my-rankings` | 48 → 6 ms | 48 → 0.1 ms |
+| `/inventory` | 128 → 11 ms | 126 → 1.1 ms | | `/energy` | 35 → 3 ms | 30 → 0.6 ms |
+| `/` | 53 → 15 ms | 44 → 1.5 ms | | `/roster-value` | 29 → 5 ms | 30 → 0.1 ms |
+| `/teams` | 41 → 10 ms | 39 → 2.1 ms | | `/tier-list` | 26 → 6 ms | 24 → 0.3 ms |
+| `/account` | 39 → 7 ms | 38 → 0.1 ms | | `/echo-lab` | 21 → 3 ms | 21 → 0.1 ms |
 
 - **Say it another way.** The phone's header and bar exist under 1,024 px in the v3 layout: `@media (max-width: 1023.98px) { html[data-ui="v3"] … }`.
-  A state is a class a Tools+ component puts on `<html>`: `wt-nav-tucked` (`navTucked.ts`, watches one attribute of Ryan's bar), `wt-ask-sheet`
-  (`AssistantPanel.vue`), `wt-ai-docked`. Setting one styles the page once, when the state changes.
-- **A `:has()` on the rule's own subject is cheap** (`html:has(.a)` with nothing after it, `.card:has(.x)`), and so is one on a small box.
-- `hasStyle.test.ts` refuses a new one ("is never hung on a box around the page to style something inside it").
-- Looks are unchanged: 145 views (29 pages at phone, tablet and desktop width, at phone and tablet width in the classic layout too) compared box by box, none differs.
+  A state is a class from the component that knows it: `wt-nav-tucked` on `<html>` (`navTucked.ts`), `wt-ask-sheet` (`AssistantPanel.vue`),
+  `rankings-page--team` (`rankingsTeamOpen` in `rankings/controller.ts`), `wt-riley-page--keyed`. Or ask the piece itself, not the page:
+  `header:has(~ .empty)`, `select:has(+ input + button)`. Or let the page hand a variable down (`--wt-teams-row`).
+- **A `:has()` on the rule's own subject is cheap**, on a page's root too (`.page:has(.a)` with nothing after it), and so is one on a small box.
+- **A box needs a name.** `.calculations__screens .flex:has(> input + button) > :first-child` was meant for one row of the optimizer and marked every flex
+  box of every page: a selector is read from its end, so what stands in front of `.flex` is asked last.
+- **One rule with `[class…]` inside `:has()` makes every class change ask again.** DaisyUI has one, for tabs no page uses; the build and the dev server
+  take it out (`perf/liftedTabs.ts`). `hasStyle.test.ts` refuses new ones of ours, and a `:has()` on a page's box or a nameless one.
+- **Measure with a changed build.** Rules taken out of a page that is already open prove nothing: the marks stay.
+- Looks are unchanged. For the first half 145 views (29 pages at phone, tablet and desktop width, at phone and tablet width in the classic layout too) were
+  compared box by box; for the second 48 states of the pages concerned (dialogs open, a team open, no team yet), every element's place and 45 of its styles.
 
 ### Which sequence a resonator is at — `account/sequence.ts`
 

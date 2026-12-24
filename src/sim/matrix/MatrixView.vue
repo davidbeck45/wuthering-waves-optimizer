@@ -663,10 +663,10 @@ const skippedText = computed(() => {
     grid-template-columns: auto minmax(0, 1fr) auto;
     gap: 0 0.6rem;
   }
-  .mx-rows li:has(> .mx-rows__fig) > :first-child {
+  .mx-rows li > :first-child:has(~ .mx-rows__fig) {
     grid-row: 1 / span 2;
   }
-  .mx-rows li:has(> .mx-rows__fig) > .mx-rows__name {
+  .mx-rows li > .mx-rows__name:has(~ .mx-rows__fig) {
     grid-column: 2 / -1;
   }
   .mx-rows li > .mx-rows__fig {
