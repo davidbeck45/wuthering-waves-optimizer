@@ -77,3 +77,41 @@
   letter-spacing: 0;
   text-transform: none;
 }
+/* ...and a team's: "RESONATOR", "SUMMARY", "AVG DMG" shouted beside them. The log's heads are lower case in Riley's page */
+.skittle-root .rtable .rtrow .c.lbl,
+.skittle-root .rtable .rtrow.rthead .c.lbl,
+.skittle-root .rtrow.rthead .c,
+.skittle-root .tsum .rthead .c,
+.skittle-root .gridwrap .grid .head .c {
+  letter-spacing: 0;
+  text-transform: none;
+}
+.skittle-root .gridwrap .grid .head .c::first-letter {
+  text-transform: uppercase;
+}
+
+/* a phone, a team open: the way to Build my team was a wrench without a word, last in a row of four (on a line of its
+   own at 360 px), and Back stood alone on its line. They share that line, the build link in words */
+@media (max-width: 767px) {
+  .skittle-root .topbar .wt-import {
+    display: contents;
+  }
+  .skittle-root .topbar #backLink {
+    flex: 1 1 calc(100% - 15rem);
+    font-size: 0.95rem;
+  }
+  .skittle-root .topbar .wt-import__build {
+    order: 1;
+    margin-left: auto;
+    min-height: 44px;
+  }
+  .skittle-root .wt-import__build .wt-import__long {
+    display: inline;
+  }
+  .skittle-root .topbar .wt-import > :not(.wt-import__build) {
+    order: 2;
+  }
+  .skittle-root .topbar .wt-import.wt-import--locked {
+    display: none;
+  }
+}

@@ -23,6 +23,18 @@ describe("Riley's controls on a phone (rankings-05)", () => {
     cy.get(".skittle-root .rtab", { timeout: 120000 }).should("have.length.greaterThan", 3);
     cy.get(".skittle-root .rtab:visible").each(($t) => expect(box($t).height, $t.text()).to.be.at.least(44));
     cy.document().should((doc) => expect(doc.documentElement.scrollWidth).to.be.at.most(412));
+    // batch 36: the way to Build my team was a wrench without a word, on a line of its own at 360 px
+    for (const width of [412, 360]) {
+      cy.viewport(width, 780);
+      cy.document().then((doc) => (doc.documentElement.style.fontSize = "130%"));
+      cy.get("[data-test-rankings-build-team] .wt-import__long").should("be.visible").and("have.text", "Build from my echoes");
+      cy.get("[data-test-rankings-build-team]").should(($b) => {
+        expect(box($b).height, "a finger's height").to.be.at.least(44);
+        const back = $b[0]!.ownerDocument.querySelector("#backLink")!.getBoundingClientRect();
+        expect(Math.abs(box($b).top + box($b).height / 2 - (back.top + back.height / 2)), `${width}: on Back's line`).to.be.lessThan(6);
+      });
+      cy.document().should((doc) => expect(doc.documentElement.scrollWidth).to.be.at.most(width));
+    }
   });
 });
 
