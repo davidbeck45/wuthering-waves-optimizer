@@ -10,7 +10,7 @@
 import { computed, ref, shallowRef, watch } from "vue";
 import { useCharacterStore } from "../../stores/character";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
-import { isBetaOn } from "../beta/useBeta";
+import { isBetaOn, isBetaStillOn } from "../beta/useBeta";
 import { WUWA_CALC_COMMIT } from "../engine/engineCommit";
 import type { SyncTeamReport, TeamLike } from "../rankings/syncTeams";
 import { accountMoveText } from "../syncNotice/keptNotice";
@@ -93,7 +93,7 @@ let leftOpen = false;
 
 /** One pass over these teams (default: every team that follows). Resolves to the ids it rewrote. */
 export async function followNow(options: { ids?: readonly string[]; client?: SyncClient; signal?: AbortSignal } = {}): Promise<string[]> {
-  if (!isBetaOn("followTeams") || following.value || syncState.syncing.value || syncState.question.value) return [];
+  if (!isBetaStillOn("followTeams") || following.value || syncState.syncing.value || syncState.question.value) return [];
   following.value = true;
   leftOpen = false;
   const stop = new AbortController();
@@ -118,7 +118,7 @@ export async function followNow(options: { ids?: readonly string[]; client?: Syn
     return await oneAtATime(async () => {
       const staged = await stageTeams({ ids: [...causes.keys()], subs: "mine", signal, client: options.client });
       const openNow = await openTeamIds();
-      if (signal.aborted || !isBetaOn("followTeams")) return [];
+      if (signal.aborted || !isBetaStillOn("followTeams")) return [];
       // a team opened meanwhile is left for the next pass
       leftOpen ||= staged.report.teams.some((r) => openNow.has(r.id));
       staged.report.teams = staged.report.teams.filter((r) => !openNow.has(r.id));
@@ -166,7 +166,7 @@ export async function followNow(options: { ids?: readonly string[]; client?: Syn
 
 /** The player's answer about teams from before the stamps or from a file. */
 export async function answerAsk(ids: readonly string[], yes: boolean, client?: SyncClient): Promise<string[]> {
-  if (!isBetaOn("followTeams")) return [];
+  if (!isBetaStillOn("followTeams")) return [];
   if (!yes) {
     await holdTeams(ids, "no");
     return [];

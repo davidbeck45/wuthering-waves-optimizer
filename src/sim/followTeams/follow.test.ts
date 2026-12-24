@@ -2,7 +2,7 @@
 // that nothing at all is written with the switch off.
 import { effectScope, nextTick, ref } from "vue";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { setBeta } from "../beta/useBeta";
+import { isBetaOn, setBeta } from "../beta/useBeta";
 import { WUWA_CALC_COMMIT } from "../engine/engineCommit";
 import { useConfirm } from "../../composables/useConfirm";
 import { syncMyTeams, undoLastSync } from "../rankings/syncMyTeams";
@@ -73,6 +73,25 @@ describe("with the switch off", () => {
     move("Aemeath", 3);
     expect(await followNow({ client: fakeClient(() => setBeta("followTeams", false)) })).toEqual([]);
     expect(keyOf("a")).toBe("Old");
+  });
+});
+
+describe("with the switch turned off in another tab", () => {
+  const stored = (isEnabled: boolean): void => localStorage.setItem("settings", JSON.stringify({ labs: { "plus:followTeams": { isEnabled } } }));
+  it("this one stops: before it starts, and right before it writes", async () => {
+    stored(true);
+    move("Aemeath", 3);
+    expect(await followNow({ client: fakeClient(() => stored(false)) })).toEqual([]);
+    expect([keyOf("a"), localStorage.getItem(HISTORY_KEY)]).toEqual(["Old", null]);
+    expect(isBetaOn("followTeams"), "and the page says so").toBe(false);
+    setBeta("followTeams", true);
+    const client = fakeClient();
+    expect(await followNow({ client })).toEqual([]);
+    expect(await answerAsk(["a"], true, client)).toEqual([]);
+    expect(client.solves).toBe(0);
+    setBeta("followTeams", true); // on again, in this tab
+    stored(true);
+    expect(await followNow({ client })).toEqual(["a"]);
   });
 });
 
