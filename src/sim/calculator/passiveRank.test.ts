@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { markRank, rankSpans } from "./passiveRank";
+import { clearRank, markRank, rankSpans } from "./passiveRank";
 
 const cut = (text: string, rank: number): string[] => rankSpans(text, rank).map(([from, to]) => text.slice(from, to));
 
@@ -35,9 +35,25 @@ describe("the highlight", () => {
     markRank(document);
     expect((highlights.get("plus-rank") as { ranges: Range[] }).ranges.map(String)).toEqual(["15%"]);
     expect(document.body.innerHTML).toBe(before);
+    const painted = highlights.get("plus-rank");
+    markRank(document);
+    expect(highlights.get("plus-rank"), "the same marks are not painted again").toBe(painted);
     document.querySelector("[data-test-weapon-passive]")!.remove();
     markRank(document);
     expect(highlights.has("plus-rank")).toBe(false);
+  });
+  it("goes with the page, and comes back with it", () => {
+    const highlights = new Map<string, unknown>();
+    vi.stubGlobal("CSS", { highlights });
+    vi.stubGlobal("Highlight", class {});
+    document.body.innerHTML = `<span data-test-workspace-weapon-refinement-value>R2</span>
+      <div data-test-workspace-weapon-passives><div data-test-weapon-passive="a">12%/15%/18%/21%/24%</div></div>`;
+    markRank(document);
+    clearRank();
+    expect(highlights.size).toBe(0);
+    markRank(document);
+    expect(highlights.has("plus-rank")).toBe(true);
+    clearRank();
   });
   it("does nothing in a browser without the registry", () => {
     vi.stubGlobal("CSS", {});

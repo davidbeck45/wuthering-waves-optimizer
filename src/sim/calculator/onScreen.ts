@@ -8,7 +8,7 @@ import { markNoNote, NOTE } from "./buildNote";
 import { clampTexts } from "./clampTexts";
 import { holdSheet, releaseSheet } from "./damageSheet";
 import { nameEchoSets } from "./echoSetNames";
-import { markRank, PASSIVE, RANK } from "./passiveRank";
+import { clearRank, markRank, PASSIVE, RANK } from "./passiveRank";
 import { showVerdict, type BuildNow } from "./optimizerVerdict";
 
 /** What is looked at again when only its words changed. */
@@ -46,5 +46,6 @@ export function startCalculatorScreen(build: () => BuildNow, doc: Document = doc
     sizes?.disconnect();
     clamp.stop();
     releaseSheet();
+    clearRank();
   };
 }
