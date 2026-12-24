@@ -350,6 +350,7 @@ describe("Tuner budget planner", () => {
     const perTry = tuneToMaxResources(0);
     expect(runsOutText(perTry.tuners * 9, perTry.exp * 4, perTry)).toBe("Of what is left, Echo EXP runs out first: Tuners for 9 new echoes to +25, EXP for 4.");
     expect(runsOutText(perTry.tuners * 2, perTry.exp * 4, perTry)).toBe("Of what is left, Tuners run out first: EXP for 4 new echoes to +25, Tuners for 2.");
+    expect(runsOutText(0, perTry.exp, perTry)).toBe("Of what is left, Tuners run out first: EXP for 1 new echo to +25, Tuners for 0.");
     expect(runsOutText(500, null, perTry)).toBeNull();
     expect(runsOutText(perTry.tuners, perTry.exp, perTry)).toBeNull();
     const cost = (tuners: number) => ({ tuners, exp: 1, echoes: 1 });

@@ -95,7 +95,8 @@ export function runsOutText(tuners: number | null, exp: number | null, perTry: E
   const byTuners = triesCovered(tuners, null, perTry);
   const byExp = Math.floor(exp / perTry.exp);
   if (byTuners === byExp) return null;
-  return byExp < byTuners ? `Of what is left, Echo EXP runs out first: Tuners for ${byTuners} new echoes to +25, EXP for ${byExp}.` : `Of what is left, Tuners run out first: EXP for ${byExp} new echoes to +25, Tuners for ${byTuners}.`;
+  const echoes = (n: number): string => `${n} new echo${n === 1 ? "" : "es"}`;
+  return byExp < byTuners ? `Of what is left, Echo EXP runs out first: Tuners for ${echoes(byTuners)} to +25, EXP for ${byExp}.` : `Of what is left, Tuners run out first: EXP for ${echoes(byExp)} to +25, Tuners for ${byTuners}.`;
 }
 
 /** Full tunes of a fresh echo (`perTry`) that `tuners` and `exp` cover (EXP not entered: not counted). */
