@@ -49,7 +49,11 @@
         <button type="button" class="plus-btn plus-btn--ghost" data-test-convene-odds-clear @click="amounts.clear()">Clear</button>
       </span>
     </div>
-    <Notice v-if="tab === 'simulator' && notice" class="mt-3" tone="ok" :title="notice" dismissible role="status" data-test-convene-prefill-note @dismiss="notice = null" />
+    <Notice v-if="tab === 'simulator' && notice" class="mt-3" tone="ok" :title="notice" dismissible role="status" data-test-convene-prefill-note @dismiss="notice = null">
+      <template v-if="amounts.setAside.value" #actions>
+        <button type="button" class="plus-btn" data-test-convene-odds-put-back @click="putBack">Put my own amounts back</button>
+      </template>
+    </Notice>
     <!-- under the field that was typed past what the odds take (../odds.ts) -->
     <Teleport v-if="limitAt && amounts.limited.value" :to="limitAt">
       <span class="convene-limit" role="status" data-test-convene-odds-limit>{{ amounts.limited.value.text }}</span>
@@ -228,14 +232,20 @@ async function applyPrefill(req: ConvenePrefillRequest): Promise<void> {
   simGuaranteed.value = p.mode === "character" && p.guaranteedNextFeatured;
   if (p.currentOwnedIndex != null) simOwned.value = p.currentOwnedIndex;
   if (p.targetIndex != null) simTarget.value = p.targetIndex;
+  if (req.amounts) amounts.take(req.amounts);
   setTab("simulator");
   notice.value = req.note;
   await nextTick();
   const details = document.querySelector<HTMLDetailsElement>(".page-convene details");
-  if (details) {
-    details.open = true;
-    details.scrollIntoView?.({ behavior: scrollBehavior(), block: "center" });
-  }
+  if (details) details.open = true;
+  // with the amounts there is an answer: the top holds what is simulated, and the chance stays in sight from there
+  // (convene.css). A pity alone has none yet: its field is what changed
+  if (req.amounts) window.scrollTo({ top: 0, behavior: "instant" });
+  else details?.scrollIntoView?.({ behavior: scrollBehavior(), block: "center" });
+}
+function putBack(): void {
+  amounts.putBack();
+  notice.value = "Your own amounts are back.";
 }
 </script>
 

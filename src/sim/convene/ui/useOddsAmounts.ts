@@ -66,6 +66,24 @@ export function useOddsAmounts(refs: OddsRefs) {
     fill(emptyOdds());
   }
 
+  /** what the player had typed here before the pull advisor's amounts took their place */
+  const setAside = ref<OddsAmounts | null>(null);
+  let taken = "";
+  /** the advisor's Astrite and Tides stand here alone: days, runs or top-ups left from before would count twice */
+  function take(over: Pick<OddsAmounts, "astrite" | "wishes">): void {
+    // pressed twice, the second press finds the first one's amounts: those are not the player's
+    if (JSON.stringify(now.value) !== taken) setAside.value = typed.value ? now.value : null;
+    limited.value = null;
+    const amounts = { ...emptyOdds(), ...over };
+    fill(amounts);
+    // not read back from the fields: the page hands a changed one back only after it has drawn again
+    taken = JSON.stringify(amounts);
+  }
+  function putBack(): void {
+    if (setAside.value) fill(setAside.value);
+    setAside.value = null;
+  }
+
   let timer: ReturnType<typeof setTimeout> | null = null;
   const keep = (): void => {
     if (timer) clearTimeout(timer);
@@ -90,5 +108,5 @@ export function useOddsAmounts(refs: OddsRefs) {
     window.removeEventListener("pagehide", flush);
   });
 
-  return { limited, typed, clear };
+  return { limited, typed, clear, take, setAside, putBack };
 }

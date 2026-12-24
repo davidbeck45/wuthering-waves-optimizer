@@ -343,7 +343,7 @@ function clearPity(type: number): void {
 }
 
 /** the plan's pulls and day: every row's chance stands on them */
-const { pullsFor, end: planEnd, offsetHours } = usePullPlan(targets);
+const { plan, have, astriteFor, pullsFor, end: planEnd, offsetHours } = usePullPlan(targets);
 const reachDay = (t: AdviceTarget): string => fmtServerTime(Math.min(t.endMs, planEnd.value.endMs), offsetHours.value, { time: false });
 
 // ── scoring (main thread, yielding — the same pieces /my-rankings runs) ──
@@ -493,9 +493,20 @@ function simulate(r: AdviceRow, step: AdviceStep): void {
   if (r.target.kind === "weapon" && r.characterKey && chars[r.characterKey]?.weapon === r.target.item.key) owned = refinementOf(chars[r.characterKey]) - 1;
   const targetIndex = Math.min(mode === "character" ? 6 : 5, owned + step.copies);
   const what = r.target.kind === "weapon" ? `${r.target.item.name} R${targetIndex + 1}` : `${r.characterName} S${targetIndex}`;
+  // the same Astrite and Tides the row's chance stands on, each named: the simulator then says that chance too
+  const astrite = astriteFor(r.target);
+  const tides = r.target.kind === "weapon" ? plan.value.forging : plan.value.radiant;
+  const toCome = astrite - have.value;
+  const parts = [
+    ...(have.value ? [`${fmtInt(have.value)} Astrite and Lunite you have`] : []),
+    ...(toCome > 0 ? [`${fmtInt(toCome)} Astrite to come by ${reachDay(r.target)}`] : []),
+    ...(tides ? [`${fmtInt(tides)} ${r.target.kind === "weapon" ? "Forging" : "Radiant"} ${tides === 1 ? "Tide" : "Tides"}`] : []),
+  ];
+  const counted = parts.length ? `Taken over from the Advisor: ${parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0]}.` : "Add your Astrite to see the chance.";
   emit("prefill", {
     prefill: { mode, startingPity: state.pity, guaranteedNextFeatured: mode === "character" && state.guaranteed, currentOwnedIndex: owned, targetIndex },
-    note: `The simulator now aims for ${what} from pity ${state.pity}${mode === "character" ? (state.guaranteed ? " with the guarantee" : " on a 50/50") : ""}. Add your Astrite to see the chance.`,
+    note: `The simulator now aims for ${what} from pity ${state.pity}${mode === "character" ? (state.guaranteed ? " with the guarantee" : " on a 50/50") : ""}. ${counted}`,
+    amounts: { astrite, wishes: tides },
   });
 }
 
