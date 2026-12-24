@@ -404,7 +404,12 @@ html[data-theme-style="light"] .el-score-text--good {
   .el-cell-owner {
     grid-area: foot;
     justify-self: start;
-    max-width: 62%;
+    max-width: 58%;
+  }
+  .el-owner-gain {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .el-cell-worn {
     grid-area: foot;
