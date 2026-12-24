@@ -56,7 +56,6 @@ const iconOf = (l: NextLink): string | undefined => l.icon ?? PLUS_PAGES.find((p
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   gap: var(--plus-gap-item, 0.6rem);
-  max-width: 66rem;
 }
 .plus-next__link {
   display: flex;

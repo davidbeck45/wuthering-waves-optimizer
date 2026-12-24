@@ -48,10 +48,12 @@ withDefaults(defineProps<{ title: string; count?: number | string | null; sub?: 
   font-weight: 600;
   color: oklch(var(--bc) / 0.7);
 }
+/* a line of its own under the title, 75 characters long. As a max-width the length also cut the basis, and on a wide
+   window the line fitted beside the title in two short rows (/energy, 1440 px; batch 36, teams-13) */
 .plus-sec__sub {
   flex: 0 0 100%;
-  max-width: 75ch;
   margin-top: 0;
+  padding-inline-end: max(0px, 100% - 75ch);
 }
 .plus-sec__actions {
   display: flex;
