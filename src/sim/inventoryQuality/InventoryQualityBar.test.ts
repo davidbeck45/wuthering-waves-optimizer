@@ -6,8 +6,9 @@ import { createPinia, setActivePinia } from "pinia";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick, reactive, ref } from "vue";
 
-const h = vi.hoisted(() => ({ q: null as any }));
-vi.mock("./useInventoryQuality", () => ({ useInventoryQuality: () => h.q, setFeedOnly: () => undefined, setInventorySort: () => undefined }));
+const h = vi.hoisted(() => ({ q: null as any, since: null as any }));
+vi.mock("./useInventoryQuality", () => ({ useInventoryQuality: () => h.q, setFeedOnly: () => undefined, setInventorySort: () => undefined, setNewOnly: () => undefined }));
+vi.mock("./useNewSince", () => ({ useNewSince: () => h.since }));
 
 import { useInventoryStore } from "../../stores/inventory";
 import { clearRows, items } from "../echoScan/batchSession";
@@ -25,6 +26,7 @@ function mountBar(): { inventory: any; view: ReturnType<typeof mount> } {
 beforeEach(() => {
   setActivePinia(createPinia());
   clearRows();
+  h.since = ref(null);
   h.q = {
     lab: { echoCount: ref(1), builtCount: ref(1), pass: ref({}), passStatus: reactive({ running: false, progress: null, error: null }) },
     judged: ref(true),
@@ -33,7 +35,7 @@ beforeEach(() => {
     characters: ref(new Map([["Qiuyuan", {}]])),
     progress: ref({ rateable: 0, rated: 0 }),
     ratingFailed: ref(false),
-    view: reactive({ sort: "default", feedOnly: false }),
+    view: reactive({ sort: "default", feedOnly: false, newOnly: false }),
     activate: () => () => undefined,
   };
 });
@@ -57,6 +59,15 @@ describe("the inventory's Echo Lab bar", () => {
     inventory.echoes = many.map((echoId) => ({ echoId }));
     await nextTick();
     expect(view.find("[data-test-inventory-quality-added]").exists()).toBe(false);
+  });
+
+  it("offers New to an inventory with no build to judge it against, without the sort and Feed that need one", () => {
+    h.since.value = { ids: new Set(["old"]), levelled: 0, at: Date.UTC(2026, 11, 8, 12) };
+    h.q.characters.value = new Map();
+    const { view } = mountBar();
+    expect(view.get("[data-test-new-since-count]").text()).toBe("1");
+    expect(view.find("[data-test-inventory-quality-sort]").exists()).toBe(false);
+    expect(view.find("[data-test-inventory-quality-feed]").exists()).toBe(false);
   });
 
   it("says when echoes read from screenshots are not in the inventory yet", async () => {

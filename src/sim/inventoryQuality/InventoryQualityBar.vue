@@ -2,14 +2,15 @@
   <section v-if="echoCount" lang="en" class="iq-bar" :data-state="status.kind" data-test-inventory-quality-bar>
     <div class="iq-bar__row">
       <h3 class="iq-bar__title">Echo Lab verdicts</h3>
-      <div v-if="status.kind !== 'no-builds'" class="iq-bar__controls">
-        <label class="iq-bar__sort">
+      <div v-if="status.kind !== 'no-builds' || since" class="iq-bar__controls">
+        <label v-if="status.kind !== 'no-builds'" class="iq-bar__sort">
           <span>Sort by</span>
           <select :value="q.view.sort" class="select select-bordered select-sm" aria-label="Sort echoes" data-test-inventory-quality-sort @change="onSort">
             <option v-for="s in INVENTORY_SORTS" :key="s.value" :value="s.value">{{ s.label }}</option>
           </select>
         </label>
         <button
+          v-if="status.kind !== 'no-builds'"
           type="button"
           class="btn btn-sm iq-bar__feed"
           :class="{ 'iq-bar__feed--on': q.view.feedOnly }"
