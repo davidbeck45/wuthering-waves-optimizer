@@ -402,6 +402,29 @@ describe("Matrix plan (/matrix)", () => {
     });
   });
 
+  it("keeps the names on a card apart and inside it at 360 px and 130 % text, the longest ones too (batch 36)", () => {
+    cy.viewport(360, 780);
+    cy.visit("/matrix", seed({ fontScale: 1.3 }));
+    cy.get("[data-test-matrix-teams] [data-test-matrix-team]", SOLVE).should("have.length.at.least", 1);
+    cy.get("[data-test-matrix-progress]").should("not.exist");
+    cy.document().then((doc) => void (doc.documentElement.style.scrollbarWidth = "none")); // a phone's lies over the page
+    // "Shorekeeper" ended 12 px into the name after it
+    for (const team of [["Shorekeeper", "Zhezhi", "Danjin"], ["Shorekeeper", "Cartethyia", "Cantarella"]]) {
+      cy.get(".mx-card__members").first().then(($m) => {
+        const names = [...$m[0]!.querySelectorAll<HTMLElement>(".mx-member__name")];
+        names.forEach((n, i) => (n.textContent = team[i]!));
+        const words = names.map((n) => {
+          const range = n.ownerDocument.createRange();
+          range.selectNodeContents(n);
+          return range.getBoundingClientRect();
+        });
+        for (const i of [1, 2]) expect(words[i]!.left - words[i - 1]!.right, `${team[i - 1]} and ${team[i]}`).to.be.at.least(4);
+        expect(words[2]!.right, `${team[2]} inside the card`).to.be.at.most($m[0]!.closest(".mx-card")!.getBoundingClientRect().right);
+      });
+      cy.document().should((doc) => expect(doc.documentElement.scrollWidth, "page width").to.be.at.most(360));
+    }
+  });
+
   for (const [width, height, fontScale] of [
     [360, 800, 1],
     [360, 780, 1.3],

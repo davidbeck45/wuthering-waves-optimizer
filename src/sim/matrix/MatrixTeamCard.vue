@@ -220,6 +220,11 @@ const percent = (x: number): string => fmtPct(x, x < 0.1 ? 1 : 0);
 }
 /* phones: the portrait sits above the words, so three members fit a 360 px card at 130 % text */
 @media (max-width: 639px) {
+  /* no column narrower than its longest word: "Shorekeeper" ran into the next name at 360 px */
+  .mx-card__members {
+    grid-template-columns: repeat(3, minmax(min-content, 1fr));
+    column-gap: 0.25rem;
+  }
   .mx-member {
     flex-direction: column;
     gap: 0.25rem;
