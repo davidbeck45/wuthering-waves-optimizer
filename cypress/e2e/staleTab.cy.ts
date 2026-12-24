@@ -20,12 +20,13 @@ function gone(file: string, { back = true } = {}): void {
 const mark = (): void => void cy.window().then((win) => void Object.assign(win, { __before: true }));
 const reloaded = (yes: boolean): void => void cy.window().should(yes ? "not.have.property" : "have.property", "__before");
 
-function visit(path: string, options: { key?: boolean; justReloaded?: boolean } = {}): void {
+function visit(path: string, options: { key?: boolean; justReloaded?: boolean; active?: string } = {}): void {
   cy.visit(path, {
     onBeforeLoad(win) {
       win.sessionStorage.clear();
       const settings = JSON.parse(win.localStorage.getItem("settings") ?? "{}");
       win.localStorage.setItem("settings", JSON.stringify({ ...settings, config: { ...settings.config, useClassicUi: false } }));
+      if (options.active) win.localStorage.setItem("character", JSON.stringify({ activeCharacter: options.active, characters: {} }));
       if (options.key) win.sessionStorage.setItem("wtplus:ai:key", KEY);
       if (options.justReloaded) win.sessionStorage.setItem("wtplus:chunkReloadAt", String(Date.now()));
     },
@@ -33,6 +34,17 @@ function visit(path: string, options: { key?: boolean; justReloaded?: boolean } 
   mark();
 }
 const press = (href: string): void => void cy.get(`a[href="${href}"]:visible`).first().click();
+
+/** Another resonator, by the calculator's own picker. */
+function pick(key: string): void {
+  cy.get("[data-test-workspace-avatar]").first().click();
+  cy.get("dialog[open]").find(`[data-test-character-browse-select="${key}"]`, { timeout: 20000 }).click();
+}
+const shows = (name: string): void => void cy.get("[data-test-live-result-bar-name]", { timeout: 20000 }).should("have.text", name);
+const levels = (win: Window): Record<string, unknown> => {
+  const saved = JSON.parse(win.localStorage.getItem("character") ?? "{}").characters ?? {};
+  return Object.fromEntries(["Chisa", "Lupa"].map((key) => [key, String(saved[key]?.characterLevel ?? "90")]));
+};
 
 function askNothingOutside(): void {
   cy.intercept({ hostname: "api.anthropic.com" }, cy.stub().as("asked").callsFake((req) => req.destroy()));
@@ -97,5 +109,53 @@ describe("a tab from before a deploy", () => {
     wholeQuestionInTheBox();
     reloaded(false);
     cy.get("@asked").should("not.have.been.called");
+  });
+
+  it("opens the calculator on the resonator that was picked", () => {
+    visit("/", { active: "Chisa" });
+    shows("Chisa");
+    gone("Mornye");
+    pick("Mornye");
+    shows("Mornye");
+    reloaded(true);
+    cy.window().should((win) => expect(JSON.parse(win.localStorage.getItem("character")!).activeCharacter).to.eq("Mornye"));
+  });
+});
+
+// src/sim/calculator/pickedKit.ts: each resonator's kit is a file of its own. Another resonator in each test: the browser
+// keeps a file it has had, and asks for it no more.
+describe("a resonator picked on a weak signal", () => {
+  it("the page is the old one's until the file is here, and so is what is changed on it", () => {
+    visit("/", { active: "Chisa" });
+    shows("Chisa");
+    cy.intercept("GET", "**/assets/Lupa-*.js", (req) => req.continue((res) => void res.setDelay(4000)));
+    pick("Lupa");
+    cy.get("[data-test-route-progress]").should("exist"); // it lets presses through, which Cypress calls not visible
+    shows("Chisa");
+    cy.get("[data-test-workspace-level-dec]:visible").first().click();
+    cy.window().should((win) => expect(levels(win)).to.deep.eq({ Chisa: "80+", Lupa: "90" }));
+    shows("Chisa");
+    shows("Lupa");
+    cy.get("[data-test-route-progress]").should("not.exist");
+    cy.window().should((win) => expect(levels(win)).to.deep.eq({ Chisa: "80+", Lupa: "90" }));
+  });
+
+  it("when the file does not come the page stays, and says why; a calculator opened on one that is missing opens it later", () => {
+    visit("/", { active: "Chisa", justReloaded: true });
+    shows("Chisa");
+    cy.intercept("GET", "**/assets/Phoebe-*.js", { forceNetworkError: true });
+    pick("Phoebe");
+    cy.contains("Phoebe could not load. Check your connection, then pick Phoebe again.", { timeout: 20000 }).should("be.visible");
+    shows("Chisa");
+    reloaded(false);
+
+    visit("/", { active: "Phoebe" });
+    cy.get("[data-test-page-load-error]", { timeout: 20000 }).should("be.visible").and("contain.text", "Phoebe could not load");
+    cy.get("[data-test-live-result-bar-stat]").first().should("contain.text", "–");
+    cy.intercept("GET", "**/assets/Phoebe-*.js", (req) => req.continue());
+    cy.get("[data-test-page-load-again]").click(); // by a reload where the browser keeps what failed as failed
+    cy.get("[data-test-page-load-error]", { timeout: 20000 }).should("not.exist");
+    cy.get("[data-test-live-result-bar-stat]", { timeout: 20000 }).first().should("not.contain.text", "–");
+    shows("Phoebe");
   });
 });

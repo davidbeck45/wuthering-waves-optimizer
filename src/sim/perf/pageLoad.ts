@@ -22,6 +22,8 @@ export interface FailedPage {
   offline: boolean;
   /** how often this address has failed in a row */
   times: number;
+  /** the page is there and one file of its own is not (calculator/pickedKit.ts): what to try again in place of the address */
+  again?: () => Promise<void>;
 }
 
 export const failedPage = shallowRef<FailedPage | null>(null);
@@ -64,6 +66,7 @@ export function watchFailedPages(router: Pick<Router, "beforeEach" | "onError" |
   const stopAfter = router.afterEach((to, from, failure) => {
     if (failure) return;
     if (to.path !== from.path) moves++;
+    else if (failedPage.value?.again) return; // the page drops its own ?screen= from the address: its file is as missing as before
     failedPage.value = null;
   });
   return () => {

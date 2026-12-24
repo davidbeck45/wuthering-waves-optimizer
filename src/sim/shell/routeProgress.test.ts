@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { installRouteProgress, PROGRESS_DELAY_MS } from "./routeProgress";
+import { fileBusy, installRouteProgress, PROGRESS_DELAY_MS, waitsForFile } from "./routeProgress";
 
 /** the guarded reload (perf/chunkReload.ts): on its way or not, and who is told when it is called off */
 const reload = vi.hoisted(() => ({ coming: false, calledOff: [] as Array<() => void> }));
@@ -101,5 +101,21 @@ describe("routeProgress: the bar shows only for a move that waits", () => {
     expect(show).toHaveBeenLastCalledWith(true);
     r.settle(second);
     expect(show).toHaveBeenLastCalledWith(false);
+  });
+
+  it("a page that waits for a file of its own shows it after the same wait, once", () => {
+    waitsForFile(true);
+    vi.advanceTimersByTime(PROGRESS_DELAY_MS - 1);
+    expect(fileBusy.value).toBe(false);
+    waitsForFile(false);
+    vi.advanceTimersByTime(1000);
+    expect(fileBusy.value, "it came in time: no flash").toBe(false);
+    waitsForFile(true);
+    waitsForFile(true);
+    vi.advanceTimersByTime(PROGRESS_DELAY_MS);
+    expect(fileBusy.value).toBe(true);
+    waitsForFile(false);
+    vi.advanceTimersByTime(1000);
+    expect(fileBusy.value).toBe(false);
   });
 });

@@ -20,7 +20,7 @@
     <div class="calculator__el">
       <Calculator
         class="calculator"
-        :key="calculatorKey"
+        :key="calculatorKey + calculatorRun"
         :is-breakdown-open="isDrawerOpen"
         @stat-selected="openDrawer"
         @attack-selected="openDrawer"
@@ -34,6 +34,7 @@ import { useUiText } from "../i18n/ui";
 import { onMounted, ref } from "vue";
 import Calculator from "../components/Calculator.vue";
 import { useToast } from "../composables/useToast";
+import { calculatorRun } from "../sim/calculator/pickedKit"; // Wuthering Tools+: built afresh once a first resonator's file is here
 
 const { t } = useUiText();
 

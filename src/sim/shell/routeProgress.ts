@@ -5,10 +5,22 @@
 // (vue-router hands beforeEach and afterEach the same `to` object). A page whose files are gone since a deploy brings one
 // guarded reload (perf/chunkReload.ts), up to three seconds later: the bar stays for that wait too, or the site stood
 // still with nothing to say why. PlusShell renders it and hides it under an open dialog (a guard's "Leave this page?" is a wait too).
+// A resonator picked in the calculator is a file as well, and the page stays on the old one until it is here
+// (calculator/pickedKit.ts): the same bar, after the same wait.
+import { ref } from "vue";
 import type { Router } from "vue-router";
 import { ifCalledOff, reloadUnderWay } from "../perf/chunkReload";
 
 export const PROGRESS_DELAY_MS = 150;
+
+/** the page itself waits for a file */
+export const fileBusy = ref(false);
+let fileTimer: ReturnType<typeof setTimeout> | undefined;
+export function waitsForFile(on: boolean): void {
+  clearTimeout(fileTimer);
+  if (on) fileTimer = setTimeout(() => (fileBusy.value = true), PROGRESS_DELAY_MS);
+  else fileBusy.value = false;
+}
 
 type Hooks = Pick<Router, "beforeEach" | "afterEach" | "onError">;
 
