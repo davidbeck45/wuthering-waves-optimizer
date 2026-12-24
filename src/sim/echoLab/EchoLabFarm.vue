@@ -284,7 +284,7 @@ const rows = computed((): FarmRow[] =>
   }),
 );
 const characters = computed(() => farmCharacters(rows.value, characterName));
-watch(characterFilter, (id) => (lastPicked = id));
+watch(characterFilter, (id) => (lastPicked = id), { immediate: true });
 // a build that is gone (another account, an echo taken off) has no rows: show every resonator instead of an empty list
 watch(
   characters,
