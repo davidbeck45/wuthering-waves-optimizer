@@ -108,6 +108,26 @@ describe("Echo Lab Tuner plan and roll quality", () => {
     cy.get('[data-test-echo-lab-detail="labnoslot01"] [data-test-echo-lab-quality-none]').should("contain.text", "no build to rate it on");
   });
 
+  it("a link to the odds of the unfinished echoes brings them up, under the list they stand below", () => {
+    cy.viewport(412, 915);
+    cy.visit("/echo-lab?tab=tune", seed({ fontScale: 1.3 }));
+    cy.get("[data-test-echo-lab-plan-step]", RUN).should("have.length", 2);
+    const inView = () =>
+      cy.get("[data-test-echo-lab-odds]", RUN).should(($odds) => {
+        expect($odds.attr("open"), "open").to.exist;
+        expect($odds[0].getBoundingClientRect().top, "top of the odds").to.be.within(0, 300);
+      });
+    inView();
+    // with everything saved from the first visit too
+    cy.reload();
+    inView();
+    // a desktop: the verdict and the range stand inside their card
+    cy.viewport(1440, 900);
+    cy.get("[data-test-echo-lab-tune-row]").should(($rows) => {
+      for (const row of $rows.toArray()) expect(row.scrollWidth, "content inside the card").to.be.at.most(row.clientWidth);
+    });
+  });
+
   it("stays inside a phone at 412 px with 130 % text", () => {
     cy.viewport(412, 915);
     cy.visit("/echo-lab?tab=plan", seed({ fontScale: 1.3 }));

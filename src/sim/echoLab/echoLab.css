@@ -493,6 +493,11 @@ html[data-theme-style="light"] .el-score-text--good {
     display: block;
   }
 }
+/* the odds are cards with five columns, not a text: the shared fold's reading width cut them in two on a desktop */
+.echo-lab__odds > .plus-fold__body {
+  max-width: none;
+  padding-inline-start: 0;
+}
 .echo-lab__method > p + p {
   margin-top: 0.6rem;
 }

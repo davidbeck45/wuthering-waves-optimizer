@@ -64,7 +64,7 @@
         <EchoLabVerdicts v-if="tab === 'verdicts'" v-model:filters="filters" :result="judged" />
         <EchoLabPlan v-else-if="view === 'level'" :result="levelPlan" :status="tunerStatus" @run="(force) => lab.runTunerPlan({ force })" @farm="tab = 'farm'">
           <template #odds>
-            <Fold v-if="unfinished" v-model:open="oddsOpen" card data-test-echo-lab-odds>
+            <Fold v-if="unfinished" v-model:open="oddsOpen" class="echo-lab__odds" card data-test-echo-lab-odds>
               <template #title>What each unfinished echo can become <span class="plus-num font-normal" data-test-echo-lab-tune-count>{{ unfinished }}</span></template>
               <EchoLabTune :result="judged" />
             </Fold>
@@ -113,7 +113,7 @@
 // (the Transducer ranking of the whole account, or one resonator line by line), Farm next, the Set lab and the build
 // benchmark. The address keeps one name per part (`?tab=tune|plan|transducers|reroll`), so an older link lands on its
 // part of a joined view. Results kept per account (useEchoLab.ts). Works in the v3 and the classic UI.
-import { computed, nextTick, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import Nav from "../../components/navigation/Nav.vue";
 import EmptyState from "../ui/EmptyState.vue";
@@ -306,6 +306,36 @@ const oddsOpen = ref(tab.value === "tune");
 watch(tab, (t) => {
   if (t === "tune") oddsOpen.value = true;
 });
+/** a link to the odds (`?tab=tune`) brings them up: they stand under the list, screens down on a phone. Once the list is
+ *  there, so it does not push them away again, and not over a reader who has scrolled meanwhile */
+let toOdds = tab.value === "tune";
+async function bringOdds(): Promise<void> {
+  if (!toOdds || !judged.value || tunerStatus.running || (!tunerPlan.value && !tunerStatus.error)) return;
+  await nextTick();
+  await new Promise((resolve) => setTimeout(resolve, 0)); // the router puts a page it opens at its top just now
+  const odds = document.querySelector<HTMLElement>("[data-test-echo-lab-odds]");
+  if (!odds || !toOdds) return;
+  toOdds = false;
+  if (scrolledBy > 0) return;
+  const navH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-h")) || 0;
+  window.scrollTo({ top: Math.max(0, window.scrollY + odds.getBoundingClientRect().top - navH - 8), behavior: "auto" });
+}
+/** wheel, finger or key since the odds were asked for */
+let scrolledBy = 0;
+const onScrollKey = (e: Event): void => {
+  if (!(e instanceof KeyboardEvent) || ["PageDown", "PageUp", "ArrowDown", "ArrowUp", "End", "Home", " "].includes(e.key)) scrolledBy += 1;
+};
+const SCROLLERS = ["wheel", "touchmove", "keydown"] as const;
+onMounted(() => {
+  SCROLLERS.forEach((n) => window.addEventListener(n, onScrollKey, { passive: true }));
+  void bringOdds(); // a saved answer is there from the start
+});
+onBeforeUnmount(() => SCROLLERS.forEach((n) => window.removeEventListener(n, onScrollKey)));
+watch(tab, (t) => {
+  toOdds = t === "tune";
+  scrolledBy = 0;
+}, { flush: "sync" });
+watch([tab, judged, tunerPlan, () => tunerStatus.running], () => void bringOdds(), { flush: "post" });
 
 /** a tile was pressed: its list starts under the tabs, a screen down on a phone, so it is brought up */
 async function showList(show: VerdictShow): Promise<void> {
