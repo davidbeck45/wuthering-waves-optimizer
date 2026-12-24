@@ -74,8 +74,8 @@ const ICON = {
 export const CORE_PAGES: Array<{ path: string; title: string; description: string; keywords: string[]; icon: string }> = [
   { path: "/", title: "Calculator", description: "Your active resonator's stats, damage and builds", keywords: ["home", "damage calculator", "damage", "build", "stats", "optimizer", "echoes", "weapon"], icon: ICON.calculator },
   { path: "/inventory", title: "Inventory", description: "Every echo you own: filter, edit, import", keywords: ["echoes", "backpack", "fodder", "feed", "import"], icon: ICON.inventory },
-  { path: "/convene", title: "Convene odds", description: "Pull odds and pity planning", keywords: ["gacha", "pull", "odds", "simulator", "wish", "chance"], icon: ICON.convene },
-  { path: "/teams", title: "Team rotations", description: "Saved teams, their rotations and damage", keywords: ["team", "rotation", "party", "presets"], icon: ICON.teams },
+  { path: "/convene", title: "Convene", description: "Pull odds and pity planning", keywords: ["convene odds", "gacha", "pull", "odds", "simulator", "wish", "chance"], icon: ICON.convene },
+  { path: "/teams", title: "Teams", description: "Saved teams, their rotations and damage", keywords: ["team rotations", "saved teams", "team", "rotation", "party", "presets"], icon: ICON.teams },
   { path: "/settings", title: "Settings", description: "Theme, backup and restore, labs", keywords: ["backup", "restore", "import", "export", "preferences"], icon: ICON.settings },
   { path: "/info", title: "Info", description: "How the calculator works, formulas, credits", keywords: ["help", "formulas", "credits", "about", "cv"], icon: ICON.info },
   { path: "/info/tuning-odds", title: "Tuning planner", description: "The odds of each substat roll when you tune an echo", keywords: ["echo tuning odds", "tune", "tuning", "odds", "substat", "roll", "chance"], icon: ICON.info },

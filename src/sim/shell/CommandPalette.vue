@@ -24,7 +24,7 @@
             aria-label="Search pages, resonators and teams"
             data-test-palette-input
             @keydown="onKeydown" />
-          <kbd class="hidden shrink-0 rounded border border-base-300 px-1.5 font-mono text-[11px] leading-5 text-base-content/50 sm:inline">Esc</kbd>
+          <kbd class="hidden shrink-0 rounded border border-base-300 px-1.5 font-mono text-[0.72rem] leading-5 text-base-content/50 sm:inline">Esc</kbd>
           <!-- a phone has no Esc key and the palette fills its screen (a11y audit L2) -->
           <button type="button" class="btn btn-ghost btn-sm -mr-2 h-10 min-h-10 shrink-0 font-medium normal-case sm:hidden" data-test-palette-cancel @click="close">Cancel</button>
         </div>
@@ -54,7 +54,9 @@
               <span class="wt-palette__text min-w-0 flex-1">
                 <!-- phones: two lines before an ellipsis (one line cut "Build from my echoes for thi…" at 412 px) -->
                 <span class="wt-palette__title block break-words text-sm font-medium max-sm:line-clamp-2">{{ item.title }}</span>
-                <span v-if="item.subtitle" class="block truncate text-xs text-base-content/60">{{ item.subtitle }}</span>
+                <!-- a page's sentence was cut on every row of a phone's list and says nothing its name does not; a team's or a
+                     resonator's line tells two of them apart -->
+                <span v-if="item.subtitle" class="block truncate text-xs text-base-content/60" :class="{ 'max-sm:hidden': item.group === 'page' || item.group === 'recent' }">{{ item.subtitle }}</span>
               </span>
               <span v-if="item.badge" class="shrink-0 rounded-md border border-base-300 px-1.5 text-xs leading-5 tabular-nums text-base-content/70">{{ item.badge }}</span>
               <svg v-if="item.key === active?.key" viewBox="0 0 24 24" class="hidden size-4 shrink-0 text-base-content/40 sm:block" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 10l-5 5 5 5" /><path d="M20 4v7a4 4 0 01-4 4H4" /></svg>
@@ -91,7 +93,7 @@ import { useToast } from "../../composables/useToast";
 import { useAiSettings } from "../ai/aiSettings";
 import { useAssistant } from "../ai/useAssistant";
 import { characterRowsOf, GROUP_LABELS, rankPalette, type PaletteGroup, type PaletteItem } from "./paletteItems";
-import { isAppRoute, openCharacter, openTeam, TEAMS_ACTIVE_KEY } from "./navigation";
+import { isAppRoute, openCharacter, openTeam, reopenSection, TEAMS_ACTIVE_KEY } from "./navigation";
 import { autoTeamBuffs } from "../teamContext/autoTeamBuffs";
 import { requestShare } from "../share/shareRequest";
 import { requestAnatomy } from "../anatomy/anatomyRequest";
@@ -213,6 +215,7 @@ async function run(item: PaletteItem): Promise<void> {
   close();
   switch (r.kind) {
     case "route":
+      await reopenSection(router, r.path);
       await router.push(r.path);
       break;
     case "character":

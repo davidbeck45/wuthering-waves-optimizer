@@ -33,10 +33,10 @@
 // It lists the three first steps every empty page lists (ACCOUNT_WAYS: echoes, a character, a backup last), in the
 // same words and to the same places (batch 21, shell-03). Any of them, or the ×, hides it for good on this device.
 import { ref } from "vue";
-import { ACCOUNT_WAYS } from "../ui/EmptyState.vue";
-
-const WAYS = ACCOUNT_WAYS;
+import { accountWays } from "../ui/EmptyState.vue";
 import { usePlusBar } from "./plusBar";
+
+const WAYS = accountWays();
 
 const emit = defineEmits<{ dismiss: [] }>();
 const card = ref<HTMLElement | null>(null);

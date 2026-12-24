@@ -114,7 +114,8 @@ describe("desktop and tablet layouts", () => {
   it("names a plus page once under the phone header at 768 px, and in its own H1 on a desktop", () => {
     cy.viewport(768, 1024);
     cy.visit("/share", seedAccount);
-    cy.get(".nav-phone-header").should("contain.text", "Share & import builds");
+    // the header has the short name; the long one was found here only because the closed Tools+ menu stood in the header
+    cy.get(".nav-phone-header [data-test-nav-section-title]").should("contain.text", "Share builds");
     cy.get("[data-test-share-page] > header h1").should(($h1) => {
       expect($h1[0].getBoundingClientRect().width, "the H1 is for screen readers only").to.be.at.most(1);
     });

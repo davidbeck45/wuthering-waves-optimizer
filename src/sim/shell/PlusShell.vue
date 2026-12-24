@@ -16,7 +16,7 @@
       <svg v-else viewBox="0 0 24 24" class="size-5" fill="currentColor" aria-hidden="true"><path :d="SPARKLE" /></svg>
     </span>
     <span>Ask</span>
-    <kbd class="wt-ask-button__kbd ml-1 hidden rounded border border-primary-content/30 px-1.5 font-mono text-[11px] font-medium leading-5 opacity-80 lg:inline">{{ modKey }} J</kbd>
+    <kbd class="wt-ask-button__kbd ml-1 hidden rounded border border-primary-content/30 px-1.5 font-mono text-[0.72rem] font-medium leading-5 opacity-80 lg:inline">{{ modKey }} J</kbd>
   </button>
 
   <!-- a page's code is loading (routeProgress.ts): a thin bar at the top, not over a dialog -->
@@ -57,6 +57,7 @@ import { installToastAnnouncer } from "./toastAnnouncer";
 import { installRouteFocus } from "./routeFocus";
 import { installHashLanding } from "./hashLanding";
 import { installDropdownEscape } from "./dropdownEscape";
+import { installArriving } from "./arriving";
 import { installRouteProgress } from "./routeProgress";
 import { closeChromeDropdown, closePlusMenus, openChromeDropdown, openPlusMenu } from "./overlayBack";
 import { installConfirmRouteGuard } from "./confirmRouteGuard";
@@ -145,6 +146,8 @@ const routeBusy = ref(false);
     if (assistant.state.paletteOpen) assistant.setPaletteOpen(false);
     closePlusMenus(document);
   });
+  // the bottom bar does not slide in over the page that arrives (arriving.ts)
+  if (typeof document !== "undefined") installArriving(router, document.documentElement);
   // the pages opened last lead the empty search list (recentPages.ts): the ones it can name, by their route
   router.afterEach((to) => {
     const path = to.matched[0]?.path;

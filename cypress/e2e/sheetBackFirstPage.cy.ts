@@ -67,6 +67,7 @@ describe("Back with a sheet open on the first page of a visit", () => {
     cy.get("[data-test-my-rankings-options]", { timeout: 60000 }).should("be.visible").click();
     cy.get("[data-test-my-rankings-sheet-close]").click();
     cy.get("[data-test-my-rankings-sheet]").should("not.exist");
+    cy.scrollTo("top"); // Cypress scrolled to press Options, and the bottom bar steps aside on a scroll down
     cy.get("[data-test-nav-rankings]").click();
     cy.get('[data-test-nav-plus-page="/account"]').click();
     cy.location("pathname").should("eq", "/account");

@@ -8,7 +8,7 @@ describe("overlayBack: what Back closes in the chrome", () => {
 
   it("finds an open Tools+ menu, and closes every one", () => {
     document.body.innerHTML = `<details class="plus-nav plus-nav--rail" open><summary>T</summary></details>
-      <details class="plus-nav plus-nav--header" open><summary>T</summary></details>`;
+      <details class="plus-nav plus-nav--bottom" open><summary>T</summary></details>`;
     expect(openPlusMenu(document)).not.toBeNull();
     closePlusMenus(document);
     expect(openPlusMenu(document)).toBeNull();

@@ -68,6 +68,12 @@ describe("rankPalette", () => {
     }
   });
 
+  it("opens each page by the name the bar and the rail give it, and by the names it had", () => {
+    const first = (q: string) => rankPalette(q, items).find((i) => i.group === "page")?.run;
+    const opens = { teams: "/teams", Teams: "/teams", "team rotations": "/teams", "saved teams": "/teams", convene: "/convene", "convene odds": "/convene", "tower of adversity": "/endgame", "tower check": "/endgame", tower: "/endgame", "cue cards": "/rotation", "team rankings": "/rankings", rankings: "/rankings" };
+    for (const [q, path] of Object.entries(opens)) expect(first(q), q).toEqual({ kind: "route", path });
+  });
+
   it("puts the best match first, grouped, without scattered-letter noise", () => {
     const ranked = rankPalette("aem", items);
     expect(ranked[0]).toMatchObject({ group: "character", title: "Aemeath" });
@@ -91,7 +97,7 @@ describe("rankPalette", () => {
     expect(first("backup & restore")).toEqual({ kind: "route", path: "/settings?section=backup-restore" });
     expect(first("import echoes")).toEqual({ kind: "route", path: "/settings?section=wavescan" });
     expect(rankPalette("", items).some((i) => i.run.kind === "route" && i.run.path.includes("?"))).toBe(false);
-    expect(pageTitleOf("/convene?tab=advisor")).toBe("Convene odds");
+    expect(pageTitleOf("/convene?tab=advisor")).toBe("Convene");
   });
 
   it("opens a calculator section by its name: 'optimizer' lands on the Optimizer, not the calculator's Character", () => {
@@ -112,7 +118,8 @@ describe("rankPalette", () => {
     const pages = (q: string) => rankPalette(q, items).filter((i) => i.group === "page").map((i) => (i.run as { path: string }).path);
     expect(pages("weapon")[0]).toBe("/weapons");
     expect(pages("weapon")).toContain("/?screen=weapon");
-    expect(pages("team")[0]).toBe("/rankings");
+    expect(pages("team")[0]).toBe("/teams"); // the page the rail and the bar call Teams (batch 36)
+    expect(pages("team")).toContain("/rankings");
     expect(pages("team")).toContain("/?screen=party");
     expect(pages("build")[0]).not.toBe("/?screen=build-card");
     expect(pages("build")).toContain("/?screen=build-card");
@@ -365,7 +372,7 @@ describe("commands (paletteCommands.ts)", () => {
     const rotation = withCtx(ctx("/rotation", { hash: "#chars=Aemeath,Mornye,Lynae" })).filter((i) => i.group === "context");
     expect(rotation.map((i) => i.run)).toContainEqual({ kind: "team", id: "t1" });
     expect(rotation.some((i) => i.title.startsWith("Rotation cue card"))).toBe(false);
-    expect(rotation.find((i) => i.run.kind === "team")?.title).toBe("Open this team in Team rotations");
+    expect(rotation.find((i) => i.run.kind === "team")?.title).toBe("Open this team in Teams");
     // a composition with no saved team: rotation and build only (energy and share need a saved team)
     const preset = withCtx(ctx("/build-team", { query: { members: "Aemeath,Mornye,Yangyang" } })).filter((i) => i.group === "context");
     expect(preset.map((i) => i.run)).toEqual([{ kind: "route", path: "/rotation#chars=Aemeath,Mornye,Yangyang" }]);

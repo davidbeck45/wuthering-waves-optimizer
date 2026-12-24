@@ -13,7 +13,7 @@
  *  summary would swallow a Back. Read from the focused element rather than `:focus-within` (one walk up, no selector
  *  engine differences). */
 const CHROME = "nav, .nav-phone-header, #navbar-container .navbar"; // the last one: the classic bar, a <div>
-/** the Tools+ menu, any variant (rail, phone header, classic bar) */
+/** the Tools+ menu, any variant (rail, phone bottom bar, classic bar) */
 export const OPEN_PLUS_MENU = "details.plus-nav[open]";
 
 export function openPlusMenu(doc: Pick<Document, "querySelector">): HTMLDetailsElement | null {

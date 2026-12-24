@@ -160,7 +160,7 @@ function teamCommands(t: TeamTarget, displayName: NameOf, group: Group): Built[]
       { key: `${k}:energy`, group, order: 1, title: title("Energy check"), subtitle: sub("each member's Energy Regen against what the loop needs"), keywords: ["energy", "er", "energy regen", "recharge", "liberation", ...words], icon: ICON.energy, opens: "/energy", run: { kind: "route", path: energy } },
       { key: `${k}:share`, group, order: 1, title: here ? "Share this team" : `Share team: ${label}`, subtitle: sub("a card or a link with all three builds"), keywords: ["share", "card", "link", "export", ...words], icon: ICON.share, run: { kind: "share", source: { kind: "team", teamId: t.id } } },
     );
-    if (here) out.push({ key: `${k}:open`, group, order: 1, title: "Open this team in Team rotations", subtitle: sub("its actions, damage and summary"), keywords: ["teams", "editor", "open", ...words], icon: ICON.team, opens: "/teams", run: { kind: "team", id: t.id } });
+    if (here) out.push({ key: `${k}:open`, group, order: 1, title: "Open this team in Teams", subtitle: sub("its actions, damage and summary"), keywords: ["teams", "editor", "open", ...words], icon: ICON.team, opens: "/teams", run: { kind: "team", id: t.id } });
   }
   return out;
 }

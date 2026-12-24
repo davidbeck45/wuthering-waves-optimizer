@@ -1,6 +1,6 @@
-// Wuthering Tools+ (batch 21, shell-06 / calc-16 / responsive-11): on a phone, the header's Tools+ trigger says
-// "Tools+" under its icon and wears the bottom bar's current-place pill on a plus page, and every bottom bar label fits
-// its fifth of the width at 360 px / 130 % and at 412 px / 160 % text. v3 UI.
+// Wuthering Tools+ (batch 21, shell-06 / calc-16 / responsive-11; batch 36): on a phone Tools+ is an item of the bottom
+// bar, lit on every plus page, and all six labels fit at 360 px / 130 % and at 412 px / 160 % text without being drawn
+// smaller than the five were. v3 UI.
 function v3(scale: number) {
   return {
     onBeforeLoad(win: Window) {
@@ -16,10 +16,17 @@ function v3(scale: number) {
   };
 }
 
+const ITEM = "[data-test-nav-bottom-bar] [data-test-nav-rankings]";
+
 const labelsFit = (): void => {
-  cy.get("[data-test-nav-bottom-bar] .nav-bottom-bar__item > .truncate").should("have.length", 5).each((el) => {
+  cy.get("[data-test-nav-bottom-bar] .nav-bottom-bar__item > .truncate").should("have.length", 6).each((el) => {
     const s = el[0] as HTMLElement;
+    const win = s.ownerDocument.defaultView!;
     expect(s.scrollWidth, `"${s.textContent}" fits`).to.be.lte(s.clientWidth);
+    expect(parseFloat(win.getComputedStyle(s).fontSize), `"${s.textContent}" as large as before`).to.be.gte(win.innerWidth * 0.031 - 0.1);
+    const item = s.parentElement!.getBoundingClientRect();
+    expect(item.width, `"${s.textContent}" has a finger's width`).to.be.gte(44);
+    expect(item.height, `"${s.textContent}" has a finger's height`).to.be.gte(44);
   });
 };
 
@@ -30,15 +37,8 @@ describe("the phone's bars", () => {
     cy.get("[data-test-nav-bottom-bar]", { timeout: 60000 }).should("be.visible");
     labelsFit();
     cy.get("[data-test-nav-plus-caption]:visible").should("have.text", "Tools+");
-    cy.get(".plus-nav--header > summary").should("have.class", "plus-nav__sum--on").and("contain.text", "you are on Today");
-    cy.get(".plus-nav--header > summary").then((s) => {
-      const r = s[0].getBoundingClientRect();
-      expect(r.width).to.be.gte(44);
-      expect(r.height).to.be.gte(44);
-      const cap = s[0].querySelector<HTMLElement>("[data-test-nav-plus-caption]")!.getBoundingClientRect();
-      expect(cap.left).to.be.gte(r.left - 0.5);
-      expect(cap.right).to.be.lte(r.right + 0.5);
-    });
+    cy.get(ITEM).should("have.class", "nav-bottom-bar__item--active").and("contain.text", "you are on Today");
+    cy.get("[data-test-nav-bottom-bar] .nav-bottom-bar__item--active").should("have.length", 1);
   });
 
   it("labels fit at 412 px and 160 % text; Ryan's pages leave Tools+ unmarked", () => {
@@ -46,7 +46,101 @@ describe("the phone's bars", () => {
     cy.visit("/inventory", v3(1.6));
     cy.get("[data-test-nav-bottom-bar]", { timeout: 60000 }).should("be.visible");
     labelsFit();
-    cy.get(".plus-nav--header > summary").should("not.have.class", "plus-nav__sum--on");
+    cy.get(ITEM).should("not.have.class", "nav-bottom-bar__item--active");
+  });
+
+  it("a press beside the sheet closes it and does nothing else", () => {
+    cy.viewport(412, 915);
+    cy.visit("/today", v3(1.3));
+    cy.get(ITEM, { timeout: 60000 }).should("be.visible").click();
+    cy.get("details.plus-nav--bottom").should("have.attr", "open");
+    // the logo, a link to the calculator, lies under this point
+    cy.get("[data-test-nav-logo]").then(($logo) => {
+      const r = $logo[0].getBoundingClientRect();
+      const at = $logo[0].ownerDocument.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)!;
+      expect(at.hasAttribute("data-test-nav-plus-dim"), "the dim lies over the page and the header").to.eq(true);
+      cy.wrap(at).click(r.left + r.width / 2, r.top + r.height / 2, { force: true }); // force: its middle is under the sheet
+    });
+    cy.get("details.plus-nav--bottom").should("not.have.attr", "open");
+    cy.location("pathname").should("eq", "/today");
+  });
+
+  it("the sheet stands on the bar when the bar was tucked away the moment before", () => {
+    cy.viewport(412, 915);
+    cy.visit("/today", v3(1.3));
+    cy.get(ITEM, { timeout: 60000 }).should("be.visible");
+    cy.scrollTo(0, 900);
+    cy.get("[data-test-nav-bottom-bar]").should("have.class", "nav-bottom-bar--tucked");
+    // a keyboard: focus brings the bar up, Enter opens the sheet in the same breath
+    cy.get(ITEM).then(($s) => {
+      $s[0].focus();
+      $s[0].click();
+    });
+    cy.get("[data-test-nav-plus-menu]:visible").should(($menu) => {
+      const doc = $menu[0].ownerDocument;
+      const m = $menu[0].getBoundingClientRect();
+      const bar = doc.querySelector("[data-test-nav-bottom-bar]")!.getBoundingClientRect();
+      expect(bar.bottom, "the bar is up").to.be.closeTo(915, 1);
+      expect(m.bottom, "the sheet ends over the bar").to.be.lte(bar.top);
+      expect(m.top, "and starts on the screen").to.be.gte(0);
+    });
+  });
+
+  it("Beta features at the sheet's foot opens Settings, Labs", () => {
+    cy.viewport(360, 780);
+    cy.visit("/today", v3(1.3));
+    cy.get(ITEM, { timeout: 60000 }).should("be.visible").click();
+    cy.get("[data-test-nav-plus-beta]:visible").should("contain.text", "Beta features").click();
+    cy.location("pathname").should("eq", "/settings");
+    cy.location("search").should("contain", "section=labs");
+  });
+
+  it("Beta features opens Labs again after another section of Settings was chosen", () => {
+    cy.viewport(412, 915);
+    cy.visit("/settings?section=labs", v3(1.3));
+    cy.get("[data-test-nav-section-title]", { timeout: 60000 }).should("contain.text", "Labs");
+    // Ryan's page changes its section and leaves the address
+    cy.get("[data-test-nav-section-switcher]:visible").focus();
+    cy.get(".nav-phone-header .dropdown-content button").contains("Backup").click();
+    cy.get("[data-test-nav-section-title]").should("contain.text", "Backup");
+    cy.get(ITEM).click();
+    cy.get("[data-test-nav-plus-beta]:visible").click();
+    cy.get("[data-test-nav-section-title]").should("contain.text", "Labs");
+    cy.location("search").should("eq", "?section=labs");
+  });
+
+  it("steps aside for a scroll again after Tools+ was pressed a second time to close it, and after Back", () => {
+    cy.viewport(412, 915);
+    cy.visit("/today", v3(1.3));
+    const bar = "[data-test-nav-bottom-bar]";
+    const scrollAndCome = (): void => {
+      cy.focused().should("have.attr", "data-test-nav-rankings"); // focus is handed back to the item
+      cy.get("[data-wt-main]").first().trigger("pointerdown", 200, 200, { force: true }); // a finger on the page
+      cy.scrollTo(0, 900);
+      cy.get(bar).should("have.class", "nav-bottom-bar--tucked");
+      cy.scrollTo(0, 0);
+      cy.get(bar).should("not.have.class", "nav-bottom-bar--tucked");
+    };
+    cy.get(ITEM, { timeout: 60000 }).should("be.visible").click();
+    cy.get("details.plus-nav--bottom").should("have.attr", "open");
+    cy.get(ITEM).click();
+    cy.get("details.plus-nav--bottom").should("not.have.attr", "open");
+    scrollAndCome();
+    cy.get(ITEM).click();
+    cy.get("details.plus-nav--bottom").should("have.attr", "open");
+    cy.go("back");
+    cy.get("details.plus-nav--bottom").should("not.have.attr", "open");
+    scrollAndCome();
+  });
+
+  it("the sheet closes when Tab leaves it: More does not open over it", () => {
+    cy.viewport(900, 800);
+    cy.visit("/today", v3(1));
+    cy.get(ITEM, { timeout: 60000 }).should("be.visible").click();
+    cy.get("[data-test-nav-plus-beta]:visible").focus();
+    cy.press(Cypress.Keyboard.Keys.TAB);
+    cy.focused().should("have.attr", "data-test-nav-bottom-more");
+    cy.get("details.plus-nav--bottom").should("not.have.attr", "open");
   });
 });
 

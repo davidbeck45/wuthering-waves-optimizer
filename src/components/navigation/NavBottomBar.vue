@@ -19,6 +19,7 @@
       <span class="truncate max-w-full">{{ section.label }}</span>
     </RouterLink>
 
+    <PlusNavMenu :cur-page="curPage" variant="bottom" /> <!-- Wuthering Tools+ -->
     <!-- Scanners, Settings, Appearance, Info and the rest: the utility menu, opening upwards. -->
     <NavUtilityMenu :cur-page="curPage" :is-v3="true" placement="up" appearance class="flex">
       <template #trigger>
@@ -42,6 +43,7 @@ import { useUiText } from "../../i18n/ui";
 import { computed, ref } from "vue";
 import NavIcon from "./NavIcon.vue";
 import NavUtilityMenu from "./NavUtilityMenu.vue";
+import PlusNavMenu from "../../sim/nav/PlusNavMenu.vue"; // Wuthering Tools+
 import { MAIN_SECTIONS, NAV_ICONS, isMorePage, pageLabel } from "./navSections";
 import { useSizeCssVar } from "../../composables/useSizeCssVar";
 import { useScrollCollapse } from "../../composables/useScrollCollapse";

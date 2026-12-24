@@ -1,7 +1,7 @@
 // Wuthering Tools+ — where the Ask button lives. On Ryan's v3 desktop rail (from 1024 px) Ask is a rail item under
 // Tools+ (nav/PlusRailAsk.vue), so the floating button that covered right-column figures there (/account's rail, the
 // Echo Lab Verdict column, /weapons' "Next copy") steps aside (2026-11-02 desktop audit, D12). On Ryan's v3 phone header
-// (under 1024 px) Ask is a button beside Tools+ (nav/PlusHeaderAsk.vue), for the same reason: the floating button sat
+// (under 1024 px) Ask is a button in the header (nav/PlusHeaderAsk.vue), for the same reason: the floating button sat
 // on the right-hand figures of every list at rest (the Tier list's team damage, Roster value's gains; batch 6). The
 // classic UI keeps the floating button. A count, not a flag: the rail and the header can remount mid-navigation.
 import { computed, ref } from "vue";

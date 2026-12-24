@@ -169,6 +169,15 @@ describe("EmptyState", () => {
     expect(ACCOUNT_WAYS.map((x) => x.to)).toEqual(["/inventory", "/", RESTORE_BACKUP_TO]);
   });
 
+  it("sends a finger's device straight to the screenshot import, the other steps as they are", () => {
+    vi.stubGlobal("matchMedia", (q: string) => ({ matches: q === "(pointer: coarse)" }));
+    const w = mount(EmptyState, { props: { title: "Rank your characters", account: true }, global: { stubs } });
+    const ways = w.findAllComponents(RouterLinkStub);
+    expect(ways.map((l) => l.props("to"))).toEqual(["/inventory?open=import", "/", RESTORE_BACKUP_TO]);
+    expect(ways[0]!.text()).toContain("Pick screenshots");
+    vi.unstubAllGlobals();
+  });
+
   it("puts a page's own ways first, and none at all when it gives none", () => {
     const own = [{ id: "teams", title: "Save a team", action: "Open Teams", to: "/teams" }];
     const both = mount(EmptyState, { props: { title: "No team yet", ways: own, account: true, level: 3 }, global: { stubs } });
