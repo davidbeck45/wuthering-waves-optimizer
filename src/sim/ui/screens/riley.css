@@ -95,7 +95,7 @@
     display: contents;
   }
   .skittle-root .topbar #backLink {
-    flex: 1 1 calc(100% - 15rem);
+    flex: 1 1 calc(100% - 12.5rem);
     font-size: 0.95rem;
   }
   .skittle-root .topbar .wt-import__build {
