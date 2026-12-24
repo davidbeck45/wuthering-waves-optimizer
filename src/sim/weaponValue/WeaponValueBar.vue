@@ -351,16 +351,20 @@ const rowTitle = computed(() => {
   color: oklch(var(--bc));
   background: oklch(var(--b1));
 }
+/* a note gives the track its height: over the bar on one line, "No team figure: …" lost the half that says what to do
+   about it (257 of 520 px beside Ask at 1440; on a phone it ran past the card's border, batch 21 audit, gear-more-01) */
+.wv-track:has(> .wv-track__note) {
+  display: grid;
+  align-items: center;
+  height: auto;
+  min-height: 1.75rem;
+}
 .wv-track__note {
-  position: absolute;
-  inset: 0;
   display: flex;
   align-items: center;
   font-size: 0.74rem;
+  line-height: 1.2;
   color: oklch(var(--bc) / 0.5);
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
 }
 .wv-value {
   display: flex;
@@ -464,17 +468,18 @@ const rowTitle = computed(() => {
   .wv-value__main {
     font-size: 1.3rem;
   }
-  /* a note wraps to two or three lines here: it gives the track its height instead of sitting over it, or the
-     last line ran past the card's border (batch 21 audit, gear-more-01) */
   .wv-track:has(> .wv-track__note) {
-    height: auto;
     min-height: 1.4rem;
   }
   .wv-track__note {
-    position: static;
-    white-space: normal;
-    line-height: 1.2;
     font-size: 0.72rem;
+  }
+  /* the weapon in hand under the name: beside the big figure one or two letters of it were left at 360 px ("S…") */
+  .wv-who__meta {
+    flex-wrap: wrap;
+  }
+  .wv-who__weapon {
+    white-space: normal;
   }
   .wv-tick__label {
     display: none;

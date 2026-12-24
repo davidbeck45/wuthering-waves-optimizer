@@ -365,9 +365,18 @@ function onRowClick(event: MouseEvent, c: CharacterRank): void {
    the rest. Phones (below 768 px) are cards. */
 @media (min-width: 768px) {
   @container mr (width < 80rem) {
-    .mr-col-weapon,
-    .cell--weapon,
+    /* a column that goes keeps its place in the table, at no width: taken out, the opened row (one cell over all eight)
+       made another in its stead, and every column after the rotation jumped up to 250 px to the left on the press */
+    .mr-col-weapon {
+      width: 0;
+    }
+    .mr-chars td.cell--weapon,
     .mr-chars thead th:nth-child(3) {
+      padding: 0;
+      font-size: 0;
+      visibility: hidden;
+    }
+    .mr-chars td.cell--weapon > * {
       display: none;
     }
     .mr-col-who {
@@ -375,9 +384,16 @@ function onRowClick(event: MouseEvent, c: CharacterRank): void {
     }
   }
   @container mr (width < 66rem) {
-    .mr-col-best,
-    .cell--best,
+    .mr-col-best {
+      width: 0;
+    }
+    .mr-chars td.cell--best,
     .mr-chars thead th:nth-child(4) {
+      padding: 0;
+      font-size: 0;
+      visibility: hidden;
+    }
+    .mr-chars td.cell--best > * {
       display: none;
     }
     .mr-col-who {

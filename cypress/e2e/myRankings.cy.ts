@@ -133,6 +133,20 @@ describe("my roster rankings", () => {
       cy.get(head(4)).should("be.visible").and(($th) => expect($th[0]!.getBoundingClientRect().width, `Best rotation at ${width} px`).to.be.at.least(240));
       cy.document().should((doc) => expect(doc.documentElement.scrollWidth, `page width at ${width}`).to.be.at.most(doc.documentElement.clientWidth));
     }
+    // an opened row is one cell over every column: with one taken out of the table it made another at the right end, and
+    // the columns before it jumped to the left (184 px at 1280)
+    const expand = '[data-test-my-rankings-expand="Cartethyia"]';
+    for (const width of [1024, 1280, 1366, 1440]) {
+      cy.viewport(width, 800);
+      cy.get(expand).click();
+      cy.get(".mr-chars td.cell--panel").should("be.visible");
+      cy.get(".mr-chars").should(($table) => {
+        const last = $table.find("thead th:last-child")[0]!.getBoundingClientRect().right;
+        expect($table[0]!.getBoundingClientRect().right - last, `room behind the last column at ${width} px`).to.be.lessThan(2);
+      });
+      cy.get(expand).click();
+      cy.get(".mr-chars td.cell--panel").should("not.exist");
+    }
   });
 
   it("serves a reload from this tab's cache, and re-scores after an echo substat edit", () => {

@@ -69,6 +69,11 @@ const next = computed(() => endingsOf([...t.buckets.value.endingSoon, ...t.bucke
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+@media (max-width: 767px) {
+  .td-now__next {
+    white-space: normal;
+  }
+}
 .td-now__clock {
   margin-top: 0.6rem;
 }
