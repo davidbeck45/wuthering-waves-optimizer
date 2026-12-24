@@ -9,7 +9,7 @@ import { CORE_PAGES } from "../shell/paletteItems";
 import { BETA_FEATURES, betaKey, type BetaFeature } from "./betaFeatures";
 import PlusBetaLabs from "./PlusBetaLabs.vue";
 import { testerFacts, testerNote } from "./testerNote";
-import { asksForOff, betaPaused, isBetaOn, setBeta, useBeta } from "./useBeta";
+import { asksForOff, betaPaused, isBetaOn, isBetaStillOn, setBeta, useBeta } from "./useBeta";
 
 const features: readonly BetaFeature[] = BETA_FEATURES;
 const stubs = { RouterLink: { props: ["to"], template: "<a :href='to'><slot /></a>" } };
@@ -90,6 +90,23 @@ describe("the switches", () => {
     expect(useSettingsStore().config?.theme).toBe(theme);
     expect(write).not.toHaveBeenCalled();
     vi.restoreAllMocks();
+  });
+  it("stay on when a tab of the site from before them stores the settings, and go back into what it stored", () => {
+    const [first, second] = BETA_FEATURES;
+    setBeta(first.id, true);
+    // a theme pressed there; its record has Ryan's lab and no beta switch
+    const older = { labs: { [RECOMMENDED_TEAMS_LAB]: { isEnabled: true } }, config: { theme: "nord" } };
+    localStorage.setItem("settings", JSON.stringify(older));
+    window.dispatchEvent(new StorageEvent("storage", { key: "settings", newValue: JSON.stringify(older) }));
+    expect(isBetaOn(first.id)).toBe(true);
+    expect(JSON.parse(localStorage.getItem("settings")!)).toEqual({ ...older, labs: { ...older.labs, [betaKey(first.id)]: { isEnabled: true } } });
+    localStorage.setItem("settings", JSON.stringify(older));
+    expect(isBetaStillOn(first.id)).toBe(true);
+    // one that is off is not written, and a switch turned off in a tab that knows it still goes off here
+    expect(localStorage.getItem("settings")).not.toContain(betaKey(second.id));
+    localStorage.setItem("settings", JSON.stringify({ ...older, labs: { [betaKey(first.id)]: { isEnabled: false } } }));
+    expect(isBetaStillOn(first.id)).toBe(false);
+    localStorage.clear();
   });
   it("stand in Settings, Labs with a name, and offer the page once they are on", async () => {
     const page = mount(PlusBetaLabs, { global: { stubs } });
