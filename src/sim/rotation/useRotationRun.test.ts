@@ -137,14 +137,44 @@ describe("/rotation on a link from before one of Riley's updates", () => {
     expect(old.run.phase.value).toBe("ready");
     expect(old.traced).toEqual([[pick, pick, pick]]);
     expect(old.run.notice.value).toContain("made before wuwa_calc's last update");
+    // it is the team at the account, not the row: the page says "on the echoes you wear", not "as in the row you opened"
+    expect(old.run.exactRow.value).toBe(false);
+    expect(old.run.off.value).toHaveLength(3);
     // made on this commit ("test" is the fake client's): the row's own picks, no notice
     const now = await runWith({ ...row, engine: "test" });
     expect(now.traced).toEqual([[stalePick, stalePick, stalePick]]);
     expect(now.run.notice.value).toBeNull();
+    expect(now.run.exactRow.value).toBe(true);
     // no mark (a link from before batch 26): nothing tells, so it runs as written
     const unmarked = await runWith({ ...row, engine: null });
     expect(unmarked.traced).toEqual([[stalePick, stalePick, stalePick]]);
     expect(unmarked.run.notice.value).toBeNull();
+  });
+
+  // batch 36's check: such a link fell back to the solver's own pick under "as in the Team rankings row you opened", on
+  // the active builds, where the same team on Teams and Energy check reads the gear worn at the builds it pins
+  it("runs a row whose picks no longer fit as the team at the account: the gear worn, a saved team's own builds", async () => {
+    const { client } = fakeClient();
+    const gone: RileyPick = { ...pick, mainstat: 99 };
+    const worn: RileyPick = { ...pick, echo: 7 };
+    const traced: Array<[RileyPick[] | null, string]> = [];
+    const c = {
+      ...client,
+      wornOf: async (s: MineSolve[]) => (await wornAsSolved(s)).map((x) => ({ ...x, worn: { ...x.worn!, picks: [worn, worn, worn], off: [[], [], []] } })),
+      tracedRun: async (teamKey: string, p: RileyPick[] | null, o: { account: RileyAccount }) => {
+        if (p?.[0]?.mainstat === 99) throw Object.assign(new Error("these picks no longer fit"), { reason: "stalePicks" });
+        traced.push([p, o.account.buildsKey]);
+        return { teamKey, total: 1, members: [] } as unknown as RunLite;
+      },
+    } as unknown as RileyClient;
+    const target: RotationTarget = { kind: "team", teamKey: "t269", rowKey: "t269-x", picks: [gone, gone, gone], members, engine: "test" };
+    let run!: ReturnType<typeof useRotationRun>;
+    mount(defineComponent({ setup: () => ((run = useRotationRun(ref(target), ref("mine" as const), ref(base), c, { ofComposition: () => pins, key: ref("") })), () => h("div")) }));
+    for (let i = 0; i < 50 && run.phase.value !== "ready" && run.phase.value !== "error"; i++) await new Promise((r) => setTimeout(r, 2));
+    expect(run.phase.value).toBe("ready");
+    expect(traced).toEqual([[[worn, worn, worn], "pins"]]);
+    expect(run.exactRow.value).toBe(false);
+    expect(run.notice.value).toContain("no longer fits");
   });
 
   // a dead link read "wuwa_calc 64ab416 has no team t9999 — team keys move with his updates"

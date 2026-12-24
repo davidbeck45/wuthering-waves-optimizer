@@ -125,7 +125,7 @@ const accounts = useRileyTeamAccounts();
 const account = accounts.base;
 const client = rileyClient();
 
-const { phase, run, off, model, plan, problem, notice, warning, variants, hues, progress, teamKey, reload } = useRotationRun(
+const { phase, run, off, exactRow, model, plan, problem, notice, warning, variants, hues, progress, teamKey, reload } = useRotationRun(
   computed(() => parsed.value.target),
   computed(() => parsed.value.subs),
   account,
@@ -138,7 +138,6 @@ const memberKeys = computed(() => run.value?.members.map((m) => m.appKey) ?? [])
 const teamsStore = useTeamRotationsStore();
 const savedId = computed(() => (memberKeys.value.length === 3 ? (savedTeamFor((teamsStore.teams ?? []) as Array<{ id: string; characterIds: Array<string | null> }>, memberKeys.value)?.id ?? null) : null));
 const toolsTarget = computed(() => guardedTarget(parsed.value.target, memberKeys.value));
-const exactRow = computed(() => parsed.value.target?.kind === "team" && !!parsed.value.target.rowKey);
 // what the loop asks of the hands: inputs a minute off the cue card's own chips (effort.ts)
 const effort = computed(() => (model.value ? effortOf(model.value) : null));
 const rowSubs = computed<SubsMode>(() => {
