@@ -30,11 +30,11 @@ import Fold from "../ui/Fold.vue";
 import { dpsText, signedPercent, type KitMember, type KitsFile, type KitTeam } from "./kits";
 import { helpedBy, whoInstead } from "./whoInstead";
 
-const props = defineProps<{ file: KitsFile; team: KitTeam; cost: string; characters: Record<string, any>; has: (member: KitMember) => boolean }>();
+const props = defineProps<{ file: KitsFile; team: KitTeam; cost: string; characters: Record<string, any>; owned: (member: KitMember) => boolean }>();
 const open = ref(false);
 const keyOf = (m: KitMember): string => accountKeyOf(m.appKey, props.characters);
 const labelOf = (m: KitMember): string => m.label.replace(m.name, characterShortName(keyOf(m)));
-const slots = computed(() => (open.value ? whoInstead(props.file, props.cost, props.team, isRosterCharacter, props.has) : []));
+const slots = computed(() => (open.value ? whoInstead(props.file, props.cost, props.team, isRosterCharacter, props.owned) : []));
 const anyOwned = computed(() => slots.value.some((s) => s.rows.some((r) => r.owned)));
 const reasons = shallowRef(new Map<string, string>());
 watch(slots, async (list) => {

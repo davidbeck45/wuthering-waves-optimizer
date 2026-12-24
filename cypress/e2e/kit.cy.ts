@@ -552,6 +552,16 @@ describe("resonator briefs", () => {
     cy.get("[data-test-kit-instead]").first().should("contain.text", "Brings +"); // the Buff finder's row, once it has loaded
   });
 
+  it("no account: nobody is called the player's, and the build stands alone", () => {
+    cy.visit("/kit/sanhua", { onBeforeLoad: (win) => { seed().onBeforeLoad(win); win.localStorage.removeItem("character"); win.localStorage.removeItem("inventory"); } });
+    cy.get('[data-test-kit-glance="team"]', { timeout: 20000 }).should("contain.text", "team DPS").and("not.contain.text", "missing");
+    cy.get('[data-test-kit-glance="team"] [data-test-kit-glance-ok]').should("not.exist");
+    cy.get("[data-test-kit-instead] summary").first().click();
+    // Baizhi and Buling are 4★: Riley's table counts them as everyone's, this account has nobody
+    cy.get("[data-test-kit-instead-row]").should("have.length.gte", 3).each(($r) => expect($r.text()).not.to.contain("yours"));
+    cy.get("[data-test-kit-instead]").first().should("not.contain.text", "Resonators you have");
+  });
+
   it("a damaged briefs file: says so, and Try again loads it once the file is whole; the list never fetches it", () => {
     let damaged = true;
     cy.intercept("GET", /\/src\/sim\/kits\/data\/kits\.json(?!.*import)/, (req) => {

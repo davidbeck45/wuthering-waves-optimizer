@@ -19,7 +19,7 @@ export interface InsteadSlot {
 }
 
 /** Up to `keep` names a slot: the ones the account has first, then by DPS. One row a resonator, their best build. */
-export function whoInstead(file: Pick<KitsFile, "builds" | "kits">, cost: string, team: KitTeam, inApp: InApp, has: (member: KitMember) => boolean, keep = 3): InsteadSlot[] {
+export function whoInstead(file: Pick<KitsFile, "builds" | "kits">, cost: string, team: KitTeam, inApp: InApp, isOwned: (member: KitMember) => boolean, keep = 3): InsteadSlot[] {
   return team.members.map((out) => {
     const others = team.members.filter((m) => m !== out);
     const stay = others.map((m) => m.name);
@@ -30,7 +30,7 @@ export function whoInstead(file: Pick<KitsFile, "builds" | "kits">, cost: string
     for (const t of teamsWith(file, cost, stay[0]!, inApp)) {
       const member = t.members.find((m) => !stay.includes(m.name));
       if (!member || member.name === out.name || best.has(member.name) || !same(t)) continue;
-      best.set(member.name, { member, team: t, vs: t.dps / team.dps - 1, owned: has(member) });
+      best.set(member.name, { member, team: t, vs: t.dps / team.dps - 1, owned: isOwned(member) });
     }
     const rows = [...best.values()].sort((a, b) => Number(b.owned) - Number(a.owned) || b.team.dps - a.team.dps);
     return { out, rows: rows.slice(0, keep), more: Math.max(0, rows.length - keep) };
