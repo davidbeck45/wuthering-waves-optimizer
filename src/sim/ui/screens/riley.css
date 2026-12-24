@@ -10,17 +10,6 @@
    - Never `display: none` something a keyboard or a screen reader still needs: hide it for them too, or not at all. */
 
 /* ── Team rankings ──────────────────────────────────────────────────────────────────────────────────────────────── */
-/* 1440 px: the three Weapon columns were empty and took 418 px, so "% of top" and the way into a team stood off the
-   screen's right edge. With nothing in any of them (rankings/controller.ts `weaponPass`) they fold to no width; the cells
-   stay in Riley's grid, whose columns are counted off them. */
-.skittle-root.wt-noweapons:not(.wt-detail) .tgrid .trow .c.option,
-.skittle-root.wt-noweapons:not(.wt-detail) .tgrid .trow.thead .c.slothead + .c:not(.num):not(.slothead) {
-  width: 0;
-  min-width: 0;
-  padding-inline: 0;
-  overflow: hidden;
-  font-size: 0;
-}
 /* "9,271,88127.0s loop": the loop's seconds touched the figure */
 .skittle-root .tgrid .c.teamdpr .looptime {
   margin-inline-start: 0.4em;

@@ -40,4 +40,20 @@ describe("Team rankings fits a 1440 px window", () => {
       expect($p[0]!.getBoundingClientRect().right, "the last column's right edge").to.be.at.most(1440);
     });
   });
+
+  // batch 36: one resonator's weapon compare opened the column in all three slots, two of them empty in every row, and
+  // the team's damage stood at the window's edge with the way into the team outside it
+  it("a weapon compare opens its own column alone, and the damage and the way into a team stay on screen", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/rankings#tc=s6r5&cw=Aemeath");
+    cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
+    cy.get(".skittle-root .tgrid .trow[data-team] .c.option:not(:empty)", { timeout: 60000 }).should("have.length.greaterThan", 3);
+    cy.get(".skittle-root .tgrid .trow.thead > .c").should(($c) => {
+      const open = [...$c].filter((c) => c.textContent === "Weapon" && c.getBoundingClientRect().width > 0);
+      expect(open.length, "Weapon columns with a width").to.equal(1);
+    });
+    cy.get(".skittle-root .tgrid .trow[data-team] .gotodetail").first().should(($g) => {
+      expect($g[0]!.getBoundingClientRect().right, "the way into a team").to.be.at.most(1440);
+    });
+  });
 });

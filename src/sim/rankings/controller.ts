@@ -1158,17 +1158,33 @@ function onTableKey(e: KeyboardEvent): void {
 /** a press or a click elsewhere is the player moving on: never pull focus back after it */
 const dropKeyRefocus = (): void => { keyRefocus = null; keyPlace = null; byKeyboard = false; };
 
-/** His Weapon columns hold a name only where a row differs in weapon (a compare, a pick): on the plain list all three
- *  stood empty under their heading, 418 px that pushed the figures off a 1440 px window. With nothing in any of them
- *  they fold to no width (screens/riley.css `.wt-noweapons`), and his fitSide() measures the table again. */
+/** His table opens the Weapon column in all three slots, and one nobody on screen has a value in still takes its
+ *  heading's width: 418 px on the plain list, 279 px beside one resonator's weapon compare, which put the damage and the
+ *  way into a team off a 1440 px window. A column folds to no width until a drawn row has something in it, and then
+ *  stays open for that list: folding it again as the row scrolls away would move the table twice. One rule by position
+ *  rather than a class on every cell, so scrolling his table costs next to nothing. */
+let foldStyle: HTMLStyleElement | null = null;
+let filled: { rows: unknown; columns: Set<number> } | null = null;
 function weaponPass(): void {
   const grid = app.querySelector<HTMLElement>(".tgrid");
   if (!grid || !root || renderedKey) return;
-  const rows = grid.querySelectorAll(".trow[data-team]");
-  if (!rows.length) return;
-  const empty = !grid.querySelector(".trow[data-team] .c.option:not(:empty)");
-  if (root.classList.contains("wt-noweapons") === empty) return;
-  root.classList.toggle("wt-noweapons", empty);
+  const drawn = [...grid.querySelectorAll(".trow[data-team]")];
+  if (!drawn.length) return;
+  const rows = mods!.model.visibleRows;
+  if (filled?.rows !== rows) filled = { rows, columns: new Set() };
+  const gear = [...drawn[0]!.children].flatMap((c, i) => (c.matches(".option, .slotcompare") ? [i] : []));
+  for (const i of gear) {
+    if (!filled.columns.has(i) && drawn.some((row) => row.children[i]?.textContent)) filled.columns.add(i);
+  }
+  const empty = gear.filter((i) => !filled!.columns.has(i));
+  root.classList.toggle("wt-noweapons", empty.length === gear.length);
+  const css = empty.length
+    ? `.skittle-root:not(.wt-riley-pages):not(.wt-detail) .tgrid .trow>.c:is(${empty.map((i) => `:nth-child(${i + 1})`).join(",")}){width:0;min-width:0;padding-inline:0;overflow:hidden;font-size:0}`
+    : "";
+  foldStyle ??= document.head.appendChild(Object.assign(document.createElement("style"), { id: "wt-empty-columns" }));
+  if (foldStyle.textContent === css) return;
+  foldStyle.textContent = css;
+  // his fitSide() measures the table again
   queueMicrotask(() => window.dispatchEvent(new Event("resize")));
 }
 
