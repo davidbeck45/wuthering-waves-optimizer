@@ -49,7 +49,7 @@
         <button type="button" class="plus-btn plus-btn--ghost" data-test-convene-odds-clear @click="amounts.clear()">Clear</button>
       </span>
     </div>
-    <Notice v-if="tab === 'simulator' && notice" class="mt-3" tone="ok" :title="notice" dismissible role="status" data-test-convene-prefill-note @dismiss="notice = null">
+    <Notice v-if="tab === 'simulator' && notice" class="mt-3" tone="ok" :title="notice" :summary="counted" dismissible role="status" data-test-convene-prefill-note @dismiss="notice = null">
       <template v-if="amounts.setAside.value" #actions>
         <button type="button" class="plus-btn" data-test-convene-odds-put-back @click="putBack">Put my own amounts back</button>
       </template>
@@ -66,7 +66,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, defineAsyncComponent, nextTick, onMounted, ref, shallowRef, watch } from "vue";
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useDocumentTitle } from "../../../composables/useDocumentTitle";
 import type { ConveneMode } from "../../../convene/simulateConvene";
@@ -155,6 +155,8 @@ const router = useRouter();
 const prefs = useConvenePrefs();
 const tab = computed<ConveneTab>(() => prefs.value.tab);
 const notice = ref<string | null>(null);
+/** what the pull advisor counted, after the notice's first sentence */
+const counted = ref<string>();
 
 // the tab title follows the open tab (ConveneView's own call sets the Simulator's; this one runs after it)
 const TITLES: Record<ConveneTab, [string, string]> = {
@@ -202,8 +204,10 @@ onMounted(() => {
 watch(
   () => route.query.tab,
   (q) => {
-    if (typeof q === "string" && (CONVENE_TABS as readonly string[]).includes(q) && q !== tab.value) setTab(q as ConveneTab);
-    else if (q === undefined && tab.value !== "simulator") setTab("simulator");
+    if (typeof q === "string" && (CONVENE_TABS as readonly string[]).includes(q) && q !== tab.value) {
+      setTab(q as ConveneTab);
+      if (left?.tab === q) returnTo(left.y);
+    } else if (q === undefined && tab.value !== "simulator") setTab("simulator");
   },
 );
 
@@ -227,7 +231,30 @@ function fillFromPool(p: PoolPity): void {
   if (req) void applyPrefill(req);
 }
 
+/** where the button of the last step was: Back shows the tab there again. The router puts the scroll back before the tab
+ *  has drawn its rows, and ended at the top */
+let left: { tab: ConveneTab; y: number } | null = null;
+let stopReturning = (): void => {};
+function returnTo(y: number): void {
+  stopReturning();
+  const since = Date.now();
+  const timer = setInterval(() => {
+    const room = document.documentElement.scrollHeight - window.innerHeight >= y;
+    if (room) window.scrollTo({ top: y, behavior: "instant" });
+    if (room || Date.now() - since > 5_000) stopReturning();
+  }, 50);
+  const hands = ["wheel", "touchstart", "pointerdown", "keydown"];
+  stopReturning = () => {
+    clearInterval(timer);
+    for (const type of hands) window.removeEventListener(type, stopReturning, true);
+    stopReturning = () => {};
+  };
+  for (const type of hands) window.addEventListener(type, stopReturning, { capture: true, passive: true });
+}
+onBeforeUnmount(() => stopReturning());
+
 async function applyPrefill(req: ConvenePrefillRequest): Promise<void> {
+  if (tab.value !== "simulator") left = { tab: tab.value, y: window.scrollY };
   const p = req.prefill;
   simMode.value = p.mode;
   simPity.value = p.startingPity;
@@ -237,17 +264,22 @@ async function applyPrefill(req: ConvenePrefillRequest): Promise<void> {
   if (req.amounts) amounts.take(req.amounts);
   setTab("simulator", true);
   notice.value = req.note;
+  counted.value = req.counted;
   await nextTick();
   const details = document.querySelector<HTMLDetailsElement>(".page-convene details");
   if (details) details.open = true;
-  // with the amounts there is an answer: the top holds what is simulated, and the chance stays in sight from there
-  // (convene.css). A pity alone has none yet: its field is what changed
-  if (req.amounts) window.scrollTo({ top: 0, behavior: "instant" });
-  else details?.scrollIntoView?.({ behavior: scrollBehavior(), block: "center" });
+  // with the amounts there is an answer: what is simulated goes on top, and the chance is in sight from there: beside the
+  // form on a wide window, over the bottom bar on a phone (convene.css). A pity alone has none yet: its field is what changed
+  if (req.amounts) {
+    const note = window.innerWidth < 1024 ? document.querySelector("[data-test-convene-prefill-note]") : null;
+    const navH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-h")) || 0;
+    window.scrollTo({ top: note ? Math.max(0, window.scrollY + note.getBoundingClientRect().top - navH - 12) : 0, behavior: "instant" });
+  } else details?.scrollIntoView?.({ behavior: scrollBehavior(), block: "center" });
 }
 function putBack(): void {
   amounts.putBack();
   notice.value = "Your own amounts are back.";
+  counted.value = undefined;
 }
 </script>
 

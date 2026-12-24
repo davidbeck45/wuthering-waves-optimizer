@@ -69,14 +69,17 @@ describe("the pull advisor's step into the odds", () => {
     w.unmount();
   });
 
-  it("Back returns to the advisor; a change of tab leaves no entry", async () => {
+  it("Back returns to the advisor, where the button was; a change of tab leaves no entry", async () => {
     const { w, router } = await open();
+    Object.defineProperty(window, "scrollY", { value: 640, configurable: true });
+    Object.defineProperty(document.documentElement, "scrollHeight", { value: 5_000, configurable: true });
     await w.get("[data-odds]").trigger("click");
     await flushPromises();
     expect(router.currentRoute.value.fullPath).toBe("/convene");
     router.back();
     await vi.waitFor(() => expect(router.currentRoute.value.fullPath).toBe("/convene?tab=advisor"));
     await vi.waitFor(() => expect(w.find("[data-odds]").exists()).toBe(true));
+    await vi.waitFor(() => expect(window.scrollTo).toHaveBeenLastCalledWith({ top: 640, behavior: "instant" }));
     await w.get("[data-test-convene-tabs] [data-test-seg-option='simulator']").trigger("click");
     await flushPromises();
     expect(router.currentRoute.value.fullPath).toBe("/convene");

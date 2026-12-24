@@ -298,7 +298,6 @@ describe("pull advisor", () => {
     cy.get("[data-test-convene-plan-sum]").should("contain.text", "32,000 Astrite and Lunite you have");
     cy.get('[data-test-convene-advisor-simulate="Cartethyia"]').click();
     cy.get("[data-test-convene-prefill-note]").should("contain.text", "Cartethyia S3").and("contain.text", "pity 70").and("contain.text", "Taken over from the Advisor: 32,000 Astrite and Lunite you have").and("be.visible");
-    cy.window().its("scrollY").should("be.lessThan", 5);
     cy.get("[data-test-convene-astrite]").invoke("val").should((v) => expect(Number(v)).to.be.at.least(32000));
     cy.get(".page-convene .results-content strong").first().invoke("text").should("match", /^\d/);
     cy.get(".page-convene details input[type=number]").should("have.value", "70");

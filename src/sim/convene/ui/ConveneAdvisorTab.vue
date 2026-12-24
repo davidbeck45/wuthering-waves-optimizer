@@ -508,7 +508,8 @@ function simulate(r: AdviceRow, step: AdviceStep): void {
   const counted = parts.length ? `Taken over from the Advisor: ${parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0]}.` : "Add your Astrite to see the chance.";
   emit("prefill", {
     prefill: { mode, startingPity: state.pity, guaranteedNextFeatured: mode === "character" && state.guaranteed, currentOwnedIndex: owned, targetIndex },
-    note: `The simulator now aims for ${what} from pity ${state.pity}${mode === "character" ? (state.guaranteed ? " with the guarantee" : " on a 50/50") : ""}. ${counted}`,
+    note: `The simulator now aims for ${what} from pity ${state.pity}${mode === "character" ? (state.guaranteed ? " with the guarantee" : " on a 50/50") : ""}.`,
+    counted,
     amounts: { astrite, wishes: tides },
   });
 }
