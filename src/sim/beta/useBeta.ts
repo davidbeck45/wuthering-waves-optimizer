@@ -1,7 +1,7 @@
 // Wuthering Tools+: is a beta feature on? (betaFeatures.ts; the switches: PlusBetaLabs.vue.)
 //
 // Ask at ONE place per feature, where its component is mounted or its work is started, never in ten files: that keeps
-// "turn it off and the site is as it was" true, and it is one line to delete when the feature is for everyone.
+// "turn it off and it stops" true, and it is one line to delete when the feature is for everyone.
 //
 // `/?beta=off` on any address turns every beta feature off for the visit (until the next full load), whatever the
 // switches say: the way out when one of them keeps a page from opening.
