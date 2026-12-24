@@ -60,3 +60,37 @@ export function newResonatorVerdict(row: ResonatorPickRow, name: string): NewRes
   }
   return { tone, headline, lines };
 }
+
+// ── several of them side by side (ConveneCompareNew.vue) ──
+
+const bestDps = (row: ResonatorPickRow): number => row.newTeams?.best?.dps ?? 0;
+const rises = (row: ResonatorPickRow): boolean => (row.uplift?.gain ?? 0) >= RISES;
+/** a new team's main DPS is not in the row: the uplift's is, when it is the same team */
+const newTeamName = (row: ResonatorPickRow): string => {
+  const best = row.newTeams!.best!;
+  return teamLabel(best.team, row.uplift?.with.teamKey === best.teamKey ? row.uplift.mainDps : null);
+};
+
+/** the figures of one card, in words; the engine's own reason where there are none */
+export function newResonatorFacts(row: ResonatorPickRow): string[] {
+  const best = row.newTeams?.best;
+  if (row.status !== "new" || !best) return [newResonatorVerdict(row, characterShortName(row.key)).headline];
+  const count = row.newTeams!.count;
+  return [
+    `Best team: ${newTeamName(row)}, ${int(best.dps)} DPS.`,
+    rises(row) ? `Your best ${characterShortName(row.uplift!.mainDps)} team would rise by ${pct(row.uplift!.gain)}.` : "Raises no best team you have today.",
+    `Opens ${count} more team${count === 1 ? "" : "s"}.`,
+  ];
+}
+
+/** one sentence over all of them, from the figures; not an advice */
+export function compareSentence(rows: readonly ResonatorPickRow[], nameOf: (key: string) => string): string {
+  const scored = rows.filter((r) => r.status === "new" && bestDps(r) > 0);
+  if (!scored.length) return "wuwa_calc has no team with any of them that the rest of your account can field.";
+  const strongest = scored.reduce((a, b) => (bestDps(b) > bestDps(a) ? b : a));
+  const riser = scored.filter(rises).sort((a, b) => b.uplift!.gain - a.uplift!.gain)[0];
+  const first = `${nameOf(strongest.key)} would be in the strongest new team, ${int(bestDps(strongest))} DPS`;
+  if (!riser) return `${first}. None of them raises a best team you have today.`;
+  const rise = `your best ${characterShortName(riser.uplift!.mainDps)} team most, by ${pct(riser.uplift!.gain)}`;
+  return riser === strongest ? `${first}, and would raise ${rise}.` : `${first}. ${nameOf(riser.key)} would raise ${rise}.`;
+}

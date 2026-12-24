@@ -4,7 +4,7 @@
       wuwa_calc can run {{ name }}'s teams at your account as if you had one copy: S0, with a weapon that is not a signature. It says whether any main DPS you own gets a better team.
     </p>
     <div class="cnr__actions">
-      <button v-if="state !== 'running'" type="button" class="btn btn-sm btn-outline" data-test-convene-new-resonator-run @click="run">
+      <button v-if="!running" type="button" class="btn btn-sm btn-outline" data-test-convene-new-resonator-run @click="run">
         {{ verdict ? `Check ${name} again` : `Check ${name} on my account` }}
       </button>
       <template v-else>
@@ -31,72 +31,21 @@
 
 <script setup lang="ts">
 // Wuthering Tools+ — on the pull advisor, under a featured resonator the account does not own: one button that asks
-// wuwa_calc what a copy would add (newResonator.ts has the why and the wording). Runs only when asked: the solve is a
-// few hundred team runs in the app's one solver worker (no new worker), a few seconds on a phone. Nothing is stored:
-// the solves stay in the selector's session memory (selectorRiley.ts), so a second press is instant.
-import { onBeforeUnmount, ref, shallowRef, toRaw } from "vue";
-import { useCharacterStore } from "../../../stores/character";
-import { useInventoryStore } from "../../../stores/inventory";
-import { useTeamRotationsStore } from "../../../stores/teamRotations";
-import { useRileyAccount } from "../../engine/useRileyAccount";
+// wuwa_calc what a copy would add (newResonator.ts has the why and the wording, useNewResonatorRun.ts the run).
+import { computed, shallowRef } from "vue";
 import { newResonatorVerdict, type NewResonatorVerdict } from "../newResonator";
+import { useNewResonatorRun } from "./useNewResonatorRun";
 
 const props = defineProps<{ characterKey: string; name: string }>();
 
-const characterStore = useCharacterStore();
-const inventoryStore = useInventoryStore();
-const teamStore = useTeamRotationsStore();
-const rileyAccount = useRileyAccount();
-
-const state = ref<"idle" | "running">("idle");
-const progress = ref({ done: 0, total: 0 });
+const { running, progress, failed, run: ask, cancel } = useNewResonatorRun();
 const verdict = shallowRef<NewResonatorVerdict | null>(null);
-const error = ref<string | null>(null);
-let controller: AbortController | null = null;
-
-const plain = <T,>(value: T): T => JSON.parse(JSON.stringify(toRaw(value ?? null)));
+const error = computed(() => (failed.value ? `wuwa_calc could not run ${props.name}'s teams: ${failed.value}. Nothing was changed; try again.` : null));
 
 async function run(): Promise<void> {
-  if (state.value === "running") return;
-  controller = new AbortController();
-  const signal = controller.signal;
-  state.value = "running";
-  error.value = null;
-  progress.value = { done: 0, total: 0 };
-  try {
-    // loaded on the press: the selector pulls in the roster ranking, which the Convene page does not need to open
-    const [{ rankResonatorPool }, { browserSelectorRiley }] = await Promise.all([import("../../weaponValue/selector"), import("../../weaponValue/selectorRiley")]);
-    const riley = await browserSelectorRiley(toRaw(rileyAccount.value), signal);
-    const rows = await rankResonatorPool(
-      {
-        items: [props.characterKey],
-        characters: plain(characterStore.characters) ?? {},
-        echoes: plain(inventoryStore.echoes) ?? [],
-        teams: plain(teamStore.teams) ?? [],
-        // no roster ranking: that side scores the next copy of a resonator the account owns, which this one is not
-        ranking: null,
-      },
-      riley,
-      { signal, onProgress: (p) => (progress.value = { done: p.done, total: p.total }) },
-    );
-    if (signal.aborted) return;
-    const row = rows[0];
-    if (!row) throw new Error("no answer came back");
-    verdict.value = newResonatorVerdict(row, props.name);
-  } catch (err) {
-    if (!signal.aborted) error.value = `wuwa_calc could not run ${props.name}'s teams: ${err instanceof Error ? err.message : String(err)}. Nothing was changed; try again.`;
-  } finally {
-    if (controller?.signal === signal) controller = null;
-    state.value = "idle";
-  }
+  const rows = await ask([props.characterKey]);
+  if (rows) verdict.value = newResonatorVerdict(rows[0]!, props.name);
 }
-
-function cancel(): void {
-  controller?.abort();
-  state.value = "idle";
-}
-
-onBeforeUnmount(() => controller?.abort());
 </script>
 
 <style scoped>

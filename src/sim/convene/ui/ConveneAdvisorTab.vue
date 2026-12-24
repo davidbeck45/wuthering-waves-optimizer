@@ -97,6 +97,8 @@
         <p class="text-sm leading-relaxed">{{ summary }}</p>
       </div>
 
+      <ConveneCompareNew v-if="compareOn && newKeys.length > 1" class="mb-5" :keys="newKeys" :cost-of="costOf" />
+
       <ol class="grid grid-cols-1 gap-3" data-test-convene-advisor-rows>
         <li
           v-for="r in rows"
@@ -255,6 +257,7 @@ import { useInventoryStore } from "../../../stores/inventory";
 import { useTeamRotationsStore } from "../../../stores/teamRotations";
 import { fmtDateTime } from "../../display/format";
 import { OWN_ENGINE, SCORE_AGAIN } from "../../display/terms";
+import { useBeta } from "../../beta/useBeta";
 import EmptyState from "../../ui/EmptyState.vue";
 import Fold from "../../ui/Fold.vue";
 import Notice from "../../ui/Notice.vue";
@@ -262,10 +265,11 @@ import RunStatus from "../../ui/RunStatus.vue";
 import { adviceKey, adviceLines, poolPityNow, readSavedAdvice, writeSavedAdvice } from "../advisorSaved";
 import { refinementOf, sequenceOf } from "../../myRankings/rankRoster";
 import { scoreAdvisorTargets } from "../advisorEngine";
-import { adviceSummary, advisorTargets, damageText, gainDamageText, priceAdvice, shortRotation, stepTitle, supportNote, type AdviceDamage, type AdviceRow, type AdviceStep, type AdviceTarget, type PoolPityInput } from "../advisor";
+import { adviceSummary, advisorTargets, chanceWithin, damageText, featuredCost, gainDamageText, priceAdvice, shortRotation, stepTitle, supportNote, type AdviceDamage, type AdviceRow, type AdviceStep, type AdviceTarget, type PoolPityInput } from "../advisor";
 import { poolOf } from "../pools";
 import type { ConveneTab, ManualPity } from "../prefs";
 import ConveneItemIcon from "./ConveneItemIcon.vue";
+import ConveneCompareNew from "./ConveneCompareNew.vue";
 import ConveneNewResonator from "./ConveneNewResonator.vue";
 import ConvenePullPlan from "./ConvenePullPlan.vue";
 import { useBannerFeed, useConveneHistory, useConvenePrefs, useNow } from "./useConvene";
@@ -420,6 +424,18 @@ const rows = computed<AdviceRow[]>(() =>
   damage.value.length ? priceAdvice(targets.value, damage.value, { pity: pityByPool.value, pullsFor }) : [],
 );
 const summary = computed(() => adviceSummary(rows.value));
+
+// ── the featured resonators the account lacks, side by side (beta) ──
+const compareOn = useBeta("compareNew");
+const newRows = computed(() => rows.value.filter((r) => r.status === "not-owned" && r.target.kind === "resonator" && r.characterKey));
+const newKeys = computed(() => [...new Set(newRows.value.map((r) => r.characterKey!))].sort());
+function costOf(key: string): string | null {
+  const target = newRows.value.find((r) => r.characterKey === key)?.target;
+  if (!target) return null;
+  const state = pityByPool.value[target.poolType] ?? { pity: 0, guaranteed: false };
+  const cost = featuredCost({ alwaysFeatured: target.alwaysFeatured, ...state, copies: 1 });
+  return `${fmtInt(cost.meanPulls)} pulls on average, ${fmtPct(chanceWithin(cost, pullsFor(target)), 0)} by ${reachDay(target)}.`;
+}
 
 // keep the answer (and its lines as priced now) whenever it or the pity / budget on screen changes; an answer with a
 // target that failed to score is kept for this visit only, so the next one scores again
