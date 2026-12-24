@@ -89,10 +89,10 @@ const MAIN_SHARE: Record<number, { logged: number; shares: Record<string, number
 /** How often an echo of a cost drops with a main stat, 0 to 1; null for one that cost cannot roll. */
 export const mainShare = (cost: number, main: string): number | null => MAIN_SHARE[cost]?.shares[main] ?? null;
 
-/** "about 1 Cost 3 echo in 16 drops with Energy Regen"; `label` = the main stat as the page writes it */
+/** "about 1 in 16 Cost 3 echoes has Energy Regen"; `label` = the main stat as the page writes it */
 export function mainShareText(cost: number, main: string, label: string): string | null {
   const share = mainShare(cost, main);
-  return share ? `about 1 Cost ${cost} echo in ${Math.round(1 / share)} drops with ${label}` : null;
+  return share ? `about 1 in ${Math.round(1 / share)} Cost ${cost} echoes has ${label}` : null;
 }
 
 export const PLACES_SOURCE = { name: "Wuthering Waves Wiki", url: "https://wutheringwaves.fandom.com/wiki/Tacet_Suppression", date: "2026-12-24" } as const;

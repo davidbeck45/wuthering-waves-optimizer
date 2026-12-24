@@ -36,10 +36,10 @@ describe("main stats", () => {
   });
 
   it("says it as one echo in so many, every element alike", () => {
-    expect(mainShareText(3, "EnergyRegen", "it")).toBe("about 1 Cost 3 echo in 16 drops with it");
-    for (const element of ["Glacio", "Fusion", "Electro", "Aero", "Spectro", "Havoc"]) expect(mainShareText(3, element, "it")).toBe("about 1 Cost 3 echo in 8 drops with it");
-    expect(mainShareText(1, "ATK", "it")).toBe("about 1 Cost 1 echo in 3 drops with it");
-    expect(mainShareText(4, "CritRate", "it")).toBe("about 1 Cost 4 echo in 5 drops with it");
+    expect(mainShareText(3, "EnergyRegen", "it")).toBe("about 1 in 16 Cost 3 echoes has it");
+    for (const element of ["Glacio", "Fusion", "Electro", "Aero", "Spectro", "Havoc"]) expect(mainShareText(3, element, "it")).toBe("about 1 in 8 Cost 3 echoes has it");
+    expect(mainShareText(1, "ATK", "it")).toBe("about 1 in 3 Cost 1 echoes has it");
+    expect(mainShareText(4, "CritRate", "it")).toBe("about 1 in 5 Cost 4 echoes has it");
     expect(mainShareText(1, "CritRate", "Crit Rate")).toBeNull();
   });
 });
