@@ -55,6 +55,13 @@ describe("little left to gain", () => {
     expect(littleLeft([of("Verina", 0, 0.04, 0.0001), of("Verina", 1, 0.03)])).toEqual([]);
   });
 
+  it("a build is spoken for by the row the list shows first: not by a pending slot's own gain over a team figure", () => {
+    const lupa = [of("Lupa", 1, 0.0015), of("Lupa", 4, 0.0201, 0.0014)];
+    expect(littleLeft(lupa).map((r) => r.key)).toEqual(["Lupa|4"]);
+    // a team figure of nothing does not speak for the build while another slot still adds something
+    expect(littleLeft([of("Lupa", 1, 0.0015), of("Lupa", 4, 0.0201, 0)]).map((r) => r.key)).toEqual(["Lupa|1"]);
+  });
+
   it("levelling until one wins: the three sums worked by hand (1 in 2, in 4, in 10)", () => {
     expect(Math.round(levellingWaveplates(2))).toBe(443);
     expect(Math.round(levellingWaveplates(4))).toBe(620);
@@ -63,9 +70,9 @@ describe("little left to gain", () => {
 
   it("says it in one sentence", () => {
     const text = (expectedGain: number, pBeat: number, team: FarmRow["team"] = null) => littleLeftText({ expectedGain, pBeat, team }, "Galbrena");
-    expect(text(0.0008, 0.1)).toBe("Galbrena: the best new echo adds 0.08% a try and beats the one worn about 1 time in 10. Levelling alone takes about 1,150 Waveplates until one does.");
-    expect(text(0.04, 0.5, { expectedGain: 0.001, pGain: 0.25 } as FarmRow["team"])).toBe("Galbrena: the best new echo adds 0.10% a try to the team and lifts it about 1 time in 4. Levelling alone takes about 620 Waveplates until one does.");
-    expect(text(0.004, 0.97)).toBe("Galbrena: the best new echo adds 0.40% a try, and most tries do.");
+    expect(text(0.0008, 0.1)).toBe("Galbrena: the best new echo adds 0.08% a try and beats the one worn about 1 time in 10. Levelling alone, failed tries fed back, takes about 1,150 Waveplates until one does.");
+    expect(text(0.04, 0.5, { expectedGain: 0.001, pGain: 0.25 } as FarmRow["team"])).toBe("Galbrena: the best new echo adds 0.10% a try to the team and lifts it about 1 time in 4. Levelling alone, failed tries fed back, takes about 620 Waveplates until one does.");
+    expect(text(0.004, 0.97)).toBe("Galbrena: the best new echo adds 0.40% a try and beats the one worn most of the time.");
     expect(text(0, 0)).toBe("Galbrena: no new echo we tried adds anything.");
     expect(text(0.00001, 0.001)).toContain("under 0.01%");
   });

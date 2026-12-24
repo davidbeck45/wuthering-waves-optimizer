@@ -39,20 +39,17 @@ export function sortFarmRows<T extends Pick<FarmRow, "key" | "expectedGain" | "t
 /** Under this a try adds little: the page's own line, so the page prints it. */
 export const LITTLE_LEFT = 0.005;
 
-type GainRow = Pick<FarmRow, "characterId" | "expectedGain" | "team">;
-
-/** Each resonator's best row by `gainOf`, best resonator first. */
-export function bestRows<T extends GainRow>(rows: readonly T[], by: FarmSort = "team"): T[] {
-  const best = new Map<string, T>();
-  for (const row of rows) {
-    const had = best.get(row.characterId);
-    if (!had || gainOf(row, by) > gainOf(had, by)) best.set(row.characterId, row);
+/** The builds where no slot adds `line` or more a try, in the list's order; each stands as the row the list shows first for
+ *  it, so what is said about a build is what its first card says (a team gain and an own gain are not one scale). */
+export function littleLeft<T extends Pick<FarmRow, "key" | "characterId" | "expectedGain" | "team">>(rows: readonly T[], by: FarmSort = "team", line = LITTLE_LEFT): T[] {
+  const more = new Set(rows.filter((r) => gainOf(r, by) >= line).map((r) => r.characterId));
+  const first = new Map<string, T>();
+  for (const row of sortFarmRows(rows, by)) {
+    const had = first.get(row.characterId);
+    if (!more.has(row.characterId) && (!had || (!(gainOf(had, by) > 0) && gainOf(row, by) > 0))) first.set(row.characterId, row);
   }
-  return [...best.values()].sort((a, b) => gainOf(b, by) - gainOf(a, by) || a.characterId.localeCompare(b.characterId));
+  return [...first.values()];
 }
-
-/** The best rows of the builds where no slot adds `line` or more a try, the most left first. */
-export const littleLeft = <T extends GainRow>(rows: readonly T[], by: FarmSort = "team", line = LITTLE_LEFT): T[] => bestRows(rows, by).filter((r) => gainOf(r, by) < line);
 
 /** Waveplates to level tries until one wins, at Tacet Field yields: the Tuners and the EXP, whichever takes more claims,
  *  every failed try fed back at the game's rates. Finding the echoes to try comes on top. */
@@ -64,16 +61,16 @@ export function levellingWaveplates(tries: number): number {
 }
 
 /** What is left on one build with little left, in one sentence: "Galbrena: the best new echo adds 0.08% a try and beats
- *  the one worn about 1 time in 17. Levelling alone takes about 1,770 Waveplates until one does." */
+ *  the one worn about 1 time in 17. Levelling alone, failed tries fed back, takes about 1,780 Waveplates until one does." */
 export function littleLeftText(row: Pick<FarmRow, "expectedGain" | "pBeat" | "team">, name: string, by: FarmSort = "team"): string {
   const team = by === "team" ? row.team : null;
   const chance = team ? team.pGain : row.pBeat;
   if (!(gainOf(row, by) > 0) || !(chance > 0)) return `${name}: no new echo we tried adds anything.`;
   const adds = `the best new echo adds ${addsText(gainOf(row, by))} a try${team ? " to the team" : ""}`;
   const tries = 1 / chance;
-  if (tries < 1.5) return `${name}: ${adds}, and most tries do.`;
   const does = team ? "lifts it" : "beats the one worn";
-  return `${name}: ${adds} and ${does} about 1 time in ${Math.round(tries)}. Levelling alone takes about ${roundTo(levellingWaveplates(tries), 10).toLocaleString("en-US")} Waveplates until one does.`;
+  if (tries < 1.5) return `${name}: ${adds} and ${does} most of the time.`;
+  return `${name}: ${adds} and ${does} about 1 time in ${Math.round(tries)}. Levelling alone, failed tries fed back, takes about ${roundTo(levellingWaveplates(tries), 10).toLocaleString("en-US")} Waveplates until one does.`;
 }
 
 const addsText = (gain: number): string => (gain < 0.0001 ? "under 0.01%" : `${(gain * 100).toFixed(2)}%`);
