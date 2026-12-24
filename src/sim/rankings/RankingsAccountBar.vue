@@ -6,7 +6,7 @@
     <WorkStatus :busy="run.busy" :busy-text="isMine ? 'Working out the teams at your account' : 'Working out the teams'" :done-text="run.failed ? '' : run.teams === null ? 'Team ready' : `${run.teams} teams listed`" />
     <!-- a team open on a desktop: its own name, and of the list's controls the two that act on it too (whose sequences, which
          substats). The filters and the views change nothing on screen there and took 60 px off the team -->
-    <PlusPageHeader v-if="!compact" :title="team ? teamTitle(team.members) : 'Team rankings'" class="wt-rank-head">
+    <PlusPageHeader v-if="!compact" :title="team ? teamTitle(team.members) : 'Team rankings'" :keep-title="!!team" class="wt-rank-head">
       <template #nav><PageGroupTabs current="rankings" /></template>
       <template #actions>
         <RunStatus v-if="!team || run.busy || run.failed" :state="run.busy ? 'working' : run.failed ? 'failed' : 'fresh'" busy-verb="Working out teams" :done="solving?.done" :total="solving?.total" :text="run.busy || run.failed ? null : run.teams === null ? 'Up to date' : `${run.teams} teams, up to date`" />
