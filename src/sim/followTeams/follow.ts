@@ -170,6 +170,8 @@ export function keepFollowing(client?: SyncClient): () => void {
   };
   const run = (): void => {
     if (stopped || document.visibilityState !== "visible") return; // back in view: `onVisible` asks again
+    // a pass, a sync by hand or its question is at it: what became due meanwhile has its turn after that
+    if (following.value || syncState.syncing.value || syncState.question.value) return soon(SETTLE_MS);
     void followNow({ client });
   };
   const whenIdle = (): void => {

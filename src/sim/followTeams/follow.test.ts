@@ -310,6 +310,20 @@ describe("when it works", () => {
     stop();
   });
 
+  it("a change made while a sync asks or runs has its turn afterwards", async () => {
+    vi.useFakeTimers();
+    const client = fakeClient();
+    const stop = keepFollowing(client);
+    syncState.question.value = { teams: [], own: 0, spread: "", answer: () => {} };
+    move("Aemeath", 3);
+    await vi.advanceTimersByTimeAsync(SETTLE_MS * 3);
+    expect(client.solves).toBe(0);
+    syncState.question.value = null;
+    await vi.advanceTimersByTimeAsync(SETTLE_MS * 2);
+    expect(client.solves).toBe(1);
+    stop();
+  });
+
   it("says what moved in words", () => {
     const row = { deltas: [{}], durationDelta: null, enemyDeltas: [{}] } as any;
     expect(movedText(row)).toBe("1 action changed, enemy settings changed");
