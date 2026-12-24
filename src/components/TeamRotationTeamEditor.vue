@@ -1,5 +1,6 @@
 <template>
   <div v-if="team" data-test-team-rotation-editor>
+    <TeamPlusLinks :character-ids="team.characterIds" class="mb-4" /><!-- Wuthering Tools+ -->
     <TeamRotationSummaryHeader
       :team-name="team.name"
       :character-ids="team.characterIds"
@@ -56,7 +57,6 @@
             </li>
           </AppOverflowMenu>
         </div>
-        <TeamPlusLinks :character-ids="team.characterIds" />
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div

@@ -6,7 +6,7 @@ import { appKeyOf } from "../../rankings/castMapper";
 import { clockText, teamSignature } from "../../endgame/crests";
 import { countdown, floorChips, floorLabel, guessRegion, hpPending, loadSeason, offsetOf, seasonStatus, SERVER_REGIONS, timedFloors, toaIndex, type ServerRegionId, type ToaFloor, type ToaSeason } from "../../endgame/toaData";
 import { checkKey, pinnedAccounts, planInputOf, rankFloor, runToaCheck, type SavedToaTeam, type ToaCheck, type ToaRunner } from "../../endgame/toaRun";
-import { planVigor } from "../../endgame/vigorPlan";
+import { planOwnFirst } from "../../endgame/vigorPlan";
 import { floorOdds } from "../../critLuck/floorOdds";
 import { characterName, compactJson, defineTool, MAX_RESULT_CHARS, int, nullableString, type ToolContext, type ToolStorage } from "./shared";
 import { rileyForTeam, rileyOf, type RileyToolEngine } from "./riley";
@@ -186,7 +186,8 @@ export const toaCheckTool = defineTool<{ floor?: string }>({
       return compactJson({ ...header, ...floorView(result, f, 5), notes, path: "/endgame", label: "ToA clear check" });
     }
     const owned = Object.entries(account?.entries ?? {}).filter(([, e]) => e.owned).map(([name]) => appKeyOf(name));
-    const plan = planVigor(planInputOf(season, result, { owned }));
+    // the same plan /endgame shows: a saved team first where it earns as many crests
+    const plan = planOwnFirst(planInputOf(season, result, { owned }), (id) => result.candidates.some((c) => c.id === id && c.saved !== null));
     const teams = new Map(result.candidates.map((c) => [c.id, c]));
     // some floors timed, others still waiting for their HP: their teams can't be seated, so there is no plan to give
     const waitingFloors = hpPending(season).map((f) => floorLabel(f.id));
