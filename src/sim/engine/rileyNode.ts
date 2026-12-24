@@ -16,6 +16,7 @@ import {
   listTeams,
   solveMine as solveMineOn,
   tracedRun as tracedRunOn,
+  wornOf as wornOfOn,
   type MineSolve,
   type RileyAccount,
   type RileyEngine,
@@ -75,6 +76,8 @@ export interface HeadlessRiley {
   blocked: string[];
   teams: RileyTeamInfo[];
   solveMine(teamKeys: string[], opts?: { subs?: SubsMode; onProgress?: (done: number, total: number) => void; matrix?: boolean }): MineSolve[];
+  /** the solves with their `worn` rows: each team on the gear the account wears (`rileyClient().wornOf`) */
+  wornOf(solves: readonly MineSolve[], opts?: { subs?: SubsMode }): MineSolve[];
   tracedRun(teamKey: string, picks?: RileyPick[] | null, opts?: { subs?: SubsMode }): RunLite;
   /** his keys for a composition (app character keys, any order): every loadout variant of those three */
   teamKeysFor(characterIds: Array<string | null>): string[];
@@ -99,6 +102,7 @@ export async function rileyHeadless(source: ExportFile | RileyAccount | null = n
     blocked,
     teams,
     solveMine,
+    wornOf: (solves, opts = {}) => wornOfOn(E, solves, { account, blocked, subs: opts.subs }),
     tracedRun: (teamKey, picks = null, opts = {}) => tracedRunOn(E, teamKey, picks, { account, blocked, subs: opts.subs }),
     teamKeysFor,
     bestFor: (ids, opts = {}) => bestOf(solveMine(teamKeysFor(ids), opts)),

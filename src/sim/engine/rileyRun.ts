@@ -13,6 +13,7 @@
 // the worker — the release guard arrives as data (`blocked`, built on the main thread by `blockedKeysOf`).
 import type { RileyAccountEntry } from "../account/accountState";
 import { appKeyOf } from "../rankings/castMapper";
+import { wornPicks, type GearLists, type WornGear, type WornOff } from "./wornPicks";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -66,7 +67,16 @@ export interface RileyAccount {
   builds: Array<{ name: string; key: string; rolls: Array<{ kind: string; value: number }> }>;
   /** one fingerprint over every build's rolls */
   buildsKey: string;
+  /** each character's worn sets, main echo and main stats (`wornGearOf`), by Riley's resonator name; a character without
+   *  an entry wears no echoes. Absent on an account made by hand: the solver's own pick then stands as worn */
+  gear?: Record<string, WornGear>;
+  /** one fingerprint over `gear`. Not part of `buildsKey`: a solve does not read the gear, only the worn run does */
+  gearKey?: string;
 }
+
+/** The account a figure "on your echoes" was worked out for: sequences and weapons, substat rolls, worn gear. What a page
+ *  or a kept answer compares to know whether it still stands. */
+export const wornAccountKey = (a: Pick<RileyAccount, "key" | "buildsKey" | "gearKey"> | null | undefined): string => `${a?.key || "-"}.${a?.buildsKey || "-"}.${a?.gearKey || "-"}`;
 
 /** One member's pick as indices into their loadout (his `Pick`, every flag spelled out). */
 export interface RileyPick {
@@ -130,6 +140,33 @@ export interface RunMember {
   pick: RileyPick;
 }
 
+/** One solved row of a team: his picks, what they deal and what each member wore. */
+export interface SolvedRow {
+  /** his row key (team key + per-member combo keys) — what `model.rowFromKey` / a `#team=` link reads */
+  rowKey: string;
+  picks: RileyPick[];
+  /** team DPS (damage per second since his 7bcbb24 — compare with the app's DPS only) */
+  total: number;
+  /** DPS per report slot: each member, plus "Tune Break" */
+  bySlot: Record<string, number>;
+  seconds: number;
+  /** his Team Avg DPR, the figure his table ranks by and his Value page packs (page/roster.ts `dprOf`): the fight's
+   *  rotations' damage, averaged and floored. 0 where the score carries no rotation; absent on a solve made before
+   *  the seam kept it (2026-12-02) */
+  dpr?: number;
+  members: RunMember[];
+  /** his `RowScore.warning` on this row (`RunLite.warning`): the figures stand, the rotation cannot be played as
+   *  listed. Absent when the row has none */
+  warning?: string;
+  /** where `warning` is his Energy one but the bar fills and only the kit's own floor is missed (`EnergyFloor`) */
+  warningFloor?: EnergyFloor;
+}
+
+/** A team run on the worn gear (`wornPicks.ts`). `off`: per member, what they wear that the engine has no entry for. */
+export interface WornRow extends SolvedRow {
+  off: WornOff[][];
+}
+
 /** What `solveMine` hands back per team key. */
 export interface MineSolve {
   teamKey: string;
@@ -145,26 +182,11 @@ export interface MineSolve {
   notInApp?: string[];
   /** every member owned by the account */
   fieldable: boolean;
-  best: {
-    /** his row key (team key + per-member combo keys) — what `model.rowFromKey` / a `#team=` link reads */
-    rowKey: string;
-    picks: RileyPick[];
-    /** team DPS (damage per second since his 7bcbb24 — compare with the app's DPS only) */
-    total: number;
-    /** DPS per report slot: each member, plus "Tune Break" */
-    bySlot: Record<string, number>;
-    seconds: number;
-    /** his Team Avg DPR, the figure his table ranks by and his Value page packs (page/roster.ts `dprOf`): the fight's
-     *  rotations' damage, averaged and floored. 0 where the score carries no rotation; absent on a solve made before
-     *  the seam kept it (2026-12-02) */
-    dpr?: number;
-    members: RunMember[];
-    /** his `RowScore.warning` on this row (`RunLite.warning`): the figures stand, the rotation cannot be played as
-     *  listed. Absent when the row has none */
-    warning?: string;
-    /** where `warning` is his Energy one but the bar fills and only the kit's own floor is missed (`EnergyFloor`) */
-    warningFloor?: EnergyFloor;
-  } | null;
+  /** the best row at the account: the player's substat rolls on the set, main echo and main stats the solver chose */
+  best: SolvedRow | null;
+  /** the same team on the gear the player wears (`rileyClient().wornOf`): the figure "on your echoes". Asked for apart, so
+   *  a ranking of hundreds of teams does not pay for it */
+  worn?: WornRow;
 }
 
 /** His Energy warning, read: the member it names is held to their kit's own Energy Regen floor (`Loadout.minEr`,
@@ -458,6 +480,20 @@ export function blockedKeysOf(teams: RileyTeamInfo[], notInApp: (keys: string[])
 export function bestOf(solves: MineSolve[]): MineSolve | null {
   let best: MineSolve | null = null;
   for (const s of solves) if (s.best && (!best || s.best.total > best.best!.total)) best = s;
+  return best;
+}
+
+/** A composition on the player's echoes: which of its loadout variants the player plays, by their `worn` rows. The one
+ *  whose lists hold every worn set comes first (another variant would count a set nobody wears), then the highest DPS.
+ *  THE figure of every page that says "your echoes": Energy check, Rotation, Teams, Build my team, Tower of Adversity. */
+export function wornBestOf(solves: readonly MineSolve[]): (MineSolve & { worn: WornRow }) | null {
+  const setsOff = (w: WornRow): number => w.off.filter((o) => o.some((x) => x.what === "set")).length;
+  let best: (MineSolve & { worn: WornRow }) | null = null;
+  for (const s of solves) {
+    if (!s.worn) continue;
+    const d = best ? setsOff(s.worn) - setsOff(best.worn) || best.worn.total - s.worn.total : -1;
+    if (d < 0) best = s as MineSolve & { worn: WornRow };
+  }
   return best;
 }
 
@@ -939,23 +975,73 @@ export function solveOne(E: RileyEngine, teamKey: string, opts: RunOptions = {})
     const message = refusedRun(e, members).message;
     return { ...base, status: "skipped", reason: "error", message, best: null };
   }
+  return { ...base, status: "ok", best: rowOf(E, teamKey, members, combos, picks, score, erRolls) };
+}
+
+/** A scored row as plain data. */
+function rowOf(E: RileyEngine, teamKey: string, members: any[], combos: any[], picks: RileyPick[], score: any, erRolls: number[]): SolvedRow {
   const bySlot = new Map<string, number>(score.bySlot);
   const total = Number(score.total);
   return {
-    ...base,
-    status: "ok",
-    best: {
-      rowKey: `${teamKey}-${combos.map((c) => c.key).join("-")}`,
-      picks,
-      total: r2(total),
-      bySlot: Object.fromEntries([...bySlot].map(([k, v]) => [k, r2(v)])),
-      seconds: r4(Number(score.seconds)),
-      dpr: teamDprOf(score.sectionTotals),
-      members: members.map((_, i) => memberOf(E, members, combos, picks, erRolls, i, bySlot, total)),
-      ...warningOf(score),
-      ...floorField(energyFloorOf(R, teamKey, members, combos, typeof score.warning === "string" ? score.warning : undefined)),
-    },
+    rowKey: `${teamKey}-${combos.map((c) => c.key).join("-")}`,
+    picks,
+    total: r2(total),
+    bySlot: Object.fromEntries([...bySlot].map(([k, v]) => [k, r2(v)])),
+    seconds: r4(Number(score.seconds)),
+    dpr: teamDprOf(score.sectionTotals),
+    members: members.map((_, i) => memberOf(E, members, combos, picks, erRolls, i, bySlot, total)),
+    ...warningOf(score),
+    ...floorField(energyFloorOf(E.teamrun, teamKey, members, combos, typeof score.warning === "string" ? score.warning : undefined)),
   };
+}
+
+/** What each member may wear in this team, by the engine's names: a set only where the team meets what it asks. */
+export function gearListsOf(E: RileyEngine, members: any[]): GearLists[] {
+  return members.map((m) => ({
+    echoes: (E.solver.echoPicks(m, members) as number[]).map((at) => {
+      const e = m.loadout.echoLoadouts[at];
+      return { at, sets: (e.sets as any[]).map((g) => String(g.name)), mainEcho: String(e.mainslot.name) };
+    }),
+    mainStats: (m.loadout.mainstats as any[]).map((x) => String(x.name)),
+  }));
+}
+
+/** One team on the gear the player wears: `base` (the solve's picks: weapon, sequence, spread) with the worn sets, main
+ *  echoes and main stats in place of the solver's, run once untraced. 9 to 16 ms in the browser. Throws a `RunError`
+ *  where the engine refuses the team, as every other run of it. */
+export function runWorn(E: RileyEngine, teamKey: string, base: RileyPick[], opts: RunOptions = {}): WornRow {
+  registerAccount(E, opts.account ?? null);
+  const members = teamOf(E, teamKey);
+  if (!members) throw runError("unknownTeam", `wuwa_calc ${E.commit} has no team ${teamKey}`);
+  const hidden = hiddenOf(members.map((m) => appKeyOf(m.name)), opts.blocked);
+  if (hidden.length) throw runError("notInApp", UNRELEASED_MESSAGE, { notInApp: hidden });
+  const gear = opts.account?.gear;
+  const { picks, off } = gear
+    ? wornPicks(gearListsOf(E, members), members.map((m) => gear[String(m.name)] ?? null), base.map(normPick))
+    : { picks: base.map(normPick), off: base.map(() => []) };
+  const combos = combosOf(E, teamKey, members, picks);
+  const score = E.teamrun.scoreOf(runOrRefuse(E, teamKey, members, combos, false));
+  return { ...rowOf(E, teamKey, members, combos, picks, score, E.teamrun.erRollsFor(teamKey, members, combos)), off };
+}
+
+/** A solve with its `worn` row. A team the engine cannot run on the worn gear comes back skipped, like one it cannot
+ *  solve: no figure "on your echoes" is ever the solver's own pick unsaid. */
+export function withWorn(solve: MineSolve, worn: WornRow | { error: string }): MineSolve {
+  return "error" in worn ? { ...solve, status: "skipped", reason: "error", message: worn.error, best: null } : { ...solve, worn };
+}
+
+/** `runWorn` for every solved team of a list; the skipped ones pass through. */
+export function wornOf(E: RileyEngine, solves: readonly MineSolve[], opts: RunOptions = {}): MineSolve[] {
+  return solves.map((s) => (s.best ? withWorn(s, wornOrError(E, s.teamKey, s.best.picks, opts)) : s));
+}
+
+/** `runWorn`, with a refusal as words: one team's stop never costs the list. */
+export function wornOrError(E: RileyEngine, teamKey: string, base: RileyPick[], opts: RunOptions = {}): WornRow | { error: string } {
+  try {
+    return runWorn(E, teamKey, base, opts);
+  } catch (e) {
+    return { error: (e as Error).message };
+  }
 }
 
 /** The live traced run (`runTeam(key, members, combos, true)`) on these picks — `picks` null solves first.

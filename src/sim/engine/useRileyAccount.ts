@@ -8,7 +8,7 @@ import { useInventoryStore } from "../../stores/inventory";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
 import { autoTeamBuffs } from "../teamContext/autoTeamBuffs";
 import { rileyAccountForTeam, rileyAccountOf, savedTeamOf, type PinnedTeam } from "./rileyAccount";
-import type { RileyAccount } from "./rileyRun";
+import { wornAccountKey, type RileyAccount } from "./rileyRun";
 
 export function useRileyAccount(): ComputedRef<RileyAccount> {
   const characterStore = useCharacterStore();
@@ -29,7 +29,7 @@ export interface RileyTeamAccounts {
   ofTeam(team: PinnedTeam | null | undefined): RileyAccount;
   /** the account of the saved team with these three, any order; `base` when nobody saved them */
   ofComposition(characterIds: ReadonlyArray<string | null | undefined>): RileyAccount;
-  /** changes when any saved team's account does (a pin moved, a pinned build's echoes or weapon changed) */
+  /** changes when the account or any saved team's does (a pin moved, a build's echoes, main stats or weapon changed) */
   key: ComputedRef<string>;
 }
 /* eslint-enable no-unused-vars */
@@ -64,6 +64,6 @@ export function useRileyTeamAccounts(): RileyTeamAccounts {
       const team = savedTeamOf(teams.value ?? [], characterIds);
       return team ? ofTeam(team) : base.value;
     },
-    key: computed(() => accounts.value.map((a) => `${a.key}.${a.buildsKey}`).join(",")),
+    key: computed(() => [base.value, ...accounts.value].map(wornAccountKey).join(",")),
   };
 }
