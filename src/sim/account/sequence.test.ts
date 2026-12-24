@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { allCharactersList, getCharByName } from "../../characters/characters";
 import { chainLevelUpdates, currentChainLevel, groupChainBuffs, type ResonanceChainConfig } from "../../calculator/resonanceChainLevels";
 import { filterBuffsForStance, resolveActiveStance } from "../../calculator/stances";
-import { nodeOf, sequenceOf, stanceOfKey, type StoredSequence } from "./sequence";
+import { GONE_KEYS, nodeOf, sequenceOf, stanceOfKey, type StoredSequence } from "./sequence";
 
 type Def = { key: string; name?: string; stance?: string };
 type Kit = { id: string; defs: Def[]; stances: string[] };
@@ -73,6 +73,15 @@ describe("the sequence of a stored resonator", () => {
   it("knows the node of every chain key", async () => {
     for (const { id, defs } of await kits()) for (const d of defs) expect(nodeOf(d.key), `${id} ${d.key}`).toBeGreaterThan(0);
     expect(nodeOf("StatBonusCritRate1")).toBe(0);
+  });
+
+  it("is not held up by a buff the kit has no longer, which the track never switches off", async () => {
+    const leftOver = { SequenceNode2ARopeTiedtoaLifeBeyondAftersound: { isEnabled: true } };
+    const phrolova = (await kits()).find((k) => k.id === "Phrolova")!;
+    for (let level = 0; level <= 6; level++) expect(sequenceOf({ resonanceChains: press({ ...allOn(phrolova.defs), ...leftOver }, phrolova.defs, null, level) })).toBe(level);
+    // stored before the kit's keys changed and not touched since: the sequence the player set
+    expect(sequenceOf({ resonanceChains: { SequenceNode1Anatomy: { isEnabled: true }, SequenceNode2Anatomy: { isEnabled: true } } })).toBe(2);
+    for (const { id, defs } of await kits()) for (const d of defs) expect(GONE_KEYS.has(d.key), `${id} has ${d.key}`).toBe(false);
   });
 
   it("keeps a node the player owns with one of its effects switched off by hand", () => {

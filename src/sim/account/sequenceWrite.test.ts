@@ -123,6 +123,14 @@ describe("a resonator put at another sequence", () => {
     expect(build).toEqual(before);
   });
 
+  it("counts from the level the track shows when a buff the kit has no longer is still on in the store", async () => {
+    const kit = (await kits()).find((k) => k.id === "Phrolova")!;
+    const s1 = press({ resonanceChains: { SequenceNode2ARopeTiedtoaLifeBeyondAftersound: { isEnabled: true } } }, kit, 1);
+    const s2 = (await withNextSequence("Phrolova", s1, sequenceOf(s1))) as Build;
+    expect(isChainBuffEnabled(s1.resonanceChains, "SequenceNode2ARopeTiedtoaLifeBeyond")).toBe(false);
+    expect(isChainBuffEnabled(s2.resonanceChains, "SequenceNode2ARopeTiedtoaLifeBeyond")).toBe(true);
+  });
+
   it("reaches the teammates: what a node gives the team is there from that level on, and not before", async () => {
     const wrong: string[] = [];
     let tried = 0;
