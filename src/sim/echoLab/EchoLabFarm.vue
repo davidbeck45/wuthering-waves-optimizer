@@ -21,7 +21,7 @@
       <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
         <span class="loading loading-spinner loading-sm text-primary"></span>
         <span class="text-sm font-medium">{{ phaseLabel(status.progress?.phase) }}</span>
-        <span v-if="status.progress?.label" class="truncate text-xs text-base-content/75">{{ status.progress.label }}</span>
+        <span v-if="status.progress?.label" class="truncate text-xs text-base-content/75">{{ progressName(status.progress.label) }}</span>
         <span v-if="status.progress" class="ml-auto font-mono text-xs tabular-nums text-base-content/75">{{ status.progress.done }} / {{ status.progress.total }}</span>
       </div>
       <div v-if="status.progress" class="mt-2 h-1.5 overflow-hidden rounded-full bg-base-300" aria-hidden="true">
@@ -218,7 +218,7 @@ import { rotationTitle } from "../anatomy/anatomyView";
 import { teamTitle } from "../display/teamName";
 import EchoLabPopover from "./EchoLabPopover.vue";
 import WorkFailed from "../ui/WorkFailed.vue";
-import { characterName, compact, echoName, mainLabel, pct, phaseLabel, portrait, setIcon, setLabel, signedPct, slotLabel } from "./echoLabView";
+import { characterName, compact, echoName, mainLabel, pct, phaseLabel, portrait, progressName, setIcon, setLabel, signedPct, slotLabel } from "./echoLabView";
 import type { FarmAlternative, FarmNextResult, FarmRow, FarmTeamResult } from "./farmNext";
 import { FARM_ASSUMPTIONS, blockedText, farmCharacters, filterFarmRows, sortFarmRows, speciesText, targetMainText, targetSetText, triesText, withTeamResult, type FarmSort } from "./farmView";
 

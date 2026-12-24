@@ -165,7 +165,7 @@ async function inPlaceSpread(session: LabSession, lab: LabCharacter, slot: numbe
     const clone = withSlotRecord(session, lab, slot, withLines(own.record, [...lines, ...extra]));
     const gain = relGain(lab.base, await scoreBuild(session, lab, clone.characters, clone.echoes));
     memo.set(key, gain);
-    await pace({ phase: "tuners", done: memo.size, total: Math.min(samples, outcomeCount(pool, k)), label: lab.name });
+    await pace({ phase: "tuners", done: memo.size, total: Math.min(samples, outcomeCount(pool, k)), label: lab.id });
     return gain;
   };
   const pairs: Array<[number, number]> = [];
@@ -221,7 +221,7 @@ async function freshSlot(session: LabSession, lab: LabCharacter, slot: number, s
     const avg = await scoreBuild(session, lab, clone.characters, clone.echoes);
     memo.set(key, avg);
     work += 1;
-    await pace({ phase: "fresh", done: work, total: 80, label: lab.name });
+    await pace({ phase: "fresh", done: work, total: 80, label: lab.id });
     return avg;
   };
   const current = echoLines(own.record);
@@ -262,7 +262,7 @@ export async function tunerCandidates(session: LabSession, options: TunerPlanOpt
   for (let i = 0; i < ids.length; i++) {
     const lab = await prepareCharacter(session, ids[i], pace);
     if (lab?.complete) labs.push(lab);
-    await pace({ phase: "characters", done: i + 1, total: ids.length, label: lab?.name ?? ids[i] });
+    await pace({ phase: "characters", done: i + 1, total: ids.length, label: ids[i] });
   }
   const labById = new Map(labs.map((l) => [l.id, l]));
   const worn = wornByIndex(session.account);
@@ -349,7 +349,7 @@ export async function tunerCandidates(session: LabSession, options: TunerPlanOpt
         });
       }
     }
-    await pace({ phase: "tuners", done: n + 1, total: partial.length, label: common.echo ?? common.echoId });
+    await pace({ phase: "tuners", done: n + 1, total: partial.length, label: common.echo ?? "" });
   }
   candidates.sort((a, b) => b.damagePerTuner - a.damagePerTuner || b.expectedDamage - a.expectedDamage || a.echoId.localeCompare(b.echoId));
 

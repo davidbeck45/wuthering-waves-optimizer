@@ -54,7 +54,7 @@
       <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
         <span class="loading loading-spinner loading-sm text-primary"></span>
         <span class="text-sm font-medium">{{ phaseLabel(status.progress?.phase) }}</span>
-        <span v-if="status.progress?.label" class="truncate text-xs text-base-content/75">{{ status.progress.label }}</span>
+        <span v-if="status.progress?.label" class="truncate text-xs text-base-content/75">{{ progressName(status.progress.label) }}</span>
       </div>
     </div>
     <div v-if="!result && !status.running && !status.error" class="flex flex-wrap items-center gap-2 text-sm" data-test-echo-lab-plan-idle>
@@ -205,7 +205,7 @@ import type { JobStatus } from "./useEchoLab";
 import EchoLabEcho from "./EchoLabEcho.vue";
 import EchoLabPopover from "./EchoLabPopover.vue";
 import WorkFailed from "../ui/WorkFailed.vue";
-import { characterName, compact, echoName, mainLabel, pct, phaseLabel, portrait, setLabel, signedPct, slotLabel } from "./echoLabView";
+import { characterName, compact, echoName, mainLabel, pct, phaseLabel, portrait, progressName, setLabel, signedPct, slotLabel } from "./echoLabView";
 import { EMPTY_BUDGET, TUNER_BUDGET_KEY, WEEKS_AHEAD, normalizeBudget, planTuners, readTunerBudget, whenText, writeTunerBudget, type PlanStep, type TunerBudget } from "./tunerBudget";
 import { TUNER_PLAN_ASSUMPTIONS, tuneToMaxResources, type TunerCandidatesResult } from "./tunerPlan";
 

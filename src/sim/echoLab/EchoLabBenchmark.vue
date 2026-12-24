@@ -21,7 +21,7 @@
 
     <div v-if="status.running" class="rounded-box border border-base-300 bg-base-100 px-4 py-3" data-test-echo-lab-benchmark-progress>
       <div class="mb-1 flex items-center justify-between text-sm">
-        <span>Benchmarking {{ status.progress?.label ?? "builds" }}…</span>
+        <span>Benchmarking {{ status.progress?.label ? progressName(status.progress.label) : "builds" }}…</span>
         <span class="font-mono text-xs tabular-nums text-base-content/75">{{ status.progress?.done ?? 0 }} / {{ status.progress?.total ?? "…" }}</span>
       </div>
       <progress class="progress progress-primary w-full" :value="status.progress?.done ?? 0" :max="status.progress?.total || 1"></progress>
@@ -118,7 +118,7 @@ import EchoLabPopover from "./EchoLabPopover.vue";
 import WorkFailed from "../ui/WorkFailed.vue";
 import EnergyChip from "../energy/EnergyChip.vue";
 import { checkOf } from "../energy/energyNeed";
-import { characterName, compact, pct, portrait, scoreBand, substatIcon } from "./echoLabView";
+import { characterName, compact, pct, portrait, progressName, scoreBand, substatIcon } from "./echoLabView";
 import type { JobStatus } from "./useEchoLab";
 
 const props = defineProps<{ result: BenchmarkBatchResult | null; status: JobStatus }>();

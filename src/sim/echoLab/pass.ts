@@ -90,7 +90,7 @@ export async function benchmarkMany(session: LabSession, ids: string[], options:
       if (isCancelled(err)) throw err;
       errors.push({ id: ids[i], reason: err instanceof Error ? err.message : String(err) });
     }
-    await pace({ phase: "benchmark", done: i + 1, total: ids.length, label: results[results.length - 1]?.name ?? ids[i] });
+    await pace({ phase: "benchmark", done: i + 1, total: ids.length, label: ids[i] });
   }
   return { results, errors };
 }

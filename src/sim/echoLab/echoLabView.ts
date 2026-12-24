@@ -3,6 +3,7 @@
 // a substat line by what it is worth on a build, formatters. Pure (no Vue, no stores); the numbers it shows all
 // come from the engine results in bestOwner.ts / benchmarkScore.ts / rerollAdvice.ts.
 import { characterPortraitUrl, getCharacterRosterDisplayName } from "../../characters/characters";
+import { characterShortName } from "../display/names";
 import { mainEchoesData } from "../../echoes/index";
 import { getEchoSetIconByType, getEchoSetLabelByType, getSubStatIconByType, rankColors } from "../../echoes/stats";
 import { SUBSTAT_ABBR, SUBSTAT_KEYS, expectedRoll, isFlatSubstat, type SubstatKey } from "../substats/substatWeights";
@@ -28,7 +29,12 @@ export const setNames = (key: string | null | undefined): string[] => {
   return game && game !== app ? [game, app] : [app];
 };
 export const setIcon = (key: string | null | undefined): string | null => (key ? getEchoSetIconByType(key) ?? null : null);
-export const characterName = (id: string): string => getCharacterRosterDisplayName(id);
+/** the name every other plus page uses: "Aero Rover", "Xuanling" */
+export const characterName = (id: string): string => characterShortName(id);
+/** every name a resonator goes by, for a search: the plus pages' and the roster's own ("Rover Aero (Male)") */
+export const characterNames = (id: string): string => `${characterName(id)} ${getCharacterRosterDisplayName(id)}`;
+/** what a run says it is at: a resonator's or an echo's key, in words */
+export const progressName = (key: string): string => (mainEchoesData[key] ? echoName(key) : characterName(key));
 export const portrait = (id: string): string => characterPortraitUrl(id);
 export const substatIcon = (key: string): string | null => getSubStatIconByType(key) ?? null;
 export const rankColor = (rank: number | null | undefined): string | null => (rank ? (rankColors as unknown as Record<string, string>)[String(rank)] ?? null : null);

@@ -13,7 +13,9 @@ import {
   noOwnerText,
   slotSentence,
   DEFAULT_FILTERS,
-  activeFilterCount, echoCountText,
+  activeFilterCount,
+  echoCountText,
+  echoName,
   leftOutNote,
   feedCaution,
   erFloorLine,
@@ -26,6 +28,9 @@ import {
   setLabel,
   setNames,
   sortRows,
+  characterName,
+  characterNames,
+  progressName,
   verdictWord,
   worthwhilePlan,
 } from "./echoLabView";
@@ -55,6 +60,19 @@ const plan = (gainPerTransducer: number, expectedGain = gainPerTransducer): Lock
 describe("echoCountText", () => {
   it("counts one echo as one", () => {
     expect([0, 1, 1267].map(echoCountText)).toEqual(["0 echoes", "1 echo", "1,267 echoes"]);
+  });
+});
+
+describe("a resonator's name", () => {
+  it("is the one every other plus page writes, and the roster's own name still finds it", () => {
+    expect(characterName("RoverAeroMale")).toBe("Aero Rover");
+    expect(characterName("YangyangXuanling")).toBe("Xuanling");
+    expect(characterNames("YangyangXuanling")).toContain("Yangyang: Xuanling");
+  });
+  it("stands on a run's progress line in words: a resonator's or an echo's", () => {
+    expect(progressName("RoverAeroFemale")).toBe("Aero Rover");
+    expect(progressName("NightmareTambourinist")).toBe(echoName("NightmareTambourinist"));
+    expect(echoName("NightmareTambourinist")).not.toBe("NightmareTambourinist");
   });
 });
 

@@ -535,7 +535,7 @@ async function labsOf(session: LabSession, options: FarmOptions, pace: Pacer): P
   for (let i = 0; i < ids.length; i++) {
     const lab = await prepareCharacter(session, ids[i], pace);
     if (lab?.complete) labs.push(lab);
-    await pace({ phase: "characters", done: i + 1, total: ids.length, label: lab?.name ?? ids[i] });
+    await pace({ phase: "characters", done: i + 1, total: ids.length, label: ids[i] });
   }
   return labs;
 }
@@ -560,7 +560,7 @@ export async function farmNext(session: LabSession, options: FarmOptions = {}, c
         plans.set(row.key, { lab, plan });
       } else skipped.push({ characterId: lab.id, slot, reason: plan.reason ?? "nothing to farm" });
       done += 1;
-      await pace({ phase: "farm", done, total, label: lab.name });
+      await pace({ phase: "farm", done, total, label: lab.id });
     }
   }
 
@@ -588,7 +588,7 @@ export async function farmNext(session: LabSession, options: FarmOptions = {}, c
         continue;
       }
       const { lab, plan } = plans.get(row.key)!;
-      await pace({ phase: "team", done: i, total: teamTotal, label: lab.name });
+      await pace({ phase: "team", done: i, total: teamTotal, label: lab.id });
       const { team, note } = await teamFigure(session, side, lab, plan, options, pace, counter);
       row.team = team;
       row.teamNote = note;
