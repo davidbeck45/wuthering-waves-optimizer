@@ -200,10 +200,11 @@
   .page-team-rotations li[data-test-team-rotations-item] > .flex-row > .flex-1 {
     flex: 1 1 min(32rem, 100% - 13rem);
   }
-  /* the longest names are longer than that ("Cartethyia · Ciaccona + Aero Rover …"): a second line, not a cut end */
-  .page-team-rotations li[data-test-team-rotations-item] > .flex-row > .flex-1 .font-semibold.truncate {
-    white-space: normal;
-  }
+}
+/* the longest names are longer than the line at any width ("Cartethyia · Ciaccona + Aero Rover …", and every synced team's on a
+   phone): a second line, not a cut end */
+.page-team-rotations li[data-test-team-rotations-item] > .flex-row > .flex-1 .font-semibold.truncate {
+  white-space: normal;
 }
 
 /* home-04 (batch 36), an open team from 1024 px: the header stood in its folded form with the page at its very top, and the full one
