@@ -1,7 +1,7 @@
 // Wuthering Tools+ — "Someone new": one press asks about all of them at once, stop drops the answer, another set of
 // banners starts over (batch 36, P2). The engine side is the selector's own tests.
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { flushPromises, mount } from "@vue/test-utils";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
 import type { ResonatorPickRow } from "../../weaponValue/selector";
 
@@ -15,6 +15,7 @@ vi.mock("../../weaponValue/selector", () => ({
 }));
 vi.mock("../../weaponValue/selectorRiley", () => ({ browserSelectorRiley: vi.fn(async () => ({})) }));
 
+import { accountAdoptions } from "../../storage/crossTabSync";
 import ConveneCompareNew from "./ConveneCompareNew.vue";
 
 const team = (key: string, dps: number) => ({ team: [key, "Lynae", "Aemeath"], teamKey: key, dps });
@@ -24,6 +25,8 @@ const open = () =>
     props: { keys: ["Anna", "Lucy"], costOf: (key: string) => (key === "Anna" ? "81 pulls on average, 60% by Jan 14." : null) },
     global: { plugins: [createPinia()], stubs: { RouterLink: { props: ["to"], template: "<a :href='to'><slot /></a>" } } },
   });
+
+enableAutoUnmount(afterEach);
 
 describe("Someone new", () => {
   beforeEach(() => {
@@ -65,4 +68,17 @@ describe("Someone new", () => {
     await w.setProps({ keys: ["Rebecca", "Lucy"] });
     expect(w.find("[data-test-convene-compare-answer]").exists()).toBe(false);
   });
+
+  it("asks again when another tab changed the account, and nothing before it was asked at all", async () => {
+    answer = async () => [row("Lucy", 220000), row("Anna", 180000)];
+    const w = open();
+    accountAdoptions.value += 1;
+    await new Promise((r) => setTimeout(r, 600));
+    expect(asked).toEqual([]);
+    await w.get("[data-test-convene-compare-run]").trigger("click");
+    await vi.waitFor(() => expect(w.find("[data-test-convene-compare-answer]").exists()).toBe(true));
+    answer = async () => [row("Lucy", 90000), row("Anna", 80000)];
+    accountAdoptions.value += 1;
+    await vi.waitFor(() => expect(w.get("[data-test-convene-compare-answer]").text()).toContain("90,000 DPS"), 5_000);
+  }, 10_000);
 });

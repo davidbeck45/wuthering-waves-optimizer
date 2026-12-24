@@ -35,6 +35,7 @@
 // wuwa_calc what a copy would add (newResonator.ts has the why and the wording, useNewResonatorRun.ts the run).
 import { computed, shallowRef } from "vue";
 import WorkStatus from "../../display/WorkStatus.vue";
+import { onAccountAdopted } from "../../storage/crossTabSync";
 import { newResonatorVerdict, type NewResonatorVerdict } from "../newResonator";
 import { useNewResonatorRun } from "./useNewResonatorRun";
 
@@ -48,6 +49,12 @@ async function run(): Promise<void> {
   const rows = await ask([props.characterKey]);
   if (rows) verdict.value = newResonatorVerdict(rows[0]!, props.name);
 }
+// another tab changed the account (as ConveneCompareNew.vue)
+onAccountAdopted(() => {
+  if (!verdict.value && !running.value) return;
+  cancel();
+  void run();
+});
 </script>
 
 <style scoped>

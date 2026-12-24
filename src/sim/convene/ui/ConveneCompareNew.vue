@@ -37,6 +37,7 @@
 import { computed, shallowRef, watch } from "vue";
 import BetaTag from "../../beta/BetaTag.vue";
 import { characterShortName } from "../../display/names";
+import { onAccountAdopted } from "../../storage/crossTabSync";
 import ProgressCard from "../../ui/ProgressCard.vue";
 import type { ResonatorPickRow } from "../../weaponValue/selector";
 import { compareSentence, newResonatorFacts } from "../newResonator";
@@ -65,6 +66,12 @@ watch(
     rows.value = null;
   },
 );
+// another tab changed the account: asked again (at once from this visit's memory when nothing they count on has changed)
+onAccountAdopted(() => {
+  if (!rows.value && !running.value) return;
+  cancel();
+  void compare();
+});
 
 const list = computed(() => {
   const names = props.keys.map(characterShortName);

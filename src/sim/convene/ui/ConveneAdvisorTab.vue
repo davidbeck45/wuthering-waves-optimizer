@@ -263,6 +263,7 @@ import { useTeamRotationsStore } from "../../../stores/teamRotations";
 import { fmtDateTime } from "../../display/format";
 import { OWN_ENGINE, SCORE_AGAIN } from "../../display/terms";
 import WorkStatus from "../../display/WorkStatus.vue";
+import { onAccountAdopted } from "../../storage/crossTabSync";
 import { useBeta } from "../../beta/useBeta";
 import EmptyState from "../../ui/EmptyState.vue";
 import Fold from "../../ui/Fold.vue";
@@ -385,6 +386,7 @@ async function score(force = false): Promise<void> {
   }
   const key = accountKey();
   const id = ++runId;
+  running.value = false; // a run before this one no longer answers: the two ways out below would leave it counting
   if (!force) {
     if (shownKey === key && damage.value.length) return;
     const hit = await readSavedAdvice(key);
@@ -427,6 +429,10 @@ watch(
   () => targets.value.map((t) => t.id).join("|"),
   () => void score(),
 );
+// another tab changed the account: the answer, "scored on your builds as they are now", follows it
+onAccountAdopted(() => {
+  if (accountKey() !== shownKey) void score();
+});
 
 const rows = computed<AdviceRow[]>(() =>
   damage.value.length ? priceAdvice(targets.value, damage.value, { pity: pityByPool.value, pullsFor }) : [],
