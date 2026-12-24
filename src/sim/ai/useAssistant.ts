@@ -132,7 +132,8 @@ function storedChatExists(): boolean {
 
 /** A question Ask could not work on because its own code would not load. A tab from before a deploy fetches that code at
  *  the first question, and the reload that gets the new one (perf/chunkReload.ts) took the question with it: kept in this
- *  tab until the code is there. Words only: a question with a page's numbers attached is asked again from that page. */
+ *  tab until the code is there or the player closes Ask. Words only: a question with a page's numbers attached is asked
+ *  again from that page. */
 const QUESTION_KEY = "wtplus:ai:question";
 function keepQuestion(text: string | null): void {
   try {
@@ -318,8 +319,15 @@ async function run(job: QueuedAsk | null): Promise<void> {
     }
   } catch (error) {
     if (generation !== chatGeneration) return;
-    if (loading && job && typeof job.content === "string" && !signal.aborted) keepQuestion(job.display.text);
-    if (loading && reloadUnderWay()) await new Promise<void>((resolve) => ifCalledOff(resolve)); // the page is about to go: nothing to say on it
+    const words = loading && job && typeof job.content === "string" ? job.display.text : null;
+    keepQuestion(words); // stopped or not: Stop puts a question back in the box too
+    if (loading && reloadUnderWay()) {
+      // the page is about to go: nothing to say on it, and what is typed in the box meanwhile goes along
+      const alsoTyped = (): void => keepQuestion([words, state.draft.trim()].filter(Boolean).join("\n\n"));
+      addEventListener("pagehide", alsoTyped, { once: true });
+      await new Promise<void>((resolve) => ifCalledOff(resolve));
+      removeEventListener("pagehide", alsoTyped);
+    }
     if (generation !== chatGeneration) return;
     const rt = await runtimeLoader().catch(() => null);
     const loadFailed: AiError = { kind: "connection", message: "Couldn't load the assistant. Check your connection and try again.", retryable: true, status: null, requestId: null, detail: null };
@@ -409,6 +417,7 @@ function takeBackQuestion(): boolean {
 
 function close(): void {
   state.open = false;
+  if (!state.busy) keepQuestion(null); // given up: a reload days later opened Ask over the page with it
 }
 
 function toggle(): void {

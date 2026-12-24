@@ -1,6 +1,6 @@
 // Wuthering Tools+ AI: the assistant's state and public API (useAssistant) over the real conversation store, agent
 // loop and tools, with the runtime's client swapped for a scripted fake — no network.
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as sdk from "@anthropic-ai/sdk";
 import fixture from "./__fixtures__/aiAccount.json";
 import { fakeClient, text, toolUse, type ScriptStep } from "./__fixtures__/fakeClaude";
@@ -10,6 +10,7 @@ import { describeError } from "./client";
 import { resetAiSettingsState, useAiSettings } from "./aiSettings";
 import { runTool } from "./tools/index";
 import { AI_CHAT_STORAGE } from "./conversationStore";
+import * as chunkReload from "../perf/chunkReload";
 import { resetAssistantState, setAssistantPageProvider, setAssistantRuntimeLoader, useAssistant } from "./useAssistant";
 
 const KEY = "sk-ant-api03-test-0000000000000000000000";
@@ -240,6 +241,47 @@ describe("useAssistant", () => {
       await settle();
       a.newChat();
       expect(sessionStorage.getItem(KEPT)).toBeNull();
+    });
+
+    it("is given up by closing Ask: a reload days later opened Ask over the page with it", async () => {
+      lost();
+      const a = useAssistant();
+      a.ask("Who should I pull for?");
+      a.close();
+      expect(a.state.busy).toBe(true);
+      await settle();
+      expect(sessionStorage.getItem(KEPT), "closed while the reload may still come: it is back after it").toBe("Who should I pull for?");
+      a.toggle();
+      a.toggle();
+      expect(a.state.open).toBe(false);
+      expect(sessionStorage.getItem(KEPT)).toBeNull();
+    });
+
+    it("is kept when Stop came first, as Stop puts it back in the box", async () => {
+      let refuse = (_: Error): void => undefined;
+      setAssistantRuntimeLoader(() => new Promise((_, reject) => (refuse = reject)));
+      const a = useAssistant();
+      a.ask("Who should I pull for?");
+      a.stop();
+      refuse(new TypeError("Failed to fetch dynamically imported module: /assets/assistantRuntime-1.js"));
+      await settle();
+      expect(sessionStorage.getItem(KEPT)).toBe("Who should I pull for?");
+    });
+
+    it("takes along what is typed behind it while the reload is on its way", async () => {
+      vi.spyOn(chunkReload, "reloadUnderWay").mockReturnValue(true);
+      let stays = (): void => undefined;
+      vi.spyOn(chunkReload, "ifCalledOff").mockImplementation((then) => void (stays = then));
+      lost();
+      const a = useAssistant();
+      a.ask("Who should I pull for?");
+      await settle();
+      a.state.draft = "And with which weapon?";
+      window.dispatchEvent(new Event("pagehide"));
+      expect(sessionStorage.getItem(KEPT)).toBe("Who should I pull for?\n\nAnd with which weapon?");
+      vi.restoreAllMocks();
+      stays();
+      await settle();
     });
 
     it("is not kept with a page's numbers attached: its words alone would ask about nothing", async () => {
