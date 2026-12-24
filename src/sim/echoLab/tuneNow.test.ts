@@ -42,13 +42,20 @@ describe("what is kept of the echo on its way", () => {
 describe("the answer", () => {
   it("says go on or feed it with both chances", () => {
     const slot = madeUp(0.15);
-    expect(tuneAnswer(slot, [])).toMatchObject({ kind: "start", why: `A new echo has ${oddsText(slot.pNew)} to beat the one worn.` });
+    expect(tuneAnswer(slot, [])).toMatchObject({ kind: "start", headline: "Tune the first line", why: `A new echo's chance to beat the one worn is ${oddsText(slot.pNew)}.` });
     const good = tuneAnswer(slot, [top("CritDMG")]);
     expect(good.kind).toBe("go");
-    expect(good.why).toBe(`${oddsText(good.pBeat)} to beat the one worn. A new echo has ${oddsText(slot.pNew)}.`);
+    expect(good.why).toBe(`Its chance to beat the one worn is ${oddsText(good.pBeat)}, a new echo's is ${oddsText(slot.pNew)}.`);
     const poor = tuneAnswer(slot, [low("DEF"), low("DEF_FLAT")]);
     expect(poor.kind).toBe("feed");
     expect(poor.why).toMatch(/At \+10 an echo needs /);
+  });
+  it("does not send the player to tune where a new echo wins less than once in a hundred", () => {
+    const [easy, hopeless] = [madeUp(0.15), madeUp(0.19)];
+    expect(easy.pNew).toBeGreaterThan(0.01);
+    expect(hopeless.pNew).toBeGreaterThan(0);
+    expect(hopeless.pNew).toBeLessThan(0.01);
+    expect(tuneAnswer(hopeless, []).headline).toBe("Hardly worth starting");
   });
   it("says when it is settled before +25", () => {
     const slot = madeUp(0.15);

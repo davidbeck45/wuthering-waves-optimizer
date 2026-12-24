@@ -422,7 +422,7 @@ describe("the model's readings", () => {
     expect(weaponSteps(aemeath.ladder)[0]!.vsBest).toBe(0);
     expect(weaponSteps(aemeath.ladder).at(-1)!.vsBest).toBeLessThan(0);
     expect(signedPercent(0.0512)).toBe("+5.1%");
-    expect(signedPercent(-0.119)).toBe("-11.9%");
+    expect(signedPercent(-0.119)).toBe("−11.9%");
     expect(signedPercent(0)).toBe("no change");
     expect(signedPercent(null)).toBe("");
     expect(dpsText(89277)).toBe("89.3K");

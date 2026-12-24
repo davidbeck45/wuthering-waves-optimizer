@@ -108,7 +108,7 @@ describe("worn gear the engine has no entry for", () => {
   it("main stats it does not list: the nearest build, and only what differs is named", () => {
     const w = wornPick(lists, worn({ stats: [[4, "HealingBonus"], [3, "ATK"], [3, "ATK"], [1, "ATK"], [1, "ATK"]] }), pick());
     expect(w.pick.mainstat).toBe(1);
-    expect(w.off).toEqual([{ what: "mainStats", worn: "Healing Bonus on a 4-cost", counted: "Crit. DMG on a 4-cost" }]);
+    expect(w.off).toEqual([{ what: "mainStats", worn: "Healing Bonus on a 4-cost", counted: "Crit DMG on a 4-cost" }]);
   });
 
   it("no echoes, and fewer than five", () => {
@@ -117,7 +117,7 @@ describe("worn gear the engine has no entry for", () => {
     expect(wornOffText("Phoebe", none.off)).toBe("Phoebe wears no echoes: counted with Moonlit Clouds and standard substats.");
     const three = wornPick(lists, worn({ echoes: 3, stats: [[4, "CritDMG"], [3, "ATK"], [3, "ATK"]] }), pick());
     expect(three.pick.mainstat).toBe(1);
-    expect(three.off).toEqual([{ what: "mainStats", worn: "3 of 5 echoes", counted: "2 × ATK on a 1-cost" }]);
+    expect(three.off).toEqual([{ what: "mainStats", worn: "3 of 5 echoes", counted: "2 × ATK% on a 1-cost" }]);
     expect(wornOffText("Phoebe", [])).toBe("");
   });
 });
