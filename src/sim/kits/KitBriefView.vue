@@ -12,18 +12,17 @@
 
     <template v-else>
       <header class="kit-head kit-head--hero" :style="{ '--kit-el': elementColor(entry.element) }" data-test-kit-head>
-        <CharacterAvatar :id="key" :size="76" dot :ring="elementColor(entry.element)" title="" />
+        <CharacterAvatar :id="key" :size="60" dot :ring="elementColor(entry.element)" title="" />
         <div class="kit-head__body">
-          <h1 class="kit-h1" data-test-kit-title>{{ name }}</h1>
-          <KitBannerLine :keys="[key, entry.appKey]" :owned="headSide?.owned === true" />
-          <p class="kit-muted"><span class="kit-head__el" aria-hidden="true"></span>{{ entry.element }} · {{ entry.weapon }} · {{ tierLabel(entry.tier) }}</p>
-          <div class="kit-row__meta">
+          <div class="kit-head__name">
+            <h1 class="kit-h1" data-test-kit-title>{{ name }}</h1>
             <span v-if="headSide?.owned" class="kit-chip kit-chip--own" data-test-kit-head-own :title="`On your account: sequence ${headSide.sequence}, ${weaponDisplayName(headSide.weapon)} at refinement rank ${headSide.refinement}`">
-              Yours: S{{ headSide.sequence }} · {{ weaponDisplayName(headSide.weapon) }} R{{ headSide.refinement }}
+              Yours: S{{ headSide.sequence }} R{{ headSide.refinement }}
             </span>
-            <span v-for="r in rolesOf(entry)" :key="r" class="kit-chip">{{ ROLE_LABEL[r] }}</span>
           </div>
+          <p class="kit-muted"><span class="kit-head__el" aria-hidden="true"></span>{{ entry.element }} · {{ entry.weapon }} · {{ tierLabel(entry.tier) }} · {{ rolesOf(entry).map((r) => ROLE_LABEL[r]).join(", ") }}</p>
         </div>
+        <KitBannerLine class="kit-head__banner" :keys="[key, entry.appKey]" :owned="headSide?.owned === true" />
       </header>
 
       <div v-if="state === 'loading'" class="kit-list" role="status" data-test-kit-loading>
@@ -54,26 +53,29 @@
         </nav>
 
         <!-- the engine's kit is not the released game's (Lily: the 3.8 beta's): said before any figure, fed by the generator -->
-        <div v-if="differs" class="kit-card kit-card--warn" role="note" data-test-kit-differs>
-          <p class="kit-text"><b>{{ differs.head }}</b></p>
+        <Fold v-if="differs" card class="kit-warn" role="note" :title="differs.head" data-test-kit-differs>
           <ul class="kit-list mt-1">
             <li v-for="(row, n) in differs.rows" :key="n" class="kit-muted">{{ row }}</li>
           </ul>
           <p class="kit-muted mt-1">{{ differs.tail }}</p>
-        </div>
+        </Fold>
 
-        <div v-if="unmet" class="kit-card kit-card--warn" role="note" data-test-kit-unmet>
-          <p class="kit-text"><b>{{ unmet.head }}</b></p>
+        <Fold v-if="unmet" card class="kit-warn" role="note" :title="unmet.head" data-test-kit-unmet>
           <ul class="kit-list mt-1">
             <li v-for="(row, n) in unmet.rows" :key="n" class="kit-muted">{{ row }}</li>
           </ul>
           <p class="kit-muted mt-1">{{ unmet.tail }}</p>
-        </div>
+        </Fold>
+
+        <KitGlance v-if="build" v-model="picked" :builds="builds" :build="build" :rows="glance" :age="age" :compare-to="compareTo">
+          <KitSkills :input="skillInput" :stamp="`${key}|${account.owned || build.id}|${accountTurn}`" :owned="hasBuild" :levels-to="`/account?focus=${encodeURIComponent(key)}&section=levels`" />
+        </KitGlance>
 
         <!-- ---------------------------------------------------------------------------- On your account -->
         <section id="kit-account" class="kit-card kit-card--mine kit-section" aria-labelledby="kit-account-h" data-test-kit-account>
           <h2 id="kit-account-h" class="kit-h2">On your account</h2>
-          <p class="kit-text" data-test-kit-owned>{{ ownedText(account, name, weaponDisplayName(account.weapon)) }}</p>
+          <!-- owned: the header says at which sequence and with what -->
+          <p v-if="!account.owned" class="kit-text" data-test-kit-owned>{{ ownedText(account, name, "") }}</p>
           <p class="kit-text" data-test-kit-next>{{ nextText(account, name) }}</p>
 
           <template v-if="account.ranked">
@@ -95,7 +97,8 @@
 
           <template v-if="account.team">
             <h3 class="kit-h3 mt-3">{{ account.ranked ? "Of Riley's top teams, the best you can field" : "The best of Riley's top teams you can field" }}</h3>
-            <KitTeamRow :team="account.team.team" :subject="kit.name" :cost="account.team.cost" :characters="characters" />
+            <KitTeamRow :team="account.team.team" :subject="kit.name" :cost="account.team.cost" :characters="characters" no-alts />
+            <KitInstead :file="file!" :team="account.team.team" :cost="account.team.cost" :characters="characters" :owned="ownsMember" />
             <p class="kit-muted mt-1" data-test-kit-team-basis>
               {{ teamBasisText(account, dpsText(account.team.team.dps)) }}
               <template v-if="!account.hasRanking">
@@ -110,7 +113,8 @@
           </template>
           <template v-else-if="account.wanted">
             <h3 class="kit-h3 mt-3">Riley's best team for {{ name }}</h3>
-            <KitTeamRow :team="account.wanted.team" :subject="kit.name" :cost="account.wanted.cost" :characters="characters" />
+            <KitTeamRow :team="account.wanted.team" :subject="kit.name" :cost="account.wanted.cost" :characters="characters" no-alts />
+            <KitInstead :file="file!" :team="account.wanted.team" :cost="account.wanted.cost" :characters="characters" :owned="ownsMember" />
             <p class="kit-muted mt-1" data-test-kit-missing-members>
               {{ missingText(account, name, kit.name, (m) => characterShortName(memberKey(m))) }}
               <template v-if="!account.hasRanking"><RouterLink to="/my-rankings" class="kit-link" data-test-kit-rank>Rank my teams</RouterLink> scores the teams you can field.</template>
@@ -130,74 +134,21 @@
           </ul>
         </section>
 
-        <!-- ---------------------------------------------------------------------------- builds -->
-        <section id="kit-builds" class="kit-section" aria-labelledby="kit-builds-h" data-test-kit-builds>
-          <h2 id="kit-builds-h" class="kit-h2">{{ kit.loadouts.length > 1 ? `${name}'s ${kit.loadouts.length} builds` : `${name}'s build` }}</h2>
-          <p class="kit-muted mb-2">
-            {{ kit.loadouts.length === 1 ? "It shows" : lead ? `${name}'s build in the team above comes first. Each shows` : "The build Riley's teams use most comes first. Each shows" }} the weapon, echoes and main stats wuwa_calc
-            picks in the best team that uses it.
-          </p>
-          <div class="kit-list">
-            <details v-for="(l, n) in builds" :key="l.id" class="kit-card kit-cost" :open="n === 0" :data-test-kit-build="l.id">
-              <summary class="kit-cost__head">
-                <h3 class="kit-cost__label">{{ l.title }}<span class="sr-only">: </span></h3>
-                <span class="kit-cost__best" data-test-kit-build-teams>{{ buildTeamsText(l.teams, l.main, l.support) }}</span>
-              </summary>
-              <p v-if="l.mode" class="kit-muted mb-2">{{ l.mode }}.</p>
-              <dl class="kit-dl">
-                <dt>Weapon</dt>
-                <dd>
-                  {{ l.pick ? `${l.pick.weapon} R${l.pick.rank}` : l.weapons[0]?.name }}
-                  <span v-if="l.otherWeapons" class="kit-sub">Also modelled: {{ l.otherWeapons }}</span>
-                </dd>
-                <dt>Echoes</dt>
-                <dd>
-                  {{ l.echo }}
-                  <span v-if="l.otherEchoes" class="kit-sub">Or: {{ l.otherEchoes }}</span>
-                </dd>
-                <dt>Main stats</dt>
-                <dd>
-                  {{ l.mainstat }}
-                  <span class="kit-sub">{{ l.layoutNote }}</span>
-                </dd>
-                <dt>Substats, in order</dt>
-                <dd>
-                  {{ l.substats }}
-                  <span class="kit-sub">Riley's standard order (ChemX32). High Invest: {{ l.substatsHigh }}</span>
-                </dd>
-                <dt>Energy Regen</dt>
-                <dd>{{ l.energy }}</dd>
-                <template v-if="l.minCritRate">
-                  <dt>Crit Rate</dt>
-                  <dd>The kit wants at least {{ l.minCritRate }}% Crit Rate on the resonator screen.</dd>
-                </template>
-              </dl>
-            </details>
-          </div>
-        </section>
-
         <!-- ---------------------------------------------------------------------------- how they are played -->
         <section id="kit-play" class="kit-card kit-section" aria-labelledby="kit-play-h" data-test-kit-play>
           <h2 id="kit-play-h" class="kit-h2">How {{ name }} is played</h2>
-          <p class="kit-muted">The loop wuwa_calc presses every time {{ name }} takes the field, in order{{ account.owned ? `, at your S${account.sequence}` : ", at S0" }}. Cast names are wuwa_calc's.</p>
-          <div v-for="l in loops.slice(0, 1)" :key="l.id" class="mt-2" data-test-kit-loop>
-            <h3 v-if="loops.length > 1" class="kit-h3">{{ l.title }}</h3>
-            <p v-else-if="l.shared > 1" class="kit-muted">All {{ l.shared }} builds press this same loop.</p>
-            <p v-if="l.locked" class="kit-text">This build has no loop below S{{ l.minSequence }}: Riley only fields it from S{{ l.minSequence }} up. From there:</p>
-            <p class="kit-text">{{ l.sentence }}.</p>
-          </div>
+          <p class="kit-muted">
+            One loop{{ account.owned ? ` at your S${account.sequence}` : " at S0" }}, by the order in which wuwa_calc first presses each move. ×2 means twice in one loop.
+          </p>
+          <KitLoop v-for="l in loops.slice(0, 1)" :key="l.id" :loop="l" :titled="loops.length > 1" />
           <details v-if="loops.length > 1" class="kit-more mt-2" data-test-kit-more-loops>
             <summary>The {{ loops.length === 2 ? "other build's loop" : `${loops.length - 1} other builds' loops` }}</summary>
-            <div v-for="l in loops.slice(1)" :key="l.id" class="mt-2" data-test-kit-loop>
-              <h3 class="kit-h3">{{ l.title }}</h3>
-              <p v-if="l.locked" class="kit-text">This build has no loop below S{{ l.minSequence }}: Riley only fields it from S{{ l.minSequence }} up. From there:</p>
-              <p class="kit-text">{{ l.sentence }}.</p>
-            </div>
+            <KitLoop v-for="l in loops.slice(1)" :key="l.id" :loop="l" titled />
           </details>
           <div v-if="cueCard" class="kit-actions mt-3">
             <RouterLink :to="cueCard.to" class="plus-btn plus-btn--primary" data-test-kit-cue>Cue card: {{ cueCard.label }}</RouterLink>
           </div>
-          <p v-if="cueCard" class="kit-muted mt-1">The cue card is that team's whole rotation, one line per swap, with a play-along timer, run at your account.</p>
+          <p v-if="cueCard" class="kit-muted mt-1">The cue card has the timing: when to swap, dash and jump in that team's whole rotation, with a play-along timer.</p>
         </section>
 
         <!-- ---------------------------------------------------------------------------- role -->
@@ -431,6 +382,10 @@
 import Fold from "../ui/Fold.vue";
 import { OWN_ENGINE, TRY_AGAIN } from "../display/terms";
 import KitBannerLine from "./KitBannerLine.vue"; // batch 21 (lane f-pull): the resonator on a running banner
+import { resolveCharacterEchoes } from "../../calculator/buildCharacterContext";
+import { useBannerFeed } from "../convene/ui/useConvene";
+import { fmtDate, fmtPctPoints } from "../display/format";
+import { wornGearOf } from "../engine/wornGear";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, toRaw, watch } from "vue";
 import { storeToRefs } from "pinia";
 import { useRoute, useRouter } from "vue-router";
@@ -449,10 +404,17 @@ import { compact } from "../myRankings/format";
 import { rankingFingerprint, readCachedRanking, readSavedRanking } from "../myRankings/rankingCache";
 import { accountKeyOf } from "../rankings/rileyNames";
 import { rotationPath } from "../rotation/hash";
+import { onAccountAdopted } from "../storage/crossTabSync";
 import { autoTeamBuffs } from "../teamContext/autoTeamBuffs";
 import KitBarChart from "./KitBarChart.vue";
 import KitCostCard from "./KitCostCard.vue";
+import KitGlance from "./KitGlance.vue";
+import KitInstead from "./KitInstead.vue";
+import KitLoop from "./KitLoop.vue";
+import KitSkills from "./KitSkills.vue";
 import KitTeamRow from "./KitTeamRow.vue";
+import { energyNeed, glanceLines, shortTitle, substatLines, substatName, versionOn } from "./glance";
+import { loopSteps, type LoopSteps } from "./loopSteps";
 import { costWidths, holdsListedWeapon, rankChart, sameWeaponName, sequenceChart, sequenceStrip, weaponChart } from "./ladderChart";
 import {
   CHANGE_WORDS,
@@ -475,11 +437,11 @@ import {
   loadoutTitles,
   loopAt,
   loopChanges,
-  loopSentence,
   mainOf,
   mainstatText,
   pickLayoutText,
   mixText,
+  rankingsPath,
   rankSteps,
   roleText,
   rolesOf,
@@ -499,6 +461,7 @@ import briefsUrl from "./data/kits.json?url"; // the file's address, not its con
 import { BriefsError, KIT_INDEX_ENTRIES, loadKits } from "./load";
 import { reloadOnce } from "../perf/chunkReload";
 import { leadLoadout, missingText, nextText, onAccountOf, ownedText, pulledText, teamBasisText, type AccountSide, type RankedTeam } from "./onAccount";
+import type { SkillInput } from "./skillOrder";
 import "./kits.css";
 
 const route = useRoute();
@@ -527,7 +490,7 @@ useDocumentTitle(
 watch(
   [entry, wanted],
   () => {
-    if (entry.value && wanted.value !== kitSlug(entry.value.name)) void router.replace({ path: kitPath(entry.value.name), hash: route.hash });
+    if (entry.value && wanted.value !== kitSlug(entry.value.name)) void router.replace({ path: kitPath(entry.value.name), query: route.query, hash: route.hash });
   },
   { immediate: true },
 );
@@ -551,6 +514,7 @@ const kit = computed(() => (file.value && entry.value ? file.value.kits[entry.va
 
 // ---- the roster ranking, only if this browser already has one for the account as it is now (never scored here)
 const rankedTeams = shallowRef<RankedTeam[] | null>(null);
+const ranking = shallowRef<SkillInput["ranking"]>(null);
 async function readRanking(): Promise<void> {
   try {
     for (const investment of [true, false]) {
@@ -564,6 +528,7 @@ async function readRanking(): Promise<void> {
       const hit = readCachedRanking(fp) ?? (await readSavedRanking(fp))?.ranking ?? null;
       if (hit && !hit.incomplete) {
         rankedTeams.value = hit.teams;
+        ranking.value = hit;
         return;
       }
     }
@@ -571,7 +536,14 @@ async function readRanking(): Promise<void> {
     /* no ranking to show: the block offers the link instead */
   }
   rankedTeams.value = null;
+  ranking.value = null;
 }
+/** counts the times another tab changed the account under this page: what was worked out on it is worked out again */
+const accountTurn = ref(0);
+onAccountAdopted(async () => {
+  await readRanking();
+  accountTurn.value += 1;
+});
 
 onMounted(() => {
   void load();
@@ -589,6 +561,8 @@ const account = computed(() =>
 const headSide = computed(() => (key.value ? side(key.value) : null));
 
 const memberKey = (m: KitMember): string => accountKeyOf(m.appKey, characters.value ?? {});
+/** set up on the account: a 4★ or a Rover form that Riley only counts as everyone's is not the player's */
+const ownsMember = (m: KitMember): boolean => side(memberKey(m))?.owned === true;
 const labelOfTeam = (team: KitTeam): string => {
   const main = kit.value ? mainOf(team, kit.value.name) : null;
   return teamLabel(team.members.map(memberKey), main ? memberKey(main) : null);
@@ -596,8 +570,8 @@ const labelOfTeam = (team: KitTeam): string => {
 const list = (items: string[]): string => (items.length <= 1 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`);
 
 const sections = computed(() => [
+  { id: "kit-builds", label: "Build" },
   { id: "kit-account", label: "Your account" },
-  { id: "kit-builds", label: "Builds" },
   { id: "kit-play", label: "How to play" },
   { id: "kit-role", label: "Role" },
   { id: "kit-teams", label: "Teams" },
@@ -662,20 +636,28 @@ const titles = computed(() => (kit.value ? loadoutTitles(kit.value.loadouts) : [
 const titleOf = (n: number): string => titles.value[n]!.replace(kit.value!.name, name.value);
 /** the builds as the page shows them: the one the account block's team fields them in, then by use on Riley's table */
 const lead = computed(() => (file.value && kit.value && account.value ? leadLoadout({ file: file.value, kit: kit.value, inApp: isRosterCharacter }, account.value) : null));
-const loadouts = computed(() => (kit.value?.loadouts ?? []).map((l, n) => ({ l, n })).sort((a, b) => Number(b.l.id === lead.value) - Number(a.l.id === lead.value) || a.n - b.n));
+/** the build on show, kept in the address: a reload and Back find it */
+const picked = computed<string>({
+  get: () => {
+    const asked = String(route.query.build ?? "").toUpperCase();
+    return kit.value?.loadouts.find((l) => l.id === asked)?.id ?? lead.value ?? kit.value?.loadouts[0]?.id ?? "";
+  },
+  set: (id) => void router.replace({ query: { ...route.query, build: id === lead.value ? undefined : id.toLowerCase() }, hash: route.hash }),
+});
+const loadouts = computed(() => (kit.value?.loadouts ?? []).map((l, n) => ({ l, n })).sort((a, b) => Number(b.l.id === picked.value) - Number(a.l.id === picked.value) || a.n - b.n));
 const loops = computed(() => {
-  const out: Array<{ id: string; title: string; sentence: string; locked: boolean; minSequence: number; shared: number }> = [];
+  const out: Array<{ id: string; title: string; steps: LoopSteps; locked: boolean; minSequence: number; shared: number }> = [];
   loadouts.value.forEach(({ l, n }) => {
     const at = loopAt(l, account.value?.sequence ?? 0);
     if (!at) return;
-    const sentence = loopSentence(at.casts, l.echoes.map((e) => e.main));
+    const steps = loopSteps(at.casts, l.pick?.mainEcho);
     const locked = l.minSequence > (account.value?.sequence ?? 0);
     // builds that press the same loop (Aemeath's two Resonance Modes) are one paragraph under both names
-    const same = out.find((o) => o.sentence === sentence && o.locked === locked && o.minSequence === l.minSequence);
+    const same = out.find((o) => JSON.stringify(o.steps) === JSON.stringify(steps) && o.locked === locked && o.minSequence === l.minSequence);
     if (same) {
       same.title = `${same.title} and ${titleOf(n)}`;
       same.shared += 1;
-    } else out.push({ id: l.id, title: titleOf(n), sentence, locked, minSequence: l.minSequence, shared: 1 });
+    } else out.push({ id: l.id, title: titleOf(n), steps, locked, minSequence: l.minSequence, shared: 1 });
   });
   return out;
 });
@@ -709,43 +691,155 @@ const stripLevel = computed(() => (stripPick.value != null && strip.value.steps.
 const stripRow = computed(() => sequenceRows.value.find((r) => r.level === stripLevel.value) ?? null);
 watch(wanted, () => (stripPick.value = null));
 
-// ---- builds
+// ---- the build at a glance: one build, the one the account's team fields them in until another is chosen (`?build=`)
 const ladderFailed = computed(() => (kit.value ? ladderFailedText(kit.value, name.value) : null));
-const builds = computed(() =>
-  loadouts.value.map(({ l, n }) => {
-    const noPlay = kit.value ? unplayableWeapons(kit.value) : new Set<string>();
-    const pick = l.pick;
-    const pickTeam = pick && file.value ? teamOf(file.value, pick.team) : null;
-    const pickedEcho = pick ? { main: pick.mainEcho, sets: pick.sets } : l.echoes[0];
-    return {
-      id: l.id,
-      title: titleOf(n),
-      mode: l.mode,
-      teams: l.teams,
-      main: l.main,
-      support: l.support,
-      weapons: l.weapons,
-      pick,
-      otherWeapons: l.weapons
-        .filter((w) => w.name !== pick?.weapon)
-        .map((w) => `${w.name} (${weaponKindLabel(w.kind)}${noPlay.has(w.name) ? `; Riley's engine cannot play ${name.value}'s loop on it in the ladder's team` : ""})`)
-        .join(", "),
-      echo: pickedEcho ? echoText(pickedEcho) : "",
-      otherEchoes: l.echoes
-        .filter((e) => !pickedEcho || e.main !== pickedEcho.main || e.sets.join() !== pickedEcho.sets.join())
-        .map(echoText)
-        .join("; "),
-      mainstat: pick ? mainstatText(pick.mainstat) : "",
-      layouts: l.layouts,
-      layoutNote: pickLayoutText(l.layouts, pick, pickTeam && pick ? `${labelOfTeam(pickTeam)} at ${costLabel(pick.cost)}` : ""),
-      pickTeam: pickTeam && pick ? `${labelOfTeam(pickTeam)} at ${costLabel(pick.cost)}` : "",
-      substats: `${l.substats.slice(0, 5).join(" > ")}, then ${l.substats[5]}`,
-      substatsHigh: l.substatsHigh.slice(0, 5).join(" > "),
-      energy: energyText(l, file.value?._meta.erRoll ?? 0),
-      minCritRate: l.minCritRate ?? 0,
-    };
-  }),
+const chosen = computed(() => loadouts.value.find(({ l }) => l.id === picked.value) ?? null);
+const builds = computed(() => (kit.value?.loadouts ?? []).map((l, n) => ({ id: l.id, short: shortTitle(titleOf(n), name.value) })));
+const pickTeam = computed(() => (chosen.value?.l.pick && file.value ? teamOf(file.value, chosen.value.l.pick.team) : null));
+/** the player's own gear, null for a resonator they do not have */
+const worn = computed(() => {
+  const data = characters.value?.[key.value];
+  if (!headSide.value?.owned || !data) return null;
+  const echoes = toRaw(inventoryStore.echoes ?? []);
+  return {
+    weapon: weaponDisplayName(headSide.value.weapon),
+    refinement: headSide.value.refinement,
+    gear: Object.values(wornGearOf({ [key.value]: toRaw(data) }, echoes))[0] ?? null,
+    lines: substatLines(resolveCharacterEchoes(toRaw(data).echoes ?? {}, echoes)),
+  };
+});
+/** their Energy Regen on the resonator screen: this app's stats, no rotation is run. The calculator loads for it after the brief stands */
+const haveEr = ref<number | null>(null);
+let erRun = 0;
+watch(
+  [worn, state],
+  async ([w, s]) => {
+    const run = ++erRun;
+    haveEr.value = null;
+    if (!w?.gear || s !== "ready") return;
+    const have = await import("../energy/energyHave")
+      .then(({ menuEnergyRegen }) => menuEnergyRegen(key.value, toRaw(characters.value), toRaw(inventoryStore.echoes ?? [])))
+      .catch(() => null);
+    if (run === erRun) haveEr.value = have;
+  },
+  { immediate: true },
 );
+/** the calculator can score them on the player's own build */
+const hasBuild = computed(() => Boolean(headSide.value?.owned && characters.value?.[key.value]?.weapon));
+const skillInput = () => ({
+  appKey: kit.value!.appKey,
+  name: name.value,
+  build: chosen.value!.l,
+  characters: toRaw(characters.value ?? {}),
+  echoes: toRaw(inventoryStore.echoes ?? []),
+  teams: toRaw(teams.value ?? []),
+  autoTeamBuffs: autoTeamBuffs.value,
+  ranking: ranking.value,
+});
+const wearsFive = computed(() => worn.value?.gear?.stats.length === 5);
+/** the stats to aim for on the resonator screen (standardBuild.ts): stats only as well, after the brief stands */
+const aim = shallowRef<{ id: string; line: { value: string; have: string } | null } | null>(null);
+let aimRun = 0;
+watch(
+  [chosen, state, characters, () => inventoryStore.echoes],
+  async ([c, s]) => {
+    const run = ++aimRun;
+    if (!c || s !== "ready" || !kit.value) return;
+    const id = `${key.value}|${c.l.id}`;
+    if (aim.value?.id !== id) aim.value = null;
+    const mine = headSide.value?.owned ? { characters: toRaw(characters.value ?? {}), echoes: toRaw(inventoryStore.echoes ?? []) } : null;
+    const line = await import("./standardBuild")
+      .then(async ({ aimStats, aimText, aimHave }) => {
+        const r = await aimStats(key.value, c.l, mine);
+        return r?.stats.length ? { value: aimText(r.stats), have: aimHave(r.stats) } : null;
+      })
+      .catch(() => null);
+    if (run === aimRun) aim.value = { id, line };
+  },
+  { immediate: true },
+);
+/** the team line: the account's own (its ranking's, else Riley's best it can field) for the build that team uses, else
+ *  the best team of the build on show */
+const bestTeam = computed(() => {
+  const a = account.value;
+  const pick = chosen.value?.l.pick;
+  if (!a || !pick) return [];
+  const line = (value: string, note: string, missing: string[] = []) => [
+    { id: "team", label: "Best team", value, worn: missing.length ? null : { ok: true, text: "" }, note: missing.length ? `${note}, you are missing ${list(missing)}` : note },
+  ];
+  const isLead = picked.value === (lead.value ?? kit.value?.loadouts[0]?.id);
+  if (isLead && a.ranked) return line(teamTitle(a.ranked.name, a.ranked.characterIds), `${compact(a.ranked.avgDamage)} damage per rotation on your builds`);
+  const riley = isLead ? (a.team ?? a.wanted) : pickTeam.value && { team: pickTeam.value, cost: pick.cost };
+  if (!riley) return [];
+  const note = `${dpsText(riley.team.dps)} team DPS at ${costLabel(riley.cost)}`;
+  const missing = riley.team.members.filter((m) => !a.has(m)).map((m) => characterShortName(memberKey(m)));
+  // a resonator the account lacks: the build alone; who is missing stands in the account's own part
+  if (missing.length && !a.owned) return line(labelOfTeam(riley.team), note).map((r) => ({ ...r, worn: null }));
+  return line(labelOfTeam(riley.team), note, missing);
+});
+const glance = computed(() => {
+  const l = chosen.value?.l;
+  const a = account.value;
+  if (!l?.pick || !a) return [];
+  const need = energyNeed(l);
+  const have = haveEr.value;
+  const team = pickTeam.value;
+  const others = list(team?.members.filter((m) => m.name !== kit.value?.name).map((m) => characterShortName(memberKey(m))) ?? []);
+  return [
+    ...glanceLines(l, worn.value),
+    {
+      id: "energy",
+      label: "Energy Regen",
+      value: need == null ? "None: the Liberation costs no energy" : need <= 100 ? "The base 100% is enough" : `About ${need}%${others ? ` with ${others}` : ""}`,
+      worn: need == null || have == null ? null : { ok: have >= need, text: fmtPctPoints(have) },
+      short: need != null && have != null && have < need,
+    },
+    ...bestTeam.value,
+    // while the figures are worked out the row holds its place with a line as long, unseen: nothing under it moves
+    ...(aim.value && !aim.value.line
+      ? []
+      : [
+          {
+            id: "aim",
+            label: "Stats to aim for",
+            value: aim.value?.line?.value ?? "ATK 2,000 to 2,000 · Crit Rate 70 to 80% · Crit DMG 200 to 200%",
+            worn: (aim.value ? aim.value.line!.have : wearsFive.value) ? { ok: false, text: aim.value?.line?.have || "2,000 · 70% · 200%" } : null,
+            note: `On the resonator screen, ${wearsFive.value ? "your gear " : ""}with good to perfect substats`,
+            pending: !aim.value,
+          },
+        ]),
+  ];
+});
+const build = computed(() => {
+  const l = chosen.value?.l;
+  if (!l || !kit.value) return null;
+  const noPlay = unplayableWeapons(kit.value);
+  const others = l.weapons
+    .filter((w) => w.name !== l.pick?.weapon)
+    .map((w) => `${w.name} (${weaponKindLabel(w.kind)}${noPlay.has(w.name) ? `; Riley's engine cannot play ${name.value}'s loop on it in the ladder's team` : ""})`);
+  const echoes = l.echoes.filter((e) => e.main !== l.pick?.mainEcho || e.sets.join() !== l.pick.sets.join()).map(echoText);
+  return {
+    id: l.id,
+    mode: l.mode,
+    more: [
+      { label: "Other weapons", text: others.join(", ") },
+      { label: "Other echoes", text: echoes.join("; ") },
+      { label: "Main stats", text: `${pickLayoutText(l.layouts, l.pick, "")}.` },
+      { label: "Substats, in order", text: `${l.substats.slice(0, 5).map(substatName).join(" > ")}, then ${l.substats[5]}. This is Riley's standard order (ChemX32). High Invest: ${l.substatsHigh.slice(0, 5).map(substatName).join(" > ")}.` },
+      { label: "Energy Regen", text: energyText(l, file.value?._meta.erRoll ?? 0) },
+      { label: "Crit Rate", text: l.minCritRate ? `The kit wants at least ${l.minCritRate}% Crit Rate on the resonator screen.` : "" },
+      { label: "Used in", text: `${buildTeamsText(l.teams, l.main, l.support)}.` },
+    ].filter((r) => r.text),
+  };
+});
+const compareTo = computed(() => `${rankingsPath(chosen.value?.l.pick?.cost ?? "", pickTeam.value?.members.map((m) => m.name) ?? [])}&cm=${kit.value?.name.replace(/ /g, "") ?? ""}`);
+const { banners } = useBannerFeed();
+/** "From version 4.0, Dec 22": the version live on the day the table was made, by Kuro's own banner notices */
+const age = computed(() => {
+  const day = file.value?._meta.generated ?? "";
+  const version = versionOn(day, banners.value);
+  return `From ${version ? `version ${version}, ` : ""}${fmtDate(`${day}T12:00:00`)}`;
+});
 
 // ---- teams and the ladder
 const costs = computed(() => (kit.value && file.value ? teamsByCost(file.value, kit.value, isRosterCharacter) : []));

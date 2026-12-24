@@ -154,7 +154,7 @@ describe("resonator briefs", () => {
     cy.get("[data-test-kit-title]").should("have.text", "Cartethyia");
     // the header: their portrait, and what the account holds in short (known before the briefs load)
     cy.get("[data-test-kit-head] img").should("have.attr", "alt", "Cartethyia");
-    cy.get("[data-test-kit-head-own]").invoke("text").invoke("trim").should("eq", "Yours: S2 · Defier's Thorn R1");
+    cy.get("[data-test-kit-head-own]").invoke("text").invoke("trim").should("eq", "Yours: S2 R1");
     cy.get("[data-test-kit-head]").should(($h) => expect($h[0]!.getBoundingClientRect().height, "the header's height on a phone").to.be.lessThan(220));
     cy.get("[data-test-kit-account]", { timeout: 20000 }).should("be.visible");
 
@@ -162,7 +162,7 @@ describe("resonator briefs", () => {
     cy.get("[data-test-kit-basis]").should("contain.text", "wuwa_calc's team DPS").and("contain.text", "Riley's standard builds").and("contain.text", "not your account's");
 
     // on your account: owned at S2 with their weapon; alone, so Riley's best team and who is missing; no roster ranking saved
-    cy.get("[data-test-kit-owned]").should("have.text", "You have Cartethyia at S2 with Defier's Thorn at R1.");
+    cy.get("[data-test-kit-owned]").should("not.exist"); // the header and the build's lines say it
     cy.get("[data-test-kit-next]").invoke("text").should("match", /^You are at S2\. No sequence changes how Cartethyia is played/);
     // Riley's c37c7f4 had Buling · Aero Rover among Cartethyia's top teams, which every account can field (4★ and Rover);
     // Riley's 4745416 (2026-12-01) put a Cartethyia + Lynae line in its place, so an account with Cartethyia alone is told
@@ -186,9 +186,14 @@ describe("resonator briefs", () => {
     // all six in words are a fold under the strip, which says them one by one
     cy.get("[data-test-kit-every-sequence]").should("not.have.attr", "open");
     cy.get("[data-test-kit-sequence]").should("have.length", 6);
-    cy.get("[data-test-kit-build]").its("length").should("be.gte", 1);
-    cy.get("[data-test-kit-build]").first().should("have.attr", "open");
-    cy.get("[data-test-kit-build]").first().should("contain.text", "Main stats").and("contain.text", "-cost").and("contain.text", "Substats, in order");
+    // the build in seven lines, each against what the account wears, and how old the figures are; the rest behind one line
+    cy.get("[data-test-kit-age]").invoke("text").should("match", /^From version \d\.\d, [A-Z][a-z]{2} \d+/);
+    cy.get('[data-test-kit-glance="weapon"]').should("contain.text", "Defier's Thorn").find("[data-test-kit-glance-ok]").should("exist");
+    cy.get('[data-test-kit-glance="mains"]').invoke("text").should("match", /4: .+ · 1: /);
+    cy.get('[data-test-kit-glance="energy"]').should("contain.text", "About").and("contain.text", "yours:");
+    cy.get("[data-test-kit-build-more]").should("not.have.attr", "open");
+    cy.get("[data-test-kit-build-more]").should("contain.text", "Substats, in order").and("contain.text", "Riley's standard order");
+    cy.get("[data-test-kit-compare-mains]").invoke("attr", "href").should("match", /^\/rankings#r=.*Cartethyia.*&cm=Cartethyia$/);
     // ten Team Costs: Riley's nine and the fork's own S6R5 DPS · S2R1 team (in the briefs since the 87afee7 regeneration)
     // the one that fits the account and the first of the others stand out, eight are one fold
     cy.get("[data-test-kit-cost]").should("have.length", 10);
@@ -270,12 +275,12 @@ describe("resonator briefs", () => {
     cy.get('[data-test-kit-cost="s2r1mdps"] [data-test-kit-team-mine]').first().invoke("attr", "href").should("match", /^\/rankings#tc=mine&r=.+&sb=m$/);
   });
 
-  it("a phone: the account's part on the first screen, and the section list stays under the header with the section on screen marked", () => {
+  it("a phone: the build on the first screen, and the section list stays under the header with the section on screen marked", () => {
     cy.visit("/kit/cartethyia", seed());
     cy.get("[data-test-kit-account]", { timeout: 20000 }).should("be.visible");
-    // whose figures these are is one line that opens; the account's own part starts on the first screen
+    // whose figures these are is one line that opens; the build is on the first screen down to its Energy Regen
     cy.get("[data-test-kit-basis]").should("not.have.attr", "open");
-    cy.get("[data-test-kit-account]").should(($s) => expect($s[0]!.getBoundingClientRect().top, "On your account starts on the first screen").to.be.lessThan(S26.height - 120));
+    cy.get('[data-test-kit-glance="energy"]').should(($d) => expect($d[0]!.getBoundingClientRect().top, "the build's lines on the first screen").to.be.lessThan(S26.height - 92));
     // one row that slides sideways inside itself, never the page
     cy.get(".kit-toc").should(($t) => {
       const links = $t[0]!.querySelectorAll("[data-test-kit-jump]");
@@ -509,8 +514,74 @@ describe("resonator briefs", () => {
     cy.get("[data-test-kit-support-costs]").should("not.exist");
     // the loop names the main echoes a build may carry as one step
     cy.visit("/kit/lily", seed());
-    cy.get("[data-test-kit-loop]", { timeout: 20000 }).first().should("contain.text", "the Echo Skill of the main echo you carry (");
+    cy.get("[data-test-kit-loop]", { timeout: 20000 }).first().find(".kit-step__press").then(($p) => expect([...$p].filter((x) => x.textContent!.trim() === "Echo Skill")).to.have.length(1));
     expectNoHorizontalScroll("Lily's brief");
+  });
+
+  it("a kit with several builds: the switch changes the build and its loop, and the address keeps the choice", () => {
+    cy.visit("/kit/anna", seed());
+    cy.get("select[data-test-kit-build-pick] option", { timeout: 20000 }).should("have.length", 3);
+    cy.get("[data-test-kit-build]").invoke("attr", "data-test-kit-build").then((lead) => {
+      const other = lead === "ANNA_CONCORD" ? "ANNA_RUPTURE_MDPS" : "ANNA_CONCORD";
+      cy.get("select[data-test-kit-build-pick]").select(other);
+      cy.get("[data-test-kit-build]").should("have.attr", "data-test-kit-build", other);
+      cy.location("search").should("eq", `?build=${other.toLowerCase()}`);
+      cy.get("[data-test-kit-loop]").first().find(".kit-h3").should("contain.text", other === "ANNA_CONCORD" ? "Concord" : "main DPS");
+      cy.reload();
+      cy.get("[data-test-kit-build]", { timeout: 20000 }).should("have.attr", "data-test-kit-build", other);
+      cy.get("select[data-test-kit-build-pick]").select(lead!);
+      cy.location("search").should("eq", "");
+    });
+    // a resonator the account lacks: the build alone, no ticks and no "yours"
+    cy.get('[data-test-kit-glance="weapon"]').should("not.contain.text", "yours").find("[data-test-kit-glance-ok]").should("not.exist");
+    // no marker and no engine word in the steps
+    cy.get("[data-test-kit-steps]").invoke("text").should("not.match", /Marker|Resolver|Echo - /);
+  });
+
+  it("the stats to aim for, which skills first and who instead: worked out on the player's build, the last two only when opened", () => {
+    cy.visit("/kit/cartethyia", seed());
+    cy.get('[data-test-kit-glance="aim"]:not([aria-hidden])', { timeout: 20000 }).should("contain.text", "Crit Rate").and("contain.text", "good to perfect substats");
+    cy.get("[data-test-kit-skills-list]").should("not.exist");
+    cy.get("[data-test-kit-skills] summary").click();
+    cy.get("[data-test-kit-skills-list] li", { timeout: 30000 }).should("have.length", 5).first().invoke("text").should("match", /\+\d+\.\d%/);
+    cy.get("[data-test-kit-skills-all]").should("have.attr", "href").and("match", /^\/account\?focus=Cartethyia&section=levels$/);
+    cy.get("[data-test-kit-instead-slot]").should("not.exist");
+    cy.get("[data-test-kit-instead] summary").first().click();
+    cy.get("[data-test-kit-instead-slot]").should("have.length", 3);
+    cy.get("[data-test-kit-instead-row]").first().invoke("text").should("match", /[+-]\d+\.\d%|the same/);
+    cy.get("[data-test-kit-instead]").first().should("contain.text", "Brings +"); // the Buff finder's row, once it has loaded
+  });
+
+  it("another tab saves levels and unequips the echoes: the open skill order and the build's lines follow", () => {
+    cy.visit("/kit/cartethyia", seed());
+    cy.get('[data-test-kit-glance="aim"]:not([aria-hidden])', { timeout: 20000 }).should("contain.text", "your gear").and("contain.text", "yours:");
+    cy.get("[data-test-kit-skills] summary").click();
+    cy.get("[data-test-kit-skills-list] li", { timeout: 30000 }).should("have.length", 5).first().should("not.contain.text", "yours:");
+    cy.window().then((win) => {
+      const write = (key: string, change: (state: any) => void) => {
+        const oldValue = win.localStorage.getItem(key)!;
+        const state = JSON.parse(oldValue);
+        change(state);
+        const newValue = JSON.stringify(state);
+        win.localStorage.setItem(key, newValue);
+        win.dispatchEvent(new win.StorageEvent("storage", { key, oldValue, newValue, storageArea: win.localStorage }));
+      };
+      write("character", (st) => Object.assign(st.characters.Cartethyia, { characterLevel: "90", talents: { basic: 6, skill: 6, forte: 6, liberation: 6, intro: 6 }, echoes: {} }));
+    });
+    cy.get("[data-test-kit-skills-list] li", { timeout: 30000 }).first().should("contain.text", "yours: 6");
+    cy.get("[data-test-kit-skills-next]").should("contain.text", "Next to buy: ");
+    cy.get('[data-test-kit-glance="set"]').should("contain.text", "no echoes on");
+    cy.get('[data-test-kit-glance="aim"]:not([aria-hidden])', { timeout: 20000 }).should("not.contain.text", "your gear");
+  });
+
+  it("no account: nobody is called the player's, and the build stands alone", () => {
+    cy.visit("/kit/sanhua", { onBeforeLoad: (win) => { seed().onBeforeLoad(win); win.localStorage.removeItem("character"); win.localStorage.removeItem("inventory"); } });
+    cy.get('[data-test-kit-glance="team"]', { timeout: 20000 }).should("contain.text", "team DPS").and("not.contain.text", "missing");
+    cy.get('[data-test-kit-glance="team"] [data-test-kit-glance-ok]').should("not.exist");
+    cy.get("[data-test-kit-instead] summary").first().click();
+    // Baizhi and Buling are 4★: Riley's table counts them as everyone's, this account has nobody
+    cy.get("[data-test-kit-instead-row]").should("have.length.gte", 3).each(($r) => expect($r.text()).not.to.contain("yours"));
+    cy.get("[data-test-kit-instead]").first().should("not.contain.text", "Resonators you have");
   });
 
   it("a damaged briefs file: says so, and Try again loads it once the file is whole; the list never fetches it", () => {

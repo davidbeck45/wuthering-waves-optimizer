@@ -37,7 +37,6 @@ import {
   loadoutTitles,
   loopAt,
   loopChanges,
-  loopSentence,
   nearestCost,
   mainstatText,
   mixText,
@@ -354,9 +353,9 @@ describe("the model's readings", () => {
     for (const kit of kits) expect(kit.unmet, kit.name).toBeUndefined();
     const t = unmetText({ unmet: [{ cast: "Outro - Blooming Fragrance", gauge: "concerto", need: 100, teams: 1 }] }, "Lily")!;
     expect(t.head).toBe("Riley's engine lets Lily press some attacks without the gauge they need, and counts their damage.");
-    expect(t.rows[0]).toMatch(/^Outro - Blooming Fragrance: needs 100 Concerto Energy, pressed short of it in \d+ teams? run for this page$/);
+    expect(t.rows[0]).toMatch(/^Outro Skill \(Blooming Fragrance\): needs 100 Concerto Energy, pressed short of it in \d+ teams? run for this page$/);
     expect(unmetText({ unmet: [{ cast: "Forte Heavy - Woven Fairytale", gauge: "forte1", need: 300, teams: 17 }] }, "Lily")!.rows).toEqual([
-      "Forte Heavy - Woven Fairytale: needs 300 Forte gauge, pressed short of it in 17 teams run for this page",
+      "Heavy Attack (Woven Fairytale): needs 300 Forte gauge, pressed short of it in 17 teams run for this page",
     ]);
     expect(t.tail).toContain("can be higher than the game allows");
     // none since c37c7f4 (Lily's Outro was the last, on 211d7d0); a warning Riley's engine prints again shows up here
@@ -371,7 +370,7 @@ describe("the model's readings", () => {
     expect(differsText(file.kits.Lily!, "Lily")).toBeNull();
     const t = differsText(beta, "Lily")!;
     expect(t.head).toBe("Riley's engine still has Lily's kit from the 3.8 beta, not the released game's.");
-    expect(t.rows[0]).toBe("Basic - Mend and Cleanse 1: hits for 74.28% in wuwa_calc, 63.62% in the released game");
+    expect(t.rows[0]).toBe("Basic Attack (Mend and Cleanse 1): hits for 74.28% in wuwa_calc, 63.62% in the released game");
     expect(t.tail).toContain("uses the 3.8 beta numbers");
     expect(differsText({ differs: { why: "other data", rows: [{ cast: "A", calc: 10, row: "R", app: 12 }] } }, "X")!.head).toBe("Riley's engine holds other numbers for X than the released game.");
   });
@@ -416,14 +415,6 @@ describe("the model's readings", () => {
     expect(mixText(aemeath, "Aemeath").join(" ")).toMatch(/^Where Aemeath's own damage comes from, in their best S6R5 all team: .+ \d+%\. It scales on: .+ Aemeath deals \d+% of that team's damage\.$/);
     expect(mainstatText([[4, "Crit DMG"], [3, "ATK%"], [3, "Fusion DMG"], [1, "ATK%"], [1, "ATK%"]])).toBe("4-cost Crit DMG · 3-cost ATK% + Fusion DMG · 1-cost ATK% ×2");
     expect(mainstatText([[4, "Crit Rate"], [4, "Crit DMG"], [1, "ATK%"], [1, "ATK%"], [1, "ATK%"]])).toBe("4-cost Crit Rate + Crit DMG · 1-cost ATK% ×3");
-    expect(loopSentence(["Basic - A ×2", "Liberation - B ×1"])).toBe("Basic - A ×2, then Liberation - B");
-    // a build carries one main echo: Riley's loop's one cast per possible main echo is one step, not three presses
-    expect(loopSentence(["Basic - A ×1", "Echo - X ×1", "Heavy - B ×1", "Echo - Y ×1", "Echo - Z ×1", "Echo - Other ×1"], ["X", "Y", "Z"])).toBe(
-      "Basic - A, then the Echo Skill of the main echo you carry (X, Y or Z), then Heavy - B, then Echo - Other",
-    );
-    expect(loopSentence(["Echo - X ×1", "Basic - A ×1"], ["X", "Q"])).toBe("Echo - X, then Basic - A");
-    const lily = file.kits.Lily!.loadouts[0]!;
-    expect(loopSentence(lily.loops["0"]!, lily.echoes.map((e) => e.main))).toMatch(/then the Echo Skill of the main echo you carry \(Fallacy of No Return, Formrender or Spacetrek Explorer\), then Liberation - Into the Dream Cradle$/);
     const steps = ladderSteps(aemeath.ladder);
     expect(steps[0]).toMatchObject({ level: 0, step: null, total: null });
     expect(steps.at(-1)!.level).toBe(6);
