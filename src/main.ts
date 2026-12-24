@@ -17,7 +17,7 @@ import { startSignIn } from "./sim/signIn/startSignIn"; // Wuthering Tools+: Rya
 import { installChunkReload, watchPendingRoute } from "./sim/perf/chunkReload"; // Wuthering Tools+: a stale tab reloads once after a deploy
 import { persistStorage } from "./sim/storage/persistGuard"; // Wuthering Tools+
 import { migrateStarredPresets } from "./sim/presets/starredPresets"; // Wuthering Tools+: stars on stock teams follow the 2026-11-04 rename
-import { opensTeam } from "./sim/teamsScreen/teamScroll"; // Wuthering Tools+
+import { startsAtTop } from "./sim/teamsScreen/teamScroll"; // Wuthering Tools+
 import { installMenuTapGuard } from "./sim/shell/menuTapGuard"; // Wuthering Tools+: a tap that closes an echo editor's menu on a phone does nothing else
 
 import "./sim/perf/calculatorGlobals.css"; const HomeView = () => import("./pages/HomeView.vue"); // Wuthering Tools+ (perf-03): the calculator loads with its own route, so the other pages stop downloading it first
@@ -129,10 +129,10 @@ const router = createRouter({
   // Query-only changes (e.g. /settings?section=wavescan) keep the position.
   scrollBehavior(to, from, savedPosition) {
     if (savedPosition) return savedPosition;
+    if (startsAtTop(to, from)) return { top: 0 }; // Wuthering Tools+: a page that opens on a team starts at its top
     // Guide links land on a section (/scanners#wavescan); its CSS scroll-margin clears the nav.
     if (to.hash) return { el: to.hash };
     if (to.path !== from.path) return { top: 0 };
-    if (opensTeam(to, from)) return { top: 0 }; // Wuthering Tools+: a team opened from the list starts at its top
     return false;
   },
 });

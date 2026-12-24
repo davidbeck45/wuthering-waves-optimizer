@@ -313,6 +313,30 @@ describe("rotation view", () => {
     cy.get("[data-test-rotation-cue]", { timeout: 90000 }).should("be.visible");
   });
 
+  it("on a phone a team opens at its top: picked far down the list, and from far down another page", () => {
+    cy.viewport(412, 915);
+    cy.visit("/rotation?pick=1", seed());
+    cy.get("[data-test-rotation-picker-stock]", { timeout: 90000 }).should("have.length.greaterThan", 12);
+    cy.scrollTo(0, 800);
+    cy.window().its("scrollY").should("eq", 800);
+    cy.get("[data-test-rotation-picker-stock] [data-test-rotation-open-cue]").then(($links) => {
+      const inView = [...$links].find((a) => a.getBoundingClientRect().top > 200 && a.getBoundingClientRect().bottom < 700);
+      expect(inView, "a team in the middle of the screen").to.not.equal(undefined);
+      cy.wrap(inView!).click({ scrollBehavior: false });
+    });
+    cy.location("hash").should("match", /^#chars=/);
+    cy.get("[data-test-rotation-cue]", { timeout: 90000 }).should("be.visible");
+    cy.window().its("scrollY").should("eq", 0);
+    // from another page: the hash names a team, not a section to scroll to, so the other page's scroll stayed (68 px)
+    cy.visit("/whats-new", seed());
+    cy.document().should((doc) => expect(routerOf(doc).currentRoute.value.path).to.eq("/whats-new"));
+    cy.scrollTo(0, 900);
+    cy.window().its("scrollY").should("eq", 900);
+    cy.document().then((doc) => void routerOf(doc).push(STOCK));
+    cy.get("[data-test-rotation-cue]", { timeout: 90000 }).should("be.visible");
+    cy.window().its("scrollY").should("eq", 0);
+  });
+
   it("lists a Rover's stock teams under the Rover the account plays, with his portrait on the opened team", () => {
     cy.viewport(412, 915);
     // a male Rover of another element than the stock teams': Rover is one resonator, so every Rover team is his
