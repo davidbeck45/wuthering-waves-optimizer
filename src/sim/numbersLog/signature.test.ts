@@ -39,6 +39,12 @@ describe("a build's signature", () => {
     expect(changedParts(base, after((a) => a.characters.Aaa.rotations.push({ name: "mine", actions: [{ id: "x" }] })))).toEqual(["other"]);
   });
 
+  it("names no sequence when an earlier version of the site read another level from the very same build", () => {
+    // batch 36: Aemeath lowered to S1 on the calculator's track was logged as S6, and reads S1 now
+    expect(changedParts({ ...base, sequence: 6 }, base)).toEqual([]);
+    expect(changedParts({ ...base, sequence: 6 }, after((a) => (a.characters.Aaa.characterLevel = "80")))).toEqual(["levels"]);
+  });
+
   it("sees an echo changed in the inventory under the same id, and not the same echo under a new id", () => {
     expect(changedParts(base, after((a) => (a.echoes[1].echoSubStatsValue1 = 10.5)))).toEqual(["echoes"]);
     const reimported = after((a) => {
