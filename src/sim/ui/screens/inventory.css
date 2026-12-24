@@ -297,3 +297,18 @@
 .inventory__content :is(.echoes__list__pagination, .presets__list__pagination):has(> .join > :nth-child(3):nth-last-child(3)) {
   display: none;
 }
+
+/* shell-03 (batch 36), an empty inventory on a phone: the first two of its four ways in were a Windows and Mac app and a PC browser. The two a
+   phone can use come first. */
+@media (max-width: 767px) {
+  .inventory__content [data-test-inventory-empty-state] :is([data-test-inventory-empty-way="wavescan"], [data-test-inventory-empty-way="screen-share"]) {
+    order: 1;
+  }
+}
+/* a preset's five echoes ran past its card at 360 px */
+@media (max-width: 379px) {
+  .inventory__content .presets__list__items .echo__item__image {
+    width: 2.4rem;
+    height: 2.4rem;
+  }
+}
