@@ -61,6 +61,26 @@ describe("Team Rankings (wuwa_calc)", () => {
     cy.get("[data-test-rankings-chips]").should("exist");
   });
 
+  // the second check of batch 36: a team's page reads gear and substats off its address, so a pick in the bar moved no figure
+  it("a tier or substats picked over an open team are the team's, and Back finds the table on the same pick", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/rankings#m=Cartethyia");
+    cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
+    cy.get(".skittle-root #app .gotodetail[data-team]", { timeout: 60000 }).first().click();
+    cy.get(".wt-account-bar--team h1").invoke("text").as("title");
+    const gear = (): Cypress.Chainable => cy.get(".skittle-root.wt-detail .rtable.loadout", { timeout: 60000 });
+    gear().should("contain.text", "ChemX32").and("not.contain.text", "High Invest");
+    cy.get("[data-test-rankings-subs]").select("h");
+    gear().should("contain.text", "High Invest").and("not.contain.text", "ChemX32").and("not.contain.text", "S6");
+    cy.get("[data-test-rankings-tier]").select("s6r5");
+    gear().should("contain.text", "Cartethyia S6").and("contain.text", "High Invest");
+    cy.get("@title").then((title) => cy.get(".wt-account-bar--team h1").should("have.text", String(title)));
+    cy.location("hash").should("match", TEAM_HASH).and("include", "tc=s6r5").and("include", "sb=h");
+    cy.get("#backLink").click();
+    cy.location("hash").should("not.match", TEAM_HASH).and("include", "tc=s6r5").and("include", "sb=h");
+    cy.get(".skittle-root .tgrid .trow:not(.thead)", { timeout: 60000 }).first().should("contain.text", "Cartethyia S6R5");
+  });
+
   it("opens a team link written before his list changed a member's rotation, as the team stands now", () => {
     cy.visit("/rankings#m=PhrolovaS6R5&r=QiuyuanS6R5&tc=s6r5&t=i5iu_C5XxHGg");
     cy.get(".skittle-root.wt-detail .rtable.loadout", { timeout: 180000 }).should(($t) => {

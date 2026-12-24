@@ -1589,11 +1589,12 @@ async function bootDetail(): Promise<boolean> {
 
 /** A detail pick (Riley's pickmenu.ts): solve the one team under each try's filters in turn, open the
  *  first row one names, and let the table catch up when next shown. `undo` puts the filters back if none. */
-async function switchTo(teamKey: string, attempts: { setUp: () => boolean; choose: (rows: TeamRow[]) => TeamRow | null }[], undo: () => void): Promise<void> {
+async function switchTo(teamKey: string, attempts: { setUp: () => boolean; choose: (rows: TeamRow[]) => TeamRow | null }[], undo: () => void, left: () => boolean = () => !onScreen): Promise<void> {
   const M = mods!.model;
   tableStale = true;
   const gen = ++generation;
-  const stale = (): boolean => gen !== generation;
+  // the page left while the team solves: it is not opened over the page the reader went to
+  const stale = (): boolean => gen !== generation || left();
   cancelQueued();
   if (soFar) endSoFar();
   barReset();
@@ -1624,6 +1625,32 @@ async function switchTo(teamKey: string, attempts: { setUp: () => boolean; choos
 /** One team solved under `f` with no overlay and no redraw — his loading.ts `solveQuiet` (pick menus' Compare figures,
  *  a team code's gear read back). */
 const solveQuiet = (teamKey: string, f: any): Promise<void> => mods!.loading.solveQuiet(teamKey, f);
+
+/** The tier or the substats picked in the bar while a team is open. A team's page reads its team off `t=`, gear and
+ *  substats included, so the pick changed the bar and not one figure: "Standard" stood over a team on the player's own
+ *  echoes. The three are solved again at the pick, `hash` being the table's address under it, and Back finds the table on
+ *  the same pick. False where no team is open. */
+export async function openTeamAt(hash: string): Promise<boolean> {
+  const teamKey = renderedKey && (mods?.model.results.get(renderedKey) as { teamKey?: string } | undefined)?.teamKey;
+  if (!mods || !router || !onScreen || !teamKey) return false;
+  // a link pressed while the team solves: its page may still be loading, and opening the team now would call it off
+  let leaving = false;
+  const unhook = router.beforeEach((to) => { leaving ||= to.path !== "/rankings"; });
+  try {
+    routerSyncing = true;
+    try {
+      await router.replace({ hash, state: { [ROLES_READ]: 1 } });
+    } finally {
+      routerSyncing = false;
+    }
+    if (leaving) return true;
+    applyHashSettled();
+    await switchTo(teamKey, [{ setUp: () => true, choose: (rows) => rows[0] ?? null }], () => void refresh(), () => leaving || !onScreen);
+  } finally {
+    unhook();
+  }
+  return true;
+}
 
 /** Riley's `reopenDetail()` through vue-router: the entry under the detail page becomes the table on
  *  the new filters, so Back lands on a table that can show the new row, and the new row goes on top. */

@@ -365,7 +365,7 @@ import { characterShortName } from "../display/names";
 import { parsePresetName } from "../presets/presetName";
 import { mineIntro } from "./basisText";
 import { rankingsMineNote, spreadLabel, spreadOf, spreadSentence } from "../display/numberBasis";
-import { legacyRoleHashNow, rankingsDetail, rankingsRefusedLink, rankingsRoster, rankingsRun, rankingsSolving, rankingsShowUnreleased, rankingsUnreleasedNames, setRankingsShowUnreleased, syncMyTeams, toggleRankingsSearch } from "./controller";
+import { legacyRoleHashNow, openTeamAt, rankingsDetail, rankingsRefusedLink, rankingsRoster, rankingsRun, rankingsSolving, rankingsShowUnreleased, rankingsUnreleasedNames, setRankingsShowUnreleased, syncMyTeams, toggleRankingsSearch } from "./controller";
 import { markHandled, takeSyncRequest } from "../syncNotice/syncNotice";
 import { notInApp } from "./importFromRankings";
 import { appKeyOf } from "./rileyNames";
@@ -432,7 +432,7 @@ function setSubs(code: string): void {
   if (code === "h" || code === "m") p.set("sb", code);
   else p.delete("sb");
   if (isMine.value) rememberSubs(code);
-  void go(p);
+  void apply(p);
 }
 const summaryText = computed(() => `${props.account.summary.owned} of ${props.account.summary.characters} set up · ${props.account.summary.s6} at S6`);
 const mineTitle = computed(() => `every resonator at the sequence, weapon and refinement you have set up (${props.account.summary.owned} characters)`);
@@ -470,7 +470,7 @@ function setTier(code: string): void {
   if (isMine.value) p.delete("sb");
   lastTier = code;
   rememberTier(code);
-  void go(p);
+  void apply(p);
 }
 
 const views = ref<SavedView[]>(storedViews() ?? []);
@@ -514,6 +514,16 @@ async function go(p: URLSearchParams): Promise<void> {
   const text = hashText(p);
   await router.replace({ path: route.path, hash: text ? `#${text}` : "" });
 }
+/** A tier or a spread picked: the table's filters, and where a team is open its three solved again at them. */
+async function apply(p: URLSearchParams): Promise<void> {
+  if (rankingsDetail.value) {
+    const table = new URLSearchParams(p);
+    for (const own of ["t", "team"]) table.delete(own);
+    const text = hashText(table);
+    if (await openTeamAt(text ? `#${text}` : "")) return;
+  }
+  await go(p);
+}
 function setMine(on: boolean): void {
   if (!on) {
     if (isMine.value) setTier(lastTier);
@@ -525,7 +535,7 @@ function setMine(on: boolean): void {
   if (subs) p.set("sb", subs);
   else p.delete("sb");
   rememberTier("mine");
-  void go(p);
+  void apply(p);
 }
 function setOwnedOnly(on: boolean): void {
   const p = new URLSearchParams(params.value);
