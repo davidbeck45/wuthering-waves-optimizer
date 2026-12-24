@@ -363,7 +363,8 @@ describe("Sync my teams in the browser: the saved teams, the report and Undo", (
   };
   const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
   /** a team as plain JSON without its actions' ids (a re-import gives every action a fresh one) */
-  const content = (t: any) => ({ ...t, actions: (t.actions ?? []).map(({ id: _id, ...a }: any) => a) });
+  // the first sync of a team read at another tier gives it its account stamp (batch 36), which moves nothing
+  const content = ({ accountStamp: _stamp, ...t }: any) => ({ ...t, actions: (t.actions ?? []).map(({ id: _id, ...a }: any) => a) });
 
   /** David's kinds of saved team, built the way the app builds them, then synced the way the account bar syncs */
   async function setUp() {

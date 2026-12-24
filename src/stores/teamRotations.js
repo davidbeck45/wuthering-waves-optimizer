@@ -1,6 +1,7 @@
 import { defineStore } from "pinia";
 import { randomString } from "../utils/strings";
 import { moveTeamSlot } from "../teamRotations/moveSlot";
+import { keepOrigin } from "../sim/syncNotice/teamOrigin"; // Wuthering Tools+
 
 const defaultEnemyConfig = () => ({
   enemyLevel: 90,
@@ -72,7 +73,7 @@ export const useTeamRotationsStore = defineStore("teamRotations", {
       // Wuthering Tools+: a wuwa_calc import carries its provenance and who hands off to whom (src/sim/rankings)
       if (teamData.description) team.description = teamData.description;
       if (teamData.handoffs) team.handoffs = teamData.handoffs;
-      if (teamData.wuwaCalcCommit) team.wuwaCalcCommit = teamData.wuwaCalcCommit; // the engine it was read from (src/sim/syncNotice)
+      keepOrigin(team, teamData); // the engine and the account it was read at (src/sim/syncNotice/teamOrigin.ts)
       this.teams.push(team);
       return team;
     },

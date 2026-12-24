@@ -1,6 +1,7 @@
 import { slugify } from "../utils/strings";
 import { renameJinhsiIncarnationHeavy, renameTeamActions } from "../migrations/versions/011_renameJinhsiIncarnationHeavy";
 import { renameMistypedKeys } from "../migrations/versions/010_renameMistypedKeys";
+import { originFieldsOf, type TeamOriginFields } from "../sim/syncNotice/teamOrigin"; // Wuthering Tools+
 
 /**
  * The importable/exportable shape of a single team — everything in the
@@ -8,7 +9,7 @@ import { renameMistypedKeys } from "../migrations/versions/010_renameMistypedKey
  * import, so imported teams never collide with existing ones). This is also
  * exactly what a preset's `data` field holds (see ./presets.ts).
  */
-export interface TeamExportData {
+export interface TeamExportData extends TeamOriginFields /* Wuthering Tools+ */ {
   name: string;
   characterIds: Array<string | null>;
   actions: unknown[];
@@ -55,6 +56,7 @@ export function buildTeamExportPayload(team: {
       // Wuthering Tools+: keep a wuwa_calc import's provenance and handoffs with the team
       ...(team.description ? { description: team.description } : {}),
       ...(team.handoffs ? { handoffs: team.handoffs } : {}),
+      ...originFieldsOf(team), // Wuthering Tools+: which engine and account it was read at
     },
   };
 }
@@ -114,6 +116,7 @@ export function parseTeamImportPayload(raw: string): TeamExportData {
     // Wuthering Tools+: a wuwa_calc import's provenance and handoffs travel with the team
     ...(typeof team.description === "string" && team.description ? { description: team.description } : {}),
     ...(team.handoffs && typeof team.handoffs === "object" ? { handoffs: team.handoffs as Record<string, string[]> } : {}),
+    ...(team.generatedAs || team.wuwaCalcCommit ? { ...originFieldsOf(team), fromFile: true } : {}), // Wuthering Tools+
   };
 }
 

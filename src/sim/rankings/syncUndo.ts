@@ -74,10 +74,11 @@ function withPinsOf(before: TeamLike, now: TeamLike): TeamLike {
   return out;
 }
 
-/** A team record as plain JSON without its actions' ids: a re-import gives every action a fresh id, which alone is not
- *  a change Undo should offer to put back. */
+/** A team record as plain JSON without its actions' ids and without what it was read as and at (syncNotice/teamOrigin.ts):
+ *  a re-import gives every action a fresh id and every team those stamps, which alone are not a change Undo should offer
+ *  to put back. */
 const contentFingerprint = (team: TeamLike): string =>
-  teamFingerprint({ ...team, actions: (team.actions ?? []).map((a) => Object.fromEntries(Object.entries(a ?? {}).filter(([k]) => k !== "id"))) });
+  teamFingerprint({ ...team, generatedAs: undefined, accountStamp: undefined, fromFile: undefined, actions: (team.actions ?? []).map((a) => Object.fromEntries(Object.entries(a ?? {}).filter(([k]) => k !== "id"))) });
 
 /** What Undo needs after a sync: the records from before of every team the sync rewrote (any stored field moved, the
  *  report's "unchanged" included: a loop that did not move can still come back with wuwa_calc's enemy level or a new

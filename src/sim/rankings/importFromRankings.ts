@@ -17,7 +17,8 @@ import { resolveEnemyBaseDef } from "../../enemies/defenseLevel";
 import { wuwaCalcTeamName } from "../presets/presetName";
 import { spreadLabel } from "../display/numberBasis";
 import { accountKeyOf, sameKit } from "./rileyNames";
-import { WUWA_CALC_COMMIT } from "../engine/engineCommit";
+import { refinementOf, sequenceOf } from "../myRankings/rankRoster";
+import { stampOrigin } from "../syncNotice/teamState";
 import { runTeamOrRefuse } from "../engine/rileyRun";
 import {
   OVERRIDES,
@@ -531,7 +532,7 @@ export async function importTeamFromRankings(mods: RankingsMods, key: string, op
     existing.handoffs = prepared.handoffs;
     // the engine it was read from (src/sim/syncNotice), and when a Sync last moved it ("What moved" says so)
     if (syncMoved(before, existing)) existing.syncedAt = Date.now();
-    existing.wuwaCalcCommit = WUWA_CALC_COMMIT;
+    stampOrigin(existing, characterStore.characters as Record<string, any>);
     team = existing;
   } else {
     // a new team is made of the characters this account has: a Rover in the form it plays
@@ -545,8 +546,15 @@ export async function importTeamFromRankings(mods: RankingsMods, key: string, op
       enemyConfig: { ...prepared.enemyConfig },
       description: prepared.description,
       handoffs: prepared.handoffs,
-      wuwaCalcCommit: WUWA_CALC_COMMIT,
     });
+    // read at the account: its Team Cost, and each member at the sequence and rank the account has (a picked row is another
+    // tier, which no change of the account makes older)
+    const chars = characterStore.characters as Record<string, any>;
+    const own = (m: PreparedMember): boolean => {
+      const c = chars[accountKeyOf(m.key, chars)];
+      return c?.weapon ? sequenceOf(c) === m.sequence && refinementOf(c) === m.refinement : true;
+    };
+    stampOrigin(team, chars, mods.model.filters?.cost === "mine" && prepared.members.every(own));
   }
 
   const saved: string[] = [];
