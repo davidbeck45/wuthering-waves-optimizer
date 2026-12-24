@@ -210,7 +210,7 @@
                   </span>
                   <span class="flex w-full flex-wrap items-center gap-x-3 gap-y-1">
                     <span v-if="Math.abs(o.erChange) > 0.05" class="text-xs text-base-content/75">Energy Regen {{ o.erChange > 0 ? "+" : "" }}{{ o.erChange.toFixed(1) }}</span>
-                    <button type="button" class="plus-btn ml-auto" :aria-label="`Open ${characterName(o.characterId)} in the calculator`" :data-test-echo-lab-open="o.characterId" @click="toCalculator(o.characterId)">Open in the calculator</button>
+                    <button type="button" class="plus-btn ml-auto" :aria-label="`Open ${characterName(o.characterId)} in the calculator`" :data-test-echo-lab-open="o.characterId" @click="toCalculator(row, o)">Open in the calculator</button>
                   </span>
                 </li>
               </ul>
@@ -255,6 +255,8 @@ import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { useToast } from "../../composables/useToast";
 import { useCharacterStore } from "../../stores/character";
+import { openEchoPicker } from "../shell/echoSlotPicker";
+import { wearsNow } from "./core";
 import type { BestOwnerResult, EchoVerdict, LabCharacterSummary } from "./bestOwner";
 import EchoLabEcho from "./EchoLabEcho.vue";
 import { inventoryBackLink, previousPath } from "./lastImport";
@@ -379,12 +381,15 @@ function reset(): void {
 function toggle(id: string): void {
   open.value = open.value === id ? null : id;
 }
-/** the way on from an opened echo: the resonator it is for, where it can be put on */
+/** the way on from an opened echo: the resonator it is for, at the Echoes section. An echo that would raise their damage
+ *  is found in the picker of its slot there (../shell/echoSlotPicker.ts); putting it on stays the player's press */
 const router = useRouter();
 const store = useCharacterStore() as unknown as { setActiveCharacter: (key: string) => void }; // eslint-disable-line no-unused-vars -- the parameter of a method type
-function toCalculator(id: string): void {
-  store.setActiveCharacter(id);
-  void router.push("/");
+async function toCalculator(row: EchoVerdict, owner: EchoVerdict["owners"][number]): Promise<void> {
+  store.setActiveCharacter(owner.characterId);
+  await router.push("/?screen=echoes");
+  const worn = row.wornBy.some((w) => w.characterId === owner.characterId && wearsNow(w));
+  if (owner.gain > 0 && !worn) openEchoPicker(owner.slot, row.echoId, echoName(row.echo));
 }
 function sortBy(key: VerdictSortKey): void {
   if (sortKey.value === key) sortDesc.value = !sortDesc.value;

@@ -22,7 +22,8 @@ export const PLAIN_QUESTIONS: readonly PlainQuestion[] = [
   { ask: "How do I play my team?", page: "Rotation cue cards", path: "/rotation", words: /\b(play|rotations?|combos?|buttons?|swap)\b/ },
   // answered by the search only: the assistant's list ends with the eighth
   { ask: "Which echoes can I feed?", page: "Echo Lab", path: "/echo-lab", words: /\b(feed|fodder|throw|trash|keep|echo(es)?)\b/ },
-  { ask: "Can I clear the Tower?", page: "Tower of Adversity", path: "/endgame", words: /\b(tower|toa|clear|floors?|hazard)\b/ },
+  { ask: "Can I clear the Tower?", page: "Tower of Adversity", path: "/endgame", words: /\b(tower|toa|abyss|clear|floors?|hazard)\b/ },
+  { ask: "When does the Tower reset?", page: "Today", path: "/today", words: /\b(when|resets?|abyss|dail(y|ies)|weekl(y|ies)|resin|events?)\b/ },
   { ask: "What should I farm?", page: "Farm next", path: "/echo-lab?tab=farm", words: /\b(farm(ing)?|waveplates?|tacet)\b/ },
 ];
 export const LISTED_QUESTIONS = PLAIN_QUESTIONS.slice(0, 8);

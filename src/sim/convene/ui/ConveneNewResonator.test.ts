@@ -78,6 +78,9 @@ describe("ConveneNewResonator: the advisor's answer for a featured resonator the
     await fireEvent.click(container.querySelector("[data-test-convene-new-resonator-run]")!);
     await waitFor(() => expect(container.querySelector("[data-test-convene-new-resonator-busy]")?.textContent).toContain("3 of 266 teams"));
     expect(container.querySelector("[data-test-convene-new-resonator-run]")).toBeNull();
+    // the count is seen, not read out at every step: a screen reader hears that the run began (batch 36, reach-04)
+    expect(container.querySelector("[data-test-convene-new-resonator-busy]")!.closest("[role=status],[aria-live]")).toBeNull();
+    expect(container.querySelector("[data-test-work-status]")!.textContent).toBe("Running Lily's teams");
     await fireEvent.click(container.querySelector("[data-test-convene-new-resonator-cancel]")!);
     expect(container.querySelector("[data-test-convene-new-resonator-run]")).not.toBeNull();
     // the cancelled run's answer arrives late and is dropped

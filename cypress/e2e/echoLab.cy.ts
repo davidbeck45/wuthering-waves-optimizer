@@ -113,6 +113,8 @@ describe("Echo Lab", () => {
       cy.wrap($b).click();
       cy.location("pathname").should("eq", "/");
       cy.window().should((win) => expect(JSON.parse(win.localStorage.getItem("character")!).activeCharacter).to.eq(id));
+      // at the echoes, where it can be put on (batch 36, day-04)
+      cy.get('[data-test-echo-item="0"]', { timeout: 30000 }).should("be.visible");
     });
   });
 

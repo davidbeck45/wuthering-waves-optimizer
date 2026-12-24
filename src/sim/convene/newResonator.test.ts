@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ResonatorPickRow } from "../weaponValue/selector";
-import { compareSentence, newResonatorFacts, newResonatorVerdict } from "./newResonator";
+import { compareSentence, isNewResonator, newResonatorFacts, newResonatorVerdict } from "./newResonator";
 
 const row = (over: Partial<ResonatorPickRow>): ResonatorPickRow => ({ key: "Lily", status: "new", setUp: false, sequence: null, dupe: null, uplift: null, newTeams: null, ran: null, note: null, ...over });
 const ran = { weapon: "Cadenza", refinement: 1, sequence: 0, approximated: true };
@@ -81,5 +81,12 @@ describe("several side by side", () => {
     expect(compareSentence([candidate("Lily", 330000, 0.01), candidate("Anna", 310000, 0.04)], name)).toBe("Lily would be in the strongest new team, 330,000 DPS. Anna would raise your best Aemeath team most, by 4.0%.");
     expect(compareSentence([candidate("Lily", 200000, 0), candidate("Anna", 210000, 0)], name)).toBe("Anna would be in the strongest new team, 210,000 DPS. None of them raises a best team you have today.");
     expect(compareSentence([row({ status: "no-teams" })], name)).toBe("wuwa_calc has no team with any of them that the rest of your account can field.");
+  });
+});
+
+describe("who can be asked about as one new copy", () => {
+  const row = (status: "not-owned" | "not-set-up" | "ok" | "maxed", kind: "resonator" | "weapon" = "resonator") => ({ status, characterKey: "Lucy", target: { kind } });
+  it("a resonator not on the account, and one only opened in the calculator; no one with a build, no weapon", () => {
+    expect([row("not-owned"), row("not-set-up"), row("ok"), row("maxed"), row("not-owned", "weapon"), row("not-set-up", "weapon")].map(isNewResonator)).toEqual([true, true, false, false, false, false]);
   });
 });

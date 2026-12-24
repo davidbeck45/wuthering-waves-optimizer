@@ -84,9 +84,10 @@
       </template>
     </EmptyState>
 
-    <div v-if="running" class="mb-4 rounded-box bg-base-200 p-3" role="status" data-test-convene-advisor-progress>
+    <WorkStatus :busy="running" busy-text="Scoring the banners on your builds" :done-text="error || noBanner ? '' : 'The banners are scored'" />
+    <div v-if="running" class="mb-4 rounded-box bg-base-200 p-3" data-test-convene-advisor-progress>
       <div class="flex items-center gap-2 text-sm"><span class="loading loading-spinner loading-sm text-primary"></span> Scoring {{ progress.label }} ({{ Math.min(progress.done + 1, progress.total) }}/{{ progress.total }}) on your builds…</div>
-      <progress class="progress progress-primary mt-2 w-full" :value="progress.done" :max="progress.total || 1"></progress>
+      <progress class="progress progress-primary mt-2 w-full" aria-label="Banners scored" :value="progress.done" :max="progress.total || 1"></progress>
     </div>
     <Notice v-if="error" tone="error" title="The banners could not be scored" :summary="error" role="alert" class="mb-4" />
 
@@ -226,10 +227,10 @@
             <template v-else-if="r.status === 'not-in-app'">The calculator doesn't have this item yet.</template>
             <template v-else>Couldn't score this one{{ r.note ? `: ${r.note}` : "" }}.</template>
           </p>
-          <!-- a featured resonator the account lacks: wuwa_calc can say what one copy would add (newResonator.ts) -->
+          <!-- a featured resonator the account lacks, or has only opened: wuwa_calc can say what one copy would add (newResonator.ts) -->
           <ConveneNewResonator
-            v-if="r.status === 'not-owned' && r.target.kind === 'resonator' && r.characterKey"
-            :character-key="r.characterKey"
+            v-if="isNewResonator(r)"
+            :character-key="r.characterKey!"
             :name="r.characterName ?? r.target.item.name" />
         </li>
       </ol>
@@ -261,6 +262,8 @@ import { useInventoryStore } from "../../../stores/inventory";
 import { useTeamRotationsStore } from "../../../stores/teamRotations";
 import { fmtDateTime } from "../../display/format";
 import { OWN_ENGINE, SCORE_AGAIN } from "../../display/terms";
+import WorkStatus from "../../display/WorkStatus.vue";
+import { onAccountAdopted } from "../../storage/crossTabSync";
 import { useBeta } from "../../beta/useBeta";
 import EmptyState from "../../ui/EmptyState.vue";
 import Fold from "../../ui/Fold.vue";
@@ -270,6 +273,7 @@ import { adviceKey, adviceLines, poolPityNow, readSavedAdvice, writeSavedAdvice 
 import { refinementOf, sequenceOf } from "../../myRankings/rankRoster";
 import { scoreAdvisorTargets } from "../advisorEngine";
 import { adviceSummary, advisorTargets, chanceWithin, damageText, featuredCost, gainDamageText, priceAdvice, shortRotation, stepTitle, supportNote, type AdviceDamage, type AdviceRow, type AdviceStep, type AdviceTarget, type PoolPityInput } from "../advisor";
+import { isNewResonator } from "../newResonator";
 import { poolOf } from "../pools";
 import type { ConveneTab, ManualPity } from "../prefs";
 import ConveneItemIcon from "./ConveneItemIcon.vue";
@@ -343,7 +347,7 @@ function clearPity(type: number): void {
 }
 
 /** the plan's pulls and day: every row's chance stands on them */
-const { pullsFor, end: planEnd, offsetHours } = usePullPlan(targets);
+const { plan, have, astriteFor, pullsFor, end: planEnd, offsetHours } = usePullPlan(targets);
 const reachDay = (t: AdviceTarget): string => fmtServerTime(Math.min(t.endMs, planEnd.value.endMs), offsetHours.value, { time: false });
 
 // ── scoring (main thread, yielding — the same pieces /my-rankings runs) ──
@@ -382,6 +386,7 @@ async function score(force = false): Promise<void> {
   }
   const key = accountKey();
   const id = ++runId;
+  running.value = false; // a run before this one no longer answers: the two ways out below would leave it counting
   if (!force) {
     if (shownKey === key && damage.value.length) return;
     const hit = await readSavedAdvice(key);
@@ -424,6 +429,10 @@ watch(
   () => targets.value.map((t) => t.id).join("|"),
   () => void score(),
 );
+// another tab changed the account: the answer, "scored on your builds as they are now", follows it
+onAccountAdopted(() => {
+  if (accountKey() !== shownKey) void score();
+});
 
 const rows = computed<AdviceRow[]>(() =>
   damage.value.length ? priceAdvice(targets.value, damage.value, { pity: pityByPool.value, pullsFor }) : [],
@@ -432,7 +441,7 @@ const summary = computed(() => adviceSummary(rows.value));
 
 // ── the featured resonators the account lacks, side by side (beta) ──
 const compareOn = useBeta("compareNew");
-const newRows = computed(() => rows.value.filter((r) => r.status === "not-owned" && r.target.kind === "resonator" && r.characterKey));
+const newRows = computed(() => rows.value.filter(isNewResonator));
 const newKeys = computed(() => [...new Set(newRows.value.map((r) => r.characterKey!))].sort());
 function costOf(key: string): string | null {
   const target = newRows.value.find((r) => r.characterKey === key)?.target;
@@ -493,9 +502,21 @@ function simulate(r: AdviceRow, step: AdviceStep): void {
   if (r.target.kind === "weapon" && r.characterKey && chars[r.characterKey]?.weapon === r.target.item.key) owned = refinementOf(chars[r.characterKey]) - 1;
   const targetIndex = Math.min(mode === "character" ? 6 : 5, owned + step.copies);
   const what = r.target.kind === "weapon" ? `${r.target.item.name} R${targetIndex + 1}` : `${r.characterName} S${targetIndex}`;
+  // the same Astrite and Tides the row's chance stands on, each named: the simulator then says that chance too
+  const astrite = astriteFor(r.target);
+  const tides = r.target.kind === "weapon" ? plan.value.forging : plan.value.radiant;
+  const toCome = astrite - have.value;
+  const parts = [
+    ...(have.value ? [`${fmtInt(have.value)} Astrite and Lunite you have`] : []),
+    ...(toCome > 0 ? [`${fmtInt(toCome)} Astrite to come by ${reachDay(r.target)}`] : []),
+    ...(tides ? [`${fmtInt(tides)} ${r.target.kind === "weapon" ? "Forging" : "Radiant"} ${tides === 1 ? "Tide" : "Tides"}`] : []),
+  ];
+  const counted = parts.length ? `Taken over from the Advisor: ${parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0]}.` : "Add your Astrite to see the chance.";
   emit("prefill", {
     prefill: { mode, startingPity: state.pity, guaranteedNextFeatured: mode === "character" && state.guaranteed, currentOwnedIndex: owned, targetIndex },
-    note: `The simulator now aims for ${what} from pity ${state.pity}${mode === "character" ? (state.guaranteed ? " with the guarantee" : " on a 50/50") : ""}. Add your Astrite to see the chance.`,
+    note: `The simulator now aims for ${what} from pity ${state.pity}${mode === "character" ? (state.guaranteed ? " with the guarantee" : " on a 50/50") : ""}.`,
+    counted,
+    amounts: { astrite, wishes: tides },
   });
 }
 
