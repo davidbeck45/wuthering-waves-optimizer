@@ -246,6 +246,10 @@ const leadStyle = computed(() => {
   gap: 0.5rem;
   padding-bottom: 0.4rem;
 }
+/* a sentence here, not a team's name: at 360 px and 130 % text it ran past the card's padding, up to the edge */
+.acc-hero__none .acc-hero__name {
+  white-space: normal;
+}
 @media (max-width: 767px) {
   .acc-hero {
     gap: 0.35rem;

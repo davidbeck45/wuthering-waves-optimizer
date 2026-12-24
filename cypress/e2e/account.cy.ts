@@ -4,9 +4,10 @@
 // (Cartethyia + Ciaccona + Chisa) is fieldable and every investment carries a team figure.
 import { configOptimizer } from "./calculator/data/Cartethyia/data";
 
-function seed(options: { empty?: boolean; fontScale?: number } = {}) {
+function seed(options: { empty?: boolean; alone?: boolean; fontScale?: number } = {}) {
   const character = JSON.parse(configOptimizer.data.character);
-  if (!options.empty) {
+  // `alone`: one resonator set up, so no team of three
+  if (!options.empty && !options.alone) {
     character.characters.Ciaccona = { weapon: "WoodlandAria" };
     character.characters.Chisa = { weapon: "Kumokiri", weapons: { Kumokiri: { refinement: "5" } } };
   }
@@ -148,6 +149,18 @@ describe("my account", () => {
     cy.location("pathname").should("eq", "/");
     cy.window().then((win) => {
       expect(JSON.parse(win.localStorage.getItem("character") ?? "{}").activeCharacter).to.eq("Cartethyia");
+    });
+  });
+
+  it("no team of three set-up resonators: the card's title stays inside it on a small phone, and Team rankings is one press away", () => {
+    cy.viewport(360, 780);
+    cy.visit("/account", seed({ alone: true, fontScale: 1.3 }));
+    cy.get("[data-test-account-hero-none-rankings]", { timeout: 120000 }).should("have.attr", "href").and("match", /^\/rankings#/);
+    cy.get('[data-test-account-kpi="teams"]').should("contain.text", "0").find("a").should("have.attr", "href").and("match", /^\/rankings#/);
+    cy.get(".acc-hero__none").should(($box) => {
+      const range = $box[0]!.ownerDocument.createRange();
+      range.selectNodeContents($box.find(".acc-hero__name")[0]!);
+      expect(range.getBoundingClientRect().right, "title's right edge").to.be.at.most($box[0]!.getBoundingClientRect().right + 0.5);
     });
   });
 
