@@ -953,7 +953,7 @@ html[data-theme-style="light"] .command-bar .text-amber-400 {
       passiveRank.ts hands the ranges to the browser's highlight registry, so no text node is touched. */
 ::highlight(plus-rank) {
   color: oklch(var(--bc));
-  background-color: oklch(var(--p) / 0.35);
+  background-color: oklch(var(--p) / 0.25); /* 0.35 left dark at 4.1 : 1 */
 }
 
 /* 32. The optimizer's echo sets (batch 36, calc-07): 32 icons and no name, eight rows on a phone. The chosen ones say theirs beside
