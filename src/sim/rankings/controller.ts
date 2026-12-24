@@ -1233,20 +1233,30 @@ function weaponPass(): void {
   const tracks = tracksOf(grid);
   const heads = [...(grid.querySelector(".trow.thead")?.children ?? [])];
   if (tracks.length !== heads.length) return; // a table half drawn
-  const wide = tracks.map((t, i) => (heads[i]!.classList.contains("slothead") ? nameTrack : t)).join(" ");
-  css += `@media (min-width:768px){.skittle-root:not(.wt-riley-pages) .tclayout.stack .tgrid{grid-template-columns:${wide} !important}}`;
+  // a phone has the cards in the table's place: the widths move with every list, and each change had his fitSide() lay out
+  // the hidden table once more, a second of a slow phone at every press on "My account" / "Riley's tiers"
+  const phone = !!phoneMedia?.matches;
+  if (!phone) {
+    const wide = tracks.map((t, i) => (heads[i]!.classList.contains("slothead") ? nameTrack : t)).join(" ");
+    css += `@media (min-width:768px){.skittle-root:not(.wt-riley-pages) .tclayout.stack .tgrid{grid-template-columns:${wide} !important}}`;
+  }
   foldStyle ??= document.head.appendChild(Object.assign(document.createElement("style"), { id: "wt-table-columns" }));
-  ruledColumns = tracks.length;
+  ruledColumns = phone ? 0 : tracks.length;
   if (foldStyle.textContent === css) return;
   foldStyle.textContent = css;
   // his fitSide() measures the table again
-  queueMicrotask(() => window.dispatchEvent(new Event("resize")));
+  if (!phone) queueMicrotask(() => window.dispatchEvent(new Event("resize")));
 }
+let drawnMine = false;
 /** His table, drawn. Where a filter or a compare gave it other columns than the rule in place was written for, once more
  *  without that rule, from the same place in the list. */
 function drawTable(): void {
-  const { table } = mods!;
+  const { table, model } = mods!;
   const top: number = app.querySelector(".tgrid") ? (app.querySelector("main")?.scrollTop ?? 0) : (table.tableScrollTop ?? 0);
+  // My account opens its Personal columns, a tier has none: known before the draw, so the switch draws once, not twice
+  const mine = model.filters.cost === "mine";
+  if (drawnMine !== mine) dropColumnRule();
+  drawnMine = mine;
   table.renderComparison();
   const grid = app.querySelector<HTMLElement>(".tgrid");
   if (!ruledColumns || !grid || tracksOf(grid).length === ruledColumns) return;

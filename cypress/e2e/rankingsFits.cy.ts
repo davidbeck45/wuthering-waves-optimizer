@@ -231,4 +231,25 @@ describe("Team rankings on a page the table is too wide for", () => {
       onScreen();
     }
   });
+
+  // batch 36: the widths of the hidden table's columns were written on a phone too, moved with every list, and each change
+  // sent a `resize` after which Riley's table was laid out once more: a second of a slow phone at every press
+  it("on a phone, My account and Riley's tiers change places without measuring the hidden table again", () => {
+    cy.viewport(412, 915);
+    open();
+    const listed = (): void => {
+      cy.get(".skittle-root:not(.wt-sofar) #loading", { timeout: 180000 }).should("have.attr", "hidden");
+      cy.get("[data-test-rankings-card]", { timeout: 60000 }).should("have.length.greaterThan", 3);
+    };
+    listed();
+    const heard = { n: 0 };
+    cy.window().then((win) => win.addEventListener("resize", () => (heard.n += 1)));
+    cy.get("[data-test-rankings-riley]").click();
+    cy.location("hash", { timeout: 60000 }).should("not.include", "tc=mine");
+    listed();
+    cy.get("[data-test-rankings-mine]").click();
+    cy.location("hash", { timeout: 60000 }).should("include", "tc=mine");
+    listed();
+    cy.wrap(heard).should("deep.equal", { n: 0 });
+  });
 });
