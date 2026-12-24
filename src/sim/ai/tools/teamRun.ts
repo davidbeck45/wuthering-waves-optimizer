@@ -7,6 +7,7 @@ import { chipText } from "../../rotation/exportText";
 import { extractRotation, type Visit } from "../../rotation/extract";
 import { rotationPath } from "../../rotation/hash";
 import { plansForTeam, type RileySource } from "../../buildTeam/plans";
+import { wornOffLines } from "../../engine/wornWords";
 import { constraintsOf, DEFAULT_OPTIONS, filterPool, shortfallOf } from "../../buildTeam/constraints";
 import { LAYOUT_COSTS, type MemberPlan } from "../../buildTeam/rileyPlan";
 import { showNeed } from "../../energy/energyNeed";
@@ -78,6 +79,7 @@ export const teamRotationTool = defineTool<{ team: string }>({
         gear: `S${m.sequence} · ${m.weapon} R${m.refinement} · ${m.echo}`,
         dpsSharePct: round(m.share * 100, 1),
         ...(m.owned ? {} : { notOnAccount: true }),
+        ...(solve.worn.off[i]?.length ? { notAsWorn: wornOffLines([{ appKey: m.appKey, off: solve.worn.off[i] }])[0]!.text } : {}),
       })),
       // Riley scores a Tune Break slot beside the members: its share, so the members' shares and it add up to 100
       ...(shareRest(run).length ? { notMembers: shareRest(run).map((r) => ({ source: r.name, dpsSharePct: round(r.share * 100, 1) })) } : {}),
