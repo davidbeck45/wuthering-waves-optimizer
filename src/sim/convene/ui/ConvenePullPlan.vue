@@ -3,10 +3,6 @@
     <h2 id="pull-plan" class="plan__head" data-test-convene-plan-answer>
       About <b class="plus-num" data-test-convene-plan-pulls>{{ fmtInt(pulls) }}</b> {{ pulls === 1 ? "pull" : "pulls" }} by {{ endDay }}
     </h2>
-    <p class="plan__sum" data-test-convene-plan-sum>
-      {{ sumText }}<template v-if="tidesText">, plus {{ tidesText }}</template>. {{ endText }}
-    </p>
-
     <div class="plan__have">
       <label class="plan__field plan__field--wide">
         <span>Astrite + Lunite</span>
@@ -21,6 +17,11 @@
         <input type="number" inputmode="numeric" min="0" class="input input-bordered input-sm plus-num" placeholder="0" :value="shown('forging', plan.forging)" data-test-convene-plan-forging @input="type('forging', $event)" @change="leave('forging', $event)" @blur="leave('forging', $event)" />
       </label>
     </div>
+
+    <!-- under the fields: it grows by a line with the first amount, and pushed the field away from the finger typing in it -->
+    <p class="plan__sum" data-test-convene-plan-sum>
+      {{ sumText }}<template v-if="tidesText">, plus {{ tidesText }}</template>. {{ endText }}
+    </p>
 
     <div class="plan__by">
       <SegControl v-model="by" label="Save until" :options="byOptions" data-test-convene-plan-by />
@@ -260,9 +261,6 @@ async function remove(i: number): Promise<void> {
   font-size: 1.25rem;
   font-weight: 700;
   line-height: 1.25;
-}
-.plan__sum {
-  margin-top: -0.35rem;
 }
 .plan__sum,
 .plan__note,
