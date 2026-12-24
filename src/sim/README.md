@@ -8362,6 +8362,19 @@ same title: a test says so.
 - Known: at High investment one team can read two figures by the way it was reached (12,490,745 opened directly, 12,493,009 after the standard
   list), and Roster value at My account 271,908 instead of 271,919 after Team rankings was open. Both were so before this batch.
 
+### Team rankings on a page too narrow for its table — `rankings/tableFit.ts`, `rankings/controller.ts` (`fitPass`)
+
+At My account Riley's team table opens its three Personal columns by itself and is 1,156 px wide. A tablet held upright, half a desktop's screen and the
+page beside the docked assistant have less, so the team's damage was cut at the page's edge and the way into a team stood outside it. Three steps, each
+only as far as it has to go: the Personal columns shut, "view rotation" becomes its arrow at the page's edge (`.wt-short-way`), and the three names share
+what is left before the damage. `tableFit.ts` decides from widths alone, the controller measures. What the reader opened stays open: a press on a Slot
+heading holds the columns, and a compare is read by the Personal figure. With room again all of it comes back.
+
+- **Measured when the width, the columns or the list change**, not at every draw: a solve draws the table many times a second.
+- **The page's width can change without the window's**, when the Ask panel docks. Riley's table listens to the window, so `watchWidth` tells it.
+- It leans on `mods.table.personalOpen`, `renderComparison()` and the classes `.slothead .dprhead .huehead .pinhead .gotodetail .tclayout.stack`.
+- A phone (under 768 px) has the cards; from 1,280 px nothing changes. Spec: `rankingsFits.cy.ts`.
+
 ### Echo Lab in six views — `echoLab/EchoLabView.vue`, `EchoLabTabs.vue`, `echoLabView.ts`, `useTunerBudget.ts`
 
 The eight `?tab=` ids stay as addresses; `EchoLabTabs.vue` maps them to six views (plan and tune are **Level next**, transducers and reroll are
@@ -8504,14 +8517,50 @@ changed; a browser without the registry shows it as before), `clampTexts.ts` fol
 `buildNote.ts` marks a build without a note. Hidden, not folded, because there is nothing for them to act on: Reset and Save on an empty echo slot,
 and the sort over a single rotation. Spec: `calculatorTabs.cy.ts`.
 
+### What a page costs while it works — `ui/hasStyle.test.ts`, `nav/navTucked.ts`, `ui/ui.css`, `phone.css` § 16
+
+A `:has()` on a box around the page (`<html>`, `<body>`, `#wt-app`, `.content`) whose rule styles something **further in** makes Chrome style that whole box
+again at every element the page adds or drops. Fifteen rules did, the oldest since 2026-11-23, and every gate was green: nothing looked wrong, each page
+was slow at everything. One button put in and taken out, middle value, phone size at this desktop's full speed (`b36/tmp/has/cost.sh`):
+
+| Page | Before | Now | | Page | Before | Now |
+|---|---|---|---|---|---|---|
+| `/rankings` | 97.4 ms | 2.0 ms | | `/account` | 27.5 ms | 1.0 ms |
+| `/inventory` | 61.6 ms | 1.7 ms | | `/` | 19.6 ms | 1.9 ms |
+| `/my-rankings` | 29.3 ms | 1.1 ms | | `/tier-list` | 8.1 ms | 0.9 ms |
+
+The other 23 pages: 3.7 to 22.5 ms before, 0.4 to 4.7 ms now; a desktop's width reads the same way. One echo edited in the calculator, at a quarter of the
+speed: 0.47 to 0.48 s before, 0.28 to 0.29 s now until the figure moves.
+
+- **Say it another way.** The phone's header and bar exist under 1,024 px in the v3 layout: `@media (max-width: 1023.98px) { html[data-ui="v3"] … }`.
+  A state is a class a Tools+ component puts on `<html>`: `wt-nav-tucked` (`navTucked.ts`, watches one attribute of Ryan's bar), `wt-ask-sheet`
+  (`AssistantPanel.vue`), `wt-ai-docked`. Setting one styles the page once, when the state changes.
+- **A `:has()` on the rule's own subject is cheap** (`html:has(.a)` with nothing after it, `.card:has(.x)`), and so is one on a small box.
+- `hasStyle.test.ts` refuses a new one ("is never hung on a box around the page to style something inside it").
+- Looks are unchanged: 145 views (29 pages at phone, tablet and desktop width, both layouts) compared box by box, none differs.
+
+### Which sequence a resonator is at — `account/sequence.ts`
+
+The app stores the buffs of a Resonance Chain, not a number, and five places of ours read the number off the keys, each in its own way. One reader now,
+built like the calculator's own track: Mortefi's and Danjin's Sequence 5 are numbered in their own way (both read S4), and a kit with two stances has some
+buffs once for each, of which the track switches only those of the stance in play. Aemeath lowered to S1 therefore read as S6 on every page: 363,552 DPS
+where S1 makes 170,871. `sequence.test.ts` presses every level of every resonator in every stance, as the track does.
+
+### A page that opens on a team starts at its top — `teamsScreen/teamScroll.ts`
+
+An open team is a query of the list's own page or a hash, and the router keeps the scroll on both: a team picked far down the list opened 1,345 px down on
+a phone. One marked line in `main.ts` asks `startsAtTop(to, from)`: from a list to a team, and to a page whose hash holds values, the page starts at its
+top. From one team to the next the place is kept, and Back has its saved position.
+
 ### Live team damage in the calculator (beta `liveLink`) — `liveLink/`
 
 `gear.ts` copies the open resonator's gear, says what an edit wrote and writes it back. `liveTeam.ts` runs one saved team before and after on wuwa_calc,
 through the same solve and the same `wornBestOf` as Energy check. `useLiveLink.ts` decides when to ask, which team, and what is said once. The
 comparison is with the gear that stood when the calculator opened the resonator. Nothing is stored. Three marked lines in `Calculator.vue`.
 
-- **Not for everyone yet:** while the line stands the calculator's own answer comes later (at a CPU slowed four times 0.94 to 1.16 s against 0.61 to
-  0.77 s; at full speed 0.19 against 0.15 s). It is layout work of the page, not the engine, and its cause was not found.
+- **Not for everyone yet:** the line adds a solve to every edit. The page under it had a cost of its own that the first measurements put down to
+  the line (0.94 to 1.16 s against 0.61 to 0.77 s at a CPU slowed four times): rules hung on boxes around the page, see "What a page costs while it
+  works". With those rules gone an edit takes 0.28 to 0.29 s there with the line and without a second's difference to feel.
 
 ### The three repositories as one — `engine/contract.test.ts`, `presets/data/checked.json`, `scripts/e2ePlusShards.ts`, wuwa-tools `scripts/repos.py`
 
