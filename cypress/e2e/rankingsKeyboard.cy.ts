@@ -65,7 +65,7 @@ describe("Riley's team table from the keyboard (rankings-01)", () => {
         $el[0]!.dispatchEvent(new ($el[0]!.ownerDocument.defaultView as Window & typeof globalThis).KeyboardEvent("keydown", { key: " ", bubbles: true }));
       });
       cy.get(`.skittle-root .tgrid .trow[data-team="${team}"] .c.pin.on`).should("exist");
-      cy.focused().should("have.class", "pin").and("have.attr", "aria-label", "Unpin this team");
+      cy.focused().should("have.class", "pin").and("have.attr", "aria-label").and("match", /^Unpin .+, .+, .+$/);
       cy.focused().closest(".trow").should("have.attr", "data-team", team);
     });
     cy.get(".skittle-root .tgrid .thead .slothead[data-slot=1]").then(($h) => {

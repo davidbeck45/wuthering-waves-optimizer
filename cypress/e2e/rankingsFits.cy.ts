@@ -178,6 +178,40 @@ describe("Team rankings on a page the table is too wide for", () => {
     nothingEmpty();
   });
 
+  // a long list drawn from what was solved before: the column rule of the table before stayed on, two teams stood on one
+  // line, a row measured 0 px, so all 332 were drawn, and the weapons far below opened three empty Weapon columns: the
+  // damage ended at 1,102 px of 820 (rankings/controller.ts `ruledColumns`). Two more resonators with a weapon Riley names
+  it("after a reload with a long list, and beside the assistant, only the rows around the screen are drawn and the damage stays", () => {
+    cy.viewport(820, 1180);
+    cy.visit("/rankings#tc=mine&own=0", {
+      onBeforeLoad(win: Window) {
+        const stored = JSON.parse(configOptimizer.data.character);
+        for (const [name, weapon] of [["Cartethyia", "RedSpring"], ["Phoebe", "Stringmaster"], ["Cantarella", "Stringmaster"]] as const) {
+          const worn = (stored.characters[name] ??= { echoes: { 0: {}, 1: {}, 2: {}, 3: {}, 4: {} }, mainEcho: { echo: null, rank: 5 } });
+          worn.weapon = weapon;
+          worn.weapons = { ...(worn.weapons ?? {}), [weapon]: { refinement: "1" } };
+        }
+        win.localStorage.setItem("character", JSON.stringify(stored));
+        win.localStorage.setItem("inventory", configOptimizer.data.inventory);
+      },
+    });
+    const whole = (): void => {
+      cy.get(".skittle-root:not(.wt-sofar) #loading", { timeout: 300000 }).should("have.attr", "hidden");
+      cy.get("#teamCount", { timeout: 60000 }).should(($c) => expect(parseInt($c.text()), "teams listed").to.be.greaterThan(200));
+      cy.get(row).should("have.length.within", 20, 150);
+      onScreen();
+      nothingEmpty();
+    };
+    whole();
+    cy.reload();
+    whole();
+    cy.viewport(1440, 900);
+    whole();
+    cy.get("[data-test-ai-open]:visible").first().click();
+    cy.get("html").should("have.class", "wt-ai-docked");
+    whole();
+  });
+
   // his scroll window keeps about a hundred rows; the whole list was drawn when the columns changed under a rule written
   // for the table before (rankings/controller.ts `ruledColumns`), two teams to a line, a weapon far below among them
   it("a column that opens or shuts draws the rows around the screen, not the whole list", () => {
