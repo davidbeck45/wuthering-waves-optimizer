@@ -4,7 +4,7 @@
 // Every "what does the next sequence give" on the site is this one build: My roster rankings, My account's plan, Weapon
 // value, the Pull advisor, a shared account's preview and Ask. The levels, the buffs of each and the realistic stacks
 // are the calculator's own (calculator/resonanceChainLevels.ts), so the pages and the calculator give one answer. Until
-// batch 36 only the first buff of a node was switched on, whatever the stance: Phrolova's S6 read as +24.5 % for +86.7 %.
+// batch 36 only the first buff of a node was switched on, whatever the stance: Cantarella's S6 read as +10.1 % for +30.0 %.
 import {
   applyToggleUpdates,
   groupChainBuffs,
@@ -31,6 +31,10 @@ export interface SequenceKit {
  *     off by hand below the target, and its damage would be counted as the new sequence's.
  *   - a gained buff with stacks gets the realistic ones. A press leaves them at 0, where the buff gives nothing. Stacks
  *     the player stored are kept, so a sequence lowered and raised again is the build it was.
+ *
+ * As on the calculator, two buffs of one node that the game never gives at once are both on when the kit does not name them
+ * as mutually exclusive. There is one: Phrolova's S6 counts Off-Field (+40 % taken) and On-Field (+60 % Havoc) together,
+ * +86.7 % on a build where one of them makes about +50 to +55 %.
  */
 export function atSequence<T extends Record<string, any>>(kit: SequenceKit | null | undefined, record: T, target: number): T {
   const now = sequenceOf(record);
