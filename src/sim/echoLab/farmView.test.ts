@@ -2,7 +2,7 @@
 // the words for a target. Only echoLabFarm.cy.ts reached these before (the critic's item 18).
 import { describe, expect, it } from "vitest";
 import type { FarmRow } from "./farmNext";
-import { blockedText, farmCharacters, filterFarmRows, sortFarmRows, speciesText, targetMainText, targetSetText, triesText, withTeamResult } from "./farmView";
+import { blockedText, farmCharacters, filterFarmRows, gainOf, namesText, sortFarmRows, speciesText, targetMainText, targetSetText, triesText, withTeamResult } from "./farmView";
 
 type Sortable = Pick<FarmRow, "key" | "expectedGain" | "team">;
 const team = (expectedGain: number) => ({ expectedGain }) as FarmRow["team"];
@@ -32,6 +32,12 @@ describe("sortFarmRows", () => {
     sortFarmRows(given);
     expect(keys(given)).toEqual(["low", "high"]);
   });
+});
+
+it("gainOf: the team's gain where it is worked out, a zero included, else the own one", () => {
+  expect(gainOf(row("a", 0.04, 0))).toBe(0);
+  expect(gainOf(row("a", 0.04))).toBe(0.04);
+  expect(gainOf(row("a", 0.04, 0.01), "own")).toBe(0.04);
 });
 
 describe("withTeamResult", () => {
@@ -101,6 +107,13 @@ describe("the words", () => {
     expect(speciesText(["A", "B", "C"])).toBe("A, B or C");
     expect(speciesText(["A", "B", "C", "D", "E"])).toBe("A, B, C or 2 more");
     expect(speciesText(["A", "B", "C"], 2)).toBe("A, B or 1 more");
+  });
+
+  it("names a few resonators and counts the rest", () => {
+    expect(namesText([])).toBe("");
+    expect(namesText(["Brant"])).toBe("Brant");
+    expect(namesText(["Brant", "Zani"])).toBe("Brant and Zani");
+    expect(namesText(["A", "B", "C", "D", "E"])).toBe("A, B, C and 2 more");
   });
 
   it("says why the swap rules close an alternative, and nothing for an open one", () => {

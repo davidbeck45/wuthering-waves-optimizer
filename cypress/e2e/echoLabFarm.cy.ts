@@ -78,7 +78,7 @@ describe("Echo Lab: Farm next", () => {
     cy.get("[data-test-echo-lab-farm-intro]").should("not.exist");
     cy.get("[data-test-echo-lab-info=farm]").click();
     cy.get("[data-test-echo-lab-farm-intro]").should("be.visible").and("contain.text", "a new echo at +25");
-    cy.get("[data-test-echo-lab-farm-odds]").should("contain.text", "drop odds are not modelled");
+    cy.get("[data-test-echo-lab-farm-odds]").should("contain.text", "How often one does stands under it");
     cy.get('[data-test-info-pop-panel="echo-lab-farm"] [data-test-info-pop-close]').click();
     cy.get("[data-test-echo-lab-farm-try]").should("contain.text", "50 Tuners");
     cy.get('[data-test-echo-lab-tab="farm"]').should("contain.text", "15");
@@ -89,6 +89,14 @@ describe("Echo Lab: Farm next", () => {
     cy.get("@first").find("[data-test-echo-lab-farm-first]").should("contain.text", "Farm first");
     cy.get("@first").find("[data-test-echo-lab-farm-main]").invoke("text").should("match", /^Cost 1 · (HP|ATK|DEF) %$/);
     cy.get("@first").find("[data-test-echo-lab-farm-set]").should("contain.text", "Windward Pilgrimage");
+    // where it drops, and how often with this main stat
+    cy.get("@first").find("[data-test-echo-lab-farm-where]").should("have.text", "Mournfell Canyon Tacet Field · 60 Waveplates a claim");
+    cy.get("@first").find("[data-test-echo-lab-farm-share]").should("have.text", "About 1 Cost 1 echo in 3 has this main stat");
+    // by place: one closed line that names the first row's field; open, at most five
+    cy.get("[data-test-echo-lab-farm-places]").should("not.have.attr", "open");
+    cy.get("[data-test-echo-lab-farm-places] summary").should("contain.text", "first: Mournfell Canyon").click();
+    cy.get("[data-test-echo-lab-farm-place]").should("be.visible").and("have.length.within", 1, 5).first().should("have.attr", "data-test-echo-lab-farm-place", "Mournfell Canyon").and("contain.text", "Cartethyia");
+    cy.get("[data-test-echo-lab-farm-source]").find("a").should("have.length", 2);
     cy.get("@first").find("[data-test-echo-lab-farm-team-gain]").invoke("text").should("match", /^\+\d+\.\d\d%$/);
     cy.get("@first").find("[data-test-echo-lab-farm-gain]").invoke("text").should("match", /^\+\d+\.\d\d%$/);
     cy.get("@first").find("[data-test-echo-lab-farm-chance]").invoke("text").should("match", /^(\d+%|over 99%|100%)$/);
@@ -192,6 +200,8 @@ describe("Echo Lab: Farm next", () => {
       // the tab's content starts on the first screen: no tiles above it on a view that is not the verdicts
       cy.get("[data-test-echo-lab-kpis]").should("not.exist");
       cy.get("[data-test-echo-lab-view]").should(($v) => expect($v[0].getBoundingClientRect().bottom + ($v[0].ownerDocument.defaultView?.scrollY ?? 0), "the select's bottom").to.be.lessThan(450));
+      cy.get("[data-test-echo-lab-farm-places] summary").click();
+      cy.get("[data-test-echo-lab-farm-place]").first().should("be.visible");
       // one stat a line: the caption on the left, the number on the right
       cy.get("[data-test-echo-lab-farm-row]").first().find("[data-test-echo-lab-farm-gain]").then(($n) => {
         const card = $n[0].closest("[data-test-echo-lab-farm-row]")!.getBoundingClientRect();

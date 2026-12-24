@@ -4,7 +4,7 @@
       <h2 class="text-base font-semibold">Farm next</h2>
       <EchoLabPopover id="farm" label="How Farm next is worked out" align="left">
         <p data-test-echo-lab-farm-intro>What a new echo at +25 would add to each slot, against the one worn there now.</p>
-        <p data-test-echo-lab-farm-odds>Main-stat drop odds are not modelled: each figure is for an echo that drops with the main stat shown.</p>
+        <p data-test-echo-lab-farm-odds>Each gain is for an echo that drops with the main stat shown. How often one does stands under it, from {{ fmtInt(MAIN_STATS_SOURCE.logged) }} echoes players logged in 2025; how many of a claim's echoes are Cost 3 or Cost 1 nobody has published, so there is no number of days.</p>
         <p>For every slot of each built resonator (a weapon and five echoes), every echo the slot could take is tried: the slot's cost, another copy of the main echo in the main slot, a Sonata that keeps every set bonus the build has, and each main stat that cost can roll. The calculator scores each one on the resonator's best rotation.</p>
         <p>The best one is then rolled out as a new echo levelled to +25: each of the 13 substats at every value it can roll is scored exactly on that echo, and five lines are put together over 20,000 seeded tries.</p>
         <p><b>Own gain</b> and <b>team gain</b> count a try only when the new echo beats the one there now. The team figure re-scores the resonator's strongest team you can field, as My account does.</p>
@@ -59,12 +59,9 @@
           </div>
         </div>
       </div>
-      <p class="text-sm" data-test-echo-lab-farm-try>
-        One try, a new 5★ echo levelled from +0 to +25, costs <b>{{ tryCost.tuners }} Tuners</b>, {{ compact(tryCost.exp) }} Echo EXP and {{ compact(tryCost.shellCredits) }} Shell Credits (the game's levelling table).
-      </p>
-      <p class="text-xs text-base-content/75" data-test-echo-lab-farm-meta>
-        {{ result.rows.length }} slots of {{ characters.length }} resonators ·
-        {{ sortBy === "team" ? "team gain first, then the slots without a team figure by their own gain" : "own gain on each resonator's best rotation" }}
+      <EchoLabFarmPlaces v-if="places.length" :places="places" :by="sortBy" />
+      <p class="text-xs text-base-content/75" data-test-echo-lab-farm-try>
+        One try is a new 5★ echo levelled to +25: <b>{{ tryCost.tuners }} Tuners</b>, {{ compact(tryCost.exp) }} Echo EXP and {{ compact(tryCost.shellCredits) }} Shell Credits.
       </p>
 
       <ol class="grid grid-cols-1 items-start gap-2 lg:grid-cols-2" data-test-echo-lab-farm-rows>
@@ -96,6 +93,9 @@
               <div v-if="!row.target.anySet && row.target.species.length" class="text-xs text-base-content/75">
                 {{ row.slot === 0 ? "Another copy of" : "Echoes:" }} {{ speciesText(row.target.species.map(echoName)) }}
               </div>
+              <!-- a Cost 4 echo comes from its boss -->
+              <div v-if="row.target.cost !== 4 && !row.target.anySet && whereText(row.target.set)" class="mt-1 text-sm font-medium" data-test-echo-lab-farm-where>{{ whereText(row.target.set) }}</div>
+              <div v-if="mainShareText(row.target.cost, row.target.main)" class="text-xs text-base-content/75" data-test-echo-lab-farm-share>{{ mainShareText(row.target.cost, row.target.main) }}</div>
               <div class="mt-1 text-xs text-base-content/75" data-test-echo-lab-farm-now>
                 In the slot now: {{ echoName(row.current.echo) }} · {{ mainLabel(row.current.main) }}<template v-if="!row.sameAsCurrent"> · {{ setLabel(row.current.set) }}</template>
                 <template v-if="row.current.lines < 5"> ({{ row.current.lines }} of 5 lines)</template>
@@ -198,6 +198,9 @@
       <div v-if="sorted.length > shown.length" class="flex justify-center">
         <button type="button" class="btn btn-sm" data-test-echo-lab-farm-more @click="limit += PAGE">Show {{ Math.min(PAGE, sorted.length - shown.length) }} more of {{ sorted.length - shown.length }}</button>
       </div>
+      <p class="text-xs text-base-content/75" data-test-echo-lab-farm-source>
+        Places: <a :href="PLACES_SOURCE.url" target="_blank" rel="noopener noreferrer" class="plus-link">{{ PLACES_SOURCE.name }}</a>, read {{ fmtDate(PLACES_SOURCE.date) }}. Main stats: {{ fmtInt(MAIN_STATS_SOURCE.logged) }} echoes players logged in 2025 (<a :href="MAIN_STATS_SOURCE.url" target="_blank" rel="noopener noreferrer" class="plus-link">{{ MAIN_STATS_SOURCE.name }}</a>).
+      </p>
       <p v-if="result.skipped.length" class="text-xs text-base-content/75" data-test-echo-lab-farm-skipped>
         Left out: <span v-for="(s, i) in result.skipped" :key="`${s.characterId}|${s.slot}`">{{ characterName(s.characterId) }} {{ slotLabel(s.slot).toLowerCase() }} ({{ s.reason }}){{ i < result.skipped.length - 1 ? ", " : "" }}</span>
       </p>
@@ -214,9 +217,13 @@ import { TRY_AGAIN } from "../display/terms";
 import type { JobStatus } from "./useEchoLab";
 import { rotationTitle } from "../anatomy/anatomyView";
 import { teamTitle } from "../display/teamName";
+import { fmtDate } from "../display/format";
+import EchoLabFarmPlaces from "./EchoLabFarmPlaces.vue";
 import EchoLabPopover from "./EchoLabPopover.vue";
+import { MAIN_STATS_SOURCE, PLACES_SOURCE, mainShareText, whereText } from "./echoSources";
+import { placesFor } from "./farmFields";
 import WorkFailed from "../ui/WorkFailed.vue";
-import { characterName, compact, echoName, mainLabel, pct, phaseLabel, portrait, progressName, setIcon, setLabel, signedPct, slotLabel } from "./echoLabView";
+import { characterName, compact, echoName, fmtInt, mainLabel, pct, phaseLabel, portrait, progressName, setIcon, setLabel, signedPct, slotLabel } from "./echoLabView";
 import type { FarmAlternative, FarmNextResult, FarmRow, FarmTeamResult } from "./farmNext";
 import { FARM_ASSUMPTIONS, blockedText, farmCharacters, filterFarmRows, sortFarmRows, speciesText, targetMainText, targetSetText, triesText, withTeamResult, type FarmSort } from "./farmView";
 
@@ -258,6 +265,8 @@ const rows = computed((): FarmRow[] =>
 const characters = computed(() => farmCharacters(rows.value, characterName));
 const sorted = computed(() => sortFarmRows(filterFarmRows(rows.value, characterFilter.value), sortBy.value));
 const shown = computed(() => sorted.value.slice(0, limit.value));
+const PLACES = 5;
+const places = computed(() => placesFor(sorted.value, sortBy.value).slice(0, PLACES));
 const firstWithoutTeam = computed(() => shown.value.findIndex((r) => !r.team));
 
 function teamState(row: FarmRow): "running" | null {

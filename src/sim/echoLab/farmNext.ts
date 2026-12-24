@@ -17,8 +17,7 @@
 //      once, then five distinct lines drawn uniformly at Kuro's tier odds and put together by the line model
 //      (lineModel.ts, the re-roll advisor's and the Tuner plan's too), against the slot's echo as it is. One line is
 //      enumerated exactly; five are read over seeded samples.
-// Main-stat drop odds are not modelled (no released source gives them per cost): every figure is for an echo that
-// drops with this main stat. Pure/async, worker-safe.
+// Every figure is for an echo that drops with this main stat; how often one does is not in the gain (echoSources.ts). Pure/async, worker-safe.
 import { mainEchoesData } from "../../echoes/index";
 import type { EchoResources } from "../../echoes/levelingCost";
 import { getSetBonusEffects } from "../../echoes/sets";

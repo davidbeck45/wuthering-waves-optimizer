@@ -6,7 +6,7 @@ import { mainLabel, setLabel } from "./echoLabView";
 import { LINE_MODEL_NOTE } from "./lineModelNote";
 
 export const FARM_ASSUMPTIONS = [
-  "Main-stat drop odds are not modelled: no released source gives them per cost. Every figure is for an echo that drops with the main stat named.",
+  "Every gain is for an echo that drops with the main stat named; how often one does stands beside it and is not in the gain.",
   "A fresh echo is a 5★ copy levelled to +25: five substat lines, five different types drawn uniformly from all thirteen (the game does not publish type odds), each at Kuro's published tier odds.",
   LINE_MODEL_NOTE,
   "You keep the new echo only when it beats the one there now; the Tuners and EXP of a try are spent either way, and feeding a failed try back (75% of its EXP, 30% of its Tuners) is not counted.",
@@ -15,6 +15,9 @@ export const FARM_ASSUMPTIONS = [
 ] as const;
 
 export type FarmSort = "team" | "own";
+
+/** What a try adds, as far as it is known: to the team where that is worked out, else (or by own gain) to the resonator. */
+export const gainOf = (row: Pick<FarmRow, "expectedGain" | "team">, by: FarmSort = "team"): number => (by === "team" && row.team ? row.team.expectedGain : row.expectedGain);
 
 /** Rows best first: by team gain where there is one, then the rest by own gain (ties by key, so the order never jitters). */
 export function sortFarmRows<T extends Pick<FarmRow, "key" | "expectedGain" | "team">>(rows: readonly T[], by: FarmSort = "team"): T[] {
@@ -74,6 +77,13 @@ export function speciesText(names: readonly string[], max = 3): string {
   if (!names.length) return "";
   if (names.length <= max) return names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} or ${names[names.length - 1]}`;
   return `${names.slice(0, max).join(", ")} or ${names.length - max} more`;
+}
+
+/** "Brant", "Brant and Zani", "Brant, Zani, Chisa and 2 more" */
+export function namesText(names: readonly string[], max = 3): string {
+  const rest = names.length - max;
+  const said = rest > 0 ? [...names.slice(0, max), `${rest} more`] : names;
+  return said.length > 1 ? `${said.slice(0, -1).join(", ")} and ${said[said.length - 1]}` : (said[0] ?? "");
 }
 
 /** Why the swap rules close an alternative, in words. */
