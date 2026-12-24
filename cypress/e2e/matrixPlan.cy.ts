@@ -317,6 +317,8 @@ describe("Matrix plan (/matrix)", () => {
     cy.get("[data-test-matrix-new-rules]").should("not.have.attr", "open");
     cy.get("[data-test-matrix-new-rules] > summary").click();
     cy.get("[data-test-matrix-new-rules]").should("contain.text", "count the enemy waves you defeat").and("contain.text", "56,000 points");
+    // no plan, no "Vigor left" list to point at
+    cy.get("[data-test-matrix-new-rules]").should("not.contain.text", "Vigor left");
     cy.get("[data-test-matrix-new-rules] a").should("be.visible").and("have.attr", "href", "https://wutheringwaves.kurogames.com/en/main/news/detail/5956");
   });
 
