@@ -149,7 +149,7 @@ describe("the 'I re-rolled this' sheet", () => {
     expect(w.find("[data-test-rlog-cost]").text()).toContain("4 lines locked: 3 Transducers");
     expect(w.find("[data-test-rlog-keep='4']").attributes("disabled")).toBeDefined();
     await w.find("[data-test-rlog-keep='1']").trigger("click");
-    expect(w.find("[data-test-rlog-cost]").text()).toContain("3 lines kept: 2 Transducers");
+    expect(w.find("[data-test-rlog-cost]").text()).toContain("3 lines locked: 2 Transducers");
     w.unmount();
   });
 
