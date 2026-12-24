@@ -289,7 +289,9 @@ ran is run traced on the spot). The report lists per team the moved actions (a t
 enemy settings that moved, and **which member's next sequence switches their loop** ("Denia S0 → S3"). Teams the
 player named are left alone and listed as such. On David's export (2026-09-14 evening): 33 teams → 30 updated,
 1 unchanged, 2 left alone; 17 teams got enemy settings, 8 carry a loop-change hint. Since 2026-10-31 it asks first
-(a confirm naming the teams it will rewrite) and keeps an Undo for the last sync (`syncUndo.ts`, below).
+(a confirm naming the teams it will rewrite) and keeps an Undo for the last sync (`syncUndo.ts`, below). Since batch 36 the
+browser's half is `syncMyTeams.ts` (it asks with a tick per team, on any page) and `followTeams/runSync.ts`, no longer
+`controller.ts` `syncMyTeams()`; the section on batch 36 has them.
 
 **Headless:** `npm run cli -- sync-teams [--out file] [--dry-run] [--subs standard|high|mine] [--rotations]`
 (`syncTeamsHeadless.ts` + `writeSyncedExport` in `cli/exportFile.ts`) does the same from the terminal in ~3 s and
@@ -842,7 +844,7 @@ panel are the next section.
 | `core.ts` | `createLabSession(account)` (plain `{ characters, echoes, equipped, teams }`; caches prepared characters, their best rotation, per-point prices and set deltas), `prepareCharacter`, `scoreBuild`, `swapInto`, `withSlotRecord`, the slot rules (`slotChecks` / `legalSlots`), `wornByIndex` (inventory `equipped` ∪ slot pointers, stale map entries flagged), the pacer (progress, cancel, yielding) |
 | `prescore.ts` | the cheap linear pre-score: the set-bonus change at that slot scored exactly once per distinct outcome + the stat change at the build's per-point values (finite differences through the engine; element / Healing main stats priced the same way). Partial echoes count their missing lines at expectation |
 | `bestOwner.ts` | `bestOwners(session, options)`: every inventory echo × every built character with five echoes; the top K (4) characters by pre-score are scored exactly in every slot the echo may go into. Per echo: owners best first (`gain`, `damageGain`, `erChange`, replaced echo), `upgradeFor`, `wornBy`, `blocked` counts, Tune-or-Feed for partial echoes, verdict + reason. Per character: upgrades available, the best one |
-| `echoPotential.ts` | "Tune or Feed?": the 5 − n lines still to roll, types uniform over the ones the echo lacks (stated in `assumptions`), values by Kuro's tier odds; exact enumeration up to the sample count (a 4-line echo: ≤ 72 outcomes), else seeded Monte Carlo (≥ 1000, memoised per distinct outcome). Output: current gain, P(beats the slot's echo), expected gain, p10/p50/p90, verdict tune / gamble / feed / done, cost labelled approx. |
+| `echoPotential.ts` | "Tune or Feed?": the 5 − n lines still to roll, types uniform over the ones the echo lacks (stated in `assumptions`), values by Kuro's tier odds; exact enumeration up to the sample count (a 4-line echo: ≤ 72 outcomes), else seeded Monte Carlo (≥ 1000, memoised per distinct outcome). Output: current gain, P(beats the slot's echo), expected gain, p10/p50/p90, verdict tune / gamble / feed / done (since batch 36 by the rule in `stopRule.ts`), cost labelled approx. |
 | `rerollAdvice.ts`, `lockSets.ts` | Transducer advice for an equipped 5-line echo. Since batch 7 (2026-11-26, its own section at the end of this file) every way to lock the echo is compared: the 31 lock sets, each read through one line model of the echo with no substats on top of the engine's own score of its kept lines; per line its worth (the engine's figure) against the average fresh line in its place → lock / re-roll, ranked; per number of kept lines the best set, with P(improve), the expected gain keeping the better lines, what a run of tries with the same locks reaches (`bestOf`), the best result possible (`top`) and Transducers per success; `allPlans` carries all 31. Lock costs 1/1/1/2/3 are the game's rule since version 3.1 (until batch 7 they were a guess marked "verify in game", and the plans took the lines in one greedy order, one plan per lock count, a single re-rolled line scored outcome by outcome through the engine). With `erNeed` (the character's need in their saved teams) every line set scores damage × (1 − ER deficit), and an Energy Regen line the build can't lose without falling under the need is locked (`erFloor`), ranked last and never in the recommended plan (2026-10-31); `keepUnknownEr` does the same for a character no need is known for |
 | `benchmarkScore.ts` | Fribbels-style damage benchmark: B = substats blanked (mains, sets, main echo kept), R = ChemX32 (5/5/2/2/2 median rolls over Crit Rate, Crit DMG and the three stats the engine values most **on B**, one median roll of each other stat — 24 of 25, as Riley's `shared/substats.ts` spends them), P = 25 best-tier rolls placed greedily where the engine gains most (≤ 5 per stat, one line per echo); score = (D−B)/(R−B) below R, 1 + (D−R)/(P−R) above, clamped 0–200 %. Returns all three spreads and yours |
 | `rolls.ts`, `fingerprint.ts` | the roll model (tier odds from `substatWeights.ts`'s `TIER_WEIGHTS`, now exported; subsets, exact outcomes, sampling) · cyrb53 account fingerprint, stable option keys, mulberry32 PRNG |
@@ -906,7 +908,7 @@ build" panel ("Engine view" until batch 31) that links into it. Works in v3 (def
 | `EchoLabVerdicts.vue` | **Inventory verdicts**: a dense CSS-grid table (echo picture with rarity ring, set icon, cost, main, substat chips coloured by worth on the reference build, best owner portrait + gain, "+N more", worn-by portraits with stale ones greyed, Keep / Spare / Feed chip + reason), sortable headers, verdict segment, cost segment, set / main / owner / worn selects, search, 60 rows a page; a row opens the exact per-owner scores and how many characters the slot rules blocked. The **feed list** groups the feed verdicts by Sonata · Cost · Main Stat (the game's own echo filter) with Copy list and "Show" per group. Below 1024 px the same markup becomes cards (two columns from 640 px); on a phone the owner and worn cells share the footer row (one grid area, start / end) so neither widens the verdict column |
 | `EchoLabTune.vue` | **Tune or Feed**: partly levelled echoes with their most promising owner and slot, chance to upgrade, expected gain, a p10–p90 band with median tick and the echo-as-is diamond on one shared axis, verdict, "to +25" tuner / EXP cost marked approx.; echoes nobody can slot listed apart |
 | `EchoLabReroll.vue` | **Re-roll advisor**: a character rail (a swipe strip below `lg`, the picked portrait kept in view), the five echoes with worth / fresh / Lock or Re-roll #n per line (icon-only chips on a phone), the recommended plan, all lock plans, "Transducer costs: verify in game"; one `reroll` job per echo, cancelled when another character is picked. **Re-roll first** marks the echo `pickRerollFirst` names, once every echo's advice is in |
-| `EchoLabBenchmark.vue` | **Build benchmark**: 0–200 % bars with the 100 % mark and B / R / P axis, score bands (low < 60, fair < 90, good < 120, great), a row opens yours / reference / perfect rolls per substat (every stat any of the three holds); the (i) explains B, R (Riley31415's ChemX32), P and the formula |
+| `EchoLabBenchmark.vue` | **Build benchmark** (since batch 36 damage on a bar with three marks, the score in the row's fold): 0–200 % bars with the 100 % mark and B / R / P axis, score bands (low < 60, fair < 90, good < 120, great), a row opens yours / reference / perfect rolls per substat (every stat any of the three holds); the (i) explains B, R (Riley31415's ChemX32), P and the formula |
 | `EchoLabEcho.vue`, `EchoLabPopover.vue`, `echoLabView.ts`, `echoLab.css` | the echo cell; an (i) button whose panel is a bottom sheet below 640 px; the pure view model (names, pictures, filters, sort, feed groups and their clipboard text, line colours, formatters); the shared chips, bars and table grid — DaisyUI tokens only, light themes darken state text |
 | `EchoLabEngineHook.vue` → `EchoLabEngineView.vue` | the calculator panel: upstream's `CalculatorEchoInsightsPanel.vue` renders the hook (one template line + its import) at the end of the Echo Insights details; the hook lazy-loads the panel: benchmark score + bar, the three substats one more roll is worth most on the best rotation, and the echo / line to re-roll first with its plan, "Echo Lab ›" to `/echo-lab?tab=reroll&character=<id>` |
 | `engineView.ts` | the panel's engine job: benchmark, `substatWeights`, `equippedSubstatWorth`, and (unless `reroll: false`) every full echo's advice picked with `pickRerollFirst`; `erNeeds` reaches the benchmark and the advice, so the panel and the tabs show one score (they read 140 % and 132 % for one build before 2026-10-31) |
@@ -1002,12 +1004,12 @@ worker entry: `pass.ts` gained `farmNext` and `farmTeam`).
 | the roll-out (`lineTable`, `lineModel`, `rollout`) | each of the 13 substats at every tier scored exactly on the candidate echo (its clone made once with `swapInto`, only the inventory record changes per line), then `draw` (5) distinct lines, types uniform, tiers by Kuro's odds, put together by the line model (next section): `ctx / base × factor − 1` against the build as it is. One line is enumerated exactly (96 outcomes); five are read over 20,000 seeded samples. Shortcuts that move no number (checked against every tier of every stat scored straight through the engine on all 115 of David's slots, verify 2026-11-02): substats with a per-point price of exactly 0 on the build (the pass's `perPointOf`, memoised) are only *likely* dead, so `confirmDead` scores their top tiers five lines at a time on the candidate echo and skips them only when that moves nothing (a price of 0 on the build alone was not enough: Shorekeeper's Energy Regen counts again once the echo that carried her past a threshold is gone, +0.06 points on one slot); a stat whose top tier scores the empty echo's score adds nothing at any tier (damage never falls as a stat grows); a stat whose lowest and highest tiers lie on one line through "no line" is read off the line (damage is linear in one stat, bent only by caps; on David's export only Crit Rate (17 times) and Energy Regen (11) bent, across 125 roll-outs). Every candidate's main stat is scored (main stats priced 0 no longer share one scoring, for the same reason). **Until the line model these lines were added up, which ran low**: a sum leaves out how lines multiply (Crit Rate × Crit DMG, ATK × DMG Bonus). Whole five-line echoes scored by the engine (verify 2026-11-04, David's export) came out higher on every top slot: a median of 13 % on the 30 best own rows (1,500 tries each, from +3 % to +39 %) and from +2 % to about +75 % on the 6 best team rows (800 tries each), with chances 0–3 points low, and the gap was widest where the gain was smallest. The next section measures the sum against what replaced it |
 | team figures | the /account rules (`createTeamScorer` from `account/investPlan.ts`): the character's strongest team you can field (every team candidate scored once per session, the rankings' own scorer), skipped with the reason when that team runs another saved build; otherwise the same line model with **every line a team re-score** (`scoreTeamCandidate`, team buffs from the real members per the page's switch) and the same seeded tries, so own and team read one set of outcomes. Team expected gain = E[max(0, team change)]. Up front only for the 8 most promising slots (own expected gain × the character's share of that team's damage: on David's export this picked 6 of the true top 8; all 105 team figures took 2,495 team runs, about 25 × the whole list), the rest **"Work it out"** per row (`farmTeam`, ~20 team runs) |
 | `farmView.ts` | pure, no engine imports: `FARM_ASSUMPTIONS`, `sortFarmRows` (team gain first, then the rows without a team figure by own gain; or own gain), `filterFarmRows`, `farmCharacters`, `withTeamResult` (a figure asked for later), the words for a target ("Cost 3 · Spectro DMG", "Any Sonata: this slot is not part of a set bonus", "Molten Rift: completes the 5-piece"), blocked reasons, tries |
-| `EchoLabFarm.vue` | the tab: a one-line intro, the "drop odds are not modelled" note, progress with a bar, the one-try cost once ("One try, a new 5★ echo levelled from +0 to +25, costs 50 Tuners, …"), a Character select and a Team gain / Own gain switch, then ranked cards (12 a page): rank, portrait, slot · cost, "Farm first" on #1; a **Farm** box (main stat, Sonata, the echoes to farm, what is in the slot now); **Team gain per try** (or "Work it out", or why there is none), **Own gain per try**, **Chance a new one beats yours (own gain)** (own rotation, so a row ranked by team gain can still read 0 % here; "100%" only when the main stat alone already beats yours), **Cost of one that beats yours** (Tuners and EXP times the tries); "Details and other main stats" (the rotation, the p10–p90 spread in words, the main stat alone, every other main stat for the slot). Phones: one stat a line, caption left, number right |
+| `EchoLabFarm.vue` | the tab: a one-line intro, the "drop odds are not modelled" note (since batch 36 the place that drops each Sonata and the main-stat shares players logged, `echoSources.ts`), progress with a bar, the one-try cost once ("One try, a new 5★ echo levelled from +0 to +25, costs 50 Tuners, …"), a Character select and a Team gain / Own gain switch, then ranked cards (12 a page): rank, portrait, slot · cost, "Farm first" on #1; a **Farm** box (main stat, Sonata, the echoes to farm, what is in the slot now); **Team gain per try** (or "Work it out", or why there is none), **Own gain per try**, **Chance a new one beats yours (own gain)** (own rotation, so a row ranked by team gain can still read 0 % here; "100%" only when the main stat alone already beats yours), **Cost of one that beats yours** (Tuners and EXP times the tries); "Details and other main stats" (the rotation, the p10–p90 spread in words, the main stat alone, every other main stat for the slot). Phones: one stat a line, caption left, number right |
 | `useEchoLab.ts` | `runFarm` / `runFarmTeam` / `farmTeamOf`, module state, cancelled with the rest; the list and the team figures asked for ride in the sessionStorage cache next to the pass (an older cache without them reads as none). A team figure is kept under the team-buff switch it was worked out under (`farmTeamKeyOf`, and on each cached figure): one that lands after a flip is never read as the other switch's (a "Work it out" flipped at once showed the switch-on +697 as the switch-off figure, +491, and the tab copy brought it back after a reload; 2026-11-08 hunt F6), and a cached figure without its switch is left out |
 | tab strip | six tabs: two a row on a phone, three a row from `sm` to `xl`, one row from `xl` (a single row of six ran past a 768 px tablet at 130 % text, verify 2026-11-02). Since batch 36 a phone has one select in its place |
 | shell | `paletteCommands.ts`: **"Which echo should I farm next?"** → `/echo-lab?tab=farm` (the page now follows a `?tab=` change while open); `plusPages.ts` Echo Lab keywords "farm", "farm next", "main stat"; the Tuner plan's "Then farm" list links to the tab (Level next since batch 36) |
 
-**Main-stat drop odds are not modelled.** The brief allowed them only from a verifiable released source per cost,
+**Main-stat drop odds are not modelled** (as of 2026-11-02; since batch 36 `echoSources.ts` holds the shares of 6,515 logged echoes, shown beside a card and never in a gain). The brief allowed them only from a verifiable released source per cost,
 cross-checked in two places. Searched 2026-11-02: no Kuro source gives main-stat odds per cost (the KR product info
 behind `TIER_WEIGHTS` covers substat tiers only), and the guides found give only which main stats each cost can roll,
 not how often. So every figure is "if you get this main stat", the tab says so above the list, and the other main
@@ -2262,11 +2264,11 @@ frame data, as the user typed the actions); this one replays Riley's solved run 
 | `exportText.ts` | `discordText` / `discordMessage` (drops the cancel marks to fit 2,000 characters). **No FloatRotationBoard exporter**: its README shows the DSL's steps only by example and reads character names from a Chinese alias table the player maintains |
 | `hash.ts` + `teamCode.ts` | `/rotation#team=<t404 \| row key \| /rankings team code>` or `#chars=A,B,C`, `&subs=mine\|standard\|high` (`tier=` accepted), `&tab=timeline`, `&saved=<id>` (a trio saved twice; batch 36); `rotationPath(target)` for links. A team code is read to its team by `teamOfCode` (the 72-bit team part, mirrored from his `teamcode.ts`; the test pins it to his `tagTeam()` on every team) and runs at the account — the code's own S / R are not used, and a notice says so |
 | `useRotationRun.ts` | target → team list + blocked keys → every loadout variant solved at `mine` (the Loadout picker) → the chosen row traced → model + plan; a stale row falls back to the team's best row with a notice; problems: `code`, `notInApp`, `noBuild`, `unknownTeam`, `error` (retry) |
-| `RotationView.vue` (route `/rotation`, lazy in `main.ts`) | page shell: tabs, loading skeleton, problem states, not-fieldable notice (a member the account lacks, with the sequence and weapon rank the run gave them — Wave 0's stand-in under a solve, the row's own on a /rankings row), `useDocumentTitle` per team; `RotationPicker.vue` (no target: the player's saved teams wuwa_calc can run, synced ones badged, and the stock-preset compositions, filterable; "Continue" from `prefs.last`); `RotationHeader.vue` (members with weapon / sets / DPS share, DPS, spread switch, loadout variant) |
+| `RotationView.vue` (route `/rotation`, lazy in `main.ts`) | page shell: tabs, loading skeleton, problem states, not-fieldable notice (a member the account lacks, with the sequence and weapon rank the run gave them — Wave 0's stand-in under a solve, the row's own on a /rankings row), `useDocumentTitle` per team; `RotationPicker.vue` (no target: the player's saved teams wuwa_calc can run, synced ones badged, and the stock-preset compositions, filterable; until batch 36 "Continue" from `prefs.last`: now a bare /rotation opens the team last looked at, `teamLinks/currentTeam.ts`, and `?pick=1` is the list); `RotationHeader.vue` (members with weapon / sets / DPS share, DPS, spread switch, loadout variant) |
 | `CueCard.vue`, `CueChips.vue`, `CuePlay.vue`, `CueStage.vue`, `MemberAvatar.vue` | the cue tab, a visit's chips + checkpoint badges, the full-screen play overlay (`100dvh`, safe-area insets, settings: beep / pace / text size / full screen), the stage shared by the overlay and the pop-out (`compact`) |
 | `RotationTimeline.vue`, `GanttSvg.vue`, `CumulativeStrip.vue`, `BuffUptimeTable.vue`, `TimelinePhone.vue`, `timelineScale.ts` | the timeline tab (hand-written SVG, no chart library): range / zoom / hover, lanes, curve + kills, buff rows; the phone layout (one or the other renders, `matchMedia(max-width: 767px)`); ranges, x scale, ruler steps, step lookups, HP parsing |
 | `useWakeLock.ts`, `usePip.ts` | Screen Wake Lock (re-taken when the page is visible again; "unsupported" / "refused" states shown); Document PiP or `window.open` popup, the page's stylesheets and theme attributes copied in, the theme followed while open, content teleported in |
-| `prefs.ts` | localStorage **`wtplus:rotation:v1`**: beep, play text size, pace, custom HP line, last rotation (a broken value reads as defaults) |
+| `prefs.ts` | localStorage **`wtplus:rotation:v1`**: beep, play text size, pace, custom HP line (a broken value reads as defaults); the last rotation moved to `teamLinks/currentTeam.ts` in batch 36 |
 | `rotation.css` | global (the pop-out copies it): kit-hue helpers (darkened on light themes), chips, checkpoint badges, the play overlay, SVG fills |
 | `engine/rileyRun.ts` `listTeams` | each member now carries `hue` (his `resonator.color`) and `loadout` (his `LoadoutDef.id`, what a team code names) — additive |
 | `rotation.test.ts` | on Wave 0's fixture + hand-made runs + the real engine: visits split exactly at member changes and tile the fight; pass seconds = his section seconds within a frame; R ready where energy reaches `maxEnergy`; Tune Break / Outro-ready filing; lanes never overlap; uptime ∈ [0, 1], "xN" grouped, permanent buffs; curve monotonic and ending on `fightTotal`; `killAt(2 × fightTotal)` at loop-3 DPS; tokens (unknown actions fall back to the display name); loop folding; the Discord snapshot (engine commit pinned); hash round trips; team codes vs `tagTeam()` on 200+ teams; the play clock; parity: rows = his `rotationLines.flat()` minus field summaries |
@@ -3259,7 +3261,8 @@ The drawer's **Cost to max** section: the Shell Credits, EXP and materials that 
 five Forte skills at 10, the two inherent skills and eight stat bonuses, and their weapon to its last level. Two ways to
 count, a switch at the top: **From saved levels** (what the calculator has saved) or **From level 1** (a new pull). It opens
 on the saved levels when anything below the top is saved, else from level 1 — the calculator saves no level for most
-characters, and "nothing left" for everyone would say nothing. No Waveplate or day estimate: the source has no drop rates.
+characters, and "nothing left" for everyone would say nothing. No Waveplate or day estimate here, because the source has no drop rates;
+since batch 36 `farmTime.ts` gives both from yields players logged.
 
 | Piece | Role |
 |---|---|
@@ -3287,8 +3290,8 @@ Source and checks (spike `~/Projects/wto-wt/b3/materials-spike/`, scratch; the g
   total (853,300) is what two guides print (one adds the 170,000 of the ascensions: 1,023,300). Weapon levelling's 0.4 is
   the game's `WeaponExpItem` cost.
 
-Rules: numbers only from the table; a kit newer than the table says so ("no entry for … yet") instead of guessing; no
-drop rates, so no Waveplates or days. Item names are the game's English names.
+Rules: numbers only from the table; a kit newer than the table says so ("no entry for … yet") instead of guessing; the
+table has no drop rates, so Waveplates and days are `farmTime.ts`'s (batch 36), which names its source. Item names are the game's English names.
 
 Things learned:
 - encore leaves the second Rover of each element with no skills or stat nodes; it shares the first one's
@@ -4735,7 +4738,7 @@ twelve steps are on show; the rest sit behind "Show all".
   skill late. The line above the order says how it is built. `pathOrder: "gain"` (`--by gain`) is the other order, one
   tap away in the drawer ("Order by the biggest gain instead"): the same steps to the same end, the biggest jumps
   first. Shell Credits are the one cost every step shares; with no drop rates in the table, materials cannot be
-  weighed against each other.
+  weighed against each other. (`farmTime.ts` could turn them into Waveplates since batch 36; the order was left.)
 - **What the steps are ordered by** (`basisOf`): the team's damage where the character has a team figure (a support's own
   damage says little), their own without one, and healing or shield strength for a rotation that heals or shields for
   more than it hits at the starting levels (Verina's Healer Rotation). Every row still carries the other figures, each
@@ -4866,7 +4869,7 @@ two pages show the same facts in plain words and read them against the account.
 | `onAccount.ts` | `onAccountOf`: the "On your account" block, pure. Owned or not with sequence and weapon rank; the best team the account can field; who is missing when it can field none; the roster ranking's team when one is cached; the next sequence that changes the loop; the links |
 | `load.ts` | `KIT_INDEX` (a static import of the small file) and `loadKits(url)`: one `fetch` of the briefs per page load, a failure never kept, `BriefsError.kind` telling a dropped connection (`network`) from an answer that is not the briefs (`stale`) |
 | `KitListView.vue` | `/kit`: every brief the app shows, the account's own first with S and weapon R, filtered by element, role and a search box. Reads the index only. The filters live in the address (`?element=Fusion&role=main&q=aem`, replaced, not pushed), so Back from a brief lands on the list as it was left |
-| `KitBriefView.vue`, `KitTeamRow.vue`, `kits.css` | `/kit/<name>`: On your account, the role, the loop in a sentence with the cue card, the sequences that change how they are played and every sequence with Riley's note, the builds, the best teams at all nine Team Costs, the ladder. Any other address of the same brief (`/kit/RoverAeroMale`) is replaced by its own |
+| `KitBriefView.vue`, `KitTeamRow.vue`, `kits.css` | `/kit/<name>` (since batch 36 it opens on the build, `KitGlance.vue`, and the loop is numbered steps, `loopSteps.ts`): On your account, the role, the loop in a sentence with the cue card, the sequences that change how they are played and every sequence with Riley's note, the builds, the best teams at all nine Team Costs, the ladder. Any other address of the same brief (`/kit/RoverAeroMale`) is replaced by its own |
 | `shell/plusPages.ts`, `main.ts` | the "Resonator briefs" entry and the two lazy routes |
 | `shell/paletteCommands.ts` | `Kit brief: <name>` for every character with a kit, set up or not, typed-only like the other character commands |
 | `account/AccountCharacterDrawer.vue`, `myRankings/MyRankingsCharacters.vue` | one "Kit brief" link each: the drawer's header line, the row's tab strip |
@@ -5480,7 +5483,7 @@ An independent check of the section above, by using it on copies of the 9-16 exp
   the test fails if a later table breaks it); `plan.gate` holds it; `gateText` says it beside a step's cost
   ("3 materials, among them 1 × Curse of the Abyss"), `gateLine` once under the headline with how many steps take it.
   The CLI prints an "Also takes" column (`alsoTakes`, `pathNote` in JSON); the assistant gets `alsoTakes` and
-  `priceNote`. The order is unchanged: the table has no drop rates or weekly limits to weigh the material with.
+  `priceNote`. The order is unchanged: the table has no drop rates or weekly limits to weigh the material with (batch 36 has both in `farmTime.ts` and left the order).
 - Held, by hand: own and team gains against `cli rank` on copies (Galbrena, Zhezhi, Verina; three rows each), one whole
   path applied step by step (Galbrena, 34 steps, every running figure), every step's cost against Cost to max and an
   independent reading of `materials.json` (Galbrena, Suisui, Danjin with a 2★ sword, Lily and Lullaby; from level 1 and
@@ -5516,7 +5519,7 @@ branch), the way David's phone meets the deploy, and by making each cause happen
 - **Figures.** Nine teams of four briefs (Lily, Aemeath, Lynae, Shorekeeper; S0R0 all to S6R5 all) read the brief's DPS on Team rankings to the digit, once its "Avg damage / rotation" heading is tapped (his page floors, the brief rounds). The table opens on damage per rotation, so the brief says where its figure is. A main DPS's ladder steps at S2 / S3 / S6 are his S2R1 / S3R1 / S6R1 figures; a support's are the generator's own runs (his Team Costs raise the main DPS only), and a limited or standard support's brief says its higher Team Costs leave it at S0.
 - **When Riley's kit is not the game's, the brief says so, from data.** `kits.json` carries two optional fields per resonator, both written by `export_kits.mjs` and gone by themselves on the regeneration after his kit is fixed: `differs` (read from the stock loops' "Motion values that differ" report, so `emit_app_presets.py` runs first; Lily: the 3.8 beta's four Basic Attack stages) and `unmet` (the engine's own "cast without forte1 … (needs >= 300)" warnings while the script runs it; Lily: her Woven heavies without the 300 of her Forte gauge). `differsText` and `unmetText` put each in a card above the account block.
 - **Not owned:** under Riley's best team the brief names the team a pull would open (`ifPulled`: the best of his teams with them whose teammates the account has), unless that is the best team itself.
-- **A loop lists each possible main echo's Echo Skill** behind its own condition; `loopSentence(casts, mainEchoes)` reads them as one step.
+- **A loop lists each possible main echo's Echo Skill** behind its own condition; `loopSteps.ts` (until batch 36 `loopSentence`) reads them as one step.
 
 ## Ryan's batch-5 merge on plus — one answer where his code and plus's did the same job (batch 5, lane "post-merge", 2026-11-23)
 
@@ -6033,11 +6036,11 @@ David: "a transducer rankings for echos that i have. like which echos i should u
 
 | Piece | Role |
 |---|---|
-| `lockSets.ts` | pure. `lockSetReader({ model, lines, base, anchors, canRepeat, exactLimit, samples, seed })` reads the 31 lock sets of a five-line echo (bit i of a mask = line i kept) off **one** line model, the one of the echo with no substats (`lineTable` + `lineModel`, draw 5). An outcome's score is `anchor × what the model says the new lines add on top of the kept ones`, where `anchor` is the engine's own score of the kept lines alone: a result whose new lines add nothing is then exactly the engine's figure. Stats that add nothing on the echo collapse (only which counting stats land, and at which tier, moves the score: a set of j counting stats has chance C(dead, k − j) / C(pool, k)), so a lock set is **counted** outcome by outcome when it has 150,000 or fewer (`DEFAULT_EXACT_LIMIT`) and **drawn** (40,000 seeded tries) when it has more: on David's 114 echoes 3,330 lock sets counted, 204 drawn (mostly "re-roll all five"). `stats(mask)`: P(improve), E[max(0, change)], E[change], min, max. `detail(mask)`: p10 / p50 / p90 (two 512-bin histograms that meet at "no change", bin means), `bestOf[n − 1]` = the expected gain keeping the best of n tries (1 to 12), `top` = the best result (every counting stat at its top tier, whichever set multiplies highest) with its chance. `changeOf(mask, newLines)`: one result, for tests and checks. A held line whose value is no tier of the game is read off the straight line between the tiers around it |
+| `lockSets.ts` | pure. `lockSetReader({ model, lines, base, anchors, exactLimit, samples, seed })` reads the 31 lock sets of a five-line echo (bit i of a mask = line i kept) off **one** line model, the one of the echo with no substats (`lineTable` + `lineModel`, draw 5). An outcome's score is `anchor × what the model says the new lines add on top of the kept ones`, where `anchor` is the engine's own score of the kept lines alone: a result whose new lines add nothing is then exactly the engine's figure. Stats that add nothing on the echo collapse (only which counting stats land, and at which tier, moves the score: a set of j counting stats has chance C(dead, k − j) / C(pool, k)), so a lock set is **counted** outcome by outcome when it has 150,000 or fewer (`DEFAULT_EXACT_LIMIT`) and **drawn** (40,000 seeded tries) when it has more: on David's 114 echoes 3,330 lock sets counted, 204 drawn (mostly "re-roll all five"). `stats(mask)`: P(improve), E[max(0, change)], E[change], min, max. `detail(mask)`: p10 / p50 / p90 (two 512-bin histograms that meet at "no change", bin means), `bestOf[n − 1]` = the expected gain keeping the best of n tries (1 to 12), `top` = the best result (every counting stat at its top tier, whichever set multiplies highest) with its chance. `changeOf(mask, newLines)`: one result, for tests and checks. A held line whose value is no tier of the game is read off the straight line between the tiers around it |
 | `rerollAdvice.ts` | `echoLockSets(session, id, slot, options)` sets an echo up: the blank echo's score, the line table (the stats that added nothing on this character's last echo are confirmed five at a time first, `session.memo` `deadStats|<id>|<need>`), the pairs, the 30 anchors, the reader. About 70 engine runs an echo (was 260 to 360). `rerollAdvice` reads all 31 sets, then: per line `worth` = the engine's build with and without it, `freshWorth` = the one-line re-roll's average on that scale; `plans` = per number of kept lines the set with the highest expected gain (ties: the lines worth most beyond a fresh line); `recommended` = the best expected gain per Transducer among the plans that gain 0.05 % or more and re-roll no line the ER floor needs (its rule is unchanged); `allPlans` = all 31, best per Transducer first. `method` is `"counted"` or `"drawn"` now. Options: `erNeed`, `canRepeat`, `keepUnknownEr`, `anchor: "model"` (the model stands in for the kept lines: kept to measure the two against each other) |
 | `transducerRank.ts` | the view model, no engine imports (the page and the CLI share it). `transducerRows(advices, filter, sort)`: one row an echo with the plan that pays best per Transducer among the plans the filter lets through (`characterId`, `characterIds`, `cost` = Transducers a try, `keep` = lines kept); order `damage` (expected damage per rotation per Transducer, the Tuner plan's unit, so a carry's small gain outranks a support's big one), `percent`, `chance`, `gain`; rows that do not pay last; ties by name and slot, so the order never depends on which answer came in first. `blocked: "erFloor"` when every plan the filter allows re-rolls Energy Regen the build needs; `erUnknown` when the plan re-rolls Energy Regen on a resonator no need is known for. `spendPlan(advices, budget, filter, by)`: "I have N Transducers": per echo one set of locks and a number of tries, a multiple-choice knapsack solved exactly (the test tries every split one by one); it never spends a Transducer that adds nothing. `critKeepCheck`: "keep exactly the crit lines" against the best one-Transducer plan of each echo |
-| `transducerCli.ts` | `npm run cli -- transducers [--resonator x] [--cost 1|2|3] [--keep 0..4] [--have N] [--everyone] [--sort damage|percent|chance|gain] [--no-er] [--no-repeat] [--top N]`: the ranking in words, the spend plan, the crit check. Energy Regen needs come from the energy check of the saved teams (`energyReport`), as on the page. Damage dealers only unless `--everyone` or `--resonator` (`gearRoleOf`: Echo Lab rates an echo on its wearer's own damage) |
-| `lockSets.test.ts`, `transducerRank.test.ts`, `echoLab.test.ts` | the reader on a formula where the truth is counted outcome by outcome (one result, a lock set's figures, drawn against counted, best of two tries, the best result and its chance, a value between tiers, `canRepeat`); against the real engine on the public fixture, the same tries on both sides (180 results within 0.03 points); each number of kept lines shows the best of every way to keep that many; the rows, the filters, the knapsack, the crit check on hand-written advice |
+| `transducerCli.ts` | `npm run cli -- transducers [--resonator x] [--cost 1|2|3] [--keep 0..4] [--have N] [--everyone] [--sort damage|percent|chance|gain] [--no-er] [--top N]`: the ranking in words, the spend plan, the crit check. Energy Regen needs come from the energy check of the saved teams (`energyReport`), as on the page. Damage dealers only unless `--everyone` or `--resonator` (`gearRoleOf`: Echo Lab rates an echo on its wearer's own damage) |
+| `lockSets.test.ts`, `transducerRank.test.ts`, `echoLab.test.ts` | the reader on a formula where the truth is counted outcome by outcome (one result, a lock set's figures, drawn against counted, best of two tries, the best result and its chance, a value between tiers); against the real engine on the public fixture, the same tries on both sides (180 results within 0.03 points); each number of kept lines shows the best of every way to keep that many; the rows, the filters, the knapsack, the crit check on hand-written advice |
 
 **Why one model per echo and the engine's score of the kept lines.** The old advice built a line model per lock count on top of that count's kept lines (about 40 engine runs each) and so could only afford one plan per count, taken in one greedy order. One model of the blank echo prices any five lines, so all 31 sets cost no further engine run; anchoring each set on the engine's score of its kept lines (30 runs) keeps the baseline exact. Measured on David's 9-16 export, 114 equipped echoes, 17,100 results scored by the engine on the very tries the reader read (`~/Projects/wto-wt/b7/tmp/coord/validate.mts`): mean error 0.00002 percentage points, median 0, 95 % within 0.002, 99 % within 0.007, the worst 0.046 (Mornye, on a result of −0.53 %); "improves or not" disagreed on 26 of 17,100 (0.15 %). With the model standing in for the kept lines the errors are as small but improve-or-not disagrees on 4.1 %: a re-roll that swaps one line that adds nothing for another is exactly "no change" to the engine and a hair above or below it to a model, so the anchors stay on. The whole account takes 10.8 s in Node (7,981 engine runs, a median of 91 ms an echo), where the old advice took about 40 s.
 
@@ -6061,8 +6064,8 @@ David asked for "a transducer ranking for echoes that I have … filter by how m
 
 - **The run is the Re-roll tab's.** One `reroll` job per equipped five-line echo of every character the pass lists, through `useEchoLab` `runReroll` / `rerollOf`: the same jobs and cache, so the Re-roll tab, the calculator's engine panel and the ranking never disagree and visiting one warms the others. Order (`runQueue`): damage dealers first (`gearRoleOf`), biggest rotation first, a resonator's slots together. One job at a time, cancelled when the tab is left (the component unmounts), resumed when it opens again; answered echoes are never asked again. On David's 9-16 account (114 echoes): 16.0 s at 1440 px, 17.3 s on the phone profile.
 - **Calm rows.** A resonator's rows join the ranking only once all its echoes are answered (`readCharacters`), so the table re-sorts a resonator at a time and a row never jumps under a finger mid-resonator. Progress says "N of M echoes read".
-- **Two switches for what the game does not publish** (a re-rolled line may come back as the stat it was: on; keep Energy Regen where no need is known: off) change the job. `runReroll` / `rerollOf` take an optional `extra` (`RerollExtra`: `canRepeat: false`, `keepUnknownEr: true`); `rerollExtraKey` adds it to the cache key, and without it the key and the job are exactly the Re-roll tab's.
-- **Everything in the address, no storage key.** `character`, `cost` (1–3), `keep` (0–4), `who=everyone`, `sort`, `have` (1–60, default 3), `repeat=0`, `keepEr=1`; only what differs from the default is written (`viewToQuery`). A cost and a lines-kept count that cannot go together clear the other (`withCost` / `withKeep`; the game's rule `costOfKeep`), so a filter never empties the table by construction; a link with both wrong keeps the lines kept. `EchoLabView.vue` owns the address (it merges `viewToQuery` into its query for this tab and reads a new link while the page is open).
+- **Two switches for what the game did not publish then** (a re-rolled line may come back as the stat it was: on; keep Energy Regen where no need is known: off) change the job. The first is gone since batch 36: Kuro publishes that it can. `runReroll` / `rerollOf` take an optional `extra` (`RerollExtra`: `canRepeat: false`, `keepUnknownEr: true`); `rerollExtraKey` adds it to the cache key, and without it the key and the job are exactly the Re-roll tab's.
+- **Everything in the address, no storage key.** `character`, `cost` (1–3), `keep` (0–4), `who=everyone`, `sort`, `have` (1–60, default 3), `keepEr=1` (and until batch 36 `repeat=0`, ignored now); only what differs from the default is written (`viewToQuery`). A cost and a lines-kept count that cannot go together clear the other (`withCost` / `withKeep`; the game's rule `costOfKeep`), so a filter never empties the table by construction; a link with both wrong keeps the lines kept. `EchoLabView.vue` owns the address (it merges `viewToQuery` into its query for this tab and reads a new link while the page is open).
 - **Picking one resonator overrides Who** (as the CLI's `--resonator` does), so a support can be looked at on their own. Under "Damage dealers" the left-out supports are named with why.
 - **The best use** is the first row that pays under the current filters and order, in words: echo, lines to keep and re-roll, Transducers a try, the chance one try beats the lines it has, expected gain (percent of that resonator's rotation and damage per rotation), a good try (`p90`, never below zero: you may discard), the best it can roll (`top`, "1 try in N"), and the same locks after 3 and 5 tries (`gainAfter`).
 - **Energy Regen with no known need.** A row, the best-use block and a budget step whose plan re-rolls an ER line on a resonator in no saved team (`rerollsUnknownEr`) say so in words. On David's account that is most rows: only 7 resonators have a need the app knows.
@@ -6137,7 +6140,7 @@ Three things the ranking cannot know by itself: the echo after a re-roll the pla
 - **The write waits for the sheet to close.** A kept result on an inventory echo goes on the echo through the inventory store's own `patchEcho` (the ten substat fields) when the sheet closes, when the row goes away with it open, or at once if the sheet was closed while the engine measured; then `useEchoLab().refresh()`, what the page does when it opens. Writing at once took the sheet away mid-use: any account change drops the Echo Lab's whole result. Before closing the player can choose "Don't change the echo" (the entry is then marked undone). An echo inline in a build is logged and not written, and the sheet says so. A discarded result changes only the log.
 - **Undo** (in the log) puts the old lines back through `patchEcho` and reads the account again, only when the echo still has the lines the try wrote; an echo edited since is left alone and the log says so.
 - **"Your re-rolls"** at the end of the tab: one line on what logging gives while the log is empty. Otherwise the totals (Transducers spent over N tries; tries that beat the lines before, against Σ chance to improve shown then; the gain kept, summed over echoes as each a share of its own resonator's rotation, against Σ expected gain shown then), what the log says about the rule, and the entries newest first (date, echo, before → after as chips, kept or discarded, the engine's measure beside the expected gain shown then), each with Remove and, for a written one, Undo.
-- **The rule from the log** (`cameBack`): over every try, the re-rolled lines that came back as a stat re-rolled in that try, against the number expected if they can (r re-rolled lines, n = 13 − lines kept stats open: each re-rolled stat comes back with chance r ÷ n, r² ÷ n a try), and the chance of seeing none by luck if they can (the product over tries of C(n − r, r) ÷ C(n, r)). One or more seen: "The game lets a re-rolled line come back as the stat it was", the tab's default. None: how likely that is by luck; only under 5 % does it suggest the switch, as a link with `repeat=0` (`viewToQuery`), and never flips it.
+- **The rule from the log** (`cameBack`; gone since batch 36, because Kuro publishes the rule): over every try, the re-rolled lines that came back as a stat re-rolled in that try, against the number expected if they can (r re-rolled lines, n = 13 − lines kept stats open: each re-rolled stat comes back with chance r ÷ n, r² ÷ n a try), and the chance of seeing none by luck if they can (the product over tries of C(n − r, r) ÷ C(n, r)). One or more seen: "The game lets a re-rolled line come back as the stat it was", the tab's default. None: how likely that is by luck; only under 5 % does it suggest the switch, as a link with `repeat=0` (`viewToQuery`), and never flips it.
 - **Two tabs** share the log through the `storage` event; a browser that refuses the write (full, private) shows the entry and says it was not kept.
 - **Tests.** `rerollOutcome.test.ts` (against the engine), `rerollLog.test.ts` (the came-back count and its expectation by hand, the totals, the store, Delete and backup), `EchoLabRerollLog.test.ts` (the sheet's choices, never all five, the write on close, skip, Undo, Undo after an edit, the log's totals, rule and suggestion), `cypress/e2e/rerollLog.cy.ts` (v3 UI, fixture: a kept try writes the echo and the ranking reads again, Undo; a discarded one; remove; 412 and 360 px at 130 %).
 - **Open.** One kept try re-runs the whole Echo Lab pass and every echo's advice (the page's rule for a changed account; minutes on a large account). The entry stores no team or rotation, so a measure is of the build as it was that day.
@@ -7573,7 +7576,7 @@ Not built tonight: the merge and absorption rows' "You have N echoes to feed" (i
   in the pick list, marked "Last opened" (`useBuildTeam.ts` `LAST_TEAM_KEY`, sessionStorage in try/catch, written
   when a `team=` request resolves; a `members=` request has no row in the list to mark). It goes with Delete your data
   (its STORAGE_RULES row). The saved plan itself (a `savedSlot("buildTeamPlan")` painted on return) is not built yet.
-  Tests: `buildTeam/lastTeam.test.ts`, `cypress/e2e/buildTeamLast.cy.ts`.
+  Since batch 36 one team last looked at serves every page (`teamLinks/currentTeam.ts`), and `LAST_TEAM_KEY` is gone.
 
 ## Batch 21, round 3 and the join (2026-12-06): the paths between pages, two measured sweeps, the coordinator's fixes
 
@@ -8288,6 +8291,7 @@ player turns it on, and turning it off leaves the site as it was before.
 | `useBeta.ts` | `isBetaOn(id)` for code that starts work, `useBeta(id)` for a component. `betaPaused` is true when the address holds `beta=off`: every feature is off until the next full load, whatever the switches say, so a feature that keeps a page from opening can be got out of |
 | `PlusBetaLabs.vue` | The switches, over Ryan's own labs. One marked line in `SettingsLabs.vue` |
 | `BetaTag.vue` | The tag beside the feature's title where it is used. It leads to the switch |
+| `testerNote.ts` | "Copy the details" under the switches: version, switches that are on, the page before, screen, look and browser, for a player who reports a fault. Nothing of the account is in it and nothing is sent |
 
 The switches live in Ryan's Labs store as `settings.labs["plus:<id>"]`. So there is no new storage name, an export carries them, and "Delete your
 data" already takes them. The prefix keeps them apart from Ryan's own keys (`recommendedTeams` is the only one today).
@@ -8381,6 +8385,133 @@ The eight `?tab=` ids stay as addresses; `EchoLabTabs.vue` maps them to six view
 - An open team's page starts 2.25 rem down from 1024 px: the header's fold mark must stand below 80 px. The folded header is one row at 1440 px and
   two under 1400 px, because View Summary left the screen on a laptop.
 - A tab in the address: `useSectionLink(ref, key, sections)`; the first section has the plain address.
+
+### One bar for a team's tools — `teamLinks/TeamBar.vue`, `TeamRow.vue`, `useTeamRows.ts`, `currentTeam.ts`
+
+Whichever page has a team open wears `TeamBar` at its top: the three, one DPS (the energy check's kept measurement, so the engine is asked once)
+and Play, Energy, Gear, Damage at the same spot, the rest under More. Every list of teams is made of `TeamRow` in the order of `useTeamRows`: the
+team last opened, then the saved ones by DPS (Energy check keeps the worst first).
+
+- `currentTeam.ts` (`wtplus:team:current`) is the one "team last looked at"; it replaced `prefs.last` and `LAST_TEAM_KEY`. A bare /rotation or
+  /build-team opens it, never after Back and never with `?pick=1`. A team that is not saved travels as `?members=A,B,C`. A bare /rotation goes
+  back to the list when wuwa_calc has no rotation for the last team.
+- Team rankings' team page has the bar as places alone (`bare`: nothing is measured, because the page has its own figures; `lead`: its main DPS is
+  known), in the head of Riley's page through `RankingsMemberStrip.vue`. `teamPlaces` carries the engine's team key there.
+- One Energy Regen need for one team: Build my team, Whole account and Check my echoes ask for the higher of the plan's need and the worn gear's
+  (`plans.ts` `withWornNeed`).
+- The Tower plan sends a saved team where it earns as many crests (`planOwnFirst`; `planAlternatives` takes the planner, and the assistant's
+  `toa_check` uses the page's), the check goes on after a reload (`endgame/toaProgress.ts`), and
+  Whimpering Wastes names two different teams (`wastes/halfTeams.ts` `picksForHalves`).
+- Build my team's review comes back after a reload from what it was asked with (`wtplus:buildTeam:review`): no figure is kept.
+- "Who instead of X" is a link to Team rankings with the other two and without X. "Busiest" (`rotation/effort.ts`) is a count of presses in five
+  seconds, never a rating.
+
+### My account, Today and Backups — `account/AccountLook.vue`, `account/sinceChange.ts`, `backup/prefs.ts`
+
+- `rankRoster` takes `teamsFirst`: the teams are scored before the resonators, so the first figure stands sooner; the ranking is the same either way.
+- The echo check is a saved result (`savedChecks`, under `echoCheckFingerprint`), with its own version number.
+- `AccountLook.vue` draws "Worth a look": one line for each thing on a phone, with the height of the last visit held (`AccountPrefs.look`).
+- `sinceChange.ts` is the line about the change just made; `rotationWords.ts` says whose rotation a figure plays, without the engine.
+- Today: `ui/TodayClock.vue` is placed by the layout; `earlierLineOf` (`accountReads.ts`) is the list from before the last change, on purpose.
+- `backup/prefs.ts` lists the preferences a backup carries. They are outside `contentHash`, a restore sets only those the browser does not have, and
+  the assistant's key and settings are never among them.
+
+### Sync my teams from any page, and teams that keep up (beta) — `rankings/syncMyTeams.ts`, `followTeams/`, `syncNotice/`
+
+- `syncMyTeams.ts` asks (`SyncQuestion.vue`, a tick per team, an edited team unticked), runs and undoes. `followTeams/runSync.ts` works the teams
+  out on copies through `rileyClient().importRun` and writes them in one go after looking at the stores and the browser's copy again. The state is in
+  `syncNotice/syncState.ts`, so every page shows the same sync.
+- A saved team carries three stamps (`syncNotice/teamOrigin.ts`): the engine it was read from, a hash of its content as written, and its members'
+  sequence, weapon and refinement. `teamState.ts` makes one state of them: current, behind the engine, behind the account, edited, unknown.
+  **A data update that rewrites the actions of saved teams has to take `generatedAs` again, or they all read as edited.**
+- Beta `followTeams`: `follow.ts` decides and starts (idle, tab in view, five seconds after the last change, on /teams and /account only),
+  `history.ts` is the record (`wtplus:teams:history:v1`: five changes in words, one copy), `undoFollow.ts` the way back. Left alone: a team that was
+  edited, undone, is open in any tab, came in a file or is older than the stamps, until the player was asked.
+- "Handled" (the notice's Hide, a sync, an Undo) is one mark, `<engine>|<one part per team>`: `markHandledNow` after a sync or Hide, `markPutBack`
+  after an Undo, which also holds its teams (`holdTeams`) so that the beta does not bring them up to date again. A team skipped because it was open
+  is tried again every five seconds while a page with the notice is open.
+
+### Where to farm, and how long it takes — `echoLab/echoSources.ts`, `echoLab/farmFields.ts`, `materials/farmTime.ts`
+
+- `echoSources.ts` holds the place that drops each Sonata (the wiki, read 2026-12-24) and the share of each main stat (6,515 echoes players
+  logged). Older notes here say that drop odds are not modelled: the shares are printed beside a card, a gain never includes them. A new Sonata
+  makes `echoSources.test.ts` fail until its place is written down.
+- `farmFields.ts` gathers the list's rows under their places and has no score of its own.
+- `farmTime.ts` holds `YIELDS` (SOL3 Phase 8 only, logged in 2025) and `farmTime(needs)`: Forgery, boss and weekly claims first, then the EXP and
+  credits those bring along are taken off before Simulation runs are counted.
+- There is no "days to an echo": nobody has published how many of a claim's echoes are Cost 3 or Cost 1.
+- What "one that beats yours" costs is one formula, `costToTheEnd` (`stopRule.ts`): every try to +25, the failed ones fed back. Farm next prints it, and
+  My account's Waveplates for an echo (`levellingWaveplates`) stand on it.
+
+### When to stop tuning an echo — `echoLab/stopRule.ts`, `tuneSlot.ts`, `tuneNow.ts`, `EchoLabTuneNow.vue`
+
+Go on while the echo's chance to beat the one worn is at least `GO_ON_SHARE` (80, 55, 40, 30 %) of a brand-new echo's after +5, +10, +15, +20. The
+shares are fitted to the cheapest possible order, worked backwards from +25 (`stopRule.test.ts` does it again and holds the rule within 1 % of it);
+they are fitted on Tuners, not on EXP.
+
+- **Chances are counted, never sampled.** `tuneSlot.ts` reads a slot into a line model once (30 to 90 engine runs); every chance after that is
+  arithmetic, so a press answers at once.
+- **Kuro publishes the odds** (July 2026): every type of substat is equally likely, and a re-rolled line can come back as the stat it was. Older notes
+  here say the game does not publish this; the switch for it (`canRepeat`, `repeat=0` in the address, `--no-repeat`) and the re-roll log's test of the
+  rule are gone. An old link with `repeat=0` is ignored.
+- `tuneNow.ts` / `useTuneNow.ts` hold the echo in the player's hand (`wtplus:echoLab:tuneNow`). It is taken to have the set, cost and main stat of the
+  one worn: the card says so.
+- `echoPotential.ts` judges unfinished spares by the same rule (`pNew` beside `pBeat`); a worn echo keeps the old 50 / 15 %, because it is never fed.
+- The benchmark is damage on a bar with three marks (`benchmarkScore.ts` `marks`: solid, every line useful, perfect). The 0 to 200 % score stands in
+  the row's fold; other pages still read it.
+
+### A brief answers first — `kits/glance.ts`, `KitGlance.vue`, `loopSteps.ts`, `skillOrder.ts`, `standardBuild.ts`, `whoInstead.ts`
+
+`/kit/<name>` opens on the build: weapon, set, main echo, main stats, substats, Energy Regen in that team, each beside what the player wears; the old
+Builds section is behind "More on this build". The build chosen is in the address (`?build=`).
+
+- `loopSteps.ts` turns the table's casts into numbered steps. The table holds casts by first press with a count, not the exact order: the caption says
+  so and points at the cue card. The test runs over the whole table and fails on a cast it cannot name.
+- `skillOrder.ts` is My account's own plan (`levels/levelPlan.ts`) run twice, so both pages name the same next step. It runs only when opened.
+- `standardBuild.ts` makes a record of this app's calculator from a build of the table: for the skills of a resonator the player does not have, and for
+  "Stats to aim for" (median to top rolls, on the player's own weapon, set and main stats where five echoes are on).
+- `KitInstead.vue` takes `owned` (really on the account); `onAccountOf().has` is wuwa_calc's wider "can field".
+- `whoInstead.ts` names only teams the table has solved, and only where the two who stay are at the same sequence and rank: at a Team Cost that raises
+  one resonator, a newcomer looked 23 % better because the investment had moved.
+
+### An empty optimizer result, and what an import brought — `optimizer/lastRun.ts`, `emptyRepair.ts`, `EmptyRepair.vue`, `inventoryQuality/useNewSince.ts`
+
+- `lastRun.ts` keeps what the calculator's last run was given (`Calculator.vue` starts runs through it). `emptyRepair.ts` asks the optimizer again with
+  the minimum's stat as the target and so finds how far the echoes reach; after a run of more than five seconds it waits for a press. The block goes
+  when `setupKey` no longer matches the run.
+- Beta `newEchoes`: `useNewSince.ts` compares the inventory with the newest automatic backup made before an import. Without such a backup, or when more
+  than half is new, there is no chip. The filter stands in the address on both pages (`?new=1`), as the inventory's "Feed candidates" does (`?feed=1`):
+  the two live longer than their page, so an address without them turns them off.
+
+### The pull plan — `convene/income.ts`, `pullQueue.ts`, `pullPlan.ts`, `pullBudget.ts`, `ui/usePullPlan.ts`
+
+- `income.ts` holds the Astrite sources and counts server resets strictly after now and before the end. Its amounts were read from the wiki on
+  2026-12-24: **check them at each version.** Matrix phases count only once Kuro has dated them; events and codes are not forecast.
+- `pullQueue.ts` works out the chance to have each wish and everything above it by the end of its own banner; `pullPlan.ts` holds the plan and its
+  dates, and `pullBudget.ts` is the one sum of the pulls by a day: `usePullPlan.ts` feeds the page from it and the assistant's `pull_advice` reads the
+  same. The plan is the optional `plan` in `wtplus:convene:prefs`; the old budget is still "what you have".
+- `playsWith.ts` names wuwa_calc's standard teams, not the player's strongest. A partner is ticked when the account has a weapon on them (a Rover form
+  always is).
+- Beta `phonePulls`: the steps to copy the Convene History link on an Android phone, a PlayStation or an Xbox come from other pull trackers and
+  nobody here has tried them, so they stand behind their switch. When someone has, the switch goes and the steps stay.
+- `useNewResonatorRun.ts` is the one runner for "Someone new" on one resonator and for the comparison of several (beta `compareNew`).
+- The "New in 4.0" fold in `MatrixView.vue` is fixed text: renew or remove it with the next version.
+
+### The calculator's tabs on a phone — `ui/screens/calculator.css` (sections 25 to 34), `calculator/`
+
+Tuned from outside, keyed on Ryan's `data-test` hooks: `passiveRank.ts` marks the worn rank's figure through the highlight registry (Ryan's text is not
+changed; a browser without the registry shows it as before), `clampTexts.ts` folds long texts, `echoSetNames.ts` names the optimizer's sets and
+`buildNote.ts` marks a build without a note. Hidden, not folded, because there is nothing for them to act on: Reset and Save on an empty echo slot,
+and the sort over a single rotation. Spec: `calculatorTabs.cy.ts`.
+
+### Live team damage in the calculator (beta `liveLink`) — `liveLink/`
+
+`gear.ts` copies the open resonator's gear, says what an edit wrote and writes it back. `liveTeam.ts` runs one saved team before and after on wuwa_calc,
+through the same solve and the same `wornBestOf` as Energy check. `useLiveLink.ts` decides when to ask, which team, and what is said once. The
+comparison is with the gear that stood when the calculator opened the resonator. Nothing is stored. Three marked lines in `Calculator.vue`.
+
+- **Not for everyone yet:** while the line stands the calculator's own answer comes later (at a CPU slowed four times 0.94 to 1.16 s against 0.61 to
+  0.77 s; at full speed 0.19 against 0.15 s). It is layout work of the page, not the engine, and its cause was not found.
 
 ### The three repositories as one — `engine/contract.test.ts`, `presets/data/checked.json`, `scripts/e2ePlusShards.ts`, wuwa-tools `scripts/repos.py`
 
