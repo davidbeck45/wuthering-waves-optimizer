@@ -234,6 +234,8 @@ export const feedCount = (list: ReadonlyArray<{ echoId: string }>, q: Pick<Quali
 export interface BarStatus {
   kind: "idle" | "empty" | "no-builds" | "judging" | "rating" | "done" | "error";
   text: string;
+  /** what to press next: read out everywhere, shown where the row has room for it */
+  hint?: string;
 }
 
 export function barStatus(input: {
@@ -266,5 +268,5 @@ export function barStatus(input: {
   const counts = `${judged.keep} keep · ${judged.spare} spare · ${judged.feed} feed`;
   if (rated < rateable && input.ratingFailed) return { kind: "error", text: `${counts}. Echo Lab could not rate every roll (${rated} of ${rateable} done).` };
   if (rated < rateable) return { kind: "rating", text: `${counts}. Rating rolls: ${rated} of ${rateable}…${input.rollSort ? " The order updates when every roll is in." : ""}` };
-  return { kind: "done", text: `${counts}. Press an echo's chip for why.` };
+  return { kind: "done", text: `${counts}.`, hint: "Press an echo's chip for why." };
 }

@@ -6,19 +6,17 @@
    width puts it on a line of its own there: no phone.css section of its own. Muted text stays at 75 %+ of the text
    colour so it keeps AA contrast on light themes. */
 
+/* one row (batch 36): name, sort, filter, what they add up to, the way to Echo Lab. It was a card of three lines */
 .iq-bar {
   display: grid;
   gap: 0.4rem;
-  margin-bottom: 1.5rem;
-  border-radius: var(--rounded-box, 1rem);
-  background: oklch(var(--b2));
-  padding: 0.6rem 0.75rem;
+  margin-bottom: 0.25rem;
 }
-.iq-bar__head {
+.iq-bar__row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.25rem 0.5rem;
+  gap: 0.25rem 0.75rem;
 }
 .iq-bar__title {
   font-size: 0.875rem;
@@ -40,6 +38,7 @@
 }
 .iq-bar__controls {
   display: flex;
+  flex: none;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
@@ -212,19 +211,29 @@ html[data-density="compact"] .echoes__item__foot > .iq-chip .iq-chip__reason {
   }
 }
 
-/* inventory-05 (batch 21): on a phone the bar was 330 px tall (a wrapped head, a three-line intro, Sort and Feed on two
-   rows) and the first echo sat at 851 px on a 780 px screen. Below 640 px: the intro steps out (the (i) beside the title
-   says the same and more), the title keeps one line (Open Echo Lab goes under it at 360 px), Sort and Feed share one row: "Sort by" and "candidates" are kept
-   for screen readers only, so the select and the button keep their full names. */
-@media (max-width: 639px) {
+/* a phone (batch 21, inventory-05; batch 36): two rows. Sort and Feed share the first ("Sort by" and "candidates" stay for a
+   screen reader, so both keep their full names); the count, the (i) and Open Echo Lab the second. The name of the block and
+   its explanation step out for sight: the (i) says the same and more. */
+@media (max-width: 767px) {
   .iq-bar__intro {
     display: none;
   }
   .iq-bar__title,
-  .iq-bar__link {
+  .iq-bar__hint,
+  .iq-bar__sort > span,
+  .iq-bar__feed-more {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
     white-space: nowrap;
   }
+  .iq-bar__row {
+    column-gap: 0.4rem;
+  }
   .iq-bar__controls {
+    flex: 1 1 100%;
     flex-wrap: nowrap;
   }
   .iq-bar__sort {
@@ -238,14 +247,15 @@ html[data-density="compact"] .echoes__item__foot > .iq-chip .iq-chip__reason {
   .iq-bar__feed {
     flex: none;
   }
-  .iq-bar__sort > span,
-  .iq-bar__feed-more {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+  .iq-bar__status {
+    flex: 1 1 0;
+    font-size: 0.72rem;
+  }
+  .iq-bar__row > .iq-bar__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-block: -0.4rem;
   }
 }
 

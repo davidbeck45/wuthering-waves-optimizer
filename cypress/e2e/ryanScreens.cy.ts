@@ -15,7 +15,7 @@ function seeded(fontScale = 1, more?: (win: Window) => void) {
     },
     onLoad(win: Window) {
       const style = win.document.createElement("style");
-      style.textContent = `html { font-size: ${fontScale * 100}%; }`;
+      style.textContent = `html { font-size: ${fontScale * 100}%; } * { scrollbar-width: none !important; }`;
       win.document.head.appendChild(style);
     },
   };
@@ -61,5 +61,17 @@ describe("Teams", () => {
     cy.get("[data-test-team-rotation-summary]").should(($h) => {
       expect($h[0]!.previousElementSibling!.getBoundingClientRect().top, "the mark that folds the header").to.be.greaterThan(80);
     });
+  });
+});
+
+describe("Inventory", () => {
+  it("shows the first echo on the first screen", () => {
+    for (const [width, height, firstBy, scale] of [[412, 915, 400, 1.3], [360, 780, 460, 1.3], [1440, 900, 320, 1]] as const) {
+      cy.viewport(width, height);
+      cy.visit("/inventory", seeded(scale));
+      cy.get("[data-test-inventory-quality-status][data-state='done']", { timeout: 60000 }).should("contain.text", "Press an echo's chip for why");
+      cy.get(".echoes__list__items > *").first().should(($echo) => expect($echo[0]!.getBoundingClientRect().top, `first echo at ${width}`).to.be.lessThan(firstBy));
+      noSidewaysScroll(`inventory at ${width}`);
+    }
   });
 });

@@ -233,7 +233,7 @@ describe("The bar's status line", () => {
     expect(barStatus({ ...base, rated: 60 })).toEqual({ kind: "rating", text: "128 keep · 59 spare · 71 feed. Rating rolls: 60 of 247…" });
     // a sort by roll waits for every roll before it reorders, and says so
     expect(barStatus({ ...base, rated: 60, rollSort: true }).text).toBe("128 keep · 59 spare · 71 feed. Rating rolls: 60 of 247… The order updates when every roll is in.");
-    expect(barStatus(base)).toEqual({ kind: "done", text: "128 keep · 59 spare · 71 feed. Press an echo's chip for why." });
+    expect(barStatus(base)).toEqual({ kind: "done", text: "128 keep · 59 spare · 71 feed.", hint: "Press an echo's chip for why." });
   });
 
   it("says when the chips show the last verdicts, when there is nothing to judge against, and when it failed", () => {
