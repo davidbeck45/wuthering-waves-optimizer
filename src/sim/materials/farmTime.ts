@@ -110,6 +110,13 @@ export function needsOf(cost: CostToMax): FarmNeeds {
   return { credits: cost.total.credits, resonatorExp: exp("level"), weaponExp: exp("weapon"), materials: cost.total.materials, weekly: weeklyMaterials(cost) };
 }
 
+/** What the figure leaves out, for its small print: from saved levels the inherent skills and stat bonuses, which the
+ *  calculator does not save, and the items with no yield. "" when nothing is. */
+export function notCountedText(cost: Pick<CostToMax, "parts">, time: Pick<FarmTime, "uncounted">): string {
+  const left = cost.parts.some((p) => p.kind === "extras" && !p.counted) ? ["the inherent skills and stat bonuses (the calculator does not save them)"] : [];
+  return [...left, ...time.uncounted].join(", ");
+}
+
 const roundTo = (n: number, step: number): number => Math.round(n / step) * step;
 /** Waveplates as an average may be said: to the ten, under 100 to the one. */
 export const waveplatesText = (n: number): string => (n < 1 ? "1" : roundTo(n, n < 100 ? 1 : 10).toLocaleString("en-US"));

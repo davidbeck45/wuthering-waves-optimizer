@@ -53,7 +53,7 @@
         <p>Yields: {{ YIELDS_SOURCE.text }}</p>
       </Fold>
       <p class="mat__source" data-test-cost-time-source>
-        <template v-if="time.uncounted.length">Not counted: {{ time.uncounted.join(", ") }}. </template>Average claims at SOL3 Phase 8, logged by players in 2025 (<a :href="YIELDS_SOURCE.url" target="_blank" rel="noopener noreferrer" class="plus-link">{{ YIELDS_SOURCE.name }}</a>).
+        <template v-if="notCounted">Not counted: {{ notCounted }}. </template>Average claims at SOL3 Phase 8, logged by players in 2025 (<a :href="YIELDS_SOURCE.url" target="_blank" rel="noopener noreferrer" class="plus-link">{{ YIELDS_SOURCE.name }}</a>).
       </p>
     </div>
     <p class="mat__intro">
@@ -131,7 +131,7 @@ import { fmtDate } from "../display/format";
 import { weaponDisplayName } from "../display/names";
 import Fold from "../ui/Fold.vue";
 import { costToMax, count, hasSavedProgress, levelOneNote, savedProgressOf, unsavedWords, type CostPart, type MaterialsData } from "./costToMax";
-import { ACTIVITY_LABEL, daysText, farmTime, needsOf, waveplatesText, WAVEPLATES_A_DAY, weeklyText, YIELDS_SOURCE } from "./farmTime";
+import { ACTIVITY_LABEL, daysText, farmTime, needsOf, notCountedText, waveplatesText, WAVEPLATES_A_DAY, weeklyText, YIELDS_SOURCE } from "./farmTime";
 import { loadMaterials } from "./materialsData";
 
 const props = defineProps<{ characterKey: string; name: string }>();
@@ -161,6 +161,7 @@ watch(
 const cost = computed(() => (data.value ? costToMax(data.value, props.characterKey, saved.value, { from: from.value }) : null));
 /** how long the total takes; nothing when it takes no Waveplates */
 const time = computed(() => (cost.value ? farmTime(needsOf(cost.value)) : null));
+const notCounted = computed(() => (cost.value && time.value ? notCountedText(cost.value, time.value) : ""));
 const unsaved = computed(() => (cost.value ? unsavedWords(cost.value, saved.value) : ""));
 const weapon = computed(() => (saved.value.weapon && data.value?.weapons[saved.value.weapon] ? saved.value.weapon : null));
 const weaponName = computed(() => (weapon.value ? weaponDisplayName(weapon.value) : ""));

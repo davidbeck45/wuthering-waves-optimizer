@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import table from "./data/materials.json";
 import { costToMax, savedProgressOf, type CostToMax, type MaterialsData } from "./costToMax";
-import { daysText, farmTime, needsOf, waveplatesText, weeklyText, type Activity, type FarmTime } from "./farmTime";
+import { daysText, farmTime, needsOf, notCountedText, waveplatesText, weeklyText, type Activity, type FarmTime } from "./farmTime";
 
 const data = table as unknown as MaterialsData;
 const cost = (key: string, weapon: string | null, record?: Record<string, unknown>): CostToMax => costToMax(data, key, savedProgressOf({ weapon, ...record }), { from: record ? "saved" : "scratch" })!;
@@ -56,7 +56,10 @@ describe("farmTime, the edges", () => {
 
   it("from saved levels it counts what the total counts: the inherent skills and stat bonuses stay out", () => {
     const talents = { basic: 10, skill: 10, forte: 10, liberation: 10, intro: 9 };
-    const t = time("Anna", null, { characterLevel: "90", talents });
+    const saved = cost("Anna", null, { characterLevel: "90", talents });
+    const t = farmTime(needsOf(saved))!;
+    expect(notCountedText(saved, t)).toBe("the inherent skills and stat bonuses (the calculator does not save them)");
+    expect(notCountedText(cost("Anna", null), time("Anna", null))).toBe("");
     expect([t.weeklyClaims, t.resets]).toEqual([1, 1]);
     expect(weeklyText(t)).toBe("1 Weekly Challenge claim, 1 weekly reset");
   });

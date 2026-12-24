@@ -119,6 +119,7 @@ describe("cost to max in the account drawer", () => {
     // how long that takes stands first, and says so when it counts from level 1
     const savedTime = farmTime(needsOf(fromSaved))!;
     cy.get("[data-test-cost-time]").should("contain.text", daysText(savedTime.days)).and("contain.text", `About ${waveplatesText(savedTime.waveplates)} Waveplates at 240 a day`).and("not.contain.text", "from level 1");
+    cy.get("[data-test-cost-time-source]").should("contain.text", "Not counted: the inherent skills and stat bonuses");
     cy.get("[data-test-cost-total-credits]").should("have.text", `${count(fromSaved.total.credits)} Shell Credits`);
     cy.get('[data-test-cost-part="level"] summary').should("contain.text", "Level 50+ → 90").and("not.contain.text", "not saved");
     cy.get('[data-test-cost-part="forte"] summary').should("contain.text", "Forte 6 / 10 / 10 / 8 / 10 → 10").and("not.contain.text", "not saved");
@@ -134,6 +135,7 @@ describe("cost to max in the account drawer", () => {
     cy.get("[data-test-cost-total-credits]").should("have.text", "4,460,260 Shell Credits");
     cy.get("[data-test-cost-days]").should("have.text", "About 30 days");
     cy.get("[data-test-cost-time]").should("contain.text", "of Waveplates, from level 1").and("contain.text", "9 Weekly Challenge claims, 3 weekly resets");
+    cy.get("[data-test-cost-time-source]").should("not.contain.text", "Not counted");
     cy.get("[data-test-cost-activities] summary").click();
     cy.get("[data-test-cost-activity]").should("have.length", 6);
     cy.get("[data-test-cost-time-source] a").should("be.visible");
