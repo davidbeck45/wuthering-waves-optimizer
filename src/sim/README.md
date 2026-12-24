@@ -8476,7 +8476,7 @@ team last opened, then the saved ones by DPS (Energy check keeps the worst first
   calculator's title and the build card take `display/names.ts` `roverName`, because the Aero form's own data say "RoverAeroFemale" for both.
   The proof that no reader is left: one account with the team saved under each key, and the text, faces and labels of every page compared.
 - **With both forms in the account, one record stands for the Rover** (`rankings/rileyNames.ts` `standsForKit`): the one that is set up, then the one
-  with more sequences, then the one wuwa_calc's data names. What wuwa_calc is told (`rileyAccountEntries`, `buildRollsOf`, `wornGearOf`), what a
+  with more sequences, then the one that wears more echoes, then the one wuwa_calc's data names, whichever key is asked for. What wuwa_calc is told (`rileyAccountEntries`, `buildRollsOf`, `wornGearOf`), what a
   generated key means (`accountKeyOf`) and the phone cards all ask it. It was whichever the store lists last: opening the other form once in the
   calculator, without a weapon, moved 35 teams by up to 4.6%. A saved team keeps the form it names where that one is set up (`ownKeyOf`). The teams
   marked under "Teams I play" are read the same way (`energy/energyPlay.ts` `playTeamsFor`), so a mark made before the Rover was set up counts, and
