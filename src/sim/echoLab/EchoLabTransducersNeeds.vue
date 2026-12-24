@@ -8,7 +8,7 @@
       <span class="block text-xs font-normal opacity-80" data-test-tdx-needs-count>{{ rows.length }} {{ rows.length === 1 ? "resonator" : "resonators" }} with no Energy Regen need known · mark teams</span>
     </summary>
     <p class="mt-1 text-xs opacity-80" data-test-tdx-needs-lead>
-      The app knows no Energy Regen need for {{ rows.length === 1 ? "this resonator" : `these ${rows.length} resonators` }}, so their Energy Regen lines are kept. Mark the team you play
+      The app knows no Energy Regen need for {{ rows.length === 1 ? "this resonator" : `these ${rows.length} resonators` }}, so their Energy Regen lines are locked. Mark the team you play
       them in: the app reads their Energy Regen need from it, and this list reads again by itself. A mark here is about that resonator: the other members'
       needs do not change. To say you play a whole team, mark it on the Energy check.
     </p>
@@ -35,7 +35,7 @@
           <img class="tdx-needs__face" :src="portrait(r.id)" alt="" loading="lazy" />
           <div class="min-w-0 flex-1">
             <p class="font-semibold">{{ characterName(r.id) }}</p>
-            <p class="text-xs opacity-80">Energy Regen kept on {{ r.echoes }} {{ r.echoes === 1 ? "echo" : "echoes" }}: no need known.</p>
+            <p class="text-xs opacity-80">Energy Regen locked on {{ r.echoes }} {{ r.echoes === 1 ? "echo" : "echoes" }}: no need known.</p>
             <template v-if="r.pick">
               <p class="mt-1 text-xs" data-test-tdx-needs-team>
                 {{ r.pick.id === r.teams[0]!.id ? "Strongest measured team" : "Picked team" }}: <b>{{ teamText(r.pick) }}</b>,

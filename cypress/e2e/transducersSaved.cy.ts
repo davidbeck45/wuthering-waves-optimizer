@@ -169,7 +169,7 @@ describe("Echo Lab: Transducers tab keeps its read", () => {
         });
       });
       cy.get("[data-test-rlog-sheet][open] [data-test-rlog-keep]").first().click();
-      cy.get("[data-test-rlog-sheet][open] [data-test-rlog-cost]").should("contain.text", "1 line kept");
+      cy.get("[data-test-rlog-sheet][open] [data-test-rlog-cost]").should("contain.text", "1 line locked");
       cy.get("[data-test-rlog-sheet][open] [data-test-rlog-line]").each(($l) => {
         const f = $l.attr("data-test-rlog-line");
         cy.get(`[data-test-rlog-sheet][open] [data-test-rlog-stat='${f}']`).select(1);

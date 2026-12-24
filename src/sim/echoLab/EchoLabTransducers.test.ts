@@ -202,7 +202,7 @@ describe("Transducers tab: what a row says beside its plan", () => {
     expect(crit).toContain("Re-rolls CD 12.6% (+2.10%, the lowest of its 8 rolls)");
     expect(crit).toContain("keeps CR 7.5% (+6.69%) and ATK% 9.4% (+2.63%) and ER 8.4% (±0.00%)");
     // the Energy Regen line is worth nothing to the damage engine, so no "worth most" claim is made
-    expect(crit).toContain("of every way to keep this many lines, this one is expected to gain most");
+    expect(crit).toContain("of every way to lock this many lines, this one is expected to gain most");
     expect(crit).toContain("can come back as Crit DMG");
     const kept = row.find("[data-test-tdx-row-er-kept]").text();
     expect(kept).toMatch(/^Keeps ER 8\.4%: the app knows no Energy Regen need for Phrolova \(in no saved team and no team you play\)/);

@@ -87,7 +87,7 @@
             improve-label="to beat the worn echo"
             keep-text="No re-roll pays: even re-rolled, it rarely beats the echo worn there." />
           <p v-else-if="row.kind === 'erLoss'" class="mt-2 rounded-lg bg-base-200 px-3 py-2 text-sm opacity-80" data-test-echo-lab-reroll-spare-erloss>
-            Not advised: whatever lines are kept, this swap takes {{ erPoints(row.spare!.erLoss) }} points of Energy Regen from {{ name }}'s build, and the app knows no Energy Regen need for {{ name }} (in no saved team and no team you play). Mark the team you play them in on the Transducers tab or the Energy check, or save it, and the app will know.
+            Not advised: whatever lines are locked, this swap takes {{ erPoints(row.spare!.erLoss) }} points of Energy Regen from {{ name }}'s build, and the app knows no Energy Regen need for {{ name }} (in no saved team and no team you play). Mark the team you play them in on the Transducers tab or the Energy check, or save it, and the app will know.
           </p>
           <p v-else-if="row.kind === 'noSlot'" class="rounded-lg bg-base-200 px-3 py-2 text-sm opacity-80" data-test-echo-lab-reroll-spare-noslot>
             Every slot of {{ name }}'s that takes it is closed to a swap: it would break a set bonus {{ name }} has, or cost more Energy Regen than one roll, or cost Healing Bonus.

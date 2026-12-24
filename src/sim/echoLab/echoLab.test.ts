@@ -258,7 +258,7 @@ describe("re-roll advice", () => {
     expect(advice.recommended).not.toBeNull();
     expect(advice.recommended!.gainPerTransducer).toBe(Math.max(...advice.plans.map((p) => p.gainPerTransducer)));
     expect(advice.lockCostNote).toBe("the game's rule since version 3.1");
-    expect(advice.assumptions.join(" ")).toMatch(/1 Transducer with up to two lines kept, 2 with three kept and 3 with four kept/);
+    expect(advice.assumptions.join(" ")).toMatch(/1 Transducer with up to two lines locked, 2 with three and 3 with four/);
     expect(advice.assumptions.join(" ")).not.toMatch(/verify in game/);
     expect(advice.assumptions.join(" ")).toMatch(/may come back as the type it replaced/);
   }, T);

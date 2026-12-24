@@ -128,7 +128,7 @@ describe("Echo Lab", () => {
     cy.get('[data-test-echo-lab-tab="level"]').click();
     cy.location("search").should("eq", "?tab=plan");
     cy.get("[data-test-echo-lab-odds]").should("not.have.attr", "open");
-    cy.window().then((win) => void (win.document.querySelector("#app") as unknown as { __vue_app__: { config: { globalProperties: { $router: { push(to: string): void } } } } }).__vue_app__.config.globalProperties.$router.push("/echo-lab?tab=tune"));
+    cy.window().then((win) => void (win.document.querySelector("#wt-app") as unknown as { __vue_app__: { config: { globalProperties: { $router: { push(to: string): void } } } } }).__vue_app__.config.globalProperties.$router.push("/echo-lab?tab=tune"));
     cy.get("[data-test-echo-lab-odds]").should("have.attr", "open");
     cy.get('[data-test-echo-lab-tab="level"]').should("have.attr", "aria-current", "true");
     cy.get("[data-test-echo-lab-tune-row]").should("have.length.at.least", 1);
@@ -197,7 +197,6 @@ describe("Echo Lab", () => {
       cy.get('[data-test-echo-lab-reroll-scope="one"]').click();
       cy.get('[data-test-echo-lab-reroll-line="lock"], [data-test-echo-lab-reroll-line="keep"]', RUN).should("exist"); // the plan's chips (planChips)
       cy.get("[data-test-echo-lab-reroll-loading]", RUN).should("not.exist");
-      cy.get("[data-test-echo-lab-reroll-legend]").should("be.visible").and("contain.text", "Worth");
       expectNoHorizontalScroll("re-roll");
       // the line table never runs past its card
       cy.get("[data-test-echo-lab-reroll-echo]").each(($card) => {

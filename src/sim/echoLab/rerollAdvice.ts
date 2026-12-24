@@ -33,10 +33,10 @@ export const DEFAULT_LOCK_COSTS: readonly number[] = [1, 1, 1, 2, 3];
 export const LOCK_COST_NOTE = "the game's rule since version 3.1";
 
 export const REROLL_ASSUMPTIONS = [
-  "A try costs 1 Transducer with up to two lines kept, 2 with three kept and 3 with four kept, and only a fully tuned 5-star echo can be re-rolled: the game's rule since version 3.1.",
+  "A try costs 1 Transducer with up to two lines locked, 2 with three and 3 with four, and only a fully tuned 5-star echo can be re-rolled: the game's rule since version 3.1.",
   "You may keep the old lines when the new ones are worse; the Transducers are spent either way (the game's rule).",
   "A re-rolled line takes a type the kept lines do not hold, every type as likely as the next (it may come back as the type it replaced), at a value from Kuro's published tier odds. The game does not publish how often each type lands.",
-  `Every way to keep lines is compared, 31 of them, and each number of kept lines shows its best. ${LINE_MODEL_NOTE}`,
+  `Every way to lock lines is compared, 31 of them, and each number of locked lines shows its best. ${LINE_MODEL_NOTE}`,
 ] as const;
 
 /** The type assumption under `canRepeat: false`, in place of REROLL_ASSUMPTIONS[2]. */

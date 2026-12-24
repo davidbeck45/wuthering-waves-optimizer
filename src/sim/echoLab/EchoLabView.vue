@@ -81,7 +81,7 @@
         <EchoLabSets v-else-if="tab === 'sets'" v-model:character="rerollCharacter" :characters="judged.characters" :preferred="activeCharacter" @farm="showFarm" />
         <template v-else-if="view === 'reroll'">
           <SegControl v-model="rerollScope" class="self-start" label="Whose echoes" :options="REROLL_SCOPES" />
-          <EchoLabReroll v-if="tab === 'reroll'" v-model:character="rerollCharacter" :result="judged" :benchmarks="benchmarks" :preferred="activeCharacter" @transducers="tab = 'transducers'" />
+          <EchoLabReroll v-if="tab === 'reroll'" v-model:character="rerollCharacter" :result="judged" :benchmarks="benchmarks" :preferred="activeCharacter" />
           <EchoLabTransducers v-else v-model:view="transducerView" :result="judged" @reroll="showReroll" @tune="tab = 'tune'" />
         </template>
         <EchoLabBenchmark v-else-if="tab === 'benchmark'" :result="benchmarks" :status="benchStatus" @run="(force) => lab.runBenchmarks({ force })" />

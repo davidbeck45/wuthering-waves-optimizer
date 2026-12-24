@@ -5,7 +5,7 @@
     <p class="mt-0.5 text-xs opacity-80" data-test-tdx-spare-what>
       Echoes nobody wears, re-rolled and then equipped. A Transducer on a spare only pays if the result goes on: every gain here is against the echo that resonator wears now in that slot, not against the spare as it is.
     </p>
-    <p class="mt-1 text-xs text-base-content/75" data-test-tdx-spare-budget>"I have N Transducers" above plans equipped echoes only.</p>
+    <p class="mt-1 text-xs text-base-content/75" data-test-tdx-spare-budget>"I have N Transducers" plans equipped echoes only.</p>
 
     <p v-if="!pool.candidates.length" class="mt-2 text-xs opacity-80" data-test-tdx-spare-none>No spare echo can take a Transducer here. {{ skipped }}</p>
 
@@ -18,7 +18,7 @@
           {{ skipped }}
         </p>
         <RouterLink v-if="pool.skipped.upgrade" :to="verdictsTo" class="link link-primary inline-block py-2 text-xs" data-test-tdx-spare-upgrades>
-          The {{ pool.skipped.upgrade }} to equip as they are: the Verdicts tab ›
+          The {{ pool.skipped.upgrade }} to equip as they are, in the verdicts ›
         </RouterLink>
       </div>
 
@@ -31,12 +31,12 @@
         </p>
         <p class="mt-1 text-xs text-base-content/75" data-test-tdx-spare-why>{{ skipped }}</p>
         <RouterLink v-if="pool.skipped.upgrade" :to="verdictsTo" class="link link-primary inline-block py-2 text-xs" data-test-tdx-spare-upgrades>
-          The {{ pool.skipped.upgrade }} to equip as they are: the Verdicts tab ›
+          The {{ pool.skipped.upgrade }} to equip as they are, in the verdicts ›
         </RouterLink>
         <div v-if="equipFirst.length" class="mt-2 rounded-box border border-base-300 bg-base-200/50 p-2.5" data-test-tdx-spare-equip>
           <p class="font-semibold">Equip {{ equipFirst.length === 1 ? "this one as it is" : `these ${equipFirst.length} as they are` }}: no Transducer needed</p>
           <p class="mt-0.5 text-xs opacity-80">
-            Counting the Energy Regen their teams need, {{ equipFirst.length === 1 ? "this spare already beats" : "these spares already beat" }} the echo worn in that slot. The Verdicts tab reads plain damage, so it does not mark
+            Counting the Energy Regen their teams need, {{ equipFirst.length === 1 ? "this spare already beats" : "these spares already beat" }} the echo worn in that slot. The verdicts read plain damage, so they do not mark
             {{ equipFirst.length === 1 ? "it" : "them" }}.{{ equipSlotsShared ? " Where several aim at one slot, only one can be worn there: the first listed adds the most." : "" }}
           </p>
           <ul class="mt-1.5 space-y-1 text-xs">
@@ -66,11 +66,11 @@
               </span>
             </div>
             <div v-if="row.plan" class="mt-2 flex flex-wrap gap-1 text-xs" data-test-tdx-spare-lines>
-              <span v-for="l in linesOf(row, row.plan.lockedFields)" :key="`k${l.field}`" class="el-chip el-chip--lock" :aria-label="`Keep ${lineText(l.key, l.value)}`">Keep {{ lineText(l.key, l.value) }}</span>
+              <span v-for="l in linesOf(row, row.plan.lockedFields)" :key="`k${l.field}`" class="el-chip el-chip--lock" :aria-label="`Lock ${lineText(l.key, l.value)}`">Lock {{ lineText(l.key, l.value) }}</span>
               <span v-for="l in linesOf(row, row.plan.rerolledFields)" :key="`r${l.field}`" class="el-chip el-chip--reroll" :aria-label="`Re-roll ${lineText(l.key, l.value)}`">Re-roll {{ lineText(l.key, l.value) }}</span>
             </div>
             <dl v-if="row.plan" class="tdx-spare__nums mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs sm:grid-cols-4">
-              <div><dt>Transducers a try</dt><dd>{{ row.plan.cost }} ({{ row.plan.locks }} line{{ row.plan.locks === 1 ? "" : "s" }} kept)</dd></div>
+              <div><dt>Transducers a try</dt><dd>{{ row.plan.cost }} ({{ row.plan.locks }} line{{ row.plan.locks === 1 ? "" : "s" }} locked)</dd></div>
               <div><dt>Chance a try beats the echo worn now</dt><dd data-test-tdx-spare-chance>{{ chanceText(row.plan.pImprove) }}</dd></div>
               <div><dt>Gain of one try, of their rotation damage</dt><dd class="el-up" data-test-tdx-spare-gain>{{ signedPct(row.plan.expectedGain, 2) }}</dd></div>
               <div><dt>Damage per Transducer</dt><dd data-test-tdx-spare-damage>{{ fmtInt(row.damagePerTransducer) }} a rotation</dd></div>

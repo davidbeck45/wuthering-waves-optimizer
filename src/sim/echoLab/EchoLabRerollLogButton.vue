@@ -13,7 +13,7 @@
 
         <div v-if="!done" class="space-y-3 px-4 py-3 text-sm">
           <fieldset>
-            <legend class="mb-1 text-xs font-semibold text-base-content/80">Lines you kept (locked in the game)</legend>
+            <legend class="mb-1 text-xs font-semibold text-base-content/80">Lines you locked in the game</legend>
             <div class="flex flex-wrap gap-1.5">
               <button
                 v-for="l in before"
@@ -25,10 +25,10 @@
                 :disabled="!kept.has(l.field) && kept.size >= 4"
                 :data-test-rlog-keep="l.field"
                 @click="toggle(l.field)">
-                {{ kept.has(l.field) ? "Kept" : "Re-rolled" }}: {{ lineText(l.key, l.value) }}
+                {{ kept.has(l.field) ? "Locked" : "Re-rolled" }}: {{ lineText(l.key, l.value) }}
               </button>
             </div>
-            <p class="mt-1 text-xs text-base-content/75" data-test-rlog-cost>{{ kept.size }} line{{ kept.size === 1 ? "" : "s" }} kept: {{ cost }} Transducer{{ cost === 1 ? "" : "s" }} this try (the game's rule). At most four can be kept.</p>
+            <p class="mt-1 text-xs text-base-content/75" data-test-rlog-cost>{{ kept.size }} line{{ kept.size === 1 ? "" : "s" }} locked: {{ cost }} Transducer{{ cost === 1 ? "" : "s" }} this try (the game's rule). At most four can be locked.</p>
           </fieldset>
 
           <fieldset>

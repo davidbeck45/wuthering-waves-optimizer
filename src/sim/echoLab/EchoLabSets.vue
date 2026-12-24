@@ -3,6 +3,7 @@
     <div class="flex flex-wrap items-center gap-2">
       <h2 class="text-base font-semibold">Set lab</h2>
       <EchoLabPopover id="sets" label="How the Set lab is worked out" align="left">
+        <p data-test-echo-lab-sets-intro>The echoes this resonator wears today, with only the set changed.</p>
         <p>The optimizer answers what you can build from what you own, which depends on what dropped. This answers what a set is worth to the resonator. The resonator's five echoes stay exactly as they are. Every Sonata layout the game allows (5-piece, 3 + 2, 2 + 2, the 1-piece and the smaller ones) is put on those same echoes, and the calculator scores each on the resonator's best rotation.</p>
         <p><b>Own damage</b> is against the layout worn today, which reads ±0. <b>Team damage</b> re-scores the resonator's strongest team you can field, as My account does.</p>
         <ul class="list-disc space-y-1 pl-4">
@@ -10,9 +11,6 @@
         </ul>
       </EchoLabPopover>
     </div>
-    <p class="max-w-3xl text-sm text-base-content/75" data-test-echo-lab-sets-intro>
-      The echoes this resonator wears today, with only the set changed.
-    </p>
 
     <label class="form-control min-w-0 max-sm:w-full sm:w-72">
       <span class="label-text pb-1 text-xs font-semibold">Resonator</span>

@@ -70,7 +70,7 @@ describe("re-roll advisor: a Keep chip on the line an ER need holds up", () => {
     expect(floor.attributes("title")).toMatch(/knows no Energy Regen need for this resonator \(in no saved team and no team you play\)/);
     const note = view.find("[data-test-echo-lab-reroll-er-note]").text();
     expect(note).toMatch(/^Keep ER 8\.6%: the app knows no Energy Regen need for Mornye \(in no saved team and no team you play\)/);
-    expect(note).toMatch(/Mark the team you play them in on the Transducers tab or the Energy check/);
+    expect(note).toMatch(/Mark the team you play them in under "Whole account" or on the Energy check/);
     expect(note).not.toMatch(/the build needs/);
     view.unmount();
   });

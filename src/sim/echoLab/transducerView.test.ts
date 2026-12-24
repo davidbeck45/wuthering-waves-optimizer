@@ -48,18 +48,18 @@ describe("transducerView", () => {
     expect(neededErNote(["ER 8.4%"], "Galbrena", null, 118.4)).toBeNull();
     // the need rounds up as the game's screen would have to show it (118.25 asks for 118.3)
     expect(neededErNote(["ER 8.4%"], "Galbrena", 118.25, 118.4)).toBe(
-      "Keeps ER 8.4%: without it Galbrena falls under the 118.3% Energy Regen the teams you save or play need of them (the build has 118.4%).",
+      "Locks ER 8.4%: without it Galbrena falls under the 118.3% Energy Regen the teams you save or play need of them (the build has 118.4%).",
     );
-    expect(neededErNote(["ER 8.4%", "ER 10%"], "X", 120, null)).toBe("Keeps ER 8.4% and ER 10%: without them X falls under the 120.0% Energy Regen the teams you save or play need of them.");
+    expect(neededErNote(["ER 8.4%", "ER 10%"], "X", 120, null)).toBe("Locks ER 8.4% and ER 10%: without them X falls under the 120.0% Energy Regen the teams you save or play need of them.");
   });
 
   it("says which Energy Regen lines are kept for a resonator the app knows no need for, and how to read without the rule", () => {
     expect(keptErNote([], "Galbrena")).toBeNull();
     const note = keptErNote(["ER 8.4%"], "Galbrena") as string;
-    expect(note).toMatch(/^Keeps ER 8\.4%: the app knows no Energy Regen need for Galbrena \(in no saved team and no team you play\)\./);
-    expect(note).toMatch(/Turn "Keep Energy Regen where the app knows no need" off/);
+    expect(note).toMatch(/^Locks ER 8\.4%: the app knows no Energy Regen need for Galbrena \(in no saved team and no team you play\)\./);
+    expect(note).toMatch(/Turn "Lock Energy Regen where the app knows no need" off/);
     expect(note).toMatch(/mark the team you play them in under "Which team do you play them in\?"/);
-    expect(keptErNote(["ER 8.4%", "ER 10%"], "X")).toMatch(/^Keeps ER 8\.4% and ER 10%:/);
+    expect(keptErNote(["ER 8.4%", "ER 10%"], "X")).toMatch(/^Locks ER 8\.4% and ER 10%:/);
   });
 
   it("says what a plan that re-rolls a crit line weighed", () => {
@@ -177,7 +177,7 @@ describe("transducerView", () => {
 
   it("says how many echoes the crit check left out for Energy Regen, and why", () => {
     expect(critErBoundText(0)).toBeNull();
-    expect(critErBoundText(1)).toBe("1 echo is left out: keeping exactly the crit lines there would re-roll Energy Regen the build needs, so the rule cannot be followed on it.");
+    expect(critErBoundText(1)).toBe("1 echo is left out: locking exactly the crit lines there would re-roll Energy Regen the build needs, so the rule cannot be followed on it.");
     expect(critErBoundText(2)).toContain("2 echoes are left out");
   });
 
