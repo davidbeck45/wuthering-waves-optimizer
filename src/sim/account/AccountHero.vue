@@ -31,6 +31,7 @@
           <template v-else>{{ "\u00a0" }}</template>
         </li>
       </ul>
+      <p v-if="otherBuilds" class="acc-hero__enemy" data-test-account-hero-build>{{ otherBuilds }}</p>
       <Fold title="What this figure counts" data-test-account-hero-why>
         <p v-if="best" data-test-account-hero-rotation>
           Your own builds on {{ rotationBasis(best.source) }}{{ madeFor ? `, made for ${madeFor}` : "" }}, by {{ OWN_ENGINE }}: {{ DMG_ROT_LONG }}<template v-if="best.dps">, {{ fmtCompact(best.dps) }} damage per second</template>, on {{ ONE_ENEMY_TEXT }}.
@@ -85,6 +86,7 @@ import { memberShares } from "../myRankings/rows";
 import ExplainButton from "../ai/explain/ExplainButton.vue";
 import { explainTeamRank } from "../ai/explain/explainPayloads";
 import { ownBuildText, presetMadeFor, rotationBasis, type AccountKpis, type RosterCard } from "./accountView";
+import { otherBuildsText, usePlayedBuilds } from "./playedBuilds";
 import type { RunStatus } from "./useAccountData";
 
 const props = defineProps<{
@@ -104,7 +106,11 @@ const strongestRotation = computed(() => parsePresetName(props.kpis.strongest?.r
 const shares = computed(() => (best.value ? memberShares(best.value) : []));
 const title = computed(() => parsePresetName(best.value?.name, { owned: props.owned }).title);
 const madeFor = computed(() => (best.value && best.value.source !== "yours" ? presetMadeFor(best.value.name) : ""));
-const buildOf = (id: string): string => ownBuildText(props.cards.find((c) => c.id === id));
+/** the gear the figure ran: a saved build where the team plays one, else the open build's */
+const playedBuilds = usePlayedBuilds();
+const played = computed(() => (best.value ? playedBuilds(best.value) : undefined));
+const otherBuilds = computed(() => otherBuildsText(played.value));
+const buildOf = (id: string): string => played.value?.get(id)?.gear ?? ownBuildText(props.cards.find((c) => c.id === id));
 /** a wash of the main DPS's element colour behind the hero */
 const leadStyle = computed(() => {
   const main = shares.value[0]?.id ?? props.kpis.strongest?.id ?? null;

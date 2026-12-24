@@ -72,6 +72,8 @@
           :data-test-energy-regear="c.characterId"
           >Re-gear {{ nameOf(c.characterId) }}</RouterLink
         >
+        <!-- a pinned or named build keeps its own sequence and weapon: why this team did not move with the calculator -->
+        <p v-if="otherBuildText(c)" class="en-member__ceiling" :data-test-energy-other-build="c.characterId">{{ otherBuildText(c) }}</p>
         <!-- a kit whose own team buffs grow with Energy Regen past the need: "ok" on the Liberation is not the whole story -->
         <p v-if="ceilings.get(c.characterId)?.below" class="en-member__ceiling" :data-test-energy-buff-ceiling="c.characterId">{{ ceilings.get(c.characterId)!.text }}</p>
         <div v-if="open === c.characterId" :id="`en-bd-${uid}-${c.characterId}`" class="en-member__detail">
@@ -106,7 +108,7 @@ import { buildTeamLinkOf, type TeamLinkId } from "../teamLinks/teamLinks";
 import { memberIdOf } from "./energyCheck";
 import TeamPlusLinks from "../teamLinks/TeamPlusLinks.vue";
 import { buffCeilingNote, erBuffCeiling, type BuffCeilingNote } from "./buffCeiling";
-import { gearText, measureNote, nameOf, verdictOf } from "./energyFormat";
+import { gearText, measureNote, nameOf, otherBuildText, verdictOf } from "./energyFormat";
 import { wornOffLines } from "../engine/wornWords";
 import type { TeamView } from "./useEnergyNeeds";
 import "./energy.css";

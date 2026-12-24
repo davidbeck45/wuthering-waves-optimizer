@@ -87,6 +87,11 @@ export function unmeasuredDetail(states: ReadonlyArray<MeasureState | null | und
 export const gearText = (m: { sequence: number; refinement: number; weapon: string; owned: boolean }): string =>
   `S${m.sequence} R${m.refinement} · ${m.weapon}${m.owned ? "" : " (not set up)"}`;
 
+/** Under a member whose team runs a saved build that is not the one open in the calculator: with a sequence and a rank of
+ *  its own, so a change in the calculator does not reach this team (batch 36, figures-01). "" for the open build. */
+export const otherBuildText = (c: { buildName: string | null; member: { sequence: number; refinement: number } }): string =>
+  c.buildName ? `plays the saved build "${c.buildName}", S${c.member.sequence} R${c.member.refinement}` : "";
+
 /** What a member's need is called: the loop's ("need") or the kit's own floor (Shorekeeper, Mornye: their kits turn
  *  Energy Regen into buffs, so wuwa_calc's loadout keeps a minimum above what the loop asks). */
 export const needLabel = (m: { setBy?: "loop" | "kit" | null } | null | undefined): string => (m?.setBy === "kit" ? "kit floor" : "need");
