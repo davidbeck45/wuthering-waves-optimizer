@@ -84,7 +84,7 @@ export async function syncTeamsHeadless(exp: ExportFile, options: HeadlessSyncOp
   const importInto = async (team: TeamLike, best: SolvedBest): Promise<ImportResult> => {
     // a composition his engine stopped: that saved team fails with the words, the others still sync
     if (best.ref instanceof Error) throw best.ref;
-    return writePreparedTeam(teams, characters, team.id, await prepareTeamImport(engine, best.ref), { rotations: options.rotations });
+    return writePreparedTeam(teams, characters, team.id, await prepareTeamImport(engine, best.ref), { rotations: options.rotations, atOpenBuilds: true });
   };
 
   const report = await runSync({ teams: exp.teams as TeamLike[], rileyTeams, solveBest, importInto });
