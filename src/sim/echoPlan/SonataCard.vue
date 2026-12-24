@@ -31,6 +31,7 @@
         type="checkbox"
         class="checkbox checkbox-success checkbox-sm"
         :checked="progress.status === 'done'"
+        :aria-label="`${card.name}: done`"
         :data-test-echo-plan-done="card.set"
         @change="emit('toggle-done', card.set)" />
       <span class="text-[0.72rem] font-semibold leading-tight text-base-content/75">Done</span>
@@ -99,6 +100,7 @@
             type="checkbox"
             class="checkbox checkbox-success checkbox-sm"
             :checked="progress.status === 'done'"
+            :aria-label="`${card.name}: done`"
             :data-test-echo-plan-done="card.set"
             @change="emit('toggle-done', card.set)" />
           <span class="text-[0.72rem] font-semibold leading-tight text-base-content/75">Done</span>
