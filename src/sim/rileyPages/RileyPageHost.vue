@@ -182,7 +182,9 @@ function startingHash(): string | null {
   try {
     solves = localStorage.getItem("wuwa.solves.v1");
   } catch { /* no storage: nothing kept */ }
-  return startHash(props.kind, route.hash, registration.value.key, solves);
+  // an account with nobody set up still has a key (a hash of nothing): it opens on a tier
+  const key = account.value.summary.owned ? registration.value.key : "";
+  return startHash(props.kind, route.hash, key, solves);
 }
 async function open(): Promise<void> {
   const hash = startingHash();
