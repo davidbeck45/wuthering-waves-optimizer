@@ -48,7 +48,7 @@ async function again(): Promise<void> {
   }
   busy.value = true;
   try {
-    await router.push(f.path);
+    await (f.again ? f.again() : router.push(f.path));
   } catch {
     // failed again: router.onError has renewed the words
   } finally {

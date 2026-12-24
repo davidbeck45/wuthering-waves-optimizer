@@ -2,7 +2,8 @@
 //
 // A new phone took the account from a backup and forgot the theme, the saved views, the Matrix pins and the server. A
 // backup now carries those beside the account. They are not the account: they never make a backup by themselves (they
-// are outside `contentHash`), and a restore sets only the ones this browser does not have, so today's choices stay.
+// are outside `contentHash`; only Back up now asks for them too), and a restore sets only the ones this browser does not
+// have, so today's choices stay.
 //
 // The list is written out, not read from `STORAGE_RULES`: a device's own switches (the scanner's sound, "seen" marks,
 // the pages opened last) stay with the device, a choice that names teams by id means nothing on its own, and Ryan's

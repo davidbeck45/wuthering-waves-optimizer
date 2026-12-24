@@ -226,13 +226,14 @@
 // a composition (?members=A,B,C, optionally &key=<wuwa_calc team key>), or a picker. Three steps: the plan (wuwa_calc's
 // pick per member, priority, ER floors, options), the run (upstream's optimizer workers, progress, cancel), the result
 // (the calculator's numbers for every produced build) and a confirmed save as new team builds, with undo.
-import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import Nav from "../../components/navigation/Nav.vue";
 import { useDocumentTitle } from "../../composables/useDocumentTitle";
 import { useConfirm } from "../../composables/useConfirm";
 import { useToast } from "../../composables/useToast";
 import { STALE_TAB_ERROR } from "../perf/chunkReload";
+import { lazyPanel } from "../perf/lazyPanel";
 import { useCharacterStore } from "../../stores/character";
 import { useInventoryStore } from "../../stores/inventory";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
@@ -268,7 +269,7 @@ const TEAM_INTRO = "The best builds for a team from the echoes you own, with no 
 const ACCOUNT_INTRO = "Builds for several teams at once from the echoes you own, so no two resonators wear the same one.";
 
 // "Whole account" (?mode=account): its own panel, loaded when asked for
-const BuildAccountPanel = defineAsyncComponent(() => import("./account/BuildAccountPanel.vue"));
+const BuildAccountPanel = lazyPanel(() => import("./account/BuildAccountPanel.vue"));
 
 useDocumentTitle(
   "Build my team — Wuthering Waves Calculator & Optimizer",

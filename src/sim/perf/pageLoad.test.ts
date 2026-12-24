@@ -34,6 +34,26 @@ describe("a page that could not be loaded", () => {
     online = true;
   });
 
+  it("a file missing on a page that is there is tried again by its own way, and only another page ends that", async () => {
+    const { router, kit } = site("/");
+    watchFailedPages(router, { titleOf: () => null });
+    await router.push("/");
+    const w = mount(PageLoadError, { global: { plugins: [router] } });
+    const again = vi.fn(() => Promise.resolve());
+    const missing = { path: "/", title: "Mornye", first: false, offline: false, times: 1, again };
+    failedPage.value = missing;
+    await router.replace("/?screen=optimizer");
+    expect(failedPage.value, "the page changes its own address: the file is as missing as before").toBe(missing);
+    expect(w.get("[data-test-page-load-error]").text()).toContain("Mornye could not load");
+    const push = vi.spyOn(router, "push");
+    await w.get("[data-test-page-load-again]").trigger("click");
+    await flushPromises();
+    expect([again.mock.calls.length, push.mock.calls.length]).toEqual([1, 0]);
+    kit.ok = true;
+    await router.push("/kit");
+    expect(failedPage.value).toBeNull();
+  });
+
   it("is named over an empty screen when it was the visit's first page, and opens once its file arrives", async () => {
     const { router, kit } = site("/kit");
     watchFailedPages(router, { titleOf: () => "Kit briefs" });

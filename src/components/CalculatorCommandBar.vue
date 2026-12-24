@@ -517,13 +517,13 @@ const statChips = computed(() =>
     .map((key) => ({
       key,
       label: LIVE_RESULT_BAR_STAT_META[key].label,
-      display: formatStatValue(key, props.stats[key] ?? 0),
+      display: props.isLoading ? "–" : formatStatValue(key, props.stats[key] ?? 0), // Wuthering Tools+: ATK 450 stood there until the kit and the weapon were in
       ...chipSplit(key),
     })),
 );
 
 function chipSplit(key: string): { share: StatShare | null; tooltip: string } {
-  const share = props.buildStats
+  const share = props.buildStats && !props.isLoading // Wuthering Tools+
     ? statShare(key, props.buildStats[key] ?? 0, props.stats[key] ?? 0, SCREEN_STAT_FORMAT)
     : null;
   return {

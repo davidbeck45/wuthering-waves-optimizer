@@ -24,12 +24,13 @@
 
 <script setup lang="ts">
 import { useUiText } from "../i18n/ui";
-import { defineAsyncComponent, ref } from "vue";
+import { ref } from "vue";
 import AppModal from "./AppModal.vue";
 // Wuthering Tools+: both parsers (tesseract.js, the build-card scanner, the phone-screenshot scanner) load the
-// first time the importer opens, not with the calculator
-const CalculatorEchoParser = defineAsyncComponent(() => import("./CalculatorEchoParser.vue"));
-const PhoneEchoBatchParser = defineAsyncComponent(() => import("../sim/echoScan/PhoneEchoBatchParser.vue"));
+// first time the importer opens, not with the calculator, and say so when they cannot
+import { lazyPanel } from "../sim/perf/lazyPanel";
+const CalculatorEchoParser = lazyPanel(() => import("./CalculatorEchoParser.vue"));
+const PhoneEchoBatchParser = lazyPanel(() => import("../sim/echoScan/PhoneEchoBatchParser.vue"));
 import EchoDuplicateReviewList from "./EchoDuplicateReviewList.vue";
 import { useEchoDuplicateReview } from "../composables/useEchoDuplicateReview";
 

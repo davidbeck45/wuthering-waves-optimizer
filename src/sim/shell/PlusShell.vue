@@ -20,7 +20,7 @@
   </button>
 
   <!-- a page's code is loading (routeProgress.ts): a thin bar at the top, not over a dialog -->
-  <div v-if="routeBusy && !modalOpen" class="wt-route-progress" role="progressbar" aria-label="Loading the page" data-test-route-progress><span></span></div>
+  <div v-if="(routeBusy || fileBusy) && !modalOpen" class="wt-route-progress" role="progressbar" :aria-label="routeBusy ? 'Loading the page' : 'Loading the resonator'" data-test-route-progress><span></span></div>
   <AssistantPanel v-if="panelMounted" />
   <AiSettingsDialog v-if="assistant.state.settingsOpen" @close="assistant.closeSettings()" />
   <CommandPalette v-if="assistant.state.paletteOpen" @close="assistant.setPaletteOpen(false)" />
@@ -58,7 +58,7 @@ import { installRouteFocus } from "./routeFocus";
 import { installHashLanding } from "./hashLanding";
 import { installDropdownEscape } from "./dropdownEscape";
 import { installArriving } from "./arriving";
-import { installRouteProgress } from "./routeProgress";
+import { fileBusy, installRouteProgress } from "./routeProgress";
 import { closeChromeDropdown, closePlusMenus, openChromeDropdown, openPlusMenu } from "./overlayBack";
 import { installConfirmRouteGuard } from "./confirmRouteGuard";
 import { anyModalOpen, modKeyLabel } from "./shellDom";

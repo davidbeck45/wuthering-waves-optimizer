@@ -10,7 +10,7 @@
 // again, so the next press mounts it afresh and asks for its file again.
 import { defineAsyncComponent, shallowRef, type Component } from "vue";
 import type { Router } from "vue-router";
-import { ifCalledOff, reloadUnderWay } from "./chunkReload";
+import { dressed, fetchLostStyles, ifCalledOff, reloadUnderWay } from "./chunkReload";
 
 export interface FailedPage {
   /** the address the player asked for */
@@ -22,6 +22,8 @@ export interface FailedPage {
   offline: boolean;
   /** how often this address has failed in a row */
   times: number;
+  /** the page is there and one file of its own is not (calculator/pickedKit.ts): what to try again in place of the address */
+  again?: () => Promise<void>;
 }
 
 export const failedPage = shallowRef<FailedPage | null>(null);
@@ -40,9 +42,11 @@ interface Watching {
   otherwise?: (say: () => void) => void;
 }
 
-/** Keeps `failedPage` for a router. Returns the stop. */
-export function watchFailedPages(router: Pick<Router, "onError" | "afterEach">, { titleOf, online = isOnline, reloading = reloadUnderWay, otherwise = ifCalledOff }: Watching): () => void {
+/** Keeps `failedPage` for a router, and lets no page open without a stylesheet that failed before. Installed behind the
+ *  loading bar (shell/routeProgress.ts), whose clock then runs while that is asked for again. Returns the stop. */
+export function watchFailedPages(router: Pick<Router, "beforeEach" | "onError" | "afterEach">, { titleOf, online = isOnline, reloading = reloadUnderWay, otherwise = ifCalledOff }: Watching): () => void {
   let moves = 0;
+  const stopBefore = router.beforeEach(() => fetchLostStyles());
   const stopError = router.onError((_error, to, from) => {
     const pressedAt = moves;
     const say = (): void => {
@@ -62,9 +66,11 @@ export function watchFailedPages(router: Pick<Router, "onError" | "afterEach">, 
   const stopAfter = router.afterEach((to, from, failure) => {
     if (failure) return;
     if (to.path !== from.path) moves++;
+    else if (failedPage.value?.again) return; // the page drops its own ?screen= from the address: its file is as missing as before
     failedPage.value = null;
   });
   return () => {
+    stopBefore();
     stopError();
     stopAfter();
   };
@@ -90,7 +96,7 @@ export function shellPanel(loader: () => Promise<Component | { default: Componen
   let times = 0;
   return defineAsyncComponent({
     loader: () =>
-      loader().then((loaded) => {
+      dressed(loader).then((loaded) => {
         times = 0;
         return loaded;
       }),

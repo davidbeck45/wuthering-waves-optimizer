@@ -261,7 +261,7 @@
 // fieldable team (weaponValue.ts, this app's engine), as one sortable bar chart; and the selector chooser
 // (SelectorChooser.vue: which standard 5★ / Moonlit Path pick helps this account most). Data: useWeaponValueData.ts;
 // view model: weaponValueView.ts. `?focus=<id>` opens that character's row once scored (the /my-rankings link).
-import { computed, defineAsyncComponent, onMounted, reactive, ref, watch } from "vue";
+import { computed, onMounted, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import Nav from "../../components/navigation/Nav.vue";
 import Fold from "../ui/Fold.vue";
@@ -280,6 +280,7 @@ import WeaponValueBar from "./WeaponValueBar.vue";
 import { useWeaponValueData } from "./useWeaponValueData";
 import { fmtEarlier } from "../display/format";
 import { OWN_ENGINE, SCORE_AGAIN, TRY_AGAIN } from "../display/terms";
+import { lazyPanel } from "../perf/lazyPanel";
 import { useSavedNote } from "../persist/useSavedNote";
 import { onAccountAdopted } from "../storage/crossTabSync";
 import { sameKit } from "../rankings/rileyNames";
@@ -288,7 +289,7 @@ import { scrollBehavior } from "../a11y/shellA11y"; // smooth unless the system 
 import { useModalSheet } from "../a11y/modalSheet";
 
 // the selector tab carries the wuwa_calc client (a worker on first use): its own chunk, loaded when the tab opens
-const SelectorChooser = defineAsyncComponent(() => import("./SelectorChooser.vue"));
+const SelectorChooser = lazyPanel(() => import("./SelectorChooser.vue"));
 
 useDocumentTitle(
   "Weapon value — Wuthering Waves Calculator & Optimizer",

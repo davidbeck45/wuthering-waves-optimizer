@@ -66,7 +66,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useDocumentTitle } from "../../../composables/useDocumentTitle";
 import type { ConveneMode } from "../../../convene/simulateConvene";
@@ -74,6 +74,7 @@ import type { PoolPity } from "../pity";
 import { CONVENE_TABS, type ConveneTab } from "../prefs";
 import { useBannerFeed, useConveneHistory, useConvenePrefs, useLiveBanners, useNow } from "./useConvene";
 import { fmtDuration } from "../../display/format";
+import { lazyPanel } from "../../perf/lazyPanel";
 import type { ConvenePrefillRequest } from "./types";
 import { poolPrefillRequest } from "./prefill";
 import { scrollBehavior } from "../../a11y/shellA11y"; // smooth unless the system asks for less motion
@@ -83,9 +84,9 @@ import { useOddsAmounts } from "./useOddsAmounts";
 import type { OddsEvent, OddsTopUp } from "../odds";
 
 // the three plus tabs load on first open — the Simulator tab stays as light as upstream's page
-const ConvenePullsTab = defineAsyncComponent(() => import("./ConvenePullsTab.vue"));
-const ConveneBannersTab = defineAsyncComponent(() => import("./ConveneBannersTab.vue"));
-const ConveneAdvisorTab = defineAsyncComponent(() => import("./ConveneAdvisorTab.vue"));
+const ConvenePullsTab = lazyPanel(() => import("./ConvenePullsTab.vue"));
+const ConveneBannersTab = lazyPanel(() => import("./ConveneBannersTab.vue"));
+const ConveneAdvisorTab = lazyPanel(() => import("./ConveneAdvisorTab.vue"));
 
 // upstream's simulator inputs (ConveneView.vue's own refs, bound with v-model in its hook line)
 const simMode = defineModel<ConveneMode>("mode", { required: true });

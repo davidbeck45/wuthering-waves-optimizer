@@ -29,7 +29,7 @@
 // Wuthering Tools+ — /account's "Worth a look" (batch 36, account-11): three amber paragraphs were a phone screen, and
 // they arrived one after the other, moving the page under them on every visit. A phone shows one line each, and the
 // block opens at the height it had on the last visit (`kept`), which it lets go of once it has held still.
-import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { storeToRefs } from "pinia";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
 import { characterShortName } from "../display/names";
@@ -40,10 +40,11 @@ import SyncNotice from "../syncNotice/SyncNotice.vue";
 import { behindTeams, type TeamOrigin } from "../syncNotice/syncNotice";
 import { isBetaOn } from "../beta/useBeta";
 import { outsideChanged, readOutside } from "../backup/outside";
+import { lazyPanel } from "../perf/lazyPanel";
 import type { AccountPrefs } from "./accountView";
 
 // when a copy of the account last left this browser, with Share and Download; loaded after the page (src/sim/backup/)
-const BackupStatus = defineAsyncComponent(() => import("../backup/BackupStatus.vue"));
+const BackupStatus = lazyPanel(() => import("../backup/BackupStatus.vue"));
 
 const ROWS = ["sync", "conflicts", "backup"] as const;
 type Row = (typeof ROWS)[number];

@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { flushPromises, mount } from "@vue/test-utils";
 import { defineComponent, h } from "vue";
 import NearScreen from "./NearScreen.vue";
-import { PANEL_LOAD_ERROR, lazyPanel } from "./lazyPanel";
+import { PANEL_LOAD_ERROR, PANEL_OFFLINE, lazyPanel } from "./lazyPanel";
 
 type Callback = (entries: Array<{ isIntersecting: boolean }>) => void;
 const observers: Array<{ cb: Callback; options: IntersectionObserverInit; disconnected: boolean }> = [];
@@ -79,5 +79,43 @@ describe("lazyPanel", () => {
     expect(w.find("[data-test-panel-load-error]").text()).toBe(PANEL_LOAD_ERROR);
     warn.mockRestore();
     err.mockRestore();
+  });
+
+  it("without a signal the line says so, and the panel opens by itself once the connection is back", async () => {
+    let online = false;
+    const signal = vi.spyOn(navigator, "onLine", "get").mockImplementation(() => online);
+    const loader = vi.fn(() => (online ? Promise.resolve(Inner) : Promise.reject(new TypeError("Failed to fetch dynamically imported module"))));
+    const Panel = lazyPanel(loader);
+    const w = host(Panel);
+    expect(w.text(), "nothing is said while the file is on its way").toBe("");
+    await flushPromises();
+    expect(w.find("[data-test-panel-load-error]").text()).toBe(PANEL_OFFLINE);
+    const second = host(Panel); // left and opened again meanwhile: the same wait, not a second question
+    await flushPromises();
+    expect(second.find("[data-test-panel-load-error]").text()).toBe(PANEL_OFFLINE);
+    expect(loader).toHaveBeenCalledTimes(1);
+    online = true;
+    window.dispatchEvent(new Event("online"));
+    await flushPromises();
+    for (const at of [w, second]) {
+      expect(at.find("[data-inner]").exists()).toBe(true);
+      expect(at.find("[data-test-panel-load-error]").exists()).toBe(false);
+    }
+    expect(loader).toHaveBeenCalledTimes(2);
+    signal.mockRestore();
+  });
+
+  it("back online and still refused, it offers a reload", async () => {
+    const quiet = [vi.spyOn(console, "warn"), vi.spyOn(console, "error")].map((spy) => spy.mockImplementation(() => undefined));
+    let online = false;
+    const signal = vi.spyOn(navigator, "onLine", "get").mockImplementation(() => online);
+    const w = host(lazyPanel(() => Promise.reject(new TypeError("Failed to fetch dynamically imported module"))));
+    await flushPromises();
+    online = true;
+    window.dispatchEvent(new Event("online"));
+    await flushPromises();
+    expect(w.find("[data-test-panel-load-error]").text()).toBe(PANEL_LOAD_ERROR);
+    signal.mockRestore();
+    for (const spy of quiet) spy.mockRestore();
   });
 });

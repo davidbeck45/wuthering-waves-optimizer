@@ -33,12 +33,19 @@
 //
 // Asking takes up to three seconds, and the page is still in the player's hands meanwhile (last/reload.md). The reload is
 // called off, and the failed load gets its words after all (`ifCalledOff`), when:
-// - the player has opened another page by then: it would take that press back;
+// - the player has opened another page by then: it would take that press back. One that is still loading is where the
+//   reload goes: the page pressed last, not the one that failed first (last/guard2.md);
 // - the page has begun to hold work;
 // - every question was refused by the network itself: there is none, whatever the browser says, and a reload would put the
 //   browser's error page over the page being read;
-// - the page is still here five seconds after the reload was asked for: "Leave site?" was answered with Stay.
+// - the page is still here five seconds after the reload was asked for, and "Leave site?" was asked: the answer was Stay.
+//   Without that question the new page is only slow, and thirty seconds more are its time.
 // Until then a failed load says nothing (`reloadUnderWay`): the reload may well bring what is missing.
+//
+// A stylesheet that failed is not asked for again when the page stays: Vite has it down as asked for, and its dead link
+// stays in the head. The page pressed again came with its script alone, a bare list with one warning sign as wide as the
+// phone (last/guard2.md). So before a page or a panel is asked for once more (perf/pageLoad.ts, perf/lazyPanel.ts),
+// `fetchLostStyles` puts a fresh link in the place of each dead one and waits for its answer.
 
 export const CHUNK_RELOAD_KEY = "wtplus:chunkReloadAt";
 /** the files asked for past the cache since that reload (sessionStorage, a JSON list) */
@@ -48,8 +55,10 @@ const RETRY_WINDOW_MS = 60_000;
 const ASK_AGAIN_MS = 3_000;
 /** what the browser holds as missing is refused at once: by then the watcher has it all */
 const REFUSED_BY_MS = 200;
-/** a page that is still here this long after its reload was asked for stays */
+/** a page that is still here this long after its reload was asked for stays, if the player was asked and said so … */
 const STAYS_MS = 5_000;
+/** … and if nobody asked, the new page may still be on its way for so long */
+const SLOW_MS = 30_000;
 
 /** What a page says when its worker's script is gone and "Try again" can only fail the same way. */
 export const STALE_TAB_ERROR = "This tab is older than the site, so the optimizer cannot start here. Reload the page, then run it again.";
@@ -73,6 +82,11 @@ export function holdReload(busy: () => boolean): void {
 const missing = new Set<string>();
 const arrived = new Set<string>();
 const ours = (url: string): boolean => /\/assets\//.test(url);
+/** the site's own stylesheets that did not come (see the top of this file) */
+const bare = new Set<HTMLLinkElement>();
+function noteBare({ target }: Event): void {
+  if (target instanceof HTMLLinkElement && target.rel === "stylesheet" && ours(target.href)) bare.add(target);
+}
 let watcher: { takeRecords: () => ArrayLike<PerformanceEntry> } | null = null;
 function noteFiles(entries: ArrayLike<PerformanceEntry>): void {
   for (const { name, responseStatus } of Array.from(entries) as PerformanceResourceTiming[]) {
@@ -83,6 +97,7 @@ function noteFiles(entries: ArrayLike<PerformanceEntry>): void {
 }
 /** Keeps which of the site's own files came and which did not. A watcher, not the page's list of requests: that is full after 250. */
 export function watchMissingFiles(): void {
+  document.addEventListener("error", noteBare, true); // on its way down: an `error` of a link does not come up again
   try {
     const observer = new PerformanceObserver((list) => noteFiles(list.getEntries()));
     observer.observe({ type: "resource", buffered: true });
@@ -113,6 +128,29 @@ export function watchWorkers(scope: { Worker?: typeof Worker; fetch?: ReloadHost
     }
   };
 }
+
+let dressing: Promise<void> | undefined;
+/** Asks once more for the stylesheets that did not come, each in its own place in the head, and waits for them, three
+ *  seconds at most. Nothing to wait for when all are there. */
+export function fetchLostStyles(): Promise<void> | undefined {
+  if (dressing || !bare.size) return dressing;
+  const asked = [...bare].map(
+    (link) =>
+      new Promise<void>((answered) => {
+        const again = link.cloneNode() as HTMLLinkElement;
+        for (const end of ["load", "error"]) again.addEventListener(end, () => answered());
+        if (link.isConnected) link.replaceWith(again);
+        else answered();
+      }),
+  );
+  bare.clear();
+  dressing = Promise.race([Promise.all(asked), new Promise((late) => setTimeout(late, ASK_AGAIN_MS))]).then(() => {
+    dressing = undefined;
+  });
+  return dressing;
+}
+/** `load`, once those stylesheets have answered. */
+export const dressed = <T>(load: () => Promise<T>): Promise<T> => fetchLostStyles()?.then(load) ?? load();
 
 /** The files this page wanted and did not get, or not yet. Vite puts all of a page's files into the head before the first can fail. */
 function lostFiles(host: ReloadHost): string[] {
@@ -163,13 +201,20 @@ const went = (): void => {
 };
 function leave(go: () => void): void {
   underWay = true;
+  let asked = false;
+  // the last listener to hear it: whoever holds the page back with "Leave site?" has said so by then
+  globalThis.addEventListener?.("beforeunload", (event) => void (asked = event.defaultPrevented || (typeof event.returnValue === "string" && event.returnValue !== "")), { once: true });
   globalThis.addEventListener?.("pagehide", went, { once: true });
   go();
-  setTimeout(callOff, STAYS_MS);
+  setTimeout(() => (asked ? callOff() : setTimeout(callOff, SLOW_MS)), STAYS_MS);
 }
 
-/** how often the player has come to another page (`watchPendingRoute`) */
+/** how often the player has come to another page (`watchPendingRoute`), and the page they are on their way to */
 let moves = 0;
+let pending: string | null = null;
+/** where the reload goes when it is not the page on the screen: the last one whose files were missing */
+let aim: string | null = null;
+const isHere = (path: string, host: ReloadHost): boolean => path.split("#")[0] === `${host.location.pathname}${host.location.search}`;
 const holdsWork = (): boolean => holds.some((busy) => busy());
 const TYPED_IN = /^(text|search|number|url|email|tel|password|textarea)$/;
 /** the player's caret stands in a field with something in it */
@@ -207,9 +252,10 @@ export function reloadOnce(target: string | null = null, host: ReloadHost = wind
   if (host.navigator?.onLine === false || holdsWork()) return false;
   const at = now();
   const go = (): void => {
-    // the address is looked at only now: after a Back the router has put the old one back by the time the files are here
-    const elsewhere = target !== null && /^\/(?!\/)/.test(target) && target.split("#")[0] !== `${host.location.pathname}${host.location.search}`;
-    if (elsewhere) host.location.assign(target);
+    // both are looked at only now: another page may have been pressed since, and after a Back the router has put the old
+    // address back by the time the files are here
+    const to = pending ?? aim;
+    if (to !== null && /^\/(?!\/)/.test(to) && !isHere(to, host)) host.location.assign(to);
     else host.location.reload();
   };
   const storage = host.sessionStorage;
@@ -218,6 +264,7 @@ export function reloadOnce(target: string | null = null, host: ReloadHost = wind
     if (!storage || host.document?.documentElement.getAttribute("data-wt-storage") === "blocked") return false;
     last = Number(storage.getItem(CHUNK_RELOAD_KEY)) || 0;
     if (at - last < RETRY_WINDOW_MS) {
+      aim = target ?? (underWay || mending ? aim : null);
       if (!underWay) void mendAgain(host, storage, go);
       return false;
     }
@@ -227,12 +274,15 @@ export function reloadOnce(target: string | null = null, host: ReloadHost = wind
     return false; // storage blocked: no way to guard against a reload loop
   }
   underWay = true;
+  aim = target;
   const files = lostFiles(host);
   if (!files.length || !host.fetch) leave(go);
   else {
     const began = moves;
     void askAgain(files, host).then(({ answers, noNetwork }) => {
-      const stays = noNetwork || moves !== began || holdsWork();
+      // the page that failed, pressed again and open without a stylesheet: a reload of it takes nothing back
+      const unfinished = bare.size > 0 && aim !== null && isHere(aim, host);
+      const stays = noNetwork || (moves !== began && !unfinished) || holdsWork();
       try {
         storage.setItem(CHUNK_ASKED_KEY, JSON.stringify([...answers.keys()]));
         if (stays) storage.setItem(CHUNK_RELOAD_KEY, String(last)); // no reload happened: the next press may have one
@@ -259,7 +309,7 @@ interface RouteHooks {
 /** The route a navigation is on its way to, while one is. A lazy route's chunk fails between these hooks. `afterEach`
  *  does not run for a navigation that throws, so `onError` clears it too. */
 export function watchPendingRoute(router: RouteHooks): () => string | null {
-  let pending: string | null = null;
+  pending = null;
   router.beforeEach((to) => {
     pending = to.fullPath;
   });
