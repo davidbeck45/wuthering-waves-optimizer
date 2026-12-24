@@ -77,7 +77,7 @@ export function printToa(season: ToaSeason, r: ToaCliResult): void {
           const odds = floorOdds(f.goals, result.odds);
           return [
             `  ${team.names.join(" · ")}${team.saved ? " (saved)" : ""}${team.warning ? " !" : ""}`,
-            Math.round(team.dps).toLocaleString("en-US"),
+            team.refused ? "-" : Math.round(team.dps).toLocaleString("en-US"),
             `${clockText(result.seconds)}${result.extrapolated ? " *" : ""}`,
             "★".repeat(result.crests) || "-",
             odds ? [odds.clearText, ...odds.crests.map((c) => c.text)].join(" / ") : "-",

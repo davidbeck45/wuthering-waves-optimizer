@@ -48,7 +48,8 @@ export interface CandidateTeam {
   warning?: string;
   /** beside `warning`, where only the kit's own Energy Regen floor was missed (`EnergyFloor`, engine/rileyRun.ts) */
   warningFloor?: EnergyFloor;
-  /** the engine cannot run the team on the gear worn, in the seam's words: it is listed, and not timed */
+  /** the engine cannot run the team on the gear worn, in the seam's words: it is listed, not timed, and has no DPS (0):
+   *  the solver's own pick is not what the player wears */
   refused?: string;
 }
 
@@ -200,7 +201,7 @@ export async function wornCandidates(candidates: CandidateTeam[], solves: MineSo
   for (const c of candidates) {
     const worn = await wornOf(variants.get(c.id) ?? [], c.id);
     const best = wornBestOf(worn);
-    out.push(best ? candidateOf(c.id, best, best.worn, c.saved) : { ...c, refused: worn.find((s) => s.message)?.message ?? "wuwa_calc could not run this team on the echoes it wears" });
+    out.push(best ? candidateOf(c.id, best, best.worn, c.saved) : { ...c, dps: 0, refused: worn.find((s) => s.message)?.message ?? "wuwa_calc could not run this team on the echoes it wears" });
   }
   return out.sort((a, b) => b.dps - a.dps || (a.id < b.id ? -1 : 1));
 }

@@ -860,6 +860,8 @@ describe("candidates", () => {
     expect(check.candidates.find((c) => c.id === teamSignature(["A", "B", "C"]))).toMatchObject({ teamKey: "t3", rowKey: "t3-worn", dps: 150_000 });
     expect(timed.map(([k]) => k)).toEqual(["t3"]);
     expect(stoppedTeams(check)).toEqual([{ teamId: teamSignature(["A", "B", "Mortefi"]), message: refusal }]);
+    // the solver's own 200,000 is not a figure of the gear worn: the refused team has none
+    expect(check.candidates.find((c) => c.id === teamSignature(["A", "B", "Mortefi"]))).toMatchObject({ dps: 0, refused: refusal });
   });
 
   it("times the saved teams first when asked, and ends on the same check", async () => {

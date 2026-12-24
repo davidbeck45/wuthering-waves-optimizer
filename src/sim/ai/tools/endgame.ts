@@ -63,7 +63,7 @@ function floorView(check: ToaCheck, f: ToaFloor, top: number): Record<string, un
     ...(r.result.extrapolated ? { extrapolated: true } : {}),
     crests: r.result.crests,
     ...luckOf(r.result.odds),
-    teamDps: int(r.team.dps),
+    ...(r.team.refused ? {} : { teamDps: int(r.team.dps) }),
     ...(r.team.warning ? { wuwaCalcWarning: warningLine(r.team.warning, r.team.warningFloor) } : {}),
     ...(r.result.error ? { error: r.result.error } : {}),
   });
