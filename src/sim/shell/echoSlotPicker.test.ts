@@ -46,8 +46,11 @@ describe("the picker of the slot an echo goes in", () => {
     expect(document.querySelector("dialog")!.open).toBe(true);
     expect(document.activeElement).toBe(document.querySelector("[data-test-workspace-echoes-browser-use]"));
     expect(used).toBe(0);
-    // done: a player who closes it is not sent back
+    // done: a player who closes it is not sent back, and the next slot is not left with this echo's name in its search
+    expect(document.querySelector("input")!.value).toBe("Mourning Aix");
     document.querySelector("dialog")!.open = false;
+    document.querySelector("dialog")!.dispatchEvent(new Event("close"));
+    expect(document.querySelector("input")!.value).toBe("");
     vi.advanceTimersByTime(20_000);
     expect(document.querySelector("dialog")!.open).toBe(false);
   });
@@ -59,6 +62,27 @@ describe("the picker of the slot an echo goes in", () => {
     vi.advanceTimersByTime(3_000);
     expect(filterOn).toBe(false);
     expect(document.querySelector("#card")).not.toBeNull();
+  });
+
+  it("an echo further down than the first page is found there, and the kept filter stays", () => {
+    calculator();
+    const list = document.querySelector("[data-test-workspace-echoes-browser-list]")!;
+    const pages = document.createElement("div");
+    list.before(pages);
+    let page = 1;
+    const draw = (): void => {
+      pages.innerHTML = `<div class="join">${[1, 2, 3].map((n) => `<button ${n === page ? 'aria-current="page"' : ""}>${n}</button>`).join("")}<button ${page === 3 ? "disabled" : ""}>»</button></div>`;
+      pages.querySelectorAll("button").forEach((b, i) => b.addEventListener("click", () => ((page = Math.min(3, i + 1)), draw())));
+      list.innerHTML = page === 3 ? `<div id="card"><button data-test-workspace-echoes-browser-use="e7">Use Echo</button></div>` : "";
+    };
+    document.querySelector("input")!.addEventListener("input", draw);
+    const clear = vi.fn();
+    document.querySelector("[data-test-filter-panel-clear]")!.addEventListener("click", clear);
+    openEchoPicker(3, "e7", "Mourning Aix");
+    vi.advanceTimersByTime(3_000);
+    expect(page).toBe(3);
+    expect(document.activeElement).toBe(document.querySelector("[data-test-workspace-echoes-browser-use]"));
+    expect(clear).not.toHaveBeenCalled();
   });
 
   it("the player's own hand ends it", () => {

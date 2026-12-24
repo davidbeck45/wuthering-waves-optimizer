@@ -8,8 +8,11 @@
 const FIELD = "input[data-test-workspace-echoes-browser-search]";
 const HANDS = ["pointerdown", "keydown", "wheel"] as const;
 const GIVE_UP_MS = 15_000;
+/** the page after the one shown: more than twenty echoes of one name stand on several */
+const NEXT_PAGE = ".join > [aria-current=page] + :not(:disabled)";
 /** an open picker lists what matches at once; past this a filter kept from before is hiding the echo */
 const HIDDEN_MS = 900;
+const PAGE_MS = 300;
 
 let stop: () => void = () => {};
 
@@ -19,9 +22,12 @@ export function openEchoPicker(slot: number, echoId: string, name: string): void
   let pressed = 0;
   let searched = 0;
   let cleared = false;
-  const search = (field: HTMLInputElement): void => {
-    field.value = name;
+  const write = (field: HTMLInputElement, text: string): void => {
+    field.value = text;
     field.dispatchEvent(new Event("input", { bubbles: true }));
+  };
+  const search = (field: HTMLInputElement): void => {
+    write(field, name);
     searched = Date.now();
   };
   const step = (): void => {
@@ -43,9 +49,17 @@ export function openEchoPicker(slot: number, echoId: string, name: string): void
       if (card) card.style.outline = "2px solid oklch(var(--p))";
       card?.scrollIntoView({ block: "center" });
       use.focus({ preventScroll: true });
+      // the search was typed for the player: the next slot they open must not list this one echo's name only
+      dialog.addEventListener("close", () => field.value === name && write(field, ""), { once: true });
       return stop();
     }
-    if (Date.now() - searched < HIDDEN_MS) return;
+    const waited = Date.now() - searched;
+    const next = waited < PAGE_MS ? null : dialog.querySelector<HTMLElement>(NEXT_PAGE);
+    if (next) {
+      searched = Date.now();
+      return next.click();
+    }
+    if (waited < HIDDEN_MS) return;
     if (cleared) return stop();
     cleared = true;
     dialog.querySelector<HTMLElement>("[data-test-filter-panel-clear]")?.click();
