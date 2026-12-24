@@ -1249,10 +1249,18 @@ function weaponPass(): void {
   }
   const empty = gear.filter((i) => !filled!.columns.has(i));
   root.classList.toggle("wt-noweapons", empty.length === gear.length);
-  const css = empty.length
+  let css = empty.length
     ? `.skittle-root:not(.wt-riley-pages):not(.wt-detail) .tgrid .trow>.c:is(${empty.map((i) => `:nth-child(${i + 1})`).join(",")}){width:0;min-width:0;padding-inline:0;overflow:hidden;font-size:0}`
     : "";
-  foldStyle ??= document.head.appendChild(Object.assign(document.createElement("style"), { id: "wt-empty-columns" }));
+  // his Settings box above the table (`.stack`, between a phone and about 1,600 px): the name columns share what is left
+  // of the page's width. His fitSide() measures the table with that class off, so it still finds the room beside it
+  const tracks = grid.style.gridTemplateColumns.split(" ");
+  const heads = [...(grid.querySelector(".trow.thead")?.children ?? [])];
+  if (tracks.length === heads.length) {
+    const wide = tracks.map((t, i) => (heads[i]!.classList.contains("slothead") ? "minmax(max-content,1fr)" : t)).join(" ");
+    css += `@media (min-width:768px){.skittle-root:not(.wt-riley-pages) .tclayout.stack .tgrid{grid-template-columns:${wide} !important}}`;
+  }
+  foldStyle ??= document.head.appendChild(Object.assign(document.createElement("style"), { id: "wt-table-columns" }));
   if (foldStyle.textContent === css) return;
   foldStyle.textContent = css;
   // his fitSide() measures the table again
