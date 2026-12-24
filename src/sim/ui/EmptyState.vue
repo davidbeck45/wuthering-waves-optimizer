@@ -67,6 +67,17 @@ export const ACCOUNT_WAYS: readonly EmptyWay[] = [
     icon: "import",
   },
 ];
+
+/** The same steps on a phone or tablet: the inventory's import window opens at once. The empty inventory's own cards
+ *  start with the PC scanner and screen sharing, and the way a phone has stood behind a button above them. */
+const TOUCH_WAYS: readonly EmptyWay[] = ACCOUNT_WAYS.map((way) =>
+  way.id === "echoes" ? { ...way, text: "Pick Echo screenshots you took in the game on this device.", action: "Pick screenshots", to: "/inventory?open=import" } : way,
+);
+
+export function accountWays(): readonly EmptyWay[] {
+  const touch = typeof window !== "undefined" && !!window.matchMedia?.("(pointer: coarse)").matches;
+  return touch ? TOUCH_WAYS : ACCOUNT_WAYS;
+}
 </script>
 
 <script setup lang="ts">
@@ -96,7 +107,7 @@ const props = withDefaults(
 );
 
 const headingTag = computed(() => `h${props.level}`);
-const shown = computed<readonly EmptyWay[]>(() => [...(props.ways ?? []), ...(props.account ? ACCOUNT_WAYS : [])]);
+const shown = computed<readonly EmptyWay[]>(() => [...(props.ways ?? []), ...(props.account ? accountWays() : [])]);
 
 const ICONS: Record<EmptyIcon, string> = {
   import: "M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2",
