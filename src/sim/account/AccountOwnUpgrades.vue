@@ -17,7 +17,9 @@
         {{ running ? "Cancel" : status.state === "done" && !status.cancelled ? CHECK_AGAIN : "Check my echoes" }}
       </button>
     </div>
-    <div v-if="status.state === 'running'" class="own__progress" aria-live="polite" data-test-account-own-progress>
+    <!-- the count moves twice a second: a screen reader hears the start and the end (display/WorkStatus.vue) -->
+    <WorkStatus :busy="running" busy-text="Checking your echoes" :done-text="doneText" />
+    <div v-if="status.state === 'running'" class="own__progress" data-test-account-own-progress>
       <span class="own__track"><span :style="{ width: `${status.total ? Math.max(4, (status.done / status.total) * 100) : 4}%` }"></span></span>
       <span class="own__progress-text"><template v-if="status.label">Checking {{ status.label }}'s echoes · {{ status.done }} / {{ status.total || "…" }} resonators</template><template v-else>Getting the check ready (your teams and the plans)…</template><template v-if="tunerRunning"> · Level next</template></span>
       <span v-if="status.moved" class="own__moved" data-test-account-own-moved>Your data changed after this check started (in another tab, perhaps), so these rows are from before the change. Check again when it ends.</span>
@@ -96,6 +98,7 @@
 import { computed, ref } from "vue";
 import { CHECK_AGAIN } from "../display/terms";
 import CharacterAvatar from "../display/CharacterAvatar.vue";
+import WorkStatus from "../display/WorkStatus.vue";
 import { fmtAgo } from "../display/format";
 import { characterShortName } from "../display/names";
 import { pct } from "../myRankings/format";
@@ -139,6 +142,14 @@ const summary = computed((): string => {
   if (c.errors.length) parts.push(`${c.errors.length} could not be scored`);
   const tail = props.status.restored ? ` · last checked ${fmtAgo(Date.parse(c.computedAt))}` : "";
   return `${parts.join(" · ")}${tail}.`;
+});
+/** what a screen reader hears when the check ends ("" where the failure's own line speaks) */
+const doneText = computed((): string => {
+  if (props.status.state === "error") return "";
+  if (props.status.state !== "done") return props.status.moved ? "Your data changed during the echo check, so its results are not shown" : "Echo check stopped";
+  if (props.status.cancelled) return "Echo check stopped";
+  const better = props.check?.items.length ?? 0;
+  return `Echo check finished: ${better ? `${better} ${better === 1 ? "resonator" : "resonators"} can wear better echoes` : "nobody can wear better echoes"}`;
 });
 </script>
 
