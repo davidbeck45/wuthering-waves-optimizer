@@ -842,6 +842,26 @@ describe("candidates", () => {
     expect(plan.crests).toBeGreaterThan(0);
   });
 
+  it("times the variant the gear worn plays, and lists a team refused on that gear without timing it (batch 36)", async () => {
+    const season = await S41();
+    const comp: Record<string, string[]> = { t1: ["A", "B", "C"], t3: ["B", "A", "C"], t2: ["A", "B", "Mortefi"] };
+    const worn: Record<string, number> = { t1: 100_000, t3: 150_000 };
+    const refusal = `${ENGINE_REFUSED} (A · B · Mortefi): no`;
+    const timed: Array<[string, string]> = [];
+    const runner: ToaRunner = {
+      commit: "test",
+      teams: async () => Object.entries(comp).map(([key, m]) => ({ key, members: m.map((n, i) => ({ name: n, appKey: n, mainDps: i === 2, free: n === "Mortefi" })) })),
+      solveMine: async (keys) => keys.map((k) => solve(k, comp[k]!, k === "t1" ? 300_000 : 200_000)),
+      wornOf: async (solves) =>
+        solves.map((s) => (s.teamKey === "t2" ? { ...s, status: "skipped" as const, reason: "error" as const, message: refusal, best: null } : { ...s, worn: { ...s.best!, rowKey: `${s.teamKey}-worn`, total: worn[s.teamKey]!, off: [[], [], []] } })),
+      curves: async (k, _p, specs) => (timed.push([k, "curves"]), specs.map(() => ({ teamKey: k, rowKey: k, commit: "test", total: worn[k]!, ...curve(worn[k]!) }))),
+    };
+    const check = await runToaCheck(runner, season, { account, limit: 5 });
+    expect(check.candidates.find((c) => c.id === teamSignature(["A", "B", "C"]))).toMatchObject({ teamKey: "t3", rowKey: "t3-worn", dps: 150_000 });
+    expect(timed.map(([k]) => k)).toEqual(["t3"]);
+    expect(stoppedTeams(check)).toEqual([{ teamId: teamSignature(["A", "B", "Mortefi"]), message: refusal }]);
+  });
+
   it("times the saved teams first when asked, and ends on the same check", async () => {
     const season = await S41();
     const dps: Record<string, number> = { t1: 300_000, t2: 30_000, t3: 200_000 };
