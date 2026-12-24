@@ -518,6 +518,7 @@ function mountMemberStrip(topbar: HTMLElement, key: string, box: HTMLElement, lo
   const members = run.members.map((m, j) => cardMemberOf(m, run.combo[j]!, j, run.members.length, rankShown(run, j), run));
   const playable = !locked && notInApp(members.map((m) => m.appKey)).length === 0;
   rankingsDetail.value = { key, members: mainFirst(members), mine: M.filters.cost === "mine", playable };
+  if (host.hasAttribute("aria-label")) nameStrip(); // named for a team a key opened before this one (focusTeam)
 }
 /** The two solver questions behind his table's `rankToken` beyond the weapon itself: the member's rank is a
  *  compared axis on the row (`compares(m, filters, "refines", combo)`), or that weapon's ranks are shown at
@@ -1793,9 +1794,14 @@ function focusTeam(): void {
   const strip = stripHost(), team = rankingsDetail.value;
   if (!team || !strip.isConnected) return;
   strip.setAttribute("role", "group");
-  strip.setAttribute("aria-label", `${team.members.map((m) => m.name).join(", ")}: Team rankings`);
+  nameStrip();
   strip.tabIndex = -1;
   strip.focus({ preventScroll: true });
+}
+/** The strip stays for as long as the tab lives: opened by a mouse, or switched by a pick menu, the next team had the
+ *  first one's names. */
+function nameStrip(): void {
+  stripHost().setAttribute("aria-label", `${rankingsDetail.value!.members.map((m) => m.name).join(", ")}: Team rankings`);
 }
 
 function goBack(): void {

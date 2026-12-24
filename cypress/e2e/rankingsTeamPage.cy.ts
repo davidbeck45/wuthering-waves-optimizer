@@ -52,6 +52,12 @@ describe("a team open on Team rankings", () => {
     cy.get("#topbar [data-test-team-place='play']").should("be.visible");
     cy.press("Tab");
     cy.get("#topbar [data-test-team-place='play']").should("have.focus");
+    // the strip lives on under the next team, opened by a mouse: it is named after that one
+    cy.get(".wt-strip-host").invoke("attr", "aria-label").then((first) => {
+      cy.go("back");
+      cy.get(".skittle-root .tgrid .trow[data-team] .gotodetail", { timeout: 60000 }).eq(6).click();
+      cy.get(".wt-strip-host").should("be.visible").invoke("attr", "aria-label").should("match", /^.+, .+, .+: Team rankings$/).and("not.equal", first);
+    });
     openTeam(1440, 900);
     cy.get(".wt-strip-host").should("not.have.focus");
   });
