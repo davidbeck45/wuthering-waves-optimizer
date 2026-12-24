@@ -46,6 +46,10 @@
       </div>
     </div>
   </Teleport>
+  <!-- this team's tools at the spot every team page has them (TeamBar.vue): the cue card of this very row among them -->
+  <Teleport :to="places">
+    <TeamBar v-if="tools" bare here="damage" :lead="tools.chars[0]" :character-ids="tools.chars" :rotation-target="tools.target" />
+  </Teleport>
 </template>
 
 <script setup lang="ts">
@@ -55,14 +59,17 @@
 // has a build (echoes) in the calculator, all from the Account State (src/sim/account).
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import type { AccountState } from "../account/accountState";
-import { rankingsDetail, stripHost } from "./controller";
+import { rankingsDetail, stripHost, teamToolsHost } from "./controller";
 import { isRosterCharacter } from "../display/names";
 import { buildStatus, memberShareText, ownByRileyName, ownStatus, unreleasedStatus, type CardMember, type OwnLike, type OwnStatus } from "./phoneCards";
 import { loadWeaponIcon } from "./weaponIcon";
 import RankingsPortrait from "./RankingsPortrait.vue";
+import TeamBar from "../teamLinks/TeamBar.vue";
+import type { RotationTarget } from "../rotation/hash";
 
 const props = defineProps<{ account: AccountState }>();
 const host = stripHost();
+const places = teamToolsHost();
 const view = rankingsDetail;
 
 const ownMap = computed(() => {
@@ -94,6 +101,15 @@ const members = computed(() =>
     return { ...m, appKey: own?.key ?? m.appKey, own, status: !own && !isRosterCharacter(m.appKey) ? unreleasedStatus(m, view.value!.mine) : ownStatus(m, own, view.value!.mine), build: buildStatus(own), icon: icons.value[m.weapon] ?? "" };
   }),
 );
+
+/** the three (main DPS first) and this row as /rotation names it; none for a team the app cannot play yet */
+const tools = computed(() => {
+  const v = view.value;
+  if (!v?.playable || members.value.length !== 3) return null;
+  const chars = members.value.map((m) => m.appKey);
+  const target: RotationTarget = { kind: "team", teamKey: v.key.split("-")[0] ?? v.key, rowKey: v.key.includes("-") ? v.key : null, picks: null, members: chars };
+  return { chars, target };
+});
 
 // ---- phones: which member's column Riley's Equipment table shows (the main DPS until another is tapped). His columns
 // run in his slot order (support first): `slot` counts from the end, so the member's column is `count - slot`, and its

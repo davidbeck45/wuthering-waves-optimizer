@@ -74,7 +74,7 @@ describe("Team rankings: the Unreleased resonators switch", () => {
     cy.get(".skittle-root.wt-detail", { timeout: 60000 }).should("exist");
     cy.get("[data-test-rankings-import-unreleased]").should("be.visible").and("contain.text", "Not released yet");
     cy.get("[data-test-rankings-import-team]").should("not.be.visible");
-    cy.get("[data-test-rankings-rotation]").should("not.be.visible");
+    cy.get("#topbar [data-test-team-tools]").should("not.exist");
     cy.get("[data-test-rankings-strip-own]").filter(':contains("unreleased")').should("have.length.at.least", 1);
     cy.location("hash").should("match", /[#&]t(eam)?=/).as("teamHash", { type: "static" });
 

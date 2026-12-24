@@ -159,13 +159,10 @@ html[data-theme-style="light"] .skittle-root .tgrid.hued .trow .c.baseline:not(.
 .skittle-root .topbar[hidden] { display: none; }
 .skittle-root .backlink { color: var(--ink-2); font-size: 12.5px; font-weight: 600; text-decoration: none; }
 .skittle-root .backlink:hover { color: var(--ink); }
-.skittle-root .wt-import { margin-left: auto; display: flex; align-items: center; gap: 0.6rem; font: 12px var(--sans); color: var(--ink-2); }
+.skittle-root .wt-import { margin-left: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0.4rem 0.6rem; font: 12px var(--sans); color: var(--ink-2); }
 .skittle-root .wt-import__opt { display: inline-flex; align-items: center; gap: 0.35rem; cursor: pointer; }
 .skittle-root .wt-import__opt[hidden] { display: none; } /* the open team is saved already: nothing to import with it */
 .skittle-root .wt-import__opt input { accent-color: oklch(var(--p)); }
-/* Wuthering Tools+ build-my-team: the link beside Import (src/sim/buildTeam/) */
-.skittle-root .wt-import__build { gap: 0.3rem; font-weight: 600; text-decoration: none; }
-.skittle-root .wt-import__build[hidden] { display: none; }
 /* a team with an unreleased member ("Unreleased resonators" on, unreleased.ts): nothing to import, build or play,
    so the controls give way to one line */
 .skittle-root .wt-import.wt-import--locked { display: none; }
@@ -478,6 +475,11 @@ html[data-theme-style="light"] .skittle-root .tgrid.hued .trow .c.baseline:not(.
 @media (min-width: 768px) {
   .skittle-root .wt-import__short { display: none; }
 }
+/* beside the team bar the long label left the three members 540 px of a 1440 px window: their chips and names wrapped */
+@media (min-width: 768px) and (max-width: 1599px) {
+  .skittle-root .wt-import .btn .wt-import__long { display: none; }
+  .skittle-root .wt-import .btn .wt-import__short { display: inline; }
+}
 
 /* (2026-10-31) Phones: the detail page's Equipment table shows one member at a time — the member strip above is its
    switch (RankingsMemberStrip.vue writes `data-wt-col` on the root: the chosen member's cell, child 2–5 of each of
@@ -494,11 +496,10 @@ html[data-theme-style="light"] .skittle-root .tgrid.hued .trow .c.baseline:not(.
   .skittle-root.wt-detail[data-wt-col="3"] .rtable.loadout .rtrow > .c:not(.lbl):not(:nth-child(3)),
   .skittle-root.wt-detail[data-wt-col="4"] .rtable.loadout .rtrow > .c:not(.lbl):not(:nth-child(4)),
   .skittle-root.wt-detail[data-wt-col="5"] .rtable.loadout .rtrow > .c:not(.lbl):not(:nth-child(5)) { display: none; }
-  /* 40 px tap targets at 130 % text: Back (43 × 19), "+ rotations" (79 × 14), the build link (37 × 31) */
+  /* 40 px tap targets at 130 % text: Back (43 × 19), "+ rotations" (79 × 14) */
   .skittle-root #backLink { display: inline-flex; align-items: center; min-height: 40px; padding-right: 0.5rem; }
   .skittle-root .wt-import__opt { min-height: 40px; }
   .skittle-root .wt-import .btn-xs { min-height: 40px; height: 40px; }
-  .skittle-root .wt-import__build { min-width: 40px; justify-content: center; }
 }
 
 /* (2026-11-02, speed) Rows so far: My account solves its roster in the page's workers, and his table used to wait under

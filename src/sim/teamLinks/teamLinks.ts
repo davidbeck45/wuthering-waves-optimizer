@@ -67,9 +67,11 @@ export const rankingsInsteadHash = (instead: string, main: string, other: string
   return `#tc=mine&m=${lead}&r=${beside}&xm=${out}&xr=${out}`;
 };
 
-/** /build-team on this team: the saved team (`team=`) or the three (`members=`), one member alone with `only=`. */
-export const buildTeamLinkOf = (chars: ReadonlyArray<string>, opts: { savedTeamId?: string | null; only?: string | null } = {}): string =>
-  `/build-team${q(opts.savedTeamId ? { team: opts.savedTeamId, only: opts.only } : { members: chars.join(","), only: opts.only })}`;
+/** /build-team on this team: the saved team (`team=`) or the three (`members=`), one member alone with `only=`. `key`:
+ *  the row of Riley's table the team was open as, so the page plans for that rotation (it passes over a key that is not
+ *  one of these three's any more). */
+export const buildTeamLinkOf = (chars: ReadonlyArray<string>, opts: { savedTeamId?: string | null; only?: string | null; key?: string | null } = {}): string =>
+  `/build-team${q(opts.savedTeamId ? { team: opts.savedTeamId, only: opts.only } : { members: chars.join(","), only: opts.only, key: opts.key })}`;
 
 /** /buffs listing what one resonator can receive (the Buff finder reads an app key, a slug or the shown name). */
 export const buffsLinkOf = (appKey: string): string => `/buffs${q({ for: appKey })}`;
@@ -97,7 +99,7 @@ export function teamPlaces(chars: ReadonlyArray<string>, opts: TeamLinkOptions =
     {
       id: "build",
       label: onlyName ? `Re-gear ${onlyName}` : "Build my team",
-      to: buildTeamLinkOf(chars, opts),
+      to: buildTeamLinkOf(chars, { ...opts, key: target.kind === "team" ? target.teamKey : null }),
       title: onlyName
         ? `New echoes for ${onlyName} from your inventory, for this team, the teammates keeping theirs`
         : "Echoes for all three from your inventory, planned for this team together",

@@ -1,6 +1,6 @@
 <template>
-  <section class="team-bar" :class="{ 'team-bar--card': card }" lang="en" aria-label="This team">
-    <div class="team-bar__team">
+  <section class="team-bar" :class="{ 'team-bar--card': card, 'team-bar--bare': bare }" lang="en" aria-label="This team">
+    <div v-if="!bare" class="team-bar__team">
       <RouterLink v-if="back" :to="back.to" class="plus-btn plus-btn--ghost team-bar__back" :aria-label="back.label" v-bind="back.attrs">
         <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round" /></svg>
         <span class="team-bar__back-text">{{ back.label }}</span>
@@ -17,7 +17,7 @@
     <div v-if="chars" class="team-bar__go">
       <nav class="plus-seg team-bar__places" aria-label="Tools for this team" data-test-team-tools>
         <template v-for="p in places" :key="p.id">
-          <span v-if="p.off" class="plus-seg__item" aria-disabled="true" :aria-current="here === p.place ? 'page' : undefined" :data-test-team-place="p.place">{{ p.label }}</span>
+          <span v-if="p.off || (bare && here === p.place)" class="plus-seg__item" :aria-disabled="p.off || undefined" :aria-current="here === p.place ? 'page' : undefined" :data-test-team-place="p.place">{{ p.label }}</span>
           <RouterLink
             v-else
             :to="p.to"
@@ -63,6 +63,8 @@
 //   <TeamBar :character-ids="keys" :team-id="savedId" here="play" :back="{ to: '/rotation?pick=1', label: 'All teams' }" />
 //
 // `hold`: the page is working the team out itself; the bar waits, so the same solve is not started twice.
+// `bare`: the places alone, on a page that shows the three and a figure of its own (Team rankings' team page: a row of
+// the table, not the team on the echoes worn). Nothing is measured for it.
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { RouterLink } from "vue-router";
 import { characterShortName } from "../display/names";
@@ -98,10 +100,14 @@ const props = withDefaults(
     hold?: boolean;
     /** a surface of its own, on a page that is not a plus page */
     card?: boolean;
+    /** the places alone: the page names the team and its figure itself */
+    bare?: boolean;
+    /** the main DPS, where the page knows it before anything is measured */
+    lead?: string | null;
     nameAttrs?: Record<string, string>;
     dpsAttrs?: Record<string, string>;
   }>(),
-  { teamId: null, name: null, here: null, rotationTarget: null, back: null, level: 1 },
+  { teamId: null, name: null, here: null, rotationTarget: null, back: null, level: 1, lead: null },
 );
 
 const store = useTeamRotationsStore() as unknown as { teams?: Array<{ id: string; characterIds: Array<string | null> }> };
@@ -119,6 +125,7 @@ const state = computed<"loading" | "ok" | "none" | "error">(() => {
 });
 const dps = computed(() => view.value?.energy?.total ?? null);
 const main = computed(() => {
+  if (props.lead && members.value.includes(props.lead)) return props.lead;
   const m = view.value?.energy?.members?.find((x) => x.mainDps);
   return m ? memberIdOf(m, members.value) : null;
 });
@@ -166,13 +173,13 @@ const closeMenu = (event: Event): void => {
 const started = ref(false);
 let timer: ReturnType<typeof setTimeout> | null = null;
 const measure = (): void => {
-  if (!props.hold && chars.value) void energy.measure(chars.value, { teamId: props.teamId });
+  if (!props.hold && !props.bare && chars.value) void energy.measure(chars.value, { teamId: props.teamId });
 };
 onMounted(() => {
-  started.value = startedOnLast();
+  started.value = !props.bare && startedOnLast();
   measure();
 });
-watch(key, () => (started.value = startedOnLast()));
+watch(key, () => (started.value = !props.bare && startedOnLast()));
 watch(() => [key.value, props.hold], measure);
 // the account key moves on every edit in the calculator: settle first
 watch(

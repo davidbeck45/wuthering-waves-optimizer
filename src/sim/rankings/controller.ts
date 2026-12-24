@@ -30,7 +30,6 @@ import { guardTouchScroll } from "./scrollGuard";
 import { ACTION_SHARE, capTrack } from "./logColumns";
 import { shallowRef } from "vue";
 import type { Router } from "vue-router";
-import { mountRotationLink } from "../rotation/rankingsLink";
 import type { BuildRolls } from "./myBuilds";
 import type { RileyAccountEntry } from "../account/accountState";
 import { useToast } from "../../composables/useToast";
@@ -453,20 +452,13 @@ function mountImportControls(key: string): void {
     box.className = "wt-import";
     box.innerHTML = `
       <label class="wt-import__opt" title="also save each member's rotation to that character"><input type="checkbox" data-test-rankings-import-rotations checked> <span class="wt-import__long">also save each member's rotation</span><span class="wt-import__short">+ rotations</span></label>
-      <button type="button" class="btn btn-primary btn-xs" title="${IMPORT_TITLE}" data-test-rankings-import-team>${IMPORT_LABEL}</button>
-      ${BUILD_TEAM_LINK}`;
+      <button type="button" class="btn btn-primary btn-xs" title="${IMPORT_TITLE}" data-test-rankings-import-team>${IMPORT_LABEL}</button>`;
     topbar.appendChild(box);
     box.querySelector("button")!.addEventListener("click", async () => {
       // asked again at the press: it can come before the first answer, and another tab may have saved or deleted the team
       if (!importBusy && box!.dataset.team) await markSaved(box!, box!.dataset.team);
       if (box!.dataset.saved) void router?.push(`/teams?team=${encodeURIComponent(box!.dataset.saved)}`);
       else void runImport();
-    });
-    // Wuthering Tools+ build-my-team: these three, re-geared from the player's echoes (src/sim/buildTeam/)
-    box.querySelector<HTMLAnchorElement>("[data-test-rankings-build-team]")!.addEventListener("click", (e) => {
-      e.preventDefault();
-      const href = (e.currentTarget as HTMLAnchorElement).getAttribute("href");
-      if (href) void router?.push(href);
     });
   }
   // the button of the team before this one says nothing about this one
@@ -484,30 +476,7 @@ function mountImportControls(key: string): void {
     box.after(note);
   }
   if (note) note.hidden = !locked;
-  pointBuildTeamLink(box, key);
-  mountMemberStrip(topbar, key);
-  // Wuthering Tools+: the rotation view (src/sim/rotation/). The link names the row's three members beside its key
-  const shown = (mods?.model.results.get(key) as { members?: Array<{ name: string }> } | undefined)?.members ?? [];
-  mountRotationLink(box, key, (path) => void router?.push(path), shown.map((m) => appKeyOf(m.name)));
-}
-
-/** Wuthering Tools+ build-my-team: the topbar link beside Import (an icon on a phone, where Back and Import share a line). */
-const BUILD_TEAM_LINK = `<a class="btn btn-ghost btn-xs wt-import__build" href="/build-team" title="Build my team: re-gear these three from your echoes" aria-label="Build my team from your echoes" data-test-rankings-build-team>
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" aria-hidden="true"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z" stroke-linejoin="round"/></svg>
-  <span class="wt-import__long">Build from my echoes</span></a>`;
-/** Points the link at this row's three (main DPS first) and its wuwa_calc team key. */
-function pointBuildTeamLink(box: HTMLElement, key: string): void {
-  const link = box.querySelector<HTMLAnchorElement>("[data-test-rankings-build-team]");
-  const run = mods?.model.results.get(key) as { teamKey?: string; members?: Array<{ name: string; mainDps?: boolean }> } | undefined;
-  if (!link) return;
-  const members = [...(run?.members ?? [])].sort((a, b) => Number(!!b.mainDps) - Number(!!a.mainDps)).map((m) => appKeyOf(m.name));
-  const teamKey = run?.teamKey ?? (/^t\d+/.exec(key)?.[0] ?? "");
-  const query = new URLSearchParams();
-  if (members.length) query.set("members", members.join(","));
-  if (teamKey) query.set("key", teamKey);
-  link.setAttribute("href", `/build-team${query.size ? `?${query.toString()}` : ""}`);
-  // released content only: no link for a team with a kit the app does not list yet
-  link.hidden = !members.length || notInApp(members).length > 0;
+  mountMemberStrip(topbar, key, box, locked);
 }
 
 /**
@@ -522,6 +491,8 @@ export interface DetailView {
   members: CardMember[];
   /** the row runs at My account (the members' S/R are the account's own) */
   mine: boolean;
+  /** all three are in the app: the team's tools can open it (released content only) */
+  playable: boolean;
 }
 export const rankingsDetail = shallowRef<DetailView | null>(null);
 let stripEl: HTMLElement | null = null;
@@ -530,14 +501,24 @@ export function stripHost(): HTMLElement {
   stripEl ??= Object.assign(document.createElement("div"), { className: "wt-strip-host" });
   return stripEl;
 }
-function mountMemberStrip(topbar: HTMLElement, key: string): void {
+let toolsEl: HTMLElement | null = null;
+/** ...and the one its team bar teleports into (teamLinks/TeamBar.vue, `bare`): Play, Energy, Gear and the rest for the team
+ *  that is open. A Rotation button and a "Build from my echoes" link of this page's own stood there until batch 36. */
+export function teamToolsHost(): HTMLElement {
+  toolsEl ??= Object.assign(document.createElement("div"), { className: "wt-tools-host" });
+  return toolsEl;
+}
+function mountMemberStrip(topbar: HTMLElement, key: string, box: HTMLElement, locked: boolean): void {
   const host = stripHost();
   if (host.parentElement !== topbar) backLink.after(host);
+  const tools = teamToolsHost();
+  if (tools.parentElement !== topbar) box.before(tools);
   const run = mods?.model.results.get(key) as RunRowLike | undefined;
   if (!run || !mods) { rankingsDetail.value = null; return; }
   const M = mods.model;
   const members = run.members.map((m, j) => cardMemberOf(m, run.combo[j]!, j, run.members.length, rankShown(run, j), run));
-  rankingsDetail.value = { key, members: mainFirst(members), mine: M.filters.cost === "mine" };
+  const playable = !locked && notInApp(members.map((m) => m.appKey)).length === 0;
+  rankingsDetail.value = { key, members: mainFirst(members), mine: M.filters.cost === "mine", playable };
 }
 /** The two solver questions behind his table's `rankToken` beyond the weapon itself: the member's rank is a
  *  compared axis on the row (`compares(m, filters, "refines", combo)`), or that weapon's ranks are shown at

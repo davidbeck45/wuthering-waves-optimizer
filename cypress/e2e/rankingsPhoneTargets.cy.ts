@@ -23,15 +23,18 @@ describe("Riley's controls on a phone (rankings-05)", () => {
     cy.get(".skittle-root .rtab", { timeout: 120000 }).should("have.length.greaterThan", 3);
     cy.get(".skittle-root .rtab:visible").each(($t) => expect(box($t).height, $t.text()).to.be.at.least(44));
     cy.document().should((doc) => expect(doc.documentElement.scrollWidth).to.be.at.most(412));
-    // batch 36: the way to Build my team was a wrench without a word, on a line of its own at 360 px
+    // batch 36: the bar every team page has, under Back's line; Import shares that line. The way to Build my team was a
+    // wrench without a word, on a line of its own at 360 px
     for (const width of [412, 360]) {
       cy.viewport(width, 780);
       cy.document().then((doc) => (doc.documentElement.style.fontSize = "130%"));
-      cy.get("[data-test-rankings-build-team] .wt-import__long").should("be.visible").and("have.text", "Build from my echoes");
-      cy.get("[data-test-rankings-build-team]").should(($b) => {
-        expect(box($b).height, "a finger's height").to.be.at.least(44);
-        const back = $b[0]!.ownerDocument.querySelector("#backLink")!.getBoundingClientRect();
-        expect(Math.abs(box($b).top + box($b).height / 2 - (back.top + back.height / 2)), `${width}: on Back's line`).to.be.lessThan(6);
+      cy.get("#topbar [data-test-team-place='gear']").should("be.visible").and("have.text", "Gear");
+      cy.get("#topbar [data-test-team-tools]").should(($bar) => {
+        const back = $bar[0]!.ownerDocument.querySelector("#backLink")!.getBoundingClientRect();
+        const add = $bar[0]!.ownerDocument.querySelector("[data-test-rankings-import-team]")!.getBoundingClientRect();
+        for (const place of [...$bar[0]!.querySelectorAll<HTMLElement>(".plus-seg__item")]) expect(place.getBoundingClientRect().height, `${place.textContent}: a finger's height`).to.be.at.least(44);
+        expect(Math.abs(add.top + add.height / 2 - (back.top + back.height / 2)), `${width}: Import on Back's line`).to.be.lessThan(6);
+        expect(box($bar).top, `${width}: the bar under that line`).to.be.at.least(add.bottom - 1);
       });
       cy.document().should((doc) => expect(doc.documentElement.scrollWidth).to.be.at.most(width));
     }

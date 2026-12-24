@@ -826,23 +826,22 @@ describe("wuwa_calc rankings: phone cards and the detail's member strip (Wutheri
     cy.get(".skittle-root #topbar [data-test-rankings-import-team]").should("be.visible");
     cy.get(".skittle-root #topbar [data-test-rankings-import-team] .wt-import__short").should("be.visible").and("have.text", "Import team");
     cy.get(".skittle-root #topbar [data-test-rankings-import-team] .wt-import__long").should("not.be.visible");
-    // Build from my echoes stands on Back's line since batch 36 (its picture alone did not say what it was); Rotation,
-    // "+ rotations" and Import share the next one, all four whole on the screen, and the strip under them
+    // "+ rotations" and Import share Back's line, the bar every team page has the next one (batch 36), and the strip is
+    // under them
     cy.get("#backLink").then(($back) => {
       const back = $back[0]!.getBoundingClientRect();
       cy.get(".skittle-root #topbar .wt-import").should(($box) => {
         const box = $box[0]!;
         const controls = [...box.children].map((c) => c.getBoundingClientRect()).filter((r) => r.width > 0);
-        expect(controls, "Rotation, + rotations, Import, Build from my echoes").to.have.length(4);
+        expect(controls, "+ rotations, Import").to.have.length(2);
         const mid = (r: DOMRect) => (r.top + r.bottom) / 2;
-        const build = box.querySelector("[data-test-rankings-build-team]")!.getBoundingClientRect();
-        const others = controls.filter((r) => r.top !== build.top || r.left !== build.left);
-        expect(others, "Rotation, + rotations, Import").to.have.length(3);
-        for (const r of others) expect(Math.abs(mid(r) - mid(others[0]!)), "the import controls on one line").to.be.lessThan(16);
-        expect(Math.abs(mid(build) - mid(back)), "Build from my echoes on Back's line").to.be.lessThan(16);
-        expect(build.left, "clear of Back").to.be.at.least(back.right);
-        for (const r of others) expect(r.top, "under Back").to.be.at.least(back.bottom - 1);
+        const bar = box.ownerDocument.querySelector("#topbar [data-test-team-tools]")!.getBoundingClientRect();
         for (const r of controls) {
+          expect(Math.abs(mid(r) - mid(back)), "on Back's line").to.be.lessThan(16);
+          expect(r.left, "clear of Back").to.be.at.least(back.right);
+          expect(bar.top, "the team's tools under them").to.be.at.least(r.bottom - 1);
+        }
+        for (const r of [...controls, bar]) {
           expect(r.left, "whole on the screen").to.be.at.least(0);
           expect(r.right, "whole on the screen").to.be.at.most(box.ownerDocument.documentElement.clientWidth);
         }
@@ -850,7 +849,7 @@ describe("wuwa_calc rankings: phone cards and the detail's member strip (Wutheri
       cy.get("[data-test-rankings-strip]").should(($s) => {
         const top = $s[0]!.getBoundingClientRect().top;
         expect(top).to.be.greaterThan(back.bottom);
-        expect(top, "the strip under the import controls").to.be.at.least($s[0]!.ownerDocument.querySelector(".skittle-root #topbar [data-test-rankings-import-team]")!.getBoundingClientRect().bottom - 1);
+        expect(top, "the strip under the team's tools").to.be.at.least($s[0]!.ownerDocument.querySelector("#topbar [data-test-team-tools]")!.getBoundingClientRect().bottom - 1);
       });
     });
     cy.document().then((doc) => {

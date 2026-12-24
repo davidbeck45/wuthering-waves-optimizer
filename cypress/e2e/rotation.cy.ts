@@ -229,7 +229,7 @@ describe("rotation view", () => {
     cy.get('[data-test-rotation-span][data-span-kind="loop"]').should("be.visible");
   });
 
-  it("opens a Team rankings row from its detail page's Rotation button", () => {
+  it("opens a Team rankings row from its team page's bar", () => {
     cy.viewport(1280, 900);
     // Riley's default tier: an account that is set up opens /rankings on My account (tierMemory.ts), solved in workers
     const rileyTier = (win: Window): void => win.localStorage.setItem("wtplus:rankings:tier:v1", "");
@@ -242,15 +242,15 @@ describe("rotation view", () => {
         const rowKey = el.getAttribute("data-team")!;
         el.dispatchEvent(new MouseEvent("click", { bubbles: true }));
         // the link names the row's three members beside Riley's key: his key is a place in his list and moves with
-        // his updates, and /rotation opens the three when the key names another team by then (rankingsLink.ts)
+        // his updates, and /rotation opens the three when the key names another team by then
         // and the wuwa_calc commit it was made on (`&e=`, batch 26: rotation/hash.ts)
         const withMembers = new RegExp(`team=${rowKey.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}&e=[0-9a-f]{7,}&chars=[^,&]+,[^,&]+,[^,&]+$`);
-        cy.get("[data-test-rankings-rotation]", { timeout: 90000 })
+        cy.get("#topbar [data-test-team-place='play']", { timeout: 90000 })
           .should("be.visible")
           .invoke("attr", "href")
           .should("match", withMembers)
           .and("match", /^\/rotation#team=/);
-        cy.get("[data-test-rankings-rotation]").click();
+        cy.get("#topbar [data-test-team-place='play']").click();
         // /rotation's code loads on this first press: 5.0 s on a cold dev server at load 100 (measured with router
         // hooks: the push starts at once and lands, nothing cancels it), past Cypress's 4 s default
         cy.location("pathname", { timeout: 30000 }).should("eq", "/rotation");
@@ -265,7 +265,7 @@ describe("rotation view", () => {
     });
   });
 
-  it("keeps the /rankings detail's Rotation and Import buttons on a phone screen", () => {
+  it("keeps the /rankings detail's team bar and Import button on a phone screen", () => {
     cy.viewport(412, 915);
     cy.visit("/rankings", {
       ...seed((win) => win.localStorage.setItem("wtplus:rankings:tier:v1", "")), // Riley's default tier (tierMemory.ts)
@@ -278,8 +278,8 @@ describe("rotation view", () => {
     cy.get(".trow .gotodetail[data-team]", { timeout: 90000 })
       .should("have.length.greaterThan", 1)
       .then(($els) => $els[0]!.dispatchEvent(new MouseEvent("click", { bubbles: true })));
-    cy.get("[data-test-rankings-rotation]", { timeout: 90000 }).should("be.visible");
-    for (const sel of ["[data-test-rankings-rotation]", "[data-test-rankings-import-team]"]) {
+    cy.get("#topbar [data-test-team-place='play']", { timeout: 90000 }).should("be.visible");
+    for (const sel of ["#topbar [data-test-team-place='play']", "#topbar [data-test-team-more]", "[data-test-rankings-import-team]"]) {
       cy.get(sel).then(($el) => {
         const box = $el[0]!.getBoundingClientRect();
         expect(box.left, `${sel} left`).to.be.at.least(0);
