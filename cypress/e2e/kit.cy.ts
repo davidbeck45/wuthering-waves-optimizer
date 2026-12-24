@@ -548,7 +548,7 @@ describe("resonator briefs", () => {
     cy.get("[data-test-kit-instead-slot]").should("not.exist");
     cy.get("[data-test-kit-instead] summary").first().click();
     cy.get("[data-test-kit-instead-slot]").should("have.length", 3);
-    cy.get("[data-test-kit-instead-row]").first().invoke("text").should("match", /[+-]\d+\.\d%|the same/);
+    cy.get("[data-test-kit-instead-row]").first().invoke("text").should("match", /[+−-]\d+\.\d%|the same/);
     cy.get("[data-test-kit-instead]").first().should("contain.text", "Brings +"); // the Buff finder's row, once it has loaded
   });
 
