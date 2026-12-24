@@ -128,12 +128,12 @@ describe("one team, one number", () => {
     } as PaletteSources;
     const row = paletteWithCommands(sources).find((i) => i.group === "team")!; // the lazy palette names the rows
     expect(row.title).toBe(one);
-    expect(row.subtitle).toBe("main DPS S6R5 · supports S1R1 / S6R1 · wuwa_calc");
+    expect(row.subtitle).toBe("Open in Teams"); // the tier of its import day says nothing about the team of today (batch 36)
     expect(row.keywords).toContain(OLD_NAME);
     const share = commandItems(sources, (k) => k).find((i) => i.key.includes(":team:") && i.key.endsWith(":share"))!;
     expect(share.title).toBe(`Share team: ${one}`);
     expect(share.subtitle).not.toMatch(/wuwa_calc Aemeath/);
-    expect(share.subtitle).toMatch(/^main DPS S6R5 · supports S1R1 \/ S6R1 · /); // two tiers of the same three read the same title, and a phone clamps the line's end
+    expect(share.subtitle).toBe("a card or a link with all three builds"); // the tier stands there where the same three are saved twice (paletteTeamNames.test.ts)
 
     // Explain on /energy quotes the same title
     const view = { key: "k", id: team.id, name: OLD_NAME, source: "saved", characterIds: team.characterIds, state: null, energy: { teamKey: "t269", total: 1, seconds: 1, variants: 1, members: [] }, checks: [] } as unknown as TeamView;
