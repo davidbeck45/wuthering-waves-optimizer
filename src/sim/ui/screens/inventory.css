@@ -312,3 +312,11 @@
     height: 2.4rem;
   }
 }
+/* second check (batch 36): a set's name is one line that never breaks, and "5-tlg. Halo der strahlenden Sternenglanz" made the page 26 px
+   wider than a phone of 360 px */
+@media (max-width: 639px) {
+  .inventory__content .presets__list__items .presetEchoes .whitespace-nowrap {
+    min-width: 0;
+    white-space: normal;
+  }
+}
