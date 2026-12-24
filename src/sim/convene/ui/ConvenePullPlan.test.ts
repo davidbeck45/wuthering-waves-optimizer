@@ -66,6 +66,24 @@ describe("the pull plan", () => {
     expect(pulls(w)).toBe("38");
   });
 
+  it("the field shows what is counted, and a half-typed year does not move the plan", async () => {
+    const w = plan();
+    const have = w.get<HTMLInputElement>("[data-test-convene-advisor-budget]");
+    await have.setValue("-500");
+    expect(have.element.value).toBe("");
+    await have.setValue("3200.9");
+    expect(have.element.value).toBe("3200");
+    await w.get("[data-test-seg-option='own']").trigger("click");
+    const day = w.get<HTMLInputElement>("[data-test-convene-plan-own]");
+    await day.setValue("0002-01-20");
+    expect(prefs.value.plan!.by).toBe("own:2027-01-14");
+    expect(w.find("[data-test-convene-plan-own]").exists()).toBe(true);
+    await day.trigger("blur");
+    expect(day.element.value).toBe("2027-01-14");
+    await day.setValue("2027-01-20");
+    expect(w.get("[data-test-convene-plan-answer]").text()).toContain("by Jan\u00a020");
+  });
+
   it("a tide is not a pull for everything, and is said apart", async () => {
     const w = plan();
     await w.get("[data-test-convene-plan-radiant]").setValue("10");

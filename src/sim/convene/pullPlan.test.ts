@@ -30,6 +30,20 @@ describe("the days to save for", () => {
     });
   }
 
+  it("the player's own day is over: the first banner's end again, not a day in the past", () => {
+    const now = wallClockMs("2027-01-10 12:00", 8);
+    const ends = planEnds([target({ endMs: wallClockMs("2027-01-14 09:59", 8) })], now, 8);
+    expect(chosenEnd("own:2027-01-09", ends, now, 8).value).toBe("2027-01-14");
+    expect(chosenEnd("own:2027-01-10", ends, now, 8).value).toBe("own:2027-01-10"); // today still counts
+  });
+
+  it("two banners that end on one day are one choice, to the later end", () => {
+    const now = wallClockMs("2026-12-24 12:00", 8);
+    const late = wallClockMs("2027-01-14 11:59", 8);
+    const ends = planEnds([target({ endMs: late }), target({ endMs: wallClockMs("2027-01-14 09:59", 8) })], now, 8);
+    expect(ends.map((e) => [e.value, e.endMs]).slice(0, -1)).toEqual([["2027-01-14", late]]);
+  });
+
   it("past every date Kuro has given: four weeks", () => {
     const now = wallClockMs("2030-01-01 12:00", 8);
     expect(planEnds([], now, 8)).toEqual([]);

@@ -24,7 +24,7 @@
 
     <div class="plan__by">
       <SegControl v-model="by" label="Save until" :options="byOptions" data-test-convene-plan-by />
-      <input v-if="by === OWN" type="date" class="input input-bordered input-sm" aria-label="Your own day" :min="serverDay(now, offsetHours)" :max="serverDay(now + 730 * DAY_MS, offsetHours)" :value="ownDay" data-test-convene-plan-own @change="setOwnDay" />
+      <input v-if="by === OWN" type="date" class="input input-bordered input-sm" aria-label="Your own day" :min="serverDay(now, offsetHours)" :max="serverDay(now + 730 * DAY_MS, offsetHours)" :value="ownDay" data-test-convene-plan-own @change="setOwnDay" @blur="showOwnDay" />
       <label class="plan__switch">
         <input type="checkbox" class="toggle toggle-primary toggle-sm" :checked="plan.subscription" data-test-convene-plan-subscription @change="change({ subscription: checked($event) })" />
         <span>Lunite Subscription</span>
@@ -133,11 +133,17 @@ const endText = computed(() => {
 });
 
 // ── what the player types ──
+/** what is counted stands in the field: "-5" or "12.5" would stay there beside a sum without it */
+function amountOf(e: Event, max: number): number {
+  const n = wholeAmount(typed(e), max);
+  (e.target as HTMLInputElement).value = n ? String(n) : "";
+  return n;
+}
 function setHave(e: Event): void {
-  prefs.value = { ...prefs.value, budgetAstrite: wholeAmount(typed(e), PLAN_LIMITS.astrite) || null };
+  prefs.value = { ...prefs.value, budgetAstrite: amountOf(e, PLAN_LIMITS.astrite) || null };
 }
 function setAmount(field: "extra" | "radiant" | "forging", max: number, e: Event): void {
-  change({ [field]: wholeAmount(typed(e), max) });
+  change({ [field]: amountOf(e, max) });
 }
 function setLine(line: IncomeLine, on: boolean): void {
   const rest = plan.value.off.filter((id) => id !== line.id && !(on && id === line.source));
@@ -160,9 +166,14 @@ const by = computed<string>({
   set: (value) => change({ by: value === OWN ? `own:${serverDay(end.value.endMs, offsetHours.value)}` : value }),
 });
 const ownDay = computed(() => end.value.value.replace("own:", ""));
+/** a half-typed year ("0002") is a day long gone: it waits for the rest of it, and the field shows the plan's day again when left */
 function setOwnDay(e: Event): void {
   const day = typed(e);
-  if (/^\d{4}-\d{2}-\d{2}$/.test(day)) change({ by: `own:${day > serverDay(now.value + 730 * DAY_MS, offsetHours.value) ? serverDay(now.value + 730 * DAY_MS, offsetHours.value) : day}` });
+  const last = serverDay(now.value + 730 * DAY_MS, offsetHours.value);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(day) && day >= serverDay(now.value, offsetHours.value)) change({ by: `own:${day > last ? last : day}` });
+}
+function showOwnDay(e: Event): void {
+  (e.target as HTMLInputElement).value = ownDay.value;
 }
 
 // ── the wishes in order ──

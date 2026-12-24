@@ -60,13 +60,15 @@ export interface PlanEnd {
 
 /** the days a player saves for: each running banner's end once, then the version's (the day Kuro gave for the update) */
 export function planEnds(targets: readonly AdviceTarget[], now: number, offsetHours: number, rules: TodayRules = RULES): PlanEnd[] {
-  const byEnd = new Map<number, PlanEnd>();
+  // one choice per day: of two banners that end on the same day the later one is kept (each wish still counts to its own)
+  const byDay = new Map<string, PlanEnd>();
   for (const t of targets) {
-    if (byEnd.has(t.endMs)) continue;
+    const value = serverDay(t.endMs, offsetHours);
+    if ((byDay.get(value)?.endMs ?? 0) >= t.endMs) continue;
     const collab = poolOf(t.poolType)?.family === "collab";
-    byEnd.set(t.endMs, { value: serverDay(t.endMs, offsetHours), endMs: t.endMs, what: collab ? "the collab banners" : (t.bannerLabel ?? "the banner") });
+    byDay.set(value, { value, endMs: t.endMs, what: collab ? "the collab banners" : (t.bannerLabel ?? "the banner") });
   }
-  const ends = [...byEnd.values()].sort((a, b) => a.endMs - b.endMs);
+  const ends = [...byDay.values()].sort((a, b) => a.endMs - b.endMs);
   const version = Object.entries(rules.versionEnds)
     .map(([v, r]) => ({ value: "version", endMs: wallClockMs(`${r.date} 04:00`, 8), what: `version ${v}` }))
     .filter((e) => e.endMs > now)
@@ -77,7 +79,9 @@ export function planEnds(targets: readonly AdviceTarget[], now: number, offsetHo
 /** the end the plan counts to: the one chosen, else the first; four weeks when nothing has a date */
 export function chosenEnd(by: string | null, ends: readonly PlanEnd[], now: number, offsetHours: number): PlanEnd {
   const own = by?.startsWith("own:") ? by.slice(4) : null;
-  if (own) return { value: by!, endMs: wallClockMs(`${own} 23:59`, offsetHours), what: "" };
+  const ownMs = own ? wallClockMs(`${own} 23:59`, offsetHours) : 0;
+  // a day that has passed is no plan any more: back to the first end
+  if (ownMs > now) return { value: by!, endMs: ownMs, what: "" };
   const fallback = (): PlanEnd => {
     const day = serverDay(now + 28 * DAY_MS, offsetHours);
     return { value: `own:${day}`, endMs: wallClockMs(`${day} 23:59`, offsetHours), what: "" };
