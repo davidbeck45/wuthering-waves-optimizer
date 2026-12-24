@@ -64,8 +64,9 @@ describe("Teams", () => {
   });
 
   it("keeps the folded header's buttons on the screen of a laptop, in German too", () => {
+    const width = 1280;
     for (const language of ["en", "de"]) {
-      cy.viewport(1280, 720);
+      cy.viewport(width, 720);
       cy.visit("/teams?team=t1", seeded(1, (win) => {
         win.localStorage.setItem("settings", JSON.stringify({ config: { useClassicUi: false, language }, labs: {} }));
         // the header folds by an observer that measures the outer window here; told to measure the page, it works as for a player.
@@ -79,11 +80,13 @@ describe("Teams", () => {
       cy.get(".rotation__action").eq(6).scrollIntoView();
       cy.get('[data-test-team-rotation-summary-stuck="true"] [data-test-team-rotation-summary-view-summary]').should(($b) => {
         expect($b.text().trim(), "the language is in").to.match(language === "en" ? /View Summary/ : /^(?!View)/);
+        // this account's figures are short: a real team's fill the row
+        $b.parent().children("span.shrink-0.font-semibold")[0]!.textContent = "Normal: 3,020,084 / Average: 9,929,723 / Crit: 10,310,159 · 300,749 DPS (frame data, avg)";
         const summary = $b[0]!.getBoundingClientRect();
-        expect(summary.right, `View Summary in ${language}`).to.be.at.most(1280);
+        expect(summary.right, `View Summary in ${language} at ${width}`).to.be.at.most(width);
         expect($b.prev()[0]!.getBoundingClientRect().top, "beside View Damages").to.be.closeTo(summary.top, 2);
       });
-      noSidewaysScroll(`an open team in ${language}`);
+      noSidewaysScroll(`an open team in ${language} at ${width}`);
     }
   });
 
