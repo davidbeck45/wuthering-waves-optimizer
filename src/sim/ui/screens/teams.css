@@ -487,3 +487,11 @@ html[data-theme-style="light"] .page-team-rotations .rotation__action .rotation_
   font-family: inherit;
   font-variant-numeric: tabular-nums;
 }
+
+/* look-03 (batch 36), beside the docked Ask panel: Ryan's grid takes three columns from the window's width (1280 px) while the page
+   has lost the panel's 420 px, so a card was 290 px and its name two letters ("X u...", "A e..."). Two a row up to 1919 px. */
+@media (max-width: 1919.98px) {
+  html.wt-ai-docked .page-team-rotations [data-test-team-rotations-list].grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

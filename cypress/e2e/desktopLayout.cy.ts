@@ -225,6 +225,30 @@ describe("desktop and tablet layouts", () => {
     expectNoSidewaysScroll("/endgame docked at 1536");
   });
 
+  it("Teams beside the docked assistant shows two cards a row with the team's name readable", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/teams", {
+      onBeforeLoad(win: Window) {
+        win.sessionStorage.clear();
+        const name = "Xuanling · Suisui + Chisa · S6R3 DPS";
+        const teams = [1, 2, 3].map((n) => ({ id: `t${n}`, name, characterIds: ["Cartethyia", "Chisa", "Ciaccona"], buildIds: [null, null, null], actions: [], duration: null }));
+        win.localStorage.setItem("teamRotations", JSON.stringify({ teams, favoriteTeamIds: [], favoritePresetNames: [] }));
+        v3(win);
+      },
+    });
+    const cards = "[data-test-team-rotations-list] > li";
+    cy.get(cards, RUN).should("have.length", 3);
+    cy.get("[data-test-ai-open-rail]").click();
+    cy.get("html").should("have.class", "wt-ai-docked");
+    cy.get(cards).should(($c) => {
+      const r = [...$c].map((e) => e.getBoundingClientRect());
+      expect(r[1]!.top, "two on the first row").to.be.closeTo(r[0]!.top, 1);
+      expect(r[2]!.top, "the third on the next").to.be.greaterThan(r[0]!.bottom - 1);
+      // three a row left the name 34 px: "X u..."
+      expect($c.find("h3 .truncate")[0]!.getBoundingClientRect().width, "the name's width").to.be.greaterThan(90);
+    });
+  });
+
   it("the weapon value bars keep a readable width on a 768 px tablet", () => {
     cy.viewport(768, 1024);
     cy.visit("/weapons", seedAccount);
