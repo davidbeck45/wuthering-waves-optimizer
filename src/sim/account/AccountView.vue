@@ -366,7 +366,7 @@ onAccountAdopted(() => void refresh());
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 }
-/* the roster beside a rail (invest, then teams) on wide screens; one column, invest first, below that */
+/* the roster and the teams under it, beside the rail of what to invest in, on wide screens; one column, invest first, below that */
 .acc-grid {
   display: grid;
   gap: 1.5rem;
@@ -400,7 +400,7 @@ onAccountAdopted(() => void refresh());
     grid-template-rows: auto 1fr;
     grid-template-areas:
       "roster invest"
-      "roster teams";
+      "teams invest";
     align-items: start;
   }
 }
