@@ -149,11 +149,13 @@
           </div>
           <div v-if="plans?.dpsMine" class="bt-kpi" data-test-build-team-riley-dps>
             <span class="bt-kpi__k">wuwa_calc at your account</span>
+            <!-- a member who gets echoes here and wears none today: the DPS from before counts standard ones, nobody's figure -->
             <span class="bt-kpi__v tabular-nums">
-              {{ compactNum(plans.dpsMine) }} → <template v-if="rileyAfter != null">{{ compactNum(rileyAfter) }}</template><span v-else-if="rileyAfterBusy" class="loading loading-dots loading-xs align-middle"></span><template v-else>—</template>
+              <template v-if="!standIns.length">{{ compactNum(plans.dpsMine) }} → </template><template v-if="rileyAfter != null">{{ compactNum(rileyAfter) }}</template><span v-else-if="rileyAfterBusy" class="loading loading-dots loading-xs align-middle"></span><template v-else>—</template>
             </span>
-            <span v-if="rileyAfter != null" class="bt-delta" :class="`bt-delta--${deltaTone(plans.dpsMine, rileyAfter)}`">{{ deltaText(plans.dpsMine, rileyAfter) }}</span>
+            <span v-if="rileyAfter != null && !standIns.length" class="bt-delta" :class="`bt-delta--${deltaTone(plans.dpsMine, rileyAfter)}`">{{ deltaText(plans.dpsMine, rileyAfter) }}</span>
             <span class="bt-kpi__s">team DPS with the ticked builds</span>
+            <span v-if="standIns.length" class="bt-kpi__s" data-test-build-team-riley-stand-in>No DPS from today to compare with. {{ standIns.join(" ") }}</span>
           </div>
           <div v-if="plans?.dpsHigh" class="bt-kpi" data-test-build-team-high>
             <span class="bt-kpi__k">Gap to High Invest</span>
@@ -342,6 +344,8 @@ const changeNote = computed(() =>
 const switchDeltas = computed(() =>
   reviewMembers.value.map((m) => (m?.after && m.before ? { text: deltaText(m.before.value, memberAfter(m)), tone: deltaTone(m.before.value, memberAfter(m)) } : { text: m?.status === "ok" ? "" : "—", tone: "flat" })),
 );
+/** re-geared members whose DPS "from before" stood on standard echoes, in Energy check's words */
+const standIns = computed(() => (plans.value?.noEchoes ?? []).filter((n) => toSave.value.some((m) => m.characterId === n.characterId)).map((n) => n.text));
 const activeLabels = computed(() => makeActiveLabels(savingBare.value, savingRest.value));
 const highGap = computed(() => {
   const high = plans.value?.dpsHigh;
