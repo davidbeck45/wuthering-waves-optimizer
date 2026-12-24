@@ -119,9 +119,13 @@ describe("The calculator's tabs", { viewportWidth: 412, viewportHeight: 915 }, (
       expect(Math.abs(middle($note) - middle(Cypress.$("[data-test-workspace-progress-trigger]"))), "the pencil and set-up in one row").to.be.lessThan(8);
     });
     cy.get(note).click();
-    cy.get("textarea[data-test-workspace-build-notes]").type("Swap the four-cost{esc}").blur();
+    cy.get("textarea[data-test-workspace-build-notes]").type("Swap the four-cost for one with crit rate, and find a better set{esc}").blur();
     cy.get(note).should("not.have.attr", "data-plus-no-note");
     cy.get(`${note} > span`).should("be.visible").and("contain.text", "Swap the four-cost");
+    cy.get(note).should(($note) => {
+      const svg = $note.find("svg")[0]!.getBoundingClientRect();
+      expect($note.find("span")[0]!.getBoundingClientRect().top, "a long note stands beside its pencil, not under it").to.be.lessThan(svg.bottom);
+    });
   });
 
   it("marks the figure of the weapon's rank in its passive, and follows it", () => {

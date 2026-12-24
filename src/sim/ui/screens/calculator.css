@@ -917,6 +917,7 @@ html[data-theme-style="light"] .command-bar .text-amber-400 {
   .calculations__screens .calculator-character-workspace > .flex-col > .flex > :is([data-test-workspace-build-notes-toggle], [data-test-workspace-build-notes]) {
     order: 2;
     flex: 1 1 100%;
+    flex-wrap: nowrap; /* a long note stood under its pencil */
     justify-content: flex-start;
   }
   .calculations__screens .calculator-character-workspace > .flex-col > .flex > [data-test-workspace-build-notes-toggle][data-plus-no-note] {
