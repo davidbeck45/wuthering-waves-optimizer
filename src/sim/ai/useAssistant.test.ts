@@ -235,4 +235,14 @@ describe("useAssistant", () => {
     expect(conversationModule.transcriptOf(a.conversation.value!.messages).map((e) => e.text)).toEqual(["Q1", "A1"]);
     expect(a.state.draft).toBe("Q2");
   });
+
+  it("a panel that was open beside the page comes back after a reload without taking the keyboard (batch 36)", () => {
+    const a = useAssistant();
+    a.reopen();
+    expect(a.state.open).toBe(true);
+    expect(a.state.collapsed).toBe(false);
+    expect(a.state.focusTick, "nobody pressed Ask: the keyboard stays with the page").toBe(0);
+    a.open();
+    expect(a.state.focusTick).toBe(1);
+  });
 });

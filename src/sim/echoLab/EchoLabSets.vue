@@ -59,7 +59,7 @@
           Your build has {{ showHaveOf(mine) }}% Energy Regen, under the {{ showNeedOf() }}% their teams need, with the layout you wear.
         </p>
         <p v-if="floorTop && floorTop.key !== top?.key" class="mt-1 text-sm" data-test-echo-lab-sets-floor-best>
-          If no condition holds, the best for their own damage is {{ rowName(floorTop) }}, at {{ signedPct(floorOf(floorTop), 2) }}.
+          If no condition holds, the best for their own damage is {{ rowName(floorTop) }}, at {{ gainPct(floorOf(floorTop)) }}.
         </p>
         <p class="mt-1 text-xs text-base-content/75">Scored on <b>{{ rotationTitle(result.rotationName) }}</b>: {{ compact(result.base) }} average damage per rotation today<template v-if="result.teamName">. Team: {{ teamTitle(result.teamName) }}, {{ compact(result.teamBase ?? 0) }} team damage per rotation</template>.</p>
         <p v-if="result.pinned" class="mt-1 text-xs" data-test-echo-lab-sets-pinned>You pinned this set bonus in the calculator, so it is your layout here whatever your echoes' Sonatas say.</p>
@@ -143,7 +143,7 @@
                     <span class="block text-xs text-base-content/75">on the strongest team</span>
                   </template>
                   <template v-else-if="row.team">
-                    <span class="font-mono font-bold tabular-nums" :class="gainClass(row.team.gain)" data-test-echo-lab-sets-team-gain>{{ signedPct(row.team.gain, 2) }}</span>
+                    <span class="font-mono font-bold tabular-nums" :class="gainClass(row.team.gain)" data-test-echo-lab-sets-team-gain>{{ gainPct(row.team.gain) }}</span>
                     <span class="block text-xs text-base-content/75">{{ signedDamage(row.team.avgDamage - row.team.base) }} team damage per rotation</span>
                   </template>
                   <template v-else-if="row.teamPending">
@@ -159,7 +159,7 @@
               <div>
                 <dt>Own damage vs yours</dt>
                 <dd>
-                  <span class="font-mono font-bold tabular-nums" :class="gainClass(row.gain)" data-test-echo-lab-sets-gain>{{ signedPct(row.gain, 2) }}</span>
+                  <span class="font-mono font-bold tabular-nums" :class="gainClass(row.gain)" data-test-echo-lab-sets-gain>{{ gainPct(row.gain) }}</span>
                   <span class="block text-xs text-base-content/75">{{ signedDamage(row.damage) }} damage per rotation</span>
                 </dd>
               </div>
@@ -192,11 +192,11 @@
                   <span class="block opacity-70">{{ passiveText(a) }}</span>
                 </li>
               </ul>
-              <div v-if="row.floorGain !== null" class="mt-0.5" data-test-echo-lab-sets-floor>If they never hold: <b>{{ signedPct(row.floorGain, 2) }}</b> own damage.</div>
+              <div v-if="row.floorGain !== null" class="mt-0.5" data-test-echo-lab-sets-floor>If they never hold: <b>{{ gainPct(row.floorGain) }}</b> own damage.</div>
             </div>
             <p v-if="!row.mainFits" class="mt-2 text-xs" data-test-echo-lab-sets-main>
               <span class="el-chip el-chip--feed">Needs another main echo</span>
-              <span class="mt-1 block">Your {{ echoName(mainSpecies) }} is not in this layout, so these figures keep its buff and hit to show the set alone.<template v-if="row.bestMain"> With {{ echoName(row.bestMain.species) }} in its place: <b>{{ signedPct(row.bestMain.gain, 2) }}</b> own damage (its buff on, the rotation's echo hit as written).</template></span>
+              <span class="mt-1 block">Your {{ echoName(mainSpecies) }} is not in this layout, so these figures keep its buff and hit to show the set alone.<template v-if="row.bestMain"> With {{ echoName(row.bestMain.species) }} in its place: <b>{{ gainPct(row.bestMain.gain) }}</b> own damage (its buff on, the rotation's echo hit as written).</template></span>
             </p>
             <p v-if="teamNoteOf(row)" class="mt-2 text-xs text-base-content/75" data-test-echo-lab-sets-reach>{{ teamNoteOf(row) }}</p>
 
@@ -273,7 +273,7 @@ import { showHave, showNeed } from "../energy/energyNeed";
 import type { LabCharacterSummary } from "./bestOwner";
 import EchoLabPopover from "./EchoLabPopover.vue";
 import WorkFailed from "../ui/WorkFailed.vue";
-import { characterName, compact, echoName, phaseLabel, portrait, setIcon, setLabel, signedPct, slotLabel } from "./echoLabView";
+import { characterName, compact, echoName, phaseLabel, portrait, setIcon, setLabel, gainPct, signedPct, slotLabel } from "./echoLabView";
 import type { SetLabRow } from "./setLab";
 import { SET_LAB_ASSUMPTIONS, SET_LAB_SHAPES, SET_LAB_SORTS, assumptionState, changesText, erRange, erShort, filterSetRows, floorOf, layoutName, layoutSets, mineRankOf, pointsText, rankSentence, setsNotOwned, sortSetRows, withSetTeam, type SetLabShape, type SetLabSort } from "./setLabView";
 import { useEchoLab } from "./useEchoLab";
@@ -353,9 +353,9 @@ const topCaption = computed(() => (sortBy.value === "team" ? `Best for the team$
 const topFigure = computed(() => {
   const r = top.value;
   if (!r) return "";
-  if (sortBy.value === "team" && r.team) return `${signedPct(r.team.gain, 2)} team damage against yours`;
-  if (sortBy.value === "floor") return `${signedPct(floorOf(r), 2)} own damage with no condition met`;
-  return `${signedPct(r.gain, 2)} own damage against yours`;
+  if (sortBy.value === "team" && r.team) return `${gainPct(r.team.gain)} team damage against yours`;
+  if (sortBy.value === "floor") return `${gainPct(floorOf(r))} own damage with no condition met`;
+  return `${gainPct(r.gain)} own damage against yours`;
 });
 
 const rowName = (row: SetLabRow): string => (row.yoursFull ? `${layoutName(row.parts)}, every condition met` : layoutName(row.parts));

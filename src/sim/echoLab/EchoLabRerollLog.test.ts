@@ -163,7 +163,7 @@ describe("the 'I re-rolled this' sheet", () => {
     await choose(w, "[data-test-rlog-value='4']", rollTiers("HP")[2]);
     await w.find("[data-test-rlog-save='kept']").trigger("click");
     await flush();
-    expect(w.find("[data-test-rlog-measured]").text()).toContain("+3.00% of");
+    expect(w.find("[data-test-rlog-measured]").text()).toContain("+3.0% of");
     const stored = JSON.parse(localStorage.getItem(REROLL_LOG_KEY)!).entries as RerollLogEntry[];
     expect(stored).toHaveLength(1);
     expect(stored[0]).toMatchObject({ result: "kept", cost: 2, keptFields: [1, 2, 5], measured: 0.03, written: false, advice: { pImprove: 0.25, expectedGain: 0.012 } });
@@ -309,8 +309,8 @@ describe("Your re-rolls", () => {
       entry({ id: "worse", result: "kept", written: true, measured: -0.004 }),
       entry({ id: "fine", measured: -0.01 }),
     ]);
-    expect(w.find("[data-test-rlog-entry-note='gaveUp']").text()).toBe("These lines were better than the ones before: discarding them gave up +2.10%.");
-    expect(w.find("[data-test-rlog-entry-note='worse']").text()).toBe("These lines are worse than the ones before (−0.40%): Undo puts the old lines back.");
+    expect(w.find("[data-test-rlog-entry-note='gaveUp']").text()).toBe("These lines were better than the ones before: discarding them gave up +2.1%.");
+    expect(w.find("[data-test-rlog-entry-note='worse']").text()).toBe("These lines are worse than the ones before (−0.4%): Undo puts the old lines back.");
     expect(w.find("[data-test-rlog-entry-note='fine']").exists()).toBe(false);
     expect(w.find("[data-test-rlog-gain]").text()).toContain("over the same 3 measured tries kept or discarded");
   });

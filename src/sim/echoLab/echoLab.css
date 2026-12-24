@@ -441,6 +441,12 @@ html[data-theme-style="light"] .el-score-text--good {
     border-radius: 0 0 var(--rounded-box, 1rem) var(--rounded-box, 1rem);
   }
 }
+/* a card of a narrow phone: "+11.7% da…" (360 px at 130 % text). The figure is whole; the resonator's line over it says what it is */
+@container el-verdicts (width < 16.5rem) {
+  .el-owner-word {
+    display: none;
+  }
+}
 @container el-verdicts (36rem <= width < 71.25rem) {
   .el-rows {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -614,7 +620,8 @@ html[data-theme-style="light"] .el-score-text--good {
   overflow-wrap: anywhere;
 }
 
-/* the verdict list's sort and selects, in the shared filter bar (ui/FilterBar.vue) */
+/* the verdict list's sort and selects, in the shared filter bar (ui/FilterBar.vue). From 768 px two rows (batch 36, look-12: the
+   search and the cost took a row each): the search, the cost and the sort, then the selects. On a phone the bar's own fold, the sort first. */
 .el-sort {
   display: inline-flex;
   align-items: center;
@@ -629,18 +636,80 @@ html[data-theme-style="light"] .el-score-text--good {
   flex-wrap: wrap;
   gap: 0.5rem;
 }
-.el-selects > select {
-  flex: 0 1 13rem;
+.el-sorting,
+.el-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
   min-width: 0;
 }
+.el-filters {
+  flex: 1 1 100%;
+}
+/* the sort, its order button and the (i) stay one line on a 360 px phone too */
+.el-sorting {
+  flex-wrap: nowrap;
+}
+.el-sorting .el-sort,
+.el-sorting .el-sort > select {
+  min-width: 0;
+}
+/* a narrow phone: the sort's own words get the room ("Best gain" at 360 px and 130 % text) */
 @media (max-width: 767.98px) {
-  .el-selects > select {
-    flex: 1 1 9rem;
+  .el-sorting,
+  .el-sorting .el-sort {
+    gap: 0.25rem;
+  }
+  .el-sorting > .plus-btn {
+    flex: none;
+    padding-inline: 0;
+    width: var(--plus-tap, 44px);
+  }
+  .el-sorting .el-sort > select {
+    padding-inline: 0.75rem 2rem;
+  }
+}
+.el-filters > select {
+  flex: 1 1 9rem;
+  min-width: 0;
+}
+@media (min-width: 768px) {
+  .el-filterbar .plus-filter {
+    flex-flow: row wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+  }
+  .el-filterbar .plus-filter__row {
+    flex: 1 1 12rem;
+    max-width: 26rem;
+  }
+  .el-filterbar :is(.plus-filter__groups, .el-selects) {
+    display: contents;
+  }
+  .el-filterbar .plus-filter__group {
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .el-filterbar .plus-filter__label {
+    flex: none;
+  }
+  .el-filterbar .plus-filter__chips {
+    flex-wrap: nowrap;
+  }
+  .el-sorting {
+    margin-inline-start: auto;
+  }
+  .el-filters > select {
+    flex: 1 1 8rem;
+  }
+  .el-filterbar .plus-filter__foot {
+    flex: 1 1 100%;
   }
 }
 @media (pointer: coarse) {
   .el-sort > select,
-  .el-selects > select {
+  .el-filters > select {
     min-height: var(--plus-tap);
   }
 }

@@ -15,7 +15,7 @@
         </div>
         <div>
           <dt class="text-xs text-base-content/75">Gain you kept, added over the echoes (each a share of that resonator's rotation damage)</dt>
-          <dd class="font-semibold" data-test-rlog-gain>{{ signedPct(totals.gainKept, 2) }}<span class="font-normal opacity-80">; the expected gains shown then, over the same {{ totals.compared }} measured tr{{ totals.compared === 1 ? "y" : "ies" }} kept or discarded (each counting a better result kept, a worse one discarded), add to {{ signedPct(totals.gainExpected, 2) }}</span></dd>
+          <dd class="font-semibold" data-test-rlog-gain>{{ gainPct(totals.gainKept) }}<span class="font-normal opacity-80">; the expected gains shown then, over the same {{ totals.compared }} measured tr{{ totals.compared === 1 ? "y" : "ies" }} kept or discarded (each counting a better result kept, a worse one discarded), add to {{ gainPct(totals.gainExpected) }}</span></dd>
         </div>
       </dl>
 
@@ -35,11 +35,11 @@
             </template>
           </div>
           <div class="mt-1.5 text-xs" data-test-rlog-entry-gain>
-            <template v-if="e.measured != null">The new lines: {{ signedPct(e.measured, 2) }} {{ measureScale(characterName(e.characterId), e.erNeed) }}</template>
+            <template v-if="e.measured != null">The new lines: {{ gainPct(e.measured) }} {{ measureScale(characterName(e.characterId), e.erNeed) }}</template>
             <template v-else>Not measured</template>
-            <template v-if="e.advice"> · expected gain shown then {{ signedPct(e.advice.expectedGain, 2) }}, chance to improve {{ pct(e.advice.pImprove, 0) }}</template>
+            <template v-if="e.advice"> · expected gain shown then {{ gainPct(e.advice.expectedGain) }}, chance to improve {{ pct(e.advice.pImprove, 0) }}</template>
           </div>
-          <p v-if="choiceNote(e, (x) => signedPct(x, 2))" class="mt-1 text-xs font-semibold" :data-test-rlog-entry-note="e.id">{{ choiceNote(e, (x) => signedPct(x, 2)) }}</p>
+          <p v-if="choiceNote(e, (x) => gainPct(x))" class="mt-1 text-xs font-semibold" :data-test-rlog-entry-note="e.id">{{ choiceNote(e, (x) => gainPct(x)) }}</p>
           <p v-if="pendingWrite(e)" class="mt-1 text-xs" :data-test-rlog-entry-pending="e.id">Not on the echo yet: the page was left (or the echo changed) before the sheet closed, so the new lines were not written.</p>
           <p v-if="!e.written && e.result === 'kept' && !e.echoId" class="mt-1 text-xs text-base-content/75">Inside the build, not the inventory: not written here.</p>
           <p v-if="messages.get(e.id)" class="mt-1 text-xs" role="status">{{ messages.get(e.id) }}</p>
@@ -62,7 +62,7 @@
 import { computed, reactive, ref } from "vue";
 import { choiceNote, logTotals, measureScale, type RerollLogEntry } from "./rerollLog";
 import { useRerollLog } from "./rerollLogStore";
-import { characterName, echoName, lineText, pct, signedPct, slotLabel } from "./echoLabView";
+import { characterName, echoName, lineText, pct, gainPct, slotLabel } from "./echoLabView";
 
 const rlog = useRerollLog();
 const entries = rlog.entries;

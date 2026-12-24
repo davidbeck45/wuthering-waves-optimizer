@@ -36,13 +36,14 @@ export const COST_MAINS: Record<Cost, readonly MainKey[]> = {
   1: ["HP", "ATK", "DEF"],
 };
 
-/** In-game wording (the echo detail panel; the app's OCR aliases in `verboseStatLabelMap` read the same strings). */
+/** In-game wording (the echo detail panel; the app's OCR aliases in `verboseStatLabelMap` read the same strings), the crit
+ *  stats without the game's dot, as the rest of the site writes them. */
 export const MAIN_LABEL: Record<MainKey, string> = {
   HP: "HP",
   ATK: "ATK",
   DEF: "DEF",
-  CritRate: "Crit. Rate",
-  CritDMG: "Crit. DMG",
+  CritRate: "Crit Rate",
+  CritDMG: "Crit DMG",
   HealingBonus: "Healing Bonus",
   EnergyRegen: "Energy Regen",
   Glacio: "Glacio DMG Bonus",

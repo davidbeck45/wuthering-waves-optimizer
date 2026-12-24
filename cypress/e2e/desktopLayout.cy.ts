@@ -225,6 +225,97 @@ describe("desktop and tablet layouts", () => {
     expectNoSidewaysScroll("/endgame docked at 1536");
   });
 
+  it("Teams beside the docked assistant shows two cards a row with the team's name readable", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/teams", {
+      onBeforeLoad(win: Window) {
+        win.sessionStorage.clear();
+        const name = "Xuanling · Suisui + Chisa · S6R3 DPS";
+        const teams = [1, 2, 3].map((n) => ({ id: `t${n}`, name, characterIds: ["Cartethyia", "Chisa", "Ciaccona"], buildIds: [null, null, null], actions: [], duration: null }));
+        win.localStorage.setItem("teamRotations", JSON.stringify({ teams, favoriteTeamIds: [], favoritePresetNames: [] }));
+        v3(win);
+      },
+    });
+    const cards = "[data-test-team-rotations-list] > li";
+    cy.get(cards, RUN).should("have.length", 3);
+    cy.get("[data-test-ai-open-rail]").click();
+    cy.get("html").should("have.class", "wt-ai-docked");
+    cy.get(cards).should(($c) => {
+      const r = [...$c].map((e) => e.getBoundingClientRect());
+      expect(r[1]!.top, "two on the first row").to.be.closeTo(r[0]!.top, 1);
+      expect(r[2]!.top, "the third on the next").to.be.greaterThan(r[0]!.bottom - 1);
+      // three a row left the name 34 px: "X u..."
+      expect($c.find("h3 .truncate")[0]!.getBoundingClientRect().width, "the name's width").to.be.greaterThan(90);
+    });
+  });
+
+  it("the docked assistant is still beside the page after a reload, without taking the keyboard; closed or narrower it stays closed", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/share", seedAccount);
+    // Cypress runs a visit's onBeforeLoad for that visit alone: the reload keeps the tab's storage
+    cy.get("[data-test-ai-open-rail]").click();
+    cy.get("html").should("have.class", "wt-ai-docked");
+    cy.reload();
+    cy.get("[data-test-ai-panel]", RUN).should("be.visible");
+    cy.get("html").should("have.class", "wt-ai-docked");
+    cy.document().should((doc) => expect(doc.querySelector("[data-test-ai-panel]")!.contains(doc.activeElement), "focus in the panel").to.equal(false));
+    cy.viewport(1280, 800);
+    cy.get("html").should("not.have.class", "wt-ai-docked");
+    cy.reload();
+    cy.get("[data-test-ai-open-rail]", RUN).should("have.attr", "aria-expanded", "false");
+  });
+
+  it("the assistant opened on a page without a section row leaves the calculator's whole row free", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/share", seedAccount);
+    cy.get("[data-test-ai-open-rail]").click();
+    cy.get("html").should("have.class", "wt-ai-docked");
+    cy.get('.nav-rail a[href="/"]').filter(":visible").last().click();
+    cy.get("[data-test-calculator-nav]", RUN).should("have.length.at.least", 5);
+    cy.get("[data-test-ai-panel]").should(($panel) => {
+      const sections = [...$panel[0]!.ownerDocument.querySelectorAll("[data-test-calculator-nav]")].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0);
+      const p = $panel[0]!.getBoundingClientRect();
+      expect(sections.length).to.be.greaterThan(4);
+      for (const s of sections) expect(s.bottom <= p.top + 1 || s.right <= p.left + 1, "a section under the panel").to.equal(true);
+    });
+  });
+
+  it("Teams, Echoes and Updates name themselves once on a tablet, in the header", () => {
+    cy.viewport(768, 1024);
+    for (const [path, header, title] of [
+      ["/teams", "Teams", ".page-team-rotations > header > h1"],
+      ["/inventory", "Echoes", ".echoes__header > h3"],
+      ["/updates", "Updates", ".page-updates--v3 h1"],
+    ] as const) {
+      cy.visit(path, seedAccount);
+      cy.get(".nav-phone-header [data-test-nav-section-title]", RUN).should("contain.text", header);
+      cy.get(title, RUN).should(($h) => expect($h[0]!.getBoundingClientRect().width, `${path}: its own title is for screen readers only`).to.be.at.most(1));
+    }
+  });
+
+  it("Echo Lab's search, cost, sort and selects take two rows on a desktop", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/echo-lab", seedLab);
+    cy.get("[data-test-echo-lab-row]", RUN).should("have.length.at.least", 1);
+    cy.get("[data-test-echo-lab-filters]").should(($f) => {
+      const tops = [...$f.find("input, select, button")].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0).map((r) => r.top + r.height / 2);
+      const rows = tops.sort((a, b) => a - b).filter((t, i, all) => i === 0 || t - all[i - 1]! > 12);
+      expect(rows.length, "rows of controls").to.be.at.most(2);
+    });
+    expectNoSidewaysScroll("Echo Lab at 1440");
+  });
+
+  it("Settings' Saved results is as wide as the card beside it", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/settings", seedAccount);
+    cy.get("[data-test-saved-results]", RUN).scrollIntoView().should("not.contain.text", "Tools+").should(($card) => {
+      const box = $card[0]!.parentElement!;
+      const style = getComputedStyle(box);
+      const inner = box.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      expect($card[0]!.getBoundingClientRect().width, "as wide as its column").to.be.closeTo(inner, 2);
+    });
+  });
+
   it("the weapon value bars keep a readable width on a 768 px tablet", () => {
     cy.viewport(768, 1024);
     cy.visit("/weapons", seedAccount);

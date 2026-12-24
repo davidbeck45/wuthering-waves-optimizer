@@ -89,7 +89,7 @@ describe("Echo Lab: Set lab", () => {
     // your layout, wherever it ranks: ±0, no change in Energy Regen, and its switches are named as yours
     cy.get('[data-test-echo-lab-sets-shape="3+2"]').click();
     cy.get("[data-test-echo-lab-sets-yours]").closest("[data-test-echo-lab-sets-row]").as("yours");
-    cy.get("@yours").find("[data-test-echo-lab-sets-gain]").should("have.text", "±0.00%");
+    cy.get("@yours").find("[data-test-echo-lab-sets-gain]").should("have.text", "±0.0%");
     cy.get("@yours").find("[data-test-echo-lab-sets-er]").should("have.text", "no change");
     cy.get("@yours").find("[data-test-echo-lab-sets-assumption]").first().should("contain.text", "Your calculator's switch");
     cy.get('[data-test-echo-lab-sets-shape="all"]').click();
@@ -97,7 +97,7 @@ describe("Echo Lab: Set lab", () => {
     // a conditional layout: assumed on for the whole rotation, the condition in the game's words, the figure if it never holds
     cy.get('[data-test-echo-lab-sets-shape="5"]').click();
     cy.get("[data-test-echo-lab-sets-assumption]").filter(':contains("Assumed: on for the whole rotation")').should("have.length.at.least", 1);
-    cy.get("[data-test-echo-lab-sets-floor]").first().invoke("text").should("match", /If they never hold: [+−±]\d+\.\d\d% own damage/);
+    cy.get("[data-test-echo-lab-sets-floor]").first().invoke("text").should("match", /If they never hold: [+−±]\d+\.\d{1,2}% own damage/);
 
     // every row but yours is a 5-piece now, and each one your main echo can't carry says so with a real main echo beside it
     cy.get("[data-test-echo-lab-sets-row]").not(':has([data-test-echo-lab-sets-yours])').each(($row) => {
@@ -141,7 +141,7 @@ describe("Echo Lab: Set lab", () => {
     cy.get('[data-test-echo-lab-sets-sort="team"]', RUN).should("have.attr", "aria-pressed", "true");
     rows();
     // exact figures first, your layout among them at zero
-    cy.get("[data-test-echo-lab-sets-yours]").closest("[data-test-echo-lab-sets-row]").find("[data-test-echo-lab-sets-team-gain]").should("have.text", "±0.00%");
+    cy.get("[data-test-echo-lab-sets-yours]").closest("[data-test-echo-lab-sets-row]").find("[data-test-echo-lab-sets-team-gain]").should("have.text", "±0.0%");
     cy.get("[data-test-echo-lab-sets-team-gain]").then(($gains) => {
       const gains = [...$gains].map((el) => pctOf(el.textContent ?? ""));
       expect(gains).to.deep.equal([...gains].sort((a, b) => b - a));
@@ -156,7 +156,7 @@ describe("Echo Lab: Set lab", () => {
     cy.get("[data-test-echo-lab-sets-team-run]").first().then(($btn) => {
       const key = $btn.attr("data-test-echo-lab-sets-team-run") as string;
       cy.wrap($btn).click();
-      cy.get(`[data-test-echo-lab-sets-row="${key}"]`, RUN).find("[data-test-echo-lab-sets-team-gain]", RUN).invoke("text").should("match", /^[+−±]\d+\.\d\d%$/);
+      cy.get(`[data-test-echo-lab-sets-row="${key}"]`, RUN).find("[data-test-echo-lab-sets-team-gain]", RUN).invoke("text").should("match", /^[+−±]\d+\.\d{1,2}%$/);
     });
   });
 

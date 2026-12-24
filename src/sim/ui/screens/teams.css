@@ -487,3 +487,25 @@ html[data-theme-style="light"] .page-team-rotations .rotation__action .rotation_
   font-family: inherit;
   font-variant-numeric: tabular-nums;
 }
+
+/* look-03 (batch 36), beside the docked Ask panel: Ryan's grid takes three columns from the window's width (1280 px) while the page
+   has lost the panel's 420 px, so a card was 290 px and its name two letters ("X u...", "A e..."). Two a row up to 1919 px. */
+@media (max-width: 1919.98px) {
+  html.wt-ai-docked .page-team-rotations [data-test-team-rotations-list].grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* look-10 (batch 36), 768 to 1023 px: the header above says "Teams" and the page said "Team Rotations" under it. The title stays for a
+   screen reader, as on the Tools+ pages (ui.css) at that width; the intro keeps its line beside New Team. */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  html[data-ui="v3"] .page-team-rotations > header > h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

@@ -8,7 +8,7 @@
     </div>
 
     <!-- which echoes: the verdicts, then the search and the filters -->
-    <div class="space-y-3" data-test-echo-lab-filters>
+    <div class="el-filterbar space-y-3" data-test-echo-lab-filters>
       <FilterBar
         :query="filters.search"
         :values="{ cost: String(filters.cost) }"
@@ -25,47 +25,51 @@
         @clear="reset">
         <template #groups>
           <div class="el-selects">
-            <select :value="filters.verdict" class="select select-bordered select-sm" aria-label="Verdict" data-test-echo-lab-filter-verdict @change="set('verdict', ($event.target as HTMLSelectElement).value as VerdictShow)">
-              <option v-for="v in verdictOptions" :key="v.value" :value="v.value">{{ v.label }} ({{ v.count }})</option>
-            </select>
-            <NewSinceChip v-if="since" class="plus-btn" :since="since" :on="newOnly" @update:on="newOnly = $event" />
-            <select :value="filters.set" class="select select-bordered select-sm" aria-label="Set" data-test-echo-lab-filter-set @change="set('set', ($event.target as HTMLSelectElement).value)">
-              <option value="all">Any set</option>
-              <option v-for="s in setOptions" :key="s.value" :value="s.value">{{ s.label }} ({{ s.count }})</option>
-            </select>
-            <select :value="filters.main" class="select select-bordered select-sm" aria-label="Main stat" data-test-echo-lab-filter-main @change="set('main', ($event.target as HTMLSelectElement).value)">
-              <option value="all">Any main stat</option>
-              <option v-for="m in mainOptions" :key="m.value" :value="m.value">{{ m.label }} ({{ m.count }})</option>
-            </select>
-            <select :value="filters.owner" class="select select-bordered select-sm" aria-label="Best for" data-test-echo-lab-filter-owner @change="set('owner', ($event.target as HTMLSelectElement).value)">
-              <option value="all">For any resonator</option>
-              <option v-for="o in ownerOptions" :key="o.value" :value="o.value">{{ o.label }} ({{ o.count }})</option>
-            </select>
-            <select :value="filters.worn" class="select select-bordered select-sm" aria-label="Worn" data-test-echo-lab-filter-worn @change="set('worn', ($event.target as HTMLSelectElement).value as VerdictFilters['worn'])">
-              <option value="all">Worn or not</option>
-              <option value="worn">Worn or in a saved build</option>
-              <option value="free">In no build</option>
-            </select>
-            <label class="el-sort">
-              <span >Sort</span>
-              <select v-model="sortKey" class="select select-bordered select-sm" aria-label="Sort by" data-test-echo-lab-sort>
-                <option v-for="(label, key) in SORT_LABELS" :key="key" :value="key">{{ label }}</option>
+            <div class="el-sorting">
+              <label class="el-sort">
+                <span>Sort</span>
+                <select v-model="sortKey" class="select select-bordered select-sm" aria-label="Sort by" data-test-echo-lab-sort>
+                  <option v-for="(label, key) in SORT_LABELS" :key="key" :value="key">{{ label }}</option>
+                </select>
+              </label>
+              <button type="button" class="plus-btn" aria-label="Reverse the order" :aria-pressed="sortDesc" data-test-echo-lab-sort-reverse @click="sortDesc = !sortDesc">
+                <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 4v16m0 0-3-3m3 3 3-3M17 20V4m0 0-3 3m3-3 3 3" /></svg>
+              </button>
+              <InfoPop id="echo-lab-colours" label="What the substat colours mean" align="right">
+                <div data-test-echo-lab-line-legend>
+                  <p>A substat's colour is what the line is worth on the build of the resonator the echo suits best.</p>
+                  <p class="mt-2 flex flex-wrap gap-1.5">
+                    <span class="el-line el-line--great">great</span>
+                    <span class="el-line el-line--good">good</span>
+                    <span class="el-line el-line--weak">weak</span>
+                    <span class="el-line el-line--dead">does nothing</span>
+                  </p>
+                </div>
+              </InfoPop>
+            </div>
+            <div class="el-filters">
+              <select :value="filters.verdict" class="select select-bordered select-sm" aria-label="Verdict" data-test-echo-lab-filter-verdict @change="set('verdict', ($event.target as HTMLSelectElement).value as VerdictShow)">
+                <option v-for="v in verdictOptions" :key="v.value" :value="v.value">{{ v.label }} ({{ v.count }})</option>
               </select>
-            </label>
-            <button type="button" class="plus-btn" aria-label="Reverse the order" :aria-pressed="sortDesc" data-test-echo-lab-sort-reverse @click="sortDesc = !sortDesc">
-              <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 4v16m0 0-3-3m3 3 3-3M17 20V4m0 0-3 3m3-3 3 3" /></svg>
-            </button>
-            <InfoPop id="echo-lab-colours" label="What the substat colours mean" align="right">
-              <div data-test-echo-lab-line-legend>
-                <p>A substat's colour is what the line is worth on the build of the resonator the echo suits best.</p>
-                <p class="mt-2 flex flex-wrap gap-1.5">
-                  <span class="el-line el-line--great">great</span>
-                  <span class="el-line el-line--good">good</span>
-                  <span class="el-line el-line--weak">weak</span>
-                  <span class="el-line el-line--dead">does nothing</span>
-                </p>
-              </div>
-            </InfoPop>
+              <NewSinceChip v-if="since" class="plus-btn" :since="since" :on="newOnly" @update:on="newOnly = $event" />
+              <select :value="filters.set" class="select select-bordered select-sm" aria-label="Set" data-test-echo-lab-filter-set @change="set('set', ($event.target as HTMLSelectElement).value)">
+                <option value="all">Any set</option>
+                <option v-for="s in setOptions" :key="s.value" :value="s.value">{{ s.label }} ({{ s.count }})</option>
+              </select>
+              <select :value="filters.main" class="select select-bordered select-sm" aria-label="Main stat" data-test-echo-lab-filter-main @change="set('main', ($event.target as HTMLSelectElement).value)">
+                <option value="all">Any main stat</option>
+                <option v-for="m in mainOptions" :key="m.value" :value="m.value">{{ m.label }} ({{ m.count }})</option>
+              </select>
+              <select :value="filters.owner" class="select select-bordered select-sm" aria-label="Best for" data-test-echo-lab-filter-owner @change="set('owner', ($event.target as HTMLSelectElement).value)">
+                <option value="all">For any resonator</option>
+                <option v-for="o in ownerOptions" :key="o.value" :value="o.value">{{ o.label }} ({{ o.count }})</option>
+              </select>
+              <select :value="filters.worn" class="select select-bordered select-sm" aria-label="Worn" data-test-echo-lab-filter-worn @change="set('worn', ($event.target as HTMLSelectElement).value as VerdictFilters['worn'])">
+                <option value="all">Worn or not</option>
+                <option value="worn">Worn or in a saved build</option>
+                <option value="free">In no build</option>
+              </select>
+            </div>
           </div>
         </template>
       </FilterBar>
@@ -159,7 +163,7 @@
                 <div class="min-w-0 leading-tight">
                   <div class="el-owner-name text-sm"><span class="el-card-only opacity-60">Best for </span>{{ characterName(row.best.characterId) }}</div>
                   <div class="el-owner-gain text-xs tabular-nums" :class="row.best.gain > 0 ? 'el-up font-semibold' : 'opacity-60'">
-                    <span class="whitespace-nowrap">{{ signedPct(row.best.gain, 2) }}<span class="el-card-only"> damage</span></span><span v-if="row.upgradeFor.length > 1" class="el-table-only whitespace-nowrap font-normal"> · +{{ row.upgradeFor.length - 1 }} more</span>
+                    <span class="whitespace-nowrap">{{ gainPct(row.best.gain) }}<span class="el-card-only el-owner-word"> damage</span></span><span v-if="row.upgradeFor.length > 1" class="el-table-only whitespace-nowrap font-normal"> · +{{ row.upgradeFor.length - 1 }} more</span>
                   </div>
                 </div>
               </div>
@@ -205,7 +209,7 @@
                   <span class="font-medium">{{ characterName(o.characterId) }}</span>
                   <span class="text-xs text-base-content/75">{{ slotLabel(o.slot) }}<template v-if="o.replacedEcho">, replaces {{ echoName(o.replacedEcho) }}</template></span>
                   <span class="ml-auto text-right tabular-nums" :class="o.gain > 0 ? 'el-up font-semibold' : 'opacity-70'">
-                    {{ signedPct(o.gain, 2) }}
+                    {{ gainPct(o.gain) }}
                     <span class="text-xs text-base-content/75">({{ o.damageGain >= 0 ? "+" : "" }}{{ compact(o.damageGain) }} per rotation)</span>
                   </span>
                   <span class="flex w-full flex-wrap items-center gap-x-3 gap-y-1">
@@ -221,7 +225,7 @@
               <template v-if="row.blocked.er"> Would cost {{ row.blocked.er }} resonator{{ row.blocked.er === 1 ? "" : "s" }} more than one Energy Regen roll.</template>
               <template v-if="row.blocked.heal"> Would cost {{ row.blocked.heal }} healer{{ row.blocked.heal === 1 ? "" : "s" }} their Healing Bonus.</template>
               <template v-if="row.potential && row.potential.replacedEchoId === row.echoId">
-                Finished where it sits ({{ characterName(row.potential.characterId) }}'s {{ slotLabel(row.potential.slot).toLowerCase() }}): {{ signedPct(row.potential.expectedGain, 2) }} damage expected.
+                Finished where it sits ({{ characterName(row.potential.characterId) }}'s {{ slotLabel(row.potential.slot).toLowerCase() }}): {{ gainPct(row.potential.expectedGain) }} damage expected.
               </template>
               <template v-else-if="row.potential">
                 {{ oddsText(row.potential.pBeat) }} chance to beat {{ characterName(row.potential.characterId) }}'s {{ slotLabel(row.potential.slot).toLowerCase() }} echo once tuned.
@@ -292,7 +296,7 @@ import {
   savedBuildNote,
   setIcon,
   setLabel,
-  signedPct,
+  gainPct,
   showsVerdict,
   slotLabel,
   sortRows,
@@ -302,6 +306,7 @@ import {
   type VerdictShow,
   type VerdictSortKey,
 } from "./echoLabView";
+import { entryState, keepInEntry } from "./entryState";
 import { oddsText } from "./tuneNow";
 
 const props = defineProps<{ /** the one echo asked for is an empty inventory entry */ emptyEntry?: boolean; result: BestOwnerResult }>();
@@ -309,9 +314,16 @@ const filters = defineModel<VerdictFilters>("filters", { required: true });
 
 const PAGE = firstRows(60, 24);
 const limit = ref(PAGE);
-const open = ref<string | null>(null);
-const sortKey = ref<VerdictSortKey>("gain");
-const sortDesc = ref(false);
+/** the opened card, kept with this entry of the browser's history: Back from the calculator finds it open again */
+const OPEN_KEY = "echoLabOpen";
+const open = ref<string | null>(entryState<string>(OPEN_KEY));
+watch(open, (id) => keepInEntry(OPEN_KEY, id));
+/** and the order it stood in */
+const SORT_KEY = "echoLabSort";
+const keptSort = entryState<{ key: VerdictSortKey; desc: boolean }>(SORT_KEY);
+const sortKey = ref<VerdictSortKey>(keptSort && keptSort.key in SORT_LABELS ? keptSort.key : "gain");
+const sortDesc = ref(keptSort?.desc === true);
+watch([sortKey, sortDesc], ([key, desc]) => keepInEntry(SORT_KEY, { key, desc }));
 const moreOpen = ref(false);
 const feedOpen = ref(false);
 const { showToast } = useToast();
@@ -369,7 +381,12 @@ async function openEcho(id: string): Promise<void> {
   window.scrollTo({ top: Math.max(0, window.scrollY + top.getBoundingClientRect().top - navH - 12), behavior: "auto" });
 }
 watch(() => filters.value.echo, (id) => void openEcho(id));
-onMounted(() => void openEcho(filters.value.echo));
+onMounted(() => {
+  // opened before the calculator: a row under "Show more" is on the page again too
+  const at = open.value ? filtered.value.findIndex((r) => r.echoId === open.value) : -1;
+  if (at >= limit.value) limit.value = at + 1;
+  void openEcho(filters.value.echo);
+});
 
 function set<K extends keyof VerdictFilters>(key: K, value: VerdictFilters[K]): void {
   filters.value = { ...filters.value, [key]: value };
@@ -447,7 +464,7 @@ function ownerTip(row: EchoVerdict): string {
   const b = row.best;
   if (!b) return "";
   const where = `${slotLabel(b.slot)}${b.replacedEcho ? `, replacing ${echoName(b.replacedEcho)}` : ""}`;
-  return `${characterName(b.characterId)}: ${signedPct(b.gain, 2)} (${b.damageGain >= 0 ? "+" : ""}${compact(b.damageGain)} per rotation) · ${where}`;
+  return `${characterName(b.characterId)}: ${gainPct(b.gain)} (${b.damageGain >= 0 ? "+" : ""}${compact(b.damageGain)} per rotation) · ${where}`;
 }
 
 function linesOf(row: EchoVerdict): Array<{ key: string; text: string; tier: string; tip: string }> {
@@ -460,7 +477,7 @@ function linesOf(row: EchoVerdict): Array<{ key: string; text: string; tier: str
       key: line.key,
       text: lineText(line.key, line.value),
       tier: per ? t.tier : "good",
-      tip: per && ref ? `About ${signedPct(t.worth, 2)} on ${characterName(ref)}'s best rotation` : "No built resonator to price it on",
+      tip: per && ref ? `About ${gainPct(t.worth)} on ${characterName(ref)}'s best rotation` : "No built resonator to price it on",
     });
   }
   return out;

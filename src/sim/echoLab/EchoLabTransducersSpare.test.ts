@@ -201,7 +201,7 @@ describe("Transducers tab: spare echoes", () => {
     await flushPromises();
     const equip = view.find("[data-test-tdx-spare-equip]");
     expect(equip.text()).toContain("Equip this one as it is: no Transducer needed");
-    expect(equip.find('[data-test-tdx-spare-equip-row="s1"]').text()).toMatch(/for Phrolova, in place of .*\+3\.10%.*about 31,000 damage a rotation/s);
+    expect(equip.find('[data-test-tdx-spare-equip-row="s1"]').text()).toMatch(/for Phrolova, in place of .*\+3\.1%.*about 31,000 damage a rotation/s);
     // it is no row, and the best spare the section reports is the next one
     expect(view.findAll("[data-test-tdx-spare-row]").map((r) => r.attributes("data-test-tdx-spare-row"))).not.toContain("s1");
     expect(view.emitted("best")?.at(-1)?.[0]).toMatchObject({ key: "spare|s3" });
@@ -297,7 +297,7 @@ describe("Transducers tab: spare echoes", () => {
     await flushPromises();
     expect(view.findComponent(RouterLinkStub).exists()).toBe(true);
     // and a row's "as it is" line says what is true
-    expect(view.find("[data-test-tdx-spare-row='s1'] [data-test-tdx-spare-asis]").text()).toBe("As it is, this spare would lower Phrolova's rotation damage by 3.00%: that is why nobody wears it.");
+    expect(view.find("[data-test-tdx-spare-row='s1'] [data-test-tdx-spare-asis]").text()).toBe("As it is, this spare would lower Phrolova's rotation damage by 3.0%: that is why nobody wears it.");
     view.unmount();
   });
 

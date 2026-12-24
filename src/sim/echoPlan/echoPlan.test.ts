@@ -283,7 +283,7 @@ describe("plan", () => {
     const text = planText(plan, "2026-10-26");
     expect(text).toContain("Windward Pilgrimage — COST 4: ");
     expect(text).toContain("Freezing Frost — no plan (leave it off)");
-    expect(cardText(card(plan.cards, "WindwardPilgrimage"))).toMatch(/COST 4: .*Crit\. Rate/);
+    expect(cardText(card(plan.cards, "WindwardPilgrimage"))).toMatch(/COST 4: .*Crit Rate/);
   });
 });
 

@@ -80,7 +80,7 @@
             <div>
               <dt>Expected gain</dt>
               <dd>
-                <span class="font-mono font-bold tabular-nums el-up" data-test-echo-lab-plan-gain>{{ signedPct(step.candidate.expectedGain, 2) }}</span>
+                <span class="font-mono font-bold tabular-nums el-up" data-test-echo-lab-plan-gain>{{ gainPct(step.candidate.expectedGain) }}</span>
                 <span class="block text-xs text-base-content/75">+{{ compact(step.candidate.expectedDamage) }} damage per rotation</span>
               </dd>
             </div>
@@ -152,7 +152,7 @@
               <div>
                 <dt>Expected gain per try</dt>
                 <dd>
-                  <span class="font-mono font-bold tabular-nums el-up">{{ signedPct(f.expectedGain, 2) }}</span>
+                  <span class="font-mono font-bold tabular-nums el-up">{{ gainPct(f.expectedGain) }}</span>
                   <span class="block text-xs text-base-content/75">+{{ compact(f.expectedDamage) }} damage per rotation</span>
                 </dd>
               </div>
@@ -180,7 +180,7 @@ import EchoLabOddsSource from "./EchoLabOddsSource.vue";
 import EchoLabPopover from "./EchoLabPopover.vue";
 import EchoLabTunerFields from "./EchoLabTunerFields.vue";
 import WorkFailed from "../ui/WorkFailed.vue";
-import { characterName, compact, echoName, mainLabel, pct, phaseLabel, portrait, progressName, setLabel, signedPct, slotLabel } from "./echoLabView";
+import { characterName, compact, echoName, mainLabel, pct, phaseLabel, portrait, progressName, setLabel, gainPct, slotLabel } from "./echoLabView";
 import { WEEKS_AHEAD, planTuners, runsOutText, stopCostText, whenText, type PlanStep } from "./tunerBudget";
 import { useTunerBudget } from "./useTunerBudget";
 import { TUNER_PLAN_ASSUMPTIONS, tuneToMaxResources, type TunerCandidatesResult } from "./tunerPlan";

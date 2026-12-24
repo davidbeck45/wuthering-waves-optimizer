@@ -62,7 +62,7 @@ import { installRouteProgress } from "./routeProgress";
 import { closeChromeDropdown, closePlusMenus, openChromeDropdown, openPlusMenu } from "./overlayBack";
 import { installConfirmRouteGuard } from "./confirmRouteGuard";
 import { anyModalOpen, modKeyLabel } from "./shellDom";
-import { askInRail, DOCKED_CLASS, DOCK_MIN_WIDTH, shouldDock } from "./askDock";
+import { askInRail, DOCKED_CLASS, DOCK_MIN_WIDTH, rememberDocked, shouldDock, wasDocked } from "./askDock";
 import { TEAMS_ACTIVE_KEY } from "./navigation";
 import { shareRequest } from "../share/shareRequest";
 import { anatomyRequest } from "../anatomy/anatomyRequest";
@@ -328,10 +328,12 @@ const wide = ref(wideQuery?.matches ?? false);
 const onWideChange = (): void => {
   wide.value = wideQuery?.matches ?? false;
 };
+if (wide.value && wasDocked()) assistant.reopen(); // it was open beside the page before the reload
 watch(
   () => shouldDock(assistant.state, wide.value ? DOCK_MIN_WIDTH : 0),
   (docked) => {
     if (typeof document !== "undefined") document.documentElement.classList.toggle(DOCKED_CLASS, docked);
+    rememberDocked(docked);
   },
   { immediate: true },
 );

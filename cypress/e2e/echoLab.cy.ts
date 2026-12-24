@@ -116,6 +116,38 @@ describe("Echo Lab", () => {
       // at the echoes, where it can be put on (batch 36, day-04)
       cy.get('[data-test-echo-item="0"]', { timeout: 30000 }).should("be.visible");
     });
+    // Back finds the card open that was left (batch 36)
+    cy.go("back");
+    cy.location("pathname").should("eq", "/echo-lab");
+    cy.get("[data-test-echo-lab-detail]", RUN).should("be.visible").and("contain.text", "Scored on");
+
+    // in the same list: a filter or an order lost on the way put the card thousands of pixels away from the place Back scrolls to
+    cy.get("[data-test-echo-lab-search]").type("galbrena");
+    const idsOf = ($r: JQuery): Array<string | null> => [...$r].map((r) => r.getAttribute("data-test-echo-lab-row"));
+    cy.get("[data-test-echo-lab-row]")
+      .should("have.length.lessThan", fixture.echoes.length)
+      .then(($byGain) => {
+        const byGain = idsOf($byGain);
+        cy.get("[data-test-echo-lab-sort]").select("name");
+        cy.get("[data-test-echo-lab-row]").should(($r) => expect(idsOf($r), "in the order of their names").not.to.deep.equal(byGain));
+      });
+    cy.get("[data-test-echo-lab-row]").then(($rows) => {
+      // a press on the card that is open already would close it
+      if (!$rows.parent().find("[data-test-echo-lab-detail]").length) cy.wrap($rows.last()).click();
+    });
+    cy.get("[data-test-echo-lab-detail] [data-test-echo-lab-open]").should("exist");
+    cy.get("[data-test-echo-lab-row]").then(($rows) => {
+      const ids = idsOf($rows);
+      cy.get("[data-test-echo-lab-detail] [data-test-echo-lab-open]").first().click();
+      cy.location("pathname").should("eq", "/");
+      cy.go("back");
+      cy.get("[data-test-echo-lab-detail]", RUN).should("be.visible");
+      cy.get("[data-test-echo-lab-search]").should("have.value", "galbrena");
+      cy.get("[data-test-echo-lab-sort]").should("have.value", "name");
+      cy.get("[data-test-echo-lab-row]").should(($r) => expect(idsOf($r)).to.deep.equal(ids));
+    });
+    cy.reload();
+    cy.get("[data-test-echo-lab-search]", RUN).should("have.value", "galbrena");
   });
 
   it("renders Tune or Feed, the re-roll advisor and the build benchmark", () => {

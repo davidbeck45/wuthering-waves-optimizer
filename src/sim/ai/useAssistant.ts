@@ -366,6 +366,13 @@ function open(): void {
   state.focusTick += 1;
 }
 
+/** The panel as a reload found it (shell/askDock.ts `wasDocked`): open, and the keyboard stays with the page. */
+function reopen(): void {
+  ensureConversationLoaded();
+  state.open = true;
+  state.collapsed = false;
+}
+
 function close(): void {
   state.open = false;
 }
@@ -482,6 +489,7 @@ export function useAssistant() {
     totalCost,
     toolMs,
     open,
+    reopen,
     close,
     toggle,
     ask,

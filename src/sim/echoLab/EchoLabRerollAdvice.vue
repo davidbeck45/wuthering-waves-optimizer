@@ -25,10 +25,10 @@
             </span>
           </td>
           <td class="py-1 text-right font-mono text-xs tabular-nums">
-            <span class="block">{{ line.worth === null ? "…" : signedPct(line.worth, 2) }}</span>
-            <span class="block opacity-60 sm:hidden">{{ line.fresh === null ? "…" : signedPct(line.fresh, 2) }}</span>
+            <span class="block">{{ line.worth === null ? "…" : gainPct(line.worth) }}</span>
+            <span class="block opacity-60 sm:hidden">{{ line.fresh === null ? "…" : gainPct(line.fresh) }}</span>
           </td>
-          <td class="py-1 pl-2 text-right font-mono text-xs tabular-nums text-base-content/75 max-sm:hidden">{{ line.fresh === null ? "…" : signedPct(line.fresh, 2) }}</td>
+          <td class="py-1 pl-2 text-right font-mono text-xs tabular-nums text-base-content/75 max-sm:hidden">{{ line.fresh === null ? "…" : gainPct(line.fresh) }}</td>
           <td class="py-1 pl-1 text-right sm:pl-2">
             <!-- the chips follow the plan headlined under the table (planChips): its re-rolled lines, numbered, and its locks -->
             <span v-if="line.chip === 'reroll'" class="el-chip el-chip--reroll max-sm:px-1.5" :title="`Re-roll this line (${ordinal(line.order ?? 1)} of the plan's ${plan?.rerolledFields.length ?? 1})`" :aria-label="`Re-roll, line ${line.order} of the plan`">
@@ -55,7 +55,7 @@
         <div class="text-xs" data-test-echo-lab-reroll-plan-lines>{{ planLinesText(plan!, result!.lines) }}</div>
         <div class="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-xs tabular-nums text-base-content/80">
           <span>{{ pct(plan!.pImprove, 0) }} {{ improveLabel }}</span>
-          <span class="el-up">{{ signedPct(plan!.expectedGain, 2) }} expected</span>
+          <span class="el-up">{{ gainPct(plan!.expectedGain) }} expected</span>
           <span>{{ plan!.cost }} Transducer{{ plan!.cost === 1 ? "" : "s" }} / try</span>
           <span v-if="plan!.transducersPerSuccess">≈ {{ plan!.transducersPerSuccess!.toFixed(1) }} Transducers per success</span>
         </div>
@@ -103,7 +103,7 @@ import { computed } from "vue";
 import type { LockPlan, RerollAdviceResult } from "./rerollAdvice";
 import { planChips, type PlanChip } from "./rerollPick";
 import { shortBy, showNeed } from "../energy/energyNeed";
-import { characterName, lineText, pct, planLinesText, signedPct, substatIcon, worthwhilePlan, errorWords } from "./echoLabView";
+import { characterName, lineText, pct, planLinesText, gainPct, signedPct, substatIcon, worthwhilePlan, errorWords } from "./echoLabView";
 
 const props = withDefaults(
   defineProps<{

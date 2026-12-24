@@ -69,9 +69,9 @@ export function feedCaution(skipped: ReadonlyArray<{ id: string; reason: string 
 export const MAIN_LABELS: Record<string, string> = {
   CritRate: "Crit Rate",
   CritDMG: "Crit DMG",
-  ATK: "ATK %",
-  HP: "HP %",
-  DEF: "DEF %",
+  ATK: "ATK%",
+  HP: "HP%",
+  DEF: "DEF%",
   EnergyRegen: "Energy Regen",
   HealingBonus: "Healing",
   Glacio: "Glacio DMG",
@@ -95,6 +95,9 @@ const trim = (n: number): string => String(Math.round(n * 10) / 10);
 
 export const pct = (g: number, digits = 1): string => `${(g * 100).toFixed(digits)}%`;
 export const signedPct = (g: number, digits = 1): string => `${g > 0 ? "+" : g < 0 ? "−" : "±"}${Math.abs(g * 100).toFixed(digits)}%`;
+/** a gain, with one decimal like the rest of the site; under 0.1 % a second one, or it would read as nothing. Two figures set
+ *  side by side to choose between (the lock plans) keep `signedPct(g, 2)`: they are often less than 0.1 points apart */
+export const gainPct = (g: number): string => signedPct(g, g !== 0 && Math.abs(g) < 0.00095 ? 2 : 1); // from 0.095 % on one decimal says 0.1, not "0.10%"
 export const fmtInt = (n: number): string => Math.round(n).toLocaleString("en-US");
 /** 8,095,406 → 8.10M; 19,509 → 19.5k */
 export function compact(n: number): string {
