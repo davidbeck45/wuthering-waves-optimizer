@@ -160,6 +160,14 @@ describe("Echo Lab", () => {
     // (a scroll closes the panel, so the click must not start one)
     cy.scrollTo("top");
     settled();
+    // a row opens from the keyboard too, and says whether it is open
+    cy.get("[data-test-echo-lab-benchmark-toggle]").first().should("have.attr", "aria-expanded", "false").focus().type("{enter}");
+    cy.get("[data-test-echo-lab-benchmark-toggle]").first().should("have.attr", "aria-expanded", "true");
+    cy.get("[data-test-echo-lab-benchmark-spread]").should("have.length", 1);
+    cy.get("[data-test-echo-lab-benchmark-toggle]").first().click();
+    cy.get("[data-test-echo-lab-benchmark-spread]").should("not.exist");
+    cy.scrollTo("top");
+    settled();
     cy.get("[data-test-echo-lab-info=benchmark]").click({ scrollBehavior: false });
     cy.get("[data-test-echo-lab-info-panel=benchmark]").should("contain.text", "ChemX32");
   });
