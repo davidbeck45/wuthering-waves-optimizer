@@ -385,6 +385,7 @@ import {
 import { resolveActiveStance } from "../calculator/stances";
 import { getStanceIconConfig } from "../calculator/stanceIcons";
 import { useAnimatedNumber } from "../composables/useAnimatedNumber";
+import { useFiguresStood } from "../sim/calculator/figuresStood"; // Wuthering Tools+
 import { useScrollCollapse } from "../composables/useScrollCollapse";
 import { useCharacterStore } from "../stores/character";
 import { deltaToneBadgeClass, signedInt } from "../utils/signedDelta";
@@ -511,19 +512,20 @@ function formatStatValue(key: string, value: number): string {
   return formatInt(value ?? 0);
 }
 
+const figuresStood = useFiguresStood(() => !!props.isLoading); // Wuthering Tools+: ATK 450 stood there until the first kit and weapon were in
 const statChips = computed(() =>
   props.statKeys
     .filter((key) => LIVE_RESULT_BAR_STAT_META[key])
     .map((key) => ({
       key,
       label: LIVE_RESULT_BAR_STAT_META[key].label,
-      display: props.isLoading ? "–" : formatStatValue(key, props.stats[key] ?? 0), // Wuthering Tools+: ATK 450 stood there until the kit and the weapon were in
+      display: figuresStood.value ? formatStatValue(key, props.stats[key] ?? 0) : "–", // Wuthering Tools+
       ...chipSplit(key),
     })),
 );
 
 function chipSplit(key: string): { share: StatShare | null; tooltip: string } {
-  const share = props.buildStats && !props.isLoading // Wuthering Tools+
+  const share = props.buildStats && figuresStood.value // Wuthering Tools+
     ? statShare(key, props.buildStats[key] ?? 0, props.stats[key] ?? 0, SCREEN_STAT_FORMAT)
     : null;
   return {

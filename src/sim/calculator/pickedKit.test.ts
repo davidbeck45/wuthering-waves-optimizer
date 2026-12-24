@@ -66,6 +66,8 @@ describe("a resonator picked in the calculator", () => {
     vi.useRealTimers();
   });
 
+  const goes = (): boolean => window.dispatchEvent(new Event("pagehide"));
+
   it("the page stays on the one it shows until the file is here, with the bar at the top, and goes over in one step", async () => {
     const { kit, files, at } = anna();
     kit.pick("Camellya");
@@ -149,7 +151,54 @@ describe("a resonator picked in the calculator", () => {
     expect([at(), said()]).toEqual([["Anna", "Anna"], []]);
   });
 
-  const goes = (): boolean => window.dispatchEvent(new Event("pagehide"));
+  it("one picked, left for another and picked again has one answer, not two that contradict each other", async () => {
+    const { kit, load, at } = anna();
+    const fail: Array<() => void> = [];
+    load.mockImplementation(() => new Promise((_, reject) => void fail.push(() => reject(new TypeError("Failed to fetch")))));
+    kit.pick("Jiyan");
+    kit.pick("Lingyang");
+    kit.pick("Jiyan");
+    fail.forEach((no) => no());
+    await flushPromises();
+    expect(said()).toEqual(["Jiyan could not load. Check your connection, then pick Jiyan again."]);
+    expect(at()).toEqual(["Anna", "Anna"]);
+  });
+
+  it("a dialog opened during the wait keeps its resonator: the page goes over once it is closed", async () => {
+    const { kit, files, at } = anna();
+    kit.pick("Taoqi");
+    const builds = document.body.appendChild(document.createElement("dialog"));
+    builds.setAttribute("open", "");
+    await files.get("Taoqi")!.come();
+    vi.advanceTimersByTime(3000);
+    expect(at(), "what is saved in it goes into the record of the one it was opened for").toEqual(["Anna", "Anna"]);
+    expect(fileBusy.value, "the file is here").toBe(false);
+    builds.remove();
+    vi.advanceTimersByTime(150);
+    expect(at()[0]).toBe("Taoqi");
+  });
+
+  it("a page that goes during the wait opens on the one picked: reloaded by hand, or after a deploy with a second pick on its way", async () => {
+    const { kit, stored, at, store } = anna();
+    kit.pick("Xiangliyao");
+    goes();
+    await flushPromises();
+    expect([at()[1], stored]).toEqual(["Xiangliyao", ["Xiangliyao"]]);
+    kit.pick("Chixia"); // too late, the page is gone
+    expect(store.activeCharacter).toBe("Xiangliyao");
+    window.dispatchEvent(new Event("pageshow")); // the browser kept it, and shows it again
+    expect(at()).toEqual(["Anna", "Anna"]);
+    page!.unmount();
+
+    const after = anna();
+    after.kit.pick("Sanhua");
+    reload.coming = true;
+    await after.files.get("Sanhua")!.fail();
+    after.kit.pick("Baizhi"); // its file has not answered when the page goes
+    goes();
+    await flushPromises();
+    expect([after.at()[1], after.stored]).toEqual(["Baizhi", ["Baizhi"]]);
+  });
 
   it("after a deploy the reload opens on the one picked, and until the page goes it is the old one's whole", async () => {
     const { kit, files, at, stored } = anna();
@@ -239,6 +288,27 @@ describe("a resonator picked in the calculator", () => {
     await files.get("Yinlin")!.come();
     expect(calculatorRun.value - run).toBe(1);
     expect(at()[0]).toBe("Yinlin");
+  });
+
+  it("the first one missing and its line closed: the connection brings it, and so does the search", async () => {
+    const offline = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    const one = calculator("Yuanwu");
+    const run = calculatorRun.value;
+    one.kit.missing("Yuanwu");
+    failedPage.value = null; // closed
+    offline.mockReturnValue(true);
+    window.dispatchEvent(new Event("online"));
+    await one.files.get("Yuanwu")!.come();
+    expect(calculatorRun.value - run).toBe(1);
+    page!.unmount();
+
+    const two = calculator("Aalto");
+    two.kit.missing("Aalto");
+    failedPage.value = null;
+    two.store.setActiveCharacter("Aalto"); // the store names it already
+    await two.files.get("Aalto")!.come();
+    expect(calculatorRun.value - run).toBe(2);
+    offline.mockRestore();
   });
 
   it("another one picked in the place of a first that is missing opens, and nothing speaks of the first any more", async () => {

@@ -10,10 +10,13 @@
 //
 // - A pick through the store (the search, the classic bar) has moved the store's resonator already. It is put back for the
 //   wait: the calculator reads that one's buffs.
-// - A file gone since a deploy brings the guarded reload (perf/chunkReload.ts). It opens on the resonator picked, which is
-//   stored as the page goes and not before: until then the page is still the old one's.
+// - A page that goes during the wait opens on the resonator picked: a file gone since a deploy brings the guarded reload
+//   (perf/chunkReload.ts), and a player who sees nothing happen reloads by hand. It is stored as the page goes and not
+//   before: until then the page is still the old one's.
 // - The first resonator of a visit has no other to stay on. The page says what is missing until it is there
 //   (perf/PageLoadError.vue); then the calculator is built afresh, for its parts asked for the same file and gave up.
+// - A dialog opened during the wait (the builds, a weapon, an echo) is about the one shown: the page goes over once it is
+//   closed. A build saved there went into the new one's record.
 // - A calculator the player has left moves nothing any more. It used to pull them off the resonator they opened since.
 import { onBeforeUnmount, ref, type Ref } from "vue";
 import { getCharByName } from "../../characters/characters";
@@ -28,6 +31,10 @@ export const calculatorRun = ref(0);
 
 /** kits that came during this visit: the page goes over to these at the press, as ever */
 const come = new Set<string>();
+
+/** how often an open dialog is looked at while a pick waits for it */
+const LOOK_MS = 150;
+const dialogOpen = (): boolean => !!document.querySelector("dialog[open]");
 
 /** What the player reads when a pick did not come and the page stays as it is. `times`: the failures in a row; Firefox and
  *  Safari keep a file that failed as failed until the page is reloaded. */
@@ -51,8 +58,9 @@ export interface ActiveStore {
 export function pickedKit(shown: Ref<string>, store: ActiveStore, load: (key: string) => Promise<unknown> = getCharByName) { // eslint-disable-line no-unused-vars -- the parameter of a function type
   /** the resonator whose kit is on the page; none until the first one is here */
   let onPage = "";
-  /** the one asked for last */
+  /** the one asked for last, and the number of that question: only the last one has an answer */
   let wanted = "";
+  let question = 0;
   let waiting = false;
   let left = false;
   /** the reload has begun, and the store names the one it opens on */
@@ -66,6 +74,8 @@ export function pickedKit(shown: Ref<string>, store: ActiveStore, load: (key: st
   const wait = (on: boolean): void => {
     waiting = on;
     waitsForFile(on);
+    if (on) addEventListener("pagehide", opensOnIt);
+    else removeEventListener("pagehide", opensOnIt);
   };
   /** a call of the store that is no pick */
   let mine = false;
@@ -77,9 +87,20 @@ export function pickedKit(shown: Ref<string>, store: ActiveStore, load: (key: st
   const stay = (): void => {
     if (onPage && store.activeCharacter !== onPage) name(onPage);
   };
-  // the search pressed on the one that is shown takes the pick back; the store names that one already, so nobody else hears of it
+  function opensOnIt(): void {
+    going = true;
+    name(wanted);
+    store.$persist?.(); // now: the store's own write comes after the page has gone in some browsers
+    const back = (): void => {
+      going = false;
+      stay();
+    };
+    addEventListener("pageshow", back, { once: true }); // the browser kept the page and shows it again
+  }
+  // A press on the one the store names already: its followers hear nothing of it. During a wait that is the one shown, and
+  // the press takes the pick back; before the first one is here it asks for that one again.
   store.$onAction?.((call) => {
-    if (call.name === "setActiveCharacter" && !mine && waiting && call.args[0] === onPage && store.activeCharacter === onPage) pick(onPage);
+    if (call.name === "setActiveCharacter" && !mine && call.args[0] === store.activeCharacter) pick(store.activeCharacter);
   });
   /** Nothing is missing on the page (any more). */
   const nothingMissing = (): void => {
@@ -93,8 +114,9 @@ export function pickedKit(shown: Ref<string>, store: ActiveStore, load: (key: st
 
   /** The first resonator once more; its file is here when the calculator is built again. */
   async function again(key: string): Promise<void> {
+    const mineIs = ++question;
     const came = await asked(key);
-    if (left || onPage || wanted !== key) return;
+    if (left || onPage || question !== mineIs) return;
     if (!came) return missing(key);
     nothingMissing();
     name(key);
@@ -111,6 +133,7 @@ export function pickedKit(shown: Ref<string>, store: ActiveStore, load: (key: st
       if (failed.key === key) void again(key); // else its file is still on its way
       return;
     }
+    const mineIs = ++question;
     if (!onPage) nothingMissing(); // another one in the place of the first: that one is not asked for any more
     if (!onPage || key === onPage || come.has(key)) {
       shown.value = key;
@@ -120,38 +143,51 @@ export function pickedKit(shown: Ref<string>, store: ActiveStore, load: (key: st
     waits.value++;
     wait(true);
     void asked(key).then((came) => {
-      if (left || wanted !== key) return;
+      if (came) come.add(key);
+      if (left || question !== mineIs) return;
       if (!came) return missing(key);
-      wait(false);
-      come.add(key);
-      shown.value = key;
+      goOver(key, mineIs);
     });
+  }
+
+  /** The file is here: at once, or when the dialog that is open on the one shown is closed. */
+  function goOver(key: string, mineIs: number): void {
+    if (left || question !== mineIs) return;
+    if (dialogOpen()) {
+      waitsForFile(false);
+      setTimeout(() => goOver(key, mineIs), LOOK_MS);
+      return;
+    }
+    wait(false);
+    shown.value = key;
   }
 
   /** The file did not come. */
   function missing(key: string): void {
     wanted = key;
+    const mineIs = question;
     failed = { key, times: failed.key === key ? failed.times + 1 : 1 };
     const { times } = failed;
     const say = (): void => {
-      if (left || wanted !== key) return;
+      if (left || question !== mineIs) return;
       if (waiting) wait(false);
       if (onPage) useToast().showToast(kitMissingText(key, isOnline(), times), "error", 8000);
-      else failedPage.value = { path: `${location.pathname}${location.search}`, title: characterShortName(key), first: false, offline: !isOnline(), times, again: () => again(key) };
+      else firstMissing(key, times);
     };
     if (!reloadUnderWay()) return say();
     if (!waiting) wait(true);
-    const opensOnIt = (): void => {
-      if (left || wanted !== key) return;
-      going = true;
-      name(key);
-      store.$persist?.(); // now: the store's own write comes after the page has gone in some browsers
+    ifCalledOff(say);
+  }
+
+  /** Nothing to stay on: a line says so. It tries again by itself once there is a connection; closed, this does. */
+  function firstMissing(key: string, times: number): void {
+    const offline = !isOnline();
+    failedPage.value = { path: `${location.pathname}${location.search}`, title: characterShortName(key), first: false, offline, times, again: () => again(key) };
+    if (!offline) return;
+    const connected = (): void => {
+      if (!left && !onPage && wanted === key && !failedPage.value?.again) void again(key);
     };
-    addEventListener("pagehide", opensOnIt, { once: true });
-    ifCalledOff(() => {
-      removeEventListener("pagehide", opensOnIt);
-      say();
-    });
+    addEventListener("online", connected, { once: true });
   }
 
   return {
