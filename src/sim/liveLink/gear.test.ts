@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { canTakeBack, editOf, gearOf, takeBack, type Edit, type EditStores } from "./gear";
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/no-explicit-any, no-unused-vars -- plain store data; the parameters of function types */
 const echo = (id: string, stat = "CritRate") => ({ echoId: id, echo: `Echo ${id}`, stat, echoSubStatsType1: "ATK", echoSubStatsValue1: 10 });
 const NODE = "SequenceNode6Last";
 

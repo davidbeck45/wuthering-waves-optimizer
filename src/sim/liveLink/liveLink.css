@@ -31,8 +31,15 @@
     animation: none;
   }
 }
-.live-team:has(.live-team__bar) ~ .calculations__body > * {
-  padding-bottom: 6rem;
+/* on a phone on its side there is no room between the bars: the open menu lies over the command bar */
+.live-team__bar[data-menu] {
+  z-index: 31;
+}
+/* a phone's page has that room at its end already */
+@media (min-width: 768px) {
+  .live-team[data-shown] ~ .calculations__body > * {
+    padding-bottom: 5rem;
+  }
 }
 /* the whole line opens the team; what stands on it with a job of its own lies above that link */
 .live-team__open {
@@ -62,8 +69,9 @@
 }
 .live-team__text {
   display: flex;
+  flex-wrap: wrap; /* a phone on its side with a long sentence */
   align-items: baseline;
-  gap: 0.75rem;
+  gap: 0 0.75rem;
   min-width: 0;
   transition: opacity 0.15s ease;
 }

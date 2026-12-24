@@ -12,7 +12,7 @@ import type { RileyAccount } from "../engine/rileyRun";
 import { gearOf, type Gear } from "./gear";
 import { accountWith, figureOf, notModelled, teamsOf, type Figure, type LiveAccount, type LiveEngine, type SavedTeam } from "./liveTeam";
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/no-explicit-any, no-unused-vars -- plain store data; the parameters of function types */
 const exp = parseExport(fixture, "aiAccount.json");
 const account: LiveAccount = { characters: exp.characters as any, echoes: exp.inventory.echoes as any[], auto: false };
 const team = exp.teams[0] as SavedTeam;
@@ -62,6 +62,20 @@ describe("the figure", () => {
     expect(r1.share).toBeLessThan(-0.05);
     expect(r1.text).toBe("");
   }, 60_000);
+});
+
+describe("the sequence the calculator's track shows", () => {
+  const at = (off: RegExp): number => {
+    const gear = worn();
+    for (const [key, node] of Object.entries<any>(gear.record.resonanceChains)) if (off.test(key)) node.isEnabled = false;
+    return accountWith(gear, "Aemeath", team, account).entries.Aemeath!.sequence;
+  };
+  it("is read after a press on S1, which leaves the other stance's variants on", () => {
+    expect(at(/^$/)).toBe(6);
+    // what the press writes in the stance Tune Rupture: the Fusion Burst entries of S2 and S6 stay on
+    expect(at(/Node[2-6](?!.*FusionBurst)/)).toBe(1);
+    expect(at(/Node[4-6](?!.*FusionBurst)/)).toBe(3);
+  });
 });
 
 describe("a piece wuwa_calc has no entry for", () => {

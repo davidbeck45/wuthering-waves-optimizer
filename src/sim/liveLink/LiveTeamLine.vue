@@ -1,8 +1,8 @@
 <template>
   <!-- the element stays, empty, so a screen reader hears what is put into it -->
-  <section class="live-team" :aria-label="line ? 'Your team after this change' : undefined">
+  <section class="live-team" :data-shown="line ? '' : undefined" :aria-label="line ? 'Your team after this change' : undefined">
     <p class="sr-only" role="status" data-test-live-team-said>{{ said }}</p>
-    <div v-if="line" ref="bar" class="live-team__bar wt-plus-bar" :data-kind="line.kind" data-test-live-team @keydown.esc="closeMenu(true)">
+    <div v-if="line" ref="bar" class="live-team__bar wt-plus-bar" :data-kind="line.kind" :data-menu="menuOpen ? '' : undefined" data-test-live-team @keydown.esc="closeMenu(true)">
       <p v-if="line.kind === 'working'" class="live-team__note" data-test-live-team-working>
         <span class="live-team__spin" aria-hidden="true"></span>Working out your team's damage
         <BetaTag feature="liveLink" class="live-team__beta" />
@@ -13,7 +13,7 @@
       </template>
       <template v-else>
         <RouterLink :to="teamLink" class="live-team__open" :title="openTitle" :aria-label="openTitle" data-test-live-team-open></RouterLink>
-        <TeamFaces :ids="ids" :size="26" :dots="false" class="live-team__faces" aria-hidden="true" />
+        <TeamFaces :ids="ids" :size="22" :dots="false" class="live-team__faces" aria-hidden="true" />
         <div class="live-team__text" :aria-busy="line.busy">
           <p v-if="line.text" class="live-team__off" data-test-live-team-off>{{ line.text }}</p>
           <p v-else class="live-team__figures">
