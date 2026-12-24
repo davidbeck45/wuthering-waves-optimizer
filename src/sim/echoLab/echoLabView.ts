@@ -97,6 +97,8 @@ export const echoCountText = (n: number): string => `${fmtInt(n)} echo${n === 1 
 // ── verdicts ──
 
 export const VERDICT_LABEL: Record<EchoVerdictKind, string> = { keep: "Keep", spare: "Spare", feed: "Feed" };
+/** The word on an echo: one that makes a build stronger than what it wears is to be equipped, not only kept. */
+export const verdictWord = (row: Pick<EchoVerdict, "verdict" | "reason">): string => (row.reason === "upgrade" ? "Equip" : VERDICT_LABEL[row.verdict]);
 export const VERDICT_ORDER: Record<EchoVerdictKind, number> = { keep: 0, spare: 1, feed: 2 };
 
 export function reasonText(row: Pick<EchoVerdict, "reason" | "upgradeFor" | "wornBy" | "potential">): string {

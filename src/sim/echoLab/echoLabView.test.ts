@@ -26,6 +26,7 @@ import {
   setLabel,
   setNames,
   sortRows,
+  verdictWord,
   worthwhilePlan,
 } from "./echoLabView";
 
@@ -54,6 +55,15 @@ const plan = (gainPerTransducer: number, expectedGain = gainPerTransducer): Lock
 describe("echoCountText", () => {
   it("counts one echo as one", () => {
     expect([0, 1, 1267].map(echoCountText)).toEqual(["0 echoes", "1 echo", "1,267 echoes"]);
+  });
+});
+
+describe("verdictWord", () => {
+  it("says Equip on an echo that makes a build stronger, and the verdict on every other", () => {
+    expect(verdictWord({ verdict: "keep", reason: "upgrade" })).toBe("Equip");
+    expect(verdictWord({ verdict: "keep", reason: "worn" })).toBe("Keep");
+    expect(verdictWord({ verdict: "spare", reason: "close" })).toBe("Spare");
+    expect(verdictWord({ verdict: "feed", reason: "no-gain" })).toBe("Feed");
   });
 });
 
