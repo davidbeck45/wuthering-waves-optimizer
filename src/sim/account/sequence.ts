@@ -2,11 +2,13 @@
 // ask before any engine code is on the page.
 //
 // The app stores no sequence. It stores the buffs of the Resonance Chain, each on or off, and the calculator's track
-// shows the level they add up to. Two things the keys alone do not say:
+// shows the level they add up to. Three things the keys alone do not say:
 //   - Mortefi's and Danjin's Sequence 5 are numbered in a way of their own, so at S5 both read as S4.
 //   - A kit with two stances has some of its buffs once for each, and the track shows and switches those of the stance
 //     in play. A press on S1 leaves the other stance's on, and Aemeath lowered to S1 still read as S6 on every page:
 //     363,552 DPS where S1 makes 170,871.
+//   - A buff the kit no longer has stays on in the store, and no press reaches it (GONE_KEYS).
+// The writing half, a build put at another sequence, is sequenceWrite.ts.
 // `sequence.test.ts` presses every level of every resonator in every stance, as the track does, and compares.
 
 export interface StoredSequence {
@@ -14,6 +16,39 @@ export interface StoredSequence {
   activeStance?: unknown;
   buffs?: Record<string, { isEnabled?: unknown } | undefined> | null;
 }
+
+/** The keys Ryan's kits had once and have no longer: renamed, or folded into the node's other buff. The calculator's
+ *  track does not switch them, so one that was on stays on in the store: Phrolova lowered to S1 read as S2, by an S2 effect
+ *  taken out in July 2025. The history of the kits' resonanceChains.ts files lists them. */
+export const GONE_KEYS: ReadonlySet<string> = new Set(
+  (
+    "S1OnASecretPathNoOneKnows|S1OnASecretPathNoOneKnowsFlat|S1OnASecretPathNoOneKnowsStacks|" +
+    "S2CallingfortheFragranceoftheSilentFlower|S3AThornisBetterThanaThousandFlowerSeedsATK|" +
+    "S3AThornisBetterThanaThousandFlowerSeedsLiberation|S4ItsRootsContinueIntoEternity|" +
+    "S5PuttheInfiniteinthePalmofYourHand|S6Blooming orYouThousandsofTimes|" +
+    "S6Blooming orYouThousandsofTimesDeepSlumberBuff|S6Blooming orYouThousandsofTimesDeepSlumberEternalFlowerBuff|" +
+    "SequenceNode1Anatomy|SequenceNode1BeautyorDeathBrillianceFadesintoWithering|SequenceNode1Brushwork|" +
+    "SequenceNode1StainedinScorchedEarthCritDMG|SequenceNode1StainedinScorchedEarthExtraElectroBuff|" +
+    "SequenceNode1TheDrearyGreyFloodsintotheShipsCabin|SequenceNode1WarmLightandBedsideWishes|SequenceNode2Anatomy|" +
+    "SequenceNode2ARopeTiedtoaLifeBeyondAftersound|SequenceNode2NightsGiftandRefusalDmgBonus|" +
+    "SequenceNode2NightsGiftandRefusalHealing|SequenceNode2SilenceandDeathDecayBecomesRebirth|" +
+    "SequenceNode2SilenceandDeathDecayBecomesRebirthAboveAll|SequenceNode2SlumberingMoonlight|" +
+    "SequenceNode2TheSeafireStoneFlickerswithFaintLight|SequenceNode2TheSeafireStoneFlickerswithFaintLightMax|" +
+    "SequenceNode2WuWuLogisticsHasReceivedthePackage|SequenceNode3Across the Confusion of the Long Night|" +
+    "SequenceNode3ExpressDeliveryinTransit|SequenceNode3ObserveCarefullyMeasurewithHand|SequenceNode3Resemblence|" +
+    "SequenceNode3StepForwardEleganceinProgression|SequenceNode4AdventureLetsgo!|" +
+    "SequenceNode4AutumnMountainsIChantTogether|SequenceNode4CountlessRareTreasuresGatheredintheBox|SequenceNode4Hue|" +
+    "SequenceNode4TheLightsareBeingDeliveredtoYou|SequenceNode4WithOldRainaHymnofBitterWine|SequenceNode5|" +
+    "SequenceNode5APBrokenPathtoHell|SequenceNode5EternalIdylltoLastinSummer|SequenceNode5ProperStructuring|" +
+    "SequenceNode5RebuildthePromisedLandOnStage|SequenceNode5Resolution|SequenceNode5SacrificedGains1|" +
+    "SequenceNode5SacrificedGains2|SequenceNode5SalutingtheNightPastTodayandThatMoment|" +
+    "SequenceNode5TheExpressHasBeenSuccessfullySignedFor|SequenceNode6ComesSpringwhenChillExhausts2|" +
+    "SequenceNode6EngravedinRadiantLightCrownofWills|SequenceNode6FlyonGoldenWings|SequenceNode6GiveaFiveStarPraise|" +
+    "SequenceNode6Giv MeAFivestarRating|SequenceNode6ImitationandInheritance|" +
+    "SequenceNode6IRemaintheSameAttheEndoftheCurtain|SequenceNode6ScentsofMortalLife|" +
+    "SequenceNode6StayingTrueToThisSpledidRealm"
+  ).split("|"),
+);
 
 const ODD_KEYS: Record<string, number> = { SequenceNodeFuneraryQuartet: 5, SequenceNode51: 5, SequenceNode52: 5 };
 
@@ -55,9 +90,12 @@ export function sequenceOf(record: StoredSequence | null | undefined): number {
   const plain = new Set<number>();
   const bound: Array<{ node: number; stance: string }> = [];
   const named = new Set<string>();
-  for (const [key, value] of Object.entries(record?.resonanceChains ?? {})) {
+  const entries = Object.entries(record?.resonanceChains ?? {});
+  const kept = new Set(entries.flatMap(([key]) => (GONE_KEYS.has(key) ? [] : [nodeOf(key)])));
+  for (const [key, value] of entries) {
     const node = nodeOf(key);
-    if (!node) continue;
+    // a key the kit no longer has speaks for its node only in a build stored before the node got its present one
+    if (!node || (GONE_KEYS.has(key) && kept.has(node))) continue;
     const stance = stanceOfKey(key);
     if (stance) named.add(stance);
     if (!value?.isEnabled) continue;

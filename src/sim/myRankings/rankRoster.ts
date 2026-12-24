@@ -3,6 +3,7 @@
 // (weapon, echoes, chains, buffs), the way Riley's comparison table ranks
 // his solved picks. Pure/async; the page (MyRankingsView.vue) only renders.
 import { nodeOf, sequenceOf } from "../account/sequence";
+import { atSequence, hasSequence, type SequenceKit } from "../account/sequenceWrite";
 import { getCharByName } from "../../characters/characters";
 import { getWeaponsByType } from "../../weapons/weapons";
 import { calcCharacterRotationDamage, type CharacterRotationInput } from "../../calculator/characterRotation";
@@ -174,47 +175,17 @@ export async function scoreRotation(rotation: CharacterRotationInput, id: string
   };
 }
 
-/** A copy of the character with the next sequence node's chains enabled (first entry of a node when it has variants);
- *  null at S6 or when the kit lists no entry for the next node. */
+/** A copy of the character one sequence up, as the calculator's own track sets it (account/sequenceWrite.ts); null at S6
+ *  or when the kit has no buff for the next node. */
 export async function withNextSequence(id: string, characterData: Record<string, any>, sequence: number): Promise<Record<string, any> | null> {
   if (sequence >= 6) return null;
-  const chosen = (await getCharByName(id)) as Record<string, any> | null;
-  const defs: any[] = chosen?.resonanceChains ?? [];
-  const next = sequence + 1;
-  const seen = new Set<number>();
-  const chains: Record<string, any> = { ...(characterData.resonanceChains ?? {}) };
-  let changed = false;
-  for (const def of defs) {
-    const node = nodeOf(String(def?.key ?? ""));
-    if (node !== next) continue;
-    if (seen.has(node)) continue; // variants of the same node: only the base entry
-    seen.add(node);
-    chains[def.key] = { ...(chains[def.key] ?? {}), isEnabled: true, ...(def.hasStacks ? { stacks: def.maxStacks ?? chains[def.key]?.stacks ?? 1 } : {}) };
-    changed = true;
-  }
-  return changed ? { ...characterData, resonanceChains: chains } : null;
+  const kit = (await getCharByName(id)) as SequenceKit | null;
+  return hasSequence(kit, sequence + 1) ? atSequence(kit, characterData, sequence + 1) : null;
 }
 
-/** A copy of the character AT sequence `target`: nodes up to it enabled (the base entry of a node with variants, entries already on kept), nodes above it off. */
+/** A copy of the character AT sequence `target`, higher or lower than now. */
 export async function withSequence(id: string, characterData: Record<string, any>, target: number): Promise<Record<string, any>> {
-  const chosen = (await getCharByName(id)) as Record<string, any> | null;
-  const defs: any[] = chosen?.resonanceChains ?? [];
-  const chains: Record<string, any> = { ...(characterData.resonanceChains ?? {}) };
-  const enabledNodes = new Set<number>();
-  for (const [key, value] of Object.entries(chains)) if (value?.isEnabled && nodeOf(key) && nodeOf(key) <= target) enabledNodes.add(nodeOf(key));
-  const seen = new Set<number>();
-  for (const def of defs) {
-    const node = nodeOf(String(def?.key ?? ""));
-    if (!node) continue;
-    if (node > target) {
-      if (chains[def.key]?.isEnabled) chains[def.key] = { ...chains[def.key], isEnabled: false };
-      continue;
-    }
-    if (enabledNodes.has(node) || seen.has(node)) continue;
-    seen.add(node);
-    chains[def.key] = { ...(chains[def.key] ?? {}), isEnabled: true, ...(def.hasStacks ? { stacks: def.maxStacks ?? chains[def.key]?.stacks ?? 1 } : {}) };
-  }
-  return { ...characterData, resonanceChains: chains };
+  return atSequence((await getCharByName(id)) as SequenceKit | null, characterData, target);
 }
 
 /** A copy of the character wielding `weaponKey` (default: the equipped one) at `refinement` (default: as stored, else R1). */
