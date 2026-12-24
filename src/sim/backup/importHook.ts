@@ -10,18 +10,21 @@
 // included. After: what a Tools+ backup carries beyond his export goes back (plusRestore.ts), one tick later, so his
 // stores are in storage first and a full browser refuses these rather than them.
 import { nextTick } from "vue";
+import { useTheme } from "../../composables/useTheme";
 import { useToast } from "../../composables/useToast";
 import { backups, type Backups } from "./autoBackup";
 import { captureAccount, type RyanExport } from "./backupFile";
 import { backupAllowed } from "./install";
-import { plusFailureText, plusKeysOf, restorePlusKeys, type PlusRestoreResult } from "./plusRestore";
+import { restorePrefs } from "./prefs";
+import { plusFailureText, plusKeysOf, plusPrefsOf, restorePlusKeys, type PlusRestoreResult } from "./plusRestore";
 
 const NOTHING: PlusRestoreResult = { plus: false, pullsAdded: 0, written: [], failed: [] };
 
 /** What the hook leans on: this browser's backups, and whether they run at all here. A test swaps them. */
-export const hookEnv: { allowed: () => boolean; take: Backups["take"] } = {
+export const hookEnv: { allowed: () => boolean; take: Backups["take"]; setTheme: (theme: string) => void } = {
   allowed: () => backupAllowed(),
   take: (reason, capture) => backups.take(reason, capture),
+  setTheme: (theme) => useTheme().setTheme(theme),
 };
 
 /** The plus half of the import under way: a Restore waits on it to say what came back. */
@@ -47,8 +50,10 @@ export function beforeAccountReplaced(raw: string, exportNow: () => RyanExport):
     /* storage blocked */
   }
   let keys: Record<string, string | null> | null = null;
+  let prefs: Record<string, string> = {};
   try {
     keys = plusKeysOf(raw);
+    prefs = keys ? plusPrefsOf(raw) : {};
   } catch {
     keys = null;
   }
@@ -62,6 +67,7 @@ export function beforeAccountReplaced(raw: string, exportNow: () => RyanExport):
       lastPlusRestore = nextTick().then(() => {
         const storage = localArea();
         const result = storage ? restorePlusKeys(wanted, storage) : { ...NOTHING, plus: true, failed: Object.keys(wanted).filter((k) => wanted[k] !== null) };
+        if (storage && Object.keys(prefs).length) result.prefs = restorePrefs(prefs, storage, hookEnv.setTheme);
         if (result.failed.length) {
           try {
             useToast().showToast(plusFailureText(result.failed), "error", 12000);

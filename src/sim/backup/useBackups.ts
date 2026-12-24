@@ -167,7 +167,8 @@ export function useBackups() {
     try {
       const outcome = await restoreBackupText(text, { saveFirst: () => takeNow("before-restore"), apply: applyImportedDatabase, plusDone: settledPlusRestore });
       const pulls = outcome.plus.pullsAdded ? ` ${outcome.plus.pullsAdded.toLocaleString("en-US")} pull${outcome.plus.pullsAdded === 1 ? "" : "s"} added to your history.` : "";
-      showToast(`Restored ${backupName(when)}.${pulls} Reloading…`, "success", RELOAD_MS + 500);
+      const setUp = outcome.plus.prefs?.length ? " This browser took the backup's settings where it had none." : "";
+      showToast(`Restored ${backupName(when)}.${pulls}${setUp} Reloading…`, "success", RELOAD_MS + 500);
       reloading = true;
       window.setTimeout(() => location.reload(), RELOAD_MS);
       return true;

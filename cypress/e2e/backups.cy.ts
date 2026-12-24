@@ -318,7 +318,7 @@ describe("automatic backups", () => {
     const file = {
       meta: configOptimizer.meta,
       data: { character: configOptimizer.data.character, inventory: JSON.stringify({ echoes: [], equipped: {} }), teamRotations: JSON.stringify({ teams: [] }) },
-      wtplus: { v: 1, madeAt: 1_763_000_000_000, reason: "daily", keys: { [CLEARS]: JSON.stringify({ v: 1, clears: [{ id: "from-the-file", seconds: 55 }] }), [PULLS]: null } },
+      wtplus: { v: 1, madeAt: 1_763_000_000_000, reason: "daily", keys: { [CLEARS]: JSON.stringify({ v: 1, clears: [{ id: "from-the-file", seconds: 55 }] }), [PULLS]: null }, prefs: { "wtplus:rankings:tier:v1": "\"s6\"", theme: "nord" } },
     };
     cy.get("[data-test-import-raw-text]").invoke("val", JSON.stringify(file)).trigger("input");
     cy.get("[data-test-import-raw-button]").click();
@@ -327,6 +327,9 @@ describe("automatic backups", () => {
     cy.window().its("localStorage").should((ls) => {
       expect(JSON.parse(ls.getItem("inventory")!).echoes).to.have.length(0);
       expect(ls.getItem(CLEARS)).to.contain("from-the-file");
+      // how the site was set up: what this browser had none of is set, its own theme stays (backup/prefs.ts)
+      expect(ls.getItem("wtplus:rankings:tier:v1")).to.eq("\"s6\"");
+      expect(JSON.parse(ls.getItem("settings")!).config.theme).to.eq("dark");
       expect(JSON.parse(ls.getItem(PULLS)!).players["800000001"].pools["1"]).to.have.length(3); // the file had none: nothing merged, nothing removed
     });
     cy.visit("/backups", { onLoad: large });

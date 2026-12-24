@@ -8,6 +8,7 @@
 import { hashText } from "../echoLab/fingerprint";
 import { STORAGE_RULES } from "../storage/deleteAccount";
 import type { BackupReason } from "./backupStore";
+import { capturePrefs, prefsIn } from "./prefs";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -22,10 +23,12 @@ export interface RyanExport {
 /** The account at one moment: his export, and each plus account record as stored (null = there was none). */
 export interface Capture extends RyanExport {
   keys: Record<string, string | null>;
+  /** how the site was set up (prefs.ts): beside the account, not part of what "nothing changed" compares */
+  prefs?: Record<string, string>;
 }
 
 export interface BackupFile extends RyanExport {
-  wtplus: { v: number; madeAt: number; reason: BackupReason; keys: Record<string, string | null> };
+  wtplus: { v: number; madeAt: number; reason: BackupReason; keys: Record<string, string | null>; prefs?: Record<string, string> };
 }
 
 /** The localStorage records a backup carries beyond his export. */
@@ -53,7 +56,7 @@ export function captureAccount(exportNow: () => RyanExport, storage: Pick<Storag
     }
     keys[key] = value === "" ? null : value;
   }
-  return { meta: { version: String(exported.meta?.version ?? ""), source: String(exported.meta?.source ?? "") }, data: { ...exported.data }, keys };
+  return { meta: { version: String(exported.meta?.version ?? ""), source: String(exported.meta?.source ?? "") }, data: { ...exported.data }, keys, prefs: capturePrefs(storage) };
 }
 
 /** entries by key, so the order a file lists them in changes nothing; a value that is not there is not an entry */
@@ -74,7 +77,7 @@ export function contentHash(capture: Pick<Capture, "meta" | "data" | "keys">): s
 const record = (v: unknown): Record<string, any> | null => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, any>) : null);
 
 export function backupFile(capture: Capture, reason: BackupReason, madeAt: number): BackupFile {
-  return { meta: capture.meta, data: capture.data, wtplus: { v: BACKUP_FILE_VERSION, madeAt, reason, keys: capture.keys } };
+  return { meta: capture.meta, data: capture.data, wtplus: { v: BACKUP_FILE_VERSION, madeAt, reason, keys: capture.keys, ...(Object.keys(capture.prefs ?? {}).length ? { prefs: capture.prefs } : {}) } };
 }
 
 export type ParsedBackup =
@@ -114,10 +117,11 @@ export function parseBackupText(text: string): ParsedBackup {
     // only records this build puts in a backup: a file is never a way to write any other key
     if (BACKUP_PLUS_KEYS.includes(key)) keys[key] = value === "" ? null : value;
   }
+  const prefs = prefsIn(plus?.prefs);
   const head = { version: String(meta.version ?? ""), source: String(meta.source ?? "") };
   return {
     ok: true,
-    capture: { meta: head, data: { ...data }, keys },
+    capture: { meta: head, data: { ...data }, keys, ...(Object.keys(prefs).length ? { prefs } : {}) },
     hash: contentHash({ meta: head, data, keys: written }),
     madeAt: typeof plus?.madeAt === "number" ? plus.madeAt : null,
     reason: REASONS.includes(plus?.reason) ? (plus!.reason as BackupReason) : null,
