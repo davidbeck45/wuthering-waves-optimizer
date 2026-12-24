@@ -38,6 +38,7 @@ export const BETA_FEATURES = [
     id: "followTeams",
     title: "Saved teams keep up by themselves",
     details: "Teams you imported and never edited are brought up to date after an update of the site or a change to your account. A copy is kept and you can undo it. A team you edited is never touched.",
+    gaps: "It works while Teams or My account is open, not on other pages. The rotations saved on your resonators are not renewed, and only the newest change of a team can be undone.",
     to: "/teams",
     toLabel: "Open Teams",
     since: "2026-12-24",

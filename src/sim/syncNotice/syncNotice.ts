@@ -5,8 +5,8 @@
 // copy: its actions, its per-tick stacks and its enemy settings were read off the engine on the day it was saved. From
 // batch 5 (2026-11-23) each such team carries the engine commit it was read from (`wuwaCalcCommit`): an import and a
 // Sync write `WUWA_CALC_COMMIT`, a stock team its manifest's `wuwaCalcCommit`. A team saved before that carries none
-// and is read as older than the first update that stamps (`ENGINE_UPDATES`). A team the player built or renamed is not
-// generated (`isWuwaCalcTeam`, by its name) and is never counted. A starred stock team is not a saved team: it is read
+// and is read as older than the first update that stamps (`ENGINE_UPDATES`). A team the player built is not generated
+// (`isWuwaCalcTeam`, by its name or its `generatedAs`) and is never counted; nor is one the player edited (teamState.ts). A starred stock team is not a saved team: it is read
 // from the stock list every time, so it is never behind.
 //
 // The notice is handled until the next engine update: closing it, or a Sync, writes today's commit under
@@ -65,9 +65,10 @@ export const runsOf = (commit: string | null | undefined): string | null => (com
 /** importFromRankings.ts `isGeneratedTeamName`, which Sync my teams goes by. Its own copy here: that module pulls the
  *  character data and the cast mapper, too much for /account and /teams to load for one notice
  *  (syncNotice.test.ts holds the two to the same answers). */
-export const isWuwaCalcTeam = (team: { name?: string | null }): boolean => {
+export const isWuwaCalcTeam = (team: { name?: string | null; generatedAs?: unknown }): boolean => {
   const name = team?.name ?? "";
-  return /^wuwa_calc /.test(name) || /\(wuwa_calc t\d+\)/.test(name) || /\(wuwa_calc\)\s*$/.test(name);
+  // a team that says what it was read as stays one after a rename (batch 36, teamOrigin.ts)
+  return Boolean(team?.generatedAs) || /^wuwa_calc /.test(name) || /\(wuwa_calc t\d+\)/.test(name) || /\(wuwa_calc\)\s*$/.test(name);
 };
 
 export interface TeamOrigin {
@@ -99,8 +100,9 @@ export function behindTeams(teams: readonly TeamOrigin[] | null | undefined, cur
   return { teams: generated.filter((t) => isBehind(t, current)), generated: generated.length, current, updatedOn: ENGINE_UPDATES[current] ?? null };
 }
 
-/** Should the notice show: some team is behind and it was not closed (or synced) at this engine. */
-export const showSyncNotice = (behind: BehindTeams, handled: string | null): boolean => behind.teams.length > 0 && runsOf(handled) !== runsOf(behind.current);
+/** Should the notice show: some team is behind and it was not closed (or synced) at this engine. After a "|" the handled
+ *  mark says which account changes were seen (keptNotice.ts); the engine stands before it. */
+export const showSyncNotice = (behind: BehindTeams, handled: string | null): boolean => behind.teams.length > 0 && runsOf(handled?.split("|")[0]) !== runsOf(behind.current);
 
 /** "November 22" (the year only when it is not `now`'s). */
 export function updateDayText(iso: string, now = Date.now()): string {

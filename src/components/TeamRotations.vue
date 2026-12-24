@@ -430,6 +430,7 @@
                 <span v-else-if="frameSecondsOf(team.id)" data-test-team-rotations-frame-length>
                   {{ t("teamRotations.rotationFrameSeconds", { n: formatNumber(frameSecondsOf(team.id)!, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }) }}
                 </span>
+                <TeamKeptMark :team="team" /><!-- Wuthering Tools+ -->
               </div>
               <div class="text-sm" data-test-team-rotations-total-dmg>
                 <span class="font-bold">{{ t("teamRotations.totalDmgColon") }}</span>
@@ -486,6 +487,7 @@
                 <span v-else-if="frameSecondsOf(team.id)" data-test-team-rotations-frame-length>
                   {{ t("teamRotations.rotationFrameSeconds", { n: formatNumber(frameSecondsOf(team.id)!, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }) }}
                 </span>
+                <TeamKeptMark :team="team" /><!-- Wuthering Tools+ -->
                 </div>
               </div>
               <div class="text-sm shrink-0" data-test-team-rotations-total-dmg>
@@ -587,6 +589,7 @@ import { framesToSeconds, rotationLength, type RotationLength } from "../calcula
 import { resolveTeamCharacters } from "../sim/teamContext/resolveTeam"; // Wuthering Tools+
 import { autoTeamBuffs } from "../sim/teamContext/autoTeamBuffs"; // Wuthering Tools+
 import TeamListEngineNote from "../sim/teamLinks/TeamListEngineNote.vue"; // Wuthering Tools+
+import TeamKeptMark from "../sim/teamsScreen/TeamKeptMark.vue"; // Wuthering Tools+: "Updated Dec 24", "Edited by you" (beta)
 import { useTeamLink } from "../sim/teamsScreen/teamLink"; // Wuthering Tools+: an open team is /teams?team=<id>
 import { resolveCharactersForBuild } from "../calculator/buildOverride";
 import { displayDamage } from "../utils/numbers";

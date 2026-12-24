@@ -495,7 +495,13 @@ describe("wuwa_calc rankings: Sync my teams (Wuthering Tools+)", () => {
     cy.reload();
     cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
     cy.get("[data-test-rankings-sync]").click();
-    cy.get(".confirm-dialog .modal-action .btn-primary").click();
+    // its actions are not the ones it was read with: the player's edit, so it stands unticked and is rewritten only when
+    // the player ticks it (batch 36)
+    cy.get("[data-test-sync-question-edited]").should("have.length", 1).and("contain.text", "Edited by you");
+    cy.get(".confirm-dialog .modal-action .btn-primary").should("be.disabled");
+    cy.get("[data-test-sync-question-team] input").should("not.be.checked").check();
+    cy.get(".confirm-dialog .modal-box").should("contain.text", "Changes you made to its actions");
+    cy.get(".confirm-dialog .modal-action .btn-primary").should("contain.text", "Sync 1 team").click();
     cy.get("[data-test-rankings-sync-summary]", { timeout: 180000 }).should("contain.text", "1 updated");
     cy.get("[data-test-rankings-sync-loop-times]").should("contain.text", "Rotation time added to 1 saved member loop");
     cy.window().should((win) => {

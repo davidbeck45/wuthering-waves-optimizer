@@ -17,7 +17,8 @@ import { resolveEnemyBaseDef } from "../../enemies/defenseLevel";
 import { wuwaCalcTeamName } from "../presets/presetName";
 import { spreadLabel } from "../display/numberBasis";
 import { accountKeyOf, sameKit } from "./rileyNames";
-import { WUWA_CALC_COMMIT } from "../engine/engineCommit";
+import { refinementOf, sequenceOf } from "../myRankings/rankRoster";
+import { stampOrigin } from "../syncNotice/teamState";
 import { runTeamOrRefuse } from "../engine/rileyRun";
 import {
   OVERRIDES,
@@ -27,7 +28,6 @@ import {
   echoRowsOf,
   emptyReport,
   enemyConfigOf,
-  enemyStacksOf,
   finishTicks,
   fusionBurstCapOf,
   handoffsOf,
@@ -41,6 +41,9 @@ import {
   type MappedAction,
   type TickState,
 } from "./castMapper";
+
+import { readTracedRun, type TracedTeam } from "./tracedTeam";
+export { completeRotations, cutOfHit, loopChangesAt, loopSecondsOf } from "./tracedTeam";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export interface RankingsMods {
@@ -194,7 +197,7 @@ const cleanAction = (a: MappedAction): Record<string, unknown> => {
 /** the action-level multiplier a row carries, for its identity */
 const multOf = (a: { buffs?: unknown }): string => JSON.stringify((Array.isArray(a.buffs) ? a.buffs : []).map((b: any) => [b.modifier, b.modifierValue]));
 
-const investmentTag = (combo: any): string => `S${combo.sequence}R${combo.weapon?.refinement ?? 1}`;
+const investmentTag = (m: { sequence: number; refinement: number }): string => `S${m.sequence}R${m.refinement}`;
 
 /** A team name this importer (or the stock team presets) wrote, as opposed to one the player typed: "… (wuwa_calc)"
  *  (`wuwaCalcTeamName`), the older "wuwa_calc …", or a stock team's "… (wuwa_calc t307)". */
@@ -209,52 +212,32 @@ export const sameAction = (
   a.slot === b.slot && a.key === b.key && (a.mainEcho ?? null) === (b.mainEcho ?? null) && (a.negativeStatusStacks ?? null) === (b.negativeStatusStacks ?? null)
   && multOf(a) === multOf(b) && Boolean(a.advancedConfig) === Boolean(b.advancedConfig);
 
-/** the steady-state loop a Rotation presses, as the sequence of cast names (groups unfolded) */
-const loopSequence = (rotation: any): string => {
-  const out: string[] = [];
-  const add = (a: any): void => { if (a?.actions?.length) a.actions.forEach(add); else out.push(String(a?.name ?? "")); };
-  for (const a of rotation?.intro?.body ?? rotation?.opener?.body ?? []) add(a);
-  return out.join("|");
-};
-
-/** The sequence levels at which a loadout's steady-state loop changes (Riley's `Loadout.rotationAt`): a level whose
- *  loop presses a different sequence of casts than the one below it. A level that only changes an opener or
- *  start-of-combat chain (Aemeath S1, Xuanling S1, Hiyuki S2) is not a loop change — the breakpoints table lists
- *  those separately. A loadout with one loop at every level gives []. */
-export function loopChangesAt(loadout: any): number[] {
-  const out: number[] = [];
-  let prev: any = null;
-  for (let n = 0; n <= 6; n++) {
-    let r: any = null;
-    try {
-      r = loadout?.rotationAt?.(n) ?? null;
-    } catch {
-      r = null;
-    }
-    if (n > 0 && prev !== null && r !== null && r !== prev && loopSequence(r) !== loopSequence(prev)) out.push(n);
-    prev = r;
-  }
-  return out;
-}
-
 const stacksLabel = (seen: Partial<EnemyStacks>): string =>
   (Object.keys(STACK_LABEL) as Array<keyof EnemyStacks>).filter((k) => seen[k]).map((k) => `${STACK_LABEL[k]} ${seen[k]}`).join(", ");
 
-/** A traced run (`runTeam(..., true)`) as plain import data: the interleaved loop mapped onto this app's attack keys,
- *  the enemy settings the run held, each member's own loop. Nothing here touches a store or the page. */
+/** A traced run (`runTeam(..., true)`) as plain import data (`prepareTracedTeam`). */
 export async function prepareTeamImport(mods: EngineMods, traced: any): Promise<PreparedTeam> {
-  const members: any[] = traced.members;
-  const combos: any[] = traced.combo;
+  // a team that cannot be imported is refused before its run is read
+  refuseUnreleased((traced.members as any[]).map((m) => appKeyOf(m.name)));
+  return prepareTracedTeam(readTracedRun(mods, traced), mods.subs ?? mods.model?.filters?.subs);
+}
+
+/** A character the app has not released (Suoming until Ryan's #655, 2026-10-24: her folder loaded, her registry entry was
+ *  commented out) would land in a team the app cannot pick for. Names nobody: an unreleased resonator is not said on any
+ *  page (the seam's skip reads the same, rileyRun.ts UNRELEASED_MESSAGE). */
+function refuseUnreleased(keys: string[]): void {
+  if (notInApp(keys).length) throw new Error("This team has a resonator the game has not released yet, so it can't be imported.");
+}
+
+/** A read run (tracedTeam.ts) as plain import data: the interleaved loop mapped onto this app's attack keys, the enemy
+ *  settings the run held, each member's own loop. `subs`: the substat spread the run used, which the description names.
+ *  Nothing here touches a store or the page. */
+export async function prepareTracedTeam(traced: TracedTeam, subs?: string | null): Promise<PreparedTeam> {
+  const members = traced.members;
   const names: string[] = members.map((m) => m.name);
   const keys = names.map(appKeyOf);
 
-  // a character the app has not released (Suoming until Ryan's #655, 2026-10-24: her folder loaded, her registry entry was
-  // commented out; Lily, whose kit Riley added in 7bcbb24, until Ryan's 3.8) would land in a team the app cannot pick her for
-  const hidden = notInApp(keys);
-  if (hidden.length) {
-    // names nobody: an unreleased resonator is not said on any page (the seam's skip reads the same, rileyRun.ts UNRELEASED_MESSAGE)
-    throw new Error("This team has a resonator the game has not released yet, so it can't be imported.");
-  }
+  refuseUnreleased(keys);
   const rowsByKey = new Map<string, AppRow[]>();
   for (const k of new Set(keys)) {
     let data: Record<string, unknown> | null = null;
@@ -267,48 +250,14 @@ export async function prepareTeamImport(mods: EngineMods, traced: any): Promise<
     rowsByKey.set(k, appRowsOf(data));
   }
   const echoRows: Record<string, EchoRows> = echoRowsOf(mainEchoesData as never);
-  // CAST_NAME holds his display names ("Tune Break", "Dodge Counter"); the mappers read the enum's own spelling, as
-  // rotation-port/export_rotations.mjs does ("TuneBreak", "DodgeCounter"): without the spaces they are the same words.
-  // Since c37c7f4 a Tune Rupture / Hack / Concord response is cast TuneBreak too: castMapper.ts skips the break by its name
-  // ("Tune Break (Auto Generated)", `isBreakItself`) and maps a response like any cast
-  const CAST: Record<number, string> = Object.fromEntries(Object.entries(mods.stats.CAST_NAME as Record<number, string>).map(([k, v]) => [k, v.replace(/ /g, "")]));
-  const NODE: Record<number, string> = mods.stats.NODE_NAME;
-  // since Riley's frame-accurate engine (2026-10-02) a motion value is stored in hundredths of a percent (3178 = 31.78%)
-  const MV_UNIT: number = mods.stats.MV_UNIT ?? 1;
-  const INPUT: Record<number, string> = mods.stats.INPUT_NAME ?? {};
-  const toCast = (h: any): Cast => {
-    const cut = cutOfHit(h, CAST, INPUT);
-    return {
-    name: h.action.name,
-    // the kit's own motion value, not the run's (see castMapper.ts `Cast.mv`); for a press cut before all its hits
-    // land, the share that landed, with the whole press in `mvFull` (rotation-port/export_rotations.mjs `cutOf()`)
-    mv: (cut ? cut.landed : h.action.mv) / MV_UNIT,
-    mvRun: h.mv / MV_UNIT,
-    mvFull: cut ? h.action.mv / MV_UNIT : h.action.cancelOf && h.action.cancelOf.mv !== h.action.mv ? h.action.cancelOf.mv / MV_UNIT : null,
-    count: 1,
-    // c37c7f4 added Cast.None (a field's hit, a queued follow-up, a tick) where the cast was unset: null, as before
-    cast: CAST[h.action.cast] === "None" ? null : CAST[h.action.cast] ?? null,
-    node: NODE[h.action.node] ?? null,
-    queued: !!h.queued,
-    triggered: !!h.triggered,
-    // what queued the cast: `source` (a HeldBuff) since the frame-accurate engine, `triggeredBy` before
-    by: (h.triggeredBy ?? h.source)?.name ?? null,
-    held: enemyStacksOf(h.heldEnemy),
-    };
-  };
-  // since Riley's 87afee7 a run is 4 complete rotations (the opener and loops 1 to 3): the loop is the last one, loop 3
-  const sections: Hit[][] = completeRotations<any[]>(traced).map((lines) =>
-    lines.flatMap((line) => mods.teamrun.hitsOf(line) as any[]).map((h) => ({ member: h.member, enemy: h.slot !== h.member, cast: toCast(h) })),
-  );
-  const lastSection = sections[sections.length - 1] ?? [];
   // per-hit mapping below: give each Flare tick its Rage count first (attachRage works on a whole loop)
-  const raged = attachRage(lastSection.map((h) => h.cast));
-  const loop: Hit[] = lastSection.map((h, i) => ({ ...h, cast: raged[i] }));
+  const loopCasts = attachRage(traced.loop.map((h) => traced.casts[h.cast]!));
+  const loop: Hit[] = traced.loop.map((h, i) => ({ member: h.member, enemy: h.enemy, cast: loopCasts[i]! }));
 
   // kit multipliers per member, pooled over every cast of this run (what map_rotations does per resonator)
   const ratiosByName = new Map<string, Set<number>>();
   for (const name of names) {
-    const casts = sections.flat().filter((h) => h.member === name && !h.enemy).map((h) => h.cast);
+    const casts = (traced.own[name] ?? []).map((i) => traced.casts[i]!);
     ratiosByName.set(name, knownRatios(casts, rowsByKey.get(appKeyOf(name))!, OVERRIDES[name] ?? {}));
   }
 
@@ -352,38 +301,37 @@ export async function prepareTeamImport(mods: EngineMods, traced: any): Promise<
   const enemyConfig = { ...ENEMY, ...enemyStacks };
   const handoffs = handoffsOf(loop);
 
-  const tags = members.map((_, i) => investmentTag(combos[i]));
+  const tags = members.map(investmentTag);
   const dpsTag = tags[mainIndex];
   const otherTags = [...new Set(tags.filter((_, i) => i !== mainIndex))];
   const tag = otherTags.every((t) => t === dpsTag) ? dpsTag : `${dpsTag} DPS · ${otherTags.join("/")} team`;
   const ordered = slotOrder.map((i) => names[i]);
   const teamName = wuwaCalcTeamName(ordered[0]!, ordered.slice(1), tag);
   const spec = slotOrder
-    .map((i) => `${names[i]} ${tags[i]} ${combos[i].weapon?.name ?? ""}, ${mods.solver.echoLabel(members[i].loadout, combos[i].echo)}, ${combos[i].mainstat?.name ?? ""}`)
+    .map((i) => `${names[i]} ${tags[i]} ${members[i].weapon}, ${members[i].echo}, ${members[i].mainStats}`)
     .join("; ");
   // the spread the run used, named: a team DPS on ChemX32 reads 16 % under the same team on the player's echoes
-  const spread = spreadLabel(mods.subs ?? mods.model?.filters?.subs);
+  const spread = spreadLabel(subs);
   let description = `Imported from the Team Rankings page (Riley31415/wuwa_calc): ${Math.round(traced.total).toLocaleString()} team DPS on ${spread} against a level 100 target with 20% RES. Slots: ${spec}. One steady-state loop, the three rotations interleaved as the engine ran them. Tune Breaks are not actions here.`;
   if (Object.keys(enemySeen).length) description += ` Enemy settings from the run: ${stacksLabel(enemySeen)}.`;
   if (statuses.size) description += ` Negative-status ticks in the loop (pressed as negative-status actions at the tick's stack count): ${[...statuses].join(", ")}.`;
   if (notPorted.size) description += ` Not ported (no matching action in this app): ${[...notPorted].join(", ")}.`;
 
   const memberDetails: PreparedMember[] = members.map((m, i) => {
-    const changes = loopChangesAt(m.loadout);
-    const sequence = Number(combos[i].sequence ?? 0);
+    const changes = m.loopChangesAt;
     return {
       name: names[i],
       key: keys[i],
       slot: slotOf(names[i]),
-      sequence,
-      refinement: Number(combos[i].weapon?.refinement ?? 1),
-      weapon: String(combos[i].weapon?.name ?? ""),
+      sequence: m.sequence,
+      refinement: m.refinement,
+      weapon: m.weapon,
       loopChangesAt: changes,
-      nextLoopChange: changes.find((n) => n > sequence) ?? null,
+      nextLoopChange: changes.find((n) => n > m.sequence) ?? null,
     };
   });
 
-  const duration = loopSecondsOf(traced);
+  const { duration } = traced;
   const rotations: PreparedTeam["rotations"] = [];
   for (let i = 0; i < members.length; i++) {
     const name = names[i];
@@ -401,8 +349,8 @@ export async function prepareTeamImport(mods: EngineMods, traced: any): Promise<
     rotations.push({
       name,
       key: k,
-      rotationName: `${name} ${tags[i]} ${combos[i].weapon?.name ?? ""} · ${others.join(" + ")} · ${tag} (wuwa_calc)`,
-      description: `Steady-state loop from the Team Rankings page (Riley31415/wuwa_calc): ${tags[i]}, ${combos[i].weapon?.name ?? ""}, ${mods.solver.echoLabel(members[i].loadout, combos[i].echo)}, main stats ${combos[i].mainstat?.name ?? ""}; team ${ordered.join(" + ")}, ${Math.round(traced.total).toLocaleString()} team DPS on ${spread}.${report.unmatched.length ? ` Not ported: ${report.unmatched.map((u) => u.replace(/ \(.*\)$/, "")).join(", ")}.` : ""}`,
+      rotationName: `${name} ${tags[i]} ${members[i].weapon} · ${others.join(" + ")} · ${tag} (wuwa_calc)`,
+      description: `Steady-state loop from the Team Rankings page (Riley31415/wuwa_calc): ${tags[i]}, ${members[i].weapon}, ${members[i].echo}, main stats ${members[i].mainStats}; team ${ordered.join(" + ")}, ${Math.round(traced.total).toLocaleString()} team DPS on ${spread}.${report.unmatched.length ? ` Not ported: ${report.unmatched.map((u) => u.replace(/ \(.*\)$/, "")).join(", ")}.` : ""}`,
       duration,
       actions,
     });
@@ -411,7 +359,7 @@ export async function prepareTeamImport(mods: EngineMods, traced: any): Promise<
   return {
     teamName,
     description,
-    total: Number(traced.total ?? 0),
+    total: traced.total,
     keys: slotOrder.map((i) => keys[i]),
     actions: merged,
     enemyConfig,
@@ -495,40 +443,6 @@ export const toImportedActions = (actions: TeamAction[]): ImportedAction[] =>
 export function notInApp(keys: string[]): string[] {
   const listed = new Set(allCharactersList.map((c) => c.key));
   return [...new Set(keys.filter((k) => !listed.has(k)))];
-}
-
-/** A traced run's complete rotations (the opener first). Since Riley's 87afee7 a fight is 4 rotations that ends on the
- *  last one's handoff, so all 4 are complete and this keeps them all; from c37c7f4 to f63d70a `rotationLines` ran on
- *  to a rotation cut at 2:00 that `sectionSeconds` did not count, and this dropped it. The loop is the last of these
- *  (loop 3), never the opener. A run without section times (an engine before the frame-accurate one) keeps every
- *  section. */
-export function completeRotations<L>(run: { rotationLines?: L[] | null; sectionSeconds?: number[] | null }): L[] {
-  const lines = run.rotationLines ?? [];
-  const n = run.sectionSeconds?.length ?? 0;
-  return n > 0 && n <= lines.length ? lines.slice(0, n) : lines;
-}
-
-/** A press Riley's run cut before all its hits landed (since c37c7f4 there is no cancelled form, `cancelOf`: the cut
- *  drops the bullets not committed by its frame as the fight plays): the motion value that landed, in the engine's
- *  units, or null when nothing was cut. Read off the press's own record: `cutAt` (frames from its cast to the next
- *  press), `nextInput` (a swap cuts nothing), each bullet's `commitFrame`; an Outro and a triggered row are never cut.
- *  The same reading as wuwa-tools' rotation-port/export_rotations.mjs `cutOf()`. */
-export function cutOfHit(h: any, castName: Record<number, string>, inputName: Record<number, string>): { landed: number } | null {
-  const a = h?.action;
-  if (!a || a.cancelOf || h.triggered || castName[a.cast] === "Outro" || !a.bullets?.length || a.half) return null;
-  if (!(h.cutAt >= 0) || h.cutAt >= a.cutFrame) return null;
-  const next = inputName[h.nextInput];
-  if (next === "Outro" || next === "Swap In") return null; // INPUT_NAME of SwapOut and SwapIn
-  const landed = (a.bullets as any[]).reduce((n, b) => n + (b.commitFrame <= h.cutAt ? b.mv : 0), 0);
-  return landed < a.mv ? { landed } : null;
-}
-
-/** A traced run's loop length in seconds, rounded to the hundredth: its last section, the loop Riley's table times
- *  ("25.1s") and the one this import presses. Null where the run carries no section times. */
-export function loopSecondsOf(run: { sectionSeconds?: number[] | null } | null | undefined): number | null {
-  const s = run?.sectionSeconds;
-  const v = Array.isArray(s) && s.length ? Number(s[s.length - 1]) : NaN;
-  return Number.isFinite(v) && v > 0 ? Math.round(v * 100) / 100 : null;
 }
 
 /** The character rotation record a prepared member loop becomes (ids fresh, order after the existing ones). */
@@ -618,7 +532,7 @@ export async function importTeamFromRankings(mods: RankingsMods, key: string, op
     existing.handoffs = prepared.handoffs;
     // the engine it was read from (src/sim/syncNotice), and when a Sync last moved it ("What moved" says so)
     if (syncMoved(before, existing)) existing.syncedAt = Date.now();
-    existing.wuwaCalcCommit = WUWA_CALC_COMMIT;
+    stampOrigin(existing, characterStore.characters as Record<string, any>);
     team = existing;
   } else {
     // a new team is made of the characters this account has: a Rover in the form it plays
@@ -632,8 +546,15 @@ export async function importTeamFromRankings(mods: RankingsMods, key: string, op
       enemyConfig: { ...prepared.enemyConfig },
       description: prepared.description,
       handoffs: prepared.handoffs,
-      wuwaCalcCommit: WUWA_CALC_COMMIT,
     });
+    // read at the account: its Team Cost, and each member at the sequence and rank the account has (a picked row is another
+    // tier, which no change of the account makes older)
+    const chars = characterStore.characters as Record<string, any>;
+    const own = (m: PreparedMember): boolean => {
+      const c = chars[accountKeyOf(m.key, chars)];
+      return c?.weapon ? sequenceOf(c) === m.sequence && refinementOf(c) === m.refinement : true;
+    };
+    stampOrigin(team, chars, mods.model.filters?.cost === "mine" && prepared.members.every(own));
   }
 
   const saved: string[] = [];

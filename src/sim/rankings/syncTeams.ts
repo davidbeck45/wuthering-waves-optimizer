@@ -17,6 +17,10 @@ export interface TeamLike {
   enemyConfig?: Record<string, any> | null;
   /** the rotation's length in seconds, what the app's DPS divides by */
   duration?: string | number | null;
+  /** what it was read as, at which engine and account (syncNotice/teamOrigin.ts) */
+  generatedAs?: string | null;
+  wuwaCalcCommit?: string | null;
+  accountStamp?: string | null;
 }
 
 export interface ActionDelta {
@@ -81,8 +85,9 @@ export interface SyncReport {
   failed: number;
 }
 
-/** Teams this sync touches: the ones whose name marks them as wuwa_calc's (never a team the player built). */
-export const isWuwaCalcTeam = (team: Pick<TeamLike, "name">): boolean => isGeneratedTeamName(team.name);
+/** Teams this sync touches: the ones whose name marks them as wuwa_calc's, or that carry what they were read as and were
+ *  renamed since (never a team the player built). */
+export const isWuwaCalcTeam = (team: Pick<TeamLike, "name" | "generatedAs">): boolean => Boolean(team.generatedAs) || isGeneratedTeamName(team.name);
 
 const actionKey = (a: { slot: number; key: string; mainEcho?: string | null; stacks?: number | null }): string => `${a.slot}|${a.key}|${a.mainEcho ?? ""}|${a.stacks ?? ""}`;
 

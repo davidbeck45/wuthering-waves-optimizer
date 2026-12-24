@@ -84,9 +84,10 @@ export function teamDefinitionHash(team: Record<string, any> | null | undefined)
 }
 
 /** A saved team's last Sync my teams rewrite (importFromRankings.ts writes `syncedAt`), for "What moved". */
-const syncedAt = (team: Record<string, any> | null | undefined): { synced?: number } => {
+const syncedAt = (team: Record<string, any> | null | undefined): { synced?: number; followed?: true } => {
   const at = Number(team?.syncedAt);
-  return Number.isFinite(at) && at > 0 ? { synced: at } : {};
+  // the same time under `followedAt`: the team was brought up to date by itself (src/sim/followTeams)
+  return Number.isFinite(at) && at > 0 ? { synced: at, ...(Number(team?.followedAt) === at ? { followed: true as const } : {}) } : {};
 };
 
 export interface RankedAccount {

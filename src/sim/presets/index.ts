@@ -79,10 +79,11 @@ export function loadWuwaCalcTeamPresets(): Promise<TeamRotationPreset[]> {
   return teamPresetsPromise;
 }
 
-/** Stock team presets with the engine commit they were generated from on each one's data. */
+/** Stock team presets with the engine commit they were generated from on each one's data. `generatedAs: true`: the team
+ *  store takes the hash of the team it makes (syncNotice/teamOrigin.ts), so an edit of it is seen later. */
 export function stampTeamPresets(presets: TeamRotationPreset[], commit: string | null): TeamRotationPreset[] {
   if (!commit) return presets;
-  return presets.map((p) => ({ ...p, data: { ...p.data, wuwaCalcCommit: commit } as TeamRotationPreset["data"] }));
+  return presets.map((p) => ({ ...p, data: { ...p.data, wuwaCalcCommit: commit, generatedAs: true } as unknown as TeamRotationPreset["data"] }));
 }
 
 /**

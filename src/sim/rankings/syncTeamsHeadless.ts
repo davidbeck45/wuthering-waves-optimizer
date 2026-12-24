@@ -4,28 +4,14 @@
 // traced and hands it to the same `prepareTeamImport` the page uses; the result is a new teams array
 // (and, with `rotations`, characters) for `writeSyncedExport` — the export on disk is never touched.
 // Node-only: nothing under src/ that Vite bundles may import this module.
-import { randomString } from "../../utils/strings";
 import { accountKeyOf, accountStateOf, rileyAccountEntries } from "../account/accountState";
 import type { ExportFile } from "../cli/exportFile";
-import {
-  enemyConfigForTeam,
-  isGeneratedTeamName,
-  prepareTeamImport,
-  preparedForTeam,
-  reslotActions,
-  syncedContent,
-  syncMoved,
-  teamIdsForAccount,
-  toCharacterRotation,
-  toImportedActions,
-  type ImportResult,
-  type PreparedTeam,
-} from "./importFromRankings";
+import { prepareTeamImport, type ImportResult } from "./importFromRankings";
 import { runTeamOrRefuse } from "../engine/rileyRun";
 import { buildRollsOf } from "./myBuilds";
-import { accountKeyOf as rileyAccountKeyOf } from "./rileyNames";
-import { WUWA_CALC_COMMIT } from "../engine/engineCommit";
 import { runSync, type SolvedBest, type SyncReport, type TeamLike } from "./syncTeams";
+import { writePreparedTeam } from "./writePrepared";
+export { writePreparedTeam };
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export type SubsMode = "standard" | "high" | "mine";
@@ -116,64 +102,4 @@ export function runBestRow(R: { runTeam: (...a: any[]) => any }, key: string, me
   } catch (e) {
     return { total: 0, ref: e };
   }
-}
-
-/** One prepared import written into the CLI's copy of the export, in place — what `importTeamFromRankings` does to the
- *  stores on the page: the team's actions re-pointed at the slots it holds the three in (fresh ids), the run's enemy
- *  settings merged over its own (a per-attribute resistance table it had is cleared), the loop's rotation time, a generated name renamed (a typed one stays), the
- *  description and handoffs; with `rotations`, each member's loop saved on that character, replacing a rotation of the
- *  same name (a second sync never appends it twice). Nothing else in `teams` or `characters` is touched. */
-export function writePreparedTeam(teams: any[], characters: Record<string, any>, teamId: string, run: PreparedTeam, options: { rotations?: boolean } = {}): ImportResult {
-  const target = teams.find((t) => t.id === teamId);
-  if (!target) throw new Error("The team to update no longer exists.");
-  // under the keys the saved team holds its three by: a male Rover's team names him, the run names the female form
-  const ids = teamIdsForAccount(target.characterIds as Array<string | null>, characters);
-  const forTeam = preparedForTeam(run, ids);
-  const written = forTeam && reslotActions(forTeam, ids);
-  if (!forTeam || !written) throw new Error(`${target.name} does not hold the same three resonators as the rankings row.`);
-  const prepared = forTeam;
-  const before = syncedContent(target);
-  target.characterIds = ids;
-  target.actions = written.map((a) => ({ ...a, id: randomString(12) }));
-  // as the page writes it: a resistance table per attribute the team had (Ryan's enemy panel, #775) goes with the old
-  // enemy; it wins over `enemyResist`, so left in the file the synced team read the old enemy's resistances. So does
-  // that enemy's Defense Level
-  target.enemyConfig = { ...(target.enemyConfig ?? {}), ...enemyConfigForTeam(prepared.enemyConfig, target.enemyConfig) };
-  if (prepared.duration != null) target.duration = prepared.duration;
-  if (isGeneratedTeamName(target.name)) target.name = prepared.teamName;
-  target.description = prepared.description;
-  target.handoffs = prepared.handoffs;
-  // the engine it was read from, as the page stamps it: without it the synced export, once imported, still read as behind
-  if (syncMoved(before, target)) target.syncedAt = Date.now();
-  target.wuwaCalcCommit = WUWA_CALC_COMMIT;
-  const saved: string[] = [];
-  const skipped: string[] = [];
-  if (options.rotations) {
-    for (const r of prepared.rotations) {
-      // the record the account has for that kit, whichever key the team holds
-      const c = characters[rileyAccountKeyOf(r.key, characters)];
-      if (!c || !r.actions.length) { skipped.push(r.name); continue; }
-      // a re-run must not append the same loop again: replace a rotation already saved under this name
-      const existing = (c.rotations ?? []).findIndex((x: any) => x?.name === r.rotationName);
-      if (existing >= 0) c.rotations[existing] = { ...toCharacterRotation(r, existing), id: c.rotations[existing].id };
-      else c.rotations = [...(c.rotations ?? []), toCharacterRotation(r, (c.rotations ?? []).length)];
-      saved.push(r.name);
-    }
-  }
-  return {
-    teamId: target.id,
-    teamName: prepared.teamName,
-    actions: prepared.actions.length,
-    actionList: toImportedActions(written),
-    replaced: true,
-    members: prepared.members.slice().sort((a, b) => a.slot - b.slot).map((m) => m.name),
-    memberDetails: prepared.members,
-    enemyConfig: prepared.enemyConfig,
-    enemySeen: prepared.enemySeen,
-    characterRotationsSaved: saved,
-    characterRotationsSkipped: skipped,
-    notPorted: prepared.notPorted,
-    statuses: prepared.statuses,
-    duration: prepared.duration,
-  };
 }

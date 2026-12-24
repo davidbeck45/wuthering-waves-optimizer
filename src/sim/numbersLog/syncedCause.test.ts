@@ -1,7 +1,7 @@
 // Wuthering Tools+ numbers log — a saved team Sync my teams rewrote reads "you synced this team", not "you changed this
 // team" or "an app update" (batch 5, src/sim/syncNotice). Synthetic account (testAccount.ts).
 import { describe, expect, it } from "vitest";
-import { ALSO_UPDATED_TEXT, SYNCED_TEXT, causeText, compareEntries, type Move, type Namer } from "./compare";
+import { ALSO_UPDATED_TEXT, FOLLOWED_TEXT, SYNCED_TEXT, causeText, compareEntries, type Move, type Namer } from "./compare";
 import { entryFromRanking, type RankedAccount } from "./entry";
 import { decodeLog, emptyLog, encodeLog, type LogEntry } from "./log";
 import { DAY, T0, account, ranking } from "./testAccount";
@@ -76,5 +76,17 @@ describe("a Sync that also gave the members' saved loops the team's loop time", 
     acc.characters.Aaa.echoes = { 0: { echoId: "e3" }, 1: { echoId: "e2" } };
     const c = compareEntries(entry({}, account(), T0), entry({ mine: 2_100_000 }, acc, T0 + DAY));
     expect(say(c)).toBe("<Aaa>'s build changed.");
+  });
+
+  it("a team that followed the account by itself says so in its own words, also from the stored log", () => {
+    const acc = synced(T0 + 1000);
+    acc.teams = acc.teams.map((t) => ({ ...t, followedAt: T0 + 1000 }));
+    const after = entry({ mine: 2_100_000 }, acc, T0 + DAY);
+    expect(say(compareEntries(entry({}, account(), T0), after))).toBe(FOLLOWED_TEXT);
+    const log = { ...emptyLog(), entries: [after] };
+    expect(decodeLog(encodeLog(log))).toEqual(log);
+    // a sync by hand after it is the player's again
+    acc.teams = acc.teams.map((t) => ({ ...t, syncedAt: T0 + 2000 }));
+    expect(say(compareEntries(entry({}, account(), T0), entry({ mine: 2_100_000 }, acc, T0 + DAY)))).toBe(SYNCED_TEXT);
   });
 });

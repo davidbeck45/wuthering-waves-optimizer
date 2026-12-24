@@ -34,9 +34,8 @@ import type { BuildRolls } from "./myBuilds";
 import type { RileyAccountEntry } from "../account/accountState";
 import { useToast } from "../../composables/useToast";
 import { ACCOUNT_DELETED_KEY } from "../storage/deleteAccount";
-import { importTeamFromRankings, notInApp, preparedOf, savedCopyOf, type ImportResult } from "./importFromRankings";
-import { runSync, type SolvedBest, type SyncReport, type TeamLike } from "./syncTeams";
-import { spreadOf } from "../display/numberBasis";
+import { importTeamFromRankings, notInApp, preparedOf, savedCopyOf } from "./importFromRankings";
+import type { TeamLike } from "./syncTeams";
 import { rosterOf, type RosterEntry } from "./filterChips";
 import { legacyRoleHash, markRoles } from "./roleLinks";
 import { COST_CODE } from "../kits/kits";
@@ -76,7 +75,6 @@ export const rankingsRefusedLink = shallowRef<string | null>(null);
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Member = { name: string; mainDps: boolean };
 type TeamRow = { key: string; teamKey: string; members: Member[]; combo: any[] };
-type Solved = { picks: any; rows: any[]; scores: any; hidden: any[]; hiddenScores: any[] };
 interface Mods {
   display: any; solver: any; teamrun: any; model: any; panels: any; table: any; detail: any; pickmenu: any; stats: any; substats: any;
   filterbar: any; loading: any;
@@ -559,59 +557,6 @@ async function runImport(): Promise<void> {
   } finally {
     importBusy = false;
     if (button) { button.disabled = false; button.innerHTML = box?.dataset.saved ? OPEN_LABEL : IMPORT_LABEL; }
-  }
-}
-
-/**
- * Wuthering Tools+ "Sync my teams": re-import every saved wuwa_calc team at the account's own state
- * (`mine`) and update it in place. The page's filters are switched to `mine` only while the rows are
- * solved and read (restored after, nothing re-rendered), so the table the player is looking at stays.
- */
-let syncBusy = false;
-export async function syncMyTeams(teams: TeamLike[]): Promise<SyncReport> {
-  if (!mods || !booted) throw new Error("The rankings page is still loading — try again in a moment.");
-  if (syncBusy) throw new Error("A sync is already running.");
-  syncBusy = true;
-  await booted;
-  const M = mods.model;
-  const was = M.filters.cost;
-  const withMine = async <T>(fn: () => Promise<T>): Promise<T> => {
-    M.filters.cost = "mine";
-    try {
-      return await fn();
-    } finally {
-      M.filters.cost = was;
-    }
-  };
-  const S = mods.solver;
-  const engine = mods;
-  // the best row per composition at `mine`, as the table's top row for it would read
-  const solveBest = (keys: string[]): Promise<Map<string, SolvedBest | null>> =>
-    withMine(async () => {
-      await ensureBestPicks(keys.map((k) => [k, M.TEAMS[k] as Member[]]), structuredClone(M.filters), undefined, { keep: true });
-      const out = new Map<string, SolvedBest | null>();
-      for (const key of keys) {
-        const members = M.TEAMS[key] as Member[];
-        const solved = M.bestPicks.get(S.bestKey(key, members, M.filters)) as Solved | undefined;
-        const row = solved?.rows?.[0];
-        if (!row) { out.set(key, null); continue; }
-        const combo = row.map((p: any, i: number) => S.comboOf((members[i] as any).loadout, p));
-        const score = solved!.scores?.[0] as { total?: number; sectionTotals?: number[]; seconds?: number } | undefined;
-        const dpr = score?.sectionTotals?.length ? teamFigureOf({ sectionTotals: score.sectionTotals, seconds: Number(score.seconds) || 1 }, "dpr") : null;
-        out.set(key, { total: Number(score?.total ?? 0), dpr, ref: `${key}-${combo.map((c: any) => c.key).join("-")}` });
-      }
-      return out;
-    });
-  const importInto = (team: TeamLike, best: SolvedBest): Promise<ImportResult> =>
-    withMine(() => importTeamFromRankings(engine, best.ref as string, { replaceTeamId: team.id }));
-  try {
-    const report = await runSync({ teams, rileyTeams: M.TEAMS, solveBest, importInto });
-    report.subs = spreadOf(M.filters.subs); // the report names the spread its figures ran on
-    M.saveSolves();
-    return report;
-  } finally {
-    syncBusy = false;
-    overlayHide();
   }
 }
 
