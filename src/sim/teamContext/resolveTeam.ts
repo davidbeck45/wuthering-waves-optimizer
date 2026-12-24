@@ -59,6 +59,7 @@ import {
 import { resolveCharactersForBuild } from "../../calculator/buildOverride";
 import { getCharByName, getCharacterRosterDisplayName } from "../../characters/characters";
 import { getEffectiveMaxStacks, getRealisticMaxStacks } from "../../characters/effectiveBuffStacks";
+import { sequenceOf } from "../account/sequence";
 import { isBuffActiveForStance, resolveActiveStance } from "../../calculator/stances";
 
 interface BuffDef {
@@ -431,7 +432,7 @@ function providedBy(
   const isSetUp = providerData !== undefined;
   providerData ??= {};
   const chains: Record<string, { isEnabled?: boolean }> = providerData.resonanceChains ?? {};
-  const chainCount = Object.values(chains).filter((node) => node?.isEnabled).length;
+  const sequence = sequenceOf(providerData);
 
   const withoutUnison = (def: BuffDef): boolean => {
     const need = unisonNeed(def);
@@ -481,7 +482,7 @@ function providedBy(
         ? (assumedSequence ?? 0) >= needed
         : def.key in chains
           ? Boolean(chains[def.key]?.isEnabled)
-          : chainCount >= needed;
+          : sequence >= needed;
       if (!owned) {
         skipped.push({ key: def.key, from: provider, reason: isSetUp ? `needs S${needed}` : `needs S${needed}, not set up (assumed S${assumedSequence ?? 0})` });
         continue;
