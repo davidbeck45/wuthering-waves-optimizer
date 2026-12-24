@@ -1284,6 +1284,8 @@ function watchWidth(): void {
 }
 
 function runPasses(): void {
+  // off the page every box measures 0 px; the return runs them (mountRankings)
+  if (!onScreen) return;
   passObserver?.disconnect();
   try {
     // a table drawn again to fit is dressed again; it fits the second time, the third is a guard
@@ -1343,7 +1345,14 @@ async function syncRouter(): Promise<void> {
   }
 }
 
+/** His table, or a window's new size, came while the page was away: every box measures 0 px there, so his scroll window took
+ *  a row for 0 px high and drew only the last forty, and the fit read a page 0 px wide. Nothing is drawn or measured then;
+ *  the return draws (`onLocationChange`). */
+let owedDraw = false;
+const oweDraw = (): void => { owedDraw = true; };
+
 function route(): void {
+  if (!onScreen) { owedDraw = true; return; }
   const { routeTeam, hashTeam } = mods!.model;
   const routed: string | null = routeTeam();
   const key = refused(routed) ? null : routed;
@@ -1362,8 +1371,9 @@ function route(): void {
   renderedKey = key;
   if (key) { openSide(false); parkOverlay(); mods!.detail.renderDetail(key); dropBackdropList(); mountImportControls(key); return; }
   rankingsDetail.value = null;
+  owedDraw = false;
   if (!tableRequested || tableStale) { void refresh(); return; }
-  mods!.table.renderComparison();
+  drawTable();
 }
 
 /** refreshes in flight: while one runs, an empty table means "not solved yet" (the cards' empty state waits) */
@@ -1980,7 +1990,7 @@ export function onLocationChange(): void {
   }
   // the location moved without changing what is on screen (a stale table on screen still has to catch up; a detail page's
   // does when Back shows it)
-  if (tableRequested && M.routeTeam() === renderedKey && (renderedKey || !tableStale)) return;
+  if (tableRequested && M.routeTeam() === renderedKey && (renderedKey || !(tableStale || owedDraw))) return;
   route();
 }
 
@@ -2140,6 +2150,7 @@ export async function mountRankings(host: HTMLElement, r: Router, builds: BuildR
   document.addEventListener("click", onSlotPress, true);
   phoneMedia ??= matchMedia(PHONE_QUERY);
   phoneMedia.addEventListener("change", onPhoneChange);
+  removeEventListener("resize", oweDraw);
   watchWidth();
   observeRenders();
   // for as long as the tab lives: a pass goes on under another page of the app
@@ -2178,6 +2189,7 @@ export async function mountRankings(host: HTMLElement, r: Router, builds: BuildR
       awayPass = null;
       if (movedAway && (await reopenAtAccount())) return;
       onLocationChange();
+      runPasses(); // what a pass that ended while the page was away changed: the count in the header, the cards
     }
   } catch (err) {
     // left and opened again while the files were on their way: the start that failed is the old one. The new one asks for
@@ -2222,6 +2234,8 @@ export function unmountRankings(): void {
   document.removeEventListener("click", onSlotPress, true);
   fitWatch?.disconnect();
   pageWide = 0;
+  fitKey = "";
+  addEventListener("resize", oweDraw);
   phoneMedia?.removeEventListener("change", onPhoneChange);
   openSide(false);
   setOverlayAside();
