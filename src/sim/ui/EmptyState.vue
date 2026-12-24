@@ -24,6 +24,7 @@
 <script lang="ts">
 import type { RouteLocationRaw } from "vue-router";
 import { RESTORE_BACKUP, RESTORE_BACKUP_TO } from "../display/terms";
+import { CHOOSE_RESONATOR_TO } from "../shell/resonatorPicker";
 
 export type EmptyIcon = "import" | "scan" | "build" | "search" | "team" | "go";
 
@@ -54,8 +55,8 @@ export const ACCOUNT_WAYS: readonly EmptyWay[] = [
     id: "build",
     title: "Build your first resonator",
     text: "Pick a resonator in the calculator, then a weapon and echoes.",
-    action: "Open the calculator",
-    to: "/",
+    action: "Pick a resonator",
+    to: CHOOSE_RESONATOR_TO,
     icon: "build",
   },
   {
@@ -74,9 +75,23 @@ const TOUCH_WAYS: readonly EmptyWay[] = ACCOUNT_WAYS.map((way) =>
   way.id === "echoes" ? { ...way, text: "Pick Echo screenshots you took in the game on this device.", action: "Pick screenshots", to: "/inventory?open=import" } : way,
 );
 
-export function accountWays(): readonly EmptyWay[] {
+/** Echoes that nobody can wear yet, on a resonator who has a weapon: what is missing is five of them put on. */
+const WEAR_WAY: EmptyWay = {
+  id: "build",
+  title: "Put echoes on your resonator",
+  text: "Five echoes in the calculator, picked from your inventory.",
+  action: "Open the calculator",
+  to: "/",
+  icon: "build",
+};
+
+/** The steps still open for this account: with echoes in the inventory nobody is asked for echoes again (batch 36,
+ *  newcomer-10). */
+export function accountWays({ echoes = 0, setUp = 0 }: { echoes?: number; setUp?: number } = {}): readonly EmptyWay[] {
   const touch = typeof window !== "undefined" && !!window.matchMedia?.("(pointer: coarse)").matches;
-  return touch ? TOUCH_WAYS : ACCOUNT_WAYS;
+  const ways = touch ? TOUCH_WAYS : ACCOUNT_WAYS;
+  if (!echoes) return ways;
+  return ways.filter((w) => w.id !== "echoes").map((w) => (w.id === "build" && setUp ? WEAR_WAY : w));
 }
 </script>
 
@@ -89,12 +104,15 @@ export function accountWays(): readonly EmptyWay[] {
 //
 //   <EmptyState title="Rank the resonators you have built" text="No resonator has a weapon equipped yet." account />
 import { computed } from "vue";
+import { getActivePinia } from "pinia";
+import { useCharacterStore } from "../../stores/character";
+import { useInventoryStore } from "../../stores/inventory";
 
 const props = withDefaults(
   defineProps<{
     title: string;
     text?: string;
-    /** add the three standard first steps (echoes, a resonator, restore a backup) */
+    /** add the standard first steps (echoes, a resonator, restore a backup), the ones this account still needs */
     account?: boolean;
     /** the page's own ways out, before the standard ones */
     ways?: readonly EmptyWay[];
@@ -107,7 +125,13 @@ const props = withDefaults(
 );
 
 const headingTag = computed(() => `h${props.level}`);
-const shown = computed<readonly EmptyWay[]>(() => [...(props.ways ?? []), ...(props.account ? accountWays() : [])]);
+// the account decides which steps are left; a piece drawn on its own (a test, the gallery) has none
+const stores = props.account && getActivePinia() ? { characters: useCharacterStore(), inventory: useInventoryStore() } : null;
+const standing = computed(() => ({
+  echoes: stores?.inventory.echoes?.length ?? 0,
+  setUp: Object.values((stores?.characters.characters ?? {}) as Record<string, { weapon?: unknown } | undefined>).filter((c) => c?.weapon).length,
+}));
+const shown = computed<readonly EmptyWay[]>(() => [...(props.ways ?? []), ...(props.account ? accountWays(standing.value) : [])]);
 
 const ICONS: Record<EmptyIcon, string> = {
   import: "M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2",

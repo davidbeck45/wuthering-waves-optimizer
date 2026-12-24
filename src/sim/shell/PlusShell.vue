@@ -66,6 +66,7 @@ import { askInRail, DOCKED_CLASS, DOCK_MIN_WIDTH, shouldDock } from "./askDock";
 import { TEAMS_ACTIVE_KEY } from "./navigation";
 import { shareRequest } from "../share/shareRequest";
 import { anatomyRequest } from "../anatomy/anatomyRequest";
+import { asksForResonator, openResonatorPicker } from "./resonatorPicker";
 import { dismissWelcome, isNewVisitor, welcomeAllowed, welcomeDismissed } from "./welcome";
 import { foldPageFilters, installInventoryPagerJump } from "./inventoryPager";
 import { useSettingsStore } from "../../stores/settings";
@@ -181,6 +182,22 @@ const showWelcome = computed(
 function hideWelcome(): void {
   welcomeHidden.value = true;
   dismissWelcome();
+}
+// "Build your first resonator" (resonatorPicker.ts): the word goes off the address, so neither a reload nor Back opens the
+// picker again, and the card that offers the same step does not stand over it
+{
+  const router = useRouter();
+  watch(
+    () => route.fullPath,
+    () => {
+      if (!asksForResonator(route)) return;
+      hideWelcome();
+      const { choose: _, ...query } = route.query;
+      void router.replace({ path: "/", query, hash: route.hash });
+      openResonatorPicker();
+    },
+    { immediate: true },
+  );
 }
 
 // the panel stays mounted once opened (its scroll position and open tool rows survive a close)

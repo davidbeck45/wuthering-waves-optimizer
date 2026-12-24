@@ -4,7 +4,8 @@ import { nextTick } from "vue";
 import { RESTORE_BACKUP, RESTORE_BACKUP_TO } from "../display/terms";
 import { createMemoryHistory, createRouter } from "vue-router";
 import { PLUS_PAGES } from "../shell/plusPages";
-import EmptyState, { ACCOUNT_WAYS } from "./EmptyState.vue";
+import { CHOOSE_RESONATOR_TO } from "../shell/resonatorPicker";
+import EmptyState, { ACCOUNT_WAYS, accountWays } from "./EmptyState.vue";
 import FilterBar from "./FilterBar.vue";
 import Fold from "./Fold.vue";
 import InfoPop from "./InfoPop.vue";
@@ -166,14 +167,24 @@ describe("EmptyState", () => {
     expect(ways.map((l) => l.attributes("data-test-empty-way"))).toEqual(["echoes", "build", "restore"]);
     expect(ways[2]!.text()).toContain(RESTORE_BACKUP);
     expect(ways[2]!.props("to")).toBe(RESTORE_BACKUP_TO);
-    expect(ACCOUNT_WAYS.map((x) => x.to)).toEqual(["/inventory", "/", RESTORE_BACKUP_TO]);
+    expect(ACCOUNT_WAYS.map((x) => x.to)).toEqual(["/inventory", CHOOSE_RESONATOR_TO, RESTORE_BACKUP_TO]);
+  });
+
+  it("does not ask for echoes again once some are in the inventory", () => {
+    expect(accountWays().map((w) => w.id)).toEqual(["echoes", "build", "restore"]);
+    expect(accountWays({ setUp: 1 }).map((w) => w.id)).toEqual(["echoes", "build", "restore"]);
+    const left = accountWays({ echoes: 6 });
+    expect(left.map((w) => w.id)).toEqual(["build", "restore"]);
+    expect(left[0]).toMatchObject({ title: "Build your first resonator", to: CHOOSE_RESONATOR_TO });
+    // set up with a weapon, five echoes missing (Echo Lab): not a first resonator any more
+    expect(accountWays({ echoes: 6, setUp: 1 })[0]).toMatchObject({ title: "Put echoes on your resonator", to: "/" });
   });
 
   it("sends a finger's device straight to the screenshot import, the other steps as they are", () => {
     vi.stubGlobal("matchMedia", (q: string) => ({ matches: q === "(pointer: coarse)" }));
     const w = mount(EmptyState, { props: { title: "Rank your characters", account: true }, global: { stubs } });
     const ways = w.findAllComponents(RouterLinkStub);
-    expect(ways.map((l) => l.props("to"))).toEqual(["/inventory?open=import", "/", RESTORE_BACKUP_TO]);
+    expect(ways.map((l) => l.props("to"))).toEqual(["/inventory?open=import", CHOOSE_RESONATOR_TO, RESTORE_BACKUP_TO]);
     expect(ways[0]!.text()).toContain("Pick screenshots");
     vi.unstubAllGlobals();
   });
