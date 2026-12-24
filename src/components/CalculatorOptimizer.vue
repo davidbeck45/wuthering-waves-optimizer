@@ -229,7 +229,7 @@
           </p>
           <CalculatorOptimizerMinStats
             :character="character"
-            :key="character"
+            :key="`${character}|${repairs}`"
             :min-stats="minStats"
             @updated-min-stats="
               handleUpdatedMinStats
@@ -335,6 +335,7 @@
           data-test-optimizer-empty-reason>
           {{ emptyReasonMessage }}
         </p>
+        <EmptyRepair v-if="optimizerEmptyReason === 'filtered'" class="mt-4" :character="character" :took-ms="optimizerElapsedMs" @run="runRepaired" /><!-- Wuthering Tools+ -->
       </template>
     </div>
     <OptimizerStaleResultsAlert
@@ -360,6 +361,8 @@
 </template>
 
 <script setup lang="ts">
+import EmptyRepair from "../sim/optimizer/EmptyRepair.vue"; // Wuthering Tools+: names the minimum that is out of reach
+import type { OptimizeArgs } from "../sim/optimizer/lastRun"; // Wuthering Tools+
 import { plusEmptyReason } from "../sim/optimizer/plusEmptyReason"; // Wuthering Tools+
 import { echoClassText } from "../i18n/ui/labels";
 import { messageParts } from "../i18n/ui/messageParts";
@@ -625,6 +628,14 @@ function handleOptimize() {
     ignoreOtherResonantorEchoes.value,
     loadoutFormat.value,
   );
+}
+
+// Wuthering Tools+: this screen stays up while a run works, so it takes over the minimums that run was changed to
+const repairs = ref(0);
+function runRepaired(...args: OptimizeArgs) {
+  minStats.value = args[2] as OptimizerMinStatRow[];
+  repairs.value++;
+  emit("optimizer:optimize", ...args);
 }
 
 function chooseMainEcho(echoKey: string) {

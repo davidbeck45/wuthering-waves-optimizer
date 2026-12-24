@@ -2,14 +2,15 @@
   <section v-if="echoCount" lang="en" class="iq-bar" :data-state="status.kind" data-test-inventory-quality-bar>
     <div class="iq-bar__row">
       <h3 class="iq-bar__title">Echo Lab verdicts</h3>
-      <div v-if="status.kind !== 'no-builds'" class="iq-bar__controls">
-        <label class="iq-bar__sort">
+      <div v-if="status.kind !== 'no-builds' || since" class="iq-bar__controls">
+        <label v-if="status.kind !== 'no-builds'" class="iq-bar__sort">
           <span>Sort by</span>
           <select :value="q.view.sort" class="select select-bordered select-sm" aria-label="Sort echoes" data-test-inventory-quality-sort @change="onSort">
             <option v-for="s in INVENTORY_SORTS" :key="s.value" :value="s.value">{{ s.label }}</option>
           </select>
         </label>
         <button
+          v-if="status.kind !== 'no-builds'"
           type="button"
           class="btn btn-sm iq-bar__feed"
           :class="{ 'iq-bar__feed--on': q.view.feedOnly }"
@@ -20,6 +21,7 @@
           Feed<span class="iq-bar__feed-more"> candidates</span>
           <span class="badge badge-sm" :class="q.view.feedOnly ? 'badge-neutral' : 'badge-warning'" data-test-inventory-quality-feed-count>{{ counts ? counts.feed : "…" }}</span>
         </button>
+        <NewSinceChip v-if="since" class="btn btn-sm iq-bar__new" :since="since" :on="q.view.newOnly" @update:on="setNewOnly" />
       </div>
       <p class="iq-bar__intro">Equip, keep, spare or feed each echo, and how well its substats rolled.</p>
       <p class="iq-bar__status" :data-state="status.kind" data-test-inventory-quality-status>
@@ -36,6 +38,7 @@
       </EchoLabPopover>
       <RouterLink to="/echo-lab" class="iq-bar__link" data-test-inventory-quality-open-lab>Open Echo Lab ›</RouterLink>
     </div>
+    <NewSinceLine v-if="since && q.view.newOnly" :since="since" />
     <p v-if="added" class="iq-bar__added" role="status" data-test-inventory-quality-added>
       <span class="el-chip" :class="`el-chip--${added.verdict}`">{{ verdictWord(added) }}</span>
       <span><b>{{ echoName(added.echo) }}</b>, just added: {{ addedText }}</span>
@@ -58,12 +61,16 @@ import { rowsNotAdded } from "../echoScan/batchSession";
 import { characterName, echoName, reasonText, showsVerdict, signedPct, verdictWord } from "../echoLab/echoLabView";
 import EchoLabPopover from "../echoLab/EchoLabPopover.vue";
 import { INVENTORY_SORTS, VERDICT_SORTS, barStatus, isInventorySort } from "./inventoryQuality";
-import { setFeedOnly, setInventorySort, useInventoryQuality } from "./useInventoryQuality";
+import NewSinceChip from "./NewSinceChip.vue";
+import NewSinceLine from "./NewSinceLine.vue";
+import { useNewSince } from "./useNewSince";
+import { setFeedOnly, setInventorySort, setNewOnly, useInventoryQuality } from "./useInventoryQuality";
 import { installDropBlankNewEcho } from "./dropBlankNewEcho";
 import "../echoLab/echoLab.css";
 import "./inventoryQuality.css";
 
 const q = useInventoryQuality();
+const since = useNewSince();
 const echoCount = computed(() => q.lab.echoCount.value);
 /** equip / keep / spare / feed: the current pass's, or the last one's while Echo Lab judges again (the filter keeps working) */
 const counts = computed(() => {

@@ -25,6 +25,8 @@ export type InventoryQueryValues = {
   rvMin: number;
   rvMax: number;
   page: number;
+  /** "New since the last import" (beta) */
+  fresh: boolean;
 };
 
 /** What a link may name: anything else is dropped. */
@@ -38,7 +40,7 @@ export type InventoryQueryLimits = {
 };
 
 /** The query keys this module owns (everything else in the address bar is left alone). */
-export const INVENTORY_QUERY_KEYS = ["q", "set", "cost", "main", "sub", "only", "cv", "rv", "page"] as const;
+export const INVENTORY_QUERY_KEYS = ["q", "set", "cost", "main", "sub", "only", "cv", "rv", "page", "new"] as const;
 
 const one = (v: LocationQuery[string] | undefined): string | null => {
   const s = Array.isArray(v) ? v[0] : v;
@@ -76,6 +78,7 @@ export function parseInventoryQuery(query: LocationQuery, limits: InventoryQuery
   if (cv) [out.cvMin, out.cvMax] = cv;
   const rv = range(one(query.rv), limits.rvMax);
   if (rv) [out.rvMin, out.rvMax] = rv;
+  if (one(query.new) === "1") out.fresh = true;
   const page = Number(one(query.page));
   if (Number.isInteger(page) && page > 1) out.page = page;
   return out;
@@ -93,6 +96,7 @@ export function inventoryQueryFor(v: InventoryQueryValues, limits: Pick<Inventor
   if (only.length) out.only = only.join(",");
   if (v.cvMin > 0 || v.cvMax < limits.cvMax) out.cv = `${v.cvMin}-${v.cvMax}`;
   if (v.rvMin > 0 || v.rvMax < limits.rvMax) out.rv = `${v.rvMin}-${v.rvMax}`;
+  if (v.fresh) out.new = "1";
   if (v.page > 1) out.page = String(v.page);
   return out;
 }
@@ -108,6 +112,7 @@ export type InventoryQueryRefs = {
   rvMin: Ref<number>;
   rvMax: Ref<number>;
   page: Ref<number>;
+  fresh: Ref<boolean>;
 } & Record<InventoryFlag, Ref<boolean>>;
 
 export type InventoryQueryOptions = {
@@ -135,6 +140,7 @@ function read(r: InventoryQueryRefs): InventoryQueryValues {
     rvMin: r.rvMin.value,
     rvMax: r.rvMax.value,
     page: r.page.value,
+    fresh: r.fresh.value,
   };
 }
 
@@ -149,6 +155,7 @@ function apply(r: InventoryQueryRefs, v: Partial<InventoryQueryValues>): void {
   if (v.cvMax !== undefined) r.cvMax.value = v.cvMax;
   if (v.rvMin !== undefined) r.rvMin.value = v.rvMin;
   if (v.rvMax !== undefined) r.rvMax.value = v.rvMax;
+  if (v.fresh !== undefined) r.fresh.value = v.fresh;
 }
 
 function clearRestored(r: InventoryQueryRefs, v: Partial<InventoryQueryValues>, o: InventoryQueryOptions): void {
@@ -162,6 +169,7 @@ function clearRestored(r: InventoryQueryRefs, v: Partial<InventoryQueryValues>, 
   if (v.cvMax !== undefined) r.cvMax.value = o.cvMax;
   if (v.rvMin !== undefined) r.rvMin.value = 0;
   if (v.rvMax !== undefined) r.rvMax.value = o.rvMax;
+  if (v.fresh !== undefined) r.fresh.value = false;
 }
 
 /** Call once in the inventory's setup, after its filter refs exist. */
@@ -179,6 +187,9 @@ export function useInventoryQueryState(refs: InventoryQueryRefs, o: InventoryQue
   });
   const restored = parseInventoryQuery(route.query, limits());
   const path = route.path;
+  // the other filters start at their defaults with the page; "New" outlives it, so the address decides it here too:
+  // left on, a link to one set opened on the new echoes of that set, often none
+  refs.fresh.value = false;
   apply(refs, restored);
 
   // the filters' own watcher (Ryan's) sends the page back to 1 when they change; the page is set after it has run,
@@ -216,6 +227,11 @@ export function useInventoryQueryState(refs: InventoryQueryRefs, o: InventoryQue
       }
     });
   }
+
+  // the list can get shorter after the page was set ("New" narrows it once the backup is read): never a page past its end
+  watch(o.totalPages, (total) => {
+    if (ready && total > 0 && refs.page.value > total) refs.page.value = total;
+  });
 
   /** our keys as each replace() still on its way wrote them: their arrival is not a navigation to follow, even when
    *  a keystroke has moved the search on since */
@@ -278,5 +294,6 @@ function defaults(o: Pick<InventoryQueryOptions, "cvMax" | "rvMax">): Omit<Inven
     cvMax: o.cvMax,
     rvMin: 0,
     rvMax: o.rvMax,
+    fresh: false,
   };
 }

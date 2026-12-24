@@ -234,17 +234,18 @@ html[data-density="compact"] .echoes__item__foot > .iq-chip .iq-chip__reason {
   }
   .iq-bar__controls {
     flex: 1 1 100%;
-    flex-wrap: nowrap;
   }
+  /* with "New" beside Feed there is no room for the sort's own words at 360 px: New goes under them there */
   .iq-bar__sort {
-    flex: 1 1 auto;
+    flex: 1 1 6rem;
     min-width: 0;
   }
   .iq-bar__sort select {
     width: 100%;
     min-width: 0;
   }
-  .iq-bar__feed {
+  .iq-bar__feed,
+  .iq-bar__new {
     flex: none;
   }
   .iq-bar__status {

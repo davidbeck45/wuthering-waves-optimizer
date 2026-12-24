@@ -609,7 +609,7 @@ import {
   DEFAULT_LIVE_RESULT_BAR_STATS,
 } from "../calculator/liveResultBar";
 // Note: Workers are spawned by src/workers/optimizerRun.ts
-import { runOptimizerWorkers } from "../workers/optimizerRun";
+import { runOptimizerWorkers } from "../sim/optimizer/lastRun"; // Wuthering Tools+: keeps what a run was given (EmptyRepair.vue)
 import {
   createOptimizerRunSnapshot,
   isOptimizerSnapshotStale,

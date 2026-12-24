@@ -2,7 +2,7 @@
 // read, and the run that fills them. Verdicts are the Echo Lab pass (useEchoLab: one worker, one cache, shared with
 // /echo-lab, so both pages say the same thing); roll ratings are `rollRatings` jobs on the same worker, the echoes on
 // screen first, then the rest in batches. Nothing runs on the main thread but the bookkeeping. Vue, not engine.
-import { computed, effectScope, reactive, ref, shallowRef, watch, type EffectScope } from "vue";
+import { computed, effectScope, reactive, ref, shallowRef, toRef, watch, type EffectScope } from "vue";
 import { getEchoSetLabelByType } from "../../echoes/stats";
 import { useInventoryStore } from "../../stores/inventory";
 import type { EchoVerdict, LabCharacterSummary } from "../echoLab/bestOwner";
@@ -11,6 +11,8 @@ import type { RollRatingItem } from "../echoLab/rollRatings";
 import { useEchoLab } from "../echoLab/useEchoLab";
 import { onAccountAdopted } from "../storage/crossTabSync";
 import { VERDICT_SORTS, applyInventoryView, isInventorySort, sortByEcho, type ChipRating, type InventorySort, type InventoryView, type QualityLookup, type SortableEcho } from "./inventoryQuality";
+import { useInventoryQueryState as queryState, type InventoryQueryOptions, type InventoryQueryRefs } from "./useInventoryQueryState";
+import { sinceImport } from "./useNewSince";
 
 /** localStorage: the plus sort the player picked (the filter is per visit, like Ryan's own) */
 export const INVENTORY_SORT_KEY = "wtplus:inventory:sort";
@@ -29,12 +31,16 @@ function readSort(): InventorySort {
 }
 
 // ── module state: one inventory view per app ──
-const view = reactive<InventoryView>({ sort: readSort(), feedOnly: false });
+interface PageView extends InventoryView {
+  /** only what the last import brought (beta, newSince.ts) */
+  newOnly: boolean;
+}
+const view = reactive<PageView>({ sort: readSort(), feedOnly: false, newOnly: false });
 /** chips on screen (rated first) */
 const onScreen = new Set<string>();
 
 /** Changes whenever the plus sort or filter does: Ryan's page-reset watch lists it, so a new order starts at page 1. */
-export const inventoryViewKey = computed(() => `${view.sort}|${view.feedOnly}`);
+export const inventoryViewKey = computed(() => `${view.sort}|${view.feedOnly}|${view.newOnly}`);
 
 /** the shared layer's "take the sort's percentiles now" (set once it exists) */
 let sortSnapshot: (() => void) | null = null;
@@ -52,6 +58,10 @@ export function setInventorySort(sort: InventorySort): void {
 
 export function setFeedOnly(on: boolean): void {
   view.feedOnly = on;
+}
+
+export function setNewOnly(on: boolean): void {
+  view.newOnly = on;
 }
 
 interface Shared {
@@ -303,7 +313,7 @@ function buildShared(scope: EffectScope): Shared {
 }
 
 /** The inventory's Echo Lab layer (created on first use, then shared by the bar, every chip and the list hook). */
-export function useInventoryQuality(): Shared & { view: InventoryView } {
+export function useInventoryQuality(): Shared & { view: PageView } {
   shared ??= createShared();
   return { ...shared, view };
 }
@@ -321,7 +331,10 @@ export function chipShown(echoId: string): () => void {
  * "Fresh echo" divider before the first echo that does not beat a fresh one, Duplicates sits copies side by side), so
  * the plus sort stands aside while either is on. "Feed candidates" is a filter, not an order: it still narrows.
  */
-export function plusInventoryView<T extends { echoId: string }>(list: T[], keepOrder = false): T[] {
+export function plusInventoryView<T extends { echoId: string }>(whole: T[], keepOrder = false): T[] {
+  // "New" narrows first; without an import to compare with it is not on the screen and does nothing
+  const fresh = view.newOnly ? sinceImport.value?.ids : undefined;
+  const list = fresh ? whole.filter((e) => fresh.has(e.echoId)) : whole;
   const sort = keepOrder ? "default" : view.sort;
   if (sort === "default" && !view.feedOnly) return list;
   // batch 21 (inventory-09): the orders that read the echo itself need no verdicts; "Feed candidates" still does
@@ -337,5 +350,5 @@ export function plusInventoryView<T extends { echoId: string }>(list: T[], keepO
   return applyInventoryView(list, { sort, feedOnly: view.feedOnly }, q.lookup);
 }
 
-// batch 21 (inventory-02): re-exported so Ryan's inventory reaches it through the plus import line it already has
-export { useInventoryQueryState } from "./useInventoryQueryState";
+// batch 21 (inventory-02): here so Ryan's inventory reaches it through the plus import line it already has; "New" is this page's own filter
+export const useInventoryQueryState = (refs: Omit<InventoryQueryRefs, "fresh">, o: InventoryQueryOptions): void => queryState({ ...refs, fresh: toRef(view, "newOnly") } as InventoryQueryRefs, o);
