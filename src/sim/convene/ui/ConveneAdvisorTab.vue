@@ -84,9 +84,10 @@
       </template>
     </EmptyState>
 
-    <div v-if="running" class="mb-4 rounded-box bg-base-200 p-3" role="status" data-test-convene-advisor-progress>
+    <WorkStatus :busy="running" busy-text="Scoring the banners on your builds" :done-text="error || noBanner ? '' : 'The banners are scored'" />
+    <div v-if="running" class="mb-4 rounded-box bg-base-200 p-3" data-test-convene-advisor-progress>
       <div class="flex items-center gap-2 text-sm"><span class="loading loading-spinner loading-sm text-primary"></span> Scoring {{ progress.label }} ({{ Math.min(progress.done + 1, progress.total) }}/{{ progress.total }}) on your builds…</div>
-      <progress class="progress progress-primary mt-2 w-full" :value="progress.done" :max="progress.total || 1"></progress>
+      <progress class="progress progress-primary mt-2 w-full" aria-label="Banners scored" :value="progress.done" :max="progress.total || 1"></progress>
     </div>
     <Notice v-if="error" tone="error" title="The banners could not be scored" :summary="error" role="alert" class="mb-4" />
 
@@ -261,6 +262,7 @@ import { useInventoryStore } from "../../../stores/inventory";
 import { useTeamRotationsStore } from "../../../stores/teamRotations";
 import { fmtDateTime } from "../../display/format";
 import { OWN_ENGINE, SCORE_AGAIN } from "../../display/terms";
+import WorkStatus from "../../display/WorkStatus.vue";
 import { useBeta } from "../../beta/useBeta";
 import EmptyState from "../../ui/EmptyState.vue";
 import Fold from "../../ui/Fold.vue";
