@@ -221,3 +221,58 @@
     background: var(--surface);
   }
 }
+
+/* a team open where the gear leaves the Summary no room beside it: a tablet, half a desktop's screen, and a 1440 px window
+   with the assistant docked. The team's DPS and DPR stood past the right edge (x 810 of 820, 874 of 1020). They head the
+   gear in one line there, as they do on a phone (skittle-theme.css) */
+@media (min-width: 768px) and (max-width: 1129px) {
+  .skittle-root.wt-detail .rtables {
+    grid-template-columns: minmax(max-content, 1fr);
+  }
+  .skittle-root.wt-detail .rtables > .rtable.tsum {
+    grid-column: 1;
+    grid-row: auto;
+    order: -1;
+    width: auto !important;
+    max-width: calc(100vw - 2 * var(--plus-gutter));
+    margin-bottom: 14px;
+    grid-template-columns: 1fr 1fr 11rem;
+    grid-template-rows: auto auto !important;
+  }
+  .skittle-root.wt-detail .tsum > .rthead,
+  .skittle-root.wt-detail .tsum > .rthead > .c {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  .skittle-root.wt-detail .tsum > :is(.tdps, .tdpr, .tpie) {
+    grid-row: 2;
+  }
+  .skittle-root.wt-detail .tsum > .tpie {
+    min-height: 11rem;
+  }
+}
+@media (min-width: 1440px) and (max-width: 1549px) {
+  html.wt-ai-docked .skittle-root.wt-detail .rtables {
+    grid-template-columns: minmax(max-content, 1fr);
+  }
+  html.wt-ai-docked .skittle-root.wt-detail .rtables > .rtable.tsum {
+    grid-column: 1;
+    grid-row: auto;
+    order: -1;
+    width: auto !important;
+    margin-bottom: 14px;
+    grid-template-columns: 1fr 1fr 11rem;
+    grid-template-rows: auto auto !important;
+  }
+  html.wt-ai-docked .skittle-root.wt-detail .tsum > .rthead,
+  html.wt-ai-docked .skittle-root.wt-detail .tsum > .rthead > .c {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  html.wt-ai-docked .skittle-root.wt-detail .tsum > :is(.tdps, .tdpr, .tpie) {
+    grid-row: 2;
+  }
+  html.wt-ai-docked .skittle-root.wt-detail .tsum > .tpie {
+    min-height: 11rem;
+  }
+}

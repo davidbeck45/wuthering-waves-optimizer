@@ -34,6 +34,29 @@ describe("a team open on Team rankings", () => {
       });
     }
   });
+  // the gear is 774 px and more, and the Summary stood beside it at any width: x 810 of a page 820 px wide
+  it("shows the team's DPS and DPR on a tablet and beside the docked assistant too", () => {
+    const inside = (w: number): void => {
+      cy.get(".skittle-root.wt-detail .tsum :is(.tdps, .tdpr) .fig").should(($f) => {
+        expect($f.length, "the two figures").to.equal(2);
+        const main = $f.closest("main")[0]!.getBoundingClientRect();
+        for (const f of $f) {
+          expect(f.getBoundingClientRect().left, `${w}: on the page`).to.be.greaterThan(main.left);
+          expect(f.getBoundingClientRect().right, `${w}: whole`).to.be.at.most(main.right);
+        }
+      });
+    };
+    openTeam(1440, 900);
+    inside(1440);
+    cy.get("[data-test-ai-open]:visible").first().click();
+    cy.get("html").should("have.class", "wt-ai-docked");
+    inside(1440);
+    cy.get("[data-test-ai-close]").first().click();
+    for (const [w, h] of [[768, 1024], [820, 1180], [1100, 800]] as const) {
+      cy.viewport(w, h);
+      inside(w);
+    }
+  });
   it("on a phone says what the tick does, beside Import team on Back's row", () => {
     openTeam(412, 915);
     cy.get(".wt-import__opt").should("be.visible").and("contain.text", "Save rotations too");
