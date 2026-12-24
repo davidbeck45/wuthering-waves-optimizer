@@ -2,8 +2,8 @@
 //
 // Each character gets a NEW build named "Account plan" (" (2)", " (3)" … when the name is taken — never an existing
 // build overwritten), pinned through upstream's `setTeamCharacterBuild` in every chosen saved team they play in (so
-// Teams wears the builds the review showed). The active build stays as it was unless the player asks ("Also make
-// active": upstream's `equipBuild`, which re-syncs the `equipped` map). Echoes are never taken off anyone.
+// Teams wears the builds the review showed). The active build stays as it was unless "Make active" is on for that
+// resonator, as on Build my team (apply.ts `freeToOpen`): upstream's `equipBuild`, which re-syncs the `equipped` map. Echoes are never taken off anyone.
 //
 // The page snapshots every affected character into build history first ("Before Account plan", src/sim/buildHistory/)
 // and keeps one undo (`wtplus:buildAccount:undo:v1`, the last apply): created ids, every previous pin, the records of
@@ -14,7 +14,7 @@ import { cyrb53, stableStringify } from "../../myRankings/rankingCache";
 import { omitBuildMetadata } from "../../../characters/buildFields";
 import { snapshotCharacters } from "../../buildHistory/history";
 import { randomString } from "../../../utils/strings";
-import { activatedToday, afterEntries, buildExists, rollbackWrites, rotationsBeforeOf, snapshotForWrite, undoCharacters, undoFates, type BuildTeamStores, type UndoClash } from "../apply";
+import { activatedToday, afterEntries, buildExists, opensOn, pinBuild, undoRekeyed, type MakeActive, type RekeyedTeam, rollbackWrites, rotationsBeforeOf, snapshotForWrite, undoCharacters, undoFates, type BuildTeamStores, type UndoClash } from "../apply";
 import { worthSaving } from "../buildTeamView";
 import type { BuildAccountResult } from "./buildAccount";
 
@@ -33,7 +33,8 @@ export interface AccountApplyMember {
 
 export interface AccountApplyRequest {
   members: AccountApplyMember[];
-  makeActive?: boolean;
+  /** everyone, nobody, or the resonators named */
+  makeActive?: MakeActive;
   now?: number;
 }
 
@@ -47,6 +48,8 @@ export interface AccountUndoRecord {
   synthesized: string[];
   activated: Array<{ characterId: string; record: Record<string, any> }>;
   inventory: { equipped: Record<string, Record<string, number>>; equippedPresets: Record<string, string> } | null;
+  /** the saved teams whose slot named the other form of the account's Rover (apply.ts `pinBuild`) */
+  rekeyed?: RekeyedTeam[];
   /** fingerprints right after the apply: each touched character (rotations apart, apply.ts `rotationsKey`), each touched
    *  team's pins, the inventory maps */
   after: Record<string, string>;
@@ -89,16 +92,17 @@ export function applyAccountPlan(stores: BuildTeamStores, request: AccountApplyR
   const pins: AccountUndoRecord["pins"] = [];
   const synthesized: string[] = [];
   const activated: AccountUndoRecord["activated"] = [];
+  const rekeyed: RekeyedTeam[] = [];
 
   // snapshots first, before any write
   const rotationsBefore: Record<string, string> = {};
   for (const m of request.members) {
     const record = stores.character.characters[m.characterId];
     if (!Array.isArray(record?.builds) || record.builds.length === 0) synthesized.push(m.characterId);
-    if (request.makeActive) activated.push({ characterId: m.characterId, record: clone(record ?? {}) });
+    if (opensOn(request.makeActive, m.characterId)) activated.push({ characterId: m.characterId, record: clone(record ?? {}) });
     rotationsBefore[m.characterId] = rotationsBeforeOf(record);
   }
-  const inventory = request.makeActive ? { equipped: clone(stores.inventory.equipped ?? {}), equippedPresets: clone(stores.inventory.equippedPresets ?? {}) } : null;
+  const inventory = activated.length ? { equipped: clone(stores.inventory.equipped ?? {}), equippedPresets: clone(stores.inventory.equippedPresets ?? {}) } : null;
   const before = snapshotForWrite(stores, request.members.map((m) => m.characterId), request.members.flatMap((m) => m.pins.map((p) => p.teamId)));
 
   try {
@@ -113,9 +117,9 @@ export function applyAccountPlan(stores: BuildTeamStores, request: AccountApplyR
         const team = stores.team.teams.find((t) => t.id === pin.teamId);
         if (!team) continue;
         pins.push({ teamId: pin.teamId, slot: pin.slot, previous: team.buildIds?.[pin.slot] ?? null, buildId: build.id, characterId: m.characterId });
-        stores.team.setTeamCharacterBuild(team.id, pin.slot, build.id);
+        pinBuild(stores, team.id, pin.slot, m.characterId, build.id, rekeyed);
       }
-      if (request.makeActive) stores.character.equipBuild(m.characterId, build.id);
+      if (opensOn(request.makeActive, m.characterId)) stores.character.equipBuild(m.characterId, build.id);
     }
   } catch (e) {
     rollbackWrites(stores, before);
@@ -126,7 +130,7 @@ export function applyAccountPlan(stores: BuildTeamStores, request: AccountApplyR
   const after: Record<string, string> = { inventory: inventory ? invFp(stores) : "" };
   for (const id of pinnedTeams) after[`team:${id}`] = teamFp(stores, id);
   for (const m of request.members) Object.assign(after, afterEntries(m.characterId, stores.character.characters[m.characterId], rotationsBefore[m.characterId]!));
-  const undo: AccountUndoRecord = { v: 1, at: now, created, pins, synthesized, activated, inventory, after };
+  const undo: AccountUndoRecord = { v: 1, at: now, created, pins, synthesized, activated, inventory, ...(rekeyed.length ? { rekeyed } : {}), after };
   const stored = saveAccountUndo(undo);
   return { undo, created, activated: activated.map((a) => a.characterId), pinnedTeams, undoInMemoryOnly: !stored };
 }
@@ -146,6 +150,7 @@ export function undoAccountPlan(stores: BuildTeamStores, undo: AccountUndoRecord
     stores.team.setTeamCharacterBuild(p.teamId, p.slot, buildExists(stores, p.characterId, p.previous) ? p.previous : null);
     pinsRestored += 1;
   }
+  undoRekeyed(stores, undo.rekeyed);
   clearAccountUndo(undo);
   return { kind: exact ? "exact" : "partial", removed, kept, pinsRestored, clashes };
 }
@@ -164,15 +169,15 @@ const pinsOf = (result: Pick<BuildAccountResult, "teams">, index: number): Accou
  *  saved team they play in. */
 export function accountApplyRequest(
   result: Pick<BuildAccountResult, "members" | "teams">,
-  makeActive: boolean,
+  makeActive: MakeActive,
   activeBuildOf: (characterId: string) => string | null | undefined = () => null,
   storedBuildFor: StoredBuildFor = () => null,
 ): AccountApplyRequest {
   const members: AccountApplyMember[] = [];
   result.members.forEach((m, index) => {
     if (m.status !== "ok" || !m.draft) return;
-    if (m.sameEchoes && !sameEchoesSave(result, index, makeActive, activeBuildOf)) return;
-    if (alreadyStored(result, index, makeActive, storedBuildFor)) return;
+    if (m.sameEchoes && !sameEchoesSave(result, index, opensOn(makeActive, m.characterId), activeBuildOf)) return;
+    if (alreadyStored(result, index, opensOn(makeActive, m.characterId), storedBuildFor)) return;
     members.push({ characterId: m.characterId, draft: m.draft, pins: pinsOf(result, index) });
   });
   return { members, makeActive };

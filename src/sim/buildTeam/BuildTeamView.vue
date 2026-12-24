@@ -24,6 +24,7 @@
       </template>
     </PlusPageHeader>
 
+
     <!-- nothing to build from: the echoes come first, in both modes (batch 21 teamtools-08) -->
     <EmptyState
       v-if="noEchoes && (mode === 'account' || phase === 'pick')"
@@ -194,9 +195,13 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="size-4 shrink-0" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z" stroke-linecap="round" stroke-linejoin="round" /></svg>
             <span>{{ conflictText(conflicts) }}</span>
           </p>
-          <label class="bt-savebar__active" title="Switch each saved member to the new build everywhere (the build they wear now stays saved)">
-            <input v-model="makeActive" type="checkbox" class="checkbox checkbox-sm" data-test-build-team-make-active />
-            <span>Also make active</span>
+          <label v-if="savingBare.length" class="bt-savebar__active" title="Open the new build in the calculator and on Team rankings too: no echoes are worn there today, so there is nothing to lose">
+            <input v-model="makeBareActive" type="checkbox" class="checkbox checkbox-sm" :disabled="!!applied" data-test-build-team-make-active-bare />
+            <span>{{ activeLabels.bare }}</span>
+          </label>
+          <label v-if="savingRest.length || (!savingBare.length && !applied)" class="bt-savebar__active" title="Switch to the new build everywhere (the build worn now stays saved)">
+            <input v-model="makeActive" type="checkbox" class="checkbox checkbox-sm" :disabled="!!applied" data-test-build-team-make-active />
+            <span>{{ activeLabels.rest }}</span>
           </label>
           <button type="button" class="plus-btn" data-test-build-team-rebuild @click="backToPlan">Change plan</button>
           <button type="button" class="plus-btn plus-btn--primary bt-savebar__save" :disabled="!toSave.length || !!applied" data-test-build-team-save @click="onSave">
@@ -241,7 +246,7 @@ import { lastTeam, startOnLastTeam } from "../teamLinks/currentTeam";
 import { buildTeamLinkOf } from "../teamLinks/teamLinks";
 import { memberAfter, menuErPercent, teamSlotRotation } from "./buildTeam";
 import { buildNameFor, saveFailedText, UNDO_CHANGED_TEXT, UndoRefused } from "./apply";
-import { compactNum, conflictText, deltaText, deltaTone, fmtInt, runSummary, teamChangeNote, teamTickNote, undoConfirm, undoDoneText } from "./buildTeamView";
+import { compactNum, conflictText, deltaText, deltaTone, fmtInt, makeActiveLabels, openBuildsText, runSummary, teamChangeNote, teamTickNote, openBefore, undoConfirm, undoDoneText } from "./buildTeamView";
 import { TEAM_CHANGED_TEXT, useBuildTeam, type MemberProgress } from "./useBuildTeam";
 import { onAccountAdopted } from "../storage/crossTabSync";
 import { usePlusBar } from "../shell/plusBar";
@@ -275,10 +280,9 @@ const teamStore = useTeamRotationsStore();
 const { confirm } = useConfirm();
 const { showToast } = useToast();
 const bt = useBuildTeam();
-const { phase, error, team, plans, order, erFloors, options, progress, result, reviewMembers, teamFigure, teamFigureBusy, rileyAfter, rileyAfterBusy, rankedFigure, saveSlots, saveWhy, applied, undoLive, wornOutsideCount, toSave, conflicts } = bt;
+const { phase, error, team, plans, order, erFloors, options, progress, result, reviewMembers, teamFigure, teamFigureBusy, rileyAfter, rileyAfterBusy, rankedFigure, saveSlots, saveWhy, applied, undoLive, wornOutsideCount, toSave, conflicts, makeBareActive, makeActive, savingBare, savingRest, opening } = bt;
 const { move, run, cancel, only } = bt;
 
-const makeActive = ref(false);
 const shown = ref(0);
 const currentEr = ref<Array<number | null>>([]);
 
@@ -287,7 +291,7 @@ const optionsNote = computed(() => `${[options.useSets, options.useMainStats, op
 const savedText = computed(() => {
   const a = applied.value;
   if (!a || !team.value) return "";
-  const where = [team.value.id ? `pinned in “${teamTitle(team.value.name, memberIds.value)}”` : "", a.activated.length ? "made active" : ""].filter(Boolean).join(" and ");
+  const where = [team.value.id ? `pinned in “${teamTitle(team.value.name, memberIds.value)}”` : "", a.activated.length ? `active for ${a.activated.map(shortName).join(" and ")}` : ""].filter(Boolean).join(" and ");
   return `${where ? `Now ${where}.` : ""}${a.undoInMemoryOnly ? " Undo lasts until you leave this page: this browser would not store it." : ""}`.trim();
 });
 
@@ -338,6 +342,7 @@ const changeNote = computed(() =>
 const switchDeltas = computed(() =>
   reviewMembers.value.map((m) => (m?.after && m.before ? { text: deltaText(m.before.value, memberAfter(m)), tone: deltaTone(m.before.value, memberAfter(m)) } : { text: m?.status === "ok" ? "" : "—", tone: "flat" })),
 );
+const activeLabels = computed(() => makeActiveLabels(savingBare.value, savingRest.value));
 const highGap = computed(() => {
   const high = plans.value?.dpsHigh;
   const after = rileyAfter.value ?? plans.value?.dpsMine;
@@ -407,20 +412,18 @@ async function onSave(): Promise<void> {
   const items = toSave.value.map((m) => {
     const existing = (characterStore.characters?.[m.characterId]?.builds ?? []).map((b: { name?: string }) => String(b.name ?? ""));
     const name = buildNameFor(m.characterId, team.value!.characterIds, existing);
-    return `${shortName(m.characterId)}: new build “${name}”${team.value!.id ? `, pinned in slot ${m.slot + 1}` : ""}${makeActive.value ? ", made active" : ""}`;
+    return `${shortName(m.characterId)}: new build “${name}”${team.value!.id ? `, pinned in slot ${m.slot + 1}` : ""}${opening.value.includes(m.characterId) ? ", made active" : ""}`;
   });
   // echoes a new build takes from a teammate whose build here stays: named, so the save is a choice, not a surprise
   for (const c of conflicts.value) items.push(`${c.echo}: also stays in ${characterDisplayName(c.teammate)}'s build in this team (${characterDisplayName(c.characterId)}'s new build wears it)`);
   const ok = await confirm(
-    makeActive.value
-      ? "These builds become each member's active build everywhere. The builds they wear now stay saved."
-      : "New builds only: every member's active build stays as it is, and no echo is taken off anyone.",
-    { title: `Save ${toSave.value.length} team build${toSave.value.length === 1 ? "" : "s"}?`, items, confirmLabel: "Save", variant: makeActive.value ? "warning" : "primary" },
+    openBuildsText(toSave.value.map((m) => m.characterId), opening.value, savingBare.value),
+    { title: `Save ${toSave.value.length} team build${toSave.value.length === 1 ? "" : "s"}?`, items, confirmLabel: "Save", variant: opening.value.some((id) => savingRest.value.includes(id)) ? "warning" : "primary" },
   );
   if (!ok) return;
   try {
-    const out = await bt.save(makeActive.value);
-    if (out) showToast(`Saved ${out.created.length} build${out.created.length === 1 ? "" : "s"} for ${team.value?.name}. Undo is on this page.`, "success", 6000);
+    const out = await bt.save();
+    if (out) showToast(`Saved ${out.created.length} build${out.created.length === 1 ? "" : "s"} for ${teamTitle(team.value?.name, memberIds.value)}. Undo is on this page.`, "success", 6000);
   } catch (e) {
     showToast(saveFailedText(e), "error", 10000);
     if (!result.value) void loadFromRoute(); // the review went with the account it was planned on
@@ -430,7 +433,7 @@ async function onSave(): Promise<void> {
 async function onUndo(): Promise<void> {
   const fates = bt.undoPreview();
   const rec = bt.undoRecord.value; // the record the words describe: the last save's, another tab's included
-  const words = undoConfirm(fates, (n) => `${n} build${n === 1 ? "" : "s"} saved for “${teamTitle(rec?.teamName)}”`, "put the team's pins back");
+  const words = undoConfirm(fates, (n) => `${n} build${n === 1 ? "" : "s"} saved for “${teamTitle(rec?.teamName)}”`, `put ${rec?.activated.length ? `${openBefore(rec.activated.length)} and ` : ""}the team's pins back`);
   const ok = await confirm(rec ? words.message : "Undo the last build?", {
     title: "Undo last build",
     items: rec ? words.items : undefined,

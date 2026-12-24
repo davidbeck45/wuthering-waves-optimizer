@@ -2,7 +2,7 @@
 // in words, and the notes a result card explains itself with.
 import { describe, expect, it } from "vitest";
 import { setLabel } from "../echoLab/echoLabView";
-import { bestSaveTicks, buffDefaultNames, conflictText, defaultSaveSlots, deltaText, deltaTone, erBand, layoutGroups, membersAsTicked, resultNotes, roleLine, setName, shareConflicts, teamChangeNote, teamTickNote, teammatesNote, undoConfirm, undoDoneText, worthSaving } from "./buildTeamView";
+import { bestSaveTicks, buffDefaultNames, conflictText, defaultSaveSlots, deltaText, deltaTone, erBand, layoutGroups, makeActiveLabels, membersAsTicked, openBuildsText, resultNotes, roleLine, setName, shareConflicts, teamChangeNote, teamTickNote, teammatesNote, undoConfirm, undoDoneText, worthSaving } from "./buildTeamView";
 import { parseMainStats, type MemberPlan } from "./rileyPlan";
 import { memberAfter, type MemberOutcome } from "./buildTeam";
 
@@ -377,5 +377,20 @@ describe("what the ticked builds change (teamtools-02)", () => {
     // an unticked member's buff is not what Save does
     expect(teamChangeNote([newEchoes, buffed], [true, false], "+4.0%")).toBeNull();
     expect(teamChangeNote([newEchoes], [false], "+4.0%")).toBeNull();
+  });
+});
+
+describe("whose new build opens with the save, in words", () => {
+  it("names the ones without echoes on their own box, and the rest on another", () => {
+    expect(makeActiveLabels(["Anna"], []).bare).toBe("Make active: Anna");
+    expect(makeActiveLabels(["Anna"], ["Mornye"])).toEqual({ bare: "Make active: Anna", rest: "Make active: Mornye" });
+    expect(makeActiveLabels(["Anna", "Phoebe", "Lily"], ["Mornye", "Lupa"])).toEqual({ bare: "Make active: the 3 without echoes", rest: "Make active: the other 2" });
+    expect(makeActiveLabels([], ["Mornye", "Lupa"]).rest).toBe("Also make active");
+  });
+  it("the question says what Team rankings and the calculator go on reading", () => {
+    expect(openBuildsText(["Anna", "Mornye", "Lupa"], ["Anna"], ["Anna"])).toBe("Anna's new build also opens in the calculator and on Team rankings. Team rankings and the calculator keep the open builds of Mornye and Lupa. The builds worn now stay saved, and no echo is taken off anyone.");
+    expect(openBuildsText(["Mornye"], [], [])).toBe("Team rankings and the calculator keep Mornye's open build. The builds worn now stay saved, and no echo is taken off anyone.");
+    // opened over a worn build: another's echo can be in it, so nothing is promised about echoes
+    expect(openBuildsText(["Mornye", "Lupa"], ["Mornye", "Lupa"], [])).toBe("The new builds of Mornye and Lupa also open in the calculator and on Team rankings. The builds worn now stay saved.");
   });
 });

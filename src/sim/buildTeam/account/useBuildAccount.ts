@@ -18,7 +18,7 @@ import { plansForTeam, type RileySource } from "../plans";
 import { priorityOrder } from "../rileyPlan";
 import { workerBackend } from "../workerBackend";
 import { OPTIONS_KEY } from "../useBuildTeam";
-import { accountFingerprint, newestUndo, SaveRefused, UndoRefused, undoFates, type BuildTeamStores, type UndoFate } from "../apply";
+import { accountFingerprint, freeToOpen, newestUndo, SaveRefused, UndoRefused, undoFates, opensOn, type BuildTeamStores, type MakeActive, type UndoFate } from "../apply";
 import { accountStoresRefused } from "../../storage/persistGuard";
 import { onSavedResultsCleared } from "../../persist/savedResults";
 import { accountTeamChoices, defaultSelection, defaultWeight, type AccountTeamChoice } from "./accountTeams";
@@ -129,8 +129,16 @@ export function useBuildAccount() {
   const result = shallowRef<BuildAccountResult | null>(null);
   const applied = shallowRef<AccountApplyOutcome | null>(null);
   const undoRecord = shallowRef<AccountUndoRecord | null>(readAccountUndo());
-  /** "Also make active" on the review step: it decides who the save writes, so the confirm reads it from here */
+  /** Whose build the save also makes active, on the review step; it decides who the save writes, so the confirm reads it
+   *  from here. Two boxes, as on Build my team: those with nothing to lose start on, everyone else off. */
+  const makeBareActive = ref(true);
   const makeActive = ref(false);
+  const bareMembers = shallowRef<string[]>([]);
+  watch(result, (out) => (bareMembers.value = freeToOpen(out?.members ?? [], characterStore.characters as Record<string, any>)), { flush: "sync" });
+  const membersOf = (activate: MakeActive): string[] => (result.value ? accountApplyRequest(result.value, activate, activeBuildOf, storedBuildFor).members.map((m) => m.characterId) : []);
+  const savingBare = computed(() => membersOf(true).filter((id) => bareMembers.value.includes(id)));
+  const savingRest = computed(() => membersOf(true).filter((id) => !bareMembers.value.includes(id)));
+  const opening = computed(() => [...(makeBareActive.value ? savingBare.value : []), ...(makeActive.value ? savingRest.value : [])]);
   const startedAt = ref(0);
   const now = ref(Date.now());
   let ticker: ReturnType<typeof setInterval> | null = null;
@@ -406,12 +414,13 @@ export function useBuildAccount() {
   /** A plan this account already holds as a stored build is not saved again (accountApply.ts `alreadyStored`). Not
    *  asked once this review's own Save is in: the builds it just wrote would read as "already saved" on its own cards. */
   const storedBuildFor: StoredBuildFor = (id, draft) => (applied.value ? null : storedBuildOf(characterStore.characters?.[id], draft));
-  const toSave = computed(() => (result.value ? accountApplyRequest(result.value, makeActive.value, activeBuildOf, storedBuildFor).members : []));
+  const toSave = computed(() => (result.value ? accountApplyRequest(result.value, opening.value, activeBuildOf, storedBuildFor).members : []));
+  const opensAt = (index: number): boolean => opensOn(opening.value, result.value?.members[index]?.characterId ?? "");
   /** The stored build a member's plan already is, when the Save leaves them out for it (null otherwise), for their card. */
-  const storedOf = (index: number): StoredBuild | null => (result.value ? alreadyStored(result.value, index, makeActive.value, storedBuildFor) : null);
+  const storedOf = (index: number): StoredBuild | null => (result.value ? alreadyStored(result.value, index, opensAt(index), storedBuildFor) : null);
   const storedCount = computed(() => (result.value ? result.value.members.filter((_, index) => storedOf(index)).length : 0));
   /** Why a member whose echoes stay today's still gets a build from that save (null: none is written), for their card. */
-  const sameEchoesSaveOf = (index: number): SameEchoesSave | null => (result.value ? sameEchoesSave(result.value, index, makeActive.value, activeBuildOf) : null);
+  const sameEchoesSaveOf = (index: number): SameEchoesSave | null => (result.value ? sameEchoesSave(result.value, index, opensAt(index), activeBuildOf) : null);
 
   /** The review no longer says what the account is: back to Teams, the rows read again. */
   function dropReview(): void {
@@ -435,7 +444,7 @@ export function useBuildAccount() {
     saving = true;
     try {
       const previous = readAccountUndo();
-      const out = saveAccountPlan(stores(), accountApplyRequest(result.value, makeActive.value, activeBuildOf, storedBuildFor), { echoes: inventoryStore.echoes as any[] });
+      const out = saveAccountPlan(stores(), accountApplyRequest(result.value, opening.value, activeBuildOf, storedBuildFor), { echoes: inventoryStore.echoes as any[] });
       await nextTick();
       if (accountStoresRefused()) {
         undoAccountPlan(stores(), out.undo);
@@ -531,7 +540,11 @@ export function useBuildAccount() {
     applied,
     undoRecord,
     undoLive,
+    makeBareActive,
     makeActive,
+    savingBare,
+    savingRest,
+    opening,
     toSave,
     sameEchoesSaveOf,
     storedOf,

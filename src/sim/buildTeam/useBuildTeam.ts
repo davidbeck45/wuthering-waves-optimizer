@@ -17,7 +17,7 @@ import { wornBestOf } from "../engine/rileyRun";
 import { plansForTeam, type RileySource, type TeamPlans } from "./plans";
 import { priorityOrder, type MemberPlan } from "./rileyPlan";
 import { workerBackend } from "./workerBackend";
-import { accountFingerprint, applyBuildTeam, clearUndo, newestUndo, readStoredUndo, readUndo, SaveRefused, saveUndo, undoBuildTeam, UndoRefused, undoFates, undoIsLive, type ApplyOutcome, type BuildTeamStores, type UndoFate, type UndoOutcome, type UndoRecord } from "./apply";
+import { accountFingerprint, applyBuildTeam, clearUndo, freeToOpen, newestUndo, type MakeActive, readStoredUndo, readUndo, SaveRefused, saveUndo, undoBuildTeam, UndoRefused, undoFates, undoIsLive, type ApplyOutcome, type BuildTeamStores, type UndoFate, type UndoOutcome, type UndoRecord } from "./apply";
 import { accountStoresRefused } from "../storage/persistGuard";
 import { onSavedResultsCleared } from "../persist/savedResults";
 import type { TeamImpact } from "../account/investPlan";
@@ -521,6 +521,16 @@ export function useBuildTeam() {
   const toSave = computed(() => (result.value?.members ?? []).filter((m, i) => saveSlots.value[i] && m.draft));
   /** The members as the review reads them under the ticks: the cards add up to the headline. */
   const reviewMembers = computed(() => membersAsTicked(result.value?.members ?? [], saveSlots.value, teamFigure.value?.perSlot ?? null));
+  /** Whose new build can open everywhere with nothing to lose (apply.ts `freeToOpen`), read when the run lands: after
+   *  the save their open build is the new one, and the review still says what it asked. */
+  const bareMembers = shallowRef<string[]>([]);
+  watch(result, (out) => (bareMembers.value = freeToOpen(out?.members ?? [], characterStore.characters as Record<string, any>)), { flush: "sync" });
+  const makeBareActive = ref(true);
+  const makeActive = ref(false);
+  const savingBare = computed(() => toSave.value.map((m) => m.characterId).filter((id) => bareMembers.value.includes(id)));
+  const savingRest = computed(() => toSave.value.map((m) => m.characterId).filter((id) => !bareMembers.value.includes(id)));
+  /** whose build the save also makes active */
+  const opening = computed(() => [...(makeBareActive.value ? savingBare.value : []), ...(makeActive.value ? savingRest.value : [])]);
   /** Echoes a build being saved takes from a teammate whose build here is not being replaced (the team would wear
    *  them twice): said in the save bar and the confirm dialog. */
   const conflicts = computed(() => shareConflicts(result.value?.members ?? [], new Set(toSave.value.map((m) => m.characterId))));
@@ -563,7 +573,7 @@ export function useBuildTeam() {
   /** The confirmed save, all or nothing: a store write that throws is put back in `applyBuildTeam`, a write the browser
    *  refused here (only the next tick shows it), and the undo record of the save before stays. Throws `SaveRefused` or
    *  the store's error. */
-  async function save(makeActive: boolean): Promise<ApplyOutcome | null> {
+  async function save(activate: MakeActive = opening.value): Promise<ApplyOutcome | null> {
     if (!team.value || !result.value || !toSave.value.length || saving) return null;
     if (!reviewIsCurrent()) {
       dropReview();
@@ -577,7 +587,7 @@ export function useBuildTeam() {
       const out = applyBuildTeam(stores(), {
         team: { id: team.value.id, name: team.value.name, characterIds: team.value.characterIds },
         members: toSave.value.map((m) => ({ slot: m.slot, characterId: m.characterId, draft: m.draft! })),
-        makeActive,
+        makeActive: activate,
       });
       await nextTick();
       if (accountStoresRefused()) {
@@ -654,6 +664,11 @@ export function useBuildTeam() {
     wornOutsideCount,
     toSave,
     conflicts,
+    makeBareActive,
+    makeActive,
+    savingBare,
+    savingRest,
+    opening,
     elapsed,
     load,
     move,

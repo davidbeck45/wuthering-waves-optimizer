@@ -222,7 +222,7 @@
 
       <div v-if="applied" role="status" class="alert alert-success mt-3 text-sm" data-test-build-account-saved>
         <span>
-          Saved {{ applied.created.length }} “Account plan” build{{ applied.created.length === 1 ? "" : "s" }}<template v-if="applied.pinnedTeams.length">, pinned in {{ applied.pinnedTeams.length }} saved team{{ applied.pinnedTeams.length === 1 ? "" : "s" }}</template><template v-if="applied.activated.length"> and made active</template>.
+          Saved {{ applied.created.length }} “Account plan” build{{ applied.created.length === 1 ? "" : "s" }}<template v-if="applied.pinnedTeams.length">, pinned in {{ applied.pinnedTeams.length }} saved team{{ applied.pinnedTeams.length === 1 ? "" : "s" }}</template><template v-if="applied.activated.length"> and made active{{ applied.activated.length < applied.created.length ? ` for ${applied.activated.length === 1 ? shortName(applied.activated[0]!) : `${applied.activated.length} of them`}` : "" }}</template>.
           <template v-if="historyFull">This browser would not store every build from before it, so those are in Build history only until you leave this page.</template>
           <template v-else>Each resonator's build before it is in <RouterLink to="/build-history" class="link">Build history</RouterLink>.</template>
           <template v-if="applied.undoInMemoryOnly"> Undo lasts until you leave this page (this browser would not store it).</template>
@@ -236,9 +236,13 @@
         Undo account plan
       </button>
       <template v-if="phase === 'result' && result">
-        <label class="bt-savebar__active" title="Switch each resonator to their Account plan build everywhere (the build they wear now stays saved)">
-          <input v-model="makeActive" type="checkbox" class="checkbox checkbox-sm" data-test-build-account-make-active />
-          <span>Also make active</span>
+        <label v-if="savingBare.length" class="bt-savebar__active" title="Open the Account plan build in the calculator and on Team rankings too: no echoes are worn there today, so there is nothing to lose">
+          <input v-model="makeBareActive" type="checkbox" class="checkbox checkbox-sm" :disabled="!!applied" data-test-build-account-make-active-bare />
+          <span>{{ activeLabels.bare }}</span>
+        </label>
+        <label v-if="savingRest.length || (!savingBare.length && !applied)" class="bt-savebar__active" title="Switch to the Account plan build everywhere (the build worn now stays saved)">
+          <input v-model="makeActive" type="checkbox" class="checkbox checkbox-sm" :disabled="!!applied" data-test-build-account-make-active />
+          <span>{{ activeLabels.rest }}</span>
         </label>
         <button type="button" class="plus-btn" data-test-build-account-back @click="backToTeams">Change teams</button>
         <button type="button" class="plus-btn plus-btn--primary bt-savebar__save" :disabled="!toSave.length || !!applied" data-test-build-account-save @click="onSave">
@@ -270,7 +274,7 @@ import BuildTeamEchoTile from "../BuildTeamEchoTile.vue";
 import { saveFailedText, UNDO_CHANGED_TEXT, UndoRefused } from "../apply";
 import { onAccountAdopted } from "../../storage/crossTabSync";
 import { memberAfter } from "../buildTeam";
-import { compactNum, deltaText, deltaTone, fmtInt, pctText, undoConfirm, undoDoneText } from "../buildTeamView";
+import { compactNum, deltaText, deltaTone, fmtInt, makeActiveLabels, openBuildsText, pctText, openBefore, undoConfirm, undoDoneText } from "../buildTeamView";
 import { WEIGHT_CHOICES } from "./accountTeams";
 import { accountBuildName } from "./accountApply";
 import { accountRatio, AGAIN_TEXT, buildCountText, confirmItems, erNeedsMet, guardNotes, memberNote, moveText, ratioText, searchLine, secondsText, STAGE_TEXT, whyLower } from "./accountView";
@@ -286,7 +290,7 @@ const characterStore = useCharacterStore();
 const { confirm } = useConfirm();
 const { showToast } = useToast();
 const ba = useBuildAccount();
-const { phase, error, choices, scored, selected, chosen, weights, options, shared, stage, stageInfo, progress, result, applied, undoLive, makeActive, toSave, sameEchoesSaveOf, storedOf, storedCount, elapsed } = ba;
+const { phase, error, choices, scored, selected, chosen, weights, options, shared, stage, stageInfo, progress, result, applied, undoLive, makeBareActive, makeActive, savingBare, savingRest, opening, toSave, sameEchoesSaveOf, storedOf, storedCount, elapsed } = ba;
 const { toggle, move, setWeight, run, stopImproving, cancel, backToTeams } = ba;
 
 const runBar = ref<HTMLElement | null>(null);
@@ -330,6 +334,8 @@ function retry(): void {
   void ba.load();
 }
 
+const activeLabels = computed(() => makeActiveLabels(savingBare.value, savingRest.value));
+
 const reloadPage = (): void => location.reload();
 
 async function onSave(): Promise<void> {
@@ -337,10 +343,8 @@ async function onSave(): Promise<void> {
   if (!r || !toSave.value.length) return;
   const names = Object.fromEntries(toSave.value.map((m) => [m.characterId, accountBuildName((characterStore.characters?.[m.characterId]?.builds ?? []).map((b: { name?: string }) => String(b.name ?? "")))]));
   const ok = await confirm(
-    makeActive.value
-      ? "Every resonator below switches to their Account plan build everywhere, and no two of these builds share an echo. The builds they wear now stay saved, and each one is kept in Build history first."
-      : "New builds only: every active build stays as it is and no echo is taken off anyone; switch to the Account plan builds when you are ready. Each resonator's build is kept in Build history first.",
-    { title: `Save ${toSave.value.length} Account plan build${toSave.value.length === 1 ? "" : "s"}?`, items: confirmItems(r, toSave.value, makeActive.value, names), confirmLabel: "Save", variant: makeActive.value ? "warning" : "primary" },
+    `${openBuildsText(toSave.value.map((m) => m.characterId), opening.value, savingBare.value)} Each resonator's build is kept in Build history first.`,
+    { title: `Save ${toSave.value.length} Account plan build${toSave.value.length === 1 ? "" : "s"}?`, items: confirmItems(r, toSave.value, opening.value, names), confirmLabel: "Save", variant: opening.value.some((id) => savingRest.value.includes(id)) ? "warning" : "primary" },
   );
   if (!ok) return;
   try {
@@ -353,8 +357,8 @@ async function onSave(): Promise<void> {
 }
 
 async function onUndo(): Promise<void> {
-  const words = undoConfirm(ba.undoPreview(), (n) => `${n} Account plan build${n === 1 ? "" : "s"}`, "put every pin back");
   const rec = ba.undoRecord.value; // the record the words describe: the last save's, another tab's included
+  const words = undoConfirm(ba.undoPreview(), (n) => `${n} Account plan build${n === 1 ? "" : "s"}`, `put ${rec?.activated.length ? `${openBefore(rec.activated.length)} and ` : ""}every pin back`);
   const ok = await confirm(rec ? words.message : "Undo the account plan?", {
     title: "Undo account plan",
     items: rec ? words.items : undefined,

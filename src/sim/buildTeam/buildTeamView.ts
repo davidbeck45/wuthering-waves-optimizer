@@ -59,6 +59,31 @@ export function roleLine(plan: Pick<MemberPlan, "mainDps" | "share">): string {
   return `${role} · ${pct >= 10 ? Math.round(pct) : pct.toFixed(1)}% of team DPS`;
 }
 
+const andList = (names: readonly string[]): string => (names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0] ?? "");
+const namesOf = (ids: readonly string[]): string => andList(ids.map((id) => characterShortName(id) || characterDisplayName(id)));
+
+/** The words of the two "Make active" boxes: whose new build opens everywhere with the save. `bare`: those with nothing
+ *  to lose (apply.ts `freeToOpen`), on from the start; `rest`: everyone else in the save, off. */
+export function makeActiveLabels(bare: readonly string[], rest: readonly string[]): { bare: string; rest: string } {
+  const list = (ids: readonly string[]): string => (ids.length > 2 ? `the ${ids.length} without echoes` : namesOf(ids));
+  return { bare: `Make active: ${list(bare)}`, rest: !bare.length ? "Also make active" : rest.length === 1 ? `Make active: ${namesOf(rest)}` : `Make active: the other ${rest.length}` };
+}
+
+/** What the save question says about the builds open today: Team rankings and the calculator read those, so a build that
+ *  goes to the saved team alone leaves them as they were (journey day-06: "no build" there after the save). */
+export function openBuildsText(saving: readonly string[], opening: readonly string[], bare: readonly string[]): string {
+  const open = saving.filter((id) => opening.includes(id));
+  const keep = saving.filter((id) => !opening.includes(id));
+  const whose = (ids: readonly string[], what: string): string => (ids.length === 1 ? `${namesOf(ids)}'s ${what}` : ids.length > 3 ? `${ids.length} ${what}s` : `the ${what}s of ${namesOf(ids)}`);
+  const cap = (t: string): string => t.charAt(0).toUpperCase() + t.slice(1);
+  return [
+    open.length ? `${cap(whose(open, "new build"))} also open${open.length === 1 ? "s" : ""} in the calculator and on Team rankings.` : "",
+    keep.length ? `Team rankings and the calculator keep ${whose(keep, "open build")}.` : "",
+    // a build opened over a worn one can wear an echo somebody else's open build has: no promise then
+    `The builds worn now stay saved${open.every((id) => bare.includes(id)) ? ", and no echo is taken off anyone" : ""}.`,
+  ].filter(Boolean).join(" ");
+}
+
 export const fmtInt = (n: number | null | undefined): string => (n == null || !Number.isFinite(n) ? "—" : Math.round(n).toLocaleString("en-US"));
 
 /** 1.234M / 482K — headline damage. */
@@ -117,7 +142,6 @@ export function teammatesNote(m: Pick<MemberOutcome, "after">): string | null {
 
 /** "260 %", "189.4 %": a stat as the Team Buffs panel prints it. */
 const statText = (n: number): string => `${Number(n.toFixed(1))}%`;
-const andList = (names: readonly string[]): string => (names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0] ?? "");
 
 /** What the review says about a stat of this member that a teammate's team buffs rest on (teamBuffNeeds.ts): that the
  *  build keeps it, and why; or that it could not, and what the team total counts then. */
@@ -355,6 +379,9 @@ export function undoConfirm(fates: readonly UndoFate[], builds: (n: number) => s
   if (stay === live.length) return { message: `${live.length === 1 ? `The ${builds(1)} can't be removed: it` : `None of the ${builds(live.length)} can be removed: each one`} changed after the save, so everything stays as it is and this Undo ends.`, items };
   return { message: `Remove ${live.length - stay} of the ${builds(live.length)} and put their pins back? The ones marked below changed after the save, so they stay.`, items };
 }
+
+/** what an Undo gives back besides the pins, when the save opened new builds too */
+export const openBefore = (n: number): string => (n === 1 ? "the build that was open" : `the ${n} builds that were open`);
 
 /** What Undo did, in one toast. */
 export function undoDoneText(out: { kind: "exact" | "partial"; removed: readonly unknown[]; kept: ReadonlyArray<{ characterId: string; why: string }>; clashes: readonly UndoClash[] }): { text: string; tone: "success" | "warning" } {
