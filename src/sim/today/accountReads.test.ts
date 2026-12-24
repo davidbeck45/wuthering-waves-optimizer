@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { InvestItem } from "../account/investPlan";
 import { isSetUp } from "../myRankings/rankRoster";
 import { CHECK_KEY } from "../endgame/useToa";
-import { changeText, investByOf, investLineOf, readToaCheck, TOA_CHECK_KEY, toaLineOf, topItems } from "./accountReads";
+import { changeText, earlierLineOf, investByOf, investLineOf, readToaCheck, stillAhead, TOA_CHECK_KEY, toaLineOf, topItems } from "./accountReads";
 import { isSetUpCharacter } from "./accountFingerprint";
 
 const item = (id: string, gain: number, team: number | null, over: Partial<InvestItem> = {}): InvestItem =>
@@ -69,6 +69,31 @@ describe("investLineOf: the 'For your account' card's state", () => {
   });
   it("a saved plan with nothing left to gain says so", () => {
     expect(investLineOf(4, { plan: { items: [item("A:s", 0.0001, 0.0001)] }, savedAt: SAVED_AT })).toEqual({ state: "nothing", savedAt: SAVED_AT });
+  });
+});
+
+describe("earlierLineOf: the last list, after a change to the account", () => {
+  const held = (over: object = {}) => ({ weapon: "W1", weapons: { W1: { refinement: 1 } }, resonanceChains: { S1: { isEnabled: true }, S2: { isEnabled: true } }, ...over });
+  it("keeps the steps still ahead and says it is from before", () => {
+    const line = earlierLineOf({ plan: { items: [item("A:s", 0.2, 0.01), item("B:s", 0.05, 0.04)] }, savedAt: SAVED_AT }, { A: held(), B: held({ resonanceChains: { S1: { isEnabled: true }, S2: { isEnabled: true }, S3: { isEnabled: true } } }) });
+    expect(line).toMatchObject({ state: "ok", before: true, savedAt: SAVED_AT });
+    expect(line?.state === "ok" && line.rows.map((r) => r.characterId)).toEqual(["A"]);
+  });
+  it("is nothing for another account, for none kept, and when every step was taken", () => {
+    const last = { plan: { items: [item("A:s", 0.2, 0.01), item("B:s", 0.05, 0.04), item("C:s", 0.05, 0.04)] }, savedAt: SAVED_AT };
+    expect(earlierLineOf(last, { A: held() })).toBeNull();
+    expect(earlierLineOf(null, { A: held() })).toBeNull();
+    expect(earlierLineOf({ plan: { items: [item("A:s", 0.2, 0.01)] }, savedAt: SAVED_AT }, { A: held({ resonanceChains: {} }) })).toBeNull();
+  });
+  it("a weapon step stands until that weapon is worn, a refinement while its weapon is worn below that rank", () => {
+    const step = (kind: string, weaponKey: string, refinement: number) => item("A:x", 0.1, 0.1, { kind: kind as InvestItem["kind"], weaponKey, refinement });
+    expect(stillAhead(step("weapon", "W2", 1), { A: held() })).toBe(true);
+    expect(stillAhead(step("weapon", "W1", 1), { A: held() })).toBe(false);
+    expect(stillAhead(step("refine", "W1", 2), { A: held() })).toBe(true);
+    expect(stillAhead(step("refine", "W1", 2), { A: held({ weapons: { W1: { refinement: 2 } } }) })).toBe(false);
+    expect(stillAhead(step("refine", "W2", 2), { A: held() })).toBe(false);
+    expect(stillAhead(step("substat", "", 0), { A: held() })).toBe(true);
+    expect(stillAhead(step("substat", "", 0), { A: { weapon: "" } })).toBe(false);
   });
 });
 

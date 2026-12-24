@@ -87,6 +87,14 @@ export async function readSavedPlan(rankingFingerprint: string): Promise<{ key: 
   return hit ? { ...hit.value, savedAt: hit.savedAt } : null;
 }
 
+/** The last plan this app build kept with the same two options, of the account as it was before its last change. It is
+ *  no answer for `rankingFingerprint`: a page that shows it says so. */
+export async function readEarlierPlan(rankingFingerprint: string): Promise<{ plan: InvestPlan; savedAt: number } | null> {
+  const flags = rankingFingerprint.slice(-2);
+  const last = await savedPlans.latest((f) => f !== rankingFingerprint && f.slice(-2) === flags);
+  return last ? { plan: last.value.plan, savedAt: last.savedAt } : null;
+}
+
 export function clearPlanMemory(): void {
   memory = null;
 }

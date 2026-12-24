@@ -1,14 +1,14 @@
 <template>
   <!-- Wuthering Tools+ /today: the top upgrades /account worked out and saved for this account (batch 21, ideas-05).
        Nothing is scored here; an empty browser sees no card. -->
-  <section v-if="line.state !== 'none'" class="td-card td-acc" :data-state="line.state" aria-labelledby="td-acc-title" data-test-today-account>
+  <section v-if="line.state !== 'none'" class="td-card td-acc" :class="{ 'td-acc--empty': line.state === 'missing' }" :data-state="line.state" aria-labelledby="td-acc-title" data-test-today-account>
     <div class="td-card__head">
       <h2 id="td-acc-title" class="td-eyebrow">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6" /></svg>
         For your account
       </h2>
       <span v-if="line.state === 'ok' || line.state === 'nothing'" class="td-meta td-head-actions" data-test-today-account-age>
-        worked out on My account · {{ fmtAgo(line.savedAt, now) }}
+        {{ line.state === "ok" && line.before ? "from before your last change" : "worked out on My account" }} · {{ fmtAgo(line.savedAt, now) }}
       </span>
     </div>
 
@@ -30,7 +30,7 @@
           </RouterLink>
         </li>
       </ol>
-      <RouterLink to="/account" class="td-acc__more plus-link" data-test-today-account-open>All upgrades on My account ›</RouterLink>
+      <RouterLink to="/account" class="td-acc__more plus-link" data-test-today-account-open>{{ line.before ? "Work them out again on My account ›" : "All upgrades on My account ›" }}</RouterLink>
     </template>
 
     <p v-else-if="line.state === 'nothing'" class="td-acc__line">
@@ -48,7 +48,8 @@
 <script setup lang="ts">
 // Wuthering Tools+ — the "For your account" card on /today: the saved invest plan (account/investCache.ts readSavedPlan)
 // for the account as it is now, read through the same ranking fingerprint /account files it under. A plan saved for
-// an older state of the account is a miss: the card then says where the list is worked out, never an old figure.
+// an older state of the account is never shown as today's: its steps still ahead stand here marked "from before your last
+// change" (batch 36, account-14). With none kept the card says where the list is worked out, and a phone shows no card.
 import { computed, onBeforeUnmount, onMounted, ref, toRaw, watch } from "vue";
 import { storeToRefs } from "pinia";
 import { RouterLink } from "vue-router";
@@ -56,10 +57,10 @@ import { useCharacterStore } from "../../../stores/character";
 import { useInventoryStore } from "../../../stores/inventory";
 import { useTeamRotationsStore } from "../../../stores/teamRotations";
 import { isSetUpCharacter, rankingFingerprintNow } from "../accountFingerprint";
-import { readSavedPlan } from "../../account/investCache";
+import { readEarlierPlan, readSavedPlan } from "../../account/investCache";
 import { characterShortName } from "../../display/names";
 import { fmtAgo, fmtSignedPct } from "../../display/format";
-import { investByOf, investLineOf } from "../accountReads";
+import { earlierLineOf, investByOf, investLineOf } from "../accountReads";
 import type { InvestPlan } from "../../account/investPlan";
 
 const characterStore = useCharacterStore();
@@ -75,6 +76,8 @@ const fingerprint = computed(() =>
 
 /** undefined while reading, null on a miss */
 const saved = ref<{ plan: InvestPlan; savedAt: number } | null | undefined>(undefined);
+/** the plan kept before the account's last change, read on a miss only */
+const earlier = ref<{ plan: InvestPlan; savedAt: number } | null>(null);
 let gen = 0;
 /** quiet: keep what is shown while the read runs (a re-read when the tab comes back, no "Reading…" flash) */
 async function read(fp: string, quiet = false): Promise<void> {
@@ -82,7 +85,10 @@ async function read(fp: string, quiet = false): Promise<void> {
   if (!fp) return void (saved.value = null);
   if (!quiet) saved.value = undefined;
   const hit = await readSavedPlan(fp).catch(() => null);
-  if (mine === gen) saved.value = hit;
+  const last = hit ? null : await readEarlierPlan(fp).catch(() => null);
+  if (mine !== gen) return;
+  earlier.value = last;
+  saved.value = hit;
 }
 watch(fingerprint, (fp) => void read(fp), { immediate: true });
 // /account may work the plan out in another tab while this one is open: read again when the player comes back to it
@@ -100,7 +106,10 @@ const investBy = (() => {
     return "team" as const;
   }
 })();
-const line = computed(() => investLineOf(setUp.value, saved.value, investBy));
+const line = computed(() => {
+  const now = investLineOf(setUp.value, saved.value, investBy);
+  return now.state === "missing" ? (earlierLineOf(earlier.value, characters.value ?? {}, investBy) ?? now) : now;
+});
 
 // "3 h ago" moves on while the page is open
 const now = ref(Date.now());
@@ -112,6 +121,12 @@ onBeforeUnmount(() => clearInterval(tick));
 /* the room of a three-row list from the first paint while the saved read arrives, so nothing under it jumps */
 .td-acc[data-state="reading"] {
   min-height: 15.5rem;
+}
+/* nothing worked out yet: on a phone the way to My account is one tab away, and the room goes to the day */
+@media (max-width: 767px) {
+  .td-acc--empty {
+    display: none;
+  }
 }
 .td-acc__wait {
   margin: 0;

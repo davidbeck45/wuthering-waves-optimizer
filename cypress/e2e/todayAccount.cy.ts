@@ -1,6 +1,6 @@
 // Wuthering Tools+: /today reads what the account's other pages saved (src/sim/today/accountReads.ts, batch 21).
-// "For your account" (ideas-05): the invest plan /account saved in this browser, shown only for the account as it is
-// now. The plan is written here through the app's own modules (served by the dev server), the way /account files it,
+// "For your account" (ideas-05): the invest plan /account saved in this browser, for the account as it is
+// now, or marked as from before its last change. The plan is written here through the app's own modules (served by the dev server), the way /account files it,
 // so no engine run is needed. The support file deletes the saved-results database before each test.
 import * as fixtureModule from "../../src/sim/echoLab/__fixtures__/echoLabAccount.json";
 
@@ -86,7 +86,7 @@ describe("/today: For your account (the saved invest plan)", () => {
     cy.get("[data-test-today-account-list] a", { timeout: 15000 }).should("have.length", 1).and("contain.text", "+1.2%");
   });
 
-  it("a plan saved for this account: its top three by team gain, how old, each opening the character on /account; a change to the account hides it", () => {
+  it("a plan saved for this account: its top three by team gain, how old, each opening the character on /account; after a change to the account the ones still ahead, marked as from before", () => {
     // a phone: the room of the list is checked at 360 px (Cypress's 15 px scrollbar makes it 345)
     cy.viewport(360, 780);
     cy.visit("/today", seed(labAccount));
@@ -110,7 +110,8 @@ describe("/today: For your account (the saved invest plan)", () => {
       expect(card.scrollWidth, "no sideways scroll inside the card").to.be.at.most(card.clientWidth);
       expect(card.getBoundingClientRect().right, "the card inside the viewport").to.be.at.most(card.ownerDocument.documentElement.clientWidth);
     });
-    // the account changes (one character's sequence: S2 → S1): the saved plan is no longer this account's
+    // the account changes (one character's sequence: S2 → S1): the saved plan is no longer this account's. Its steps
+    // that are still ahead stay and say so (batch 36, account-14); the changed character's own S3 is not next any more
     cy.window().then((win) => {
       const c = JSON.parse(win.localStorage.getItem("character")!);
       const chains = { ...c.characters[FIRST].resonanceChains };
@@ -119,8 +120,15 @@ describe("/today: For your account (the saved invest plan)", () => {
       win.localStorage.setItem("character", JSON.stringify(c));
     });
     cy.reload();
-    cy.get("[data-test-today-account-missing]", { timeout: 15000 }).should("exist");
-    cy.get("[data-test-today-account-list]").should("not.exist");
+    cy.get("[data-test-today-account-age]", { timeout: 15000 }).should("contain.text", "from before your last change");
+    cy.get("[data-test-today-account-list]").should("not.contain.text", "Sequence 3");
+    cy.get("[data-test-today-account-open]").should("contain.text", "Work them out again");
+  });
+
+  it("with nothing worked out yet a phone gives the room to the day", () => {
+    cy.viewport(360, 780);
+    cy.visit("/today", seed(labAccount));
+    cy.get("[data-test-today-account-missing]", { timeout: 15000 }).should("exist").and("not.be.visible");
   });
 });
 
