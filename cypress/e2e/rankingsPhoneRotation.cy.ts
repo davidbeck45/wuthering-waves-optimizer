@@ -80,7 +80,7 @@ describe("a team's rotation on a phone (v3, 130 % text)", () => {
     cy.viewport(820, 1180);
     cy.visit("/rankings#tc=s6r5", v3Seed());
     cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
-    cy.get(".skittle-root #app .gotodetail[data-team]", { timeout: 60000 }).first().click({ force: true }); // past the right edge at this width: his table scrolls sideways
+    cy.get(".skittle-root #app .gotodetail[data-team]", { timeout: 60000 }).first().click({ force: true }); // past the right edge at this width: Riley's table scrolls sideways
     cy.get(".wt-account-bar--team h1").should("contain.text", " · ").and("contain.text", " + ").should(($h) => {
       const box = $h[0]!.getBoundingClientRect();
       expect(box.width, "the title's width").to.be.greaterThan(150);

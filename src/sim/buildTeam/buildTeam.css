@@ -821,6 +821,7 @@ html[data-theme-style="light"] .bt-savebar__warn {
     top: var(--nav-h);
     z-index: 15;
     display: flex;
+    container: bt-switch / inline-size;
     gap: 0.3rem;
     margin: 0 -0.25rem 0.75rem;
     padding: 0.3rem;
@@ -838,7 +839,7 @@ html[data-theme-style="light"] .bt-savebar__warn {
     padding: 0.3rem 0.2rem;
   }
   .bt .bt-switch .plus-seg__item > .truncate {
-    max-width: calc(100% - 2rem);
+    max-width: calc(100% - 26px - 0.3rem);
   }
   .bt .plus-seg__item[aria-checked="true"] .bt-switch__d {
     background: oklch(var(--b1));
@@ -925,8 +926,9 @@ html[data-theme-style="light"] .bt-savebar__warn {
   }
   /* the page's last card clears the fixed bar and the Ask button above it through phone.css § 16 (--plus-bar-h) */
 }
-/* a 360 px phone at 130 % text has room for three names or three portraits: the names stay */
-@media (max-width: 399.98px) {
+/* room for three names or for three portraits, by the text size: the names stay. (A width in px let "Cartethyia" be cut at
+   412 px and 130 % text.) */
+@container bt-switch (max-width: 22rem) {
   .bt .bt-switch .plus-seg__item > :first-child:not(.truncate) {
     display: none;
   }

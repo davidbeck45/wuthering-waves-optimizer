@@ -17,6 +17,7 @@ import { resolveEnemyBaseDef } from "../../enemies/defenseLevel";
 import { wuwaCalcTeamName } from "../presets/presetName";
 import { spreadLabel } from "../display/numberBasis";
 import { accountKeyOf, sameKit } from "./rileyNames";
+import { ownKeyOf } from "../buildTeam/teamForAccount";
 import { refinementOf, sequenceOf } from "../myRankings/rankRoster";
 import type { TeamOriginFields } from "../syncNotice/teamOrigin";
 import { isWrittenTeamName } from "../syncNotice/teamName";
@@ -225,7 +226,7 @@ export async function prepareTeamImport(mods: EngineMods, traced: any): Promise<
   return prepareTracedTeam(readTracedRun(mods, traced), mods.subs ?? mods.model?.filters?.subs);
 }
 
-/** A character the app has not released (Suoming until Ryan's #655, 2026-10-24: her folder loaded, her registry entry was
+/** A character the app has not released (Suoming until Ryan's #655, 2026-10-24: the folder loaded, the registry entry was
  *  commented out) would land in a team the app cannot pick for. Names nobody: an unreleased resonator is not said on any
  *  page (the seam's skip reads the same, rileyRun.ts UNRELEASED_MESSAGE). */
 function refuseUnreleased(keys: string[]): void {
@@ -420,16 +421,13 @@ export function preparedForTeam(prepared: PreparedTeam, characterIds: Array<stri
 
 /**
  * The characters a saved team is synced under: a Rover the account holds only in the other gender goes under the form it
- * plays (`accountKeyOf`), everyone else and every slot stays. A team saved before the import knew the two forms
+ * plays (`ownKeyOf`), everyone else and every slot stays. A team saved before the import knew the two forms
  * (2026-11-16) still names the female Rover on a male Rover's account; the sync kept that key, so the member had no
  * weapon, echoes or buffs to score and the synced team read low (2026-12-20: 214,675 DPS where the worn build gives
  * 250,908).
  */
 export function teamIdsForAccount(characterIds: Array<string | null>, characters: Record<string, any> | null | undefined): Array<string | null> { // eslint-disable-line @typescript-eslint/no-explicit-any
-  return characterIds.map((id) => {
-    const key = id ? accountKeyOf(id, characters) : id;
-    return key && characters?.[key] ? key : id;
-  });
+  return characterIds.map((id) => (id ? ownKeyOf(id, characters) : id));
 }
 
 /** The report's view of written actions: slot, attack, count, main echo, a tick's stack count. */
@@ -568,7 +566,7 @@ export async function importTeamFromRankings(mods: RankingsMods, key: string, op
   if (options.characterRotations) {
     for (const r of prepared.rotations) {
       // the member's own loop goes on the record the account has for that kit, whichever key the team holds
-      const key = accountKeyOf(r.key, characterStore.characters as Record<string, any>);
+      const key = ownKeyOf(r.key, characterStore.characters as Record<string, any>);
       const existing = (characterStore.characters as Record<string, any>)[key];
       if (!existing || !r.actions.length) {
         skipped.push(r.name);

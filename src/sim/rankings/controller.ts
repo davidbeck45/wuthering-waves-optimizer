@@ -354,7 +354,7 @@ export function updateAccountState(next: AccountRegistration | null): void {
 
 /* ------------------------------------------------------------------- the solver worker pool */
 // His page/pool.ts is rileyPool.ts in the app (vitePlugin.ts resolves his `./pool.js` there): the same queue, on the
-// app's solver.worker.ts. `ensureBestPicks` below is his loading.ts one with one plus option (the
+// app's solver.worker.ts. `ensureBestPicks` below is Riley's loading.ts one with one plus option (the
 // rows-so-far `onTeam`); his own still serves his detail page's pick menus (`solveQuiet`).
 const { workerPool, cancelQueued, solveAll } = pool;
 
@@ -414,7 +414,7 @@ const IMPORT_TITLE = "Import team into Wuthering Tools+";
 const IMPORT_LABEL = `<span class="wt-import__long">Import team into Wuthering Tools+</span><span class="wt-import__short">Import team</span>`;
 /** ...and once the team is saved with this rotation */
 const OPEN_LABEL = `<span class="wt-import__long">Open in Teams</span><span class="wt-import__short">Open in Teams</span>`;
-/** The open team as the import would save it, prepared once a run: his page draws again at every tab. */
+/** The open team as the import would save it, prepared once a run: Riley's page draws again at every tab. */
 let preparedMemo: { run: unknown; prepared: ReturnType<typeof preparedOf> } | null = null;
 /** Points the Import button at the saved copy of the open team where there is one: a second press used to save the team a
  *  second time, and the cue cards then knew neither of the two. */
@@ -494,7 +494,7 @@ export interface DetailView {
   playable: boolean;
 }
 export const rankingsDetail = shallowRef<DetailView | null>(null);
-/** A team's own page stands in the host (`.wt-detail` on his root), its figures there or not yet: a class on the page itself
+/** A team's own page stands in the host (`.wt-detail` on Riley's root), its figures there or not yet: a class on the page itself
  *  (RankingsView.vue), so no style has to look for `.wt-detail` through the whole table (README, "What a page costs"). */
 export const rankingsTeamOpen = shallowRef(false);
 let stripEl: HTMLElement | null = null;
@@ -1006,7 +1006,7 @@ function soFarPass(): void {
   head.toggleAttribute("data-test-rankings-sofar", want);
 }
 
-/** His page's two lines in this app's words: what a press on a name does, for a finger too, and the way into a team. */
+/** Riley's page's two lines in this app's words: what a press on a name does, for a finger too, and the way into a team. */
 const TABLE_HINT = "Press a name for its filters and comparisons";
 function wordsPass(): void {
   const hint = app.querySelector<HTMLElement>("#teamCount > .hint");
@@ -1021,8 +1021,8 @@ function wordsPass(): void {
  *  its pin are plain divs, so a keyboard never reached them and a screen reader heard no names (rankings-01). Each is
  *  made a focusable button or link with a name; `onTableKey` turns Enter and Space into his own click. Rows drawn as
  *  placeholders (`.tghost`, aria-hidden) are left alone. No `role="tab"` here: see radioTabs.ts. */
-/** Whose row a control stands in, the main DPS (his Slot 1, the last) first and each as the row names them: 59 links read
- *  "View rotation". Read once a row, he makes new ones at every draw. */
+/** Whose row a control stands in, the main DPS (Riley's Slot 1, the last) first and each as the row names them: 59 links read
+ *  "View rotation". Read once a row: the page makes new ones at every draw. */
 const teamNames = new WeakMap<Element, string>();
 function teamOf(el: HTMLElement): string {
   const row = el.parentElement!;
@@ -1174,12 +1174,12 @@ function onTableKey(e: KeyboardEvent): void {
 /** a press or a click elsewhere is the player moving on: never pull focus back after it */
 const dropKeyRefocus = (): void => { keyRefocus = null; keyPlace = null; byKeyboard = false; };
 
-/** His table opens the Weapon column in all three slots, and one nobody on screen has a value in still takes its
+/** Riley's table opens the Weapon column in all three slots, and one nobody on screen has a value in still takes its
  *  heading's width: 418 px on the plain list, 279 px beside one resonator's weapon compare, which put the damage and the
  *  way into a team off a 1440 px window. A column folds to no width until it has something to say, and then stays open for
  *  that list: folding it again as the row scrolls away would move the table twice. It has: a compare the reader asked for,
  *  or, on a row they can see, a weapon that is not the resonator's usual one, while the page has room for it (`noRoom`).
- *  One rule by position rather than a class on every cell, so scrolling his table costs next to nothing. */
+ *  One rule by position rather than a class on every cell, so scrolling Riley's table costs next to nothing. */
 let foldStyle: HTMLStyleElement | null = null;
 /** the columns open for `rows`, each by its place among the gear columns: a Personal column that opens or shuts moves no
  *  other one's place there */
@@ -1188,8 +1188,8 @@ let filled: { rows: unknown; asked: Set<number>; seen: Set<number> } | null = nu
 let noRoom: { serial: number; wide: number } | null = null;
 /** the gear columns open for a weapon alone, by their place in the table */
 let unasked = new Set<number>();
-/** how many columns the rule was written for. His table with another number of them must not be drawn under it: his cells
- *  fell into the wrong tracks, two teams to a line, his scroll window measured a row 0 px high and drew the whole list */
+/** how many columns the rule was written for. Riley's table with another number of them must not be drawn under it: its cells
+ *  fell into the wrong tracks, two teams to a line, Riley's scroll window measured a row 0 px high and drew the whole list */
 let ruledColumns = 0;
 function dropColumnRule(): void {
   if (foldStyle) foldStyle.textContent = "";
@@ -1229,7 +1229,7 @@ function weaponPass(): void {
   unasked = new Set(gear.filter((_, n) => open(n) && !asked.has(n)));
   const empty = gear.filter((_, n) => !open(n));
   root.classList.toggle("wt-noweapons", empty.length === gear.length);
-  // his row leaves the rank off a name whose weapon stands in that column: with the column shut, "Lily" was all the row said
+  // Riley's row leaves the rank off a name whose weapon stands in that column: with the column shut, "Lily" was all the row said
   for (const at of empty) {
     for (const row of drawn) {
       const worn = row.children[at]?.textContent?.trim();
@@ -1242,12 +1242,12 @@ function weaponPass(): void {
   let css = empty.length
     ? `.skittle-root:not(.wt-riley-pages):not(.wt-detail) .tgrid .trow>.c:is(${empty.map((i) => `:nth-child(${i + 1})`).join(",")}){width:0;min-width:0;padding-inline:0;overflow:hidden;font-size:0}`
     : "";
-  // his Settings box above the table (`.stack`, between a phone and about 1,600 px): the name columns share what is left
-  // of the page's width. His fitSide() measures the table with that class off, so it still finds the room beside it
+  // Riley's Settings box above the table (`.stack`, between a phone and about 1,600 px): the name columns share what is left
+  // of the page's width. Riley's fitSide() measures the table with that class off, so it still finds the room beside it
   const tracks = tracksOf(grid);
   const heads = [...(grid.querySelector(".trow.thead")?.children ?? [])];
   if (tracks.length !== heads.length) return; // a table half drawn
-  // a phone has the cards in the table's place: the widths move with every list, and each change had his fitSide() lay out
+  // a phone has the cards in the table's place: the widths move with every list, and each change had Riley's fitSide() lay out
   // the hidden table once more, a second of a slow phone at every press on "My account" / "Riley's tiers"
   const phone = !!phoneMedia?.matches;
   if (!phone) {
@@ -1258,11 +1258,11 @@ function weaponPass(): void {
   ruledColumns = phone ? 0 : tracks.length;
   if (foldStyle.textContent === css) return;
   foldStyle.textContent = css;
-  // his fitSide() measures the table again
+  // Riley's fitSide() measures the table again
   if (!phone) queueMicrotask(() => window.dispatchEvent(new Event("resize")));
 }
 let drawnMine = false;
-/** His table, drawn. Where a filter or a compare gave it other columns than the rule in place was written for, once more
+/** Riley's table, drawn. Where a filter or a compare gave it other columns than the rule in place was written for, once more
  *  without that rule, from the same place in the list. */
 function drawTable(): void {
   const { table, model } = mods!;
@@ -1282,7 +1282,7 @@ function drawTable(): void {
 
 /** The table on a page it is too wide for (tableFit.ts, batch 36): the Personal columns it opened itself shut, the way into
  *  a team becomes its arrow and the names share what is left before the damage. Measured when the page's width, the
- *  columns or the list change, not at every draw: scrolling his table and a solve's landings ask nothing of it. */
+ *  columns or the list change, not at every draw: scrolling Riley's table and a solve's landings ask nothing of it. */
 const ANY_WIDTH = "minmax(max-content,1fr)";
 let nameTrack = ANY_WIDTH;
 /** the reader pressed a Slot heading: from then on the Personal columns are theirs, none is shut for them */
@@ -1292,7 +1292,7 @@ const comparing = (): boolean => ["weapons", "echoes", "mainstats", "substats", 
 const onSlotPress = (e: MouseEvent): void => {
   if (!(e.target as Element | null)?.closest?.(".skittle-root .tgrid .slothead")) return;
   slotsHeld = true;
-  dropColumnRule(); // his own handler draws the table next, with a column more or less
+  dropColumnRule(); // Riley's own handler draws the table next, with a column more or less
 };
 let fitKey = "";
 let fitRows: { rows: unknown; serial: number } = { rows: null, serial: 0 };
@@ -1312,7 +1312,7 @@ function giveUp(arrow: boolean, name: number | null, room = 0): void {
   nameTrack = track;
   weaponPass(); // writes the columns' rule
 }
-/** His table drawn once more with other Personal columns; the caret stays in his search if it was there. */
+/** Riley's table drawn once more with other Personal columns; the caret stays in its search if it was there. */
 function redrawTable(): true {
   const caret = (document.activeElement as HTMLElement | null)?.id === "optionSearch";
   dropColumnRule();
@@ -1321,7 +1321,7 @@ function redrawTable(): true {
   if (search && document.activeElement !== search) search.focus({ preventScroll: true });
   return true;
 }
-/** true: his table was drawn again, and what the passes before this one did to it is to be done again */
+/** true: Riley's table was drawn again, and what the passes before this one did to it is to be done again */
 function fitPass(): boolean {
   const grid = app.querySelector<HTMLElement>(".tgrid");
   const main = grid?.closest<HTMLElement>("main");
@@ -1348,7 +1348,7 @@ function fitPass(): boolean {
     folded = null;
     return redrawTable();
   }
-  if (stacked) { // beside his Settings box the table fits: his fitSide() saw to it
+  if (stacked) { // beside Riley's Settings box the table fits: its fitSide() saw to it
     let heads = headsOf(grid);
     if (wordsShut(heads, room)) {
       noRoom = { serial: fitRows.serial, wide: main.clientWidth };
@@ -1366,8 +1366,8 @@ function fitPass(): boolean {
   fitKey = keyNow();
   return false;
 }
-/** The page's width changes with the window's, which his table hears of itself, and when the Ask panel docks beside it
- *  (phone.css § 34), which it does not: the panel's page then cut the table, or his Settings box beside it. */
+/** The page's width changes with the window's, which Riley's table hears of itself, and when the Ask panel docks beside it
+ *  (phone.css § 34), which it does not: the panel's page then cut the table, or Riley's Settings box beside it. */
 let fitWatch: ResizeObserver | null = null;
 let pageWide = 0, windowWide = 0;
 function watchWidth(): void {
@@ -1444,7 +1444,7 @@ async function syncRouter(): Promise<void> {
   }
 }
 
-/** His table, or a window's new size, came while the page was away: every box measures 0 px there, so his scroll window took
+/** Riley's table, or a window's new size, came while the page was away: every box measures 0 px there, so its scroll window took
  *  a row for 0 px high and drew only the last forty, and the fit read a page 0 px wide. Nothing is drawn or measured then;
  *  the return draws (`onLocationChange`). */
 let owedDraw = false;
@@ -1803,7 +1803,7 @@ async function goToDetail(teamKey: string): Promise<void> {
   if (fromList && byKey) focusTeam();
 }
 /** A team opened from the list by a key: the row that had the focus is gone, and the next Tab went past the team's own
- *  tools to his gear tabs. The three members' strip takes it, named after them and the page: the tools are what follows.
+ *  tools to Riley's gear tabs. The three members' strip takes it, named after them and the page: the tools are what follows.
  *  A finger or a mouse leaves the focus where it is. */
 function focusTeam(): void {
   const strip = stripHost(), team = rankingsDetail.value;
@@ -2001,7 +2001,7 @@ export function pruneOtherAccounts(): number {
 
 /** The teams solved so far, kept when the page goes while the rest still solve: they were saved at the end of the pass
  *  alone, so a reload in the middle began again at the first team. A phone may drop a hidden page without another word,
- *  hence at `visibilitychange` too. His `saveSolves()` does nothing where nothing new was solved. */
+ *  hence at `visibilitychange` too. Riley's `saveSolves()` does nothing where nothing new was solved. */
 function keepSolved(e: Event): void {
   if (e.type !== "pagehide" && !document.hidden) return;
   // the account was deleted in another tab, which is why this one reloads: nothing of it is written back
@@ -2201,7 +2201,7 @@ function solvesAhead(): boolean {
   const p = new URLSearchParams(location.hash.replace(/^#/, ""));
   if (p.get("tc") !== "mine" || p.has("team") || p.has("t")) return false;
   try {
-    // his solve keys (solve/solver.ts `bestKey`) end on the spread, the standard one's on the members
+    // wuwa_calc's solve keys (solve/solver.ts `bestKey`) end on the spread, the standard one's on the members
     const spread = { m: "\\|mine", h: "\\|high" }[p.get("sb") ?? ""] ?? "";
     return !new RegExp(`\\|mine\\.${account.key}\\|[^|"]*${spread}"`).test(localStorage.getItem("wuwa.solves.v1") ?? "");
   } catch {

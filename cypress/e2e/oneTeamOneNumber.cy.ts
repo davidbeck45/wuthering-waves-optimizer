@@ -126,6 +126,14 @@ describe("one team, one number", () => {
     cy.get("[data-test-team-rotation-summary] [data-test-team-rotation-damage-bar-segment]").should("have.length", 3);
     // read under the account's form, not rewritten: the stored team is the one that was saved
     cy.window().then((win) => expect(JSON.parse(win.localStorage.getItem("teamRotations")!).teams[1].characterIds[0]).to.equal("RoverHavocFemale"));
+    // with that team alone: its Energy Regen need is the need of the Rover this account plays, and the calculator's title is one name
+    cy.window().then((win) => {
+      const kept = JSON.parse(win.localStorage.getItem("teamRotations")!);
+      win.localStorage.setItem("teamRotations", JSON.stringify({ ...kept, teams: [kept.teams[1]] }));
+    });
+    cy.visit("/my-rankings?focus=RoverHavocMale&tab=substats");
+    cy.get('[data-test-energy-floor-of="RoverHavocMale"]', ENGINE).should("exist");
+    cy.contains("is in no team you saved or play").should("not.exist");
   });
 
   it("on a phone: the palette, the share sheet over /rotation and /energy name the team one way, and the sheet says whose number its card carries", () => {

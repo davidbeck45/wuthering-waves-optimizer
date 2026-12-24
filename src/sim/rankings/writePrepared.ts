@@ -15,7 +15,7 @@ import {
   type ImportResult,
   type PreparedTeam,
 } from "./importFromRankings";
-import { accountKeyOf as rileyAccountKeyOf } from "./rileyNames";
+import { ownKeyOf } from "../buildTeam/teamForAccount";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /** One prepared import written into a copy of the saved teams, in place (the CLI's export, or the copy the site's sync
@@ -26,7 +26,7 @@ import { accountKeyOf as rileyAccountKeyOf } from "./rileyNames";
 export function writePreparedTeam(teams: any[], characters: Record<string, any>, teamId: string, run: PreparedTeam, options: { rotations?: boolean } = {}): ImportResult {
   const target = teams.find((t) => t.id === teamId);
   if (!target) throw new Error("The team to update no longer exists.");
-  // under the keys the saved team holds its three by: a male Rover's team names him, the run names the female form
+  // under the keys the saved team holds its three by: a male Rover's team names that form, the run names the female form
   const ids = teamIdsForAccount(target.characterIds as Array<string | null>, characters);
   const forTeam = preparedForTeam(run, ids);
   const written = forTeam && reslotActions(forTeam, ids);
@@ -51,7 +51,7 @@ export function writePreparedTeam(teams: any[], characters: Record<string, any>,
   if (options.rotations) {
     for (const r of prepared.rotations) {
       // the record the account has for that kit, whichever key the team holds
-      const c = characters[rileyAccountKeyOf(r.key, characters)];
+      const c = characters[ownKeyOf(r.key, characters)];
       if (!c || !r.actions.length) { skipped.push(r.name); continue; }
       // a re-run must not append the same loop again: replace a rotation already saved under this name
       const existing = (c.rotations ?? []).findIndex((x: any) => x?.name === r.rotationName);

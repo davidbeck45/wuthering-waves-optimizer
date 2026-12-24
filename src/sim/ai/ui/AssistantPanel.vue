@@ -95,7 +95,7 @@
 
           <template v-else>
             <!-- empty: what to ask on this page -->
-            <div v-if="!entries.length && !state.pending && !state.live" class="flex flex-col items-center pt-4 text-center" data-test-ai-empty>
+            <div v-if="!entries.length && !state.pending && !state.live" class="flex flex-col items-center pt-4 text-center" :class="{ 'pb-4': state.notice }" data-test-ai-empty>
               <div class="ai-hero mb-3 inline-flex size-12 items-center justify-center rounded-2xl text-primary" aria-hidden="true">
                 <svg viewBox="0 0 24 24" class="size-6" fill="currentColor"><path :d="SPARKLE" /></svg>
               </div>
@@ -477,14 +477,22 @@ function onScroll(): void {
 }
 function scrollToBottom(force = false): void {
   const el = scrollRef.value;
-  // onboarding and the empty state read from the top
-  if (!el || !keyPresent.value || (!entries.value.length && !state.pending && !state.live) || (!force && !pinned)) return;
+  // onboarding and the empty state read from the top, unless something went wrong: that stands below the suggestions
+  if (!el || !keyPresent.value || (!entries.value.length && !state.pending && !state.live && !state.notice) || (!force && !pinned)) return;
   el.scrollTop = el.scrollHeight;
   pinned = true;
 }
 watch(
   () => [state.live?.text.length, state.live?.tools.length, state.live?.tools.map((t) => t.status).join(), entries.value.length, state.notice, state.confirm, state.pending],
   () => void nextTick(() => scrollToBottom()),
+);
+
+// words the app puts into the box (a question that comes back) get their lines too; the player's own do as they type
+watch(
+  () => state.draft,
+  (text) => {
+    if (inputRef.value && inputRef.value.value !== text) void nextTick(autosize);
+  },
 );
 
 // ── focus ──
@@ -519,6 +527,7 @@ onMounted(() => {
   window.addEventListener("resize", measure, { passive: true });
   phoneQuery?.addEventListener?.("change", onPhoneChange);
   void nextTick(() => {
+    autosize();
     scrollToBottom(true);
     if (state.open && state.focusTick) focusPanel(); // 0: it stands open from before a reload, the keyboard stays with the page
   });

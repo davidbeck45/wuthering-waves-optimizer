@@ -185,7 +185,8 @@
             <h3 class="text-sm font-semibold">{{ t("teamRotations.summaryTitle") }}</h3>
             <div class="flex items-center gap-2">
               <span class="text-xs opacity-70">{{ t("teamRotations.sortBy") }}</span>
-              <div class="join" data-test-team-rotations-sort-metric>
+              <!-- Wuthering Tools+: named as a group too; on a phone the words before it are for a screen reader only -->
+              <div class="join" role="radiogroup" :aria-label="t('teamRotations.sortBy')" data-test-team-rotations-sort-metric>
               <input
                 v-model="sortMetric"
                 value="normal"

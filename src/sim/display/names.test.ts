@@ -1,7 +1,7 @@
 // Wuthering Tools+: display names for registry keys (the /my-rankings audit found "EverbrightPolestar" and
 // "RoverAeroFemale" on screen).
 import { describe, expect, it } from "vitest";
-import { characterDisplayName, characterMeta, characterShortName, characterSortName, elementColor, isRosterCharacter, teamLabel, weaponDisplayName, weaponIconUrl, weaponMeta } from "./names";
+import { characterDisplayName, characterMeta, characterShortName, characterSortName, elementColor, isRosterCharacter, roverName, teamLabel, weaponDisplayName, weaponIconUrl, weaponMeta } from "./names";
 
 describe("display names", () => {
   it("names characters the way the pickers do, every Rover form alike", () => {
@@ -15,6 +15,10 @@ describe("display names", () => {
     expect(characterDisplayName(null)).toBe("");
     expect(characterShortName("RoverSpectroMale")).toBe("Spectro Rover");
     expect(characterShortName("Roverelectrofemale")).toBe("Electro Rover");
+    // the calculator's title: the male form's own data say "RoverAeroFemale"
+    expect(roverName("RoverAeroMale")).toBe("Aero Rover");
+    expect(roverName("Roverelectromale")).toBe("Electro Rover");
+    expect(roverName("Aemeath")).toBeUndefined();
     expect(characterShortName("YangyangXuanling")).toBe("Xuanling");
   });
 

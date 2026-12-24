@@ -100,7 +100,7 @@ export function loopSecondsOf(run: { sectionSeconds?: number[] | null } | null |
 
 /** What an import needs of a traced run (`runTeam(..., true)`). */
 export function readTracedRun(mods: { teamrun: any; solver: any; stats: any }, traced: any): TracedTeam {
-  // CAST_NAME holds his display names ("Tune Break", "Dodge Counter"); the mappers read the enum's own spelling, as
+  // CAST_NAME holds wuwa_calc's display names ("Tune Break", "Dodge Counter"); the mappers read the enum's own spelling, as
   // rotation-port/export_rotations.mjs does ("TuneBreak", "DodgeCounter"): without the spaces they are the same words.
   // Since c37c7f4 a Tune Rupture / Hack / Concord response is cast TuneBreak too: castMapper.ts skips the break by its name
   // ("Tune Break (Auto Generated)", `isBreakItself`) and maps a response like any cast

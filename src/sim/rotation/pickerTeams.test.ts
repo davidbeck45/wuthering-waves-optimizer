@@ -128,7 +128,7 @@ describe("older versions among the saved teams", () => {
     expect(olderShown(list(0, 4))).toEqual({ line: "", tags: false });
     expect(olderShown(list(1, 0))).toEqual({ line: "", tags: true });
     expect(olderShown(list(2, 2))).toEqual({ line: "", tags: true });
-    expect(olderShown(list(3, 2))).toMatchObject({ tags: false, line: expect.stringMatching(/^3 of your teams were read before Team rankings' last update\./) });
+    expect(olderShown(list(3, 2))).toMatchObject({ tags: false, line: expect.stringMatching(/^3 of your teams were read before Team rankings' update of [A-Z][a-z]+\s\d+(, \d{4})?\. The cue cards/) });
     expect(olderShown(list(7, 0)).line).toMatch(/^Your teams were read before/);
   });
 });

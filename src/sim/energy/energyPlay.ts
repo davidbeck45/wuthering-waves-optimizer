@@ -138,6 +138,12 @@ export function withPlayed(teams: readonly PlayTeam[], characterIds: ReadonlyArr
   return out;
 }
 
+/** The marks under the keys this account plays (`ownKey`), as its saved teams are read. A team marked before the Rover was
+ *  set up names the other form: its need was filed for a resonator nobody here has, and the row said "not set up" for good.
+ *  One team marked under both forms is one mark. */
+export const playTeamsFor = (teams: readonly PlayTeam[], ownKey: (id: string) => string): PlayTeam[] => // eslint-disable-line no-unused-vars -- the parameter of a function type
+  teams.reduce<PlayTeam[]>((out, t) => withPlayed(out, t.characterIds.map(ownKey), t.at, t.only?.map(ownKey)), []);
+
 /** The list without this composition, or (`only`) with the mark taken off for those members: the others stay counted
  *  (a whole-team mark becomes a mark for the rest), and the last one out removes the entry. */
 export function withoutPlayed(teams: readonly PlayTeam[], characterIds: ReadonlyArray<string | null>, only?: readonly string[]): PlayTeam[] {

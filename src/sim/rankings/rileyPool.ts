@@ -15,7 +15,7 @@
  * It imports nothing of his: the controller binds his solver and model (`bindEngine`) once they have loaded, so the
  * controller can bring workers up while his modules are still loading (a `mine` visit, `solvesAhead`).
  */
-import { reloadOnce, workerWouldNotLoad } from "../perf/chunkReload";
+import { ifCalledOff, reloadOnce, workerWouldNotLoad } from "../perf/chunkReload";
 import { dropUnkept, keepInLine } from "./solveQueue";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -120,7 +120,8 @@ function listen(w: Worker): void {
     const job = busy.get(w);
     e.preventDefault();
     if (workerWouldNotLoad(e)) {
-      if (!reloadOnce()) retire(w);
+      if (reloadOnce()) ifCalledOff(() => retire(w));
+      else retire(w);
       return;
     }
     if (!job) return;

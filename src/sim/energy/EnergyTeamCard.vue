@@ -72,7 +72,7 @@
           :to="buildTeamLinkOf(view.characterIds, { savedTeamId, only: c.characterId })"
           class="plus-btn en-member__regear"
           :data-test-energy-regear="c.characterId"
-          >Re-gear {{ nameOf(c.characterId) }}</RouterLink
+          >{{ bare.has(c.characterId) ? "Gear" : "Re-gear" }} {{ nameOf(c.characterId) }}</RouterLink
         >
         <!-- a kit whose own team buffs grow with Energy Regen past the need: "ok" on the Liberation is not the whole story -->
         <p v-if="ceilings.get(c.characterId)?.below" class="en-member__ceiling" :data-test-energy-buff-ceiling="c.characterId">{{ ceilings.get(c.characterId)!.text }}</p>
@@ -126,6 +126,8 @@ const stateKind = computed(() => {
 /** a team the player saved opens Build my team on itself; any other on its three */
 const savedTeamId = computed(() => (props.view.source === "saved" ? props.view.id : null));
 const offLines = computed(() => wornOffLines(props.view.energy?.members));
+/** who wears no echo: nothing to re-gear yet, as My account words it (account/ownUpgrades.ts) */
+const bare = computed(() => new Set((props.view.energy?.members ?? []).filter((m) => m.off?.some((o) => o.what === "echoes")).map((m) => memberIdOf(m, props.view.characterIds))));
 const OTHERS: TeamLinkId[] = ["energy", "rankings", "timeline", "buffs", "endgame"];
 const mainId = computed(() => {
   const m = props.view.energy?.members.find((x) => x.mainDps);

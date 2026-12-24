@@ -34,7 +34,7 @@ describe("Tier list and Roster value beside /rankings (second check)", () => {
 });
 
 describe("Roster value: ticks naming a resonator his roster no longer has (second check)", () => {
-  it("a name his engine dropped is neither ticked nor a pull to try, in an old list or in the kept one", () => {
+  it("a name wuwa_calc dropped is neither ticked nor a pull to try, in an old list or in the kept one", () => {
     cy.viewport(1280, 900);
     cy.visit("/");
     cy.importCharacterData(configOptimizer);

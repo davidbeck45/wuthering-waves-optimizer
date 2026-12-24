@@ -84,15 +84,14 @@ export function nextStepOf({ rows, check, items, rankingReady, planRunning, ener
   const regear = sortOwnRows(rows, investBy).find((v) => v.row.kind === "echoes" && v.scope === investBy && v.value != null && v.value > 0) ?? sortOwnRows(rows, investBy).find((v) => v.row.kind === "echoes" && (v.value ?? 0) > 0);
   if (regear) {
     const { row, value, scope } = regear;
-    const who = characterShortName(row.characterId!);
     return {
       kind: "echoes",
       characterId: row.characterId,
-      title: `Re-gear ${who}`,
+      title: row.link.label, // "Gear" for someone without echoes
       text: row.team ? `Better echoes you already own, for ${teamTitle(row.team.teamName)}` : "Better echoes you already own",
       gain: { text: fmtSignedPct(value), of: scope === "team" ? "team damage" : "own damage" },
       to: row.link.to,
-      button: `Re-gear ${who}`,
+      button: row.link.label,
     };
   }
   if (energyBusy) return { ...none, kind: "wait", title: "Your next step", text: "Checking your teams' Energy Regen" };

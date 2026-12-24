@@ -37,7 +37,7 @@
         </label>
       </template>
     </SectionHead>
-    <div class="plan-towers grid gap-3 lg:grid-cols-3 items-start">
+    <div class="plan-towers grid gap-3 items-start">
       <div v-for="t in season.towers" :key="t.id" class="plus-card plan-tower" :data-test-toa-plan-tower="t.id">
         <div class="flex flex-col gap-2">
           <h3 class="plan-h3 flex items-center gap-2">
@@ -262,11 +262,12 @@ a.plan-team {
     padding: 0.75rem;
   }
 }
-/* beside the docked assistant (shell/askDock.ts) the page is 420 px narrower: three towers a row left a team's name about 90 px, and it
-   broke inside a word ("Aeme / ath") */
-@media (max-width: 1919.98px) {
-  html.wt-ai-docked .plan-towers {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+/* as many towers a row as have room for a team's name at the text size of the reader: three from 1024 px on left it about
+   60 px there, and beside the docked assistant (shell/askDock.ts) 90, and it broke inside a word ("Aeme / ath"). Below
+   that they stay under each other: two and a hole put the names on two and three lines */
+@media (min-width: 1024px) {
+  .plan-towers {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
   }
 }
 .plan-folds {

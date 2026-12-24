@@ -1,5 +1,5 @@
 // Wuthering Tools+ (batch 36): Team rankings left while it still works the teams out. The last draw came while the page was
-// away, where every box measures 0 px: his scroll window drew the last forty teams alone, the best ones missing and
+// away, where every box measures 0 px: Riley's scroll window drew the last forty teams alone, the best ones missing and
 // nothing said, and the table was folded as on a tablet (rankings/controller.ts `route`, `runPasses`)
 
 import { configOptimizer } from "./calculator/data/Cartethyia/data";
@@ -16,7 +16,7 @@ describe("Team rankings left early", () => {
           win.localStorage.setItem("inventory", configOptimizer.data.inventory);
         },
       });
-      // his table is up, still empty: the teams are being worked out
+      // Riley's table is up, still empty: the teams are being worked out
       cy.get(".skittle-root .tgrid", { timeout: 120000 }).should("exist");
       cy.window().then((win) => {
         const app = [...win.document.querySelectorAll("*")].map((e) => (e as unknown as { __vue_app__?: { config: { globalProperties: { $router: { push(to: string): void } } } } }).__vue_app__).find(Boolean)!;
@@ -39,7 +39,7 @@ describe("Team rankings left early", () => {
       cy.get("#teamCount").should(($c) => {
         const n = parseInt($c.text().replace(/,/g, ""));
         const $g = $c.closest("main").find(".tgrid");
-        // every team listed is drawn, or stands in the room his scroll window keeps under the drawn ones
+        // every team listed is drawn, or stands in the room Riley's scroll window keeps under the drawn ones
         const drawn = $g.find(".trow[data-team]").length, room = [...$g.find(".vspace")].reduce((a, v) => a + v.getBoundingClientRect().height, 0);
         expect(drawn + room / 20, `${drawn} drawn, ${room} px kept, of ${n}`).to.be.at.least(n * 0.98);
       });

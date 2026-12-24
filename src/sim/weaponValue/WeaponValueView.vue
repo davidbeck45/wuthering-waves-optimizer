@@ -282,6 +282,7 @@ import { fmtEarlier } from "../display/format";
 import { OWN_ENGINE, SCORE_AGAIN, TRY_AGAIN } from "../display/terms";
 import { useSavedNote } from "../persist/useSavedNote";
 import { onAccountAdopted } from "../storage/crossTabSync";
+import { sameKit } from "../rankings/rileyNames";
 import { PREFS_KEY, at, axisOf, axisTicks, barModel, emptyKpi, filterCounts, kpisOf, listBars, pctFine, readPrefs, unscored, type FilterKey, type Scope, type SortKey, type WeaponPrefs } from "./weaponValueView";
 import { scrollBehavior } from "../a11y/shellA11y"; // smooth unless the system asks for less motion
 import { useModalSheet } from "../a11y/modalSheet";
@@ -423,12 +424,12 @@ function toCalculator(id: string): void {
 // <name>" — run on /weapons itself that only changes the query, so it is read from the route, once per id)
 let focused: string | null = null;
 watch(
-  [() => (typeof route.query.focus === "string" ? route.query.focus : null), () => rows.value.some((r) => r.id === route.query.focus)],
-  ([focus, ready]) => {
-    if (!focus || focused === focus || !ready) return;
+  [() => (typeof route.query.focus === "string" ? route.query.focus : null), () => rows.value.find((r) => r.id === route.query.focus) ?? rows.value.find((r) => sameKit(r.id, String(route.query.focus)))],
+  ([focus, row]) => {
+    if (!focus || focused === focus || !row) return;
     focused = focus;
     prefs.tab = "signatures";
-    showRow(focus);
+    showRow(row.id);
   },
   { immediate: true },
 );

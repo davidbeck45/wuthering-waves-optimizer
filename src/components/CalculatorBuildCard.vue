@@ -200,6 +200,7 @@
 
 <script setup lang="ts">
 import { characterDisplayName, setDisplayName, weaponDisplayName } from "../i18n/displayNames";
+import { roverName } from "../sim/display/names"; // Wuthering Tools+
 import { echoStatText } from "../i18n/ui/labels";
 import { useUiText } from "../i18n/ui";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
@@ -794,7 +795,7 @@ const cardView = computed<BuildCardView>(() => {
     .filter((credit): credit is string => Boolean(credit));
   return {
     characterId: props.character,
-    name: characterBasic.value?.name ? characterDisplayName(props.character, characterBasic.value.name) : null,
+    name: characterBasic.value?.name ? characterDisplayName(props.character, roverName(props.character) ?? characterBasic.value.name) : null, // Wuthering Tools+: roverName
     rarity: Number(characterBasic.value?.rarity) || 0,
     level: props.characterLevel,
     element: characterBasic.value?.element ?? null,

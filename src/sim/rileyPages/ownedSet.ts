@@ -11,7 +11,7 @@
 //     owned who is unticked is a what-if of this visit: ticked again when the page is next opened.
 //  4. Riley's page keeps every tick in localStorage `wuwa.owned.v1`. Plus writes it on each open (the account's set and
 //     the tries) and reads it once, where no tries were ever kept: ticks from before 2026-12-24 or an older backup.
-//  5. His "Reset Account" still does what he wrote (his free resonators and Verina, his key removed) and ends the tries;
+//  5. Riley's "Reset Account" still does what it did (the free resonators and Verina, the key removed) and ends the tries;
 //     the next open is the account's set again.
 
 /** Riley's `Rarity` const enum (engine/stats.ts), the number the loadout carries; rankings/rileyNames.ts has the rest. */
@@ -35,7 +35,7 @@ export function accountOwnedSet(roster: RosterMember[], entries: Record<string, 
 export type OwnedSource =
   /** the account's set, with the names tried beside it and the owned ones left out for this visit */
   | { kind: "account"; owned: number; tries: string[]; out: string[] }
-  /** his Reset Account was pressed: his default is on screen until the next open */
+  /** Riley's Reset Account was pressed: its default is on screen until the next open */
   | { kind: "reset" }
   /** no account: his default (or his saved ticks) stand */
   | { kind: "none" };
@@ -49,7 +49,7 @@ export function triesOnOpen(account: readonly string[], kept: string[] | null, t
   return [...new Set(names)].filter((n) => !account.includes(n)).sort();
 }
 
-/** The list for his `wuwa.owned.v1`. */
+/** The list for Riley's `wuwa.owned.v1`. */
 export function ticksFor(account: readonly string[], tries: readonly string[], out: readonly string[]): string[] {
   return [...new Set([...account.filter((n) => !out.includes(n)), ...tries])].sort();
 }
@@ -73,7 +73,7 @@ export function ownedLine(source: OwnedSource, idle = 0): string {
   if (source.kind === "none") {
     return "Riley's default roster is ticked (the free resonators and Verina). Set up your resonators in the calculator and this page ticks yours.";
   }
-  if (source.kind === "reset") return "Riley's default roster is ticked (Reset Account). Yours is back when you open this page again.";
+  if (source.kind === "reset") return "Riley's default roster is ticked (Reset account). Yours is back when you open this page again.";
   const { owned, tries, out } = source;
   const line = `Your account's ${owned} resonators${idle ? `, ${idle} of them not set up` : ""}${tries.length ? `, and ${tries.length} you are trying: ${someNames(tries)}` : ""}.`;
   if (out.length) return `${line} Left out for this visit: ${someNames(out)}.`;

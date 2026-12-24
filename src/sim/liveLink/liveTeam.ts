@@ -53,7 +53,7 @@ export interface LiveEngine {
 }
 
 export interface Figure {
-  /** his key of the variant played: another one is another rotation */
+  /** wuwa_calc's key of the variant played: another one is another rotation */
   teamKey: string;
   row: WornRow;
 }

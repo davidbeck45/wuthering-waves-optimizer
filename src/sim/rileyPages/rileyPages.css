@@ -2,23 +2,23 @@
    through the scoped skittle.css (`.skittle-root .valuepage …`); skittle-theme.css is /rankings' theme on top. This
    sheet undoes the /rankings-only parts of that theme for these two pages and lays them out on a phone. */
 
-/* his boxes (Settings, README, Matrix) stay in the page and off the screen: the page's own controls press his
+/* Riley's boxes (Settings, README, Matrix) stay in the page and off the screen: the page's own controls press Riley's
    (RileyPageHost.vue), and what the boxes say is under "How this is worked out". An error leaves for the top layer */
 .skittle-root.wt-riley-pages .tcside { display: none !important; }
 /* the loading box: the page's header says it with its count (RileyPageHost.vue). An error still shows in it */
 .skittle-root.wt-riley-pages #loading:not(:has(.loading-error:not([hidden]))) { display: none !important; }
-/* his column gone, the table takes the page's width, both edges where the header's are */
+/* Riley's column gone, the table takes the page's width, both edges where the header's are */
 @media (min-width: 768px) {
   .skittle-root.wt-riley-pages .tclayout { display: block; width: 100% !important; }
   .skittle-root.wt-riley-pages .tclayout::before { display: none; }
   .skittle-root.wt-riley-pages :is(.tcbody, .tcwrap, .tgrid) { width: 100% !important; max-width: none !important; margin-inline: 0; }
   .skittle-root.wt-riley-pages .summary-label { padding-block: 0 6px; }
-  /* Tier list: the three blocks share the width (his sheet caps each at three portraits, against the right edge) */
+  /* Tier list: the three blocks share the width (Riley's sheet caps each at three portraits, against the right edge) */
   .skittle-root.wt-riley-tierlist .tgrid { grid-template-columns: var(--tiercol) 6px minmax(0, 1fr) var(--rolegap) minmax(0, 1fr) var(--rolegap) minmax(0, 1fr) !important; }
   /* Roster value: each half of the table under its answer (RosterAnswer.vue has the same gap) */
   .skittle-root.wt-riley-value .tgrid { grid-template-columns: max-content minmax(0, 1fr) max-content max-content minmax(0, 1fr) max-content !important; }
 }
-/* while a new setting is worked out the last table is faded (RileyPageHost.vue `.is-working`), not blurred as on his site */
+/* while a new setting is worked out the last table is faded (RileyPageHost.vue `.is-working`), not blurred as on Riley's site */
 .skittle-root.wt-riley-pages .tcwrap { filter: none !important; }
 /* Roster value: a row's name and figure on the tick's line, not at the top of its 44 px */
 .skittle-root.wt-riley-value .trow:not(.thead) > .sec > .c { align-content: center; align-items: center; }

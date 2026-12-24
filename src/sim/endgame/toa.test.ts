@@ -664,12 +664,12 @@ describe("crests", () => {
     expect(teamSignature(["Lynae", "Aemeath", "Mornye"])).toBe("Aemeath+Lynae+Mornye");
   });
 
-  // his list goes by the female key; every import writes the key the account plays. A male Rover's team was then none of
+  // wuwa_calc's list goes by the female key; every import writes the key the account plays. A male Rover's team was then none of
   // the "saved teams timed", and a clear logged for it was kept under the engine's key and read under the other
   it("knows a team with a Rover in either form, by the key a clear was always kept under", () => {
-    const his = "Cartethyia+Ciaccona+RoverAeroFemale";
-    expect(teamSignature(["Cartethyia", "RoverAeroMale", "Ciaccona"])).toBe(his);
-    expect(teamSignature(["Cartethyia", "RoverAeroFemale", "Ciaccona"])).toBe(his);
+    const listKey = "Cartethyia+Ciaccona+RoverAeroFemale";
+    expect(teamSignature(["Cartethyia", "RoverAeroMale", "Ciaccona"])).toBe(listKey);
+    expect(teamSignature(["Cartethyia", "RoverAeroFemale", "Ciaccona"])).toBe(listKey);
     expect(teamSignature(["Roverelectromale"])).toBe("Roverelectrofemale");
     expect(teamSignature(["YangyangXuanling", "LuukHerssen", "XiangliYao"])).toBe("LuukHerssen+XiangliYao+YangyangXuanling");
   });

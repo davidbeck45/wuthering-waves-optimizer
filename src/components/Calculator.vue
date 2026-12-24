@@ -28,7 +28,7 @@
       v-if="isLiveResultBarEnabled"
       :character="character"
       :character-rarity="chosenChar.value?.basic?.rarity"
-      :character-name="character ? characterDisplayName(character, chosenChar.value?.basic?.name) : undefined"
+      :character-name="character ? characterDisplayName(character, roverName(character) ?? chosenChar.value?.basic?.name) : undefined"
       :character-level="characterLevel"
       :element="chosenChar?.value?.basic?.element"
       :weapon-type="weaponType"
@@ -136,7 +136,7 @@
           v-else-if="character"
           :key="characterBuildKey"
           :character="character"
-          :character-name="character ? characterDisplayName(character, chosenChar.value?.basic?.name) : undefined"
+          :character-name="character ? characterDisplayName(character, roverName(character) ?? chosenChar.value?.basic?.name) : undefined"
           :weapon-type="weaponType"
           :signature-weapon="chosenChar.value?.basic?.signatureWeapon"
           :suggested-weapons="chosenChar.value?.basic?.suggestedWeapons"
@@ -621,6 +621,7 @@ import {
 } from "../calculator/optimizerRunSnapshot";
 import { displayPercentage, displayInt } from "../utils/numbers";
 import { characterDisplayName } from "../i18n/displayNames";
+import { roverName } from "../sim/display/names"; // Wuthering Tools+: the Aero and Electro forms' own data say "RoverAeroFemale", for the male one too
 
 export default defineComponent({
   name: "Calculator",
@@ -2189,6 +2190,7 @@ export default defineComponent({
 
     return {
       characterDisplayName,
+      roverName, // Wuthering Tools+
       allDamages,
       buildStatValues,
       liveResultBarBuildStatValues,

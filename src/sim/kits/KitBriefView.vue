@@ -459,7 +459,7 @@ import {
 } from "./kits";
 import briefsUrl from "./data/kits.json?url"; // the file's address, not its contents: fetched below, with this page
 import { BriefsError, KIT_INDEX_ENTRIES, loadKits } from "./load";
-import { reloadOnce } from "../perf/chunkReload";
+import { ifCalledOff, reloadOnce } from "../perf/chunkReload";
 import { leadLoadout, missingText, nextText, onAccountOf, ownedText, pulledText, teamBasisText, type AccountSide, type RankedTeam } from "./onAccount";
 import type { SkillInput } from "./skillOrder";
 import "./kits.css";
@@ -506,8 +506,9 @@ async function load(): Promise<void> {
   } catch (err) {
     // a tab older than the site asks for a file the new build no longer has: one guarded reload fetches the new page
     // (as a lost chunk does, perf/chunkReload.ts); a dropped connection stays here, where Try again fetches it again
-    if (err instanceof BriefsError && err.kind === "stale" && reloadOnce()) return;
-    state.value = "failed";
+    const failed = (): void => void (state.value = "failed");
+    if (err instanceof BriefsError && err.kind === "stale" && reloadOnce()) ifCalledOff(failed);
+    else failed();
   }
 }
 const kit = computed(() => (file.value && entry.value ? file.value.kits[entry.value.name] ?? null : null));

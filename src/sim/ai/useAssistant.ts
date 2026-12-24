@@ -19,6 +19,7 @@ import type { PageContext } from "./prompt";
 import { attachmentJson, attachmentText, cleanTitle, type AttachmentInfo } from "./attachments";
 import { useAiSettings, type AiFeature } from "./aiSettings";
 import { AI_CHAT_STORAGE, canContinue, clearConversation, loadConversation, saveConversation, type Conversation } from "./conversationStore";
+import { ifCalledOff, reloadUnderWay } from "../perf/chunkReload";
 import { sumUsage, type UsageTotals } from "./pricing";
 import type { ToolStatus } from "./ui/toolSummary";
 
@@ -126,6 +127,19 @@ function storedChatExists(): boolean {
     return Boolean(sessionStorage.getItem(AI_CHAT_STORAGE));
   } catch {
     return false;
+  }
+}
+
+/** A question Ask could not work on because its own code would not load. A tab from before a deploy fetches that code at
+ *  the first question, and the reload that gets the new one (perf/chunkReload.ts) took the question with it: kept in this
+ *  tab until the code is there. Words only: a question with a page's numbers attached is asked again from that page. */
+const QUESTION_KEY = "wtplus:ai:question";
+function keepQuestion(text: string | null): void {
+  try {
+    if (text) sessionStorage.setItem(QUESTION_KEY, text);
+    else sessionStorage.removeItem(QUESTION_KEY);
+  } catch {
+    // no storage: then no reload by itself either
   }
 }
 
@@ -291,6 +305,7 @@ async function run(job: QueuedAsk | null): Promise<void> {
       },
     };
     loading = false;
+    keepQuestion(null);
     const out = job ? await rt.askInConversation(conv, job.content, options) : await rt.continueConversation(conv, options);
     if (generation !== chatGeneration) return; // "new chat" while this answer ran: it belongs to the chat that was cleared
     conversation.value = out.conversation;
@@ -303,12 +318,15 @@ async function run(job: QueuedAsk | null): Promise<void> {
     }
   } catch (error) {
     if (generation !== chatGeneration) return;
+    if (loading && job && typeof job.content === "string" && !signal.aborted) keepQuestion(job.display.text);
+    if (loading && reloadUnderWay()) await new Promise<void>((resolve) => ifCalledOff(resolve)); // the page is about to go: nothing to say on it
+    if (generation !== chatGeneration) return;
     const rt = await runtimeLoader().catch(() => null);
     const loadFailed: AiError = { kind: "connection", message: "Couldn't load the assistant. Check your connection and try again.", retryable: true, status: null, requestId: null, detail: null };
     let described: AiError = rt ? rt.describeError(error, null) : loadFailed;
     if (loading && described.kind === "unknown") described = { ...loadFailed, detail: described.detail }; // a chunk that didn't load
     state.notice = described.kind === "aborted" ? { kind: "stopped", canContinue: false } : { kind: "error", error: described, canContinue: false };
-    if (job && described.kind === "aborted" && typeof job.content === "string" && !state.draft.trim()) state.draft = job.display.text;
+    if (job && (loading || described.kind === "aborted") && typeof job.content === "string" && !state.draft.trim()) state.draft = job.display.text;
   } finally {
     state.busy = false;
     state.live = null;
@@ -371,6 +389,22 @@ function reopen(): void {
   ensureConversationLoaded();
   state.open = true;
   state.collapsed = false;
+}
+
+/** After a reload: the question whose code would not load is back in the box, not sent (an answer costs the player's own
+ *  money). False without one. */
+function takeBackQuestion(): boolean {
+  let kept: string | null;
+  try {
+    kept = sessionStorage.getItem(QUESTION_KEY);
+  } catch {
+    return false;
+  }
+  if (!kept) return false;
+  keepQuestion(null);
+  state.draft ||= kept;
+  open();
+  return true;
 }
 
 function close(): void {
@@ -439,6 +473,7 @@ function continueAnswer(): void {
 function newChat(): void {
   chatGeneration += 1;
   if (state.busy) stop();
+  keepQuestion(null);
   clearConversation();
   conversation.value = null;
   conversationLoaded = true;
@@ -490,6 +525,7 @@ export function useAssistant() {
     toolMs,
     open,
     reopen,
+    takeBackQuestion,
     close,
     toggle,
     ask,

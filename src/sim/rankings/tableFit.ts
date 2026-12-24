@@ -6,7 +6,7 @@
 // Weapon columns nobody asked for fold (`wordsShut`): what they say stands on the team's own page too.
 // controller.ts `fitPass` measures the table and does what this says; a phone (under 768 px) has the cards instead.
 
-/** what a heading of his table stands over */
+/** what a heading of Riley's table stands over */
 export type HeadKind = "name" | "personal" | "gear" | "total" | "share" | "way" | "pin";
 export interface Head {
   kind: HeadKind;
@@ -15,7 +15,7 @@ export interface Head {
   word?: boolean;
 }
 export interface TableFit {
-  /** the slots (his 0 to 2) whose Personal column shuts */
+  /** the slots (Riley's 0 to 2) whose Personal column shuts */
   shut: number[];
   /** "view rotation" is its arrow, at the page's right edge */
   arrow: boolean;

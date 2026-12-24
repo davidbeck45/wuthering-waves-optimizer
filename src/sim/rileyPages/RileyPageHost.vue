@@ -277,7 +277,7 @@ onBeforeUnmount(() => {
 .wt-riley-host.is-working > .skittle-root .tcbody {
   opacity: 0.5;
 }
-/* the Board view: his table is hidden, the whole page scrolls */
+/* the Board view: Riley's table is hidden, the whole page scrolls */
 .wt-riley-page--board .wt-riley-host > .skittle-root .tcbody {
   display: none !important;
 }

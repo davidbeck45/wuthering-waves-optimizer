@@ -1,5 +1,7 @@
-// Wuthering Tools+ — Riley31415/wuwa_calc resonator names ⇄ this app's character keys. Dependency-free on purpose:
-// `presets/` and `account/` need `rileyNameOf` on every page, the cast mapper (castMapper.ts) only on /rankings.
+// Wuthering Tools+ — Riley31415/wuwa_calc resonator names ⇄ this app's character keys. Without dependencies on purpose
+// (account/sequence.ts has none either): `presets/` and `account/` need `rileyNameOf` on every page, the cast mapper
+// (castMapper.ts) only on /rankings.
+import { sequenceOf } from "../account/sequence";
 
 /** Riley's resonator name -> app character key, where the two differ */
 export const ALIAS: Record<string, string> = {
@@ -34,9 +36,11 @@ export const sameKit = (a: string, b: string): boolean => a === b || rileyNameOf
 /**
  * The key this account plays a character under. Everything generated from wuwa_calc (the loops, the stock teams) names
  * a Rover by the female key, and an account holds one form: `key` comes back as it is unless the account has only the
- * other gender's record, or has both and only the other one carries a weapon. Anyone but a Rover: `key`.
+ * other gender's record, or has both and the other one counts for more (`countsMore`). Anyone but a Rover: `key`.
  * One rule for every reader that asks "does this account have that character" of a generated key (2026-11-08 hunt,
- * numbers 4: a male Rover read 0 wuwa_calc loops and 0 stock teams where the female form read 3 to 6).
+ * numbers 4: a male Rover read 0 wuwa_calc loops and 0 stock teams where the female form read 3 to 6), and for what
+ * wuwa_calc is told of the account (`standsForKit`). A saved team keeps the form it names where that one is set up
+ * (buildTeam/teamForAccount.ts `ownKeyOf`).
  */
 export function accountKeyOf(key: string, characters: Record<string, any> | null | undefined): string {
   const twin = roverTwinOf(key);
@@ -53,8 +57,24 @@ export function accountKeyOf(key: string, characters: Record<string, any> | null
   }
   if (!other) return key;
   if (!own) return twin;
-  return other.weapon && !own.weapon ? twin : key;
+  return countsMore(other, own) ? twin : key;
 }
+
+/** Of a Rover's two records: the one that is set up (a weapon), then the one with more sequences. */
+function countsMore(a: Record<string, any>, b: Record<string, any>): boolean {
+  if (Boolean(a.weapon) !== Boolean(b.weapon)) return Boolean(a.weapon);
+  const at = (c: Record<string, any>): number => (typeof c.sequence === "number" ? c.sequence : sequenceOf(c)); // an AccountCharacter has it read
+  return at(a) > at(b);
+}
+
+/**
+ * Whether this record is the one its resonator's figures are worked out on. wuwa_calc has one Rover per element, and the
+ * account is told it by that one name (sequence and weapon, substats, sets): with both forms held, whichever the store
+ * lists last used to win, so opening the other form once in the calculator, without a weapon, gave every team of that
+ * Rover other figures (batch 36: 1,995,772 to 2,032,254, "S6R1" with a sword nobody holds).
+ */
+export const standsForKit = (key: string, characters: Record<string, any> | null | undefined): boolean =>
+  !roverTwinOf(key) || accountKeyOf(appKeyOf(rileyNameOf(key)), characters) === key;
 
 function isMaleForm(key: string): boolean {
   return /male$/i.test(key) && !/female$/i.test(key);

@@ -122,6 +122,7 @@ export const STORAGE_RULES: readonly StorageRule[] = [
   { key: "echoScanner.guideSeen", area: "local", fate: "stays", backup: "preference", why: "the scanner's guide was seen" },
   { key: "echoScanner.captureCue", area: "local", fate: "stays", backup: "preference", why: "the scanner's capture sound" },
   { key: "wt-classic-ui-session-reported", area: "session", fate: "stays", backup: "marker", why: "a once-per-tab marker" },
+  { key: "wtplus:ai:question", area: "session", fate: "goes", backup: "session", why: "a question Ask could not work on, until its code is there" },
   { key: "wtplus:ai:docked", area: "session", fate: "stays", backup: "session", why: "the Ask panel stands open beside the page in this tab" },
   { key: "wtplus:ai:key", area: "local+session", fate: "stays", backup: "secret", why: "the assistant's API key" },
   { key: "wtplus:ai:settings", area: "local", fate: "stays", backup: "preference", why: "the assistant's model, effort and budget" },
@@ -173,6 +174,7 @@ export const STORAGE_RULES: readonly StorageRule[] = [
   { key: "wtplus:account:deletedAt", area: "local", fate: "stays", backup: "marker", why: "when Delete your data last ran, in any tab: the other tabs drop their own copies when they see it" },
   { key: "wtplus:account:deleteSeen", area: "session", fate: "stays", backup: "session", why: "the last Delete this tab has acted on" },
   { key: "wtplus:chunkReloadAt", area: "session", fate: "stays", backup: "marker", why: "when this tab last reloaded for a new deploy" },
+  { key: "wtplus:chunkAsked", area: "session", fate: "stays", backup: "marker", why: "which files this tab asked for again since that reload" },
   { key: "wtplus:storage:probe", area: "local", fate: "stays", backup: "marker", why: "a scratch key, never left behind" },
 
   // ---- the automatic backups (src/sim/backup/)

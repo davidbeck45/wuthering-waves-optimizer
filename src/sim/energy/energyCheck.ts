@@ -1,7 +1,7 @@
 // Wuthering Tools+ — the energy check's engine side: measure a composition (three app characters) with Riley's engine at
 // the player's own account, through whichever seam front door is handed in — `rileyClient()` in the browser (the solver
 // worker), `rileyHeadless()` on the CLI and in tests. Every loadout variant of the composition his list has is solved at
-// `mine` and run on the gear worn (`wornOf`), the one the player plays (`wornBestOf`) is run traced on it, and the run is reduced to `TeamEnergy` (energyNeed.ts). Teams his list doesn't
+// `mine` and run on the gear worn (`wornOf`), the one the player plays (`wornBestOf`) is run traced on it, and the run is reduced to `TeamEnergy` (energyNeed.ts). Teams its list doesn't
 // have, teams with an unreleased member and teams with no build at the account's state come back as `notMeasured`
 // with a reason — never a fallback formula (the community outro rule is licence-encumbered; a guess is worse than
 // "not measured"). Also: the "have" per team slot (the build the team really runs) and the account-wide summaries.
@@ -9,7 +9,7 @@ import type { MineSolve, RileyAccount, RileyPick, RileyTeamInfo, RunError, RunLi
 import { ENGINE_REFUSED, wornBestOf } from "../engine/rileyRun";
 import { allCharactersList } from "../../characters/characters";
 import { rileyNameOf } from "../rankings/castMapper";
-import { accountKeyOf } from "../rankings/rileyNames";
+import { ownKeyOf } from "../buildTeam/teamForAccount";
 import { resolveTeamBuilds } from "../teamContext/resolveTeam";
 import { menuEnergyRegen } from "./energyHave";
 import { checkOf, compositionKey, OVERCAP_FLAG, overcapWeight, teamEnergyOf, type EnergyCheck, type MemberEnergy, type TeamEnergy } from "./energyNeed";
@@ -106,7 +106,7 @@ export async function teamHaves(team: { characterIds: Array<string | null>; buil
   // a team saved with the other form of a Rover reads the form the account plays: wuwa_calc runs that build for it
   const out: SlotHave[] = [];
   for (const id of ids) {
-    const own = accountKeyOf(id, resolved);
+    const own = ownKeyOf(id, resolved);
     out.push({ characterId: id, have: await menuEnergyRegen(own, resolved, inventoryEchoes).catch(() => null), buildName: names.get(own) ?? null });
   }
   return out;

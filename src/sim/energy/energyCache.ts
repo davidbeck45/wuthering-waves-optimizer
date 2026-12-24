@@ -1,6 +1,6 @@
 // Wuthering Tools+ — the energy check's measurements kept across visits: localStorage `wtplus:energy:v1`, one entry per
 // composition keyed by the engine commit + the account (sequences, weapons, ranks: `accountKeyOf`), its "My build" rolls
-// and the gear worn (`wornAccountKey`) + the three characters. His team keys are slots in his list and move with his commits, so the commit is part
+// and the gear worn (`wornAccountKey`) + the three characters. wuwa_calc's team keys are slots in its list and move with its commits, so the commit is part
 // of every key and entries of another commit are dropped on save. A failure ("error") is never kept; "not one of his
 // compositions" and "no build at this state" are, being as deterministic as a measurement. Each entry is ~1.7 KB; the
 // store keeps the most recently used ENERGY_CACHE_LIMIT (a full scan of a big account is ~190 compositions).

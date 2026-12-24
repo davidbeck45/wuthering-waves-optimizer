@@ -8,7 +8,7 @@ import { computed, effectScope, reactive, ref, watch, type ComputedRef, type Eff
 import { storeToRefs } from "pinia";
 import { useCharacterStore } from "../../stores/character";
 import { accountKeyOf } from "../rankings/rileyNames";
-import { teamsForAccount } from "../buildTeam/teamForAccount";
+import { ownKeyOf, teamsForAccount } from "../buildTeam/teamForAccount";
 import { useInventoryStore } from "../../stores/inventory";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
 import { createRileyClient, rileyClient, type RileyClient } from "../engine/rileyClient";
@@ -37,7 +37,7 @@ import {
 import { menuEnergyRegen } from "./energyHave";
 import { savedTeamFor } from "../teamLinks/teamRef";
 import { compositionKey, type TeamEnergy } from "./energyNeed";
-import { countsFor, isPlayed as isPlayedIn, isPlayedWhole as isPlayedWholeIn, loadPlayTeams, PLAY_TEAMS_KEY, savePlayTeams, withoutPlayed, withPlayed, type PlayTeam } from "./energyPlay";
+import { countsFor, isPlayed as isPlayedIn, isPlayedWhole as isPlayedWholeIn, loadPlayTeams, PLAY_TEAMS_KEY, playTeamsFor, savePlayTeams, withoutPlayed, withPlayed, type PlayTeam } from "./energyPlay";
 import { teamLabel } from "../display/names";
 
 export type MeasureState = { status: "loading" } | { status: "error"; message: string } | TeamMeasure;
@@ -245,11 +245,12 @@ function createEnergyNeeds(scope: EffectScope): EnergyNeeds {
   }
 
   // ---- teams I play (energyPlay.ts): measured at the active builds, as any composition the page checks
-  const playTeams = ref<PlayTeam[]>(loadPlayTeams());
+  const marked = ref<PlayTeam[]>(loadPlayTeams());
+  const playTeams = computed(() => playTeamsFor(marked.value, (id) => ownKeyOf(id, characters.value)));
   // another tab marked or removed one: the same list here (the needs follow through `needsEpoch`)
   if (typeof window !== "undefined") {
     window.addEventListener("storage", (event) => {
-      if (event.key === PLAY_TEAMS_KEY || event.key === null) playTeams.value = loadPlayTeams();
+      if (event.key === PLAY_TEAMS_KEY || event.key === null) marked.value = loadPlayTeams();
     });
   }
   const played = computed(() => playTeams.value.filter((t) => !savedKeys.value.has(compositionKey(t.characterIds))));
@@ -262,7 +263,7 @@ function createEnergyNeeds(scope: EffectScope): EnergyNeeds {
   function markPlayed(characterIds: ReadonlyArray<string | null>, options: { only?: readonly string[] } = {}): boolean {
     const next = withPlayed(playTeams.value, characterIds, Date.now(), options.only);
     if (sameList(next, playTeams.value)) return true;
-    playTeams.value = next;
+    marked.value = next;
     const kept = savePlayTeams(next);
     void measure(characterIds);
     return kept;
@@ -270,7 +271,7 @@ function createEnergyNeeds(scope: EffectScope): EnergyNeeds {
   function unmarkPlayed(characterIds: ReadonlyArray<string | null>, options: { only?: readonly string[] } = {}): boolean {
     const next = withoutPlayed(playTeams.value, characterIds, options.only);
     if (sameList(next, playTeams.value)) return true;
-    playTeams.value = next;
+    marked.value = next;
     return savePlayTeams(next);
   }
 

@@ -228,9 +228,9 @@ describe("Echo Lab: Transducers tab", () => {
       cy.get("[data-test-tdx-best]").then(($b) => {
         cy.get("[data-test-tdx-ranking] h3").should(($h) => expect($h[0].getBoundingClientRect().top - $b[0].getBoundingClientRect().bottom, "best use → ranking").to.be.lessThan(2 * height));
       });
-      cy.get("[data-test-tdx-filters-toggle]").click();
+      cy.get("[data-test-tdx-filters-fold] > summary").click();
       cy.get("[data-test-tdx-filters-fold]").should("have.attr", "open");
-      cy.get("[data-test-tdx-filters-toggle]").should(($s) => expect($s[0].getBoundingClientRect().height).to.be.at.least(43.5));
+      cy.get("[data-test-tdx-filters-fold] > summary").should(($s) => expect($s[0].getBoundingClientRect().height).to.be.at.least(43.5));
       cy.get("[data-test-tdx-row-toggle]").first().click();
       cy.get("[data-test-tdx-row-detail]").should("be.visible");
       cy.document().then((doc) => {

@@ -7,11 +7,12 @@ import { computed, nextTick } from "vue";
 import { createPinia, setActivePinia } from "pinia";
 import runFixture from "../engine/__fixtures__/runLite.json";
 import type { MineSolve, RileyAccount, RunLite } from "../engine/rileyRun";
+import { useCharacterStore } from "../../stores/character";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
 import { captureAccount } from "../backup/backupFile";
 import { restorePlusKeys } from "../backup/plusRestore";
 import { STORAGE_RULES } from "../storage/deleteAccount";
-import { countsFor, encodePlayTeams, isPlayed, isPlayedWhole, loadPlayTeams, parsePlayTeams, PLAY_TEAMS_KEY, savePlayTeams, withoutPlayed, withPlayed } from "./energyPlay";
+import { countsFor, encodePlayTeams, isPlayed, isPlayedWhole, loadPlayTeams, parsePlayTeams, PLAY_TEAMS_KEY, playTeamsFor, savePlayTeams, withoutPlayed, withPlayed } from "./energyPlay";
 
 const engine = vi.hoisted(() => ({ asked: 0 }));
 const IDS = ["Shorekeeper", "Lynae", "Iuno"];
@@ -114,6 +115,23 @@ describe("a mark for some members (only)", () => {
   });
 });
 
+describe("a mark that names the other form of a Rover", () => {
+  const own = (id: string): string => (id === "RoverAeroFemale" ? "RoverAeroMale" : id);
+
+  it("is read under the one the account plays, the members it counts for with it", () => {
+    expect(playTeamsFor([{ characterIds: ["Sigrika", "Mornye", "RoverAeroFemale"], at: 1, only: ["RoverAeroFemale"] }], own)).toEqual([{ characterIds: ["Sigrika", "Mornye", "RoverAeroMale"], at: 1, only: ["RoverAeroMale"] }]);
+  });
+
+  it("one team marked under both forms is one mark, for everyone either was made for", () => {
+    const both = (only?: string[]) => [
+      { characterIds: ["Sigrika", "Mornye", "RoverAeroMale"], at: 1, only: ["Sigrika"] },
+      { characterIds: ["Sigrika", "Mornye", "RoverAeroFemale"], at: 2, ...(only ? { only } : {}) },
+    ];
+    expect(playTeamsFor(both(["RoverAeroFemale"]), own)).toEqual([{ characterIds: ["Sigrika", "Mornye", "RoverAeroMale"], at: 1, only: ["Sigrika", "RoverAeroMale"] }]);
+    expect(playTeamsFor(both(), own)).toEqual([{ characterIds: ["Sigrika", "Mornye", "RoverAeroMale"], at: 1 }]);
+  });
+});
+
 describe("the played teams in a backup and under Delete your data", () => {
   it("a backup carries them, a restore puts them back, and Delete takes them with the account", () => {
     expect(STORAGE_RULES.find((r) => r.key === PLAY_TEAMS_KEY)).toMatchObject({ area: "local", fate: "goes", backup: "account" });
@@ -207,6 +225,23 @@ describe("a played team in the needs", () => {
     await needs.ready();
     expect(needs.isPlayed(["Iuno", "Shorekeeper", "Lynae"])).toBe(true);
     expect(needs.floors.value.size).toBeGreaterThan(0);
+  });
+
+  it("a team marked before the Rover was set up counts for the form that is set up later, and can be unmarked", async () => {
+    savePlayTeams([{ characterIds: ["Cartethyia", "Ciaccona", "RoverAeroFemale"], at: 1 }]);
+    const store = useCharacterStore() as unknown as { characters: Record<string, unknown> };
+    store.characters = {};
+    const needs = await needsOf();
+    await needs.ready();
+    expect(needs.playedTeams.value[0]!.characterIds).toContain("RoverAeroFemale");
+    store.characters = { RoverAeroMale: { weapon: "BloodpactsPledge" } };
+    await nextTick();
+    const team = needs.playedTeams.value[0]!.characterIds;
+    expect(team).toEqual(["Cartethyia", "Ciaccona", "RoverAeroMale"]);
+    expect(needs.isPlayedWhole(team)).toBe(true);
+    needs.unmarkPlayed(team);
+    expect(loadPlayTeams()).toEqual([]);
+    store.characters = {};
   });
 
   it("a saved team still counts, and the same three marked as played add no second team", async () => {

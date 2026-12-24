@@ -30,6 +30,9 @@ export function characterShortName(key: string | null | undefined): string {
   return full.replace(/^Rover (\w+) \((?:Female|Male)\)$/, "$1 Rover").replace(/\s*\((?:Female|Male)\)$/, "").replace(/^Yangyang: /, "");
 }
 
+/** A Rover's short name, for the calculator's title; undefined for everyone else, who has a name of their own there. */
+export const roverName = (key: string | null | undefined): string | undefined => (key && /^rover/i.test(key) ? characterShortName(key) : undefined);
+
 /** What a list of short names sorts by: the Rovers stay together under R, not one each under A, E, H and S. */
 export const characterSortName = (key: string | null | undefined): string => characterShortName(key).replace(/^(\w+) Rover$/, "Rover $1");
 

@@ -1,7 +1,7 @@
 // Wuthering Tools+ — the team last looked at (batch 36). Build my team kept its own ("Last opened", per tab), the cue
 // cards another ("Continue: …", per browser), Teams a third. One now, written wherever a team is open: the team lists
 // put it first, and /rotation and /build-team opened without a team start on it. This tab's own is read first, so two
-// tabs keep two teams; a new tab starts on the browser's last. Kept by its three members (his team keys move with his
+// tabs keep two teams; a new tab starts on the browser's last. Kept by its three members (wuwa_calc's team keys move with its
 // updates, a saved team can be deleted), with the saved team's id beside them.
 import type { RouteLocationNormalizedLoaded, RouteLocationRaw, Router } from "vue-router";
 import { sameTeam, savedTeamFor } from "./teamRef";

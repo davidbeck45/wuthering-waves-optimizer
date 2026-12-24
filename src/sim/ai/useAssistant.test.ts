@@ -202,6 +202,55 @@ describe("useAssistant", () => {
     expect(a.state.notice).toMatchObject({ kind: "error", error: { kind: "connection", retryable: true } });
   });
 
+  describe("a question whose code would not load (a tab from before a deploy)", () => {
+    const KEPT = "wtplus:ai:question";
+    const lost = (): void => setAssistantRuntimeLoader(() => Promise.reject(new TypeError("Failed to fetch dynamically imported module: /assets/assistantRuntime-1.js")));
+    beforeEach(() => useAiSettings().setApiKey(KEY));
+
+    it("is back in the box after the reload, once, and is not sent by itself", async () => {
+      lost();
+      const a = useAssistant();
+      a.state.draft = "Who should I pull for?";
+      a.submitDraft();
+      await settle();
+      expect(a.state.draft, "the page stays: under the error, in the box").toBe("Who should I pull for?");
+      resetAssistantState(); // the page again
+      const fake = install([]);
+      expect(a.takeBackQuestion()).toBe(true);
+      expect(a.state).toMatchObject({ open: true, busy: false, draft: "Who should I pull for?" });
+      expect(fake.calls).toHaveLength(0);
+      resetAssistantState();
+      expect(a.takeBackQuestion()).toBe(false);
+      expect(a.state.open).toBe(false);
+    });
+
+    it("is forgotten once it is asked after all, and by New chat", async () => {
+      lost();
+      const a = useAssistant();
+      a.ask("Who should I pull for?");
+      await settle();
+      expect(sessionStorage.getItem(KEPT)).toBe("Who should I pull for?");
+      install([{ content: [text("A support.")], stop_reason: "end_turn" }]);
+      a.retry();
+      await settle();
+      expect(sessionStorage.getItem(KEPT)).toBeNull();
+      expect(a.state.draft, "Retry sends the words in the box, it does not ask twice").toBe("");
+      lost();
+      a.ask("And after that?");
+      await settle();
+      a.newChat();
+      expect(sessionStorage.getItem(KEPT)).toBeNull();
+    });
+
+    it("is not kept with a page's numbers attached: its words alone would ask about nothing", async () => {
+      lost();
+      const a = useAssistant();
+      a.explain({ title: "Team damage breakdown", data: { total: 1 } });
+      await settle();
+      expect(sessionStorage.getItem(KEPT)).toBeNull();
+    });
+  });
+
   it("an API error leaves a retryable notice; retry re-asks the same question", async () => {
     useAiSettings().setApiKey(KEY);
     const overloaded = new sdk.InternalServerError(529, { type: "error", error: { type: "overloaded_error", message: "Overloaded" } }, "Overloaded", new Headers());

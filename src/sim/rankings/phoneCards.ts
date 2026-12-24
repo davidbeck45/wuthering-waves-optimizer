@@ -10,7 +10,7 @@
 // investment — and, against the player's own account, whether they could field it that way.
 import { appKeyOf } from "./castMapper";
 import { shareText, shareWidth, strengthOf, teamFigureOf, type CompareScale, type RunLike, type TeamMode } from "./compareColumn";
-import { RARITY } from "./rileyNames";
+import { RARITY, standsForKit } from "./rileyNames";
 
 /* ---------------------------------------------------------------- the shapes read off his model */
 
@@ -427,14 +427,10 @@ export function buildStatus(own: OwnLike | null | undefined): { kind: BuildKind;
   return { kind: "none", text: "no build", echoes };
 }
 
-/** The account's characters by Riley's name: both Rover genders are his one form, so the owned one wins. */
+/** The account's characters by wuwa_calc's name: it has one Rover per element, and the form its figures are worked out
+ *  on stands for both (`standsForKit`). */
 export function ownByRileyName<T extends OwnLike & { rileyName: string }>(characters: Record<string, T>): Map<string, T> {
-  const out = new Map<string, T>();
-  for (const c of Object.values(characters)) {
-    const was = out.get(c.rileyName);
-    if (!was || (!was.owned && c.owned) || (was.owned === c.owned && c.sequence > was.sequence)) out.set(c.rileyName, c);
-  }
-  return out;
+  return new Map(Object.entries(characters).flatMap(([key, c]) => (standsForKit(key, characters) ? [[c.rileyName, c] as const] : [])));
 }
 
 /** Initials for a portrait that failed to load ("Aero Rover" → "AR", "Lupa" → "Lu"). */

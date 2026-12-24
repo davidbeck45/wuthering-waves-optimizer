@@ -242,7 +242,7 @@ describe("rotation view", () => {
         const rowKey = el.getAttribute("data-team")!;
         el.dispatchEvent(new MouseEvent("click", { bubbles: true }));
         // the link names the row's three members beside Riley's key: his key is a place in his list and moves with
-        // his updates, and /rotation opens the three when the key names another team by then
+        // Riley's updates, and /rotation opens the three when the key names another team by then
         // and the wuwa_calc commit it was made on (`&e=`, batch 26: rotation/hash.ts)
         const withMembers = new RegExp(`team=${rowKey.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}&e=[0-9a-f]{7,}&chars=[^,&]+,[^,&]+,[^,&]+$`);
         cy.get("#topbar [data-test-team-place='play']", { timeout: 90000 })
@@ -337,7 +337,7 @@ describe("rotation view", () => {
     cy.window().its("scrollY").should("eq", 0);
   });
 
-  it("lists a Rover's stock teams under the Rover the account plays, with his portrait on the opened team", () => {
+  it("lists a Rover's stock teams under the Rover the account plays, with that portrait on the opened team", () => {
     cy.viewport(412, 915);
     // a male Rover of another element than the stock teams': Rover is one resonator, so every Rover team is his
     const maleRover = (win: Window): void => {

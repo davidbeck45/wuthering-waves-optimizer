@@ -2,7 +2,7 @@
 // hand-made stores — the rules every account-first feature relies on.
 import { describe, expect, it } from "vitest";
 import account from "../myRankings/__fixtures__/cartethyiaAccount.json";
-import { accountCharacterOf, accountKeyOf, accountStateOf, rankingsMineHash, rileyAccountEntries, rileyCompactName } from "./accountState";
+import { accountCharacterOf, accountKeyOf, accountStateOf, ownedEchoCount, rankingsMineHash, rileyAccountEntries, rileyCompactName } from "./accountState";
 
 describe("account state", () => {
   it("reads a set-up character off the store", () => {
@@ -41,6 +41,14 @@ describe("account state", () => {
     expect(built.build?.name).toBe("Team build");
     expect(built.build?.echoes).toEqual(["bbb", "Hecate", null, null, null]);
     expect(built.builds).toHaveLength(2);
+  });
+
+  it("counts the inventory without its empty entries, as Echo Lab does; an echo that only lacks its name counts", () => {
+    const empty = { echoId: "a", echo: null, echoSet: null, stat: null, type: null, rank: 5, echoSubStatsType1: null, echoSubStatsValue1: null };
+    expect(ownedEchoCount([{ echoId: "b", echo: "Hecate" }, empty, { ...empty, echoId: "c", echoSet: "Moonlit Clouds" }, { ...empty, echoId: "d", echoSubStatsType1: "CritRate" }])).toBe(3);
+    expect(ownedEchoCount([empty])).toBe(0);
+    expect(ownedEchoCount(undefined)).toBe(0);
+    expect(accountStateOf({}, { echoes: [empty, { echoId: "b", echo: "Hecate" }], equipped: { b: { Lynae: 0 } } }).echoes).toEqual({ total: 1, equipped: 1 });
   });
 
   it("reads the active build's slots off the live record, which its builds[] entry only catches up with on a switch", () => {

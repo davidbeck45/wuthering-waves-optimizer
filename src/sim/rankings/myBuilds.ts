@@ -3,7 +3,7 @@
 // customSubstats). Pure: the character store's builds + the inventory in, one roll list per
 // resonator out; the rankings controller registers them on the page and in its solver workers.
 import { resolveCharacterEchoes } from "../../calculator/buildCharacterContext";
-import { rileyNameOf } from "./castMapper";
+import { rileyNameOf, standsForKit } from "./rileyNames";
 
 /** app substat keys -> wuwa_calc `Substat` names (Healing Bonus has no counterpart there) */
 const KIND: Record<string, string> = {
@@ -52,6 +52,7 @@ export function textKey(text: string): string {
 export function buildRollsOf(characters: Record<string, Record<string, unknown>>, inventoryEchoes: Array<Record<string, unknown>>): BuildRolls[] {
   const out: BuildRolls[] = [];
   for (const [characterKey, data] of Object.entries(characters ?? {})) {
+    if (!standsForKit(characterKey, characters)) continue;
     const resolved = resolveCharacterEchoes(data?.echoes as Record<string, unknown> | undefined, inventoryEchoes ?? []);
     const rolls: BuildRoll[] = [];
     let echoes = 0;
