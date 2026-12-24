@@ -275,12 +275,12 @@ button.en-row:focus-visible {
   align-items: center;
   gap: 0.4rem;
 }
+/* whole on a phone too: the end of the line is what says the weapon is a stand-in */
 .en-row__gear {
   font-size: var(--plus-fs-micro);
+  line-height: 1.4;
   color: var(--en-ink-2);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .en-row__caret {
   width: 1rem;

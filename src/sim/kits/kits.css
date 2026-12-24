@@ -854,6 +854,7 @@
   vertical-align: -0.12em;
 }
 .kit-glance__ok {
+  margin-inline-start: 0.25em;
   color: var(--wt-text-su, oklch(var(--su)));
 }
 .kit-glance__yours {
