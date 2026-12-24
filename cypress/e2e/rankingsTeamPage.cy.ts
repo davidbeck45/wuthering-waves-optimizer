@@ -39,5 +39,16 @@ describe("a team open on Team rankings", () => {
       expect(mid(".wt-import__opt"), "and the tick").to.be.closeTo(mid("#backLink"), 4);
     });
   });
-  // more
+  it("opened by a key it takes the focus, and the next stop is its own tools; a mouse leaves the focus alone", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/rankings#tc=s6r5");
+    cy.get(".skittle-root .tgrid .trow[data-team] .gotodetail", { timeout: 180000 }).first().should("have.attr", "role", "link").focus();
+    cy.press("Enter");
+    cy.get(".wt-strip-host", { timeout: 60000 }).should("have.focus").and("have.attr", "aria-label").and("match", /^.+, .+, .+: Team rankings$/);
+    cy.get("#topbar [data-test-team-place='play']").should("be.visible");
+    cy.press("Tab");
+    cy.get("#topbar [data-test-team-place='play']").should("have.focus");
+    openTeam(1440, 900);
+    cy.get(".wt-strip-host").should("not.have.focus");
+  });
 });

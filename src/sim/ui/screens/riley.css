@@ -172,6 +172,16 @@
   display: none;
 }
 
+/* a team opened by a key: the three members' strip has the focus (rankings/controller.ts `focusTeam`) */
+.skittle-root .topbar .wt-strip-host:focus {
+  outline: none;
+}
+.skittle-root .topbar .wt-strip-host:focus-visible {
+  outline: 2px solid oklch(var(--p));
+  outline-offset: 4px;
+  border-radius: var(--plus-r-control);
+}
+
 /* a team open from 768 px: Back, the gear and the rotation log started at three places (x 90, 234 and 148, the log's moving
    with its tab) under a title at x 88. All start where the title does */
 @media (min-width: 768px) {

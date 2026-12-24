@@ -1753,6 +1753,7 @@ async function reopenDetail(key: string): Promise<void> {
 
 /** Navigate to a team's detail page through vue-router (a real history entry, its state kept). */
 async function goToDetail(teamKey: string): Promise<void> {
+  const fromList = !renderedKey, byKey = byKeyboard && performance.now() - lastKeyAt < 1000;
   await syncRouter();
   // his team page's address (`./team#…&t=<team code>`, model.ts `pageUrl`) as a state of /rankings: the same hash
   const url: string = mods!.model.pageUrl(teamKey);
@@ -1761,6 +1762,18 @@ async function goToDetail(teamKey: string): Promise<void> {
   // (S0R0 all: `r=Phrolova`) would be read there as an old link's main DPS (translateLegacyLink)
   await router!.push({ hash: url.slice(url.indexOf("#")), state: { [ROLES_READ]: 1 } });
   route();
+  if (fromList && byKey) focusTeam();
+}
+/** A team opened from the list by a key: the row that had the focus is gone, and the next Tab went past the team's own
+ *  tools to his gear tabs. The three members' strip takes it, named after them and the page: the tools are what follows.
+ *  A finger or a mouse leaves the focus where it is. */
+function focusTeam(): void {
+  const strip = stripHost(), team = rankingsDetail.value;
+  if (!team || !strip.isConnected) return;
+  strip.setAttribute("role", "group");
+  strip.setAttribute("aria-label", `${team.members.map((m) => m.name).join(", ")}: Team rankings`);
+  strip.tabIndex = -1;
+  strip.focus({ preventScroll: true });
 }
 
 function goBack(): void {
