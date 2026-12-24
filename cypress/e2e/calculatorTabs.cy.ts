@@ -66,4 +66,18 @@ describe("The calculator's tabs", { viewportWidth: 412, viewportHeight: 915 }, (
       expect(top(page.find("[data-test-share-strip]"))).to.be.lessThan(top(page.find("[data-test-build-card-layout-picker]")));
     });
   });
+
+  it("sums one rotation up in one row, and several with their names", () => {
+    const summary = "[data-test-rotations-summary]";
+    open("rotations", { change: { rotations: [rotation("one", "The only one", 20)] } });
+    cy.get(`${summary} button`, { timeout: 30000 }).should(($cards) => {
+      expect(new Set($cards.toArray().map((card) => Math.round(card.getBoundingClientRect().top))).size, "rows").to.equal(1);
+      expect($cards.find(".font-semibold")[0]!.offsetWidth, "the name is for a screen reader").to.equal(1);
+    });
+    cy.get(`${summary} input[value="crit"]`).should("be.visible");
+    cy.get("[data-test-rotations-item]").should("contain.text", "The only one").and("be.visible");
+    open("rotations", { change: { rotations: [rotation("one", "The first", 20), rotation("two", "The second", 25)] } });
+    cy.get(`${summary} button .font-semibold`, { timeout: 30000 }).should(($names) => expect($names[0]!.offsetWidth).to.be.greaterThan(100));
+    cy.get(`${summary} input[value="name"]`).should("be.visible");
+  });
 });
