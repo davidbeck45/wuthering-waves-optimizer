@@ -3,6 +3,7 @@
 import { createPinia, setActivePinia } from "pinia";
 import { useCharacterStore } from "../../stores/character";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
+import { wuwaCalcTeamName } from "../presets/presetName";
 import type { PreparedTeam } from "../rankings/importFromRankings";
 import type { TeamLike } from "../rankings/syncTeams";
 import { persistStorage } from "../storage/persistGuard";
@@ -16,15 +17,17 @@ export const at = (sequence: number, weapon = "W", refinement = 1): any => ({
 });
 
 const TEAMS: Record<string, string[]> = { t1: ["Aemeath", "Lynae", "Mornye"], t2: ["Cartethyia", "Ciaccona", "Chisa"] };
+/** the team's name as the site writes it */
+export const nameOf = (key: string, tag: string): string => wuwaCalcTeamName(TEAMS[key]![0]!, TEAMS[key]!.slice(1), tag);
 export const savedTeam = (id: string, key: "t1" | "t2", over: any = {}): any => ({
-  id, name: `${TEAMS[key]!.join(" · ")} (wuwa_calc)`, characterIds: TEAMS[key], buildIds: [null, null, null],
+  id, name: nameOf(key, "S6R1"), characterIds: TEAMS[key], buildIds: [null, null, null],
   actions: [{ id: "x", order: 1, slot: 0, key: "Old", type: "basic", count: 1, buffs: [], isDisabled: false }],
   duration: 20, enemyConfig: { enemyLevel: 100, enemyResist: 0.2 }, ...over,
 });
 
 /** What the mapper would hand on: `mark` tells the runs apart. */
 export const preparedFor = (key: string, mark: string): PreparedTeam => ({
-  teamName: `${TEAMS[key]!.join(" · ")} new (wuwa_calc)`, description: mark, total: 1000, keys: TEAMS[key]!,
+  teamName: nameOf(key, "S6R5"), description: mark, total: 1000, keys: TEAMS[key]!,
   actions: [{ slot: 0, order: 1, key: mark, type: "basic", count: 3, buffs: [], isDisabled: false } as any],
   enemyConfig: { enemyLevel: 100, enemyResist: 0.2 }, enemySeen: {}, handoffs: {},
   members: TEAMS[key]!.map((k, slot) => ({ name: k, key: k, slot, sequence: 0, refinement: 1, weapon: "W", loopChangesAt: [], nextLoopChange: null })),

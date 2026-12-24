@@ -19,6 +19,7 @@ import { spreadLabel } from "../display/numberBasis";
 import { accountKeyOf, sameKit } from "./rileyNames";
 import { refinementOf, sequenceOf } from "../myRankings/rankRoster";
 import type { TeamOriginFields } from "../syncNotice/teamOrigin";
+import { isWrittenTeamName } from "../syncNotice/teamName";
 import { openStampOf, stampOrigin } from "../syncNotice/teamState";
 import { runTeamOrRefuse } from "../engine/rileyRun";
 import {
@@ -62,8 +63,8 @@ export type EngineMods = Pick<RankingsMods, "teamrun" | "solver" | "stats"> & { 
 export interface ImportOptions {
   /** also append each member's loop to that character's saved rotations (characters set up in this app only) */
   characterRotations?: boolean;
-  /** update this saved team in place — actions, enemy settings, and the name while it still reads as
-   *  generated (`isGeneratedTeamName`) — instead of creating a new team ("Sync my teams", syncTeams.ts) */
+  /** update this saved team in place — actions, enemy settings, and the name while it is one the
+   *  site wrote (syncNotice/teamName.ts) — instead of creating a new team ("Sync my teams", syncTeams.ts) */
   replaceTeamId?: string;
 }
 
@@ -200,7 +201,8 @@ const multOf = (a: { buffs?: unknown }): string => JSON.stringify((Array.isArray
 
 const investmentTag = (m: { sequence: number; refinement: number }): string => `S${m.sequence}R${m.refinement}`;
 
-/** A team name this importer (or the stock team presets) wrote, as opposed to one the player typed: "… (wuwa_calc)"
+/** Is this a team from Team rankings, by its name: does it say wuwa_calc where the importer or a stock team does? A name the
+ *  player typed around that still counts; whether a sync may REPLACE the name is syncNotice/teamName.ts. "… (wuwa_calc)"
  *  (`wuwaCalcTeamName`), the older "wuwa_calc …", or a stock team's "… (wuwa_calc t307)". */
 export const isGeneratedTeamName = (name: string | null | undefined): boolean =>
   /^wuwa_calc /.test(name ?? "") || /\(wuwa_calc t\d+\)/.test(name ?? "") || /\(wuwa_calc\)\s*$/.test(name ?? "");
@@ -527,7 +529,7 @@ export async function importTeamFromRankings(mods: RankingsMods, key: string, op
     teamStore.setTeamActions(existing.id, written.map((a) => ({ ...a, id: randomString(12) })));
     teamStore.setTeamEnemyConfig(existing.id, enemyConfigForTeam(prepared.enemyConfig, existing.enemyConfig));
     if (prepared.duration != null) teamStore.setTeamDuration(existing.id, prepared.duration);
-    if (isGeneratedTeamName(existing.name)) teamStore.renameTeam(existing.id, prepared.teamName);
+    if (isWrittenTeamName(existing.name, ids)) teamStore.renameTeam(existing.id, prepared.teamName);
     // the store has no setters for these; the record is the store's own reactive object
     existing.description = prepared.description;
     existing.handoffs = prepared.handoffs;

@@ -13,7 +13,7 @@ import { answerAsk, followable, followed, followNow, keepFollowing, movedText, S
 import { HISTORY_KEY, KEEP_CHANGES, readHistory } from "./history";
 import { holdOpenTeam } from "./openTeams";
 import { oneAtATime } from "./runSync";
-import { at, characterStore, fakeClient, held, openBrowser, preparedFor, savedTeam, teamStore } from "./testAccount";
+import { at, characterStore, fakeClient, held, nameOf, openBrowser, preparedFor, savedTeam, teamStore } from "./testAccount";
 
 let mark = "New";
 vi.mock("../rankings/importFromRankings", async (original) => ({
@@ -280,6 +280,30 @@ describe("the way back", () => {
     byId("a").name = "My favourite";
     expect(await undoFollow("a")).toBe("undone");
     expect([keyOf("a"), byId("a").name]).toEqual(["Old", "My favourite"]);
+  });
+
+  it("a name the player typed is theirs, also one that still ends like a written one: no pass and no undo replaces it", async () => {
+    const typed = "Boss team, fast start (wuwa_calc)";
+    byId("a").name = typed;
+    move("Aemeath", 3);
+    expect(await followNow({ client: fakeClient() })).toEqual(["a"]);
+    expect(byId("a").name).toBe(typed);
+    expect(await undoFollow("a")).toBe("undone");
+    expect(byId("a").name).toBe(typed);
+    // typed between the pass and its undo
+    move("Chisa", 1);
+    await followNow({ client: fakeClient() });
+    expect(byId("b").name).toBe(nameOf("t2", "S6R5"));
+    byId("b").name = "My main team, Cartethyia · Ciaccona + Chisa (wuwa_calc)";
+    expect(await undoFollow("b")).toBe("undone");
+    expect(byId("b").name).toBe("My main team, Cartethyia · Ciaccona + Chisa (wuwa_calc)");
+    // and by hand
+    const run = syncMyTeams("mine", { client: fakeClient() });
+    await vi.waitFor(() => expect(syncState.question.value).not.toBeNull());
+    syncState.question.value!.answer(["a"]);
+    await run;
+    expect(byId("a").name).toBe(typed);
+    expect(syncState.report.value!.teams.find((t) => t.id === "a")!.newName, "the report does not say it was renamed").toBeNull();
   });
 
   it("a team changed since, or gone, is left as it is; a full browser undoes nothing", async () => {

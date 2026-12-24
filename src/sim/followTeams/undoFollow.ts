@@ -5,7 +5,7 @@ import { useTeamRotationsStore } from "../../stores/teamRotations";
 import type { TeamLike } from "../rankings/syncTeams";
 import { accountStoresRefused } from "../storage/persistGuard";
 import { markPutBack } from "../syncNotice/keptNotice";
-import { isWuwaCalcTeam } from "../syncNotice/syncNotice";
+import { isWrittenTeamName } from "../syncNotice/teamName";
 import { contentHash } from "../syncNotice/teamOrigin";
 import type { StampedTeam } from "../syncNotice/teamState";
 import type { UndoAnswer } from "./follow";
@@ -26,7 +26,7 @@ export async function putTeamBack(id: string): Promise<UndoAnswer> {
       if (t) writeFields(t, from);
     });
   // a name the player typed since is theirs
-  put(isWuwaCalcTeam({ name: now.name }) ? entry.before : { ...entry.before, name: now.name });
+  put(isWrittenTeamName(now.name, now.characterIds) ? entry.before : { ...entry.before, name: now.name });
   await nextTick();
   const held = changedHistory(rec, new Set(store.teams.map((t) => t.id)), (teams) => {
     teams[id] = { changes: entry.changes, held: true };
