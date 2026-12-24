@@ -30,5 +30,14 @@ describe("a team open on Team rankings", () => {
       });
     }
   });
+  it("on a phone says what the tick does, beside Import team on Back's row", () => {
+    openTeam(412, 915);
+    cy.get(".wt-import__opt").should("be.visible").and("contain.text", "Save rotations too");
+    cy.get("#topbar").should(($t) => {
+      const mid = (q: string): number => { const r = $t.find(q)[0]!.getBoundingClientRect(); return r.top + r.height / 2; };
+      expect(mid("[data-test-rankings-import-team]"), "Import team stands on Back's row").to.be.closeTo(mid("#backLink"), 4);
+      expect(mid(".wt-import__opt"), "and the tick").to.be.closeTo(mid("#backLink"), 4);
+    });
+  });
   // more
 });

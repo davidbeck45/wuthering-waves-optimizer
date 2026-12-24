@@ -128,6 +128,11 @@
   text-transform: uppercase;
 }
 
+/* Roster value: "Reset account" was the smallest text of its page */
+.skittle-root.wt-riley-pages .valuepage .resetlink {
+  font-size: var(--plus-fs-small);
+}
+
 /* a phone, a team open: Back and the import share the first line, the team's tools take the next one whole (the bar every
    team page has, teamLinks/TeamBar.vue), the three stand under them. The way to Build my team was a wrench without a word,
    last in a row of four */
@@ -141,6 +146,19 @@
   }
   .skittle-root .topbar .wt-import > * {
     order: 1;
+  }
+  /* "+ rotations" in the smallest text of the screen said nothing of what the tick does. At the row's size, on two lines
+     where one is too long, so "Import team" keeps its place on the row */
+  .skittle-root .topbar #backLink {
+    flex-grow: 0;
+  }
+  .skittle-root .topbar .wt-import > .wt-import__opt {
+    flex: 1 1 4.5rem;
+    min-width: 0;
+    font-size: 0.875rem;
+    line-height: 1.15;
+    white-space: normal;
+    justify-content: flex-end;
   }
   .skittle-root .topbar .wt-tools-host {
     order: 2;

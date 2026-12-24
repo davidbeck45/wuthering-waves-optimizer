@@ -450,7 +450,7 @@ function mountImportControls(key: string): void {
     box = document.createElement("div");
     box.className = "wt-import";
     box.innerHTML = `
-      <label class="wt-import__opt" title="also save each member's rotation to that character"><input type="checkbox" data-test-rankings-import-rotations checked> <span class="wt-import__long">also save each member's rotation</span><span class="wt-import__short">+ rotations</span></label>
+      <label class="wt-import__opt" title="also save each member's rotation to that character"><input type="checkbox" data-test-rankings-import-rotations checked> <span class="wt-import__long">also save each member's rotation</span><span class="wt-import__short">Save rotations too</span></label>
       <button type="button" class="btn btn-primary btn-xs" title="${IMPORT_TITLE}" data-test-rankings-import-team>${IMPORT_LABEL}</button>`;
     topbar.appendChild(box);
     box.querySelector("button")!.addEventListener("click", async () => {
