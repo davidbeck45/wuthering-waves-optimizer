@@ -74,6 +74,10 @@ describe("Whimpering Wastes on a phone", () => {
       cy.get("[data-test-wastes-stage]", { timeout: 30000 }).should("have.length", 6);
       // the endless stage stands open, the other five are folded to a line: closed, then all open
       cy.get("[data-test-wastes-fold]").should("have.length", 5).each(($d) => expect($d.prop("open"), "folded at first").to.equal(false));
+      // the season's first line keeps its distance to the card's edge, also where the server takes a line of its own
+      cy.get(".season__name").should(($n) => {
+        expect($n[0]!.getBoundingClientRect().top - $n[0]!.closest(".season")!.getBoundingClientRect().top, "above the season").to.be.at.least(8);
+      });
       noSideways();
       cy.get("[data-test-wastes-fold] > summary").each(($s) => {
         expect($s[0]!.getBoundingClientRect().height, "a folded stage is a 44 px target").to.be.at.least(43.5);

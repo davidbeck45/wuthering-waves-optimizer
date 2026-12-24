@@ -108,7 +108,6 @@ const dates = computed(
      browser's own list (a boxed select took a line of its own over every page's answer) */
   .season {
     column-gap: 0.4rem;
-    padding-block: 0.15rem 0.45rem;
   }
   .season__dates {
     order: 1;
@@ -122,9 +121,12 @@ const dates = computed(
     clip: rect(0 0 0 0);
     white-space: nowrap;
   }
+  /* 44 px to press without a taller line; where it takes a line of its own (360 px) the season keeps its distance to
+     the card's edge */
   .season__server {
     position: relative;
     min-height: 44px;
+    margin-block: -0.35rem;
   }
   .season__now {
     display: inline-flex;
