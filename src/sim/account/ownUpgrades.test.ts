@@ -248,6 +248,12 @@ describe("Energy Regen rows", () => {
     expect(energyRows([view("t1", ["Carlotta", "Zhezhi", "Shorekeeper"], [check("Shorekeeper", 140, 139, { buildName: "Healer" })])], without)[0]!.noEchoes).toBe(false);
   });
 
+  it("a Rover's row in a team that names the other form is of the form the figures are of, its button too", () => {
+    const own = { ...characters, RoverAeroFemale: armed, RoverAeroMale: { ...armed, echoes: {} } };
+    const [row] = energyRows([view("t1", ["Carlotta", "RoverAeroFemale", "Zhezhi"], [check("RoverAeroFemale", 126.8, 100, { ownId: "RoverAeroMale" })])], own);
+    expect(row).toMatchObject({ characterId: "RoverAeroMale", noEchoes: true, alsoLink: { to: "/build-team?members=Carlotta,RoverAeroMale,Zhezhi&only=RoverAeroMale" } });
+  });
+
   it("name the build the team runs and the kit floor, and point at the echoes row when its re-gear covers the need", () => {
     const kit = check("Shorekeeper", 140, 120, { buildName: "Healer", member: { setBy: "kit" } as any });
     const rows = energyRows([view("t1", ["Carlotta", "Zhezhi", "Shorekeeper"], [kit])], characters, [upgrade({ characterId: "Shorekeeper", er: { floor: 140, before: 120, after: 141.2, met: true, buys: true, mostFound: false } })]);

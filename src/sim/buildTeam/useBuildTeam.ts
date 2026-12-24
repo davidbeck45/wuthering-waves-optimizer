@@ -115,7 +115,7 @@ export const SWITCH_CHANGED_TEXT = "Team-aware buffs were switched since this re
 /** Said over the plan when the team was read again because the account changed under it. */
 export const TEAM_CHANGED_TEXT = "Your builds or teams changed after this team was read (in another tab, perhaps), so it was read again. Check the plan, then build.";
 
-const requestKey = (r: TeamRequest & { only?: string | null }): string => JSON.stringify([r.teamId ?? null, r.members ?? [], r.key ?? null, r.only ?? null, r.rankedTeam ?? null]);
+const requestKey = (r: TeamRequest): string => JSON.stringify([r.teamId ?? null, r.members ?? [], r.key ?? null, r.only ?? null, r.rankedTeam ?? null]);
 
 export function useBuildTeam() {
   const characterStore = useCharacterStore();
@@ -151,7 +151,7 @@ export function useBuildTeam() {
   let rankedTeam: string | null = null;
   const rankedFigure = shallowRef<TeamImpact | null>(null);
   let requested = "";
-  let lastRequest: (TeamRequest & { only?: string | null }) | null = null;
+  let lastRequest: TeamRequest | null = null;
   let controller: AbortController | null = null;
   /** the account the review on screen was planned on: it stands for that account and no other */
   let plannedOn: string | null = null;
@@ -236,7 +236,7 @@ export function useBuildTeam() {
     if (!rankedFigure.value) void computeRankedFigure(kept.result);
   }
 
-  async function load(request: TeamRequest & { only?: string | null }): Promise<void> {
+  async function load(request: TeamRequest): Promise<void> {
     controller?.abort();
     requested = requestKey(request);
     lastRequest = request;

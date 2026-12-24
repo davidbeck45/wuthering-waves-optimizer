@@ -4570,7 +4570,7 @@ the stock teams. Five bridges still wrote or matched the female key:
 - `plansForTeam` (buildTeam/plans.ts) joined wuwa_calc's pick to a member by exact key, so a male Rover got no pick: he
   read "Your current build" and "no measured need", was labelled Main DPS and was served echoes first. Matched by kit
   now, and the plan carries the member's own key;
-- `teamSpecOf` reads a Rover named in a `?members=` link as the form the account plays. Team rankings' "Build from my
+- `teamSpecOf` reads a Rover named in a `?members=` link as the form the account plays; the one named by `?only=` stays the form the player pressed. Team rankings' "Build from my
   echoes" names the female key, and the page opened on a character the account does not have.
 
 - `scanCandidates` (the Energy check's scan of every composition the account can field) filed a male Rover's nine
@@ -8478,10 +8478,12 @@ team last opened, then the saved ones by DPS (Energy check keeps the worst first
   calculator's title and the build card take `display/names.ts` `roverName`, because the Aero form's own data say "RoverAeroFemale" for both.
   The proof that no reader is left: one account with the team saved under each key, and the text, faces and labels of every page compared.
 - **With both forms in the account, one record stands for the Rover** (`rankings/rileyNames.ts` `standsForKit`): the one that is set up, then the one
-  with more sequences, then the one wuwa_calc's data names. What wuwa_calc is told (`rileyAccountEntries`, `buildRollsOf`, `wornGearOf`), what a
+  with more sequences, then the one that wears more echoes, then the one wuwa_calc's data names, whichever key is asked for. What wuwa_calc is told (`rileyAccountEntries`, `buildRollsOf`, `wornGearOf`), what a
   generated key means (`accountKeyOf`) and the phone cards all ask it. It was whichever the store lists last: opening the other form once in the
-  calculator, without a weapon, moved 35 teams by up to 4.6%. A saved team keeps the form it names where that one is set up (`ownKeyOf`). The teams
-  marked under "Teams I play" are read the same way (`energy/energyPlay.ts` `playTeamsFor`), so a mark made before the Rover was set up counts, and
+  calculator, without a weapon, moved 35 teams by up to 4.6%. A saved team keeps the form it names where that one is set up (`ownKeyOf`), but its line
+  on Energy check is the one's that counts, "has" included (`teamHaves`): wuwa_calc runs that build, and "Re-gear" opens that form (`ownId`,
+  `regearLinkOf`). The teams
+  marked under "Teams I play" go by the form that counts too (`energy/energyPlay.ts` `playTeamsFor`), so a mark made before the Rover was set up counts, and
   `?focus=` takes either form. Test: `rankings/twoForms.test.ts`, each account in both orders of the store.
 - "Who instead of X" is a link to Team rankings with the other two and without X. "Busiest" (`rotation/effort.ts`) is a count of presses in five
   seconds, never a rating.

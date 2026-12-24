@@ -21,3 +21,17 @@ it("keeps the three chosen in this tab, except one that has no weapon any more",
   back.unmount();
   expect(open({ ...characters, Mornye: {} }).selects.map((s) => s.value)).toEqual(["Aemeath", "", "Lynae"]);
 });
+
+// It offered "Rover Aero (Female)" beside "Rover Aero (Male)", and either opened the plan of the male one.
+it("offers one form of a Rover, the one the other pages count", async () => {
+  const male = { RoverAeroMale: { weapon: "BloodpactsPledge", echoes: { 0: { echoId: "e1" } } } };
+  const female = { RoverAeroFemale: { weapon: "EmeraldOfGenesis" } };
+  const rovers = (selects: HTMLSelectElement[]) => [...selects[0]!.options].map((o) => o.value).filter((id) => /rover/i.test(id));
+  const alone = open({ ...characters, ...female });
+  expect(rovers(alone.selects)).toEqual(["RoverAeroFemale"]);
+  await fireEvent.update(alone.selects[0]!, "RoverAeroFemale");
+  alone.unmount();
+  const both = open({ ...characters, ...female, ...male });
+  expect(rovers(both.selects)).toEqual(["RoverAeroMale"]);
+  expect(both.selects[0]!.value).toBe(""); // chosen before the other form was set up
+});

@@ -8,7 +8,7 @@ import { computed, effectScope, reactive, ref, watch, type ComputedRef, type Eff
 import { storeToRefs } from "pinia";
 import { useCharacterStore } from "../../stores/character";
 import { accountKeyOf } from "../rankings/rileyNames";
-import { ownKeyOf, teamsForAccount } from "../buildTeam/teamForAccount";
+import { teamsForAccount } from "../buildTeam/teamForAccount";
 import { useInventoryStore } from "../../stores/inventory";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
 import { createRileyClient, rileyClient, type RileyClient } from "../engine/rileyClient";
@@ -238,7 +238,9 @@ function createEnergyNeeds(scope: EffectScope): EnergyNeeds {
       .filter((t) => idsOf(t).length > 0)
       .map((t) => ({ id: String(t.id), name: String(t.name || "Untitled team"), characterIds: idsOf(t), buildIds: (t.buildIds ?? []) as Array<string | null>, raw: t, account: accounts.ofTeam(t) })),
   );
-  const savedKeys = computed(() => new Set(saved.value.map((t) => compositionKey(t.characterIds))));
+  // the three of a team, a Rover as the form that counts: one saved with the other form is no second team beside its marks
+  const threeOf = (ids: ReadonlyArray<string | null>): string => compositionKey(ids.map((id) => id && accountKeyOf(id, characters.value)));
+  const savedKeys = computed(() => new Set(saved.value.map((t) => threeOf(t.characterIds))));
 
   function measureSaved(options: { force?: boolean } = {}): Promise<void> {
     return Promise.all(saved.value.map((t) => measure(t.characterIds, { ...options, account: t.account }))).then(() => undefined);
@@ -246,14 +248,14 @@ function createEnergyNeeds(scope: EffectScope): EnergyNeeds {
 
   // ---- teams I play (energyPlay.ts): measured at the active builds, as any composition the page checks
   const marked = ref<PlayTeam[]>(loadPlayTeams());
-  const playTeams = computed(() => playTeamsFor(marked.value, (id) => ownKeyOf(id, characters.value)));
+  const playTeams = computed(() => playTeamsFor(marked.value, (id) => accountKeyOf(id, characters.value)));
   // another tab marked or removed one: the same list here (the needs follow through `needsEpoch`)
   if (typeof window !== "undefined") {
     window.addEventListener("storage", (event) => {
       if (event.key === PLAY_TEAMS_KEY || event.key === null) marked.value = loadPlayTeams();
     });
   }
-  const played = computed(() => playTeams.value.filter((t) => !savedKeys.value.has(compositionKey(t.characterIds))));
+  const played = computed(() => playTeams.value.filter((t) => !savedKeys.value.has(threeOf(t.characterIds))));
   function measurePlayed(options: { force?: boolean } = {}): Promise<void> {
     return Promise.all(played.value.map((t) => measure(t.characterIds, options))).then(() => undefined);
   }
@@ -367,7 +369,7 @@ function createEnergyNeeds(scope: EffectScope): EnergyNeeds {
       if (!key.startsWith(p) || state.status !== "ok") continue;
       // the key carries the ids it was asked with (a Rover form as the player has it); his slot order for display
       const asked = key.slice(p.length).split("+").filter(Boolean);
-      if (savedKeys.value.has(compositionKey(asked)) || !state.energy.members.every((m) => m.owned)) continue;
+      if (savedKeys.value.has(threeOf(asked)) || !state.energy.members.every((m) => m.owned)) continue;
       const ids = state.energy.members.map((m) => memberIdOf(m, asked));
       out.push(viewFrom(ids, compositionKey(ids), null, "checked", null));
     }

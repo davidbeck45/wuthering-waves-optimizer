@@ -58,12 +58,29 @@ describe("both forms set up", () => {
     for (const characters of orders(male, female)) expect(teamForAccount(team, characters)).toBe(team);
   });
 
-  it("at the same sequence the one wuwa_calc's data names, whichever comes last", () => {
-    for (const characters of orders(["RoverHavocMale", { ...male[1], ...nodes(6) }], ["RoverHavocFemale", { ...female[1], ...nodes(6) }])) {
-      expect(toldOf(characters).entry).toMatchObject({ weapon: "EmeraldofGenesis" });
-      expect(accountKeyOf("RoverHavocFemale", characters)).toBe("RoverHavocFemale");
+  // both filled in truthfully are at one sequence, for a player has one Rover: 225,469 DPS beside 158.0% Energy Regen, where the form that
+  // wears the echoes gives 221,864, and "yours: no echoes on" in the brief
+  it("at the same sequence the one who wears more echoes", () => {
+    const dressed: [string, Record<string, any>] = ["RoverHavocMale", { ...male[1], ...nodes(6) }];
+    const bare: [string, Record<string, any>] = ["RoverHavocFemale", { ...female[1], ...nodes(6), echoes: { 0: {}, 1: {} } }];
+    for (const characters of orders(dressed, bare)) {
+      expect(toldOf(characters)).toEqual(toldOf({ RoverHavocMale: dressed[1] }));
+      for (const key of ["RoverHavocFemale", "RoverHavocMale"]) expect(accountKeyOf(key, characters)).toBe("RoverHavocMale");
     }
   });
+
+  it("with as many echoes too the one wuwa_calc's data names, whichever comes last and whichever is asked for", () => {
+    for (const characters of orders(["RoverHavocMale", { ...male[1], ...nodes(6) }], ["RoverHavocFemale", { ...female[1], ...nodes(6) }])) {
+      expect(toldOf(characters)).toMatchObject({ entry: { weapon: "EmeraldofGenesis" }, rolls: [["Havoc Rover", "RoverHavocFemale", 6.3]], card: { key: "RoverHavocFemale" } });
+      for (const key of ["RoverHavocFemale", "RoverHavocMale"]) expect(accountKeyOf(key, characters)).toBe("RoverHavocFemale");
+    }
+  });
+});
+
+it("a saved team keeps the form it names while both are only opened and alike", () => {
+  for (const characters of orders<Record<string, any>>(["RoverHavocMale", { weapon: null, ...nodes(6) }], ["RoverHavocFemale", { weapon: null, ...nodes(6) }])) {
+    for (const key of ["RoverHavocFemale", "RoverHavocMale"]) expect(ownKeyOf(key, characters)).toBe(key);
+  }
 });
 
 it("anyone but a Rover stands for themselves", () => {

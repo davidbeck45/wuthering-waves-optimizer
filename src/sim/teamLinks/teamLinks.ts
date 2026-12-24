@@ -73,6 +73,14 @@ export const rankingsInsteadHash = (instead: string, main: string, other: string
 export const buildTeamLinkOf = (chars: ReadonlyArray<string>, opts: { savedTeamId?: string | null; only?: string | null; key?: string | null } = {}): string =>
   `/build-team${q(opts.savedTeamId ? { team: opts.savedTeamId, only: opts.only } : { members: chars.join(","), only: opts.only, key: opts.key })}`;
 
+/** "Re-gear" on one line of the energy check: that member of the saved team. Where the line is of a Rover's other form
+ *  than the team names (`ownId`, energyCheck.ts), the three with that form instead: a new build for the form the saved
+ *  team names would leave the line as it is. */
+export const regearLinkOf = (chars: ReadonlyArray<string>, savedTeamId: string | null | undefined, c: { characterId: string; ownId?: string }): string => {
+  const { characterId, ownId } = c;
+  return ownId ? buildTeamLinkOf(chars.map((id) => (id === characterId ? ownId : id)), { only: ownId }) : buildTeamLinkOf(chars, { savedTeamId, only: characterId });
+};
+
 /** /buffs listing what one resonator can receive (the Buff finder reads an app key, a slug or the shown name). */
 export const buffsLinkOf = (appKey: string): string => `/buffs${q({ for: appKey })}`;
 

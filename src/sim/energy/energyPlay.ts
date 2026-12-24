@@ -138,8 +138,9 @@ export function withPlayed(teams: readonly PlayTeam[], characterIds: ReadonlyArr
   return out;
 }
 
-/** The marks under the keys this account plays (`ownKey`), as its saved teams are read. A team marked before the Rover was
- *  set up names the other form: its need was filed for a resonator nobody here has, and the row said "not set up" for good.
+/** The marks under the keys wuwa_calc's teams go by on this account (`accountKeyOf`), as the page lists the teams to mark. A
+ *  team marked before the Rover was set up names the other form: its need was filed for a resonator nobody here has, and the
+ *  row said "not set up" for good. A mark on the weaker of two forms read that one's Energy Regen beside the other's gear.
  *  One team marked under both forms is one mark. */
 export const playTeamsFor = (teams: readonly PlayTeam[], ownKey: (id: string) => string): PlayTeam[] => // eslint-disable-line no-unused-vars -- the parameter of a function type
   teams.reduce<PlayTeam[]>((out, t) => withPlayed(out, t.characterIds.map(ownKey), t.at, t.only?.map(ownKey)), []);

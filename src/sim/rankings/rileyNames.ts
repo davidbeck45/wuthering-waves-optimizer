@@ -36,7 +36,8 @@ export const sameKit = (a: string, b: string): boolean => a === b || rileyNameOf
 /**
  * The key this account plays a character under. Everything generated from wuwa_calc (the loops, the stock teams) names
  * a Rover by the female key, and an account holds one form: `key` comes back as it is unless the account has only the
- * other gender's record, or has both and the other one counts for more (`countsMore`). Anyone but a Rover: `key`.
+ * other gender's record. With both records there it is the one that counts for more (`countsMore`), and of two alike the
+ * one wuwa_calc's data names, whichever of the two was asked for. Anyone but a Rover: `key`.
  * One rule for every reader that asks "does this account have that character" of a generated key (2026-11-08 hunt,
  * numbers 4: a male Rover read 0 wuwa_calc loops and 0 stock teams where the female form read 3 to 6), and for what
  * wuwa_calc is told of the account (`standsForKit`). A saved team keeps the form it names where that one is set up
@@ -57,15 +58,24 @@ export function accountKeyOf(key: string, characters: Record<string, any> | null
   }
   if (!other) return key;
   if (!own) return twin;
-  return countsMore(other, own) ? twin : key;
+  if (countsMore(other, own)) return twin;
+  return countsMore(own, other) ? key : appKeyOf(rileyNameOf(key));
 }
 
-/** Of a Rover's two records: the one that is set up (a weapon), then the one with more sequences. */
-function countsMore(a: Record<string, any>, b: Record<string, any>): boolean {
+/**
+ * Of a Rover's two records: the one that is set up (a weapon), then the one with more sequences, then the one that wears
+ * more echoes. The last decides wherever both were filled in truthfully, for a player's Rover has one sequence: the form
+ * without an echo counted there (225,469 DPS for a team of 221,864, "yours: no echoes on" in the brief).
+ */
+export function countsMore(a: Record<string, any>, b: Record<string, any>): boolean {
   if (Boolean(a.weapon) !== Boolean(b.weapon)) return Boolean(a.weapon);
   const at = (c: Record<string, any>): number => (typeof c.sequence === "number" ? c.sequence : sequenceOf(c)); // an AccountCharacter has it read
-  return at(a) > at(b);
+  return (at(a) - at(b) || wornCount(a) - wornCount(b)) > 0;
 }
+
+/** Echoes worn: a record of the store keeps five slots, an AccountCharacter the ids of the build the calculator runs. */
+const wornCount = (c: Record<string, any>): number =>
+  Object.values((c.build?.echoes ?? c.echoes ?? {}) as Record<string, any>).filter((slot) => (typeof slot === "string" ? slot : slot?.echoId || slot?.echo)).length;
 
 /**
  * Whether this record is the one its resonator's figures are worked out on. wuwa_calc has one Rover per element, and the

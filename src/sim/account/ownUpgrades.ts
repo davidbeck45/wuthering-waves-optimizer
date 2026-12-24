@@ -17,7 +17,7 @@ import type { EchoCheck, EchoUpgrade } from "./echoCheck";
 import type { TeamRequest } from "../buildTeam/buildTeam";
 import { characterDisplayName, characterShortName } from "../display/names";
 import { isSetUp } from "../myRankings/rankRoster";
-import { buildTeamLinkOf } from "../teamLinks/teamLinks";
+import { regearLinkOf } from "../teamLinks/teamLinks";
 import { compact as compactNum, pct } from "../myRankings/format";
 import { parsePresetName } from "../presets/presetName";
 import { equippedEchoCount } from "./buildScore";
@@ -276,15 +276,17 @@ export function energyRows(views: readonly TeamView[], characters: Record<string
       seen.add(key);
       const who = c.buildName ? `${characterShortName(c.characterId)}'s "${c.buildName}" build` : characterShortName(c.characterId);
       const word = c.member.setBy === "kit" ? "kit floor" : "need";
-      const regear = echoesBy.get(c.characterId);
+      // the one whose figures these are: a team can name a Rover's other form
+      const wearer = c.ownId ?? c.characterId;
+      const regear = echoesBy.get(wearer);
       // the re-gear's new character-screen ER covers this team's need too: say so (the fix is already on the list)
       const reach = regear?.er?.after != null && regear.er.after + 1e-6 >= c.need ? `The better echoes from your inventory (the Echoes row) bring ${characterShortName(c.characterId)} to ${pct1(showHave(regear.er.after))}.` : null;
       // the count is of the active build: a team that pins another one is not judged by it
-      const noEchoes = !c.buildName && !!characters[c.characterId] && equippedEchoCount(characters[c.characterId]) === 0;
+      const noEchoes = !c.buildName && !!characters[wearer] && equippedEchoCount(characters[wearer]) === 0;
       out.push({
         id: `energy:${view.id}:${c.characterId}`,
         kind: "energy",
-        characterId: c.characterId,
+        characterId: wearer,
         title: noEchoes ? "Wears no echoes yet" : `Needs ${pct1(c.short)} more Energy Regen in ${teamTitle(view.name)}`,
         todo: noEchoes
           ? `Any set with Energy Regen helps: ${pct1(showHave(c.have))} now, ${teamTitle(view.name)} needs ${pct1(showNeed(c.need))}.`
@@ -301,7 +303,7 @@ export function energyRows(views: readonly TeamView[], characters: Record<string
         link: { label: "Open Energy check", to: view.source === "saved" ? { path: "/energy", query: { team: view.id } } : { path: "/energy" } },
         alsoLink: {
           label: `${noEchoes ? "Gear" : "Re-gear"} ${characterShortName(c.characterId)}`,
-          to: buildTeamLinkOf(view.characterIds, { savedTeamId: view.source === "saved" ? view.id : null, only: c.characterId }),
+          to: regearLinkOf(view.characterIds, view.source === "saved" ? view.id : null, c),
         },
       });
     }

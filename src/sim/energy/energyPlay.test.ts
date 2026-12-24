@@ -171,6 +171,16 @@ describe("a played team in the needs", () => {
     expect(loadPlayTeams()).toEqual([]);
   });
 
+  // a mark is no saved team, which keeps the form it names: it was read with the weaker form's Energy Regen, and the row of
+  // the same three on the page, under the form that counts, did not say it was played
+  it("with both forms of a Rover set up a mark counts for the one wuwa_calc is told", async () => {
+    useCharacterStore().characters = { RoverAeroMale: { weapon: "BloodpactsPledge", echoes: { 0: { echoId: "e1" } } }, RoverAeroFemale: { weapon: "EmeraldOfGenesis" } } as never;
+    localStorage.setItem(PLAY_TEAMS_KEY, encodePlayTeams([{ characterIds: ["Sigrika", "Mornye", "RoverAeroFemale"], at: 1 }]));
+    const needs = await needsOf();
+    expect(needs.playedTeams.value.map((t) => t.characterIds)).toEqual([["Sigrika", "Mornye", "RoverAeroMale"]]);
+    expect(needs.isPlayed(["Sigrika", "Mornye", "RoverAeroMale"])).toBe(true);
+  });
+
   it("a mark for one member counts for them alone: the others keep their floor, and the epoch moves when only changes", async () => {
     const needs = await needsOf();
     await needs.ready();

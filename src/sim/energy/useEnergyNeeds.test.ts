@@ -102,6 +102,20 @@ describe("/energy on a saved team", () => {
     expect(useTeamRotationsStore().teams[0]).toMatchObject({ characterIds: stored });
   });
 
+  it("a team saved with the weaker of two forms of a Rover is listed once: a mark or a check of the same three is not a second team", async () => {
+    const open = { weapon: "EmeraldOfGenesis", sequence: 0 };
+    (useCharacterStore() as unknown as { characters: Record<string, unknown> }).characters = { RoverAeroFemale: open, RoverAeroMale: { ...open, sequence: 6 } };
+    useTeamRotationsStore().teams = [{ id: "mine", name: "saved", characterIds: ["Shorekeeper", "RoverAeroFemale", "Iuno"] }] as never;
+    const needs = await needsOf();
+    const counts = ["Shorekeeper", "RoverAeroMale", "Iuno"];
+    needs.markPlayed(counts);
+    await needs.ready();
+    await needs.measure(counts);
+    expect(needs.savedTeams.value.map((t) => t.characterIds[1])).toEqual(["RoverAeroFemale"]);
+    expect([needs.playedTeams.value, needs.checkedTeams.value]).toEqual([[], []]);
+    expect(needs.isPlayedWhole(counts)).toBe(true);
+  });
+
   it("one trio saved twice: the team named by id is the one measured and shown (batch 36)", async () => {
     useTeamRotationsStore().teams = [{ id: "mine", name: "first", characterIds: IDS }, { id: "second", name: "second", characterIds: [...IDS].reverse() }] as never;
     const needs = await needsOf();

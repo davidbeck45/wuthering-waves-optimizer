@@ -152,6 +152,15 @@ describe("check my echoes", () => {
     expect(buildTeamRoute({ members: ["A", "B", "C"], rankedTeam: "wuwa_calc:x" }, null).query).toEqual({ members: "A,B,C" });
   });
 
+  it("checks the form of a Rover it is asked for, with both in the account: its team was \"not in this browser's data any more\"", async () => {
+    const both = { ...characters, RoverAeroMale: { weapon: "BloodpactsPledge", echoes: buildEchoLoadoutFromIds([spare[1]!], { fillSlots: 5 }) }, RoverAeroFemale: { weapon: "EmeraldOfGenesis" } };
+    const inventory = { echoes, equipped: { ...equipped, [spare[1]!]: { RoverAeroMale: 0 } } };
+    const out = await checkOwnEchoes({ characters: both, inventory, teams: [], ranking: await rankRoster(both, echoes, [], { investment: false, yieldToUi: false }), only: ["RoverAeroFemale"] }, { backend: inlineBackend(), riley: null }, { yieldToUi: false });
+    expect(out.total).toBe(1);
+    // that form wears nothing, and wuwa_calc was not asked here
+    expect(out.skipped).toEqual([{ characterId: "RoverAeroFemale", reason: expect.stringMatching(/^Nothing to build from/) }]);
+  }, 60000);
+
   it("orders by own gain, then team gain, then id", () => {
     const item = (id: string, gain: number, team: number | null): EchoUpgrade => ({ id, gain, team: team == null ? null : ({ gain: team } as any) }) as EchoUpgrade;
     expect(sortEchoUpgrades([item("a", 0.01, null), item("b", 0.02, 0.01), item("c", 0.02, 0.03)]).map((i) => i.id)).toEqual(["c", "b", "a"]);
