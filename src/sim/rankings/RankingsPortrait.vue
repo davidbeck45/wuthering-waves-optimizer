@@ -8,10 +8,13 @@
 <script setup lang="ts">
 // Wuthering Tools+: a resonator's portrait for the /rankings cards and member strip — the app's asset host
 // (`characterPortraitUrl`) by this app's key, ringed in Riley's kit colour; initials if it fails to load, and straight
-// away for a kit the app has no character for (Lily before 3.8: her portrait request failed on every visit).
+// away for a kit the app has no character for (Lily before 3.8: that portrait request failed on every visit). A Rover, whom
+// wuwa_calc names by one key, is the one this account plays.
 import { computed, ref, watch } from "vue";
 import { characterPortraitUrl } from "../../characters/characters";
+import { useCharacterStore } from "../../stores/character";
 import { isRosterCharacter } from "../display/names";
+import { accountKeyOf } from "./rileyNames";
 import { initialsOf } from "./phoneCards";
 
 const props = withDefaults(defineProps<{ appKey: string; name: string; color: string; size?: string; main?: boolean; title?: string }>(), {
@@ -21,7 +24,8 @@ const props = withDefaults(defineProps<{ appKey: string; name: string; color: st
 });
 const failed = ref(false);
 const drawable = computed(() => isRosterCharacter(props.appKey));
-const src = computed(() => characterPortraitUrl(props.appKey));
+const store = useCharacterStore() as unknown as { characters?: Record<string, any> };
+const src = computed(() => characterPortraitUrl(accountKeyOf(props.appKey, store.characters)));
 const initials = computed(() => initialsOf(props.name));
 watch(src, () => {
   failed.value = false;

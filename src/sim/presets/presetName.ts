@@ -12,7 +12,7 @@
 // Mornye + Lucilla"), chips (own state, DPS / team tier, mode, extras) and the teammates' character keys for mini
 // portraits; the full name stays for a tooltip. A name the player typed comes back untouched (`generated: false`).
 // Pure: no Vue, no stores. Names are Riley's (castMapper `appKeyOf` maps them onto app keys).
-import { appKeyOf } from "../rankings/castMapper";
+import { accountKeyOf, appKeyOf } from "../rankings/rileyNames";
 
 export type PresetChipKind = "own" | "dps" | "team" | "tier" | "mode" | "extra" | "preset";
 
@@ -65,13 +65,12 @@ const isTeamSegment = (s: string): boolean => {
   return parts.length >= 2 && parts.length <= 3 && parts.every((p) => NAME_RE.test(p.trim()));
 };
 
-/** A Rover form in the gender the account holds (Riley has one form per element; the app has two keys). */
+/** A Rover form in the gender the account plays (Riley has one form per element; the app has two keys), also one of an
+ *  element it does not have: `accountKeyOf`, as everywhere else. */
 function resolveKey(name: string, owned: Set<string> | null): string {
   const key = appKeyOf(name.trim());
   if (!owned || owned.has(key) || !/^rover/i.test(key)) return key;
-  // appKeyOf names the female key; the account may hold the male one
-  const other = key.replace(/([Ff])emale$/, (_, f: string) => (f === "F" ? "Male" : "male"));
-  return owned.has(other) ? other : key;
+  return accountKeyOf(key, Object.fromEntries([...owned].map((k) => [k, {}])));
 }
 
 const plain = (full: string): PresetNameParts => ({

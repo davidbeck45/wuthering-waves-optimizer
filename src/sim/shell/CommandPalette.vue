@@ -102,6 +102,7 @@ import type { CharacterStoreLike } from "./navigation";
 import { modKeyLabel, syncThemeMenus } from "./shellDom";
 import { readRecentPages } from "./recentPages";
 import { characterDisplayName } from "../display/names";
+import { teamsForAccount } from "../buildTeam/teamForAccount";
 
 const emit = defineEmits<{ close: [] }>();
 
@@ -123,7 +124,8 @@ const query = ref("");
 
 const allItems = computed<PaletteItem[]>(() => {
   const roster = getCharactersAvailable();
-  const teams = (teamStore.teams as Array<{ id: string; name?: string; characterIds?: Array<string | null> }>).map((t) => ({
+  // a Rover in the form the account plays, as the team lists name them
+  const teams = teamsForAccount(teamStore.teams as Array<{ id: string; name?: string; characterIds?: Array<string | null> }>, characterStore.characters as Record<string, any>).map((t) => ({
     id: t.id,
     name: t.name ?? "",
     members: (t.characterIds ?? []).filter((id): id is string => !!id).map(characterDisplayName),

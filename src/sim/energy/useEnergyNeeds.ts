@@ -8,6 +8,7 @@ import { computed, effectScope, reactive, ref, watch, type ComputedRef, type Eff
 import { storeToRefs } from "pinia";
 import { useCharacterStore } from "../../stores/character";
 import { accountKeyOf } from "../rankings/rileyNames";
+import { teamsForAccount } from "../buildTeam/teamForAccount";
 import { useInventoryStore } from "../../stores/inventory";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
 import { createRileyClient, rileyClient, type RileyClient } from "../engine/rileyClient";
@@ -169,7 +170,10 @@ function createEnergyNeeds(scope: EffectScope): EnergyNeeds {
   const inventoryStore = useInventoryStore();
   const teamStore = useTeamRotationsStore();
   const { characters } = storeToRefs(characterStore) as unknown as { characters: Ref<Record<string, any>> };
-  const { teams } = storeToRefs(teamStore) as unknown as { teams: Ref<Array<Record<string, any>>> };
+  const { teams: stored } = storeToRefs(teamStore) as unknown as { teams: Ref<Array<Record<string, any>>> };
+  // a Rover under the key this account plays, as the builds' ER and the needs are filed: a team saved with the other form
+  // set a floor for a resonator nobody here has, and the one the account plays read "in no team you saved or play"
+  const teams = computed(() => teamsForAccount(stored.value, characters.value));
   // a saved team is measured at its own account (the builds it pins), every other composition at the active builds
   const accounts = useRileyTeamAccounts();
   const account = accounts.base;
@@ -328,7 +332,7 @@ function createEnergyNeeds(scope: EffectScope): EnergyNeeds {
     if (active !== 1) return;
     // the watchers belong to the shared scope, not to the component that happened to activate first
     stopWatching = scope.run(() => {
-      const a = watch([characters, () => inventoryStore.echoes, teams, autoTeamBuffs], onDataChange, { deep: true });
+      const a = watch([characters, () => inventoryStore.echoes, stored, autoTeamBuffs], onDataChange, { deep: true });
       const b = watch(accounts.key, onDataChange);
       return () => (a(), b());
     })!;

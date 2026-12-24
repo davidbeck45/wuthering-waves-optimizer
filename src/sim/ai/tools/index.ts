@@ -3,6 +3,8 @@
 // the prompt-cache prefix, so reordering, renaming or editing a description invalidates every cached prefix.
 import type { BetaTool } from "@anthropic-ai/sdk/resources/beta/messages/messages";
 import { validateInput } from "../schema";
+import type { ExportFile } from "../../cli/exportShape";
+import { teamsForAccount } from "../../buildTeam/teamForAccount";
 import { getAccountSummary, rankingsLink } from "./account";
 import { calcCharacterTool, listRotationsTool, whatIfTool } from "./character";
 import { searchInventoryTool } from "./inventory";
@@ -101,6 +103,13 @@ export function previewOf(content: string): string {
   return clip(content, 160);
 }
 
+/** The account every tool reads: its saved teams with a Rover under the key the account plays, as the pages show them. The
+ *  energy tool filed its answer under the form a team was saved with, and named a resonator the player does not have. */
+function withOwnTeams(exp: ExportFile): ExportFile {
+  const teams = teamsForAccount(exp.teams, exp.characters);
+  return teams === exp.teams ? exp : { ...exp, teams: [...teams] };
+}
+
 /** Validate, run, catch: every outcome becomes a tool_result the model can read (is_error when ok is false). */
 export async function runTool(name: string, input: unknown, ctx: ToolContext): Promise<ToolRunResult> {
   const started = Date.now();
@@ -118,7 +127,7 @@ export async function runTool(name: string, input: unknown, ctx: ToolContext): P
     return done(false, JSON.stringify({ error: `Invalid input for ${name}: ${checked.errors.join("; ")}`, INVALID_JSON: clip(raw, 1500) }));
   }
   try {
-    return done(true, await tool.run(checked.value, ctx));
+    return done(true, await tool.run(checked.value, { ...ctx, exp: withOwnTeams(ctx.exp) }));
   } catch (error) {
     return done(false, JSON.stringify({ error: error instanceof Error ? error.message : String(error) }));
   }
