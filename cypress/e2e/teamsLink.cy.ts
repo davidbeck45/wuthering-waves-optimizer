@@ -42,6 +42,20 @@ describe("an open team has its own address", () => {
     cy.location("search").should("eq", "?team=tlA");
   });
 
+  it("on a phone a team picked further down the list opens at its top, and Back finds the place in the list", () => {
+    cy.viewport(412, 915);
+    cy.visit("/teams", seeded(Array.from({ length: 10 }, (_, i) => TEAM(`tl${i}`, `Far team ${i}`, "Carlotta"))));
+    cy.contains("[data-test-team-rotations-item]", "Far team 1").should("exist");
+    cy.scrollTo(0, 540);
+    cy.window().its("scrollY").should("eq", 540);
+    cy.contains("[data-test-team-rotations-item]", "Far team 1").click({ scrollBehavior: false });
+    cy.get("[data-test-team-rotation-name]").should("have.value", "Far team 1");
+    cy.window().its("scrollY").should("eq", 0);
+    cy.go("back");
+    cy.get("[data-test-team-rotations-list]").should("be.visible");
+    cy.window().its("scrollY").should("eq", 540);
+  });
+
   it("Back to Teams returns through the team's entry, so the next Back leaves Teams", () => {
     cy.visit("/settings", seeded());
     cy.get("[data-test-nav-team-rotations]").first().click();
