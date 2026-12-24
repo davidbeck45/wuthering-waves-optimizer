@@ -37,8 +37,8 @@
             <RouterLink v-for="l in rest" :key="l.id" :to="l.to" class="team-bar__item" :data-test-team-plus-link="l.id">
               <b>{{ l.label }}</b><span>{{ l.title }}</span>
             </RouterLink>
-            <h4 class="team-bar__q">Who instead of</h4>
-            <div class="team-bar__who">
+            <h4 v-if="instead.length" class="team-bar__q">Who instead of</h4>
+            <div v-if="instead.length" class="team-bar__who">
               <RouterLink v-for="w in instead" :key="w.id" :to="w.to" class="plus-btn" :aria-label="`Who instead of ${w.name}? Team rankings with the other two`" :data-test-team-instead="w.id">{{ w.name }}?</RouterLink>
             </div>
           </div>
@@ -151,8 +151,12 @@ const places = computed(() =>
 );
 const REST: readonly TeamLinkId[] = ["timeline", "rankings", "buffs", "endgame"];
 const rest = computed(() => REST.filter((id) => !(state.value === "none" && id !== "buffs" && id !== "endgame")).map((id) => links.value.find((l) => l.id === id)!).filter(Boolean));
-/** "who instead of X?": the teams wuwa_calc has with the other two and without X */
-const instead = computed(() => ordered.value.map((id) => ({ id, name: characterShortName(id), to: `/rankings${rankingsInsteadHash(id, ordered.value.filter((c) => c !== id))}` })));
+/** "who instead of X?", for the two beside the main DPS: the teams that main DPS leads with the other one and without X */
+const instead = computed(() => {
+  const [lead, ...beside] = ordered.value;
+  if (!main.value || !lead || beside.length !== 2) return [];
+  return beside.map((id, i) => ({ id, name: characterShortName(id), to: `/rankings${rankingsInsteadHash(id, lead, beside[1 - i]!)}` }));
+});
 
 const more = ref<InstanceType<typeof InfoPop> | null>(null);
 const closeMenu = (event: Event): void => {

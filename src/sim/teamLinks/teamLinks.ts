@@ -59,10 +59,12 @@ const q = (params: Record<string, string | null | undefined>): string => {
 /** /energy on this team alone: the saved team (`team=`) or the three (`members=`); the whole check without either. */
 export const energyLinkOf = (savedTeamId?: string | null, chars: ReadonlyArray<string> = []): string => `/energy${q(savedTeamId ? { team: savedTeamId } : { members: chars.length === 3 ? chars.join(",") : null })}`;
 
-/** /rankings at the account, the teams with these two and without the third: who could stand in for them. */
-export const rankingsInsteadHash = (instead: string, others: ReadonlyArray<string>): string => {
-  const name = encodeURIComponent(rileyCompactName(rileyNameOf(instead)));
-  return `${rankingsMineHash([...others])}&xm=${name}&xr=${name}`;
+/** /rankings at the account: the teams this main DPS leads with `other` in them and without `instead`: who could stand
+ *  in. The main DPS goes under `m=`: Riley's filter takes any one of the names in `r=`, so the two under it listed
+ *  every team with either. That is also why nobody asks it for a stand-in for the main DPS. */
+export const rankingsInsteadHash = (instead: string, main: string, other: string): string => {
+  const [out, lead, beside] = [instead, main, other].map((k) => encodeURIComponent(rileyCompactName(rileyNameOf(k))));
+  return `#tc=mine&m=${lead}&r=${beside}&xm=${out}&xr=${out}`;
 };
 
 /** /build-team on this team: the saved team (`team=`) or the three (`members=`), one member alone with `only=`. */

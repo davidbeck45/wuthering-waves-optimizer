@@ -6,13 +6,13 @@ import { buildTeamLinkOf, notSetUpText, rankingsLinkOf, rotationLinkOf, savedRot
 const TEAM = ["Aemeath", "Mornye", "Lynae"];
 const at = (to: string) => new URL(to, "https://x.test");
 
-it("an open team's bar: Damage is Teams for a saved one and Team rankings for the three, who instead of one is the other two without it", () => {
+it("an open team's bar: Damage is Teams for a saved one and Team rankings for the three, who instead of one is the main DPS with the third and without it", () => {
   const trio = ["Aemeath", "Mornye", "Roverelectromale"];
   expect(teamPlaces(trio, { savedTeamId: "a1" }).find((l) => l.id === "damage")!.to).toBe("/teams?team=a1");
   expect(teamPlaces(trio).find((l) => l.id === "damage")!.to).toBe(`/rankings${rankingsMineHash(trio)}`);
   expect(teamPlusLinks(trio).map((l) => l.id)).not.toContain("damage");
-  const hash = rankingsInsteadHash("Roverelectromale", ["Aemeath", "Mornye"]);
-  expect(hash).toMatch(/^#tc=mine&r=Aemeath,Mornye&xm=(\w+)&xr=\1$/);
+  const hash = rankingsInsteadHash("Roverelectromale", "Aemeath", "Mornye");
+  expect(hash).toMatch(/^#tc=mine&m=Aemeath&r=Mornye&xm=(\w+)&xr=\1$/);
 });
 
 describe("Teams page → plus team tools", () => {

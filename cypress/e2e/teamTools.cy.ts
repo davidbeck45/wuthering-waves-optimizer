@@ -47,8 +47,8 @@ describe("team tools strip", () => {
     cy.get("[data-test-team-more]").click();
     cy.get('[data-test-team-menu] [data-test-team-plus-link="buffs"]').should("have.attr", "href").and("match", /^\/buffs\?for=/);
     cy.get('[data-test-team-menu] [data-test-team-plus-link="timeline"]').should("have.attr", "href").and("include", "tab=timeline");
-    // who instead of Chisa: Team rankings with the other two and without Chisa
-    cy.get('[data-test-team-menu] [data-test-team-instead="Chisa"]').should("have.attr", "href", "/rankings#tc=mine&r=Cartethyia,Ciaccona&xm=Chisa&xr=Chisa");
+    // who instead of Chisa: Team rankings with the other two and without Chisa (never for the main DPS)
+    cy.get('[data-test-team-menu] [data-test-team-instead="Chisa"]').should("have.attr", "href", "/rankings#tc=mine&m=Cartethyia&r=Ciaccona&xm=Chisa&xr=Chisa");
     cy.get("[data-test-info-pop-close]").click();
     cy.get('[data-test-team-tools] [data-test-team-plus-link="build"]').click();
     cy.location("pathname").should("eq", "/build-team");
