@@ -38,6 +38,7 @@ import BuffConflictNotices from "../buffConflicts/BuffConflictNotices.vue";
 import { useBuffConflicts } from "../buffConflicts/useBuffConflicts";
 import SyncNotice from "../syncNotice/SyncNotice.vue";
 import { behindTeams, type TeamOrigin } from "../syncNotice/syncNotice";
+import { isBetaOn } from "../beta/useBeta";
 import { outsideChanged, readOutside } from "../backup/outside";
 import type { AccountPrefs } from "./accountView";
 
@@ -57,7 +58,9 @@ const titles = computed<Record<Row, string>>(() => {
   const clash = [...new Set(conflicts.counted.value.map((v) => v.conflict.characterId))];
   void outsideChanged.value;
   return {
-    sync: `${behind} saved ${behind === 1 ? "team is" : "teams are"} behind`,
+    // with the beta "Saved teams keep up by themselves" the notice counts on its own what is left to do, and after a sync it
+    // says what came of it: the line names what it is about then
+    sync: behind && !isBetaOn("followTeams") ? `${behind} saved ${behind === 1 ? "team is" : "teams are"} behind` : "Your saved teams and your account",
     conflicts: clash.length === 1 ? `Two buffs clash on ${characterShortName(clash[0]!)}` : `Buffs clash on ${clash.length} resonators`,
     backup: readOutside() ? "Your last copy is over a month old" : "No copy outside this browser",
   };

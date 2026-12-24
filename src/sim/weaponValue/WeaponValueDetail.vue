@@ -78,7 +78,7 @@
           <PresetNameLabel :name="row.team.name" :owned="owned" :max-chips="2" />
           <span v-if="row.teamNote" class="wvd__ctx-meta wvd__warn">{{ row.teamNote }}</span>
         </template>
-        <span v-else class="wvd__ctx-meta">{{ row.teamNote ?? "no team you can field" }}</span>
+        <span v-else class="wvd__ctx-meta">{{ row.teamNote ?? "no team of three set-up resonators" }}</span>
       </div>
       <div class="wvd__actions">
         <button type="button" class="btn btn-sm btn-primary" :data-test-weapons-calculator="row.id" @click="emit('calculator')">Open in calculator</button>
