@@ -20,7 +20,7 @@
     <p v-if="team.insteadOf" class="kit-muted" data-test-kit-team-instead>
       Riley's first pick for {{ flexLabel }}'s slot is {{ team.insteadOf }}, who is not in this app yet: this is the next best.
     </p>
-    <p v-if="team.alts.length" class="kit-muted" data-test-kit-team-alts>Or in {{ flexLabel }}'s slot: {{ altsText }} team DPS.</p>
+    <p v-if="team.alts.length && !noAlts" class="kit-muted" data-test-kit-team-alts>Or in {{ flexLabel }}'s slot: {{ altsText }} team DPS.</p>
     <div v-if="cost" class="kit-actions">
       <RouterLink :to="tablePath" class="plus-btn" data-test-kit-team-rankings>Team rankings at {{ costName }}</RouterLink>
       <RouterLink :to="minePath" class="plus-btn" data-test-kit-team-mine>This team at your account</RouterLink>
@@ -48,6 +48,8 @@ const props = defineProps<{
   cost: string | null;
   /** the character store's records: a Rover is shown as the form the account holds */
   characters: Record<string, any>;
+  /** "Who instead" stands under it and says the same for all three slots */
+  noAlts?: boolean;
 }>();
 
 const keyOf = (m: KitMember): string => accountKeyOf(m.appKey, props.characters);

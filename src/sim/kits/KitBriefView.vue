@@ -97,7 +97,8 @@
 
           <template v-if="account.team">
             <h3 class="kit-h3 mt-3">{{ account.ranked ? "Of Riley's top teams, the best you can field" : "The best of Riley's top teams you can field" }}</h3>
-            <KitTeamRow :team="account.team.team" :subject="kit.name" :cost="account.team.cost" :characters="characters" />
+            <KitTeamRow :team="account.team.team" :subject="kit.name" :cost="account.team.cost" :characters="characters" no-alts />
+            <KitInstead :file="file!" :team="account.team.team" :cost="account.team.cost" :characters="characters" :has="account.has" />
             <p class="kit-muted mt-1" data-test-kit-team-basis>
               {{ teamBasisText(account, dpsText(account.team.team.dps)) }}
               <template v-if="!account.hasRanking">
@@ -112,7 +113,8 @@
           </template>
           <template v-else-if="account.wanted">
             <h3 class="kit-h3 mt-3">Riley's best team for {{ name }}</h3>
-            <KitTeamRow :team="account.wanted.team" :subject="kit.name" :cost="account.wanted.cost" :characters="characters" />
+            <KitTeamRow :team="account.wanted.team" :subject="kit.name" :cost="account.wanted.cost" :characters="characters" no-alts />
+            <KitInstead :file="file!" :team="account.wanted.team" :cost="account.wanted.cost" :characters="characters" :has="account.has" />
             <p class="kit-muted mt-1" data-test-kit-missing-members>
               {{ missingText(account, name, kit.name, (m) => characterShortName(memberKey(m))) }}
               <template v-if="!account.hasRanking"><RouterLink to="/my-rankings" class="kit-link" data-test-kit-rank>Rank my teams</RouterLink> scores the teams you can field.</template>
@@ -406,6 +408,7 @@ import { autoTeamBuffs } from "../teamContext/autoTeamBuffs";
 import KitBarChart from "./KitBarChart.vue";
 import KitCostCard from "./KitCostCard.vue";
 import KitGlance from "./KitGlance.vue";
+import KitInstead from "./KitInstead.vue";
 import KitLoop from "./KitLoop.vue";
 import KitSkills from "./KitSkills.vue";
 import KitTeamRow from "./KitTeamRow.vue";

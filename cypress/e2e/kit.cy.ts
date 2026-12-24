@@ -538,6 +538,20 @@ describe("resonator briefs", () => {
     cy.get("[data-test-kit-steps]").invoke("text").should("not.match", /Marker|Resolver|Echo - /);
   });
 
+  it("the stats to aim for, which skills first and who instead: worked out on the player's build, the last two only when opened", () => {
+    cy.visit("/kit/cartethyia", seed());
+    cy.get('[data-test-kit-glance="aim"]:not([aria-hidden])', { timeout: 20000 }).should("contain.text", "Crit Rate").and("contain.text", "good to perfect substats");
+    cy.get("[data-test-kit-skills-list]").should("not.exist");
+    cy.get("[data-test-kit-skills] summary").click();
+    cy.get("[data-test-kit-skills-list] li", { timeout: 30000 }).should("have.length", 5).first().invoke("text").should("match", /\+\d+\.\d%/);
+    cy.get("[data-test-kit-skills-all]").should("have.attr", "href").and("match", /^\/account\?focus=Cartethyia&section=levels$/);
+    cy.get("[data-test-kit-instead-slot]").should("not.exist");
+    cy.get("[data-test-kit-instead] summary").first().click();
+    cy.get("[data-test-kit-instead-slot]").should("have.length", 3);
+    cy.get("[data-test-kit-instead-row]").first().invoke("text").should("match", /[+-]\d+\.\d%|the same/);
+    cy.get("[data-test-kit-instead]").first().should("contain.text", "Brings +"); // the Buff finder's row, once it has loaded
+  });
+
   it("a damaged briefs file: says so, and Try again loads it once the file is whole; the list never fetches it", () => {
     let damaged = true;
     cy.intercept("GET", /\/src\/sim\/kits\/data\/kits\.json(?!.*import)/, (req) => {
