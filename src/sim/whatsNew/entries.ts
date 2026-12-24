@@ -357,7 +357,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
     id: "offline-says-so",
     date: "2026-12-24",
     title: "Without a signal, the site says what could not load",
-    text: "Pick a resonator in the calculator while you are offline, and it goes back to the one you had, with a message. Before, the old name stood over the new resonator's weapon and echoes, and what you changed there was saved to the new one. Convene's tabs, the echo import and Share my roster say it too, and a page opened once you are back has its design again.",
+    text: "Pick a resonator in the calculator while you are offline, and it goes back to the one you had, with a message. Before, the old name stood over the new resonator's weapon and echoes, and what you changed there was saved to the new one. Share my roster says it too. Convene's tabs and the echo import open by themselves once you are back, and a page opened then has its design again.",
     where: "Calculator",
     link: "/",
     tag: "fix",
