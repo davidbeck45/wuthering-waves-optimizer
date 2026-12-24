@@ -64,9 +64,10 @@ export function nextStepOf({ rows, check, items, rankingReady, planRunning, ener
   }
   // someone new (batch 36, newcomer-03): "find better echoes you already own" was the first step of an account that owns
   // none, and the echo check answered that nobody could wear better ones
-  if (!echoes.total && !echoes.equipped) {
+  // The same with fewer than five, all of them worn: not one full build, and nothing left to find
+  if (echoes.total < 5 && echoes.equipped < 5 && echoes.total <= echoes.equipped) {
     const [way] = accountWays();
-    return { ...none, kind: "add", title: way!.title, text: way!.text!, to: way!.to, button: way!.action };
+    return { ...none, kind: "add", title: echoes.equipped ? "Add more echoes" : way!.title, text: way!.text!, to: way!.to, button: way!.action };
   }
   if (!echoes.equipped && setUp[0]) {
     const who = characterShortName(setUp[0]);

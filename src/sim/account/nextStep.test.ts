@@ -18,6 +18,13 @@ describe("nextStepOf", () => {
     expect(nextStepOf({ ...none, rankingReady: false, energyBusy: true }).kind).toBe("add");
   });
 
+  it("one to four echoes, all worn: more are needed, there is nothing better to find among them", () => {
+    expect(nextStepOf({ ...base, echoes: { total: 1, equipped: 1 } })).toMatchObject({ kind: "add", title: "Add more echoes", to: "/inventory" });
+    // a full build, or one echo still in the inventory: the echo check has something to do
+    expect(nextStepOf({ ...base, echoes: { total: 5, equipped: 5 } }).kind).toBe("check");
+    expect(nextStepOf({ ...base, echoes: { total: 4, equipped: 3 } }).kind).toBe("check");
+  });
+
   it("echoes in the inventory and nobody who wears one: gear the strongest resonator", () => {
     const step = nextStepOf({ ...base, echoes: { total: 6, equipped: 0 }, setUp: ["Chisa", "Mornye"] });
     expect(step).toMatchObject({ kind: "gear", characterId: "Chisa", title: "Chisa wears no echoes yet", text: "Picked from the 6 echoes in your inventory", to: { path: "/build-team", query: { members: "Chisa", only: "Chisa" } }, button: "Gear Chisa" });
