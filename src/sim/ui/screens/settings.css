@@ -36,6 +36,14 @@
 .page-settings .opacity-70 {
   opacity: max(0.7, var(--wt-muted));
 }
+/* Labs: the line over Ryan's experiments read 3.45 : 1 in dark, 3.5 in nord, "More experiments will land here" 2.15 to 3.6 in all nine
+   themes (batch 36, reach-08). Text only: the Wavescan section dims a whole card with the same class. */
+.page-settings p.opacity-60 {
+  opacity: max(0.6, var(--wt-muted));
+}
+.page-settings p.opacity-40 {
+  opacity: max(0.4, var(--wt-muted));
+}
 .page-settings .badge-primary.badge-outline {
   color: var(--wt-text-p);
 }

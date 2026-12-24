@@ -180,6 +180,10 @@ export function patchNames(doc: Document): number {
     const team = box.getAttribute("data-test-team-select")?.trim();
     if (own(box, team ? `Select ${team}` : "")) n++;
   }
+  // Settings, Labs: an experiment's switch stands beside its title, which is no label (batch 36, reach-08)
+  for (const box of all("input[data-test-lab-toggle]")) {
+    if (label(box, text(box.parentElement?.querySelector(".font-bold")))) n++;
+  }
   // Updates' search box
   for (const box of all("[data-test-updates-search]")) if (label(box, "Search updates")) n++;
   // the inventory card's equipped-on portraits: the only place the card says who holds the echo (check-a11y, batch 21:
