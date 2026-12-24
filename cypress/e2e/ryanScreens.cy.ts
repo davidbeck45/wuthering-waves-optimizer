@@ -63,6 +63,46 @@ describe("Teams", () => {
     });
   });
 
+  it("keeps the folded header's buttons on the screen of a laptop, in German too", () => {
+    for (const language of ["en", "de"]) {
+      cy.viewport(1280, 720);
+      cy.visit("/teams?team=t1", seeded(1, (win) => {
+        win.localStorage.setItem("settings", JSON.stringify({ config: { useClassicUi: false, language }, labs: {} }));
+        // the header folds by an observer that measures the outer window here; told to measure the page, it works as for a player
+        const Real = win.IntersectionObserver;
+        win.IntersectionObserver = function (cb: IntersectionObserverCallback, o?: IntersectionObserverInit) {
+          return new Real(cb, { ...o, root: o?.root ?? win.document });
+        } as unknown as typeof IntersectionObserver;
+      }));
+      cy.get('[data-test-team-rotation-summary-stuck="false"]').should("exist");
+      cy.get(".rotation__action").eq(6).scrollIntoView();
+      cy.get('[data-test-team-rotation-summary-stuck="true"] [data-test-team-rotation-summary-view-summary]').should(($b) => {
+        expect($b.text().trim(), "the language is in").to.match(language === "en" ? /View Summary/ : /^(?!View)/);
+        const summary = $b[0]!.getBoundingClientRect();
+        expect(summary.right, `View Summary in ${language}`).to.be.at.most(1280);
+        expect($b.prev()[0]!.getBoundingClientRect().top, "beside View Damages").to.be.closeTo(summary.top, 2);
+      });
+      noSidewaysScroll(`an open team in ${language}`);
+    }
+  });
+
+  it("keeps an action's name out from under Delete, and Change Build on its own line, on a tablet", () => {
+    cy.viewport(768, 1024);
+    cy.visit("/teams?team=t1", seeded());
+    cy.get(".rotation__action__info > .name").should("have.length.greaterThan", 1).first().should(($name) => {
+      const label = $name.children("span").last()[0]!;
+      label.textContent = "Resonance Liberation - Blade of Howling Squall and one more long name to fill the row DMG";
+      const del = $name.closest(".rotation__action").find("[data-test-rotation-action-remove]")[0]!.getBoundingClientRect();
+      expect(label.getBoundingClientRect().right, "the name ends before Delete").to.be.at.most(del.left);
+    });
+    cy.get('[data-test="team-rotation-slot-build-select-0"]').should(($b) => {
+      const box = $b[0]!.getBoundingClientRect();
+      const change = $b.children().last()[0]!.getBoundingClientRect();
+      expect(change.bottom, "Change Build stands inside its button").to.be.at.most(box.bottom + 1);
+      expect(change.top).to.be.at.least(box.top - 1);
+    });
+  });
+
   it("shows the first team on the first screen, with the view, the filters and New Team in one row", () => {
     for (const [width, height, firstBy, scale] of [[412, 915, 500, 1.3], [360, 780, 560, 1.3], [1440, 900, 420, 1]] as const) {
       cy.viewport(width, height);

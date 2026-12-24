@@ -202,17 +202,36 @@
   .page-team-rotations:has([data-test-team-rotation-editor]) {
     padding-top: 2.25rem;
   }
-  /* folded: one row. "View Summary" fell to a second one at 1440 px */
+  /* folded: one row at 1440 px ("View Summary" fell to a second one): the name and the bar give way first */
   .page-team-rotations [data-test-team-rotation-summary-stuck="true"] > .flex {
-    flex-wrap: nowrap;
+    column-gap: 0.5rem;
   }
   .page-team-rotations [data-test-team-rotation-summary-stuck="true"] > .flex > .font-semibold.truncate {
-    flex: 0 1 10rem;
-    min-width: 4rem;
+    flex: 1 1 4rem;
   }
   .page-team-rotations [data-test-team-rotation-summary-stuck="true"] > .flex > .flex-1 {
+    flex: 1 1 40px;
     min-width: 40px;
   }
+}
+/* narrower there is no room for one row (at 1280 px "View Summary" left the screen): the bar takes both buttons to the second */
+@media (min-width: 1024px) and (max-width: 1399px) {
+  .page-team-rotations [data-test-team-rotation-summary-stuck="true"] > .flex > .flex-1 {
+    flex-basis: 14rem;
+  }
+}
+
+/* second check (batch 36): "Change Build" broke to a second line inside a button one line high, under Configure Character, at 820 and
+   1280 px. The build's name is cut instead, and a two-line label makes its button taller. */
+.page-team-rotations [data-test^="team-rotation-slot-build-select"].btn {
+  flex-wrap: nowrap;
+}
+.page-team-rotations [data-test^="team-rotation-slot-build-select"].btn > .truncate {
+  min-width: 0;
+}
+.page-team-rotations .join > .btn:is([data-test-team-rotation-configure-character], [data-test-team-rotation-import-rotation-open]) {
+  height: auto;
+  padding-block: 0.2rem;
 }
 
 /* home-05 (batch 36), the list of teams: a title, a bar that said "Teams", a filter bar, a second filter bar and a summary whose three
@@ -438,6 +457,10 @@ html[data-theme-style="light"] .page-team-rotations .rotation__action .rotation_
     top: 0.5rem;
     right: 0.75rem;
   }
+  /* a long name breaks before Delete instead of running under it */
+  .page-team-rotations .rotation__action .rotation__action__info > .name {
+    padding-right: 5.5rem;
+  }
   .page-team-rotations [data-test-team-rotation-action-slot] {
     margin-top: 0.75rem;
   }
@@ -458,6 +481,7 @@ html[data-theme-style="light"] .page-team-rotations .rotation__action .rotation_
 
 /* shell-05 (batch 36): an action's length and its time. Ryan's numbers are in the browser's monospace font (Courier on a desktop), beside labels in the site's own font; the
    Tools+ pages draw theirs in the text font with digits of one width (base.css). The same here. */
+.page-team-rotations .font-mono .font-sans, /* "Plays out" inside an action's time: Tailwind's default font */
 .page-team-rotations .font-mono {
   font-family: inherit;
   font-variant-numeric: tabular-nums;
