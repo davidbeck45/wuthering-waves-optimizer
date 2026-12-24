@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { rankingsMineHash } from "../account/accountState";
 import { parseRotationHash, rotationPath } from "../rotation/hash";
-import { buildTeamLinkOf, notSetUpText, rankingsLinkOf, rotationLinkOf, savedRotationOf, savedTeamIdFor, teamCharsOf, teamPlaces, teamPlusLinks, rankingsInsteadHash } from "./teamLinks";
+import { buildTeamLinkOf, notSetUpText, rankingsLinkOf, regearLinkOf, rotationLinkOf, savedRotationOf, savedTeamIdFor, teamCharsOf, teamPlaces, teamPlusLinks, rankingsInsteadHash } from "./teamLinks";
 
 const TEAM = ["Aemeath", "Mornye", "Lynae"];
 const at = (to: string) => new URL(to, "https://x.test");
@@ -54,6 +54,14 @@ describe("Teams page → plus team tools", () => {
     expect(buildTeamLinkOf(TEAM, { only: "Lynae" })).toBe("/build-team?members=Aemeath,Mornye,Lynae&only=Lynae");
     const q = at(buildTeamLinkOf(["RoverAeroFemale", "Mornye", "Lynae"])).searchParams;
     expect(q.get("members")!.split(",")).toEqual(["RoverAeroFemale", "Mornye", "Lynae"]);
+  });
+
+  // batch 36: the line read the form that counts, and its button geared the other one, whose figure stands nowhere
+  it("re-gears the form of a Rover an energy line is of, on the three with it where the saved team names the other", () => {
+    const trio = ["Cartethyia", "RoverAeroFemale", "Ciaccona"];
+    expect(regearLinkOf(trio, "t1", { characterId: "RoverAeroFemale" })).toBe("/build-team?team=t1&only=RoverAeroFemale");
+    expect(regearLinkOf(trio, null, { characterId: "Ciaccona" })).toBe("/build-team?members=Cartethyia,RoverAeroFemale,Ciaccona&only=Ciaccona");
+    expect(regearLinkOf(trio, "t1", { characterId: "RoverAeroFemale", ownId: "RoverAeroMale" })).toBe("/build-team?members=Cartethyia,RoverAeroMale,Ciaccona&only=RoverAeroMale");
   });
 
   it("leaves out the page the strip is on", () => {

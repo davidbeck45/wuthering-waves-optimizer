@@ -83,6 +83,8 @@ export interface SlotHave {
   have: number | null;
   /** that build's name when it is not the character's active build (a pin, or a build named after the teammates) */
   buildName: string | null;
+  /** the form of a Rover these figures are of, where the team names the other one (with both set up) */
+  ownId?: string;
 }
 
 /** The ER each member of a saved team has, on the build the team really runs: `resolveTeamBuilds` picks it the way the
@@ -108,7 +110,7 @@ export async function teamHaves(team: { characterIds: Array<string | null>; buil
   const out: SlotHave[] = [];
   for (const id of ids) {
     const own = accountKeyOf(id, resolved);
-    out.push({ characterId: id, have: await menuEnergyRegen(own, resolved, inventoryEchoes).catch(() => null), buildName: names.get(own) ?? null });
+    out.push({ characterId: id, have: await menuEnergyRegen(own, resolved, inventoryEchoes).catch(() => null), buildName: names.get(own) ?? null, ...(own === id ? {} : { ownId: own }) });
   }
   return out;
 }
@@ -127,6 +129,8 @@ export interface MemberCheck extends EnergyCheck {
   characterId: string;
   member: MemberEnergy;
   buildName: string | null;
+  /** the form of a Rover the figures are of, where it is not `characterId` (`SlotHave.ownId`) */
+  ownId?: string;
 }
 
 /** Each member's check, in the team's own slot order when `characterIds` is given. `haves` per slot (`teamHaves`) or
@@ -140,7 +144,7 @@ export function memberChecks(energy: TeamEnergy, haves: ReadonlyArray<SlotHave> 
   const checks = energy.members.map((m) => {
     const characterId = memberIdOf(m, characterIds);
     const slot = find(characterId);
-    return { ...checkOf(m.need, slot?.have ?? null), characterId, member: m, buildName: slot?.buildName ?? null };
+    return { ...checkOf(m.need, slot?.have ?? null), characterId, member: m, buildName: slot?.buildName ?? null, ...(slot?.ownId ? { ownId: slot.ownId } : {}) };
   });
   const order = (id: string): number => {
     const i = characterIds.indexOf(id);

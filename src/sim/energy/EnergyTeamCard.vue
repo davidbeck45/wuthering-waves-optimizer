@@ -69,7 +69,7 @@
         <!-- short or close: the way to fix it, one member re-geared for this team, the teammates keeping theirs -->
         <RouterLink
           v-if="c.status === 'short' || c.status === 'tight'"
-          :to="buildTeamLinkOf(view.characterIds, { savedTeamId, only: c.characterId })"
+          :to="regearLinkOf(view.characterIds, savedTeamId, c)"
           class="plus-btn en-member__regear"
           :data-test-energy-regear="c.characterId"
           >{{ bare.has(c.characterId) ? "Gear" : "Re-gear" }} {{ nameOf(c.characterId) }}</RouterLink
@@ -104,7 +104,7 @@ import EnergyBreakdown from "./EnergyBreakdown.vue";
 import EnergyChip from "./EnergyChip.vue";
 import ExplainButton from "../ai/explain/ExplainButton.vue";
 import { explainEnergyTeam } from "../ai/explain/explainPayloads";
-import { buildTeamLinkOf, type TeamLinkId } from "../teamLinks/teamLinks";
+import { regearLinkOf, type TeamLinkId } from "../teamLinks/teamLinks";
 import { memberIdOf } from "./energyCheck";
 import TeamPlusLinks from "../teamLinks/TeamPlusLinks.vue";
 import { buffCeilingNote, erBuffCeiling, type BuffCeilingNote } from "./buffCeiling";

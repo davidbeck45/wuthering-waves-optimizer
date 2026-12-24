@@ -150,6 +150,9 @@ describe("the synthetic run (engine fixture)", () => {
     const rover = { ...energy.members[0]!, name: "Aero Rover", appKey: appKeyOf("Aero Rover") };
     expect(memberIdOf(rover, ["RoverAeroMale", "Lynae"])).toBe("RoverAeroMale");
     expect(memberIdOf(rover, [])).toBe(appKeyOf("Aero Rover"));
+    // the figures of the other form carry its name on, for the button that re-gears it
+    const line = memberChecks({ ...energy, members: [rover] }, [{ characterId: "RoverAeroFemale", have: 100, buildName: null, ownId: "RoverAeroMale" }], ["RoverAeroFemale"]);
+    expect(line).toMatchObject([{ characterId: "RoverAeroFemale", have: 100, ownId: "RoverAeroMale" }]);
     const unknown = memberChecks(energy, {}, []);
     expect(unknown.every((c) => c.status === "unknown")).toBe(true);
   });

@@ -183,6 +183,6 @@ describe("teamHaves on a team saved with the other Rover", () => {
     const read = async (id: string, buildIds: Array<string | null> = []) => (await teamHaves({ characterIds: [id, "Mornye", "Aemeath"], buildIds }, characters, exp.inventory.echoes as never))[0]!;
     const counts = await read("RoverAeroMale");
     expect(counts.have).toBeGreaterThan(100);
-    expect(await read("RoverAeroFemale", ["b", null, null])).toEqual({ characterId: "RoverAeroFemale", have: counts.have, buildName: null });
+    expect(await read("RoverAeroFemale", ["b", null, null])).toEqual({ characterId: "RoverAeroFemale", have: counts.have, buildName: null, ownId: "RoverAeroMale" });
   });
 });
