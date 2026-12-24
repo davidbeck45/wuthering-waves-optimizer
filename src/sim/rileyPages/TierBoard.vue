@@ -441,7 +441,7 @@ async function save(share: boolean): Promise<void> {
 }
 @media (max-width: 400px) {
   .wt-tboard__face {
-    width: 4rem;
+    width: 3.75rem; /* three a row at 360 px and 130 % text, the longest name on one line; at 4rem two, and an empty right side */
   }
 }
 
