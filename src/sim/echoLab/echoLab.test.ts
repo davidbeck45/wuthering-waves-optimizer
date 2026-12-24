@@ -230,10 +230,10 @@ describe("Tune or Feed (echo potential)", () => {
     const mc = await echoPotential(session, "labtune0003", { characterId: "Galbrena" }, { samples: 1000 });
     expect(mc).toMatchObject({ method: "monte-carlo", remaining: 2, outcomes: 1000 });
     expect(mc.seed).toBeTruthy();
-    // the chance is counted, and agrees with ten thousand scored tries; the verdict is the stopping rule's
+    // the chance is counted, and agrees with every outcome scored one by one; the verdict is the stopping rule's
     const many = await echoPotential(createLabSession(clone()), "labtune0003", { characterId: "Galbrena" }, { samples: 10000 });
-    const tried = many.method === "monte-carlo" ? mc.pBeat : many.pBeat;
-    expect(Math.abs(mc.pBeat - tried)).toBeLessThan(0.03);
+    expect(many.method).toBe("exact");
+    expect(Math.abs(mc.pBeat - many.pBeat)).toBeLessThan(0.02);
     expect(mc.pNew).toBeGreaterThan(0);
     expect(mc.verdict === "feed").toBe(!goOn(mc.pBeat, mc.pNew!, 3));
     const again = await echoPotential(createLabSession(clone()), "labtune0003", { characterId: "Galbrena" }, { samples: 1000 });

@@ -157,7 +157,7 @@
                 </dd>
               </div>
             </dl>
-            <p v-if="f.cost" class="mt-2 text-sm" data-test-echo-lab-plan-fresh-cost>{{ stopCostText(f.cost) }}</p>
+            <p v-if="f.cost" class="mt-2 text-xs text-base-content/75" data-test-echo-lab-plan-fresh-cost>{{ stopCostText(f.cost) }}</p>
           </li>
         </ul>
         <EchoLabCostSource v-if="result.fresh.some((f) => f.cost)" />

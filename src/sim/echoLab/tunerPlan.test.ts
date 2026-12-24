@@ -354,6 +354,7 @@ describe("Tuner budget planner", () => {
     expect(runsOutText(perTry.tuners, perTry.exp, perTry)).toBeNull();
     const cost = (tuners: number) => ({ tuners, exp: 1, echoes: 1 });
     expect(stopCostText({ early: cost(803.4), toTheEnd: cost(1288) })).toBe("About 800 Tuners for a better one if you stop early, 1,290 if every try goes to +25.");
+    expect(stopCostText({ early: cost(84), toTheEnd: cost(86) })).toBe("About 85 Tuners for a better one, whether you stop early or not.");
     expect(stopCostText({ early: cost(63), toTheEnd: cost(15234) })).toContain("About 65 Tuners for a better one if you stop early, 15,200");
   });
 

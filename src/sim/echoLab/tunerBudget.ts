@@ -207,5 +207,8 @@ const about = (n: number): string => {
 };
 
 /** What one better echo costs a slot on average, with the stopping rule and without (tuneSlot.ts). */
-export const stopCostText = (cost: { early: TuneCost; toTheEnd: TuneCost }): string =>
-  `About ${about(cost.early.tuners)} Tuners for a better one if you stop early, ${about(cost.toTheEnd.tuners)} if every try goes to +25.`;
+export const stopCostText = (cost: { early: TuneCost; toTheEnd: TuneCost }): string => {
+  const [early, toTheEnd] = [about(cost.early.tuners), about(cost.toTheEnd.tuners)];
+  // where half the new echoes win, stopping early saves next to nothing
+  return early === toTheEnd ? `About ${early} Tuners for a better one, whether you stop early or not.` : `About ${early} Tuners for a better one if you stop early, ${toTheEnd} if every try goes to +25.`;
+};

@@ -112,9 +112,9 @@ describe("Tuning one now?", () => {
     cy.visit("/echo-lab?tab=plan", seed());
     open();
     cy.get("[data-test-tune-now-cost] > summary").click();
-    cy.get("[data-test-tune-now-cost-text]", RUN).invoke("text").should("match", /^About [\d,]+ Tuners for a better one if you stop early, [\d,]+ if every try goes to \+25\.$/);
+    cy.get("[data-test-tune-now-cost-text]", RUN).invoke("text").should("match", /^About [\d,]+ Tuners for a better one(, whether you stop early or not| if you stop early, [\d,]+ if every try goes to \+25)\.$/);
     cy.get("[data-test-tune-now-cost] [data-test-echo-lab-cost-source] a").should("have.attr", "href").and("contain", "wutheringwaves.fandom.com");
-    cy.get("[data-test-echo-lab-plan-fresh-cost]", RUN).first().should("contain.text", "if you stop early");
+    cy.get("[data-test-echo-lab-plan-fresh-cost]", RUN).first().should("contain.text", "Tuners for a better one");
   });
 
   it("is not offered without a build to beat", () => {

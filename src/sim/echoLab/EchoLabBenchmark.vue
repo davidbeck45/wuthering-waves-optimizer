@@ -33,7 +33,7 @@
       <span class="bench-row__bar bench-key">
         <span><i class="bench-key__line"></i>Solid</span>
         <span><i class="bench-key__line bench-key__line--useful"></i>Every line useful</span>
-        <span>End of the bar: perfect</span>
+        <span>Bar's end: perfect</span>
         <span class="md:hidden">%: against solid</span>
       </span>
       <span class="bench-row__score text-right font-semibold">Against solid</span>
@@ -218,8 +218,8 @@ function spreadRows(r: BenchmarkResult): Array<{ key: SubstatKey; label: string;
   background: oklch(var(--bc));
   outline: 1px solid oklch(var(--b1));
 }
-.bench-mark--useful,
-.bench-key__line--useful {
+.bench-mark.bench-mark--useful,
+.bench-key__line.bench-key__line--useful {
   background: linear-gradient(oklch(var(--bc)) 0 34%, transparent 34% 66%, oklch(var(--bc)) 66%);
 }
 .bench-key {
