@@ -20,6 +20,7 @@ import {
   readHistory,
   recordVersion,
   snapshotCharacters,
+  versionFingerprint,
   versionOf,
   type HistoryVersion,
 } from "./history";
@@ -102,6 +103,34 @@ describe("dedupe and caps", () => {
     // the same as an OLDER version is a new moment: stored
     expect(recordVersion("Cartethyia", characters.Cartethyia, echoes, "before-restore", { storage, now: T0 + 3000 }).saved).toBe(true);
     expect(readHistory("Cartethyia", storage).map((v) => v.label)).toEqual(["before-restore", "manual", "manual"]);
+  });
+
+  it("a version the site read one sequence too high on its day is still the same build", () => {
+    const storage = memoryStorage();
+    // Aemeath at S1 with S6's buff of the other stance left on: S6 until batch 36, S1 since
+    const lowered: Record<string, any> = {
+      weapon: "EverbrightPolestar",
+      activeStance: "Tune Rupture",
+      echoes: {},
+      resonanceChains: {
+        SequenceNode1GildedGlimmeroftheFirstDawn: { isEnabled: true },
+        SequenceNode6AZephyrKissedJourneytoYou: { isEnabled: false },
+        SequenceNode6AZephyrKissedJourneytoYouFusionBurst: { isEnabled: true },
+      },
+    };
+    recordVersion("Aemeath", lowered, [], "manual", { storage, now: T0 });
+    const key = storage.keys().find((k) => k.startsWith(HISTORY_PREFIX))!;
+    const entry = JSON.parse(storage.getItem(key)!);
+    const [version] = entry.versions;
+    expect(version.payload.members[0].sequence).toBe(1);
+    version.payload.members[0].sequence = 6;
+    version.fp = versionFingerprint(version.payload.members[0]);
+    storage.setItem(key, JSON.stringify(entry));
+    expect(recordVersion("Aemeath", lowered, [], "manual", { storage, now: T0 + 1000 })).toMatchObject({ saved: false, reason: "same-as-latest" });
+    // raised to S6 for real: another build
+    const raised = clone(lowered);
+    raised.resonanceChains.SequenceNode6AZephyrKissedJourneytoYou.isEnabled = true;
+    expect(recordVersion("Aemeath", raised, [], "manual", { storage, now: T0 + 2000 }).saved).toBe(true);
   });
 
   it("keeps at most 20 versions per character, dropping the oldest", () => {
