@@ -121,3 +121,31 @@
     margin-top: 0.75rem;
   }
 }
+
+/* home-08 (batch 36): one title style and one left edge. The Tools+ pages have a title of 1.5rem / 750 with the page starting 24 px
+   from the rail; Convene's was 30 px / 600 at 40 px, over a button on a line of its own. The title, then what the page answers;
+   "How the odds are worked out" stands at the end of the title's line. */
+.page-convene > header[data-test-convene-intro] > h1 {
+  font-size: var(--plus-fs-title);
+  line-height: 1.2;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+}
+@media (min-width: 1024px) {
+  .page-convene.page-convene {
+    padding: 1rem 1.5rem 2rem;
+  }
+  .page-convene > header[data-test-convene-intro] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.25rem 1rem;
+    max-width: none;
+    margin-bottom: 1rem;
+  }
+  .page-convene > header[data-test-convene-intro] > p {
+    grid-row: 2;
+    max-width: 90ch;
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+}
