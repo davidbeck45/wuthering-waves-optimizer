@@ -75,7 +75,7 @@ const ICON = {
 /** Upstream's pages (the plus ones come from PLUS_PAGES). */
 export const CORE_PAGES: Array<{ path: string; title: string; description: string; keywords: string[]; icon: string }> = [
   { path: "/", title: "Calculator", description: "Your active resonator's stats, damage and builds", keywords: ["home", "damage calculator", "damage", "build", "stats", "optimizer", "echoes", "weapon"], icon: ICON.calculator },
-  { path: "/inventory", title: "Inventory", description: "Every echo you own: filter, edit, import", keywords: ["echoes", "backpack", "fodder", "feed", "import"], icon: ICON.inventory },
+  { path: "/inventory", title: "Inventory", description: "Every echo you own: filter, edit, import", keywords: ["echoes", "backpack", "fodder", "feed", "import", "dupes", "duplicates", "duplicate echoes"], icon: ICON.inventory },
   { path: "/convene", title: "Convene", description: "Pull odds and pity planning", keywords: ["convene odds", "gacha", "pull", "odds", "simulator", "wish", "chance"], icon: ICON.convene },
   { path: "/teams", title: "Teams", description: "Saved teams, their rotations and damage", keywords: ["team rotations", "saved teams", "team", "rotation", "party", "presets"], icon: ICON.teams },
   { path: "/settings", title: "Settings", description: "Theme, backup and restore, labs", keywords: ["backup", "restore", "import", "export", "preferences"], icon: ICON.settings },
@@ -90,6 +90,7 @@ export const SECTION_PAGES: Array<{ path: string; title: string; description: st
   { path: "/convene?tab=pulls", title: "My pulls", description: "Import your Convene history: pity, guarantee, 50/50 record and luck", keywords: ["pity", "history", "import pulls", "tracker", "guarantee", "50/50", "convene"], icon: ICON.convene },
   { path: "/convene?tab=banners", title: "Convene banners", description: "Every released banner with countdowns and how long since each 5★ ran", keywords: ["banner", "rerun", "calendar", "schedule", "featured", "convene"], icon: ICON.convene },
   { path: "/convene?tab=advisor", title: "Pull advisor", description: "Which featured 5★ adds the most damage to your builds per 1,000 Astrite", keywords: ["who to pull", "should i pull", "worth it", "astrite", "advice", "convene", "banner"], icon: ICON.convene },
+  { path: "/rankings?sync=1#tc=mine", title: "Sync my teams", description: "Team rankings: bring your saved teams up to wuwa_calc's latest rotations; you choose which", keywords: ["sync", "sync teams", "update my teams", "teams out of date"], icon: ICON.teams },
   { path: "/echo-lab?tab=sets", title: "Set lab", description: "Echo Lab: every Sonata layout on the echoes a resonator wears, own and team damage", keywords: ["best set", "which set", "sonata", "set bonus", "echo set", "compare sets", "echo lab"], icon: ICON.calculator },
   { path: "/echo-lab?tab=benchmark", title: "Build benchmark", description: "Echo Lab: each build beside the same one without substats, with good ones and with perfect ones", keywords: ["is my build good", "good enough", "build score", "perfect build", "benchmark", "echo lab"], icon: ICON.calculator },
   { path: "/echo-lab?tab=farm", title: "Farm next", description: "Echo Lab: which set, cost and main stat to farm first, and the odds of a better echo", keywords: ["farm next", "what to farm", "tacet field", "echo lab"], icon: ICON.calculator },
@@ -154,7 +155,8 @@ export function paletteItems(s: PaletteSources): PaletteItem[] {
     items.push({ key: `page:${p.path}`, group: "page", title: p.title, subtitle: p.description, keywords: [...p.keywords, ...("short" in p && typeof p.short === "string" ? [p.short] : []), p.path], icon: p.icon, run: { kind: "route", path: p.path } });
   }
   for (const p of SECTION_PAGES) {
-    if (!s.hasRoute(p.path)) continue;
+    // Team rankings asks its Sync question on arrival: with the page open already its own button does it
+    if (!s.hasRoute(p.path) || (p.path.startsWith("/rankings?sync") && s.context?.path === "/rankings")) continue;
     items.push({ key: `page:${p.path}`, group: "page", title: p.title, subtitle: p.description, keywords: p.keywords, icon: p.icon, run: { kind: "route", path: p.path }, ...(/^\/(\?screen=|echo-lab\?tab=)/.test(p.path) ? { handicap: SCREEN_HANDICAP } : {}), queryOnly: true });
   }
   items.push(
@@ -248,8 +250,6 @@ export interface RankOptions {
   perGroup?: number;
   /** offer "Ask Claude: <query>" */
   ask?: boolean;
-  /** no key is stored: a page that answers a typed question goes before the Ask row, which could only ask for the key */
-  keyless?: boolean;
   /** the pages opened last, newest first (recentPages.ts), and the page shown now: they lead the empty list */
   recent?: readonly string[];
   here?: string;
@@ -311,7 +311,8 @@ export function rankPalette(query: string, items: readonly PaletteItem[], option
     if (strong < (looksLikeQuestion(q) ? 0.6 : TYPO_READS)) {
       // a question typed in full names no row, but its words may name a page that answers it (plainQuestions.ts)
       const answers = looksLikeQuestion(q) ? answersTo(q).flatMap((a) => items.filter((i) => i.group === "page" && i.run.kind === "route" && i.run.path === a.path)) : [];
-      return [...(options.keyless ? [...answers, ask] : [ask, ...answers]), ...out.filter((i) => !answers.includes(i))];
+      // before Ask, with a key or without: the page is free, and answers at once (batch 36, day-08)
+      return [...answers, ask, ...out.filter((i) => !answers.includes(i))];
     }
     out.push(ask);
   }

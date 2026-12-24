@@ -172,7 +172,7 @@ function pageContext(): PaletteContext {
 
 // read once: the page this opens over must not move the list while it is open
 const recent = readRecentPages();
-const items = computed(() => rankPalette(query.value, allItems.value, { recent, here: route.matched[0]?.path ?? route.path, keyless: !ai.key.value.present }));
+const items = computed(() => rankPalette(query.value, allItems.value, { recent, here: route.matched[0]?.path ?? route.path }));
 const nav = useSuggestNavigation(items, { initialIndex: () => 0 });
 const activeKey = computed({
   get: () => items.value[nav.activeIndex.value]?.key ?? null,
