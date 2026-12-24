@@ -29,7 +29,7 @@ export const BETA_FEATURES = [
     id: "liveLink",
     title: "Live team damage in the calculator",
     details: "Change an echo, a weapon or a sequence, and a line says at once what it does to one of your saved teams over its whole rotation, with Undo. It writes nothing by itself.",
-    gaps: "It follows one team, the one you looked at last or else your strongest, and wuwa_calc does not read the levels of a resonator, a weapon or a skill.",
+    gaps: "It follows one team, the one you looked at last or else your strongest, and wuwa_calc does not read the levels of a resonator, a weapon or a skill. The line and its Undo go when you leave the calculator; the change stays.",
     to: "/?screen=echoes",
     toLabel: "Open the calculator",
     since: "2026-12-24",

@@ -335,7 +335,7 @@ describe("Riley's Tier List and Value pages inside the app", () => {
     cy.location("hash").should("eq", "");
     cy.get(".wt-riley-host").should("not.have.class", "is-working");
     loaded();
-    cy.get("[data-test-riley-owned-line]").should("contain.text", "Riley's default roster is ticked (Reset Account)");
+    cy.get("[data-test-riley-owned-line]").should("contain.text", "Riley's default roster is ticked (Reset account)");
     box("Verina").should("be.checked");
     box("Cartethyia").should("not.be.checked");
   });

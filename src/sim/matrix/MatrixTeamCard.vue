@@ -21,7 +21,7 @@
       </li>
     </ul>
 
-    <p v-if="buffed.length" class="mx-card__sub"><span data-test-matrix-team-buff>▲ Matrix Buff: {{ buffed.join(", ") }}</span></p>
+    <p v-if="buffed.length" class="mx-card__sub"><span data-test-matrix-team-buff>▲ {{ buffed.length > 1 ? `Counts the Matrix Buffs of ${buffed.slice(0, -1).join(", ")} and ${buffed.at(-1)}` : `Counts ${buffed[0]}'s own Matrix Buff` }}</span></p>
     <p v-if="team.warning" class="mx-card__warning" role="note" data-test-matrix-team-warning>{{ warningLine(team.warning, team.warningFloor) }}</p>
 
     <div class="mx-card__actions">

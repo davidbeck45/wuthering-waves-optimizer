@@ -74,7 +74,7 @@ describe("who decides the ticks", () => {
     expect(ownedLine(readTicks(A, ["Carlotta", "Havoc Rover"]))).toBe("Your account's 3 resonators. Left out for this visit: Sanhua.");
     expect(ownedLine(readTicks(A, A), 2)).toBe("Your account's 3 resonators, 2 of them not set up. Tick another to try a pull.");
     expect(ownedLine({ kind: "none" })).toMatch(/^Riley's default roster is ticked/);
-    expect(ownedLine({ kind: "reset" })).toContain("Reset Account");
+    expect(ownedLine({ kind: "reset" })).toContain("Reset account");
   });
   it("names three at most, then counts", () => {
     expect(someNames(["A"])).toBe("A");

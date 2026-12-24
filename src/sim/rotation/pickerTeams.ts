@@ -8,7 +8,8 @@
 import type { TeamRotationPreset } from "../../teamRotations/presets";
 import { teamLabel } from "../display/names";
 import { teamPresetForAccount } from "../presets";
-import { isBehind, isWuwaCalcTeam, type TeamOrigin } from "../syncNotice/syncNotice";
+import { ENGINE_UPDATES, isBehind, isWuwaCalcTeam, updateDayText, type TeamOrigin } from "../syncNotice/syncNotice";
+import { WUWA_CALC_COMMIT } from "../engine/engineCommit";
 import { isEdited, type StampedTeam } from "../syncNotice/teamState";
 
 export interface PickerEntry {
@@ -36,7 +37,8 @@ export function originOf(team: TeamOrigin, syncDue: boolean, current?: string): 
 export function olderShown(entries: ReadonlyArray<Pick<PickerEntry, "origin">>): { line: string; tags: boolean } {
   const older = entries.filter((e) => e.origin === "older").length;
   if (older < 2 || older * 2 <= entries.length) return { line: "", tags: older > 0 };
-  return { line: `${older === entries.length ? "Your" : `${older} of your`} teams were read before Team rankings' last update. The cue cards play the newest version.`, tags: false };
+  const day = ENGINE_UPDATES[WUWA_CALC_COMMIT];
+  return { line: `${older === entries.length ? "Your" : `${older} of your`} teams were read before Team rankings' ${day ? `update of ${updateDayText(day)}` : "last update"}. The cue cards play the newest version.`, tags: false };
 }
 
 /** One entry per stock composition, in the presets' order, titled the way every plus page names a team (the main DPS,

@@ -73,7 +73,7 @@ export function ownedLine(source: OwnedSource, idle = 0): string {
   if (source.kind === "none") {
     return "Riley's default roster is ticked (the free resonators and Verina). Set up your resonators in the calculator and this page ticks yours.";
   }
-  if (source.kind === "reset") return "Riley's default roster is ticked (Reset Account). Yours is back when you open this page again.";
+  if (source.kind === "reset") return "Riley's default roster is ticked (Reset account). Yours is back when you open this page again.";
   const { owned, tries, out } = source;
   const line = `Your account's ${owned} resonators${idle ? `, ${idle} of them not set up` : ""}${tries.length ? `, and ${tries.length} you are trying: ${someNames(tries)}` : ""}.`;
   if (out.length) return `${line} Left out for this visit: ${someNames(out)}.`;
