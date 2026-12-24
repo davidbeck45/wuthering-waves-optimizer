@@ -1,6 +1,6 @@
 <template>
   <!-- Wuthering Tools+ /today: a double-drop event, stated as numbers — only while one runs (a quiet line before) -->
-  <section v-for="d in live" :key="d.event.id" class="td-dd" role="status" :data-test-today-double-drop="d.rule.id">
+  <section v-for="d in part === 'soon' ? [] : live" :key="d.event.id" class="td-dd" role="status" :data-test-today-double-drop="d.rule.id">
     <div class="td-dd__badge" aria-hidden="true">2×</div>
     <div class="td-dd__body">
       <h2 class="td-dd__title">
@@ -30,7 +30,7 @@
       </div>
     </div>
   </section>
-  <p v-if="!live.length && upcoming" class="td-dd-soon" data-test-today-double-drop-soon>
+  <p v-if="part !== 'live' && !live.length && upcoming" class="td-dd-soon" data-test-today-double-drop-soon>
     <span class="td-dd-soon__badge">2×</span>
     <span>
       <b>{{ upcoming.event.name }}</b> starts {{ fmtWhen(upcoming.event.startMs, t.now.value, t.timeMode.value, t.offsetHours.value) }}: {{ upcoming.rule!.claimsPerDay }}
@@ -49,6 +49,8 @@ import { KURO_NOTICE_URL, RULES } from "../rules";
 import { dailyRegen } from "../waveplates";
 import { TODAY_KEY, type TodayModel } from "../useToday";
 
+/** a phone shows a running one over the checklist and a coming one under it */
+withDefaults(defineProps<{ part?: "both" | "live" | "soon" }>(), { part: "both" });
 const t = inject(TODAY_KEY) as TodayModel;
 const regen = dailyRegen();
 const live = computed(() => t.liveDoubleDrops.value);

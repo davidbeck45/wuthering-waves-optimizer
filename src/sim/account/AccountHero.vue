@@ -31,13 +31,11 @@
           <template v-else>{{ "\u00a0" }}</template>
         </li>
       </ul>
-      <p class="acc-hero__enemy" data-test-account-hero-enemy>
-        On an enemy with no stacks. <RouterLink to="/teams" class="plus-link">Teams</RouterLink> uses each team's own enemy, so a figure there can differ.
-      </p>
       <Fold title="What this figure counts" data-test-account-hero-why>
         <p v-if="best" data-test-account-hero-rotation>
           Your own builds on {{ rotationBasis(best.source) }}{{ madeFor ? `, made for ${madeFor}` : "" }}, by {{ OWN_ENGINE }}: {{ DMG_ROT_LONG }}<template v-if="best.dps">, {{ fmtCompact(best.dps) }} damage per second</template>, on {{ ONE_ENEMY_TEXT }}.
         </p>
+        <p data-test-account-hero-enemy><RouterLink to="/teams" class="plus-link">Teams</RouterLink> uses each team's own enemy, so a figure there can differ.</p>
         <p>{{ WHY_ENGINES_DIFFER }}</p>
         <p v-if="kpis.strongest" data-test-account-hero-strongest>
           Your strongest resonator is {{ kpis.strongest.name }}, {{ fmtCompact(kpis.strongest.damage ?? 0) }} {{ DMG_ROT }} on {{ strongestRotation }}.
@@ -248,15 +246,31 @@ const leadStyle = computed(() => {
     font-size: 2rem;
   }
 }
-/* on a 360 px phone at 130 % the figure falls under the faces: it starts where they do */
+/* a 360 px phone at 130 %: the faces and the figure keep one row, so the next step stays on the first screen */
 @media (max-width: 385px) {
-  .acc-hero__figure {
-    align-items: flex-start;
+  .acc-hero__top {
+    flex-wrap: nowrap;
+    gap: 0.4rem;
+  }
+  .acc-hero__faces {
+    gap: 0.1rem;
+  }
+  .acc-hero__value {
+    font-size: 1.7rem;
+  }
+  .acc-hero__unit,
+  .acc-hero__build {
+    font-size: var(--plus-fs-micro);
+    white-space: nowrap;
+  }
+  .acc-hero__members {
+    gap: 0.3rem;
   }
 }
 @media (min-width: 1024px) {
   .acc-hero {
-    gap: 1.1rem; /* as tall as the next step and the tiles beside it: 0.7rem left an empty strip at its foot */
+    justify-content: space-between; /* as tall as the next step and the tiles beside it: no empty strip at its foot */
+    gap: 1.1rem;
     padding: 1.35rem 1.25rem 1rem;
   }
   .acc-hero__value {

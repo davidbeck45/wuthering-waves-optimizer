@@ -134,7 +134,11 @@ describe("buffs that cannot be on together", () => {
   it("puts /account's hero above the notices on a phone, and hides the conflicts until they change", () => {
     cy.viewport(412, 915);
     cy.visit("/account", seed({ fontScale: 1.3 }));
-    cy.get(`${NOTICE} [data-test-buff-conflict-headline]`, { timeout: 120000 }).should("be.visible");
+    // a phone shows one line for it, and the notice behind the line
+    cy.get('[data-test-account-look="conflicts"]', { timeout: 120000 }).should("be.visible").and("contain.text", "Two buffs clash on Sigrika").and("have.attr", "aria-expanded", "false");
+    cy.get(`${NOTICE} [data-test-buff-conflict-headline]`).should("not.be.visible");
+    cy.get('[data-test-account-look="conflicts"]').click();
+    cy.get(`${NOTICE} [data-test-buff-conflict-headline]`).should("be.visible");
     // the best team is on the first screen, and every notice sits under it (it was 2,034 px down, under five)
     cy.get("[data-test-account-hero]").then(($hero) => {
       const top = $hero[0].getBoundingClientRect().top;
@@ -152,7 +156,8 @@ describe("buffs that cannot be on together", () => {
     cy.get("[data-test-buff-conflicts-hidden]", { timeout: 120000 }).should("be.visible");
     cy.get(NOTICE).should("not.exist");
     cy.get("[data-test-buff-conflicts-show]").click();
-    cy.get(`${NOTICE} [data-test-buff-conflict-headline]`).should("be.visible");
+    cy.get('[data-test-account-look="conflicts"]').should("be.visible");
+    cy.get(`${NOTICE} [data-test-buff-conflict-headline]`).should("exist");
     cy.window().then((win) => expect(win.localStorage.getItem("wtplus:buffConflicts:hidden")).to.equal(null));
   });
 

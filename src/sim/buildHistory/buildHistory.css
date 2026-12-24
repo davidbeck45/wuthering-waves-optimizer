@@ -58,7 +58,7 @@
   color: oklch(var(--bc) / 0.66);
 }
 .bh-label {
-  font-size: 0.7rem;
+  font-size: var(--plus-fs-micro);
   font-weight: 700;
   color: oklch(var(--bc) / 0.6);
 }
@@ -148,26 +148,11 @@
   letter-spacing: -0.01em;
 }
 .bh-rot {
-  display: flex;
-  align-items: baseline;
-  gap: 0.28em;
   flex-basis: 100%;
   min-width: 0;
+  overflow-wrap: anywhere;
   font-size: 0.8rem;
   color: oklch(var(--bc) / 0.72);
-}
-/* "On" and the name on one line, the tags under both, at the card's own edge */
-.bh .bh-rot {
-  flex-wrap: wrap;
-}
-.bh .bh-rot > .wt-preset {
-  display: contents;
-}
-.bh .bh-rot .wt-preset__title {
-  flex: 1 1 0;
-}
-.bh .bh-rot .wt-preset__chips {
-  flex-basis: 100%;
 }
 .bh-now__actions {
   display: flex;
@@ -315,10 +300,7 @@
   font-weight: 500;
 }
 .bh-d__rot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25rem;
+  overflow-wrap: anywhere;
   margin-top: 0.25rem;
 }
 .bh-d__same {
@@ -416,7 +398,7 @@
   border-bottom: 1px solid oklch(var(--bc) / 0.07);
 }
 .bh-stats thead th {
-  font-size: 0.7rem;
+  font-size: var(--plus-fs-micro);
   font-weight: 700;
   color: oklch(var(--bc) / 0.6);
 }

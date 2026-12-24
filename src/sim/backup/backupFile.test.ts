@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { getImportData } from "../../utils/settingsBackup";
 import { STORAGE_RULES } from "../storage/deleteAccount";
 import { backupFile, backupFileName, BACKUP_PLUS_KEYS, captureAccount, contentHash, localDay, parseBackupText, type RyanExport } from "./backupFile";
+import { BACKUP_PREF_KEYS } from "./prefs";
 import { captureCounts, countsText, isEmptyAccount } from "./counts";
 import { EMPTY_CAPTURE, pull, pullsRaw, testCapture, testStores, THREE_PULLS } from "./__fixtures__/testAccount";
 
@@ -29,12 +30,12 @@ describe("what a backup holds", () => {
     expect(capture.keys["wtplus:convene:history"]).toBe(JSON.stringify({ was: "wtplus:convene:history" }));
   });
 
-  it("never holds the assistant's API key, a setting, a cache or an Undo: nothing of them is in the file text", () => {
+  it("never holds the assistant's API key, a cache or an Undo: nothing of them is in the file text", () => {
     const text = JSON.stringify(backupFile(captureAccount(ryanExport, everyKey()), "daily", 1_763_000_000_000));
     expect(text).not.toContain(SECRET);
     expect(text).not.toContain("wtplus:ai:");
     for (const rule of STORAGE_RULES) {
-      if (rule.backup === "export" || rule.backup === "account") continue;
+      if (rule.backup === "export" || rule.backup === "account" || BACKUP_PREF_KEYS.includes(rule.key)) continue;
       expect(text, rule.key).not.toContain(JSON.stringify({ was: rule.key }).slice(1, -1));
     }
   });

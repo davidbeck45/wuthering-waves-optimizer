@@ -78,7 +78,7 @@ function runCheck(): void {
 const CART = '[data-test-account-own-row="Cartethyia:echoes"]';
 
 describe("my account: with what you own", () => {
-  it("asks for Tuners without a figure, re-gears each character from the inventory on demand, and keeps the check for the tab", () => {
+  it("asks for Tuners without a figure, re-gears each character from the inventory on demand, and keeps the check in the browser", () => {
     cy.viewport(1440, 900);
     cy.visit("/account", seed());
     cy.get("[data-test-account-own]").should("have.attr", "data-state", "idle");
@@ -91,17 +91,14 @@ describe("my account: with what you own", () => {
 
     runCheck();
     cy.get("[data-test-account-own-summary]").should("contain.text", "Checked 3 of 3").and("contain.text", "can wear better echoes");
-    cy.get(CART)
-      .should("contain.text", "Better echoes from your inventory")
-      .and("contain.text", "swap")
-      .and("contain.text", "nobody wears")
-      .and("contain.text", "avg damage per rotation");
+    // the row is one name, one line and one figure; what to do and what it is measured on wait in the drawer
+    cy.get(CART).should("contain.text", "Better echoes from your inventory").and("not.contain.text", "nobody wears");
     // the team figure first (her strongest team you can field, re-scored the rankings' way), the own figure beside it
     cy.get(`${CART} [data-test-account-own-gain]`).invoke("text").should("match", /^[+−-]\d+\.\d%$/);
     cy.get(`${CART} .own-row__scope`).should("have.text", "team");
     cy.get(CART).invoke("attr", "data-own").then((own) => expect(Number(own)).to.be.greaterThan(0.01));
     cy.get(`[data-test-account-own-go="Cartethyia:echoes"]`)
-      .should("contain.text", "Open Build my team")
+      .should("contain.text", "Re-gear Cartethyia")
       .invoke("attr", "href")
       .should("match", /^\/build-team\?(team=|members=)[^&]+&only=Cartethyia$/);
     cy.window().then((win) => expect(win.sessionStorage.getItem(CHECK_KEY), "kept for the tab").to.contain("Cartethyia:echoes"));
@@ -109,17 +106,27 @@ describe("my account: with what you own", () => {
     // the drawer carries her row, with the way on
     cy.get(`${CART} .own-row__main`).click();
     cy.get("[data-test-account-drawer]").should("have.attr", "open");
-    cy.get('[data-test-account-drawer-own-row="Cartethyia:echoes"]').should("contain.text", "Better echoes from your inventory").and("contain.text", "team");
-    cy.get('[data-test-account-drawer-own-go="Cartethyia:echoes"]').should("contain.text", "Open Build my team");
+    cy.get('[data-test-account-drawer-own-row="Cartethyia:echoes"]')
+      .should("contain.text", "Better echoes from your inventory")
+      .and("contain.text", "team")
+      .and("contain.text", "nobody wears")
+      .and("contain.text", "avg damage per rotation");
+    cy.get('[data-test-account-drawer-own-go="Cartethyia:echoes"]').should("contain.text", "Re-gear Cartethyia");
     cy.get("[data-test-account-drawer-close]").click();
     cy.get("[data-test-account-drawer]").should("not.have.attr", "open");
 
     // a reload shows the same check from the tab's cache, without running it
     cy.reload();
     cy.get('[data-test-account-own][data-state="done"]', RUN).should("exist");
-    cy.get("[data-test-account-own-summary]").should("contain.text", "kept for this tab");
+    cy.get("[data-test-account-own-summary]").should("contain.text", "last checked");
     cy.get(CART).should("exist");
     cy.get("[data-test-account-own-check]").should("contain.text", CHECK_AGAIN);
+    // so does a new tab, which starts without this one's copy: the browser keeps it, and the next step stands on it
+    cy.window().then((win) => win.sessionStorage.clear());
+    cy.reload();
+    cy.get('[data-test-account-own][data-state="done"]', RUN).should("exist");
+    cy.get(CART).should("exist");
+    cy.get('[data-test-account-next][data-kind="echoes"]').should("contain.text", "Re-gear");
   });
 
   it("opens /build-team on that team with only her re-geared, and that run prints the row's own figure", () => {
@@ -290,7 +297,7 @@ describe("my account: with what you own", () => {
     runCheck();
     // the plan is worked out in the Echo Lab worker beside the check: the pending row gives way to its steps
     cy.get('[data-test-account-own-row="tuner:pending"]', RUN).should("not.exist");
-    // rows without a team figure sit under the divider, past the first four
+    // rows without a team figure sit under the divider, past the first three
     cy.get("body").then(($body) => {
       if ($body.find("[data-test-account-own-more]").length) cy.get("[data-test-account-own-more]").click();
     });
@@ -301,9 +308,9 @@ describe("my account: with what you own", () => {
       .then(($row) => {
         const id = $row.attr("data-test-account-own-row")!;
         if (id === "tuner:none") return;
-        // a step: an expected own gain (or what the budget lacks), the reason there is no team figure
+        // a step: an expected own gain (or what the budget lacks), under the divider that says there is no team figure
         expect($row.text()).to.match(/expected own|Tuners short|Echo EXP short/);
-        if (/expected own/.test($row.text())) expect($row.text()).to.contain("No team figure");
+        if (/expected own/.test($row.text())) cy.get(".own__divider").should("have.text", "No team figure");
       });
   });
 
@@ -317,12 +324,6 @@ describe("my account: with what you own", () => {
       // tap targets: layout px (Cypress's Electron leaves classic's page-enter scale at 95 %)
       cy.get('[data-test-account-own-go="Cartethyia:echoes"]').should(($a) => expect($a[0]!.offsetHeight).to.be.at.least(40));
       cy.get("[data-test-account-own-check]").should(($b) => expect($b[0]!.offsetHeight).to.be.at.least(36));
-      // the row's words use the width under the figure: the to-do line runs on under the gain figure, to its right edge
-      // (it was "wider than 60 % of the screen": the shared page column's gutter, batch 21, made that a measure of the gutter)
-      cy.get(`${CART} .own-row__gain`).then(($g) => {
-        const gain = $g[0]!.getBoundingClientRect();
-        cy.get(`${CART} .own-row__todo`).should(($t) => expect($t[0]!.getBoundingClientRect().right).to.be.at.least(gain.right - 2));
-      });
       cy.get(`${CART} .own-row__main`).click();
       cy.get('[data-test-account-drawer-own-row="Cartethyia:echoes"]').should("exist");
       cy.get('[data-test-account-drawer-own-go="Cartethyia:echoes"]').should(($a) => expect($a[0]!.offsetHeight).to.be.at.least(36));

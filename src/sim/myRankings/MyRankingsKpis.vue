@@ -28,3 +28,13 @@ const readySub = computed(() => {
   return without > 0 ? `${without} without a weapon` : "Everyone has a weapon";
 });
 </script>
+
+<style scoped>
+/* on a phone the ranking itself stands here: the first tile is its first row, the next two are My account's own tiles,
+   and the teams tile's way to Team rankings is the button over Teams (batch 36, account-10) */
+@media (max-width: 767px) {
+  .plus-stats {
+    display: none;
+  }
+}
+</style>

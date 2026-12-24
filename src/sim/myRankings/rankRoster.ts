@@ -88,6 +88,9 @@ export interface RankOptions {
   investment?: boolean;
   /** keep the UI responsive between calculations */
   yieldToUi?: boolean;
+  /** score the teams before the resonators: /account's headline is a team, and it waited for every resonator first. The
+   *  finished ranking is the same either way: neither loop reads the other. */
+  teamsFirst?: boolean;
   /** teams: builds by name + team buffs from the real members (src/sim/teamContext); default true */
   autoTeamBuffs?: boolean;
 }
@@ -366,94 +369,100 @@ export async function rankRoster(
 
   const characterRanks: CharacterRank[] = [];
   let kitMissing = false;
-  for (const id of ids) {
-    const data = characters[id] ?? {};
-    let name: string;
-    try {
-      // the roster's label ("Rover Aero (Female)"), never the kit's internal name ("RoverAeroFemale" for both genders)
-      const kit = (await getCharByName(id)) as any;
-      name = characterDisplayName(id) || kit?.basic?.name || id;
-    } catch {
+  const scoreCharacters = async (): Promise<void> => {
+    for (const id of ids) {
+      const data = characters[id] ?? {};
+      let name: string;
+      try {
+        // the roster's label ("Rover Aero (Female)"), never the kit's internal name ("RoverAeroFemale" for both genders)
+        const kit = (await getCharByName(id)) as any;
+        name = characterDisplayName(id) || kit?.basic?.name || id;
+      } catch {
+        done += 1;
+        kitMissing ||= isRosterCharacter(id); // the roster offers them, so the kit failed to load; any other id fails every time
+        continue; // not a character this app knows
+      }
+      progress(name);
+      const rank: CharacterRank = {
+        id,
+        name,
+        sequence: sequenceOf(data),
+        refinement: refinementOf(data),
+        weapon: data.weapon ?? null,
+        rotationsEvaluated: 0,
+        best: null,
+        bestRotation: null,
+        rotations: [],
+        nextSequence: null,
+        refineFive: null,
+        errors: [],
+      };
+      let bestCandidate: RotationCandidate | null = null;
+      try {
+        const candidates = await rotationCandidates(id, data);
+        for (const c of candidates) {
+          try {
+            const score = await scoreRotation(c.rotation, id, characters, enemy, inventoryEchoes);
+            const entry: RotationScore = { name: c.name, source: c.source, ...score };
+            rank.rotations.push(entry);
+            rank.rotationsEvaluated += 1;
+            if (!rank.best || entry.avgDamage > rank.best.avgDamage) { rank.best = entry; rank.bestRotation = c.rotation; bestCandidate = c; }
+          } catch (err) {
+            rank.errors.push(`${c.name}: ${err instanceof Error ? err.message : String(err)}`);
+          }
+        }
+        rank.rotations.sort((a, b) => b.avgDamage - a.avgDamage);
+        if (rank.best && bestCandidate) {
+          try {
+            rank.best.range = await rotationRange(bestCandidate.rotation, id, characters, enemy, inventoryEchoes);
+          } catch { /* the range is extra: the average stands without it */ }
+        }
+        if (options.investment && rank.best && bestCandidate) {
+          const base = rank.best.avgDamage;
+          const nextData = await withNextSequence(id, data, rank.sequence);
+          if (nextData && base > 0) {
+            try {
+              const s = await scoreRotation(bestCandidate.rotation, id, { ...characters, [id]: nextData }, enemy, inventoryEchoes);
+              rank.nextSequence = { label: `S${rank.sequence + 1}`, avgDamage: s.avgDamage, gain: s.avgDamage / base - 1 };
+            } catch { /* estimate only */ }
+          }
+          const r5Data = withRefineFive(data);
+          if (r5Data && base > 0) {
+            try {
+              const s = await scoreRotation(bestCandidate.rotation, id, { ...characters, [id]: r5Data }, enemy, inventoryEchoes);
+              rank.refineFive = { label: "R5", avgDamage: s.avgDamage, gain: s.avgDamage / base - 1 };
+            } catch { /* estimate only */ }
+          }
+        }
+      } catch (err) {
+        rank.errors.push(err instanceof Error ? err.message : String(err));
+      }
+      characterRanks.push(rank);
       done += 1;
-      kitMissing ||= isRosterCharacter(id); // the roster offers them, so the kit failed to load; any other id fails every time
-      continue; // not a character this app knows
+      options.onProgress?.(done, total, name, { kind: "character", rank });
+      if (options.yieldToUi !== false) await yieldNow();
     }
-    progress(name);
-    const rank: CharacterRank = {
-      id,
-      name,
-      sequence: sequenceOf(data),
-      refinement: refinementOf(data),
-      weapon: data.weapon ?? null,
-      rotationsEvaluated: 0,
-      best: null,
-      bestRotation: null,
-      rotations: [],
-      nextSequence: null,
-      refineFive: null,
-      errors: [],
-    };
-    let bestCandidate: RotationCandidate | null = null;
-    try {
-      const candidates = await rotationCandidates(id, data);
-      for (const c of candidates) {
-        try {
-          const score = await scoreRotation(c.rotation, id, characters, enemy, inventoryEchoes);
-          const entry: RotationScore = { name: c.name, source: c.source, ...score };
-          rank.rotations.push(entry);
-          rank.rotationsEvaluated += 1;
-          if (!rank.best || entry.avgDamage > rank.best.avgDamage) { rank.best = entry; rank.bestRotation = c.rotation; bestCandidate = c; }
-        } catch (err) {
-          rank.errors.push(`${c.name}: ${err instanceof Error ? err.message : String(err)}`);
-        }
-      }
-      rank.rotations.sort((a, b) => b.avgDamage - a.avgDamage);
-      if (rank.best && bestCandidate) {
-        try {
-          rank.best.range = await rotationRange(bestCandidate.rotation, id, characters, enemy, inventoryEchoes);
-        } catch { /* the range is extra: the average stands without it */ }
-      }
-      if (options.investment && rank.best && bestCandidate) {
-        const base = rank.best.avgDamage;
-        const nextData = await withNextSequence(id, data, rank.sequence);
-        if (nextData && base > 0) {
-          try {
-            const s = await scoreRotation(bestCandidate.rotation, id, { ...characters, [id]: nextData }, enemy, inventoryEchoes);
-            rank.nextSequence = { label: `S${rank.sequence + 1}`, avgDamage: s.avgDamage, gain: s.avgDamage / base - 1 };
-          } catch { /* estimate only */ }
-        }
-        const r5Data = withRefineFive(data);
-        if (r5Data && base > 0) {
-          try {
-            const s = await scoreRotation(bestCandidate.rotation, id, { ...characters, [id]: r5Data }, enemy, inventoryEchoes);
-            rank.refineFive = { label: "R5", avgDamage: s.avgDamage, gain: s.avgDamage / base - 1 };
-          } catch { /* estimate only */ }
-        }
-      }
-    } catch (err) {
-      rank.errors.push(err instanceof Error ? err.message : String(err));
-    }
-    characterRanks.push(rank);
-    done += 1;
-    options.onProgress?.(done, total, name, { kind: "character", rank });
-    if (options.yieldToUi !== false) await yieldNow();
-  }
-  characterRanks.sort((a, b) => (b.best?.avgDamage ?? -1) - (a.best?.avgDamage ?? -1));
+  };
 
   const teamRanks: TeamRank[] = [];
-  for (const c of teamCandidates) {
-    progress(c.name);
-    let teamRank: TeamRank | null = null;
-    try {
-      teamRank = await scoreTeamCandidate(c, characters, inventoryEchoes, { autoTeamBuffs: options.autoTeamBuffs, enemy });
-      teamRanks.push(teamRank);
-    } catch {
-      teamsSkipped += 1;
+  const scoreTeams = async (): Promise<void> => {
+    for (const c of teamCandidates) {
+      progress(c.name);
+      let teamRank: TeamRank | null = null;
+      try {
+        teamRank = await scoreTeamCandidate(c, characters, inventoryEchoes, { autoTeamBuffs: options.autoTeamBuffs, enemy });
+        teamRanks.push(teamRank);
+      } catch {
+        teamsSkipped += 1;
+      }
+      done += 1;
+      if (teamRank) options.onProgress?.(done, total, c.name, { kind: "team", rank: teamRank });
+      if (options.yieldToUi !== false) await yieldNow();
     }
-    done += 1;
-    if (teamRank) options.onProgress?.(done, total, c.name, { kind: "team", rank: teamRank });
-    if (options.yieldToUi !== false) await yieldNow();
-  }
+  };
+
+  for (const score of options.teamsFirst ? [scoreTeams, scoreCharacters] : [scoreCharacters, scoreTeams]) await score();
+  characterRanks.sort((a, b) => (b.best?.avgDamage ?? -1) - (a.best?.avgDamage ?? -1));
   teamRanks.sort((a, b) => b.avgDamage - a.avgDamage);
   progress("done");
   const incomplete = kitMissing || teamsSkipped > skipped || characterRanks.some((c) => c.errors.length > 0);

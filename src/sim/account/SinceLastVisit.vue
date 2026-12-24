@@ -1,5 +1,12 @@
 <template>
-  <RouterLink v-if="line" :to="{ path: '/whats-new', query: { tab: 'numbers' } }" class="acc-since" data-test-account-since>
+  <RouterLink v-if="changed" :to="{ path: '/whats-new', query: { tab: 'numbers' } }" class="acc-since" data-test-account-since data-kind="change">
+    <span class="acc-since__words">
+      <b>Since your last change</b>
+      <span>{{ changed.lead }} <span class="plus-num" :class="changed.up ? 'acc-gain-up' : 'acc-gain-down'">{{ changed.before }} → {{ changed.after }}</span>. {{ changed.why }}</span>
+    </span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+  </RouterLink>
+  <RouterLink v-else-if="line" :to="{ path: '/whats-new', query: { tab: 'numbers' } }" class="acc-since" data-test-account-since>
     <span class="acc-since__words">
       <b>Since your last visit</b>
       <span>{{ line.name }} <span class="plus-num" :class="line.up ? 'acc-gain-up' : 'acc-gain-down'">{{ line.change }}</span>{{ line.rest }}</span>
@@ -18,10 +25,14 @@ import { characterShortName } from "../display/names";
 import { biggestMoves, causeText } from "../numbersLog/compare";
 import { NAMES, useNumbersLog } from "../numbersLog/useNumbersLog";
 import { numbersState } from "../numbersLog/view";
+import { sinceLastChange } from "./sinceChange";
 import { markVisit, visitBase } from "./lastVisit";
 
 const { log } = useNumbersLog({ stale: false });
 const base = visitBase();
+
+/** the change just made, when it moved the page's own answer: it comes before what moved since the last visit */
+const changed = computed(() => sinceLastChange(log.value.entries, NAMES));
 
 const line = computed(() => {
   const entries = log.value.entries;

@@ -77,7 +77,7 @@ export function fragmentOf(input: string): string | null {
 /** A pasted link / fragment → the validated payload. */
 export async function readShareLink(input: string): Promise<ParseResult> {
   const fragment = fragmentOf(input);
-  if (!fragment) return { ok: false, error: "That isn't a Wuthering Tools+ share link (it has no #b= part)." };
+  if (!fragment) return { ok: false, error: "That isn't a share link from this site. Copy the whole link again, or choose the card's picture." };
   let raw: unknown;
   try {
     raw = await decodeFragment(fragment);

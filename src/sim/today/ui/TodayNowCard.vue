@@ -1,6 +1,6 @@
 <template>
-  <!-- Wuthering Tools+ /today: what to know first — the two resets, when Waveplates are full, what ends next — and the
-       server's clock under them with the choice of server -->
+  <!-- Wuthering Tools+ /today: what to know first — the two resets, when Waveplates are full, what ends next, and the
+       server's clock under them (on a phone it is at the foot of the page) -->
   <section class="td-now" aria-label="Right now" data-test-today-now>
     <div class="plus-stats td-now__tiles">
       <StatTile label="Daily reset" :value="fmtDuration(dailyLeft)" :sub="when(r.daily.nextMs)" :meter="r.daily.progress" :meter-tone="dailyLeft < 2 * HOUR ? 'warn' : undefined" data-test-today-daily />
@@ -11,49 +11,28 @@
       </StatTile>
     </div>
 
-    <div class="td-now__clock">
-      <span class="td-now__line">
-        Server
-        <b class="td-num" data-test-today-server-time>{{ clock.time }}<span class="td-now__sec">{{ secs }}</span>{{ clock.half ? ` ${clock.half}` : "" }}</b>
-        <span>{{ fmtDay(t.nowSec.value, "server", offset) }}</span>
-        <span v-if="showLocal" class="td-num">(your time {{ fmtClock(t.nowSec.value, "local", offset) }})</span>
-      </span>
-      <!-- while the server is only a guess the notice above asks for it: one choice at a time -->
-      <label v-if="!t.regionGuessed.value" class="td-now__pick">
-        <span class="sr-only">Your server</span>
-        <select
-          class="select select-bordered select-sm td-now__region"
-          :value="t.serverId.value"
-          data-test-today-region
-          @change="t.setRegion(($event.target as HTMLSelectElement).value as ServerRegionId)">
-          <option v-for="region in SERVER_REGIONS" :key="region.id" :value="region.id">{{ region.label }} · {{ utcLabel(region.offsetHours) }}</option>
-        </select>
-      </label>
-    </div>
+    <TodayClock v-if="clock" class="td-now__clock" />
   </section>
 </template>
 
 <script setup lang="ts">
 import { computed, inject } from "vue";
-import { SERVER_REGIONS } from "../../convene/banners";
-import type { ServerRegionId } from "../../convene/prefs";
 import StatTile from "../../ui/StatTile.vue";
-import { clockParts, fmtClock, fmtDay, fmtDuration, fmtWhen } from "../format";
+import { fmtDuration, fmtWhen } from "../format";
 import { endingsOf } from "../nextEnd";
-import { browserOffsetMinutes, HOUR_MS as HOUR, utcLabel } from "../resets";
+import { HOUR_MS as HOUR } from "../resets";
 import { RULES } from "../rules";
 import { TODAY_KEY, type TodayModel } from "../useToday";
+import TodayClock from "./TodayClock.vue";
+
+withDefaults(defineProps<{ clock?: boolean }>(), { clock: true });
 
 const t = inject(TODAY_KEY) as TodayModel;
 const W = RULES.waveplates;
 const offset = computed(() => t.offsetHours.value);
 const r = computed(() => t.resets.value);
-const clock = computed(() => clockParts(t.nowSec.value, "server", offset.value));
-const secs = computed(() => `:${String(new Date(t.nowSec.value).getUTCSeconds()).padStart(2, "0")}`);
 const dailyLeft = computed(() => r.value.daily.nextMs - t.nowSec.value);
 const weeklyLeft = computed(() => r.value.weekly.nextMs - t.nowSec.value);
-/** the device's clock differs from the server's */
-const showLocal = computed(() => browserOffsetMinutes(t.now.value) !== offset.value * 60);
 const when = (ms: number): string => fmtWhen(ms, t.now.value, t.timeMode.value, offset.value);
 
 const wp = computed(() => t.waveplates.value);
@@ -91,30 +70,6 @@ const next = computed(() => endingsOf([...t.buckets.value.endingSoon, ...t.bucke
   white-space: nowrap;
 }
 .td-now__clock {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.35rem 1rem;
   margin-top: 0.6rem;
-  font-size: var(--plus-fs-small, 0.8rem);
-  color: oklch(var(--bc) / 0.72);
-}
-.td-now__line {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 0.4rem;
-}
-.td-now__line b {
-  font-size: var(--plus-fs-body, 0.9rem);
-  color: oklch(var(--bc));
-}
-.td-now__sec {
-  font-weight: 500;
-  color: oklch(var(--bc) / 0.65);
-}
-.td-now__region {
-  max-width: 12rem;
 }
 </style>

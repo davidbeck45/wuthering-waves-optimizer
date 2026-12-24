@@ -20,6 +20,8 @@ export interface NextStep {
   /** where the button goes; without it the page does the step itself (`check`) or opens the drawer (`invest`) */
   to: RouteLocationRaw | null;
   button: string | null;
+  /** nobody has looked for better echoes yet, and one of them may beat this step: offered beside it */
+  offerCheck?: boolean;
 }
 
 export interface NextStepInput {
@@ -28,6 +30,9 @@ export interface NextStepInput {
   items: readonly InvestItem[] | null;
   rankingReady: boolean;
   planRunning: boolean;
+  /** the saved teams are still being measured, or a kept echo check is still being read: which step is first is not
+   *  known yet */
+  energyBusy?: boolean;
   /** the scoring or the list of what to invest in ended in an error: nothing is on its way */
   failed?: boolean;
   investBy: "own" | "team";
@@ -43,12 +48,12 @@ const investTitle = (i: InvestItem): string => {
   return `${who}: one more ${i.label.replace(/ [+].*$/, "")} roll`;
 };
 
-export function nextStepOf({ rows, check, items, rankingReady, planRunning, failed, investBy }: NextStepInput): NextStep {
+export function nextStepOf({ rows, check, items, rankingReady, planRunning, energyBusy, failed, investBy }: NextStepInput): NextStep {
   if (check.state === "running") {
     return {
       ...none,
       kind: "checking",
-      title: "Checking the echoes you own",
+      title: "Checking your echoes",
       text: check.label ? `${check.label}, ${check.done} of ${check.total || "…"} resonators done` : "Getting your teams ready",
     };
   }
@@ -66,20 +71,22 @@ export function nextStepOf({ rows, check, items, rankingReady, planRunning, fail
       button: `Re-gear ${who}`,
     };
   }
+  if (energyBusy) return { ...none, kind: "wait", title: "Your next step", text: "Checking your teams' Energy Regen" };
   const short = rows
     .filter((r) => r.kind === "energy" && r.characterId && r.figure)
-    .sort((a, b) => Number.parseFloat(b.figure!.text) - Number.parseFloat(a.figure!.text))[0];
+    .sort((a, b) => Number(!!b.noEchoes) - Number(!!a.noEchoes) || Number.parseFloat(b.figure!.text) - Number.parseFloat(a.figure!.text))[0];
   if (short) {
     const who = characterShortName(short.characterId!);
     const link = short.alsoLink ?? short.link;
     return {
       kind: "energy",
       characterId: short.characterId,
-      title: `${who} needs Energy Regen`,
-      text: short.title.replace(/^Needs /, "").replace(/ more Energy Regen in /, " short for "),
+      title: short.noEchoes ? `${who} wears no echoes yet` : `${who} needs Energy Regen`,
+      text: `${short.figure!.text} ${short.noEchoes ? "Energy Regen " : ""}short for ${short.teamTitle}`,
       gain: null,
       to: link.to,
-      button: short.alsoLink ? `Re-gear ${who}` : short.link.label,
+      button: short.alsoLink?.label ?? short.link.label,
+      offerCheck: rankingReady && (check.state === "idle" || check.state === "error"),
     };
   }
   const stopped: NextStep = { ...none, kind: "failed", title: "No next step yet", text: "The scoring did not finish. Start it again and your next step shows here" };

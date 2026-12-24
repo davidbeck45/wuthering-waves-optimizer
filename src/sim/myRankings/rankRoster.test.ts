@@ -70,6 +70,20 @@ describe("rank roster", () => {
     expect(ranking.characters.find((c) => c.id === "RoverAeroMale")?.name).toBe("Rover Aero (Male)"); // was the kit's "RoverAeroFemale"
   });
 
+  it("teams first gives the same finished ranking: only the order of what lands on the way differs", async () => {
+    const characters = { ...account.characters, Ciaccona: { weapon: "WoodlandAria" }, Chisa: { weapon: "Kumokiri" } };
+    const kinds = { usual: [] as string[], teamsFirst: [] as string[] };
+    const rank = (teamsFirst: boolean) =>
+      rankRoster(structuredClone(characters), structuredClone(account.echoes), [], { investment: true, yieldToUi: false, teamsFirst, onProgress: (_d, _t, _l, item) => { if (item) kinds[teamsFirst ? "teamsFirst" : "usual"].push(item.kind); } });
+    const usual = await rank(false);
+    const teamsFirst = await rank(true);
+    // an action without an id gets a running number, and the time is the time
+    const same = (r: typeof usual) => JSON.parse(JSON.stringify({ ...r, computedAt: "" }, (key, value) => (key === "id" && /^rr-/.test(value) ? "rr" : value)));
+    expect(usual.teams.length).toBeGreaterThan(0);
+    expect(same(teamsFirst)).toEqual(same(usual));
+    expect([kinds.usual[0], kinds.usual.at(-1), kinds.teamsFirst[0], kinds.teamsFirst.at(-1)]).toEqual(["character", "team", "team", "character"]);
+  }, 60_000);
+
   it("builds what-if copies: a sequence level, a weapon and a refinement", async () => {
     const c = account.characters.Cartethyia as Record<string, unknown>;
     const s6 = await withSequence("Cartethyia", c, 6);

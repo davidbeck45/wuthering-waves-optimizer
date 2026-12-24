@@ -14,14 +14,14 @@
       </p>
       <p v-else class="bh-muted">{{ busyDamage ? "Scoring both versions…" : "No damage figure: one side has no weapon." }}</p>
       <p v-if="rotation" class="bh-muted bh-d__rot">
-        Both on <PresetNameLabel :name="rotation.name" :source="rotationSource" :owned="owned" :max-chips="2" /><span>{{ characterShortName(charId) }}'s best rotation, on an enemy of level 100 with 20% resistance.</span>
+        Both on {{ characterShortName(charId) }}'s best rotation: {{ rotationLine(rotation.name, rotationSource, owned) }}. Enemy of level 100 with 20% resistance.
       </p>
     </div>
 
     <p v-if="comparison.gear.identical" class="bh-d__same" data-test-build-history-diff-identical>The two builds are the same: same weapon, sequence, echoes and settings.</p>
 
     <!-- weapon and sequence -->
-    <div class="bh-d__block" data-test-build-history-diff-gear>
+    <div v-if="!comparison.gear.identical" class="bh-d__block" data-test-build-history-diff-gear>
       <h3 class="bh-h3">Weapon and sequence</h3>
       <ul class="bh-d__lines">
         <li>{{ comparison.gear.weapon.text ?? `Same weapon: ${weaponLine(comparison.to.payload.members[0])}` }}</li>
@@ -30,10 +30,10 @@
     </div>
 
     <!-- echoes per slot -->
-    <div class="bh-d__block" data-test-build-history-diff-echoes>
-      <h3 class="bh-h3">Echoes <span class="bh-count">{{ changedSlots }} of 5 slots changed</span></h3>
-      <ol class="bh-slots">
-        <li v-for="s in comparison.gear.slots" :key="s.slot" class="bh-slot" :class="`bh-slot--${s.status}`" data-test-build-history-slot :data-slot-status="s.status">
+    <div v-if="!comparison.gear.identical" class="bh-d__block" data-test-build-history-diff-echoes>
+      <h3 class="bh-h3">Echoes <span class="bh-count">{{ changed.length }} of 5 slots changed</span></h3>
+      <ol v-if="changed.length" class="bh-slots">
+        <li v-for="s in changed" :key="s.slot" class="bh-slot" :class="`bh-slot--${s.status}`" data-test-build-history-slot :data-slot-status="s.status">
           <div class="bh-slot__head">
             <span class="bh-slot__n">Slot {{ s.slot + 1 }}</span>
             <span class="bh-slot__cost">{{ costOf(s) }}</span>
@@ -46,13 +46,13 @@
             <li v-for="(l, i) in s.lines" :key="i">{{ l }}</li>
           </ul>
           <p v-else-if="s.status === 'removed'" class="bh-muted">Taken off in the newer version.</p>
-          <p v-else-if="s.status === 'empty'" class="bh-muted">Empty on both.</p>
         </li>
       </ol>
+      <p v-if="changed.length < 5" class="bh-muted" data-test-build-history-slots-same>{{ sameText }}</p>
     </div>
 
     <!-- character-screen stats -->
-    <div class="bh-d__block" data-test-build-history-diff-stats>
+    <div v-if="!comparison.gear.identical" class="bh-d__block" data-test-build-history-diff-stats>
       <h3 class="bh-h3">Stats <span class="bh-count">build card: gear and permanent bonuses</span></h3>
       <p v-if="!comparison.stats" class="bh-muted">{{ busy ? "Working out the stats…" : "The stats could not be worked out." }}</p>
       <table v-else class="bh-stats">
@@ -88,7 +88,8 @@
 // Wuthering Tools+ build history — one comparison, from the older version to the newer one: damage on one rotation,
 // weapon and sequence, the five echoes slot by slot, the character-screen stats, the other settings, in words.
 import { computed } from "vue";
-import PresetNameLabel, { type PresetSource } from "../display/PresetNameLabel.vue";
+import type { PresetSource } from "../display/PresetNameLabel.vue";
+import { rotationLine } from "../account/rotationWords";
 import { characterShortName } from "../display/names";
 import { compact } from "../myRankings/format";
 import { weaponName, type ShareMember } from "../share/buildCodec";
@@ -111,7 +112,12 @@ const emit = defineEmits<{ restore: [] }>();
 
 const STATUS_TEXT: Record<SlotStatus, string> = { same: "same echo", changed: "changed", moved: "moved", added: "added", removed: "taken off", empty: "empty" };
 
-const changedSlots = computed(() => props.comparison.gear.slots.filter((s) => s.status !== "same" && s.status !== "empty").length);
+/** a slot that did not change says nothing of its own: one line counts them */
+const changed = computed(() => props.comparison.gear.slots.filter((s) => s.status !== "same" && s.status !== "empty"));
+const sameText = computed(() => {
+  const n = 5 - changed.value.length;
+  return n === 5 ? "All five slots are the same." : n === 1 ? "The other slot is the same." : `The other ${n} slots are the same.`;
+});
 const busyDamage = computed(() => props.comparison.fromDamage === undefined || props.comparison.toDamage === undefined);
 const dmgChange = computed(() => {
   const t = changeText(props.comparison.fromDamage?.avgDamage, props.comparison.toDamage?.avgDamage);

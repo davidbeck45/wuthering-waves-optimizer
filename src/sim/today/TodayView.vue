@@ -1,10 +1,10 @@
 <template>
   <Nav cur-page="today" :disable-mobile-nav="true"></Nav>
   <div class="plus-page today" data-test-today>
-    <PlusPageHeader title="Today" intro="The resets, your Waveplates and what ends soon, on your server's clock.">
+    <PlusPageHeader title="Today" intro="Resets, Waveplates and what ends soon.">
       <template #actions>
         <!-- the shared radio group (batch 21): the chosen clock is marked, arrow keys move, 44 px on a touch screen -->
-        <SegControl v-model="today.timeMode.value" label="Show times in" :options="TIME_MODES" class="td-mode" data-test-today-time-mode />
+        <SegControl v-if="layout >= 2" v-model="today.timeMode.value" label="Show times in" :options="TIME_MODES" class="td-mode" data-test-today-time-mode />
         <RunStatus
           :state="feedState"
           :text="feedText"
@@ -39,9 +39,9 @@
       </Notice>
     </div>
 
-    <TodayNowCard />
+    <TodayNowCard :clock="layout >= 2" />
 
-    <TodayDoubleDrop />
+    <TodayDoubleDrop :part="layout === 1 ? 'live' : 'both'" />
 
     <div class="td-grid" :data-columns="layout">
       <div v-for="(col, i) in columns" :key="i" class="td-col">
@@ -50,6 +50,13 @@
     </div>
 
     <TodayTimeline v-if="layout >= 2" class="mt-4" />
+
+    <!-- a phone: the clock and the two choices made once stand under the page, not over what to tick (batch 36, account-07) -->
+    <section v-if="layout === 1" class="td-card td-clocks" aria-labelledby="td-clocks-title" data-test-today-clocks>
+      <h2 id="td-clocks-title" class="td-eyebrow">Clock and server</h2>
+      <SegControl v-model="today.timeMode.value" label="Show times in" :options="TIME_MODES" class="td-mode" data-test-today-time-mode />
+      <TodayClock />
+    </section>
 
     <Fold card class="td-foot">
       <p>
@@ -68,7 +75,7 @@
 // caps checklist that resets itself. First on every size: four tiles (the two resets, when Waveplates are full, what
 // ends next). Under them one column of cards on a phone; two from 768 px (with a 14-day timeline), three from 1280 px.
 // `/today#waveplates` (the strip on My account) lands on the count's field with the cursor in it. State and data: useToday.ts; the cards read it through provide/inject.
-import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, watch, type Component } from "vue";
+import { computed, h, nextTick, onBeforeUnmount, onMounted, provide, ref, watch, type Component } from "vue";
 import { useRoute } from "vue-router";
 import Nav from "../../components/navigation/Nav.vue";
 import Fold from "../ui/Fold.vue";
@@ -84,6 +91,7 @@ import { fmtWhen } from "./format";
 import { utcLabel } from "./resets";
 import { RULES } from "./rules";
 import { TODAY_KEY, useToday, useWaveplateReminder } from "./useToday";
+import TodayClock from "./ui/TodayClock.vue";
 import TodayNowCard from "./ui/TodayNowCard.vue";
 import TodayWaveplatesCard from "./ui/TodayWaveplatesCard.vue";
 import TodayEndingCard from "./ui/TodayEndingCard.vue";
@@ -141,7 +149,7 @@ onMounted(() => void openWaveplates());
 watch(() => route.fullPath, () => void openWaveplates());
 
 // ── layout: one column on a phone, two from 768 px, three from 1280 px ──
-type CardId = "waveplates" | "account" | "ending" | "live" | "endgame" | "banners" | "checklist";
+type CardId = "soon" | "waveplates" | "account" | "ending" | "live" | "endgame" | "banners" | "checklist";
 const CARDS: Record<CardId, Component> = {
   waveplates: TodayWaveplatesCard,
   // what /account saved for this account (batch 21, ideas-05): under Waveplates, below the first screen on a phone
@@ -151,11 +159,13 @@ const CARDS: Record<CardId, Component> = {
   endgame: TodayEndgameCard,
   banners: TodayBannersCard,
   checklist: TodayChecklistCard,
+  // a double drop that has not started: on a phone it stood over the checklist and pushed it off the first screen
+  soon: () => h(TodayDoubleDrop, { part: "soon" }),
 };
 const LAYOUTS: Record<1 | 2 | 3, CardId[][]> = {
   // a phone: what is used every day right under the tiles (the checklist sat 3.8 screens down: batch 21 audit,
   // gear-more-06), then Waveplates and what ends; the long lists last
-  1: [["checklist", "waveplates", "ending", "endgame", "live", "account", "banners"]],
+  1: [["checklist", "soon", "waveplates", "ending", "endgame", "live", "account", "banners"]],
   2: [
     ["waveplates", "checklist", "account"],
     ["ending", "endgame", "live", "banners"],
@@ -211,6 +221,12 @@ const columns = computed(() => LAYOUTS[layout.value]);
   flex-direction: column;
   gap: 1rem;
   min-width: 0;
+}
+.td-clocks {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: start;
+  margin-top: 0.8rem;
 }
 .td-foot {
   margin-top: 1.25rem;

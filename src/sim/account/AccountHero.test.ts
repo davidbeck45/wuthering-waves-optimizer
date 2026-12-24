@@ -1,5 +1,5 @@
-// The best-team card on My account: what it says with no team (states-09) and that its sentence about the enemy is
-// there from the first paint (it arrived with the ranking and pushed the tiles 52 px down on a phone, batch 31).
+// The best-team card on My account: what it says with no team (states-09), and that the sentence about Teams' own enemies
+// waits in the fold: on the card it pushed the page's one instruction off a phone's first screen (batch 36, account-09).
 import { beforeEach, describe, expect, it } from "vitest";
 import { mount } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
@@ -28,8 +28,8 @@ describe("My account's best team", () => {
     expect(text).not.toContain("No team of your own builds");
   });
 
-  it("while it scores, the enemy line already stands at its full length", () => {
-    const line = hero("running").find("[data-test-account-hero-enemy]").text().replace(/\s+/g, " ");
-    expect(line).toBe("On an enemy with no stacks. Teams uses each team's own enemy, so a figure there can differ.");
+  it("keeps the enemy sentence in the fold, not on the card", () => {
+    const line = hero("running").find("[data-test-account-hero-why] [data-test-account-hero-enemy]").text().replace(/\s+/g, " ");
+    expect(line).toBe("Teams uses each team's own enemy, so a figure there can differ.");
   });
 });

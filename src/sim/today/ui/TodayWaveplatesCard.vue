@@ -232,7 +232,7 @@ const hint = computed(() => {
 }
 .td-wp__label {
   grid-column: 1 / -1;
-  font-size: 0.7rem;
+  font-size: var(--plus-fs-micro);
   font-weight: 650;
   color: oklch(var(--bc) / 0.6);
 }
@@ -343,7 +343,7 @@ const hint = computed(() => {
   min-width: 0;
 }
 .td-wp__stat-label {
-  font-size: 0.7rem;
+  font-size: var(--plus-fs-micro);
   font-weight: 650;
   color: oklch(var(--bc) / 0.6);
 }

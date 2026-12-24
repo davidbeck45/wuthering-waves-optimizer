@@ -140,7 +140,11 @@ describe("Today", () => {
     // a Weekly Challenge claim ticked last Sunday doesn't count this week
     cy.visit("/today", seed({ today: { ticks: { "weekly-boss": { n: 3, at: MONDAY_NOON - 16 * H } } } }));
     cy.get('[data-test-today-check-count="weekly-boss"]').should("contain.text", "0/3");
+    // nothing to take back at 0: the minus comes with the first tick, and hands its focus on when it goes
+    cy.get('[data-test-today-check-dec="weekly-boss"]').should("not.exist");
     cy.get('[data-test-today-check-inc="weekly-boss"]').click();
+    cy.get('[data-test-today-check-dec="weekly-boss"]').click();
+    cy.get('[data-test-today-check-inc="weekly-boss"]').should("have.focus").click();
     cy.get('[data-test-today-check-inc="weekly-boss"]').click();
     cy.get('[data-test-today-check-count="weekly-boss"]').should("contain.text", "2/3");
     cy.get('[data-test-today-check-toggle="daily-activity"]').click();

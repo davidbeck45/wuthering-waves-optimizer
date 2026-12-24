@@ -106,7 +106,7 @@ export function notTakenText(why: "empty" | "unchanged" | "today" | "unavailable
 }
 
 export const WHAT_IS_INSIDE_TEXT =
-  "A backup holds your resonators with every saved build, your echoes and echo presets, your teams and starred teams, your Convene pull history, the Tower clears you logged and your Echo plan.";
+  "A backup holds your resonators with every saved build, your echoes and echo presets, your teams and starred teams, your Convene pull history, the Tower clears you logged and your Echo plan. It also carries how the site was set up (theme, server, saved views, Matrix pins), and a restore sets only what the browser does not have yet.";
 export const WHAT_IS_LEFT_OUT_TEXT =
-  "Left out: this device's settings, results the site can work out again (rankings, checks), Build history and every Undo, and the assistant's API key, which never goes into a backup or a file.";
+  "Left out: this device's other settings, results the site can work out again (rankings, checks), Build history and every Undo, and the assistant's API key, which never goes into a backup or a file.";
 export const HOW_KEPT_TEXT = "Kept: the newest 7 daily ones, one a week for the 4 weeks before that, and the newest 20 made before an import, a restore or by you.";

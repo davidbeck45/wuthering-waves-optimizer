@@ -19,6 +19,8 @@ export interface PlusRestoreResult {
   written: string[];
   /** keys the browser refused, or that could not be merged: left as they were */
   failed: string[];
+  /** preferences this browser did not have, set from the backup */
+  prefs?: string[];
 }
 
 type Area = Pick<Storage, "getItem" | "setItem" | "removeItem">;
@@ -71,6 +73,12 @@ export function restorePlusKeys(keys: Record<string, string | null>, storage: Ar
   return result;
 }
 
+/** The preferences of a file about to be imported (prefs.ts); {} for a plain export or an older backup. */
+export function plusPrefsOf(raw: string): Record<string, string> {
+  const parsed = parseBackupText(raw);
+  return parsed.ok ? (parsed.capture.prefs ?? {}) : {};
+}
+
 /** The plus part of a file about to be imported, or null for a plain export or anything unreadable (his import has
  *  its own say on that). */
 export function plusKeysOf(raw: string): Record<string, string | null> | null {
@@ -84,6 +92,7 @@ export const PLUS_KEY_NAMES: Record<string, string> = {
   "wtplus:endgame:clears": "the logged Tower clears",
   "wtplus:echoPlan:v1": "the Echo plan",
   "wtplus:echoLab:rerollLog": "the logged Transducer re-rolls",
+  "wuwa.owned.v1": "the ticks on Roster value",
   "wuthering-tools-plus.echoScan.albums": "the list of album photos already imported",
 };
 

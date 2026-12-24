@@ -34,7 +34,7 @@
           <span class="bh-big" data-test-build-history-now-damage>{{ nowDamage ? compact(nowDamage.avgDamage) : rotationBusy ? "…" : "—" }}</span>
           <span class="bh-muted">{{ nowDamage?.dps ? `average per rotation · ${compact(nowDamage.dps)} DPS` : "average per rotation" }}</span>
           <span v-if="rotation" class="bh-rot">
-            <span>On</span> <PresetNameLabel :name="rotation.name" :source="rotationSource" :owned="ownedKeys" :max-chips="2" />
+            On {{ rotationLine(rotation.name, rotationSource, ownedKeys) }}
           </span>
           <span v-else-if="!rotationBusy" class="bh-muted">No rotation scores on this build (it needs a weapon).</span>
         </div>
@@ -148,7 +148,8 @@ import { useConfirm } from "../../composables/useConfirm";
 import { useToast } from "../../composables/useToast";
 import { useCharacterStore } from "../../stores/character";
 import CharacterAvatar from "../display/CharacterAvatar.vue";
-import PresetNameLabel, { type PresetSource } from "../display/PresetNameLabel.vue";
+import type { PresetSource } from "../display/PresetNameLabel.vue";
+import { rotationLine } from "../account/rotationWords";
 import { characterDisplayName, characterShortName } from "../display/names";
 import { compact } from "../myRankings/format";
 import { changeText, gearDiff } from "./diff";

@@ -128,7 +128,7 @@ const rows = computed<Row[]>(() => {
   display: grid;
   grid-template-columns: repeat(var(--td-days), minmax(0, 1fr));
   padding-bottom: 0.25rem;
-  font-size: 0.66rem;
+  font-size: var(--plus-fs-micro);
   color: oklch(var(--bc) / 0.5);
 }
 .td-tl__day {
@@ -189,7 +189,7 @@ const rows = computed<Row[]>(() => {
   border-bottom-right-radius: 0;
 }
 .td-tl__bar-text {
-  font-size: 0.64rem;
+  font-size: var(--plus-fs-micro);
   font-weight: 700;
   white-space: nowrap;
   color: oklch(var(--bc));

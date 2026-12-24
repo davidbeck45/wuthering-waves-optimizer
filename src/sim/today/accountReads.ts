@@ -1,7 +1,8 @@
 // Wuthering Tools+ — /today reads what the account's other pages already worked out and saved (batch 21, ideas-05).
 // Nothing here scores anything: no engine, no worker. The invest plan /account saved in this browser
 // (account/investCache.ts, IndexedDB, filed under the roster ranking's fingerprint) is shown only when that fingerprint
-// is the account as it is now; otherwise the card says where it is worked out. This module imports types only from the
+// is the account as it is now; otherwise the last one kept is shown as from before the last change, without the steps
+// taken since, and with none kept the card says where it is worked out. This module imports types only from the
 // engine side (investPlan.ts pulls the engine in): the few words it needs are written here.
 import type { InvestItem, InvestKind, InvestPlan } from "../account/investPlan";
 
@@ -32,7 +33,8 @@ export type InvestLine =
   | { state: "missing" }
   /** the saved plan for this account has nothing left to gain */
   | { state: "nothing"; savedAt: number }
-  | { state: "ok"; rows: PlanRow[]; savedAt: number };
+  /** `before`: worked out before the account's last change, and shown as that */
+  | { state: "ok"; rows: PlanRow[]; savedAt: number; before?: boolean };
 
 const KIND_WORD: Record<InvestKind, string> = { sequence: "Sequence", refine: "Refinement", weapon: "Weapon", substat: "Echo roll" };
 
@@ -80,6 +82,40 @@ export function investLineOf(
   if (!saved || !Array.isArray(saved.plan?.items) || !finite(saved.savedAt)) return { state: "missing" };
   const rows = topItems(saved.plan.items, by);
   return rows.length ? { state: "ok", rows, savedAt: saved.savedAt } : { state: "nothing", savedAt: saved.savedAt };
+}
+
+type HeldCharacter = { weapon?: unknown; weapons?: Record<string, { refinement?: unknown } | undefined>; resonanceChains?: Record<string, { isEnabled?: unknown } | undefined> };
+
+/** Whether a step of an older plan is still ahead of the player: the change after that plan is often the step itself
+ *  (a sequence pulled, a weapon put on), and a list that still asks for it is wrong. */
+export function stillAhead(item: Pick<InvestItem, "characterId" | "kind" | "to" | "weaponKey" | "refinement">, characters: Record<string, unknown>): boolean {
+  const c = characters[item.characterId] as HeldCharacter | undefined;
+  if (!c?.weapon) return false;
+  if (item.kind === "sequence") {
+    const held = Object.entries(c.resonanceChains ?? {}).map(([key, v]) => (v?.isEnabled ? Number(/^(?:SequenceNode|Sequence|S)([1-6])(?![0-9])/.exec(key)?.[1] ?? 0) : 0));
+    return Math.max(0, ...held) + 1 === Number(String(item.to).replace(/^S/, ""));
+  }
+  if (item.kind === "refine" || item.kind === "weapon") {
+    if (!item.weaponKey) return false;
+    const worn = c.weapon === item.weaponKey;
+    const rank = Number(c.weapons?.[String(c.weapon)]?.refinement ?? 1) || 1;
+    return item.kind === "weapon" ? !worn : worn && rank < (item.refinement ?? 0);
+  }
+  return true;
+}
+
+/** The last plan this browser kept, for the account as it was before its last change: its steps that are still ahead,
+ *  marked as from before. Null when it was another account's, or nothing in it still stands. */
+export function earlierLineOf(
+  last: { plan: Pick<InvestPlan, "items">; savedAt: number } | null | undefined,
+  characters: Record<string, unknown>,
+  by: "team" | "own" = "team",
+): InvestLine | null {
+  if (!last || !Array.isArray(last.plan?.items) || !finite(last.savedAt)) return null;
+  const who = [...new Set(last.plan.items.map((i) => i?.characterId).filter(Boolean))];
+  if (who.filter((id) => (characters[id] as HeldCharacter | undefined)?.weapon).length * 2 < who.length) return null;
+  const rows = topItems(last.plan.items.filter((i) => i && stillAhead(i, characters)), by);
+  return rows.length ? { state: "ok", rows, savedAt: last.savedAt, before: true } : null;
 }
 
 /** /account's "Rank by" choice (account/accountView.ts PREFS_KEY), read without importing that module. */
