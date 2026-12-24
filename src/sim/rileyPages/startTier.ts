@@ -1,7 +1,7 @@
 // Wuthering Tools+: which investment Tier list and Roster value open on when the address says none. One choice for the
 // three pages (rankings/tierMemory.ts): the tier last picked on any of them. Never picked: My account where this browser
 // still holds the teams worked out for the account as it is, so the first screen does not wait; else Riley's S0R1.
-import { initialTierHash } from "../rankings/tierMemory";
+import { TIER_KEY } from "../rankings/tierMemory";
 import type { RileyPageKind } from "./controller";
 
 /** Whether `solves` (Riley's `wuwa.solves.v1`) holds this page's teams at the account `key`: the Tier list reads them
@@ -20,6 +20,16 @@ export function startHash(kind: RileyPageKind, hash: string, key: string, solves
     rest.delete("tc");
     return rest.size ? `#${rest}` : "";
   }
-  const start = initialTierHash(hash, solvesKept(kind, key, solves) ? 1 : 0);
-  return start === "#tc=mine" && !key ? null : start;
+  if (hash.replace(/^#/, "")) return null;
+  // the tier alone: the substats Team rankings opens My account on are that page's own
+  const code = pickedTier() ?? (solvesKept(kind, key, solves) ? "mine" : "");
+  return /^[a-z0-9]+$/i.test(code) && (code !== "mine" || key) ? `#tc=${code}` : null;
+}
+
+function pickedTier(): string | null {
+  try {
+    return localStorage.getItem(TIER_KEY);
+  } catch {
+    return null;
+  }
 }
