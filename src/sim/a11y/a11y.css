@@ -299,6 +299,14 @@ html[data-theme-style="light"]:not([data-wt-plus]) .link-primary:not(:hover) {
   outline-offset: -2px;
 }
 
+/* The frame's links (rail, phone header, bottom bar) showed the browser's own thin ring beside the site's 2 px one on Ask,
+   More and Language (batch 36, shell 12). One ring; inside the edge, or the bar's own box cuts it. */
+:is(.nav-rail, .nav-phone-header, .nav-bottom-bar) :is(a, summary, [role="button"]):focus-visible {
+  outline: 2px solid var(--wt-focus);
+  outline-offset: -2px;
+  border-radius: 0.75rem;
+}
+
 /* L4: "Skip to content" (PlusShell puts it first in <body>): out of sight until it has the keyboard's focus. */
 .wt-skip-link {
   position: fixed;
