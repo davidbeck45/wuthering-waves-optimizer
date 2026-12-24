@@ -54,6 +54,26 @@ export const BETA_FEATURES = [
     since: "2026-12-24",
     until: "2027-02-02",
   },
+  {
+    id: "compareNew",
+    title: "Compare new resonators on the banners",
+    details: "When two or more resonators on the running banners are not on your account, the Pull advisor shows them side by side: their best team with yours, what they do to a team you have, and what they cost. It writes nothing.",
+    gaps: "Each is counted as one copy at S0 on standard gear without a signature weapon.",
+    to: "/convene?tab=advisor",
+    toLabel: "Open the Pull advisor",
+    since: "2026-12-24",
+    until: "2027-02-02",
+  },
+  {
+    id: "phonePulls",
+    title: "Import your pulls without a PC",
+    details: "My pulls shows steps to copy the Convene History link on an Android phone, a PlayStation or an Xbox. It only adds text and writes nothing.",
+    gaps: "The steps come from other pull trackers and we have not tried them ourselves. There are none for an iPhone or iPad.",
+    to: "/convene?tab=pulls",
+    toLabel: "Open My pulls",
+    since: "2026-12-24",
+    until: "2027-02-02",
+  },
 ] as const satisfies readonly BetaFeature[];
 
 export type BetaId = (typeof BETA_FEATURES)[number]["id"];

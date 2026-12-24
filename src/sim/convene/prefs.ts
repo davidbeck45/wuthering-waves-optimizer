@@ -4,6 +4,7 @@
 // not user data — nothing here is worth refusing over). Pure: storage is injected.
 import { SERVER_REGIONS } from "./banners";
 import type { KeyValueStorage } from "./gachaImport";
+import { decodePullPlan, type PullPlan } from "./pullPlan";
 
 export const CONVENE_PREFS_KEY = "wtplus:convene:prefs";
 export const CONVENE_PREFS_VERSION = 1;
@@ -21,10 +22,12 @@ export interface ConvenePrefs {
   tab: ConveneTab;
   /** null = guess from the browser's time zone */
   server: ServerRegionId | null;
-  /** Astrite + Lunite the advisor may count on; null = no budget column */
+  /** Astrite + Lunite the player has now (the pull plan's "Have now"; the assistant reads it too); null = not typed */
   budgetAstrite: number | null;
   /** per pool type, pity typed into the advisor (used when the history has no records for that pool) */
   manualPity: Record<string, ManualPity>;
+  /** the pull plan's own inputs; absent until one is set */
+  plan?: PullPlan;
 }
 
 export function defaultConvenePrefs(): ConvenePrefs {
@@ -49,6 +52,7 @@ export function decodeConvenePrefs(raw: string | null): ConvenePrefs {
     if (isServer(o.server)) out.server = o.server;
     const budget = Number(o.budgetAstrite);
     if (o.budgetAstrite != null && Number.isFinite(budget) && budget > 0) out.budgetAstrite = Math.floor(budget);
+    if (o.plan && typeof o.plan === "object") out.plan = decodePullPlan(o.plan as Record<string, unknown>);
     if (o.manualPity && typeof o.manualPity === "object") {
       for (const [k, v] of Object.entries(o.manualPity as Record<string, { pity?: unknown; guaranteed?: unknown }>)) {
         if (/^\d{1,2}$/.test(k) && v && typeof v === "object") out.manualPity[k] = { pity: clampPity(v.pity), guaranteed: v.guaranteed === true };

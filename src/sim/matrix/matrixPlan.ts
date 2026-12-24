@@ -114,6 +114,10 @@ export interface BenchEntry {
   reason: "excluded" | "noTeam" | "partnerOut" | "limit" | "spent";
 }
 
+/** who of the bench can give Computational Support (4.0): 5★s whose Vigor the plan leaves whole */
+// eslint-disable-next-line no-unused-vars -- the parameter of a function type
+export const supportReady = (bench: readonly BenchEntry[], rarityOf: (appKey: string) => number): BenchEntry[] => bench.filter((b) => b.used === 0 && rarityOf(b.appKey) === 5);
+
 /** Why a pin is not fielded: the check has no such team (any more), the player also ruled it out, a member is left
  *  out, the team limit was reached by earlier pins, or an earlier pin spent a member's Vigor. */
 export type PinDrop = "gone" | "banned" | "excluded" | "limit" | "vigor";

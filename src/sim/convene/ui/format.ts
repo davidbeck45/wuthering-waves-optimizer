@@ -4,6 +4,8 @@ import { recordTimeMs } from "../pity";
 
 export const fmtInt = (n: number): string => Math.round(n).toLocaleString();
 export const fmtPct = (x: number, digits = 1): string => `${(x * 100).toFixed(digits)}%`;
+/** a chance: never "0%" for a small one nor "100%" for one that can still miss */
+export const fmtChance = (p: number): string => (p > 0 && p < 0.01 ? "under 1%" : p > 0.99 && p < 1 - 1e-9 ? "over 99%" : fmtPct(p, 0));
 export const fmtGain = (g: number, digits = 1): string => `${g >= 0 ? "+" : "−"}${Math.abs(g * 100).toFixed(digits)}%`;
 export const fmtK = (n: number): string => (n >= 100_000 ? `${Math.round(n / 1000)}k` : n >= 10_000 ? `${(n / 1000).toFixed(1)}k` : fmtInt(n));
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ResonatorPickRow } from "../weaponValue/selector";
-import { newResonatorVerdict } from "./newResonator";
+import { compareSentence, newResonatorFacts, newResonatorVerdict } from "./newResonator";
 
 const row = (over: Partial<ResonatorPickRow>): ResonatorPickRow => ({ key: "Lily", status: "new", setUp: false, sequence: null, dupe: null, uplift: null, newTeams: null, ran: null, note: null, ...over });
 const ran = { weapon: "Cadenza", refinement: 1, sequence: 0, approximated: true };
@@ -61,5 +61,25 @@ describe("newResonatorVerdict: what one copy of a resonator the account lacks wo
     // nobody to pair with
     const none = newResonatorVerdict(row({ note: "no wuwa_calc team with them that the rest of your account can field" }), "Lily");
     expect(none).toEqual({ tone: "unknown", headline: "wuwa_calc has no team with Lily that the rest of your account can field.", lines: [] });
+  });
+});
+
+describe("several side by side", () => {
+  const team = (key: string, dps: number) => ({ team: [key, "Lynae", "Aemeath"], teamKey: `t-${key}`, dps });
+  const candidate = (key: string, dps: number, gain: number, count = 3): ResonatorPickRow =>
+    row({ key, newTeams: { count, best: team(key, dps), top: [] }, uplift: { gain, mainDps: "Aemeath", with: team(key, dps), base: team("Lupa", 300000) }, ran });
+  const name = (key: string): string => key;
+
+  it("the facts of one: the best team, what it does to a team of today, how many teams open", () => {
+    expect(newResonatorFacts(candidate("Lily", 330000, 0.1))).toEqual(["Best team: Aemeath · Lily + Lynae, 330,000 DPS.", "Your best Aemeath team would rise by 10.0%.", "Opens 3 more teams."]);
+    expect(newResonatorFacts(candidate("Lily", 200000, 0, 1)).slice(1)).toEqual(["Raises no best team you have today.", "Opens 1 more team."]);
+    expect(newResonatorFacts(row({ status: "no-teams" }))).toEqual(["wuwa_calc has no team with Lily, so there is nothing to run."]);
+  });
+
+  it("one sentence: the strongest new team and the largest rise, by one or by two of them", () => {
+    expect(compareSentence([candidate("Lily", 330000, 0.1), candidate("Anna", 200000, 0.02)], name)).toBe("Lily would be in the strongest new team, 330,000 DPS, and would raise your best Aemeath team most, by 10.0%.");
+    expect(compareSentence([candidate("Lily", 330000, 0.01), candidate("Anna", 310000, 0.04)], name)).toBe("Lily would be in the strongest new team, 330,000 DPS. Anna would raise your best Aemeath team most, by 4.0%.");
+    expect(compareSentence([candidate("Lily", 200000, 0), candidate("Anna", 210000, 0)], name)).toBe("Anna would be in the strongest new team, 210,000 DPS. None of them raises a best team you have today.");
+    expect(compareSentence([row({ status: "no-teams" })], name)).toBe("wuwa_calc has no team with any of them that the rest of your account can field.");
   });
 });

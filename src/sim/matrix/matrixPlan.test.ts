@@ -4,7 +4,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import type { MineSolve } from "../engine/rileyRun";
 import { nodePacker } from "./matrixCli";
-import { brutePack, costOfChoices, hasChoices, matrixBuffsOf, matrixTeamsOf, planMatrix, teamIdOf, vigorOf, vigorPool, worthOf, type MatrixTeam, type Packer, type PlanOptions, type RosterEntry } from "./matrixPlan";
+import { brutePack, costOfChoices, hasChoices, matrixBuffsOf, matrixTeamsOf, planMatrix, supportReady, teamIdOf, vigorOf, vigorPool, worthOf, type MatrixTeam, type Packer, type PlanOptions, type RosterEntry } from "./matrixPlan";
 import { scoreOfDpr } from "./matrixScore";
 
 const team = (names: string[], dpr: number, extra: Partial<MatrixTeam> = {}): MatrixTeam => ({
@@ -416,5 +416,13 @@ describe("whose Matrix Buff the figures carry", () => {
     const teams = [on(team(["Verina", "Jiyan", "Lupa"], 300), ["Jiyan"]), on(team(["Denia", "Lupa", "Brant"], 200), ["Brant"]), team(["Verina", "Zani", "Cartethyia"], 100)];
     expect(matrixBuffsOf(teams)).toEqual({ modelled: ["Brant", "Jiyan"], none: ["Cartethyia", "Denia", "Lupa", "Verina", "Zani"] });
     expect(matrixBuffsOf([])).toEqual({ modelled: [], none: [] });
+  });
+});
+
+describe("Computational Support (4.0)", () => {
+  it("only 5★s with all their Vigor count: a 4★ and one who has fought do not", () => {
+    const left = (appKey: string, vigor: number, used: number) => ({ name: appKey, appKey, vigor, used, reason: "spent" as const });
+    const rarity: Record<string, number> = { Baizhi: 4, Verina: 5, Lingyang: 5 };
+    expect(supportReady([left("Baizhi", 2, 0), left("Verina", 2, 1), left("Lingyang", 1, 0)], (key) => rarity[key]!).map((b) => b.appKey)).toEqual(["Lingyang"]);
   });
 });

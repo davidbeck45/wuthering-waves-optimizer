@@ -29,17 +29,51 @@
         </li>
         <li>No link in the log? Logging may be switched off on your PC: <a :href="GUIDE_URL" target="_blank" rel="noopener noreferrer" class="link link-primary">WuWa Tracker's import guide</a> shows how to fix it.</li>
       </ol>
-      <p v-else-if="platform === 'phone'" class="text-sm leading-relaxed" data-test-convene-steps="phone">
-        On Android and iOS the game doesn't write the link anywhere you can open, so it has to be captured another way.
-        We don't publish steps we can't check;
-        <a :href="GUIDE_URL" target="_blank" rel="noopener noreferrer" class="link link-primary" data-test-convene-guide-link>WuWa Tracker's import guide</a>
-        covers each phone. Once you have the link, paste it below.
-      </p>
-      <p v-else class="text-sm leading-relaxed" data-test-convene-steps="console">
-        On PlayStation and Xbox the link (or its player id and record id) has to be captured another way:
-        <a :href="GUIDE_URL" target="_blank" rel="noopener noreferrer" class="link link-primary" data-test-convene-guide-link>WuWa Tracker's import guide</a>
-        explains how. Paste the whole link below, or type its ids.
-      </p>
+      <!-- the steps we have not tried ourselves stand behind their switch (beta, "phonePulls") -->
+      <div v-else-if="!untried" class="grid gap-2 text-sm leading-relaxed" :data-test-convene-steps="platform">
+        <p>
+          On {{ platform === "phone" ? "Android and iOS" : "PlayStation and Xbox" }} the link has to be captured another way than from the game's log:
+          <a :href="GUIDE_URL" target="_blank" rel="noopener noreferrer" class="link link-primary" data-test-convene-guide-link>WuWa Tracker's import guide</a>
+          {{ platform === "phone" ? "covers each phone. Once you have the link, paste it below." : "explains how. Paste the whole link below, or type its ids." }}
+        </p>
+        <p class="text-base-content/75">
+          We also have steps for {{ platform === "phone" ? "an Android phone" : "a PlayStation and an Xbox" }} that we have not tried ourselves. Turn them on under
+          <RouterLink to="/settings?section=labs#beta-phonePulls" class="plus-link" data-test-convene-untried>Settings, Labs</RouterLink>.
+        </p>
+      </div>
+      <div v-else-if="platform === 'phone'" class="grid gap-3 text-sm leading-relaxed" data-test-convene-steps="phone">
+        <div class="flex flex-wrap items-center gap-3">
+          <SegControl v-model="phone" label="Your phone" :options="phoneOptions" />
+          <BetaTag feature="phonePulls" />
+        </div>
+        <template v-if="phone === 'android'">
+          <ol class="convene-steps" data-test-convene-steps="android">
+            <li>Start the game, open <b>Convene</b> and any banner.</li>
+            <li>Turn <b>airplane mode</b> on.</li>
+            <li>Open <b>Convene History</b>. It shows a network error: that is expected.</li>
+            <li>Hold a finger on the white area at the top left until text is marked, then choose <b>Select all</b> and <b>Copy</b>.</li>
+            <li>Turn airplane mode off.</li>
+            <li>Come back here and paste. Words around the link do not matter.</li>
+          </ol>
+          <p>
+            Reported by <a href="https://slyraf.com/wuthering-waves/pull-tracker/" target="_blank" rel="noopener noreferrer" class="link link-primary">other pull trackers</a>, not tried by us. If nothing can be copied,
+            <a :href="GUIDE_URL" target="_blank" rel="noopener noreferrer" class="link link-primary" data-test-convene-guide-link>WuWa Tracker's import guide</a> shows other ways.
+          </p>
+        </template>
+        <p v-else data-test-convene-steps="iphone">
+          On an iPhone or iPad the game doesn't write the link anywhere you can open, so it has to be captured another way:
+          <a :href="GUIDE_URL" target="_blank" rel="noopener noreferrer" class="link link-primary" data-test-convene-guide-link>WuWa Tracker's import guide</a>
+          explains how. Once you have the link, paste it below.
+        </p>
+      </div>
+      <div v-else class="grid gap-2 text-sm leading-relaxed" data-test-convene-steps="console">
+        <p><b>PlayStation:</b> open <b>Convene History</b>, press <b>Options</b> and choose <b>Page Information</b>. It shows the address, with your player id and record id in it.</p>
+        <p><b>Xbox:</b> open <b>Convene History</b> and mark the whole address first. Then press <b>B</b>, the <b>Menu</b> button, and choose <b>Copy</b>.</p>
+        <p>
+          <BetaTag feature="phonePulls" /> Paste the whole link below, or type its ids. Reported by other pull trackers, not tried by us:
+          <a :href="GUIDE_URL" target="_blank" rel="noopener noreferrer" class="link link-primary" data-test-convene-guide-link>WuWa Tracker's import guide</a> shows it in pictures.
+        </p>
+      </div>
 
       <!-- PC: the log file -->
       <div v-if="platform === 'pc'" class="grid grid-cols-1 gap-3">
@@ -76,10 +110,15 @@
             :disabled="busy"
             data-test-convene-link
             @keydown.enter.prevent="importLink" />
+          <button v-if="canPaste" type="button" class="plus-btn" :disabled="busy" data-test-convene-paste @click="paste">Paste</button>
           <button type="button" class="btn btn-primary sm:w-36" :disabled="busy || !linkText.trim()" data-test-convene-import-link @click="importLink">
             Import
           </button>
         </div>
+        <p class="text-xs text-base-content/70">
+          The link works like a password for about an hour: it opens your pull history. It goes from your browser straight to Kuro, never to
+          us, and is never saved. Only your player id is kept, to keep accounts apart.
+        </p>
       </div>
 
       <!-- consoles: the ids by hand -->
@@ -137,10 +176,6 @@
           Import a WuWa Tracker export or a backup file
           <input type="file" class="sr-only" accept=".json,application/json" data-test-convene-file-input @change="onBackupPicked" />
         </label>
-        <span class="text-xs text-base-content/55 basis-full sm:basis-auto sm:ml-auto">
-          The link works like a password for about an hour. It goes from your browser straight to Kuro, never to us, and
-          is never saved. Only your player id is kept, to keep accounts apart.
-        </span>
       </div>
     </div>
   </section>
@@ -160,6 +195,8 @@ import {
   type ImportSummary,
 } from "../gachaImport";
 import { poolOf } from "../pools";
+import BetaTag from "../../beta/BetaTag.vue";
+import { useBeta } from "../../beta/useBeta";
 import { useConveneHistory } from "./useConvene";
 import { scanLogForLink } from "./scanLog";
 import { fmtInt } from "./format";
@@ -188,7 +225,13 @@ const MANUAL_ERRORS: Record<ConveneLinkError, string> = {
 const ALERT = { ok: "alert-success", warn: "alert-warning", error: "alert-error", info: "bg-base-100 border-base-content/10" } as const;
 
 const { importFromQuery, importFile } = useConveneHistory();
+const untried = useBeta("phonePulls");
 const platform = ref<Platform>(guessPlatform());
+const phone = ref<"android" | "iphone">(typeof navigator !== "undefined" && /iPhone|iPad|iPod/i.test(navigator.userAgent) ? "iphone" : "android");
+const phoneOptions = [
+  { value: "android" as const, label: "Android", attrs: { "data-test-convene-phone": "android" } },
+  { value: "iphone" as const, label: "iPhone", attrs: { "data-test-convene-phone": "iphone" } },
+];
 const linkText = ref("");
 const manual = reactive({ playerId: "", recordId: "", serverId: "", cardPoolId: "", region: "global" as "global" | "cn" });
 const busy = ref(false);
@@ -240,6 +283,22 @@ async function run(query: ConveneQuery): Promise<void> {
     busy.value = false;
     controller = null;
   }
+}
+
+/** some browsers let a page read the clipboard after a press; the others have no button */
+const canPaste = typeof navigator !== "undefined" && typeof navigator.clipboard?.readText === "function";
+async function paste(): Promise<void> {
+  message.value = null;
+  let text: string;
+  try {
+    text = await navigator.clipboard.readText();
+  } catch {
+    message.value = { kind: "info", text: "The browser did not let this page read what you copied. Paste it into the field yourself." };
+    return;
+  }
+  // only a link gets into the field: whatever else was copied is not this page's business
+  if (parseConveneLink(text).ok) linkText.value = text;
+  else message.value = { kind: "error", text: "There is no Convene link in what you copied. Copy it again, then press Paste." };
 }
 
 function importLink(): void {

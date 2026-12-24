@@ -105,6 +105,7 @@ describe("Convene tracker", () => {
       cy.title().should("eq", "My pulls — Wuthering Waves Calculator & Optimizer");
       cy.get("[data-test-convene-steps='pc']").should("contain.text", "Client.log");
       cy.get("[data-test-convene-platform='phone']").click();
+      cy.get("[data-test-convene-steps='android'] li").should("have.length", 6);
       cy.get("[data-test-convene-guide-link]").should("have.attr", "href", "https://wuwatracker.com/import");
       importFromLink();
       cy.get("@gacha.all").should("have.length", 13);
@@ -293,6 +294,40 @@ describe("pull advisor", () => {
     cy.get("[data-test-convene-prefill-note]").should("contain.text", "Cartethyia S3").and("contain.text", "pity 70");
     cy.get(".page-convene details input[type=number]").should("have.value", "70");
     cy.get(".page-convene details").should("contain.text", "S2 (3 featured pulls so far)");
+  });
+
+  it("the pull plan: pulls by a day, wishes in order, kept over a reload, and a budget typed before is what the player has", () => {
+    cy.viewport(360, 780);
+    // 4.0 Phase I runs until Jan 14, 09:59 on the server
+    cy.clock(Date.UTC(2026, 11, 24, 4, 0), ["Date"]);
+    interceptNews([]);
+    const big = (win: Window) => {
+      const style = win.document.createElement("style");
+      style.textContent = "html { font-size: 130%; }";
+      win.document.head.appendChild(style);
+    };
+    cy.visit("/convene?tab=advisor", {
+      ...v3((win) => win.localStorage.setItem("wtplus:convene:prefs", JSON.stringify({ v: 1, tab: "advisor", server: "asia", budgetAstrite: 3200, manualPity: {} }))),
+      onLoad: big,
+    });
+    cy.get("[data-test-convene-plan-pulls]", { timeout: 30000 }).should("have.text", "38"); // 3,200 + 2,940
+    cy.get("[data-test-convene-plan-answer]").should("contain.text", "by Jan\u00a014");
+    cy.get("[data-test-convene-plan-add] option").should("have.length.at.least", 3);
+    for (const name of ["Anna", "Nightmare's Desire"])
+      cy.get("[data-test-convene-plan-add]").then(($s) => {
+        const value = $s.find("option").toArray().find((o) => o.textContent!.startsWith(name))!.getAttribute("value")!;
+        cy.get("[data-test-convene-plan-add]").select(value);
+        cy.get(`[data-test-convene-plan-target="${name}"]`).should("contain.text", "by Jan 14");
+      });
+    cy.get("[data-test-convene-plan-subscription]").check();
+    cy.get("[data-test-convene-plan-pulls]").should("have.text", "50");
+    cy.get("[data-test-convene-plan-income] > summary").click();
+    expectNoHorizontalScroll("the pull plan");
+    cy.get("[data-test-convene-plan-up]").eq(1).click();
+    cy.get("[data-test-convene-plan-target]").first().should("have.attr", "data-test-convene-plan-target", "Nightmare's Desire");
+    cy.reload();
+    cy.get("[data-test-convene-plan-pulls]", { timeout: 30000 }).should("have.text", "50");
+    cy.get("[data-test-convene-plan-target]").should("have.length", 2).first().should("have.attr", "data-test-convene-plan-target", "Nightmare's Desire");
   });
 });
 

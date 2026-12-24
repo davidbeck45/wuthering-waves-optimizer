@@ -242,6 +242,8 @@ export interface CostOptions {
   pity: Record<number, PoolPityInput | undefined>;
   /** Astrite (plus Lunite) the player can spend; null = no budget column */
   budgetAstrite?: number | null;
+  /** the pulls to spend on one target (the pull plan's, by its date); wins over `budgetAstrite` */
+  pullsFor?: (target: AdviceTarget) => number;
 }
 
 /** attach costs to scored damage steps and rank the rows by % damage per 1,000 Astrite (next copy) */
@@ -261,6 +263,7 @@ export function priceAdvice(targets: readonly AdviceTarget[], damage: readonly A
       note: "not scored",
     };
     const state = opts.pity[target.poolType] ?? { pity: 0, guaranteed: false };
+    const pulls = opts.pullsFor ? opts.pullsFor(target) : budgetPulls;
     let prevGain = 0;
     let prevAstrite = 0;
     const steps: AdviceStep[] = d.steps.map((s) => {
@@ -270,7 +273,7 @@ export function priceAdvice(targets: readonly AdviceTarget[], damage: readonly A
       const marginalPerThousand = extra > 0 ? ((s.gain - prevGain) * 100) / (extra / 1000) : 0;
       prevGain = s.gain;
       prevAstrite = cost.meanAstrite;
-      return { ...s, cost, perThousand, marginalPerThousand, chance: budgetPulls == null ? null : chanceWithin(cost, budgetPulls) };
+      return { ...s, cost, perThousand, marginalPerThousand, chance: pulls == null ? null : chanceWithin(cost, pulls) };
     });
     const { steps: _ignored, ...rest } = d;
     void _ignored;
