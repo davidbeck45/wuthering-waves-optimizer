@@ -14,7 +14,7 @@ import { runMigrations } from "./migrations";
 import { injectAnalytics } from "./utils/analytics";
 import { i18n } from "./i18n/ui";
 import { startSignIn } from "./sim/signIn/startSignIn"; // Wuthering Tools+: Ryan's sign-in is off here (no server settings): no request per page load
-import { installChunkReload, watchPendingRoute } from "./sim/perf/chunkReload"; // Wuthering Tools+: a stale tab reloads once after a deploy
+import { installChunkReload, watchMissingFiles, watchPendingRoute } from "./sim/perf/chunkReload"; // Wuthering Tools+: a stale tab reloads once after a deploy
 import { persistStorage } from "./sim/storage/persistGuard"; // Wuthering Tools+
 import { migrateStarredPresets } from "./sim/presets/starredPresets"; // Wuthering Tools+: stars on stock teams follow the 2026-11-04 rename
 import { startsAtTop } from "./sim/teamsScreen/teamScroll"; // Wuthering Tools+
@@ -138,6 +138,7 @@ const router = createRouter({
 });
 
 injectAnalytics();
+watchMissingFiles(); // Wuthering Tools+
 installChunkReload(window, Date.now, watchPendingRoute(router));
 installMenuTapGuard(); // Wuthering Tools+ (phone.css § 47 b)
 

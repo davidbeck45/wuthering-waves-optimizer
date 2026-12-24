@@ -15,9 +15,16 @@
 // missing chunk is lost (hunt round 1, 2026-11-06). A worker's script goes missing the same way and raises no such
 // event: the worker's own `error` is the only sign, so its callers ask for the same guarded reload (`workerWouldNotLoad`,
 // `reloadOnce`). A page that holds work a reload would lose says to reload instead (`STALE_TAB_ERROR`).
+//
+// A reload does not ask for a file the browser holds as "not found". Until batch 36 Vercel let it keep that answer for a
+// year (api/gone.ts), so after a rollback, or a build that has the file again, the page stayed dead however often it was
+// reloaded, and clearing the site's data to get out of it would have taken the account along. So before it reloads, the
+// guard asks for each missing file past the cache, which puts the answer of today in its place.
 
 export const CHUNK_RELOAD_KEY = "wtplus:chunkReloadAt";
 const RETRY_WINDOW_MS = 60_000;
+/** the reload waits no longer than this for the missing files */
+const ASK_AGAIN_MS = 3_000;
 
 /** What a page says when its worker's script is gone and "Try again" can only fail the same way. */
 export const STALE_TAB_ERROR = "This tab is older than the site, so the optimizer cannot start here. Reload the page, then run it again.";
@@ -28,12 +35,36 @@ interface ReloadHost {
   navigator?: { onLine?: boolean };
   document?: { documentElement: Pick<Element, "getAttribute"> };
   location: { reload: () => void; assign: (url: string) => void; pathname: string; search: string };
+  fetch?: (url: string, init: { cache: "reload" }) => Promise<unknown>;
 }
 
 const holds: Array<() => boolean> = [];
 /** `busy` says, when asked, whether a reload now would throw away something the player made: then none happens by itself. */
 export function holdReload(busy: () => boolean): void {
   holds.push(busy);
+}
+
+const missing = new Set<string>();
+let watcher: { takeRecords: () => ArrayLike<PerformanceEntry> } | null = null;
+function noteMissing(entries: ArrayLike<PerformanceEntry>): void {
+  for (const e of Array.from(entries)) if ((e as PerformanceResourceTiming).responseStatus >= 400 && /\/assets\//.test(e.name)) missing.add(e.name);
+}
+/** Keeps the site's own files that came back as missing. A watcher, not the page's list of requests: that is full after 250. */
+export function watchMissingFiles(): void {
+  try {
+    const observer = new PerformanceObserver((list) => noteMissing(list.getEntries()));
+    observer.observe({ type: "resource", buffered: true });
+    watcher = observer;
+  } catch {
+    // a browser that does not say: the reload is all there is
+  }
+}
+/** The missing files, asked for once more past the browser's cache; null when there are none. */
+function askAgain(host: ReloadHost): Promise<unknown> | null {
+  if (watcher) noteMissing(watcher.takeRecords());
+  if (!missing.size || !host.fetch) return null;
+  const answers = [...missing].map((url) => host.fetch!(url, { cache: "reload" }));
+  return Promise.race([Promise.allSettled(answers), new Promise((resolve) => setTimeout(resolve, ASK_AGAIN_MS))]);
 }
 
 let underWay = false;
@@ -56,8 +87,10 @@ export function reloadOnce(target: string | null = null, host: ReloadHost = wind
   }
   const elsewhere = target !== null && /^\/(?!\/)/.test(target) && target.split("#")[0] !== `${host.location.pathname}${host.location.search}`;
   underWay = true;
-  if (elsewhere) host.location.assign(target);
-  else host.location.reload();
+  const go = (): void => (elsewhere ? host.location.assign(target) : host.location.reload());
+  const asked = askAgain(host);
+  if (asked) void asked.then(go);
+  else go();
   return true;
 }
 

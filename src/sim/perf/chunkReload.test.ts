@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { CHUNK_RELOAD_KEY, holdReload, installChunkReload, reloadOnce, watchPendingRoute, workerWouldNotLoad } from "./chunkReload";
+import { CHUNK_RELOAD_KEY, holdReload, installChunkReload, reloadOnce, watchMissingFiles, watchPendingRoute, workerWouldNotLoad } from "./chunkReload";
 
 function fakeHost() {
   const listeners: Record<string, ((event: Event) => void)[]> = {};
@@ -75,6 +75,57 @@ describe("installChunkReload", () => {
     installChunkReload({ ...host, sessionStorage: undefined }, () => 1_000_000);
     expect(fire().defaultPrevented).toBe(false);
     expect(host.location.reload).not.toHaveBeenCalled();
+  });
+});
+
+describe("a file the browser holds as missing", () => {
+  const URL_GONE = "https://site.test/assets/TeamsView-Ab12cd34.js";
+  let queue: Array<{ name: string; responseStatus?: number }> = [];
+  class Observer {
+    observe = vi.fn();
+    takeRecords = (): typeof queue => queue.splice(0);
+  }
+
+  it("is asked for past the cache before the reload, which would only get the kept answer again; nothing else is", async () => {
+    vi.stubGlobal("PerformanceObserver", Observer);
+    watchMissingFiles();
+    queue = [
+      { name: "https://site.test/assets/index-Ab12cd34.js", responseStatus: 200 },
+      { name: "https://site.test/assets/old-browser.js" },
+      { name: "https://elsewhere.test/pic.png", responseStatus: 404 },
+      { name: URL_GONE, responseStatus: 404 },
+    ];
+    const { host, fire } = fakeHost();
+    let answer = (_: unknown): void => undefined;
+    const fetch = vi.fn(() => new Promise((resolve) => (answer = resolve)));
+    installChunkReload({ ...host, fetch }, () => 1_000_000);
+    expect(fire().defaultPrevented).toBe(true);
+    expect(fetch.mock.calls).toEqual([[URL_GONE, { cache: "reload" }]]);
+    expect(host.location.reload).not.toHaveBeenCalled();
+    answer({ ok: true });
+    await vi.waitFor(() => expect(host.location.reload).toHaveBeenCalledTimes(1));
+  });
+
+  it("holds the reload back three seconds at most, and a failed answer not at all", async () => {
+    vi.useFakeTimers();
+    const slow = fakeHost();
+    expect(reloadOnce("/teams", { ...slow.host, fetch: () => new Promise(() => undefined) }, () => 1_000_000)).toBe(true);
+    await vi.advanceTimersByTimeAsync(2_900);
+    expect(slow.host.location.assign).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(200);
+    expect(slow.host.location.assign).toHaveBeenCalledWith("/teams");
+    const offline = fakeHost();
+    reloadOnce(null, { ...offline.host, fetch: () => Promise.reject(new TypeError("Failed to fetch")) }, () => 1_000_000);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(offline.host.location.reload).toHaveBeenCalledTimes(1);
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it("a browser that keeps no such list reloads as before", () => {
+    vi.stubGlobal("PerformanceObserver", undefined);
+    expect(() => watchMissingFiles()).not.toThrow();
+    vi.unstubAllGlobals();
   });
 });
 

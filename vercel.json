@@ -16,6 +16,10 @@
       "destination": "https://cloud.umami.is/script.js"
     },
     {
+      "source": "/assets/(.*)",
+      "destination": "/api/gone"
+    },
+    {
       "source": "/e/api/send",
       "destination": "https://cloud.umami.is/api/send"
     },
