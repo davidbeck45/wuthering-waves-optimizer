@@ -156,7 +156,7 @@ describe("Echo Lab", () => {
 
     cy.get('[data-test-echo-lab-tab="benchmark"]').click();
     cy.get("[data-test-echo-lab-benchmark-row]", RUN).should("have.length", 3);
-    cy.get("[data-test-echo-lab-benchmark-score]").first().invoke("text").should("match", /^\s*\d+%\s*$/);
+    cy.get("[data-test-echo-lab-benchmark-against]").first().invoke("text").should("match", /^\s*[+−±]\d+%\s*$/);
     // (a scroll closes the panel, so the click must not start one)
     cy.scrollTo("top", { ensureScrollable: false });
     settled();
@@ -165,6 +165,12 @@ describe("Echo Lab", () => {
     cy.press(Cypress.Keyboard.Keys.SPACE);
     cy.get("[data-test-echo-lab-benchmark-toggle]").first().should("have.attr", "aria-expanded", "true");
     cy.get("[data-test-echo-lab-benchmark-spread]").should("have.length", 1);
+    // a mark opens its five echoes, and the 0–200 % score stands in the fold
+    cy.get('[data-test-echo-lab-benchmark-mark="useful"]').click();
+    cy.get("[data-test-echo-lab-benchmark-mark-note]").should("contain.text", "at their middle value");
+    cy.get("[data-test-echo-lab-benchmark-echoes] li").should("have.length", 5);
+    cy.get("[data-test-echo-lab-benchmark-fold] > summary").click();
+    cy.get("[data-test-echo-lab-benchmark-score]").invoke("text").should("match", /^\d+%$/);
     cy.get("[data-test-echo-lab-benchmark-toggle]").first().click();
     cy.get("[data-test-echo-lab-benchmark-spread]").should("not.exist");
     cy.scrollTo("top", { ensureScrollable: false });
@@ -224,6 +230,7 @@ describe("Echo Lab", () => {
       cy.get("[data-test-echo-lab-benchmark-row]", RUN).should("exist");
       expectNoHorizontalScroll("benchmark");
       cy.get("[data-test-echo-lab-benchmark-row]").first().click();
+      cy.get("[data-test-echo-lab-benchmark-fold] > summary").click();
       cy.get("[data-test-echo-lab-benchmark-spread]").should("be.visible");
       cy.get("[data-test-echo-lab-benchmark-dmg]").should("be.visible").and("contain.text", "per rotation");
       expectNoHorizontalScroll("benchmark row detail");

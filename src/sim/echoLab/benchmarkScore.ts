@@ -45,6 +45,10 @@ export interface SpreadLine {
   total: number;
 }
 
+export type BenchmarkMark = "solid" | "useful" | "perfect";
+/** the substat lines of one made-up echo */
+export type BenchmarkEcho = Array<{ key: string; value: number }>;
+
 export interface BenchmarkOptions {
   /** stats the perfect spread may pick from: the best this many on B (Crit Rate and Crit DMG always; default 8) */
   greedyTypes?: number;
@@ -63,6 +67,8 @@ export interface BenchmarkResult {
   B: number;
   R: number;
   P: number;
+  /** the perfect build's 25 lines at their middle value instead of their best: "every line useful" */
+  M: number;
   /** 0–2 (0–200 %); null when substats do not move this rotation */
   score: number | null;
   rawScore: number | null;
@@ -71,6 +77,8 @@ export interface BenchmarkResult {
   reference: SpreadLine[];
   perfect: SpreadLine[];
   yours: SpreadLine[];
+  /** the five echoes behind each mark of the bar, by slot: R's lines, M's, P's */
+  marks: Record<BenchmarkMark, BenchmarkEcho[]>;
   notes: readonly string[];
   scorings: number;
   /** the ER floor the scores respect (%), null without one; the ER your build has (%) */
@@ -197,6 +205,9 @@ export async function benchmarkScore(session: LabSession, characterId: string, o
     P = pickScore;
   }
 
+  // M: the same 25 lines, each at its middle value. Good rolls can beat it: more useful lines are not better ones
+  const M = await score(placeSpread(perfect, medianRoll));
+
   // D: your build as it is
   const D = erFactor ? lab.base * (await erFactor(session.account.characters, session.account.echoes)) : lab.base;
   const yoursCounts: Counts = new Map();
@@ -219,12 +230,14 @@ export async function benchmarkScore(session: LabSession, characterId: string, o
     B,
     R,
     P: Math.max(P, R),
+    M,
     score: s,
     rawScore,
     named,
     reference: spreadLines(refCounts, medianRoll),
     perfect: spreadLines(perfect, maxRoll),
     yours: spreadLines(yoursCounts, (key) => (yoursTotals.get(key) ?? 0) / (yoursCounts.get(key) || 1)),
+    marks: { solid: placeSpread(refCounts, medianRoll), useful: placeSpread(perfect, medianRoll), perfect: placeSpread(perfect, maxRoll) },
     notes: erFactor ? [...BENCHMARK_NOTES.slice(0, 3), erBenchmarkNote(erNeed, refCounts.get("EnergyRegen") ?? 1)] : BENCHMARK_NOTES,
     scorings: session.scorings - startScorings,
     erNeed,
