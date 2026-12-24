@@ -221,11 +221,9 @@ html[data-theme-style="light"] .rv-svg-fill { fill: color-mix(in oklab, var(--hu
 .rot-team__pick { display: grid; gap: 0.3rem; min-width: 0; max-width: 100%; font-size: var(--plus-fs-small); color: oklch(var(--bc) / 0.75); }
 .rot-team__pick > .select { max-width: 100%; color: oklch(var(--bc)); }
 
-/* the line's one action, under a finger */
+/* the line's one action, under a finger: 44 px to press, and the sentence's lines stay where they are */
 @media (pointer: coarse) {
   .rot-older .plus-link {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
+    padding-block: calc((44px - 1.25em) / 2);
   }
 }

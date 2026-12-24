@@ -9,7 +9,8 @@
 //   link   an in-app address the Open button goes to. It must be a route of this app (whatsNew.test.ts reads main.ts
 //          and fails on one that is not). `{character}` stands for a character of the account (the one the calculator
 //          shows, else the first set up); with no account the link falls back to its path alone. Left out on an entry
-//          about a thing that is no longer on the site (history, not a place to go): the page shows no Open button
+//          about a thing that is no longer on the site (history, not a place to go) and on Ask, a button that stands on
+//          every page and has no address: the page shows no Open button
 //   tag    optional: page (a new page), tool (a new tool on a page), better, faster, fix, data (game data)
 //
 // The calculator's own changes are Ryan's and live on his /updates page (src/content/updates.ts): they are linked from

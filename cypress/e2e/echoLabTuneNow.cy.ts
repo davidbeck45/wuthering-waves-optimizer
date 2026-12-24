@@ -29,10 +29,12 @@ const line = (stat: string, value: string): void => {
   cy.get(`[data-test-tune-now-stat="${stat}"]`).click();
   cy.get(`[data-test-tune-now-value="${value}"]`).click();
 };
+/** no line yet: which of the two it says depends on how good the echo worn is (tuneNow.ts HOPELESS) */
+const START = /^(Tune the first line|Hardly worth starting)$/;
 const open = (): void => {
   cy.get("[data-test-tune-now]", RUN).should("not.have.attr", "open");
   cy.get("[data-test-tune-now] > summary").click();
-  cy.get("[data-test-tune-now-headline]", RUN).should("have.text", "Tune the first line");
+  cy.get("[data-test-tune-now-headline]", RUN).invoke("text").should("match", START);
 };
 const fits = (): void => {
   cy.document().then((doc) => {
@@ -62,7 +64,7 @@ describe("Tuning one now?", () => {
       cy.get('[data-test-tune-now-stat="DEF"]').should("be.disabled");
       // a slip of the thumb is taken back, and the good line says go on
       cy.get("[data-test-tune-now-back]").click();
-      cy.get("[data-test-tune-now-headline]").should("have.text", "Tune the first line");
+      cy.get("[data-test-tune-now-headline]").invoke("text").should("match", START);
       line("CritRate", "10.5");
       line("CritDMG", "21");
       cy.get("[data-test-tune-now-headline]").should("have.text", "Go on");
@@ -71,7 +73,7 @@ describe("Tuning one now?", () => {
       cy.get("[data-test-tune-now-why]").should("contain.text", "damage than with the one worn.");
       cy.get("[data-test-tune-now-stat]").should("not.exist");
       cy.get("[data-test-tune-now-next]").click();
-      cy.get("[data-test-tune-now-headline]").should("have.text", "Tune the first line");
+      cy.get("[data-test-tune-now-headline]").invoke("text").should("match", START);
       fits();
     });
   }

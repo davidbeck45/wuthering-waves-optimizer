@@ -187,10 +187,9 @@ const endsText = computed(() => {
   font-size: 0.8rem;
   color: oklch(var(--bc) / 0.7);
 }
+/* 44 px to press, and the sentence's line stays where it is */
 .td-bn__ask-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--plus-tap, 44px);
+  padding-block: calc((var(--plus-tap, 44px) - 1.25em) / 2);
 }
 .td-bn__icons {
   display: flex;
