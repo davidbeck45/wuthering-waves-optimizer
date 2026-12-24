@@ -358,7 +358,21 @@ describe("Matrix plan (/matrix)", () => {
     cy.get("[data-test-matrix-exclude]").select("Shorekeeper");
     cy.get('[data-test-matrix-excluded-chip="Shorekeeper"]').should("be.visible");
     cy.get("[data-test-matrix-cost]").should("be.visible");
-    for (const [theme, style] of [["dark", "dark"], ["light", "light"], ["nord", "light"], ["pastel", "light"]] as const) {
+    it("at 200 % text a tile's figure stays in its tile and a card's buttons in their card (batch 36)", () => {
+    cy.viewport(412, 915);
+    cy.visit("/matrix", seed({ fontScale: 2 }));
+    cy.get("[data-test-matrix-teams] [data-test-matrix-team]", SOLVE).should("have.length.at.least", 2);
+    cy.get("[data-test-matrix-progress]").should("not.exist");
+    cy.document().then((doc) => {
+      const inside = (part: string, box: string): void => {
+        for (const el of Array.from(doc.querySelectorAll<HTMLElement>(`[data-test-matrix] ${part}`))) expect(el.getBoundingClientRect().right, `${el.textContent} in its ${box}`).to.be.at.most(el.closest(box)!.getBoundingClientRect().right);
+      };
+      inside(".plus-stat__value > span", ".plus-stat");
+      inside(".mx-card__actions .plus-btn", ".mx-card");
+    });
+  });
+
+  for (const [theme, style] of [["dark", "dark"], ["light", "light"], ["nord", "light"], ["pastel", "light"]] as const) {
       cy.document().then((doc) => {
         doc.documentElement.setAttribute("data-theme", theme);
         doc.documentElement.setAttribute("data-theme-style", style);

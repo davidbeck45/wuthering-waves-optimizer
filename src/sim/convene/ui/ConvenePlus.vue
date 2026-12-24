@@ -253,7 +253,7 @@ async function applyPrefill(req: ConvenePrefillRequest): Promise<void> {
   }
   .convene-tabs :deep(.plus-seg__item) {
     flex: 1 1 0;
-    min-width: 0;
+    min-width: min-content; /* at 200 % text the names ran into each other: the strip scrolls */
     flex-direction: column;
     gap: 0.2rem;
     padding: 0.4rem 0.2rem;

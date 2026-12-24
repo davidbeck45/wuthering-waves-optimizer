@@ -516,6 +516,12 @@ const skippedText = computed(() => {
 .mx-old {
   opacity: 0.6;
 }
+/* two and two on a phone; one under the other where a tile would be under 6.5 rem (200 % text): the score ran out of its tile */
+@media (max-width: 479.98px) {
+  .mx > .plus-stats {
+    grid-template-columns: repeat(auto-fit, minmax(max(50% - 0.3rem, min(100%, 6.5rem)), 1fr));
+  }
+}
 .mx-teams {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));

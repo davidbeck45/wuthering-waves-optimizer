@@ -317,7 +317,7 @@
 @media (max-width: 767px) {
   .page-team-rotations:has(> .teams__header) {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(3.9rem, 1fr) auto; /* the view switch's own width: at 200 % text it lay over New Team, whose "…" now goes under it */
     column-gap: 0.25rem;
     padding-top: 0.5rem;
   }
@@ -331,7 +331,7 @@
     margin: 0;
   }
   .page-team-rotations > .teams__header > div {
-    flex-wrap: nowrap;
+    justify-content: flex-end;
     gap: 0;
   }
   .page-team-rotations > .app-filter-panel {

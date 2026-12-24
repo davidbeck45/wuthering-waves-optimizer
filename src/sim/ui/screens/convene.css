@@ -149,3 +149,8 @@
     line-height: 1.45;
   }
 }
+
+/* 200 % text on a phone (batch 36, reach-07): a dividing line's words never broke, and the page was 46 px wider than the screen */
+.page-convene .divider {
+  white-space: normal;
+}
