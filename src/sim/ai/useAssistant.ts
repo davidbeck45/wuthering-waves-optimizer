@@ -326,7 +326,7 @@ async function run(job: QueuedAsk | null): Promise<void> {
     let described: AiError = rt ? rt.describeError(error, null) : loadFailed;
     if (loading && described.kind === "unknown") described = { ...loadFailed, detail: described.detail }; // a chunk that didn't load
     state.notice = described.kind === "aborted" ? { kind: "stopped", canContinue: false } : { kind: "error", error: described, canContinue: false };
-    if (job && described.kind === "aborted" && typeof job.content === "string" && !state.draft.trim()) state.draft = job.display.text;
+    if (job && (loading || described.kind === "aborted") && typeof job.content === "string" && !state.draft.trim()) state.draft = job.display.text;
   } finally {
     state.busy = false;
     state.live = null;

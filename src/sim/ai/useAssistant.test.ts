@@ -213,7 +213,7 @@ describe("useAssistant", () => {
       a.state.draft = "Who should I pull for?";
       a.submitDraft();
       await settle();
-      expect(a.state.draft).toBe("");
+      expect(a.state.draft, "the page stays: under the error, in the box").toBe("Who should I pull for?");
       resetAssistantState(); // the page again
       const fake = install([]);
       expect(a.takeBackQuestion()).toBe(true);
@@ -234,6 +234,7 @@ describe("useAssistant", () => {
       a.retry();
       await settle();
       expect(sessionStorage.getItem(KEPT)).toBeNull();
+      expect(a.state.draft, "Retry sends the words in the box, it does not ask twice").toBe("");
       lost();
       a.ask("And after that?");
       await settle();
