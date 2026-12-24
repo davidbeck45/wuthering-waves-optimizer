@@ -68,10 +68,11 @@ describe("Teams", () => {
       cy.viewport(1280, 720);
       cy.visit("/teams?team=t1", seeded(1, (win) => {
         win.localStorage.setItem("settings", JSON.stringify({ config: { useClassicUi: false, language }, labs: {} }));
-        // the header folds by an observer that measures the outer window here; told to measure the page, it works as for a player
+        // the header folds by an observer that measures the outer window here; told to measure the page, it works as for a player.
+        // It reads the first of the entries it is handed: a jump right after opening hands it two at once, so only the newest goes on
         const Real = win.IntersectionObserver;
         win.IntersectionObserver = function (cb: IntersectionObserverCallback, o?: IntersectionObserverInit) {
-          return new Real(cb, { ...o, root: o?.root ?? win.document });
+          return new Real((entries, observer) => cb(entries.slice(-1), observer), { ...o, root: o?.root ?? win.document });
         } as unknown as typeof IntersectionObserver;
       }));
       cy.get('[data-test-team-rotation-summary-stuck="false"]').should("exist");
