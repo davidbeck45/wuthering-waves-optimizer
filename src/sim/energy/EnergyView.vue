@@ -138,7 +138,7 @@
               <div class="en-list__name" :title="t.name">{{ teamTitle(t.name, t.characterIds) }}</div>
               <div class="en-list__meta">
                 <template v-if="t.only"><span data-test-energy-play-only>Counts for {{ t.only.map(shortName).join(" and ") }} only</span> · </template>
-                <template v-if="t.energy"><span class="tabular-nums">{{ intText(t.energy.total) }}</span> DPS in wuwa_calc on your echoes{{ wornOffNote(t.energy.members) }}</template>
+                <template v-if="t.energy"><span class="tabular-nums">{{ intText(t.energy.total) }}</span> DPS in wuwa_calc {{ echoBasisText(t.energy.members) }}</template>
                 <template v-else-if="t.state?.status === 'loading' || !t.state">Checking…</template>
                 <template v-else-if="t.state?.status === 'error'">Could not be checked</template>
                 <template v-else>Not a team wuwa_calc knows, so it has no need to read</template>
@@ -208,7 +208,7 @@
               <TeamFaces :ids="t.characterIds" :size="32" />
               <div class="min-w-0">
                 <div class="en-list__name" :title="t.name">{{ teamTitle(t.name, t.characterIds) }}</div>
-                <div class="en-list__meta"><span class="tabular-nums">{{ intText(t.energy?.total) }}</span> DPS in wuwa_calc on your echoes{{ wornOffNote(t.energy?.members) }}</div>
+                <div class="en-list__meta"><span class="tabular-nums">{{ intText(t.energy?.total) }}</span> DPS in wuwa_calc {{ echoBasisText(t.energy?.members) }}</div>
               </div>
             </div>
             <div class="en-list__chips">
@@ -286,8 +286,8 @@ import { useCharacterStore } from "../../stores/character";
 import EnergyChip from "./EnergyChip.vue";
 import EnergySheet from "./EnergySheet.vue";
 import EnergyTeamCard from "./EnergyTeamCard.vue";
+import { echoBasisText } from "./echoBasis";
 import { haveText, intText, kpiReading, needText, pctText } from "./energyFormat";
-import { wornOffNote } from "../engine/wornWords";
 import { needsRaisedBy, type RaisedNeed } from "../echoLab/EchoLabTransducersNeedsPick";
 import { characterShortName } from "../display/names";
 import { teamTitle } from "../display/teamName";
