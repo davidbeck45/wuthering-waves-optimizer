@@ -105,7 +105,7 @@ describe("build my team", () => {
 
     // step 1: wuwa_calc's plan for each member at the account
     cy.get('[data-test-build-team][data-phase="plan"]', RUN).should("exist");
-    cy.get("[data-test-build-team-riley]").should("contain.text", "wuwa_calc").and("contain.text", "DPS");
+    cy.get("[data-test-build-team-riley]").should("contain.text", "DPS").and("have.attr", "title").and("include", "wuwa_calc");
     cy.get('[data-test-build-team-plan="Cartethyia"]').should("contain.text", "wuwa_calc pick").and("contain.text", "Windward Pilgrimage");
     cy.get("[data-test-build-team-plan]").should("have.length", 3);
     // the priority order follows Riley's DPS share: Cartethyia first
