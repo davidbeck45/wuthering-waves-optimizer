@@ -1,0 +1,51 @@
+// Wuthering Tools+: the beta features. Parts of Tools+ that work and may still change, off until the player turns them
+// on under Settings, Labs (PlusBetaLabs.vue). Data only, so a test and wuwa-tools' `repos.py` can read it.
+//
+// A switch stands in Ryan's own Labs store (`settings.labs["plus:<id>"]`), so it needs no storage name of its own,
+// travels in an export like every other setting, and "Delete your data" already knows it.
+//
+// How a feature ends: before `until` it either becomes a part of the site for everyone (delete the row and its
+// `isBetaOn` / `useBeta` calls: a switch left in someone's settings is simply not read any more) or it goes, and
+// What's new says which. `repos.py status` in wuwa-tools counts the days.
+
+export interface BetaFeature {
+  id: string;
+  /** what it is, a few words */
+  title: string;
+  /** what changes when it is on, and what it writes, if anything */
+  details: string;
+  /** what does not work yet, said before a player finds it */
+  gaps?: string;
+  /** where to try it: the address and the words on the link */
+  to: string;
+  toLabel: string;
+  /** YYYY-MM-DD: offered since, and decided by */
+  since: string;
+  until: string;
+}
+
+export const BETA_FEATURES = [
+  {
+    id: "liveLink",
+    title: "Live team damage in the calculator",
+    details: "Change an echo, a weapon or a level, and a line says at once what it does to your team over its whole rotation. It writes nothing.",
+    to: "/?screen=echoes",
+    toLabel: "Open the calculator",
+    since: "2026-12-24",
+    until: "2027-02-02",
+  },
+  {
+    id: "followTeams",
+    title: "Saved teams keep up by themselves",
+    details: "Teams you imported and never edited are brought up to date after an update of the site or a change to your account. A copy is kept and you can undo it. A team you edited is never touched.",
+    to: "/teams",
+    toLabel: "Open Teams",
+    since: "2026-12-24",
+    until: "2027-02-02",
+  },
+] as const satisfies readonly BetaFeature[];
+
+export type BetaId = (typeof BETA_FEATURES)[number]["id"];
+
+/** The feature's key among Ryan's Labs switches: the prefix keeps it apart from every key of Ryan's. */
+export const betaKey = (id: string): string => `plus:${id}`;

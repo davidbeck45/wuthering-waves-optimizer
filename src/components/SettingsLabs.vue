@@ -1,5 +1,6 @@
 <template>
   <template v-if="variant === 'v3'">
+    <PlusBetaLabs /><!-- Wuthering Tools+: its own beta features, over Ryan's experiments -->
     <p class="text-sm opacity-60 mb-4 max-w-xl">
       {{ t("settings.labs.intro") }}
     </p>
@@ -64,6 +65,7 @@ import { useUiText } from "../i18n/ui";
 import { ref } from "vue";
 import SettingsLab from "./SettingsLab.vue";
 import { RECOMMENDED_TEAMS_LAB } from "../utils/labs";
+import PlusBetaLabs from "../sim/beta/PlusBetaLabs.vue"; // Wuthering Tools+
 
 const { t } = useUiText();
 
