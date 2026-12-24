@@ -77,13 +77,19 @@ describe("fight pages", () => {
     cy.get("[data-test-team-plus-dps]").invoke("text").should("match", /^[\d,.\s]+ DPS$/);
     cy.get("[data-test-team-plus-links]").should("contain.text", "wuwa_calc").and("contain.text", "this app's calculator");
     // Ciaccona and Chisa are not set up in the fixture: the panel says wuwa_calc ran them without a build of yours
-    cy.get("[data-test-team-plus-unset]").should("contain.text", "not set up in the calculator").and("contain.text", "Chisa");
+    cy.get('[data-test-info-pop="team-bar-note"]').scrollIntoView({ offset: { top: -300, left: 0 } }); // clear of the editor's sticky line; a panel closes when its page scrolls
+    cy.wait(200);
+    cy.get('[data-test-info-pop="team-bar-note"]').click({ scrollBehavior: false });
+    cy.get('[data-test-info-pop-panel="team-bar-note"]').should("contain.text", "not set up in the calculator").and("contain.text", "Chisa");
+    cy.get('[data-test-info-pop-panel="team-bar-note"] [data-test-info-pop-close]').click();
+    cy.get("[data-test-team-more]").click({ scrollBehavior: false });
     cy.get('[data-test-team-plus-link="timeline"]').should("have.attr", "href").and("include", "/rotation#chars=").and("include", "tab=timeline");
     // the open team's id rides along (Ryan's sessionStorage key, checked against the three): Energy and Build open on it
     cy.get('[data-test-team-plus-link="energy"]').should("have.attr", "href").and("match", /^\/energy\?team=[^&]+$/);
     cy.get('[data-test-team-plus-link="build"]').should("have.attr", "href").and("match", /^\/build-team\?team=[^&]+$/);
     cy.get('[data-test-team-plus-link="buffs"]').should("have.attr", "href").and("match", /^\/buffs\?for=/);
     cy.get('[data-test-team-plus-link="endgame"]').should("have.attr", "href", "/endgame");
+    cy.get('[data-test-info-pop-panel="team-bar-more"] [data-test-info-pop-close]').click();
     cy.get('[data-test-team-plus-link="cue"]').click();
     cy.location("pathname").should("eq", "/rotation");
     cy.location("hash").should("include", "chars=");

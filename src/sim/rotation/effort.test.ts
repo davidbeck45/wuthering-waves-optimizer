@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import fixture from "../engine/__fixtures__/runLite.json";
 import type { RunLite } from "../engine/rileyRun";
 import { cuePlan } from "./cueModel";
-import { EFFORT_CUTS, EFFORT_LEVELS, EFFORT_PERCENTILES, QUICK_SWAP_SECONDS, effortLabel, effortLine, effortOf, effortPercentile, effortVisits, levelOf, perMinuteText } from "./effort";
+import { EFFORT_CUTS, EFFORT_LEVELS, EFFORT_PERCENTILES, busiest, busiestText, QUICK_SWAP_SECONDS, effortLabel, effortLine, effortOf, effortPercentile, effortVisits, levelOf, perMinuteText } from "./effort";
 import { extractRotation, type CueChip, type Visit } from "./extract";
 import { fightFramesOf, spanOf, vsFightText } from "./span";
 import { rangesOf } from "./timelineScale";
@@ -301,5 +301,34 @@ describe("span: a stretch of the fight, measured", () => {
     const s = spanOf({ run: { ...run, seconds: 10 }, fps: 60, fightTotal: 2000 }, 0, 600);
     expect(s.parts.map((p) => [p.name, p.member, p.damage])).toEqual([[RUN.members[0]!.name, 0, 1500], ["Tune Break", -1, 500]]);
     expect(s.parts[1]!.share).toBe(0.25);
+  });
+});
+
+describe("the busiest five seconds", () => {
+  const at = (kind: CueChip["kind"], second: number, cancel?: CueChip["cancel"]): CueChip => ({ ...chip(kind, 1, cancel), frame: second * 60 });
+
+  it("runs over a loop's end, takes the first of two equal stretches, and leaves the opener out", () => {
+    const visits = [
+      visit(0, 0, 0, 10, [0, 1, 2, 3, 4].map((s) => at("basic", s))), // the opener: five in five seconds, not counted
+      visit(1, 0, 1, 10, [at("skill", 10), at("basic", 17), at("basic", 18, "jump")]),
+      visit(2, 1, 2, 10, [at("intro", 19), at("jump", 19), at("liberation", 21), at("skill", 26), at("basic", 27), at("basic", 28, "dodge"), at("other", 29)]),
+    ];
+    const b = busiest({ visits })!;
+    // 0:17, 0:18, 0:19 and 0:21: four presses from loop 1 into loop 2; 0:26 to 0:29 is four as well, and later
+    expect(b).toEqual({ start: 17 * 60, end: 22 * 60, presses: 4, dodges: 0, jumps: 1 });
+    expect(busiestText(b)).toBe("0:17 to 0:22, 4 presses, 1 jump cancel");
+  });
+
+  it("counts a chain's stages where they are pressed", () => {
+    const visits = [visit(0, 0, 1, 20, [{ ...chip("basic", 3), rows: [1, 2, 3], frame: 0 }])];
+    expect(busiest({ visits }, 5, (row) => row * 240)!.presses).toBe(2);
+    expect(busiest({ visits })!.presses).toBe(3);
+    expect(busiest({ visits: [] })).toBeNull();
+  });
+
+  it("never holds more presses than the loops, on wuwa_calc's own run", () => {
+    const b = busiest(model, 5, (row) => RUN.rows[row]?.frame)!;
+    expect(b.presses).toBeGreaterThan(0);
+    expect(b.presses).toBeLessThanOrEqual(effortOf(model).presses);
   });
 });

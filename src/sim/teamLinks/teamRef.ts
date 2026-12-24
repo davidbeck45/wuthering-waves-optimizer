@@ -3,6 +3,7 @@
 // told the forms apart, the real-team buffs took the first and told them apart. One trio saved twice, or a team saved with
 // the other Rover, then read one team's builds and linked to another. One rule, here: the team named by id where the
 // caller knows it, else the one with these very keys, else the first with the same resonators. Pure.
+import { teamTierLine } from "../display/teamName";
 import { rileyNameOf } from "../rankings/rileyNames";
 
 interface TeamLike {
@@ -26,3 +27,9 @@ export function savedTeamFor<T extends TeamLike>(teams: ReadonlyArray<T> | null 
   const hits = (teams ?? []).filter((t) => sameTeam(t?.characterIds, members));
   return (options.id != null ? hits.find((t) => String(t.id) === String(options.id)) : undefined) ?? hits.find((t) => keysOf(t.characterIds) === keysOf(members)) ?? hits[0] ?? null;
 }
+
+/** What tells two saved copies of one trio apart: the sequences and ranks in the name it was saved with. "" for a team
+ *  saved once: that tier is frozen on the day of the import, and beside a figure worked out today it stated a rank the
+ *  player had long passed ("supports S0R5 / S0R1" over a Chisa at S2 R1: batch 36). */
+export const twinNote = (team: TeamLike & { name?: string | null }, teams: ReadonlyArray<TeamLike> | null | undefined): string =>
+  (teams ?? []).filter((t) => sameTeam(t?.characterIds, team.characterIds)).length > 1 ? (teamTierLine(team.name) ?? "") : "";

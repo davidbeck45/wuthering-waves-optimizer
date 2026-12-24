@@ -12,6 +12,7 @@
       </div>
       <EnergyChip :check="check" class="en-bd__chip" />
     </div>
+    <EnergyMeter v-if="check.need != null && check.status !== 'noGate'" :have="check.have" :need="check.need" :status="check.status" :need-word="needLabel(m)" />
     <p class="en-bd__lead">
       <template v-if="check.status === 'noGate'">{{ who }}'s Liberation costs no energy in this team's rotation, so there is no Energy Regen to reach.</template>
       <template v-else-if="m.setBy === 'kit'">
@@ -24,6 +25,7 @@
       </template>
       <template v-if="check.status === 'short'"> {{ check.short.toFixed(1) }}% short: about {{ check.rolls }} Energy Regen roll{{ check.rolls === 1 ? "" : "s" }} ({{ erRollText }} each).</template>
       <template v-else-if="check.status === 'unknown'"> {{ who }} is not set up in the calculator (no weapon), so there is no build to compare.</template>
+      <span v-else-if="spare" data-test-energy-breakdown-spare> {{ spare }}</span>
     </p>
     <!-- the member's own team buffs grow with Energy Regen past this need (Lily, Suisui, Shorekeeper): said here in full -->
     <p v-if="ceiling" class="en-bd__lead" data-test-energy-breakdown-ceiling>{{ ceiling.text }} The need above is what the Liberation costs, not what the buffs ask.</p>
@@ -92,8 +94,9 @@
 // run, and what being short costs a score. Used in the /energy cards and in the sheet the chips open.
 import { computed } from "vue";
 import EnergyChip from "./EnergyChip.vue";
+import EnergyMeter from "./EnergyMeter.vue";
 import { buffCeilingNote, erBuffCeiling } from "./buffCeiling";
-import { actionText, energyText, gearText, haveText, nameOf, needText, pctText } from "./energyFormat";
+import { actionText, energyText, gearText, haveText, nameOf, needLabel, needText, pctText, spareText } from "./energyFormat";
 import { erRoll, erWeight, memberBreakdown, type BreakdownPart } from "./energyNeed";
 import type { TeamView } from "./useEnergyNeeds";
 import "./energy.css";
@@ -104,6 +107,7 @@ const check = computed(() => props.view.checks?.find((c) => c.characterId === pr
 const m = computed(() => check.value!.member);
 const who = computed(() => nameOf(props.characterId));
 const ceiling = computed(() => (check.value ? buffCeilingNote(who.value, erBuffCeiling(props.characterId), check.value.need, check.value.have) : null));
+const spare = computed(() => (check.value ? spareText({ margin: check.value.margin, setBy: m.value.setBy }, !!erBuffCeiling(props.characterId)) : ""));
 const breakdown = computed(() => (check.value ? memberBreakdown(m.value) : null));
 const hasBuffs = computed(() => breakdown.value?.parts.some((p) => p.kind === "buffs") ?? false);
 const erRollText = computed(() => pctText(erRoll()));

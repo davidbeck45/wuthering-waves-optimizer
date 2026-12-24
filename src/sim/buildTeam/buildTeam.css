@@ -83,39 +83,9 @@
   min-width: 0;
 }
 
-/* the team bar */
-.bt-team {
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
+/* a team open: the bar (teamLinks/TeamBar.vue) with the three steps at its end */
+.bt-open {
   margin-bottom: 1rem;
-  padding: 0.75rem 0.9rem;
-  border-radius: 0.9rem;
-  background: oklch(var(--b2));
-  box-shadow: inset 0 0 0 1px oklch(var(--bc) / 0.07);
-}
-.bt-team__trio {
-  display: flex;
-  gap: 0.35rem;
-  flex: 0 0 auto;
-}
-.bt-team__text {
-  display: grid;
-  gap: 0.35rem;
-  flex: 1 1 auto;
-  min-width: 0;
-  font-size: 0.95rem;
-}
-.bt-team__name {
-  font-weight: 650;
-}
-.bt-team__chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-}
-.bt-team__change {
-  flex: 0 0 auto;
 }
 /* wuwa_calc's run warning (his 20c7af0): the DPS stands but the rotation cannot be played as listed */
 .bt-team__warning {
@@ -708,6 +678,20 @@ html[data-theme-style="light"] .bt-er-line--short {
   background: oklch(var(--b2));
   box-shadow: inset 0 0 0 1px oklch(var(--bc) / 0.08);
 }
+/* on a desktop Save stays in sight while the review is longer than the window (it stood 1.6 screens down) */
+@media (min-width: 768px) {
+  .bt-savebar {
+    position: sticky;
+    bottom: 0.75rem;
+    z-index: 20;
+    box-shadow:
+      inset 0 0 0 1px oklch(var(--bc) / 0.14),
+      0 6px 18px oklch(0 0 0 / 0.16);
+  }
+  .bt-savebar.ba-savebar--flow {
+    position: static;
+  }
+}
 .bt-savebar__active {
   display: inline-flex;
   align-items: center;
@@ -736,55 +720,6 @@ html[data-theme-style="light"] .bt-savebar__warn {
   }
 }
 
-/* picker */
-.bt-picker__list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
-  gap: 0.5rem;
-}
-/* a long chip ("Phoebe supports Zani") wraps inside its row on a 360 px phone (batch 31, states-16) */
-.bt :is(.bt-picker__text, .bt-team__text) .wt-chip {
-  min-width: 0;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-.bt-picker__row {
-  color: inherit;
-  display: flex;
-  align-items: center;
-  gap: 0.8rem;
-  min-width: 0;
-  padding: 0.6rem 0.8rem;
-  border-radius: 0.75rem;
-  background: oklch(var(--b2) / 0.7);
-  box-shadow: inset 0 0 0 1px oklch(var(--bc) / 0.07);
-  transition: background 0.15s;
-}
-.bt-picker__row:hover,
-.bt-picker__row:focus-visible {
-  background: oklch(var(--b3));
-}
-.bt-picker__trio {
-  flex: 0 0 auto;
-}
-.bt-picker__text {
-  display: grid;
-  gap: 0.15rem;
-  flex: 1 1 auto;
-  min-width: 0;
-  font-size: 0.9rem;
-}
-.bt-picker__row .wt-preset__text {
-  font-weight: 600; /* the team's name, as in the cue cards' list */
-}
-.bt-picker__meta {
-  font-size: var(--plus-fs-micro);
-  color: oklch(var(--bc) / 0.72);
-}
-.bt-picker__go {
-  flex: 0 0 auto;
-  color: oklch(var(--bc) / 0.72);
-}
 .bt-empty {
   padding: 1.2rem;
   border-radius: 0.9rem;
@@ -877,28 +812,6 @@ html[data-theme-style="light"] .bt-savebar__warn {
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
-  }
-  .bt-team {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      "trio change"
-      "text text";
-    gap: 0.5rem;
-    padding: 0.65rem 0.7rem;
-  }
-  .bt-team__trio {
-    grid-area: trio;
-  }
-  .bt-team__text {
-    grid-area: text;
-  }
-  .bt .bt-team__text .wt-preset__text {
-    white-space: normal;
-  }
-  .bt-team__change {
-    grid-area: change;
-    align-self: center;
   }
   .bt-steps__long {
     display: none;

@@ -89,7 +89,7 @@ describe("energy check", () => {
       .should("match", /has \d+\.\d%\s*needs \d+\.\d%/);
     cy.get(`[data-test-energy-team="${MEASURED}"] [data-test-energy-member="Chisa"] [data-test-energy-status="unknown"]`).should("exist");
     // only Cartethyia has echoes here: a line under "on your echoes" says so for each of the others
-    cy.get(`[data-test-energy-team="${MEASURED}"]`).should("contain.text", "DPS in wuwa_calc on your echoes").and("contain.text", "Chisa wears no echoes: counted with").and("not.contain.text", "· team t");
+    cy.get(`[data-test-energy-team="${MEASURED}"]`).should("contain.text", "Chisa wears no echoes: counted with").and("not.contain.text", "· team t");
 
     // a member short or tight on ER gets the way to fix it: Build my team on this saved team, that member alone (ideas-02)
     cy.get(`[data-test-energy-team="${MEASURED}"] [data-test-energy-member]`).each(($row) => {
@@ -173,7 +173,7 @@ describe("energy check", () => {
     cy.get("[data-test-energy-team-gone]", ENGINE).should("contain.text", "not in this browser's data any more");
     cy.location("search").should("eq", "");
     cy.get(`[data-test-energy-team="${MEASURED}"]`, ENGINE).should("have.attr", "data-test-energy-team-state", "ok");
-    cy.get(`[data-test-energy-team="${MEASURED}"] [data-test-energy-holds-back]`).should("contain.text", "no build yet");
+    cy.get(`[data-test-energy-team="${MEASURED}"] [data-test-energy-verdict]`).invoke("text").should("match", /^Cartethyia \d+\.\d% short$/);
     cy.get(`[data-test-energy-team="${MEASURED}"] [data-test-energy-team-fold]`).should("have.attr", "aria-expanded", "true").click();
     cy.get(`[data-test-energy-team="${MEASURED}"] [data-test-energy-member]`).should("not.exist");
     cy.get(`[data-test-energy-team="${MEASURED}"] [data-test-energy-team-fold]`).click();

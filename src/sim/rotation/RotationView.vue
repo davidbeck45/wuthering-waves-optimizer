@@ -7,22 +7,29 @@
       :blocked="blocked"
       :loading="listLoading"
       :error="listError"
-      :hues="huesAll"
-      :last="last"
       @retry="loadList"
     />
 
     <template v-else>
-      <!-- the team's names say what the phone header cannot: kept on screen at every width -->
-      <PlusPageHeader :title="heading" keep-title class="rotation-head" data-test-rotation-title>
-        <template #icon>
-          <RouterLink to="/rotation" class="plus-btn plus-btn--ghost rotation-head__back" aria-label="All rotations" data-test-rotation-back-to-teams>
-            <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round" /></svg>
-            <span class="rotation-head__back-text">All rotations</span>
-          </RouterLink>
+      <!-- one team: the bar every team page wears; its names say what the phone header cannot -->
+      <TeamBar
+        v-if="barMembers.length"
+        :character-ids="barMembers"
+        :team-id="savedId"
+        :name="savedName"
+        :here="parsed.tab === 'timeline' ? 'timeline' : 'play'"
+        :rotation-target="toolsTarget"
+        :hold="busy"
+        :back="BACK"
+        class="rotation-head"
+        data-test-rotation-title>
+        <template #end>
+          <SegControl :model-value="parsed.tab" :options="TABS" label="View" class="rotation-head__tabs" data-test-rotation-tabs @update:model-value="setTab" />
         </template>
-        <template #actions>
-          <SegControl :model-value="parsed.tab" :options="TABS" label="View" data-test-rotation-tabs @update:model-value="setTab" />
+      </TeamBar>
+      <PlusPageHeader v-else :title="heading" keep-title class="rotation-head" data-test-rotation-title>
+        <template #icon>
+          <RouterLink :to="BACK.to" class="plus-btn plus-btn--ghost" v-bind="BACK.attrs">{{ BACK.label }}</RouterLink>
         </template>
       </PlusPageHeader>
 
@@ -41,7 +48,7 @@
           <RouterLink v-if="problem.kind === 'noBuild'" to="/rankings" class="plus-btn">Team rankings at fixed tiers</RouterLink>
           <RouterLink v-if="problem.kind === 'unknownTeam'" to="/rankings" class="plus-btn">Find it on Team rankings</RouterLink>
           <button v-if="problem.kind === 'error'" type="button" class="plus-btn plus-btn--primary" data-test-rotation-retry @click="reload">{{ TRY_AGAIN }}</button>
-          <RouterLink to="/rotation" class="plus-btn">Pick another team</RouterLink>
+          <RouterLink :to="BACK.to" class="plus-btn">Pick another team</RouterLink>
         </template>
       </Notice>
 
@@ -54,7 +61,7 @@
         </div>
         <!-- what the player came for first; whose team it is and what it deals beside it on a desktop, under it on a phone -->
         <div class="rot-run" :class="`rot-run--${parsed.tab}`">
-          <CueCard v-if="parsed.tab === 'cue'" :model="model" :plan="plan" :hues="hues" :prefs="prefs" :title="heading" :spread-label="spreadLabel" />
+          <CueCard v-if="parsed.tab === 'cue'" ref="cueCard" :model="model" :plan="plan" :hues="hues" :prefs="prefs" :title="heading" :spread-label="spreadLabel" />
           <RotationTimeline v-else :model="model" :plan="plan" :hues="hues" :prefs="prefs" />
           <div class="rot-run__side">
             <RotationHeader
@@ -66,11 +73,11 @@
               :subs="exactRow ? rowSubs : parsed.subs"
               :exact-row="exactRow"
               :effort="effort"
+              :stretch="stretch"
+              @show="showOnCard"
               @subs="setSubs"
               @variant="setVariant"
             />
-            <!-- the same team on the other team pages (batch 21 S5): Energy, Build my team, its buffs, ToA; this page's two tabs left out -->
-            <TeamPlusLinks :character-ids="memberKeys" :team-id="savedId" :rotation-target="toolsTarget" :buffs-for="mainDpsKey" :omit="['cue', 'timeline']" links-only />
           </div>
         </div>
       </template>
@@ -83,7 +90,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, shallowRef, watch } from "vue";
+import { computed, nextTick, onMounted, reactive, ref, shallowRef, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import Nav from "../../components/navigation/Nav.vue";
 import { useDocumentTitle } from "../../composables/useDocumentTitle";
@@ -93,8 +100,8 @@ import { rileyClient } from "../engine/rileyClient";
 import type { RileyTeamInfo, SubsMode } from "../engine/rileyRun";
 import { useRileyTeamAccounts } from "../engine/useRileyAccount";
 import CueCard from "./CueCard.vue";
-import { effortOf } from "./effort";
-import { buildRotationHash, guardedTarget, parseRotationHash, unguardedKey, type RotationTab, type RotationTarget } from "./hash";
+import { busiest, effortOf } from "./effort";
+import { buildRotationHash, guardedTarget, parseRotationHash, rotationPath, type RotationTab, type RotationTarget } from "./hash";
 import { readPrefs, writePrefs } from "./prefs";
 import RotationHeader from "./RotationHeader.vue";
 import RotationPicker from "./RotationPicker.vue";
@@ -108,7 +115,9 @@ import ProgressCard from "../ui/ProgressCard.vue";
 import SkelRows from "../ui/SkelRows.vue";
 import { TRY_AGAIN } from "../display/terms";
 import SegControl from "../ui/SegControl.vue";
-import TeamPlusLinks from "../teamLinks/TeamPlusLinks.vue";
+import TeamBar from "../teamLinks/TeamBar.vue";
+import { lastTeam, startedOnLast, startOnLastTeam } from "../teamLinks/currentTeam";
+import { savedRotationOf } from "../teamLinks/teamLinks";
 import { savedTeamFor } from "../teamLinks/teamRef";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
 import "./rotation.css";
@@ -140,10 +149,39 @@ const teamsStore = useTeamRotationsStore();
 /** the saved team the link names, where its trio is saved twice */
 const savedHere = computed(() => (parsed.value.target?.kind === "code" ? undefined : parsed.value.target?.saved));
 const keepSaved = (t: RotationTarget): RotationTarget => (t.kind !== "code" && savedHere.value ? { ...t, saved: savedHere.value } : t);
-const savedId = computed(() => (memberKeys.value.length === 3 ? (savedTeamFor((teamsStore.teams ?? []) as Array<{ id: string; characterIds: Array<string | null> }>, memberKeys.value, { id: savedHere.value })?.id ?? null) : null));
+type SavedTeam = { id: string; name?: string; characterIds: Array<string | null> };
+const savedTeams = computed(() => (teamsStore.teams ?? []) as SavedTeam[]);
+/** the bar's three from the first moment: the run's once it is there, till then the ones the address names */
+const barMembers = computed<readonly string[]>(() => {
+  if (memberKeys.value.length === 3) return memberKeys.value;
+  const t = parsed.value.target;
+  return t?.kind === "chars" ? t.chars : t?.kind === "team" ? (t.members ?? []) : [];
+});
+const savedHereTeam = computed(() => (barMembers.value.length === 3 ? savedTeamFor(savedTeams.value, barMembers.value, { id: savedHere.value }) : null));
+const savedId = computed(() => savedHereTeam.value?.id ?? null);
+const savedName = computed(() => savedHereTeam.value?.name ?? null);
+const BACK = { to: "/rotation?pick=1", label: "All teams", attrs: { "data-test-rotation-back-to-teams": "" } };
 const toolsTarget = computed(() => guardedTarget(parsed.value.target, memberKeys.value));
 // what the loop asks of the hands: inputs a minute off the cue card's own chips (effort.ts)
 const effort = computed(() => (model.value ? effortOf(model.value) : null));
+const stretch = computed(() => (model.value ? busiest(model.value, 5, (row) => run.value?.rows[row]?.frame) : null));
+const cueCard = ref<{ showAt: (frame: number) => void } | null>(null);
+let pendingShow: number | null = null;
+watch(cueCard, (card) => {
+  if (!card || pendingShow === null) return;
+  const frame = pendingShow;
+  pendingShow = null;
+  void nextTick(() => card.showAt(frame));
+});
+/** "Busiest": Play along, at the swap the stretch starts in */
+function showOnCard(frame: number): void {
+  if (parsed.value.tab !== "cue") {
+    pendingShow = frame; // the card is not there yet: its ref says when
+    setTab("cue");
+    return;
+  }
+  cueCard.value?.showAt(frame);
+}
 const rowSubs = computed<SubsMode>(() => {
   const s = new Set(run.value?.members.map((m) => m.subs));
   return s.size === 1 ? [...s][0]! : ("" as SubsMode);
@@ -229,36 +267,29 @@ function setSubs(subs: SubsMode): void {
 const setVariant = (key: string): void => go(keepSaved({ kind: "team", teamKey: key, rowKey: null, picks: null }));
 const openRankings = (code: string): void => void router.push({ path: "/rankings", hash: `#team=${encodeURIComponent(code)}` });
 
-/* preferences (beep, text size, pace, HP line, last team) */
+/* preferences (beep, text size, pace, HP line) */
 const prefs = reactive(readPrefs());
 watch(prefs, () => writePrefs({ ...prefs }), { deep: true });
+// opened without a team: the one last looked at (teamLinks/currentTeam.ts)
 watch(
-  () => [phase.value, route.fullPath],
+  () => route.fullPath,
   () => {
-    if (phase.value === "ready" && names.value) {
-      // a team key goes in with its three members beside it: his keys move with his updates, the members do not
-      const t = guardedTarget(parsed.value.target, run.value?.members.map((m) => m.appKey) ?? []);
-      prefs.last = t?.kind === "team" ? buildRotationHash({ target: t, subs: parsed.value.subs, tab: parsed.value.tab }) : route.hash;
-      prefs.lastTitle = names.value;
-    }
+    if (route.path === "/rotation" && !parsed.value.target) startOnLastTeam(route, router, lastTeam(savedTeams.value), (t) => rotationPath(savedRotationOf(t.chars, t.saved, savedTeams.value)));
   },
-);
-// a key stored with no members (production's build wrote them so) may name another team since his last update: not
-// offered under the old team's name
-const last = computed(() =>
-  prefs.last && prefs.lastTitle && !unguardedKey(parseRotationHash(prefs.last).target) ? { path: `/rotation${prefs.last}`, title: prefs.lastTitle } : null,
+  { immediate: true },
 );
 
-/* the picker: wuwa_calc's team list (the hues too) */
+// the team last looked at can be one wuwa_calc does not play (Build my team and Teams take any three): the player asked
+// for a rotation, not for that team, so the list answers, not a page that says no
+watch(problem, (p) => {
+  if (p && p.kind !== "error" && startedOnLast()) void router.replace(BACK.to);
+});
+
+/* the picker: wuwa_calc's team list */
 const teamList = shallowRef<RileyTeamInfo[]>([]);
 const blocked = ref<string[]>([]);
 const listLoading = ref(true);
 const listError = ref<string | null>(null);
-const huesAll = computed(() => {
-  const map = new Map<string, string>();
-  for (const t of teamList.value) for (const m of t.members) if (m.hue && !map.has(m.name)) map.set(m.name, m.hue);
-  return map;
-});
 async function loadList(): Promise<void> {
   listLoading.value = true;
   listError.value = null;

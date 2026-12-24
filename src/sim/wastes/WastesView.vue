@@ -51,7 +51,7 @@
       <!-- the stage the season is about, open; the others wait behind their name and score -->
       <WastesStage v-if="lead" :stage="lead" :group="leadGroup" :teams="teams" lead class="mb-5" data-test-wastes-lead />
       <Notice v-if="teams.note" :summary="teams.note" class="mb-5" data-test-wastes-teams-note>
-        <template v-if="teams.link" #actions><RouterLink :to="teams.link.to" class="plus-btn">{{ teams.link.label }}</RouterLink></template>
+        <template v-if="teams.link" #actions><RouterLink :to="teams.link.to" class="plus-btn" :class="{ 'plus-btn--ghost': teams.teams.length }">{{ teams.link.label }}</RouterLink></template>
       </Notice>
 
       <section v-for="group in others" :key="group.id" class="mb-5" data-test-wastes-group>
@@ -82,7 +82,7 @@
       <Fold>
         <div class="wastes-rules">
           <p>The stages, scores, enemies and tokens are the game's own data, read when you open the page. It names the enemies of each half and their attribute. How many stand on the field at once, their HP and what a token does are not in it.</p>
-          <p>An enemy resists its own attribute most, so your teams are listed for a half when their main DPS deals another attribute than the one listed there most often. They keep the order of your roster rankings. That is all the page knows: it cannot tell a score or a clear time.</p>
+          <p>An enemy resists its own attribute most, so your teams are listed for a half when their main DPS deals another attribute than the one listed there most often. They keep the order of your roster rankings, or of their DPS in wuwa_calc while there is none. The two halves get teams that share nobody. That is all the page knows: it cannot tell a score or a clear time.</p>
         </div>
       </Fold>
     </template>

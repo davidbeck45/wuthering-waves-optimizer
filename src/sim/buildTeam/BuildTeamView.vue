@@ -1,19 +1,26 @@
 <template>
   <Nav cur-page="build-team" :disable-mobile-nav="true"></Nav>
   <div class="bt plus-page" data-test-build-team :data-phase="phase">
-    <PlusPageHeader title="Build my team" :intro="mode === 'account' ? ACCOUNT_INTRO : TEAM_INTRO" class="bt-head">
+    <!-- one team open: the bar every team page wears, then the steps -->
+    <div v-if="team && mode === 'team' && phase !== 'pick'" class="bt-open">
+      <TeamBar :character-ids="memberIds" :team-id="team.id || null" :name="team.id ? team.name : null" here="gear" :hold="phase === 'loading'" :back="BACK" :dps-attrs="{ 'data-test-build-team-riley': '' }" data-test-build-team-team>
+        <template #end>
+          <ol class="bt-steps" aria-label="Steps">
+            <li v-for="(s, i) in STEPS" :key="s" :class="{ 'bt-steps__on': stepIndex === i, 'bt-steps__done': stepIndex > i }" :aria-current="stepIndex === i ? 'step' : undefined">
+              <span class="bt-steps__n">{{ i + 1 }}</span><span class="bt-steps__t"><span class="bt-steps__long">{{ s }}</span><span class="bt-steps__short">{{ STEPS_SHORT[i] }}</span></span>
+            </li>
+          </ol>
+        </template>
+        <p v-if="plans?.riley && plans.rileyWarning" class="bt-team__warning" role="note" data-test-build-team-riley-warning>{{ plans.rileyWarning }}</p>
+        <p v-else-if="plans && !plans.riley && plans.rileyNote" class="bt-team__warning" data-test-build-team-riley-note>{{ plans.rileyNote }}</p>
+      </TeamBar>
+    </div>
+    <PlusPageHeader v-else title="Build my team" :intro="mode === 'account' ? ACCOUNT_INTRO : TEAM_INTRO" class="bt-head">
       <template #nav>
         <nav class="plus-seg" aria-label="What to build" data-test-build-team-mode>
-          <RouterLink to="/build-team" class="plus-seg__item" :aria-current="mode === 'team' ? 'page' : undefined" data-test-build-team-mode-team>One team</RouterLink>
+          <RouterLink :to="BACK.to" class="plus-seg__item" :aria-current="mode === 'team' ? 'page' : undefined" data-test-build-team-mode-team>One team</RouterLink>
           <RouterLink :to="{ path: '/build-team', query: { mode: 'account' } }" class="plus-seg__item" :aria-current="mode === 'account' ? 'page' : undefined" data-test-build-team-mode-account>Whole account</RouterLink>
         </nav>
-      </template>
-      <template v-if="team && mode === 'team'" #below>
-        <ol class="bt-steps" aria-label="Steps">
-          <li v-for="(s, i) in STEPS" :key="s" :class="{ 'bt-steps__on': stepIndex === i, 'bt-steps__done': stepIndex > i }" :aria-current="stepIndex === i ? 'step' : undefined">
-            <span class="bt-steps__n">{{ i + 1 }}</span><span class="bt-steps__t"><span class="bt-steps__long">{{ s }}</span><span class="bt-steps__short">{{ STEPS_SHORT[i] }}</span></span>
-          </li>
-        </ol>
       </template>
     </PlusPageHeader>
 
@@ -38,31 +45,11 @@
     </div>
 
     <div v-if="mode === 'team' && phase === 'pick'" class="plus-stack">
+      <BuildTeamPicker />
       <BuildTeamChooser v-if="!noEchoes" :teams="teamStore.teams" :characters="characterStore.characters" />
-      <BuildTeamPicker :teams="teamStore.teams" :characters="characterStore.characters" />
     </div>
 
     <template v-else-if="mode === 'team' && team">
-      <!-- the team -->
-      <section class="bt-team" data-test-build-team-team>
-        <div class="bt-team__trio">
-          <CharacterAvatar v-for="id in memberIds" :id="id" :key="id" :size="40" />
-        </div>
-        <div class="bt-team__text">
-          <PresetNameLabel v-if="team.id" :name="team.name" :owned="ownedKeys" :max-chips="2" />
-          <span v-else class="bt-team__name">{{ team.name }}</span>
-          <div class="bt-team__chips">
-            <span class="bt-chip" :class="team.id ? 'bt-chip--saved' : 'bt-chip--adhoc'">{{ team.id ? `Saved team, ${team.actions?.length ?? 0} actions` : "Not a saved team" }}</span>
-            <span v-if="plans?.riley" class="bt-chip bt-chip--riley" data-test-build-team-riley :title="`wuwa_calc team ${plans.riley.teamKey}, solved at your account's sequences, weapons and echoes`">
-              {{ fmtInt(plans.dpsMine) }} DPS today in wuwa_calc
-            </span>
-            <span v-else-if="plans?.rileyNote" class="bt-chip bt-chip--muted" data-test-build-team-riley-note>{{ plans.rileyNote }}</span>
-          </div>
-          <p v-if="plans?.riley && plans.rileyWarning" class="bt-team__warning" role="note" data-test-build-team-riley-warning>{{ plans.rileyWarning }}</p>
-        </div>
-        <RouterLink to="/build-team" class="plus-btn bt-team__change" data-test-build-team-change>Change team</RouterLink>
-      </section>
-
       <!-- loading the plan -->
       <section v-if="phase === 'loading'" class="bt-grid" aria-busy="true" data-test-build-team-loading>
         <div v-for="n in memberIds.length || 3" :key="n" class="bt-card bt-skel">
@@ -76,7 +63,7 @@
         <template #actions>
           <button v-if="error === STALE_TAB_ERROR" type="button" class="plus-btn plus-btn--primary" data-test-build-team-reload @click="reloadPage">Reload page</button>
           <button v-else type="button" class="plus-btn plus-btn--primary" data-test-build-team-retry @click="retry">{{ TRY_AGAIN }}</button>
-          <RouterLink to="/build-team" class="plus-btn">Choose another team</RouterLink>
+          <RouterLink :to="BACK.to" class="plus-btn">Choose another team</RouterLink>
         </template>
       </Notice>
 
@@ -152,7 +139,6 @@
             <span class="bt-kpi__v tabular-nums" :class="{ 'opacity-50': teamFigureBusy }">{{ compactNum(result.team.before) }} → {{ compactNum(teamFigure?.after) }}</span>
             <span class="bt-delta" :class="[`bt-delta--${deltaTone(result.team.before, teamFigure?.after)}`, { 'opacity-50': teamFigureBusy }]" data-test-build-team-team-delta>{{ deltaText(result.team.before, teamFigure?.after) }}</span>
             <span class="bt-kpi__s" data-test-build-team-team-source>avg damage per rotation in {{ OWN_ENGINE }}{{ teamFigure?.dpsAfter ? ` · ${compactNum(teamFigure.dpsAfter)} DPS` : "" }}</span>
-            <span v-if="tickNote" class="bt-kpi__s" data-test-build-team-tick-note>{{ tickNote }}</span>
           </div>
           <div v-if="rankedFigure" class="bt-kpi" data-test-build-team-ranked>
             <span class="bt-kpi__k">Team on My account</span>
@@ -173,6 +159,7 @@
             <span class="bt-kpi__v tabular-nums">{{ highGap }}</span>
             <span class="bt-kpi__s">wuwa_calc's High Invest build: {{ compactNum(plans.dpsHigh) }} DPS</span>
           </div>
+          <p v-if="tickNote" class="bt-summary__line" data-test-build-team-tick-note>{{ tickNote }}</p>
           <p v-if="changeNote" class="bt-summary__change" data-test-build-team-change-note>{{ changeNote.text }}</p>
           <p class="bt-summary__line">{{ runSummary(result) }}</p>
         </section>
@@ -194,8 +181,6 @@
         <Notice v-if="applied" tone="ok" role="status" class="mt-4" :title="`Saved ${applied.created.length} build${applied.created.length === 1 ? '' : 's'}`" :summary="savedText" data-test-build-team-saved>
           <template #actions><RouterLink to="/teams" class="plus-btn">Open Teams</RouterLink></template>
         </Notice>
-        <!-- the same team on the other team pages (batch 21 S5): practise it on the cue card, check its Energy, its buffs -->
-        <TeamPlusLinks :character-ids="memberIds" :team-id="team.id || null" omit="build" links-only class="mt-4" />
       </template>
 
       <!-- the save bar: sticky on a phone -->
@@ -239,7 +224,6 @@ import { useCharacterStore } from "../../stores/character";
 import { useInventoryStore } from "../../stores/inventory";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
 import CharacterAvatar from "../display/CharacterAvatar.vue";
-import PresetNameLabel from "../display/PresetNameLabel.vue";
 import { characterDisplayName, characterShortName } from "../display/names";
 import { teamTitle } from "../display/teamName";
 import BuildTeamChooser from "./BuildTeamChooser.vue";
@@ -252,7 +236,9 @@ import EmptyState from "../ui/EmptyState.vue";
 import Fold from "../ui/Fold.vue";
 import Notice from "../ui/Notice.vue";
 import { OWN_ENGINE, TRY_AGAIN } from "../display/terms";
-import TeamPlusLinks from "../teamLinks/TeamPlusLinks.vue";
+import TeamBar from "../teamLinks/TeamBar.vue";
+import { lastTeam, startOnLastTeam } from "../teamLinks/currentTeam";
+import { buildTeamLinkOf } from "../teamLinks/teamLinks";
 import { memberAfter, menuErPercent, teamSlotRotation } from "./buildTeam";
 import { buildNameFor, saveFailedText, UNDO_CHANGED_TEXT, UndoRefused } from "./apply";
 import { compactNum, conflictText, deltaText, deltaTone, fmtInt, runSummary, teamChangeNote, teamTickNote, undoConfirm, undoDoneText } from "./buildTeamView";
@@ -272,6 +258,7 @@ useDocumentTitle(
   "Re-gear a Wuthering Waves team from your own echo inventory: wuwa_calc's pick per member, the app's optimizer, no echo used twice, saved as team builds with undo.",
 );
 
+const BACK = { to: "/build-team?pick=1", label: "All teams", attrs: { "data-test-build-team-change": "" } };
 const STEPS = ["Plan", "Build", "Review & save"];
 const STEPS_SHORT = ["Plan", "Build", "Review"];
 const route = useRoute();
@@ -320,7 +307,6 @@ function wholeTeam(): void {
   delete query.rankedTeam;
   void router.replace({ query });
 }
-const ownedKeys = computed(() => Object.keys(characterStore.characters ?? {}));
 const runnable = computed(() => !!plans.value && memberSlots.value.some((s) => !!characterStore.characters?.[team.value!.characterIds[s]!]?.weapon));
 const shortName = (id: string): string => characterShortName(id) || characterDisplayName(id);
 
@@ -369,6 +355,11 @@ async function loadFromRoute(): Promise<void> {
   const teamId = typeof q.team === "string" ? q.team : null;
   const members = typeof q.members === "string" ? q.members.split(",").map((s) => s.trim()).filter(Boolean) : [];
   const key = typeof q.key === "string" ? q.key : null;
+  // opened without a team: the one last looked at (teamLinks/currentTeam.ts)
+  // not where nothing could be built for it: the first steps and the list of teams answer there
+  const last = noEchoes.value ? null : lastTeam(teamStore.teams);
+  const buildable = last?.chars.some((id) => characterStore.characters?.[id]?.weapon) ? last : null;
+  if (!teamId && !members.length && startOnLastTeam(route, router, buildable, (t) => buildTeamLinkOf(t.chars, { savedTeamId: t.saved }))) return;
   // /account's "Check my echoes" row: re-gear that member alone, teammates keeping their echoes
   const onlyId = typeof q.only === "string" ? q.only : null;
   const rankedTeam = typeof q.rankedTeam === "string" ? q.rankedTeam : null;

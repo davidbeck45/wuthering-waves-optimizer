@@ -28,10 +28,11 @@ import {
   type ToaSeason,
 } from "./toaData";
 import { checkKey, failedTeams, stoppedTeams, newToaMemory, pinnedAccounts, planInputOf, rankFloor, runToaCheck, type CandidateTeam, type FloorResult, type Progress, type ToaCheck, type ToaMemory } from "./toaRun";
+import { toaProgress } from "./toaProgress";
 import { onSavedResultsCleared } from "../persist/savedResults";
 import { followStorage } from "../storage/followStorage";
 import { backgroundRun } from "../perf/backgroundRun";
-import { nearMisses, planAlternatives, planVigor, type Plan, type PlanAlternative } from "./vigorPlan";
+import { nearMisses, planAlternatives, planOwnFirst, type Plan, type PlanAlternative, type PlanInput } from "./vigorPlan";
 
 export const PREFS_KEY = "wtplus:endgame:prefs";
 export const CHECK_KEY = "wtplus:endgame:check";
@@ -192,8 +193,9 @@ export function useToa() {
 
   function startRun(on: ToaSeason): Promise<ToaCheck> {
     const now = { account: account.value, savedTeams: savedTeams.value };
+    const key = wantKey.value;
     return checking.start({
-      key: wantKey.value,
+      key,
       // its own reading of the stores: the run outlives this page and its computeds
       keyNow: () => {
         const mine = useToaAccount(riley.commit);
@@ -201,7 +203,15 @@ export function useToa() {
       },
       work: async ({ signal, memory, onProgress, onPartial }) => {
         onProgress({ phase: "teams", done: 0, total: 1, label: "Starting" });
-        const result = await runToaCheck(riley, on, { ...now, limit: CANDIDATES, signal, memory, onProgress, onPartial });
+        // what the check had before a reload is not worked out again (toaProgress.ts)
+        const kept = toaProgress(key, memory);
+        await kept.recall();
+        const tell = (p: Progress): void => {
+          onProgress(p);
+          kept.keep();
+        };
+        const result = await runToaCheck(riley, on, { ...now, limit: CANDIDATES, signal, memory, onProgress: tell, onPartial });
+        if (!signal.aborted) kept.done();
         // a team the engine failed on (a worker that ran out of memory) is missing from every floor and the plan: shown
         // with a note, kept nowhere, so the next visit or a Recompute times it again (2026-11-08 hunt F4)
         if (!signal.aborted && !failedTeams(result).length) {
@@ -284,8 +294,15 @@ export function useToa() {
     check.value && season.value ? planInputOf(season.value, check.value, { owned: owned.value, paceOf: prefs.usePace ? paceFor : undefined }) : null,
   );
   // no plan while a floor's HP is unpublished: it would seat teams around stages nobody could be timed on
-  const plan = computed<Plan | null>(() => (planInput.value && !pending.value.length ? planVigor(planInput.value) : null));
-  const alternatives = computed<PlanAlternative[]>(() => (planInput.value && plan.value ? planAlternatives(planInput.value, plan.value) : []));
+  const planOf = (input: PlanInput): Plan => {
+    const mine = new Set(check.value!.candidates.filter((c) => c.saved !== null).map((c) => c.id));
+    return planOwnFirst(input, (id) => mine.has(id));
+  };
+  const plan = computed<Plan | null>(() => {
+    if (!planInput.value || pending.value.length) return null;
+    return planOf(planInput.value);
+  });
+  const alternatives = computed<PlanAlternative[]>(() => (planInput.value && plan.value ? planAlternatives(planInput.value, plan.value, planOf) : []));
   const misses = computed(() => {
     if (!plan.value || !season.value) return [];
     const goals = new Map(season.value.towers.flatMap((t) => t.floors.map((f) => [f.id, f.goals] as const)));

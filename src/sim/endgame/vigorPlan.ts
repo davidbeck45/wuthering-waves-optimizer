@@ -186,7 +186,30 @@ export function planVigor(input: PlanInput): Plan {
   return { assignments, crests: b?.crests ?? 0, maxCrests, seconds: b?.seconds ?? 0, vigorLeft, exhausted, nodes };
 }
 
-/** What the plan gives up if one timed stage can't have its team: the best plan without that option there. */
+/** The best plan that seats the player's own teams (`mine`) wherever that costs no crest. By time alone the plan sent
+ *  teams the player had never built to floors a saved team clears for the same crests, a few seconds slower (batch 36).
+ *  Their own teams on every floor when that earns as much, else floor by floor, the first ones first. */
+export function planOwnFirst(input: PlanInput, mine: (optionId: string) => boolean): Plan {
+  const best = planVigor(input);
+  const only = (stages: PlanStage[], which: (s: PlanStage) => boolean): PlanStage[] =>
+    stages.map((s) => (s.timed && which(s) ? { ...s, options: s.options.filter((o) => mine(o.id)) } : s));
+  const allMine = planVigor({ ...input, stages: only(input.stages, () => true) });
+  if (allMine.crests >= best.crests) return allMine;
+  let stages = input.stages;
+  let plan = best;
+  for (const s of input.stages) {
+    if (!s.timed || !s.options.some((o) => mine(o.id))) continue;
+    const kept = only(stages, (x) => x.id === s.id);
+    const next = planVigor({ ...input, stages: kept });
+    if (next.crests < best.crests) continue;
+    stages = kept;
+    plan = next;
+  }
+  return plan;
+}
+
+/** What the plan gives up if one timed stage can't have its team: the best plan without that option there, by the rule
+ *  the plan itself was made with (`planOf`): beside a plan of the player's own teams, one by time alone read "−8.3s". */
 export interface PlanAlternative {
   stageId: string;
   /** the team the plan uses there now */
@@ -196,12 +219,13 @@ export interface PlanAlternative {
   secondsDelta: number;
 }
 
-export function planAlternatives(input: PlanInput, plan: Plan): PlanAlternative[] {
+// eslint-disable-next-line no-unused-vars -- the parameter of a function type
+export function planAlternatives(input: PlanInput, plan: Plan, planOf: (input: PlanInput) => Plan = planVigor): PlanAlternative[] {
   const out: PlanAlternative[] = [];
   for (const a of plan.assignments) {
     if (!a.timed || !a.option) continue;
     const drop = a.option.id;
-    const alt = planVigor({
+    const alt = planOf({
       ...input,
       stages: input.stages.map((s) => (s.id === a.stageId ? { ...s, options: s.options.filter((o) => o.id !== drop) } : s)),
     });

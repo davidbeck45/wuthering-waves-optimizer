@@ -158,6 +158,17 @@ describe("rotation view", () => {
     });
   });
 
+  it("names the busiest five seconds, and opens Play along there, from the fight timeline too", () => {
+    cy.viewport(1280, 900);
+    cy.visit(STOCK, seed());
+    cy.get("[data-test-rotation-busiest]", { timeout: 90000 }).invoke("text").should("match", /^Busiest: \d:\d\d to \d:\d\d, \d+ presses/);
+    cy.get('[data-test-rotation-tabs] button').last().click();
+    cy.get("[data-test-rotation-busiest]").click();
+    cy.get("[data-test-rotation-play]").should("be.visible").and("contain.text", "Loop");
+    cy.get("[data-test-rotation-play-exit]").click();
+    cy.get("[data-test-rotation-cue]").should("be.visible");
+  });
+
   it("measures the range on screen: the whole fight is the header's DPS, a loop and a dragged span have their own", () => {
     cy.viewport(1280, 900);
     cy.visit(STOCK, seed());
@@ -293,7 +304,7 @@ describe("rotation view", () => {
     cy.get("[data-test-rotation-title]").should("contain.text", "Shorekeeper").and("contain.text", "Iuno");
     cy.get('[data-test-rotation-block="loop1"]').should("be.visible");
     // no team: the picker
-    cy.visit("/rotation", seed());
+    cy.visit("/rotation?pick=1", seed());
     cy.get("[data-test-rotation-picker]").should("be.visible");
     cy.get("[data-test-rotation-picker-stock]", { timeout: 90000 }).should("have.length.greaterThan", 5);
     cy.get("[data-test-rotation-picker-search]").type("Shorekeeper");

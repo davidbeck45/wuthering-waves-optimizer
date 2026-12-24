@@ -25,8 +25,9 @@ describe("ToA clear check on a phone (/endgame)", () => {
         // at least 60 % of the card: two lines at most for the longest step, not one word a line
         expect($label[0]!.getBoundingClientRect().width).to.be.greaterThan(card * 0.6);
       });
-      cy.get("[data-test-toa-cancel]").should("be.visible");
     });
+    // Stop stands in the page's header, in reach whatever the card under the plan says
+    cy.get("[data-test-toa-cancel]").should("be.visible");
     // Cancel: the status line a screen reader reads says the check stopped, not "plan finished"
     cy.get("[data-test-toa-cancel]").click();
     cy.get("[data-test-toa-progress]").should("not.exist");

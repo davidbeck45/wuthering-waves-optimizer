@@ -43,7 +43,7 @@
               <span class="bt-prio" :aria-label="`Priority ${i + 1}`">{{ i + 1 }}</span>
               <span class="ba-row__trio"><CharacterAvatar v-for="id in c.characterIds" :id="id" :key="id" :size="32" /></span>
               <span class="ba-row__text">
-                <PresetNameLabel class="ba-row__name" :name="c.name" :owned="ownedKeys" :max-chips="2" />
+                <span class="ba-row__name" :title="c.name">{{ nameOf(c) }}</span>
                 <span class="ba-row__meta">{{ sourceWord(c.source) }} · <span class="tabular-nums">{{ compactNum(c.avgDamage) }}</span> team damage per rotation</span>
               </span>
               <span class="ba-row__controls">
@@ -54,13 +54,13 @@
                   </select>
                 </label>
                 <span class="ba-move">
-                  <button type="button" class="plus-btn plus-btn--ghost plus-btn--icon" :disabled="i === 0" :aria-label="`Move ${spokenName(c)} up`" data-test-build-account-up @click="move(c.id, -1)">
+                  <button type="button" class="plus-btn plus-btn--ghost plus-btn--icon" :disabled="i === 0" :aria-label="`Move ${nameOf(c)} up`" data-test-build-account-up @click="move(c.id, -1)">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-4" aria-hidden="true"><path d="M6 15l6-6 6 6" stroke-linecap="round" stroke-linejoin="round" /></svg>
                   </button>
-                  <button type="button" class="plus-btn plus-btn--ghost plus-btn--icon" :disabled="i === chosen.length - 1" :aria-label="`Move ${spokenName(c)} down`" data-test-build-account-down @click="move(c.id, 1)">
+                  <button type="button" class="plus-btn plus-btn--ghost plus-btn--icon" :disabled="i === chosen.length - 1" :aria-label="`Move ${nameOf(c)} down`" data-test-build-account-down @click="move(c.id, 1)">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-4" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" /></svg>
                   </button>
-                  <button type="button" class="plus-btn plus-btn--ghost plus-btn--icon" :aria-label="`Remove ${spokenName(c)}`" data-test-build-account-remove @click="toggle(c.id, false)">
+                  <button type="button" class="plus-btn plus-btn--ghost plus-btn--icon" :aria-label="`Remove ${nameOf(c)}`" data-test-build-account-remove @click="toggle(c.id, false)">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-4" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke-linecap="round" /></svg>
                   </button>
                 </span>
@@ -74,8 +74,7 @@
           </ul>
         </section>
 
-        <details class="ba-more" :open="!chosen.length" data-test-build-account-more>
-          <summary>More teams your account can field <span class="bt-count">{{ others.length }}</span></summary>
+        <Fold v-model:open="moreOpen" class="ba-more" title="More teams your account can field" :note="String(others.length)" data-test-build-account-more>
           <p v-if="chosen.length >= MAX_TEAMS" class="ba-hint">At most {{ MAX_TEAMS }} teams in one plan.</p>
           <ul class="ba-list">
             <li v-for="c in others" :key="c.id" class="ba-row">
@@ -83,13 +82,13 @@
                 <input type="checkbox" class="checkbox checkbox-sm checkbox-primary" :checked="false" :disabled="chosen.length >= MAX_TEAMS" :data-test-build-account-pick="c.id" @change="toggle(c.id, ($event.target as HTMLInputElement).checked)" />
                 <span class="ba-row__trio"><CharacterAvatar v-for="id in c.characterIds" :id="id" :key="id" :size="28" /></span>
                 <span class="ba-row__text">
-                  <PresetNameLabel class="ba-row__name" :name="c.name" :owned="ownedKeys" :max-chips="2" />
+                  <span class="ba-row__name" :title="c.name">{{ nameOf(c) }}</span>
                   <span class="ba-row__meta">{{ sourceWord(c.source) }} · <span class="tabular-nums">{{ compactNum(c.avgDamage) }}</span> team damage per rotation</span>
                 </span>
               </label>
             </li>
           </ul>
-        </details>
+        </Fold>
 
         <section class="mt-4" data-test-build-account-options>
           <Fold title="Options" :note="`${[options.useSets, options.useMainStats, options.keepMainEcho].filter(Boolean).length} of 3 on`" card>
@@ -144,26 +143,20 @@
     <!-- step 3: result -->
     <template v-else-if="phase === 'result' && result">
       <section class="bt-summary ba-summary" data-test-build-account-summary>
-        <div class="bt-kpi" data-test-build-account-score>
-          <span class="bt-kpi__k">Weighted team damage</span>
-          <span class="bt-kpi__v tabular-nums">{{ ratioText(accountRatio(result.score, result.score.final)) }}</span>
-          <span class="bt-kpi__s">vs today, every team weighted by how much it matters</span>
-        </div>
-        <div class="bt-kpi" data-test-build-account-greedy>
-          <span class="bt-kpi__k">First pass alone</span>
-          <span class="bt-kpi__v tabular-nums">{{ ratioText(accountRatio(result.score, result.score.greedy)) }}</span>
-          <span class="bt-kpi__s">each member in priority order, before the improvement pass</span>
-        </div>
         <div v-if="er.of" class="bt-kpi" data-test-build-account-er>
           <span class="bt-kpi__k">Energy Regen needs met</span>
           <span class="bt-kpi__v tabular-nums">{{ er.before }} → {{ er.after }} <small class="opacity-70">of {{ er.of }}</small></span>
           <span class="bt-kpi__s">a build that meets its need comes before damage</span>
         </div>
+        <div class="bt-kpi" data-test-build-account-score>
+          <span class="bt-kpi__k">Weighted team damage</span>
+          <span class="bt-kpi__v tabular-nums">{{ ratioText(accountRatio(result.score, result.score.final)) }}</span>
+          <span class="bt-kpi__s">vs today, every team weighted by how much it matters</span>
+        </div>
         <p v-if="whyLower(result)" class="bt-summary__line" data-test-build-account-why>{{ whyLower(result) }}</p>
         <p v-for="g in guard" :key="g.team" class="bt-summary__line ba-guard" data-test-build-account-guard>{{ g.line }}</p>
-        <p class="bt-summary__line" data-test-build-account-search>{{ searchLine(result) }}</p>
         <p class="bt-summary__line">
-          {{ buildCountText(result.members, toSave.length, storedCount) }}, {{ result.moves.length }} echo{{ result.moves.length === 1 ? "" : "es" }} change hands, {{ secondsText(result.ms) }}. Numbers are this app's calculator: average damage per rotation on each team's rotation (enemy level 100, 20% resistance, for every team, so a saved team with its own enemy reads differently on Teams). The split of echoes between members is a best effort (a heuristic), each member's build within it is the optimizer's exact best.
+          {{ buildCountText(result.members, toSave.length, storedCount) }}, {{ result.moves.length }} echo{{ result.moves.length === 1 ? "" : "es" }} change hands, {{ secondsText(result.ms) }}.
         </p>
       </section>
 
@@ -173,8 +166,8 @@
           <span class="bt-prio">{{ t.index + 1 }}</span>
           <span class="ba-row__trio"><CharacterAvatar v-for="s in t.slots" :id="s.characterId" :key="s.slot" :size="30" /></span>
           <span class="ba-row__text">
-            <PresetNameLabel class="ba-row__name" :name="t.spec.name" :owned="ownedKeys" :max-chips="2" />
-            <span class="ba-row__meta">matters {{ t.weight }} · team damage per rotation</span>
+            <span class="ba-row__name" :title="t.spec.name">{{ nameOf(t.spec) }}</span>
+            <span class="ba-row__meta">team damage per rotation</span>
           </span>
           <span class="ba-team__nums">
             <span class="tabular-nums">{{ compactNum(t.before) }} → {{ compactNum(t.after) }}</span>
@@ -197,12 +190,11 @@
                 Damage on their part of this rotation · <span class="whitespace-nowrap">Energy Regen <b class="tabular-nums">{{ pctText(memberOf(s).after!.menuEr) }}</b></span><template v-if="memberOf(s).erFloor != null"> · need <span class="whitespace-nowrap">{{ pctText(memberOf(s).erFloor) }}</span></template><template v-if="memberOf(s).alsoIn.length"> · also worn in team {{ memberOf(s).alsoIn.map((x) => x + 1).join(", ") }}</template>
               </p>
               <p v-if="memberNote(memberOf(s), sameEchoesSaveOf(s.member), storedOf(s.member)?.name ?? null)" class="ba-member__note" :class="{ 'ba-member__note--fail': memberOf(s).status !== 'ok' }" data-test-build-account-member-note>{{ memberNote(memberOf(s), sameEchoesSaveOf(s.member), storedOf(s.member)?.name ?? null) }}</p>
-              <details v-if="memberOf(s).after" class="ba-echoes">
-                <summary>Their 5 echoes<template v-if="movedIn(s.characterId)"> · {{ movedIn(s.characterId) }} from other resonators</template></summary>
+              <Fold v-if="memberOf(s).after" class="ba-echoes" title="The 5 echoes" :note="movedIn(s.characterId) ? `${movedIn(s.characterId)} from other resonators` : undefined">
                 <div class="bt-tiles">
                   <BuildTeamEchoTile v-for="(p, i) in memberOf(s).after!.picks" :key="p.echo.echoId" :echo="p.echo" :slot="i" :source="p.source" :worn-by="p.wornBy" :shared-with="p.sharedWith" :character-id="s.characterId" />
                 </div>
-              </details>
+              </Fold>
             </template>
             <div v-else class="ba-member__top ba-member--shared">
               <CharacterAvatar :id="s.characterId" :size="28" />
@@ -221,6 +213,12 @@
           <li v-for="mv in result.moves" :key="mv.echoId + mv.to">{{ moveText(mv) }}</li>
         </ul>
       </section>
+
+      <Fold class="mt-3" data-test-build-account-how>
+        <p class="ba-hint">Numbers are this app's calculator: average damage per rotation on each team's rotation, against a level 100 enemy with 20% resistance for every team, so a saved team with its own enemy reads differently on Teams.</p>
+        <p class="ba-hint">Each resonator's build is the best one for the echoes they are given. How the echoes are shared out between resonators is a best effort: every split cannot be tried.</p>
+        <p class="ba-hint" data-test-build-account-search>{{ searchLine(result) }}</p>
+      </Fold>
 
       <div v-if="applied" role="status" class="alert alert-success mt-3 text-sm" data-test-build-account-saved>
         <span>
@@ -257,7 +255,7 @@
 // priority order, then the improvement pass), review per team and member, save as "Account plan" builds with undo.
 import Fold from "../../ui/Fold.vue";
 import Notice from "../../ui/Notice.vue";
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { TRY_AGAIN } from "../../display/terms";
 import { useConfirm } from "../../../composables/useConfirm";
 import { useToast } from "../../../composables/useToast";
@@ -265,15 +263,15 @@ import { STALE_TAB_ERROR } from "../../perf/chunkReload";
 import { useCharacterStore } from "../../../stores/character";
 import CharacterAvatar from "../../display/CharacterAvatar.vue";
 import { characterDisplayName, characterShortName } from "../../display/names";
-import PresetNameLabel from "../../display/PresetNameLabel.vue";
-import { teamTierLine, teamTitle } from "../../display/teamName";
+import { teamTitle } from "../../display/teamName";
+import { twinNote } from "../../teamLinks/teamRef";
 import { usePlusBar } from "../../shell/plusBar";
 import BuildTeamEchoTile from "../BuildTeamEchoTile.vue";
 import { saveFailedText, UNDO_CHANGED_TEXT, UndoRefused } from "../apply";
 import { onAccountAdopted } from "../../storage/crossTabSync";
 import { memberAfter } from "../buildTeam";
 import { compactNum, deltaText, deltaTone, fmtInt, pctText, undoConfirm, undoDoneText } from "../buildTeamView";
-import { WEIGHT_CHOICES, type AccountTeamChoice } from "./accountTeams";
+import { WEIGHT_CHOICES } from "./accountTeams";
 import { accountBuildName } from "./accountApply";
 import { accountRatio, AGAIN_TEXT, buildCountText, confirmItems, erNeedsMet, guardNotes, memberNote, moveText, ratioText, searchLine, secondsText, STAGE_TEXT, whyLower } from "./accountView";
 import { MAX_TEAMS, useBuildAccount, type AccountMemberProgress } from "./useBuildAccount";
@@ -302,6 +300,13 @@ usePlusBar(saveBar);
 const undoBar = computed(() => undoLive.value && (phase.value === "choose" || phase.value === "error"));
 const stepIndex = computed(() => (phase.value === "planning" || phase.value === "running" ? 1 : phase.value === "result" ? 2 : 0));
 const others = computed(() => choices.value.filter((c) => !selected.value.includes(c.id)));
+/** the list of other teams: open at once with no team ticked, and closed only by hand */
+const moreOpen = ref(false);
+watch(
+  () => phase.value === "choose" && !chosen.value.length,
+  (none) => none && (moreOpen.value = true),
+  { immediate: true },
+);
 const runIds = computed(() => [...new Set(chosen.value.flatMap((c) => c.characterIds))]);
 const er = computed(() => erNeedsMet(result.value?.members ?? []));
 // the teams the plan would have lowered: they keep today's builds, and the review says so (accountView.ts guardNotes)
@@ -315,8 +320,8 @@ const shortName = (id: string): string => characterShortName(id) || characterDis
 const SOURCE_WORD: Record<string, string> = { yours: "Your saved team", curated: "Curated team", wuwa_calc: "wuwa_calc team" };
 const sourceWord = (s: string): string => SOURCE_WORD[s] ?? s;
 const ownedKeys = computed(() => Object.keys(characterStore.characters ?? {}));
-/** a button's name: the title the row shows and its tier, which is what tells two tiers of the same three apart */
-const spokenName = (c: AccountTeamChoice): string => [teamTitle(c.name, c.characterIds, null, { owned: ownedKeys.value }), teamTierLine(c.name)].filter(Boolean).join(", ");
+/** a row's title and its buttons' name; of two copies of one trio, each with what tells it from the other */
+const nameOf = (c: { name: string; characterIds: ReadonlyArray<string | null> }): string => [teamTitle(c.name, c.characterIds, null, { owned: ownedKeys.value }), twinNote(c, choices.value.filter((x) => x.source === "yours"))].filter(Boolean).join(", ");
 const weightChoices = (current: number | undefined) => (current == null || WEIGHT_CHOICES.some((w) => w.value === current) ? WEIGHT_CHOICES : [...WEIGHT_CHOICES, { value: current, label: `Your own (×${current})` }]);
 const memberOf = (s: { member: number }) => result.value!.members[s.member]!;
 const movedIn = (characterId: string): number => result.value?.moves.filter((m) => m.to === characterId).length ?? 0;

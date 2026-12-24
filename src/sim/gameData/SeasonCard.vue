@@ -6,7 +6,8 @@
     <span v-else class="season__quiet" v-bind="waiting ? {} : hook('no-reset')">{{ waiting ? "Reading the season's dates" : "No season is running" }}</span>
     <span v-if="startsAt && endsAt" class="season__dates plus-num" v-bind="hook('dates')">{{ dates }}<template v-if="note"> ({{ note }})</template></span>
     <label class="season__server">
-      <span>Server</span>
+      <span class="season__word">Server</span>
+      <span class="season__now" aria-hidden="true">{{ SERVER_REGIONS.find((r) => r.id === region)?.label }}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
       <select v-model="region" class="season__select select select-bordered select-sm" v-bind="hook('region')">
         <option v-for="r in SERVER_REGIONS" :key="r.id" :value="r.id">{{ r.label }} ({{ utcLabel(r.offsetHours) }})</option>
       </select>
@@ -77,7 +78,7 @@ const dates = computed(
 }
 .season__quiet,
 .season__dates,
-.season__server > span {
+.season__word {
   color: oklch(var(--bc) / 0.7);
 }
 .season__dates {
@@ -95,14 +96,59 @@ const dates = computed(
   min-width: 0;
   max-width: 100%;
 }
+.season__now {
+  display: none;
+}
+.season__now svg {
+  width: 0.9rem;
+  height: 0.9rem;
+}
 @media (max-width: 639.98px) {
-  .season__server {
+  /* the dates go under the season and its days left; the server is a quiet word at the line's end that opens the
+     browser's own list (a boxed select took a line of its own over every page's answer) */
+  .season {
+    column-gap: 0.4rem;
+  }
+  .season__dates {
+    order: 1;
     flex: 1 1 100%;
   }
-  .season__select.select {
-    flex: 1;
-    height: 2.75rem;
+  .season__word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  /* 44 px to press without a taller line; where it takes a line of its own (360 px) the season keeps its distance to
+     the card's edge */
+  .season__server {
+    position: relative;
     min-height: 44px;
+    margin-block: -0.35rem;
+  }
+  .season__now {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.1rem;
+    white-space: nowrap;
+  }
+  /* the list itself lies over the word, unseen: the whole 44 px opens it */
+  .season__select.select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 44px;
+    padding: 0;
+    border-color: transparent;
+    background: transparent;
+    color: transparent;
+  }
+  .season__select option {
+    color: oklch(var(--bc));
+    background: oklch(var(--b1));
   }
 }
 </style>

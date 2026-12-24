@@ -2,6 +2,7 @@
 import { fmtInt, fmtPctPoints } from "../display/format";
 import { characterShortName } from "../display/names";
 import { showHave, showNeed, type EnergyStatus } from "./energyNeed";
+import { medianRoll } from "../substats/substatWeights";
 import type { MeasureState } from "./useEnergyNeeds";
 import { NOT_MEASURED_TEXT } from "./energyCheck";
 
@@ -29,16 +30,17 @@ export function statusDetail(c: { status: EnergyStatus; short: number; rolls: nu
   return STATUS_LABEL[c.status].toLowerCase();
 }
 
-/** What holds a team back, in one line over its card (batch 31, journeys-09): who is short of Energy Regen and by how
- *  much, the worst first, and who has no build to play with. "" when nothing measured here does. */
-export function holdsBackText(checks: ReadonlyArray<{ characterId: string; status: EnergyStatus; short: number; rolls: number }>): string {
-  const and = (list: string[]): string => (list.length > 1 ? `${list.slice(0, -1).join(", ")} and ${list[list.length - 1]}` : (list[0] ?? ""));
+/** A team's Energy Regen in one tag on its line (batch 36; a sentence over the card since batch 31): who is short and by
+ *  how much, the worst first, else who is close, else who has no build to play with. */
+export function verdictOf(checks: ReadonlyArray<{ characterId: string; status: EnergyStatus; short: number; margin?: number | null }>): { text: string; tone: string } {
+  const more = (n: number): string => (n > 1 ? `, ${n - 1} more` : "");
   const short = checks.filter((c) => c.status === "short").sort((a, z) => z.short - a.short);
-  const unset = checks.filter((c) => c.status === "unknown").map((c) => nameOf(c.characterId));
-  const out: string[] = [];
-  if (short.length) out.push(`Held back by Energy Regen: ${and(short.map((c) => `${nameOf(c.characterId)} is ${c.short.toFixed(1)}% short, about ${c.rolls} roll${c.rolls === 1 ? "" : "s"}`))}.`);
-  if (unset.length) out.push(`${and(unset)} ${unset.length === 1 ? "has" : "have"} no build yet.`);
-  return out.join(" ");
+  if (short.length) return { text: `${nameOf(short[0]!.characterId)} ${short[0]!.short.toFixed(1)}% short${more(short.length)}`, tone: "plus-tag--error" };
+  const unset = checks.filter((c) => c.status === "unknown");
+  if (unset.length) return { text: `${nameOf(unset[0]!.characterId)} has no build yet${more(unset.length)}`, tone: "" };
+  const close = checks.filter((c) => c.status === "tight").sort((a, z) => (a.margin ?? 0) - (z.margin ?? 0));
+  if (close.length) return { text: `${nameOf(close[0]!.characterId)} is close${more(close.length)}`, tone: "plus-tag--warn" };
+  return { text: "all paid", tone: "plus-tag--ok" };
 }
 
 /** Why a team shows no numbers, for a chip's tooltip and the card's empty state. */
@@ -50,6 +52,14 @@ export function measureNote(state: MeasureState | null): string {
   if (state.status === "notMeasured" && state.reason === "error" && state.message) return `Not measured: ${state.message.replace(/\.$/, "")}`;
   if (state.status === "notMeasured") return `Not measured: ${state.reason === "notInApp" ? state.message : NOT_MEASURED_TEXT[state.reason]}`;
   return "";
+}
+
+/** Energy Regen past the need, in rolls and as the Crit Rate the same rolls could be (each stat's middle roll). ""
+ *  under one whole roll, at a need the kit sets, and for buffs that go on growing with Energy Regen: nothing is spare. */
+export function spareText(c: { margin: number | null; setBy: "loop" | "kit" | null }, growsWithEr: boolean): string {
+  const rolls = c.margin == null ? 0 : Math.floor(c.margin / medianRoll("EnergyRegen") + 1e-9);
+  if (rolls < 1 || c.setBy !== "loop" || growsWithEr) return "";
+  return `${pctText(c.margin)} to spare: ${rolls} Energy Regen roll${rolls === 1 ? "" : "s"}, which as Crit Rate would be about +${pctText(rolls * medianRoll("CritRate"))}.`;
 }
 
 /** Said where an all-clear would stand when no member has a build of their own to compare. */

@@ -7,22 +7,17 @@
         <p class="wastes-half__mix" data-test-wastes-mix>{{ mixLine(half.enemies) }}</p>
 
         <div v-if="teams.teams.length" class="wastes-teams" data-test-wastes-teams>
-          <p class="wastes-half__label">{{ teamsLabel(half.enemies) }}</p>
-          <ul v-if="teamsForHalf(teams.teams, half.enemies).length">
-            <li v-for="t in teamsForHalf(teams.teams, half.enemies)" :key="t.id">
-              <component
-                :is="t.cue ? RouterLink : 'div'"
-                v-bind="t.cue ? { to: cueOf(t.members), 'aria-label': `Cue card: ${teamLabel(t.members, t.members[0])}` } : {}"
-                class="wastes-team"
-                data-test-wastes-team>
-                <TeamFaces :ids="t.members" :size="30" aria-hidden="true" />
-                <span class="wastes-team__name">{{ teamLabel(t.members, t.members[0]) }}</span>
-                <span v-if="t.cue" class="wastes-team__go" aria-hidden="true">Cue card</span>
-              </component>
-            </li>
-          </ul>
-          <p v-else class="wastes-quiet">All your ranked teams deal it.</p>
-          <p class="wastes-quiet">From the attributes only: the game's data has no HP or resistances here.</p>
+          <template v-if="picks[h]!.bring">
+            <p class="wastes-half__label">Bring</p>
+            <div class="wastes-list"><TeamRow v-bind="rowOf(picks[h]!.bring!)" data-test-wastes-team data-test-wastes-bring /></div>
+          </template>
+          <p v-else class="wastes-quiet" data-test-wastes-none>{{ noneText(half.enemies, h) }}</p>
+          <template v-if="picks[h]!.others.length">
+            <p class="wastes-half__label">Others that suit it</p>
+            <ul class="wastes-list">
+              <li v-for="t in picks[h]!.others" :key="t.id"><TeamRow v-bind="rowOf(t)" data-test-wastes-team /></li>
+            </ul>
+          </template>
         </div>
 
         <dl class="wastes-attrs">
@@ -44,6 +39,9 @@
         </ul>
       </section>
   </div>
+    <p v-if="teams.teams.length" class="wastes-quiet" data-test-wastes-basis>
+      Nobody fights in both halves. Teams whose main DPS deals the attribute a half lists most are left out; the game's data has no HP or resistances here.
+    </p>
     <Fold v-if="stage.rule" title="The stage's rule">
       <p class="wastes-rule max-w-prose" data-test-wastes-rule>{{ stage.rule }}</p>
     </Fold>
@@ -53,16 +51,16 @@
 <script setup lang="ts">
 // Wuthering Tools+ — /wastes: what one stage holds: for each half what is listed there most, the player's own
 // teams for it (halfTeams.ts) and the enemies; then the stage's rule.
-import { RouterLink } from "vue-router";
+import { computed } from "vue";
 import { teamLabel } from "../display/names";
 import { teamPlusLinks } from "../teamLinks/teamLinks";
 import Fold from "../ui/Fold.vue";
-import TeamFaces from "../ui/TeamFaces.vue";
-import { resistedMost, teamsForHalf } from "./halfTeams";
+import TeamRow from "../teamLinks/TeamRow.vue";
+import { picksForHalves, resistedMost, type OwnTeam } from "./halfTeams";
 import type { OwnTeams } from "./useOwnTeams";
 import { byAttribute, type WastesEnemy, type WastesStage } from "./wastesData";
 
-defineProps<{ stage: WastesStage; teams: OwnTeams; /** the group the stage belongs to, said where no heading does */ group?: string }>();
+const props = defineProps<{ stage: WastesStage; teams: OwnTeams; /** the group the stage belongs to, said where no heading does */ group?: string }>();
 
 const cueOf = (members: string[]): string => teamPlusLinks(members).find((l) => l.id === "cue")!.to;
 
@@ -71,10 +69,15 @@ function halfName(i: number, of: number): string {
   return `Part ${i + 1}`;
 }
 
-/** what the listed teams have in common: "Your teams that do not deal Havoc" */
-function teamsLabel(enemies: readonly WastesEnemy[]): string {
+const picks = computed(() => picksForHalves(props.teams.teams, props.stage.halves.map((h) => h.enemies)));
+const rowOf = (t: OwnTeam) => {
+  const title = teamLabel(t.members, t.members[0]);
+  return { chars: t.members, main: t.members[0], title, ...(t.cue ? { to: cueOf(t.members), "aria-label": `Cue card: ${title}` } : {}) };
+};
+/** why a half has no team: all deal what it lists most, or the only ones left share somebody with the other half */
+function noneText(enemies: readonly WastesEnemy[], h: number): string {
   const avoid = resistedMost(enemies);
-  return avoid.length ? `Your strongest teams that do not deal ${avoid.join(" or ")}` : "Your strongest teams";
+  return picks.value[h]!.others.length ? "No team of yours without somebody from the other half." : `All your teams deal ${avoid.join(" or ")}, which is listed here most.`;
 }
 
 /** "Mostly Havoc: 4 of 8 listed", "Electro and Spectro: 3 each of 7 listed" */
@@ -122,29 +125,14 @@ function mixLine(enemies: readonly WastesEnemy[]): string {
 .wastes-teams {
   margin-bottom: 0.7rem;
 }
-.wastes-team {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  min-height: 2.75rem;
-  border-radius: 0.4rem;
-  color: oklch(var(--bc));
+.wastes-list {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.2rem 0 0.5rem;
 }
-a.wastes-team:hover {
-  background: oklch(var(--bc) / 0.06);
-}
-.wastes-team__name {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: break-word;
-  font-size: var(--plus-fs-body, 0.9rem);
-  line-height: 1.3;
-}
-.wastes-team__go {
-  flex: none;
-  font-size: var(--plus-fs-small, 0.8rem);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+.wastes-list :deep(.team-row--press) {
+  min-height: var(--plus-tap, 44px);
+  padding-block: 0.4rem;
 }
 .wastes-attrs {
   display: grid;

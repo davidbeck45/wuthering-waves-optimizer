@@ -6,8 +6,8 @@
 import { wornAsSolved } from "../engine/__fixtures__/wornAsSolved";
 import { describe, expect, it } from "vitest";
 import type { MineSolve, RunLite, RunMember } from "../engine/rileyRun";
-import { plansForTeam, type RileySource } from "./plans";
-import { priorityOrder } from "./rileyPlan";
+import { plansForTeam, withWornNeed, type RileySource } from "./plans";
+import { priorityOrder, type MemberPlan } from "./rileyPlan";
 
 const member = (over: Partial<RunMember>): RunMember =>
   ({
@@ -63,6 +63,16 @@ describe("wuwa_calc's pick reaches a Rover in the form the account plays", () =>
   it("another element's Rover is another kit: no pick of the Aero Rover's for him", async () => {
     const { plans } = await plansForTeam(["RoverHavocMale", "Suisui", "Cartethyia"], riley, { high: false, currentEchoes: () => [] });
     expect(plans[0]!.source).not.toBe("riley");
+  });
+});
+
+describe("one Energy Regen need for one team", () => {
+  const plan = { characterId: "Chisa", erNeed: 115, erSetBy: "loop" } as unknown as MemberPlan;
+  it("asks for the higher of the plan's gear and the gear worn, so it says what Energy check says", () => {
+    expect(withWornNeed(plan, { bar: 120.04, minEr: 0 })).toMatchObject({ erNeed: 120.04, erSetBy: "loop" });
+    expect(withWornNeed(plan, { bar: 110, minEr: 0 })).toBe(plan);
+    expect(withWornNeed(plan, null)).toBe(plan);
+    expect(withWornNeed({ ...plan, erNeed: null, erSetBy: null }, { bar: null, minEr: 240 })).toMatchObject({ erNeed: 240, erSetBy: "kit" });
   });
 });
 
