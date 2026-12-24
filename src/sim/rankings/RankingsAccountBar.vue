@@ -282,6 +282,7 @@
     <span class="min-w-0 flex-1">{{ refusedLink }}</span>
     <button type="button" class="btn btn-ghost btn-xs min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0" aria-label="Close this note" data-test-rankings-refused-link-close @click="closeRefusedLink">Close</button>
   </div>
+  <SyncQuestion />
   <!-- the report never takes the list's place: capped at 45 % of the screen and scrolling inside, Close and Undo in a
        header that stays put, the per-team lines behind Show details -->
   <div v-if="report" class="wt-sync-report border-b border-base-300 bg-base-200/60 text-sm" data-test-rankings-sync-report>
@@ -347,14 +348,9 @@ import { followStorage } from "../storage/followStorage";
 // URL-hash edit — his page owns the filter state and re-reads the hash (controller.ts
 // onLocationChange) — so a saved view is just a named hash, and the chips are his own r= / x= filter.
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { storeToRefs } from "pinia";
 import { useRoute, useRouter } from "vue-router";
 import type { AccountState } from "../account/accountState";
 import { getCharacterRosterDisplayName } from "../../characters/characters";
-import { useTeamRotationsStore } from "../../stores/teamRotations";
-import { useCharacterStore } from "../../stores/character";
-import { useToast } from "../../composables/useToast";
-import { useConfirm } from "../../composables/useConfirm";
 import PresetNameLabel from "../display/PresetNameLabel.vue";
 import WorkStatus from "../display/WorkStatus.vue";
 import PageGroupTabs from "../ui/PageGroupTabs.vue";
@@ -362,17 +358,18 @@ import PlusPageHeader from "../ui/PlusPageHeader.vue";
 import RunStatus from "../ui/RunStatus.vue";
 import SegControl from "../ui/SegControl.vue";
 import { characterShortName } from "../display/names";
-import { parsePresetName } from "../presets/presetName";
 import { mineIntro } from "./basisText";
 import { rankingsMineNote, spreadLabel, spreadOf, spreadSentence } from "../display/numberBasis";
-import { legacyRoleHashNow, openTeamAt, rankingsDetail, rankingsRefusedLink, rankingsRoster, rankingsRun, rankingsSolving, rankingsShowUnreleased, rankingsUnreleasedNames, setRankingsShowUnreleased, syncMyTeams, toggleRankingsSearch } from "./controller";
-import { markHandled, takeSyncRequest } from "../syncNotice/syncNotice";
+import { legacyRoleHashNow, openTeamAt, rankingsDetail, rankingsRefusedLink, rankingsRoster, rankingsRun, rankingsSolving, rankingsShowUnreleased, rankingsUnreleasedNames, setRankingsShowUnreleased, toggleRankingsSearch } from "./controller";
+import SyncQuestion from "../syncNotice/SyncQuestion.vue";
+import { takeSyncRequest } from "../syncNotice/syncNotice";
+import { plural, syncState } from "../syncNotice/syncState";
 import { notInApp } from "./importFromRankings";
 import { appKeyOf } from "./rileyNames";
-import { humanKey, isWuwaCalcTeam, type SyncReport, type SyncStatus, type TeamLike } from "./syncTeams";
+import { humanKey, type SyncStatus } from "./syncTeams";
+import { closeSyncReport, readStoredUndo, syncMyTeams, undoLastSync } from "./syncMyTeams";
 import { mineSubs, rememberSubs, rememberTier } from "./tierMemory";
-import { applySyncUndo, fillsToUndo, readSyncUndo, saveSyncUndo, settleSyncUndo, syncWithUndo, type SyncUndoOutcome, type SyncUndoRecord } from "./syncUndo";
-import { planRotationDurations, readDurationUndo, revertRotationDurations, rotationsWithDurations, saveDurationUndo, type DurationFill, type DurationPlan } from "./rotationDurations";
+import type { DurationPlan } from "./rotationDurations";
 import {
   chipGroups,
   compactName,
@@ -706,88 +703,21 @@ onBeforeUnmount(() => {
   document.removeEventListener("keydown", onKeydown);
 });
 
-// ---- Sync my teams: every saved wuwa_calc team re-imported at the account's own state, in place. It asks first
-// (phones have no tooltips to explain it) and keeps an Undo for the last sync (syncUndo.ts, /build-team's pattern).
-const teamStore = useTeamRotationsStore();
-const { teams } = storeToRefs(teamStore) as unknown as { teams: { value: TeamLike[] } };
-const { confirm } = useConfirm();
-const syncing = ref(false);
-const report = ref<SyncReport | null>(null);
-const syncError = ref<string | null>(null);
+// ---- Sync my teams (syncMyTeams.ts, shared with /teams and /account): every saved wuwa_calc team re-read at the
+// account's own state, in place. It asks first (phones have no tooltips to explain it) and keeps an Undo for the last sync.
+const { syncing, report, syncError, undoRecord, undone, durations } = syncState;
 const showDetails = ref(false);
-/** The last sync's Undo. One still pending was cut short (the tab closed part-way): settled here from what it left. */
-function storedSyncUndo(): SyncUndoRecord | null {
-  const rec = readSyncUndo();
-  if (!rec?.pending) return rec;
-  const settled = settleSyncUndo(rec, (teams.value ?? []) as TeamLike[]);
-  saveSyncUndo(settled);
-  return settled;
-}
-const undoRecord = ref<SyncUndoRecord | null>(storedSyncUndo());
-const undone = ref<{ restored: number; kept: SyncUndoOutcome["kept"]; loops: number } | null>(null);
-const syncTitle = "re-import every saved wuwa_calc team (imports and presets) at your account's sequences, weapons and refinements, updating each in place; your own teams are left alone";
+const syncTitle = "re-import every saved wuwa_calc team (imports and presets) at your account's sequences, weapons and refinements, updating each in place; your own teams are left alone, and one you edited only if you tick it";
 const undoTitle = "put the teams the last sync rewrote back as they were and take out the rotation times it added (a team you edited since stays as it is)";
 const badgeClass = (s: SyncStatus): string => (s === "updated" ? "badge-primary" : s === "unchanged" ? "badge-ghost" : s === "failed" ? "badge-error" : "badge-outline");
-const plural = (n: number, one: string, many = `${one}s`): string => `${n} ${n === 1 ? one : many}`;
+readStoredUndo();
 async function sync(): Promise<void> {
-  if (syncing.value) return;
   open.value = null;
-  const { showToast } = useToast();
-  const list = (teams.value ?? []) as TeamLike[];
-  const ours = list.filter(isWuwaCalcTeam);
-  if (!ours.length) {
-    showToast("No wuwa_calc team to sync yet: import one from a team's rotation page, or add a wuwa_calc preset under Teams.", "info", 7000);
-    return;
-  }
-  const yours = list.length - ours.length;
-  const ok = await confirm(
-    `Bring ${plural(ours.length, "team")} up to date with your account, on ${spreadLabel(subsMode.value)}?` +
-      ` Changes you made to ${ours.length === 1 ? "its" : "their"} actions, rotation time or enemy settings are replaced.${yours ? ` ${plural(yours, "team")} you named ${yours === 1 ? "is" : "are"} left alone.` : ""} You can undo it afterwards.`,
-    {
-      title: "Sync my teams",
-      items: ours.slice(0, 8).map((t) => parsePresetName(t.name).title || t.name).concat(ours.length > 8 ? [`+${ours.length - 8} more`] : []),
-      confirmLabel: `Sync ${plural(ours.length, "team")}`,
-    },
-  );
-  if (!ok) return;
-  syncing.value = true;
-  syncError.value = null;
-  undone.value = null;
   showDetails.value = false;
-  undoRecord.value = null; // an Undo of the last sync while this one writes would put back the wrong teams
-  try {
-    // the teams as they are now, not as the question found them: another tab may have changed one meanwhile, and the
-    // Undo would put its old members back (2026-11-08 hunt L2)
-    const snapshot: TeamLike[] = JSON.parse(JSON.stringify(teams.value ?? []));
-    const run = await syncWithUndo(snapshot, () => syncMyTeams(snapshot), () => JSON.parse(JSON.stringify(teams.value ?? [])));
-    report.value = run.report;
-    markHandled(); // the sync notice (src/sim/syncNotice) is handled at this engine
-    let rec = run.undo;
-    let kept = !rec || run.stored;
-    // a sync that rewrote no team keeps the last one's Undo, with the times that one filled (a cut one's are not known)
-    const filled = fillLoopTimes(run.after, run.carried && !rec?.cut ? undoFills(rec!) : []);
-    durations.value = filled.plan;
-    if (filled.plan.fills.length && (!rec || rec.cut)) {
-      // the confirm promises an Undo: a sync that rewrote no team but filled loop times gets one too, with no team in
-      // it (or the carried one, which now knows its times)
-      rec = rec ? { ...rec, cut: undefined } : { v: 1, at: new Date().toISOString(), before: [], after: {} };
-      kept = saveSyncUndo(rec);
-    }
-    undoRecord.value = rec;
-    memoryFills = rec ? { at: rec.at, fills: filled.fills } : null;
-    if (rec && (!kept || !filled.stored)) showToast("Synced. Undo sync lasts this visit only: this browser's storage is full and refused to keep it. Delete some versions in Build history to make room.", "warning", 9000);
-    // the report under the bar is the outcome; a success toast only covered its Close button
-  } catch (err) {
-    undoRecord.value = readSyncUndo();
-    syncError.value = err instanceof Error ? err.message : String(err);
-    report.value ??= { at: new Date().toISOString(), cost: "mine", teams: [], updated: 0, unchanged: 0, skipped: 0, failed: 0 };
-    showToast(syncError.value, "error", 8000);
-  } finally {
-    syncing.value = false;
-  }
+  await syncMyTeams(spreadOf(subsMode.value));
 }
-/** The sync notice's button (src/sim/syncNotice) lands here with ?sync=1: ask the Sync question once Riley's modules are
- *  in (the roster fills then), and take the request off the address so a reload or Back does not ask again. */
+/** An older address with ?sync=1 lands here: ask the Sync question once Riley's modules are in (the roster fills then),
+ *  and take the request off the address so a reload or Back does not ask again. */
 function askedToSync(): void {
   const rest = takeSyncRequest(route.query);
   if (!rest) return;
@@ -800,79 +730,12 @@ function askedToSync(): void {
   });
 }
 async function undoSync(): Promise<void> {
-  const rec = undoRecord.value;
-  if (!rec) return;
   open.value = null;
-  // asks first, as /build-team's Undo does: the record outlives a reload, so the tap can come long after the sync
-  const n = rec.before.length;
-  const fills = undoFills(rec);
-  const loops = fills.length;
-  const loopTimes = plural(loops, "rotation time");
-  const ok = await confirm(
-    n
-      ? `Put ${plural(n, "team")} back as ${n === 1 ? "it was" : "they were"} before the last sync? A team you edited since the sync stays as it is.${loops ? ` The ${loopTimes} it added to your member loops ${loops === 1 ? "comes" : "come"} back out too.` : ""}`
-      : `Take the ${loopTimes} the last sync added back out of your member loops? It rewrote no team, and a time you changed since stays as it is.`,
-    {
-      title: "Undo the last sync",
-      items: rec.before.slice(0, 8).map((t) => parsePresetName(t.name).title || t.name).concat(n > 8 ? [`+${n - 8} more`] : []),
-      confirmLabel: !n ? "Take out" : n === 1 ? "Put it back" : `Put ${n} back`,
-    },
-  );
-  if (!ok || undoRecord.value !== rec) return;
-  const out = applySyncUndo((teams.value ?? []) as TeamLike[], rec);
-  const byId = new Map(out.teams.map((t) => [t.id, t]));
-  (teamStore as unknown as { $patch: (fn: (s: { teams: TeamLike[] }) => void) => void }).$patch((state) => {
-    for (const id of out.restored) {
-      const i = state.teams.findIndex((t) => t.id === id);
-      if (i >= 0) state.teams.splice(i, 1, byId.get(id)!);
-    }
-  });
-  undoRecord.value = null;
-  saveSyncUndo(null);
-  undone.value = { restored: out.restored.length, kept: out.kept, loops: unfillLoopTimes(fillsToUndo(fills, rec, out)) };
-  report.value ??= { at: rec.at, cost: "mine", teams: [], updated: 0, unchanged: 0, skipped: 0, failed: 0 };
+  await undoLastSync();
 }
-function closeReport(): void {
-  report.value = null;
-  undone.value = null;
-  durations.value = null;
-}
-
-// member loops saved from a wuwa_calc team before loops carried a rotation time (rotationDurations.ts): the sync gives
-// them the synced team's seconds, and its Undo takes them back out
-const characterStore = useCharacterStore();
-const durations = ref<DurationPlan | null>(null);
-/** this visit's filled times, for the record they belong to: what the browser refused to store is still here */
-let memoryFills: { at: string; fills: DurationFill[] } | null = null;
-/** The times an Undo takes out: none for a record cut short (it never reached them). */
-const undoFills = (rec: SyncUndoRecord): DurationFill[] => (rec.cut ? [] : memoryFills?.at === rec.at ? memoryFills.fills : readDurationUndo());
-/** Fills the times; `carry`: the last sync's, still this Undo's. `stored`: the Undo of the times reached the browser. */
-function fillLoopTimes(after: TeamLike[], carry: readonly DurationFill[] = []): { plan: DurationPlan; fills: DurationFill[]; stored: boolean } {
-  const chars = characterStore.characters as Record<string, any>;
-  const plan = planRotationDurations(chars, after);
-  for (const id of new Set(plan.fills.map((f) => f.characterId))) {
-    characterStore.setCharacterRotations(id, rotationsWithDurations(chars[id]?.rotations ?? [], plan.fills.filter((f) => f.characterId === id)));
-  }
-  const fills = [...carry.filter((c) => !plan.fills.some((f) => f.characterId === c.characterId && f.rotationId === c.rotationId)), ...plan.fills];
-  return { plan, fills, stored: saveDurationUndo(fills) };
-}
+const closeReport = closeSyncReport;
 const loopTimesText = (plan: DurationPlan): string =>
   plan.fills.slice(0, 4).map((f) => `${characterShortName(f.characterId)} ${f.to} s`).join(", ") + (plan.fills.length > 4 ? `, +${plan.fills.length - 4} more` : "");
-/** Takes these filled times back out; how many it took (a time the player changed since stays). */
-function unfillLoopTimes(fills: readonly DurationFill[]): number {
-  const chars = characterStore.characters as Record<string, any>;
-  let taken = 0;
-  for (const id of new Set(fills.map((f) => f.characterId))) {
-    if (!chars[id]) continue;
-    const rotations: any[] = chars[id].rotations ?? [];
-    const next = revertRotationDurations(rotations, fills.filter((f) => f.characterId === id));
-    taken += next.filter((r, i) => r !== rotations[i]).length;
-    characterStore.setCharacterRotations(id, next);
-  }
-  saveDurationUndo(null);
-  memoryFills = null;
-  return taken;
-}
 
 const saving = ref(false);
 const newName = ref("");

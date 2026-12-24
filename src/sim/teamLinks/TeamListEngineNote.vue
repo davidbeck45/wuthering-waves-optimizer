@@ -1,5 +1,5 @@
 <template>
-  <SyncNotice />
+  <SyncNotice quiet />
   <div lang="en" class="team-list-engine mb-3 flex max-w-3xl items-center gap-1 text-xs leading-snug" data-test-team-list-engine>
     <span class="opacity-80">Damage and DPS here are <b class="font-semibold">this app's calculator</b> over each action list.</span>
     <InfoPop id="teams-engine" label="Why DPS differs on other pages">

@@ -1,51 +1,88 @@
 <template>
-  <div v-if="shown" class="wt-syncn" role="status" data-test-sync-notice>
-    <Notice tone="warn">
-      <b data-test-sync-notice-text>{{ headline }}</b>
-      {{ NOTICE_SYNC_TEXT }}
-      <template #actions>
-        <button type="button" class="plus-btn" data-test-sync-notice-go @click="go">Sync my teams</button>
-        <button
-          type="button"
-          class="plus-btn plus-btn--ghost"
-          aria-label="Hide this notice until Team rankings' next update"
-          title="Hide this notice until Team rankings' next update"
-          data-test-sync-notice-hide
-          @click="hide">
-          Hide
-        </button>
-      </template>
+  <div v-if="line" class="wt-syncn" :class="{ 'wt-syncn--quiet': quiet }" role="status" data-test-sync-notice>
+    <div v-if="quiet" class="wt-syncn__row">
+      <span class="wt-syncn__words"><b v-bind="hook">{{ line }}</b>{{ more }}</span>
+      <span class="wt-syncn__acts"><SyncNoticeActions v-bind="acts" @go="go" @hide="hide" @undo="undo" @close="close" /></span>
+    </div>
+    <Notice v-else :tone="tone">
+      <b v-bind="hook">{{ line }}</b>{{ more }}
+      <template #actions><SyncNoticeActions v-bind="acts" @go="go" @hide="hide" @undo="undo" @close="close" /></template>
     </Notice>
   </div>
+  <SyncQuestion />
 </template>
 
 <script setup lang="ts">
-// Wuthering Tools+ — "Your saved teams from Team rankings are behind" (syncNotice.ts): one notice, mounted at the top of
-// /account with its other notices (AccountView.vue) and on /teams' summary (TeamListEngineNote.vue). Its button opens the existing
-// Sync my teams on /rankings (?sync=1, read by RankingsAccountBar.vue); Hide keeps it away until the next engine update.
+// Wuthering Tools+: "Your saved teams from Team rankings are behind" (keptNotice.ts says why), at the top of /account
+// with its other notices (AccountView.vue) and as one quiet line in the engine's row on /teams (TeamListEngineNote.vue).
+// Its button does the sync here, with the question and the Undo of the one on /rankings (rankings/syncMyTeams.ts, loaded
+// on the press); then the line says what came of it. Hide keeps it away until something else falls behind.
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { storeToRefs } from "pinia";
-import { useRouter } from "vue-router";
+import { useCharacterStore } from "../../stores/character";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
+import { useToast } from "../../composables/useToast";
 import Notice from "../ui/Notice.vue";
-import { NOTICE_SYNC_TEXT, SYNC_HASH, SYNC_NOTICE_KEY, SYNC_QUERY, behindTeams, markHandled, noticeHeadline, readHandled, showSyncNotice, type TeamOrigin } from "./syncNotice";
+import { keptNotice, markHandledNow } from "./keptNotice";
+import SyncNoticeActions from "./SyncNoticeActions.vue";
+import SyncQuestion from "./SyncQuestion.vue";
+import { NOTICE_SYNC_TEXT, SYNC_NOTICE_KEY, readHandled } from "./syncNotice";
+import { plural, syncState } from "./syncState";
+import type { StampedTeam } from "./teamState";
 
 defineOptions({ name: "SyncNotice" });
+defineProps<{
+  /** one small line instead of a notice (/teams) */
+  quiet?: boolean;
+}>();
 
-const router = useRouter();
-const { teams } = storeToRefs(useTeamRotationsStore()) as unknown as { teams: { value: TeamOrigin[] } };
+const { teams } = storeToRefs(useTeamRotationsStore()) as unknown as { teams: { value: StampedTeam[] } };
+const characterStore = useCharacterStore();
 const handled = ref<string | null>(readHandled());
-const behind = computed(() => behindTeams(teams.value));
-const shown = computed(() => showSyncNotice(behind.value, handled.value));
-const headline = computed(() => noticeHeadline(behind.value));
+const { syncing, progress, report, syncError, undoRecord, undone } = syncState;
+const behind = computed(() => keptNotice(teams.value, characterStore.characters, handled.value));
 
-function hide(): void {
-  markHandled(behind.value.current);
-  handled.value = behind.value.current;
+/** what a sync of this visit came to */
+const outcome = computed(() => {
+  if (syncError.value) return syncError.value;
+  if (undone.value) return [`Undone: ${plural(undone.value.restored, "team")} put back.`, ...undone.value.kept.map((k) => `${k.name}: ${k.why}.`)].join(" ");
+  const r = report.value;
+  if (!r) return null;
+  const failed = r.teams.filter((t) => t.status === "failed");
+  return [
+    r.updated ? `${plural(r.updated, "team")} brought up to date.` : r.unchanged ? "Read again: nothing moved in your teams." : "",
+    ...failed.slice(0, 2).map((t) => `${t.name.replace(/ \(wuwa_calc.*\)$/, "")}: ${t.reason}.`),
+    failed.length > 2 ? `${failed.length - 2} more could not be read.` : "",
+  ].filter(Boolean).join(" ");
+});
+const kind = computed<"behind" | "busy" | "done">(() => (syncing.value ? "busy" : outcome.value ? "done" : "behind"));
+const line = computed(() =>
+  kind.value === "busy" ? (progress.value && progress.value.total > 1 ? `Bringing ${progress.value.done + 1} of ${progress.value.total} teams up to date…` : "Bringing your team up to date…") : kind.value === "done" ? outcome.value : (behind.value?.headline ?? null),
+);
+const tone = computed(() => (kind.value === "done" && !syncError.value ? "ok" : kind.value === "busy" ? "info" : "warn"));
+
+const hook = computed(() => ({ [`data-test-sync-notice-${kind.value === "behind" ? "text" : kind.value}`]: "" }));
+const more = computed(() => (kind.value === "behind" ? ` ${NOTICE_SYNC_TEXT}` : ""));
+const acts = computed(() => ({ kind: kind.value, busy: syncing.value, undo: Boolean(undoRecord.value) }));
+
+/** the work, loaded when asked for */
+async function work(run: (m: typeof import("../rankings/syncMyTeams")) => Promise<unknown>): Promise<void> {
+  try {
+    await run(await import("../rankings/syncMyTeams"));
+  } catch {
+    useToast().showToast("The sync could not be loaded. Check your connection, then try again.", "error", 8000);
+  }
+  handled.value = readHandled();
 }
-
-function go(): void {
-  void router.push({ path: "/rankings", query: { [SYNC_QUERY]: "1" }, hash: SYNC_HASH });
+const go = (): Promise<void> => work((m) => m.syncMyTeams("mine"));
+const undo = (): Promise<void> => work((m) => m.undoLastSync());
+const close = (): void => {
+  report.value = null;
+  undone.value = null;
+  syncError.value = null;
+};
+function hide(): void {
+  handled.value = markHandledNow(teams.value, characterStore.characters);
 }
 
 // another tab hid it, or ran a Sync
@@ -53,11 +90,39 @@ const onStorage = (e: StorageEvent): void => {
   if (e.key === SYNC_NOTICE_KEY || e.key === null) handled.value = readHandled();
 };
 onMounted(() => window.addEventListener("storage", onStorage));
-onBeforeUnmount(() => window.removeEventListener("storage", onStorage));
+onBeforeUnmount(() => {
+  window.removeEventListener("storage", onStorage);
+  // the outcome was read here; the bar on /rankings starts with its own
+  if (!syncing.value) close();
+});
 </script>
 
 <style scoped>
 .wt-syncn {
   margin-bottom: var(--plus-gap-item, 0.6rem);
+}
+.wt-syncn--quiet {
+  max-width: 48rem;
+  font-size: 0.75rem;
+  line-height: 1.375;
+}
+.wt-syncn__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+}
+.wt-syncn__words {
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+.wt-syncn__words b {
+  font-weight: 600;
+}
+.wt-syncn__acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
 }
 </style>
