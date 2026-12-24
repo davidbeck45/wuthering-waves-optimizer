@@ -303,7 +303,7 @@
       <!-- the crit question -->
       <section class="rounded-box border border-base-300 bg-base-100 p-3 text-sm" data-test-tdx-crit>
         <h3 class="font-semibold">Is locking Crit Rate and Crit DMG always right?</h3>
-        <p class="mt-1 opacity-80">Locking two lines costs the same one Transducer as locking none, so the two lines worth most on that resonator are the ones to lock. That is usually the crit pair, and sometimes a high ATK % or a damage bonus beside one of them.</p>
+        <p class="mt-1 opacity-80">Locking two lines costs the same one Transducer as locking none, so the two lines worth most on that resonator are the ones to lock. That is usually the crit pair, and sometimes a high ATK% or a damage bonus beside one of them.</p>
         <p v-if="!crit.both.echoes" class="mt-2 opacity-80">{{ running ? "Waiting for echoes to be read…" : "No echo under these filters has both crit lines and a one-Transducer plan worth taking." }}</p>
         <template v-else>
           <p class="mt-2" data-test-tdx-crit-summary>
