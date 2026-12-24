@@ -309,7 +309,7 @@ watch(
   { flush: "sync" },
 );
 
-// the Filters panels of /inventory and (on a phone) /teams start folded until the player toggles them (inventoryPager.ts)
+// the Filters panels of /inventory (echoes and presets) and (on a phone) /teams start folded until the player toggles them (inventoryPager.ts)
 watch(
   () => route.path,
   (path) => {

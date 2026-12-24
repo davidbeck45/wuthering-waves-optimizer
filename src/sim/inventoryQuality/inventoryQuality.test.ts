@@ -226,14 +226,14 @@ describe("The plus sort and the Feed candidates filter", () => {
 });
 
 describe("The bar's status line", () => {
-  const base = { echoes: 258, builds: 23, judging: false, progress: null, error: null, judged: { keep: 128, spare: 59, feed: 71 }, rateable: 247, rated: 247 };
+  const base = { echoes: 258, builds: 23, judging: false, progress: null, error: null, judged: { equip: 28, keep: 100, spare: 59, feed: 71 }, rateable: 247, rated: 247 };
 
   it("walks through judging, rating and done", () => {
     expect(barStatus({ ...base, judging: true, judged: null, progress: 0.42 })).toEqual({ kind: "judging", text: "Echo Lab is judging 258 echoes on your 23 builds… 42%" });
-    expect(barStatus({ ...base, rated: 60 })).toEqual({ kind: "rating", text: "128 keep · 59 spare · 71 feed. Rating rolls: 60 of 247…" });
+    expect(barStatus({ ...base, rated: 60 })).toEqual({ kind: "rating", text: "28 to equip · 100 keep · 59 spare · 71 feed. Rating rolls: 60 of 247…" });
     // a sort by roll waits for every roll before it reorders, and says so
-    expect(barStatus({ ...base, rated: 60, rollSort: true }).text).toBe("128 keep · 59 spare · 71 feed. Rating rolls: 60 of 247… The order updates when every roll is in.");
-    expect(barStatus(base)).toEqual({ kind: "done", text: "128 keep · 59 spare · 71 feed.", hint: "Press an echo's chip for why." });
+    expect(barStatus({ ...base, rated: 60, rollSort: true }).text).toBe("28 to equip · 100 keep · 59 spare · 71 feed. Rating rolls: 60 of 247… The order updates when every roll is in.");
+    expect(barStatus(base)).toEqual({ kind: "done", text: "28 to equip · 100 keep · 59 spare · 71 feed.", hint: "Press an echo's chip for why." });
   });
 
   it("says when the chips show the last verdicts, when there is nothing to judge against, and when it failed", () => {
@@ -241,7 +241,7 @@ describe("The bar's status line", () => {
     expect(barStatus({ ...base, builds: 0 }).kind).toBe("no-builds");
     expect(barStatus({ ...base, echoes: 0 }).kind).toBe("empty");
     expect(barStatus({ ...base, error: "worker crashed" })).toEqual({ kind: "error", text: "Echo Lab stopped: worker crashed" });
-    expect(barStatus({ ...base, rated: 96, ratingFailed: true })).toEqual({ kind: "error", text: "128 keep · 59 spare · 71 feed. Echo Lab could not rate every roll (96 of 247 done)." });
+    expect(barStatus({ ...base, rated: 96, ratingFailed: true })).toEqual({ kind: "error", text: "28 to equip · 100 keep · 59 spare · 71 feed. Echo Lab could not rate every roll (96 of 247 done)." });
   });
 });
 

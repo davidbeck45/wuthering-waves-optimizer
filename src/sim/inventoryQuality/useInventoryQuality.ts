@@ -6,7 +6,7 @@ import { computed, effectScope, reactive, ref, shallowRef, watch, type EffectSco
 import { getEchoSetLabelByType } from "../../echoes/stats";
 import { useInventoryStore } from "../../stores/inventory";
 import type { EchoVerdict, LabCharacterSummary } from "../echoLab/bestOwner";
-import { qualityTarget } from "../echoLab/echoLabView";
+import { isBlank, qualityTarget } from "../echoLab/echoLabView";
 import type { RollRatingItem } from "../echoLab/rollRatings";
 import { useEchoLab } from "../echoLab/useEchoLab";
 import { onAccountAdopted } from "../storage/crossTabSync";
@@ -94,7 +94,8 @@ function buildShared(scope: EffectScope): Shared {
   const lab = useEchoLab();
   const inventoryStore = useInventoryStore() as unknown as { echoes: any[]; equipped: Record<string, unknown> };
 
-  const liveVerdicts = computed(() => new Map((lab.pass.value?.bestOwner.echoes ?? []).map((r) => [r.echoId, r])));
+  // without the inventory's empty entries, as on Echo Lab: the two pages count the same echoes
+  const liveVerdicts = computed(() => new Map((lab.pass.value?.bestOwner.echoes ?? []).filter((r) => !isBlank(r)).map((r) => [r.echoId, r])));
   const liveCharacters = computed(() => new Map((lab.pass.value?.bestOwner.characters ?? []).map((c) => [c.id, c])));
   const judged = computed(() => !!lab.pass.value && !lab.passStatus.running && liveCharacters.value.size > 0);
   const unavailable = computed(

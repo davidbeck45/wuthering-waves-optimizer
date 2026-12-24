@@ -21,14 +21,14 @@
           <span class="badge badge-sm" :class="q.view.feedOnly ? 'badge-neutral' : 'badge-warning'" data-test-inventory-quality-feed-count>{{ counts ? counts.feed : "…" }}</span>
         </button>
       </div>
-      <p class="iq-bar__intro">Keep, spare or feed each echo, and how well its substats rolled.</p>
+      <p class="iq-bar__intro">Equip, keep, spare or feed each echo, and how well its substats rolled.</p>
       <p class="iq-bar__status" :data-state="status.kind" data-test-inventory-quality-status>
         <span v-if="status.kind === 'judging' || status.kind === 'rating'" class="loading loading-spinner loading-xs shrink-0" aria-hidden="true"></span>
         <span>{{ status.text }}<span v-if="status.hint" class="iq-bar__hint">{{ ` ${status.hint}` }}</span></span>
         <button v-if="status.kind === 'error'" type="button" class="link link-primary" data-test-inventory-quality-retry @click="retry">{{ TRY_AGAIN }}</button>
       </p>
       <EchoLabPopover id="inventory-quality" label="Echo Lab in your inventory">
-        <p><b>Keep</b>: a build gains from it, someone wears it, or it is worth levelling. <b>Spare</b>: nobody needs it now, but it is close to what a build wears or has good substats. <b>Feed</b>: no build you have gains from it.</p>
+        <p><b>Equip</b>: a build gets stronger with it. <b>Keep</b>: someone wears it, or it is worth levelling. <b>Spare</b>: nobody needs it now, but it is close to what a build wears or has good substats. <b>Feed</b>: no build you have gains from it.</p>
         <p><b>Top 4% roll</b>: only 4 in 100 echoes of its kind (same set, cost and main stat, as many substat lines rolled at random) do more damage on its owner's best rotation. <b>at +15</b>: still being tuned, so compared with +15 echoes.</p>
         <p class="opacity-80">A quick estimate, priced by the calculator with this echo in the slot. Echo Lab's detail scores every outcome; once you have opened an echo there, its chip shows that exact figure. The two usually agree within 2 points.</p>
         <p class="opacity-80"><b>Feed candidates</b>, then tick an echo, <b>Select all</b> and <b>Mark trash</b>: every candidate is marked as trash in one go. Check the list first.</p>
@@ -37,7 +37,7 @@
       <RouterLink to="/echo-lab" class="iq-bar__link" data-test-inventory-quality-open-lab>Open Echo Lab ›</RouterLink>
     </div>
     <p v-if="added" class="iq-bar__added" role="status" data-test-inventory-quality-added>
-      <span class="el-chip" :class="`el-chip--${added.verdict}`">{{ VERDICT_LABEL[added.verdict] }}</span>
+      <span class="el-chip" :class="`el-chip--${added.verdict}`">{{ verdictWord(added) }}</span>
       <span><b>{{ echoName(added.echo) }}</b>, just added: {{ addedText }}</span>
       <RouterLink :to="{ path: '/echo-lab', query: { echo: added.echoId } }" class="iq-bar__link">Why ›</RouterLink>
     </p>
@@ -55,7 +55,7 @@ import { computed, onBeforeUnmount, onMounted } from "vue";
 import { TRY_AGAIN } from "../display/terms";
 import { useInventoryStore } from "../../stores/inventory";
 import { rowsNotAdded } from "../echoScan/batchSession";
-import { VERDICT_LABEL, characterName, echoName, reasonText, signedPct } from "../echoLab/echoLabView";
+import { characterName, echoName, reasonText, showsVerdict, signedPct, verdictWord } from "../echoLab/echoLabView";
 import EchoLabPopover from "../echoLab/EchoLabPopover.vue";
 import { INVENTORY_SORTS, VERDICT_SORTS, barStatus, isInventorySort } from "./inventoryQuality";
 import { setFeedOnly, setInventorySort, useInventoryQuality } from "./useInventoryQuality";
@@ -65,11 +65,11 @@ import "./inventoryQuality.css";
 
 const q = useInventoryQuality();
 const echoCount = computed(() => q.lab.echoCount.value);
-/** keep / spare / feed: the current pass's, or the last one's while Echo Lab judges again (the filter keeps working) */
+/** equip / keep / spare / feed: the current pass's, or the last one's while Echo Lab judges again (the filter keeps working) */
 const counts = computed(() => {
   if (!q.judged.value && !q.stale.value) return null;
-  const c = { keep: 0, spare: 0, feed: 0 };
-  for (const row of q.verdicts.value.values()) c[row.verdict] += 1;
+  const c = { equip: 0, keep: 0, spare: 0, feed: 0 };
+  for (const row of q.verdicts.value.values()) c[showsVerdict(row, "upgrade") ? "equip" : row.verdict] += 1;
   return c;
 });
 

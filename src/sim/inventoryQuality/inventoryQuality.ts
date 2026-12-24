@@ -1,11 +1,11 @@
-// Wuthering Tools+ — Echo Lab inside Ryan's echo inventory: the view model of the small chip on every echo (its Keep /
-// Spare / Feed verdict and, once it has substat lines, how lucky its roll is), the plus sort ("Best rolls first",
+// Wuthering Tools+ — Echo Lab inside Ryan's echo inventory: the view model of the small chip on every echo (its Equip /
+// Keep / Spare / Feed verdict and, once it has substat lines, how lucky its roll is), the plus sort ("Best rolls first",
 // "Feed first") and the "Feed candidates" filter. Pure (no Vue, no stores): the verdicts come from the Echo Lab pass
 // (bestOwner.ts), the ratings from rollRatings.ts (quick) or rollQuality.ts (exact, when Echo Lab's detail ran it).
 import type { EchoVerdict, EchoVerdictKind } from "../echoLab/bestOwner";
 import { getEchoCritValue, type EchoSubStatsSource } from "../../echoes/stats";
 import { wearsNow } from "../echoLab/core";
-import { VERDICT_LABEL, characterName, ratingOf, reasonText, savedBuildNote, slotLabel } from "../echoLab/echoLabView";
+import { characterName, ratingOf, reasonText, savedBuildNote, slotLabel, verdictWord } from "../echoLab/echoLabView";
 
 export type InventorySort = "default" | "best-rolls" | "feed-first" | "crit-value" | "newest" | "set" | "cost";
 
@@ -69,7 +69,7 @@ export type ChipState =
 export interface QualityChip {
   state: ChipState;
   verdict: EchoVerdictKind | null;
-  /** "Keep" / "Spare" / "Feed" */
+  /** "Equip" / "Keep" / "Spare" / "Feed" */
   verdictLabel: string;
   /** why, in words: "Worn", "Upgrade for 2", "No gain anywhere" … */
   reason: string;
@@ -107,7 +107,7 @@ export function chipFor(input: {
   if (!row) return judged ? NO_CHIP : LOADING_CHIP;
   if (!judged && !stale) return LOADING_CHIP;
   if (!row.echo || !row.cost || !row.main) return NO_CHIP;
-  const verdictLabel = VERDICT_LABEL[row.verdict];
+  const verdictLabel = verdictWord(row);
   const reason = reasonText(row);
   const roll = rating ? { text: rollText(rating.percentile, rating.lines), tone: rollTone(rating.percentile), exact: rating.exact } : null;
   const rollPending = rateable && rating === undefined && !stale;
@@ -247,7 +247,7 @@ export function barStatus(input: {
   /** 0-1 of the pass, null when unknown */
   progress: number | null;
   error: string | null;
-  judged: { keep: number; spare: number; feed: number } | null;
+  judged: { equip: number; keep: number; spare: number; feed: number } | null;
   /** levelled echoes with a build to rate them on, and how many are rated */
   rateable: number;
   rated: number;
@@ -265,7 +265,7 @@ export function barStatus(input: {
     if (stale) return { kind: "judging", text: `Your echoes changed: Echo Lab is judging them again…${pct} The chips show the last verdicts meanwhile.` };
     return { kind: "judging", text: `Echo Lab is judging ${echoes} echoes on your ${builds} build${builds === 1 ? "" : "s"}…${pct}` };
   }
-  const counts = `${judged.keep} keep · ${judged.spare} spare · ${judged.feed} feed`;
+  const counts = `${judged.equip} to equip · ${judged.keep} keep · ${judged.spare} spare · ${judged.feed} feed`;
   if (rated < rateable && input.ratingFailed) return { kind: "error", text: `${counts}. Echo Lab could not rate every roll (${rated} of ${rateable} done).` };
   if (rated < rateable) return { kind: "rating", text: `${counts}. Rating rolls: ${rated} of ${rateable}…${input.rollSort ? " The order updates when every roll is in." : ""}` };
   return { kind: "done", text: `${counts}.`, hint: "Press an echo's chip for why." };

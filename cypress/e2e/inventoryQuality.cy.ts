@@ -102,7 +102,7 @@ describe("Echo Lab in the inventory", () => {
     cy.get("[data-test-inventory-echo-tile] [data-test-inventory-quality-chip]").should("have.length", 20);
     cy.get("[data-test-inventory-quality-chip]").each(($chip) => expect($chip.attr("data-verdict")).to.match(/^(keep|spare|feed)$/));
     cy.get("[data-test-inventory-quality-roll]").first().invoke("text").should("match", /^(Top|Bottom) \d+% roll/);
-    cy.get("[data-test-inventory-quality-status]").invoke("text").should("match", /\d+ keep · \d+ spare · \d+ feed\./);
+    cy.get("[data-test-inventory-quality-status]").invoke("text").should("match", /\d+ to equip · \d+ keep · \d+ spare · \d+ feed\./);
 
     // Best rolls first: page 1 runs from the luckiest roll down
     tileIds().then((before) => {
@@ -166,7 +166,7 @@ describe("Echo Lab in the inventory", () => {
       .then(($chip) => {
         const id = $chip.attr("data-test-inventory-quality-chip")!;
         expect($chip.attr("data-exact")).to.eq("false");
-        expect($chip.attr("aria-label")).to.match(/^Echo Lab: (Keep|Spare|Feed), (Top|Bottom) \d+% roll.*Open in Echo Lab$/);
+        expect($chip.attr("aria-label")).to.match(/^Echo Lab: (Equip|Keep|Spare|Feed), (Top|Bottom) \d+% roll.*Open in Echo Lab$/);
         cy.wrap($chip).click();
         cy.location("pathname").should("eq", "/echo-lab");
         cy.location("search").should("eq", `?echo=${id}`);

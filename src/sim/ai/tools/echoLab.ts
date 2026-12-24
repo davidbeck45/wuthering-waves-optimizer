@@ -47,7 +47,7 @@ export const echoLabTool = defineTool<{ show: Show; character?: string }>({
   name: "echo_lab",
   description:
     "The /echo-lab page: every echo in the inventory judged by the app's engine on each character's best rotation (the ranking " +
-    "enemy, Lv 100 / 20 % RES). keep = an upgrade for someone (exact damage gain, slot and the echo it replaces), worn, held " +
+    "enemy, Lv 100 / 20 % RES). keep = an upgrade for someone (the site says Equip on these; exact damage gain, slot and the echo it replaces), worn, held " +
     "by a saved build that is not worn now (heldBySavedBuilds names the build and whose it is), or worth " +
     "tuning; spare = no upgrade but within 2 % of its best owner's echo, a gamble to tune, or good substats nobody can slot; " +
     "feed = the rest: no build gains from it, nobody wears it and no saved build holds it. Swap rules: a swap keeps every set bonus and Healing Bonus and loses at most one ER roll. show feed gives " +
@@ -55,7 +55,7 @@ export const echoLabTool = defineTool<{ show: Show; character?: string }>({
     "echoes; reroll gives Transducer advice for one character's equipped five-line echoes (lock or re-roll each line, the " +
     "chance a re-roll improves it, expected gain) and which echo to re-roll first. character narrows keep / spare to " +
     "upgrades for that character and is required for reroll. Damage gains are % of that character's rotation damage; tuning " +
-    "costs are approximate; a Transducer try costs 1 with up to two lines kept, 2 with three, 3 with four (the game's rule).",
+    "costs are approximate; a Transducer try costs 1 with up to two lines locked, 2 with three, 3 with four (the game's rule).",
   input_schema: {
     type: "object",
     properties: {
@@ -103,7 +103,7 @@ export const echoLabTool = defineTool<{ show: Show; character?: string }>({
             : "keep as is",
         })),
         notSoon: lab.slots.filter((s) => s && s.lines.length < 5).map((s) => `slot ${s!.slot + 1}: not fully tuned yet`),
-        notes: ["Gains are % of the character's rotation damage. A try costs 1 Transducer with up to two lines kept, 2 with three, 3 with four (the game's rule since version 3.1); every way to keep lines was compared. Energy Regen lines are always kept here: this tool reads no Energy Regen needs (the Echo Lab page reads them from the saved teams and the teams marked as played)."],
+        notes: ["Gains are % of the character's rotation damage. A try costs 1 Transducer with up to two lines locked, 2 with three, 3 with four (the game's rule since version 3.1); every way to lock lines was compared. Energy Regen lines are always locked here: this tool reads no Energy Regen needs (the Echo Lab page reads them from the saved teams and the teams marked as played)."],
         path: `/echo-lab?tab=reroll${characterLink}`,
         label: "Echo Lab re-roll",
       });

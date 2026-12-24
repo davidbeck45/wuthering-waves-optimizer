@@ -383,7 +383,7 @@ export async function transducerReport(exp: ExportFile, options: TransducerCliOp
   });
   return {
     export: exp.path,
-    rule: `A try costs ${DEFAULT_LOCK_COSTS[0]} Transducer with up to two lines kept, ${DEFAULT_LOCK_COSTS[3]} with three, ${DEFAULT_LOCK_COSTS[4]} with four (${LOCK_COST_NOTE}); you may keep the old lines, the Transducers are spent either way; only fully tuned 5-star echoes.`,
+    rule: `A try costs ${DEFAULT_LOCK_COSTS[0]} Transducer with up to two lines locked, ${DEFAULT_LOCK_COSTS[3]} with three, ${DEFAULT_LOCK_COSTS[4]} with four (${LOCK_COST_NOTE}); you may keep the old lines, the Transducers are spent either way; only fully tuned 5-star echoes.`,
     ms: Math.round(performance.now() - started),
     echoes: worn,
     leftOut,
@@ -481,7 +481,7 @@ export function printTransducers(r: TransducerReport, top = 25): void {
     console.log(`  re-roll  ${p.reroll.join(", ")}`);
     console.log(`  one try: ${chanceText(p.chanceToImprovePct)} chance to beat the lines it has · expected ${signed(p.expectedGainPct)} of ${first.resonator}'s rotation (${int(p.expectedDamage)} damage)`);
     console.log(`  ${goodTryText(p.goodTryPct)} · the best it can roll: ${signed(p.best.gainPct)} (${p.best.lines.join(", ")}${p.best.oneIn ? `; 1 try in ${int(p.best.oneIn)}` : ""})`);
-    console.log(`  with the same lines kept, keeping the best result: ${signed(p.after3TriesPct)} expected from 3 tries in all, ${signed(p.after5TriesPct)} from 5`);
+    console.log(`  with the same lines locked, keeping the best result: ${signed(p.after3TriesPct)} expected from 3 tries in all, ${signed(p.after5TriesPct)} from 5`);
   }
   console.log("");
   const shown = r.ranking.slice(0, top);

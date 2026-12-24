@@ -555,11 +555,11 @@ export function registerPlusCommands(program: Command): void {
     program
       .command("transducers")
       .description(
-        "Transducer ranking: which equipped echo your next Transducer should go into, which lines to keep and what a try is expected to gain, over every set-up damage dealer (the Echo Lab's Transducers tab, headless). Every way to lock each echo is compared; Energy Regen a saved team needs is never re-rolled (Wuthering Tools+)",
+        "Transducer ranking: which equipped echo your next Transducer should go into, which lines to lock and what a try is expected to gain, over every set-up damage dealer (Echo Lab's Re-roll, headless). Every way to lock each echo is compared; Energy Regen a saved team needs is never re-rolled (Wuthering Tools+)",
       )
       .option("--resonator <name>", "only this resonator's echoes (a support too)")
-      .option("--cost <n>", "only plans that cost this many Transducers a try: 1 (up to two lines kept), 2 (three kept) or 3 (four kept)")
-      .option("--keep <n>", "only plans that keep this many lines: 0 to 4")
+      .option("--cost <n>", "only plans that cost this many Transducers a try: 1 (up to two lines locked), 2 (three locked) or 3 (four locked)")
+      .option("--keep <n>", "only plans that lock this many lines: 0 to 4")
       .option("--have <n>", "the Transducers you have: adds how to spend them (which echoes, which locks, how many tries each)")
       .option("--everyone", "also supports and characters the app has no role for (rated on their own damage only)")
       .option("--sort <order>", "damage (expected damage per rotation per Transducer, the default), percent (share of the resonator's own rotation per Transducer), chance (to improve) or gain (of one try)", "damage")

@@ -47,7 +47,7 @@ describe("the inventory's Echo Lab bar", () => {
     expect(view.find("[data-test-inventory-quality-added]").exists()).toBe(false);
     h.q.verdicts.value = new Map([...h.q.verdicts.value, ["new", row("new", {})]]);
     await nextTick();
-    expect(view.get("[data-test-inventory-quality-added]").text()).toMatch(/^Keep\s*Cruisewing, just added: best for Qiuyuan, \+11\.7% damage\./);
+    expect(view.get("[data-test-inventory-quality-added]").text()).toMatch(/^Equip\s*Cruisewing, just added: best for Qiuyuan, \+11\.7% damage\./);
   });
 
   it("says nothing about one echo when a whole account arrives", async () => {
