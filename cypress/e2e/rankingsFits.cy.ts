@@ -109,6 +109,19 @@ describe("Team rankings on a page the table is too wide for", () => {
       expect(at(".teamdpr").left, "and stands on the page").to.be.greaterThan(main.left);
     });
   };
+  /** a Weapon column stands open only over a row on screen that says something in it, and every row has a line of its own */
+  const nothingEmpty = (): void => {
+    cy.get(".skittle-root .tgrid").should(($g) => {
+      const view = $g.closest("main")[0]!.getBoundingClientRect(), rows = $g.find(".trow[data-team]").get();
+      $g.find(".thead > .c").each((i, head) => {
+        if (head.textContent !== "Weapon" || !head.getBoundingClientRect().width) return;
+        const said = rows.filter((r) => r.children[i]?.textContent && r.children[i]!.getBoundingClientRect().top < view.bottom);
+        expect(said.length, `rows on screen with a weapon in column ${i}`).to.be.greaterThan(0);
+      });
+      const top = (r: Element): number => r.querySelector(".teamdpr")!.getBoundingClientRect().top;
+      expect(top(rows[1]!), "the second team stands under the first").to.be.greaterThan(top(rows[0]!) + 10);
+    });
+  };
   const personal = (n: number): void => {
     cy.get(".skittle-root .tgrid .thead > .c").should(($c) => expect([...$c].filter((c) => c.textContent === "Personal").length, "Personal columns").to.eq(n));
   };
@@ -119,6 +132,19 @@ describe("Team rankings on a page the table is too wide for", () => {
       open();
       personal(0);
       onScreen();
+      nothingEmpty();
+      // the column folded away, the name says the weapon in it: Riley's row leaves the rank off such a name
+      cy.get(`${row} .c.option:not(:empty)`).first().should(($c) => {
+        expect($c.width(), "the Weapon column is shut").to.equal(0);
+        expect($c.prevAll(".name").first().attr("title"), "the name over it").to.equal(`With ${$c.text().trim()}`);
+      });
+      // a reload draws the list from what was solved before: the whole of it at once, where a first visit fills it
+      cy.reload();
+      cy.get(row, { timeout: 180000 }).should("have.length.greaterThan", 3);
+      cy.get(".skittle-root", { timeout: 180000 }).should("not.have.class", "wt-sofar");
+      personal(0);
+      onScreen();
+      nothingEmpty();
     }
     cy.viewport(1440, 900);
     personal(1);
@@ -148,10 +174,87 @@ describe("Team rankings on a page the table is too wide for", () => {
     personal(1);
     cy.get("[data-test-ai-open]:visible").first().click();
     cy.get("html").should("have.class", "wt-ai-docked");
-    personal(0);
     onScreen();
+    nothingEmpty();
     cy.get("[data-test-ai-close]").first().click();
     cy.get("html").should("not.have.class", "wt-ai-docked");
     personal(1);
+    onScreen();
+    nothingEmpty();
+  });
+
+  // a long list drawn from what was solved before: the column rule of the table before stayed on, two teams stood on one
+  // line, a row measured 0 px, so all 332 were drawn, and the weapons far below opened three empty Weapon columns: the
+  // damage ended at 1,102 px of 820 (rankings/controller.ts `ruledColumns`). Two more resonators with a weapon Riley names
+  it("after a reload with a long list, and beside the assistant, only the rows around the screen are drawn and the damage stays", () => {
+    cy.viewport(820, 1180);
+    cy.visit("/rankings#tc=mine&own=0", {
+      onBeforeLoad(win: Window) {
+        const stored = JSON.parse(configOptimizer.data.character);
+        for (const [name, weapon] of [["Cartethyia", "RedSpring"], ["Phoebe", "Stringmaster"], ["Cantarella", "Stringmaster"]] as const) {
+          const worn = (stored.characters[name] ??= { echoes: { 0: {}, 1: {}, 2: {}, 3: {}, 4: {} }, mainEcho: { echo: null, rank: 5 } });
+          worn.weapon = weapon;
+          worn.weapons = { ...(worn.weapons ?? {}), [weapon]: { refinement: "1" } };
+        }
+        win.localStorage.setItem("character", JSON.stringify(stored));
+        win.localStorage.setItem("inventory", configOptimizer.data.inventory);
+      },
+    });
+    const whole = (): void => {
+      cy.get(".skittle-root:not(.wt-sofar) #loading", { timeout: 300000 }).should("have.attr", "hidden");
+      cy.get("#teamCount", { timeout: 60000 }).should(($c) => expect(parseInt($c.text()), "teams listed").to.be.greaterThan(200));
+      cy.get(row).should("have.length.within", 20, 150);
+      onScreen();
+      nothingEmpty();
+    };
+    whole();
+    cy.reload();
+    whole();
+    cy.viewport(1440, 900);
+    whole();
+    cy.get("[data-test-ai-open]:visible").first().click();
+    cy.get("html").should("have.class", "wt-ai-docked");
+    whole();
+  });
+
+  // his scroll window keeps about a hundred rows; the whole list was drawn when the columns changed under a rule written
+  // for the table before (rankings/controller.ts `ruledColumns`), two teams to a line, a weapon far below among them
+  it("a column that opens or shuts draws the rows around the screen, not the whole list", () => {
+    cy.viewport(820, 1180);
+    cy.visit("/rankings#tc=s6r5");
+    cy.get(row, { timeout: 180000 }).should("have.length.greaterThan", 30);
+    const some = (): void => {
+      cy.get(row).should("have.length.lessThan", 150);
+      cy.get("#teamCount").should(($c) => expect(parseInt($c.text()), "teams listed").to.be.greaterThan(200));
+      nothingEmpty();
+    };
+    some();
+    for (const n of [1, 0]) {
+      cy.get('.skittle-root .tgrid .slothead[data-slot="2"]').click();
+      personal(n);
+      some();
+      onScreen();
+    }
+  });
+
+  // batch 36: the widths of the hidden table's columns were written on a phone too, moved with every list, and each change
+  // sent a `resize` after which Riley's table was laid out once more: a second of a slow phone at every press
+  it("on a phone, My account and Riley's tiers change places without measuring the hidden table again", () => {
+    cy.viewport(412, 915);
+    open();
+    const listed = (): void => {
+      cy.get(".skittle-root:not(.wt-sofar) #loading", { timeout: 180000 }).should("have.attr", "hidden");
+      cy.get("[data-test-rankings-card]", { timeout: 60000 }).should("have.length.greaterThan", 3);
+    };
+    listed();
+    const heard = { n: 0 };
+    cy.window().then((win) => win.addEventListener("resize", () => (heard.n += 1)));
+    cy.get("[data-test-rankings-riley]").click();
+    cy.location("hash", { timeout: 60000 }).should("not.include", "tc=mine");
+    listed();
+    cy.get("[data-test-rankings-mine]").click();
+    cy.location("hash", { timeout: 60000 }).should("include", "tc=mine");
+    listed();
+    cy.wrap(heard).should("deep.equal", { n: 0 });
   });
 });

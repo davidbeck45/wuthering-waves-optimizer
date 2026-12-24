@@ -1,7 +1,7 @@
 // Wuthering Tools+: what Riley's team table gives up on a page it is too wide for (tableFit.ts). The widths are the ones
 // measured on the account view: 194 px a name, 83 a Personal column, 143 the damage, 66 the share, 79 the way in, 37 the pin.
 import { describe, expect, it } from "vitest";
-import { ARROW_PX, fitTable, fitsAgain, type Head } from "./tableFit";
+import { ARROW_PX, fitTable, fitsAgain, wordsShut, type Head } from "./tableFit";
 
 const slot = (...behind: Head[]): Head[] => [{ kind: "name", width: 194 }, { kind: "gear", width: 0 }, ...behind];
 const personal: Head = { kind: "personal", width: 83 };
@@ -52,6 +52,14 @@ describe("the team table on a narrow page", () => {
     const brief = (...behind: Head[]): Head[] => [{ kind: "name", width: 110 }, ...behind];
     const heads = [...brief(), ...brief(), ...brief({ kind: "gear", width: 220 }), ...end];
     expect(fitTable(heads, at(768)).name).toBe(115);
+  });
+
+  it("folds the Weapon columns nobody asked for as soon as the table is too wide with them, and only those", () => {
+    const word: Head = { kind: "gear", width: 139, word: true };
+    expect(wordsShut([...slot(word), ...slot(), ...slot(), ...end], 1328)).toBe(false);
+    expect(wordsShut([...slot(word), ...slot(), ...slot(), ...end], 912)).toBe(true);
+    // a compare's own column is not theirs to fold, however wide the table is
+    expect(wordsShut([...slot({ kind: "gear", width: 139 }), ...slot(), ...slot(), ...end], 912)).toBe(false);
   });
 
   it("puts the columns back once there is room for what stood", () => {

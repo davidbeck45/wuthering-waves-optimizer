@@ -51,7 +51,7 @@ import { writeText } from "../ui/liveText";
 import { importForPage, takeOffPage } from "./pageImports";
 import { appKeyOf } from "./rileyNames";
 import { soFarScheduler, type SoFarScheduler } from "./soFar";
-import { fitTable, fitsAgain, type Head, type HeadKind } from "./tableFit";
+import { fitTable, fitsAgain, wordsShut, type Head, type HeadKind } from "./tableFit";
 import { tabRingStep } from "./tabEscape";
 import { dropUnreleasedTeams, isUnreleasedTeam, listTeams, readShowUnreleased, registerAccount, unreleasedNames, withUnreleasedOwned, writeShowUnreleased } from "./unreleased";
 /** The team keys of his list that field a resonator the app lacks (unreleased.ts): no row, no team page, unless the
@@ -450,7 +450,7 @@ function mountImportControls(key: string): void {
     box = document.createElement("div");
     box.className = "wt-import";
     box.innerHTML = `
-      <label class="wt-import__opt" title="also save each member's rotation to that character"><input type="checkbox" data-test-rankings-import-rotations checked> <span class="wt-import__long">also save each member's rotation</span><span class="wt-import__short">+ rotations</span></label>
+      <label class="wt-import__opt" title="also save each member's rotation to that character"><input type="checkbox" data-test-rankings-import-rotations checked> <span class="wt-import__long">also save each member's rotation</span><span class="wt-import__short">Save rotations too</span></label>
       <button type="button" class="btn btn-primary btn-xs" title="${IMPORT_TITLE}" data-test-rankings-import-team>${IMPORT_LABEL}</button>`;
     topbar.appendChild(box);
     box.querySelector("button")!.addEventListener("click", async () => {
@@ -521,6 +521,7 @@ function mountMemberStrip(topbar: HTMLElement, key: string, box: HTMLElement, lo
   const members = run.members.map((m, j) => cardMemberOf(m, run.combo[j]!, j, run.members.length, rankShown(run, j), run));
   const playable = !locked && notInApp(members.map((m) => m.appKey)).length === 0;
   rankingsDetail.value = { key, members: mainFirst(members), mine: M.filters.cost === "mine", playable };
+  if (host.hasAttribute("aria-label")) nameStrip(); // named for a team a key opened before this one (focusTeam)
 }
 /** The two solver questions behind his table's `rankToken` beyond the weapon itself: the member's rank is a
  *  compared axis on the row (`compares(m, filters, "refines", combo)`), or that weapon's ranks are shown at
@@ -1020,13 +1021,25 @@ function wordsPass(): void {
  *  its pin are plain divs, so a keyboard never reached them and a screen reader heard no names (rankings-01). Each is
  *  made a focusable button or link with a name; `onTableKey` turns Enter and Space into his own click. Rows drawn as
  *  placeholders (`.tghost`, aria-hidden) are left alone. No `role="tab"` here: see radioTabs.ts. */
+/** Whose row a control stands in, the main DPS (his Slot 1, the last) first and each as the row names them: 59 links read
+ *  "View rotation". Read once a row, he makes new ones at every draw. */
+const teamNames = new WeakMap<Element, string>();
+function teamOf(el: HTMLElement): string {
+  const row = el.parentElement!;
+  let names = teamNames.get(row);
+  if (names === undefined) {
+    names = [...row.children].filter((c) => c.classList.contains("name")).map((c) => c.textContent!.trim()).reverse().join(", ");
+    teamNames.set(row, names);
+  }
+  return names;
+}
 const KEY_TARGETS: [selector: string, role: string, name: ((el: HTMLElement) => string) | null][] = [
   [".tgrid .thead .slothead", "button", null],
   [".tgrid .thead .dprhead", "button", null],
   [".tgrid .thead .huehead", "button", null],
-  [".tgrid .trow:not(.thead):not(.tghost) .c.gotodetail", "link", () => "View rotation"],
-  [".tgrid .trow:not(.thead):not(.tghost) .c.baseline[data-team]", "button", (el) => `Measure every team against this one (${el.textContent?.trim() ?? ""} of the top)`],
-  [".tgrid .trow:not(.thead):not(.tghost) .c.pin", "button", (el) => (el.classList.contains("on") ? "Unpin this team" : "Pin this team")],
+  [".tgrid .trow:not(.thead):not(.tghost) .c.gotodetail", "link", (el) => `Rotation: ${teamOf(el)}`],
+  [".tgrid .trow:not(.thead):not(.tghost) .c.baseline[data-team]", "button", (el) => `Measure every team against ${teamOf(el)} (${el.textContent?.trim() ?? ""} of the top)`],
+  [".tgrid .trow:not(.thead):not(.tghost) .c.pin", "button", (el) => `${el.classList.contains("on") ? "Unpin" : "Pin"} ${teamOf(el)}`],
 ];
 function keyboardPass(): void {
   for (const [selector, role, name] of KEY_TARGETS) {
@@ -1163,40 +1176,108 @@ const dropKeyRefocus = (): void => { keyRefocus = null; keyPlace = null; byKeybo
 
 /** His table opens the Weapon column in all three slots, and one nobody on screen has a value in still takes its
  *  heading's width: 418 px on the plain list, 279 px beside one resonator's weapon compare, which put the damage and the
- *  way into a team off a 1440 px window. A column folds to no width until a drawn row has something in it, and then
- *  stays open for that list: folding it again as the row scrolls away would move the table twice. One rule by position
- *  rather than a class on every cell, so scrolling his table costs next to nothing. */
+ *  way into a team off a 1440 px window. A column folds to no width until it has something to say, and then stays open for
+ *  that list: folding it again as the row scrolls away would move the table twice. It has: a compare the reader asked for,
+ *  or, on a row they can see, a weapon that is not the resonator's usual one, while the page has room for it (`noRoom`).
+ *  One rule by position rather than a class on every cell, so scrolling his table costs next to nothing. */
 let foldStyle: HTMLStyleElement | null = null;
-let filled: { rows: unknown; columns: Set<number> } | null = null;
+/** the columns open for `rows`, each by its place among the gear columns: a Personal column that opens or shuts moves no
+ *  other one's place there */
+let filled: { rows: unknown; asked: Set<number>; seen: Set<number> } | null = null;
+/** the list and the page's width no such weapon has room on: none opens there (fitPass) */
+let noRoom: { serial: number; wide: number } | null = null;
+/** the gear columns open for a weapon alone, by their place in the table */
+let unasked = new Set<number>();
+/** how many columns the rule was written for. His table with another number of them must not be drawn under it: his cells
+ *  fell into the wrong tracks, two teams to a line, his scroll window measured a row 0 px high and drew the whole list */
+let ruledColumns = 0;
+function dropColumnRule(): void {
+  if (foldStyle) foldStyle.textContent = "";
+  ruledColumns = 0;
+}
+/** Whether the reader asked for this cell's column: every gear column but Weapon opens for a compare alone, and a weapon
+ *  is compared for its resonator (whole, or at one sequence or rank). */
+function askedFor(cell: HTMLElement): boolean {
+  if (cell.dataset.kind !== "weapon") return true;
+  const f = mods!.model.filters, who = cell.dataset.resonator;
+  return f.weapons.includes(who) || f.refines.includes(who) || f.scoped.some((c: { resonator: string }) => c.resonator === who);
+}
+const tracksOf = (grid: HTMLElement): string[] => grid.style.gridTemplateColumns.split(" ");
 function weaponPass(): void {
   const grid = app.querySelector<HTMLElement>(".tgrid");
   if (!grid || !root || renderedKey) return;
   const drawn = [...grid.querySelectorAll(".trow[data-team]")];
   if (!drawn.length) return;
   const rows = mods!.model.visibleRows;
-  if (filled?.rows !== rows) filled = { rows, columns: new Set() };
-  const { columns } = filled!;
+  if (filled?.rows !== rows) filled = { rows, asked: new Set(), seen: new Set() };
+  const { asked, seen } = filled!;
   const gear = [...drawn[0]!.children].flatMap((c, i) => (c.matches(".option, .slotcompare") ? [i] : []));
-  for (const i of gear) {
-    if (!columns.has(i) && drawn.some((row) => row.children[i]?.textContent)) columns.add(i);
-  }
-  const empty = gear.filter((i) => !columns.has(i));
+  let view: DOMRect | null = null;
+  gear.forEach((at, n) => {
+    if (asked.has(n)) return;
+    for (const row of drawn) {
+      const cell = row.children[at] as HTMLElement | undefined;
+      if (!cell?.textContent) continue;
+      if (askedFor(cell)) { asked.add(n); return; }
+      if (seen.has(n) || noRoom) continue;
+      view ??= grid.closest("main")!.getBoundingClientRect();
+      const { top, bottom } = cell.getBoundingClientRect();
+      if (top < view.bottom && bottom > view.top) seen.add(n);
+    }
+  });
+  const open = (n: number): boolean => asked.has(n) || (!noRoom && seen.has(n));
+  unasked = new Set(gear.filter((_, n) => open(n) && !asked.has(n)));
+  const empty = gear.filter((_, n) => !open(n));
   root.classList.toggle("wt-noweapons", empty.length === gear.length);
+  // his row leaves the rank off a name whose weapon stands in that column: with the column shut, "Lily" was all the row said
+  for (const at of empty) {
+    for (const row of drawn) {
+      const worn = row.children[at]?.textContent?.trim();
+      if (!worn) continue;
+      let name = at;
+      while (name > 0 && !row.children[name]!.classList.contains("name")) name -= 1;
+      (row.children[name] as HTMLElement).title = `With ${worn}`;
+    }
+  }
   let css = empty.length
     ? `.skittle-root:not(.wt-riley-pages):not(.wt-detail) .tgrid .trow>.c:is(${empty.map((i) => `:nth-child(${i + 1})`).join(",")}){width:0;min-width:0;padding-inline:0;overflow:hidden;font-size:0}`
     : "";
   // his Settings box above the table (`.stack`, between a phone and about 1,600 px): the name columns share what is left
   // of the page's width. His fitSide() measures the table with that class off, so it still finds the room beside it
-  const tracks = grid.style.gridTemplateColumns.split(" ");
+  const tracks = tracksOf(grid);
   const heads = [...(grid.querySelector(".trow.thead")?.children ?? [])];
   if (tracks.length !== heads.length) return; // a table half drawn
-  const wide = tracks.map((t, i) => (heads[i]!.classList.contains("slothead") ? nameTrack : t)).join(" ");
-  css += `@media (min-width:768px){.skittle-root:not(.wt-riley-pages) .tclayout.stack .tgrid{grid-template-columns:${wide} !important}}`;
+  // a phone has the cards in the table's place: the widths move with every list, and each change had his fitSide() lay out
+  // the hidden table once more, a second of a slow phone at every press on "My account" / "Riley's tiers"
+  const phone = !!phoneMedia?.matches;
+  if (!phone) {
+    const wide = tracks.map((t, i) => (heads[i]!.classList.contains("slothead") ? nameTrack : t)).join(" ");
+    css += `@media (min-width:768px){.skittle-root:not(.wt-riley-pages) .tclayout.stack .tgrid{grid-template-columns:${wide} !important}}`;
+  }
   foldStyle ??= document.head.appendChild(Object.assign(document.createElement("style"), { id: "wt-table-columns" }));
+  ruledColumns = phone ? 0 : tracks.length;
   if (foldStyle.textContent === css) return;
   foldStyle.textContent = css;
   // his fitSide() measures the table again
-  queueMicrotask(() => window.dispatchEvent(new Event("resize")));
+  if (!phone) queueMicrotask(() => window.dispatchEvent(new Event("resize")));
+}
+let drawnMine = false;
+/** His table, drawn. Where a filter or a compare gave it other columns than the rule in place was written for, once more
+ *  without that rule, from the same place in the list. */
+function drawTable(): void {
+  const { table, model } = mods!;
+  const top: number = app.querySelector(".tgrid") ? (app.querySelector("main")?.scrollTop ?? 0) : (table.tableScrollTop ?? 0);
+  // My account opens its Personal columns, a tier has none: known before the draw, so the switch draws once, not twice
+  const mine = model.filters.cost === "mine";
+  if (drawnMine !== mine) dropColumnRule();
+  drawnMine = mine;
+  table.renderComparison();
+  const grid = app.querySelector<HTMLElement>(".tgrid");
+  if (!ruledColumns || !grid || tracksOf(grid).length === ruledColumns) return;
+  dropColumnRule();
+  table.renderComparison();
+  const main = app.querySelector("main");
+  if (main && main.scrollTop !== top) main.scrollTop = top;
 }
 
 /** The table on a page it is too wide for (tableFit.ts, batch 36): the Personal columns it opened itself shut, the way into
@@ -1208,13 +1289,18 @@ let nameTrack = ANY_WIDTH;
 let slotsHeld = false;
 /** the reader compares someone's gear or sequences: a compare is read by the Personal figure beside it */
 const comparing = (): boolean => ["weapons", "echoes", "mainstats", "substats", "sequences", "refines"].some((axis) => (mods!.model.filters[axis] as unknown[] | undefined)?.length);
-const onSlotPress = (e: MouseEvent): void => { slotsHeld ||= !!(e.target as Element | null)?.closest?.(".skittle-root .tgrid .slothead"); };
+const onSlotPress = (e: MouseEvent): void => {
+  if (!(e.target as Element | null)?.closest?.(".skittle-root .tgrid .slothead")) return;
+  slotsHeld = true;
+  dropColumnRule(); // his own handler draws the table next, with a column more or less
+};
 let fitKey = "";
 let fitRows: { rows: unknown; serial: number } = { rows: null, serial: 0 };
 let folded: { slots: number[]; stood: number } | null = null;
 const HEAD_KINDS: [string, HeadKind][] = [[".slothead", "name"], [".dprhead", "total"], [".huehead", "share"], [".pinhead", "pin"]];
 const HEAD_WORDS: Record<string, HeadKind> = { Personal: "personal", "": "way" };
-const headsOf = (grid: HTMLElement): Head[] => [...(grid.querySelector(".trow.thead")?.children ?? [])].map((el) => ({
+const headsOf = (grid: HTMLElement): Head[] => [...(grid.querySelector(".trow.thead")?.children ?? [])].map((el, i) => ({
+  ...(unasked.has(i) ? { word: true } : {}),
   kind: HEAD_KINDS.find(([sel]) => el.matches(sel))?.[1] ?? HEAD_WORDS[el.textContent?.trim() ?? ""] ?? "gear",
   width: el.getBoundingClientRect().width,
 }));
@@ -1229,6 +1315,7 @@ function giveUp(arrow: boolean, name: number | null, room = 0): void {
 /** His table drawn once more with other Personal columns; the caret stays in his search if it was there. */
 function redrawTable(): true {
   const caret = (document.activeElement as HTMLElement | null)?.id === "optionSearch";
+  dropColumnRule();
   mods!.table.renderComparison();
   const search = caret ? root!.querySelector<HTMLInputElement>("#optionSearch") : null;
   if (search && document.activeElement !== search) search.focus({ preventScroll: true });
@@ -1249,6 +1336,10 @@ function fitPass(): boolean {
   const stacked = !!grid.closest(".tclayout.stack");
   const keyNow = (): string => [main.clientWidth, stacked, open.join(), mods!.table.teamMode, fitRows.serial, foldStyle?.textContent].join("|");
   if (keyNow() === fitKey) return false;
+  if (noRoom && (noRoom.serial !== fitRows.serial || noRoom.wide !== main.clientWidth)) {
+    noRoom = null;
+    weaponPass();
+  }
   giveUp(false, null); // measured as it stands with nothing given up
   const { paddingLeft, paddingRight } = getComputedStyle(main);
   const reach = main.clientWidth - parseFloat(paddingLeft), room = reach - parseFloat(paddingRight);
@@ -1258,7 +1349,12 @@ function fitPass(): boolean {
     return redrawTable();
   }
   if (stacked) { // beside his Settings box the table fits: his fitSide() saw to it
-    const heads = headsOf(grid);
+    let heads = headsOf(grid);
+    if (wordsShut(heads, room)) {
+      noRoom = { serial: fitRows.serial, wide: main.clientWidth };
+      weaponPass();
+      heads = heads.filter((h) => !h.word);
+    }
     const fit = fitTable(heads, { room, reach, held: slotsHeld || comparing() });
     if (fit.shut.length) {
       folded = { slots: fit.shut, stood: heads.reduce((a, h) => a + h.width, 0) };
@@ -1287,6 +1383,8 @@ function watchWidth(): void {
 }
 
 function runPasses(): void {
+  // off the page every box measures 0 px; the return runs them (mountRankings)
+  if (!onScreen) return;
   passObserver?.disconnect();
   try {
     // a table drawn again to fit is dressed again; it fits the second time, the third is a guard
@@ -1346,7 +1444,14 @@ async function syncRouter(): Promise<void> {
   }
 }
 
+/** His table, or a window's new size, came while the page was away: every box measures 0 px there, so his scroll window took
+ *  a row for 0 px high and drew only the last forty, and the fit read a page 0 px wide. Nothing is drawn or measured then;
+ *  the return draws (`onLocationChange`). */
+let owedDraw = false;
+const oweDraw = (): void => { owedDraw = true; };
+
 function route(): void {
+  if (!onScreen) { owedDraw = true; return; }
   const { routeTeam, hashTeam } = mods!.model;
   const routed: string | null = routeTeam();
   const key = refused(routed) ? null : routed;
@@ -1366,8 +1471,9 @@ function route(): void {
   renderedKey = key;
   if (key) { openSide(false); parkOverlay(); mods!.detail.renderDetail(key); dropBackdropList(); mountImportControls(key); return; }
   rankingsDetail.value = null;
+  owedDraw = false;
   if (!tableRequested || tableStale) { void refresh(); return; }
-  mods!.table.renderComparison();
+  drawTable();
 }
 
 /** refreshes in flight: while one runs, an empty table means "not solved yet" (the cards' empty state waits) */
@@ -1685,6 +1791,7 @@ async function reopenDetail(key: string): Promise<void> {
 
 /** Navigate to a team's detail page through vue-router (a real history entry, its state kept). */
 async function goToDetail(teamKey: string): Promise<void> {
+  const fromList = !renderedKey, byKey = byKeyboard && performance.now() - lastKeyAt < 1000;
   await syncRouter();
   // his team page's address (`./team#…&t=<team code>`, model.ts `pageUrl`) as a state of /rankings: the same hash
   const url: string = mods!.model.pageUrl(teamKey);
@@ -1693,6 +1800,23 @@ async function goToDetail(teamKey: string): Promise<void> {
   // (S0R0 all: `r=Phrolova`) would be read there as an old link's main DPS (translateLegacyLink)
   await router!.push({ hash: url.slice(url.indexOf("#")), state: { [ROLES_READ]: 1 } });
   route();
+  if (fromList && byKey) focusTeam();
+}
+/** A team opened from the list by a key: the row that had the focus is gone, and the next Tab went past the team's own
+ *  tools to his gear tabs. The three members' strip takes it, named after them and the page: the tools are what follows.
+ *  A finger or a mouse leaves the focus where it is. */
+function focusTeam(): void {
+  const strip = stripHost(), team = rankingsDetail.value;
+  if (!team || !strip.isConnected) return;
+  strip.setAttribute("role", "group");
+  nameStrip();
+  strip.tabIndex = -1;
+  strip.focus({ preventScroll: true });
+}
+/** The strip stays for as long as the tab lives: opened by a mouse, or switched by a pick menu, the next team had the
+ *  first one's names. */
+function nameStrip(): void {
+  stripHost().setAttribute("aria-label", `${rankingsDetail.value!.members.map((m) => m.name).join(", ")}: Team rankings`);
 }
 
 function goBack(): void {
@@ -1985,7 +2109,7 @@ export function onLocationChange(): void {
   }
   // the location moved without changing what is on screen (a stale table on screen still has to catch up; a detail page's
   // does when Back shows it)
-  if (tableRequested && M.routeTeam() === renderedKey && (renderedKey || !tableStale)) return;
+  if (tableRequested && M.routeTeam() === renderedKey && (renderedKey || !(tableStale || owedDraw))) return;
   route();
 }
 
@@ -2145,6 +2269,7 @@ export async function mountRankings(host: HTMLElement, r: Router, builds: BuildR
   document.addEventListener("click", onSlotPress, true);
   phoneMedia ??= matchMedia(PHONE_QUERY);
   phoneMedia.addEventListener("change", onPhoneChange);
+  removeEventListener("resize", oweDraw);
   watchWidth();
   observeRenders();
   // for as long as the tab lives: a pass goes on under another page of the app
@@ -2183,6 +2308,7 @@ export async function mountRankings(host: HTMLElement, r: Router, builds: BuildR
       awayPass = null;
       if (movedAway && (await reopenAtAccount())) return;
       onLocationChange();
+      runPasses(); // what a pass that ended while the page was away changed: the count in the header, the cards
     }
   } catch (err) {
     // left and opened again while the files were on their way: the start that failed is the old one. The new one asks for
@@ -2227,6 +2353,8 @@ export function unmountRankings(): void {
   document.removeEventListener("click", onSlotPress, true);
   fitWatch?.disconnect();
   pageWide = 0;
+  fitKey = "";
+  addEventListener("resize", oweDraw);
   phoneMedia?.removeEventListener("change", onPhoneChange);
   openSide(false);
   setOverlayAside();

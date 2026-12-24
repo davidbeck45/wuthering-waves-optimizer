@@ -54,7 +54,7 @@
       S6<template v-if="cost?.freeS2.length"> and {{ cost.freeS2.join(", ") }} at S2</template>.
     </p>
     <p v-else-if="account.summary.owned > 0 && kind === 'value'" class="wt-riley-note" data-test-riley-tier-note>
-      Everyone at the same investment, not your own builds. For those, press My account.
+      Everyone at the same investment, not your own builds. For those, press <span class="max-[389px]:hidden">My account</span><span class="min-[390px]:hidden">Mine</span>.
     </p>
     <slot v-if="!failed" name="extra" />
     <SegControl v-if="views.length" v-model="view" block class="wt-riley-views" :options="viewOptions" :label="viewsLabel" data-test-riley-views />

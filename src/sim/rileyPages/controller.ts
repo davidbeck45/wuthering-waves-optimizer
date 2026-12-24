@@ -138,6 +138,11 @@ function buildRoot(kind: RileyPageKind): Page {
       adds.textContent = `Would add (${unit})`;
       missed.textContent = `You would miss (${unit})`;
     }
+    // one word for one thing: the phone's switch over this table and the answers say "Not owned"
+    const [side] = app.querySelectorAll<HTMLElement>(".wt-riley-value .thead > .c");
+    if (side?.textContent === "Unowned") side.textContent = "Not owned";
+    const reset = app.querySelector<HTMLElement>(".wt-riley-value .resetlink");
+    if (reset?.textContent === "Reset Account") reset.textContent = "Reset account";
     // his tier cards read their bare name ("Hsin", his aria-label since 87afee7; before it "R1 2,911,308", the name only
     // in `title`): each gets name, cost and figure in words; the bare name stays in data-wt-name for the board
     const mode = boardMods?.options.teamMode === "dps" ? "DPS" : "DPR";

@@ -17,8 +17,17 @@ describe("Riley's team table from the keyboard (rankings-01)", () => {
   it("every control in a row is focusable with a name, and the search box is named", () => {
     cy.visit("/rankings#tc=r1m", seed);
     cy.get(`${rows} .gotodetail[data-team]`, { timeout: 180000 }).should("have.length.greaterThan", 5);
-    cy.get(`${rows} .gotodetail`).first().should("have.attr", "role", "link").and("have.attr", "tabindex", "0").and("have.attr", "aria-label", "View rotation");
-    cy.get(`${rows} .c.pin`).first().should("have.attr", "role", "button").and("have.attr", "aria-label", "Pin this team");
+    cy.get(`${rows} .gotodetail`).first().should("have.attr", "role", "link").and("have.attr", "tabindex", "0");
+    // each control names its team, the main DPS first: 59 links read "View rotation"
+    cy.get(rows).then(($rows) => {
+      for (const row of [...$rows].slice(0, 5)) {
+        const team = [...row.querySelectorAll(".c.name")].map((c) => c.textContent!.trim()).reverse().join(", ");
+        expect(row.querySelector(".gotodetail")!.getAttribute("aria-label")).to.equal(`Rotation: ${team}`);
+        expect(row.querySelector(".c.pin")!.getAttribute("aria-label")).to.equal(`Pin ${team}`);
+        expect(row.querySelector(".c.baseline")!.getAttribute("aria-label")).to.include(`against ${team} (`);
+      }
+    });
+    cy.get(`${rows} .c.pin`).first().should("have.attr", "role", "button");
     cy.get(`${rows} .c.baseline[data-team]`).first().should("have.attr", "role", "button").and("have.attr", "aria-label").and("match", /of the top/);
     cy.get(".skittle-root .tgrid .thead .slothead").first().should("have.attr", "role", "button").and("have.attr", "tabindex", "0");
     cy.get(".skittle-root #optionSearch").should("have.attr", "aria-label", "Add resonator or comparison");
@@ -56,7 +65,7 @@ describe("Riley's team table from the keyboard (rankings-01)", () => {
         $el[0]!.dispatchEvent(new ($el[0]!.ownerDocument.defaultView as Window & typeof globalThis).KeyboardEvent("keydown", { key: " ", bubbles: true }));
       });
       cy.get(`.skittle-root .tgrid .trow[data-team="${team}"] .c.pin.on`).should("exist");
-      cy.focused().should("have.class", "pin").and("have.attr", "aria-label", "Unpin this team");
+      cy.focused().should("have.class", "pin").and("have.attr", "aria-label").and("match", /^Unpin .+, .+, .+$/);
       cy.focused().closest(".trow").should("have.attr", "data-team", team);
     });
     cy.get(".skittle-root .tgrid .thead .slothead[data-slot=1]").then(($h) => {
