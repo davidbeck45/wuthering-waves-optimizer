@@ -894,7 +894,8 @@ describe("wuwa_calc rankings: phone cards and the detail's member strip (Wutheri
     cy.visit("/rankings#tc=mine&r=Phrolova");
     cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
     cy.get("[data-test-rankings-cards-empty]", { timeout: 60000 }).should("be.visible").and("contain.text", "No team you can field yet");
-    cy.get("[data-test-rankings-cards-setup]").should("have.attr", "href", "/");
+    // the ways in stand over the table, whatever it lists (RankingsNewcomer.vue)
+    cy.get('[data-test-rankings-newcomer] [data-test-empty-way="build"]').should("be.visible").and("have.attr", "href", "/?choose=resonator");
     cy.get(cards).should("not.exist");
     cy.get(".skittle-root .tcwrap").should("be.visible");
     // Riley's tiers list every team again, and the note goes
@@ -902,6 +903,7 @@ describe("wuwa_calc rankings: phone cards and the detail's member strip (Wutheri
     cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
     cy.get(".skittle-root .trow:not(.thead) .gotodetail[data-team]", { timeout: 60000 }).should("have.length.greaterThan", 10);
     cy.get("[data-test-rankings-cards-empty]").should("not.exist");
+    cy.get("[data-test-rankings-newcomer]").should("not.exist");
   });
 
   it("keeps Riley's grid on a desktop, and reads the account in the detail's member strip", () => {

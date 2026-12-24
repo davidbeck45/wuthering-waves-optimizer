@@ -3,6 +3,7 @@
     <section v-if="view" class="wt-cards plus-surface" :class="{ 'wt-cards--mine': view.mine, 'wt-cards--desktop': !view.phone, 'wt-cards--table': view.phone && face === 'table' }" data-test-rankings-cards>
       <!-- a phone's list heads itself (it used to sit in a toolbar row of its own): how many teams, what the figure is,
            which substats every row wears, and the DPR / DPS switch; it scrolls away with the cards -->
+      <RankingsNewcomer v-if="view.phone && view.mine && !ownedCount" class="mt-2" />
       <div v-if="view.phone" class="wt-cards-head" data-test-rankings-cards-head>
         <div class="flex min-w-0 flex-wrap items-center gap-2">
           <!-- rankings-06: only the count here, never cut ("102 team…" at 360 px): with no room the switches wrap under it;
@@ -29,23 +30,17 @@
           >
           <!-- journeys-11: Energy check and Rotation run the echoes worn, so one team has two figures: say which this
                is, and offer the other -->
-          {{ " " }}<button v-if="view.mine && spread !== 'm'" type="button" class="wt-cards-own" data-test-rankings-cards-own-echoes @click="useOwnEchoes">Use my substats</button>
+          {{ " " }}<button v-if="view.mine && builtCount && ownedCount && spread !== 'm'" type="button" class="wt-cards-own" data-test-rankings-cards-own-echoes @click="useOwnEchoes">Use my substats</button>
         </p>
       </div>
       <!-- while his rows are still being solved an empty list is "not yet" (his overlay says so), not "no match" -->
       <div v-if="!view.cards.length && !view.loading" class="wt-cards__empty" data-test-rankings-cards-empty>
         <template v-if="view.mine && !ownedCount">
           <p class="text-base font-semibold">No team you can field yet</p>
+          <!-- the ways in stand above the list (RankingsNewcomer.vue) -->
           <p class="mt-1 text-sm opacity-70">
-            Set your resonators up in the calculator (an equipped weapon counts one as owned), or switch Teams I can field off
-            {{ view.phone ? "under the account button above" : "in the bar above" }}.
+            Take a filter off above, or switch Teams I can field off {{ view.phone ? "under the account button above" : "in the bar above" }}.
           </p>
-          <!-- the three ways in the other plus pages offer when nothing is set up (MyRankingsEmpty) -->
-          <div class="mt-3 flex flex-wrap gap-2">
-            <RouterLink to="/" class="btn btn-primary btn-sm" data-test-rankings-cards-setup>Open the calculator</RouterLink>
-            <RouterLink to="/settings?section=backup-restore" class="btn btn-ghost btn-sm border-base-300" data-test-rankings-cards-import title="Settings › Backup & Restore: restore a Wuthering Tools export">Import your export</RouterLink>
-            <RouterLink to="/inventory" class="btn btn-ghost btn-sm border-base-300" data-test-rankings-cards-scan title="Inventory › Import echoes › Phone screenshots">Scan echoes from screenshots</RouterLink>
-          </div>
         </template>
         <template v-else>
           <p class="text-base font-semibold">No team matches these filters</p>
@@ -123,6 +118,8 @@ import { useRoute, useRouter } from "vue-router";
 import type { AccountState } from "../account/accountState";
 import { cardsHost, claimCards, openRankingsTeam, rankingsCards, rankingsPhoneFace, rankingsRoster, setRankingsPhoneFace, setRankingsTeamMode, type PhoneFace } from "./controller";
 import { readResonatorFilters } from "./filterChips";
+import { cardsSpread } from "./basisText";
+import RankingsNewcomer from "./RankingsNewcomer.vue";
 import RankingsSolving from "./RankingsSolving.vue";
 import { fmtSeconds } from "../display/format";
 import { isRosterCharacter } from "../display/names";
@@ -131,7 +128,7 @@ import type { TeamMode } from "./compareColumn";
 import RankingsPortrait from "./RankingsPortrait.vue";
 import SegControl, { type SegOption } from "../ui/SegControl.vue";
 
-const props = defineProps<{ account: AccountState }>();
+const props = defineProps<{ account: AccountState; /** how many resonators wear echoes */ builtCount?: number }>();
 
 const host = cardsHost();
 const view = rankingsCards;
@@ -145,9 +142,7 @@ const router = useRouter();
 /** the substat spread every row wears (the bar's Substats, hash `sb=`): named on the list, since My account still
  *  defaults to Riley's ChemX32 rather than the player's own echoes */
 const spread = computed(() => new URLSearchParams((route.hash ?? "").replace(/^#/, "")).get("sb") ?? "");
-const spreadLabel = computed(() =>
-  spread.value === "m" ? "your substats, best set" : spread.value === "h" ? "high-investment substats (not yours)" : "standard substats (not yours)",
-);
+const spreadLabel = computed(() => cardsSpread(spread.value, props.builtCount ?? 0));
 /** the bar's Substats › My builds, one press from the sentence that says the figures are not on the player's substats */
 function useOwnEchoes(): void {
   const p = new URLSearchParams((route.hash ?? "").replace(/^#/, ""));
@@ -219,6 +214,8 @@ function own(m: CardMember, mine: boolean): CardBadge | null {
   // a resonator the app has no character for: listed only while "Unreleased resonators" is on
   if (!o && !isRosterCharacter(m.appKey)) return unreleasedStatus(m, mine);
   const status = ownStatus(m, o, mine);
+  // a visitor without an account: true of everyone, so it says nothing (batch 36)
+  if (status.kind === "missing" && !ownedCount.value) return null;
   if (!mine || status.kind !== "same") return status;
   const build = buildStatus(o);
   if (build.kind === "full" || build.kind === "missing") return null;
