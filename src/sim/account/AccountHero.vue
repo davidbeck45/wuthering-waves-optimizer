@@ -1,6 +1,6 @@
 <template>
   <section class="acc-hero" :style="leadStyle" aria-labelledby="acc-hero-title" data-test-account-hero>
-    <h2 id="acc-hero-title" class="acc-hero__eyebrow" data-test-account-hero-eyebrow>Best team you can field<template v-if="earlierAt"> · <span data-test-account-hero-earlier>{{ fmtEarlier(earlierAt) }}</span></template><template v-else-if="status.state === 'running'"> · so far</template></h2>
+    <h2 id="acc-hero-title" class="acc-hero__eyebrow" data-test-account-hero-eyebrow>Best team of your own builds<template v-if="earlierAt"> · <span data-test-account-hero-earlier>{{ fmtEarlier(earlierAt) }}</span></template><template v-else-if="status.state === 'running'"> · so far</template></h2>
     <!-- Wuthering Tools+ (batch 21, cls): while the first team is being scored the card already has the finished card's
          shape, with placeholders where a figure will be, so what stands under it does not jump when the first team lands.
          No figure shows before it exists. -->
@@ -62,8 +62,11 @@
     </div>
     <div v-else class="acc-hero__none">
       <p class="acc-hero__name">No team of your own builds yet</p>
-      <p class="acc-hero__enemy">Three resonators with a weapon equipped make one.</p>
-      <RouterLink to="/teams" class="plus-btn">Open Teams</RouterLink>
+      <p class="acc-hero__enemy">Three resonators with a weapon equipped make one. Team rankings also counts the resonators everyone gets.</p>
+      <div class="acc-hero__links">
+        <RouterLink to="/teams" class="plus-btn">Open Teams</RouterLink>
+        <RouterLink :to="{ path: '/rankings', hash: rankingsMineHash() }" class="plus-btn" data-test-account-hero-none-rankings>Open Team rankings</RouterLink>
+      </div>
     </div>
   </section>
 </template>

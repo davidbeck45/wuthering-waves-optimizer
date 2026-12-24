@@ -320,7 +320,7 @@ describe("the edges", () => {
   it("no team to field: says which kind of none, and the figures are the character's own", async () => {
     const plan = await run("Verina", { path: false });
     expect(plan.team).toBeNull();
-    expect(plan.teamNote).toMatch(/not in a team you can field|the app has no team rotation with Verina/);
+    expect(plan.teamNote).toMatch(/not in a team of three set-up resonators|the app has no team rotation with Verina/);
     expect(plan.rows.every((r) => r.team === null && r.teamNote === plan.teamNote)).toBe(true);
   });
 

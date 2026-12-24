@@ -66,7 +66,7 @@ describe("my account", () => {
     cy.viewport(1440, 900);
     cy.visit("/account", seed());
     // KPI tiles from the Account State
-    cy.get('[data-test-account-kpi="characters"]').should("contain.text", "3").and("contain.text", "of 3");
+    cy.get('[data-test-account-kpi="characters"]').should("contain.text", "3").and("contain.text", "1 with all 5 echoes").and("not.contain.text", "of 3");
     cy.get('[data-test-account-kpi="echoes"]').should("contain.text", "/");
     cy.get('[data-test-account-kpi="score"]').should("contain.text", "%");
     cy.get("[data-test-account-source]", { timeout: 120000 }).should("contain.text", "Scored");
@@ -84,10 +84,10 @@ describe("my account", () => {
     // Ciaccona carries no echoes: her card says so
     cy.get('[data-test-account-card="Ciaccona"]').should("have.attr", "data-status", "no-echoes");
 
-    // the strongest fieldable team leads the page, and is listed under "Teams you can field"
+    // the strongest fieldable team leads the page, and is listed under "Teams of your own builds"
     cy.get("[data-test-account-hero-damage]", { timeout: 120000 }).invoke("text").should("match", /\d/);
     cy.get("[data-test-account-teams] [data-test-account-team]").should("have.length.at.least", 1);
-    cy.get('[data-test-account-kpi="teams"]').invoke("text").should("match", /\d/);
+    cy.get('[data-test-account-kpi="teams"]').should("contain.text", "Teams of your own builds").invoke("text").should("match", /\d/);
 
     // the one next step, under the best team: nobody has run the echo check, or a teammate is short of Energy Regen
     cy.get("[data-test-account-next]", { timeout: 60000 }).should("have.attr", "data-kind").and("match", /^(check|energy)$/);

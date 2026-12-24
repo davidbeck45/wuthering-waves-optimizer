@@ -1,7 +1,7 @@
 <template>
   <div class="plus-stats" data-test-my-rankings-account>
     <StatTile label="Strongest resonator" :value="strongest ? fmtCompact(strongest.damage) : '…'" :sub="strongest ? strongest.name : 'Ranking your roster'" data-test-my-rankings-kpi-best />
-    <StatTile label="Resonators set up" :value="summary.owned" :unit="`of ${summary.characters}`" :sub="readySub" data-test-my-rankings-kpi-ready />
+    <StatTile label="Resonators set up" :value="summary.owned" :sub="readySub" data-test-my-rankings-kpi-ready />
     <StatTile label="At S6" :value="summary.s6" :unit="`of ${summary.owned}`" :sub="maxed ? `${maxed} also at weapon R5` : 'None at weapon R5 yet'" />
     <StatTile label="Saved teams ready" :value="summary.teamsFieldable" :unit="`of ${summary.teams}`" sub="Fieldable now" :to="{ path: '/rankings', hash: rankingsMineHash() }" data-test-my-rankings-open-mine />
   </div>
@@ -13,7 +13,7 @@
 import { computed } from "vue";
 import StatTile from "../ui/StatTile.vue";
 import { fmtCompact } from "../display/format";
-import { rankingsMineHash, type AccountState } from "../account/accountState";
+import { openedOnlyText, rankingsMineHash, type AccountState } from "../account/accountState";
 
 const props = defineProps<{
   account: AccountState;
@@ -23,10 +23,7 @@ const props = defineProps<{
   maxed: number;
 }>();
 const summary = computed(() => props.account.summary);
-const readySub = computed(() => {
-  const without = summary.value.characters - summary.value.owned;
-  return without > 0 ? `${without} without a weapon` : "Everyone has a weapon";
-});
+const readySub = computed(() => openedOnlyText(summary.value.characters - summary.value.owned) || "Everyone has a weapon");
 </script>
 
 <style scoped>

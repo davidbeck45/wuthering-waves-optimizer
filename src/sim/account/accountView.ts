@@ -246,7 +246,7 @@ export function readAccountPrefs(raw: string | null): AccountPrefs {
   }
 }
 
-/** One line of "Teams you can field": the three resonators once, with every rotation they can play, the best first
+/** One line of "Teams of your own builds": the three resonators once, with every rotation they can play, the best first
  *  (batch 31, journeys-03: the same three filled places 1, 2 and 3, told apart only by the preset's investment). */
 export interface TeamGroup {
   /** the member ids, sorted: the group's key */
@@ -267,7 +267,7 @@ export function groupTeams(rows: readonly TeamRow[]): TeamGroup[] {
   return [...groups.values()];
 }
 
-/** The line under "Teams you can field": how many rotations those teams have between them, and how many of them are the
+/** The line under "Teams of your own builds": how many rotations those teams have between them, and how many of them are the
  *  player's own saved teams (batch 21, account-06: "Teams" meant 46 here and 3 on /my-rankings). `fieldable` is null
  *  until scored. */
 export function teamsSubLine(fieldable: number | null, savedFieldable: number): string {

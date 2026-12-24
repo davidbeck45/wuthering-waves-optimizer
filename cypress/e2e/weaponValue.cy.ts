@@ -90,7 +90,7 @@ describe("weapon value", () => {
     cy.get('[data-test-weapons-row="Ciaccona"] [data-test-weapons-value]').invoke("text").should("match", PCT);
     // every set-up character scored: the figure stands alone ("3 / 3" next to "1 without a weapon" read as a contradiction)
     cy.get("[data-test-weapons-kpi-scored]").should("have.text", "3");
-    cy.get("[data-test-weapons-kpis]").should("contain.text", "1 more has no weapon yet");
+    cy.get("[data-test-weapons-kpis]").should("contain.text", "1 more is only opened in the calculator");
 
     // own scope: the whisker (stats only) appears on the signature they do not hold
     cy.get('[data-test-weapons-scope="own"]').click();

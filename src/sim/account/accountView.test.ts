@@ -140,7 +140,7 @@ describe("roster cards", () => {
   });
 });
 
-describe("teamsSubLine (the line under Teams you can field)", () => {
+describe("teamsSubLine (the line under Teams of your own builds)", () => {
   it("counts the rotations of those teams, and the player's saved ones among them", () => {
     expect(teamsSubLine(46, 3)).toBe("46 rotations, 3 saved");
     expect(teamsSubLine(1, 1)).toBe("1 rotation, 1 saved");

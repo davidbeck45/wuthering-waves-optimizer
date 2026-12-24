@@ -1,6 +1,7 @@
 // Wuthering Tools+: why a character has no team figure. A team figure needs a team ROTATION in the app (a saved team
 // with actions, a curated team or one of wuwa_calc's team presets) whose three members are all set up. The pages said
-// "not in a team you can field" whenever none was found — also for a character the account fields in three teams but
+// "not in a team you can field" (since batch 36 "not in a team of three set-up resonators": Team rankings also counts
+// the free ones, and led with a Cartethyia this line said had no team) whenever none was found — also for a character the account fields in three teams but
 // the app has no team rotation for (Danjin: his own rotations come from wuwa_calc teams the 149 team presets don't
 // carry; 2026-11-09 hunt 2, item 7). That is a fact about the app, not about the account, so it is said as one.
 import { teamRotationPresets } from "../../teamRotations/presets";
@@ -9,7 +10,7 @@ import { loadWuwaCalcTeamPresets } from "../presets";
 import { rileyNameOf } from "../rankings/rileyNames";
 
 /** The app has team rotations with the character, and each needs a member the account has not set up. */
-export const NO_FIELDABLE_TEAM = "not in a team you can field";
+export const NO_FIELDABLE_TEAM = "not in a team of three set-up resonators";
 
 /** The app has no team rotation with the character at all: nothing the account could do short of saving one. */
 export const noTeamRotationNote = (characterId: string): string =>

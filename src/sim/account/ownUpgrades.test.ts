@@ -101,7 +101,7 @@ describe("echo rows", () => {
         request: { members: ["Carlotta", "Zhezhi", "Shorekeeper"] },
         objective: "Carlotta's best",
         team: null,
-        teamNote: "not in a team you can field",
+        teamNote: "not in a team of three set-up resonators",
         er: { floor: 120.04, before: 110.26, after: 121.3, met: true, buys: true, mostFound: false },
         buffsOn: ["Frosty Resolve 5pc"],
         relaxed: "mainStats",
@@ -113,7 +113,7 @@ describe("echo rows", () => {
     expect(row!.note).toContain("Counts Frosty Resolve 5pc switched on (nobody had set it).");
     expect(row!.note).toContain("can't fill the plan's main stats");
     expect(row!.team).toBeNull();
-    expect(row!.teamNote).toBe("not in a team you can field");
+    expect(row!.teamNote).toBe("not in a team of three set-up resonators");
     expect(row!.link.to).toEqual({ path: "/build-team", query: { members: "Carlotta,Zhezhi,Shorekeeper", only: "Carlotta" } });
   });
 
@@ -262,7 +262,7 @@ describe("the group's order", () => {
       echoes: [
         upgrade(),
         upgrade({ id: "Zhezhi:echoes", characterId: "Zhezhi", gain: 0.3, team: { ...upgrade().team!, gain: 0.02 } }),
-        upgrade({ id: "Verina:echoes", characterId: "Verina", gain: 0.01, team: null, teamNote: "not in a team you can field" }),
+        upgrade({ id: "Verina:echoes", characterId: "Verina", gain: 0.01, team: null, teamNote: "not in a team of three set-up resonators" }),
       ],
       tuner: { budget: { ...EMPTY_BUDGET, tuners: 100 }, result: tunerResult([candidate("e1", 20, 50_000)]) },
       energy: [view("t1", ["Carlotta", "Zhezhi", "Shorekeeper"], [check("Zhezhi", 120, 110), check("Shorekeeper", 140, 139)])],
@@ -301,7 +301,7 @@ describe("echo row headlines", () => {
   });
 
   it("leave the team out for a character re-geared on their own", () => {
-    const row = echoRows([upgrade({ request: { members: ["Carlotta"] }, teamName: "Carlotta", team: null, teamNote: "not in a team you can field" })])[0]!;
+    const row = echoRows([upgrade({ request: { members: ["Carlotta"] }, teamName: "Carlotta", team: null, teamNote: "not in a team of three set-up resonators" })])[0]!;
     expect(row.todo).toMatch(/^Swap 3 of Carlotta's 5 echoes/);
     expect(row.link.to).toEqual({ path: "/build-team", query: { members: "Carlotta", only: "Carlotta" } });
   });

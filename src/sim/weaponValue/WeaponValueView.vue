@@ -94,7 +94,7 @@
             <span class="wv-kpi__label">Resonators scored</span>
             <span v-if="waiting && !rows.length" class="wv-kpi__value wv-kpi__value--muted" data-test-weapons-kpi-scored>…<span class="wv-kpi__of"> / {{ setUpCount }}</span></span>
             <span v-else class="wv-kpi__value" data-test-weapons-kpi-scored>{{ rows.length }}<span v-if="rows.length < setUpCount" class="wv-kpi__of"> / {{ setUpCount }}</span></span>
-            <span class="wv-kpi__sub">{{ status.state === "ranking" ? "ranking your roster first" : notSetUp.length ? `${notSetUp.length} more ${notSetUp.length === 1 ? "has" : "have"} no weapon yet` : "every resonator with a weapon" }}</span>
+            <span class="wv-kpi__sub">{{ status.state === "ranking" ? "ranking your roster first" : openedOnlyText(notSetUp.length) || "every resonator with a weapon" }}</span>
           </div>
         </div>
 
@@ -267,6 +267,7 @@ import { useDocumentTitle } from "../../composables/useDocumentTitle";
 import CharacterAvatar from "../display/CharacterAvatar.vue";
 import { characterShortName } from "../display/names";
 import WorkStatus from "../display/WorkStatus.vue";
+import { openedOnlyText } from "../account/accountState";
 import MyRankingsEmpty from "../myRankings/MyRankingsEmpty.vue";
 import { PARTIAL_RANKING_TEXT } from "../myRankings/rankingCache";
 import WeaponValueBar from "./WeaponValueBar.vue";
