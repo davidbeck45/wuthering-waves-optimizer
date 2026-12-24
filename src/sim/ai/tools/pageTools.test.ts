@@ -188,7 +188,8 @@ describe("pull_advice", () => {
   it("prices the running banners from the typed pity and budget", async () => {
     const r = await call("pull_advice", { item: null }, ctxWith({ "wtplus:convene:prefs": asia }));
     expect(r.pity[0]).toMatchObject({ pool: "Featured Resonator", pity: 70, nextFiveStarIsFeatured: true, source: "typed on the advisor tab" });
-    expect(r.budget).toBe("16000 Astrite = 100 pulls");
+    // the page's pull plan: what is there and what comes in until the first banner ends
+    expect(r.budget).toBe("16000 Astrite now + 1780 to come = 111 pulls by 2026-11-11, when 3.7 Phase II ends");
     // one row per phase: its four banners share the label and the end
     expect(r.banners).toEqual([{ banner: "3.7 Phase II", endsInDays: expect.any(Number) }]);
     expect(r.notes.join(" ")).toMatch(/Each step counts from today/);

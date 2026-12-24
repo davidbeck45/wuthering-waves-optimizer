@@ -70,7 +70,7 @@ describe("tool registry", () => {
     expect(hashText(JSON.stringify(defs.slice(0, 12)))).toBe("1fbr59k");
     expect(AI_TOOLS.slice(0, 12).every((t) => !t.riley && !t.reads)).toBe(true);
     expect(AI_TOOLS.filter((t) => t.riley).map((t) => t.name)).toEqual(["energy_check", "team_rotation", "toa_check", "build_team_plan"]);
-    expect(findTool("pull_advice")?.reads).toEqual(["wtplus:convene:history", "wtplus:convene:banners", "wtplus:convene:prefs"]);
+    expect(findTool("pull_advice")?.reads).toEqual(["wtplus:convene:history", "wtplus:convene:banners", "wtplus:convene:prefs", "wtplus:gameData:v1:toa:seasons", "wtplus:gameData:v1:wastes:seasons"]);
     expect(findTool("toa_check")?.reads).toContain("wtplus:endgame:check");
     // the routing helper never sends a Riley tool to the worker
     expect(toolNeeds("energy_check")).toEqual({ thread: "main", reads: [] });

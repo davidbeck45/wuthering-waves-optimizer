@@ -1,16 +1,21 @@
 // Wuthering Tools+ AI tools — the /convene page's pull advisor headless (src/sim/convene/advisor*.ts): every featured 5★
 // on the banners running now, what its next copies add to the player's own build (the app's engine, best rotation),
 // what they cost in Astrite from the player's pity (their imported Convene history, or the pity typed on the page),
-// and the chance their Astrite budget gets there. Reads the page's stored history, banner cache and preferences.
+// and the chance the pulls of the page's pull plan get there (pullBudget.ts, the page's own sum). Reads the page's stored
+// history, banner cache and preferences, and the season dates the game-data feed left.
 import { SHIPPED_BANNERS } from "../../convene/data/shippedBanners";
 import { MAX_PULLS_SINCE_LAST_FIVE } from "../../../convene/simulateConvene";
-import { adviceSummary, advisorTargets, priceAdvice, pullsForAstrite, stepTitle, type AdviceRow, type PoolPityInput } from "../../convene/advisor";
+import { adviceSummary, advisorTargets, priceAdvice, stepTitle, type AdviceRow, type PoolPityInput } from "../../convene/advisor";
 import { scoreAdvisorTargets } from "../../convene/advisorEngine";
 import { BANNER_CACHE_KEY, loadBanners, type BannerCache } from "../../convene/banners";
 import { CONVENE_HISTORY_KEY, readConveneHistory } from "../../convene/gachaImport";
 import { historyPity } from "../../convene/pity";
 import { poolOf } from "../../convene/pools";
+import { pullBudget, type PullBudget } from "../../convene/pullBudget";
+import { emptyPullPlan, serverDay, type PullPlan } from "../../convene/pullPlan";
 import { CONVENE_PREFS_KEY, guessServerRegion, readConvenePrefs, serverOffsetHours } from "../../convene/prefs";
+import { gameDataKey, readHeld } from "../../gameData/cache";
+import { TOA_SEASONS, WASTES_SEASONS } from "../../gameData/seasons";
 import { characterName, compactJson, defineTool, nullableString, pct, round, type ToolContext } from "./shared";
 
 const seed: BannerCache = SHIPPED_BANNERS;
@@ -26,7 +31,7 @@ const STATUS_TEXT: Record<AdviceRow["status"], string> = {
   error: "the engine could not score it",
 };
 
-function pityState(ctx: ToolContext): { pools: Array<Record<string, unknown>>; byPool: Record<number, PoolPityInput>; budget: number | null; history: boolean } {
+function pityState(ctx: ToolContext): { pools: Array<Record<string, unknown>>; byPool: Record<number, PoolPityInput>; history: boolean } {
   const storage = ctx.storage ?? null;
   const prefs = readConvenePrefs(storage);
   const read = readConveneHistory(storage);
@@ -49,7 +54,14 @@ function pityState(ctx: ToolContext): { pools: Array<Record<string, unknown>>; b
       ...(!typed && hist && type === 1 && !hist.guaranteeKnown ? { fiftyFifty: "unknown" } : {}),
     });
   }
-  return { pools, byPool, budget: prefs.budgetAstrite, history: !!pity && pity.pulls > 0 };
+  return { pools, byPool, history: !!pity && pity.pulls > 0 };
+}
+
+/** "16000 Astrite now + 2940 to come = 118 pulls by 2027-01-14, when 4.0 Phase I ends" */
+function budgetText(have: number, plan: PullPlan, b: PullBudget, offsetHours: number): string {
+  const astrite = [`${have} Astrite now`, `${b.income} to come`, plan.extra ? `${plan.extra} added by the player` : ""].filter(Boolean).join(" + ");
+  const tides = [plan.radiant ? `${plan.radiant} Radiant Tides (resonators only)` : "", plan.forging ? `${plan.forging} Forging Tides (weapons only)` : ""].filter(Boolean).join(" and ");
+  return `${astrite} = ${b.pulls} pulls by ${serverDay(b.end.endMs, offsetHours)}${b.end.what ? `, when ${b.end.what} ends` : ""}${tides ? `, plus ${tides}` : ""}`;
 }
 
 export const pullAdviceTool = defineTool<{ item?: string }>({
@@ -59,7 +71,8 @@ export const pullAdviceTool = defineTool<{ item?: string }>({
     "copy and each copy after it (to S6 / R5) adds to the player's own build — the app's engine on that character's best " +
     "rotation at the ranking enemy, a weapon on its signature owner with passives at full stacks (stats-only floor beside it) " +
     "— and what it costs from their current pity: expected Astrite, the pulls half / nine in ten players need, % damage per " +
-    "1,000 Astrite (the ranking), and the chance their Astrite budget reaches it when one is set on the page. Pity comes from " +
+    "1,000 Astrite (the ranking), and the chance the pulls of the page's pull plan reach it (what they have now, the usual income " +
+    "until the day they save for, and tides; an item whose banner ends sooner counts to its own end). Pity comes from " +
     "the player's imported Convene history or the pity they typed on the advisor tab (else 0). Characters they don't own are " +
     "not scored. item narrows it to one featured resonator or weapon (loose name); null = every running banner, best value " +
     "first. Banners the player hasn't seen yet in this browser may be missing until /convene refreshes Kuro's feed.",
@@ -72,15 +85,19 @@ export const pullAdviceTool = defineTool<{ item?: string }>({
     additionalProperties: false,
   },
   provenance: "App engine + Convene odds · /convene pull advisor",
-  reads: [CONVENE_HISTORY_KEY, BANNER_CACHE_KEY, CONVENE_PREFS_KEY],
+  reads: [CONVENE_HISTORY_KEY, BANNER_CACHE_KEY, CONVENE_PREFS_KEY, gameDataKey(TOA_SEASONS.name), gameDataKey(WASTES_SEASONS.name)],
   async run(input, ctx) {
     const now = ctx.now.getTime();
     const prefs = readConvenePrefs(ctx.storage ?? null);
-    const server = prefs.server ?? guessServerRegion(-ctx.now.getTimezoneOffset());
-    const feed = loadBanners({ seed, storage: ctx.storage ?? null, serverOffsetHours: serverOffsetHours(server), revalidate: false, listAll: true, now }).feed;
+    const offsetHours = serverOffsetHours(prefs.server ?? guessServerRegion(-ctx.now.getTimezoneOffset()));
+    const storage = ctx.storage ?? null;
+    const feed = loadBanners({ seed, storage, serverOffsetHours: offsetHours, revalidate: false, listAll: true, now }).feed;
     const banners = feed.banners.filter((b) => b.startMs <= now);
     let targets = advisorTargets(banners, now);
     const live = targets.map((t) => t.item.name);
+    const plan = prefs.plan ?? emptyPullPlan();
+    const have = prefs.budgetAstrite ?? 0;
+    const budget = pullBudget({ have, plan, targets, now, offsetHours, seasons: { toa: readHeld(TOA_SEASONS, { storage, now }).data, ww: readHeld(WASTES_SEASONS, { storage, now }).data } });
     if (input.item) {
       const needle = squash(input.item);
       const hit = targets.filter((t) => squash(t.item.name).includes(needle) || (t.item.key != null && squash(characterName(t.item.key)).includes(needle)));
@@ -98,12 +115,11 @@ export const pullAdviceTool = defineTool<{ item?: string }>({
     }
     const pity = pityState(ctx);
     const damage = await scoreAdvisorTargets({ targets, characters: ctx.exp.characters, echoes: ctx.exp.inventory.echoes }, { yieldToUi: false });
-    const rows = priceAdvice(targets, damage, { pity: pity.byPool, budgetAstrite: pity.budget });
-    const budgetPulls = pity.budget ? pullsForAstrite(pity.budget) : null;
+    const rows = priceAdvice(targets, damage, { pity: pity.byPool, pullsFor: budget.pullsFor });
     return compactJson({
       summary: adviceSummary(rows),
       pity: pity.pools,
-      ...(pity.budget ? { budget: `${pity.budget} Astrite = ${budgetPulls} pulls` } : {}),
+      budget: budgetText(have, plan, budget, offsetHours),
       // one row per phase (its resonator and weapon banners share a label and an end)
       banners: [...new Map(targets.map((t) => [`${t.bannerLabel ?? t.bannerTitle}|${t.endMs}`, t])).values()].map((t) => ({ banner: t.bannerLabel ?? t.bannerTitle, endsInDays: round((t.endMs - now) / 86_400_000, 1) })),
       items: rows.map((r) => ({
