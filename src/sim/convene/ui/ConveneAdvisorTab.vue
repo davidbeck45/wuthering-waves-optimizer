@@ -151,6 +151,7 @@
             </div>
           </div>
 
+          <ConvenePlaysWith v-if="r.target.kind === 'resonator' && r.characterKey && r.status !== 'maxed'" :character-key="r.characterKey" />
           <template v-if="r.status === 'ok' && r.steps[0]">
             <div class="adv-bar" aria-hidden="true"><div :style="{ width: `${Math.max(2, (r.steps[0].perThousand / bestPerThousand) * 100)}%` }"></div></div>
             <p v-if="gainDamageText(r, r.steps[0])" class="mt-2 text-xs text-base-content/70" data-test-convene-advisor-abs>
@@ -271,6 +272,7 @@ import type { ConveneTab, ManualPity } from "../prefs";
 import ConveneItemIcon from "./ConveneItemIcon.vue";
 import ConveneCompareNew from "./ConveneCompareNew.vue";
 import ConveneNewResonator from "./ConveneNewResonator.vue";
+import ConvenePlaysWith from "./ConvenePlaysWith.vue";
 import ConvenePullPlan from "./ConvenePullPlan.vue";
 import { useBannerFeed, useConveneHistory, useConvenePrefs, useNow } from "./useConvene";
 import { fmtGain, fmtInt, fmtK, fmtPct, fmtServerTime } from "./format";
