@@ -20,7 +20,7 @@ import {
 } from "../gachaImport";
 import { historyPity } from "../pity";
 import { BANNER_AWAITING_TTL_MS, loadBanners, liveBanners, type BannerCache, type BannerFeed, type ConveneBanner } from "../banners";
-import { CONVENE_PREFS_KEY, decodeConvenePrefs, guessServerRegion, readConvenePrefs, serverOffsetHours, writeConvenePrefs, type ConvenePrefs, type ServerRegionId } from "../prefs";
+import { CONVENE_PLAN_KEY, CONVENE_PREFS_KEY, decodeConvenePrefs, decodeStoredPlan, guessServerRegion, readConvenePrefs, serverOffsetHours, withPlan, writeConvenePrefs, writePullPlan, type ConvenePrefs, type ServerRegionId } from "../prefs";
 import { followStorage } from "../../storage/followStorage";
 
 // ── history ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -111,24 +111,37 @@ export function useConvenePrefs() {
     prefsWatching = true;
     // a detached scope: the watcher must outlive whichever component asked first
     effectScope(true).run(() => {
-      /** the preferences as this tab last wrote or took them: what was taken is not written again */
-      let settled = JSON.stringify(prefs.value);
+      /** the preferences and the pull plan as this tab last wrote or took them: what was taken is not written again */
+      const own = (p: ConvenePrefs): string => JSON.stringify(withPlan(p, undefined));
+      let settled = own(prefs.value);
+      let settledPlan = JSON.stringify(prefs.value.plan);
       watch(prefs, (p) => {
-        const text = JSON.stringify(p);
-        if (text === settled) return;
-        settled = text;
-        writeConvenePrefs(p);
+        const text = own(p);
+        if (text !== settled) {
+          settled = text;
+          writeConvenePrefs(p);
+        }
+        const plan = JSON.stringify(p.plan);
+        if (plan === settledPlan) return;
+        settledPlan = plan;
+        if (p.plan) writePullPlan(p.plan);
       }, { deep: true });
       // the server, the budget and typed pity are the player's, in every open tab: a tab that did not hear of them went on
       // counting for the old server and put it back with its next change (batch 31). Which tab of the page is open is this
       // page's own, so a taken text never equals the stored one: written back, two quick changes chased each other between
       // two tabs for ever (thousands of writes a second, and the budget fell back to the older figure).
-      if (typeof window !== "undefined")
+      if (typeof window !== "undefined") {
         followStorage(CONVENE_PREFS_KEY, (raw) => {
           const next = { ...decodeConvenePrefs(raw), tab: prefs.value.tab };
-          settled = JSON.stringify(next);
-          if (settled !== JSON.stringify(prefs.value)) prefs.value = next;
+          settled = own(next);
+          if (settled !== own(prefs.value)) prefs.value = withPlan(next, prefs.value.plan);
         });
+        followStorage(CONVENE_PLAN_KEY, (raw) => {
+          const plan = decodeStoredPlan(raw);
+          settledPlan = JSON.stringify(plan);
+          if (settledPlan !== JSON.stringify(prefs.value.plan)) prefs.value = withPlan(prefs.value, plan);
+        });
+      }
     });
   }
   return prefs;

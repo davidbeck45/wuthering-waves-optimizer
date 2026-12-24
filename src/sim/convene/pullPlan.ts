@@ -1,6 +1,6 @@
 // Wuthering Tools+ — the pull plan's inputs and its dates (batch 36, P1): what the player has, until when they save, and
-// what they want in which order. Kept inside Convene's preferences (prefs.ts, `plan`), so it has no storage name of its
-// own. A player who typed nothing has no plan; the figures then stand on the defaults here. Pure.
+// what they want in which order. One of Convene's preferences (prefs.ts, `plan`), stored under its own name there. A
+// player who typed nothing has no plan; the figures then stand on the defaults here. Pure.
 import { wallClockMs } from "./banners";
 import type { AdviceTarget } from "./advisor";
 import { poolOf } from "./pools";

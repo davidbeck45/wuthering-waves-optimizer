@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { wallClockMs } from "./banners";
 import type { AdviceTarget } from "./advisor";
 import { chosenEnd, decodePullPlan, emptyPullPlan, planEnds, unnamedTargets } from "./pullPlan";
-import { decodeConvenePrefs } from "./prefs";
+import { CONVENE_PLAN_KEY, CONVENE_PREFS_KEY, readConvenePrefs, writeConvenePrefs, writePullPlan } from "./prefs";
 
 const target = (over: Partial<AdviceTarget>): AdviceTarget => ({ ...unnamedTargets(0)[0]!, bannerLabel: "4.0 Phase I", ...over });
 
@@ -52,10 +52,20 @@ describe("the days to save for", () => {
 });
 
 describe("what is kept", () => {
-  it("a plan comes back as it was, and older preferences have none", () => {
+  it("a plan comes back as it was, beside preferences that know nothing of it; without one there is none", () => {
     const plan = { ...emptyPullPlan(), by: "own:2027-01-20", subscription: true, off: ["toa"], extra: 500, radiant: 3, targets: ["a|Anna"] };
-    expect(decodeConvenePrefs(JSON.stringify({ v: 1, tab: "advisor", budgetAstrite: 4000, plan }))).toMatchObject({ budgetAstrite: 4000, plan });
-    expect(decodeConvenePrefs(JSON.stringify({ v: 1, tab: "advisor", budgetAstrite: 4000 }))).not.toHaveProperty("plan");
+    const data = new Map<string, string>();
+    const storage = { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v), removeItem: (k: string) => void data.delete(k) };
+    const prefs = { tab: "advisor", server: null, budgetAstrite: 4000, manualPity: {} } as const;
+    writeConvenePrefs({ ...prefs, plan }, storage);
+    writePullPlan(plan, storage);
+    expect(data.get(CONVENE_PREFS_KEY)).not.toContain("plan");
+    expect(readConvenePrefs(storage)).toEqual({ ...prefs, plan });
+    for (const raw of [null, "{", "3", "[]", "null"]) {
+      if (raw === null) data.delete(CONVENE_PLAN_KEY);
+      else data.set(CONVENE_PLAN_KEY, raw);
+      expect(readConvenePrefs(storage), String(raw)).toEqual(prefs);
+    }
   });
 
   it("a damaged one falls back field by field", () => {
