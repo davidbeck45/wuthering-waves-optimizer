@@ -51,4 +51,15 @@ describe("Teams", () => {
       cy.get("[data-test-team-rotations-total-dmg]").first().should(($d) => expect($d[0]!.getBoundingClientRect().right).to.be.at.most(width));
     }
   });
+
+  it("shows an open team's full header at the top of the page on a desktop", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/teams?team=t1", seeded());
+    cy.get('[data-test-team-rotation-summary-stuck="false"] h2').should("be.visible").and("contain.text", LONG_NAME);
+    // under Cypress the header never folds (its observer measures the outer window), so the mark itself is held clear of the
+    // 80 px the header takes for the nav's height
+    cy.get("[data-test-team-rotation-summary]").should(($h) => {
+      expect($h[0]!.previousElementSibling!.getBoundingClientRect().top, "the mark that folds the header").to.be.greaterThan(80);
+    });
+  });
 });

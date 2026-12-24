@@ -193,3 +193,24 @@
     order: 1;
   }
 }
+
+/* home-04 (batch 36), an open team from 1024 px: the header stood in its folded form with the page at its very top, and the full one
+   never showed. TeamRotationSummaryHeader.vue folds it once a mark above it passes under the nav, and reads the nav's height as
+   `parseFloat(--nav-h) || 80`; beside the rail --nav-h is 0px, so 80 counted, and the mark stands at 72. The page starts low enough
+   for the mark to be under those 80 px (84 at 100 % text; it grows with the text size). */
+@media (min-width: 1024px) {
+  .page-team-rotations:has([data-test-team-rotation-editor]) {
+    padding-top: 2.25rem;
+  }
+  /* folded: one row. "View Summary" fell to a second one at 1440 px */
+  .page-team-rotations [data-test-team-rotation-summary-stuck="true"] > .flex {
+    flex-wrap: nowrap;
+  }
+  .page-team-rotations [data-test-team-rotation-summary-stuck="true"] > .flex > .font-semibold.truncate {
+    flex: 0 1 10rem;
+    min-width: 4rem;
+  }
+  .page-team-rotations [data-test-team-rotation-summary-stuck="true"] > .flex > .flex-1 {
+    min-width: 40px;
+  }
+}
