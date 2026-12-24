@@ -54,4 +54,16 @@ describe("The calculator's tabs", { viewportWidth: 412, viewportHeight: 915 }, (
     });
     cy.get(".echoes-mobile-score [data-test-echo-insights-toggle]").should("be.visible");
   });
+
+  it("puts the build card and its buttons before the settings", () => {
+    open("build-card");
+    cy.get(".build-card__viewport", { timeout: 60000 }).should("be.visible").should(($card) => {
+      const page = $card.closest(".screen--build-card");
+      const download = page.find("[data-test-build-card-download]");
+      expect(top($card)).to.be.lessThan(top(download));
+      expect(download[0]!.getBoundingClientRect().bottom, "Download is on the first screen").to.be.lessThan(780);
+      expect(top(download)).to.be.lessThan(top(page.find("[data-test-share-strip]")));
+      expect(top(page.find("[data-test-share-strip]"))).to.be.lessThan(top(page.find("[data-test-build-card-layout-picker]")));
+    });
+  });
 });

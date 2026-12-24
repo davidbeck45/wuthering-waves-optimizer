@@ -663,6 +663,47 @@ html[data-theme-style="light"] .command-bar .text-amber-400 {
   }
 }
 
+/* 27. The build card on a phone (batch 36, calc-02): the picture was the last thing on its page, at 1,230 px, under the share note,
+      its own two buttons, the layout and the colours. Picture, its buttons, the share note, then what changes it. The page's
+      reading order (Tab, a screen reader) follows where the browser knows `reading-flow`. Matches: 1 screen; 0 elsewhere. */
+@media (max-width: 767px) {
+  .calculations__screens > .screen--build-card {
+    display: flex;
+    flex-direction: column;
+    reading-flow: flex-visual;
+  }
+  .calculations__screens > .screen--build-card > [data-test-build-card] {
+    display: contents;
+  }
+  .screen--build-card .build-card__viewport {
+    order: -2;
+    flex: none;
+    margin-bottom: 0.75rem;
+  }
+  .screen--build-card .build-card__header {
+    order: -1;
+    justify-content: stretch;
+    margin-bottom: 0.75rem;
+    padding: 0;
+    background: none;
+  }
+  .screen--build-card .build-card__header > h3 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .screen--build-card .build-card__header > div {
+    width: 100%;
+  }
+  .screen--build-card .build-card__header .btn {
+    flex: 1 1 auto;
+    min-height: 44px;
+  }
+}
+
 /* 33. An echo's five actions on a phone (batch 36): two rows on each of five cards. Without their little pictures they are one. */
 @media (max-width: 767px) {
   .calculations__screens .echo__tile .flex-col:has(> [data-test-echo-item-browse]) {
