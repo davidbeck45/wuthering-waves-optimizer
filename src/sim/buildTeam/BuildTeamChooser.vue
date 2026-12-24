@@ -1,6 +1,6 @@
 <template>
   <section class="bt-choose plus-card plus-surface" aria-labelledby="bt-choose-h" data-test-build-team-chooser>
-    <h2 id="bt-choose-h" class="bt-h2">Choose three resonators</h2>
+    <h2 id="bt-choose-h" class="bt-h2">Another three</h2>
     <div class="bt-choose__slots">
       <label v-for="(id, i) in picked" :key="i" class="bt-choose__slot">
         <span class="bt-choose__face" :class="{ 'bt-choose__face--empty': !id }" aria-hidden="true">

@@ -273,7 +273,7 @@ import { saveFailedText, UNDO_CHANGED_TEXT, UndoRefused } from "../apply";
 import { onAccountAdopted } from "../../storage/crossTabSync";
 import { memberAfter } from "../buildTeam";
 import { compactNum, deltaText, deltaTone, fmtInt, pctText, undoConfirm, undoDoneText } from "../buildTeamView";
-import { WEIGHT_CHOICES, type AccountTeamChoice } from "./accountTeams";
+import { WEIGHT_CHOICES } from "./accountTeams";
 import { accountBuildName } from "./accountApply";
 import { accountRatio, AGAIN_TEXT, buildCountText, confirmItems, erNeedsMet, guardNotes, memberNote, moveText, ratioText, searchLine, secondsText, STAGE_TEXT, whyLower } from "./accountView";
 import { MAX_TEAMS, useBuildAccount, type AccountMemberProgress } from "./useBuildAccount";

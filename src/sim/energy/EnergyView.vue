@@ -1,6 +1,12 @@
 <template>
   <Nav cur-page="energy" :disable-mobile-nav="true"></Nav>
-  <div class="en-ui plus-page plus-stack" data-test-energy-page>
+  <!-- one team: the bar every team page wears and its card, open; "All teams" leads back to the check of all of them -->
+  <div v-if="alone" class="en-ui plus-page plus-stack plus-stack--block" data-test-energy-page data-test-energy-alone>
+    <TeamBar :character-ids="alone.characterIds" :team-id="alone.source === 'saved' ? alone.id : null" :name="alone.source === 'saved' ? alone.name : null" here="energy" :back="{ to: '/energy', label: 'All teams', attrs: { 'data-test-energy-all-teams': '' } }" data-test-energy-bar />
+    <WorkFailed v-if="failure" what="The energy check" :error="failure" :again-attrs="{ 'data-test-energy-retry-all': '' }" @again="energy.recheck()" />
+    <EnergyTeamCard :key="alone.id" :view="alone" alone :page-failed="!!failure" @retry="energy.measure(alone.characterIds, { force: true, teamId: focusTeam })" />
+  </div>
+  <div v-else class="en-ui plus-page plus-stack" data-test-energy-page>
     <PlusPageHeader title="Energy check" intro="How much Energy Regen each resonator needs in your teams, and how much their builds have.">
       <template #actions>
         <RunStatus
@@ -55,7 +61,7 @@
 
     <!-- your teams -->
     <section v-if="teams.length" class="plus-stack plus-stack--item" aria-labelledby="en-teams">
-      <SectionHead id="en-teams" title="Your teams" :count="teams.length" sub="The one with most to fix first. Open a resonator to see where their energy comes from.">
+      <SectionHead id="en-teams" title="Your teams" :count="teams.length" sub="The one with most to fix first. DPS is wuwa_calc's, on your echoes.">
         <template v-if="teamOptions.length > 1" #actions>
           <SegControl v-model="teamFilter" label="Which of your teams" :options="teamOptions" />
         </template>
@@ -63,7 +69,7 @@
       <!-- a visit whose measurements are kept draws the list once, in its order (perf-10: the cards changed places) -->
       <SkelRows v-if="!settled && !order.length && opening" :rows="Math.min(teams.length, 4)" height="16rem" />
       <div v-else class="en-grid">
-        <EnergyTeamCard v-for="t in shownTeams" :key="t.id" :view="t" :expanded="t.id === focusTeam" :page-failed="!!failure" @retry="energy.measure(t.characterIds, { force: true, teamId: t.id })" />
+        <EnergyTeamCard v-for="(t, i) in shownTeams" :key="t.id" :view="t" :expanded="i < OPEN_FIRST" :page-failed="!!failure" @retry="energy.measure(t.characterIds, { force: true, teamId: t.id })" />
       </div>
       <button v-if="filteredTeams.length > TEAM_LIMIT" type="button" class="plus-btn self-start" data-test-energy-teams-more @click="showAllTeams = !showAllTeams">
         {{ showAllTeams ? `Show the first ${TEAM_LIMIT}` : `Show all ${filteredTeams.length} teams` }}
@@ -258,7 +264,6 @@ let keptOrder: string[] = [];
 import { computed, onBeforeUnmount, onMounted, ref, watch, watchEffect } from "vue";
 import { CHECK_AGAIN } from "../display/terms";
 import { useRoute, useRouter } from "vue-router";
-import { scrollToWhenPresent } from "../shell/shellDom";
 import { storeToRefs } from "pinia";
 import Nav from "../../components/navigation/Nav.vue";
 import EmptyState from "../ui/EmptyState.vue";
@@ -275,7 +280,7 @@ import SkelRows from "../ui/SkelRows.vue";
 import TeamFaces from "../ui/TeamFaces.vue";
 import WorkFailed from "../ui/WorkFailed.vue";
 import { useDocumentTitle } from "../../composables/useDocumentTitle";
-import { characterPortraitUrl } from "../../characters/characters";
+import { allCharactersList, characterPortraitUrl } from "../../characters/characters";
 import { rankingsMineHash } from "../account/accountState";
 import { useCharacterStore } from "../../stores/character";
 import EnergyChip from "./EnergyChip.vue";
@@ -290,6 +295,8 @@ import { WHY_ENGINES_DIFFER } from "../display/numberBasis";
 import WorkStatus from "../display/WorkStatus.vue";
 import { checkOf, erRoll, OVERCAP_FLAG, overcapWeight, showNeed, TIGHT_MARGIN } from "./energyNeed";
 import { useEnergyNeeds, type TeamView } from "./useEnergyNeeds";
+import TeamBar from "../teamLinks/TeamBar.vue";
+import { savedTeamFor } from "../teamLinks/teamRef";
 import "../phone-tables.css";
 import "./energy.css";
 
@@ -326,6 +333,8 @@ const NEXT: NextLink[] = [
 // ---- your teams: worst first (someone short, then tight, then paid; not measured last). The order is taken once the
 // saved teams are measured and kept while a re-check runs, so cards don't jump about as results come in.
 const TEAM_LIMIT = 8;
+/** the cards open at first: the one with most to fix, two beside each other on a desktop */
+const OPEN_FIRST = typeof window !== "undefined" && window.matchMedia?.("(min-width: 1200px)").matches ? 2 : 1;
 type TeamFilter = "all" | "short" | "tight" | "unmeasured";
 const TEAM_FILTERS: Array<{ id: TeamFilter; label: string }> = [
   { id: "all", label: "All" },
@@ -351,15 +360,20 @@ watchEffect(() => {
   order.value = [...teams.value].sort((a, b) => rankOf(a) - rankOf(b) || deficitOf(b) - deficitOf(a)).map((t) => t.id);
   keptOrder = order.value;
 });
-// Wuthering Tools+ palette ("Energy check: <team>"): /energy?team=<saved team id> lists every team and, once they are
-// measured and sorted, scrolls to that one. Read from the route, not once: the palette run from /energy itself only
-// changes the query (the page stays mounted).
+// one team alone: ?team=<saved team id>, or ?members=A,B,C for three nobody saved (and for a saved team's three, which
+// open that team). Read from the route, not once: the palette run from /energy itself only changes the query.
 const route = useRoute();
-const focusTeam = computed(() => (typeof route.query.team === "string" && route.query.team ? route.query.team : null));
+const queryOf = (key: string): string | null => (typeof route.query[key] === "string" && route.query[key] ? (route.query[key] as string) : null);
+const asked = computed(() => {
+  const ids = (queryOf("members") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+  return ids.length === 3 && new Set(ids).size === 3 && ids.every((id) => allCharactersList.some((c) => c.key === id)) ? ids : null;
+});
+const focusTeam = computed(() => queryOf("team") ?? (asked.value ? (savedTeamFor(teams.value, asked.value)?.id ?? null) : null));
+const alone = computed<TeamView | null>(() => teams.value.find((t) => t.id === focusTeam.value) ?? (asked.value && !queryOf("team") ? energy.viewOf(asked.value) : null));
+watch(asked, (ids) => ids && !focusTeam.value && void energy.measure(ids), { immediate: true });
 /** the address named a team that is not saved here (any more): said once, and the address drops it (states-13) */
 const missingTeam = ref(false);
 const router = useRouter();
-let focusedTeam: string | null = null;
 watch(
   focusTeam,
   (id) => {
@@ -368,24 +382,6 @@ watch(
     const query = { ...route.query };
     delete query.team;
     void router.replace({ query, hash: route.hash });
-  },
-  { immediate: true },
-);
-watch(
-  [settled, focusTeam],
-  ([done, id]) => {
-    if (!id) {
-      focusedTeam = null;
-      return;
-    }
-    if (id !== focusedTeam) {
-      showAllTeams.value = true;
-      teamFilter.value = "all";
-    }
-    if (done && id !== focusedTeam) {
-      focusedTeam = id;
-      void scrollToWhenPresent(`[data-test-energy-team-id="${CSS.escape(id)}"]`);
-    }
   },
   { immediate: true },
 );

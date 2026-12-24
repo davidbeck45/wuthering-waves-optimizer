@@ -34,22 +34,42 @@ describe("team tools strip", () => {
     cy.visit("/rotation#chars=Cartethyia,Ciaccona,Chisa", seed());
     cy.get('[data-test-rotation-block="loop1"]', ENGINE).should("exist");
     cy.get("[data-test-team-tools]").should("be.visible");
-    // the page's own two tabs are not repeated
-    cy.get('[data-test-team-tools] [data-test-team-plus-link="cue"]').should("not.exist");
-    cy.get('[data-test-team-tools] [data-test-team-plus-link="timeline"]').should("not.exist");
+    // the page you are on is marked, the four places and More fit one row of a phone, the rest is under More
+    cy.get('[data-test-team-tools] [data-test-team-place="play"]').should("have.attr", "aria-current", "page");
     cy.get('[data-test-team-tools] [data-test-team-plus-link="energy"]').should("have.attr", "href", "/energy?team=tt-t1");
-    cy.get('[data-test-team-tools] [data-test-team-plus-link="buffs"]').should("have.attr", "href").and("match", /^\/buffs\?for=/);
     // finger-sized, and the strip does not run past the screen
-    cy.get("[data-test-team-tools] a").each(($a) => {
+    cy.get("[data-test-team-tools] > *").each(($a) => {
       expect($a[0]!.getBoundingClientRect().height, $a.text()).to.be.at.least(44);
     });
     cy.get("[data-test-team-tools]").then(($nav) => {
       expect($nav[0]!.getBoundingClientRect().right).to.be.at.most(412);
     });
+    cy.get("[data-test-team-more]").click();
+    cy.get('[data-test-team-menu] [data-test-team-plus-link="buffs"]').should("have.attr", "href").and("match", /^\/buffs\?for=/);
+    cy.get('[data-test-team-menu] [data-test-team-plus-link="timeline"]').should("have.attr", "href").and("include", "tab=timeline");
+    // who instead of Chisa: Team rankings with the other two and without Chisa
+    cy.get('[data-test-team-menu] [data-test-team-instead="Chisa"]').should("have.attr", "href", "/rankings#tc=mine&r=Cartethyia,Ciaccona&xm=Chisa&xr=Chisa");
+    cy.get("[data-test-info-pop-close]").click();
     cy.get('[data-test-team-tools] [data-test-team-plus-link="build"]').click();
     cy.location("pathname").should("eq", "/build-team");
     cy.location("search").should("eq", "?team=tt-t1");
     cy.get("[data-test-build-team-team]", { timeout: 30000 }).should("contain.text", "Cartethyia");
+    // on to Energy, which shows this team alone and open; Back walks the way the player came
+    cy.get('[data-test-team-tools] [data-test-team-plus-link="energy"]').click();
+    cy.location("search").should("eq", "?team=tt-t1");
+    cy.get("[data-test-energy-team-id]", ENGINE).should("have.length", 1).and("have.attr", "data-test-energy-team-id", "tt-t1");
+    cy.get("[data-test-energy-member]", ENGINE).should("have.length", 3);
+    cy.go("back");
+    cy.location("pathname").should("eq", "/build-team");
+    cy.go("back");
+    cy.location("pathname").should("eq", "/rotation");
+    cy.get('[data-test-team-tools] [data-test-team-place="play"]').should("have.attr", "aria-current", "page");
+    // a tool opened without a team starts on this one and says so; "Another team" is the list, this team first in it
+    cy.visit("/build-team");
+    cy.location("search", ENGINE).should("eq", "?team=tt-t1");
+    cy.get("[data-test-team-started-last]").contains("a", "Another team").click();
+    cy.get("[data-test-build-team-picker]").should("be.visible");
+    cy.get("[data-test-build-team-last]").should("have.length", 1);
   });
 
   it("opens the Buff finder on the team's main DPS, not on the member wuwa_calc lists first (check-teamtools)", () => {
@@ -57,7 +77,10 @@ describe("team tools strip", () => {
     cy.viewport(412, 915);
     cy.visit("/rotation#chars=Aemeath,Mornye,Lynae", seed());
     cy.get('[data-test-rotation-block="loop1"]', ENGINE).should("exist");
-    cy.get('[data-test-team-tools] [data-test-team-plus-link="buffs"]').should("have.attr", "href", "/buffs?for=Aemeath");
+    cy.get("[data-test-team-more]").click();
+    cy.get('[data-test-team-menu] [data-test-team-plus-link="buffs"]').should("have.attr", "href", "/buffs?for=Aemeath");
+    // three nobody saved: Energy opens on them by name
+    cy.get('[data-test-team-tools] [data-test-team-plus-link="energy"]').should("have.attr", "href", "/energy?members=Aemeath,Mornye,Lynae");
   });
 
   it("gives each play-along section dot a target a thumb can press, the dots not overlapping (teamtools-05)", () => {

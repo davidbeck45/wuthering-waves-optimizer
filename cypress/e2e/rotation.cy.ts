@@ -293,7 +293,7 @@ describe("rotation view", () => {
     cy.get("[data-test-rotation-title]").should("contain.text", "Shorekeeper").and("contain.text", "Iuno");
     cy.get('[data-test-rotation-block="loop1"]').should("be.visible");
     // no team: the picker
-    cy.visit("/rotation", seed());
+    cy.visit("/rotation?pick=1", seed());
     cy.get("[data-test-rotation-picker]").should("be.visible");
     cy.get("[data-test-rotation-picker-stock]", { timeout: 90000 }).should("have.length.greaterThan", 5);
     cy.get("[data-test-rotation-picker-search]").type("Shorekeeper");

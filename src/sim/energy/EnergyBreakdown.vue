@@ -12,6 +12,7 @@
       </div>
       <EnergyChip :check="check" class="en-bd__chip" />
     </div>
+    <EnergyMeter v-if="check.need != null && check.status !== 'noGate'" :have="check.have" :need="check.need" :status="check.status" :need-word="needLabel(m)" />
     <p class="en-bd__lead">
       <template v-if="check.status === 'noGate'">{{ who }}'s Liberation costs no energy in this team's rotation, so there is no Energy Regen to reach.</template>
       <template v-else-if="m.setBy === 'kit'">
@@ -92,8 +93,9 @@
 // run, and what being short costs a score. Used in the /energy cards and in the sheet the chips open.
 import { computed } from "vue";
 import EnergyChip from "./EnergyChip.vue";
+import EnergyMeter from "./EnergyMeter.vue";
 import { buffCeilingNote, erBuffCeiling } from "./buffCeiling";
-import { actionText, energyText, gearText, haveText, nameOf, needText, pctText } from "./energyFormat";
+import { actionText, energyText, gearText, haveText, nameOf, needLabel, needText, pctText } from "./energyFormat";
 import { erRoll, erWeight, memberBreakdown, type BreakdownPart } from "./energyNeed";
 import type { TeamView } from "./useEnergyNeeds";
 import "./energy.css";

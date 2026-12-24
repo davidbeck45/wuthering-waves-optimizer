@@ -15,54 +15,31 @@
       {{ l.label }}
     </RouterLink>
   </nav>
-  <!-- not one of wuwa_calc's compositions: nothing to show, every link would open a refusal (kept in the DOM, hidden,
-  so a test can tell "settled, none" from "still measuring") -->
-  <section v-else-if="chars && !linksOnly" lang="en" v-show="shown" class="team-plus plus-card plus-surface" data-test-team-plus-links :data-state="state">
-    <p v-if="state === 'loading'" class="plus-section-sub flex items-center gap-2">
-      <span class="plus-spin" aria-hidden="true"></span> Playing this team in wuwa_calc at your account…
-    </p>
-    <p v-else class="text-sm leading-snug">
-      <b class="tabular-nums" data-test-team-plus-dps>{{ intText(dps) }} DPS</b> in Riley31415's wuwa_calc at your account.
-      <span class="opacity-70">The DPS at the top is this app's calculator over your action list.</span>
-    </p>
-    <p v-if="state === 'ok' && unsetText" class="text-xs opacity-70 leading-snug" data-test-team-plus-unset>{{ unsetText }}</p>
-    <div class="flex flex-wrap gap-1.5">
-      <RouterLink
-        v-for="l in links"
-        :key="l.id"
-        :to="l.to"
-        class="plus-btn team-plus__link"
-        :class="{ 'plus-btn--ghost team-tools__link--rest': !TEAM_LINKS_FIRST.includes(l.id) }"
-        :title="l.title"
-        :aria-label="`${l.label}: ${l.title}`"
-        :data-test-team-plus-link="l.id"
-      >
-        {{ l.label }}
-      </RouterLink>
-    </div>
-  </section>
+  <!-- Ryan's Teams editor: the bar every team page wears. A team that is not one of wuwa_calc's compositions shows
+  nothing (kept in the DOM, hidden, so a test can tell "settled, none" from "still measuring") -->
+  <div v-else-if="chars && !linksOnly" lang="en" v-show="shown" data-test-team-plus-links :data-state="state">
+    <TeamBar :character-ids="chars" :team-id="savedTeamId" here="damage" :level="3" card :dps-attrs="{ 'data-test-team-plus-dps': '' }">
+      <p class="team-bar__last">This DPS is Riley31415's wuwa_calc at your account. The DPS at the top is this app's calculator over your action list.</p>
+    </TeamBar>
+  </div>
 </template>
 
 <script setup lang="ts">
 // Wuthering Tools+ — one team's plus tools (batch 21, seam S5), in two forms:
 //
-// - In Ryan's Teams editor (mounted with one line in TeamRotationTeamEditor.vue): the saved team as the plus pages see
-//   it (night audit "fight", F11 / F12): its wuwa_calc DPS at the account, labelled as that engine's (the editor's own
-//   DPS is the app's calculator over the action list), and the links. Shown only once wuwa_calc has run the
-//   composition: a team that is not one of its compositions shows nothing, since every link would open a refusal. It
-//   reads the energy check's measurement (useEnergyNeeds: kept per account and engine commit in localStorage, so a team
-//   /energy has seen paints at once; otherwise one run on the existing solver worker) and does not activate the whole
-//   check. The editor passes no team id (Ryan's line stays as it is): the open team's id is read from the page's
-//   sessionStorage key and used only while it still names these three.
-// - `links-only` (a plus page's team-tools strip: /rotation, /build-team, /energy's cards): the links alone, the page's
-//   own link left out with `omit`. The page has already run the team, so nothing is measured.
-import { computed, onMounted, ref, watch } from "vue";
+// - In Ryan's Teams editor (mounted with one line in TeamRotationTeamEditor.vue): the team bar (TeamBar.vue, batch 36)
+//   with the saved team's wuwa_calc DPS, labelled as that engine's. Shown only once wuwa_calc has run the composition.
+//   The editor passes no team id (Ryan's line stays as it is): the open team's id is read from the page's sessionStorage
+//   key and used only while it still names these three.
+// - `links-only` (one team among many: /matrix's cards): a strip of links, the page's own link left out with `omit`.
+//   The page has already run the team, so nothing is measured.
+import { computed, ref, watch } from "vue";
 import { RouterLink } from "vue-router";
-import { intText } from "../energy/energyFormat";
 import { useEnergyNeeds } from "../energy/useEnergyNeeds";
 import type { RotationTarget } from "../rotation/hash";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
-import { notSetUpText, savedRotationOf, savedTeamIdFor, TEAM_LINKS_FIRST, teamCharsOf, teamPlusLinks, type TeamLinkId } from "./teamLinks";
+import TeamBar from "./TeamBar.vue";
+import { savedRotationOf, savedTeamIdFor, TEAM_LINKS_FIRST, teamCharsOf, teamPlusLinks, type TeamLinkId } from "./teamLinks";
 
 const props = withDefaults(
   defineProps<{
@@ -107,7 +84,7 @@ const links = computed(() =>
   chars.value ? teamPlusLinks(chars.value, { savedTeamId: savedTeamId.value, omit: props.omit, only: props.only, rotationTarget: props.rotationTarget ?? savedRotationOf(chars.value, savedTeamId.value, (teamsStore.teams ?? []) as SavedTeam[]), buffsFor: props.buffsFor }) : [],
 );
 
-/* ---- the Teams editor's measurement (not in links-only) ---- */
+/* ---- the Teams editor: is there anything to show (the bar measures) ---- */
 const energy = props.linksOnly ? null : useEnergyNeeds();
 const view = computed(() => (energy && chars.value ? energy.viewOf(chars.value, undefined, { teamId: savedTeamId.value }) : null));
 const state = computed<"loading" | "ok" | "none">(() => {
@@ -116,26 +93,8 @@ const state = computed<"loading" | "ok" | "none">(() => {
   return s.status === "ok" ? "ok" : "none";
 });
 const shown = computed(() => state.value !== "none");
-const dps = computed(() => view.value?.energy?.total ?? null);
-/** members run without the account's build (as /rotation says it), so "at your account" is not read as theirs */
-const unsetText = computed(() => notSetUpText(view.value?.energy?.members ?? []));
-
-let timer: ReturnType<typeof setTimeout> | null = null;
-function measureSoon(): void {
-  if (!energy) return;
-  if (timer) clearTimeout(timer);
-  // the account key moves on every build edit in the calculator: settle first
-  timer = setTimeout(() => {
-    timer = null;
-    if (chars.value) void energy.measure(chars.value, { teamId: savedTeamId.value });
-  }, 400);
-}
-onMounted(() => {
-  readOpenTeam();
-  if (energy && chars.value) void energy.measure(chars.value, { teamId: savedTeamId.value });
-});
+readOpenTeam();
 watch(() => chars.value?.join("+") ?? "", readOpenTeam);
-if (energy) watch(() => `${chars.value?.join("+") ?? ""}|${savedTeamId.value ?? ""}|${energy.accountKey.value}`, measureSoon);
 </script>
 
 <style scoped>
@@ -144,11 +103,6 @@ if (energy) watch(() => `${chars.value?.join("+") ?? ""}|${savedTeamId.value ?? 
   flex-wrap: wrap;
   align-items: center;
   gap: 0.4rem;
-}
-.team-plus {
-  display: grid;
-  gap: 0.6rem;
-  padding: 0.75rem 0.9rem;
 }
 .team-tools__link--rest {
   padding-inline: 0.5rem;
@@ -165,8 +119,7 @@ if (energy) watch(() => `${chars.value?.join("+") ?? ""}|${savedTeamId.value ?? 
   .team-tools__label {
     flex-basis: 100%;
   }
-  .team-tools__link,
-  .team-plus__link {
+  .team-tools__link {
     min-height: var(--plus-tap, 44px);
   }
 }

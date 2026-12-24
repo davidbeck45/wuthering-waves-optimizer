@@ -19,23 +19,26 @@ function seed(prefs: object | null) {
 }
 
 describe("rotation after a wuwa_calc update", () => {
-  it("does not offer a Continue card production stored as a bare team key", () => {
+  it("does not open a team a former version stored as a bare team key", () => {
     cy.viewport(412, 915);
     cy.visit("/rotation", seed({ beep: false, size: "l", pace: 0, hp: 0, last: "#team=t279-0.0.3.s3.r0-0.1.10.s6.r0-0.0.3.s6.r4", lastTitle: "Aemeath · Lupa + Lynae" }));
     cy.contains("Your teams", { timeout: 90000 }).should("be.visible");
-    cy.get("[data-test-rotation-continue]").should("not.exist");
+    cy.get("[data-test-rotation-title]").should("not.exist");
   });
 
-  it("stores a team key with its members, and reads it as them once the key names another team", () => {
+  it("remembers a team by its members, and reads a key as its members once it names another team", () => {
     cy.viewport(1280, 900);
     // This test is about a stored key, so it names one; which team that key is moves with every update of his list
     // (t622 was Shorekeeper · Lynae · Iuno on c37c7f4 and is Buling · Lynae · Iuno on 4745416, where the test still said
-    // "Shorekeeper" and went red). So it asserts that three members are stored beside the key, whoever they are.
+    // "Shorekeeper" and went red). So it asserts that three members are stored, whoever they are.
     cy.visit("/rotation#team=t622", seed(null));
     cy.get("[data-test-rotation-cue]", { timeout: 90000 }).should("be.visible");
-    cy.window().its("localStorage").invoke("getItem", "wtplus:rotation:v1").should("match", /"last":"#team=t622&chars=[^",]+,[^",]+,[^",]+"/);
+    cy.window().its("localStorage").invoke("getItem", "wtplus:team:current").should("match", /"chars":\["[^",]+","[^",]+","[^",]+"\]/);
+    // opened without a team: that one, said so, with the list one press away
     cy.visit("/rotation");
-    cy.get("[data-test-rotation-continue]", { timeout: 90000 }).should("have.attr", "href").and("match", /team=t622&chars=/);
+    cy.location("hash", { timeout: 90000 }).should("match", /^#chars=[^,]+,[^,]+,[^,]+/);
+    cy.get("[data-test-team-started-last]").should("contain.text", "The team you looked at last").contains("a", "Another team").click();
+    cy.get("[data-test-rotation-picker]").should("be.visible");
     // the same members under a key that is another team now: the members win, and the page says why
     cy.visit("/rotation#team=t1&chars=Shorekeeper,Lynae,Iuno");
     cy.get("[data-test-rotation-cue]", { timeout: 90000 }).should("be.visible");

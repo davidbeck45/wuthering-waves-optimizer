@@ -86,7 +86,7 @@ describe("build my team", () => {
     cy.location("search").should("contain", "members=");
     cy.get("[data-test-build-team-plan]", RUN).should("have.length", 3);
 
-    cy.visit("/build-team", seed());
+    cy.visit("/build-team?pick=1", seed());
     choose(["Chisa", "Cartethyia", "Ciaccona"]);
     cy.location("search").should("eq", `?team=${TEAM_ID}`);
   });

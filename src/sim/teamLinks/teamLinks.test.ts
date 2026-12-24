@@ -1,9 +1,19 @@
 import { describe, expect, it } from "vitest";
+import { rankingsMineHash } from "../account/accountState";
 import { parseRotationHash, rotationPath } from "../rotation/hash";
-import { buildTeamLinkOf, notSetUpText, rankingsLinkOf, rotationLinkOf, savedRotationOf, savedTeamIdFor, teamCharsOf, teamPlusLinks } from "./teamLinks";
+import { buildTeamLinkOf, notSetUpText, rankingsLinkOf, rotationLinkOf, savedRotationOf, savedTeamIdFor, teamCharsOf, teamPlaces, teamPlusLinks, rankingsInsteadHash } from "./teamLinks";
 
 const TEAM = ["Aemeath", "Mornye", "Lynae"];
 const at = (to: string) => new URL(to, "https://x.test");
+
+it("an open team's bar: Damage is Teams for a saved one and Team rankings for the three, who instead of one is the other two without it", () => {
+  const trio = ["Aemeath", "Mornye", "Roverelectromale"];
+  expect(teamPlaces(trio, { savedTeamId: "a1" }).find((l) => l.id === "damage")!.to).toBe("/teams?team=a1");
+  expect(teamPlaces(trio).find((l) => l.id === "damage")!.to).toBe(`/rankings${rankingsMineHash(trio)}`);
+  expect(teamPlusLinks(trio).map((l) => l.id)).not.toContain("damage");
+  const hash = rankingsInsteadHash("Roverelectromale", ["Aemeath", "Mornye"]);
+  expect(hash).toMatch(/^#tc=mine&r=Aemeath,Mornye&xm=(\w+)&xr=\1$/);
+});
 
 describe("Teams page → plus team tools", () => {
   it("only offers the tools for a full three-member team", () => {
@@ -20,7 +30,7 @@ describe("Teams page → plus team tools", () => {
     expect(parsed.target).toEqual({ kind: "chars", chars: TEAM });
     expect(parsed.tab).toBe("cue");
     expect(parseRotationHash(at(links[4]!.to).hash).tab).toBe("timeline");
-    expect(links[2]!.to).toBe("/energy");
+    expect(links[2]!.to).toBe("/energy?members=Aemeath,Mornye,Lynae");
     expect(links[1]!.to).toBe("/build-team?members=Aemeath,Mornye,Lynae");
     expect(links[1]!.label).toBe("Build my team");
     expect(links[5]!.to).toBe("/buffs?for=Aemeath");

@@ -7,12 +7,13 @@
 //
 // Also the two ways onto a row of Riley's table that /matrix links to: its rotation (`rotationLinkOf`) and its own page
 // on Team rankings (`rankingsLinkOf`), the same logic MatrixTeamCard builds inline.
-import { rankingsMineHash } from "../account/accountState";
+import { rankingsMineHash, rileyCompactName } from "../account/accountState";
 import { characterShortName } from "../display/names";
+import { rileyNameOf } from "../rankings/rileyNames";
 import { savedTeamFor } from "./teamRef";
 import { rotationPath, type RotationTarget } from "../rotation/hash";
 
-export type TeamLinkId = "cue" | "build" | "energy" | "rankings" | "timeline" | "buffs" | "endgame";
+export type TeamLinkId = "cue" | "build" | "energy" | "rankings" | "timeline" | "buffs" | "endgame" | "damage";
 
 export interface TeamPlusLink {
   id: TeamLinkId;
@@ -35,7 +36,8 @@ export interface TeamLinkOptions {
   buffsFor?: string | null;
 }
 
-/** The order every strip shows them in: the four a player goes to most, then the rest, drawn quieter. */
+/** The order a strip shows them in (a list of teams; an open team has the bar, TeamBar.vue): the four a player goes to
+ *  most, then the rest, drawn quieter. */
 export const TEAM_LINK_IDS: readonly TeamLinkId[] = ["cue", "build", "energy", "rankings", "timeline", "buffs", "endgame"];
 
 /** Drawn as buttons; the others are quiet links after them. */
@@ -54,8 +56,14 @@ const q = (params: Record<string, string | null | undefined>): string => {
   return text ? `?${text}` : "";
 };
 
-/** /energy on this team: its card first when the team is saved (EnergyView reads `team=`), else the whole check. */
-export const energyLinkOf = (savedTeamId?: string | null): string => `/energy${q({ team: savedTeamId })}`;
+/** /energy on this team alone: the saved team (`team=`) or the three (`members=`); the whole check without either. */
+export const energyLinkOf = (savedTeamId?: string | null, chars: ReadonlyArray<string> = []): string => `/energy${q(savedTeamId ? { team: savedTeamId } : { members: chars.length === 3 ? chars.join(",") : null })}`;
+
+/** /rankings at the account, the teams with these two and without the third: who could stand in for them. */
+export const rankingsInsteadHash = (instead: string, others: ReadonlyArray<string>): string => {
+  const name = encodeURIComponent(rileyCompactName(rileyNameOf(instead)));
+  return `${rankingsMineHash([...others])}&xm=${name}&xr=${name}`;
+};
 
 /** /build-team on this team: the saved team (`team=`) or the three (`members=`), one member alone with `only=`. */
 export const buildTeamLinkOf = (chars: ReadonlyArray<string>, opts: { savedTeamId?: string | null; only?: string | null } = {}): string =>
@@ -64,12 +72,12 @@ export const buildTeamLinkOf = (chars: ReadonlyArray<string>, opts: { savedTeamI
 /** /buffs listing what one resonator can receive (the Buff finder reads an app key, a slug or the shown name). */
 export const buffsLinkOf = (appKey: string): string => `/buffs${q({ for: appKey })}`;
 
-export function teamPlusLinks(chars: ReadonlyArray<string>, opts: TeamLinkOptions = {}): TeamPlusLink[] {
+/** Every place one team can go, "Damage" among them: the team on Teams when it is saved, else its three on Team rankings. */
+export function teamPlaces(chars: ReadonlyArray<string>, opts: TeamLinkOptions = {}): TeamPlusLink[] {
   const target: RotationTarget = opts.rotationTarget ?? { kind: "chars", chars: [...chars] };
-  const omit = new Set<TeamLinkId>(opts.omit == null ? [] : typeof opts.omit === "string" ? [opts.omit] : opts.omit);
   const buffsFor = opts.buffsFor && chars.includes(opts.buffsFor) ? opts.buffsFor : chars[0];
   const onlyName = opts.only ? characterShortName(opts.only) : "";
-  const all: TeamPlusLink[] = [
+  return [
     { id: "cue", label: "Cue card", to: rotationPath(target), title: "wuwa_calc's rotation for this team, one line per swap, with a play-along timer" },
     {
       id: "rankings",
@@ -81,10 +89,8 @@ export function teamPlusLinks(chars: ReadonlyArray<string>, opts: TeamLinkOption
     {
       id: "energy",
       label: "Energy check",
-      to: energyLinkOf(opts.savedTeamId),
-      title: opts.savedTeamId
-        ? "How much Energy Regen each member needs in this team's rotation, against their build"
-        : "How much Energy Regen each member of your saved teams needs in their team's rotation, against their build",
+      to: energyLinkOf(opts.savedTeamId, chars),
+      title: "How much Energy Regen each member needs in this team's rotation, against their build",
     },
     {
       id: "build",
@@ -98,7 +104,15 @@ export function teamPlusLinks(chars: ReadonlyArray<string>, opts: TeamLinkOption
       ? [{ id: "buffs" as const, label: "Buff finder", to: buffsLinkOf(buffsFor), title: `Every buff ${characterShortName(buffsFor)} can receive, and who in the game gives it` }]
       : []),
     { id: "endgame", label: "Tower check", to: "/endgame", title: "This season's Tower of Adversity floors against the teams you can field" },
+    opts.savedTeamId
+      ? { id: "damage", label: "Damage", to: `/teams${q({ team: opts.savedTeamId })}`, title: "This team's action list and its damage on Teams" }
+      : { id: "damage", label: "Damage", to: `/rankings${rankingsMineHash([...chars])}`, title: "What these three deal on Team rankings, at your sequences and weapons" },
   ];
+}
+
+export function teamPlusLinks(chars: ReadonlyArray<string>, opts: TeamLinkOptions = {}): TeamPlusLink[] {
+  const omit = new Set<TeamLinkId>(opts.omit == null ? [] : typeof opts.omit === "string" ? [opts.omit] : opts.omit);
+  const all = teamPlaces(chars, opts);
   return TEAM_LINK_IDS.flatMap((id) => all.filter((l) => l.id === id && !omit.has(id)));
 }
 

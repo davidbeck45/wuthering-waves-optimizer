@@ -145,10 +145,10 @@ describe("wiring: explain, share and the palette across the plus pages", () => {
     cy.get(`[data-test-palette-item="context:team:${TEAM_ID}:energy"]`).click();
     cy.location("pathname").should("eq", "/energy");
     cy.location("search").should("eq", `?team=${TEAM_ID}`);
-    cy.get("[data-wt-focused]", ENGINE).should("have.attr", "data-test-energy-team-id", TEAM_ID);
+    // that team alone (batch 36), with the way back to all of them
+    cy.get("[data-test-energy-alone] [data-test-energy-team-id]", ENGINE).should("have.length", 1).and("have.attr", "data-test-energy-team-id", TEAM_ID);
 
-    // run from /energy itself (the page stays mounted, only the query changes): it still finds and outlines the team
-    cy.get("[data-wt-focused]").then(($el) => $el[0].removeAttribute("data-wt-focused"));
+    // run from /energy itself (the page stays mounted, only the query changes): it still shows the team
     cy.get("body").type("{ctrl}k");
     cy.get('[data-test-palette-item="page:/energy"]', LAZY).click();
     cy.location("search").should("eq", "");
@@ -156,7 +156,7 @@ describe("wiring: explain, share and the palette across the plus pages", () => {
     cy.get("[data-test-palette-input]").type("energy check cart");
     cy.get(`[data-test-palette-item="command:team:${TEAM_ID}:energy"]`).click();
     cy.location("search").should("eq", `?team=${TEAM_ID}`);
-    cy.get("[data-wt-focused]", ENGINE).should("have.attr", "data-test-energy-team-id", TEAM_ID);
+    cy.get("[data-test-energy-alone] [data-test-energy-team-id]", ENGINE).should("have.length", 1).and("have.attr", "data-test-energy-team-id", TEAM_ID);
 
     // a typed command: share a character's build without leaving the page
     cy.get("body").type("{ctrl}k");

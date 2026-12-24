@@ -24,7 +24,7 @@ it("works a team's DPS out again after the account changed", async () => {
   (useTeamRotationsStore() as unknown as { teams: unknown[] }).teams = [{ id: "t1", name: "", characterIds: chars, actions: [] }];
   const info = { key: "t1", members: chars.map((n) => ({ name: n, appKey: n, mainDps: n === "Aemeath" })) };
   const { container } = render(RotationPicker, {
-    props: { teams: [info], blocked: [], loading: false, error: null, hues: new Map(), last: null } as never,
+    props: { teams: [info], blocked: [], loading: false, error: null } as never,
     global: { stubs: { RouterLink: { template: "<a><slot /></a>" }, TeamFaces: true, PlusPageHeader: true } },
   });
   const dps = (): string => container.querySelector("[data-test-rotation-picker-dps]")?.textContent ?? "";

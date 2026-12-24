@@ -541,8 +541,8 @@ describe("preferences", () => {
     expect(readPrefs(s)).toEqual(DEFAULT_PREFS);
     store.set(ROTATION_PREFS_KEY, JSON.stringify({ beep: "yes", size: "huge", pace: 3, hp: -1 }));
     expect(readPrefs(s)).toEqual(DEFAULT_PREFS);
-    writePrefs({ ...DEFAULT_PREFS, beep: true, size: "xl", pace: 0.85, hp: 5e6, last: "#team=t404", lastTitle: "SK" }, s);
-    expect(readPrefs(s)).toEqual({ beep: true, size: "xl", pace: 0.85, hp: 5e6, last: "#team=t404", lastTitle: "SK" });
+    writePrefs({ ...DEFAULT_PREFS, beep: true, size: "xl", pace: 0.85, hp: 5e6 }, s);
+    expect(readPrefs(s)).toEqual({ beep: true, size: "xl", pace: 0.85, hp: 5e6 });
   });
 });
 
