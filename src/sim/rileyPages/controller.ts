@@ -325,7 +325,8 @@ function accountSet(): string[] | null {
   return accountOwnedSet(rosterOf(shared.model.TEAMS), lastAccount.entries);
 }
 function publishOwned(source: OwnedSource): void {
-  ownedListener?.({ source, line: ownedLine(source), trying: source.kind === "reset" || (source.kind === "account" && source.tries.length + source.out.length > 0) });
+  const idle = accountSet()?.filter((n) => !lastAccount?.entries[n]?.owned).length ?? 0;
+  ownedListener?.({ source, line: ownedLine(source, idle), trying: source.kind === "reset" || (source.kind === "account" && source.tries.length + source.out.length > 0) });
 }
 /** Apply the rule before his `prepare()` reads `wuwa.owned.v1`. */
 function applyOwned(): void {

@@ -67,14 +67,15 @@ export function someNames(names: readonly string[], most = 3): string {
   return shown.length < 2 ? shown.join("") : `${shown.slice(0, -1).join(", ")} and ${shown[shown.length - 1]}`;
 }
 
-/** The line over the table, in the app's voice. */
-export function ownedLine(source: OwnedSource): string {
+/** The line over the table, in the app's voice. `idle`: how many of the account's set are only there because everyone has
+ *  them (rule 1): with one resonator set up the line said "Your account's 13 resonators". */
+export function ownedLine(source: OwnedSource, idle = 0): string {
   if (source.kind === "none") {
     return "Riley's default roster is ticked (the free resonators and Verina). Set up your resonators in the calculator and this page ticks yours.";
   }
   if (source.kind === "reset") return "Riley's default roster is ticked (Reset Account). Yours is back when you open this page again.";
   const { owned, tries, out } = source;
-  const line = `Your account's ${owned} resonators${tries.length ? `, and ${tries.length} you are trying: ${someNames(tries)}` : ""}.`;
+  const line = `Your account's ${owned} resonators${idle ? `, ${idle} of them not set up` : ""}${tries.length ? `, and ${tries.length} you are trying: ${someNames(tries)}` : ""}.`;
   if (out.length) return `${line} Left out for this visit: ${someNames(out)}.`;
   return tries.length ? line : `${line} Tick another to try a pull.`;
 }

@@ -107,7 +107,7 @@ describe("Riley's Tier List and Value pages inside the app", () => {
     box("Havoc Rover").should("be.checked");
     box("Verina").should("not.be.checked");
     box("Encore").should("not.be.checked");
-    cy.get("[data-test-riley-owned-line]").invoke("text").should("match", /^Your account's \d+ resonators\. Tick another to try a pull\.$/);
+    cy.get("[data-test-riley-owned-line]").invoke("text").should("match", /^Your account's \d+ resonators, \d+ of them not set up\. Tick another to try a pull\.$/);
     cy.get("[data-test-riley-owned-clear]").should("not.exist");
     // the top row of the unowned side is the pull that adds most: ticking it moves the account's score
     cy.get(".wt-riley-value .trow:not(.thead) > .sec:nth-child(1) input[data-name]").first().invoke("attr", "data-name").then((name) => {
