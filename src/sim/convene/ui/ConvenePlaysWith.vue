@@ -26,7 +26,7 @@ import { findKit, kitPath, type KitsFile } from "../../kits/kits";
 import { KIT_INDEX_ENTRIES, loadKits } from "../../kits/load";
 import { onAccountOf } from "../../kits/onAccount";
 import { rileyNameOf } from "../../rankings/rileyNames";
-import { playsWith } from "../playsWith";
+import { hasMate, playsWith } from "../playsWith";
 
 const props = defineProps<{ characterKey: string }>();
 const store = useCharacterStore();
@@ -42,7 +42,7 @@ const lines = computed(() => {
   if (!table || !kit) return [];
   const characters = (store.characters ?? {}) as Record<string, any>;
   const side = (key: string) => (characters[key] ? accountCharacterOf(key, characters[key]) : null);
-  return playsWith(onAccountOf({ file: table, kit, index: KIT_INDEX_ENTRIES, inApp: isRosterCharacter, characters, side, rankedTeams: null }), riley.value);
+  return playsWith(onAccountOf({ file: table, kit, index: KIT_INDEX_ENTRIES, inApp: isRosterCharacter, characters, side, rankedTeams: null }), riley.value, (key) => hasMate(key, characters));
 });
 </script>
 
