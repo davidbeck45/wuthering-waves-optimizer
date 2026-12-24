@@ -134,7 +134,7 @@ const host = cardsHost();
 const view = rankingsCards;
 const face = rankingsPhoneFace;
 const FACES: ReadonlyArray<SegOption<PhoneFace>> = [
-  { value: "cards", label: "Cards", title: "One team a card, each member's own damage under their portrait", attrs: { "data-test-rankings-cards-face": "cards" } },
+  { value: "cards", label: "Cards", title: "One team a card, each member's own damage under the portrait", attrs: { "data-test-rankings-cards-face": "cards" } },
   { value: "table", label: "Table", title: "Riley's table: it scrolls sideways, and a Slot heading opens that member's own damage", attrs: { "data-test-rankings-cards-face": "table" } },
 ];
 const route = useRoute();

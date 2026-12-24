@@ -72,7 +72,7 @@
             <dl v-if="row.plan" class="tdx-spare__nums mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs sm:grid-cols-4">
               <div><dt>Transducers a try</dt><dd>{{ row.plan.cost }} ({{ row.plan.locks }} line{{ row.plan.locks === 1 ? "" : "s" }} locked)</dd></div>
               <div><dt>Chance a try beats the echo worn now</dt><dd data-test-tdx-spare-chance>{{ chanceText(row.plan.pImprove) }}</dd></div>
-              <div><dt>Gain of one try, of their rotation damage</dt><dd class="el-up" data-test-tdx-spare-gain>{{ gainPct(row.plan.expectedGain) }}</dd></div>
+              <div><dt>Gain of one try, of rotation damage</dt><dd class="el-up" data-test-tdx-spare-gain>{{ gainPct(row.plan.expectedGain) }}</dd></div>
               <div><dt>Damage per Transducer</dt><dd data-test-tdx-spare-damage>{{ fmtInt(row.damagePerTransducer) }} a rotation</dd></div>
             </dl>
             <p class="mt-1 text-xs text-base-content/75" data-test-tdx-spare-asis>{{ asIsText(row.spare.asIs, characterName(row.advice.characterId), (n) => gainPct(n).slice(1)) }}</p>

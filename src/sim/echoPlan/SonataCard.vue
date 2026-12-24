@@ -2,7 +2,7 @@
   <!-- a Sonata with no plan, or one already set in game: a compact tile, its grid on demand -->
   <article
     v-if="compact"
-    class="flex min-w-0 items-center gap-2.5 rounded-box border bg-base-100 px-3 py-2.5"
+    class="flex min-w-0 items-center gap-2 rounded-box border bg-base-100 px-3 py-2.5"
     :class="progress.status === 'done' ? 'ep-card--done' : progress.status === 'changed' ? 'ep-card--changed' : 'border-dashed border-base-300'"
     :data-test-echo-plan-card="card.set"
     :data-test-echo-plan-state="card.state"
@@ -18,10 +18,10 @@
       decoding="async" />
     <div class="min-w-0 flex-1">
       <div class="flex min-w-0 items-center gap-1.5">
-        <h3 class="truncate text-sm font-semibold" :title="card.name">{{ card.name }}</h3>
+        <h3 class="min-w-0 text-sm font-semibold leading-tight">{{ card.name }}</h3>
         <span v-if="progress.isNew" class="ep-badge ep-badge--new">New</span>
       </div>
-      <p class="truncate text-xs text-base-content/75">{{ compactLine }}</p>
+      <p class="text-xs text-base-content/75">{{ compactLine }}</p>
     </div>
     <label
       v-if="progress.status !== 'idle'"
@@ -68,7 +68,8 @@
           <span v-if="card.state === 'off'" class="ep-badge ep-badge--muted">No plan</span>
         </div>
         <p v-if="card.appName" class="text-xs text-base-content/75">“{{ card.appName }}” in the calculator</p>
-        <div class="mt-1.5 flex min-w-0 items-center gap-2">
+        <!-- the count takes a line of its own where seven portraits leave no room: cut, "10 to lock" read "1." on a phone -->
+        <div class="mt-1.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
           <div v-if="card.characters.length" class="flex shrink-0 -space-x-1.5" :title="whoTitle">
             <img
               v-for="key in card.characters.slice(0, AVATARS)"
@@ -84,7 +85,7 @@
               +{{ card.characters.length - AVATARS }}
             </span>
           </div>
-          <span class="min-w-0 truncate text-xs text-base-content/70">
+          <span class="min-w-0 text-xs text-base-content/70">
             <template v-if="card.state === 'planned'"><b class="ep-text-keep tabular-nums">{{ card.keepCount }}</b> to lock</template>
             <template v-else>Nobody uses it</template>
             <template v-if="card.overridden"> · {{ card.overridden }} set by you</template>

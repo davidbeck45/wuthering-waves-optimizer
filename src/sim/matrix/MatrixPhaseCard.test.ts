@@ -46,7 +46,7 @@ describe("MatrixPhaseCard", () => {
     const w = card({ planner: { modelled: ["Lucy", "Jinhsi"], none: ["Phoebe", "Lynae"] } });
     expect(w.findAll("[data-test-matrix-phase-disagree-row]").map((r) => r.text())).toEqual([
       "The planner counts a Matrix Buff for Lucy; the game's data for this phase does not list one.",
-      "The game's data gives Phoebe a Matrix Buff this phase; the planner counts none for them.",
+      "The game's data gives Phoebe a Matrix Buff this phase; the planner does not count it.",
     ]);
     // before a check there is nothing to set against
     expect(card({ planner: null }).find("[data-test-matrix-phase-disagree]").exists()).toBe(false);

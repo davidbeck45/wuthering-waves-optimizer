@@ -88,7 +88,7 @@ describe("echo rows", () => {
     expect(row!.title).toBe("Better echoes from your inventory");
     expect(row!.todo).toBe("For Carlotta + Zhezhi + Shorekeeper: swap 3 of Carlotta's 5 echoes for ones nobody wears (Frosty Resolve 5pc).");
     expect(row!.own).toBeCloseTo(0.2857, 4);
-    expect(row!.ownDetail).toBe("2.59M → 3.33M avg damage per rotation on their part of the team's rotation");
+    expect(row!.ownDetail).toBe("2.59M → 3.33M avg damage per rotation on the resonator's part of the team's rotation");
     expect(row!.team!.gain).toBe(0.12);
     expect(row!.link).toEqual({ label: "Re-gear Carlotta", to: { path: "/build-team", query: { team: "t1", only: "Carlotta" } } });
   });
@@ -108,7 +108,7 @@ describe("echo rows", () => {
       }),
     ]);
     expect(row!.todo).toContain("swap 2 of Carlotta's 5 echoes: 1 nobody wears, 1 worn by someone outside the team (they keep wearing it)");
-    expect(row!.ownDetail).toContain("on their best rotation, with this team's buffs");
+    expect(row!.ownDetail).toContain("on the best rotation, with this team's buffs");
     expect(row!.note).toContain(`Meets the ${showNeed(120.04).toFixed(1)}% Energy Regen the team's loop needs (today ${showHave(110.26).toFixed(1)}%).`);
     expect(row!.note).toContain("Counts Frosty Resolve 5pc switched on (nobody had set it).");
     expect(row!.note).toContain("can't fill the plan's main stats");

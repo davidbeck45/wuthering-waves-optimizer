@@ -20,7 +20,7 @@ describe("transducerView", () => {
   it("says when a resonator's build is under its Energy Regen need, how far, and that part of the gain is closing it", () => {
     // Cartethyia on one account, once the strongest team that fields Cartethyia was marked: 106.8 % against 112.6 %
     expect(shortErNote("Cartethyia", 112.6, 106.8)).toBe(
-      "Cartethyia's build has 106.8% Energy Regen, 5.8 points under the 112.6% the teams you save or play need of them. Part of the gain here is a re-rolled line landing Energy Regen; an echo that holds Energy Regen already can close the gap without a Transducer.",
+      "Cartethyia's build has 106.8% Energy Regen, 5.8 points under the 112.6% the teams you save or play ask for. Part of the gain here is a re-rolled line landing Energy Regen; an echo that holds Energy Regen already can close the gap without a Transducer.",
     );
     // at or above the need, or no need known: nothing to say
     expect(shortErNote("Aemeath", 111.22, 118.4)).toBeNull();
@@ -46,9 +46,9 @@ describe("transducerView", () => {
     expect(neededErNote(["ER 8.4%"], "Galbrena", null, 118.4)).toBeNull();
     // the need rounds up as the game's screen would have to show it (118.25 asks for 118.3)
     expect(neededErNote(["ER 8.4%"], "Galbrena", 118.25, 118.4)).toBe(
-      "Locks ER 8.4%: without it Galbrena falls under the 118.3% Energy Regen the teams you save or play need of them (the build has 118.4%).",
+      "Locks ER 8.4%: without it Galbrena falls under the 118.3% Energy Regen the teams you save or play ask for (the build has 118.4%).",
     );
-    expect(neededErNote(["ER 8.4%", "ER 10%"], "X", 120, null)).toBe("Locks ER 8.4% and ER 10%: without them X falls under the 120.0% Energy Regen the teams you save or play need of them.");
+    expect(neededErNote(["ER 8.4%", "ER 10%"], "X", 120, null)).toBe("Locks ER 8.4% and ER 10%: without them X falls under the 120.0% Energy Regen the teams you save or play ask for.");
   });
 
   it("says which Energy Regen lines are kept for a resonator the app knows no need for, and how to read without the rule", () => {

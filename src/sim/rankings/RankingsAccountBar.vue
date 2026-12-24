@@ -46,7 +46,7 @@
               <span>Teams I can field</span>
             </label>
             <span class="min-w-0 truncate text-xs tabular-nums opacity-60" :title="`${summaryText}. ${OWNED_NOTE}`" data-test-rankings-account-summary>
-              {{ account.summary.owned }} set up · {{ account.summary.s6 }} at S6<template v-if="!account.summary.owned"> · equip a weapon on a resonator to count them as owned</template>
+              {{ account.summary.owned }} set up · {{ account.summary.s6 }} at S6<template v-if="!account.summary.owned"> · a resonator counts as owned once a weapon is equipped</template>
             </span>
           </template>
           <button v-else-if="compact" type="button" class="btn btn-xs min-w-0 shrink flex-nowrap gap-1 overflow-hidden px-1.5 tabular-nums" :aria-expanded="open === 'info'" :aria-label="`Your account: ${summaryText}`" data-test-rankings-info @click="toggle('info', $event)">
@@ -173,7 +173,7 @@
       <template v-else-if="open === 'info'">
         <p class="text-xs font-semibold">Your account</p>
         <p class="mt-1 text-xs tabular-nums opacity-80" data-test-rankings-account-summary>
-          {{ account.summary.owned }} set up · {{ account.summary.s6 }} at S6<template v-if="!account.summary.owned"> · equip a weapon on a resonator to count them as owned</template>
+          {{ account.summary.owned }} set up · {{ account.summary.s6 }} at S6<template v-if="!account.summary.owned"> · a resonator counts as owned once a weapon is equipped</template>
         </p>
         <p class="mt-1 text-xs opacity-60">{{ OWNED_NOTE }}</p>
         <label class="mt-2 flex cursor-pointer items-center gap-2 text-sm">
@@ -269,7 +269,7 @@
           <li><b>% of top</b> is each team's figure (DPR or DPS, whichever the team column reads) as a share of the best row listed, shaded from neutral to the accent colour. Click a row's figure to measure every team against that one.</li>
           <li v-if="isMine" data-test-rankings-basis-why><b>Why another page shows another figure</b>: {{ rankingsMineNote(subsMode) }}</li>
           <li><b>My account</b> runs every member at the sequence, weapon and refinement you set up in the calculator; <b>Riley's tiers</b> run everyone at one investment level.</li>
-          <li><b>Main DPS · With (sub) · Without</b> filter the teams: Main DPS lists the teams a resonator leads, With (sub) the teams they join beside another main DPS, Without hides them in any role. A name in the table opens its own menu: show or hide its teams, compare its sequences, weapons and echoes.</li>
+          <li><b>Main DPS · With (sub) · Without</b> filter the teams: Main DPS lists the teams a resonator leads, With (sub) the teams joined beside another main DPS, Without hides them in any role. A name in the table opens its own menu: show or hide its teams, compare its sequences, weapons and echoes.</li>
           <li>On a phone each team is a card: the main DPS first, each member's sequence and weapon rank (R0 = no signature weapon) and, under Riley's tiers, whether your account reaches it (✓, "you S2", "no sig", "not owned"). A team's rotation shows the same for its members, with their weapon and whether they have a build.</li>
           <li>Target: a level 100 enemy at 20% resistance; resonators level 90, skills level 10.</li>
           <li>All calculations are a beta and still change. The engine, kits, rotations and solves are by Riley31415 (<a href="https://github.com/Riley31415/wuwa_calc" target="_blank" rel="noopener" class="link">wuwa_calc</a>); engine bugs reach Riley on Discord, @rileyy._.</li>
@@ -413,7 +413,7 @@ const unreleasedTitle = computed(() => `list teams with a resonator the game has
 
 /** the saved views as they were before Riley's 87afee7 roles rewrote them (see stopViewRoles), kept once */
 const VIEWS_BEFORE_ROLES_KEY = "wtplus:rankings:views:beforeRoles";
-const OWNED_NOTE = "A resonator counts as owned once they have a weapon equipped in the calculator; 4★ resonators and Rover forms always count, at S6.";
+const OWNED_NOTE = "A resonator counts as owned once a weapon is equipped in the calculator; 4★ resonators and Rover forms always count, at S6.";
 
 const params = computed(() => new URLSearchParams((route.hash ?? "").replace(/^#/, "")));
 const isMine = computed(() => params.value.get("tc") === "mine");

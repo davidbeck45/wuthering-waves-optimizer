@@ -72,7 +72,7 @@ describe("sentences", () => {
 
   it("says what own and team are measured on, and why there is no team figure when there is none", () => {
     expect(basisLine(plan, titles)).toBe(
-      "Own = Camellya's average damage per rotation on their best rotation (Camellya · Verina + Sanhua). Team = the damage of Camellya · Mornye + Lynae, the strongest team Camellya can field. Enemy level 100, 20% RES.",
+      "Own = Camellya's average damage per rotation on the best rotation (Camellya · Verina + Sanhua). Team = the damage of Camellya · Mornye + Lynae, the strongest team Camellya can field. Enemy level 100, 20% RES.",
     );
     expect(basisLine({ ...plan, team: null, teamNote: "not in a team of three set-up resonators" }, titles)).toContain("No team figure: not in a team of three set-up resonators.");
     expect(basisLine({ ...plan, noGain: "no weapon" }, titles)).toBe("");

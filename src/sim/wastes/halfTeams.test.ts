@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import enemies from "../../enemies";
 import type { TeamRank } from "../myRankings/rankRoster";
 import { leadStage, picksForHalves, resistedMost, teamsForHalf, withCues, type OwnTeam } from "./halfTeams";
-import { ownTeamsOf, savedAsOwn } from "./useOwnTeams";
+import { comingTeams, ownTeamsOf, savedAsOwn } from "./useOwnTeams";
 import { decodeWastesSeason, type WastesEnemy } from "./wastesData";
 
 const season = (n: number) => decodeWastesSeason(JSON.parse(readFileSync(`src/sim/wastes/__fixtures__/season${n}.json`, "utf8")), n)!;
@@ -72,6 +72,18 @@ describe("savedAsOwn", () => {
   it("the saved teams wuwa_calc played, the strongest first, the main DPS first in each", () => {
     const row = (id: string, main: string | null, dps: number | null) => ({ id, title: id, chars: ["Mornye", "Aemeath", "Lynae"], main, dps });
     expect(savedAsOwn([row("weak", "Aemeath", 1), row("none", null, null), row("strong", "Lynae", 2)]).map((t) => [t.id, t.members[0]])).toEqual([["strong", "Lynae"], ["weak", "Aemeath"]]);
+  });
+});
+
+describe("comingTeams", () => {
+  it("the saved teams of three before their figures are in, the first member taken for the main DPS: a half will show as many rows", () => {
+    const row = (id: string, chars: string[]) => ({ id, title: id, chars });
+    const rows = [row("a", ["Aemeath", "Lynae", "Mornye"]), row("two", ["Aemeath", "Lynae"]), row("b", ["Phoebe", "Zani", "Shorekeeper"])];
+    const coming = comingTeams(rows);
+    expect(coming.map((t) => [t.id, t.members[0], t.cue])).toEqual([["a", "Aemeath", true], ["b", "Phoebe", true]]);
+    const read = savedAsOwn(rows.map((r, i) => ({ ...r, main: r.chars[0]!, dps: 100 - i })));
+    const half = [enemy("X", "Aero")];
+    expect(picksForHalves(coming, [half])).toEqual(picksForHalves(read, [half]));
   });
 });
 

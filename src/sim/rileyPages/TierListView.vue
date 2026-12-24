@@ -3,8 +3,8 @@
     <template #lead>Everyone at the best team they reach, T0 best. Press a portrait for that team.</template>
     <template #about>
       A figure is the {{ per }} of the best team that resonator stands in, at the Team Cost you pick, with
-      ChemX32 substats against an enemy at level 100 with 20% resistance. The small tag on a portrait is what they cost in
-      that team: their sequence and their signature weapon's rank ("S2R1"; "S0" for S0 on another weapon). Main DPS is a
+      ChemX32 substats against an enemy at level 100 with 20% resistance. The small tag on a portrait is the cost in
+      that team: the sequence and the signature weapon's rank ("S2R1"; "S0" for S0 on another weapon). Main DPS is a
       team's main damage dealer; Sub DPS and Support are everyone else, Support being the resonators that may stand in two
       teams in the Endstate Matrix (2 vigor). The Numbers switch picks DPR (the average damage of the fight's 4 rotations)
       or DPS (the fight's damage per second). The tier lines are drawn anew for each Team Cost, on round figures,
@@ -12,7 +12,7 @@
       on the figures without Matrix Buffs, so turning them on shows who they lift (▲). Damage only: no healing, shields
       or ease of play.
     </template>
-    <template #table-key>Under a portrait: their best team's {{ perShort }}. On it: their sequence and weapon rank there (S2R1; R1 is S0).</template>
+    <template #table-key>Under a portrait: the best team's {{ perShort }}. On it: the sequence and weapon rank there (S2R1; R1 is S0).</template>
     <template #board="{ view }">
       <TierBoard :view="view" />
     </template>

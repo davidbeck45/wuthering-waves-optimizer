@@ -219,3 +219,11 @@ html[data-theme-style="light"] .ep-badge--thrown {
     justify-content: space-between;
   }
 }
+
+/* the small cards (no plan, set in game): as many a row as the page has room for, not the window. Four a row beside the
+   docked assistant were 221 px each, and every name was cut */
+.ep-small {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: 0.5rem;
+}

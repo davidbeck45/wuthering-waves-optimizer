@@ -193,6 +193,14 @@
     order: 1;
   }
 }
+/* the same row from 768 px: the damage may not shrink and the name counted as 8rem wide, so the damage never took a second line and
+   7 of 8 names were cut from 900 to 1440 px ("Aemeath · Morny…"). The name asks for 32rem, a synced team's whole name, or what the
+   tick, rank and faces leave of the line (13rem is theirs): where the damage does not fit beside that, it goes under. */
+@media (min-width: 768px) {
+  .page-team-rotations li[data-test-team-rotations-item] > .flex-row > .flex-1 {
+    flex: 1 1 min(32rem, 100% - 13rem);
+  }
+}
 
 /* home-04 (batch 36), an open team from 1024 px: the header stood in its folded form with the page at its very top, and the full one
    never showed. TeamRotationSummaryHeader.vue folds it once a mark above it passes under the nav, and reads the nav's height as

@@ -267,7 +267,7 @@ async function open(next: AnatomyRequest): Promise<void> {
     if (!named) {
       const best = list.find((c) => c.name === next.rotationName) ?? list[0];
       if (!best) {
-        error.value = `No rotation scores on ${name.value}'s build yet. Give them a weapon and a rotation in the calculator.`;
+        error.value = `No rotation scores on ${name.value}'s build yet. Set a weapon and a rotation in the calculator.`;
         return;
       }
       rotationId.value = best.rotation.id;

@@ -188,7 +188,7 @@ export function keptErNote(lines: readonly string[], name: string): string | nul
 export function neededErNote(lines: readonly string[], name: string, need: number | null, have: number | null): string | null {
   if (!lines.length || need == null) return null;
   const has = have == null ? "" : ` (the build has ${showHave(have).toFixed(1)}%)`;
-  return `Locks ${lines.join(" and ")}: without ${lines.length === 1 ? "it" : "them"} ${name} falls under the ${showNeed(need).toFixed(1)}% Energy Regen the teams you save or play need of them${has}.`;
+  return `Locks ${lines.join(" and ")}: without ${lines.length === 1 ? "it" : "them"} ${name} falls under the ${showNeed(need).toFixed(1)}% Energy Regen the teams you save or play ask for${has}.`;
 }
 
 /** The note under an echo of a resonator whose build is under its Energy Regen need: how far, and that part of the
@@ -198,7 +198,7 @@ export function neededErNote(lines: readonly string[], name: string, need: numbe
 export function shortErNote(name: string, need: number | null, have: number | null): string | null {
   const short = shortBy(need, have);
   if (need == null || have == null || !(short > 0)) return null;
-  return `${name}'s build has ${showHave(have).toFixed(1)}% Energy Regen, ${short.toFixed(1)} points under the ${showNeed(need).toFixed(1)}% the teams you save or play need of them. Part of the gain here is a re-rolled line landing Energy Regen; an echo that holds Energy Regen already can close the gap without a Transducer.`;
+  return `${name}'s build has ${showHave(have).toFixed(1)}% Energy Regen, ${short.toFixed(1)} points under the ${showNeed(need).toFixed(1)}% the teams you save or play ask for. Part of the gain here is a re-rolled line landing Energy Regen; an echo that holds Energy Regen already can close the gap without a Transducer.`;
 }
 
 /**

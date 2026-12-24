@@ -126,9 +126,9 @@
           <svg viewBox="0 0 24 24" class="size-8 text-primary" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 16v3h16v-3M12 4v11m0-11l-4 4m4-4l4 4" /></svg>
           <span class="font-semibold">
             <template v-if="reading">Reading…</template>
-            <template v-else><span class="max-sm:hidden">Drop a card image here</span><span class="sm:hidden">Choose a card image</span></template>
+            <template v-else><span class="share-page__mouse">Drop a card image here</span><span class="share-page__finger">Choose a card image</span></template>
           </span>
-          <span class="text-sm text-base-content/70"><span class="max-sm:hidden">or choose a file, or paste one with Ctrl+V</span><span class="sm:hidden">from your photos or files</span></span>
+          <span class="text-sm text-base-content/70"><span class="share-page__mouse">or choose a file, or paste one with Ctrl+V</span><span class="share-page__finger">from your photos or files</span></span>
           <input type="file" accept="image/png,image/*" class="sr-only" data-test-share-file-input @change="onFile" />
         </label>
         <form class="join w-full" @submit.prevent="openLink">
@@ -530,6 +530,19 @@ function echoChipText(e: EchoMatch): string {
 <style scoped>
 .share-page__skeleton {
   aspect-ratio: 1200 / 630;
+}
+/* what to do with the box, in words for a mouse or for a finger. The pointer is asked, not the window: a tablet was told to drop
+   an image and to press Ctrl+V */
+.share-page__finger {
+  display: none;
+}
+@media (max-width: 639.98px), (pointer: coarse) {
+  .share-page__mouse {
+    display: none;
+  }
+  .share-page__finger {
+    display: inline;
+  }
 }
 .share-page__label {
   font-size: var(--plus-fs-small);

@@ -197,7 +197,7 @@
               </div>
             </div>
             <div v-if="r.newTeams?.top.length" class="sc-detail__block">
-              <span class="sc-detail__label">Teams they make fieldable · best {{ r.newTeams.top.length }} of {{ r.newTeams.count }}</span>
+              <span class="sc-detail__label">Teams this makes fieldable · best {{ r.newTeams.top.length }} of {{ r.newTeams.count }}</span>
               <div v-for="t in r.newTeams.top" :key="t.teamKey" class="sc-teamline">
                 <span class="sc-faces"><CharacterAvatar v-for="k in t.team" :id="k" :key="k" :size="24" title="" /></span>
                 <span>{{ t.team.map(characterShortName).join(" + ") }}</span>
@@ -223,7 +223,7 @@
         <ul v-if="current.kind === 'resonator'">
           <li><b>Team uplift</b> (wuwa_calc DPS at your account, the "My account" tier): for every main DPS the option's teams serve, the best team with them against the best team that main DPS can field today. The largest rise is shown.</li>
           <li><b>New teams</b>: teams in wuwa_calc's list that only this option makes fieldable (everyone else owned; a 4★ or Rover always is), with their best DPS. An option you don't own runs at <b>S0 on wuwa_calc's best non-signature weapon</b> for them, never the signature.</li>
-          <li><b>Dupe value</b> (this app's calculator): one more copy of an owned, set-up option, so the next sequence on their best rotation and their strongest team, as on My account.</li>
+          <li><b>Dupe value</b> (this app's calculator): one more copy of an owned, set-up option, so the next sequence on the best rotation and in the strongest team, as on My account.</li>
           <li>The two engines never mix in one number: DPS figures are wuwa_calc's, % figures from damage are this app's.</li>
         </ul>
         <ul v-else>

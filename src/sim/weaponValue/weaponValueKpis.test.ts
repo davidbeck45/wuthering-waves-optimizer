@@ -1,7 +1,7 @@
 // The two headline tiles of /weapons (batch 36, newcomer-05): "Nothing left to add" stood over a row whose weapon was at
 // R1, because the row had no figure in a team.
 import { describe, expect, it } from "vitest";
-import { emptyKpi, kpisOf, type BarModel } from "./weaponValueView";
+import { emptyKpi, headlines, kpisOf, type BarModel } from "./weaponValueView";
 
 const bar = (id: string, kind: BarModel["kind"], value: number | null): BarModel =>
   ({ id, name: id, kind, head: kind === "swap" || kind === "held" ? { label: "R2", value, low: null, option: { label: "R2" } } : null, ladder: [], r5: value, alt: null, status: "", note: null }) as unknown as BarModel;
@@ -19,5 +19,15 @@ describe("the headline tiles without a figure", () => {
   it("everything at R5: nothing left, in both", () => {
     const k = kpisOf([bar("Zani", "maxed", null), bar("Danjin", "none", null)]);
     expect([emptyKpi(k, "top"), emptyKpi(k, "refine")]).toEqual(["nothing", "nothing"]);
+  });
+});
+
+describe("the largest gain while the page still scores", () => {
+  // "Adds most to your account, in their team: −0.1%, Cantarella" stood there, green, at 24 of 27, before +8.2%
+  it("a loss waits for the gains to come, a gain is shown at once; with everything in, the loss is the answer", () => {
+    expect(headlines(-0.001, true)).toBe(false);
+    expect(headlines(0, true)).toBe(false);
+    expect(headlines(0.082, true)).toBe(true);
+    expect(headlines(-0.001, false)).toBe(true);
   });
 });

@@ -154,9 +154,9 @@ export function linesAtPityNow(
 export function adviceLineText(line: AdviceLine): string {
   switch (line.status) {
     case "ok": {
-      const who = line.characterName ? `${line.characterName}'s damage` : "their damage";
+      const who = line.characterName ? `${line.characterName}'s damage` : "the resonator's damage";
       // under 0.05 %: what "+0.0%" means, in words (a support's own rotation; what it gives a team is not in it)
-      if ((line.gain ?? 0) < 0.0005) return `adds no damage to ${line.characterName ? `${line.characterName}'s` : "their"} own rotation`;
+      if ((line.gain ?? 0) < 0.0005) return `adds no damage to ${line.characterName ? `${line.characterName}'s` : "the resonator's"} own rotation`;
       const per = line.perThousand != null ? ` · ${line.perThousand.toFixed(2)}% per 1,000 Astrite` : "";
       return `${fmtSignedPct(line.gain ?? 0)} to ${who}${per}`;
     }

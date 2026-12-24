@@ -16,7 +16,7 @@
         <div class="min-w-0">
           <div class="mx-member__name">{{ m.short }}</div>
           <div class="mx-member__sub plus-num" :title="m.weaponTitle">S{{ m.sequence }} R{{ m.refinement }}<span v-if="m.weaponApproximated" title="The weapon you wear is not on the list for this build: a stand-in is counted"> ≈</span>, {{ percent(m.share) }}</div>
-          <span v-if="!m.ownEchoes" class="plus-tag plus-tag--warn" title="None of their echoes are in your account, so a standard build stands in" data-test-matrix-member-unbuilt>no echoes yet</span>
+          <span v-if="!m.ownEchoes" class="plus-tag plus-tag--warn" title="No echoes for this resonator in your account, so a standard build stands in" data-test-matrix-member-unbuilt>no echoes yet</span>
         </div>
       </li>
     </ul>
@@ -220,6 +220,11 @@ const percent = (x: number): string => fmtPct(x, x < 0.1 ? 1 : 0);
 }
 /* phones: the portrait sits above the words, so three members fit a 360 px card at 130 % text */
 @media (max-width: 639px) {
+  /* no column narrower than its longest word: "Shorekeeper" ran into the next name at 360 px */
+  .mx-card__members {
+    grid-template-columns: repeat(3, minmax(min-content, 1fr));
+    column-gap: 0.25rem;
+  }
   .mx-member {
     flex-direction: column;
     gap: 0.25rem;

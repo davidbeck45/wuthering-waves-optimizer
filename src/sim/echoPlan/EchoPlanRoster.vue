@@ -20,7 +20,7 @@
       </div>
       <div class="min-w-0 flex-1">
         <div class="font-semibold leading-tight">Resonators</div>
-        <div class="truncate text-xs text-base-content/75">
+        <div class="text-xs text-base-content/75">
           {{ owned }} owned<template v-if="planned"> · {{ planned }} planned</template>
           <template v-if="excluded"> · {{ excluded }} left out</template>
           <template v-if="defaults"> · <span class="ep-text-changed font-semibold">{{ defaults }} on kit defaults</span></template>
@@ -30,8 +30,8 @@
 
     <div v-if="open" class="border-t border-base-300 px-4 pt-3 pb-4 max-sm:px-3">
       <p class="mb-3 text-xs text-base-content/75">
-        Owned means a weapon equipped in the calculator. Each resonator brings what they wear now, their saved builds, the
-        curated presets and wuwa_calc's loadouts (the sources you switch on under Rules). Untick someone to leave them out.
+        Owned means a weapon equipped in the calculator. Each resonator brings the echoes worn now, the saved builds, the
+        curated presets and wuwa_calc's loadouts (the sources you switch on under Rules). Untick to leave someone out.
       </p>
       <ul v-if="roster.length" class="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
         <li
@@ -52,7 +52,7 @@
             <div class="flex min-w-0 flex-wrap items-center gap-x-1.5">
               <span class="truncate font-semibold">{{ characterName(r.key) }}</span>
               <span v-if="r.planned" class="ep-badge ep-badge--new">Planned</span>
-              <span v-if="r.usesDefault" class="ep-badge ep-badge--changed" title="No build, preset or wuwa_calc loadout: a default from their element and role (healer, the stat they scale on): check it">Kit default</span>
+              <span v-if="r.usesDefault" class="ep-badge ep-badge--changed" title="No build, preset or wuwa_calc loadout: a default from the element and role (healer, scaling stat): check it">Kit default</span>
             </div>
             <div class="truncate text-xs text-base-content/75" :title="`${r.sets.length} Sonata${r.sets.length === 1 ? '' : 's'}`">{{ sourceLine(r) }}</div>
             <div class="mt-1 flex flex-wrap gap-1">

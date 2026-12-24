@@ -39,7 +39,8 @@
         <div class="wv-kpis" data-test-weapons-kpis>
           <div class="wv-kpi wv-kpi--hero" tabindex="-1">
             <span class="wv-kpi__label">Adds most to your account, {{ scopeWord }}</span>
-            <span v-if="kpis.top" class="wv-kpi__body">
+            <!-- a loss is no headline while more is still to come: "−0.1%" stood here, green, until a gain was in -->
+            <span v-if="kpis.top && headlines(kpis.top.value, waiting)" class="wv-kpi__body">
               <CharacterAvatar :id="kpis.top.id" :size="32" dot title="" />
               <span class="wv-kpi__text">
                 <span class="wv-kpi__value wv-up">{{ pctFine(kpis.top.value) }}</span>
@@ -172,7 +173,7 @@
               <li v-for="id in notSetUp" :key="`ns-${id}`" class="wv-notsetup" :data-test-weapons-not-set-up-row="id">
                 <CharacterAvatar :id="id" :size="32" title="" />
                 <span class="wv-notsetup__name">{{ characterShortName(id) }}</span>
-                <span class="wv-notsetup__text">Not set up. Give them a weapon in the calculator to score them.</span>
+                <span class="wv-notsetup__text">Not set up. Equip a weapon in the calculator for a score.</span>
                 <button type="button" class="plus-btn" @click="toCalculator(id)">Open</button>
               </li>
             </template>
@@ -185,17 +186,17 @@
         </p>
         <Fold card class="wv-help">
           <ul>
-            <li><b>Own</b>: average damage per rotation on the best rotation My roster rankings found for them, with only the weapon changed.</li>
+            <li><b>Own</b>: average damage per rotation on the best rotation My roster rankings found, with only the weapon changed.</li>
             <li>
               <b>Team</b>: the same on the strongest team you can field, so a support's weapon counts through the main DPS it buffs. Where you set a teammate's Team Buffs by hand, the new
               weapon's buff counts as switched on and the old one's as off.
             </li>
             <li>
-              <b>A weapon they don't hold</b> is a range: the bar has every passive at full stacks, the thin line ends at the weapon's stats alone. Team figures use full stacks. A refinement
-              of <b>their own weapon</b> is one number, on your passive settings.
+              <b>A weapon not held</b> is a range: the bar has every passive at full stacks, the thin line ends at the weapon's stats alone. Team figures use full stacks. A refinement
+              of <b>the weapon held</b> is one number, on your passive settings.
             </li>
-            <li><b>Standard 5★</b>: the Standard Weapon Convene's ten, at R1. <b>Best 4★</b>: the best 4★ of their type at R5; check that you own it.</li>
-            <li>The figures are {{ OWN_ENGINE }}'s, not wuwa_calc's DPS, against a level 100 enemy with 20% RES. A resonator with two modes is scored in the mode their build is saved in.</li>
+            <li><b>Standard 5★</b>: the Standard Weapon Convene's ten, at R1. <b>Best 4★</b>: the best 4★ of the same type at R5; check that you own it.</li>
+            <li>The figures are {{ OWN_ENGINE }}'s, not wuwa_calc's DPS, against a level 100 enemy with 20% RES. A resonator with two modes is scored in the mode the build is saved in.</li>
           </ul>
           <p v-if="result" class="wv-foot" :data-saved-result="status.savedAt ?? undefined">
             Scored {{ new Date(result.computedAt).toLocaleString() }}<span v-if="savedNote.text" :title="savedNote.title"> ({{ savedNote.text }})</span>{{ !savedNote.text && status.restored ? " (kept for this tab)" : "" }} ·
@@ -284,7 +285,7 @@ import { lazyPanel } from "../perf/lazyPanel";
 import { useSavedNote } from "../persist/useSavedNote";
 import { onAccountAdopted } from "../storage/crossTabSync";
 import { sameKit } from "../rankings/rileyNames";
-import { PREFS_KEY, at, axisOf, axisTicks, barModel, emptyKpi, filterCounts, kpisOf, listBars, pctFine, readPrefs, unscored, type FilterKey, type Scope, type SortKey, type WeaponPrefs } from "./weaponValueView";
+import { PREFS_KEY, at, axisOf, axisTicks, barModel, emptyKpi, filterCounts, headlines, kpisOf, listBars, pctFine, readPrefs, unscored, type FilterKey, type Scope, type SortKey, type WeaponPrefs } from "./weaponValueView";
 import { scrollBehavior } from "../a11y/shellA11y"; // smooth unless the system asks for less motion
 import { useModalSheet } from "../a11y/modalSheet";
 
@@ -518,9 +519,7 @@ onMounted(() => {
 .wv-kpi__sub {
   font-size: 0.72rem;
   color: oklch(var(--bc) / 0.6);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow: hidden; /* a phone's two lines */
 }
 .wv-up {
   color: oklch(var(--su));
@@ -893,7 +892,6 @@ onMounted(() => {
     font-size: 1.15rem;
   }
   .wv-kpi__sub {
-    white-space: normal;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;

@@ -313,7 +313,7 @@ function tuneBreakFactors(ctx: any): Factor[] {
     specialFactor(ctx),
     { id: "tuneBonus", label: "Tune Break DMG Bonus", what: "DMG Bonus for Tune Break only. The bonuses on your other attacks do not reach it.", times: 1 + bonus, value: timesText(1 + bonus), detail: `${pct1(bonus)} in all` },
     { id: "enemyType", label: "Enemy type", what: "Tune Break hits tougher enemies harder.", times: enemy, value: timesText(enemy), detail: ctx.enemyType ? `${ctx.enemyType} enemy` : undefined },
-    { id: "tuneBoost", label: "Tune Break Boost", what: "Your Tune Break Boost, from the resonator and their gear.", times: 1 + boost, value: timesText(1 + boost), detail: `${pct1(boost)} in all` },
+    { id: "tuneBoost", label: "Tune Break Boost", what: "Your Tune Break Boost, from the resonator and the gear.", times: 1 + boost, value: timesText(1 + boost), detail: `${pct1(boost)} in all` },
     defFactor(ctx, true),
     resFactor(num(ctx.resistModifier), ctx),
   ];

@@ -212,6 +212,10 @@ export function emptyKpi(k: Pick<WeaponKpis, "missing" | "refining">, tile: "top
   return k.missing > 0 ? "no-figure" : k.refining > 0 ? "all-held" : "nothing";
 }
 
+/** Whether the largest gain so far may stand in the first tile: while resonators are still being scored a loss waits for
+ *  the gains to come; once all are in, it is the answer. */
+export const headlines = (value: number, waiting: boolean): boolean => value > 0 || !waiting;
+
 export function kpisOf(bars: BarModel[]): WeaponKpis {
   let top: WeaponKpis["top"] = null;
   let topRefine: WeaponKpis["topRefine"] = null;

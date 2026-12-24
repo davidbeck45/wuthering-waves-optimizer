@@ -191,4 +191,8 @@ onBeforeUnmount(() => clearInterval(tick));
   font-size: 0.82rem;
   font-weight: 600;
 }
+/* after a sentence: a line of its own. Inside the text its height pushed the paragraph's last line away from the others */
+.td-acc__line .td-acc__more {
+  display: flex;
+}
 </style>

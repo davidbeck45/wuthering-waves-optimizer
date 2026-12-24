@@ -249,6 +249,54 @@ describe("desktop and tablet layouts", () => {
     });
   });
 
+  /** three saved teams with a loop to score, under the names a sync from Team rankings writes */
+  const syncedTeams = (win: Window): void => {
+    win.sessionStorage.clear();
+    const character = JSON.parse(configOptimizer.data.character);
+    character.characters.Ciaccona = { weapon: "WoodlandAria" };
+    character.characters.Chisa = { weapon: "Kumokiri" };
+    const actions = character.characters.Cartethyia.rotations[0].actions.map((a: { order: number; key: string; type: string }, i: number) => ({ slot: 0, order: a.order, key: a.key, type: a.type, count: 1, buffs: [], isDisabled: false, id: `n${i}` }));
+    const enemyConfig = { enemyLevel: 100, enemyResist: 0.2, enemyType: "Calamity", enemyBrowserKey: null, spectroFrazzleStacks: 0, aeroErosionStacks: 0, havocBaneStacks: 0, fusionBurstStacks: 0, electroFlareStacks: 0, electroRageStacks: 0, glacioChafeStacks: 0, strainStacks: 0 };
+    const names = ["Xuanling · Suisui + Chisa · S6R3 DPS · S0R5/S0R1 team (wuwa_calc)", "Aemeath · Mornye + Lynae · S6R5 DPS · S1R1/S6R1 team (wuwa_calc)", "Cartethyia · Ciaccona + Chisa · S6R5 DPS · S2R1/S0R1 team (wuwa_calc)"];
+    const teams = names.map((name, i) => ({ id: `n${i}`, name, characterIds: ["Cartethyia", "Ciaccona", "Chisa"], buildIds: [null, null, null], actions, duration: 25, enemyConfig }));
+    win.localStorage.setItem("character", JSON.stringify(character));
+    win.localStorage.setItem("inventory", configOptimizer.data.inventory as string);
+    win.localStorage.setItem("teamRotations", JSON.stringify({ teams, favoriteTeamIds: ["n1"], favoritePresetNames: [] }));
+    win.localStorage.setItem("teamRotationsViewMode", "list");
+    v3(win);
+  };
+
+  it("the list view of Teams shows each team's whole name from 900 px up: the damage goes under it where both do not fit", () => {
+    cy.viewport(1280, 900);
+    cy.visit("/teams", { onBeforeLoad: syncedTeams });
+    cy.get("[data-test-team-rotations-item]", RUN).should("have.length", 3).and("contain.text", "Total DMG");
+    for (const width of [900, 1024, 1180, 1280, 1440, 1920]) {
+      cy.viewport(width, 900);
+      cy.get("[data-test-team-rotations-item]").should(($rows) => {
+        for (const row of $rows) {
+          const name = row.querySelector<HTMLElement>(".font-semibold.truncate")!;
+          expect(name.scrollWidth, `"${name.textContent}" whole at ${width} px`).to.be.at.most(name.clientWidth);
+          const [n, d] = [name, row.querySelector("[data-test-team-rotations-delete]")!].map((e) => e.getBoundingClientRect());
+          expect(d!.right, `the row's end inside it at ${width} px`).to.be.at.most(row.getBoundingClientRect().right);
+          expect(d!.left >= n!.right || d!.top >= n!.bottom, `name and buttons apart at ${width} px`).to.equal(true);
+        }
+      });
+      expectNoSidewaysScroll(`Teams as a list at ${width}`);
+    }
+  });
+
+  it("beside the docked assistant at 1440 px the leaderboard on Teams names each team whole, on a third line where it needs one", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/teams", { onBeforeLoad: syncedTeams });
+    cy.get("[data-test-team-rotations-leaderboard]", RUN).should("have.length.at.least", 3);
+    cy.get("[data-test-ai-open-rail]").click();
+    cy.get("html").should("have.class", "wt-ai-docked");
+    // "Xuanling · Suisui + Chisa · S6R3 DPS · S0R5/S0R1 team…"
+    cy.get("[data-test-team-rotations-leaderboard] > .font-semibold").should(($names) => {
+      for (const name of $names) expect(name.scrollHeight, `"${name.textContent}" whole`).to.be.at.most(name.clientHeight + 1);
+    });
+  });
+
   it("the docked assistant is still beside the page after a reload, without taking the keyboard; closed or narrower it stays closed", () => {
     cy.viewport(1440, 900);
     cy.visit("/share", seedAccount);

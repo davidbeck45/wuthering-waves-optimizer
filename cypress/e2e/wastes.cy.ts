@@ -89,6 +89,30 @@ describe("Whimpering Wastes: the running season from the game's data", () => {
     cy.get("[data-test-wastes-teams-note]").should("not.exist");
   });
 
+  // the enemies jumped 287 px down a phone (210 on a desktop) half a second after the page opened, as the teams came in
+  it("keeps the teams' room while they are being read: the first enemy stands where it will stay", () => {
+    feedUp([]);
+    const data = account();
+    visitAt(Date.UTC(2026, 11, 7, 12), "asia", (win) => {
+      win.localStorage.setItem("character", data.character);
+      win.localStorage.setItem("inventory", data.inventory);
+      win.localStorage.setItem("teamRotations", data.teamRotations);
+      const seen = ((win as any).__tops = [] as Array<{ top: number; teams: number; read: string }>);
+      win.setInterval(() => {
+        const enemy = win.document.querySelector("[data-test-wastes-enemy]");
+        if (enemy?.getClientRects().length) seen.push({ top: Math.round(enemy.getBoundingClientRect().top + win.scrollY), teams: win.document.querySelectorAll("[data-test-wastes-team]").length, read: win.document.querySelector("[data-test-wastes-coming]")?.closest("[aria-hidden]") ? "coming" : "" });
+      }, 20);
+    });
+    cy.get("[data-test-wastes-team]", { timeout: 60000 }).should("have.length.at.least", 1);
+    cy.get("[data-test-wastes-coming]").should("not.exist");
+    cy.window().then((win) => {
+      const seen = (win as any).__tops as Array<{ top: number; teams: number; read: string }>;
+      expect(seen.some((s) => !s.teams), "the enemies were on the page before the teams").to.equal(true);
+      expect(Math.max(...seen.map((s) => s.top)) - Math.min(...seen.map((s) => s.top)), "how far the first enemy moved, in px").to.be.at.most(2);
+      expect(seen.filter((s) => !s.teams).every((s) => s.read === "coming"), "the room is empty for a screen reader").to.equal(true);
+    });
+  });
+
   it("shows Season 24's stages, ranks, rules, enemies by attribute and tokens, and never asks for Season 25", () => {
     const asked: string[] = [];
     feedUp(asked);

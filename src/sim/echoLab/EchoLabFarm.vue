@@ -85,7 +85,7 @@
         <template v-for="(row, i) in shown" :key="row.key">
           <li v-if="sortBy === 'team' && i === firstWithoutTeam && i > 0" class="col-span-full pt-2" data-test-echo-lab-farm-divider>
             <h3 class="text-sm font-semibold">Without a team figure yet</h3>
-            <p class="text-xs text-base-content/75">Ranked by their own gain. A slot whose resonator can field a team gets its figure when you press "Work it out"; the others say why there is none.</p>
+            <p class="text-xs text-base-content/75">Ranked by own gain. A slot whose resonator can field a team gets its figure when you press "Work it out"; the others say why there is none.</p>
           </li>
           <li class="farm-card rounded-box border bg-base-100 px-4 py-3 max-sm:px-3" :class="i === 0 ? 'border-primary/50' : 'border-base-300'" :data-test-echo-lab-farm-row="row.key">
             <!-- who, which slot -->

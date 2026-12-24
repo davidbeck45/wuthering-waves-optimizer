@@ -108,6 +108,33 @@ describe("my roster rankings", () => {
     cy.get('[data-test-my-rankings-whatif-panel="Cartethyia"]').should("not.exist");
   });
 
+  // at 1280 px "Cartethyia · with Ciaccona + Chisa" had 128 px: the partners were cut in 21 of 27 rows
+  it("gives the best rotation room for its team before the weapon has a column", () => {
+    cy.viewport(1280, 800);
+    cy.visit("/my-rankings", {
+      onBeforeLoad(win: Window) {
+        win.localStorage.setItem("character", configOptimizer.data.character);
+        win.localStorage.setItem("inventory", configOptimizer.data.inventory as string);
+        const settings = JSON.parse(win.localStorage.getItem("settings") ?? "{}");
+        settings.config = { ...settings.config, useClassicUi: false };
+        win.localStorage.setItem("settings", JSON.stringify(settings));
+      },
+    });
+    cy.myRankingsRow("Cartethyia");
+    const head = (n: number) => `.mr-chars thead th:nth-child(${n})`;
+    for (const [width, weapon] of [
+      [1280, false],
+      [1366, false],
+      [1440, true],
+      [1920, true],
+    ] as const) {
+      cy.viewport(width, 800);
+      cy.get(head(3)).should(weapon ? "be.visible" : "not.be.visible");
+      cy.get(head(4)).should("be.visible").and(($th) => expect($th[0]!.getBoundingClientRect().width, `Best rotation at ${width} px`).to.be.at.least(240));
+      cy.document().should((doc) => expect(doc.documentElement.scrollWidth, `page width at ${width}`).to.be.at.most(doc.documentElement.clientWidth));
+    }
+  });
+
   it("serves a reload from this tab's cache, and re-scores after an echo substat edit", () => {
     cy.visit("/");
     cy.importCharacterData(configOptimizer);

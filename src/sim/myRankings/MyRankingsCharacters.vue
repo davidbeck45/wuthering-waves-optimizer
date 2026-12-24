@@ -107,7 +107,7 @@
                 <div class="mr-panel__bar">
                   <SegControl :model-value="open[c.id]!" :label="`Details of ${c.name}`" :options="tabsOf(c)" @update:model-value="select(c, $event)" />
                   <nav class="mr-links" :aria-label="`${c.name} on other pages`">
-                    <RouterLink :to="{ path: '/rankings', hash: rankingsMineHash([c.id]) }" class="plus-link" :data-test-my-rankings-mine-link="c.id">Their teams</RouterLink>
+                    <RouterLink :to="{ path: '/rankings', hash: rankingsMineHash([c.id]) }" class="plus-link" :data-test-my-rankings-mine-link="c.id">Team rankings</RouterLink>
                     <RouterLink :to="{ path: '/weapons', query: { focus: c.id } }" class="plus-link" :data-test-my-rankings-weapons-link="c.id">Weapon value</RouterLink>
                     <RouterLink v-if="kitTo(c.id)" :to="kitTo(c.id)!" class="plus-link" :data-test-my-rankings-kit-link="c.id">Kit brief</RouterLink>
                   </nav>
@@ -360,9 +360,11 @@ function onRowClick(event: MouseEvent, c: CharacterRank): void {
 }
 /* The table follows the page's own width (a container query on .my-rankings, MyRankingsView.vue), not the window's: the
    page also narrows beside the docked assistant (2026-11-02 desktop audit, D13). Narrower, the weapon goes first, then
-   the rotation: both are in the opened row. Phones (below 768 px) are cards. */
+   the rotation: both are in the opened row. Each goes where a partner's name under the rotation would be cut ("with
+   Mor…" in 21 of 27 rows at 1280 px): the other columns take 65rem, 50rem without the weapon, and the rotation gets
+   the rest. Phones (below 768 px) are cards. */
 @media (min-width: 768px) {
-  @container mr (width < 73rem) {
+  @container mr (width < 80rem) {
     .mr-col-weapon,
     .cell--weapon,
     .mr-chars thead th:nth-child(3) {
@@ -372,7 +374,7 @@ function onRowClick(event: MouseEvent, c: CharacterRank): void {
       width: 15rem;
     }
   }
-  @container mr (width < 54rem) {
+  @container mr (width < 66rem) {
     .mr-col-best,
     .cell--best,
     .mr-chars thead th:nth-child(4) {

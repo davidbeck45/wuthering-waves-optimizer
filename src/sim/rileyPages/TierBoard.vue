@@ -61,7 +61,7 @@
           <button type="button" class="btn btn-sm btn-ghost wt-tboard__close" aria-label="Close" data-test-tier-board-close @click="closeSheet()">✕</button>
         </div>
         <p class="text-sm">{{ picked.block }}, tier {{ picked.tier }}<template v-if="picked.entry.cost">, at {{ picked.entry.cost }} in this team (sequence and signature weapon rank)</template></p>
-        <p v-if="picked.entry.matrixUp" class="text-sm">▲ Their Matrix Buff is on in this figure.</p>
+        <p v-if="picked.entry.matrixUp" class="text-sm">▲ The Matrix Buff is on in this figure.</p>
         <p class="text-sm font-semibold mt-2">Best team</p>
         <ul class="wt-tboard__team" data-test-tier-board-team>
           <li v-for="m in picked.members" :key="m">
@@ -441,7 +441,7 @@ async function save(share: boolean): Promise<void> {
 }
 @media (max-width: 400px) {
   .wt-tboard__face {
-    width: 4rem;
+    width: 3.75rem; /* three a row at 360 px and 130 % text, the longest name on one line; at 4rem two, and an empty right side */
   }
 }
 

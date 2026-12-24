@@ -151,8 +151,8 @@ export function erGainNote(item: Pick<InvestItem, "kind" | "substatKey" | "erGap
   // a roll at least the size of the gap closes all of it (Aemeath: +9.4 against 4.4 short), a smaller one part of it
   const closes = item.roll != null && item.roll >= item.erGap ? `it closes the whole ${gap}` : `it closes part of the ${gap}`;
   return item.team
-    ? `Own gain: ${closes} Energy Regen gap their team's rotation needs. Team damage doesn't count Energy Regen.`
-    : `Own gain: ${closes} Energy Regen gap their team's rotation needs.`;
+    ? `Own gain: ${closes} Energy Regen gap the team's rotation needs. Team damage doesn't count Energy Regen.`
+    : `Own gain: ${closes} Energy Regen gap the team's rotation needs.`;
 }
 
 /** a gain smaller than this is noise (rounding in the engine), not an investment */

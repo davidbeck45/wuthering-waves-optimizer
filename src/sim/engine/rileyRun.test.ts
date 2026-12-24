@@ -161,7 +161,7 @@ describe("tracedRun → RunLite", () => {
     expect(energyFloorOf({ shortOf: () => { throw new Error("x"); } }, "t1", members, [], said)).toBeUndefined();
     // the line: the floor case says the bar fills, and never repeats "cannot fill their Energy bar"
     const floorLine = warningLine(said, { member: "Shorekeeper", minEr: 240, bar: 190.6 });
-    expect(floorLine).toBe("wuwa_calc's rule: Shorekeeper should show 240% Energy Regen, and this build shows less. Their Energy bar itself needs 190.6%, so every Liberation is still on time; the DPS stands.");
+    expect(floorLine).toBe("wuwa_calc's rule: Shorekeeper should show 240% Energy Regen, and this build shows less. The Energy bar itself needs 190.6%, so every Liberation is still on time; the DPS stands.");
     expect(floorLine).not.toContain("cannot fill");
     expect(warningLine(said)).toBe(`wuwa_calc warns: ${said} Its DPS assumes every Liberation is cast on time anyway.`);
   }, LOAD);

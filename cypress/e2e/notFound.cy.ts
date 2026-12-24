@@ -79,6 +79,8 @@ describe("page not found", () => {
       cy.get('[data-test-not-found-link="/account"]').then(($a) => {
         expect($a[0].getBoundingClientRect().right, "main link inside the viewport").to.be.at.most(width);
       });
+      // its words are whole ("Search pages, resonators a…")
+      cy.get("[data-test-not-found-search] .truncate").should(($t) => expect($t[0]!.scrollWidth, `"${$t[0]!.innerText}"`).to.be.at.most($t[0]!.clientWidth));
       // the search row sits above the page links, on the first screen
       cy.get("[data-test-not-found-search]").then(($s) => {
         expect($s[0].getBoundingClientRect().bottom, "search row on the first screen").to.be.at.most(height);

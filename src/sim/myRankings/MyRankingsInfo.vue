@@ -10,7 +10,7 @@
       <li>A wuwa_calc rotation is made for a certain sequence and rank. That is how it is played, not what you own: the damage is always worked out on your build.</li>
       <li>Teams: your saved teams with actions, plus the curated and wuwa_calc teams whose three members you have. With "Team buffs from members" on, buffs come from the real members and their builds; off, from each resonator's Team Buffs panel.</li>
       <li>Enemy: <b>level 100, 20% resistance</b>, the target wuwa_calc's rankings use, so the figures compare.</li>
-      <li><b>Next upgrade</b> is the resonator's own damage with the next sequence, or with their weapon at R5, on the same rotation.</li>
+      <li><b>Next upgrade</b> is the resonator's own damage with the next sequence, or with the weapon at R5, on the same rotation.</li>
       <li><b>Build</b> grades the substats on the echoes worn, the same Build Score as on My account. A * means fewer than five echoes, or lines not revealed yet.</li>
     </ul>
   </Fold>

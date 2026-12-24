@@ -119,7 +119,7 @@ export function chipFor(input: {
   if (rating) {
     const where = rating.worn ? `where it sits on ${characterName(rating.characterId)}` : `in ${characterName(rating.characterId)}'s ${slotLabel(rating.slot).toLowerCase()}`;
     sentences.push(
-      `Roll: ${ratingOf(rating.percentile).band.toLowerCase()}, ${rollPlace(rating.percentile).toLowerCase()} of the +${rating.level} echoes of its kind it could have been, by damage ${where} on their best rotation${rating.exact ? "" : " (a quick estimate)"}.`,
+      `Roll: ${ratingOf(rating.percentile).band.toLowerCase()}, ${rollPlace(rating.percentile).toLowerCase()} of the +${rating.level} echoes of its kind it could have been, by damage ${where} on the best rotation${rating.exact ? "" : " (a quick estimate)"}.`,
     );
   } else if (!row.lines) {
     sentences.push("No substat lines yet, so no roll to rate.");
@@ -128,7 +128,7 @@ export function chipFor(input: {
     const wearer = row.wornBy.find(wearsNow);
     sentences.push(
       wearer
-        ? `It sits on ${characterName(wearer.characterId)}, but Echo Lab has no build of theirs to rate its roll on.`
+        ? `It sits on ${characterName(wearer.characterId)}, but Echo Lab has no build there to rate its roll on.`
         : "No built resonator can slot it, so there is no build to rate its roll on.",
     );
   } else if (rating === null) {

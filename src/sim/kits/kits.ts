@@ -473,8 +473,8 @@ export function buildTeamsText(teams: number, main: number, support: number): st
 export function roleText(kit: Pick<Kit, "teams" | "sustain">, name: string, sustain: readonly string[] = []): string[] {
   const { main, support } = kit.teams;
   const out: string[] = [];
-  if (main && !support) out.push(`${name} is a main DPS: the damage dealer in all ${plural(main, "team")} Riley's table fields them in.`);
-  else if (support && !main) out.push(`${name} is a support in all ${plural(support, "team")} Riley's table fields them in, never the main DPS.`);
+  if (main && !support) out.push(`${name} is a main DPS: the damage dealer in all ${plural(main, "team")} Riley's table has for ${name}.`);
+  else if (support && !main) out.push(`${name} is a support in all ${plural(support, "team")} Riley's table has for ${name}, never the main DPS.`);
   else if (main && support) out.push(`${name} plays both ways on Riley's table: the main DPS in ${plural(main, "team")} and a support in ${support}.`);
   if (kit.sustain && sustain.length > 1) out.push(`One of Riley's ${sustain.length} sustain supports (${list(sustain)}): any of them can take that slot, and each team below lists the others' figures.`);
   return out;
@@ -488,7 +488,7 @@ export function mixText(kit: Pick<Kit, "mix">, name: string): string[] {
   const mix = kit.mix;
   if (!mix) return [];
   return [
-    ...(mix.types.length ? [`Where ${name}'s own damage comes from, in their best ${costLabel(mix.cost)} team: ${shares(mix.types)}.`] : []),
+    ...(mix.types.length ? [`Where ${name}'s own damage comes from, in ${name}'s best ${costLabel(mix.cost)} team: ${shares(mix.types)}.`] : []),
     ...(mix.scaling.length ? [`It scales on: ${shares(mix.scaling, SCALING_WORDS)}.`] : []),
     `${name} deals ${mix.share}% of that team's damage.`,
   ];

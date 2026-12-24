@@ -140,6 +140,29 @@ describe("Tier list: the Board view", () => {
     cy.get('[data-test-tier-board-block="0"]').should("not.be.visible");
   });
 
+  it("on a 360 px phone at 130 % text three portraits stand in a row, no name broken inside a word", () => {
+    cy.viewport(360, 780);
+    cy.visit("/tier-list", {
+      ...seed(),
+      onLoad(win: Window) {
+        const style = win.document.createElement("style");
+        style.textContent = "html { font-size: 130% !important; scrollbar-width: none; }"; // a phone's lies over the page
+        win.document.head.appendChild(style);
+      },
+    });
+    loaded();
+    cy.get("[data-test-tier-board-face]:visible").should(($faces) => {
+      const tops = [...$faces].map((f) => Math.round(f.getBoundingClientRect().top));
+      expect(Math.max(...tops.map((t) => tops.filter((x) => x === t).length)), "portraits in the fullest row").to.equal(3);
+      for (const name of $faces.find(".wt-tboard__name")) {
+        const range = name.ownerDocument.createRange();
+        range.selectNodeContents(name);
+        const lines = new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
+        expect(lines, `lines of "${name.textContent}"`).to.be.at.most(name.textContent!.trim().split(/\s+/).length);
+      }
+    });
+  });
+
   // check-tier-board (batch 6): the board is the reason for the page, so its first band is on the first screen of a
   // phone at 130 % text: the whole T0 band at 412 x 915 (David's S26), T0's first row of portraits at 360 x 740
   for (const [w, h, whole] of [[412, 915, true], [360, 740, false]] as const) {

@@ -412,7 +412,7 @@ describe("the model's readings", () => {
     const shorekeeper = file.kits.Shorekeeper!;
     expect(roleText(shorekeeper, "Shorekeeper", file._meta.sustain).join(" ")).toMatch(/never the main DPS.*sustain supports \(.*Shorekeeper.*\)/);
     expect(roleText(file.kits.Brant!, "Brant")[0]).toMatch(/plays both ways/);
-    expect(mixText(aemeath, "Aemeath").join(" ")).toMatch(/^Where Aemeath's own damage comes from, in their best S6R5 all team: .+ \d+%\. It scales on: .+ Aemeath deals \d+% of that team's damage\.$/);
+    expect(mixText(aemeath, "Aemeath").join(" ")).toMatch(/^Where Aemeath's own damage comes from, in Aemeath's best S6R5 all team: .+ \d+%\. It scales on: .+ Aemeath deals \d+% of that team's damage\.$/);
     expect(mainstatText([[4, "Crit DMG"], [3, "ATK%"], [3, "Fusion DMG"], [1, "ATK%"], [1, "ATK%"]])).toBe("4-cost Crit DMG · 3-cost ATK% + Fusion DMG · 1-cost ATK% ×2");
     expect(mainstatText([[4, "Crit Rate"], [4, "Crit DMG"], [1, "ATK%"], [1, "ATK%"], [1, "ATK%"]])).toBe("4-cost Crit Rate + Crit DMG · 1-cost ATK% ×3");
     const steps = ladderSteps(aemeath.ladder);

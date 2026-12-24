@@ -46,11 +46,11 @@
       <CharacterAvatar :id="who.accountKey" :size="44" dot title="" />
       <div class="bf-who__body">
         <p class="bf-who__mix">
-          <b>{{ who.label }}</b> · {{ who.element }}<template v-if="mixText"> · their own damage: {{ mixText }}</template>
+          <b>{{ who.label }}</b> · {{ who.element }}<template v-if="mixText"> · own damage: {{ mixText }}</template>
         </p>
         <p v-if="briefs === 'loading'" class="plus-section-sub" data-test-buffs-mix-loading>Reading where {{ who.label }}'s damage comes from…</p>
         <p v-else-if="briefs === 'failed'" class="plus-section-sub" role="alert" data-test-buffs-mix-failed>
-          {{ who.label }}'s brief did not load, so the list is matched on their element only.
+          {{ who.label }}'s brief did not load, so the list is matched on the element only.
           <button type="button" class="plus-link bf-tap" data-test-buffs-mix-retry @click="loadBriefs">{{ TRY_AGAIN }}</button>
         </p>
       </div>

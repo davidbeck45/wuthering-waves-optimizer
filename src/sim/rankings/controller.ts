@@ -1060,7 +1060,7 @@ function donutPass(): void {
   const donut = app.querySelector<SVGElement>("svg.donut");
   if (!donut) return;
   const shares = [...donut.querySelectorAll("text.pc")].map((t) => t.textContent?.trim()).filter(Boolean);
-  const want = `Share of the team's damage by slice: ${shares.join(", ")}. Each member's share is named under their portrait at the top of the page.`;
+  const want = `Share of the team's damage by slice: ${shares.join(", ")}. Each member's share is named under the portrait at the top of the page.`;
   if (donut.getAttribute("aria-label") !== want) donut.setAttribute("aria-label", want);
   // two small slices beside each other print one figure over the other ("1%" and "1%" read "11%"): a slice under 4 %
   // keeps its colour and its place in the name above, not its figure

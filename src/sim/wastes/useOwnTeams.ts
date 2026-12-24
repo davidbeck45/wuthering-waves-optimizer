@@ -16,6 +16,8 @@ import { withCues, type OwnTeam } from "./halfTeams";
 
 export interface OwnTeams {
   teams: OwnTeam[];
+  /** while they are being read, what `comingTeams` expects: not shown as teams, each half keeps their room */
+  coming: OwnTeam[];
   /** why there are none, or what the list is; "" while it is being read */
   note: string;
   link: { to: string; label: string } | null;
@@ -49,19 +51,31 @@ export const savedAsOwn = (rows: ReadonlyArray<Pick<TeamRowEntry, "id" | "title"
     .map((r) => ({ id: r.id, name: r.title, members: [r.main!, ...r.chars.filter((c) => c !== r.main)], element: characterElement(r.main!) ?? "", cue: true }))
     .filter((t) => t.element);
 
+/** The saved teams before their figures are in, their first member taken for the main DPS (a synced team starts with that
+ *  one): enough to know how many rows each half will show, or that it will have none. */
+export const comingTeams = (rows: ReadonlyArray<Pick<TeamRowEntry, "id" | "title" | "chars">>): OwnTeam[] =>
+  rows
+    .filter((r) => r.chars.length === 3)
+    .map((r) => ({ id: r.id, name: r.title, members: [...r.chars], element: characterElement(r.chars[0]!) ?? "", cue: true }))
+    .filter((t) => t.element);
+
 export function useOwnTeams(): OwnTeams {
   const { characters } = storeToRefs(useCharacterStore()) as unknown as { characters: { value: Record<string, unknown> } };
   const inventory = useInventoryStore();
   const { teams } = storeToRefs(useTeamRotationsStore()) as unknown as { teams: { value: unknown[] } };
-  const out = reactive<OwnTeams>({ teams: [], note: "", link: null });
   /** no ranking kept: the saved teams answer */
   const fromSaved = ref(false);
   const { rows } = useTeamRows({ ready: () => fromSaved.value });
+  /** nothing known yet, but teams will come: the stages keep room for them, or the enemies under them jumped down (batch 36) */
+  const reading = ref(true);
+  const coming = computed(() => (reading.value ? comingTeams(rows.value) : []));
+  const out = reactive({ teams: [] as OwnTeam[], coming, note: "", link: null as OwnTeams["link"] });
   const saved = computed(() => (fromSaved.value && rows.value.length && rows.value.every((r) => r.settled) ? savedAsOwn(rows.value) : null));
   const RANK = { to: "/my-rankings", label: "Rank my teams" };
   const fromSavedNow = (): void => {
     if (!fromSaved.value) return;
-    if (rows.value.length && !saved.value) Object.assign(out, { teams: [], note: "Looking at your saved teams.", link: null });
+    reading.value = rows.value.length > 0 && !saved.value;
+    if (reading.value) Object.assign(out, { teams: [], note: "Looking at your saved teams.", link: null });
     else if (saved.value?.length) Object.assign(out, { teams: saved.value, note: "These are your saved teams. Rank your teams once to see every team you can field.", link: RANK });
     else Object.assign(out, { teams: [], note: "Rank your teams once to see which of them suit each half.", link: RANK });
   };
@@ -72,9 +86,10 @@ export function useOwnTeams(): OwnTeams {
   async function read(): Promise<void> {
     const mine = ++turn;
     clearTimeout(again);
-    const say = (note: string, link: OwnTeams["link"], list: OwnTeam[] = []): void => {
+    const say = (note: string, link: OwnTeams["link"], list: OwnTeam[] = [], more = false): void => {
       if (mine !== turn) return;
       fromSaved.value = false;
+      reading.value = more;
       Object.assign(out, { teams: list, note, link });
     };
     if (!Object.keys(characters.value ?? {}).length) return say("Set up your resonators to see which of your own teams suit each half.", { to: "/account", label: "My account" });
@@ -88,7 +103,7 @@ export function useOwnTeams(): OwnTeams {
       if (rankingInFlight(fp)) {
         // started on another page and still going there: look again until it is done
         again = setTimeout(() => void read(), 1500);
-        return say("Your teams are being ranked now. They show here once that is done.", null);
+        return say("Your teams are being ranked now. They show here once that is done.", null, [], true);
       }
     }
     if (!ranking) {

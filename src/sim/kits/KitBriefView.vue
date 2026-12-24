@@ -121,7 +121,7 @@
             </p>
           </template>
           <template v-if="account.ifPulled">
-            <h3 class="kit-h3 mt-3">If you pull {{ name }}: the best of Riley's teams with them you could field</h3>
+            <h3 class="kit-h3 mt-3">If you pull {{ name }}: the best of Riley's teams you could then field</h3>
             <KitTeamRow :team="account.ifPulled.team" :subject="kit.name" :cost="account.ifPulled.cost" :characters="characters" />
             <p class="kit-muted mt-1" data-test-kit-if-pulled>{{ pulledText(account, name, dpsText(account.ifPulled.team.dps)) }}</p>
           </template>

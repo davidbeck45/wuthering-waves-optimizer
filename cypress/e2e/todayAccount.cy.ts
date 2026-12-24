@@ -73,6 +73,12 @@ describe("/today: For your account (the saved invest plan)", () => {
     cy.visit("/today", seed(labAccount));
     cy.get("[data-test-today-account-missing]", { timeout: 15000 }).should("contain.text", "once My account has worked them out");
     cy.get("[data-test-today-account]").should("not.contain.text", "%");
+    // the link stands under the sentence: inside it, its 44 px pushed the sentence's last line away from the others
+    cy.get("[data-test-today-account-missing]").should(($p) => {
+      const words = $p[0]!.ownerDocument.createRange();
+      words.selectNode($p[0]!.firstChild!);
+      expect($p.find("a")[0]!.getBoundingClientRect().top, "the link's top").to.be.at.least(words.getBoundingClientRect().bottom - 1);
+    });
     cy.get("[data-test-today-account-open]").should("have.attr", "href", "/account");
   });
 

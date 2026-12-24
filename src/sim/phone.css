@@ -1473,6 +1473,12 @@ html[data-theme-style="light"] [data-test-team-rotation-slot-stat] > img {
     white-space: normal;
     overflow-wrap: anywhere;
   }
+  /* beside the docked Ask at 1440 px a tile is 285 px wide, and "Xuanling · Suisui + Chisa · S6R3 DPS · S0R5/S0R1 team
+     (wuwa_calc)" needs a third line there; where two do, nothing changes */
+  [data-test-team-rotations-leaderboard] > .font-semibold.truncate {
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
 }
 
 /* ---------------------------------------------------------------------------------------------
