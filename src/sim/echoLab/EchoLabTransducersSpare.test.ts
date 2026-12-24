@@ -252,15 +252,15 @@ describe("Transducers tab: spare echoes", () => {
     again.unmount();
   });
 
-  it("reads the same spares again, without a press, when one of the tab's switches changes the job", async () => {
+  it("reads the same spares again, without a press, when the tab's switch changes the job", async () => {
     const view = mountIt();
     await view.find("[data-test-tdx-spare-read]").trigger("click");
     await flushPromises();
-    await view.setProps({ view: { ...DEFAULT_VIEW, who: "everyone", repeat: false } });
+    await view.setProps({ view: { ...DEFAULT_VIEW, who: "everyone", keepEr: false } });
     await flushPromises();
     expect(view.find("[data-test-tdx-spare-read]").exists()).toBe(false);
     expect(h.jobs).toHaveLength(6);
-    expect(h.jobs[3].job.options).toEqual({ keepUnknownEr: true, canRepeat: false });
+    expect(h.jobs[3].job.options).toEqual({});
     view.unmount();
   });
 

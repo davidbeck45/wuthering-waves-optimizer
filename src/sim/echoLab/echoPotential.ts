@@ -1,10 +1,10 @@
 // Wuthering Tools+ Echo Lab — "Tune or Feed?": what an echo that has not rolled all five substat lines can
 // still become in a character's slot. WuWa lines never upgrade once they appear, so the only unknowns are
 // the lines still to come: an echo with n lines (≥ +5n) rolls 5 − n more, each a type it does not hold yet
-// (drawn uniformly — the game publishes no type odds; stated in the output) at a value from Kuro's
-// published tier odds. Small outcome spaces are enumerated exactly; larger ones are sampled with a seeded
-// PRNG (the same answer every run). Every outcome is scored by the engine with the echo swapped into the
-// slot (memoised per distinct outcome). Pure/async, worker-safe.
+// (every type equally likely) at a value, both by Kuro's published odds (rolls.ts ODDS_SOURCE). Small outcome
+// spaces are enumerated exactly; larger ones are sampled with a seeded PRNG (the same answer every run). Every
+// outcome is scored by the engine with the echo swapped into the slot (memoised per distinct outcome).
+// Pure/async, worker-safe.
 import {
   echoLines,
   legalSlots,
@@ -30,7 +30,7 @@ export const APPROX_TUNING_EXP = [0, 4400, 16500, 39600, 79100, 142600] as const
 export const APPROX_TUNERS_PER_LINE = 10;
 
 export const POTENTIAL_ASSUMPTIONS = [
-  "Each line still to roll is a substat type the echo does not hold yet, drawn uniformly — the game does not publish type odds.",
+  "Each line still to roll is a substat type the echo does not hold yet, every type equally likely (Kuro's published odds).",
   "Values follow Kuro's published tier odds (7/8/21/25/18/15/6/3; crit 70/70/70/24/24/24/9/9; flat ATK 7/54/39/3; flat DEF 15/46/33/9).",
   "Tuning costs are approx. (community sources).",
 ] as const;

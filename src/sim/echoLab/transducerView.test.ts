@@ -8,15 +8,12 @@ describe("transducerView", () => {
   it("adds nothing to the cache key for the Re-roll tab's own job", () => {
     expect(rerollExtraKey()).toBe("");
     expect(rerollExtraKey({})).toBe("");
-    expect(rerollExtraKey({ canRepeat: true, rerollUnknownEr: false })).toBe("");
-    expect(rerollExtraKey({ canRepeat: false })).toBe("|norepeat");
-    expect(rerollExtraKey({ canRepeat: false, rerollUnknownEr: true })).toBe("|norepeat,rerollEr");
+    expect(rerollExtraKey({ rerollUnknownEr: false })).toBe("");
+    expect(rerollExtraKey({ rerollUnknownEr: true })).toBe("|rerollEr");
     // the default view keeps Energy Regen the app knows no need for, as the Re-roll tab's own job does: no extra
     expect(DEFAULT_VIEW.keepEr).toBe(true);
     expect(extraOf(DEFAULT_VIEW)).toBeUndefined();
-    expect(extraOf({ repeat: false, keepEr: true })).toEqual({ canRepeat: false });
-    expect(extraOf({ repeat: true, keepEr: false })).toEqual({ rerollUnknownEr: true });
-    expect(extraOf({ repeat: false, keepEr: false })).toEqual({ canRepeat: false, rerollUnknownEr: true });
+    expect(extraOf({ keepEr: false })).toEqual({ rerollUnknownEr: true });
   });
 
   it("says when a resonator's build is under its Energy Regen need, how far, and that part of the gain is closing it", () => {
@@ -87,9 +84,11 @@ describe("transducerView", () => {
   it("reads a view from the address and writes back only what differs", () => {
     expect(viewFromQuery({})).toEqual(DEFAULT_VIEW);
     expect(viewToQuery(DEFAULT_VIEW)).toEqual({});
-    const q = { character: "Zani", cost: "2", keep: "3", who: "everyone", sort: "chance", have: "7", repeat: "0", keepEr: "0" };
+    const q = { character: "Zani", cost: "2", keep: "3", who: "everyone", sort: "chance", have: "7", keepEr: "0" };
     const v = viewFromQuery(q);
-    expect(v).toEqual({ character: "Zani", cost: 2, keep: 3, who: "everyone", sort: "chance", have: 7, repeat: false, keepEr: false });
+    expect(v).toEqual({ character: "Zani", cost: 2, keep: 3, who: "everyone", sort: "chance", have: 7, keepEr: false });
+    // a link from when the page asked whether a re-rolled line can come back: Kuro answers it, the rest of the link counts
+    expect(viewFromQuery({ ...q, repeat: "0" })).toEqual(v);
     // only "0" turns the keep off: a link from before the default changed (keepEr=1) still keeps
     expect(viewFromQuery({ keepEr: "1" }).keepEr).toBe(true);
     expect(viewFromQuery({ keepEr: "x" }).keepEr).toBe(true);
@@ -206,6 +205,6 @@ describe("the filters' fold on a phone (filterCount)", () => {
     expect(filterCount(DEFAULT_VIEW)).toBe(0);
     expect(filterCount({ ...DEFAULT_VIEW, have: 9 })).toBe(0);
     expect(filterCount({ ...DEFAULT_VIEW, character: "Galbrena", cost: 2 })).toBe(2);
-    expect(filterCount({ ...DEFAULT_VIEW, who: "everyone", sort: "chance", repeat: false, keepEr: false, keep: 1 })).toBe(5);
+    expect(filterCount({ ...DEFAULT_VIEW, who: "everyone", sort: "chance", keepEr: false, keep: 1 })).toBe(4);
   });
 });

@@ -156,7 +156,7 @@ describe("Tuner plan candidates", () => {
     // every line multiplies the score by 1.01, whatever it is: a fresh echo's five lines beat the slot's one line by 1.01⁴
     const scoreLines = async (list: Array<{ key: string; value: number }>) => 1000 * 1.01 ** list.length;
     const current = [{ field: 1, key: "CritRate", value: 6.3 }];
-    const deps = { scoreLines, base: 1010, canRepeat: true, samples: 50, seed: "fresh-five" };
+    const deps = { scoreLines, base: 1010, samples: 50, seed: "fresh-five" };
     const five = await linesPlan([], current, { ...deps, draw: 5 });
     expect(five.every(([g]) => Math.abs(g - (1.01 ** 4 - 1)) < 1e-9)).toBe(true);
     // the re-roll advisor's own use (no draw): one line re-rolled for one line

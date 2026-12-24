@@ -9,6 +9,7 @@
         <ul class="list-disc space-y-1 pl-4">
           <li v-for="a in assumptions" :key="a">{{ a }}</li>
         </ul>
+        <EchoLabOddsSource />
       </EchoLabPopover>
     </div>
 
@@ -171,6 +172,7 @@
 import { computed } from "vue";
 import type { JobStatus } from "./useEchoLab";
 import EchoLabEcho from "./EchoLabEcho.vue";
+import EchoLabOddsSource from "./EchoLabOddsSource.vue";
 import EchoLabPopover from "./EchoLabPopover.vue";
 import EchoLabTunerFields from "./EchoLabTunerFields.vue";
 import WorkFailed from "../ui/WorkFailed.vue";

@@ -8,6 +8,7 @@
         <ul class="list-disc space-y-1 pl-4">
           <li v-for="a in assumptions" :key="a">{{ a }}</li>
         </ul>
+        <EchoLabOddsSource />
       </EchoLabPopover>
     </div>
     <p v-if="!target" class="text-xs text-base-content/75" data-test-echo-lab-quality-none>No built resonator wears it or can slot it, so there is no build to rate it on.</p>
@@ -56,6 +57,7 @@
 import { computed, onBeforeUnmount, watch } from "vue";
 import { SUBSTAT_LABELS, type SubstatKey } from "../substats/substatWeights";
 import type { EchoVerdict, LabCharacterSummary } from "./bestOwner";
+import EchoLabOddsSource from "./EchoLabOddsSource.vue";
 import EchoLabPopover from "./EchoLabPopover.vue";
 import { characterName, pct, qualityTarget, ratingOf, signedPct, slotLabel, errorWords } from "./echoLabView";
 import { ROLL_QUALITY_ASSUMPTIONS, type RollQualityTarget } from "./rollQuality";

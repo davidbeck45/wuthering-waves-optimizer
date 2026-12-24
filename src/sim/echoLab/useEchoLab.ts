@@ -522,10 +522,9 @@ export function useEchoLab() {
 
   const rerollKey = (characterId: string, slot: number, extra?: RerollExtra): string => `${resultFingerprint.value}|${characterId}|${slot}${rerollExtraKey(extra)}`;
 
-  /** The options a re-roll job is sent with: the one shape every page shares (`rerollOptionsFor`), and the tab's switches. */
+  /** The options a re-roll job is sent with: the one shape every page shares (`rerollOptionsFor`), and the tab's switch. */
   function rerollOptionsOf(needs: Record<string, number>, characterId: string, extra?: RerollExtra, free: readonly string[] = []): RerollOptions {
     const options: RerollOptions = { ...rerollOptionsFor(needs, characterId, free) };
-    if (extra?.canRepeat === false) options.canRepeat = false;
     // the Transducers tab's switch: let a plan re-roll Energy Regen the app knows no need for (kept otherwise)
     if (extra?.rerollUnknownEr) delete options.keepUnknownEr;
     return options;

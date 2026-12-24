@@ -6,7 +6,7 @@ import { computed, ref } from "vue";
 import { useInventoryStore } from "../../stores/inventory";
 import { SUB_FIELDS, typeField, valueField } from "./core";
 import { getEchoLabClient } from "./echoLabClient";
-import { REROLL_NO_REPEAT_ASSUMPTION, type LockPlan, type RerollAdviceResult } from "./rerollAdvice";
+import type { LockPlan, RerollAdviceResult } from "./rerollAdvice";
 import { REROLL_LOG_KEY, costOfTry, entryId, newestFirst, readLog, withEntry, withUndone, withWritten, withoutEntry, writeLog, type LogLine, type RerollLog, type RerollLogEntry } from "./rerollLog";
 import { useEchoLab } from "./useEchoLab";
 
@@ -38,7 +38,7 @@ const sameLines = (echo: Record<string, any> | undefined, lines: readonly LogLin
 export function adviceFor(advice: RerollAdviceResult, keptFields: readonly number[]): RerollLogEntry["advice"] {
   const want = [...keptFields].sort((a, b) => a - b).join(",");
   const plan = advice.allPlans.find((p) => [...p.lockedFields].sort((a, b) => a - b).join(",") === want);
-  return plan ? { pImprove: plan.pImprove, expectedGain: plan.expectedGain, canRepeat: !advice.assumptions.includes(REROLL_NO_REPEAT_ASSUMPTION) } : null;
+  return plan ? { pImprove: plan.pImprove, expectedGain: plan.expectedGain } : null;
 }
 
 export interface LogTryInput {

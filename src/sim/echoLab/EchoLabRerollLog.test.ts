@@ -1,6 +1,6 @@
 // Wuthering Tools+ Echo Lab — the re-roll log on the page: the "I re-rolled this" sheet (the stats and values offered,
 // never a stat twice, never all five kept, the Transducers by lines kept, a kept result written through the inventory
-// store when the sheet closes) and "Your re-rolls" (empty, the totals, the rule, Undo, remove). No engine: the Echo Lab
+// store when the sheet closes) and "Your re-rolls" (empty, the totals, Undo, remove). No engine: the Echo Lab
 // client and `useEchoLab` are stubbed; the inventory store is Ryan's own, on a fresh Pinia.
 import { mount } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
@@ -271,7 +271,7 @@ describe("Your re-rolls", () => {
     after: [BEFORE[0], BEFORE[1], { field: 3, key: "EnergyRegen", value: 6.8 }, { field: 4, key: "HP_FLAT", value: 320 }, BEFORE[4]],
     result: "discarded",
     cost: 2,
-    advice: { pImprove: 0.25, expectedGain: 0.012, canRepeat: true },
+    advice: { pImprove: 0.25, expectedGain: 0.012 },
     measured: -0.01,
     written: false,
     ...over,
@@ -291,41 +291,16 @@ describe("Your re-rolls", () => {
     expect(w.find("[data-test-rlog-list]").exists()).toBe(false);
   });
 
-  it("shows the totals and, with one line back, that the game lets it come back", async () => {
+  it("shows the totals", async () => {
     const w = await mountLog([entry({ id: "a" }), entry({ id: "b", at: Date.UTC(2026, 10, 28), after: [BEFORE[0], BEFORE[1], { field: 3, key: "HP", value: 7.1 }, { field: 4, key: "HP_FLAT", value: 320 }, BEFORE[4]] })]);
     expect(w.find("[data-test-rlog-spent]").text()).toBe("4 over 2 tries");
     expect(w.find("[data-test-rlog-beat]").text()).toContain("0 of 2");
     expect(w.find("[data-test-rlog-beat]").text()).toContain("expect about 0.5");
-    expect(w.find("[data-test-rlog-rule-seen]").text()).toContain("seen 1 time in your 2 tries");
-    expect(w.find("[data-test-rlog-rule-none]").exists()).toBe(false);
     // newest first
     expect(w.findAll("[data-test-rlog-entry]").map((e) => e.attributes("data-test-rlog-entry"))).toEqual(["b", "a"]);
     await w.find("[data-test-rlog-entry-remove='b']").trigger("click");
     expect(w.findAll("[data-test-rlog-entry]")).toHaveLength(1);
     expect(JSON.parse(localStorage.getItem(REROLL_LOG_KEY)!).entries.map((e: RerollLogEntry) => e.id)).toEqual(["a"]);
-  });
-
-  it("with none back over enough tries, suggests the switch with its address, never flips it; and not when it is off", async () => {
-    const many = Array.from({ length: 7 }, (_, i) => entry({ id: String(i) }));
-    const w = await mountLog(many);
-    expect(w.find("[data-test-rlog-rule-none]").text()).toMatch(/seeing none would happen by luck 3\.\d% of the time/);
-    expect(w.find("[data-test-rlog-rule-suggest]").exists()).toBe(true);
-    w.unmount();
-    const off = await mountLog(many, { ...DEFAULT_VIEW, repeat: false });
-    expect(off.find("[data-test-rlog-rule-suggest]").exists()).toBe(false);
-    const few = await mountLog(many.slice(0, 2));
-    expect(few.find("[data-test-rlog-rule-suggest]").exists()).toBe(false);
-  });
-
-  it("with a line seen back while the switch is off, says the ranking reads it the other way and links back", async () => {
-    const back = entry({ id: "b", after: [BEFORE[0], BEFORE[1], { field: 3, key: "HP", value: 7.1 }, { field: 4, key: "HP_FLAT", value: 320 }, BEFORE[4]] });
-    const off = await mountLog([back], { ...DEFAULT_VIEW, repeat: false });
-    expect(off.find("[data-test-rlog-rule-seen]").exists()).toBe(true);
-    expect(off.find("[data-test-rlog-rule-back]").text()).toContain("reading it the other way now");
-    expect(off.find("[data-test-rlog-rule-none]").exists()).toBe(false);
-    off.unmount();
-    const on = await mountLog([back]);
-    expect(on.find("[data-test-rlog-rule-back]").exists()).toBe(false);
   });
 
   it("says plainly when a discarded try was better, or a kept one worse, and what the expected total is over", async () => {

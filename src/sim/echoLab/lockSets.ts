@@ -3,7 +3,7 @@
 // The game's rule (version 3.1, Data Bank > Data Modify): a Transducer re-rolls the substats of a fully tuned 5-star
 // echo "to random stats, excluding locked Substats"; the result may be kept or discarded, and the Transducers are spent
 // either way. With five lines that is 31 lock sets (0 to 4 lines locked). A re-rolled line takes a type the locked
-// lines do not hold, drawn evenly (the game publishes no type odds), at a value from Kuro's tier odds.
+// lines do not hold, every type equally likely, at a value from Kuro's tier odds.
 //
 // Each lock set is read through the line model of the echo with no substats (lineModel.ts: every stat at every tier,
 // every two stats that count together, all scored by the engine). An outcome's score is `anchor × what the model says
@@ -50,8 +50,6 @@ export interface LockSetInput {
   /** by lock mask: the engine's score with only those lines on the echo. Left out (or NaN for a mask), the model's own
    *  figure for the locked lines stands in */
   anchors?: ArrayLike<number>;
-  /** a re-rolled line may come back as the type it replaced (the game's rule as far as it is published; default true) */
-  canRepeat?: boolean;
   /** `base` is the score with this very echo as it is (default true): the outcome that gives the echo back as it was is
    *  then exactly no change. False when the echo is measured against another one (a spare against the echo a resonator
    *  wears): no outcome is "the same" there, and the echo as it is has its own change */
@@ -163,13 +161,12 @@ interface Prepared {
   outcomes: number;
   /** the re-rolled lines that count, as (live row, tier) sorted by row: an outcome that draws exactly these (the rest
    *  landing on stats that add nothing) is the echo as it is, a change of exactly 0. Null when no outcome can be that
-   *  (a held value that is no tier, a re-rolled type that cannot come back) */
+   *  (a held value that is no tier) */
   same: Array<[number, number]> | null;
 }
 
 function prepare(input: LockSetInput, rows: readonly Row[], held: ReadonlyArray<Held | null>, mask: number): Prepared {
   const { model, lines } = input;
-  const canRepeat = input.canRepeat ?? true;
   const locked: Held[] = [];
   const closed = new Set<number>();
   let locks = 0;
@@ -177,8 +174,10 @@ function prepare(input: LockSetInput, rows: readonly Row[], held: ReadonlyArray<
     const h = held[i];
     const isLocked = Boolean(mask & (1 << i));
     if (isLocked) locks += 1;
-    if (h && (isLocked || !canRepeat)) closed.add(h.index);
-    if (h && isLocked) locked.push(h);
+    if (h && isLocked) {
+      closed.add(h.index);
+      locked.push(h);
+    }
   });
   const k = lines.length - locks;
   // the model's own figure for the locked lines alone
@@ -227,7 +226,7 @@ function prepare(input: LockSetInput, rows: readonly Row[], held: ReadonlyArray<
     else if (model.share[h.index]) {
       const a = live.findIndex((r) => r.index === h.index);
       const t = a < 0 ? -1 : live[a].values.findIndex((v) => Math.abs(v - lines[i].value) <= 1e-6 * Math.max(1, Math.abs(v)));
-      if (t < 0) same = null; // it cannot come back (a re-rolled type that may not repeat), or its value is no tier
+      if (t < 0) same = null; // its value is no tier
       else same.push([a, t]);
     } // a stat that adds nothing here: any other that adds nothing gives the echo back
   }

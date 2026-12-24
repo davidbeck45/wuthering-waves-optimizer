@@ -227,19 +227,17 @@ describe("Re-roll advice kept across visits", { timeout: 60_000 }, () => {
     expect((fourth.lab.rerollOf("Aalto", 0) as ReturnType<typeof adviceFor>).erNeed).toBe(120);
   });
 
-  it("reads again under the tab's switches (a line coming back, Energy Regen free), each its own copy", async () => {
+  it("reads again under the tab's switch (Energy Regen free), as a copy of its own", async () => {
     const first = await visit();
     await first.lab.runReroll("Aalto", 0, signal());
-    await first.lab.runReroll("Aalto", 0, signal(), { canRepeat: false });
     await first.lab.runReroll("Aalto", 0, signal(), { rerollUnknownEr: true });
-    expect(h.jobs.map((j) => j.options)).toEqual([{ keepUnknownEr: true }, { keepUnknownEr: true, canRepeat: false }, {}]);
+    expect(h.jobs.map((j) => j.options)).toEqual([{ keepUnknownEr: true }, {}]);
     await settled();
     const second = await visit();
-    await second.lab.runReroll("Aalto", 0, signal(), { canRepeat: false });
     await second.lab.runReroll("Aalto", 0, signal(), { rerollUnknownEr: true });
     await second.lab.runReroll("Aalto", 0, signal());
-    expect(h.jobs).toHaveLength(3);
-    expect(JSON.parse((second.lab.rerollOf("Aalto", 0, { canRepeat: false }) as ReturnType<typeof adviceFor>).assumptions[0])).toEqual({ keepUnknownEr: true, canRepeat: false });
+    expect(h.jobs).toHaveLength(2);
+    expect(JSON.parse((second.lab.rerollOf("Aalto", 0, { rerollUnknownEr: true }) as ReturnType<typeof adviceFor>).assumptions[0])).toEqual({});
   });
 
   it("Settings › Clear saved results empties the page and the store, and a job running through the Clear is not kept", async () => {

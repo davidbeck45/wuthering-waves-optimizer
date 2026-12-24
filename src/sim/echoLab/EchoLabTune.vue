@@ -7,6 +7,7 @@
         <ul class="list-disc space-y-1 pl-4">
           <li v-for="a in assumptions" :key="a">{{ a }}</li>
         </ul>
+        <EchoLabOddsSource />
       </EchoLabPopover>
       <!-- the bar's legend, on every screen (it used to be desktop-only): the bar is the damage change once tuned -->
       <div v-if="rows.length" class="flex w-full flex-wrap items-center gap-x-3 gap-y-1 text-xs text-base-content/75 sm:ml-auto sm:w-auto" data-test-echo-lab-tune-legend>
@@ -90,6 +91,7 @@ import { computed } from "vue";
 import type { BestOwnerResult, EchoVerdict } from "./bestOwner";
 import { POTENTIAL_ASSUMPTIONS, type EchoPotentialResult, type PotentialVerdict } from "./echoPotential";
 import EchoLabEcho from "./EchoLabEcho.vue";
+import EchoLabOddsSource from "./EchoLabOddsSource.vue";
 import EchoLabPopover from "./EchoLabPopover.vue";
 import { characterName, compact, echoName, pct, portrait, signedPct, slotLabel } from "./echoLabView";
 

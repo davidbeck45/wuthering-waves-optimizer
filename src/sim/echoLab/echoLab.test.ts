@@ -224,7 +224,7 @@ describe("Tune or Feed (echo potential)", () => {
     expect(exact.p90).toBeLessThanOrEqual(exact.best);
     expect(exact.expectedGain).toBeGreaterThanOrEqual(exact.current); // a fifth line never costs damage
     expect(exact.cost).toMatchObject({ tuners: 10, approx: true });
-    expect(exact.assumptions.join(" ")).toMatch(/uniformly/);
+    expect(exact.assumptions.join(" ")).toMatch(/every type equally likely/);
 
     const mc = await echoPotential(session, "labtune0003", { characterId: "Galbrena" }, { samples: 1000 });
     expect(mc).toMatchObject({ method: "monte-carlo", remaining: 2, outcomes: 1000 });
@@ -260,16 +260,7 @@ describe("re-roll advice", () => {
     expect(advice.lockCostNote).toBe("the game's rule since version 3.1");
     expect(advice.assumptions.join(" ")).toMatch(/1 Transducer with up to two lines locked, 2 with three and 3 with four/);
     expect(advice.assumptions.join(" ")).not.toMatch(/verify in game/);
-    expect(advice.assumptions.join(" ")).toMatch(/may come back as the type it replaced/);
-  }, T);
-
-  it("says what it assumed when a re-rolled line may not come back as the stat it was", async () => {
-    // canRepeat: false read the game's rule the other way, and the advice still said the line "may come back"
-    const advice = await rerollAdvice(createLabSession(clone()), "Galbrena", 0, { canRepeat: false }, quiet);
-    const text = advice.assumptions.join(" ");
-    expect(text).not.toMatch(/may come back/);
-    expect(text).toMatch(/never comes back as the stat it replaced/);
-    expect(text).toMatch(/The game does not publish/);
+    expect(advice.assumptions.join(" ")).toMatch(/may come back as the stat it was/);
   }, T);
 });
 

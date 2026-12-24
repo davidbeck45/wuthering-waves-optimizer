@@ -10,6 +10,7 @@
           <ul class="list-disc space-y-1 pl-4">
             <li v-for="a in assumptions" :key="a">{{ a }}</li>
           </ul>
+          <EchoLabOddsSource />
         </EchoLabPopover>
       </div>
       <p v-if="queue.length" class="flex flex-wrap items-center gap-x-2 text-sm" role="status" data-test-tdx-progress :data-running="running ? 'yes' : 'no'">
@@ -146,11 +147,6 @@
         </div>
 
         <div class="mt-3 border-t border-base-200 pt-2" data-test-tdx-switches>
-          <div class="mb-1 text-xs font-semibold text-base-content/80">What the game does not publish</div>
-          <label class="flex cursor-pointer items-start gap-2 py-1">
-            <input type="checkbox" class="toggle toggle-sm toggle-primary mt-0.5" :checked="view.repeat" data-test-tdx-repeat @change="set({ repeat: ($event.target as HTMLInputElement).checked })" />
-            <span>A re-rolled line can come back as the stat it was <span class="block text-xs text-base-content/75">The game's text excludes only locked substats; nothing more is published. Off reads it the other way. Either way each stat is taken as equally likely: the game publishes the odds of the values only.</span></span>
-          </label>
           <label class="flex cursor-pointer items-start gap-2 py-1">
             <input type="checkbox" class="toggle toggle-sm toggle-primary mt-0.5" :checked="view.keepEr" data-test-tdx-keep-er @change="set({ keepEr: ($event.target as HTMLInputElement).checked })" />
             <span>Lock Energy Regen where the app knows no need <span class="block text-xs text-base-content/75">On, the safe choice: for a resonator in no saved team and no team you play the app cannot tell how much Energy Regen their rotation needs, so their Energy Regen lines are locked, as in the advice for one resonator. Off: a plan may re-roll such a line, and says so. Marking the team you play them in (under "Which team do you play them in?" here, or on the Energy check), or saving it, tells the app their need for good.</span></span>
@@ -313,9 +309,6 @@
           <p class="mt-2" data-test-tdx-crit-summary>
             Of {{ crit.both.echoes }} echo{{ crit.both.echoes === 1 ? "" : "es" }} with both crit lines, locking exactly the two is the best one-Transducer plan on {{ crit.both.keepsBoth }}; one crit line and another stat is better on {{ crit.both.keepsOneAndOther }}<template v-if="crit.both.keepsLess">, and locking fewer is better on {{ crit.both.keepsLess }}</template>. Over them, the crit rule gets {{ pct(crit.both.shareOfBest, 0) }} of the best plans' expected gain.
           </p>
-          <p class="mt-1 text-xs opacity-80" data-test-tdx-crit-depends>
-            These counts are read with a re-rolled line {{ view.repeat ? "able" : "never able" }} to come back as the stat it was (the switch under the filters): the game does not publish which, and the answer changes with it.
-          </p>
           <ul v-if="crit.both.exceptions.length" class="mt-2 space-y-1">
             <li v-for="x in crit.both.exceptions.slice(0, 5)" :key="x.key" class="rounded-lg bg-base-200 px-3 py-1.5 text-xs" data-test-tdx-crit-exception>
               {{ characterName(x.advice.characterId) }}'s {{ echoName(x.advice.echo) }}: locking {{ x.kept.map(statName).join(" and ") || "nothing" }} expects {{ signedPct(x.best.expectedGain, 2) }}; locking the crit pair, {{ x.critPlan ? signedPct(x.critPlan.expectedGain, 2) : "no such plan" }}.
@@ -327,7 +320,7 @@
 
       <!-- batch 8, lane `reroll-log`: the re-rolls you logged -->
       <div id="tdx-log" tabindex="-1" class="tdx-anchor">
-        <EchoLabRerollLog :advices="advices" :view="view" />
+        <EchoLabRerollLog />
       </div>
     </template>
   </section>
@@ -343,6 +336,7 @@ import type { BestOwnerResult, LabSlotSummary } from "./bestOwner";
 import { REROLL_ASSUMPTIONS, type RerollAdviceResult } from "./rerollAdvice";
 import { MAX_BUDGET, TRANSDUCER_SORTS, critKeepCheck, goodTry, keptUnknownEr, rerollsFreeEr, rerollsUnknownEr, gainAfter, spendPlan, transducerRows, type TransducerFilter, type TransducerRow, type TransducerSort } from "./transducerRank";
 import { bestHeading, filterCount, chanceText, noRowsText, rareTopText, critErBoundText, extraOf, jointErRows, goodTryText, rerollExtraKey, notWorthText, oneIn, readCharacters, runQueue, unfinished, withCost, withKeep, type TransducerView, keptErNote, neededErNote, shortErNote, budgetShortErNotes, critRerollFacts } from "./transducerView";
+import EchoLabOddsSource from "./EchoLabOddsSource.vue";
 import EchoLabPopover from "./EchoLabPopover.vue";
 import EchoLabRerollLog from "./EchoLabRerollLog.vue";
 import EchoLabRerollLogButton from "./EchoLabRerollLogButton.vue";
@@ -475,7 +469,7 @@ function critRerollText(row: TransducerRow): string | null {
   const gone = `${lineText(facts.crit.key, facts.crit.value)} (${signedPct(facts.crit.worth, 2)}${roll})`;
   const kept = facts.kept.length ? `locks ${facts.kept.map(worthOf).join(" and ")}` : "locks no line";
   const why = facts.keptWorthMore ? `: the lines worth most to ${name} on this echo are the ones locked` : ": of every way to lock this many lines, this one is expected to gain most";
-  const back = view.value.repeat ? ` A re-rolled line can come back as ${statName(facts.crit.key)}, at a higher value.` : "";
+  const back = ` A re-rolled line can come back as ${statName(facts.crit.key)}, at a higher value.`;
   return `Re-rolls ${gone} and ${kept}${why}. The figures are what ${name}'s damage loses without each line.${back}`;
 }
 /** the note under an echo of a resonator whose build is under its Energy Regen need */

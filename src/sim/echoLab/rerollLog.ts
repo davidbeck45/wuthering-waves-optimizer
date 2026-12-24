@@ -4,9 +4,7 @@
 // An entry holds the echo's five lines before, which were kept, what the game showed for the others, whether the player
 // kept the result, the Transducers it cost (the game's rule by lines kept), what the advice said at the time for those
 // very lines kept (its chance to improve and its expected gain) and what the engine measured on the new lines
-// (rerollOutcome.ts). The totals set what happened against what the chances shown would give, and the "came back" count
-// reads what the log says about the one rule the game does not publish: whether a re-rolled line can come back as the
-// stat it was.
+// (rerollOutcome.ts). The totals set what happened against what the chances shown would give.
 import { SUBSTAT_KEYS } from "../substats/substatWeights";
 import { costOfKeep } from "./transducerView";
 
@@ -15,8 +13,6 @@ export const REROLL_LOG_KEY = "wtplus:echoLab:rerollLog";
 export const REROLL_LOG_VERSION = 1;
 /** entries kept; the oldest go past this */
 export const MAX_ENTRIES = 500;
-/** "none came back" is only read as the game's rule when luck would give it less often than this */
-export const NONE_SEEN_THRESHOLD = 0.05;
 
 export interface LogLine {
   field: number;
@@ -44,7 +40,7 @@ export interface RerollLogEntry {
   /** Transducers the try cost */
   cost: number;
   /** what the advice said at the time for these lines kept; null when it had nothing for them */
-  advice: { pImprove: number; expectedGain: number; canRepeat: boolean } | null;
+  advice: { pImprove: number; expectedGain: number } | null;
   /** the engine's change of the build's rotation damage with the new lines, against the lines before; null: not measured.
    *  With `erNeed` both are damage × (1 − Energy Regen deficit), the scale the advice's expected gain is on */
   measured: number | null;
@@ -86,7 +82,7 @@ export function normalizeEntry(v: any): RerollLogEntry | null {
   if (typeof v?.id !== "string" || typeof v?.characterId !== "string" || (v.result !== "kept" && v.result !== "discarded")) return null;
   if (!Array.isArray(v.keptFields) || !v.keptFields.every((f: unknown) => num(f) != null)) return null;
   const a = v.advice;
-  const advice = a && num(a.pImprove) != null && num(a.expectedGain) != null ? { pImprove: a.pImprove, expectedGain: a.expectedGain, canRepeat: a.canRepeat !== false } : null;
+  const advice = a && num(a.pImprove) != null && num(a.expectedGain) != null ? { pImprove: a.pImprove, expectedGain: a.expectedGain } : null;
   return {
     id: v.id,
     at,
@@ -158,69 +154,6 @@ export const costOfTry = (kept: number): number => costOfKeep(kept);
 /** The stats a re-rolled line may take: every stat the kept lines do not hold. */
 export function statsOpen(keptKeys: readonly string[]): string[] {
   return SUBSTAT_KEYS.filter((k) => !keptKeys.includes(k));
-}
-
-/** C(n, k) as a float (small n). */
-const choose = (n: number, k: number): number => {
-  if (k < 0 || k > n) return 0;
-  let out = 1;
-  for (let i = 1; i <= k; i++) out = (out * (n - k + i)) / i;
-  return out;
-};
-
-export interface CameBackTry {
-  /** lines re-rolled */
-  rerolled: number;
-  /** stats the kept lines do not hold (what a re-rolled line may take) */
-  open: number;
-  /** new lines whose stat is one of the stats re-rolled in this try */
-  seen: number;
-  /** expected `seen` if a line can come back as the stat it was: each re-rolled stat comes back with chance rerolled ÷ open */
-  expected: number;
-  /** the chance of seeing none here by luck, if it can: C(open − r, r) ÷ C(open, r) */
-  pNone: number;
-}
-
-/** What one try says about the unpublished rule. */
-export function cameBackOf(entry: Pick<RerollLogEntry, "before" | "keptFields" | "after">): CameBackTry {
-  const kept = new Set(entry.keptFields);
-  const keptKeys = entry.before.filter((l) => kept.has(l.field)).map((l) => l.key);
-  const rerolledKeys = new Set(entry.before.filter((l) => !kept.has(l.field)).map((l) => l.key));
-  const r = entry.before.length - keptKeys.length;
-  const open = statsOpen(keptKeys).length;
-  const seen = entry.after.filter((l) => !kept.has(l.field) && rerolledKeys.has(l.key)).length;
-  const expected = open > 0 ? (r * r) / open : 0;
-  const pNone = open > 0 ? choose(open - r, r) / choose(open, r) : 1;
-  return { rerolled: r, open, seen, expected, pNone };
-}
-
-export interface CameBack {
-  tries: number;
-  seen: number;
-  expected: number;
-  /** the chance of seeing none in all these tries by luck if a line can come back (the product over tries) */
-  pNone: number;
-  /** "seen": the game lets it come back (the tab's default); "unlikely": none seen and luck would give that under 5 %,
-   *  so the tab's switch is worth turning off; "open": too few tries to say */
-  verdict: "seen" | "unlikely" | "open";
-}
-
-/** Over every logged try (kept or discarded alike: what the game showed is the same either way). */
-export function cameBack(entries: readonly RerollLogEntry[]): CameBack {
-  let seen = 0;
-  let expected = 0;
-  let pNone = 1;
-  let tries = 0;
-  for (const e of entries) {
-    const t = cameBackOf(e);
-    if (!t.rerolled) continue;
-    tries += 1;
-    seen += t.seen;
-    expected += t.expected;
-    pNone *= t.pNone;
-  }
-  const verdict = seen > 0 ? "seen" : tries && pNone < NONE_SEEN_THRESHOLD ? "unlikely" : "open";
-  return { tries, seen, expected, pNone, verdict };
 }
 
 export interface LogTotals {

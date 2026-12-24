@@ -32,7 +32,7 @@ import { enumerateOutcomes, outcomeCount, outcomeKey, remainingTypes, sampleOutc
 
 export const ROLL_QUALITY_ASSUMPTIONS = [
   "Echo levels are not imported: an echo with n substat lines is rated as a +5n echo.",
-  "The echoes it could have been keep its set, cost and main stat; their n lines are drawn uniformly from the thirteen substats (the game does not publish type odds), at Kuro's published tier odds.",
+  "The echoes it could have been keep its set, cost and main stat; their n lines are drawn from the thirteen substats, every type equally likely and each value by its own chance: Kuro's published odds.",
   "Rated in damage on the owner's best rotation (where it sits when worn, else its best owner's slot), never by stat weights.",
 ] as const;
 

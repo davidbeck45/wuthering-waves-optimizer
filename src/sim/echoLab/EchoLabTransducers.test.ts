@@ -213,18 +213,5 @@ describe("Transducers tab: what a row says beside its plan", () => {
     expect(other.find("[data-test-tdx-row-er-kept]").exists()).toBe(false);
     view.unmount();
   });
-
-  it("does not promise the stat back when a re-rolled line cannot come back as the stat it was", async () => {
-    answers.clear();
-    answers.set("Phrolova|0", lowCd);
-    answers.set("Phrolova|1", advice);
-    const view = mount(EchoLabTransducers, { props: { result, view: { ...DEFAULT_VIEW, who: "everyone", repeat: false } }, global: { stubs: { EchoLabPopover: true } } });
-    await nextTick();
-    await nextTick();
-    const crit = view.find('[data-test-tdx-row="Phrolova|0"] [data-test-tdx-row-crit]').text();
-    expect(crit).toContain("Re-rolls CD 12.6%");
-    expect(crit).not.toContain("can come back");
-    view.unmount();
-  });
 });
 
