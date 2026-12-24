@@ -8,7 +8,7 @@ import { useCharacterStore } from "../../stores/character";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
 import { teamTitle } from "../display/teamName";
 import { characterShortName } from "../display/names";
-import { ownKeyOf } from "../buildTeam/teamForAccount";
+import { ownKeyOf, teamsForAccount } from "../buildTeam/teamForAccount";
 import { memberIdOf } from "../energy/energyCheck";
 import { useEnergyNeeds } from "../energy/useEnergyNeeds";
 import { isLastTeam, lastTeam } from "./currentTeam";
@@ -55,7 +55,8 @@ export function useTeamRows(options: { keep?: (team: SavedTeam) => boolean; read
   const energy = useEnergyNeeds();
   const last = lastTeam(store.teams ?? []);
   const listed = computed<TeamRowEntry[]>(() => {
-    const teams = store.teams ?? [];
+    // a Rover in the form the account plays: its face, its name and the energy check's own key
+    const teams = teamsForAccount(store.teams, characters.characters);
     const owned = Object.keys(characters.characters ?? {});
     return teams
       .filter((t) => (t.characterIds ?? []).some(Boolean) && (options.keep?.(t) ?? true))

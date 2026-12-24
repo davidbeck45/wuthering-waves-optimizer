@@ -7,6 +7,7 @@ import { findTeam } from "../cli/engine";
 import { int, pct, table } from "../cli/format";
 import { rileyAccountForTeam } from "../engine/rileyAccount";
 import { accountKeyOf } from "../rankings/rileyNames";
+import { teamsForAccount } from "../buildTeam/teamForAccount";
 import { rileyHeadless, type HeadlessRiley } from "../engine/rileyNode";
 import { buffCeilingNote, erBuffCeiling } from "./buffCeiling";
 import {
@@ -67,7 +68,9 @@ export async function energyReport(exp: ExportFile, options: { team?: string; al
   const riley = await rileyHeadless(exp);
   const engine = engineOfHeadless(riley);
   const auto = options.auto ?? true;
-  const saved = (options.team ? [findTeam(options.team, exp.teams)] : exp.teams).filter((t: any) => (t.characterIds ?? []).filter(Boolean).length > 0);
+  // a Rover under the key this account plays, as on the page (useEnergyNeeds.ts)
+  const all = teamsForAccount(exp.teams, exp.characters);
+  const saved = (options.team ? [findTeam(options.team, all as any[])] : all).filter((t: any) => (t.characterIds ?? []).filter(Boolean).length > 0);
   const teams: EnergyTeamReport[] = [];
   for (const t of saved) {
     const ids = (t.characterIds ?? []).filter(Boolean) as string[];

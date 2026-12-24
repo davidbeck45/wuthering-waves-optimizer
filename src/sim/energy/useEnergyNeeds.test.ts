@@ -7,6 +7,7 @@ import { computed } from "vue";
 import { createPinia, setActivePinia } from "pinia";
 import runFixture from "../engine/__fixtures__/runLite.json";
 import type { MineSolve, RileyAccount, RunLite } from "../engine/rileyRun";
+import { useCharacterStore } from "../../stores/character";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
 
 const engine = vi.hoisted(() => ({ pin: "", asked: [] as Array<[string, string]> }));
@@ -88,6 +89,17 @@ describe("/energy on a saved team", () => {
     await after.ready();
     expect(engine.asked).toEqual([["solve", "plan"], ["trace", "plan"]]);
     expect(after.savedTeams.value[0]!.energy?.total).toBe(362_854);
+  });
+
+  it("a team saved with the other form of a Rover is the account's own: the need was filed under one nobody here has", async () => {
+    const stored = ["Shorekeeper", "RoverAeroFemale", "Iuno"];
+    (useCharacterStore() as unknown as { characters: Record<string, unknown> }).characters = { RoverAeroMale: { weapon: "Bloodpact's Pledge" } };
+    useTeamRotationsStore().teams = [{ id: "mine", name: "saved", characterIds: stored }] as never;
+    const needs = await needsOf();
+    expect(needs.savedTeams.value[0]!.characterIds).toEqual(["Shorekeeper", "RoverAeroMale", "Iuno"]);
+    // asked by the keys the team is stored under, it is still that team
+    expect(needs.viewOf(stored)).toMatchObject({ id: "mine", characterIds: ["Shorekeeper", "RoverAeroMale", "Iuno"] });
+    expect(useTeamRotationsStore().teams[0]).toMatchObject({ characterIds: stored });
   });
 
   it("one trio saved twice: the team named by id is the one measured and shown (batch 36)", async () => {

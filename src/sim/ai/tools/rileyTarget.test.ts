@@ -4,6 +4,7 @@
 // three was not found, and the energy tool read the Rover as not set up.
 import { describe, expect, it } from "vitest";
 import type { ExportFile } from "../../cli/exportFile";
+import { runTool } from "./index";
 import { rileyTeamTarget, type RileyToolEngine } from "./riley";
 
 const riley = {
@@ -14,6 +15,22 @@ const riley = {
 
 const account = (rover: string, teams: unknown[] = []): ExportFile =>
   ({ characters: { [rover]: { weapon: "BloodpactsPledge" }, Shorekeeper: { weapon: "StellarSymphony" }, Sigrika: { weapon: "SolswornCiphers" } }, teams, inventory: { echoes: [], equipped: {} } }) as unknown as ExportFile;
+
+describe("what a tool reads of the account", () => {
+  it("names a Rover in a saved team as the account plays them, whatever form it was saved with", async () => {
+    let read: unknown[] = [];
+    const seen = async (exp: { teams: unknown[] }) => {
+      read = exp.teams;
+      throw new Error("far enough");
+    };
+    const stored = { id: "s1", name: "My Sigrika team", characterIds: ["Sigrika", "RoverAeroFemale", "Shorekeeper"], handoffs: { RoverAeroFemale: ["Sigrika"] } };
+    const exp = account("RoverAeroMale", [stored]);
+    const said = await runTool("energy_check", { team: null }, { exp, now: new Date("2026-12-24T12:00:00Z"), riley: seen as never });
+    expect(said.content).toContain("far enough");
+    expect(read).toEqual([{ ...stored, characterIds: ["Sigrika", "RoverAeroMale", "Shorekeeper"], handoffs: { RoverAeroMale: ["Sigrika"] } }]);
+    expect(exp.teams).toEqual([stored]);
+  });
+});
 
 describe("a wuwa_calc team key names the Rover the account plays", () => {
   it("a male Rover's account: his key, and his saved team of the same three", async () => {

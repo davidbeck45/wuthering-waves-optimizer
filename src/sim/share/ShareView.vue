@@ -239,6 +239,7 @@ import Fold from "../ui/Fold.vue";
 import { scrollBehavior } from "../a11y/shellA11y"; // smooth unless the system asks for less motion
 import { teamTitle } from "../display/teamName";
 import { twinNote } from "../teamLinks/teamRef";
+import { teamsForAccount } from "../buildTeam/teamForAccount";
 
 /** The team's one name; two saved copies of the same three are told apart by the tier they were saved with. */
 function teamOptionLabel(t: { name: string; characterIds: Array<string | null> }): string {
@@ -503,7 +504,7 @@ watch(pickChar, () => {
   pickBuild.value = (characters.value[pickChar.value]?.activeBuildId as string | undefined) ?? null;
 }, { immediate: true });
 const teamOptions = computed(() =>
-  ((teamStore.teams ?? []) as Array<{ id: string; name: string; characterIds: Array<string | null> }>).filter((t) => (t.characterIds ?? []).some((id) => id && characters.value[id])),
+  [...teamsForAccount(teamStore.teams as Array<{ id: string; name: string; characterIds: Array<string | null> }>, characters.value)].filter((t) => (t.characterIds ?? []).some((id) => id && characters.value[id])),
 );
 watch(teamOptions, (t) => {
   if (!t.some((x) => x.id === pickTeam.value)) pickTeam.value = t[0]?.id ?? "";
