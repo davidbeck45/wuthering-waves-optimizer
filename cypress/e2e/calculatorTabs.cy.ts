@@ -36,7 +36,7 @@ describe("The calculator's tabs", { viewportWidth: 412, viewportHeight: 915 }, (
   it("shows an empty echo slot as its name, Browse and Edit", () => {
     open("echoes", { bare: true });
     cy.get("[data-test-echoes-empty-state]", { timeout: 30000 }).should("be.visible");
-    cy.get(".echoes-mobile-score").should("not.be.visible");
+    cy.get(".echoes-mobile-score").should(($score) => expect($score[0]!.offsetHeight, "the score's line").to.be.lessThan(60));
     cy.get('[data-test-echo-item="1"]').within(() => {
       cy.get("[data-test-echo-item-browse]").should("be.visible");
       cy.get("[data-test-echo-item-edit]").should("be.visible");
@@ -94,9 +94,12 @@ describe("The calculator's tabs", { viewportWidth: 412, viewportHeight: 915 }, (
       cy.get("@row").find(".plus-clamp__more").click();
       cy.get("@row").find("[data-plus-clamp]").should("not.be.visible");
     });
-    cy.viewport(1440, 900);
+  });
+
+  it("leaves a buff's text in sight on a desktop", () => {
+    open("party", { width: 1440, change: { teamBuffs: { character1: "Ciaccona", character2: "Chisa" } } });
+    cy.get("[data-test-team-buffs-buff-row] .leading-relaxed > .opacity-70", { timeout: 60000 }).first().should("be.visible");
     cy.get("[data-test-team-buffs-buff-row] .plus-clamp__more").should("not.exist");
-    cy.get("[data-test-team-buffs-buff-row] .leading-relaxed > .opacity-70").first().should("be.visible");
   });
 
   it("starts Character within two rows, and gives a note a row of its own", () => {

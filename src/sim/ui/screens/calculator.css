@@ -652,9 +652,24 @@ html[data-theme-style="light"] .command-bar .text-amber-400 {
   background-color: oklch(var(--p) / 0.15);
 }
 @media (max-width: 767px) {
-  /* with nothing worn the score's card says only that there is no score, above "Set up your echoes" */
-  .calculations__screens .echoes-mobile-score:not(:has([data-test-echo-insights-toggle])) {
-    display: none;
+  /* with nothing worn the score's card says only that there is no score: one line above "Set up your echoes", not a card of 135 px */
+  .calculations__screens .echoes-mobile-score:not(:has([data-test-echo-insights-toggle])),
+  .calculations__screens .echoes-mobile-score:not(:has([data-test-echo-insights-toggle])) .card-body {
+    margin-block: 0 0.5rem;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+  .calculations__screens .echoes-mobile-score:not(:has([data-test-echo-insights-toggle])) [data-test-echo-insights-build-score] {
+    padding: 0.375rem 0.625rem;
+  }
+  .calculations__screens .echoes-mobile-score:not(:has([data-test-echo-insights-toggle])) [data-test-echo-insights-build-score] > span {
+    font-size: var(--plus-fs-micro);
+    line-height: 1.25;
+    letter-spacing: normal;
+  }
+  .calculations__screens .echoes-mobile-score:not(:has([data-test-echo-insights-toggle])) [data-test-echo-insights-build-score] > span:first-child {
+    flex: none;
   }
   .calculations__screens .echo__tile:has(.echo__item__image--empty):not(:has(.echo-tile__substat-icon)) .card-body {
     grid-template: "picture name grip" auto "picture actions actions" auto / auto minmax(0, 1fr) auto;
@@ -662,13 +677,13 @@ html[data-theme-style="light"] .command-bar .text-amber-400 {
 }
 
 /* 27. The build card on a phone (batch 36, calc-02): the picture was the last thing on its page, at 1,230 px, under the share note,
-      its own two buttons, the layout and the colours. Picture, its buttons, the share note, then what changes it. The page's
-      reading order (Tab, a screen reader) follows where the browser knows `reading-flow`. Matches: 1 screen; 0 elsewhere. */
+      its own two buttons, the layout and the colours. Picture, its buttons, the share note, then what changes it. Tab and a
+      screen reader still meet the share note first, as before; everything after it is in the order seen. Matches: 1 screen;
+      0 elsewhere. */
 @media (max-width: 767px) {
   .calculations__screens > .screen--build-card {
     display: flex;
     flex-direction: column;
-    reading-flow: flex-visual;
   }
   .calculations__screens > .screen--build-card > [data-test-build-card] {
     display: contents;
@@ -967,7 +982,7 @@ html[data-theme-style="light"] .command-bar .text-amber-400 {
     gap: 0.25rem;
   }
   .calculations__screens .echo__tile[data-test-echo-item] :is([data-test-echo-item-edit], [data-test-echo-item-reset], [data-test-echo-item-save], [data-test-echo-item-browse], [data-test-echo-item-odds]).btn.btn-xs {
-    padding-inline: 0.375rem;
+    padding-inline: 0.3rem;
     font-size: 0.8125rem;
   }
   .calculations__screens .echo__tile[data-test-echo-item] :is([data-test-echo-item-edit], [data-test-echo-item-reset], [data-test-echo-item-save], [data-test-echo-item-browse], [data-test-echo-item-odds]).btn > svg {
