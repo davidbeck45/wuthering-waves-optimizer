@@ -1269,7 +1269,7 @@ upstream's page, so its markup and state stay as they are and come back as they 
 | `ui/ConveneAdvisorTab.vue` | pity per pool (from the history, editable, "use my history" to undo), an optional Astrite budget, the ranked rows (gain, expected Astrite, % per 1k, a bar, p50 / p90 pulls, the budget chance), the ladder to S6 / R5 (cumulative and per-step rates), "odds for S3 in the simulator", plain-language rows for not owned (→ `/rankings`), not set up (→ the calculator with that character active), maxed, no owner, not in app, and "How this is worked out" |
 | `advisor.ts` | pure arithmetic: `featuredCost` convolves upstream's `fiveStarChance` exactly (first copy from the current pity and guarantee, then fresh copies with a 50/50 or straight for weapons), `chanceWithin`, `advisorTargets` (every featured 5★ on the live banners with its pool), `priceAdvice` (ranks on the next copy's % per 1,000 Astrite), `stepTitle`, and `adviceSummary` (one sentence, numbers only). `advisor.test.ts` checks it against `runMonteCarlo` |
 | `advisorEngine.ts` | the damage side: the character's best rotation (`rotationCandidates` + `scoreRotation`, as on `/my-rankings`; enemy `RANKING_ENEMY`), then `withSequence` for S+1…S6 and `withWeapon` for refinements on that same rotation. A signature the owner doesn't use yet is bracketed like `weaponImpact.ts`: passives `all-max` is the headline, `all-off` is "stats only". The owner comes from `basic.signatureWeapon`, featured / owned characters first. Main thread, yielding between scorings |
-| `prefs.ts` | `wtplus:convene:prefs` v1: tab, server clock (null = guessed from the time zone), budget, typed pity per pool |
+| `prefs.ts` | `wtplus:convene:prefs` v1: tab, server clock (null = guessed from the time zone), budget, typed pity per pool. The pull plan reads as one of them and is stored as `wtplus:convene:plan` |
 | `ui/useConvene.ts` | one shared history (kept in sync with other tabs through the `storage` event), the banner feed (seed ∪ cache; network only on Banners / Advisor), the prefs, and a 30 s clock |
 | `cypress/e2e/conveneTracker.cy.ts` + `cypress/fixtures/convene/` | the import from a pasted link (13 intercepted pools, `languageCode: "en"`, the token never in the URL or storage, a re-import adds nothing, prefill into upstream's input), an expired link (code -1: one request, nothing stored), a non-link that never leaves the page, Banners from an intercepted menu + notice 5668 (4 live, countdown, rerun, search, server pref), the advisor on the Cartethyia fixture with the clock pinned in 3.4 Phase II (Cartethyia S3 and Defier's Thorn R2 scored, Lucilla not owned → `/rankings`, the ladder, odds hand-off with S2 → S3 at pity 70), and every tab at 412 px / 130 % with no horizontal scroll and the layout viewport still 412. `gachaRecords.json` is **synthetic** (made-up pulls in the API's shape); `article5668.json` is Kuro's real 3.7 Phase II notice |
 
@@ -1325,8 +1325,8 @@ equivalence harness (below) ran plus's optimizer pipeline and the new one side b
 | `optimizer/optimizerPool.ts` | pure (no Vue, no stores): `prepareOptimizerEchoPool` (one echo per optimizer signature, first copy kept), `optimizerLoadoutStream` (the generator's loop: upstream's normalise + hash + skip-repeats by default, the deduped-pool fast path when asked), `hasLoadoutExtensions`, `canSkipDominatedPartials` (the preconditions), `planOptimizerGeneration` (one call per run), `normalizeOptimizerLoadoutCached` (upstream's slot sort with each echo's signature memoised) |
 | hooks (upstream files) | `workers/optimizerRun.ts` `runOptimizerWorkers` (Ryan moved it out of `Calculator.vue` in #687, so his team optimizer gets all of this too): one `planOptimizerGeneration` call, the generator's start message carries the plan's pool plus `uniquePool` / `skipDominatedPartials`, the main-thread cross-shard hash runs only when the pool is not unique. `generator.worker.ts` walks `optimizerLoadoutStream`. `processor.worker.ts` imports `normalizeOptimizerLoadoutCached` under upstream's name. `optimizer.ts` is untouched |
 | `optimizer/optimizerPool.test.ts` | the deduped stream is upstream's stream (same loadouts, echo ids, order; all three formats; two main species; sharded); the skip drops exactly the partials with ≥ topN extensions; the cached sort equals upstream's on 2000 random loadouts; every guard; and the game-data preconditions of the monotonicity argument: every `AdditionalBase` / `CritOverflow` modifier has a positive step and non-negative values, no set bonus has a negative modifier, and adding an echo never removes an active set bonus (`getSetBonusEffects`, every pair of sets at every split plus 4000 random multisets) |
-| `perf/chunkReload.ts` | `vite:preloadError` → one reload (guarded by `sessionStorage["wtplus:chunkReloadAt"]`, once a minute): a tab opened before a deploy asks for chunk names that no longer exist; the reload fetches the new no-store `index.html`. No reload when offline (the import failed for want of a network; a reload would only show the browser's offline page) or when sessionStorage is blocked (nothing could stop a reload loop): the error then surfaces as before. Installed in `main.ts` |
-| `vercel.json` | `/assets/*` (Vite's hashed output) → `Cache-Control: public, max-age=31536000, immutable`; everything else stays `no-store`. The SPA fallback no longer answers `/assets/*`, so a missing chunk 404s instead of returning `index.html` under a year-long cache header. The api and umami rewrites are unchanged |
+| `perf/chunkReload.ts` | `vite:preloadError` → one reload (guarded by `sessionStorage["wtplus:chunkReloadAt"]`, once a minute): a tab opened before a deploy asks for chunk names that no longer exist; the reload fetches the new no-store `index.html`. No reload when offline (the import failed for want of a network; a reload would only show the browser's offline page) or when sessionStorage is blocked (nothing could stop a reload loop): the error then surfaces as before. Installed in `main.ts`. Since batch 36 it first asks for each file the browser holds as missing past its cache (`watchMissingFiles`, `askAgain`, three seconds at most): a reload alone gets the kept answer again |
+| `vercel.json` | `/assets/*` (Vite's hashed output) → `Cache-Control: public, max-age=31536000, immutable`; everything else stays `no-store`. The SPA fallback no longer answers `/assets/*`, so a missing chunk 404s instead of returning `index.html` under a year-long cache header. The api and umami rewrites are unchanged. **The 404 carried that header too** (seen on production on 2026-12-24): a tab open across a deploy kept "not found" for a file of the build before, and after a rollback the page that needs it stayed dead until the cache was cleared. Since batch 36 an address under `/assets/` that no file answers is rewritten to `api/gone.ts`, which says 404 and `no-store` (`tests/api/gone.test.ts`). After a deploy: `curl -I https://…/assets/not-there.js` must say `no-store` |
 | bundle (upstream files, one or two lines each) | `main.ts`: every page but the calculator home is `() => import(...)` (the info children too, `/info/tuning-odds` included). `CalculatorDamages.vue` / `CalculatorLiveResultRotations.vue`: `CalculatorDamageChart` through `defineAsyncComponent` (chart.js and its datalabels plugin leave the entry). `CalculatorEchoImporter.vue`: both parsers async (tesseract.js, the build-card scanner, `sim/echoScan` load when the importer opens). `utils/exportCardImage.ts`: `html-to-image` imported on the first export. `stores/{settings,inventory,character}.js`: `import merge from "lodash/merge"` (the whole CJS lodash was in a preloaded chunk; same function, same lodash 4.18.1 — a 20 000-case differential run against `_.merge`, result and mutated target, found no difference). `sim/rankings/rileyNames.ts`: `ALIAS` / `appKeyOf` / `rileyNameOf` moved out of `castMapper.ts` (re-exported there), so presets / account code no longer pull the cast mapper into the entry |
 
 **Pool dedup (exact).** Two echoes with the same signature are the same species (the signature's first field), and
@@ -1698,7 +1698,7 @@ text is kept per server.
 Rules:
 - A chip somebody on the roster wants is **Lock**; every other chip of a planned card is **Discard**. A split build
   (3pc + 2pc) is wanted in both Sonatas — which echo sits where isn't stated, so the plan errs towards keeping.
-- **Pair the crit 4-costs** (on by default): a wanted COST 4 Crit. Rate keeps COST 4 Crit. DMG too, and the other way
+- **Pair the crit 4-costs** (on by default): a wanted COST 4 Crit Rate keeps COST 4 Crit DMG too, and the other way
   round — a build takes whichever its substats balance (Ryan's presets ship "Standard CR" and "Standard CD" builds side
   by side), so the exact one alone would discard a usable 4-cost of a set the roster wears.
 - **Keep every 4-cost** locks a planned card's whole 4-cost row (Batch Mainstat Modification can re-roll it since 3.1).
@@ -1721,7 +1721,7 @@ Things learned:
 - The glob over `presets.ts` makes Rollup split each character's presets into its own chunk (it was inlined into the
   character chunk): loading a character in the calculator now fetches one more small chunk, preloaded in parallel.
   The alternative — `getCharByName` per owned character — would pull ~1 MB of attack/buff data into this page.
-- The crit pair matters: on David's export 7 of the 26 planned cards wanted only one of Crit. Rate / Crit. DMG at COST 4
+- The crit pair matters: on David's export 7 of the 26 planned cards wanted only one of Crit Rate / Crit DMG at COST 4
   (Carlotta's Frosty Resolve would have discarded every Crit. DMG 4-cost). With the pair on: 132 chips to lock.
 - Kit role from the app's data, two signals: the attack entries' `attribute` (`"hp"` / `"defense"`, none = ATK —
   Yuanwu's say `defense`) and the live result bar's first stat (`basic.liveResultBarStats`: `totalHp` for Shorekeeper,
@@ -3937,6 +3937,15 @@ pass fixes them at the source: theme tokens, one build step, the shell, and phon
 | small edits | the hard-coded golds and the ToA stars use the tokens; `/account` and `/my-rankings` segment counts drop a second dimming; `/account` cards are named by their own text plus "open details" (the `aria-label` hid damage, rank and grade); the Tools+ badges inside the Echo Lab / Echo plan h1s are `aria-hidden`; /rankings has a visually hidden "Team rankings" h1; /today's refresh svg is `aria-hidden`; `role="status"` on the scoring labels of /account, /my-rankings and Echo Lab; the /weapons R5 tick label is 11 px |
 | `display/WorkStatus.vue` (2026-11-05, the critic's item 9) | a long compute said to a screen reader at its start and its end: a `sr-only` `role="status"` line that is on the page before its words arrive, the ticking count kept out of it, and 400 ms for `busy` to settle so a gap between two phases is not called the end. On /energy (the check and the scan), /rotation, /endgame, /weapons and /rankings' phone line. A page whose own `role="alert"` speaks for a failure passes `doneText: ""`. `WorkStatus.test.ts`; `workStatus.cy.ts` logs every change to a live region from the first paint and holds the start, the end and no count between |
 
+Four rules since batch 36:
+
+- **A press that takes its own control off the page** goes through `a11y/keepPlace.ts` (`keepPlace(change, spares)`), so the focus lands on what stands
+  there now. After a mouse or a finger it never goes into a text field: the phone's keyboard would open.
+- **A class on `<html>` that one file writes and another styles** gets a line in `a11y/htmlStates.test.ts`.
+- **A layout that depends on the text size** asks a container in rem. `@media` does not see the text size (`textTwice.cy.ts`).
+- **A part shown again inside a dialog** takes `visibility: inherit`, never `visible`: that shows it, and lets it take the focus, while the dialog is
+  still shut. A closed filter panel (`AppFilterPanel`) is out of the Tab order by such a rule.
+
 The floor is for text. Where the dim itself is the information it must not apply: ToA's unearned crest stars are
 `opacity-[.25]` / `opacity-[.3]`, because `opacity-25` floored to 0.8 in dark made 1 of 3 crests read as three stars.
 Only the named `opacity-25…75` utilities are floored, so an arbitrary value is the way out. PlusShell reads the matched
@@ -3994,7 +4003,7 @@ than the window grew Ryan's one-track `.contain` grid instead of shrinking.
 | `echoPlan/useEchoPlan.ts` + `storage.ts` `ticksOf` / `restoreTicks` + `EchoPlanView.vue` (D20) | "Mark all N done" takes a copy of the ticks, grid snapshots and stamps first; the button that follows is "Undo mark all", which puts them back exactly (memory only, until the next tick or untick), and a toast says so. "Clear ticks" asks first (Ryan's confirm dialog): it also forgets the snapshots "changed since you set the plan" compares against |
 | `shell/NotFoundView.vue` (D18) | the 404 says the list opens from "the Tools+ menu on every page: Tools+ in the side bar, or the bar-chart icon at the top" (it named only the bar-chart icon, which a desktop's rail doesn't have) |
 | `nav/PlusRailAsk.vue` + `nav/PlusNavMenu.vue` + `shell/askDock.ts` + `PlusShell.vue` (D12) | on the v3 desktop (Ryan's rail, from 1024 px) **Ask is a rail item under Tools+** (sparkle pill, primary colour, "Ask", Ctrl J in the tooltip, `aria-expanded`, toggles the panel). PlusNavMenu renders it beside its `<details>` in the rail variant, so Ryan's NavRail is untouched. While it is mounted (`askInRail`, a mount count) the floating button isn't drawn: it sat over right-column figures on every desktop page (/account's rail, Echo Lab's Verdict column, /weapons' "Next copy"). Phones, tablets under the phone header, the classic UI and windows under 720 px tall keep the floating button (the rail is ~640 px and the item adds ~62: at a 1366 × 768 laptop's ~657 px the rail's theme and … menu ran off the screen; `RAIL_ASK_MIN_HEIGHT`). Both carry `data-test-ai-open`; the rail one also `data-test-ai-open-rail`. **Since 2026-11-23** phones and tablets under the phone header have their own Ask there (the `nav/PlusHeaderAsk.vue` row), so the floating button is left to the classic UI and to v3 windows under 720 px tall |
-| `shell/askDock.ts` `shouldDock` + `PlusShell.vue` + `phone.css` § 34b (D13) | from **1440 px** the open, expanded panel docks: PlusShell sets `wt-ai-docked` on `<html>` and the page column narrows by the panel's 420 px, so the card whose Explain opened it stays in view. Below 1440 the panel lies over the page as before. Why not 1280: there the docked page was 800 px while the pages' window-width rules still chose their desktop layouts (/account's hero number was cut, the /my-rankings rotation column was 40 px). At 1440 the docked page is ~950 px, a 1024 px window's worth with the rail, which every page is laid out for; the two width-driven tables (Echo Lab, /my-rankings) follow it through their container queries. Surveyed docked at 1280 and 1440 on all 13 plus pages, the calculator, Teams and Inventory: no sideways scroll |
+| `shell/askDock.ts` `shouldDock` + `PlusShell.vue` + `phone.css` § 34b (D13) | from **1440 px** the open, expanded panel docks: PlusShell sets `wt-ai-docked` on `<html>` and the page column narrows by the panel's 420 px, so the card whose Explain opened it stays in view. Below 1440 the panel lies over the page as before. Why not 1280: there the docked page was 800 px while the pages' window-width rules still chose their desktop layouts (/account's hero number was cut, the /my-rankings rotation column was 40 px). At 1440 the docked page is ~950 px, a 1024 px window's worth with the rail, which every page is laid out for; the two width-driven tables (Echo Lab, /my-rankings) follow it through their container queries. Surveyed docked at 1280 and 1440 on all 13 plus pages, the calculator, Teams and Inventory: no sideways scroll. Tried again at 1280 on 30 pages on 2026-12-24: seven would need work, so 1440 stays. A docked panel is remembered for the tab (`wtplus:ai:docked`, sessionStorage) and opens again after a reload without taking the focus (`useAssistant.reopen`), and it follows the header's height (a ResizeObserver on `#navbar-container`) |
 
 Found on the way, `phone.css` § 34c: the rotation play mode centres the swap on its stage (`CueStage.vue`), so at 360 px
 with 130 % text a long swap overflowed both ways: its "Now" row rose over Leave / Pause (phoneLayout.cy.ts's click on
@@ -8388,7 +8397,11 @@ heading holds the columns, and a compare is read by the Personal figure. With ro
 - **Measured when the width, the columns or the list change**, not at every draw: a solve draws the table many times a second.
 - **The page's width can change without the window's**, when the Ask panel docks. Riley's table listens to the window, so `watchWidth` tells it.
 - It leans on `mods.table.personalOpen`, `renderComparison()` and the classes `.slothead .dprhead .huehead .pinhead .gotodetail .tclayout.stack`.
-- A phone (under 768 px) has the cards; from 1,280 px nothing changes. Spec: `rankingsFits.cy.ts`.
+- A phone (under 768 px) has the cards; from 1,280 px nothing changes. There the column rule holds no widths and sends no `resize` (`weaponPass`), and
+  `drawTable` drops the rule before a switch between My account and a tier (`drawnMine`): drawn twice, that switch blocked a phone for 3 seconds.
+- **An open team's figures** (DPS, DPR) head the gear in one line at 768 to 1,129 px, and beside the docked assistant up to 1,549 px
+  (`ui/screens/riley.css`, at the end). Those limits rest on the gear's 774 px, the rail's 64 and Ask's 420. A team opened by a key puts the focus on
+  the member strip (`focusTeam`). Specs: `rankingsFits.cy.ts`, `rankingsTeamPage.cy.ts`.
 
 ### Echo Lab in six views — `echoLab/EchoLabView.vue`, `EchoLabTabs.vue`, `echoLabView.ts`, `useTunerBudget.ts`
 
@@ -8399,6 +8412,9 @@ The eight `?tab=` ids stay as addresses; `EchoLabTabs.vue` maps them to six view
   leaves those out (`showsVerdict` is the one line to turn that back), and the inventory's bar counts the same way.
 - The lab's results still hold an inventory's empty entries. The page takes them out with `withoutBlanks()`, so results kept from before stay valid.
 - The Tuner fields are one module-level form (`useTunerBudget.ts`) under the old storage key; it follows a save in another tab.
+- `gainPct` writes a gain: one decimal, two under 0.095%. The lock plan tables keep two (`signedPct(x, 2)`): figures side by side to choose between.
+- The list's filters, its order and the open card are kept in the browser's history entry (`entryState.ts`), so Back from the calculator and a reload
+  find the list as it was left, and a new visit starts fresh.
 - `leadLoadout()` (`kits/onAccount.ts`) decides which build a brief opens on: the ranked team, then the best team the account can field, then the
   best one it is missing somebody for. `KitCostCard.vue` is one Team Cost line.
 
@@ -8437,7 +8453,10 @@ team last opened, then the saved ones by DPS (Energy check keeps the worst first
   build takes an echo somebody else's open build wears stays off.
 - **A Rover under the key the account plays** (`buildTeam/teamForAccount.ts`): a team that names the other form is read, planned, ranked
   (`rankRoster.ts` `teamCandidatesOf`) and saved as the account's own. A save rewrites the slot, because a pin on the other form is dropped; the Undo
-  record holds that as `rekeyed`.
+  record holds that as `rekeyed`. **Whoever hands a saved team's members to an engine, or looks them up by key, passes the team through
+  `teamForAccount` first** (`teamsForAccount` for a list): Teams (three marked lines), the counts, shared pictures, the live line, the calculator's
+  team buffs, Energy check's names and the command line did not, and read that member as empty (5,876,651 for a team of 6,858,891). The stored team
+  stays as it is, and its form is no edit of it (`teamOrigin.ts` `contentHash`). Tests: `roverForms.test.ts`, `oneTeamOneNumber.cy.ts`.
 - "Who instead of X" is a link to Team rankings with the other two and without X. "Busiest" (`rotation/effort.ts`) is a count of presses in five
   seconds, never a rating.
 
@@ -8475,7 +8494,8 @@ team last opened, then the saved ones by DPS (Energy check keeps the worst first
 - `syncNotice/teamName.ts` knows every name the site can have written. **A new name format has to be added there**, or old names stop following; a
   typed name is never replaced.
 - With the switch off nothing of `follow.ts` is loaded. `isBetaStillOn` reads the stored setting right before a write, and the switches follow another
-  tab without a write (`beta/useBeta.ts` `takeOver`).
+  tab without a write (`beta/useBeta.ts` `takeOver`). A tab older than a switch stores the settings without it: a missing key says nothing, and what
+  is on here is added back to what that tab stored, never this tab's own copy (its theme would come back with it).
 
 ### Where to farm, and how long it takes — `echoLab/echoSources.ts`, `echoLab/farmFields.ts`, `materials/farmTime.ts`
 
@@ -8535,7 +8555,8 @@ Builds section is behind "More on this build". The build chosen is in the addres
   2026-12-24: **check them at each version.** Matrix phases count only once Kuro has dated them; events and codes are not forecast.
 - `pullQueue.ts` works out the chance to have each wish and everything above it by the end of its own banner; `pullPlan.ts` holds the plan and its
   dates, and `pullBudget.ts` is the one sum of the pulls by a day: `usePullPlan.ts` feeds the page from it and the assistant's `pull_advice` reads the
-  same. The plan is the optional `plan` in `wtplus:convene:prefs`; the old budget is still "what you have".
+  same. The plan is the optional `plan` of Convene's preferences, stored on its own (`wtplus:convene:plan`): the site from before it writes the
+  preferences whole, and an open tab of it dropped the plan. The old budget is still "what you have".
 - `playsWith.ts` names wuwa_calc's standard teams, not the player's strongest. A partner is ticked when the account has a weapon on them (a Rover form
   always is).
 - Beta `phonePulls`: the steps to copy the Convene History link on an Android phone, a PlayStation or an Xbox come from other pull trackers and
@@ -8592,7 +8613,8 @@ gives. Before it only the first buff of a node was switched on, so a node with t
 - **`GONE_KEYS` lists chain keys the kits no longer have.** After an upstream sync that renames or removes one, add it, or an old account counts it.
 - `teamContext/resolveTeam.ts` asks `sequenceOf` for a team buff whose key is not the kit's node. It counted the buffs that were on, and a node with two
   counted twice: Camellya at S3 and Danjin at S5 gave the team the next node's buff.
-- Build history reads a kept version's level off its own buffs (`levelOf`): the number kept with it is what the site read on that day.
+- Build history reads a kept version's level off its own buffs (`levelOf`): the number kept with it is what the site read on that day. Its fingerprint is
+  worked out again where the two differ, or the same build would be kept twice.
 - **Known:** Phrolova's S6 has one effect for on the field and one for off it, and the game gives one of them. The calculator lets both be on, so our
   gain of that step does too: +86.7% where one of them gives +50 to +55% (on one real build).
 
