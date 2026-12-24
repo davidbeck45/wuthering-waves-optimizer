@@ -67,6 +67,22 @@ function expectNoHorizontalScroll(label: string): void {
 }
 
 describe("Echo Lab in the inventory", () => {
+  it("keeps the closed filter panel out of the Tab order, and opens it to the keyboard at once (batch 36)", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/inventory", seed());
+    waitForChips();
+    const toggle = "[data-test-inventory-echoes-search] ~ [data-test-filter-panel-toggle], [data-test-filter-panel-toggle]";
+    const inPanel = (): boolean => !!Cypress.$(":focus").closest(".app-filter-panel__collapse").length;
+    cy.get(toggle).first().should("have.attr", "aria-expanded", "false").focus();
+    cy.press(Cypress.Keyboard.Keys.TAB);
+    cy.focused().should(() => expect(inPanel(), "Tab went into the closed panel").to.eq(false));
+    cy.get(toggle).first().click();
+    cy.get("[data-test-find-duplicates]").should("be.visible");
+    cy.get(toggle).first().focus();
+    cy.press(Cypress.Keyboard.Keys.TAB);
+    cy.focused().should(() => expect(inPanel(), "Tab went into the open panel").to.eq(true));
+  });
+
   it("leaves Ryan's own ranking alone: Finish these first keeps its order under a plus sort, and Feed candidates still narrows it", () => {
     cy.viewport(1440, 900);
     cy.visit("/inventory", seed({ echoes: echoesBeingTuned() }));
