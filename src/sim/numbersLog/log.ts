@@ -42,6 +42,8 @@ export interface TeamFigure {
   def: string;
   /** a saved team Sync my teams last rewrote: when (ms, the team's `syncedAt`) */
   synced?: number;
+  /** ...and it did so by itself (src/sim/followTeams), not on a press of Sync my teams */
+  followed?: true;
 }
 
 export interface LogEntry {
@@ -118,18 +120,19 @@ const SOURCES: RotationSource[] = ["yours", "curated", "wuwa_calc"];
 interface Stored {
   v: 1;
   s: string[];
-  /** `y`: per team row (its index in `m`), when Sync my teams last rewrote that team */
-  e: Array<{ t: number; b: number; o: 0 | 1; i?: number; c: number[][]; m: number[][]; y?: Record<string, number> }>;
+  /** `y`: per team row (its index in `m`), when Sync my teams last rewrote that team; `f`: the rows of those that did so by themselves */
+  e: Array<{ t: number; b: number; o: 0 | 1; i?: number; c: number[][]; m: number[][]; y?: Record<string, number>; f?: number[] }>;
   seen: [number, number, number] | null;
 }
 
 /** The stored entry's `y`: only when some team carries a sync time, so a log without one stores as it did. */
-function syncedRows(teams: readonly TeamFigure[]): { y?: Record<string, number> } {
+function syncedRows(teams: readonly TeamFigure[]): { y?: Record<string, number>; f?: number[] } {
   const y: Record<string, number> = {};
   teams.forEach((t, i) => {
     if (isNum(t.synced)) y[String(i)] = t.synced;
   });
-  return Object.keys(y).length ? { y } : {};
+  const f = teams.flatMap((t, i) => (isNum(t.synced) && t.followed ? [i] : []));
+  return Object.keys(y).length ? { y, ...(f.length ? { f } : {}) } : {};
 }
 
 export function encodeLog(log: NumbersLog): string {
@@ -208,6 +211,7 @@ export function decodeLog(raw: string | null | undefined): NumbersLog {
       if (isNum(e.i)) entry.importedAt = e.i;
       if (e.y && typeof e.y === "object") {
         for (const [i, at] of Object.entries(e.y)) if (isNum(at) && entry.teams[Number(i)]) entry.teams[Number(i)]!.synced = at;
+        if (Array.isArray(e.f)) for (const i of e.f) if (entry.teams[i]?.synced) entry.teams[i]!.followed = true;
       }
       entries.push(entry);
     } catch {

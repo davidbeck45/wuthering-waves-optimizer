@@ -1,0 +1,202 @@
+// Wuthering Tools+: saved teams that keep up by themselves (batch 36, beta "followTeams"). A team from Team rankings that
+// is behind the engine or the account, and that nobody edited, is brought up to date in the background: when the browser
+// is idle and the tab in view, on a page that lists teams, and five seconds after the last change of the account.
+//
+// Left alone: a team the player edited, undid or has open in any tab; one that came in a file or was saved before the
+// stamps, until the player was asked; one that did not come out at this engine and account. A sync by hand goes first.
+// The way back (history.ts) is stored before the first write, and a browser that is full writes neither. Where the engine
+// does not start nothing is written; the notice with its button speaks of whatever is not taken care of (`takenCareOf`).
+import { computed, ref, shallowRef, watch } from "vue";
+import { useCharacterStore } from "../../stores/character";
+import { useTeamRotationsStore } from "../../stores/teamRotations";
+import { isBetaOn } from "../beta/useBeta";
+import { WUWA_CALC_COMMIT } from "../engine/engineCommit";
+import type { SyncReport, SyncTeamReport, TeamLike } from "../rankings/syncTeams";
+import { accountMoveText } from "../syncNotice/keptNotice";
+import { ENGINE_UPDATES, updateDayText } from "../syncNotice/syncNotice";
+import { syncState } from "../syncNotice/syncState";
+import { accountStampOf, keptTeams, type StampedTeam, type TeamState } from "../syncNotice/teamState";
+import { changedHistory, history, readHistory, recordHash, refreshHistory, saveHistory, withChange, HISTORY_KEY, type FollowHistory } from "./history";
+import { openTeamIds } from "./openTeams";
+import type { SyncClient } from "./runSync";
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/** after the last change of the account: a player who sets three resonators up gets one pass, not three */
+export const SETTLE_MS = 5000;
+
+const store = (): { teams: TeamLike[] } => useTeamRotationsStore() as never;
+const characters = (): Record<string, any> => useCharacterStore().characters as Record<string, any>;
+
+/** The state a team is tried at; the same again is not worth a second try. */
+export const triedAt = (team: StampedTeam, chars: Record<string, any>): string => `${WUWA_CALC_COMMIT}|${accountStampOf(team.characterIds, chars)}`;
+
+const needsAWord = (t: StampedTeam, state: TeamState): boolean => state !== "edited" && (!t.generatedAs || Boolean(t.fromFile));
+
+/** The teams to bring up to date now, by themselves. */
+export function followable(teams: readonly StampedTeam[], chars: Record<string, any>, rec: FollowHistory): StampedTeam[] {
+  const kept = keptTeams(teams, chars);
+  return kept.teams
+    .filter(({ team, state }) => (state === "behind-engine" || state === "behind-account") && !needsAWord(team, state) && !rec.teams[team.id]?.held && rec.teams[team.id]?.tried !== triedAt(team, chars))
+    .map(({ team }) => team);
+}
+
+/** The teams to ask about, once: saved before the stamps, or from a file. */
+export function toAskAbout(teams: readonly StampedTeam[], chars: Record<string, any>, rec: FollowHistory): StampedTeam[] {
+  const asked = new Set(rec.asked);
+  return keptTeams(teams, chars).teams.filter(({ team, state }) => needsAWord(team, state) && !asked.has(team.id)).map(({ team }) => team);
+}
+
+/** The teams the notice has nothing to say about while the switch is on: they follow by themselves, are asked about, or
+ *  were undone. One that could not be brought up to date is not among them. */
+export function takenCareOf(teams: readonly StampedTeam[], chars: Record<string, any>, rec: FollowHistory): Set<string> {
+  return new Set([...followable(teams, chars, rec), ...toAskAbout(teams, chars, rec)].map((t) => t.id).concat(Object.keys(rec.teams).filter((id) => rec.teams[id]!.held)));
+}
+
+/** What the last pass did, said once on the next page that lists teams. */
+export const followed = shallowRef<{ ids: string[] } | null>(null);
+export const following = ref(false);
+
+const secondsText = (n: number | null): string => (n == null ? "none" : `${n} s`);
+/** "3 actions, rotation 24.5 s to 26.1 s, enemy settings"; the least there is to say is the name or the stamp */
+export function movedText(row: SyncTeamReport): string {
+  const parts = [
+    row.deltas.length ? `${row.deltas.length} ${row.deltas.length === 1 ? "action" : "actions"}` : "",
+    row.durationDelta ? `rotation ${secondsText(row.durationDelta.from)} to ${secondsText(row.durationDelta.to)}` : "",
+    row.enemyDeltas.length ? "enemy settings" : "",
+  ].filter(Boolean);
+  return parts.join(", ") || "read again, the rotation is the same";
+}
+
+const causeOf = (team: StampedTeam, state: TeamState, chars: Record<string, any>): string => {
+  if (state === "behind-account") return accountMoveText([team], chars);
+  if (state !== "behind-engine") return "you let it follow your account";
+  const day = ENGINE_UPDATES[WUWA_CALC_COMMIT];
+  return `Team rankings' update${day ? ` of ${updateDayText(day)}` : ""}`;
+};
+
+const existing = (): Set<string> => new Set(store().teams.map((t) => t.id));
+
+/** One pass over these teams (default: every team that follows). Resolves to the ids it rewrote. */
+export async function followNow(options: { ids?: readonly string[]; client?: SyncClient; signal?: AbortSignal } = {}): Promise<string[]> {
+  if (!isBetaOn("followTeams") || following.value || syncState.syncing.value || syncState.question.value) return [];
+  following.value = true;
+  const stop = new AbortController();
+  syncState.stopFollowing.value = () => stop.abort();
+  const signal = options.signal ? AbortSignal.any([options.signal, stop.signal]) : stop.signal;
+  try {
+    // the teams that are open are looked up before the work, and again right before the write
+    const shut = await openTeamIds();
+    const chars = characters();
+    const asked = options.ids ? new Set(options.ids) : null;
+    const list = keptTeams(store().teams as StampedTeam[], chars).teams.filter(({ team }) => !shut.has(team.id));
+    const due = new Set(followable(store().teams as StampedTeam[], chars, readHistory()).map((t) => t.id));
+    const doing = list.filter(({ team, state }) => (asked ? asked.has(team.id) && state !== "edited" : due.has(team.id)));
+    if (!doing.length) return [];
+    const causes = new Map(doing.map(({ team, state }) => [team.id, causeOf(team, state, chars)]));
+    const tried = new Map(doing.map(({ team }) => [team.id, triedAt(team, chars)]));
+    const { commitStaged, oneAtATime, stageTeams } = await import("./runSync");
+    return await oneAtATime(async () => {
+      const staged = await stageTeams({ ids: [...causes.keys()], subs: "mine", signal, client: options.client });
+      const openNow = await openTeamIds();
+      if (signal.aborted || !isBetaOn("followTeams")) return [];
+      // a team opened meanwhile is left for the next pass
+      staged.report.teams = staged.report.teams.filter((r) => !openNow.has(r.id));
+      const at = Date.now();
+      const was = new Map(staged.before.map((t) => [t.id, t as any]));
+      for (const t of staged.after as any[]) if (t.syncedAt && t.syncedAt !== was.get(t.id)?.syncedAt) t.followedAt = t.syncedAt;
+      const raw = readHistory();
+      let changed: string[] = [];
+      let report: SyncReport;
+      try {
+        report = await commitStaged(staged, (writing) => {
+          const moved = writing.filter((w) => (w.after as any).followedAt && (w.after as any).followedAt !== (w.before as any).followedAt);
+          changed = moved.map((w) => w.after.id);
+          if (!moved.length) return;
+          const rows = new Map(staged.report.teams.map((r) => [r.id, r]));
+          const next = changedHistory(raw, existing(), (teams) => {
+            for (const w of moved) teams[w.after.id] = withChange(teams[w.after.id], { at, cause: causes.get(w.after.id)!, moved: movedText(rows.get(w.after.id)!) }, w.before, recordHash(w.after));
+          });
+          // no room for the way back: nothing is written
+          if (!saveHistory(next)) throw new Error("no room");
+        });
+      } catch {
+        if (changed.length) saveHistory(raw);
+        return [];
+      }
+      // a team that did not come out is not tried again at this engine and account: the notice says it is behind
+      const failed = report.teams.filter((r) => r.status === "failed" && !changed.includes(r.id) && staged.report.teams.find((x) => x.id === r.id)?.status === "failed");
+      if (failed.length) saveHistory(changedHistory(readHistory(), existing(), (teams) => {
+        for (const r of failed) teams[r.id] = { ...(teams[r.id] ?? { changes: [] }), tried: tried.get(r.id)! };
+      }));
+      if (changed.length) followed.value = { ids: changed };
+      return changed;
+    });
+  } catch {
+    // no engine, another tab at it, or a sync by hand: the teams stay as they were
+    return [];
+  } finally {
+    following.value = false;
+    syncState.stopFollowing.value = null;
+  }
+}
+
+/** The player's answer about teams from before the stamps or from a file. */
+export async function answerAsk(ids: readonly string[], yes: boolean, client?: SyncClient): Promise<string[]> {
+  if (!isBetaOn("followTeams")) return [];
+  const rec = readHistory();
+  saveHistory({ ...changedHistory(rec, existing(), () => {}), asked: [...new Set([...rec.asked, ...ids])] });
+  return yes ? followNow({ ids, client }) : [];
+}
+
+export type UndoAnswer = "undone" | "gone" | "edited" | "full";
+
+/** Puts a team back as it was before its newest change; it then stays so until a sync by hand. */
+export async function undoFollow(id: string): Promise<UndoAnswer> {
+  const { putTeamBack } = await import("./undoFollow");
+  return putTeamBack(id);
+}
+
+/** Watches the account and the teams while a page that lists teams is open; returns the way to stop. The work starts when
+ *  the browser is idle and the tab in view. */
+export function keepFollowing(client?: SyncClient): () => void {
+  refreshHistory();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let idle: number | undefined;
+  let stopped = false;
+  const clear = (): void => {
+    clearTimeout(timer);
+    if (idle !== undefined) globalThis.cancelIdleCallback?.(idle);
+    idle = undefined;
+  };
+  const run = (): void => {
+    if (stopped || document.visibilityState !== "visible") return; // back in view: `onVisible` asks again
+    void followNow({ client });
+  };
+  const whenIdle = (): void => {
+    if (typeof requestIdleCallback === "function") idle = requestIdleCallback(run, { timeout: 4000 });
+    else timer = setTimeout(run, 500);
+  };
+  const soon = (ms: number): void => {
+    clear();
+    timer = setTimeout(whenIdle, ms);
+  };
+  // what is due, by name and state: an echo swap or a rename starts nothing
+  const due = computed(() => (isBetaOn("followTeams") ? followable(store().teams as StampedTeam[], characters(), history.value).map((t) => `${t.id}@${triedAt(t, characters())}`).join(";") : ""));
+  const unwatch = watch(due, (now) => (now ? soon(SETTLE_MS) : clear()));
+  const onVisible = (): void => {
+    if (document.visibilityState === "visible" && due.value) soon(0);
+  };
+  const onStorage = (e: StorageEvent): void => {
+    if (e.key === HISTORY_KEY || e.key === null) refreshHistory();
+  };
+  document.addEventListener("visibilitychange", onVisible);
+  window.addEventListener("storage", onStorage);
+  if (due.value) soon(0);
+  return () => {
+    stopped = true;
+    clear();
+    unwatch();
+    document.removeEventListener("visibilitychange", onVisible);
+    window.removeEventListener("storage", onStorage);
+  };
+}

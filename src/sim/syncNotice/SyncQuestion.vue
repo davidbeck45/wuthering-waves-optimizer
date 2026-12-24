@@ -74,7 +74,7 @@ onBeforeUnmount(() => answer(null));
 
 <style scoped>
 .wt-syncq__teams {
-  max-height: 18rem;
+  max-height: min(18rem, 34dvh);
   overflow-y: auto;
   margin: -0.25rem 0 1rem;
   padding: 0.25rem 0.75rem;

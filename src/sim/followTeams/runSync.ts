@@ -91,7 +91,7 @@ export async function stageTeams(options: StageOptions): Promise<Staged> {
 /** What a sync writes of a team; its pins, its status and its place in the list stay the player's. */
 const FIELDS = ["characterIds", "actions", "enemyConfig", "duration", "name", "description", "handoffs", "syncedAt", "followedAt", "wuwaCalcCommit", "generatedAs", "accountStamp", "fromFile"] as const;
 
-function writeFields(target: Record<string, any>, from: Record<string, any>): void {
+export function writeFields(target: Record<string, any>, from: Record<string, any>): void {
   for (const key of FIELDS) {
     if (from[key] === undefined) delete target[key];
     else target[key] = clone(from[key]);
@@ -161,7 +161,7 @@ export class SyncBusy extends Error {
   }
 }
 
-const LOCK = "wtplus:teams:sync";
+const LOCK = "wt-teams-sync";
 let busyHere = false;
 
 /** One sync at a time over every tab. `waitMs` 0: give up at once when one is running. */

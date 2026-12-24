@@ -81,6 +81,7 @@ export const STORAGE_RULES: readonly StorageRule[] = [
   { key: "wtplus:buildAccount:undo:v1", area: "local", fate: "goes", backup: "copy", why: "Whole account's Undo: the builds and pins as they were" },
   { key: "wtplus:rankings:sync:undo:v1", area: "local", fate: "goes", backup: "copy", why: "Sync my teams' Undo: the teams as they were" },
   { key: "wtplus:rankings:sync:durations:v1", area: "local", fate: "goes", backup: "copy", why: "Sync my teams' Undo: the loop times it filled on your rotations" },
+  { key: "wtplus:teams:history:v1", area: "local", fate: "goes", backup: "copy", why: "Saved teams that keep up by themselves (beta): the last changes of each team and the team as it was before the newest" },
 
   // ---- results worked out on the account
   { key: "wtplus:energy:v1", area: "local", fate: "goes", backup: "cache", why: "the Energy check's measurements of your teams" },

@@ -159,14 +159,15 @@ export function lineRuns(points: readonly TrendPoint[]): number[][] {
 
 // ---- the steps between two records, and their marks
 
-export type MarkKind = "update" | "import" | "synced" | "team" | "build" | "switch";
+export type MarkKind = "update" | "import" | "synced" | "followed" | "team" | "build" | "switch";
 
 /** a letter on the chart beside each mark (never colour alone), and its words in the legend */
-export const MARK_LETTER: Record<MarkKind, string> = { update: "U", import: "I", synced: "S", team: "T", build: "B", switch: "X" };
+export const MARK_LETTER: Record<MarkKind, string> = { update: "U", import: "I", synced: "S", followed: "F", team: "T", build: "B", switch: "X" };
 export const MARK_LABEL: Record<MarkKind, string> = {
   update: "app update",
   import: "import or restore",
   synced: "Sync my teams",
+  followed: "team kept up by itself",
   team: "team changed",
   build: "build changed",
   switch: "team-aware buffs switch flipped",
@@ -211,7 +212,7 @@ export function trendSteps(log: NumbersLog, trend: Trend, names: Namer): TrendSt
     } else {
       const ta = a as TeamFigure;
       const tb = b as TeamFigure;
-      if (ta.def !== tb.def && tb.synced && tb.synced !== ta.synced) marks.push("synced");
+      if (ta.def !== tb.def && tb.synced && tb.synced !== ta.synced) marks.push(tb.followed ? "followed" : "synced");
       else if (ta.def !== tb.def || ta.members.join("+") !== tb.members.join("+")) marks.push("team");
       // a member's build by compare.ts's own rule (teamCause): not a member swapped in, not the loop time a Sync wrote
       // into the members' saved loops — the mark and the words name one cause

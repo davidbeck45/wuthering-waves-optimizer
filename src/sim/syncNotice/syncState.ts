@@ -38,6 +38,8 @@ export const syncState = {
   undone: shallowRef<{ restored: number; kept: SyncUndoOutcome["kept"]; loops: number } | null>(null),
   durations: shallowRef<DurationPlan | null>(null),
   question: shallowRef<SyncQuestionAsked | null>(null),
+  /** stops the teams that keep up by themselves, while they are at it: a sync by hand goes first (followTeams/) */
+  stopFollowing: shallowRef<(() => void) | null>(null),
 };
 export type SyncSubs = SpreadMode;
 

@@ -17,15 +17,13 @@ import { onMounted, watch, type Ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useToast } from "../../composables/useToast";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
+import { holdOpenTeam } from "../followTeams/openTeams";
+import { teamIdOf } from "./teamIdOf";
 
 /** Said when a link names a team this browser no longer has (states-13). */
 export const TEAM_GONE_TEXT = "That team is not in this browser's data any more. These are the teams you have.";
 
-/** the `?team=` value as one id, or null */
-export function teamIdOf(value: unknown): string | null {
-  const raw = Array.isArray(value) ? value[0] : value;
-  return typeof raw === "string" && raw.trim() ? raw.trim() : null;
-}
+export { teamIdOf };
 
 interface TeamLike {
   id?: unknown;
@@ -51,6 +49,7 @@ export function useTeamLink(selectedTeamId: Ref<string | null>): void {
   const route = useRoute();
   const router = useRouter();
   if (!route || !router) return; // mounted without a router (a unit test of Ryan's component): nothing to read
+  holdOpenTeam(selectedTeamId); // a team open here is not brought up to date meanwhile, from any tab
   const store = useTeamRotationsStore();
   const { showToast } = useToast();
   const path = route.path;

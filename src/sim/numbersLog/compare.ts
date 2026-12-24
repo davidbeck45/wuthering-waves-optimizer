@@ -32,7 +32,7 @@ export type Cause =
   | { kind: "team-edited"; withUpdate: boolean; members?: boolean }
   | { kind: "buffs-switch"; on: boolean; withUpdate: boolean }
   /** Sync my teams rewrote this saved team between the two records (its `syncedAt` moved with its definition) */
-  | { kind: "synced"; withUpdate: boolean }
+  | { kind: "synced"; withUpdate: boolean; followed?: true }
   | { kind: "app-update" }
   | { kind: "unknown" };
 
@@ -103,7 +103,7 @@ function teamCause(before: TeamFigure, after: TeamFigure, chars: { before: Map<s
     return !synced || changedParts(a.sig, b.sig).some((part) => part !== "other");
   });
   if (who.length) return { kind: "members", who, withUpdate };
-  if (synced) return { kind: "synced", withUpdate };
+  if (synced) return { kind: "synced", withUpdate, ...(after.followed ? { followed: true as const } : {}) };
   if (before.def !== after.def || before.members.join("+") !== after.members.join("+")) return { kind: "team-edited", withUpdate };
   if (from.autoTeamBuffs !== to.autoTeamBuffs) return { kind: "buffs-switch", on: to.autoTeamBuffs, withUpdate };
   if (withUpdate) return { kind: "app-update" };
@@ -273,6 +273,8 @@ function partText(part: SigPart, before: CharacterFigure, after: CharacterFigure
 
 /** a saved team Sync my teams rewrote: its rotation was read again from Team rankings (src/sim/syncNotice) */
 export const SYNCED_TEXT = "You synced this team with Team rankings: its rotation was read again from Riley's engine.";
+/** ...or that did so by itself (src/sim/followTeams) */
+export const FOLLOWED_TEXT = "This team followed your account by itself: its rotation was read again from Riley's engine.";
 
 /** said after a cause that is not the update, when the app was updated between the two records too */
 export const ALSO_UPDATED_TEXT = "The app was updated between the two records too, so part of this may be the update.";
@@ -296,7 +298,7 @@ export function causeText(cause: Cause, names: Namer, imported = false, kind: Mo
     case "buffs-switch":
       return also(`The team-aware buffs switch was turned ${cause.on ? "on" : "off"}.`, cause.withUpdate);
     case "synced":
-      return also(SYNCED_TEXT, cause.withUpdate);
+      return also(cause.followed ? FOLLOWED_TEXT : SYNCED_TEXT, cause.withUpdate);
     case "app-update":
       return "An app update: no build in it changed.";
     default:

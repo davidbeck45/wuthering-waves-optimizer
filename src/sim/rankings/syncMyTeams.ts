@@ -7,6 +7,7 @@ import { useToast } from "../../composables/useToast";
 import { useCharacterStore } from "../../stores/character";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
 import { spreadLabel } from "../display/numberBasis";
+import { liftHolds } from "../followTeams/history";
 import { commitStaged, oneAtATime, stageTeams, type SyncClient } from "../followTeams/runSync";
 import { parsePresetName } from "../presets/presetName";
 import { markHandledNow } from "../syncNotice/keptNotice";
@@ -72,6 +73,7 @@ export async function syncMyTeams(subs: SyncSubs = "mine", options: SyncOptions 
   const ids = await askWhich(ours, list.length - ours.length, subs);
   if (!ids?.length || S.syncing.value) return false;
   S.syncing.value = true;
+  S.stopFollowing.value?.();
   S.progress.value = { done: 0, total: ids.length };
   S.syncError.value = null;
   S.undone.value = null;
@@ -81,6 +83,7 @@ export async function syncMyTeams(subs: SyncSubs = "mine", options: SyncOptions 
       const staged = await stageTeams({ ids, subs, client: options.client, onProgress: (done, total) => (S.progress.value = { done, total }) });
       // the teams as they are now, not as the question found them: the Undo would put their old members back
       const run = await syncWithUndo(teamsNow(), () => commitStaged(staged), teamsNow);
+      liftHolds(ids);
       leftAlone(run.report, list, ids);
       S.report.value = run.report;
       let rec = run.undo;

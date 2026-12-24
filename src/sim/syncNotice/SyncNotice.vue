@@ -1,4 +1,5 @@
 <template>
+  <FollowTeams v-if="follows" :quiet="quiet" />
   <div v-if="line" class="wt-syncn" :class="{ 'wt-syncn--quiet': quiet }" role="status" data-test-sync-notice>
     <div v-if="quiet" class="wt-syncn__row">
       <span class="wt-syncn__words"><b v-bind="hook">{{ line }}</b>{{ more }}</span>
@@ -22,6 +23,10 @@ import { storeToRefs } from "pinia";
 import { useCharacterStore } from "../../stores/character";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
 import { useToast } from "../../composables/useToast";
+import { useBeta } from "../beta/useBeta";
+import { takenCareOf } from "../followTeams/follow";
+import FollowTeams from "../followTeams/FollowTeams.vue";
+import { history } from "../followTeams/history";
 import Notice from "../ui/Notice.vue";
 import { keptNotice, markHandledNow } from "./keptNotice";
 import SyncNoticeActions from "./SyncNoticeActions.vue";
@@ -40,7 +45,14 @@ const { teams } = storeToRefs(useTeamRotationsStore()) as unknown as { teams: { 
 const characterStore = useCharacterStore();
 const handled = ref<string | null>(readHandled());
 const { syncing, progress, report, syncError, undoRecord, undone } = syncState;
-const behind = computed(() => keptNotice(teams.value, characterStore.characters, handled.value));
+/** "Saved teams keep up by themselves" (beta): the notice speaks only of what that leaves */
+const follows = useBeta("followTeams");
+const spoken = computed(() => {
+  if (!follows.value) return teams.value;
+  const taken = takenCareOf(teams.value, characterStore.characters, history.value);
+  return teams.value.filter((t) => !taken.has(t.id));
+});
+const behind = computed(() => keptNotice(spoken.value, characterStore.characters, handled.value));
 
 /** what a sync of this visit came to */
 const outcome = computed(() => {
