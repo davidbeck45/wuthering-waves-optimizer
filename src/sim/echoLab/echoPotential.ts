@@ -22,6 +22,8 @@ import {
 } from "./core";
 import { seededRandom, stableKey } from "./fingerprint";
 import { rankSlots } from "./prescore";
+import { goOn, slotGoal, winChance } from "./stopRule";
+import { modelOnTop, newEchoChance } from "./tuneSlot";
 import { enumerateOutcomes, outcomeCount, outcomeKey, remainingTypes, sampleOutcome, type NewLine } from "./rolls";
 
 /** Cumulative echo EXP to reach +0, +5, … +25 (approx. — community sources, not the game's own table). */
@@ -43,8 +45,9 @@ export interface PotentialOptions {
   seed?: number | string;
   /** enumerate exactly up to this many outcomes (default: the sample count) */
   exactLimit?: number;
-  /** P(beats the current echo) at which the verdict says tune (default 0.5) and gamble (default 0.15) */
+  /** P(beats the current echo) at which an echo worth going on with says tune (default 0.5), else gamble */
   tuneAt?: number;
+  /** the same for an echo tuned where it sits, which no new one is held against: gamble from here (default 0.15) */
   gambleAt?: number;
   /** the swap rules the slot must pass (see core `SwapRules`) */
   rules?: SwapRules;
@@ -72,8 +75,12 @@ export interface EchoPotentialResult {
   seed: number | string | null;
   /** relative gain over the character's current build of the echo as it is now */
   current: number;
-  /** probability the finished echo beats the echo now in that slot */
+  /** probability the finished echo beats the echo now in that slot: counted, not the share of the tries, when the
+   *  outcomes were sampled */
   pBeat: number;
+  /** the chance a brand-new echo has there (tuneSlot.ts), what the verdict holds `pBeat` against; null: an echo that is
+   *  finished, or tuned where it sits */
+  pNew: number | null;
   expectedGain: number;
   /** expected gain when the finished echo is only kept if it beats the slot's echo: E[max(0, gain)] */
   expectedUpside: number;
@@ -89,8 +96,13 @@ export interface EchoPotentialResult {
   assumptions: readonly string[];
 }
 
-const verdictOf = (pBeat: number, remaining: number, tuneAt: number, gambleAt: number): PotentialVerdict => {
+/** Under one in a thousand an echo is fed, however poor a new one's chance is: that slot is as good as finished. */
+const HOPELESS = 0.001;
+
+/** Go on or feed it is the stopping rule's word (stopRule.ts): the chance against a brand-new echo's. */
+const verdictOf = (pBeat: number, pNew: number | null, lines: number, remaining: number, tuneAt: number, gambleAt: number): PotentialVerdict => {
   if (remaining <= 0) return "done";
+  if (pNew !== null) return pBeat < HOPELESS || !goOn(pBeat, pNew, lines) ? "feed" : pBeat >= tuneAt ? "tune" : "gamble";
   if (pBeat >= tuneAt) return "tune";
   if (pBeat >= gambleAt) return "gamble";
   return "feed";
@@ -182,7 +194,18 @@ async function computePotential(
   }
 
   const total = pairs.reduce((s, [, w]) => s + w, 0);
-  const pBeat = pairs.reduce((s, [g, w]) => s + (g > 0 ? w : 0), 0) / total;
+  let pBeat = pairs.reduce((s, [g, w]) => s + (g > 0 ? w : 0), 0) / total;
+  let pNew: number | null = null;
+  if (remaining > 0 && !inPlace && lab.slots[slot]) {
+    pNew = await newEchoChance(session, lab, slot, echo, pace);
+    // a thousand tries say nothing about a chance of 0.1 %: count it, on a line model that stands on the lines it has
+    if (method === "monte-carlo") {
+      const model = await modelOnTop(async (extra) => lab.base * (1 + (await scoreLines(extra))), pool, k);
+      // its own lines are in the model already: they are no draws from the pool, so they join the lines that change nothing
+      const goal = slotGoal(model, lab.base, pool);
+      pBeat = winChance({ ...goal, dead: goal.dead + lines.length }, { lines: lines.length, tiers: new Uint8Array(goal.live.length) });
+    }
+  }
   const expectedGain = pairs.reduce((s, [g, w]) => s + g * w, 0) / total;
   const expectedUpside = pairs.reduce((s, [g, w]) => s + Math.max(0, g) * w, 0) / total;
   const tuners = remaining * APPROX_TUNERS_PER_LINE;
@@ -201,6 +224,7 @@ async function computePotential(
     seed: method === "monte-carlo" ? options.seed ?? seedOf() : null,
     current,
     pBeat,
+    pNew,
     expectedGain,
     expectedUpside,
     p10: weightedQuantile(pairs, 0.1),
@@ -208,7 +232,7 @@ async function computePotential(
     p90: weightedQuantile(pairs, 0.9),
     best: Math.max(...pairs.map(([g]) => g)),
     worst: Math.min(...pairs.map(([g]) => g)),
-    verdict: verdictOf(pBeat, remaining, tuneAt, gambleAt),
+    verdict: verdictOf(pBeat, pNew, lines.length, remaining, tuneAt, gambleAt),
     cost: { tuners, exp, approx: true, note: "approx. — tuner and EXP costs are from community sources" },
     tunersPerUpgrade: remaining > 0 && pBeat > 0 ? tuners / pBeat : null,
     assumptions: POTENTIAL_ASSUMPTIONS,

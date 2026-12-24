@@ -115,7 +115,8 @@ export function reasonText(row: Pick<EchoVerdict, "reason" | "upgradeFor" | "wor
     close: "Backup, within 2%",
     gamble: "Gamble to tune",
     "good-subs": "Good subs, no slot",
-    "no-gain": "No gain anywhere",
+    // an echo still being tuned that the stopping rule gives up: it may still win, only a new one does so more often
+    "no-gain": row.potential?.verdict === "feed" && row.potential.pBeat > 0 ? "Not worth more Tuners" : "No gain anywhere",
     "no-slot": "No one can slot it",
   };
   return reasons[row.reason];

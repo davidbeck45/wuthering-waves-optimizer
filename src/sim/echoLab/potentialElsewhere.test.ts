@@ -16,7 +16,7 @@ vi.mock("./echoPotential", async (importOriginal) => {
       const up = wearer ? upsides.wearer : upsides.other;
       return {
         echoId, characterId: target.characterId, name: target.characterId, slot: target.slot ?? 0, replacedEchoId: wearer ? echoId : "x",
-        lines: 4, remaining: 1, method: "exact", outcomes: 1, scored: 1, seed: null, current: 0, pBeat: 0.6, expectedGain: up,
+        lines: 4, remaining: 1, method: "exact", outcomes: 1, scored: 1, seed: null, current: 0, pBeat: 0.6, pNew: null, expectedGain: up,
         expectedUpside: up, p10: 0, p50: up, p90: up, best: up, worst: 0, verdict: "tune",
         cost: { tuners: 10, exp: 0, approx: true, note: "" }, tunersPerUpgrade: null, assumptions: [],
       };
