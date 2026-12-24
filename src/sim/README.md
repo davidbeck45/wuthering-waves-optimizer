@@ -896,7 +896,7 @@ passes saved before it. Gate: `savedBuildHolds.test.ts`.
 ## Echo Lab page and the calculator's engine panel — `/echo-lab` (stage 2, 2026-10-26)
 
 `/echo-lab` (lazy route in `main.ts`, no nav entry yet — `plusPages.ts` gets it at integration) puts the engine above
-in four tabs, every number from the worker; the v3 calculator's Echo Insights shows a small "Echo Lab on this
+in four tabs (six views over eight addresses since batch 36, see "Echo Lab in six views" at the end), every number from the worker; the v3 calculator's Echo Insights shows a small "Echo Lab on this
 build" panel ("Engine view" until batch 31) that links into it. Works in v3 (default) and classic; tab title through `useDocumentTitle`.
 
 | Piece | Role |
@@ -948,6 +948,8 @@ shows its first numbers after 0.75–1.3 s and its re-roll pick after 3.3–4.0 
 `vite build` (the `echoLab.worker` chunk emitted, no `import.meta.glob` in `dist/`).
 
 ## Echo Lab pass 2: the Tuner plan and "How good is this roll" (track "tuner", 2026-10-31)
+
+Since batch 36 the Tuner plan and Tune or Feed are one view, **Level next**; `?tab=plan` and `?tab=tune` still open it.
 
 Two follow-ups the Echo Lab sections above deferred. Both run as jobs on the same `echoLab.worker` (no new worker
 entry: `pass.ts` gained the job kinds `tunerPlan` and `rollQuality`) and use Ryan's levelling table
@@ -1002,8 +1004,8 @@ worker entry: `pass.ts` gained `farmNext` and `farmTeam`).
 | `farmView.ts` | pure, no engine imports: `FARM_ASSUMPTIONS`, `sortFarmRows` (team gain first, then the rows without a team figure by own gain; or own gain), `filterFarmRows`, `farmCharacters`, `withTeamResult` (a figure asked for later), the words for a target ("Cost 3 · Spectro DMG", "Any Sonata: this slot is not part of a set bonus", "Molten Rift: completes the 5-piece"), blocked reasons, tries |
 | `EchoLabFarm.vue` | the tab: a one-line intro, the "drop odds are not modelled" note, progress with a bar, the one-try cost once ("One try, a new 5★ echo levelled from +0 to +25, costs 50 Tuners, …"), a Character select and a Team gain / Own gain switch, then ranked cards (12 a page): rank, portrait, slot · cost, "Farm first" on #1; a **Farm** box (main stat, Sonata, the echoes to farm, what is in the slot now); **Team gain per try** (or "Work it out", or why there is none), **Own gain per try**, **Chance a new one beats yours (own gain)** (own rotation, so a row ranked by team gain can still read 0 % here; "100%" only when the main stat alone already beats yours), **Cost of one that beats yours** (Tuners and EXP times the tries); "Details and other main stats" (the rotation, the p10–p90 spread in words, the main stat alone, every other main stat for the slot). Phones: one stat a line, caption left, number right |
 | `useEchoLab.ts` | `runFarm` / `runFarmTeam` / `farmTeamOf`, module state, cancelled with the rest; the list and the team figures asked for ride in the sessionStorage cache next to the pass (an older cache without them reads as none). A team figure is kept under the team-buff switch it was worked out under (`farmTeamKeyOf`, and on each cached figure): one that lands after a flip is never read as the other switch's (a "Work it out" flipped at once showed the switch-on +697 as the switch-off figure, +491, and the tab copy brought it back after a reload; 2026-11-08 hunt F6), and a cached figure without its switch is left out |
-| tab strip | six tabs: two a row on a phone, three a row from `sm` to `xl`, one row from `xl` (a single row of six ran past a 768 px tablet at 130 % text, verify 2026-11-02) |
-| shell | `paletteCommands.ts`: **"Which echo should I farm next?"** → `/echo-lab?tab=farm` (the page now follows a `?tab=` change while open); `plusPages.ts` Echo Lab keywords "farm", "farm next", "main stat"; the Tuner plan's "Then farm" list links to the tab |
+| tab strip | six tabs: two a row on a phone, three a row from `sm` to `xl`, one row from `xl` (a single row of six ran past a 768 px tablet at 130 % text, verify 2026-11-02). Since batch 36 a phone has one select in its place |
+| shell | `paletteCommands.ts`: **"Which echo should I farm next?"** → `/echo-lab?tab=farm` (the page now follows a `?tab=` change while open); `plusPages.ts` Echo Lab keywords "farm", "farm next", "main stat"; the Tuner plan's "Then farm" list links to the tab (Level next since batch 36) |
 
 **Main-stat drop odds are not modelled.** The brief allowed them only from a verifiable released source per cost,
 cross-checked in two places. Searched 2026-11-02: no Kuro source gives main-stat odds per cost (the KR product info
@@ -3113,7 +3115,7 @@ Phone layout and wording (every rule phone-only, desktop unchanged):
 | Benchmark tab | the row detail reflows below `sm` (`.el-spread`: the substat across the card, then yours · reference · perfect under one header row); the damage line moves under the bar in words ("Your build 7.75M vs reference 6.86M per rotation (ER-adjusted)"); the name wraps the ER chip instead of truncating; progress counts only the characters the pass scored |
 | Verdicts tab | the substat colour legend; cards caption the owner ("Best for Qiuyuan · +11.69 % damage") and "worn by"; the reason wraps to two lines; the echo's set never truncates to "T…" (the main stat wraps under it, `EchoLabEcho.vue`); the row detail says "per rotation"; feed groups are two lines ("Song of Feathered Tracks" / "Cost 3 · Fusion DMG"); KPI tiles are pressed buttons and scroll the list into view |
 | Set names | Echo Lab shows the in-game Sonata name (`IN_GAME_SET_NAME`, "Sun-sinking Eclipse") and its search matches either name (`setNames`). So do the pages that tell you what to wear: Build my team, Whole account and With what you own (`sonataName`, hunt 1), and `/rotation`, which prints wuwa_calc's loadout words through `sonataText` (the engine's string stays as it is: Build my team parses it back into set keys). Ryan's pages and what prints an echo as they do (Build history, share cards, WaveScan) keep the calculator's "Havoc Eclipse"; `/rankings` is wuwa_calc's own page |
-| Tune tab | "Expected damage change"; the bar legend shows on phones |
+| Tune tab (part of Level next since batch 36) | "Expected damage change"; the bar legend shows on phones |
 | Tap targets | `.echo-lab .btn-xs` and summaries ≥ 2.5 rem below 768; Echo plan's toolbar buttons (`ep-tap`) |
 | Ask button | the track lifted Ask over the Echo plan bar with its own `--plus-page-bar-h`, a `data-plus-page` spacer and a tuck class; the shell track's `usePlusBar` (`--plus-bar-h`, phone.css § 16) had already landed the same three things for every page, so the merge kept that one and dropped this track's copy |
 | Echo plan | "No plan" / "Set in game" headings never wrap; the compact tile's button says "Show grid" |
@@ -6054,6 +6056,8 @@ Things learned:
 
 ## Transducers — which echo gets the next Transducer, on `/echo-lab?tab=transducers` (batch 7, lane `transducers-ui`, 2026-11-26)
 
+Since batch 36 this ranking and the re-roll advice of one resonator are one view, **Re-roll**; `?tab=reroll` and `?tab=transducers` still open it.
+
 David asked for "a transducer ranking for echoes that I have … filter by how many transducers it costs / substats to keep and also filter by resonator … give me a best outcome". The tab is the page over `transducerRank.ts` (the view model the CLI's `transducers` command shares): `EchoLabTransducers.vue`, with its pure helpers in `transducerView.ts`.
 
 - **The run is the Re-roll tab's.** One `reroll` job per equipped five-line echo of every character the pass lists, through `useEchoLab` `runReroll` / `rerollOf`: the same jobs and cache, so the Re-roll tab, the calculator's engine panel and the ranking never disagree and visiting one warms the others. Order (`runQueue`): damage dealers first (`gearRoleOf`), biggest rotation first, a resonator's slots together. One job at a time, cancelled when the tab is left (the component unmounts), resumed when it opens again; answered echoes are never asked again. On David's 9-16 account (114 echoes): 16.0 s at 1440 px, 17.3 s on the phone profile.
@@ -7380,7 +7384,7 @@ targets, the range wording, the empty account), with `fightPages`, `rotation`, `
   budget is not counted), the "Which team do you play them in?" list folds to one line with its count
   (`EchoLabTransducersNeeds` `folded`), and a row of jump links (Best use · Plan · Ranking · Spare echoes · Your
   re-rolls) replaces the header's long pointer sentence. Both folds start open on a wider screen.
-- **The tab strip on a phone** is one row that scrolls sideways; the open tab carries `aria-current="true"` and is
+- **The tab strip on a phone** (one select since batch 36) was one row that scrolls sideways; the open tab carries `aria-current="true"` and is
   scrolled into the strip on a change. The edge that holds tabs out of view fades (`stripMore`, read on scroll and
   resize): two of the eight fit at 412 px and a phone hides the scrollbar, so nothing else said the row goes on. No `role="tab"` (Riley's page code moves focus along every `[role=tab]` once
   `/rankings` has loaded). The KPI tiles show on the Verdicts tab only on a phone, as Keep / Spare / Feed with the
@@ -8335,6 +8339,49 @@ The questions players ask most, each with its page and the words that make a que
 first eight to someone without a key (`AssistantOnboarding.vue`; not while a question waits for a key), and `rankPalette` puts their pages before
 the Ask row for a question no row answers by name (`keyless`; with a key Ask stays first). A new question needs a page the search lists under the
 same title: a test says so.
+
+### Team rankings, Tier list and Roster value share one choice — `rankings/tierMemory.ts`, `rileyPages/startTier.ts`, `rileyPages/ownedSet.ts`
+
+- `tierMemory.ts` keeps two picks: the tier, and the substats at My account (`wtplus:rankings:subs:v1`). `startTier.ts` decides what the Tier list
+  and Roster value open on: an address, then the shared pick, then kept solves of that page's own kind, then S0R1. With nobody set up there is no
+  My account, and a link to it opens on a tier.
+- `openTeamAt()` in `rankings/controller.ts` solves the open team again at the bar's pick; `RankingsAccountBar.vue` calls it from `apply()`. Before,
+  the bar changed over an open team and its figures did not.
+- Roster value's ticks are the account's owned resonators plus `wtplus:rosterValue.tries` (a JSON list of names). `ownedSet.ts` works them out and
+  `controller.ts` writes the result to Riley's `wuwa.owned.v1` on each open. The old marker `wtplus:rosterValue.applied` is read once and removed.
+- Riley's settings (`.tcside`) stay in the DOM, hidden: `RileyPageHost.vue` shows ours and `controller.ts` presses Riley's.
+- `weaponPass` writes one style element, `#wt-table-columns`: an empty gear column gets no width, and the name columns share the page's width while
+  Riley's `.tclayout` has the class `stack`. `fitSide()` measures with that class off, so it still sees the table's own width.
+- The listener `onTableKey` has to be added before `onKeydown`: it forgets the row to go back to at every key but a press, and Escape sets one.
+- `savedCopyOf` decides whether the open team is saved already. `keepSolved` calls Riley's `saveSolves()` when the page is hidden, and does nothing
+  if the account was deleted in another tab meanwhile.
+- A Matrix card has four actions: Cue card, Build my team, Pin, Rule out. Its name opens the team.
+- Known: at High investment one team can read two figures by the way it was reached (12,490,745 opened directly, 12,493,009 after the standard
+  list), and Roster value at My account 271,908 instead of 271,919 after Team rankings was open. Both were so before this batch.
+
+### Echo Lab in six views — `echoLab/EchoLabView.vue`, `EchoLabTabs.vue`, `echoLabView.ts`, `useTunerBudget.ts`
+
+The eight `?tab=` ids stay as addresses; `EchoLabTabs.vue` maps them to six views (plan and tune are **Level next**, transducers and reroll are
+**Re-roll**). Add a view there, never a second address for an old one.
+
+- An echo's word comes from `verdictWord(row)`, never from `VERDICT_LABEL`: an echo to equip says Equip. The Keep filter goes by the word too, so it
+  leaves those out (`showsVerdict` is the one line to turn that back), and the inventory's bar counts the same way.
+- The lab's results still hold an inventory's empty entries. The page takes them out with `withoutBlanks()`, so results kept from before stay valid.
+- The Tuner fields are one module-level form (`useTunerBudget.ts`) under the old storage key; it follows a save in another tab.
+- `leadLoadout()` (`kits/onAccount.ts`) decides which build a brief opens on: the ranked team, then the best team the account can field, then the
+  best one it is missing somebody for. `KitCostCard.vue` is one Team Cost line.
+
+### Ryan's screens from outside, a second time — `ui/screens/*.css` (sections marked `home-NN (batch 36)`), `teamsScreen/sectionLink.ts`
+
+- `.inventory__content` is on two nested elements (view and component): give padding to `.inventory__content.p-8`, the inner one.
+- Settings, Scanners and Updates load their scoped styles late, with the weight of two classes; the overrides repeat the root class three times.
+- Teams on a phone is a grid with `.app-filter-panel` as `display: contents`: row 1 the bar and New Team, row 2 the filters. With no team saved the
+  title takes row 1 and both move down one.
+- Convene under 1024 px: `aside`, its body and `.results-content` are `display: contents`, so that the answer (`p.text-lg:first-child`) can stick
+  inside the whole form. If Ryan renames `.results-content` the answer falls back to the end of the form, and `ryanScreens.cy.ts` says so.
+- An open team's page starts 2.25 rem down from 1024 px: the header's fold mark must stand below 80 px. The folded header is one row at 1440 px and
+  two under 1400 px, because View Summary left the screen on a laptop.
+- A tab in the address: `useSectionLink(ref, key, sections)`; the first section has the plain address.
 
 ### The three repositories as one — `engine/contract.test.ts`, `presets/data/checked.json`, `scripts/e2ePlusShards.ts`, wuwa-tools `scripts/repos.py`
 
