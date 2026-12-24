@@ -188,6 +188,12 @@ describe("the inventory verdict view model", () => {
     expect(cost4.every((r) => r.cost === 4)).toBe(true);
     expect(activeFilterCount({ ...DEFAULT_FILTERS, cost: 4, search: "  " })).toBe(1);
     expect(applyFilters(echoes, { ...DEFAULT_FILTERS, search: "no such echo anywhere" })).toHaveLength(0);
+    // a resonator's name finds the echoes that name them: best for, an upgrade for, worn by
+    const who = echoes.find((e) => e.best)!.best!.characterId;
+    const named = applyFilters(echoes, { ...DEFAULT_FILTERS, search: characterName(who).toUpperCase() });
+    expect(named.length).toBeGreaterThan(0);
+    expect(named.length).toBeLessThan(echoes.length);
+    for (const e of named) expect([e.best?.characterId, ...e.upgradeFor, ...e.wornBy.map((w) => w.characterId)]).toContain(who);
   }, T);
 
   it("sorts by best gain (biggest first), by verdict, and reverses", async () => {

@@ -216,6 +216,12 @@ export const DEFAULT_FILTERS: VerdictFilters = { verdict: "all", cost: "all", se
 
 export const isWorn = (row: Pick<EchoVerdict, "wornBy">): boolean => row.wornBy.length > 0;
 
+/** what a search reads of an echo: its own words, and the resonators the list names on it (best for, an upgrade for, worn by) */
+const searchText = (r: EchoVerdict): string => {
+  const who = new Set([...(r.best ? [r.best.characterId] : []), ...r.upgradeFor, ...r.wornBy.map((w) => w.characterId)]);
+  return `${echoName(r.echo)} ${setNames(r.set).join(" ")} ${mainLabel(r.main)} ${[...who].map(characterNames).join(" ")}`.toLowerCase();
+};
+
 export function applyFilters(rows: readonly EchoVerdict[], f: VerdictFilters): EchoVerdict[] {
   const q = f.search.trim().toLowerCase();
   return rows.filter((r) => {
@@ -227,7 +233,7 @@ export function applyFilters(rows: readonly EchoVerdict[], f: VerdictFilters): E
     if (f.owner !== "all" && r.best?.characterId !== f.owner && !r.upgradeFor.includes(f.owner)) return false;
     if (f.worn === "worn" && !isWorn(r)) return false;
     if (f.worn === "free" && isWorn(r)) return false;
-    if (q && !`${echoName(r.echo)} ${setNames(r.set).join(" ")} ${mainLabel(r.main)}`.toLowerCase().includes(q)) return false;
+    if (q && !searchText(r).includes(q)) return false;
     return true;
   });
 }

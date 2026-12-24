@@ -14,7 +14,7 @@
         :values="{ cost: String(filters.cost) }"
         v-model:open="moreOpen"
         label="Filter your echoes"
-        placeholder="Echo, set or stat"
+        placeholder="Echo, set, stat or resonator"
         :groups="costGroups"
         :extra-on="selectsOn"
         :summary="activeBesidesVerdict ? `${filtered.length} echo${filtered.length === 1 ? '' : 'es'}` : undefined"
@@ -204,7 +204,10 @@
                     {{ signedPct(o.gain, 2) }}
                     <span class="text-xs text-base-content/75">({{ o.damageGain >= 0 ? "+" : "" }}{{ compact(o.damageGain) }} per rotation)</span>
                   </span>
-                  <span v-if="Math.abs(o.erChange) > 0.05" class="w-full text-xs text-base-content/75">Energy Regen {{ o.erChange > 0 ? "+" : "" }}{{ o.erChange.toFixed(1) }}</span>
+                  <span class="flex w-full flex-wrap items-center gap-x-3 gap-y-1">
+                    <span v-if="Math.abs(o.erChange) > 0.05" class="text-xs text-base-content/75">Energy Regen {{ o.erChange > 0 ? "+" : "" }}{{ o.erChange.toFixed(1) }}</span>
+                    <button type="button" class="plus-btn ml-auto" :aria-label="`Open ${characterName(o.characterId)} in the calculator`" :data-test-echo-lab-open="o.characterId" @click="toCalculator(o.characterId)">Open in the calculator</button>
+                  </span>
                 </li>
               </ul>
             </div>
@@ -245,7 +248,9 @@
 // Hover text is native `title`, never floating-vue's v-tooltip: that directive mounts one Popper component per
 // element in a single global list, and ~9 per row made 60 rows cost ~250 ms and "Show all" (258) over a second.
 import { computed, nextTick, onMounted, ref, watch } from "vue";
+import { useRouter } from "vue-router";
 import { useToast } from "../../composables/useToast";
+import { useCharacterStore } from "../../stores/character";
 import type { BestOwnerResult, EchoVerdict, LabCharacterSummary } from "./bestOwner";
 import EchoLabEcho from "./EchoLabEcho.vue";
 import { inventoryBackLink, previousPath } from "./lastImport";
@@ -355,6 +360,13 @@ function reset(): void {
 }
 function toggle(id: string): void {
   open.value = open.value === id ? null : id;
+}
+/** the way on from an opened echo: the resonator it is for, where it can be put on */
+const router = useRouter();
+const store = useCharacterStore() as unknown as { setActiveCharacter: (key: string) => void }; // eslint-disable-line no-unused-vars -- the parameter of a method type
+function toCalculator(id: string): void {
+  store.setActiveCharacter(id);
+  void router.push("/");
 }
 function sortBy(key: VerdictSortKey): void {
   if (sortKey.value === key) sortDesc.value = !sortDesc.value;

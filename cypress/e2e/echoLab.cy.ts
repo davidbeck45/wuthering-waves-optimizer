@@ -101,6 +101,18 @@ describe("Echo Lab", () => {
     // a row opens the exact per-owner scores
     cy.get('[data-test-echo-lab-row][data-verdict="keep"]').first().click();
     cy.get("[data-test-echo-lab-detail]").should("be.visible").and("contain.text", "Scored on");
+
+    // a resonator's name finds their echoes, and an opened echo leads to the resonator it is for
+    cy.get("[data-test-echo-lab-search]").type("galbrena");
+    cy.get("[data-test-echo-lab-row]").should("have.length.at.least", 1).and("have.length.lessThan", fixture.echoes.length);
+    cy.get("[data-test-echo-lab-row]").each(($row) => expect($row.text() + [...$row.find("img")].map((i) => i.alt).join()).to.contain("Galbrena"));
+    cy.get("[data-test-echo-lab-verdicts] [data-test-filter-clear]").click();
+    cy.get("[data-test-echo-lab-detail] [data-test-echo-lab-open]").first().then(($b) => {
+      const id = $b.attr("data-test-echo-lab-open");
+      cy.wrap($b).click();
+      cy.location("pathname").should("eq", "/");
+      cy.window().should((win) => expect(JSON.parse(win.localStorage.getItem("character")!).activeCharacter).to.eq(id));
+    });
   });
 
   it("renders Tune or Feed, the re-roll advisor and the build benchmark", () => {
