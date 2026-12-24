@@ -4977,7 +4977,8 @@ Two questions the site could not answer: "what was added, and where is it?" (he 
 | `whatsNew/WhatsNewCard.vue` | `/account`'s one line, "3 new things on Tools+ since your last visit", only while something is unseen |
 | `nav/PlusNavMenu.vue` | a dot on the Tools+ icon (bar, header and rail), a count on the What's new row, and one line at the top of the open menu while something is unseen: the row itself is the last of 14, and nothing else would say what the dot is for |
 
-**What counts as new.** No account in this browser (`isNewVisitor`): nothing, so no dot. An account and no marker: the
+**What counts as new.** No account in this browser (`isNewVisitor`): nothing, so no dot, and since batch 36 that visit writes the
+marker at once: a first resonator does not make a whole day new. An account and no marker: the
 newest day only (he has used the rest for weeks). A marker: every id not in it, so an entry added later under a day
 already seen still counts. The marker is written when the **list** is shown, not when the page is reached on Your
 numbers. It is a preference: Delete your data leaves it (`STORAGE_RULES`).
@@ -7123,7 +7124,7 @@ needs is set smaller), `--plus-tap` (44px, in px on purpose: a phone that draws 
 | `TeamFaces.vue` | the faces of a team, one picture for a screen reader: `ids`, `size`, `dots` (the attribute), `rings`, `apart` |
 | `WorkFailed.vue` | work that could not be done: `what` ("The energy check"), `error`, `again-attrs`; emits `again`. The words come from `display/workFailure.ts`: what failed, one thing to do (again, or a reload when a file of the site did not arrive), the raw message behind "Details" |
 | `NextLinks.vue` | the foot of a page, "What next": `links: { title, text?, to, icon? }[]`, the icon taken from the page registry |
-| `EmptyState.vue` | `title`, `text`, `account` (a new player's three first steps, one wording and one destination: add your echoes → `/inventory`, build your first resonator → `/`, restore your backup → `/backups#restore-file`), `ways`, `compact`, `level`, slot `actions` |
+| `EmptyState.vue` | `title`, `text`, `account` (a new player's three first steps, one wording and one destination: add your echoes → `/inventory`, build your first resonator → `/?choose=resonator`, which opens the resonator picker (`shell/resonatorPicker.ts`), restore your backup → `/backups#restore-file`; with echoes in the inventory the first one is left out), `ways`, `compact`, `level`, slot `actions` |
 
 **The page's icon** comes from the registry (`shell/plusPages.ts`), by address, so `PlusPageHeader` draws the one the
 Tools+ menu shows and no page passes its own.
@@ -7235,7 +7236,9 @@ nine-theme sweep are in batch 21's lane report (`reports/a11y.md`).
   alone: the first page, a query or hash change, a stopped move, a page that placed focus itself while loading
   (/rankings' search), focus in the Ask panel or a dialog. Waits up to 2.5 s for a lazy page. Spec: `shellRouteFocus.cy.ts`.
 - **The welcome card lists `ACCOUNT_WAYS`** (`ui/EmptyState.vue`): the same three steps, words and places as every
-  empty page, each a 44 px row; `data-test-welcome-start` is the first step, `-restore` the backup step.
+  empty page, each a 44 px row; `data-test-welcome-start` is the first step, `-restore` the backup step. The build step
+  replaces the address (the card stands on that page), and `PlusShell.vue` drops the card on every arrival with
+  `?choose=resonator`.
 - The palette's backdrop button is out of the Tab cycle (`tabindex=-1 aria-hidden`); the Tools+ menu's search and What's
   new rows have a keyboard outline apart from the hover tint.
 - Not done (batch 21's list): the Ask panel as a real modal on a phone (`useModalSheet`), the page-load progress bar,
@@ -8342,7 +8345,12 @@ needs a `short`.
 - The bar steps aside on a scroll down and comes back on a scroll up. It moves by a transform, and a fixed sheet inside a moved box is placed by
   that box: the unscoped rule at the end of `PlusNavMenu.vue` takes transform and transition away while the sheet is open.
 - `shell/arriving.ts` marks `<html data-wt-arriving>` for 400 ms after a move between pages, so the bar does not slide in on each of them.
-- `accountWays()` gives the first steps for the device in the hand; `ACCOUNT_WAYS` is the list for a mouse.
+- `accountWays({ echoes, setUp })` gives the first steps for the device in the hand that this account still needs; `ACCOUNT_WAYS` is the list for a
+  mouse.
+- **Someone new** (`journeyNewPlayer.cy.ts`): `shell/resonatorPicker.ts` presses Ryan's own portrait and waits for the picker's search
+  (`[data-test-workspace-avatar]`, `[data-test-character-browser-search]`); the spec says after a sync whether both still stand. While nobody is set
+  up, `rankings/RankingsNewcomer.vue` puts the first steps over the free teams (in two places: a phone's cards, a desktop's page) and nobody is
+  called "not owned". `rileyPages/hasAccount.ts` is how those pages ask whether there is an account.
 - A phone spec that presses a header or bar button after a scroll needs `cy.scrollTo("top")` first.
 
 ### Ask without a key — `shell/plainQuestions.ts`

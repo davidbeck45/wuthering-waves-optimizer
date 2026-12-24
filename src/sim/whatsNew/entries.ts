@@ -274,6 +274,14 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
     tag: "fix",
   },
   {
+    id: "first-steps",
+    date: "2026-12-24",
+    title: "New here? Each first step goes where it says",
+    text: "Build your first resonator opens the resonator picker, My account asks for your echoes before anything else, and Team rankings says which teams are not yours yet.",
+    where: "The welcome card, or any page that is still empty",
+    tag: "better",
+  },
+  {
     id: "keyboard-keeps-place",
     date: "2026-12-24",
     title: "By keyboard, you keep your place",
