@@ -197,6 +197,7 @@ describe("Matrix plan: the running phase from the game's data", () => {
     // 4.0 is live by then, and Kuro dated its first phase a week after the update: the page says when, in the player's
     // own time (04:00 on Tuesday, December 29 on the server is that Tuesday in Chicago and in UTC too)
     cy.get("[data-test-matrix-phase-opens]").invoke("text").should("match", /^\s*Phase 1 of Nightmare's End opens Tue \d+:00 AM your time\. Its bosses, Matrix Buffs and Emergency Agent show here once it has\.\s*$/);
+    cy.get("[data-test-plus-head-intro]").invoke("text").should("match", /^\s*Nightmare's End opens Tue \d+:00 AM your time\. The teams/);
     cy.then(() => expect(asked, "requests to the feed").to.equal(0));
   });
 

@@ -46,6 +46,15 @@ export function leftOutNote(asked: string, shown: string | null, skipped: Readon
   return `${characterName(asked)} can't be shown here (${why}).${shown ? ` Showing ${characterName(shown)} instead.` : ""}`;
 }
 
+const named = (names: readonly string[]): string => (names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`);
+
+/** The line under every view: who was not compared, a reason once however many share it. */
+export function notComparedText(skipped: ReadonlyArray<{ id: string; reason: string }>): string {
+  const byReason = new Map<string, string[]>();
+  for (const s of skipped) byReason.set(s.reason, [...(byReason.get(s.reason) ?? []), characterName(s.id)]);
+  return `Not compared: ${[...byReason].map(([reason, names]) => `${named(names)} (${names.length > 1 && reason === NEEDS_FIVE_ECHOES ? "each " : ""}${reason})`).join("; ")}.`;
+}
+
 /** Said on the feed list when a set-up character was not compared for want of five echoes. "Feed" means no build the
  *  lab judged gains from the echo, and a resonator pulled today, armed and still short of echoes, is the one whose
  *  pieces land there (Lily at four echoes: her HP% Flower of Tinged Yearning 1-cost read Feed). The line under the
@@ -53,8 +62,7 @@ export function leftOutNote(asked: string, shown: string | null, skipped: Readon
 export function feedCaution(skipped: ReadonlyArray<{ id: string; reason: string }>): string | null {
   const names = skipped.filter((s) => s.reason === NEEDS_FIVE_ECHOES).map((s) => characterName(s.id));
   if (!names.length) return null;
-  const who = names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
-  return `Not counted: ${who}, who ${names.length === 1 ? "wears" : "wear"} fewer than five echoes. An echo only ${names.length === 1 ? names[0] : "one of them"} could use can be on this list, so check before you feed it.`;
+  return `Not counted: ${named(names)}, who ${names.length === 1 ? "wears" : "wear"} fewer than five echoes. An echo only ${names.length === 1 ? names[0] : "one of them"} could use can be on this list, so check before you feed it.`;
 }
 
 /** Main stats in a table cell's width. */

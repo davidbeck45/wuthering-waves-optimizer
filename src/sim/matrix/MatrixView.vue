@@ -1,7 +1,7 @@
 <template>
   <Nav cur-page="matrix" :disable-mobile-nav="true"></Nav>
   <div class="mx plus-page plus-stack" data-test-matrix>
-    <PlusPageHeader title="Matrix plan" intro="The teams that deal the most damage within everyone's Vigor.">
+    <PlusPageHeader title="Matrix plan" :intro="`${opensLine}The teams that deal the most damage within everyone's Vigor.`">
       <template v-if="hasAccount" #actions>
         <RunStatus
           :state="runState"
@@ -343,6 +343,8 @@ useDocumentTitle(
 
 /** the phase the game is running, out of the game-data feed: null until the guard is sure (useMatrixPhase) */
 const gamePhase = useMatrixPhase();
+/** when the next phase opens, first in the head (a phone shows two lines of it): the note about it stands under the plan */
+const opensLine = computed(() => (gamePhase.opens.value ? `${gamePhase.opens.value.cycle} opens ${fmtWhen(gamePhase.opens.value.atMs, gamePhase.now.value, "local", 0)} your time. ` : ""));
 const { prefs, hasAccount, check, savedAt, stale, running, progress, eta, soFar, error, compute, retry, cancel, roster, pools, plan, best, cost, worth, unbuilt, others, togglePin, toggleBan, toggleExclude, excludeUnbuilt, resetChoices, emergency, chooseEmergency } = useMatrix({
   phase: () => gamePhase.detail.value,
 });

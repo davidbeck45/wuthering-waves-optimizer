@@ -89,9 +89,7 @@
         </template>
         <EchoLabBenchmark v-else-if="tab === 'benchmark'" :result="benchmarks" :status="benchStatus" @run="(force) => lab.runBenchmarks({ force })" />
 
-        <p v-if="judged.skipped.length" class="plus-section-sub" data-test-echo-lab-skipped>
-          Not compared: <span v-for="(s, i) in judged.skipped" :key="s.id">{{ characterName(s.id) }} ({{ s.reason }}){{ i < judged.skipped.length - 1 ? ", " : "" }}</span>
-        </p>
+        <p v-if="judged.skipped.length" class="plus-section-sub" data-test-echo-lab-skipped>{{ notComparedText(judged.skipped) }}</p>
         <p v-if="blanks" class="plus-section-sub" data-test-echo-lab-blanks>
           Not counted: {{ blanks }} empty entr{{ blanks === 1 ? "y" : "ies" }} in <RouterLink to="/inventory" class="plus-link">your inventory</RouterLink>.
         </p>
@@ -143,7 +141,7 @@ import EchoLabTransducers from "./EchoLabTransducers.vue";
 import EchoLabTune from "./EchoLabTune.vue";
 import EchoLabTuneNow from "./EchoLabTuneNow.vue";
 import EchoLabVerdicts from "./EchoLabVerdicts.vue";
-import { DEFAULT_FILTERS, VERDICT_SHOWS, activeFilterCount, characterName, echoCountText, isBlank, leftOutNote, phaseLabel, showsVerdict, withoutBlanks, type VerdictFilters, type VerdictShow } from "./echoLabView";
+import { DEFAULT_FILTERS, VERDICT_SHOWS, activeFilterCount, echoCountText, isBlank, leftOutNote, notComparedText, phaseLabel, showsVerdict, withoutBlanks, type VerdictFilters, type VerdictShow } from "./echoLabView";
 import { useEchoLab } from "./useEchoLab";
 import { viewFromQuery, viewToQuery, type TransducerView } from "./transducerView";
 import { onAccountAdopted } from "../storage/crossTabSync";

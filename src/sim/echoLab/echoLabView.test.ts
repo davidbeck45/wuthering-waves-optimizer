@@ -18,6 +18,7 @@ import {
   echoName,
   leftOutNote,
   feedCaution,
+  notComparedText,
   erFloorLine,
   applyFilters,
   feedGroups,
@@ -272,6 +273,16 @@ describe("a link to a character the tab can't show", () => {
   it("has a reason for someone the pass never looked at, and no one to name when nobody is on screen", () => {
     expect(leftOutNote("Chisa", "Zani", [])).toBe("Chisa can't be shown here (no build with a weapon and five echoes). Showing Zani instead.");
     expect(leftOutNote("Chisa", null, [])).toBe("Chisa can't be shown here (no build with a weapon and five echoes).");
+  });
+});
+
+describe("who was not compared (notComparedText)", () => {
+  it("gives a reason once, however many share it", () => {
+    const five = (id: string) => ({ id, reason: NEEDS_FIVE_ECHOES });
+    expect(notComparedText([five("Lily")])).toBe("Not compared: Lily (needs five echoes to compare against).");
+    expect(notComparedText([five("Lily"), { id: "Verina", reason: "no weapon" }, five("Zhezhi"), five("Phoebe")])).toBe(
+      "Not compared: Lily, Zhezhi and Phoebe (each needs five echoes to compare against); Verina (no weapon).",
+    );
   });
 });
 

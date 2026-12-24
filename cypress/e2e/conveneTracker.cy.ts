@@ -105,7 +105,8 @@ describe("Convene tracker", () => {
       cy.title().should("eq", "My pulls — Wuthering Waves Calculator & Optimizer");
       cy.get("[data-test-convene-steps='pc']").should("contain.text", "Client.log");
       cy.get("[data-test-convene-platform='phone']").click();
-      cy.get("[data-test-convene-steps='android'] li").should("have.length", 6);
+      // the steps nobody here has tried stand behind their beta switch (ConveneImportPanel.test.ts shows them)
+      cy.get("[data-test-convene-untried]").should("have.attr", "href", "/settings?section=labs#beta-phonePulls");
       cy.get("[data-test-convene-guide-link]").should("have.attr", "href", "https://wuwatracker.com/import");
       importFromLink();
       cy.get("@gacha.all").should("have.length", 13);
