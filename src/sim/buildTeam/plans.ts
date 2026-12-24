@@ -3,6 +3,7 @@
 // CLI (rileyHeadless): the seam is passed in as `RileySource`, so this module never loads his engine itself.
 import { getCharByName } from "../../characters/characters";
 import { warningLine, wornBestOf, type MineSolve, type RileyPick, type RunLite } from "../engine/rileyRun";
+import { wornOffLines } from "../engine/wornWords";
 import { sameKit } from "../rankings/rileyNames";
 import { emptyPlan, erNeedOf, planFromCurrent, planFromPreset, planFromRiley, type MemberPlan, type PresetEcho } from "./rileyPlan";
 
@@ -31,6 +32,8 @@ export interface TeamPlans {
   rileyWarning: string | null;
   /** Riley's DPS for the team at the account today, and in his High Invest spread on the same team key */
   dpsMine: number | null;
+  /** the members `dpsMine` counts on standard echoes because they wear none, each with Energy check's sentence for it */
+  noEchoes: Array<{ characterId: string; text: string }>;
   dpsHigh: number | null;
 }
 
@@ -131,6 +134,8 @@ export async function plansForTeam(
       plans[slot] = preset.source !== "none" ? preset : options.currentEchoes ? planFromCurrent(id, options.currentEchoes(id), slot === 0) : preset;
     }
   }
+  const bare = (today?.worn.members ?? []).map((m, i) => ({ appKey: m.appKey, off: today!.worn.off[i] })).filter((m) => m.off?.some((o) => o.what === "echoes"));
+  const noEchoes = wornOffLines(bare).map((l) => ({ characterId: ids.find((id) => sameKit(id, l.appKey)) ?? l.appKey, text: l.text }));
   const warned = today?.worn.warning ?? null;
-  return { plans, riley: best, rileyNote, rileyWarning: warned ? warningLine(warned, today?.worn.warningFloor) : null, teamKeys, dpsMine: today?.worn.total ?? null, dpsHigh };
+  return { plans, riley: best, rileyNote, rileyWarning: warned ? warningLine(warned, today?.worn.warningFloor) : null, teamKeys, dpsMine: today?.worn.total ?? null, noEchoes, dpsHigh };
 }

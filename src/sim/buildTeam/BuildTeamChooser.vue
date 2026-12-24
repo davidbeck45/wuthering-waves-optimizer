@@ -35,6 +35,7 @@ import { useRouter } from "vue-router";
 import CharacterAvatar from "../display/CharacterAvatar.vue";
 import { characterDisplayName } from "../display/names";
 import { chosenTeamQuery } from "./chosenTeam";
+import { ownKeyOf } from "./teamForAccount";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const props = defineProps<{ teams: any[]; characters: Record<string, any> }>();
@@ -43,9 +44,10 @@ const picked = ref<string[]>(kept.map((id) => (props.characters?.[id]?.weapon ? 
 watch(picked, (ids) => (kept = [...ids]), { deep: true });
 const options = computed(() =>
   Object.keys(props.characters ?? {})
-    .filter((id) => props.characters[id]?.weapon)
+    // an account with both forms of a Rover offers the one it plays
+    .filter((id) => props.characters[id]?.weapon && ownKeyOf(id, props.characters) === id)
     .map((id) => ({ id, name: characterDisplayName(id) }))
     .sort((a, z) => a.name.localeCompare(z.name)),
 );
-const go = (): void => void router.push({ path: "/build-team", query: chosenTeamQuery(picked.value, props.teams) });
+const go = (): void => void router.push({ path: "/build-team", query: chosenTeamQuery(picked.value, props.teams, props.characters) });
 </script>

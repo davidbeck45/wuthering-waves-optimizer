@@ -17,10 +17,13 @@ const TEAM_ID = "btcy1";
 const TEAM_NAME = "Cartethyia + Ciaccona + Chisa (build test)";
 const RUN = { timeout: 90000 };
 
-function seed(options: { fontScale?: number; noTeam?: boolean } = {}) {
+function seed(options: { fontScale?: number; noTeam?: boolean; bare?: boolean; few?: boolean } = {}) {
   const character = JSON.parse(configOptimizer.data.character);
+  // the same five echoes owned and worn by nobody
+  if (options.bare) Object.assign(character.characters.Cartethyia, { echoes: {}, builds: undefined, activeBuildId: undefined });
   character.characters.Ciaccona = { weapon: "WoodlandAria" };
   character.characters.Chisa = { weapon: "Kumokiri", weapons: { Kumokiri: { refinement: "5" } } };
+  if (options.few) for (const id of Object.keys(character.characters)) if (id !== "Cartethyia") delete character.characters[id];
   const team = {
     id: TEAM_ID,
     name: TEAM_NAME,
@@ -181,14 +184,73 @@ describe("build my team", () => {
     });
   });
 
+  it("a resonator who wears no echoes opens on the new build with the save, no DPS is compared with standard echoes, and Undo gives the open build back after a reload", () => {
+    cy.viewport(1440, 1000);
+    cy.visit(`/build-team?team=${TEAM_ID}`, seed({ bare: true }));
+    cy.get('[data-test-build-team][data-phase="plan"]', RUN).should("exist");
+    cy.window().then((win) => {
+      const w = win as unknown as { __said: string[] };
+      w.__said = [];
+      const page = win.document.querySelector("[data-test-build-team]")!;
+      new win.MutationObserver(() => {
+        const now = [...page.querySelectorAll("[aria-live], [data-test-work-status]")].map((n) => n.textContent!.trim()).filter(Boolean).join(" | ");
+        if (now && now !== w.__said[w.__said.length - 1]) w.__said.push(now);
+      }).observe(page, { subtree: true, childList: true, characterData: true });
+    });
+    cy.get("[data-test-build-team-run]").click();
+    cy.get('[data-test-build-team][data-phase="result"]', RUN).should("exist");
+    // the end is said once, and the keyboard's place is at the result
+    cy.focused().should("have.text", "Your team's new builds");
+    cy.get("[data-test-work-status]").should("have.text", "Your team's builds are ready");
+    cy.window().then((win) => expect((win as unknown as { __said: string[] }).__said.length, "times a screen reader is told something").to.be.at.most(2));
+    cy.get("[data-test-build-team-riley-stand-in]", RUN).should("contain.text", "Today's DPS is left out. In it, ").and("contain.text", "Cartethyia wears no echoes: counted with");
+    cy.get("[data-test-build-team-riley-dps]").should("not.contain.text", "→").find(".bt-delta").should("not.exist");
+    cy.get("[data-test-build-team-make-active-bare]").should("be.checked");
+    cy.contains("label", "Make active: Cartethyia").should("be.visible");
+    cy.get("[data-test-build-team-save]").click();
+    cy.get(".confirm-dialog .modal-box").invoke("text").should("match", /new builds? of Cartethyia.* also opens? in the calculator and on Team rankings/);
+    cy.get(".confirm-dialog .modal-action .btn-primary").click();
+    cy.get("[data-test-build-team-saved]").should("contain.text", "active for Cartethyia");
+    cy.get("[data-test-build-team-make-active], [data-test-build-team-make-active-bare]").should("not.exist");
+    cy.window().then((win) => {
+      const cart = readCart(win);
+      expect(cart.builds!.find((b) => b.id === cart.activeBuildId)?.name).to.match(/^Built for /);
+      expect(cart.builds, "the build that was open is still saved").to.have.length(2);
+    });
+    cy.visit(`/build-team?team=${TEAM_ID}`, { onBeforeLoad: () => undefined });
+    cy.get("[data-test-build-team-undo]", RUN).click();
+    cy.get(".confirm-dialog .modal-box").should("contain.text", "that were open and the team's pins back");
+    cy.get(".confirm-dialog .modal-action .btn-warning").click();
+    cy.get("[data-test-build-team-undo]").should("not.exist");
+    cy.window().then((win) => {
+      expect(Object.values((readCart(win).echoes ?? {}) as Record<string, { echoId?: string }>).some((s) => s?.echoId), "wears echoes").to.eq(false);
+      expect((readCart(win).builds ?? []).some((b) => /^Built for /.test(b.name))).to.eq(false);
+    });
+  });
+
+  it("echoes and fewer than three resonators set up: one card with the way on, in both modes", () => {
+    for (const [width, height] of [[412, 915], [1440, 900]] as const) {
+      cy.viewport(width, height);
+      for (const mode of ["", "?mode=account"]) {
+        cy.visit(`/build-team${mode}`, seed({ few: true, noTeam: true }));
+        cy.get("[data-test-build-team-few]", RUN).should("contain.text", "1 of 3 resonators set up").find('[data-test-empty-way="build"]').should("be.visible");
+        cy.get('[data-test-build-team-few] [data-test-empty-way="echoes"]').should("not.exist");
+        cy.get("[data-test-build-team-no-teams], [data-test-build-team-choose], [data-test-build-account]").should("not.exist");
+        expectNoHorizontalScroll(`few set up ${width}${mode}`, width);
+      }
+    }
+  });
+
   it("cancel during the run returns to the plan with nothing written", () => {
     cy.viewport(1440, 900);
     cy.visit(`/build-team?team=${TEAM_ID}`, seed());
     cy.get('[data-test-build-team][data-phase="plan"]', RUN).should("exist");
     cy.get('[data-test-build-team-er="Cartethyia"]').clear().type("400").blur();
     cy.get("[data-test-build-team-run]").click();
+    cy.focused().should("have.attr", "data-test-build-team-cancel");
     cy.get("[data-test-build-team-cancel]").click();
     cy.get('[data-test-build-team][data-phase="plan"]').should("exist");
+    cy.focused().should("have.attr", "data-test-build-team-run");
     cy.window().then((win) => expect(readTeam(win).buildIds).to.deep.eq([null, null, null]));
   });
 

@@ -8,6 +8,7 @@ import { useCharacterStore } from "../../stores/character";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
 import { teamTitle } from "../display/teamName";
 import { characterShortName } from "../display/names";
+import { ownKeyOf } from "../buildTeam/teamForAccount";
 import { memberIdOf } from "../energy/energyCheck";
 import { useEnergyNeeds } from "../energy/useEnergyNeeds";
 import { isLastTeam, lastTeam } from "./currentTeam";
@@ -44,6 +45,10 @@ export function orderRows<T extends { id: string; dps: number | null; last: bool
   return [...rows].sort((a, b) => Number(b.last) - Number(a.last) || (b.dps ?? -1) - (a.dps ?? -1));
 }
 
+/** the members with no weapon in the calculator, by name; a Rover counts in either form, as on Energy check */
+export const unsetOf = (chars: readonly string[], characters: Record<string, { weapon?: string } | undefined> | undefined): string[] =>
+  chars.filter((c) => !characters?.[ownKeyOf(c, characters)]?.weapon).map(characterShortName);
+
 export function useTeamRows(options: { keep?: (team: SavedTeam) => boolean; ready?: () => boolean } = {}): { rows: ComputedRef<TeamRowEntry[]> } {
   const store = useTeamRotationsStore() as unknown as { teams?: SavedTeam[] };
   const characters = useCharacterStore() as unknown as { characters?: Record<string, { weapon?: string } | undefined> };
@@ -68,7 +73,7 @@ export function useTeamRows(options: { keep?: (team: SavedTeam) => boolean; read
           dps: view?.energy?.total ?? null,
           settled: !!view?.state && view.state.status !== "loading",
           last: isLastTeam(last, t),
-          unset: chars.filter((c) => !characters.characters?.[c]?.weapon).map(characterShortName),
+          unset: unsetOf(chars, characters.characters),
           team: t,
         };
       });

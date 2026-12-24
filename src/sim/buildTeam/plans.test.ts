@@ -66,6 +66,15 @@ describe("wuwa_calc's pick reaches a Rover in the form the account plays", () =>
   });
 });
 
+describe("a member the DPS of today counts on standard echoes", () => {
+  it("is named, in Energy check's words, so nothing is compared with a figure nobody has (journey day-05)", async () => {
+    const bare: RileySource = { ...riley, wornOf: async (...a: Parameters<typeof wornAsSolved>) => (await wornAsSolved(...a)).map((s: any) => ({ ...s, worn: { ...s.worn, off: [[], [], [{ what: "echoes", worn: "no echoes", counted: "Windward Pilgrimage" }]] } })) } as RileySource;
+    const out = await plansForTeam(["Cartethyia", "RoverAeroMale", "Suisui"], bare, { high: false });
+    expect(out.noEchoes).toEqual([{ characterId: "Cartethyia", text: expect.stringMatching(/^Cartethyia wears no echoes: counted with Windward Pilgrimage/) }]);
+    expect((await plansForTeam(["Cartethyia", "RoverAeroMale", "Suisui"], riley, { high: false })).noEchoes).toEqual([]);
+  });
+});
+
 describe("one Energy Regen need for one team", () => {
   const plan = { characterId: "Chisa", erNeed: 115, erSetBy: "loop" } as unknown as MemberPlan;
   it("asks for the higher of the plan's gear and the gear worn, so it says what Energy check says", () => {

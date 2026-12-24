@@ -2,12 +2,14 @@
 //
 // Each member gets a NEW build (never an existing one overwritten), named for the team — "Built for Mornye + Lynae",
 // which resolveTeam.ts's by-name rule also reads — and the saved team pins it per slot through upstream's own
-// `setTeamCharacterBuild` (`team.buildIds`). The active build stays as it was unless the player asks ("Also make
-// active": upstream's `equipBuild`, which commits the live build first and re-syncs the `equipped` map). Echoes are
+// `setTeamCharacterBuild` (`team.buildIds`). The active build stays as it was unless "Make active" is on for that member
+// (it starts on for one whose open build wears no echoes, `freeToOpen`: Team rankings, the calculator and My account
+// read the active build and went on saying "no build" after the save): upstream's `equipBuild`, which commits the live
+// build first and re-syncs the `equipped` map. Echoes are
 // never taken off anyone: a pinned build points at inventory echoes, which upstream lets several builds share.
 //
 // Undo (`wtplus:buildTeam:undo:v1`, the last apply only): the created build ids, the team's previous pins and, for
-// members switched to their new build, their whole record and `equipped` entries as they were. Each character is decided
+// members switched to their new build (one by one: `MakeActive`), their whole record and `equipped` entries as they were. Each character is decided
 // on its own (`undoFates`): one nothing touched since goes back verbatim, one changed since keeps what is in use, and
 // the page says which before and after. A pin only goes back to a build that still exists.
 //
@@ -16,6 +18,8 @@
 import { cyrb53, stableStringify } from "../myRankings/rankingCache";
 import { characterDisplayName } from "../display/names";
 import { randomString } from "../../utils/strings";
+import { contentHash } from "../syncNotice/teamOrigin";
+import { teamForAccount } from "./teamForAccount";
 import { beforeIncarnationHeavy, incarnationHeavyInRecord } from "../storage/incarnationHeavy";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -84,9 +88,64 @@ export interface ApplyMember {
 export interface ApplyRequest {
   team: { id: string | null; name: string; characterIds: Array<string | null> };
   members: ApplyMember[];
-  /** also switch each member to the new build (default false) */
-  makeActive?: boolean;
+  /** also switch members to their new build: all of them, or the ones named (default: nobody) */
+  makeActive?: MakeActive;
   now?: number;
+}
+
+/** Whose new build becomes the active one with the save: everyone's, nobody's, or these resonators'. */
+export type MakeActive = boolean | readonly string[];
+export const opensOn = (makeActive: MakeActive | undefined, characterId: string): boolean => (typeof makeActive === "object" ? makeActive.includes(characterId) : makeActive === true);
+
+/** Who can open on the new build with nothing to lose: the build open in the calculator wears no echo, and the new one
+ *  wears none that somebody else's open build wears. */
+export function freeToOpen(members: ReadonlyArray<{ characterId: string; draft: unknown; after: { picks: ReadonlyArray<{ wornBy: readonly string[] }> } | null }>, characters: Record<string, any>): string[] {
+  const bare = (id: string): boolean => !Object.values((characters?.[id]?.echoes ?? {}) as Record<string, any>).some((s) => s?.echoId || s?.echo);
+  return members.filter((m) => m.draft && bare(m.characterId) && (m.after?.picks ?? []).every((p) => p.wornBy.every((w) => w === m.characterId))).map((m) => m.characterId);
+}
+
+/** A saved team that named the other form of the account's Rover, as it was: the pin only holds in a slot that names
+ *  the resonator the build belongs to, so the save writes the account's form there, as Sync my teams does. */
+export interface RekeyedTeam {
+  teamId: string;
+  slot: number;
+  buildId: string;
+  before: TeamFields;
+  after: TeamFields;
+}
+const TEAM_FIELDS = ["characterIds", "handoffs", "generatedAs"] as const;
+type TeamFields = Partial<Record<(typeof TEAM_FIELDS)[number], any>>;
+const fieldsOf = (team: any): TeamFields => Object.fromEntries(TEAM_FIELDS.filter((k) => team?.[k] !== undefined).map((k) => [k, clone(team[k])]));
+function setFields(team: any, fields: TeamFields): void {
+  for (const k of TEAM_FIELDS) {
+    if (fields[k] === undefined) delete team[k];
+    else team[k] = clone(fields[k]);
+  }
+}
+
+/** Pins a new build in its slot of a saved team, the slot under the key the account plays (`rekeyed` keeps how it was). */
+export function pinBuild(stores: BuildTeamStores, teamId: string, slot: number, characterId: string, buildId: string, rekeyed: RekeyedTeam[]): void {
+  const team = stores.team.teams.find((t) => t.id === teamId);
+  if (team && team.characterIds?.[slot] !== characterId) {
+    const own = teamForAccount({ characterIds: team.characterIds, handoffs: team.handoffs }, stores.character.characters);
+    if (own.characterIds?.[slot] === characterId) {
+      const before = fieldsOf(team);
+      const unedited = team.generatedAs && team.generatedAs === contentHash(team);
+      setFields(team, { ...before, characterIds: own.characterIds, handoffs: own.handoffs });
+      if (unedited) team.generatedAs = contentHash(team); // the same three: no edit of the player's
+      rekeyed.push({ teamId, slot, buildId, before, after: fieldsOf(team) });
+    }
+  }
+  stores.team.setTeamCharacterBuild(teamId, slot, buildId);
+}
+
+/** Undo: the teams `pinBuild` wrote another form into, back as they were, where nothing changed them since and the
+ *  build they were written for is gone. */
+export function undoRekeyed(stores: BuildTeamStores, rekeyed: readonly RekeyedTeam[] | undefined): void {
+  for (const r of [...(rekeyed ?? [])].reverse()) {
+    const team = stores.team.teams.find((t) => t.id === r.teamId);
+    if (team && fp(fieldsOf(team)) === fp(r.after) && team.buildIds?.[r.slot] !== r.buildId) setFields(team, r.before);
+  }
 }
 
 export interface UndoRecord {
@@ -103,6 +162,8 @@ export interface UndoRecord {
   activated: Array<{ characterId: string; record: Record<string, any> }>;
   /** with "also make active": upstream's `equipped` / `equippedPresets` maps as they were (equipBuild rewrites them) */
   inventory: { equipped: Record<string, Record<string, number>>; equippedPresets: Record<string, string> } | null;
+  /** the saved team, when its slot named the other form of the account's Rover (`pinBuild`) */
+  rekeyed?: RekeyedTeam[];
   /** fingerprints of the touched records (rotations apart, `rotationsKey`) and the team's pins right after the apply */
   after: Record<string, string>;
 }
@@ -208,7 +269,7 @@ export const accountFingerprint = (stores: BuildTeamStores): string => fp({ c: s
 /** Everything a save can touch, as it is before its first write. */
 export interface WriteSnapshot {
   records: Array<{ characterId: string; record: Record<string, any> | undefined }>;
-  teams: Array<{ teamId: string; buildIds: Array<string | null> | undefined }>;
+  teams: Array<{ teamId: string; buildIds: Array<string | null> | undefined; fields: TeamFields }>;
   equipped: Record<string, Record<string, number>>;
   equippedPresets: Record<string, string>;
 }
@@ -216,7 +277,10 @@ export interface WriteSnapshot {
 export function snapshotForWrite(stores: BuildTeamStores, characterIds: readonly string[], teamIds: readonly string[]): WriteSnapshot {
   return {
     records: [...new Set(characterIds)].map((characterId) => ({ characterId, record: clone(stores.character.characters[characterId]) })),
-    teams: [...new Set(teamIds)].map((teamId) => ({ teamId, buildIds: clone(stores.team.teams.find((t) => t.id === teamId)?.buildIds) })),
+    teams: [...new Set(teamIds)].map((teamId) => {
+      const team = stores.team.teams.find((t) => t.id === teamId);
+      return { teamId, buildIds: clone(team?.buildIds), fields: fieldsOf(team) };
+    }),
     equipped: clone(stores.inventory.equipped ?? {}),
     equippedPresets: clone(stores.inventory.equippedPresets ?? {}),
   };
@@ -228,9 +292,10 @@ export function rollbackWrites(stores: BuildTeamStores, snapshot: WriteSnapshot)
     if (record === undefined) delete stores.character.characters[characterId];
     else stores.character.characters[characterId] = record;
   }
-  for (const { teamId, buildIds } of snapshot.teams) {
+  for (const { teamId, buildIds, fields } of snapshot.teams) {
     const team = stores.team.teams.find((t) => t.id === teamId);
     if (!team) continue;
+    setFields(team, fields);
     if (buildIds === undefined) delete team.buildIds;
     else team.buildIds = buildIds;
   }
@@ -320,16 +385,17 @@ export function applyBuildTeam(stores: BuildTeamStores, request: ApplyRequest): 
   const created: UndoRecord["created"] = [];
   const synthesized: string[] = [];
   const activated: UndoRecord["activated"] = [];
+  const rekeyed: RekeyedTeam[] = [];
 
   // snapshots first, before any write
   const rotationsBefore: Record<string, string> = {};
   for (const m of request.members) {
     const record = stores.character.characters[m.characterId];
     if (!Array.isArray(record?.builds) || record.builds.length === 0) synthesized.push(m.characterId);
-    if (request.makeActive) activated.push({ characterId: m.characterId, record: clone(record ?? {}) });
+    if (opensOn(request.makeActive, m.characterId)) activated.push({ characterId: m.characterId, record: clone(record ?? {}) });
     rotationsBefore[m.characterId] = rotationsBeforeOf(record);
   }
-  const inventory = request.makeActive ? { equipped: clone(stores.inventory.equipped ?? {}), equippedPresets: clone(stores.inventory.equippedPresets ?? {}) } : null;
+  const inventory = activated.length ? { equipped: clone(stores.inventory.equipped ?? {}), equippedPresets: clone(stores.inventory.equippedPresets ?? {}) } : null;
   const before = snapshotForWrite(stores, request.members.map((m) => m.characterId), team ? [team.id] : []);
 
   try {
@@ -340,8 +406,8 @@ export function applyBuildTeam(stores: BuildTeamStores, request: ApplyRequest): 
       const build = { id: randomString(12), name, createdAt: now, updatedAt: now, ...clone(m.draft) };
       record.builds.push(build);
       created.push({ characterId: m.characterId, buildId: build.id, name, slot: m.slot });
-      if (team) stores.team.setTeamCharacterBuild(team.id, m.slot, build.id);
-      if (request.makeActive) stores.character.equipBuild(m.characterId, build.id);
+      if (team) pinBuild(stores, team.id, m.slot, m.characterId, build.id, rekeyed);
+      if (opensOn(request.makeActive, m.characterId)) stores.character.equipBuild(m.characterId, build.id);
     }
   } catch (e) {
     rollbackWrites(stores, before);
@@ -350,7 +416,7 @@ export function applyBuildTeam(stores: BuildTeamStores, request: ApplyRequest): 
 
   const after: Record<string, string> = { team: teamFp(stores, teamId), inventory: inventory ? invFp(stores) : "" };
   for (const m of request.members) Object.assign(after, afterEntries(m.characterId, stores.character.characters[m.characterId], rotationsBefore[m.characterId]!));
-  const undo: UndoRecord = { v: 1, at: now, teamId, teamName: request.team.name, created, previousBuildIds, synthesized, activated, inventory, after };
+  const undo: UndoRecord = { v: 1, at: now, teamId, teamName: request.team.name, created, previousBuildIds, synthesized, activated, inventory, ...(rekeyed.length ? { rekeyed } : {}), after };
   const stored = saveUndo(undo);
   return { undo, created, activated: activated.map((a) => a.characterId), undoInMemoryOnly: !stored };
 }
@@ -378,6 +444,7 @@ export function undoBuildTeam(stores: BuildTeamStores, undo: UndoRecord): UndoOu
 
   if (exact) {
     if (team && undo.previousBuildIds) undo.previousBuildIds.forEach((_, slot) => stores.team.setTeamCharacterBuild(team.id, slot, previousPin(slot)));
+    undoRekeyed(stores, undo.rekeyed);
     clearUndo(undo);
     return { kind: "exact", removed, kept, pinsRestored: !!team, clashes };
   }
@@ -391,6 +458,7 @@ export function undoBuildTeam(stores: BuildTeamStores, undo: UndoRecord): UndoOu
       }
     }
   }
+  undoRekeyed(stores, undo.rekeyed);
   clearUndo(undo);
   return { kind: "partial", removed, kept, pinsRestored, clashes };
 }

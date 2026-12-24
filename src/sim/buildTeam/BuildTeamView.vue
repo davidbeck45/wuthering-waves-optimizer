@@ -24,17 +24,21 @@
       </template>
     </PlusPageHeader>
 
+    <WorkStatus v-if="mode === 'team'" :busy="phase === 'running'" busy-text="Building your team" :done-text="phase === 'result' ? 'Your team\'s builds are ready' : phase === 'plan' ? 'Building stopped' : ''" />
+
     <!-- nothing to build from: the echoes come first, in both modes (batch 21 teamtools-08) -->
     <EmptyState
       v-if="noEchoes && (mode === 'account' || phase === 'pick')"
       title="Import your echoes first"
-      text="Build my team re-gears a team from the echoes you own, and this browser has none yet. Then pick a team below."
+      :text="`Build my team re-gears ${mode === 'account' ? 'your teams' : 'a team'} from the echoes you own, and this browser has none yet.`"
       account
       compact
       class="mb-4"
       data-test-build-team-no-echoes
     />
-    <BuildAccountPanel v-if="mode === 'account'" />
+    <!-- echoes, and fewer than three to give them to: the way on, not three lists with nothing in them -->
+    <EmptyState v-else-if="few && (mode === 'account' || phase === 'pick')" :title="setUpTitle" text="A team needs three resonators with a weapon in the calculator. They may be without echoes: this page picks those." :ways="setUpWays" compact class="mb-4" data-test-build-team-few />
+    <BuildAccountPanel v-if="mode === 'account' && !noEchoes && !few" />
 
     <Notice v-if="mode === 'team' && error && phase !== 'error'" tone="warn" :summary="error" role="alert" class="mb-4" data-test-build-team-error />
     <div v-if="mode === 'team' && only && team && phase !== 'pick'" role="status" class="bt-only" data-test-build-team-only>
@@ -45,8 +49,8 @@
     </div>
 
     <div v-if="mode === 'team' && phase === 'pick'" class="plus-stack">
-      <BuildTeamPicker />
-      <BuildTeamChooser v-if="!noEchoes" :teams="teamStore.teams" :characters="characterStore.characters" />
+      <BuildTeamPicker v-if="teamStore.teams.length || !(noEchoes || few)" />
+      <BuildTeamChooser v-if="!noEchoes && !few" :teams="teamStore.teams" :characters="characterStore.characters" />
     </div>
 
     <template v-else-if="mode === 'team' && team">
@@ -101,7 +105,7 @@
         </section>
 
         <div ref="actionsBar" class="bt-actions wt-plus-bar">
-          <button type="button" class="plus-btn plus-btn--primary bt-actions__run" :disabled="!runnable" data-test-build-team-run @click="build">
+          <button ref="runButton" type="button" class="plus-btn plus-btn--primary bt-actions__run" :disabled="!runnable" data-test-build-team-run @click="build">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-5" aria-hidden="true"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z" stroke-linejoin="round" /></svg>
             Build from my echoes
           </button>
@@ -110,10 +114,10 @@
       </template>
 
       <!-- step 2: running -->
-      <section v-else-if="phase === 'running'" class="bt-card bt-run" aria-live="polite" data-test-build-team-running>
+      <section v-else-if="phase === 'running'" class="bt-card bt-run" data-test-build-team-running>
         <div class="bt-section-head">
           <h2 class="bt-h2">Building…</h2>
-          <button type="button" class="plus-btn" data-test-build-team-cancel @click="cancel">Cancel</button>
+          <button ref="cancelButton" type="button" class="plus-btn" data-test-build-team-cancel @click="cancel">Cancel</button>
         </div>
         <ul class="bt-run__list">
           <li v-for="slot in prioritySlots" :key="slot" class="bt-run__row" :data-test-build-team-progress="team.characterIds[slot]">
@@ -134,6 +138,7 @@
       <!-- step 3: result -->
       <template v-else-if="phase === 'result' && result">
         <section class="bt-summary" data-test-build-team-summary>
+          <h2 ref="resultHead" tabindex="-1" class="sr-only">Your team's new builds</h2>
           <div v-if="result.team" class="bt-kpi" :aria-busy="teamFigureBusy" data-test-build-team-team-total>
             <span class="bt-kpi__k">Team rotation</span>
             <span class="bt-kpi__v tabular-nums" :class="{ 'opacity-50': teamFigureBusy }">{{ compactNum(result.team.before) }} → {{ compactNum(teamFigure?.after) }}</span>
@@ -148,11 +153,13 @@
           </div>
           <div v-if="plans?.dpsMine" class="bt-kpi" data-test-build-team-riley-dps>
             <span class="bt-kpi__k">wuwa_calc at your account</span>
+            <!-- a member who gets echoes here and wears none today: the DPS from before counts standard ones, nobody's figure -->
             <span class="bt-kpi__v tabular-nums">
-              {{ compactNum(plans.dpsMine) }} → <template v-if="rileyAfter != null">{{ compactNum(rileyAfter) }}</template><span v-else-if="rileyAfterBusy" class="loading loading-dots loading-xs align-middle"></span><template v-else>—</template>
+              <template v-if="!standIns.length">{{ compactNum(plans.dpsMine) }} → </template><template v-if="rileyAfter != null">{{ compactNum(rileyAfter) }}</template><span v-else-if="rileyAfterBusy" class="loading loading-dots loading-xs align-middle"></span><template v-else>—</template>
             </span>
-            <span v-if="rileyAfter != null" class="bt-delta" :class="`bt-delta--${deltaTone(plans.dpsMine, rileyAfter)}`">{{ deltaText(plans.dpsMine, rileyAfter) }}</span>
+            <span v-if="rileyAfter != null && !standIns.length" class="bt-delta" :class="`bt-delta--${deltaTone(plans.dpsMine, rileyAfter)}`">{{ deltaText(plans.dpsMine, rileyAfter) }}</span>
             <span class="bt-kpi__s">team DPS with the ticked builds</span>
+            <span v-if="standIns.length" class="bt-kpi__s" data-test-build-team-riley-stand-in>Today's DPS is left out. In it, {{ standIns.join(" ") }}</span>
           </div>
           <div v-if="plans?.dpsHigh" class="bt-kpi" data-test-build-team-high>
             <span class="bt-kpi__k">Gap to High Invest</span>
@@ -194,9 +201,14 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="size-4 shrink-0" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z" stroke-linecap="round" stroke-linejoin="round" /></svg>
             <span>{{ conflictText(conflicts) }}</span>
           </p>
-          <label class="bt-savebar__active" title="Switch each saved member to the new build everywhere (the build they wear now stays saved)">
+          <!-- gone after the save: they had their say, and two switched-off rows took a fifth of a small phone -->
+          <label v-if="savingBare.length && !applied" class="bt-savebar__active" title="Open the new build in the calculator and on Team rankings too: no echoes are worn there today, so there is nothing to lose">
+            <input v-model="makeBareActive" type="checkbox" class="checkbox checkbox-sm" data-test-build-team-make-active-bare />
+            <span>{{ activeLabels.bare }}</span>
+          </label>
+          <label v-if="!applied && (savingRest.length || !savingBare.length)" class="bt-savebar__active" title="Switch to the new build everywhere (the build worn now stays saved)">
             <input v-model="makeActive" type="checkbox" class="checkbox checkbox-sm" data-test-build-team-make-active />
-            <span>Also make active</span>
+            <span>{{ activeLabels.rest }}</span>
           </label>
           <button type="button" class="plus-btn" data-test-build-team-rebuild @click="backToPlan">Change plan</button>
           <button type="button" class="plus-btn plus-btn--primary bt-savebar__save" :disabled="!toSave.length || !!applied" data-test-build-team-save @click="onSave">
@@ -232,7 +244,8 @@ import BuildTeamPlanCard from "./BuildTeamPlanCard.vue";
 import BuildTeamResultCard from "./BuildTeamResultCard.vue";
 import BuildTeamSwitch from "./BuildTeamSwitch.vue";
 import PlusPageHeader from "../ui/PlusPageHeader.vue";
-import EmptyState from "../ui/EmptyState.vue";
+import EmptyState, { ACCOUNT_WAYS } from "../ui/EmptyState.vue";
+import WorkStatus from "../display/WorkStatus.vue";
 import Fold from "../ui/Fold.vue";
 import Notice from "../ui/Notice.vue";
 import { OWN_ENGINE, TRY_AGAIN } from "../display/terms";
@@ -240,8 +253,10 @@ import TeamBar from "../teamLinks/TeamBar.vue";
 import { lastTeam, startOnLastTeam } from "../teamLinks/currentTeam";
 import { buildTeamLinkOf } from "../teamLinks/teamLinks";
 import { memberAfter, menuErPercent, teamSlotRotation } from "./buildTeam";
+import { useRunFocus } from "./runFocus";
+import { ownKeyOf } from "./teamForAccount";
 import { buildNameFor, saveFailedText, UNDO_CHANGED_TEXT, UndoRefused } from "./apply";
-import { compactNum, conflictText, deltaText, deltaTone, fmtInt, runSummary, teamChangeNote, teamTickNote, undoConfirm, undoDoneText } from "./buildTeamView";
+import { compactNum, conflictText, deltaText, deltaTone, fmtInt, makeActiveLabels, openBuildsText, runSummary, teamChangeNote, teamTickNote, openBefore, undoConfirm, undoDoneText } from "./buildTeamView";
 import { TEAM_CHANGED_TEXT, useBuildTeam, type MemberProgress } from "./useBuildTeam";
 import { onAccountAdopted } from "../storage/crossTabSync";
 import { usePlusBar } from "../shell/plusBar";
@@ -275,10 +290,9 @@ const teamStore = useTeamRotationsStore();
 const { confirm } = useConfirm();
 const { showToast } = useToast();
 const bt = useBuildTeam();
-const { phase, error, team, plans, order, erFloors, options, progress, result, reviewMembers, teamFigure, teamFigureBusy, rileyAfter, rileyAfterBusy, rankedFigure, saveSlots, saveWhy, applied, undoLive, wornOutsideCount, toSave, conflicts } = bt;
+const { phase, error, team, plans, order, erFloors, options, progress, result, reviewMembers, teamFigure, teamFigureBusy, rileyAfter, rileyAfterBusy, rankedFigure, saveSlots, saveWhy, applied, undoLive, wornOutsideCount, toSave, conflicts, makeBareActive, makeActive, savingBare, savingRest, opening } = bt;
 const { move, run, cancel, only } = bt;
 
-const makeActive = ref(false);
 const shown = ref(0);
 const currentEr = ref<Array<number | null>>([]);
 
@@ -287,7 +301,7 @@ const optionsNote = computed(() => `${[options.useSets, options.useMainStats, op
 const savedText = computed(() => {
   const a = applied.value;
   if (!a || !team.value) return "";
-  const where = [team.value.id ? `pinned in “${teamTitle(team.value.name, memberIds.value)}”` : "", a.activated.length ? "made active" : ""].filter(Boolean).join(" and ");
+  const where = [team.value.id ? `pinned in “${teamTitle(team.value.name, memberIds.value)}”` : "", a.activated.length ? `active for ${a.activated.map(shortName).join(" and ")}` : ""].filter(Boolean).join(" and ");
   return `${where ? `Now ${where}.` : ""}${a.undoInMemoryOnly ? " Undo lasts until you leave this page: this browser would not store it." : ""}`.trim();
 });
 
@@ -330,6 +344,11 @@ function barValue(slot: number): number {
 
 /** the inventory holds no echo: nothing for either mode to build with */
 const noEchoes = computed(() => !(inventoryStore.echoes?.length ?? 0));
+/** resonators with a weapon: what a team is made of */
+const setUpCount = computed(() => Object.values((characterStore.characters ?? {}) as Record<string, { weapon?: string } | undefined>).filter((c) => c?.weapon).length);
+const setUpTitle = computed(() => (setUpCount.value ? `${setUpCount.value} of 3 resonators set up` : "No resonator set up yet"));
+const few = computed(() => setUpCount.value < 3);
+const setUpWays = computed(() => ACCOUNT_WAYS.filter((w) => w.id !== "echoes").map((w) => (w.id === "build" && setUpCount.value ? { ...w, title: "Set up another resonator" } : w)));
 const tickNote = computed(() => (result.value ? teamTickNote(result.value, saveSlots.value, saveWhy.value, teamFigure.value?.after ?? null) : null));
 /** same echoes and a set bonus switched on, or new echoes plus a buff: said before the figure, and on the Save button */
 const changeNote = computed(() =>
@@ -338,6 +357,9 @@ const changeNote = computed(() =>
 const switchDeltas = computed(() =>
   reviewMembers.value.map((m) => (m?.after && m.before ? { text: deltaText(m.before.value, memberAfter(m)), tone: deltaTone(m.before.value, memberAfter(m)) } : { text: m?.status === "ok" ? "" : "—", tone: "flat" })),
 );
+/** re-geared members whose DPS "from before" stood on standard echoes, in Energy check's words */
+const standIns = computed(() => (plans.value?.noEchoes ?? []).filter((n) => toSave.value.some((m) => m.characterId === n.characterId)).map((n) => n.text));
+const activeLabels = computed(() => makeActiveLabels(savingBare.value, savingRest.value));
 const highGap = computed(() => {
   const high = plans.value?.dpsHigh;
   const after = rileyAfter.value ?? plans.value?.dpsMine;
@@ -358,7 +380,7 @@ async function loadFromRoute(): Promise<void> {
   // opened without a team: the one last looked at (teamLinks/currentTeam.ts)
   // not where nothing could be built for it: the first steps and the list of teams answer there
   const last = noEchoes.value ? null : lastTeam(teamStore.teams);
-  const buildable = last?.chars.some((id) => characterStore.characters?.[id]?.weapon) ? last : null;
+  const buildable = last?.chars.some((id) => characterStore.characters?.[ownKeyOf(id, characterStore.characters)]?.weapon) ? last : null;
   if (!teamId && !members.length && startOnLastTeam(route, router, buildable, (t) => buildTeamLinkOf(t.chars, { savedTeamId: t.saved }))) return;
   // /account's "Check my echoes" row: re-gear that member alone, teammates keeping their echoes
   const onlyId = typeof q.only === "string" ? q.only : null;
@@ -384,8 +406,17 @@ function retry(): void {
 
 /** Build: on a team another tab changed since it was read, the page reads it again first and says so (2026-11-08 hunt
  *  H1: a run on the old members pinned one character's build in another's slot). */
+const runButton = ref<HTMLElement | null>(null);
+const cancelButton = ref<HTMLElement | null>(null);
+const resultHead = ref<HTMLElement | null>(null);
+const { moveToRun } = useRunFocus(phase, { busy: (p) => p === "running", back: "plan" }, { run: runButton, cancel: cancelButton, result: resultHead });
 async function build(): Promise<void> {
-  if (bt.planIsCurrent()) return run();
+  if (bt.planIsCurrent()) {
+    const pressed = runButton.value === document.activeElement;
+    const done = run();
+    if (pressed) void moveToRun();
+    return done;
+  }
   await readTeamAgain();
 }
 async function readTeamAgain(): Promise<void> {
@@ -407,20 +438,18 @@ async function onSave(): Promise<void> {
   const items = toSave.value.map((m) => {
     const existing = (characterStore.characters?.[m.characterId]?.builds ?? []).map((b: { name?: string }) => String(b.name ?? ""));
     const name = buildNameFor(m.characterId, team.value!.characterIds, existing);
-    return `${shortName(m.characterId)}: new build “${name}”${team.value!.id ? `, pinned in slot ${m.slot + 1}` : ""}${makeActive.value ? ", made active" : ""}`;
+    return `${shortName(m.characterId)}: new build “${name}”${team.value!.id ? `, pinned in slot ${m.slot + 1}` : ""}${opening.value.includes(m.characterId) ? ", made active" : ""}`;
   });
   // echoes a new build takes from a teammate whose build here stays: named, so the save is a choice, not a surprise
   for (const c of conflicts.value) items.push(`${c.echo}: also stays in ${characterDisplayName(c.teammate)}'s build in this team (${characterDisplayName(c.characterId)}'s new build wears it)`);
   const ok = await confirm(
-    makeActive.value
-      ? "These builds become each member's active build everywhere. The builds they wear now stay saved."
-      : "New builds only: every member's active build stays as it is, and no echo is taken off anyone.",
-    { title: `Save ${toSave.value.length} team build${toSave.value.length === 1 ? "" : "s"}?`, items, confirmLabel: "Save", variant: makeActive.value ? "warning" : "primary" },
+    openBuildsText(toSave.value.map((m) => m.characterId), opening.value, savingBare.value),
+    { title: `Save ${toSave.value.length} team build${toSave.value.length === 1 ? "" : "s"}?`, items, confirmLabel: "Save", variant: opening.value.some((id) => savingRest.value.includes(id)) ? "warning" : "primary" },
   );
   if (!ok) return;
   try {
-    const out = await bt.save(makeActive.value);
-    if (out) showToast(`Saved ${out.created.length} build${out.created.length === 1 ? "" : "s"} for ${team.value?.name}. Undo is on this page.`, "success", 6000);
+    const out = await bt.save();
+    if (out) showToast(`Saved ${out.created.length} build${out.created.length === 1 ? "" : "s"} for ${teamTitle(team.value?.name, memberIds.value)}. Undo is on this page.`, "success", 6000);
   } catch (e) {
     showToast(saveFailedText(e), "error", 10000);
     if (!result.value) void loadFromRoute(); // the review went with the account it was planned on
@@ -430,7 +459,7 @@ async function onSave(): Promise<void> {
 async function onUndo(): Promise<void> {
   const fates = bt.undoPreview();
   const rec = bt.undoRecord.value; // the record the words describe: the last save's, another tab's included
-  const words = undoConfirm(fates, (n) => `${n} build${n === 1 ? "" : "s"} saved for “${teamTitle(rec?.teamName)}”`, "put the team's pins back");
+  const words = undoConfirm(fates, (n) => `${n} build${n === 1 ? "" : "s"} saved for “${teamTitle(rec?.teamName)}”`, `put ${rec?.activated.length ? `${openBefore(rec.activated.length)} and ` : ""}the team's pins back`);
   const ok = await confirm(rec ? words.message : "Undo the last build?", {
     title: "Undo last build",
     items: rec ? words.items : undefined,

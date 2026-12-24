@@ -78,8 +78,8 @@ const inlineRun = (floor: number): string => `(async () => {
 function buildOutOfReach(options: { phone?: boolean } = {}): void {
   cy.get('[data-test-build-team][data-phase="plan"]', RUN).should("exist");
   if (options.phone) cy.get('[data-test-build-team-switch="Cartethyia"]').click();
-  // "you have" lands a moment after the plan, and that re-render puts a half-typed floor back to the plan's number
-  cy.get('[data-test-build-team-plan="Cartethyia"]', RUN).should("contain.text", "you have");
+  // "has" lands a moment after the plan, and that re-render puts a half-typed floor back to the plan's number
+  cy.get('[data-test-build-team-plan="Cartethyia"]', RUN).should("contain.text", "· has");
   const floor = '[data-test-build-team-er="Cartethyia"]';
   cy.get(floor).should("be.visible");
   cy.get(floor).clear();

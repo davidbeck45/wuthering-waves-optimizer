@@ -62,6 +62,22 @@ describe("Whole account's review and save", () => {
     useTeamRotationsStore().teams = [{ id: "t1", name: "Team", characterIds: ["A", "B", null], buildIds: [null, null, null], actions: [] }];
   });
 
+  it("opens the plan for those without echoes, keeps the build the others have open, and Undo gives both back", async () => {
+    useCharacterStore().characters.B.echoes = { 0: { echoId: "e1" } };
+    const before = JSON.stringify([useCharacterStore().characters, useTeamRotationsStore().teams]);
+    const ba = await page();
+    await review(ba);
+    expect([ba.savingBare.value, ba.savingRest.value, ba.opening.value]).toEqual([["A"], ["B"], ["A"]]);
+    // its box off keeps the box: who it is for does not change with the tick
+    ba.makeBareActive.value = false;
+    expect([ba.savingBare.value, ba.opening.value]).toEqual([["A"], []]);
+    ba.makeBareActive.value = true;
+    expect((await ba.save())!.activated).toEqual(["A"]);
+    expect([useCharacterStore().characters.A.weapon, useCharacterStore().characters.B.weapon]).toEqual(["w-A", "old-B"]);
+    ba.undo();
+    expect(JSON.stringify([useCharacterStore().characters, useTeamRotationsStore().teams])).toBe(before);
+  });
+
   it("Undo on a review planned after the undone save drops the review and reads the teams again", async () => {
     const ba = await page();
     await review(ba);
@@ -299,6 +315,18 @@ describe("Whole account's review and save", () => {
       expect(vi.mocked(buildAccount)).toHaveBeenCalledTimes(1);
       await back.save(); // and it saves: it stands for this account
       expect(back.applied.value).not.toBeNull();
+    });
+
+    it("comes back with the boxes as they were left", async () => {
+      const first = await page();
+      await review(first);
+      first.makeBareActive.value = false;
+      const back = await page();
+      expect(back.phase.value).toBe("result");
+      expect(back.makeBareActive.value).toBe(false);
+      expect(back.opening.value).toEqual([]);
+      back.makeBareActive.value = true;
+      expect((await page()).makeBareActive.value).toBe(true); // the page on screen now is the one that counts
     });
 
     it("is not kept for an account that changed since", async () => {

@@ -119,6 +119,50 @@ describe("One team's review and save", () => {
     expect(put.phase.value).toBe("plan");
   });
 
+  it("one whose open build wears no echoes opens on the new one with the save, the rest keep theirs, and Undo gives it back (journey day-06)", async () => {
+    useCharacterStore().characters.B.echoes = { 0: { echoId: "e1" } };
+    const before = JSON.stringify([useCharacterStore().characters, useTeamRotationsStore().teams]);
+    const bt = await review();
+    expect(bt.savingBare.value).toEqual(["A"]);
+    expect(bt.savingRest.value).toEqual(["B"]);
+    expect(bt.opening.value).toEqual(["A"]);
+    const out = await bt.save();
+    expect(out!.activated).toEqual(["A"]);
+    const { A, B } = useCharacterStore().characters;
+    expect(A.weapon).toBe("w-A");
+    expect(B.weapon).toBe("old-B");
+    expect(A.builds).toHaveLength(2); // the build that was open is among them
+    bt.undo();
+    expect(JSON.stringify([useCharacterStore().characters, useTeamRotationsStore().teams])).toBe(before);
+  });
+
+  it("its box off: the save goes to the team alone", async () => {
+    const bt = await review();
+    expect(bt.opening.value).toEqual(["A", "B"]);
+    bt.makeBareActive.value = false;
+    expect((await bt.save())!.activated).toEqual([]);
+    expect(useCharacterStore().characters.A.weapon).toBe("old-A");
+  });
+
+  it("a box taken off stays off when the page is left and when it is reloaded: it was back on, and the save opened the build", async () => {
+    useCharacterStore().characters.B.echoes = { 0: { echoId: "e1" } };
+    const bt = await review();
+    bt.makeBareActive.value = false;
+    bt.makeActive.value = true;
+    await nextTick();
+    bt.cancel();
+    const back = useBuildTeam();
+    await back.load({ teamId: "t1", members: [] });
+    expect([back.makeBareActive.value, back.makeActive.value]).toEqual([false, true]);
+    back.makeActive.value = false;
+    await nextTick();
+    reload();
+    const again = useBuildTeam();
+    await again.load({ teamId: "t1", members: [] });
+    expect(again.phase.value).toBe("result");
+    expect(again.opening.value).toEqual([]);
+  });
+
   it("Undo of the save the review made keeps the review", async () => {
     const bt = await review();
     await bt.save(false);

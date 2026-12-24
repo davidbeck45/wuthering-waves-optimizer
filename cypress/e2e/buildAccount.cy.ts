@@ -315,13 +315,65 @@ describe("build my whole account", () => {
     cy.get('[data-test-build-account][data-phase="choose"]', RUN).should("exist");
   });
 
+  it("no echoes yet: one card, not two", () => {
+    const s = seed();
+    cy.visit("/build-team?mode=account", {
+      ...s,
+      onBeforeLoad(win: Window) {
+        s.onBeforeLoad(win);
+        win.localStorage.removeItem("inventory");
+      },
+    });
+    cy.get("[data-test-build-team-no-echoes]", RUN).should("be.visible").and("not.contain.text", "below");
+    cy.get("[data-test-empty-state]").should("have.length", 1);
+    cy.get("[data-test-build-account]").should("not.exist");
+  });
+
+  it("the ones without echoes open on the plan with the save and nobody else does; Undo puts them back", () => {
+    cy.viewport(412, 915);
+    const s = seed({ fontScale: 1.3 });
+    cy.visit("/build-team?mode=account", {
+      ...s,
+      onBeforeLoad(win: Window) {
+        s.onBeforeLoad(win);
+        const c = JSON.parse(win.localStorage.getItem("character")!);
+        Object.assign(c.characters.Cartethyia, { echoes: {}, builds: undefined, activeBuildId: undefined });
+        win.localStorage.setItem("character", JSON.stringify(c));
+      },
+    });
+    cy.get('[data-test-build-account][data-phase="choose"]', RUN).should("exist");
+    cy.get("[data-test-build-account-run]").click();
+    cy.get('[data-test-build-account][data-phase="result"]', RUN).should("exist");
+    cy.focused().should("have.text", "Your account plan");
+    cy.get("[data-test-build-account-make-active-bare]").should("be.checked");
+    expectNoHorizontalScroll("the two boxes", 412);
+    cy.get("[data-test-build-account-save]").click();
+    cy.get(".confirm-dialog .modal-box").should("contain.text", "in the calculator and on Team rankings");
+    cy.get(".confirm-dialog .modal-action .btn-primary").click();
+    cy.get("[data-test-build-account-saved]").should("contain.text", "made active");
+    cy.get("[data-test-build-account-make-active], [data-test-build-account-make-active-bare]").should("not.exist");
+    cy.window().then((win) => {
+      const cart = readChar(win, "Cartethyia");
+      expect(cart.builds!.find((b) => b.id === cart.activeBuildId)?.name).to.eq("Account plan");
+    });
+    cy.get("[data-test-build-account-undo]").click();
+    cy.get(".confirm-dialog .modal-action .btn-warning").click();
+    cy.window().should((win) => {
+      expect(readChar(win, "Cartethyia").builds?.some((b) => b.name === "Account plan") ?? false).to.eq(false);
+    });
+  });
+
   it("cancel during the run goes back to the teams with nothing written", () => {
     cy.viewport(1440, 900);
     cy.visit("/build-team?mode=account", seed());
     cy.get('[data-test-build-account][data-phase="choose"]', RUN).should("exist");
     cy.get("[data-test-build-account-run]").click();
+    cy.focused().should("have.attr", "data-test-build-account-cancel");
+    cy.get('[data-test-build-account] [aria-live]').should("not.exist");
+    cy.get("[data-test-work-status]").should("have.text", "Planning your teams");
     cy.get("[data-test-build-account-cancel]").click();
     cy.get('[data-test-build-account][data-phase="choose"]').should("exist");
+    cy.focused().should("have.attr", "data-test-build-account-run");
     cy.window().then((win) => {
       for (const t of readTeams(win)) expect(t.buildIds).to.deep.eq([null, null, null]);
     });

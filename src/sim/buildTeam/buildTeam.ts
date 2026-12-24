@@ -25,6 +25,7 @@ import { bestLoadoutOf, erMinStat, mainEchoRecordOf, menuErOf, prepareMemberJob,
 import type { MemberPlan } from "./rileyPlan";
 import { characterShortName } from "../display/names";
 import { accountKeyOf } from "../rankings/rileyNames";
+import { teamForAccount } from "./teamForAccount";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -56,19 +57,20 @@ export interface TeamRequest {
  *  is also a saved team with a rotation becomes that team; else the members alone (no rotation: each is scored on
  *  their best one). Null when the saved team is gone or no member is named. Pure: /account's echo check runs the
  *  exact spec the page will.
- *  With `characters` (the account), a named Rover is read as the form the account plays (`accountKeyOf`): Team rankings
- *  names wuwa_calc's one Rover by the female key, and its link opened this page on a Rover a male account does not have. */
+ *  With `characters` (the account), a Rover is read as the form the account plays (teamForAccount.ts), named in the link
+ *  or in the saved team: Team rankings names wuwa_calc's one Rover by the female key, and older saved teams do too. */
 export function teamSpecOf(request: TeamRequest, teams: readonly any[], characters?: Record<string, any> | null): TeamSpec | null {
   if (request.teamId) {
-    const t = (teams ?? []).find((x) => x?.id === request.teamId);
-    if (!t) return null;
+    const stored = (teams ?? []).find((x) => x?.id === request.teamId);
+    if (!stored) return null;
+    const t = teamForAccount(stored, characters);
     const copy = <T>(v: T): T => JSON.parse(JSON.stringify(v ?? null));
     return { id: t.id, name: t.name, characterIds: [...(t.characterIds ?? [])], buildIds: [...(t.buildIds ?? [null, null, null])], actions: copy(t.actions ?? []), duration: t.duration ?? null, enemyConfig: copy(t.enemyConfig ?? null), handoffs: copy(t.handoffs ?? null) };
   }
   const ids = (request.members ?? []).filter(Boolean).slice(0, 3).map((id) => accountKeyOf(id, characters));
   if (!ids.length) return null;
-  const saved = (teams ?? []).find((t) => (t?.actions ?? []).length && (t.characterIds ?? []).length === ids.length && ids.every((id) => t.characterIds.includes(id)));
-  if (saved) return teamSpecOf({ teamId: saved.id }, teams);
+  const saved = (teams ?? []).find((t) => (t?.actions ?? []).length && (t.characterIds ?? []).length === ids.length && ids.every((id) => teamForAccount(t, characters).characterIds.includes(id)));
+  if (saved) return teamSpecOf({ teamId: saved.id }, teams, characters);
   return { id: null, name: ids.map((id) => characterShortName(id)).join(" + "), characterIds: [...ids, null, null].slice(0, 3) };
 }
 
@@ -298,7 +300,7 @@ export function draftBuildFields(slotRecord: Record<string, any>, loadout: any[]
 }
 
 /** A record's Energy Regen (%) as the Energy check reads it (`menuEnergyRegen`: the build card's view plus a kit's
- *  constant ER such as Mornye's +10 % inherent), so "you have" and the floor (wuwa_calc's need) share one basis. */
+ *  constant ER such as Mornye's +10 % inherent), so "has" and the floor (wuwa_calc's need) share one basis. */
 export const menuErPercent = (characterId: string, characters: Record<string, any>, echoes: any[]): Promise<number | null> => menuEnergyRegen(characterId, characters, echoes);
 
 const idsOf = (loadout: any[]): string[] => loadout.map((e) => String(e.echoId));
@@ -378,7 +380,7 @@ export async function prepareMember(a: PrepareMemberArgs): Promise<{ outcome: Me
   };
   if (!characterId || !plan) return { outcome: base, active: null };
   if (!characters[characterId]?.weapon) {
-    base.message = "Not set up in the calculator yet (no weapon), so there is no build to start from.";
+    base.message = "Not set up in the calculator (no weapon), so there is no build to start from.";
     return { outcome: base, active: null };
   }
   if (plan.source === "none" && options.useSets) {

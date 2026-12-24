@@ -16,8 +16,9 @@ import { OPTIONS_KEY, readBuildOptions, type BuildOptions } from "./options";
 import { wornBestOf } from "../engine/rileyRun";
 import { plansForTeam, type RileySource, type TeamPlans } from "./plans";
 import { priorityOrder, type MemberPlan } from "./rileyPlan";
+import { ownKeyOf } from "./teamForAccount";
 import { workerBackend } from "./workerBackend";
-import { accountFingerprint, applyBuildTeam, clearUndo, newestUndo, readStoredUndo, readUndo, SaveRefused, saveUndo, undoBuildTeam, UndoRefused, undoFates, undoIsLive, type ApplyOutcome, type BuildTeamStores, type UndoFate, type UndoOutcome, type UndoRecord } from "./apply";
+import { accountFingerprint, applyBuildTeam, clearUndo, freeToOpen, newestUndo, type MakeActive, readStoredUndo, readUndo, SaveRefused, saveUndo, undoBuildTeam, UndoRefused, undoFates, undoIsLive, type ApplyOutcome, type BuildTeamStores, type UndoFate, type UndoOutcome, type UndoRecord } from "./apply";
 import { accountStoresRefused } from "../storage/persistGuard";
 import { onSavedResultsCleared } from "../persist/savedResults";
 import type { TeamImpact } from "../account/investPlan";
@@ -59,6 +60,9 @@ interface KeptReview {
   erFloors: Array<number | null>;
   result: BuildTeamResult;
   saveSlots: Ref<boolean[]>;
+  /** the two "Make active" boxes: a box taken off is an answer, and it came back on with the review */
+  makeBareActive: Ref<boolean>;
+  makeActive: Ref<boolean>;
   /** why the ticks opened as they did (`bestSaveTicks`); null without a team total */
   saveWhy: SaveWhy | null;
   teamFigure: ShallowRef<TeamFigure | null>;
@@ -76,6 +80,8 @@ export function clearKeptReview(): void {
 export const REVIEW_PLAN_KEY = "wtplus:buildTeam:review";
 interface ReviewPlan extends Pick<KeptReview, "request" | "on" | "auto" | "options" | "order" | "erFloors"> {
   ticks: boolean[];
+  /** the two "Make active" boxes (absent in one kept by an older version) */
+  open?: { bare: boolean; rest: boolean };
 }
 function readReviewPlan(): ReviewPlan | null {
   try {
@@ -210,6 +216,8 @@ export function useBuildTeam() {
     result.value = kept.result;
     saveSlots.value = [...kept.saveSlots.value];
     saveWhy.value = kept.saveWhy;
+    makeBareActive.value = kept.makeBareActive.value;
+    makeActive.value = kept.makeActive.value;
     teamFigure.value = kept.teamFigure.value;
     rileyAfter.value = kept.rileyAfter.value;
     rankedFigure.value = kept.rankedFigure.value;
@@ -220,7 +228,7 @@ export function useBuildTeam() {
     Object.assign(options, kept.options);
     loadedOn = kept.on;
     figuredTicks = ticksKey(saveSlots.value);
-    keptReview = { ...kept, saveSlots, teamFigure, rileyAfter, rankedFigure };
+    keptReview = { ...kept, saveSlots, makeBareActive, makeActive, teamFigure, rileyAfter, rankedFigure };
     phase.value = "result";
     // a figure still on its way when the page was left lands on the old page's refs
     if (!teamFigure.value) void computeTeamFigure(kept.result);
@@ -268,7 +276,8 @@ export function useBuildTeam() {
     }
     team.value = spec;
     loadedOn = accountFingerprint(stores());
-    only.value = request.only && spec.characterIds.includes(request.only) ? request.only : null;
+    const onlyKey = request.only ? ownKeyOf(request.only, characterStore.characters as Record<string, any>) : null;
+    only.value = onlyKey && spec.characterIds.includes(onlyKey) ? onlyKey : null;
     phase.value = "loading";
     const ctrl = new AbortController();
     controller = ctrl;
@@ -305,7 +314,9 @@ export function useBuildTeam() {
     erFloors.value = was.erFloors;
     Object.assign(options, was.options);
     await run();
-    if (phase.value === "result" && was.ticks.length === saveSlots.value.length) saveSlots.value = [...was.ticks];
+    if (phase.value !== "result") return;
+    if (was.ticks.length === saveSlots.value.length) saveSlots.value = [...was.ticks];
+    if (was.open) [makeBareActive.value, makeActive.value] = [was.open.bare, was.open.rest];
   }
 
   function move(slot: number, delta: number): void {
@@ -407,7 +418,7 @@ export function useBuildTeam() {
         if (result.value === out) result.value = null;
         return;
       }
-      keptReview = { request: requested, on: fingerprint, auto, options: { ...options }, team: team.value, only: only.value, plans: plans.value, order: [...order.value], erFloors: [...erFloors.value], result: out, saveSlots, saveWhy: saveWhy.value, teamFigure, rileyAfter, rankedFigure };
+      keptReview = { request: requested, on: fingerprint, auto, options: { ...options }, team: team.value, only: only.value, plans: plans.value, order: [...order.value], erFloors: [...erFloors.value], result: out, saveSlots, makeBareActive, makeActive, saveWhy: saveWhy.value, teamFigure, rileyAfter, rankedFigure };
       phase.value = "result";
       rememberReview();
       void computeRileyAfter(out);
@@ -429,7 +440,7 @@ export function useBuildTeam() {
   function rememberReview(): void {
     if (!keptReview || !plannedOn) return;
     const { request, on, auto, options: ran, order: slots, erFloors: floors } = keptReview;
-    keepReviewPlan({ request, on, auto, options: ran, order: slots, erFloors: floors, ticks: [...saveSlots.value] });
+    keepReviewPlan({ request, on, auto, options: ran, order: slots, erFloors: floors, ticks: [...saveSlots.value], open: { bare: makeBareActive.value, rest: makeActive.value } });
   }
 
   function cancel(): void {
@@ -521,6 +532,17 @@ export function useBuildTeam() {
   const toSave = computed(() => (result.value?.members ?? []).filter((m, i) => saveSlots.value[i] && m.draft));
   /** The members as the review reads them under the ticks: the cards add up to the headline. */
   const reviewMembers = computed(() => membersAsTicked(result.value?.members ?? [], saveSlots.value, teamFigure.value?.perSlot ?? null));
+  /** Whose new build can open everywhere with nothing to lose (apply.ts `freeToOpen`), read when the run lands: after
+   *  the save their open build is the new one, and the review still says what it asked. */
+  const bareMembers = shallowRef<string[]>([]);
+  watch(result, (out) => (bareMembers.value = freeToOpen(out?.members ?? [], characterStore.characters as Record<string, any>)), { flush: "sync" });
+  const makeBareActive = ref(true);
+  const makeActive = ref(false);
+  const savingBare = computed(() => toSave.value.map((m) => m.characterId).filter((id) => bareMembers.value.includes(id)));
+  const savingRest = computed(() => toSave.value.map((m) => m.characterId).filter((id) => !bareMembers.value.includes(id)));
+  watch([makeBareActive, makeActive], () => phase.value === "result" && rememberReview());
+  /** whose build the save also makes active */
+  const opening = computed(() => [...(makeBareActive.value ? savingBare.value : []), ...(makeActive.value ? savingRest.value : [])]);
   /** Echoes a build being saved takes from a teammate whose build here is not being replaced (the team would wear
    *  them twice): said in the save bar and the confirm dialog. */
   const conflicts = computed(() => shareConflicts(result.value?.members ?? [], new Set(toSave.value.map((m) => m.characterId))));
@@ -563,7 +585,7 @@ export function useBuildTeam() {
   /** The confirmed save, all or nothing: a store write that throws is put back in `applyBuildTeam`, a write the browser
    *  refused here (only the next tick shows it), and the undo record of the save before stays. Throws `SaveRefused` or
    *  the store's error. */
-  async function save(makeActive: boolean): Promise<ApplyOutcome | null> {
+  async function save(activate: MakeActive = opening.value): Promise<ApplyOutcome | null> {
     if (!team.value || !result.value || !toSave.value.length || saving) return null;
     if (!reviewIsCurrent()) {
       dropReview();
@@ -577,7 +599,7 @@ export function useBuildTeam() {
       const out = applyBuildTeam(stores(), {
         team: { id: team.value.id, name: team.value.name, characterIds: team.value.characterIds },
         members: toSave.value.map((m) => ({ slot: m.slot, characterId: m.characterId, draft: m.draft! })),
-        makeActive,
+        makeActive: activate,
       });
       await nextTick();
       if (accountStoresRefused()) {
@@ -654,6 +676,11 @@ export function useBuildTeam() {
     wornOutsideCount,
     toSave,
     conflicts,
+    makeBareActive,
+    makeActive,
+    savingBare,
+    savingRest,
+    opening,
     elapsed,
     load,
     move,
