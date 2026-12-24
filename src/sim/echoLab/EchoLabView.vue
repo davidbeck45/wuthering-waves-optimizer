@@ -51,39 +51,25 @@
         <template #actions><button type="button" class="plus-btn plus-btn--primary" @click="lab.refresh({ force: true })">{{ RUN_AGAIN }}</button></template>
       </Notice>
 
-      <!-- the answer: each figure opens the echoes it counts -->
-      <div v-if="pass" class="plus-stats" :class="tab !== 'verdicts' && 'echo-lab__kpis--off'" data-test-echo-lab-kpis>
-        <StatTile v-for="k in kpis" :key="k.id" :label="k.label" :value="k.value" :sub="k.sub" :to="k.to" :data-test-echo-lab-kpi="k.id" :data-on="k.on || undefined" @click="k.show && showList(k.show)" />
-      </div>
+      <div v-if="judged" class="plus-stack plus-stack--item">
+        <EchoLabTabs v-model="view" :groups="tabGroups" />
 
-      <div v-if="pass" class="plus-stack plus-stack--item">
-        <!-- one row of eight, each group under the question it answers; a phone scrolls it sideways -->
-        <nav
-          ref="tabStrip"
-          class="echo-lab__tabs"
-          :class="{ 'echo-lab__tabs--more-right': stripMore.right, 'echo-lab__tabs--more-left': stripMore.left }"
-          :data-test-echo-lab-tabs-more="stripMore.right ? 'right' : stripMore.left ? 'left' : 'none'"
-          aria-label="Echo Lab views"
-          @scroll.passive="readStrip">
-          <span v-for="g in TAB_GROUPS" :key="g.label" class="echo-lab__group" :style="{ gridColumn: `${g.from} / span ${g.span}` }" aria-hidden="true">{{ g.label }}</span>
-          <button
-            v-for="t in tabs"
-            :key="t.id"
-            type="button"
-            class="plus-seg__item echo-lab__tab"
-            :class="tab === t.id && 'plus-seg__item--on'"
-            :aria-current="tab === t.id ? 'true' : undefined"
-            :data-test-echo-lab-tab="t.id"
-            @click="tab = t.id">
-            {{ t.label }}<span v-if="t.count !== null" class="plus-seg__count">{{ t.count }}</span>
-          </button>
-        </nav>
+        <!-- the answer: each figure opens the echoes it counts, and pressed again it shows every echo -->
+        <div v-if="tab === 'verdicts'" class="plus-stats" data-test-echo-lab-kpis>
+          <StatTile v-for="k in kpis" :key="k.id" :label="k.label" :value="k.value" :sub="k.sub" :to="k.to" :data-test-echo-lab-kpi="k.id" :data-on="k.on || undefined" @click="k.show && showList(k.show)" />
+        </div>
 
         <Notice v-if="floorsMissing" tone="warn" role="status" title="These scores can read high." :summary="`The Energy check did not finish, so the Energy Regen some builds need is left out. Press ${RUN_AGAIN}.`" data-test-echo-lab-floors-missing />
         <Notice v-if="askedNote" role="status" :summary="askedNote" data-test-echo-lab-left-out />
-        <EchoLabVerdicts v-if="tab === 'verdicts'" v-model:filters="filters" :result="pass.bestOwner" />
-        <EchoLabTune v-else-if="tab === 'tune'" :result="pass.bestOwner" />
-        <EchoLabPlan v-else-if="tab === 'plan'" :result="tunerPlan" :status="tunerStatus" @run="(force) => lab.runTunerPlan({ force })" @farm="tab = 'farm'" />
+        <EchoLabVerdicts v-if="tab === 'verdicts'" v-model:filters="filters" :result="judged" :empty-entry="pass?.bestOwner.echoes.some((e) => e.echoId === filters.echo && isBlank(e))" />
+        <EchoLabPlan v-else-if="view === 'level'" :result="levelPlan" :status="tunerStatus" @run="(force) => lab.runTunerPlan({ force })" @farm="tab = 'farm'">
+          <template #odds>
+            <Fold v-if="unfinished" v-model:open="oddsOpen" class="echo-lab__odds" card data-test-echo-lab-odds>
+              <template #title>What each unfinished echo can become <span class="plus-num font-normal" data-test-echo-lab-tune-count>{{ unfinished }}</span></template>
+              <EchoLabTune :result="judged" />
+            </Fold>
+          </template>
+        </EchoLabPlan>
         <EchoLabFarm
           v-else-if="tab === 'farm'"
           :result="farm"
@@ -92,13 +78,19 @@
           @run="(force) => lab.runFarm({ force })"
           :focus="farmFocus"
           @team="(characterId, slot) => lab.runFarmTeam(characterId, slot)" />
-        <EchoLabSets v-else-if="tab === 'sets'" v-model:character="rerollCharacter" :characters="pass.bestOwner.characters" :preferred="activeCharacter" @farm="showFarm" />
-        <EchoLabReroll v-else-if="tab === 'reroll'" v-model:character="rerollCharacter" :result="pass.bestOwner" :benchmarks="benchmarks" :preferred="activeCharacter" @transducers="tab = 'transducers'" />
-        <EchoLabTransducers v-else-if="tab === 'transducers'" v-model:view="transducerView" :result="pass.bestOwner" @reroll="showReroll" @tune="tab = 'tune'" />
+        <EchoLabSets v-else-if="tab === 'sets'" v-model:character="rerollCharacter" :characters="judged.characters" :preferred="activeCharacter" @farm="showFarm" />
+        <template v-else-if="view === 'reroll'">
+          <SegControl v-model="rerollScope" class="self-start" label="Whose echoes" :options="REROLL_SCOPES" />
+          <EchoLabReroll v-if="tab === 'reroll'" v-model:character="rerollCharacter" :result="judged" :benchmarks="benchmarks" :preferred="activeCharacter" />
+          <EchoLabTransducers v-else v-model:view="transducerView" :result="judged" @reroll="showReroll" @tune="tab = 'tune'" />
+        </template>
         <EchoLabBenchmark v-else-if="tab === 'benchmark'" :result="benchmarks" :status="benchStatus" @run="(force) => lab.runBenchmarks({ force })" />
 
-        <p v-if="pass.bestOwner.skipped.length" class="plus-section-sub" data-test-echo-lab-skipped>
-          Not compared: <span v-for="(s, i) in pass.bestOwner.skipped" :key="s.id">{{ characterName(s.id) }} ({{ s.reason }}){{ i < pass.bestOwner.skipped.length - 1 ? ", " : "" }}</span>
+        <p v-if="judged.skipped.length" class="plus-section-sub" data-test-echo-lab-skipped>
+          Not compared: <span v-for="(s, i) in judged.skipped" :key="s.id">{{ characterName(s.id) }} ({{ s.reason }}){{ i < judged.skipped.length - 1 ? ", " : "" }}</span>
+        </p>
+        <p v-if="blanks" class="plus-section-sub" data-test-echo-lab-blanks>
+          Not counted: {{ blanks }} empty entr{{ blanks === 1 ? "y" : "ies" }} in <RouterLink to="/inventory" class="plus-link">your inventory</RouterLink>.
         </p>
       </div>
 
@@ -107,8 +99,8 @@
         <div class="echo-lab__method" data-test-echo-lab-method>
           <p>Every echo is tried in every slot it can take on every resonator you have built: same cost, and each echo once per build. A main-echo slot only takes another copy of the echo that is there. The gain is the damage of the resonator's best rotation against a level 100 enemy with 20% resistance, set bonuses and main-echo buff included.</p>
           <p>A swap keeps every set bonus the build has and any Healing Bonus, and loses at most one Energy Regen roll (12.4%), because damage alone counts none of them.</p>
-          <p><b>Keep:</b> a build gains from it, someone wears it, a saved build holds it, or it is worth levelling. <b>Spare:</b> nobody needs it now, but it is close to what a build wears, a gamble to level, or has good substats. <b>Feed:</b> no build you have gains from it.</p>
-          <p v-if="pass">{{ echoCountText(pass.bestOwner.echoes.length) }} on {{ pass.bestOwner.characters.length }} built resonator{{ pass.bestOwner.characters.length === 1 ? "" : "s" }}, {{ fmtInt(pass.bestOwner.scorings) }} swaps scored.</p>
+          <p><b>Equip:</b> a build gains from it. <b>Keep:</b> someone wears it, a saved build holds it, or it is worth levelling. <b>Spare:</b> nobody needs it now, but it is close to what a build wears, a gamble to level, or has good substats. <b>Feed:</b> no build you have gains from it.</p>
+          <p v-if="judged">{{ echoCountText(judged.echoes.length) }} on {{ judged.characters.length }} built resonator{{ judged.characters.length === 1 ? "" : "s" }}, {{ fmtInt(judged.scorings) }} swaps scored.</p>
         </div>
       </Fold>
     </template>
@@ -117,9 +109,10 @@
 
 <script setup lang="ts">
 // Wuthering Tools+ Echo Lab — the /echo-lab page: the engine-backed echo decisions (src/sim/echoLab/, run in a Web
-// Worker) in eight views — inventory verdicts, Tune or Feed, the Tuner plan, Farm next, the Set lab, the re-roll advisor,
-// the Transducer ranking and the build benchmark. The answer first (four tiles that open their echoes), then the tabs
-// under the question each group answers; results kept per account (useEchoLab.ts). Works in the v3 and the classic UI.
+// Worker) in six views — inventory verdicts, Level next (the Tuner plan over the odds of each unfinished echo), Re-roll
+// (the Transducer ranking of the whole account, or one resonator line by line), Farm next, the Set lab and the build
+// benchmark. The address keeps one name per part (`?tab=tune|plan|transducers|reroll`), so an older link lands on its
+// part of a joined view. Results kept per account (useEchoLab.ts). Works in the v3 and the classic UI.
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import Nav from "../../components/navigation/Nav.vue";
@@ -135,16 +128,18 @@ import Notice from "../ui/Notice.vue";
 import PlusPageHeader from "../ui/PlusPageHeader.vue";
 import ProgressCard from "../ui/ProgressCard.vue";
 import RunStatus from "../ui/RunStatus.vue";
+import SegControl from "../ui/SegControl.vue";
 import SkelRows from "../ui/SkelRows.vue";
 import StatTile from "../ui/StatTile.vue";
 import { fmtInt } from "../display/format";
 import WorkStatus from "../display/WorkStatus.vue";
 import EchoLabReroll from "./EchoLabReroll.vue";
 import EchoLabSets from "./EchoLabSets.vue";
+import EchoLabTabs from "./EchoLabTabs.vue";
 import EchoLabTransducers from "./EchoLabTransducers.vue";
 import EchoLabTune from "./EchoLabTune.vue";
 import EchoLabVerdicts from "./EchoLabVerdicts.vue";
-import { DEFAULT_FILTERS, VERDICT_SHOWS, activeFilterCount, characterName, echoCountText, leftOutNote, phaseLabel, showsVerdict, type VerdictFilters, type VerdictShow } from "./echoLabView";
+import { DEFAULT_FILTERS, VERDICT_SHOWS, activeFilterCount, characterName, echoCountText, isBlank, leftOutNote, phaseLabel, showsVerdict, withoutBlanks, type VerdictFilters, type VerdictShow } from "./echoLabView";
 import { useEchoLab } from "./useEchoLab";
 import { viewFromQuery, viewToQuery, type TransducerView } from "./transducerView";
 import { onAccountAdopted } from "../storage/crossTabSync";
@@ -156,11 +151,14 @@ import "./echoLab.css";
 
 type TabId = "verdicts" | "tune" | "plan" | "farm" | "sets" | "reroll" | "transducers" | "benchmark";
 const TAB_IDS: TabId[] = ["verdicts", "tune", "plan", "farm", "sets", "reroll", "transducers", "benchmark"];
-/** the strip's groups, a question each; `from` and `span` count the tabs */
-const TAB_GROUPS = [
-  { label: "The echoes you have", from: 1, span: 2 },
-  { label: "What to get next", from: 3, span: 2 },
-  { label: "One build at a time", from: 5, span: 4 },
+type ViewId = "verdicts" | "level" | "reroll" | "farm" | "sets" | "benchmark";
+/** the view a part belongs to; a part of its own is its own view */
+const viewOf = (t: TabId): ViewId => (t === "tune" || t === "plan" ? "level" : t === "transducers" ? "reroll" : t);
+/** the part a view opens on */
+const openingPart = (v: ViewId): TabId => (v === "level" ? "plan" : v === "reroll" ? "transducers" : v);
+const REROLL_SCOPES = [
+  { value: "transducers" as const, label: "Whole account", attrs: { "data-test-echo-lab-reroll-scope": "account" } },
+  { value: "reroll" as const, label: "One resonator", attrs: { "data-test-echo-lab-reroll-scope": "one" } },
 ];
 const NEXT = [
   { title: "See which main stats to farm", text: "Per Sonata, for your roster", to: "/echo-plan" },
@@ -171,7 +169,7 @@ const NEXT = [
 // each page sets its own tab title (Ryan's #672)
 useDocumentTitle(
   "Echo Lab — Wuthering Waves Calculator & Optimizer",
-  "Keep, tune, re-roll or feed: every echo in your inventory judged by the calculator on your real builds, with Tune-or-Feed odds, a Tuner plan for what you have, which echo to farm next for each slot, which set is truly best for a resonator, Transducer advice and a build benchmark.",
+  "Keep, tune, re-roll or feed: every echo in your inventory judged by the calculator on your real builds, which one to level next with the Tuners you have, which echo to farm next for each slot, which set is truly best for a resonator, Transducer advice and a build benchmark.",
 );
 
 const route = useRoute();
@@ -183,6 +181,9 @@ const savedNote = useSavedNote(() => passSavedAt.value, RUN_AGAIN);
 const activeCharacter = computed(() => (useCharacterStore() as unknown as { activeCharacter: string | null }).activeCharacter ?? null);
 
 const canRun = computed(() => lab.echoCount.value > 0 && lab.builtCount.value > 0);
+/** the pass as the page shows and counts it: an empty inventory entry is no echo (it read "partly tuned" and "Feed") */
+const judged = computed(() => (pass.value ? withoutBlanks(pass.value.bestOwner) : null));
+const blanks = computed(() => (pass.value ? pass.value.bestOwner.echoes.length - judged.value!.echoes.length : 0));
 /** this tab's figures were worked out without every ER need (useEchoLab `lookupErNeeds`) */
 const floorsMissing = computed(() => (tab.value === "benchmark" ? lab.benchmarksShort.value && !!benchmarks.value && !benchStatus.running : (tab.value === "sets" || tab.value === "reroll" || tab.value === "transducers") && lab.needsShort.value));
 /** the pass found no character with a weapon and five echoes: no verdict means anything (every echo would read Feed) */
@@ -193,6 +194,17 @@ const noBuilds = computed(() => !!pass.value && !passStatus.running && pass.valu
 const queryEcho = (): string => (typeof route.query.echo === "string" ? route.query.echo : "");
 const queryTab = (): TabId => (queryEcho() ? "verdicts" : TAB_IDS.includes(route.query.tab as TabId) ? (route.query.tab as TabId) : "verdicts");
 const tab = ref<TabId>(queryTab());
+/** the view on screen; choosing the one already open keeps its part */
+const view = computed<ViewId>({
+  get: () => viewOf(tab.value),
+  set: (v) => {
+    if (v !== view.value) tab.value = openingPart(v);
+  },
+});
+const rerollScope = computed<"transducers" | "reroll">({
+  get: () => (tab.value === "reroll" ? "reroll" : "transducers"),
+  set: (part) => (tab.value = part),
+});
 const rerollCharacter = ref<string | null>(typeof route.query.character === "string" ? route.query.character : null);
 /** `?show=feed`: the list a tile opens, so Back and a reload keep it */
 const queryShow = (): VerdictShow => (VERDICT_SHOWS.includes(route.query.show as VerdictShow) ? (route.query.show as VerdictShow) : "all");
@@ -276,38 +288,9 @@ watch(
     if (t !== tab.value) tab.value = t;
   },
 );
-// a phone's tab strip scrolls sideways: the open tab is brought into it (on a link to a later tab, and on a tap)
-const tabStrip = ref<HTMLElement | null>(null);
-function showOpenTab(): void {
-  const strip = tabStrip.value;
-  const on = strip?.querySelector<HTMLElement>('[aria-current="true"]');
-  if (!strip || !on || strip.scrollWidth <= strip.clientWidth) return;
-  const left = on.offsetLeft - strip.offsetLeft;
-  // clear of the faded edges, which are 3 rem wide
-  const FADE = 3.25 * parseFloat(getComputedStyle(document.documentElement).fontSize);
-  if (left - FADE < strip.scrollLeft || left + on.offsetWidth + FADE > strip.scrollLeft + strip.clientWidth) strip.scrollLeft = Math.max(0, left - Math.max(8, (strip.clientWidth - on.offsetWidth) / 2));
-}
-watch([tab, pass], () => void nextTick(() => (showOpenTab(), readStrip())), { flush: "post" });
-/** which ends of the phone's strip hold tabs out of view: that edge fades, the cue that it scrolls (two of eight fit) */
-const stripMore = ref({ left: false, right: false });
-function readStrip(): void {
-  const strip = tabStrip.value;
-  const scrolls = !!strip && strip.scrollWidth > strip.clientWidth + 1;
-  const left = scrolls && strip!.scrollLeft > 1;
-  const right = scrolls && strip!.scrollLeft + strip!.clientWidth < strip!.scrollWidth - 1;
-  if (left !== stripMore.value.left || right !== stripMore.value.right) stripMore.value = { left, right };
-}
-onMounted(() => {
-  if (typeof window === "undefined") return;
-  window.addEventListener("resize", readStrip, { passive: true });
-  void nextTick(readStrip);
-});
-onBeforeUnmount(() => {
-  if (typeof window !== "undefined") window.removeEventListener("resize", readStrip);
-});
 watch(tab, (t) => {
   if (t === "benchmark") void lab.runBenchmarks();
-  if (t === "plan") void lab.runTunerPlan();
+  if (viewOf(t) === "level") void lab.runTunerPlan();
   if (t === "farm") void lab.runFarm();
 });
 // Farm next's team figures follow the team-buff switch (the palette can flip it while the tab is open)
@@ -315,11 +298,51 @@ watch(autoTeamBuffs, () => {
   if (tab.value === "farm") void lab.runFarm();
 });
 
+/** the list to level without the inventory's empty entries */
+const levelPlan = computed(() => (tunerPlan.value ? { ...tunerPlan.value, leftOut: tunerPlan.value.leftOut.filter((e) => !isBlank(e)) } : null));
+/** the echoes with substats still to open, and the odds on each: folded under the plan, open on an older `?tab=tune` link */
+const unfinished = computed(() => judged.value?.echoes.filter((e) => e.lines < 5).length ?? 0);
+const oddsOpen = ref(tab.value === "tune");
+watch(tab, (t) => {
+  if (t === "tune") oddsOpen.value = true;
+});
+/** a link to the odds (`?tab=tune`) brings them up: they stand under the list, screens down on a phone. Once the list is
+ *  there, so it does not push them away again, and not over a reader who has scrolled meanwhile */
+let toOdds = tab.value === "tune";
+async function bringOdds(): Promise<void> {
+  if (!toOdds || !judged.value || tunerStatus.running || (!tunerPlan.value && !tunerStatus.error)) return;
+  await nextTick();
+  await new Promise((resolve) => setTimeout(resolve, 0)); // the router puts a page it opens at its top just now
+  const odds = document.querySelector<HTMLElement>("[data-test-echo-lab-odds]");
+  if (!odds || !toOdds) return;
+  toOdds = false;
+  if (scrolledBy > 0) return;
+  const navH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-h")) || 0;
+  window.scrollTo({ top: Math.max(0, window.scrollY + odds.getBoundingClientRect().top - navH - 8), behavior: "auto" });
+}
+/** wheel, finger or key since the odds were asked for */
+let scrolledBy = 0;
+const onScrollKey = (e: Event): void => {
+  if (!(e instanceof KeyboardEvent) || ["PageDown", "PageUp", "ArrowDown", "ArrowUp", "End", "Home", " "].includes(e.key)) scrolledBy += 1;
+};
+const SCROLLERS = ["wheel", "touchmove", "keydown"] as const;
+onMounted(() => {
+  SCROLLERS.forEach((n) => window.addEventListener(n, onScrollKey, { passive: true }));
+  void bringOdds(); // a saved answer is there from the start
+});
+onBeforeUnmount(() => SCROLLERS.forEach((n) => window.removeEventListener(n, onScrollKey)));
+watch(tab, (t) => {
+  toOdds = t === "tune";
+  scrolledBy = 0;
+}, { flush: "sync" });
+watch([tab, judged, tunerPlan, () => tunerStatus.running], () => void bringOdds(), { flush: "post" });
+
 /** a tile was pressed: its list starts under the tabs, a screen down on a phone, so it is brought up */
 async function showList(show: VerdictShow): Promise<void> {
   // the tile counts every such echo: a search or filter left on would show fewer than it says (the address stays the
   // same when that list is already the open one, so its watcher does not hear of this press)
-  if (filters.value.verdict === show && activeFilterCount({ ...filters.value, verdict: "all" })) filters.value = { ...DEFAULT_FILTERS, verdict: show };
+  if (filters.value.verdict === show && activeFilterCount(filters.value) > 1) filters.value = { ...DEFAULT_FILTERS, verdict: show };
+  else if (filters.value.verdict === show) return; // pressed again: its link leads to every echo
   await nextTick();
   await new Promise((resolve) => setTimeout(resolve, 0)); // the address, then the list
   const list = document.querySelector<HTMLElement>("[data-test-echo-lab-verdicts]");
@@ -332,39 +355,48 @@ async function showList(show: VerdictShow): Promise<void> {
 }
 
 const kpis = computed(() => {
-  const r = pass.value!.bestOwner;
-  const tile = (show: VerdictShow, id: string, label: string, sub: string) => ({
-    id,
-    label,
-    value: r.echoes.filter((e) => showsVerdict(e, show)).length,
-    sub,
-    show,
-    on: tab.value === "verdicts" && filters.value.verdict === show,
-    to: { path: "/echo-lab", query: { show } },
-  });
+  const r = judged.value!;
+  const tile = (show: VerdictShow, id: string, label: string, sub: string) => {
+    const on = filters.value.verdict === show;
+    const only = on && activeFilterCount(filters.value) === 1;
+    return {
+      id,
+      label,
+      value: r.echoes.filter((e) => showsVerdict(e, show)).length,
+      sub: on ? "shown below" : sub,
+      show,
+      on,
+      to: { path: "/echo-lab", query: only ? {} : { show } },
+    };
+  };
   const stronger = r.characters.filter((c) => c.upgrades > 0).length;
-  const toLevel = r.echoes.filter((e) => e.lines < 5).length;
   return [
     tile("upgrade", "upgrades", "Worth equipping", stronger ? `${stronger} build${stronger === 1 ? " gets" : "s get"} better` : "nothing better owned"),
-    { id: "tune", label: "Still to level", value: toLevel, sub: toLevel ? "substats to open" : "all substats open", show: null, on: false, to: { path: "/echo-lab", query: { tab: "tune" } } },
+    { id: "tune", label: "Still to level", value: unfinished.value, sub: unfinished.value ? "substats to open" : "all substats open", show: null, on: false, to: { path: "/echo-lab", query: { tab: "plan" } } },
     tile("spare", "spare", "Spare", "not needed now"),
     tile("feed", "feed", "Can be fed", "no build gains"),
   ];
 });
 
-const tabs = computed(() => {
-  const r = pass.value?.bestOwner;
-  return [
-    { id: "verdicts" as const, label: "Inventory verdicts", count: r ? r.echoes.length : null },
-    { id: "tune" as const, label: "Tune or Feed", count: r ? r.echoes.filter((e) => e.lines < 5).length : null },
-    { id: "plan" as const, label: "Tuner plan", count: null },
-    { id: "farm" as const, label: "Farm next", count: farm.value ? farm.value.rows.length : null },
-    { id: "sets" as const, label: "Set lab", count: null },
-    { id: "reroll" as const, label: "Re-roll advisor", count: null },
-    { id: "transducers" as const, label: "Transducers", count: null },
-    { id: "benchmark" as const, label: "Build benchmark", count: null },
-  ];
-});
+/** the views, each group under the question it answers */
+const tabGroups = computed(() => [
+  {
+    label: "The echoes you have",
+    tabs: [
+      { id: "verdicts" as const, label: "Inventory verdicts", count: judged.value?.echoes.length },
+      { id: "level" as const, label: "Level next", count: unfinished.value },
+      { id: "reroll" as const, label: "Re-roll" },
+    ],
+  },
+  {
+    label: "What to get next",
+    tabs: [
+      { id: "farm" as const, label: "Farm next", count: farm.value?.rows.length },
+      { id: "sets" as const, label: "Set lab" },
+    ],
+  },
+  { label: "Your builds", tabs: [{ id: "benchmark" as const, label: "Build benchmark" }] },
+]);
 
 /** when the figures on screen were worked out: a saved pass knows, one from this visit is timed as it lands */
 const landedAt = ref<number | null>(null);
@@ -373,12 +405,12 @@ watch(pass, (now, was) => {
 });
 const judgedAt = computed(() => passSavedAt.value ?? landedAt.value);
 const runState = computed(() => (passStatus.running ? "working" : passStatus.error ? "failed" : pass.value ? "fresh" : "idle"));
-const doneText = computed(() => (passStatus.error || !pass.value || passStatus.cancelled ? "" : `${echoCountText(pass.value.bestOwner.echoes.length)} judged`));
+const doneText = computed(() => (passStatus.error || !pass.value || passStatus.cancelled ? "" : `${echoCountText(judged.value!.echoes.length)} judged`));
 
 function bringUpToDate(): void {
   void lab.refresh().then(() => {
     if (tab.value === "benchmark") void lab.runBenchmarks();
-    if (tab.value === "plan") void lab.runTunerPlan();
+    if (view.value === "level") void lab.runTunerPlan();
     if (tab.value === "farm") void lab.runFarm();
   });
 }

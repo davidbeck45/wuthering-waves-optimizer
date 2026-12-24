@@ -149,7 +149,7 @@ export async function benchmarkScore(session: LabSession, characterId: string, o
     const clone = withEchoLines(session, lab, perEcho);
     const avg = await scoreBuild(session, lab, clone.characters, clone.echoes);
     work += 1;
-    await pace({ phase: "benchmark", done: work, total: 230, label: lab.name });
+    await pace({ phase: "benchmark", done: work, total: 230, label: lab.id });
     return erFactor ? avg * (await erFactor(clone.characters, clone.echoes)) : avg;
   };
   const empty: Array<Array<{ key: string; value: number }>> = [[], [], [], [], []];

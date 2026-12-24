@@ -87,7 +87,7 @@
   border-radius: 999px;
   border: 1px solid transparent;
   padding: 0 0.5rem;
-  font-size: 0.68rem;
+  font-size: var(--plus-fs-micro, 0.72rem);
   font-weight: 700;
   line-height: 1.25rem;
   letter-spacing: 0.02em;
@@ -160,6 +160,9 @@ html[data-theme-style="light"] .ep-badge--thrown {
 }
 
 /* what the plan is made from: two closed lines side by side, each the full width once it is open */
+.ep-setup:focus:not(:focus-visible) {
+  outline: none;
+}
 .ep-setup {
   display: grid;
   gap: var(--plus-gap-item);

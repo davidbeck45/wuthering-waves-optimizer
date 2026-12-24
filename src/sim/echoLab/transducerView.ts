@@ -189,7 +189,7 @@ export function critRerollFacts(lines: readonly WorthLine[], plan: { lockedField
  *  lines, why, and how to read the echo without the rule. Null when none is kept for that reason. */
 export function keptErNote(lines: readonly string[], name: string): string | null {
   if (!lines.length) return null;
-  return `Keeps ${lines.join(" and ")}: the app knows no Energy Regen need for ${name} (in no saved team and no team you play). Turn "Keep Energy Regen where the app knows no need" off to read this echo without it, or mark the team you play them in under "Which team do you play them in?".`;
+  return `Locks ${lines.join(" and ")}: the app knows no Energy Regen need for ${name} (in no saved team and no team you play). Turn "Lock Energy Regen where the app knows no need" off to read this echo without it, or mark the team you play them in under "Which team do you play them in?".`;
 }
 
 /** The note under an echo whose Energy Regen line a known need holds up: which line, the need and what the build has.
@@ -198,7 +198,7 @@ export function keptErNote(lines: readonly string[], name: string): string | nul
 export function neededErNote(lines: readonly string[], name: string, need: number | null, have: number | null): string | null {
   if (!lines.length || need == null) return null;
   const has = have == null ? "" : ` (the build has ${showHave(have).toFixed(1)}%)`;
-  return `Keeps ${lines.join(" and ")}: without ${lines.length === 1 ? "it" : "them"} ${name} falls under the ${showNeed(need).toFixed(1)}% Energy Regen the teams you save or play need of them${has}.`;
+  return `Locks ${lines.join(" and ")}: without ${lines.length === 1 ? "it" : "them"} ${name} falls under the ${showNeed(need).toFixed(1)}% Energy Regen the teams you save or play need of them${has}.`;
 }
 
 /** The note under an echo of a resonator whose build is under its Energy Regen need: how far, and that part of the
@@ -299,7 +299,7 @@ export function jointErRows(rows: readonly ErRow[]): Map<string, number> {
  *  (`CritKeepCheck.erBound`), in words; null when there are none. */
 export function critErBoundText(n: number): string | null {
   if (!(n > 0)) return null;
-  return `${n} echo${n === 1 ? " is" : "es are"} left out: keeping exactly the crit lines there would re-roll Energy Regen the build needs, so the rule cannot be followed on ${n === 1 ? "it" : "them"}.`;
+  return `${n} echo${n === 1 ? " is" : "es are"} left out: locking exactly the crit lines there would re-roll Energy Regen the build needs, so the rule cannot be followed on ${n === 1 ? "it" : "them"}.`;
 }
 
 /** The best-use block's heading: while echoes are still being read, the best use may still change, and says so. */

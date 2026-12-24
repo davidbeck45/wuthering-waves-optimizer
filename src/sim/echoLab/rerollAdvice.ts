@@ -33,10 +33,10 @@ export const DEFAULT_LOCK_COSTS: readonly number[] = [1, 1, 1, 2, 3];
 export const LOCK_COST_NOTE = "the game's rule since version 3.1";
 
 export const REROLL_ASSUMPTIONS = [
-  "A try costs 1 Transducer with up to two lines kept, 2 with three kept and 3 with four kept, and only a fully tuned 5-star echo can be re-rolled: the game's rule since version 3.1.",
+  "A try costs 1 Transducer with up to two lines locked, 2 with three and 3 with four, and only a fully tuned 5-star echo can be re-rolled: the game's rule since version 3.1.",
   "You may keep the old lines when the new ones are worse; the Transducers are spent either way (the game's rule).",
   "A re-rolled line takes a type the kept lines do not hold, every type as likely as the next (it may come back as the type it replaced), at a value from Kuro's published tier odds. The game does not publish how often each type lands.",
-  `Every way to keep lines is compared, 31 of them, and each number of kept lines shows its best. ${LINE_MODEL_NOTE}`,
+  `Every way to lock lines is compared, 31 of them, and each number of locked lines shows its best. ${LINE_MODEL_NOTE}`,
 ] as const;
 
 /** The type assumption under `canRepeat: false`, in place of REROLL_ASSUMPTIONS[2]. */
@@ -229,7 +229,7 @@ export async function echoLockSets(session: LabSession, characterId: string, slo
   const own = lab.slots[slot];
   if (!own) throw new Error(`${lab.name} has no echo in slot ${slot}`);
   const lines = echoLines(own.record);
-  if (lines.length < 5) throw new Error(`${own.species ?? "This echo"} has ${lines.length} of 5 lines: finish tuning it first (Tune or Feed)`);
+  if (lines.length < 5) throw new Error(`${own.species ?? "This echo"} has ${lines.length} of 5 lines: finish tuning it first (Level next)`);
   const canRepeat = options.canRepeat ?? true;
   // with an ER need every score is damage × (1 − ER deficit): `base` below is the build's score on that scale
   const erNeed = options.erNeed != null && Number.isFinite(options.erNeed) && options.erNeed > 0 ? options.erNeed : null;

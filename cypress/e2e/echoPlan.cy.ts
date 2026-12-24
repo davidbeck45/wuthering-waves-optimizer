@@ -45,6 +45,10 @@ describe("echo plan", () => {
     // her stock loops are the only source left, so with them off nobody wants the set and the card folds to "No plan"
     cy.get('[data-test-echo-plan-source="engine"]').uncheck();
     cy.get(card("WishesofQuietSnowfall")).should("not.have.attr", "data-test-echo-plan-state", "planned");
+    // the line under the figures counts the planned ones only while the plan does
+    cy.get("[data-test-echo-plan-kpi=characters]").parent().should("contain.text", "1 of them planned");
+    cy.get('[data-test-echo-plan-option="includePlanned"]').uncheck();
+    cy.get("[data-test-echo-plan-kpi=characters]").parent().should("not.contain.text", "planned");
   });
 
   it("builds the grid from the account, follows the switches and keeps the ticks across a reload", () => {
@@ -138,6 +142,10 @@ describe("echo plan", () => {
     cy.get("[data-test-echo-plan-grid]", { timeout: 60000 }).should("be.visible");
     cy.get('[data-test-echo-plan-roster-entry="Chisa"]').should("contain.text", "Planned");
     cy.get('[data-test-echo-plan-kpi="characters"]').should("have.text", "1");
+    // what is set once stands after the cards, one press away
+    cy.get("[data-test-echo-plan-grid]").then(($g) => cy.get("[data-test-echo-plan-settings]").then(($s) => expect($g[0].compareDocumentPosition($s[0]) & Node.DOCUMENT_POSITION_FOLLOWING, "the setup after the cards").to.be.greaterThan(0)));
+    cy.get("[data-test-echo-plan-to-setup]").click();
+    cy.get("[data-test-echo-plan-settings]").should(($s) => expect($s[0].getBoundingClientRect().top, "the setup in view").to.be.within(0, Cypress.config("viewportHeight")));
   });
 
   it("renders in the classic UI too", () => {

@@ -4,7 +4,7 @@
 //
 // Two engines, never mixed in one figure (display/numberBasis.ts): the team named from Riley's table carries Riley's
 // figure on Riley's standard builds; the team from the roster ranking carries this app's figure on the account's builds.
-import { accountKeyOf, appKeyOf } from "../rankings/rileyNames";
+import { accountKeyOf, appKeyOf, rileyNameOf } from "../rankings/rileyNames";
 import { changeScope, costLabel, fieldableTeams, loopChanges, mainOf, nearestCost, teamsWith, type InApp, type Kit, type KitIndexEntry, type KitMember, type KitsFile, type KitTeam, type LoopChange } from "./kits";
 import { characterLinks, type CharacterLinkId } from "../account/characterLinks";
 
@@ -150,6 +150,22 @@ export function onAccountOf(input: OnAccountInput): OnAccount {
   if (rankedTeams === null) links.push({ id: "rank", label: "Rank my teams", why: "Scores every team you can field on your own builds", to: "/my-rankings" });
 
   return { key, owned, free, sequence, weapon: owned ? mine!.weapon : null, refinement: owned ? mine!.refinement : 1, nearest: near, team, wanted, ifPulled, ranked, hasRanking: rankedTeams !== null, play, next, passed, firstLoop: kit.loadouts.length ? Math.min(...kit.loadouts.map((l) => l.minSequence)) : 0, links };
+}
+
+/** The build the team on top of the block fields them in, or null when no team is shown. The ranking's team carries no
+ *  build, so it is read through Riley's row of the same three; where Riley's top teams have none, the next team shown counts. */
+export function leadLoadout(input: Pick<OnAccountInput, "file" | "kit" | "inApp">, a: Pick<OnAccount, "ranked" | "team" | "wanted" | "nearest">): string | null {
+  const { file, kit, inApp } = input;
+  const names = (a.ranked?.characterIds ?? []).map(rileyNameOf).sort().join();
+  const costs = [...new Set([a.nearest, COST_ORDER_FIRST, ...file._meta.costs.map((c) => c.key)])];
+  const sameThree = (cost: string) => teamsWith(file, cost, kit.name, inApp).find((t) => t.members.map((m) => m.name).sort().join() === names);
+  let row: KitTeam | undefined;
+  if (names) for (const cost of costs) if ((row = sameThree(cost))) break;
+  const member = (row ?? a.team?.team ?? a.wanted?.team)?.members.find((m) => m.name === kit.name);
+  if (!member) return null;
+  // two builds can share a label (Anna's two Rupture ones): the one Riley fields in this role
+  const named = kit.loadouts.filter((l) => l.label === member.label);
+  return (named.find((l) => (member.main ? l.main : l.support) > 0) ?? named[0])?.id ?? null;
 }
 
 /** "You have Aemeath at S2 with Everbright Polestar at R1." */

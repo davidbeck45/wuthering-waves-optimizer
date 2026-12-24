@@ -1,6 +1,6 @@
 <template>
   <template v-if="lines.length < 5">
-    <p class="rounded-lg bg-base-200 px-3 py-2 text-sm opacity-80">{{ lines.length }} of 5 lines: finish tuning it first (see Tune or Feed).</p>
+    <p class="rounded-lg bg-base-200 px-3 py-2 text-sm opacity-80">{{ lines.length }} of 5 lines: finish tuning it first (see Level next).</p>
   </template>
   <template v-else-if="advice && 'error' in advice">
     <p class="rounded-lg bg-base-200 px-3 py-2 text-sm text-error">{{ errorWords((advice as { error: string }).error) }}</p>
@@ -35,10 +35,10 @@
               <svg viewBox="0 0 24 24" class="size-3 sm:hidden" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" /></svg><span class="max-sm:hidden">Re-roll</span><span>#{{ line.order }}</span>
             </span>
             <span v-else-if="line.chip === 'lock'" class="el-chip el-chip--lock max-sm:px-1.5" :aria-label="line.erFloor ? erChipLabel('Lock', line.erUnknown) : 'Lock'" :title="line.erFloor ? erChipTitle('Lock', line.erUnknown) : 'Lock this line when you re-roll'">
-              <svg viewBox="0 0 24 24" class="size-3" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg><span class="max-sm:hidden">Lock</span><span v-if="line.erFloor" class="text-[0.65rem]">ER</span>
+              <svg viewBox="0 0 24 24" class="size-3" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg><span class="max-sm:hidden">Lock</span><span v-if="line.erFloor" class="text-[0.72rem]">ER</span>
             </span>
             <span v-else-if="line.chip === 'keep'" class="el-chip el-chip--lock max-sm:px-1.5" :aria-label="line.erFloor ? erChipLabel('Keep', line.erUnknown) : 'Keep: no re-roll pays on this echo'" :title="line.erFloor ? erChipTitle('Keep', line.erUnknown) : 'Keep: no re-roll pays on this echo'">
-              <svg viewBox="0 0 24 24" class="size-3 sm:hidden" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg><span class="max-sm:hidden">Keep</span><span v-if="line.erFloor" class="text-[0.65rem]">ER</span>
+              <svg viewBox="0 0 24 24" class="size-3 sm:hidden" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg><span class="max-sm:hidden">Keep</span><span v-if="line.erFloor" class="text-[0.72rem]">ER</span>
             </span>
             <span v-else class="loading loading-dots loading-xs opacity-50"></span>
           </td>
@@ -88,7 +88,7 @@
         <p class="mt-1 opacity-60 lg:hidden" data-test-echo-lab-reroll-plans-legend>
           Locks = lines locked · Cost = Transducers a try · Odds = chance to improve · Gain = expected damage gain · Per win = Transducers per success.
         </p>
-        <p class="mt-1 opacity-60">Each row is the best set of lines to keep at that count, out of every way to keep that many. Expected gain keeps the better of the old and new lines. A try costs 1 Transducer with up to two lines kept, 2 with three, 3 with four: the game's rule since version 3.1.</p>
+        <p class="mt-1 opacity-60">Each row is the best set of lines to lock at that count, out of every way to lock that many. Expected gain keeps the better of the old and new lines. A try costs 1 Transducer with up to two lines locked, 2 with three, 3 with four: the game's rule since version 3.1.</p>
       </details>
     </div>
   </template>
@@ -154,10 +154,10 @@ const erNote = computed<string | null>(() => {
   const r = result.value;
   const line = r?.lines.find((l) => l.erFloor);
   if (!r || !line) return null;
-  const keep = `Keep ${lineText(line.key, line.value)}`;
+  const keep = `${lineText(line.key, line.value)} stays`;
   // no need the app knows: the line is kept because nothing says the build can lose it
   if (r.erNeed == null)
-    return `${keep}: the app knows no Energy Regen need for ${characterName(r.characterId)} (in no saved team and no team you play), so it never advises re-rolling this line. Mark the team you play them in on the Transducers tab or the Energy check (or save it) and the app will know; the Transducers tab can also read the echoes without this rule.`;
+    return `${keep}: the app knows no Energy Regen need for ${characterName(r.characterId)} (in no saved team and no team you play), so it never advises re-rolling this line. Mark the team you play them in under "Whole account" or on the Energy check (or save it) and the app will know; "Whole account" can also read the echoes without this rule.`;
   const need = `${showNeed(r.erNeed).toFixed(1)}%`;
   if (r.erHave == null) return `${keep}: the build needs ${need} Energy Regen, and re-rolling this line would leave it short.`;
   const have = `${(Math.round(r.erHave * 10) / 10).toFixed(1)}%`;

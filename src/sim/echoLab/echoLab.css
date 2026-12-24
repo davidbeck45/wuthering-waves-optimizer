@@ -404,7 +404,12 @@ html[data-theme-style="light"] .el-score-text--good {
   .el-cell-owner {
     grid-area: foot;
     justify-self: start;
-    max-width: 62%;
+    max-width: 58%;
+  }
+  .el-owner-gain {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .el-cell-worn {
     grid-area: foot;
@@ -448,43 +453,50 @@ html[data-theme-style="light"] .el-score-text--good {
   }
 }
 
-/* the tab strip: one row at every width, each group's question over its tabs. It scrolls sideways where it does not fit
-   (a phone, a tablet at 130 % text) and the open tab is scrolled into it */
+/* the views: one row of tabs, each group's question over its own. Where the row does not fit (a phone, a tablet at large
+   text, beside the docked assistant) one select takes its place */
+.echo-lab__views {
+  container: echo-lab-views / inline-size;
+}
 .echo-lab__tabs {
-  display: grid;
-  grid-template-rows: auto auto;
-  grid-auto-flow: column;
-  justify-content: start;
-  align-items: center;
-  gap: 0.2rem 0.15rem;
+  display: flex;
+  gap: 0.75rem;
   width: fit-content;
-  max-width: 100%;
   padding: 0.35rem 0.4rem 0.4rem;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
   border-radius: 0.7rem;
   background: oklch(var(--b2));
   box-shadow: inset 0 0 0 1px oklch(var(--bc) / 0.07);
 }
-.echo-lab__group {
-  grid-row: 1;
-  padding-inline: 0.75rem;
+.echo-lab__group-label {
+  display: block;
+  padding: 0 0.75rem 0.2rem;
   font-size: var(--plus-fs-micro);
   font-weight: 600;
   line-height: 1.3;
   white-space: nowrap;
   color: oklch(var(--bc) / 0.75);
 }
-.echo-lab__group:not(:first-child) {
-  margin-inline-start: 0.5rem;
+.echo-lab__group-tabs {
+  display: flex;
+  gap: 0.15rem;
 }
-.echo-lab__tab {
-  grid-row: 2;
+.echo-lab__pick {
+  display: none;
+  width: 100%;
+  font-weight: 600;
 }
-.echo-lab__tab:nth-of-type(3),
-.echo-lab__tab:nth-of-type(5) {
-  margin-inline-start: 0.5rem;
+@container echo-lab-views (width < 50rem) {
+  .echo-lab__tabs {
+    display: none;
+  }
+  .echo-lab__pick {
+    display: block;
+  }
+}
+/* the odds are cards with five columns, not a text: the shared fold's reading width cut them in two on a desktop */
+.echo-lab__odds > .plus-fold__body {
+  max-width: none;
+  padding-inline-start: 0;
 }
 .echo-lab__method > p + p {
   margin-top: 0.6rem;
@@ -492,19 +504,6 @@ html[data-theme-style="light"] .el-score-text--good {
 .echo-lab__method {
   max-width: 46rem;
 }
-@media (max-width: 1279px) {
-  /* the edge that holds tabs out of view fades: two of the eight fit at 412 px, and a phone hides the scrollbar */
-  .echo-lab__tabs--more-right {
-    mask-image: linear-gradient(to right, black calc(100% - 3rem), transparent);
-  }
-  .echo-lab__tabs--more-left {
-    mask-image: linear-gradient(to left, black calc(100% - 3rem), transparent);
-  }
-  .echo-lab__tabs--more-left.echo-lab__tabs--more-right {
-    mask-image: linear-gradient(to right, transparent, black 3rem, black calc(100% - 3rem), transparent);
-  }
-}
-
 /* ── the benchmark row detail (yours / reference / perfect per substat): below sm each substat is two lines, the
    name across the card, then the three values under one header row — the four-column table ran 372 px in a 323 px
    box at 360 px and ran its headers together at 412 (2026-10-31 audit H3) ── */
@@ -529,7 +528,7 @@ html[data-theme-style="light"] .el-score-text--good {
   .el-spread td:not(:first-child) {
     padding-top: 0;
     white-space: nowrap;
-    font-size: 0.7rem;
+    font-size: var(--plus-fs-micro, 0.72rem);
   }
   .el-spread th,
   .el-spread td:not(:first-child) {
@@ -646,12 +645,6 @@ html[data-theme-style="light"] .el-score-text--good {
   }
 }
 
-/* a phone shows the four tiles over the list they open; another tab starts with its own content */
-@media (max-width: 639.98px) {
-  .echo-lab .plus-stats.echo-lab__kpis--off {
-    display: none;
-  }
-}
 /* the count on a tab: the shared 85 % dim on this strip's muted words read 4.15 : 1 in dark */
 .echo-lab__tab .plus-seg__count {
   opacity: 1;

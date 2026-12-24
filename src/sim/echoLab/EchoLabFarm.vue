@@ -3,6 +3,8 @@
     <div class="flex flex-wrap items-center gap-2">
       <h2 class="text-base font-semibold">Farm next</h2>
       <EchoLabPopover id="farm" label="How Farm next is worked out" align="left">
+        <p data-test-echo-lab-farm-intro>What a new echo at +25 would add to each slot, against the one worn there now.</p>
+        <p data-test-echo-lab-farm-odds>Main-stat drop odds are not modelled: each figure is for an echo that drops with the main stat shown.</p>
         <p>For every slot of each built resonator (a weapon and five echoes), every echo the slot could take is tried: the slot's cost, another copy of the main echo in the main slot, a Sonata that keeps every set bonus the build has, and each main stat that cost can roll. The calculator scores each one on the resonator's best rotation.</p>
         <p>The best one is then rolled out as a new echo levelled to +25: each of the 13 substats at every value it can roll is scored exactly on that echo, and five lines are put together over 20,000 seeded tries.</p>
         <p><b>Own gain</b> and <b>team gain</b> count a try only when the new echo beats the one there now. The team figure re-scores the resonator's strongest team you can field, as My account does.</p>
@@ -11,17 +13,13 @@
         </ul>
       </EchoLabPopover>
     </div>
-    <p class="max-w-3xl text-sm text-base-content/75" data-test-echo-lab-farm-intro>
-      What a new echo at +25 would add to each slot, against the one worn there now.
-    </p>
-    <p class="max-w-3xl text-xs text-base-content/75" data-test-echo-lab-farm-odds>Main-stat drop odds are not modelled: each figure is for an echo that drops with the main stat shown.</p>
 
     <!-- progress / idle / error -->
     <div v-if="status.running" class="rounded-box border border-primary/40 bg-base-100 px-4 py-3" data-test-echo-lab-farm-progress>
       <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
         <span class="loading loading-spinner loading-sm text-primary"></span>
         <span class="text-sm font-medium">{{ phaseLabel(status.progress?.phase) }}</span>
-        <span v-if="status.progress?.label" class="truncate text-xs text-base-content/75">{{ status.progress.label }}</span>
+        <span v-if="status.progress?.label" class="truncate text-xs text-base-content/75">{{ progressName(status.progress.label) }}</span>
         <span v-if="status.progress" class="ml-auto font-mono text-xs tabular-nums text-base-content/75">{{ status.progress.done }} / {{ status.progress.total }}</span>
       </div>
       <div v-if="status.progress" class="mt-2 h-1.5 overflow-hidden rounded-full bg-base-300" aria-hidden="true">
@@ -218,7 +216,7 @@ import { rotationTitle } from "../anatomy/anatomyView";
 import { teamTitle } from "../display/teamName";
 import EchoLabPopover from "./EchoLabPopover.vue";
 import WorkFailed from "../ui/WorkFailed.vue";
-import { characterName, compact, echoName, mainLabel, pct, phaseLabel, portrait, setIcon, setLabel, signedPct, slotLabel } from "./echoLabView";
+import { characterName, compact, echoName, mainLabel, pct, phaseLabel, portrait, progressName, setIcon, setLabel, signedPct, slotLabel } from "./echoLabView";
 import type { FarmAlternative, FarmNextResult, FarmRow, FarmTeamResult } from "./farmNext";
 import { FARM_ASSUMPTIONS, blockedText, farmCharacters, filterFarmRows, sortFarmRows, speciesText, targetMainText, targetSetText, triesText, withTeamResult, type FarmSort } from "./farmView";
 
@@ -311,10 +309,8 @@ function altSet(row: FarmRow, a: FarmAlternative): string | null {
   gap: 0.6rem 0.75rem;
 }
 .farm-stats dt {
-  font-size: 0.65rem;
+  font-size: var(--plus-fs-micro, 0.72rem);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.025em;
   line-height: 1.2;
   opacity: 0.6;
 }

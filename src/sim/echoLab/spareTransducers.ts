@@ -109,7 +109,7 @@ export async function spareLockSets(session: LabSession, echoId: string, target:
   const echo = session.echoById.get(echoId);
   if (!echo) throw new Error(`No echo ${echoId} in the inventory`);
   const lines = echoLines(echo);
-  if (lines.length < 5) throw new Error(`This echo has ${lines.length} of 5 lines: finish tuning it first (Tune or Feed)`);
+  if (lines.length < 5) throw new Error(`This echo has ${lines.length} of 5 lines: finish tuning it first (Level next)`);
   if (Number(echo.rank) !== 5) throw new Error("Only a 5-star echo can be re-rolled with a Transducer");
   const lab = await prepareCharacter(session, target.characterId, pace);
   if (!lab) throw new Error(`${target.characterId} can't be scored: ${session.skipped.get(target.characterId) ?? "unknown"}`);

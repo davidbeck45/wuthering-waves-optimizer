@@ -1,37 +1,18 @@
 <template>
   <section class="tdx space-y-4" data-test-tdx>
-    <header class="rounded-box border border-base-300 bg-base-100 px-4 py-3 max-sm:px-3">
-      <div class="flex flex-wrap items-start gap-x-3 gap-y-1">
-        <div class="min-w-0 flex-1">
-          <h2 class="text-lg font-semibold leading-tight">Where your Transducers go</h2>
-          <p class="text-sm opacity-80">Your equipped echoes, by the damage one Transducer should add.</p>
-        </div>
-        <EchoLabPopover id="transducers" label="How the Transducer ranking is worked out">
-          <p>Each echo is read the way the Re-roll tab reads it: every way to keep lines (31 of them) on the wearer's best rotation, scored by the calculator. A row stands on the plan that pays best per Transducer under your filters.</p>
+    <header>
+      <div class="flex flex-wrap items-center gap-x-1">
+        <h2 class="text-base font-semibold">Where your Transducers go</h2>
+        <EchoLabPopover id="transducers" label="How the Transducer ranking is worked out" align="left">
+          <p data-test-tdx-scope>The echoes your resonators wear, by the damage one Transducer should add. Echoes nobody wears have their own section under the ranking, and the tries you log are added up at the end.</p>
+          <p data-test-tdx-lock-means><b>Lock</b> a line in the game's Data Modify screen (Data Bank); the others are re-rolled.</p>
+          <p>Each echo is read the way the re-roll advice for one resonator reads it: every way to lock lines (31 of them) on the wearer's best rotation, scored by the calculator. A row stands on the plan that pays best per Transducer under your filters.</p>
           <ul class="list-disc space-y-1 pl-4">
             <li v-for="a in assumptions" :key="a">{{ a }}</li>
           </ul>
         </EchoLabPopover>
       </div>
-      <p class="mt-1 text-xs opacity-80" data-test-tdx-keep-is-lock>"Keep" a line = lock it in the game's Data Modify screen (Data Bank). The others are re-rolled.</p>
-      <p class="mt-1 text-xs text-base-content/75" data-test-tdx-scope>
-        This ranking reads the echoes your resonators wear.
-        <template v-if="!phone">
-          Echoes nobody wears have their own section under it:
-          <a href="#tdx-spare" class="link link-primary" data-test-tdx-scope-spare @click.prevent="toSpare">Spare echoes worth a Transducer</a>.
-          The tries you log are added up at the end of the page:
-          <a href="#tdx-log" class="link link-primary" data-test-tdx-scope-log @click.prevent="toLog">Your re-rolls</a>.
-        </template>
-      </p>
-      <!-- a phone: the tab is long (the ranking sat 6,000 px down), so its parts are one tap away -->
-      <nav v-if="phone && queue.length" class="tdx__jumps mt-2 flex flex-wrap gap-x-1 text-sm" aria-label="Parts of this tab" data-test-tdx-jumps>
-        <a v-if="best && best.plan" href="#tdx-best" class="tdx__jump link link-primary" @click.prevent="jumpTo(bestBox)">Best use</a>
-        <a href="#tdx-plan" class="tdx__jump link link-primary" @click.prevent="jumpTo(planBox)">Plan</a>
-        <a href="#tdx-ranking" class="tdx__jump link link-primary" data-test-tdx-jump-ranking @click.prevent="jumpTo(rankingBox)">Ranking</a>
-        <a href="#tdx-spare" class="tdx__jump link link-primary" @click.prevent="toSpare">Spare echoes</a>
-        <a href="#tdx-log" class="tdx__jump link link-primary" @click.prevent="toLog">Your re-rolls</a>
-      </nav>
-      <p v-if="queue.length" class="mt-2 flex flex-wrap items-center gap-x-2 text-sm" role="status" data-test-tdx-progress :data-running="running ? 'yes' : 'no'">
+      <p v-if="queue.length" class="flex flex-wrap items-center gap-x-2 text-sm" role="status" data-test-tdx-progress :data-running="running ? 'yes' : 'no'">
         <span v-if="running" class="loading loading-spinner loading-xs text-primary" aria-hidden="true"></span>
         <span>{{ answeredCount }} of {{ queue.length }} echoes read</span>
         <span v-if="!running && runMs !== null && savedAt === null" class="text-xs text-base-content/75">· {{ (runMs / 1000).toFixed(1) }} s</span>
@@ -45,24 +26,19 @@
       </p>
     </header>
 
-    <div v-if="unfinishedList.length" class="rounded-box border border-base-300 bg-base-100 px-3 py-2 text-sm" data-test-tdx-unfinished>
-        <div class="font-semibold">Not fully tuned ({{ unfinishedList.length }})</div>
-        <ul class="mt-1 space-y-0.5">
-          <li v-for="u in unfinishedList" :key="`${u.characterId}|${u.slot}`">
-            {{ characterName(u.characterId) }}'s {{ echoName(slotOf(u.characterId, u.slot)?.echo) }}: {{ u.lines }} of 5 lines: finish tuning it first
-            (<a :href="tuneHref" class="link link-primary" @click.prevent="emit('tune')">Tune or Feed</a>).
-          </li>
-        </ul>
-      </div>
     <!-- nothing to rank -->
     <div v-if="!queue.length" class="rounded-box border border-base-300 bg-base-100 p-5 text-sm" data-test-tdx-empty>
       <p class="font-semibold">No equipped echo has all five substat lines yet.</p>
       <p class="mt-1 opacity-80">A Transducer only works on a fully tuned 5-star echo. Tune an echo to +25 and it appears here.</p>
     </div>
+    <EchoLabUnfinished v-if="!queue.length" :list="unfinishedList" :href="tuneHref" @tune="emit('tune')" />
 
-    <template v-else>
+    <template v-if="queue.length">
+      <p v-if="missingCharacter" class="rounded-box border border-base-300 bg-base-100 px-3 py-2 text-sm" role="status" data-test-tdx-missing-character>
+        The link asked for {{ characterName(missingCharacter) }}, who has no fully tuned five-line echo equipped here: showing every resonator instead.
+      </p>
       <!-- best use -->
-      <article v-if="best && best.plan" id="tdx-best" ref="bestBox" tabindex="-1" class="tdx-anchor tdx__best rounded-box border-2 border-primary/60 bg-base-100 p-4 max-sm:p-3" data-test-tdx-best :data-key="best.key">
+      <article v-if="best && best.plan" id="tdx-best" tabindex="-1" class="tdx-anchor tdx__best rounded-box border-2 border-primary/60 bg-base-100 p-4 max-sm:p-3" data-test-tdx-best :data-key="best.key">
         <div class="text-xs font-semibold text-primary" data-test-tdx-best-heading>{{ bestHeading(running, answeredCount, queue.length) }}</div>
         <div class="mt-2 flex items-center gap-3">
           <img :src="portrait(best.advice.characterId)" alt="" class="el-portrait size-11 shrink-0" />
@@ -71,15 +47,20 @@
             <div class="text-xs text-base-content/75">{{ slotLabel(best.advice.slot) }}</div>
           </div>
         </div>
-        <div class="mt-2 flex flex-wrap gap-1.5 text-sm" data-test-tdx-best-lines>
-          <span class="mr-1 self-center text-xs font-semibold text-base-content/75">Keep</span>
+        <!-- two groups that wrap as groups: the word never ends a line its lines are not on -->
+        <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1.5 text-sm" data-test-tdx-best-lines>
+          <span class="flex flex-wrap items-center gap-1.5">
+          <span class="mr-1 text-xs font-semibold text-base-content/75">Lock</span>
           <span v-for="l in keptLines(best)" :key="`k${l.field}`" class="el-chip el-chip--lock">{{ lineText(l.key, l.value) }}</span>
           <span v-if="!keptLines(best).length" class="text-xs text-base-content/75">nothing</span>
-          <span class="ml-2 mr-1 self-center text-xs font-semibold text-base-content/75">Re-roll</span>
+          </span>
+          <span class="flex flex-wrap items-center gap-1.5">
+          <span class="mr-1 text-xs font-semibold text-base-content/75">Re-roll</span>
           <span v-for="l in rerolledLines(best)" :key="`r${l.field}`" class="el-chip el-chip--reroll">{{ lineText(l.key, l.value) }}</span>
+          </span>
         </div>
         <dl class="tdx__facts mt-3 grid grid-cols-1 gap-x-4 gap-y-1.5 text-sm sm:grid-cols-2">
-          <div><dt>Transducers a try</dt><dd>{{ best.plan.cost }} ({{ best.plan.locks }} line{{ best.plan.locks === 1 ? "" : "s" }} kept)</dd></div>
+          <div><dt>Transducers a try</dt><dd>{{ best.plan.cost }} ({{ best.plan.locks }} line{{ best.plan.locks === 1 ? "" : "s" }} locked)</dd></div>
           <div><dt>Chance one try beats the lines it has</dt><dd>{{ chanceText(best.plan.pImprove) }}</dd></div>
           <div class="sm:col-span-2">
             <dt>Expected gain of one try</dt>
@@ -96,7 +77,7 @@
           A spare echo does better{{ spareBeats.complete ? "" : " so far" }}: {{ echoName(spareBeats.echo) }} for {{ characterName(spareBeats.characterId) }} adds {{ fmtInt(spareBeats.damagePerTransducer) }} damage a rotation per Transducer once it is equipped, against {{ fmtInt(best.damagePerTransducer) }} here.
           <a href="#tdx-spare" class="link link-primary" @click.prevent="toSpare">See the spare echoes</a>.
         </p>
-        <p v-if="best.erUnknown" class="el-er-short mt-2 text-xs" data-test-tdx-er-caution>Caution: this re-rolls Energy Regen, and the app knows no Energy Regen need for {{ characterName(best.advice.characterId) }} (they are in no saved team and no team you play). Keep it if their rotation needs it.</p>
+        <p v-if="best.erUnknown" class="el-er-short mt-2 text-xs" data-test-tdx-er-caution>Caution: this re-rolls Energy Regen, and the app knows no Energy Regen need for {{ characterName(best.advice.characterId) }} (they are in no saved team and no team you play). Lock it if their rotation needs it.</p>
         <p v-else-if="rerollsFreeEr(best.advice, best.plan)" class="mt-2 text-xs opacity-80" data-test-tdx-er-free>This re-rolls Energy Regen: the teams you save or play ask none of {{ characterName(best.advice.characterId) }}, so the line counts for its damage alone.</p>
         <p v-else-if="keptErText(best.advice)" class="mt-2 text-xs text-base-content/75" data-test-tdx-er-kept>{{ keptErText(best.advice) }}</p>
         <p v-else-if="neededErText(best.advice)" class="mt-2 text-xs text-base-content/75" data-test-tdx-er-needed>{{ neededErText(best.advice) }}</p>
@@ -137,10 +118,10 @@
             <div class="flex flex-wrap gap-1">
               <button v-for="c in COSTS" :key="String(c.value)" type="button" class="tdx__seg" :class="view.cost === c.value && 'tdx__seg--on'" :aria-pressed="view.cost === c.value" :data-test-tdx-cost="c.value ?? 'any'" @click="setView(withCost(view, c.value))">{{ c.label }}</button>
             </div>
-            <p class="mt-1 text-xs text-base-content/75">1 = up to two lines kept · 2 = three kept · 3 = four kept</p>
+            <p class="mt-1 text-xs text-base-content/75">1 = up to two lines locked · 2 = three · 3 = four</p>
           </fieldset>
           <fieldset>
-            <legend class="mb-1 text-xs font-semibold text-base-content/80">Lines kept</legend>
+            <legend class="mb-1 text-xs font-semibold text-base-content/80">Lines locked</legend>
             <div class="flex flex-wrap gap-1">
               <button v-for="k in KEEPS" :key="String(k)" type="button" class="tdx__seg" :class="view.keep === k && 'tdx__seg--on'" :aria-pressed="view.keep === k" :data-test-tdx-keep="k ?? 'any'" @click="setView(withKeep(view, k))">{{ k ?? "Any" }}</button>
             </div>
@@ -168,20 +149,17 @@
           <div class="mb-1 text-xs font-semibold text-base-content/80">What the game does not publish</div>
           <label class="flex cursor-pointer items-start gap-2 py-1">
             <input type="checkbox" class="toggle toggle-sm toggle-primary mt-0.5" :checked="view.repeat" data-test-tdx-repeat @change="set({ repeat: ($event.target as HTMLInputElement).checked })" />
-            <span>A re-rolled line can come back as the stat it was <span class="block text-xs text-base-content/75">The game's text excludes only kept (locked) substats; nothing more is published. Off reads it the other way. Either way each stat is taken as equally likely: the game publishes the odds of the values only.</span></span>
+            <span>A re-rolled line can come back as the stat it was <span class="block text-xs text-base-content/75">The game's text excludes only locked substats; nothing more is published. Off reads it the other way. Either way each stat is taken as equally likely: the game publishes the odds of the values only.</span></span>
           </label>
           <label class="flex cursor-pointer items-start gap-2 py-1">
             <input type="checkbox" class="toggle toggle-sm toggle-primary mt-0.5" :checked="view.keepEr" data-test-tdx-keep-er @change="set({ keepEr: ($event.target as HTMLInputElement).checked })" />
-            <span>Keep Energy Regen where the app knows no need <span class="block text-xs text-base-content/75">On, the safe choice: for a resonator in no saved team and no team you play the app cannot tell how much Energy Regen their rotation needs, so their Energy Regen lines are kept, as on the Re-roll tab. Off: a plan may re-roll such a line, and says so. Marking the team you play them in (under "Which team do you play them in?" here, or on the Energy check), or saving it, tells the app their need for good.</span></span>
+            <span>Lock Energy Regen where the app knows no need <span class="block text-xs text-base-content/75">On, the safe choice: for a resonator in no saved team and no team you play the app cannot tell how much Energy Regen their rotation needs, so their Energy Regen lines are locked, as in the advice for one resonator. Off: a plan may re-roll such a line, and says so. Marking the team you play them in (under "Which team do you play them in?" here, or on the Energy check), or saving it, tells the app their need for good.</span></span>
           </label>
         </div>
         </details>
       </div>
 
-      <p v-if="missingCharacter" class="rounded-box border border-base-300 bg-base-100 px-3 py-2 text-sm" role="status" data-test-tdx-missing-character>
-        The link asked for {{ characterName(missingCharacter) }}, who has no fully tuned five-line echo equipped here: showing every resonator instead.
-      </p>
-      <!-- unfinished, failed -->
+      <!-- failed -->
       <div v-if="failed.length" class="alert alert-warning text-sm" data-test-tdx-failed>
         <ul>
           <li v-for="f in failed" :key="f.key">{{ characterName(f.characterId) }}'s {{ echoName(slotOf(f.characterId, f.slot)?.echo) }} could not be read. The rest of the ranking stands.</li>
@@ -192,7 +170,7 @@
       <EchoLabTransducersNeeds :advices="advices" :folded="phone" />
 
       <!-- I have N Transducers -->
-      <section id="tdx-plan" ref="planBox" tabindex="-1" class="tdx-anchor rounded-box border border-base-300 bg-base-100 p-3 text-sm" data-test-tdx-budget>
+      <section id="tdx-plan" tabindex="-1" class="tdx-anchor rounded-box border border-base-300 bg-base-100 p-3 text-sm" data-test-tdx-budget>
         <div class="flex flex-wrap items-center gap-2">
           <label for="tdx-have" class="font-semibold">I have</label>
           <input
@@ -216,17 +194,17 @@
           <ol class="mt-2 space-y-2">
             <li v-for="(s, i) in spend.steps" :key="s.key" class="rounded-lg bg-base-200 px-3 py-2" data-test-tdx-budget-step>
               <div class="font-semibold">{{ i + 1 }}. {{ characterName(s.advice.characterId) }}'s {{ echoName(s.advice.echo) }}: {{ s.tries }} tr{{ s.tries === 1 ? "y" : "ies" }}, {{ s.transducers }} Transducer{{ s.transducers === 1 ? "" : "s" }}</div>
-              <div class="text-xs">Keep {{ planWords(s.advice, s.plan.lockedFields) || "nothing" }}; re-roll {{ planWords(s.advice, s.plan.rerolledFields) }}.</div>
+              <div class="text-xs">Lock {{ planWords(s.advice, s.plan.lockedFields) || "nothing" }}; re-roll {{ planWords(s.advice, s.plan.rerolledFields) }}.</div>
               <div class="text-xs opacity-80" data-test-tdx-budget-any>{{ chanceText(s.pAny) }} chance at least one try improves it · {{ signedPct(s.expectedGain, 2) }} of {{ characterName(s.advice.characterId) }}'s rotation damage expected</div>
               <div v-if="rerollsUnknownEr(s.advice, s.plan)" class="el-er-short text-xs" data-test-tdx-budget-er>Re-rolls Energy Regen: the app knows no Energy Regen need for {{ characterName(s.advice.characterId) }} (in no saved team and no team you play).</div>
             </li>
           </ol>
         </template>
-        <p class="mt-2 text-xs text-base-content/75">Tries on one echo keep the same lines. After a re-roll you keep, update the echo here and look again.</p>
+        <p class="mt-2 text-xs text-base-content/75">Tries on one echo lock the same lines. After a re-roll you keep, update the echo here and look again.</p>
       </section>
 
       <!-- the ranking -->
-      <section id="tdx-ranking" ref="rankingBox" tabindex="-1" class="tdx-anchor" aria-label="Transducer ranking" data-test-tdx-ranking>
+      <section id="tdx-ranking" tabindex="-1" class="tdx-anchor" aria-label="Transducer ranking" data-test-tdx-ranking>
         <div class="mb-2 flex flex-wrap items-baseline gap-x-2 text-sm">
           <h3 class="font-semibold">Ranking</h3>
           <span class="text-xs text-base-content/75">{{ payingCount }} of {{ rows.length }} echoes worth a Transducer under these filters</span>
@@ -265,7 +243,7 @@
                 <span class="min-w-0 [overflow-wrap:anywhere]" data-test-tdx-row-echo><span class="font-medium">{{ echoName(row.advice.echo) }}</span> · echo cost {{ slotOf(row.advice.characterId, row.advice.slot)?.cost ?? "?" }} · {{ slotLabel(row.advice.slot) }}</span>
               </div>
               <div v-if="row.plan" class="mt-2 flex flex-wrap gap-1 text-xs" data-test-tdx-row-lines>
-                <span v-for="l in keptLines(row)" :key="`k${l.field}`" class="el-chip el-chip--lock" :aria-label="`Keep ${lineText(l.key, l.value)}`">Keep {{ lineText(l.key, l.value) }}</span>
+                <span v-for="l in keptLines(row)" :key="`k${l.field}`" class="el-chip el-chip--lock" :aria-label="`Lock ${lineText(l.key, l.value)}`">Lock {{ lineText(l.key, l.value) }}</span>
                 <span v-for="l in rerolledLines(row)" :key="`r${l.field}`" class="el-chip el-chip--reroll" :aria-label="`Re-roll ${lineText(l.key, l.value)}`">Re-roll {{ lineText(l.key, l.value) }}</span>
               </div>
               <dl v-if="row.plan" class="tdx__nums mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs sm:grid-cols-5">
@@ -288,11 +266,11 @@
               <EchoLabRerollLogButton :advice="row.advice" :plan="row.plan" />
             </div>
             <div v-if="openKey === row.key" class="border-t border-base-200 px-3 pb-3 pt-2 text-xs" data-test-tdx-row-detail>
-              <p class="mb-1 opacity-80">The best lines to keep at each count. Gains are of {{ characterName(row.advice.characterId) }}'s rotation damage.</p>
+              <p class="mb-1 opacity-80">The best lines to lock at each count. Gains are of {{ characterName(row.advice.characterId) }}'s rotation damage.</p>
               <table class="w-full table-fixed tabular-nums">
                 <thead>
                   <tr class="align-bottom leading-tight opacity-70 [&>th]:break-words [&>th]:hyphens-auto" data-test-tdx-plan-head>
-                    <th class="w-[2.9rem] pb-1 text-left font-medium">Lines kept</th>
+                    <th class="w-[2.9rem] pb-1 text-left font-medium">Lines locked</th>
                     <th class="pb-1 text-right font-medium">Trans&shy;ducers a try</th>
                     <th class="pb-1 text-right font-medium">Chance to improve</th>
                     <th class="pb-1 text-right font-medium">Gain of one try</th>
@@ -311,13 +289,15 @@
                   </tr>
                 </tbody>
               </table>
-              <p class="mt-1 opacity-70" data-test-tdx-plan-legend>Gains are expected gains, of {{ characterName(row.advice.characterId) }}'s rotation damage. After 3 tries = the expected gain of 3 tries with the same lines kept, keeping the best.</p>
-              <a :href="rerollHref(row.advice.characterId)" class="link link-primary mt-2 inline-block py-2" data-test-tdx-row-reroll @click.prevent="emit('reroll', row.advice.characterId)">{{ characterName(row.advice.characterId) }} on the Re-roll tab, line by line ›</a>
+              <p class="mt-1 opacity-70" data-test-tdx-plan-legend>Gains are expected gains, of {{ characterName(row.advice.characterId) }}'s rotation damage. After 3 tries = the expected gain of 3 tries with the same lines locked, keeping the best.</p>
+              <a :href="rerollHref(row.advice.characterId)" class="link link-primary mt-2 inline-block py-2" data-test-tdx-row-reroll @click.prevent="emit('reroll', row.advice.characterId)">{{ characterName(row.advice.characterId) }} alone, line by line ›</a>
             </div>
           </li>
         </ol>
         <button v-if="rows.length > shownRows.length" type="button" class="btn btn-ghost btn-sm mt-2 w-full" data-test-tdx-more @click="limit = rows.length">Show all {{ rows.length }} echoes</button>
       </section>
+
+      <EchoLabUnfinished :list="unfinishedList" :href="tuneHref" @tune="emit('tune')" />
 
       <!-- batch 8, lane `spare`: spare echoes worth a Transducer -->
       <div id="tdx-spare" ref="spareBox" tabindex="-1" class="tdx-anchor">
@@ -326,19 +306,19 @@
 
       <!-- the crit question -->
       <section class="rounded-box border border-base-300 bg-base-100 p-3 text-sm" data-test-tdx-crit>
-        <h3 class="font-semibold">Is keeping Crit Rate and Crit DMG always right?</h3>
-        <p class="mt-1 opacity-80">Keeping two lines costs the same one Transducer as keeping none, so the two lines worth most on that resonator are the ones to keep. That is usually the crit pair, and sometimes a high ATK % or a damage bonus beside one of them.</p>
+        <h3 class="font-semibold">Is locking Crit Rate and Crit DMG always right?</h3>
+        <p class="mt-1 opacity-80">Locking two lines costs the same one Transducer as locking none, so the two lines worth most on that resonator are the ones to lock. That is usually the crit pair, and sometimes a high ATK % or a damage bonus beside one of them.</p>
         <p v-if="!crit.both.echoes" class="mt-2 opacity-80">{{ running ? "Waiting for echoes to be read…" : "No echo under these filters has both crit lines and a one-Transducer plan worth taking." }}</p>
         <template v-else>
           <p class="mt-2" data-test-tdx-crit-summary>
-            Of {{ crit.both.echoes }} echo{{ crit.both.echoes === 1 ? "" : "es" }} with both crit lines, keeping exactly the two is the best one-Transducer plan on {{ crit.both.keepsBoth }}; one crit line and another stat is better on {{ crit.both.keepsOneAndOther }}<template v-if="crit.both.keepsLess">, and keeping fewer is better on {{ crit.both.keepsLess }}</template>. Over them, the crit rule gets {{ pct(crit.both.shareOfBest, 0) }} of the best plans' expected gain.
+            Of {{ crit.both.echoes }} echo{{ crit.both.echoes === 1 ? "" : "es" }} with both crit lines, locking exactly the two is the best one-Transducer plan on {{ crit.both.keepsBoth }}; one crit line and another stat is better on {{ crit.both.keepsOneAndOther }}<template v-if="crit.both.keepsLess">, and locking fewer is better on {{ crit.both.keepsLess }}</template>. Over them, the crit rule gets {{ pct(crit.both.shareOfBest, 0) }} of the best plans' expected gain.
           </p>
           <p class="mt-1 text-xs opacity-80" data-test-tdx-crit-depends>
             These counts are read with a re-rolled line {{ view.repeat ? "able" : "never able" }} to come back as the stat it was (the switch under the filters): the game does not publish which, and the answer changes with it.
           </p>
           <ul v-if="crit.both.exceptions.length" class="mt-2 space-y-1">
             <li v-for="x in crit.both.exceptions.slice(0, 5)" :key="x.key" class="rounded-lg bg-base-200 px-3 py-1.5 text-xs" data-test-tdx-crit-exception>
-              {{ characterName(x.advice.characterId) }}'s {{ echoName(x.advice.echo) }}: keeping {{ x.kept.map(statName).join(" and ") || "nothing" }} expects {{ signedPct(x.best.expectedGain, 2) }}; keeping the crit pair, {{ x.critPlan ? signedPct(x.critPlan.expectedGain, 2) : "no such plan" }}.
+              {{ characterName(x.advice.characterId) }}'s {{ echoName(x.advice.echo) }}: locking {{ x.kept.map(statName).join(" and ") || "nothing" }} expects {{ signedPct(x.best.expectedGain, 2) }}; locking the crit pair, {{ x.critPlan ? signedPct(x.critPlan.expectedGain, 2) : "no such plan" }}.
             </li>
           </ul>
         </template>
@@ -346,7 +326,7 @@
       </section>
 
       <!-- batch 8, lane `reroll-log`: the re-rolls you logged -->
-      <div id="tdx-log" ref="logBox" tabindex="-1" class="tdx-anchor">
+      <div id="tdx-log" tabindex="-1" class="tdx-anchor">
         <EchoLabRerollLog :advices="advices" :view="view" />
       </div>
     </template>
@@ -367,6 +347,7 @@ import EchoLabPopover from "./EchoLabPopover.vue";
 import EchoLabRerollLog from "./EchoLabRerollLog.vue";
 import EchoLabRerollLogButton from "./EchoLabRerollLogButton.vue";
 import EchoLabTransducersNeeds from "./EchoLabTransducersNeeds.vue";
+import EchoLabUnfinished from "./EchoLabUnfinished.vue";
 import EchoLabTransducersSpare from "./EchoLabTransducersSpare.vue";
 import { useEnergyNeeds } from "../energy/useEnergyNeeds";
 import { READ_AGAIN } from "../display/terms";
@@ -410,7 +391,9 @@ const dealers = computed(() => new Set(queueCharacters.value.filter(isDealer)));
 /** the resonator picker: whoever the "who" choice covers, and the one picked */
 const pickable = computed(() => queueCharacters.value.filter((id) => view.value.who === "everyone" || dealers.value.has(id) || id === view.value.character));
 const supports = computed(() => queueCharacters.value.filter((id) => !dealers.value.has(id)));
-const unfinishedList = computed(() => unfinished(props.result.characters));
+const unfinishedList = computed(() =>
+  unfinished(props.result.characters).map((u) => ({ key: `${u.characterId}|${u.slot}`, lines: u.lines, name: `${characterName(u.characterId)}'s ${echoName(slotOf(u.characterId, u.slot)?.echo)}` })),
+);
 const slotOf = (characterId: string, slot: number): LabSlotSummary | null => props.result.characters.find((c) => c.id === characterId)?.slots.find((s) => s?.slot === slot) ?? null;
 
 /** a link that names a resonator with no five-line echo here (not set up, or a typo): show everyone, and say so */
@@ -490,8 +473,8 @@ function critRerollText(row: TransducerRow): string | null {
   const at = tiers.findIndex((v) => Math.abs(v - facts.crit.value) < 1e-6);
   const roll = at === 0 ? `, the lowest of its ${tiers.length} rolls` : at > 0 ? `, roll ${at + 1} of ${tiers.length} from the lowest` : "";
   const gone = `${lineText(facts.crit.key, facts.crit.value)} (${signedPct(facts.crit.worth, 2)}${roll})`;
-  const kept = facts.kept.length ? `keeps ${facts.kept.map(worthOf).join(" and ")}` : "keeps no line";
-  const why = facts.keptWorthMore ? `: the lines worth most to ${name} on this echo are the ones kept` : ": of every way to keep this many lines, this one is expected to gain most";
+  const kept = facts.kept.length ? `locks ${facts.kept.map(worthOf).join(" and ")}` : "locks no line";
+  const why = facts.keptWorthMore ? `: the lines worth most to ${name} on this echo are the ones locked` : ": of every way to lock this many lines, this one is expected to gain most";
   const back = view.value.repeat ? ` A re-rolled line can come back as ${statName(facts.crit.key)}, at a higher value.` : "";
   return `Re-rolls ${gone} and ${kept}${why}. The figures are what ${name}'s damage loses without each line.${back}`;
 }
@@ -519,21 +502,16 @@ const rerollHref = (id: string): string => `/echo-lab?tab=reroll&character=${enc
 // does better. Only under the default order, where both are ranked by damage per Transducer
 const spareBest = ref<SpareBest | null>(null);
 const spareBeats = computed(() => (view.value.sort === "damage" && best.value && spareBest.value && spareBest.value.damagePerTransducer > best.value.damagePerTransducer ? spareBest.value : null));
-// the header's link to the spare section: a jump inside the tab (no address change, no smooth scroll), focus with it
+// the best use's link to the spare section: a jump inside the tab (no address change, no smooth scroll), focus with it
 const spareBox = ref<HTMLElement | null>(null);
-const logBox = ref<HTMLElement | null>(null);
 const jumpTo = (box: HTMLElement | null): void => {
   box?.scrollIntoView({ block: "start" });
   box?.focus({ preventScroll: true });
 };
-const bestBox = ref<HTMLElement | null>(null);
-const planBox = ref<HTMLElement | null>(null);
-const rankingBox = ref<HTMLElement | null>(null);
-/** a phone (the layout's own break, 640 px): the filters and the needs list start folded, the jump links show */
+/** a phone (the layout's own break, 640 px): the filters and the needs list start folded */
 const phone = typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(max-width: 639px)").matches;
 const filtersOn = computed(() => filterCount(view.value));
 const toSpare = (): void => jumpTo(spareBox.value);
-const toLog = (): void => jumpTo(logBox.value);
 const tuneHref = "/echo-lab?tab=tune";
 
 // ── the run: one job at a time, the queue's order; a switch that changes the job starts it again ──
@@ -603,12 +581,6 @@ onBeforeUnmount(() => controller?.abort());
   cursor: pointer;
   font-weight: 600;
 }
-.tdx__jump {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  padding-inline: 0.375rem;
-}
 /* a section the header links to: clear of the app's top bar when jumped to, no ring from a mouse jump */
 .tdx-anchor {
   scroll-margin-top: 5rem;
@@ -618,7 +590,7 @@ onBeforeUnmount(() => controller?.abort());
 }
 .tdx__facts dt,
 .tdx__nums dt {
-  font-size: 0.7rem;
+  font-size: var(--plus-fs-micro, 0.72rem);
   opacity: 0.7;
 }
 .tdx__facts dd,

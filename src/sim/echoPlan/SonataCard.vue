@@ -33,7 +33,7 @@
         :checked="progress.status === 'done'"
         :data-test-echo-plan-done="card.set"
         @change="emit('toggle-done', card.set)" />
-      <span class="text-[0.65rem] font-semibold leading-tight text-base-content/75">Done</span>
+      <span class="text-[0.72rem] font-semibold leading-tight text-base-content/75">Done</span>
     </label>
     <button
       type="button"
@@ -79,7 +79,7 @@
               decoding="async" />
             <span
               v-if="card.characters.length > AVATARS"
-              class="grid size-6 place-items-center rounded-full border-2 border-base-100 bg-base-300 text-[0.6rem] font-bold">
+              class="grid size-6 place-items-center rounded-full border-2 border-base-100 bg-base-300 text-[0.72rem] font-bold">
               +{{ card.characters.length - AVATARS }}
             </span>
           </div>
@@ -101,7 +101,7 @@
             :checked="progress.status === 'done'"
             :data-test-echo-plan-done="card.set"
             @change="emit('toggle-done', card.set)" />
-          <span class="text-[0.65rem] font-semibold leading-tight text-base-content/75">Done</span>
+          <span class="text-[0.72rem] font-semibold leading-tight text-base-content/75">Done</span>
         </label>
         <button v-if="expanded" type="button" class="btn btn-ghost btn-xs" :aria-label="`Hide the ${card.name} grid`" data-test-echo-plan-collapse @click="expanded = false">Hide</button>
       </div>

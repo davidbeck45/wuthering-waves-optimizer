@@ -43,59 +43,19 @@
         </template>
       </Notice>
 
-      <div class="plus-stats" data-test-echo-plan-kpis>
-        <StatTile label="To set in game" :sub="`${progress.done.length} done`" :to="{ path: '/echo-plan', query: { show: 'todo' } }" data-test-echo-plan-kpi-todo @click="toGrid">
-          <span data-test-echo-plan-kpi="todo">{{ ready ? progress.toUpdate.length : "–" }}</span>
-        </StatTile>
-        <StatTile class="max-sm:!hidden" label="Sonatas with a plan" :sub="`of ${plan.cards.length}`"><span data-test-echo-plan-kpi="planned">{{ ready ? plan.summary.planned + plan.summary.thrown : "–" }}</span></StatTile>
-        <StatTile label="Main stats to lock" :sub="ready ? `${plan.summary.discard} to discard` : undefined"><span data-test-echo-plan-kpi="keep">{{ ready ? plan.summary.keep : "–" }}</span></StatTile>
-        <StatTile class="max-sm:!hidden" label="Resonators counted" :sub="plannedKeys.length ? `${plannedKeys.length} planned` : 'all owned'"><span data-test-echo-plan-kpi="characters">{{ includedCount }}</span></StatTile>
+      <div class="plus-stack plus-stack--item">
+        <div class="plus-stats" data-test-echo-plan-kpis>
+          <StatTile label="To set in game" :sub="`${progress.done.length} done`" :to="{ path: '/echo-plan', query: { show: 'todo' } }" data-test-echo-plan-kpi-todo @click="toGrid">
+            <span data-test-echo-plan-kpi="todo">{{ ready ? progress.toUpdate.length : "–" }}</span>
+          </StatTile>
+          <StatTile label="Main stats to lock" :sub="ready ? `${plan.summary.discard} to discard` : undefined"><span data-test-echo-plan-kpi="keep">{{ ready ? plan.summary.keep : "–" }}</span></StatTile>
+        </div>
+        <p class="plus-section-sub">
+          For <span data-test-echo-plan-kpi="characters">{{ includedCount }}</span> resonator{{ includedCount === 1 ? "" : "s" }}{{ includedPlanned ? `, ${includedPlanned} of them planned` : "" }}.
+          <a href="#ep-setup" class="plus-link inline-flex min-h-6 items-center max-md:min-h-11" data-test-echo-plan-to-setup @click.prevent="toSetup">Rules, Plan Code and resonators</a>
+        </p>
       </div>
     </template>
-
-    <!-- what the plan is made from: closed lines, the cards are the point of the page -->
-    <div class="ep-setup">
-      <Fold v-if="hasRoster" card title="Rules and Plan Code" :note="rulesOn ? `${rulesOn} on` : undefined" data-test-echo-plan-settings>
-        <div class="grid gap-6 pt-1 lg:grid-cols-[minmax(0,1fr)_22rem]">
-          <section class="min-w-0" aria-label="Plan rules" data-test-echo-plan-options>
-          <div class="grid gap-x-5 gap-y-2.5 md:grid-cols-2">
-            <label v-for="o in RULES" :key="o.id" class="flex cursor-pointer items-start gap-2.5">
-              <input
-                v-model="state.options[o.id]"
-                type="checkbox"
-                class="toggle toggle-primary toggle-sm mt-0.5 shrink-0"
-                :data-test-echo-plan-option="o.id" />
-              <span class="min-w-0">
-                <span class="block text-sm font-medium leading-tight">{{ o.label }}</span>
-                <span class="block text-xs leading-snug text-base-content/75">{{ o.hint }}</span>
-              </span>
-            </label>
-          </div>
-          <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-base-300 pt-2.5">
-            <span class="text-xs font-semibold text-base-content/80">Count</span>
-            <label v-for="s in SOURCES" :key="s.id" class="flex cursor-pointer items-center gap-1.5 text-sm" :title="s.hint">
-              <input v-model="state.options.sources[s.id]" type="checkbox" class="checkbox checkbox-xs" :data-test-echo-plan-source="s.id" />
-              {{ s.label }}
-            </label>
-            <span v-if="loading" class="flex items-center gap-1 text-xs text-base-content/75" data-test-echo-plan-loading>
-              <span class="loading loading-spinner loading-xs"></span> loading presets…
-            </span>
-          </div>
-          </section>
-          <EchoPlanCodes :codes="state.codes" :server="state.server" @server="(id) => (state.server = id)" @code="setCode" />
-        </div>
-      </Fold>
-      <EchoPlanRoster
-        ref="roster"
-        :roster="wants.roster"
-        :owned-keys="ownedKeys"
-        :planned-keys="plannedKeys"
-        :unarmed-keys="unarmedKeys"
-        :include-planned="state.options.includePlanned"
-        @add="addPlanned"
-        @remove="removePlanned"
-        @toggle-excluded="toggleExcluded" />
-    </div>
 
     <section v-if="hasRoster" ref="gridTop" class="scroll-mt-24" aria-labelledby="ep-cards">
       <SectionHead id="ep-cards" title="Your Sonatas">
@@ -180,6 +140,51 @@
         </div>
       </template>
     </section>
+
+    <!-- what the plan is made from: set once, so it stands after the cards that are used every time (with no roster
+         yet there are no cards, and it follows the empty state) -->
+    <div id="ep-setup" ref="setup" class="ep-setup scroll-mt-24" tabindex="-1">
+      <Fold v-if="hasRoster" card title="Rules and Plan Code" :note="rulesOn ? `${rulesOn} on` : undefined" data-test-echo-plan-settings>
+        <div class="grid gap-6 pt-1 lg:grid-cols-[minmax(0,1fr)_22rem]">
+          <section class="min-w-0" aria-label="Plan rules" data-test-echo-plan-options>
+          <div class="grid gap-x-5 gap-y-2.5 md:grid-cols-2">
+            <label v-for="o in RULES" :key="o.id" class="flex cursor-pointer items-start gap-2.5">
+              <input
+                v-model="state.options[o.id]"
+                type="checkbox"
+                class="toggle toggle-primary toggle-sm mt-0.5 shrink-0"
+                :data-test-echo-plan-option="o.id" />
+              <span class="min-w-0">
+                <span class="block text-sm font-medium leading-tight">{{ o.label }}</span>
+                <span class="block text-xs leading-snug text-base-content/75">{{ o.hint }}</span>
+              </span>
+            </label>
+          </div>
+          <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-base-300 pt-2.5">
+            <span class="text-xs font-semibold text-base-content/80">Count</span>
+            <label v-for="s in SOURCES" :key="s.id" class="flex cursor-pointer items-center gap-1.5 text-sm" :title="s.hint">
+              <input v-model="state.options.sources[s.id]" type="checkbox" class="checkbox checkbox-xs" :data-test-echo-plan-source="s.id" />
+              {{ s.label }}
+            </label>
+            <span v-if="loading" class="flex items-center gap-1 text-xs text-base-content/75" data-test-echo-plan-loading>
+              <span class="loading loading-spinner loading-xs"></span> loading presets…
+            </span>
+          </div>
+          </section>
+          <EchoPlanCodes :codes="state.codes" :server="state.server" @server="(id) => (state.server = id)" @code="setCode" />
+        </div>
+      </Fold>
+      <EchoPlanRoster
+        ref="roster"
+        :roster="wants.roster"
+        :owned-keys="ownedKeys"
+        :planned-keys="plannedKeys"
+        :unarmed-keys="unarmedKeys"
+        :include-planned="state.options.includePlanned"
+        @add="addPlanned"
+        @remove="removePlanned"
+        @toggle-excluded="toggleExcluded" />
+    </div>
 
     <NextLinks v-if="hasRoster" :links="NEXT" />
     <Fold card title="How to use the plan in game" data-test-echo-plan-help>
@@ -312,6 +317,11 @@ const NEXT = [
 ];
 const rulesOn = computed(() => RULES.filter((r) => state.options[r.id]).length);
 const roster = ref<InstanceType<typeof EchoPlanRoster> | null>(null);
+const setup = ref<HTMLElement | null>(null);
+function toSetup(): void {
+  setup.value?.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
+  setup.value?.focus({ preventScroll: true });
+}
 const gridTop = ref<HTMLElement | null>(null);
 type Filter = "all" | "todo" | "changed" | "done";
 /** `?show=todo`: what the "To set" tile opens, so Back and a reload keep it */
@@ -328,6 +338,8 @@ const query = ref("");
 const limit = ref(firstRows(Infinity, 8));
 
 const includedCount = computed(() => wants.value.roster.filter((r) => !r.excluded).length);
+/** planned ones among them: none while the "Count planned resonators" rule is off, nor one left out by hand */
+const includedPlanned = computed(() => wants.value.roster.filter((r) => r.planned && !r.excluded).length);
 const newOnly = computed(() => progress.value.newSets.filter((s) => !progress.value.changed.includes(s)));
 /** a patch's new Sonatas: the ones the roster wants (a card to set in game) and the ones nobody uses (no plan needed) */
 const newToSet = computed(() => newOnly.value.filter((s) => progress.value.cards[s]?.status === "todo"));

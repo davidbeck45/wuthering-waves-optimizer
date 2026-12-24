@@ -3,6 +3,7 @@
     <div class="flex flex-wrap items-center gap-2">
       <h2 class="text-base font-semibold">Set lab</h2>
       <EchoLabPopover id="sets" label="How the Set lab is worked out" align="left">
+        <p data-test-echo-lab-sets-intro>The echoes this resonator wears today, with only the set changed.</p>
         <p>The optimizer answers what you can build from what you own, which depends on what dropped. This answers what a set is worth to the resonator. The resonator's five echoes stay exactly as they are. Every Sonata layout the game allows (5-piece, 3 + 2, 2 + 2, the 1-piece and the smaller ones) is put on those same echoes, and the calculator scores each on the resonator's best rotation.</p>
         <p><b>Own damage</b> is against the layout worn today, which reads ±0. <b>Team damage</b> re-scores the resonator's strongest team you can field, as My account does.</p>
         <ul class="list-disc space-y-1 pl-4">
@@ -10,9 +11,6 @@
         </ul>
       </EchoLabPopover>
     </div>
-    <p class="max-w-3xl text-sm text-base-content/75" data-test-echo-lab-sets-intro>
-      The echoes this resonator wears today, with only the set changed.
-    </p>
 
     <label class="form-control min-w-0 max-sm:w-full sm:w-72">
       <span class="label-text pb-1 text-xs font-semibold">Resonator</span>
@@ -53,6 +51,12 @@
           <template v-else-if="top?.current">Your layout is first so far, {{ mineRank?.pending }} still to work out.</template>
           <template v-else-if="top && mineRank">{{ topFigure }}. Your layout, {{ layoutName(mine?.parts ?? []) }}, {{ rankSentence(mineRank) }}.</template>
           <template v-else-if="top">{{ topFigure }}.</template>
+        </p>
+        <!-- "so far" ends with this press: every layout without a team figure yet, wherever it stands in the list -->
+        <button v-if="sortBy === 'team' && pendingAll.length" type="button" class="btn btn-sm mt-1 max-md:min-h-11" data-test-echo-lab-sets-team-rest @click="emitTeams(pendingAll.map((r) => r.key))">Work out the other {{ pendingAll.length }}</button>
+        <!-- the build's own shortfall, once: a layout is marked only where it takes Energy Regen away -->
+        <p v-if="mine && short(mine)" class="el-er-short mt-1 text-sm" data-test-echo-lab-sets-er-short>
+          Your build has {{ showHaveOf(mine) }}% Energy Regen, under the {{ showNeedOf() }}% their teams need, with the layout you wear.
         </p>
         <p v-if="floorTop && floorTop.key !== top?.key" class="mt-1 text-sm" data-test-echo-lab-sets-floor-best>
           If no condition holds, the best for their own damage is {{ rowName(floorTop) }}, at {{ signedPct(floorOf(floorTop), 2) }}.
@@ -162,9 +166,9 @@
               <div>
                 <dt>Energy Regen</dt>
                 <dd>
-                  <span class="font-mono font-bold tabular-nums" :class="short(row) ? 'el-er-short' : ''" data-test-echo-lab-sets-er>{{ pointsText(row.erChange) }}</span>
-                  <span class="block text-xs" :class="short(row) ? 'el-er-short' : 'opacity-60'">
-                    <template v-if="short(row)">{{ showHaveOf(row) }}%, under the {{ showNeedOf() }}% their teams need</template>
+                  <span class="font-mono font-bold tabular-nums" :class="costsEr(row) ? 'el-er-short' : ''" data-test-echo-lab-sets-er>{{ pointsText(row.erChange) }}</span>
+                  <span class="block text-xs" :class="costsEr(row) ? 'el-er-short' : 'opacity-60'">
+                    <template v-if="costsEr(row)">{{ showHaveOf(row) }}%, under the {{ showNeedOf() }}% their teams need</template>
                     <template v-else-if="Math.abs(row.erChange) >= 0.05">{{ erRange(row) }}</template>
                     <template v-else-if="row.erHave !== null">stays {{ showHaveOf(row) }}%</template>
                   </span>
@@ -332,6 +336,7 @@ const rows = computed((): SetLabRow[] =>
 const sorted = computed(() => sortSetRows(filterSetRows(rows.value, shape.value, keepsMain.value), sortBy.value));
 const shown = computed(() => sorted.value.slice(0, limit.value));
 const firstWithoutTeam = computed(() => shown.value.findIndex((r) => !r.team));
+const pendingAll = computed(() => sorted.value.filter((r) => r.teamPending && teamOf(r) !== "running"));
 const pendingShown = computed(() => shown.value.filter((r) => r.teamPending && teamOf(r) !== "running"));
 
 const top = computed(() => sorted.value[0] ?? null);
@@ -366,6 +371,8 @@ function signedDamage(n: number): string {
   return `${n > 0 ? "+" : ""}${compact(n)}`;
 }
 const short = (row: SetLabRow): boolean => erShort(row, result.value?.erNeed);
+/** a layout is at fault only where it takes Energy Regen away: a build that is short already says so once, above */
+const costsEr = (row: SetLabRow): boolean => short(row) && row.erChange < -0.05;
 const showHaveOf = (row: SetLabRow): number => showHave(row.erHave ?? 0);
 const showNeedOf = (): number => showNeed(result.value?.erNeed ?? 0);
 
@@ -470,10 +477,8 @@ async function toOptimizer(row: SetLabRow): Promise<void> {
   gap: 0.6rem 0.75rem;
 }
 .setlab-stats dt {
-  font-size: 0.65rem;
+  font-size: var(--plus-fs-micro, 0.72rem);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.025em;
   line-height: 1.2;
   opacity: 0.6;
 }

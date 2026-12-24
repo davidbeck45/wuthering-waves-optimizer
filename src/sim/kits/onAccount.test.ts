@@ -7,7 +7,7 @@ import { isRosterCharacter } from "../display/names";
 import { accountCharacterOf } from "../account/accountState";
 import type { KitIndexFile, KitsFile } from "./kits";
 import { teamsWith } from "./kits";
-import { missingText, nextText, onAccountOf, ownedText, pulledText, teamBasisText, type AccountSide, type RankedTeam } from "./onAccount";
+import { leadLoadout, missingText, nextText, onAccountOf, ownedText, pulledText, teamBasisText, type AccountSide, type RankedTeam } from "./onAccount";
 
 const file = kitsFile as unknown as KitsFile;
 const index = (indexFile as KitIndexFile).kits;
@@ -222,6 +222,27 @@ describe("On your account", () => {
     expect(none.hasRanking).toBe(true);
     expect(none.links.map((l) => l.id)).not.toContain("rank");
     expect(block("Lupa", { Lupa: record("WildfireMark") }, []).hasRanking).toBe(true); // an empty ranking is still one
+  });
+
+  describe("the build the brief opens with", () => {
+    const lead = (name: string, characters: Record<string, any>, ranked: RankedTeam[] | null = null) => leadLoadout({ file, kit: file.kits[name]!, inApp: isRosterCharacter }, block(name, characters, ranked));
+    const ranked = (...characterIds: string[]): RankedTeam[] => [{ id: "r", name: "r", source: "yours", characterIds, avgDamage: 1, dps: 1 }];
+    const anna = { Anna: record("X", 6, 5) };
+
+    it("is the one of the team shown above it, by role where two builds share a label", () => {
+      expect(file.kits.Anna!.loadouts.map((l) => l.id), "the premise: Riley's order starts on the support build").toEqual(["ANNA_CONCORD", "ANNA_RUPTURE", "ANNA_RUPTURE_MDPS"]);
+      const both = { ...anna, Mornye: record("X"), Lupa: record("X") };
+      expect(block("Anna", both).team!.team.members.find((m) => m.name === "Anna")).toMatchObject({ label: "Anna (Rupture)", main: true });
+      expect(lead("Anna", both)).toBe("ANNA_RUPTURE_MDPS");
+    });
+    it("reads a ranked team through Riley's row of the same three", () => {
+      expect(lead("Anna", anna, ranked("Shorekeeper", "Anna", "Suoming"))).toBe("ANNA_CONCORD");
+      expect(lead("Anna", anna, ranked("Aemeath", "Mornye", "Anna"))).toBe("ANNA_RUPTURE");
+    });
+    it("a ranked team Riley's table does not have falls to the team shown under it, and with none shown nothing leads", () => {
+      expect(lead("Anna", { ...anna, Mornye: record("X"), Lupa: record("X") }, ranked("Anna", "Sanhua", "Baizhi"))).toBe("ANNA_RUPTURE_MDPS");
+      expect(leadLoadout({ file, kit: file.kits.Anna!, inApp: isRosterCharacter }, { ranked: null, team: null, wanted: null, nearest: "s0r1" })).toBeNull();
+    });
   });
 
   // a Team Cost picked for one main DPS at the account's sequence ("S6R1 DPS · R1 supports" for a Phrolova at S6R1) is

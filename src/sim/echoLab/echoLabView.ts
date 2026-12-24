@@ -3,12 +3,13 @@
 // a substat line by what it is worth on a build, formatters. Pure (no Vue, no stores); the numbers it shows all
 // come from the engine results in bestOwner.ts / benchmarkScore.ts / rerollAdvice.ts.
 import { characterPortraitUrl, getCharacterRosterDisplayName } from "../../characters/characters";
+import { characterShortName } from "../display/names";
 import { mainEchoesData } from "../../echoes/index";
 import { getEchoSetIconByType, getEchoSetLabelByType, getSubStatIconByType, rankColors } from "../../echoes/stats";
 import { SUBSTAT_ABBR, SUBSTAT_KEYS, expectedRoll, isFlatSubstat, type SubstatKey } from "../substats/substatWeights";
 import { IN_GAME_SET_NAME } from "../echoPlan/catalog";
 import { checkOf, showHave, showNeed } from "../energy/energyNeed";
-import type { EchoVerdict, EchoVerdictKind, LabCharacterSummary, VerdictReason } from "./bestOwner";
+import type { BestOwnerResult, EchoVerdict, EchoVerdictKind, LabCharacterSummary, VerdictReason } from "./bestOwner";
 import { NEEDS_FIVE_ECHOES, wearsNow } from "./core";
 import type { LockPlan } from "./rerollAdvice";
 import { MIN_PLAN_GAIN, rerolledLines } from "./rerollPick";
@@ -28,7 +29,12 @@ export const setNames = (key: string | null | undefined): string[] => {
   return game && game !== app ? [game, app] : [app];
 };
 export const setIcon = (key: string | null | undefined): string | null => (key ? getEchoSetIconByType(key) ?? null : null);
-export const characterName = (id: string): string => getCharacterRosterDisplayName(id);
+/** the name every other plus page uses: "Aero Rover", "Xuanling" */
+export const characterName = (id: string): string => characterShortName(id);
+/** every name a resonator goes by, for a search: the plus pages' and the roster's own ("Rover Aero (Male)") */
+export const characterNames = (id: string): string => `${characterName(id)} ${getCharacterRosterDisplayName(id)}`;
+/** what a run says it is at: a resonator's or an echo's key, in words */
+export const progressName = (key: string): string => (mainEchoesData[key] ? echoName(key) : characterName(key));
 export const portrait = (id: string): string => characterPortraitUrl(id);
 export const substatIcon = (key: string): string | null => getSubStatIconByType(key) ?? null;
 export const rankColor = (rank: number | null | undefined): string | null => (rank ? (rankColors as unknown as Record<string, string>)[String(rank)] ?? null : null);
@@ -97,6 +103,8 @@ export const echoCountText = (n: number): string => `${fmtInt(n)} echo${n === 1 
 // ── verdicts ──
 
 export const VERDICT_LABEL: Record<EchoVerdictKind, string> = { keep: "Keep", spare: "Spare", feed: "Feed" };
+/** The word on an echo: one that makes a build stronger than what it wears is to be equipped, not only kept. */
+export const verdictWord = (row: Pick<EchoVerdict, "verdict" | "reason">): string => (row.reason === "upgrade" ? "Equip" : VERDICT_LABEL[row.verdict]);
 export const VERDICT_ORDER: Record<EchoVerdictKind, number> = { keep: 0, spare: 1, feed: 2 };
 
 export function reasonText(row: Pick<EchoVerdict, "reason" | "upgradeFor" | "wornBy" | "potential">): string {
@@ -168,6 +176,14 @@ export function lineTier(perPoint: Partial<Record<string, number>> | null | unde
   return { tier, worth, share };
 }
 
+/** An inventory's empty entry: no echo, no set, no main stat and no substat. A record that only lacks its echo is a real one. */
+export const isBlank = (e: { echo: string | null; lines: number; set?: string | null; main?: string | null }): boolean => !e.echo && !e.set && !e.main && !e.lines;
+/** The pass without the inventory's empty entries: nothing in the game answers to them. */
+export function withoutBlanks(result: BestOwnerResult): BestOwnerResult {
+  const echoes = result.echoes.filter((e) => !isBlank(e));
+  return echoes.length === result.echoes.length ? result : { ...result, echoes };
+}
+
 // ── filters and sort ──
 
 /** Sentences the engine says to a player about one echo; anything else it throws is a crash's own words. */
@@ -182,10 +198,10 @@ export function errorWords(raw: string): string {
 export type VerdictShow = "all" | "upgrade" | EchoVerdictKind;
 /** `/echo-lab?show=feed`: the list a tile links to */
 export const VERDICT_SHOWS: readonly VerdictShow[] = ["all", "upgrade", "keep", "spare", "feed"];
-export const showsVerdict = (row: Pick<EchoVerdict, "verdict" | "reason">, show: VerdictShow): boolean => (show === "all" ? true : show === "upgrade" ? row.reason === "upgrade" : row.verdict === show);
+export const showsVerdict = (row: Pick<EchoVerdict, "verdict" | "reason">, show: VerdictShow): boolean => (show === "all" ? true : show === "upgrade" ? row.reason === "upgrade" : row.verdict === show && row.reason !== "upgrade");
 
 export interface VerdictFilters {
-  /** "upgrade": the echoes that make a build stronger than what it wears, all of them inside "keep" */
+  /** the echoes under one verdict word: "keep" leaves out the ones that say Equip */
   verdict: VerdictShow;
   cost: "all" | number;
   set: string;
@@ -202,6 +218,12 @@ export const DEFAULT_FILTERS: VerdictFilters = { verdict: "all", cost: "all", se
 
 export const isWorn = (row: Pick<EchoVerdict, "wornBy">): boolean => row.wornBy.length > 0;
 
+/** what a search reads of an echo: its own words, and the resonators the list names on it (best for, an upgrade for, worn by) */
+const searchText = (r: EchoVerdict): string => {
+  const who = new Set([...(r.best ? [r.best.characterId] : []), ...r.upgradeFor, ...r.wornBy.map((w) => w.characterId)]);
+  return `${echoName(r.echo)} ${setNames(r.set).join(" ")} ${mainLabel(r.main)} ${[...who].map(characterNames).join(" ")}`.toLowerCase();
+};
+
 export function applyFilters(rows: readonly EchoVerdict[], f: VerdictFilters): EchoVerdict[] {
   const q = f.search.trim().toLowerCase();
   return rows.filter((r) => {
@@ -213,7 +235,7 @@ export function applyFilters(rows: readonly EchoVerdict[], f: VerdictFilters): E
     if (f.owner !== "all" && r.best?.characterId !== f.owner && !r.upgradeFor.includes(f.owner)) return false;
     if (f.worn === "worn" && !isWorn(r)) return false;
     if (f.worn === "free" && isWorn(r)) return false;
-    if (q && !`${echoName(r.echo)} ${setNames(r.set).join(" ")} ${mainLabel(r.main)}`.toLowerCase().includes(q)) return false;
+    if (q && !searchText(r).includes(q)) return false;
     return true;
   });
 }

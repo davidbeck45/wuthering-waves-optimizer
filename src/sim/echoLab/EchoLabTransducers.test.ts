@@ -200,12 +200,12 @@ describe("Transducers tab: what a row says beside its plan", () => {
     const crit = row.find("[data-test-tdx-row-crit]").text();
     // the crit line that goes, where it sits among its rolls, and the lines kept instead, each with what it is worth
     expect(crit).toContain("Re-rolls CD 12.6% (+2.10%, the lowest of its 8 rolls)");
-    expect(crit).toContain("keeps CR 7.5% (+6.69%) and ATK% 9.4% (+2.63%) and ER 8.4% (±0.00%)");
+    expect(crit).toContain("locks CR 7.5% (+6.69%) and ATK% 9.4% (+2.63%) and ER 8.4% (±0.00%)");
     // the Energy Regen line is worth nothing to the damage engine, so no "worth most" claim is made
-    expect(crit).toContain("of every way to keep this many lines, this one is expected to gain most");
+    expect(crit).toContain("of every way to lock this many lines, this one is expected to gain most");
     expect(crit).toContain("can come back as Crit DMG");
     const kept = row.find("[data-test-tdx-row-er-kept]").text();
-    expect(kept).toMatch(/^Keeps ER 8\.4%: the app knows no Energy Regen need for Phrolova \(in no saved team and no team you play\)/);
+    expect(kept).toMatch(/^Locks ER 8\.4%: the app knows no Energy Regen need for Phrolova \(in no saved team and no team you play\)/);
     expect(row.find("[data-test-tdx-row-er]").exists()).toBe(false);
     // the other echo re-rolls no crit line and holds no Energy Regen: neither note
     const other = view.find('[data-test-tdx-row="Phrolova|1"]');

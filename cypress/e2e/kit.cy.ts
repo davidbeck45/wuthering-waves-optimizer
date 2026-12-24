@@ -183,12 +183,26 @@ describe("resonator briefs", () => {
     cy.get("[data-test-kit-loop]").its("length").should("be.gte", 1);
     cy.get("[data-test-kit-cue]").invoke("attr", "href").should("match", /^\/rotation#chars=[A-Za-z]+,[A-Za-z]+,[A-Za-z]+$/);
     cy.get("[data-test-kit-no-changes]").should("be.visible");
+    // all six in words are a fold under the strip, which says them one by one
+    cy.get("[data-test-kit-every-sequence]").should("not.have.attr", "open");
     cy.get("[data-test-kit-sequence]").should("have.length", 6);
     cy.get("[data-test-kit-build]").its("length").should("be.gte", 1);
     cy.get("[data-test-kit-build]").first().should("have.attr", "open");
     cy.get("[data-test-kit-build]").first().should("contain.text", "Main stats").and("contain.text", "-cost").and("contain.text", "Substats, in order");
     // ten Team Costs: Riley's nine and the fork's own S6R5 DPS · S2R1 team (in the briefs since the 87afee7 regeneration)
+    // the one that fits the account and the first of the others stand out, eight are one fold
     cy.get("[data-test-kit-cost]").should("have.length", 10);
+    cy.get("[data-test-kit-other-costs]").should("not.have.attr", "open");
+    cy.get("[data-test-kit-other-costs] > summary").should("contain.text", "At the other 8 Team Costs");
+    cy.get("[data-test-kit-other-costs] [data-test-kit-cost]").should("have.length", 8);
+    cy.get('[data-test-kit-other-costs] [data-test-kit-cost="s2r1mdps"]').should("not.exist");
+    // and as wide in the fold as out of it (the fold's reading width cut them short on a desktop)
+    cy.get("[data-test-kit-other-costs]").invoke("attr", "open", "open");
+    cy.get("[data-test-kit-teams]").should(($teams) => {
+      const width = (selector: string) => $teams.find(selector)[0]!.getBoundingClientRect().width;
+      expect(width("[data-test-kit-other-costs] [data-test-kit-cost]"), "a card in the fold").to.be.greaterThan(width(".kit-list > [data-test-kit-cost]") - 40);
+    });
+    cy.get("[data-test-kit-other-costs]").invoke("removeAttr", "open");
     // the card that stands open is the Team Cost the account's team is read at. With no top team it can field (Riley's
     // 4745416), that is Riley's best team at the Team Cost nearest to S2 (one main DPS at S2), the one marked "nearest to
     // yours", and only that one; the rest are one line each (on c37c7f4 it was S6R1 DPS, where Buling · Aero Rover stood)
@@ -228,6 +242,7 @@ describe("resonator briefs", () => {
     expectNoHorizontalScroll("the brief");
 
     // a collapsed Team Cost opens on a tap and shows its best team; the others open on a second tap
+    cy.get("[data-test-kit-other-costs] > summary").click();
     cy.get('[data-test-kit-cost="s6r5"] > summary').click();
     cy.get('[data-test-kit-cost="s6r5"] [data-test-kit-team]').first().should("be.visible").and("contain.text", "S6");
     // (a closed <details> keeps its content laid out but unpainted, which Cypress calls visible and which still has a

@@ -5,11 +5,11 @@
       <EchoLabPopover id="benchmark" label="What the benchmark score means" align="left">
         <p>Your echo substats, measured against three builds the calculator makes for the same resonator: same weapon, chains, main stats, sets and main echo, on the same best rotation.</p>
         <ul class="space-y-1.5">
-          <li><b>0%, B (blank):</b> every substat line removed.</li>
-          <li><b>100%, R (reference):</b> a realistic spread, Riley31415's ChemX32 from wuwa_calc: 5 / 5 / 2 / 2 / 2 median rolls on Crit Rate, Crit DMG and the three stats this build values most, plus one median roll of every other stat.</li>
-          <li><b>200%, P (perfect):</b> 25 best-tier rolls, each placed where the damage gains most, at most one line of a stat per echo.</li>
+          <li><b>0%, no substats:</b> every substat line removed.</li>
+          <li><b>100%, reference:</b> a realistic spread, Riley31415's ChemX32 from wuwa_calc: 5 / 5 / 2 / 2 / 2 median rolls on Crit Rate, Crit DMG and the three stats this build values most, plus one median roll of every other stat.</li>
+          <li><b>200%, perfect:</b> 25 best-tier rolls, each placed where the damage gains most, at most one line of a stat per echo.</li>
         </ul>
-        <p>Score = (D − B) / (R − B) below the reference, 1 + (D − R) / (P − R) above it, where D is your build.</p>
+        <p>The score is the share of the way from no substats to the reference; above the reference, 100% plus the share of the way from there to perfect.</p>
         <p>Compare builds of one resonator, not resonators with each other. Team buffs are worth nothing in one resonator's damage, so supports read low. Energy Regen is a floor: up to the need wuwa_calc measures in the resonator's saved teams and the teams you marked as played (the Energy check) every build scores damage × (1 − ER deficit), and the reference spends its ER rolls there first.</p>
       </EchoLabPopover>
       <div class="ml-auto flex items-center gap-2">
@@ -21,19 +21,22 @@
 
     <div v-if="status.running" class="rounded-box border border-base-300 bg-base-100 px-4 py-3" data-test-echo-lab-benchmark-progress>
       <div class="mb-1 flex items-center justify-between text-sm">
-        <span>Benchmarking {{ status.progress?.label ?? "builds" }}…</span>
+        <span>Benchmarking {{ status.progress?.label ? progressName(status.progress.label) : "builds" }}…</span>
         <span class="font-mono text-xs tabular-nums text-base-content/75">{{ status.progress?.done ?? 0 }} / {{ status.progress?.total ?? "…" }}</span>
       </div>
       <progress class="progress progress-primary w-full" :value="status.progress?.done ?? 0" :max="status.progress?.total || 1"></progress>
     </div>
     <WorkFailed v-if="status.error" what="The build benchmark" :error="status.error" data-test-echo-lab-benchmark-error @again="emit('run', true)" />
 
-    <div v-if="rows.length" class="bench-row bench-row--axis px-4 font-mono text-xs text-base-content/75" aria-hidden="true">
-      <span class="bench-row__who font-sans font-semibold">Resonator · best rotation</span>
-      <span class="bench-row__bar relative flex justify-between">
-        <span>B 0%</span><span class="absolute left-1/2 -translate-x-1/2">R 100%</span><span>P 200%</span>
+    <div v-if="rows.length" class="bench-row bench-row--axis px-4 text-xs text-base-content/75" aria-hidden="true">
+      <span class="bench-row__who font-semibold">Resonator · best rotation</span>
+      <span class="bench-row__bar relative flex items-end justify-between">
+        <span class="leading-tight max-sm:max-w-[4rem]">No substats<span class="block tabular-nums">0%</span></span>
+        <span class="absolute left-1/2 -translate-x-1/2 text-center leading-tight">Reference<span class="block tabular-nums">100%</span></span>
+        <span class="text-right leading-tight">Perfect<span class="block tabular-nums">200%</span></span>
       </span>
-      <span class="bench-row__score text-right font-sans font-semibold">Score</span>
+      <span class="bench-row__score text-right font-semibold">Score</span>
+      <span class="bench-row__more"></span>
     </div>
     <ul v-if="rows.length" class="grid grid-cols-1 gap-2">
       <li
@@ -62,14 +65,24 @@
           <div class="font-mono text-2xl font-extrabold tabular-nums leading-none" :class="`el-score-text--${scoreBand(r.score)}`" data-test-echo-lab-benchmark-score>
             {{ r.score === null ? "—" : pct(r.score, 0) }}
           </div>
-          <div class="mt-1 text-[0.7rem] tabular-nums text-base-content/75 max-md:hidden">{{ compact(r.D) }} vs R {{ compact(r.R) }}</div>
-          <div v-if="erShort(r)" class="text-[0.7rem] leading-tight text-base-content/75 max-md:hidden" data-test-echo-lab-benchmark-er-adjusted>ER-adjusted</div>
+          <div class="mt-1 text-[0.72rem] tabular-nums text-base-content/75 max-md:hidden">{{ compact(r.D) }}, reference {{ compact(r.R) }}</div>
+          <div v-if="erShort(r)" class="text-[0.72rem] leading-tight text-base-content/75 max-md:hidden" data-test-echo-lab-benchmark-er-adjusted>ER-adjusted</div>
         </div>
+        <!-- the row opens on a click anywhere; this is the same press for a keyboard and a screen reader (its click rises) -->
+        <button
+          type="button"
+          class="bench-row__more grid size-11 place-items-center rounded-lg"
+          :aria-expanded="open === r.characterId"
+          :aria-controls="`bench-detail-${r.characterId}`"
+          :aria-label="`${characterName(r.characterId)}: every substat against the reference`"
+          :data-test-echo-lab-benchmark-toggle="r.characterId">
+          <svg viewBox="0 0 24 24" class="size-4 opacity-70" :class="open === r.characterId && 'rotate-180'" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+        </button>
         <!-- phones: the damage line under the bar, in words (beside the score it squeezed the name to "A…") -->
         <div class="bench-row__dmg text-xs tabular-nums text-base-content/75 md:hidden" data-test-echo-lab-benchmark-dmg>
           Your build {{ compact(r.D) }} vs reference {{ compact(r.R) }} per rotation<template v-if="erShort(r)"> (ER-adjusted)</template>
         </div>
-        <div v-if="open === r.characterId" class="bench-row__detail cursor-default" @click.stop>
+        <div v-if="open === r.characterId" :id="`bench-detail-${r.characterId}`" class="bench-row__detail cursor-default" @click.stop>
           <!-- below sm each substat takes two lines: its name, then yours · reference · perfect under one header row -->
           <table class="el-spread w-full max-w-3xl text-sm tabular-nums" data-test-echo-lab-benchmark-spread>
             <thead>
@@ -95,7 +108,7 @@
             </tbody>
           </table>
           <p class="mt-2 text-xs text-base-content/75">
-            Rolls × the value of one roll (yours: the average of your lines). Damage per rotation: B {{ compact(r.B) }} · R {{ compact(r.R) }} · P {{ compact(r.P) }} · you {{ compact(r.D) }}<template v-if="erShort(r)">, ER-adjusted (your build is {{ checkOf(r.erNeed, r.erHave).short.toFixed(1) }} points short of its Energy Regen need, so its damage counts about {{ checkOf(r.erNeed, r.erHave).short.toFixed(1) }}% lower)</template>.
+            Rolls × the value of one roll (yours: the average of your lines). Damage per rotation: no substats {{ compact(r.B) }} · reference {{ compact(r.R) }} · perfect {{ compact(r.P) }} · yours {{ compact(r.D) }}<template v-if="erShort(r)">, ER-adjusted (your build is {{ checkOf(r.erNeed, r.erHave).short.toFixed(1) }} points short of its Energy Regen need, so its damage counts about {{ checkOf(r.erNeed, r.erHave).short.toFixed(1) }}% lower)</template>.
           </p>
         </div>
       </li>
@@ -118,7 +131,7 @@ import EchoLabPopover from "./EchoLabPopover.vue";
 import WorkFailed from "../ui/WorkFailed.vue";
 import EnergyChip from "../energy/EnergyChip.vue";
 import { checkOf } from "../energy/energyNeed";
-import { characterName, compact, pct, portrait, scoreBand, substatIcon } from "./echoLabView";
+import { characterName, compact, pct, portrait, progressName, scoreBand, substatIcon } from "./echoLabView";
 import type { JobStatus } from "./useEchoLab";
 
 const props = defineProps<{ result: BenchmarkBatchResult | null; status: JobStatus }>();
@@ -147,7 +160,7 @@ function spreadRows(r: BenchmarkResult): Array<{ key: SubstatKey; label: string;
 <style scoped>
 .bench-row {
   display: grid;
-  grid-template-columns: minmax(12rem, 1fr) minmax(12rem, 2fr) 8rem;
+  grid-template-columns: minmax(12rem, 1fr) minmax(12rem, 2fr) 9.5rem 2.75rem;
   align-items: center;
   gap: 1rem;
 }
@@ -163,7 +176,7 @@ function spreadRows(r: BenchmarkResult): Array<{ key: SubstatKey; label: string;
     grid-template-areas:
       "who score"
       "bar bar"
-      "dmg dmg";
+      "dmg more";
     gap: 0.6rem;
   }
   .bench-row__dmg {
@@ -179,11 +192,17 @@ function spreadRows(r: BenchmarkResult): Array<{ key: SubstatKey; label: string;
   .bench-row__bar {
     grid-area: bar;
   }
+  .bench-row__more {
+    grid-area: more;
+    justify-self: end;
+    margin-block: -0.6rem;
+  }
   .bench-row--axis {
     grid-template-areas: "bar bar";
   }
   .bench-row--axis .bench-row__who,
-  .bench-row--axis .bench-row__score {
+  .bench-row--axis .bench-row__score,
+  .bench-row--axis .bench-row__more {
     display: none;
   }
 }

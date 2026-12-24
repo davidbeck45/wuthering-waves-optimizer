@@ -14,18 +14,20 @@
         :values="{ cost: String(filters.cost) }"
         v-model:open="moreOpen"
         label="Filter your echoes"
-        placeholder="Echo, set or stat"
+        placeholder="Echo, set, stat or resonator"
         :groups="costGroups"
         :extra-on="selectsOn"
-        :summary="activeBesidesVerdict ? `${filtered.length} echo${filtered.length === 1 ? '' : 'es'}` : undefined"
+        :summary="filters.verdict !== 'all' || activeBesidesVerdict ? `${filtered.length} echo${filtered.length === 1 ? '' : 'es'}${SHOWN_WORDS[filters.verdict]}` : undefined"
         :summary-attrs="{ 'data-test-echo-lab-found': '' }"
         :search-attrs="{ 'data-test-echo-lab-search': '' }"
         @update:query="set('search', $event)"
         @update:values="set('cost', $event.cost === 'all' ? 'all' : Number($event.cost))"
         @clear="reset">
-        <template #lead><SegControl :model-value="filters.verdict" label="Verdict" :options="verdictOptions" @update:model-value="set('verdict', $event)" /></template>
         <template #groups>
           <div class="el-selects">
+            <select :value="filters.verdict" class="select select-bordered select-sm" aria-label="Verdict" data-test-echo-lab-filter-verdict @change="set('verdict', ($event.target as HTMLSelectElement).value as VerdictShow)">
+              <option v-for="v in verdictOptions" :key="v.value" :value="v.value">{{ v.label }} ({{ v.count }})</option>
+            </select>
             <select :value="filters.set" class="select select-bordered select-sm" aria-label="Set" data-test-echo-lab-filter-set @change="set('set', ($event.target as HTMLSelectElement).value)">
               <option value="all">Any set</option>
               <option v-for="s in setOptions" :key="s.value" :value="s.value">{{ s.label }} ({{ s.count }})</option>
@@ -155,7 +157,7 @@
                 <div class="min-w-0 leading-tight">
                   <div class="el-owner-name text-sm"><span class="el-card-only opacity-60">Best for </span>{{ characterName(row.best.characterId) }}</div>
                   <div class="el-owner-gain text-xs tabular-nums" :class="row.best.gain > 0 ? 'el-up font-semibold' : 'opacity-60'">
-                    <span class="whitespace-nowrap">{{ signedPct(row.best.gain, 2) }}<span class="el-card-only"> damage</span></span><span v-if="row.upgradeFor.length > 1" class="whitespace-nowrap font-normal"> · +{{ row.upgradeFor.length - 1 }} more</span>
+                    <span class="whitespace-nowrap">{{ signedPct(row.best.gain, 2) }}<span class="el-card-only"> damage</span></span><span v-if="row.upgradeFor.length > 1" class="el-table-only whitespace-nowrap font-normal"> · +{{ row.upgradeFor.length - 1 }} more</span>
                   </div>
                 </div>
               </div>
@@ -185,8 +187,8 @@
               </span>
             </div>
             <div class="el-cell-verdict flex flex-col gap-0.5" role="cell">
-              <span class="el-chip" :class="`el-chip--${row.verdict}`" :data-test-echo-lab-verdict="row.verdict">{{ VERDICT_LABEL[row.verdict] }}</span>
-              <span class="el-reason text-[0.7rem] leading-tight opacity-60">{{ reasonText(row) }}</span>
+              <span class="el-chip" :class="`el-chip--${row.verdict}`" :data-test-echo-lab-verdict="row.verdict">{{ verdictWord(row) }}</span>
+              <span class="el-reason text-[0.72rem] leading-tight opacity-60">{{ reasonText(row) }}</span>
             </div>
             <!-- a saved build holds it (an "Account plan" or "Built for …" build, any build that is not worn now): which
             build and whose, in words, on the row itself, so nobody feeds it from the list -->
@@ -204,7 +206,10 @@
                     {{ signedPct(o.gain, 2) }}
                     <span class="text-xs text-base-content/75">({{ o.damageGain >= 0 ? "+" : "" }}{{ compact(o.damageGain) }} per rotation)</span>
                   </span>
-                  <span v-if="Math.abs(o.erChange) > 0.05" class="w-full text-xs text-base-content/75">Energy Regen {{ o.erChange > 0 ? "+" : "" }}{{ o.erChange.toFixed(1) }}</span>
+                  <span class="flex w-full flex-wrap items-center gap-x-3 gap-y-1">
+                    <span v-if="Math.abs(o.erChange) > 0.05" class="text-xs text-base-content/75">Energy Regen {{ o.erChange > 0 ? "+" : "" }}{{ o.erChange.toFixed(1) }}</span>
+                    <button type="button" class="plus-btn ml-auto" :aria-label="`Open ${characterName(o.characterId)} in the calculator`" :data-test-echo-lab-open="o.characterId" @click="toCalculator(o.characterId)">Open in the calculator</button>
+                  </span>
                 </li>
               </ul>
             </div>
@@ -214,10 +219,10 @@
               <template v-if="row.blocked.er"> Would cost {{ row.blocked.er }} resonator{{ row.blocked.er === 1 ? "" : "s" }} more than one Energy Regen roll.</template>
               <template v-if="row.blocked.heal"> Would cost {{ row.blocked.heal }} healer{{ row.blocked.heal === 1 ? "" : "s" }} their Healing Bonus.</template>
               <template v-if="row.potential && row.potential.replacedEchoId === row.echoId">
-                Tune or Feed: tuned where it sits ({{ characterName(row.potential.characterId) }}'s {{ slotLabel(row.potential.slot).toLowerCase() }}), {{ signedPct(row.potential.expectedGain, 2) }} damage expected.
+                Finished where it sits ({{ characterName(row.potential.characterId) }}'s {{ slotLabel(row.potential.slot).toLowerCase() }}): {{ signedPct(row.potential.expectedGain, 2) }} damage expected.
               </template>
               <template v-else-if="row.potential">
-                Tune or Feed: {{ pct(row.potential.pBeat, 0) }} chance to beat {{ characterName(row.potential.characterId) }}'s {{ slotLabel(row.potential.slot).toLowerCase() }} echo once tuned.
+                {{ pct(row.potential.pBeat, 0) }} chance to beat {{ characterName(row.potential.characterId) }}'s {{ slotLabel(row.potential.slot).toLowerCase() }} echo once tuned.
               </template>
             </p>
             <EchoLabRollQuality :row="row" :characters="result.characters" />
@@ -245,7 +250,9 @@
 // Hover text is native `title`, never floating-vue's v-tooltip: that directive mounts one Popper component per
 // element in a single global list, and ~9 per row made 60 rows cost ~250 ms and "Show all" (258) over a second.
 import { computed, nextTick, onMounted, ref, watch } from "vue";
+import { useRouter } from "vue-router";
 import { useToast } from "../../composables/useToast";
+import { useCharacterStore } from "../../stores/character";
 import type { BestOwnerResult, EchoVerdict, LabCharacterSummary } from "./bestOwner";
 import EchoLabEcho from "./EchoLabEcho.vue";
 import { inventoryBackLink, previousPath } from "./lastImport";
@@ -254,11 +261,9 @@ import EchoLabRollQuality from "./EchoLabRollQuality.vue";
 import { firstRows } from "../display/pageSize";
 import FilterBar from "../ui/FilterBar.vue";
 import InfoPop from "../ui/InfoPop.vue";
-import SegControl from "../ui/SegControl.vue";
 import {
   DEFAULT_FILTERS,
   SORT_LABELS,
-  VERDICT_LABEL,
   activeFilterCount,
   applyFilters,
   characterName,
@@ -285,13 +290,14 @@ import {
   showsVerdict,
   slotLabel,
   sortRows,
+  verdictWord,
   type FeedGroup,
   type VerdictFilters,
   type VerdictShow,
   type VerdictSortKey,
 } from "./echoLabView";
 
-const props = defineProps<{ result: BestOwnerResult }>();
+const props = defineProps<{ /** the one echo asked for is an empty inventory entry */ emptyEntry?: boolean; result: BestOwnerResult }>();
 const filters = defineModel<VerdictFilters>("filters", { required: true });
 
 const PAGE = firstRows(60, 24);
@@ -311,15 +317,17 @@ const groups = computed(() => feedGroups(rows.value));
 const caution = computed(() => feedCaution(props.result.skipped));
 const feedCount = computed(() => groups.value.reduce((n, g) => n + g.count, 0));
 /** the selects that filter, for the count on a phone's Filters button (the cost is the bar's own) */
-const selectsOn = computed(() => activeFilterCount({ ...filters.value, verdict: "all", search: "", echo: "", cost: "all" }));
+const selectsOn = computed(() => activeFilterCount({ ...filters.value, search: "", echo: "", cost: "all" }));
 const activeBesidesVerdict = computed(() => activeFilterCount({ ...filters.value, verdict: "all" }));
 const VERDICT_OPTIONS: ReadonlyArray<{ value: VerdictShow; label: string }> = [
-  { value: "all", label: "All" },
-  { value: "upgrade", label: "To equip" },
+  { value: "all", label: "Any verdict" },
+  { value: "upgrade", label: "Equip" },
   { value: "keep", label: "Keep" },
   { value: "spare", label: "Spare" },
   { value: "feed", label: "Feed" },
 ];
+/** the list a tile opened, after its count: on a phone the tile is above the screen by then */
+const SHOWN_WORDS: Record<VerdictShow, string> = { all: "", upgrade: " worth equipping", keep: " to keep", spare: " spare", feed: " to feed" };
 
 watch(filters, () => (limit.value = PAGE), { deep: true });
 
@@ -329,6 +337,7 @@ watch(filters, () => (limit.value = PAGE), { deep: true });
 const inventoryBack = inventoryBackLink(previousPath());
 const oneEchoText = computed(() => {
   const row = rows.value.find((r) => r.echoId === filters.value.echo);
+  if (!row && props.emptyEntry) return "That inventory entry is empty: there is no echo in it to judge.";
   return row ? `${echoName(row.echo)} from your inventory: its verdict, who it is for and how good its roll is.` : "That echo is not in your inventory any more.";
 });
 async function openEcho(id: string): Promise<void> {
@@ -356,6 +365,13 @@ function reset(): void {
 function toggle(id: string): void {
   open.value = open.value === id ? null : id;
 }
+/** the way on from an opened echo: the resonator it is for, where it can be put on */
+const router = useRouter();
+const store = useCharacterStore() as unknown as { setActiveCharacter: (key: string) => void }; // eslint-disable-line no-unused-vars -- the parameter of a method type
+function toCalculator(id: string): void {
+  store.setActiveCharacter(id);
+  void router.push("/");
+}
 function sortBy(key: VerdictSortKey): void {
   if (sortKey.value === key) sortDesc.value = !sortDesc.value;
   else {
@@ -378,7 +394,7 @@ async function copyFeed(): Promise<void> {
 
 // eslint-disable-next-line no-unused-vars -- the parameter of a function type
 const count = (pred: (r: EchoVerdict) => boolean): number => rows.value.filter(pred).length;
-const verdictOptions = computed(() => VERDICT_OPTIONS.map(({ value, label }) => ({ value, label, count: count((r) => showsVerdict(r, value)), attrs: { "data-test-echo-lab-filter-verdict": value } })));
+const verdictOptions = computed(() => VERDICT_OPTIONS.map(({ value, label }) => ({ value, label, count: count((r) => showsVerdict(r, value)) })));
 const costs = computed(() => [...new Set(rows.value.map((r) => r.cost).filter((c): c is number => Boolean(c)))].sort((a, b) => b - a));
 const costGroups = computed(() => [{ id: "cost", label: "Cost", all: "all", options: ["all", ...costs.value.map(String)].map((value) => ({ value, label: value === "all" ? "Any" : value, attrs: { "data-test-echo-lab-filter-cost": value } })) }]);
 

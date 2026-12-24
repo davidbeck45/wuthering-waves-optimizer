@@ -42,12 +42,11 @@
     </section>
 
     <!-- the resonator the list is held against: where their damage comes from, so "reaches 96%" can be checked -->
-    <section v-if="who" class="plus-card bf-who" aria-labelledby="bf-who-h" data-test-buffs-who>
+    <section v-if="who" class="plus-card bf-who" :aria-label="`Buffs that fit ${who.label}`" data-test-buffs-who>
       <CharacterAvatar :id="who.accountKey" :size="44" dot title="" />
       <div class="bf-who__body">
-        <h2 id="bf-who-h" class="plus-section-title">Buffs that fit {{ who.label }}</h2>
-        <p class="plus-section-sub">
-          {{ who.element }}<template v-if="mixText"> · their own damage: {{ mixText }}</template>
+        <p class="bf-who__mix">
+          <b>{{ who.label }}</b> · {{ who.element }}<template v-if="mixText"> · their own damage: {{ mixText }}</template>
         </p>
         <p v-if="briefs === 'loading'" class="plus-section-sub" data-test-buffs-mix-loading>Reading where {{ who.label }}'s damage comes from…</p>
         <p v-else-if="briefs === 'failed'" class="plus-section-sub" role="alert" data-test-buffs-mix-failed>
@@ -76,7 +75,7 @@
               <RouterLink v-if="r.briefPath" :to="r.briefPath" class="bf-provider bf-tap" :title="`${r.provider}'s brief`">{{ r.provider }}</RouterLink>
               <span v-else class="bf-provider">{{ r.provider }}</span>
               <!-- a resonator's portrait says what it is; the other three look alike without the word -->
-              <div class="bf-row__buff"><template v-if="r.buff.kind !== 'resonator'">{{ KIND_LABEL[r.buff.kind] }} · </template>{{ r.buff.name }}</div>
+              <div class="bf-row__buff"><template v-if="r.buff.kind !== 'resonator'">{{ KIND_LABEL[r.buff.kind] }}<template v-if="!r.sameName"> · </template></template><template v-if="!r.sameName">{{ r.buff.name }}</template></div>
             </div>
           </div>
           <!-- what it raises, by how much -->
@@ -88,7 +87,8 @@
           <!-- who can take it, and how much of their damage it reaches -->
           <div class="bf-row__how">
             <p v-if="r.conditions.length" class="bf-cond">{{ r.conditions.join(" · ") }}</p>
-            <p v-if="r.fitLine" class="bf-fit" data-test-buffs-fit>
+            <!-- said where it is the exception: most buffs of a list held against somebody reach all of their damage -->
+            <p v-if="r.fitLine && !r.fitsAll" class="bf-fit" data-test-buffs-fit>
               <span class="bf-fit__bar" aria-hidden="true"><span :style="{ width: `${r.fitWidth}%` }"></span></span>
               <span>{{ r.fitLine }}</span>
             </p>
@@ -349,6 +349,10 @@ interface Row {
   fit: Fit | null;
   worth: number;
   fitLine: string | null;
+  /** the buff reaches all of the damage: the row says nothing about it */
+  fitsAll: boolean;
+  /** the buff is called what its weapon, Sonata or echo is called: named once */
+  sameName: boolean;
   fitWidth: number;
   effects: Array<{ key: string; text: string; note: string | null; only: string | null; off: boolean }>;
   conditions: string[];
@@ -380,6 +384,8 @@ const allRows = computed<Row[]>(() =>
       worth: worthOf(buff, who.value?.profile ?? null),
       // a buff of several effects names the one the line is about
       fitLine: fit && who.value ? `${buff.effects.length > 1 ? `${fit.effect.label}: ` : ""}${fitText(fit, who.value.label)}` : null,
+      fitsAll: fit != null && fit.coverage != null && fit.coverage >= 0.995,
+      sameName: buff.kind !== "resonator" && buff.name === providerName(buff),
       fitWidth: fit ? Math.max(3, Math.round((fit.coverage ?? 0.5) * 100)) : 0,
       effects: buff.effects.map((e, i) => ({
         key: `${e.modifier}:${i}`,

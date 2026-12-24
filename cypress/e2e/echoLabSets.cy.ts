@@ -65,11 +65,14 @@ describe("Echo Lab: Set lab", () => {
     cy.viewport(1440, 900);
     cy.visit("/echo-lab?tab=sets", seed({ teammates: false }));
     cy.get('[data-test-echo-lab-tab="sets"]', RUN).should("have.attr", "aria-current", "true");
-    cy.get("[data-test-echo-lab-sets-intro]").should("contain.text", "only the set changed");
     // the calculator's character is the one picked, and the address says so
     cy.get("[data-test-echo-lab-sets-character]", RUN).should("have.value", "Galbrena");
     rows().should("have.length", 12);
     cy.location("search").should("contain", "character=Galbrena");
+    // what it is, behind the (i)
+    cy.get("[data-test-echo-lab-info=sets]").click();
+    cy.get("[data-test-echo-lab-sets-intro]").should("be.visible").and("contain.text", "only the set changed");
+    cy.get('[data-test-info-pop-panel="echo-lab-sets"] [data-test-info-pop-close]').click();
     cy.get("[data-test-echo-lab-sets-meta]").invoke("text").should("match", /^[\d,]+ layouts scored, \d+ different results/);
 
     // no team to field here: the ranking is own gain, and each row says why there is no team figure
@@ -246,6 +249,7 @@ describe("Echo Lab: Set lab", () => {
     rows().should("have.length.at.least", 1);
     // the Re-roll tab moves on the same way, so it carries the same note
     cy.get('[data-test-echo-lab-tab="reroll"]').click();
+    cy.get('[data-test-echo-lab-reroll-scope="one"]').click();
     cy.get("[data-test-echo-lab-left-out]").should("contain.text", "Chisa can't be shown here");
     cy.get('[data-test-echo-lab-tab="sets"]').click();
     cy.get("[data-test-echo-lab-sets-character]", RUN).select("Zani");
@@ -286,17 +290,8 @@ describe("Echo Lab: Set lab", () => {
       cy.get("[data-test-echo-lab-sets-best]", RUN).should("not.be.empty");
       rows();
       expectInside("another character");
-      // one row of eight tabs that scrolls sideways on a phone (batch 21, echolab-03), the open tab scrolled into view
-      cy.get("[data-test-echo-lab-tab]").should("have.length", 8).then(($tabs) => {
-        const tops = [...$tabs].map((t) => Math.round(t.getBoundingClientRect().top));
-        expect(new Set(tops).size, "one row").to.eq(1);
-      });
-      cy.get('[data-test-echo-lab-tab][aria-current="true"]').should(($t) => {
-        const strip = $t[0].parentElement!.getBoundingClientRect();
-        const r = $t[0].getBoundingClientRect();
-        expect(r.left, "open tab inside the strip").to.be.at.least(strip.left - 1);
-        expect(r.right, "open tab inside the strip").to.be.at.most(strip.right + 1);
-      });
+      // one select for the views (the row of tabs showed two of them), on the open one
+      cy.get("[data-test-echo-lab-view]").should("be.visible").and("have.value", "sets");
     });
   }
 });

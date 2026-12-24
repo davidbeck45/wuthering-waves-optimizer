@@ -51,11 +51,11 @@
             <div class="text-xs text-base-content/75">{{ dateText(e.at) }}</div>
           </div>
           <div class="mt-1 text-xs" data-test-rlog-entry-result>
-            {{ e.result === "kept" ? "Kept the new lines" : "Discarded them" }}<template v-if="e.undone"> (undone: the echo keeps its old lines)</template> · {{ e.keptFields.length }} line{{ e.keptFields.length === 1 ? "" : "s" }} kept · {{ e.cost }} Transducer{{ e.cost === 1 ? "" : "s" }}
+            {{ e.result === "kept" ? "Kept the new lines" : "Discarded them" }}<template v-if="e.undone"> (undone: the echo keeps its old lines)</template> · {{ e.keptFields.length }} line{{ e.keptFields.length === 1 ? "" : "s" }} locked · {{ e.cost }} Transducer{{ e.cost === 1 ? "" : "s" }}
           </div>
           <div class="mt-1.5 flex flex-wrap gap-1">
             <template v-for="(l, i) in e.before" :key="l.field">
-              <span v-if="e.keptFields.includes(l.field)" class="el-chip el-chip--keep" :aria-label="`Kept ${lineText(l.key, l.value)}`">Kept {{ lineText(l.key, l.value) }}</span>
+              <span v-if="e.keptFields.includes(l.field)" class="el-chip el-chip--keep" :aria-label="`Locked ${lineText(l.key, l.value)}`">Locked {{ lineText(l.key, l.value) }}</span>
               <span v-else class="el-chip el-chip--reroll" :aria-label="`${lineText(l.key, l.value)} became ${lineText(e.after[i].key, e.after[i].value)}`">{{ lineText(l.key, l.value) }} → {{ lineText(e.after[i].key, e.after[i].value) }}</span>
             </template>
           </div>

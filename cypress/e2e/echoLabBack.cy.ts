@@ -7,12 +7,12 @@ type Account = { characters: Record<string, unknown>; echoes: Array<{ echoId: st
 const fixture = ((fixtureModule as unknown as { default?: Account }).default ?? fixtureModule) as unknown as Account;
 const RUN = { timeout: 90000 };
 
-function seed() {
+function seed(more: object[] = []) {
   return {
     onBeforeLoad(win: Window) {
       win.sessionStorage.clear();
       win.localStorage.setItem("character", JSON.stringify({ characters: fixture.characters, activeCharacter: "Cartethyia" }));
-      win.localStorage.setItem("inventory", JSON.stringify({ echoes: fixture.echoes, equipped: fixture.equipped, echoPresets: [], equippedPresets: {} }));
+      win.localStorage.setItem("inventory", JSON.stringify({ echoes: [...fixture.echoes, ...more], equipped: fixture.equipped, echoPresets: [], equippedPresets: {} }));
       const settings = JSON.parse(win.localStorage.getItem("settings") ?? "{}");
       settings.config = { ...settings.config, useClassicUi: false };
       win.localStorage.setItem("settings", JSON.stringify(settings));
@@ -40,5 +40,12 @@ describe("Echo Lab's ‹ Inventory", () => {
       cy.visit(`/echo-lab?echo=${id}`, seed());
     });
     cy.get("[data-test-echo-lab-back-inventory]", RUN).should("have.attr", "href", "/inventory");
+  });
+
+  it("an empty inventory entry is left out of the counts, and its own link says that it is empty", () => {
+    cy.visit("/echo-lab?echo=blank00001", seed([{ echoId: "blank00001", echo: null, echoSet: null, type: null, stat: null, rank: 5 }]));
+    cy.get("[data-test-echo-lab-verdicts]", RUN).should("contain.text", "That inventory entry is empty");
+    cy.get("[data-test-echo-lab-blanks]").should("contain.text", "Not counted: 1 empty entry");
+    cy.get('[data-test-echo-lab-tab="verdicts"] .plus-seg__count').should("have.text", String(fixture.echoes.length));
   });
 });

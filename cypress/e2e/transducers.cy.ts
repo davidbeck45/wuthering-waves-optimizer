@@ -56,17 +56,20 @@ describe("Echo Lab: Transducers tab", () => {
   it("ranks the echoes, names the best use, filters through the address, plans a budget and opens a row", () => {
     cy.viewport(1440, 900);
     cy.visit("/echo-lab?tab=transducers", seed());
-    cy.get('[data-test-echo-lab-tab="transducers"]', RUN).should("have.attr", "aria-current", "true");
+    cy.get('[data-test-echo-lab-reroll-scope="account"]', RUN).should("have.attr", "aria-checked", "true");
     waitForRun();
     cy.get("[data-test-tdx-row]").should("have.length.at.least", 2);
-    // the ranking says what it reads, and where the echoes nobody wears are
-    cy.get("[data-test-tdx-scope]").should("contain.text", "the echoes your resonators wear");
-    cy.get("[data-test-tdx-scope-spare]").should("have.text", "Spare echoes worth a Transducer").and("have.attr", "href", "#tdx-spare");
+    // the answer comes first; what the ranking reads, and what "lock" means, stand behind the (i)
+    cy.get("[data-test-tdx-scope]").should("not.exist");
+    cy.get("[data-test-echo-lab-info=transducers]").click();
+    cy.get("[data-test-tdx-scope]").should("be.visible").and("contain.text", "echoes your resonators wear");
+    // one word for one thing, the game's own: a line is locked, here and in the advice for one resonator
+    cy.get("[data-test-tdx-lock-means]").should("contain.text", "Lock a line in the game's Data Modify screen");
+    cy.get('[data-test-info-pop-panel="echo-lab-transducers"] [data-test-info-pop-close]').click();
+    cy.get("[data-test-tdx-best]").then(($b) => cy.get("[data-test-tdx-filters]").then(($f) => expect($b[0].compareDocumentPosition($f[0]) & Node.DOCUMENT_POSITION_FOLLOWING, "filters after the best use").to.be.greaterThan(0)));
     cy.get("#tdx-spare [data-test-tdx-spare]").should("exist");
-    cy.get("[data-test-tdx-scope-log]").should("have.text", "Your re-rolls").and("have.attr", "href", "#tdx-log");
     cy.get("#tdx-log").should("exist");
-    // the tab says "keep" where the game says "lock": once, where a player first reads it
-    cy.get("[data-test-tdx-keep-is-lock]").should("contain.text", "lock it in the game's Data Modify screen");
+    cy.get("[data-test-tdx-row-lines]").first().invoke("text").should("not.contain", "Keep");
 
     // the best use is the first row
     cy.get("[data-test-tdx-best]").should("be.visible").invoke("attr", "data-key").then((key) => {
@@ -122,7 +125,7 @@ describe("Echo Lab: Transducers tab", () => {
     });
 
     // the crit question
-    cy.get("[data-test-tdx-crit]").should("contain.text", "Is keeping Crit Rate and Crit DMG always right?");
+    cy.get("[data-test-tdx-crit]").should("contain.text", "Is locking Crit Rate and Crit DMG always right?");
     // and says which reading of the game's rule its counts stand on
     cy.get("[data-test-tdx-crit-depends]").should("contain.text", "able to come back as the stat it was").and("not.contain.text", "never able");
 
@@ -135,7 +138,7 @@ describe("Echo Lab: Transducers tab", () => {
       cy.get("@row").find("[data-test-tdx-plan]").should("have.length", 5);
       // every header says what it is in words a thumb can read: no "Per T." to hover over
       cy.get("@row").find("[data-test-tdx-plan-head] th").then(($th) => {
-        expect([...$th].map((th) => th.textContent!.replace(/\u00ad/g, "").trim())).to.deep.eq(["Lines kept", "Transducers a try", "Chance to improve", "Gain of one try", "Gain per Transducer", "After 3 tries"]);
+        expect([...$th].map((th) => th.textContent!.replace(/\u00ad/g, "").trim())).to.deep.eq(["Lines locked", "Transducers a try", "Chance to improve", "Gain of one try", "Gain per Transducer", "After 3 tries"]);
       });
       cy.get("@row").find("[data-test-tdx-row-reroll]").should("have.attr", "href", `/echo-lab?tab=reroll&character=${id}`);
       cy.get("@row").find("[data-test-tdx-row-reroll]").click();
@@ -143,7 +146,7 @@ describe("Echo Lab: Transducers tab", () => {
       cy.get(`[data-test-echo-lab-reroll-character="${id}"]`).should("have.attr", "aria-pressed", "true");
     });
     // and the Re-roll tab leads back
-    cy.get("[data-test-echo-lab-reroll-to-transducers]").click();
+    cy.get('[data-test-echo-lab-reroll-scope="account"]').click();
     cy.location("search").should("contain", "tab=transducers");
     // the jobs are the Re-roll tab's: nothing to read again
     waitForRun();
@@ -206,14 +209,14 @@ describe("Echo Lab: Transducers tab", () => {
     waitForRun();
   });
 
-  it("says what to do when no equipped echo is fully tuned, and lists them with a way to Tune or Feed", () => {
+  it("says what to do when no equipped echo is fully tuned, and lists them with a way to their odds", () => {
     cy.viewport(1440, 900);
     cy.visit("/echo-lab?tab=transducers", seed(undefined, fourLines()));
     cy.get("[data-test-tdx-empty]", RUN).should("contain.text", "No equipped echo has all five substat lines");
     cy.get("[data-test-tdx-row]").should("not.exist");
-    cy.get("[data-test-tdx-unfinished] li").should("have.length.at.least", 10).first().should("contain.text", "4 of 5 lines: finish tuning it first");
+    cy.get("[data-test-tdx-unfinished] li").should("have.length.at.least", 10).first().should("contain.text", "4 of 5 lines");
     cy.get("[data-test-tdx-unfinished] a").first().click();
-    cy.get('[data-test-echo-lab-tab="tune"]').should("have.attr", "aria-current", "true");
+    cy.get('[data-test-echo-lab-tab="level"]').should("have.attr", "aria-current", "true");
     cy.location("search").should("eq", "?tab=tune");
   });
 
@@ -226,7 +229,7 @@ describe("Echo Lab: Transducers tab", () => {
       cy.visit("/echo-lab?tab=transducers", seed(1.3));
       waitForRun();
       // the ranking is the point of the tab: its heading within the first two screens (it sat 6,000 px down), the
-      // filters and the needs list folded to a line each, a jump link straight to it
+      // filters and the needs list folded to a line each
       cy.get("[data-test-tdx-filters-fold]").should("not.have.attr", "open");
       // between the best use and the ranking: the filters' line, the needs' line and the plan, not screens of switches and
       // resonator cards (the filters ran about 1,200 px at 412, the needs list 15 cards on David's account)
@@ -235,8 +238,6 @@ describe("Echo Lab: Transducers tab", () => {
       cy.get("[data-test-tdx-best]").then(($b) => {
         cy.get("[data-test-tdx-ranking] h3").should(($h) => expect($h[0].getBoundingClientRect().top - $b[0].getBoundingClientRect().bottom, "best use → ranking").to.be.lessThan(2 * height));
       });
-      cy.get("[data-test-tdx-jump-ranking]").click();
-      cy.get("[data-test-tdx-ranking] h3").should(($h) => expect($h[0].getBoundingClientRect().top).to.be.within(0, height / 2));
       cy.get("[data-test-tdx-filters-toggle]").click();
       cy.get("[data-test-tdx-filters-fold]").should("have.attr", "open");
       cy.get("[data-test-tdx-filters-toggle]").should(($s) => expect($s[0].getBoundingClientRect().height).to.be.at.least(43.5));
@@ -258,8 +259,6 @@ describe("Echo Lab: Transducers tab", () => {
       });
       // tap targets
       cy.get("[data-test-tdx-cost], [data-test-tdx-keep], [data-test-tdx-row-toggle]").each(($b) => expect($b[0].getBoundingClientRect().height).to.be.at.least(43.5));
-      // the tab strip still reads: every tab label inside its button
-      cy.get("[data-test-echo-lab-tab]").each(($t) => expect($t[0].scrollWidth, $t.text()).to.be.at.most($t[0].clientWidth + 1));
     });
   }
 });

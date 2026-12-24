@@ -41,12 +41,11 @@ describe("Echo Lab Tuner plan and roll quality", () => {
   it("plans the Tuners the player types: now, later, by week, remembered after a reload", () => {
     cy.viewport(1440, 900);
     cy.visit("/echo-lab?tab=plan", seed());
-    cy.get('[data-test-echo-lab-tab="plan"]', RUN).should("have.attr", "aria-current", "true");
-    cy.get("[data-test-echo-lab-plan-intro]").should("contain.text", "Tuners");
+    cy.get('[data-test-echo-lab-tab="level"]', RUN).should("have.attr", "aria-current", "true");
     cy.get("[data-test-echo-lab-plan-step]", RUN).should("have.length", 2);
-    // nothing typed yet: a ranked list, no "Now"
+    // nothing typed yet: a ranked list, no "Now" and no tiles that could only read "—"
     cy.get("[data-test-echo-lab-plan-when]").should("not.exist");
-    cy.get('[data-test-echo-lab-plan-kpi="now"]').should("contain.text", "type your Tuners");
+    cy.get("[data-test-echo-lab-plan-summary]").should("not.exist");
     cy.get("[data-test-echo-lab-plan-cost]").first().invoke("text").should("match", /^(10|20) Tuners$/);
     cy.get("[data-test-echo-lab-plan-keep]").first().invoke("text").should("match", /^\d+%$/);
     cy.get("[data-test-echo-lab-plan-fresh-row]", RUN).should("have.length.at.least", 1);
@@ -109,6 +108,26 @@ describe("Echo Lab Tuner plan and roll quality", () => {
     cy.get('[data-test-echo-lab-detail="labnoslot01"] [data-test-echo-lab-quality-none]').should("contain.text", "no build to rate it on");
   });
 
+  it("a link to the odds of the unfinished echoes brings them up, under the list they stand below", () => {
+    cy.viewport(412, 915);
+    cy.visit("/echo-lab?tab=tune", seed({ fontScale: 1.3 }));
+    cy.get("[data-test-echo-lab-plan-step]", RUN).should("have.length", 2);
+    const inView = () =>
+      cy.get("[data-test-echo-lab-odds]", RUN).should(($odds) => {
+        expect($odds.attr("open"), "open").to.exist;
+        expect($odds[0].getBoundingClientRect().top, "top of the odds").to.be.within(0, 300);
+      });
+    inView();
+    // with everything saved from the first visit too
+    cy.reload();
+    inView();
+    // a desktop: the verdict and the range stand inside their card
+    cy.viewport(1440, 900);
+    cy.get("[data-test-echo-lab-tune-row]").should(($rows) => {
+      for (const row of $rows.toArray()) expect(row.scrollWidth, "content inside the card").to.be.at.most(row.clientWidth);
+    });
+  });
+
   it("stays inside a phone at 412 px with 130 % text", () => {
     cy.viewport(412, 915);
     cy.visit("/echo-lab?tab=plan", seed({ fontScale: 1.3 }));
@@ -128,18 +147,8 @@ describe("Echo Lab Tuner plan and roll quality", () => {
       expect(echo.width, "echo block width").to.be.greaterThan(card.width * 0.6);
       expect(when.top, "chip under the step number").to.be.at.least(order.bottom - 1);
     });
-    // one row of eight tabs that scrolls sideways on a phone (batch 21, echolab-03), the open tab scrolled into view
-    cy.get("[data-test-echo-lab-tab]").should("have.length", 8).then(($tabs) => {
-      const tops = [...$tabs].map((t) => Math.round(t.getBoundingClientRect().top));
-      expect(new Set(tops).size, "one row").to.eq(1);
-    });
-    cy.get('[data-test-echo-lab-tab][aria-current="true"]').should(($t) => {
-      const strip = $t[0].parentElement!.getBoundingClientRect();
-      const r = $t[0].getBoundingClientRect();
-      expect(r.left, "open tab inside the strip").to.be.at.least(strip.left - 1);
-      expect(r.right, "open tab inside the strip").to.be.at.most(strip.right + 1);
-    });
-    cy.get('[data-test-echo-lab-tab="verdicts"]').click();
+    // one select for the views (the row of tabs showed two of them), on the open one
+    cy.get("[data-test-echo-lab-view]").should("be.visible").and("have.value", "level").select("verdicts");
     cy.get('[data-test-echo-lab-row="labtune0003"]', RUN).click();
     cy.get("[data-test-echo-lab-quality-hope]", RUN).should("be.visible");
     expectNoHorizontalScroll("roll quality");

@@ -168,7 +168,7 @@ describe("team buffs finder", () => {
     cy.get("[data-test-buffs-for]").select("Cartethyia");
     cy.location("search").should("eq", "?for=cartethyia");
     cy.wait("@briefs");
-    cy.get("[data-test-buffs-who]").should("contain.text", "Buffs that fit Cartethyia").and("contain.text", "Aero");
+    cy.get("[data-test-buffs-who]").should("contain.text", "Cartethyia").and("contain.text", "Aero");
     cy.get("[data-test-buffs-who]").invoke("text").should("match", /their own damage: [A-Za-z ]+ \d+%/);
     cy.get("[data-test-buffs-who] a").should("have.attr", "href", "/kit/cartethyia");
     cy.get("[data-test-buffs-count]").invoke("text").should("match", /^\d+ buffs fit Cartethyia · \d+ on your account$/);
@@ -180,7 +180,10 @@ describe("team buffs finder", () => {
       // their own kit is not what a teammate adds; another element's buff reaches nothing of theirs
       expect(ids.filter((id) => id.startsWith("resonator:Cartethyia:"))).to.deep.eq([]);
       expect(ids).to.include("weapon:BloodpactsPledge:BloodpactsPledgeAeroDeepen");
-      for (const row of $rows.toArray()) expect(row.querySelector("[data-test-buffs-fit]")?.textContent, row.getAttribute("data-test-buffs-row")!).to.match(/reaches (all|about (under 1|\d+)%) of Cartethyia's damage/);
+      // the reach is said where it is part of their damage only; a row without the line reaches all of it
+      const said = $rows.toArray().flatMap((row) => [...row.querySelectorAll("[data-test-buffs-fit]")].map((el) => el.textContent!.trim()));
+      expect(said.length, "rows with a partial reach").to.be.within(1, $rows.length - 1);
+      for (const line of said) expect(line).to.match(/reaches about (under 1|\d+)% of Cartethyia's damage/);
     });
     // a Fusion DMG Bonus does nothing for an Aero resonator (every fold is open: the row is nowhere, not hidden);
     // a Fusion support's Basic Attack amplify does reach them, by their Basic share
@@ -203,7 +206,7 @@ describe("team buffs finder", () => {
     cy.visit("/buffs?for=cartethyia&mine=1", seed());
     cy.get("[data-test-buffs-for]").should("have.value", "cartethyia");
     cy.get("[data-test-buffs-mine]").should("be.checked");
-    cy.get("[data-test-buffs-who]").should("contain.text", "Buffs that fit Cartethyia");
+    cy.get("[data-test-buffs-who]").should("contain.text", "Cartethyia");
     // a name nobody has a brief for filters nothing out, and the page says whose brief it did not find
     cy.visit("/buffs?for=nobody-at-all", seed());
     cy.get("[data-test-buffs-for]").should("have.value", "");
@@ -216,14 +219,14 @@ describe("team buffs finder", () => {
     // buffs that reach under 5 % of someone's damage are folded apart, counted in words. Chisa's mix has four small
     // shares; Cartethyia's had one, the echo's 1 %, until wuwa_calc d8369cf took that press out of Cartethyia's loop
     cy.get("[data-test-buffs-for]").select("Chisa");
-    cy.get("[data-test-buffs-who]").should("contain.text", "Buffs that fit Chisa");
+    cy.get("[data-test-buffs-who]").should("contain.text", "Chisa");
     cy.get("[data-test-buffs-faint] summary").invoke("text").should("match", /\d+ more reach under 5% of Chisa's damage/);
     // a name written another way is the same resonator: an app key, either Rover gender, the name the app shows
     for (const name of ["Cartethyia", "CARTETHYIA"]) {
       cy.visit(`/buffs?for=${name}`, seed());
       cy.get("[data-test-buffs-for]").should("have.value", "cartethyia");
       cy.location("search").should("eq", "?for=cartethyia");
-      cy.get("[data-test-buffs-who]").should("contain.text", "Buffs that fit Cartethyia");
+      cy.get("[data-test-buffs-who]").should("contain.text", "Cartethyia");
     }
   });
 
@@ -288,7 +291,7 @@ describe("team buffs finder", () => {
     cy.get("[data-test-buffs-mine]").closest("label").should("contain.text", "no account in this browser yet");
     // a resonator can still be chosen, and the count still says nothing of an account
     cy.get("[data-test-buffs-for]").select("Cartethyia");
-    cy.get("[data-test-buffs-who]", { timeout: 20000 }).should("contain.text", "Buffs that fit Cartethyia");
+    cy.get("[data-test-buffs-who]", { timeout: 20000 }).should("contain.text", "Cartethyia");
     cy.get("[data-test-buffs-count]").invoke("text").should("match", /^\d+ buffs fit Cartethyia$/);
     cy.get("[data-test-buffs-owned]").should("not.exist");
   });
@@ -299,7 +302,7 @@ describe("team buffs finder", () => {
     cy.get("[data-test-kit-buffs]", { timeout: 30000 }).should("contain.text", "Team buffs that fit Cartethyia").click();
     cy.location("pathname").should("eq", "/buffs");
     cy.location("search").should("eq", "?for=cartethyia");
-    cy.get("[data-test-buffs-who]").should("contain.text", "Buffs that fit Cartethyia");
+    cy.get("[data-test-buffs-who]").should("contain.text", "Cartethyia");
     // a provider's name leads back to that resonator's brief
     cy.get('[data-test-buffs-row="resonator:Ciaccona:SoloConcert"] a.bf-provider').should("have.attr", "href", "/kit/ciaccona");
   });
@@ -331,7 +334,7 @@ describe("team buffs finder", () => {
     for (const [width, height] of [[412, 915], [360, 800]] as const) {
       cy.viewport(width, height);
       cy.visit("/buffs?for=cartethyia", seed({ big: true }));
-      cy.get("[data-test-buffs-who]", { timeout: 20000 }).should("contain.text", "Buffs that fit Cartethyia");
+      cy.get("[data-test-buffs-who]", { timeout: 20000 }).should("contain.text", "Cartethyia");
       cy.get("[data-test-buffs-row]").should("have.length.greaterThan", 5);
       expectNoHorizontalScroll(`/buffs for Cartethyia at ${width}`, width);
       cy.get("[data-test-buffs-row]").then(($rows) => {

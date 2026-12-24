@@ -86,7 +86,8 @@ describe("Echo Lab", () => {
 
     // KPI → verdict filter
     cy.get('[data-test-echo-lab-kpi="feed"]').click();
-    cy.get('[data-test-echo-lab-filter-verdict="feed"]').should("have.attr", "aria-checked", "true");
+    cy.get('[data-test-echo-lab-kpi="feed"]').should("have.attr", "data-on");
+    cy.get("[data-test-echo-lab-filter-verdict]").should("have.value", "feed");
     cy.get("[data-test-echo-lab-row]").each(($row) => expect($row.attr("data-verdict")).to.eq("feed"));
     cy.get("[data-test-echo-lab-feed-list]").should("be.visible");
     cy.get("[data-test-echo-lab-feed-toggle]").click();
@@ -101,6 +102,18 @@ describe("Echo Lab", () => {
     // a row opens the exact per-owner scores
     cy.get('[data-test-echo-lab-row][data-verdict="keep"]').first().click();
     cy.get("[data-test-echo-lab-detail]").should("be.visible").and("contain.text", "Scored on");
+
+    // a resonator's name finds their echoes, and an opened echo leads to the resonator it is for
+    cy.get("[data-test-echo-lab-search]").type("galbrena");
+    cy.get("[data-test-echo-lab-row]").should("have.length.at.least", 1).and("have.length.lessThan", fixture.echoes.length);
+    cy.get("[data-test-echo-lab-row]").each(($row) => expect($row.text() + [...$row.find("img")].map((i) => i.alt).join()).to.contain("Galbrena"));
+    cy.get("[data-test-echo-lab-verdicts] [data-test-filter-clear]").click();
+    cy.get("[data-test-echo-lab-detail] [data-test-echo-lab-open]").first().then(($b) => {
+      const id = $b.attr("data-test-echo-lab-open");
+      cy.wrap($b).click();
+      cy.location("pathname").should("eq", "/");
+      cy.window().should((win) => expect(JSON.parse(win.localStorage.getItem("character")!).activeCharacter).to.eq(id));
+    });
   });
 
   it("renders Tune or Feed, the re-roll advisor and the build benchmark", () => {
@@ -108,15 +121,25 @@ describe("Echo Lab", () => {
     cy.visit("/echo-lab", seed());
     cy.get("[data-test-echo-lab-row]", RUN).should("have.length.at.least", 1);
 
-    cy.get('[data-test-echo-lab-tab="tune"]').click();
-    cy.location("search").should("eq", "?tab=tune");
+    // the empty entries of an inventory are no echo: every echo of this one is counted
+    cy.get('[data-test-echo-lab-tab="verdicts"] .plus-seg__count').should("have.text", String(fixture.echoes.length));
+    cy.get("[data-test-echo-lab-blanks]").should("not.exist");
+    // the list to level, with the odds of each echo folded under it; an older link to the odds finds them open
+    cy.get('[data-test-echo-lab-tab="level"]').click();
+    cy.location("search").should("eq", "?tab=plan");
+    cy.get("[data-test-echo-lab-odds]").should("not.have.attr", "open");
+    cy.window().then((win) => void (win.document.querySelector("#wt-app") as unknown as { __vue_app__: { config: { globalProperties: { $router: { push(to: string): void } } } } }).__vue_app__.config.globalProperties.$router.push("/echo-lab?tab=tune"));
+    cy.get("[data-test-echo-lab-odds]").should("have.attr", "open");
+    cy.get('[data-test-echo-lab-tab="level"]').should("have.attr", "aria-current", "true");
     cy.get("[data-test-echo-lab-tune-row]").should("have.length.at.least", 1);
     cy.get("[data-test-echo-lab-tune-pbeat]").first().invoke("text").should("match", /^\d+%$/);
     cy.get("[data-test-echo-lab-tune-verdict]").should("exist");
     // the heading counts what the tab counts
-    cy.get("[data-test-echo-lab-tune-count]").invoke("text").then((n) => cy.get('[data-test-echo-lab-tab="tune"] .plus-seg__count').should("have.text", n.trim()));
+    cy.get("[data-test-echo-lab-tune-count]").invoke("text").then((n) => cy.get('[data-test-echo-lab-tab="level"] .plus-seg__count').should("have.text", n.trim()));
 
     cy.get('[data-test-echo-lab-tab="reroll"]').click();
+    cy.location("search").should("eq", "?tab=transducers"); // the whole account first
+    cy.get('[data-test-echo-lab-reroll-scope="one"]').click();
     cy.get("[data-test-echo-lab-reroll-character]").should("have.length", 3); // Augusta has no weapon
     cy.get('[data-test-echo-lab-reroll-character="Galbrena"]').click();
     cy.location("search").should("contain", "character=Galbrena");
@@ -126,7 +149,7 @@ describe("Echo Lab", () => {
     cy.get('[data-test-echo-lab-reroll-line="pending"]').should("not.exist");
     cy.get("[data-test-echo-lab-reroll-first]").should("have.length.at.most", 1);
     // (a scroll closes the panel, so the click must not start one)
-    cy.scrollTo("top");
+    cy.scrollTo("top", { ensureScrollable: false });
     settled();
     cy.get("[data-test-echo-lab-info=reroll]").click({ scrollBehavior: false });
     cy.get("[data-test-echo-lab-info-panel=reroll]").should("be.visible").and("contain.text", "the game's rule since version 3.1").and("not.contain.text", "verify in game");
@@ -135,7 +158,16 @@ describe("Echo Lab", () => {
     cy.get("[data-test-echo-lab-benchmark-row]", RUN).should("have.length", 3);
     cy.get("[data-test-echo-lab-benchmark-score]").first().invoke("text").should("match", /^\s*\d+%\s*$/);
     // (a scroll closes the panel, so the click must not start one)
-    cy.scrollTo("top");
+    cy.scrollTo("top", { ensureScrollable: false });
+    settled();
+    // a row opens from the keyboard too, and says whether it is open
+    cy.get("[data-test-echo-lab-benchmark-toggle]").first().should("have.attr", "aria-expanded", "false").focus().should("be.focused");
+    cy.press(Cypress.Keyboard.Keys.SPACE);
+    cy.get("[data-test-echo-lab-benchmark-toggle]").first().should("have.attr", "aria-expanded", "true");
+    cy.get("[data-test-echo-lab-benchmark-spread]").should("have.length", 1);
+    cy.get("[data-test-echo-lab-benchmark-toggle]").first().click();
+    cy.get("[data-test-echo-lab-benchmark-spread]").should("not.exist");
+    cy.scrollTo("top", { ensureScrollable: false });
     settled();
     cy.get("[data-test-echo-lab-info=benchmark]").click({ scrollBehavior: false });
     cy.get("[data-test-echo-lab-info-panel=benchmark]").should("contain.text", "ChemX32");
@@ -158,19 +190,22 @@ describe("Echo Lab", () => {
       cy.get('[data-test-info-pop="echo-lab-colours"]').click();
       cy.get("[data-test-echo-lab-line-legend]").should("be.visible").and("contain.text", "colour is what the line is worth");
       cy.get('[data-test-info-pop-panel="echo-lab-colours"] [data-test-info-pop-close]').click();
-      cy.get('[data-test-echo-lab-filter-verdict="feed"]').click();
+      cy.get("[data-test-echo-lab-filter-verdict]").select("feed");
       cy.get("[data-test-echo-lab-feed-toggle]").click();
       expectNoHorizontalScroll("verdicts with the feed groups open");
       // each group says its game filter: Sonata, then Cost and main stat
       cy.get("[data-test-echo-lab-feed-group-filter]").first().invoke("text").should("match", /^Cost \d · \S/);
-      cy.get('[data-test-echo-lab-tab="tune"]').click();
+      // a phone has one select for the views, not a row that shows two of them
+      cy.get("[data-test-echo-lab-tab]").first().should("not.be.visible");
+      cy.get("[data-test-echo-lab-view]").should("be.visible").select("level");
+      cy.get("[data-test-echo-lab-odds] > summary").click();
       cy.get("[data-test-echo-lab-tune-row]").should("exist");
       cy.get("[data-test-echo-lab-tune-legend]").should("be.visible");
       expectNoHorizontalScroll("tune");
-      cy.get('[data-test-echo-lab-tab="reroll"]').click();
+      cy.get("[data-test-echo-lab-view]").select("reroll");
+      cy.get('[data-test-echo-lab-reroll-scope="one"]').click();
       cy.get('[data-test-echo-lab-reroll-line="lock"], [data-test-echo-lab-reroll-line="keep"]', RUN).should("exist"); // the plan's chips (planChips)
       cy.get("[data-test-echo-lab-reroll-loading]", RUN).should("not.exist");
-      cy.get("[data-test-echo-lab-reroll-legend]").should("be.visible").and("contain.text", "Worth");
       expectNoHorizontalScroll("re-roll");
       // the line table never runs past its card
       cy.get("[data-test-echo-lab-reroll-echo]").each(($card) => {
@@ -185,7 +220,7 @@ describe("Echo Lab", () => {
         expect($th[0].scrollWidth, `"${$th.text().trim()}" fits its column`).to.be.at.most($th[0].clientWidth + 1);
       });
       cy.get("[data-test-echo-lab-reroll-plans-legend]").first().should("be.visible").and("contain.text", "Transducers");
-      cy.get('[data-test-echo-lab-tab="benchmark"]').click();
+      cy.get("[data-test-echo-lab-view]").select("benchmark");
       cy.get("[data-test-echo-lab-benchmark-row]", RUN).should("exist");
       expectNoHorizontalScroll("benchmark");
       cy.get("[data-test-echo-lab-benchmark-row]").first().click();
@@ -197,7 +232,7 @@ describe("Echo Lab", () => {
         for (const cell of $t[0].querySelectorAll("td")) expect(cell.getBoundingClientRect().right, "spread cell inside the table").to.be.at.most(box.right + 0.5);
       });
       // the Tuner plan tab (echoLabTuner.cy.ts covers it at 412 only): a typed budget and the weekly income open
-      cy.get('[data-test-echo-lab-tab="plan"]').click();
+      cy.get("[data-test-echo-lab-view]").select("level");
       cy.get("[data-test-echo-lab-plan-step]", RUN).should("have.length.at.least", 1);
       cy.get("[data-test-echo-lab-plan-tuners]").type("15").blur();
       cy.get("[data-test-echo-lab-plan-weekly-toggle]").click();
@@ -220,17 +255,13 @@ describe("Echo Lab", () => {
     cy.location("search").should("eq", "?show=feed");
     cy.get('[data-test-echo-lab-kpi="feed"]').should("have.attr", "data-on");
     cy.get('[data-test-echo-lab-kpi="spare"]').should("not.have.attr", "data-on");
-    cy.get('[data-test-echo-lab-filter-verdict="feed"]').should("have.attr", "aria-checked", "true");
+    cy.get("[data-test-echo-lab-found]").invoke("text").should("match", /^\d+ echo(es)? to feed$/);
     // the list's top lands near the top of the screen
     cy.get("[data-test-echo-lab-verdicts]").should(($list) => {
       const top = $list[0].getBoundingClientRect().top;
       expect(top, "verdict list top after the tap").to.be.lessThan(915 * 0.45);
     });
-    // the chosen verdict is inside its switch, a reload keeps the list, and Back gives every echo again
-    cy.get('[data-test-echo-lab-filter-verdict="feed"]').should(($b) => {
-      const strip = $b[0].parentElement!.getBoundingClientRect();
-      expect($b[0].getBoundingClientRect().right, "Feed inside the switch").to.be.at.most(strip.right + 1);
-    });
+    // a reload keeps the list, and the tile pressed again gives every echo
     cy.reload();
     cy.get("[data-test-echo-lab-row]", RUN).each(($row) => expect($row.attr("data-verdict")).to.eq("feed"));
     // the tile's list is the whole list: a search left on goes when the tile is pressed again
@@ -240,7 +271,9 @@ describe("Echo Lab", () => {
       cy.get('[data-test-echo-lab-kpi="feed"]').click();
       cy.get("[data-test-echo-lab-count]").should("contain.text", `of ${fed.trim()}`);
     });
-    cy.go("back");
+    cy.get('[data-test-echo-lab-kpi="feed"]').click();
+    cy.location("search").should("eq", "");
+    cy.get('[data-test-echo-lab-kpi="feed"]').should("not.have.attr", "data-on");
     // a phone starts with 24 rows, the rest one press away
     cy.get("[data-test-echo-lab-count]", RUN).should("have.text", `Showing 24 of ${fixture.echoes.length}`);
     cy.get("[data-test-echo-lab-more]").click();
@@ -254,7 +287,7 @@ describe("Echo Lab", () => {
     cy.visit("/echo-lab?echo=labdeadwp01", seed({ fontScale: 1.3 }));
     cy.get('[data-test-echo-lab-row="labdeadwp01"]', RUN).should("have.attr", "data-verdict", "feed");
     cy.get("[data-test-echo-lab-held]").should("not.exist");
-    cy.get('[data-test-echo-lab-filter-verdict="feed"]')
+    cy.get('[data-test-echo-lab-kpi="feed"] .plus-stat__value')
       .invoke("text")
       .then((before) => {
         const fedBefore = Number(before.replace(/\D/g, ""));
@@ -264,10 +297,10 @@ describe("Echo Lab", () => {
           .should("be.visible")
           .and("have.text", "Cartethyia's saved build “Account plan” holds this echo: feeding it would break that build.");
         expectNoHorizontalScroll("an echo a saved build holds");
-        cy.get('[data-test-echo-lab-filter-verdict="feed"]').should(($b) => expect(Number($b.text().replace(/\D/g, ""))).to.eq(fedBefore - 1));
+        cy.get('[data-test-echo-lab-kpi="feed"] .plus-stat__value').should(($b) => expect(Number($b.text().replace(/\D/g, ""))).to.eq(fedBefore - 1));
         // the Feed list (what Copy list copies) counts one echo fewer and no row left to feed is held
         cy.get("[data-test-echo-lab-show-all]").click();
-        cy.get('[data-test-echo-lab-filter-verdict="feed"]').click();
+        cy.get('[data-test-echo-lab-kpi="feed"]').click();
         cy.get("[data-test-echo-lab-feed-list]").should("contain.text", `${fedBefore - 1} echo`);
         cy.get("[data-test-echo-lab-row]").should("have.length", fedBefore - 1);
         cy.get('[data-test-echo-lab-row="labdeadwp01"]').should("not.exist");

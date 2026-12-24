@@ -277,8 +277,10 @@ describe("contrast, focus and keyboard", () => {
     cy.visit("/weapons", seed({ fontScale: 1.3 }));
     cy.get(".wv-pill", ENGINE).should("exist");
     measure([".wv-pill", ".wv-who__weapon"]);
-    cy.visit("/echo-lab", seed({ fontScale: 1.3 }));
-    cy.get(".echo-lab .plus-seg__count", ENGINE).should("exist");
+    // the counts stand on the row of tabs, which a phone shows as one select
+    cy.viewport(1440, 900);
+    cy.visit("/echo-lab", seed());
+    cy.get(".echo-lab .plus-seg__count", ENGINE).should("be.visible");
     measure([".echo-lab .plus-seg__count"]);
   });
 

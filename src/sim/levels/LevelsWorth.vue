@@ -395,7 +395,7 @@ const smallTeam = computed(() => (plan.value ? smallTeamLine(plan.value, props.n
   background: color-mix(in oklab, oklch(var(--wa)) 8%, oklch(var(--b1)));
 }
 .lw__source {
-  font-size: 0.65rem;
+  font-size: var(--plus-fs-micro, 0.72rem);
   color: oklch(var(--bc) / 0.78);
 }
 .lw-link {
@@ -465,7 +465,7 @@ const smallTeam = computed(() => (plan.value ? smallTeamLine(plan.value, props.n
   min-width: 0;
 }
 .lw-try__label {
-  font-size: 0.68rem;
+  font-size: var(--plus-fs-micro, 0.72rem);
   font-weight: 600;
   color: oklch(var(--bc) / 0.8);
 }
@@ -497,7 +497,7 @@ const smallTeam = computed(() => (plan.value ? smallTeamLine(plan.value, props.n
 }
 .lw-done__label,
 .lw-total__label {
-  font-size: 0.6rem;
+  font-size: var(--plus-fs-micro, 0.72rem);
   font-weight: 700;
   color: oklch(var(--bc) / 0.8);
 }
@@ -506,7 +506,7 @@ const smallTeam = computed(() => (plan.value ? smallTeamLine(plan.value, props.n
   font-variant-numeric: tabular-nums;
 }
 .lw-total__why {
-  font-size: 0.68rem;
+  font-size: var(--plus-fs-micro, 0.72rem);
   font-weight: 400;
   color: oklch(var(--bc) / 0.8);
 }
@@ -552,7 +552,7 @@ const smallTeam = computed(() => (plan.value ? smallTeamLine(plan.value, props.n
   white-space: nowrap;
 }
 .lw-gain__scope {
-  font-size: 0.65rem;
+  font-size: var(--plus-fs-micro, 0.72rem);
   font-weight: 600;
   color: oklch(var(--bc) / 0.8);
 }
@@ -569,7 +569,7 @@ const smallTeam = computed(() => (plan.value ? smallTeamLine(plan.value, props.n
 .lw-step__cost,
 .lw-step__run {
   flex-basis: 100%;
-  font-size: 0.7rem;
+  font-size: var(--plus-fs-micro, 0.72rem);
   line-height: 1.4;
   color: oklch(var(--bc) / 0.8);
 }
@@ -637,7 +637,7 @@ const smallTeam = computed(() => (plan.value ? smallTeamLine(plan.value, props.n
   position: absolute;
   left: 0.6rem;
   min-width: 1.2rem;
-  font-size: 0.7rem;
+  font-size: var(--plus-fs-micro, 0.72rem);
   font-weight: 700;
   line-height: 1.6;
   font-variant-numeric: tabular-nums;

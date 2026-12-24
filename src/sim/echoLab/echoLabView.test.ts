@@ -13,7 +13,9 @@ import {
   noOwnerText,
   slotSentence,
   DEFAULT_FILTERS,
-  activeFilterCount, echoCountText,
+  activeFilterCount,
+  echoCountText,
+  echoName,
   leftOutNote,
   feedCaution,
   erFloorLine,
@@ -26,6 +28,12 @@ import {
   setLabel,
   setNames,
   sortRows,
+  characterName,
+  characterNames,
+  progressName,
+  verdictWord,
+  showsVerdict,
+  withoutBlanks,
   worthwhilePlan,
 } from "./echoLabView";
 
@@ -54,6 +62,46 @@ const plan = (gainPerTransducer: number, expectedGain = gainPerTransducer): Lock
 describe("echoCountText", () => {
   it("counts one echo as one", () => {
     expect([0, 1, 1267].map(echoCountText)).toEqual(["0 echoes", "1 echo", "1,267 echoes"]);
+  });
+});
+
+describe("a resonator's name", () => {
+  it("is the one every other plus page writes, and the roster's own name still finds it", () => {
+    expect(characterName("RoverAeroMale")).toBe("Aero Rover");
+    expect(characterName("YangyangXuanling")).toBe("Xuanling");
+    expect(characterNames("YangyangXuanling")).toContain("Yangyang: Xuanling");
+  });
+  it("stands on a run's progress line in words: a resonator's or an echo's", () => {
+    expect(progressName("RoverAeroFemale")).toBe("Aero Rover");
+    expect(progressName("NightmareTambourinist")).toBe(echoName("NightmareTambourinist"));
+    expect(echoName("NightmareTambourinist")).not.toBe("NightmareTambourinist");
+  });
+});
+
+describe("withoutBlanks", () => {
+  const result = (echoes: Array<string | null>): BestOwnerResult => ({ echoes: echoes.map((echo, i) => ({ echoId: `e${i}`, echo })) }) as unknown as BestOwnerResult;
+  it("leaves the inventory's empty entries out, and hands an inventory without any back as it is", () => {
+    expect(withoutBlanks(result(["Cruisewing", null, "Heron"])).echoes.map((e) => e.echoId)).toEqual(["e0", "e2"]);
+    const whole = result(["Cruisewing"]);
+    expect(withoutBlanks(whole)).toBe(whole);
+  });
+  it("keeps an echo that only lacks its name: a set, a main stat or a substat makes it a real one", () => {
+    const rows = [{ echoId: "blank", echo: null, set: null, main: null, lines: 0 }, { echoId: "lines", echo: null, set: null, main: null, lines: 5 }, { echoId: "set", echo: null, set: "MoltenRift", main: null, lines: 0 }, { echoId: "main", echo: null, set: null, main: "ATK", lines: 0 }];
+    expect(withoutBlanks({ echoes: rows } as unknown as BestOwnerResult).echoes.map((e) => e.echoId)).toEqual(["lines", "set", "main"]);
+  });
+});
+
+describe("verdictWord", () => {
+  it("says Equip on an echo that makes a build stronger, and the verdict on every other", () => {
+    expect(verdictWord({ verdict: "keep", reason: "upgrade" })).toBe("Equip");
+    expect(verdictWord({ verdict: "keep", reason: "worn" })).toBe("Keep");
+    expect(verdictWord({ verdict: "spare", reason: "close" })).toBe("Spare");
+    expect(verdictWord({ verdict: "feed", reason: "no-gain" })).toBe("Feed");
+  });
+  it("the filter goes by the word on the echo: Keep lists none that says Equip", () => {
+    const equip = { verdict: "keep", reason: "upgrade" } as const;
+    expect([showsVerdict(equip, "upgrade"), showsVerdict(equip, "keep"), showsVerdict(equip, "all")]).toEqual([true, false, true]);
+    expect(showsVerdict({ verdict: "keep", reason: "worn" }, "keep")).toBe(true);
   });
 });
 
@@ -139,7 +187,7 @@ describe("the inventory verdict view model", () => {
     for (const verdict of ["keep", "spare", "feed"] as const) {
       const rows = applyFilters(echoes, { ...DEFAULT_FILTERS, verdict });
       expect(rows.every((r) => r.verdict === verdict)).toBe(true);
-      expect(rows).toHaveLength(echoes.filter((r) => r.verdict === verdict).length);
+      expect(rows).toHaveLength(echoes.filter((r) => r.verdict === verdict && r.reason !== "upgrade").length);
     }
     const worn = applyFilters(echoes, { ...DEFAULT_FILTERS, worn: "worn" });
     const free = applyFilters(echoes, { ...DEFAULT_FILTERS, worn: "free" });
@@ -150,6 +198,12 @@ describe("the inventory verdict view model", () => {
     expect(cost4.every((r) => r.cost === 4)).toBe(true);
     expect(activeFilterCount({ ...DEFAULT_FILTERS, cost: 4, search: "  " })).toBe(1);
     expect(applyFilters(echoes, { ...DEFAULT_FILTERS, search: "no such echo anywhere" })).toHaveLength(0);
+    // a resonator's name finds the echoes that name them: best for, an upgrade for, worn by
+    const who = echoes.find((e) => e.best)!.best!.characterId;
+    const named = applyFilters(echoes, { ...DEFAULT_FILTERS, search: characterName(who).toUpperCase() });
+    expect(named.length).toBeGreaterThan(0);
+    expect(named.length).toBeLessThan(echoes.length);
+    for (const e of named) expect([e.best?.characterId, ...e.upgradeFor, ...e.wornBy.map((w) => w.characterId)]).toContain(who);
   }, T);
 
   it("sorts by best gain (biggest first), by verdict, and reverses", async () => {
@@ -274,11 +328,11 @@ describe("the verdict list's order and its lists", () => {
     expect(sortRows(rows, "newest").map((r) => r.echoId)).toEqual(["new", "mid", "old"]);
     expect(sortRows([rows[0]!, rows[2]!], "newest").map((r) => r.echoId)).toEqual(["new", "old"]);
   });
-  it("To equip shows upgrades only, a part of Keep", () => {
+  it("Equip and Keep each list the echoes that say so", () => {
     const rows = [row("a", 0.1, { reason: "upgrade" }), row("b", 0), row("c", -0.1, { verdict: "feed", reason: "no-gain" })];
     const show = (verdict: any): string[] => applyFilters(rows, { ...DEFAULT_FILTERS, verdict }).map((r) => r.echoId);
     expect(show("upgrade")).toEqual(["a"]);
-    expect(show("keep")).toEqual(["a", "b"]);
+    expect(show("keep")).toEqual(["b"]);
     expect(show("feed")).toEqual(["c"]);
   });
 });
