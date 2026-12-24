@@ -174,4 +174,15 @@ describe("teamHaves on a team saved with the other Rover", () => {
     expect(await have({ ...exp.characters, RoverAeroMale: rover }, "RoverAeroFemale")).toMatchObject({ characterId: "RoverAeroFemale", have: own!.have });
     expect((await have({ ...exp.characters }, "RoverAeroFemale"))!.have).toBeNull();
   });
+
+  // batch 36: such a team read 112.8% beside "S6 R5 · Bloodpact's Pledge", the other form's build, which has 158.0%
+  it("with both forms set up reads the one that counts, also where the team names and pins the other", async () => {
+    const rover = { ...exp.characters.Lynae };
+    const other = { weapon: "EmeraldOfGenesis", activeBuildId: "a", builds: [{ id: "a", name: "Open" }, { id: "b", name: "Pinned", weapon: "EmeraldOfGenesis" }] };
+    const characters = { ...exp.characters, RoverAeroMale: rover, RoverAeroFemale: other } as never;
+    const read = async (id: string, buildIds: Array<string | null> = []) => (await teamHaves({ characterIds: [id, "Mornye", "Aemeath"], buildIds }, characters, exp.inventory.echoes as never))[0]!;
+    const counts = await read("RoverAeroMale");
+    expect(counts.have).toBeGreaterThan(100);
+    expect(await read("RoverAeroFemale", ["b", null, null])).toEqual({ characterId: "RoverAeroFemale", have: counts.have, buildName: null });
+  });
 });

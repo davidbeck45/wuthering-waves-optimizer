@@ -8,7 +8,7 @@ import { computed, effectScope, reactive, ref, watch, type ComputedRef, type Eff
 import { storeToRefs } from "pinia";
 import { useCharacterStore } from "../../stores/character";
 import { accountKeyOf } from "../rankings/rileyNames";
-import { ownKeyOf, teamsForAccount } from "../buildTeam/teamForAccount";
+import { teamsForAccount } from "../buildTeam/teamForAccount";
 import { useInventoryStore } from "../../stores/inventory";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
 import { createRileyClient, rileyClient, type RileyClient } from "../engine/rileyClient";
@@ -246,7 +246,7 @@ function createEnergyNeeds(scope: EffectScope): EnergyNeeds {
 
   // ---- teams I play (energyPlay.ts): measured at the active builds, as any composition the page checks
   const marked = ref<PlayTeam[]>(loadPlayTeams());
-  const playTeams = computed(() => playTeamsFor(marked.value, (id) => ownKeyOf(id, characters.value)));
+  const playTeams = computed(() => playTeamsFor(marked.value, (id) => accountKeyOf(id, characters.value)));
   // another tab marked or removed one: the same list here (the needs follow through `needsEpoch`)
   if (typeof window !== "undefined") {
     window.addEventListener("storage", (event) => {

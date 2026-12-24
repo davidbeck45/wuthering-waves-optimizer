@@ -9,7 +9,7 @@ import type { MineSolve, RileyAccount, RileyPick, RileyTeamInfo, RunError, RunLi
 import { ENGINE_REFUSED, wornBestOf } from "../engine/rileyRun";
 import { allCharactersList } from "../../characters/characters";
 import { rileyNameOf } from "../rankings/castMapper";
-import { ownKeyOf } from "../buildTeam/teamForAccount";
+import { accountKeyOf } from "../rankings/rileyNames";
 import { resolveTeamBuilds } from "../teamContext/resolveTeam";
 import { menuEnergyRegen } from "./energyHave";
 import { checkOf, compositionKey, OVERCAP_FLAG, overcapWeight, teamEnergyOf, type EnergyCheck, type MemberEnergy, type TeamEnergy } from "./energyNeed";
@@ -103,10 +103,11 @@ export async function teamHaves(team: { characterIds: Array<string | null>; buil
   } catch {
     /* an unresolvable team keeps the active builds */
   }
-  // a team saved with the other form of a Rover reads the form the account plays: wuwa_calc runs that build for it
+  // a team saved with the other form of a Rover reads the form that counts, with both set up too: wuwa_calc runs that
+  // build for the team, and its sequence, weapon and damage stand in the same line
   const out: SlotHave[] = [];
   for (const id of ids) {
-    const own = ownKeyOf(id, resolved);
+    const own = accountKeyOf(id, resolved);
     out.push({ characterId: id, have: await menuEnergyRegen(own, resolved, inventoryEchoes).catch(() => null), buildName: names.get(own) ?? null });
   }
   return out;
