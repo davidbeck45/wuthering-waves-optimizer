@@ -76,6 +76,19 @@ describe("/rotation on a team the player saved", () => {
     expect(row.asked).toEqual([["solve", "active"], ["trace", "active"]]);
   });
 
+  it("asks for the saved team the link names, where one trio is saved twice", async () => {
+    const { client } = fakeClient();
+    const asked: Array<string | null | undefined> = [];
+    const accounts = { ofComposition: (_: unknown, id?: string | null) => (asked.push(id), id === "second" ? pins : base), key: ref("") };
+    for (const target of [{ kind: "chars", chars: members, saved: "second" }, { kind: "team", teamKey: "t269", rowKey: null, picks: null, saved: "second" }] as RotationTarget[]) {
+      let run!: ReturnType<typeof useRotationRun>;
+      mount(defineComponent({ setup: () => ((run = useRotationRun(ref(target), ref("mine" as const), ref(base), client, accounts)), () => h("div")) }));
+      for (let i = 0; i < 50 && run.phase.value !== "ready" && run.phase.value !== "error"; i++) await new Promise((r) => setTimeout(r, 2));
+      expect((run.run.value as unknown as { total: number }).total).toBe(362_854);
+    }
+    expect(asked).toEqual(["second", "second"]);
+  });
+
   it("runs again when a saved team's account moves (a pin changed, a pinned build's echoes did)", async () => {
     const { asked, key, settle, run } = await open({ kind: "chars", chars: ["Aemeath", "Mornye", "Lynae"] }, true);
     asked.length = 0;

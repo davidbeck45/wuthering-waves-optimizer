@@ -79,6 +79,7 @@ import type { RileyTeamInfo } from "../engine/rileyRun";
 import { loadWuwaCalcTeamPresets } from "../presets";
 import { rileyNameOf } from "../rankings/rileyNames";
 import { rileyTeamKeysFor } from "../rankings/syncTeams";
+import { savedRotationOf } from "../teamLinks/teamLinks";
 import { rotationPath } from "./hash";
 import { SYNC_HASH, SYNC_QUERY, behindTeams, readHandled, showSyncNotice, type TeamOrigin } from "../syncNotice/syncNotice";
 import { olderShown, originOf, stockEntries, type PickerEntry as Entry } from "./pickerTeams";
@@ -171,7 +172,7 @@ const TeamRow = defineComponent({
       const { chars, title, subtitle, origin, id } = p.entry;
       const dps = origin === undefined ? null : dpsOf(id);
       return h("li", { class: "rot-list__item" }, [
-        h(RouterLink, { to: rotationPath({ kind: "chars", chars }), class: "rot-row", "data-test-rotation-open-cue": "" }, () => [
+        h(RouterLink, { to: rotationPath(origin === undefined ? { kind: "chars", chars } : savedRotationOf(chars, id, saved.value ?? [])), class: "rot-row", "data-test-rotation-open-cue": "" }, () => [
           h("span", { class: "rot-row__faces" }, [h(TeamFaces, { ids: chars, rings: chars.map(hue), size: 34, dots: false, "aria-hidden": "true" })]),
           h("span", { class: "rot-row__words" }, [
             h("span", { class: "rot-row__name", title }, title),

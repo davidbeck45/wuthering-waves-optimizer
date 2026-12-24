@@ -119,6 +119,14 @@ export function savedTeamIdFor(chars: ReadonlyArray<string>, id: string | null |
   return id && savedTeamFor(teams, chars, { id })?.id === id ? id : null;
 }
 
+/** One saved team's rotation: its three, and its id where the three alone would open another saved team (one trio saved
+ *  twice, each with builds of its own). */
+export const savedRotationOf = (chars: ReadonlyArray<string>, id: string | null | undefined, teams: ReadonlyArray<{ id: string; characterIds: ReadonlyArray<string | null> }>): RotationTarget => ({
+  kind: "chars",
+  chars: [...chars],
+  ...(id && savedTeamFor(teams, chars)?.id !== id && savedTeamFor(teams, chars, { id })?.id === id ? { saved: id } : {}),
+});
+
 /** The members wuwa_calc ran without the account's build (not set up in the calculator), said the way /rotation says
  *  it — "Mornye and Lynae are not set up in the calculator, so wuwa_calc runs them at S0 R1." — or "" when every
  *  member is the player's own. Without it the panel's "at your account" DPS reads as the player's. */

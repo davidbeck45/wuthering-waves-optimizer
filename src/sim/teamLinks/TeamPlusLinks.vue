@@ -62,7 +62,7 @@ import { intText } from "../energy/energyFormat";
 import { useEnergyNeeds } from "../energy/useEnergyNeeds";
 import type { RotationTarget } from "../rotation/hash";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
-import { notSetUpText, savedTeamIdFor, TEAM_LINKS_FIRST, teamCharsOf, teamPlusLinks, type TeamLinkId } from "./teamLinks";
+import { notSetUpText, savedRotationOf, savedTeamIdFor, TEAM_LINKS_FIRST, teamCharsOf, teamPlusLinks, type TeamLinkId } from "./teamLinks";
 
 const props = withDefaults(
   defineProps<{
@@ -95,15 +95,16 @@ function readOpenTeam(): void {
     openTeamId.value = null;
   }
 }
+type SavedTeam = { id: string; characterIds: Array<string | null> };
 const teamsStore = useTeamRotationsStore();
 const savedTeamId = computed(() => {
   if (!chars.value) return null;
   if (props.teamId) return props.teamId;
   if (props.linksOnly) return null;
-  return savedTeamIdFor(chars.value, openTeamId.value, (teamsStore.teams ?? []) as Array<{ id: string; characterIds: Array<string | null> }>);
+  return savedTeamIdFor(chars.value, openTeamId.value, (teamsStore.teams ?? []) as SavedTeam[]);
 });
 const links = computed(() =>
-  chars.value ? teamPlusLinks(chars.value, { savedTeamId: savedTeamId.value, omit: props.omit, only: props.only, rotationTarget: props.rotationTarget, buffsFor: props.buffsFor }) : [],
+  chars.value ? teamPlusLinks(chars.value, { savedTeamId: savedTeamId.value, omit: props.omit, only: props.only, rotationTarget: props.rotationTarget ?? savedRotationOf(chars.value, savedTeamId.value, (teamsStore.teams ?? []) as SavedTeam[]), buffsFor: props.buffsFor }) : [],
 );
 
 /* ---- the Teams editor's measurement (not in links-only) ---- */

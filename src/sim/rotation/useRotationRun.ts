@@ -64,7 +64,7 @@ export function variantLabels(solves: MineSolve[]): Variant[] {
 /** The saved teams' own accounts (`useRileyTeamAccounts`), as the loader reads them. */
 export interface TeamAccountSource {
   // eslint-disable-next-line no-unused-vars -- the parameter of a method type
-  ofComposition(characterIds: ReadonlyArray<string | null | undefined>): RileyAccount;
+  ofComposition(characterIds: ReadonlyArray<string | null | undefined>, id?: string | null): RileyAccount;
   key: Ref<string>;
 }
 
@@ -182,7 +182,7 @@ export function useRotationRun(target: Ref<RotationTarget | null>, subs: Ref<Sub
         if (t2.picks) picks = t2.picks;
       }
       // a saved team's own account: its members on the builds it pins (a row's own picks keep the account it came with)
-      if (teamAccounts && !picks) opts = { ...opts, account: teamAccounts.ofComposition(chars) };
+      if (teamAccounts && !picks) opts = { ...opts, account: teamAccounts.ofComposition(chars, t.kind === "code" ? null : t.saved) };
       const hidden = chars.filter((c) => blocked.includes(c));
       if (hidden.length) {
         run.value = null;

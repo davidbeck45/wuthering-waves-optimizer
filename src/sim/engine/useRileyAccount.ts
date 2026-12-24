@@ -28,8 +28,8 @@ export interface RileyTeamAccounts {
   base: ComputedRef<RileyAccount>;
   /** the account a saved team runs at: its members on the builds it pins (`rileyAccountForTeam`) */
   ofTeam(team: PinnedTeam | null | undefined): RileyAccount;
-  /** the account of the saved team with these three, any order; `base` when nobody saved them */
-  ofComposition(characterIds: ReadonlyArray<string | null | undefined>): RileyAccount;
+  /** the account of the saved team with these three, any order (`id`: which, where two are); `base` when nobody saved them */
+  ofComposition(characterIds: ReadonlyArray<string | null | undefined>, id?: string | null): RileyAccount;
   /** changes when the account or any saved team's does (a pin moved, a build's echoes, main stats or weapon changed) */
   key: ComputedRef<string>;
 }
@@ -61,8 +61,8 @@ export function useRileyTeamAccounts(): RileyTeamAccounts {
   return {
     base,
     ofTeam,
-    ofComposition: (characterIds) => {
-      const team = savedTeamFor(teams.value, characterIds);
+    ofComposition: (characterIds, id) => {
+      const team = savedTeamFor(teams.value, characterIds, { id });
       return team ? ofTeam(team) : base.value;
     },
     key: computed(() => [base.value, ...accounts.value].map(wornAccountKey).join(",")),

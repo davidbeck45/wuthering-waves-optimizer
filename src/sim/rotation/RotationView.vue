@@ -133,10 +133,13 @@ const { phase, run, off, exactRow, model, plan, problem, notice, warning, varian
   accounts,
 );
 
-// the team's three as the other team pages name them, and the saved team they are (when exactly one is)
+// the team's three as the other team pages name them, and the saved team they are (the one the link names, where two are)
 const memberKeys = computed(() => run.value?.members.map((m) => m.appKey) ?? []);
 const teamsStore = useTeamRotationsStore();
-const savedId = computed(() => (memberKeys.value.length === 3 ? (savedTeamFor((teamsStore.teams ?? []) as Array<{ id: string; characterIds: Array<string | null> }>, memberKeys.value)?.id ?? null) : null));
+/** the saved team the link names, where its trio is saved twice */
+const savedHere = computed(() => (parsed.value.target?.kind === "code" ? undefined : parsed.value.target?.saved));
+const keepSaved = (t: RotationTarget): RotationTarget => (t.kind !== "code" && savedHere.value ? { ...t, saved: savedHere.value } : t);
+const savedId = computed(() => (memberKeys.value.length === 3 ? (savedTeamFor((teamsStore.teams ?? []) as Array<{ id: string; characterIds: Array<string | null> }>, memberKeys.value, { id: savedHere.value })?.id ?? null) : null));
 const toolsTarget = computed(() => guardedTarget(parsed.value.target, memberKeys.value));
 // what the loop asks of the hands: inputs a minute off the cue card's own chips (effort.ts)
 const effort = computed(() => (model.value ? effortOf(model.value) : null));
@@ -224,10 +227,10 @@ const setTab = (tab: RotationTab): void => go(parsed.value.target, { tab });
 function setSubs(subs: SubsMode): void {
   const t = parsed.value.target;
   // a Team rankings row carries its own spread in its picks: another spread is the team's best row in that spread
-  if (t?.kind === "team" && t.rowKey) go({ kind: "team", teamKey: t.teamKey, rowKey: null, picks: null }, { subs });
+  if (t?.kind === "team" && t.rowKey) go(keepSaved({ kind: "team", teamKey: t.teamKey, rowKey: null, picks: null }), { subs });
   else go(t, { subs });
 }
-const setVariant = (key: string): void => go({ kind: "team", teamKey: key, rowKey: null, picks: null });
+const setVariant = (key: string): void => go(keepSaved({ kind: "team", teamKey: key, rowKey: null, picks: null }));
 const openRankings = (code: string): void => void router.push({ path: "/rankings", hash: `#team=${encodeURIComponent(code)}` });
 
 /* preferences (beep, text size, pace, HP line, last team) */
