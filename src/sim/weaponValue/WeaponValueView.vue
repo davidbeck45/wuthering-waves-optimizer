@@ -39,7 +39,8 @@
         <div class="wv-kpis" data-test-weapons-kpis>
           <div class="wv-kpi wv-kpi--hero" tabindex="-1">
             <span class="wv-kpi__label">Adds most to your account, {{ scopeWord }}</span>
-            <span v-if="kpis.top" class="wv-kpi__body">
+            <!-- a loss is no headline while more is still to come: "−0.1%" stood here, green, until a gain was in -->
+            <span v-if="kpis.top && headlines(kpis.top.value, waiting)" class="wv-kpi__body">
               <CharacterAvatar :id="kpis.top.id" :size="32" dot title="" />
               <span class="wv-kpi__text">
                 <span class="wv-kpi__value wv-up">{{ pctFine(kpis.top.value) }}</span>
@@ -283,7 +284,7 @@ import { OWN_ENGINE, SCORE_AGAIN, TRY_AGAIN } from "../display/terms";
 import { useSavedNote } from "../persist/useSavedNote";
 import { onAccountAdopted } from "../storage/crossTabSync";
 import { sameKit } from "../rankings/rileyNames";
-import { PREFS_KEY, at, axisOf, axisTicks, barModel, emptyKpi, filterCounts, kpisOf, listBars, pctFine, readPrefs, unscored, type FilterKey, type Scope, type SortKey, type WeaponPrefs } from "./weaponValueView";
+import { PREFS_KEY, at, axisOf, axisTicks, barModel, emptyKpi, filterCounts, headlines, kpisOf, listBars, pctFine, readPrefs, unscored, type FilterKey, type Scope, type SortKey, type WeaponPrefs } from "./weaponValueView";
 import { scrollBehavior } from "../a11y/shellA11y"; // smooth unless the system asks for less motion
 import { useModalSheet } from "../a11y/modalSheet";
 
