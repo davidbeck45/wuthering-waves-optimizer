@@ -95,13 +95,13 @@ describe("What one resonator's re-roll advice rests on", () => {
     expect(rerollCharacterFingerprint(panel, WHO)).toBe(rerollCharacterFingerprint(account, WHO));
   });
 
-  it("keys every option the job is sent with: the ER need, keeping unknown Energy Regen, a line coming back", () => {
-    const keys = [{}, { erNeed: 120 }, { erNeed: 130 }, { keepUnknownEr: true }, { canRepeat: false }, { keepUnknownEr: true, canRepeat: false }].map((o) =>
+  it("keys every option the job is sent with: the ER need, keeping unknown Energy Regen, another cost", () => {
+    const keys = [{}, { erNeed: 120 }, { erNeed: 130 }, { keepUnknownEr: true }, { erFree: true }, { keepUnknownEr: true, erNeed: 120 }].map((o) =>
       rerollSavedKey(account, WHO, SLOT, o),
     );
     expect(new Set(keys).size).toBe(keys.length);
     // property order and an undefined field are the same question
-    expect(rerollSavedKey(account, WHO, SLOT, { keepUnknownEr: true, canRepeat: false })).toBe(rerollSavedKey(account, WHO, SLOT, { canRepeat: false, keepUnknownEr: true, erNeed: undefined }));
+    expect(rerollSavedKey(account, WHO, SLOT, { keepUnknownEr: true, erNeed: 120 })).toBe(rerollSavedKey(account, WHO, SLOT, { erNeed: 120, keepUnknownEr: true, erFree: undefined }));
     // another slot or resonator is another record
     expect(rerollSavedKey(account, WHO, 1, {})).not.toBe(keys[0]);
     expect(savedRerollId(keys[0])).not.toBe(savedRerollId(keys[1]));

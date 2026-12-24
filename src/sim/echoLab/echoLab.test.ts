@@ -17,6 +17,7 @@ import {
 } from "./core";
 import { bestOwners, type BestOwnerResult } from "./bestOwner";
 import { benchmarkScore, benchmarkScoreOf, placeSpread, withEchoLines } from "./benchmarkScore";
+import { goOn } from "./stopRule";
 import { echoPotential } from "./echoPotential";
 import { rerollAdvice } from "./rerollAdvice";
 import { accountFingerprint, seededRandom, stableKey } from "./fingerprint";
@@ -224,11 +225,17 @@ describe("Tune or Feed (echo potential)", () => {
     expect(exact.p90).toBeLessThanOrEqual(exact.best);
     expect(exact.expectedGain).toBeGreaterThanOrEqual(exact.current); // a fifth line never costs damage
     expect(exact.cost).toMatchObject({ tuners: 10, approx: true });
-    expect(exact.assumptions.join(" ")).toMatch(/uniformly/);
+    expect(exact.assumptions.join(" ")).toMatch(/every type equally likely/);
 
     const mc = await echoPotential(session, "labtune0003", { characterId: "Galbrena" }, { samples: 1000 });
     expect(mc).toMatchObject({ method: "monte-carlo", remaining: 2, outcomes: 1000 });
     expect(mc.seed).toBeTruthy();
+    // the chance is counted, and agrees with every outcome scored one by one; the verdict is the stopping rule's
+    const many = await echoPotential(createLabSession(clone()), "labtune0003", { characterId: "Galbrena" }, { samples: 10000 });
+    expect(many.method).toBe("exact");
+    expect(Math.abs(mc.pBeat - many.pBeat)).toBeLessThan(0.02);
+    expect(mc.pNew).toBeGreaterThan(0);
+    expect(mc.verdict === "feed").toBe(!goOn(mc.pBeat, mc.pNew!, 3));
     const again = await echoPotential(createLabSession(clone()), "labtune0003", { characterId: "Galbrena" }, { samples: 1000 });
     expect(again).toEqual(mc);
     await expect(echoPotential(session, "labnoslot01", { characterId: "Cartethyia" })).rejects.toThrow(/no slot/);
@@ -260,16 +267,7 @@ describe("re-roll advice", () => {
     expect(advice.lockCostNote).toBe("the game's rule since version 3.1");
     expect(advice.assumptions.join(" ")).toMatch(/1 Transducer with up to two lines locked, 2 with three and 3 with four/);
     expect(advice.assumptions.join(" ")).not.toMatch(/verify in game/);
-    expect(advice.assumptions.join(" ")).toMatch(/may come back as the type it replaced/);
-  }, T);
-
-  it("says what it assumed when a re-rolled line may not come back as the stat it was", async () => {
-    // canRepeat: false read the game's rule the other way, and the advice still said the line "may come back"
-    const advice = await rerollAdvice(createLabSession(clone()), "Galbrena", 0, { canRepeat: false }, quiet);
-    const text = advice.assumptions.join(" ");
-    expect(text).not.toMatch(/may come back/);
-    expect(text).toMatch(/never comes back as the stat it replaced/);
-    expect(text).toMatch(/The game does not publish/);
+    expect(advice.assumptions.join(" ")).toMatch(/may come back as the stat it was/);
   }, T);
 });
 
@@ -388,6 +386,28 @@ describe("benchmark score", () => {
     const atB = await benchmarkScore(createLabSession(asAccount([[], [], [], [], []])), "Galbrena", {}, quiet);
     expect(atB.score).toBe(0);
     expect(atB.yours).toEqual([]);
+  }, T);
+});
+
+describe("the mark for every line useful", () => {
+  it("meets the Energy Regen need at middle values, where the perfect build's lines would fall short of it", async () => {
+    const session = createLabSession(account);
+    const lab = (await prepareCharacter(session, "Galbrena"))!;
+    const erOf = (perEcho: Array<Array<{ key: string; value: number }>>) => {
+      const clone = withEchoLines(session, lab, perEcho);
+      return menuEnergyRegen("Galbrena", clone.characters, clone.echoes);
+    };
+    // one best line covers this need, one middle line does not
+    const need = ((await erOf([[], [], [], [], []])) as number) + 12;
+    const bench = await benchmarkScore(session, "Galbrena", { erNeeds: { Galbrena: need } }, quiet);
+    expect(bench.perfect.find((l) => l.key === "EnergyRegen")?.rolls).toBe(1);
+    expect(await erOf(bench.marks.solid)).toBeGreaterThanOrEqual(need);
+    expect(await erOf(bench.marks.useful)).toBeGreaterThanOrEqual(need);
+    expect(bench.marks.useful.flat()).toHaveLength(25);
+    // no more of them than the need takes
+    expect(bench.marks.useful.flat().filter((l) => l.key === "EnergyRegen")).toHaveLength(2);
+    expect(bench.M).toBeGreaterThan(bench.R);
+    expect(bench.M).toBeLessThan(bench.P);
   }, T);
 });
 

@@ -126,8 +126,6 @@ describe("Echo Lab: Transducers tab", () => {
 
     // the crit question
     cy.get("[data-test-tdx-crit]").should("contain.text", "Is locking Crit Rate and Crit DMG always right?");
-    // and says which reading of the game's rule its counts stand on
-    cy.get("[data-test-tdx-crit-depends]").should("contain.text", "able to come back as the stat it was").and("not.contain.text", "never able");
 
     // a row opens: every lock count, and a link to that resonator on the Re-roll tab
     cy.get("[data-test-tdx-row]").first().as("row").invoke("attr", "data-test-tdx-row").then((key) => {
@@ -180,7 +178,7 @@ describe("Echo Lab: Transducers tab", () => {
     cy.get("[data-test-tdx-row]").should("have.length.at.least", 2);
   });
 
-  it("re-runs the read when a switch for what the game does not publish changes", () => {
+  it("re-runs the read when the Energy Regen switch changes", () => {
     cy.viewport(1440, 900);
     cy.visit("/echo-lab?tab=transducers", seed());
     waitForRun();
@@ -188,10 +186,6 @@ describe("Echo Lab: Transducers tab", () => {
     cy.get("[data-test-tdx-row-er-kept]").should("have.length.at.least", 1);
     cy.get("[data-test-tdx-row-er-kept]").first().should("contain.text", "the app knows no Energy Regen need for").and("contain.text", "mark the team you play them in");
     cy.get("[data-test-tdx-row-er]").should("not.exist");
-    cy.get("[data-test-tdx-repeat]").should("be.checked").click();
-    query().then((q) => expect(q.get("repeat")).to.eq("0"));
-    // a new read of every echo, which finishes
-    waitForRun();
     // Energy Regen the app knows no need for is kept by default (the Re-roll tab's own rule); off lets a plan re-roll it
     cy.get("[data-test-tdx-keep-er]").should("be.checked").click();
     query().then((q) => expect(q.get("keepEr")).to.eq("0"));
@@ -199,13 +193,9 @@ describe("Echo Lab: Transducers tab", () => {
     // read without the rule: no line is "kept for no known need", and a plan that re-rolls one carries the caution
     cy.get("[data-test-tdx-row-er-kept]").should("not.exist");
     cy.get("[data-test-tdx-row-er]").should("have.length.at.least", 1);
-    // back to the defaults: the Re-roll tab's jobs, already read
-    cy.get("[data-test-tdx-repeat]").click();
+    // back to the default: the Re-roll tab's jobs, already read
     cy.get("[data-test-tdx-keep-er]").click();
-    query().then((q) => {
-      expect(q.get("repeat")).to.eq(null);
-      expect(q.get("keepEr")).to.eq(null);
-    });
+    query().then((q) => expect(q.get("keepEr")).to.eq(null));
     waitForRun();
   });
 

@@ -16,6 +16,7 @@ import { membersWithoutNeed } from "../energy/energyCheck";
 import { showNeed } from "../energy/energyNeed";
 import { rerollOptionsFor } from "./rerollPick";
 import { DEFAULT_LOCK_COSTS, LOCK_COST_NOTE, rerollAdvice, type LockPlan, type LockSetPlan, type RerollAdviceResult, type RerollOptions } from "./rerollAdvice";
+import { ODDS_SOURCE } from "./rolls";
 import { spareReroll, type SpareRerollResult } from "./spareTransducers";
 import { erLossText, sameSlotAbove, skippedText, spareCandidates, spareCompareText, spareEquipFirst, spareErLossRows, spareRows } from "./spareView";
 import { chanceOfAny, critKeepCheck, gainAfter, goodTry, spendPlan, transducerRows, type CritKeepCheck, type SpendPlan, type TransducerFilter, type TransducerRow, type TransducerSort } from "./transducerRank";
@@ -40,8 +41,6 @@ export interface TransducerCliOptions {
   /** let a plan re-roll Energy Regen on a resonator the app knows no need for (they are in no saved team). Off by
    *  default: such a line is kept, since the app cannot tell whether the build can lose it */
   rerollUnknownEr?: boolean;
-  /** a re-rolled line cannot come back as the stat it was (the game does not say; the default lets it) */
-  noRepeat?: boolean;
   /** also the echoes nobody wears: each candidate spare against the echo its best owner wears now (true = every
    *  candidate, a number = the first so many, the closest to an upgrade first) */
   spare?: boolean | number;
@@ -272,11 +271,11 @@ export async function transducerReport(exp: ExportFile, options: TransducerCliOp
   const { needs, free, from, note }: ErNeeds = options.noEr
     ? { needs: {}, free: [], from: [], note: "Energy Regen needs were not read (--no-er): no Energy Regen line is protected in this run." }
     : await erNeedsOfExport(exp, Boolean(options.erScan));
-  /** the options the page sends for one resonator's echoes (rerollPick.ts `rerollOptionsFor` + the tab's two switches) */
+  /** the options the page sends for one resonator's echoes (rerollPick.ts `rerollOptionsFor` + the tab's switch) */
   const optionsFor = (id: string): RerollOptions => {
     const er: RerollOptions = { ...rerollOptionsFor(needs, id, free) };
     if (options.rerollUnknownEr) delete er.keepUnknownEr;
-    return { ...er, ...(options.noRepeat ? { canRepeat: false } : {}) };
+    return er;
   };
   const advices: RerollAdviceResult[] = [];
   const leftOut: TransducerReport["leftOut"] = [];
@@ -393,9 +392,7 @@ export async function transducerReport(exp: ExportFile, options: TransducerCliOp
     erNote: note,
     filter: { resonator: only ? characterName(only) : null, cost: options.cost ?? null, keep: options.keep ?? null, everyone, sort },
     keptUnknownEr: [...new Set(advices.filter((a) => (everyone || dealers.has(a.characterId)) && a.erNeed == null && a.lines.some((l) => l.erFloor)).map((a) => characterName(a.characterId)))].sort(),
-    typeRule: options.noRepeat
-      ? "A re-rolled line takes a stat the echo did not hold before the re-roll (--no-repeat). The game says only that locked substats are excluded."
-      : "A re-rolled line takes any stat the kept lines do not hold, so it may come back as the stat it was: the game says only that locked substats are excluded (--no-repeat reads it the other way).",
+    typeRule: `A re-rolled line takes any stat the locked lines do not hold, every stat equally likely, and may come back as the stat it was (${ODDS_SOURCE.label}: ${ODDS_SOURCE.url}).`,
     supportsLeftOut: everyone ? [] : [...new Set(advices.filter((a) => !dealers.has(a.characterId)).map((a) => characterName(a.characterId)))].sort(),
     ranking: rows.map(rowOut),
     spare,

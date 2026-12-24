@@ -9,6 +9,7 @@
         <ul class="list-disc space-y-1 pl-4">
           <li v-for="a in assumptions" :key="a">{{ a }}</li>
         </ul>
+        <EchoLabOddsSource />
       </EchoLabPopover>
     </div>
 
@@ -43,6 +44,7 @@
           <div v-if="k.sub" class="text-xs leading-tight text-base-content/75">{{ k.sub }}</div>
         </div>
       </div>
+      <p v-if="runsOut" class="text-sm opacity-80" data-test-echo-lab-plan-runs-out>{{ runsOut }}</p>
       <p v-if="weeklyLine" class="text-sm opacity-80" data-test-echo-lab-plan-weekly-line>{{ weeklyLine }}</p>
 
       <!-- the plan -->
@@ -155,8 +157,10 @@
                 </dd>
               </div>
             </dl>
+            <p v-if="f.cost" class="mt-2 text-xs text-base-content/75" data-test-echo-lab-plan-fresh-cost>{{ stopCostText(f.cost) }}</p>
           </li>
         </ul>
+        <EchoLabCostSource v-if="result.fresh.some((f) => f.cost)" />
       </div>
     </template>
     <!-- the plan is still on its way: what the pass already knows of these echoes stands here meanwhile -->
@@ -170,12 +174,14 @@
 // farmed echo pays most. Editing a number re-plans at once; the engine only runs once per account state.
 import { computed } from "vue";
 import type { JobStatus } from "./useEchoLab";
+import EchoLabCostSource from "./EchoLabCostSource.vue";
 import EchoLabEcho from "./EchoLabEcho.vue";
+import EchoLabOddsSource from "./EchoLabOddsSource.vue";
 import EchoLabPopover from "./EchoLabPopover.vue";
 import EchoLabTunerFields from "./EchoLabTunerFields.vue";
 import WorkFailed from "../ui/WorkFailed.vue";
 import { characterName, compact, echoName, mainLabel, pct, phaseLabel, portrait, progressName, setLabel, signedPct, slotLabel } from "./echoLabView";
-import { WEEKS_AHEAD, planTuners, whenText, type PlanStep } from "./tunerBudget";
+import { WEEKS_AHEAD, planTuners, runsOutText, stopCostText, whenText, type PlanStep } from "./tunerBudget";
 import { useTunerBudget } from "./useTunerBudget";
 import { TUNER_PLAN_ASSUMPTIONS, tuneToMaxResources, type TunerCandidatesResult } from "./tunerPlan";
 
@@ -243,6 +249,8 @@ const weeklyLine = computed((): string | null => {
   const expStuck = budget.value.exp !== null && !budget.value.weeklyExp && waiting.some((s) => s.when.kind === "later" && s.shortExp > 0);
   return expStuck ? `${line} Echo EXP holds ${later === 1 ? "it" : "them"} back: type the Echo EXP you get a week too.` : line;
 });
+
+const runsOut = computed(() => runsOutText(plan.value.left.tuners, plan.value.left.exp, tuneToMaxResources(0)));
 
 const freshCost = (() => {
   const r = tuneToMaxResources(0);

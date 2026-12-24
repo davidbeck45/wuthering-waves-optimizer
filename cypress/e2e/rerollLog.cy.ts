@@ -171,7 +171,7 @@ describe("Echo Lab › Transducers: the re-roll log", () => {
         ],
         result: "discarded",
         cost: 1,
-        advice: { pImprove: 0.3, expectedGain: 0.012, canRepeat: true },
+        advice: { pImprove: 0.3, expectedGain: 0.012 },
         measured: 0.004,
         written: false,
       },

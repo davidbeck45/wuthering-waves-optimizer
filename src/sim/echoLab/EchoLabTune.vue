@@ -4,9 +4,11 @@
       <EchoLabPopover id="tune" label="How these odds are worked out" align="left">
         <p>For an echo with fewer than five substat lines, the lines still to come are rolled out in full: every combination when there are few enough, otherwise a seeded simulation (the same answer every time). Each outcome is scored by the calculator with the echo in the slot of the resonator who wears it, or, when nobody wears it, of its most promising owner.</p>
         <p><b>Chance to upgrade</b> is the share of outcomes that beat the echo in that slot today. The bar shows the 10th to 90th percentile of the gain, the tick the median, the diamond the echo as it is now.</p>
+        <p><b>Tune, Gamble or Feed:</b> an echo is worth its next line while its chance is at least {{ GO_ON_TEXT }} of a brand-new echo's, for the same slot. Tune from a chance of 50% up, Gamble below. A worn echo is not held against a new one: every line it still gets counts.</p>
         <ul class="list-disc space-y-1 pl-4">
           <li v-for="a in assumptions" :key="a">{{ a }}</li>
         </ul>
+        <EchoLabOddsSource />
       </EchoLabPopover>
       <!-- the bar's legend, on every screen (it used to be desktop-only): the bar is the damage change once tuned -->
       <div v-if="rows.length" class="flex w-full flex-wrap items-center gap-x-3 gap-y-1 text-xs text-base-content/75 sm:ml-auto sm:w-auto" data-test-echo-lab-tune-legend>
@@ -42,7 +44,8 @@
         <div class="tune-row__stats grid grid-cols-2 gap-3 text-right sm:grid-cols-[auto_auto]">
           <div>
             <div class="text-xs text-base-content/75">Chance to upgrade</div>
-            <div class="font-mono text-lg font-bold tabular-nums" data-test-echo-lab-tune-pbeat>{{ pct(row.p.pBeat, 0) }}</div>
+            <div class="font-mono text-lg font-bold tabular-nums" data-test-echo-lab-tune-pbeat>{{ oddsText(row.p.pBeat) }}</div>
+            <div v-if="row.p.pNew !== null" class="text-xs text-base-content/75" data-test-echo-lab-tune-new>A new echo: {{ oddsText(row.p.pNew) }}</div>
           </div>
           <div>
             <div class="text-xs text-base-content/75">Expected damage change</div>
@@ -90,8 +93,10 @@ import { computed } from "vue";
 import type { BestOwnerResult, EchoVerdict } from "./bestOwner";
 import { POTENTIAL_ASSUMPTIONS, type EchoPotentialResult, type PotentialVerdict } from "./echoPotential";
 import EchoLabEcho from "./EchoLabEcho.vue";
+import EchoLabOddsSource from "./EchoLabOddsSource.vue";
 import EchoLabPopover from "./EchoLabPopover.vue";
-import { characterName, compact, echoName, pct, portrait, signedPct, slotLabel } from "./echoLabView";
+import { GO_ON_TEXT, oddsText } from "./tuneNow";
+import { characterName, compact, echoName, portrait, signedPct, slotLabel } from "./echoLabView";
 
 const props = defineProps<{ result: BestOwnerResult }>();
 const assumptions = POTENTIAL_ASSUMPTIONS;

@@ -21,8 +21,9 @@ import type { RerollAdviceResult, RerollOptions } from "./rerollAdvice";
 /** the saved-results cache name (Settings › Saved results lists it as "Echo Lab re-roll advice") */
 export const REROLL_SAVED_CACHE = "echoLabReroll";
 /** bump when the saved advice's shape or its figures change. 2 (2026-11-28): `allPlans` is kept whole (a copy saved
- *  as 1 holds only the crit-keeping plan, and the re-roll log's sheet reads the others) */
-export const REROLL_SAVED_SCHEMA = 2;
+ *  as 1 holds only the crit-keeping plan, and the re-roll log's sheet reads the others). 3 (2026-12-24): the assumptions say what
+ *  Kuro publishes about the odds */
+export const REROLL_SAVED_SCHEMA = 3;
 
 /** The part of an account one resonator's re-roll advice reads: their own record as a fingerprint sees it (without the
  *  optimizer panel, `scoredCharacters`), and for each of their five slots the inventory record the slot's pointer names

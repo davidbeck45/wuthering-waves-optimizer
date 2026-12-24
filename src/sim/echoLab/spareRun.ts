@@ -48,12 +48,11 @@ const isCancel = (err: unknown): boolean => err instanceof Error && (err.name ==
 const errorText = (err: unknown): string => (err instanceof Error ? err.message : String(err));
 
 /** The re-roll options of a spare's target: the Re-roll tab's (a need of the target counts; with none known the spare's
- *  own Energy Regen lines are kept), with the Transducers tab's two switches. */
+ *  own Energy Regen lines are kept), with the Transducers tab's switch. */
 export function spareOptions(needs: Readonly<Record<string, number>>, characterId: string, extra?: RerollExtra, free: readonly string[] = []): RerollOptions {
   // `free`: the energy check's answer for the target is "no need" (a saved or played team asks none of them), so the
   // swap may cost the build Energy Regen: nothing is kept for an unknown need
   const options: RerollOptions = { ...rerollOptionsFor(needs, characterId, free) };
-  if (extra?.canRepeat === false) options.canRepeat = false;
   if (extra?.rerollUnknownEr) delete options.keepUnknownEr;
   return options;
 }

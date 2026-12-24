@@ -35,19 +35,13 @@ export const LOCK_COST_NOTE = "the game's rule since version 3.1";
 export const REROLL_ASSUMPTIONS = [
   "A try costs 1 Transducer with up to two lines locked, 2 with three and 3 with four, and only a fully tuned 5-star echo can be re-rolled: the game's rule since version 3.1.",
   "You may keep the old lines when the new ones are worse; the Transducers are spent either way (the game's rule).",
-  "A re-rolled line takes a type the kept lines do not hold, every type as likely as the next (it may come back as the type it replaced), at a value from Kuro's published tier odds. The game does not publish how often each type lands.",
+  "A re-rolled line takes a type the kept lines do not hold, every type equally likely, each value by its own chance (Kuro's published odds). It may come back as the stat it was: the same document says so.",
   `Every way to lock lines is compared, 31 of them, and each number of locked lines shows its best. ${LINE_MODEL_NOTE}`,
 ] as const;
 
-/** The type assumption under `canRepeat: false`, in place of REROLL_ASSUMPTIONS[2]. */
-export const REROLL_NO_REPEAT_ASSUMPTION =
-  "A re-rolled line takes a type the echo did not hold before the re-roll (it never comes back as the stat it replaced), every type as likely as the next, at a value from Kuro's published tier odds. The game does not publish how often each type lands, nor whether a line can come back as the stat it was.";
-
-/** The assumptions an advice stands on, as its options read the game's unpublished rules. */
-export const rerollAssumptions = (canRepeat: boolean, erNeed: number | null, erFree = false): readonly string[] => {
-  const base: readonly string[] = canRepeat ? REROLL_ASSUMPTIONS : REROLL_ASSUMPTIONS.map((a, i) => (i === 2 ? REROLL_NO_REPEAT_ASSUMPTION : a));
-  return erNeed != null ? [...base, rerollErNote(erNeed)] : erFree ? [...base, REROLL_ER_FREE_NOTE] : base;
-};
+/** The assumptions an advice stands on. */
+export const rerollAssumptions = (erNeed: number | null, erFree = false): readonly string[] =>
+  erNeed != null ? [...REROLL_ASSUMPTIONS, rerollErNote(erNeed)] : erFree ? [...REROLL_ASSUMPTIONS, REROLL_ER_FREE_NOTE] : REROLL_ASSUMPTIONS;
 
 /** The assumption line of an advice read with `erFree`: the energy check's answer for this character is "no need". */
 export const REROLL_ER_FREE_NOTE =
@@ -56,8 +50,6 @@ export const REROLL_ER_FREE_NOTE =
 export interface RerollOptions {
   /** Transducers per re-roll by locked-line count (index 0-4) */
   lockCosts?: readonly number[];
-  /** a re-rolled line may come back as the type it replaced (default true) */
-  canRepeat?: boolean;
   /** tries drawn for a lock set with too many outcomes to count one by one (default 40000; no engine call per try) */
   samples?: number;
   seed?: number | string;
@@ -230,7 +222,6 @@ export async function echoLockSets(session: LabSession, characterId: string, slo
   if (!own) throw new Error(`${lab.name} has no echo in slot ${slot}`);
   const lines = echoLines(own.record);
   if (lines.length < 5) throw new Error(`${own.species ?? "This echo"} has ${lines.length} of 5 lines: finish tuning it first (Level next)`);
-  const canRepeat = options.canRepeat ?? true;
   // with an ER need every score is damage × (1 − ER deficit): `base` below is the build's score on that scale
   const erNeed = options.erNeed != null && Number.isFinite(options.erNeed) && options.erNeed > 0 ? options.erNeed : null;
   const erFactor = erFactorFor(lab.id, erNeed);
@@ -284,7 +275,6 @@ export async function echoLockSets(session: LabSession, characterId: string, slo
     lines,
     base,
     anchors: anchored ? anchors : undefined,
-    canRepeat,
     samples: options.samples,
     seed: options.seed ?? `${own.echoId ?? lab.id}|${slot}`,
   });
@@ -315,7 +305,7 @@ async function computeRerollAdvice(
     recommended,
     allPlans,
     lockCostNote: LOCK_COST_NOTE,
-    assumptions: rerollAssumptions(options.canRepeat ?? true, erNeed, Boolean(options.erFree)),
+    assumptions: rerollAssumptions(erNeed, Boolean(options.erFree)),
     scorings: session.scorings - startScorings,
     erNeed,
     erHave,
@@ -436,7 +426,6 @@ export interface LinesPlanDeps {
   scoreLines: (list: Array<{ key: string; value: number }>) => Promise<number>;
   /** the score of the lines the player has now */
   base: number;
-  canRepeat: boolean;
   samples: number;
   seed: number | string;
   /** new lines drawn per outcome (default: one per re-rolled line; a fresh echo draws all five) */
@@ -453,7 +442,6 @@ export async function linesPlan(locked: EchoLine[], rerolled: EchoLine[], deps: 
   const context = await deps.scoreLines(lockedLines);
   if (!(context > 0) || !(deps.base > 0)) return [[0, 1]];
   const held = new Set(locked.map((l) => l.key));
-  if (!deps.canRepeat) for (const l of rerolled) held.add(l.key);
   const pool = SUBSTAT_KEYS.filter((k) => !held.has(k));
   const onTop = (lines: NewLine[]): Promise<number> => deps.scoreLines([...lockedLines, ...lines]);
   const k = Math.min(deps.draw ?? rerolled.length, pool.length);

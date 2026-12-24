@@ -1,10 +1,17 @@
 // Wuthering Tools+ Echo Lab — the substat roll model shared by Tune or Feed and the re-roll advisor.
 // Values: Kuro's published tier odds (the KR product info — 7/8/21/25/18/15/6/3 for the percent-shaped stats
 // and flat HP, 70/70/70/24/24/24/9/9 for crit, flat ATK 7/54/39/3, flat DEF 15/46/33/9), as
-// src/sim/substats/substatWeights.ts carries them. Types: the game does not publish how often each substat
-// *type* appears, so a new line is drawn uniformly from the types the echo does not hold yet — stated as an
-// assumption wherever it is used. Pure.
+// src/sim/substats/substatWeights.ts carries them. Types: the same document gives every type the echo does not hold
+// yet the same chance, 100 % / (13 − lines open), and says that a line re-rolled with a Transducer may come back as the
+// type it was (section 2; ODDS_SOURCE, read 2026-12-24). Pure.
 import { SUBSTAT_KEYS, TIER_WEIGHTS, rollTiers, type SubstatKey } from "../substats/substatWeights";
+
+/** Where the odds of the types and of the values come from: Kuro's own page (Korean), linked, never copied. */
+export const ODDS_SOURCE = {
+  url: "https://wutheringwaves.kurogames.com/p/language_ko/product_info.html",
+  label: "Kuro's published odds",
+  date: "July 2026, in Korean",
+} as const;
 
 export interface TierOdds {
   values: readonly number[];

@@ -33,7 +33,7 @@ const damage = (lines: ReadonlyArray<{ key: string; value: number }>): number =>
 
 const LIVE: SubstatKey[] = ["CritRate", "CritDMG", "ATK", "ATK_FLAT", "ResonanceSkillDMGBonus", "BasicAttackDMGBonus", "HeavyAttackDMGBonus"];
 
-async function readerFor(lines: HeldLine[], options: { anchored?: boolean; canRepeat?: boolean; exactLimit?: number; samples?: number; base?: number; baseIsEcho?: boolean } = {}): Promise<LockSetReader> {
+async function readerFor(lines: HeldLine[], options: { anchored?: boolean; exactLimit?: number; samples?: number; base?: number; baseIsEcho?: boolean } = {}): Promise<LockSetReader> {
   const ctx = damage([]);
   const table = await lineTable(ctx, async (key, value) => damage([{ key, value }]));
   const model = await lineModel(ctx, table, async (ls) => damage(ls), 5);
@@ -46,7 +46,6 @@ async function readerFor(lines: HeldLine[], options: { anchored?: boolean; canRe
     base: options.base ?? damage(lines),
     baseIsEcho: options.baseIsEcho,
     anchors: options.anchored === false ? undefined : anchors,
-    canRepeat: options.canRepeat,
     exactLimit: options.exactLimit,
     samples: options.samples,
     seed: "test",
@@ -64,10 +63,9 @@ const ECHO: HeldLine[] = [
 const maskOf = (lines: readonly HeldLine[], keys: readonly string[]): number => lines.reduce((m, l, i) => (keys.includes(l.key) ? m | (1 << i) : m), 0);
 
 /** the truth for a lock set, counted outcome by outcome through the formula */
-function truth(lines: readonly HeldLine[], mask: number, canRepeat = true): { pImprove: number; expectedGain: number; expectedChange: number; max: number } {
+function truth(lines: readonly HeldLine[], mask: number): { pImprove: number; expectedGain: number; expectedChange: number; max: number } {
   const kept = lines.filter((_, i) => mask & (1 << i));
   const closed = new Set(kept.map((l) => l.key));
-  if (!canRepeat) for (const l of lines) closed.add(l.key);
   const pool = SUBSTAT_KEYS.filter((k) => !closed.has(k));
   const base = damage(lines);
   let p = 0;
@@ -278,19 +276,6 @@ describe("The lock-set reader, on a known formula", () => {
     expect(againstWorn.pImprove).toBeGreaterThan(0);
     // with the default the same outcome is exactly no change
     expect((await readerFor(ECHO)).changeOf(mask, own)).toBe(0);
-  });
-
-  it("can keep a re-rolled line from coming back as the stat it was", async () => {
-    const mask = maskOf(ECHO, ["CritRate", "CritDMG"]);
-    const may = (await readerFor(ECHO)).stats(mask);
-    const mayNot = (await readerFor(ECHO, { canRepeat: false })).stats(mask);
-    const want = truth(ECHO, mask, false);
-    expect(Math.abs(mayNot.pImprove - want.pImprove)).toBeLessThan(1e-4);
-    expect(Math.abs(mayNot.expectedGain - want.expectedGain)).toBeLessThan(5e-6);
-    // the ATK % line can no longer come back, so the echo is harder to beat
-    expect(mayNot.pImprove).toBeLessThan(may.pImprove);
-    const top = (await readerFor(ECHO, { canRepeat: false })).detail(mask).top;
-    expect(top.lines.map((l) => l.key)).not.toContain("ATK");
   });
 });
 

@@ -35,15 +35,16 @@ import { rankSlots } from "./prescore";
 import { freshSeed } from "./lineModel";
 import { LINE_MODEL_NOTE } from "./lineModelNote";
 import { linesPlan } from "./rerollAdvice";
+import { slotCost, type SlotCost } from "./tuneSlot";
 import { enumerateOutcomes, outcomeCount, outcomeKey, remainingTypes, sampleOutcome, type NewLine } from "./rolls";
 
 export const TUNER_PLAN_ASSUMPTIONS = [
   "Echo levels are not imported, so an echo with n substat lines is taken to sit at +5n: the EXP shown is the most it can still take.",
   "Costs are the game's levelling table for 5★ echoes (10 Tuners and 2,000 Shell Credits a tune, EXP per level); 4★ and lower echoes are left out.",
-  "Each line still to roll is a substat the echo does not hold yet, drawn uniformly (the game does not publish type odds), at Kuro's published tier odds.",
+  "Each line still to roll is a substat the echo does not hold yet, every type equally likely, each value by its own chance: Kuro's published odds.",
   "A spare echo counts only if it ends up beating the echo in its owner's slot; a worn one stays on, so every line it rolls counts.",
   `A fresh echo is a new copy of the slot's echo (same set, cost and main stat) tuned to +25; its five lines use the re-roll advisor's model. ${LINE_MODEL_NOTE}`,
-  "Feeding a failed echo back returns 75% of its EXP and 30% of its Tuners; the plan does not count that refund.",
+  "Feeding a failed echo returns 75% of its Echo EXP and 30% of its Tuners. Only the Tuners for a better echo count that.",
 ] as const;
 
 export type TunerCandidateKind = "worn" | "spare";
@@ -105,6 +106,9 @@ export interface FreshSlot {
   expectedDamage: number;
   damagePerTuner: number;
   method: "modelled";
+  /** what one better echo costs here, each try stopped when the rule says so and each taken to +25 (tuneSlot.ts); null:
+   *  none can win; missing in a plan worked out before batch 36 */
+  cost?: SlotCost;
 }
 
 export type LeftOutReason = "not-5-star" | "no-slot";
@@ -226,7 +230,7 @@ async function freshSlot(session: LabSession, lab: LabCharacter, slot: number, s
   };
   const current = echoLines(own.record);
   // a fresh echo rolls all five lines, even when the one in the slot has not finished tuning
-  const pairs = await linesPlan([], current, { scoreLines, base: lab.base, canRepeat: true, samples, seed: freshSeed(lab.id, slot), draw: 5 });
+  const pairs = await linesPlan([], current, { scoreLines, base: lab.base, samples, seed: freshSeed(lab.id, slot), draw: 5 });
   const { upside, pKeep } = upsideOf(pairs);
   const resources = tuneToMaxResources(0);
   const expectedDamage = upside * lab.base;
@@ -374,6 +378,10 @@ export async function tunerCandidates(session: LabSession, options: TunerPlanOpt
     }
     fresh.sort((a, b) => b.damagePerTuner - a.damagePerTuner || a.characterId.localeCompare(b.characterId) || a.slot - b.slot);
     fresh.splice(want);
+    for (const f of fresh) {
+      const lab = labs.find((l) => l.id === f.characterId)!;
+      f.cost = await slotCost(session, lab, f.slot, pace);
+    }
   }
 
   return {

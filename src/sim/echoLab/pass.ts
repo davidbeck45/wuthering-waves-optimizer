@@ -13,6 +13,7 @@ import { spareReroll, spareRerollFor, type SpareForResult, type SpareRerollResul
 import { rollQuality, type RollQualityOptions, type RollQualityResult, type RollQualityTarget } from "./rollQuality";
 import { rollRatings, type RollRatingItem, type RollRatingOptions, type RollRatingsResult } from "./rollRatings";
 import { setLab, setLabTeam, type SetLabOptions, type SetLabResult, type SetLabTeamResult } from "./setLab";
+import { tuneCost, tuneSlot, type SlotCost, type TuneSlotResult } from "./tuneSlot";
 import { tunerCandidates, type TunerCandidatesResult, type TunerPlanOptions } from "./tunerPlan";
 
 export interface BenchmarkBatchResult {
@@ -47,6 +48,8 @@ export type EchoLabJob =
   | { kind: "spareRerollFor"; echoId: string; characterId: string; options?: RerollOptions }
   | { kind: "rerollOutcome"; characterId: string; slot: number; lines: Array<{ key: string; value: number }>; erNeed?: number | null }
   | { kind: "engineView"; characterId: string; options?: EngineViewOptions }
+  | { kind: "tuneSlot"; characterId: string; slot: number }
+  | { kind: "tuneCost"; characterId: string; slot: number }
   | { kind: "tunerPlan"; options?: TunerPlanOptions }
   | { kind: "rollQuality"; echoId: string; target?: RollQualityTarget | null; options?: RollQualityOptions }
   | { kind: "rollRatings"; items: RollRatingItem[]; options?: RollRatingOptions }
@@ -65,6 +68,8 @@ export interface EchoLabResultMap {
   spareRerollFor: SpareForResult;
   rerollOutcome: RerollOutcomeResult;
   engineView: EngineViewResult;
+  tuneSlot: TuneSlotResult;
+  tuneCost: SlotCost;
   tunerPlan: TunerCandidatesResult;
   rollQuality: RollQualityResult;
   rollRatings: RollRatingsResult;
@@ -135,6 +140,10 @@ export async function runJob(session: LabSession, job: EchoLabJob, control: RunC
       return rerollOutcome(session, job.characterId, job.slot, job.lines, control, { erNeed: job.erNeed });
     case "engineView":
       return engineView(session, job.characterId, job.options, control);
+    case "tuneSlot":
+      return tuneSlot(session, job.characterId, job.slot, control);
+    case "tuneCost":
+      return tuneCost(session, job.characterId, job.slot, control);
     case "tunerPlan":
       return tunerCandidates(session, job.options, control);
     case "rollQuality":

@@ -232,7 +232,7 @@ describe("The line model against whole echoes through the engine", () => {
           const seed = `plan|${id}|${slot}|${locks}`;
           const pool = SUBSTAT_KEYS.filter((k) => !locked.some((l) => l.key === k));
           expect(outcomeCount(pool, rerolled.length)).toBeGreaterThan(TRIES);
-          const pairs = await linesPlan(locked, rerolled, { scoreLines, base: lab.base, canRepeat: true, samples: TRIES, seed });
+          const pairs = await linesPlan(locked, rerolled, { scoreLines, base: lab.base, samples: TRIES, seed });
           const lockedLines = locked.map((l) => ({ key: l.key, value: l.value }));
           const score: LineScorer = (extra) => scoreLines([...lockedLines, ...extra]);
           const ctx = await scoreLines(lockedLines);

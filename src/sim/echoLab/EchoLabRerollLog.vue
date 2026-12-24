@@ -2,7 +2,7 @@
   <section class="rounded-box border border-base-300 bg-base-100 p-4" data-test-rlog-section aria-labelledby="rlog-title">
     <h3 id="rlog-title" class="text-base font-bold">Your re-rolls</h3>
     <p v-if="!entries.length" class="mt-1 text-sm opacity-80" data-test-rlog-empty>
-      Log a Transducer try with "I re-rolled this" on a row above: the echo is updated here when you keep the result, and a few logged tries show how lucky they were and whether the game lets a re-rolled line come back as the stat it was.
+      Log a Transducer try with "I re-rolled this" on a row above: the echo is updated here when you keep the result, and a few logged tries show how lucky they were.
     </p>
     <template v-else>
       <p class="mt-1 text-sm opacity-80">The Transducer tries you logged, in this browser, and what they add up to.</p>
@@ -18,31 +18,6 @@
           <dd class="font-semibold" data-test-rlog-gain>{{ signedPct(totals.gainKept, 2) }}<span class="font-normal opacity-80">; the expected gains shown then, over the same {{ totals.compared }} measured tr{{ totals.compared === 1 ? "y" : "ies" }} kept or discarded (each counting a better result kept, a worse one discarded), add to {{ signedPct(totals.gainExpected, 2) }}</span></dd>
         </div>
       </dl>
-
-      <div class="mt-3 rounded-lg bg-base-200 p-3 text-sm" data-test-rlog-rule>
-        <h4 class="text-xs font-semibold text-base-content/80">What your log says about the game's rule</h4>
-        <template v-if="rule.verdict === 'seen'">
-          <p class="mt-1" data-test-rlog-rule-seen>
-            The game lets a re-rolled line come back as the stat it was: seen {{ rule.seen }} time{{ rule.seen === 1 ? "" : "s" }} in your {{ rule.tries }} tr{{ rule.tries === 1 ? "y" : "ies" }}. That is the tab's default.
-          </p>
-          <p v-if="!view.repeat" class="mt-1" data-test-rlog-rule-back>
-            The ranking is reading it the other way now (the switch is off):
-            <RouterLink class="link link-primary" :to="repeatTo" data-test-rlog-rule-back-link>read it with re-rolled lines able to come back</RouterLink>.
-          </p>
-        </template>
-        <template v-else-if="rule.tries">
-          <p class="mt-1" data-test-rlog-rule-none>
-            No re-rolled line came back as a stat re-rolled in that try, in {{ rule.tries }} tr{{ rule.tries === 1 ? "y" : "ies" }}. If the game allowed it, about {{ rule.expected.toFixed(1) }} would be expected, and seeing none would happen by luck {{ pct(rule.pNone, rule.pNone < 0.1 ? 1 : 0) }} of the time.
-          </p>
-          <p v-if="rule.verdict === 'unlikely' && view.repeat" class="mt-1" data-test-rlog-rule-suggest>
-            That is unlikely by luck alone. You can read the ranking the other way:
-            <RouterLink class="link link-primary" :to="noRepeatTo" data-test-rlog-rule-link>re-rolled lines never come back as the stat they were</RouterLink>.
-          </p>
-          <p v-else-if="rule.verdict === 'unlikely'" class="mt-1 opacity-80">The ranking already reads it that way.</p>
-          <p v-else class="mt-1 opacity-80">Too few tries to tell: keep logging.</p>
-        </template>
-        <p v-else class="mt-1 opacity-80">No try re-rolled a line yet.</p>
-      </div>
 
       <ul class="mt-3 space-y-2" data-test-rlog-list>
         <li v-for="e in shown" :key="e.id" class="rounded-lg border border-base-300 p-3 text-sm" :data-test-rlog-entry="e.id">
@@ -83,30 +58,17 @@
 <script setup lang="ts">
 // Wuthering Tools+ Echo Lab — "Your re-rolls" (batch 8, lane `reroll-log`), at the end of the Transducers tab: the
 // logged tries newest first (before → after as chips, the engine's measure beside the expected gain shown at the time),
-// the totals against what the chances shown would give, and what the log says about the game's unpublished rule. It
-// suggests the tab's switch only when none came back and luck would give that under 5 %; it never flips it.
+// and the totals against what the chances shown would give.
 import { computed, reactive, ref } from "vue";
-import { useRoute } from "vue-router";
-import type { RerollAdviceResult } from "./rerollAdvice";
-import { viewToQuery, type TransducerView } from "./transducerView";
-import { cameBack, choiceNote, logTotals, measureScale, type RerollLogEntry } from "./rerollLog";
+import { choiceNote, logTotals, measureScale, type RerollLogEntry } from "./rerollLog";
 import { useRerollLog } from "./rerollLogStore";
 import { characterName, echoName, lineText, pct, signedPct, slotLabel } from "./echoLabView";
 
-const props = defineProps<{
-  advices: readonly RerollAdviceResult[];
-  view: TransducerView;
-}>();
-
 const rlog = useRerollLog();
-const route = useRoute();
 const entries = rlog.entries;
 const limit = ref(20);
 const shown = computed(() => entries.value.slice(0, limit.value));
 const totals = computed(() => logTotals(entries.value));
-const rule = computed(() => cameBack(entries.value));
-const noRepeatTo = computed(() => ({ path: route.path, query: { ...route.query, ...viewToQuery({ ...props.view, repeat: false }) } }));
-const repeatTo = computed(() => ({ path: route.path, query: { ...route.query, ...viewToQuery({ ...props.view, repeat: true }) } }));
 const messages = reactive(new Map<string, string>());
 
 const dateText = (at: number): string => new Date(at).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });

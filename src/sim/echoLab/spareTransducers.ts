@@ -158,7 +158,6 @@ export async function spareLockSets(session: LabSession, echoId: string, target:
     base,
     anchors,
     baseIsEcho: false,
-    canRepeat: options.canRepeat ?? true,
     samples: options.samples,
     seed: options.seed ?? `${echoId}|${lab.id}|${target.slot}`,
   });
@@ -212,7 +211,7 @@ export async function spareReroll(session: LabSession, echoId: string, target: S
       recommended,
       allPlans,
       lockCostNote: LOCK_COST_NOTE,
-      assumptions: rerollAssumptions(options.canRepeat ?? true, sets.erNeed, Boolean(options.erFree)),
+      assumptions: rerollAssumptions(sets.erNeed, Boolean(options.erFree)),
       scorings: session.scorings - startScorings,
       erNeed: sets.erNeed,
       erHave: sets.erHave,

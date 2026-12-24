@@ -2,26 +2,21 @@
 // the run asks for echoes in, which resonators are fully read (the ranking re-sorts only when a resonator's five are
 // in, so rows never jump under a finger), and the words for a row that does not pay. No engine imports.
 import { shortBy, showHave, showNeed } from "../energy/energyNeed";
-import type { RerollOptions } from "./rerollAdvice";
 import type { TransducerRow, TransducerSort } from "./transducerRank";
 import { MAX_BUDGET } from "./transducerRank";
 
-/** The choices a page may add to a re-roll job (the Transducers tab's switches). None of them = the very job the
+/** The choices a page may add to a re-roll job (the Transducers tab's switch). Without it = the very job the
  *  Re-roll tab and the calculator's panel send, under the same cache key, so the pages share one cache. That job keeps
  *  Energy Regen on a resonator the app knows no need for (rerollPick.ts `rerollOptionsFor`); `rerollUnknownEr` lifts it
  *  for a read. */
 export interface RerollExtra {
-  canRepeat?: RerollOptions["canRepeat"];
   /** let a plan re-roll Energy Regen on a resonator the app knows no need for (in no saved team and no team marked as played) */
   rerollUnknownEr?: boolean;
 }
 
 /** The part of the re-roll cache key the extra options add: "" for the default job. */
 export function rerollExtraKey(extra?: RerollExtra | null): string {
-  const parts: string[] = [];
-  if (extra?.canRepeat === false) parts.push("norepeat");
-  if (extra?.rerollUnknownEr) parts.push("rerollEr");
-  return parts.length ? `|${parts.join(",")}` : "";
+  return extra?.rerollUnknownEr ? "|rerollEr" : "";
 }
 
 export type TransducerWho = "dealers" | "everyone";
@@ -36,18 +31,16 @@ export interface TransducerView {
   sort: TransducerSort;
   /** Transducers in hand */
   have: number;
-  /** a re-rolled line can come back as the stat it was (the default) */
-  repeat: boolean;
   /** keep Energy Regen where the app knows no need (the default, and what the Re-roll tab always does) */
   keepEr: boolean;
 }
 
 export const DEFAULT_HAVE = 3;
-export const DEFAULT_VIEW: TransducerView = { character: null, cost: null, keep: null, who: "dealers", sort: "damage", have: DEFAULT_HAVE, repeat: true, keepEr: true };
+export const DEFAULT_VIEW: TransducerView = { character: null, cost: null, keep: null, who: "dealers", sort: "damage", have: DEFAULT_HAVE, keepEr: true };
 
 /** How many filters and switches differ from the defaults ("Filters · n on"); the budget is not a filter. */
 export const filterCount = (view: TransducerView): number =>
-  (["character", "cost", "keep", "who", "sort", "repeat", "keepEr"] as const).filter((k) => view[k] !== DEFAULT_VIEW[k]).length;
+  (["character", "cost", "keep", "who", "sort", "keepEr"] as const).filter((k) => view[k] !== DEFAULT_VIEW[k]).length;
 const SORTS: readonly TransducerSort[] = ["damage", "percent", "chance", "gain"];
 
 /** Transducers a try for a number of kept lines: the game's rule (1 with up to two kept, 2 with three, 3 with four). */
@@ -73,7 +66,6 @@ export function viewFromQuery(query: Readonly<Record<string, unknown>>): Transdu
     who: query.who === "everyone" ? "everyone" : "dealers",
     sort,
     have: intIn(query.have, 1, MAX_BUDGET) ?? DEFAULT_HAVE,
-    repeat: query.repeat !== "0",
     keepEr: query.keepEr !== "0",
   };
 }
@@ -87,7 +79,6 @@ export function viewToQuery(view: TransducerView): Record<string, string> {
   if (view.who !== "dealers") q.who = view.who;
   if (view.sort !== DEFAULT_VIEW.sort) q.sort = view.sort;
   if (view.have !== DEFAULT_HAVE) q.have = String(view.have);
-  if (!view.repeat) q.repeat = "0";
   if (!view.keepEr) q.keepEr = "0";
   return q;
 }
@@ -102,8 +93,7 @@ export function withKeep(view: TransducerView, keep: number | null): TransducerV
 }
 
 /** The extra job options a view asks for (undefined = the Re-roll tab's own job). */
-export const extraOf = (view: Pick<TransducerView, "repeat" | "keepEr">): RerollExtra | undefined =>
-  view.repeat && view.keepEr ? undefined : { ...(view.repeat ? {} : { canRepeat: false }), ...(view.keepEr ? {} : { rerollUnknownEr: true }) };
+export const extraOf = (view: Pick<TransducerView, "keepEr">): RerollExtra | undefined => (view.keepEr ? undefined : { rerollUnknownEr: true });
 
 export interface QueueCharacter {
   id: string;

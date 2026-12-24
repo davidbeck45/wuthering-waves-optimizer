@@ -38,8 +38,10 @@ export const ECHO_LAB_CACHE_KEY = "wtplus:echoLab:cache";
  *  4 (2026-11-09): an echo a saved build holds is kept (core.ts `wornByIndex`); a pass saved before that still says Feed
  *  for it on the same account, so it is judged again.
  *  5 (2026-12-06): a worn echo still being tuned is judged on its wearer, in place (bestOwner.ts step 4); a pass saved
- *  before that shows it under "no built character can slot" or against another owner's slot. */
-const CACHE_VERSION = 5;
+ *  before that shows it under "no built character can slot" or against another owner's slot.
+ *  6 (2026-12-24): an unfinished echo reads Feed by the stopping rule (stopRule.ts), against a new echo's chance; the
+ *  Tuner plan's new echoes carry what a better one costs, and the benchmark its marks. */
+const CACHE_VERSION = 6;
 
 export interface JobStatus {
   running: boolean;
@@ -522,10 +524,9 @@ export function useEchoLab() {
 
   const rerollKey = (characterId: string, slot: number, extra?: RerollExtra): string => `${resultFingerprint.value}|${characterId}|${slot}${rerollExtraKey(extra)}`;
 
-  /** The options a re-roll job is sent with: the one shape every page shares (`rerollOptionsFor`), and the tab's switches. */
+  /** The options a re-roll job is sent with: the one shape every page shares (`rerollOptionsFor`), and the tab's switch. */
   function rerollOptionsOf(needs: Record<string, number>, characterId: string, extra?: RerollExtra, free: readonly string[] = []): RerollOptions {
     const options: RerollOptions = { ...rerollOptionsFor(needs, characterId, free) };
-    if (extra?.canRepeat === false) options.canRepeat = false;
     // the Transducers tab's switch: let a plan re-roll Energy Regen the app knows no need for (kept otherwise)
     if (extra?.rerollUnknownEr) delete options.keepUnknownEr;
     return options;

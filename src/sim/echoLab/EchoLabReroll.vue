@@ -36,6 +36,7 @@
           <ul class="list-disc space-y-1 pl-4">
             <li v-for="a in REROLL_ASSUMPTIONS" :key="a">{{ a }}</li>
           </ul>
+          <EchoLabOddsSource />
         </EchoLabPopover>
         <div v-if="loadingCount" class="flex items-center gap-2 max-sm:w-full text-xs text-base-content/75" data-test-echo-lab-reroll-loading>
           <span class="loading loading-spinner loading-xs"></span> Simulating {{ loadingCount }} echo{{ loadingCount === 1 ? "" : "es" }}…
@@ -81,6 +82,7 @@ import type { BenchmarkBatchResult } from "./pass";
 import { REROLL_ASSUMPTIONS, type RerollAdviceResult } from "./rerollAdvice";
 import { pickRerollFirst } from "./rerollPick";
 import EchoLabEcho from "./EchoLabEcho.vue";
+import EchoLabOddsSource from "./EchoLabOddsSource.vue";
 import EchoLabPopover from "./EchoLabPopover.vue";
 import EchoLabRerollAdvice from "./EchoLabRerollAdvice.vue";
 import EchoLabRerollSpares from "./EchoLabRerollSpares.vue";
