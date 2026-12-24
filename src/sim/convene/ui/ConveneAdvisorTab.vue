@@ -6,8 +6,7 @@
       <!-- phones: the intro takes the whole row and Score again sits under it (a 0 basis squeezed the text beside it) -->
       <div class="min-w-0 flex-1 max-sm:basis-full">
         <h1 class="plus-h1">Pull advisor</h1>
-        <p class="plus-section-sub">What the next copy on each running banner adds to your own builds, and what it costs from your pity.</p>
-        <p v-if="!noBanner" class="plus-section-sub" data-test-convene-advisor-source>Only banners in Kuro's news are listed. A new resonator's or weapon's own banner is often missing there, and is then not scored here.</p>
+        <p class="plus-section-sub">What the next copy on each banner adds to your builds, and what it costs from your pity.</p>
       </div>
       <!-- when this answer was scored: kept in this browser for exactly these builds and banners (advisorSaved.ts) -->
       <RunStatus
@@ -69,6 +68,9 @@
         </div>
       </section>
     </div>
+
+    <!-- over the banners it speaks of: under the page's title it stood between the player and the pulls they have -->
+    <p v-if="!noBanner" class="plus-section-sub mb-3" data-test-convene-advisor-source>Only banners in Kuro's news are listed. A new resonator's or weapon's own banner is often missing there, and is then not scored here.</p>
 
     <!-- between banners (journeys-06): with Kuro's feed down only the copy saved with the app is known, so "no banner is
          running" would be a guess. The question a player has here, who to pull next, is Roster value's -->

@@ -337,10 +337,12 @@ onBeforeUnmount(() => {
   outline: 2px solid oklch(var(--p));
   outline-offset: 2px;
 }
+/* tight enough that an eight-digit figure beside "100.0%" keeps its loop on the line at 412 px and 130 % text, as the
+   cards under it do (batch 36) */
 .wt-card__top {
   display: flex;
   align-items: baseline;
-  gap: 0.5rem;
+  gap: 0.35rem;
 }
 .wt-card__rank {
   display: inline-flex;

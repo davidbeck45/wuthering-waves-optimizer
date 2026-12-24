@@ -159,7 +159,7 @@ const sources = [
 // ── until when ──
 const byOptions = computed(() => [
   ...ends.value.map((e) => (e.value === "version" ? { value: e.value, label: `End of ${e.what.replace("version ", "")}` } : { value: e.value, label: dayOf(e.endMs), title: e.what })),
-  { value: OWN, label: "Other day" },
+  { value: OWN, label: "Other", title: "Another day" },
 ]);
 const by = computed<string>({
   get: () => (end.value.value.startsWith("own:") ? OWN : end.value.value),

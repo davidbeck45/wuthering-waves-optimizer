@@ -32,12 +32,12 @@
     <section v-if="teams.length && !failure" class="plus-stack plus-stack--item" aria-label="Summary">
       <div class="plus-stats" data-test-energy-summary>
         <StatTile label="Teams checked" :value="summary.measured" :unit="`of ${summary.teams}`" :sub="`${summary.resonators} resonators`" :meter="summary.measured < summary.teams ? summary.measured / summary.teams : undefined" />
-        <StatTile label="Short on Energy Regen" :value="kpiShort.value" :sub="kpiShort.sub" :tone="summary.shortCharacters.length ? 'error' : undefined" data-test-energy-kpi-short />
-        <StatTile :label="`Less than ${TIGHT_MARGIN}% to spare`" :value="kpiTight.value" :sub="kpiTight.sub" :tone="tightCharacters.length ? 'warn' : undefined" data-test-energy-kpi-tight />
+        <StatTile label="Short on energy" :value="kpiShort.value" :sub="kpiShort.sub" :tone="summary.shortCharacters.length ? 'error' : undefined" data-test-energy-kpi-short />
+        <StatTile :label="`Under ${TIGHT_MARGIN}% to spare`" :value="kpiTight.value" :sub="kpiTight.sub" :tone="tightCharacters.length ? 'warn' : undefined" data-test-energy-kpi-tight />
         <StatTile label="Crit Rate past 100%" :value="kpiCrit.value" :sub="kpiCrit.sub" data-test-energy-kpi-crit />
       </div>
       <!-- batch 8 second check: the tiles (and the account's energy tile) count the saved teams only; a played team that is
-           short does not show under "Short on Energy Regen", so the page says what the tiles are about -->
+           short does not show under "Short on energy", so the page says what the tiles are about -->
       <p v-if="played.length" class="plus-section-sub" data-test-energy-kpi-scope>These tiles count your saved teams only. The teams you play have their own checks under "Teams I play".</p>
     </section>
 
