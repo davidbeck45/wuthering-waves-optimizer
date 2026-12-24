@@ -2,7 +2,7 @@
 // ranks (its cached ranking when it holds this exact data), Riley's plan per team through the app's one solver worker
 // (rileyClient), the search through upstream's optimizer workers (workerBackend.ts, the backend Build my team uses —
 // no new worker); nothing is written until the player confirms (accountApply.ts).
-import { computed, nextTick, reactive, ref, shallowRef, toRaw, watch } from "vue";
+import { computed, nextTick, reactive, ref, shallowRef, toRaw, watch, type Ref } from "vue";
 import { useCharacterStore } from "../../../stores/character";
 import { useInventoryStore } from "../../../stores/inventory";
 import { useTeamRotationsStore } from "../../../stores/teamRotations";
@@ -83,6 +83,9 @@ interface KeptPlan {
   selected: string[];
   weights: Record<string, number>;
   touched: boolean;
+  /** the two "Make active" boxes: a box taken off came back on with the plan */
+  makeBareActive: Ref<boolean>;
+  makeActive: Ref<boolean>;
   result: BuildAccountResult;
 }
 let keptPlan: KeptPlan | null = null;
@@ -213,6 +216,9 @@ export function useBuildAccount() {
       choices.value = keptPlan.choices;
       selected.value = [...keptPlan.selected];
       setWeights(keptPlan.weights, keptPlan.touched);
+      makeBareActive.value = keptPlan.makeBareActive.value;
+      makeActive.value = keptPlan.makeActive.value;
+      keptPlan = { ...keptPlan, makeBareActive, makeActive };
       result.value = keptPlan.result;
       plannedOn = keptPlan.on;
       rowsOn = keptPlan.on;
@@ -380,7 +386,7 @@ export function useBuildAccount() {
       progress.value = Object.fromEntries(Object.entries(progress.value).map(([k, v]) => [k, { ...v, phase: "done" }]));
       plannedOn = fingerprint;
       result.value = out;
-      keptPlan = { on: fingerprint, auto, options: { ...options }, choices: choices.value, selected: [...selected.value], weights: { ...weights }, touched: weightsTouched.value, result: out };
+      keptPlan = { on: fingerprint, auto, options: { ...options }, choices: choices.value, selected: [...selected.value], weights: { ...weights }, touched: weightsTouched.value, makeBareActive, makeActive, result: out };
       phase.value = "result";
     } catch (e) {
       // a run cancelled and replaced by a newer one (Cancel, then Plan again) leaves the page to that run

@@ -317,6 +317,18 @@ describe("Whole account's review and save", () => {
       expect(back.applied.value).not.toBeNull();
     });
 
+    it("comes back with the boxes as they were left", async () => {
+      const first = await page();
+      await review(first);
+      first.makeBareActive.value = false;
+      const back = await page();
+      expect(back.phase.value).toBe("result");
+      expect(back.makeBareActive.value).toBe(false);
+      expect(back.opening.value).toEqual([]);
+      back.makeBareActive.value = true;
+      expect((await page()).makeBareActive.value).toBe(true); // the page on screen now is the one that counts
+    });
+
     it("is not kept for an account that changed since", async () => {
       await review(await page());
       useCharacterStore().characters = { A: { weapon: "new-A" }, B: { weapon: "old-B" } };
