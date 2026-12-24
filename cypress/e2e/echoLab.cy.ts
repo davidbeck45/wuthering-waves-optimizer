@@ -149,7 +149,7 @@ describe("Echo Lab", () => {
     cy.get('[data-test-echo-lab-reroll-line="pending"]').should("not.exist");
     cy.get("[data-test-echo-lab-reroll-first]").should("have.length.at.most", 1);
     // (a scroll closes the panel, so the click must not start one)
-    cy.scrollTo("top");
+    cy.scrollTo("top", { ensureScrollable: false });
     settled();
     cy.get("[data-test-echo-lab-info=reroll]").click({ scrollBehavior: false });
     cy.get("[data-test-echo-lab-info-panel=reroll]").should("be.visible").and("contain.text", "the game's rule since version 3.1").and("not.contain.text", "verify in game");
@@ -158,7 +158,7 @@ describe("Echo Lab", () => {
     cy.get("[data-test-echo-lab-benchmark-row]", RUN).should("have.length", 3);
     cy.get("[data-test-echo-lab-benchmark-score]").first().invoke("text").should("match", /^\s*\d+%\s*$/);
     // (a scroll closes the panel, so the click must not start one)
-    cy.scrollTo("top");
+    cy.scrollTo("top", { ensureScrollable: false });
     settled();
     // a row opens from the keyboard too, and says whether it is open
     cy.get("[data-test-echo-lab-benchmark-toggle]").first().should("have.attr", "aria-expanded", "false").focus().type("{enter}");
@@ -166,7 +166,7 @@ describe("Echo Lab", () => {
     cy.get("[data-test-echo-lab-benchmark-spread]").should("have.length", 1);
     cy.get("[data-test-echo-lab-benchmark-toggle]").first().click();
     cy.get("[data-test-echo-lab-benchmark-spread]").should("not.exist");
-    cy.scrollTo("top");
+    cy.scrollTo("top", { ensureScrollable: false });
     settled();
     cy.get("[data-test-echo-lab-info=benchmark]").click({ scrollBehavior: false });
     cy.get("[data-test-echo-lab-info-panel=benchmark]").should("contain.text", "ChemX32");

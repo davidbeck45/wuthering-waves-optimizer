@@ -43,16 +43,18 @@
         </template>
       </Notice>
 
-      <div class="plus-stats" data-test-echo-plan-kpis>
-        <StatTile label="To set in game" :sub="`${progress.done.length} done`" :to="{ path: '/echo-plan', query: { show: 'todo' } }" data-test-echo-plan-kpi-todo @click="toGrid">
-          <span data-test-echo-plan-kpi="todo">{{ ready ? progress.toUpdate.length : "–" }}</span>
-        </StatTile>
-        <StatTile label="Main stats to lock" :sub="ready ? `${plan.summary.discard} to discard` : undefined"><span data-test-echo-plan-kpi="keep">{{ ready ? plan.summary.keep : "–" }}</span></StatTile>
+      <div class="plus-stack plus-stack--item">
+        <div class="plus-stats" data-test-echo-plan-kpis>
+          <StatTile label="To set in game" :sub="`${progress.done.length} done`" :to="{ path: '/echo-plan', query: { show: 'todo' } }" data-test-echo-plan-kpi-todo @click="toGrid">
+            <span data-test-echo-plan-kpi="todo">{{ ready ? progress.toUpdate.length : "–" }}</span>
+          </StatTile>
+          <StatTile label="Main stats to lock" :sub="ready ? `${plan.summary.discard} to discard` : undefined"><span data-test-echo-plan-kpi="keep">{{ ready ? plan.summary.keep : "–" }}</span></StatTile>
+        </div>
+        <p class="plus-section-sub">
+          For <span data-test-echo-plan-kpi="characters">{{ includedCount }}</span> resonator{{ includedCount === 1 ? "" : "s" }}{{ plannedKeys.length ? `, ${plannedKeys.length} of them planned` : "" }}.
+          <a href="#ep-setup" class="plus-link inline-flex min-h-6 items-center max-md:min-h-11" data-test-echo-plan-to-setup @click.prevent="toSetup">Rules, Plan Code and resonators</a>
+        </p>
       </div>
-      <p class="plus-section-sub">
-        For <span data-test-echo-plan-kpi="characters">{{ includedCount }}</span> resonator{{ includedCount === 1 ? "" : "s" }}{{ plannedKeys.length ? `, ${plannedKeys.length} of them planned` : "" }}.
-        <a href="#ep-setup" class="plus-link inline-flex min-h-6 items-center max-md:min-h-11" data-test-echo-plan-to-setup @click.prevent="toSetup">Rules, Plan Code and resonators</a>
-      </p>
     </template>
 
     <section v-if="hasRoster" ref="gridTop" class="scroll-mt-24" aria-labelledby="ep-cards">

@@ -60,12 +60,15 @@ describe("Echo Lab: Transducers tab", () => {
     waitForRun();
     cy.get("[data-test-tdx-row]").should("have.length.at.least", 2);
     // the answer comes first; what the ranking reads, and what "lock" means, stand behind the (i)
-    cy.get("[data-test-tdx-scope]").should("not.be.visible").and("contain.text", "echoes your resonators wear");
+    cy.get("[data-test-tdx-scope]").should("not.exist");
+    cy.get("[data-test-echo-lab-info=transducers]").click();
+    cy.get("[data-test-tdx-scope]").should("be.visible").and("contain.text", "echoes your resonators wear");
+    // one word for one thing, the game's own: a line is locked, here and in the advice for one resonator
+    cy.get("[data-test-tdx-lock-means]").should("contain.text", "Lock a line in the game's Data Modify screen");
+    cy.get('[data-test-info-pop-panel="echo-lab-transducers"] [data-test-info-pop-close]').click();
     cy.get("[data-test-tdx-best]").then(($b) => cy.get("[data-test-tdx-filters]").then(($f) => expect($b[0].compareDocumentPosition($f[0]) & Node.DOCUMENT_POSITION_FOLLOWING, "filters after the best use").to.be.greaterThan(0)));
     cy.get("#tdx-spare [data-test-tdx-spare]").should("exist");
     cy.get("#tdx-log").should("exist");
-    // one word for one thing, the game's own: a line is locked, here and in the advice for one resonator
-    cy.get("[data-test-tdx-lock-means]").should("contain.text", "Lock a line in the game's Data Modify screen");
     cy.get("[data-test-tdx-row-lines]").first().invoke("text").should("not.contain", "Keep");
 
     // the best use is the first row

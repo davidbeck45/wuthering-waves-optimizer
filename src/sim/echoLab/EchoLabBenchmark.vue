@@ -30,8 +30,8 @@
 
     <div v-if="rows.length" class="bench-row bench-row--axis px-4 text-xs text-base-content/75" aria-hidden="true">
       <span class="bench-row__who font-semibold">Resonator · best rotation</span>
-      <span class="bench-row__bar relative flex justify-between">
-        <span class="leading-tight">No substats<span class="block tabular-nums">0%</span></span>
+      <span class="bench-row__bar relative flex items-end justify-between">
+        <span class="leading-tight max-sm:max-w-[4rem]">No substats<span class="block tabular-nums">0%</span></span>
         <span class="absolute left-1/2 -translate-x-1/2 text-center leading-tight">Reference<span class="block tabular-nums">100%</span></span>
         <span class="text-right leading-tight">Perfect<span class="block tabular-nums">200%</span></span>
       </span>
@@ -172,11 +172,11 @@ function spreadRows(r: BenchmarkResult): Array<{ key: SubstatKey; label: string;
 }
 @media (max-width: 767px) {
   .bench-row {
-    grid-template-columns: minmax(0, 1fr) auto 2.75rem;
+    grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
-      "who score more"
-      "bar bar bar"
-      "dmg dmg dmg";
+      "who score"
+      "bar bar"
+      "dmg more";
     gap: 0.6rem;
   }
   .bench-row__dmg {
@@ -194,9 +194,11 @@ function spreadRows(r: BenchmarkResult): Array<{ key: SubstatKey; label: string;
   }
   .bench-row__more {
     grid-area: more;
+    justify-self: end;
+    margin-block: -0.6rem;
   }
   .bench-row--axis {
-    grid-template-areas: "bar bar bar";
+    grid-template-areas: "bar bar";
   }
   .bench-row--axis .bench-row__who,
   .bench-row--axis .bench-row__score,

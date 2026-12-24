@@ -74,9 +74,12 @@ describe("Echo Lab: Farm next", () => {
     cy.visit("/echo-lab?tab=farm", seed());
     cy.get('[data-test-echo-lab-tab="farm"]', RUN).should("have.attr", "aria-current", "true");
     // what it is, behind the (i): the first slot stands where three paragraphs stood
-    cy.get("[data-test-echo-lab-farm-intro]").should("not.be.visible").and("contain.text", "a new echo at +25");
-    cy.get("[data-test-echo-lab-farm-odds]").should("contain.text", "drop odds are not modelled");
     cy.get("[data-test-echo-lab-farm-row]", RUN).should("have.length", 12);
+    cy.get("[data-test-echo-lab-farm-intro]").should("not.exist");
+    cy.get("[data-test-echo-lab-info=farm]").click();
+    cy.get("[data-test-echo-lab-farm-intro]").should("be.visible").and("contain.text", "a new echo at +25");
+    cy.get("[data-test-echo-lab-farm-odds]").should("contain.text", "drop odds are not modelled");
+    cy.get('[data-test-info-pop-panel="echo-lab-farm"] [data-test-info-pop-close]').click();
     cy.get("[data-test-echo-lab-farm-try]").should("contain.text", "50 Tuners");
     cy.get('[data-test-echo-lab-tab="farm"]').should("contain.text", "15");
 

@@ -65,11 +65,14 @@ describe("Echo Lab: Set lab", () => {
     cy.viewport(1440, 900);
     cy.visit("/echo-lab?tab=sets", seed({ teammates: false }));
     cy.get('[data-test-echo-lab-tab="sets"]', RUN).should("have.attr", "aria-current", "true");
-    cy.get("[data-test-echo-lab-sets-intro]").should("contain.text", "only the set changed");
     // the calculator's character is the one picked, and the address says so
     cy.get("[data-test-echo-lab-sets-character]", RUN).should("have.value", "Galbrena");
     rows().should("have.length", 12);
     cy.location("search").should("contain", "character=Galbrena");
+    // what it is, behind the (i)
+    cy.get("[data-test-echo-lab-info=sets]").click();
+    cy.get("[data-test-echo-lab-sets-intro]").should("be.visible").and("contain.text", "only the set changed");
+    cy.get('[data-test-info-pop-panel="echo-lab-sets"] [data-test-info-pop-close]').click();
     cy.get("[data-test-echo-lab-sets-meta]").invoke("text").should("match", /^[\d,]+ layouts scored, \d+ different results/);
 
     // no team to field here: the ranking is own gain, and each row says why there is no team figure

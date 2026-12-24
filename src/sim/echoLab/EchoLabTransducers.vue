@@ -2,7 +2,7 @@
   <section class="tdx space-y-4" data-test-tdx>
     <header>
       <div class="flex flex-wrap items-center gap-x-1">
-        <h2 class="text-lg font-semibold leading-tight">Where your Transducers go</h2>
+        <h2 class="text-base font-semibold">Where your Transducers go</h2>
         <EchoLabPopover id="transducers" label="How the Transducer ranking is worked out" align="left">
           <p data-test-tdx-scope>The echoes your resonators wear, by the damage one Transducer should add. Echoes nobody wears have their own section under the ranking, and the tries you log are added up at the end.</p>
           <p data-test-tdx-lock-means><b>Lock</b> a line in the game's Data Modify screen (Data Bank); the others are re-rolled.</p>
@@ -47,12 +47,17 @@
             <div class="text-xs text-base-content/75">{{ slotLabel(best.advice.slot) }}</div>
           </div>
         </div>
-        <div class="mt-2 flex flex-wrap gap-1.5 text-sm" data-test-tdx-best-lines>
-          <span class="mr-1 self-center text-xs font-semibold text-base-content/75">Lock</span>
+        <!-- two groups that wrap as groups: the word never ends a line its lines are not on -->
+        <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1.5 text-sm" data-test-tdx-best-lines>
+          <span class="flex flex-wrap items-center gap-1.5">
+          <span class="mr-1 text-xs font-semibold text-base-content/75">Lock</span>
           <span v-for="l in keptLines(best)" :key="`k${l.field}`" class="el-chip el-chip--lock">{{ lineText(l.key, l.value) }}</span>
           <span v-if="!keptLines(best).length" class="text-xs text-base-content/75">nothing</span>
-          <span class="ml-2 mr-1 self-center text-xs font-semibold text-base-content/75">Re-roll</span>
+          </span>
+          <span class="flex flex-wrap items-center gap-1.5">
+          <span class="mr-1 text-xs font-semibold text-base-content/75">Re-roll</span>
           <span v-for="l in rerolledLines(best)" :key="`r${l.field}`" class="el-chip el-chip--reroll">{{ lineText(l.key, l.value) }}</span>
+          </span>
         </div>
         <dl class="tdx__facts mt-3 grid grid-cols-1 gap-x-4 gap-y-1.5 text-sm sm:grid-cols-2">
           <div><dt>Transducers a try</dt><dd>{{ best.plan.cost }} ({{ best.plan.locks }} line{{ best.plan.locks === 1 ? "" : "s" }} locked)</dd></div>
